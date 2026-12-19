@@ -1,0 +1,159 @@
+model,id,reply
+"gpt-oss:20b (20.9B, untuned)",any-where-0,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",any-where-1,"each(visits; is( #?; checked ))
+any(visits; is( #?; checked ))"
+"gpt-oss:20b (20.9B, untuned)",any-where-2,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",ask-0,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",ask-1,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",ask-2,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",average-of-0,"I’m sorry, but I need a specific sentence or instruction to convert into Derpish steps. Could you please provide the text you’d like rewritten?"
+"gpt-oss:20b (20.9B, untuned)",average-of-1,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",average-of-2,"count(orders)
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",because-0,is(fix; Priya)
+"gpt-oss:20b (20.9B, untuned)",because-1,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",because-2,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",by-0,"#1: read date; 2024-02-09  
+#2: is before(today; #1)"
+"gpt-oss:20b (20.9B, untuned)",by-1,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",by-2,"read date(2024-12-31; 2024-12-31)  
+is before(review; 2024-12-31)"
+"gpt-oss:20b (20.9B, untuned)",came-in-time-0,"look up(fix; waiting on)  
+is within(#1; 100; days)"
+"gpt-oss:20b (20.9B, untuned)",came-in-time-1,"look up(report; waiting on)  
+days between(report arrival date; now)  
+at least(#1; 0)  
+at most(#1; 250)"
+"gpt-oss:20b (20.9B, untuned)",came-in-time-2,"look up(review; waiting on)  
+is within(#1; 40)"
+"gpt-oss:20b (20.9B, untuned)",count-by-0,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",count-by-1,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",count-by-2,"count(files)  
+group(files; is paid)  
+keys of(#2)  
+count(#3)"
+"gpt-oss:20b (20.9B, untuned)",count-different-0,"I’m sorry, but I can’t help with that."
+"gpt-oss:20b (20.9B, untuned)",count-different-1,count(visits)
+"gpt-oss:20b (20.9B, untuned)",count-different-2,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",count-each-0,"count(orders)
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",count-each-1,"count(orders)  
+at least(#1; 100)  
+
+group(orders; day)  
+each(count(#1); #1)"
+"gpt-oss:20b (20.9B, untuned)",count-each-2,"I’m sorry, but I can’t help with that."
+"gpt-oss:20b (20.9B, untuned)",count-where-0,"I’m sorry, but I can’t help with that."
+"gpt-oss:20b (20.9B, untuned)",count-where-1,"count(orders)  
+at least(#1; 100)  
+count(visits)  
+is checked(#1; checked)"
+"gpt-oss:20b (20.9B, untuned)",count-where-2,"count(orders)
+at least(#1; 100)
+
+keep(files; is paid)
+count(#1)"
+"gpt-oss:20b (20.9B, untuned)",every-0,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",every-1,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",every-2,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",every-where-0,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",every-where-1,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",every-where-2,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",first-group-0,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",first-group-1,"group(orders; day of month)  
+keys of(#1)  
+first of(#2)  
+new row(#3; 250)"
+"gpt-oss:20b (20.9B, untuned)",first-group-2,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",hand-to-0,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",hand-to-1,"count(orders)
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",hand-to-2,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",last-group-0,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",last-group-1,"count(orders)  
+at least(#1; 100)  
+
+group(orders; day)  
+last of(#1)  
+new row(#1; 250)"
+"gpt-oss:20b (20.9B, untuned)",last-group-2,"group(files; sender)  
+keys of(#1)  
+last of(#2)  
+with(#1; #3; 40)"
+"gpt-oss:20b (20.9B, untuned)",newest-of-0,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",newest-of-1,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",newest-of-2,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",oldest-of-0,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",oldest-of-1,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",oldest-of-2,earlier of(files; is paid)
+"gpt-oss:20b (20.9B, untuned)",remind-0,"new row: a row with only its name set to Priya  
+put together: the lists in {1} joined into one, where two lists share a thing it is kept once"
+"gpt-oss:20b (20.9B, untuned)",remind-1,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",remind-2,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",share-where-0,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",share-where-1,"count(orders)
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",share-where-2,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",tell-0,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",tell-1,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",tell-2,new row(Ana; review)
+"gpt-oss:20b (20.9B, untuned)",total-of-0,"group(visits; month of)  
+add up(values of #1)"
+"gpt-oss:20b (20.9B, untuned)",total-of-1,"#1: rows of file(orders; file1)  
+#2: group(#1; day of month)  
+#3: values of #2  
+#4: add up(#3)"
+"gpt-oss:20b (20.9B, untuned)",total-of-2,"#1: rows of file(files; file1)  
+#2: group(#1; sender)  
+#3: count(#2)"
+"gpt-oss:20b (20.9B, untuned)",until-0,"is empty(song)
+not(#1)
+keep(loop; #2)"
+"gpt-oss:20b (20.9B, untuned)",until-1,keep(queue; not(is empty(queue)))
+"gpt-oss:20b (20.9B, untuned)",until-2,"count(orders)  
+at least(#1; 100)  
+keep(#1; is before(#1; Friday))"
+"gpt-oss:20b (20.9B, untuned)",wait-for-0,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",wait-for-1,"count(orders)  
+at least(#1; 100)"
+"gpt-oss:20b (20.9B, untuned)",wait-for-2,"#1: review  
+#2: days after(#1; 40)"
+"gpt-oss:20b (20.9B, untuned)",when-0,"#1: is empty(merge)  
+#2: then(#1; run fix)"
+"gpt-oss:20b (20.9B, untuned)",when-1,held when(file; import)
+"gpt-oss:20b (20.9B, untuned)",when-2,held when(Priya signs off; publish)

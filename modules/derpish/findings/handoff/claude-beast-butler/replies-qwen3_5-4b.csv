@@ -1,0 +1,2838 @@
+model,id,reply
+"qwen3.5:4b (4.2B, untuned)",any-where-0,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"qwen3.5:4b (4.2B, untuned)",any-where-1,"field(an input; an input)
+read date(an input; an input)
+day before(an input; an input)
+later of(an input; an input)
+earlier of(an input; an input)
+days from(an input; an input)
+month of(an input; an input)
+week of(an input; an input)
+quarter of(an input; an input)
+year of(an input; an input)
+day of month(an input; an input)
+each(an input; an input)
+keep(an input; an input)
+put together(an input; an input)
+without repeats(an input; an input)
+count(an input; an input)
+group(an input; an input)
+keys of(an input; an input)
+is one of(an input; an input)
+is empty(an input; an input)
+is(an input; an input)
+not(an input; an input)
+either(an input; an input; an input)
+always(an input; an input)
+read cents(an input; an input)
+is before(an input; an input)
+held when(an input; an input; an input)
+plus(an input; an input)
+minus(an input; an input)
+times(an input; an input)
+smaller of(an input; an input)
+at least(an input; an input)
+with(an input; an input; an input)
+new row(an input; an input)
+ending of(an input; an input)
+rows of file(an input; an input)
+divided by(an input; an input)
+each pile(an input; an input)
+values of(an input; an input)
+add up(an input; an input)
+try each(an input; an input; an input)
+unsure as(an input; an input)
+your way(an input; an input)
+in order of(an input; an input)
+first of(an input; an input)
+last of(an input; an input)
+larger of(an input; an input)
+both(an input; an input)
+any of(an input; an input)
+out of(an input; an input)
+look up(an input; an input)
+more than(an input; an input)
+less than(an input; an input)
+days between(an input; an input)
+days after(an input; an input"
+"qwen3.5:4b (4.2B, untuned)",any-where-2,"field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+without repeats: {1} with each thing kept just one time, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided"
+"qwen3.5:4b (4.2B, untuned)",ask-0,"Derpish steps for ""whether the number of items in orders is no less than 100"":
+- count(orders)
+- at least(#1; 100)
+
+Derpish steps for ""please ask Priya: the fix"":
+- ask(Priya; the fix)"
+"qwen3.5:4b (4.2B, untuned)",ask-1,"Derpish steps for ""whether the number of items in orders is no less than 100"":
+- count(orders)
+- at least(#1; 100)"
+"qwen3.5:4b (4.2B, untuned)",ask-2,"Derpish steps for ""whether the number of items in orders is no less than 100"":
+- count(orders)
+- at least(#1; 100)
+
+Derpish steps for ""please ask Ana: the review"":
+- read date(Ana)
+- day before(#1)
+- later of(#2, #3)
+- earlier of(#4, #5)
+- days from(#6, #7)
+- month of(#8)
+- week of(#9)
+- quarter of(#10)
+- year of(#11)
+- day of month(#12, #13)
+- each(#14, #15)
+- keep(#16, #17)
+- put together(#18, #19)
+- without repeats(#20)
+- count(#21)
+- group(#22, #23)
+- keys of(#24)
+- is one of(#25, #26)
+- is empty(#27)
+- is(#28, #29)
+- not(#30)
+- either(#31, #32, #33)
+- always(#34)
+- read cents(#35)
+- is before(#36, #37)
+- held when(#38, #39, #40)
+- plus(#41, #42)
+- minus(#43, #44)
+- times(#45, #46)
+- smaller of(#47, #48)
+- at least(#49, #50)
+- with(#51, #52, #53)
+- new row(#54, #55)
+- ending of(#56)
+- rows of file(#57, #58)
+- divided by(#59, #60)
+- each pile(#61, #62)
+- values of(#63)
+- add up(#64)
+- try each(#65, #66, #67)
+- unsure as(#68, #69)
+- your way(#70, #71)
+- in order of(#72,"
+"qwen3.5:4b (4.2B, untuned)",average-of-0,mean(#1)
+"qwen3.5:4b (4.2B, untuned)",average-of-1,mean(#1)
+"qwen3.5:4b (4.2B, untuned)",average-of-2,mean(#1)
+"qwen3.5:4b (4.2B, untuned)",because-0,"#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+the day before #1
+the later of #1 and #2
+the earlier of #1 and #2
+every day from #1 to #2, both of them counted
+the month that #1 is in
+the Monday on or before #1
+the quarter of the year that #1 is in
+the year that #1 is in
+day #2 of #1
+#2 for each of #1
+those of #1 for which #2
+the lists in #1 joined into one, where two lists share a thing it is kept once
+#1 with each thing kept just one time, earliest first
+how many there are in #1
+#1 put into groups by #2, earliest group first
+the names of the groups in #1, earliest first
+whether #1 is one of #2
+whether #1 is empty
+whether #1 is #2
+the opposite of #1
+#2 when #1, and if not, #3
+yes, whatever #1 is
+#1 read as money in cents
+whether #1 is before #2
+#2, but held with the note #3 when #1
+#1 plus #2
+#1 minus #2
+#1 times #2
+the smaller of #1 and #2
+whether #1 is at least #2
+#1 with its #2 set to #3
+a row with only its #1 set to #2
+the ending of #1 after its last dot
+the rows in #1, file #2
+#1 divided by #2
+#2 for each pile of #1
+the piles of #1, in order
+#1 all added up
+each way in #1 tried on #2, judged by #3
+unsure, of the kind #1 (missing, cannot judge, disagree, readings, late fix, worked out or guess): #2
+#2 done your way, to #1
+#1 in order of #2
+the first of #1
+the last of #1
+the larger of #1 and #2
+both #1 and #2
+#1 or #2
+#1 out of #2
+what #1 keeps under #2
+whether #1 is more than #2
+whether"
+"qwen3.5:4b (4.2B, untuned)",because-1,"field(an input; an input)
+read date(an input; an input)
+day before(an input; an input)
+later of(an input; an input)
+earlier of(an input; an input)
+days from(an input; an input)
+month of(an input; an input)
+week of(an input; an input)
+quarter of(an input; an input)
+year of(an input; an input)
+day of month(an input; an input)
+each(an input; an input)
+keep(an input; an input)
+put together(an input; an input)
+without repeats(an input; an input)
+count(an input; an input)
+group(an input; an input)
+keys of(an input; an input)
+is one of(an input; an input)
+is empty(an input; an input)
+is(an input; an input)
+not(an input; an input)
+either(an input; an input; an input)
+always(an input; an input)
+read cents(an input; an input)
+is before(an input; an input)
+held when(an input; an input; an input)
+plus(an input; an input)
+minus(an input; an input)
+times(an input; an input)
+smaller of(an input; an input)
+at least(an input; an input)
+with(an input; an input; an input)
+new row(an input; an input)
+ending of(an input; an input)
+rows of file(an input; an input)
+divided by(an input; an input)
+each pile(an input; an input)
+values of(an input; an input)
+add up(an input; an input)
+try each(an input; an input; an input)
+unsure as(an input; an input)
+your way(an input; an input)
+in order of(an input; an input)
+first of(an input; an input)
+last of(an input; an input)
+larger of(an input; an input)
+both(an input; an input)
+any of(an input; an input)
+out of(an input; an input)
+look up(an input; an input)
+more than(an input; an input)
+less than(an input; an input)
+days between(an input; an input)
+days after(an input; an input"
+"qwen3.5:4b (4.2B, untuned)",because-2,"#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+the day before #1
+the later of #1 and #2
+the earlier of #1 and #2
+every day from #1 to #2, both of them counted
+the month that #1 is in
+the Monday on or before #1
+the quarter of the year that #1 is in
+the year that #1 is in
+day #2 of #1
+#2 for each of #1
+those of #1 for which #2
+the lists in #1 joined into one, where two lists share a thing it is kept once
+#1 with each thing kept just one time, earliest first
+how many there are in #1
+#1 put into groups by #2, earliest group first
+the names of the groups in #1, earliest first
+whether #1 is one of #2
+whether #1 is empty
+whether #1 is #2
+the opposite of #1
+#2 when #1, and if not, #3
+yes, whatever #1 is
+#1 read as money in cents
+whether #1 is before #2
+#2, but held with the note #3 when #1
+#1 plus #2
+#1 minus #2
+#1 times #2
+the smaller of #1 and #2
+whether #1 is at least #2
+#1 with its #2 set to #3
+a row with only its #1 set to #2
+the ending of #1 after its last dot
+the rows in #1, file #2
+#1 divided by #2
+#2 for each pile of #1
+the piles of #1, in order
+#1 all added up
+each way in #1 tried on #2, judged by #3
+unsure, of the kind #1 (missing, cannot judge, disagree, readings, late fix, worked out or guess): #2
+#2 done your way, to #1
+#1 in order of #2
+the first of #1
+the last of #1
+the larger of #1 and #2
+both #1 and #2
+#1 or #2
+#1 out of #2
+what #1 keeps under #2
+whether #1 is more than #2
+whether"
+"qwen3.5:4b (4.2B, untuned)",by-0,"#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+the day before #1
+the later of #1 and #2
+the earlier of #1 and #2
+every day from #1 to #2, both of them counted
+the month that #1 is in
+the Monday on or before #1
+the quarter of the year that #1 is in
+the year that #1 is in
+day #2 of #1
+#2 for each of #1
+those of #1 for which #2
+the lists in #1 joined into one, where two lists share a thing it is kept once
+#1 with each thing kept just one time, earliest first
+how many there are in #1
+#1 put into groups by #2, earliest group first
+the names of the groups in #1, earliest first
+whether #1 is one of #2
+whether #1 is empty
+whether #1 is #2
+the opposite of #1
+#2 when #1, and if not, #3
+yes, whatever #1 is
+#1 read as money in cents
+whether #1 is before #2
+#2, but held with the note #3 when #1
+#1 plus #2
+#1 minus #2
+#1 times #2
+the smaller of #1 and #2
+whether #1 is at least #2
+#1 with its #2 set to #3
+a row with only its #1 set to #2
+the ending of #1 after its last dot
+the rows in #1, file #2
+#1 divided by #2
+#2 for each pile of #1
+the piles of #1, in order
+#1 all added up
+each way in #1 tried on #2, judged by #3
+unsure, of the kind #1 (missing, cannot judge, disagree, readings, late fix, worked out or guess): #2
+#2 done your way, to #1
+#1 in order of #2
+the first of #1
+the last of #1
+the larger of #1 and #2
+both #1 and #2
+#1 or #2
+#1 out of #2
+what #1 keeps under #2
+whether #1 is more than #2
+whether"
+"qwen3.5:4b (4.2B, untuned)",by-1,"field(an input; an input)
+read date(an input; an input)
+day before(an input; an input)
+later of(an input; an input)
+earlier of(an input; an input)
+days from(an input; an input)
+month of(an input; an input)
+week of(an input; an input)
+quarter of(an input; an input)
+year of(an input; an input)
+day of month(an input; an input)
+each(an input; an input)
+keep(an input; an input)
+put together(an input; an input)
+without repeats(an input; an input)
+count(an input; an input)
+group(an input; an input)
+keys of(an input; an input)
+is one of(an input; an input)
+is empty(an input; an input)
+is(an input; an input)
+not(an input; an input)
+either(an input; an input; an input)
+always(an input; an input)
+read cents(an input; an input)
+is before(an input; an input)
+held when(an input; an input; an input)
+plus(an input; an input)
+minus(an input; an input)
+times(an input; an input)
+smaller of(an input; an input)
+at least(an input; an input)
+with(an input; an input; an input)
+new row(an input; an input)
+ending of(an input; an input)
+rows of file(an input; an input)
+divided by(an input; an input)
+each pile(an input; an input)
+values of(an input; an input)
+add up(an input; an input)
+try each(an input; an input; an input)
+unsure as(an input; an input)
+your way(an input; an input)
+in order of(an input; an input)
+first of(an input; an input)
+last of(an input; an input)
+larger of(an input; an input)
+both(an input; an input)
+any of(an input; an input)
+out of(an input; an input)
+look up(an input; an input)
+more than(an input; an input)
+less than(an input; an input)
+days between(an input; an input)
+days after(an input; an input"
+"qwen3.5:4b (4.2B, untuned)",by-2,"field(an input; an input)
+read date(an input; an input)
+day before(an input; an input)
+later of(an input; an input)
+earlier of(an input; an input)
+days from(an input; an input)
+month of(an input; an input)
+week of(an input; an input)
+quarter of(an input; an input)
+year of(an input; an input)
+day of month(an input; an input)
+each(an input; an input)
+keep(an input; an input)
+put together(an input; an input)
+without repeats(an input; an input)
+count(an input; an input)
+group(an input; an input)
+keys of(an input; an input)
+is one of(an input; an input)
+is empty(an input; an input)
+is(an input; an input)
+not(an input; an input)
+either(an input; an input; an input)
+always(an input; an input)
+read cents(an input; an input)
+is before(an input; an input)
+held when(an input; an input; an input)
+plus(an input; an input)
+minus(an input; an input)
+times(an input; an input)
+smaller of(an input; an input)
+at least(an input; an input)
+with(an input; an input; an input)
+new row(an input; an input)
+ending of(an input; an input)
+rows of file(an input; an input)
+divided by(an input; an input)
+each pile(an input; an input)
+values of(an input; an input)
+add up(an input; an input)
+try each(an input; an input; an input)
+unsure as(an input; an input)
+your way(an input; an input)
+in order of(an input; an input)
+first of(an input; an input)
+last of(an input; an input)
+larger of(an input; an input)
+both(an input; an input)
+any of(an input; an input)
+out of(an input; an input)
+look up(an input; an input)
+more than(an input; an input)
+less than(an input; an input)
+days between(an input; an input)
+days after(an input; an input"
+"qwen3.5:4b (4.2B, untuned)",came-in-time-0,"#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+the day before #1
+the later of #1 and #2
+the earlier of #1 and #2
+every day from #1 to #2, both of them counted
+the month that #1 is in
+the Monday on or before #1
+the quarter of the year that #1 is in
+the year that #1 is in
+day #2 of #1
+#2 for each of #1
+those of #1 for which #2
+the lists in #1 joined into one, where two lists share a thing it is kept once
+#1 with each thing kept just one time, earliest first
+how many there are in #1
+#1 put into groups by #2, earliest group first
+the names of the groups in #1, earliest first
+whether #1 is one of #2
+whether #1 is empty
+whether #1 is #2
+the opposite of #1
+#2 when #1, and if not, #3
+yes, whatever #1 is
+#1 read as money in cents
+whether #1 is before #2
+#2, but held with the note #3 when #1
+#1 plus #2
+#1 minus #2
+#1 times #2
+the smaller of #1 and #2
+whether #1 is at least #2
+#1 with its #2 set to #3
+a row with only its #1 set to #2
+the ending of #1 after its last dot
+the rows in #1, file #2
+#1 divided by #2
+#2 for each pile of #1
+the piles of #1, in order
+#1 all added up
+each way in #1 tried on #2, judged by #3
+unsure, of the kind #1 (missing, cannot judge, disagree, readings, late fix, worked out or guess): #2
+#2 done your way, to #1
+#1 in order of #2
+the first of #1
+the last of #1
+the larger of #1 and #2
+both #1 and #2
+#1 or #2
+#1 out of #2
+what #1 keeps under #2
+whether #1 is more than #2
+whether"
+"qwen3.5:4b (4.2B, untuned)",came-in-time-1,"#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+the day before #1
+the later of #1 and #2
+the earlier of #1 and #2
+every day from #1 to #2, both of them counted
+the month that #1 is in
+the Monday on or before #1
+the quarter of the year that #1 is in
+the year that #1 is in
+day #2 of #1
+#2 for each of #1
+those of #1 for which #2
+the lists in #1 joined into one, where two lists share a thing it is kept once
+#1 with each thing kept just one time, earliest first
+how many there are in #1
+#1 put into groups by #2, earliest group first
+the names of the groups in #1, earliest first
+whether #1 is one of #2
+whether #1 is empty
+whether #1 is #2
+the opposite of #1
+#2 when #1, and if not, #3
+yes, whatever #1 is
+#1 read as money in cents
+whether #1 is before #2
+#2, but held with the note #3 when #1
+#1 plus #2
+#1 minus #2
+#1 times #2
+the smaller of #1 and #2
+whether #1 is at least #2
+#1 with its #2 set to #3
+a row with only its #1 set to #2
+the ending of #1 after its last dot
+the rows in #1, file #2
+#1 divided by #2
+#2 for each pile of #1
+the piles of #1, in order
+#1 all added up
+each way in #1 tried on #2, judged by #3
+unsure, of the kind #1 (missing, cannot judge, disagree, readings, late fix, worked out or guess): #2
+#2 done your way, to #1
+#1 in order of #2
+the first of #1
+the last of #1
+the larger of #1 and #2
+both #1 and #2
+#1 or #2
+#1 out of #2
+what #1 keeps under #2
+whether #1 is more than #2
+whether"
+"qwen3.5:4b (4.2B, untuned)",came-in-time-2,"#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as"
+"qwen3.5:4b (4.2B, untuned)",count-by-0,"#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+the day before #1
+the later of #1 and #2
+the earlier of #1 and #2
+every day from #1 to #2, both of them counted
+the month that #1 is in
+the Monday on or before #1
+the quarter of the year that #1 is in
+the year that #1 is in
+day #2 of #1
+#2 for each of #1
+those of #1 for which #2
+the lists in #1 joined into one, where two lists share a thing it is kept once
+#1 with each thing kept just one time, earliest first
+how many there are in #1
+#1 put into groups by #2, earliest group first
+the names of the groups in #1, earliest first
+whether #1 is one of #2
+whether #1 is empty
+whether #1 is #2
+the opposite of #1
+#2 when #1, and if not, #3
+yes, whatever #1 is
+#1 read as money in cents
+whether #1 is before #2
+#2, but held with the note #3 when #1
+#1 plus #2
+#1 minus #2
+#1 times #2
+the smaller of #1 and #2
+whether #1 is at least #2
+#1 with its #2 set to #3
+a row with only its #1 set to #2
+the ending of #1 after its last dot
+the rows in #1, file #2
+#1 divided by #2
+#2 for each pile of #1
+the piles of #1, in order
+#1 all added up
+each way in #1 tried on #2, judged by #3
+unsure, of the kind #1 (missing, cannot judge, disagree, readings, late fix, worked out or guess): #2
+#2 done your way, to #1
+#1 in order of #2
+the first of #1
+the last of #1
+the larger of #1 and #2
+both #1 and #2
+#1 or #2
+#1 out of #2
+what #1 keeps under #2
+whether #1 is more than #2
+whether"
+"qwen3.5:4b (4.2B, untuned)",count-by-1,"field(an input; an input)
+read date(an input; an input)
+day before(an input; an input)
+later of(an input; an input)
+earlier of(an input; an input)
+days from(an input; an input)
+month of(an input; an input)
+week of(an input; an input)
+quarter of(an input; an input)
+year of(an input; an input)
+day of month(an input; an input)
+each(an input; an input)
+keep(an input; an input)
+put together(an input; an input)
+without repeats(an input; an input)
+count(an input; an input)
+group(an input; an input)
+keys of(an input; an input)
+is one of(an input; an input)
+is empty(an input; an input)
+is(an input; an input)
+not(an input; an input)
+either(an input; an input; an input)
+always(an input; an input)
+read cents(an input; an input)
+is before(an input; an input)
+held when(an input; an input; an input)
+plus(an input; an input)
+minus(an input; an input)
+times(an input; an input)
+smaller of(an input; an input)
+at least(an input; an input)
+with(an input; an input; an input)
+new row(an input; an input)
+ending of(an input; an input)
+rows of file(an input; an input)
+divided by(an input; an input)
+each pile(an input; an input)
+values of(an input; an input)
+add up(an input; an input)
+try each(an input; an input; an input)
+unsure as(an input; an input)
+your way(an input; an input)
+in order of(an input; an input)
+first of(an input; an input)
+last of(an input; an input)
+larger of(an input; an input)
+both(an input; an input)
+any of(an input; an input)
+out of(an input; an input)
+look up(an input; an input)
+more than(an input; an input)
+less than(an input; an input)
+days between(an input; an input)
+days after(an input; an input"
+"qwen3.5:4b (4.2B, untuned)",count-by-2,"field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+without repeats: {1} with each thing kept just one time, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided"
+"qwen3.5:4b (4.2B, untuned)",count-different-0,"#1 without repeats
+keys of(#1)"
+"qwen3.5:4b (4.2B, untuned)",count-different-1,"count(visits)
+without repeats(#1)
+keys of(#1)"
+"qwen3.5:4b (4.2B, untuned)",count-different-2,"count(files)
+without repeats(#1)
+keys of(#1)"
+"qwen3.5:4b (4.2B, untuned)",count-each-0,"count(visits)
+group(visits; month of)
+keys of(#1)
+each(#2; #3)
+read date(#4)
+day before(#5)
+later of(#6; #7)
+earlier of(#8; #9)
+days from(#10; #11)
+month of(#12)
+week of(#13)
+quarter of(#14)
+year of(#15)
+day of month(#16; #17)
+each(#18; #19)
+keep(#20; #21)
+put together(#22; #23)
+without repeats(#24)
+count(#25)
+group(#26; #27)
+keys of(#28)
+is one of(#29; #30)
+is empty(#31)
+is(#32; #33)
+not(#34)
+either(#35; #36; #37)
+always(#38)
+read cents(#39)
+is before(#40; #41)
+held when(#42; #43; #44)
+plus(#45; #46)
+minus(#47; #48)
+times(#49; #50)
+smaller of(#51; #52)
+at least(#53; #54)
+with(#55; #56; #57)
+new row(#58; #59)
+ending of(#60)
+rows of file(#61; #62)
+divided by(#63; #64)
+each pile(#65; #66)
+values of(#67)
+add up(#68)
+try each(#69; #70; #71)
+unsure as(#72; #73)
+your way(#74; #75)
+in order of(#76; #77)
+first of(#78)
+last of(#79)
+larger of(#80; #81)
+both(#82; #83)
+any of(#84; #85)
+out of(#86; #87)"
+"qwen3.5:4b (4.2B, untuned)",count-each-1,"field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+without repeats: {1} with each thing kept just one time, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided"
+"qwen3.5:4b (4.2B, untuned)",count-each-2,"field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+without repeats: {1} with each thing kept just one time, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided"
+"qwen3.5:4b (4.2B, untuned)",count-where-0,"#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as"
+"qwen3.5:4b (4.2B, untuned)",count-where-1,"#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as"
+"qwen3.5:4b (4.2B, untuned)",count-where-2,"#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as"
+"qwen3.5:4b (4.2B, untuned)",every-0,"field(an input; an input)
+read date(an input; an input)
+day before(an input; an input)
+later of(an input; an input)
+earlier of(an input; an input)
+days from(an input; an input)
+month of(an input; an input)
+week of(an input; an input)
+quarter of(an input; an input)
+year of(an input; an input)
+day of month(an input; an input)
+each(an input; an input)
+keep(an input; an input)
+put together(an input; an input)
+without repeats(an input; an input)
+count(an input; an input)
+group(an input; an input)
+keys of(an input; an input)
+is one of(an input; an input)
+is empty(an input; an input)
+is(an input; an input)
+not(an input; an input)
+either(an input; an input; an input)
+always(an input; an input)
+read cents(an input; an input)
+is before(an input; an input)
+held when(an input; an input; an input)
+plus(an input; an input)
+minus(an input; an input)
+times(an input; an input)
+smaller of(an input; an input)
+at least(an input; an input)
+with(an input; an input; an input)
+new row(an input; an input)
+ending of(an input; an input)
+rows of file(an input; an input)
+divided by(an input; an input)
+each pile(an input; an input)
+values of(an input; an input)
+add up(an input; an input)
+try each(an input; an input; an input)
+unsure as(an input; an input)
+your way(an input; an input)
+in order of(an input; an input)
+first of(an input; an input)
+last of(an input; an input)
+larger of(an input; an input)
+both(an input; an input)
+any of(an input; an input)
+out of(an input; an input)
+look up(an input; an input)
+more than(an input; an input)
+less than(an input; an input)
+days between(an input; an input)
+days after(an input; an input"
+"qwen3.5:4b (4.2B, untuned)",every-1,"Derpish steps for ""whether the number of items in orders is no less than 100"":
+- count(orders)
+- at least(#1; 100)"
+"qwen3.5:4b (4.2B, untuned)",every-2,"field(an input; an input)
+read date(an input; an input)
+day before(an input; an input)
+later of(an input; an input)
+earlier of(an input; an input)
+days from(an input; an input)
+month of(an input; an input)
+week of(an input; an input)
+quarter of(an input; an input)
+year of(an input; an input)
+day of month(an input; an input)
+each(an input; an input)
+keep(an input; an input)
+put together(an input; an input)
+without repeats(an input; an input)
+count(an input; an input)
+group(an input; an input)
+keys of(an input; an input)
+is one of(an input; an input)
+is empty(an input; an input)
+is(an input; an input)
+not(an input; an input)
+either(an input; an input; an input)
+always(an input; an input)
+read cents(an input; an input)
+is before(an input; an input)
+held when(an input; an input; an input)
+plus(an input; an input)
+minus(an input; an input)
+times(an input; an input)
+smaller of(an input; an input)
+at least(an input; an input)
+with(an input; an input; an input)
+new row(an input; an input)
+ending of(an input; an input)
+rows of file(an input; an input)
+divided by(an input; an input)
+each pile(an input; an input)
+values of(an input; an input)
+add up(an input; an input)
+try each(an input; an input; an input)
+unsure as(an input; an input)
+your way(an input; an input)
+in order of(an input; an input)
+first of(an input; an input)
+last of(an input; an input)
+larger of(an input; an input)
+both(an input; an input)
+any of(an input; an input)
+out of(an input; an input)
+look up(an input; an input)
+more than(an input; an input)
+less than(an input; an input)
+days between(an input; an input)
+days after(an input; an input"
+"qwen3.5:4b (4.2B, untuned)",every-where-0,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"qwen3.5:4b (4.2B, untuned)",every-where-1,"field(an input; an input)
+read date(an input; an input)
+day before(an input; an input)
+later of(an input; an input)
+earlier of(an input; an input)
+days from(an input; an input)
+month of(an input; an input)
+week of(an input; an input)
+quarter of(an input; an input)
+year of(an input; an input)
+day of month(an input; an input)
+each(an input; an input)
+keep(an input; an input)
+put together(an input; an input)
+without repeats(an input; an input)
+count(an input; an input)
+group(an input; an input)
+keys of(an input; an input)
+is one of(an input; an input)
+is empty(an input; an input)
+is(an input; an input)
+not(an input; an input)
+either(an input; an input; an input)
+always(an input; an input)
+read cents(an input; an input)
+is before(an input; an input)
+held when(an input; an input; an input)
+plus(an input; an input)
+minus(an input; an input)
+times(an input; an input)
+smaller of(an input; an input)
+at least(an input; an input)
+with(an input; an input; an input)
+new row(an input; an input)
+ending of(an input; an input)
+rows of file(an input; an input)
+divided by(an input; an input)
+each pile(an input; an input)
+values of(an input; an input)
+add up(an input; an input)
+try each(an input; an input; an input)
+unsure as(an input; an input)
+your way(an input; an input)
+in order of(an input; an input)
+first of(an input; an input)
+last of(an input; an input)
+larger of(an input; an input)
+both(an input; an input)
+any of(an input; an input)
+out of(an input; an input)
+look up(an input; an input)
+more than(an input; an input)
+less than(an input; an input)
+days between(an input; an input)
+days after(an input; an input"
+"qwen3.5:4b (4.2B, untuned)",every-where-2,"field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+without repeats: {1} with each thing kept just one time, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided"
+"qwen3.5:4b (4.2B, untuned)",first-group-0,"field(an input; an input)
+read date(an input; an input)
+day before(an input; an input)
+later of(an input; an input)
+earlier of(an input; an input)
+days from(an input; an input)
+month of(an input; an input)
+week of(an input; an input)
+quarter of(an input; an input)
+year of(an input; an input)
+day of month(an input; an input)
+each(an input; an input)
+keep(an input; an input)
+put together(an input; an input)
+without repeats(an input; an input)
+count(an input; an input)
+group(an input; an input)
+keys of(an input; an input)
+is one of(an input; an input)
+is empty(an input; an input)
+is(an input; an input)
+not(an input; an input)
+either(an input; an input; an input)
+always(an input; an input)
+read cents(an input; an input)
+is before(an input; an input)
+held when(an input; an input; an input)
+plus(an input; an input)
+minus(an input; an input)
+times(an input; an input)
+smaller of(an input; an input)
+at least(an input; an input)
+with(an input; an input; an input)
+new row(an input; an input)
+ending of(an input; an input)
+rows of file(an input; an input)
+divided by(an input; an input)
+each pile(an input; an input)
+values of(an input; an input)
+add up(an input; an input)
+try each(an input; an input; an input)
+unsure as(an input; an input)
+your way(an input; an input)
+in order of(an input; an input)
+first of(an input; an input)
+last of(an input; an input)
+larger of(an input; an input)
+both(an input; an input)
+any of(an input; an input)
+out of(an input; an input)
+look up(an input; an input)
+more than(an input; an input)
+less than(an input; an input)
+days between(an input; an input)
+days after(an input; an input"
+"qwen3.5:4b (4.2B, untuned)",first-group-1,"#1 read as a name written #2
+#1 put into groups by #2, earliest group first
+keys of(#1)
+earliest of(keys of(#1))
+full(#1; earliest of(keys of(#1)))"
+"qwen3.5:4b (4.2B, untuned)",first-group-2,"field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+without repeats: {1} with each thing kept just one time, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided"
+"qwen3.5:4b (4.2B, untuned)",hand-to-0,"fix for each of Priya
+held when missing, but held with the note late fix when unsure as readings: fix
+unsure as readings: fix
+read date: fix read as a day written 1
+day before: the day before 1
+later of: the later of 1 and 2
+earlier of: the earlier of 1 and 2
+days from: every day from 1 to 2, both of them counted
+month of: the month that 1 is in
+week of: the Monday on or before 1
+quarter of: the quarter of the year that 1 is in
+year of: the year that 1 is in
+day of month: day 2 of 1
+each: 2 for each of 1
+keep: those of 1 for which 2
+put together: the lists in 1 joined into one, where two lists share a thing it is kept once
+without repeats: 1 with each thing kept just one time, earliest first
+count: how many there are in 1
+group: 1 put into groups by 2, earliest group first
+keys of: the names of the groups in 1, earliest first
+is one of: whether 1 is one of 2
+is empty: whether 1 is empty
+is: whether 1 is 2
+not: the opposite of 1
+either: 2 when 1, and if not, 3
+always: yes, whatever 1 is
+read cents: 1 read as money in cents
+is before: whether 1 is before 2
+held when: 2, but held with the note 3 when 1
+plus: 1 plus 2
+minus: 1 minus 2
+times: 1 times 2
+smaller of: the smaller of 1 and 2
+at least: whether 1 is at least 2
+with: 1 with its 2 set to 3
+new row: a row with only its 1 set to 2
+ending of: the ending of 1 after its last dot
+rows of file: the rows in 1, file 2
+divided by: 1 divided by 2
+each pile: 2 for each pile of 1
+values of: the piles of 1, in order
+add up: 1 all"
+"qwen3.5:4b (4.2B, untuned)",hand-to-1,"Derpish steps for ""whether the number of items in orders is no less than 100"":
+- count(orders)
+- at least(#1; 100)"
+"qwen3.5:4b (4.2B, untuned)",hand-to-2,"hand(#1; #2)
+#1 = Ana"
+"qwen3.5:4b (4.2B, untuned)",last-group-0,"field(an input; an input)
+read date(an input; an input)
+day before(an input; an input)
+later of(an input; an input)
+earlier of(an input; an input)
+days from(an input; an input)
+month of(an input; an input)
+week of(an input; an input)
+quarter of(an input; an input)
+year of(an input; an input)
+day of month(an input; an input)
+each(an input; an input)
+keep(an input; an input)
+put together(an input; an input)
+without repeats(an input; an input)
+count(an input; an input)
+group(an input; an input)
+keys of(an input; an input)
+is one of(an input; an input)
+is empty(an input; an input)
+is(an input; an input)
+not(an input; an input)
+either(an input; an input; an input)
+always(an input; an input)
+read cents(an input; an input)
+is before(an input; an input)
+held when(an input; an input; an input)
+plus(an input; an input)
+minus(an input; an input)
+times(an input; an input)
+smaller of(an input; an input)
+at least(an input; an input)
+with(an input; an input; an input)
+new row(an input; an input)
+ending of(an input; an input)
+rows of file(an input; an input)
+divided by(an input; an input)
+each pile(an input; an input)
+values of(an input; an input)
+add up(an input; an input)
+try each(an input; an input; an input)
+unsure as(an input; an input)
+your way(an input; an input)
+in order of(an input; an input)
+first of(an input; an input)
+last of(an input; an input)
+larger of(an input; an input)
+both(an input; an input)
+any of(an input; an input)
+out of(an input; an input)
+look up(an input; an input)
+more than(an input; an input)
+less than(an input; an input)
+days between(an input; an input)
+days after(an input; an input"
+"qwen3.5:4b (4.2B, untuned)",last-group-1,"field(an input; an input)
+read date(an input; an input)
+day before(an input; an input)
+later of(an input; an input)
+earlier of(an input; an input)
+days from(an input; an input)
+month of(an input; an input)
+week of(an input; an input)
+quarter of(an input; an input)
+year of(an input; an input)
+day of month(an input; an input)
+each(an input; an input)
+keep(an input; an input)
+put together(an input; an input)
+without repeats(an input; an input)
+count(an input; an input)
+group(an input; an input)
+keys of(an input; an input)
+is one of(an input; an input)
+is empty(an input; an input)
+is(an input; an input)
+not(an input; an input)
+either(an input; an input; an input)
+always(an input; an input)
+read cents(an input; an input)
+is before(an input; an input)
+held when(an input; an input; an input)
+plus(an input; an input)
+minus(an input; an input)
+times(an input; an input)
+smaller of(an input; an input)
+at least(an input; an input)
+with(an input; an input; an input)
+new row(an input; an input)
+ending of(an input; an input)
+rows of file(an input; an input)
+divided by(an input; an input)
+each pile(an input; an input)
+values of(an input; an input)
+add up(an input; an input)
+try each(an input; an input; an input)
+unsure as(an input; an input)
+your way(an input; an input)
+in order of(an input; an input)
+first of(an input; an input)
+last of(an input; an input)
+larger of(an input; an input)
+both(an input; an input)
+any of(an input; an input)
+out of(an input; an input)
+look up(an input; an input)
+more than(an input; an input)
+less than(an input; an input)
+days between(an input; an input)
+days after(an input; an input"
+"qwen3.5:4b (4.2B, untuned)",last-group-2,"field: the #2 of #1
+read date: #1 read as a day written #2
+day before: the day before #1
+later of: the later of #1 and #2
+earlier of: the earlier of #1 and #2
+days from: every day from #1 to #2, both of them counted
+month of: the month that #1 is in
+week of: the Monday on or before #1
+quarter of: the quarter of the year that #1 is in
+year of: the year that #1 is in
+day of month: day #2 of #1
+each: #2 for each of #1
+keep: those of #1 for which #2
+put together: the lists in #1 joined into one, where two lists share a thing it is kept once
+without repeats: #1 with each thing kept just one time, earliest first
+count: how many there are in #1
+group: #1 put into groups by #2, earliest group first
+keys of: the names of the groups in #1, earliest first
+is one of: whether #1 is one of #2
+is empty: whether #1 is empty
+is: whether #1 is #2
+not: the opposite of #1
+either: #2 when #1, and if not, #3
+always: yes, whatever #1 is
+read cents: #1 read as money in cents
+is before: whether #1 is before #2
+held when: #2, but held with the note #3 when #1
+plus: #1 plus #2
+minus: #1 minus #2
+times: #1 times #2
+smaller of: the smaller of #1 and #2
+at least: whether #1 is at least #2
+with: #1 with its #2 set to #3
+new row: a row with only its #1 set to #2
+ending of: the ending of #1 after its last dot
+rows of file: the rows in #1, file #2
+divided by: #1 divided by #2
+each pile: #2 for each pile of #1
+values of: the piles of #1, in order
+add up: #1 all added up
+try each: each way in #1 tried on #2, judged by #3
+uns"
+"qwen3.5:4b (4.2B, untuned)",newest-of-0,"#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+the day before #1
+the later of #1 and #2
+the earlier of #1 and #2
+every day from #1 to #2, both of them counted
+the month that #1 is in
+the Monday on or before #1
+the quarter of the year that #1 is in
+the year that #1 is in
+day #2 of #1
+#2 for each of #1
+those of #1 for which #2
+the lists in #1 joined into one, where two lists share a thing it is kept once
+#1 with each thing kept just one time, earliest first
+how many there are in #1
+#1 put into groups by #2, earliest group first
+the names of the groups in #1, earliest first
+whether #1 is one of #2
+whether #1 is empty
+whether #1 is #2
+the opposite of #1
+#2 when #1, and if not, #3
+yes, whatever #1 is
+#1 read as money in cents
+whether #1 is before #2
+#2, but held with the note #3 when #1
+#1 plus #2
+#1 minus #2
+#1 times #2
+the smaller of #1 and #2
+whether #1 is at least #2
+#1 with its #2 set to #3
+a row with only its #1 set to #2
+the ending of #1 after its last dot
+the rows in #1, file #2
+#1 divided by #2
+#2 for each pile of #1
+the piles of #1, in order
+#1 all added up
+each way in #1 tried on #2, judged by #3
+unsure, of the kind #1 (missing, cannot judge, disagree, readings, late fix, worked out or guess): #2
+#2 done your way, to #1
+#1 in order of #2
+the first of #1
+the last of #1
+the larger of #1 and #2
+both #1 and #2
+#1 or #2
+#1 out of #2
+what #1 keeps under #2
+whether #1 is more than #2
+whether"
+"qwen3.5:4b (4.2B, untuned)",newest-of-1,"#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+the day before #1
+the later of #1 and #2
+the earlier of #1 and #2
+every day from #1 to #2, both of them counted
+the month that #1 is in
+the Monday on or before #1
+the quarter of the year that #1 is in
+the year that #1 is in
+day #2 of #1
+#2 for each of #1
+those of #1 for which #2
+the lists in #1 joined into one, where two lists share a thing it is kept once
+#1 with each thing kept just one time, earliest first
+how many there are in #1
+#1 put into groups by #2, earliest group first
+the names of the groups in #1, earliest first
+whether #1 is one of #2
+whether #1 is empty
+whether #1 is #2
+the opposite of #1
+#2 when #1, and if not, #3
+yes, whatever #1 is
+#1 read as money in cents
+whether #1 is before #2
+#2, but held with the note #3 when #1
+#1 plus #2
+#1 minus #2
+#1 times #2
+the smaller of #1 and #2
+whether #1 is at least #2
+#1 with its #2 set to #3
+a row with only its #1 set to #2
+the ending of #1 after its last dot
+the rows in #1, file #2
+#1 divided by #2
+#2 for each pile of #1
+the piles of #1, in order
+#1 all added up
+each way in #1 tried on #2, judged by #3
+unsure, of the kind #1 (missing, cannot judge, disagree, readings, late fix, worked out or guess): #2
+#2 done your way, to #1
+#1 in order of #2
+the first of #1
+the last of #1
+the larger of #1 and #2
+both #1 and #2
+#1 or #2
+#1 out of #2
+what #1 keeps under #2
+whether #1 is more than #2
+whether"
+"qwen3.5:4b (4.2B, untuned)",newest-of-2,"field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+without repeats: {1} with each thing kept just one time, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided"
+"qwen3.5:4b (4.2B, untuned)",oldest-of-0,"#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+the day before #1
+the later of #1 and #2
+the earlier of #1 and #2
+every day from #1 to #2, both of them counted
+the month that #1 is in
+the Monday on or before #1
+the quarter of the year that #1 is in
+the year that #1 is in
+day #2 of #1
+#2 for each of #1
+those of #1 for which #2
+the lists in #1 joined into one, where two lists share a thing it is kept once
+#1 with each thing kept just one time, earliest first
+how many there are in #1
+#1 put into groups by #2, earliest group first
+the names of the groups in #1, earliest first
+whether #1 is one of #2
+whether #1 is empty
+whether #1 is #2
+the opposite of #1
+#2 when #1, and if not, #3
+yes, whatever #1 is
+#1 read as money in cents
+whether #1 is before #2
+#2, but held with the note #3 when #1
+#1 plus #2
+#1 minus #2
+#1 times #2
+the smaller of #1 and #2
+whether #1 is at least #2
+#1 with its #2 set to #3
+a row with only its #1 set to #2
+the ending of #1 after its last dot
+the rows in #1, file #2
+#1 divided by #2
+#2 for each pile of #1
+the piles of #1, in order
+#1 all added up
+each way in #1 tried on #2, judged by #3
+unsure, of the kind #1 (missing, cannot judge, disagree, readings, late fix, worked out or guess): #2
+#2 done your way, to #1
+#1 in order of #2
+the first of #1
+the last of #1
+the larger of #1 and #2
+both #1 and #2
+#1 or #2
+#1 out of #2
+what #1 keeps under #2
+whether #1 is more than #2
+whether"
+"qwen3.5:4b (4.2B, untuned)",oldest-of-1,"#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+the day before #1
+the later of #1 and #2
+the earlier of #1 and #2
+every day from #1 to #2, both of them counted
+the month that #1 is in
+the Monday on or before #1
+the quarter of the year that #1 is in
+the year that #1 is in
+day #2 of #1
+#2 for each of #1
+those of #1 for which #2
+the lists in #1 joined into one, where two lists share a thing it is kept once
+#1 with each thing kept just one time, earliest first
+how many there are in #1
+#1 put into groups by #2, earliest group first
+the names of the groups in #1, earliest first
+whether #1 is one of #2
+whether #1 is empty
+whether #1 is #2
+the opposite of #1
+#2 when #1, and if not, #3
+yes, whatever #1 is
+#1 read as money in cents
+whether #1 is before #2
+#2, but held with the note #3 when #1
+#1 plus #2
+#1 minus #2
+#1 times #2
+the smaller of #1 and #2
+whether #1 is at least #2
+#1 with its #2 set to #3
+a row with only its #1 set to #2
+the ending of #1 after its last dot
+the rows in #1, file #2
+#1 divided by #2
+#2 for each pile of #1
+the piles of #1, in order
+#1 all added up
+each way in #1 tried on #2, judged by #3
+unsure, of the kind #1 (missing, cannot judge, disagree, readings, late fix, worked out or guess): #2
+#2 done your way, to #1
+#1 in order of #2
+the first of #1
+the last of #1
+the larger of #1 and #2
+both #1 and #2
+#1 or #2
+#1 out of #2
+what #1 keeps under #2
+whether #1 is more than #2
+whether"
+"qwen3.5:4b (4.2B, untuned)",oldest-of-2,"field(an input; an input)
+read date(an input; an input)
+day before(an input; an input)
+later of(an input; an input)
+earlier of(an input; an input)
+days from(an input; an input)
+month of(an input; an input)
+week of(an input; an input)
+quarter of(an input; an input)
+year of(an input; an input)
+day of month(an input; an input)
+each(an input; an input)
+keep(an input; an input)
+put together(an input; an input)
+without repeats(an input; an input)
+count(an input; an input)
+group(an input; an input)
+keys of(an input; an input)
+is one of(an input; an input)
+is empty(an input; an input)
+is(an input; an input)
+not(an input; an input)
+either(an input; an input; an input)
+always(an input; an input)
+read cents(an input; an input)
+is before(an input; an input)
+held when(an input; an input; an input)
+plus(an input; an input)
+minus(an input; an input)
+times(an input; an input)
+smaller of(an input; an input)
+at least(an input; an input)
+with(an input; an input; an input)
+new row(an input; an input)
+ending of(an input; an input)
+rows of file(an input; an input)
+divided by(an input; an input)
+each pile(an input; an input)
+values of(an input; an input)
+add up(an input; an input)
+try each(an input; an input; an input)
+unsure as(an input; an input)
+your way(an input; an input)
+in order of(an input; an input)
+first of(an input; an input)
+last of(an input; an input)
+larger of(an input; an input)
+both(an input; an input)
+any of(an input; an input)
+out of(an input; an input)
+look up(an input; an input)
+more than(an input; an input)
+less than(an input; an input)
+days between(an input; an input)
+days after(an input; an input"
+"qwen3.5:4b (4.2B, untuned)",remind-0,"#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+#1 read as"
+"qwen3.5:4b (4.2B, untuned)",remind-1,"#1 read as a day written {2}
+{1} read as a day written {2}
+the day before {1}
+the later of {1} and {2}
+the earlier of {1} and {2}
+every day from {1} to {2}, both of them counted
+the month that {1} is in
+the Monday on or before {1}
+the quarter of the year that {1} is in
+the year that {1} is in
+day {2} of {1}
+{2} for each of {1}
+those of {1} for which {2}
+the lists in {1} joined into one, where two lists share a thing it is kept once
+{1} with each thing kept just one time, earliest first
+how many there are in {1}
+{1} put into groups by {2}, earliest group first
+the names of the groups in {1}, earliest first
+whether {1} is one of {2}
+whether {1} is empty
+whether {1} is {2}
+the opposite of {1}
+{2} when {1}, and if not, {3}
+yes, whatever {1} is
+{1} read as money in cents
+whether {1} is before {2}
+{2}, but held with the note {3} when {1}
+{1} plus {2}
+{1} minus {2}
+{1} times {2}
+the smaller of {1} and {2}
+whether {1} is at least {2}
+{1} with its {2} set to {3}
+a row with only its {1} set to {2}
+the ending of {1} after its last dot
+the rows in {1}, file {2}
+{1} divided by {2}
+{2} for each pile of {1}
+the piles of {1}, in order
+{1} all added up
+each way in {1} tried on {2}, judged by {3}
+unsure, of the kind {1} (missing, cannot judge, disagree, readings, late fix, worked out or guess): {2}
+{2} done your way, to {1}
+{1} in order of {2}"
+"qwen3.5:4b (4.2B, untuned)",remind-2,"#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+day before #1
+the later of #1 and #2
+the earlier of #1 and #2
+every day from #1 to #2, both of them counted
+the month that #1 is in
+the Monday on or before #1
+the quarter of the year that #1 is in
+the year that #1 is in
+day #2 of #1
+#2 for each of #1
+those of #1 for which #2
+the lists in #1 joined into one, where two lists share a thing it is kept once
+#1 with each thing kept just one time, earliest first
+how many there are in #1
+#1 put into groups by #2, earliest group first
+the names of the groups in #1, earliest first
+whether #1 is one of #2
+whether #1 is empty
+whether #1 is #2
+the opposite of #1
+#2 when #1, and if not, #3
+yes, whatever #1 is
+#1 read as money in cents
+whether #1 is before #2
+#2, but held with the note #3 when #1
+#1 plus #2
+#1 minus #2
+#1 times #2
+the smaller of #1 and #2
+whether #1 is at least #2
+#1 with its #2 set to #3
+a row with only its #1 set to #2
+the ending of #1 after its last dot
+the rows in #1, file #2
+#1 divided by #2
+#2 for each pile of #1
+the piles of #1, in order
+#1 all added up
+each way in #1 tried on #2, judged by #3
+unsure, of the kind #1 (missing, cannot judge, disagree, readings, late fix, worked out or guess): #2
+#2 done your way, to #1
+#1 in order of #2
+the first of #1
+the last of #1
+the larger of #1 and #2
+both #1 and #2
+#1 or #2
+#1 out of #2
+what #1 keeps under #2
+whether #1 is more than #2
+whether #"
+"qwen3.5:4b (4.2B, untuned)",share-where-0,"field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+without repeats: {1} with each thing kept just one time, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided"
+"qwen3.5:4b (4.2B, untuned)",share-where-1,"field(an input; an input)
+read date(an input; an input)
+day before(an input; an input)
+later of(an input; an input)
+earlier of(an input; an input)
+days from(an input; an input)
+month of(an input; an input)
+week of(an input; an input)
+quarter of(an input; an input)
+year of(an input; an input)
+day of month(an input; an input)
+each(an input; an input)
+keep(an input; an input)
+put together(an input; an input)
+without repeats(an input; an input)
+count(an input; an input)
+group(an input; an input)
+keys of(an input; an input)
+is one of(an input; an input)
+is empty(an input; an input)
+is(an input; an input)
+not(an input; an input)
+either(an input; an input; an input)
+always(an input; an input)
+read cents(an input; an input)
+is before(an input; an input)
+held when(an input; an input; an input)
+plus(an input; an input)
+minus(an input; an input)
+times(an input; an input)
+smaller of(an input; an input)
+at least(an input; an input)
+with(an input; an input; an input)
+new row(an input; an input)
+ending of(an input; an input)
+rows of file(an input; an input)
+divided by(an input; an input)
+each pile(an input; an input)
+values of(an input; an input)
+add up(an input; an input)
+try each(an input; an input; an input)
+unsure as(an input; an input)
+your way(an input; an input)
+in order of(an input; an input)
+first of(an input; an input)
+last of(an input; an input)
+larger of(an input; an input)
+both(an input; an input)
+any of(an input; an input)
+out of(an input; an input)
+look up(an input; an input)
+more than(an input; an input)
+less than(an input; an input)
+days between(an input; an input)
+days after(an input; an input"
+"qwen3.5:4b (4.2B, untuned)",share-where-2,"field(an input; an input)
+read date(an input; an input)
+day before(an input; an input)
+later of(an input; an input)
+earlier of(an input; an input)
+days from(an input; an input)
+month of(an input; an input)
+week of(an input; an input)
+quarter of(an input; an input)
+year of(an input; an input)
+day of month(an input; an input)
+each(an input; an input)
+keep(an input; an input)
+put together(an input; an input)
+without repeats(an input; an input)
+count(an input; an input)
+group(an input; an input)
+keys of(an input; an input)
+is one of(an input; an input)
+is empty(an input; an input)
+is(an input; an input)
+not(an input; an input)
+either(an input; an input; an input)
+always(an input; an input)
+read cents(an input; an input)
+is before(an input; an input)
+held when(an input; an input; an input)
+plus(an input; an input)
+minus(an input; an input)
+times(an input; an input)
+smaller of(an input; an input)
+at least(an input; an input)
+with(an input; an input; an input)
+new row(an input; an input)
+ending of(an input; an input)
+rows of file(an input; an input)
+divided by(an input; an input)
+each pile(an input; an input)
+values of(an input; an input)
+add up(an input; an input)
+try each(an input; an input; an input)
+unsure as(an input; an input)
+your way(an input; an input)
+in order of(an input; an input)
+first of(an input; an input)
+last of(an input; an input)
+larger of(an input; an input)
+both(an input; an input)
+any of(an input; an input)
+out of(an input; an input)
+look up(an input; an input)
+more than(an input; an input)
+less than(an input; an input)
+days between(an input; an input)
+days after(an input; an input"
+"qwen3.5:4b (4.2B, untuned)",tell-0,"Derpish steps for ""whether the number of items in orders is no less than 100"":
+- count(orders)
+- at least(#1; 100)"
+"qwen3.5:4b (4.2B, untuned)",tell-1,"Derpish steps for ""whether the number of items in orders is no less than 100"":
+- count(orders)
+- at least(#1; 100)"
+"qwen3.5:4b (4.2B, untuned)",tell-2,"Derpish steps for ""whether the number of items in orders is no less than 100"":
+- count(orders)
+- at least(#1; 100)
+
+Derpish steps for ""please tell Ana: the review"":
+- put together(Ana, the review)
+- new row(the review, Ana)"
+"qwen3.5:4b (4.2B, untuned)",total-of-0,"field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+without repeats: {1} with each thing kept just one time, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided"
+"qwen3.5:4b (4.2B, untuned)",total-of-1,"field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+without repeats: {1} with each thing kept just one time, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided"
+"qwen3.5:4b (4.2B, untuned)",total-of-2,"field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+without repeats: {1} with each thing kept just one time, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided"
+"qwen3.5:4b (4.2B, untuned)",until-0,"keep(orders; is empty)
+read date(#1)
+day before(#1)
+later of(#1; #2)
+earlier of(#1; #2)
+days from(#1; #2)
+month of(#1)
+week of(#1)
+quarter of(#1)
+year of(#1)
+day of month(#1; #2)
+each(#1; #2)
+keep(#1; #2)
+put together(#1; #2)
+without repeats(#1)
+count(#1)
+group(#1; #2)
+keys of(#1)
+is one of(#1; #2)
+is empty(#1)
+is(#1; #2)
+not(#1)
+either(#1; #2; #3)
+always(#1)
+read cents(#1)
+is before(#1; #2)
+held when(#1; #2; #3)
+plus(#1; #2)
+minus(#1; #2)
+times(#1; #2)
+smaller of(#1; #2)
+at least(#1; #2)
+with(#1; #2; #3)
+new row(#1; #2)
+ending of(#1)
+rows of file(#1; #2)
+divided by(#1; #2)
+each pile(#1; #2)
+values of(#1)
+add up(#1)
+try each(#1; #2; #3)
+unsure as(#1; #2)
+your way(#1; #2)
+in order of(#1; #2)
+first of(#1)
+last of(#1)
+larger of(#1; #2)
+both(#1; #2)
+any of(#1; #2)
+out of(#1; #2)
+look up(#1; #2)
+more than(#1; #2)
+less than(#1; #2)
+days between(#1; #2)
+days after(#1; #2)
+smallest of(#1)
+largest of(#1)
+first n of(#1; #2)
+last n of(#1; #2)
+rounded to(#1; #2)
+is within(#1; #2; #"
+"qwen3.5:4b (4.2B, untuned)",until-1,"keep(orders; is empty)
+read date(#1; #2)
+day before(#1; #2)
+later of(#1; #2)
+earlier of(#1; #2)
+days from(#1; #2)
+month of(#1; #2)
+week of(#1; #2)
+quarter of(#1; #2)
+year of(#1; #2)
+day of month(#1; #2)
+each(#1; #2)
+keep(#1; #2)
+put together(#1; #2)
+without repeats(#1; #2)
+count(#1; #2)
+group(#1; #2)
+keys of(#1; #2)
+is one of(#1; #2)
+is empty(#1; #2)
+is(#1; #2)
+not(#1; #2)
+either(#1; #2; #3)
+always(#1; #2)
+read cents(#1; #2)
+is before(#1; #2)
+held when(#1; #2; #3)
+plus(#1; #2)
+minus(#1; #2)
+times(#1; #2)
+smaller of(#1; #2)
+at least(#1; #2)
+with(#1; #2; #3)
+new row(#1; #2)
+ending of(#1; #2)
+rows of file(#1; #2)
+divided by(#1; #2)
+each pile(#1; #2)
+values of(#1; #2)
+add up(#1; #2)
+try each(#1; #2; #3)
+unsure as(#1; #2)
+your way(#1; #2)
+in order of(#1; #2)
+first of(#1; #2)
+last of(#1; #2)
+larger of(#1; #2)
+both(#1; #2)
+any of(#1; #2)
+out of(#1; #2)
+look up(#1; #2)
+more than(#1; #2)
+less than(#1; #2)
+days between(#1; #2)
+days after(#1; #2"
+"qwen3.5:4b (4.2B, untuned)",until-2,"keep(all steps written as #1, #2 ... for which the day before is on or before Friday)"
+"qwen3.5:4b (4.2B, untuned)",wait-for-0,"#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+the day before #1
+the later of #1 and #2
+the earlier of #1 and #2
+every day from #1 to #2, both of them counted
+the month that #1 is in
+the Monday on or before #1
+the quarter of the year that #1 is in
+the year that #1 is in
+day #2 of #1
+#2 for each of #1
+those of #1 for which #2
+the lists in #1 joined into one, where two lists share a thing it is kept once
+#1 with each thing kept just one time, earliest first
+how many there are in #1
+#1 put into groups by #2, earliest group first
+the names of the groups in #1, earliest first
+whether #1 is one of #2
+whether #1 is empty
+whether #1 is #2
+the opposite of #1
+#2 when #1, and if not, #3
+yes, whatever #1 is
+#1 read as money in cents
+whether #1 is before #2
+#2, but held with the note #3 when #1
+#1 plus #2
+#1 minus #2
+#1 times #2
+the smaller of #1 and #2
+whether #1 is at least #2
+#1 with its #2 set to #3
+a row with only its #1 set to #2
+the ending of #1 after its last dot
+the rows in #1, file #2
+#1 divided by #2
+#2 for each pile of #1
+the piles of #1, in order
+#1 all added up
+each way in #1 tried on #2, judged by #3
+unsure, of the kind #1 (missing, cannot judge, disagree, readings, late fix, worked out or guess): #2
+#2 done your way, to #1
+#1 in order of #2
+the first of #1
+the last of #1
+the larger of #1 and #2
+both #1 and #2
+#1 or #2
+#1 out of #2
+what #1 keeps under #2
+whether #1 is more than #2
+whether"
+"qwen3.5:4b (4.2B, untuned)",wait-for-1,"#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+the day before #1
+the later of #1 and #2
+the earlier of #1 and #2
+every day from #1 to #2, both of them counted
+the month that #1 is in
+the Monday on or before #1
+the quarter of the year that #1 is in
+the year that #1 is in
+day #2 of #1
+#2 for each of #1
+those of #1 for which #2
+the lists in #1 joined into one, where two lists share a thing it is kept once
+#1 with each thing kept just one time, earliest first
+how many there are in #1
+#1 put into groups by #2, earliest group first
+the names of the groups in #1, earliest first
+whether #1 is one of #2
+whether #1 is empty
+whether #1 is #2
+the opposite of #1
+#2 when #1, and if not, #3
+yes, whatever #1 is
+#1 read as money in cents
+whether #1 is before #2
+#2, but held with the note #3 when #1
+#1 plus #2
+#1 minus #2
+#1 times #2
+the smaller of #1 and #2
+whether #1 is at least #2
+#1 with its #2 set to #3
+a row with only its #1 set to #2
+the ending of #1 after its last dot
+the rows in #1, file #2
+#1 divided by #2
+#2 for each pile of #1
+the piles of #1, in order
+#1 all added up
+each way in #1 tried on #2, judged by #3
+unsure, of the kind #1 (missing, cannot judge, disagree, readings, late fix, worked out or guess): #2
+#2 done your way, to #1
+#1 in order of #2
+the first of #1
+the last of #1
+the larger of #1 and #2
+both #1 and #2
+#1 or #2
+#1 out of #2
+what #1 keeps under #2
+whether #1 is more than #2
+whether"
+"qwen3.5:4b (4.2B, untuned)",wait-for-2,"#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+the day before #1
+the later of #1 and #2
+the earlier of #1 and #2
+every day from #1 to #2, both of them counted
+the month that #1 is in
+the Monday on or before #1
+the quarter of the year that #1 is in
+the year that #1 is in
+day #2 of #1
+#2 for each of #1
+those of #1 for which #2
+the lists in #1 joined into one, where two lists share a thing it is kept once
+#1 with each thing kept just one time, earliest first
+how many there are in #1
+#1 put into groups by #2, earliest group first
+the names of the groups in #1, earliest first
+whether #1 is one of #2
+whether #1 is empty
+whether #1 is #2
+the opposite of #1
+#2 when #1, and if not, #3
+yes, whatever #1 is
+#1 read as money in cents
+whether #1 is before #2
+#2, but held with the note #3 when #1
+#1 plus #2
+#1 minus #2
+#1 times #2
+the smaller of #1 and #2
+whether #1 is at least #2
+#1 with its #2 set to #3
+a row with only its #1 set to #2
+the ending of #1 after its last dot
+the rows in #1, file #2
+#1 divided by #2
+#2 for each pile of #1
+the piles of #1, in order
+#1 all added up
+each way in #1 tried on #2, judged by #3
+unsure, of the kind #1 (missing, cannot judge, disagree, readings, late fix, worked out or guess): #2
+#2 done your way, to #1
+#1 in order of #2
+the first of #1
+the last of #1
+the larger of #1 and #2
+both #1 and #2
+#1 or #2
+#1 out of #2
+what #1 keeps under #2
+whether #1 is more than #2
+whether"
+"qwen3.5:4b (4.2B, untuned)",when-0,"#1 read as a day written #2
+#1 read as money in cents
+#1 read as a day written #2
+the day before #1
+the later of #1 and #2
+the earlier of #1 and #2
+every day from #1 to #2, both of them counted
+the month that #1 is in
+the Monday on or before #1
+the quarter of the year that #1 is in
+the year that #1 is in
+day #2 of #1
+#2 for each of #1
+those of #1 for which #2
+the lists in #1 joined into one, where two lists share a thing it is kept once
+#1 with each thing kept just one time, earliest first
+how many there are in #1
+#1 put into groups by #2, earliest group first
+the names of the groups in #1, earliest first
+whether #1 is one of #2
+whether #1 is empty
+whether #1 is #2
+the opposite of #1
+#2 when #1, and if not, #3
+yes, whatever #1 is
+#1 read as money in cents
+whether #1 is before #2
+#2, but held with the note #3 when #1
+#1 plus #2
+#1 minus #2
+#1 times #2
+the smaller of #1 and #2
+whether #1 is at least #2
+#1 with its #2 set to #3
+a row with only its #1 set to #2
+the ending of #1 after its last dot
+the rows in #1, file #2
+#1 divided by #2
+#2 for each pile of #1
+the piles of #1, in order
+#1 all added up
+each way in #1 tried on #2, judged by #3
+unsure, of the kind #1 (missing, cannot judge, disagree, readings, late fix, worked out or guess): #2
+#2 done your way, to #1
+#1 in order of #2
+the first of #1
+the last of #1
+the larger of #1 and #2
+both #1 and #2
+#1 or #2
+#1 out of #2
+what #1 keeps under #2
+whether #1 is more than #2
+whether"
+"qwen3.5:4b (4.2B, untuned)",when-1,"an input; an input
+read date(an input; an input)
+day before(an input; an input)
+later of(an input; an input)
+earlier of(an input; an input)
+days from(an input; an input)
+month of(an input; an input)
+week of(an input; an input)
+quarter of(an input; an input)
+year of(an input; an input)
+day of month(an input; an input)
+each(an input; an input)
+keep(an input; an input)
+put together(an input; an input)
+without repeats(an input; an input)
+count(an input; an input)
+group(an input; an input)
+keys of(an input; an input)
+is one of(an input; an input)
+is empty(an input; an input)
+is(an input; an input)
+not(an input; an input)
+either(an input; an input; an input)
+always(an input; an input)
+read cents(an input; an input)
+is before(an input; an input)
+held when(an input; an input; an input)
+plus(an input; an input)
+minus(an input; an input)
+times(an input; an input)
+smaller of(an input; an input)
+at least(an input; an input)
+with(an input; an input; an input)
+new row(an input; an input)
+ending of(an input; an input)
+rows of file(an input; an input)
+divided by(an input; an input)
+each pile(an input; an input)
+values of(an input; an input)
+add up(an input; an input)
+try each(an input; an input; an input)
+unsure as(an input; an input)
+your way(an input; an input)
+in order of(an input; an input)
+first of(an input; an input)
+last of(an input; an input)
+larger of(an input; an input)
+both(an input; an input)
+any of(an input; an input)
+out of(an input; an input)
+look up(an input; an input)
+more than(an input; an input)
+less than(an input; an input)
+days between(an input; an input)
+days after(an input; an input)"
+"qwen3.5:4b (4.2B, untuned)",when-2,"#1 read as a name written #2
+#1 read as a day written #2
+the day before #1
+the later of #1 and #2
+the earlier of #1 and #2
+every day from #1 to #2, both of them counted
+the month that #1 is in
+the Monday on or before #1
+the quarter of the year that #1 is in
+the year that #1 is in
+day #2 of #1
+#2 for each of #1
+those of #1 for which #2
+the lists in #1 joined into one, where two lists share a thing it is kept once
+#1 with each thing kept just one time, earliest first
+how many there are in #1
+#1 put into groups by #2, earliest group first
+the names of the groups in #1, earliest first
+whether #1 is one of #2
+whether #1 is empty
+whether #1 is #2
+the opposite of #1
+#2 when #1, and if not, #3
+yes, whatever #1 is
+#1 read as money in cents
+whether #1 is before #2
+#2, but held with the note #3 when #1
+#1 plus #2
+#1 minus #2
+#1 times #2
+the smaller of #1 and #2
+whether #1 is at least #2
+#1 with its #2 set to #3
+a row with only its #1 set to #2
+the ending of #1 after its last dot
+the rows in #1, file #2
+#1 divided by #2
+#2 for each pile of #1
+the piles of #1, in order
+#1 all added up
+each way in #1 tried on #2, judged by #3
+unsure, of the kind #1 (missing, cannot judge, disagree, readings, late fix, worked out or guess): #2
+#2 done your way, to #1
+#1 in order of #2
+the first of #1
+the last of #1
+the larger of #1 and #2
+both #1 and #2
+#1 or #2
+#1 out of #2
+what #1 keeps under #2
+whether #1 is more than #2
+whether #1 is less than #2"

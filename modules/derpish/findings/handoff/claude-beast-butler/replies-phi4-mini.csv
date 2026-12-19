@@ -1,0 +1,1000 @@
+model,id,reply
+"phi4-mini (3.8B, untuned)",any-where-0,"count(orders)
+is empty(#1; 0)
+
+Line: whether the day of month is before the day of month
+is before(#2; #1)
+
+Line: whether the day of month is after the day of month
+is after(#2; #1)
+
+Line: whether the day of month is the same as the day of month
+is(#2; #1)
+
+Line: whether the day of month is before or after the day of month
+either(is before(#2; #1), is after(#2; #1))
+
+Line: whether the day of month is within 5 days of the day of month
+is within(5; #1)
+
+Line: whether the day of month is 5 days before the day of month
+is before(5; #1)
+
+Line: whether the day of month is 5 days after the day of month
+is after(5; #1)
+
+Line: whether the day of month is exactly 5 days before the day of month
+is(#5; #1)
+
+Line: whether the day of month is exactly 5 days after the day of month
+is(#5; #1)
+
+Line: whether the day of month is within 10 days of the day of month
+is within(10; #1)
+
+Line: whether the day of month is 10 days before the day of month
+is before(10; #1)
+
+Line: whether the day of month is 10 days after the day of month
+is after(10; #1)
+
+Line: whether the day of month is exactly 10 days before the day of month
+is(#10; #1)
+
+Line: whether the day of month is exactly 10 days after the day of month
+is(#10; #1)
+
+Line: whether the day of month is within 15 days of the day of month
+is within(15; #1)
+
+Line: whether the day of month is 15 days before the day of month
+is before(15; #1)
+
+Line: whether the day of month is 15 days after the day of month
+is after(15; #1)
+
+Line: whether the day of month is exactly 15 days before the day of month
+is(#15; #1)
+
+Line: whether the day of month is exactly 15 days after the day of month
+is(#15; #1)
+
+Line: whether the day of month is within"
+"phi4-mini (3.8B, untuned)",any-where-1,"count(orders)
+at least(#1; 100)
+
+Line: whether the day is before the day after the day before yesterday
+is before(#2; earlier of(day before(yesterday); day after(yesterday)))
+
+Line: whether the day is after the day before the day after yesterday
+is after(#2; later of(day before(yesterday); day after(yesterday)))
+
+Line: every day from yesterday to tomorrow, both of them counted
+days from(yesterday; tomorrow)
+
+Line: the month that yesterday is in
+month of(yesterday)
+
+Line: the Monday on or before yesterday
+week of(yesterday)
+
+Line: the quarter of the year that yesterday is in
+quarter of(yesterday)
+
+Line: the day of yesterday
+day of(yesterday)
+
+Line: whether yesterday is a day of the month
+is day(yesterday)
+
+Line: whether yesterday is a day of the month
+is day(yesterday)
+
+Line: whether yesterday is a day of the month
+is day(yesterday)
+
+Line: whether yesterday is a day of the month
+is day(yesterday)
+
+Line: whether yesterday is a day of the month
+is day(yesterday)
+
+Line: whether yesterday is a day of the month
+is day(yesterday)
+
+Line: whether yesterday is a day of the month
+is day(yesterday)
+
+Line: whether yesterday is a day of the month
+is day(yesterday)
+
+Line: whether yesterday is a day of the month
+is day(yesterday)
+
+Line: whether yesterday is a day of the month
+is day(yesterday)
+
+Line: whether yesterday is a day of the month
+is day(yesterday)
+
+Line: whether yesterday is a day of the month
+is day(yesterday)
+
+Line: whether yesterday is a day of the month
+is day(yesterday)
+
+Line: whether yesterday is a day of the month
+is day(yesterday)
+
+Line: whether yesterday is a day of the month
+is day(yesterday)
+
+Line: whether yesterday is a day of the month
+is day(yesterday)
+
+Line: whether yesterday is a day of the month
+is day(yesterday)
+
+Line: whether yesterday is a day of the month
+is day(yesterday)
+
+Line: whether yesterday is a day of the month
+is day(yesterday)
+
+Line: whether yesterday is a day of the month
+is day(yesterday)
+
+Line: whether yesterday is a day of the month
+is day(yesterday)
+
+Line: whether yesterday is a day of the month"
+"phi4-mini (3.8B, untuned)",any-where-2,"count(orders)
+at least(#1; 100)
+
+Line: whether the day after 5th March 2021 is a Sunday
+day after(#1; 5th March 2021)
+is before(#2; Sunday)
+
+Line: whether the first Monday of January 2021 is before the first Monday of February 2021
+first of(#1; January 2021)
+first of(#2; February 2021)
+is before(#3; #4)
+
+Line: whether the first Monday of January 2021 is after the first Monday of December 2020
+first of(#1; January 2021)
+first of(#2; December 2020)
+is after(#3; #4)
+
+Line: whether the first Monday of January 2021 is before the first Monday of January 2022
+first of(#1; January 2021)
+first of(#2; January 2022)
+is before(#3; #4)
+
+Line: whether the first Monday of January 2021 is after the first Monday of January 2020
+first of(#1; January 2021)
+first of(#2; January 2020)
+is after(#3; #4)
+
+Line: whether the first Monday of January 2021 is before the first Monday of January 2023
+first of(#1; January 2021)
+first of(#2; January 2023)
+is before(#3; #4)
+
+Line: whether the first Monday of January 2021 is after the first Monday of January 2020
+first of(#1; January 2021)
+first of(#2; January 2020)
+is after(#3; #4)
+
+Line: whether the first Monday of January 2021 is before the first Monday of January 2024
+first of(#1; January 2021)
+first of(#2; January 2024)
+is before(#3; #4)
+
+Line: whether the first Monday of January 2021 is after the first Monday of January 2022
+first of(#1; January 2021)
+first of(#2; January 2022)
+is after(#3; #4)
+
+Line: whether the first Monday of January 2021 is before the first Monday of January 2023
+first of(#1; January 2021)
+first of(#2; January 2023)
+is before(#3; #4)
+
+Line"
+"phi4-mini (3.8B, untuned)",ask-0,"count(orders)
+at least(#1; 100)
+
+Line: please ask Priya: the fix
+your way(#1; Priya)"
+"phi4-mini (3.8B, untuned)",ask-1,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",ask-2,"count(orders)
+at least(#1; 100)
+
+Line: please ask Ana: the review
+is: (#1; review)"
+"phi4-mini (3.8B, untuned)",average-of-0,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",average-of-1,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",average-of-2,"count(files)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",because-0,"count(orders)
+at least(#1; 100)
+
+Line: the fix, the reason being Priya
+
+is(#1; Priya)"
+"phi4-mini (3.8B, untuned)",because-1,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",because-2,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",by-0,"count(orders)
+at least(#1; 100)
+
+Line: the fix, to be completed no later than 2024-02-09
+up to n tries(#1; 2024-02-09, 1)
+
+Line: whether the day after 2023-12-01 is 2024-01-02
+days after(#1; 1)
+
+Line: whether 2023-12-01 is before 2024-01-02
+is before(#1; #2)
+
+Line: whether 2023-12-01 is after 2024-01-02
+is after(#1; #2)
+
+Line: whether 2023-12-01 is the same day as 2024-01-02
+is(#1; #2)
+
+Line: whether 2023-12-01 is either 2024-01-02 or 2024-12-31
+either(#1; #2, 2024-12-31)
+
+Line: whether 2023-12-01 is neither 2024-01-02 nor 2024-12-31
+not(#1; #2, 2024-12-31)
+
+Line: whether 2023-12-01 is either 2024-01-02 or 2024-12-31
+either(#1; #2, #3)
+
+Line: whether 2023-12-01 is before 2024-01-02
+is before(#1; #2)
+
+Line: whether 2023-12-01 is after 2024-01-02
+is after(#1; #2)
+
+Line: whether 2023-12-01 is the same day as 2024-01-02
+is(#1; #2)
+
+Line: whether 2023-12-01 is either 2024-01-02 or 2024-12-31
+either(#1; #2, #3)
+
+Line: whether 2023-12-01 is neither 2024-01-02 nor 2024-12-31
+not(#1; #2, #3)
+
+Line: whether 2023-12-01 is before 2024-01-02
+is before(#1; #2)
+
+Line: whether 2023-12-01 is after 2024-01-02
+is"
+"phi4-mini (3.8B, untuned)",by-1,"count(orders)
+at least(#1; 100)
+is(#1; 100)"
+"phi4-mini (3.8B, untuned)",by-2,"count(orders)
+at least(#1; 100)
+
+Line: the review, to be completed no later than 2024-12-31
+year of(2024-12-31)
+is empty(#2)
+is(#2; 2024-12-31)
+
+Line: the day after 2024-12-31
+days after(#1; 1)
+is before(#3; 2024-12-31)
+is empty(#4)
+is(#4; 2024-01-01)
+
+Line: the day before 2024-12-31
+day before(#1; 1)
+is before(#3; 2024-12-31)
+is empty(#4)
+is(#4; 2024-12-30)
+
+Line: the day after 2024-12-31
+days after(#1; 1)
+is after(#3; 2024-12-31)
+is empty(#4)
+is(#4; 2024-01-01)
+
+Line: the day before 2024-12-31
+day before(#1; 1)
+is after(#3; 2024-12-31)
+is empty(#4)
+is(#4; 2024-12-30)
+
+Line: the day after 2024-12-31
+days after(#1; 1)
+is after(#3; 2024-12-31)
+is empty(#4)
+is(#4; 2024-01-01)
+
+Line: the day before 2024-12-31
+day before(#1; 1)
+is after(#3; 2024-12-31)
+is empty(#4)
+is(#4; 2024-12-30)
+
+Line: the day after 2024-12-31
+days after(#1; 1)
+is after(#3; 2024-12-31)
+is empty(#4)
+is(#4; 2024-01-01)
+
+Line: the day before 2024-12-31
+day before(#1; 1)
+is after(#3; 2024-12-31)
+is empty(#4)
+is(#4; 2024-12-30)
+
+Line: the day after 2024-12-31
+days after(#1; 1)
+is after(#3; 2024-12-31)"
+"phi4-mini (3.8B, untuned)",came-in-time-0,"count(orders)
+at least(#1; 100)
+
+Line: whether the fix was provided within 100 days
+up to 100 tries
+is within(#1; 100)
+then(provided it arrived; #2)"
+"phi4-mini (3.8B, untuned)",came-in-time-1,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",came-in-time-2,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",count-by-0,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",count-by-1,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",count-by-2,"count(files)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",count-different-0,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",count-different-1,"count(visits)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",count-different-2,"count(files)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",count-each-0,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",count-each-1,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",count-each-2,"count(files)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",count-where-0,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",count-where-1,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",count-where-2,"count(files)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",every-0,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",every-1,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",every-2,"count(orders)
+at least(#1; 100)
+every month, please run the billing"
+"phi4-mini (3.8B, untuned)",every-where-0,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",every-where-1,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",every-where-2,"count(files)
+at least(#1; 0)"
+"phi4-mini (3.8B, untuned)",first-group-0,"count(orders)
+at least(#1; 100)
+
+Line: the first of the months in visits
+first of(months in visits)
+
+Line: the first of the quarters in the year
+first of(quarters in the year)
+
+Line: the first of the days in the month
+first of(days in the month)
+
+Line: the first of the weeks in the year
+first of(weeks in the year)
+
+Line: the first of the months in the year
+first of(months in the year)
+
+Line: the first of the quarters in the year
+first of(quarters in the year)
+
+Line: the first of the days in the week
+first of(days in the week)
+
+Line: the first of the weeks in the year
+first of(weeks in the year)
+
+Line: the first of the months in the year
+first of(months in the year)
+
+Line: the first of the quarters in the year
+first of(quarters in the year)
+
+Line: the first of the days in the month
+first of(days in the month)
+
+Line: the first of the weeks in the year
+first of(weeks in the year)
+
+Line: the first of the months in the year
+first of(months in the year)
+
+Line: the first of the quarters in the year
+first of(quarters in the year)
+
+Line: the first of the days in the week
+first of(days in the week)
+
+Line: the first of the weeks in the year
+first of(weeks in the year)
+
+Line: the first of the months in the year
+first of(months in the year)
+
+Line: the first of the quarters in the year
+first of(quarters in the year)
+
+Line: the first of the days in the month
+first of(days in the month)
+
+Line: the first of the weeks in the year
+first of(weeks in the year)
+
+Line: the first of the months in the year
+first of(months in the year)
+
+Line: the first of the quarters in the year
+first of(quarters in the year)
+
+Line: the first of the days in the week
+first of(days in the week)
+
+Line: the first of the weeks in the year
+first of(weeks in the year)
+
+Line: the first of the months in the year
+first of(months in the year)
+
+Line: the first of the quarters in the year
+first of(quarters in the year)
+
+Line:"
+"phi4-mini (3.8B, untuned)",first-group-1,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",first-group-2,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",hand-to-0,"count(orders)
+at least(#1; 100)
+
+Line: please hand the fix to Priya
+
+put together(orders; Priya)"
+"phi4-mini (3.8B, untuned)",hand-to-1,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",hand-to-2,"count(orders)
+at least(#1; 100)
+
+Line: please hand the review to Ana
+put together(you; Ana)"
+"phi4-mini (3.8B, untuned)",last-group-0,"count(orders)
+at least(#1; 100)
+
+Line: the first of the first 10 of the months
+first(10, months)
+
+Line: the first of the first 5 of the quarters
+first(5, quarters)
+
+Line: the first of the first 3 of the years
+first(3, years)
+
+Line: the first of the first 2 of the days
+first(2, days)
+
+Line: the first of the first 2 of the weeks
+first(2, weeks)
+
+Line: the first of the first 2 of the months
+first(2, months)
+
+Line: the first of the first 2 of the quarters
+first(2, quarters)
+
+Line: the first of the first 2 of the years
+first(2, years)
+
+Line: the first of the first 2 of the days
+first(2, days)
+
+Line: the first of the first 2 of the weeks
+first(2, weeks)
+
+Line: the first of the first 2 of the months
+first(2, months)
+
+Line: the first of the first 2 of the quarters
+first(2, quarters)
+
+Line: the first of the first 2 of the years
+first(2, years)
+
+Line: the first of the first 2 of the days
+first(2, days)
+
+Line: the first of the first 2 of the weeks
+first(2, weeks)
+
+Line: the first of the first 2 of the months
+first(2, months)
+
+Line: the first of the first 2 of the quarters
+first(2, quarters)
+
+Line: the first of the first 2 of the years
+first(2, years)
+
+Line: the first of the first 2 of the days
+first(2, days)
+
+Line: the first of the first 2 of the weeks
+first(2, weeks)
+
+Line: the first of the first 2 of the months
+first(2, months)
+
+Line: the first of the first 2 of the quarters
+first(2, quarters)
+
+Line: the first of the first 2 of the years
+first(2, years)
+
+Line: the first of the first 2 of the days
+first(2, days)
+
+Line: the first of the first 2 of the weeks
+first(2, weeks)
+
+Line: the first of the first 2 of the months"
+"phi4-mini (3.8B, untuned)",last-group-1,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",last-group-2,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",newest-of-0,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",newest-of-1,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",newest-of-2,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",oldest-of-0,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",oldest-of-1,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",oldest-of-2,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",remind-0,"count(orders)
+at least(#1; 100)
+
+Line: please remind Priya of the fix on 2024-02-09
+
+read date(2024-02-09) as a day written
+day before(2024-02-09)
+
+Line: the day before 2024-02-09
+
+later of(2024-02-09, now)
+
+Line: the later of 2024-02-09 and now
+
+earlier of(2024-02-09, now)
+
+Line: the earlier of 2024-02-09 and now
+
+days from(now) to(2024-02-09), both of them counted
+
+Line: every day from now to 2024-02-09, both of them counted
+
+month of(now)
+
+Line: the month that now is in
+
+week of(now)
+
+Line: the Monday on or before now
+
+quarter of(now)
+
+Line: the quarter of the year that now is in
+
+year of(now)
+
+Line: the year that now is in
+
+day of month(now)
+
+Line: day 2 of now
+
+each day of month(now)
+
+Line: {2} for each of day of month(now}
+
+keep days of month(now) for which not empty
+
+Line: those of day of month(now) for which not empty
+
+put together lists in day of month(now) joined into one, where two lists share a thing it is kept once
+
+Line: the lists in day of month(now) joined into one, where two lists share a thing it is kept once
+
+without repeats list in day of month(now) with each thing kept just one time, earliest first
+
+Line: {1} with each thing kept just one time, earliest first
+
+count(list in day of month(now) without repeats)
+
+Line: how many there are in {1}
+
+group(list in day of month(now) without repeats) by day of month(now), earliest group first
+
+Line: {1} put into groups by day of month(now), earliest group first
+
+keys of groups in day of month(now) without repeats
+
+Line: the names of the groups in {1}, earliest first
+
+is one of(list in day of month(now) without repeats, 2024-02-09)
+
+Line: whether {1} is one of {2}
+
+is empty(list in day of month(now) without repeats)
+
+Line: whether {1} is empty
+
+is(list"
+"phi4-mini (3.8B, untuned)",remind-1,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",remind-2,"count(orders)
+at least(#1; 100)
+read date(#2) as a day written
+is(#1; no less than 100)"
+"phi4-mini (3.8B, untuned)",share-where-0,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",share-where-1,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",share-where-2,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",tell-0,"count(orders)
+at least(#1; 100)
+
+Line: please tell Priya: the fix
+your way(#1; the fix)"
+"phi4-mini (3.8B, untuned)",tell-1,"count(orders)
+at least(#1; 100)
+
+Line: please tell Codex: the report
+your way(#1; the report)"
+"phi4-mini (3.8B, untuned)",tell-2,"count(orders)
+at least(#1; 100)
+
+Line: please tell Ana: the review
+your way(#2; review)"
+"phi4-mini (3.8B, untuned)",total-of-0,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",total-of-1,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",total-of-2,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",until-0,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",until-1,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",until-2,"count(orders)
+at least(#1; 100)
+run until(#2; Friday)"
+"phi4-mini (3.8B, untuned)",wait-for-0,"count(orders)
+at least(#1; 100)
+
+Line: read the date as a day written
+read date: {1} read as a day written {2}
+
+Line: the day before {1}
+day before: the day before {1}
+
+Line: the later of {1} and {2}
+later of: the later of {1} and {2}
+
+Line: the earlier of {1} and {2}
+earlier of: the earlier of {1} and {2}
+
+Line: every day from {1} to {2}, both of them counted
+days from: every day from {1} to {2}, both of them counted
+
+Line: the month that {1} is in
+month of: the month that {1} is in
+
+Line: the Monday on or before {1}
+week of: the Monday on or before {1}
+
+Line: the quarter of the year that {1} is in
+quarter of: the quarter of the year that {1} is in
+
+Line: the year that {1} is in
+year of: the year that {1} is in
+
+Line: day {2} of {1}
+day of month: day {2} of {1}
+
+Line: {2} for each of {1}
+each: {2} for each of {1}
+
+Line: those of {1} for which {2}
+keep: those of {1} for which {2}
+
+Line: the lists in {1} joined into one, where two lists share a thing it is kept once
+put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+
+Line: {1} with each thing kept just one time, earliest first
+without repeats: {1} with each thing kept just one time, earliest first
+
+Line: how many there are in {1}
+count: how many there are in {1}
+
+Line: {1} put into groups by {2}, earliest group first
+group: {1} put into groups by {2}, earliest group first
+
+Line: the names of the groups in {1}, earliest first
+keys of: the names of the groups in {1}, earliest first
+
+Line: whether {1} is one of {2}
+is one of: whether {1} is one of {2}
+
+Line: whether {1} is empty
+is"
+"phi4-mini (3.8B, untuned)",wait-for-1,"count(orders)
+at least(#1; 100)
+
+Line: please wait for the report, allowing no more than 250 days
+up to 250 days"
+"phi4-mini (3.8B, untuned)",wait-for-2,"count(orders)
+at least(#1; 100)
+wait(orders; 40 days)"
+"phi4-mini (3.8B, untuned)",when-0,"count(orders)
+at least(#1; 100)
+
+Line: put together the lists in joined into one, where two lists share a thing it is kept once
+
+put together joined
+
+Line: with each thing kept just one time, earliest first
+
+without repeats
+
+Line: whether {1} is empty
+
+is empty
+
+Line: whether {1} is yes, whatever {1} is
+
+always
+
+Line: whether {1} is before {2}
+
+is before
+
+Line: whether {1} is no, the opposite of {1}
+
+not
+
+Line: {2} when {1}, but held with the note {3} when {1}
+
+held when
+
+Line: {1} plus {2}
+
+plus
+
+Line: {1} minus {2}
+
+minus
+
+Line: {1} times {2}
+
+times
+
+Line: the smaller of {1} and {2}
+
+smaller of
+
+Line: the larger of {1} and {2}
+
+larger of
+
+Line: whether {1} is at least {2}
+
+at least
+
+Line: {1} with its {2} set to {3}
+
+with
+
+Line: a row with only its {1} set to {2}
+
+new row
+
+Line: the ending of {1} after its last dot
+
+ending of
+
+Line: the rows in {1}, file {2}
+
+rows of file
+
+Line: {1} divided by {2}
+
+divided by
+
+Line: {2} for each pile of {1}
+
+each pile
+
+Line: the piles of {1}, in order
+
+values of
+
+Line: {1} all added up
+
+add up
+
+Line: each way in {1} tried on {2}, judged by {3}
+
+try each
+
+Line: unsure, of the kind {1} (missing, cannot judge, disagree, readings, late fix, worked out or guess)
+
+unsure as
+
+Line: {2} done your way, to {1}
+
+your way
+
+Line: {1} in order of {2}
+
+in order of
+
+Line: the first of {1}
+
+first of
+
+Line: the last of {1}
+
+last of
+
+Line: {1} or {2}
+
+either
+
+Line: {1} or {2}
+
+any of
+
+Line: what {1} keeps under {2}
+
+look up
+
+Line: whether {1} is more than {2}
+
+more than
+
+Line:"
+"phi4-mini (3.8B, untuned)",when-1,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",when-2,"count(orders)
+at least(#1; 100)
+
+Line: put together the lists in joined into one, where two lists share a thing it is kept once
+
+put together(#1; #2)
+
+Line: whether {1} is empty
+
+is empty(#1)
+
+Line: whether {1} is {2}
+
+is(#1; #2)
+
+Line: whether {1} is before {2}
+
+is before(#1; #2)
+
+Line: whether {1} is after {2}
+
+is after(#1; #2)
+
+Line: whether {1} is within {2} of {3}
+
+is within(#1; {2}; {3})
+
+Line: whether {1} is not before {2}
+
+not before(#1; #2)
+
+Line: whether {1} is not after {2}
+
+not after(#1; #2)
+
+Line: whether {1} is before {2}
+
+is before(#1; #2)
+
+Line: whether {1} is after {2}
+
+is after(#1; #2)
+
+Line: whether {1} is before {2}
+
+is before(#1; #2)
+
+Line: whether {1} is after {2}
+
+is after(#1; #2)
+
+Line: whether {1} is before {2}
+
+is before(#1; #2)
+
+Line: whether {1} is after {2}
+
+is after(#1; #2)
+
+Line: whether {1} is before {2}
+
+is before(#1; #2)
+
+Line: whether {1} is after {2}
+
+is after(#1; #2)
+
+Line: whether {1} is before {2}
+
+is before(#1; #2)
+
+Line: whether {1} is after {2}
+
+is after(#1; #2)
+
+Line: whether {1} is before {2}
+
+is before(#1; #2)
+
+Line: whether {1} is after {2}
+
+is after(#1; #2)
+
+Line: whether {1} is before {2}
+
+is before(#1; #2)
+
+Line: whether {1} is after {2}
+
+is after(#1; #2)
+
+Line: whether {1} is before {2}
+
+is before(#1; #2)
+
+Line: whether {1} is after {2}
+
+is after(#1; #2)
+
+Line: whether {1} is before {2}
+
+is before(#1; #2)"

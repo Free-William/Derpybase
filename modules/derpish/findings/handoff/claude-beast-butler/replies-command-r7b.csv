@@ -1,0 +1,1660 @@
+model,id,reply
+"command-r7b (8.0B, untuned)",any-where-0,"- whether {1} is more than {2}
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, of the kind {1} (missing, cannot judge, disagree, readings, late fix, worked out or guess): {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- more than: whether {1} is more than {2}
+- less than: whether {1"
+"command-r7b (8.0B, untuned)",any-where-1,"- whether {1} is one of {2}
+- is one of: whether {1} is one of {2}"
+"command-r7b (8.0B, untuned)",any-where-2,"- whether {1} is one of {2}
+- is one of: whether {1} is one of {2}"
+"command-r7b (8.0B, untuned)",ask-0,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",ask-1,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",ask-2,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",average-of-0,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",average-of-1,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",average-of-2,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",because-0,"- whether the number of items in orders is no less than 100
+- count(orders)
+- at least(#1; 100)"
+"command-r7b (8.0B, untuned)",because-1,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",because-2,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",by-0,"- whether the number of items in orders is no less than 100
+- count(orders)
+- at least(#1; 100)
+
+- the fix, to be completed no later than 2024-02-09
+- later of(#1; 2024-02-09)"
+"command-r7b (8.0B, untuned)",by-1,"- whether the report is completed by 2024-03-01
+- is before(#1; 2024-03-01)"
+"command-r7b (8.0B, untuned)",by-2,"- read date: 31 of December 2024 read as a day written 2024-12-31
+- later of: 31 of December 2024 and 2024-12-31
+- is before: 2024-12-31 is before 2024-12-31"
+"command-r7b (8.0B, untuned)",came-in-time-0,"- whether the number of items in orders is no less than 100
+- count(orders)
+- at least(#1; 100)
+
+- what the fix was waiting on, provided it arrived within 100 days
+- unsure as: unsure, of the kind (missing, cannot judge, disagree, readings, late fix, worked out or guess): #1
+- your way: #2 done your way, to #1
+- in order of: #1 in order of #2
+- first of: the first of #1
+- days between: how many days it is from #1 to #2
+- days after: the day #2 days after #1
+- smallest of: the smallest of #1
+- largest of: the largest of #2
+- next after: the one after #2 in #1, going round to the first after the last
+- up to n tries: #1 tried on #2 again and again, at most #3 times, until it is not held
+- then: #1, and after it, #2, which waits for it
+- together: #1 and #2 done at the same time, over when both are done"
+"command-r7b (8.0B, untuned)",came-in-time-1,"- whether the report was waiting on, provided it arrived within 250 days
+- is one of: whether the report is one of the items in orders
+- is before: whether the report is before the day 250
+- days between: how many days it is from the report to the day 250
+- days after: the day 250 days after the report
+- at least: whether the report is at least 250 days old
+- count: how many there are in orders
+- each pile: orders for each pile of the report
+- values of: the piles of orders, in order
+- add up: orders all added up
+- try each: each way in orders tried on the report, judged by whether it is one of the items in orders
+- unsure as: unsure, of the kind orders (missing, cannot judge, disagree, readings, late fix, worked out or guess): the report
+- your way: the report done your way, to orders
+- in order of: orders in order of the report
+- first of: the first of orders
+- last of: the last of orders
+- larger of: the larger of orders and the report
+- both: both orders and the report
+- any of: orders or the report
+- out of: orders out of the report
+- look up: what orders keeps under the report
+- more than: whether orders is more than the report
+- less than: whether orders is less than the report
+- smallest of: the smallest of orders
+- largest of: the largest of orders
+- first n of: the first 1 of orders
+- last n of: the last 1 of orders
+- rounded to: orders rounded to 0 places, a half going away from zero
+- is within: whether orders is within 0 of the report
+- next after: the one after the report in orders, going round to the first after the last
+- every nth: every one of orders whose place is a whole times 1
+- as it was at: what orders held at the report: the latest one not after it
+- up to n tries: orders tried on the report again and again, at most 1 times, until it is not held
+- then: orders, and after it, the report, which waits for it
+- together: orders"
+"command-r7b (8.0B, untuned)",came-in-time-2,"- whether the review was waiting on, provided it arrived within 40 days
+- held when: the review, but held with the note ""arrived within 40 days"" when orders
+- days between: how many days it is from orders to the review
+- days after: the day 40 days after orders
+- is before: whether orders is before the review
+- is one of: whether orders is one of the reviews
+- count: how many there are in orders
+- at least: whether orders is at least 40
+- read date: orders read as a day written ""40 days after""
+- day before: the day before orders
+- later of: the later of orders and the review
+- earlier of: the earlier of orders and the review
+- days from: every day from orders to the review, both of them counted
+- month of: the month that orders is in
+- week of: the Monday on or before orders
+- quarter of: the quarter of the year that orders is in
+- year of: the year that orders is in
+- day of month: day 40 of orders
+- each: 40 for each of orders
+- keep: those of orders for which ""arrived within 40 days""
+- without repeats: orders with each thing kept just one time, earliest first
+- put together: the lists in orders joined into one, where two lists share a thing it is kept once
+- try each: each way in orders tried on the review, judged by ""arrived within 40 days""
+- unsure as: unsure, of the kind ""arrived within 40 days"" (missing, cannot judge, disagree, readings, late fix, worked out or guess): the review"
+"command-r7b (8.0B, untuned)",count-by-0,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",count-by-1,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",count-by-2,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",count-different-0,"- count(orders)
+- is empty(orders)
+- is one of(orders; items)
+- group(orders; item)
+- keys of(orders)
+- each(item; orders)
+- is one of(item; items)
+- not(item)
+- either(item; items; not(item))
+- always(item)
+- read cents(item)
+- is before(item; date)
+- held when(item; date; note)
+- plus(item; number)
+- minus(item; number)
+- times(item; number)
+- smaller of(item; number)
+- at least(item; number)
+- with(item; value; value)
+- new row(item; value)
+- ending of(item; string)
+- rows of file(item; file)
+- divided by(item; number)
+- each pile(item; piles)
+- values of(item; piles)
+- add up(item; piles)
+- try each(item; options; condition)
+- unsure as(item; kind; result)
+- your way(item; result; target)
+- in order of(item; order)
+- first of(item; list)
+- last of(item; list)
+- larger of(item; number)
+- both(item; number)
+- any of(item; number)
+- out of(item; number)
+- look up(item; key)
+- more than(item; number)
+- less than(item; number)
+- days between(item; date1; date2)
+- days after(item; date; days)
+- smallest of(item; list)
+- largest of(item; list)
+- first n of(item; n; list)
+- last n of(item; n; list)
+- rounded to(item; places; number)
+- is within(item; margin; number)
+- next after(item; date; list)
+- every nth(item; n; list)
+- as it was at(item; time; value)
+- up to n tries(item; target; max_tries; tries)
+- then(item; condition; result)
+- together("
+"command-r7b (8.0B, untuned)",count-different-1,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",count-different-2,"- count(files)
+- each(file) for each of (files)
+- is one of (file; distinct)
+- group(files; file)
+- keys of (files)
+- is empty (files)
+- is (file; distinct)
+- not (file)
+- either (file; distinct) when (file), and if not, (not distinct)
+- always (file)
+- read cents (file)
+- is before (file; distinct)
+- held when (file; distinct) but held with the note (file) when (file)
+- plus (file; distinct)
+- minus (file; distinct)
+- times (file; distinct)
+- smaller of (file; distinct)
+- at least (file; distinct)
+- with (file; distinct) set to (file)
+- new row (file; distinct)
+- ending of (file; distinct) after its last dot
+- rows of file (file; distinct)
+- divided by (file; distinct)
+- each pile (file; distinct) for each pile of (files)
+- values of (files)
+- add up (file; distinct)
+- try each (file; distinct) each way in (file) tried on (file), judged by (file)
+- unsure as (file; distinct) unsure, of the kind (file) (missing, cannot judge, disagree, readings, late fix, worked out or guess): (file)
+- your way (file; distinct) done your way, to (file)
+- in order of (file; distinct) in order of (file)
+- first of (file; distinct)
+- last of (file; distinct)
+- larger of (file; distinct)
+- both (file; distinct)
+- any of (file; distinct)
+- out of (file; distinct)
+- look up (file; distinct) what (file) keeps under (file)
+- more than (file; distinct) whether (file) is more than (file)
+- less than (file; distinct) whether (file) is less than (file)
+- days between (file; distinct) how many days it is from (file) to (file)
+- days after (file; distinct) the day (file) days after (file)"
+"command-r7b (8.0B, untuned)",count-each-0,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",count-each-1,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",count-each-2,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",count-where-0,"- whether the number of orders is no less than 100
+- count(orders)
+- at least(#1; 100)
+
+- how many of orders satisfy is late
+- count(orders)
+- where is late
+- is late
+- is one of(is late; late)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)
+- is one of(is late; late fix)"
+"command-r7b (8.0B, untuned)",count-where-1,"- count(visits)
+- at least(#1; #2)"
+"command-r7b (8.0B, untuned)",count-where-2,"- whether the number of items in orders is no less than 100
+- count(orders)
+- at least(#1; 100)"
+"command-r7b (8.0B, untuned)",every-0,"- whether the number of items in orders is no less than 100
+- count(orders)
+- at least(#1; 100)
+
+- every week, please run the count"
+"command-r7b (8.0B, untuned)",every-1,"- whether the number of items in orders is no less than 100
+- count(orders)
+- at least(#1; 100)
+
+- every morning, please run the report"
+"command-r7b (8.0B, untuned)",every-2,"- whether the number of items in orders is no less than 100
+- count(orders)
+- at least(#1; 100)
+
+- every month, please run the billing"
+"command-r7b (8.0B, untuned)",every-where-0,"- whether the number of items in orders is no less than 100
+- count(orders)
+- at least(#1; 100)
+
+- whether all of orders satisfy is late
+- is(#1; late)"
+"command-r7b (8.0B, untuned)",every-where-1,"- whether the number of items in orders is no less than 100
+- count(orders)
+- at least(#1; 100)
+
+- whether all of visits satisfy is checked
+- is empty(#1)"
+"command-r7b (8.0B, untuned)",every-where-2,"- whether the number of items in orders is no less than 100
+- count(orders)
+- at least(#1; 100)
+
+- whether all of files satisfy is paid
+- is(files; paid)"
+"command-r7b (8.0B, untuned)",first-group-0,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",first-group-1,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",first-group-2,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",hand-to-0,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",hand-to-1,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",hand-to-2,"- whether the number of items in orders is no less than 100
+- count(orders)
+- at least(#1; 100)
+
+- please hand the review to Ana
+- hand the review to Ana"
+"command-r7b (8.0B, untuned)",last-group-0,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",last-group-1,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",last-group-2,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",newest-of-0,"- whether the number of items in orders is no less than 100
+- count(orders)
+- at least(#1; 100)
+
+- the most recent of orders by is late
+- read date(orders) as a day written most recent
+- day before(orders)
+- later of(orders; most recent)
+- each(orders) for each of orders
+- keep(orders; is late)
+- without repeats(orders; is late)
+- first of(orders; is late)"
+"command-r7b (8.0B, untuned)",newest-of-1,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",newest-of-2,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",oldest-of-0,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",oldest-of-1,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",oldest-of-2,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",remind-0,"- read date: 2024-02-09 read as a day written 02/09/2024
+- day before: the day before 02/09/2024 is 02/08/2024
+- later of: the later of 02/08/2024 and 02/09/2024 is 02/09/2024
+- remind Priya of the fix on 02/09/2024"
+"command-r7b (8.0B, untuned)",remind-1,"- read date: 2024-03-01 read as a day written 01/03/2024
+- day before: the day before 01/03/2024 is 28/02/2024
+- month of: the month that 01/03/2024 is in is March
+- quarter of: the quarter of the year that March is in is Q1
+- year of: the year that 01/03/2024 is in is 2024
+- is before: whether 2024-03-01 is before 2024-03-02
+- is one of: whether 2024-03-01 is one of the dates in the report
+- is empty: whether the report is empty
+- is: whether the report is 2024-03-01
+- either: 2024-03-02 when 2024-03-01, and if not, 2024-03-03
+- remind: please remind Codex of the report on 2024-03-01"
+"command-r7b (8.0B, untuned)",remind-2,"- read date: 2024-12-31 read as a day written 31st of December 2024
+- day before: the day before 2024-12-31 is 2024-12-30
+- later of: the later of 2024-12-30 and 2024-12-31 is 2024-12-31
+- is one of: whether 2024-12-31 is one of the dates in the review
+- count: how many there are in the review
+- is empty: whether the review is empty
+- either: the date 2024-12-31 when the review, and if not, the next date
+- remind Ana: remind Ana of the review on 2024-12-31
+- then: remind Ana, and after it, the next date, which waits for it"
+"command-r7b (8.0B, untuned)",share-where-0,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",share-where-1,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",share-where-2,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",tell-0,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",tell-1,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",tell-2,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",total-of-0,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",total-of-1,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the"
+"command-r7b (8.0B, untuned)",total-of-2,"- field: the grand total of files by sender of {1}
+- count: how many there are in files by sender of {1}
+- add up: files by sender of {1} all added up"
+"command-r7b (8.0B, untuned)",until-0,"- whether the number of items in orders is no less than 100
+- count(orders)
+- at least(#1; 100)"
+"command-r7b (8.0B, untuned)",until-1,"- whether the number of items in orders is no less than 100
+count(orders)
+at least(#1; 100)
+
+- please keep running the import until the queue is empty
+keep(queue) for which is empty(queue)"
+"command-r7b (8.0B, untuned)",until-2,"- whether the number of items in orders is no less than 100
+count(orders)
+at least(#1; 100)
+
+- please keep running the check until Friday
+always(check; Friday)"
+"command-r7b (8.0B, untuned)",wait-for-0,"- whether the number of items in orders is no less than 100
+- count(orders)
+- at least(#1; 100)
+
+- please wait for the fix, allowing no more than 100 days
+- later of(#1; 100)"
+"command-r7b (8.0B, untuned)",wait-for-1,"- whether the number of items in orders is no less than 100
+- count(orders)
+- at least(#1; 100)
+
+- please wait for the report, allowing no more than 250 days
+- later of(#1; 250)"
+"command-r7b (8.0B, untuned)",wait-for-2,"- whether the number of items in orders is no less than 100
+- count(orders)
+- at least(#1; 100)
+
+- please wait for the review, allowing no more than 40 days
+- later of(#1; 40)"
+"command-r7b (8.0B, untuned)",when-0,"- whether the number of items in orders is no less than 100
+- count(orders)
+- at least(#1; 100)
+
+- whenever the merge breaks, please run the fix"
+"command-r7b (8.0B, untuned)",when-1,"- whether the number of items in orders is no less than 100
+- count(orders)
+- at least(#1; 100)
+
+- whenever a file arrives, please run the import"
+"command-r7b (8.0B, untuned)",when-2,"- whether the number of items in orders is no less than 100
+- count(orders)
+- at least(#1; 100)
+
+- whenever Priya signs off, please run the publish"

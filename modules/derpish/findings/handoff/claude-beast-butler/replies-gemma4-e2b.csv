@@ -1,0 +1,1798 @@
+model,id,reply
+"gemma4:e2b (4.6B, untuned)",any-where-0,"input; orders
+is one of; late"
+"gemma4:e2b (4.6B, untuned)",any-where-1,"input; is one of
+any of visits is checked"
+"gemma4:e2b (4.6B, untuned)",any-where-2,"input; is one of
+any of; files"
+"gemma4:e2b (4.6B, untuned)",ask-0,input; Priya read as a day written fix
+"gemma4:e2b (4.6B, untuned)",ask-1,input; please ask Codex: the report
+"gemma4:e2b (4.6B, untuned)",ask-2,input; Ana read as a day written review
+"gemma4:e2b (4.6B, untuned)",average-of-0,"input; count(orders)
+at least(input; 100)"
+"gemma4:e2b (4.6B, untuned)",average-of-1,"input; read date as a day written input
+field; the {2} of {1}
+day before; the day before {1}
+later of; the later of {1} and {2}
+earlier of; the earlier of {1} and {2}
+days from; every day from {1} to {2}, both of them counted
+month of; the month that {1} is in
+week of; the Monday on or before {1}
+quarter of; the quarter of the year that {1} is in
+year of; the year that {1} is in
+day of month; day {2} of {1}
+each; {2} for each of {1}
+keep; those of {1} for which {2}
+put together; the lists in {1} joined into one, where two lists share a thing it is kept once
+without repeats; {1} with each thing kept just one time, earliest first
+count; how many there are in {1}
+group; {1} put into groups by {2}, earliest group first
+keys of; the names of the groups in {1}, earliest first
+is one of; whether {1} is one of {2}
+is empty; whether {1} is empty
+is; whether {1} is {2}
+not; the opposite of {1}
+either; {2} when {1}, and if not, {3}
+always; yes, whatever {1} is
+read cents; {1} read as money in cents
+is before; whether {1} is before {2}
+held when; {2}, but held with the note {3} when {1}
+plus; {1} plus {2}
+minus; {1} minus {2}
+times; {1} times {2}
+smaller of; the smaller of {1} and {2}
+at least; whether {1} is at least {2}
+with; {1} with its {2} set to {3}
+new row; a row with only its {1} set to {2}
+ending of; the ending of {1} after its last dot
+rows of file; the rows in {1}, file {2}
+divided by; {1} divided by {2}
+each pile"
+"gemma4:e2b (4.6B, untuned)",average-of-2,"input read as a day written day
+field the month of read date
+day before the day before read date
+later of the later of read date and day before read date
+earlier of the earlier of read date and day before read date
+days from every day from read date to day before read date, both of them counted
+month of the month that read date is in
+week of the Monday on or before read date
+quarter of the quarter of the year that read date is in
+year of the year that read date is in
+day of month day read date
+each day for each of read date
+keep those of read date for which day is read date
+put together the lists in read date joined into one, where two lists share a thing it is kept once
+without repeats read date with each thing kept just one time, earliest first
+count how many there are in read date
+group read date put into groups by day, earliest group first
+keys of the names of the groups in read date, earliest first
+is one of whether read date is one of day
+is empty whether read date is empty
+is whether read date is day
+not the opposite of read date
+either day when read date, and if not, not day
+always yes, whatever read date is
+read cents read date read as money in cents
+is before whether read date is before day
+held when day, but held with the note read date when read date
+plus read date plus day
+minus read date minus day
+times read date times day
+smaller of the smaller of read date and day
+at least whether read date is at least day
+with read date with its day set to day
+new row a row with only its read date set to day
+ending of the ending of read date after its last dot
+rows of file the rows in read date, file day
+divided by read date divided by day
+each pile day for each pile of read date
+values of the piles of read date, in order
+add up read date all added up
+try each each way in read date tried on day, judged by day
+unsure as unsure, of the kind read date (missing, cannot judge, disagree, readings, late fix, worked out or guess) day
+your way day done your way, to read date
+in order of read date in order of day
+first of the first of read date
+last of the last of"
+"gemma4:e2b (4.6B, untuned)",because-0,input; Priya
+"gemma4:e2b (4.6B, untuned)",because-1,"input; input
+read date: input read as a day written input
+day before: the day before input
+later of: the later of input and input
+earlier of: the earlier of input and input
+days from: every day from input to input, both of them counted
+month of: the month that input is in
+week of: the Monday on or before input
+quarter of: the quarter of the year that input is in
+year of: the year that input is in
+day of month: day input of input
+each: input for each of input
+keep: those of input for which input
+put together: the lists in input joined into one, where two lists share a thing it is kept once
+without repeats: input with each thing kept just one time, earliest first
+count: how many there are in input
+group: input put into groups by input, earliest group first
+keys of: the names of the groups in input, earliest first
+is one of: whether input is one of input
+is empty: whether input is empty
+is: whether input is input
+not: the opposite of input
+either: input when input, and if not, input
+always: yes, whatever input is
+read cents: input read as money in cents
+is before: whether input is before input
+held when: input, but held with the note input when input
+plus: input plus input
+minus: input minus input
+times: input times input
+smaller of: the smaller of input and input
+at least: whether input is at least input
+with: input with its input set to input
+new row: a row with only its input set to input
+ending of: the ending of input after its last dot
+rows of file: the rows in input, file input
+divided by: input divided by input
+each pile: input for each pile of input
+values of: the piles of input, in order
+add up: input all added up
+try each: each way in input tried on input, judged by input
+unsure as: unsure, of the kind input (missing, cannot judge, disagree, readings, late fix, worked out or guess): input
+your way: input done your way, to input
+in order of: input in order of input
+first of: the first of input
+last of: the last of input
+larger of: the larger of input and input"
+"gemma4:e2b (4.6B, untuned)",because-2,"input; read date as a day written input
+day before input
+later of input and input
+earlier of input and input
+days from input to input, both of them counted
+month of input
+week of Monday on or before input
+quarter of input
+year of input
+day input of input
+each input for each of input
+keep those of input for which input
+put together the lists in input joined into one, where two lists share a thing it is kept once
+without repeats input with each thing kept just one time, earliest first
+count how many there are in input
+group input put into groups by input, earliest group first
+keys of input, earliest first
+is one of whether input is one of input
+is whether input is input
+not the opposite of input
+either input when input, and if not, input
+always yes, whatever input is
+read cents input read as money in cents
+is before whether input is before input
+held when input, but held with the note input when input
+plus input plus input
+minus input minus input
+times input times input
+smaller of input and input
+at least whether input is at least input
+with input with its input set to input
+new row a row with only its input set to input
+ending of input after its last dot
+rows of file the rows in input, file input
+divided by input divided by input
+each pile input for each pile of input
+values of the piles of input, in order
+add up input all added up
+try each each way in input tried on input, judged by input
+unsure as unsure, of the kind input (missing, cannot judge, disagree, readings, late fix, worked out or guess) input
+your way input done your way, to input
+in order of input in order of input
+first of the first of input
+last of the last of input
+larger of input and input
+both both input and input
+any of input or input
+out of input out of input
+look up what input keeps under input
+more than whether input is more than input
+less than whether input is less than input
+days between how many days it is from input to input
+days after the day input days after input
+smallest of the smallest of input and input
+largest of the largest of input and input
+first n of the first input of input
+last n of the last input of input
+rounded to input"
+"gemma4:e2b (4.6B, untuned)",by-0,"input; read date as a day written input
+day before; the day before input
+later of; the later of input and input
+earlier of; the earlier of input and input
+days from; every day from input to input, both of them counted
+month of; the month that input is in
+week of; the Monday on or before input
+quarter of; the quarter of the year that input is in
+year of; the year that input is in
+day of month; day input of input
+each; input for each of input
+keep; those of input for which input
+put together; the lists in input joined into one, where two lists share a thing it is kept once
+without repeats; input with each thing kept just one time, earliest first
+count; how many there are in input
+group; input put into groups by input, earliest group first
+keys of; the names of the groups in input, earliest first
+is one of; whether input is one of input
+is empty; whether input is empty
+is; whether input is input
+not; the opposite of input
+either; input when input, and if not, input
+always; yes, whatever input is
+read cents; input read as money in cents
+is before; whether input is before input
+held when; input, but held with the note input when input
+plus; input plus input
+minus; input minus input
+times; input times input
+smaller of; the smaller of input and input
+at least; whether input is at least input
+with; input with its input set to input
+new row; a row with only its input set to input
+ending of; the ending of input after its last dot
+rows of file; the rows in input, file input
+divided by; input divided by input
+each pile; input for each pile of input
+values of; the piles of input, in order
+add up; input all added up
+try each; each way in input tried on input, judged by input
+unsure as; unsure, of the kind input (missing, cannot judge, disagree, readings, late fix, worked out or guess): input
+your way; input done your way, to input
+in order of; input in order of input
+first of; the first of input
+last of; the last of input
+larger of; the larger of input and input
+both; both input"
+"gemma4:e2b (4.6B, untuned)",by-1,"input; read date as a day written
+day before; read date
+later of; read date and 2024-03-01
+day of month; day 1 of read date
+month of; read date
+year of; read date
+read cents; read date read as money in cents
+is before; read date and 2024-03-01"
+"gemma4:e2b (4.6B, untuned)",by-2,"input; read date as a day written input
+later of input and 2024-12-31"
+"gemma4:e2b (4.6B, untuned)",came-in-time-0,"input read as a day written day
+day before input read as a day written day
+later of input and day
+earlier of input and day
+days from input to day, both of them counted
+month of input
+week of Monday on or before input
+quarter of year that input is in
+year of input
+day day of month
+each day for each of input
+keep those of input for which day
+put together the lists in input joined into one, where two lists share a thing it is kept once
+without repeats input with each thing kept just one time, earliest first
+count how many there are in input
+group input put into groups by day, earliest group first
+keys of input, earliest first
+is one of whether input is one of day
+is whether input is day
+not the opposite of input
+either day when input, and if not, day
+always yes, whatever input is
+read cents input read as money in cents
+is before whether input is before day
+held when day, but held with the note input when input
+plus input plus day
+minus input minus day
+times input times day
+smaller of input and day
+at least whether input is at least day
+with input with its day set to day
+new row a row with only its input set to day
+ending of input after its last dot
+rows of file the rows in input, file day
+divided by input divided by day
+each pile day for each pile of input
+values of the piles of input, in order
+add up input all added up
+try each way in input tried on day, judged by day
+unsure as unsure, of the kind input (missing, cannot judge, disagree, readings, late fix, worked out or guess) day
+your way day done your way, to input
+in order of input in order of day
+first of input
+last of input
+larger of input and day
+both input and day
+any of input or day
+out of input out of day
+look up what input keeps under day
+more than whether input is more than day
+less than whether input is less than day
+days between input to day
+days after the day day days after input
+smallest of input
+largest of input
+first n of the first n of input
+last n of the last n of input
+rounded to input rounded to day places, a half going away from zero
+is within whether input"
+"gemma4:e2b (4.6B, untuned)",came-in-time-1,"input read as a day written day
+day before input read as a day written day
+later of input and day
+earlier of input and day
+days from input to day, both of them counted
+month of input
+week of Monday on or before input
+quarter of input
+year of input
+day day of month
+each day for each of input
+keep those of input for which day
+put together the lists in input joined into one, where two lists share a thing it is kept once
+without repeats input with each thing kept just one time, earliest first
+count how many there are in input
+group input put into groups by day, earliest group first
+keys of input, earliest first
+is one of whether input is one of day
+is empty whether input is empty
+is whether input is day
+not the opposite of input
+either day when input, and if not, day
+always yes, whatever input is
+read cents input read as money in cents
+is before whether input is before day
+held when day, but held with the note input when input
+plus input plus day
+minus input minus day
+times input times day
+smaller of input and day
+at least whether input is at least day
+with input with its day set to day
+new row a row with only its input set to day
+ending of input after its last dot
+rows of file the rows in input, file day
+divided by input divided by day
+each pile day for each pile of input
+values of input, in order
+add up input all added up
+try each way in input tried on day, judged by day
+unsure as unsure, of the kind input (missing, cannot judge, disagree, readings, late fix, worked out or guess) day
+your way day done your way, to input
+in order of input in order of day
+first of input
+last of input
+larger of input and day
+both input and day
+any of input or day
+out of input out of day
+look up what input keeps under day
+more than whether input is more than day
+less than whether input is less than day
+days between input to day
+days after the day day days after input
+smallest of input
+largest of input
+first n of the first n of input
+last n of the last n of input
+rounded to input rounded to day places, a half going away from zero
+is within whether input"
+"gemma4:e2b (4.6B, untuned)",came-in-time-2,"input read as a day written day
+day before input read as a day written day
+later of input and day before input read as a day written day
+days between input and day before input read as a day written day
+is before input and day before input read as a day written day
+held when day before input read as a day written day, but held with the note input when input
+plus input plus day before input read as a day written day
+minus input minus day before input read as a day written day
+times input times day before input read as a day written day
+smaller of input and day before input read as a day written day
+at least input and day before input read as a day written day
+with input with its day before input read as a day written day set to input
+new row a row with only its input set to input
+ending of input after its last dot
+rows of file the rows in input, file input
+divided by input divided by input
+each pile day before input read as a day written day for each pile of input
+values of input, in order
+add up input all added up
+try each way in input tried on input, judged by input
+unsure as unsure, of the kind input (missing, cannot judge, disagree, readings, late fix, worked out or guess) input
+your way done your way, to input
+in order of input in order of input
+first of input the first of input
+last of input the last of input
+larger of input and input
+both input and input
+any of input or input
+out of input out of input
+look up what input keeps under input
+more than input is more than input
+less than input is less than input
+days between input and input
+days after input days after input
+smallest of input
+largest of input
+first n of input the first input of input
+last n of input the last input of input
+rounded to input rounded to input places, a half going away from zero
+is within input is within input of input
+next after input the one after input in input, going round to the first after the last
+every nth every one of input whose place is a whole times input
+as it was at what input held at input: the latest one not after it"
+"gemma4:e2b (4.6B, untuned)",count-by-0,"input; read date as a day written input
+day before input
+later of input and input
+earlier of input and input
+days from input to input, both of them counted
+month of input
+week of Monday on or before input
+quarter of input
+year of input
+day input of input
+each input for each of input
+keep those of input for which input
+put together the lists in input joined into one, where two lists share a thing it is kept once
+without repeats input with each thing kept just one time, earliest first
+count how many there are in input
+group input put into groups by input, earliest group first
+keys of input, earliest first
+is one of whether input is one of input
+is whether input is input
+not the opposite of input
+either input when input, and if not, input
+always yes, whatever input is
+read cents input read as money in cents
+is before whether input is before input
+held when input, but held with the note input when input
+plus input plus input
+minus input minus input
+times input times input
+smaller of input and input
+at least whether input is at least input
+with input with its input set to input
+new row a row with only its input set to input
+ending of input after its last dot
+rows of file the rows in input, file input
+divided by input divided by input
+each pile input for each pile of input
+values of the piles of input, in order
+add up input all added up
+try each each way in input tried on input, judged by input
+unsure as unsure, of the kind input (missing, cannot judge, disagree, readings, late fix, worked out or guess) input
+your way input done your way, to input
+in order of input in order of input
+first of the first of input
+last of the last of input
+larger of input and input
+both both input and input
+any of input or input
+out of input out of input
+look up what input keeps under input
+more than whether input is more than input
+less than whether input is less than input
+days between how many days it is from input to input
+days after the day input days after input
+smallest of the smallest of input and input
+largest of the largest of input and input
+first n of the first input of input
+last n of the last input of input
+rounded to input"
+"gemma4:e2b (4.6B, untuned)",count-by-1,"input read as a day written day
+day before input read as a day written day
+later of input and day before input
+earlier of input and day before input
+days from input to day before input, both of them counted
+month of input
+week of Monday on or before input
+quarter of year that input is in
+year of input
+day day of month input
+each day for each of input
+keep those of input for which day
+put together the lists in input joined into one, where two lists share a thing it is kept once
+without repeats input with each thing kept just one time, earliest first
+count how many there are in input
+group input put into groups by day, earliest group first
+keys of input, earliest first
+is one of whether input is one of day
+is empty whether input is empty
+is whether input is day
+not the opposite of input
+either day when input, and if not, not day
+always yes, whatever input is
+read cents input read as money in cents
+is before whether input is before day
+held when day, but held with the note input when input
+plus input plus day
+minus input minus day
+times input times day
+smaller of input and day
+at least whether input is at least day
+with input with its day set to day
+new row a row with only its input set to day
+ending of input after its last dot
+rows of file the rows in input, file day
+divided by input divided by day
+each pile day for each pile of input
+values of input, in order
+add up input all added up
+try each way in input tried on day, judged by day
+unsure as unsure, of the kind input (missing, cannot judge, disagree, readings, late fix, worked out or guess) day
+your way day done your way, to input
+in order of input in order of day
+first of input
+last of input
+larger of input and day
+both input and day
+any of input or day
+out of input out of day
+look up what input keeps under day
+more than whether input is more than day
+less than whether input is less than day
+days between input to day
+days after the day day days after input
+smallest of input
+largest of input
+first n of the first n of input
+last n of the last n of input
+rounded to input rounded to day places"
+"gemma4:e2b (4.6B, untuned)",count-by-2,"input; read date as a day written input
+day before input
+later of input and input
+earlier of input and input
+days from input to input, both of them counted
+month of input
+week of Monday on or before input
+quarter of input
+year of input
+day input of input
+each input for each of input
+keep those of input for which input
+put together the lists in input joined into one, where two lists share a thing it is kept once
+without repeats input with each thing kept just one time, earliest first
+count how many there are in input
+group input put into groups by input, earliest group first
+keys of input, earliest first
+is one of whether input is one of input
+is whether input is input
+not the opposite of input
+either input when input, and if not, input
+always yes, whatever input is
+read cents input read as money in cents
+is before whether input is before input
+held when input, but held with the note input when input
+plus input plus input
+minus input minus input
+times input times input
+smaller of input and input
+at least whether input is at least input
+with input with its input set to input
+new row a row with only its input set to input
+ending of input after its last dot
+rows of file the rows in input, file input
+divided by input divided by input
+each pile input for each pile of input
+values of the piles of input, in order
+add up input all added up
+try each each way in input tried on input, judged by input
+unsure as unsure, of the kind input (missing, cannot judge, disagree, readings, late fix, worked out or guess) input
+your way input done your way, to input
+in order of input in order of input
+first of the first of input
+last of the last of input
+larger of input and input
+both both input and input
+any of input or input
+out of input out of input
+look up what input keeps under input
+more than whether input is more than input
+less than whether input is less than input
+days between how many days it is from input to input
+days after the day input days after input
+smallest of the smallest of input and input
+largest of the largest of input and input
+first n of the first input of input
+last n of the last input of input
+rounded to input"
+"gemma4:e2b (4.6B, untuned)",count-different-0,"input; count(orders)
+at least(input; 100)"
+"gemma4:e2b (4.6B, untuned)",count-different-1,"input; count(visits)
+is: is
+empty: is empty
+not: not
+is: is
+one of: is one of
+values of: the piles of visits, in order"
+"gemma4:e2b (4.6B, untuned)",count-different-2,"input; field
+the {2} of {1}
+
+input; read date
+{1} read as a day written {2}
+
+input; day before
+the day before {1}
+
+input; later of
+the later of {1} and {2}
+
+input; earlier of
+the earlier of {1} and {2}
+
+input; days from
+every day from {1} to {2}, both of them counted
+
+input; month of
+the month that {1} is in
+
+input; week of
+the Monday on or before {1}
+
+input; quarter of
+the quarter of the year that {1} is in
+
+input; year of
+the year that {1} is in
+
+input; day of month
+day {2} of {1}
+
+input; each
+{2} for each of {1}
+
+input; keep
+those of {1} for which {2}
+
+input; put together
+the lists in {1} joined into one, where two lists share a thing it is kept once
+
+input; without repeats
+{1} with each thing kept just one time, earliest first
+
+input; count
+how many there are in {1}
+
+input; group
+{1} put into groups by {2}, earliest group first
+
+input; keys of
+the names of the groups in {1}, earliest first
+
+input; is one of
+whether {1} is one of {2}
+
+input; is empty
+whether {1} is empty
+
+input; is
+whether {1} is {2}
+
+input; not
+the opposite of {1}
+
+input; either
+{2} when {1}, and if not, {3}
+
+input; always
+yes, whatever {1} is
+
+input; read cents
+{1} read as money in cents
+
+input; is before
+whether {1} is before {2}
+
+input; held when
+{2}, but held with the note {3} when {1}
+
+input; plus
+{1} plus {2}
+
+input; minus
+{1} minus {2}
+
+input; times
+{1} times {2}
+
+input; smaller of
+the smaller of {1} and {2}
+
+input; at least
+whether {1} is at least {2}
+
+input; with
+{1} with"
+"gemma4:e2b (4.6B, untuned)",count-each-0,"input read as a day written field the month of read date
+input week of read date
+input quarter of read date
+input year of read date
+input day of month read date
+input each for each of day of month
+input month of read date
+input week of read date
+input quarter of read date
+input year of read date"
+"gemma4:e2b (4.6B, untuned)",count-each-1,"input; count(orders)
+group(orders, day)"
+"gemma4:e2b (4.6B, untuned)",count-each-2,"input read as a day written day
+field the month of day
+read date day read as day written day
+day before the day before input
+later of the later of input and input
+earlier of the earlier of input and input
+days from every day from input to input, both of them counted
+month of the month that input is in
+week of the Monday on or before input
+quarter of the quarter of the year that input is in
+year of the year that input is in
+day of month day input of input
+each input for each of input
+keep those of input for which input
+put together the lists in input joined into one, where two lists share a thing it is kept once
+without repeats input with each thing kept just one time, earliest first
+count how many there are in input
+group input put into groups by input, earliest group first
+keys of the names of the groups in input, earliest first
+is one of whether input is one of input
+is empty whether input is empty
+is whether input is input
+not the opposite of input
+either input when input, and if not, input
+always yes, whatever input is
+read cents input read as money in cents
+is before whether input is before input
+held when input, but held with the note input when input
+plus input plus input
+minus input minus input
+times input times input
+smaller of the smaller of input and input
+at least whether input is at least input
+with input with its input set to input
+new row a row with only its input set to input
+ending of the ending of input after its last dot
+rows of file the rows in input, file input
+divided by input divided by input
+each pile input for each pile of input
+values of the piles of input, in order
+add up input all added up
+try each each way in input tried on input, judged by input
+unsure as unsure, of the kind input (missing, cannot judge, disagree, readings, late fix, worked out or guess) input
+your way input done your way, to input
+in order of input in order of input
+first of the first of input
+last of the last of input
+larger of the larger of input and input
+both both input and input
+any of input or input
+out of input out of input
+look up what input keeps under input
+more than whether input is more than input"
+"gemma4:e2b (4.6B, untuned)",count-where-0,"input; orders
+count(orders)
+is late"
+"gemma4:e2b (4.6B, untuned)",count-where-1,"input read as a day written day
+day before input
+is one of input
+count input
+is empty input
+is input input
+not input
+either input when not input
+always yes whatever input is
+read cents input read as money in cents
+is before input is before input
+held when input but held with the note input when input
+plus input plus input
+minus input minus input
+times input times input
+smaller of input and input
+at least input is at least input
+with input with its input set to input
+new row a row with only its input set to input
+ending of input after its last dot
+rows of file the rows in input, file input
+divided by input divided by input
+each pile input for each pile of input
+values of the piles of input, in order
+add up input all added up
+try each each way in input tried on input, judged by input
+unsure as unsure, of the kind input (missing, cannot judge, disagree, readings, late fix, worked out or guess) input
+your way input done your way, to input
+in order of input in order of input
+first of the first of input
+last of the last of input
+larger of input and input
+both both input and input
+any of input or input
+out of input out of input
+look up what input keeps under input
+more than whether input is more than input
+less than whether input is less than input
+days between how many days it is from input to input
+days after the day input days after input
+smallest of the smallest of input
+largest of the largest of input
+first n of the first input of input
+last n of the last input of input
+rounded to input rounded to input places, a half going away from zero
+is within whether input is within input of input
+next after the one after input in input, going round to the first after the last
+every nth every one of input whose place is a whole times input
+as it was at what input held at input: the latest one not after it
+up to n tries input tried on input again and again, at most input times, until it is not held
+then input, and after it, input, which waits for it
+together input and input done at the same time, over when both are done"
+"gemma4:e2b (4.6B, untuned)",count-where-2,"input; read cents
+count(files)
+is one of(#1; paid)"
+"gemma4:e2b (4.6B, untuned)",every-0,"input read as a day written day
+day before input
+later of input and input
+earlier of input and input
+days from input to input, both of them counted
+month of input
+week of Monday on or before input
+quarter of year that input is in
+year of input
+day input of input
+each input for each of input
+keep those of input for which input
+put together the lists in input joined into one, where two lists share a thing it is kept once
+without repeats input with each thing kept just one time, earliest first
+count how many there are in input
+group input put into groups by input, earliest group first
+keys of input, earliest first
+is one of whether input is one of input
+is whether input is input
+not the opposite of input
+either input when input, and if not, input
+always yes, whatever input is
+read cents input read as money in cents
+is before whether input is before input
+held when input, but held with the note input when input
+plus input plus input
+minus input minus input
+times input times input
+smaller of input and input
+at least whether input is at least input
+with input with its input set to input
+new row a row with only its input set to input
+ending of input after its last dot
+rows of file the rows in input, file input
+divided by input divided by input
+each pile input for each pile of input
+values of the piles of input, in order
+add up input all added up
+try each each way in input tried on input, judged by input
+unsure as unsure, of the kind input (missing, cannot judge, disagree, readings, late fix, worked out or guess) input
+your way input done your way, to input
+in order of input in order of input
+first of the first of input
+last of the last of input
+larger of input and input
+both both input and input
+any of input or input
+out of input out of input
+look up what input keeps under input
+more than whether input is more than input
+less than whether input is less than input
+days between how many days it is from input to input
+days after the day input days after input
+smallest of the smallest of input and input
+largest of the largest of input and input
+first n of the first input of input
+last n of the last input of input
+rounded"
+"gemma4:e2b (4.6B, untuned)",every-1,"input read as a day written day
+day before read as a day written day
+read date read as a day written day
+day of month day
+month of read date
+year of read date
+week of read date
+quarter of read date
+field the month of day
+read cents read as money in cents
+is one of whether read date is one of
+is empty whether read date is empty
+is whether read date is day
+not the opposite of read date
+either read date when not, and if not, read date
+days from every day from read date to day, both of them counted
+days between read date to day
+days after day days after read date
+later of read date and day
+earlier of read date and day
+smaller of read date and day
+larger of read date and day
+both read date and day
+any of read date or day
+put together the lists in read date joined into one, where two lists share a thing it is kept once
+without repeats read date with each thing kept just one time, earliest first
+count how many there are in read date
+group read date put into groups by day, earliest group first
+keys of read date, earliest first
+is whether read date is day
+is: whether read date is day
+held when day, but held with the note when read date
+plus read date plus day
+minus read date minus day
+times read date times day
+smaller of read date and day
+at least whether read date is at least day
+with read date with its set to day
+new row a row with only its set to day
+ending of read date after its last dot
+rows of file the rows in read date, file day
+divided by read date divided by day
+each pile day for each pile of read date
+values of read date, in order
+add up read date all added up
+try each way in read date tried on day, judged by read date
+unsure as unsure, of the kind read date (missing, cannot judge, disagree, readings, late fix, worked out or guess) day
+your way done your way, to read date
+in order of read date in order of day
+first of read date the first of read date
+last of read date the last of read date
+larger of read date and day
+both read date and day
+any of read date or day
+out of read date out of day"
+"gemma4:e2b (4.6B, untuned)",every-2,"input read as a day written day
+month of read as a day written month"
+"gemma4:e2b (4.6B, untuned)",every-where-0,input; orders is late
+"gemma4:e2b (4.6B, untuned)",every-where-1,"input; is one of
+input; visits
+is checked"
+"gemma4:e2b (4.6B, untuned)",every-where-2,"input; is one of
+rows of file; files
+is; paid"
+"gemma4:e2b (4.6B, untuned)",first-group-0,"input read as a day written day
+month of read as a day
+week of Monday on or before read as a day
+quarter of read as a day
+year of read as a day
+day of month day
+each for each of read as a day
+keep those of read as a day for which read as a day
+put together the lists in read as a day joined into one, where two lists share a thing it is kept once
+without repeats read as a day with each thing kept just one time, earliest first
+count how many there are in read as a day
+group read as a day put into groups by read as a day, earliest group first
+keys of read as a day, earliest first
+is one of whether read as a day is one of read as a day
+is whether read as a day is read as a day
+not the opposite of read as a day
+either read as a day when read as a day, and if not, read as a day
+always yes, whatever read as a day is
+read cents read as money in cents
+is before whether read as a day is before read as a day
+held when read as a day, but held with the note read as a day when read as a day
+plus read as a day plus read as a day
+minus read as a day minus read as a day
+times read as a day times read as a day
+smaller of read as a day and read as a day
+at least whether read as a day is at least read as a day
+with read as a day with its read as a day set to read as a day
+new row a row with only its read as a day set to read as a day
+ending of read as a day after its last dot
+rows of file the rows in read as a day, file read as a day
+divided by read as a day divided by read as a day
+each pile read as a day for each pile of read as a day
+values of the piles of read as a day, in order
+add up read as a day all added up
+try each each way in read as a day tried on read as a day, judged by read as a day
+unsure as unsure, of the kind read as a day (missing, cannot judge, disagree, readings, late fix, worked out or guess) read as a day
+your way read as a day done your"
+"gemma4:e2b (4.6B, untuned)",first-group-1,"input; the {2} of {1}
+input; {1} read as a day written {2}
+input; the day before {1}
+input; the later of {1} and {2}
+input; the earlier of {1} and {2}
+input; every day from {1} to {2}, both of them counted
+input; the month that {1} is in
+input; the Monday on or before {1}
+input; the quarter of the year that {1} is in
+input; the year that {1} is in
+input; day {2} of {1}
+input; {2} for each of {1}
+input; those of {1} for which {2}
+input; the lists in {1} joined into one, where two lists share a thing it is kept once
+input; {1} with each thing kept just one time, earliest first
+input; how many there are in {1}
+input; {1} put into groups by {2}, earliest group first
+input; the names of the groups in {1}, earliest first
+input; whether {1} is one of {2}
+input; whether {1} is {2}
+input; the opposite of {1}
+input; {2} when {1}, and if not, {3}
+input; yes, whatever {1} is
+input; {1} read as money in cents
+input; whether {1} is before {2}
+input; {2}, but held with the note {3} when {1}
+input; {1} plus {2}
+input; {1} minus {2}
+input; {1} times {2}
+input; the smaller of {1} and {2}
+input; whether {1} is at least {2}
+input; {1} with its {2} set to {3}
+input; a row with only its {1} set to {2}
+input; the ending of {1} after its last dot
+input; the rows in {1}, file {2}
+input; {1} divided by {2}
+input; {2} for each pile of {1}
+input; the piles of {1}, in order
+input; {1} all added up
+input"
+"gemma4:e2b (4.6B, untuned)",first-group-2,"input read as a day written day
+day before input
+later of input and input
+put together the lists in input joined into one, where two lists share a thing it is kept once
+without repeats input with each thing kept just one time, earliest first
+keys of input, earliest first
+group input put into groups by input, earliest group first
+each pile input for each pile of input
+values of input, in order
+first of input
+last of input
+larger of input and input
+both input and input
+any of input or input
+out of input out of input
+look up what input keeps under input
+more than whether input is more than input
+less than whether input is less than input
+days between input to input
+days after input days after input
+smallest of input
+largest of input
+first n of input
+last n of input
+rounded to input places, a half going away from zero
+is within whether input is within input of input
+held when input, but held with the note input when input
+plus input plus input
+minus input minus input
+times input times input
+smaller of input and input
+at least whether input is at least input
+with input with its input set to input
+new row a row with only its input set to input"
+"gemma4:e2b (4.6B, untuned)",hand-to-0,input; Priya
+"gemma4:e2b (4.6B, untuned)",hand-to-1,"input read as a day written day
+put together the lists in please joined into one, where two lists share a thing it is kept once"
+"gemma4:e2b (4.6B, untuned)",hand-to-2,"input read as a day written day
+day before read as a day written day
+read date read as a day written day
+field the month of day
+day of month day
+read cents read as money in cents
+put together the lists in read date joined into one, where two lists share a thing it is kept once
+without repeats read date with each thing kept just one time, earliest first
+count how many there are in read date
+is one of read date is one of Ana"
+"gemma4:e2b (4.6B, untuned)",last-group-0,"input read as a day written field the month of read date day of month
+later of read date and month
+year of read date
+month of read date
+week of read date
+quarter of read date
+day of month read date
+each for each of rows of file
+put together rows of file joined into one, where two rows share a thing it is kept once
+without repeats rows of file with each thing kept just one time, earliest first
+count how many there are in put together
+group put into groups by keys of, earliest group first
+keys of group
+is one of read date
+is empty read date
+is read date
+not read date
+either read date when not read date
+always yes, whatever read date is
+read cents read as money in cents
+is before read date
+held when read date, but held with the note read date when read date
+plus read date plus read date
+minus read date minus read date
+times read date times read date
+smaller of read date and read date
+at least read date at least read date
+with read date with its read date set to read date
+new row a row with only its read date set to read date
+ending of read date after its last dot
+rows of file read date, file read date
+divided by read date divided by read date
+each pile for each pile of rows of file
+values of piles of rows of file, in order
+add up rows of file all added up
+try each way in rows of file tried on read date, judged by read date
+unsure as unsure, of the kind unsure as read date
+your way done your way, to rows of file
+in order of rows of file in order of read date
+first of rows of file first of read date
+last of rows of file last of read date
+larger of rows of file and rows of file
+both rows of file and rows of file
+any of rows of file or rows of file
+out of rows of file out of rows of file
+look up what rows of file keeps under read date
+more than whether rows of file is more than read date
+less than whether rows of file is less than read date
+days between rows of file to rows of file
+days after read date days after read date
+smallest of rows of file
+largest of rows of file
+first n of rows of file
+last n of rows of file
+rounded to rows"
+"gemma4:e2b (4.6B, untuned)",last-group-1,"input; the {2} of {1}
+read date; {1} read as a day written {2}
+day before; the day before {1}
+later of; the later of {1} and {2}
+earlier of; the earlier of {1} and {2}
+days from; every day from {1} to {2}, both of them counted
+month of; the month that {1} is in
+week of; the Monday on or before {1}
+quarter of; the quarter of the year that {1} is in
+year of; the year that {1} is in
+day of month; day {2} of {1}
+each; {2} for each of {1}
+keep; those of {1} for which {2}
+put together; the lists in {1} joined into one, where two lists share a thing it is kept once
+without repeats; {1} with each thing kept just one time, earliest first
+count; how many there are in {1}
+group; {1} put into groups by {2}, earliest group first
+keys of; the names of the groups in {1}, earliest first
+is one of; whether {1} is one of {2}
+is empty; whether {1} is empty
+is; whether {1} is {2}
+not; the opposite of {1}
+either; {2} when {1}, and if not, {3}
+always; yes, whatever {1} is
+read cents; {1} read as money in cents
+is before; whether {1} is before {2}
+held when; {2}, but held with the note {3} when {1}
+plus; {1} plus {2}
+minus; {1} minus {2}
+times; {1} times {2}
+smaller of; the smaller of {1} and {2}
+at least; whether {1} is at least {2}
+with; {1} with its {2} set to {3}
+new row; a row with only its {1} set to {2}
+ending of; the ending of {1} after its last dot
+rows of file; the rows in {1}, file {2}
+divided by; {1} divided by {"
+"gemma4:e2b (4.6B, untuned)",last-group-2,"input read as a day written day
+field the month of day
+read date day read as day
+day before the day before input
+later of the later of input and input
+earlier of the earlier of input and input
+days from every day from input to input, both of them counted
+month of the month that input is in
+week of the Monday on or before input
+quarter of the quarter of the year that input is in
+year of the year that input is in
+day of month day input of input
+each input for each of input
+keep those of input for which input
+put together the lists in input joined into one, where two lists share a thing it is kept once
+without repeats input with each thing kept just one time, earliest first
+count how many there are in input
+group input put into groups by input, earliest group first
+keys of the names of the groups in input, earliest first
+is one of whether input is one of input
+is empty whether input is empty
+is whether input is input
+not the opposite of input
+either input when input, and if not, input
+always yes, whatever input is
+read cents input read as money in cents
+is before whether input is before input
+held when input, but held with the note input when input
+plus input plus input
+minus input minus input
+times input times input
+smaller of the smaller of input and input
+at least whether input is at least input
+with input with its input set to input
+new row a row with only its input set to input
+ending of the ending of input after its last dot
+rows of file the rows in input, file input
+divided by input divided by input
+each pile input for each pile of input
+values of the piles of input, in order
+add up input all added up
+try each each way in input tried on input, judged by input
+unsure as unsure, of the kind input (missing, cannot judge, disagree, readings, late fix, worked out or guess) input
+your way input done your way, to input
+in order of input in order of input
+first of the first of input
+last of the last of input
+larger of the larger of input and input
+both both input and input
+any of input or input
+out of input out of input
+look up what input keeps under input
+more than whether input is more than input
+less than"
+"gemma4:e2b (4.6B, untuned)",newest-of-0,"input; orders
+is
+late"
+"gemma4:e2b (4.6B, untuned)",newest-of-1,"input read as a day written day
+day before input
+later of input and input
+earlier of input and input
+days from input to input, both of them counted
+month of input
+week of Monday on or before input
+quarter of year that input is in
+year of input
+day input of input
+each input for each of input
+keep those of input for which input
+put together the lists in input joined into one, where two lists share a thing it is kept once
+without repeats input with each thing kept just one time, earliest first
+count how many there are in input
+group input put into groups by input, earliest group first
+keys of input, earliest first
+is one of whether input is one of input
+is whether input is input
+not the opposite of input
+either input when input, and if not, input
+always yes, whatever input is
+read cents input read as money in cents
+is before whether input is before input
+held when input, but held with the note input when input
+plus input plus input
+minus input minus input
+times input times input
+smaller of input and input
+at least whether input is at least input
+with input with its input set to input
+new row a row with only its input set to input
+ending of input after its last dot
+rows of file the rows in input, file input
+divided by input divided by input
+each pile input for each pile of input
+values of the piles of input, in order
+add up input all added up
+try each each way in input tried on input, judged by input
+unsure as unsure, of the kind input (missing, cannot judge, disagree, readings, late fix, worked out or guess) input
+your way input done your way, to input
+in order of input in order of input
+first of the first of input
+last of the last of input
+larger of input and input
+both both input and input
+any of input or input
+out of input out of input
+look up what input keeps under input
+more than whether input is more than input
+less than whether input is less than input
+days between how many days it is from input to input
+days after the day input days after input
+smallest of the smallest of input and input
+largest of the largest of input and input
+first n of the first input of input
+last n of the last input of input
+rounded"
+"gemma4:e2b (4.6B, untuned)",newest-of-2,"input read as a day written day
+day before input
+later of input and input
+earlier of input and input
+days from input to input, both of them counted
+month of input
+week of Monday on or before input
+quarter of year that input is in
+year of input
+day input of input
+each input for each of input
+keep those of input for which input
+put together the lists in input joined into one, where two lists share a thing it is kept once
+without repeats input with each thing kept just one time, earliest first
+count how many there are in input
+group input put into groups by input, earliest group first
+keys of input, earliest first
+is one of whether input is one of input
+is whether input is input
+not the opposite of input
+either input when input, and if not, input
+always yes, whatever input is
+read cents input read as money in cents
+is before whether input is before input
+held when input, but held with the note input when input
+plus input plus input
+minus input minus input
+times input times input
+smaller of input and input
+at least whether input is at least input
+with input with its input set to input
+new row a row with only its input set to input
+ending of input after its last dot
+rows of file the rows in input, file input
+divided by input divided by input
+each pile input for each pile of input
+values of the piles of input, in order
+add up input all added up
+try each each way in input tried on input, judged by input
+unsure as unsure, of the kind input (missing, cannot judge, disagree, readings, late fix, worked out or guess) input
+your way input done your way, to input
+in order of input in order of input
+first of the first of input
+last of the last of input
+larger of input and input
+both both input and input
+any of input or input
+out of input out of input
+look up what input keeps under input
+more than whether input is more than input
+less than whether input is less than input
+days between how many days it is from input to input
+days after the day input days after input
+smallest of the smallest of input
+largest of the largest of input
+first n of the first input of input
+last n of the last input of input
+rounded to input rounded to"
+"gemma4:e2b (4.6B, untuned)",oldest-of-0,"input; orders
+is before; late"
+"gemma4:e2b (4.6B, untuned)",oldest-of-1,"input; is one of
+read date; input read as a day written input
+day before; the day before input
+later of; the later of input and input
+earlier of; the earlier of input and input
+days from; every day from input to input, both of them counted
+month of; the month that input is in
+week of; the Monday on or before input
+quarter of; the quarter of the year that input is in
+year of; the year that input is in
+day of month; day input of input
+each; input for each of input
+keep; those of input for which input
+put together; the lists in input joined into one, where two lists share a thing it is kept once
+without repeats; input with each thing kept just one time, earliest first
+count; how many there are in input
+group; input put into groups by input, earliest group first
+keys of; the names of the groups in input, earliest first
+is one of; whether input is one of input
+is empty; whether input is empty
+is; whether input is input
+not; the opposite of input
+either; input when input, and if not, input
+always; yes, whatever input is
+read cents; input read as money in cents
+is before; whether input is before input
+held when; input, but held with the note input when input
+plus; input plus input
+minus; input minus input
+times; input times input
+smaller of; the smaller of input and input
+at least; whether input is at least input
+with; input with its input set to input
+new row; a row with only its input set to input
+ending of; the ending of input after its last dot
+rows of file; the rows in input, file input
+divided by; input divided by input
+each pile; input for each pile of input
+values of; the piles of input, in order
+add up; input all added up
+try each; each way in input tried on input, judged by input
+unsure as; unsure, of the kind input (missing, cannot judge, disagree, readings, late fix, worked out or guess): input
+your way; input done your way, to input
+in order of; input in order of input
+first of; the first of input
+last of; the last of input
+larger of; the larger of input"
+"gemma4:e2b (4.6B, untuned)",oldest-of-2,"input; is one of
+earliest of; files
+is one of; files"
+"gemma4:e2b (4.6B, untuned)",remind-0,"input(please) read as a name you were given or an earlier step written as #1
+input(the) field
+input(fix) the {2} of {1}
+input(on) read as a day written {2}
+input(2024-02-09) {1} read as a day written {2}
+input(day before) the day before {1}
+input(Priya) the day before input(Priya)
+input(remind) your way done your way, to input(remind)
+input(the) held when
+input(fix) held when the note input(fix) when input(remind)
+input(please) plus input(remind) plus input(2024-02-09)
+input(remind) together input(Priya) and input(2024-02-09) done at the same time, over when both are done"
+"gemma4:e2b (4.6B, untuned)",remind-1,input read date 2024-03-01
+"gemma4:e2b (4.6B, untuned)",remind-2,"input(please) read as a day written input(2024-12-31)
+day before input(2024-12-31)
+held when input(please), but held with the note input(review) when input(read date)"
+"gemma4:e2b (4.6B, untuned)",share-where-0,"input; is one of
+input; late"
+"gemma4:e2b (4.6B, untuned)",share-where-1,"input read as a day written field the day of month
+read date read as a day written input
+day before the day before input
+later of the later of input and input
+earlier of the earlier of input and input
+days from every day from input to input, both of them counted
+month of the month that input is in
+week of the Monday on or before input
+quarter of the quarter of the year that input is in
+year of the year that input is in
+day of month day input of input
+each input for each of input
+keep those of input for which input
+put together the lists in input joined into one, where two lists share a thing it is kept once
+without repeats input with each thing kept just one time, earliest first
+count how many there are in input
+group input put into groups by input, earliest group first
+keys of the names of the groups in input, earliest first
+is one of whether input is one of input
+is whether input is input
+is whether input is input
+not the opposite of input
+either input when input, and if not, input
+always yes, whatever input is
+read cents input read as money in cents
+is before whether input is before input
+held when input, but held with the note input when input
+plus input plus input
+minus input minus input
+times input times input
+smaller of the smaller of input and input
+at least whether input is at least input
+with input with its input set to input
+new row a row with only its input set to input
+ending of the ending of input after its last dot
+rows of file the rows in input, file input
+divided by input divided by input
+each pile input for each pile of input
+values of the piles of input, in order
+add up input all added up
+try each each way in input tried on input, judged by input
+unsure as unsure, of the kind input (missing, cannot judge, disagree, readings, late fix, worked out or guess) input
+your way input done your way, to input
+in order of input in order of input
+first of the first of input
+last of the last of input
+larger of the larger of input and input
+both both input and input
+any of input or input
+out of input out of input
+look up what input keeps under input
+more than whether input is more than input
+less than whether"
+"gemma4:e2b (4.6B, untuned)",share-where-2,"input; is one of
+read date; input read as a day written input
+day before; the day before input
+later of; the later of input and input
+earlier of; the earlier of input and input
+days from; every day from input to input, both of them counted
+month of; the month that input is in
+week of; the Monday on or before input
+quarter of; the quarter of the year that input is in
+year of; the year that input is in
+day of month; day input of input
+each; input for each of input
+keep; those of input for which input
+put together; the lists in input joined into one, where two lists share a thing it is kept once
+without repeats; input with each thing kept just one time, earliest first
+count; how many there are in input
+group; input put into groups by input, earliest group first
+keys of; the names of the groups in input, earliest first
+is one of; whether input is one of input
+is empty; whether input is empty
+is; whether input is input
+not; the opposite of input
+either; input when input, and if not, input
+always; yes, whatever input is
+read cents; input read as money in cents
+is before; whether input is before input
+held when; input, but held with the note input when input
+plus; input plus input
+minus; input minus input
+times; input times input
+smaller of; the smaller of input and input
+at least; whether input is at least input
+with; input with its input set to input
+new row; a row with only its input set to input
+ending of; the ending of input after its last dot
+rows of file; the rows in input, file input
+divided by; input divided by input
+each pile; input for each pile of input
+values of; the piles of input, in order
+add up; input all added up
+try each; each way in input tried on input, judged by input
+unsure as; unsure, of the kind input (missing, cannot judge, disagree, readings, late fix, worked out or guess): input
+your way; input done your way, to input
+in order of; input in order of input
+first of; the first of input
+last of; the last of input
+larger of; the larger of input"
+"gemma4:e2b (4.6B, untuned)",tell-0,input; Priya read as a day written the fix
+"gemma4:e2b (4.6B, untuned)",tell-1,input; please tell Codex: the report
+"gemma4:e2b (4.6B, untuned)",tell-2,input; Ana read as a day written review
+"gemma4:e2b (4.6B, untuned)",total-of-0,"input read as a day written day
+month of read as a day written month"
+"gemma4:e2b (4.6B, untuned)",total-of-1,"input read as a day written day
+day of month day
+month of read as a day written day
+year of read as a day written day
+field the day of read as a day written day
+day before the day before read as a day written day
+later of the later of read as a day written day and day
+earlier of the earlier of read as a day written day and day
+days from every day from read as a day written day to day, both of them counted
+week of the Monday on or before read as a day written day
+quarter of the quarter of the year that read as a day written day is in
+year of the year that read as a day written day is in
+day of month day of read as a day written day
+each day for each of read as a day written day
+keep those of read as a day written day for which day is
+put together the lists in read as a day written day joined into one, where two lists share a thing it is kept once
+without repeats read as a day written day with each thing kept just one time, earliest first
+count how many there are in read as a day written day
+group read as a day written day put into groups by read as a day written day, earliest group first
+keys of the names of the groups in read as a day written day, earliest first
+is one of whether read as a day written day is one of read as a day written day
+is empty whether read as a day written day is empty
+is whether read as a day written day is read as a day written day
+not the opposite of read as a day written day
+either read as a day written day when read as a day written day, and if not, read as a day written day
+always yes, whatever read as a day written day is
+read cents read as money in cents
+is before whether read as a day written day is before read as a day written day
+held when read as a day written day, but held with the note read as a day written day when read as a day written day
+plus read as a day written day plus read as a day written day
+minus read as a day written day minus read as a day written day
+times read as a day written day times read as a day written day
+smaller of the smaller of read as a day written day and read as a day written day
+at least"
+"gemma4:e2b (4.6B, untuned)",total-of-2,"input read as a day written day
+field the month of day
+read date day read as day written
+day before the day before
+later of the later of
+earlier of the earlier of
+days from every day from to, both of them counted
+month of the month that is in
+week of the Monday on or before
+quarter of the quarter of the year that is in
+year of the year that is in
+day of month day of
+each for each of
+keep those of for which
+put together the lists in joined into one, where two lists share a thing it is kept once
+without repeats with each thing kept just one time, earliest first
+count how many there are in
+group put into groups by, earliest group first
+keys of the names of the groups in, earliest first
+is one of whether is one of
+is empty whether is empty
+is whether is
+not the opposite of
+either when, and if not,
+always yes, whatever is
+read cents read as money in cents
+is before whether is before
+held when, but held with the note when
+plus plus
+minus minus
+times times
+smaller of the smaller of
+at least whether is at least
+with with its set to
+new row a row with only its set to
+ending of the ending of after its last dot
+rows of file the rows in, file
+divided by divided by
+each pile for each pile of
+values of the piles of, in order
+add up all added up
+try each each way in tried on, judged by
+unsure as unsure, of the kind (missing, cannot judge, disagree, readings, late fix, worked out or guess)
+your way done your way, to
+in order of in order of
+first of the first of
+last of the last of
+larger of the larger of
+both both and
+any of or
+out of out of
+look up what keeps under
+more than whether is more than
+less than whether is less than
+days between how many days it is from to
+days after the day days after
+smallest of the smallest of
+largest of the largest of
+first n of the first of
+last n of the last of
+rounded to rounded to places, a half going away from zero
+is within whether is within of
+next after the one after in, going round to the first after the last
+every nth every one of"
+"gemma4:e2b (4.6B, untuned)",until-0,"input read as a day written day
+day before input
+later of input and day
+keep those of input for which day
+put together the lists in input joined into one, where two lists share a thing it is kept once
+without repeats input with each thing kept just one time, earliest first
+count how many there are in input
+try each way in input tried on day, judged by unsure as day
+then input, and after it, day, which waits for it"
+"gemma4:e2b (4.6B, untuned)",until-1,"input read as a day written day
+day before input
+keep those of input for which empty
+put together the lists in input joined into one, where two lists share a thing it is kept once
+without repeats input with each thing kept just one time, earliest first
+count how many there are in input
+empty is empty
+is whether input is empty
+not the opposite of input
+either input when not, and if not, input
+your way done your way, to input
+read cents input read as money in cents"
+"gemma4:e2b (4.6B, untuned)",until-2,"input read as a day written day before
+keep those of check for which Friday
+try each in running on Friday, judged by Friday"
+"gemma4:e2b (4.6B, untuned)",wait-for-0,"input read as a day written day before
+day before input read as a day written input
+later of input and day before input
+read date input read as a day written input
+day before input read as a day written input
+later of input and read date input
+read date input read as a day written day before input
+day before input read as a day written read date input
+read date input read as a day written day before input
+day before input read as a day written day before input"
+"gemma4:e2b (4.6B, untuned)",wait-for-1,"input read as a day written day before
+day before read as a day written input
+later of read as a day written input and read as a day written input
+earlier of read as a day written input and read as a day written input
+days from every day from input to read as a day written input, both of them counted
+month of input is in
+week of the Monday on or before input
+quarter of the year that input is in
+year of the year that input is in
+day of month day read as a day written input of input
+each read as a day written input for each of input
+keep those of input for which read as a day written input
+put together the lists in input joined into one, where two lists share a thing it is kept once
+without repeats input with each thing kept just one time, earliest first
+count how many there are in input
+group input put into groups by read as a day written input, earliest group first
+keys of input, earliest first
+is one of whether input is one of read as a day written input
+is whether input is read as a day written input
+is whether input is read as a day written input
+not the opposite of input
+either read as a day written input when input, and if not, read as a day written input
+always yes, whatever input is
+read cents input read as money in cents
+is before whether input is before read as a day written input
+held when read as a day written input, but held with the note read as a day written input when input
+plus input plus read as a day written input
+minus input minus read as a day written input
+times input times read as a day written input
+smaller of read as a day written input and read as a day written input
+at least whether input is at least read as a day written input
+with input with its read as a day written input set to read as a day written input
+new row a row with only its input set to read as a day written input
+ending of input after its last dot
+rows of file the rows in input, file read as a day written input
+divided by input divided by read as a day written input
+each pile read as a day written input for each pile of input
+values of the piles of input, in order
+add up input all added up
+try each each way in input tried on read as a day written"
+"gemma4:e2b (4.6B, untuned)",wait-for-2,"input read as a day written day before
+day before read as a day written input
+later of read as a day written input and day before read as a day written input
+earlier of read as a day written input and day before read as a day written input
+days from every day from input to read as a day written input, both of them counted
+month of input
+week of the Monday on or before input
+quarter of the year that input is in
+year of input
+day of month day read as a day written input of input
+each read as a day written input for each of input
+keep those of input for which read as a day written input
+put together the lists in input joined into one, where two lists share a thing it is kept once
+without repeats input with each thing kept just one time, earliest first
+count how many there are in input
+group input put into groups by read as a day written input, earliest group first
+keys of input, earliest first
+is one of whether input is one of input
+is whether input is read as a day written input
+is whether input is read as a day written input
+not the opposite of input
+either read as a day written input when input, and if not, input
+always yes, whatever input is
+read cents read as money in cents
+is before whether input is before input
+held when input, but held with the note input when read as a day written input
+plus input plus input
+minus input minus input
+times input times input
+smaller of input and input
+at least whether input is at least input
+with input with its input set to input
+new row a row with only its input set to input
+ending of input after its last dot
+rows of file the rows in input, file input
+divided by input divided by input
+each pile read as a day written input for each pile of input
+values of the piles of input, in order
+add up input all added up
+try each each way in input tried on input, judged by input
+unsure as unsure, of the kind input (missing, cannot judge, disagree, readings, late fix, worked out or guess) input
+your way input done your way, to input
+in order of input in order of input
+first of the first of input
+last of the last of input
+larger of input and input
+both both input and input
+any of input or"
+"gemma4:e2b (4.6B, untuned)",when-0,"input; whenever the merge breaks, please run the fix
+then; whenever the merge breaks, please run the fix, and after it, the fix, which waits for it"
+"gemma4:e2b (4.6B, untuned)",when-1,"input read as a day written day
+day before input read as a day written day
+later of input and input
+earlier of input and input
+days from input to input, both of them counted
+month of input
+week of Monday on or before input
+quarter of year that input is in
+year of input
+day input of input
+each input for each of input
+keep those of input for which input
+put together the lists in input joined into one, where two lists share a thing it is kept once
+without repeats input with each thing kept just one time, earliest first
+count how many there are in input
+group input put into groups by input, earliest group first
+keys of input, earliest first
+is one of whether input is one of input
+is whether input is input
+is whether input is input
+not the opposite of input
+either input when input, and if not, input
+always yes, whatever input is
+read cents input read as money in cents
+is before whether input is before input
+held when input, but held with the note input when input
+plus input plus input
+minus input minus input
+times input times input
+smaller of input and input
+at least whether input is at least input
+with input with its input set to input
+new row a row with only its input set to input
+ending of input after its last dot
+rows of file the rows in input, file input
+divided by input divided by input
+each pile input for each pile of input
+values of the piles of input, in order
+add up input all added up
+try each each way in input tried on input, judged by input
+unsure as unsure, of the kind input (missing, cannot judge, disagree, readings, late fix, worked out or guess) input
+your way input done your way, to input
+in order of input in order of input
+first of the first of input
+last of the last of input
+larger of input and input
+both both input and input
+any of input or input
+out of input out of input
+look up what input keeps under input
+more than whether input is more than input
+less than whether input is less than input
+days between how many days it is from input to input
+days after the day input days after input
+smallest of the smallest of input
+largest of the largest of input
+first n of the first input of input
+last n"
+"gemma4:e2b (4.6B, untuned)",when-2,"input; whenever Priya signs off, please run the publish
+read date: Priya read as a day written
+day before: the day before Priya
+later of: the later of Priya and the publish
+is before: whether Priya is before the publish
+then: Priya, and after it, the publish, which waits for it"

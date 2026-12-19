@@ -1,0 +1,3409 @@
+model,id,reply
+"llama3.2:3b (3.2B, untuned)",any-where-0,"Here are the Derpish steps rewritten as plain Derpish steps, one per line:
+
+1. is one of(count(orders); late)
+2. is empty(count(orders))
+3. is(count(orders); no less than 100)
+4. is one of(count(orders); no less than 100)
+5. is one of(count(orders); no less than 100)
+6. is one of(count(orders); no less than 100)
+7. is one of(count(orders); no less than 100)
+8. is one of(count(orders); no less than 100)
+9. is one of(count(orders); no less than 100)
+10. is one of(count(orders); no less than 100)
+11. is one of(count(orders); no less than 100)
+12. is one of(count(orders); no less than 100)
+13. is one of(count(orders); no less than 100)
+14. is one of(count(orders); no less than 100)
+15. is one of(count(orders); no less than 100)
+16. is one of(count(orders); no less than 100)
+17. is one of(count(orders); no less than 100)
+18. is one of(count(orders); no less than 100)
+19. is one of(count(orders); no less than 100)
+20. is one of(count(orders); no less than 100)
+21. is one of(count(orders); no less than 100)
+22. is one of(count(orders); no less than 100)
+23. is one of(count(orders); no less than 100)
+24. is one of(count(orders); no less than 100)
+25. is one of(count(orders); no less than 100)
+26. is one of(count(orders); no less than 100)
+27. is one of(count(orders); no less than 100)
+28. is one of(count(orders); no less than 100)
+29. is one of(count(orders); no less than 100)
+30. is one of(count(orders); no less than 100)
+31. is one of(count(orders); no less than 100)
+32. is one of(count(orders); no less than 100)
+33. is one of(count(orders); no less than 100"
+"llama3.2:3b (3.2B, untuned)",any-where-1,"Here are the Derpish steps rewritten as plain steps, one per line, using only the given words:
+
+1. field(#1; #2)
+2. read date(#1; #2)
+3. day before(#1)
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1)
+8. week of(#1)
+9. quarter of(#1)
+10. year of(#1)
+11. day of month(#1; #2)
+12. each(#1; #2)
+13. keep(#1; #2)
+14. put together(#1)
+15. without repeats(#1)
+16. count(#1)
+17. group(#1; #2)
+18. keys of(#1)
+19. is one of(#1; #2)
+20. is empty(#1)
+21. is(#1; #2)
+22. not(#1)
+23. either(#1; #2; #3)
+24. always(#1)
+25. read cents(#1)
+26. is before(#1; #2)
+27. held when(#1; #2; #3)
+28. plus(#1; #2)
+29. minus(#1; #2)
+30. times(#1; #2)
+31. smaller of(#1; #2)
+32. at least(#1; #2)
+33. with(#1; #2)
+34. new row(#1; #2)
+35. ending of(#1)
+36. rows of file(#1; #2)
+37. divided by(#1; #2)
+38. each pile(#1; #2)
+39. values of(#1)
+40. add up(#1)
+41. try each(#1; #2; #3)
+42. unsure as(#1; #2)
+43. your way(#1; #2)
+44. in order of(#1; #2)
+45. first of(#1)
+46. last of(#1)
+47. larger of(#1; #2)
+48. both(#1; #2)
+49. any of(#1; #2)
+50. out of(#1; #2)
+51. look up(#1; #2)
+52. more than(#1; #2)
+53. less than(#1; #2)
+54. days"
+"llama3.2:3b (3.2B, untuned)",any-where-2,"Here are the Derpish steps rewritten as plain steps, one per line, using only the given words:
+
+1. field(#1; #2)
+2. read date(#1; #2)
+3. day before(#1)
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1)
+8. week of(#1)
+9. quarter of(#1)
+10. year of(#1)
+11. day of month(#1; #2)
+12. each(#1; #2)
+13. keep(#1; #2)
+14. put together(#1)
+15. without repeats(#1)
+16. count(#1)
+17. group(#1; #2)
+18. keys of(#1)
+19. is one of(#1; #2)
+20. is empty(#1)
+21. is(#1; #2)
+22. not(#1)
+23. either(#1; #2; #3)
+24. always(#1)
+25. read cents(#1)
+26. is before(#1; #2)
+27. held when(#1; #2; #3)
+28. plus(#1; #2)
+29. minus(#1; #2)
+30. times(#1; #2)
+31. smaller of(#1; #2)
+32. at least(#1; #2)
+33. with(#1; #2)
+34. new row(#1; #2)
+35. ending of(#1)
+36. rows of file(#1; #2)
+37. divided by(#1; #2)
+38. each pile(#1; #2)
+39. values of(#1)
+40. add up(#1)
+41. try each(#1; #2; #3)
+42. unsure as(#1; #2)
+43. your way(#1; #2)
+44. in order of(#1; #2)
+45. first of(#1)
+46. last of(#1)
+47. larger of(#1; #2)
+48. both(#1; #2)
+49. any of(#1; #2)
+50. out of(#1; #2)
+51. look up(#1; #2)
+52. more than(#1; #2)
+53. less than(#1; #2)
+54. days"
+"llama3.2:3b (3.2B, untuned)",ask-0,"Here are the rewritten steps in plain Derpish format:
+
+1. is one of: whether #1 is one of #2
+2. is empty: whether #1 is empty
+3. is: whether #1 is #2
+4. not: the opposite of #1
+5. either: #2 when #1, and if not, #3
+6. always: yes, whatever #1 is
+7. read date: #1 read as a day written #2
+8. day before: the day before #1
+9. later of: the later of #1 and #2
+10. earlier of: the earlier of #1 and #2
+11. days from: every day from #1 to #2, both of them counted
+12. month of: the month that #1 is in
+13. week of: the Monday on or before #1
+14. quarter of: the quarter of the year that #1 is in
+15. year of: the year that #1 is in
+16. day of month: day #2 of #1
+17. each: #2 for each of #1
+18. keep: those of #1 for which #2
+19. put together: the lists in #1 joined into one, where two lists share a thing it is kept once
+20. without repeats: #1 with each thing kept just one time, earliest first
+21. count: how many there are in #1
+22. group: #1 put into groups by #2, earliest group first
+23. keys of: the names of the groups in #1, earliest first
+24. is before: whether #1 is before #2
+25. held when: #2, but held with the note #3 when #1
+26. plus: #1 plus #2
+27. minus: #1 minus #2
+28. times: #1 times #2
+29. smaller of: the smaller of #1 and #2
+30. at least: whether #1 is at least #2
+31. with: #1 with its #2 set to #3
+32. new row: a row with only its #1 set to #2
+33. ending of: the ending of #1 after its last dot
+34. rows of file: the rows in #1, file #2
+35. divided by:"
+"llama3.2:3b (3.2B, untuned)",ask-1,"Here are the rewritten steps in plain Derpish format:
+
+1. field(#1; #2)
+2. read date(#1; #2)
+3. day before(#1)
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1)
+8. week of(#1)
+9. quarter of(#1)
+10. year of(#1)
+11. day of month(#2; #1)
+12. each(#1; #2)
+13. keep(#1; #2)
+14. put together(#1)
+15. without repeats(#1)
+16. count(#1)
+17. group(#1; #2)
+18. keys of(#1)
+19. is one of(#1; #2)
+20. is empty(#1)
+21. is(#1; #2)
+22. not(#1)
+23. either(#1; #2; #3)
+24. always(#1)
+25. read cents(#1)
+26. is before(#1; #2)
+27. held when(#1; #2; #3)
+28. plus(#1; #2)
+29. minus(#1; #2)
+30. times(#1; #2)
+31. smaller of(#1; #2)
+32. at least(#1; #2)
+33. with(#1; #2; #3)
+34. new row(#1; #2)
+35. ending of(#1)
+36. rows of file(#1; #2)
+37. divided by(#1; #2)
+38. each pile(#1; #2)
+39. values of(#1)
+40. add up(#1)
+41. try each(#1; #2; #3)
+42. unsure as(#1; #2)
+43. your way(#1; #2)
+44. in order of(#1; #2)
+45. first of(#1)
+46. last of(#1)
+47. larger of(#1; #2)
+48. both(#1; #2)
+49. any of(#1; #2)
+50. out of(#1; #2)
+51. look up(#1; #2)
+52. more than(#1; #2)
+53. less than(#1; #2)
+54. days between(#1; #2)"
+"llama3.2:3b (3.2B, untuned)",ask-2,"Here are the rewritten steps in plain Derpish format:
+
+1. is one of: whether the names of the groups in orders are one of keys of orders
+2. is empty: whether the lists in orders are empty
+3. is: whether the lists in orders are
+4. not: the opposite of
+5. either: the opposite of when the lists in orders are, and if not, the opposite of
+6. always: yes, whatever the lists in orders are
+7. read cents: the review read as money in cents
+8. is before: whether the review is before
+9. held when: the review, but held with the note please ask Ana when
+10. plus: the review plus
+11. minus: the review minus
+12. times: the review times
+13. smaller of: the smaller of the review and
+14. at least: whether the review is at least
+15. with: the review with its set to
+16. new row: a row with only its set to
+17. ending of: the ending of the review after its last dot
+18. rows of file: the rows in the review, file
+19. divided by: the review divided by
+20. each pile: for each pile of
+21. values of: the piles of, in order
+22. add up: the review all added up
+23. try each: each way in the review tried on Ana, judged by
+24. unsure as: unsure, of the kind review (missing, cannot judge, disagree, readings, late fix, worked out or guess): Ana
+25. your way: Ana done your way, to
+26. in order of: the review in order of
+27. first of: the first of
+28. last of: the last of
+29. larger of: the larger of and
+30. both: both and
+31. any of: or
+32. out of: out of
+33. look up: what keeps under Ana
+34. more than: whether is more than
+35. less than: whether is less than
+36. days between: how many days it is from to
+37. days after: the day days after
+38. smallest of: the smallest of
+39. largest of: the largest of
+40. first n of: the first of
+41. last n of: the last of
+42"
+"llama3.2:3b (3.2B, untuned)",average-of-0,"Here are the Derpish steps rewritten as plain Derpish steps, one per line:
+
+1. is one of: whether orders is one of counts
+2. is empty: whether orders is empty
+3. is: whether orders is count
+4. not: the opposite of count
+5. either: count when orders, and if not, 0
+6. always: yes, whatever count is
+7. read cents: count read as money in cents
+8. is before: whether count is before 0
+9. held when: 0, but held with the note ""no orders"" when count
+10. plus: count plus 0
+11. minus: count minus 0
+12. times: count times 0
+13. smaller of: the smaller of count and 0
+14. at least: whether count is at least 0
+15. with: count with its value set to 0
+16. new row: a row with only its count set to 0
+17. ending of: the ending of count after its last dot
+18. rows of file: the rows in orders, file 0
+19. divided by: count divided by 0
+20. each pile: 0 for each pile of count
+21. values of: the piles of count, in order
+22. add up: count all added up
+23. try each: each way in count tried on 0, judged by 0
+24. unsure as: unsure, of the kind count (missing, cannot judge, disagree, readings, late fix, worked out or guess): 0
+25. your way: 0 done your way, to count
+26. in order of: count in order of 0
+27. first of: the first of count
+28. last of: the last of count
+29. larger of: the larger of count and 0
+30. both: both count and 0
+31. any of: count or 0
+32. out of: count out of 0
+33. look up: what count keeps under 0
+34. more than: whether count is more than 0
+35. less than: whether count is less than 0
+36. days between: how many days it is from count to 0
+37. days after: the day 0 days after count
+38. smallest of"
+"llama3.2:3b (3.2B, untuned)",average-of-1,"Here are the rewritten steps in plain Derpish format:
+
+1. is one of: whether #1 is one of #2
+2. is empty: whether #1 is empty
+3. is: whether #1 is #2
+4. not: the opposite of #1
+5. either: #2 when #1, and if not, #3
+6. always: yes, whatever #1 is
+7. read date: #1 read as a day written #2
+8. day before: the day before #1
+9. later of: the later of #1 and #2
+10. earlier of: the earlier of #1 and #2
+11. days from: every day from #1 to #2, both of them counted
+12. month of: the month that #1 is in
+13. week of: the Monday on or before #1
+14. quarter of: the quarter of the year that #1 is in
+15. year of: the year that #1 is in
+16. day of month: day #2 of #1
+17. each: #2 for each of #1
+18. keep: those of #1 for which #2
+19. put together: the lists in #1 joined into one, where two lists share a thing it is kept once
+20. without repeats: #1 with each thing kept just one time, earliest first
+21. count: how many there are in #1
+22. group: #1 put into groups by #2, earliest group first
+23. keys of: the names of the groups in #1, earliest first
+24. is within: whether #1 is within #3 of #2
+25. next after: the one after #2 in #1, going round to the first after the last
+26. every nth: every one of #1 whose place is a whole times #2
+27. as it was at: what #1 held at #2: the latest one not after it
+28. up to n tries: #1 tried on #2 again and again, at most #3 times, until it is not held
+29. then: #1, and after it, #2, which waits for it
+30. together: #1 and #2 done at the same time, over when both are done"
+"llama3.2:3b (3.2B, untuned)",average-of-2,"Here are the Derpish steps rewritten as plain Derpish steps, one per line:
+
+1. is one of: whether the field is empty
+2. is empty: whether the field is empty
+3. is: whether the field is a name
+4. read date: the day of month read as a day written field
+5. day before: the day before read date
+6. later of: the later of day before and read date
+7. earlier of: the earlier of read date and day before
+8. days from: every day from later of and earlier of, both of them counted
+9. month of: the month that read date is in
+10. week of: the Monday on or before read date
+11. quarter of: the quarter of the year that read date is in
+12. year of: the year that read date is in
+13. day of month: day 1 of read date
+14. each: each for each of read date
+15. keep: those of read date for which read date is not empty
+16. put together: the lists in read date joined into one, where two lists share a thing it is kept once
+17. without repeats: read date with each thing kept just one time, earliest first
+18. count: how many there are in read date
+19. group: read date put into groups by read date, earliest group first
+20. keys of: the names of the groups in read date, earliest first
+21. is one of: whether read date is one of keys of
+22. is empty: whether read date is empty
+23. is: whether read date is a name
+24. not: the opposite of read date
+25. either: read date when read date is not empty, and if not, keys of
+26. always: yes, whatever read date is
+27. read cents: read date read as money in cents
+28. is before: whether read date is before read date
+29. held when: read date, but held with the note read date when read date
+30. plus: read date plus read date
+31. minus: read date minus read date
+32. times: read date times read date
+33. smaller of: the smaller of read date and read date
+34. at least: whether read date is at least read date
+35. with: read date with its"
+"llama3.2:3b (3.2B, untuned)",because-0,"Here are the rewritten steps in plain Derpish format:
+
+1. is one of: whether #1 is one of #2
+2. is empty: whether #1 is empty
+3. is: whether #1 is #2
+4. not: the opposite of #1
+5. either: #2 when #1, and if not, #3
+6. always: yes, whatever #1 is
+7. read cents: #1 read as money in cents
+8. is before: whether #1 is before #2
+9. held when: #2, but held with the note #3 when #1
+10. plus: #1 plus #2
+11. minus: #1 minus #2
+12. times: #1 times #2
+13. smaller of: the smaller of #1 and #2
+14. at least: whether #1 is at least #2
+15. with: #1 with its #2 set to #3
+16. new row: a row with only its #1 set to #2
+17. ending of: the ending of #1 after its last dot
+18. rows of file: the rows in #1, file #2
+19. divided by: #1 divided by #2
+20. each pile: #2 for each pile of #1
+21. values of: the piles of #1, in order
+22. add up: #1 all added up
+23. try each: each way in #1 tried on #2, judged by #3
+24. unsure as: unsure, of the kind #1 (missing, cannot judge, disagree, readings, late fix, worked out or guess): #2
+25. your way: #2 done your way, to #1
+26. in order of: #1 in order of #2
+27. first of: the first of #1
+28. last of: the last of #1
+29. larger of: the larger of #1 and #2
+30. both: both #1 and #2
+31. any of: #1 or #2
+32. out of: #1 out of #2
+33. look up: what #1 keeps under #2
+34. more than: whether #1 is more than #2
+35. less than: whether #1 is less than #2
+36. days"
+"llama3.2:3b (3.2B, untuned)",because-1,"Here are the rewritten steps in plain Derpish format:
+
+1. field Codex
+2. read date Codex read as a day written Codex
+3. day before Codex
+4. later of Codex and Codex
+5. earlier of Codex and Codex
+6. days from Codex to Codex
+7. month of Codex
+8. week of Codex
+9. quarter of Codex
+10. year of Codex
+11. day of month day Codex of Codex
+12. each Codex for each of Codex
+13. keep Codex for which Codex
+14. put together the lists in Codex joined into one, where two lists share a thing it is kept once
+15. without repeats Codex with each thing kept just one time, earliest first
+16. count how many there are in Codex
+17. group Codex put into groups by Codex, earliest group first
+18. keys of the names of the groups in Codex, earliest first
+19. is one of whether Codex is one of Codex
+20. is empty whether Codex is empty
+21. is Codex is Codex
+22. not the opposite of Codex
+23. either Codex when Codex, and if not, Codex
+24. always yes, whatever Codex is
+25. read cents Codex read as money in cents
+26. is before whether Codex is before Codex
+27. held when Codex, but held with the note Codex when Codex
+28. plus Codex plus Codex
+29. minus Codex minus Codex
+30. times Codex times Codex
+31. smaller of the smaller of Codex and Codex
+32. at least whether Codex is at least Codex
+33. with Codex with its Codex set to Codex
+34. new row a row with only its Codex set to Codex
+35. ending of the ending of Codex after its last dot
+36. rows of file the rows in Codex, file Codex
+37. divided by Codex divided by Codex
+38. each pile Codex for each pile of Codex
+39. values of the piles of Codex, in order
+40. add up Codex all added up
+41. try each each way in Codex tried on Codex, judged by Cod"
+"llama3.2:3b (3.2B, untuned)",because-2,"Here are the rewritten steps in plain Derpish format:
+
+1. is one of: whether the field is an input
+2. is empty: whether the field is empty
+3. is: whether the field is an input
+4. is: whether the field is an input
+5. is: whether the field is an input
+6. is: whether the field is an input
+7. is: whether the field is an input
+8. is: whether the field is an input
+9. is: whether the field is an input
+10. is: whether the field is an input
+11. is: whether the field is an input
+12. is: whether the field is an input
+13. is: whether the field is an input
+14. is: whether the field is an input
+15. is: whether the field is an input
+16. is: whether the field is an input
+17. is: whether the field is an input
+18. is: whether the field is an input
+19. is: whether the field is an input
+20. is: whether the field is an input
+21. is: whether the field is an input
+22. is: whether the field is an input
+23. is: whether the field is an input
+24. is: whether the field is an input
+25. is: whether the field is an input
+26. is: whether the field is an input
+27. is: whether the field is an input
+28. is: whether the field is an input
+29. is: whether the field is an input
+30. is: whether the field is an input
+31. is: whether the field is an input
+32. is: whether the field is an input
+33. is: whether the field is an input
+34. is: whether the field is an input
+35. is: whether the field is an input
+36. is: whether the field is an input
+37. is: whether the field is an input
+38. is: whether the field is an input
+39. is: whether the field is an input
+40. is: whether the field is an input
+41. is: whether the field is an input
+42. is: whether the field is an input
+43. is: whether the field is an input
+44. is: whether the field is an input
+45."
+"llama3.2:3b (3.2B, untuned)",by-0,"Here are the Derpish steps rewritten as plain steps, one per line, using only the given words:
+
+1. field(#1; #2)
+2. read date(#1; #2)
+3. day before(#1)
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1)
+8. week of(#1)
+9. quarter of(#1)
+10. year of(#1)
+11. day of month(#1; #2)
+12. each(#1; #2)
+13. keep(#1; #2)
+14. put together(#1)
+15. without repeats(#1)
+16. count(#1)
+17. group(#1; #2)
+18. keys of(#1)
+19. is one of(#1; #2)
+20. is empty(#1)
+21. is(#1; #2)
+22. not(#1)
+23. either(#1; #2; #3)
+24. always(#1)
+25. read cents(#1)
+26. is before(#1; #2)
+27. held when(#1; #2; #3)
+28. plus(#1; #2)
+29. minus(#1; #2)
+30. times(#1; #2)
+31. smaller of(#1; #2)
+32. at least(#1; #2)
+33. with(#1; #2)
+34. new row(#1; #2)
+35. ending of(#1)
+36. rows of file(#1; #2)
+37. divided by(#1; #2)
+38. each pile(#1; #2)
+39. values of(#1)
+40. add up(#1)
+41. try each(#1; #2; #3)
+42. unsure as(#1; #2)
+43. your way(#1; #2)
+44. in order of(#1; #2)
+45. first of(#1)
+46. last of(#1)
+47. larger of(#1; #2)
+48. both(#1; #2)
+49. any of(#1; #2)
+50. out of(#1; #2)
+51. look up(#1; #2)
+52. more than(#1; #2)
+53. less than(#1; #2)
+54. days"
+"llama3.2:3b (3.2B, untuned)",by-1,"Here are the Derpish steps rewritten as plain steps, one per line, using only the given words:
+
+1. field(#1; #2)
+2. read date(#1; #2)
+3. day before(#1)
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1)
+8. week of(#1)
+9. quarter of(#1)
+10. year of(#1)
+11. day of month(#1; #2)
+12. each(#1; #2)
+13. keep(#1; #2)
+14. put together(#1)
+15. without repeats(#1)
+16. count(#1)
+17. group(#1; #2)
+18. keys of(#1)
+19. is one of(#1; #2)
+20. is empty(#1)
+21. is(#1; #2)
+22. not(#1)
+23. either(#1; #2; #3)
+24. always(#1)
+25. read cents(#1)
+26. is before(#1; #2)
+27. held when(#1; #2; #3)
+28. plus(#1; #2)
+29. minus(#1; #2)
+30. times(#1; #2)
+31. smaller of(#1; #2)
+32. at least(#1; #2)
+33. with(#1; #2)
+34. new row(#1; #2)
+35. ending of(#1)
+36. rows of file(#1; #2)
+37. divided by(#1; #2)
+38. each pile(#1; #2)
+39. values of(#1)
+40. add up(#1)
+41. try each(#1; #2; #3)
+42. unsure as(#1; #2)
+43. your way(#1; #2)
+44. in order of(#1; #2)
+45. first of(#1)
+46. last of(#1)
+47. larger of(#1; #2)
+48. both(#1; #2)
+49. any of(#1; #2)
+50. out of(#1; #2)
+51. look up(#1; #2)
+52. more than(#1; #2)
+53. less than(#1; #2)
+54. days"
+"llama3.2:3b (3.2B, untuned)",by-2,"Here are the Derpish steps rewritten as plain Derpish steps, one per line:
+
+1. is one of: orders
+2. is empty: no
+3. is: no less than
+4. not: less than
+5. either: no, 100
+6. always: yes
+7. read cents: 100
+8. is before: no
+9. held when: no, but held with the note: no later than
+10. plus: 100
+11. minus: 0
+12. times: 1
+13. smaller of: 100
+14. at least: yes
+15. with: no less than 100 set to yes
+16. new row: a row with only its no less than 100 set to yes
+17. ending of: no less than 100 after its last dot
+18. rows of file: the rows in no less than 100, file 1
+19. divided by: 1
+20. each pile: no less than 100 for each pile of 1
+21. values of: the piles of 1, in order
+22. add up: 100 all added up
+23. try each: each way in no less than 100 tried on 1, judged by yes
+24. unsure as: unsure, of the kind no less than 100 (missing, cannot judge, disagree, readings, late fix, worked out or guess): yes
+25. your way: yes done your way, to no later than 2024-12-31
+26. in order of: no less than 100 in order of yes
+27. first of: the first of no less than 100
+28. last of: the last of no less than 100
+29. larger of: 100
+30. both: both no less than 100 and yes
+31. any of: no less than 100 or yes
+32. out of: no less than 100 out of yes
+33. look up: what no less than 100 keeps under yes
+34. more than: yes
+35. less than: no
+36. days between: 0
+37. days after: the day 1 day after no less than 100
+38. smallest of: 0
+39. largest of: 100
+40. first n of: the first 1 of"
+"llama3.2:3b (3.2B, untuned)",came-in-time-0,"Here are the rewritten steps in plain Derpish format:
+
+1. is one of: whether #1 is one of #2
+2. is empty: whether #1 is empty
+3. is: whether #1 is #2
+4. not: the opposite of #1
+5. either: #2 when #1, and if not, #3
+6. always: yes, whatever #1 is
+7. read cents: #1 read as money in cents
+8. is before: whether #1 is before #2
+9. held when: #2, but held with the note #3 when #1
+10. plus: #1 plus #2
+11. minus: #1 minus #2
+12. times: #1 times #2
+13. smaller of: the smaller of #1 and #2
+14. at least: whether #1 is at least #2
+15. with: #1 with its #2 set to #3
+16. new row: a row with only its #1 set to #2
+17. ending of: the ending of #1 after its last dot
+18. rows of file: the rows in #1, file #2
+19. divided by: #1 divided by #2
+20. each pile: #2 for each pile of #1
+21. values of: the piles of #1, in order
+22. add up: #1 all added up
+23. try each: each way in #1 tried on #2, judged by #3
+24. unsure as: unsure, of the kind #1 (missing, cannot judge, disagree, readings, late fix, worked out or guess): #2
+25. your way: #2 done your way, to #1
+26. in order of: #1 in order of #2
+27. first of: the first of #1
+28. last of: the last of #1
+29. larger of: the larger of #1 and #2
+30. both: both #1 and #2
+31. any of: #1 or #2
+32. out of: #1 out of #2
+33. look up: what #1 keeps under #2
+34. more than: whether #1 is more than #2
+35. less than: whether #1 is less than #2
+36. days"
+"llama3.2:3b (3.2B, untuned)",came-in-time-1,"Here are the rewritten Derpish steps:
+
+1. is one of: whether orders is one of reports
+2. is empty: whether reports is empty
+3. is: whether orders is reports
+4. not: the opposite of reports
+5. either: reports when orders, and if not, reports
+6. always: yes, whatever reports is
+7. read cents: reports read as money in cents
+8. is before: whether reports is before orders
+9. held when: reports, but held with the note orders when orders
+10. plus: reports plus orders
+11. minus: reports minus orders
+12. times: reports times orders
+13. smaller of: the smaller of reports and orders
+14. at least: whether reports is at least orders
+15. with: reports with its orders set to reports
+16. new row: a row with only its reports set to reports
+17. ending of: the ending of reports after its last dot
+18. rows of file: the rows in reports, file reports
+19. divided by: reports divided by orders
+20. each pile: reports for each pile of orders
+21. values of: the piles of reports, in order
+22. add up: reports all added up
+23. try each: each way in reports tried on orders, judged by reports
+24. unsure as: unsure, of the kind reports (missing, cannot judge, disagree, readings, late fix, worked out or guess): reports
+25. your way: reports done your way, to reports
+26. in order of: reports in order of reports
+27. first of: the first of reports
+28. last of: the last of reports
+29. larger of: the larger of reports and orders
+30. both: both reports and orders
+31. any of: reports or orders
+32. out of: reports out of orders
+33. look up: what reports keeps under orders
+34. more than: whether reports is more than orders
+35. less than: whether reports is less than orders
+36. days between: how many days it is from reports to orders
+37. days after: the day reports days after orders
+38. smallest of: the smallest of reports
+39. largest of: the largest of reports
+40. first n of: the first reports of reports
+41. last n of: the last reports of reports"
+"llama3.2:3b (3.2B, untuned)",came-in-time-2,"Here are the rewritten steps in plain Derpish format:
+
+1. is one of: whether orders is one of reviews
+2. is empty: whether orders is empty
+3. is: whether orders is a number
+4. not: the opposite of is number
+5. either: reviews when orders, and if not, reviews
+6. always: yes, whatever orders is
+7. read cents: orders read as money in cents
+8. is before: whether orders is before 0
+9. held when: 0, but held with the note ""no"" when orders
+10. plus: orders plus 0
+11. minus: orders minus 0
+12. times: orders times 1
+13. smaller of: the smaller of orders and 0
+14. at least: whether orders is at least 0
+15. with: orders with its number set to 0
+16. new row: a row with only its orders set to 0
+17. ending of: the ending of orders after its last dot
+18. rows of file: the rows in orders, file 0
+19. divided by: orders divided by 1
+20. each pile: 1 for each pile of orders
+21. values of: the piles of orders, in order
+22. add up: orders all added up
+23. try each: each way in orders tried on 0, judged by 1
+24. unsure as: unsure, of the kind orders (missing, cannot judge, disagree, readings, late fix, worked out or guess): 0
+25. your way: 0 done your way, to orders
+26. in order of: orders in order of 0
+27. first of: the first of orders
+28. last of: the last of orders
+29. larger of: the larger of orders and 0
+30. both: both orders and 0
+31. any of: orders or 0
+32. out of: orders out of 0
+33. look up: what orders keeps under 0
+34. more than: whether orders is more than 0
+35. less than: whether orders is less than 0
+36. days between: how many days it is from orders to 0
+37. days after: the day 0 days after orders
+38. smallest of: the smallest of orders
+39"
+"llama3.2:3b (3.2B, untuned)",count-by-0,"Here are the Derpish steps rewritten as plain Derpish steps, one per line:
+
+1. is one of: orders
+is one of: late
+
+2. is empty: orders
+is empty: false
+
+3. is: orders
+is: late
+
+4. not: is late
+not: false
+
+5. either: is late
+is late: true
+either: true
+
+6. always: is late
+always: true
+
+7. read cents: 100
+read cents: 100
+
+8. is before: 100
+is before: false
+
+9. held when: is late
+held when: is late
+held when: is late
+
+10. plus: 100
+plus: 100
+
+11. minus: 100
+minus: 100
+
+12. times: 100
+times: 100
+
+13. smaller of: 100
+smaller of: 100
+
+14. at least: 100
+at least: true
+
+15. with: orders
+with: late
+with: late
+
+16. new row: a row with only its orders set to late
+new row: a row with only its orders set to late
+
+17. ending of: orders
+ending of: orders
+
+18. rows of file: orders
+rows of file: orders
+
+19. divided by: 100
+divided by: 100
+
+20. each pile: late for each pile of orders
+each pile: late for each pile of orders
+
+21. values of: late
+values of: late
+
+22. add up: late
+add up: late
+
+23. try each: late tried on orders, judged by late
+try each: late tried on orders, judged by late
+
+24. unsure as: unsure, of the kind late (missing, cannot judge, disagree, readings, late fix, worked out or guess): late
+unsure as: unsure, of the kind late (missing, cannot judge, disagree, readings, late fix, worked out or guess): late
+
+25. your way: late done your way, to orders
+your way: late done your way, to orders
+
+26. in order of: orders in order of late
+in order of: orders in order of late
+
+27. first of: orders
+first of: orders
+
+28. last of: orders
+last of: orders
+
+29. larger of: orders
+larger of"
+"llama3.2:3b (3.2B, untuned)",count-by-1,"Here are the Derpish steps rewritten as plain steps, one per line, using only the given words:
+
+1. field(#1; #2)
+2. read date(#1; #2)
+3. day before(#1)
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1)
+8. week of(#1)
+9. quarter of(#1)
+10. year of(#1)
+11. day of month(#1; #2)
+12. each(#1; #2)
+13. keep(#1; #2)
+14. put together(#1)
+15. without repeats(#1)
+16. count(#1)
+17. group(#1; #2)
+18. keys of(#1)
+19. is one of(#1; #2)
+20. is empty(#1)
+21. is(#1; #2)
+22. not(#1)
+23. either(#1; #2; #3)
+24. always(#1)
+25. read cents(#1)
+26. is before(#1; #2)
+27. held when(#1; #2; #3)
+28. plus(#1; #2)
+29. minus(#1; #2)
+30. times(#1; #2)
+31. smaller of(#1; #2)
+32. at least(#1; #2)
+33. with(#1; #2)
+34. new row(#1; #2)
+35. ending of(#1)
+36. rows of file(#1; #2)
+37. divided by(#1; #2)
+38. each pile(#1; #2)
+39. values of(#1)
+40. add up(#1)
+41. try each(#1; #2; #3)
+42. unsure as(#1; #2)
+43. your way(#1; #2)
+44. in order of(#1; #2)
+45. first of(#1)
+46. last of(#1)
+47. larger of(#1; #2)
+48. both(#1; #2)
+49. any of(#1; #2)
+50. out of(#1; #2)
+51. look up(#1; #2)
+52. more than(#1; #2)
+53. less than(#1; #2)
+54. days"
+"llama3.2:3b (3.2B, untuned)",count-by-2,"Here are the Derpish steps:
+
+1. field(is paid; paid)
+2. month of(is paid; January)
+3. week of(is paid; Monday)
+4. quarter of(is paid; first quarter)
+5. year of(is paid; 2023)
+6. day of month(day of is paid; day of paid)
+7. each(is paid; paid)
+8. keep(is paid; paid)
+9. put together(field(is paid; paid), field(is paid; paid))
+10. without repeats(field(is paid; paid), field(is paid; paid))
+11. count(field(is paid; paid))
+12. group(field(is paid; paid), field(is paid; paid))
+13. keys of(field(is paid; paid))
+14. is one of(field(is paid; paid); paid)
+15. is empty(field(is paid; paid))
+16. is(field(is paid; paid); paid)
+17. not(is paid; not paid)
+18. either(field(is paid; paid); paid)
+19. always(field(is paid; paid))
+20. read cents(field(is paid; paid))
+21. is before(field(is paid; paid))
+22. held when(field(is paid; paid), but held with the note paid when)
+23. plus(field(is paid; paid), field(is paid; paid))
+24. minus(field(is paid; paid), field(is paid; paid))
+25. times(field(is paid; paid), field(is paid; paid))
+26. smaller of(field(is paid; paid), field(is paid; paid))
+27. at least(field(is paid; paid), 100)
+28. with(field(is paid; paid), paid)
+29. new row(new row(is paid; paid))
+30. ending of(field(is paid; paid))
+31. rows of file(field(is paid; paid), file)
+32. divided by(field(is paid; paid), field(is paid; paid))
+33. each pile(field(is paid; paid), field(is paid; paid))
+34. values of(field(is paid; paid))
+35. add up(field(is paid; paid))
+36. try each(field(is paid; paid), field(is paid; paid), field(is paid; paid))
+37. unsure as(field(is paid; paid); unsure)
+38. your way(field(is paid; paid), your way)
+39. in order of(field(is paid; paid), field(is paid; paid))
+40. first of(field(is paid; paid))
+41. last"
+"llama3.2:3b (3.2B, untuned)",count-different-0,"Here are the Derpish steps rewritten as plain steps, one per line, using only the given words:
+
+1. field(#1; #2)
+2. read date(#1; #2)
+3. day before(#1)
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1)
+8. week of(#1)
+9. quarter of(#1)
+10. year of(#1)
+11. day of month(#1; #2)
+12. each(#1; #2)
+13. keep(#1; #2)
+14. put together(#1)
+15. without repeats(#1)
+16. count(#1)
+17. group(#1; #2)
+18. keys of(#1)
+19. is one of(#1; #2)
+20. is empty(#1)
+21. is(#1; #2)
+22. not(#1)
+23. either(#1; #2; #3)
+24. always(#1)
+25. read cents(#1)
+26. is before(#1; #2)
+27. held when(#1; #2; #3)
+28. plus(#1; #2)
+29. minus(#1; #2)
+30. times(#1; #2)
+31. smaller of(#1; #2)
+32. at least(#1; #2)
+33. with(#1; #2)
+34. new row(#1; #2)
+35. ending of(#1)
+36. rows of file(#1; #2)
+37. divided by(#1; #2)
+38. each pile(#1; #2)
+39. values of(#1)
+40. add up(#1)
+41. try each(#1; #2; #3)
+42. unsure as(#1; #2)
+43. your way(#1; #2)
+44. in order of(#1; #2)
+45. first of(#1)
+46. last of(#1)
+47. larger of(#1; #2)
+48. both(#1; #2)
+49. any of(#1; #2)
+50. out of(#1; #2)
+51. look up(#1; #2)
+52. more than(#1; #2)
+53. less than(#1; #2)
+54. days"
+"llama3.2:3b (3.2B, untuned)",count-different-1,"Here are the rewritten steps in plain Derpish format:
+
+1. is one of: orders
+2. is empty: no
+3. is: no less than
+4. not: less than
+5. either: no, 100
+6. always: yes
+7. read cents: 100
+8. is before: no
+9. held when: no, but held with the note: no less than 100
+10. plus: 100 plus 0
+11. minus: 100 minus 0
+12. times: 100 times 1
+13. smaller of: 100 and 100
+14. at least: yes
+15. with: 100 with its no less than set to yes
+16. new row: a row with only its no less than set to yes
+17. ending of: the ending of no less than after its last dot
+18. rows of file: the rows in no less than, file 1
+19. divided by: no less than divided by 1
+20. each pile: 100 for each pile of no less than
+21. values of: the piles of no less than, in order
+22. add up: 100 all added up
+23. try each: each way in no less than tried on 100, judged by yes
+24. unsure as: unsure, of the kind no less than (missing, cannot judge, disagree, readings, late fix, worked out or guess): yes
+25. your way: yes done your way, to no less than
+26. in order of: no less than in order of yes
+27. first of: the first of no less than
+28. last of: the last of no less than
+29. larger of: 100 and 100
+30. both: both no less than and 100
+31. any of: no less than or 100
+32. out of: no less than out of 100
+33. look up: what no less than keeps under 100
+34. more than: yes
+35. less than: no
+36. days between: how many days it is from no less than to 100
+37. days after: the day 100 days after no less than
+38. smallest of: 100
+39. largest of: 100
+40. first n of: the first 100 of"
+"llama3.2:3b (3.2B, untuned)",count-different-2,"Here are the Derpish steps rewritten as plain Derpish steps, one per line:
+
+1. is one of(count(files); distinct)
+2. is empty(count(files))
+3. is(count(files); 0)
+4. is(count(files); 1)
+5. is(count(files); 2)
+6. is(count(files); 3)
+7. is(count(files); 4)
+8. is(count(files); 5)
+9. is(count(files); 6)
+10. is(count(files); 7)
+11. is(count(files); 8)
+12. is(count(files); 9)
+13. is(count(files); 10)
+14. is(count(files); 11)
+15. is(count(files); 12)
+16. is(count(files); 13)
+17. is(count(files); 14)
+18. is(count(files); 15)
+19. is(count(files); 16)
+20. is(count(files); 17)
+21. is(count(files); 18)
+22. is(count(files); 19)
+23. is(count(files); 20)
+24. is(count(files); 21)
+25. is(count(files); 22)
+26. is(count(files); 23)
+27. is(count(files); 24)
+28. is(count(files); 25)
+29. is(count(files); 26)
+30. is(count(files); 27)
+31. is(count(files); 28)
+32. is(count(files); 29)
+33. is(count(files); 30)
+34. is(count(files); 31)
+35. is(count(files); 32)
+36. is(count(files); 33)
+37. is(count(files); 34)
+38. is(count(files); 35)
+39. is(count(files); 36)
+40. is(count(files); 37)
+41. is(count(files); 38)
+42. is(count(files); 39)
+43. is(count(files); 40)
+44. is(count(files); 41)
+45. is(count(files); 42)
+46. is(count(files); 43)
+47. is(count(files); 44)
+48. is(count(files); 45)
+49. is(count(files); 46)
+50. is(count(files); 47)
+51. is(count(files); 48)
+52. is(count(files); 49)
+53. is(count(files); 50)
+54. is(count(files"
+"llama3.2:3b (3.2B, untuned)",count-each-0,"Here are the rewritten steps in plain Derpish format:
+
+1. field(#1; #2)
+2. read date(#1; #2)
+3. day before(#1)
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1)
+8. week of(#1)
+9. quarter of(#1)
+10. year of(#1)
+11. day of month(#2; #1)
+12. each(#1; #2)
+13. keep(#1; #2)
+14. put together(#1)
+15. without repeats(#1)
+16. count(#1)
+17. group(#1; #2)
+18. keys of(#1)
+19. is one of(#1; #2)
+20. is empty(#1)
+21. is(#1; #2)
+22. not(#1)
+23. either(#1; #2; #3)
+24. always(#1)
+25. read cents(#1)
+26. is before(#1; #2)
+27. held when(#1; #2; #3)
+28. plus(#1; #2)
+29. minus(#1; #2)
+30. times(#1; #2)
+31. smaller of(#1; #2)
+32. at least(#1; #2)
+33. with(#1; #2; #3)
+34. new row(#1; #2)
+35. ending of(#1)
+36. rows of file(#1; #2)
+37. divided by(#1; #2)
+38. each pile(#1; #2)
+39. values of(#1)
+40. add up(#1)
+41. try each(#1; #2; #3)
+42. unsure as(#1; #2)
+43. your way(#1; #2)
+44. in order of(#1; #2)
+45. first of(#1)
+46. last of(#1)
+47. larger of(#1; #2)
+48. both(#1; #2)
+49. any of(#1; #2)
+50. out of(#1; #2)
+51. look up(#1; #2)
+52. more than(#1; #2)
+53. less than(#1; #2)
+54. days between(#1; #2)"
+"llama3.2:3b (3.2B, untuned)",count-each-1,"Here are the Derpish steps:
+
+1. field(#1; #2)
+2. read date(#1; #2)
+3. day before(#1)
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1)
+8. week of(#1)
+9. quarter of(#1)
+10. year of(#1)
+11. day of month(#2; #1)
+12. each(#1; #2)
+13. keep(#1; #2)
+14. put together(#1)
+15. without repeats(#1)
+16. count(#1)
+17. group(#1; #2)
+18. keys of(#1)
+19. is one of(#1; #2)
+20. is empty(#1)
+21. is(#1; #2)
+22. not(#1)
+23. either(#1; #2; #3)
+24. always(#1)
+25. read cents(#1)
+26. is before(#1; #2)
+27. held when(#1; #2; #3)
+28. plus(#1; #2)
+29. minus(#1; #2)
+30. times(#1; #2)
+31. smaller of(#1; #2)
+32. at least(#1; #2)
+33. with(#1; #2)
+34. new row(#1; #2)
+35. ending of(#1)
+36. rows of file(#1; #2)
+37. divided by(#1; #2)
+38. each pile(#1; #2)
+39. values of(#1)
+40. add up(#1)
+41. try each(#1; #2; #3)
+42. unsure as(#1; #2)
+43. your way(#1; #2)
+44. in order of(#1; #2)
+45. first of(#1)
+46. last of(#1)
+47. larger of(#1; #2)
+48. both(#1; #2)
+49. any of(#1; #2)
+50. out of(#1; #2)
+51. look up(#1; #2)
+52. more than(#1; #2)
+53. less than(#1; #2)
+54. days between(#1; #2)
+55. days after(#1)"
+"llama3.2:3b (3.2B, untuned)",count-each-2,"Here are the Derpish steps:
+
+1. field(#1; #2)
+2. read date(#1; #2)
+3. day before(#1)
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1)
+8. week of(#1)
+9. quarter of(#1)
+10. year of(#1)
+11. day of month(#2; #1)
+12. each(#1; #2)
+13. keep(#1; #2)
+14. put together(#1)
+15. without repeats(#1)
+16. count(#1)
+17. group(#1; #2)
+18. keys of(#1)
+19. is one of(#1; #2)
+20. is empty(#1)
+21. is(#1; #2)
+22. not(#1)
+23. either(#1; #2; #3)
+24. always(#1)
+25. read cents(#1)
+26. is before(#1; #2)
+27. held when(#1; #2; #3)
+28. plus(#1; #2)
+29. minus(#1; #2)
+30. times(#1; #2)
+31. smaller of(#1; #2)
+32. at least(#1; #2)
+33. with(#1; #2)
+34. new row(#1; #2)
+35. ending of(#1)
+36. rows of file(#1; #2)
+37. divided by(#1; #2)
+38. each pile(#1; #2)
+39. values of(#1)
+40. add up(#1)
+41. try each(#1; #2; #3)
+42. unsure as(#1; #2)
+43. your way(#1; #2)
+44. in order of(#1; #2)
+45. first of(#1)
+46. last of(#1)
+47. larger of(#1; #2)
+48. both(#1; #2)
+49. any of(#1; #2)
+50. out of(#1; #2)
+51. look up(#1; #2)
+52. more than(#1; #2)
+53. less than(#1; #2)
+54. days between(#1; #2)
+55. days after(#1)"
+"llama3.2:3b (3.2B, untuned)",count-where-0,"Here are the Derpish steps:
+
+1. is one of: whether orders is one of late
+2. count(orders)
+3. at least(#1; 100)
+
+Let me know if you'd like me to explain any of these steps!"
+"llama3.2:3b (3.2B, untuned)",count-where-1,"Here are the rewritten steps in plain Derpish format:
+
+1. is one of(count(orders); no less than 100)
+2. is empty(count(orders))
+3. is(count(orders); no less than 100)
+4. not(is empty(count(orders)))
+5. either(count(orders); no less than 100) or is empty(count(orders))
+6. always(is(count(orders); no less than 100))
+7. read cents(count(orders))
+8. is before(count(orders); no less than 100)
+9. held when(is empty(count(orders)); no less than 100)
+10. plus(count(orders); 1)
+11. minus(count(orders); 1)
+12. times(count(orders); 1)
+13. smaller of(count(orders); no less than 100)
+14. at least(is(count(orders); no less than 100))
+15. with(count(orders); no less than 100)
+16. new row(count(orders); no less than 100)
+17. ending of(count(orders))
+18. rows of file(count(orders))
+19. divided by(count(orders); 1)
+20. each pile(count(orders); 1)
+21. values of(count(orders))
+22. add up(count(orders))
+23. try each(count(orders); 1) judged by(is empty(count(orders)))
+24. unsure as(is empty(count(orders)); cannot judge)
+25. your way(count(orders); no less than 100)
+26. in order of(count(orders); no less than 100)
+27. first of(count(orders))
+28. last of(count(orders))
+29. larger of(count(orders); no less than 100)
+30. both(count(orders); no less than 100)
+31. any of(count(orders); no less than 100)
+32. out of(count(orders); 100)
+33. look up(count(orders))
+34. more than(is empty(count(orders)))
+35. less than(is empty(count(orders)))
+36. days between(count(orders); 100)
+37. days after(count(orders); 100)
+38. smallest of(count(orders))
+39. largest of(count(orders))
+40. first n of(count(orders); 100)
+41. last n of(count(orders); 100)
+42. rounded to(count(orders); 100)"
+"llama3.2:3b (3.2B, untuned)",count-where-2,"Here are the rewritten steps in plain Derpish format:
+
+1. is one of: is paid
+2. is empty: is not paid
+3. is: is paid
+4. not: is not paid
+5. either: is paid when is not paid, and if not, is not paid
+6. always: yes, whatever is paid is
+7. read cents: 100 read as money in cents
+8. is before: is no less than
+9. held when: is paid, but held with the note is not paid when
+10. plus: 100 plus is paid
+11. minus: is paid minus 100
+12. times: is paid times 100
+13. smaller of: the smaller of is paid and 100
+14. at least: is no less than 100
+15. with: is paid with its is not paid set to is paid
+16. new row: a row with only its is paid set to is paid
+17. ending of: the ending of is paid after its last dot
+18. rows of file: the rows in is paid, file is not paid
+19. divided by: is paid divided by 100
+20. each pile: is paid for each pile of is not paid
+21. values of: the piles of is not paid, in order
+22. add up: is paid all added up
+23. try each: each way in is paid tried on is not paid, judged by is paid
+24. unsure as: unsure, of the kind is paid (missing, cannot judge, disagree, readings, late fix, worked out or guess): is not paid
+25. your way: is not paid done your way, to is paid
+26. in order of: is paid in order of is not paid
+27. first of: the first of is paid
+28. last of: the last of is paid
+29. larger of: the larger of is paid and 100
+30. both: both is paid and is not paid
+31. any of: is paid or is not paid
+32. out of: is paid out of is not paid
+33. look up: what is paid keeps under is not paid
+34. more than: is paid more than 100
+35. less than: is paid less than 100
+36. days between: how many days it is from is paid"
+"llama3.2:3b (3.2B, untuned)",every-0,"Here are the Derpish steps rewritten as plain steps, one per line, using only the given words:
+
+1. field(#1; #2)
+2. read date(#1; #2)
+3. day before(#1)
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1)
+8. week of(#1)
+9. quarter of(#1)
+10. year of(#1)
+11. day of month(#1; #2)
+12. each(#1; #2)
+13. keep(#1; #2)
+14. put together(#1)
+15. without repeats(#1)
+16. count(#1)
+17. group(#1; #2)
+18. keys of(#1)
+19. is one of(#1; #2)
+20. is empty(#1)
+21. is(#1; #2)
+22. not(#1)
+23. either(#1; #2; #3)
+24. always(#1)
+25. read cents(#1)
+26. is before(#1; #2)
+27. held when(#1; #2; #3)
+28. plus(#1; #2)
+29. minus(#1; #2)
+30. times(#1; #2)
+31. smaller of(#1; #2)
+32. at least(#1; #2)
+33. with(#1; #2)
+34. new row(#1; #2)
+35. ending of(#1)
+36. rows of file(#1; #2)
+37. divided by(#1; #2)
+38. each pile(#1; #2)
+39. values of(#1)
+40. add up(#1)
+41. try each(#1; #2; #3)
+42. unsure as(#1; #2)
+43. your way(#1; #2)
+44. in order of(#1; #2)
+45. first of(#1)
+46. last of(#1)
+47. larger of(#1; #2)
+48. both(#1; #2)
+49. any of(#1; #2)
+50. out of(#1; #2)
+51. look up(#1; #2)
+52. more than(#1; #2)
+53. less than(#1; #2)
+54. days"
+"llama3.2:3b (3.2B, untuned)",every-1,"Here are the rewritten steps in plain Derpish format:
+
+1. is one of: whether orders is one of reports
+2. is empty: whether orders is empty
+3. is: whether orders is report
+4. not: the opposite of report
+5. either: report when orders, and if not, reports
+6. always: yes, whatever report is
+7. read cents: orders read as money in cents
+8. is before: whether orders is before report
+9. held when: report, but held with the note orders when orders
+10. plus: orders plus report
+11. minus: orders minus report
+12. times: orders times report
+13. smaller of: the smaller of orders and report
+14. at least: whether orders is at least report
+15. with: orders with its report set to report
+16. new row: a row with only its orders set to report
+17. ending of: the ending of orders after its last dot
+18. rows of file: the rows in orders, file report
+19. divided by: orders divided by report
+20. each pile: report for each pile of orders
+21. values of: the piles of orders, in order
+22. add up: orders all added up
+23. try each: each way in orders tried on report, judged by orders
+24. unsure as: unsure, of the kind orders (missing, cannot judge, disagree, readings, late fix, worked out or guess): report
+25. your way: report done your way, to orders
+26. in order of: orders in order of report
+27. first of: the first of orders
+28. last of: the last of orders
+29. larger of: the larger of orders and report
+30. both: both orders and report
+31. any of: orders or report
+32. out of: orders out of report
+33. look up: what orders keeps under report
+34. more than: whether orders is more than report
+35. less than: whether orders is less than report
+36. days between: how many days it is from orders to report
+37. days after: the day report days after orders
+38. smallest of: the smallest of orders
+39. largest of: the largest of orders
+40. first n of: the first report of orders
+41. last n of: the last report"
+"llama3.2:3b (3.2B, untuned)",every-2,"Here are the Derpish steps rewritten as plain steps, one per line, using only the given words:
+
+1. field(#1; #2)
+2. read date(#1; #2)
+3. day before(#1)
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1)
+8. week of(#1)
+9. quarter of(#1)
+10. year of(#1)
+11. day of month(#1; #2)
+12. each(#1; #2)
+13. keep(#1; #2)
+14. put together(#1)
+15. without repeats(#1)
+16. count(#1)
+17. group(#1; #2)
+18. keys of(#1)
+19. is one of(#1; #2)
+20. is empty(#1)
+21. is(#1; #2)
+22. not(#1)
+23. either(#1; #2; #3)
+24. always(#1)
+25. read cents(#1)
+26. is before(#1; #2)
+27. held when(#1; #2; #3)
+28. plus(#1; #2)
+29. minus(#1; #2)
+30. times(#1; #2)
+31. smaller of(#1; #2)
+32. at least(#1; #2)
+33. with(#1; #2)
+34. new row(#1; #2)
+35. ending of(#1)
+36. rows of file(#1; #2)
+37. divided by(#1; #2)
+38. each pile(#1; #2)
+39. values of(#1)
+40. add up(#1)
+41. try each(#1; #2; #3)
+42. unsure as(#1; #2)
+43. your way(#1; #2)
+44. in order of(#1; #2)
+45. first of(#1)
+46. last of(#1)
+47. larger of(#1; #2)
+48. both(#1; #2)
+49. any of(#1; #2)
+50. out of(#1; #2)
+51. look up(#1; #2)
+52. more than(#1; #2)
+53. less than(#1; #2)
+54. days"
+"llama3.2:3b (3.2B, untuned)",every-where-0,"Here are the Derpish steps rewritten as plain steps, one per line, using only the given words:
+
+1. field(#1; #2)
+2. read date(#1; #2)
+3. day before(#1)
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1)
+8. week of(#1)
+9. quarter of(#1)
+10. year of(#1)
+11. day of month(#1; #2)
+12. each(#1; #2)
+13. keep(#1; #2)
+14. put together(#1)
+15. without repeats(#1)
+16. count(#1)
+17. group(#1; #2)
+18. keys of(#1)
+19. is one of(#1; #2)
+20. is empty(#1)
+21. is(#1; #2)
+22. not(#1)
+23. either(#1; #2; #3)
+24. always(#1)
+25. read cents(#1)
+26. is before(#1; #2)
+27. held when(#1; #2; #3)
+28. plus(#1; #2)
+29. minus(#1; #2)
+30. times(#1; #2)
+31. smaller of(#1; #2)
+32. at least(#1; #2)
+33. with(#1; #2)
+34. new row(#1; #2)
+35. ending of(#1)
+36. rows of file(#1; #2)
+37. divided by(#1; #2)
+38. each pile(#1; #2)
+39. values of(#1)
+40. add up(#1)
+41. try each(#1; #2; #3)
+42. unsure as(#1; #2)
+43. your way(#1; #2)
+44. in order of(#1; #2)
+45. first of(#1)
+46. last of(#1)
+47. larger of(#1; #2)
+48. both(#1; #2)
+49. any of(#1; #2)
+50. out of(#1; #2)
+51. look up(#1; #2)
+52. more than(#1; #2)
+53. less than(#1; #2)
+54. days"
+"llama3.2:3b (3.2B, untuned)",every-where-1,"Here are the Derpish steps rewritten as plain steps, one per line, using only the given words:
+
+1. field(#1; #2)
+2. read date(#1; #2)
+3. day before(#1)
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1)
+8. week of(#1)
+9. quarter of(#1)
+10. year of(#1)
+11. day of month(#1; #2)
+12. each(#1; #2)
+13. keep(#1; #2)
+14. put together(#1)
+15. without repeats(#1)
+16. count(#1)
+17. group(#1; #2)
+18. keys of(#1)
+19. is one of(#1; #2)
+20. is empty(#1)
+21. is(#1; #2)
+22. not(#1)
+23. either(#1; #2; #3)
+24. always(#1)
+25. read cents(#1)
+26. is before(#1; #2)
+27. held when(#1; #2; #3)
+28. plus(#1; #2)
+29. minus(#1; #2)
+30. times(#1; #2)
+31. smaller of(#1; #2)
+32. at least(#1; #2)
+33. with(#1; #2)
+34. new row(#1; #2)
+35. ending of(#1)
+36. rows of file(#1; #2)
+37. divided by(#1; #2)
+38. each pile(#1; #2)
+39. values of(#1)
+40. add up(#1)
+41. try each(#1; #2; #3)
+42. unsure as(#1; #2)
+43. your way(#1; #2)
+44. in order of(#1; #2)
+45. first of(#1)
+46. last of(#1)
+47. larger of(#1; #2)
+48. both(#1; #2)
+49. any of(#1; #2)
+50. out of(#1; #2)
+51. look up(#1; #2)
+52. more than(#1; #2)
+53. less than(#1; #2)
+54. days"
+"llama3.2:3b (3.2B, untuned)",every-where-2,"Here are the Derpish steps rewritten as plain steps, one per line, using only the given words:
+
+1. field(#1; #2)
+2. read date(#1; #2)
+3. day before(#1)
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1)
+8. week of(#1)
+9. quarter of(#1)
+10. year of(#1)
+11. day of month(#1; #2)
+12. each(#1; #2)
+13. keep(#1; #2)
+14. put together(#1)
+15. without repeats(#1)
+16. count(#1)
+17. group(#1; #2)
+18. keys of(#1)
+19. is one of(#1; #2)
+20. is empty(#1)
+21. is(#1; #2)
+22. not(#1)
+23. either(#1; #2; #3)
+24. always(#1)
+25. read cents(#1)
+26. is before(#1; #2)
+27. held when(#1; #2; #3)
+28. plus(#1; #2)
+29. minus(#1; #2)
+30. times(#1; #2)
+31. smaller of(#1; #2)
+32. at least(#1; #2)
+33. with(#1; #2)
+34. new row(#1; #2)
+35. ending of(#1)
+36. rows of file(#1; #2)
+37. divided by(#1; #2)
+38. each pile(#1; #2)
+39. values of(#1)
+40. add up(#1)
+41. try each(#1; #2; #3)
+42. unsure as(#1; #2)
+43. your way(#1; #2)
+44. in order of(#1; #2)
+45. first of(#1)
+46. last of(#1)
+47. larger of(#1; #2)
+48. both(#1; #2)
+49. any of(#1; #2)
+50. out of(#1; #2)
+51. look up(#1; #2)
+52. more than(#1; #2)
+53. less than(#1; #2)
+54. days"
+"llama3.2:3b (3.2B, untuned)",first-group-0,"Here are the rewritten steps in plain Derpish format:
+
+1. field(#1; #2)
+2. read date(#1; #2)
+3. day before(#1)
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1)
+8. week of(#1)
+9. quarter of(#1)
+10. year of(#1)
+11. day of month(#2; #1)
+12. each(#1; #2)
+13. keep(#1; #2)
+14. put together(#1)
+15. without repeats(#1)
+16. count(#1)
+17. group(#1; #2)
+18. keys of(#1)
+19. is one of(#1; #2)
+20. is empty(#1)
+21. is(#1; #2)
+22. not(#1)
+23. either(#1; #2; #3)
+24. always(#1)
+25. read cents(#1)
+26. is before(#1; #2)
+27. held when(#1; #2; #3)
+28. plus(#1; #2)
+29. minus(#1; #2)
+30. times(#1; #2)
+31. smaller of(#1; #2)
+32. at least(#1; #2)
+33. with(#1; #2; #3)
+34. new row(#1; #2)
+35. ending of(#1)
+36. rows of file(#1; #2)
+37. divided by(#1; #2)
+38. each pile(#1; #2)
+39. values of(#1)
+40. add up(#1)
+41. try each(#1; #2; #3)
+42. unsure as(#1; #2)
+43. your way(#1; #2)
+44. in order of(#1; #2)
+45. first of(#1)
+46. last of(#1)
+47. larger of(#1; #2)
+48. both(#1; #2)
+49. any of(#1; #2)
+50. out of(#1; #2)
+51. look up(#1; #2)
+52. more than(#1; #2)
+53. less than(#1; #2)
+54. days between(#1; #2)"
+"llama3.2:3b (3.2B, untuned)",first-group-1,"Here are the Derpish steps rewritten as plain Derpish steps, one per line:
+
+1. is one of: whether orders is one of no less than 100
+2. is empty: whether count(orders) is empty
+3. is: whether count(orders) is no less than 100
+4. not: the opposite of is one of: whether orders is not one of no less than 100
+5. either: no less than 100 when orders, and if not, empty
+6. always: yes, whatever is one of: whether orders is one of no less than 100
+7. read cents: count(orders) read as money in cents
+8. is before: whether count(orders) is before 100
+9. held when: 100, but held with the note no less than 100 when orders
+10. plus: count(orders) plus 100
+11. minus: count(orders) minus 100
+12. times: count(orders) times 100
+13. smaller of: the smaller of count(orders) and 100
+14. at least: whether count(orders) is at least 100
+15. with: count(orders) with its no less than 100 set to 100
+16. new row: a row with only its count(orders) set to 100
+17. ending of: the ending of count(orders) after its last dot
+18. rows of file: the rows in count(orders), file 100
+19. divided by: count(orders) divided by 100
+20. each pile: 100 for each pile of count(orders)
+21. values of: the piles of count(orders), in order
+22. add up: count(orders) all added up
+23. try each: each way in count(orders) tried on 100, judged by no less than 100
+24. unsure as: unsure, of the kind no less than 100 (missing, cannot judge, disagree, readings, late fix, worked out or guess): count(orders)
+25. your way: count(orders) done your way, to 100
+26. in order of: count(orders) in order of 100
+27. first of: the first of count(orders)
+28. last of: the last of count(orders)
+29. larger of"
+"llama3.2:3b (3.2B, untuned)",first-group-2,"Here are the rewritten steps in plain Derpish format:
+
+1. field(#1; #2)
+2. read date(#1; #2)
+3. day before(#1)
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1)
+8. week of(#1)
+9. quarter of(#1)
+10. year of(#1)
+11. day of month(#2; #1)
+12. each(#1; #2)
+13. keep(#1; #2)
+14. put together(#1)
+15. without repeats(#1)
+16. count(#1)
+17. group(#1; #2)
+18. keys of(#1)
+19. is one of(#1; #2)
+20. is empty(#1)
+21. is(#1; #2)
+22. not(#1)
+23. either(#1; #2; #3)
+24. always(#1)
+25. read cents(#1)
+26. is before(#1; #2)
+27. held when(#1; #2; #3)
+28. plus(#1; #2)
+29. minus(#1; #2)
+30. times(#1; #2)
+31. smaller of(#1; #2)
+32. at least(#1; #2)
+33. with(#1; #2; #3)
+34. new row(#1; #2)
+35. ending of(#1)
+36. rows of file(#1; #2)
+37. divided by(#1; #2)
+38. each pile(#1; #2)
+39. values of(#1)
+40. add up(#1)
+41. try each(#1; #2; #3)
+42. unsure as(#1; #2)
+43. your way(#1; #2)
+44. in order of(#1; #2)
+45. first of(#1)
+46. last of(#1)
+47. larger of(#1; #2)
+48. both(#1; #2)
+49. any of(#1; #2)
+50. out of(#1; #2)
+51. look up(#1; #2)
+52. more than(#1; #2)
+53. less than(#1; #2)
+54. days between(#1; #2)"
+"llama3.2:3b (3.2B, untuned)",hand-to-0,"Here are the rewritten steps in plain Derpish format:
+
+1. is one of: whether orders is one of items
+2. is empty: whether orders is empty
+3. is: whether orders is items
+4. not: the opposite of items
+5. either: items when orders, and if not, empty
+6. always: yes, whatever orders is
+7. read cents: orders read as money in cents
+8. is before: whether orders is before 0
+9. held when: 0, but held with the note empty when orders
+10. plus: orders plus 0
+11. minus: orders minus 0
+12. times: orders times 0
+13. smaller of: the smaller of orders and 0
+14. at least: whether orders is at least 0
+15. with: orders with its items set to 0
+16. new row: a row with only its orders set to 0
+17. ending of: the ending of orders after its last dot
+18. rows of file: the rows in orders, file 0
+19. divided by: orders divided by 0
+20. each pile: 0 for each pile of orders
+21. values of: the piles of orders, in order
+22. add up: 0 all added up
+23. try each: each way in orders tried on 0, judged by empty
+24. unsure as: unsure, of the kind orders (missing, cannot judge, disagree, readings, late fix, worked out or guess): empty
+25. your way: empty done your way, to orders
+26. in order of: orders in order of empty
+27. first of: the first of orders
+28. last of: the last of orders
+29. larger of: the larger of orders and 0
+30. both: both orders and 0
+31. any of: orders or 0
+32. out of: orders out of 0
+33. look up: what orders keeps under empty
+34. more than: whether orders is more than 0
+35. less than: whether orders is less than 0
+36. days between: how many days it is from 0 to orders
+37. days after: the day 0 days after orders
+38. smallest of: the smallest of orders
+39. largest of: the largest of orders"
+"llama3.2:3b (3.2B, untuned)",hand-to-1,"Here are the rewritten steps in plain Derpish format:
+
+1. field Codex
+2. read date Codex read as a day written Codex
+3. day before Codex
+4. later of Codex and Codex
+5. earlier of Codex and Codex
+6. days from Codex to Codex, both of them counted
+7. month of Codex
+8. week of Codex
+9. quarter of Codex
+10. year of Codex
+11. day of month day Codex of Codex
+12. each Codex for each of Codex
+13. keep Codex for which Codex
+14. put together the lists in Codex joined into one, where two lists share a thing it is kept once
+15. without repeats Codex with each thing kept just one time, earliest first
+16. count how many there are in Codex
+17. group Codex put into groups by Codex, earliest group first
+18. keys of the names of the groups in Codex, earliest first
+19. is one of whether Codex is one of Codex
+20. is empty whether Codex is empty
+21. is whether Codex is Codex
+22. not the opposite of Codex
+23. either Codex when Codex, and if not, Codex
+24. always yes, whatever Codex is
+25. read cents Codex read as money in cents
+26. is before whether Codex is before Codex
+27. held when Codex, but held with the note Codex when Codex
+28. plus Codex plus Codex
+29. minus Codex minus Codex
+30. times Codex times Codex
+31. smaller of the smaller of Codex and Codex
+32. at least whether Codex is at least Codex
+33. with Codex with its Codex set to Codex
+34. new row a row with only its Codex set to Codex
+35. ending of the ending of Codex after its last dot
+36. rows of file the rows in Codex, file Codex
+37. divided by Codex divided by Codex
+38. each pile Codex for each pile of Codex
+39. values of the piles of Codex, in order
+40. add up Codex all added up
+41. try each each way in Codex tried on"
+"llama3.2:3b (3.2B, untuned)",hand-to-2,"Here are the rewritten steps in plain Derpish format:
+
+1. field(#1; #2)
+2. read date(#1; read #2 as a day written #3)
+3. day before(#1; the day before #2)
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1; the month that #2 is in)
+8. week of(#1; the Monday on or before #2)
+9. quarter of(#1; the quarter of the year that #2 is in)
+10. year of(#1; the year that #2 is in)
+11. day of month(#2; day #3 of #1)
+12. each(#1; #2 for each of #3)
+13. keep(#1; those of #2 for which #3)
+14. put together(#1; the lists in #2 joined into one, where two lists share a thing it is kept once)
+15. without repeats(#1; #2 with each thing kept just one time, earliest first)
+16. count(#1; how many there are in #2)
+17. group(#1; #2 put into groups by #3, earliest group first)
+18. keys of(#1; the names of the groups in #2, earliest first)
+19. is one of(#1; whether #2 is one of #3)
+20. is empty(#1; whether #2 is empty)
+21. is(#1; whether #2 is #3)
+22. not(#1; the opposite of #2)
+23. either(#1; #2 when #3, and if not, #4)
+24. always(#1; yes, whatever #2 is)
+25. read cents(#1; #2 read as money in cents)
+26. is before(#1; whether #2 is before #3)
+27. held when(#1; #2, but held with the note #3 when #4)
+28. plus(#1; #2 plus #3)
+29. minus(#1; #2 minus #3)
+30. times(#1; #2 times #3)
+31. smaller of(#1; the smaller of #2 and #3)
+32. at least(#1; whether #2 is at least #3)
+33. with(#1; #"
+"llama3.2:3b (3.2B, untuned)",last-group-0,"Here are the rewritten steps in plain Derpish format:
+
+1. field(#1; #2)
+2. read date(#1; #2)
+3. day before(#1)
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1)
+8. week of(#1)
+9. quarter of(#1)
+10. year of(#1)
+11. day of month(#2; #1)
+12. each(#1; #2)
+13. keep(#1; #2)
+14. put together(#1)
+15. without repeats(#1)
+16. count(#1)
+17. group(#1; #2)
+18. keys of(#1)
+19. is one of(#1; #2)
+20. is empty(#1)
+21. is(#1; #2)
+22. not(#1)
+23. either(#1; #2; #3)
+24. always(#1)
+25. read cents(#1)
+26. is before(#1; #2)
+27. held when(#1; #2; #3)
+28. plus(#1; #2)
+29. minus(#1; #2)
+30. times(#1; #2)
+31. smaller of(#1; #2)
+32. at least(#1; #2)
+33. with(#1; #2; #3)
+34. new row(#1; #2)
+35. ending of(#1)
+36. rows of file(#1; #2)
+37. divided by(#1; #2)
+38. each pile(#1; #2)
+39. values of(#1)
+40. add up(#1)
+41. try each(#1; #2; #3)
+42. unsure as(#1; #2)
+43. your way(#1; #2)
+44. in order of(#1; #2)
+45. first of(#1)
+46. last of(#1)
+47. larger of(#1; #2)
+48. both(#1; #2)
+49. any of(#1; #2)
+50. out of(#1; #2)
+51. look up(#1; #2)
+52. more than(#1; #2)
+53. less than(#1; #2)
+54. days between(#1; #2)"
+"llama3.2:3b (3.2B, untuned)",last-group-1,"Here are the Derpish steps rewritten as plain Derpish steps, one per line:
+
+1. is one of: whether orders is one of items
+2. is empty: whether orders is empty
+3. is: whether orders is items
+4. not: the opposite of items
+5. either: items when orders, and if not, 0
+6. always: yes, whatever orders is
+7. read cents: orders read as money in cents
+8. is before: whether orders is before 0
+9. held when: 0, but held with the note items when orders is, when 1
+10. plus: orders plus 0
+11. minus: orders minus 0
+12. times: 0 times orders
+13. smaller of: the smaller of orders and 0
+14. at least: whether orders is at least 0
+15. with: orders with its items set to 0
+16. new row: a row with only its orders set to 0
+17. ending of: the ending of 0 after its last dot
+18. rows of file: the rows in 0, file 0
+19. divided by: 0 divided by 0
+20. each pile: 0 for each pile of 0
+21. values of: the piles of 0, in order
+22. add up: 0 all added up
+23. try each: each way in 0 tried on 0, judged by 0
+24. unsure as: unsure, of the kind 0 (missing, cannot judge, disagree, readings, late fix, worked out or guess): 0
+25. your way: 0 done your way, to 0
+26. in order of: 0 in order of 0
+27. first of: the first of 0
+28. last of: the last of 0
+29. larger of: the larger of 0 and 0
+30. both: both 0 and 0
+31. any of: 0 or 0
+32. out of: 0 out of 0
+33. look up: what 0 keeps under 0
+34. more than: whether 0 is more than 0
+35. less than: whether 0 is less than 0
+36. days between: how many days it is from"
+"llama3.2:3b (3.2B, untuned)",last-group-2,"Here are the rewritten steps in plain Derpish format:
+
+1. field(#1; #2)
+2. read date(#1; #2)
+3. day before(#1)
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1)
+8. week of(#1)
+9. quarter of(#1)
+10. year of(#1)
+11. day of month(#2; #1)
+12. each(#1; #2)
+13. keep(#1; #2)
+14. put together(#1)
+15. without repeats(#1)
+16. count(#1)
+17. group(#1; #2)
+18. keys of(#1)
+19. is one of(#1; #2)
+20. is empty(#1)
+21. is(#1; #2)
+22. not(#1)
+23. either(#1; #2; #3)
+24. always(#1)
+25. read cents(#1)
+26. is before(#1; #2)
+27. held when(#1; #2; #3)
+28. plus(#1; #2)
+29. minus(#1; #2)
+30. times(#1; #2)
+31. smaller of(#1; #2)
+32. at least(#1; #2)
+33. with(#1; #2; #3)
+34. new row(#1; #2)
+35. ending of(#1)
+36. rows of file(#1; #2)
+37. divided by(#1; #2)
+38. each pile(#1; #2)
+39. values of(#1)
+40. add up(#1)
+41. try each(#1; #2; #3)
+42. unsure as(#1; #2)
+43. your way(#1; #2)
+44. in order of(#1; #2)
+45. first of(#1)
+46. last of(#1)
+47. larger of(#1; #2)
+48. both(#1; #2)
+49. any of(#1; #2)
+50. out of(#1; #2)
+51. look up(#1; #2)
+52. more than(#1; #2)
+53. less than(#1; #2)
+54. days between(#1; #2)"
+"llama3.2:3b (3.2B, untuned)",newest-of-0,"Here are the rewritten Derpish steps:
+
+1. is one of: whether orders is one of late
+2. is empty: whether orders is empty
+3. is: whether orders is late
+4. not: the opposite of late
+5. either: late when orders, and if not, done
+6. always: yes, whatever orders is
+7. read cents: orders read as money in cents
+8. is before: whether orders is before late
+9. held when: late, but held with the note done when orders
+10. plus: orders plus late
+11. minus: orders minus late
+12. times: orders times late
+13. smaller of: the smaller of orders and late
+14. at least: whether orders is at least late
+15. with: orders with its late set to done
+16. new row: a row with only its orders set to late
+17. ending of: the ending of orders after its last dot
+18. rows of file: the rows in orders, file late
+19. divided by: orders divided by late
+20. each pile: late for each pile of orders
+21. values of: the piles of orders, in order
+22. add up: orders all added up
+23. try each: each way in orders tried on late, judged by done
+24. unsure as: unsure, of the kind orders (missing, cannot judge, disagree, readings, late fix, worked out or guess): late
+25. your way: late done your way, to orders
+26. in order of: orders in order of late
+27. first of: the first of orders
+28. last of: the last of orders
+29. larger of: the larger of orders and late
+30. both: both orders and late
+31. any of: orders or late
+32. out of: orders out of late
+33. look up: what orders keeps under late
+34. more than: whether orders is more than late
+35. less than: whether orders is less than late
+36. days between: how many days it is from orders to late
+37. days after: the day late days after orders
+38. smallest of: the smallest of orders
+39. largest of: the largest of orders
+40. first n of: the first late of orders
+41. last n of: the last late of orders"
+"llama3.2:3b (3.2B, untuned)",newest-of-1,"Here are the rewritten Derpish steps:
+
+1. is one of: whether #1 is one of #2
+2. is empty: whether #1 is empty
+3. is: whether #1 is #2
+4. not: the opposite of #1
+5. either: #2 when #1, and if not, #3
+6. always: yes, whatever #1 is
+7. read date: #1 read as a day written #2
+8. day before: the day before #1
+9. later of: the later of #1 and #2
+10. earlier of: the earlier of #1 and #2
+11. days from: every day from #1 to #2, both of them counted
+12. month of: the month that #1 is in
+13. week of: the Monday on or before #1
+14. quarter of: the quarter of the year that #1 is in
+15. year of: the year that #1 is in
+16. day of month: day #2 of #1
+17. each: #2 for each of #1
+18. keep: those of #1 for which #2
+19. put together: the lists in #1 joined into one, where two lists share a thing it is kept once
+20. without repeats: #1 with each thing kept just one time, earliest first
+21. count: how many there are in #1
+22. group: #1 put into groups by #2, earliest group first
+23. keys of: the names of the groups in #1, earliest first
+24. is one of: whether #1 is one of #2
+25. is empty: whether #1 is empty
+26. is: whether #1 is #2
+27. not: the opposite of #1
+28. either: #2 when #1, and if not, #3
+29. always: yes, whatever #1 is
+30. read cents: #1 read as money in cents
+31. is before: whether #1 is before #2
+32. held when: #2, but held with the note #3 when #1
+33. plus: #1 plus #2
+34. minus: #1 minus #2
+35. times: #1 times #2
+36. smaller of: the smaller of #1 and"
+"llama3.2:3b (3.2B, untuned)",newest-of-2,"Here are the rewritten Derpish steps:
+
+1. is one of: whether #1 is one of #2
+2. is empty: whether #1 is empty
+3. is: whether #1 is #2
+4. not: the opposite of #1
+5. either: #2 when #1, and if not, #3
+6. always: yes, whatever #1 is
+7. read date: #1 read as a day written #2
+8. day before: the day before #1
+9. later of: the later of #1 and #2
+10. earlier of: the earlier of #1 and #2
+11. days from: every day from #1 to #2, both of them counted
+12. month of: the month that #1 is in
+13. week of: the Monday on or before #1
+14. quarter of: the quarter of the year that #1 is in
+15. year of: the year that #1 is in
+16. day of month: day #2 of #1
+17. each: #2 for each of #1
+18. keep: those of #1 for which #2
+19. put together: the lists in #1 joined into one, where two lists share a thing it is kept once
+20. without repeats: #1 with each thing kept just one time, earliest first
+21. count: how many there are in #1
+22. group: #1 put into groups by #2, earliest group first
+23. keys of: the names of the groups in #1, earliest first
+24. is one of: whether #1 is one of #2
+25. is empty: whether #1 is empty
+26. is: whether #1 is #2
+27. not: the opposite of #1
+28. either: #2 when #1, and if not, #3
+29. always: yes, whatever #1 is
+30. read cents: #1 read as money in cents
+31. is before: whether #1 is before #2
+32. held when: #2, but held with the note #3 when #1
+33. plus: #1 plus #2
+34. minus: #1 minus #2
+35. times: #1 times #2
+36. smaller of: the smaller of #1 and"
+"llama3.2:3b (3.2B, untuned)",oldest-of-0,"Here are the Derpish steps rewritten as plain steps, one per line, using only the given words:
+
+1. is one of: whether orders is one of no less than 100
+2. is empty: whether orders is empty
+3. is: whether orders is no less than 100
+4. not: the opposite of no less than 100
+5. either: no less than 100 when orders, and if not, 100
+6. always: yes, whatever no less than 100 is
+7. read cents: no less than 100 read as money in cents
+8. is before: whether no less than 100 is before 100
+9. held when: 100, but held with the note no less than 100 when orders
+10. plus: no less than 100 plus 100
+11. minus: no less than 100 minus 100
+12. times: no less than 100 times 100
+13. smaller of: the smaller of no less than 100 and 100
+14. at least: whether no less than 100 is at least 100
+15. with: no less than 100 with its no less than 100 set to 100
+16. new row: a row with only its no less than 100 set to 100
+17. ending of: the ending of no less than 100 after its last dot
+18. rows of file: the rows in orders, file 100
+19. divided by: no less than 100 divided by 100
+20. each pile: 100 for each pile of no less than 100
+21. values of: the piles of no less than 100, in order
+22. add up: no less than 100 all added up
+23. try each: each way in no less than 100 tried on 100, judged by 100
+24. unsure as: unsure, of the kind no less than 100 (missing, cannot judge, disagree, readings, late fix, worked out or guess): 100
+25. your way: 100 done your way, to no less than 100
+26. in order of: no less than 100 in order of 100
+27. first of: the first of no less than 100
+28. last of: the last of no less than 100
+29. larger of: the larger"
+"llama3.2:3b (3.2B, untuned)",oldest-of-1,"Here are the Derpish steps rewritten as plain steps, one per line, using only the given words:
+
+1. field(#1; #2)
+2. read date(#1; #2)
+3. day before(#1)
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1)
+8. week of(#1)
+9. quarter of(#1)
+10. year of(#1)
+11. day of month(#1; #2)
+12. each(#1; #2)
+13. keep(#1; #2)
+14. put together(#1)
+15. without repeats(#1)
+16. count(#1)
+17. group(#1; #2)
+18. keys of(#1)
+19. is one of(#1; #2)
+20. is empty(#1)
+21. is(#1; #2)
+22. not(#1)
+23. either(#1; #2; #3)
+24. always(#1)
+25. read cents(#1)
+26. is before(#1; #2)
+27. held when(#1; #2; #3)
+28. plus(#1; #2)
+29. minus(#1; #2)
+30. times(#1; #2)
+31. smaller of(#1; #2)
+32. at least(#1; #2)
+33. with(#1; #2)
+34. new row(#1; #2)
+35. ending of(#1)
+36. rows of file(#1; #2)
+37. divided by(#1; #2)
+38. each pile(#1; #2)
+39. values of(#1)
+40. add up(#1)
+41. try each(#1; #2; #3)
+42. unsure as(#1; #2)
+43. your way(#1; #2)
+44. in order of(#1; #2)
+45. first of(#1)
+46. last of(#1)
+47. larger of(#1; #2)
+48. both(#1; #2)
+49. any of(#1; #2)
+50. out of(#1; #2)
+51. look up(#1; #2)
+52. more than(#1; #2)
+53. less than(#1; #2)
+54. days"
+"llama3.2:3b (3.2B, untuned)",oldest-of-2,"Here are the Derpish steps rewritten as plain steps, one per line, using only the given words:
+
+1. field(#1; #2)
+2. read date(#1; #2)
+3. day before(#1)
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1)
+8. week of(#1)
+9. quarter of(#1)
+10. year of(#1)
+11. day of month(#1; #2)
+12. each(#1; #2)
+13. keep(#1; #2)
+14. put together(#1)
+15. without repeats(#1)
+16. count(#1)
+17. group(#1; #2)
+18. keys of(#1)
+19. is one of(#1; #2)
+20. is empty(#1)
+21. is(#1; #2)
+22. not(#1)
+23. either(#1; #2; #3)
+24. always(#1)
+25. read cents(#1)
+26. is before(#1; #2)
+27. held when(#1; #2; #3)
+28. plus(#1; #2)
+29. minus(#1; #2)
+30. times(#1; #2)
+31. smaller of(#1; #2)
+32. at least(#1; #2)
+33. with(#1; #2)
+34. new row(#1; #2)
+35. ending of(#1)
+36. rows of file(#1; #2)
+37. divided by(#1; #2)
+38. each pile(#1; #2)
+39. values of(#1)
+40. add up(#1)
+41. try each(#1; #2; #3)
+42. unsure as(#1; #2)
+43. your way(#1; #2)
+44. in order of(#1; #2)
+45. first of(#1)
+46. last of(#1)
+47. larger of(#1; #2)
+48. both(#1; #2)
+49. any of(#1; #2)
+50. out of(#1; #2)
+51. look up(#1; #2)
+52. more than(#1; #2)
+53. less than(#1; #2)
+54. days"
+"llama3.2:3b (3.2B, untuned)",remind-0,"Here are the rewritten steps in plain Derpish format:
+
+1. is one of: whether orders is one of no less than 100
+2. is empty: whether orders is empty
+3. is: whether orders is count
+4. at least: whether count is at least 100
+5. read date: 100 read as a day written no less than
+6. day before: the day before 100
+7. later of: the later of 100 and no less than
+8. earlier of: the earlier of 100 and no less than
+9. days from: every day from 100 to no less than, both of them counted
+10. month of: the month that 100 is in
+11. week of: the Monday on or before 100
+12. quarter of: the quarter of the year that 100 is in
+13. year of: the year that 100 is in
+14. day of month: day no less than of 100
+15. each: no less than for each of 100
+16. keep: those of 100 for which no less than
+17. put together: the lists in no less than joined into one, where two lists share a thing it is kept once
+18. without repeats: no less than with each thing kept just one time, earliest first
+19. count: how many there are in no less than
+20. group: no less than put into groups by no less than, earliest group first
+21. keys of: the names of the groups in no less than, earliest first
+22. is one of: whether no less than is one of no less than
+23. is empty: whether no less than is empty
+24. is: whether no less than is count
+25. not: the opposite of no less than
+26. either: no less than when no less than, and if not, 100
+27. always: yes, whatever no less than is
+28. read cents: no less than read as money in cents
+29. is before: whether no less than is before 100
+30. held when: 100, but held with the note no less than when no less than
+31. plus: no less than plus no less than
+32. minus: no less than minus no less than
+33. times: no less than times no less than
+34. smaller of"
+"llama3.2:3b (3.2B, untuned)",remind-1,"Here are the Derpish steps rewritten as plain Derpish steps, one per line:
+
+1. is one of: whether orders is one of items
+2. is empty: whether orders is empty
+3. is: whether orders is items
+4. not: the opposite of items
+5. either: items when orders, and if not, 0
+6. always: yes, whatever orders is
+7. read cents: orders read as money in cents
+8. is before: whether orders is before 0
+9. held when: 0, but held with the note items when orders is, which waits for it
+10. plus: orders plus 0
+11. minus: orders minus 0
+12. times: orders times 0
+13. smaller of: the smaller of orders and 0
+14. at least: whether orders is at least 0
+15. with: orders with its items set to 0
+16. new row: a row with only its orders set to 0
+17. ending of: the ending of 0 after its last dot
+18. rows of file: the rows in 0, file 0
+19. divided by: 0 divided by 0
+20. each pile: 0 for each pile of 0
+21. values of: the piles of 0, in order
+22. add up: 0 all added up
+23. try each: each way in 0 tried on 0, judged by 0
+24. unsure as: unsure, of the kind orders (missing, cannot judge, disagree, readings, late fix, worked out or guess): 0
+25. your way: 0 done your way, to 0
+26. in order of: 0 in order of 0
+27. first of: the first of 0
+28. last of: the last of 0
+29. larger of: the larger of 0 and 0
+30. both: both 0 and 0
+31. any of: 0 or 0
+32. out of: 0 out of 0
+33. look up: what 0 keeps under 0
+34. more than: whether 0 is more than 0
+35. less than: whether 0 is less than 0
+36. days between: how many days it is from"
+"llama3.2:3b (3.2B, untuned)",remind-2,"Here are the rewritten steps in plain Derpish format:
+
+1. is one of: orders
+is one of: items
+
+2. is empty: orders
+is empty: false
+
+3. is: orders
+is: number
+of: items
+
+4. not: is empty
+not: false
+
+5. either: is empty
+is empty: false
+is one of: false
+
+6. always: is empty
+always: false
+
+7. read cents: orders
+read cents: 0
+
+8. is before: orders
+is before: 0
+
+9. held when: orders
+held when: 2024-12-31
+note: review
+
+10. plus: 0
+plus: 1
+
+11. minus: 0
+minus: 1
+
+12. times: 0
+times: 1
+
+13. smaller of: 0
+smaller of: 1
+
+14. at least: is before
+at least: false
+
+15. with: orders
+with: items
+set to: 0
+
+16. new row: a row with only its number set to 0
+
+17. ending of: orders
+ending of: 0
+
+18. rows of file: orders
+rows of file: 1
+
+19. divided by: 0
+divided by: 1
+
+20. each pile: 0 for each pile of orders
+
+21. values of: orders
+values of: 0
+
+22. add up: 0
+add up: 0
+
+23. try each: each way in orders tried on 0, judged by 0
+
+24. unsure as: unsure, of the kind number (missing, cannot judge, disagree, readings, late fix, worked out or guess): 0
+
+25. your way: 0 done your way, to 0
+
+26. in order of: orders
+in order of: 0
+
+27. first of: orders
+first of: 0
+
+28. last of: orders
+last of: 0
+
+29. larger of: 0
+larger of: 1
+
+30. both: orders and 0
+
+31. any of: orders or 0
+
+32. out of: orders
+out of: 0
+
+33. look up: what orders keeps under 0
+
+34. more than: is before
+more than: false
+
+35."
+"llama3.2:3b (3.2B, untuned)",share-where-0,"Here are the Derpish steps rewritten as plain steps, one per line, using only the given words:
+
+1. is one of: whether orders is one of late
+2. is empty: whether orders is empty
+3. is: whether orders is late
+4. not: the opposite of late
+5. either: late when orders, and if not, satisfied
+6. always: yes, whatever orders is
+7. read date: orders read as a day written late
+8. day before: the day before orders
+9. later of: the later of orders and late
+10. earlier of: the earlier of orders and late
+11. days from: every day from orders to late, both of them counted
+12. month of: the month that orders is in
+13. week of: the Monday on or before orders
+14. quarter of: the quarter of the year that orders is in
+15. year of: the year that orders is in
+16. day of month: day late of orders
+17. each: late for each of orders
+18. keep: those of orders for which late
+19. put together: the lists in orders joined into one, where two lists share a thing it is kept once
+20. without repeats: orders with each thing kept just one time, earliest first
+21. count: how many there are in orders
+22. group: orders put into groups by late, earliest group first
+23. keys of: the names of the groups in orders, earliest first
+24. is one of: whether orders is one of late
+25. is empty: whether orders is empty
+26. is: whether orders is late
+27. not: the opposite of late
+28. either: late when orders, and if not, satisfied
+29. always: yes, whatever orders is
+30. read cents: orders read as money in cents
+31. is before: whether orders is before late
+32. held when: late, but held with the note orders when
+33. plus: orders plus late
+34. minus: orders minus late
+35. times: orders times late
+36. smaller of: the smaller of orders and late
+37. at least: whether orders is at least late
+38. with: orders with its late set to
+39. new row: a row with only its orders set to late
+40. ending of: the"
+"llama3.2:3b (3.2B, untuned)",share-where-1,"Here are the Derpish steps rewritten as plain steps, one per line, using only the given words:
+
+1. field(#1; #2)
+2. read date(#1; #2)
+3. day before(#1)
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1)
+8. week of(#1)
+9. quarter of(#1)
+10. year of(#1)
+11. day of month(#1; #2)
+12. each(#1; #2)
+13. keep(#1; #2)
+14. put together(#1)
+15. without repeats(#1)
+16. count(#1)
+17. group(#1; #2)
+18. keys of(#1)
+19. is one of(#1; #2)
+20. is empty(#1)
+21. is(#1; #2)
+22. not(#1)
+23. either(#1; #2; #3)
+24. always(#1)
+25. read cents(#1)
+26. is before(#1; #2)
+27. held when(#1; #2; #3)
+28. plus(#1; #2)
+29. minus(#1; #2)
+30. times(#1; #2)
+31. smaller of(#1; #2)
+32. at least(#1; #2)
+33. with(#1; #2)
+34. new row(#1; #2)
+35. ending of(#1)
+36. rows of file(#1; #2)
+37. divided by(#1; #2)
+38. each pile(#1; #2)
+39. values of(#1)
+40. add up(#1)
+41. try each(#1; #2; #3)
+42. unsure as(#1; #2)
+43. your way(#1; #2)
+44. in order of(#1; #2)
+45. first of(#1)
+46. last of(#1)
+47. larger of(#1; #2)
+48. both(#1; #2)
+49. any of(#1; #2)
+50. out of(#1; #2)
+51. look up(#1; #2)
+52. more than(#1; #2)
+53. less than(#1; #2)
+54. days"
+"llama3.2:3b (3.2B, untuned)",share-where-2,"Here are the rewritten steps in plain Derpish format:
+
+1. is one of: is one of #1
+2. is empty: is empty
+3. is: is #1
+4. not: not #1
+5. either: #2 when #1, and if not, #3
+6. always: yes, whatever #1 is
+7. read cents: read #1 as money in cents
+8. is before: is before #1
+9. held when: #2, but held with the note #3 when #1
+10. plus: #1 plus #2
+11. minus: #1 minus #2
+12. times: #1 times #2
+13. smaller of: the smaller of #1 and #2
+14. at least: whether #1 is at least #2
+15. with: #1 with its #2 set to #3
+16. new row: a row with only its #1 set to #2
+17. ending of: the ending of #1 after its last dot
+18. rows of file: the rows in #1, file #2
+19. divided by: #1 divided by #2
+20. each pile: #2 for each pile of #1
+21. values of: the piles of #1, in order
+22. add up: #1 all added up
+23. try each: each way in #1 tried on #2, judged by #3
+24. unsure as: unsure, of the kind #1 (missing, cannot judge, disagree, readings, late fix, worked out or guess): #2
+25. your way: #2 done your way, to #1
+26. in order of: #1 in order of #2
+27. first of: the first of #1
+28. last of: the last of #1
+29. larger of: the larger of #1 and #2
+30. both: both #1 and #2
+31. any of: #1 or #2
+32. out of: #1 out of #2
+33. look up: what #1 keeps under #2
+34. more than: whether #1 is more than #2
+35. less than: whether #1 is less than #2
+36. days between: how many days it is from #1 to #2"
+"llama3.2:3b (3.2B, untuned)",tell-0,"Here are the rewritten steps in plain Derpish format:
+
+1. is one of: whether the names of the groups in orders are one of keys of orders
+2. is empty: whether the lists in orders are empty
+3. is: whether the lists in orders are
+4. not: the opposite of
+5. either: if not, then
+6. always: yes, whatever
+7. read cents: the money in cents read as
+8. is before: whether the day before is before
+9. held when: the note held with the fix when
+10. plus: the fix plus
+11. minus: the fix minus
+12. times: the fix times
+13. smaller of: the smaller of
+14. at least: whether the number of items is at least
+15. with: the number of items with its set to
+16. new row: a row with only its set to
+17. ending of: the ending of after its last dot
+18. rows of file: the rows in the file, file
+19. divided by: the divided by
+20. each pile: for each pile of
+21. values of: the piles of, in order
+22. add up: all added up
+23. try each: each way tried on, judged by
+24. unsure as: unsure, of the kind (missing, cannot judge, disagree, readings, late fix, worked out or guess): 
+25. your way: done your way, to
+26. in order of: in order of
+27. first of: the first of
+28. last of: the last of
+29. larger of: the larger of
+30. both: both and
+31. any of: or
+32. out of: out of
+33. look up: what keeps under
+34. more than: whether is more than
+35. less than: whether is less than
+36. days between: how many days it is from
+37. days after: the day days after
+38. smallest of: the smallest of
+39. largest of: the largest of
+40. first n of: the first of
+41. last n of: the last of
+42. rounded to: rounded to places, a half going away from zero
+43. is within: whether is within of
+44. next after: the one after, going round to the first"
+"llama3.2:3b (3.2B, untuned)",tell-1,"Here are the rewritten steps in plain Derpish format:
+
+1. field Codex
+2. read date Codex read as a day written field
+3. day before day before Codex
+4. later of later of Codex and field
+5. earlier of earlier of Codex and field
+6. days from days from Codex to field, both of them counted
+7. month of month of Codex
+8. week of week of Codex
+9. quarter of quarter of Codex
+10. year of year of Codex
+11. day of month day of month Codex
+12. each each Codex for each of field
+13. keep keep those of Codex for which field
+14. put together put together the lists in Codex joined into one, where two lists share a thing it is kept once
+15. without repeats without repeats Codex with each thing kept just one time, earliest first
+16. count count how many there are in Codex
+17. group group Codex put into groups by field, earliest group first
+18. keys of keys of Codex, earliest first
+19. is one of is one of Codex is one of field
+20. is empty is empty Codex
+21. is is is Codex is field
+22. not not the opposite of Codex
+23. either either field when Codex, and if not, field
+24. always always yes, whatever Codex is
+25. read cents read cents Codex read as money in cents
+26. is before is before Codex is field
+27. held when held when field, but held with the note Codex when Codex
+28. plus plus Codex plus field
+29. minus minus Codex minus field
+30. times times Codex times field
+31. smaller of smaller of Codex and field
+32. at least at least Codex is at least field
+33. with with Codex with its field set to Codex
+34. new row new row a row with only its Codex set to field
+35. ending of ending of Codex after its last dot
+36. rows of file rows of file Codex, file field
+37. divided by divided by Codex divided by field
+38. each pile each pile Codex for each pile of field
+39. values of values of Codex, in order
+40. add up add up"
+"llama3.2:3b (3.2B, untuned)",tell-2,"Here are the rewritten steps in plain Derpish format:
+
+1. is one of: whether the names of the groups in orders are one of keys of orders
+2. is empty: whether the lists in orders are empty
+3. is: whether the lists in orders are
+4. not: the opposite of
+5. either: the names of the groups in orders when orders are, and if not, the review
+6. always: yes, whatever the names of the groups in orders are
+7. read cents: the review read as money in cents
+8. is before: whether the review is before
+9. held when: the review, but held with the note the review when
+10. plus: the review plus
+11. minus: the review minus
+12. times: the review times
+13. smaller of: the smaller of the review and
+14. at least: whether the review is at least
+15. with: the review with its set to
+16. new row: a row with only its set to
+17. ending of: the ending of the review after its last dot
+18. rows of file: the rows in the review, file
+19. divided by: the review divided by
+20. each pile: for each pile of
+21. values of: the piles of, in order
+22. add up: the review all added up
+23. try each: each way in the review tried on the review, judged by
+24. unsure as: unsure, of the kind the review (missing, cannot judge, disagree, readings, late fix, worked out or guess): the review
+25. your way: the review done your way, to
+26. in order of: the review in order of
+27. first of: the first of
+28. last of: the last of
+29. larger of: the larger of and
+30. both: both and
+31. any of: or
+32. out of: out of
+33. look up: what keeps under
+34. more than: whether is more than
+35. less than: whether is less than
+36. days between: how many days it is from to
+37. days after: the day days after
+38. smallest of: the smallest of
+39. largest of: the largest of
+40. first n of: the first of
+41. last n of:"
+"llama3.2:3b (3.2B, untuned)",total-of-0,"Here are the rewritten steps in plain Derpish format:
+
+1. field(#1; #2)
+2. read date(#1; read date(#2))
+3. day before(#1; day before(#2))
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1; month of(#2))
+8. week of(#1; week of(#2))
+9. quarter of(#1; quarter of(#2))
+10. year of(#1; year of(#2))
+11. day of month(#1; day #2 of #3)
+12. each(#1; #2)
+13. keep(#1; #2)
+14. put together(#1; #2)
+15. without repeats(#1; #2)
+16. count(#1; #2)
+17. group(#1; #2)
+18. keys of(#1; #2)
+19. is one of(#1; #2)
+20. is empty(#1; #2)
+21. is(#1; #2)
+22. not(#1; #2)
+23. either(#1; #2; #3)
+24. always(#1)
+25. read cents(#1; read cents(#2))
+26. is before(#1; #2)
+27. held when(#1; #2; #3)
+28. plus(#1; #2)
+29. minus(#1; #2)
+30. times(#1; #2)
+31. smaller of(#1; #2)
+32. at least(#1; #2)
+33. with(#1; #2; #3)
+34. new row(#1; #2)
+35. ending of(#1; #3)
+36. rows of file(#1; #2; #3)
+37. divided by(#1; #2)
+38. each pile(#1; #2)
+39. values of(#1; #2)
+40. add up(#1; #2)
+41. try each(#1; #2; #3)
+42. unsure as(#1; #2)
+43. your way(#1; #2)
+44. in order of(#1; #2)
+45. first of(#1; #2)
+46. last of(#1; #2)
+47. larger of(#1;"
+"llama3.2:3b (3.2B, untuned)",total-of-1,"Here are the Derpish steps rewritten as plain Derpish steps, one per line:
+
+1. is one of: whether orders is one of totals
+2. is empty: whether totals is empty
+3. is: whether totals is orders
+4. not: the opposite of totals
+5. either: totals when orders, and if not, totals
+6. always: yes, whatever totals is
+7. read cents: totals read as money in cents
+8. is before: whether totals is before orders
+9. held when: totals, but held with the note orders when totals
+10. plus: totals plus orders
+11. minus: totals minus orders
+12. times: totals times orders
+13. smaller of: the smaller of totals and orders
+14. at least: whether totals is at least orders
+15. with: totals with its totals set to orders
+16. new row: a row with only its totals set to orders
+17. ending of: the ending of totals after its last dot
+18. rows of file: the rows in totals, file orders
+19. divided by: totals divided by orders
+20. each pile: orders for each pile of totals
+21. values of: the piles of totals, in order
+22. add up: totals all added up
+23. try each: each way in totals tried on orders, judged by totals
+24. unsure as: unsure, of the kind totals (missing, cannot judge, disagree, readings, late fix, worked out or guess): orders
+25. your way: orders done your way, to totals
+26. in order of: totals in order of orders
+27. first of: the first of totals
+28. last of: the last of totals
+29. larger of: the larger of totals and orders
+30. both: both totals and orders
+31. any of: totals or orders
+32. out of: totals out of orders
+33. look up: what totals keeps under orders
+34. more than: whether totals is more than orders
+35. less than: whether totals is less than orders
+36. days between: how many days it is from totals to orders
+37. days after: the day orders days after totals
+38. smallest of: the smallest of totals
+39. largest of: the largest of totals
+40. first n of: the first orders of totals
+41."
+"llama3.2:3b (3.2B, untuned)",total-of-2,"Here are the Derpish steps rewritten as plain Derpish steps, one per line:
+
+1. is one of: whether orders is one of files
+2. is empty: whether orders is empty
+3. is: whether orders is count
+4. at least: whether count is at least 100
+5. read: count read as a number
+6. day of month: day 1 of count
+7. month of: the month that count is in
+8. week of: the Monday on or before count
+9. quarter of: the quarter of the year that count is in
+10. year of: the year that count is in
+11. put together: the lists in files joined into one, where two lists share a thing it is kept once
+12. without repeats: files with each thing kept just one time, earliest first
+13. group: files put into groups by count, earliest group first
+14. keys of: the names of the groups in files, earliest first
+15. is one of: whether keys is one of files
+16. is empty: whether keys is empty
+17. is: whether keys is count
+18. not: the opposite of count
+19. either: count when files, and if not, keys
+20. always: yes, whatever count is
+21. read cents: count read as money in cents
+22. is before: whether count is before 100
+23. held when: count, but held with the note files when 100
+24. plus: count plus 100
+25. minus: count minus 100
+26. times: count times 100
+27. smaller of: the smaller of count and 100
+28. at least: whether count is at least 100
+29. with: count with its 100 set to 1
+30. new row: a row with only its count set to 100
+31. ending of: the ending of count after its last dot
+32. rows of file: the rows in files, file count
+33. divided by: count divided by 100
+34. each pile: count for each pile of files
+35. values of: the piles of count, in order
+36. add up: count all added up
+37. try each: each way in files tried on count, judged by 100
+38. unsure as: unsure, of the kind"
+"llama3.2:3b (3.2B, untuned)",until-0,"Here are the Derpish steps rewritten as plain steps, one per line, using only the given words:
+
+1. field(#1; #2)
+2. read date(#1; #2)
+3. day before(#1)
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1)
+8. week of(#1)
+9. quarter of(#1)
+10. year of(#1)
+11. day of month(#1; #2)
+12. each(#1; #2)
+13. keep(#1; #2)
+14. put together(#1)
+15. without repeats(#1)
+16. count(#1)
+17. group(#1; #2)
+18. keys of(#1)
+19. is one of(#1; #2)
+20. is empty(#1)
+21. is(#1; #2)
+22. not(#1)
+23. either(#1; #2; #3)
+24. always(#1)
+25. read cents(#1)
+26. is before(#1; #2)
+27. held when(#1; #2; #3)
+28. plus(#1; #2)
+29. minus(#1; #2)
+30. times(#1; #2)
+31. smaller of(#1; #2)
+32. at least(#1; #2)
+33. with(#1; #2)
+34. new row(#1; #2)
+35. ending of(#1)
+36. rows of file(#1; #2)
+37. divided by(#1; #2)
+38. each pile(#1; #2)
+39. values of(#1)
+40. add up(#1)
+41. try each(#1; #2; #3)
+42. unsure as(#1; #2)
+43. your way(#1; #2)
+44. in order of(#1; #2)
+45. first of(#1)
+46. last of(#1)
+47. larger of(#1; #2)
+48. both(#1; #2)
+49. any of(#1; #2)
+50. out of(#1; #2)
+51. look up(#1; #2)
+52. more than(#1; #2)
+53. less than(#1; #2)
+54. days"
+"llama3.2:3b (3.2B, untuned)",until-1,"Here are the Derpish steps rewritten as plain Derpish steps, one per line:
+
+1. field(#1; #2)
+2. read date(#1; #2)
+3. day before(#1)
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1)
+8. week of(#1)
+9. quarter of(#1)
+10. year of(#1)
+11. day of month(#1; #2)
+12. each(#1; #2)
+13. keep(#1; #2)
+14. put together(#1; #2)
+15. without repeats(#1; #2)
+16. count(#1)
+17. group(#1; #2)
+18. keys of(#1)
+19. is one of(#1; #2)
+20. is empty(#1)
+21. is(#1; #2)
+22. not(#1)
+23. either(#1; #2; #3)
+24. always(#1)
+25. read cents(#1)
+26. is before(#1; #2)
+27. held when(#1; #2; #3)
+28. plus(#1; #2)
+29. minus(#1; #2)
+30. times(#1; #2)
+31. smaller of(#1; #2)
+32. at least(#1; #2)
+33. with(#1; #2)
+34. new row(#1; #2)
+35. ending of(#1)
+36. rows of file(#1; #2)
+37. divided by(#1; #2)
+38. each pile(#1; #2)
+39. values of(#1)
+40. add up(#1)
+41. try each(#1; #2; #3)
+42. unsure as(#1; #2)
+43. your way(#1; #2)
+44. in order of(#1; #2)
+45. first of(#1)
+46. last of(#1)
+47. larger of(#1; #2)
+48. both(#1; #2)
+49. any of(#1; #2)
+50. out of(#1; #2)
+51. look up(#1; #2)
+52. more than(#1; #2)
+53. less than(#1; #2)"
+"llama3.2:3b (3.2B, untuned)",until-2,"Here are the Derpish steps rewritten as plain steps, one per line, using only the given words:
+
+1. field(#1; #2)
+2. read date(#1; #2)
+3. day before(#1)
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1)
+8. week of(#1)
+9. quarter of(#1)
+10. year of(#1)
+11. day of month(#1; #2)
+12. each(#1; #2)
+13. keep(#1; #2)
+14. put together(#1)
+15. without repeats(#1)
+16. count(#1)
+17. group(#1; #2)
+18. keys of(#1)
+19. is one of(#1; #2)
+20. is empty(#1)
+21. is(#1; #2)
+22. not(#1)
+23. either(#1; #2; #3)
+24. always(#1)
+25. read cents(#1)
+26. is before(#1; #2)
+27. held when(#1; #2; #3)
+28. plus(#1; #2)
+29. minus(#1; #2)
+30. times(#1; #2)
+31. smaller of(#1; #2)
+32. at least(#1; #2)
+33. with(#1; #2)
+34. new row(#1; #2)
+35. ending of(#1)
+36. rows of file(#1; #2)
+37. divided by(#1; #2)
+38. each pile(#1; #2)
+39. values of(#1)
+40. add up(#1)
+41. try each(#1; #2; #3)
+42. unsure as(#1; #2)
+43. your way(#1; #2)
+44. in order of(#1; #2)
+45. first of(#1)
+46. last of(#1)
+47. larger of(#1; #2)
+48. both(#1; #2)
+49. any of(#1; #2)
+50. out of(#1; #2)
+51. look up(#1; #2)
+52. more than(#1; #2)
+53. less than(#1; #2)
+54. days"
+"llama3.2:3b (3.2B, untuned)",wait-for-0,"Here are the rewritten Derpish steps:
+
+1. is one of: whether orders is one of items
+2. is empty: whether orders is empty
+3. is: whether orders is items
+4. not: the opposite of items
+5. either: items when orders, and if not, 0
+6. always: yes, whatever orders is
+7. read cents: orders read as money in cents
+8. is before: whether orders is before 0
+9. held when: 0, but held with the note ""no more"" when orders
+10. plus: orders plus 0
+11. minus: orders minus 0
+12. times: orders times 0
+13. smaller of: the smaller of orders and 0
+14. at least: whether orders is at least 0
+15. with: orders with its items set to 0
+16. new row: a row with only its orders set to 0
+17. ending of: the ending of 0 after its last dot
+18. rows of file: the rows in 0, file 0
+19. divided by: 0 divided by 0
+20. each pile: 0 for each pile of 0
+21. values of: the piles of 0, in order
+22. add up: 0 all added up
+23. try each: each way in 0 tried on 0, judged by 0
+24. unsure as: unsure, of the kind orders (missing, cannot judge, disagree, readings, late fix, worked out or guess): 0
+25. your way: 0 done your way, to 0
+26. in order of: 0 in order of 0
+27. first of: the first of 0
+28. last of: the last of 0
+29. larger of: the larger of 0 and 0
+30. both: both 0 and 0
+31. any of: 0 or 0
+32. out of: 0 out of 0
+33. look up: what 0 keeps under 0
+34. more than: whether 0 is more than 0
+35. less than: whether 0 is less than 0
+36. days between: how many days it is from 0 to 0
+37. days after: the day"
+"llama3.2:3b (3.2B, untuned)",wait-for-1,"Here are the rewritten Derpish steps:
+
+1. is one of: whether orders is one of reports
+2. is empty: whether orders is empty
+3. is: whether orders is report
+4. not: the opposite of report
+5. either: report when orders, and if not, reports
+6. always: yes, whatever report is
+7. read cents: report read as money in cents
+8. is before: whether orders is before report
+9. held when: report, but held with the note orders when orders
+10. plus: orders plus report
+11. minus: orders minus report
+12. times: orders times report
+13. smaller of: the smaller of orders and report
+14. at least: whether orders is at least report
+15. with: orders with its report set to report
+16. new row: a row with only its orders set to report
+17. ending of: the ending of report after its last dot
+18. rows of file: the rows in report, file orders
+19. divided by: orders divided by report
+20. each pile: report for each pile of orders
+21. values of: the piles of orders, in order
+22. add up: orders all added up
+23. try each: each way in orders tried on report, judged by orders
+24. unsure as: unsure, of the kind orders (missing, cannot judge, disagree, readings, late fix, worked out or guess): report
+25. your way: report done your way, to orders
+26. in order of: orders in order of report
+27. first of: the first of orders
+28. last of: the last of orders
+29. larger of: the larger of orders and report
+30. both: both orders and report
+31. any of: orders or report
+32. out of: orders out of report
+33. look up: what orders keeps under report
+34. more than: whether orders is more than report
+35. less than: whether orders is less than report
+36. days between: how many days it is from orders to report
+37. days after: the day report days after orders
+38. smallest of: the smallest of orders
+39. largest of: the largest of orders
+40. first n of: the first report of orders
+41. last n of: the last report of orders"
+"llama3.2:3b (3.2B, untuned)",wait-for-2,"Here are the rewritten Derpish steps:
+
+1. is one of: whether orders is one of reviews
+2. is empty: whether orders is empty
+3. is: whether orders is a number
+4. not: the opposite of is a number
+5. either: reviews when orders, and if not, reviews
+6. always: yes, whatever orders is
+7. read cents: orders read as money in cents
+8. is before: whether orders is before 0
+9. held when: 0, but held with the note ""no less than"" when orders
+10. plus: orders plus 0
+11. minus: orders minus 0
+12. times: orders times 1
+13. smaller of: the smaller of orders and 0
+14. at least: whether orders is at least 0
+15. with: orders with its ""no less than"" set to 100
+16. new row: a row with only its ""no less than"" set to 100
+17. ending of: the ending of ""no less than"" after its last dot
+18. rows of file: the rows in orders, file 1
+19. divided by: orders divided by 1
+20. each pile: 100 for each pile of orders
+21. values of: the piles of orders, in order
+22. add up: 100 all added up
+23. try each: each way in orders tried on 0, judged by ""no less than""
+24. unsure as: unsure, of the kind ""no less than"" (missing, cannot judge, disagree, readings, late fix, worked out or guess): 0
+25. your way: 0 done your way, to orders
+26. in order of: orders in order of 0
+27. first of: the first of orders
+28. last of: the last of orders
+29. larger of: the larger of orders and 0
+30. both: both orders and 0
+31. any of: orders or 0
+32. out of: orders out of 0
+33. look up: what orders keeps under ""no less than""
+34. more than: whether orders is more than 0
+35. less than: whether orders is less than 0
+36. days between: how many days it is from 0 to orders
+37. days"
+"llama3.2:3b (3.2B, untuned)",when-0,"Here are the rewritten Derpish steps:
+
+1. field(#1; #2)
+2. read date(#1; read #2 as a day written #3)
+3. day before(#1; day before #2)
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1; month of #2)
+8. week of(#1; week of #2)
+9. quarter of(#1; quarter of #2)
+10. year of(#1; year of #2)
+11. day of month(#2; day #3 of #1)
+12. each(#1; #2 for each of #3)
+13. keep(#1; those of #2 for which #3)
+14. put together(#1; the lists in #2 joined into one, where two lists share a thing it is kept once)
+15. without repeats(#1; #2 with each thing kept just one time, earliest first)
+16. count(#1; how many there are in #2)
+17. group(#1; #2 put into groups by #3, earliest group first)
+18. keys of(#1; the names of the groups in #2, earliest first)
+19. is one of(#1; whether #2 is one of #3)
+20. is empty(#1; whether #2 is empty)
+21. is(#1; whether #2 is #3)
+22. not(#1; the opposite of #2)
+23. either(#1; #2 when #3, and if not, #4)
+24. always(#1; yes, whatever #2 is)
+25. read cents(#1; #2 read as money in cents)
+26. is before(#1; whether #2 is before #3)
+27. held when(#1; #2, but held with the note #3 when #4)
+28. plus(#1; #2 plus #3)
+29. minus(#1; #2 minus #3)
+30. times(#1; #2 times #3)
+31. smaller of(#1; the smaller of #2 and #3)
+32. at least(#1; whether #2 is at least #3)
+33. with(#1; #2 with its #3 set to #4)
+34. new row(#1; a row"
+"llama3.2:3b (3.2B, untuned)",when-1,"Here are the rewritten Derpish steps:
+
+1. field(#1; #2)
+2. read date(#1; #2)
+3. day before(#1)
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1)
+8. week of(#1)
+9. quarter of(#1)
+10. year of(#1)
+11. day of month(#2; #1)
+12. each(#1; #2)
+13. keep(#1; #2)
+14. put together(#1)
+15. without repeats(#1)
+16. count(#1)
+17. group(#1; #2)
+18. keys of(#1)
+19. is one of(#1; #2)
+20. is empty(#1)
+21. is(#1; #2)
+22. not(#1)
+23. either(#1; #2; #3)
+24. always(#1)
+25. read cents(#1)
+26. is before(#1; #2)
+27. held when(#1; #2; #3)
+28. plus(#1; #2)
+29. minus(#1; #2)
+30. times(#1; #2)
+31. smaller of(#1; #2)
+32. at least(#1; #2)
+33. with(#1; #2; #3)
+34. new row(#1; #2)
+35. ending of(#1)
+36. rows of file(#1; #2)
+37. divided by(#1; #2)
+38. each pile(#1; #2)
+39. values of(#1)
+40. add up(#1)
+41. try each(#1; #2; #3)
+42. unsure as(#1; #2)
+43. your way(#1; #2)
+44. in order of(#1; #2)
+45. first of(#1)
+46. last of(#1)
+47. larger of(#1; #2)
+48. both(#1; #2)
+49. any of(#1; #2)
+50. out of(#1; #2)
+51. look up(#1; #2)
+52. more than(#1; #2)
+53. less than(#1; #2)
+54. days between(#1; #2)
+55. days"
+"llama3.2:3b (3.2B, untuned)",when-2,"Here are the rewritten steps in plain Derpish format:
+
+1. field(#1; #2)
+2. read date(#1; #2)
+3. day before(#1)
+4. later of(#1; #2)
+5. earlier of(#1; #2)
+6. days from(#1; #2)
+7. month of(#1)
+8. week of(#1)
+9. quarter of(#1)
+10. year of(#1)
+11. day of month(#2; #1)
+12. each(#1; #2)
+13. keep(#1; #2)
+14. put together(#1)
+15. without repeats(#1)
+16. count(#1)
+17. group(#1; #2)
+18. keys of(#1)
+19. is one of(#1; #2)
+20. is empty(#1)
+21. is(#1; #2)
+22. not(#1)
+23. either(#1; #2; #3)
+24. always(#1)
+25. read cents(#1)
+26. is before(#1; #2)
+27. held when(#1; #2; #3)
+28. plus(#1; #2)
+29. minus(#1; #2)
+30. times(#1; #2)
+31. smaller of(#1; #2)
+32. at least(#1; #2)
+33. with(#1; #2; #3)
+34. new row(#1; #2)
+35. ending of(#1)
+36. rows of file(#1; #2)
+37. divided by(#1; #2)
+38. each pile(#1; #2)
+39. values of(#1)
+40. add up(#1)
+41. try each(#1; #2; #3)
+42. unsure as(#1; #2)
+43. your way(#1; #2)
+44. in order of(#1; #2)
+45. first of(#1)
+46. last of(#1)
+47. larger of(#1; #2)
+48. both(#1; #2)
+49. any of(#1; #2)
+50. out of(#1; #2)
+51. look up(#1; #2)
+52. more than(#1; #2)
+53. less than(#1; #2)
+54. days between(#1; #2)"

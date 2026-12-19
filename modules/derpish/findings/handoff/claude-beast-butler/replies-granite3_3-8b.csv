@@ -1,0 +1,1388 @@
+model,id,reply
+"granite3.3:8b (8.2B, untuned)",any-where-0,"1. count(orders)
+2. is one of(orders; late)
+
+Line: what the names of groups are in late orders
+
+1. keys of(late orders)
+
+Line: whether the number of late orders is more than 0
+
+1. count(late orders)
+2. more than(#1; 0)
+
+Line: for each order, if it is late
+
+1. each(orders; #2)
+2. is one of(#1; late)
+
+Line: keep only those orders that are late
+
+1. keep(orders; #2)
+
+Line: put together the lists of late orders, keeping each only once, with earliest first
+
+1. without repeats(late orders)
+
+Line: group the late orders by their status
+
+1. group(late orders; status)
+
+Line: what are the names of the groups of late orders
+
+1. keys of(grouped late orders)
+
+Line: for each group of late orders, how many are there
+
+1. count(each group of late orders)
+
+Line: whether any group of late orders exists
+
+1. is empty(grouped late orders)
+
+Line: whether a specific order, given as #1, is late
+
+1. is one of(#1; late orders)
+
+Line: whether the number of late orders is at least 10
+
+1. count(late orders)
+2. at least(#1; 10)
+
+Line: for each order, if it's late, put its name in a list; otherwise, put nothing
+
+1. each(orders; #2)
+2. if is one of(#1; late) then #1 else empty
+
+Line: put all the late order names into one list
+
+1. put together(late order names)
+
+Line: count how many orders are late
+
+1. count(late order names)
+
+Line: whether there's at least one late order
+
+1. at least(#1; 0)
+
+Line: for each late order, get its status
+
+1. each(late orders; #2)
+2. get status of(#1)
+
+Line: group the late orders by their status and count each group
+
+1. group(late"
+"granite3.3:8b (8.2B, untuned)",any-where-1,"1. is one of(visits; is checked)
+2. count(visits)
+3. if is one of(#2; true) then true, else false"
+"granite3.3:8b (8.2B, untuned)",any-where-2,"1. count(files)
+2. is one of(#1; paid)"
+"granite3.3:8b (8.2B, untuned)",ask-0,"1. Ask Priya for the fix.
+2. Priya's response: (let's denote it as #1)
+3. Use #1 as the fix.
+4. If Priya didn't respond, say ""Priya didn't respond, so no fix is available.""
+5. If Priya responded but the fix isn't clear, say ""Priya's response (#1) is unclear, so I can't apply the fix.""
+6. If Priya responded with a fix, apply the fix (#1) to the current task or situation."
+"granite3.3:8b (8.2B, untuned)",ask-1,"1. Ask Codex for the report.
+2. Keep the report from Codex.
+3. Put together the report with any previous information.
+4. Display the report."
+"granite3.3:8b (8.2B, untuned)",ask-2,"1. Ask Ana: the review
+2. Get Ana's response as #1
+3. Use #1 as the review"
+"granite3.3:8b (8.2B, untuned)",average-of-0,"1. count(orders)
+2. each of orders, divide by the count of orders (#1)
+3. mean(#2)"
+"granite3.3:8b (8.2B, untuned)",average-of-1,"1. count(visits)
+2. divide(add up(visits), count(visits))"
+"granite3.3:8b (8.2B, untuned)",average-of-2,"1. rows of file
+2. add up
+3. divided by (number of rows)
+4. rounded to two places
+
+This set of Derpish steps describes calculating the mean (average) of the values found in a file's rows."
+"granite3.3:8b (8.2B, untuned)",because-0,"1. Name: fix
+2. Reason: Priya
+
+Line: the field of the given name
+
+1. Name: given
+2. Field: of
+
+Line: read the date as the day written in words
+
+1. Date: read
+2. As: day written
+
+Line: identify the day before the mentioned date
+
+1. Date: before
+2. Day: the one before
+
+Line: choose the later occurrence between two dates
+
+1. Occurrences: later of
+2. Dates: the two
+
+Line: choose the earlier occurrence between two dates
+
+1. Occurrences: earlier of
+2. Dates: the two
+
+Line: list every day from the start date to the end date, including both
+
+1. Days: days from
+2. Start: the one
+3. End: the other
+
+Line: find out which month the given date falls into
+
+1. Date: month of
+2. The one: in
+
+Line: determine the Monday on or before the specified date
+
+1. Date: week of
+2. The Monday: on or before
+
+Line: identify the quarter of the year the given date is in
+
+1. Date: quarter of
+2. The year: the one it is in
+
+Line: find out the year the given date belongs to
+
+1. Date: year of
+2. The one: it is in
+
+Line: specify the day number of the given month
+
+1. Day: day of month
+2. The one: of
+3. Month: the given
+
+Line: iterate through each item in a list
+
+1. List: each
+2. Of: the ones
+
+Line: retain items from a list that meet a certain condition
+
+1. List: keep
+2. Those: for which
+3. Condition: the one
+
+Line: merge multiple lists into one, keeping unique items
+
+1. Lists: put together
+2. Where: two lists share a thing, it is kept once
+
+Line: remove duplicate items from a list, keeping each item only once, ordered by earliest appearance
+
+1. List: without repeats
+2. Keep: each thing once, earliest first
+
+Line: determine the total count of items in a list
+
+1. Count: how"
+"granite3.3:8b (8.2B, untuned)",because-1,"1. Name: report
+2. Reason: Codex
+
+Line: what the list of names is called
+
+1. Name: list of names
+
+Line: how many names are there in the list
+
+1. Name: count of list of names
+
+Line: group the names by their first letter
+
+1. Name: keys of group list of names by first letter
+2. Order: earliest first
+
+Line: show me the groups
+
+1. Name: keys of group list of names by first letter
+
+Line: how many groups are there
+
+1. Name: count of keys of group list of names by first letter
+
+Line: which group has the most names
+
+1. Name: larger of groups in keys of group list of names by first letter
+2. Name: count of each group in keys of group list of names by first letter
+
+Line: which group has the fewest names
+
+1. Name: smaller of groups in keys of group list of names by first letter
+2. Name: count of each group in keys of group list of names by first letter
+
+Line: names starting with a specific letter
+
+1. Name: each in keys of group list of names by first letter where the letter is 'A'
+
+Line: names not starting with a specific letter
+
+1. Name: each in keys of group list of names by first letter where the letter is not 'A'
+
+Line: names between letters A and M, inclusive
+
+1. Name: each in keys of group list of names by first letter where the letter is between 'A' and 'M'
+
+Line: names between letters N and Z, inclusive
+
+1. Name: each in keys of group list of names by first letter where the letter is between 'N' and 'Z'
+
+Line: names outside the range A to Z
+
+1. Name: each in keys of group list of names by first letter where the letter is not between 'A' and 'Z'
+
+Line: names that are one of A, E, I, O, U
+
+1. Name: each in keys of group list of names by first letter where the letter is one of 'A', 'E', 'I', 'O', 'U'
+
+Line: names that are not one of A, E, I,"
+"granite3.3:8b (8.2B, untuned)",because-2,"1. Name: review
+2. Reason: Ana
+
+Line: what day is {1} read as?
+
+1. Read date: {1}
+
+Line: what is the day before {1}?
+
+1. Day before: {1}
+
+Line: which is later, {1} or {2}?
+
+1. Later of: {1} and {2}
+
+Line: which is earlier, {1} or {2}?
+
+1. Earlier of: {1} and {2}
+
+Line: list every day from {1} to {2}, both included.
+
+1. Days from: {1} to {2}
+
+Line: in which month does {1} fall?
+
+1. Month of: {1}
+
+Line: which Monday is on or before {1}?
+
+1. Week of: {1}
+
+Line: in which quarter of the year does {1} lie?
+
+1. Quarter of: {1}
+
+Line: in which year does {1} occur?
+
+1. Year of: {1}
+
+Line: what day of the month is {2} in {1}?
+
+1. Day of month: {2} of {1}
+
+Line: for each of {1}, keep those for which {2}.
+
+1. Keep: {1} for which {2}
+
+Line: join the lists in {1} into one, keeping each item just once, starting with the earliest.
+
+1. Put together without repeats
+
+Line: how many items are there in {1}?
+
+1. Count: {1}
+
+Line: group {1} into groups based on {2}, starting with the earliest group.
+
+1. Group: {1} by {2}
+
+Line: what are the names of the groups in {1}?
+
+1. Keys of: {1}
+
+Line: is {1} one of the items in {2}?
+
+1. Is one of: {1} in {2}
+
+Line: is {1} empty?
+
+1. Is empty: {1}
+
+Line: is {1} equal to {2}?
+
+1. Is: {1} is"
+"granite3.3:8b (8.2B, untuned)",by-0,"1. field of #1 as #2
+2. read date as day #1 of month
+3. day before as the day before #1
+4. later of as the later between #1 and #2
+5. earlier of as the earlier between #1 and #2
+6. days from as every day from #1 to #2, both included
+7. month of as the month that #1 falls in
+8. week of as the first Monday on or before #1
+9. quarter of as the quarter of the year that #1 is in
+10. year of as the year that #1 is in
+11. day of month as day #2 of #1
+12. each as #2 for each #1
+13. keep as keep those #1 for which #2
+14. put together as merge the lists in #1 into one, keeping each item once, earliest first
+15. without repeats as #1 with each item kept just once, earliest first
+16. count as how many there are in #1
+17. group as group #1 into groups by #2, earliest group first
+18. keys of as the names of the groups in #1, earliest first
+19. is one of as whether #1 is one of #2
+20. is empty as whether #1 is empty
+21. is as whether #1 is #2
+22. not as the opposite of #1
+23. either as #2 when #1, and if not, #3
+24. always as yes, regardless of #1
+25. read cents as #1 read as money in cents
+26. is before as whether #1 is before #2
+27. held when as #2, but noted with #3 when #1
+28. plus as #1 plus #2
+29. minus as #1 minus #2
+30. times as #1 times #2
+31. smaller of as the smaller between #1 and #2
+32. at least as whether #1 is at least #2
+33. with as #1 with its #2 set to #3
+34. new row as a row with only its #1 set to #2
+35. ending of"
+"granite3.3:8b (8.2B, untuned)",by-1,"1. name: report
+2. deadline: no later than #1
+3. date: 2024-03-01
+
+Line: the items in each order, kept only if there are at least 5
+
+1. name: items in each order
+2. condition: kept only if at least #2
+3. minimum: #2 is at least 5
+
+Line: the total number of items, all added up
+
+1. name: total number of items
+2. action: add up (#1)
+
+Line: the groups of orders by the number of items, earliest group first
+
+1. name: groups of orders by item count
+2. sorting: by the number of items, earliest group first
+3. action: group (#1, by #2, earliest first)
+
+Line: whether the report is empty
+
+1. name: report emptiness
+2. condition: is empty (#1)
+
+Line: the names of the groups in the order item counts, earliest first
+
+1. name: group names in order item counts
+2. action: keys of (#1)
+
+Line: the report, completed by 2024-03-01
+
+1. name: report completion
+2. deadline: by #1
+3. date: 2024-03-01
+
+Line: for each order, keep only those with at least 5 items
+
+1. action: keep (#1) for which #2
+2. minimum: #2 is at least 5
+
+Line: put together all the lists of items from the orders that meet the condition
+
+1. action: put together (#1)
+2. condition: where #1 meets #2
+
+Line: count how many items are left after filtering
+
+1. name: remaining item count
+2. action: count (#1)
+
+Line: group the remaining orders by the number of items, earliest group first
+
+1. name: grouped remaining orders
+2. sorting: by item count, earliest group first
+3. action: group (#1, by #2, earliest first)
+
+Line: the names of the groups of orders with at least 5 items each
+
+1. name: group names of orders with"
+"granite3.3:8b (8.2B, untuned)",by-2,"1. Name: review
+2. Deadline: 2024-12-31
+3. Task: complete
+4. Condition: no later than
+5. Put together: review, to be completed no later than 2024-12-31"
+"granite3.3:8b (8.2B, untuned)",came-in-time-0,"1. Identify the thing to check: fix
+2. Determine the waiting condition: within 100 days
+3. Prepare the waiting time: #1
+4. Set the time limit: 100
+5. Formulate the condition: what the fix was waiting on, if it arrived within #1 days
+6. Combine the steps: if the fix arrived within #1 days, then state what it was waiting on."
+"granite3.3:8b (8.2B, untuned)",came-in-time-1,"1. Read the waiting report (#1)
+2. Check if the report arrival day (#2) is within 250 days of the current day
+3. If yes, then #1, else unsure as (report not arrived; 250 days)"
+"granite3.3:8b (8.2B, untuned)",came-in-time-2,"1. Read the review's waiting details (#1)
+2. Check if the review's waiting period (#1) is within 40 days (#2)
+3. If yes, provide the waiting details (#1); if no, say ""The review's waiting period exceeded 40 days."""
+"granite3.3:8b (8.2B, untuned)",count-by-0,"1. count(orders)
+2. keep(orders; is late)
+3. put together(#1)
+4. without repeats(#1)
+5. keys of(#1) as ""late orders""
+6. is empty(#1) as ""no late orders""
+7. either(""late orders"" is not empty; ""no late orders""; ""none"")
+8. your way(""late orders"", ""displayed as a list"", ""unchanged"")
+9. in order of(#1; by date)
+10. first of(#1; 5) as ""first 5 late orders""
+11. last of(#1; 5) as ""last 5 late orders""
+12. first n of(#1; 5) as ""first 5 late orders""
+13. last n of(#1; 5) as ""last 5 late orders""
+14. rounded to(#1; 2) places as ""rounded late orders""
+15. is within(#1; 7 days of today) as ""late orders within a week""
+16. next after(#1; today) as ""day after today's latest late order""
+17. every nth of(#1; 2) as ""every other late order""
+18. as it was at(#1; yesterday) as ""latest late order before today""
+19. up to n tries(#1; 3; held) as ""late orders, trying up to 3 times""
+20. then(#1; #2) as ""followed by #2""
+21. together(#1; #2) as ""done simultaneously with #2"""
+"granite3.3:8b (8.2B, untuned)",count-by-1,"1. count(visits)
+2. is checked(visits)"
+"granite3.3:8b (8.2B, untuned)",count-by-2,"1. Identify files as #1
+2. Determine if paid for each file in #1
+3. Create a tally of these paid files, named as #2
+4. Present the tally as #2"
+"granite3.3:8b (8.2B, untuned)",count-different-0,"count(orders)
+keep(distinct of orders)
+
+Line: the names of distinct items in orders, in order they first appear
+keys of(keep(distinct of orders))
+
+Line: for each order, the items it contains
+each(orders)
+keep(distinct of #1)
+
+Line: the lists of items in each order, joined together without repeats
+put together(each(orders) keep(distinct of #1))
+
+Line: the total number of items across all orders
+add up(each(keep(distinct of orders)))
+
+Line: the average number of distinct items per order
+divide(add up(each(keep(distinct of orders))), count(orders))
+
+Line: whether there are at least 50 distinct items in total
+at least(#1; 50)
+
+Line: whether there are more than 75 distinct items in total
+more than(#1; 75)
+
+Line: whether there are fewer than 25 distinct items in total
+less than(#1; 25)
+
+Line: the first 10 distinct items
+first n(#1; 10)
+
+Line: the last 10 distinct items
+last n(#1; 10)
+
+Line: the distinct items rounded to 2 decimal places (not applicable here, as we're dealing with counts)
+round to(#1; 2) (not applicable here, as we're dealing with counts)
+
+Line: whether a specific item, 'apple', is among the distinct items
+is one of(keep(distinct of orders); 'apple')
+
+Line: whether the group of distinct items is empty
+is empty(keep(distinct of orders))
+
+Line: whether the number of distinct items is exactly 100
+is(#1; 100)
+
+Line: whether the number of distinct items is within 5 of 100
+is within(#1; 100; 5)
+
+Line: the next distinct item after 'orange', in order of appearance
+next after('orange'; keys of(keep(distinct of orders)))
+
+Line: every 2nd distinct item, starting from the first
+every nth(#1; 2)
+
+Line: what the distinct items held at the start (first order)
+as"
+"granite3.3:8b (8.2B, untuned)",count-different-1,count(distinct(visits))
+"granite3.3:8b (8.2B, untuned)",count-different-2,"1. count(files)
+2. keep(distinct(files))
+3. count(#1)"
+"granite3.3:8b (8.2B, untuned)",count-each-0,"1. count(visits)
+2. month of (visits)
+3. group(visits; month)
+4. keys of (groups)
+5. for each group, list items in order of earliest visits"
+"granite3.3:8b (8.2B, untuned)",count-each-1,"1. count(orders)
+2. group(orders; day)
+3. keys of(#1)
+4. each of(#2)
+   - put together(#1)
+5. in order of(#3)
+6. first of(#4)
+7. last of(#4)
+8. for each group, the number of items:
+   - day of month(#6; #7)
+   - count(#5)
+9. end of instruction."
+"granite3.3:8b (8.2B, untuned)",count-each-2,"1. count(files)
+2. group(files; sender)
+3. keys of(#1)
+4. for each group in #2, list its files
+5. put together(#3)
+6. result: the groups of files by sender, with lists of files in each group"
+"granite3.3:8b (8.2B, untuned)",count-where-0,"1. count(orders)
+2. is late of orders
+
+Line: what does the file named 'inventory' hold about 'apples'
+
+1. look up(inventory; apples)
+
+Line: how many days after '2023-03-15' is '2023-04-20'
+
+1. days after(#1; #2)
+
+Line: is '2023-04-20' before '2023-05-01'
+
+1. is before(#1; #2)
+
+Line: add up all the quantities of 'apples'
+
+1. add up(quantities of apples)
+
+Line: group the days of the week by 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'
+
+1. group(days of the week; Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday)
+
+Line: keys of the groups from grouping days of the week
+
+1. keys of(#1)
+
+Line: whether '2023-04-20' is one of the days in 'week of 2023-04-18'
+
+1. is one of(#1; week of #2)
+
+Line: read '1234' as money in cents
+
+1. read cents(#1)
+
+Line: try each way to fix 'late_orders' until it's not late anymore, judged by 'no_late_orders'
+
+1. try each(#1; #2; #3)
+
+Line: what does 'inventory' say about 'oranges'
+
+1. look up(inventory; oranges)
+
+Line: is '2023-04-20' within 7 days of '2023-04-15'
+
+1. is within(#1; #2; 7 days of #3)
+
+Line: next day after '2023-04-20'
+
+1. next after(#1; days in a year)
+
+Line: every 2nd row in 'orders' file
+
+1"
+"granite3.3:8b (8.2B, untuned)",count-where-1,"1. count(visits)
+2. is checked of each (visits)"
+"granite3.3:8b (8.2B, untuned)",count-where-2,"count(files)
+is one of(files; paid)"
+"granite3.3:8b (8.2B, untuned)",every-0,"1. count(orders)
+2. every week, please run #1
+
+Line: if the count is less than 100, send a reminder
+
+1. if #1 is less than 100, send a reminder
+
+Line: otherwise, do nothing
+
+1. if #1 is not less than 100, do nothing
+
+Line: and repeat this process weekly
+
+1. repeat #2 weekly
+
+Line: show me the code to do this
+
+1. display the code for #3
+
+Line: make it a function that I can call weekly
+
+1. turn #4 into a function named weekly_check
+
+Line: and ensure it sends the reminder only once per week
+
+2. ensure weekly_check function sends reminder only once weekly
+
+Line: if there's already a reminder set, don't send another
+
+3. if a reminder is already scheduled, don't send another
+
+Line: and let me know if the check was performed or if a reminder was sent
+
+4. inform about check performance or reminder status after weekly_check
+
+Line: can you add error handling in case the reminder fails to send?
+
+1. include error handling for failed reminder sending in weekly_check
+
+Line: and log any errors that occur
+
+2. log any errors during reminder sending in weekly_check
+
+Line: also, make sure the function can handle different types of reminders
+
+3. allow weekly_check to manage various reminder types
+
+Line: such as email, SMS, or in-app notifications
+
+4. support multiple reminder types in weekly_check function
+
+Line: lastly, ensure the function is reusable and can be scheduled easily
+
+5. design weekly_check as a reusable, schedulable function"
+"granite3.3:8b (8.2B, untuned)",every-1,"1. every morning
+2. run the report"
+"granite3.3:8b (8.2B, untuned)",every-2,"1. month: the month of {1}
+2. run: run {1}
+3. every: every {1}
+4. please: please {1}
+
+Line: for each order, list the items and their quantities
+
+1. each: each of {1}
+2. list: list {1}
+3. items: the items of {1}
+4. quantities: the quantities of {1}
+
+Line: if the total value is more than $500, apply a 10% discount
+
+1. total value: the value of {1}
+2. more than: more than {1}
+3. apply: apply {2}
+4. discount: a discount of {2} percent
+5. 10%: 10 percent
+
+Line: find the common names among all the lists
+
+1. common names: the names shared by {1}
+2. all lists: all of {1}
+
+Line: if it's a weekend, reschedule for the next weekday
+
+1. weekend: the day is a weekend of {1}
+2. reschedule: reschedule {1}
+3. next weekday: the next weekday after {1}
+
+Line: calculate the average age of all the people in the list
+
+1. average age: the average of the ages in {1}
+2. all people: all of {1}
+
+Line: sort the names alphabetically and return the first five
+
+1. sort alphabetically: sort {1} by name
+2. first five: the first {2} of {1}
+
+Line: if the number of items is odd, round up to the next whole number
+
+1. number of items: the count of {1}
+2. odd: if the count is odd
+3. round up: round {1} up to the next whole number
+
+Line: find the largest city by population in the list
+
+1. largest city: the city with the most people in {1}
+2. population: the number of people in {1}
+
+Line: if the temperature is below freezing, display a warning
+
+1. temperature: the temperature of {1}
+2. below freezing: if the temperature is less than {"
+"granite3.3:8b (8.2B, untuned)",every-where-0,"1. count(orders)
+2. is one of(orders; late)
+3. always
+4. each of(orders)
+5. is late
+6. all of
+7. put together(results)
+8. those of(results) for which is late
+9. is empty(results)
+10. not(is empty(#8))
+11. whether all of orders satisfy is late
+
+Example. Line: whether the number of items in orders is no less than 100
+
+1. count(orders)
+2. no less than(#1; 100)
+3. whether(#2)
+
+Example. Line: whether all of orders satisfy is late
+
+1. count(orders)
+2. is one of(orders; late)
+3. always
+4. each of(orders)
+5. is late
+6. all of
+7. whether(#6)
+8. whether all of orders satisfy is late"
+"granite3.3:8b (8.2B, untuned)",every-where-1,"1. Check each of visits
+2. If all are true, then it satisfies
+3. Otherwise, it does not satisfy"
+"granite3.3:8b (8.2B, untuned)",every-where-2,"1. count(files)
+2. is one of(#1; paid)
+3. always(#2; true)"
+"granite3.3:8b (8.2B, untuned)",first-group-0,"1. count(orders)
+2. at least(#1; 100)
+3. group(#2; month of #1)
+4. first of(#3)
+5. assign(#4; #1)
+6. whether the number of items in #5 is no less than 100
+7. count(#5)
+8. at least(#7; 100)
+9. group(#8; month of #5)
+10. first of(#9)
+11. assign(#10; #5)
+12. the full #11 assigned to the earliest group in visits by month"
+"granite3.3:8b (8.2B, untuned)",first-group-1,"1. count(orders)
+2. first of(orders, 250)
+3. group(orders, day)
+4. in order of(day, earliest first)"
+"granite3.3:8b (8.2B, untuned)",first-group-2,"1. count(orders)
+2. keys of(groups of orders, by sender)
+3. first of(#2; 40)
+4. assign(#3; to groups)
+5. put together(groups)"
+"granite3.3:8b (8.2B, untuned)",hand-to-0,"1. Name: Priya
+2. Hand: {1} to {2}
+3. Specifically: hand the fix to Priya
+4. Action: Please do {1}
+5. Recipient: Priya
+
+Line: what does the field of the order with ID #3 contain?
+
+1. Order ID: #3
+2. Field: of {1}
+3. Question: what does {1} contain?
+4. Specific Order: the order with ID {1}
+
+Line: Show me the days between the order with ID #5 and the order with ID #8.
+
+1. Order ID #5: #5
+2. Order ID #8: #8
+3. Days between: between {1} and {2}
+4. Action: Show me {1}
+
+Line: Which is larger, the read date of order #12 or the read date of order #15?
+
+1. Order ID #12: #12
+2. Order ID #15: #15
+3. Read date of: the read date of {1}
+4. Comparison: which is larger, {1} and {2}?
+
+Line: Group the orders by their month of creation and show the keys of each group.
+
+1. Orders: the orders
+2. Group by: by {1}
+3. Month of creation: the month that {1} is in
+4. Keys of: the names of the groups in {1}, earliest first
+5. Action: Show the keys of each group
+
+Line: Calculate the total value of all orders, rounded to two decimal places.
+
+1. Orders: all orders
+2. Total value: add up {1}
+3. Rounded to: rounded to {2} places, a half going away from zero
+4. Action: Calculate {1}"
+"granite3.3:8b (8.2B, untuned)",hand-to-1,"1. Write down the report as #1
+2. Give #1 to Codex"
+"granite3.3:8b (8.2B, untuned)",hand-to-2,"1. Name: Ana
+2. Put together: [Ana] (assuming no previous lists)
+3. Hand: give [Ana] the review
+4. Complete: finished handing the review to Ana"
+"granite3.3:8b (8.2B, untuned)",last-group-0,"1. count(visits)
+2. month of (visits)
+3. last of (visits)
+4. assign (#1; #2)"
+"granite3.3:8b (8.2B, untuned)",last-group-1,"1. count(orders)
+2. first of(orders, 250)
+3. month of(#2)
+4. day of month(#2)
+5. held when(#2, #3, ""assigned to the latest group by day"")
+6. is within(#3, #4, ""the latest group"")
+7. put together(#5, #6)
+8. keys of(#7)
+9. is one of(#8, ""the latest group"")
+10. is empty(#8)
+11. not(#10)
+12. either(#11, ""the full 250 assigned"", ""nothing assigned"")
+13. in order of(#12, ""by day"")
+14. first of(#13, ""the latest group"")
+15. last of(#13, ""the latest group"")
+16. both(#14, #15)
+17. your way(#16, ""full 250"", ""nothing assigned"")
+18. as it was at(#17, ""the latest day"")
+19. up to n tries(#18, ""assigned to the latest group"", 3)
+20. then(#19, #20, ""nothing assigned if not successful"")"
+"granite3.3:8b (8.2B, untuned)",last-group-2,"1. count(orders)
+2. keys of(files) as sender
+3. first(#2; 40)
+4. held when(#1; #3; #2)
+5. put together(#4)
+6. is one of(#1; #4)
+7. is empty(#4)
+8. is(#1; #2)
+9. not(#1)
+10. either(#1; #2; #3)
+11. always(#1)
+12. read cents(#1)
+13. is before(#1; #2)
+14. held when(#1; #3; #2)
+15. plus(#1; #2)
+16. minus(#1; #2)
+17. times(#1; #2)
+18. smaller of(#1; #2)
+19. at least(#1; #2)
+20. with(#1; #2; #3)
+21. new row(#1; #2)
+22. ending of(#1)
+23. rows of file(#1; #2)
+24. divided by(#1; #2)
+25. each pile(#1)
+26. values of(#1)
+27. add up(#1)
+28. try each(#1; #2; #3)
+29. unsure as(#1; #2; #3)
+30. your way(#2; #1)
+31. in order of(#1; #2)
+32. first of(#1)
+33. last of(#1)
+34. larger of(#1; #2)
+35. both(#1; #2)
+36. any of(#1; #2)
+37. out of(#1; #2)
+38. look up(#1; #2)
+39. more than(#1; #2)
+40. less than(#1; #2)
+41. days between(#1; #2)
+42. days after(#1; #2)
+43. smallest of(#1)
+44. largest of(#1)
+45. first n of(#1; #2)"
+"granite3.3:8b (8.2B, untuned)",newest-of-0,"1. is one of (#1; late)
+2. keep (#1; those that are late)
+3. first of (#2; orders)
+4. held when (#3; late; #1; #2)
+5. put together (#4; lists of late orders and others)
+6. without repeats (#5; joined lists)
+7. first of (#6; without repeats)
+8. is late (#1; the first item from without repeats)"
+"granite3.3:8b (8.2B, untuned)",newest-of-1,"1. Check visits
+2. Find most recent
+3. Verify with is checked"
+"granite3.3:8b (8.2B, untuned)",newest-of-2,"1. Find the most recent file (#1)
+2. Check if it's paid (#2)
+3. If yes, that's the answer (#1)
+4. If no, there's no such file (#3)"
+"granite3.3:8b (8.2B, untuned)",oldest-of-0,"1. count(orders)
+2. is one of(orders; late)
+3. first of(orders)
+
+Line: the day before the day after #1
+
+1. read date(#1)
+2. day after(#2)
+3. day before(#3)
+4. equal to(#2; #3)"
+"granite3.3:8b (8.2B, untuned)",oldest-of-1,"1. Check visits
+2. Find the earliest of these visits
+3. Confirm the earliest visit"
+"granite3.3:8b (8.2B, untuned)",oldest-of-2,"1. Read the name of the file as ""file1""
+2. Identify the payment status of ""file1""
+3. Choose the earliest timestamp from the payment status of ""file1""
+4. Present the earliest timestamp as the answer"
+"granite3.3:8b (8.2B, untuned)",remind-0,"1. Read date: 2024-02-09
+2. Name: Priya
+3. Held when: 2024-02-09, with note: ""fix""
+4. Then: Remind Priya, and after it, wait for her acknowledgment."
+"granite3.3:8b (8.2B, untuned)",remind-1,"1. Read date: 2024-03-01
+2. Remind Codex: about report of #1
+
+Line: what does the field of the order named ""Big Sale"" contain?
+
+1. Field: field of order named ""Big Sale""
+2. Read field: read #1 as content
+
+Line: how many days are there between the order dates of ""Order A"" and ""Order B""?
+
+1. Days between: days between date of ""Order A"" and date of ""Order B""
+2. Read days: read #1 as number of days
+
+Line: which is the later of the report dates ""2024-02-15"" and ""2024-02-20""?
+
+1. Later of: later of ""2024-02-15"" and ""2024-02-20""
+2. Read later: read #1 as later date
+
+Line: group the orders by their month, with the earliest group first
+
+1. Group orders: group orders by month of order date
+2. Order groups: order groups by earliest month first
+
+Line: is the year of the order ""Order X"" the same as the year of ""Order Y""?
+
+1. Year of: year of ""Order X""
+2. Year of: year of ""Order Y""
+3. Is the same: whether #1 is the same as #2
+
+Line: for each pile of items in orders, add up the quantities
+
+1. Values of: piles of items in orders
+2. Add up: add quantities of #1
+
+Line: try each way to categorize the orders, judged by the number of items
+
+1. Try each: try each way to categorize orders, judged by number of items in #1
+
+Line: what does Codex hold about the report on ""2024-03-01""?
+
+1. Look up: what Codex holds about report on ""2024-03-01""
+
+Line: is the number of items in ""Order Z"" more than 50?
+
+1. Count: count items in ""Order Z""
+2. More than: whether"
+"granite3.3:8b (8.2B, untuned)",remind-2,"1. Read date: 2024-12-31
+2. Name: Ana
+3. Held when: review
+4. Put together: reminder for Ana about review
+5. Without repeats: unique reminder for Ana about review
+6. New row: a row with Ana's name set to reminder about review
+7. Ending of: the ending of reminder for Ana about review after its last dot
+8. Rows of file: the rows in file ""reminders"", reminder for Ana about review
+9. Try each: each way in reminders tried on Ana, judged by whether it includes review
+10. Unsure as: unsure, of the kind readings (missing, cannot judge, disagree, late fix, worked out or guess): ""Ana's review details""
+11. Your way: ""Ana's review details"" done your way, to reminder for Ana about review
+12. In order of: reminder for Ana about review in order of date
+13. First of: the first reminder of many for Ana
+14. Last of: the last reminder of many for Ana
+15. Both: reminder for Ana about review and its date
+16. Any of: reminder for Ana about review or another reminder
+17. Out of: reminder for Ana about review out of all reminders
+18. Look up: what reminders keep under ""Ana""
+19. More than: whether the number of reminders for Ana is more than a certain threshold
+20. Less than: whether the number of reminders for Ana is less than a certain threshold
+21. Days between: how many days it is from the creation of one reminder to another for Ana
+22. Days after: the day 7 days after the creation of a reminder for Ana
+23. Smallest of: the smallest reminder duration for Ana
+24. Largest of: the largest reminder duration for Ana
+25. First n of: the first 5 reminders of many for Ana
+26. Last n of: the last 5 reminders of many for Ana
+27. Rounded to: reminder duration for Ana rounded to nearest hour
+28. Is within: whether a reminder for"
+"granite3.3:8b (8.2B, untuned)",share-where-0,"1. count(orders)
+2. is one of(orders; late)
+3. divided by(count(orders); 1)"
+"granite3.3:8b (8.2B, untuned)",share-where-1,"1. count(visits)
+2. is checked(#1; proportion)"
+"granite3.3:8b (8.2B, untuned)",share-where-2,"1. count(files)
+2. is paid(#1)
+3. proportion(#2; #1)"
+"granite3.3:8b (8.2B, untuned)",tell-0,"1. Write down ""the fix"" as Priya's message.
+2. Priya gets the message.
+3. Priya reads the message.
+4. Priya understands the message.
+5. Priya communicates the fix to the relevant parties."
+"granite3.3:8b (8.2B, untuned)",tell-1,"1. Write down the name as given: #1
+2. Use #1 to describe the report: please tell Codex about #1
+3. Deliver the message: Codex, here is #1
+4. End the instruction: That's all, Codex."
+"granite3.3:8b (8.2B, untuned)",tell-2,"1. Write down ""the review"" as the message for Ana.
+2. Identify the recipient as ""Ana"".
+3. Prepare to communicate the message to Ana."
+"granite3.3:8b (8.2B, untuned)",total-of-0,"1. Read file: read the file {1}
+2. Rows of file: get the rows in {1}
+3. For each row: for every row in {2}
+4. Extract month: get the month from the row {3}
+5. Add to total: add the value from the row to {4}
+6. Next row: go to the next row in {2}
+7. Display total: show the total from {4} for each month
+
+This set of steps describes reading a file, iterating through its rows, extracting the month from each row, accumulating the values for each month, and finally displaying the total for each month."
+"granite3.3:8b (8.2B, untuned)",total-of-1,"1. count(orders)
+2. day of month(#1; day)
+3. for each day in orders, group by day
+4. put together(#1)
+5. in order of(#1; day)
+6. first of(#1; day)
+7. last of(#1; day)
+8. add up(#1)
+9. try each way(#1; day)
+10. unsure as(#1; missing, cannot judge, disagree, readings, late fix, worked out or guess; reason)
+11. your way(#2; #1)
+12. in order of(#1; day)
+13. first of(#1; day)
+14. last of(#1; day)
+15. both(#1; #2)
+16. any of(#1; #2)
+17. out of(#1; #2)
+18. look up(#1; #2)
+19. more than(#1; #2)
+20. less than(#1; #2)
+21. days between(#1; #2)
+22. days after(#2; #1)
+23. smallest of(#1)
+24. largest of(#1)
+25. first n of(#1; #2)
+26. last n of(#1; #2)
+27. rounded to(#1; #2)
+28. is within(#1; #2; #3)
+29. next after(#2; #1)
+30. every nth(#1; #2)
+31. as it was at(#2; #1)
+32. up to n tries(#1; #2; #3)
+33. then(#1; #2)
+34. together(#1; #2)"
+"granite3.3:8b (8.2B, untuned)",total-of-2,"1. rows of file (#1)
+2. group by sender (#2)
+3. put together (#3)
+4. values of (#3)
+5. add up (#4)"
+"granite3.3:8b (8.2B, untuned)",until-0,"1. Start loop
+2. Check if song is not ended
+3. If song is not ended, continue loop
+4. If song is ended, stop loop
+
+Line: read cents of amount, then subtract tax from it
+
+1. Read amount as cents
+2. Subtract tax from the amount in cents
+3. Keep the result as cents
+
+Line: for each order, add its items' quantities
+
+1. For each order
+2. Sum the quantities of its items
+3. Keep the total for each order
+
+Line: group orders by their status, earliest first
+
+1. Group orders by status
+2. Order groups by earliest status first
+3. Keep the grouped orders
+
+Line: is the name ""Alice"" one of the users?
+
+1. Check if ""Alice"" is in the list of users
+2. Keep the result as true or false
+
+Line: try each method to fix the error, judged by success
+
+1. Try each method
+2. Check if method fixes the error (success)
+3. Keep the successful method
+
+Line: your way to sort names, in alphabetical order
+
+1. Sort names in alphabetical order according to your method
+2. Keep the sorted names
+
+Line: in order of arrival, list the visitors
+
+1. Order visitors by arrival time
+2. Keep the ordered visitor list
+
+Line: first 5 orders from the list
+
+1. Select the first 5 orders from the list
+2. Keep the selected orders
+
+Line: last 3 orders from the list
+
+1. Select the last 3 orders from the list
+2. Keep the selected orders
+
+Line: rounded to 2 decimal places, the total amount
+
+1. Calculate the total amount
+2. Round the total to 2 decimal places
+3. Keep the rounded total
+
+Line: whether the distance is within 10 meters of the target
+
+1. Check if the distance is within 10 meters of the target
+2. Keep the result as true or false
+
+Line: the next item after ""shoes"" in the category ""clothing""
+
+1. Find the item following ""shoes"" in ""clothing""
+2. Keep the next item's name
+
+Line:"
+"granite3.3:8b (8.2B, untuned)",until-1,"1. count(orders)
+2. is empty(orders) not
+3. while is empty(orders) not
+4. import
+5. then
+
+Line: for each customer, list their orders and total spent
+
+1. for each customer as #1
+2. list orders of #1
+3. calculate total spent by #1
+4. then
+
+Line: group customers by total spent, highest group first
+
+1. group customers by total spent, descending
+2. for each group as #1
+3. list customers in #1
+4. then
+
+Line: show the names of the groups and the number of customers in each
+
+1. keys of groups as #1
+2. count customers in #1 as #2
+3. show #1 and #2
+4. then
+
+Line: for each product, list the customers who bought it and how much they paid
+
+1. for each product as #1
+2. list customers who bought #1
+3. for each customer who bought #1 as #2
+4. show #2 and price paid by #2 for #1
+5. then
+6. for each product as #1
+7. show product #1 and total sales
+8. then
+
+Line: calculate the average price paid for each product
+
+1. for each product as #1
+2. total sales of #1 as #2
+3. number of customers who bought #1 as #3
+4. if #3 not 0 then
+5. average price of #1 as #4 (#2 divided by #3)
+6. else
+7. average price of #1 as #4 (0)
+8. then
+9. show product #1 and average price #4
+10. then
+
+Line: identify products with an unusually high or low average price
+
+1. for each product as #1
+2. average price of #1 as #2
+3. if #2 greater than average(all average prices) plus 2 times standard deviation(all average prices) then
+4. show #1 as expensive
+5. if #2 less than average(all average prices) minus 2 times standard deviation(all average prices) then
+6. show #1 as cheap
+7. then
+8. show all products"
+"granite3.3:8b (8.2B, untuned)",until-2,"1. Read date as day 1 of week
+2. Identify day 1 as Friday
+3. Set condition to check daily until day 1
+4. Repeat:
+   - Check current day
+   - If not day 1, continue checking
+   - If day 1, stop checking
+5. Always keep checking until Friday"
+"granite3.3:8b (8.2B, untuned)",wait-for-0,"1. wait for fix
+2. no more than 100 days
+
+Line: what is the day before the day read as 14th March 2023?
+
+1. day read as 14th March 2023
+2. day before (#1)
+
+Line: List all the names, keeping only those who were given a name starting with a vowel.
+
+1. names
+2. keep (#1) for which starts with vowel (A, E, I, O, U)
+
+Line: Combine the lists of students and teachers into one, ensuring no name repeats.
+
+1. lists of students and teachers
+2. put together (#1) without repeats
+
+Line: How many items are there in the 'orders' list?
+
+1. count(orders)
+
+Line: Is the year 2024 a leap year?
+
+1. is 2024 (year) a leap year
+
+Line: What is the quarter of the year that 15th January 2023 falls into?
+
+1. month of (15th January 2023)
+2. quarter of (#1)
+
+Line: Add up all the values in the 'amounts' list.
+
+1. add up(amounts)
+
+Line: Try each method (A, B, C) on the 'data' set, judged by 'accuracy'.
+
+1. try each (A, B, C) on data, judged by accuracy
+
+Line: What is the smallest number in the 'numbers' list?
+
+1. smallest of(numbers)
+
+Line: List all the days between 1st January 2023 and 31st January 2023.
+
+1. days from (1st January 2023; 31st January 2023)
+
+Line: Divide the 'rows' of file 'data.txt' by 2.
+
+1. rows of file (data.txt) divided by 2
+
+Line: For each pile in 'piles', calculate the total.
+
+1. values of (piles)
+2. add up (#1)
+
+Line: Is the"
+"granite3.3:8b (8.2B, untuned)",wait-for-1,"1. Read date: #1 read as a day written in days
+2. Wait for: #1, allowing no more than #2 days
+3. Check: whether the time #1 is no more than #2
+4. If true, proceed with report generation
+5. If false, inform user the wait period has not elapsed"
+"granite3.3:8b (8.2B, untuned)",wait-for-2,"1. Read date: #1 read as a day written in days
+2. Days after: #1 days after the start day
+3. Wait for: no more than #1 days for review
+4. If #1 is not met, then: please hold, checking every #2 days until #3 tries or condition is met."
+"granite3.3:8b (8.2B, untuned)",when-0,"1. When merge breaks, run fix
+2. Fix: run the {1}
+3. Whenever: always {1}, when {2}
+4. Please: {1}, as {2} asks
+5. Merge breaks: {1} stops working as expected
+6. Run fix: perform the repair process {1}
+7. As asked: {1} as {2} requests
+8. When it breaks: {1} when merge stops functioning correctly
+9. Perform repair: execute the repair procedure {1}
+10. As requested: {1} as {2} desires
+11. Merge malfunctions: {1} ceases to operate as intended
+12. Execute repair: carry out the fix process {1}
+13. As per request: {1} as {2} specifies
+14. Breakdown occurs: {1} encounters issues and stops working properly
+15. Carry out fix: implement the repair solution {1}
+16. As instructed: {1} as {2} instructs
+17. Malfunction happens: {1} experiences problems and halts operation
+18. Implement repair: apply the repair method {1}
+19. As directed: {1} as {2} directs
+20. Interruption takes place: {1} is interrupted and stops functioning
+21. Apply repair: utilize the repair technique {1}
+22. As commanded: {1} as {2} commands
+23. Disruption occurs: {1} is disrupted and ceases operation
+24. Utilize repair: employ the repair strategy {1}
+25. As ordered: {1} as {2} orders
+26. Interruption strikes: {1} is interrupted and stops
+27. Employ repair: use the repair approach {1}
+28. As mandated: {1} as {2} mandates
+29. Disruption hits: {1} faces disruption and stops
+30. Use repair: make use of the repair plan {1}
+31. As stipulated: {1} as {2} stipulates
+32. Interruption arrives: {1} is interrupted and ceases
+33. Make use of: apply the repair plan"
+"granite3.3:8b (8.2B, untuned)",when-1,"1. File arrives
+2. Run import
+
+Line: list all the names, keeping only those who live in Derpville
+
+1. Get list of names
+2. Identify Derpville residents
+3. Keep only those who match
+4. Put together lists
+
+Line: count how many items are in the shopping cart
+
+1. Get shopping cart items
+2. Count items
+
+Line: for each order, list the items and their quantities
+
+1. Get orders
+2. For each order
+   - List items
+   - Show quantities
+
+Line: group orders by customer
+
+1. Get orders
+2. Group by customer
+
+Line: is ""Derp"" one of the customer names?
+
+1. Get customer names
+2. Check if ""Derp"" is among them
+
+Line: if the order total is not at least 50, reject it
+
+1. Get order total
+2. Check if at least 50
+3. If not, reject order
+
+Line: add up the values in column ""Amount"" of the ""Orders"" file
+
+1. Get ""Orders"" file
+2. Sum values in ""Amount"" column
+
+Line: try each payment method on the order, choosing the cheapest
+
+1. Get order
+2. Try each payment method
+   - Calculate cost
+   - Choose the cheapest
+
+Line: unsure whether the customer's address is valid, missing details
+
+1. Check customer address
+   - Unsure, missing details
+
+Line: do it your way, calculating discounts for bulk orders
+
+1. Get order details
+2. Apply discounts for bulk orders (your method)
+
+Line: list the first 5 orders in the order of their creation date
+
+1. Get orders
+2. Sort by creation date
+3. List first 5
+
+Line: find the larger of the two amounts, A and B
+
+1. Get A and B
+2. Compare
+3. Choose larger
+
+Line: both the customer's name and address are required
+
+1. Get customer name
+2. Get customer address
+
+Line: any of the payment methods (cash, card, or transfer) can be used
+
+1. Choose payment method (cash, card, or transfer)
+
+Line: out of 1"
+"granite3.3:8b (8.2B, untuned)",when-2,"1. When Priya signs off, proceed to the next step.
+2. Run the publish process."

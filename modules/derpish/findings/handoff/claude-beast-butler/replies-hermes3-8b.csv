@@ -1,0 +1,459 @@
+model,id,reply
+"hermes3:8b (8.0B, untuned)",any-where-0,is one of(orders; is late)
+"hermes3:8b (8.0B, untuned)",any-where-1,is one of(visits; is checked)
+"hermes3:8b (8.0B, untuned)",any-where-2,"is(#1; paid)
+any of(#1; files)"
+"hermes3:8b (8.0B, untuned)",ask-0,word(input; input)
+"hermes3:8b (8.0B, untuned)",ask-1,word(input; input)
+"hermes3:8b (8.0B, untuned)",ask-2,word(input; input)
+"hermes3:8b (8.0B, untuned)",average-of-0,"Here is the line rewritten as plain Derpish steps:
+
+count(orders)
+mean(#1)"
+"hermes3:8b (8.0B, untuned)",average-of-1,mean(visits)
+"hermes3:8b (8.0B, untuned)",average-of-2,"Here is the plain Derpish version, with one step per line:
+
+read file: files
+mean(rows of file(file; file))
+of: files
+put together: the lists in files joined into one
+mean(#1)"
+"hermes3:8b (8.0B, untuned)",because-0,"Here is the line rewritten as plain Derpish steps:
+
+is one of(orders; ""fix"", ""Priya"")"
+"hermes3:8b (8.0B, untuned)",because-1,"Here is the plain Derpish version, with one step per line:
+
+report
+reason: Codex"
+"hermes3:8b (8.0B, untuned)",because-2,"- review: {2} by {1}, the reason being {3}
+- the review: {2} by {1}, the reason being {3}"
+"hermes3:8b (8.0B, untuned)",by-0,"read date(fix; 2024-02-09)
+later of(#1; 2024-02-09)"
+"hermes3:8b (8.0B, untuned)",by-1,"read date(report; 2024-03-01)
+not(is before(#1; 2024-03-01))"
+"hermes3:8b (8.0B, untuned)",by-2,"read date(review; 2024-12-31)
+not(is before(#1; 2025-01-01))"
+"hermes3:8b (8.0B, untuned)",came-in-time-0,is one of(what the fix was waiting on; provided it arrived within 100 days)
+"hermes3:8b (8.0B, untuned)",came-in-time-1,"read days: report read as days waiting
+is within(days; 250)
+look up(report; what it was waiting on)"
+"hermes3:8b (8.0B, untuned)",came-in-time-2,wait on(review; arrive within(days; 40))
+"hermes3:8b (8.0B, untuned)",count-by-0,"Here is the plain Derpish translation:
+
+count(orders)
+group(orders; is late)
+keys of(#1)
+each(#2)
+  count(#2)"
+"hermes3:8b (8.0B, untuned)",count-by-1,"an input: visits
+is one of: is checked"
+"hermes3:8b (8.0B, untuned)",count-by-2,"rows of file(files; payments.csv)
+is one of(#1; ""Yes"")"
+"hermes3:8b (8.0B, untuned)",count-different-0,count(distinct orders)
+"hermes3:8b (8.0B, untuned)",count-different-1,keys of(visits)
+"hermes3:8b (8.0B, untuned)",count-different-2,rows of file(files; distinct items)
+"hermes3:8b (8.0B, untuned)",count-each-0,"group(visits; month)
+count(each)"
+"hermes3:8b (8.0B, untuned)",count-each-1,"group(orders; day)
+count(#1)"
+"hermes3:8b (8.0B, untuned)",count-each-2,"group(files; sender)
+each(group)"
+"hermes3:8b (8.0B, untuned)",count-where-0,"Here is the line rewritten in plain Derpish steps:
+
+orders
+satisfies(is late)
+count(orders)"
+"hermes3:8b (8.0B, untuned)",count-where-1,"visits
+is(checked)"
+"hermes3:8b (8.0B, untuned)",count-where-2,"is empty(files)
+is(#1; ""is paid"")"
+"hermes3:8b (8.0B, untuned)",every-0,word(input; input)
+"hermes3:8b (8.0B, untuned)",every-1,"morning
+run
+report"
+"hermes3:8b (8.0B, untuned)",every-2,"every month
+run(billing)"
+"hermes3:8b (8.0B, untuned)",every-where-0,"is(#1; ""late"")"
+"hermes3:8b (8.0B, untuned)",every-where-1,is(#1; checked)
+"hermes3:8b (8.0B, untuned)",every-where-2,"is(#1; ""satisfy is paid"")"
+"hermes3:8b (8.0B, untuned)",first-group-0,"keys of(visits by month)
+day of month(#1, #2)
+group(visits by month; month)
+day of month(#1, #2)
+count(#2)
+= 100"
+"hermes3:8b (8.0B, untuned)",first-group-1,"keys of(orders; day)
+new row(day; 250)
+group(orders; day)
+put together(orders; full)"
+"hermes3:8b (8.0B, untuned)",first-group-2,"keys of(group; sender)
+first of(#1)
+assigned
+40"
+"hermes3:8b (8.0B, untuned)",hand-to-0,"word(you; hand)
+word(the; fix)
+word(to; Priya)"
+"hermes3:8b (8.0B, untuned)",hand-to-1,word(input; input)
+"hermes3:8b (8.0B, untuned)",hand-to-2,word(input; input)
+"hermes3:8b (8.0B, untuned)",last-group-0,"keys of(visits by month)
+latest of(#1)
+day of month(#1; 100)"
+"hermes3:8b (8.0B, untuned)",last-group-1,"keys of(orders; day)
+last of(#1)
+group(orders; day)
+full(#1; 250)"
+"hermes3:8b (8.0B, untuned)",last-group-2,"keys of(group; sender)
+last of(#1)
+day of month(40)"
+"hermes3:8b (8.0B, untuned)",newest-of-0,"Here is the plain Derpish version, with one step per line:
+
+orders
+last of(orders)
+is one of(#1; late)"
+"hermes3:8b (8.0B, untuned)",newest-of-1,is one of(visits; most recent)
+"hermes3:8b (8.0B, untuned)",newest-of-2,"new row(files; most recent)
+ending of(is paid)"
+"hermes3:8b (8.0B, untuned)",oldest-of-0,"field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+without repeats: {1} with each thing kept just one time, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided by {2}
+each pile: {2} for each pile of {1}
+values of: the piles of {"
+"hermes3:8b (8.0B, untuned)",oldest-of-1,"field: the #2 of #1
+read date: #1 read as a day written #2
+day before: the day before #1
+later of: the later of #1 and #2
+earlier of: the earlier of #1 and #2
+days from: every day from #1 to #2, both of them counted
+month of: the month that #1 is in
+week of: the Monday on or before #1
+quarter of: the quarter of the year that #1 is in
+year of: the year that #1 is in
+day of month: day #2 of #1
+each: #2 for each of #1
+keep: those of #1 for which #2
+put together: the lists in #1 joined into one, where two lists share a thing it is kept once
+without repeats: #1 with each thing kept just one time, earliest first
+count: how many there are in #1
+group: #1 put into groups by #2, earliest group first
+keys of: the names of the groups in #1, earliest first
+is one of: whether #1 is one of #2
+is empty: whether #1 is empty
+is: whether #1 is #2
+not: the opposite of #1
+either: #2 when #1, and if not, #3
+always: yes, whatever #1 is
+read cents: #1 read as money in cents
+is before: whether #1 is before #2
+held when: #2, but held with the note #3 when #1
+plus: #1 plus #2
+minus: #1 minus #2
+times: #1 times #2
+smaller of: the smaller of #1 and #2
+at least: whether #1 is at least #2
+with: #1 with its #2 set to #3
+new row: a row with only its #1 set to #2
+ending of: the ending of #1 after its last dot
+rows of file: the rows in #1, file #2
+divided by: #1 divided by #2
+each pile: #2 for each pile of #1
+values of: the piles of #1, in order
+add up: #1 all added up
+try each: each way in #1 tried on #2, judged by #3
+uns"
+"hermes3:8b (8.0B, untuned)",oldest-of-2,"field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+without repeats: {1} with each thing kept just one time, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided by {2}
+each pile: {2} for each pile of {1}
+values of: the piles of {"
+"hermes3:8b (8.0B, untuned)",remind-0,"read date(2024-02-09; remind Priya)
+held when(read date(2024-02-09); fix; of Priya)"
+"hermes3:8b (8.0B, untuned)",remind-1,"read date(2024-03-01; report)
+day before(#1)
+read date(#1; report)"
+"hermes3:8b (8.0B, untuned)",remind-2,"read date(review; 2024-12-31)
+read date(review; 2024-12-31)
+reminder(Ana; #1)"
+"hermes3:8b (8.0B, untuned)",share-where-0,"Here is the plain Derpish version, with one step per line:
+
+input: orders
+satisfies(input; late)"
+"hermes3:8b (8.0B, untuned)",share-where-1,"Here is the plain Derpish translation:
+
+is one of(visits; satisfying)"
+"hermes3:8b (8.0B, untuned)",share-where-2,"read ending of(file)
+is one of(#1; paid)"
+"hermes3:8b (8.0B, untuned)",tell-0,word(input; input)
+"hermes3:8b (8.0B, untuned)",tell-1,word(input; input)
+"hermes3:8b (8.0B, untuned)",tell-2,word(input; input)
+"hermes3:8b (8.0B, untuned)",total-of-0,"read date(visits; month)
+group(visits; month)
+add up(values of(#1))"
+"hermes3:8b (8.0B, untuned)",total-of-1,"read date(orders; day)
+add up(orders)
+
+Line: the number of items in orders for each day
+day of month(orders; day)
+
+Line: the total number of items in orders for each month
+month of(orders)
+add up(orders)
+
+Line: the total number of items in orders for each quarter
+quarter of(orders)
+add up(orders)
+
+Line: the total number of items in orders for each year
+year of(orders)
+add up(orders)
+
+Line: the total number of items in orders for each week
+week of(day)
+add up(orders)
+
+Line: the total number of items in orders for each week, with each week in a new row
+week of(day)
+new row(day; total)
+add up(orders)
+
+Line: the total number of items in orders for each week, with each week in a new row and the weeks sorted by date
+read date(day; week_date)
+new row(week_date; total)
+add up(orders)
+
+Line: the total number of items in orders for each month, with each month in a new row
+month of(orders)
+new row(month; total)
+add up(orders)
+
+Line: the total number of items in orders for each month, with each month in a new row and the months sorted alphabetically
+keys of(months)
+read date(first; month_date)
+month of(month_date; month)
+new row(month; total)
+add up(orders)
+
+Line: the total number of items in orders for each quarter, with each quarter in a new row
+quarter of(orders)
+new row(quarter; total)
+add up(orders)
+
+Line: the total number of items in orders for each year, with each year in a new row
+year of(orders)
+new row(year; total)
+add up(orders)
+
+Line: the total number of items in orders for each year, with each year in a new row and the years sorted numerically
+keys of(years)
+new row(year; total)
+add up(orders)
+
+Line: the total number of items in orders for each week, with each week in a new row and the weeks sorted by date
+read date(day; week_date)
+week of(week_date; week)
+new row(week; total)
+add up(orders)
+
+Line: the total number of items in orders for each month, with each month in a new row and the months sorted alphabetically
+keys"
+"hermes3:8b (8.0B, untuned)",total-of-2,"rows of file(files; totals)
+sum(values)"
+"hermes3:8b (8.0B, untuned)",until-0,word(input; input)
+"hermes3:8b (8.0B, untuned)",until-1,"read queue
+is empty(queue)
+
+then
+import
+keep running
+
+without repeats
+keep running
+until
+is empty(queue)"
+"hermes3:8b (8.0B, untuned)",until-2,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {"
+"hermes3:8b (8.0B, untuned)",wait-for-0,"wait(fix; 
+not(more than(days; 100)))"
+"hermes3:8b (8.0B, untuned)",wait-for-1,"wait(report)
+less than(#1; 250 days)"
+"hermes3:8b (8.0B, untuned)",wait-for-2,"wait(review)
+days from(#1; 40)"
+"hermes3:8b (8.0B, untuned)",when-0,word(input; input)
+"hermes3:8b (8.0B, untuned)",when-1,"word(input; input)
+word(file; input)
+word(import; input)
+word(please; input)
+word(run; input)
+word(whenever; input)
+word(arrives; input)"
+"hermes3:8b (8.0B, untuned)",when-2,"word(input; input)
+word(new row; row with only its)
+word(row; a)
+word(rows of file; the rows in)
+word(file; file)
+word(ending of; the ending of)
+word(after; after)
+word(its; its)
+word(last; last)
+word(latest; latest)
+word(later; later)
+word(latest one; the latest one)
+word(not after; not after)
+word(not; the opposite of)
+word(no; no)
+word(none; none)
+word(number; number)
+word(of; of)
+word(orders; orders)
+word(place; place)
+word(places; places)
+word(place is; the place is)
+word(placed; placed)
+word(publish; publish)
+word(published; published)
+word(publishing; publishing)
+word(run; run)
+word(same; same)
+word(sign; sign)
+word(sign off; sign off)
+word(signing; signing)
+word(signs; signs)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off; signs off)
+word(signs off;"

@@ -45,7 +45,7 @@ Short on purpose, so any model can keep it in context. Generated from rows (modu
 - Decisions: our human decides goals, agents decide steps. Do what can be undone and say so; ask once, with a recommendation, only for what can't.
 - Decision forks: when a step has two or more plausible roads, record them with modules/forks (open, option, choose), try the promising ones a level or two deep on fork/<decision>/<option> branches, run with one, and save the rest with when they'd win. Our human's later pick goes in with prefer, so swaps and single-path decisions show up in the report.
 - Status words stay exact: proposed is not adopted, generated is not validated. Speed claims sit beside evidence (tests, mutation catches, review fixes).
-- Catch up first: each session, read the process log (modules/process-log/PROCESS.md) after the number you last saw, say what changed in one line, and record the newest (`process-seen: N`, or the Boot Baton in a chat). Per task, carry the spine and consult the rest: `process.py brief --task '<task>'` (P52). Read live state first; label claims observed, inferred or unverified.
+- Catch up first: each session, read the process log (modules/process-log/PROCESS.md) after the number you last saw, say what changed in one line, and record the newest (`process-seen: N`, or the Boot Baton in a chat). Per task, gate both ends: `gates.py begin --task '<task>'` first, `gates.py finish --run` before done (P56). Read live state first; label claims observed, inferred or unverified.
 
 ## The communities
 

@@ -6,7 +6,7 @@ title,Get Derpy
 for,"The one page an agent follows when its person says 'read this and get Derpy for me': DERPYBase's habits turned on in the session at once, then the options that fit their agent, cloud AI plan and hardware, each with what it's good for"
 needs,
 python,
-depends,
+depends,process-log
 core_contract,merge-5
 licence,Apache-2.0
 panel,

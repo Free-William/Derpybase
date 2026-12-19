@@ -674,6 +674,35 @@ def t20_packs_handshake_growth():
     ok(refused, "a pack that brings new core words is refused: its verbs must be programs made of Derpish words")
 
 
+def t21_sql_affinity():
+    """SQLite must compare stored values without coercing the other operand."""
+    import compile as cc
+    t = lang.Language()
+    t.context["tables", "codes"] = dict(scope="tables", key="codes", kind="list", value="01|02")
+    for name, word, args in (
+            ("check code", "is", 'item|"01"'),
+            ("check number", "is", "item|1"),
+            ("reverse number", "is", "1|item"),
+            ("known code", "is one of", "item|@codes")):
+        key = name, "tables"
+        t.programs[key] = dict(program=name, scope="tables", takes="item", gives="answer",
+                               says=name + " {1}", about=name, source="C55")
+        t.steps[key] = [dict(program=name, scope="tables", step="1", name="answer", word=word, args=args)]
+        sql = cc.to_sql(t, *key, "cases")
+        fn = cc.load_python(t, *key)
+        for affinity in ("INTEGER", "TEXT", "BLOB"):
+            with contextlib.closing(sqlite3.connect(":memory:")) as db:
+                db.execute(f"CREATE TABLE cases (item {affinity})")
+                for supplied in (1, "1", "01", "other"):
+                    db.execute("DELETE FROM cases")
+                    db.execute("INSERT INTO cases VALUES (?)", (supplied,))
+                    value = db.execute("SELECT item FROM cases").fetchone()[0]
+                    expected = lang.run(t, *key, {"item": value})
+                    actual = db.execute(sql).fetchone()[0]
+                    ok(actual == fn(value) == expected,
+                       f"{name} on {affinity} stored {value!r} from {supplied!r} expects {expected!r}, got {actual!r}")
+
+
 def t21_sql_text_comparisons():
     """A source column's collation must not change exact Derpish matches."""
     import compile as cc
@@ -1615,7 +1644,7 @@ if __name__ == "__main__":
               t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean,
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t53_compiled_lookup,
-              t21_sql_text_comparisons, t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
+              t21_sql_affinity, t21_sql_text_comparisons, t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
               t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t40_derpish_as_bits):
         t()

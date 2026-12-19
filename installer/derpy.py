@@ -74,6 +74,8 @@ import urllib.request
 import webbrowser
 from pathlib import Path
 
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)   # Windows opens a console per child otherwise, over whoever is at the PC
+
 VERSION = "0.1.0"
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
@@ -506,7 +508,7 @@ DOSSIER_CLI = REPO / "modules" / "dossier" / "dossier.py"
 
 def dossier(*args, check=True):
     """Run the dossier module on your own folder. Returns (ok, its output)."""
-    r = subprocess.run([sys.executable, str(DOSSIER_CLI), *args, "--dir", str(DOSSIER)], capture_output=True,
+    r = subprocess.run([sys.executable, str(DOSSIER_CLI), *args, "--dir", str(DOSSIER)], capture_output=True, creationflags=NO_WINDOW,
                        text=True, encoding="utf-8", env=py_env())
     text = (r.stdout + r.stderr).strip()
     saved = r.returncode == 0 or r.returncode == 1 and "\npage: " in "\n" + r.stdout   # 1: saved, part of it held
@@ -1594,7 +1596,7 @@ def stop_background():
         return 0
     try:
         if os.name == "nt":
-            subprocess.run(["taskkill", "/PID", str(pid), "/F"], capture_output=True)
+            subprocess.run(["taskkill", "/PID", str(pid), "/F"], capture_output=True, creationflags=NO_WINDOW)
         else:
             import signal
             os.kill(int(pid), signal.SIGTERM)

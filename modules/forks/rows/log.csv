@@ -1774,3 +1774,19 @@ at,by,item,attr,value
 2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff,why,"Keeps the CLI and adds the git route; opt-in and local, so nothing changes for anyone who doesn't turn it on"
 2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff,status,chosen
 2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff/textconv,verdict,chosen
+2026-12-18T22:26:17Z,claude/brain-carnival,fork:part-name-ai-work,ask,What do we call the part that points the discipline at AI work?
+2026-12-18T22:26:17Z,claude/brain-carnival,fork:part-name-ai-work,where,pr:pending
+2026-12-18T22:26:17Z,claude/brain-carnival,fork:part-name-ai-work,stakes,reversible
+2026-12-18T22:26:17Z,claude/brain-carnival,fork:part-name-ai-work,status,open
+2026-12-18T22:26:17Z,claude/brain-carnival,fork:part-name-ai-work/mind-palace,label,"DERPYBase Mind Palace (tagline: It's more of a Brain Carnival, if we're being honest)"
+2026-12-18T22:26:17Z,claude/brain-carnival,fork:part-name-ai-work/mind-palace,depth,shipped
+2026-12-18T22:26:17Z,claude/brain-carnival,fork:part-name-ai-work/mind-palace,evidence,pr:329
+2026-12-18T22:26:18Z,claude/brain-carnival,fork:part-name-ai-work/brain-carnival,label,"Brain Carnival (tagline: Like a Mind Palace, but for Us)"
+2026-12-18T22:26:18Z,claude/brain-carnival,fork:part-name-ai-work/brain-carnival,depth,shipped
+2026-12-18T22:26:18Z,claude/brain-carnival,fork:part-name-ai-work/brain-carnival,evidence,branch:claude/brain-carnival
+2026-12-18T22:26:18Z,claude/brain-carnival,fork:part-name-ai-work,chose,brain-carnival
+2026-12-18T22:26:18Z,claude/brain-carnival,fork:part-name-ai-work,why,"Will, 2026-12-18 22:25Z: rename the Mind Palace to the Brain Carnival. Display names only; pages/mind-palace.md keeps its path so open branches' links still work"
+2026-12-18T22:26:18Z,claude/brain-carnival,fork:part-name-ai-work,status,chosen
+2026-12-18T22:26:18Z,claude/brain-carnival,fork:part-name-ai-work/brain-carnival,verdict,chosen
+2026-12-18T22:27:16Z,claude/brain-carnival,fork:part-name-ai-work,where,pr:543
+2026-12-18T22:27:24Z,claude/brain-carnival,fork:part-name-ai-work,where,-pr:pending

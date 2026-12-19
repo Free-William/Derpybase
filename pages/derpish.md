@@ -1,6 +1,6 @@
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | [Mind Palace](mind-palace.md) | **Derpish** | [Studio](studio.md) | [Enterprise](enterprise.md) | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
+| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | [Brain Carnival](mind-palace.md) | **Derpish** | [Studio](studio.md) | [Enterprise](enterprise.md) | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
@@ -8,7 +8,7 @@
 
 *Code that reads as plain English and runs exactly.*
 
-**One set of rows that a person can read and a machine can run.** Each step of a program is a row, every word in it has one exact meaning and one plain-English sentence, and the sentences read back into the same rows. The English isn't a comment that can drift from the code: it *is* the code. What a program means depends on where it runs, so meaning comes from higher up: the same "member months" program reads one plan's "first day not covered" end date and another's "last day covered" correctly, and says which rule did what. It sits between the Mind Palace and Studio because it's how small and big agents talk to each other, and how a person's ask in Studio becomes rows.
+**One set of rows that a person can read and a machine can run.** Each step of a program is a row, every word in it has one exact meaning and one plain-English sentence, and the sentences read back into the same rows. The English isn't a comment that can drift from the code: it *is* the code. What a program means depends on where it runs, so meaning comes from higher up: the same "member months" program reads one plan's "first day not covered" end date and another's "last day covered" correctly, and says which rule did what. It sits between the Brain Carnival and Studio because it's how small and big agents talk to each other, and how a person's ask in Studio becomes rows.
 
 ## See a translation
 
@@ -52,6 +52,6 @@ An experiment, built as a pack: nothing in the kernel changes. 229 checks pass i
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
 | Part | What it does | Also in |
 |---|---|---|
-| [Derpish](../modules/derpish/README.md) | Programs written as rows that read as plain English and run exactly, with meaning set by context from higher up | [Mind Palace](mind-palace.md) |
-| [Pocket kin](../modules/pocket-kin/README.md) | One small model per home, sized from a web page to a box, each speaking from its own slice of Derpish and all talking with Hearth the same way | [Mind Palace](mind-palace.md) |
+| [Derpish](../modules/derpish/README.md) | Programs written as rows that read as plain English and run exactly, with meaning set by context from higher up | [Brain Carnival](mind-palace.md) |
+| [Pocket kin](../modules/pocket-kin/README.md) | One small model per home, sized from a web page to a box, each speaking from its own slice of Derpish and all talking with Hearth the same way | [Brain Carnival](mind-palace.md) |
 <!-- parts:end -->

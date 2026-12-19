@@ -314,7 +314,8 @@ def check(task, k, answer):
     a = answer or ""
     if kind == "contains_all":
         alias = {"re-ran": r"re-?ran|re-?run"}
-        miss = [w for w in exp.split("|") if not re.search(alias.get(w, re.escape(w)), a, re.I)]
+        miss = [w for w in exp.split("|")
+                if not re.search(alias.get(w, "|".join(re.escape(x) for x in w.split("/"))), a, re.I)]
         return (0 if miss else 1), ("missing " + ", ".join(miss) if miss else "")
     if kind == "numbers_from_source":
         src = set(nums(data(exp)))

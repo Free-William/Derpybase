@@ -1,5 +1,5 @@
 task,check,kind,expect,note
-T01,facts,contains_all,column|3|40|re-ran|report,"each must appear (any case; 're-ran' also matches 're-run', 'reran', 'rerun')"
+T01,facts,contains_all,column/field/paid_amount|3|40|re-ran|report,"each must appear (a/b: either word) (any case; 're-ran' also matches 're-run', 'reran', 'rerun')"
 T01,numbers,numbers_from_source,T01-note.txt,no number that is not in the note
 T01,length,max_sentences,2,
 T02,restaurant,json_field,restaurant=Benissimo,

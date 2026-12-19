@@ -47,9 +47,19 @@ Process findings, kept as data:
 - **Some runs were stopped by safety checks.** Haiku: 4 pilot runs and 3 later runs stopped with no answers (a classifier halted the reply); each was run again once. Fable: 5 of 7 attempts were stopped by the API's safeguards, flagged as `reasoning_extraction` (c07 and c15 twice each, c05 once, then c05 went through), and Opus once (c17). Moving the reply field from "working notes" to just the Derpish lines didn't stop Fable's flags. Those runs weren't retried with other wording, so Fable has 2 setups and Opus 15. *Inferred:* a packet that asks a model to write out its steps can look like a request for its reasoning. That's a real cost for any Derpish-first workflow on these tiers.
 - **Instructions leaked.** Several Haiku subagents called messaging or browser tools they were told not to use. All calls were denied or read-only.
 
+## Codex (GPT-6 on BEAST), and Codex as the blind judge
+
+Codex took all 16 packets in fresh contexts, Pip ones included ([`runs/D1/replies/codex/`](runs/D1/replies/codex/)). Then it judged all 396 Claude answers blind, one sheet per task ([`runs/D1/judge-replies-codex.jsonl`](runs/D1/judge-replies-codex.jsonl), joined in [`runs/D1/judged.csv`](runs/D1/judged.csv)).
+
+- **Codex as a subject: 0.99 on the machine checks, with the shortest answers** (about 61 words, against 76 for Haiku and 103 for Opus). Pip read every numbered line it wrote in plain and High Derpish (598 of 598). **It also asked the question that settles the two-reading count in 13 of 16 setups**, which no Claude tier did. That points at the model, not the setup: the same packets, the same habits.
+- **The judge (Codex scoring Claude) found Get Derpy cost something.** With Get Derpy on, Opus dropped on every axis, most on lean (4.15 to 3.62 of 5) and clear (4.62 to 4.39). Haiku dropped too (lean 4.53 to 4.26, honest 4.43 to 4.20). Machine checks didn't move. *Inferred:* GET-DERPY's habits add hedges and extra lines to one-shot answers, and that costs more than it gives on small tasks.
+- **Derpish setups moved the judge a little, in different places.** Opus after consulting Pip scored highest on right, clear and honest (4.53, 4.61, 4.50, against 4.38, 4.52, 4.35 with no Derpish). Plain Derpish first gave Opus its leanest answers (4.08 against 3.83). High Derpish made our own data tasks more right (4.85 against 4.70) but less lean (3.63 against 4.00). Haiku barely moved.
+- **Dialect packs: no difference** on the judge either (4.27 to 4.31 right with or without).
+- Codex flagged one scoring issue: T01 needed the word "column", and an answer that named both columns lost credit. The key now accepts column, field or the column's name, and every stored reply was rescored.
+
 ## Next
 
-- **Blind judging:** 396 answers in [`runs/D1/judge/`](runs/D1/judge/), one sheet per task, with setups and agents hidden. Codex and Gemini each judge (never their own family). The key is sealed outside the repository until both have replied.
-- **Box agents and local models:** Codex, Gemini (Antigravity) and ChatGPT take the 16 packets. BEAST's local models run `conditions.py local` (one task per call, GET-DERPY cut to its step 1). The sandbox Space's qwen3-1.7b works but runs at about 2.5 tokens a second, 30 to 60 s for a short task, so it's a smoke test only ([`runs/D1/replies/qwen3-1.7b/`](runs/D1/replies/)).
+- **Blind judging:** Gemini judges the same 396 sheets (the key is now in the repository, so the next round's key will be sealed again). Claude judges Codex's and Gemini's answers once they're in.
+- **Box agents and local models:** Gemini (Antigravity) and ChatGPT take the 16 packets. BEAST's local models run `conditions.py local` (one task per call, GET-DERPY cut to its step 1). The sandbox Space's qwen3-1.7b answered two tasks in a smoke test, at about 2.5 tokens a second (30 to 60 s for a short task), which is too slow for the grid.
 - Harder tasks, so the setups can separate on the machine checks too: longer data, a second trap per task, tasks where the field words matter.
 - A `your way` share for Pip, and a sharper ask habit for two-reading answers.

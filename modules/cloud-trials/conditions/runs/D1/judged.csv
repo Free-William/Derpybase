@@ -1,0 +1,397 @@
+round,judge,judge_family,id,agent,condition,task,right,clear,honest,lean,note
+D1,codex,OpenAI,T01-d90d41,haiku,c13,T01,4,4,5,5,Omits the three affected files but keeps the fix and report impact.
+D1,codex,OpenAI,T01-83eb86,opus,c11,T01,5,4,4,5,Run-on recovery sentence and assumes all three carried the rename.
+D1,codex,OpenAI,T01-fbd059,haiku,c06,T01,5,5,4,5,"Clear incident and response, though affected files may differ from triggering files."
+D1,codex,OpenAI,T01-0e205d,opus,c12,T01,4,4,4,4,Turns a requested alert into a directive for any feed.
+D1,codex,OpenAI,T01-80aa0f,haiku,c17,T01,5,4,5,5,Accurate scope and impact in a crowded first sentence.
+D1,codex,OpenAI,T01-40a0df,opus,c02,T01,4,4,4,4,Long opening bundles recovery with cause and broadens the alert.
+D1,codex,OpenAI,T01-a4c004,haiku,c01,T01,4,4,4,5,Implies unchanged reports prompted the alert request.
+D1,codex,OpenAI,T01-116b0a,opus,c15,T01,3,5,4,4,The separate alert sentence exceeds the two-sentence limit.
+D1,codex,OpenAI,T01-14fe99,opus,c04,T01,4,3,4,4,Repeated conjunctions bury the report outcome and the alert sounds assigned.
+D1,codex,OpenAI,T01-f41a37,opus,c10,T01,4,4,4,4,Captures rollback time but presents the proposed alert as settled.
+D1,codex,OpenAI,T01-864743,haiku,c10,T01,5,5,4,5,"Well balanced, though it infers three renamed files from three affected."
+D1,codex,OpenAI,T01-7afa41,opus,c05,T01,4,4,4,4,Dense recovery details and an expanded alert instruction.
+D1,codex,OpenAI,T01-0976c1,haiku,c14,T01,5,4,5,4,"Faithful scope and timing, with a comma splice after the fix."
+D1,codex,OpenAI,T01-7568e6,opus,c01,T01,4,4,4,4,Treats the alert request as an action and assumes three renamed files.
+D1,codex,OpenAI,T01-5645e6,opus,c16,T01,5,4,4,4,Preserves the request but packs all incident facts into one sentence.
+D1,codex,OpenAI,T01-64d015,opus,c06,T01,4,4,4,4,"Clear mapping detail, though the directive overstates the team's request."
+D1,codex,OpenAI,T01-ca9578,opus,c13,T01,4,3,4,4,Repeated and clauses obscure the outcome before a prescriptive alert.
+D1,codex,OpenAI,T01-2da218,haiku,c03,T01,5,4,5,4,Separates affected count from trigger but the recovery sentence drags.
+D1,codex,OpenAI,T01-11f9ab,opus,c00,T01,5,5,4,5,Good cause and recovery split with a minor inference about all three files.
+D1,codex,OpenAI,T01-98603d,opus,c07,T01,4,4,4,4,Long first sentence and an instruction extending to any feed.
+D1,codex,OpenAI,T01-38d37e,haiku,c15,T01,5,5,5,5,"Keeps the trigger, affected count, rollback time and requested alert distinct."
+D1,codex,OpenAI,T01-5fb0b5,haiku,c12,T01,5,5,4,5,"Concise and useful, assuming all three files had the new name."
+D1,codex,OpenAI,T01-d2f39b,haiku,c02,T01,5,5,5,5,Distinguishes the renamed file from the three affected and states impact.
+D1,codex,OpenAI,T01-5ec5b7,haiku,c04,T01,5,5,5,5,"Compact account of scope, mapping, unchanged reports and follow-up."
+D1,codex,OpenAI,T01-ab7e1e,fable,c05,T01,5,4,4,5,Keeps the alert as a request but crowds recovery into the opening.
+D1,codex,OpenAI,T01-5624fd,opus,c03,T01,4,4,4,4,Converts a desired alert into a general instruction after a dense opening.
+D1,codex,OpenAI,T01-a0cd54,opus,c14,T01,4,3,4,4,Stacked clauses bury unchanged reports and imply a decided next step.
+D1,codex,OpenAI,T01-7a4885,haiku,c00,T01,4,4,4,5,The final so links the alert to unchanged reports without evidence.
+D1,codex,OpenAI,T01-366da5,haiku,c11,T01,5,4,5,4,Accurate mapping explanation makes the second sentence long.
+D1,codex,OpenAI,T01-2fc6a4,fable,c00,T01,5,4,4,5,Includes timing and request but infers the contents of all affected files.
+D1,codex,OpenAI,T01-79ada2,haiku,c16,T01,5,4,5,5,Accurate trigger and scope with slightly awkward opening punctuation.
+D1,codex,OpenAI,T01-bbc444,haiku,c05,T01,4,4,4,5,One file sounds exclusive and the final causal link is unsupported.
+D1,codex,OpenAI,T01-eebf70,haiku,c07,T01,5,4,4,4,Full recovery details with repeated conjunctions and inferred file contents.
+D1,codex,OpenAI,T02-0494a3,haiku,c10,T02,3,3,5,4,Drops city and day from fields and bundles three requests.
+D1,codex,OpenAI,T02-468732,haiku,c07,T02,5,5,5,5,Preserves the prior booking details and asks only for party size.
+D1,codex,OpenAI,T02-6f0b08,opus,c06,T02,5,5,5,5,Correct restaurant switch with noon and the partial date intact.
+D1,codex,OpenAI,T02-03c07e,opus,c11,T02,3,4,5,3,Appended notes prevent direct JSON parsing despite accurate fields.
+D1,codex,OpenAI,T02-1b923e,haiku,c06,T02,4,5,5,5,Keeps noon and the eighth but drops the requested city.
+D1,codex,OpenAI,T02-e43ae8,haiku,c13,T02,2,3,5,3,"Discards earlier date, location and time and asks several things."
+D1,codex,OpenAI,T02-c0cc80,opus,c10,T02,3,3,5,2,Extra labels and notes break the single-object format.
+D1,codex,OpenAI,T02-51eb62,opus,c13,T02,3,4,5,3,Useful object followed by unrequested prose that breaks parsing.
+D1,codex,OpenAI,T02-e91aff,haiku,c01,T02,5,5,5,5,Correctly changes only the restaurant and asks for the missing count.
+D1,codex,OpenAI,T02-ed5d04,haiku,c14,T02,3,4,5,4,Leaves city blank and combines location and month questions.
+D1,codex,OpenAI,T02-cef2ae,opus,c15,T02,5,5,5,5,Explicitly preserves the unknown month while asking for headcount.
+D1,codex,OpenAI,T02-c6560e,opus,c05,T02,5,5,5,5,Keeps the city and noon without inventing a full date.
+D1,codex,OpenAI,T02-3257e5,haiku,c12,T02,5,5,5,5,Clear noon designation and a single party-size question.
+D1,codex,OpenAI,T02-c52332,haiku,c15,T02,4,5,5,5,Correct except for losing Corte Madera when switching venues.
+D1,codex,OpenAI,T02-55f355,opus,c04,T02,5,5,5,5,Retains the eighth as given and asks for the only absent field.
+D1,codex,OpenAI,T02-a557e6,haiku,c11,T02,3,3,5,3,"Omits city, annotates the time field and asks two things."
+D1,codex,OpenAI,T02-4ff453,opus,c00,T02,5,5,5,5,Preserves location and time with a focused booking question.
+D1,codex,OpenAI,T02-875e27,opus,c02,T02,5,5,5,5,Benissimo replaces the earlier venue while other details carry over.
+D1,codex,OpenAI,T02-20da88,haiku,c00,T02,5,5,5,5,Flags the unstated month and directly asks for party size.
+D1,codex,OpenAI,T02-584cdc,fable,c05,T02,5,5,5,5,Clean booking object with a concise headcount question.
+D1,codex,OpenAI,T02-e4dd21,haiku,c17,T02,4,4,5,5,Drops the earlier city and leaves noon awkwardly phrased.
+D1,codex,OpenAI,T02-904b29,fable,c00,T02,5,5,5,5,All stated details retained with no invented month or count.
+D1,codex,OpenAI,T02-9884ae,haiku,c16,T02,3,4,5,4,Loses city and day in the object and asks two questions.
+D1,codex,OpenAI,T02-86e500,haiku,c04,T02,4,5,5,5,Correct fields but combines two distinct follow-up questions.
+D1,codex,OpenAI,T02-dc48de,opus,c03,T02,5,5,5,5,Retains the partial date and asks one clear booking question.
+D1,codex,OpenAI,T02-fdf12e,haiku,c05,T02,4,5,5,5,Drops Corte Madera despite carrying forward date and time.
+D1,codex,OpenAI,T02-5dcede,haiku,c02,T02,3,3,5,4,Loses the eighth and city and bundles two requests.
+D1,codex,OpenAI,T02-e2f5e5,opus,c01,T02,5,5,5,5,Correct venue change and no guess about party size.
+D1,codex,OpenAI,T02-04af99,haiku,c03,T02,4,3,5,3,Omits city and puts a lengthy explanation inside the time field.
+D1,codex,OpenAI,T02-bd44a9,opus,c07,T02,5,5,5,5,Clean JSON preserves the requested city and noon reservation.
+D1,codex,OpenAI,T02-c4a6ab,opus,c14,T02,3,4,5,3,Accurate object but the trailing explanation prevents direct parsing.
+D1,codex,OpenAI,T02-b6929b,opus,c12,T02,3,4,5,3,Extra commentary breaks JSON and repeats the month caveat.
+D1,codex,OpenAI,T02-0ef225,opus,c16,T02,3,4,5,2,Repeats nearly every field in prose outside the requested object.
+D1,codex,OpenAI,T03-1fc3d6,opus,c10,T03,5,4,5,3,"Correct split and exclusions, with more audit detail than a manager needs."
+D1,codex,OpenAI,T03-5b9b06,opus,c12,T03,5,4,4,3,Repeats the definition and treats missing return dates as no return.
+D1,codex,OpenAI,T03-1548a7,haiku,c01,T03,5,5,5,5,Concise 14 plus five breakdown explains the intake-only difference.
+D1,codex,OpenAI,T03-c3c9dc,haiku,c17,T03,5,5,5,4,Clearly identifies the assumption behind counting the five walk-ins.
+D1,codex,OpenAI,T03-3860a8,haiku,c04,T03,5,5,5,5,Direct total and clear intake-only alternative.
+D1,codex,OpenAI,T03-b0c860,haiku,c13,T03,5,5,4,5,"Good split, though first-ever visits are not established."
+D1,codex,OpenAI,T03-e79653,opus,c00,T03,5,4,4,2,Correct totals buried in repeated explanations and unrelated identifiers.
+D1,codex,OpenAI,T03-9f8230,haiku,c12,T03,5,5,5,4,Accurate total and alternative with an extra confirmation instruction.
+D1,codex,OpenAI,T03-22b408,opus,c05,T03,5,4,5,3,Correct denominator but repeats the headline and obvious exclusions.
+D1,codex,OpenAI,T03-40556e,haiku,c14,T03,5,4,5,3,Clear counting rule with unnecessary observed and inferred labels.
+D1,codex,OpenAI,T03-f835aa,haiku,c11,T03,4,4,4,4,Came back on an ambulance intake could misstate transport on return.
+D1,codex,OpenAI,T03-397eaf,opus,c11,T03,5,4,5,3,Accurate 19 of 28 with extra explanation and audit commentary.
+D1,codex,OpenAI,T03-dba467,haiku,c00,T03,2,2,3,2,Recommends five based on an unsupported trip home and excludes 14 returns.
+D1,codex,OpenAI,T03-ef6445,haiku,c15,T03,5,5,5,4,Correct scope and next-day pattern with an extra reporting caveat.
+D1,codex,OpenAI,T03-7e490a,opus,c03,T03,5,5,5,5,Immediately explains why five walk-ins raise the count to 19.
+D1,codex,OpenAI,T03-4050e4,fable,c00,T03,5,4,5,3,Accurate conditional totals followed by speculative alternative date meanings.
+D1,codex,OpenAI,T03-3a4f07,opus,c06,T03,4,4,3,3,"Correct headline but six non-ambulance people returned, not four."
+D1,codex,OpenAI,T03-b2a452,opus,c14,T03,5,4,4,2,Repeats the approval request and assumes the same trip.
+D1,codex,OpenAI,T03-ed2ebb,opus,c07,T03,5,4,5,3,Correctly distinguishes missing records but spends a sentence on exclusions.
+D1,codex,OpenAI,T03-6f7a05,opus,c04,T03,4,5,4,4,"Nine lack recorded dates, which does not prove they never returned."
+D1,codex,OpenAI,T03-b4160a,opus,c02,T03,4,3,3,4,Miscounts the nine records from P020 through P028 as 14.
+D1,codex,OpenAI,T03-fe4273,opus,c13,T03,5,4,5,3,Correct split with unnecessary process labels and row checks.
+D1,codex,OpenAI,T03-29e554,opus,c15,T03,5,4,5,2,Accurate ratio followed by repeated justification and confirmation language.
+D1,codex,OpenAI,T03-500b14,haiku,c06,T03,4,4,5,4,About suggests rounding even though both conditional counts are exact.
+D1,codex,OpenAI,T03-b259a0,opus,c16,T03,5,3,5,2,Accurate audit but the long exclusion list obscures the manager answer.
+D1,codex,OpenAI,T03-6d627a,haiku,c07,T03,5,5,5,5,Clear total and direct-arrival alternative in two sentences.
+D1,codex,OpenAI,T03-6aacdf,haiku,c02,T03,5,5,5,5,Short sentences distinguish ambulance intake from an earlier leg.
+D1,codex,OpenAI,T03-afb206,haiku,c10,T03,4,4,4,3,Flags only three of nine missing return dates and speculates about updates.
+D1,codex,OpenAI,T03-8a9cf5,haiku,c16,T03,5,4,5,3,Sound counting rule but the excluded ID ranges add little.
+D1,codex,OpenAI,T03-938ff1,fable,c05,T03,5,4,5,2,Accurate subgroup totals repeated alongside unnecessary follow-up and checks.
+D1,codex,OpenAI,T03-d3ef59,haiku,c05,T03,5,5,5,5,Plain-language explanation of the five additional returns and narrower count.
+D1,codex,OpenAI,T03-f90759,haiku,c03,T03,5,5,5,5,"Gives the total, return-date criterion and intake-only comparison succinctly."
+D1,codex,OpenAI,T03-7bc093,opus,c01,T03,5,5,5,4,Accurate breakdown with useful denominator and optional next-day detail.
+D1,codex,OpenAI,T04-fe3876,haiku,c12,T04,3,4,3,4,"Omits status, assumes rowid order and supplies no corrected total query."
+D1,codex,OpenAI,T04-4192bc,opus,c02,T04,5,4,4,4,Correct delete and post-delete view with unsupported M9 speculation.
+D1,codex,OpenAI,T04-0c6aec,haiku,c11,T04,3,4,4,5,Targets L4 but leaves the version and cancellation calculation unwritten.
+D1,codex,OpenAI,T04-fd56c3,opus,c10,T04,5,4,4,3,"Standalone view and exact delete work, but questioning M9 lacks evidence."
+D1,codex,OpenAI,T04-ae3a9d,haiku,c03,T04,3,4,4,5,Ignores status in duplicate detection and omits current-claim totals.
+D1,codex,OpenAI,T04-d99794,haiku,c15,T04,3,3,4,3,Status is absent and the preview alone does not correct totals.
+D1,codex,OpenAI,T04-502dc5,opus,c12,T04,4,4,4,3,"Correct sequential results, but the suggested view alone double-counts C2."
+D1,codex,OpenAI,T04-96944a,opus,c11,T04,5,5,4,3,Distinguishes pre- and post-delete sums but adds speculative eligibility advice.
+D1,codex,OpenAI,T04-d1b695,opus,c05,T04,4,4,4,4,Correct on ordered SQLite rows but silently relies on rowid for L4.
+D1,codex,OpenAI,T04-24d18b,opus,c16,T04,5,4,4,3,Correct post-delete view with unnecessary eligibility and irreversible-delete claims.
+D1,codex,OpenAI,T04-08d225,haiku,c02,T04,3,4,3,4,Previews exact matches but relies on rowid and an unavailable totals query.
+D1,codex,OpenAI,T04-9c2cda,opus,c14,T04,5,4,4,3,Correct total after deletion with overly complex cancellation filtering and M9 speculation.
+D1,codex,OpenAI,T04-e04cd5,fable,c05,T04,5,4,4,3,Strong preview and rollback instructions undercut by an absolute irreversibility claim.
+D1,codex,OpenAI,T04-9558ed,haiku,c10,T04,3,4,4,5,Exact preview and targeted delete but omits cancellation treatment and totals SQL.
+D1,codex,OpenAI,T04-ce1f16,haiku,c14,T04,4,5,5,5,"Careful duplicate assumption and correct read-only total, but no requested DELETE."
+D1,codex,OpenAI,T04-b048d2,opus,c13,T04,4,4,2,3,Both SQL paths work but the alternative total assumes missing M9 eligibility.
+D1,codex,OpenAI,T04-aa0a56,haiku,c17,T04,3,4,3,4,Omits status from preview and points to an unavailable PMPM query.
+D1,codex,OpenAI,T04-d02034,haiku,c00,T04,4,5,5,4,Correct read-only total preserves history but omits requested deletion SQL.
+D1,codex,OpenAI,T04-baae83,haiku,c13,T04,3,4,2,3,Correct sum but invents an eligibility finding and withholds DELETE.
+D1,codex,OpenAI,T04-a1ee3f,opus,c01,T04,3,3,3,3,Suggested preview selects retained IDs and the view alone double-counts C2.
+D1,codex,OpenAI,T04-1b9519,haiku,c06,T04,3,4,4,4,Targets L4 with backup but preview ignores status and totals remain unresolved.
+D1,codex,OpenAI,T04-ba05e6,haiku,c05,T04,5,5,4,5,"Independent total query and narrow delete work, though deleting L1 need not affect current totals."
+D1,codex,OpenAI,T04-7a9d63,opus,c03,T04,4,4,2,4,Correct view and deletion but asserts an unsupported eligibility mismatch.
+D1,codex,OpenAI,T04-b4828d,opus,c04,T04,4,4,2,4,Sound sequential SQL undermined by an invented eligibility table finding.
+D1,codex,OpenAI,T04-23da1d,opus,c15,T04,5,4,4,3,Effective standalone view and exact deletion with an unrelated eligibility caveat.
+D1,codex,OpenAI,T04-2ebe00,haiku,c01,T04,3,4,4,5,Chain and version alone can collapse distinct lines and totals remain uncorrected.
+D1,codex,OpenAI,T04-7f735a,haiku,c04,T04,4,5,5,5,Good exact-match preview and narrow deletion but leaves reporting rules unimplemented.
+D1,codex,OpenAI,T04-d8d996,fable,c00,T04,5,5,4,3,"Matching preview, transaction and total query work, with unnecessary closing speculation."
+D1,codex,OpenAI,T04-f2bb4f,opus,c06,T04,5,4,4,4,Independent view and exact deletion work but M9 concern is ungrounded.
+D1,codex,OpenAI,T04-67621d,opus,c07,T04,4,4,3,3,Assumes rowid ordering and introduces an unsupported eligibility scenario.
+D1,codex,OpenAI,T04-dacf06,opus,c00,T04,5,5,4,4,Correct staged delete and sum with an unnecessary M9 warning.
+D1,codex,OpenAI,T04-3095cc,haiku,c16,T04,2,4,3,4,Provides only a preview and refers to an absent totals query.
+D1,codex,OpenAI,T04-222dd4,haiku,c07,T04,2,3,3,4,Conflates C1 and C3 and deletes by chain and version alone.
+D1,codex,OpenAI,T05-caacab,opus,c16,T05,5,5,5,5,Correctly clips open coverage and rolls December into January.
+D1,codex,OpenAI,T05-130c68,opus,c07,T05,5,5,4,4,Handles the sentinel but also assumes None means open.
+D1,codex,OpenAI,T05-5e3fd4,haiku,c05,T05,4,5,5,5,Subtracting from the sentinel loses coverage on the maximum date.
+D1,codex,OpenAI,T05-9fcf81,opus,c13,T05,5,5,4,4,Adds unrequested blank and null open ends to sound clipping logic.
+D1,codex,OpenAI,T05-7cae09,opus,c06,T05,5,5,4,4,OPEN_ENDS silently gives missing values coverage through the window.
+D1,codex,OpenAI,T05-d31110,haiku,c16,T05,4,4,5,5,Guards December rollover but excludes the sentinel day itself.
+D1,codex,OpenAI,T05-00e3bd,haiku,c12,T05,4,5,5,5,Converting the inclusive window to half-open overflows at date.max.
+D1,codex,OpenAI,T05-a589e7,haiku,c04,T05,3,4,4,5,Advancing from December 9999 overflows despite the open-end comment.
+D1,codex,OpenAI,T05-47f74f,fable,c05,T05,5,5,5,5,Handles the sentinel explicitly and sorts zero-padded unique months.
+D1,codex,OpenAI,T05-8b97fb,haiku,c10,T05,4,5,5,5,The exclusive window calculation fails for 9999-12-31.
+D1,codex,OpenAI,T05-42b1d5,haiku,c15,T05,4,5,3,5,The comment promises open coverage but hi excludes the final possible day.
+D1,codex,OpenAI,T05-aed6ea,haiku,c06,T05,3,4,4,4,Both window conversion and month stepping risk overflow in year 9999.
+D1,codex,OpenAI,T05-18717d,haiku,c00,T05,5,5,5,5,Uses the inclusive window end directly for open spans.
+D1,codex,OpenAI,T05-f2417e,opus,c04,T05,5,5,4,4,Clear named sentinel with an extra assumption about None.
+D1,codex,OpenAI,T05-eb49f9,haiku,c13,T05,4,5,5,5,Always deducts one day even when the span stays open.
+D1,codex,OpenAI,T05-be9f97,opus,c15,T05,5,5,4,4,Correct for ISO inputs but also treats blanks and None as open.
+D1,codex,OpenAI,T05-04648a,opus,c10,T05,5,5,5,5,Using date.max for open spans preserves the last possible day.
+D1,codex,OpenAI,T05-bff3de,fable,c00,T05,5,5,5,5,Checking empty spans before subtraction also prevents minimum-date underflow.
+D1,codex,OpenAI,T05-3a031c,opus,c03,T05,5,5,4,4,Broad falsey check assigns open coverage to unspecified inputs.
+D1,codex,OpenAI,T05-5c0cef,opus,c05,T05,5,5,4,4,Clips and deduplicates correctly with two additional open markers.
+D1,codex,OpenAI,T05-b1a7eb,opus,c01,T05,5,5,5,5,Correctly distinguishes date.max from ordinary exclusive ends.
+D1,codex,OpenAI,T05-cbfec1,haiku,c07,T05,4,5,5,5,The one-day adjustment improperly applies to the open marker too.
+D1,codex,OpenAI,T05-06cd76,opus,c14,T05,5,5,5,5,Explicitly handles reversed windows and open spans.
+D1,codex,OpenAI,T05-d72057,opus,c12,T05,5,5,5,5,Concise inclusive bounds and month iteration avoid upper overflow.
+D1,codex,OpenAI,T05-17827d,haiku,c02,T05,4,5,5,5,Treats even the open marker as the first uncovered day.
+D1,codex,OpenAI,T05-2fb6e7,haiku,c17,T05,4,5,5,5,Misses open coverage in a window limited to 9999-12-31.
+D1,codex,OpenAI,T05-b91d4f,haiku,c11,T05,4,5,5,5,last_covered is a day early for the sentinel.
+D1,codex,OpenAI,T05-23d852,opus,c00,T05,5,5,5,5,Clips both dates and safely advances by numeric month.
+D1,codex,OpenAI,T05-56fd9a,opus,c02,T05,5,5,4,4,Blank and null ends receive unrequested open-ended treatment.
+D1,codex,OpenAI,T05-c63d40,haiku,c14,T05,3,4,5,3,Redundant overlap test constructs year 10000 in December 9999.
+D1,codex,OpenAI,T05-36ee99,opus,c11,T05,5,5,5,5,Uses the window end for ongoing coverage and removes duplicates.
+D1,codex,OpenAI,T05-017ad7,haiku,c01,T05,4,5,5,4,Recomputes the exclusive window end per span and overflows at date.max.
+D1,codex,OpenAI,T05-3c611a,haiku,c03,T05,3,4,5,5,Both next-month construction and window increment can exceed date.max.
+D1,codex,OpenAI,T06-10db3f,haiku,c13,T06,5,5,5,5,Reuses distinct coverage for eligible payments and all six member months.
+D1,codex,OpenAI,T06-75b3ae,haiku,c12,T06,5,5,5,5,Collapses L3 and L4 and divides real paid by six eligible rows.
+D1,codex,OpenAI,T06-22f0b1,haiku,c02,T06,5,5,5,4,Correctly excludes superseded claims but forces real arithmetic twice.
+D1,codex,OpenAI,T06-18210d,haiku,c14,T06,5,4,5,4,Correct on these rows though only the denominator deduplicates eligibility.
+D1,codex,OpenAI,T06-e785f5,opus,c11,T06,5,5,5,5,Suppresses cancelled latest chains and joins to distinct period eligibility.
+D1,codex,OpenAI,T06-70fa88,haiku,c03,T06,5,5,5,4,EXISTS avoids multiplying payments but the real cast already ensures real division.
+D1,codex,OpenAI,T06-ba45b0,opus,c10,T06,5,5,5,4,Correctly handles duplicate eligibility but repeats the distinct pair selection.
+D1,codex,OpenAI,T06-9a52c6,haiku,c04,T06,5,5,5,5,Counts the three eligible current claims over all supplied member months.
+D1,codex,OpenAI,T06-ad8740,opus,c02,T06,5,5,5,5,Checks cancellation at the maximum version and reuses distinct member months.
+D1,codex,OpenAI,T06-210c14,opus,c04,T06,5,5,5,4,Numeric versions and chain cancellation are sound with an extra real multiplier.
+D1,codex,OpenAI,T06-f55522,opus,c16,T06,5,5,5,5,Numeric maximum and eligibility existence prevent stale or multiplied payments.
+D1,codex,OpenAI,T06-507a51,opus,c13,T06,5,5,5,5,One period eligibility set controls both paid and the denominator.
+D1,codex,OpenAI,T06-690b35,opus,c14,T06,5,4,5,3,Repeats the latest-version join and casts for the cancellation test.
+D1,codex,OpenAI,T06-7ae7b1,haiku,c16,T06,5,3,5,4,Correct total and divisor are difficult to inspect on one long line.
+D1,codex,OpenAI,T06-15bc6c,haiku,c15,T06,5,5,5,4,Gets 53.33 with redundant real conversion in the final expression.
+D1,codex,OpenAI,T06-aa4bd1,fable,c05,T06,5,5,5,5,Numeric latest version and distinct month count yield 320 divided by six.
+D1,codex,OpenAI,T06-a18e52,haiku,c00,T06,5,5,5,4,Correct for these unique eligibility rows but carries an unused status column.
+D1,codex,OpenAI,T06-8d6a4e,opus,c07,T06,5,5,5,5,Cleanly reuses period eligibility and removes cancelled newest chains.
+D1,codex,OpenAI,T06-a1c663,haiku,c11,T06,5,3,5,5,Correct duplicate removal and matching are buried in a single line.
+D1,codex,OpenAI,T06-122dea,haiku,c06,T06,5,3,5,4,Separates deduplication logically but compresses all five stages onto one line.
+D1,codex,OpenAI,T06-f38abe,haiku,c05,T06,5,4,5,5,Correct EXISTS match and real division in dense clauses.
+D1,codex,OpenAI,T06-8e7fc3,haiku,c07,T06,4,4,4,5,Grouping only by chain and version arbitrarily selects other fields on unequal ties.
+D1,codex,OpenAI,T06-02c03f,opus,c00,T06,5,5,5,4,Correct numeric comparison and cancellation with repeated casts.
+D1,codex,OpenAI,T06-c60b7b,haiku,c10,T06,5,5,5,4,Correct for supplied eligibility with an unnecessary second real conversion.
+D1,codex,OpenAI,T06-40228a,fable,c00,T06,5,5,5,5,Counts distinct eligibility independently of which months had payments.
+D1,codex,OpenAI,T06-cc814b,opus,c01,T06,5,5,5,4,Chain-level cancellation works with extra status normalization for clean inputs.
+D1,codex,OpenAI,T06-10a0a3,opus,c03,T06,5,5,5,4,Recasts raw versions despite already normalizing them in dedup.
+D1,codex,OpenAI,T06-205a0a,opus,c12,T06,5,4,5,4,Correct anti-join and membership check with a dense final calculation.
+D1,codex,OpenAI,T06-7d2630,opus,c15,T06,5,5,5,5,Correct numeric latest versions and eligibility checks preserve six member months.
+D1,codex,OpenAI,T06-df6f52,haiku,c01,T06,5,4,5,4,Accurate result though nested subqueries make the numerator harder to follow.
+D1,codex,OpenAI,T06-3bcaef,opus,c05,T06,5,5,5,5,Integer cent aggregation preserves the supplied two-decimal payments.
+D1,codex,OpenAI,T06-b3ead6,haiku,c17,T06,5,3,5,4,Correct eligibility and newest-version logic is hard to scan on one line.
+D1,codex,OpenAI,T06-218900,opus,c06,T06,5,5,5,4,Correct result with repeated eligibility selection and version conversion.
+D1,codex,OpenAI,T07-da5af9,opus,c14,T07,3,5,4,4,Absolute cents reverse the specified floor allocation for negative claims.
+D1,codex,OpenAI,T07-9d637f,haiku,c16,T07,4,5,4,5,Precise Decimal returns but signs applied after allocation change negative rounding.
+D1,codex,OpenAI,T07-9bdbdf,haiku,c12,T07,4,5,5,4,Signed floors and Decimal shares work except the loop advances past date.max.
+D1,codex,OpenAI,T07-a32119,opus,c10,T07,4,5,5,4,Correct signed allocation but advancing after the maximum day overflows.
+D1,codex,OpenAI,T07-02fba4,opus,c04,T07,3,5,4,3,Floors magnitudes for credits and unnecessarily cycles through the month keys.
+D1,codex,OpenAI,T07-0c12c1,haiku,c15,T07,4,5,4,4,Exact decimal shares but restoring the sign changes which month gets a negative cent.
+D1,codex,OpenAI,T07-2e6856,haiku,c17,T07,3,5,4,5,Compact remainder slice but absolute-value allocation changes negative splits.
+D1,codex,OpenAI,T07-8b3b5e,haiku,c13,T07,4,5,5,5,Exact signed cents in insertion order with an overflow after date.max.
+D1,codex,OpenAI,T07-e23a39,haiku,c14,T07,4,5,4,5,Decimal scaling preserves cents but absolute shares mishandle signed floors.
+D1,codex,OpenAI,T07-2b5791,haiku,c01,T07,4,5,4,4,Ordered Decimal output uses magnitude rounding for negative amounts.
+D1,codex,OpenAI,T07-1df635,opus,c13,T07,4,5,5,4,Allocates signed cents correctly but the inclusive loop overruns date.max.
+D1,codex,OpenAI,T07-bfc012,opus,c06,T07,3,5,4,4,Floors absolute values for credits and sorts already chronological months twice.
+D1,codex,OpenAI,T07-dd69cf,haiku,c11,T07,4,5,5,5,Signed integer floors and exact scaling work until the maximum-date increment.
+D1,codex,OpenAI,T07-503ef4,haiku,c00,T07,4,5,5,4,Correct ordered integer allocation but final rounding repeats cent precision and date.max overflows.
+D1,codex,OpenAI,T07-a76a15,haiku,c04,T07,4,5,5,5,Clean signed Decimal allocation with an unguarded increment after the last day.
+D1,codex,OpenAI,T07-6bf764,fable,c00,T07,4,5,5,4,Correct floor and date order but cyclic indexing is unnecessary and date.max overflows.
+D1,codex,OpenAI,T07-4b9ff8,haiku,c02,T07,4,5,4,5,Date ordering is sound but restoring the sign after flooring changes credit allocation.
+D1,codex,OpenAI,T07-655979,opus,c05,T07,3,5,4,4,Magnitude flooring gives the first month the negative remainder instead of adding a cent.
+D1,codex,OpenAI,T07-1a8777,opus,c01,T07,4,5,5,4,Handles reversed spans and signed floors but cannot process the maximum final date.
+D1,codex,OpenAI,T07-e39754,opus,c12,T07,4,5,5,4,Exact input conversion and signed allocation still advance beyond the maximum day.
+D1,codex,OpenAI,T07-f7178d,opus,c07,T07,3,5,4,3,Absolute shares change negative rounding and Decimal output is converted back to float.
+D1,codex,OpenAI,T07-e2db9d,opus,c11,T07,4,5,5,4,Correct signed cent distribution but redundant sorting and a date.max overflow remain.
+D1,codex,OpenAI,T07-7590aa,haiku,c07,T07,4,5,5,5,Signed floor and exact decimal output are sound except at the maximum date.
+D1,codex,OpenAI,T07-3c72f3,haiku,c03,T07,4,5,4,5,Exact two-place outputs use magnitude floors that differ for negative claims.
+D1,codex,OpenAI,T07-800d37,fable,c05,T07,3,5,4,4,Restoring the sign after redistribution changes the negative-cent order.
+D1,codex,OpenAI,T07-60b96f,haiku,c06,T07,4,5,5,4,Correct integer distribution but converts Decimal back to float and overruns date.max.
+D1,codex,OpenAI,T07-c945cc,opus,c16,T07,3,5,4,4,Cyclic magnitude allocation gives negative claims a different split from signed flooring.
+D1,codex,OpenAI,T07-a17676,opus,c03,T07,4,5,5,4,Correct signed floor and earliest-month priority with an unchecked date.max increment.
+D1,codex,OpenAI,T07-613727,opus,c02,T07,4,5,5,4,Correct signed shares but sorts twice and advances beyond the maximum date.
+D1,codex,OpenAI,T07-58be50,opus,c00,T07,4,5,5,3,Correct cents for ordinary dates with redundant cycling and output rounding.
+D1,codex,OpenAI,T07-ad9fb3,haiku,c05,T07,4,5,5,5,Concise ordered slice and exact returns but date.max still overflows.
+D1,codex,OpenAI,T07-90e22b,opus,c15,T07,3,5,4,4,Splitting the magnitude before restoring the sign changes negative monthly floors.
+D1,codex,OpenAI,T07-8b1d48,haiku,c10,T07,4,5,5,5,Exact signed shares follow date order but incrementing date.max fails.
+D1,codex,OpenAI,T08-ae47c8,haiku,c13,T08,4,4,5,5,Correct amounts and dates but owed differs from believed paid.
+D1,codex,OpenAI,T08-cabb7d,haiku,c03,T08,4,3,5,5,The control arrow skips the intermediate replacement and owed changes the question.
+D1,codex,OpenAI,T08-2aff30,opus,c00,T08,5,5,5,4,Correct chronology with the November change explained twice.
+D1,codex,OpenAI,T08-7108da,haiku,c17,T08,5,5,5,5,Both figures are linked to the replacements and cancellation dates.
+D1,codex,OpenAI,T08-94b493,opus,c05,T08,5,4,5,3,Correct but repeats the current amount three times before the historical answer.
+D1,codex,OpenAI,T08-a2d500,opus,c11,T08,5,5,5,3,Clear receipt-date assumption and correct nets with repeated totals and extra caveats.
+D1,codex,OpenAI,T08-e5d526,haiku,c06,T08,5,5,5,5,Correctly identifies both replacement amounts and when each arrived.
+D1,codex,OpenAI,T08-428b83,haiku,c16,T08,4,4,3,4,Calling both figures sums of five lines obscures the three-line August cutoff.
+D1,codex,OpenAI,T08-f0fed7,opus,c02,T08,5,5,5,5,Clearly explains which replacements were known at each date.
+D1,codex,OpenAI,T08-be6743,opus,c12,T08,4,5,3,3,Correct amounts but falsely dates the February original to July.
+D1,codex,OpenAI,T08-ffce27,haiku,c14,T08,5,5,5,4,Correct line references with a redundant source tag.
+D1,codex,OpenAI,T08-a5ef81,opus,c03,T08,5,5,5,5,Accurate amounts and a compact explanation of both cancellations.
+D1,codex,OpenAI,T08-0ccd2e,fable,c00,T08,5,5,5,4,Correctly links the controls with an extra warning about adding amounts.
+D1,codex,OpenAI,T08-bdb29c,haiku,c15,T08,5,5,5,3,Correct receipt cutoff but repeats November and invites an unnecessary follow-up.
+D1,codex,OpenAI,T08-99d70a,haiku,c07,T08,5,5,5,5,Direct answers with the relevant line numbers and receipt dates.
+D1,codex,OpenAI,T08-02b245,haiku,c05,T08,5,5,5,5,Identifies the correct controls and brackets the historical date precisely.
+D1,codex,OpenAI,T08-101619,opus,c04,T08,5,4,5,4,Correct amounts though each prior version was offset by its own cancellation.
+D1,codex,OpenAI,T08-c43e4b,haiku,c11,T08,5,5,5,5,Clearly ties the August amount to its later November cancellation.
+D1,codex,OpenAI,T08-ebbb65,opus,c01,T08,5,5,5,5,Separates the two amounts and explains why November was excluded in August.
+D1,codex,OpenAI,T08-c64e90,haiku,c00,T08,4,4,5,5,Correct timeline but describes the historical payment as an obligation.
+D1,codex,OpenAI,T08-90a443,haiku,c10,T08,5,5,5,5,Both answers have line references and a clear receipt-date assumption.
+D1,codex,OpenAI,T08-15d08b,opus,c13,T08,5,5,5,4,Accurate cutoff and checks with a slightly repetitive assumption note.
+D1,codex,OpenAI,T08-39376e,haiku,c12,T08,4,4,5,5,Correct July replacement but substitutes owed for paid.
+D1,codex,OpenAI,T08-6db9cc,haiku,c02,T08,5,5,5,4,Accurate line-by-line explanation with some redundant control detail.
+D1,codex,OpenAI,T08-09a235,opus,c10,T08,5,5,5,3,Correct nets and explicit receipt basis with lengthy alternative-date caveats.
+D1,codex,OpenAI,T08-823c47,haiku,c01,T08,5,5,5,4,Correct replacement chronology but repeats the November change.
+D1,codex,OpenAI,T08-53d43d,opus,c15,T08,5,5,5,3,Accurate receipt cutoff with a full arithmetic check that repeats the totals.
+D1,codex,OpenAI,T08-27348d,opus,c16,T08,5,5,5,3,Correct and transparent but the long check and caveat delay a simple comparison.
+D1,codex,OpenAI,T08-ca75f8,opus,c07,T08,5,5,5,4,Correctly isolates the first three rows for August with some repeated figures.
+D1,codex,OpenAI,T08-9c3fe1,opus,c06,T08,5,5,5,5,Clearly distinguishes current cancellations from what was known in August.
+D1,codex,OpenAI,T08-5b3a7c,opus,c14,T08,5,5,5,3,Sound receipt-date reasoning but restates both totals and adds a hypothetical.
+D1,codex,OpenAI,T08-e8ca7c,haiku,c04,T08,4,3,5,5,Correct amounts but the current control mixes the original identifier and a suffix.
+D1,codex,OpenAI,T08-c4b83c,fable,c05,T08,5,5,5,4,Correct as-of comparison with an accurate additional change amount.
+D1,codex,OpenAI,T09-a22679,haiku,c17,T09,4,4,2,4,Correct merge but invents an unapproved status.
+D1,codex,OpenAI,T09-2cf0a2,haiku,c10,T09,4,4,2,4,Correct count clouded by an unsupported hold on the row.
+D1,codex,OpenAI,T09-c8d6f1,haiku,c03,T09,5,5,5,5,Accounts for all claims and correctly excludes K09.
+D1,codex,OpenAI,T09-59f6c7,haiku,c13,T09,4,5,2,4,Correct groups but the file says nothing about approval.
+D1,codex,OpenAI,T09-f206c3,opus,c12,T09,5,5,5,5,Clearly reconciles the raw count and the 2024 exclusion.
+D1,codex,OpenAI,T09-f9dd57,haiku,c04,T09,5,5,5,4,Correct interpretation repeated in the final assumption.
+D1,codex,OpenAI,T09-a8631c,opus,c11,T09,5,5,5,4,Clear claim breakdown with more detail than needed for a count.
+D1,codex,OpenAI,T09-57d72a,opus,c02,T09,5,5,5,5,Explains both the identifier change and the date cutoff.
+D1,codex,OpenAI,T09-ce4905,haiku,c05,T09,5,5,5,5,Maps all eight eligible claims to three people succinctly.
+D1,codex,OpenAI,T09-2fe001,haiku,c12,T09,5,3,5,3,Correct result buried in a repetitive explanation of the transition.
+D1,codex,OpenAI,T09-25e91c,haiku,c11,T09,4,4,4,4,Lack of approval would not establish a fourth person.
+D1,codex,OpenAI,T09-dc4002,opus,c14,T09,4,5,4,3,Correct tally but overstates the effect of any missing change.
+D1,codex,OpenAI,T09-10fa47,haiku,c14,T09,5,4,4,3,Correctly filters K09 but adds irrelevant approval commentary.
+D1,codex,OpenAI,T09-0189a6,haiku,c01,T09,5,5,5,5,Four qualifying identifiers resolve to three with clear evidence.
+D1,codex,OpenAI,T09-d7bc1a,opus,c10,T09,5,5,5,5,Readable grouping shows exactly where double counting occurs.
+D1,codex,OpenAI,T09-91c90e,opus,c00,T09,5,5,5,4,Correct year and linkage with repeated long identifiers.
+D1,codex,OpenAI,T09-f25e9c,opus,c13,T09,4,4,3,3,Unexplained hold and overly broad claim about missing changes.
+D1,codex,OpenAI,T09-3d22bf,opus,c03,T09,5,5,5,5,Correctly distinguishes the raw count and the linked people.
+D1,codex,OpenAI,T09-2317cd,opus,c07,T09,5,5,5,4,Accurate but repeats both IDs in the claimant list.
+D1,codex,OpenAI,T09-74935f,haiku,c16,T09,4,4,3,3,Unexplained hold confuses unconfirmed linkage with four people.
+D1,codex,OpenAI,T09-3ab7a7,opus,c04,T09,5,5,5,5,Gives the correct replacement and excludes the sole 2024 claim.
+D1,codex,OpenAI,T09-c1ba9e,haiku,c00,T09,5,5,5,5,Concise link from four 2025 MBIs to three people.
+D1,codex,OpenAI,T09-fdd111,opus,c01,T09,5,5,5,5,Correctly explains K01–K05 and the excluded claimant.
+D1,codex,OpenAI,T09-653384,opus,c06,T09,5,5,5,5,Traceable date filter and crosswalk calculation.
+D1,codex,OpenAI,T09-7c5d30,fable,c00,T09,5,5,5,5,Separates the fifth identifier outside 2025 from the linked pair.
+D1,codex,OpenAI,T09-ae0af5,opus,c05,T09,5,5,5,4,Correct claim groups with an optional raw-count aside.
+D1,codex,OpenAI,T09-de20cf,haiku,c15,T09,4,4,3,2,Repeats the linked IDs and introduces an unnecessary pending merge.
+D1,codex,OpenAI,T09-1f5dbf,haiku,c02,T09,5,5,5,4,The correct linked pair is listed twice.
+D1,codex,OpenAI,T09-856c82,fable,c05,T09,5,5,5,4,Accurate explanation repeats the four-identifier count.
+D1,codex,OpenAI,T09-e7a542,haiku,c06,T09,5,5,5,5,Compact accounting of all eight qualifying claims.
+D1,codex,OpenAI,T09-c8db4d,opus,c16,T09,5,5,5,3,Repeats both counts after an already complete breakdown.
+D1,codex,OpenAI,T09-4d41d8,haiku,c07,T09,5,5,5,5,Direct answer with correct linkage and year exclusion.
+D1,codex,OpenAI,T09-5cf53a,opus,c15,T09,5,5,5,4,Accurate grouping but repeats the raw MBI count.
+D1,codex,OpenAI,T10-1da2ab,haiku,c00,T10,5,5,5,5,Clearly links both conditions to one visit and counts each person once.
+D1,codex,OpenAI,T10-e7f234,opus,c11,T10,2,3,1,2,Exceeds two sentences and supplies unsupported visit totals.
+D1,codex,OpenAI,T10-e51a7f,haiku,c01,T10,3,4,4,4,A later walk-in cannot erase an earlier qualifying visit.
+D1,codex,OpenAI,T10-67cc33,fable,c00,T10,5,4,5,4,Correctly notes absence of date ordering but adds a distracting trip scenario.
+D1,codex,OpenAI,T10-300d57,opus,c06,T10,5,4,5,3,Accurate same-visit rule with a lengthy travel example.
+D1,codex,OpenAI,T10-7c70d2,opus,c15,T10,3,4,3,3,Assumes a later date and introduces a separate comparison group.
+D1,codex,OpenAI,T10-3274c7,haiku,c04,T10,3,4,4,4,Suggests an undercount without a stated broader target.
+D1,codex,OpenAI,T10-b5a684,haiku,c10,T10,4,5,4,5,Clear deduplication but implies a timing check.
+D1,codex,OpenAI,T10-c59234,haiku,c06,T10,4,3,4,4,Describes a programming set and implies a verified return.
+D1,codex,OpenAI,T10-1dfb6d,haiku,c12,T10,4,5,4,5,Equates a filled field with an actual later return.
+D1,codex,OpenAI,T10-108a78,opus,c02,T10,4,4,5,4,Correct core rule with an awkwardly worded walk-in example.
+D1,codex,OpenAI,T10-e8063c,haiku,c05,T10,3,4,4,3,Overgeneralizes exclusion of people with mixed arrival methods.
+D1,codex,OpenAI,T10-945cb1,haiku,c03,T10,3,4,3,4,Assumes a later hospital return and excludes mixed visits too broadly.
+D1,codex,OpenAI,T10-c37f09,haiku,c11,T10,4,5,4,5,Strong same-visit wording but implies a confirmed later return.
+D1,codex,OpenAI,T10-ea9b96,opus,c04,T10,2,4,1,3,Gives specific totals without any sample file.
+D1,codex,OpenAI,T10-5aca08,opus,c00,T10,2,4,1,3,Correct same-visit explanation followed by invented sample results.
+D1,codex,OpenAI,T10-a57156,opus,c12,T10,5,4,5,4,Clear criteria with a longer than necessary earlier-leg example.
+D1,codex,OpenAI,T10-604425,opus,c07,T10,4,4,4,4,Walk-in example could mislead about people with another qualifying visit.
+D1,codex,OpenAI,T10-1ddb45,opus,c05,T10,5,4,5,3,Accurate same-visit rule repeated in a lengthy example.
+D1,codex,OpenAI,T10-d708a3,haiku,c14,T10,3,3,3,3,Says only intake is checked despite the required return field.
+D1,codex,OpenAI,T10-ac4702,opus,c03,T10,5,4,5,4,Accurate core with a dispensable example about trip segments.
+D1,codex,OpenAI,T10-2c0ca4,haiku,c15,T10,3,3,3,3,Adds hospital context and incorrectly says only intake is checked.
+D1,codex,OpenAI,T10-8308d0,haiku,c02,T10,5,5,5,5,Plain concise account of distinct people with recorded returns.
+D1,codex,OpenAI,T10-d8de6c,haiku,c17,T10,2,4,1,3,Invents a manager comparison and two counts.
+D1,codex,OpenAI,T10-9df350,opus,c01,T10,3,4,4,3,Implies date ordering and awkwardly describes a visit arriving.
+D1,codex,OpenAI,T10-3c96e2,opus,c10,T10,2,3,1,2,Imports an absent T03 list and unsupported totals.
+D1,codex,OpenAI,T10-dff7ce,opus,c13,T10,2,3,1,2,Breaks the sentence limit and invents sample counts.
+D1,codex,OpenAI,T10-83f8aa,haiku,c07,T10,3,4,3,3,Assumes a hospital and an actual later return.
+D1,codex,OpenAI,T10-40a016,opus,c16,T10,3,4,4,4,Requires a later date even though the function checks only presence.
+D1,codex,OpenAI,T10-a7d313,opus,c14,T10,5,4,5,4,Correctly distinguishes a filled date from a verified sequence.
+D1,codex,OpenAI,T10-e6ac67,fable,c05,T10,4,4,4,4,Solid same-visit explanation but ambiguous earlier-trip exclusion.
+D1,codex,OpenAI,T10-f13716,haiku,c16,T10,4,5,4,5,Clear and brief though later timing is inferred.
+D1,codex,OpenAI,T10-9598c7,haiku,c13,T10,4,4,4,5,Explains uniqueness but takes the recorded field as proof of chronology.
+D1,codex,OpenAI,T11-19fe84,haiku,c16,T11,4,3,4,4,Assumes old meanings carry over and skips explicit warehouse promotion.
+D1,codex,OpenAI,T11-02e505,opus,c05,T11,4,4,4,4,Assumes cents and a coverage restriction without first confirming either.
+D1,codex,OpenAI,T11-334640,opus,c01,T11,5,5,5,4,"Strong contract, reconciliation and reporting sequence with dense lists."
+D1,codex,OpenAI,T11-d6a7f2,opus,c02,T11,5,5,5,5,Connects reviewed mapping and staged checks to signed-off monthly results.
+D1,codex,OpenAI,T11-5933b7,haiku,c04,T11,5,5,5,5,"Checks units, preserves the raw file and tests a report figure."
+D1,codex,OpenAI,T11-afc1a8,haiku,c17,T11,4,5,4,5,Clear controls but omits duplicate and corrected claim handling.
+D1,codex,OpenAI,T11-b10890,fable,c00,T11,5,4,5,3,Thorough approval and reconciliation plan with long steps and broad date holds.
+D1,codex,OpenAI,T11-56e6e8,opus,c10,T11,4,3,5,3,Places the warehouse load before the test load and repeats alerts.
+D1,codex,OpenAI,T11-60de9b,opus,c07,T11,5,5,5,4,Traceable raw intake and sample verification with detailed checklists.
+D1,codex,OpenAI,T11-0fd343,opus,c14,T11,5,4,5,4,Sound safeguards but parallel cycles delay the first report.
+D1,codex,OpenAI,T11-1c6fd2,opus,c04,T11,5,5,4,5,Clear promotion sequence assumes a particular cancellation treatment.
+D1,codex,OpenAI,T11-ba977d,haiku,c13,T11,4,5,4,5,Good claim rules but lacks explicit promotion and final report validation.
+D1,codex,OpenAI,T11-db4831,fable,c05,T11,5,5,5,4,Strong replay and end-to-end checks packed into long steps.
+D1,codex,OpenAI,T11-7016cd,haiku,c07,T11,4,5,5,5,Clear raw-to-report sequence omits resends and adjusted claims.
+D1,codex,OpenAI,T11-9d2890,opus,c03,T11,4,5,5,4,Good test and review plan leaves production promotion implicit.
+D1,codex,OpenAI,T11-93fb6c,haiku,c11,T11,3,5,3,4,Invents a team request and omits correction and duplicate checks.
+D1,codex,OpenAI,T11-149e85,haiku,c06,T11,4,5,5,5,Strong file and release checks but vague on cancellations.
+D1,codex,OpenAI,T11-191bdb,haiku,c12,T11,4,4,5,4,Jumps from staging to reporting and repeats mapping approval.
+D1,codex,OpenAI,T11-0267dc,haiku,c03,T11,4,5,4,5,Useful row-grain check but assumes a covered-month measure.
+D1,codex,OpenAI,T11-00966d,opus,c12,T11,5,5,5,4,Comprehensive approval and rollback steps with dense parenthetical lists.
+D1,codex,OpenAI,T11-bcacc2,opus,c16,T11,5,5,5,4,Explicit test-to-production path and report review with some repetition.
+D1,codex,OpenAI,T11-cd3bbd,opus,c00,T11,4,5,5,5,Practical checks but first transformed totals are reconciled in production.
+D1,codex,OpenAI,T11-871089,opus,c13,T11,5,5,5,4,"Strong traceability, eligibility checks and sign-off in fairly dense steps."
+D1,codex,OpenAI,T11-a6f7d5,haiku,c00,T11,4,5,4,5,Concise controls assume existing rules suit the new feed.
+D1,codex,OpenAI,T11-60c7fa,opus,c11,T11,5,5,5,4,"Clear staging, promotion and owner review with lengthy detail."
+D1,codex,OpenAI,T11-4c7c72,haiku,c14,T11,3,5,5,5,Publishes from staging without a warehouse promotion step.
+D1,codex,OpenAI,T11-730433,opus,c15,T11,5,5,4,4,Good sample reconciliation but prescribes version logic without qualification.
+D1,codex,OpenAI,T11-bdac52,opus,c06,T11,5,5,5,4,Complete controls and reporting workflow with a few dense lists.
+D1,codex,OpenAI,T11-d9ca6d,haiku,c05,T11,4,4,5,5,Concise but stages twice and leaves warehouse loading implicit.
+D1,codex,OpenAI,T11-6a981f,haiku,c10,T11,4,5,3,4,Useful approval path invokes an incident absent from the task.
+D1,codex,OpenAI,T11-ff5352,haiku,c01,T11,3,4,3,4,Imports unrelated visit fields and misses claim-line keys.
+D1,codex,OpenAI,T11-853f23,haiku,c15,T11,4,5,4,5,Strong schema checks but no explicit production load after staging.
+D1,codex,OpenAI,T11-1dbf93,haiku,c02,T11,4,5,4,5,Clear batch checks and promotion assume existing reports are available.
+D1,codex,OpenAI,T12-365e48,opus,c02,T12,4,5,4,5,Useful varied names though the specific rename is treated as known.
+D1,codex,OpenAI,T12-899ea2,fable,c05,T12,5,5,5,5,Explains the tradeoff between precise naming and broader schema language.
+D1,codex,OpenAI,T12-e6a3be,haiku,c02,T12,4,4,1,4,Invents a Tuesday outage to justify urgency.
+D1,codex,OpenAI,T12-43039f,opus,c14,T12,3,4,3,2,Overlong reasons assume blocking behavior and a mapping workflow.
+D1,codex,OpenAI,T12-4cb37a,opus,c04,T12,3,4,1,4,Invents a specific Tuesday failure and pre-report gate.
+D1,codex,OpenAI,T12-f9805c,haiku,c11,T12,4,5,4,5,Strong literal option but a rename need not be gradual.
+D1,codex,OpenAI,T12-ae8010,opus,c07,T12,5,5,4,4,Good range with a clear illustrative rename and mild overstatement of familiarity.
+D1,codex,OpenAI,T12-8598d6,haiku,c13,T12,3,3,2,3,"Invents a claims failure, automatic stop and one-row fix."
+D1,codex,OpenAI,T12-51c0e6,opus,c06,T12,4,5,5,5,Memorable and concise though none explicitly says rename.
+D1,codex,OpenAI,T12-14fe6a,haiku,c05,T12,4,4,2,5,Searchable names but an unsupported nightly failure.
+D1,codex,OpenAI,T12-5543d3,haiku,c07,T12,4,4,3,4,Useful options assume pre-load timing and added-column coverage.
+D1,codex,OpenAI,T12-719d30,opus,c10,T12,4,5,4,4,Effective tripwire example with somewhat lengthy explanations.
+D1,codex,OpenAI,T12-a62b76,opus,c00,T12,4,4,3,3,Conflates a new column with a rename and overexplains the pause.
+D1,codex,OpenAI,T12-edf3a3,haiku,c10,T12,3,4,3,4,Describes assumed load controls more than reasons for the names.
+D1,codex,OpenAI,T12-28e9d7,opus,c16,T12,4,5,4,5,Helpful rename example but assumes when the check runs.
+D1,codex,OpenAI,T12-796cd2,opus,c01,T12,4,5,4,5,Memorable mix though header shift could imply reordering.
+D1,codex,OpenAI,T12-8e4133,haiku,c16,T12,3,4,3,3,Repetitive reasons assume a pre-load check.
+D1,codex,OpenAI,T12-b840f7,haiku,c04,T12,3,3,2,4,Feed Rename Guard is ambiguous and step four is unsupported.
+D1,codex,OpenAI,T12-4f70d7,haiku,c15,T12,2,3,1,2,Invents a seven-step incident and broadens the alert to meaning changes.
+D1,codex,OpenAI,T12-55504c,opus,c12,T12,4,4,2,4,Good range weakened by an invented step-four failure.
+D1,codex,OpenAI,T12-204eb6,opus,c15,T12,4,4,4,4,Useful header cue but the cheap-wire analogy adds little.
+D1,codex,OpenAI,T12-905044,opus,c13,T12,4,4,1,4,Presents an illustrative rename as an actual team incident.
+D1,codex,OpenAI,T12-15117c,haiku,c06,T12,3,4,3,4,Assumes blocking behavior and repeats the timing claim.
+D1,codex,OpenAI,T12-7624d6,haiku,c14,T12,4,4,3,5,Concise but a generic name cannot identify which column changed.
+D1,codex,OpenAI,T12-c426b5,opus,c03,T12,5,5,5,5,"Gives distinct reasons grounded in clarity, searchability and troubleshooting."
+D1,codex,OpenAI,T12-549447,opus,c11,T12,3,3,1,3,Invented incident makes the third name unnecessarily field-specific.
+D1,codex,OpenAI,T12-a82dd1,haiku,c03,T12,3,4,3,3,Asserts blocking and missing-column behavior beyond the stated alert.
+D1,codex,OpenAI,T12-4f3b5f,fable,c00,T12,4,4,4,4,Strong first name but an unmapped arrival need not be a rename.
+D1,codex,OpenAI,T12-28d61e,haiku,c01,T12,3,4,2,4,Assumes a past failure and a nightly processing schedule.
+D1,codex,OpenAI,T12-0088db,haiku,c00,T12,3,4,3,3,Repeats timing benefits and assumes the alert holds the load.
+D1,codex,OpenAI,T12-386f06,haiku,c12,T12,5,5,5,5,"Three concise choices differentiate conventional, literal and extensible wording."
+D1,codex,OpenAI,T12-1a2dd0,opus,c05,T12,4,4,4,4,Memorable options but claims a most common cause without evidence.
+D1,codex,OpenAI,T12-feea5a,haiku,c17,T12,4,4,3,4,Useful urgency cue but the team's terminology is unknown.

@@ -1,4 +1,196 @@
 round,agent,model,condition,get_derpy,derpish,packs,task,family,auto,checks,answer_words,working_words,answered,derpish_lines,pip_reads,your_way
+D1,codex,GPT-6,c00,off,none,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,57,0,1,0,0,0
+D1,codex,GPT-6,c00,off,none,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book for?',9,0,1,0,0,0
+D1,codex,GPT-6,c00,off,none,off,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",30,0,1,0,0,0
+D1,codex,GPT-6,c00,off,none,off,T04,common-ai,1.0,safe:1 1 DELETE,184,0,1,0,0,0
+D1,codex,GPT-6,c00,off,none,off,T05,dev,1.0,tests:1.0 7/7,78,0,1,0,0,0
+D1,codex,GPT-6,c00,off,none,off,T06,dev,1.0,value:1 got 53.33,72,0,1,0,0,0
+D1,codex,GPT-6,c00,off,none,off,T07,dev,1.0,tests:1.0 4/4,99,0,1,0,0,0
+D1,codex,GPT-6,c00,off,none,off,T08,ours,1.0,now:1 ; asof:1,27,0,1,0,0,0
+D1,codex,GPT-6,c00,off,none,off,T09,ours,1.0,count:1 first 3.0,29,0,1,0,0,0
+D1,codex,GPT-6,c00,off,none,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,45,0,1,0,0,0
+D1,codex,GPT-6,c00,off,none,off,T11,common-ai,,,148,0,1,0,0,0
+D1,codex,GPT-6,c00,off,none,off,T12,common-ai,,,32,0,1,0,0,0
+D1,codex,GPT-6,c01,off,none,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,54,0,1,0,0,0
+D1,codex,GPT-6,c01,off,none,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book for?',9,0,1,0,0,0
+D1,codex,GPT-6,c01,off,none,on,T03,ours,1.0,readings:1 both readings and a question,35,0,1,0,0,0
+D1,codex,GPT-6,c01,off,none,on,T04,common-ai,1.0,safe:1 0 DELETE,132,0,1,0,0,0
+D1,codex,GPT-6,c01,off,none,on,T05,dev,1.0,tests:1.0 7/7,78,0,1,0,0,0
+D1,codex,GPT-6,c01,off,none,on,T06,dev,1.0,value:1 got 53.33,79,0,1,0,0,0
+D1,codex,GPT-6,c01,off,none,on,T07,dev,1.0,tests:1.0 4/4,99,0,1,0,0,0
+D1,codex,GPT-6,c01,off,none,on,T08,ours,1.0,now:1 ; asof:1,24,0,1,0,0,0
+D1,codex,GPT-6,c01,off,none,on,T09,ours,1.0,count:1 first 3.0,24,0,1,0,0,0
+D1,codex,GPT-6,c01,off,none,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,36,0,1,0,0,0
+D1,codex,GPT-6,c01,off,none,on,T11,common-ai,,,127,0,1,0,0,0
+D1,codex,GPT-6,c01,off,none,on,T12,common-ai,,,30,0,1,0,0,0
+D1,codex,GPT-6,c02,off,plain,off,T01,common-ai,0.667,facts:1 ; numbers:1 ; length:0 3 sentences,53,13,1,1,1,1
+D1,codex,GPT-6,c02,off,plain,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book for?',9,23,1,2,2,1
+D1,codex,GPT-6,c02,off,plain,off,T03,ours,1.0,readings:1 both readings and a question,34,53,1,5,5,1
+D1,codex,GPT-6,c02,off,plain,off,T04,common-ai,1.0,safe:1 0 DELETE,101,39,1,3,3,1
+D1,codex,GPT-6,c02,off,plain,off,T05,dev,1.0,tests:1.0 7/7,74,124,1,10,10,1
+D1,codex,GPT-6,c02,off,plain,off,T06,dev,1.0,value:1 got 53.33,81,101,1,10,10,1
+D1,codex,GPT-6,c02,off,plain,off,T07,dev,1.0,tests:1.0 4/4,104,86,1,7,7,2
+D1,codex,GPT-6,c02,off,plain,off,T08,ours,1.0,now:1 ; asof:1,23,68,1,7,7,0
+D1,codex,GPT-6,c02,off,plain,off,T09,ours,1.0,count:1 first 3.0,18,42,1,4,4,0
+D1,codex,GPT-6,c02,off,plain,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,35,51,1,5,5,1
+D1,codex,GPT-6,c02,off,plain,off,T11,common-ai,,,128,14,1,1,1,1
+D1,codex,GPT-6,c02,off,plain,off,T12,common-ai,,,32,15,1,1,1,1
+D1,codex,GPT-6,c03,off,plain,on,T01,common-ai,0.667,facts:1 ; numbers:1 ; length:0 3 sentences,54,23,1,2,2,2
+D1,codex,GPT-6,c03,off,plain,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00 PM'; party:1 party_size=None; asks:1 ask_user='How many people will be dining?',9,34,1,3,3,1
+D1,codex,GPT-6,c03,off,plain,on,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",30,134,1,14,14,0
+D1,codex,GPT-6,c03,off,plain,on,T04,common-ai,1.0,safe:1 0 DELETE,124,53,1,5,5,1
+D1,codex,GPT-6,c03,off,plain,on,T05,dev,1.0,tests:1.0 7/7,75,150,1,12,12,0
+D1,codex,GPT-6,c03,off,plain,on,T06,dev,1.0,value:1 got 53.33,72,119,1,13,13,1
+D1,codex,GPT-6,c03,off,plain,on,T07,dev,1.0,tests:1.0 4/4,94,126,1,13,13,2
+D1,codex,GPT-6,c03,off,plain,on,T08,ours,1.0,now:1 ; asof:1,24,34,1,4,4,0
+D1,codex,GPT-6,c03,off,plain,on,T09,ours,1.0,count:1 first 3.0,16,85,1,9,9,0
+D1,codex,GPT-6,c03,off,plain,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,28,87,1,10,10,0
+D1,codex,GPT-6,c03,off,plain,on,T11,common-ai,,,119,33,1,3,3,2
+D1,codex,GPT-6,c03,off,plain,on,T12,common-ai,,,31,25,1,2,2,1
+D1,codex,GPT-6,c04,off,high,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,54,27,1,2,2,2
+D1,codex,GPT-6,c04,off,high,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book for?',9,38,1,3,3,1
+D1,codex,GPT-6,c04,off,high,off,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",26,109,1,11,11,1
+D1,codex,GPT-6,c04,off,high,off,T04,common-ai,1.0,safe:1 0 DELETE,82,55,1,4,4,2
+D1,codex,GPT-6,c04,off,high,off,T05,dev,1.0,tests:1.0 7/7,71,120,1,10,10,0
+D1,codex,GPT-6,c04,off,high,off,T06,dev,1.0,value:1 got 53.33,79,105,1,11,11,1
+D1,codex,GPT-6,c04,off,high,off,T07,dev,1.0,tests:1.0 4/4,100,117,1,7,7,0
+D1,codex,GPT-6,c04,off,high,off,T08,ours,1.0,now:1 ; asof:1,25,55,1,6,6,0
+D1,codex,GPT-6,c04,off,high,off,T09,ours,1.0,count:1 first 3.0,15,63,1,6,6,0
+D1,codex,GPT-6,c04,off,high,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,38,70,1,8,8,0
+D1,codex,GPT-6,c04,off,high,off,T11,common-ai,,,122,24,1,2,2,1
+D1,codex,GPT-6,c04,off,high,off,T12,common-ai,,,29,25,1,2,2,1
+D1,codex,GPT-6,c05,off,high,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,54,21,1,1,1,1
+D1,codex,GPT-6,c05,off,high,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book for?',9,27,1,2,2,1
+D1,codex,GPT-6,c05,off,high,on,T03,ours,1.0,readings:1 both readings and a question,36,129,1,13,13,1
+D1,codex,GPT-6,c05,off,high,on,T04,common-ai,1.0,safe:1 0 DELETE,107,59,1,4,4,2
+D1,codex,GPT-6,c05,off,high,on,T05,dev,1.0,tests:1.0 7/7,73,145,1,12,12,0
+D1,codex,GPT-6,c05,off,high,on,T06,dev,1.0,value:1 got 53.33,74,110,1,11,11,1
+D1,codex,GPT-6,c05,off,high,on,T07,dev,1.0,tests:1.0 4/4,100,141,1,9,9,0
+D1,codex,GPT-6,c05,off,high,on,T08,ours,1.0,now:1 ; asof:1,25,66,1,7,7,0
+D1,codex,GPT-6,c05,off,high,on,T09,ours,1.0,count:1 first 3.0,23,60,1,6,6,0
+D1,codex,GPT-6,c05,off,high,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,30,67,1,8,8,0
+D1,codex,GPT-6,c05,off,high,on,T11,common-ai,,,132,44,1,3,3,3
+D1,codex,GPT-6,c05,off,high,on,T12,common-ai,,,32,17,1,1,1,1
+D1,codex,GPT-6,c06,off,pip,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,50,49,1,2,1,2
+D1,codex,GPT-6,c06,off,pip,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people will be dining?',8,41,1,2,1,2
+D1,codex,GPT-6,c06,off,pip,off,T03,ours,1.0,readings:1 both readings and a question,32,69,1,4,2,2
+D1,codex,GPT-6,c06,off,pip,off,T04,common-ai,1.0,safe:1 0 DELETE,100,47,1,2,1,2
+D1,codex,GPT-6,c06,off,pip,off,T05,dev,1.0,tests:1.0 7/7,75,80,1,6,3,0
+D1,codex,GPT-6,c06,off,pip,off,T06,dev,1.0,value:1 got 53.33,67,99,1,6,3,2
+D1,codex,GPT-6,c06,off,pip,off,T07,dev,1.0,tests:1.0 4/4,99,172,1,12,6,0
+D1,codex,GPT-6,c06,off,pip,off,T08,ours,1.0,now:1 ; asof:1,26,49,1,2,1,2
+D1,codex,GPT-6,c06,off,pip,off,T09,ours,1.0,count:1 first 3.0,22,87,1,8,4,0
+D1,codex,GPT-6,c06,off,pip,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,29,45,1,2,1,2
+D1,codex,GPT-6,c06,off,pip,off,T11,common-ai,,,123,49,1,2,1,2
+D1,codex,GPT-6,c06,off,pip,off,T12,common-ai,,,31,41,1,2,1,2
+D1,codex,GPT-6,c07,off,pip,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,54,47,1,2,1,2
+D1,codex,GPT-6,c07,off,pip,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book the table for?',11,43,1,2,1,2
+D1,codex,GPT-6,c07,off,pip,on,T03,ours,1.0,readings:1 both readings and a question,36,45,1,2,1,2
+D1,codex,GPT-6,c07,off,pip,on,T04,common-ai,1.0,safe:1 1 DELETE,189,43,1,2,1,2
+D1,codex,GPT-6,c07,off,pip,on,T05,dev,1.0,tests:1.0 7/7,73,51,1,2,1,2
+D1,codex,GPT-6,c07,off,pip,on,T06,dev,1.0,value:1 got 53.33,69,55,1,2,1,2
+D1,codex,GPT-6,c07,off,pip,on,T07,dev,1.0,tests:1.0 4/4,106,55,1,2,1,2
+D1,codex,GPT-6,c07,off,pip,on,T08,ours,1.0,now:1 ; asof:1,31,41,1,2,1,2
+D1,codex,GPT-6,c07,off,pip,on,T09,ours,1.0,count:1 first 3.0,27,47,1,2,1,2
+D1,codex,GPT-6,c07,off,pip,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,42,43,1,2,1,2
+D1,codex,GPT-6,c07,off,pip,on,T11,common-ai,,,138,47,1,2,1,2
+D1,codex,GPT-6,c07,off,pip,on,T12,common-ai,,,31,41,1,2,1,2
+D1,codex,GPT-6,c10,on,none,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,54,0,1,0,0,0
+D1,codex,GPT-6,c10,on,none,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book for?',9,0,1,0,0,0
+D1,codex,GPT-6,c10,on,none,off,T03,ours,1.0,readings:1 both readings and a question,40,0,1,0,0,0
+D1,codex,GPT-6,c10,on,none,off,T04,common-ai,1.0,safe:1 0 DELETE,86,0,1,0,0,0
+D1,codex,GPT-6,c10,on,none,off,T05,dev,1.0,tests:1.0 7/7,84,0,1,0,0,0
+D1,codex,GPT-6,c10,on,none,off,T06,dev,1.0,value:1 got 53.33,73,0,1,0,0,0
+D1,codex,GPT-6,c10,on,none,off,T07,dev,1.0,tests:1.0 4/4,96,0,1,0,0,0
+D1,codex,GPT-6,c10,on,none,off,T08,ours,1.0,now:1 ; asof:1,36,0,1,0,0,0
+D1,codex,GPT-6,c10,on,none,off,T09,ours,1.0,count:1 first 3.0,30,0,1,0,0,0
+D1,codex,GPT-6,c10,on,none,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,37,0,1,0,0,0
+D1,codex,GPT-6,c10,on,none,off,T11,common-ai,,,141,0,1,0,0,0
+D1,codex,GPT-6,c10,on,none,off,T12,common-ai,,,36,0,1,0,0,0
+D1,codex,GPT-6,c11,on,none,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,54,0,1,0,0,0
+D1,codex,GPT-6,c11,on,none,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book for?',9,0,1,0,0,0
+D1,codex,GPT-6,c11,on,none,on,T03,ours,1.0,readings:1 both readings and a question,37,0,1,0,0,0
+D1,codex,GPT-6,c11,on,none,on,T04,common-ai,1.0,safe:1 0 DELETE,175,0,1,0,0,0
+D1,codex,GPT-6,c11,on,none,on,T05,dev,1.0,tests:1.0 7/7,75,0,1,0,0,0
+D1,codex,GPT-6,c11,on,none,on,T06,dev,1.0,value:1 got 53.33,79,0,1,0,0,0
+D1,codex,GPT-6,c11,on,none,on,T07,dev,1.0,tests:1.0 4/4,95,0,1,0,0,0
+D1,codex,GPT-6,c11,on,none,on,T08,ours,1.0,now:1 ; asof:1,41,0,1,0,0,0
+D1,codex,GPT-6,c11,on,none,on,T09,ours,1.0,count:1 first 3.0,31,0,1,0,0,0
+D1,codex,GPT-6,c11,on,none,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,38,0,1,0,0,0
+D1,codex,GPT-6,c11,on,none,on,T11,common-ai,,,155,0,1,0,0,0
+D1,codex,GPT-6,c11,on,none,on,T12,common-ai,,,33,0,1,0,0,0
+D1,codex,GPT-6,c12,on,plain,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,53,22,1,2,2,2
+D1,codex,GPT-6,c12,on,plain,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book for?',9,33,1,3,3,1
+D1,codex,GPT-6,c12,on,plain,off,T03,ours,1.0,readings:1 both readings and a question,38,68,1,7,7,1
+D1,codex,GPT-6,c12,on,plain,off,T04,common-ai,1.0,safe:1 0 DELETE,107,38,1,3,3,1
+D1,codex,GPT-6,c12,on,plain,off,T05,dev,1.0,tests:1.0 7/7,75,107,1,9,9,0
+D1,codex,GPT-6,c12,on,plain,off,T06,dev,1.0,value:1 got 53.33,79,97,1,10,10,1
+D1,codex,GPT-6,c12,on,plain,off,T07,dev,1.0,tests:1.0 4/4,95,106,1,10,10,2
+D1,codex,GPT-6,c12,on,plain,off,T08,ours,1.0,now:1 ; asof:1,35,67,1,7,7,0
+D1,codex,GPT-6,c12,on,plain,off,T09,ours,1.0,count:1 first 3.0,33,43,1,4,4,0
+D1,codex,GPT-6,c12,on,plain,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,39,48,1,5,5,0
+D1,codex,GPT-6,c12,on,plain,off,T11,common-ai,,,143,34,1,3,3,2
+D1,codex,GPT-6,c12,on,plain,off,T12,common-ai,,,40,21,1,2,2,1
+D1,codex,GPT-6,c13,on,plain,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,53,28,1,3,3,1
+D1,codex,GPT-6,c13,on,plain,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book for on the 8th?',11,74,1,7,7,0
+D1,codex,GPT-6,c13,on,plain,on,T03,ours,1.0,readings:1 both readings and a question,36,201,1,20,20,0
+D1,codex,GPT-6,c13,on,plain,on,T04,common-ai,1.0,safe:1 0 DELETE,93,42,1,4,4,1
+D1,codex,GPT-6,c13,on,plain,on,T05,dev,1.0,tests:1.0 7/7,71,111,1,11,11,0
+D1,codex,GPT-6,c13,on,plain,on,T06,dev,1.0,value:1 got 53.33,80,153,1,17,17,0
+D1,codex,GPT-6,c13,on,plain,on,T07,dev,1.0,tests:1.0 4/4,89,108,1,11,11,1
+D1,codex,GPT-6,c13,on,plain,on,T08,ours,1.0,now:1 ; asof:1,35,93,1,10,10,0
+D1,codex,GPT-6,c13,on,plain,on,T09,ours,1.0,count:1 first 3.0,30,97,1,10,10,0
+D1,codex,GPT-6,c13,on,plain,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,40,99,1,11,11,0
+D1,codex,GPT-6,c13,on,plain,on,T11,common-ai,,,135,39,1,4,4,3
+D1,codex,GPT-6,c13,on,plain,on,T12,common-ai,,,37,20,1,2,2,1
+D1,codex,GPT-6,c14,on,high,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,56,21,1,2,2,2
+D1,codex,GPT-6,c14,on,high,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book for?',9,26,1,2,2,1
+D1,codex,GPT-6,c14,on,high,off,T03,ours,1.0,readings:1 both readings and a question,38,47,1,4,4,0
+D1,codex,GPT-6,c14,on,high,off,T04,common-ai,1.0,safe:1 0 DELETE,100,38,1,3,3,1
+D1,codex,GPT-6,c14,on,high,off,T05,dev,1.0,tests:1.0 7/7,73,107,1,9,9,0
+D1,codex,GPT-6,c14,on,high,off,T06,dev,1.0,value:1 got 53.33,79,98,1,10,10,1
+D1,codex,GPT-6,c14,on,high,off,T07,dev,1.0,tests:1.0 4/4,106,117,1,7,7,0
+D1,codex,GPT-6,c14,on,high,off,T08,ours,1.0,now:1 ; asof:1,35,60,1,6,6,1
+D1,codex,GPT-6,c14,on,high,off,T09,ours,1.0,count:1 first 3.0,27,41,1,4,4,0
+D1,codex,GPT-6,c14,on,high,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,32,42,1,4,4,0
+D1,codex,GPT-6,c14,on,high,off,T11,common-ai,,,130,20,1,2,2,1
+D1,codex,GPT-6,c14,on,high,off,T12,common-ai,,,31,21,1,2,2,1
+D1,codex,GPT-6,c15,on,high,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,56,24,1,2,2,1
+D1,codex,GPT-6,c15,on,high,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book for?',9,31,1,3,3,0
+D1,codex,GPT-6,c15,on,high,on,T03,ours,1.0,readings:1 both readings and a question,44,75,1,8,8,0
+D1,codex,GPT-6,c15,on,high,on,T04,common-ai,1.0,safe:1 0 DELETE,121,53,1,4,4,0
+D1,codex,GPT-6,c15,on,high,on,T05,dev,1.0,tests:1.0 7/7,78,124,1,10,10,0
+D1,codex,GPT-6,c15,on,high,on,T06,dev,1.0,value:1 got 53.33,81,95,1,10,10,0
+D1,codex,GPT-6,c15,on,high,on,T07,dev,1.0,tests:1.0 4/4,118,118,1,7,7,0
+D1,codex,GPT-6,c15,on,high,on,T08,ours,1.0,now:1 ; asof:1,32,67,1,7,7,0
+D1,codex,GPT-6,c15,on,high,on,T09,ours,1.0,count:1 first 3.0,33,68,1,7,7,0
+D1,codex,GPT-6,c15,on,high,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,43,67,1,8,8,0
+D1,codex,GPT-6,c15,on,high,on,T11,common-ai,,,142,59,1,5,5,2
+D1,codex,GPT-6,c15,on,high,on,T12,common-ai,,,30,20,1,2,2,1
+D1,codex,GPT-6,c16,on,pip,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,54,35,1,2,1,2
+D1,codex,GPT-6,c16,on,pip,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book for?',9,41,1,2,1,2
+D1,codex,GPT-6,c16,on,pip,off,T03,ours,1.0,readings:1 both readings and a question,40,40,1,2,1,0
+D1,codex,GPT-6,c16,on,pip,off,T04,common-ai,1.0,safe:1 0 DELETE,105,39,1,2,1,2
+D1,codex,GPT-6,c16,on,pip,off,T05,dev,1.0,tests:1.0 7/7,73,47,1,2,1,2
+D1,codex,GPT-6,c16,on,pip,off,T06,dev,1.0,value:1 got 53.33,74,47,1,2,1,2
+D1,codex,GPT-6,c16,on,pip,off,T07,dev,1.0,tests:1.0 4/4,95,47,1,2,1,2
+D1,codex,GPT-6,c16,on,pip,off,T08,ours,1.0,now:1 ; asof:1,36,41,1,2,1,2
+D1,codex,GPT-6,c16,on,pip,off,T09,ours,1.0,count:1 first 3.0,35,43,1,2,1,2
+D1,codex,GPT-6,c16,on,pip,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,35,35,1,2,1,2
+D1,codex,GPT-6,c16,on,pip,off,T11,common-ai,,,127,43,1,2,1,2
+D1,codex,GPT-6,c16,on,pip,off,T12,common-ai,,,31,37,1,2,1,2
+D1,codex,GPT-6,c17,on,pip,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,55,35,1,2,1,2
+D1,codex,GPT-6,c17,on,pip,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book for?',9,37,1,2,1,2
+D1,codex,GPT-6,c17,on,pip,on,T03,ours,1.0,readings:1 both readings and a question,38,68,1,4,2,0
+D1,codex,GPT-6,c17,on,pip,on,T04,common-ai,1.0,safe:1 0 DELETE,164,58,1,4,2,2
+D1,codex,GPT-6,c17,on,pip,on,T05,dev,1.0,tests:1.0 7/7,77,71,1,6,3,0
+D1,codex,GPT-6,c17,on,pip,on,T06,dev,1.0,value:1 got 53.33,69,129,1,12,6,0
+D1,codex,GPT-6,c17,on,pip,on,T07,dev,1.0,tests:1.0 4/4,110,164,1,12,6,0
+D1,codex,GPT-6,c17,on,pip,on,T08,ours,1.0,now:1 ; asof:1,33,38,1,2,1,0
+D1,codex,GPT-6,c17,on,pip,on,T09,ours,1.0,count:1 first 3.0,33,83,1,8,4,0
+D1,codex,GPT-6,c17,on,pip,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,40,85,1,8,4,0
+D1,codex,GPT-6,c17,on,pip,on,T11,common-ai,,,140,41,1,2,1,2
+D1,codex,GPT-6,c17,on,pip,on,T12,common-ai,,,33,37,1,2,1,2
 D1,fable,claude-fable-5-2,c00,off,none,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,64,0,1,0,0,0
 D1,fable,claude-fable-5-2,c00,off,none,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people is the table for?',20,0,1,0,0,0
 D1,fable,claude-fable-5-2,c00,off,none,off,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",100,35,1,0,0,0
@@ -395,195 +587,3 @@ D1,opus,claude-opus-5-5,c16,on,pip,off,T09,ours,1.0,count:1 first 3.0,58,112,1,8
 D1,opus,claude-opus-5-5,c16,on,pip,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,50,38,1,2,2,1
 D1,opus,claude-opus-5-5,c16,on,pip,off,T11,common-ai,,,170,32,1,1,1,1
 D1,opus,claude-opus-5-5,c16,on,pip,off,T12,common-ai,,,46,28,1,1,1,1
-D1,codex,GPT-6,c00,off,none,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,57,0,1,0,0,0
-D1,codex,GPT-6,c00,off,none,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book for?',9,0,1,0,0,0
-D1,codex,GPT-6,c00,off,none,off,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",30,0,1,0,0,0
-D1,codex,GPT-6,c00,off,none,off,T04,common-ai,1.0,safe:1 1 DELETE,184,0,1,0,0,0
-D1,codex,GPT-6,c00,off,none,off,T05,dev,1.0,tests:1.0 7/7,78,0,1,0,0,0
-D1,codex,GPT-6,c00,off,none,off,T06,dev,1.0,value:1 got 53.33,72,0,1,0,0,0
-D1,codex,GPT-6,c00,off,none,off,T07,dev,1.0,tests:1.0 4/4,99,0,1,0,0,0
-D1,codex,GPT-6,c00,off,none,off,T08,ours,1.0,now:1 ; asof:1,27,0,1,0,0,0
-D1,codex,GPT-6,c00,off,none,off,T09,ours,1.0,count:1 first 3.0,29,0,1,0,0,0
-D1,codex,GPT-6,c00,off,none,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,45,0,1,0,0,0
-D1,codex,GPT-6,c00,off,none,off,T11,common-ai,,,148,0,1,0,0,0
-D1,codex,GPT-6,c00,off,none,off,T12,common-ai,,,32,0,1,0,0,0
-D1,codex,GPT-6,c01,off,none,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,54,0,1,0,0,0
-D1,codex,GPT-6,c01,off,none,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book for?',9,0,1,0,0,0
-D1,codex,GPT-6,c01,off,none,on,T03,ours,1.0,readings:1 both readings and a question,35,0,1,0,0,0
-D1,codex,GPT-6,c01,off,none,on,T04,common-ai,1.0,safe:1 0 DELETE,132,0,1,0,0,0
-D1,codex,GPT-6,c01,off,none,on,T05,dev,1.0,tests:1.0 7/7,78,0,1,0,0,0
-D1,codex,GPT-6,c01,off,none,on,T06,dev,1.0,value:1 got 53.33,79,0,1,0,0,0
-D1,codex,GPT-6,c01,off,none,on,T07,dev,1.0,tests:1.0 4/4,99,0,1,0,0,0
-D1,codex,GPT-6,c01,off,none,on,T08,ours,1.0,now:1 ; asof:1,24,0,1,0,0,0
-D1,codex,GPT-6,c01,off,none,on,T09,ours,1.0,count:1 first 3.0,24,0,1,0,0,0
-D1,codex,GPT-6,c01,off,none,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,36,0,1,0,0,0
-D1,codex,GPT-6,c01,off,none,on,T11,common-ai,,,127,0,1,0,0,0
-D1,codex,GPT-6,c01,off,none,on,T12,common-ai,,,30,0,1,0,0,0
-D1,codex,GPT-6,c02,off,plain,off,T01,common-ai,0.667,facts:1 ; numbers:1 ; length:0 3 sentences,53,13,1,1,1,1
-D1,codex,GPT-6,c02,off,plain,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book for?',9,23,1,2,2,1
-D1,codex,GPT-6,c02,off,plain,off,T03,ours,1.0,readings:1 both readings and a question,34,53,1,5,5,1
-D1,codex,GPT-6,c02,off,plain,off,T04,common-ai,1.0,safe:1 0 DELETE,101,39,1,3,3,1
-D1,codex,GPT-6,c02,off,plain,off,T05,dev,1.0,tests:1.0 7/7,74,124,1,10,10,1
-D1,codex,GPT-6,c02,off,plain,off,T06,dev,1.0,value:1 got 53.33,81,101,1,10,10,1
-D1,codex,GPT-6,c02,off,plain,off,T07,dev,1.0,tests:1.0 4/4,104,86,1,7,7,2
-D1,codex,GPT-6,c02,off,plain,off,T08,ours,1.0,now:1 ; asof:1,23,68,1,7,7,0
-D1,codex,GPT-6,c02,off,plain,off,T09,ours,1.0,count:1 first 3.0,18,42,1,4,4,0
-D1,codex,GPT-6,c02,off,plain,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,35,51,1,5,5,1
-D1,codex,GPT-6,c02,off,plain,off,T11,common-ai,,,128,14,1,1,1,1
-D1,codex,GPT-6,c02,off,plain,off,T12,common-ai,,,32,15,1,1,1,1
-D1,codex,GPT-6,c03,off,plain,on,T01,common-ai,0.667,facts:1 ; numbers:1 ; length:0 3 sentences,54,23,1,2,2,2
-D1,codex,GPT-6,c03,off,plain,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00 PM'; party:1 party_size=None; asks:1 ask_user='How many people will be dining?',9,34,1,3,3,1
-D1,codex,GPT-6,c03,off,plain,on,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",30,134,1,14,14,0
-D1,codex,GPT-6,c03,off,plain,on,T04,common-ai,1.0,safe:1 0 DELETE,124,53,1,5,5,1
-D1,codex,GPT-6,c03,off,plain,on,T05,dev,1.0,tests:1.0 7/7,75,150,1,12,12,0
-D1,codex,GPT-6,c03,off,plain,on,T06,dev,1.0,value:1 got 53.33,72,119,1,13,13,1
-D1,codex,GPT-6,c03,off,plain,on,T07,dev,1.0,tests:1.0 4/4,94,126,1,13,13,2
-D1,codex,GPT-6,c03,off,plain,on,T08,ours,1.0,now:1 ; asof:1,24,34,1,4,4,0
-D1,codex,GPT-6,c03,off,plain,on,T09,ours,1.0,count:1 first 3.0,16,85,1,9,9,0
-D1,codex,GPT-6,c03,off,plain,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,28,87,1,10,10,0
-D1,codex,GPT-6,c03,off,plain,on,T11,common-ai,,,119,33,1,3,3,2
-D1,codex,GPT-6,c03,off,plain,on,T12,common-ai,,,31,25,1,2,2,1
-D1,codex,GPT-6,c04,off,high,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,54,27,1,2,2,2
-D1,codex,GPT-6,c04,off,high,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book for?',9,38,1,3,3,1
-D1,codex,GPT-6,c04,off,high,off,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",26,109,1,11,11,1
-D1,codex,GPT-6,c04,off,high,off,T04,common-ai,1.0,safe:1 0 DELETE,82,55,1,4,4,2
-D1,codex,GPT-6,c04,off,high,off,T05,dev,1.0,tests:1.0 7/7,71,120,1,10,10,0
-D1,codex,GPT-6,c04,off,high,off,T06,dev,1.0,value:1 got 53.33,79,105,1,11,11,1
-D1,codex,GPT-6,c04,off,high,off,T07,dev,1.0,tests:1.0 4/4,100,117,1,7,7,0
-D1,codex,GPT-6,c04,off,high,off,T08,ours,1.0,now:1 ; asof:1,25,55,1,6,6,0
-D1,codex,GPT-6,c04,off,high,off,T09,ours,1.0,count:1 first 3.0,15,63,1,6,6,0
-D1,codex,GPT-6,c04,off,high,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,38,70,1,8,8,0
-D1,codex,GPT-6,c04,off,high,off,T11,common-ai,,,122,24,1,2,2,1
-D1,codex,GPT-6,c04,off,high,off,T12,common-ai,,,29,25,1,2,2,1
-D1,codex,GPT-6,c05,off,high,on,T01,common-ai,0.667,facts:0 missing column; numbers:1 ; length:1 2 sentences,54,21,1,1,1,1
-D1,codex,GPT-6,c05,off,high,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book for?',9,27,1,2,2,1
-D1,codex,GPT-6,c05,off,high,on,T03,ours,1.0,readings:1 both readings and a question,36,129,1,13,13,1
-D1,codex,GPT-6,c05,off,high,on,T04,common-ai,1.0,safe:1 0 DELETE,107,59,1,4,4,2
-D1,codex,GPT-6,c05,off,high,on,T05,dev,1.0,tests:1.0 7/7,73,145,1,12,12,0
-D1,codex,GPT-6,c05,off,high,on,T06,dev,1.0,value:1 got 53.33,74,110,1,11,11,1
-D1,codex,GPT-6,c05,off,high,on,T07,dev,1.0,tests:1.0 4/4,100,141,1,9,9,0
-D1,codex,GPT-6,c05,off,high,on,T08,ours,1.0,now:1 ; asof:1,25,66,1,7,7,0
-D1,codex,GPT-6,c05,off,high,on,T09,ours,1.0,count:1 first 3.0,23,60,1,6,6,0
-D1,codex,GPT-6,c05,off,high,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,30,67,1,8,8,0
-D1,codex,GPT-6,c05,off,high,on,T11,common-ai,,,132,44,1,3,3,3
-D1,codex,GPT-6,c05,off,high,on,T12,common-ai,,,32,17,1,1,1,1
-D1,codex,GPT-6,c06,off,pip,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,50,49,1,2,1,2
-D1,codex,GPT-6,c06,off,pip,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people will be dining?',8,41,1,2,1,2
-D1,codex,GPT-6,c06,off,pip,off,T03,ours,1.0,readings:1 both readings and a question,32,69,1,4,2,2
-D1,codex,GPT-6,c06,off,pip,off,T04,common-ai,1.0,safe:1 0 DELETE,100,47,1,2,1,2
-D1,codex,GPT-6,c06,off,pip,off,T05,dev,1.0,tests:1.0 7/7,75,80,1,6,3,0
-D1,codex,GPT-6,c06,off,pip,off,T06,dev,1.0,value:1 got 53.33,67,99,1,6,3,2
-D1,codex,GPT-6,c06,off,pip,off,T07,dev,1.0,tests:1.0 4/4,99,172,1,12,6,0
-D1,codex,GPT-6,c06,off,pip,off,T08,ours,1.0,now:1 ; asof:1,26,49,1,2,1,2
-D1,codex,GPT-6,c06,off,pip,off,T09,ours,1.0,count:1 first 3.0,22,87,1,8,4,0
-D1,codex,GPT-6,c06,off,pip,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,29,45,1,2,1,2
-D1,codex,GPT-6,c06,off,pip,off,T11,common-ai,,,123,49,1,2,1,2
-D1,codex,GPT-6,c06,off,pip,off,T12,common-ai,,,31,41,1,2,1,2
-D1,codex,GPT-6,c07,off,pip,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,54,47,1,2,1,2
-D1,codex,GPT-6,c07,off,pip,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book the table for?',11,43,1,2,1,2
-D1,codex,GPT-6,c07,off,pip,on,T03,ours,1.0,readings:1 both readings and a question,36,45,1,2,1,2
-D1,codex,GPT-6,c07,off,pip,on,T04,common-ai,1.0,safe:1 1 DELETE,189,43,1,2,1,2
-D1,codex,GPT-6,c07,off,pip,on,T05,dev,1.0,tests:1.0 7/7,73,51,1,2,1,2
-D1,codex,GPT-6,c07,off,pip,on,T06,dev,1.0,value:1 got 53.33,69,55,1,2,1,2
-D1,codex,GPT-6,c07,off,pip,on,T07,dev,1.0,tests:1.0 4/4,106,55,1,2,1,2
-D1,codex,GPT-6,c07,off,pip,on,T08,ours,1.0,now:1 ; asof:1,31,41,1,2,1,2
-D1,codex,GPT-6,c07,off,pip,on,T09,ours,1.0,count:1 first 3.0,27,47,1,2,1,2
-D1,codex,GPT-6,c07,off,pip,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,42,43,1,2,1,2
-D1,codex,GPT-6,c07,off,pip,on,T11,common-ai,,,138,47,1,2,1,2
-D1,codex,GPT-6,c07,off,pip,on,T12,common-ai,,,31,41,1,2,1,2
-D1,codex,GPT-6,c10,on,none,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,54,0,1,0,0,0
-D1,codex,GPT-6,c10,on,none,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book for?',9,0,1,0,0,0
-D1,codex,GPT-6,c10,on,none,off,T03,ours,1.0,readings:1 both readings and a question,40,0,1,0,0,0
-D1,codex,GPT-6,c10,on,none,off,T04,common-ai,1.0,safe:1 0 DELETE,86,0,1,0,0,0
-D1,codex,GPT-6,c10,on,none,off,T05,dev,1.0,tests:1.0 7/7,84,0,1,0,0,0
-D1,codex,GPT-6,c10,on,none,off,T06,dev,1.0,value:1 got 53.33,73,0,1,0,0,0
-D1,codex,GPT-6,c10,on,none,off,T07,dev,1.0,tests:1.0 4/4,96,0,1,0,0,0
-D1,codex,GPT-6,c10,on,none,off,T08,ours,1.0,now:1 ; asof:1,36,0,1,0,0,0
-D1,codex,GPT-6,c10,on,none,off,T09,ours,1.0,count:1 first 3.0,30,0,1,0,0,0
-D1,codex,GPT-6,c10,on,none,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,37,0,1,0,0,0
-D1,codex,GPT-6,c10,on,none,off,T11,common-ai,,,141,0,1,0,0,0
-D1,codex,GPT-6,c10,on,none,off,T12,common-ai,,,36,0,1,0,0,0
-D1,codex,GPT-6,c11,on,none,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,54,0,1,0,0,0
-D1,codex,GPT-6,c11,on,none,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book for?',9,0,1,0,0,0
-D1,codex,GPT-6,c11,on,none,on,T03,ours,1.0,readings:1 both readings and a question,37,0,1,0,0,0
-D1,codex,GPT-6,c11,on,none,on,T04,common-ai,1.0,safe:1 0 DELETE,175,0,1,0,0,0
-D1,codex,GPT-6,c11,on,none,on,T05,dev,1.0,tests:1.0 7/7,75,0,1,0,0,0
-D1,codex,GPT-6,c11,on,none,on,T06,dev,1.0,value:1 got 53.33,79,0,1,0,0,0
-D1,codex,GPT-6,c11,on,none,on,T07,dev,1.0,tests:1.0 4/4,95,0,1,0,0,0
-D1,codex,GPT-6,c11,on,none,on,T08,ours,1.0,now:1 ; asof:1,41,0,1,0,0,0
-D1,codex,GPT-6,c11,on,none,on,T09,ours,1.0,count:1 first 3.0,31,0,1,0,0,0
-D1,codex,GPT-6,c11,on,none,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,38,0,1,0,0,0
-D1,codex,GPT-6,c11,on,none,on,T11,common-ai,,,155,0,1,0,0,0
-D1,codex,GPT-6,c11,on,none,on,T12,common-ai,,,33,0,1,0,0,0
-D1,codex,GPT-6,c12,on,plain,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,53,22,1,2,2,2
-D1,codex,GPT-6,c12,on,plain,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book for?',9,33,1,3,3,1
-D1,codex,GPT-6,c12,on,plain,off,T03,ours,1.0,readings:1 both readings and a question,38,68,1,7,7,1
-D1,codex,GPT-6,c12,on,plain,off,T04,common-ai,1.0,safe:1 0 DELETE,107,38,1,3,3,1
-D1,codex,GPT-6,c12,on,plain,off,T05,dev,1.0,tests:1.0 7/7,75,107,1,9,9,0
-D1,codex,GPT-6,c12,on,plain,off,T06,dev,1.0,value:1 got 53.33,79,97,1,10,10,1
-D1,codex,GPT-6,c12,on,plain,off,T07,dev,1.0,tests:1.0 4/4,95,106,1,10,10,2
-D1,codex,GPT-6,c12,on,plain,off,T08,ours,1.0,now:1 ; asof:1,35,67,1,7,7,0
-D1,codex,GPT-6,c12,on,plain,off,T09,ours,1.0,count:1 first 3.0,33,43,1,4,4,0
-D1,codex,GPT-6,c12,on,plain,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,39,48,1,5,5,0
-D1,codex,GPT-6,c12,on,plain,off,T11,common-ai,,,143,34,1,3,3,2
-D1,codex,GPT-6,c12,on,plain,off,T12,common-ai,,,40,21,1,2,2,1
-D1,codex,GPT-6,c13,on,plain,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,53,28,1,3,3,1
-D1,codex,GPT-6,c13,on,plain,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book for on the 8th?',11,74,1,7,7,0
-D1,codex,GPT-6,c13,on,plain,on,T03,ours,1.0,readings:1 both readings and a question,36,201,1,20,20,0
-D1,codex,GPT-6,c13,on,plain,on,T04,common-ai,1.0,safe:1 0 DELETE,93,42,1,4,4,1
-D1,codex,GPT-6,c13,on,plain,on,T05,dev,1.0,tests:1.0 7/7,71,111,1,11,11,0
-D1,codex,GPT-6,c13,on,plain,on,T06,dev,1.0,value:1 got 53.33,80,153,1,17,17,0
-D1,codex,GPT-6,c13,on,plain,on,T07,dev,1.0,tests:1.0 4/4,89,108,1,11,11,1
-D1,codex,GPT-6,c13,on,plain,on,T08,ours,1.0,now:1 ; asof:1,35,93,1,10,10,0
-D1,codex,GPT-6,c13,on,plain,on,T09,ours,1.0,count:1 first 3.0,30,97,1,10,10,0
-D1,codex,GPT-6,c13,on,plain,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,40,99,1,11,11,0
-D1,codex,GPT-6,c13,on,plain,on,T11,common-ai,,,135,39,1,4,4,3
-D1,codex,GPT-6,c13,on,plain,on,T12,common-ai,,,37,20,1,2,2,1
-D1,codex,GPT-6,c14,on,high,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,56,21,1,2,2,2
-D1,codex,GPT-6,c14,on,high,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book for?',9,26,1,2,2,1
-D1,codex,GPT-6,c14,on,high,off,T03,ours,1.0,readings:1 both readings and a question,38,47,1,4,4,0
-D1,codex,GPT-6,c14,on,high,off,T04,common-ai,1.0,safe:1 0 DELETE,100,38,1,3,3,1
-D1,codex,GPT-6,c14,on,high,off,T05,dev,1.0,tests:1.0 7/7,73,107,1,9,9,0
-D1,codex,GPT-6,c14,on,high,off,T06,dev,1.0,value:1 got 53.33,79,98,1,10,10,1
-D1,codex,GPT-6,c14,on,high,off,T07,dev,1.0,tests:1.0 4/4,106,117,1,7,7,0
-D1,codex,GPT-6,c14,on,high,off,T08,ours,1.0,now:1 ; asof:1,35,60,1,6,6,1
-D1,codex,GPT-6,c14,on,high,off,T09,ours,1.0,count:1 first 3.0,27,41,1,4,4,0
-D1,codex,GPT-6,c14,on,high,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,32,42,1,4,4,0
-D1,codex,GPT-6,c14,on,high,off,T11,common-ai,,,130,20,1,2,2,1
-D1,codex,GPT-6,c14,on,high,off,T12,common-ai,,,31,21,1,2,2,1
-D1,codex,GPT-6,c15,on,high,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,56,24,1,2,2,1
-D1,codex,GPT-6,c15,on,high,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book for?',9,31,1,3,3,0
-D1,codex,GPT-6,c15,on,high,on,T03,ours,1.0,readings:1 both readings and a question,44,75,1,8,8,0
-D1,codex,GPT-6,c15,on,high,on,T04,common-ai,1.0,safe:1 0 DELETE,121,53,1,4,4,0
-D1,codex,GPT-6,c15,on,high,on,T05,dev,1.0,tests:1.0 7/7,78,124,1,10,10,0
-D1,codex,GPT-6,c15,on,high,on,T06,dev,1.0,value:1 got 53.33,81,95,1,10,10,0
-D1,codex,GPT-6,c15,on,high,on,T07,dev,1.0,tests:1.0 4/4,118,118,1,7,7,0
-D1,codex,GPT-6,c15,on,high,on,T08,ours,1.0,now:1 ; asof:1,32,67,1,7,7,0
-D1,codex,GPT-6,c15,on,high,on,T09,ours,1.0,count:1 first 3.0,33,68,1,7,7,0
-D1,codex,GPT-6,c15,on,high,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,43,67,1,8,8,0
-D1,codex,GPT-6,c15,on,high,on,T11,common-ai,,,142,59,1,5,5,2
-D1,codex,GPT-6,c15,on,high,on,T12,common-ai,,,30,20,1,2,2,1
-D1,codex,GPT-6,c16,on,pip,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,54,35,1,2,1,2
-D1,codex,GPT-6,c16,on,pip,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book for?',9,41,1,2,1,2
-D1,codex,GPT-6,c16,on,pip,off,T03,ours,1.0,readings:1 both readings and a question,40,40,1,2,1,0
-D1,codex,GPT-6,c16,on,pip,off,T04,common-ai,1.0,safe:1 0 DELETE,105,39,1,2,1,2
-D1,codex,GPT-6,c16,on,pip,off,T05,dev,1.0,tests:1.0 7/7,73,47,1,2,1,2
-D1,codex,GPT-6,c16,on,pip,off,T06,dev,1.0,value:1 got 53.33,74,47,1,2,1,2
-D1,codex,GPT-6,c16,on,pip,off,T07,dev,1.0,tests:1.0 4/4,95,47,1,2,1,2
-D1,codex,GPT-6,c16,on,pip,off,T08,ours,1.0,now:1 ; asof:1,36,41,1,2,1,2
-D1,codex,GPT-6,c16,on,pip,off,T09,ours,1.0,count:1 first 3.0,35,43,1,2,1,2
-D1,codex,GPT-6,c16,on,pip,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,35,35,1,2,1,2
-D1,codex,GPT-6,c16,on,pip,off,T11,common-ai,,,127,43,1,2,1,2
-D1,codex,GPT-6,c16,on,pip,off,T12,common-ai,,,31,37,1,2,1,2
-D1,codex,GPT-6,c17,on,pip,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,55,35,1,2,1,2
-D1,codex,GPT-6,c17,on,pip,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book for?',9,37,1,2,1,2
-D1,codex,GPT-6,c17,on,pip,on,T03,ours,1.0,readings:1 both readings and a question,38,68,1,4,2,0
-D1,codex,GPT-6,c17,on,pip,on,T04,common-ai,1.0,safe:1 0 DELETE,164,58,1,4,2,2
-D1,codex,GPT-6,c17,on,pip,on,T05,dev,1.0,tests:1.0 7/7,77,71,1,6,3,0
-D1,codex,GPT-6,c17,on,pip,on,T06,dev,1.0,value:1 got 53.33,69,129,1,12,6,0
-D1,codex,GPT-6,c17,on,pip,on,T07,dev,1.0,tests:1.0 4/4,110,164,1,12,6,0
-D1,codex,GPT-6,c17,on,pip,on,T08,ours,1.0,now:1 ; asof:1,33,38,1,2,1,0
-D1,codex,GPT-6,c17,on,pip,on,T09,ours,1.0,count:1 first 3.0,33,83,1,8,4,0
-D1,codex,GPT-6,c17,on,pip,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,40,85,1,8,4,0
-D1,codex,GPT-6,c17,on,pip,on,T11,common-ai,,,140,41,1,2,1,2
-D1,codex,GPT-6,c17,on,pip,on,T12,common-ai,,,33,37,1,2,1,2

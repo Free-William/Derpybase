@@ -1221,7 +1221,7 @@ def t44_high_shortcuts_for_hearth():
         code = tpl[w]
         for i, n in enumerate(a, 1):
             code = code.replace("{%d}" % i, n)
-        got = eval(code, ns, env)
+        got = eval(code, {**ns, **env})  # Comprehensions read globals on Python 3.11.
         want = same[w.replace(" ", "_")][0]
         if got != want:
             bad.append((w, got, want))
@@ -1243,6 +1243,46 @@ def t45_compiled_names_stay_apart():
     ok(cp.number("01") == "1" and cp.number("-007") == "-7" and eval(cp.number("01")) == 1, "01 is written as 1")
 
 
+def t46_compiled_held_logic():
+    """C55: a decisive boolean wins, otherwise keep the first hold and its reason."""
+    import compile as cp
+    t = lang.Language()
+    key = ("check answers", "tables")
+    t.programs[key] = dict(program=key[0], scope=key[1], takes="left|right", gives="result",
+                           says="check {1} against {2}", about="check answers", source="C55")
+    t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="result", word="out of", args="left|right")]
+    expected = lang.run(t, *key, {"left": 1, "right": 0})
+    produced = cp.load_python(t, *key)(1, 0)
+    ok(isinstance(expected, lang.Held) and expected == produced, "loaded producer returns an interpreter hold")
+    for word in ("both", "any of"):
+        # Give the step the word's name too, so it cannot silently shadow the helper.
+        t.programs[key]["gives"] = word
+        t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name=word, word=word, args="left|right")]
+        fn = cp.load_python(t, *key)
+        for source, value in (("interpreter", expected), ("loaded producer", produced)):
+            for flag in (True, False):
+                for reverse in (False, True):
+                    left, right = (flag, expected) if reverse else (expected, flag)
+                    want = lang.run(t, *key, {"left": left, "right": right})
+                    args = (flag, value) if reverse else (value, flag)
+                    got = fn(*args)
+                    ok(got is want if isinstance(want, bool) else got is value and want == got,
+                       "%s %s%r expected %r, got %r" % (source, word, args, want, got))
+
+        # Standalone exports still carry their own Held definition.
+        ns = {}
+        exec(cp.to_python(t, *key), ns)
+        fn, held = ns["answer"], ns["Held"]
+        def local(x):
+            return held(x.note, x.kind) if isinstance(x, lang.Held) else x
+        for a in (True, False, lang.Held("left unknown", "missing")):
+            for b in (True, False, lang.Held("right unknown", "cannot judge")):
+                want = local(lang.run(t, *key, {"left": a, "right": b}))
+                got = fn(local(a), local(b))
+                ok(type(got) is type(want) and got == want,
+                   "%s(%r, %r) expected %r, got %r" % (word, a, b, want, got))
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
@@ -1250,7 +1290,7 @@ if __name__ == "__main__":
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t40_derpish_as_bits):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t46_compiled_held_logic, t40_derpish_as_bits):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

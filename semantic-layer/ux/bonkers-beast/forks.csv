@@ -1,0 +1,3 @@
+item,branch,option,depth,outcome,evidence
+CB2,challenge/C-bonkers/codex-beast,range selectors and active edges,prototype,data,20017060
+CB2,fork/cb2-window-web,fixed web with dashed absent edges and reversible time brush,browser replay,kept,check.cjs

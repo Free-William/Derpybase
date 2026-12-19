@@ -1,0 +1,17 @@
+origin,destination,diagnosis,procedure,weight
+Clinic,Hospital,Angina,ECG,7
+Clinic,Hospital,Angina,Chest X-ray,2
+Clinic,Hospital,Pneumonia,Chest X-ray,3
+Clinic,Home care,Diabetes,Glucose test,9
+Clinic,Home care,Hypertension,Urinalysis,4
+Emergency,Hospital,Fracture,Reduction,9
+Emergency,Hospital,Fracture,Chest X-ray,1
+Emergency,Hospital,Pneumonia,Chest X-ray,8
+Emergency,Hospital,Angina,ECG,5
+Emergency,Home care,Diabetes,Glucose test,3
+Emergency,Home care,Hypertension,ECG,1
+Hospital,Rehab,Fracture,Physical therapy,8
+Hospital,Rehab,Stroke,Physical therapy,6
+Hospital,Home care,Stroke,ECG,3
+Hospital,Home care,Diabetes,Urinalysis,2
+Hospital,Home care,Hypertension,Urinalysis,3

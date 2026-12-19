@@ -30,7 +30,6 @@ import lower  # noqa: E402
 import metal  # noqa: E402
 import to_lang  # noqa: E402
 import to_sql  # noqa: E402
-import workbench  # noqa: E402
 
 dl = lower.dl
 MAKERS = {"compress": "mask", "load": "values", "group_count": "keys"}
@@ -70,7 +69,11 @@ class Pile:
     def answers(self, piles, out, held, K, keys):
         res = []
         for p in range(len(piles)):
-            if held[p]:
+            # An unknown native predicate may be a fraction or overflow.
+            # Only the interpreter can tell whether keep really drops it.
+            if held[p] and self.skips_held:
+                res.append(interpreter(self.inner.T, self.program, self.scope, piles[p]))
+            elif held[p]:
                 res.append("held")
             elif self.reduce == "count each":
                 res.append({self.inner.decode("col", 0, 1, int(keys[j])): int(out[p * K + j]) for j in range(K) if out[p * K + j]})
@@ -95,8 +98,6 @@ def native(pile_prog, piles, lang):
             subprocess.run(["rustc", "-O", "--crate-type", "cdylib", "-C", "target-cpu=native", "-o", so, rs], check=True, capture_output=True)
             lib = ctypes.CDLL(so)
         yes, known, val, _ = metal.run_c(lib.derpish, prog, rows)
-        if pile_prog.skips_held:
-            yes, known = yes & known, np.full_like(known, np.iinfo(known.dtype).max)
         n, pile, key, K, keys = pile_prog.planes_args(piles, yes, known, val)
         out = np.zeros(len(piles) * K, np.int64)
         held = np.zeros(len(piles), np.uint8)
@@ -163,6 +164,7 @@ PROGRAMS = ["count on time", "add up members", "count by month"]
 
 
 def main(n=4000, size=10, write=True):
+    import workbench
     T = workbench.language()
     rows = workbench.bills(n, seed=9)
     piles = [rows[i:i + size] for i in range(0, n, size)]

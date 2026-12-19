@@ -1,0 +1,6 @@
+id,verdict,means,shape
+reopened,Reopened,We went down this branch and it works; evidence cited,regrown
+try,Worth a try,The reason has weakened; a quick working alternative is built or due on a fork branch,bud
+hunt,Hunt further,"Promising, but the reason isn't understood yet, or the stakes need another family's blind look",question
+partly,"Reopen inside, fence at the edge","Open where only we are affected, closed where strangers, law or people's bodies are",split
+keep-closed,Closed for a good reason,"The branch was cut for physics, integrity or harm; record what breaks and what would have to change",fence

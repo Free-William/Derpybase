@@ -1,0 +1,9 @@
+id,check,why
+PF1,"Every row names a known realm, reason and verdict",The map only works if every branch sits in the shared vocabulary
+PF2,"Every row says how it happened, the constraint then and the constraint now",The context of how a branch was cut is the point of the hunt
+PF3,A reopened or partly row cites evidence,Reopened means we went there; say where
+PF4,"A try, reopened or partly row says what it unlocks","Reopening is for an opportunity, not for irreverence alone"
+PF5,A keep-closed row says what breaks and when to revisit,A fence without a reason is just another habit
+PF6,"No physics, integrity or harm row is reopened or tried","Those are the uranium branches: reopen only by changing the reason, never the verdict alone"
+PF7,"A try, reopened or partly row has a constraint now that differs from the constraint then",Chesterton's fence: reopen only when you can say what changed
+PF8,Ids are unique,Rows point at each other by id

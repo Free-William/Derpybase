@@ -117,14 +117,20 @@ def kind_of(item):
 
 # ---------------------------------------------------------------- fold
 
-def fold(log, many=("where", "evidence")):
+def fold(log, many=("where", "evidence"), state=None):
     """Log rows -> {"decisions": {id: {...}}, "incidents": {id: {...}}}. Pure.
 
     The log's own order is the clock for history: each item keeps _first[attr] and _last[attr] (positions in the log
     where the attribute was first and last written) and _all[attr] (every position), so the checks can ask what was
     on the table at a given row (see upto()). The `at` times are what people read; a row written later with an
-    earlier time is recorded where it was appended and never changes what an earlier row saw."""
-    decisions, incidents = {}, {}
+    earlier time is recorded where it was appended and never changes what an earlier row saw.
+
+    Given the state an earlier fold of the same log returned, it folds only the rows added since (and updates that
+    state in place), so a gate checking a batch row by row stays linear as the log grows."""
+    if state is None:
+        decisions, incidents, start = {}, {}, 0
+    else:
+        decisions, incidents, start = state["decisions"], state["incidents"], state["_n"]
     many = set(many)
 
     def put(d, attr, value, i):
@@ -141,7 +147,8 @@ def fold(log, many=("where", "evidence")):
         else:
             d[attr] = value
 
-    for i, r in enumerate(log):
+    for i in range(start, len(log)):
+        r = log[i]
         item, attr, value, at = r["item"], r["attr"], r["value"], ts(r["at"])
         k = kind_of(item)
         if k in ("decision", "option"):
@@ -155,7 +162,7 @@ def fold(log, many=("where", "evidence")):
         elif k == "incident":
             iid = ITEM_RE[k].match(item).group(1)
             put(incidents.setdefault(iid, {"id": iid, "at": at, "at_i": i, "by": r["by"]}), attr, value, i)
-    return {"decisions": decisions, "incidents": incidents}
+    return {"decisions": decisions, "incidents": incidents, "_n": len(log)}
 
 
 def upto(log, i, strict=False, many=("where", "evidence")):
@@ -295,7 +302,7 @@ def gate(new_rows, log, attrs, people=None, receipts=None):
             if not m or m.group(1) not in state["decisions"]:
                 raise Refused("%s decision: %r is not a recorded fork" % (item, value))
         trial.append(r)
-        state = fold(trial, many)
+        state = fold(trial, many, state)
 
 
 def now():

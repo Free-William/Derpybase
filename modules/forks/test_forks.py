@@ -871,6 +871,14 @@ class BuildTest(unittest.TestCase):
         o = list(csv.DictReader(io.StringIO(w["views/options.csv"])))
         self.assertEqual((d[0]["where"], o[0]["label"], o[0]["decision"]), ("pr:1; pr:2", "A, with comma", "x"))
 
+    def test_incremental_fold_matches_full_fold(self):
+        log = forks.load_log()
+        state = forks.fold(log[:5])
+        for i in range(6, len(log) + 1, 97):
+            state = forks.fold(log[:i], state=state)
+        state = forks.fold(log, state=state)
+        self.assertEqual(state, forks.fold(log))
+
     def test_seed_log_passes_its_own_gate(self):
         attrs, _, _ = forks.load_rules()
         log = forks.load_log()

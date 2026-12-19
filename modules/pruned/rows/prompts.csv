@@ -1,0 +1,11 @@
+id,prompt,why
+Q1,"Who said so, and what were they short of when they said it?","Most layers were set by someone with less time, compute or reach than we have; naming the shortage tells you whether it still binds"
+Q2,"If this were invented today, from scratch, with agents doing the tedious part, would anyone propose it?",Strips inheritance from the question; what survives is necessity
+Q3,"Whose convenience does this serve: the learner's, the teacher's, the vendor's or the work's?",Many best practices serve whoever teaches or sells them
+Q4,What could you say or do before this layer existed that you can't now?,Makes the closed branch concrete instead of invisible
+Q5,"Would breaking this hurt someone, break arithmetic, or orphan a record, or would it only surprise someone?","Surprise is fine and usually means a habit; hurt, broken maths or orphaned records mean a fence"
+Q6,What does everything else point at here?,"Anything others point at (keys, receipts, signatures, history) is a fence until proven otherwise"
+Q7,Which part of this exists because a person couldn't hold more than a few things in mind at once?,Human working memory shaped most notations; agents can carry the bulk while people keep a human-sized view
+Q8,What did the tool of the time do badly that this works around?,Tool-then reasons are the fastest to fall
+Q9,"If nobody can say why the fence is there, what would tell us?","Chesterton's fence: find the reason before pulling it down, and hunt for it instead of guessing"
+Q10,Which of our own rules would we defend only because we wrote them?,Our authority deserves no more respect than anyone else's

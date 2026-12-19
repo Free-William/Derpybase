@@ -19,6 +19,7 @@ group,group,list|program,groups,"{1} put into groups by {2}, earliest group firs
 count each,count_each,groups,groups,how many there are in each group of {1},"count each({a:[x,y]}) -> {a:2}","Size of every group, such as covered days in each month."
 keys of,keys_of,groups,list,"the names of the groups in {1}, earliest first","keys of({a:[x],b:[y]}) -> [a,b]","The months that have at least one day, say."
 is one of,is_one_of,thing|list,yes or no,whether {1} is one of {2},"is one of(2024-02-15, [2024-02-15]) -> yes",Ask if a thing is in a list.
+trim,trim,text,text,{1} with spaces taken off both ends,"trim("" cat "") -> cat",Take spaces off both ends of text.
 is empty,is_empty,text,yes or no,whether {1} is empty,is empty('') -> yes,A blank field.
 is,is_same,thing|thing,yes or no,whether {1} is {2},"is(S, S) -> yes",Two things are the same.
 not,not_,yes or no,yes or no,the opposite of {1},not(yes) -> no,Turn a yes into a no.

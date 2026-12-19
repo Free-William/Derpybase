@@ -57,6 +57,7 @@
 {"input": "smaller of", "output": "the smaller of {1} and {2} | example: smaller of(20, 30) -> 20", "program": "smaller of", "scope": "", "task": "word"}
 {"input": "times", "output": "{1} times {2} | example: times(2, 15) -> 30", "program": "times", "scope": "", "task": "word"}
 {"input": "total of", "output": "all the amounts in {1} added up | example: total of(a:34 b:66) -> 100", "program": "total of", "scope": "", "task": "word"}
+{"input": "trim", "output": "{1} with spaces taken off both ends | example: trim(\" cat \") -> cat", "program": "trim", "scope": "", "task": "word"}
 {"input": "try each", "output": "each way in {1} tried on {2}, judged by {3} | example: try each([fast, careful], box, how good) -> {fast: {result, how it went}, careful: {...}}", "program": "try each", "scope": "", "task": "word"}
 {"input": "unsure as", "output": "unsure, the {1} kind: {2} | example: unsure as(missing, no end day) -> held (missing): no end day", "program": "unsure as", "scope": "", "task": "word"}
 {"input": "values of", "output": "the piles of {1}, in order | example: values of({a:2, b:3}) -> [2, 3]", "program": "values of", "scope": "", "task": "word"}

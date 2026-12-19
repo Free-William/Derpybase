@@ -11,12 +11,13 @@ moved to another hospital,healthcare/gearwell/stays,2,answer,is,going out|@moved
 went on to a nursing home,healthcare/gearwell/stays,1,going out,field,stay|@going out field
 went on to a nursing home,healthcare/gearwell/stays,2,answer,is one of,going out|@nursing home marks
 hospital stays,healthcare/gearwell/stays,1,kept,keep,stays|is a hospital stay
-last covered day,healthcare/gearwell/roster,1,end text,field,it|@end field
-last covered day,healthcare/gearwell/roster,2,open,is one of,end text|@open ends
-last covered day,healthcare/gearwell/roster,3,end day,read date,end text|@date form
-last covered day,healthcare/gearwell/roster,4,cover end,either,open|@window end|end day
-last covered day,healthcare/gearwell/roster,5,death text,field,it|@death field
-last covered day,healthcare/gearwell/roster,6,no death,is empty,death text
-last covered day,healthcare/gearwell/roster,7,death day,read date,death text|@date form
-last covered day,healthcare/gearwell/roster,8,end at death,earlier of,cover end|death day
-last covered day,healthcare/gearwell/roster,9,answer,either,no death|cover end|end at death
+last covered day,healthcare/gearwell/roster,1,end as written,field,it|@end field
+last covered day,healthcare/gearwell/roster,2,end text,trim,end as written
+last covered day,healthcare/gearwell/roster,3,open,is one of,end text|@open ends
+last covered day,healthcare/gearwell/roster,4,end day,read date,end text|@date form
+last covered day,healthcare/gearwell/roster,5,cover end,either,open|@window end|end day
+last covered day,healthcare/gearwell/roster,6,death text,field,it|@death field
+last covered day,healthcare/gearwell/roster,7,no death,is empty,death text
+last covered day,healthcare/gearwell/roster,8,death day,read date,death text|@date form
+last covered day,healthcare/gearwell/roster,9,end at death,earlier of,cover end|death day
+last covered day,healthcare/gearwell/roster,10,answer,either,no death|cover end|end at death

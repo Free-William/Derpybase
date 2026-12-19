@@ -12,15 +12,17 @@ counts as cover,healthcare/east calder/eligibility,2,on hold,is,status|@on hold 
 counts as cover,healthcare/east calder/eligibility,3,answer,not,on hold
 first covered day,calendar,1,start text,field,it|@start field
 first covered day,calendar,2,answer,read date,start text|@date form
-last covered day,calendar,1,end text,field,it|@end field
-last covered day,calendar,2,open,is one of,end text|@open ends
-last covered day,calendar,3,end day,read date,end text|@date form
-last covered day,calendar,4,answer,either,open|@window end|end day
-last covered day,healthcare/heronwood/eligibility,1,end text,field,it|@end field
-last covered day,healthcare/heronwood/eligibility,2,open,is one of,end text|@open ends
-last covered day,healthcare/heronwood/eligibility,3,first day not covered,read date,end text|@date form
-last covered day,healthcare/heronwood/eligibility,4,end day,day before,first day not covered
-last covered day,healthcare/heronwood/eligibility,5,answer,either,open|@window end|end day
+last covered day,calendar,1,end as written,field,it|@end field
+last covered day,calendar,2,end text,trim,end as written
+last covered day,calendar,3,open,is one of,end text|@open ends
+last covered day,calendar,4,end day,read date,end text|@date form
+last covered day,calendar,5,answer,either,open|@window end|end day
+last covered day,healthcare/heronwood/eligibility,1,end as written,field,it|@end field
+last covered day,healthcare/heronwood/eligibility,2,end text,trim,end as written
+last covered day,healthcare/heronwood/eligibility,3,open,is one of,end text|@open ends
+last covered day,healthcare/heronwood/eligibility,4,first day not covered,read date,end text|@date form
+last covered day,healthcare/heronwood/eligibility,5,end day,day before,first day not covered
+last covered day,healthcare/heronwood/eligibility,6,answer,either,open|@window end|end day
 covered days of,calendar,1,first day,first covered day,it
 covered days of,calendar,2,last day,last covered day,it
 covered days of,calendar,3,start,later of,first day|@window start

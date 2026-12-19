@@ -1221,7 +1221,8 @@ def t44_high_shortcuts_for_hearth():
         code = tpl[w]
         for i, n in enumerate(a, 1):
             code = code.replace("{%d}" % i, n)
-        got = eval(code, ns, env)
+        # Comprehensions on Python 3.11 resolve free names in globals.
+        got = eval(code, {**ns, **env})
         want = same[w.replace(" ", "_")][0]
         if got != want:
             bad.append((w, got, want))
@@ -1243,6 +1244,57 @@ def t45_compiled_names_stay_apart():
     ok(cp.number("01") == "1" and cp.number("-007") == "-7" and eval(cp.number("01")) == 1, "01 is written as 1")
 
 
+def t46_open_ends():
+    """Whitespace must not turn a source's open end into a distant date."""
+    import compile as cp
+    errors = []
+    for source, field, start, token, ordinary, invalid in (
+            ("bluebonnet", "span_end", "6/29/25", "9999-12-31", "6/29/25", "02/29/2025"),
+            ("east calder", "span_end", "06/29/2025", "12/31/2099", "06/29/2025", "02/29/2025"),
+            ("heronwood", "span_end_exclusive", "2025-06-29", "9999-12-31", "2025-06-30", "2025-02-29")):
+        scope = "healthcare/" + source + "/eligibility"
+        first, last = D(2025, 6, 29), D(2025, 6, 30)
+        db = sqlite3.connect(":memory:")
+        try:
+            db.execute("CREATE TABLE spans (%s TEXT)" % field)
+            db.executemany("INSERT INTO spans VALUES (?)", [(" \t" + token + "\r\n",), ("  ",), (None,)])
+            sql = cp.to_sql(T, "last covered day", scope, "spans")
+            blank = last.isoformat() if source == "bluebonnet" else None
+            ok(db.execute(sql + " ORDER BY rowid").fetchall() == [(last.isoformat(),), (blank,), (None,)],
+               "SQLite distinguishes padded open ends, blanks and NULL for " + source)
+        finally:
+            db.close()
+        for program in ("last covered day", "covered days of"):
+            for engine, run in (("rows", lambda row: lang.run(T, program, scope, {"it": row})),
+                                ("python", cp.load_python(T, program, scope))):
+                for raw, expected in ((token, last), (ordinary, first), (invalid, ValueError),
+                                      ("", last if source == "bluebonnet" else ValueError), (None, KeyError)):
+                    for pad in (("",) if raw is None else ("", " ", "\t")):
+                        row = {"span_start": start}
+                        if raw is not None:
+                            row[field] = pad + raw + pad
+                        try:
+                            result = run(row)
+                            if program == "covered days of":
+                                result = sorted(result)
+                        except (KeyError, ValueError) as exc:
+                            result = type(exc)
+                        want = expected
+                        if program == "covered days of" and isinstance(expected, D):
+                            want = [first, last] if expected == last else [first]
+                        if result != want:
+                            errors.append((source, program, engine, row, result, want))
+    ok(not errors, "source open ends and missing fields (%d failures) %s" % (len(errors), errors[:2]))
+    scope = "healthcare/gearwell/roster"
+    roster = lang.Language(packs=["healthcare"])
+    program = "last covered day"
+    for engine, run in (("rows", lambda row: lang.run(roster, program, scope, {"it": row})),
+                        ("python", cp.load_python(roster, program, scope))):
+        for death, want in (("", D(2026, 11, 30)), ("2025-06-29", D(2025, 6, 29))):
+            ok(run({"eligibility_end": " 9999-12-31\t", "death_date": death}) == want,
+               "%s Gearwell open end with death date %r" % (engine, death))
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
@@ -1250,7 +1302,7 @@ if __name__ == "__main__":
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t40_derpish_as_bits):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t46_open_ends, t40_derpish_as_bits):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

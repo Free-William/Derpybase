@@ -1228,6 +1228,35 @@ def t44_high_shortcuts_for_hearth():
     ok(not bad, "the Python template for each says the same (%s)" % bad)
 
 
+def t_pile_inputs():
+    """Loop variables in a target row must leave same-named program inputs visible."""
+    import compile as cp
+    table = lang.Language()
+    cases = [
+        ("values of", {"k": {"b": 6, "a": 10}}, [10, 6]),
+        ("divide each", {"amounts": {"a": 10}, "k": {"a": 4}}, {"a": 2.5}),
+        ("divide each", {"amounts": {"a": 10}, "v": {"a": 4}}, {"a": 2.5}),
+    ]
+    for word, inputs, expected in cases:
+        key = "check piles", "tables"
+        takes = "|".join(inputs)
+        table.programs[key] = dict(program=key[0], scope=key[1], takes=takes, gives="result",
+                                   says=word + " {1}" + (" by {2}" if len(inputs) == 2 else ""),
+                                   about=word, source="C55")
+        table.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="result", word=word, args=takes)]
+        want = lang.run(table, *key, inputs)
+        got = cp.load_python(table, *key)(**inputs)
+        ok(got == want == expected, "%s keeps input %s visible" % (word, takes))
+
+    # Exercise the callable template directly, as in the try_each operator test.
+    def identity(x):
+        return x
+
+    expr = cp.fill(cp.templates(table, "python")["try each"], ["ways", "o", "judge"])
+    tried = eval(expr, dict(ways=[identity], o=7, judge=identity, Held=lang.Held))
+    ok(tried == {identity: {"result": 7, "how it went": 7}}, "try each passes input o to the option")
+
+
 def t45_compiled_names_stay_apart():
     """C55 (Codex on DERPY, 2026-12-19): two step names that read alike in Python became one function, so compiled
     code answered 22 or 24 where the interpreter said 23; and the number 01 was a SyntaxError in Python."""
@@ -1332,7 +1361,7 @@ if __name__ == "__main__":
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t40_derpish_as_bits):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_pile_inputs, t40_derpish_as_bits):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

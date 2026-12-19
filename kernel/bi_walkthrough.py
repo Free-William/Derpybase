@@ -215,6 +215,12 @@ def zip3_hex_svg(rows, stats, geo, title="PMPM by ZIP3 (CMS <11 suppressed)"):
     return "\n".join(out)
 
 
+def _svg_uri(svg):
+    """A whole SVG's markup for a data URI. Only '%' and '#' are encoded. bi_flex.esc is for text INSIDE an SVG: used on
+    the whole picture it turns every tag into text, and Power BI Desktop shows a blank image."""
+    return svg.replace("%", "%25").replace("#", "%23").replace("\n", "")
+
+
 def zip3_dax_svg_measure(rows, stats, geo):
     """Compact DAX ImageUrl measure drawing the governed ZIP3 hex map in plain Power BI.
 
@@ -222,7 +228,7 @@ def zip3_dax_svg_measure(rows, stats, geo):
     so filtering by state or ZIP3 highlights cleanly while grand totals remain withheld.
     """
     svg_raw = zip3_hex_svg(rows, stats, geo)
-    uri = "data:image/svg+xml;utf8," + bi_flex.esc(svg_raw).replace("\n", "")
+    uri = "data:image/svg+xml;utf8," + _svg_uri(svg_raw)
     # Split string literal cleanly if needed; keep well under Power BI's 32,766 char ImageUrl display limit
     assert len(uri) < 32766, "ZIP3 SVG URI exceeded Power BI 32,766 char limit: %d" % len(uri)
     return '"%s"' % uri.replace('"', '""'), len(uri)
@@ -426,7 +432,7 @@ def build_walkthrough(out_dir):
     zip_dax, zip_uri_len = zip3_dax_svg_measure(zip_rows, zip_stats, geo)
     runout_rows, cutoffs = build_two_clock_runout(model)
     tc_svg = two_clock_svg(runout_rows, "CUT-2025-H1")
-    tc_uri = "data:image/svg+xml;utf8," + bi_flex.esc(tc_svg).replace("\n", "")
+    tc_uri = "data:image/svg+xml;utf8," + _svg_uri(tc_svg)
     assert len(tc_uri) < 32766, "Two-clock SVG URI exceeded Power BI 32,766 char limit"
 
     # 2. Power BI Plain Level-Up (.pbip 4 pages + model.bim + Flex SVG + ZIP3 SVG + Two-Clock SVG)

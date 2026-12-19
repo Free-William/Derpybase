@@ -1978,6 +1978,14 @@ def to_twb(ir, target=None, sheets=None, flavor="modern", dashboards=None):
         ET.SubElement(w, "simple-id", {"uuid": "{%s}" % _uid("win", ir["name"], s["name"]).upper()})
     for j, d in enumerate(dashboards or ()):
         w = ET.SubElement(win, "window", dict({"class": "dashboard", "name": d["name"]}, **({"maximized": "true"} if j == 0 else {})))
+        # Tableau Desktop 2026.3 refuses a dashboard window that goes straight to its simple-id ("not allowed for content
+        # model"): it wants viewpoints, active and device-preview first, as Tableau's own sample workbooks have.
+        views = ET.SubElement(w, "viewpoints")
+        for sname in d.get("sheets") or []:
+            ET.SubElement(ET.SubElement(views, "viewpoint", {"name": sname}), "zoom", {"type": "entire-view"})
+        ET.SubElement(w, "active", {"id": "-1"})
+        ET.SubElement(ET.SubElement(w, "device-preview"), "device",
+                      {"is-portrait": "true", "name": "Generic Phone", "type": "Phone"})
         ET.SubElement(w, "simple-id", {"uuid": "{%s}" % _uid("windb", ir["name"], d["name"]).upper()})
     return _xml_text(wb)
 

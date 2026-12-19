@@ -1,0 +1,14 @@
+check,tool_version,result,note
+Tableau: multi-fact workbook opens,Tableau Desktop 2026.3 (20263.26.1120.1648),failed,Refused as built: a dashboard window held only a simple-id. Builder fixed on this branch. 01
+Tableau: multi-fact EXCLUDE calcs are valid,Tableau Desktop 2026.3 (20263.26.1120.1648),failed,"With the window fixed on a test copy it opens, but V01, V02, V04 (guard) and V10 end in 'Logical Query missing field'. Swapping every EXCLUDE calc for a plain ratio fails the same way, so EXCLUDE is not the cause; whether EXCLUDE itself is valid is still unknown. 02"
+Tableau: multi-fact marks look right,Tableau Desktop 2026.3 (20263.26.1120.1648),failed,"Tableau files fields under the wrong tables (Claim status under Member, Sex under Plan). Held Chains draws but shows 4 for every payer; the data has BB 1, EC 1, HW 2. Putting the objects in collection order did not help. Cause not found. 03"
+Tableau: Two-clock runout opens and draws,Tableau Desktop 2026.3 (20263.26.1120.1648),failed,"Refused as built, same window cause. The patched copy opens and both sheets draw; the three months compared match the packaged data. 04, 05"
+Tableau: ZIP3 hex map opens and draws,Tableau Desktop 2026.3 (20263.26.1120.1648),passed,354 marks for 354 rows. Suppressed rows carry no values in the packaged file. 06
+Tableau: native sheets workbook opens and draws,Tableau Desktop 2026.3 (20263.26.1120.1648),passed,"All 10 sheets draw. Paid total 703,417 and the per-payer bars match the packaged rows. 07"
+Power BI: project opens,Power BI Desktop 2.160.1151.0,passed,"Opens with no error, empty until one refresh; then all four pages load. Total paid 703,417.07. 08"
+Power BI: Calendar is marked as a date table on Month start,Power BI Desktop 2.160.1151.0,passed,"The dialog shows it on, with Month start chosen. 12"
+Power BI: V03 hex map picture,Power BI Desktop 2.160.1151.0,failed,"Blank as built: the whole SVG was escaped as text. Builder fixed on this branch; the decoded copy draws. 09, 13"
+Power BI: V06 cost flow picture,Power BI Desktop 2.160.1151.0,passed,"Draws, with the latest mature month chosen. 10"
+Power BI: V09 two-clock picture,Power BI Desktop 2.160.1151.0,failed,"Blank as built, same cause as V03. The decoded copy draws. 11, 14"
+Power BI: custom visual (pbiviz),pbiviz not installed,not run,Needs install: nothing new was installed on this PC.
+Tableau: extension (.trex),Tableau Desktop 2026.3 (20263.26.1120.1648),not run,Needs a local web server for the extension; not set up in this run.

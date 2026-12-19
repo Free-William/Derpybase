@@ -5,10 +5,12 @@
 import csv
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
 import unittest
+import urllib.parse
 import xml.etree.ElementTree as ET
 import zipfile
 
@@ -127,6 +129,33 @@ class WalkthroughTests(unittest.TestCase):
         cap = json.load(open(os.path.join(self.out, "powerbi_plugin", "capabilities-states-levelup.json"), encoding="utf-8"))
         marks = {e["value"] for e in cap["objects"]["view"]["properties"]["mark"]["type"]["enumeration"]}
         self.assertTrue({"map", "crosstab", "lollipop", "bump", "rose"} <= marks)
+
+    def test_power_bi_pictures_decode_to_svg(self):
+        """Power BI Desktop drew blank images when the whole SVG was escaped as text (checked on screen 2026-12-18)."""
+        seen = 0
+        for dirpath, _, files in os.walk(self.out):
+            for fn in files:
+                if not fn.endswith(".tmdl"):
+                    continue
+                with open(os.path.join(dirpath, fn), encoding="utf-8") as f:
+                    for m in re.finditer(r'= "data:image/svg\+xml;utf8,((?:[^"\n]|"")*)"', f.read()):
+                        ET.fromstring(urllib.parse.unquote(m.group(1).replace('""', '"')))
+                        seen += 1
+        self.assertGreaterEqual(seen, 2)
+
+    def test_tableau_dashboard_windows_have_what_desktop_needs(self):
+        """Tableau Desktop 2026.3 refused workbooks whose dashboard window held only a simple-id."""
+        seen = 0
+        for dirpath, _, files in os.walk(self.out):
+            for fn in files:
+                if fn.endswith(".twbx"):
+                    with zipfile.ZipFile(os.path.join(dirpath, fn)) as z:
+                        root = ET.fromstring(z.read([n for n in z.namelist() if n.endswith(".twb")][0]))
+                    for w in root.iter("window"):
+                        if w.get("class") == "dashboard":
+                            self.assertEqual([c.tag for c in w], ["viewpoints", "active", "device-preview", "simple-id"], fn)
+                            seen += 1
+        self.assertGreaterEqual(seen, 3)
 
     def test_all_exported_svgs_are_well_formed_xml(self):
         svg_dir = os.path.join(self.out, "svgs")

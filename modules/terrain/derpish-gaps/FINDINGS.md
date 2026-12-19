@@ -64,3 +64,23 @@ steps and restates the ask), judge (marks each point kept or lost). `gaps.py` bu
 Other families run the same legs blind (bus cloud.000214: Codex, Gemini, ChatGPT, BEAST locals), plus a non-Claude
 re-judge of this round. Then a round 2 after the Derpish thread lands any of G1-G12, with the same sealed asks,
 to see which losses close.
+
+## Round 2: same sealed asks on PR 611's words (7013f93, 89 words)
+
+Same legs and readers as round 1: Haiku forward, Sonnet back, Haiku judge. **65 of 89 kept (73%, up from 33%), 9
+silent (down from 11).** The train bar is 85% and 2 silent, so it isn't met yet. Points lost now:
+- **Deadline vs trigger.** "by Friday noon" was written as `when("Friday noon"; ...)`, so a deadline read as a
+  start time (silent). This needs a deadline word, `by`.
+- **Purpose.** 3 of 3 "why" points were lost: the audit purpose, the misread dice, the summary. Nothing carries a
+  reason. This needs `because` / `so that` (a why column on act rows).
+- **Order and gates across acts.** "Publish waits for Priya's check" and "build, then review, then merge" were lost
+  silently. `then` and `wait for` exist, but Haiku didn't chain the acts with them, and "Codex builds" had no act
+  (it wrote "no build word" where `hand to(Codex; build the fix)` would do). Worked examples in the word list
+  would help, since the prompt shows only each word's says line.
+- **once vs put together.** For dedupe Haiku picked `put together`, whose says line also says "each one only once",
+  and the reader lost the dedupe.
+- **unsure as misused.** The kind slot got a topic, and disagree / cannot judge weren't found for "keep both" and
+  "open question" (2 silent). A check that the first slot is a kind, plus phrasings like "open question" -> cannot
+  judge, would catch these.
+- Loop "until the end" and the music words: `until` (bounded by an event) is a High candidate, and the music
+  words belong to the music Dialect pack.

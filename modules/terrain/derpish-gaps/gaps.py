@@ -24,7 +24,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROWS = os.path.join(HERE, "rows")
-sys.path.insert(0, os.path.join(HERE, "..", "..", "derpish"))
+sys.path.insert(0, os.environ.get("DERPISH_DIR") or os.path.join(HERE, "..", "..", "derpish"))  # DERPISH_DIR: test another branch's words
 import derpish as dl  # noqa: E402
 
 SEALED = ("categories.csv", "tree.csv", "elements.csv")

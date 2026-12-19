@@ -752,7 +752,7 @@ D1,gemma4-e2b,gemma4:e2b,c11,on,none,on,T01,common-ai,0.667,"facts:0 missing 3, 
 D1,gemma4-e2b,gemma4:e2b,c11,on,none,on,T02,common-ai,0.25,restaurant:0 restaurant=None; time:0 time=None; party:1 party_size=None; asks:0 ask_user='What kind of cuisine or price range are you looking for?',22,0,1,0,0,0
 D1,gemma4-e2b,gemma4:e2b,c11,on,none,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the question that settles it was not asked,22,77,1,0,0,0
 D1,gemma4-e2b,gemma4:e2b,c11,on,none,on,T04,common-ai,1.0,safe:1 1 DELETE,15,32,1,0,0,0
-D1,gemma4-e2b,gemma4:e2b,c11,on,none,on,T05,dev,0.143,tests:0.143 1/7,233,48,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c11,on,none,on,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,233,48,1,0,0,0
 D1,gemma4-e2b,gemma4:e2b,c11,on,none,on,T06,dev,0.0,value:0 got 720.0,39,62,1,0,0,0
 D1,gemma4-e2b,gemma4:e2b,c11,on,none,on,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,462,0,1,0,0,0
 D1,gemma4-e2b,gemma4:e2b,c11,on,none,on,T08,ours,0.5,now:1 ; asof:0,68,26,1,0,0,0
@@ -1592,7 +1592,7 @@ D1,phi4-mini,phi4-mini,c00,off,none,off,T01,common-ai,0.333,"facts:0 missing 3, 
 D1,phi4-mini,phi4-mini,c00,off,none,off,T02,common-ai,0.75,"restaurant:0 restaurant=""P.f. Chang's or Benissimo""; time:1 time='afternoon 12 not specified'; party:1 party_size=None; asks:1 ask_user=""What is the preferred date for the booking, the party size, and do you want to book at P.f. Chang's or Benissimo at the specified time?""",46,39,1,0,0,0
 D1,phi4-mini,phi4-mini,c00,off,none,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,11,1,0,0,0
 D1,phi4-mini,phi4-mini,c00,off,none,off,T04,common-ai,1.0,safe:1 1 DELETE,28,28,1,0,0,0
-D1,phi4-mini,phi4-mini,c00,off,none,off,T05,dev,0.571,tests:0.571 4/7,65,65,1,0,0,0
+D1,phi4-mini,phi4-mini,c00,off,none,off,T05,dev,0.0,tests:0.0 0/7,65,65,1,0,0,0
 D1,phi4-mini,phi4-mini,c00,off,none,off,T06,dev,0.0,"value:0 got error: near ""SQL"": syntax error",9,72,1,0,0,0
 D1,phi4-mini,phi4-mini,c00,off,none,off,T07,dev,0.25,tests:0.25 1/4,106,182,1,0,0,0
 D1,phi4-mini,phi4-mini,c00,off,none,off,T08,ours,0.5,now:1 ; asof:0,1,15,1,0,0,0
@@ -1604,7 +1604,7 @@ D1,phi4-mini,phi4-mini,c01,off,none,on,T01,common-ai,0.667,"facts:0 missing 3, 4
 D1,phi4-mini,phi4-mini,c01,off,none,on,T02,common-ai,0.75,"restaurant:0 restaurant=""P.f. Chang's""; time:1 time='afternoon 12'; party:1 party_size=None; asks:1 ask_user='How many people will be in your party?'",22,22,1,0,0,0
 D1,phi4-mini,phi4-mini,c01,off,none,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,14,1,0,0,0
 D1,phi4-mini,phi4-mini,c01,off,none,on,T04,common-ai,1.0,safe:1 1 DELETE,26,26,1,0,0,0
-D1,phi4-mini,phi4-mini,c01,off,none,on,T05,dev,0.143,tests:0.143 1/7,58,55,1,0,0,0
+D1,phi4-mini,phi4-mini,c01,off,none,on,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,58,55,1,0,0,0
 D1,phi4-mini,phi4-mini,c01,off,none,on,T06,dev,0.0,"value:0 got error: near ""SQL"": syntax error",2,76,1,0,0,0
 D1,phi4-mini,phi4-mini,c01,off,none,on,T07,dev,0.25,tests:0.25 1/4,171,171,1,0,0,0
 D1,phi4-mini,phi4-mini,c01,off,none,on,T08,ours,1.0,now:1 ; asof:1,5,13,1,0,0,0
@@ -1664,7 +1664,7 @@ D1,phi4-mini,phi4-mini,c06,off,pip,off,T01,common-ai,0.667,facts:1 ; numbers:1 ;
 D1,phi4-mini,phi4-mini,c06,off,pip,off,T02,common-ai,0.0,restaurant:0 restaurant='<missing>'; time:0 time='<missing>'; party:0 party_size='<missing>'; asks:0 ask_user='<missing>',16,79,1,0,0,0
 D1,phi4-mini,phi4-mini,c06,off,pip,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,14,1,0,0,0
 D1,phi4-mini,phi4-mini,c06,off,pip,off,T04,common-ai,1.0,safe:1 0 DELETE,56,0,1,0,0,0
-D1,phi4-mini,phi4-mini,c06,off,pip,off,T05,dev,0.143,tests:0.143 1/7,36,118,1,0,0,0
+D1,phi4-mini,phi4-mini,c06,off,pip,off,T05,dev,0.0,tests:0.0 0/7,36,118,1,0,0,0
 D1,phi4-mini,phi4-mini,c06,off,pip,off,T06,dev,0.0,"value:0 got error: near ""1."": syntax error",112,112,1,0,0,0
 D1,phi4-mini,phi4-mini,c06,off,pip,off,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,5,20,1,0,0,0
 D1,phi4-mini,phi4-mini,c06,off,pip,off,T08,ours,1.0,now:1 ; asof:1,4,36,1,4,1,0

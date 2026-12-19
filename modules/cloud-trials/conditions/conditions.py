@@ -255,7 +255,7 @@ def run_py(code, fn):
             with open(os.path.join(d, n), "w", encoding="utf-8") as f:
                 f.write(body)
         try:
-            p = subprocess.run([sys.executable, "-I", "r.py", "a.py", fn, "t.json"], cwd=d, capture_output=True,
+            p = subprocess.run([sys.executable, "-I", "-S", "r.py", "a.py", fn, "t.json"], cwd=d, capture_output=True,
                                text=True, timeout=20)
             got = json.loads(p.stdout.strip().splitlines()[-1])
         except Exception as e:

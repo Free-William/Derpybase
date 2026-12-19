@@ -1,0 +1,73 @@
+id,ask,expect,author,licence
+da001,How many are in each of these boxes?,count each,codex-derpy,CC0-1.0
+da002,Give me a headcount for each of the teams I've already made.,count each,codex-derpy,CC0-1.0
+da003,Count the cards in each stack.,count each,codex-derpy,CC0-1.0
+da004,I've sorted the mail already. How many in each pile?,count each,codex-derpy,CC0-1.0
+da005,How many letters came from each town?,count by,codex-derpy,CC0-1.0
+da006,Break the bookings down by weekday and give me the counts.,count by,codex-derpy,CC0-1.0
+da007,Tally these pets by species.,count by,codex-derpy,CC0-1.0
+da008,How many rides did each driver give?,count by,codex-derpy,CC0-1.0
+da009,"Split the 43 snacks among classes in proportion to class size, handing out leftovers in order.",share out,codex-derpy,CC0-1.0
+da010,"Give bigger teams their fair share of these tickets by headcount, extras in team order.",share out,codex-derpy,CC0-1.0
+da011,Divide these coins by how many people each house has and pass spare ones down the list.,share out,codex-derpy,CC0-1.0
+da012,Apportion the seats according to membership with leftover seats going in order.,share out,codex-derpy,CC0-1.0
+da013,The rules say give the entire pot to the first team.,first group,codex-derpy,CC0-1.0
+da014,Roll all the balances into the first bucket as agreed.,first group,codex-derpy,CC0-1.0
+da015,By our house rule the opening group gets everyone's points.,first group,codex-derpy,CC0-1.0
+da016,Put the whole allowance in the first envelope per instructions.,first group,codex-derpy,CC0-1.0
+da017,Our rule gives the final team the whole pot.,last group,codex-derpy,CC0-1.0
+da018,Move everyone's credits to the last group as the rules say.,last group,codex-derpy,CC0-1.0
+da019,The closing class gets all the supplies under our agreement.,last group,codex-derpy,CC0-1.0
+da020,Pool everything in the last basket per the instructions.,last group,codex-derpy,CC0-1.0
+da021,What do all those piles add up to together?,total of,codex-derpy,CC0-1.0
+da022,Give me one grand total for the whole lot.,total of,codex-derpy,CC0-1.0
+da023,Combine the branch totals into a single figure.,total of,codex-derpy,CC0-1.0
+da024,How much have we raised across all teams?,total of,codex-derpy,CC0-1.0
+da025,How much did we raise per team?,add up each,codex-derpy,CC0-1.0
+da026,Sum the receipts in each envelope.,add up each,codex-derpy,CC0-1.0
+da027,Give me a separate bill total for each table.,add up each,codex-derpy,CC0-1.0
+da028,What's the combined weight in each crate?,add up each,codex-derpy,CC0-1.0
+da029,"Divide each team's points by its own games played, flagging teams with no games.",divide each,codex-derpy,CC0-1.0
+da030,For each store divide sales by matching hours worked and hold any with zero hours.,divide each,codex-derpy,CC0-1.0
+da031,"Match each bus to its capacity and divide passengers by capacity, setting aside zeros in capacity.",divide each,codex-derpy,CC0-1.0
+da032,Divide each pile's weight by its item count and flag empty piles.,divide each,codex-derpy,CC0-1.0
+da033,Which of these notes was written most recently?,newest of,codex-derpy,CC0-1.0
+da034,Find the latest dated letter.,newest of,codex-derpy,CC0-1.0
+da035,Pick the most recent release by version number.,newest of,codex-derpy,CC0-1.0
+da036,Which picture has the newest date on it?,newest of,codex-derpy,CC0-1.0
+da037,Which of these notes was written earliest?,oldest of,codex-derpy,CC0-1.0
+da038,Find the earliest dated letter.,oldest of,codex-derpy,CC0-1.0
+da039,Pick the oldest release by version number.,oldest of,codex-derpy,CC0-1.0
+da040,Which picture was taken longest ago?,oldest of,codex-derpy,CC0-1.0
+da041,How many guests said yes?,count where,codex-derpy,CC0-1.0
+da042,Count the bikes that need repairs.,count where,codex-derpy,CC0-1.0
+da043,How many of these boxes weigh over ten pounds?,count where,codex-derpy,CC0-1.0
+da044,What's the number of late returns?,count where,codex-derpy,CC0-1.0
+da045,Has anyone said yes yet?,any where,codex-derpy,CC0-1.0
+da046,Is there even one bike that needs repairs?,any where,codex-derpy,CC0-1.0
+da047,Do any boxes weigh more than ten pounds?,any where,codex-derpy,CC0-1.0
+da048,Was anything returned late?,any where,codex-derpy,CC0-1.0
+da049,Has everyone said yes?,every where,codex-derpy,CC0-1.0
+da050,Does every bike need repairs?,every where,codex-derpy,CC0-1.0
+da051,Are all the boxes over ten pounds?,every where,codex-derpy,CC0-1.0
+da052,Was everything returned late?,every where,codex-derpy,CC0-1.0
+da053,What percentage of guests said yes?,share where,codex-derpy,CC0-1.0
+da054,What fraction of the bikes need repairs?,share where,codex-derpy,CC0-1.0
+da055,What portion of the boxes weigh over ten pounds?,share where,codex-derpy,CC0-1.0
+da056,What share of returns were late?,share where,codex-derpy,CC0-1.0
+da057,What's the arithmetic mean of these weights?,average of,codex-derpy,CC0-1.0
+da058,How much did we spend per trip on average?,average of,codex-derpy,CC0-1.0
+da059,Add the scores and divide by the number of scores.,average of,codex-derpy,CC0-1.0
+da060,What's the average length of a visit?,average of,codex-derpy,CC0-1.0
+da061,"How many individual visitors came, ignoring repeat visits?",count different,codex-derpy,CC0-1.0
+da062,How many distinct towns appear here?,count different,codex-derpy,CC0-1.0
+da063,Count the different colors we used.,count different,codex-derpy,CC0-1.0
+da064,How many names if you only count each name once?,count different,codex-derpy,CC0-1.0
+da065,Show me the middle weight after sorting.,none,codex-derpy,CC0-1.0
+da066,Which town sent the most letters?,none,codex-derpy,CC0-1.0
+da067,List the names of late guests.,none,codex-derpy,CC0-1.0
+da068,Put these dates in order.,none,codex-derpy,CC0-1.0
+da069,What's the gap between the two scores?,none,codex-derpy,CC0-1.0
+da070,Which bike cost the least?,none,codex-derpy,CC0-1.0
+da071,Who came in second?,none,codex-derpy,CC0-1.0
+da072,Make me a copy of this list.,none,codex-derpy,CC0-1.0

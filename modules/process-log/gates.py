@@ -130,6 +130,9 @@ def render(p, short_rules=False):
             "carry": "Carry card: hold only this while you work",
             "finish": "Finish gate: check all of this before you call it done"}[p["gate"]]
     out = ["# %s (%s)" % (head, ", ".join(sorted(p["situations"])) or "any"), ""]
+    if p["gate"] != "carry":
+        out += ["Apply an item only where it fits this task; skip the rest with a few words why (\"n/a: no code "
+                "touched\"). A short post or a yes/no answer needs a glance, not a tree.", ""]
     if p["items"]:
         for g in p["items"]:
             out.append("- [%s %s%s] %s" % (g["id"], g["kind"], ", blocks" if g["blocks"] == "yes" else "", g["item"]))
@@ -232,7 +235,9 @@ def has_receipt(st, path=None):
 
 
 def run_gate(gate, task="", for_ids=(), do_run=False, out=sys.stdout):
-    files = changed_files()
+    # Nothing is touched yet at the start of a task, so a task in words decides the begin gate alone; an old
+    # branch's diff would drag in situations the task doesn't have (round 3 of the A/B caught exactly that).
+    files = changed_files() if (gate == "finish" or not task.strip()) else []
     live = live_situations(for_ids, task, files)
     p = plan(gate, live)
     out.write(render(p))

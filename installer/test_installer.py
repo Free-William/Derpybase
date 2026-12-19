@@ -1347,7 +1347,8 @@ class Link(unittest.TestCase):
         with mock.patch.object(self.c, "system", return_value="linux"), mock.patch.object(self.c.shutil, "which", return_value="/usr/bin/crontab"):
             line = self.c.schedule(home, dry=True)[1]
         run = line.split(" >/dev/null")[0].split(" ", 5)[5].replace("\\%", "%")
-        self.assertEqual(shlex.split(run), self.c._task_command(home))
+        # the interpreter word may differ on a Windows runner (pythonw.exe there); the home-bearing words must match
+        self.assertEqual(shlex.split(run)[1:], self.c._task_command(home)[1:])
 
     def test_the_task_runs_the_installed_copy(self):
         # an agent's worktree must not take over the task: the installed app wins when it's there

@@ -1,0 +1,7 @@
+source,grain,robot_key,reach,says
+mm,robot x month,robot,,"The 834 roster: one row a robot is enrolled in a month (member-month, MM)"
+claims,claim event,robot,,"Claims as they arrive: originals, voids and replacements that net out; service day and paid day"
+cap,robot x coverage month x payment,robot,,"The state's 820 capitation: paid a month after coverage, with retro takebacks months later"
+payments,check,,claims on claim,"Cash out by check against a claim id; no robot on the check, and 1% carry no claim id at all"
+ledger,account x period,,,"The general ledger: accruals and reserves by account and month; no robot key at all"
+tall,robot x attribute x time span,entity,,"The hybrid Derpy table: county, dual status, chronic flags (packed bits) as time-valid rows with approval and holds"

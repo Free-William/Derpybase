@@ -1,0 +1,504 @@
+[
+ {
+  "steps": [
+   {
+    "question": "Q1 PMPM by county and month",
+    "how": "asof",
+    "first_ms": 106.9,
+    "warm_ms": 53.8,
+    "rows_out": 5372,
+    "same_answer": null
+   },
+   {
+    "question": "Q1 PMPM by county and month",
+    "how": "snapshot",
+    "first_ms": 115.7,
+    "warm_ms": 82.9,
+    "rows_out": 5372,
+    "same_answer": true
+   },
+   {
+    "question": "Q1 PMPM by county and month",
+    "how": "folded",
+    "first_ms": 61.8,
+    "warm_ms": 12.2,
+    "rows_out": 5372,
+    "same_answer": true
+   },
+   {
+    "question": "Q1 PMPM by county and month",
+    "how": "rolled",
+    "first_ms": 46.4,
+    "warm_ms": 12.2,
+    "rows_out": 5372,
+    "same_answer": true
+   },
+   {
+    "question": "Q1 PMPM by county and month",
+    "how": "best",
+    "first_ms": 55.4,
+    "warm_ms": 12,
+    "rows_out": 5372,
+    "same_answer": true
+   },
+   {
+    "question": "Q2 medical loss ratio by month: accrual vs cash",
+    "how": "asof",
+    "first_ms": 18.7,
+    "warm_ms": 14.2,
+    "rows_out": 70,
+    "same_answer": null
+   },
+   {
+    "question": "Q2 medical loss ratio by month: accrual vs cash",
+    "how": "snapshot",
+    "first_ms": 15.6,
+    "warm_ms": 14.8,
+    "rows_out": 70,
+    "same_answer": true
+   },
+   {
+    "question": "Q2 medical loss ratio by month: accrual vs cash",
+    "how": "folded",
+    "note": "refused: the folded member-month table carries none of this question's measures or dimensions"
+   },
+   {
+    "question": "Q2 medical loss ratio by month: accrual vs cash",
+    "how": "rolled",
+    "first_ms": 12.4,
+    "warm_ms": 8.3,
+    "rows_out": 70,
+    "same_answer": true
+   },
+   {
+    "question": "Q2 medical loss ratio by month: accrual vs cash",
+    "how": "best",
+    "first_ms": 9.5,
+    "warm_ms": 7.9,
+    "rows_out": 70,
+    "same_answer": true
+   },
+   {
+    "question": "Q3 share of enrolled robots with a claim by rate cell and year",
+    "how": "asof",
+    "first_ms": 60.1,
+    "warm_ms": 55.8,
+    "rows_out": 15,
+    "same_answer": null
+   },
+   {
+    "question": "Q3 share of enrolled robots with a claim by rate cell and year",
+    "how": "snapshot",
+    "first_ms": 59.1,
+    "warm_ms": 53.9,
+    "rows_out": 15,
+    "same_answer": true
+   },
+   {
+    "question": "Q3 share of enrolled robots with a claim by rate cell and year",
+    "how": "folded",
+    "first_ms": 18.8,
+    "warm_ms": 16.6,
+    "rows_out": 15,
+    "same_answer": true
+   },
+   {
+    "question": "Q3 share of enrolled robots with a claim by rate cell and year",
+    "how": "rolled",
+    "first_ms": 55.6,
+    "warm_ms": 53.1,
+    "rows_out": 15,
+    "same_answer": true
+   },
+   {
+    "question": "Q3 share of enrolled robots with a claim by rate cell and year",
+    "how": "best",
+    "first_ms": 19.2,
+    "warm_ms": 16.8,
+    "rows_out": 15,
+    "same_answer": true
+   },
+   {
+    "question": "Q4 books vs feeds by month",
+    "how": "asof",
+    "first_ms": 11.9,
+    "warm_ms": 8.8,
+    "rows_out": 60,
+    "same_answer": null
+   },
+   {
+    "question": "Q4 books vs feeds by month",
+    "how": "snapshot",
+    "first_ms": 13.1,
+    "warm_ms": 9.6,
+    "rows_out": 60,
+    "same_answer": true
+   },
+   {
+    "question": "Q4 books vs feeds by month",
+    "how": "folded",
+    "note": "refused: the folded member-month table carries none of this question's measures or dimensions"
+   },
+   {
+    "question": "Q4 books vs feeds by month",
+    "how": "rolled",
+    "first_ms": 7,
+    "warm_ms": 5.4,
+    "rows_out": 60,
+    "same_answer": true
+   },
+   {
+    "question": "Q4 books vs feeds by month",
+    "how": "best",
+    "first_ms": 8,
+    "warm_ms": 6,
+    "rows_out": 60,
+    "same_answer": true
+   },
+   {
+    "question": "Q5 PMPM for duals with heart failure",
+    "how": "asof",
+    "first_ms": 91.7,
+    "warm_ms": 71.7,
+    "rows_out": 240,
+    "same_answer": null
+   },
+   {
+    "question": "Q5 PMPM for duals with heart failure",
+    "how": "snapshot",
+    "first_ms": 89.4,
+    "warm_ms": 85.2,
+    "rows_out": 240,
+    "same_answer": true
+   },
+   {
+    "question": "Q5 PMPM for duals with heart failure",
+    "how": "folded",
+    "first_ms": 19.2,
+    "warm_ms": 14.8,
+    "rows_out": 240,
+    "same_answer": true
+   },
+   {
+    "question": "Q5 PMPM for duals with heart failure",
+    "how": "rolled",
+    "first_ms": 19.8,
+    "warm_ms": 17,
+    "rows_out": 240,
+    "same_answer": true
+   },
+   {
+    "question": "Q5 PMPM for duals with heart failure",
+    "how": "best",
+    "first_ms": 19.4,
+    "warm_ms": 18.3,
+    "rows_out": 240,
+    "same_answer": true
+   },
+   {
+    "question": "Q6 cash out vs incurred by county",
+    "how": "asof",
+    "first_ms": 124.7,
+    "warm_ms": 81.3,
+    "rows_out": 5486,
+    "same_answer": null
+   },
+   {
+    "question": "Q6 cash out vs incurred by county",
+    "how": "snapshot",
+    "first_ms": 147.6,
+    "warm_ms": 113.1,
+    "rows_out": 5486,
+    "same_answer": true
+   },
+   {
+    "question": "Q6 cash out vs incurred by county",
+    "how": "folded",
+    "note": "refused: the folded member-month table carries none of this question's measures or dimensions"
+   },
+   {
+    "question": "Q6 cash out vs incurred by county",
+    "how": "rolled",
+    "first_ms": 52.1,
+    "warm_ms": 13.8,
+    "rows_out": 5486,
+    "same_answer": true
+   },
+   {
+    "question": "Q6 cash out vs incurred by county",
+    "how": "best",
+    "first_ms": 52.8,
+    "warm_ms": 14.9,
+    "rows_out": 5486,
+    "same_answer": true
+   }
+  ],
+  "env": {
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+   "cores": 4
+  },
+  "boot_ms": 829.6,
+  "source": "generated in the tab",
+  "load_ms": 474.2,
+  "member_months": 145903,
+  "claims": 185649,
+  "snap_ms": 67.1,
+  "fold_ms": 271.6,
+  "roll_ms": 1077.2,
+  "js_heap_mb": 24,
+  "duckdb_mb": 119,
+  "done": true,
+  "scale": 1
+ },
+ {
+  "steps": [
+   {
+    "question": "Q1 PMPM by county and month",
+    "how": "asof",
+    "first_ms": 507.7,
+    "warm_ms": 441.3,
+    "rows_out": 5400,
+    "same_answer": null
+   },
+   {
+    "question": "Q1 PMPM by county and month",
+    "how": "snapshot",
+    "first_ms": 961.7,
+    "warm_ms": 835.2,
+    "rows_out": 5400,
+    "same_answer": true
+   },
+   {
+    "question": "Q1 PMPM by county and month",
+    "how": "folded",
+    "first_ms": 148.7,
+    "warm_ms": 114.5,
+    "rows_out": 5400,
+    "same_answer": true
+   },
+   {
+    "question": "Q1 PMPM by county and month",
+    "how": "rolled",
+    "first_ms": 80.9,
+    "warm_ms": 24.3,
+    "rows_out": 5400,
+    "same_answer": true
+   },
+   {
+    "question": "Q1 PMPM by county and month",
+    "how": "best",
+    "first_ms": 73.8,
+    "warm_ms": 16.5,
+    "rows_out": 5400,
+    "same_answer": true
+   },
+   {
+    "question": "Q2 medical loss ratio by month: accrual vs cash",
+    "how": "asof",
+    "first_ms": 127.5,
+    "warm_ms": 108.6,
+    "rows_out": 70,
+    "same_answer": null
+   },
+   {
+    "question": "Q2 medical loss ratio by month: accrual vs cash",
+    "how": "snapshot",
+    "first_ms": 131.7,
+    "warm_ms": 109.5,
+    "rows_out": 70,
+    "same_answer": true
+   },
+   {
+    "question": "Q2 medical loss ratio by month: accrual vs cash",
+    "how": "folded",
+    "note": "refused: the folded member-month table carries none of this question's measures or dimensions"
+   },
+   {
+    "question": "Q2 medical loss ratio by month: accrual vs cash",
+    "how": "rolled",
+    "first_ms": 16.7,
+    "warm_ms": 11.5,
+    "rows_out": 70,
+    "same_answer": true
+   },
+   {
+    "question": "Q2 medical loss ratio by month: accrual vs cash",
+    "how": "best",
+    "first_ms": 12.5,
+    "warm_ms": 11.4,
+    "rows_out": 70,
+    "same_answer": true
+   },
+   {
+    "question": "Q3 share of enrolled robots with a claim by rate cell and year",
+    "how": "asof",
+    "first_ms": 576.2,
+    "warm_ms": 556.6,
+    "rows_out": 15,
+    "same_answer": null
+   },
+   {
+    "question": "Q3 share of enrolled robots with a claim by rate cell and year",
+    "how": "snapshot",
+    "first_ms": 559.2,
+    "warm_ms": 591.3,
+    "rows_out": 15,
+    "same_answer": true
+   },
+   {
+    "question": "Q3 share of enrolled robots with a claim by rate cell and year",
+    "how": "folded",
+    "first_ms": 172.5,
+    "warm_ms": 160.7,
+    "rows_out": 15,
+    "same_answer": true
+   },
+   {
+    "question": "Q3 share of enrolled robots with a claim by rate cell and year",
+    "how": "rolled",
+    "first_ms": 572.2,
+    "warm_ms": 556.7,
+    "rows_out": 15,
+    "same_answer": true
+   },
+   {
+    "question": "Q3 share of enrolled robots with a claim by rate cell and year",
+    "how": "best",
+    "first_ms": 157,
+    "warm_ms": 156.3,
+    "rows_out": 15,
+    "same_answer": true
+   },
+   {
+    "question": "Q4 books vs feeds by month",
+    "how": "asof",
+    "first_ms": 57.1,
+    "warm_ms": 56.5,
+    "rows_out": 60,
+    "same_answer": null
+   },
+   {
+    "question": "Q4 books vs feeds by month",
+    "how": "snapshot",
+    "first_ms": 59.5,
+    "warm_ms": 57.6,
+    "rows_out": 60,
+    "same_answer": true
+   },
+   {
+    "question": "Q4 books vs feeds by month",
+    "how": "folded",
+    "note": "refused: the folded member-month table carries none of this question's measures or dimensions"
+   },
+   {
+    "question": "Q4 books vs feeds by month",
+    "how": "rolled",
+    "first_ms": 8.9,
+    "warm_ms": 7.6,
+    "rows_out": 60,
+    "same_answer": true
+   },
+   {
+    "question": "Q4 books vs feeds by month",
+    "how": "best",
+    "first_ms": 9.7,
+    "warm_ms": 6.8,
+    "rows_out": 60,
+    "same_answer": true
+   },
+   {
+    "question": "Q5 PMPM for duals with heart failure",
+    "how": "asof",
+    "first_ms": 682.9,
+    "warm_ms": 646.1,
+    "rows_out": 240,
+    "same_answer": null
+   },
+   {
+    "question": "Q5 PMPM for duals with heart failure",
+    "how": "snapshot",
+    "first_ms": 865.1,
+    "warm_ms": 857.8,
+    "rows_out": 240,
+    "same_answer": true
+   },
+   {
+    "question": "Q5 PMPM for duals with heart failure",
+    "how": "folded",
+    "first_ms": 130.2,
+    "warm_ms": 118.1,
+    "rows_out": 240,
+    "same_answer": true
+   },
+   {
+    "question": "Q5 PMPM for duals with heart failure",
+    "how": "rolled",
+    "first_ms": 56.2,
+    "warm_ms": 51.3,
+    "rows_out": 240,
+    "same_answer": true
+   },
+   {
+    "question": "Q5 PMPM for duals with heart failure",
+    "how": "best",
+    "first_ms": 55.3,
+    "warm_ms": 51.5,
+    "rows_out": 240,
+    "same_answer": true
+   },
+   {
+    "question": "Q6 cash out vs incurred by county",
+    "how": "asof",
+    "first_ms": 798.7,
+    "warm_ms": 772.9,
+    "rows_out": 5530,
+    "same_answer": null
+   },
+   {
+    "question": "Q6 cash out vs incurred by county",
+    "how": "snapshot",
+    "first_ms": 1093.5,
+    "warm_ms": 1118.3,
+    "rows_out": 5530,
+    "same_answer": true
+   },
+   {
+    "question": "Q6 cash out vs incurred by county",
+    "how": "folded",
+    "note": "refused: the folded member-month table carries none of this question's measures or dimensions"
+   },
+   {
+    "question": "Q6 cash out vs incurred by county",
+    "how": "rolled",
+    "first_ms": 66.3,
+    "warm_ms": 16.1,
+    "rows_out": 5530,
+    "same_answer": true
+   },
+   {
+    "question": "Q6 cash out vs incurred by county",
+    "how": "best",
+    "first_ms": 57.6,
+    "warm_ms": 17.4,
+    "rows_out": 5530,
+    "same_answer": true
+   }
+  ],
+  "env": {
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+   "cores": 4
+  },
+  "boot_ms": 808.2,
+  "source": "generated in the tab",
+  "load_ms": 2435.6,
+  "member_months": 1456457,
+  "claims": 1853912,
+  "snap_ms": 527.7,
+  "fold_ms": 2640.5,
+  "roll_ms": 10043.7,
+  "js_heap_mb": 8,
+  "duckdb_mb": 682,
+  "done": true,
+  "scale": 10
+ }
+]

@@ -29,12 +29,12 @@ B05,wasm,agree,agree,True,
 B05,arm64-neon,agree,agree,True,
 B05,arm64-sve2,agree,agree,True,
 B05,duckdb,agree,agree,True,
-B06,c,wrong,agree,False,"{'d': None}: interpreter False, back end 'held'"
-B06,rust,wrong,agree,False,"{'d': None}: interpreter False, back end 'held'"
-B06,wasm,wrong,agree,False,"{'d': None}: interpreter False, back end 'held'"
-B06,arm64-neon,wrong,agree,False,"{'d': None}: interpreter False, back end 'held'"
-B06,arm64-sve2,wrong,agree,False,"{'d': None}: interpreter False, back end 'held'"
-B06,duckdb,wrong,agree,False,"{'d': None}: interpreter False, back end 'held'"
+B06,c,agree,agree,True,
+B06,rust,agree,agree,True,
+B06,wasm,agree,agree,True,
+B06,arm64-neon,agree,agree,True,
+B06,arm64-sve2,agree,agree,True,
+B06,duckdb,agree,agree,True,
 B07,all,refused,refused,True,'is' between a month and a year isn't lowered yet
 B08,all,refused,refused,True,'is' between a text and a number isn't lowered yet
 B09,all,refused,refused,True,'is empty' of a year isn't lowered (it is never a text)

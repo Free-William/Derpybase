@@ -3,7 +3,7 @@ name: pocket-kin
 
 on:
   pull_request:
-    paths: ["modules/pocket-kin/**", "modules/derpish/rows/**", "modules/derpish/views/slices/**", "modules/switchboard/communities/rows/homes.csv", "modules/switchboard/communities/rows/interpreting.csv", ".github/workflows/pocket-kin.yml"]
+    paths: ["modules/pocket-kin/**", "modules/derpish/rows/**", "modules/derpish/views/slices/**", "modules/switchboard/communities/rows/homes.csv", "modules/switchboard/communities/rows/interpreting.csv", "modules/cloud-trials/conditions/**", ".github/workflows/pocket-kin.yml"]
   push:
     branches: [master]
     paths: ["modules/pocket-kin/**"]
@@ -22,7 +22,9 @@ jobs:
         with:
           python-version: "3.12"
       - name: Tests
-        run: python modules/pocket-kin/test_kin.py
+        run: |
+          python modules/pocket-kin/test_kin.py
+          python modules/pocket-kin/train/test_hearth.py
       - name: Proof is current
         run: |
           python modules/pocket-kin/proof.py > /dev/null

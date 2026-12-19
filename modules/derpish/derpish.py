@@ -216,6 +216,9 @@ class Held:
     def __eq__(self, other):
         return isinstance(other, Held) and other.note == self.note and other.kind == self.kind
 
+    def __hash__(self):
+        return hash((self.note, self.kind))   # equal holds hash alike, so once and put together can take them
+
     def __repr__(self):
         return "held%s: %s" % (" (%s)" % self.kind if self.kind else "", self.note)
 
@@ -289,15 +292,33 @@ def _groups(xs, key):
     return {k: out[k] for k in sorted(out)}
 
 
+def held_last(xs, key=None):
+    """Sorted, with every held value (or held sort key) after every other value, holds kept in input order: the metal
+    contract (break-it round, 2026-12-18), where sorting a mix of texts and a hold used to raise."""
+    key = key or (lambda x: x)
+    ks = [(x, key(x)) for x in xs]
+    return ([x for x, k in sorted([p for p in ks if not isinstance(p[1], Held)], key=lambda p: p[1])]
+            + [x for x, k in ks if isinstance(k, Held)])
+
+
+def day_before(d):
+    """The day before, or a hold: a missing day, or nothing before the first day the calendar has (0001-01-01)."""
+    if d is None or isinstance(d, Held):
+        return d if isinstance(d, Held) else Held("no day to take the day before of", "missing")
+    if d == dt.date.min:
+        return Held("no day before the first day", "cannot judge")
+    return d - dt.timedelta(days=1)
+
+
 def _sort(xs):
-    return sorted(xs)
+    return held_last(list(dict.fromkeys(xs)))
 
 
 OPS = {
     "field": lambda r, x, n: _field(x, n),
     "read_date": lambda r, t, f: read_date(t, f),
     "read_cents": lambda r, t: read_cents(t),
-    "day_before": lambda r, d: d - dt.timedelta(days=1),
+    "day_before": lambda r, d: day_before(d),
     "later_of": _held2(lambda a, b: max(a, b), "later of"),
     "earlier_of": _held2(lambda a, b: min(a, b), "earlier of"),
     "days_from": _held2(days_from, "days from"),
@@ -308,8 +329,8 @@ OPS = {
     "day_of_month": lambda r, m, n: day_of_month(m, n),
     "each": lambda r, xs, p: [r.one(p, x) for x in xs],
     "keep": lambda r, xs, p: [x for x in xs if r.one(p, x)],
-    "put_together": lambda r, xss: _sort({x for xs in xss for x in xs}),
-    "once": lambda r, xs: _sort(set(xs)),
+    "put_together": lambda r, xss: _sort([x for xs in xss for x in xs]),
+    "once": lambda r, xs: _sort(xs),
     "count": lambda r, xs: len(xs),
     "group": lambda r, xs, p: _groups(xs, lambda x: r.one(p, x)),
     "count_each": lambda r, g: {k: len(v) for k, v in g.items()},
@@ -318,10 +339,10 @@ OPS = {
     "each_pile": lambda r, g, p: {k: r.one(p, v) for k, v in g.items()},
     "values_of": lambda r, g: [g[k] for k in sorted(g)],
     "add_up": lambda r, xs: sum(xs),
-    "in_order_of": lambda r, xs, p: sorted(xs, key=lambda x: r.one(p, x)),
+    "in_order_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x)),
     "first_of": lambda r, xs: xs[0] if xs else Held("nothing to take the first of"),
     "last_of": lambda r, xs: xs[-1] if xs else Held("nothing to take the last of"),
-    "newest_of": lambda r, xs, p: sorted(xs, key=lambda x: r.one(p, x))[-1] if xs else Held("nothing to take the newest of"),
+    "newest_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x))[-1] if xs else Held("nothing to take the newest of"),
     # trying things is a branch point said exactly: what is tried, on what, and what counts as how it went
     "try_each": lambda r, options, x, judge: {o: (lambda got: {"result": got, "how it went": got if isinstance(got, Held) else r.one(judge, got)})(r.one(o, x)) for o in options},
     "unsure_as": lambda r, kind, note: unsure_as(kind, note),

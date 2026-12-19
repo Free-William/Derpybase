@@ -62,6 +62,21 @@ def t2_calendar_matches_kernel():
         ok(not bad, "%s level: every day 2020-2030 (%d) matches the kernel's SQL%s" % (level, len(days), "" if not bad else " %s" % bad[:2]))
 
 
+def t2_calendar_limits():
+    import compile as cc
+    program = "days in each month"
+    compiled = cc.load_python(T, program, "calendar")
+    for start, end, expected in (
+        (D(9999, 12, 30), D.max, {"9999-12": 2}),
+        (D.max, D.max, {"9999-12": 1}),
+        (D.max, D.min, {}),
+        (D.min, D(1, 2, 1), {"0001-01": 31, "0001-02": 1}),
+    ):
+        label = "%s from %s to %s" % (program, start, end)
+        ok(lang.run(T, program, "calendar", {"from": start, "to": end}) == expected, "interpreter " + label)
+        ok(compiled(start, end) == expected, "generated Python " + label)
+
+
 def t3_nests_match_kernel():
     import semantic_layer as sl
     levels = {"day level": "day", "week level": "week", "month level": "month", "quarter level": "quarter", "year level": "year"}
@@ -1221,7 +1236,8 @@ def t44_high_shortcuts_for_hearth():
         code = tpl[w]
         for i, n in enumerate(a, 1):
             code = code.replace("{%d}" % i, n)
-        got = eval(code, ns, env)
+        # Python 3.11 comprehensions resolve free names in the globals mapping.
+        got = eval(code, {**ns, **env})
         want = same[w.replace(" ", "_")][0]
         if got != want:
             bad.append((w, got, want))
@@ -1244,7 +1260,7 @@ def t45_compiled_names_stay_apart():
 
 
 if __name__ == "__main__":
-    for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
+    for t in (t1_checks, t2_calendar_matches_kernel, t2_calendar_limits, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
               t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean,
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,

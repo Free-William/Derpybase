@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-19T22:09Z from commit `eaef2b8` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-19T22:23Z from commit `3fbad2d` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -26,7 +26,7 @@
 ## Sources (path and SHA-256)
 
 ```
-aa02b1259488fb22dc7832807de9703f7073e16b23f52498b8bf4eebfd12985b  AGENTS.md
+0237578afbe77ae28f9789466e8523737b656463f31495ebac6606ad81aeeb8e  AGENTS.md
 7eb4a4bd947ef07b6e7986e38d27dd1e4b295359031351daae1c444572f44cc7  README.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 da4f1770b42751a2cb5ee7145c42a58cba7f51062a21cbba2481c50d17148cf3  DERPYBASE-IN-BRIEF.md
@@ -77,7 +77,7 @@ ce6f88d6968f8d0cd1b0085ddcdd035b290b29bc5d4efee799587ad15f244b4c  starters/healt
 
 You are probably helping a person explore DERPYBase, try a starter, invent a new one, or understand the healthcare flagship test. This page tells you how to help well and how to represent the work accurately.
 
-**If you're a Team DERPY agent carrying on the team's work** (Codex, ChatGPT, Antigravity or another Claude session, rather than helping a person explore), read [`modules/handover/DERPY.md`](modules/handover/DERPY.md) first (one page: who we are, the rules, the green commitments, the communities), then [`modules/process-log/PROCESS.md`](modules/process-log/PROCESS.md) from the number you last saw (every change to how we work, numbered; record the newest number you read as `process-seen: N` in your status file), then `python modules/process-log/gates.py begin --task "<your task>"` for the begin gate and the small card to carry while you work, and `gates.py finish --task "<your task>" --run` before you call anything done (P56; Claude Code fires both by itself through `.claude/settings.json`, and the playbook stays the full reference), then [`modules/handover/README.md`](modules/handover/README.md): it says where the team's handover kit, switchboard and Habitat are, and how to claim work under your own writer id.
+**If you're a Team DERPY agent carrying on the team's work** (Codex, ChatGPT, Antigravity or another Claude session, rather than helping a person explore), read [`modules/handover/DERPY.md`](modules/handover/DERPY.md) first (one page: who we are, the rules, the green commitments, the communities), then [`modules/process-log/PROCESS.md`](modules/process-log/PROCESS.md) from the number you last saw (every change to how we work, numbered; record the newest number you read as `process-seen: N` in your status file), then `python modules/process-log/gates.py begin --task "<your task>"` for the begin gate and the small card to carry while you work, and `gates.py finish --task "<your task>" --run` before you call anything done (P57; Claude Code fires both by itself through `.claude/settings.json`, and the playbook stays the full reference), then [`modules/handover/README.md`](modules/handover/README.md): it says where the team's handover kit, switchboard and Habitat are, and how to claim work under your own writer id.
 
 **To see how the project got here,** read [`modules/history/README.md`](modules/history/README.md): a dated timeline of the ideas, rules and discoveries, each described as what it is, and each ask traced to its pull requests with the CI that re-ran and what slowed it down. It is generated from rows, so change the rows, not the views.
 

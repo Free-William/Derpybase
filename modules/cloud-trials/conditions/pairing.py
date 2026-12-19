@@ -162,14 +162,14 @@ def one_task(talk, cid, t, pr, prefix="/no_think\n"):
     return j, log
 
 
-def run(endpoint, model, pairing, cids, task_ids, out, effort=""):
+def run(endpoint, model, pairing, cids, task_ids, out, effort="", prefix="/no_think\n"):
     pr = PAIRINGS[pairing]
     talk = lambda m, s, n, mt: chat(endpoint, model, m, s, n, mt, effort)  # noqa: E731
     os.makedirs(out, exist_ok=True)
     for cid in cids:
         reps, logs = [], []
         for t in [x for x in C.TASKS if x["task"] in task_ids]:
-            j, log = one_task(talk, cid, t, pr)
+            j, log = one_task(talk, cid, t, pr, prefix)
             reps.append(j)
             logs += log
             print(pairing, cid, t["task"], "json" if j["json_ok"] else "text", j["seconds"], "s", flush=True)
@@ -190,11 +190,12 @@ def main(argv=None):
     r.add_argument("--tasks", default=",".join(t["task"] for t in C.TASKS))
     r.add_argument("--out", required=True)
     r.add_argument("--effort", default="")
+    r.add_argument("--no-think-prefix", default="/no_think\n", help="text put before each packet; empty matches round D1's local runs")
     s = sub.add_parser("lines")
     s.add_argument("--steps", required=True)
     x = ap.parse_args(argv)
     if x.cmd == "run":
-        run(x.endpoint, x.model, x.pairing, x.conditions.split(","), x.tasks.split(","), x.out, x.effort)
+        run(x.endpoint, x.model, x.pairing, x.conditions.split(","), x.tasks.split(","), x.out, x.effort, x.no_think_prefix)
     else:
         with open(x.steps, encoding="utf-8") as f:
             print("\n".join(lines_of(json.load(f)["steps"])))

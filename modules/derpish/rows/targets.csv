@@ -92,3 +92,15 @@ count by,python,"{k: len(v) for k, v in groups_by({1}, {2}).items()}",,
 read date,sql reason,(CASE WHEN {2} <> 'iso' THEN 'SQL cannot read date form ' || {2} WHEN {3} IS NULL THEN (CASE WHEN {1} IS NULL THEN 'None' ELSE quote({1}) END) || ' is not a day written ' || {2} END),,Use the untrimmed input and distinguish unsupported forms from invalid days.
 day before,sql reason,(CASE WHEN {1} IS NULL THEN 'no day to take the day before of' WHEN {2} IS NULL THEN 'no day before the first day' END),,An earlier parse failure takes precedence over a missing day.
 count different,python,len(set({1})),,
+more than,python,"___held2(lambda a, b: a > b, 'more than')(None, {1}, {2})",,Python: preserve the first missing or held side
+more than,sql,({1} > {2}),,
+less than,python,"___held2(lambda a, b: a < b, 'less than')(None, {1}, {2})",,Python: preserve the first missing or held side
+less than,sql,({1} < {2}),,
+days between,python,"___held2(lambda a, b: (b - a).days, 'days between')(None, {1}, {2})",,
+days between,sql,CAST(julianday({2}) - julianday({1}) AS INTEGER),,
+days after,python,"___held2(days_after, 'days after')(None, {1}, {2})",,
+smallest of,python,smallest_of({1}),,
+largest of,python,largest_of({1}),,
+first n of,python,"first_n_of({1}, {2})",,
+last n of,python,"last_n_of({1}, {2})",,
+rounded to,python,"___held2(rounded_to, 'rounded to')(None, {1}, {2})",,

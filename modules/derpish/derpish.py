@@ -31,6 +31,7 @@ import calendar
 import csv
 import fractions
 import datetime as dt
+import decimal
 import json
 import os
 import re
@@ -235,6 +236,56 @@ def _day(d, what):
     return d
 
 
+
+def days_after(d, n):
+    """The day n days after d (gap speedrun G2, 2026-12-19); past the last day there is, it holds."""
+    try:
+        return d + dt.timedelta(days=int(n))
+    except (OverflowError, ValueError):
+        return Held("no day %s days after %s" % (n, d), "cannot judge")
+
+
+def _ends(xs, what, pick):
+    if not xs:
+        return Held("nothing to take the %s of" % what)
+    for x in xs:
+        if x is None:
+            return Held("a missing one, so the %s is not known" % what, "missing")
+        if isinstance(x, Held):
+            return x
+    return pick(xs)
+
+
+def smallest_of(xs):
+    """The smallest in a list (G6). A hold or a missing one travels: then nobody knows which is smallest."""
+    return _ends(list(xs), "smallest", min)
+
+
+def largest_of(xs):
+    """The largest in a list (G6), holding as smallest of does."""
+    return _ends(list(xs), "largest", max)
+
+
+def first_n_of(xs, n):
+    """The first n of a list (G6); a held count travels, and fewer than n gives what there is."""
+    if isinstance(n, Held) or n is None:
+        return n if isinstance(n, Held) else Held("no count for first n of", "missing")
+    return list(xs)[:max(0, int(n))]
+
+
+def last_n_of(xs, n):
+    """The last n of a list (G6)."""
+    if isinstance(n, Held) or n is None:
+        return n if isinstance(n, Held) else Held("no count for last n of", "missing")
+    return list(xs)[-int(n):] if int(n) > 0 else []
+
+
+def rounded_to(x, places):
+    """x rounded to so many places, halves away from zero as people round by hand (G10), not banker's rounding."""
+    q = decimal.Decimal(1).scaleb(-int(places))
+    return type(x)(decimal.Decimal(str(x)).quantize(q, rounding=decimal.ROUND_HALF_UP)) if not isinstance(x, fractions.Fraction) \
+        else fractions.Fraction(decimal.Decimal(x.numerator) / decimal.Decimal(x.denominator)).limit_denominator(10 ** int(places))
+
 def _held2(f, what):
     """A two-sided word that holds when a side is missing or held, instead of raising (so both / any of can follow
     their own rule: a known no or yes still decides; the metal thread's finding, 2026-12-18)."""
@@ -350,6 +401,16 @@ OPS = {
     "share_where": lambda r, xs, p: Held("out of nothing", "cannot judge") if not xs else fractions.Fraction(len([x for x in xs if r.one(p, x)]), len(xs)),
     "average_of": lambda r, xs: divided_by(sum(xs), len(xs)),
     "count_different": lambda r, xs: len(set(xs)),
+    # Gap speedrun core words (PR 613, 2026-12-19)
+    "more_than": _held2(lambda a, b: a > b, "more than"),
+    "less_than": _held2(lambda a, b: a < b, "less than"),
+    "days_between": _held2(lambda a, b: (b - a).days, "days between"),
+    "days_after": _held2(days_after, "days after"),
+    "smallest_of": lambda r, xs: smallest_of(xs),
+    "largest_of": lambda r, xs: largest_of(xs),
+    "first_n_of": lambda r, xs, n: first_n_of(xs, n),
+    "last_n_of": lambda r, xs, n: last_n_of(xs, n),
+    "rounded_to": _held2(rounded_to, "rounded to"),
     "count_by": lambda r, xs, p: {k: len(v) for k, v in _groups(xs, lambda x: r.one(p, x)).items()},
     "newest_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x))[-1] if xs else Held("nothing to take the newest of"),
     # trying things is a branch point said exactly: what is tried, on what, and what counts as how it went

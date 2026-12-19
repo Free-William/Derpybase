@@ -75,7 +75,7 @@ def literal(row, key="", scope=""):
 
 
 # ---------------------------------------------------------------------------------------------------- Python
-HELPERS = [dl.read_date, dl.read_cents, dl.days_from, dl.month_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.day_before,
+HELPERS = [dl.read_date, dl.read_cents, dl.days_from, dl.month_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl.rounded_to,
            dl._both, dl._any_of, dl._held2]
 
 
@@ -107,7 +107,7 @@ def to_python(T, program, scope):
     """A Python module that works out `program` at `scope` exactly as Derpish does."""
     tpl = templates(T, "python")
     out = ['"""%s at %s: written from Derpish rows by modules/derpish/compile.py. Change the rows, not this file."""'
-           % (program, scope), "", "import calendar", "import csv", "import datetime as dt", "import functools", "import os", "import re", "",
+           % (program, scope), "", "import calendar", "import csv", "import datetime as dt", "import decimal", "import fractions", "import functools", "import os", "import re", "",
            "D = dt.date", "", ""]
     for h in HELPERS:
         out += [inspect.getsource(h).rstrip(), "", ""]

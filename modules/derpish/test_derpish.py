@@ -1614,6 +1614,44 @@ def t52_high_faces_people():
     ok(lang.meet(T, "tell me a story about apples") == [], "a sentence no phrasing fits is not forced into one")
 
 
+def t54_gap_speedrun_words():
+    """Gap speedrun (PR 613, 2026-12-19): strict compares, days between/after, smallest/largest of, first/last n of,
+    rounded to. Interpreter and compiled Python agree, edges included, and holds travel instead of raising."""
+    import compile as cp
+    t = lang.Language()
+    d = dt.date
+    two = [("more than", [(60, 60), (61, 60), (None, 1)]), ("less than", [(59, 60), (60, 60), (lang.Held("x"), 1)]),
+           ("days between", [(d(2024, 1, 30), d(2024, 2, 1)), (d(2024, 2, 1), d(2024, 1, 30)), (None, d(2024, 1, 1))]),
+           ("days after", [(d(2024, 1, 30), 2), (d(9999, 12, 31), 1), (d(2024, 3, 1), -1)]),
+           ("rounded to", [(2.345, 2), (-2.5, 0), (2.675, 2), (None, 2)]),
+           ("first n of", [([1, 2, 3], 2), ([1], 5), ([1, 2], 0)]), ("last n of", [([1, 2, 3], 2), ([1], 5), ([1, 2], 0)])]
+    one = [("smallest of", [[3, 1, 2], [], [3, None], [lang.Held("h"), 1]]), ("largest of", [[3, 1, 2], [], [2, lang.Held("h")]])]
+    bad = []
+    for word, cases in two + one:
+        key = ("try " + word, "tables")
+        takes = "a|b" if (word, cases) in two else "a"
+        t.programs[key] = dict(program=key[0], scope=key[1], takes=takes, gives="r", says="try {1}", about="", source="t54")
+        t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="r", word=word, args=takes)]
+        fn = cp.load_python(t, *key)
+        for c in cases:
+            ins = dict(zip(takes.split("|"), c if takes == "a|b" else [c]))
+            want = lang.run(t, *key, ins)
+            got = fn(*ins.values())
+            same = (isinstance(want, lang.Held) and isinstance(got, lang.Held)) or want == got
+            if not same:
+                bad.append((word, c, want, got))
+    ok(not bad, "each gap speedrun word gives the same answer compiled as interpreted, holds included (%s)" % bad[:3])
+    O, r = lang.OPS, None
+    ok(O["more_than"](r, 60, 60) is False and O["at_least"](r, 60, 60) is True and O["less_than"](r, 60, 60) is False,
+       "more than is strict at the edge, where at least says yes")
+    ok(O["rounded_to"](r, 2.675, 2) == 2.68 and O["rounded_to"](r, -2.5, 0) == -3.0,
+       "rounded to rounds a half away from zero, as people do by hand, not to even")
+    ok(isinstance(O["smallest_of"](r, [3, None]), lang.Held) and isinstance(O["days_after"](r, d(9999, 12, 31), 1), lang.Held),
+       "a missing one in the list holds smallest of; a day past the last day there is holds")
+    ok(O["first_n_of"](r, [1, 5, 9], 2) == [1, 5] and O["last_n_of"](r, [1], 5) == [1] and O["first_n_of"](r, [1], 0) == [],
+       "first and last n of give what there is when the list is shorter, and nothing for 0")
+
+
 def t53_open_and_raise():
     """2026-12-19 (Will: train on pathways English -> High -> plain Derpish): rows/opens.csv says, for each High word,
     the plain step rows it stands for. Opening uses only plain words; raising the opened rows gives the High step back."""
@@ -1644,7 +1682,7 @@ if __name__ == "__main__":
               t53_compiled_lookup,
               t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_high_faces_people, t53_open_and_raise, t40_derpish_as_bits):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_high_faces_people, t53_open_and_raise, t54_gap_speedrun_words, t40_derpish_as_bits):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

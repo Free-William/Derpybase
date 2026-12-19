@@ -1,20 +1,20 @@
 id,high,line,prompt,want,choice_prompt,choice_answer
-ahead-of-0,ahead of,"the fix, carried out Priya ahead of Priya",,"with(the fix; ""before""; Priya) / with(#1; ""lead""; Priya)","Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: the fix, carried out Priya ahead of Priya
-A. new row(""act""; ""message"") / with(#1; ""who""; the fix) / with(#2; ""what""; Priya) / with(#3; ""how""; Priya)
-B. new row(""act""; ""remind"") / with(#1; ""who""; the fix) / with(#2; ""what""; Priya) / with(#3; ""when""; Priya)
-C. with(the fix; ""before""; Priya) / with(#1; ""lead""; Priya)",C
-ahead-of-1,ahead of,"the report, carried out Codex ahead of Codex",,"with(the report; ""before""; Codex) / with(#1; ""lead""; Codex)","Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: the report, carried out Codex ahead of Codex
-A. with(the report; ""before""; Codex) / with(#1; ""lead""; Codex)
-B. new row(""act""; ""remind"") / with(#1; ""who""; the report) / with(#2; ""what""; Codex) / with(#3; ""when""; Codex)
-C. new row(""act""; ""message"") / with(#1; ""who""; the report) / with(#2; ""what""; Codex) / with(#3; ""how""; Codex)",A
-ahead-of-2,ahead of,"the review, carried out Ana ahead of Ana",,"with(the review; ""before""; Ana) / with(#1; ""lead""; Ana)","Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: the review, carried out Ana ahead of Ana
-A. new row(""act""; ""message"") / with(#1; ""who""; the review) / with(#2; ""what""; Ana) / with(#3; ""how""; Ana)
-B. with(the review; ""before""; Ana) / with(#1; ""lead""; Ana)
-C. new row(""act""; ""remind"") / with(#1; ""who""; the review) / with(#2; ""what""; Ana) / with(#3; ""when""; Ana)",B
-any-where-0,any where,whether any of orders satisfy is late,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+ahead-of-0,ahead of,"the click, carried out two bars ahead of I come in",,"with(the click; ""before""; I come in) / with(#1; ""lead""; two bars)","Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: the click, carried out two bars ahead of I come in
+A. new row(""act""; ""message"") / with(#1; ""who""; the click) / with(#2; ""what""; I come in) / with(#3; ""how""; two bars)
+B. new row(""act""; ""remind"") / with(#1; ""who""; the click) / with(#2; ""what""; I come in) / with(#3; ""when""; two bars)
+C. with(the click; ""before""; I come in) / with(#1; ""lead""; two bars)",C
+ahead-of-1,ahead of,"the reminder, carried out one hour ahead of the meeting",,"with(the reminder; ""before""; the meeting) / with(#1; ""lead""; one hour)","Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: the reminder, carried out one hour ahead of the meeting
+A. with(the reminder; ""before""; the meeting) / with(#1; ""lead""; one hour)
+B. new row(""act""; ""remind"") / with(#1; ""who""; the reminder) / with(#2; ""what""; the meeting) / with(#3; ""when""; one hour)
+C. new row(""act""; ""message"") / with(#1; ""who""; the reminder) / with(#2; ""what""; the meeting) / with(#3; ""how""; one hour)",A
+ahead-of-2,ahead of,"the backup, carried out ten minutes ahead of the update",,"with(the backup; ""before""; the update) / with(#1; ""lead""; ten minutes)","Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: the backup, carried out ten minutes ahead of the update
+A. new row(""act""; ""message"") / with(#1; ""who""; the backup) / with(#2; ""what""; the update) / with(#3; ""how""; ten minutes)
+B. with(the backup; ""before""; the update) / with(#1; ""lead""; ten minutes)
+C. new row(""act""; ""remind"") / with(#1; ""who""; the backup) / with(#2; ""what""; the update) / with(#3; ""when""; ten minutes)",B
+any-where-0,any where,whether any of orders are late,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
 - day before: the day before {1}
@@ -100,13 +100,13 @@ Example 3. Line: the sum of visits, divided by 250
 add up(visits)
 divided by(#1; 250)
 
-Line: whether any of orders satisfy is late",keep(orders; is late) / count(#1) / at least(#2; 1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: whether any of orders satisfy is late
-A. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; is late)
-B. keep(orders; is late) / count(#1) / at least(#2; 1)
-C. with(orders; ""why""; is late)
-D. with(orders; ""by""; is late)",B
-any-where-1,any where,whether any of visits satisfy is checked,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+Line: whether any of orders are late",keep(orders; late) / count(#1) / at least(#2; 1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: whether any of orders are late
+A. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; late)
+B. keep(orders; late) / count(#1) / at least(#2; 1)
+C. with(orders; ""why""; late)
+D. with(orders; ""by""; late)",B
+any-where-1,any where,whether any of visits are checked,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
 - day before: the day before {1}
@@ -192,13 +192,13 @@ Example 3. Line: the sum of visits, divided by 250
 add up(visits)
 divided by(#1; 250)
 
-Line: whether any of visits satisfy is checked",keep(visits; is checked) / count(#1) / at least(#2; 1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: whether any of visits satisfy is checked
-A. field(visits; ""within"") / more than(is checked; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")
-B. group(visits; is checked) / each pile(#1; count)
-C. keep(visits; is checked) / count(#1) / at least(#2; 1)
-D. keep(visits; is checked) / count(#1)",C
-any-where-2,any where,whether any of files satisfy is paid,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+Line: whether any of visits are checked",keep(visits; checked) / count(#1) / at least(#2; 1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: whether any of visits are checked
+A. field(visits; ""within"") / more than(checked; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")
+B. group(visits; checked) / each pile(#1; count)
+C. keep(visits; checked) / count(#1) / at least(#2; 1)
+D. keep(visits; checked) / count(#1)",C
+any-where-2,any where,whether any of files are paid,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
 - day before: the day before {1}
@@ -284,12 +284,12 @@ Example 3. Line: the sum of visits, divided by 250
 add up(visits)
 divided by(#1; 250)
 
-Line: whether any of files satisfy is paid",keep(files; is paid) / count(#1) / at least(#2; 1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: whether any of files satisfy is paid
-A. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; is paid)
-B. keep(files; is paid) / count(#1) / count(files) / is(#2; #3)
-C. keys of(files) / first of(#1) / new row(#2; is paid)
-D. keep(files; is paid) / count(#1) / at least(#2; 1)",D
+Line: whether any of files are paid",keep(files; paid) / count(#1) / at least(#2; 1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: whether any of files are paid
+A. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; paid)
+B. keep(files; paid) / count(#1) / count(files) / is(#2; #3)
+C. keys of(files) / first of(#1) / new row(#2; paid)
+D. keep(files; paid) / count(#1) / at least(#2; 1)",D
 ask-0,ask,please ask Priya: the fix,,"new row(""act""; ""ask"") / with(#1; ""who""; Priya) / with(#2; ""what""; the fix)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: please ask Priya: the fix
 A. keep(Priya; the fix) / count(#1) / at least(#2; 1)
@@ -584,24 +584,24 @@ A. add up(files) / count(files) / divided by(#1; #2)
 B. each pile(files; count)
 C. new row(""act""; ""do"") / with(#1; ""what""; files)
 D. values of(files) / add up(#1)",A
-because-0,because,"the fix, the reason being Priya",,"with(the fix; ""why""; Priya)","Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: the fix, the reason being Priya
-A. keep(the fix; Priya) / count(#1) / at least(#2; 1)
-B. new row(""act""; ""ask"") / with(#1; ""who""; the fix) / with(#2; ""what""; Priya)
-C. with(the fix; ""by""; Priya)
-D. with(the fix; ""why""; Priya)",D
-because-1,because,"the report, the reason being Codex",,"with(the report; ""why""; Codex)","Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: the report, the reason being Codex
-A. with(the report; ""why""; Codex)
-B. field(the report; ""within"") / more than(Codex; #1) / field(the report; ""what"") / held when(#2; #3; ""it did not come in time"")
-C. group(the report; Codex) / each pile(#1; count)
-D. keep(the report; Codex) / count(#1)",A
-because-2,because,"the review, the reason being Ana",,"with(the review; ""why""; Ana)","Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: the review, the reason being Ana
-A. new row(""act""; ""every"") / with(#1; ""when""; the review) / with(#2; ""what""; Ana)
-B. with(the review; ""why""; Ana)
-C. keep(the review; Ana) / count(#1) / count(the review) / is(#2; #3)
-D. keys of(the review) / first of(#1) / new row(#2; Ana)",B
+because-0,because,"the recount, the reason being the dice were misread",,"with(the recount; ""why""; the dice were misread)","Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: the recount, the reason being the dice were misread
+A. keep(the recount; the dice were misread) / count(#1) / at least(#2; 1)
+B. new row(""act""; ""ask"") / with(#1; ""who""; the recount) / with(#2; ""what""; the dice were misread)
+C. with(the recount; ""by""; the dice were misread)
+D. with(the recount; ""why""; the dice were misread)",D
+because-1,because,"the audit, the reason being we need a record",,"with(the audit; ""why""; we need a record)","Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: the audit, the reason being we need a record
+A. with(the audit; ""why""; we need a record)
+B. field(the audit; ""within"") / more than(we need a record; #1) / field(the audit; ""what"") / held when(#2; #3; ""it did not come in time"")
+C. group(the audit; we need a record) / each pile(#1; count)
+D. keep(the audit; we need a record) / count(#1)",A
+because-2,because,"the fix, the reason being the build broke",,"with(the fix; ""why""; the build broke)","Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: the fix, the reason being the build broke
+A. new row(""act""; ""every"") / with(#1; ""when""; the fix) / with(#2; ""what""; the build broke)
+B. with(the fix; ""why""; the build broke)
+C. keep(the fix; the build broke) / count(#1) / count(the fix) / is(#2; #3)
+D. keys of(the fix) / first of(#1) / new row(#2; the build broke)",B
 by-0,by,"the fix, to be completed no later than 2024-02-09",,"with(the fix; ""by""; 2024-02-09)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: the fix, to be completed no later than 2024-02-09
 A. keep(the fix; 2024-02-09) / count(#1) / at least(#2; 1)
@@ -638,7 +638,7 @@ A. new row(""act""; ""every"") / with(#1; ""when""; the review) / with(#2; ""wha
 B. keep(the review; 40) / count(#1) / count(the review) / is(#2; #3)
 C. field(the review; ""within"") / more than(40; #1) / field(the review; ""what"") / held when(#2; #3; ""it did not come in time"")
 D. keys of(the review) / first of(#1) / new row(#2; 40)",C
-count-by-0,count by,a tally of orders by is late,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+count-by-0,count by,a tally of orders by month,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
 - day before: the day before {1}
@@ -724,13 +724,13 @@ Example 3. Line: the sum of visits, divided by 250
 add up(visits)
 divided by(#1; 250)
 
-Line: a tally of orders by is late",group(orders; is late) / each pile(#1; count),"Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: a tally of orders by is late
-A. group(orders; is late) / each pile(#1; count)
-B. keep(orders; is late) / count(#1) / at least(#2; 1)
-C. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; is late)
-D. with(orders; ""why""; is late)",A
-count-by-1,count by,a tally of visits by is checked,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+Line: a tally of orders by month",group(orders; month) / each pile(#1; count),"Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: a tally of orders by month
+A. group(orders; month) / each pile(#1; count)
+B. keep(orders; month) / count(#1) / at least(#2; 1)
+C. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; month)
+D. with(orders; ""why""; month)",A
+count-by-1,count by,a tally of visits by day,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
 - day before: the day before {1}
@@ -816,13 +816,13 @@ Example 3. Line: the sum of visits, divided by 250
 add up(visits)
 divided by(#1; 250)
 
-Line: a tally of visits by is checked",group(visits; is checked) / each pile(#1; count),"Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: a tally of visits by is checked
-A. with(visits; ""by""; is checked)
-B. group(visits; is checked) / each pile(#1; count)
-C. field(visits; ""within"") / more than(is checked; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")
-D. keep(visits; is checked) / count(#1)",B
-count-by-2,count by,a tally of files by is paid,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+Line: a tally of visits by day",group(visits; day) / each pile(#1; count),"Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: a tally of visits by day
+A. with(visits; ""by""; day)
+B. group(visits; day) / each pile(#1; count)
+C. field(visits; ""within"") / more than(day; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")
+D. keep(visits; day) / count(#1)",B
+count-by-2,count by,a tally of files by sender,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
 - day before: the day before {1}
@@ -908,12 +908,12 @@ Example 3. Line: the sum of visits, divided by 250
 add up(visits)
 divided by(#1; 250)
 
-Line: a tally of files by is paid",group(files; is paid) / each pile(#1; count),"Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: a tally of files by is paid
-A. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; is paid)
-B. keep(files; is paid) / count(#1) / count(files) / is(#2; #3)
-C. group(files; is paid) / each pile(#1; count)
-D. keys of(files) / first of(#1) / new row(#2; is paid)",C
+Line: a tally of files by sender",group(files; sender) / each pile(#1; count),"Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: a tally of files by sender
+A. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; sender)
+B. keep(files; sender) / count(#1) / count(files) / is(#2; #3)
+C. group(files; sender) / each pile(#1; count)
+D. keys of(files) / first of(#1) / new row(#2; sender)",C
 count-different-0,count different,the number of distinct items in orders,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
@@ -1466,7 +1466,7 @@ A. each pile(files by sender; count)
 B. without repeats(files by sender) / count(#1)
 C. new row(""act""; ""do"") / with(#1; ""what""; files by sender)
 D. values of(files by sender) / add up(#1)",A
-count-where-0,count where,how many of orders satisfy is late,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+count-where-0,count where,how many of orders are late,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
 - day before: the day before {1}
@@ -1552,13 +1552,13 @@ Example 3. Line: the sum of visits, divided by 250
 add up(visits)
 divided by(#1; 250)
 
-Line: how many of orders satisfy is late",keep(orders; is late) / count(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: how many of orders satisfy is late
-A. keep(orders; is late) / count(#1) / at least(#2; 1)
-B. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; is late)
-C. with(orders; ""why""; is late)
-D. keep(orders; is late) / count(#1)",D
-count-where-1,count where,how many of visits satisfy is checked,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+Line: how many of orders are late",keep(orders; late) / count(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: how many of orders are late
+A. keep(orders; late) / count(#1) / at least(#2; 1)
+B. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; late)
+C. with(orders; ""why""; late)
+D. keep(orders; late) / count(#1)",D
+count-where-1,count where,how many of visits are checked,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
 - day before: the day before {1}
@@ -1644,13 +1644,13 @@ Example 3. Line: the sum of visits, divided by 250
 add up(visits)
 divided by(#1; 250)
 
-Line: how many of visits satisfy is checked",keep(visits; is checked) / count(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: how many of visits satisfy is checked
-A. keep(visits; is checked) / count(#1)
-B. with(visits; ""by""; is checked)
-C. field(visits; ""within"") / more than(is checked; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")
-D. group(visits; is checked) / each pile(#1; count)",A
-count-where-2,count where,how many of files satisfy is paid,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+Line: how many of visits are checked",keep(visits; checked) / count(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: how many of visits are checked
+A. keep(visits; checked) / count(#1)
+B. with(visits; ""by""; checked)
+C. field(visits; ""within"") / more than(checked; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")
+D. group(visits; checked) / each pile(#1; count)",A
+count-where-2,count where,how many of files are paid,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
 - day before: the day before {1}
@@ -1736,12 +1736,12 @@ Example 3. Line: the sum of visits, divided by 250
 add up(visits)
 divided by(#1; 250)
 
-Line: how many of files satisfy is paid",keep(files; is paid) / count(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: how many of files satisfy is paid
-A. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; is paid)
-B. keep(files; is paid) / count(#1)
-C. keep(files; is paid) / count(#1) / count(files) / is(#2; #3)
-D. keys of(files) / first of(#1) / new row(#2; is paid)",B
+Line: how many of files are paid",keep(files; paid) / count(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: how many of files are paid
+A. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; paid)
+B. keep(files; paid) / count(#1)
+C. keep(files; paid) / count(#1) / count(files) / is(#2; #3)
+D. keys of(files) / first of(#1) / new row(#2; paid)",B
 do-0,do,please do the fix,,"new row(""act""; ""do"") / with(#1; ""what""; the fix)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: please do the fix
 A. add up(the fix) / count(the fix) / divided by(#1; #2)
@@ -1778,7 +1778,7 @@ A. keep(month; the billing) / count(#1)
 B. keep(month; the billing) / count(#1) / count(month) / is(#2; #3)
 C. keys of(month) / first of(#1) / new row(#2; the billing)
 D. new row(""act""; ""every"") / with(#1; ""when""; month) / with(#2; ""what""; the billing)",D
-every-where-0,every where,whether all of orders satisfy is late,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+every-where-0,every where,whether all of orders are late,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
 - day before: the day before {1}
@@ -1864,13 +1864,13 @@ Example 3. Line: the sum of visits, divided by 250
 add up(visits)
 divided by(#1; 250)
 
-Line: whether all of orders satisfy is late",keep(orders; is late) / count(#1) / count(orders) / is(#2; #3),"Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: whether all of orders satisfy is late
-A. keep(orders; is late) / count(#1) / at least(#2; 1)
-B. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; is late)
-C. with(orders; ""why""; is late)
-D. keep(orders; is late) / count(#1) / count(orders) / is(#2; #3)",D
-every-where-1,every where,whether all of visits satisfy is checked,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+Line: whether all of orders are late",keep(orders; late) / count(#1) / count(orders) / is(#2; #3),"Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: whether all of orders are late
+A. keep(orders; late) / count(#1) / at least(#2; 1)
+B. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; late)
+C. with(orders; ""why""; late)
+D. keep(orders; late) / count(#1) / count(orders) / is(#2; #3)",D
+every-where-1,every where,whether all of visits are checked,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
 - day before: the day before {1}
@@ -1956,13 +1956,13 @@ Example 3. Line: the sum of visits, divided by 250
 add up(visits)
 divided by(#1; 250)
 
-Line: whether all of visits satisfy is checked",keep(visits; is checked) / count(#1) / count(visits) / is(#2; #3),"Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: whether all of visits satisfy is checked
-A. keep(visits; is checked) / count(#1) / count(visits) / is(#2; #3)
-B. with(visits; ""by""; is checked)
-C. field(visits; ""within"") / more than(is checked; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")
-D. group(visits; is checked) / each pile(#1; count)",A
-every-where-2,every where,whether all of files satisfy is paid,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+Line: whether all of visits are checked",keep(visits; checked) / count(#1) / count(visits) / is(#2; #3),"Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: whether all of visits are checked
+A. keep(visits; checked) / count(#1) / count(visits) / is(#2; #3)
+B. with(visits; ""by""; checked)
+C. field(visits; ""within"") / more than(checked; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")
+D. group(visits; checked) / each pile(#1; count)",A
+every-where-2,every where,whether all of files are paid,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
 - day before: the day before {1}
@@ -2048,12 +2048,12 @@ Example 3. Line: the sum of visits, divided by 250
 add up(visits)
 divided by(#1; 250)
 
-Line: whether all of files satisfy is paid",keep(files; is paid) / count(#1) / count(files) / is(#2; #3),"Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: whether all of files satisfy is paid
-A. keep(files; is paid) / count(#1)
-B. keep(files; is paid) / count(#1) / count(files) / is(#2; #3)
-C. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; is paid)
-D. keys of(files) / first of(#1) / new row(#2; is paid)",B
+Line: whether all of files are paid",keep(files; paid) / count(#1) / count(files) / is(#2; #3),"Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: whether all of files are paid
+A. keep(files; paid) / count(#1)
+B. keep(files; paid) / count(#1) / count(files) / is(#2; #3)
+C. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; paid)
+D. keys of(files) / first of(#1) / new row(#2; paid)",B
 first-group-0,first group,the full 100 assigned to the earliest group in visits by month,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
@@ -2624,40 +2624,40 @@ A. keys of(files by sender) / last of(#1) / new row(#2; 40)
 B. keep(files by sender; 40) / count(#1)
 C. new row(""act""; ""every"") / with(#1; ""when""; files by sender) / with(#2; ""what""; 40)
 D. keep(files by sender; 40) / count(#1) / count(files by sender) / is(#2; #3)",A
-lasting-0,lasting,"the fix, to remain in effect for Priya",,"with(the fix; ""lasts""; Priya)","Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: the fix, to remain in effect for Priya
-A. keep(the fix; Priya) / count(#1) / at least(#2; 1)
-B. new row(""act""; ""ask"") / with(#1; ""who""; the fix) / with(#2; ""what""; Priya)
-C. with(the fix; ""why""; Priya)
-D. with(the fix; ""lasts""; Priya)",D
-lasting-1,lasting,"the report, to remain in effect for Codex",,"with(the report; ""lasts""; Codex)","Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: the report, to remain in effect for Codex
-A. with(the report; ""lasts""; Codex)
-B. with(the report; ""by""; Codex)
-C. field(the report; ""within"") / more than(Codex; #1) / field(the report; ""what"") / held when(#2; #3; ""it did not come in time"")
-D. group(the report; Codex) / each pile(#1; count)",A
-lasting-2,lasting,"the review, to remain in effect for Ana",,"with(the review; ""lasts""; Ana)","Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: the review, to remain in effect for Ana
-A. keep(the review; Ana) / count(#1)
-B. with(the review; ""lasts""; Ana)
-C. new row(""act""; ""every"") / with(#1; ""when""; the review) / with(#2; ""what""; Ana)
-D. keep(the review; Ana) / count(#1) / count(the review) / is(#2; #3)",B
-message-0,message,please send Priya the fix by Priya,,"new row(""act""; ""message"") / with(#1; ""who""; Priya) / with(#2; ""what""; the fix) / with(#3; ""how""; Priya)","Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: please send Priya the fix by Priya
-A. with(Priya; ""before""; the fix) / with(#1; ""lead""; Priya)
-B. new row(""act""; ""message"") / with(#1; ""who""; Priya) / with(#2; ""what""; the fix) / with(#3; ""how""; Priya)
-C. new row(""act""; ""remind"") / with(#1; ""who""; Priya) / with(#2; ""what""; the fix) / with(#3; ""when""; Priya)",B
-message-1,message,please send Codex the report by Codex,,"new row(""act""; ""message"") / with(#1; ""who""; Codex) / with(#2; ""what""; the report) / with(#3; ""how""; Codex)","Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: please send Codex the report by Codex
-A. new row(""act""; ""remind"") / with(#1; ""who""; Codex) / with(#2; ""what""; the report) / with(#3; ""when""; Codex)
-B. with(Codex; ""before""; the report) / with(#1; ""lead""; Codex)
-C. new row(""act""; ""message"") / with(#1; ""who""; Codex) / with(#2; ""what""; the report) / with(#3; ""how""; Codex)",C
-message-2,message,please send Ana the review by Ana,,"new row(""act""; ""message"") / with(#1; ""who""; Ana) / with(#2; ""what""; the review) / with(#3; ""how""; Ana)","Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: please send Ana the review by Ana
-A. new row(""act""; ""message"") / with(#1; ""who""; Ana) / with(#2; ""what""; the review) / with(#3; ""how""; Ana)
-B. with(Ana; ""before""; the review) / with(#1; ""lead""; Ana)
-C. new row(""act""; ""remind"") / with(#1; ""who""; Ana) / with(#2; ""what""; the review) / with(#3; ""when""; Ana)",A
-nearest-of-0,nearest of,"the nearest of orders, measured by is late","Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+lasting-0,lasting,"the price hold, to remain in effect for ten days",,"with(the price hold; ""lasts""; ten days)","Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: the price hold, to remain in effect for ten days
+A. keep(the price hold; ten days) / count(#1) / at least(#2; 1)
+B. new row(""act""; ""ask"") / with(#1; ""who""; the price hold) / with(#2; ""what""; ten days)
+C. with(the price hold; ""why""; ten days)
+D. with(the price hold; ""lasts""; ten days)",D
+lasting-1,lasting,"the freeze, to remain in effect for one week",,"with(the freeze; ""lasts""; one week)","Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: the freeze, to remain in effect for one week
+A. with(the freeze; ""lasts""; one week)
+B. with(the freeze; ""by""; one week)
+C. field(the freeze; ""within"") / more than(one week; #1) / field(the freeze; ""what"") / held when(#2; #3; ""it did not come in time"")
+D. group(the freeze; one week) / each pile(#1; count)",A
+lasting-2,lasting,"the discount, to remain in effect for two months",,"with(the discount; ""lasts""; two months)","Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: the discount, to remain in effect for two months
+A. keep(the discount; two months) / count(#1)
+B. with(the discount; ""lasts""; two months)
+C. new row(""act""; ""every"") / with(#1; ""when""; the discount) / with(#2; ""what""; two months)
+D. keep(the discount; two months) / count(#1) / count(the discount) / is(#2; #3)",B
+message-0,message,please send Priya the code by email,,"new row(""act""; ""message"") / with(#1; ""who""; Priya) / with(#2; ""what""; the code) / with(#3; ""how""; email)","Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: please send Priya the code by email
+A. with(Priya; ""before""; the code) / with(#1; ""lead""; email)
+B. new row(""act""; ""message"") / with(#1; ""who""; Priya) / with(#2; ""what""; the code) / with(#3; ""how""; email)
+C. new row(""act""; ""remind"") / with(#1; ""who""; Priya) / with(#2; ""what""; the code) / with(#3; ""when""; email)",B
+message-1,message,please send Codex the report by text,,"new row(""act""; ""message"") / with(#1; ""who""; Codex) / with(#2; ""what""; the report) / with(#3; ""how""; text)","Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: please send Codex the report by text
+A. new row(""act""; ""remind"") / with(#1; ""who""; Codex) / with(#2; ""what""; the report) / with(#3; ""when""; text)
+B. with(Codex; ""before""; the report) / with(#1; ""lead""; text)
+C. new row(""act""; ""message"") / with(#1; ""who""; Codex) / with(#2; ""what""; the report) / with(#3; ""how""; text)",C
+message-2,message,please send Ana the fix by chat,,"new row(""act""; ""message"") / with(#1; ""who""; Ana) / with(#2; ""what""; the fix) / with(#3; ""how""; chat)","Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: please send Ana the fix by chat
+A. new row(""act""; ""message"") / with(#1; ""who""; Ana) / with(#2; ""what""; the fix) / with(#3; ""how""; chat)
+B. with(Ana; ""before""; the fix) / with(#1; ""lead""; chat)
+C. new row(""act""; ""remind"") / with(#1; ""who""; Ana) / with(#2; ""what""; the fix) / with(#3; ""when""; chat)",A
+nearest-of-0,nearest of,"the nearest of orders, measured by month","Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
 - day before: the day before {1}
@@ -2743,13 +2743,13 @@ Example 3. Line: the sum of visits, divided by 250
 add up(visits)
 divided by(#1; 250)
 
-Line: the nearest of orders, measured by is late",in order of(orders; is late) / first of(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: the nearest of orders, measured by is late
-A. keep(orders; is late) / count(#1) / at least(#2; 1)
-B. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; is late)
-C. in order of(orders; is late) / first of(#1)
-D. with(orders; ""why""; is late)",C
-nearest-of-1,nearest of,"the nearest of visits, measured by is checked","Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+Line: the nearest of orders, measured by month",in order of(orders; month) / first of(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: the nearest of orders, measured by month
+A. keep(orders; month) / count(#1) / at least(#2; 1)
+B. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; month)
+C. in order of(orders; month) / first of(#1)
+D. with(orders; ""why""; month)",C
+nearest-of-1,nearest of,"the nearest of visits, measured by day","Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
 - day before: the day before {1}
@@ -2835,13 +2835,13 @@ Example 3. Line: the sum of visits, divided by 250
 add up(visits)
 divided by(#1; 250)
 
-Line: the nearest of visits, measured by is checked",in order of(visits; is checked) / first of(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: the nearest of visits, measured by is checked
-A. with(visits; ""by""; is checked)
-B. field(visits; ""within"") / more than(is checked; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")
-C. group(visits; is checked) / each pile(#1; count)
-D. in order of(visits; is checked) / first of(#1)",D
-nearest-of-2,nearest of,"the nearest of files, measured by is paid","Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+Line: the nearest of visits, measured by day",in order of(visits; day) / first of(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: the nearest of visits, measured by day
+A. with(visits; ""by""; day)
+B. field(visits; ""within"") / more than(day; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")
+C. group(visits; day) / each pile(#1; count)
+D. in order of(visits; day) / first of(#1)",D
+nearest-of-2,nearest of,"the nearest of files, measured by sender","Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
 - day before: the day before {1}
@@ -2927,13 +2927,13 @@ Example 3. Line: the sum of visits, divided by 250
 add up(visits)
 divided by(#1; 250)
 
-Line: the nearest of files, measured by is paid",in order of(files; is paid) / first of(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: the nearest of files, measured by is paid
-A. in order of(files; is paid) / first of(#1)
-B. keep(files; is paid) / count(#1)
-C. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; is paid)
-D. keep(files; is paid) / count(#1) / count(files) / is(#2; #3)",A
-newest-of-0,newest of,the most recent of orders by is late,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+Line: the nearest of files, measured by sender",in order of(files; sender) / first of(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: the nearest of files, measured by sender
+A. in order of(files; sender) / first of(#1)
+B. keep(files; sender) / count(#1)
+C. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; sender)
+D. keep(files; sender) / count(#1) / count(files) / is(#2; #3)",A
+newest-of-0,newest of,the most recent of orders by month,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
 - day before: the day before {1}
@@ -3019,13 +3019,13 @@ Example 3. Line: the sum of visits, divided by 250
 add up(visits)
 divided by(#1; 250)
 
-Line: the most recent of orders by is late",in order of(orders; is late) / last of(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: the most recent of orders by is late
-A. keep(orders; is late) / count(#1) / at least(#2; 1)
-B. in order of(orders; is late) / last of(#1)
-C. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; is late)
-D. with(orders; ""why""; is late)",B
-newest-of-1,newest of,the most recent of visits by is checked,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+Line: the most recent of orders by month",in order of(orders; month) / last of(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: the most recent of orders by month
+A. keep(orders; month) / count(#1) / at least(#2; 1)
+B. in order of(orders; month) / last of(#1)
+C. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; month)
+D. with(orders; ""why""; month)",B
+newest-of-1,newest of,the most recent of visits by day,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
 - day before: the day before {1}
@@ -3111,13 +3111,13 @@ Example 3. Line: the sum of visits, divided by 250
 add up(visits)
 divided by(#1; 250)
 
-Line: the most recent of visits by is checked",in order of(visits; is checked) / last of(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: the most recent of visits by is checked
-A. with(visits; ""by""; is checked)
-B. field(visits; ""within"") / more than(is checked; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")
-C. in order of(visits; is checked) / last of(#1)
-D. group(visits; is checked) / each pile(#1; count)",C
-newest-of-2,newest of,the most recent of files by is paid,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+Line: the most recent of visits by day",in order of(visits; day) / last of(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: the most recent of visits by day
+A. with(visits; ""by""; day)
+B. field(visits; ""within"") / more than(day; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")
+C. in order of(visits; day) / last of(#1)
+D. group(visits; day) / each pile(#1; count)",C
+newest-of-2,newest of,the most recent of files by sender,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
 - day before: the day before {1}
@@ -3203,13 +3203,13 @@ Example 3. Line: the sum of visits, divided by 250
 add up(visits)
 divided by(#1; 250)
 
-Line: the most recent of files by is paid",in order of(files; is paid) / last of(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: the most recent of files by is paid
-A. keep(files; is paid) / count(#1)
-B. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; is paid)
-C. keep(files; is paid) / count(#1) / count(files) / is(#2; #3)
-D. in order of(files; is paid) / last of(#1)",D
-oldest-of-0,oldest of,the earliest of orders by is late,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+Line: the most recent of files by sender",in order of(files; sender) / last of(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: the most recent of files by sender
+A. keep(files; sender) / count(#1)
+B. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; sender)
+C. keep(files; sender) / count(#1) / count(files) / is(#2; #3)
+D. in order of(files; sender) / last of(#1)",D
+oldest-of-0,oldest of,the earliest of orders by month,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
 - day before: the day before {1}
@@ -3295,13 +3295,13 @@ Example 3. Line: the sum of visits, divided by 250
 add up(visits)
 divided by(#1; 250)
 
-Line: the earliest of orders by is late",in order of(orders; is late) / first of(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: the earliest of orders by is late
-A. keep(orders; is late) / count(#1) / at least(#2; 1)
-B. in order of(orders; is late) / first of(#1)
-C. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; is late)
-D. with(orders; ""why""; is late)",B
-oldest-of-1,oldest of,the earliest of visits by is checked,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+Line: the earliest of orders by month",in order of(orders; month) / first of(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: the earliest of orders by month
+A. keep(orders; month) / count(#1) / at least(#2; 1)
+B. in order of(orders; month) / first of(#1)
+C. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; month)
+D. with(orders; ""why""; month)",B
+oldest-of-1,oldest of,the earliest of visits by day,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
 - day before: the day before {1}
@@ -3387,13 +3387,13 @@ Example 3. Line: the sum of visits, divided by 250
 add up(visits)
 divided by(#1; 250)
 
-Line: the earliest of visits by is checked",in order of(visits; is checked) / first of(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: the earliest of visits by is checked
-A. with(visits; ""by""; is checked)
-B. field(visits; ""within"") / more than(is checked; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")
-C. in order of(visits; is checked) / first of(#1)
-D. group(visits; is checked) / each pile(#1; count)",C
-oldest-of-2,oldest of,the earliest of files by is paid,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+Line: the earliest of visits by day",in order of(visits; day) / first of(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: the earliest of visits by day
+A. with(visits; ""by""; day)
+B. field(visits; ""within"") / more than(day; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")
+C. in order of(visits; day) / first of(#1)
+D. group(visits; day) / each pile(#1; count)",C
+oldest-of-2,oldest of,the earliest of files by sender,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
 - day before: the day before {1}
@@ -3479,12 +3479,12 @@ Example 3. Line: the sum of visits, divided by 250
 add up(visits)
 divided by(#1; 250)
 
-Line: the earliest of files by is paid",in order of(files; is paid) / first of(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: the earliest of files by is paid
-A. keep(files; is paid) / count(#1)
-B. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; is paid)
-C. keep(files; is paid) / count(#1) / count(files) / is(#2; #3)
-D. in order of(files; is paid) / first of(#1)",D
+Line: the earliest of files by sender",in order of(files; sender) / first of(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: the earliest of files by sender
+A. keep(files; sender) / count(#1)
+B. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; sender)
+C. keep(files; sender) / count(#1) / count(files) / is(#2; #3)
+D. in order of(files; sender) / first of(#1)",D
 remind-0,remind,please remind Priya of the fix on 2024-02-09,,"new row(""act""; ""remind"") / with(#1; ""who""; Priya) / with(#2; ""what""; the fix) / with(#3; ""when""; 2024-02-09)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: please remind Priya of the fix on 2024-02-09
 A. new row(""act""; ""remind"") / with(#1; ""who""; Priya) / with(#2; ""what""; the fix) / with(#3; ""when""; 2024-02-09)
@@ -3500,7 +3500,7 @@ Line: please remind Ana of the review on 2024-12-31
 A. with(Ana; ""before""; the review) / with(#1; ""lead""; 2024-12-31)
 B. new row(""act""; ""message"") / with(#1; ""who""; Ana) / with(#2; ""what""; the review) / with(#3; ""how""; 2024-12-31)
 C. new row(""act""; ""remind"") / with(#1; ""who""; Ana) / with(#2; ""what""; the review) / with(#3; ""when""; 2024-12-31)",C
-share-where-0,share where,the proportion of orders satisfying is late,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+share-where-0,share where,the proportion of orders that are late,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
 - day before: the day before {1}
@@ -3586,13 +3586,13 @@ Example 3. Line: the sum of visits, divided by 250
 add up(visits)
 divided by(#1; 250)
 
-Line: the proportion of orders satisfying is late",keep(orders; is late) / count(#1) / count(orders) / out of(#2; #3),"Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: the proportion of orders satisfying is late
-A. keep(orders; is late) / count(#1) / at least(#2; 1)
-B. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; is late)
-C. with(orders; ""why""; is late)
-D. keep(orders; is late) / count(#1) / count(orders) / out of(#2; #3)",D
-share-where-1,share where,the proportion of visits satisfying is checked,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+Line: the proportion of orders that are late",keep(orders; late) / count(#1) / count(orders) / out of(#2; #3),"Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: the proportion of orders that are late
+A. keep(orders; late) / count(#1) / at least(#2; 1)
+B. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; late)
+C. with(orders; ""why""; late)
+D. keep(orders; late) / count(#1) / count(orders) / out of(#2; #3)",D
+share-where-1,share where,the proportion of visits that are checked,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
 - day before: the day before {1}
@@ -3678,13 +3678,13 @@ Example 3. Line: the sum of visits, divided by 250
 add up(visits)
 divided by(#1; 250)
 
-Line: the proportion of visits satisfying is checked",keep(visits; is checked) / count(#1) / count(visits) / out of(#2; #3),"Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: the proportion of visits satisfying is checked
-A. keep(visits; is checked) / count(#1) / count(visits) / out of(#2; #3)
-B. with(visits; ""by""; is checked)
-C. field(visits; ""within"") / more than(is checked; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")
-D. group(visits; is checked) / each pile(#1; count)",A
-share-where-2,share where,the proportion of files satisfying is paid,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+Line: the proportion of visits that are checked",keep(visits; checked) / count(#1) / count(visits) / out of(#2; #3),"Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: the proportion of visits that are checked
+A. keep(visits; checked) / count(#1) / count(visits) / out of(#2; #3)
+B. with(visits; ""by""; checked)
+C. field(visits; ""within"") / more than(checked; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")
+D. group(visits; checked) / each pile(#1; count)",A
+share-where-2,share where,the proportion of files that are paid,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
 - day before: the day before {1}
@@ -3770,12 +3770,12 @@ Example 3. Line: the sum of visits, divided by 250
 add up(visits)
 divided by(#1; 250)
 
-Line: the proportion of files satisfying is paid",keep(files; is paid) / count(#1) / count(files) / out of(#2; #3),"Which plain Derpish steps say exactly this line? Answer with the letter only.
-Line: the proportion of files satisfying is paid
-A. keep(files; is paid) / count(#1)
-B. keep(files; is paid) / count(#1) / count(files) / out of(#2; #3)
-C. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; is paid)
-D. keep(files; is paid) / count(#1) / count(files) / is(#2; #3)",B
+Line: the proportion of files that are paid",keep(files; paid) / count(#1) / count(files) / out of(#2; #3),"Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: the proportion of files that are paid
+A. keep(files; paid) / count(#1)
+B. keep(files; paid) / count(#1) / count(files) / out of(#2; #3)
+C. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; paid)
+D. keep(files; paid) / count(#1) / count(files) / is(#2; #3)",B
 tell-0,tell,please tell Priya: the fix,,"new row(""act""; ""tell"") / with(#1; ""who""; Priya) / with(#2; ""what""; the fix)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: please tell Priya: the fix
 A. new row(""act""; ""tell"") / with(#1; ""who""; Priya) / with(#2; ""what""; the fix)

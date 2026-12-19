@@ -12,6 +12,7 @@ Each High word then carries a "lands on how many models" number, the round's fit
 """
 
 import csv
+import fractions
 import os
 import re
 import sys
@@ -31,9 +32,18 @@ def _plain_words(T):
     return [(r["word"], r["says"]) for r in dl._csv("words.csv", T.rows) if r["word"] not in high]
 
 
+# a program input reads as a test ("are late") or as a key ("by month"), so each gets natural names (BEAST HDF-8 v3:
+# "how many of orders satisfy is late" is not English)
+TESTS = {"keep", "count where", "any where", "every where", "share where", "pair up", "up to n tries"}
+TEST_NAMES, KEY_NAMES = ["late", "checked", "paid"], ["month", "day", "sender"]
+
 OWN = {"every": [["week", "the count"], ["morning", "the report"], ["month", "the billing"]],
        "when": [["the merge breaks", "the fix"], ["a file arrives", "the import"], ["Priya signs off", "the publish"]],
        "until": [["the song ends", "the loop"], ["the queue is empty", "the import"], ["Friday", "the check"]],
+       "ahead of": [["the click", "I come in", "two bars"], ["the reminder", "the meeting", "one hour"], ["the backup", "the update", "ten minutes"]],
+       "message": [["Priya", "the code", "email"], ["Codex", "the report", "text"], ["Ana", "the fix", "chat"]],
+       "lasting": [["the price hold", "ten days"], ["the freeze", "one week"], ["the discount", "two months"]],
+       "because": [["the recount", "the dice were misread"], ["the audit", "we need a record"], ["the fix", "the build broke"]],
        "by": [["the fix", "2024-02-09"], ["the report", "2024-03-01"], ["the review", "2024-12-31"]]}
 
 # Three varied worked examples, none of them a High word's own opening (BEAST HDF-8 butler rerun, 2026-12-19: with one
@@ -57,7 +67,9 @@ def prompts(T, register="butler"):
         takes = w["takes"].split("|")
         says = T.voices.get(("butler", h), w)["says"] if register == "butler" else w["says"]
         for k in range(3):
-            args = OWN[h][k] if h in OWN else [SAMPLES.get(t, SAMPLES["list"])[k] for t in takes]
+            args = OWN[h][k] if h in OWN else [
+                (TEST_NAMES if h in TESTS else KEY_NAMES)[k] if t == "program" else SAMPLES.get(t, SAMPLES["list"])[k]
+                for t in takes]
             line = re.sub(r"\{(\d)\}", lambda m: args[int(m.group(1)) - 1], says)
             want = dl.open_steps(T, [dict(name="answer", word=h, args="|".join(args))])
             prompt = ("Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these "
@@ -113,6 +125,53 @@ def _parse_reply(text):
     return steps
 
 
+DATA = {"orders": [3, 8, 5, 2, 7, 4, 8], "visits": [5, 1, 4, 1, 6], "files": [2, 9, 4, 9, 1]}
+PROGRAMS = {"late": lambda x: x % 2 == 1, "checked": lambda x: x > 3, "paid": lambda x: x % 3 == 0,
+            "month": lambda x: x % 3, "day": lambda x: x % 2, "sender": lambda x: x > 4}
+
+
+class _Run:
+    def one(self, p, x):
+        return PROGRAMS[p](x)
+
+
+def _run(T, steps):
+    """Run parsed steps on a small table (DATA, PROGRAMS); None when they can't run. Two routes to the same answer then
+    count alike (BEAST HDF-8 v3: divided by where the key had out of was marked wrong)."""
+    env, r = {}, _Run()
+    try:
+        out = None
+        for name, word, args in steps:
+            w = T.words.get(word)
+            if not w:
+                return None
+            vals = []
+            for a, slot in zip(args, w["takes"].split("|")):
+                a = a.strip()
+                if a in env:
+                    vals.append(env[a])
+                elif slot == "program" and a in PROGRAMS:
+                    vals.append(a)
+                elif a in DATA:
+                    vals.append(DATA[a])
+                elif a.startswith('"') and a.endswith('"'):
+                    vals.append(a[1:-1])
+                elif re.fullmatch(r"-?\d+", a):
+                    vals.append(int(a))
+                elif a in ("visits by month", "orders by day", "files by sender"):
+                    base, key = a.split(" by ")
+                    vals.append(dl.OPS["group"](r, DATA[base], key))
+                else:
+                    vals.append(a)
+            out = dl.OPS[w["op"]](r, *vals)
+            env[name] = out
+        if isinstance(out, (int, float, fractions.Fraction)) and not isinstance(out, bool):
+            out = round(float(out), 9)  # a share as a fraction or a decimal is the same answer
+        return ("ok", repr(out))
+    except Exception:
+        return None
+
+
 def score(T, path):
     want = {p["id"]: p for p in prompts(T)}
     tally = {}
@@ -126,7 +185,11 @@ def score(T, path):
                 continue  # not answerable from the open prompt
             exp = [("#%d" % i, x.split("(")[0], x.split("(", 1)[1].rstrip(")").split("; "))
                    for i, x in enumerate(p["want"].split(" / "), 1)]
-            ok = _shape(_parse_reply(r["reply"])) == _shape(exp)
+            got = _parse_reply(r["reply"])
+            ok = _shape(got) == _shape(exp)
+            if not ok:  # a different route to the same answer on the small table counts
+                a, b = _run(T, got), _run(T, [(n, w, [x.strip() for x in args]) for n, w, args in exp])
+                ok = a is not None and a == b
         t = tally.setdefault((r["model"] + ("/choice" if r.get("form") == "choice" else ""), p["high"]), [0, 0])
         t[0] += ok
         t[1] += 1

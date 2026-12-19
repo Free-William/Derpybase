@@ -20,7 +20,7 @@ class Hearth(unittest.TestCase):
         cls.held = [json.loads(l) for l in open(os.path.join(cls.dir, "held.jsonl"), encoding="utf-8")]
 
     def test_every_part_trains_and_is_checked(self):
-        for part in ("slices", "voice", "high", "steps"):   # character fills once Selves (PR 313) or box lines land
+        for part in ("slices", "voice", "high", "steps", "character"):
             self.assertGreater(self.receipt["counts"][part]["train"], 0, part)
             self.assertGreater(self.receipt["counts"][part]["test"], 0, part)
 
@@ -39,7 +39,7 @@ class Hearth(unittest.TestCase):
         with open(gold, "w") as g, open(bad, "w") as b:
             for e in self.held:
                 g.write(json.dumps({"answer": e["messages"][-1]["content"]}) + "\n")
-                b.write(json.dumps({"answer": "Okay okay! Sure thing."}) + "\n")
+                b.write(json.dumps({"answer": "Sure thing."}) + "\n")
         self.assertTrue(all(v["right"] == v["of"] for v in H.check(os.path.join(self.dir, "held.jsonl"), gold).values()))
         self.assertTrue(all(v["right"] == 0 for v in H.check(os.path.join(self.dir, "held.jsonl"), bad).values()))
 

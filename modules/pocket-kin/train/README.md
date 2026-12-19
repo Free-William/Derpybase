@@ -11,7 +11,7 @@ Will (2026-12-19): "Let's go ahead and do a 4B one that knows both High and regu
 | high | each High word's example line said the core way, and back (`tiers.csv` "said in core"; gaps skipped) | every third High word, both ways |
 | steps | plans that cloud agents wrote and Pip read whole (cloud-trials round D1), as the picked-step JSON pairing p3 asks for | the "ours" task family, so the check is on unseen tasks |
 
-Today that is 934 examples to train on and 269 held out, about 300k tokens an epoch. The High part covers 13 words both ways (26 pairs, 8 of them held out), and it grows as Derpish adds High words.
+Today that is 1,209 examples to train on and 342 held out (with Codex's 300 synthetic plans and 48 of its lines in character for Hearth), about 380k tokens an epoch. The High part covers 13 words both ways (26 pairs, 8 of them held out), and it grows as Derpish adds High words.
 
 ## Run it (BEAST)
 
@@ -49,7 +49,7 @@ Each home has at least 15 such words, 10 or more of them its own (a test checks 
 
 The kit trains on lines said in character, in everyday work situations:
 - the Selves lines from PR 313, once it merges;
-- lines box agents write into [`../rows/character-lines.csv`](../rows/character-lines.csv). `hearth.py lines-check` lets a line in only if it uses at least two of the home's trait words, says no number or `*name*`, and stays under 45 words.
+- lines box agents write into [`../rows/character-lines.csv`](../rows/character-lines.csv). `hearth.py lines-check` lets a line in only if it uses at least one of the home's trait words (one, because lines in character are short; whether homes stay distinct is the blind read's job), says no number or `*name*`, and stays under 45 words.
 
 The check scores a held-out character answer on whether it leans into the home's words. It isn't scored on matching the line word for word.
 

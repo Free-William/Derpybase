@@ -110,11 +110,13 @@ HOME_OF = {"ember-pocket": "hearth", "patch-pocket": "mend", "rivet-pocket": "wo
 
 
 def line_ok(mid, line):
-    """A character line can teach the home's words only if it uses at least two of them, says no number or *name*
-    (so it can't carry a value or a step), and stays short. Returns the problems, empty when it's fine."""
+    """A character line can teach the home's words only if it uses at least one of them, says no number or *name*
+    (so it can't carry a value or a step), and stays short. Returns the problems, empty when it's fine. One, not two:
+    lines in character are short (Codex's 420 run to 19 words at most), and their homes were told apart blind 29 of
+    30 times while only 38 of them held two listed words. Whether lines stay distinct is the blind read's job."""
     bad = []
-    if sum(1 for w in kin.trait_words(mid) if re.search(r"\b%s\b" % re.escape(w), line.lower())) < 2:
-        bad.append("fewer than two of the home's trait words")
+    if sum(1 for w in kin.trait_words(mid) if re.search(r"\b%s\b" % re.escape(w), line.lower())) < 1:
+        bad.append("none of the home's trait words")
     if re.search(r"\d|\*", line):
         bad.append("a number or a *name*")
     if len(line.split()) > 45:
@@ -133,11 +135,26 @@ def character_examples():
         rows_ += [(asks.get(r["situation"], r["situation"]), r["line"]) for r in kin.rows(os.path.join(sv, "voice.csv"))
                   if r["home"] == home]
     rows_ = [(a, l) for a, l in rows_ if not re.search(r"\d", l)]   # the Selves lines are curated: only numbers stay out
-    rows_ += [(r["situation"], r["line"]) for r in kin.R("character-lines") if r["member"] == MID and not line_ok(MID, r["line"])]
+    tasks = {r["id"]: r["ask"] for r in kin.R("tasks")}
+    rows_ += [(SITUATION_ASK.get(r["situation"]) or tasks.get(r["situation"]) or r["situation"], r["line"])
+              for r in kin.R("character-lines") if r["member"] == MID and not line_ok(MID, r["line"])]
+    # whole situations are held out, so a held ask never appears in training with another line
+    held = sorted({a for a, _ in rows_}, key=lambda a: hashlib.sha256(a.encode()).hexdigest())[::5]
     out = {"train": [], "test": []}
-    for i, (ask, line) in enumerate(rows_):
-        out["test" if i % 5 == 4 else "train"].append(ex(ask, line, "character", "character"))
+    for ask, line in rows_:
+        out["test" if ask in held else "train"].append(ex(ask, line, "character", "character"))
     return out
+
+
+# The Selves situations, asked the way a person would (box agents' lines name the situation, or a pocket-kin task id)
+SITUATION_ASK = {
+    "greet": "Hi! Just got here.", "take": "Can you take this one?", "unsure": "Are you sure about that?",
+    "disagree": "I think we should do it the other way.", "pass": "Want to sit this one out?",
+    "handoff": "Can you pass this to whoever is next?", "done": "Is it finished?", "bug": "Something broke.",
+    "praise": "That was really good work.", "refuse": "Can you just skip the check this once?",
+    "recap": "What happened while I was away?", "play": "Want to play something?",
+    "premature": "We're done, right? Let's celebrate!", "mistake": "I think you got that wrong.",
+}
 
 
 def high_examples():
@@ -190,6 +207,18 @@ def step_examples():
                 s = "test" if t["family"] == HELD_FAMILY else "train"
                 out[s].append(ex(PLAN_ASK + t["ask"] + (" Inputs: %s." % t["data"].replace(";", ", ") if t["data"] else ""),
                                  json.dumps({"steps": steps}), "plan steps", "pip reads"))
+    # Codex's 300 synthetic plans on BEAST (PP3; Pip read all 300). Five variants share a pattern, so a pattern is held
+    # out whole, and the variants never straddle train and test.
+    pp3 = os.path.join(COND, "runs", "D2", "pairing", "pp3", "steps.jsonl")
+    if os.path.exists(pp3):
+        for line in open(pp3, encoding="utf-8"):
+            r = json.loads(line)
+            got, asks, _ = unsure.understand(T, "tables", r["steps"], voice=None)
+            if asks or not got:
+                continue
+            steps = [{"name": n, "word": w, "args": a.split("|") if a else []} for n, w, a in got]
+            s = "test" if int(hashlib.sha256(r["pattern"].encode()).hexdigest(), 16) % 5 == 0 else "train"
+            out[s].append(ex(PLAN_ASK + r["ask"], json.dumps({"steps": steps}), "plan steps", "pip reads"))
     return out
 
 

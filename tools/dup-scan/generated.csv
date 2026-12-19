@@ -29,3 +29,5 @@ modules/tabletop/gazette.html,modules/tabletop/tabletop.py,modules/tabletop/tabl
 modules/history/views/history.html,modules/history/page.html,modules/history/history.py
 modules/door/views/door.html,modules/door/page.html,modules/door/door.py
 data/examples/gearwell/pipeline/playback/playback.html,data/examples/gearwell/pipeline/playback/page.html,data/examples/gearwell/pipeline/playback/build_page.py
+modules/derpish/findings/metal/tablet.html,modules/derpish/findings/metal/tablet.template.html,modules/derpish/findings/metal/tablet.py
+modules/pruned/index.html,modules/pruned/page.html,modules/pruned/pruned.py

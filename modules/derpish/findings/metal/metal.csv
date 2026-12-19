@@ -1,0 +1,4 @@
+program,rows,agree,held,held both,c lines
+is a fair roll,20000,20000,2271,20000,57
+action roll,20000,20000,4476,20000,66
+is risky,20000,20000,0,20000,16

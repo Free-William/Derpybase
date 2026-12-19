@@ -83,7 +83,7 @@ Codex drove both desktop tools by hand on BEAST (branch `box/claude-beast/cb4-de
 | Care path filters the pairs | 1 click, on a plain grid; ribbons and communities need an extension | the same | 1 click on a flow ribbon; the map re-clusters |
 | Era or year range | 1 click / 1 drag | 1 click / slider | 1 drag (click = decade); eras drawn behind |
 
-One run by hand with no timings. Our side is checked by `test_page.js` in a browser, not by the same person on the
+One run by hand with no timings. A follow-up found Power BI's tooltip does open by keyboard (with the chart selected: Ctrl+Right past the axis labels, Enter, an arrow to a bar, Ctrl+H), an easy sequence to miss; Ctrl+Space adds bars one at a time (the three-year total was right). Our side is checked by `test_page.js` in a browser, not by the same person on the
 same box,. The timeline takes the keyboard too: arrows move a year, Shift+arrows stretch a range, Enter picks.
 
 ## Forks weighed

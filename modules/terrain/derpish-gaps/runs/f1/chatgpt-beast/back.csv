@@ -1,0 +1,209 @@
+model,node,reply
+chatgpt-family via codex exec gpt-6.2-astra,cb001,"Take Saturday's loaf day records that sold out, order them by sellout time, and give me the first three unique loaves."
+chatgpt-family via codex exec gpt-6.2-astra,cb002,Keep the loaf day records where the quantity baked is at least 20.
+chatgpt-family via codex exec gpt-6.2-astra,cb003,"Look up the list history as it was just before the price increase, pair it as before and after with the current list, and show which loaves entered, left, or changed position."
+chatgpt-family via codex exec gpt-6.2-astra,cb004,"When a repair is picked up, text the repair's receipt to its rider."
+chatgpt-family via codex exec gpt-6.2-astra,cb005,"Text the receipt to the repair's payer if it is a gift, or to the rider otherwise."
+chatgpt-family via codex exec gpt-6.2-astra,cb006,"For each sale, calculate net as take minus card fees, group the sales by stall, and add up the net for each stall."
+chatgpt-family via codex exec gpt-6.2-astra,cb007,"When closing, total the unrounded amounts and round that total to the nearest 5."
+chatgpt-family via codex exec gpt-6.2-astra,cb008,"Print the envelopes and dry the invitations at the same time, and wait for both to finish."
+chatgpt-family via codex exec gpt-6.2-astra,cb009,Hold the whole order as awaiting Jo's sample approval whenever Jo has not signed off on the sample.
+chatgpt-family via codex exec gpt-6.2-astra,cb010,"When Jo declines, set the order's design back to what it was in the design history yesterday."
+chatgpt-family via codex exec gpt-6.2-astra,cb011,Keep the leases whose lease end is within 42 days after today.
+chatgpt-family via codex exec gpt-6.2-astra,cb012,"Keep the units whose status is ""empty"" and record them in a new ""empty units"" row."
+chatgpt-family via codex exec gpt-6.2-astra,cb013,"For each order, mark it as ""might miss funeral"" if the funeral time is before the latest plausible arrival."
+chatgpt-family via codex exec gpt-6.2-astra,cb014,"If the chapel time equals the ticket time, use the ticket time; otherwise use the chapel time."
+chatgpt-family via codex exec gpt-6.2-astra,cb015,"Subtract usable oat milk on hand from expected oat milk use through Friday, take the larger of that or 0 as a row for ""oat milk quantity"", and hand it to the ordering service."
+chatgpt-family via codex exec gpt-6.2-astra,cb016,"Use the forecast if it is not empty, or use last Friday's sales otherwise."
+chatgpt-family via codex exec gpt-6.2-astra,cb017,"Count redo events by alteration, keep the alterations with a redo count greater than 1, and list those alterations."
+chatgpt-family via codex exec gpt-6.2-astra,cb018,"For each alteration, find the earliest fitting by fitting time and set its fitter as the alteration's ""original fitter""."
+chatgpt-family via codex exec gpt-6.2-astra,cb019,Keep only the candidate pairs where the first experiment and second experiment are different.
+chatgpt-family via codex exec gpt-6.2-astra,cb020,Keep the candidate pairs who are not siblings.
+chatgpt-family via codex exec gpt-6.2-astra,cb021,"For each book loan, keep the school calendar days before the due date in date order, take the third one before the due date, and remind the family on that day that books are due."
+chatgpt-family via codex exec gpt-6.2-astra,cb022,Keep only the reminder recipients who have not already renewed.
+chatgpt-family via codex exec gpt-6.2-astra,cb023,"Order the teams by wins descending, then speaker points descending."
+chatgpt-family via codex exec gpt-6.2-astra,cb024,"For each side, sort the side scores by score and keep all except the lowest one."
+chatgpt-family via codex exec gpt-6.2-astra,cb025,"For each class, divide the roll length in centimetres by 30 and round down to the nearest whole number."
+chatgpt-family via codex exec gpt-6.2-astra,cb026,"Subtract 100 from the roll length in centimetres, with a minimum of 0."
+chatgpt-family via codex exec gpt-6.2-astra,cb027,"Look at the form records as they were at noon, keep those where both the first form and the second form are empty, and get each student."
+chatgpt-family via codex exec gpt-6.2-astra,cb028,Show what was on the outstanding list as it was at the last check that is no longer in the current outstanding list.
+chatgpt-family via codex exec gpt-6.2-astra,cb029,"Whenever a stop moves by more than 1 block, tell the affected drivers the new stop location."
+chatgpt-family via codex exec gpt-6.2-astra,cb030,"When dispatch confirms the new address, do the next step."
+chatgpt-family via codex exec gpt-6.2-astra,cb031,Ask me each of the fraction questions that were answered incorrectly.
+chatgpt-family via codex exec gpt-6.2-astra,cb032,Keep asking the next question until the last 4 answers are all present and all correct.
+chatgpt-family via codex exec gpt-6.2-astra,cb033,Order the boxes by expiration date and pack each box in that order.
+chatgpt-family via codex exec gpt-6.2-astra,cb034,Keep the items dated today and set each of them aside for walk-ins.
+chatgpt-family via codex exec gpt-6.2-astra,cb035,"Keep only the draft numbers whose source type is ""interview."""
+chatgpt-family via codex exec gpt-6.2-astra,cb036,"For each entry, if it is a rough estimate, set its amount to the estimate marked as a guess; otherwise keep the entry as it is."
+chatgpt-family via codex exec gpt-6.2-astra,cb037,Filter tonight's shifts to the empty ones and filter the volunteers to the trained ones.
+chatgpt-family via codex exec gpt-6.2-astra,cb038,Keep asking the next backup if they can cover the shift until somebody agrees.
+chatgpt-family via codex exec gpt-6.2-astra,cb039,Take the unique candidates and exclude the people already asked.
+chatgpt-family via codex exec gpt-6.2-astra,cb040,Count how many different visitors have a return date within the allowed number of days after an earlier visit date.
+chatgpt-family via codex exec gpt-6.2-astra,cb041,"If the pass was shared, mark it as unable to judge because of a shared pass; otherwise, use the visit classification."
+chatgpt-family via codex exec gpt-6.2-astra,cb042,"Take the unique households from the gifts and tell each one, ""Thank you for your gift."""
+chatgpt-family via codex exec gpt-6.2-astra,cb043,"Ask the family whether they would like their name on the wall, and when they agree, display the family name."
+chatgpt-family via codex exec gpt-6.2-astra,cb044,"For each dog, keep the foster homes where the dog's weight is less than the home's weight limit and record them as the dog's eligible homes."
+chatgpt-family via codex exec gpt-6.2-astra,cb045,"Multiply the weight in kilograms by 2.20462262185 for the weight in pounds on the card, and keep the weight in kilograms on the file record."
+chatgpt-family via codex exec gpt-6.2-astra,cb046,"Using Saturday's crew notes, draw a map marking each section the crew reported washed out."
+chatgpt-family via codex exec gpt-6.2-astra,cb047,"Using the route records, draw the old route beside the detour using the same scale."
+chatgpt-family via codex exec gpt-6.2-astra,cb048,Find the waiting patient who has been waiting the longest and ask them about the cancellation offer.
+chatgpt-family via codex exec gpt-6.2-astra,cb049,No steps provided.
+chatgpt-family via codex exec gpt-6.2-astra,cb050,"For each breakfast observation, add a new row with the observation date as ""date"" and the observed eating time as ""breakfast eaten at""."
+chatgpt-family via codex exec gpt-6.2-astra,cb051,"If anyone saw him eat, record the observed eating time; otherwise leave it blank."
+chatgpt-family via codex exec gpt-6.2-astra,cb052,Group the walking records by day and add up the distance in miles for each day.
+chatgpt-family via codex exec gpt-6.2-astra,cb053,"For each day, mark ""devices disagree"" if the phone distance and watch distance do not match."
+chatgpt-family via codex exec gpt-6.2-astra,cb054,Group the overnight records by the sleep onset date.
+chatgpt-family via codex exec gpt-6.2-astra,cb055,"If the sleep onset is only roughly known, mark the approximate sleep onset as a guess; otherwise, use the recorded sleep onset."
+chatgpt-family via codex exec gpt-6.2-astra,cb056,"For each of tomorrow's patients, translate tomorrow's prep notes into the patient's preferred language and tell the patient."
+chatgpt-family via codex exec gpt-6.2-astra,cb057,"If the preferred language is empty, ask the patient which language they prefer and then send the notes in the chosen language; otherwise, send the notes in their preferred language."
+chatgpt-family via codex exec gpt-6.2-astra,cb058,"Look at desk coverage as it was at alarm time, keep the rows covering both the first desk and the second desk, and list each person."
+chatgpt-family via codex exec gpt-6.2-astra,cb059,Look up the rota revision history as it was at the alarm time.
+chatgpt-family via codex exec gpt-6.2-astra,cb060,"Find the shortest mile run duration before the break starts and the shortest mile run duration after the break ends, and return them together as ""before"" and ""after""."
+chatgpt-family via codex exec gpt-6.2-astra,cb061,Keep only the runs that are not downhill.
+chatgpt-family via codex exec gpt-6.2-astra,cb062,"When the shield drops, ping both healers with ""shield down""."
+chatgpt-family via codex exec gpt-6.2-astra,cb063,"For each healer, send a ""shield down"" ping to the reserve if the healer is stunned, or to the healer otherwise."
+chatgpt-family via codex exec gpt-6.2-astra,cb064,"For each hint request, save the board and then give a hint."
+chatgpt-family via codex exec gpt-6.2-astra,cb065,"When an undo hint is requested, restore the current game's board to the saved board from before the hint."
+chatgpt-family via codex exec gpt-6.2-astra,cb066,"Keep the players who, in today's games ordered by game time, had at least one point where their last three games through the current game were all won."
+chatgpt-family via codex exec gpt-6.2-astra,cb067,Keep the chronological games that are not byes.
+chatgpt-family via codex exec gpt-6.2-astra,cb068,No steps provided.
+chatgpt-family via codex exec gpt-6.2-astra,cb069,"For each replay frame, set the playback speed to reduced playback speed if the doors are closing, or normal playback speed otherwise."
+chatgpt-family via codex exec gpt-6.2-astra,cb070,"Check which players were present at kill time, count them by player, and share out the loot units accordingly."
+chatgpt-family via codex exec gpt-6.2-astra,cb071,"Multiply the equal whole coin share by the player count, subtract that from the total coins, and add the remainder to the guild bank's coins."
+chatgpt-family via codex exec gpt-6.2-astra,cb072,"Keep the completed runs and find the one with the smallest elapsed time; for each current split, look up that split name in the record splits, subtract it from the current split time, and store the result as ""difference"" on the split."
+chatgpt-family via codex exec gpt-6.2-astra,cb073,"If the new time is less than the record time, pick the new run; otherwise keep the old record."
+chatgpt-family via codex exec gpt-6.2-astra,cb074,No steps provided.
+chatgpt-family via codex exec gpt-6.2-astra,cb075,"For every second round, set the round's host to the next person after the current host in the host order."
+chatgpt-family via codex exec gpt-6.2-astra,cb076,"Play the alto part and sing the melody at the same time, and wait for both to finish."
+chatgpt-family via codex exec gpt-6.2-astra,cb077,Keep playing the tricky passage until the stop tap.
+chatgpt-family via codex exec gpt-6.2-astra,cb078,"Keep the dance tracks that are under four minutes, take the first 5, and queue each one."
+chatgpt-family via codex exec gpt-6.2-astra,cb079,Keep only the next track candidates whose artist is not the previous artist.
+chatgpt-family via codex exec gpt-6.2-astra,cb080,"Save a vocal copy first, then clean up the vocals."
+chatgpt-family via codex exec gpt-6.2-astra,cb081,No steps provided.
+chatgpt-family via codex exec gpt-6.2-astra,cb082,Start the click when the current bar is two bars before the entrance bar.
+chatgpt-family via codex exec gpt-6.2-astra,cb083,"When the bass joins, fade out the click."
+chatgpt-family via codex exec gpt-6.2-astra,cb084,"Subtract the opener fee from the ticket money, then pay the opener and divide the remaining ticket money."
+chatgpt-family via codex exec gpt-6.2-astra,cb085,Use the door tally if the scanner went offline; otherwise use the scanner tally.
+chatgpt-family via codex exec gpt-6.2-astra,cb086,"Keep dinner completions on weekdays, and when weekday dinner ends, tell me ""Time to practise."""
+chatgpt-family via codex exec gpt-6.2-astra,cb087,Keep the practice reminder occasions when fewer than 20 minutes have been played today.
+chatgpt-family via codex exec gpt-6.2-astra,cb088,"Group likely recordings of the same show, identify the evidence for each match, and mark the result as a guess."
+chatgpt-family via codex exec gpt-6.2-astra,cb089,Tell me the source of the match evidence.
+chatgpt-family via codex exec gpt-6.2-astra,cb090,Look up today's bin rota and get the assigned person.
+chatgpt-family via codex exec gpt-6.2-astra,cb091,"When the original assignee is away, assign their turn to me and my turn to the original assignee, doing both and waiting for both."
+chatgpt-family via codex exec gpt-6.2-astra,cb092,Water the raised beds every third sunrise from the schedule start.
+chatgpt-family via codex exec gpt-6.2-astra,cb093,Keep the scheduled watering cycles where overnight rain was less than 0.5 inches.
+chatgpt-family via codex exec gpt-6.2-astra,cb094,Take every third sunrise from the original start and keep only the ones where the cycle goes ahead.
+chatgpt-family via codex exec gpt-6.2-astra,cb095,Keep the photos whose date is before the kids' school start date.
+chatgpt-family via codex exec gpt-6.2-astra,cb096,Keep the visible items that are not among the items the kids asked me not to share.
+chatgpt-family via codex exec gpt-6.2-astra,cb097,"For each recipe ingredient, multiply its quantity by 10 divided by 6 and update the ingredient's quantity."
+chatgpt-family via codex exec gpt-6.2-astra,cb098,"If the ingredient is eggs, round the exact quantity up to the next whole number; otherwise, use the exact quantity."
+chatgpt-family via codex exec gpt-6.2-astra,cb099,Subtract the heating bill before the rent increase from the current heating bill.
+chatgpt-family via codex exec gpt-6.2-astra,cb100,"Keep last year's heating bills from the comparison months, total their amounts, and subtract that total from the current same-month total."
+chatgpt-family via codex exec gpt-6.2-astra,cb101,"Look at the cat arrival log as it was at dusk, and for each dusk check where the cat did not come in today, tell me ""The cat hasn't come in."""
+chatgpt-family via codex exec gpt-6.2-astra,cb102,No steps provided.
+chatgpt-family via codex exec gpt-6.2-astra,cb103,Keep the shelves where the smallest board length is at least the shelf length.
+chatgpt-family via codex exec gpt-6.2-astra,cb104,Multiply the number of saw cuts by 3 and add that to the required shelf length in millimetres.
+chatgpt-family via codex exec gpt-6.2-astra,cg001,"Read last Saturday's receipts from the till file, count them by pickup slot, sort by receipt count descending, and return the top 3."
+chatgpt-family via codex exec gpt-6.2-astra,cg002,"Order the pickup slot counts by count descending, then pickup time ascending."
+chatgpt-family via codex exec gpt-6.2-astra,cg003,"Have Jo count the boxed orders while I check the till, and wait for both to finish."
+chatgpt-family via codex exec gpt-6.2-astra,cg004,"For each quotation, make a new row with the quotation, its source archive, and its date, marking the date as a guess if it is doubtful."
+chatgpt-family via codex exec gpt-6.2-astra,cg005,"Have the pupils compare quotations first, and then show the teacher notes."
+chatgpt-family via codex exec gpt-6.2-astra,cg006,"When the Thursday delivery is complete, have Mo count the freezer section while counting the other stock at the same time, and wait for both to finish."
+chatgpt-family via codex exec gpt-6.2-astra,cg007,"Have Mo—or the shift lead if Mo is away—count the freezer section, then initial the sheet, and then file the sheet."
+chatgpt-family via codex exec gpt-6.2-astra,cg008,Put the therapist exercises in demonstration order and write an exercise card in that order.
+chatgpt-family via codex exec gpt-6.2-astra,cg009,"Add a blank ""therapist's clarification of gentle at Tuesday visit"" field to the exercise card."
+chatgpt-family via codex exec gpt-6.2-astra,cg010,"Keep the owned games that allow 6 players and support play without teams, order them by duration, and take the first 2."
+chatgpt-family via codex exec gpt-6.2-astra,cg011,"When the seventh person arrives, filter the seven-player games to those that support teams and ask the newcomer about them."
+chatgpt-family via codex exec gpt-6.2-astra,cg012,"Save the six-player list, and when someone leaves, restore the saved six-player list."
+chatgpt-family via codex exec gpt-6.2-astra,cg013,"Using the score, mark the alto breaths that fall during the tenors' held final note."
+chatgpt-family via codex exec gpt-6.2-astra,cg014,"Set the attribution of each breath mark to ""my suggestion""."
+chatgpt-family via codex exec gpt-6.2-astra,cg015,"Write the move-out list for the two evenings to repair the walls and then paint, finished by the end of the second evening."
+chatgpt-family via codex exec gpt-6.2-astra,cg016,"If the landlord accepts the patches, record the landlord approval with the patch photos; otherwise paint."
+chatgpt-family via codex exec gpt-6.2-astra,cg017,"Using the damaged jacket details, draft a note offering regulars first pick before the jackets go online."
+chatgpt-family via codex exec gpt-6.2-astra,cg018,"Set the jacket offer's price to the torn jacket price if the jacket is torn or the shelf price otherwise, and set the regulars' deadline to Friday noon."
+chatgpt-family via codex exec gpt-6.2-astra,cg019,"Look up each raw lab book reading by its reading identifier, and keep the reported readings where the reported grams equals the raw reading rounded to a whole number but does not equal the raw reading itself."
+chatgpt-family via codex exec gpt-6.2-astra,cg020,"Create a flagged copy of the original table marking each reading as ""changed"" when the reported reading does not match the raw reading, and keep both the original table and the flagged copy."
+chatgpt-family via codex exec gpt-6.2-astra,cg021,"For each new dog walker, assign their mentor to their first two chronological shifts."
+chatgpt-family via codex exec gpt-6.2-astra,cg022,"When a mentor cancels, ask the coordinator for replacement approval before the walk starts."
+chatgpt-family via codex exec gpt-6.2-astra,cg023,"For each visit, remind the patient two days before the visit date: ""Please bring your referral."""
+chatgpt-family via codex exec gpt-6.2-astra,cg024,"When a patient text bounces, try sending it up to 1 more time, and if the retry bounces, add the patient to my call list."
+chatgpt-family via codex exec gpt-6.2-astra,cg025,"Take my assigned patients without repeats, exclude anyone on Ana's call list, and put the result in a new row as my call list."
+chatgpt-family via codex exec gpt-6.2-astra,cg026,"When the player steps on the bridge, play the bridge creak and shake the bridge for the creak duration at the same time, and wait for both to finish."
+chatgpt-family via codex exec gpt-6.2-astra,cg027,"If it is not a return trip or the player brings the cart, play the creak; otherwise, play silence."
+chatgpt-family via codex exec gpt-6.2-astra,cg028,"Write a practice card where, for each bar, Eli claps the bar rhythm and then plays it, doing that twice."
+chatgpt-family via codex exec gpt-6.2-astra,cg029,Set the tempo on the practice card to 60 beats per minute.
+chatgpt-family via codex exec gpt-6.2-astra,cg030,"For each person, calculate their share of the bill in cents by multiplying the bill in cents by their nights stayed divided by the total nights stayed, rounded to zero decimal places."
+chatgpt-family via codex exec gpt-6.2-astra,cg031,Take my share from the bill emailed yesterday and subtract my May share.
+chatgpt-family via codex exec gpt-6.2-astra,cg032,"Draft the wedding quote with roses as the default flowers and couple approval required for every substitution. When a substitution is proposed, ask the couple, and use the approved substitution when the couple approves."
+chatgpt-family via codex exec gpt-6.2-astra,cg033,"Set the quote's ""price held until"" date to 10 days after the quote date, and include the peony cost marked as a guess."
+chatgpt-family via codex exec gpt-6.2-astra,cg034,"From this term's checkout log, keep the mystery entries, count them by title, sort by checkout count descending, and return the top 5."
+chatgpt-family via codex exec gpt-6.2-astra,cg035,Keep only the checkout events where either the current pupil is not the previous borrower or it is not a renewal.
+chatgpt-family via codex exec gpt-6.2-astra,cg036,"Assign the north beds to the Tuesday crew, and once north bed mulching is complete, have the Tuesday crew water the north beds."
+chatgpt-family via codex exec gpt-6.2-astra,cg037,"When there is overnight rain, hand off to the Tuesday crew to check the soil at noon and then decide whether to water."
+chatgpt-family via codex exec gpt-6.2-astra,cg038,"When the whistle starts, record a row with the whistle start time and whether glasses were being worn according to the glasses status history at that time."
+chatgpt-family via codex exec gpt-6.2-astra,cg039,"Set the diary entry's time to the recorded time, or if it is only half remembered, use the remembered time marked as a guess."
+chatgpt-family via codex exec gpt-6.2-astra,cg040,"Order the hints by revealingness, and hold back the last hint as ""available on request"" if the solver has not asked for the final hint."
+chatgpt-family via codex exec gpt-6.2-astra,cg041,"Compare the current first hint with yesterday's first hint to identify the word being displaced and removed, tell me which word it is, and then restore yesterday's first hint."
+chatgpt-family via codex exec gpt-6.2-astra,cg042,"Using the score, map the count-in before the bass entrance and mark the interval where my fill overlaps the first chord."
+chatgpt-family via codex exec gpt-6.2-astra,cg043,"If Lin has checked the tempo, use Lin's checked tempo; otherwise estimate the tempo in beats per minute from the rehearsal tape and mark it as a guess."
+chatgpt-family via codex exec gpt-6.2-astra,cg044,"Every Sunday, update each chore's assignee to me if the chore is ""bins"", or to the next person after the current assignee on the chore wheel otherwise."
+chatgpt-family via codex exec gpt-6.2-astra,cg045,"When both the first kid and the second kid agree, swap this week's turns, and when the following week's turn begins (7 days after the turn date), restore the original assignments."
+chatgpt-family via codex exec gpt-6.2-astra,cg046,"For each swapped job, update who it is assigned to with the new assignee's name."
+chatgpt-family via codex exec gpt-6.2-astra,cg047,"Order the repairs by promised pickup time, and mark each repair as due within two hours if the hours until pickup are between zero and two."
+chatgpt-family via codex exec gpt-6.2-astra,cg048,"When a part arrives, tell the assigned mechanic for that part's bike the part arrival details."
+chatgpt-family via codex exec gpt-6.2-astra,cg049,"Using the chorus rehearsal schedule, schedule one ten-minute costume fitting per soloist during rehearsal."
+chatgpt-family via codex exec gpt-6.2-astra,cg050,"Set the first soloist on the fitting schedule to Bea if Bea's bus is on time, or Max otherwise."
+chatgpt-family via codex exec gpt-6.2-astra,cg051,"Using the first-time donor details, draft a thank-you mentioning the ramp their gifts will fund."
+chatgpt-family via codex exec gpt-6.2-astra,cg052,"When finance confirms the gifts, send the donor a thank-you signed by the director."
+chatgpt-family via codex exec gpt-6.2-astra,cg053,"For each nap, create a row with the nap date and its duration in minutes, marking the duration as a guess if it was estimated."
+chatgpt-family via codex exec gpt-6.2-astra,cg054,"In the diary entry, set ""what woke me"" to blank if I slept through, or to the waking cause otherwise."
+chatgpt-family via codex exec gpt-6.2-astra,cg055,Keep the possible round one draws that do not contain a sibling pair—or use all possible round one draws if that leaves none—and pick the one nearest in total rating difference across pairs.
+chatgpt-family via codex exec gpt-6.2-astra,cg056,"Save the current draw before processing late entries, and restore the saved draw if an undo reshuffle is requested."
+chatgpt-family via codex exec gpt-6.2-astra,cg057,"When the final chord begins, have the host start speaking."
+chatgpt-family via codex exec gpt-6.2-astra,cg058,"If the episode has a spoken intro, use the short theme; otherwise, use the long mix."
+chatgpt-family via codex exec gpt-6.2-astra,cg059,"For each ingredient on Gran's card, multiply its quantity by 6 divided by the bowls yielded by Gran's card and set that as its quantity."
+chatgpt-family via codex exec gpt-6.2-astra,cg060,"Round the onion quantity to a whole number and store it on the recipe as ""whole onions"", and mark ""a knob of butter"" as unable to judge and store it on the recipe under ""ask Gran about""."
+chatgpt-family via codex exec gpt-6.2-astra,cg061,"When the delivery scan finishes, keep only the dented scanned cartons and hand them to Mei."
+chatgpt-family via codex exec gpt-6.2-astra,cg062,"Hold moving a carton to the sales floor while awaiting Mei's signature if Mei has not signed the release, and keep the cartons whose Mei's release date is today."
+chatgpt-family via codex exec gpt-6.2-astra,cg063,"Tell me the numerator out of the denominator, and then tell me the numerator divided by the denominator rounded to the final decimal places."
+chatgpt-family via codex exec gpt-6.2-astra,cg064,"Give up to 2 tries to attempt the question or move to another question, and then show the working."
+chatgpt-family via codex exec gpt-6.2-astra,cg065,"Sort the crew weigh-in slips by bag weight descending, take the first 3, and mark those bags at their locations on the map."
+chatgpt-family via codex exec gpt-6.2-astra,cg066,"For each weight record in the raw weight list, round the raw kilograms to a whole number and store it as ""poster kilograms"", then return both the raw weight list for next year and the poster list."
+chatgpt-family via codex exec gpt-6.2-astra,cg067,Draft a note to my brother asking him to cover lunch while I take Mum to her appointment.
+chatgpt-family via codex exec gpt-6.2-astra,cg068,"When my brother is busy, draft a separate request asking Jo to cover lunch without mentioning Mum's appointment."
+chatgpt-family via codex exec gpt-6.2-astra,cg069,Write for the spell that it fades at sunrise unless the caster dismisses it earlier.
+chatgpt-family via codex exec gpt-6.2-astra,cg070,Set the spell's range to six squares.
+chatgpt-family via codex exec gpt-6.2-astra,cg071,"For each tuned key that is still buzzing, set its observation to the buzz observation, except mark it as unsure (""cannot judge"") if the buzz was heard only once."
+chatgpt-family via codex exec gpt-6.2-astra,cg072,"Have Sam retest the ringing keys while I listen from the back row at the same time, and wait for both to finish."
+chatgpt-family via codex exec gpt-6.2-astra,cg073,"Group the shed paint labels by room, look up the hallway, and write the paint list with the hallway first."
+chatgpt-family via codex exec gpt-6.2-astra,cg074,"For each label, if the label colour is ""warm white"" and the label code is empty, mark it as missing with ""colour code missing; bring a chip"", otherwise use the label colour, and store the result as the label's colour note."
+chatgpt-family via codex exec gpt-6.2-astra,cg075,Write an opening checklist for the first barista to weigh the beans and then fill the hopper.
+chatgpt-family via codex exec gpt-6.2-astra,cg076,"Set the weighing sheet's unit throughout to grams, and include a blank field for a second weighing in grams if the scale flickers."
+chatgpt-family via codex exec gpt-6.2-astra,cg077,"Mark each quotation in the match report with whether its source is the captain, then edit the match report to 200 words while preserving the captain's quotation marks."
+chatgpt-family via codex exec gpt-6.2-astra,cg078,"Tell the reporter the proposed cuts, and then ask the coach, ""Do you clear your quote?"""
+chatgpt-family via codex exec gpt-6.2-astra,cg079,"Using the available passages, write a ten-minute reading warm-up beginning with the learner choosing a passage."
+chatgpt-family via codex exec gpt-6.2-astra,cg080,"When the learner stalls, ask them to try that word once more, and if the retry is unsuccessful, read the word aloud."
+chatgpt-family via codex exec gpt-6.2-astra,cg081,Draft a message to Lee asking whether he would like company during tomorrow's infusion.
+chatgpt-family via codex exec gpt-6.2-astra,cg082,Write a message saying I will stay twenty minutes unless you ask me to leave sooner.
+chatgpt-family via codex exec gpt-6.2-astra,cg083,"For each player's runs, record the reported score (marked as a guess if it is word of mouth only), take the top 2 scores, and sum them as the player's best two total. Then list the players ordered from highest to lowest best two total."
+chatgpt-family via codex exec gpt-6.2-astra,cg084,"Submit the score dispute by Friday, ask the referee to approve the correction, and apply the correction once the referee approves."
+chatgpt-family via codex exec gpt-6.2-astra,cg085,"On the score, mark my entrance after the flute solo and circle the bar where our melodies overlap."
+chatgpt-family via codex exec gpt-6.2-astra,cg086,"On the rehearsal score, pencil in the conductor's new fingering as an erasable annotation."
+chatgpt-family via codex exec gpt-6.2-astra,cg087,Write the biscuit recipe with oven temperatures in Celsius and the cooling step before icing.
+chatgpt-family via codex exec gpt-6.2-astra,cg088,"Set the recipe's doneness to ""until golden,"" and when the granddaughter checks the first batch, ask her, ""What colour do you see?"""
+chatgpt-family via codex exec gpt-6.2-astra,cg089,"Calculate the revision cost from revision hours times the hourly rate, add it to the first sketch flat rate for the total, and draft an itemised invoice showing the first sketch, revisions, and total."
+chatgpt-family via codex exec gpt-6.2-astra,cg090,"When the client accepts the cover, set the invoice date to the client acceptance date and set the payment due date to 30 days after that."
+chatgpt-family via codex exec gpt-6.2-astra,cg091,"Group the pupils by coach, and for each group, have the assigned adult count the group before departure."
+chatgpt-family via codex exec gpt-6.2-astra,cg092,"When the counted pupils are fewer than the expected pupils, have the original assigned adult recount the group and then call the office."
+chatgpt-family via codex exec gpt-6.2-astra,cg093,"Total the ticket income from this show's door sheet and from last winter's door sheet, subtract last winter's total from this show's total, and make a row with last winter, this show, and the change."
+chatgpt-family via codex exec gpt-6.2-astra,cg094,"Subtract previous income in pounds from current income in pounds, round the result to the nearest whole pound, and record it as the increase in pounds on the income comparison, marking it provisional if refunds have not cleared."
+chatgpt-family via codex exec gpt-6.2-astra,cg095,Draft a call script for the venue asking for the measured width of its accessible entrance in centimetres.
+chatgpt-family via codex exec gpt-6.2-astra,cg096,"Update the call script so that if the front desk guesses, you ask the building manager to measure the entrance in centimetres."
+chatgpt-family via codex exec gpt-6.2-astra,cg097,Set the teaching table plan's sequence so that a volunteer explains one round first and then the newcomers play.
+chatgpt-family via codex exec gpt-6.2-astra,cg098,"Mark the seat as reserved for late arrivals, and then when eight arrives, offer the available seat to the waiting list."
+chatgpt-family via codex exec gpt-6.2-astra,cg099,"From the label track sheet, keep the clean edits, order them by duration, and take the first 3."
+chatgpt-family via codex exec gpt-6.2-astra,cg100,"When edit durations tie, ask the presenter which tied edit they choose and why, then record the chosen edit and reason for tomorrow's producer."
+chatgpt-family via codex exec gpt-6.2-astra,cg101,"Every week, set the weekly rota's first person to the next person in the laundry order after the previous week's first person, and begin the laundry rota when the cheap rate starts."
+chatgpt-family via codex exec gpt-6.2-astra,cg102,"When a wash fails, have the person whose wash failed retry the wash once, and then begin the next person's slot."
+chatgpt-family via codex exec gpt-6.2-astra,cg103,"Group Sunday's tally cards by jam flavour, add up the jars sold for each flavour, sort by jars sold descending, and return the top 5."
+chatgpt-family via codex exec gpt-6.2-astra,cg104,"For each flavour record, look up last week's rank for that flavour to mark whether it moved up (its current rank is less than last week's), and set its rank to the current rank, marked unsure (""readings"") if the rank is based on a smudged tally."

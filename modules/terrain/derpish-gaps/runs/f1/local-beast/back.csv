@@ -1,0 +1,209 @@
+model,node,reply
+"qwen3.5:9b (local, untuned)",cb001,"Group the loaves by sold out, order them by day of the month, and take the first 3."
+"qwen3.5:9b (local, untuned)",cb002,Count how many of the days from when we baked had at least 20 loaves.
+"qwen3.5:9b (local, untuned)",cb003,No steps provided.
+"qwen3.5:9b (local, untuned)",cb004,"When a repair is picked up, text the rider about it."
+"qwen3.5:9b (local, untuned)",cb005,"Check whether an unspecified item is a gift, and either tell the payer or tell the receiver about it."
+"qwen3.5:9b (local, untuned)",cb006,"Subtract card fees from the net take, by stall."
+"qwen3.5:9b (local, untuned)",cb007,Round it to 5.
+"qwen3.5:9b (local, untuned)",cb008,"Print the envelopes and let the invitations dry at the same time, waiting for both to finish."
+"qwen3.5:9b (local, untuned)",cb009,"Wait on the order until Jo signs off on a sample, and hold it when Jo signs off on a sample."
+"qwen3.5:9b (local, untuned)",cb010,No steps provided.
+"qwen3.5:9b (local, untuned)",cb011,"Read the rows of the leases file starting at row 1, get their ending, and calculate the days between the rows and themselves."
+"qwen3.5:9b (local, untuned)",cb012,No steps provided.
+"qwen3.5:9b (local, untuned)",cb013,Count how many orders might miss the funeral.
+"qwen3.5:9b (local, untuned)",cb014,No steps provided.
+"qwen3.5:9b (local, untuned)",cb015,No steps provided.
+"qwen3.5:9b (local, untuned)",cb016,No steps provided.
+"qwen3.5:9b (local, untuned)",cb017,Count how many alterations were redone.
+"qwen3.5:9b (local, untuned)",cb018,No steps provided.
+"qwen3.5:9b (local, untuned)",cb019,Pair up the kids who chose different experiments.
+"qwen3.5:9b (local, untuned)",cb020,No steps provided.
+"qwen3.5:9b (local, untuned)",cb021,"Remind families 3 days ahead of when the books are due, using the books and due date fields to compute the date."
+"qwen3.5:9b (local, untuned)",cb022,No steps provided.
+"qwen3.5:9b (local, untuned)",cb023,"Group the teams by wins, order those groups by wins, and count the ones with speaker points."
+"qwen3.5:9b (local, untuned)",cb024,"Group the speaker scores by side, get the values of each group, take the smallest, and undo it."
+"qwen3.5:9b (local, untuned)",cb025,Count how many rolls have a strip length of at least 30 cm.
+"qwen3.5:9b (local, untuned)",cb026,No steps provided.
+"qwen3.5:9b (local, untuned)",cb027,No steps provided.
+"qwen3.5:9b (local, untuned)",cb028,No steps provided.
+"qwen3.5:9b (local, untuned)",cb029,Tell the drivers.
+"qwen3.5:9b (local, untuned)",cb030,Wait for a new address before dispatching.
+"qwen3.5:9b (local, untuned)",cb031,No steps provided.
+"qwen3.5:9b (local, untuned)",cb032,No steps provided.
+"qwen3.5:9b (local, untuned)",cb033,Group the boxes by expiration date and put them in order of expiration date.
+"qwen3.5:9b (local, untuned)",cb034,Keep only the items whose date is today.
+"qwen3.5:9b (local, untuned)",cb035,No steps provided.
+"qwen3.5:9b (local, untuned)",cb036,No steps provided.
+"qwen3.5:9b (local, untuned)",cb037,No steps provided.
+"qwen3.5:9b (local, untuned)",cb038,Try each of the backups until one agrees yes.
+"qwen3.5:9b (local, untuned)",cb039,No steps provided.
+"qwen3.5:9b (local, untuned)",cb040,Count how many visitors came in within 30.
+"qwen3.5:9b (local, untuned)",cb041,"Check whether the pass is one of the shared passes, and if maybe, use that or not shared."
+"qwen3.5:9b (local, untuned)",cb042,Combine the households and thank each one.
+"qwen3.5:9b (local, untuned)",cb043,No steps provided.
+"qwen3.5:9b (local, untuned)",cb044,No steps provided.
+"qwen3.5:9b (local, untuned)",cb045,No steps provided.
+"qwen3.5:9b (local, untuned)",cb046,Read the rows from the crew notes file.
+"qwen3.5:9b (local, untuned)",cb047,No steps provided.
+"qwen3.5:9b (local, untuned)",cb048,"Group the cancellations by wait time, create a new row with the wait time and the grouped cancellations, and report it to the wait-time keys."
+"qwen3.5:9b (local, untuned)",cb049,Wait 15 for the next person by the given deadline.
+"qwen3.5:9b (local, untuned)",cb050,Read an unspecified date for Dad and hold it under an unspecified condition.
+"qwen3.5:9b (local, untuned)",cb051,No steps provided.
+"qwen3.5:9b (local, untuned)",cb052,"Take the walk distance field, compute the days from today to yesterday for each entry, and read the date."
+"qwen3.5:9b (local, untuned)",cb053,Count how many times the phone disagrees and how many times the watch disagrees.
+"qwen3.5:9b (local, untuned)",cb054,Group the overnight records by the date people fell asleep.
+"qwen3.5:9b (local, untuned)",cb055,No steps provided.
+"qwen3.5:9b (local, untuned)",cb056,No steps provided.
+"qwen3.5:9b (local, untuned)",cb057,"Ask before sending something unspecified, and tell whoever runs this by Tuesday."
+"qwen3.5:9b (local, untuned)",cb058,No steps provided.
+"qwen3.5:9b (local, untuned)",cb059,Look up corrections in the rota and hold them when corrections apply.
+"qwen3.5:9b (local, untuned)",cb060,"Look up fastest mile twice, hold it during a break, check how it was at that hold, and find the days between two unspecified dates."
+"qwen3.5:9b (local, untuned)",cb061,No steps provided.
+"qwen3.5:9b (local, untuned)",cb062,"Ping healer #1, and then ping healer #2."
+"qwen3.5:9b (local, untuned)",cb063,"Check whether one is stunned, and either ping the reserve or tell the healer."
+"qwen3.5:9b (local, untuned)",cb064,"For each hint, publish the board twice at the same time and wait for both to finish."
+"qwen3.5:9b (local, untuned)",cb065,"Undo the hint with a new act that takes it back, kept beside it."
+"qwen3.5:9b (local, untuned)",cb066,Count how many players won three games straight today.
+"qwen3.5:9b (local, untuned)",cb067,No steps provided.
+"qwen3.5:9b (local, untuned)",cb068,No steps provided.
+"qwen3.5:9b (local, untuned)",cb069,No steps provided.
+"qwen3.5:9b (local, untuned)",cb070,"Group the players by whether they were present at the kill, share out the loot among them, and check each pile and its values."
+"qwen3.5:9b (local, untuned)",cb071,No steps provided.
+"qwen3.5:9b (local, untuned)",cb072,"For each split pile, look up the best completed run and check whether it matches."
+"qwen3.5:9b (local, untuned)",cb073,No steps provided.
+"qwen3.5:9b (local, untuned)",cb074,No steps provided.
+"qwen3.5:9b (local, untuned)",cb075,No steps provided.
+"qwen3.5:9b (local, untuned)",cb076,Have whoever runs this do both the alto part and the melody and wait for both to finish.
+"qwen3.5:9b (local, untuned)",cb077,No steps provided.
+"qwen3.5:9b (local, untuned)",cb078,"Look up the track duration, keep tracks whose duration is less than 4, and take the first 5 track durations."
+"qwen3.5:9b (local, untuned)",cb079,No steps provided.
+"qwen3.5:9b (local, untuned)",cb080,"Save a copy ahead of time, before cleaning up the vocals."
+"qwen3.5:9b (local, untuned)",cb081,Get a field from chorus and find the day before it.
+"qwen3.5:9b (local, untuned)",cb082,No steps provided.
+"qwen3.5:9b (local, untuned)",cb083,No steps provided.
+"qwen3.5:9b (local, untuned)",cb084,No steps provided.
+"qwen3.5:9b (local, untuned)",cb085,No steps provided.
+"qwen3.5:9b (local, untuned)",cb086,"Send a practice reminder on weekdays, held during dinner."
+"qwen3.5:9b (local, untuned)",cb087,"Check whether an unspecified value is within 20, calculate days after an unspecified date, look up an unspecified field, read a date, get its day of the month, and filter an unspecified collection."
+"qwen3.5:9b (local, untuned)",cb088,No steps provided.
+"qwen3.5:9b (local, untuned)",cb089,"Check whether the tape label is one of the items, and either choose sound or fall back to the alternative."
+"qwen3.5:9b (local, untuned)",cb090,No steps provided.
+"qwen3.5:9b (local, untuned)",cb091,No steps provided.
+"qwen3.5:9b (local, untuned)",cb092,"Every 3 days from sunrise, do watering, held when it is sunrise."
+"qwen3.5:9b (local, untuned)",cb093,No steps provided.
+"qwen3.5:9b (local, untuned)",cb094,No steps provided.
+"qwen3.5:9b (local, untuned)",cb095,Check whether the photos' dates are before the first day of the month when the kids started school.
+"qwen3.5:9b (local, untuned)",cb096,Exclude anything the kids asked me not to share.
+"qwen3.5:9b (local, untuned)",cb097,"Share out six servings and share out ten servings, divide each part of the ten-serving share-out by the values from the six-serving share-out, and add up each result."
+"qwen3.5:9b (local, untuned)",cb098,No steps provided.
+"qwen3.5:9b (local, untuned)",cb099,No steps provided.
+"qwen3.5:9b (local, untuned)",cb100,No steps provided.
+"qwen3.5:9b (local, untuned)",cb101,Wait for the cat until dusk.
+"qwen3.5:9b (local, untuned)",cb102,"Try each option with my neighbour, waiting 10 for the first."
+"qwen3.5:9b (local, untuned)",cb103,Find the smallest board length and count how many shelves match it.
+"qwen3.5:9b (local, untuned)",cb104,No steps provided.
+"qwen3.5:9b (local, untuned)",cg001,"Read the rows from the till receipts file, group them by pickup slot, count each group and order the groups by count, and take the last three rows of the file."
+"qwen3.5:9b (local, untuned)",cg002,"Group the slots by time, put them in order by time, and take the earlier one."
+"qwen3.5:9b (local, untuned)",cg003,Count how many boxed orders have been checked by me and tell Jo right now.
+"qwen3.5:9b (local, untuned)",cg004,Get the field from the archive and pair up the quotation with that field.
+"qwen3.5:9b (local, untuned)",cg005,No steps provided.
+"qwen3.5:9b (local, untuned)",cg006,No steps provided.
+"qwen3.5:9b (local, untuned)",cg007,"Check whether Mo is away, choose between the two options, tell the shift lead, handle filing the sheet ahead, and initial the sheet."
+"qwen3.5:9b (local, untuned)",cg008,Do the exercises in the order they were shown.
+"qwen3.5:9b (local, untuned)",cg009,Tell me by Tuesday.
+"qwen3.5:9b (local, untuned)",cg010,"Order the games we own by length, take the last two, and keep the ones that seat six without teams."
+"qwen3.5:9b (local, untuned)",cg011,Ask someone something by a given time.
+"qwen3.5:9b (local, untuned)",cg012,Save the item with its specified field set to the specified value.
+"qwen3.5:9b (local, untuned)",cg013,"Count where the alto notes breathe, and watch for when the tenor notes reach the last note."
+"qwen3.5:9b (local, untuned)",cg014,"Tell marks about it with its label set to ""my suggestion""."
+"qwen3.5:9b (local, untuned)",cg015,"Put together wall repairs and painting, set ahead by two evenings."
+"qwen3.5:9b (local, untuned)",cg016,Check whether the landlord is one of the patches and keep the photos for that.
+"qwen3.5:9b (local, untuned)",cg017,Send both a message and an email to regulars regarding damaged jackets before the rows of the file go online.
+"qwen3.5:9b (local, untuned)",cg018,"Wait for them to reach 0 and hold it by noon Friday with the shelf price, held with a reason."
+"qwen3.5:9b (local, untuned)",cg019,"Read the rows of the lab book file starting at row 1, and try reading cents on each row to check whether it is within 0 and 1."
+"qwen3.5:9b (local, untuned)",cg020,No steps provided.
+"qwen3.5:9b (local, untuned)",cg021,"Pair up the new dog walkers with mentors, lasting for 2."
+"qwen3.5:9b (local, untuned)",cg022,No steps provided.
+"qwen3.5:9b (local, untuned)",cg023,"Remind patients to bring a referral, held on a condition and completed by a given point."
+"qwen3.5:9b (local, untuned)",cg024,"Try each text, hold when it bounces, and then add the patient to the call list."
+"qwen3.5:9b (local, untuned)",cg025,No steps provided.
+"qwen3.5:9b (local, untuned)",cg026,No steps provided.
+"qwen3.5:9b (local, untuned)",cg027,No steps provided.
+"qwen3.5:9b (local, untuned)",cg028,No steps provided.
+"qwen3.5:9b (local, untuned)",cg029,"Tell Dad, with 60."
+"qwen3.5:9b (local, untuned)",cg030,"Share out the water bill by nights stayed, rounding each share to 2 decimal places."
+"qwen3.5:9b (local, untuned)",cg031,No steps provided.
+"qwen3.5:9b (local, untuned)",cg032,No steps provided.
+"qwen3.5:9b (local, untuned)",cg033,"Hold the price and call the peony cost an estimate, and wait 10 for it."
+"qwen3.5:9b (local, untuned)",cg034,"From this term's checkout log, count by mystery, order by count, and give me the values for the top five."
+"qwen3.5:9b (local, untuned)",cg035,Count how many renewals are cases where a different pupil takes the book.
+"qwen3.5:9b (local, untuned)",cg036,"Look up an unspecified field on the north beds and tell the Tuesday crew about it by watering time, held when mulch goes down."
+"qwen3.5:9b (local, untuned)",cg037,No steps provided.
+"qwen3.5:9b (local, untuned)",cg038,"Read an unspecified date, look up a field, check if it is one of an unspecified set, count matching items, and tell someone by an unspecified deadline."
+"qwen3.5:9b (local, untuned)",cg039,No steps provided.
+"qwen3.5:9b (local, untuned)",cg040,"Order the hints by revealness, take the first one, do it, and wait 1 for it."
+"qwen3.5:9b (local, untuned)",cg041,No steps provided.
+"qwen3.5:9b (local, untuned)",cg042,Count where the bass entrance is before.
+"qwen3.5:9b (local, untuned)",cg043,No steps provided.
+"qwen3.5:9b (local, untuned)",cg044,No steps provided.
+"qwen3.5:9b (local, untuned)",cg045,No steps provided.
+"qwen3.5:9b (local, untuned)",cg046,No steps provided.
+"qwen3.5:9b (local, untuned)",cg047,Group the repairs by promised pickup time and count how many are more than two days past their promised pickup time.
+"qwen3.5:9b (local, untuned)",cg048,"When a part arrives, tell the mechanic handling that bike."
+"qwen3.5:9b (local, untuned)",cg049,"Run costume fittings and chorus rehearsals at the same time and wait for both, give each 10 minutes, and tell each soloist about it by an unspecified deadline."
+"qwen3.5:9b (local, untuned)",cg050,No steps provided.
+"qwen3.5:9b (local, untuned)",cg051,Draft a thank-you.
+"qwen3.5:9b (local, untuned)",cg052,"Wait for finance to confirm the gifts, hold with the note ""gifts confirmed"" when finance confirms, and send an email with the director's name."
+"qwen3.5:9b (local, untuned)",cg053,Get the nap and duration fields from the diary.
+"qwen3.5:9b (local, untuned)",cg054,No steps provided.
+"qwen3.5:9b (local, untuned)",cg055,"Pair up the players by rating, holding the pairing when it is not in siblings."
+"qwen3.5:9b (local, untuned)",cg056,Run the draw.
+"qwen3.5:9b (local, untuned)",cg057,No steps provided.
+"qwen3.5:9b (local, untuned)",cg058,No steps provided.
+"qwen3.5:9b (local, untuned)",cg059,"Look up Gran's handwritten card in quantities, apply 6 to each pile, and return the values."
+"qwen3.5:9b (local, untuned)",cg060,Round the number of onions down to a whole number.
+"qwen3.5:9b (local, untuned)",cg061,"Add a new row to the inspection list with the carton status set to dented, watch for the delivery scan to finish, and tell Mei about the new inspection list row."
+"qwen3.5:9b (local, untuned)",cg062,No steps provided.
+"qwen3.5:9b (local, untuned)",cg063,No steps provided.
+"qwen3.5:9b (local, untuned)",cg064,Try each of the three steps in turn.
+"qwen3.5:9b (local, untuned)",cg065,"Read the rows from the map file, look up the crew in the weigh-in slips, group by weight, count each, order by count, and take the last 3."
+"qwen3.5:9b (local, untuned)",cg066,"Round the weighs down to a whole number, and keep the raw list with its rounding set to none."
+"qwen3.5:9b (local, untuned)",cg067,Send a note to my brother asking him to cover lunch by the given time.
+"qwen3.5:9b (local, untuned)",cg068,No steps provided.
+"qwen3.5:9b (local, untuned)",cg069,No steps provided.
+"qwen3.5:9b (local, untuned)",cg070,No steps provided.
+"qwen3.5:9b (local, untuned)",cg071,"Take the keys of the tuning, hold them when buzzing, and count the held items that they say yes to."
+"qwen3.5:9b (local, untuned)",cg072,Tell Sam (with what to say and by when not specified).
+"qwen3.5:9b (local, untuned)",cg073,"Put together the labels in the shed, create a new row for hallway with 1, and add it up."
+"qwen3.5:9b (local, untuned)",cg074,No steps provided.
+"qwen3.5:9b (local, untuned)",cg075,"Create a row for the first barista with a field to weigh the beans, hold it before filling the hopper, and wait for both to finish."
+"qwen3.5:9b (local, untuned)",cg076,No steps provided.
+"qwen3.5:9b (local, untuned)",cg077,No steps provided.
+"qwen3.5:9b (local, untuned)",cg078,"Look up the reporter in the cuts, held until the coach clears her quote."
+"qwen3.5:9b (local, untuned)",cg079,No steps provided.
+"qwen3.5:9b (local, untuned)",cg080,"Try each prompt when stalling on a word, and hold when it applies."
+"qwen3.5:9b (local, untuned)",cg081,Message Lee by Tuesday to ask whether he wants company.
+"qwen3.5:9b (local, untuned)",cg082,Hold a 20-minute slot ahead of sooner when he asks me to leave sooner.
+"qwen3.5:9b (local, untuned)",cg083,"Group the players by runs, order the groups by score, take the last two, and return their keys."
+"qwen3.5:9b (local, untuned)",cg084,"Wait for the players by Friday, hold if a score is disputed, and tell the referee."
+"qwen3.5:9b (local, untuned)",cg085,No steps provided.
+"qwen3.5:9b (local, untuned)",cg086,"By rehearsal, both tell the conductor to pencil in the new fingering and remind me to erase the new fingering, waiting for both."
+"qwen3.5:9b (local, untuned)",cg087,No steps provided.
+"qwen3.5:9b (local, untuned)",cg088,Ask the granddaughter by the first batch (with the question not specified).
+"qwen3.5:9b (local, untuned)",cg089,"Look up the flat rate for the first entry from sketches and report it, then count each entry from revisions and report that as well."
+"qwen3.5:9b (local, untuned)",cg090,"Hold when the client accepts the cover, take its date, calculate 30 days after that date, and send that result."
+"qwen3.5:9b (local, untuned)",cg091,Group the pupils by coach and count how many are in each group.
+"qwen3.5:9b (local, untuned)",cg092,Count how many adults are present.
+"qwen3.5:9b (local, untuned)",cg093,Count how many rows in the door sheets file are before last winter.
+"qwen3.5:9b (local, untuned)",cg094,"Read the increase in cents, round it to 0 decimal places, and hold it with the note ""provisional"" when refunds clear."
+"qwen3.5:9b (local, untuned)",cg095,"Message the venue to ask for the width of the accessible entrance, with read cents included."
+"qwen3.5:9b (local, untuned)",cg096,Ask the building manager about an unspecified item.
+"qwen3.5:9b (local, untuned)",cg097,No steps provided.
+"qwen3.5:9b (local, untuned)",cg098,No steps provided.
+"qwen3.5:9b (local, untuned)",cg099,"Order the label's track sheet by edit length, take the last three, and keep the ones that are clean."
+"qwen3.5:9b (local, untuned)",cg100,No steps provided.
+"qwen3.5:9b (local, untuned)",cg101,No steps provided.
+"qwen3.5:9b (local, untuned)",cg102,Try each person for the wash.
+"qwen3.5:9b (local, untuned)",cg103,"Read Sunday's tally cards file, group the rows by jars sold, count each group and order the groups by count, take the last five rows of the file, and return the file's values."
+"qwen3.5:9b (local, untuned)",cg104,No steps provided.

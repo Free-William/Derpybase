@@ -47,6 +47,8 @@ class Rows:
         self.checks = read("checks.csv", rows)
         seal = os.path.join(rows, "seal.csv")
         self.seal = read("seal.csv", rows) if os.path.exists(seal) else []
+        vseal = os.path.join(rows, "seal-values.csv")
+        self.vseal = read("seal-values.csv", rows) if os.path.exists(vseal) else []
 
     def flags_of(self, s, live_only=False):
         return [f for f in self.flags if f["set"] == s and not (live_only and f["retired"])]
@@ -493,11 +495,14 @@ def explain(R, s, entity, flag, packed, tall, holds):
 def gate(R, s, packed, tall, holds):
     """Runs G1-G9 (rows/checks.csv). Returns [(id, ok, detail)]."""
     st, out = R.sets[s], []
-    fl = R.flags_of(s)
+    fl_all = R.flags_of(s)
+    fl = [f for f in fl_all if int(f["bit"]) >= 0 and int(f["width"]) >= 1]  # entity checks read valid spans only
     width = int(st["lane_bits"])
     yes_def, meta_def, spans = 0, 0, []
     for f in fl:
         b, w = int(f["bit"]), int(f.get("width") or 1)
+        if b < 0 or w < 1:
+            continue  # an invalid span gets a G2 verdict instead of an exception
         yes_def |= ((1 << w) - 1) << b
         meta_def |= 1 << b
         spans.append((b, w, f))
@@ -505,6 +510,25 @@ def gate(R, s, packed, tall, holds):
         cid, bad = c["id"], []
         if cid == "G1":
             bad = [f["flag"] for f in fl if not (f["label"] and f["meaning"] and f["source"])]
+            # values rows checked on their own, before any entity (Codex BEAST S7, Antigravity G11)
+            fields = {f["flag"]: f for f in fl}
+            per = {}
+            for v in R.values:
+                if v["set"] != s:
+                    continue
+                f = fields.get(v["flag"])
+                if f is None or f["kind"] != "code":
+                    bad.append("values row for %s, which is not a coded field of %s" % (v["flag"], s))
+                    continue
+                per.setdefault(v["flag"], []).append(v)
+            for flag, vs in per.items():
+                codes, vals = [int(v["code"]) for v in vs], [v["value"] for v in vs]
+                if sorted(codes) != list(range(len(codes))):
+                    bad.append("%s codes are not 0..%d without gaps" % (flag, len(codes) - 1))
+                if len(set(vals)) != len(vals):
+                    bad.append("%s has a value under two codes" % flag)
+                if max(codes) >= 1 << int(fields[flag]["width"]):
+                    bad.append("%s code past its width" % flag)
             for e, row in packed.items():
                 if row["yes"] & ~yes_def or any(row[p] & ~meta_def for p in ("known", "held", "approved")):
                     bad.append("%s has undefined bits" % e)
@@ -513,6 +537,10 @@ def gate(R, s, packed, tall, holds):
                         if R.value_of(s, f["flag"], (row["yes"] >> b) & ((1 << w) - 1)) is None:
                             bad.append("%s %s code has no values.csv row" % (e, f["flag"]))
         elif cid == "G2":
+            for f in fl_all:
+                if int(f["bit"]) < 0 or int(f["width"]) < 1 or f["kind"] not in ("flag", "code") \
+                        or (f["kind"] == "flag" and f["width"] != "1"):
+                    bad.append("%s: bit %s width %s kind %s is not a valid span" % (f["flag"], f["bit"], f["width"], f["kind"]))
             used = 0
             for b, w, f in spans:
                 m = ((1 << w) - 1) << b
@@ -525,9 +553,12 @@ def gate(R, s, packed, tall, holds):
             if len(set(names)) != len(names):
                 bad.append("flag named twice")
         elif cid == "G3":
-            now = {(f["set"], f["bit"], f["width"], f["flag"]) for f in R.flags}
+            now = {(f["set"], f["bit"], f["width"], f["kind"], f["flag"]) for f in R.flags}
             bad = ["%s/%s/%s" % (r["set"], r["bit"], r["flag"]) for r in R.seal
-                   if r["set"] == s and (r["set"], r["bit"], r["width"], r["flag"]) not in now]
+                   if r["set"] == s and (r["set"], r["bit"], r["width"], r["kind"], r["flag"]) not in now]
+            vnow = {(v["set"], v["flag"], v["code"], v["value"]) for v in R.values}
+            bad += ["%s %s code %s no longer means %s" % (r["set"], r["flag"], r["code"], r["value"]) for r in R.vseal
+                    if r["set"] == s and (r["set"], r["flag"], r["code"], r["value"]) not in vnow]
         elif cid == "G4":
             for e, r in packed.items():
                 for b, w, f in spans:
@@ -546,7 +577,7 @@ def gate(R, s, packed, tall, holds):
         elif cid == "G7":
             try:
                 got = unpack(R, s, packed)
-            except ValueError as x:
+            except (ValueError, KeyError) as x:
                 got, bad = {}, [str(x)]
             want = tall_answers(tall, holds)
             if got != want:
@@ -566,9 +597,14 @@ def write_seal(R, path=None):
     path = path or os.path.join(R.dir, "seal.csv")
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["set", "bit", "width", "flag"])
+        w.writerow(["set", "bit", "width", "kind", "flag"])
         for r in R.flags:
-            w.writerow([r["set"], r["bit"], r["width"], r["flag"]])
+            w.writerow([r["set"], r["bit"], r["width"], r["kind"], r["flag"]])
+    with open(os.path.join(os.path.dirname(path), "seal-values.csv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["set", "flag", "code", "value"])
+        for r in R.values:
+            w.writerow([r["set"], r["flag"], r["code"], r["value"]])
 
 
 # ------------------------------------------------------------------ views: the semantic layer's fields per target

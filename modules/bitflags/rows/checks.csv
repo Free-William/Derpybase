@@ -1,7 +1,7 @@
 id,check,says,why
-G1,decoded,"Every set bit has a flags.csv row with a label, meaning and source, and every known coded field holds a code that has a values.csv row.",A bit with no decoding row can't explain itself.
-G2,unique,"Flags and coded fields never overlap, every one ends inside the set's lane_bits, and flag names are unique across all sets.","Two meanings for one bit, or a bit past the lane, silently corrupts every reader."
-G3,sealed,"Bit numbers never change or get reused: every (set, bit, flag) in seal.csv is still in flags.csv.",Packed values written last year must decode the same way next year; retired bits stay retired.
+G1,decoded,"Every set bit has a flags.csv row with a label, meaning and source; every known coded field holds a code with a values.csv row; values rows belong to a coded field, use codes 0..k-1 with no gaps inside the field's width, and never list one value twice.",A bit with no decoding row can't explain itself.
+G2,unique,"Every flags.csv span is valid (bit >= 0, width >= 1, a flag is one bit), spans never overlap, every one ends inside lane_bits, and flag names are unique across all sets.","Two meanings for one bit, or a bit past the lane, silently corrupts every reader."
+G3,sealed,"Sealed meanings never change: every (set, bit, width, kind, flag) in seal.csv and every (set, flag, code, value) in seal-values.csv is still there. Labels may be reworded; retired bits and codes stay reserved.",Packed values written last year must decode the same way next year; retired bits stay retired.
 G4,yes_in_known,"Every yes bit, and every nonzero coded field, sits under a known bit.",A yes without known is a quiet guess.
 G5,approved_in_known,Every approved bit is also a known bit.,"Approval is of an answer, so there must be one."
 G6,held_outside_known,"No bit is both held and known, and every held bit has a holds row with a reason.","Held means not answered yet, with a reason someone can act on."

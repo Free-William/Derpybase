@@ -17,6 +17,12 @@ try:
 except ImportError:
     duckdb = None
 
+def duck_bytes(con):
+    """Used blocks x block size: the file size also counts free blocks left by loads (Antigravity, mine round S5/G14)."""
+    used, size = con.execute("SELECT used_blocks, block_size FROM pragma_database_size()").fetchone()
+    return int(used) * int(size)
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 S = "chronic"
 
@@ -48,7 +54,7 @@ def layout_rows(lay, packed):
         for p in planes:
             v = r[p]
             if lay["layout"] == "sign_bit" and p == "yes":
-                v = v - (1 << 63) if v & 1 else v  # flag 0 moved to the sign bit
+                v = (v & ~1) - ((v & 1) << 63)  # flag 0 moved to the sign bit; decode (v & (2**63-1)) | (v < 0)
             if lay["layout"] == "offset_signed":
                 v = v - (1 << (bits - 1)) if parts == 1 else v
             vals += split(v, parts, bits) if parts > 1 else [v]
@@ -67,7 +73,7 @@ def main():
     for e in members:
         packed.setdefault(e, dict(yes=0, known=0, held=0, approved=0, v=R.sets[S]["version"]))
     d, out = tempfile.mkdtemp(), []
-    for lay in B.read("lanes.csv"):
+    for lay in [x for x in B.read("lanes.csv") if x["runs"] == "yes"]:
         cols, rows = layout_rows(lay, packed)
         for engine in ["sqlite"] + (["duckdb"] if duckdb else []):
             path = os.path.join(d, "%s.%s" % (lay["layout"], engine))
@@ -83,9 +89,10 @@ def main():
                 con.execute("INSERT INTO t SELECT * FROM read_csv('%s', header = false, columns = {%s})" % (
                     f, ", ".join("'%s': '%s'" % tuple(c.split()) for c in cols)))
                 con.execute("CHECKPOINT")
+            nbytes = os.path.getsize(path) if engine == "sqlite" else duck_bytes(con)
             con.close()
             out.append(dict(layout=lay["layout"], engine=engine, n=a.n, columns=len(cols),
-                            bytes=os.path.getsize(path), bytes_per_row="%.2f" % (os.path.getsize(path) / a.n)))
+                            bytes=nbytes, bytes_per_row="%.2f" % (nbytes / a.n)))
     with open(os.path.join(HERE, "lane-sizes.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, list(out[0]))
         w.writeheader()

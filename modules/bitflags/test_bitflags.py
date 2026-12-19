@@ -211,7 +211,22 @@ pmutant("segment code with no values row", "G1", lambda r, t, h, p: p[E].update(
 pmutant("coded field without known", "G4", lambda r, t, h, p: p[E].update(yes=p[E]["yes"] | 2, known=p[E]["known"] & ~1))
 pmutant("fields overlap", "G2", lambda r, t, h, p: [f.update(width="4") for f in r.flags if f["flag"] == "SEG"])
 pmutant("county value relabelled", "G7", lambda r, t, h, p: [v.update(value="39999") for v in r.values if v["flag"] == "COUNTY" and v["code"] == "0"])
+# from the box agents' mine round (Codex on BEAST S7/S8, Antigravity S4)
+pmutant("segment codes 0 and 1 swapped", "G3", lambda r, t, h, p: [v.update(code={"0": "1", "1": "0"}[v["code"]])
+                                                                  for v in r.values if v["flag"] == "SEG" and v["code"] in ("0", "1")])
+pmutant("flag of width zero", "G2", lambda r, t, h, p: r.flags.append(dict(r.flags[-1], flag="EMPTY", bit="20", width="0", kind="flag")))
+pmutant("negative bit", "G2", lambda r, t, h, p: r.flags.append(dict(r.flags[-1], flag="NEG", bit="-1")))
+pmutant("values row for a field that isn't there", "G1", lambda r, t, h, p: r.values.append(dict(r.values[0], flag="NOPE")))
+pmutant("one value under two codes", "G1", lambda r, t, h, p: r.values.append(dict(r.values[0], code="5")))
+pmutant("gap in the codes", "G1", lambda r, t, h, p: r.values.append(dict(r.values[0], code="7", value="X")))
 pmutant("width changed after sealing", "G3", lambda r, t, h, p: [f.update(width="1") for f in r.flags if f["flag"] == "DUAL"])
+
+# never simplify with two-valued laws: absorption drops a hold (Codex on DERPY, mine round S10)
+A_ABSENT, B_HELD = (0, 0, 0), (0, 0, 1)
+pl = {p: {"A": v1, "B": v2} for p, v1, v2 in zip(("yes", "known", "held"), A_ABSENT, B_HELD)}
+for expr in ("both(has(A), any of(has(A), has(B)))", "any of(has(A), both(has(A), has(B)))"):
+    check("b9 '%s' keeps the hold; rewriting it to has(A) would lose it" % expr,
+          B.evaluate(R, None, B.parse(expr), pl, 1) == (0, 0, 1) != B.evaluate(R, None, B.parse("has(A)"), pl, 1))
 
 n_ok = sum(ok for _, ok in RESULTS)
 print("%d/%d checks pass" % (n_ok, len(RESULTS)))

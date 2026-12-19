@@ -28,6 +28,12 @@ try:
 except ImportError:
     duckdb = None
 
+def duck_bytes(con):
+    """Used blocks x block size: the file size also counts free blocks left by loads (Antigravity, mine round S5/G14)."""
+    used, size = con.execute("SELECT used_blocks, block_size FROM pragma_database_size()").fetchone()
+    return int(used) * int(size)
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 TREE = B.parse("both(has(CHF), has(DM))")
 
@@ -198,7 +204,7 @@ def main():
                 con.commit()
             else:
                 con.execute("CHECKPOINT")
-            size = os.path.getsize(path)
+            size = os.path.getsize(path) if engine == "sqlite" else duck_bytes(con)
             sql, joins = qs[form]
             best = None
             for _ in range(3):

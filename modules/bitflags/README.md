@@ -71,7 +71,7 @@ The same bit matrix has two axes:
 
 ## Results (`python bench.py`, one cloud core; [`bench.csv`](bench.csv), [`forms.csv`](forms.csv))
 
-There are four questions from `questions.csv`. Each is asked of 8,000 robots (Gearwell's size) and of 400,000, with the same flag set stored four ways in SQLite and DuckDB, and once in memory.
+There are four questions from `questions.csv`. DuckDB sizes count used blocks only (`pragma_database_size`), not free blocks left in the file. Each is asked of 8,000 robots (Gearwell's size) and of 400,000, with the same flag set stored four ways in SQLite and DuckDB, and once in memory.
 
 **Correctness:** tall rows, packed planes, wide columns and flag-major in memory all gave the reference answer: 0 wrong, every question, both engines, both sizes. The **naive single int** (yes bits only) was wrong for 151,371 to 187,137 of the 400,000 robots, depending on the question. It counts held and not-recorded answers as "no", and in "MS without depression" an unknown depression turns into a **yes** (42 vs 23 at 2,000 robots).
 
@@ -89,10 +89,10 @@ There are four questions from `questions.csv`. Each is asked of 8,000 robots (Ge
 
 | Form | SQLite | DuckDB | Python, in memory |
 |---|---|---|---|
-| tall rows | 720 to 1,220 ms | 46 to 237 ms | |
-| wide | 90 to 119 ms | 2.6 to 7.6 ms | |
-| packed planes | 99 to 154 ms | 3.6 to 6.3 ms | |
-| flag-major | | | **2.8 to 4.0 ms** |
+| tall rows | 686 to 1,149 ms | 44 to 255 ms | |
+| wide | 84 to 112 ms | 2.5 to 7.8 ms | |
+| packed planes | 96 to 148 ms | 3.6 to 6.9 ms | |
+| flag-major | | | **2.8 to 4.2 ms** |
 
 What this says, plainly:
 - Packed planes and wide columns are about equally fast. Both are 7 to 40 times faster than querying tall rows, and the packed form is never wrong where the naive int is.
@@ -121,7 +121,7 @@ Will (2026-12-18): this works for anything that's a limited list, read together,
 
 The second set, `profile`, packs a robot's segment (3 bits, 5 values), county (4 bits, 12 real Ohio FIPS codes), sex, reason for entitlement, dual status (2 bits) and the leap-day flag into 12 bits. Coded fields keep one known, held and approved bit each, so a held county (the ZIP is in another county) or a dual status that's only proposed is still visible. `is(COUNTY, 39035)` compares the code bits under the known bit, using flag-major lanes in memory or a shift and mask in SQL, and joins the same `both`/`any of`/`not` logic as flags. Questions can cross sets: "Cuyahoga robots with heart failure" reads `profile` and `chronic` in one field. Each coded field shows up in BI as one readable field (Segment = "Disabled robots under 65 in the community"), decoded from `values.csv` by templates in `bi.csv`: a CASE in SQL, SWITCH in DAX, CASE in Tableau.
 
-Tests now cover 49 checks, with 17 mutants. Coded fields add: a code with no values row (G1), a nonzero field without known (G4), overlapping fields (G2), a relabelled value (G7), and a width changed after sealing (G3).
+Tests then covered 49 checks, with 17 mutants. Coded fields add: a code with no values row (G1), a nonzero field without known (G4), overlapping fields (G2), a relabelled value (G7), and a width changed after sealing (G3).
 
 ## Lane sizing, first pass (`python lanes.py`; [`lane-sizes.csv`](lane-sizes.csv), layouts as rows in [`rows/lanes.csv`](rows/lanes.csv))
 
@@ -129,22 +129,24 @@ Will: there's a lot to learn about BIGINT vs a couple of TINYINTs, tricks with n
 
 | Layout | SQLite bytes/row | DuckDB bytes/row |
 |---|---|---|
-| one BIGINT per plane | 22.1 | 18.4 |
-| one INTEGER per plane | 22.1 | 19.0 |
-| two SMALLINTs per plane | 24.8 | 19.0 |
-| four small pieces per plane | 34.3 | 17.1 |
+| one BIGINT per plane | 22.1 | 14.4 |
+| one INTEGER per plane | 22.1 | 14.4 |
+| two SMALLINTs per plane | 24.8 | 14.4 |
+| four small pieces per plane | 34.3 | 17.0 |
 | flag 0 in the sign bit | 23.3 | 18.4 |
-| offset into signed (most values negative) | 27.2 | 25.6 |
+| offset into signed (most values negative) | 27.2 | 13.8 |
 | yes+known in one BIGINT, held+approved in another | 24.3 | 17.7 |
 | **bits renumbered by how often they're set** | **19.5** | **13.1** |
 
-What it says:
-- In SQLite, the declared type changes nothing. It stores each integer as a varint sized by the value, so splitting a lane into small pieces only adds per-column cost.
-- In DuckDB, compression mostly hides the declared width too.
-- Negative numbers cost more in both: SQLite stores any negative integer in 8 bytes. So the sign-bit trick pays only when a lane is truly full, and an offset that makes most values negative is the worst layout.
-- The biggest win came from the math, not the types. Putting the most common flags in the lowest bits saved 12% in SQLite and 29% in DuckDB. A new set should choose its bit order this way **before** it's sealed, since sealed bits never move.
+DuckDB sizes count used blocks only. The first version of this table used the file size, which counted free blocks too, and overstated the DuckDB gain from renumbering (29%, really 9%). It also hid what the sign bit costs. Antigravity found this in the mine round, and the sign-bit encoder was fixed after Codex on BEAST caught it.
 
-**Nothing locks a set into one int.** The planes in memory are unbounded integers, the decoding rows don't care about width, and only storage and BI templates use `lane_bits`. Healthcare's lists fit one int easily. Two catalogue rows keep the door open for cases that won't (Will: genetic analysis and similar): `multi_lane` for wide, dense sets (spill into more columns per plane), and `sparse_flag_major` for huge, sparse sets like variants per sample (keep the tall rows plus one compressed bitmap per flag). Neither is built; each row says when it pays.
+What it says:
+- In SQLite, the declared type changes nothing. Each integer takes the fewest bytes its size needs (1, 2, 3, 4, 6 or 8), so splitting a lane into small pieces only adds per-column cost.
+- In DuckDB, compression mostly hides the declared width.
+- Large negative numbers cost more: SQLite stores a value with the top bit set in 8 bytes (small negatives like -1 take one), and setting the sign bit knocks a DuckDB plane out of bit-packing (+27%). So the sign-bit trick pays only when a lane is truly full.
+- Putting the most common flags in the lowest bits saved 12% in SQLite and 9% in DuckDB. A new set should choose its bit order this way **before** it's sealed, since sealed bits never move. Column stores gain more from **sorting the rows**: Antigravity measured -43% in DuckDB by sorting on (known, yes), with no schema change (`row_sorted_bigint`).
+
+**Nothing locks a set into one int.** The planes in memory are unbounded integers, the decoding rows don't care about width, and only storage and BI templates use `lane_bits`. Healthcare's lists fit one int easily. Two catalogue rows keep the door open for cases that won't (Will: genetic analysis and similar): `multi_lane` for wide, dense sets (spill into more columns per plane), and `roaring_flag_major` for huge, sparse sets like variants per sample (one compressed bitmap per flag; Antigravity measured 8.5x smaller than raw flag-major for 1,000 rare flags). Neither is built into the module; each row says when it pays, and `rows/lanes.csv` marks which layouts `lanes.py` runs.
 
 ## In the hybrid tall + star layer (`python star.py`; [`star.csv`](star.csv))
 
@@ -154,17 +156,29 @@ The test was 200,000 robots and 1.6M claim facts. The question: paid amount and 
 
 | Star form | Joins | Physical columns | BI fields | SQLite MB / ms | DuckDB MB / ms |
 |---|---|---|---|---|---|
-| classic: dim_member + condition bridge (with status) | 3 | 15 | 13 (conditions as one field) | 288 / 1,986 | 40 / 54 |
-| wide dim_member (a column per condition) | 1 | 40 | 39 | 87 / 1,172 | 29 / 37 |
-| packed planes on dim_member | 1 | 12 | 38 generated | 73 / 1,448 | 33 / 44 |
-| junk dim of whole packed combos | 1 | 12 | 38 generated | 59 / 1,432 | 17 / 35 |
-| junk dim of the profile set only, chronic on dim_member | 2 | 14 | 38 generated | 75 / 1,633 | 30 / 48 |
+| classic: dim_member + condition bridge (with status) | 3 | 15 | 13 (conditions as one field) | 288 / 1,941 | 30 / 58 |
+| wide dim_member (a column per condition) | 1 | 40 | 39 | 87 / 1,128 | 21 / 37 |
+| packed planes on dim_member | 1 | 12 | 38 generated | 73 / 1,384 | 23 / 41 |
+| junk dim of whole packed combos | 1 | 12 | 38 generated | 59 / 1,374 | 17 / 33 |
+| junk dim of the profile set only, chronic on dim_member | 2 | 14 | 38 generated | 75 / 1,603 | 23 / 46 |
 
 What it says:
 - Packing saves joins and columns against a classic bridge: 1 join instead of 3, and the held and proposed states ride along. It also saves physical columns against wide (12 vs 40), while BI still shows one readable field per flag.
 - On speed and size it's roughly a tie with wide: wide is faster in both engines and smaller in DuckDB.
 - A junk dimension over whole member combinations barely deduplicates (168,947 combinations for 200,000 robots), because 30 flags plus county make members nearly unique. It gets small only for a narrow set: the profile fields alone have 533 combinations. Its DuckDB size win comes from dropping the member key off the fact.
 - So in the semantic layer, the column key plus a value crosswalk (what we already do) covers most of this. Packing earns its place as an in-memory and storage form, and as a fallback when a model's column count or join count hurts.
+
+## Challenge round: the box agents mined the crowds (2026-12-18)
+
+Three families each took rows of [`rows/mine.csv`](rows/mine.csv) without reading this README. Their write-ups are in the team folder, `Discussions/2026-12-18-bitflags-mine-*`. Side by side:
+
+| Who | Rows | Found | Folded in |
+|---|---|---|---|
+| Antigravity on DERPY | S1-S5 | Roaring shrinks the held plane 19.6x; BitWeaving compares coded fields 15-25x faster than shift-and-mask in WASM; Arrow's single validity bitmap would merge held into null; sorting rows beats bit renumbering in column stores (-43% DuckDB); **DuckDB file size counted free blocks** | catalogue rows `roaring_flag_major`, `bitweaving_h`/`_v`, `arrow_4plane`, `row_sorted_bigint`; DuckDB sizes now from used blocks and every table re-measured; dense codes check in G1; `retired` column on values.csv |
+| Codex on BEAST | S6-S9 | **sign-bit encoder bug in lanes.py**; small negatives cost one byte in SQLite, not eight; a width-0 flag and a negative bit got past the gate; bad values rows passed on empty input; **swapping two segment codes went unnoticed** (old rows silently changed meaning) | encoder fixed; wording corrected; span and values checks run before any entity (G1, G2); value meanings sealed in `seal-values.csv` (G3); 6 new mutants |
+| Codex on DERPY | S10-S12 | two-valued rewrites (absorption) drop holds; Gray codes help neighbour filters but hurt a real community filter; a perfect hash accepted 76 of 76 unknown keys; SQL Server BIT already packs 120 columns into 15 bytes | test b9 (never simplify with two-valued laws); codes kept; plain dictionary, no perfect hash; `mssql_native`, `pg_planes` catalogue rows |
+
+Proposed but not built, kept for when they pay: ordinal and numeric field kinds with range and sum by bit-sliced logic (Antigravity S3), a Roaring gate for its entity map (G13), and checked bit order for PostgreSQL bit strings. Tests now: 57 checks, 23 mutants.
 
 ## Crowds to mine ([`rows/mine.csv`](rows/mine.csv))
 

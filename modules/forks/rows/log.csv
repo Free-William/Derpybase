@@ -1759,3 +1759,15 @@ at,by,item,attr,value
 2026-12-18T22:15:21Z,claude/bitflags,fork:bitflag-forms/star-packed,label,"Packed planes / junk dim on the star side (200k robots, 1.6M facts): 1 join vs 3 for a bridge, 12 vs 40 physical columns vs wide; speed/size ~tie with wide; whole-member junk barely dedups (169k combos). Explored, know how; column key + value crosswalk covers most (Will 22:14Z)"
 2026-12-18T22:15:21Z,claude/bitflags,fork:bitflag-forms/star-packed,depth,tried
 2026-12-18T22:15:21Z,claude/bitflags,fork:bitflag-forms/star-packed,evidence,branch:claude/bitflags
+2026-12-19T00:33:54Z,claude/bitflags,fork:bitflag-forms/row-sorted,label,"Sort rows (known, yes) before writing column stores: -43% DuckDB, Parquet 2.4-3.3 B/row (Antigravity mine S5); beats bit renumbering there"
+2026-12-19T00:33:54Z,claude/bitflags,fork:bitflag-forms/row-sorted,depth,tried
+2026-12-19T00:33:54Z,claude/bitflags,fork:bitflag-forms/row-sorted,evidence,drive:Discussions/2026-12-18-bitflags-mine-antigravity-derpy
+2026-12-19T00:33:54Z,claude/bitflags,fork:bitflag-forms/bitweaving,label,"BitWeaving H/V for coded-field scans: 15-25x vs shift-and-mask in WASM, 1.5x in DuckDB SQL (Antigravity mine S2)"
+2026-12-19T00:33:54Z,claude/bitflags,fork:bitflag-forms/bitweaving,depth,tried
+2026-12-19T00:33:54Z,claude/bitflags,fork:bitflag-forms/bitweaving,evidence,drive:Discussions/2026-12-18-bitflags-mine-antigravity-derpy
+2026-12-19T00:33:54Z,claude/bitflags,fork:bitflag-forms/gray-codes,label,"Gray-code the coded fields: helps catalog-neighbour filters, hurts a real community filter; keep codes (Codex DERPY mine S11)"
+2026-12-19T00:33:54Z,claude/bitflags,fork:bitflag-forms/gray-codes,depth,tried
+2026-12-19T00:33:54Z,claude/bitflags,fork:bitflag-forms/gray-codes,evidence,drive:Discussions/2026-12-18-bitflags-mine-codex-derpy
+2026-12-19T00:33:55Z,claude/bitflags,fork:bitflag-forms/perfect-hash,label,Perfect hash for code lookup: accepted 76/76 unknown keys without exact check; use a plain dictionary (Codex DERPY mine S11)
+2026-12-19T00:33:55Z,claude/bitflags,fork:bitflag-forms/perfect-hash,depth,tried
+2026-12-19T00:33:55Z,claude/bitflags,fork:bitflag-forms/perfect-hash,evidence,drive:Discussions/2026-12-18-bitflags-mine-codex-derpy

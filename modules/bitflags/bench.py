@@ -24,6 +24,12 @@ except ImportError:  # DuckDB is optional; SQLite always runs
 S = "chronic"
 
 
+def duck_bytes(con):
+    """Used blocks x block size: the file size also counts free blocks left by loads (Antigravity, mine round S5/G14)."""
+    used, size = con.execute("SELECT used_blocks, block_size FROM pragma_database_size()").fetchone()
+    return int(used) * int(size)
+
+
 def stage(R, n):
     members, claims = synth.build(n)
     tall, holds = B.derive(R, S, members, claims, synth.AS_OF, R.sets[S]["version"])
@@ -150,8 +156,9 @@ def run_engine(engine, R, n, data, trees, out, sizes, python=True):
         if form == "tall":
             con.execute("CREATE INDEX tall_ea ON tall (entity, attr)")
         con.commit() if engine == "sqlite" else con.execute("CHECKPOINT")
+        nbytes = os.path.getsize(path) if engine == "sqlite" else duck_bytes(con)
         con.close()
-        sizes.append(dict(engine=engine, n=n, form=form, rows=len(rows), bytes=os.path.getsize(path),
+        sizes.append(dict(engine=engine, n=n, form=form, rows=len(rows), bytes=nbytes,
                           ms_to_build=""))
         if form == "tall":  # the member list the tall query counts over; added after sizing
             con = sqlite3.connect(path) if engine == "sqlite" else duckdb.connect(path)

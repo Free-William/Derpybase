@@ -1282,6 +1282,29 @@ def t46_empty_lists_hold_in_python():
     ok(eval(cp.fill(tpl["first of"], ["xs"]), ns, {"xs": [4, 5]}) == 4, "a list with things in it still gives its first")
 
 
+def t47_outer_program_names():
+    """C55. The outer definition must leave template calls and decorators intact."""
+    import compile as cp
+    T = lang.Language()
+    pairs = [(2, 9), (9, 2), (4, 4), (-7, -3)]
+    for name in ("pick right", "max", "min", "functools"):
+        key = (name, "tables")
+        T.programs[key] = dict(program=name, scope="tables", takes="left|right", gives="picked",
+                               says="pick right from {1} and {2}", about="return right", source="C55")
+        rows = [("descending", "at least", "left|right"), ("low", "smaller of", "left|right"),
+                ("high", "larger of", "right|left"), ("picked", "either", "descending|low|high")]
+        T.steps[key] = [dict(program=name, scope="tables", step=str(i), name=n, word=w, args=a)
+                        for i, (n, w, a) in enumerate(rows, 1)]
+        ns = {}
+        exec(cp.to_python(T, *key), ns)
+        if name == "pick right":
+            ok(ns["pick_right"] is ns["answer"], "ordinary exports retain their readable names")
+        loaded = cp.load_python(T, *key)
+        ok(not lang.round_trip(T, *key) and all(
+            lang.run(T, *key, dict(left=a, right=b)) == b == ns["answer"](a, b) == loaded(a, b)
+            for a, b in pairs), "%s picks right in both input orders" % name)
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
@@ -1289,7 +1312,7 @@ if __name__ == "__main__":
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t40_derpish_as_bits):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t40_derpish_as_bits):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

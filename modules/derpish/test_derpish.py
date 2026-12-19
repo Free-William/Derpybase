@@ -674,6 +674,28 @@ def t20_packs_handshake_growth():
     ok(refused, "a pack that brings new core words is refused: its verbs must be programs made of Derpish words")
 
 
+def t21_sql_keeps_the_callers_column():
+    import compile as cc
+    t = lang.Language()
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE dates(origin, start, day)")
+    db.execute("INSERT INTO dates VALUES (4, 10, 90)")
+    # All three columns exist, so selecting the innermost parameter silently gives a plausible number.
+    for name, take, word, args, value, expected in [
+            ("advance once", "day", "plus", "day|1", 90, 91),
+            ("forward start", "start", "advance once", "start", 10, 11),
+            ("forward origin", "origin", "forward start", "origin", 4, 5),
+            ("read day", "record", "field", 'record|"day"', {"day": 90}, 90),
+            ("forward record", "entry", "read day", "entry", {"day": 90}, 90)]:
+        key = name, "tables"
+        t.programs[key] = dict(program=name, scope="tables", takes=take, gives="answer",
+                               says=name + " {1}", about=name, source="C55")
+        t.steps[key] = [dict(program=name, scope="tables", step="1", name="answer", word=word, args=args)]
+        got = db.execute(cc.to_sql(t, *key, "dates")).fetchone()[0]
+        ok(got == lang.run(t, *key, {take: value}) == expected, "SQL reads the correct column for " + name)
+    db.close()
+
+
 def t21_compiles_to_python_and_sql():
     """Derpish written out as Python and SQL (compile.py, templates in rows/targets.csv) gives what the rows give."""
     import compile as cc
@@ -707,13 +729,64 @@ def t21_compiles_to_python_and_sql():
             same += fn(x) == want
     ok(ran > 300 and same == ran, "the Python written from Derpish gives what the rows give: %d of %d runs over %d programs" % (same, ran, len(cases)))
     db = sqlite3.connect(":memory:")
+    # Older SQLite echoes February 30 unless DATE is forced to normalize it.
+    raw_days = ["0300-02-29", "0300-03-01", "0001-01-01", "9999-12-31", "0000-01-01", "1900-02-29", "2000-02-29",
+                "2024-02-30", "2025-04-31", "2024-01-01 00:00", "\t2024-02-29\n", "\u00a02024-01-01", None]
+    db.execute("CREATE TABLE dates (day TEXT)")
+    db.executemany("INSERT INTO dates VALUES (?)", [(x,) for x in raw_days])
+    expected = []
+    for x in raw_days:
+        try:
+            expected.append(lang.run(T, "day of row", "tables", {"row": {"day": x}}).isoformat())
+        except ValueError:
+            expected.append(None)
+    query = cc.to_sql(T, "day of row", "tables", "dates")
+    ok([r[0] for r in db.execute(query + " ORDER BY rowid")] == expected,
+       "SQLite day of row matches ISO calendar boundaries and whitespace, with NULL for invalid days")
+    def date_result(program, scope, args):
+        try:
+            answer = lang.run(T, program, scope, args)
+        except ValueError as error:
+            return None, str(error)
+        if isinstance(answer, lang.Held):
+            return None, answer.note
+        return answer.isoformat() if isinstance(answer, lang.dt.date) else answer, None
+
+    for program in ("day of row", "month of row", "in the range"):
+        query = cc.to_sql(T, program, "tables", "dates")
+        cursor = db.execute(query + " ORDER BY rowid")
+        want = [date_result(program, "tables", {"row": {"day": x}}) for x in raw_days]
+        ok([c[0] for c in cursor.description] == ["answer", "hold_reason"] and cursor.fetchall() == want,
+           "SQLite keeps the date error through " + program)
     for name, rs in (("rets", rets), ("ec", ec_elig)):
         cols = list(rs[0])
         db.execute("CREATE TABLE %s (%s)" % (name, ", ".join('"%s"' % c for c in cols)))
         db.executemany("INSERT INTO %s VALUES (%s)" % (name, ",".join("?" * len(cols))), [[r[c] for c in cols] for r in rs])
+    # Heronwood records the first uncovered day. Its predecessor must be a real Python date.
+    scope = "healthcare/heronwood/eligibility"
+    ends = ["0001-01-01", "0001-01-02", "0300-03-02", "2024-03-01", "9999-12-31"]
+    db.execute("CREATE TABLE spans (span_end_exclusive TEXT)")
+    db.executemany("INSERT INTO spans VALUES (?)", [(x,) for x in ends])
+    expected = []
+    for x in ends:
+        day = lang.run(T, "last covered day", scope, {"it": {"span_end_exclusive": x}})
+        expected.append(None if isinstance(day, lang.Held) else day.isoformat())
+    query = cc.to_sql(T, "last covered day", scope, "spans")
+    ok([r[0] for r in db.execute(query + " ORDER BY rowid")] == expected,
+       "SQLite holds the day before 0001-01-01 and preserves valid, leap and open ends")
+    rejected = ["2024-02-30", "", None]
+    db.executemany("INSERT INTO spans VALUES (?)", [(x,) for x in rejected])
+    want = [date_result("last covered day", scope, {"it": {"span_end_exclusive": x}}) for x in ends + rejected]
+    ok(db.execute(query + " ORDER BY rowid").fetchall() == want,
+       "SQLite distinguishes underflow from parse failure and skips the unused open-end branch")
     db.execute('CREATE TABLE files ("file")')
     db.executemany("INSERT INTO files VALUES (?)", [[f] for f in files])
-    sql_cases = [("folder for", "door", "file", "files", files),
+    # A whitespace-only return date must not turn into a second visit (C55).
+    returns = [{"back on": x} for x in (None, "", " \t", "\v", "\f", "\xa0", "\u2003\u3000", "\u200b", "\xa02024-01-01 ")]
+    db.execute('CREATE TABLE visits ("back on" TEXT)')
+    db.executemany("INSERT INTO visits VALUES (?)", [(r["back on"],) for r in returns])
+    sql_cases = [("came back", "healthcare/returns", "visit", "visits", returns),
+                 ("folder for", "door", "file", "files", files),
                  ("came by ambulance", "healthcare/returns/intake", "visit", "rets", rets),
                  ("came by ambulance", "healthcare/returns/any leg", "visit", "rets", rets),
                  ("counts as cover", "healthcare/east calder/eligibility", "it", "ec", ec_elig)]
@@ -1221,11 +1294,296 @@ def t44_high_shortcuts_for_hearth():
         code = tpl[w]
         for i, n in enumerate(a, 1):
             code = code.replace("{%d}" % i, n)
-        got = eval(code, ns, env)
+        got = eval(code, {**ns, **env})  # Comprehensions read globals on Python 3.11.
         want = same[w.replace(" ", "_")][0]
         if got != want:
             bad.append((w, got, want))
     ok(not bad, "the Python template for each says the same (%s)" % bad)
+
+
+def t50_pile_inputs():
+    """Loop variables in a target row must leave same-named program inputs visible."""
+    import compile as cp
+    table = lang.Language()
+    cases = [
+        ("values of", {"k": {"b": 6, "a": 10}}, [10, 6]),
+        ("divide each", {"amounts": {"a": 10}, "k": {"a": 4}}, {"a": 2.5}),
+        ("divide each", {"amounts": {"a": 10}, "v": {"a": 4}}, {"a": 2.5}),
+    ]
+    for word, inputs, expected in cases:
+        key = "check piles", "tables"
+        takes = "|".join(inputs)
+        table.programs[key] = dict(program=key[0], scope=key[1], takes=takes, gives="result",
+                                   says=word + " {1}" + (" by {2}" if len(inputs) == 2 else ""),
+                                   about=word, source="C55")
+        table.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="result", word=word, args=takes)]
+        want = lang.run(table, *key, inputs)
+        got = cp.load_python(table, *key)(**inputs)
+        ok(got == want == expected, "%s keeps input %s visible" % (word, takes))
+
+    # Exercise the callable template directly, as in the try_each operator test.
+    def identity(x):
+        return x
+
+    expr = cp.fill(cp.templates(table, "python")["try each"], ["ways", "o", "judge"])
+    tried = eval(expr, dict(ways=[identity], o=7, judge=identity, Held=lang.Held))
+    ok(tried == {identity: {"result": 7, "how it went": 7}}, "try each passes input o to the option")
+
+
+def t45_compiled_names_stay_apart():
+    """C55 (Codex on DERPY, 2026-12-19): two step names that read alike in Python became one function, so compiled
+    code answered 22 or 24 where the interpreter said 23; and the number 01 was a SyntaxError in Python."""
+    import compile as cp
+    names = {n for (_p, _s), sts in lang.Language().steps.items() for st in sts for n in [st["name"]]}
+    names |= {"a b", "a-b", "A b", "a  b", "a_b", "1x", "n 1x", "class"}
+    ids = {}
+    for n in names:
+        ids.setdefault(cp.ident(n), set()).add(n)
+    clash = {i: ns for i, ns in ids.items() if len(ns) > 1}
+    ok(not clash and all(i.isidentifier() for i in ids), "every name gets its own Python name (%s)" % clash)
+    ok(cp.ident("member months") == "member_months", "a plain name still reads as itself")
+    ok(cp.number("01") == "1" and cp.number("-007") == "-7" and eval(cp.number("01")) == 1, "01 is written as 1")
+
+
+def t45_nested_program_names():
+    """A program and an input can share a name, both in a call and when passed to each."""
+    import compile as cp
+    table = lang.Language()
+
+    def add(name, take, steps):
+        key = name, "tables"
+        table.programs[key] = dict(program=name, scope="tables", takes=take, gives="result",
+                                   says=name + " {1}", about=name, source="C55")
+        table.steps[key] = [dict(program=name, scope="tables", step=str(i), name=n, word=w, args=a)
+                            for i, (n, w, a) in enumerate(steps, 1)]
+        return key
+
+    add("increment", "amount", [("result", "plus", "amount|1")])
+    for arg in ("expected", "increment"):
+        key = add("check increment", arg, [("actual", "increment", "2"), ("result", "is", arg + "|actual")])
+        fn = cp.load_python(table, *key)
+        for value in (3, 4):
+            ok(fn(value) is lang.run(table, *key, {arg: value}) is (value == 3),
+               "direct call keeps input %s = %s" % (arg, value))
+        key = add("raise amounts", arg, [("result", "each", arg + "|increment")])
+        ok(cp.load_python(table, *key)([2, 3]) == lang.run(table, *key, {arg: [2, 3]}) == [3, 4],
+           "each keeps input %s" % arg)
+
+
+def t46_empty_lists_hold_in_python():
+    """B35 diaries (Codex on DERPY, 2026-12-19): first of an empty list raised IndexError in compiled Python on all
+    2,792 full schedules, where Derpish holds. The same for last of, newest of and oldest of."""
+    import compile as cp
+    tpl = cp.templates(lang.Language(), "python")
+    ns = {"dt": lang.dt}
+    for h in cp.HELPERS:
+        exec(cp.inspect.getsource(h), ns)
+    got = {w: eval(cp.fill(tpl[w], ["xs", "key"]), ns, {"xs": [], "key": lambda x: x})
+           for w in ("first of", "last of", "newest of", "oldest of")}
+    ok(all(type(v).__name__ == "Held" for v in got.values()), "an empty list holds in the Python too (%s)" % got)
+    ok(eval(cp.fill(tpl["first of"], ["xs"]), ns, {"xs": [4, 5]}) == 4, "a list with things in it still gives its first")
+
+
+def t47_outer_program_names():
+    """C55. The outer definition must leave template calls and decorators intact."""
+    import compile as cp
+    T = lang.Language()
+    pairs = [(2, 9), (9, 2), (4, 4), (-7, -3)]
+    for name in ("pick right", "max", "min", "functools", "read date"):
+        key = (name, "tables")
+        T.programs[key] = dict(program=name, scope="tables", takes="left|right", gives="picked",
+                               says="pick right from {1} and {2}", about="return right", source="C55")
+        rows = [("descending", "at least", "left|right"), ("low", "smaller of", "left|right"),
+                ("high", "larger of", "right|left"), ("picked", "either", "descending|low|high")]
+        T.steps[key] = [dict(program=name, scope="tables", step=str(i), name=n, word=w, args=a)
+                        for i, (n, w, a) in enumerate(rows, 1)]
+        ns = {}
+        exec(cp.to_python(T, *key), ns)
+        if name == "read date":
+            ok(ns["read_date"] is not ns["answer"], "the read_date helper survives the export")
+        if name == "pick right":
+            ok(ns["pick_right"] is ns["answer"], "ordinary exports retain their readable names")
+        loaded = cp.load_python(T, *key)
+        ok(not lang.round_trip(T, *key) and all(
+            lang.run(T, *key, dict(left=a, right=b)) == b == ns["answer"](a, b) == loaded(a, b)
+            for a, b in pairs), "%s picks right in both input orders" % name)
+
+
+def t48_input_globals():
+    """C55. A parameter must leave the decorator and template functions callable."""
+    import compile as cp
+    T = lang.Language()
+    key = ("probe input", "tables")
+    for arg, word, value, expected in [
+            ("max", "larger of", 3, 3), ("min", "smaller of", 3, 2),
+            ("functools", "larger of", 1, 2), ("len", "count", [7, 8, 9], 3)]:
+        T.programs[key] = dict(program=key[0], scope=key[1], takes=arg, gives="result",
+                               says="probe input {1}", about="check input", source="C55")
+        T.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="result",
+                             word=word, args=arg if word == "count" else arg + "|2")]
+        fn = cp.load_python(T, *key)
+        ok(not lang.round_trip(T, *key) and
+           lang.run(T, *key, {arg: value}) == expected == fn(value) == fn(**{arg: value}),
+           "input %s leaves Python globals available" % arg)
+def t_binary_holds():
+    """C55: preserve the first missing or held side, including its reason."""
+    import compile as cp
+    import itertools
+    t = lang.Language()
+    key = ("binary probe", "tables")
+    t.programs[key] = dict(program=key[0], scope=key[1], takes="left|right", gives="held2",
+                           says="compare {1} and {2}", about="binary probe", source="C55")
+
+    def norm(x):
+        return (x.note, x.kind) if hasattr(x, "note") else x
+
+    for word in ("plus", "minus", "times", "smaller of", "larger of", "at least",
+                 "later of", "earlier of", "days from", "is before"):
+        dates = word in ("later of", "earlier of", "days from", "is before")
+        values = [D(2024, 2, 28), D(2024, 3, 1)] if dates else [-2, 0, 3]
+        t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="held2", word=word, args="left|right")]
+        ns = {}
+        exec(cp.to_python(t, *key), ns)
+        for mode, fn, held in (("loaded", cp.load_python(t, *key), lang.Held),
+                               ("standalone", ns["answer"], ns["Held"])):
+            def cases(cls):
+                return values + [None, cls("left reason", "missing"), cls("right reason", "cannot judge")]
+
+            pairs = list(zip(cases(lang.Held), cases(held)))
+            for (a, x), (b, y) in itertools.product(pairs, repeat=2):
+                want = lang.run(t, *key, {"left": a, "right": b})
+                assert norm(fn(x, y)) == norm(want), (word, mode, a, b, want)
+            ok(True, "%s %s preserves both operand orders across %d cases" % (mode, word, len(pairs)**2))
+def t52_compiled_share():
+    """C55: out of checks each side in order before checking for a zero bottom."""
+    import compile as cp
+    t = lang.Language()
+    key = ("check share", "tables")
+    t.programs[key] = dict(program=key[0], scope=key[1], takes="left|right", gives="result",
+                           says="check share {1} against {2}", about="check share", source="C55")
+    t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="result", word="out of", args="left|right")]
+    fn = cp.load_python(t, *key)
+    cases = [(a, b) for a in (3, None, lang.Held("left")) for b in (4, 0, None, lang.Held("right"))]
+    for a, b in cases:
+        want = lang.run(t, *key, dict(left=a, right=b))
+        got = fn(a, b)
+        ok(got == want and type(got) is type(want), "compiled out of (%r, %r) matches %r" % (a, b, want))
+    t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="rate", word="divided by", args="left|right"),
+                    dict(program=key[0], scope=key[1], step="2", name="result", word="out of", args="rate|right")]
+    ok(not lang.round_trip(t, *key) and cp.load_python(t, *key)(1, 0) ==
+       lang.run(t, *key, dict(left=1, right=0)) == lang.Held("divided by zero"),
+       "a held rate keeps its reason even when the share denominator is zero")
+
+
+def t49_compiled_held_logic():
+    """C55: a decisive boolean wins, otherwise keep the first hold and its reason."""
+    import compile as cp
+    t = lang.Language()
+    key = ("check answers", "tables")
+    t.programs[key] = dict(program=key[0], scope=key[1], takes="left|right", gives="result",
+                           says="check {1} against {2}", about="check answers", source="C55")
+    t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="result", word="out of", args="left|right")]
+    expected = lang.run(t, *key, {"left": 1, "right": 0})
+    produced = cp.load_python(t, *key)(1, 0)
+    ok(isinstance(expected, lang.Held) and expected == produced, "loaded producer returns an interpreter hold")
+    for word in ("both", "any of"):
+        # Give the step the word's name too, so it cannot silently shadow the helper.
+        t.programs[key]["gives"] = word
+        t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name=word, word=word, args="left|right")]
+        fn = cp.load_python(t, *key)
+        for source, value in (("interpreter", expected), ("loaded producer", produced)):
+            for flag in (True, False):
+                for reverse in (False, True):
+                    left, right = (flag, expected) if reverse else (expected, flag)
+                    want = lang.run(t, *key, {"left": left, "right": right})
+                    args = (flag, value) if reverse else (value, flag)
+                    got = fn(*args)
+                    ok(got is want if isinstance(want, bool) else got is value and want == got,
+                       "%s %s%r expected %r, got %r" % (source, word, args, want, got))
+
+        # Standalone exports still carry their own Held definition.
+        ns = {}
+        exec(cp.to_python(t, *key), ns)
+        fn, held = ns["answer"], ns["Held"]
+        def local(x):
+            return held(x.note, x.kind) if isinstance(x, lang.Held) else x
+        for a in (True, False, lang.Held("left unknown", "missing")):
+            for b in (True, False, lang.Held("right unknown", "cannot judge")):
+                want = local(lang.run(t, *key, {"left": a, "right": b}))
+                got = fn(local(a), local(b))
+                ok(type(got) is type(want) and got == want,
+                   "%s(%r, %r) expected %r, got %r" % (word, a, b, want, got))
+
+
+def t51_named_options():
+    """A list of options arrives as data, after compilation."""
+    import compile as cp
+    T = lang.Language()
+    def add(name, takes, word, args, scope="tables"):
+        key = name, scope
+        T.programs[key] = dict(program=name, scope=scope, takes=takes, gives="answer",
+                               says=name + " " + " and ".join("{%d}" % (i+1) for i in range(len(takes.split("|")))),
+                               about=name, source="C55")
+        T.steps[key] = [dict(program=name, scope=scope, step="1", name="answer", word=word, args=args)]
+        return key
+
+    add("adjust probe", "item", "plus", "item|1", "")
+    add("adjust probe", "item", "plus", "item|bonus")
+    add("judge probe", "item", "larger of", "item|5")
+    add("increment probe", "item", "plus", "item|1")
+    for arg in ("o", "max", "functools"):
+        key = add("choose probe", "ways|" + arg, "try each", "ways|" + arg + "|judge probe")
+        fn = cp.load_python(T, *key)
+        for ways, value in (([], 3), (["count"], [1, 2]), (["increment probe"], 3)):
+            inputs = {"ways": ways, arg: value}
+            expected = lang.run(T, *key, inputs)
+            ok(fn(ways, value) == fn(**inputs) == expected, "options %r with %s" % (ways, arg))
+        key = add("choose probe", "ways|" + arg + "|extra", "try each", "ways|" + arg + "|judge probe")
+        T.steps[key].append(dict(program=key[0], scope=key[1], step="2", name="bonus", word="plus", args="extra|1"))
+        fn = cp.load_python(T, *key)
+        inputs = {"ways": ["adjust probe"], arg: 3, "extra": 2}
+        expected = lang.run(T, *key, inputs)
+        ok(fn(*inputs.values()) == fn(**inputs) == expected == {"adjust probe": {"result": 6, "how it went": 6}},
+           "scoped option sees a caller step with " + arg)
+        try:
+            fn(["missing probe"], 3, 2)
+        except KeyError as exc:
+            ok(exc.args == ("missing probe",), "unknown option keeps its name")
+        else:
+            ok(False, "unknown option should fail")
+
+
+    held = fn(["first of"], [], 0)["first of"]
+    ok(held["result"] is held["how it went"] and held["result"].note == "nothing to take the first of",
+       "a named option that holds bypasses the judge")
+    add("nested probe", "item", "try each", "inner ways|item|judge probe")
+    key = add("outer probe", "ways|value|inner ways|bonus", "try each", "ways|value|count")
+    inputs = {"ways": ["nested probe"], "value": 4, "inner ways": ["adjust probe"], "bonus": 3}
+    got = cp.load_python(T, *key)(*inputs.values())
+    ok(got == lang.run(T, *key, inputs) and got["nested probe"]["result"]["adjust probe"]["result"] == 7,
+       "nested options inherit the original caller's names")
+
+
+def t53_compiled_lookup():
+    """C55: an absent key holds without creating a default pile."""
+    from collections import defaultdict
+    import compile as cp
+    t = lang.Language()
+    key = ("find pile", "tables")
+    t.programs[key] = dict(program=key[0], scope=key[1], takes="piles|label", gives="result",
+                           says="find in {1} under {2}", about="find pile", source="C55")
+    t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="result",
+                         word="look up", args="piles|label")]
+    fn = cp.load_python(t, *key)
+    for label in ("full", "empty", "missing", ("two", 2)):
+        piles = {"full": [4], "empty": []}
+        want = lang.run(t, *key, {"piles": piles, "label": label})
+        got = fn(piles, label)
+        ok(got == want, "compiled look up under %r agrees with interpreter" % (label,))
+    piles = defaultdict(list)
+    got = fn(piles, "absent")
+    ok(not piles and got == lang.Held("nothing kept under 'absent'", "missing"),
+       "missing lookup preserves the key in the reason and leaves the piles untouched")
 
 
 if __name__ == "__main__":
@@ -1233,9 +1591,10 @@ if __name__ == "__main__":
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
               t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean,
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
-              t21_compiles_to_python_and_sql, t22_tabletop_pack,
+              t53_compiled_lookup,
+              t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t40_derpish_as_bits):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t40_derpish_as_bits):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

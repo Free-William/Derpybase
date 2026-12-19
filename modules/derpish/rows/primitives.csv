@@ -32,3 +32,4 @@ group_sum,reduce,"for each key code, the sum of a lane",,scatter-add into a wide
 sort_perm,reduce,"the order of rows by a lane, as row numbers",,"sorting networks / radix sort on vector registers (vqsort, x86-simd-sort)",held values sort last and stay held,row,"In order of, first of, last of, newest of: all read a sort or a min/max index."
 first_index,reduce,the row number of the first 1 in a mask,,TZCNT on the first nonzero word; SVE BRKB,nothing to take the first of is held,row,First of.
 gather,reduce,lanes read at given row numbers,,vpgatherdd; SVE LD1W gather,a row number past the end is held,row,"Reading rows back in a new order (after sort_perm), or a key's row (a join)."
+last_index,reduce,the row number of the last 1 in a mask,,LZCNT on the last nonzero word; SVE LASTB / BRKA,nothing to take the last of is held,row,"Last of, newest of."

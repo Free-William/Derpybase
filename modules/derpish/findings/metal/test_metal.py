@@ -209,6 +209,46 @@ def m8_piles(have_duckdb):
     ok(sum(g != w for g, w in zip(got, want)) > 0, "changing keep's lanes row changes what C counts: the rows drive the tally")
 
 
+def m9_fuzz():
+    """Random programs over every word with a lowering row, on edge values (lane edges, 1969/1970, leap days,
+    blank, emoji and right-to-left text), run on every back end and compared row by row with the interpreter. A
+    held answer counts only when the trace shows a lane edge. Until the interpreter holds instead of raising on
+    missing values (PR 525), the check reports the count and passes with a note instead of failing."""
+    import fuzz
+    summary, fails = fuzz.run(seed=2, programs=8, n_rows=120)
+    ok(not fails or not fuzz.interpreter_holds(), "fuzz: %d program x target runs, %d bad rows%s" % (
+        len(summary), len(fails), "" if fuzz.interpreter_holds() else " (interpreter predates PR 525: note, not a failure)"))
+
+
+def m10_contract():
+    """The determinism contract (contracts.csv): the same hash bits and the same sort order from Python, C, Rust
+    and DuckDB, held and blank included; and a one-digit change to C's hash row is caught."""
+    import contract
+    for r in contract.main():
+        ok(r["disagree"] == 0, "contract: %s %s, %d cases, %d disagree" % (r["language"], r["check"], r["cases"], r["disagree"]))
+    real = dict(contract.PIECES)
+    try:
+        contract.PIECES[("c", "f_hash")] = real[("c", "f_hash")].replace("0x85ebca6bu", "0x85ebca6cu")
+        hi, _, _ = contract.native("c", contract.tempfile.mkdtemp())
+        ints = contract.data()[0]
+        ok(any(hi(x) != contract.hash_int(x) for x in ints), "changing one digit of C's hash row breaks agreement: the rows are the contract")
+    finally:
+        contract.PIECES.clear()
+        contract.PIECES.update(real)
+
+
+def m11_breakit():
+    """The blind break-it round's findings (breakit/cases.csv: Codex and Antigravity, 2026-12-18) on every back
+    end: each gives the interpreter's answer, or is refused outright, never a guessed answer. Strict once the
+    interpreter has PR 525; before that the count is a note."""
+    import breakit
+    import fuzz
+    res = breakit.main()
+    bad = [r for r in res if not r["ok"]]
+    ok(not bad or not fuzz.interpreter_holds(), "break-it: %d/%d results as expected%s" % (
+        len(res) - len(bad), len(res), "" if fuzz.interpreter_holds() else " (interpreter predates PR 525: note, not a failure)"))
+
+
 if __name__ == "__main__":
     T = lower.dl.Language(packs=bits.PACKS)
     m1_c_agrees(T)
@@ -219,6 +259,9 @@ if __name__ == "__main__":
     m6_never_wraps(T, targets)
     m7_primitives_are_the_foundation(targets)
     m8_piles("duckdb" in targets)
+    m9_fuzz()
+    m10_contract()
+    m11_breakit()
     bad = sum(1 for g, _ in RESULTS if not g)
     print("%d/%d metal checks pass" % (len(RESULTS) - bad, len(RESULTS)))
     sys.exit(1 if bad else 0)

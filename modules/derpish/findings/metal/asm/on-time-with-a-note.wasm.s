@@ -157,9 +157,9 @@ derpish:                                # @derpish
 	i32.const	8
 	i32.add 
 	v128.load64_zero	0:p2align=2
-	v128.const	1, 1, 1, 1
+	v128.const	2, 2, 2, 2
 	local.tee	25
-	i32x4.eq
+	i32x4.lt_s
 	local.get	20
 	i8x16.shuffle	0, 1, 2, 3, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3
 	local.get	22
@@ -182,7 +182,7 @@ derpish:                                # @derpish
 	local.get	6
 	v128.load64_zero	0:p2align=2
 	local.get	25
-	i32x4.eq
+	i32x4.lt_s
 	local.get	20
 	i8x16.shuffle	0, 1, 2, 3, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3
 	local.get	22

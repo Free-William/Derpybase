@@ -10,7 +10,7 @@ const LANES: usize = 64;
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn derpish(in_0p: *const i32, valid_0p: *const u64, in_1p: *const i32, valid_1p: *const u64, in_2p: *const i32, valid_2p: *const u64, in_3p: *const i32, valid_3p: *const u64, in_4p: *const i32, valid_4p: *const u64, n: i64, out_yes: *mut u64, out_known: *mut u64, out_val: *mut i32) {
+pub unsafe extern "C" fn derpish(in_0p: *const i32, valid_0p: *const u64, in_1p: *const i32, valid_1p: *const u64, in_2p: *const i32, valid_2p: *const u64, in_3p: *const i32, valid_3p: *const u64, in_4p: *const i32, valid_4p: *const u64, n: std::os::raw::c_long, out_yes: *mut u64, out_known: *mut u64, out_val: *mut i32) {
     let n = n as usize; let nw = (n + LANES - 1) / LANES;
     let in_0 = std::slice::from_raw_parts(in_0p, nw * LANES); let valid_0 = std::slice::from_raw_parts(valid_0p, nw); let in_1 = std::slice::from_raw_parts(in_1p, nw * LANES); let valid_1 = std::slice::from_raw_parts(valid_1p, nw); let in_2 = std::slice::from_raw_parts(in_2p, nw * LANES); let valid_2 = std::slice::from_raw_parts(valid_2p, nw); let in_3 = std::slice::from_raw_parts(in_3p, nw * LANES); let valid_3 = std::slice::from_raw_parts(valid_3p, nw); let in_4 = std::slice::from_raw_parts(in_4p, nw * LANES); let valid_4 = std::slice::from_raw_parts(valid_4p, nw);
     let out_yes = std::slice::from_raw_parts_mut(out_yes, nw); let out_known = std::slice::from_raw_parts_mut(out_known, nw); let out_val = std::slice::from_raw_parts_mut(out_val, nw * LANES);
@@ -34,21 +34,21 @@ pub unsafe extern "C" fn derpish(in_0p: *const i32, valid_0p: *const u64, in_1p:
         let s4_v: &[i32] = &v4;
         // score: smaller of
         let s5_k: u64 = (s4_k & ALL) & ALL;
-        let mut v5 = [0i32; LANES]; for i in 0..LANES { v5[i] = if s4_v[i] < 10 { s4_v[i] } else { 10 }; }
+        let mut v5 = [0i32; LANES]; for i in 0..LANES { v5[i] = if s4_v[i] < (10_i32) { s4_v[i] } else { (10_i32) }; }
         let s5_v: &[i32] = &v5;
         // first: field
         let s6_k: u64 = valid_3[w] & ALL; let s6_v: &[i32] = &in_3[base..base + LANES];
         // second: field
         let s7_k: u64 = valid_4[w] & ALL; let s7_v: &[i32] = &in_4[base..base + LANES];
         // over first: plus
-        let mut m6: u64 = 0; for i in 0..LANES { m6 |= (((s6_v[i]).checked_add(1).is_some()) as u64) << i; }
+        let mut m6: u64 = 0; for i in 0..LANES { m6 |= (((s6_v[i]).checked_add((1_i32)).is_some()) as u64) << i; }
         let s8_k: u64 = ((s6_k & ALL) & m6) & ALL;
-        let mut v7 = [0i32; LANES]; for i in 0..LANES { v7[i] = s6_v[i].wrapping_add(1); }
+        let mut v7 = [0i32; LANES]; for i in 0..LANES { v7[i] = s6_v[i].wrapping_add((1_i32)); }
         let s8_v: &[i32] = &v7;
         // over second: plus
-        let mut m8: u64 = 0; for i in 0..LANES { m8 |= (((s7_v[i]).checked_add(1).is_some()) as u64) << i; }
+        let mut m8: u64 = 0; for i in 0..LANES { m8 |= (((s7_v[i]).checked_add((1_i32)).is_some()) as u64) << i; }
         let s9_k: u64 = ((s7_k & ALL) & m8) & ALL;
-        let mut v9 = [0i32; LANES]; for i in 0..LANES { v9[i] = s7_v[i].wrapping_add(1); }
+        let mut v9 = [0i32; LANES]; for i in 0..LANES { v9[i] = s7_v[i].wrapping_add((1_i32)); }
         let s9_v: &[i32] = &v9;
         // beats first: at least
         let s10_k: u64 = (s5_k & s8_k) & ALL;
@@ -60,11 +60,11 @@ pub unsafe extern "C" fn derpish(in_0p: *const i32, valid_0p: *const u64, in_1p:
         let s11_y: u64 = ((m11 & s5_k) & s9_k) & ALL;
         // with first: either
         let s12_k: u64 = ((s11_y & ALL) | ((((!s11_y) & s11_k) & ALL) & ALL)) & ALL;
-        let mut v12 = [0i32; LANES]; for i in 0..LANES { v12[i] = if (s11_y >> i) & 1 == 1 { 2 } else { 3 }; }
+        let mut v12 = [0i32; LANES]; for i in 0..LANES { v12[i] = if (s11_y >> i) & 1 == 1 { (2_i32) } else { (3_i32) }; }
         let s12_v: &[i32] = &v12;
         // without first: either
         let s13_k: u64 = ((s11_y & ALL) | ((((!s11_y) & s11_k) & ALL) & ALL)) & ALL;
-        let mut v13 = [0i32; LANES]; for i in 0..LANES { v13[i] = if (s11_y >> i) & 1 == 1 { 3 } else { 4 }; }
+        let mut v13 = [0i32; LANES]; for i in 0..LANES { v13[i] = if (s11_y >> i) & 1 == 1 { (3_i32) } else { (4_i32) }; }
         let s13_v: &[i32] = &v13;
         // answer: either
         let s14_k: u64 = ((s10_y & s12_k) | ((((!s10_y) & s10_k) & ALL) & s13_k)) & ALL;

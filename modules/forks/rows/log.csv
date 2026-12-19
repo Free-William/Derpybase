@@ -1926,3 +1926,26 @@ at,by,item,attr,value
 2026-12-19T00:06:03Z,claude/studio-million-rows,fork:studio-data-games,status,chosen
 2026-12-19T00:06:03Z,claude/studio-million-rows,fork:studio-data-games/play-mode,verdict,chosen
 2026-12-19T00:06:03Z,claude/studio-million-rows,fork:studio-data-games/play-mode,verdict,chosen
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom,ask,"Where does each level of the patient zoom get its rows: in the tab, or one query per level?"
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom,where,thread:explore-in-browser-speed
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom,stakes,reversible
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom,status,open
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom/query-per-level,label,"Local DuckDB answers each level from the cheapest shape: rolls, fold, then raw rows"
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom/query-per-level,depth,tried
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom/query-per-level,evidence,branch:claude/studio-million-rows
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom/all-in-tab,label,Every level from rows held in the browser tab (DuckDB-WASM)
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom/all-in-tab,depth,named
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom/all-in-tab,evidence,thread:explore-in-browser-speed
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom/prefetch-next,label,Query per level plus prefetching the likeliest next level on hover
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom/prefetch-next,depth,named
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom/prefetch-next,evidence,thread:explore-in-browser-speed
+2026-12-19T19:18:44Z,claude/studio-million-rows,fork:studio-fractal-zoom,chose,query-per-level
+2026-12-19T19:18:44Z,claude/studio-million-rows,fork:studio-fractal-zoom,why,only shape that reaches one patient's raw rows at 1M patients today
+2026-12-19T19:18:44Z,claude/studio-million-rows,fork:studio-fractal-zoom,status,chosen
+2026-12-19T19:18:44Z,claude/studio-million-rows,fork:studio-fractal-zoom/query-per-level,verdict,chosen
+2026-12-19T19:18:48Z,claude/studio-million-rows,fork:studio-fractal-zoom/query-per-level,result,"1M patients: every level 200-285 ms click to painted warm (reduced motion), all match the answer key"
+2026-12-19T19:18:48Z,claude/studio-million-rows,fork:studio-fractal-zoom/all-in-tab,verdict,saved
+2026-12-19T19:18:48Z,claude/studio-million-rows,fork:studio-fractal-zoom/all-in-tab,result,raw rows top out at scale 10-50 in a 3 GB WASM heap; fine for Z0 from rolls only
+2026-12-19T19:18:48Z,claude/studio-million-rows,fork:studio-fractal-zoom/prefetch-next,verdict,saved
+2026-12-19T19:18:55Z,claude/studio-million-rows,fork:studio-fractal-zoom/all-in-tab,revisit_if,the browser can hold a whole county's raw rows (WASM memory64 or a smaller scale)
+2026-12-19T19:18:55Z,claude/studio-million-rows,fork:studio-fractal-zoom/prefetch-next,revisit_if,a level takes over 300 ms on a person's machine

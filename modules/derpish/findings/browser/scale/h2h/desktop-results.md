@@ -1,6 +1,7 @@
 # Tableau and Power BI on BEAST: timings
 
-2026-12-19, for [plan.md](plan.md). **Studio was not timed here**, so nothing below compares it with the other two.
+2026-12-19, for [plan.md](plan.md). Studio, and the zoom by clicking in all three,
+are in [studio-results.md](studio-results.md).
 
 With 1 million patients, both tools change views in under half a second on most views. Tableau was quicker on repeat
 views and on the month slider. Power BI needed about 3 minutes to load first, and draws only a sample of the patients in
@@ -75,7 +76,7 @@ favours Power BI: without it, several of its views read about 1 second later. It
 ## Not done
 
 - Five runs a step: there is one first showing and two repeats.
-- Click-through zoom: views were changed by tab, with fixed filters.
+- Click-through zoom here: views were changed by tab, with fixed filters. It was done later, in [studio-results.md](studio-results.md).
 - Repeat views and the slider at 250k, and anything at 5 million patients.
 - The second agent's check for a better build of either file.
 - A controlled cold start: Windows' file cache was not cleared, and 1M ran before 250k.

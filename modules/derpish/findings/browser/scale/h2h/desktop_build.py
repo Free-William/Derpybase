@@ -3,12 +3,15 @@
 """The same views for Tableau Desktop and Power BI Desktop, from two row files: desktop_views.csv, desktop_measures.csv.
 
 Tableau: one worksheet per view over derpy-desktop.hyper. Power BI: one page per view over the same tables, Import mode.
+desktop_zoom.csv is the same zoom by clicking: `go` names the page a click opens and `pass` the fields it hands over (a
+filter action in Tableau, a drill-through page in Power BI, where a robots table then links every table to its patient).
 Usage: python desktop_build.py OUT SCALE   (after desktop_shape.py)  ->  OUT/SCALE/tableau/*.twb, OUT/SCALE/powerbi/*.pbip"""
 import csv
 import json
 import os
 import sys
 import uuid
+from urllib.parse import quote
 from xml.sax.saxutils import escape, quoteattr as qa
 
 import duckdb
@@ -41,8 +44,19 @@ def split(s):
     return [x for x in s.split("|") if x]
 
 
+KEY = {"tall": "entity"}      # the patient's column, where it isn't called robot
+
+
+def pages(V):
+    """[(page, its views)] in row order; a view without a page is its own, and the Z3 views share one"""
+    out = {}
+    for v in V:
+        out.setdefault(v.get("page") or ("Z3" if v["view"].startswith("Z3 ") else v["view"]), []).append(v)
+    return list(out.items())
+
+
 # ---------------------------------------------------------------- Tableau
-def twb(d, V, M, S, robot):
+def twb(d, V, M, S, robot, name):
     DS = {tb: "federated." + uid("ds", tb).hex[:28] for tb in S}
     hyper = os.path.abspath(os.path.join(d, "derpy-desktop.hyper")).replace("\\", "/")
     x = ["<?xml version='1.0' encoding='utf-8' ?>",
@@ -70,7 +84,27 @@ def twb(d, V, M, S, robot):
         x += [coldef(tb, c) for c in S[tb]]
         x += [calcdef(m["measure"]) for m in M if m["table"] == tb]
         x.append("</datasource>")
-    x.append("</datasources><worksheets>")
+    x.append("</datasources>")
+    dash, acts = [(p, vs) for p, vs in pages(V) if len(vs) > 1], []
+    at = {p: vs for p, vs in pages(V)}
+    for v in V:
+        if not v.get("go"):
+            continue
+        give = []
+        for to in {t["table"]: t for t in at[v["go"]]}.values():
+            for f in split(v["pass"]):
+                c = KEY.get(to["table"], f) if f == "robot" else f
+                k = "nk" if kind(S[v["table"]][f]) == "string" else "ok"
+                give.append("%s~s0=<[%s].[none:%s:%s]~na>" % (quote("[%s].[%s]" % (DS[to["table"]], c), safe="."), DS[v["table"]], f, k))
+        src = "dashboard=%s " % qa([p for p, vs in dash if v in vs][0]) if any(v in vs for _, vs in dash) else ""
+        to = v["go"] if len(at[v["go"]]) > 1 else at[v["go"]][0]["view"]
+        acts.append("<action caption=%s name='[Action%d_%s]'><activation auto-clear='false' type='on-select' /><source %stype='sheet' worksheet=%s />"
+                    "<link caption=%s delimiter=',' escape='\\' expression=%s include-null='true' multi-select='true' url-escape='true' />"
+                    "<command command='tsc:tsl-filter'><param name='target' value=%s /></command></action>" % (
+                        qa("Open " + v["go"]), len(acts) + 1, uid("act", v["view"]).hex.upper(), src, qa(v["view"]), qa("Open " + v["go"]), qa("tsl:%s?%s" % (quote(to), "&".join(give))), qa(to)))
+    if acts:
+        x.append("<actions>%s</actions>" % "".join(acts))
+    x.append("<worksheets>")
 
     for v in V:
         tb, ds = v["table"], DS[v["table"]]
@@ -129,20 +163,25 @@ def twb(d, V, M, S, robot):
                  "<panes><pane selection-relaxation-option='selection-relaxation-allow'><view><breakdown value='auto' /></view><mark class='%s' />%s</pane></panes><rows>%s</rows><cols>%s</cols></table><simple-id uuid='{%s}' /></worksheet>"
                  % (qa(v["view"]), tb, ds, ds, deps, "".join(filt), "<slices>%s</slices>" % "".join("<column>%s</column>" % s for s in slices) if slices else "",
                     mark, "<encodings>%s</encodings>" % "".join(enc) if enc else "", escape(rowshelf), escape(colshelf), str(uid("ws", v["view"])).upper()))
-    x.append("</worksheets><dashboards><dashboard name='Z3'><style /><size maxheight='900' maxwidth='1500' minheight='900' minwidth='1500' /><zones><zone h='100000' id='1' type-v2='layout-basic' w='100000' x='0' y='0'>")
-    for i, v in enumerate(v for v in V if v["view"].startswith("Z3 ")):
-        x.append("<zone h='50000' id='%d' name=%s w='50000' x='%d' y='%d' />" % (i + 2, qa(v["view"]), 50000 * (i % 2), 50000 * (i // 2)))
-    x.append("</zone></zones><simple-id uuid='{%s}' /></dashboard></dashboards><windows source-height='30'>" % str(uid("db", "Z3")).upper())
-    for v in [dict(view="Blank")] + V:
-        if v["view"] == "Blank":
-            continue
+    x.append("</worksheets><dashboards>")
+    for p, vs in dash:
+        x.append("<dashboard name=%s><style /><size maxheight='900' maxwidth='1500' minheight='900' minwidth='1500' /><zones><zone h='100000' id='1' type-v2='layout-basic' w='100000' x='0' y='0'>" % qa(p))
+        for i, v in enumerate(vs):
+            bx, by, bw, bh = [1000 * int(n) for n in v["box"].split()] if v.get("box") else (50000 * (i % 2), 50000 * (i // 2), 50000, 50000)
+            x.append("<zone h='%d' id='%d' name=%s w='%d' x='%d' y='%d' />" % (bh, i + 2, qa(v["view"]), bw, bx, by))
+        x.append("</zone></zones><simple-id uuid='{%s}' /></dashboard>" % str(uid("db", p)).upper())
+    x.append("</dashboards><windows source-height='30'>")
+    front = V[0]["view"] if acts else None      # a zoom opens on its first view; the fixed views open on one patient
+    for v in V:
         right = "<edge name='right'><strip size='160'><card param='%s' type='filter' /></strip></edge>" % v["_range"] if v.get("_range") else ""
-        x.append("<window class='worksheet' name=%s><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge>%s</cards><viewpoint><zoom type='entire-view' /></viewpoint><simple-id uuid='{%s}' /></window>"
-                 % (qa(v["view"]), right, str(uid("win", v["view"])).upper()))
-    x.append("<window class='dashboard' maximized='true' name='Z3'><viewpoints>%s</viewpoints><active id='-1' /><simple-id uuid='{%s}' /></window></windows></workbook>" % (
-        "".join("<viewpoint name=%s><zoom type='entire-view' /></viewpoint>" % qa(v["view"]) for v in V if v["view"].startswith("Z3 ")), str(uid("win", "Z3")).upper()))
+        x.append("<window class='worksheet' %sname=%s><cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' /><card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' /></strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' /></strip></edge>%s</cards><viewpoint><zoom type='entire-view' /></viewpoint><simple-id uuid='{%s}' /></window>"
+                 % ("maximized='true' " if v["view"] == front else "", qa(v["view"]), right, str(uid("win", v["view"])).upper()))
+    for p, vs in dash:
+        x.append("<window class='dashboard' %sname=%s><viewpoints>%s</viewpoints><active id='-1' /><simple-id uuid='{%s}' /></window>" % (
+            "" if front or p != "Z3" else "maximized='true' ", qa(p), "".join("<viewpoint name=%s><zoom type='entire-view' /></viewpoint>" % qa(v["view"]) for v in vs), str(uid("win", p)).upper()))
+    x.append("</windows></workbook>")
     os.makedirs(os.path.join(d, "tableau"), exist_ok=True)
-    p = os.path.join(d, "tableau", "h2h-%s.twb" % os.path.basename(d))
+    p = os.path.join(d, "tableau", name + ".twb")
     open(p, "w", encoding="utf-8").write("\n".join(x))
     import xml.dom.minidom
     xml.dom.minidom.parse(p)
@@ -153,8 +192,8 @@ def twb(d, V, M, S, robot):
 PB = "https://developer.microsoft.com/json-schemas/fabric/"
 
 
-def pbip(d, V, M, S, robot):
-    name = "h2h-%s" % os.path.basename(d)
+def pbip(d, V, M, S, robot, name):
+    star = any(v.get("go") for v in V)
     root = os.path.join(d, "powerbi")
     mt = {m["measure"]: m for m in M}
 
@@ -167,7 +206,10 @@ def pbip(d, V, M, S, robot):
                          "artifacts": [{"report": {"path": name + ".Report"}}], "settings": {"enableAutoRecovery": True}})
     put(name + ".SemanticModel/definition.pbism", {"$schema": PB + "item/semanticModel/definitionProperties/1.0.0/schema.json", "version": "4.2", "settings": {}})
     put(name + ".SemanticModel/definition/database.tmdl", "database '%s'\n\tcompatibilityLevel: 1601\n" % name)
-    put(name + ".SemanticModel/definition/model.tmdl", "model Model\n\tculture: en-US\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n\tsourceQueryCulture: en-US\n\tdataAccessOptions\n\t\tlegacyRedirects\n\t\treturnErrorValuesAsNull\n\n\tannotation __PBI_TimeIntelligenceEnabled = 0\n\n" + "".join("ref table %s\n" % t for t in S))
+    put(name + ".SemanticModel/definition/model.tmdl", "model Model\n\tculture: en-US\n\tdefaultPowerBIDataSourceVersion: powerBI_V3\n\tsourceQueryCulture: en-US\n\tdataAccessOptions\n\t\tlegacyRedirects\n\t\treturnErrorValuesAsNull\n\n\tannotation __PBI_TimeIntelligenceEnabled = 0\n\n" + "".join("ref table %s\n" % t for t in list(S) + ["robots"] * star))
+    if star:
+        put(name + ".SemanticModel/definition/relationships.tmdl", "".join("relationship %s\n\tfromColumn: %s.%s\n\ttoColumn: robots.robot\n\n" % (uid("rel", t), t, KEY.get(t, "robot")) for t in S))
+        put(name + ".SemanticModel/definition/tables/robots.tmdl", "table robots\n\n\tcolumn robot\n\t\tdataType: int64\n\t\tisKey\n\t\tsummarizeBy: none\n\t\tsourceColumn: robot\n\n\tpartition robots = m\n\t\tmode: import\n\t\tsource =\n\t\t\t\tlet\n\t\t\t\t\tSource = Parquet.Document(File.Contents(\"%s\")),\n\t\t\t\t\tOne = Table.TransformColumnTypes(Table.SelectColumns(Source, {\"robot\"}), {{\"robot\", Int64.Type}})\n\t\t\t\tin\n\t\t\t\t\tOne\n" % os.path.abspath(os.path.join(d, "parquet", "robots.parquet")))
     for tb, cs in S.items():
         t = ["table " + tb, ""]
         for m in M:
@@ -195,12 +237,15 @@ def pbip(d, V, M, S, robot):
     def lit(v):
         return {"expr": {"Literal": {"Value": v}}}
 
+    def home(tb, f):
+        return "robots" if star and f == "robot" else tb
+
     def field(tb, f):
-        e = {"Expression": {"SourceRef": {"Entity": tb}}, "Property": f}
+        e = {"Expression": {"SourceRef": {"Entity": home(tb, f)}}, "Property": f}
         return {"Measure": e} if f in mt else {"Column": e}
 
     def proj(tb, fs):
-        return {"projections": [{"field": field(tb, f), "queryRef": tb + "." + f, "nativeQueryRef": f} for f in fs]}
+        return {"projections": [{"field": field(tb, f), "queryRef": home(tb, f) + "." + f, "nativeQueryRef": f} for f in fs]}
 
     def vis(page, i, v, box):
         tb, ms = v["table"], split(v["measures"])
@@ -219,7 +264,7 @@ def pbip(d, V, M, S, robot):
                 q["Series"] = proj(tb, [v["color"]])
                 if v["detail"]:
                     q["Rows"] = proj(tb, [v["detail"]])   # small multiples
-        elif v["mark"] == "point" and v["view"] == "Z1":
+        elif v["mark"] == "point" and v["cols"] in mt:
             vt = "scatterChart"
             q = {"Category": proj(tb, [v["detail"]]), "X": proj(tb, [v["cols"]]), "Y": proj(tb, [v["rows"]])}
             objs["dataPoint"] = []
@@ -245,20 +290,27 @@ def pbip(d, V, M, S, robot):
             o["filterConfig"] = {"filters": flt}
         put(R + "definition/pages/%s/visuals/%s/visual.json" % (page, n), o)
 
-    pages = []
-    singles = [v for v in V if not v["view"].startswith("Z3 ")]
-    for pg, vs in [("Start", [])] + [(v["view"], [v]) for v in singles] + [("Z3", [v for v in V if v["view"].startswith("Z3 ")])]:
+    ids = []
+    takes = {v["go"]: v for v in V if v.get("go")}
+    for pg, vs in ([] if star else [("Start", [])]) + pages(V):
         pid = uid("page", pg).hex[:20]
-        pages.append(pid)
-        put(R + "definition/pages/%s/page.json" % pid, {"$schema": PB + "item/report/definition/page/2.0.0/schema.json", "name": pid, "displayName": pg, "displayOption": "FitToPage", "height": 720, "width": 1280})
+        ids.append(pid)
+        o = {"$schema": PB + "item/report/definition/page/2.0.0/schema.json", "name": pid, "displayName": pg, "displayOption": "FitToPage", "height": 720, "width": 1280}
+        if pg in takes:
+            t = takes[pg]
+            fs = [(uid("drill", pg, f).hex[:20], field(t["table"], f)) for f in split(t["pass"])]
+            o["filterConfig"] = {"filters": [{"name": n, "field": f, "type": "Categorical", "howCreated": "Drillthrough"} for n, f in fs]}
+            o["pageBinding"] = {"name": uid("bind", pg).hex[:20], "type": "Drillthrough", "acceptsFilterContext": "None",
+                                "parameters": [{"name": "p" + n, "boundFilter": n, "fieldExpr": f} for n, f in fs]}
+        put(R + "definition/pages/%s/page.json" % pid, o)
         for i, v in enumerate(vs):
-            vis(pid, i, v, (10 + 635 * (i % 2), 10 + 355 * (i // 2), 625, 345) if len(vs) > 1 else (10, 80 if v["range"] else 10, 1260, 630 if v["range"] else 700))
+            vis(pid, i, v, [k * int(n) / 100 for k, n in zip((1280, 720, 1280, 720), v["box"].split())] if v.get("box") else (10 + 635 * (i % 2), 10 + 355 * (i // 2), 625, 345) if len(vs) > 1 else (10, 80 if v["range"] else 10, 1260, 630 if v["range"] else 700))
             if v["range"]:
                 n = uid("slicer", pg).hex[:20]
                 put(R + "definition/pages/%s/visuals/%s/visual.json" % (pid, n), {"$schema": PB + "item/report/definition/visualContainer/2.4.0/schema.json", "name": n,
                     "position": {"x": 10, "y": 5, "z": 5000, "width": 1260, "height": 72, "tabOrder": 5000},
                     "visual": {"visualType": "slicer", "query": {"queryState": {"Values": proj(v["table"], [v["range"]])}}, "objects": {"data": [{"properties": {"mode": lit("'Between'")}}]}, "drillFilterOtherVisuals": True}})
-    put(R + "definition/pages/pages.json", {"$schema": PB + "item/report/definition/pagesMetadata/1.0.0/schema.json", "pageOrder": pages, "activePageName": pages[0]})
+    put(R + "definition/pages/pages.json", {"$schema": PB + "item/report/definition/pagesMetadata/1.0.0/schema.json", "pageOrder": ids, "activePageName": ids[0]})
     return os.path.join(root, name + ".pbip")
 
 
@@ -267,7 +319,8 @@ if __name__ == "__main__":
     S = schema(d)
     z3 = json.load(open(os.path.join(d, "truth.json")))["zoom"]["Z3"][0]
     print("Z3 patient", z3)
-    print(twb(d, rows("desktop_views.csv"), rows("desktop_measures.csv"), S, z3[0]))
-    print(pbip(d, rows("desktop_views.csv"), rows("desktop_measures.csv"), S, z3[0]))
+    for f, name in (("desktop_views.csv", "h2h-"), ("desktop_zoom.csv", "h2h-zoom-")):
+        for make in (twb, pbip):
+            print(make(d, rows(f), rows("desktop_measures.csv"), S, z3[0], name + os.path.basename(d)))
     for k, v in S.items():
         print(k, v)

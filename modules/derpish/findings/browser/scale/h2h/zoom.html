@@ -15,7 +15,12 @@ header h1 { font-size:16px; margin:0; }
 #crumbs button { background:none; border:1px solid var(--line); color:var(--ink); border-radius:var(--radius); padding:3px 9px; font:inherit; cursor:pointer; }
 #crumbs button[aria-current="step"] { background:var(--accent); color:var(--bg); border-color:var(--accent); }
 #crumbs span { color:var(--mute); }
+header { flex-wrap:nowrap; } header #crumbs { order:0; flex-basis:auto; margin-left:0; }   /* feel.css wraps the nav under the header at 1701-2360px, behind the chart, where a click can't reach it */
 .spacer { flex:1; }
+#range { display:flex; gap:8px; align-items:center; margin-left:14px; color:var(--mute); font-size:12px; }
+#range[hidden] { display:none; }
+#range input { width:260px; accent-color:var(--accent); cursor:pointer; }
+#range output { color:var(--ink); min-width:56px; font-variant-numeric:tabular-nums; }
 header > button { background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:var(--radius); padding:5px 10px; font:inherit; cursor:pointer; }
 main { display:flex; height:calc(100% - 52px); }
 #stage { flex:1; position:relative; overflow:hidden; }
@@ -40,6 +45,7 @@ body.takeB main { position:relative; }
 <header>
   <h1>The zoom</h1>
   <nav id="crumbs" aria-label="Where you are"></nav>
+  <label id="range">From month <input id="from" type="range" min="0" max="0" step="1" value="0"><output id="fromsays"></output></label>
   <span class="spacer"></span>
   <button id="take" title="Switch between the two interface takes">Take B: Paper map</button>
   <button id="fold" title="Fold the panel away">Fold panel</button>
@@ -55,7 +61,7 @@ body.takeB main { position:relative; }
 // by server.py against DuckDB; this page only draws. Timings: window.__zoom.log (click to painted frame).
 const $ = s => document.querySelector(s), cv = $("#cv"), ctx = cv.getContext("2d");
 const P = new URLSearchParams(location.search);
-const Z = window.__zoom = { log: [], path: [], level: null, data: null, busy: false, seen: { county: new Set(), robot: new Set() } };
+const Z = window.__zoom = { log: [], moves: [], from: 0, path: [], level: null, data: null, busy: false, seen: { county: new Set(), robot: new Set() } };
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches || (window.FEEL && FEEL.calm && FEEL.calm());
 let cssMemo = new Map();   // reading computed style per mark cost seconds at 5,000 cells; cleared when the take changes
 const css = v => { if (!cssMemo.has(v)) cssMemo.set(v, getComputedStyle(document.body).getPropertyValue(v).trim()); return cssMemo.get(v); };
@@ -86,7 +92,7 @@ const LEVELS = {
   Z3: { title: p => "Patient " + p.robot, draw: drawPatient },
 };
 function drawGrid(d, W, H) {
-  const rows = d.grid.rows, months = [...new Set(rows.map(r => r[0]))].sort(), counties = [...new Set(rows.map(r => r[1]))].sort();
+  const all = [...new Set(d.grid.rows.map(r => r[0]))].sort(), months = all.slice(Z.from), first = months[0], rows = d.grid.rows.filter(r => r[0] >= first), counties = [...new Set(rows.map(r => r[1]))].sort();
   const L = 70, T = 24, cw = (W - L - 10) / months.length, ch = (H - T - 20) / counties.length;
   const v = rows.map(r => r[2]).filter(x => x != null).sort((a, b) => a - b), lo = v[Math.floor(v.length * .02)], hi = v[Math.floor(v.length * .98)];
   const mi = new Map(months.map((m, i) => [m, i])), ci = new Map(counties.map((c, i) => [c, i]));
@@ -121,7 +127,7 @@ function drawCohort(d, W, H) {
   const rows = d.cells.rows, robots = [...new Set(rows.map(r => r[0]))], months = [...new Set(rows.map(r => r[1]))].sort();
   const tot = new Map(); rows.forEach(r => tot.set(r[0], (tot.get(r[0]) || 0) + (r[2] || 0))); robots.sort((a, b) => tot.get(b) - tot.get(a) || a - b);
   const allM = []; const m0 = new Date(months[0]); for (let d0 = new Date(m0); d0 <= new Date(months[months.length - 1]); d0.setUTCMonth(d0.getUTCMonth() + 1)) allM.push(d0.toISOString().slice(0, 10));
-  const L = 70, T = 24, cw = (W - L - 10) / allM.length, ch = Math.max(1, (H - T - 10) / robots.length), ri = new Map(robots.map((r, i) => [r, i])), mi = new Map(allM.map((m, i) => [m, i]));
+  const L = 70, T = 24, cw = (W - L - 10) / allM.length, ch = (H - T - 10) / robots.length, ri = new Map(robots.map((r, i) => [r, i])), mi = new Map(allM.map((m, i) => [m, i]));
   const v = rows.map(r => r[2] || 0).filter(x => x > 0).sort((a, b) => a - b), hi = v[Math.floor(v.length * .97)] || 1;
   for (const r of rows) { const x = L + mi.get(String(r[1]).slice(0, 10)) * cw, y = T + ri.get(r[0]) * ch;
     ctx.fillStyle = r[2] ? heat(Math.min(1, r[2] / hi)) : css("--line"); ctx.fillRect(x, y, Math.ceil(cw), Math.ceil(ch)); }
@@ -175,7 +181,7 @@ async function go(step, params, from) {
   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   const t2 = performance.now();
   Z.log.push({ step, params: Z.params, server_ms: d.server_ms, fetch_ms: +(t1 - t0).toFixed(1), total_ms: +(t2 - t0).toFixed(1), rows: Object.values(d).reduce((a, v) => a + (v && v.rows ? v.rows.length : 0), 0) });
-  crumbs(); side(info); Z.busy = false;
+  crumbs(); side(info); range(); Z.busy = false;
 }
 const order = s => +s.slice(1);
 function render() { const [W, H] = size(); ctx.clearRect(0, 0, W, H); marks = []; const L = LEVELS[Z.level]; return L.draw(Z.data, W, H); }
@@ -213,6 +219,12 @@ function side(info) {
   if (last) s.append(el("h2", "This step"), el("div", `${fmt(last.rows)} rows · database ${last.server_ms} ms · click to painted ${last.total_ms} ms${calm() ? "" : " (incl. the 0.6 s zoom animation)"}`, "small"));
   s.append(el("h2", "About the data"), el("div", "Synthetic, robot-themed patients (Gearwell at scale), with planted awkward rows: docs/33-how-we-make-synthetic-data.md.", "small"));
 }
+
+// ---------- the month range (top level only): it redraws the grid already in the page, with no query ----------
+const monthsOf = () => [...new Set(Z.data.grid.rows.map(r => r[0]))].sort();
+function range() { const on = Z.level === "Z0"; $("#range").hidden = !on; if (!on) return; const m = monthsOf(); $("#from").max = m.length - 2; $("#from").value = Z.from; $("#fromsays").textContent = String(m[Z.from]).slice(0, 7); }
+$("#from").addEventListener("input", e => { if (Z.level !== "Z0" || Z.busy) return; const t = e.timeStamp; Z.from = +e.target.value; $("#fromsays").textContent = String(monthsOf()[Z.from]).slice(0, 7); $("#tip").style.display = "none"; const info = render();
+  requestAnimationFrame(() => requestAnimationFrame(n => Z.moves.push({ from: Z.from, total_ms: +(performance.now() - t).toFixed(1) }))); side(info); });
 
 // ---------- pointer ----------
 function hit(e) { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; for (let i = marks.length - 1; i >= 0; i--) { const m = marks[i]; if (x >= m.x && x <= m.x + m.w && y >= m.y && y <= m.y + m.h) return m; } return null; }

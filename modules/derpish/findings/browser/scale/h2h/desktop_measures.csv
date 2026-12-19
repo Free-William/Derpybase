@@ -12,3 +12,4 @@ Claim amount,claims,SUM([paid]),SUM(claims[paid]),0.00
 Rows,tall,COUNT([entity]),COUNTROWS(tall),0
 Capitation,cap,SUM([amount]),SUM(cap[amount]),0.00
 Check amount,checks,SUM([amount]),SUM(checks[amount]),0.00
+Patients,wide,COUNTD([robot]),DISTINCTCOUNTNOBLANK(wide[robot]),0

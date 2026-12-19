@@ -9,7 +9,7 @@ const [url, truthPath, out, take = "A"] = process.argv.slice(2);
 const truth = JSON.parse(fs.readFileSync(truthPath, "utf8")).zoom;
 const near = (a, b) => Math.abs(+a - +b) <= 0.01 * Math.max(1, Math.abs(+b)) * 1e-3 + 0.011;
 (async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined });
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, headless: !process.env.HEADED, args: ["--mute-audio"] });
   const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, reducedMotion: process.env.CALM ? "reduce" : "no-preference" });
   const errors = []; page.on("pageerror", e => errors.push(String(e)));
   await page.goto(url + (url.includes("?") ? "&" : "?") + "take=" + take);

@@ -28,8 +28,10 @@ These are DERPYBase's working habits. Use them from your next reply on; they nee
 **Before you begin:**
 - Write the person's words, then your reading of them, in one line each, before planning.
 - Sketch the lookahead tree: two or three likely next asks with a rough p, and the forks worth a quick try. In our repo keep it as rows (modules/terrain nodes or a fork in modules/forks) if it is worth keeping.
+- Where the work has a real choice (an approach, a layout, a wording), name two or three options and give the promising ones a quick, cheap try before committing; say which you're running with.
 
 **Before you call it done:**
+- Record the options you tried, which won and why, in a line or a row (in our repo: modules/forks), so the next session, and our own trials of how we work, can learn from it.
 - Re-read the person's own words and check every part of the ask was done; name any part you skipped or changed, and why.
 - The checks that already exist for what you touched pass (in our repo: each touched module's own tests).
 - Say in one line what you checked and what you did not, with each claim labelled observed, inferred or unverified, and in our repo end with the Consulted: line this gate printed.

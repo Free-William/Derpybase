@@ -8,7 +8,8 @@ process in the middle just does its job.
 
 The rows (all in rows/):
   gates.csv       an item for one gate (begin or finish): when (situations), kind (look, run, tree, ask),
-                  the item in plain words, its check, whether a failed run blocks, and why it exists
+                  the item in plain words, its check, whether a failed run blocks, why it exists, and the trial
+                  that showed it doesn't make work worse (or pending:<round>); slower is fine, worse is not
   consult.csv     each playbook rule's phase: carry (held during the work), begin, finish, or several
   situations.csv  cue words for a task description and path patterns for changed files
 
@@ -354,6 +355,8 @@ def problems(grows=None, crows=None, tree=None):
             bad.append("%s for must be anyone or team" % g["id"])
         if g["blocks"] not in ("yes", "no"):
             bad.append("%s blocks must be yes or no" % g["id"])
+        if not g.get("trial", "").strip():
+            bad.append("%s needs a trial: where it was shown not to make work worse, or pending:<round>" % g["id"])
         if len(g["why"].split()) < 6:
             bad.append("%s needs a why of at least six words" % g["id"])
     for c in crows:

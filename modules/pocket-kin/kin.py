@@ -145,6 +145,34 @@ def unskinned(mid, text):
     return d.unskin(T, sk, [text.strip()])[0] if sk else text
 
 
+def voice_rows(mid):
+    """A home's personality on top of Derpish (rows/voice.csv): openers and closers said around its lines, never inside
+    them. Will 2026-12-19: each home leans into its own words while what a step means stays exact."""
+    return [r for r in R("voice") if r["member"] == mid]
+
+
+def flavored(mid, text):
+    """The member's line with its skin and its voice: an opener (picked by the line, so it's stable) and a closer."""
+    vs = voice_rows(mid)
+    op = [r["text"] for r in vs if r["kind"] == "opener"]
+    cl = [r["text"] for r in vs if r["kind"] == "closer"]
+    out = skinned(mid, text)
+    if op:
+        out = op[sum(map(ord, text)) % len(op)] + " " + out
+    return out + (" " + cl[0] if cl else "")
+
+
+def unflavored(mid, text):
+    """Takes the voice and the skin off again: what's left is the plain Derpish line, or the check fails."""
+    t = (text or "").strip()
+    for r in voice_rows(mid):
+        if r["kind"] == "opener" and t.startswith(r["text"] + " "):
+            t = t[len(r["text"]) + 1:]
+        if r["kind"] == "closer" and t.endswith(" " + r["text"]):
+            t = t[:-len(r["text"]) - 1]
+    return unskinned(mid, t)
+
+
 def tongue_pairs(mid, expanded=True):
     """The exact training pairs Derpish builds (slices.py): the shared core, plus the slices of the scopes the
     member's expansion names. Every pair reads back exactly, so a model's answer can be graded without a judge."""

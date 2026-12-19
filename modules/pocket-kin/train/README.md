@@ -7,10 +7,11 @@ Will (2026-12-19): "Let's go ahead and do a 4B one that knows both High and regu
 | part | trains on | held out for the check |
 |---|---|---|
 | slices | every Derpish slice pair (word, read, write, say little), all scopes, because Hearth speaks for everyone | Derpish's own `split=test` pairs; an input held in any task stays out of all of them |
+| voice | each say-little pair again in Hearth's own voice: its skin plus its voice rows ([`../rows/voice.csv`](../rows/voice.csv): "Okay okay!" or "Go go!" before, "Who else can it help?" after), and its own expansion words said the same way. Will (2026-12-19): each home leans into its own words | the same held-out inputs; the check scores the flavour and, separately, whether the meaning under it stayed exact |
 | high | each High word's example line said the core way, and back (`tiers.csv` "said in core"; gaps skipped) | every third High word, both ways |
 | steps | plans that cloud agents wrote and Pip read whole (cloud-trials round D1), as the picked-step JSON pairing p3 asks for | the "ours" task family, so the check is on unseen tasks |
 
-Today that is 760 examples to train on and 218 held out, about 245k tokens an epoch. The High part covers 13 words both ways (26 pairs, 8 of them held out), and it grows as Derpish adds High words.
+Today that is 934 examples to train on and 269 held out, about 300k tokens an epoch. The High part covers 13 words both ways (26 pairs, 8 of them held out), and it grows as Derpish adds High words.
 
 ## Run it (BEAST)
 
@@ -29,6 +30,8 @@ python hearth.py check --held work/hearth/held.jsonl --answers work/hearth/run/a
 600 steps at a batch of 4 is about 3 epochs. `run.json` records the base, its revision, the data's SHA-256 and the seconds taken. `hearth.py check` scores exact matches for the slice and High pairs, and for the plans, whether Pip reads the picked steps whole.
 
 Then run pairing p3 (`modules/cloud-trials/conditions/pairing.py`) on the tuned model, so the score is on the same tasks as D1. For that, the adapter has to be served over an OpenAI-shaped endpoint, such as llama.cpp's server or vLLM, or merged and imported into Ollama.
+
+**Personality never changes meaning.** Voice rows go around a line, never inside it, and they may hold no names, quoted text or numbers. `kin.unflavored` strips them and the skin again, and pocket kin's tests require the plain Derpish line back for every member. The check counts "meaning kept" for voice answers on its own line, so a model that drifts in flavour but keeps the steps still counts, and one that changes a name under the flavour does not.
 
 `test_hearth.py` checks the parts. Every part must have examples to train on and examples to check. No held-out input may appear in training. The checker must give the held set's own answers full marks and a chatty non-answer none.
 

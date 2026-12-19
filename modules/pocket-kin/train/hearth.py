@@ -55,9 +55,19 @@ def split_of(text):
     return "test" if int(hashlib.sha256(text.encode()).hexdigest(), 16) % 5 == 0 else "train"
 
 
+def slice_files():
+    """Hearth speaks for everyone, so it learns every scope; another home learns the core plus its expansion's scopes."""
+    if MID == "ember-pocket":
+        return sorted(glob.glob(os.path.join(SLICES, "*.jsonl")))
+    d, _, T = kin.language()
+    idx = {r["scope"]: r["file"] for r in kin.rows(os.path.join(SLICES, "slices.csv"))}
+    named = [x for x in d.expansions(T)[kin.member(MID)["expansion"]]["scopes"].split("|") if x]
+    return [os.path.join(SLICES, f) for f in ["core.jsonl"] + [idx[s] for s in named if s in idx]]
+
+
 def slice_examples():
     seen, out = set(), {"train": [], "test": []}
-    for f in sorted(glob.glob(os.path.join(SLICES, "*.jsonl"))):
+    for f in slice_files():
         with open(f, encoding="utf-8") as fh:
             for line in fh:
                 p = json.loads(line)
@@ -69,6 +79,29 @@ def slice_examples():
                     ex(kin.DRILL[p["task"]] + p["input"], p["output"], "slice " + p["task"]))
     held = {e["messages"][1]["content"] for e in out["test"]}   # an input held in any task stays out of all of them
     out["train"] = [e for e in out["train"] if e["messages"][1]["content"] not in held]
+    return out
+
+
+def voice_examples(slices):
+    """The home's personality over its little voice (Will 2026-12-19): each say-little pair again, said with the home's
+    skin and voice rows (pocket-kin rows/voice.csv), plus its own expansion words said the same way. The plain line
+    rides along, so the check can say whether the meaning stayed exact under the flavour."""
+    out = {"train": [], "test": []}
+    for s in ("train", "test"):
+        for e in slices[s]:
+            if e["kind"] != "slice say little":
+                continue
+            plain = e["messages"][-1]["content"]
+            v = ex("Say it your way: " + e["messages"][1]["content"].split(": ", 1)[-1], kin.flavored(MID, plain),
+                   "voice", "voice")
+            v["plain"] = plain
+            out[s].append(v)
+    for i, w in enumerate(kin.expansion_words(MID)):
+        term, means = w.split(": ", 1)
+        plain = "*%s*: %s" % (term, means)
+        v = ex("Say what *%s* means to you, your way." % term, kin.flavored(MID, plain), "voice words", "voice")
+        v["plain"] = plain
+        out["test" if i % 4 == 3 else "train"].append(v)
     return out
 
 
@@ -127,7 +160,8 @@ def step_examples():
 
 def build(out_dir):
     os.makedirs(out_dir, exist_ok=True)
-    parts = {"slices": slice_examples(), "high": high_examples(), "steps": step_examples()}
+    sl = slice_examples()
+    parts = {"slices": sl, "voice": voice_examples(sl), "high": high_examples(), "steps": step_examples()}
     who = ex("Who are you?", system().split(" Speak in Derpish")[0], "self")
     train = [who] + [e for p in parts.values() for e in p["train"]]
     held = [e for p in parts.values() for e in p["test"]]
@@ -166,6 +200,10 @@ def check(held_path, answers_path):
             ok = kin.same(a, want)
         n, k = by.get(e["kind"], (0, 0))
         by[e["kind"]] = (n + 1, k + int(ok))
+        if e["check"] == "voice":   # flavour may vary; the meaning under it may not
+            kept = kin.same(kin.unflavored(MID, a), e["plain"])
+            n, k = by.get(e["kind"] + ", meaning kept", (0, 0))
+            by[e["kind"] + ", meaning kept"] = (n + 1, k + int(kept))
     return {kind: {"of": n, "right": k} for kind, (n, k) in sorted(by.items())}
 
 
@@ -196,13 +234,16 @@ def answer(held_path, base, adapter, out_path, bits=4, max_new=400):
 
 
 def main(argv=None):
+    global MID
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build")
     b.add_argument("--out", required=True)
+    b.add_argument("--member", default="ember-pocket", help="ember-pocket (Hearth) first; the other six use the same kit")
     c = sub.add_parser("check")
     c.add_argument("--held", required=True)
     c.add_argument("--answers", required=True)
+    c.add_argument("--member", default="ember-pocket")
     a = sub.add_parser("answer")
     a.add_argument("--held", required=True)
     a.add_argument("--base", default="Qwen/Qwen3.5-4B")
@@ -210,6 +251,7 @@ def main(argv=None):
     a.add_argument("--out", required=True)
     a.add_argument("--bits", type=int, default=4)
     x = ap.parse_args(argv)
+    MID = getattr(x, "member", MID)
     if x.cmd == "answer":
         return answer(x.held, x.base, x.adapter, x.out, x.bits)
     print(json.dumps(build(x.out) if x.cmd == "build" else check(x.held, x.answers), indent=1))

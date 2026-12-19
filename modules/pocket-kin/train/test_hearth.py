@@ -20,7 +20,7 @@ class Hearth(unittest.TestCase):
         cls.held = [json.loads(l) for l in open(os.path.join(cls.dir, "held.jsonl"), encoding="utf-8")]
 
     def test_every_part_trains_and_is_checked(self):
-        for part in ("slices", "high", "steps"):
+        for part in ("slices", "voice", "high", "steps"):
             self.assertGreater(self.receipt["counts"][part]["train"], 0, part)
             self.assertGreater(self.receipt["counts"][part]["test"], 0, part)
 
@@ -42,6 +42,27 @@ class Hearth(unittest.TestCase):
                 b.write(json.dumps({"answer": "Okay okay! Sure thing."}) + "\n")
         self.assertTrue(all(v["right"] == v["of"] for v in H.check(os.path.join(self.dir, "held.jsonl"), gold).values()))
         self.assertTrue(all(v["right"] == 0 for v in H.check(os.path.join(self.dir, "held.jsonl"), bad).values()))
+
+
+    def test_flavour_may_vary_but_meaning_may_not(self):
+        # Will 2026-12-19: each home leans into its own words; what a step means stays exact
+        held = os.path.join(self.dir, "held.jsonl")
+        voice = [e for e in self.held if e["check"] == "voice"][:5]
+        path = os.path.join(self.dir, "voice-held.jsonl")
+        with open(path, "w") as f:
+            f.writelines(json.dumps(e) + "\n" for e in voice + voice)
+        other = os.path.join(self.dir, "voice-answers.jsonl")
+        with open(other, "w") as f:
+            for e in voice:   # another opener: flavour differs, meaning kept
+                a = e["messages"][-1]["content"]
+                a = ("Go go! " + a[len("Okay okay! "):]) if a.startswith("Okay okay! ") else ("Okay okay! " + a[len("Go go! "):])
+                f.write(json.dumps({"answer": a}) + "\n")
+            for e in voice:   # a name swapped under the flavour: meaning lost
+                f.write(json.dumps({"answer": e["messages"][-1]["content"].replace("*", "*x", 1)}) + "\n")
+        got = H.check(path, other)
+        kinds = {k: v for k, v in got.items() if k.endswith("meaning kept")}
+        self.assertEqual(sum(v["right"] for v in kinds.values()), 5)
+        self.assertEqual(sum(v["of"] for v in kinds.values()), 10)
 
 
 if __name__ == "__main__":

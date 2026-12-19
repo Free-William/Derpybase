@@ -209,6 +209,16 @@ class Scorer(unittest.TestCase):
         carried = "Pip waits. Okay okay! Go go! Who else can it help?"
         self.assertEqual(kin.attribute(carried, prof), "ember-pocket")
 
+    def test_voice_never_changes_what_a_step_means(self):
+        # Will 2026-12-19: each home leans into its own words; the Derpish meaning stays exact under the flavour
+        for m in kin.R("members"):
+            for r in kin.voice_rows(m["member"]):
+                self.assertNotRegex(r["text"], r"[*\"\d]", r)   # no names, quoted text or numbers: it can't say a value
+            for p in [x for x in kin.tongue_pairs(m["member"]) if x["task"] == "say little"][:40]:
+                self.assertEqual(kin.unflavored(m["member"], kin.flavored(m["member"], p["output"])), p["output"])
+        hearth = kin.flavored("ember-pocket", '1. *money*: *state*, its "money".')
+        self.assertRegex(hearth, r"^(Okay okay!|Go go!) .*\(snug\) Who else can it help\?$")
+
     def test_shared_words_name_nobody(self):
         # known-bad: the scorer once named Ember for every core-only answer (a tie went to the first member)
         self.assertEqual(sum(r["A1_named_right"] for r in self.pick("core")), 0)

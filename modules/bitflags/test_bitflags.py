@@ -195,7 +195,7 @@ mutant("two flags swap bits", "G3", lambda r, t, h, p: (r.flags[0].update(bit="1
 mutant("tall row lost", "G7", lambda r, t, h, p: t.pop(10))
 mutant("approval flipped", "G7", lambda r, t, h, p: t[10].update(approval="proposed" if t[10]["approval"] == "approved" else "approved"))
 mutant("packed with old version", "G8", lambda r, t, h, p: p[E].update(v="1"))
-mutant("lane wider than Tableau", "G9", lambda r, t, h, p: r.sets[S].update(lane_bits="40"))
+mutant("lane wider than Tableau", "G9", lambda r, t, h, p: r.sets[S].update(lane_bits="63"))
 
 
 def pmutant(name, expect, fn):

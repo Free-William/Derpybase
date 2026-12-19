@@ -151,6 +151,19 @@ def voice_rows(mid):
     return [r for r in R("voice") if r["member"] == mid]
 
 
+def trait_words(mid):
+    """The words a home leans toward, from its character's traits and game attributes (rows/traits.csv). Will
+    2026-12-19: the traits, not the game names, decide which words each home's model prioritises."""
+    return sorted({w for r in R("traits") if r["member"] == mid for w in r["words"].split("|") if w})
+
+
+def trait_rate(mid, text):
+    """The share of a reply's words (and two-word phrases) that are this home's trait words: flavour, not meaning."""
+    t = " " + " ".join(re.findall(r"[a-z']+", (text or "").lower())) + " "
+    n = max(1, len(t.split()))
+    return sum(t.count(" %s " % w) for w in trait_words(mid)) / n
+
+
 def flavored(mid, text):
     """The member's line with its skin and its voice: an opener (picked by the line, so it's stable) and a closer."""
     vs = voice_rows(mid)

@@ -105,6 +105,41 @@ def voice_examples(slices):
     return out
 
 
+HOME_OF = {"ember-pocket": "hearth", "patch-pocket": "mend", "rivet-pocket": "workshop", "bramble-pocket": "orchard",
+           "skye-pocket": "kite", "wick-pocket": "lantern", "chorus-pocket": "green"}
+
+
+def line_ok(mid, line):
+    """A character line can teach the home's words only if it uses at least two of them, says no number or *name*
+    (so it can't carry a value or a step), and stays short. Returns the problems, empty when it's fine."""
+    bad = []
+    if sum(1 for w in kin.trait_words(mid) if re.search(r"\b%s\b" % re.escape(w), line.lower())) < 2:
+        bad.append("fewer than two of the home's trait words")
+    if re.search(r"\d|\*", line):
+        bad.append("a number or a *name*")
+    if len(line.split()) > 45:
+        bad.append("longer than 45 words")
+    return bad
+
+
+def character_examples():
+    """Lines said in character, in everyday work situations: the home's Selves lines (modules/selves, once PR 313
+    lands; curated, so only lines with numbers stay out) and the lines box agents add to pocket-kin
+    rows/character-lines.csv (only those that pass line_ok)."""
+    rows_, home = [], HOME_OF[MID]
+    sv = os.path.join(MODS, "selves", "rows")
+    if os.path.exists(os.path.join(sv, "voice.csv")) and os.path.exists(os.path.join(sv, "situations.csv")):
+        asks = {r["situation"]: r["prompt"] for r in kin.rows(os.path.join(sv, "situations.csv"))}
+        rows_ += [(asks.get(r["situation"], r["situation"]), r["line"]) for r in kin.rows(os.path.join(sv, "voice.csv"))
+                  if r["home"] == home]
+    rows_ = [(a, l) for a, l in rows_ if not re.search(r"\d", l)]   # the Selves lines are curated: only numbers stay out
+    rows_ += [(r["situation"], r["line"]) for r in kin.R("character-lines") if r["member"] == MID and not line_ok(MID, r["line"])]
+    out = {"train": [], "test": []}
+    for i, (ask, line) in enumerate(rows_):
+        out["test" if i % 5 == 4 else "train"].append(ex(ask, line, "character", "character"))
+    return out
+
+
 def high_examples():
     import derpish as dl
     import unsure
@@ -161,7 +196,8 @@ def step_examples():
 def build(out_dir):
     os.makedirs(out_dir, exist_ok=True)
     sl = slice_examples()
-    parts = {"slices": sl, "voice": voice_examples(sl), "high": high_examples(), "steps": step_examples()}
+    parts = {"slices": sl, "voice": voice_examples(sl), "character": character_examples(), "high": high_examples(),
+             "steps": step_examples()}
     who = ex("Who are you?", system().split(" Speak in Derpish")[0], "self")
     train = [who] + [e for p in parts.values() for e in p["train"]]
     held = [e for p in parts.values() for e in p["test"]]
@@ -189,6 +225,11 @@ def check(held_path, answers_path):
     by = {}
     for e, a in zip(held, ans):
         want = e["messages"][-1]["content"]
+        if e["check"] == "character":   # free wording: scored on leaning into the home's words, not on matching
+            rate = kin.trait_rate(MID, a)
+            n, k = by.get("character, trait words", (0, 0))
+            by["character, trait words"] = (n + 1, k + int(rate >= kin.trait_rate(MID, want) / 2))
+            continue
         if e["check"] == "pip reads":
             try:
                 steps = json.loads(re.search(r"\{.*\}", a, re.S).group(0))["steps"]
@@ -244,6 +285,9 @@ def main(argv=None):
     c.add_argument("--held", required=True)
     c.add_argument("--answers", required=True)
     c.add_argument("--member", default="ember-pocket")
+    v = sub.add_parser("lines-check", help="box agents: check new character lines before they go in rows/character-lines.csv")
+    v.add_argument("--member", default="ember-pocket")
+    v.add_argument("--file", required=True, help="CSV with situation,line")
     a = sub.add_parser("answer")
     a.add_argument("--held", required=True)
     a.add_argument("--base", default="Qwen/Qwen3.5-4B")
@@ -252,6 +296,13 @@ def main(argv=None):
     a.add_argument("--bits", type=int, default=4)
     x = ap.parse_args(argv)
     MID = getattr(x, "member", MID)
+    if x.cmd == "lines-check":
+        bad = 0
+        for r in kin.rows(x.file):
+            p = line_ok(MID, r["line"])
+            bad += bool(p)
+            print(("ok   " if not p else "NO   ") + r["line"][:70] + ("" if not p else "  <- " + "; ".join(p)))
+        return print("%d lines, %d refused" % (len(kin.rows(x.file)), bad))
     if x.cmd == "answer":
         return answer(x.held, x.base, x.adapter, x.out, x.bits)
     print(json.dumps(build(x.out) if x.cmd == "build" else check(x.held, x.answers), indent=1))

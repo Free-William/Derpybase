@@ -219,6 +219,16 @@ class Scorer(unittest.TestCase):
         hearth = kin.flavored("ember-pocket", '1. *money*: *state*, its "money".')
         self.assertRegex(hearth, r"^(Okay okay!|Go go!) .*\(snug\) Who else can it help\?$")
 
+    def test_every_home_has_its_own_trait_words(self):
+        # Will 2026-12-19: traits and RPG attributes drive the words each home's model leans toward
+        ws = {m["member"]: set(kin.trait_words(m["member"])) for m in kin.R("members")}
+        for mid, w in ws.items():
+            self.assertGreaterEqual(len(w), 15, mid)
+            others = set().union(*[v for k, v in ws.items() if k != mid])
+            self.assertGreaterEqual(len(w - others), 10, mid)   # mostly its own, so they can tell homes apart
+        self.assertGreater(kin.trait_rate("wick-pocket", "Show me the ledger; check it again."),
+                           kin.trait_rate("ember-pocket", "Show me the ledger; check it again."))
+
     def test_shared_words_name_nobody(self):
         # known-bad: the scorer once named Ember for every core-only answer (a tie went to the first member)
         self.assertEqual(sum(r["A1_named_right"] for r in self.pick("core")), 0)

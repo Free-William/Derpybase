@@ -41,6 +41,18 @@ Every row names its source in [`../rows/voice.csv`](../rows/voice.csv). Will (20
 - Lantern opens with "Show me."
 - Orchard opens with "Or...?" and closes with "The other way goes in Not Yet."
 
+**The words each home leans toward.** Opener and closer lines alone won't move a 4B model much. What it learns is which words show up around which kinds of work, and that comes from many examples. [`../rows/traits.csv`](../rows/traits.csv) gives each home a vocabulary taken from its traits and game attributes. The game names don't go in. Examples:
+- Lantern (Codex, Splendor) gets show, exact, source, ledger, recount.
+- Orchard (Sage, Bone) gets or, another path, not yet, seed.
+
+Each home has at least 15 such words, 10 or more of them its own (a test checks this).
+
+The kit trains on lines said in character, in everyday work situations:
+- the Selves lines from PR 313, once it merges;
+- lines box agents write into [`../rows/character-lines.csv`](../rows/character-lines.csv). `hearth.py lines-check` lets a line in only if it uses at least two of the home's trait words, says no number or `*name*`, and stays under 45 words.
+
+The check scores a held-out character answer on whether it leans into the home's words. It isn't scored on matching the line word for word.
+
 **Personality never changes meaning.** Voice rows go around a line, never inside it, and they may hold no names, quoted text or numbers. `kin.unflavored` strips them and the skin again, and pocket kin's tests require the plain Derpish line back for every member. The check counts "meaning kept" for voice answers on its own line, so a model that drifts in flavour but keeps the steps still counts, and one that changes a name under the flavour does not.
 
 `test_hearth.py` checks the parts. Every part must have examples to train on and examples to check. No held-out input may appear in training. The checker must give the held set's own answers full marks and a chatty non-answer none.

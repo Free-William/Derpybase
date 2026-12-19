@@ -20,7 +20,7 @@ class Hearth(unittest.TestCase):
         cls.held = [json.loads(l) for l in open(os.path.join(cls.dir, "held.jsonl"), encoding="utf-8")]
 
     def test_every_part_trains_and_is_checked(self):
-        for part in ("slices", "voice", "high", "steps"):
+        for part in ("slices", "voice", "high", "steps"):   # character fills once Selves (PR 313) or box lines land
             self.assertGreater(self.receipt["counts"][part]["train"], 0, part)
             self.assertGreater(self.receipt["counts"][part]["test"], 0, part)
 
@@ -63,6 +63,16 @@ class Hearth(unittest.TestCase):
         kinds = {k: v for k, v in got.items() if k.endswith("meaning kept")}
         self.assertEqual(sum(v["right"] for v in kinds.values()), 5)
         self.assertEqual(sum(v["of"] for v in kinds.values()), 10)
+
+
+    def test_character_lines_must_lean_into_the_home(self):
+        H.MID = "wick-pocket"
+        try:
+            self.assertEqual(H.line_ok("wick-pocket", "Show me the ledger, and I'll check the source again."), [])
+            self.assertTrue(H.line_ok("wick-pocket", "Sounds great, happy to help!"))
+            self.assertTrue(H.line_ok("wick-pocket", "Show me the ledger: *total* is 42, checked."))
+        finally:
+            H.MID = "ember-pocket"
 
 
 if __name__ == "__main__":

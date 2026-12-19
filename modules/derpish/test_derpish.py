@@ -674,6 +674,29 @@ def t20_packs_handshake_growth():
     ok(refused, "a pack that brings new core words is refused: its verbs must be programs made of Derpish words")
 
 
+def t21_sql_text_comparisons():
+    """A source column's collation must not change exact Derpish matches."""
+    import compile as cc
+    language = lang.Language()
+    for name, scope, column, match in (
+            ("came by ambulance", "healthcare/returns/intake", "intake", "ambulance"),
+            ("goes to", "music/groovy", "kind", "drum"),
+            ("sent to room", "music/groovy", "kind", "lead")):
+        arg = language.program(name, scope)["takes"]
+        sql = cc.to_sql(language, name, scope, "cases")
+        fn = cc.load_python(language, name, scope)
+        for mode in ("BINARY", "NOCASE", "RTRIM"):
+            with contextlib.closing(sqlite3.connect(":memory:")) as db:
+                db.execute(f'CREATE TABLE cases ("{column}" TEXT COLLATE {mode})')
+                for value in (match, match.upper(), match + " ", "other"):
+                    row = {column: value}
+                    db.execute("DELETE FROM cases")
+                    db.execute("INSERT INTO cases VALUES (?)", (value,))
+                    actual = db.execute(sql).fetchone()[0]
+                    expected = lang.run(language, name, scope, {arg: row})
+                    ok(expected == fn(row) == actual, f"{name} under {mode} with {value!r} gives {expected!r}")
+
+
 def t21_sql_keeps_the_callers_column():
     import compile as cc
     t = lang.Language()
@@ -1592,7 +1615,7 @@ if __name__ == "__main__":
               t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean,
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t53_compiled_lookup,
-              t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
+              t21_sql_text_comparisons, t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
               t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t40_derpish_as_bits):
         t()

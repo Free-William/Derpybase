@@ -623,7 +623,7 @@
       var ks = S.fieldsOf(st.ds).filter(function (f, i, a) { return a.map(function (x) { return x.kind + x.synthetic; }).indexOf(f.kind + f.synthetic) === i; });
       R.nubs.forEach(function (n) {
         var b = h('button', 'dnub' + (F.scheme().scheme === n.scheme ? ' on' : ''), null, g); h('b', null, n.label, b);
-        var cur = localStorage.getItem('suite.nubs'); localStorage.setItem('suite.nubs', n.scheme); var row = h('span', 'samples', null, b); ks.forEach(function (f) { var x = F.nub(f); if (x) { var w = h('span', null, null, row); w.appendChild(x); h('small', null, f.kind + (f.synthetic === '1' ? ', synthetic' : ''), w); } }); if (cur) localStorage.setItem('suite.nubs', cur); else localStorage.removeItem('suite.nubs');
+        var cur = null; try { cur = localStorage.getItem('suite.nubs'); localStorage.setItem('suite.nubs', n.scheme); } catch (e) {} var row = h('span', 'samples', null, b); ks.forEach(function (f) { var x = F.nub(f); if (x) { var w = h('span', null, null, row); w.appendChild(x); h('small', null, f.kind + (f.synthetic === '1' ? ', synthetic' : ''), w); } }); try { if (cur) localStorage.setItem('suite.nubs', cur); else localStorage.removeItem('suite.nubs'); } catch (e) {}
         h('small', null, n.why, b); b.onclick = function () { F.setScheme(n.scheme); A.buildMenu(); A.paint(n.label); DO.nubsc(); };
       });
     },

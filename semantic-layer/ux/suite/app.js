@@ -3,7 +3,11 @@
 (function () {
   'use strict';
   var S = window.SUITE, R = S.R, $ = function (q, r) { return (r || document).querySelector(q); };
-  var store = window.localStorage || { getItem: function () { return null; }, setItem: function () {} };
+  var store = {
+    getItem: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    setItem: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} },
+    removeItem: function (k) { try { window.localStorage.removeItem(k); } catch (e) {} }
+  };
   var search0 = location.search, qs = new URLSearchParams(location.search);   /* search0: what the address held before the first paint rewrote it (views.js restores from it) */
   var st = {
     ds: qs.get('ds') || 'school', viz: qs.get('viz') || '', enc: parseEnc(qs.get('enc')), filters: [], year: null,
@@ -98,7 +102,7 @@
     sel.className += ' sronly'; sel.tabIndex = -1;   /* OC-04: the native select stays for assistive tech and scripts; the visible control is the one-click list below */
     var db = h('button', 'dsbtn', d.title + ' ▾', c); db.id = 'dsbtn'; db.type = 'button'; db.setAttribute('aria-haspopup', 'listbox'); db.setAttribute('aria-expanded', 'false'); db.title = 'Switch dataset: hover or press for the list, one click on a name switches (Shift+D)';
     c.insertBefore(db, sel.nextSibling); dsList(db, sel);
-    var vn = h('span', 'vname', ' › ' + (v ? v.title : ''), c); vn.tabIndex = 0; vn.setAttribute('role', 'button'); vn.title = 'Browse datasets with previews'; vn.onclick = function () { chooser(true); }; vn.onkeydown = function (e) { if (e.key === 'Enter') chooser(true); };
+    var vn = h('span', 'vname', ' › ' + (v ? v.title : ''), c); vn.tabIndex = 0; vn.setAttribute('role', 'button'); vn.title = 'Browse datasets with previews'; vn.onclick = function () { chooser(true); }; vn.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chooser(true); } };
     var tr = (st.ext && st.ext.drill) || [];   /* JD-VW10: the drill trail, every level a step back (rows/behaviors.csv crumbto) */
     var old = $('#drilltrail'); if (old) old.remove();
     if (tr.length) h('span', 'vname', ' › ' + tr.map(function (x) { return x.at; }).join(' › '), c);   /* the top crumb names where you are; the trail you click sits on the view, always in sight */

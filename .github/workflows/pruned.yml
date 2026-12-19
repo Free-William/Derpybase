@@ -1,0 +1,27 @@
+# Pruned forks (modules/pruned): tests, checks, and the map must match its rows.
+name: pruned
+
+on:
+  pull_request:
+    paths: ["modules/pruned/**", ".github/workflows/pruned.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/pruned/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruned:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests (a planted bad row for every check; the views are fresh)
+        run: python -m unittest modules/pruned/test_pruned.py modules/pruned/tries/test_rowdiff.py modules/pruned/tries/test_reconcile.py
+      - name: PF1-PF8
+        run: python modules/pruned/pruned.py check

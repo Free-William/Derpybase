@@ -1,0 +1,3 @@
+id,item,kind,by,msg,on_version,date,says,sensitivity,source
+ev:retire-comparison,item:recon-script,history,agent:human,project thread 2026-12-18,,2026-12-18,"Our human retired the Stage A three-way comparison before it ran. Nothing was compared; the key stays sealed and the builds stay hash-committed",team,project thread 2026-12-18
+ev:retire-format,item:recon-format,history,agent:human,project thread 2026-12-18,,2026-12-18,"Retired with the comparison. The format file was removed; its triage classes live on pages/enterprise.md (Reading a disagreement between builds)",team,project thread 2026-12-18

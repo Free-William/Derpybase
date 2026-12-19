@@ -17,7 +17,7 @@
     ext: {},   /* OS/VW: select.js, filters.js, views.js, dash.js keep their state here so undo, URL and saved states carry it */
     mode: qs.get('mode') === 'edit' ? 'edit' : 'use'   /* use: work with the data; edit: arrange the suite itself (Will, 2026-12-16) */
   };
-  var undo = [], redo = [], playing = null, last = { enc: {}, year: null, timeField: null, rows: [] }, painted = false, paintReq = 0, chooserObs = null, chooserBack = null;
+  var undo = [], redo = [], playing = null, last = { enc: {}, year: null, timeField: null, rows: [] }, painted = false, paintReq = 0, chooserObs = null, chooserFrom = null, chooserFocusT = 0, chooserInert = [];
   function parseEnc(s) { var o = {}; (s || '').split(';').forEach(function (p) { var kv = p.split('='); if (kv[1]) o[kv[0]] = kv[1]; }); return o; }
   /* R7-02: one undo stack for the view and the semantic layer. A snapshot also holds the stored model of the dataset (calculations, bins,
      groups, sets, parameters, aliases, hierarchies, renames, relationships: localStorage suite.custom.<ds>), the context picked and who is
@@ -327,13 +327,19 @@
   function chooser(on) {
     if (chooserObs) { chooserObs.disconnect(); chooserObs = null; }
     var c = $('#chooser'), wasOpen = !c.hidden;
-    if (on && !wasOpen) chooserBack = document.activeElement;
+    clearTimeout(chooserFocusT);
+    if (!on && !wasOpen) return;
+    /* a modal dialog: the page behind it is inert while it is open, and focus goes back where it came from */
+    if (on && !wasOpen) chooserInert = [].filter.call(document.body.children, function (el) { return el !== c && el.tagName !== 'SCRIPT' && !el.hasAttribute('inert'); });
+    chooserInert.forEach(function (el) { if (on) el.setAttribute('inert', ''); else el.removeAttribute('inert'); });
+    if (!on) chooserInert = [];
     c.hidden = !on;
     if (!on) {
-      if (wasOpen && chooserBack && chooserBack.isConnected && typeof chooserBack.focus === 'function') chooserBack.focus();
-      chooserBack = null;
+      if (wasOpen && chooserFrom && chooserFrom.isConnected && (!document.activeElement || document.activeElement === document.body || c.contains(document.activeElement))) chooserFrom.focus();
+      if (wasOpen) chooserFrom = null;
       return;
     }
+    if (!wasOpen) chooserFrom = document.activeElement !== document.body ? document.activeElement : null;
     var grid = $('#dsgrid'); grid.innerHTML = '';
     var pendingCards = [];
     function drawPreview(card, d, best, svg) {
@@ -376,7 +382,7 @@
       }
     }
     if (window.SUITE_OWN) SUITE_OWN.chooser(grid);   /* owndata.js: "Open your own data…" first, Forget on each of yours */
-    blip('open'); setTimeout(function () { var cur = $('.dscard.cur') || $('.dscard'); cur && cur.focus(); }, 30);
+    blip('open'); chooserFocusT = setTimeout(function () { if (c.hidden) return; var cur = $('.dscard.cur') || $('.dscard'); cur && cur.focus(); }, 30);
   }
   function pickDataset(id) { push(); if (window.SUITE_DASH && SUITE_DASH.on()) SUITE_DASH.sync(); if (st.ext) { delete st.ext.agg; delete st.ext.drill; } st.ds = id;   /* r3: the sheet you edit takes the new dataset; its old dataset's filters stay in the dashboard, the other sheets keep theirs */
     st.enc = {}; st.filters = []; st.year = null; st.viz = bestView(id); chooser(false); blip('drop');

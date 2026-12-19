@@ -1,0 +1,158 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""Rung M3: lowered Derpish to WebGPU compute shaders (WGSL), aimed at Snapdragon Adreno GPUs in a browser
+(desktop GPU as baseline).
+
+Reads the same lowering trees lower.py builds from rows/lowering.csv, and fills templates from wgsl_backends.csv.
+Three layouts from the same rows:
+  wgsl-1row   conventional GPU: 1 thread = 1 row, coalesced loads, unpacked u32 output planes
+  wgsl-coop32 unconventional fork: 1 thread = 1 row coalesced loads + lock-free workgroup ballot packing
+              into 32-bit Arrow bit-planes (zero atomics, portable across Adreno/RDNA/Apple/SwiftShader)
+  wgsl-word32 1 thread = 32 rows in one u32 word (mirrors the C/Rust bit-plane loop, measures coalescing cost)
+
+Every variant uses 5 storage buffers + 1 uniform buffer (within WebGPU's guaranteed minimum of 8) and 2D workgroup
+dispatch (scales past 65,535 workgroups). Signed i32 addition/subtraction checks overflow and marks overflowing rows
+as held (known = 0), honoring Playbook P54 (never wraps)."""
+import ast
+import csv
+import os
+import sys
+from string import Template
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import to_lang  # noqa: E402
+
+VARIANTS = ("wgsl-1row", "wgsl-coop32", "wgsl-word32")
+
+
+def templates():
+    out = {}
+    with open(os.path.join(HERE, "wgsl_backends.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            out.setdefault(r["variant"], {})[r["piece"]] = r["template"]
+    return out
+
+
+class WGSLWriter:
+    def __init__(self, prog, variant="wgsl-coop32"):
+        self.p, self.variant = prog, variant
+        self.T = templates()[variant]
+        self.lines, self.n = [], 0
+        self.word_mode = (variant == "wgsl-word32")
+
+    def t(self, piece, **kw):
+        return Template(self.T[piece]).substitute(**kw)
+
+    def tmp(self, kind):
+        self.n += 1
+        return "%s%d" % (kind, self.n)
+
+    def emit(self, s, depth=1):
+        for ln in s.split("\n"):
+            self.lines.append("    " * depth + ln)
+
+    def var(self, step):
+        return "s%d" % [s["name"] for s in self.p.steps].index(step)
+
+    def at(self, lane):
+        k = lane[0]
+        if k == "const":
+            return self.t("const_i32", c=lane[1])
+        if k == "input":
+            return self.t("at_input", j=self.p.inputs.index(lane[1]))
+        if k == "lane":
+            return self.t("at_lane", v=self.var(lane[1]))
+        if k == "arr":
+            return self.t("at_arr", t=lane[1])
+        raise ValueError(lane)
+
+    leaf = to_lang.Writer.leaf   # the same leaves as every other language: one copy
+
+    def expr(self, node, L, guards):
+        """Returns ('mask', wgsl_expr) or ('lane', lane_leaf). Appends any overflow-guard mask exprs to guards."""
+        if isinstance(node, ast.Name):
+            return self.leaf(node, L)
+        if isinstance(node, ast.BinOp):
+            piece = {ast.BitAnd: "and", ast.BitOr: "or"}[type(node.op)]
+            return ("mask", self.t(piece, a=self.expr(node.left, L, guards)[1], b=self.expr(node.right, L, guards)[1]))
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Invert):
+            return ("mask", self.t("not", a=self.expr(node.operand, L, guards)[1]))
+        if isinstance(node, ast.Call):
+            f = node.func.id
+            args = [self.expr(a, L, guards) for a in node.args]
+            if f in ("cmp_ge", "cmp_eq"):
+                op = ">=" if f == "cmp_ge" else "=="
+                a, b = self.at(args[0][1]), self.at(args[1][1])
+                if self.word_mode:
+                    m = self.tmp("m")
+                    self.emit(self.t("cmp", m=m, a=a, op=op, b=b))
+                    return ("mask", m)
+                return ("mask", self.t("cmp", a=a, op=op, b=b))
+            if f == "member":
+                a = self.at(args[0][1])
+                tests = self.T["or_join"].join(self.t("eq_part", a=a, c=self.t("const_i32", c=c)) for c in args[1][1][1])
+                if self.word_mode:
+                    m = self.tmp("m")
+                    self.emit(self.t("member_cmp", m=m, tests=tests))
+                    return ("mask", m)
+                return ("mask", self.t("member", tests=tests))
+            if f in ("add", "sub", "min", "select"):
+                if f == "select":
+                    e = self.t("select", c=args[0][1], a=self.at(args[1][1]), b=self.at(args[2][1]))
+                    g = None
+                else:
+                    a, b = self.at(args[0][1]), self.at(args[1][1])
+                    e = self.t(f, a=a, b=b)
+                    g = self.t(f + "_guard", a=a, b=b) if f in ("add", "sub") else None
+                if self.word_mode:
+                    t = self.tmp("v")
+                    if g is not None:
+                        ok = self.tmp("ok")
+                        self.emit(self.t("lane_op_checked", t=t, ok=ok, e=e, g=g))
+                        guards.append(ok)
+                    else:
+                        self.emit(self.t("lane_op", t=t, e=e))
+                    return ("lane", ("arr", t))
+                if g is not None:
+                    guards.append(g)
+                return ("lane", ("expr", e))
+            raise NotImplementedError(f)
+        raise NotImplementedError(ast.dump(node))
+
+    def source(self):
+        p = self.p
+        for st in p.steps:
+            v = self.var(st["name"])
+            self.emit(self.t("comment", text="%s: %s" % (st["name"], st["word"])))
+            if st["word"] == "field":
+                self.emit(self.t("field", v=v, j=p.inputs.index(st["col"])))
+                continue
+            L = st["leaves"]
+            guards = []
+            if st["kind"] == "bits":
+                k_expr = self.expr(st["known"], L, guards)[1]
+                y_expr = self.expr(st["yes"], L, guards)[1]
+                for g in guards:
+                    k_expr = self.t("and", a=k_expr, b=g)
+                self.emit(self.t("known", v=v, e=k_expr))
+                self.emit(self.t("yes", v=v, e=y_expr))
+            else:
+                k_expr = self.expr(st["known"], L, guards)[1]
+                lane = self.expr(st["value"], L, guards)[1]
+                for g in guards:
+                    k_expr = self.t("and", a=k_expr, b=g)
+                self.emit(self.t("known", v=v, e=k_expr))
+                if self.word_mode:
+                    if lane[0] == "arr":
+                        self.emit(self.t("value_alias", v=v, t=lane[1]))
+                    else:
+                        self.emit(self.t("value_fill", v=v, e=self.at(lane)))
+                else:
+                    e = lane[1] if lane[0] == "expr" else self.at(lane)
+                    self.emit(self.t("val", v=v, e=e))
+        a = self.var(p.answer)
+        last = [s for s in p.steps if s["name"] == p.answer][0]
+        self.emit(self.t("out_known", v=a))
+        self.emit(self.t("out_yes" if last["kind"] == "bits" else "out_val", v=a))
+        return self.t("head") + "\n" + "\n".join(self.lines) + "\n" + self.t("tail") + "\n"

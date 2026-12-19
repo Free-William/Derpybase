@@ -30,7 +30,7 @@
       var sec = h('section', 'gshelf', null, root); h('h2', null, name, sec); var grid = h('div', 'grow-cards', null, sec);
       R.gallery.filter(function (g) { return g.shelf === name; }).forEach(function (g) {
         var card = h('article', 'gcard' + (g.dataset ? '' : ' link'), null, grid); h('h3', null, g.title, card); h('p', null, g.about, card);
-        if (!g.dataset) { var a = h('a', 'go', 'Open ▸', card); a.href = g.href; return; }
+        if (!g.dataset) { var a = h('a', 'go', 'Open ▸', card); a.href = (g.hosted && location.protocol !== 'file:') ? g.hosted : g.href; return; }   /* hosted: where the card points when this page is served from a site (Pages, preview, Space) that doesn't carry the repo path in href */
         var pair = h('div', 'pair', null, card);
         [g.look_a, g.look_b].forEach(function (l) {
           var a = h('a', null, null, pair); a.href = 'suite.html?ds=' + g.dataset + '&viz=' + g.viz + '&look=' + l + (g.enc ? '&enc=' + encodeURIComponent(g.enc) : '');

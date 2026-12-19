@@ -1,0 +1,20 @@
+from,to,label
+t.claim.place,s.place,keys
+t.claim.dx,s.cond,keys
+t.claim.paid,s.fact,measure
+t.claim.day,s.day,keys
+t.claim.flag,s.fact,held lines stay out
+t.robot.age,s.robot,attribute
+t.robot.county,s.robot,attribute
+t.robot.chronic,s.robot,packed planes
+s.robot,s.fact,robot key
+s.cond,s.fact,condition key
+s.place,s.fact,place key
+s.prov,s.fact,provider key
+s.day,s.fact,day key
+s.cond,g.dx,nodes
+t.robot.chronic,g.dx,lines (yes AND yes)
+s.place,g.journey,nodes
+s.fact,g.journey,steps
+s.prov,g.ref,nodes
+s.fact,g.ref,moves

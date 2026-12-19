@@ -1,0 +1,5 @@
+scale,robots,label,default,note
+s100k,100000,100 thousand robots,0,About 2.2 million claim lines; under a second to make; any laptop
+s400k,400000,400 thousand robots,1,About 8.9 million claim lines; ~3.5 s to make; ~225 MB in the tab (the default)
+s1m,1000000,1 million robots,0,About 22 million claim lines; ~9 s to make; ~550 MB in the tab
+s2m,2000000,2 million robots,0,About 44.5 million claim lines; ~15 s to make; ~1.1 GB in the tab (a 64-bit browser with memory to spare)

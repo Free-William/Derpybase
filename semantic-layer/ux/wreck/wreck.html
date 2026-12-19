@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wrecking Ball · DERPYBase Studio on WebAssembly</title>
+<meta name="claude:search" content="A dashboard over millions of invented health-care claims for robots, made and queried in the browser by a C engine compiled to WebAssembly: a pop-out semantic layer (tall rows, star tables and graphs drawn as charts with connecting lines), a diagnosis network beside animated patient journeys, a density map of every claim and a provider referral web with charts inside each node.">
+<style>/*FEELCSS*/</style>
+<style>/*CSS*/</style>
+</head>
+<body data-ux="glass">
+<a class="skip" href="#views">Skip to the dashboard</a>
+<header class="top">
+  <div class="brand">
+    <b>Wrecking Ball</b>
+    <span class="sub"><span id="facts">making robots…</span> · <a id="synth" href="https://github.com/Free-William/Derpybase/blob/master/docs/33-how-we-make-synthetic-data.md" target="_blank" rel="noopener">synthetic data: how we make it ↗</a></span>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Views"><span class="tabmark" aria-hidden="true"></span></nav>
+  <div class="ctl">
+    <label class="sel">Scale <select id="scale" aria-label="How many robots to make"></select></label>
+    <div class="seg" role="group" aria-label="Look">
+      <button type="button" data-ux="glass" aria-pressed="true">Glass</button><button type="button" data-ux="bench" aria-pressed="false">Workbench</button>
+    </div>
+    <button type="button" id="cachebtn" class="icon" aria-expanded="false" aria-controls="ledger" title="What each tab keeps, and how often it saved a pass">⚡</button>
+  </div>
+</header>
+<section class="filters" aria-label="Which robots">
+  <span class="flabel">Robots with</span>
+  <span id="terms" class="terms"></span>
+  <label class="addterm"><span class="sr">Add a condition to the filter</span><select id="addterm"><option value="">+ condition</option></select></label>
+  <span id="sides" class="sides" role="group" aria-label="Show the robots whose answer is"></span>
+  <span id="hud" class="hud" aria-live="polite" title="The last answer: how long the engine took, and whether a tab's cache had it"></span>
+</section>
+
+<aside id="layer" class="layer" aria-label="Semantic layer" data-open="false">
+  <button type="button" id="layerhandle" class="handle" aria-expanded="false" aria-controls="layerbody" title="Semantic layer (L)"><span>Semantic layer</span></button>
+  <div id="layerbody" class="layerbody">
+    <div class="lhead"><b>One semantic layer, three shapes</b><span>tall rows · a star · graphs — every object draws its own data; lines show what feeds what</span></div>
+    <svg id="lsvg" viewBox="0 0 400 900" role="img" aria-label="The semantic layer as charts: tall attribute rows at the top feed the star tables in the middle, which feed the three graphs at the bottom"></svg>
+    <div id="ltip" class="ltip" role="status"></div>
+  </div>
+</aside>
+<svg id="xover" class="xover" aria-hidden="true"><path id="xpath"/></svg>
+
+<main id="views">
+  <section class="view" id="v-map" role="tabpanel" aria-labelledby="tab-map">
+    <div class="t1">
+      <div class="t1left">
+        <div id="card" class="card" aria-live="polite"></div>
+        <div class="mapbar">
+          <label class="sel">Primary diagnosis <select id="dxpick" aria-label="Primary diagnosis on any claim"></select></label>
+          <span id="mapcap" class="cap"></span>
+        </div>
+        <svg id="dxmap" class="dxmap" role="group" aria-label="Conditions that robots with the primary diagnosis also carry. Tab to a condition and press Enter to make it the centre."></svg>
+      </div>
+      <div class="t1right">
+        <div class="jhead"><span id="jcap" class="cap" aria-live="polite"></span></div>
+        <div class="jwrap" id="jwrap">
+          <canvas id="jbg" aria-hidden="true"></canvas>
+          <canvas id="jdots" tabindex="0" aria-label="Robots as dots on the care map. Click a dot, or press the left and right arrow keys, to pin a robot's card above the map. Space plays or pauses."></canvas>
+          <svg id="jov" class="jov" aria-hidden="true"></svg>
+        </div>
+        <div class="jctl">
+          <button type="button" id="play" class="icon" aria-pressed="false" title="Play (space)">▶</button>
+          <label class="slider"><span class="sr">Day</span><input type="range" id="tday" min="0" max="1000" value="0" aria-describedby="daylbl"></label>
+          <span id="daylbl" class="daylbl"></span>
+          <label class="sel">Colour <select id="jcolor"><option value="0">by place</option><option value="1">by condition</option><option value="2">by money so far</option></select></label>
+          <label class="sel">Clock starts <select id="jacute"><option value="1">first trip away from the clinic</option><option value="0">first claim</option></select></label>
+          <label class="sel">Dots <select id="jn"><option>2000</option><option selected>8000</option><option>20000</option><option>40000</option></select></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-claims" role="tabpanel" aria-labelledby="tab-claims" hidden>
+    <div class="t2bar">
+      <label class="sel">Across <select id="tx"><option value="1">age at the claim</option><option value="0">calendar</option><option value="2">days since joining</option></select></label>
+      <label class="sel">Up <select id="ty"><option value="3">paid ($, log)</option><option value="4">days in a stay</option><option value="1">age at the claim</option></select></label>
+      <label class="sel">Colour <select id="tcol"><option value="0">by place</option><option value="1">by condition group</option></select></label>
+      <label class="sel">Only <select id="tdx"><option value="255">every condition</option></select></label>
+      <span class="hint">drag to brush · wheel to zoom · double-click to reset</span>
+      <span id="tcap" class="cap"></span>
+    </div>
+    <div class="t2">
+      <div class="twrap" id="twrap">
+        <canvas id="tcan" tabindex="0" aria-label="Every kept claim as a density map. Drag to select a box; the panel on the right describes what's inside."></canvas>
+        <svg id="tov" class="tov" aria-hidden="true"></svg>
+      </div>
+      <aside id="bside" class="side" aria-label="Inside the box" data-open="true">
+        <button type="button" class="sidehandle" aria-expanded="true" title="Hide or show">▸</button>
+        <div class="sidebody" id="bbody"></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="view" id="v-web" role="tabpanel" aria-labelledby="tab-web" hidden>
+    <div class="t2bar">
+      <label class="slider">From <input type="range" id="y0" min="0" max="9" value="0"></label>
+      <label class="slider">to <input type="range" id="y1" min="0" max="9" value="9"></label>
+      <span id="yl" class="daylbl"></span>
+      <label class="sel">Moves within <select id="gap"><option value="3">3 days</option><option value="14">14 days</option><option value="30" selected>30 days</option><option value="90">90 days</option></select></label>
+      <label class="sel">Lines <select id="maxe"><option>600</option><option>1200</option><option selected>2400</option></select></label>
+      <span id="wcap" class="cap"></span>
+    </div>
+    <div class="t2">
+      <div class="twrap" id="wwrap">
+        <canvas id="wcan" tabindex="0" aria-label="Providers placed on a map of sixteen Ohio counties; each is a small chart of the conditions it treats; lines are robots moving between them. Click a provider to open its panel."></canvas>
+      </div>
+      <aside id="wside" class="side" aria-label="Provider" data-open="true">
+        <button type="button" class="sidehandle" aria-expanded="true" title="Hide or show">▸</button>
+        <div class="sidebody" id="wbody"></div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<aside id="ledger" class="ledger" hidden aria-label="What each tab keeps"></aside>
+<div id="tip" class="tip" role="tooltip"></div>
+<div id="loading" class="loading" role="status" aria-live="polite">
+  <div class="lcard">
+    <b id="lt">Making robots in this tab</b>
+    <div class="bar"><i id="lbar"></i></div>
+    <div id="ln" class="ln"></div>
+    <div class="lsmall">A C engine (WebAssembly, <span id="wsize"></span>) builds every robot from its id and the rows: nothing is downloaded.</div>
+  </div>
+</div>
+<script>/*ROWS*/</script>
+<script>/*WASM*/</script>
+<script>/*FEELJS*/</script>
+<script>/*WBJS*/</script>
+<script>/*JS*/</script>
+</body>
+</html>

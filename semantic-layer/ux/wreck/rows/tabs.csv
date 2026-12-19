@@ -1,0 +1,5 @@
+tab,label,icon,uses,cache,keep,why
+map,Map + journeys,◎,s.cond g.dx g.journey t.robot.chronic s.place,dx map per (condition; filter; side) in memory (LRU 24) and in the browser's IndexedDB; journey sample per condition in memory,24,A map is one pass over the cohort's claims (ms) but people flip back and forth between a few conditions; the disk copy makes a reload instant while the data is re-made
+claims,Every claim,▦,t.claim.paid t.claim.day t.robot.age s.fact s.place,terrain image per (axes; window; colour; condition; filter) in memory only (LRU 12),12,A terrain is a full scan of every claim (tens of ms at 10 million); pixels are big so they stay in memory and pan/zoom repaints come back from the cache
+web,Referral web,✷,g.ref s.prov s.fact t.robot.county,links + provider stats per (years; gap; filter) in memory (LRU 16) and IndexedDB,16,Links need the provider x provider matrix (1.1 million cells) filled from every claim; years are a slider people drag so each stop is kept
+layer,Semantic layer charts,≡,t.* s.* g.*,one profile per dataset in memory and IndexedDB,1,Every small chart in the left panel comes from one pass over the store

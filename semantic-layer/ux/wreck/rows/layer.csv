@@ -1,0 +1,18 @@
+id,kind,label,shows,viz,stat,about
+t.claim.place,tall,claim · place,attribute,bars,place,One tall row per claim attribute: (claim id; place; value; origin). The bars are every kept claim by place
+t.claim.dx,tall,claim · primary condition,attribute,bars,dx,The condition on the claim's first line; 40 values
+t.claim.paid,tall,claim · paid,attribute,hist,paid,Dollars on the line (log scale; bins are quarter decades)
+t.claim.day,tall,claim · day,attribute,spark,month,Day number from 2016-01-01; the line is claims per month for ten years
+t.claim.flag,tall,claim · held,attribute,bars,held,Buster lines held at the gate with a reason (rows/busters.csv); never counted
+t.robot.age,tall,robot · age,attribute,hist,age,Age when the robot joined (5-year bins)
+t.robot.county,tall,robot · county,attribute,bars,county,Sixteen Ohio counties; robots live in them
+t.robot.chronic,tall,robot · condition flags,attribute,planes,planes,One tall row per robot per condition with four answers; packed as four bit planes (yes known held approved) by PR 541's rules
+s.fact,star,fact_claim,fact,count,claims,The fact table: one row per claim line; keys to five dimensions and paid as the measure
+s.robot,star,dim_robot,dim,hist,age,Robot: age sex county enrollment span; plus the packed condition planes as four 64-bit columns
+s.cond,star,dim_condition,dim,bars,dx,Condition with its group and ICD-10 family; click a bar to make it the primary diagnosis
+s.place,star,dim_place,dim,bars,place,Care setting with its band on the care map
+s.prov,star,dim_provider,dim,count,providers,Provider = place x county x slot; 12 x 16 x 6
+s.day,star,dim_day,dim,spark,month,Calendar: day month year
+g.dx,graph,condition map,graph,mini-net,dx,Nodes are conditions; a line joins two when robots carry both (the yes plane AND the yes plane)
+g.journey,graph,care map,graph,mini-flow,place,Nodes are places; steps are a robot's consecutive claims
+g.ref,graph,referral web,graph,mini-net,providers,Nodes are providers; a line is a robot moving from one to another within 30 days

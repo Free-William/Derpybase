@@ -1,0 +1,13 @@
+setting,label,short,band,cost,daily,los,los_var,death,regional,color,note
+home,Home,Home,Community,0,0,0,0,0,0,#94a3b8,Where every episode starts and most end
+clinic,Clinic visit,Clinic,Ways in,160,0,1,0,0,0,#34d399,Doctor's office; routine visits for chronic conditions land here
+urgent,Urgent care,Urgent care,Ways in,210,0,1,0,0,0,#a3e635,
+ambulance,Ambulance,Ambulance,Ways in,1100,0,1,0,0.002,0,#fbbf24,
+ed,Emergency dept,ER,ER,1450,0,1,0,0.002,0,#f87171,
+inpatient,Hospital stay,Hospital,Hospital,3200,1,4.5,3,0.012,0.2,#60a5fa,Cost is per day
+icu,Intensive care,ICU,Hospital,7400,1,3,2,0.06,0.35,#f472b6,
+surgery,Surgery,Surgery,Hospital,18000,0,1,0,0.004,0.45,#c084fc,
+snf,Nursing facility,Nursing,Lower care,520,1,22,15,0.02,0,#fb923c,Skilled nursing; the bounce back to the ER starts here
+rehab,Rehab,Rehab,Lower care,1600,1,12,6,0.004,0.15,#2dd4bf,
+home_health,Home health,Home health,Lower care,190,1,30,20,0.002,0,#67e8f9,
+hospice,Hospice,Hospice,Lower care,210,1,18,15,0.6,0.05,#d6d3d1,

@@ -1,0 +1,8 @@
+rule,value,source,why
+known_no_after_days,183,modules/bitflags/rows/derive.csv known_no_after_months=6 (PR 541),A robot with no claim for a condition only counts as a known 'no' after six months in the plan
+approve_after_claims,2,modules/bitflags/rows/derive.csv approve_after_claims,One claim proposes a yes; two approve it
+approve_no_after_days,365,modules/bitflags/rows/derive.csv approve_no_after_months=12,A 'no' is approved after a full year in the plan
+lookback,whole enrollment,this dashboard,PR 541 looks back 12 months from an as-of date; ten-year journeys ask 'ever' so the window is the whole enrollment (a row change; the engine reads it from params.csv)
+held,only on held lines,modules/bitflags/rows/planes.csv held: outside known,A condition seen only on held lines (busters) is held: not yes and not a quiet no
+ops,both (Kleene),modules/bitflags/rows/ops.csv both,A known no on either side decides it; otherwise both sides must be known; held travels
+held_formula,(h1 | h2) & ~known,modules/bitflags/rows/ops.csv both.held (PR 541),Derpish lowering.csv carries yes and known for both/not; the held plane's rule comes from PR 541's ops row until it lands in lowering.csv

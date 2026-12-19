@@ -1,0 +1,93 @@
+// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+// Loads engine.wasm and hands it the rows. Used by the page and by test_engine.js (node), so both run one path.
+(function (root) {
+  'use strict';
+  const num = v => +v;
+  function rgb(hex) { const h = hex.replace('#', ''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
+  function packRGB(hex) { const [r, g, b] = rgb(hex); return (r | (g << 8) | (b << 16) | (255 << 24)) >>> 0; }
+
+  async function boot(bytes, R) {
+    const { instance } = await WebAssembly.instantiate(bytes, {});
+    const E = instance.exports, mem = E.memory;
+    const V = (T, ptr, n) => new T(mem.buffer, ptr, n);
+    const dx = R.dx, st = R.settings, groups = R.groups.map(g => g.group), cty = R.counties, ages = R.ages;
+    const ND = dx.length, NS = st.length, NG = groups.length, NC = cty.length, PPC = 6;
+    const sIdx = Object.fromEntries(st.map((s, i) => [s.setting, i])), dIdx = Object.fromEntries(dx.map((d, i) => [d.dx, i]));
+    const NPROV = E.wb_dims(ND, NS, NG, NC, PPC, ages.length, sIdx.home, sIdx.clinic);
+    if (!NPROV) throw new Error('rows are bigger than the engine allows (64 conditions, 16 places, 16 groups, 32 counties)');
+    const put = (k, arr) => { const a = V(Float32Array, E.wb_cfgf(k), arr.length); a.set(arr); };
+    put(0, dx.map(d => num(d.weight))); put(1, dx.map(d => num(d.age))); put(2, dx.map(d => num(d.spread)));
+    put(3, dx.map(d => num(d.chronic))); put(16, dx.map(d => num(d.winter || 0))); put(17, dx.map(d => num(d.from_day || 0)));
+    V(Uint8Array, E.wb_cfgb(0), ND).set(dx.map(d => groups.indexOf(d.group)));
+    const cIdx = Object.fromEntries(cty.map((c, i) => [c.county, i]));
+    V(Uint8Array, E.wb_cfgb(1), cty.length).set(cty.map(c => { const h = cIdx[c.hub || c.county]; if (h == null) throw new Error('county hub is not a county: ' + c.hub); return h; }));
+    const cm = new Float32Array(64 * 64).fill(1);
+    for (const r of R.comorbid) { const a = dIdx[r.a], b = dIdx[r.b]; if (a == null || b == null) throw new Error('comorbid row names an unknown condition: ' + r.a + ' ' + r.b); cm[a * 64 + b] = cm[b * 64 + a] = num(r.lift); }
+    put(4, cm);
+    const tr = new Float32Array(16 * 16 * 16);
+    for (let g = 0; g < NG; g++) for (const r of R.transitions) {
+      if (r.group && r.group !== groups[g]) continue;
+      const a = sIdx[r.from], b = sIdx[r.to]; if (a == null || b == null) throw new Error('transition names an unknown place: ' + r.from + ' ' + r.to);
+      tr[(g * 16 + a) * 16 + b] += num(r.weight);
+    }
+    put(5, tr);
+    put(6, st.map(s => num(s.cost))); put(7, st.map(s => num(s.los))); put(8, st.map(s => num(s.los_var)));
+    put(9, st.map(s => num(s.death))); put(15, st.map(s => num(s.daily))); put(18, st.map(s => num(s.regional || 0)));
+    put(10, cty.map(c => num(c.weight)));
+    put(11, ages.map(a => num(a.weight))); put(12, ages.map(a => num(a.lo))); put(13, ages.map(a => num(a.hi)));
+    const P = new Float32Array(32);
+    for (const r of R.params) {
+      let v = r.value;
+      if (/^dx:/.test(v)) v = dIdx[v.slice(3)]; else if (/^setting:/.test(v)) v = sIdx[v.slice(8)];
+      if (v == null || isNaN(+v)) throw new Error('param ' + r.name + ' has no value');
+      P[+r.idx] = +v;
+    }
+    put(14, P);
+    const base = E.wb_mark();
+    const W = { E, mem, V, ND, NS, NG, NC, PPC, NPROV, sIdx, dIdx, groups, base, packRGB, rgb, days: P[0] };
+
+    // two passes: count every robot's lines, size the columns once, then fill; yields between chunks for a progress bar
+    W.generate = async function (robots, seed, onProgress, chunk) {
+      chunk = chunk || 25000;
+      E.wb_release(base);
+      const t0 = now(); let ncl = 0;
+      for (let p = 0; p < robots; p += chunk) { ncl += E.wb_count(p, Math.min(robots, p + chunk), seed); if (onProgress) await onProgress('count', p + chunk, robots, ncl); }
+      const t1 = now();
+      if (!E.wb_begin(robots, ncl, seed)) throw new Error('not enough memory in this tab for ' + robots.toLocaleString() + ' robots');
+      let at = 0;
+      for (let p = 0; p < robots; p += chunk) { at = E.wb_fill(p, Math.min(robots, p + chunk), at); if (onProgress) await onProgress('fill', p + chunk, robots, at); }
+      if (at !== ncl) throw new Error('fill wrote ' + at + ' lines, count said ' + ncl);
+      const t2 = now(); E.wb_transpose(); const t3 = now();
+      W.np = robots; W.ncl = ncl; W.seed = seed;
+      W.timing = { count: t1 - t0, fill: t2 - t1, transpose: t3 - t2, total: t3 - t0 };
+      return W;
+    };
+    W.col = (k, T, n) => V(T, E.wb_col(k), n);
+    W.cols = function () {
+      const n = W.ncl, np = W.np;
+      return {
+        pat: W.col(0, Uint32Array, n), day: W.col(1, Uint16Array, n), dx1: W.col(2, Uint8Array, n), dx2: W.col(3, Uint8Array, n),
+        dx3: W.col(4, Uint8Array, n), set: W.col(5, Uint8Array, n), prov: W.col(6, Uint16Array, n), paid: W.col(7, Float32Array, n),
+        los: W.col(8, Uint8Array, n), flag: W.col(9, Uint8Array, n),
+        first: W.col(10, Uint32Array, np + 1), pn: W.col(11, Uint16Array, np), age: W.col(12, Uint8Array, np), sex: W.col(13, Uint8Array, np),
+        cty: W.col(14, Uint8Array, np), start: W.col(15, Uint16Array, np), end: W.col(16, Uint16Array, np), dead: W.col(17, Uint16Array, np),
+        ppaid: W.col(18, Float32Array, np), y: W.col(19, BigUint64Array, np), k: W.col(20, BigUint64Array, np), h: W.col(21, BigUint64Array, np),
+        a: W.col(22, BigUint64Array, np), m1: W.col(23, BigUint64Array, np), cond: W.col(24, Uint8Array, np * 6), onset: W.col(25, Uint16Array, np * 6)
+      };
+    };
+    W.outU = n => V(Uint32Array, E.wb_outu(), n);
+    W.outF = n => V(Float32Array, E.wb_outf(), n);
+    // filter terms [{dx, want}] -> counts {yes, no, unknown, held}
+    W.filter = function (terms) {
+      const p = E.wb_alloc(2 * 64 + 16), d = V(Uint8Array, p, 64), w = V(Uint8Array, p + 64, 64);
+      terms.forEach((t, i) => { d[i] = t.dx; w[i] = t.want ? 1 : 0; });
+      E.wb_filter(terms.length, p, p + 64);
+      const u = W.outU(4); return { yes: u[0], no: u[1], unknown: u[2], held: u[3] };
+    };
+    return W;
+  }
+  const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+  const api = { boot, packRGB, rgb };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.WB = api;
+})(typeof window !== 'undefined' ? window : globalThis);

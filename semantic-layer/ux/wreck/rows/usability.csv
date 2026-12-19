@@ -1,0 +1,11 @@
+principle,where,how,bends
+Nielsen 1 visibility of system status,header HUD + cache ledger,Every query shows its time and whether it came from cache; generation shows a progress bar by robots and claims,
+Nielsen 3 user control and freedom,patient card + filters,Every pick has an ✕; Esc clears the robot then the filter; the drawer closes with Esc,
+Nielsen 6 recognition rather than recall,semantic layer,Each object draws its own data so you see what a field holds before you use it,
+Fitts's law,tabs + drawer handle,Tab targets are 40px tall; the drawer handle runs the whole left edge,
+Hick's law,controls,Each tab shows three or four controls; the rest live in the drawer,
+Gestalt proximity,tab 1,The robot's card sits directly above the map it came from; the journey takes the right,Will's layout
+Gestalt connectedness,semantic layer,Lines join tall rows to star tables to graphs and to the view that uses them,
+WCAG 2.3.3 animation from interactions,journey + drawer,Reduced motion stops autoplay and the 3-D swing; dots jump instead of glide,
+WCAG 1.4.3 contrast,both looks,Text colours checked at 4.5:1 or more against their panel,
+Plain language,captions,"Captions say what you see in words: '1,240 robots are in care on day 30'",

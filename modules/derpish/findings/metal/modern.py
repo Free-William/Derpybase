@@ -90,7 +90,7 @@ def harness(prog, kernel_c):
             % (2 * k, reads, call))
 
 
-def run_target(target, T, program, scope, arg, rows, d):
+def run_target(target, T, program, scope, arg, rows, d, write=True):
     prog = lower.Program(T, program, scope, arg)
     slug = metal.slug(program)
     inp, n, nw = pack(prog, rows)
@@ -139,9 +139,7 @@ def run_target(target, T, program, scope, arg, rows, d):
         import duckdb
         import pandas as pd
         sql = to_sql.duckdb_sql(prog, keep="rid")
-        enc = prog.encode(rows)
-        df = pd.DataFrame({"c%d" % j: pd.array([v if ok else None for v, ok in zip(*enc[col])], dtype="Int32")
-                           for j, col in enumerate(prog.inputs)})
+        df = prog.frame(rows)
         con = duckdb.connect()
         con.register("t", df)
         con.execute("CREATE TABLE rows_t AS SELECT row_number() OVER () - 1 AS rid, * FROM t")
@@ -156,16 +154,18 @@ def run_target(target, T, program, scope, arg, rows, d):
                 known[i >> 6] |= np.uint64(1 << (i & 63))
             if y:
                 yes[i >> 6] |= np.uint64(1 << (i & 63))
-            val[i] = v if v is not None else 0
+            val[i] = v if v is not None and k else 0   # a held row's value may be past the lane
         save = to_sql.duckdb_sql(prog)
         asm_text = ""
     agree, held = score(T, prog, program, scope, arg, rows, yes, known, val)
-    if save is not None:
+    if write and save is not None:
         ext = {"rust": "rs", "duckdb": "sql"}[target]
         open(os.path.join(HERE, "asm", "%s.%s.%s" % (slug, target, ext)), "w").write(save)
-    if asm_text and target != "rust":
+    if write and asm_text and target != "rust":
         open(os.path.join(HERE, "asm", "%s.%s.s" % (slug, target)), "w").write(asm_text)
+    target_held = sum(1 for i in range(len(rows)) if not metal.bit(known, i))
     return {"program": program, "target": target, "rows": len(rows), "agree": agree, "held": held,
+            "target held": target_held, "planes": (yes, known, val), "prog": prog,
             "vector share": vector_share(target, asm_text) if asm_text else "", "ms": ms}
 
 
@@ -225,9 +225,7 @@ def speeds(times=50):
             r = subprocess.run(["node", os.path.join(HERE, "run.js"), w, os.path.join(d, "in.bin"), os.path.join(d, "o"), "5"],
                                capture_output=True, text=True, check=True)
             wasm_ms = json.loads(r.stdout)["ms"]
-            enc = prog.encode(rows)
-            df = pd.DataFrame({"c%d" % j: pd.array([v if ok else None for v, ok in zip(*enc[col])], dtype="Int32")
-                               for j, col in enumerate(prog.inputs)})
+            df = prog.frame(rows)
             con = duckdb.connect()
             con.register("t0", df)
             con.execute("CREATE TABLE t AS SELECT * FROM t0")

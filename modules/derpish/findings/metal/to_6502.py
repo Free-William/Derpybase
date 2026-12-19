@@ -130,6 +130,18 @@ class Asm6502:
                     self.op("CMP", self.at(args[1][1], i))   # carry = A >= value (unsigned)
                     self.op("ROL", m)
                 return m
+            if f in ("fits_add", "fits_sub"):         # bytes are 0-255: carry says the answer left the byte
+                m = ("zp", self.zp())
+                for i in range(7, -1, -1):
+                    self.lines.append("CLC" if f == "fits_add" else "SEC")
+                    self.op("LDA", self.at(args[0][1], i))
+                    self.op("ADC" if f == "fits_add" else "SBC", self.at(args[1][1], i))
+                    self.op("ROL", m)                     # add: carry = too big; sub: carry = no borrow (fits)
+                if f == "fits_add":
+                    self.op("LDA", m)
+                    self.lines.append("EOR #$FF")
+                    self.op("STA", m)
+                return m
             if f in ("cmp_eq", "member"):
                 pool = [args[1][1]] if f == "cmp_eq" else [("const", c) for c in args[1][1][1]]
                 out = None

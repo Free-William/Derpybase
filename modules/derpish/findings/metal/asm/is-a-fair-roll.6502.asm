@@ -1,4 +1,4 @@
-; Generated from DERPYBase Derpish rows by findings/metal/to_6502.py. Change the rows, not this.
+; Generated from Derpish rows by findings/metal/to_6502.py. Change the rows, not this.
 LDA #$00
 STA $FB
 LDA #$20

@@ -1737,6 +1737,43 @@ at,by,item,attr,value
 2026-12-18T19:01:01Z,claude/derpish-metal,fork:tongue-metal/todays-targets,label,"Will 18:55Z: aim at today's languages and chips. Languages as rows (backends.csv: c, rust); Rust, WebAssembly SIMD, ARM64 NEON + SVE2 (qemu) and DuckDB SQL all agree 60,000/60,000; 6502 kept as a teaching rung only"
 2026-12-18T19:01:01Z,claude/derpish-metal,fork:tongue-metal/todays-targets,depth,tried
 2026-12-18T19:01:01Z,claude/derpish-metal,fork:tongue-metal/todays-targets,evidence,branch:claude/derpish-metal
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store,ask,Where do pruned forks live as rows?
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store,where,branch:claude/pruned-forks
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store,area,process
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store,stakes,reversible
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store,status,open
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store/own-module,label,"Own module, one wide row per closed branch (modules/pruned)"
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store/own-module,depth,built
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store/own-module,evidence,branch:claude/pruned-forks
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store/forks-log,label,Items prune:<id> in the decision-forks log
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store/forks-log,depth,sketched
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store/forks-log,verdict,saved
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store/forks-log,revisit_if,Hunts need dated history per branch (who changed a verdict when) or seals
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store,chose,own-module
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store,why,"A pruning is a fork history made for us, but it needs realm, reason kind and then/now columns that the forks gate doesn't know; a wide row reads in one glance and feeds the map. Tries still go to the forks log."
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store,status,chosen
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store/own-module,verdict,chosen
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:g3-rowdiff,ask,How far to take diff-by-meaning for rows (pruning G3)?
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:g3-rowdiff,where,branch:claude/pruned-forks
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:g3-rowdiff,area,tools
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:g3-rowdiff,stakes,reversible
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:g3-rowdiff,status,open
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff/cli,label,"rowdiff.py: two files or two git revisions, by key"
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff/cli,depth,built
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff/cli,evidence,branch:claude/pruned-forks
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff/cli,result,"Re-sorted playbook.csv with one field edited: 90 changed lines in diff, 1 changed field in rowdiff"
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff/textconv,label,Level two: git textconv so git diff/log -p read rows by meaning
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff/textconv,depth,tried
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff/textconv,evidence,branch:claude/pruned-forks
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff/textconv,result,Same edit: git diff shows 1 changed line instead of 45+45
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff/ci-comment,label,Post a row diff as a PR comment in CI
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff/ci-comment,depth,named
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff/ci-comment,verdict,saved
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff/ci-comment,revisit_if,Reviewers keep reading rows PRs on GitHub's line view
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff,chose,textconv
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff,why,"Keeps the CLI and adds the git route; opt-in and local, so nothing changes for anyone who doesn't turn it on"
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff,status,chosen
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff/textconv,verdict,chosen
 2026-12-18T19:12:12Z,claude/derpish-bottom-up,fork:tongue-bottom-up,ask,"What if Derpish had started from machine code and built up? (Will 2026-12-18; targets: today's languages and chips, e.g. Snapdragon)"
 2026-12-18T19:12:12Z,claude/derpish-bottom-up,fork:tongue-bottom-up,where,branch:claude/derpish-bottom-up
 2026-12-18T19:12:12Z,claude/derpish-bottom-up,fork:tongue-bottom-up,stakes,reversible

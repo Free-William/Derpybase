@@ -1,7 +1,7 @@
 program,target,piles,rows a pile,agree,held,wrong
-count on time,c,400,10,400,260,0
-count on time,rust,400,10,400,260,0
-count on time,duckdb,400,10,400,260,0
+count on time,c,400,10,400,0,0
+count on time,rust,400,10,400,0,0
+count on time,duckdb,400,10,400,0,0
 add up members,c,400,10,400,165,0
 add up members,rust,400,10,400,165,0
 add up members,duckdb,400,10,400,165,0

@@ -71,9 +71,9 @@ try each,python,"{o: (lambda got: {'result': got, 'how it went': got if isinstan
 unsure as,python,"Held({2}, {1})",,
 your way,python,"Held('your way: %s' % {1}, 'cannot judge')",,
 in order of,python,"held_last({1}, {2})",,Python: held keys sort after every value in input order
-first of,python,{1}[0],,
-last of,python,{1}[-1],,
-newest of,python,"held_last({1}, {2})[-1]",,
+first of,python,"(({1})[0] if ({1}) else Held('nothing to take the first of'))",,Python: an empty list holds as the interpreter does (B35 diaries)
+last of,python,"(({1})[-1] if ({1}) else Held('nothing to take the last of'))",,Python: an empty list holds as the interpreter does
+newest of,python,"(held_last({1}, {2})[-1] if ({1}) else Held('nothing to take the newest of'))",,
 larger of,python,"max({1}, {2})",,
 larger of,sql,"MAX({1}, {2})",,
 both,python,(bool({1}) and bool({2})),,Python: a held side counts as no here (the interpreter keeps the hold)
@@ -82,7 +82,7 @@ any of,python,(bool({1}) or bool({2})),,Python: a held side counts as no here (t
 any of,sql,({1} OR {2}),,
 out of,python,"(Held('nothing on one side of out of', 'missing') if ({1}) is None or ({2}) is None else Held('out of nothing', 'cannot judge') if ({2}) == 0 else __import__('fractions').Fraction({1}) / __import__('fractions').Fraction({2}))",,Python: a missing side or a zero bottom holds as the interpreter does
 look up,python,{1}[{2}],,
-oldest of,python,"held_last({1}, {2})[0]",,
+oldest of,python,"(held_last({1}, {2})[0] if ({1}) else Held('nothing to take the oldest of'))",,
 count where,python,len([x for x in {1} if {2}(x)]),,
 any where,python,(len([x for x in {1} if {2}(x)]) >= 1),,"Python: held answers count as no, as keep does"
 every where,python,(len([x for x in {1} if {2}(x)]) == len({1})),,"Python: held answers count as no, as keep does"

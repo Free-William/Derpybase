@@ -349,6 +349,7 @@ OPS = {
     "every_where": lambda r, xs, p: len([x for x in xs if r.one(p, x)]) == len(xs),
     "share_where": lambda r, xs, p: Held("out of nothing", "cannot judge") if not xs else fractions.Fraction(len([x for x in xs if r.one(p, x)]), len(xs)),
     "average_of": lambda r, xs: divided_by(sum(xs), len(xs)),
+    "count_different": lambda r, xs: len(set(xs)),
     "count_by": lambda r, xs, p: {k: len(v) for k, v in _groups(xs, lambda x: r.one(p, x)).items()},
     "newest_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x))[-1] if xs else Held("nothing to take the newest of"),
     # trying things is a branch point said exactly: what is tried, on what, and what counts as how it went

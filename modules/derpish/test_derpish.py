@@ -677,6 +677,39 @@ def t20_packs_handshake_growth():
 def t21_compiles_to_python_and_sql():
     """Derpish written out as Python and SQL (compile.py, templates in rows/targets.csv) gives what the rows give."""
     import compile as cc
+    # R-DATEFMT-BB, EC and HW. Agreement alone misses errors in the shared helper.
+    dates = [
+        ("2024-02-29", "2024-02-29", None, "2024-02-29"),
+        ("02/29/2024", "2024-02-29", "2024-02-29", None),
+        ("2/9/2024", "2024-02-09", None, None),
+        ("02/29/24", "2024-02-29", None, None),
+        ("02/29/024", None, None, None),
+        ("01/01/0000", None, None, None),
+        ("01/01/0024", "0024-01-01", "0024-01-01", None),
+        ("0024-01-01", "0024-01-01", None, "0024-01-01"),
+        ("02/29/1900", None, None, None),
+        ("1900-02-29", None, None, None),
+        ("02/29/2000", "2000-02-29", "2000-02-29", None),
+        ("1/1/24", "2024-01-01", None, None),
+        ("01/01/00", "2000-01-01", None, None),
+        ("12/31/99", "2099-12-31", None, None),
+    ]
+    errors = []
+    for col, source in enumerate(("bluebonnet", "east calder", "heronwood"), 1):
+        scope = "healthcare/" + source + "/eligibility"
+        prog = "first covered day"
+        generated = cc.load_python(T, prog, scope)
+        for case in dates:
+            row = {"span_start": case[0]}
+            for engine, run in (("interpreter", lambda: lang.run(T, prog, scope, {"it": row})),
+                                ("python", lambda: generated(row))):
+                try:
+                    actual = run().isoformat()
+                except ValueError:
+                    actual = None
+                if actual != case[col]:
+                    errors.append((source, engine, case[0], case[col], actual))
+    ok(not errors, "eligibility dates follow each source format in both engines: %s" % errors)
     rets = list(csv.DictReader(open(os.path.join(HERE, "rows", "returns.csv"), newline="")))
     files = ["beach-day.jpg", "cat-on-keyboard.png", "notes-garden.txt", "receipt-hardware.pdf", "taxes-2025.xlsx", "README"]
     ec_lines = [r for f in sorted(glob.glob(os.path.join(INPUTS, "ec_claims_lines_*.csv"))) for r in csv.DictReader(open(f, newline=""))]

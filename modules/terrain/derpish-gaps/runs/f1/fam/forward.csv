@@ -1,0 +1,3469 @@
+model,node,reply
+codex,cb001,"keep(sellouts; saturday)
+in order of(#1; selloutTime)
+each(#2; loaf)
+without repeats(#3)
+first n of(#4; 3)"
+codex,cb002,"at least(bakedOfLoaf; 20)
+count where(days; #1)"
+codex,cb003,"as it was at(list; priceRise)
+not in(list; #1)
+not in(#1; list)
+missing: show changes in position"
+codex,cb004,"message(rider; receipt; ""text"")
+when(repairPickedUp; #1)"
+codex,cb005,"either(gift; payer; rider)
+message(#1; receipt; ""text"")"
+codex,cb006,"minus(take; cardFees)
+with(sale; ""net""; #1)
+each(sales; #2)
+group(#3; stall)
+add up each(#4; net)"
+codex,cb007,"divided by(totalCents; 5)
+rounded to(#1; 0)
+times(#2; 5)
+when(closing; #3)"
+codex,cb008,"do(printEnvelopes)
+do(dryInvitations)
+do both and wait(#1; #2)
+missing: ensure printing occurs during drying"
+codex,cb009,"not(joApprovedSample)
+held when(#1; wholeOrder; ""Await Jo's sample approval"")"
+codex,cb010,"as it was at(design; yesterday)
+when(sheSaysNo; restoreYesterdayDesign)
+missing: restore the saved design from #1"
+codex,cb011,"days after within(endDate; today; 42)
+keep(leases; #1)"
+codex,cb012,"keep(units; vacant)
+because(#1; ""book cleaners"")"
+codex,cb013,"more than(expectedArrival; funeralTime)
+with(order; ""at risk""; #1)
+each(orders; #2)
+missing: allow for uncertain delays"
+codex,cb014,"is(chapelTime; ticketTime)
+either(#1; ticketTime; chapelTime)"
+codex,cb015,"days from(today; friday)
+each(#1; oatMilkDemand)
+add up(#2)
+minus(#3; stock)
+larger of(0; #4)
+hand to(supplier; #5)"
+codex,cb016,"is empty(forecast)
+either(#1; lastFridaySales; forecast)"
+codex,cb017,"more than(redoCount; 1)
+keep(alterations; #1)"
+codex,cb018,"oldest of(fittings; date)
+field(#1; ""fitter"")
+each(alterations; #2)"
+codex,cb019,"is(experimentA; experimentB)
+not(#1)
+keep(possiblePairs; #2)
+missing: choose disjoint pairs"
+codex,cb020,"not(siblings)
+keep(possiblePairs; #1)
+missing: assign pairs allowing a solo child"
+codex,cb021,"is before(day; dueDate)
+keep(schoolDays; #1)
+last n of(#2; 3)
+first of(#3)
+remind(families; ""Books due""; #4)"
+codex,cb022,not in(families; renewedFamilies)
+codex,cb023,"group(teams; wins)
+in order of(#1; wins)
+each pile(#2; speakerPoints)
+missing: sort wins descending then speaker points descending within ties"
+codex,cb024,"smallest of(sideScores)
+minus(sideTotal; #1)
+each(sides; #2)"
+codex,cb025,"divided by(rollCm; 30)
+each(classes; #1)
+missing: round down to whole strips"
+codex,cb026,minus(rollCm; 100)
+codex,cb027,"as it was at(students; noon)
+is empty(formA)
+is empty(formB)
+both(#2; #3)
+keep(#1; #4)"
+codex,cb028,"as it was at(unresolved; lastCheck)
+not in(#1; unresolved)"
+codex,cb029,"more than(blocksMoved; 1)
+tell(drivers; movedStop)
+when(#1; #2)"
+codex,cb030,"do(continueRoute)
+when(dispatchConfirmsAddress; #1)"
+codex,cb031,"keep(fractions; missed)
+ask(me; #1)"
+codex,cb032,"last n of(answers; 4)
+count(#1)
+is(#2; 4)
+every where(#1; correct)
+both(#3; #4)
+until(#5; quiz)"
+codex,cb033,"in order of(boxes; expiry)
+each(#1; pack)"
+codex,cb034,"is(expiry; today)
+keep(boxes; #1)
+hand to(walkIns; #2)"
+codex,cb035,"is(source; ""interview"")
+keep(draftNumbers; #1)"
+codex,cb036,"unsure as(""guess""; amount)
+either(roughEstimate; #1; amount)
+each(draftNumbers; #2)"
+codex,cb037,"keep(volunteers; trained)
+keep(tonightShifts; empty)
+missing: match available volunteers to open shifts"
+codex,cb038,"next after(backups; lastAsked)
+ask(#1; coverShift)
+until(somebodyAgrees; #2)"
+codex,cb039,"without repeats(people)
+not in(#1; alreadyAsked)"
+codex,cb040,"group(visits; visitor)
+count where(#1; returnedWithinMonth)
+missing: compute a calendar month from each visit"
+codex,cb041,"unsure as(""cannot judge""; returnVisit)
+either(sharedPass; #1; returnVisit)"
+codex,cb042,"each(gifts; household)
+without repeats(#1)
+tell(household; ""Thank you"")
+each(#2; #3)"
+codex,cb043,"ask(family; ""May we put your name on the wall?"")"
+codex,cb044,"less than(dogWeight; homeLimit)
+keep(homeDogPairs; #1)
+missing: allocate each dog to one home"
+codex,cb045,"times(kilos; 2.20462262)
+with(card; ""pounds""; #1)
+with(fileRow; ""kilos""; kilos)"
+codex,cb046,"your way(saturdayCrewNotes; ""map washed-out sections"")"
+codex,cb047,"your way(routes; ""show old route beside detour"")"
+codex,cb048,"oldest of(waitlist; joinedAt)
+ask(#1; cancellation)"
+codex,cb049,"next after(waitlist; patient)
+ask(#1; cancellation)
+missing: wait fifteen minutes for a reply before offering to the next person"
+codex,cb050,"new row(""breakfast time""; now)
+when(dadEatsBreakfast; #1)"
+codex,cb051,"either(witnessed; eatingTime; """")"
+codex,cb052,"group(walks; day)
+add up each(#1; miles)"
+codex,cb053,"is(phoneDistance; watchDistance)
+not(#1)
+with(day; ""disagree""; #2)
+each(days; #3)"
+codex,cb054,group(overnightRecords; fellAsleepDate)
+codex,cb055,"unsure as(""guess""; sleepTime)"
+codex,cb056,"your way(tomorrowPrepNotes; preferredLanguage)
+message(patient; #1; preferredChannel)
+each(patients; #2)"
+codex,cb057,"is empty(preferredLanguage)
+ask(patient; ""Which language?"")
+then(#2; sendNotes)
+either(#1; #3; sendNotes)"
+codex,cb058,"as it was at(coverage; alarmTime)
+both(coversDeskA; coversDeskB)
+keep(#1; #2)"
+codex,cb059,as it was at(rota; alarmTime)
+codex,cb060,"is before(runDate; breakStart)
+keep(miles; #1)
+is before(breakEnd; runDate)
+keep(miles; #3)
+each(#2; duration)
+each(#4; duration)
+smallest of(#5)
+smallest of(#6)
+minus(#8; #7)"
+codex,cb061,"not(downhill)
+keep(runs; #1)"
+codex,cb062,"tell(healerA; ""Shield down"")
+tell(healerB; ""Shield down"")
+do both and wait(#1; #2)
+when(shieldDrops; #3)"
+codex,cb063,"either(stunned; reserve; healer)
+tell(#1; ""Shield down"")
+each(healers; #2)"
+codex,cb064,"then(saveBoard; giveHint)
+each(hints; #1)"
+codex,cb065,"as it was at(board; beforeHint)
+with(game; ""board""; #1)
+missing: apply rollback to board alone while keeping the spent coin"
+codex,cb066,"group(todayGames; player)
+missing: find a run of three wins anywhere in each player's results"
+codex,cb067,"not(bye)
+keep(games; #1)"
+codex,cb068,"your way(replay; ""show the last ten seconds from the other player's view"")"
+codex,cb069,"either(doorsClosing; slowSpeed; normalSpeed)
+with(replay; ""speed""; #1)"
+codex,cb070,"as it was at(presentPlayers; killTime)
+count(#1)
+divided by(loot; #2)
+missing: give each player an equal whole share"
+codex,cb071,"plus(bankCoins; leftoverCoins)
+with(guildBank; ""coins""; #1)"
+codex,cb072,"keep(runs; completed)
+in order of(#1; duration)
+first of(#2)
+field(#3; ""splits"")
+look up(#4; splitName)
+minus(splitTime; #5)
+each(splits; #6)"
+codex,cb073,"less than(newTime; oldTime)
+either(#1; newRecord; oldRecord)"
+codex,cb074,"keep(players; knowsRules)
+missing: seat each newcomer beside an experienced player"
+codex,cb075,"every nth(rounds; 2)
+next after(hosts; currentHost)
+each(#1; #2)"
+codex,cb076,"do(playAlto)
+hand to(me; singMelody)
+do both and wait(#1; #2)"
+codex,cb077,until(stopTapped; playTrickyBit)
+codex,cb078,"less than(minutes; 4)
+keep(danceTracks; #1)
+first n of(#2; 5)
+hand to(queue; #3)"
+codex,cb079,"is(artist; lastArtist)
+not(#1)
+keep(tracks; #2)
+missing: order the entire queue without adjacent repeats"
+codex,cb080,then(saveCopy; cleanVocals)
+codex,cb081,"as it was at(vocals; beforeCleanup)
+field(#1; ""breath before chorus"")
+with(vocals; ""breath before chorus""; #2)"
+codex,cb082,"minus(entranceBar; 2)
+is(bar; #1)
+when(#2; startClick)"
+codex,cb083,when(bassJoins; fadeOutClick)
+codex,cb084,"minus(ticketMoney; openerFee)
+then(payOpener; divideRemainder)"
+codex,cb085,either(scannerOffline; doorTally; scannerTally)
+codex,cb086,"is one of(today; weekdays)
+both(#1; dinnerFinished)
+remind(me; ""Practice""; today)
+when(#2; #3)"
+codex,cb087,"at least(minutesPlayedToday; 20)
+not(#1)
+when(#2; practiceReminder)"
+codex,cb088,"your way(recordings; ""find likely same-show matches"")
+unsure as(""worked out""; #1)"
+codex,cb089,"field(match; ""evidence"")
+tell(me; #1)
+missing: infer label versus audio if evidence was not recorded"
+codex,cb090,next after(binRota; lastPerson)
+codex,cb091,"with(rota; theirTurn; me)
+with(#1; myTurn; them)
+either(away; #2; rota)"
+codex,cb092,"every nth(days; 3)
+is one of(today; #1)
+both(#2; sunrise)
+when(#3; waterRaisedBeds)"
+codex,cb093,"at least(overnightRainInches; 0.5)
+not(#1)
+both(cycleDue; #2)
+when(#3; waterBeds)"
+codex,cb094,"every(originalInterval; scheduledCycle)
+missing: anchor future cycles to the original start"
+codex,cb095,"is before(takenAt; schoolStart)
+keep(photos; #1)"
+codex,cb096,not in(photos; kidsDoNotShare)
+codex,cb097,"times(quantity; 10)
+divided by(#1; 6)
+each(ingredients; #2)"
+codex,cb098,"rounded to(eggs; 0)
+less than(#1; eggs)
+plus(#1; 1)
+either(#2; #3; #1)
+with(recipe; ""eggs""; #4)"
+codex,cb099,"day before(rentRise)
+as it was at(heatingBill; #1)
+minus(currentHeatingBill; #2)"
+codex,cb100,"minus(thisYear; 1)
+is(year; #1)
+is one of(month; comparisonMonths)
+both(#2; #3)
+keep(bills; #4)
+minus(currentTotal; priorYearTotal)"
+codex,cb101,"not(catCameIn)
+both(dusk; #1)
+tell(me; ""Cat still out"")
+when(#2; #3)"
+codex,cb102,"ask(neighbour; checkCat)
+missing: trigger after ten minutes without my answer"
+codex,cb103,"in order of(boards; length)
+first of(#1)
+field(#2; ""length"")
+at least(#3; shelfLength)
+keep(shelves; #4)
+missing: find combinations fitting together"
+codex,cb104,"times(cutCount; 3)
+minus(boardMm; #1)"
+codex,cg001,"count by(lastSaturdayTillReceipts; pickupSlot)
+times(slotCount; -1)
+in order of(#1; #2)
+first n of(#3; 3)"
+codex,cg002,"in order of(tiedSlots; startTime)
+because(#1; ""plan Jo's shift"")"
+codex,cg003,"hand to(Jo; countBoxedOrders)
+hand to(me; checkTill)
+do both and wait(#1; #2)"
+codex,cg004,"look up(archives; quoteId)
+with(quote; ""archive""; #1)
+unsure as(""guess""; date)
+either(doubtful; #3; date)
+with(#2; ""date""; #4)
+each(quotations; #5)"
+codex,cg005,"hand to(pupils; compareQuotes)
+tell(pupils; myNotes)
+then(#1; #2)
+because(#3; ""let pupils form their own views"")"
+codex,cg006,"hand to(Mo; freezerCount)
+do both and wait(#1; otherStockCount)
+when(thursdayDeliveryArrives; #2)"
+codex,cg007,"then(freezerCount; initialSheet)
+hand to(shiftLead; #1)
+then(#2; fileSheet)
+when(moAway; #3)"
+codex,cg008,"in order of(therapistExercises; demonstrationOrder)
+your way(#1; ""make a card"")"
+codex,cg009,"with(card; ""gentle clarification""; """")
+remind(me; ""Ask therapist what gentle means""; tuesdayVisit)"
+codex,cg010,"at least(capacity; 6)
+not(teamsRequired)
+both(#1; #2)
+keep(ownedGames; #3)
+in order of(#4; duration)
+first n of(#5; 2)"
+codex,cg011,"keep(games; teamGame)
+ask(newcomer; #1)
+when(seventhArrives; #2)"
+codex,cg012,"with(savedLists; ""six players""; sixPlayerList)
+look up(#1; ""six players"")
+when(someoneLeaves; showSavedList)"
+codex,cg013,"your way(score; ""mark alto breaths during the tenors' sustained last note"")"
+codex,cg014,"with(mark; ""source""; ""my suggestion"")
+each(breathMarks; #1)"
+codex,cg015,"then(repairWalls; paint)
+by(#1; endOfSecondEvening)
+your way(#2; ""make a move-out list"")"
+codex,cg016,"with(photos; ""approval""; landlordApproval)
+either(patchesAccepted; #1; paint)"
+codex,cg017,"your way(damagedJackets; ""draft a note offering regulars first pick before online listing"")"
+codex,cg018,"by(regularsChoice; ""Friday noon"")
+held when(torn; shelfPrice; ""torn jacket needs a price"")
+each(jackets; #2)"
+codex,cg019,"look up(labBook; readingId)
+rounded to(#1; 0)
+is(recordedGrams; #2)
+is(#1; recordedGrams)
+not(#4)
+both(#3; #5)
+keep(readings; #6)"
+codex,cg020,"with(savedTables; ""original""; table)
+is(raw; recorded)
+not(#2)
+with(reading; ""changed""; #3)
+each(table; #4)"
+codex,cg021,"first n of(shifts; 2)
+hand to(mentor; #1)
+each(newWalkers; #2)
+missing: select an available mentor for each walker"
+codex,cg022,"hand to(coordinator; approveReplacement)
+by(#1; walkStart)
+when(mentorCancels; #2)"
+codex,cg023,"days after(visitDate; -2)
+remind(patient; ""Please bring your referral""; #1)
+each(patients; #2)
+missing: guarantee delivery on that date"
+codex,cg024,"message(patient; reminder; ""text"")
+with(callListEntry; ""patient""; patient)
+when(retryBounced; addToCallList)
+then(#1; #3)
+when(initialTextBounced; #4)"
+codex,cg025,"not in(myCallList; anaCallList)
+without repeats(#1)"
+codex,cg026,"do both and wait(creak; shakeBridge)
+when(playerStepsOnBridge; #1)
+missing: stop shaking precisely when the sound ends"
+codex,cg027,"not(hasCart)
+both(returnTrip; #1)
+either(#2; quiet; creak)"
+codex,cg028,"then(clapRhythm; playRhythm)
+then(#1; #1)
+each(bars; #2)
+hand to(Eli; #3)
+your way(#4; ""make a practice card"")"
+codex,cg029,"with(card; ""tempo""; ""60 beats per minute"")
+because(#1; ""Dad can set the metronome"")"
+codex,cg030,"times(waterBill; nightsStayed)
+add up(nightsByPerson)
+divided by(#1; #2)
+rounded to(#3; 2)
+each(residents; #4)"
+codex,cg031,"field(billEmailedYesterday; ""my share"")
+minus(#1; mayShare)"
+codex,cg032,"either(substitution; askCoupleForApproval; roses)
+your way(#1; ""draft a wedding quote"")"
+codex,cg033,"days after(today; 10)
+with(quote; ""price valid through""; #1)
+unsure as(""guess""; peonyCost)
+with(#2; ""peonies""; #3)"
+codex,cg034,"keep(thisTermCheckouts; mystery)
+count by(#1; book)
+times(borrowCount; -1)
+in order of(#2; #3)
+first n of(#4; 5)"
+codex,cg035,"is(pupil; previousPupil)
+not(#1)
+not(renewal)
+any of(#2; #3)
+count where(checkouts; #4)"
+codex,cg036,"hand to(tuesdayCrew; northBeds)
+hand to(tuesdayCrew; waterNorthBeds)
+when(mulchDown; #2)"
+codex,cg037,"then(checkSoil; decideWatering)
+hand to(crew; #1)
+both(rainedOvernight; noon)
+when(#3; #2)"
+codex,cg038,"new row(""start""; now)
+with(#1; ""glasses""; wearingGlasses)
+when(whistleStarts; #2)"
+codex,cg039,"unsure as(""guess""; time)
+either(halfRemembered; #1; time)
+each(entries; #2)"
+codex,cg040,"in order of(hints; revealingness)
+last of(#1)
+is(hint; #2)
+not(solverAsked)
+both(#3; #4)
+held when(#5; hint; ""wait for solver"")
+each(#1; #6)"
+codex,cg041,"as it was at(hints; yesterday)
+first of(#1)
+first of(hints)
+your way(#3; ""identify word replaced against yesterday's hint"")
+tell(me; #4)
+with(hints; ""first""; #2)"
+codex,cg042,"your way(score; ""map count-in before bass entry and mark fill overlap with first chord"")"
+codex,cg043,"your way(rehearsalTape; ""estimate tempo"")
+unsure as(""worked out""; #1)
+either(linChecked; checkedTempo; #2)"
+codex,cg044,"next after(people; currentPerson)
+with(rotatedWheel; ""bins""; me)
+every(""Sunday""; #2)
+missing: apply rotation to the remaining chores"
+codex,cg045,"both(firstAgrees; secondAgrees)
+days after(today; 7)
+when(nextWeekStarts; restoreTurns)
+then(swapTurns; #3)
+when(#1; #4)"
+codex,cg046,"with(job; ""name""; newAssignee)
+each(swappedJobs; #1)
+because(#2; ""Granddad knows whom to remind"")"
+codex,cg047,"in order of(repairs; promisedPickup)
+at least(hoursUntilPickup; 0)
+more than(hoursUntilPickup; 2)
+not(#3)
+both(#2; #4)
+with(repair; ""due soon""; #5)
+each(#1; #6)
+missing: derive hours until pickup from timestamps"
+codex,cg048,"look up(mechanics; bikeId)
+tell(#1; part)
+when(partArrives; #2)"
+codex,cg049,"with(fitting; ""minutes""; 10)
+each(soloists; #1)
+do both and wait(#2; chorusRehearsal)
+missing: fit all appointments inside rehearsal"
+codex,cg050,"either(beaBusOnTime; Bea; Max)
+with(schedule; ""opener""; #1)"
+codex,cg051,"your way(firstTimeDonors; ""draft a thank-you mentioning the ramp their gifts will fund"")"
+codex,cg052,"with(note; ""sender""; director)
+message(donors; #1; mail)
+when(financeConfirmsGifts; #2)"
+codex,cg053,"unsure as(""guess""; minutes)
+either(markedGuess; #1; minutes)
+new row(""nap minutes""; #2)
+each(naps; #3)"
+codex,cg054,"either(sleptThrough; """"; wakeCause)
+with(entry; ""what woke me""; #1)"
+codex,cg055,"in order of(players; rating)
+not(siblings)
+keep(roundOnePairings; #2)
+is empty(#3)
+either(#4; roundOnePairings; #3)
+missing: find a complete rating-based draw with the sibling rule relaxed only if necessary"
+codex,cg056,"with(savedDraws; ""before late entries""; draw)
+then(saveDraw; acceptLateEntries)
+missing: undo reshuffle from saved draw"
+codex,cg057,"your way(theme; ""cut to twelve seconds"")
+hand to(host; startSpeaking)
+when(finalChordStarts; #2)"
+codex,cg058,"with(mixes; ""fallback""; longMix)
+either(spokenIntro; shortMix; longMix)"
+codex,cg059,"your way(granCard; ""transcribe quantities and bowl count"")
+times(quantity; 6)
+divided by(#2; originalBowls)
+each(ingredients; #3)"
+codex,cg060,"rounded to(onions; 0)
+unsure as(""cannot judge""; ""a knob of butter"")
+tell(me; ""Ask Gran about a knob of butter"")"
+codex,cg061,"keep(cartons; dented)
+hand to(Mei; #1)
+when(deliveryScanFinished; #2)"
+codex,cg062,"not(meiSigned)
+held when(#1; carton; ""keep off sales floor"")
+is(releaseDate; today)
+both(meiReleased; #3)
+keep(cartons; #4)"
+codex,cg063,"out of(numerator; denominator)
+tell(me; #1)
+divided by(numerator; denominator)
+then(#2; #3)
+rounded to(#3; finalPlaces)"
+codex,cg064,"hand to(me; anotherProblem)
+then(#1; #1)
+then(#2; showWorking)"
+codex,cg065,"in order of(crewWeighInSlips; weight)
+last n of(#1; 3)
+your way(#2; ""mark these bags on the map"")"
+codex,cg066,"rounded to(kilos; 0)
+each(rawList; #1)
+with(poster; ""weights""; #2)
+with(archive; nextYear; rawList)"
+codex,cg067,"your way(brother; ""draft a note asking him to cover lunch while I take Mum to her appointment"")"
+codex,cg068,"your way(Jo; ""draft a separate lunch cover request without Mum's appointment details"")
+when(brotherBusy; #1)"
+codex,cg069,"earlier of(sunrise; dismissalTime)
+your way(#1; ""write a spell fading at this time or sunrise if never dismissed"")"
+codex,cg070,"with(spell; ""range""; ""six squares"")
+because(#1; ""referee can judge on map"")"
+codex,cg071,"keep(keys; buzzAfterTuning)
+is(timesHeard; 1)
+unsure as(""cannot judge""; buzz)
+either(#2; #3; buzz)
+each(#1; #4)"
+codex,cg072,"hand to(Sam; retestKeys)
+hand to(me; listenFromBackRow)
+do both and wait(#1; #2)"
+codex,cg073,"your way(shedLabels; ""make a paint list with hallway first"")"
+codex,cg074,"is(colour; ""warm white"")
+is empty(code)
+both(#1; #2)
+unsure as(""missing""; colour)
+either(#3; #4; colour)
+when(#3; bringChipReminder)"
+codex,cg075,"then(weighBeans; fillHopper)
+hand to(firstBarista; #1)
+your way(#2; ""make opening checklist"")"
+codex,cg076,"with(checklist; ""units""; ""grams"")
+with(#1; ""second weighing in grams""; """")
+either(scaleFlickers; #2; #1)"
+codex,cg077,"your way(matchReport; ""cut to 200 words and mark captain quotations"")"
+codex,cg078,"tell(reporter; cuts)
+ask(coach; ""Approve your quote?"")
+then(#1; #2)"
+codex,cg079,"ask(learner; ""Which passage?"")
+your way(chosenPassage; ""make a ten-minute reading warm-up"")
+then(#1; #2)"
+codex,cg080,"ask(learner; ""Try the word once more"")
+then(#1; readWordAloud)
+when(stalled; #2)"
+codex,cg081,"your way(Lee; ""draft a message asking if he wants company during tomorrow's infusion"")"
+codex,cg082,"tell(Lee; ""I'll stay twenty minutes unless you ask me to leave sooner"")"
+codex,cg083,"in order of(runs; score)
+last n of(#1; 2)
+add up each(bestTwoByPlayer; score)
+in order of(#3; descendingTotal)
+unsure as(""readings""; reportedScore)
+either(hearsay; #5; score)
+missing: build each player's best-two group and confirm how to combine the runs"
+codex,cg084,"by(disputeScore; friday)
+hand to(referee; approveCorrections)"
+codex,cg085,"your way(score; ""mark my entrance after the flute solo and circle the bar where our melodies overlap"")"
+codex,cg086,"your way(score; ""pencil in conductor's new fingering so I can erase it after rehearsal"")"
+codex,cg087,"your way(biscuitRecipe; ""write with Celsius oven temperatures and cooling before icing"")"
+codex,cg088,"with(recipe; ""doneness""; ""until golden"")
+ask(granddaughter; ""What colour do you see?"")
+when(firstBatch; #2)"
+codex,cg089,"times(revisionHours; hourlyRate)
+plus(flatFirstSketchFee; #1)
+your way(#2; ""draft itemized invoice"")"
+codex,cg090,"days after(acceptanceDate; 30)
+with(invoice; ""date""; acceptanceDate)
+with(#2; ""due""; #1)
+when(clientAcceptsCover; #3)"
+codex,cg091,"group(pupils; coach)
+hand to(assignedAdult; countGroup)
+by(#2; departure)
+each pile(#1; #3)
+missing: select an adult for each group"
+codex,cg092,"less than(counted; expected)
+hand to(sameAdult; recount)
+then(#2; callOffice)
+when(#1; #3)"
+codex,cg093,"group(doorSheets; show)
+add up each(#1; ticketIncome)
+look up(#2; thisWinter)
+look up(#2; lastWinter)
+minus(#3; #4)"
+codex,cg094,"rounded to(increasePounds; 0)
+unsure as(""worked out""; #1)
+either(refundsCleared; #1; #2)"
+codex,cg095,"your way(venue; ""draft a call script asking the width of its accessible entrance in centimetres"")"
+codex,cg096,"ask(buildingManager; ""Please measure the entrance width"")
+when(frontDeskGuesses; #1)
+your way(#2; ""add to call script"")"
+codex,cg097,"hand to(volunteer; explainOneRound)
+hand to(newcomers; play)
+then(#1; #2)
+with(teachingTable; ""plan""; #3)"
+codex,cg098,"held when(beforeEight; seat; ""reserved for late arrivals"")
+ask(waitingList; seat)
+both(eight; seatEmpty)
+when(#3; #2)"
+codex,cg099,"keep(labelTrackSheet; cleanEdit)
+in order of(#1; duration)
+first n of(#2; 3)"
+codex,cg100,"is(lengthA; lengthB)
+ask(presenter; ""Which edit and why?"")
+new row(""reason""; answer)
+with(#3; ""for""; tomorrowProducer)
+then(#2; #4)
+when(#1; #5)"
+codex,cg101,"next after(people; lastFirst)
+with(laundryRota; ""first""; #1)
+every(""week""; #2)
+when(cheapRateStarts; startLaundry)"
+codex,cg102,"hand to(samePerson; retryWash)
+by(#1; nextSlotStart)
+when(firstWashFailed; #2)"
+codex,cg103,"group(sundayTallyCards; flavour)
+add up each(#1; jarsSold)
+times(jars; -1)
+in order of(#2; #3)
+first n of(#4; 5)"
+codex,cg104,"look up(lastWeekRanks; flavour)
+less than(rank; #1)
+unsure as(""readings""; rank)
+either(smudged; #3; rank)
+new row(""rank""; #4)
+with(#5; ""moved up""; #2)
+each(flavours; #6)"
+chatgpt-family via codex exec gpt-6.2-astra,cb001,"is(weekday; ""Saturday"")
+keep(loaf day records; #1)
+keep(#2; sold out)
+in order of(#3; sellout time)
+each(#4; loaf)
+without repeats(#5)
+first n of(#6; 3)"
+chatgpt-family via codex exec gpt-6.2-astra,cb002,"at least(quantity baked; 20)
+keep(loaf day records; #1)"
+chatgpt-family via codex exec gpt-6.2-astra,cb003,"as it was at(list history; just before price increase)
+your way(current list; ""show which loaves entered, left or changed position compared with the earlier list"")
+new row(""before""; #1)
+with(#3; ""after""; current list)
+your way(#4; ""show the changes in membership and position"")"
+chatgpt-family via codex exec gpt-6.2-astra,cb004,"field(repair; ""rider"")
+field(repair; ""receipt"")
+message(#1; #2; ""text"")
+when(repair pickup; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,cb005,"field(repair; ""payer"")
+field(repair; ""rider"")
+either(gift; #1; #2)
+message(#3; receipt; ""text"")"
+chatgpt-family via codex exec gpt-6.2-astra,cb006,"minus(take; card fees)
+with(sale; ""net""; #1)
+each(sales; #2)
+group(#3; stall)
+add up each(#4; net)"
+chatgpt-family via codex exec gpt-6.2-astra,cb007,"total of(unrounded amounts)
+divided by(#1; 5)
+rounded to(#2; 0)
+times(#3; 5)
+when(closing; #4)"
+chatgpt-family via codex exec gpt-6.2-astra,cb008,"do(print envelopes)
+do(dry invitations)
+do both and wait(#1; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cb009,"not(Jo signed off on sample)
+held when(#1; whole order; ""awaiting Jo's sample approval"")"
+chatgpt-family via codex exec gpt-6.2-astra,cb010,"as it was at(design history; yesterday)
+with(order; ""design""; #1)
+when(Jo declines; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cb011,"days after within(lease end; today; 42)
+keep(leases; #1)"
+chatgpt-family via codex exec gpt-6.2-astra,cb012,"is(unit status; ""empty"")
+keep(units; #1)
+new row(""empty units""; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cb013,"is before(funeral time; latest plausible arrival)
+with(order; ""might miss funeral""; #1)
+each(orders; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cb014,"is(chapel time; ticket time)
+either(#1; ticket time; chapel time)"
+chatgpt-family via codex exec gpt-6.2-astra,cb015,"minus(expected oat milk use through Friday; usable oat milk on hand)
+larger of(0; #1)
+new row(""oat milk quantity""; #2)
+hand to(ordering service; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,cb016,"is empty(forecast)
+either(#1; last Friday's sales; forecast)"
+chatgpt-family via codex exec gpt-6.2-astra,cb017,"count by(redo events; alteration)
+more than(redo count; 1)
+keep(#1; #2)
+keys of(#3)"
+chatgpt-family via codex exec gpt-6.2-astra,cb018,"oldest of(fittings; fitting time)
+field(#1; ""fitter"")
+with(alteration; ""original fitter""; #2)
+each(alterations; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,cb019,"is(first experiment; second experiment)
+not(#1)
+keep(candidate pairs; #2)
+missing: Choose pairs from these candidates so each kid has at most one partner."
+chatgpt-family via codex exec gpt-6.2-astra,cb020,"not(are siblings)
+keep(candidate pairs; #1)
+missing: Assign disjoint pairs while allowing an unmatched kid to work alone."
+chatgpt-family via codex exec gpt-6.2-astra,cb021,"is before(school day; due date)
+keep(school calendar days; #1)
+in order of(#2; date)
+last n of(#3; 3)
+first of(#4)
+remind(family; ""books are due""; #5)
+each(book loans; #6)"
+chatgpt-family via codex exec gpt-6.2-astra,cb022,"not(already renewed)
+keep(reminder recipients; #1)"
+chatgpt-family via codex exec gpt-6.2-astra,cb023,"in order of(teams; ""wins descending, then speaker points descending"")"
+chatgpt-family via codex exec gpt-6.2-astra,cb024,"in order of(side scores; score)
+count(#1)
+minus(#2; 1)
+last n of(#1; #3)
+each(sides; #4)"
+chatgpt-family via codex exec gpt-6.2-astra,cb025,"divided by(roll length in centimetres; 30)
+rounded to(#1; 0)
+more than(#2; #1)
+minus(#2; 1)
+either(#3; #4; #2)
+each(classes; #5)"
+chatgpt-family via codex exec gpt-6.2-astra,cb026,"minus(roll length in centimetres; 100)
+larger of(0; #1)"
+chatgpt-family via codex exec gpt-6.2-astra,cb027,"as it was at(form records; noon)
+is empty(first form)
+is empty(second form)
+both(#2; #3)
+keep(#1; #4)
+each(#5; student)"
+chatgpt-family via codex exec gpt-6.2-astra,cb028,"as it was at(outstanding list history; last check)
+not in(#1; current outstanding list)"
+chatgpt-family via codex exec gpt-6.2-astra,cb029,"more than(move distance in blocks; 1)
+tell(affected drivers; new stop location)
+when(stop moves; #2)
+keep(stop moves; #1)
+each(#4; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cb030,when(dispatch confirms new address; do next step)
+chatgpt-family via codex exec gpt-6.2-astra,cb031,"keep(fraction questions; answered incorrectly)
+ask(me; fraction question)
+each(#1; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cb032,"last n of(answers; 4)
+count(#1)
+is(#2; 4)
+every where(#1; correct)
+both(#3; #4)
+until(#5; ask next question)"
+chatgpt-family via codex exec gpt-6.2-astra,cb033,"in order of(boxes; expiration date)
+do(pack box)
+each(#1; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cb034,"is(date on item; today)
+keep(items; #1)
+do(set aside item for walk-ins)
+each(#2; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,cb035,"is(source type; ""interview"")
+keep(draft numbers; #1)"
+chatgpt-family via codex exec gpt-6.2-astra,cb036,"unsure as(""guess""; estimate)
+with(entry; ""amount""; #1)
+either(is rough estimate; #2; entry)
+each(entries; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,cb037,"keep(tonight's shifts; empty)
+keep(volunteers; trained)
+missing: Assign available trained volunteers to the empty shifts without double-booking them."
+chatgpt-family via codex exec gpt-6.2-astra,cb038,"ask(next backup; ""Can you cover the shift?"")
+until(somebody agrees; #1)"
+chatgpt-family via codex exec gpt-6.2-astra,cb039,"without repeats(candidates)
+not in(#1; people already asked)"
+chatgpt-family via codex exec gpt-6.2-astra,cb040,"missing: Determine each visitor's return deadline one calendar month after their earlier visit.
+days after within(return date; earlier visit date; days allowed)
+keep(visits; #1)
+each(#2; visitor)
+count different(#3)"
+chatgpt-family via codex exec gpt-6.2-astra,cb041,"unsure as(""cannot judge""; ""shared pass"")
+either(pass was shared; #1; visit classification)"
+chatgpt-family via codex exec gpt-6.2-astra,cb042,"each(gifts; household)
+without repeats(#1)
+tell(household; ""Thank you for your gift."")
+each(#2; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,cb043,"ask(family; ""Would you like your name on the wall?"")
+when(family agrees; display family name)"
+chatgpt-family via codex exec gpt-6.2-astra,cb044,"less than(dog weight; home weight limit)
+keep(foster homes; #1)
+with(dog; ""eligible homes""; #2)
+each(dogs; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,cb045,"times(weight in kilograms; 2.20462262185)
+with(card; ""weight in pounds""; #1)
+with(file record; ""weight in kilograms""; weight in kilograms)"
+chatgpt-family via codex exec gpt-6.2-astra,cb046,"your way(Saturday's crew notes; ""draw a map marking each section the crew reported washed out"")"
+chatgpt-family via codex exec gpt-6.2-astra,cb047,"your way(route records; ""draw the old route beside the detour using the same scale"")"
+chatgpt-family via codex exec gpt-6.2-astra,cb048,"oldest of(waiting patients; waiting since)
+ask(#1; cancellation offer)"
+chatgpt-family via codex exec gpt-6.2-astra,cb049,missing: Wait up to fifteen minutes for the patient's response before offering the cancellation to the next patient.
+chatgpt-family via codex exec gpt-6.2-astra,cb050,"new row(""date""; observation date)
+with(#1; ""breakfast eaten at""; observed eating time)
+each(breakfast observations; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cb051,"either(anyone saw him eat; observed eating time; """")"
+chatgpt-family via codex exec gpt-6.2-astra,cb052,"group(walking records; day)
+add up each(#1; distance in miles)"
+chatgpt-family via codex exec gpt-6.2-astra,cb053,"is(phone distance; watch distance)
+not(#1)
+with(day; ""devices disagree""; #2)
+each(days; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,cb054,"field(sleep onset; ""date"")
+group(overnight records; #1)"
+chatgpt-family via codex exec gpt-6.2-astra,cb055,"unsure as(""guess""; approximate sleep onset)
+either(onset only roughly known; #1; recorded sleep onset)"
+chatgpt-family via codex exec gpt-6.2-astra,cb056,"your way(tomorrow's prep notes; ""translate into the patient's preferred language"")
+tell(patient; #1)
+each(tomorrow's patients; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cb057,"is empty(preferred language)
+ask(patient; ""Which language do you prefer?"")
+then(#2; send notes in chosen language)
+either(#1; #3; send notes in preferred language)"
+chatgpt-family via codex exec gpt-6.2-astra,cb058,"as it was at(desk coverage; alarm time)
+both(covering first desk; covering second desk)
+keep(#1; #2)
+each(#3; person)"
+chatgpt-family via codex exec gpt-6.2-astra,cb059,as it was at(rota revision history; alarm time)
+chatgpt-family via codex exec gpt-6.2-astra,cb060,"is before(run time; break start)
+is before(break end; run time)
+keep(mile runs; #1)
+keep(mile runs; #2)
+each(#3; mile duration)
+each(#4; mile duration)
+smallest of(#5)
+smallest of(#6)
+new row(""before""; #7)
+with(#9; ""after""; #8)"
+chatgpt-family via codex exec gpt-6.2-astra,cb061,"not(downhill)
+keep(runs; #1)"
+chatgpt-family via codex exec gpt-6.2-astra,cb062,"message(healer; ""shield down""; ""ping"")
+each(both healers; #1)
+when(shield drops; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cb063,"either(healer stunned; reserve; healer)
+message(#1; ""shield down""; ""ping"")
+each(healers; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cb064,"then(save board; give hint)
+each(hint requests; #1)"
+chatgpt-family via codex exec gpt-6.2-astra,cb065,"with(current game; ""board""; saved board before hint)
+when(undo hint requested; #1)"
+chatgpt-family via codex exec gpt-6.2-astra,cb066,"is(game date; today)
+keep(player games; #1)
+in order of(#2; game time)
+last n of(games through current game; 3)
+count(#4)
+is(#5; 3)
+every where(#4; won)
+both(#6; #7)
+any where(#3; #8)
+keep(players; #9)"
+chatgpt-family via codex exec gpt-6.2-astra,cb067,"not(is bye)
+keep(chronological games; #1)"
+chatgpt-family via codex exec gpt-6.2-astra,cb068,missing: Play the last ten seconds of the replay from the other player's viewpoint.
+chatgpt-family via codex exec gpt-6.2-astra,cb069,"either(doors are closing; reduced playback speed; normal playback speed)
+with(replay frame; ""playback speed""; #1)
+each(replay frames; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cb070,"as it was at(player presence; kill time)
+keep(#1; present)
+count by(#2; player)
+share out(loot units; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,cb071,"times(equal whole coin share; player count)
+minus(total coins; #1)
+plus(guild bank coins; #2)
+with(guild bank; ""coins""; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,cb072,"keep(runs; completed)
+oldest of(#1; elapsed time)
+look up(record splits; split name)
+minus(current split time; #3)
+with(split; ""difference""; #4)
+each(current splits; #5)"
+chatgpt-family via codex exec gpt-6.2-astra,cb073,"less than(new time; record time)
+either(#1; new run; old record)"
+chatgpt-family via codex exec gpt-6.2-astra,cb074,missing: Assign seats so each newcomer sits beside someone who knows the rules.
+chatgpt-family via codex exec gpt-6.2-astra,cb075,"every nth(rounds; 2)
+next after(host order; current host)
+with(round; ""host""; #2)
+each(#1; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,cb076,"do(play alto part)
+do(sing melody)
+do both and wait(#1; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cb077,until(stop tap; play tricky passage)
+chatgpt-family via codex exec gpt-6.2-astra,cb078,"both(is dance track; under four minutes)
+keep(tracks; #1)
+first n of(#2; 5)
+each(#3; queue track)"
+chatgpt-family via codex exec gpt-6.2-astra,cb079,"is(track artist; previous artist)
+not(#1)
+keep(next track candidates; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cb080,then(save vocal copy; clean up vocals)
+chatgpt-family via codex exec gpt-6.2-astra,cb081,missing: Restore only the breath before the chorus from the saved vocals.
+chatgpt-family via codex exec gpt-6.2-astra,cb082,"minus(entrance bar; 2)
+is(current bar; #1)
+when(#2; start click)"
+chatgpt-family via codex exec gpt-6.2-astra,cb083,when(bass joins; fade out click)
+chatgpt-family via codex exec gpt-6.2-astra,cb084,"minus(ticket money; opener fee)
+then(pay opener; divide remaining ticket money)"
+chatgpt-family via codex exec gpt-6.2-astra,cb085,either(scanner went offline; door tally; scanner tally)
+chatgpt-family via codex exec gpt-6.2-astra,cb086,"is one of(dinner day; weekdays)
+keep(dinner completions; #1)
+tell(me; ""Time to practise."")
+when(weekday dinner ends; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,cb087,"at least(minutes played today; 20)
+not(#1)
+keep(practice reminder occasions; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cb088,"your way(recordings; ""group likely recordings of the same show and identify the evidence for each match"")
+unsure as(""guess""; #1)"
+chatgpt-family via codex exec gpt-6.2-astra,cb089,"field(match evidence; ""source"")
+tell(me; #1)"
+chatgpt-family via codex exec gpt-6.2-astra,cb090,"as it was at(bin rota; today)
+field(#1; ""assigned person"")"
+chatgpt-family via codex exec gpt-6.2-astra,cb091,"with(their turn; ""assigned person""; me)
+with(my turn; ""assigned person""; original assignee)
+do both and wait(#1; #2)
+when(original assignee away; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,cb092,"every nth(sunrises from schedule start; 3)
+each(#1; water raised beds)"
+chatgpt-family via codex exec gpt-6.2-astra,cb093,"at least(overnight rain in inches; 0.5)
+not(#1)
+keep(scheduled watering cycles; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cb094,"every nth(sunrises from original start; 3)
+keep(#1; cycle goes ahead)"
+chatgpt-family via codex exec gpt-6.2-astra,cb095,"is before(photo date; kids' school start date)
+keep(photos; #1)"
+chatgpt-family via codex exec gpt-6.2-astra,cb096,not in(visible items; items the kids asked me not to share)
+chatgpt-family via codex exec gpt-6.2-astra,cb097,"divided by(10; 6)
+times(ingredient quantity; #1)
+with(ingredient; ""quantity""; #2)
+each(recipe ingredients; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,cb098,"rounded to(exact quantity; 0)
+less than(#1; exact quantity)
+plus(#1; 1)
+either(#2; #3; #1)
+is(ingredient; ""eggs"")
+either(#5; #4; exact quantity)"
+chatgpt-family via codex exec gpt-6.2-astra,cb099,minus(current heating bill; heating bill before rent increase)
+chatgpt-family via codex exec gpt-6.2-astra,cb100,"field(bill date; ""month number"")
+is one of(#1; comparison month numbers)
+is(bill year; last year)
+both(#2; #3)
+keep(heating bills; #4)
+each(#5; amount)
+total of(#6)
+minus(current same-month total; #7)"
+chatgpt-family via codex exec gpt-6.2-astra,cb101,"as it was at(cat arrival log; dusk)
+not(cat came in today)
+keep(dusk checks; #2)
+tell(me; ""The cat hasn't come in."")
+each(#3; #4)"
+chatgpt-family via codex exec gpt-6.2-astra,cb102,missing: Wait ten minutes for my answer and contact my neighbour if I have not answered.
+chatgpt-family via codex exec gpt-6.2-astra,cb103,"smallest of(board lengths)
+at least(#1; shelf length)
+keep(shelves; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cb104,"times(number of saw cuts; 3)
+plus(required shelf length in millimetres; #1)"
+chatgpt-family via codex exec gpt-6.2-astra,cg001,"rows of file(till; ""last Saturday's receipts"")
+count by(#1; pickup slot)
+in order of(#2; ""receipt count descending"")
+first n of(#3; 3)"
+chatgpt-family via codex exec gpt-6.2-astra,cg002,"in order of(pickup slot counts; ""count descending, then pickup time ascending"")"
+chatgpt-family via codex exec gpt-6.2-astra,cg003,"hand to(Jo; count boxed orders)
+hand to(me; check till)
+do both and wait(#1; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cg004,"new row(""quotation""; quotation)
+with(#1; ""archive""; source archive)
+unsure as(""guess""; date)
+either(date doubtful; #3; date)
+with(#2; ""date""; #4)
+each(quotations; #5)"
+chatgpt-family via codex exec gpt-6.2-astra,cg005,"hand to(pupils; compare quotations)
+then(#1; show teacher notes)"
+chatgpt-family via codex exec gpt-6.2-astra,cg006,"hand to(Mo; count freezer section)
+do both and wait(count other stock; #1)
+when(Thursday delivery complete; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cg007,"either(Mo away; shift lead; Mo)
+hand to(#1; count freezer section)
+hand to(#1; initial sheet)
+then(#2; #3)
+then(#4; file sheet)"
+chatgpt-family via codex exec gpt-6.2-astra,cg008,"in order of(therapist exercises; demonstration order)
+your way(#1; ""write an exercise card in this order"")"
+chatgpt-family via codex exec gpt-6.2-astra,cg009,"with(exercise card; ""therapist's clarification of gentle at Tuesday visit""; """")"
+chatgpt-family via codex exec gpt-6.2-astra,cg010,"at least(maximum players; 6)
+at least(6; minimum players)
+both(#1; #2)
+both(#3; supports play without teams)
+keep(owned games; #4)
+in order of(#5; duration)
+first n of(#6; 2)"
+chatgpt-family via codex exec gpt-6.2-astra,cg011,"keep(seven-player games; supports teams)
+ask(newcomer; #1)
+when(seventh person arrives; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cg012,"new row(""saved six-player list""; six-player list)
+field(#1; ""saved six-player list"")
+when(someone leaves; restore saved six-player list)"
+chatgpt-family via codex exec gpt-6.2-astra,cg013,"your way(score; ""mark alto breaths that fall during the tenors' held final note"")"
+chatgpt-family via codex exec gpt-6.2-astra,cg014,"with(breath mark; ""attribution""; ""my suggestion"")
+each(breath marks; #1)"
+chatgpt-family via codex exec gpt-6.2-astra,cg015,"then(repair walls; paint)
+by(#1; end of second evening)
+your way(#2; ""write the move-out list for the two evenings"")"
+chatgpt-family via codex exec gpt-6.2-astra,cg016,"with(patch photos; ""landlord approval""; approval)
+either(landlord accepts patches; #1; paint)"
+chatgpt-family via codex exec gpt-6.2-astra,cg017,"your way(damaged jacket details; ""draft a note offering regulars first pick before the jackets go online"")"
+chatgpt-family via codex exec gpt-6.2-astra,cg018,"either(jacket torn; torn jacket price; shelf price)
+with(jacket offer; ""price""; #1)
+with(#2; ""regulars' deadline""; Friday noon)
+missing: Specify the price or pricing rule for a torn jacket."
+chatgpt-family via codex exec gpt-6.2-astra,cg019,"look up(raw lab book readings; reading identifier)
+rounded to(#1; 0)
+is(reported grams; #2)
+is(reported grams; #1)
+not(#4)
+both(#3; #5)
+keep(reported readings; #6)"
+chatgpt-family via codex exec gpt-6.2-astra,cg020,"is(reported reading; raw reading)
+not(#1)
+with(reading; ""changed""; #2)
+each(original table; #3)
+new row(""original""; original table)
+with(#5; ""flagged copy""; #4)"
+chatgpt-family via codex exec gpt-6.2-astra,cg021,"first n of(new walker's chronological shifts; 2)
+with(shift; ""mentor""; assigned mentor)
+each(#1; #2)
+each(new dog walkers; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,cg022,"ask(coordinator; replacement approval request)
+by(#1; walk start)
+when(mentor cancels; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cg023,"days after(visit date; -2)
+remind(patient; ""Please bring your referral.""; #1)
+each(visits; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cg024,"up to n tries(send patient text; bounced text; 1)
+when(text bounces; #1)
+when(retry bounces; add patient to my call list)"
+chatgpt-family via codex exec gpt-6.2-astra,cg025,"without repeats(my assigned patients)
+not in(#1; Ana's call list)
+new row(""my call list""; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cg026,"do(play bridge creak)
+do(shake bridge for creak duration)
+do both and wait(#1; #2)
+when(player steps on bridge; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,cg027,"not(return trip)
+any of(#1; player brings cart)
+either(#2; play creak; silence)"
+chatgpt-family via codex exec gpt-6.2-astra,cg028,"then(clap bar rhythm; play bar rhythm)
+hand to(Eli; #1)
+then(#2; #2)
+each(bars; #3)
+your way(#4; ""write a practice card"")"
+chatgpt-family via codex exec gpt-6.2-astra,cg029,"with(practice card; ""tempo""; ""60 beats per minute"")"
+chatgpt-family via codex exec gpt-6.2-astra,cg030,"total of(nights stayed)
+divided by(person nights; #1)
+times(bill in cents; #2)
+rounded to(#3; 0)
+each(people; #4)"
+chatgpt-family via codex exec gpt-6.2-astra,cg031,"field(bill emailed yesterday; ""my share"")
+minus(#1; my May share)"
+chatgpt-family via codex exec gpt-6.2-astra,cg032,"with(wedding quote; ""default flowers""; ""roses"")
+ask(couple; proposed substitution)
+when(substitution proposed; #2)
+when(couple approves; use approved substitution)
+your way(#1; ""draft the quote with couple approval required for every substitution"")"
+chatgpt-family via codex exec gpt-6.2-astra,cg033,"days after(quote date; 10)
+with(quote; ""price held until""; #1)
+unsure as(""guess""; peony cost)
+with(#2; ""peony cost""; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,cg034,"is(genre; ""mystery"")
+keep(this term's checkout log; #1)
+count by(#2; title)
+in order of(#3; ""checkout count descending"")
+first n of(#4; 5)"
+chatgpt-family via codex exec gpt-6.2-astra,cg035,"is(current pupil; previous borrower)
+not(#1)
+not(is renewal)
+any of(#2; #3)
+keep(checkout events; #4)"
+chatgpt-family via codex exec gpt-6.2-astra,cg036,"hand to(Tuesday crew; north beds)
+hand to(Tuesday crew; water north beds)
+when(north bed mulching complete; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cg037,"then(check soil at noon; decide whether to water)
+hand to(Tuesday crew; #1)
+when(overnight rain; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cg038,"as it was at(glasses status history; whistle start time)
+new row(""whistle started""; whistle start time)
+with(#2; ""wearing glasses""; #1)
+when(whistle starts; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,cg039,"unsure as(""guess""; remembered time)
+either(only half remembered; #1; recorded time)
+with(diary entry; ""time""; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cg040,"in order of(hints; revealingness)
+last of(#1)
+not(solver asked for final hint)
+held when(#3; #2; ""available on request"")"
+chatgpt-family via codex exec gpt-6.2-astra,cg041,"as it was at(first hint history; yesterday)
+your way(current first hint; ""identify the word displaced when restoring yesterday's first hint"")
+new row(""current""; current first hint)
+with(#3; ""restored""; #1)
+your way(#4; ""identify the word being removed"")
+tell(me; #5)
+then(#6; restore yesterday's first hint)"
+chatgpt-family via codex exec gpt-6.2-astra,cg042,"your way(score; ""map the count-in before the bass entrance and mark the interval where my fill overlaps the first chord"")"
+chatgpt-family via codex exec gpt-6.2-astra,cg043,"your way(rehearsal tape; ""estimate the tempo in beats per minute"")
+unsure as(""guess""; #1)
+either(Lin has checked tempo; Lin's checked tempo; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cg044,"next after(chore wheel; current assignee)
+is(chore; ""bins"")
+either(#2; me; #1)
+with(chore assignment; ""assignee""; #3)
+each(chores; #4)
+every(""Sunday""; #5)"
+chatgpt-family via codex exec gpt-6.2-astra,cg045,"both(first kid agrees; second kid agrees)
+days after(turn date; 7)
+when(following week's turn begins; restore original assignments)
+then(swap this week's turns; #3)
+when(#1; #4)"
+chatgpt-family via codex exec gpt-6.2-astra,cg046,"with(swapped job; ""assigned to""; new assignee name)
+each(swapped jobs; #1)"
+chatgpt-family via codex exec gpt-6.2-astra,cg047,"in order of(repairs; promised pickup time)
+at least(hours until pickup; 0)
+at least(2; hours until pickup)
+both(#2; #3)
+with(repair; ""due within two hours""; #4)
+each(#1; #5)"
+chatgpt-family via codex exec gpt-6.2-astra,cg048,"field(part; ""bike"")
+field(#1; ""assigned mechanic"")
+tell(#2; part arrival details)
+when(part arrives; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,cg049,"your way(chorus rehearsal schedule; ""schedule one ten-minute costume fitting per soloist during rehearsal"")"
+chatgpt-family via codex exec gpt-6.2-astra,cg050,"either(Bea's bus on time; Bea; Max)
+with(fitting schedule; ""first soloist""; #1)"
+chatgpt-family via codex exec gpt-6.2-astra,cg051,"your way(first-time donor details; ""draft a thank-you mentioning the ramp their gifts will fund"")"
+chatgpt-family via codex exec gpt-6.2-astra,cg052,"with(thank-you; ""signed by""; director name)
+tell(donor; #1)
+when(finance confirms gifts; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cg053,"unsure as(""guess""; duration in minutes)
+either(duration estimated; #1; duration in minutes)
+new row(""nap date""; nap date)
+with(#3; ""duration in minutes""; #2)
+each(naps; #4)"
+chatgpt-family via codex exec gpt-6.2-astra,cg054,"either(slept through; """"; waking cause)
+with(diary entry; ""what woke me""; #1)"
+chatgpt-family via codex exec gpt-6.2-astra,cg055,"not(draw contains sibling pair)
+keep(possible round one draws; #1)
+is empty(#2)
+either(#3; possible round one draws; #2)
+nearest of(#4; total rating difference across pairs)"
+chatgpt-family via codex exec gpt-6.2-astra,cg056,"new row(""saved draw""; current draw)
+then(#1; process late entries)
+when(undo reshuffle requested; restore saved draw)"
+chatgpt-family via codex exec gpt-6.2-astra,cg057,"missing: Trim the theme audio to twelve seconds.
+when(final chord begins; host starts speaking)"
+chatgpt-family via codex exec gpt-6.2-astra,cg058,either(episode has spoken intro; short theme; long mix)
+chatgpt-family via codex exec gpt-6.2-astra,cg059,"divided by(6; bowls yielded by Gran's card)
+times(quantity on Gran's card; #1)
+with(ingredient; ""quantity""; #2)
+each(ingredients on Gran's card; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,cg060,"rounded to(onion quantity; 0)
+with(recipe; ""whole onions""; #1)
+unsure as(""cannot judge""; ""a knob of butter"")
+with(#2; ""ask Gran about""; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,cg061,"keep(scanned cartons; dented)
+hand to(Mei; #1)
+when(delivery scan finishes; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cg062,"not(Mei signed release)
+held when(#1; move carton to sales floor; ""awaiting Mei's signature"")
+is(Mei's release date; today)
+keep(cartons; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,cg063,"out of(numerator; denominator)
+divided by(numerator; denominator)
+rounded to(#2; final decimal places)
+tell(me; #1)
+tell(me; #3)
+then(#4; #5)"
+chatgpt-family via codex exec gpt-6.2-astra,cg064,"up to n tries(attempt question; another question; 2)
+then(#1; show working)"
+chatgpt-family via codex exec gpt-6.2-astra,cg065,"in order of(crew weigh-in slips; ""bag weight descending"")
+first n of(#1; 3)
+your way(#2; ""mark these bags at their locations on the map"")"
+chatgpt-family via codex exec gpt-6.2-astra,cg066,"rounded to(raw kilograms; 0)
+with(weight record; ""poster kilograms""; #1)
+each(raw weight list; #2)
+new row(""raw list for next year""; raw weight list)
+with(#4; ""poster""; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,cg067,"your way(brother; ""draft a note asking him to cover lunch while I take Mum to her appointment"")"
+chatgpt-family via codex exec gpt-6.2-astra,cg068,"your way(Jo; ""draft a separate request asking Jo to cover lunch without mentioning Mum's appointment"")
+when(brother is busy; #1)"
+chatgpt-family via codex exec gpt-6.2-astra,cg069,"your way(spell; ""write that the spell fades at sunrise unless the caster dismisses it earlier"")"
+chatgpt-family via codex exec gpt-6.2-astra,cg070,"with(spell; ""range""; ""six squares"")"
+chatgpt-family via codex exec gpt-6.2-astra,cg071,"keep(tuned keys; still buzzing)
+is(times buzz heard; 1)
+unsure as(""cannot judge""; buzz observation)
+either(#2; #3; buzz observation)
+with(key; ""observation""; #4)
+each(#1; #5)"
+chatgpt-family via codex exec gpt-6.2-astra,cg072,"hand to(Sam; retest ringing keys)
+hand to(me; listen from back row)
+do both and wait(#1; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cg073,"group(shed paint labels; room)
+look up(#1; ""hallway"")
+your way(#1; ""write the paint list with the hallway first"")"
+chatgpt-family via codex exec gpt-6.2-astra,cg074,"is(label colour; ""warm white"")
+is empty(label code)
+both(#1; #2)
+unsure as(""missing""; ""colour code missing; bring a chip"")
+either(#3; #4; label colour)
+with(label; ""colour note""; #5)
+each(labels; #6)"
+chatgpt-family via codex exec gpt-6.2-astra,cg075,"then(weigh beans; fill hopper)
+hand to(first barista; #1)
+your way(#2; ""write an opening checklist"")"
+chatgpt-family via codex exec gpt-6.2-astra,cg076,"with(weighing sheet; ""unit throughout""; ""grams"")
+with(#1; ""second weighing in grams if scale flickers""; """")"
+chatgpt-family via codex exec gpt-6.2-astra,cg077,"is(quote source; captain)
+with(quotation; ""from captain""; #1)
+each(quotations; #2)
+with(match report; ""quotations""; #3)
+your way(#4; ""edit to 200 words, preserving the captain quotation marks"")"
+chatgpt-family via codex exec gpt-6.2-astra,cg078,"tell(reporter; proposed cuts)
+ask(coach; ""Do you clear your quote?"")
+then(#1; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cg079,"your way(available passages; ""write a ten-minute reading warm-up beginning with the learner choosing a passage"")"
+chatgpt-family via codex exec gpt-6.2-astra,cg080,"ask(learner; ""Try that word once more."")
+when(retry unsuccessful; read word aloud)
+then(#1; #2)
+when(learner stalls; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,cg081,"your way(Lee; ""draft a message asking whether he would like company during tomorrow's infusion"")"
+chatgpt-family via codex exec gpt-6.2-astra,cg082,"your way(message; ""say I will stay twenty minutes unless you ask me to leave sooner"")"
+chatgpt-family via codex exec gpt-6.2-astra,cg083,"unsure as(""guess""; reported score)
+either(word of mouth only; #1; reported score)
+with(run; ""score""; #2)
+each(player runs; #3)
+in order of(#4; ""score descending"")
+first n of(#5; 2)
+each(#6; score)
+total of(#7)
+with(player; ""best two total""; #8)
+each(players; #9)
+in order of(#10; ""best two total descending"")"
+chatgpt-family via codex exec gpt-6.2-astra,cg084,"by(submit score dispute; Friday)
+ask(referee; correction approval request)
+when(referee approves; apply correction)"
+chatgpt-family via codex exec gpt-6.2-astra,cg085,"your way(score; ""mark my entrance after the flute solo and circle the bar where our melodies overlap"")"
+chatgpt-family via codex exec gpt-6.2-astra,cg086,"your way(rehearsal score; ""pencil in the conductor's new fingering as an erasable annotation"")"
+chatgpt-family via codex exec gpt-6.2-astra,cg087,"your way(biscuit recipe; ""write the recipe with oven temperatures in Celsius and the cooling step before icing"")"
+chatgpt-family via codex exec gpt-6.2-astra,cg088,"with(recipe; ""doneness""; ""until golden"")
+ask(granddaughter; ""What colour do you see?"")
+when(granddaughter checks first batch; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cg089,"times(revision hours; hourly rate)
+plus(first sketch flat rate; #1)
+new row(""first sketch""; first sketch flat rate)
+with(#3; ""revisions""; #1)
+with(#4; ""total""; #2)
+your way(#5; ""draft an itemised invoice"")"
+chatgpt-family via codex exec gpt-6.2-astra,cg090,"days after(client acceptance date; 30)
+with(invoice; ""invoice date""; client acceptance date)
+with(#2; ""payment due""; #1)
+when(client accepts cover; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,cg091,"group(pupils; coach)
+hand to(assigned adult; count group)
+by(#2; departure)
+each pile(#1; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,cg092,"less than(counted pupils; expected pupils)
+hand to(original assigned adult; recount group)
+then(#2; call office)
+when(#1; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,cg093,"each(this show's door sheet; ticket income)
+each(last winter's door sheet; ticket income)
+total of(#1)
+total of(#2)
+minus(#3; #4)
+new row(""last winter""; #4)
+with(#6; ""this show""; #3)
+with(#7; ""change""; #5)"
+chatgpt-family via codex exec gpt-6.2-astra,cg094,"minus(current income in pounds; previous income in pounds)
+rounded to(#1; 0)
+with(income comparison; ""increase in pounds""; #2)
+not(refunds cleared)
+with(#3; ""provisional""; #4)"
+chatgpt-family via codex exec gpt-6.2-astra,cg095,"your way(venue; ""draft a call script asking for the measured width of its accessible entrance in centimetres"")"
+chatgpt-family via codex exec gpt-6.2-astra,cg096,"your way(call script; ""if the front desk guesses, ask the building manager to measure the entrance in centimetres"")"
+chatgpt-family via codex exec gpt-6.2-astra,cg097,"hand to(volunteer; explain one round)
+then(#1; newcomers play)
+with(teaching table plan; ""sequence""; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cg098,"with(seat; ""reserved for""; ""late arrivals"")
+when(eight arrives; offer available seat to waiting list)
+then(#1; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cg099,"keep(label track sheet; clean edit)
+in order of(#1; duration)
+first n of(#2; 3)"
+chatgpt-family via codex exec gpt-6.2-astra,cg100,"ask(presenter; ""Which tied edit do you choose, and why?"")
+new row(""chosen edit""; presenter's choice)
+with(#2; ""reason""; presenter's reason)
+with(#3; ""for""; tomorrow's producer)
+then(#1; #4)
+when(edit durations tie; #5)"
+chatgpt-family via codex exec gpt-6.2-astra,cg101,"next after(laundry order; previous week's first person)
+with(weekly rota; ""first person""; #1)
+every(""week""; #2)
+when(cheap rate starts; begin laundry rota)"
+chatgpt-family via codex exec gpt-6.2-astra,cg102,"hand to(person whose wash failed; retry wash once)
+then(#1; begin next person's slot)
+when(wash fails; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,cg103,"group(Sunday tally cards; jam flavour)
+add up each(#1; jars sold)
+in order of(#2; ""jars sold descending"")
+first n of(#3; 5)"
+chatgpt-family via codex exec gpt-6.2-astra,cg104,"look up(last week's ranks; flavour)
+less than(current rank; #1)
+with(flavour record; ""moved up""; #2)
+unsure as(""readings""; current rank)
+either(rank based on smudged tally; #4; current rank)
+with(#3; ""rank""; #5)
+each(flavour records; #6)"
+gemini,cb001,"field(sale; ""date"")
+week of(#1)
+days after(#2; 5)
+is(#1; #3)
+field(sale; ""sold_out_time"")
+is empty(#5)
+not(#6)
+both(#4; #7)
+keep(loaf_sales; #8)
+group(#9; ""loaf"")
+each(pile; #5)
+smallest of(#11)
+each pile(#10; #12)
+keys of(#10)
+look up(#13; loaf)
+in order of(#14; #15)
+first n of(#16; 3)
+missing: extracting clock time of day from a date-time timestamp (to compare sell-out clock times across different Saturdays)"
+gemini,cb002,"field(bake_day; ""loaf"")
+is(#1; target_loaf)
+field(bake_day; ""baked"")
+at least(#3; 20)
+both(#2; #4)
+keep(bake_days; #5)
+field(bake_day; ""date"")
+each(#6; #7)
+count different(#8)"
+gemini,cb003,"day before(price_raise_date)
+as it was at(loaf_list; #1)
+not in(loaf_list; #2)
+not in(#2; loaf_list)
+new row(""before""; #2)
+with(#5; ""after""; loaf_list)
+with(#6; ""added""; #3)
+with(#7; ""removed""; #4)
+missing: comparing two ordered lists to show rank or position changes (what moved up or down)"
+gemini,cb004,"field(repair; ""rider"")
+field(repair; ""receipt"")
+message(#1; #2; ""text"")
+when(repair_picked_up; #3)"
+gemini,cb005,"field(repair; ""is_gift"")
+is(#1; ""yes"")
+field(repair; ""payer"")
+field(repair; ""rider"")
+either(#2; #3; #4)
+field(repair; ""receipt"")
+message(#5; #6; ""text"")"
+gemini,cb006,"field(sale; ""amount"")
+field(sale; ""card_fee"")
+minus(#1; #2)
+with(sale; ""net""; #3)
+each(sales; #4)
+group(#5; ""stall"")
+add up each(#6; ""net"")"
+gemini,cb007,"total of(amounts_cents)
+divided by(#1; 5)
+rounded to(#2; 0)
+times(#3; 5)
+when(closing; #4)"
+gemini,cb008,"do(""print envelopes"")
+do(""dry invitations"")
+do both and wait(#1; #2)
+missing: checking whether two tasks have a resource conflict or can safely run at the same time"
+gemini,cb009,"ask(""Jo""; ""sign off on sample"")
+is(#1; ""yes"")
+not(#2)
+held when(#3; order; ""waiting for Jo to sign off on a sample"")
+then(#1; #4)"
+gemini,cb010,"is(jo_decision; ""no"")
+day before(today)
+as it was at(design; #2)
+either(#1; #3; design)
+with(order; ""design""; #4)"
+gemini,cb011,"times(6; 7)
+field(lease; ""end_date"")
+days after within(#2; today; #1)
+keep(leases; #3)"
+gemini,cb012,"field(unit; ""tenant"")
+is empty(#1)
+keep(units; #2)
+not in(units; #3)
+because(#3; ""book cleaners"")"
+gemini,cb013,"field(order; ""expected_delivery"")
+field(order; ""funeral_time"")
+is before(#1; #2)
+not(#3)
+held when(#4; order; ""might miss the funeral"")
+each(orders; #5)
+missing: estimating risk or uncertainty that an order might miss a deadline (beyond comparing fixed dates) and time-of-day buffer arithmetic in hours or minutes"
+gemini,cb014,"field(order; ""chapel_time"")
+field(order; ""ticket_time"")
+is empty(#1)
+not(#3)
+is(#1; #2)
+not(#5)
+both(#4; #6)
+either(#7; #1; #2)"
+gemini,cb015,"week of(today)
+days after(#1; 4)
+is before(#2; today)
+days after(#2; 7)
+either(#3; #4; #2)
+days from(today; #5)
+look up(daily_forecast; day)
+each(#6; #7)
+add up(#8)
+minus(#9; oat_milk_on_hand)
+larger of(#10; 0)
+new row(""item""; ""oat milk"")
+with(#12; ""quantity""; #11)
+message(supplier; #13; ""order"")"
+gemini,cb016,"week of(today)
+days after(#1; 4)
+day before(#1)
+week of(#3)
+days after(#4; 4)
+is before(#2; today)
+either(#6; #2; #5)
+look up(daily_sales; #7)
+is empty(forecast)
+either(#9; #8; forecast)"
+gemini,cb017,"field(job; ""is_redo"")
+is(#1; ""yes"")
+keep(alteration_jobs; #2)
+group(#3; ""alteration"")
+count each(#4)
+keys of(#4)
+look up(#5; alteration)
+more than(#7; 1)
+keep(#6; #8)"
+gemini,cb018,"field(job; ""kind"")
+is(#1; ""fitting"")
+keep(alteration_jobs; #2)
+group(#3; ""alteration"")
+oldest of(pile; ""date"")
+field(#5; ""fitter"")
+each pile(#4; #6)"
+gemini,cb019,"field(kid_a; ""experiment"")
+field(kid_b; ""experiment"")
+is(#1; #2)
+not(#3)
+pair up(kids; #4)"
+gemini,cb020,"field(kid_a; ""family"")
+field(kid_b; ""family"")
+is(#1; #2)
+not(#3)
+pair up(kids; #4)
+missing: allowing unmatched kids to work alone (instead of holding the whole pairing) when the count is even or more than one kid cannot be paired without pairing siblings"
+gemini,cb021,"field(loan; ""due_date"")
+is before(day; #1)
+keep(school_days; #2)
+in order of(#3; day)
+last n of(#4; 3)
+first of(#5)
+field(loan; ""family"")
+remind(#7; ""books due""; #6)
+each(loans; #8)"
+gemini,cb022,"field(loan; ""renewed"")
+is(#1; ""yes"")
+not(#2)
+keep(loans; #3)"
+gemini,cb023,"field(team; ""speaker_points"")
+minus(0; #1)
+in order of(teams; #2)
+field(team; ""wins"")
+minus(0; #4)
+in order of(#3; #5)
+missing: sorting highest-first (descending) directly and breaking ties with a second sort key (multi-key or guaranteed stable sort)"
+gemini,cb024,"group(speaker_scores; ""side"")
+in order of(pile; ""score"")
+count(pile)
+minus(#3; 1)
+larger of(#4; 0)
+last n of(#2; #5)
+each pile(#1; #6)"
+gemini,cb025,"field(class; ""roll_cm"")
+divided by(#1; 30)
+rounded down to(#2; 0)
+with(class; ""full_strips""; #3)
+each(classes; #4)"
+gemini,cb026,"field(class; ""roll_cm"")
+minus(#1; 100)
+larger of(#2; 0)
+with(class; ""usable_cm""; #3)
+each(classes; #4)"
+gemini,cb027,"as it was at(students; noon)
+field(student; ""form_a"")
+is empty(#2)
+field(student; ""form_b"")
+is empty(#4)
+both(#3; #5)
+keep(#1; #6)
+missing: constructing or reading a clock time of day (such as noon today)"
+gemini,cb028,"as it was at(missing_students; last_checked)
+not in(#1; missing_students)"
+gemini,cb029,"field(stop; ""new_location"")
+field(stop; ""old_location"")
+is within(#1; #2; one_block)
+not(#3)
+tell(drivers; stop)
+when(#4; #5)
+missing: computing geographic or street distance between two addresses/locations (to tell whether it exceeds one city block)"
+gemini,cb030,"ask(""dispatch""; ""confirm new address"")
+is(#1; ""yes"")
+not(#2)
+held when(#3; next_step; ""waiting for dispatch to confirm new address"")
+then(#1; #4)"
+gemini,cb031,"field(attempt; ""correct"")
+is(#1; ""no"")
+keep(fraction_attempts; #2)
+field(attempt; ""fraction"")
+each(#3; #4)
+without repeats(#5)
+ask(""me""; fraction)
+each(#6; #7)"
+gemini,cb032,"last n of(answers; 4)
+count(#1)
+at least(#2; 4)
+field(answer; ""correct"")
+is(#4; ""yes"")
+every where(#1; #5)
+both(#3; #6)
+until(#7; quiz_step)
+missing: appending each new answer to the answers list (updating loop state across iterations of until)"
+gemini,cb033,"in order of(boxes; ""expiry_date"")
+do(""pack box"")
+each(#1; #2)"
+gemini,cb034,"field(box; ""date"")
+is(#1; today)
+keep(boxes; #2)
+with(box; ""assigned_to""; ""walk-ins"")
+each(#3; #4)
+not in(boxes; #3)"
+gemini,cb035,"field(item; ""source"")
+is(#1; ""interview"")
+keep(draft_numbers; #2)
+missing: extracting numbers from free-text prose in a draft and tracing their provenance/source automatically when not already stored as fields"
+gemini,cb036,"field(item; ""is_rough_estimate"")
+is(#1; ""yes"")
+field(item; ""value"")
+unsure as(""guess""; #3)
+either(#2; #4; #3)
+with(item; ""value""; #5)
+each(draft_numbers; #6)"
+gemini,cb037,"field(shift; ""date"")
+is(#1; today)
+field(shift; ""period"")
+is(#3; ""tonight"")
+field(shift; ""volunteer"")
+is empty(#5)
+both(#2; #4)
+both(#7; #6)
+keep(shifts; #8)
+field(volunteer; ""trained"")
+is(#10; ""yes"")
+keep(volunteers; #11)
+missing: assigning items from one list (tonight's empty shifts) one-to-one to available items from another list (trained volunteers) without double-booking"
+gemini,cb038,"first of(backups)
+ask(current; ""take the shift"")
+is(#2; ""yes"")
+next after(backups; current)
+until(#3; #2)
+missing: advancing a cursor to the next person in a list on each turn of until and stopping when the list runs out (without wrapping around)"
+gemini,cb039,"without repeats(candidates)
+not in(#1; already_asked)
+is empty(#2)
+first of(#2)
+held when(#3; #4; ""no one left to ask"")
+ask(#5; request)
+missing: recording each asked person into the already-asked list after each ask (updating state across turns)"
+gemini,cb040,"group(visits; ""visitor"")
+oldest of(pile; ""date"")
+field(#2; ""date"")
+field(visit; ""date"")
+is before(#3; #4)
+days after within(#4; #3; 30)
+both(#5; #6)
+any where(pile; #7)
+each pile(#1; #8)
+values of(#9)
+is(returned; ""yes"")
+count where(#10; #11)
+missing: exact calendar-month addition (one calendar month rather than 30 days) and checking any two consecutive visits (not just the first visit)"
+gemini,cb041,"field(visit; ""pass_shared"")
+is(#1; ""yes"")
+unsure as(""cannot judge""; ""came back"")
+either(#2; #3; ""came back"")"
+gemini,cb042,"field(donation; ""household"")
+each(donations; #1)
+without repeats(#2)
+tell(household; ""thank you"")
+each(#3; #4)"
+gemini,cb043,"ask(family; ""whether your name should go on the wall"")
+is(#1; ""yes"")
+not(#2)
+field(family; ""name"")
+held when(#3; #4; ""family chose not to put name on the wall"")
+then(#1; #5)"
+gemini,cb044,"field(dog; ""weight"")
+field(home; ""weight_limit"")
+less than(#1; #2)
+keep(foster_homes; #3)
+each(dogs; #4)
+missing: one-to-one bipartite matching between two separate lists (foster homes and dogs) where each home and dog is matched at most once and list sizes may differ"
+gemini,cb045,"field(dog; ""weight_kg"")
+times(#1; 2.20462)
+rounded to(#2; 1)
+with(dog; ""weight_lb""; #3)
+each(dogs; #4)
+with(dog; ""weight_kg""; #1)
+each(dogs; #6)
+missing: built-in unit conversion/formatting with unit labels and writing rows out to a file (only reading via rows of file exists)"
+gemini,cb046,"field(note; ""date"")
+week of(#1)
+days after(#2; 5)
+is(#1; #3)
+keep(crew_notes; #4)
+field(note; ""condition"")
+is(#6; ""washed out"")
+keep(#5; #7)
+your way(#8; ""draw a map of washed-out sections"")
+missing: extracting washed-out locations from free-text crew notes and plotting geographic sections accurately on a real map"
+gemini,cb047,"new row(""old_route""; old_route)
+with(#1; ""detour""; detour)
+your way(#2; ""draw the old route beside the detour"")
+missing: side-by-side map or visual comparison layout for two geographic routes"
+gemini,cb048,"oldest of(waitlist; ""waiting_since"")
+ask(#1; ""take cancelled appointment"")
+when(cancellation; #2)"
+gemini,cb049,"ask(current_patient; ""take cancelled appointment"")
+divided by(15; 1440)
+wait for(#1; #2)
+next after(waitlist; current_patient)
+ask(#4; ""take cancelled appointment"")
+missing: waiting for a duration in minutes (wait for is measured in days) and branching to the next person when a wait times out or is held"
+gemini,cb050,"ask(""me""; ""when did Dad eat breakfast"")
+new row(""date""; today)
+with(#2; ""person""; ""Dad"")
+with(#3; ""meal""; ""breakfast"")
+with(#4; ""eaten_at""; #1)
+every(""day""; #5)
+missing: recording clock times of day and appending/saving each new row into a persistent log over time"
+gemini,cb051,"field(entry; ""witness"")
+is empty(#1)
+field(entry; ""eaten_at"")
+either(#2; """"; #3)
+with(entry; ""eaten_at""; #4)"
+gemini,cb052,"field(walk; ""distance_meters"")
+divided by(#1; 1609.344)
+with(walk; ""miles""; #2)
+each(walks; #3)
+group(#4; ""date"")
+add up each(#5; ""miles"")"
+gemini,cb053,"field(day; ""phone"")
+field(day; ""watch"")
+is(#1; #2)
+not(#3)
+unsure as(""disagree""; day)
+either(#4; #5; day)
+each(days; #6)"
+gemini,cb054,"field(record; ""fell_asleep"")
+group(overnight_records; #1)
+missing: extract the calendar date from a date-time timestamp (ignoring time of day)"
+gemini,cb055,"unsure as(""guess""; approximate_time)
+is within(actual_time; approximate_time; margin)
+missing: represent an approximate time window or uncertainty range and propagate that uncertainty across boundaries such as midnight"
+gemini,cb056,"days after(today; 1)
+field(appointment; ""date"")
+is(#2; #1)
+keep(appointments; #3)
+field(appointment; ""patient"")
+field(#5; ""preferred_language"")
+field(appointment; ""prep_notes"")
+look up(#7; #6)
+tell(#5; #8)
+each(#4; #9)
+missing: translate prep notes dynamically into a specified language if pre-translated versions are not already stored per language"
+gemini,cb057,"is empty(value)
+ask(recipient; ""missing value"")
+tell(recipient; note)
+then(#2; #3)
+either(#1; #4; #3)
+missing: check whether a value is marked unsure (only is empty exists) and bind the reply from ask into the follow-up send"
+gemini,cb058,"field(shift; ""start"")
+field(shift; ""end"")
+is before(alarm_time; #1)
+not(#3)
+is before(#2; alarm_time)
+not(#5)
+both(#4; #6)
+keep(shifts; #7)
+field(shift; ""desk"")
+is(#9; ""desk 1"")
+keep(#8; #10)
+field(shift; ""person"")
+each(#11; #12)
+is(#9; ""desk 2"")
+keep(#8; #14)
+each(#15; #12)
+is one of(person; #16)
+keep(#13; #17)
+without repeats(#18)"
+gemini,cb059,"as it was at(rota_history; target_time)
+tell(me; #1)"
+gemini,cb060,"field(mile; ""date"")
+is before(#1; break_start)
+keep(miles; #2)
+field(mile; ""duration"")
+each(#3; #4)
+smallest of(#5)
+is before(break_end; #1)
+keep(miles; #7)
+each(#8; #4)
+smallest of(#9)
+minus(#10; #6)"
+gemini,cb061,"field(run; ""elevation_change"")
+at least(#1; 0)
+keep(runs; #2)
+because(#3; ""so it is fair"")"
+gemini,cb062,"message(healer_1; ""shield dropped""; ""ping"")
+message(healer_2; ""shield dropped""; ""ping"")
+do both and wait(#1; #2)
+when(shield_drops; #3)"
+gemini,cb063,"field(healer; ""status"")
+is(#1; ""stunned"")
+either(#2; reserve_healer; healer)
+each(healers; #3)
+without repeats(#4)
+message(target; ""ping""; ""ping"")
+each(#5; #6)"
+gemini,cb064,"do(""save the board"")
+do(""give hint"")
+then(#1; #2)
+when(hint_requested; #3)
+missing: save or snapshot a board state value directly before an action runs"
+gemini,cb065,"field(hint_act; ""board_change"")
+undo(#1)
+when(user_requests_undo; #2)
+missing: selectively undo one effect of an act (the hint) without reversing another coupled effect (refunding the coin)"
+gemini,cb066,"field(game; ""date"")
+is(#1; today)
+keep(games; #2)
+field(game; ""time"")
+in order of(#3; #4)
+field(game; ""player"")
+group(#5; #6)
+missing: detect a consecutive streak of at least three wins in a player's ordered list of games (no sliding window, consecutive-run grouping, or stateful fold)"
+gemini,cb067,"field(game; ""result"")
+is(#1; ""bye"")
+not(#2)
+keep(games; #3)
+missing: track or compute a consecutive win streak over the remaining games"
+gemini,cb068,"next after(players; me)
+missing: replay the last ten seconds of recorded game footage from another player's camera perspective"
+gemini,cb069,"is(doors_state; ""closing"")
+either(#1; slow_speed; normal_speed)
+missing: continuously change media or game replay speed (slow down and restore) while a condition holds"
+gemini,cb070,"field(player; ""present_at_kill"")
+keep(players; #1)
+group(#2; player)
+share out(loot; #3)"
+gemini,cb071,"count(players)
+divided by(coins; #1)
+rounded down to(#2; 0)
+times(#3; #1)
+minus(coins; #4)
+field(guild_bank; ""coins"")
+plus(#6; #5)
+with(guild_bank; ""coins""; #7)"
+gemini,cb072,"field(run; ""completed"")
+keep(runs; #1)
+field(run; ""total_time"")
+in order of(#2; #3)
+first of(#4)
+field(#5; ""splits"")
+field(current_run; ""splits"")
+field(split; ""name"")
+look up(#6; #8)
+field(split; ""time"")
+minus(#10; #9)
+each(#7; #11)"
+gemini,cb073,"field(new_run; ""time"")
+field(old_record; ""time"")
+less than(#1; #2)
+either(#3; new_run; old_record)"
+gemini,cb074,"field(person_a; ""knows_rules"")
+field(person_b; ""knows_rules"")
+any of(#1; #2)
+pair up(players; #3)
+missing: arrange people in a linear or circular seating layout with left/right adjacency (pair up only forms disjoint pairs)"
+gemini,cb075,"next after(hosts; current_host)
+every(""2 rounds""; #1)
+missing: persist the updated host state across scheduled rotations (or index into a list by round number)"
+gemini,cb076,"do(""play the alto part"")
+do(""sing the melody"")
+do both and wait(#1; #2)
+missing: play a musical audio part (alto) in real-time synchronization with live singing"
+gemini,cb077,"do(""play the tricky bit"")
+until(tap_stop; #1)
+missing: play a specific audio segment in a loop and stop playback immediately mid-loop when tapped"
+gemini,cb078,"field(track; ""genre"")
+is(#1; ""dance"")
+field(track; ""duration_minutes"")
+less than(#3; 4)
+both(#2; #4)
+keep(tracks; #5)
+first n of(#6; 5)
+missing: add the selected tracks to a playback queue"
+gemini,cb079,"field(track; ""artist"")
+field(previous_track; ""artist"")
+is(#1; #2)
+not(#3)
+keep(tracks; #4)
+missing: enforce or arrange a whole playback sequence so no two consecutive tracks have the same artist, and control track playback"
+gemini,cb080,"do(""save a copy of the vocals"")
+do(""clean up the vocals"")
+then(#1; #2)
+missing: copy/save an audio file as a data operation and perform audio vocal cleanup processing"
+gemini,cb081,"as it was at(vocals_history; before_cleanup)
+missing: locate a specific audio moment (the breath before the chorus), extract that audio segment from an earlier version, and splice only that segment back into the current track"
+gemini,cb082,"do(""start the click"")
+ahead of(#1; entry_point; ""2 bars"")
+missing: play a tempo-synced metronome click track and measure musical time in bars relative to a musical cue"
+gemini,cb083,"do(""fade out"")
+when(bass_joins; #1)
+missing: smoothly automate audio volume down to silence (fade out) and detect when an instrument track (the bass) joins"
+gemini,cb084,"minus(ticket_money; opener_pay)
+group(recipients; recipient)
+share out(#1; #2)
+missing: execute payment transfers in sequence (the vocabulary calculates the remainder and shares, not money disbursement)"
+gemini,cb085,"is(scanner_status; ""offline"")
+either(#1; door_tally; scanner_tally)"
+gemini,cb086,"week of(today)
+days between(#1; today)
+less than(#2; 5)
+both(#3; after_dinner)
+remind(me; ""practice""; today)
+when(#4; #5)
+missing: schedule a reminder at a specific time of day or personal event (""after dinner"") rather than a date"
+gemini,cb087,"field(session; ""date"")
+is(#1; target_day)
+keep(practice_sessions; #2)
+field(session; ""minutes"")
+each(#3; #4)
+add up(#5)
+at least(#6; 20)
+held when(#7; reminder; ""already played 20 minutes"")
+missing: silently skip or suppress an action (no-op) when a condition is met (held when holds with a note rather than skipping, and either has no empty/no-op action)"
+gemini,cb088,"field(recording; ""date"")
+group(recordings; #1)
+unsure as(""guess""; #2)
+missing: cluster or match recordings probabilistically by fuzzy metadata or audio similarity (""probably from the same show"")"
+gemini,cb089,"field(finding; ""source"")
+tell(me; #1)
+missing: inspect the provenance or evidence basis of a prior inference automatically (whether a conclusion came from tape label metadata or audio analysis)"
+gemini,cb090,"field(entry; ""date"")
+newest of(bin_log; #1)
+field(#2; ""person"")
+next after(housemates; #3)"
+gemini,cb091,"field(assigned_person; ""away"")
+field(turn; ""person"")
+is(#2; me)
+keep(upcoming_turns; #3)
+first of(#4)
+is(turn; their_turn)
+both(#1; #6)
+with(turn; ""person""; me)
+is(turn; #5)
+both(#1; #9)
+with(turn; ""person""; assigned_person)
+either(#10; #11; turn)
+either(#7; #8; #12)
+each(upcoming_turns; #13)"
+gemini,cb092,"every nth(days; 3)
+is one of(today; #1)
+both(#2; sunrise)
+do(""water the raised beds"")
+when(#3; #4)
+missing: calculate astronomical sunrise time of day and actuate physical watering"
+gemini,cb093,"at least(overnight_rain_inches; 0.5)
+held when(#1; watering_cycle; ""half an inch of rain overnight"")
+missing: skip a single occurrence of a recurring schedule (cancel one cycle without holding)"
+gemini,cb094,"not in(original_schedule; skipped_days)
+missing: configure a live recurring schedule (every) so that skipping an occurrence preserves its original phase rather than shifting subsequent runs"
+gemini,cb095,"field(kid; ""school_start_date"")
+oldest of(kids; #1)
+field(#2; ""school_start_date"")
+field(photo; ""taken_date"")
+is before(#4; #3)
+keep(photos; #5)"
+gemini,cb096,"field(request; ""item"")
+each(kids_no_share_requests; #1)
+not in(items; #2)"
+gemini,cb097,"divided by(10; 6)
+field(ingredient; ""amount"")
+times(#2; #1)
+with(ingredient; ""amount""; #3)
+each(recipe; #4)"
+gemini,cb098,"field(ingredient; ""name"")
+is(#1; ""eggs"")
+field(ingredient; ""amount"")
+rounded up to(#3; 0)
+either(#2; #4; #3)
+with(ingredient; ""amount""; #5)
+each(recipe; #6)"
+gemini,cb099,"field(bill; ""date"")
+is before(#1; rent_increase_date)
+keep(heating_bills; #2)
+field(bill; ""amount"")
+each(#3; #4)
+average of(#5)
+not(#2)
+keep(heating_bills; #7)
+each(#8; #4)
+average of(#9)
+minus(#10; #6)"
+gemini,cb100,"field(bill; ""month_of_year"")
+each(recent_bills; #1)
+without repeats(#2)
+field(bill; ""date"")
+year of(#4)
+minus(current_year; 1)
+is(#5; #6)
+is one of(#1; #3)
+both(#7; #8)
+keep(all_bills; #9)
+field(bill; ""amount"")
+each(recent_bills; #11)
+average of(#12)
+each(#10; #11)
+average of(#14)
+minus(#13; #15)
+because(#16; ""so winter does not skew it"")
+missing: extract year-independent month-of-year (Jan-Dec) from a date, or shift a date/month back by exactly one calendar year"
+gemini,cb101,"not(cat_is_in)
+both(dusk; #1)
+tell(me; ""the cat has not come in by dusk"")
+when(#2; #3)
+missing: calculate astronomical dusk time of day (and wait until a time-of-day deadline rather than a number of days)"
+gemini,cb102,"ask(me; alert)
+tell(neighbour; alert)
+missing: wait for a reply with a sub-day timeout (10 minutes; wait for only measures days) and fall back to contacting a second person only if the first does not answer in time"
+gemini,cb103,"field(board; ""length"")
+each(boards; #1)
+smallest of(#2)
+field(shelf; ""length"")
+at least(#3; #4)
+keep(shelves; #5)
+missing: find valid combinations/subsets of multiple shelves whose combined lengths fit within the shortest board (1D cutting-stock / subset-sum)"
+gemini,cb104,"field(shelf; ""length_mm"")
+each(shelves; #1)
+add up(#2)
+count(shelves)
+times(#4; 3)
+plus(#3; #5)"
+gemini,cg001,"field(receipt; ""date"")
+is(#1; last_saturday)
+keep(till_receipts; #2)
+count by(#3; ""pickup_slot"")
+keys of(#4)
+look up(#4; slot)
+minus(0; #6)
+in order of(#5; #7)
+first n of(#8; 3)"
+gemini,cg002,"field(slot; ""start_time"")
+in order of(slots; #1)
+field(slot; ""count"")
+minus(0; #3)
+in order of(#2; #4)
+because(#5; ""know when to bring Jo in"")
+missing: breaking ties in a sort with a second ordering key (or guaranteeing that in order of preserves an earlier order on ties)"
+gemini,cg003,"count(boxed_orders)
+hand to(Jo; #1)
+do(""check the till"")
+hand to(me; #3)
+do both and wait(#2; #4)"
+gemini,cg004,"field(quotation; ""text"")
+field(quotation; ""archive"")
+field(quotation; ""date"")
+field(quotation; ""date_doubtful"")
+unsure as(""guess""; #3)
+either(#4; #5; #3)
+new row(""quotation""; #1)
+with(#7; ""archive""; #2)
+with(#8; ""date""; #6)
+each(quotations; #9)"
+gemini,cg005,"your way(quotes; ""compare"")
+hand to(pupils; #1)
+tell(pupils; my_notes)
+then(#2; #3)
+because(#4; ""pupils form their own views"")"
+gemini,cg006,"field(item; ""section"")
+is(#1; ""freezer"")
+keep(stock; #2)
+count(#3)
+hand to(Mo; #4)
+not(#2)
+keep(stock; #6)
+count(#7)
+do both and wait(#5; #8)
+then(thursday_delivery; #9)"
+gemini,cg007,"field(Mo; ""status"")
+is(#1; ""away"")
+hand to(shift_lead; stock_count)
+do(""initial the sheet"")
+hand to(shift_lead; #4)
+then(#3; #5)
+hand to(Mo; stock_count)
+either(#2; #6; #7)
+do(""file the sheet"")
+then(#8; #9)"
+gemini,cg008,"field(exercise; ""shown_order"")
+in order of(therapist_exercises; #1)
+your way(#2; ""write on a card"")"
+gemini,cg009,"unsure as(""missing""; ""what gentle means"")
+with(exercise_card; ""gentle_clarification""; #1)
+your way(#2; ""write on a card with room for notes"")
+ask(therapist; ""clarify what gentle means"")
+when(tuesday_visit; #4)"
+gemini,cg010,"field(game; ""min_players"")
+at least(6; #1)
+field(game; ""max_players"")
+at least(#3; 6)
+both(#2; #4)
+field(game; ""has_teams"")
+not(#6)
+both(#5; #7)
+keep(owned_games; #8)
+field(game; ""play_time"")
+in order of(#9; #10)
+first n of(#11; 2)"
+gemini,cg011,"field(game; ""has_teams"")
+field(game; ""min_players"")
+at least(7; #2)
+field(game; ""max_players"")
+at least(#4; 7)
+both(#3; #5)
+both(#1; #6)
+keep(owned_games; #7)
+tell(newcomer; #8)
+ask(newcomer; ""pick one of the team games"")
+then(#9; #10)
+when(seventh_person_arrives; #11)"
+gemini,cg012,"with(saved_lists; ""six_player""; six_player_list)
+look up(#1; ""six_player"")
+when(someone_leaves; #2)
+because(#1; ""bring back the six-player list after someone leaves"")
+missing: saving or persisting a list to storage so it can be restored later"
+gemini,cg013,"last of(tenor_notes)
+field(#1; ""start"")
+field(#1; ""duration"")
+plus(#2; #3)
+field(breath; ""time"")
+at least(#5; #2)
+at least(#4; #5)
+both(#6; #7)
+keep(alto_breaths; #8)
+with(breath; ""mark""; ""breathe"")
+each(#9; #10)
+missing: annotating a position directly on a musical score (or testing overlap against a lasting span without numeric start and end fields)"
+gemini,cg014,"with(mark; ""label""; ""my suggestion"")
+each(marks; #1)
+because(#2; ""nobody mistakes them for the composer's"")"
+gemini,cg015,"do(""wall repairs"")
+do(""painting"")
+then(#1; #2)
+lasting(#3; ""2 evenings"")
+hand to(us; #4)
+your way(#5; ""write as a move-out list"")"
+gemini,cg016,"ask(landlord; ""accept the patches"")
+is(#1; ""accepted"")
+is(task; ""painting"")
+not(#3)
+keep(move_out_tasks; #4)
+either(#2; #5; move_out_tasks)
+with(photos; ""landlord_approval""; #1)
+either(#2; #7; photos)"
+gemini,cg017,"field(jacket; ""condition"")
+is(#1; ""damaged"")
+keep(jackets; #2)
+your way(#3; ""draft a note offering regulars first pick"")
+tell(regulars; #4)
+do(""list damaged jackets online"")
+then(#5; #6)"
+gemini,cg018,"by(regulars_offer; noon_friday)
+field(jacket; ""condition"")
+is(#2; ""torn"")
+field(jacket; ""shelf_price"")
+held when(#3; #4; ""jacket is torn"")
+with(jacket; ""offer_price""; #5)
+each(damaged_jackets; #6)"
+gemini,cg019,"field(reading; ""id"")
+look up(lab_book; #1)
+rounded to(#2; 0)
+field(reading; ""grams"")
+is(#4; #3)
+is(#4; #2)
+not(#6)
+both(#5; #7)
+keep(readings; #8)"
+gemini,cg020,"field(reading; ""value"")
+field(reading; ""raw_value"")
+is(#1; #2)
+not(#3)
+with(reading; ""flagged""; #4)
+each(readings_table; #5)
+as it was at(readings_table; before_flagging)
+missing: saving a recoverable backup or versioned snapshot of the original table"
+gemini,cg021,"field(person; ""role"")
+is(#1; ""new_walker"")
+keep(people; #2)
+is(#1; ""mentor"")
+keep(people; #4)
+put together(walker_and_mentor_groups)
+first of(pair)
+last of(pair)
+field(#7; ""role"")
+field(#8; ""role"")
+is(#9; #10)
+not(#11)
+pair up(#6; #12)
+field(shift; ""date"")
+in order of(walker_shifts; #14)
+first n of(#15; 2)
+lasting(#13; #16)
+missing: pairing each member of one group with a distinct member of a second group when the two groups have different sizes without forcing leftovers to pair"
+gemini,cg022,"ask(coordinator; ""clear a replacement mentor"")
+by(#1; walk_start)
+when(mentor_cancels; #2)
+is(#1; ""cleared"")
+not(#4)
+held when(#5; walk; ""replacement mentor not cleared before walk starts"")"
+gemini,cg023,"your way(""bring your referral""; ""write a reminder asking patients to bring their referral"")
+field(visit; ""patient"")
+field(visit; ""date"")
+day before(#3)
+day before(#4)
+remind(#2; #1; #5)
+each(visits; #6)"
+gemini,cg024,"message(patient; reminder; ""text"")
+held when(text_bounced; #1; ""text bounced"")
+up to n tries(#2; patient; 2)
+do(""put patient on my call list"")
+when(retry_bounced; #4)
+then(#3; #5)
+missing: checking whether a retried step is still held so a fallback runs only on final failure
+missing: appending a single item to an existing list"
+gemini,cg025,"not in(my_call_list; anas_call_list)
+because(#1; ""we do not both ring the same patient"")"
+gemini,cg026,"do(""play bridge creak sound"")
+do(""shake bridge"")
+until(creak_sound_ends; #2)
+do both and wait(#1; #3)
+when(player_steps_on_bridge; #4)
+missing: playing an audio effect and driving a synchronized visual or physical animation while the sound plays"
+gemini,cg027,"is(trip_direction; ""return"")
+not(#1)
+field(player; ""has_cart"")
+any of(#2; #3)
+do(""play bridge creak sound"")
+do(""stay quiet"")
+either(#4; #5; #6)
+when(player_steps_on_bridge; #7)
+missing: playing or suppressing an audio effect (or a no-op action for staying silent)"
+gemini,cg028,"do(""clap the rhythm"")
+do(""play the bar"")
+then(#1; #2)
+then(#3; #3)
+each(bars; #4)
+hand to(Eli; #5)
+your way(#6; ""write as a practice card"")"
+gemini,cg029,"field(practice_card; ""tempo"")
+is(#1; ""slowly"")
+either(#2; ""60 beats per minute""; #1)
+with(practice_card; ""tempo""; #3)
+because(#4; ""his dad can set the metronome"")
+missing: replacing a word or substring inside free text"
+gemini,cg030,"read cents(water_bill)
+field(person; ""nights_stayed"")
+each(people; #2)
+add up(#3)
+times(#1; #2)
+divided by(#5; #4)
+rounded to(#6; 0)
+with(person; ""water_bill_share_cents""; #7)
+each(people; #8)"
+gemini,cg031,"day before(today)
+field(email; ""sent_date"")
+is(#2; #1)
+keep(sent_emails; #3)
+first of(#4)
+field(#5; ""my_share"")
+field(bill; ""date"")
+month of(#7)
+is(#8; ""May"")
+keep(bills; #9)
+first of(#10)
+field(#11; ""my_share"")
+minus(#6; #12)
+missing: retrieving or extracting a bill from a sent email"
+gemini,cg032,"field(item; ""flower"")
+is empty(#1)
+either(#2; ""roses""; #1)
+with(item; ""flower""; #3)
+each(quote_items; #4)
+your way(#5; ""draft a wedding quote"")
+ask(couple; ""approve flower substitution"")
+is(#7; ""approved"")
+not(#8)
+held when(#9; substituted_quote; ""waiting for couple approval of substitution"")
+when(substitution_proposed; #10)"
+gemini,cg033,"days after(quote_date; 10)
+lasting(quoted_price; ""10 days"")
+days after within(order_date; quote_date; 10)
+not(#3)
+held when(#4; quoted_price; ""10-day price hold expired"")
+unsure as(""worked out""; peony_cost)
+with(quote; ""peony_cost""; #6)
+with(#7; ""price_valid_until""; #1)"
+gemini,cg034,"field(checkout; ""term"")
+is(#1; this_term)
+field(checkout; ""genre"")
+is(#3; ""mystery"")
+both(#2; #4)
+keep(checkout_log; #5)
+count by(#6; ""book"")
+keys of(#7)
+look up(#7; book)
+minus(0; #9)
+in order of(#8; #10)
+first n of(#11; 5)"
+gemini,cg035,"group(checkouts; ""book"")
+field(checkout; ""pupil"")
+each(pile; #2)
+count different(#3)
+each pile(#1; #4)
+because(#5; ""one long loan cannot skew the display"")
+missing: comparing each checkout to the immediately preceding checkout of the same book to ignore consecutive renewals by the same pupil"
+gemini,cg036,"field(bed; ""area"")
+is(#1; ""north"")
+keep(beds; #2)
+with(bed; ""assigned_to""; tuesday_crew)
+each(#3; #4)
+do(""put mulch down on north beds"")
+do(""water north beds"")
+hand to(tuesday_crew; #7)
+then(#6; #8)"
+gemini,cg037,"do(""check the soil"")
+hand to(tuesday_crew; #1)
+when(noon; #2)
+ask(tuesday_crew; ""decide whether to water"")
+then(#3; #4)
+is(#4; ""yes"")
+do(""water"")
+hand to(tuesday_crew; #7)
+either(#6; #8; ""skip watering"")
+then(#5; #9)
+when(rained_overnight; #10)"
+gemini,cg038,"ask(me; ""wearing glasses"")
+new row(""whistle_start""; current_time)
+with(#2; ""wearing_glasses""; #1)
+do(""log entry"")
+then(#3; #4)
+when(whistle_starts; #5)
+missing: capturing the current clock timestamp automatically
+missing: appending a new row to a persistent log"
+gemini,cg039,"field(entry; ""time"")
+field(entry; ""half_remembered"")
+unsure as(""guess""; #1)
+either(#2; #3; #1)
+with(entry; ""time""; #4)
+each(whistle_log; #5)
+because(#6; ""the audiologist can tell which entries are rough"")"
+gemini,cg040,"field(hint; ""revealing_level"")
+in order of(hints; #1)
+last n of(#2; 1)
+not in(#2; #3)
+tell(solver; #4)
+last of(#2)
+tell(solver; #6)
+when(solver_asks_for_last_hint; #7)
+missing: hiding or masking an item in a display until the solver asks to reveal it"
+gemini,cg041,"day before(today)
+as it was at(hints; #1)
+first of(#2)
+undo(edit_first_hint)
+first of(hints)
+tell(me; swapped_out_word)
+missing: comparing two text strings word by word to find which word was swapped out"
+gemini,cg042,"ahead of(count_in; bass_entrance; count_in_length)
+first of(chords)
+field(my_fill; ""start"")
+field(my_fill; ""end"")
+field(#2; ""start"")
+field(#2; ""end"")
+larger of(#3; #5)
+smaller of(#4; #6)
+less than(#7; #8)
+new row(""count_in""; #1)
+with(#10; ""overlap_start""; #7)
+with(#11; ""overlap_end""; #8)
+either(#9; #12; #10)
+your way(#13; ""draw musical timeline map"")"
+gemini,cg043,"field(rehearsal_tape; ""tempo"")
+unsure as(""readings""; #1)
+ask(Lin; ""check the tempo"")
+when(lin_checks_tempo; #3)
+either(lin_checked; #3; #2)
+missing: measuring or extracting tempo from an audio recording"
+gemini,cg044,"field(chore; ""name"")
+is(#1; ""bins"")
+field(chore; ""assignee"")
+next after(people; #3)
+either(#2; me; #4)
+with(chore; ""assignee""; #5)
+each(chores; #6)
+every(""Sunday""; #7)"
+gemini,cg045,"ask(kid_a; ""agree to swap turn"")
+ask(kid_b; ""agree to swap turn"")
+do both and wait(#1; #2)
+is(#1; ""yes"")
+is(#2; ""yes"")
+both(#4; #5)
+with(chore_a; ""assignee""; kid_b)
+with(chore_b; ""assignee""; kid_a)
+new row(""chore_a""; #7)
+with(#9; ""chore_b""; #8)
+not(#6)
+held when(#11; #10; ""both kids must agree to swap"")
+then(#3; #12)
+undo(#12)
+days after(swap_date; 7)
+when(#15; #14)"
+gemini,cg046,"field(job; ""swapped"")
+keep(jobs; #1)
+field(job; ""swapped_to_name"")
+with(job; ""assignee_name""; #3)
+each(#2; #4)
+tell(granddad; #5)
+because(#6; ""granddad knows whom to remind"")"
+gemini,cg047,"field(repair; ""promised_pickup_time"")
+in order of(repairs; #1)
+is within(#1; current_time; 2)
+at least(#1; current_time)
+both(#3; #4)
+with(repair; ""due_within_two_hours""; #5)
+each(#2; #6)
+missing: sub-day time arithmetic in hours (only day-level date operations exist) and getting the current clock time"
+gemini,cg048,"field(part; ""bike"")
+look up(bike_assignments; #1)
+tell(#2; ""part has arrived for your bike"")
+when(part_arrives; #3)"
+gemini,cg049,"do(""costume fitting"")
+hand to(soloist; #1)
+lasting(#2; ""10 minutes"")
+each(soloists; #3)
+count(soloists)
+times(#5; 10)
+more than(#6; rehearsal_duration_minutes)
+held when(#7; #4; ""not enough rehearsal time for all fittings"")
+do both and wait(chorus_rehearsal; #8)
+missing: assigning sequential 10-minute clock-time slots inside a time window"
+gemini,cg050,"is(bea_bus_status; ""on time"")
+either(#1; Bea; Max)
+is(person; #2)
+field(person; ""slot_order"")
+either(#3; 0; #4)
+in order of(lineup; #5)"
+gemini,cg051,"count by(gifts; ""donor"")
+keys of(#1)
+look up(#1; donor)
+is(#3; 1)
+keep(#2; #4)
+your way(#5; ""draft a thank-you mentioning the ramp their gifts will fund"")"
+gemini,cg052,"ask(finance; ""confirm the gifts"")
+is(#1; ""confirmed"")
+not(#2)
+held when(#3; thank_you_note; ""waiting for finance to confirm the gifts"")
+with(#4; ""sender_name""; director)
+message(donor; #5; ""letter"")
+each(first_time_donors; #6)
+then(#1; #7)
+missing: specifying a sender identity (sending on behalf of or under another person's name) on message or tell"
+gemini,cg053,"unsure as(""guess""; duration)
+either(is_guess; #1; duration)
+new row(""duration_minutes""; #2)
+missing: creating a persistent diary or table to store and append nap entries over time
+missing: enforcing or tagging a measurement unit (minutes) on a numeric field"
+gemini,cg054,"either(slept_through; """"; woke_by)
+with(nap_entry; ""woke_by""; #1)
+missing: adding an input box or column to an existing diary UI or schema"
+gemini,cg055,"in order of(players; ""rating"")
+pair up(#1; not_siblings)
+always(pair)
+pair up(#1; #3)
+missing: defining a two-player pair rule (checking whether two players in a candidate pair are siblings)
+missing: pairing players by closest rating rather than only checking a yes/no pair condition
+missing: falling back to a second pairing rule only when the first pairing is held"
+gemini,cg056,"do(""save draw"")
+then(#1; late_entries)
+undo(reshuffle)
+missing: saving a named snapshot of state before an event so it can be restored later"
+gemini,cg057,"lasting(theme; ""12 seconds"")
+ahead of(host_starts_speaking; theme_end; final_chord)
+missing: trimming or cutting an audio track to a specific duration
+missing: detecting a musical cue (the final chord) and overlapping spoken audio over music"
+gemini,cg058,"field(episode; ""spoken_intro"")
+is empty(#1)
+either(#2; long_mix; short_mix)
+each(episodes; #3)"
+gemini,cg059,"divided by(6; original_bowls)
+field(ingredient; ""quantity"")
+times(#2; #1)
+with(ingredient; ""quantity""; #3)
+each(ingredients; #4)
+missing: reading and transcribing quantities from a handwritten recipe card
+missing: parsing recipe amounts with fractions and cooking units into scalable numbers"
+gemini,cg060,"field(ingredient; ""name"")
+is(#1; ""onions"")
+field(ingredient; ""quantity"")
+rounded to(#3; 0)
+either(#2; #4; #3)
+with(ingredient; ""quantity""; #5)
+is(#3; ""a knob of butter"")
+held when(#7; #6; ""ask Gran about a knob of butter"")
+each(ingredients; #8)"
+gemini,cg061,"field(carton; ""condition"")
+is(#1; ""dented"")
+keep(cartons; #2)
+hand to(Mei; #3)
+when(delivery_scan_finishes; #4)
+missing: appending items to an existing persistent list (Mei's inspection list)"
+gemini,cg062,"field(carton; ""signed_by_mei"")
+not(#1)
+held when(#2; carton; ""off sales floor until Mei signs"")
+each(dented_cartons; #3)
+field(carton; ""released_by"")
+is(#5; ""Mei"")
+field(carton; ""released_date"")
+is(#7; today)
+both(#6; #8)
+keep(cartons; #9)
+tell(me; #10)
+missing: recording a formal sign-off event that automatically releases held items"
+gemini,cg063,"out of(numerator; denominator)
+tell(me; #1)
+divided by(numerator; denominator)
+rounded to(#3; decimal_places)
+tell(me; #4)
+then(#2; #3)
+then(#6; #5)
+missing: formatting and showing a symbolic or reduced fraction step separately from decimal conversion"
+gemini,cg064,"ask(me; next_problem)
+held when(answer_wrong; #1; ""try again"")
+up to n tries(#2; next_problem; 2)
+your way(next_problem; ""show the working"")
+tell(me; #4)
+then(#3; #5)
+missing: grading or checking the learner's submitted answer against the correct solution"
+gemini,cg065,"rows of file(crew_folder; ""weigh-in slips"")
+in order of(#1; ""weight"")
+last n of(#2; 3)
+missing: placing markers for selected items onto a map"
+gemini,cg066,"field(entry; ""weight_kg"")
+rounded to(#1; 0)
+with(entry; ""weight_kg""; #2)
+each(raw_weights; #3)
+your way(#4; ""draw a poster"")
+missing: saving or archiving the raw list in persistent storage for next year"
+gemini,cg067,"because(""cover lunch""; ""I take Mum to her appointment"")
+your way(#1; ""write a draft note asking my brother"")"
+gemini,cg068,"is(brother_status; ""busy"")
+your way(""cover lunch""; ""write a separate draft request for Jo"")
+either(#1; #2; """")
+missing: enforcing redaction or exclusion of sensitive details (Mum's appointment details) when drafting a message"
+gemini,cg069,"any of(sunrise; caster_dismisses)
+until(#1; spell_effect)
+your way(#2; ""write a spell"")
+missing: representing a continuous active effect that ends upon whichever comes first of a time-of-day event (sunrise) or early dismissal"
+gemini,cg070,"with(spell_rule; ""range""; ""6 squares"")
+is within(target; origin; 6)
+missing: finding and replacing a specific word (""nearby"") inside prose text
+missing: computing grid distance in squares on a map"
+gemini,cg071,"field(key; ""buzzes_after_tuning"")
+keep(keys; #1)
+field(key; ""times_heard"")
+is(#3; 1)
+unsure as(""readings""; key)
+either(#4; #5; key)
+each(#2; #6)"
+gemini,cg072,"hand to(Sam; ""test buzzing keys again"")
+hand to(me; ""listen from the back row"")
+do both and wait(#1; #2)"
+gemini,cg073,"field(paint; ""room"")
+is(#1; ""hallway"")
+not(#2)
+in order of(paint_labels; #3)
+missing: reading physical paint can labels in the shed into structured rows
+missing: custom priority ordering (putting one named value like ""hallway"" first without relying on boolean sort order)"
+gemini,cg074,"field(paint; ""colour"")
+is(#1; ""warm white"")
+field(paint; ""code"")
+is empty(#3)
+both(#2; #4)
+unsure as(""missing""; ""warm white"")
+with(paint; ""colour""; #6)
+either(#5; #7; paint)
+held when(#5; #8; ""bring a paint chip"")
+each(paint_list; #9)
+missing: setting a personal reminder without a specific calendar date"
+gemini,cg075,"hand to(first_barista; ""weigh the beans"")
+hand to(first_barista; ""fill the hopper"")
+then(#1; #2)
+your way(#3; ""write an opening checklist"")
+missing: creating an interactive checklist whose steps can be ticked off as completed"
+gemini,cg076,"with(weighing; ""unit""; ""grams"")
+either(scale_flickers; second_weighing; """")
+with(#1; ""second_weighing""; #2)
+missing: enforcing a consistent measurement unit (grams) across all measurements
+missing: reserving a blank writable space on a checklist form for an optional second weighing"
+gemini,cg077,"your way(match_report; ""cut to 200 words"")
+field(quote; ""speaker"")
+is(#2; ""captain"")
+with(quote; ""from_captain""; #3)
+each(quotes; #4)
+missing: counting words in text to enforce an exact 200-word limit
+missing: annotating inline quotes inside a prose document with their speaker"
+gemini,cg078,"tell(reporter; cuts)
+ask(coach; ""clear her quote"")
+then(#1; #2)"
+gemini,cg079,"ask(learner; ""choose a passage"")
+lasting(reading_warm_up; ""10 minutes"")
+then(#1; #2)
+missing: presenting a selectable menu of passages for the learner to choose from
+missing: running a timed 10-minute interactive session"
+gemini,cg080,"ask(learner; ""try the word again"")
+do(""read the word aloud"")
+when(still_stalled; #2)
+then(#1; #3)
+when(learner_stalls_on_word; #4)
+missing: detecting in real time when a learner stalls on a word
+missing: spoken audio output (reading a word aloud)"
+gemini,cg081,"days after(today; 1)
+your way(#1; ""write a draft message asking Lee whether he wants company during tomorrow's infusion"")"
+gemini,cg082,"lasting(visit; ""20 minutes"")
+your way(#1; ""write that I will stay twenty minutes unless Lee asks me to leave sooner"")
+missing: attaching an early-end condition (""unless asked to leave sooner"") to a timed duration"
+gemini,cg083,"field(run; ""source"")
+is(#1; ""word of mouth"")
+field(run; ""score"")
+unsure as(""readings""; #3)
+either(#2; #4; #3)
+with(run; ""score""; #5)
+each(runs; #6)
+group(#7; ""player"")
+in order of(pile; ""score"")
+last n of(#9; 2)
+each(#10; #3)
+add up(#11)
+each pile(#8; #12)
+keys of(#13)
+look up(#13; player)
+in order of(#14; #15)
+missing: sorting in descending order (highest first) and assigning rank numbers
+missing: labelling a specific provenance type (""word of mouth"") beyond the fixed unsure kinds"
+gemini,cg084,"week of(today)
+days after(#1; 4)
+by(""dispute a score""; #2)
+hand to(players; #3)
+ask(referee; ""approve score correction"")
+not(referee_approved)
+held when(#6; corrected_score; ""waiting for referee approval"")
+then(#4; #5)
+missing: resolving a relative weekday (""Friday"") to the upcoming Friday regardless of the current day of the week"
+gemini,cg085,"then(flute_solo; my_entrance)
+missing: detecting the bar in a musical score where two melodies overlap
+missing: visually marking an entrance and circling a bar on sheet music"
+gemini,cg086,"with(score_bar; ""fingering""; conductor_new_fingering)
+undo(#1)
+then(rehearsal; #2)
+missing: adding an erasable pencil annotation on sheet music that can be removed cleanly rather than kept beside an undo record"
+gemini,cg087,"then(""cool biscuits""; ""ice biscuits"")
+with(biscuit_recipe; ""temperature_unit""; ""Celsius"")
+with(#2; ""cooling_and_icing""; #1)
+your way(#3; ""write out the biscuit recipe"")
+missing: automatically detecting and converting non-Celsius temperature values embedded in recipe text"
+gemini,cg088,"with(biscuit_recipe; ""bake_cue""; ""until golden"")
+first of(batches)
+ask(granddaughter; ""what colour she sees on her first batch"")
+when(first_batch_done; #3)"
+gemini,cg089,"times(revision_hours; hourly_rate)
+plus(first_sketch_flat_rate; #1)
+new row(""first_sketch_fee""; first_sketch_flat_rate)
+with(#3; ""revisions_fee""; #1)
+with(#4; ""total""; #2)
+your way(#5; ""draft an invoice"")"
+gemini,cg090,"days after(cover_accepted_date; 30)
+with(invoice; ""invoice_date""; cover_accepted_date)
+with(#2; ""due_date""; #1)
+by(""payment""; #1)
+when(client_accepts_cover; #3)
+missing: automatically capturing the date of the triggering event (""when the client accepts the cover"")"
+gemini,cg091,"group(pupils; ""coach"")
+count(coach_group)
+hand to(assigned_adult; #2)
+each pile(#1; #3)
+then(#4; departure)
+missing: pairing or assigning one distinct adult from a list of adults to each coach group"
+gemini,cg092,"less than(first_count; expected_count)
+hand to(assigned_adult; ""count the group again"")
+less than(#2; expected_count)
+message(office; ""count is short""; ""phone"")
+either(#3; #4; """")
+then(#2; #5)
+either(#1; #6; """")"
+gemini,cg093,"rows of file(door_sheets; ""this_winter"")
+rows of file(door_sheets; ""last_winter"")
+field(row; ""ticket_income"")
+each(#1; #3)
+total of(#4)
+each(#2; #3)
+total of(#6)
+minus(#5; #7)"
+gemini,cg094,"rounded to(increase; 0)
+unsure as(""late fix""; #1)
+not(refunds_cleared)
+either(#3; #2; #1)"
+gemini,cg095,"your way(""ask the venue how wide its accessible entrance is in centimetres""; ""write a call script"")"
+gemini,cg096,"is(front_desk_answer_kind; ""guess"")
+ask(building_manager; ""measure the accessible entrance width in centimetres"")
+either(#1; #2; front_desk_answer)
+your way(#3; ""write into the call script"")
+missing: checking whether a value is marked as unsure of kind ""guess""
+missing: adding a conditional branch to an existing conversational call script"
+gemini,cg097,"your way(""one round""; ""explain"")
+hand to(volunteer; #1)
+hand to(newcomers; ""play"")
+then(#2; #3)
+missing: setting up or reserving a physical teaching table and assigning roles to it"
+gemini,cg098,"is before(current_time; ""20:00"")
+held when(#1; open_seat; ""reserved for late arrivals until 8:00"")
+first of(waiting_list)
+ask(#3; ""take the open seat"")
+when(eight_oclock_and_seat_still_open; #4)
+missing: waiting until a specific time of day (8:00) rather than a number of days
+missing: offering a seat sequentially down a waiting list if the first person declines"
+gemini,cg099,"rows of file(label_files; ""track sheet"")
+field(track; ""edit_type"")
+is(#2; ""clean"")
+keep(#1; #3)
+in order of(#4; ""duration"")
+first n of(#5; 3)"
+gemini,cg100,"field(edit_a; ""duration"")
+field(edit_b; ""duration"")
+is(#1; #2)
+ask(presenter; ""choose an edit and state why"")
+because(chosen_edit; reason)
+days after(today; 1)
+remind(producer; #5; #6)
+then(#4; #7)
+either(#3; #8; """")
+missing: detecting ties in length across a list of edits
+missing: appending the presenter's choice and reason to a persistent log"
+gemini,cg101,"next after(people; last_week_first)
+every(""week""; #1)
+when(cheap_rate_starts; #2)
+missing: scheduling a start trigger by time of day (when the cheap electricity rate kicks in)
+missing: generating a full rotated turn order (rota) for all participants starting from the person who goes first"
+gemini,cg102,"held when(wash_failed; wash_attempt; ""wash failed"")
+up to n tries(#1; current_person; 2)
+by(#2; next_slot_start)
+missing: enforcing a time-of-day slot deadline and checking whether a retry duration fits before the next person's slot begins"
+gemini,cg103,"rows of file(tally_cards; ""sunday"")
+group(#1; ""jam"")
+add up each(#2; ""jars_sold"")
+keys of(#3)
+look up(#3; jam)
+in order of(#4; #5)
+last n of(#6; 5)
+missing: ordering the top five highest-first (descending) rather than ascending"
+gemini,cg104,"days after(today; -7)
+as it was at(flavour_ranks; #1)
+field(flavour; ""name"")
+look up(#2; #3)
+field(flavour; ""rank"")
+less than(#5; #4)
+with(flavour; ""moved_up""; #6)
+field(flavour; ""tally_smudged"")
+unsure as(""readings""; #5)
+either(#8; #9; #5)
+with(#7; ""rank""; #10)
+each(this_week_flavours; #11)
+missing: computing numeric rank positions (1st, 2nd, 3rd...) from a sorted list"
+"qwen3.5:9b (local, untuned)",cb001,"group(loaves; sold out)
+in order of(#1; day of month)
+first n of(#2; 3)
+missing: Saturdays"
+"qwen3.5:9b (local, untuned)",cb002,"count where(days from(we baked; #1); at least 20 of(loaf))
+missing: we baked
+missing: that loaf"
+"qwen3.5:9b (local, untuned)",cb003,missing: how that list changed since we raised prices
+"qwen3.5:9b (local, untuned)",cb004,"when(repair; picked up)
+message(rider; #1)
+by(#2; text)"
+"qwen3.5:9b (local, untuned)",cb005,"is(#1; gift)
+either(#2; tell(payer; #1), tell(receiver; #1))
+missing: send it to whoever paid instead (the specific action of sending is not in the word list, only 'tell' exists)
+missing: whoever paid (no word for identifying the payer directly without a field or earlier step reference)"
+"qwen3.5:9b (local, untuned)",cb006,"missing: show me
+field(#1; net take)
+minus(#1; card fees)
+by(#2; stall)"
+"qwen3.5:9b (local, untuned)",cb007,"missing: round once at closing
+rounded to(#1; 5)
+missing: to the nearest nickel"
+"qwen3.5:9b (local, untuned)",cb008,"do(both and wait; print envelopes; invitations dry)
+missing: can we (question form not supported by available words)
+missing: while (temporal overlap logic requires specific 'wait' or 'then' structure, but 'while' as a direct connector is missing; closest is 'do both and wait')"
+"qwen3.5:9b (local, untuned)",cb009,"wait for(order; Jo signs off on a sample)
+held when(Jo signs off on a sample; #1)"
+"qwen3.5:9b (local, untuned)",cb010,"missing: if she says no
+missing: yesterday's design
+missing: restore"
+"qwen3.5:9b (local, untuned)",cb011,"rows of file(leases; 1)
+ending of(#1)
+days from(#1; #1)
+missing: next six weeks"
+"qwen3.5:9b (local, untuned)",cb012,missing: put empty units in a separate list so i can book cleaners
+"qwen3.5:9b (local, untuned)",cb013,"missing: flag (the word ""flag"" is not in the list)
+count where(orders; might miss the funeral)
+missing: might miss the funeral (this phrase cannot be expressed with the given words)"
+"qwen3.5:9b (local, untuned)",cb014,missing: use the chapel's time if it disagrees with our ticket
+"qwen3.5:9b (local, untuned)",cb015,missing: order enough oat milk to last through Friday
+"qwen3.5:9b (local, untuned)",cb016,missing: use last Friday's sales if the forecast is blank
+"qwen3.5:9b (local, untuned)",cb017,"count where(alterations; redone)
+missing: more than once"
+"qwen3.5:9b (local, untuned)",cb018,"missing: show who did the original fitting, too"
+"qwen3.5:9b (local, untuned)",cb019,pair up(kids; chose different experiments)
+"qwen3.5:9b (local, untuned)",cb020,"missing: keep siblings apart
+missing: even if one kid has to work alone"
+"qwen3.5:9b (local, untuned)",cb021,"remind(families; #1) on(#2)
+held when(#3; books are due)
+ahead of(#4; 3)
+field(#5; books)
+field(#6; due date)
+days after(#7; #6)
+minus(#8; #7)
+days from(#9; #8)
+missing: three school days"
+"qwen3.5:9b (local, untuned)",cb022,missing: skip anyone who's already renewed
+"qwen3.5:9b (local, untuned)",cb023,"group(teams; wins)
+in order of(#1; wins)
+count where(#1; speaker points)
+missing: break ties on speaker points"
+"qwen3.5:9b (local, untuned)",cb024,"group(speaker scores; side)
+each pile(#1; values of)
+smallest of(#1; #2)
+undo(#3)
+missing: drop"
+"qwen3.5:9b (local, untuned)",cb025,"count where(rolls; strip length is at least 30 cm)
+missing: how many full 30 cm strips can each class cut from its roll (requires knowing the roll lengths and class assignments, which are not provided in the request)"
+"qwen3.5:9b (local, untuned)",cb026,missing: leave a metre untouched for the display
+"qwen3.5:9b (local, untuned)",cb027,"missing: show
+missing: students
+missing: missing
+missing: both
+missing: forms
+missing: as of
+missing: noon"
+"qwen3.5:9b (local, untuned)",cb028,"missing: which
+missing: cleared up
+missing: since
+missing: I
+missing: last
+missing: checked"
+"qwen3.5:9b (local, untuned)",cb029,"tell(drivers; #1)
+missing: when a stop moves more than a block"
+"qwen3.5:9b (local, untuned)",cb030,"wait for(dispatch; new address)
+missing: confirm"
+"qwen3.5:9b (local, untuned)",cb031,missing: quiz me again on the fractions I missed
+"qwen3.5:9b (local, untuned)",cb032,missing: stop after I get four right in a row
+"qwen3.5:9b (local, untuned)",cb033,"group(boxes; expiration date)
+in order of(#1; expiration date)
+missing: pack"
+"qwen3.5:9b (local, untuned)",cb034,"field(#1; date)
+is(#1; read date(today))
+keep(#2; #1)
+missing: set aside, walk-ins"
+"qwen3.5:9b (local, untuned)",cb035,missing: which numbers in this draft came from interviews
+"qwen3.5:9b (local, untuned)",cb036,missing: mark rough estimates so readers don't take them as counts
+"qwen3.5:9b (local, untuned)",cb037,missing: fill tonight's empty shifts with trained volunteers
+"qwen3.5:9b (local, untuned)",cb038,"try each(backups; agree; yes)
+missing: one at a time
+missing: until somebody agrees"
+"qwen3.5:9b (local, untuned)",cb039,"missing: don't
+missing: ask
+missing: the same person
+missing: twice"
+"qwen3.5:9b (local, untuned)",cb040,"count where(visitors; came in time(#1; 30))
+missing: within a month (came in time uses days, not months)"
+"qwen3.5:9b (local, untuned)",cb041,"is one of(pass; shared)
+either(maybe; #1, not shared)
+missing: call that a maybe"
+"qwen3.5:9b (local, untuned)",cb042,"put together(households; #1)
+each(#2; thank)
+missing: once even if they gave twice"
+"qwen3.5:9b (local, untuned)",cb043,missing: let the family choose whether their name goes on the wall
+"qwen3.5:9b (local, untuned)",cb044,missing: match foster homes to dogs under their weight limit
+"qwen3.5:9b (local, untuned)",cb045,"missing: use pounds on the cards
+missing: and kilos in the file"
+"qwen3.5:9b (local, untuned)",cb046,"rows of file(crew notes; #1)
+missing: washed-out sections
+missing: Saturday
+missing: map"
+"qwen3.5:9b (local, untuned)",cb047,missing: show the old route beside the detour
+"qwen3.5:9b (local, untuned)",cb048,"group(cancellations; wait time)
+keys of(#1)
+new row(wait time; #1)
+tell(#2; #3)
+missing: offer"
+"qwen3.5:9b (local, untuned)",cb049,"wait for(next person; 15)
+by(#1; #2)
+missing: give them (who is ""them"")
+missing: asking (the act of asking)"
+"qwen3.5:9b (local, untuned)",cb050,"missing: help me track
+read date(Dad; #1)
+held when(#2; #3)
+missing: actually ate breakfast"
+"qwen3.5:9b (local, untuned)",cb051,missing: leave it blank if nobody saw him eat
+"qwen3.5:9b (local, untuned)",cb052,"missing: show (the request asks to display/show, but no word for 'show' exists; closest is 'do' which implies an action like publish/list/post/file)
+field(#1; walk distance)
+days from(#2; today; yesterday)
+each(#3; #1; #2)
+read date(#4; #3)
+missing: miles (the word 'miles' is not in the list, only 'cents' has a specific read function)"
+"qwen3.5:9b (local, untuned)",cb053,"missing: mark days (the request asks to mark/highlight specific days, but there is no word in the list for ""mark"" or ""highlight"")
+count where(phone; disagree)
+count where(watch; disagree)
+missing: where my phone and watch disagree (the phrase ""disagree"" is not in the word list; we can only check if they are one of a set, empty, etc., but not specifically ""disagree"" unless defined as a value)"
+"qwen3.5:9b (local, untuned)",cb054,group(overnight records; date people fell asleep)
+"qwen3.5:9b (local, untuned)",cb055,missing: what if we only know roughly when that was?
+"qwen3.5:9b (local, untuned)",cb056,"missing: send
+missing: tomorrow's
+missing: prep notes
+missing: in each patient's preferred language"
+"qwen3.5:9b (local, untuned)",cb057,"missing: if we don't know it
+ask(before sending; #1)
+tell(#1; whoever runs this)
+by(#2; Tuesday)"
+"qwen3.5:9b (local, untuned)",cb058,"missing: who was covering both desks
+missing: when the alarm rang"
+"qwen3.5:9b (local, untuned)",cb059,"look up(rota; corrections)
+held when(corrections; #1)
+missing: show"
+"qwen3.5:9b (local, untuned)",cb060,"missing: compare (the word ""compare"" is not in the list; we can only check conditions like ""is"", ""is before"", etc., or get values)
+field(#1; fastest mile)
+field(#2; fastest mile)
+held when(#3; break)
+as it was at(#4; #3)
+days between(#5; #1; #6)
+missing: before and after (the phrase ""before and after"" implies a comparison of two specific times relative to an event, but the list lacks a direct way to define ""fastest mile before break"" vs ""fastest mile after break"" as distinct entities without more complex logic not present in the word list)"
+"qwen3.5:9b (local, untuned)",cb061,missing: ignore downhill runs so it's fair
+"qwen3.5:9b (local, untuned)",cb062,"tell(healer #1; ping)
+tell(healer #2; ping)
+then(#1; #2)
+missing: shield drops"
+"qwen3.5:9b (local, untuned)",cb063,"is one of(one; stunned)
+either(ping the reserve; tell the healer; #1)
+missing: instead of"
+"qwen3.5:9b (local, untuned)",cb064,"do(board; publish)
+each(hint; do both and wait(#1; #1))
+missing: save"
+"qwen3.5:9b (local, untuned)",cb065,"undo(a new act that takes back(hint); kept beside it)
+missing: without refunding the coin"
+"qwen3.5:9b (local, untuned)",cb066,"count where(players; won three games straight today)
+missing: won three games straight today"
+"qwen3.5:9b (local, untuned)",cb067,missing: a bye shouldn't break the streak or add to it
+"qwen3.5:9b (local, untuned)",cb068,"missing: replay
+missing: last ten seconds
+missing: other player's view"
+"qwen3.5:9b (local, untuned)",cb069,"missing: slow it down
+missing: only
+missing: while
+missing: the doors are closing"
+"qwen3.5:9b (local, untuned)",cb070,"group(players; present at the kill)
+share out(loot; #1)
+each pile(#1)
+values of(#1)"
+"qwen3.5:9b (local, untuned)",cb071,"missing: leftover coins
+missing: guild bank
+missing: put"
+"qwen3.5:9b (local, untuned)",cb072,"missing: compare (the word ""compare"" is not in the list)
+each pile(splits; split)
+look up(#1; best completed run)
+is(#2; #1)"
+"qwen3.5:9b (local, untuned)",cb073,missing: keep the old record if the times tie
+"qwen3.5:9b (local, untuned)",cb074,missing: seat newcomers beside someone who knows the rules
+"qwen3.5:9b (local, untuned)",cb075,missing: rotate hosts every other round
+"qwen3.5:9b (local, untuned)",cb076,"do(both and wait; alto part; melody)
+by(#1; whoever runs this)
+missing: play the alto part while I sing the melody (the ""while"" implies simultaneous action, which is covered by ""do both and wait"", but the specific roles ""alto part"" and ""melody"" are not in the word list as nouns to be used directly with ""do""; however, the instruction says ""Never invent a word"". The request asks to play parts. The words available are actions like ""do"", ""tell"", ""ask"". There is no word for ""play"". There is no word for ""alto part"" or ""melody"" as standalone nouns except perhaps inside a phrase like ""values of"" or similar, but those require a list source. The request implies an action on specific musical parts. Since ""play"" is not in the list and ""alto part""/""melody"" cannot be formed from the list words (no word for 'part', no word for 'melody'), this part is missing.)
+missing: play the alto part while I sing the melody"
+"qwen3.5:9b (local, untuned)",cb077,missing: loop the tricky bit until i tap stop
+"qwen3.5:9b (local, untuned)",cb078,"field(track; duration)
+keep(track; duration is less than 4)
+first n of(#1; 5)
+missing: queue"
+"qwen3.5:9b (local, untuned)",cb079,missing: don't play the same artist back to back
+"qwen3.5:9b (local, untuned)",cb080,"do(#1; save a copy)
+ahead of(#2; #3)
+by(#4; clean up the vocals)
+missing: save a copy
+missing: clean up the vocals"
+"qwen3.5:9b (local, untuned)",cb081,"missing: bring back (undo)
+field(chorus; #1)
+day before(#1)
+missing: just (limit to a specific amount or range)"
+"qwen3.5:9b (local, untuned)",cb082,"missing: start the click
+missing: two bars before
+missing: i come in"
+"qwen3.5:9b (local, untuned)",cb083,"missing: fade it out
+missing: once
+missing: the bass joins"
+"qwen3.5:9b (local, untuned)",cb084,"missing: pay the opener
+missing: divide ticket money"
+"qwen3.5:9b (local, untuned)",cb085,missing: use the door tally if the scanner went offline
+"qwen3.5:9b (local, untuned)",cb086,"remind(#1; practice)
+held when(dinner; #2)
+by(#3; weekdays)
+missing: after"
+"qwen3.5:9b (local, untuned)",cb087,"missing: skip it
+is within(#1; #2; 20)
+days after(#3; #4)
+field(#5; #6)
+read date(#7; #8)
+day of month(#9; #10)
+keep(#11; #12)"
+"qwen3.5:9b (local, untuned)",cb088,"missing: probably
+missing: same show"
+"qwen3.5:9b (local, untuned)",cb089,"is one of(tape label; #1)
+either(#1; sound; #2)
+missing: tell me whether that's from the tape label or the sound"
+"qwen3.5:9b (local, untuned)",cb090,missing: whose turn is it to take the bins out
+"qwen3.5:9b (local, untuned)",cb091,"missing: if they're away
+missing: swap their turn with mine"
+"qwen3.5:9b (local, untuned)",cb092,"every(3 days from(sunrise); #1)
+do(water; #1)
+held when(#2; sunrise)"
+"qwen3.5:9b (local, untuned)",cb093,"missing: skip a cycle
+missing: half an inch of rain
+missing: overnight"
+"qwen3.5:9b (local, untuned)",cb094,missing: keep the original schedule afterward
+"qwen3.5:9b (local, untuned)",cb095,"missing: show me
+field(photos; date)
+is before(#1; day of month(kids started school; 1))
+missing: kids started school"
+"qwen3.5:9b (local, untuned)",cb096,"missing: hide (no word for this action)
+not in(kids asked me not to share; #1)
+missing: anything (no word for ""anything"" as a standalone noun phrase)"
+"qwen3.5:9b (local, untuned)",cb097,"missing: scale this recipe
+share out(six servings; #1)
+share out(ten servings; #2)
+values of(#1)
+divide each(#2; #3)
+add up each(#4)"
+"qwen3.5:9b (local, untuned)",cb098,"missing: round eggs up
+missing: leave the flour exact"
+"qwen3.5:9b (local, untuned)",cb099,"missing: how much (implies a difference or amount, but no word for ""jump"" or direct subtraction of bills exists; only ""minus"" works for numbers, not named items like ""heating bill"")
+missing: since (implies a comparison between two time points or events, but the structure requires explicit inputs like dates or values)
+missing: rent went up (implies checking if rent increased, but no word for ""went up"" or comparing past vs current rent directly; only ""is before"", ""is after"", ""plus"", ""minus"" exist)
+missing: heating bill (no specific word to refer to a named item like ""heating bill"" other than using the name as input #1, but the context of ""jump"" and ""since"" cannot be formed with available words)"
+"qwen3.5:9b (local, untuned)",cb100,"missing: compare
+missing: same months
+missing: last year
+missing: so winter doesn't skew it"
+"qwen3.5:9b (local, untuned)",cb101,"wait for(cat; dusk)
+missing: let me know (tell)
+missing: if (is empty / is before / count where)
+missing: hasn't come in (not in)"
+"qwen3.5:9b (local, untuned)",cb102,"try each(my neighbour; #1; #2)
+wait for(#1; 10)
+missing: if I don't answer within ten minutes (the condition ""if I don't answer"" cannot be expressed with the available words, as there is no word for ""answer"" or a conditional ""if not"")"
+"qwen3.5:9b (local, untuned)",cb103,"missing: which shelves
+field(board; length)
+smallest of(#1)
+count where(shelves; #2)"
+"qwen3.5:9b (local, untuned)",cb104,missing: allow three millimetres for every saw cut
+"qwen3.5:9b (local, untuned)",cg001,"rows of file(till receipts; #1)
+group(#1; pickup slot)
+count each(#2)
+in order of(#2; count each)
+last n of(#1; 3)
+missing: last Saturday's (cannot determine which year or specific date without a reference point to calculate 'last Saturday')"
+"qwen3.5:9b (local, untuned)",cg002,"group(slots; time)
+in order of(#1; time)
+earlier of(#2; #3)
+missing: if two slots tie, put the earlier one first so I know when to bring Jo in"
+"qwen3.5:9b (local, untuned)",cg003,"count where(boxed orders; checked by me)
+tell(Jo; #1)
+by(#2; now)
+missing: checked by me
+missing: now"
+"qwen3.5:9b (local, untuned)",cg004,"field(archive; #1)
+pair up(quotation; field)
+missing: leaves doubtful dates marked as guesses"
+"qwen3.5:9b (local, untuned)",cg005,"missing: can pupils compare
+missing: the quotes
+missing: before they see my notes
+missing: so they form their own views"
+"qwen3.5:9b (local, untuned)",cg006,"missing: schedule
+missing: stock count
+missing: Thursday's delivery
+missing: give
+missing: freezer section
+missing: Mo"
+"qwen3.5:9b (local, untuned)",cg007,"missing: if Mo's away
+is one of(Mo; away)
+either(#1; #2; #3)
+tell(shift lead; #4)
+by(#5; file sheet)
+ahead of(#6; #7)
+do(initial sheet; #8)"
+"qwen3.5:9b (local, untuned)",cg008,"missing: put my therapist's exercises on a card
+in order of(exercises; shown)
+do(#1)"
+"qwen3.5:9b (local, untuned)",cg009,"missing: leave room for her to clarify what ""gentle"" means
+tell(#1; me)
+by(#2; Tuesday)"
+"qwen3.5:9b (local, untuned)",cg010,"in order of(games we own; length)
+last n of(#1; 2)
+keep(#2; seats six without teams)
+missing: pick (the word ""pick"" is not in the list, but ""keep"" implies selection; however, if strict adherence to the list is required and ""pick"" cannot be formed, this part is missing. But looking at the logic: we need the two shortest games that meet a condition. The steps `in order of`, `last n of`, and `keep` achieve this. Wait, `keep` filters. So `in order of(games we own; length)` sorts them. `last n of(#1; 2)` gets the last two (shortest). `keep(#2; seats six without teams)` filters those two. This seems correct.)
+missing: pick (if ""pick"" is strictly required and not derivable from ""keep"", but usually ""keep"" acts as the selection mechanism here. Let's re-read the request: ""Can you pick..."". The output steps describe the data transformation. The word ""pick"" itself is not in the list. Can we say ""give me""? No. Can we say ""return""? No. So ""pick"" is missing.)
+missing: games we own (this phrase is not in the list of allowed words for inputs, but the prompt says ""An input is a name..."". ""games we own"" is a name/description. Is it allowed? The instruction says ""Use ONLY the words in this list."" It doesn't explicitly ban natural language names for inputs like ""library books"" in the example. However, the example uses ""library books"". So ""games we own"" should be fine as an input name.)
+missing: seats six without teams (this is a condition. The word ""seats"" is not in the list. ""six"" is a number. ""without"" is in the list. ""teams"" is not. This whole phrase cannot be said with the words.)
+
+Wait, let's re-evaluate the constraints.
+""Use ONLY the words in this list.""
+Inputs can be names, quoted values, numbers, or earlier steps.
+The example: `count where(library books; overdue)`. ""library books"" is an input name. ""overdue"" is a condition name? Or part of the phrase? The word ""overdue"" is not in the list. But it's inside the step definition `count where({1} {2} says yes to)`. So `{2}` is the condition. In the example, `{2}` is ""overdue"". This implies that specific terms like ""overdue"" or ""seats six without teams"" are treated as the content of the input slot `{2}`, even if they aren't in the word list?
+Re-reading: ""Use ONLY the words in this list."" ... ""An input"
+"qwen3.5:9b (local, untuned)",cg011,"missing: if a seventh person comes
+missing: can we switch to team games
+ask(#1; #2)
+by(#3; #4)
+missing: ask the newcomer to pick one"
+"qwen3.5:9b (local, untuned)",cg012,"do(#1; save)
+with(#1; its {2} set to {3})
+missing: six-player list
+missing: so I can bring it back after someone leaves"
+"qwen3.5:9b (local, untuned)",cg013,"missing: mark
+count where(alto notes; breathe)
+when(tenor notes; last note)"
+"qwen3.5:9b (local, untuned)",cg014,"tell(marks; #1)
+with(#1; label set to ""my suggestion"")
+missing: so nobody mistakes them for the composer's"
+"qwen3.5:9b (local, untuned)",cg015,"missing: make a move-out list
+field(wall repairs; #1)
+field(painting; #2)
+put together(#3; #4)
+ahead of(#5; #6)
+by(#7; two evenings)
+missing: gives us two evenings for both"
+"qwen3.5:9b (local, untuned)",cg016,"missing: skip painting
+is one of(landlord; patches)
+keep(#1; photos)"
+"qwen3.5:9b (local, untuned)",cg017,"do both and wait(message; #1; email)
+message(#2; regulars)
+by(#3; damaged jackets)
+before(#4; rows of file; online)
+missing: draft a note offering first pick"
+"qwen3.5:9b (local, untuned)",cg018,"wait for(they; 0)
+held when(#1; #2)
+by(#3; noon Friday)
+with(#4; shelf price)
+held when(#5; #6)
+because(#7; #8)
+missing: use the shelf price unless a jacket is torn"
+"qwen3.5:9b (local, untuned)",cg019,"rows of file(lab book; 1)
+try each(#1; read cents; is within(0; 1))
+missing: rounded to whole grams
+missing: raw numbers"
+"qwen3.5:9b (local, untuned)",cg020,"missing: flag the changed readings
+missing: leave my original table recoverable"
+"qwen3.5:9b (local, untuned)",cg021,"pair up(new dog walkers; is one of(mentors))
+lasting(#1; 2)
+missing: first two shifts"
+"qwen3.5:9b (local, untuned)",cg022,"missing: if a mentor cancels
+missing: can the coordinator clear a replacement
+missing: before the walk starts"
+"qwen3.5:9b (local, untuned)",cg023,"remind(patients; bring referral)
+held when(#1; #2)
+by(#3; #4)
+missing: ask patients to bring their referral
+missing: arrives two days before the visit
+missing: the visit"
+"qwen3.5:9b (local, untuned)",cg024,"try each(text; bounce)
+held when(#1; #2)
+then(#3; put together(patient; call list))
+missing: if the text bounces (conditional logic not in word list)
+missing: once more (iteration count not in word list)"
+"qwen3.5:9b (local, untuned)",cg025,missing: keep my call list separate from Ana's so we don't both ring the same patient
+"qwen3.5:9b (local, untuned)",cg026,"missing: make the bridge creak
+missing: when the player steps on it
+missing: shake while the sound plays"
+"qwen3.5:9b (local, untuned)",cg027,"missing: can it stay quiet
+missing: on the return trip
+missing: unless the player brings the cart"
+"qwen3.5:9b (local, untuned)",cg028,"missing: make a practice card
+missing: has Eli clap the rhythm
+missing: before playing it
+missing: repeat each bar twice"
+"qwen3.5:9b (local, untuned)",cg029,"tell(dad; #1)
+with(#2; 60)
+missing: replace ""slowly""
+missing: set the metronome"
+"qwen3.5:9b (local, untuned)",cg030,"share out(water bill; nights stayed)
+each pile(rounded to(#1; 2))"
+"qwen3.5:9b (local, untuned)",cg031,"missing: show (the request asks to ""show"" a result, but no word in the list means ""display"" or ""show"")
+missing: my share (no word exists to refer to a specific user's share; only generic ""share of {1}"" exists)
+missing: changed (no word exists to express change/difference between two states)
+missing: since May (no word exists to express a time range starting from a month and going forward)
+missing: the bill I emailed yesterday (no words exist to refer to an email, a specific file sent via email, or to filter by ""emailed yesterday"")"
+"qwen3.5:9b (local, untuned)",cg032,"missing: draft a wedding quote
+missing: uses roses by default
+missing: lets the couple approve any substitution"
+"qwen3.5:9b (local, untuned)",cg033,"held when(price; #1; call the peony cost an estimate)
+wait for(#2; 10)
+missing: call the peony cost an estimate"
+"qwen3.5:9b (local, untuned)",cg034,"rows of file(checkout log; this term's)
+count by(#1; mystery)
+in order of(#2; count)
+last n of(#3; 5)
+values of(#4)
+missing: list"
+"qwen3.5:9b (local, untuned)",cg035,"count where(renewals; different pupil takes the book)
+missing: only when a different pupil takes the book
+missing: so one long loan can't skew the display"
+"qwen3.5:9b (local, untuned)",cg036,"field(north beds; #1)
+tell(#2; Tuesday crew)
+by(#3; water)
+held when(#4; mulch goes down)
+missing: assign, have them water, after the mulch goes down"
+"qwen3.5:9b (local, untuned)",cg037,"missing: if it rains overnight
+missing: can they
+missing: check the soil
+missing: at noon
+missing: before deciding whether to water
+missing: missing: keep it cheerful (implied context from previous examples, but not in request)
+missing: who is ""they""
+missing: what is ""the soil""
+missing: what is ""water"""
+"qwen3.5:9b (local, untuned)",cg038,"missing: help me
+read date(#1; #2)
+field(#3; #1)
+is one of(#4; #3)
+count where(#5; #6)
+tell(#7; #8)
+by(#9; #10)
+missing: log when the whistle starts and whether I'm wearing my glasses at the same time"
+"qwen3.5:9b (local, untuned)",cg039,"missing: mark the times I only half remember
+missing: so the audiologist can tell which entries are rough"
+"qwen3.5:9b (local, untuned)",cg040,"in order of(hints; revealness)
+first n of(#1; 1)
+do(#2)
+wait for(#3; 1)
+missing: hide the last one until the solver asks"
+"qwen3.5:9b (local, untuned)",cg041,"missing: restore yesterday's first hint
+missing: tell me which word you swapped out"
+"qwen3.5:9b (local, untuned)",cg042,"count where(bass entrance; before)
+missing: map
+missing: count-in
+missing: show
+missing: where
+missing: my fill
+missing: overlaps
+missing: first chord"
+"qwen3.5:9b (local, untuned)",cg043,"missing: take the tempo from our rehearsal tape
+missing: call it approximate until Lin checks it"
+"qwen3.5:9b (local, untuned)",cg044,"missing: make a chore wheel
+missing: rotate on Sundays
+missing: keep the bins with me"
+"qwen3.5:9b (local, untuned)",cg045,"missing: let the kids swap a turn
+missing: if both agree
+missing: switch it back
+missing: the following week"
+"qwen3.5:9b (local, untuned)",cg046,"missing: put their names beside the swapped jobs
+missing: so their granddad knows whom to remind"
+"qwen3.5:9b (local, untuned)",cg047,"group(repairs; promised pickup time)
+count where(#1; is before (days after(#2; 2); now))
+missing: flag anything due within two hours"
+"qwen3.5:9b (local, untuned)",cg048,"when(a part arrives; #1)
+tell(the mechanic handling that bike; #1)
+missing: alert"
+"qwen3.5:9b (local, untuned)",cg049,"missing: schedule costume fittings
+do both and wait(costume fittings; chorus rehearses)
+each(#1; 10 minutes)
+tell(each soloist; #2)
+by(#3; #4)"
+"qwen3.5:9b (local, untuned)",cg050,"missing: put Bea first
+missing: if her bus is on time
+missing: use Max as the backup opener"
+"qwen3.5:9b (local, untuned)",cg051,"do(draft a thank-you; #1)
+missing: first-time donors
+missing: the ramp their gifts will fund"
+"qwen3.5:9b (local, untuned)",cg052,"wait for(gifts; finance confirms)
+held when(finance confirms; #1; the note ""gifts confirmed"")
+message(#2; director's name; email)
+missing: hold it until finance confirms the gifts (the phrase ""hold it"" implies waiting, but the specific action of holding is covered by wait for/held when; however, the request asks to ""hold it"" which might imply keeping a state, but we have wait for. The second part ""send it under the director's name"" maps to message. The missing part is likely the specific object ""it"" if not defined, or the nuance of ""hold"" vs ""wait"". Let's re-evaluate. ""Hold it until finance confirms"" -> wait for(gifts; finance confirms). But ""hold it"" might mean keep the state. We have `held when`. So: wait for(gifts; finance confirms) then held when(finance confirms; #1; the note ""gifts confirmed""). Then send it under director's name -> message(#2; director's name; email). What is missing? The object ""it"" refers to gifts. So maybe no missing words if we assume gifts is the input. Wait, the request says ""hold it"". If ""it"" is not in the word list as a noun, we might need to specify what ""it"" is. But the examples show using #1 or names. Let's assume ""gifts"" is the input. The phrase ""under the director's name"" maps to message(#2; director's name; email) where #2 is the content (the gifts confirmation?). Actually, message takes {2} as the content and {3} as the medium. The request says ""send it under the director's name"". This implies the sender is the director. But our word list has `message: {2} sent to {1} by way of {3}`. It doesn't have a ""from"" field. So we can't specify the sender in the message step with these words. That part is missing. Also, ""hold it until"" -> wait for. But ""hold it"" might mean keep the state. We have `held when`. So: wait for(gifts; finance confirms) then held when(finance confirms; #1; the note ""gifts confirmed""). Then message(#2; director's name; email). Wait, message format is {2} sent to {1} by way of {3}. The request says ""send it under the director's name"". This doesn't fit `message` well because `message` sends TO someone BY WAY OF a medium. It doesn't have a sender field. So ""under the director's name"" cannot be expressed with these words. That is missing. Also, what is ""it""? If we assume ""gifts"", then wait for(gifts; finance confirms). But the"
+"qwen3.5:9b (local, untuned)",cg053,"field(diary; nap)
+field(diary; duration)
+missing: let me mark a duration as a guess"
+"qwen3.5:9b (local, untuned)",cg054,"missing: add a box
+missing: for what woke me
+missing: leave it blank if I slept through"
+"qwen3.5:9b (local, untuned)",cg055,"pair up(players; rating)
+held when(pair up(#1; rating); not in(#2; siblings))
+missing: keep siblings apart unless there's no other pairing"
+"qwen3.5:9b (local, untuned)",cg056,"do(draw; #1)
+missing: save
+missing: before
+missing: late entries
+missing: so
+missing: we
+missing: can
+missing: undo
+missing: a
+missing: reshuffle"
+"qwen3.5:9b (local, untuned)",cg057,"missing: cut the theme to twelve seconds
+missing: let the host start speaking over the final chord"
+"qwen3.5:9b (local, untuned)",cg058,missing: keep the long mix as a fallback for episodes without a spoken intro
+"qwen3.5:9b (local, untuned)",cg059,"look up(quantities; Gran's handwritten card)
+each pile(#1; 6)
+values of(#2)
+missing: scale this soup"
+"qwen3.5:9b (local, untuned)",cg060,"rounded down to(onions; 0)
+missing: flag ""a knob of butter""
+missing: for me to ask Gran about"
+"qwen3.5:9b (local, untuned)",cg061,"do(inspection list; new row with carton status set to dented)
+when(delivery scan; finished)
+tell(Mei; #1)
+missing: put dented cartons on Mei's inspection list (the phrase ""put ... on"" implies adding items to a list, which is handled by the `do` step creating a new row with the specific status, but the exact phrasing ""put ... on"" isn't a single word; however, the intent is captured by creating the row. If strict adherence requires mapping ""put on"" exactly, it might be missing, but looking at the examples, ""do"" handles actions like ""list"". Let's re-evaluate: The request asks to put items on a list. The closest action is `do` with an inspection list. The condition is ""when the delivery scan finishes"". The recipient is Mei.
+Wait, the prompt says ""Write only the steps... and any missing: lines.""
+Let's trace the logic again.
+1. Action: Put dented cartons on Mei's inspection list. -> `do(inspection list; new row with carton status set to dented)`? Or maybe `tell(Mei; ...)`? No, ""put on a list"" is an action performed by the system or agent. The example ""let Sam know"" used `tell`. ""Put on list"" is likely `do`.
+2. Condition: when the delivery scan finishes. -> `when(delivery scan; finished)`
+3. Recipient/Context: Mei's inspection list.
+
+Let's refine the steps based on the word list constraints.
+- ""put dented cartons on Mei's inspection list"": This is an action. We need to create a row or update a list. The word `do` takes `{1}` (action) and `{2}` (who/what). But `do` in the list is defined as ""{1} done (publish, list, post, file...) by whoever runs this"". This seems to be for publishing actions.
+- Maybe `tell(Mei; #1)` where #1 is the action? No, `tell` is for sending a message.
+- Is there a word for ""add to list""? No.
+- `do(inspection list; new row with carton status set to dented)` seems plausible if we interpret ""put on"" as creating the entry.
+- Condition: `when(delivery scan; finished)`
+- Who? Mei.
+
+Let's look at the example: ""let Sam know by Tuesday"". Steps: `tell(Sam; #1)`, `by(#2; Tuesday)`.
+Here: ""Can you put dented cartons on Mei's inspection list when the delivery scan finishes?""
+Action: Put dented cartons on list.
+Condition: When delivery scan finishes.
+Recipient/Owner: Mei (implied owner of the"
+"qwen3.5:9b (local, untuned)",cg062,"missing: leave them off the sales floor
+missing: she
+missing: signs
+missing: show
+missing: which cartons
+missing: she released today"
+"qwen3.5:9b (local, untuned)",cg063,missing: show me the fraction step before converting to a decimal and round only the final answer
+"qwen3.5:9b (local, untuned)",cg064,"try each(#1; #2; #3)
+missing: another one
+missing: twice
+missing: before you show the working
+missing: Can I"
+"qwen3.5:9b (local, untuned)",cg065,"rows of file(map; 1)
+look up(weigh-in slips; crew)
+group(#1; weight)
+count each(#2)
+in order of(#2; count)
+last n of(#1; 3)
+missing: mark the three fullest bags on the map using the crew's weigh-in slips"
+"qwen3.5:9b (local, untuned)",cg066,"rounded down to(weighs; 0)
+missing: whole kilos
+with(raw list; its rounding set to none)
+missing: for the poster
+missing: for next year"
+"qwen3.5:9b (local, untuned)",cg067,"message(note; my brother; ask(my brother; cover lunch))
+by(#1; #2)
+missing: while I take Mum to her appointment
+missing: draft
+missing: keep it cheerful (implied by tone request, but not in word list)
+missing: who runs this (implied actor)"
+"qwen3.5:9b (local, untuned)",cg068,"missing: if he's busy
+missing: draft a separate request
+missing: for Jo
+missing: without sharing Mum's appointment details"
+"qwen3.5:9b (local, untuned)",cg069,"missing: write a spell
+missing: fades at sunrise
+missing: unless the caster dismisses it sooner"
+"qwen3.5:9b (local, untuned)",cg070,"missing: replace ""nearby"" with six squares
+missing: so the referee can judge it on the map"
+"qwen3.5:9b (local, untuned)",cg071,"keys of(tuning)
+held when(#1; buzzing)
+count where(#2; #1 says yes to)
+missing: mark the ones I only heard once as uncertain"
+"qwen3.5:9b (local, untuned)",cg072,"tell(Sam; #1)
+by(#2; #3)
+missing: listen from the back row"
+"qwen3.5:9b (local, untuned)",cg073,"put together(labels in shed; #1)
+new row(hallway; 1)
+add up(#2)
+missing: make a paint list
+missing: put the hallway first"
+"qwen3.5:9b (local, untuned)",cg074,"missing: mark ""warm white"" as unclear
+missing: where the label has no code
+missing: so I remember to bring a chip"
+"qwen3.5:9b (local, untuned)",cg075,"missing: make an opening checklist
+new row(barista; first)
+field(#1; weigh the beans)
+held when(#2; before filling the hopper)
+do both and wait(#3; #4)"
+"qwen3.5:9b (local, untuned)",cg076,"missing: use grams throughout
+missing: leave space for a second weighing if the scale flickers"
+"qwen3.5:9b (local, untuned)",cg077,"missing: cut the match report to 200 words
+missing: mark which quotes came from the captain"
+"qwen3.5:9b (local, untuned)",cg078,"missing: show the cuts
+look up(cuts; reporter)
+held when(coach; clear her quote)
+by(#1; #2)"
+"qwen3.5:9b (local, untuned)",cg079,"missing: build a ten-minute reading warm-up
+missing: lets the learner choose the passage"
+"qwen3.5:9b (local, untuned)",cg080,"try each(prompt; stall on a word)
+held when(#1; #2)
+missing: offer one retry
+missing: read it aloud"
+"qwen3.5:9b (local, untuned)",cg081,"message(Lee; ask(#1); whether he wants company)
+by(Tuesday; #2)
+missing: tomorrow's infusion
+missing: draft"
+"qwen3.5:9b (local, untuned)",cg082,"missing: say
+held when(he asks me to leave sooner; #1)
+lasting(#2; 20 minutes)
+ahead of(#3; sooner)"
+"qwen3.5:9b (local, untuned)",cg083,"group(players; runs)
+in order of(#1; score)
+last n of(#2; 2)
+keys of(#3)
+missing: label scores we only have by word of mouth"
+"qwen3.5:9b (local, untuned)",cg084,"wait for(players; #1)
+by(#2; Friday)
+held when(#3; dispute a score)
+tell(referee; #4)
+missing: approve corrections"
+"qwen3.5:9b (local, untuned)",cg085,"missing: mark my entrance
+missing: after the flute solo
+missing: circle the bar
+missing: where our melodies overlap"
+"qwen3.5:9b (local, untuned)",cg086,"do(both and wait; #1; #2)
+#1: tell(conductor; pencil in new fingering)
+#2: remind(me; erase new fingering)
+by(#3; rehearsal)
+missing: so I can (purpose clause)"
+"qwen3.5:9b (local, untuned)",cg087,"missing: write out my biscuit recipe
+missing: oven temperatures in Celsius
+missing: cooling before icing"
+"qwen3.5:9b (local, untuned)",cg088,"missing: leave ""until golden"" in my words
+ask(granddaughter; #1)
+by(#2; first batch)
+missing: what colour she sees"
+"qwen3.5:9b (local, untuned)",cg089,"missing: draft an invoice
+field(sketches; #1)
+first of(#1)
+look up(#2; flat rate)
+tell(#3; #4)
+field(revisions; #5)
+count each(#6)
+tell(#7; #8)"
+"qwen3.5:9b (local, untuned)",cg090,"held when(client accepts the cover; #1)
+field(#1; date)
+days after(#2; 30)
+tell(#1; #3)
+by(#4; #5)
+missing: make payment due"
+"qwen3.5:9b (local, untuned)",cg091,"group(pupils; coach)
+count each(#1)
+missing: assign one adult to count each group before departure"
+"qwen3.5:9b (local, untuned)",cg092,"count where(adults; present)
+missing: if the count is short
+missing: can you have the same adult count again
+missing: before calling the office"
+"qwen3.5:9b (local, untuned)",cg093,"rows of file(door sheets; #1)
+count where(#1; is before(last winter))
+missing: compare ticket income with last winter using the door sheets for both shows"
+"qwen3.5:9b (local, untuned)",cg094,"read cents(increase)
+rounded to(#1; 0)
+held when(refunds clear; #1) with its note(provisional)"
+"qwen3.5:9b (local, untuned)",cg095,"message(venue; ask(accessible entrance; width))
+with(#1; read cents)
+missing: in centimetres
+missing: draft a call script
+missing: asking"
+"qwen3.5:9b (local, untuned)",cg096,"unsure as(guesses; #1): #2
+ask(building manager; #3)
+missing: if, can, measure it"
+"qwen3.5:9b (local, untuned)",cg097,"missing: set up a teaching table
+missing: volunteer explains one round
+missing: newcomers play"
+"qwen3.5:9b (local, untuned)",cg098,"missing: keep a seat open
+missing: late arrivals
+missing: until eight
+missing: then
+missing: offer it
+missing: to the waiting list"
+"qwen3.5:9b (local, untuned)",cg099,"in order of(label's track sheet; edit length)
+last n of(#1; 3)
+keep(#2; is clean)
+missing: pick (the word 'pick' is not in the list, but 'last n of' implies selection; however, strictly following the rule ""Never invent a word"", and since 'pick' isn't there, we must check if the logic can be formed. The request asks to *pick* the three shortest clean edits. The available words allow sorting by length and taking the last 3 (shortest), then keeping only those that are clean. The verb 'pick' itself is not in the list, but the action of selecting via 'last n of' and 'keep' achieves the result. However, if 'pick' is strictly required as a concept not covered by existing words, we might need to flag it. But looking at the examples, 'in order of', 'last n of', and 'keep' form the selection logic. The word 'pick' is not in the allowed list. Let's see if the instruction implies I should just use the available words to describe the action. The examples show that if a part can't be said, add `missing`. 'Pick' is an action. Is there a word for selecting? 'keep' selects. 'last n of' selects. So the combination works. But wait, the prompt says ""Never invent a word"". If I use 'pick' in my head but write steps using allowed words, that's fine. The issue is if the *concept* of picking requires a specific word not present. Actually, the examples show that we describe the process. The process here is: sort by length (shortest), take top 3, filter for clean.
+Wait, let's re-read the constraint: ""If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>`"".
+The word 'pick' is not in the list. Can I say ""pick"" using other words? The examples don't show a direct synonym for 'pick'. However, 'last n of' effectively picks the last N items from a sorted list. If we sort by length ascending, the last 3 are the shortest? No, if sorted ascending (shortest first), the last 3 are the longest. We need the shortest. So we sort descending? The word 'in order of' usually implies ascending unless specified? The examples don't specify direction for 'in order of'. Let's assume standard sorting or check if there is a word for direction. There isn't. But wait, 'shortest' implies we want the minimums. If we sort by length, and take the last 3, that would be the longest. We need the first 3 of the shortest? Or sort descending and take first 3?
+Let's look at the"
+"qwen3.5:9b (local, untuned)",cg100,"missing: if two edits run the same length
+missing: can the presenter choose
+missing: and log why
+missing: for tomorrow's producer"
+"qwen3.5:9b (local, untuned)",cg101,"missing: make a laundry rota
+missing: starts after the cheap rate kicks in
+missing: alternates who goes first each week"
+"qwen3.5:9b (local, untuned)",cg102,"try each(person; wash)
+missing: if a wash fails
+missing: can that person retry once
+missing: before the next person's slot begins"
+"qwen3.5:9b (local, untuned)",cg103,"rows of file(tally cards; Sunday)
+group(#1; jars sold)
+count each(#2)
+in order of(#2; count each)
+last n of(#1; 5)
+values of(#1)"
+"qwen3.5:9b (local, untuned)",cg104,"missing: flag flavours that moved up since last week
+missing: mark any rank based on a smudged tally as uncertain"

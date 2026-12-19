@@ -188,3 +188,35 @@ gates 5%, who does a step 11%. What still loses most (Derpish lost % vs control 
 - undo: 22% vs 0%. "Undo the hint without refunding the coin": there is still no `undo(act)`
 - conditions: 21% vs 4%. A new kind showed up: **assignment under constraints** ("keep siblings apart even if
   one kid works alone"), which nothing in Derpish can say
+
+## Held-out set 2 (Gemini's 124 asks, 423 points, never used for any fix), PR 611 at 13c8fc5
+
+| writer | kept | silent |
+|---|---|---|
+| Haiku a / b / c | 75.2% / 77.1% / 68.3% (mean **73.5%**) | 69 / 63 / 90 |
+| Haiku with one prompt line: "add because() when the request gives a reason" | **81.3%** | 36 |
+| plain-English control | 93.4% | 28 |
+
+The held-out gap is about 20 points (12 with the because line). One added sentence in the writer's instructions
+was worth +8 points and halved the silent losses. **Purpose went from 70% lost to 21%** (control 29%), and
+conditions, durations and retries all improved too. That's the strongest single result so far: guidance on how
+to write matters as much as which words exist, so it belongs in the training data.
+
+Still lost most on the held-out set, writer-independent: vague words (control loses them too: they should become
+questions), rounding/units 52% (control 0%), where a fact came from 43% (control 0%), who owns a step 33%
+(control 3%), undo 28%.
+
+## Other families on fresh set 1, same reader and judge (words: PR 611, around 13c8fc5)
+
+| writer | kept | silent | gap to plain English (95.2%) |
+|---|---|---|---|
+| Codex | **91.6%** | 25 | 3.6 |
+| ChatGPT family (gpt-6.2) | **90.9%** | 25 | 4.3 |
+| Gemini | 85.1% | 41 | 10.1 |
+| Haiku (3-run mean, b6f1ea2) | 79.5% | 49 | 15.7 |
+| qwen3.5:9b (local, untuned) | 34.1% | 57 | 61.1 |
+
+**The words are close to enough for strong writers**: Codex and ChatGPT land within 4 points of plain English on
+asks they never saw. Most of what's left is the writer, which is exactly what training the 4B model is for. An
+untuned 9B local model gives up early (393 missing lines) and loses 61 points. Haiku sits in the middle and is
+the most useful canary.

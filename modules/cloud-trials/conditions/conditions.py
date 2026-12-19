@@ -512,12 +512,20 @@ def judge_score(rnd, replies, judge, family):
 
 # ---------- local models: one task per call, over any OpenAI-compatible endpoint ----------
 
-def chat(endpoint, model, messages, max_tokens=900, timeout=900):
+FINISH = []   # the last reply's finish_reason: "length" means it was cut at max_tokens
+
+
+def chat(endpoint, model, messages, max_tokens=900, timeout=900, effort=""):
     import urllib.request
-    body = json.dumps({"model": model, "temperature": 0, "max_tokens": max_tokens, "messages": messages}).encode()
+    ask = {"model": model, "temperature": 0, "max_tokens": max_tokens, "messages": messages}
+    if effort:   # Ollama ignores /no_think: a thinking model can spend every token thinking and answer nothing
+        ask["reasoning_effort"] = effort
+    body = json.dumps(ask).encode()
     req = urllib.request.Request(endpoint.rstrip("/") + "/chat/completions", body, {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read())["choices"][0]["message"]["content"]
+        got = json.loads(r.read())["choices"][0]
+    FINISH[:] = [got.get("finish_reason")]
+    return got["message"]["content"] or ""
 
 
 def strip_think(text):
@@ -539,7 +547,7 @@ def reply_line(text, task):
     return {"task": task, "answer": t}, False
 
 
-def run_local(endpoint, model, cids, task_ids, out, prefix="/no_think\n"):
+def run_local(endpoint, model, cids, task_ids, out, prefix="/no_think\n", effort=""):
     """Writes out/<cid>.jsonl (replies) and out/<cid>.transcript.jsonl (every prompt and raw reply)."""
     os.makedirs(out, exist_ok=True)
     for cid in cids:
@@ -551,7 +559,7 @@ def run_local(endpoint, model, cids, task_ids, out, prefix="/no_think\n"):
             if c["derpish"] == "pip":
                 ask = prefix + packet(cid, [t], small=True) + ("\n\nFirst, reply with ONLY your Derpish step lines for "
                                                               "Pip, one per line, nothing else.")
-                lines = strip_think(chat(endpoint, model, [{"role": "user", "content": ask}], 500))
+                lines = strip_think(chat(endpoint, model, [{"role": "user", "content": ask}], 500, effort=effort))
                 packs = task_packs() if c["packs"] == "on" else []
                 said = "\n".join(pip([l for l in lines.splitlines() if re.match(r"^\s*\d+\.", l)], packs))
                 log.append({"cid": cid, "task": t["task"], "leg": "pip", "prompt": ask, "reply": lines, "pip": said})
@@ -559,9 +567,10 @@ def run_local(endpoint, model, cids, task_ids, out, prefix="/no_think\n"):
                         {"role": "user", "content": "Pip says:\n" + said + "\n\nNow reply with the one JSON line for "
                                                     "the task, with your lines and Pip's reply in \"derpish\"."}]
             t0 = __import__("time").time()
-            raw = chat(endpoint, model, msgs)
+            raw = chat(endpoint, model, msgs, effort=effort)
             j, ok = reply_line(raw, t["task"])
             j["json_ok"] = ok
+            j["finish"] = FINISH[0]
             j["seconds"] = round(__import__("time").time() - t0, 1)
             reps.append(j)
             log.append({"cid": cid, "task": t["task"], "leg": "answer", "prompt": msgs[-1]["content"], "reply": raw})
@@ -613,6 +622,7 @@ def main(argv=None):
     p = sub.add_parser("local"); p.add_argument("--endpoint", required=True); p.add_argument("--model", required=True)
     p.add_argument("--conditions", default="all"); p.add_argument("--tasks", default="all"); p.add_argument("--out", required=True)
     p.add_argument("--no-think-prefix", default="/no_think\n")
+    p.add_argument("--reasoning-effort", default="", help="none, low, medium or high, for models that think; empty sends nothing")
     a = ap.parse_args(argv)
     if a.cmd == "packet":
         os.makedirs(a.out, exist_ok=True)
@@ -642,7 +652,7 @@ def main(argv=None):
     elif a.cmd == "local":
         cids = sorted(CONDITIONS) if a.conditions == "all" else a.conditions.split(",")
         tids = [t["task"] for t in TASKS] if a.tasks == "all" else a.tasks.split(",")
-        run_local(a.endpoint, a.model, cids, tids, a.out, a.no_think_prefix)
+        run_local(a.endpoint, a.model, cids, tids, a.out, a.no_think_prefix, a.reasoning_effort)
     elif a.cmd == "table":
         print(table(a.round))
     return 0

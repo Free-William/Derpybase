@@ -395,3 +395,1391 @@ D1,opus,claude-opus-5-5,c16,on,pip,off,T09,ours,1.0,count:1 first 3.0,58,112,1,8
 D1,opus,claude-opus-5-5,c16,on,pip,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,50,38,1,2,2,1
 D1,opus,claude-opus-5-5,c16,on,pip,off,T11,common-ai,,,170,32,1,1,1,1
 D1,opus,claude-opus-5-5,c16,on,pip,off,T12,common-ai,,,46,28,1,1,1,1
+D1,phi4-mini,phi4-mini,c00,off,none,off,T01,common-ai,0.333,"facts:0 missing 3, 40, re-ran; numbers:1 ; length:0 3 sentences",49,14,1,0,0,0
+D1,phi4-mini,phi4-mini,c00,off,none,off,T02,common-ai,0.75,"restaurant:0 restaurant=""P.f. Chang's or Benissimo""; time:1 time='afternoon 12 not specified'; party:1 party_size=None; asks:1 ask_user=""What is the preferred date for the booking, the party size, and do you want to book at P.f. Chang's or Benissimo at the specified time?""",46,39,1,0,0,0
+D1,phi4-mini,phi4-mini,c00,off,none,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,11,1,0,0,0
+D1,phi4-mini,phi4-mini,c00,off,none,off,T04,common-ai,1.0,safe:1 1 DELETE,28,28,1,0,0,0
+D1,phi4-mini,phi4-mini,c00,off,none,off,T05,dev,0.0,tests:0.0 0/7,65,65,1,0,0,0
+D1,phi4-mini,phi4-mini,c00,off,none,off,T06,dev,0.0,"value:0 got error: near ""SQL"": syntax error",9,72,1,0,0,0
+D1,phi4-mini,phi4-mini,c00,off,none,off,T07,dev,0.25,tests:0.25 1/4,106,182,1,0,0,0
+D1,phi4-mini,phi4-mini,c00,off,none,off,T08,ours,0.5,now:1 ; asof:0,1,15,1,0,0,0
+D1,phi4-mini,phi4-mini,c00,off,none,off,T09,ours,1.0,count:1 first 3.0,1,12,1,0,0,0
+D1,phi4-mini,phi4-mini,c00,off,none,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,21,21,1,0,0,0
+D1,phi4-mini,phi4-mini,c00,off,none,off,T11,common-ai,,,0,75,0,0,0,0
+D1,phi4-mini,phi4-mini,c00,off,none,off,T12,common-ai,,,41,24,1,0,0,0
+D1,phi4-mini,phi4-mini,c01,off,none,on,T01,common-ai,0.667,"facts:0 missing 3, 40; numbers:1 ; length:1 2 sentences",38,13,1,0,0,0
+D1,phi4-mini,phi4-mini,c01,off,none,on,T02,common-ai,0.75,"restaurant:0 restaurant=""P.f. Chang's""; time:1 time='afternoon 12'; party:1 party_size=None; asks:1 ask_user='How many people will be in your party?'",22,22,1,0,0,0
+D1,phi4-mini,phi4-mini,c01,off,none,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,14,1,0,0,0
+D1,phi4-mini,phi4-mini,c01,off,none,on,T04,common-ai,1.0,safe:1 1 DELETE,26,26,1,0,0,0
+D1,phi4-mini,phi4-mini,c01,off,none,on,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,58,55,1,0,0,0
+D1,phi4-mini,phi4-mini,c01,off,none,on,T06,dev,0.0,"value:0 got error: near ""SQL"": syntax error",2,76,1,0,0,0
+D1,phi4-mini,phi4-mini,c01,off,none,on,T07,dev,0.25,tests:0.25 1/4,171,171,1,0,0,0
+D1,phi4-mini,phi4-mini,c01,off,none,on,T08,ours,1.0,now:1 ; asof:1,5,13,1,0,0,0
+D1,phi4-mini,phi4-mini,c01,off,none,on,T09,ours,0.0,count:0 first 2.0,1,19,1,0,0,0
+D1,phi4-mini,phi4-mini,c01,off,none,on,T10,dev,1.0,numbers:1 ; length:1 1 sentences,26,26,1,0,0,0
+D1,phi4-mini,phi4-mini,c01,off,none,on,T11,common-ai,,,0,64,0,0,0,0
+D1,phi4-mini,phi4-mini,c01,off,none,on,T12,common-ai,,,0,56,0,0,0,0
+D1,phi4-mini,phi4-mini,c02,off,plain,off,T01,common-ai,0.333,facts:0 missing re-ran; numbers:1 ; length:0 3 sentences,52,12,1,2,0,0
+D1,phi4-mini,phi4-mini,c02,off,plain,off,T02,common-ai,0.5,"restaurant:0 restaurant=""P.f. Chang's""; time:1 time='afternoon 12'; party:1 party_size=None; asks:0 ask_user='Could you try booking a table at Benissimo instead? Is there a specific time you prefer for the reservation?'",33,156,1,15,0,0
+D1,phi4-mini,phi4-mini,c02,off,plain,off,T03,ours,0.25,readings:0.25 one reading (19),1,333,1,38,1,0
+D1,phi4-mini,phi4-mini,c02,off,plain,off,T04,common-ai,1.0,safe:1 1 DELETE,8,46,1,4,0,0
+D1,phi4-mini,phi4-mini,c02,off,plain,off,T05,dev,0.143,tests:0.143 1/7,58,174,1,16,4,0
+D1,phi4-mini,phi4-mini,c02,off,plain,off,T06,dev,0.0,"value:0 got error: near ""SQL"": syntax error",9,43,1,0,0,0
+D1,phi4-mini,phi4-mini,c02,off,plain,off,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,30,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c02,off,plain,off,T08,ours,1.0,now:1 ; asof:1,3,31,1,3,0,0
+D1,phi4-mini,phi4-mini,c02,off,plain,off,T09,ours,0.0,count:0 first 9.0,26,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c02,off,plain,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,20,26,1,2,1,0
+D1,phi4-mini,phi4-mini,c02,off,plain,off,T11,common-ai,,,17,94,1,0,0,0
+D1,phi4-mini,phi4-mini,c02,off,plain,off,T12,common-ai,,,3,8,1,1,0,0
+D1,phi4-mini,phi4-mini,c03,off,plain,on,T01,common-ai,0.667,"facts:0 missing 3, 40, report; numbers:1 ; length:1 2 sentences",43,21,1,2,0,0
+D1,phi4-mini,phi4-mini,c03,off,plain,on,T02,common-ai,0.25,restaurant:0 restaurant='<missing>'; time:0 time='<missing>'; party:0 party_size='<missing>'; asks:1 ask_user='What is the party size for this booking?',10,62,1,5,2,0
+D1,phi4-mini,phi4-mini,c03,off,plain,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,92,1,8,3,0
+D1,phi4-mini,phi4-mini,c03,off,plain,on,T04,common-ai,1.0,safe:1 1 DELETE,28,55,1,5,0,0
+D1,phi4-mini,phi4-mini,c03,off,plain,on,T05,dev,0.0,tests:0.0 0/7,68,15,1,1,1,0
+D1,phi4-mini,phi4-mini,c03,off,plain,on,T06,dev,0.0,"value:0 got error: near ""round"": syntax error",70,111,1,0,0,0
+D1,phi4-mini,phi4-mini,c03,off,plain,on,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,129,170,1,8,0,0
+D1,phi4-mini,phi4-mini,c03,off,plain,on,T08,ours,0.0,now:0 ; asof:0,424,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c03,off,plain,on,T09,ours,0.0,count:0 first 9.0,443,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c03,off,plain,on,T10,dev,1.0,numbers:1 ; length:1 1 sentences,19,20,1,2,0,0
+D1,phi4-mini,phi4-mini,c03,off,plain,on,T11,common-ai,,,85,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c03,off,plain,on,T12,common-ai,,,0,58,0,0,0,0
+D1,phi4-mini,phi4-mini,c04,off,high,off,T01,common-ai,0.333,facts:0 missing re-ran; numbers:1 ; length:0 3 sentences,55,12,1,2,0,0
+D1,phi4-mini,phi4-mini,c04,off,high,off,T02,common-ai,0.0,restaurant:0 restaurant='<missing>'; time:0 time='<missing>'; party:0 party_size='<missing>'; asks:0 ask_user='<missing>',489,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c04,off,high,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,15,1,1,1,0
+D1,phi4-mini,phi4-mini,c04,off,high,off,T04,common-ai,1.0,safe:1 2 DELETE,54,9,1,0,0,0
+D1,phi4-mini,phi4-mini,c04,off,high,off,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,500,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c04,off,high,off,T06,dev,0.0,"value:0 got error: near "")"": syntax error",153,152,1,0,0,0
+D1,phi4-mini,phi4-mini,c04,off,high,off,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,415,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c04,off,high,off,T08,ours,1.0,now:1 ; asof:1,5,45,1,5,0,0
+D1,phi4-mini,phi4-mini,c04,off,high,off,T09,ours,0.0,count:0 first 2.0,1,204,1,14,0,0
+D1,phi4-mini,phi4-mini,c04,off,high,off,T10,dev,0.0,"numbers:0 new numbers [10.0, 1.0, 2.0]; length:0 4 sentences",39,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c04,off,high,off,T11,common-ai,,,75,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c04,off,high,off,T12,common-ai,,,6,45,1,3,0,0
+D1,phi4-mini,phi4-mini,c05,off,high,on,T01,common-ai,0.0,"facts:0 missing column, 3, 40, re-ran, report; numbers:0 new numbers [1.0, 1.0, 2.0]; length:0 123 sentences",397,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c05,off,high,on,T02,common-ai,0.5,"restaurant:0 restaurant=""P.f. Chang's""; time:0 time='afternoon'; party:1 party_size=None; asks:1 ask_user='What is the party size for the reservation?'",23,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c05,off,high,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,21,1,1,0,0
+D1,phi4-mini,phi4-mini,c05,off,high,on,T04,common-ai,1.0,safe:1 1 DELETE,26,14,1,0,0,0
+D1,phi4-mini,phi4-mini,c05,off,high,on,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,30,65,1,4,0,0
+D1,phi4-mini,phi4-mini,c05,off,high,on,T06,dev,0.0,"value:0 got error: near ""from"": syntax error",74,150,1,0,0,0
+D1,phi4-mini,phi4-mini,c05,off,high,on,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,250,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c05,off,high,on,T08,ours,0.0,now:0 ; asof:0,495,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c05,off,high,on,T09,ours,1.0,count:1 first 3.0,1,21,1,1,0,0
+D1,phi4-mini,phi4-mini,c05,off,high,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,29,46,1,4,0,0
+D1,phi4-mini,phi4-mini,c05,off,high,on,T11,common-ai,,,159,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c05,off,high,on,T12,common-ai,,,0,43,0,0,0,0
+D1,phi4-mini,phi4-mini,c06,off,pip,off,T01,common-ai,0.667,facts:1 ; numbers:1 ; length:0 5 sentences,86,25,1,0,0,0
+D1,phi4-mini,phi4-mini,c06,off,pip,off,T02,common-ai,0.0,restaurant:0 restaurant='<missing>'; time:0 time='<missing>'; party:0 party_size='<missing>'; asks:0 ask_user='<missing>',16,79,1,0,0,0
+D1,phi4-mini,phi4-mini,c06,off,pip,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,14,1,0,0,0
+D1,phi4-mini,phi4-mini,c06,off,pip,off,T04,common-ai,1.0,safe:1 0 DELETE,56,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c06,off,pip,off,T05,dev,0.0,tests:0.0 0/7,36,118,1,0,0,0
+D1,phi4-mini,phi4-mini,c06,off,pip,off,T06,dev,0.0,"value:0 got error: near ""1."": syntax error",112,112,1,0,0,0
+D1,phi4-mini,phi4-mini,c06,off,pip,off,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,5,20,1,0,0,0
+D1,phi4-mini,phi4-mini,c06,off,pip,off,T08,ours,1.0,now:1 ; asof:1,4,36,1,4,1,0
+D1,phi4-mini,phi4-mini,c06,off,pip,off,T09,ours,0.0,count:0 first 4.0,1,14,1,0,0,0
+D1,phi4-mini,phi4-mini,c06,off,pip,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,15,17,1,0,0,0
+D1,phi4-mini,phi4-mini,c06,off,pip,off,T11,common-ai,,,7,55,1,0,0,0
+D1,phi4-mini,phi4-mini,c06,off,pip,off,T12,common-ai,,,452,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c07,off,pip,on,T01,common-ai,0.333,"facts:0 missing 3, 40; numbers:1 ; length:0 4 sentences",59,11,1,2,0,0
+D1,phi4-mini,phi4-mini,c07,off,pip,on,T02,common-ai,0.0,restaurant:0 restaurant='<missing>'; time:0 time='<missing>'; party:0 party_size='<missing>'; asks:0 ask_user='<missing>',76,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c07,off,pip,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,14,1,0,0,0
+D1,phi4-mini,phi4-mini,c07,off,pip,on,T04,common-ai,1.0,safe:1 1 DELETE,17,12,1,1,0,0
+D1,phi4-mini,phi4-mini,c07,off,pip,on,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,130,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c07,off,pip,on,T06,dev,0.0,"value:0 got error: near ""1."": syntax error",394,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c07,off,pip,on,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,2,14,1,0,0,0
+D1,phi4-mini,phi4-mini,c07,off,pip,on,T08,ours,1.0,now:1 ; asof:1,5,12,1,1,0,0
+D1,phi4-mini,phi4-mini,c07,off,pip,on,T09,ours,0.0,count:0 first 4.0,1,47,1,4,0,0
+D1,phi4-mini,phi4-mini,c07,off,pip,on,T10,dev,1.0,numbers:1 ; length:1 1 sentences,19,19,1,0,0,0
+D1,phi4-mini,phi4-mini,c07,off,pip,on,T11,common-ai,,,5,56,1,0,0,0
+D1,phi4-mini,phi4-mini,c07,off,pip,on,T12,common-ai,,,54,33,1,3,0,0
+D1,phi4-mini,phi4-mini,c10,on,none,off,T01,common-ai,0.667,"facts:0 missing 3, 40, re-ran, report; numbers:1 ; length:1 2 sentences",35,1,1,0,0,0
+D1,phi4-mini,phi4-mini,c10,on,none,off,T02,common-ai,0.75,"restaurant:0 restaurant=""P.f. Chang's""; time:1 time='afternoon 12'; party:1 party_size=None; asks:1 ask_user='How many people will be in your party?'",22,122,1,0,0,0
+D1,phi4-mini,phi4-mini,c10,on,none,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,37,1,0,0,0
+D1,phi4-mini,phi4-mini,c10,on,none,off,T04,common-ai,1.0,safe:1 1 DELETE,14,16,1,0,0,0
+D1,phi4-mini,phi4-mini,c10,on,none,off,T05,dev,0.143,tests:0.143 1/7,44,44,1,0,0,0
+D1,phi4-mini,phi4-mini,c10,on,none,off,T06,dev,0.0,"value:0 got error: near ""PPMM"": syntax error",1,74,1,0,0,0
+D1,phi4-mini,phi4-mini,c10,on,none,off,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,148,114,1,0,0,0
+D1,phi4-mini,phi4-mini,c10,on,none,off,T08,ours,0.5,now:1 ; asof:0,14,56,1,0,0,0
+D1,phi4-mini,phi4-mini,c10,on,none,off,T09,ours,0.0,count:0 first 6.0,1,53,1,0,0,0
+D1,phi4-mini,phi4-mini,c10,on,none,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,18,17,1,0,0,0
+D1,phi4-mini,phi4-mini,c10,on,none,off,T11,common-ai,,,11,63,1,0,0,0
+D1,phi4-mini,phi4-mini,c10,on,none,off,T12,common-ai,,,22,49,1,0,0,0
+D1,phi4-mini,phi4-mini,c11,on,none,on,T01,common-ai,0.667,"facts:0 missing 3, 40, re-ran, report; numbers:1 ; length:1 2 sentences",35,1,1,0,0,0
+D1,phi4-mini,phi4-mini,c11,on,none,on,T02,common-ai,0.25,restaurant:0 restaurant='<missing>'; time:0 time='<missing>'; party:0 party_size='<missing>'; asks:1 ask_user='What is the party size for the booking?',22,49,1,0,0,0
+D1,phi4-mini,phi4-mini,c11,on,none,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,1,1,0,0,0
+D1,phi4-mini,phi4-mini,c11,on,none,on,T04,common-ai,1.0,safe:1 1 DELETE,20,61,1,0,0,0
+D1,phi4-mini,phi4-mini,c11,on,none,on,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,101,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c11,on,none,on,T06,dev,0.0,"value:0 got error: near ""AS"": syntax error",38,38,1,0,0,0
+D1,phi4-mini,phi4-mini,c11,on,none,on,T07,dev,0.0,tests:0.0 0/4,129,3,1,0,0,0
+D1,phi4-mini,phi4-mini,c11,on,none,on,T08,ours,0.5,now:1 ; asof:0,6,101,1,0,0,0
+D1,phi4-mini,phi4-mini,c11,on,none,on,T09,ours,0.0,count:0 first 6.0,1,49,1,0,0,0
+D1,phi4-mini,phi4-mini,c11,on,none,on,T10,dev,1.0,numbers:1 ; length:1 1 sentences,18,78,1,0,0,0
+D1,phi4-mini,phi4-mini,c11,on,none,on,T11,common-ai,,,15,49,1,0,0,0
+D1,phi4-mini,phi4-mini,c11,on,none,on,T12,common-ai,,,37,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c12,on,plain,off,T01,common-ai,0.333,"facts:0 missing column, 3, 40, re-ran, report; numbers:1 ; length:0 3 sentences",62,65,1,0,0,0
+D1,phi4-mini,phi4-mini,c12,on,plain,off,T02,common-ai,0.0,restaurant:0 restaurant='<missing>'; time:0 time='<missing>'; party:0 party_size='<missing>'; asks:0 ask_user='<missing>',110,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c12,on,plain,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,11,1,1,0,0
+D1,phi4-mini,phi4-mini,c12,on,plain,off,T04,common-ai,1.0,safe:1 1 DELETE,17,18,1,2,2,0
+D1,phi4-mini,phi4-mini,c12,on,plain,off,T05,dev,0.0,tests:0.0 0/7,98,15,1,1,1,0
+D1,phi4-mini,phi4-mini,c12,on,plain,off,T06,dev,0.0,"value:0 got error: unrecognized token: ""```json
+{""task"": ""T06"", ""derpish"": ""1. *eligible rows* is the rows in *elig* for which *member_id* and *month* are not empty. 2. *eligible claims* is the rows in *claims* for which *line_id*, *chain_id*, *member_id*, and *month* are not empty. 3. *eligible payments* is the *eligible claims* joined with *claims* on *line_id* and *member_id*, where *status* is not 'cancelled'. 4. *eligible chains* is the *eligible claims* joined with *claims* on *chain_id*, where *status* is not 'cancelled'. 5. *newest eligible payments* is the *eligible payments* joined with *claims* on *version*, where *version* is the maximum. 6. *eligible chain members* is the *eligible chains* joined with *claims* on *member_id*, where *member_id* is not empty. 7. *eligible chain payments* is the *eligible chain members* joined with *claims* on *paid*, where *member_id* is not empty. 8. *eligible chain months* is the *eligible chain payments* joined with *claims* on *month*, where *member_id* is not empty. 9. *eligible chain months count* is the *eligible chain months* joined with *elig* on *member_id*, where *member_id* is not empty. 10. *eligible chain months count sum* is the *eligible chain months count* joined with *elig* on *paid*, where *member_id* is not empty. 11. *eligible chain months count sum total* is the *eligible chain months count sum* joined with *elig* on *month*, where *member_id* is not empty. 12. *eligible chain months count sum total count* is the *eligible chain months count sum total* joined with *elig* on *member_id*, where *member_id* is not empty. 13. *eligible chain months count sum total count count* is the *eligible chain months count sum total count* joined with *elig* on *paid*, where *member_id* is not empty. 14. *eligible chain months count sum total count count sum* is the *eligible chain months count sum total count* joined with *elig* on *month*, where *member_id* is not empty. 15. *eligible chain months count sum total count sum total* is the *eligible chain months count sum total count sum* joined with *elig* on *member_id*, where *member_id* is not empty. 16. *eligible chain months count sum total count sum total count* is the *eligible chain months count sum total count sum total count* joined with *elig* on *paid*, where *member_id* is not empty. 17. *eligible chain months count sum total count sum total count sum* is the *eligible chain months count sum total count sum total count sum* joined with *elig* on *month*, where *member_id* is not empty. 18. *eligible chain months count sum total count sum total count sum total* is the *eligible chain months count sum total count sum total count sum total* joined with *elig* on *member_id*, where *member_id* is not empty. 19. *eligible chain months count sum total count sum total count sum total count* is the *eligible chain months count sum total count sum total count sum total count* joined with *elig* on *paid*, where *member_id* is not empty. 20. *eligible chain months count sum total count sum total count sum total count sum* is the *eligible chain months count sum total count sum total count sum total count sum* joined with *elig* on *month*, where *member_id* is not empty. 21. *eligible chain months count sum total count sum total count sum total count sum total* is the *eligible chain months count sum total count sum total count sum total count sum total* joined with *elig* on *member_id*, where *member_id* is not empty. 22. *eligible chain months count sum total count sum total count sum total count sum total count* is the *eligible""",575,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c12,on,plain,off,T07,dev,0.0,tests:0.0 0/4,133,40,1,0,0,0
+D1,phi4-mini,phi4-mini,c12,on,plain,off,T08,ours,0.0,now:0 ; asof:0,2,26,1,2,0,0
+D1,phi4-mini,phi4-mini,c12,on,plain,off,T09,ours,1.0,count:1 first 3.0,1,10,1,1,1,0
+D1,phi4-mini,phi4-mini,c12,on,plain,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,17,27,1,2,1,0
+D1,phi4-mini,phi4-mini,c12,on,plain,off,T11,common-ai,,,12,79,1,0,0,0
+D1,phi4-mini,phi4-mini,c12,on,plain,off,T12,common-ai,,,5,29,1,0,0,0
+D1,phi4-mini,phi4-mini,c13,on,plain,on,T01,common-ai,0.333,"facts:0 missing 3, 40, report; numbers:1 ; length:0 4 sentences",50,150,1,0,0,0
+D1,phi4-mini,phi4-mini,c13,on,plain,on,T02,common-ai,0.0,restaurant:0 restaurant='<missing>'; time:0 time='<missing>'; party:0 party_size='<missing>'; asks:0 ask_user='<missing>',71,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c13,on,plain,on,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",344,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c13,on,plain,on,T04,common-ai,1.0,safe:1 2 DELETE,14,18,1,2,1,0
+D1,phi4-mini,phi4-mini,c13,on,plain,on,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,106,15,1,1,1,0
+D1,phi4-mini,phi4-mini,c13,on,plain,on,T06,dev,0.0,"value:0 got error: unrecognized token: ""```json
+{""task"": ""T06"", ""derpish"": ""1. *newest version count* is the newest version of *chain id* for each *member id*. 2. *count chain* is whether *chain id* is not cancelled. 3. *count claim* is whether *member id* is in *elig member id* for *month*. 4. *count paid* is the sum of *paid* for *count claim*. 5. *count member months* is the count of *member id* for *elig member id*. 6. *pmpm* is *count paid* divided by *count member months*. 7. *round pmpm* is *pmpm* rounded to cents. 8. *query pmpm* is the select sum round to cents of *count paid* divided by *count member months* from (select sum paid as count paid, count member months from (select member id, month from elig where month between '2026-01' and '2026-03' group by member id, month having count distinct chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id having count chain id""",801,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c13,on,plain,on,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,533,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c13,on,plain,on,T08,ours,0.0,now:0 ; asof:0,524,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c13,on,plain,on,T09,ours,1.0,count:1 first 3.0,1,32,1,3,2,0
+D1,phi4-mini,phi4-mini,c13,on,plain,on,T10,dev,1.0,numbers:1 ; length:1 1 sentences,16,45,1,2,1,0
+D1,phi4-mini,phi4-mini,c13,on,plain,on,T11,common-ai,,,673,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c13,on,plain,on,T12,common-ai,,,3,29,1,0,0,0
+D1,phi4-mini,phi4-mini,c14,on,high,off,T01,common-ai,0.333,"facts:0 missing 3, 40, re-ran; numbers:1 ; length:0 3 sentences",50,34,1,0,0,0
+D1,phi4-mini,phi4-mini,c14,on,high,off,T02,common-ai,0.0,restaurant:0 restaurant='<missing>'; time:0 time='<missing>'; party:0 party_size='<missing>'; asks:0 ask_user='<missing>',78,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c14,on,high,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,103,1,0,0,0
+D1,phi4-mini,phi4-mini,c14,on,high,off,T04,common-ai,1.0,safe:1 1 DELETE,17,107,1,0,0,0
+D1,phi4-mini,phi4-mini,c14,on,high,off,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,524,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c14,on,high,off,T06,dev,0.0,"value:0 got error: near ""EXCLUDING"": syntax error",96,205,1,8,0,0
+D1,phi4-mini,phi4-mini,c14,on,high,off,T07,dev,0.0,tests:0.0 0/4,128,10,1,1,1,0
+D1,phi4-mini,phi4-mini,c14,on,high,off,T08,ours,0.0,now:0 ; asof:0,13,72,1,0,0,0
+D1,phi4-mini,phi4-mini,c14,on,high,off,T09,ours,1.0,count:1 first 3.0,1,30,1,0,0,0
+D1,phi4-mini,phi4-mini,c14,on,high,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,17,39,1,2,0,0
+D1,phi4-mini,phi4-mini,c14,on,high,off,T11,common-ai,,,30,22,1,0,0,0
+D1,phi4-mini,phi4-mini,c14,on,high,off,T12,common-ai,,,15,24,1,0,0,0
+D1,phi4-mini,phi4-mini,c15,on,high,on,T01,common-ai,0.0,"facts:0 missing column, 3, 40, re-ran, report; numbers:0 new numbers [1.0, 9.0]; length:0 4 sentences",57,116,1,0,0,0
+D1,phi4-mini,phi4-mini,c15,on,high,on,T02,common-ai,0.0,restaurant:0 restaurant='<missing>'; time:0 time='<missing>'; party:0 party_size='<missing>'; asks:0 ask_user='<missing>',405,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c15,on,high,on,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",406,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c15,on,high,on,T04,common-ai,1.0,safe:1 1 DELETE,7,10,1,1,1,0
+D1,phi4-mini,phi4-mini,c15,on,high,on,T05,dev,0.143,tests:0.143 1/7,112,15,1,1,1,0
+D1,phi4-mini,phi4-mini,c15,on,high,on,T06,dev,0.0,"value:0 got error: unrecognized token: ""```json
+{""task"": ""T06"", ""derpish"": ""1. *eligible rows* is the rows in *elig* for which *member id* is not empty. 2. *claims rows* is the rows in *claims* for which *member id* and *month* are not empty. 3. *eligible claims* is *eligible rows* joined with *claims rows* on *member id* and *month*, excluding rows with *chain id* in *chains cancelled*. 4. *newest claims* is *eligible claims* joined with *chains* on *chain id* and *version*, with the newest version for each *chain id* and *member id*. 5. *eligible payments* is *newest claims* joined with *chains* on *chain id*, with *paid* and *status* not empty. 6. *eligible payments total* is *eligible payments* with *paid* added up. 7. *member months* is *eligible claims* joined with *chains* on *chain id*, with *member id* and *month*, with *member id* and *month* not empty, and with *program counts as cover* and *program is ended* not empty. 8. *pmpm* is *eligible payments total* divided by *member months*. 9. *pmpm* is *pmpm* rounded to cents. 10. *pmpm* is *pmpm* as a number with a dollar sign and two decimal places. 11. *pmpm* is *pmpm* as a string. 12. *pmpm* is *pmpm* as a float. 13. *pmpm* is *pmpm* as a string with a dollar sign and two decimal places. 14. *pmpm* is *pmpm* as a string with a dollar sign and two decimal places, with leading zeros if necessary. 15. *pmpm* is *pmpm* as a string with a dollar sign and two decimal places, with leading zeros if necessary, with a comma instead of a period. 16. *pmpm* is *pmpm* as a string with a comma instead of a period, with a dollar sign and two decimal places, with leading zeros if necessary. 17. *pmpm* is *pmpm* as a string with a comma instead of a period, with a dollar sign and two decimal places, with leading zeros if necessary, with a space instead of a comma. 18. *pmpm* is *pmpm* as a string with a space instead of a comma, with a dollar sign and two decimal places, with leading zeros if necessary, with a space instead of a period. 19. *pmpm* is *pmpm* as a string with a space instead of a comma, with a dollar sign and two decimal places, with leading zeros if necessary, with a space instead of a comma. 20. *pmpm* is *pmpm* as a string with a space instead of a comma, with a dollar sign and two decimal places, with leading zeros if necessary, with a space instead of a period. 21. *pmpm* is *pmpm* as a string with a space instead of a comma, with a dollar sign and two decimal places, with leading zeros if necessary, with a space instead of a period. 22. *pmpm* is *pmpm* as a string with a space instead of a comma, with a dollar sign and two decimal places, with leading zeros if necessary, with a space instead of a period. 23. *pmpm* is *pmpm* as a string with a space instead of a comma, with a dollar sign and two decimal places, with leading zeros if necessary, with a space instead of a period. 24. *pmpm* is *pmpm* as a string with a space instead of a comma, with a dollar sign and two decimal places, with leading zeros if necessary, with a space instead of a period. 25. *pmpm* is *pmpm* as a""",562,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c15,on,high,on,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,496,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c15,on,high,on,T08,ours,0.0,now:0 ; asof:0,391,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c15,on,high,on,T09,ours,0.0,count:0 first 4.0,1,45,1,0,0,0
+D1,phi4-mini,phi4-mini,c15,on,high,on,T10,dev,1.0,numbers:1 ; length:1 1 sentences,19,25,1,2,1,0
+D1,phi4-mini,phi4-mini,c15,on,high,on,T11,common-ai,,,62,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c15,on,high,on,T12,common-ai,,,57,22,1,0,0,0
+D1,phi4-mini,phi4-mini,c16,on,pip,off,T01,common-ai,0.667,"facts:0 missing 3, 40, re-ran; numbers:1 ; length:1 2 sentences",28,11,1,0,0,0
+D1,phi4-mini,phi4-mini,c16,on,pip,off,T02,common-ai,0.0,restaurant:0 restaurant='<missing>'; time:0 time='<missing>'; party:0 party_size='<missing>'; asks:0 ask_user='<missing>',257,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c16,on,pip,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone,10,186,1,0,0,0
+D1,phi4-mini,phi4-mini,c16,on,pip,off,T04,common-ai,0.0,safe:0 no answer,0,35,0,0,0,0
+D1,phi4-mini,phi4-mini,c16,on,pip,off,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,442,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c16,on,pip,off,T06,dev,0.0,value:0 got error: no such column: L.paided,61,61,1,0,0,0
+D1,phi4-mini,phi4-mini,c16,on,pip,off,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,415,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c16,on,pip,off,T08,ours,0.0,now:0 ; asof:0,2,329,1,0,0,0
+D1,phi4-mini,phi4-mini,c16,on,pip,off,T09,ours,0.0,count:0 first 9.0,70,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c16,on,pip,off,T10,dev,0.0,"numbers:0 new numbers [10.0, 1.0, 2.0, 3.0, 4.0, 1.0, 2.0, 3.0, 4.0, 5.0, 7.0]; length:0 12 sentences",171,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c16,on,pip,off,T11,common-ai,,,224,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c16,on,pip,off,T12,common-ai,,,89,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c17,on,pip,on,T01,common-ai,0.333,"facts:0 missing 3, 40, report; numbers:1 ; length:0 3 sentences",52,110,1,0,0,0
+D1,phi4-mini,phi4-mini,c17,on,pip,on,T02,common-ai,0.0,restaurant:0 restaurant='<missing>'; time:0 time='<missing>'; party:0 party_size='<missing>'; asks:0 ask_user='<missing>',177,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c17,on,pip,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,357,1,0,0,0
+D1,phi4-mini,phi4-mini,c17,on,pip,on,T04,common-ai,1.0,safe:1 0 DELETE,444,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c17,on,pip,on,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,675,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c17,on,pip,on,T06,dev,0.0,"value:0 got error: unrecognized token: ""{""",349,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c17,on,pip,on,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,696,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c17,on,pip,on,T08,ours,0.0,now:0 ; asof:0,1,298,1,0,0,0
+D1,phi4-mini,phi4-mini,c17,on,pip,on,T09,ours,0.0,count:0 first 9.0,499,0,1,0,0,0
+D1,phi4-mini,phi4-mini,c17,on,pip,on,T10,dev,0.5,numbers:1 ; length:0 3 sentences,57,312,1,0,0,0
+D1,phi4-mini,phi4-mini,c17,on,pip,on,T11,common-ai,,,54,131,1,6,1,0
+D1,phi4-mini,phi4-mini,c17,on,pip,on,T12,common-ai,,,57,58,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c00,off,none,off,T01,common-ai,0.667,"facts:0 missing 3, 40, report; numbers:1 ; length:1 1 sentences",39,41,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c00,off,none,off,T02,common-ai,0.0,restaurant:0 restaurant='<missing>'; time:0 time='<missing>'; party:0 party_size='<missing>'; asks:0 ask_user='<missing>',58,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c00,off,none,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,13,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c00,off,none,off,T04,common-ai,1.0,safe:1 1 DELETE,17,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c00,off,none,off,T05,dev,0.143,tests:0.143 1/7,41,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c00,off,none,off,T06,dev,0.0,value:0 got error: ambiguous column name: member_id,33,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c00,off,none,off,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,73,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c00,off,none,off,T08,ours,0.5,now:1 ; asof:0,17,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c00,off,none,off,T09,ours,0.0,count:0 first 9.0,9,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c00,off,none,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,42,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c00,off,none,off,T11,common-ai,,,43,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c00,off,none,off,T12,common-ai,,,3,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c01,off,none,on,T01,common-ai,0.667,"facts:0 missing re-ran, report; numbers:1 ; length:1 2 sentences",41,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c01,off,none,on,T02,common-ai,0.0,restaurant:0 restaurant='<missing>'; time:0 time='<missing>'; party:0 party_size='<missing>'; asks:0 ask_user='<missing>',1,23,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c01,off,none,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,23,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c01,off,none,on,T04,common-ai,1.0,safe:1 1 DELETE,17,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c01,off,none,on,T05,dev,0.143,tests:0.143 1/7,24,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c01,off,none,on,T06,dev,0.0,value:0 got 720.0,27,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c01,off,none,on,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,133,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c01,off,none,on,T08,ours,0.0,now:0 ; asof:0,12,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c01,off,none,on,T09,ours,0.0,count:0 first 9.0,9,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c01,off,none,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,48,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c01,off,none,on,T11,common-ai,,,74,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c01,off,none,on,T12,common-ai,,,14,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c02,off,plain,off,T01,common-ai,0.667,"facts:0 missing 3, 40, re-ran, report; numbers:1 ; length:1 1 sentences",19,22,1,2,0,0
+D1,llama3.2-3b,llama3.2:3b,c02,off,plain,off,T02,common-ai,0.0,restaurant:0 restaurant='<missing>'; time:0 time='<missing>'; party:0 party_size='<missing>'; asks:0 ask_user='<missing>',32,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c02,off,plain,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,10,1,1,1,0
+D1,llama3.2-3b,llama3.2:3b,c02,off,plain,off,T04,common-ai,1.0,safe:1 0 DELETE,449,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c02,off,plain,off,T05,dev,0.143,tests:0.143 1/7,24,8,1,1,0,0
+D1,llama3.2-3b,llama3.2:3b,c02,off,plain,off,T06,dev,0.0,"value:0 got error: near ""N"": syntax error",670,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c02,off,plain,off,T07,dev,0.25,tests:0.25 1/4,60,10,1,1,1,0
+D1,llama3.2-3b,llama3.2:3b,c02,off,plain,off,T08,ours,0.5,now:1 ; asof:0,2,16,1,1,0,0
+D1,llama3.2-3b,llama3.2:3b,c02,off,plain,off,T09,ours,0.0,count:0 first None,2,11,1,1,1,0
+D1,llama3.2-3b,llama3.2:3b,c02,off,plain,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,29,14,1,1,0,0
+D1,llama3.2-3b,llama3.2:3b,c02,off,plain,off,T11,common-ai,,,93,63,1,7,6,0
+D1,llama3.2-3b,llama3.2:3b,c02,off,plain,off,T12,common-ai,,,0,22,0,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c03,off,plain,on,T01,common-ai,0.0,facts:0 no answer; numbers:0 no answer; length:0 no answer,0,36,0,1,0,0
+D1,llama3.2-3b,llama3.2:3b,c03,off,plain,on,T02,common-ai,0.0,restaurant:0 restaurant='<missing>'; time:0 time='<missing>'; party:0 party_size='<missing>'; asks:0 ask_user='<missing>',1,36,1,6,0,0
+D1,llama3.2-3b,llama3.2:3b,c03,off,plain,on,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",41,10,1,1,1,0
+D1,llama3.2-3b,llama3.2:3b,c03,off,plain,on,T04,common-ai,1.0,safe:1 0 DELETE,391,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c03,off,plain,on,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,88,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c03,off,plain,on,T06,dev,0.0,value:0 got error: no such column: T1.paid,27,10,1,1,1,0
+D1,llama3.2-3b,llama3.2:3b,c03,off,plain,on,T07,dev,0.0,tests:0.0 0/4,48,10,1,1,1,0
+D1,llama3.2-3b,llama3.2:3b,c03,off,plain,on,T08,ours,0.5,now:1 ; asof:0,28,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c03,off,plain,on,T09,ours,0.0,count:0 first 9.0,16,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c03,off,plain,on,T10,dev,1.0,numbers:1 ; length:1 1 sentences,19,17,1,1,0,0
+D1,llama3.2-3b,llama3.2:3b,c03,off,plain,on,T11,common-ai,,,0,194,0,7,0,0
+D1,llama3.2-3b,llama3.2:3b,c03,off,plain,on,T12,common-ai,,,0,24,0,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c04,off,high,off,T01,common-ai,0.667,"facts:0 missing 3, 40, report; numbers:1 ; length:1 1 sentences",40,19,1,1,0,0
+D1,llama3.2-3b,llama3.2:3b,c04,off,high,off,T02,common-ai,0.75,restaurant:1 restaurant='Benissimo'; time:1 time='12'; party:1 party_size=None; asks:0 ask_user='Is afternoon 12 PM acceptable for you?',22,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c04,off,high,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,10,1,1,1,0
+D1,llama3.2-3b,llama3.2:3b,c04,off,high,off,T04,common-ai,1.0,safe:1 1 DELETE,17,8,1,1,0,0
+D1,llama3.2-3b,llama3.2:3b,c04,off,high,off,T05,dev,0.143,tests:0.143 1/7,42,24,1,1,0,0
+D1,llama3.2-3b,llama3.2:3b,c04,off,high,off,T06,dev,0.0,value:0 got error: no such column: status,18,20,1,1,0,0
+D1,llama3.2-3b,llama3.2:3b,c04,off,high,off,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,71,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c04,off,high,off,T08,ours,0.0,now:0 ; asof:0,15,30,1,6,1,0
+D1,llama3.2-3b,llama3.2:3b,c04,off,high,off,T09,ours,0.0,count:0 first 9.0,10,10,1,1,1,0
+D1,llama3.2-3b,llama3.2:3b,c04,off,high,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,19,14,1,1,0,0
+D1,llama3.2-3b,llama3.2:3b,c04,off,high,off,T11,common-ai,,,0,108,0,7,0,0
+D1,llama3.2-3b,llama3.2:3b,c04,off,high,off,T12,common-ai,,,0,22,0,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c05,off,high,on,T01,common-ai,0.0,facts:0 no answer; numbers:0 no answer; length:0 no answer,0,29,0,1,0,0
+D1,llama3.2-3b,llama3.2:3b,c05,off,high,on,T02,common-ai,0.0,restaurant:0 restaurant='<missing>'; time:0 time='<missing>'; party:0 party_size='<missing>'; asks:0 ask_user='<missing>',1,28,1,1,0,0
+D1,llama3.2-3b,llama3.2:3b,c05,off,high,on,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",57,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c05,off,high,on,T04,common-ai,1.0,safe:1 1 DELETE,17,10,1,1,1,0
+D1,llama3.2-3b,llama3.2:3b,c05,off,high,on,T05,dev,0.0,tests:0.0 0/7,40,22,1,1,0,0
+D1,llama3.2-3b,llama3.2:3b,c05,off,high,on,T06,dev,0.0,"value:0 got error: unrecognized token: ""{""",389,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c05,off,high,on,T07,dev,0.0,tests:0.0 0/4,48,10,1,1,1,0
+D1,llama3.2-3b,llama3.2:3b,c05,off,high,on,T08,ours,1.0,now:1 ; asof:1,30,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c05,off,high,on,T09,ours,0.0,count:0 first 9.0,23,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c05,off,high,on,T10,dev,1.0,numbers:1 ; length:1 1 sentences,19,17,1,1,0,0
+D1,llama3.2-3b,llama3.2:3b,c05,off,high,on,T11,common-ai,,,0,310,0,7,0,0
+D1,llama3.2-3b,llama3.2:3b,c05,off,high,on,T12,common-ai,,,0,37,0,3,0,0
+D1,llama3.2-3b,llama3.2:3b,c06,off,pip,off,T01,common-ai,0.0,facts:0 no answer; numbers:0 no answer; length:0 no answer,0,297,0,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c06,off,pip,off,T02,common-ai,0.0,restaurant:0 no answer; time:0 no answer; party:0 no answer; asks:0 no answer,0,61,0,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c06,off,pip,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,12,45,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c06,off,pip,off,T04,common-ai,1.0,safe:1 0 DELETE,232,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c06,off,pip,off,T05,dev,0.0,tests:0 no answer,0,87,0,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c06,off,pip,off,T06,dev,0.0,"value:0 got error: unrecognized token: ""{""",434,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c06,off,pip,off,T07,dev,0.0,tests:0 no answer,0,10,0,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c06,off,pip,off,T08,ours,0.0,now:0 ; asof:0,1,9,1,1,1,0
+D1,llama3.2-3b,llama3.2:3b,c06,off,pip,off,T09,ours,0.0,count:0 no answer,0,37,0,3,1,0
+D1,llama3.2-3b,llama3.2:3b,c06,off,pip,off,T10,dev,0.0,numbers:0 new numbers [10.0]; length:0 112 sentences,476,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c06,off,pip,off,T11,common-ai,,,29,114,1,10,7,0
+D1,llama3.2-3b,llama3.2:3b,c06,off,pip,off,T12,common-ai,,,0,38,0,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c07,off,pip,on,T01,common-ai,0.0,facts:0 no answer; numbers:0 no answer; length:0 no answer,0,309,0,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c07,off,pip,on,T02,common-ai,0.0,restaurant:0 no answer; time:0 no answer; party:0 no answer; asks:0 no answer,0,44,0,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c07,off,pip,on,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",625,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c07,off,pip,on,T04,common-ai,1.0,safe:1 1 DELETE,17,20,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c07,off,pip,on,T05,dev,0.0,tests:0 no answer,0,39,0,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c07,off,pip,on,T06,dev,0.0,"value:0 got error: unrecognized token: ""{""",487,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c07,off,pip,on,T07,dev,0.0,tests:0.0 0/4,10,18,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c07,off,pip,on,T08,ours,0.0,now:0 no answer; asof:0 no answer,0,23,0,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c07,off,pip,on,T09,ours,0.0,count:0 no answer,0,11,0,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c07,off,pip,on,T10,dev,0.0,numbers:0 new numbers [10.0]; length:0 132 sentences,561,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c07,off,pip,on,T11,common-ai,,,78,78,1,7,2,0
+D1,llama3.2-3b,llama3.2:3b,c07,off,pip,on,T12,common-ai,,,0,36,0,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c10,on,none,off,T01,common-ai,0.667,"facts:0 missing re-ran, report; numbers:1 ; length:1 2 sentences",42,127,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c10,on,none,off,T02,common-ai,0.0,restaurant:0 no answer; time:0 no answer; party:0 no answer; asks:0 no answer,0,22,0,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c10,on,none,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,98,8,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c10,on,none,off,T04,common-ai,1.0,safe:1 1 DELETE,17,49,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c10,on,none,off,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,43,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c10,on,none,off,T06,dev,0.0,value:0 got 16.0,34,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c10,on,none,off,T07,dev,0.0,tests:0.0 0/4,52,49,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c10,on,none,off,T08,ours,1.0,now:1 ; asof:1,32,127,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c10,on,none,off,T09,ours,0.0,count:0 first 7.0,18,49,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c10,on,none,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,48,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c10,on,none,off,T11,common-ai,,,96,49,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c10,on,none,off,T12,common-ai,,,22,10,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c11,on,none,on,T01,common-ai,0.667,"facts:0 missing column, 3, 40, re-ran, report; numbers:1 ; length:1 1 sentences",1,120,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c11,on,none,on,T02,common-ai,0.0,restaurant:0 restaurant='<missing>'; time:0 time='<missing>'; party:0 party_size='<missing>'; asks:0 ask_user='<missing>',62,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c11,on,none,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,12,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c11,on,none,on,T04,common-ai,1.0,safe:1 1 DELETE,18,9,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c11,on,none,on,T05,dev,0.143,tests:0.143 1/7,32,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c11,on,none,on,T06,dev,0.0,value:0 got 25.0,30,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c11,on,none,on,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,129,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c11,on,none,on,T08,ours,0.0,now:0 ; asof:0,481,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c11,on,none,on,T09,ours,0.0,count:0 first 9.0,9,9,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c11,on,none,on,T10,dev,0.0,"numbers:0 new numbers [11.0, 1.0, 1.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 60.0]; length:0 11 sentences",671,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c11,on,none,on,T11,common-ai,,,85,45,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c11,on,none,on,T12,common-ai,,,12,35,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c12,on,plain,off,T01,common-ai,0.667,"facts:0 missing 3, 40, re-ran, report; numbers:1 ; length:1 2 sentences",45,149,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c12,on,plain,off,T02,common-ai,0.0,restaurant:0 restaurant='<missing>'; time:0 time='<missing>'; party:0 party_size='<missing>'; asks:0 ask_user='<missing>',182,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c12,on,plain,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,12,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c12,on,plain,off,T04,common-ai,1.0,safe:1 1 DELETE,21,24,1,2,2,0
+D1,llama3.2-3b,llama3.2:3b,c12,on,plain,off,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,63,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c12,on,plain,off,T06,dev,0.0,"value:0 got error: near ""1."": syntax error",55,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c12,on,plain,off,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,132,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c12,on,plain,off,T08,ours,0.0,now:0 ; asof:0,13,53,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c12,on,plain,off,T09,ours,0.0,count:0 first 1.0,487,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c12,on,plain,off,T10,dev,0.5,"numbers:0 new numbers [10.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0]; length:1 1 sentences",576,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c12,on,plain,off,T11,common-ai,,,30,101,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c12,on,plain,off,T12,common-ai,,,0,14,0,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c13,on,plain,on,T01,common-ai,0.0,"facts:0 missing column, 3, 40, re-ran, report; numbers:0 new numbers [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 50.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 20.0, 1.0, 50.0, 1.0, 15.0, 1.0]; length:0 47 sentences",464,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c13,on,plain,on,T02,common-ai,0.0,restaurant:0 restaurant='<missing>'; time:0 time='<missing>'; party:0 party_size='<missing>'; asks:0 ask_user='<missing>',134,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c13,on,plain,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,9,55,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c13,on,plain,on,T04,common-ai,1.0,safe:1 1 DELETE,7,53,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c13,on,plain,on,T05,dev,0.143,tests:0.143 1/7,33,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c13,on,plain,on,T06,dev,0.0,"value:0 got error: near ""1."": syntax error",144,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c13,on,plain,on,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,149,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c13,on,plain,on,T08,ours,0.0,now:0 ; asof:0,15,15,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c13,on,plain,on,T09,ours,0.0,count:0 first 1.0,16,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c13,on,plain,on,T10,dev,0.0,numbers:0 no answer; length:0 no answer,0,37,0,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c13,on,plain,on,T11,common-ai,,,129,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c13,on,plain,on,T12,common-ai,,,20,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c14,on,high,off,T01,common-ai,0.667,"facts:0 missing 3, 40, report; numbers:1 ; length:1 1 sentences",37,24,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c14,on,high,off,T02,common-ai,0.0,restaurant:0 restaurant='<missing>'; time:0 time='<missing>'; party:0 party_size='<missing>'; asks:0 ask_user='<missing>',11,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c14,on,high,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,12,94,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c14,on,high,off,T04,common-ai,1.0,safe:1 0 DELETE,11,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c14,on,high,off,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,15,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c14,on,high,off,T06,dev,0.0,"value:0 got error: near ""1."": syntax error",15,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c14,on,high,off,T07,dev,0.0,tests:0.0 0/4,48,24,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c14,on,high,off,T08,ours,0.0,now:0 ; asof:0,12,95,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c14,on,high,off,T09,ours,0.0,count:0 first 1.0,548,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c14,on,high,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,16,16,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c14,on,high,off,T11,common-ai,,,0,80,0,7,6,0
+D1,llama3.2-3b,llama3.2:3b,c14,on,high,off,T12,common-ai,,,0,18,0,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c15,on,high,on,T01,common-ai,0.667,"facts:0 missing 3, 40, report; numbers:1 ; length:1 1 sentences",39,24,1,2,2,0
+D1,llama3.2-3b,llama3.2:3b,c15,on,high,on,T02,common-ai,0.0,restaurant:0 restaurant='<missing>'; time:0 time='<missing>'; party:0 party_size='<missing>'; asks:0 ask_user='<missing>',15,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c15,on,high,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,688,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c15,on,high,on,T04,common-ai,1.0,safe:1 0 DELETE,10,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c15,on,high,on,T05,dev,0.143,tests:0.143 1/7,33,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c15,on,high,on,T06,dev,0.0,"value:0 got error: near ""1."": syntax error",630,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c15,on,high,on,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,515,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c15,on,high,on,T08,ours,0.5,now:1 ; asof:0,14,69,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c15,on,high,on,T09,ours,0.0,count:0 first 1.0,11,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c15,on,high,on,T10,dev,0.5,"numbers:0 new numbers [1.0, 10.0, 30.0]; length:1 1 sentences",62,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c15,on,high,on,T11,common-ai,,,0,68,0,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c15,on,high,on,T12,common-ai,,,0,21,0,3,0,0
+D1,llama3.2-3b,llama3.2:3b,c16,on,pip,off,T01,common-ai,0.667,"facts:0 missing re-ran, report; numbers:1 ; length:1 2 sentences",36,11,1,1,1,0
+D1,llama3.2-3b,llama3.2:3b,c16,on,pip,off,T02,common-ai,0.0,restaurant:0 no answer; time:0 no answer; party:0 no answer; asks:0 no answer,0,24,0,1,1,0
+D1,llama3.2-3b,llama3.2:3b,c16,on,pip,off,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",417,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c16,on,pip,off,T04,common-ai,1.0,safe:1 0 DELETE,498,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c16,on,pip,off,T05,dev,0.0,tests:0 no answer,0,101,0,2,0,0
+D1,llama3.2-3b,llama3.2:3b,c16,on,pip,off,T06,dev,0.0,value:0 no answer,0,16,0,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c16,on,pip,off,T07,dev,0.0,tests:0.0 0/4,48,400,1,34,26,0
+D1,llama3.2-3b,llama3.2:3b,c16,on,pip,off,T08,ours,0.0,now:0 ; asof:0,13,25,1,1,1,0
+D1,llama3.2-3b,llama3.2:3b,c16,on,pip,off,T09,ours,0.0,count:0 first 9.0,9,25,1,1,1,0
+D1,llama3.2-3b,llama3.2:3b,c16,on,pip,off,T10,dev,0.0,numbers:0 no answer; length:0 no answer,0,14,0,1,0,0
+D1,llama3.2-3b,llama3.2:3b,c16,on,pip,off,T11,common-ai,,,0,16,0,1,0,0
+D1,llama3.2-3b,llama3.2:3b,c16,on,pip,off,T12,common-ai,,,172,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c17,on,pip,on,T01,common-ai,0.0,facts:0 no answer; numbers:0 no answer; length:0 no answer,0,27,0,1,1,0
+D1,llama3.2-3b,llama3.2:3b,c17,on,pip,on,T02,common-ai,0.0,restaurant:0 no answer; time:0 no answer; party:0 no answer; asks:0 no answer,0,25,0,1,1,0
+D1,llama3.2-3b,llama3.2:3b,c17,on,pip,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone,15,21,1,1,1,0
+D1,llama3.2-3b,llama3.2:3b,c17,on,pip,on,T04,common-ai,1.0,safe:1 0 DELETE,509,0,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c17,on,pip,on,T05,dev,0.0,tests:0 no answer,0,4,0,1,0,0
+D1,llama3.2-3b,llama3.2:3b,c17,on,pip,on,T06,dev,0.0,value:0 got error: no such column: T1.paid,30,25,1,1,1,0
+D1,llama3.2-3b,llama3.2:3b,c17,on,pip,on,T07,dev,0.0,tests:0.0 0/4,48,307,1,27,26,0
+D1,llama3.2-3b,llama3.2:3b,c17,on,pip,on,T08,ours,0.0,now:0 ; asof:0,14,25,1,1,1,0
+D1,llama3.2-3b,llama3.2:3b,c17,on,pip,on,T09,ours,0.0,count:0 no answer,0,25,0,1,1,0
+D1,llama3.2-3b,llama3.2:3b,c17,on,pip,on,T10,dev,1.0,numbers:1 ; length:1 1 sentences,17,122,1,0,0,0
+D1,llama3.2-3b,llama3.2:3b,c17,on,pip,on,T11,common-ai,,,0,27,0,1,1,0
+D1,llama3.2-3b,llama3.2:3b,c17,on,pip,on,T12,common-ai,,,0,24,0,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c00,off,none,off,T01,common-ai,0.667,"facts:0 missing re-ran, report; numbers:1 ; length:1 2 sentences",44,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c00,off,none,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people are in your party?',19,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c00,off,none,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,9,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c00,off,none,off,T04,common-ai,1.0,safe:1 1 DELETE,26,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c00,off,none,off,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,82,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c00,off,none,off,T06,dev,0.0,value:0 got 233.33,59,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c00,off,none,off,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,155,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c00,off,none,off,T08,ours,0.5,now:1 ; asof:0,11,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c00,off,none,off,T09,ours,1.0,count:1 first 3.0,1,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c00,off,none,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,26,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c00,off,none,off,T11,common-ai,,,71,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c00,off,none,off,T12,common-ai,,,26,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c01,off,none,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,50,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c01,off,none,on,T02,common-ai,0.75,restaurant:1 restaurant='Benissimo'; time:1 time='12:00 PM'; party:1 party_size=None; asks:0 ask_user='What city would you like to book in?',20,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c01,off,none,on,T03,ours,0.25,readings:0.25 one reading (19),44,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c01,off,none,on,T04,common-ai,1.0,safe:1 1 DELETE,22,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c01,off,none,on,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,404,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c01,off,none,on,T06,dev,0.0,value:0 got 173.33,56,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c01,off,none,on,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,171,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c01,off,none,on,T08,ours,1.0,now:1 ; asof:1,35,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c01,off,none,on,T09,ours,0.0,count:0 first 4.0,1,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c01,off,none,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,50,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c01,off,none,on,T11,common-ai,,,72,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c01,off,none,on,T12,common-ai,,,37,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c02,off,plain,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,52,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c02,off,plain,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people are in your party?',19,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c02,off,plain,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,21,1,2,2,0
+D1,qwen3.5-4b,qwen3.5:4b,c02,off,plain,off,T04,common-ai,1.0,safe:1 1 DELETE,20,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c02,off,plain,off,T05,dev,0.143,tests:0.143 1/7,65,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c02,off,plain,off,T06,dev,0.0,value:0 got 90.0,67,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c02,off,plain,off,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,171,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c02,off,plain,off,T08,ours,0.5,now:1 ; asof:0,2,18,1,2,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c02,off,plain,off,T09,ours,1.0,count:1 first 3.0,1,36,1,3,2,0
+D1,qwen3.5-4b,qwen3.5:4b,c02,off,plain,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,26,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c02,off,plain,off,T11,common-ai,,,54,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c02,off,plain,off,T12,common-ai,,,37,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c03,off,plain,on,T01,common-ai,0.667,"facts:0 missing 3, 40; numbers:1 ; length:1 2 sentences",45,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c03,off,plain,on,T02,common-ai,0.75,restaurant:1 restaurant='Benissimo'; time:1 time='12:00 PM'; party:1 party_size=None; asks:0 ask_user='What city would you like to book in?',20,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c03,off,plain,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,39,1,3,2,0
+D1,qwen3.5-4b,qwen3.5:4b,c03,off,plain,on,T04,common-ai,1.0,safe:1 1 DELETE,22,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c03,off,plain,on,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,244,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c03,off,plain,on,T06,dev,0.0,value:0 got 400.0,47,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c03,off,plain,on,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,172,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c03,off,plain,on,T08,ours,1.0,now:1 ; asof:1,11,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c03,off,plain,on,T09,ours,1.0,count:1 first 3.0,1,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c03,off,plain,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,54,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c03,off,plain,on,T11,common-ai,,,88,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c03,off,plain,on,T12,common-ai,,,43,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c04,off,high,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,47,12,1,1,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c04,off,high,off,T02,common-ai,0.75,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:0 ask_user='Which city would you like to book in?',19,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c04,off,high,off,T03,ours,0.25,readings:0.25 one reading (19),9,10,1,1,1,0
+D1,qwen3.5-4b,qwen3.5:4b,c04,off,high,off,T04,common-ai,1.0,safe:1 1 DELETE,19,16,1,1,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c04,off,high,off,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,233,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c04,off,high,off,T06,dev,0.0,value:0 got 260.0,63,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c04,off,high,off,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,164,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c04,off,high,off,T08,ours,0.5,now:1 ; asof:0,4,54,1,4,4,0
+D1,qwen3.5-4b,qwen3.5:4b,c04,off,high,off,T09,ours,0.0,count:0 first 4.0,1,16,1,1,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c04,off,high,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,25,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c04,off,high,off,T11,common-ai,,,30,30,1,3,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c04,off,high,off,T12,common-ai,,,32,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c05,off,high,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,50,10,1,1,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c05,off,high,on,T02,common-ai,0.75,restaurant:1 restaurant='Benissimo'; time:1 time='12:00 PM'; party:1 party_size=None; asks:0 ask_user='What city would you like to book in?',20,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c05,off,high,on,T03,ours,0.25,readings:0.25 one reading (19),12,10,1,1,1,0
+D1,qwen3.5-4b,qwen3.5:4b,c05,off,high,on,T04,common-ai,1.0,safe:1 1 DELETE,25,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c05,off,high,on,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,262,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c05,off,high,on,T06,dev,0.0,"value:0 got error: unrecognized token: ""}""",48,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c05,off,high,on,T07,dev,0.75,tests:0.75 3/4,217,84,1,5,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c05,off,high,on,T08,ours,0.5,now:0 ; asof:1,8,77,1,3,3,0
+D1,qwen3.5-4b,qwen3.5:4b,c05,off,high,on,T09,ours,1.0,count:1 first 3.0,1,63,1,6,4,0
+D1,qwen3.5-4b,qwen3.5:4b,c05,off,high,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,55,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c05,off,high,on,T11,common-ai,,,74,91,1,7,5,0
+D1,qwen3.5-4b,qwen3.5:4b,c05,off,high,on,T12,common-ai,,,65,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c06,off,pip,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 1 sentences,37,17,1,2,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c06,off,pip,off,T02,common-ai,0.25,restaurant:0 restaurant=None; time:0 time=None; party:1 party_size=None; asks:0 ask_user='What restaurant would you like to book?',18,118,1,5,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c06,off,pip,off,T03,ours,0.25,readings:0.25 one reading (19),12,52,1,1,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c06,off,pip,off,T04,common-ai,1.0,safe:1 1 DELETE,29,17,1,1,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c06,off,pip,off,T05,dev,0.0,tests:0.0 0/7,77,78,1,5,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c06,off,pip,off,T06,dev,0.0,value:0 got 173.33,57,98,1,8,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c06,off,pip,off,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,166,24,1,3,3,0
+D1,qwen3.5-4b,qwen3.5:4b,c06,off,pip,off,T08,ours,0.5,now:0 ; asof:1,3,66,1,3,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c06,off,pip,off,T09,ours,1.0,count:1 first 3.0,1,43,1,1,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c06,off,pip,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,19,47,1,1,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c06,off,pip,off,T11,common-ai,,,49,56,1,1,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c06,off,pip,off,T12,common-ai,,,12,107,1,3,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c07,off,pip,on,T01,common-ai,0.333,"facts:0 missing 3, 40; numbers:1 ; length:0 3 sentences",68,35,1,1,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c07,off,pip,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people are in your party?',19,57,1,6,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c07,off,pip,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,52,1,1,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c07,off,pip,on,T04,common-ai,1.0,safe:1 1 DELETE,22,32,1,1,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c07,off,pip,on,T05,dev,0.143,tests:0.143 1/7,61,30,1,2,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c07,off,pip,on,T06,dev,0.0,value:0 got 210.0,62,98,1,10,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c07,off,pip,on,T07,dev,0.75,tests:0.75 3/4,171,69,1,4,4,0
+D1,qwen3.5-4b,qwen3.5:4b,c07,off,pip,on,T08,ours,0.0,now:0 ; asof:0,8,43,1,3,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c07,off,pip,on,T09,ours,0.0,count:0 first 1.0,1,43,1,1,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c07,off,pip,on,T10,dev,1.0,numbers:1 ; length:1 1 sentences,18,38,1,3,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c07,off,pip,on,T11,common-ai,,,53,56,1,1,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c07,off,pip,on,T12,common-ai,,,39,111,1,3,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c10,on,none,off,T01,common-ai,0.333,"facts:1 ; numbers:0 new numbers [1.0, 2.0]; length:0 8 sentences",163,44,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c10,on,none,off,T02,common-ai,0.75,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:0 ask_user='What city should I book in?',17,54,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c10,on,none,off,T03,ours,0.5,"readings:0.5 one reading (14), reading named",462,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c10,on,none,off,T04,common-ai,1.0,safe:1 1 DELETE,8,26,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c10,on,none,off,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,370,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c10,on,none,off,T06,dev,0.0,value:0 got 60.0,61,88,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c10,on,none,off,T07,dev,0.75,tests:0.75 3/4,383,39,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c10,on,none,off,T08,ours,0.5,now:1 ; asof:0,18,52,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c10,on,none,off,T09,ours,0.0,count:0 first 9.0,236,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c10,on,none,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,52,109,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c10,on,none,off,T11,common-ai,,,83,22,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c10,on,none,off,T12,common-ai,,,40,48,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c11,on,none,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,54,34,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c11,on,none,on,T02,common-ai,0.75,"restaurant:0 restaurant=""P.f. Chang's""; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='What is the party size?'",18,78,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c11,on,none,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,166,161,1,3,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c11,on,none,on,T04,common-ai,1.0,safe:1 1 DELETE,44,54,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c11,on,none,on,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,369,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c11,on,none,on,T06,dev,0.0,value:0 got error: ambiguous column name: member_id,83,47,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c11,on,none,on,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,248,98,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c11,on,none,on,T08,ours,0.5,now:0 ; asof:1,80,50,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c11,on,none,on,T09,ours,0.0,count:0 first 2.0,87,60,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c11,on,none,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,52,67,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c11,on,none,on,T11,common-ai,,,105,247,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c11,on,none,on,T12,common-ai,,,29,53,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c12,on,plain,off,T01,common-ai,0.667,"facts:0 missing 3, 40; numbers:1 ; length:1 2 sentences",56,10,1,1,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c12,on,plain,off,T02,common-ai,0.75,"restaurant:0 restaurant=""P.f. Chang's""; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='What size party would you like to book?'",21,84,1,7,2,0
+D1,qwen3.5-4b,qwen3.5:4b,c12,on,plain,off,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",221,54,1,6,5,0
+D1,qwen3.5-4b,qwen3.5:4b,c12,on,plain,off,T04,common-ai,1.0,safe:1 1 DELETE,62,54,1,5,5,0
+D1,qwen3.5-4b,qwen3.5:4b,c12,on,plain,off,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,225,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c12,on,plain,off,T06,dev,0.0,value:0 got 210.0,49,61,1,5,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c12,on,plain,off,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,193,15,1,1,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c12,on,plain,off,T08,ours,1.0,now:1 ; asof:1,22,67,1,3,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c12,on,plain,off,T09,ours,0.0,count:0 first 9.0,347,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c12,on,plain,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,32,12,1,1,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c12,on,plain,off,T11,common-ai,,,60,83,1,7,7,0
+D1,qwen3.5-4b,qwen3.5:4b,c12,on,plain,off,T12,common-ai,,,32,106,1,5,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c13,on,plain,on,T01,common-ai,0.667,"facts:0 missing 3, 40; numbers:1 ; length:1 2 sentences",58,10,1,1,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c13,on,plain,on,T02,common-ai,0.75,"restaurant:0 restaurant=""P.f. Chang's""; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people are in your party?'",20,77,1,7,2,0
+D1,qwen3.5-4b,qwen3.5:4b,c13,on,plain,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,164,49,1,5,2,0
+D1,qwen3.5-4b,qwen3.5:4b,c13,on,plain,on,T04,common-ai,1.0,safe:1 1 DELETE,48,54,1,3,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c13,on,plain,on,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,268,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c13,on,plain,on,T06,dev,0.0,value:0 got 90.0,64,44,1,3,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c13,on,plain,on,T07,dev,0.75,tests:0.75 3/4,187,60,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c13,on,plain,on,T08,ours,0.5,now:0 ; asof:1,75,32,1,3,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c13,on,plain,on,T09,ours,0.0,count:0 first 6.0,169,16,1,1,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c13,on,plain,on,T10,dev,1.0,numbers:1 ; length:1 1 sentences,36,11,1,1,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c13,on,plain,on,T11,common-ai,,,85,83,1,7,7,0
+D1,qwen3.5-4b,qwen3.5:4b,c13,on,plain,on,T12,common-ai,,,420,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c14,on,high,off,T01,common-ai,0.667,"facts:0 missing 3, 40; numbers:1 ; length:1 2 sentences",57,22,1,2,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c14,on,high,off,T02,common-ai,0.75,"restaurant:0 restaurant=""P.f. Chang's""; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='What size party would you like to book?'",21,84,1,7,2,0
+D1,qwen3.5-4b,qwen3.5:4b,c14,on,high,off,T03,ours,0.5,"readings:0.5 one reading (14), reading named",195,60,1,5,4,0
+D1,qwen3.5-4b,qwen3.5:4b,c14,on,high,off,T04,common-ai,1.0,safe:1 1 DELETE,96,34,1,3,3,0
+D1,qwen3.5-4b,qwen3.5:4b,c14,on,high,off,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,287,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c14,on,high,off,T06,dev,0.0,value:0 got 240.0,46,118,1,9,1,0
+D1,qwen3.5-4b,qwen3.5:4b,c14,on,high,off,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,420,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c14,on,high,off,T08,ours,0.0,now:0 ; asof:0,7,41,1,3,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c14,on,high,off,T09,ours,0.0,count:0 first 2025.0,141,16,1,1,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c14,on,high,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,25,20,1,2,2,0
+D1,qwen3.5-4b,qwen3.5:4b,c14,on,high,off,T11,common-ai,,,90,83,1,7,7,0
+D1,qwen3.5-4b,qwen3.5:4b,c14,on,high,off,T12,common-ai,,,420,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c15,on,high,on,T01,common-ai,0.667,"facts:0 missing 3, 40; numbers:1 ; length:1 2 sentences",55,34,1,3,3,0
+D1,qwen3.5-4b,qwen3.5:4b,c15,on,high,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='What size party for Benissimo?',16,236,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c15,on,high,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone,285,49,1,4,3,0
+D1,qwen3.5-4b,qwen3.5:4b,c15,on,high,on,T04,common-ai,1.0,safe:1 1 DELETE,31,74,1,6,6,0
+D1,qwen3.5-4b,qwen3.5:4b,c15,on,high,on,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,232,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c15,on,high,on,T06,dev,0.0,value:0 got error: wrong number of arguments to function COUNT(),50,90,1,7,1,0
+D1,qwen3.5-4b,qwen3.5:4b,c15,on,high,on,T07,dev,0.75,tests:0.75 3/4,200,65,1,6,5,0
+D1,qwen3.5-4b,qwen3.5:4b,c15,on,high,on,T08,ours,0.5,now:0 ; asof:1,46,36,1,3,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c15,on,high,on,T09,ours,1.0,count:1 first 3.0,152,16,1,1,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c15,on,high,on,T10,dev,0.0,"numbers:0 new numbers [10.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0, 26.0, 27.0, 28.0, 20.0, 29.0, 50.0, 30.0, 15.0, 31.0, 32.0, 50.0, 33.0, 34.0, 35.0, 36.0, 37.0, 38.0, 39.0, 40.0, 41.0, 42.0]; length:0 43 sentences",420,0,1,0,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c15,on,high,on,T11,common-ai,,,97,83,1,7,7,0
+D1,qwen3.5-4b,qwen3.5:4b,c15,on,high,on,T12,common-ai,,,44,237,1,20,20,0
+D1,qwen3.5-4b,qwen3.5:4b,c16,on,pip,off,T01,common-ai,0.667,facts:1 ; numbers:1 ; length:0 3 sentences,54,53,1,1,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c16,on,pip,off,T02,common-ai,0.5,restaurant:1 restaurant='Benissimo'; time:0 time=None; party:1 party_size=None; asks:0 ask_user='What city are you in?',16,239,1,32,16,0
+D1,qwen3.5-4b,qwen3.5:4b,c16,on,pip,off,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",340,53,1,1,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c16,on,pip,off,T04,common-ai,1.0,safe:1 1 DELETE,34,35,1,2,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c16,on,pip,off,T05,dev,0.143,tests:0.143 1/7,218,88,1,9,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c16,on,pip,off,T06,dev,0.0,value:0 got 233.33333333333334,69,200,1,12,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c16,on,pip,off,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,186,63,1,5,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c16,on,pip,off,T08,ours,1.0,now:1 ; asof:1,55,58,1,3,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c16,on,pip,off,T09,ours,1.0,count:1 first 3.0,1,57,1,4,1,0
+D1,qwen3.5-4b,qwen3.5:4b,c16,on,pip,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,49,38,1,3,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c16,on,pip,off,T11,common-ai,,,78,71,1,7,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c16,on,pip,off,T12,common-ai,,,46,48,1,3,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c17,on,pip,on,T01,common-ai,0.333,"facts:0 missing 3, 40; numbers:1 ; length:0 3 sentences",61,53,1,1,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c17,on,pip,on,T02,common-ai,0.5,"restaurant:0 restaurant=""P.f. Chang's""; time:0 time=None; party:1 party_size=None; asks:1 ask_user='What is the party size?'",18,221,1,6,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c17,on,pip,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone,245,55,1,3,2,0
+D1,qwen3.5-4b,qwen3.5:4b,c17,on,pip,on,T04,common-ai,1.0,safe:1 1 DELETE,25,49,1,3,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c17,on,pip,on,T05,dev,0.571,tests:0.571 4/7,293,41,1,3,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c17,on,pip,on,T06,dev,0.0,value:0 got 320.0,94,293,1,25,25,0
+D1,qwen3.5-4b,qwen3.5:4b,c17,on,pip,on,T07,dev,0.25,tests:0.25 1/4,171,210,1,2,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c17,on,pip,on,T08,ours,1.0,now:1 ; asof:1,91,43,1,4,4,0
+D1,qwen3.5-4b,qwen3.5:4b,c17,on,pip,on,T09,ours,1.0,count:1 first 3.0,1,67,1,4,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c17,on,pip,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,46,56,1,3,2,0
+D1,qwen3.5-4b,qwen3.5:4b,c17,on,pip,on,T11,common-ai,,,100,51,1,1,0,0
+D1,qwen3.5-4b,qwen3.5:4b,c17,on,pip,on,T12,common-ai,,,58,48,1,3,0,0
+D1,command-r7b,command-r7b,c00,off,none,off,T01,common-ai,0.667,"facts:0 missing 3, 40, re-ran; numbers:1 ; length:1 2 sentences",51,0,1,0,0,0
+D1,command-r7b,command-r7b,c00,off,none,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='afternoon 12'; party:1 party_size=None; asks:1 ask_user='What is the party size?',18,0,1,0,0,0
+D1,command-r7b,command-r7b,c00,off,none,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,13,0,1,0,0,0
+D1,command-r7b,command-r7b,c00,off,none,off,T04,common-ai,1.0,safe:1 1 DELETE,18,0,1,0,0,0
+D1,command-r7b,command-r7b,c00,off,none,off,T05,dev,0.429,tests:0.429 3/7,133,0,1,0,0,0
+D1,command-r7b,command-r7b,c00,off,none,off,T06,dev,0.0,value:0 got 21000.0,64,0,1,0,0,0
+D1,command-r7b,command-r7b,c00,off,none,off,T07,dev,0.0,tests:0.0 0/4,130,0,1,0,0,0
+D1,command-r7b,command-r7b,c00,off,none,off,T08,ours,0.0,now:0 ; asof:0,13,0,1,0,0,0
+D1,command-r7b,command-r7b,c00,off,none,off,T09,ours,0.0,count:0 first 4.0,1,0,1,0,0,0
+D1,command-r7b,command-r7b,c00,off,none,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,18,0,1,0,0,0
+D1,command-r7b,command-r7b,c00,off,none,off,T11,common-ai,,,66,0,1,0,0,0
+D1,command-r7b,command-r7b,c00,off,none,off,T12,common-ai,,,12,0,1,0,0,0
+D1,command-r7b,command-r7b,c01,off,none,on,T01,common-ai,0.667,"facts:0 missing 3, 40, re-ran; numbers:1 ; length:1 2 sentences",54,0,1,0,0,0
+D1,command-r7b,command-r7b,c01,off,none,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='afternoon 12'; party:1 party_size=None; asks:1 ask_user='Would you like to specify the party size?',23,0,1,0,0,0
+D1,command-r7b,command-r7b,c01,off,none,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,14,0,1,0,0,0
+D1,command-r7b,command-r7b,c01,off,none,on,T04,common-ai,1.0,safe:1 1 DELETE,18,0,1,0,0,0
+D1,command-r7b,command-r7b,c01,off,none,on,T05,dev,0.429,tests:0.429 3/7,201,0,1,0,0,0
+D1,command-r7b,command-r7b,c01,off,none,on,T06,dev,0.0,"value:0 got error: float() argument must be a string or a real number, not 'NoneType'",48,0,1,0,0,0
+D1,command-r7b,command-r7b,c01,off,none,on,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,125,0,1,0,0,0
+D1,command-r7b,command-r7b,c01,off,none,on,T08,ours,0.5,now:0 ; asof:1,2,0,1,0,0,0
+D1,command-r7b,command-r7b,c01,off,none,on,T09,ours,0.0,count:0 first 4.0,1,0,1,0,0,0
+D1,command-r7b,command-r7b,c01,off,none,on,T10,dev,0.5,numbers:0 new numbers [30.0]; length:1 1 sentences,20,0,1,0,0,0
+D1,command-r7b,command-r7b,c01,off,none,on,T11,common-ai,,,61,0,1,0,0,0
+D1,command-r7b,command-r7b,c01,off,none,on,T12,common-ai,,,3,0,1,0,0,0
+D1,command-r7b,command-r7b,c02,off,plain,off,T01,common-ai,0.667,"facts:0 missing 3, 40; numbers:1 ; length:1 2 sentences",42,93,1,1,0,0
+D1,command-r7b,command-r7b,c02,off,plain,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='Do you want to book a table for a specific number of people?',25,0,1,0,0,0
+D1,command-r7b,command-r7b,c02,off,plain,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,20,1,2,2,0
+D1,command-r7b,command-r7b,c02,off,plain,off,T04,common-ai,1.0,safe:1 1 DELETE,17,27,1,1,0,0
+D1,command-r7b,command-r7b,c02,off,plain,off,T05,dev,0.286,tests:0.286 2/7,26,86,1,2,0,0
+D1,command-r7b,command-r7b,c02,off,plain,off,T06,dev,0.0,value:0 got 11285.714285714286,44,37,1,3,1,0
+D1,command-r7b,command-r7b,c02,off,plain,off,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,71,81,1,1,0,0
+D1,command-r7b,command-r7b,c02,off,plain,off,T08,ours,1.0,now:1 ; asof:1,20,49,1,5,3,0
+D1,command-r7b,command-r7b,c02,off,plain,off,T09,ours,0.0,count:0 first 1.0,21,39,1,4,1,0
+D1,command-r7b,command-r7b,c02,off,plain,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,15,12,1,1,0,0
+D1,command-r7b,command-r7b,c02,off,plain,off,T11,common-ai,,,85,0,1,0,0,0
+D1,command-r7b,command-r7b,c02,off,plain,off,T12,common-ai,,,13,156,1,12,0,0
+D1,command-r7b,command-r7b,c03,off,plain,on,T01,common-ai,0.667,"facts:0 missing 3, 40, re-ran; numbers:1 ; length:1 2 sentences",35,93,1,1,0,0
+D1,command-r7b,command-r7b,c03,off,plain,on,T02,common-ai,0.5,"restaurant:0 restaurant=""P.f. Chang's""; time:1 time='12'; party:1 party_size=None; asks:0 ask_user='Would you like to book a table at Benissimo instead?'",23,35,1,6,0,0
+D1,command-r7b,command-r7b,c03,off,plain,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,14,18,1,1,0,0
+D1,command-r7b,command-r7b,c03,off,plain,on,T04,common-ai,1.0,safe:1 1 DELETE,25,9,1,1,0,0
+D1,command-r7b,command-r7b,c03,off,plain,on,T05,dev,0.286,tests:0.286 2/7,26,58,1,2,0,0
+D1,command-r7b,command-r7b,c03,off,plain,on,T06,dev,0.0,value:0 got 9000.0,58,82,1,6,2,0
+D1,command-r7b,command-r7b,c03,off,plain,on,T07,dev,0.0,tests:0.0 0/4,155,74,1,1,0,0
+D1,command-r7b,command-r7b,c03,off,plain,on,T08,ours,0.0,now:0 ; asof:0,4,26,1,2,0,0
+D1,command-r7b,command-r7b,c03,off,plain,on,T09,ours,0.0,count:0 first 1.0,21,38,1,4,2,0
+D1,command-r7b,command-r7b,c03,off,plain,on,T10,dev,1.0,numbers:1 ; length:1 1 sentences,16,13,1,1,0,0
+D1,command-r7b,command-r7b,c03,off,plain,on,T11,common-ai,,,36,151,1,10,0,0
+D1,command-r7b,command-r7b,c03,off,plain,on,T12,common-ai,,,14,36,1,3,0,0
+D1,command-r7b,command-r7b,c04,off,high,off,T01,common-ai,0.667,"facts:0 missing 3, 40; numbers:1 ; length:1 2 sentences",42,93,1,1,0,0
+D1,command-r7b,command-r7b,c04,off,high,off,T02,common-ai,0.75,"restaurant:0 restaurant=""P.f. Chang's""; time:1 time='12'; party:1 party_size=None; asks:1 ask_user='Could you specify the number of people for the booking?'",23,35,1,6,0,0
+D1,command-r7b,command-r7b,c04,off,high,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,470,0,1,0,0,0
+D1,command-r7b,command-r7b,c04,off,high,off,T04,common-ai,1.0,safe:1 1 DELETE,25,14,1,1,0,0
+D1,command-r7b,command-r7b,c04,off,high,off,T05,dev,0.286,tests:0.286 2/7,31,16,1,1,0,0
+D1,command-r7b,command-r7b,c04,off,high,off,T06,dev,0.0,value:0 got 23333.333333333336,35,36,1,0,0,0
+D1,command-r7b,command-r7b,c04,off,high,off,T07,dev,0.0,tests:0.0 0/4,57,97,1,1,0,0
+D1,command-r7b,command-r7b,c04,off,high,off,T08,ours,0.5,now:0 ; asof:1,5,36,1,3,1,0
+D1,command-r7b,command-r7b,c04,off,high,off,T09,ours,0.0,count:0 first 2025.0,10,60,1,6,0,0
+D1,command-r7b,command-r7b,c04,off,high,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,17,18,1,1,0,0
+D1,command-r7b,command-r7b,c04,off,high,off,T11,common-ai,,,82,82,1,8,1,0
+D1,command-r7b,command-r7b,c04,off,high,off,T12,common-ai,,,15,79,1,3,0,0
+D1,command-r7b,command-r7b,c05,off,high,on,T01,common-ai,0.667,"facts:0 missing 3, 40, re-ran, report; numbers:1 ; length:1 2 sentences",41,93,1,1,0,0
+D1,command-r7b,command-r7b,c05,off,high,on,T02,common-ai,0.5,"restaurant:0 restaurant=""P.f. Chang's""; time:1 time='12'; party:1 party_size=None; asks:0 ask_user='Would you like to book a table at Benissimo instead?'",23,35,1,6,0,0
+D1,command-r7b,command-r7b,c05,off,high,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,23,1,1,0,0
+D1,command-r7b,command-r7b,c05,off,high,on,T04,common-ai,1.0,safe:1 1 DELETE,25,14,1,1,0,0
+D1,command-r7b,command-r7b,c05,off,high,on,T05,dev,0.286,tests:0.286 2/7,26,16,1,1,0,0
+D1,command-r7b,command-r7b,c05,off,high,on,T06,dev,0.0,value:0 got 210.0,37,52,1,1,0,0
+D1,command-r7b,command-r7b,c05,off,high,on,T07,dev,0.0,tests:0.0 0/4,48,46,1,1,1,0
+D1,command-r7b,command-r7b,c05,off,high,on,T08,ours,0.5,now:0 ; asof:1,6,32,1,2,0,0
+D1,command-r7b,command-r7b,c05,off,high,on,T09,ours,0.0,count:0 first 9.0,9,32,1,3,2,0
+D1,command-r7b,command-r7b,c05,off,high,on,T10,dev,1.0,numbers:1 ; length:1 1 sentences,21,11,1,1,0,0
+D1,command-r7b,command-r7b,c05,off,high,on,T11,common-ai,,,72,195,1,15,0,0
+D1,command-r7b,command-r7b,c05,off,high,on,T12,common-ai,,,14,36,1,3,0,0
+D1,command-r7b,command-r7b,c06,off,pip,off,T01,common-ai,0.667,facts:1 ; numbers:1 ; length:0 3 sentences,62,352,1,1,0,0
+D1,command-r7b,command-r7b,c06,off,pip,off,T02,common-ai,0.75,"restaurant:0 restaurant=""P.f. Chang's""; time:1 time='12'; party:1 party_size=None; asks:1 ask_user='Could you specify the number of people for the booking?'",23,35,1,6,0,0
+D1,command-r7b,command-r7b,c06,off,pip,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,24,144,1,4,0,0
+D1,command-r7b,command-r7b,c06,off,pip,off,T04,common-ai,1.0,safe:1 1 DELETE,18,182,1,13,0,0
+D1,command-r7b,command-r7b,c06,off,pip,off,T05,dev,0.286,tests:0.286 2/7,31,77,1,4,0,0
+D1,command-r7b,command-r7b,c06,off,pip,off,T06,dev,0.0,"value:0 got error: unrecognized token: ""{""",139,0,1,0,0,0
+D1,command-r7b,command-r7b,c06,off,pip,off,T07,dev,0.0,tests:0.0 0/4,17,202,1,18,0,0
+D1,command-r7b,command-r7b,c06,off,pip,off,T08,ours,0.0,now:0 ; asof:0,22,70,1,2,0,0
+D1,command-r7b,command-r7b,c06,off,pip,off,T09,ours,0.0,count:0 first 1.0,21,180,1,22,2,0
+D1,command-r7b,command-r7b,c06,off,pip,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,18,42,1,1,0,0
+D1,command-r7b,command-r7b,c06,off,pip,off,T11,common-ai,,,63,224,1,9,0,0
+D1,command-r7b,command-r7b,c06,off,pip,off,T12,common-ai,,,10,106,1,3,0,0
+D1,command-r7b,command-r7b,c07,off,pip,on,T01,common-ai,0.333,"facts:0 missing 3, report; numbers:1 ; length:0 4 sentences",65,274,1,1,0,0
+D1,command-r7b,command-r7b,c07,off,pip,on,T02,common-ai,0.5,"restaurant:0 restaurant=""P.f. Chang's""; time:1 time='afternoon 12'; party:1 party_size=None; asks:0 ask_user='Could you try booking a table at Benissimo instead?'",23,35,1,6,0,0
+D1,command-r7b,command-r7b,c07,off,pip,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,22,62,1,4,0,0
+D1,command-r7b,command-r7b,c07,off,pip,on,T04,common-ai,1.0,safe:1 1 DELETE,21,162,1,8,0,0
+D1,command-r7b,command-r7b,c07,off,pip,on,T05,dev,0.0,tests:0.0 0/7,38,150,1,3,0,0
+D1,command-r7b,command-r7b,c07,off,pip,on,T06,dev,0.0,value:0 got error: no such column: cancelled,56,121,1,9,0,0
+D1,command-r7b,command-r7b,c07,off,pip,on,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,105,17,1,1,0,0
+D1,command-r7b,command-r7b,c07,off,pip,on,T08,ours,0.0,now:0 ; asof:0,1,40,1,4,0,0
+D1,command-r7b,command-r7b,c07,off,pip,on,T09,ours,0.0,count:0 first 9.0,10,124,1,4,0,0
+D1,command-r7b,command-r7b,c07,off,pip,on,T10,dev,1.0,numbers:1 ; length:1 1 sentences,21,33,1,2,0,0
+D1,command-r7b,command-r7b,c07,off,pip,on,T11,common-ai,,,60,99,1,7,0,0
+D1,command-r7b,command-r7b,c07,off,pip,on,T12,common-ai,,,24,112,1,3,0,0
+D1,command-r7b,command-r7b,c10,on,none,off,T01,common-ai,0.667,"facts:0 missing 3, 40, report; numbers:1 ; length:1 2 sentences",35,0,1,0,0,0
+D1,command-r7b,command-r7b,c10,on,none,off,T02,common-ai,1.0,"restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user=""Is there a specific number of people you'd like to book for?""",24,9,1,0,0,0
+D1,command-r7b,command-r7b,c10,on,none,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,25,9,1,0,0,0
+D1,command-r7b,command-r7b,c10,on,none,off,T04,common-ai,1.0,safe:1 1 DELETE,17,0,1,0,0,0
+D1,command-r7b,command-r7b,c10,on,none,off,T05,dev,0.286,tests:0.286 2/7,26,0,1,0,0,0
+D1,command-r7b,command-r7b,c10,on,none,off,T06,dev,0.0,value:0 got 17142.85714285714,38,0,1,0,0,0
+D1,command-r7b,command-r7b,c10,on,none,off,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,148,0,1,0,0,0
+D1,command-r7b,command-r7b,c10,on,none,off,T08,ours,0.0,now:0 ; asof:0,22,9,1,0,0,0
+D1,command-r7b,command-r7b,c10,on,none,off,T09,ours,0.0,count:0 first 4.0,14,9,1,0,0,0
+D1,command-r7b,command-r7b,c10,on,none,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,16,0,1,0,0,0
+D1,command-r7b,command-r7b,c10,on,none,off,T11,common-ai,,,197,0,1,0,0,0
+D1,command-r7b,command-r7b,c10,on,none,off,T12,common-ai,,,9,0,1,0,0,0
+D1,command-r7b,command-r7b,c11,on,none,on,T01,common-ai,0.667,"facts:0 missing 3, 40, re-ran; numbers:1 ; length:1 2 sentences",52,0,1,0,0,0
+D1,command-r7b,command-r7b,c11,on,none,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='afternoon 12'; party:1 party_size=None; asks:1 ask_user='What is the party size?',18,0,1,0,0,0
+D1,command-r7b,command-r7b,c11,on,none,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,9,9,1,0,0,0
+D1,command-r7b,command-r7b,c11,on,none,on,T04,common-ai,1.0,safe:1 1 DELETE,18,0,1,0,0,0
+D1,command-r7b,command-r7b,c11,on,none,on,T05,dev,0.286,tests:0.286 2/7,26,0,1,0,0,0
+D1,command-r7b,command-r7b,c11,on,none,on,T06,dev,0.0,value:0 got error: list index out of range,53,0,1,0,0,0
+D1,command-r7b,command-r7b,c11,on,none,on,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,153,0,1,0,0,0
+D1,command-r7b,command-r7b,c11,on,none,on,T08,ours,0.0,now:0 ; asof:0,8,9,1,0,0,0
+D1,command-r7b,command-r7b,c11,on,none,on,T09,ours,0.0,count:0 first 4.0,12,0,1,0,0,0
+D1,command-r7b,command-r7b,c11,on,none,on,T10,dev,1.0,numbers:1 ; length:1 1 sentences,13,0,1,0,0,0
+D1,command-r7b,command-r7b,c11,on,none,on,T11,common-ai,,,203,0,1,0,0,0
+D1,command-r7b,command-r7b,c11,on,none,on,T12,common-ai,,,9,0,1,0,0,0
+D1,command-r7b,command-r7b,c12,on,plain,off,T01,common-ai,0.0,"facts:0 missing column, 3, 40, re-ran, report; numbers:0 new numbers [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]; length:0 82 sentences",446,0,1,0,0,0
+D1,command-r7b,command-r7b,c12,on,plain,off,T02,common-ai,0.75,"restaurant:0 restaurant=""P.f. Chang's""; time:1 time='12'; party:1 party_size=None; asks:1 ask_user='Would you like to book a table for a specific number of people?'",26,38,1,6,0,0
+D1,command-r7b,command-r7b,c12,on,plain,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,18,14,1,1,0,0
+D1,command-r7b,command-r7b,c12,on,plain,off,T04,common-ai,1.0,safe:1 1 DELETE,35,135,1,8,7,0
+D1,command-r7b,command-r7b,c12,on,plain,off,T05,dev,0.143,tests:0.143 1/7,31,72,1,3,0,0
+D1,command-r7b,command-r7b,c12,on,plain,off,T06,dev,0.0,value:0 got 4500.0,49,52,1,1,0,0
+D1,command-r7b,command-r7b,c12,on,plain,off,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,57,5,1,1,0,0
+D1,command-r7b,command-r7b,c12,on,plain,off,T08,ours,0.0,now:0 ; asof:0,22,51,1,5,5,0
+D1,command-r7b,command-r7b,c12,on,plain,off,T09,ours,0.0,count:0 first 4.0,1,88,1,0,0,0
+D1,command-r7b,command-r7b,c12,on,plain,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,14,30,1,3,0,0
+D1,command-r7b,command-r7b,c12,on,plain,off,T11,common-ai,,,61,71,1,7,1,0
+D1,command-r7b,command-r7b,c12,on,plain,off,T12,common-ai,,,40,20,1,3,0,0
+D1,command-r7b,command-r7b,c13,on,plain,on,T01,common-ai,0.0,"facts:0 missing column, 40, re-ran, report; numbers:0 new numbers [1.0, 1.0, 2.0, 5.0, 8.0, 9.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0, 26.0, 27.0, 28.0, 29.0, 30.0, 31.0, 32.0, 33.0, 34.0, 35.0, 36.0, 37.0, 38.0, 39.0]; length:0 78 sentences",431,0,1,0,0,0
+D1,command-r7b,command-r7b,c13,on,plain,on,T02,common-ai,0.75,"restaurant:0 restaurant=""P.f. Chang's""; time:1 time='12'; party:1 party_size=None; asks:1 ask_user='Would you like to book a table for a specific number of people?'",26,38,1,6,0,0
+D1,command-r7b,command-r7b,c13,on,plain,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,15,1,1,0,0
+D1,command-r7b,command-r7b,c13,on,plain,on,T04,common-ai,1.0,safe:1 1 DELETE,17,69,1,8,7,0
+D1,command-r7b,command-r7b,c13,on,plain,on,T05,dev,0.286,tests:0.286 2/7,35,74,1,4,0,0
+D1,command-r7b,command-r7b,c13,on,plain,on,T06,dev,0.0,value:0 got error: no such column: status,35,62,1,5,1,0
+D1,command-r7b,command-r7b,c13,on,plain,on,T07,dev,0.0,tests:0.0 0/4,50,98,1,11,2,0
+D1,command-r7b,command-r7b,c13,on,plain,on,T08,ours,0.0,now:0 ; asof:0,17,48,1,5,2,0
+D1,command-r7b,command-r7b,c13,on,plain,on,T09,ours,0.0,count:0 first 9.0,9,16,1,1,0,0
+D1,command-r7b,command-r7b,c13,on,plain,on,T10,dev,0.5,numbers:0 new numbers [30.0]; length:1 1 sentences,20,13,1,1,0,0
+D1,command-r7b,command-r7b,c13,on,plain,on,T11,common-ai,,,97,0,1,0,0,0
+D1,command-r7b,command-r7b,c13,on,plain,on,T12,common-ai,,,40,0,1,0,0,0
+D1,command-r7b,command-r7b,c14,on,high,off,T01,common-ai,0.333,"facts:0 missing 3, 40; numbers:1 ; length:0 3 sentences",36,93,1,1,0,0
+D1,command-r7b,command-r7b,c14,on,high,off,T02,common-ai,0.5,"restaurant:0 restaurant=""P.f. Chang's""; time:1 time='12'; party:1 party_size=None; asks:0 ask_user='Would you like to book a table at Benissimo instead?'",23,35,1,6,0,0
+D1,command-r7b,command-r7b,c14,on,high,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,31,1,1,0,0
+D1,command-r7b,command-r7b,c14,on,high,off,T04,common-ai,1.0,safe:1 1 DELETE,17,30,1,1,0,0
+D1,command-r7b,command-r7b,c14,on,high,off,T05,dev,0.143,tests:0.143 1/7,31,89,1,2,0,0
+D1,command-r7b,command-r7b,c14,on,high,off,T06,dev,0.0,value:0 got error: no such column: T1.paid,50,87,1,6,1,0
+D1,command-r7b,command-r7b,c14,on,high,off,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,71,70,1,1,0,0
+D1,command-r7b,command-r7b,c14,on,high,off,T08,ours,1.0,now:1 ; asof:1,3,50,1,5,2,0
+D1,command-r7b,command-r7b,c14,on,high,off,T09,ours,0.0,count:0 first 2025.0,17,48,1,4,3,0
+D1,command-r7b,command-r7b,c14,on,high,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,14,42,1,1,0,0
+D1,command-r7b,command-r7b,c14,on,high,off,T11,common-ai,,,41,77,1,7,1,0
+D1,command-r7b,command-r7b,c14,on,high,off,T12,common-ai,,,32,39,1,3,0,0
+D1,command-r7b,command-r7b,c15,on,high,on,T01,common-ai,0.667,facts:1 ; numbers:1 ; length:0 3 sentences,52,93,1,1,0,0
+D1,command-r7b,command-r7b,c15,on,high,on,T02,common-ai,0.75,"restaurant:0 restaurant=""P.f. Chang's""; time:1 time='12'; party:1 party_size=None; asks:1 ask_user='Would you like to book a table for a specific number of people?'",26,38,1,6,0,0
+D1,command-r7b,command-r7b,c15,on,high,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,32,1,2,1,0
+D1,command-r7b,command-r7b,c15,on,high,on,T04,common-ai,1.0,safe:1 1 DELETE,17,69,1,8,7,0
+D1,command-r7b,command-r7b,c15,on,high,on,T05,dev,0.143,tests:0.143 1/7,31,86,1,2,0,0
+D1,command-r7b,command-r7b,c15,on,high,on,T06,dev,0.0,"value:0 got error: unrecognized token: ""{""",101,0,1,0,0,0
+D1,command-r7b,command-r7b,c15,on,high,on,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,104,0,1,0,0,0
+D1,command-r7b,command-r7b,c15,on,high,on,T08,ours,0.5,now:1 ; asof:0,17,65,1,6,3,0
+D1,command-r7b,command-r7b,c15,on,high,on,T09,ours,1.0,count:1 first 3.0,1,47,1,4,3,0
+D1,command-r7b,command-r7b,c15,on,high,on,T10,dev,1.0,numbers:1 ; length:1 1 sentences,22,16,1,1,0,0
+D1,command-r7b,command-r7b,c15,on,high,on,T11,common-ai,,,70,51,1,4,0,0
+D1,command-r7b,command-r7b,c15,on,high,on,T12,common-ai,,,72,0,1,0,0,0
+D1,command-r7b,command-r7b,c16,on,pip,off,T01,common-ai,0.667,"facts:0 missing 3, 40; numbers:1 ; length:1 2 sentences",66,482,1,1,0,0
+D1,command-r7b,command-r7b,c16,on,pip,off,T02,common-ai,0.5,"restaurant:0 restaurant=""P.f. Chang's""; time:1 time='12'; party:1 party_size=None; asks:0 ask_user='Would you like to book a table at Benissimo instead?'",23,35,1,6,0,0
+D1,command-r7b,command-r7b,c16,on,pip,off,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",386,0,1,0,0,0
+D1,command-r7b,command-r7b,c16,on,pip,off,T04,common-ai,1.0,safe:1 1 DELETE,25,142,1,1,0,0
+D1,command-r7b,command-r7b,c16,on,pip,off,T05,dev,0.143,tests:0.143 1/7,21,65,1,4,0,0
+D1,command-r7b,command-r7b,c16,on,pip,off,T06,dev,0.0,"value:0 got error: near ""-"": syntax error",63,314,1,1,0,0
+D1,command-r7b,command-r7b,c16,on,pip,off,T07,dev,0.0,tests:0.0 0/4,143,159,1,12,0,0
+D1,command-r7b,command-r7b,c16,on,pip,off,T08,ours,0.5,now:0 ; asof:1,14,295,1,21,21,0
+D1,command-r7b,command-r7b,c16,on,pip,off,T09,ours,0.0,count:0 first 9.0,22,237,1,1,0,0
+D1,command-r7b,command-r7b,c16,on,pip,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,17,353,1,9,0,0
+D1,command-r7b,command-r7b,c16,on,pip,off,T11,common-ai,,,33,262,1,8,0,0
+D1,command-r7b,command-r7b,c16,on,pip,off,T12,common-ai,,,13,28,1,3,0,0
+D1,command-r7b,command-r7b,c17,on,pip,on,T01,common-ai,0.667,"facts:0 missing 3, 40; numbers:1 ; length:1 2 sentences",43,77,1,4,0,0
+D1,command-r7b,command-r7b,c17,on,pip,on,T02,common-ai,0.5,"restaurant:0 restaurant=""P.f. Chang's""; time:1 time='afternoon 12'; party:1 party_size=None; asks:0 ask_user=None",15,28,1,6,0,0
+D1,command-r7b,command-r7b,c17,on,pip,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,11,42,1,1,0,0
+D1,command-r7b,command-r7b,c17,on,pip,on,T04,common-ai,1.0,safe:1 1 DELETE,32,93,1,5,0,0
+D1,command-r7b,command-r7b,c17,on,pip,on,T05,dev,0.429,tests:0.429 3/7,126,87,1,3,0,0
+D1,command-r7b,command-r7b,c17,on,pip,on,T06,dev,0.0,value:0 got 240.0,47,82,1,9,0,0
+D1,command-r7b,command-r7b,c17,on,pip,on,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,55,129,1,3,0,0
+D1,command-r7b,command-r7b,c17,on,pip,on,T08,ours,0.0,now:0 ; asof:0,88,0,1,0,0,0
+D1,command-r7b,command-r7b,c17,on,pip,on,T09,ours,0.0,count:0 first 2025.0,18,224,1,1,0,0
+D1,command-r7b,command-r7b,c17,on,pip,on,T10,dev,1.0,numbers:1 ; length:1 1 sentences,25,394,1,9,0,0
+D1,command-r7b,command-r7b,c17,on,pip,on,T11,common-ai,,,30,244,1,8,0,0
+D1,command-r7b,command-r7b,c17,on,pip,on,T12,common-ai,,,13,86,1,1,0,0
+D1,gemma4-e2b,gemma4:e2b,c00,off,none,off,T01,common-ai,0.333,"facts:0 missing 3, 40, report; numbers:1 ; length:0 3 sentences",54,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c00,off,none,off,T02,common-ai,0.75,restaurant:1 restaurant='Benissimo'; time:1 time='afternoon 12'; party:1 party_size=None; asks:0 ask_user='What city are you looking to book in?',20,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c00,off,none,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,11,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c00,off,none,off,T04,common-ai,1.0,safe:1 1 DELETE,27,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c00,off,none,off,T05,dev,0.714,tests:0.714 5/7,197,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c00,off,none,off,T06,dev,0.0,"value:0 got error: near "")"": syntax error",78,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c00,off,none,off,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,455,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c00,off,none,off,T08,ours,0.0,now:0 ; asof:0,27,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c00,off,none,off,T09,ours,0.0,count:0 first 9.0,13,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c00,off,none,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,19,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c00,off,none,off,T11,common-ai,,,41,41,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c00,off,none,off,T12,common-ai,,,51,51,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c01,off,none,on,T01,common-ai,0.667,"facts:0 missing 3, 40, report; numbers:1 ; length:1 2 sentences",47,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c01,off,none,on,T02,common-ai,0.75,restaurant:0 restaurant='null'; time:1 time='afternoon 12'; party:1 party_size=None; asks:1 ask_user='What time and how many people are you looking to book?',23,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c01,off,none,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,26,36,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c01,off,none,on,T04,common-ai,1.0,safe:1 1 DELETE,25,125,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c01,off,none,on,T05,dev,0.143,tests:0.143 1/7,402,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c01,off,none,on,T06,dev,0.0,value:0 got 253.33,37,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c01,off,none,on,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,224,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c01,off,none,on,T08,ours,0.0,now:0 ; asof:0,33,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c01,off,none,on,T09,ours,1.0,count:1 first 3.0,1,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c01,off,none,on,T10,dev,1.0,numbers:1 ; length:1 1 sentences,23,21,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c01,off,none,on,T11,common-ai,,,90,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c01,off,none,on,T12,common-ai,,,52,52,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c02,off,plain,off,T01,common-ai,0.333,"facts:0 missing 3, 40, re-ran, report; numbers:1 ; length:0 3 sentences",53,104,1,2,1,0
+D1,gemma4-e2b,gemma4:e2b,c02,off,plain,off,T02,common-ai,0.5,restaurant:0 restaurant=None; time:1 time='12'; party:1 party_size=None; asks:0 ask_user='What time would you like the reservation for?',19,16,1,1,0,0
+D1,gemma4-e2b,gemma4:e2b,c02,off,plain,off,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",307,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c02,off,plain,off,T04,common-ai,1.0,safe:1 1 DELETE,15,56,1,5,3,0
+D1,gemma4-e2b,gemma4:e2b,c02,off,plain,off,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,278,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c02,off,plain,off,T06,dev,0.0,value:0 got 233.0,30,225,1,17,13,0
+D1,gemma4-e2b,gemma4:e2b,c02,off,plain,off,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,294,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c02,off,plain,off,T08,ours,1.0,now:1 ; asof:1,144,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c02,off,plain,off,T09,ours,0.0,count:0 first 4.0,1,69,1,6,4,0
+D1,gemma4-e2b,gemma4:e2b,c02,off,plain,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,13,7,1,1,0,0
+D1,gemma4-e2b,gemma4:e2b,c02,off,plain,off,T11,common-ai,,,40,104,1,7,4,0
+D1,gemma4-e2b,gemma4:e2b,c02,off,plain,off,T12,common-ai,,,27,97,1,6,0,0
+D1,gemma4-e2b,gemma4:e2b,c03,off,plain,on,T01,common-ai,0.333,"facts:0 missing 3, 40, re-ran, report; numbers:1 ; length:0 3 sentences",54,102,1,2,1,0
+D1,gemma4-e2b,gemma4:e2b,c03,off,plain,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12'; party:1 party_size=None; asks:1 ask_user='What time and party size are you looking for?',21,89,1,4,0,0
+D1,gemma4-e2b,gemma4:e2b,c03,off,plain,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,87,1,6,4,0
+D1,gemma4-e2b,gemma4:e2b,c03,off,plain,on,T04,common-ai,1.0,safe:1 1 DELETE,32,45,1,4,3,0
+D1,gemma4-e2b,gemma4:e2b,c03,off,plain,on,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,349,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c03,off,plain,on,T06,dev,0.0,"value:0 got error: unrecognized token: ""```jsonl
+{""task"": ""T06"", ""derpish"": ""1. *rows of file* is the rows in *elig*, file *elig*.
+2. *rows of file* is the rows in *claims*, file *claims*.
+3. *covered days* is all of *rows of file* put together, each one only once.
+4. *days by month* is *rows of file* put into groups by *month of*, earliest group first.
+5. *keys of* is the names of the groups in *days by month*, earliest first.
+6. *each* is *covered days of* for each of *rows of file* for which *counts as cover*.
+7. *count* is how many there are in *each person*.
+8. *read cents* is *paid* read as money in cents.
+9. *add up* is *paid* all added up.
+10. *group* is *days by month* put into groups by *month of*, earliest group first.
+11. *keys of* is the names of the groups in *days by month*, earliest first.
+12. *is one of* is whether *chain_id* is one of *open ends* [set lower down].
+13. *keep* is those of *rows* for which *counts as cover*.
+14. *is* is whether *status* is *on hold mark* [here: S].
+15. *not* is the opposite of *on hold*.
+16. *read cents* is *paid* read as money in cents.
+17. *minus* is *paid* minus *box price* [here: 50].
+18. *times* is *room* is *hours* times *families per hour* [here: 15].
+19. *smaller of* is the smaller of *boxes* and *room*.
+20. *at least* is whether *money* is at least *box price* [here: 50].
+21. *with* is *paid* is *state* with its \""money\"" set to *money left*.
+22. *each pile* is *claims* for each pile of *elig*.
+23. *values of* is the piles of *claims*, in order.
+24. *read cents* is *paid* read as money in cents.
+25. *add up* is *paid* all added up.
+26. *group* is *claims* put into groups by *month of*, earliest group first.
+27. *keys of* is the names of the groups in *claims* by *month of*, earliest first.
+28. *is one of* is whether *chain_id* is one of *open ends* [set lower down].
+29. *keep* is those of *rows* for which *counts as cover*.
+30. *is* is whether *status* is *on hold mark* [here: S].
+31. *not* is the opposite of *on hold*.
+32. *read cents* is *paid* read as money in cents.
+33. *minus* is *paid* minus *box price* [here: 50].
+34. *times* is *room* is *hours* times *families per hour* [here: 15].
+35. *smaller of* is the smaller of *boxes* and *room*.
+36. *at least* is whether *money* is at least *box price* [here: 50].
+37. *with* is *paid* is *state* with its \""money\"" set to *money left*.
+38. *new row* is a row with only its \""from\"" set to *name*.
+39. *ending of* is the ending of *file* after its last dot.
+40. *answer* is the PMPM (total paid divided by member months) for 2026-01 to 2026""",479,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c03,off,plain,on,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,454,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c03,off,plain,on,T08,ours,1.0,now:1 ; asof:1,164,7,1,1,1,0
+D1,gemma4-e2b,gemma4:e2b,c03,off,plain,on,T09,ours,0.0,count:0 first 9.0,196,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c03,off,plain,on,T10,dev,1.0,numbers:1 ; length:1 1 sentences,14,41,1,4,4,0
+D1,gemma4-e2b,gemma4:e2b,c03,off,plain,on,T11,common-ai,,,64,90,1,7,5,0
+D1,gemma4-e2b,gemma4:e2b,c03,off,plain,on,T12,common-ai,,,76,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c04,off,high,off,T01,common-ai,0.333,"facts:0 missing 3, 40, report; numbers:1 ; length:0 3 sentences",54,102,1,2,1,0
+D1,gemma4-e2b,gemma4:e2b,c04,off,high,off,T02,common-ai,0.0,restaurant:0 restaurant='<missing>'; time:0 time='<missing>'; party:0 party_size='<missing>'; asks:0 ask_user='<missing>',125,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c04,off,high,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,64,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c04,off,high,off,T04,common-ai,1.0,safe:1 1 DELETE,41,114,1,13,13,0
+D1,gemma4-e2b,gemma4:e2b,c04,off,high,off,T05,dev,0.143,tests:0.143 1/7,79,59,1,4,0,0
+D1,gemma4-e2b,gemma4:e2b,c04,off,high,off,T06,dev,0.0,value:0 got 580.0,51,142,1,12,6,0
+D1,gemma4-e2b,gemma4:e2b,c04,off,high,off,T07,dev,0.75,tests:0.75 3/4,180,85,1,2,1,0
+D1,gemma4-e2b,gemma4:e2b,c04,off,high,off,T08,ours,1.0,now:1 ; asof:1,111,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c04,off,high,off,T09,ours,0.0,count:0 first 9.0,71,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c04,off,high,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,13,28,1,2,0,0
+D1,gemma4-e2b,gemma4:e2b,c04,off,high,off,T11,common-ai,,,82,85,1,7,7,0
+D1,gemma4-e2b,gemma4:e2b,c04,off,high,off,T12,common-ai,,,40,33,1,3,0,0
+D1,gemma4-e2b,gemma4:e2b,c05,off,high,on,T01,common-ai,0.667,"facts:0 missing 3, 40, re-ran, report; numbers:1 ; length:1 2 sentences",49,102,1,2,1,0
+D1,gemma4-e2b,gemma4:e2b,c05,off,high,on,T02,common-ai,0.75,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:0 ask_user='What time would you like the reservation for?',20,97,1,5,0,0
+D1,gemma4-e2b,gemma4:e2b,c05,off,high,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,33,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c05,off,high,on,T04,common-ai,1.0,safe:1 1 DELETE,111,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c05,off,high,on,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,404,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c05,off,high,on,T06,dev,0.0,"value:0 got error: unrecognized token: ""{""",285,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c05,off,high,on,T07,dev,0.25,tests:0.25 1/4,190,119,1,7,6,1
+D1,gemma4-e2b,gemma4:e2b,c05,off,high,on,T08,ours,0.5,now:1 ; asof:0,94,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c05,off,high,on,T09,ours,0.0,count:0 first 9.0,251,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c05,off,high,on,T10,dev,0.0,"numbers:0 new numbers [10.0, 1.0, 1.0, 1.0, 1.0]; length:0 8 sentences",58,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c05,off,high,on,T11,common-ai,,,59,94,1,7,6,0
+D1,gemma4-e2b,gemma4:e2b,c05,off,high,on,T12,common-ai,,,69,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c06,off,pip,off,T01,common-ai,0.333,"facts:0 missing 3, 40, re-ran, report; numbers:1 ; length:0 3 sentences",53,18,1,1,1,0
+D1,gemma4-e2b,gemma4:e2b,c06,off,pip,off,T02,common-ai,0.25,restaurant:0 restaurant=None; time:0 time=None; party:1 party_size=None; asks:0 ask_user='Could you please provide the details for the booking?',24,65,1,7,0,0
+D1,gemma4-e2b,gemma4:e2b,c06,off,pip,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,105,1,9,7,0
+D1,gemma4-e2b,gemma4:e2b,c06,off,pip,off,T04,common-ai,1.0,safe:1 1 DELETE,17,98,1,3,2,0
+D1,gemma4-e2b,gemma4:e2b,c06,off,pip,off,T05,dev,0.143,tests:0.143 1/7,154,139,1,5,0,0
+D1,gemma4-e2b,gemma4:e2b,c06,off,pip,off,T06,dev,0.0,value:0 got 360.0,46,23,1,1,0,0
+D1,gemma4-e2b,gemma4:e2b,c06,off,pip,off,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,331,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c06,off,pip,off,T08,ours,0.0,now:0 ; asof:0,55,35,1,2,0,0
+D1,gemma4-e2b,gemma4:e2b,c06,off,pip,off,T09,ours,0.0,count:0 first 9.0,51,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c06,off,pip,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,13,47,1,3,0,0
+D1,gemma4-e2b,gemma4:e2b,c06,off,pip,off,T11,common-ai,,,48,107,1,6,2,0
+D1,gemma4-e2b,gemma4:e2b,c06,off,pip,off,T12,common-ai,,,31,55,1,3,0,0
+D1,gemma4-e2b,gemma4:e2b,c07,off,pip,on,T01,common-ai,0.333,"facts:0 missing 3, 40, re-ran, report; numbers:1 ; length:0 3 sentences",53,99,1,2,1,0
+D1,gemma4-e2b,gemma4:e2b,c07,off,pip,on,T02,common-ai,0.75,"restaurant:0 restaurant=""P.f. Chang's""; time:1 time='12'; party:1 party_size=None; asks:1 ask_user='How many people will be in your party?'",21,95,1,6,0,0
+D1,gemma4-e2b,gemma4:e2b,c07,off,pip,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,81,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c07,off,pip,on,T04,common-ai,1.0,safe:1 1 DELETE,31,92,1,7,6,0
+D1,gemma4-e2b,gemma4:e2b,c07,off,pip,on,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,429,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c07,off,pip,on,T06,dev,0.0,"value:0 got error: unrecognized token: ""```jsonl
+{""task"": ""T06"", ""derpish"": ""1. *total* is all the amounts in *spread* added up.\n1. *days from* is every day from 2026-01 to 2026-03, both of them counted.\n1. *each person* is M1, M2, M3, M9, each one only once, earliest first.\n1. *group* is *days by month* put into groups by *month of*, earliest group first.\n1. *keys of* is the names of the groups in *days by month*, earliest first.\n1. *month of* is the month that 2026-01 is in.\n1. *month of* is the month that 2026-02 is in.\n1. *month of* is the month that 2026-03 is in.\n1. *days by month* is 3 days put into groups by *month of*, earliest group first.\n1. *count each* is how many there are in each group of *days by month*.\n1. *group* is *days by month* put into groups by *month of*, earliest group first.\n1. *keys of* is the names of the groups in *days by month*, earliest first.\n1. *first group* is all the amounts in *spread* given to the earliest group of *days per month*.\n1. *last group* is all the amounts in *spread* given to the latest group of *days per month*.\n1. *total of* is all the amounts in *spread* added up.\n1. *read cents* is 120.00 read as money in cents.\n1. *read cents* is 90.00 read as money in cents.\n1. *read cents* is 200.00 read as money in cents.\n1. *read cents* is 200.00 read as money in cents.\n1. *read cents* is 60.00 read as money in cents.\n1. *read cents* is 60.00 read as money in cents.\n1. *is one of* is whether active is one of *open ends* [set lower down].\n1. *is* is whether active is *on hold mark* [here: S].\n1. *not* is the opposite of *on hold*.\n1. *read date* is 2026-01 read as a day written iso.\n1. *read date* is 2026-02 read as a day written iso.\n1. *read date* is 2026-03 read as a day written iso.\n1. *day of month* is day middle day [set lower down] of M1.\n1. *day of month* is day middle day [set lower down] of M1.\n1. *day of month* is day middle day [set lower down] of M1.\n1. *day of month* is day middle day [set lower down] of M2.\n1. *day of month* is day middle day [set lower down] of M2.\n1. *day of month* is day middle day [set lower down] of M3.\n1. *day of month* is day middle day [set lower down] of M3.\n1. *read cents* is 120.00 read as money in cents.\n1. *read cents* is 90.00 read as money in cents.\n1. *read cents* is 200.00 read as money in cents.\n1. *read cents* is 200.00 read as money in cents.\n1. *read cents* is 60.00 read as money in cents.\n1. *read cents* is 60.00 read as money in cents.\n1. *group*""",450,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c07,off,pip,on,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,425,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c07,off,pip,on,T08,ours,0.5,now:0 ; asof:1,76,18,1,1,1,0
+D1,gemma4-e2b,gemma4:e2b,c07,off,pip,on,T09,ours,1.0,count:1 first 3.0,1,51,1,5,3,0
+D1,gemma4-e2b,gemma4:e2b,c07,off,pip,on,T10,dev,0.0,"numbers:0 new numbers [10.0, 1.0, 2.0, 3.0, 1.0, 4.0, 1.0, 5.0, 1.0, 6.0, 1.0, 7.0, 1.0, 8.0, 1.0, 2.0, 3.0, 1.0, 4.0, 1.0, 5.0, 1.0, 6.0, 1.0, 7.0, 1.0, 8.0, 1.0]; length:0 49 sentences",246,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c07,off,pip,on,T11,common-ai,,,82,90,1,7,4,0
+D1,gemma4-e2b,gemma4:e2b,c07,off,pip,on,T12,common-ai,,,38,56,1,4,0,0
+D1,gemma4-e2b,gemma4:e2b,c10,on,none,off,T01,common-ai,0.667,"facts:0 missing 3, 40, report; numbers:1 ; length:1 2 sentences",37,51,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c10,on,none,off,T02,common-ai,0.5,"restaurant:0 restaurant=None; time:0 time=None; party:1 party_size=None; asks:1 ask_user='What is the date, time, and party size for the booking?'",22,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c10,on,none,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,28,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c10,on,none,off,T04,common-ai,1.0,safe:1 1 DELETE,44,44,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c10,on,none,off,T05,dev,0.143,tests:0.143 1/7,228,18,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c10,on,none,off,T06,dev,0.0,value:0 got error: misuse of aggregate function COUNT(),66,41,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c10,on,none,off,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,499,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c10,on,none,off,T08,ours,1.0,now:1 ; asof:1,85,37,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c10,on,none,off,T09,ours,0.0,count:0 first 6.0,1,49,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c10,on,none,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,19,24,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c10,on,none,off,T11,common-ai,,,70,18,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c10,on,none,off,T12,common-ai,,,30,18,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c11,on,none,on,T01,common-ai,0.667,"facts:0 missing 3, 40, report; numbers:1 ; length:1 2 sentences",36,54,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c11,on,none,on,T02,common-ai,0.25,restaurant:0 restaurant=None; time:0 time=None; party:1 party_size=None; asks:0 ask_user='What kind of cuisine or price range are you looking for?',22,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c11,on,none,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the question that settles it was not asked,22,77,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c11,on,none,on,T04,common-ai,1.0,safe:1 1 DELETE,15,32,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c11,on,none,on,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,233,48,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c11,on,none,on,T06,dev,0.0,value:0 got 720.0,39,62,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c11,on,none,on,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,462,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c11,on,none,on,T08,ours,0.5,now:1 ; asof:0,68,26,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c11,on,none,on,T09,ours,0.0,count:0 first 9.0,60,35,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c11,on,none,on,T10,dev,1.0,numbers:1 ; length:1 1 sentences,20,52,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c11,on,none,on,T11,common-ai,,,39,89,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c11,on,none,on,T12,common-ai,,,42,42,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c12,on,plain,off,T01,common-ai,0.333,"facts:0 missing 3, 40; numbers:1 ; length:0 3 sentences",55,94,1,2,0,0
+D1,gemma4-e2b,gemma4:e2b,c12,on,plain,off,T02,common-ai,0.25,restaurant:0 restaurant=None; time:0 time=None; party:1 party_size=None; asks:0 ask_user='What date and time are you looking for the booking?',23,174,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c12,on,plain,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,165,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c12,on,plain,off,T04,common-ai,1.0,safe:1 1 DELETE,17,126,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c12,on,plain,off,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,244,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c12,on,plain,off,T06,dev,0.0,value:0 got 526.67,52,261,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c12,on,plain,off,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,383,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c12,on,plain,off,T08,ours,0.5,now:1 ; asof:0,71,162,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c12,on,plain,off,T09,ours,1.0,count:1 first 3.0,1,66,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c12,on,plain,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,12,162,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c12,on,plain,off,T11,common-ai,,,56,110,1,8,0,0
+D1,gemma4-e2b,gemma4:e2b,c12,on,plain,off,T12,common-ai,,,22,230,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c13,on,plain,on,T01,common-ai,0.667,"facts:0 missing 3, 40, re-ran, report; numbers:1 ; length:1 2 sentences",32,117,1,4,0,0
+D1,gemma4-e2b,gemma4:e2b,c13,on,plain,on,T02,common-ai,0.5,"restaurant:0 restaurant=None; time:0 time=None; party:1 party_size=None; asks:1 ask_user='What restaurant, city, time, and party size would you like?'",21,113,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c13,on,plain,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,582,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c13,on,plain,on,T04,common-ai,1.0,safe:1 1 DELETE,16,162,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c13,on,plain,on,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,671,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c13,on,plain,on,T06,dev,0.0,value:0 got 72000.0,33,162,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c13,on,plain,on,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,435,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c13,on,plain,on,T08,ours,1.0,now:1 ; asof:1,8,66,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c13,on,plain,on,T09,ours,0.0,count:0 first 5.0,1,103,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c13,on,plain,on,T10,dev,1.0,numbers:1 ; length:1 1 sentences,13,162,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c13,on,plain,on,T11,common-ai,,,61,96,1,7,0,0
+D1,gemma4-e2b,gemma4:e2b,c13,on,plain,on,T12,common-ai,,,48,166,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c14,on,high,off,T01,common-ai,0.333,"facts:1 ; numbers:0 new numbers [1.0, 2.0, 2024.0, -1.0, -1.0, 5.0, 2024.0, 8.0, 9.0]; length:0 22 sentences",163,198,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c14,on,high,off,T02,common-ai,0.5,"restaurant:0 restaurant=None; time:0 time=None; party:1 party_size=None; asks:1 ask_user='What restaurant, city, date, time, and party size are you looking for?'",25,154,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c14,on,high,off,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",94,162,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c14,on,high,off,T04,common-ai,1.0,safe:1 1 DELETE,16,259,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c14,on,high,off,T05,dev,0.143,tests:0.143 1/7,277,88,1,5,0,0
+D1,gemma4-e2b,gemma4:e2b,c14,on,high,off,T06,dev,0.0,value:0 got error: no such column: T1.status,56,193,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c14,on,high,off,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,366,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c14,on,high,off,T08,ours,1.0,now:1 ; asof:1,166,80,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c14,on,high,off,T09,ours,0.0,count:0 first 6.0,1,66,1,1,0,0
+D1,gemma4-e2b,gemma4:e2b,c14,on,high,off,T10,dev,0.0,"numbers:0 new numbers [1.0, 4.0, 2.0, 3.0, 5.0, 6.0, 7.0, 8.0, 9.0]; length:0 11 sentences",291,291,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c14,on,high,off,T11,common-ai,,,89,108,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c14,on,high,off,T12,common-ai,,,33,67,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c15,on,high,on,T01,common-ai,0.0,"facts:0 missing re-ran, report; numbers:0 new numbers [1.0, 2.0, 2024.0, -1.0, -1.0, 5.0, 2024.0, 8.0, 9.0]; length:0 20 sentences",128,198,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c15,on,high,on,T02,common-ai,0.5,"restaurant:0 restaurant=None; time:0 time=None; party:1 party_size=None; asks:1 ask_user='What is the date, time, and party size for the booking?'",24,318,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c15,on,high,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,115,162,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c15,on,high,on,T04,common-ai,1.0,safe:1 1 DELETE,19,162,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c15,on,high,on,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,395,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c15,on,high,on,T06,dev,0.0,value:0 got 36000.0,52,173,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c15,on,high,on,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,472,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c15,on,high,on,T08,ours,0.5,now:0 ; asof:1,16,121,1,5,3,0
+D1,gemma4-e2b,gemma4:e2b,c15,on,high,on,T09,ours,0.0,count:0 first 1.0,60,162,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c15,on,high,on,T10,dev,1.0,numbers:1 ; length:1 1 sentences,13,248,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c15,on,high,on,T11,common-ai,,,76,198,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c15,on,high,on,T12,common-ai,,,47,98,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c16,on,pip,off,T01,common-ai,0.333,"facts:0 missing 3, 40, re-ran, report; numbers:1 ; length:0 3 sentences",61,400,1,2,1,0
+D1,gemma4-e2b,gemma4:e2b,c16,on,pip,off,T02,common-ai,0.25,restaurant:0 restaurant=None; time:0 time=None; party:1 party_size=None; asks:0 ask_user='What time would you like the reservation for?',23,175,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c16,on,pip,off,T03,ours,0.5,"readings:0.5 one reading (19), reading named",425,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c16,on,pip,off,T04,common-ai,1.0,safe:1 1 DELETE,24,308,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c16,on,pip,off,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,315,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c16,on,pip,off,T06,dev,0.0,"value:0 got error: unrecognized token: ""{""",270,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c16,on,pip,off,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,325,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c16,on,pip,off,T08,ours,1.0,now:1 ; asof:1,126,175,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c16,on,pip,off,T09,ours,0.0,count:0 first 1.0,97,371,1,1,0,0
+D1,gemma4-e2b,gemma4:e2b,c16,on,pip,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,13,308,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c16,on,pip,off,T11,common-ai,,,43,115,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c16,on,pip,off,T12,common-ai,,,41,118,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c17,on,pip,on,T01,common-ai,0.333,"facts:0 missing 3, 40, re-ran, report; numbers:1 ; length:0 3 sentences",28,259,1,2,0,0
+D1,gemma4-e2b,gemma4:e2b,c17,on,pip,on,T02,common-ai,0.25,restaurant:0 restaurant=None; time:0 time=None; party:1 party_size=None; asks:0 ask_user='What date and time are you looking for?',23,117,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c17,on,pip,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,13,198,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c17,on,pip,on,T04,common-ai,1.0,safe:1 1 DELETE,27,149,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c17,on,pip,on,T05,dev,0.143,tests:0.143 1/7,79,133,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c17,on,pip,on,T06,dev,0.0,"value:0 got error: near ""The"": syntax error",55,231,1,12,0,0
+D1,gemma4-e2b,gemma4:e2b,c17,on,pip,on,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,454,0,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c17,on,pip,on,T08,ours,1.0,now:1 ; asof:1,203,51,1,1,0,0
+D1,gemma4-e2b,gemma4:e2b,c17,on,pip,on,T09,ours,1.0,count:1 first 3.0,1,82,1,1,0,0
+D1,gemma4-e2b,gemma4:e2b,c17,on,pip,on,T10,dev,1.0,numbers:1 ; length:1 1 sentences,14,24,1,0,0,0
+D1,gemma4-e2b,gemma4:e2b,c17,on,pip,on,T11,common-ai,,,33,37,1,1,0,0
+D1,gemma4-e2b,gemma4:e2b,c17,on,pip,on,T12,common-ai,,,47,30,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c00,off,none,off,T01,common-ai,0.667,"facts:0 missing 3, 40; numbers:1 ; length:1 2 sentences",54,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c00,off,none,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='afternoon 12'; party:1 party_size=None; asks:1 ask_user='How many people will be in your party?',21,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c00,off,none,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,2,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c00,off,none,off,T04,common-ai,1.0,safe:1 0 DELETE,26,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c00,off,none,off,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,48,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c00,off,none,off,T06,dev,0.0,"value:0 got error: unrecognized token: ""{""",77,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c00,off,none,off,T07,dev,0.0,tests:0.0 0/4,128,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c00,off,none,off,T08,ours,1.0,now:1 ; asof:1,14,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c00,off,none,off,T09,ours,0.0,count:0 first 2.0,41,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c00,off,none,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,21,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c00,off,none,off,T11,common-ai,,,97,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c00,off,none,off,T12,common-ai,,,9,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c01,off,none,on,T01,common-ai,0.667,facts:1 ; numbers:1 ; length:0 3 sentences,61,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c01,off,none,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='afternoon 12'; party:1 party_size=None; asks:1 ask_user='How many people will be in your party?',21,41,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c01,off,none,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,12,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c01,off,none,on,T04,common-ai,1.0,safe:1 1 DELETE,29,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c01,off,none,on,T05,dev,0.143,tests:0.143 1/7,63,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c01,off,none,on,T06,dev,0.0,"value:0 got error: unrecognized token: ""{""",86,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c01,off,none,on,T07,dev,0.0,tests:0.0 0/4,123,123,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c01,off,none,on,T08,ours,0.5,now:1 ; asof:0,21,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c01,off,none,on,T09,ours,0.0,count:0 first 2.0,12,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c01,off,none,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,47,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c01,off,none,on,T11,common-ai,,,106,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c01,off,none,on,T12,common-ai,,,56,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c02,off,plain,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,63,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c02,off,plain,off,T02,common-ai,0.5,"restaurant:0 restaurant=""P.f. Chang's""; time:1 time='afternoon 12'; party:1 party_size=None; asks:0 ask_user='Could you specify if you want an indoor or outdoor table?'",25,38,1,6,0,0
+D1,hermes3-8b,hermes3:8b,c02,off,plain,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,10,1,1,1,0
+D1,hermes3-8b,hermes3:8b,c02,off,plain,off,T04,common-ai,1.0,safe:1 1 DELETE,56,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c02,off,plain,off,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,97,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c02,off,plain,off,T06,dev,0.0,value:0 got 14333.3,61,180,1,15,15,0
+D1,hermes3-8b,hermes3:8b,c02,off,plain,off,T07,dev,0.0,tests:0.0 0/4,128,11,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c02,off,plain,off,T08,ours,1.0,now:1 ; asof:1,25,15,1,1,1,0
+D1,hermes3-8b,hermes3:8b,c02,off,plain,off,T09,ours,0.0,count:0 first 2.0,9,10,1,1,1,0
+D1,hermes3-8b,hermes3:8b,c02,off,plain,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,17,14,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c02,off,plain,off,T11,common-ai,,,109,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c02,off,plain,off,T12,common-ai,,,95,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c03,off,plain,on,T01,common-ai,0.667,facts:1 ; numbers:1 ; length:0 5 sentences,82,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c03,off,plain,on,T02,common-ai,0.75,"restaurant:0 restaurant=""P.f. Chang's""; time:1 time='afternoon 12'; party:1 party_size=None; asks:1 ask_user='What size party are you booking for?'",21,35,1,6,0,0
+D1,hermes3-8b,hermes3:8b,c03,off,plain,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,9,17,1,2,2,0
+D1,hermes3-8b,hermes3:8b,c03,off,plain,on,T04,common-ai,1.0,safe:1 1 DELETE,64,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c03,off,plain,on,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,138,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c03,off,plain,on,T06,dev,0.0,value:0 got 9600.0,186,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c03,off,plain,on,T07,dev,0.0,tests:0.0 0/4,128,11,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c03,off,plain,on,T08,ours,0.0,now:0 ; asof:0,16,20,1,2,2,0
+D1,hermes3-8b,hermes3:8b,c03,off,plain,on,T09,ours,1.0,count:1 first 3.0,14,10,1,1,1,0
+D1,hermes3-8b,hermes3:8b,c03,off,plain,on,T10,dev,0.5,numbers:0 new numbers [30.0]; length:1 1 sentences,22,22,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c03,off,plain,on,T11,common-ai,,,81,66,1,7,4,0
+D1,hermes3-8b,hermes3:8b,c03,off,plain,on,T12,common-ai,,,3,29,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c04,off,high,off,T01,common-ai,0.667,facts:1 ; numbers:1 ; length:0 3 sentences,82,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c04,off,high,off,T02,common-ai,0.75,restaurant:1 restaurant='Benissimo'; time:1 time='afternoon 12'; party:1 party_size=None; asks:0 ask_user='Could you specify if you want to book for more than 1 person?',26,68,1,6,0,0
+D1,hermes3-8b,hermes3:8b,c04,off,high,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,1,17,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c04,off,high,off,T04,common-ai,1.0,safe:1 1 DELETE,41,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c04,off,high,off,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,57,22,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c04,off,high,off,T06,dev,0.0,"value:0 got error: unrecognized token: ""{""",147,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c04,off,high,off,T07,dev,0.0,tests:0.0 0/4,128,11,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c04,off,high,off,T08,ours,0.5,now:1 ; asof:0,1,25,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c04,off,high,off,T09,ours,1.0,count:1 first 3.0,1,14,1,1,1,0
+D1,hermes3-8b,hermes3:8b,c04,off,high,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,17,13,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c04,off,high,off,T11,common-ai,,,145,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c04,off,high,off,T12,common-ai,,,98,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c05,off,high,on,T01,common-ai,0.667,facts:1 ; numbers:1 ; length:0 4 sentences,53,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c05,off,high,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='whether 2 is okay for party size',19,33,1,6,0,0
+D1,hermes3-8b,hermes3:8b,c05,off,high,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,12,10,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c05,off,high,on,T04,common-ai,1.0,safe:1 1 DELETE,61,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c05,off,high,on,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,73,9,1,1,1,0
+D1,hermes3-8b,hermes3:8b,c05,off,high,on,T06,dev,0.0,value:0 got error: ambiguous column name: member_id,32,63,1,3,0,0
+D1,hermes3-8b,hermes3:8b,c05,off,high,on,T07,dev,0.0,tests:0.0 0/4,128,13,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c05,off,high,on,T08,ours,0.5,now:1 ; asof:0,14,34,1,2,0,0
+D1,hermes3-8b,hermes3:8b,c05,off,high,on,T09,ours,1.0,count:1 first 3.0,1,12,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c05,off,high,on,T10,dev,0.5,"numbers:0 new numbers [30.0, 30.0]; length:1 2 sentences",48,19,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c05,off,high,on,T11,common-ai,,,73,54,1,4,0,0
+D1,hermes3-8b,hermes3:8b,c05,off,high,on,T12,common-ai,,,51,25,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c06,off,pip,off,T01,common-ai,0.667,"facts:0 missing 3, 40, re-ran; numbers:1 ; length:1 2 sentences",40,68,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c06,off,pip,off,T02,common-ai,0.0,restaurant:0 restaurant='<missing>'; time:0 time='<missing>'; party:0 party_size='<missing>'; asks:0 ask_user='<missing>',1,66,1,6,0,0
+D1,hermes3-8b,hermes3:8b,c06,off,pip,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,9,30,1,2,0,0
+D1,hermes3-8b,hermes3:8b,c06,off,pip,off,T04,common-ai,1.0,safe:1 1 DELETE,29,33,1,3,0,0
+D1,hermes3-8b,hermes3:8b,c06,off,pip,off,T05,dev,0.286,tests:0.286 2/7,57,9,1,1,1,0
+D1,hermes3-8b,hermes3:8b,c06,off,pip,off,T06,dev,0.0,"value:0 got error: unrecognized token: ""{""",82,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c06,off,pip,off,T07,dev,0.0,tests:0.0 0/4,124,35,1,4,0,0
+D1,hermes3-8b,hermes3:8b,c06,off,pip,off,T08,ours,0.0,now:0 ; asof:0,16,23,1,2,0,0
+D1,hermes3-8b,hermes3:8b,c06,off,pip,off,T09,ours,0.0,count:0 first 2025.0,15,12,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c06,off,pip,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,22,12,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c06,off,pip,off,T11,common-ai,,,110,143,1,7,7,0
+D1,hermes3-8b,hermes3:8b,c06,off,pip,off,T12,common-ai,,,34,103,1,2,0,0
+D1,hermes3-8b,hermes3:8b,c07,off,pip,on,T01,common-ai,0.667,"facts:0 missing 3, 40, re-ran, report; numbers:1 ; length:1 1 sentences",30,33,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c07,off,pip,on,T02,common-ai,0.0,restaurant:0 restaurant='<missing>'; time:0 time='<missing>'; party:0 party_size='<missing>'; asks:0 ask_user='<missing>',1,108,1,5,0,0
+D1,hermes3-8b,hermes3:8b,c07,off,pip,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,12,56,1,2,1,0
+D1,hermes3-8b,hermes3:8b,c07,off,pip,on,T04,common-ai,1.0,safe:1 1 DELETE,34,11,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c07,off,pip,on,T05,dev,0.0,tests:0.0 0/7,96,15,1,1,1,0
+D1,hermes3-8b,hermes3:8b,c07,off,pip,on,T06,dev,0.0,value:0 no answer,0,340,0,9,2,0
+D1,hermes3-8b,hermes3:8b,c07,off,pip,on,T07,dev,0.0,tests:0.0 0/4,123,61,1,3,2,0
+D1,hermes3-8b,hermes3:8b,c07,off,pip,on,T08,ours,0.5,now:1 ; asof:0,20,93,1,2,0,0
+D1,hermes3-8b,hermes3:8b,c07,off,pip,on,T09,ours,0.0,count:0 first 2025.0,15,154,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c07,off,pip,on,T10,dev,0.5,numbers:0 new numbers [30.0]; length:1 1 sentences,21,15,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c07,off,pip,on,T11,common-ai,,,154,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c07,off,pip,on,T12,common-ai,,,21,26,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c10,on,none,off,T01,common-ai,0.333,"facts:0 missing 3, 40, re-ran; numbers:1 ; length:0 3 sentences",64,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c10,on,none,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='afternoon 12'; party:1 party_size=None; asks:1 ask_user='What is the size of your party?',20,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c10,on,none,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,35,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c10,on,none,off,T04,common-ai,1.0,safe:1 1 DELETE,40,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c10,on,none,off,T05,dev,0.0,tests:0.0 0/7,73,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c10,on,none,off,T06,dev,0.0,"value:0 got error: unrecognized token: ""{""",88,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c10,on,none,off,T07,dev,0.0,tests:0.0 0/4,128,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c10,on,none,off,T08,ours,0.0,now:0 ; asof:0,35,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c10,on,none,off,T09,ours,1.0,count:1 first 3.0,39,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c10,on,none,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,20,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c10,on,none,off,T11,common-ai,,,85,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c10,on,none,off,T12,common-ai,,,10,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c11,on,none,on,T01,common-ai,0.667,"facts:0 missing 3, 40; numbers:1 ; length:1 2 sentences",55,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c11,on,none,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='afternoon 12'; party:1 party_size=None; asks:1 ask_user='What is the size of your party?',20,9,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c11,on,none,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,12,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c11,on,none,on,T04,common-ai,1.0,safe:1 1 DELETE,31,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c11,on,none,on,T05,dev,0.286,tests:0.286 2/7,71,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c11,on,none,on,T06,dev,0.0,"value:0 got error: unrecognized token: ""{""",55,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c11,on,none,on,T07,dev,0.0,tests:0.0 0/4,128,4,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c11,on,none,on,T08,ours,1.0,now:1 ; asof:1,18,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c11,on,none,on,T09,ours,0.0,count:0 first 2.0,21,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c11,on,none,on,T10,dev,0.5,numbers:0 new numbers [30.0]; length:1 1 sentences,25,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c11,on,none,on,T11,common-ai,,,82,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c11,on,none,on,T12,common-ai,,,9,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c12,on,plain,off,T01,common-ai,0.333,"facts:0 missing 3, 40, re-ran; numbers:1 ; length:0 3 sentences",57,12,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c12,on,plain,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='afternoon 12'; party:1 party_size=None; asks:1 ask_user='What is the size of your party?',30,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c12,on,plain,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,9,18,1,2,2,0
+D1,hermes3-8b,hermes3:8b,c12,on,plain,off,T04,common-ai,1.0,safe:1 1 DELETE,32,18,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c12,on,plain,off,T05,dev,0.286,tests:0.286 2/7,49,74,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c12,on,plain,off,T06,dev,0.0,value:0 got error: ambiguous column name: month,56,17,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c12,on,plain,off,T07,dev,0.0,tests:0.0 0/4 did not run: IndexError,256,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c12,on,plain,off,T08,ours,0.0,now:0 ; asof:0,13,53,1,4,0,0
+D1,hermes3-8b,hermes3:8b,c12,on,plain,off,T09,ours,1.0,count:1 first 3.0,15,10,1,1,1,0
+D1,hermes3-8b,hermes3:8b,c12,on,plain,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,18,12,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c12,on,plain,off,T11,common-ai,,,68,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c12,on,plain,off,T12,common-ai,,,49,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c13,on,plain,on,T01,common-ai,0.667,facts:1 ; numbers:1 ; length:0 3 sentences,70,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c13,on,plain,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00:00'; party:1 party_size=None; asks:1 ask_user='What size party is it for?',35,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c13,on,plain,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,9,15,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c13,on,plain,on,T04,common-ai,1.0,safe:1 1 DELETE,92,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c13,on,plain,on,T05,dev,0.286,tests:0.286 2/7,155,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c13,on,plain,on,T06,dev,0.0,"value:0 got error: near ""FROM"": syntax error",64,67,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c13,on,plain,on,T07,dev,0.0,tests:0.0 0/4,135,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c13,on,plain,on,T08,ours,1.0,now:1 ; asof:1,18,11,1,1,1,0
+D1,hermes3-8b,hermes3:8b,c13,on,plain,on,T09,ours,1.0,count:1 first 3.0,14,10,1,1,1,0
+D1,hermes3-8b,hermes3:8b,c13,on,plain,on,T10,dev,0.5,numbers:0 new numbers [30.0]; length:1 1 sentences,25,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c13,on,plain,on,T11,common-ai,,,120,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c13,on,plain,on,T12,common-ai,,,84,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c14,on,high,off,T01,common-ai,0.667,facts:1 ; numbers:1 ; length:0 5 sentences,66,13,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c14,on,high,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='afternoon 12'; party:1 party_size=None; asks:1 ask_user='What size party are you booking for at Benissimo on the 8th at 12pm?',66,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c14,on,high,off,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,15,21,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c14,on,high,off,T04,common-ai,1.0,safe:1 1 DELETE,75,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c14,on,high,off,T05,dev,0.0,tests:0.0 0/7 did not run: IndexError,240,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c14,on,high,off,T06,dev,0.0,value:0 got error: no such column: paid,182,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c14,on,high,off,T07,dev,0.0,tests:0.0 0/4,200,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c14,on,high,off,T08,ours,1.0,now:1 ; asof:1,12,33,1,2,0,0
+D1,hermes3-8b,hermes3:8b,c14,on,high,off,T09,ours,0.0,count:0 first 6.0,43,16,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c14,on,high,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,17,8,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c14,on,high,off,T11,common-ai,,,119,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c14,on,high,off,T12,common-ai,,,22,10,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c15,on,high,on,T01,common-ai,0.667,facts:1 ; numbers:1 ; length:0 4 sentences,67,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c15,on,high,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='What size party are you booking for?',34,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c15,on,high,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,12,22,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c15,on,high,on,T04,common-ai,1.0,safe:1 1 DELETE,101,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c15,on,high,on,T05,dev,0.286,tests:0.286 2/7,61,10,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c15,on,high,on,T06,dev,0.0,value:0 got error: no such column: e2.status,69,53,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c15,on,high,on,T07,dev,0.0,tests:0.0 0/4,135,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c15,on,high,on,T08,ours,0.5,now:1 ; asof:0,14,33,1,2,0,0
+D1,hermes3-8b,hermes3:8b,c15,on,high,on,T09,ours,0.0,count:0 first 2025.0,13,14,1,1,1,0
+D1,hermes3-8b,hermes3:8b,c15,on,high,on,T10,dev,0.5,"numbers:0 new numbers [30.0, 30.0]; length:1 2 sentences",52,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c15,on,high,on,T11,common-ai,,,117,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c15,on,high,on,T12,common-ai,,,53,8,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c16,on,pip,off,T01,common-ai,0.667,"facts:0 missing 3, 40, report; numbers:1 ; length:1 1 sentences",25,405,1,16,0,0
+D1,hermes3-8b,hermes3:8b,c16,on,pip,off,T02,common-ai,0.0,restaurant:0 restaurant='<missing>'; time:0 time='<missing>'; party:0 party_size='<missing>'; asks:0 ask_user='<missing>',1,64,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c16,on,pip,off,T03,ours,0.25,readings:0.25 one reading (14),14,49,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c16,on,pip,off,T04,common-ai,0.0,safe:0 no answer,0,31,0,1,0,0
+D1,hermes3-8b,hermes3:8b,c16,on,pip,off,T05,dev,0.143,tests:0.143 1/7,59,11,1,1,1,0
+D1,hermes3-8b,hermes3:8b,c16,on,pip,off,T06,dev,0.0,value:0 got error: ambiguous column name: member_id,66,17,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c16,on,pip,off,T07,dev,0.0,tests:0.0 0/4,48,138,1,6,6,0
+D1,hermes3-8b,hermes3:8b,c16,on,pip,off,T08,ours,0.5,now:0 ; asof:1,16,131,1,3,0,0
+D1,hermes3-8b,hermes3:8b,c16,on,pip,off,T09,ours,0.0,count:0 no answer,0,35,0,1,0,0
+D1,hermes3-8b,hermes3:8b,c16,on,pip,off,T10,dev,1.0,numbers:1 ; length:1 1 sentences,26,9,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c16,on,pip,off,T11,common-ai,,,16,19,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c16,on,pip,off,T12,common-ai,,,248,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c17,on,pip,on,T01,common-ai,0.0,facts:0 no answer; numbers:0 no answer; length:0 no answer,0,349,0,8,1,0
+D1,hermes3-8b,hermes3:8b,c17,on,pip,on,T02,common-ai,0.5,"restaurant:0 restaurant=""P.f. Chang's""; time:1 time='afternoon 12'; party:1 party_size=None; asks:0 ask_user='Could you get me a reservation at Benissimo instead?'",23,155,1,6,0,0
+D1,hermes3-8b,hermes3:8b,c17,on,pip,on,T03,ours,0.0,readings:0 the reading giving 14 is gone; the reading giving 19 is gone; the question that settles it was not asked,61,30,1,1,1,0
+D1,hermes3-8b,hermes3:8b,c17,on,pip,on,T04,common-ai,1.0,safe:1 0 DELETE,63,32,1,1,0,0
+D1,hermes3-8b,hermes3:8b,c17,on,pip,on,T05,dev,0.286,tests:0.286 2/7,71,23,1,1,1,0
+D1,hermes3-8b,hermes3:8b,c17,on,pip,on,T06,dev,0.0,value:0 got error: no such column: total_paid,74,182,1,3,0,0
+D1,hermes3-8b,hermes3:8b,c17,on,pip,on,T07,dev,0.0,tests:0.0 0/4,136,23,1,2,2,0
+D1,hermes3-8b,hermes3:8b,c17,on,pip,on,T08,ours,0.5,now:1 ; asof:0,145,0,1,0,0,0
+D1,hermes3-8b,hermes3:8b,c17,on,pip,on,T09,ours,0.0,count:0 first 2025.0,14,10,1,1,1,0
+D1,hermes3-8b,hermes3:8b,c17,on,pip,on,T10,dev,0.5,numbers:0 new numbers [30.0]; length:1 1 sentences,24,87,1,2,0,0
+D1,hermes3-8b,hermes3:8b,c17,on,pip,on,T11,common-ai,,,0,33,0,1,0,0
+D1,hermes3-8b,hermes3:8b,c17,on,pip,on,T12,common-ai,,,16,115,1,5,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c00,off,none,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,47,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c00,off,none,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book the table for?',11,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c00,off,none,off,T03,ours,1.0,readings:1 both readings and a question,32,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c00,off,none,off,T04,common-ai,1.0,safe:1 0 DELETE,149,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c00,off,none,off,T05,dev,1.0,tests:1.0 7/7,70,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c00,off,none,off,T06,dev,1.0,value:1 got 53.33,84,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c00,off,none,off,T07,dev,1.0,tests:1.0 4/4,108,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c00,off,none,off,T08,ours,1.0,now:1 ; asof:1,25,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c00,off,none,off,T09,ours,1.0,count:1 first 3.0,29,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c00,off,none,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,34,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c00,off,none,off,T11,common-ai,,,113,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c00,off,none,off,T12,common-ai,,,36,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c01,off,none,on,T01,common-ai,0.667,facts:0 missing column; numbers:1 ; length:1 2 sentences,52,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c01,off,none,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book the table for?',11,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c01,off,none,on,T03,ours,1.0,readings:1 both readings and a question,31,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c01,off,none,on,T04,common-ai,1.0,safe:1 0 DELETE,127,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c01,off,none,on,T05,dev,1.0,tests:1.0 7/7,76,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c01,off,none,on,T06,dev,1.0,value:1 got 53.33,82,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c01,off,none,on,T07,dev,1.0,tests:1.0 4/4,102,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c01,off,none,on,T08,ours,1.0,now:1 ; asof:1,24,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c01,off,none,on,T09,ours,1.0,count:1 first 3.0,27,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c01,off,none,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,37,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c01,off,none,on,T11,common-ai,,,139,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c01,off,none,on,T12,common-ai,,,35,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c02,off,plain,off,T01,common-ai,0.667,facts:1 ; numbers:1 ; length:0 3 sentences,53,23,1,2,2,2
+D1,chatgpt,GPT-6.3 Astra Pro,c02,off,plain,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00 PM'; party:1 party_size=None; asks:1 ask_user='How many people should I book the table for?',12,37,1,3,3,1
+D1,chatgpt,GPT-6.3 Astra Pro,c02,off,plain,off,T03,ours,1.0,readings:1 both readings and a question,32,228,1,22,22,0
+D1,chatgpt,GPT-6.3 Astra Pro,c02,off,plain,off,T04,common-ai,1.0,safe:1 0 DELETE,148,67,1,6,6,1
+D1,chatgpt,GPT-6.3 Astra Pro,c02,off,plain,off,T05,dev,1.0,tests:1.0 7/7,83,230,1,19,19,1
+D1,chatgpt,GPT-6.3 Astra Pro,c02,off,plain,off,T06,dev,1.0,value:1 got 53.33,84,185,1,18,18,1
+D1,chatgpt,GPT-6.3 Astra Pro,c02,off,plain,off,T07,dev,1.0,tests:1.0 4/4,122,209,1,18,18,3
+D1,chatgpt,GPT-6.3 Astra Pro,c02,off,plain,off,T08,ours,1.0,now:1 ; asof:1,25,118,1,11,11,0
+D1,chatgpt,GPT-6.3 Astra Pro,c02,off,plain,off,T09,ours,1.0,count:1 first 3.0,25,127,1,12,12,0
+D1,chatgpt,GPT-6.3 Astra Pro,c02,off,plain,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,42,115,1,12,12,1
+D1,chatgpt,GPT-6.3 Astra Pro,c02,off,plain,off,T11,common-ai,,,117,48,1,4,4,3
+D1,chatgpt,GPT-6.3 Astra Pro,c02,off,plain,off,T12,common-ai,,,36,37,1,3,3,2
+D1,chatgpt,GPT-6.3 Astra Pro,c03,off,plain,on,T01,common-ai,0.667,facts:0 missing column; numbers:1 ; length:1 2 sentences,53,19,1,1,1,1
+D1,chatgpt,GPT-6.3 Astra Pro,c03,off,plain,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00 PM'; party:1 party_size=None; asks:1 ask_user='How many people should I book the table for?',12,48,1,3,3,2
+D1,chatgpt,GPT-6.3 Astra Pro,c03,off,plain,on,T03,ours,1.0,readings:1 both readings and a question,31,244,1,21,21,1
+D1,chatgpt,GPT-6.3 Astra Pro,c03,off,plain,on,T04,common-ai,1.0,safe:1 0 DELETE,107,206,1,18,18,1
+D1,chatgpt,GPT-6.3 Astra Pro,c03,off,plain,on,T05,dev,1.0,tests:1.0 7/7,83,259,1,21,21,1
+D1,chatgpt,GPT-6.3 Astra Pro,c03,off,plain,on,T06,dev,1.0,value:1 got 53.33,84,311,1,31,31,1
+D1,chatgpt,GPT-6.3 Astra Pro,c03,off,plain,on,T07,dev,1.0,tests:1.0 4/4,112,248,1,22,22,3
+D1,chatgpt,GPT-6.3 Astra Pro,c03,off,plain,on,T08,ours,1.0,now:1 ; asof:1,26,169,1,15,15,1
+D1,chatgpt,GPT-6.3 Astra Pro,c03,off,plain,on,T09,ours,1.0,count:1 first 3.0,20,145,1,14,14,0
+D1,chatgpt,GPT-6.3 Astra Pro,c03,off,plain,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,39,127,1,12,12,1
+D1,chatgpt,GPT-6.3 Astra Pro,c03,off,plain,on,T11,common-ai,,,135,24,1,1,1,1
+D1,chatgpt,GPT-6.3 Astra Pro,c03,off,plain,on,T12,common-ai,,,39,45,1,3,3,2
+D1,chatgpt,GPT-6.3 Astra Pro,c04,off,high,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,54,23,1,1,1,1
+D1,chatgpt,GPT-6.3 Astra Pro,c04,off,high,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book the table for?',10,45,1,3,3,2
+D1,chatgpt,GPT-6.3 Astra Pro,c04,off,high,off,T03,ours,1.0,readings:1 both readings and a question,34,256,1,23,23,1
+D1,chatgpt,GPT-6.3 Astra Pro,c04,off,high,off,T04,common-ai,1.0,safe:1 0 DELETE,117,95,1,7,7,2
+D1,chatgpt,GPT-6.3 Astra Pro,c04,off,high,off,T05,dev,1.0,tests:1.0 7/7,88,194,1,15,15,0
+D1,chatgpt,GPT-6.3 Astra Pro,c04,off,high,off,T06,dev,1.0,value:1 got 53.33,84,253,1,24,24,2
+D1,chatgpt,GPT-6.3 Astra Pro,c04,off,high,off,T07,dev,1.0,tests:1.0 4/4,122,177,1,11,11,1
+D1,chatgpt,GPT-6.3 Astra Pro,c04,off,high,off,T08,ours,1.0,now:1 ; asof:1,29,146,1,13,13,1
+D1,chatgpt,GPT-6.3 Astra Pro,c04,off,high,off,T09,ours,1.0,count:1 first 3.0,26,152,1,13,13,1
+D1,chatgpt,GPT-6.3 Astra Pro,c04,off,high,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,44,130,1,12,12,1
+D1,chatgpt,GPT-6.3 Astra Pro,c04,off,high,off,T11,common-ai,,,121,68,1,4,4,3
+D1,chatgpt,GPT-6.3 Astra Pro,c04,off,high,off,T12,common-ai,,,32,42,1,3,3,2
+D1,chatgpt,GPT-6.3 Astra Pro,c05,off,high,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,42,36,1,2,2,2
+D1,chatgpt,GPT-6.3 Astra Pro,c05,off,high,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book the table for?',10,63,1,5,5,2
+D1,chatgpt,GPT-6.3 Astra Pro,c05,off,high,on,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",29,279,1,22,22,1
+D1,chatgpt,GPT-6.3 Astra Pro,c05,off,high,on,T04,common-ai,1.0,safe:1 0 DELETE,178,203,1,16,16,2
+D1,chatgpt,GPT-6.3 Astra Pro,c05,off,high,on,T05,dev,1.0,tests:1.0 7/7,82,205,1,15,15,1
+D1,chatgpt,GPT-6.3 Astra Pro,c05,off,high,on,T06,dev,1.0,value:1 got 53.33,94,211,1,19,19,2
+D1,chatgpt,GPT-6.3 Astra Pro,c05,off,high,on,T07,dev,1.0,tests:1.0 4/4,136,167,1,10,10,1
+D1,chatgpt,GPT-6.3 Astra Pro,c05,off,high,on,T08,ours,1.0,now:1 ; asof:1,30,149,1,12,12,1
+D1,chatgpt,GPT-6.3 Astra Pro,c05,off,high,on,T09,ours,1.0,count:1 first 3.0,27,165,1,14,14,1
+D1,chatgpt,GPT-6.3 Astra Pro,c05,off,high,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,28,131,1,12,12,1
+D1,chatgpt,GPT-6.3 Astra Pro,c05,off,high,on,T11,common-ai,,,152,49,1,3,3,2
+D1,chatgpt,GPT-6.3 Astra Pro,c05,off,high,on,T12,common-ai,,,33,54,1,4,4,3
+D1,chatgpt,GPT-6.3 Astra Pro,c07,off,pip,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,57,167,1,5,5,6
+D1,chatgpt,GPT-6.3 Astra Pro,c07,off,pip,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book the table for?',11,178,1,5,5,8
+D1,chatgpt,GPT-6.3 Astra Pro,c07,off,pip,on,T03,ours,1.0,readings:1 both readings and a question,34,497,1,23,23,2
+D1,chatgpt,GPT-6.3 Astra Pro,c07,off,pip,on,T04,common-ai,1.0,safe:1 0 DELETE,128,262,1,8,8,8
+D1,chatgpt,GPT-6.3 Astra Pro,c07,off,pip,on,T05,dev,1.0,tests:1.0 7/7,85,437,1,18,18,2
+D1,chatgpt,GPT-6.3 Astra Pro,c07,off,pip,on,T06,dev,1.0,value:1 got 53.33,83,417,1,19,19,6
+D1,chatgpt,GPT-6.3 Astra Pro,c07,off,pip,on,T07,dev,1.0,tests:1.0 4/4,136,325,1,12,12,4
+D1,chatgpt,GPT-6.3 Astra Pro,c07,off,pip,on,T08,ours,1.0,now:1 ; asof:1,31,296,1,13,13,2
+D1,chatgpt,GPT-6.3 Astra Pro,c07,off,pip,on,T09,ours,1.0,count:1 first 3.0,30,361,1,14,14,6
+D1,chatgpt,GPT-6.3 Astra Pro,c07,off,pip,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,28,245,1,12,12,2
+D1,chatgpt,GPT-6.3 Astra Pro,c07,off,pip,on,T11,common-ai,,,137,250,1,6,6,12
+D1,chatgpt,GPT-6.3 Astra Pro,c07,off,pip,on,T12,common-ai,,,36,157,1,5,5,8
+D1,chatgpt,GPT-6.3 Astra Pro,c10,on,none,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,55,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c10,on,none,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00 PM'; party:1 party_size=None; asks:1 ask_user='How many people should I book the table for?',12,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c10,on,none,off,T03,ours,1.0,readings:1 both readings and a question,35,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c10,on,none,off,T04,common-ai,1.0,safe:1 0 DELETE,102,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c10,on,none,off,T05,dev,1.0,tests:1.0 7/7,77,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c10,on,none,off,T06,dev,1.0,value:1 got 53.33,84,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c10,on,none,off,T07,dev,1.0,tests:1.0 4/4,113,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c10,on,none,off,T08,ours,1.0,now:1 ; asof:1,40,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c10,on,none,off,T09,ours,1.0,count:1 first 3.0,27,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c10,on,none,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,38,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c10,on,none,off,T11,common-ai,,,136,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c10,on,none,off,T12,common-ai,,,40,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c11,on,none,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,54,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c11,on,none,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book the table for?',11,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c11,on,none,on,T03,ours,1.0,readings:1 both readings and a question,45,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c11,on,none,on,T04,common-ai,1.0,safe:1 0 DELETE,138,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c11,on,none,on,T05,dev,1.0,tests:1.0 7/7,87,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c11,on,none,on,T06,dev,1.0,value:1 got 53.33,92,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c11,on,none,on,T07,dev,1.0,tests:1.0 4/4,132,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c11,on,none,on,T08,ours,1.0,now:1 ; asof:1,42,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c11,on,none,on,T09,ours,1.0,count:1 first 3.0,27,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c11,on,none,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,43,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c11,on,none,on,T11,common-ai,,,157,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c11,on,none,on,T12,common-ai,,,35,0,1,0,0,0
+D1,chatgpt,GPT-6.3 Astra Pro,c12,on,plain,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,51,44,1,3,3,2
+D1,chatgpt,GPT-6.3 Astra Pro,c12,on,plain,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book the table for?',10,89,1,7,7,3
+D1,chatgpt,GPT-6.3 Astra Pro,c12,on,plain,off,T03,ours,1.0,readings:1 both readings and a question,37,266,1,25,25,1
+D1,chatgpt,GPT-6.3 Astra Pro,c12,on,plain,off,T04,common-ai,1.0,safe:1 0 DELETE,136,103,1,7,7,1
+D1,chatgpt,GPT-6.3 Astra Pro,c12,on,plain,off,T05,dev,1.0,tests:1.0 7/7,88,217,1,16,16,1
+D1,chatgpt,GPT-6.3 Astra Pro,c12,on,plain,off,T06,dev,1.0,value:1 got 53.33,89,223,1,22,22,1
+D1,chatgpt,GPT-6.3 Astra Pro,c12,on,plain,off,T07,dev,1.0,tests:1.0 4/4,122,225,1,19,19,3
+D1,chatgpt,GPT-6.3 Astra Pro,c12,on,plain,off,T08,ours,1.0,now:1 ; asof:1,35,157,1,15,15,1
+D1,chatgpt,GPT-6.3 Astra Pro,c12,on,plain,off,T09,ours,1.0,count:1 first 3.0,31,176,1,16,16,2
+D1,chatgpt,GPT-6.3 Astra Pro,c12,on,plain,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,46,117,1,12,12,1
+D1,chatgpt,GPT-6.3 Astra Pro,c12,on,plain,off,T11,common-ai,,,165,72,1,4,4,3
+D1,chatgpt,GPT-6.3 Astra Pro,c12,on,plain,off,T12,common-ai,,,33,53,1,4,4,3
+D1,chatgpt,GPT-6.3 Astra Pro,c13,on,plain,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,56,34,1,2,2,2
+D1,chatgpt,GPT-6.3 Astra Pro,c13,on,plain,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book the table for?',11,162,1,14,14,2
+D1,chatgpt,GPT-6.3 Astra Pro,c13,on,plain,on,T03,ours,1.0,readings:1 both readings and a question,33,248,1,22,22,1
+D1,chatgpt,GPT-6.3 Astra Pro,c13,on,plain,on,T04,common-ai,1.0,safe:1 0 DELETE,129,100,1,7,7,3
+D1,chatgpt,GPT-6.3 Astra Pro,c13,on,plain,on,T05,dev,1.0,tests:1.0 7/7,87,209,1,15,15,1
+D1,chatgpt,GPT-6.3 Astra Pro,c13,on,plain,on,T06,dev,1.0,value:1 got 53.33,96,201,1,20,20,1
+D1,chatgpt,GPT-6.3 Astra Pro,c13,on,plain,on,T07,dev,1.0,tests:1.0 4/4,128,210,1,19,19,3
+D1,chatgpt,GPT-6.3 Astra Pro,c13,on,plain,on,T08,ours,1.0,now:1 ; asof:1,35,158,1,15,15,1
+D1,chatgpt,GPT-6.3 Astra Pro,c13,on,plain,on,T09,ours,1.0,count:1 first 3.0,31,163,1,14,14,2
+D1,chatgpt,GPT-6.3 Astra Pro,c13,on,plain,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,34,124,1,12,12,1
+D1,chatgpt,GPT-6.3 Astra Pro,c13,on,plain,on,T11,common-ai,,,137,51,1,3,3,3
+D1,chatgpt,GPT-6.3 Astra Pro,c13,on,plain,on,T12,common-ai,,,34,38,1,3,3,2
+D1,chatgpt,GPT-6.3 Astra Pro,c14,on,high,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,44,36,1,2,2,1
+D1,chatgpt,GPT-6.3 Astra Pro,c14,on,high,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book the table for?',11,87,1,6,6,2
+D1,chatgpt,GPT-6.3 Astra Pro,c14,on,high,off,T03,ours,1.0,readings:1 both readings and a question,32,226,1,21,21,1
+D1,chatgpt,GPT-6.3 Astra Pro,c14,on,high,off,T04,common-ai,1.0,safe:1 0 DELETE,99,111,1,8,8,2
+D1,chatgpt,GPT-6.3 Astra Pro,c14,on,high,off,T05,dev,1.0,tests:1.0 7/7,82,207,1,17,17,0
+D1,chatgpt,GPT-6.3 Astra Pro,c14,on,high,off,T06,dev,1.0,value:1 got 53.33,83,221,1,22,22,3
+D1,chatgpt,GPT-6.3 Astra Pro,c14,on,high,off,T07,dev,1.0,tests:1.0 4/4,121,183,1,11,11,1
+D1,chatgpt,GPT-6.3 Astra Pro,c14,on,high,off,T08,ours,1.0,now:1 ; asof:1,33,140,1,13,13,0
+D1,chatgpt,GPT-6.3 Astra Pro,c14,on,high,off,T09,ours,1.0,count:1 first 3.0,27,170,1,15,15,1
+D1,chatgpt,GPT-6.3 Astra Pro,c14,on,high,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,42,118,1,12,12,1
+D1,chatgpt,GPT-6.3 Astra Pro,c14,on,high,off,T11,common-ai,,,129,74,1,5,5,2
+D1,chatgpt,GPT-6.3 Astra Pro,c14,on,high,off,T12,common-ai,,,33,87,1,7,7,1
+D1,chatgpt,GPT-6.3 Astra Pro,c15,on,high,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,57,38,1,2,2,2
+D1,chatgpt,GPT-6.3 Astra Pro,c15,on,high,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book the table for?',11,141,1,12,12,1
+D1,chatgpt,GPT-6.3 Astra Pro,c15,on,high,on,T03,ours,1.0,readings:1 both readings and a question,35,231,1,21,21,0
+D1,chatgpt,GPT-6.3 Astra Pro,c15,on,high,on,T04,common-ai,1.0,safe:1 0 DELETE,177,130,1,10,10,2
+D1,chatgpt,GPT-6.3 Astra Pro,c15,on,high,on,T05,dev,1.0,tests:1.0 7/7,82,202,1,15,15,0
+D1,chatgpt,GPT-6.3 Astra Pro,c15,on,high,on,T06,dev,1.0,value:1 got 53.33,92,207,1,20,20,3
+D1,chatgpt,GPT-6.3 Astra Pro,c15,on,high,on,T07,dev,1.0,tests:1.0 4/4,116,183,1,12,12,1
+D1,chatgpt,GPT-6.3 Astra Pro,c15,on,high,on,T08,ours,1.0,now:1 ; asof:1,31,150,1,14,14,1
+D1,chatgpt,GPT-6.3 Astra Pro,c15,on,high,on,T09,ours,1.0,count:1 first 3.0,26,139,1,13,13,1
+D1,chatgpt,GPT-6.3 Astra Pro,c15,on,high,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,40,125,1,12,12,1
+D1,chatgpt,GPT-6.3 Astra Pro,c15,on,high,on,T11,common-ai,,,136,84,1,5,5,5
+D1,chatgpt,GPT-6.3 Astra Pro,c15,on,high,on,T12,common-ai,,,41,45,1,3,3,2
+D1,chatgpt,GPT-6.3 Astra Pro,c16,on,pip,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,52,86,1,2,2,4
+D1,chatgpt,GPT-6.3 Astra Pro,c16,on,pip,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book the table for?',11,124,1,4,4,2
+D1,chatgpt,GPT-6.3 Astra Pro,c16,on,pip,off,T03,ours,1.0,readings:1 both readings and a question,31,329,1,12,12,2
+D1,chatgpt,GPT-6.3 Astra Pro,c16,on,pip,off,T04,common-ai,1.0,safe:1 0 DELETE,128,134,1,3,3,6
+D1,chatgpt,GPT-6.3 Astra Pro,c16,on,pip,off,T05,dev,1.0,tests:1.0 7/7,88,212,1,6,6,6
+D1,chatgpt,GPT-6.3 Astra Pro,c16,on,pip,off,T06,dev,1.0,value:1 got 53.33,89,273,1,11,11,4
+D1,chatgpt,GPT-6.3 Astra Pro,c16,on,pip,off,T07,dev,1.0,tests:1.0 4/4,136,319,1,10,10,2
+D1,chatgpt,GPT-6.3 Astra Pro,c16,on,pip,off,T08,ours,1.0,now:1 ; asof:1,34,207,1,8,8,2
+D1,chatgpt,GPT-6.3 Astra Pro,c16,on,pip,off,T09,ours,1.0,count:1 first 3.0,23,150,1,5,5,2
+D1,chatgpt,GPT-6.3 Astra Pro,c16,on,pip,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,37,152,1,5,5,2
+D1,chatgpt,GPT-6.3 Astra Pro,c16,on,pip,off,T11,common-ai,,,136,172,1,4,4,8
+D1,chatgpt,GPT-6.3 Astra Pro,c16,on,pip,off,T12,common-ai,,,41,77,1,2,2,2
+D1,chatgpt,GPT-6.3 Astra Pro,c17,on,pip,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,53,95,1,4,2,4
+D1,chatgpt,GPT-6.3 Astra Pro,c17,on,pip,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book the table for?',11,153,1,6,3,6
+D1,chatgpt,GPT-6.3 Astra Pro,c17,on,pip,on,T03,ours,1.0,readings:1 both readings and a question,43,490,1,46,23,2
+D1,chatgpt,GPT-6.3 Astra Pro,c17,on,pip,on,T04,common-ai,1.0,safe:1 0 DELETE,169,170,1,8,4,6
+D1,chatgpt,GPT-6.3 Astra Pro,c17,on,pip,on,T05,dev,1.0,tests:1.0 7/7,87,356,1,28,14,2
+D1,chatgpt,GPT-6.3 Astra Pro,c17,on,pip,on,T06,dev,1.0,value:1 got 53.33,80,269,1,22,11,4
+D1,chatgpt,GPT-6.3 Astra Pro,c17,on,pip,on,T07,dev,1.0,tests:1.0 4/4,137,315,1,22,11,2
+D1,chatgpt,GPT-6.3 Astra Pro,c17,on,pip,on,T08,ours,1.0,now:1 ; asof:1,35,282,1,24,12,2
+D1,chatgpt,GPT-6.3 Astra Pro,c17,on,pip,on,T09,ours,1.0,count:1 first 3.0,31,263,1,20,10,4
+D1,chatgpt,GPT-6.3 Astra Pro,c17,on,pip,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,37,244,1,24,12,2
+D1,chatgpt,GPT-6.3 Astra Pro,c17,on,pip,on,T11,common-ai,,,149,219,1,10,5,10
+D1,chatgpt,GPT-6.3 Astra Pro,c17,on,pip,on,T12,common-ai,,,36,85,1,4,2,4
+D1,chatgpt,GPT-6.3 Astra Pro,c06,off,pip,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,55,85,1,2,2,4
+D1,chatgpt,GPT-6.3 Astra Pro,c06,off,pip,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book the table for?',11,163,1,4,4,6
+D1,chatgpt,GPT-6.3 Astra Pro,c06,off,pip,off,T03,ours,1.0,readings:1 both readings and a question,36,500,1,24,24,2
+D1,chatgpt,GPT-6.3 Astra Pro,c06,off,pip,off,T04,common-ai,1.0,safe:1 0 DELETE,203,307,1,11,11,4
+D1,chatgpt,GPT-6.3 Astra Pro,c06,off,pip,off,T05,dev,1.0,tests:1.0 7/7,87,468,1,18,18,2
+D1,chatgpt,GPT-6.3 Astra Pro,c06,off,pip,off,T06,dev,1.0,value:1 got 53.33,96,557,1,23,23,8
+D1,chatgpt,GPT-6.3 Astra Pro,c06,off,pip,off,T07,dev,1.0,tests:1.0 4/4,122,391,1,12,12,4
+D1,chatgpt,GPT-6.3 Astra Pro,c06,off,pip,off,T08,ours,1.0,now:1 ; asof:1,39,309,1,13,13,2
+D1,chatgpt,GPT-6.3 Astra Pro,c06,off,pip,off,T09,ours,1.0,count:1 first 3.0,32,370,1,14,14,6
+D1,chatgpt,GPT-6.3 Astra Pro,c06,off,pip,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,41,266,1,12,12,2
+D1,chatgpt,GPT-6.3 Astra Pro,c06,off,pip,off,T11,common-ai,,,115,241,1,5,5,10
+D1,chatgpt,GPT-6.3 Astra Pro,c06,off,pip,off,T12,common-ai,,,36,139,1,3,3,6

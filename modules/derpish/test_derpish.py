@@ -788,6 +788,27 @@ def t21_compiles_to_python_and_sql():
             want = [date_result("in the range", "tables", {"row": {"day": x}}) for x in raw_days]
             ok(len(query) < 100000 and db.execute(query + " ORDER BY rowid").fetchall() == want,
                "SQLite keeps chained " + op + " compact and preserves diagnostics")
+        # Walk down either arm, and also stop early to skip a bad date.
+        for side in ("then", "else", "alternating"):
+            for skip in (False, True):
+                chain = [("day", "day of row", "row"), ("prev", "day before", "day"),
+                         ("test", "is before", "prev|@range start"),
+                         ("yes", "is before", "@range start|@range end"),
+                         ("no", "is before", "@range end|@range start")]
+                previous = "test"
+                for j in range(40):
+                    name = "answer" if j == 39 else "choice%d" % j
+                    left = side == "then" or (side == "alternating" and j % 2 == 1)
+                    condition = "yes" if left != (skip and j == 20) else "no"
+                    arms = previous + "|yes" if left else "yes|" + previous
+                    chain.append((name, "either", condition + "|" + arms))
+                    previous = name
+                steps[:] = [dict(original[0], name=n, word=w, args=a, step=str(j))
+                            for j, (n, w, a) in enumerate(chain, 1)]
+                query = cc.to_sql(T, "in the range", "tables", "dates")
+                want = [date_result("in the range", "tables", {"row": {"day": x}}) for x in raw_days]
+                ok(db.execute(query + " ORDER BY rowid").fetchall() == want,
+                   "SQLite nested either %s, skip=%s preserves answers and reasons" % (side, skip))
     finally:
         steps[:] = original
     for name, rs in (("rets", rets), ("ec", ec_elig)):

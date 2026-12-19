@@ -345,6 +345,29 @@ def check(held_path, answers_path):
     return {kind: {"of": n, "right": k} for kind, (n, k) in sorted(by.items())}
 
 
+def your_way_tally(out_csv):
+    """What each "your way" step in the gold sets actually does, by its first word (Derpish thread, 2026-12-19: a
+    your-way step is the agent's own skill, so a shape that repeats 10 or more times is a High word candidate)."""
+    import collections
+    import csv
+    c, eg = collections.Counter(), {}
+    for s in english_examples().values():
+        for e in s:
+            for line in e["messages"][-1]["content"].splitlines():
+                m = re.search(r"is \*?(.+?)\*? done your way, to ", line)
+                if m:
+                    d = m.group(1).lower()
+                    c[d.split()[0]] += 1
+                    eg.setdefault(d.split()[0], d)
+    os.makedirs(os.path.dirname(out_csv), exist_ok=True)
+    with open(out_csv, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["does", "steps", "candidate", "example"])
+        for k, n in c.most_common():
+            w.writerow([k, n, "yes" if n >= 10 else "", eg[k]])
+    return dict(c.most_common())
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -352,7 +375,10 @@ def main(argv=None):
     c = sub.add_parser("check")
     c.add_argument("--held", required=True)
     c.add_argument("--answers", required=True)
+    sub.add_parser("your-way").add_argument("--out", default=os.path.join(HERE, "views", "your-way.csv"))
     x = ap.parse_args(argv)
+    if x.cmd == "your-way":
+        return print(json.dumps(your_way_tally(x.out)))
     print(json.dumps(build(x.out) if x.cmd == "build" else check(x.held, x.answers), indent=1))
 
 

@@ -761,7 +761,12 @@ def t21_compiles_to_python_and_sql():
        "SQLite holds the day before 0001-01-01 and preserves valid, leap and open ends")
     db.execute('CREATE TABLE files ("file")')
     db.executemany("INSERT INTO files VALUES (?)", [[f] for f in files])
-    sql_cases = [("folder for", "door", "file", "files", files),
+    # A whitespace-only return date must not turn into a second visit (C55).
+    returns = [{"back on": x} for x in (None, "", " \t", "\v", "\f", "\xa0", "\u2003\u3000", "\u200b", "\xa02024-01-01 ")]
+    db.execute('CREATE TABLE visits ("back on" TEXT)')
+    db.executemany("INSERT INTO visits VALUES (?)", [(r["back on"],) for r in returns])
+    sql_cases = [("came back", "healthcare/returns", "visit", "visits", returns),
+                 ("folder for", "door", "file", "files", files),
                  ("came by ambulance", "healthcare/returns/intake", "visit", "rets", rets),
                  ("came by ambulance", "healthcare/returns/any leg", "visit", "rets", rets),
                  ("counts as cover", "healthcare/east calder/eligibility", "it", "ec", ec_elig)]

@@ -1,0 +1,15 @@
+id,found by,steps,rows,expect,why
+B01,Antigravity D07,s0=is(f_a|f_b),"[{'a': 3000000000, 'b': 4000000000}, {'a': 3000000000, 'b': None}, {'a': -3000000000, 'b': 3000000000}, {'a': None, 'b': None}, {'a': 5, 'b': 5}, {'a': 5, 'b': None}]",agree,"A number too big for the lane is held, never taken for a missing value, so 'is' can't call two different big numbers the same."
+B02,Antigravity D01 + Codex,s0=is(f_t|f_u),"[{'t': '', 'u': ' '}, {'t': ' ', 'u': '\t\n'}, {'t': ' ', 'u': '\u3000'}, {'t': '', 'u': '\xa0'}, {'t': ' ', 'u': ' '}, {'t': '\xa0', 'u': '\xa0'}, {'t': None, 'u': ''}]",agree,Each text keeps its own code: a space is not the empty text.
+B03,Antigravity D01,s0=is empty(f_t),"[{'t': ''}, {'t': ' '}, {'t': '\u3000'}, {'t': '\xa0'}, {'t': '\u200b'}, {'t': 'x'}, {'t': None}]",agree,Blank texts still count as empty: their codes are 1 or less.
+B04,Antigravity D06 + Codex,s0=day before(f_d),"[{'d': datetime.date(1, 1, 1)}, {'d': datetime.date(1, 1, 2)}, {'d': datetime.date(9999, 12, 31)}, {'d': datetime.date(1970, 1, 1)}]",agree,The first day there is has no day before it: held.
+B05,Antigravity D06,s0=day before(f_d) ; s1=year of(s0),"[{'d': datetime.date(1, 1, 1)}, {'d': datetime.date(1, 1, 2)}, {'d': datetime.date(2000, 1, 1)}]",agree,No year 0000.
+B06,Antigravity D04,"s0=month of(f_d) ; s1=is(s0|""2024-01"")","[{'d': datetime.date(2024, 1, 15)}, {'d': datetime.date(2024, 2, 1)}, {'d': datetime.date(1, 1, 1)}, {'d': None}]",agree,A written month is compared as a month.
+B07,Antigravity D05,s0=month of(f_d) ; s1=year of(f_e) ; s2=is(s0|s1),"[{'d': datetime.date(168, 9, 15), 'e': datetime.date(2024, 1, 1)}]",refused,A month and a year are never compared as plain numbers.
+B08,Antigravity D05,"s0=is(f_t|2)","[{'t': 'hello'}, {'t': 'x'}]",refused,A text and a number are never compared by code.
+B09,Antigravity D05,s0=year of(f_d) ; s1=is empty(s0),"[{'d': datetime.date(1, 6, 15)}]",refused,A year is never a text.
+B10,Antigravity D08,s0=at least(f_a|3000000000),"[{'a': 0}]",refused,A written number past the lane isn't lowered (C wrapped it).
+B11,Antigravity D10,s0=at least(f_a|1) ; s1=at least(f_a|2) ; s2=is(s0|s1),"[{'a': 1}, {'a': 3}]",refused,'is' between two yes/no answers isn't lowered yet.
+B12,Antigravity D11,s0=at least(f_c|0) ; s1=either(s0|f_a|f_b) ; s2=is(s1|f_e),"[{'a': None, 'b': 4, 'c': 5, 'e': None}, {'a': None, 'b': 4, 'c': 5, 'e': 5}, {'a': 3, 'b': None, 'c': -1, 'e': None}, {'a': 3, 'b': 4, 'c': -1, 'e': 4}, {'a': None, 'b': 4, 'c': None, 'e': None}]",agree,A missing value picked by 'either' is still plainly missing.
+B13,Antigravity D09,s0=at least(f_c|0) ; s1=either(s0|f_t|f_u),"[{'c': 1, 't': 'hello', 'u': 'fallback'}, {'c': -1, 't': 'hello', 'u': 'fallback'}]",agree,A text field read back is text without a text literal anywhere.
+B14,Antigravity D07,s0=times(f_a|f_b),"[{'a': 2000000000, 'b': 2}, {'a': 46341, 'b': 46341}, {'a': 3, 'b': 4}]",agree,Past the lane is held.

@@ -1,0 +1,9 @@
+id,realm,covers
+work,Ways of managing work,"sprints, tickets, owners, meetings, approvals, org charts"
+rules,Rules and laws,"policies, statutes, contracts, our own playbook"
+methods,Methods,"statistics conventions, sampling, review, the scientific habits we inherit"
+languages,Languages,"programming languages, notations, plain language, line-based text tools"
+standards,Rulebooks and standards,"data modelling schools, versioning, bookkeeping, keys, time and money formats"
+ux,Interfaces,"desktops, files and folders, menus, keyboards, dashboards, motion and colour"
+data,Data and storage,"schemas, nulls, configuration, where truth lives"
+ours,Our own layers,"DERPYBase's own rules: we hunt ourselves too, since our authority deserves no more respect than anyone's"

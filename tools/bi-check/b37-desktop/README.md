@@ -9,4 +9,4 @@ Fixed on this branch, each with a test in `kernel/test_bi_walkthrough.py`:
 
 Files rebuilt with the fixes were then opened in both tools: Two-clock runout opens and draws in Tableau, and the V03 and V09 pictures draw in Power BI. (Screenshots 05, 13 and 14 are from the hand-patched copies that came first.)
 
-**Still open:** the multi-fact Tableau workbook. Tableau attaches fields to the wrong tables even though the file's own object ids are right. Use the per-fact export until that is solved.
+**Still open:** the multi-fact Tableau workbook. Tableau attaches fields to the wrong tables even though the file's own object ids are right. Use the per-fact export until that is solved: it was opened on 2026-12-19, draws all five sheets and matches the data (15, 16). It leaves out the ratios that need more than one fact table, such as PMPM.

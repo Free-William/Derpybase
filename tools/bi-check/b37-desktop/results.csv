@@ -12,3 +12,4 @@ Power BI: V06 cost flow picture,Power BI Desktop 2.160.1151.0,passed,"Draws, wit
 Power BI: V09 two-clock picture,Power BI Desktop 2.160.1151.0,failed,"Blank as built, same cause as V03. The decoded copy draws. 11, 14"
 Power BI: custom visual (pbiviz),pbiviz not installed,not run,Needs install: nothing new was installed on this PC.
 Tableau: extension (.trex),Tableau Desktop 2026.3 (20263.26.1120.1648),not run,Needs a local web server for the extension; not set up in this run.
+Tableau: one-table-per-fact workbook opens and draws,Tableau Desktop 2026.3 (20263.26.1120.1648),passed,"Run 2026-12-19 on the files rebuilt with the fixes. Opens with no dialog and files fields under the right tables. All five sheets draw and match the packaged rows: paid 703,417.07 by payer and by 21 providers; member months BB 1,185, EC 634, HW 827; claims 530 and 251; held chains BB 1, EC 1, HW 2. Ratios across facts are left out of this export by design. 15, 16"

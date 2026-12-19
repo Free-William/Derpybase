@@ -150,3 +150,17 @@ Haiku. Lost in all 3 butler samples:
 - "Within 30 days after discharge": is within was used, but the "after" direction is lost.
 - "But nothing this year": the set difference got dropped (it was kept in earlier rounds, so this is new to watch).
 - "At the same time, half each" (together not used for a split).
+
+## Round 6: PR 611 at 2b82efa (98 words), three Haiku samples
+
+81, 78 and 74 of 89 kept (mean **87.3%**), silent 5, 10 and 8. The plain-English control on the same instrument is
+97.8%, so the gap is now about 10 points (round 4: 21). Lost in all three:
+- **"Nearest open site"**: written as `next after` (next in a list), not nearest. Proposal: High `nearest of(list;
+  thing; by)` = first of in order of distance, or a phrasing.
+- **"Wait for both"**: `together(A; B)` reads back as "run them together" with no wait, because the reader sees only
+  the step names, never the says lines. A word's NAME has to carry its meaning for a reader who never saw the
+  list. Proposal: rename to `both at once`, or pair it with `wait for(both)` in the example.
+- **"Summarize the notes"**: still "no word", because phrasings.csv never reaches the writer (the prompt shows says
+  lines only). So phrasing rows only help a pipeline that runs meet() first. Proposal: put "summarize, explain,
+  draw" in your way's says line or example.
+- "Most students" is lost in the control too, so it's a should-ask point, not a Derpish gap.

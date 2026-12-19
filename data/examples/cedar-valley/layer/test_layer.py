@@ -136,6 +136,26 @@ def t_layer(full):
     check("complex eligibility stored on segments equals the rule spelled out", keys(f["complex_eligibility"]) == keys(f["complex_eligibility_by_rule"]))
     check("known-bad: dropping one status from the rule loses members",
           keys(f["complex_eligibility_by_rule"].replace(" or retro_status = retro", "")) < keys(f["complex_eligibility_by_rule"]))
+    # Q11: both bounds must hold on one member-condition row. Compare with
+    # raw date equality so the oracle is independent of the planner's range logic.
+    by_code = {}
+    for row in rows("fact_member_condition.csv", full):
+        if row["first_seen"] == "2024-01-31":
+            by_code.setdefault(row["condition"], set()).add(row["member_id"])
+    people = set().union(*by_code.values())
+    q11 = next(row for row in rows("questions.csv") if row["id"] == "q11")
+    window = "first_seen >= 2024-01-31 and first_seen < 2024-02-01"
+    daily = L.request(dict(q11, keyset_kind="mcond", keyset_expr=window))
+    detail = sl.plan(c, daily, record=False)
+    measure = "members_with_condition"
+    check("Q11 January 31 counts each condition on its own first_seen date",
+          detail["status"] == "answered" and len(detail["rows"]) == len(by_code)
+          and {r["condition"]: r[measure] for r in detail["rows"]} == {k: len(v) for k, v in by_code.items()})
+    total = sl.plan(c, dict(daily, dimensions=[]), record=False)
+    check("Q11 January 31 counts distinct members across codes",
+          total["status"] == "answered" and total["rows"] == [{measure: len(people)}] and people)
+    split = keys(window.replace("first_seen", "via(~cond_member/first_seen)"))
+    check("known-bad: separate member predicates admit diagnoses straddling January 31", len(split) > len(people))
     dm = keys("via(~cond_member/condition) = DM")
     never = keys(f["diabetes_never_measured"])
     some = keys("via(~cond_member/condition) = DM and via(~reading_member/hba1c_pct) >= 0")

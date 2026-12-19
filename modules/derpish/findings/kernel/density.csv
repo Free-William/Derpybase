@@ -1,0 +1,12 @@
+side,part,lines or rows,tokens or words,bytes
+python kernel,"the data-row gate loop (_admit, step 2)",54,615,3787
+python kernel,_term (dictionary lookup),17,206,1213
+python kernel,_type_ok (type parse),22,142,849
+python kernel,_interval_problem + _empty_span,8,81,1046
+python kernel,TOTAL gate,101,1044,6895
+derpish rows,gate.csv (the decision table),13,60,430
+derpish rows,steps.csv (facts read + conditions),30,196,794
+derpish rows,link-parts.csv + types.csv,10,10,54
+derpish rows,TOTAL decision (rows only),53,266,1278
+python still,"facts: parse, join, group (dkernel._day .. as_rows)",63,1097,4777
+derpish + facts code,TOTAL,116,1363,6055

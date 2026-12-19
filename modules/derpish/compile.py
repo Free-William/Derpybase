@@ -181,6 +181,9 @@ def load_python(T, program, scope):
     """Compile and load the generated module; returns its function for `program`."""
     ns = {}
     exec(compile(to_python(T, program, scope), "<derpish %s>" % program, "exec"), ns)
+    # Loaded functions exchange holds with the interpreter and each other.
+    # Their helpers resolve Held at call time. Standalone exports keep their own class.
+    ns["Held"] = dl.Held
     return ns["answer"]
 
 

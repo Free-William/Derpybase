@@ -186,6 +186,12 @@ class Launcher(unittest.TestCase):
         text = (HERE / "install.ps1").read_text("utf-8")
         # Windows PowerShell 5.1 reads a file without a BOM as ANSI: keep the script ASCII.
         self.assertEqual([c for c in text if ord(c) > 127], [])
+        # A home such as "José [Lab]" holds wildcard characters: -Path would match nothing and a saved
+        # config.json would be skipped, then overwritten. Concrete paths go through -LiteralPath.
+        import re
+        loose = [l.strip() for l in text.splitlines()
+                 if not l.lstrip().startswith("#") and re.search(r"\b(Test-Path|Get-Content|Set-Content|Remove-Item|Get-ChildItem)\b(?![^|;{]*-LiteralPath)", l)]
+        self.assertEqual(loose, [])
 
 
 class Link(unittest.TestCase):

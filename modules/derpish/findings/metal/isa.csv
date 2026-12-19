@@ -1,0 +1,16 @@
+program,target,instructions,distinct,most used,vector or mask kinds
+is a fair roll,x86-64 + AVX-512 (clang),376,36,vpcmpgtd:96 vporq:95 vmovdqa:32 vmovdqu:23 vmovdqu64:23 vmovdqa64:16,2
+is a fair roll,x86-64 + AVX-512 (gcc),142,24,xorl:19 movq:16 andq:16 addq:10 orq:10 vmovq:9,0
+is a fair roll,x86-64 baseline (SSE2),145,23,movq:26 xorl:19 andq:18 addq:10 orq:10 cmpq:8,0
+is a fair roll,ARM64 + SVE,135,27,mov:29 add:16 and:12 lsl:9 cmp:8 orr:8,2
+is a fair roll,RISC-V + V,293,41,ld:22 addi:20 sd:20 li:18 add:17 vsetvli:13,3
+action roll,x86-64 + AVX-512 (clang),377,42,vporq:34 vptestnmq:32 vmovdqu64:26 vmovdqa:18 vpaddd:16 vpcmpgtd:16,4
+action roll,x86-64 + AVX-512 (gcc),210,36,movq:42 vmovq:16 vpaddd:16 vmovdqa32:16 movl:14 andq:10,1
+action roll,x86-64 baseline (SSE2),496,36,movdqu:80 paddd:64 movdqa:56 movaps:56 movq:54 pcmpgtd:16,2
+action roll,ARM64 + SVE,279,35,add:64 mov:34 ldp:30 stp:22 str:21 ldr:14,4
+action roll,RISC-V + V,573,60,addi:87 ld:69 add:63 sd:35 li:28 vsetvli:23,3
+is risky,x86-64 + AVX-512 (clang),96,29,vporq:17 vpaddd:16 vpcmpltud:16 vmovdqa:14 addq:3 movq:3,3
+is risky,x86-64 + AVX-512 (gcc),49,22,movq:9 pushq:3 andq:3 xorl:3 subq:3 cmpq:3,0
+is risky,x86-64 baseline (SSE2),51,22,movq:10 pushq:3 andq:3 subq:3 xorl:3 movl:3,0
+is risky,ARM64 + SVE,46,24,mov:10 add:5 lsl:4 and:3 cmp:3 b.ne:2,1
+is risky,RISC-V + V,97,41,sd:11 ld:10 addi:9 li:8 add:6 mv:5,3

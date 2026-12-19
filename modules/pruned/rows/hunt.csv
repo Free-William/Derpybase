@@ -1,0 +1,9 @@
+n,step,what_to_do
+1,Pick a layer,"Any process for managing work, rule or law, method, language, rulebook, standard or interface. Our own layers count."
+2,List what it closed off,Ask prompts Q4 and Q2. One row per closed branch in rows/prunings.csv.
+3,Trace how it happened,"When it was born, the constraint then, the constraint now, and who it served (Q1, Q3, Q8). This context is the point: keep it on the row."
+4,Name the reason kind,"From rows/reasons.csv. physics, integrity and harm mean a fence (Q5, Q6). If nobody can say why, the verdict is hunt (Q9)."
+5,Hunt blind across families,"Another model family hunts the same layer from the packet (`pruned.py packet`) and seals its list before seeing ours, since each family is steered differently (P39, P47)."
+6,Try the best ones,"For each try verdict, build the quickest working alternative on its own branch, two levels deep (U1), and record it as a decision fork (modules/forks)."
+7,"Fence the rest, with reasons",keep-closed rows say what breaks and revisit_if. A fence is data too: it tells the next hunter not to dig there.
+8,Draw it and sweep again,"`pruned.py build` redraws the map and PRUNED.md; layers get re-hunted when constraint_now changes, like challenge rounds."

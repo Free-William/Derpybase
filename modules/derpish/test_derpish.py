@@ -1164,6 +1164,27 @@ def t42_compares_hold():
     ok(isinstance(O["both"](r, O["at_least"](r, None, 5), O["at_least"](r, 9, 5)), lang.Held), "otherwise the hold travels")
 
 
+def t43_holds_sort_last():
+    """The metal break-it round (Antigravity and Codex, 2026-12-18): sorting texts with a hold raised, once could not
+    take a hold, and the day before the first day raised. Holds now sort after every value, in input order."""
+    class R:
+        def one(self, p, x):
+            return p(x)
+    O, r, H = lang.OPS, R(), lang.Held
+    xs = ["b", "", H("m"), "a", H("k")]
+    ok(O["in_order_of"](r, xs, lambda x: x) == ["", "a", "b", H("m"), H("k")], "in order of: holds after every value, in input order")
+    ok(O["once"](r, xs + [H("m"), "a"]) == ["", "a", "b", H("m"), H("k")], "once takes holds (equal holds hash alike)")
+    ok(O["put_together"](r, [["b", H("m")], ["a", H("m")]]) == ["a", "b", H("m")], "put together takes holds too")
+    ok(isinstance(O["day_before"](r, lang.dt.date.min), H) and isinstance(O["day_before"](r, None), H)
+       and O["day_before"](r, lang.dt.date(2026, 1, 1)) == lang.dt.date(2025, 12, 31), "day before the first day (or no day) holds")
+    import compile as cp
+    ns = {"dt": lang.dt}
+    for h in cp.HELPERS:
+        exec(cp.inspect.getsource(h), ns)
+    ok(eval("held_last(list(dict.fromkeys(xs)))", ns, {"xs": [x if not isinstance(x, H) else ns["Held"](x.note) for x in xs]})[:3] == ["", "a", "b"],
+       "the Python template sorts the same way")
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
@@ -1171,7 +1192,7 @@ if __name__ == "__main__":
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t40_derpish_as_bits):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t40_derpish_as_bits):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

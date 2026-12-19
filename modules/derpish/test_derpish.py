@@ -1215,13 +1215,14 @@ def t44_high_shortcuts_for_hearth():
     exec(cp.inspect.getsource(cp._groups_by).replace("_groups_by", "groups_by"), ns)
     args = {"oldest of": ("xs", "key"), "count where": ("xs", "odd"), "any where": ("xs", "odd"), "every where": ("xs", "odd"),
             "share where": ("xs", "odd"), "average of": ("xs",), "count by": ("xs", "odd")}
-    env = {"xs": xs, "odd": odd, "key": key}
+    # On Python 3.11, comprehensions inside eval look up free names in globals.
+    ns.update(xs=xs, odd=odd, key=key)
     bad = []
     for w, a in args.items():
         code = tpl[w]
         for i, n in enumerate(a, 1):
             code = code.replace("{%d}" % i, n)
-        got = eval(code, ns, env)
+        got = eval(code, ns)
         want = same[w.replace(" ", "_")][0]
         if got != want:
             bad.append((w, got, want))

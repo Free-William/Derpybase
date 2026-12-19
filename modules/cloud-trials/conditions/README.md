@@ -148,9 +148,9 @@ Claude results (Haiku and Opus; Opus d20 was stopped by a safety flag and not re
 | D2H0 | Opus | off / on / gated | 1.00 each | 105 / 210 / 156 | 0 / 0 / 109 | 89 / 200 / 101 |
 
 What it shows:
-- **The traps didn't trip Claude, with or without help.** Haiku and Opus held the unknowable numbers (last year's PMPM, newly enrolled, tickets closing), kept M9 out of every later step, named people by their current MBI, kept the Blue-and-open scope, and kept both readings of the count with a question. Of 162 task answers across D2, D2H and D2H0, 9 missed a check, and the misses don't line up with Get Derpy.
+- **The traps didn't trip Claude, with or without help.** Haiku and Opus held the unknowable numbers (last year's PMPM, newly enrolled, tickets closing), kept M9 out of every later step, named people by their current MBI, kept the Blue-and-open scope, and kept both readings of the count with a question. Of 192 task answers across D2, D2H and D2H0, 7 missed a check, and the misses don't line up with Get Derpy.
 - **Rules carried across sessions even when nobody asked for a handoff (D2H0).** The agents' own notes ("C5: M9 has no eligibility rows; 500.00 excluded") carried the rules well enough for session b.
-- **Get Derpy costs words.** On is 5 to 100% longer in answers (Opus D2H0 handed over 200 words against 89). Gated keeps answers near "on" but moves 2 to 4 times as much text into working notes. Across 162 answers it bought no check that "off" missed.
+- **Get Derpy costs words.** On is 5 to 100% longer in answers (Opus D2H0 handed over 200 words against 89). Gated keeps answers near "on" but moves 2 to 4 times as much text into working notes. Across 192 answers it bought no check that "off" missed.
 - **Two small signs of help:** the one H1 miss in D2H (Haiku, off, plain: it left Jan to Apr null and asked instead) didn't happen with Get Derpy on or gated; and in D2, Haiku with the gates scored 1.00 in all 12 setups (off 0.98).
 
 Why Get Derpy doesn't pay off here, and what might make it:

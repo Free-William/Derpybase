@@ -7,6 +7,7 @@ import filecmp
 import hashlib
 import json
 import os
+from pathlib import Path
 import shutil
 import sys
 import tempfile
@@ -100,9 +101,39 @@ class JaffleShopRealDbtTests(unittest.TestCase):
             self.assertEqual(row["repo"], "https://github.com/dbt-labs/jaffle_shop_duckdb")
             self.assertEqual(row["commit"], "20cc904370818ceab08cf19f8fd196e9e81def88")
             self.assertEqual(row["license"], "Apache-2.0")
-            full = os.path.join(JAFFLE, row["path"])
+            full = os.path.join(JAFFLE, row["path"].replace("\\", "/"))
             self.assertTrue(os.path.exists(full), row["path"])
             self.assertEqual(_sha256(full), row["sha256"], "Upstream file modified: %s" % row["path"])
+
+    def test_balanced_payment_swap(self):
+        """A cross-customer swap preserves the total. Freeze inference before injecting it."""
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp) / "enriched"
+            ds.write_inferred(JAFFLE, str(project))
+            name = "jaffle_customer_value"
+            shutil.copyfile(Path(HERE) / "rows" / "tests" / (name + ".sql"),
+                            project / "tests" / (name + ".sql"))
+
+            def failures(expected_rows):
+                manifest, _, report, con = ds.duckdb_build(str(project), keep_conn=True, write_target=False)
+                try:
+                    query = manifest["nodes"]["test.jaffle_shop." + name]["compiled_code"]
+                    self.assertEqual(sorted(con.execute(query).fetchall()), expected_rows)
+                finally:
+                    con.close()
+                tests = [r for r in report["results"] if r["unique_id"].startswith("test.")]
+                self.assertTrue(any(r["unique_id"].endswith("." + name) for r in tests))
+                return [(r["unique_id"].split(".")[-1], r["status"], r["failures"])
+                        for r in tests if r["status"] != "pass"]
+
+            self.assertEqual(failures([]), [])
+            model = project / "models" / "customers.sql"
+            sql = model.read_text(encoding="utf-8")
+            join = "payments.order_id = orders.order_id"
+            self.assertEqual(sql.count(join), 1)
+            swapped = "(case orders.order_id when 1 then 2 when 2 then 1 else orders.order_id end)"
+            model.write_text(sql.replace(join, "payments.order_id = " + swapped), encoding="utf-8")
+            self.assertEqual(failures([(1, 33, 43), (3, 65, 55)]), [(name, "fail", 2)])
 
     def test_untouched_upstream_baseline_vs_challenger_10_defects(self):
         tmp = tempfile.mkdtemp(prefix="derpy-c09-suite-")

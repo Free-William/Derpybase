@@ -82,3 +82,10 @@ any of,python,(bool({1}) or bool({2})),,Python: a held side counts as no here (t
 any of,sql,({1} OR {2}),,
 out of,python,"(Held('nothing on one side of out of', 'missing') if ({1}) is None or ({2}) is None else Held('out of nothing', 'cannot judge') if ({2}) == 0 else __import__('fractions').Fraction({1}) / __import__('fractions').Fraction({2}))",,Python: a missing side or a zero bottom holds as the interpreter does
 look up,python,{1}[{2}],,
+oldest of,python,"held_last({1}, {2})[0]",,
+count where,python,len([x for x in {1} if {2}(x)]),,
+any where,python,(len([x for x in {1} if {2}(x)]) >= 1),,"Python: held answers count as no, as keep does"
+every where,python,(len([x for x in {1} if {2}(x)]) == len({1})),,"Python: held answers count as no, as keep does"
+share where,python,"(Held('out of nothing', 'cannot judge') if not {1} else __import__('fractions').Fraction(len([x for x in {1} if {2}(x)]), len({1})))",,
+average of,python,"divided_by(sum({1}), len({1}))",,
+count by,python,"{k: len(v) for k, v in groups_by({1}, {2}).items()}",,

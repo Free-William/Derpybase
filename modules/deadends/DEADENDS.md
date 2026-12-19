@@ -4,7 +4,7 @@
 
 Every way a branch stopped, as rows (rows/deadends.csv), and what agreement across model families says about it. One model once is a witness, not a verdict. Families agreeing on their own is the strong signal.
 
-30 dead-end rows on 25 branches: closed-by-person 1, confirmed-gap 2, dead 1, not-the-branch 6, one-witness 12, parked 1, revived 2.
+33 dead-end rows on 25 branches: closed-by-person 1, confirmed-gap 2, dead 3, not-the-branch 7, one-witness 9, parked 1, revived 2.
 
 ## How a branch is called
 
@@ -33,13 +33,13 @@ First row that fits wins (rows/signals.csv).
 | `ci:installer/windows` | revived | tool | 1 | blocked, revived | Keep the rows as data. If the cause was ours (setting), say what fixed it. |
 | `fork:beast-bus-path/rclone` | not-the-branch | anthropic | 1 | blocked | Reopen candidate: fix the harness or setting and run it again. |
 | `fork:dbt-writeback/own-file` | dead | tool | 1 | test-fail | Dead while the tool's rule holds: fence it, revisit if the tool changes. |
-| `fork:dbt-writeback/rewrite` | one-witness | anthropic | 1 | test-fail | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
+| `fork:dbt-writeback/rewrite` | dead | anthropic, openai | 2 | test-fail | Really dead: fence it (a keep-closed row in modules/pruned) unless the constraint changes. |
 | `fork:forks-history/accept` | one-witness | openai | 1 | wrong-answer | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
 | `fork:forks-history/snapshot` | one-witness | openai | 1 | wrong-answer | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
 | `fork:forks-pick-trust/author` | one-witness | openai | 1 | wrong-answer | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
-| `fork:glass-strength/subtle-74` | one-witness | anthropic | 1 | wrong-answer | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
+| `fork:glass-strength/subtle-74` | not-the-branch | openai | 1 | harness, wrong-answer | Reopen candidate: fix the harness or setting and run it again. |
 | `fork:phone-approvals/tailnet` | closed-by-person | human | 1 | refused | Reopen only if they ask, or the reason they gave has changed. |
-| `fork:rights-columns/always-strict` | one-witness | anthropic | 1 | wrong-answer | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
+| `fork:rights-columns/always-strict` | dead | anthropic, openai | 2 | wrong-answer | Really dead: fence it (a keep-closed row in modules/pruned) unless the constraint changes. |
 | `task:team-round` | parked | anthropic | 1 | safety-stop | A parked note (P56): move on, never reroute or reword it. Our human decides later if it comes back. |
 | `terrain:g.2` | not-the-branch | anthropic | 1 | harness | Reopen candidate: fix the harness or setting and run it again. |
 | `terrain:g.2.2` | not-the-branch | anthropic | 1 | harness | Reopen candidate: fix the harness or setting and run it again. |

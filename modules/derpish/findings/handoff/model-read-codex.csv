@@ -1,0 +1,94 @@
+model,id,reply
+"Codex GPT-6 (size undisclosed, untuned)",any-where-0,"keep(orders; is late)
+is empty(#1)
+not(#2)"
+"Codex GPT-6 (size undisclosed, untuned)",any-where-1,"keep(visits; is checked)
+is empty(#1)
+not(#2)"
+"Codex GPT-6 (size undisclosed, untuned)",any-where-2,"keep(files; date)
+is empty(#1)
+not(#2)"
+"Codex GPT-6 (size undisclosed, untuned)",average-of-0,"add up(orders)
+count(orders)
+divided by(#1; #2)"
+"Codex GPT-6 (size undisclosed, untuned)",average-of-1,"add up(visits)
+count(visits)
+divided by(#1; #2)"
+"Codex GPT-6 (size undisclosed, untuned)",average-of-2,"add up(files)
+count(files)
+divided by(#1; #2)"
+"Codex GPT-6 (size undisclosed, untuned)",count-by-0,"group(orders; is late)
+each pile(#1; count)"
+"Codex GPT-6 (size undisclosed, untuned)",count-by-1,"group(visits; is checked)
+each pile(#1; count)"
+"Codex GPT-6 (size undisclosed, untuned)",count-by-2,"group(files; date)
+each pile(#1; count)"
+"Codex GPT-6 (size undisclosed, untuned)",count-each-0,each pile(visits by month; count)
+"Codex GPT-6 (size undisclosed, untuned)",count-each-1,each pile(orders by day; count)
+"Codex GPT-6 (size undisclosed, untuned)",count-each-2,each pile(files by sender; count)
+"Codex GPT-6 (size undisclosed, untuned)",count-where-0,"keep(orders; is late)
+count(#1)"
+"Codex GPT-6 (size undisclosed, untuned)",count-where-1,"keep(visits; is checked)
+count(#1)"
+"Codex GPT-6 (size undisclosed, untuned)",count-where-2,"keep(files; date)
+count(#1)"
+"Codex GPT-6 (size undisclosed, untuned)",every-where-0,"keep(orders; is late)
+count(#1)
+count(orders)
+is(#2; #3)"
+"Codex GPT-6 (size undisclosed, untuned)",every-where-1,"keep(visits; is checked)
+count(#1)
+count(visits)
+is(#2; #3)"
+"Codex GPT-6 (size undisclosed, untuned)",every-where-2,"keep(files; date)
+count(#1)
+count(files)
+is(#2; #3)"
+"Codex GPT-6 (size undisclosed, untuned)",first-group-0,"keys of(visits by month)
+first of(#1)
+new row(#2; 100)"
+"Codex GPT-6 (size undisclosed, untuned)",first-group-1,"keys of(orders by day)
+first of(#1)
+new row(#2; 250)"
+"Codex GPT-6 (size undisclosed, untuned)",first-group-2,"keys of(files by sender)
+first of(#1)
+new row(#2; 40)"
+"Codex GPT-6 (size undisclosed, untuned)",last-group-0,"keys of(visits by month)
+last of(#1)
+new row(#2; 100)"
+"Codex GPT-6 (size undisclosed, untuned)",last-group-1,"keys of(orders by day)
+last of(#1)
+new row(#2; 250)"
+"Codex GPT-6 (size undisclosed, untuned)",last-group-2,"keys of(files by sender)
+last of(#1)
+new row(#2; 40)"
+"Codex GPT-6 (size undisclosed, untuned)",newest-of-0,"in order of(orders; is late)
+last of(#1)"
+"Codex GPT-6 (size undisclosed, untuned)",newest-of-1,"in order of(visits; is checked)
+last of(#1)"
+"Codex GPT-6 (size undisclosed, untuned)",newest-of-2,"in order of(files; date)
+last of(#1)"
+"Codex GPT-6 (size undisclosed, untuned)",oldest-of-0,"in order of(orders; is late)
+first of(#1)"
+"Codex GPT-6 (size undisclosed, untuned)",oldest-of-1,"in order of(visits; is checked)
+first of(#1)"
+"Codex GPT-6 (size undisclosed, untuned)",oldest-of-2,"in order of(files; date)
+first of(#1)"
+"Codex GPT-6 (size undisclosed, untuned)",share-where-0,"keep(orders; is late)
+count(#1)
+count(orders)
+out of(#2; #3)"
+"Codex GPT-6 (size undisclosed, untuned)",share-where-1,"keep(visits; is checked)
+count(#1)
+count(visits)
+out of(#2; #3)"
+"Codex GPT-6 (size undisclosed, untuned)",share-where-2,"keep(files; date)
+count(#1)
+count(files)
+out of(#2; #3)"
+"Codex GPT-6 (size undisclosed, untuned)",total-of-0,"values of(visits by month)
+add up(#1)"
+"Codex GPT-6 (size undisclosed, untuned)",total-of-1,"values of(orders by day)
+add up(#1)"
+"Codex GPT-6 (size undisclosed, untuned)",total-of-2,"values of(files by sender)
+add up(#1)"

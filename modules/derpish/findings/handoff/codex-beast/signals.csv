@@ -1,0 +1,6 @@
+signal,kind,becomes,question,why
+for all,filter,keep,Do you mean only the {after} when measuring {before}?,A measure can hide a restricted list.
+by,group,group,Does by name a group or say who did something?,A passive phrase can look like a group.
+whose,filter,keep,Which {before} should count under the condition on {after}?,A relative clause may qualify the group itself.
+show,two,both,Should I also show {after}?,A second instruction can follow a punctuation mark.
+were there,group,group,Do you want counts for each group or a single total?,A past-tense question can fold a total into the thing being counted.

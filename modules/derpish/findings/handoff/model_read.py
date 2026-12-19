@@ -135,15 +135,24 @@ class _Run:
         return PROGRAMS[p](x)
 
 
-def _run(T, steps):
-    """Run parsed steps on a small table (DATA, PROGRAMS); None when they can't run. Two routes to the same answer then
-    count alike (BEAST HDF-8 v3: divided by where the key had out of was marked wrong)."""
+def _tables(n=25):
+    """The small table first, then n random ones: an answer must match the key on all of them, not by luck on one
+    (BEAST HDF-8 v4: 13 of 14 one-table matches failed on other tables)."""
+    import random
+    rnd = random.Random(611)
+    yield DATA
+    for _ in range(n):
+        yield {k: [rnd.randint(0, 12) for _ in range(rnd.randint(0, 9))] for k in DATA}
+
+
+def _run(T, steps, data, allowed):
+    """Run parsed steps on one table; None when they can't run or use a word not on the prompt's list."""
     env, r = {}, _Run()
     try:
         out = None
         for name, word, args in steps:
             w = T.words.get(word)
-            if not w:
+            if not w or word not in allowed:
                 return None
             vals = []
             for a, slot in zip(args, w["takes"].split("|")):
@@ -152,24 +161,35 @@ def _run(T, steps):
                     vals.append(env[a])
                 elif slot == "program" and a in PROGRAMS:
                     vals.append(a)
-                elif a in DATA:
-                    vals.append(DATA[a])
+                elif a in data:
+                    vals.append(data[a])
                 elif a.startswith('"') and a.endswith('"'):
                     vals.append(a[1:-1])
                 elif re.fullmatch(r"-?\d+", a):
                     vals.append(int(a))
                 elif a in ("visits by month", "orders by day", "files by sender"):
                     base, key = a.split(" by ")
-                    vals.append(dl.OPS["group"](r, DATA[base], key))
+                    vals.append(dl.OPS["group"](r, data[base], key))
                 else:
                     vals.append(a)
             out = dl.OPS[w["op"]](r, *vals)
             env[name] = out
+        if isinstance(out, dl.Held):
+            return ("held",)  # two routes may hold with different notes; both say it can't be worked out
         if isinstance(out, (int, float, fractions.Fraction)) and not isinstance(out, bool):
             out = round(float(out), 9)  # a share as a fraction or a decimal is the same answer
         return ("ok", repr(out))
     except Exception:
         return None
+
+
+def _same_everywhere(T, got, exp):
+    allowed = {w for w, _ in _plain_words(T)}
+    for data in _tables():
+        a, b = _run(T, got, data, allowed), _run(T, exp, data, allowed)
+        if a is None or a != b:
+            return False
+    return True
 
 
 def score(T, path):
@@ -188,8 +208,7 @@ def score(T, path):
             got = _parse_reply(r["reply"])
             ok = _shape(got) == _shape(exp)
             if not ok:  # a different route to the same answer on the small table counts
-                a, b = _run(T, got), _run(T, [(n, w, [x.strip() for x in args]) for n, w, args in exp])
-                ok = a is not None and a == b
+                ok = _same_everywhere(T, got, [(n, w, [x.strip() for x in args]) for n, w, args in exp])
         t = tally.setdefault((r["model"] + ("/choice" if r.get("form") == "choice" else ""), p["high"]), [0, 0])
         t[0] += ok
         t[1] += 1

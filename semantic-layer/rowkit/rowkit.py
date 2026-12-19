@@ -64,6 +64,11 @@ def cast(value, typ):
     raise ValueError("unknown type %r (see rowkit/types.csv)" % typ)
 
 
+def _copy_rows(rows):
+    # Both list types contain only strings. All other cell values are immutable.
+    return [{k: v.copy() if isinstance(v, list) else v for k, v in row.items()} for row in rows]
+
+
 class Rows:
     def __init__(self, folder, *, strict=False):
         self.folder = folder
@@ -78,7 +83,7 @@ class Rows:
 
     def table(self, name):
         if name in self._cache:
-            return [dict(r) for r in self._cache[name]]
+            return _copy_rows(self._cache[name])
         path = os.path.join(self.folder, name + ".csv")
         decl = self.columns.get(name)
         if decl is None:
@@ -100,7 +105,7 @@ class Rows:
                         raise ValueError("%s line %d column %s: %r is not %s (%s)" % (path, n, c, r[c], decl[c], e))
                 out.append(row)
         self._cache[name] = out
-        return [dict(r) for r in out]
+        return _copy_rows(out)
 
     def tuples(self, name):
         return [tuple(r.values()) for r in self.table(name)]

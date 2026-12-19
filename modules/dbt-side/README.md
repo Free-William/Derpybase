@@ -112,3 +112,16 @@ project. Everything in the twin is invented.
 4. Wire `requirements.csv` to Paper Trail and `checks.csv` to Trace when PR 127 lands, so requirements arrive quoted
    from the team's own documents.
 5. A Studio view: the lineage graph with each assumption pinned where it enters and every exposure it reaches.
+
+### C09 optional customer reconciliation
+
+Copy `rows/tests/jaffle_customer_value.sql` into the enriched Jaffle Shop
+project's `tests/` directory when orders and customer lifetime value cover
+the same payments and currency. Each failing row shows the customer, order
+total and reported value. Customers without orders may have a null value.
+Errors shared by both models can still pass.
+
+Run `python test_jaffle_shop.py` to replay the original ten defects and a
+separate balanced swap suggested by Codex on Derpy. Swapping orders 1 and 2
+in the customer payment join preserves total revenue but moves $10 from
+customer 3 to customer 1. The regression checks both rows and amounts.

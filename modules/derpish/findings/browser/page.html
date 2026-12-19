@@ -205,6 +205,7 @@ async function check() {
   const res = {}; let at = 0;
   for (const p of M.programs) {
     const st = b.subarray(at, at + S); const val = new Float64Array(b.slice(at + S, at + S + 8 * S).buffer); at += 9 * S;
+    if (p.inputs.some(k => k in M.start && M.scenario[k] !== M.start[k])) { res[p.program] = { skipped: true, rows: S }; continue; }
     const o = prog[p.program], W = u32(), V = i32(); let agree = 0, edge = 0, wrong = 0, held = 0, own = 0;
     for (let i = 0; i < S; i++) {
       const known = W[(o.known >> 2) + (i >> 5)] >>> (i & 31) & 1, yes = W[(o.yes >> 2) + (i >> 5)] >>> (i & 31) & 1;
@@ -218,10 +219,11 @@ async function check() {
     res[p.program] = { agree, lane_edge_holds: edge, own_rule: own, wrong, interpreter_held: held, rows: S };
   }
   bench.check = res;
-  const bad = Object.values(res).reduce((s, r) => s + r.wrong, 0), edges = Object.values(res).reduce((s, r) => s + r.lane_edge_holds, 0), owns = Object.values(res).reduce((s, r) => s + r.own_rule, 0);
+  const R = Object.values(res).filter(r => !r.skipped), skipped = Object.keys(res).filter(k => res[k].skipped);
+  const bad = R.reduce((s, r) => s + r.wrong, 0), edges = R.reduce((s, r) => s + r.lane_edge_holds, 0), owns = R.reduce((s, r) => s + r.own_rule, 0);
   const el = $("#check"); el.className = bad ? "bad" : "ok";
   el.textContent = bad ? `${fmt(bad)} answers differ from the Derpish interpreter.` :
-    `Checked in this tab: the first ${fmt(S)} rows of all ${M.programs.length} programs give the interpreter's answers` + (edges ? `; ${fmt(edges)} more are held at a lane edge where the interpreter answers` : "") + (owns ? `; ${fmt(owns)} are decided by "any of"'s own rule where today's interpreter gives up (its fix is PR 525)` : "") + ". Never a different answer.";
+    `Checked in this tab: the first ${fmt(S)} rows of ${skipped.length ? R.length + " of " + M.programs.length : "all " + M.programs.length} programs give the interpreter's answers` + (edges ? `; ${fmt(edges)} more are held at a lane edge where the interpreter answers` : "") + (owns ? `; ${fmt(owns)} are decided by "any of"'s own rule where today's interpreter gives up (its fix is PR 525)` : "") + ". Never a different answer." + (skipped.length ? ` Not rechecked: ${skipped.join(", ")} (a slider has moved; the interpreter's answers are for the starting values).` : "");
   mark("checked");
 }
 
@@ -294,8 +296,8 @@ function buildTiles() {
   addControl(w.querySelector(".ctl"), "raise", "raise per visit", 0, 20000, 500, v => "+$" + (v / 100).toFixed(0));
   const bg = tileEl("big", "Share of big bills", "is big");
   bg.innerHTML = `<div class="ctl"></div><div class="big" id="btotal">-</div><div class="small" id="bnote"></div><svg id="bchart" width="100%" height="60"></svg>`;
-  addControl(bg.querySelector(".ctl"), "big line", "big-bill line", 1000, 2000000, 10000, v => "$" + fmt(Math.round(v / 100)));
-  tileEl("notes", "On time, or has a note", "on time or noted").innerHTML = `<div id="nchips" class="legend"></div><div class="small">Any of: a known yes on either side decides, even when the other side is held.</div>`;
+  addControl(bg.querySelector(".ctl"), "big line", "big-bill line", 10000, 2000000, 10000, v => "$" + fmt(Math.round(v / 100)));
+  tileEl("notes", "On time, or has a note", "on time or noted").innerHTML = `<div id="nchips" class="legend"></div><div class="small">Any of: a known yes on either side decides, even when the other side is held. Today&rsquo;s interpreter holds those instead (its fix is PR 525), so they are counted apart.</div>`;
   tileEl("cost", "Cost per member", "cost per member").innerHTML = `<div id="cchips" class="legend"></div><div class="small">Divided by holds fractions and zero members; the lane has no fractions yet (open fork option: fraction-lane).</div>`;
   tileEl("timing", "Speed, this tab").innerHTML = `<div class="timing" id="tm"></div><p><button id="runbench">Run the speed test (about 20 s)</button> <button id="copybench" hidden>Copy results</button></p><div class="timing" id="bsum"></div>`;
   $("#runbench").addEventListener("click", async () => { $("#runbench").disabled = true; $("#runbench").textContent = "Running..."; bench.steps = []; await runBench();
@@ -309,8 +311,8 @@ function addControl(host, scen, label, lo, hi, stepv, show) {
   host.innerHTML = B ? `<div class="knobrow"><div class="knob" id="${id}" role="slider" tabindex="0" aria-label="${label}" aria-valuemin="${lo}" aria-valuemax="${hi}"></div><div><div class="small">${label}</div><div class="big" id="${id}-v"></div></div></div>`
     : `<label class="small" for="${id}">${label}: <b id="${id}-v"></b></label><input type="range" id="${id}" min="${lo}" max="${hi}" step="${stepv}">`;
   const el = host.querySelector("#" + id), out = host.querySelector("#" + id + "-v");
-  const set = (v, quiet) => {
-    v = Math.max(lo, Math.min(hi, Math.round(v / stepv) * stepv)); const changed = v !== M.scenario[scen];
+  const set = (v, quiet) => {     // snaps to the same grid as the range input's min and step
+    v = Math.max(lo, Math.min(hi, lo + Math.round((v - lo) / stepv) * stepv)); const changed = v !== M.scenario[scen];
     M.scenario[scen] = v; out.textContent = show(v); el.setAttribute("aria-valuenow", v); el.setAttribute("aria-valuetext", show(v));
     if (B) el.style.setProperty("--angle", (-135 + 270 * (v - lo) / (hi - lo)) + "deg"); else el.value = v;
     if (changed && !quiet) { cue("mark", Math.round(7 * (v - lo) / (hi - lo))); timed("slider " + scen, () => scenarioChanged(scen)); }
@@ -363,12 +365,15 @@ function refresh(changed, extra = {}) {
   planeOp(L.tmp, (m, k) => m & ~k, L.m3, wb.known); const wHeld = popcount(L.tmp);
   const bp = prog["is big"]; planeOp(L.tmp, (m, y, k) => m & y & k, L.m3, bp.yes, bp.known); const bYes = tally(L.tmp);
   planeOp(L.tmp, (m, k) => m & k, L.m3, bp.known); const bKnown = tally(L.tmp);
+  planeOp(L.tmp, (m, k) => m & ~k, L.m3, bp.known); const bHeld = popcount(L.tmp);
   const np = prog["on time or noted"]; const nc = triple(np);
+  planeOp(L.tmp, (m, y, k) => m & y & k, L.m3, np.yes, np.known); planeOp(L.tmp, (t, k) => t & ~k, L.tmp, on.known); const nOwn = popcount(L.tmp);
+  nc[0][1] -= nOwn; nc.splice(1, 0, ["yes by any of's own rule", nOwn, "--accent"]);
   const cp = prog["cost per member"]; planeOp(L.tmp, (m, k) => m & k, L.m3, cp.known); const cK = popcount(L.tmp);
   planeOp(L.tmp, (m, k) => m & ~k, L.m3, cp.known); const cH = popcount(L.tmp);
   const shown = popcount(L.m3);
   const t2 = performance.now();
-  drawMonths(mOn, mLate, mHeld); drawStatus(sOn, sLate, sHeld); drawWhatif(wSum, wN, wHeld); drawBig(bYes, bKnown);
+  drawMonths(mOn, mLate, mHeld); drawStatus(sOn, sLate, sHeld); drawWhatif(wSum, wN, wHeld); drawBig(bYes, bKnown, bHeld);
   chips("#nchips", nc); chips("#cchips", [["known", cK, "--yes"], ["held", cH, "held"]]);
   const t3 = performance.now();
   const d = drawMarks();
@@ -432,21 +437,22 @@ function drawStatus(on, late, held) {
   $("#schips").innerHTML = item("on", "on time", on, "--yes") + item("late", "late", late, "--no") + item("held", "held", held, "held");
   $("#schips").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { const k = b.dataset.s; F.status.has(k) ? F.status.delete(k) : F.status.add(k); cue("tap"); timed("status click", () => refresh("status")); }));
 }
-function spark(sel, vals, color) {
-  const svg = $(sel), W = svg.clientWidth || 300, H = 60, mx = Math.max(1, ...vals.map(Math.abs)), bw = W / vals.length;
-  svg.innerHTML = vals.map((v, i) => `<rect x="${i * bw}" y="${H - Math.abs(v) / mx * (H - 4)}" width="${Math.max(1, bw - 1)}" height="${Math.abs(v) / mx * (H - 4)}" fill="${color}" opacity="${v < 0 ? .4 : .9}"/>`).join("");
+function spark(sel, vals, color) {     // months, a gap, then the two extra piles (paid outside 2023-26, no paid day) drawn faint
+  const svg = $(sel), W = svg.clientWidth || 300, H = 60, mx = Math.max(1, ...vals.map(Math.abs)), extra = vals.length - M.months, bw = W / (vals.length + (extra ? 1 : 0));
+  svg.innerHTML = vals.map((v, i) => { const x = (i + (i >= M.months ? 1 : 0)) * bw, h = Math.abs(v) / mx * (H - 4);
+    return `<rect x="${x}" y="${H - h}" width="${Math.max(1, bw - 1)}" height="${h}" fill="${color}" opacity="${i >= M.months ? .45 : v < 0 ? .4 : .9}"><title>${i < M.months ? monthLabel(i) : i === M.months ? "paid outside 2023-26" : "no paid day"}: ${fmt(Math.round(v))}</title></rect>`; }).join("");
 }
 function drawWhatif(sum, k, held) {
   const total = sum.reduce((a, b) => a + b, 0);
   $("#wtotal").textContent = "$" + fmt(Math.round(total / 100));
   $("#wnote").innerHTML = `from ${fmt(k)} bills; <b style="color:var(--held)">${fmt(held)} held</b> (missing visits or cents, or a product too big for the lane), counted apart, never guessed`;
-  spark("#wchart", sum.slice(0, M.months), css("--accent"));
+  spark("#wchart", sum, css("--accent"));
 }
-function drawBig(yes, known) {
+function drawBig(yes, known, held) {
   const y = yes.reduce((a, b) => a + b, 0), k = known.reduce((a, b) => a + b, 0);
   $("#btotal").textContent = k ? (100 * y / k).toFixed(1) + "%" : "-";
-  $("#bnote").textContent = `${fmt(y)} of ${fmt(k)} known bills are at or over the line`;
-  spark("#bchart", yes.slice(0, M.months).map((v, i) => known[i] ? v / known[i] : 0), css("--no"));
+  $("#bnote").textContent = `${fmt(y)} of ${fmt(k)} known bills are at or over the line; ${fmt(held)} held apart (missing visits or cents, or visits × cents too big for the 32-bit lane, which the interpreter still answers)`;
+  spark("#bchart", yes.map((v, i) => known[i] ? v / known[i] : 0), css("--no"));
 }
 
 // ---------- the big viz: one mark a row ----------

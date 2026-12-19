@@ -67,3 +67,22 @@ note rises as it fills (the shared feel.js sound, off until you turn it on), and
 with reduced motion). Rounds teach the data: where held bills hide, what a big-bill line does, where the on-time
 seam sits. A scripted player won all five in both takes at 200k rows; times are kept per browser. Next branches are
 rows in trees.csv (g.2 daily puzzle, g.3 versus, g.4 quests on the million-robot semantic layer).
+
+## Box-agent rounds W1-W3 (2026-12-18, team Discussions/2026-12-18-browser-W*)
+
+- **W1, real GPU (Antigravity on DERPY: Radeon 8060S through ANGLE D3D11, Chrome 159).** 120,000 of 120,000 checks
+  right in every run. WebGL drawing: 5.8 ms at 1M, 10.8 ms at 4M, 19.1 ms at 10M, 24-92x faster than SwiftShader.
+  **The bottleneck flips:** on a real GPU the CPU tallies are 52% of a 26 ms interaction at 1M and 71% of 183 ms at
+  10M. Next: fuse the tile tallies into one pass (forecast: a 1M-row cross-filter under 16.6 ms, 60 fps). Take B's
+  faint points on cream lose contrast in the late tail (to fix with the alpha floor per take). BEAST's Chromium only
+  exposed SwiftShader, so its GPU run waits for a GPU-enabled worker.
+- **W2.** Codex on DERPY (m.1): all 65,536 subsets match; bitmask decode 0.10 µs, cached list 0.018 µs. Antigravity
+  (e.2/s.2): dbt-style tests over 1M bills in an 8 KB module, not_null at 16-19B rows/s, seven tests fused at 293M/s;
+  it caught 4 bugs, including derpish.py treating None == None as true (sent to the Derpish thread).
+- **W3, hostile read (Codex on BEAST): 5 discrepancies, all fixed here and now tested by `tile_check.js` inside
+  `test_browser.py`.** (1) The big tile dropped 5,029 held rows silently: it now says how many it holds apart and why.
+  (2) The notes tile counted any-of's own-rule answers as plain yes: they are now their own chip, and the chips add up
+  to every bill shown. (3) The big-bill slider's native grid (from $10) and the rule's grid (from $0) differed: one
+  grid now. (4) The sparklines sliced off the two extra piles while the totals included them: those piles are drawn,
+  faint, after a gap. (5) Switching takes after moving a slider reported 201 false differences: rules whose slider
+  moved are now listed as not rechecked instead. Also `bench.js` now works with a relative site path.

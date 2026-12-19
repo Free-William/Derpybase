@@ -9,7 +9,7 @@ const { chromium } = require("playwright");
 const [site, outDir, ...reps] = process.argv.slice(2);
 const types = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".wasm": "application/wasm" };
 const server = http.createServer((q, r) => {
-  const f = path.join(site, decodeURIComponent(q.url.split("?")[0]).replace(/^\/$/, "/index.html"));
+  const f = path.join(path.resolve(site), "." + decodeURIComponent(q.url.split("?")[0]).replace(/^\/$/, "/index.html"));
   if (!f.startsWith(path.resolve(site)) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { "content-type": types[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r);
 });

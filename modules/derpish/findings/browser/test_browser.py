@@ -23,12 +23,13 @@ def main():
                    env=dict(os.environ, TAKES="A"))
     b = json.load(open(os.path.join(d, "out", "bench.json")))[0]
     assert not b.get("error"), b.get("error")
-    bad = {p: r["wrong"] for p, r in b["check"].items() if r["wrong"]}
+    bad = {p: r.get("wrong") for p, r in b["check"].items() if r.get("wrong") or r.get("skipped")}
     assert not bad, bad
     assert all(r["agree"] + r["lane_edge_holds"] + r["own_rule"] == r["rows"] for r in b["check"].values())
+    subprocess.run(["node", os.path.join(HERE, "tile_check.js"), os.path.join(d, "site")], check=True)
     for take in ("A", "B"):     # Play mode: a scripted player wins every round of rounds.csv in both takes
         subprocess.run(["node", os.path.join(HERE, "game_bot.js"), os.path.join(d, "site"), take], check=True)
-    print("ok: %d programs x %d rows, 0 different; every round won in both takes" % (len(b["check"]), 3000))
+    print("ok: %d programs x %d rows, 0 different; tiles count what they say; every round won in both takes" % (len(b["check"]), 3000))
     return 0
 
 

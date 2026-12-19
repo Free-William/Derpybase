@@ -969,6 +969,32 @@ class Link(unittest.TestCase):
         self.assertEqual([(r["app"], [m[2] for m in new]) for r, _exe, new in plan],
                          [("codex", ["cloud on beast: codex, please check the file"])])   # nothing was lost
 
+    def test_a_hung_run_is_ended_after_its_limit_so_the_agent_wakes_again(self):
+        # 12-18: one antigravity run never ended, and "still running" silenced it for a day until a person
+        # was asked to restart DERPY. A run past max_run_minutes is ended, logged, and the news is woken fresh.
+        from unittest import mock
+        a = self.join("a", "beast")
+        a["wake_apps"] = ["codex"]
+        rows = [{"app": "codex", "find": sys.executable, "args": "-c|pass|{prompt}", "max_wakes_per_hour": "4",
+                 "max_run_minutes": "30"}]
+        start = time.time()
+        (self.d / "a" / "agent-wake.json").write_text(json.dumps(
+            {"codex": {"seen": [], "woke": [], "pid": 424242, "open": True, "started": start}}), "utf-8")
+        work = self.d / "wh"
+        work.mkdir()
+        self.c.say(a, self.d / "a", "codex, please check the file", sender="cloud", work=work)
+        with mock.patch.object(self.c, "_alive", return_value=True), \
+                mock.patch.object(self.c, "_end_tree") as end:
+            self.assertEqual(self.c.wake_plan(a, self.d / "a", now=start + 20 * 60, rows=rows), [])   # busy
+            end.assert_not_called()
+            plan = self.c.wake_plan(a, self.d / "a", now=start + 31 * 60, rows=rows)                  # hung
+            end.assert_called_once_with(424242)
+        self.assertEqual([r["app"] for r, _exe, _new in plan], ["codex"])
+        with open(self.d / "a" / "wake-log.csv", newline="", encoding="utf-8") as fh:
+            skips = [r["reason"] for r in csv.DictReader(fh) if r["event"] == "skip"]
+        self.assertEqual(skips, ["ended a run past 30 min (hung)"])
+        self.assertTrue(all(r.get("max_run_minutes") for r in self.c.runners()))   # every real runner has a limit
+
     def _idle_setup(self, tier=None):
         a = self.join("a", "beast")
         a["wake_apps"] = ["codex"]

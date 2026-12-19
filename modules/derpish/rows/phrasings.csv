@@ -47,3 +47,27 @@ count different,how many different {1} are there,person,The everyday question fo
 count different,how many different {1},person,Short question form.
 count different,number of distinct {1},model,Report-style noun phrase; distinct is the database word.
 count different,count the distinct {1},model,How a big model restates it as an instruction.
+once,{1} without repeats,person,Models wrote no word for dropping duplicates (G12).
+once,{1} with no duplicates,model,The data word.
+in order of,sort {1} by {2},model,Haiku said 'no word for sort' though in order of exists (G12).
+in order of,rank {1} by {2},person,Ranking is ordering.
+your way,summarize {2} for {1},model,Summarizing is the agent's own skill: your way (G12).
+your way,explain {2} to {1},model,Explaining too.
+your way,write {2} for {1},model,Writing too.
+unsure as,note {1} as an open question,person,An open question is a held answer with its kind (G12).
+more than,{1} is over {2},person,Over is strict (G5).
+more than,{1} is above {2},person,Above is strict.
+less than,{1} is under {2},person,Under is strict.
+less than,{1} is below {2},person,Below is strict.
+is within,"{1} is about {2}, give or take {3}",person,About is a test with room (G8).
+first n of,the top {2} of {1},person,Top N (G6).
+smallest of,the lowest of {1},person,Drop the lowest needs the lowest (G6).
+largest of,the highest of {1},person,The other end.
+rounded to,round {1} to {2} places,model,G10.
+days between,how many days from {1} to {2},person,G2.
+days after,{2} days after {1},person,Due dates (G2).
+hand to,hand {2} to {1},person,G1.
+remind,remind {1} about {2} on {3},person,G1.
+wait for,wait up to {2} days for {1},person,G4.
+every,"every {1}, run {2}",person,G3.
+up to n tries,try {1} on {2} at most {3} times,person,At most twice (G9).

@@ -286,6 +286,47 @@ def rounded_to(x, places):
     return type(x)(decimal.Decimal(str(x)).quantize(q, rounding=decimal.ROUND_HALF_UP)) if not isinstance(x, fractions.Fraction) \
         else fractions.Fraction(decimal.Decimal(x.numerator) / decimal.Decimal(x.denominator)).limit_denominator(10 ** int(places))
 
+
+def next_after(xs, x):
+    """The one after x, going round (G9: taking turns). Not in the list: held, since nobody knows whose turn it is."""
+    xs = list(xs)
+    return xs[(xs.index(x) + 1) % len(xs)] if x in xs else Held("%s is not in the turn order" % (x,), "missing")
+
+
+def every_nth(xs, n):
+    """Every nth one (G9: every fourth time); places count from 1."""
+    if isinstance(n, Held) or n is None:
+        return n if isinstance(n, Held) else Held("no count for every nth", "missing")
+    return list(xs)[int(n) - 1::int(n)] if int(n) > 0 else Held("every 0th is not a place", "cannot judge")
+
+
+def as_it_was_at(versions, at):
+    """What a thing held at a version or time (G7): the latest key not after it. Nothing is deleted, so undo is a read."""
+    keys = held_last([k for k in versions if not isinstance(k, Held) and k <= at]) if not isinstance(at, Held) else []
+    return versions[keys[-1]] if keys else (at if isinstance(at, Held) else Held("nothing as early as %s" % (at,), "missing"))
+
+
+def up_to_n_tries(f, x, n):
+    """f on x, again while held, at most n times (G9): the bound is said out loud, so it cannot loop."""
+    out = Held("tried 0 times", "cannot judge")
+    for _ in range(max(0, int(n))):
+        out = f(x)
+        if not isinstance(out, Held):
+            return out
+    return out
+
+
+def _held3(f, what):
+    """A three-sided word that holds on a missing or held side, as _held2 does."""
+    def g(a, b, c):
+        for v in (a, b, c):
+            if isinstance(v, Held):
+                return v
+            if v is None:
+                return Held("nothing on one side of %s" % what, "missing")
+        return f(a, b, c)
+    return g
+
 def _held2(f, what):
     """A two-sided word that holds when a side is missing or held, instead of raising (so both / any of can follow
     their own rule: a known no or yes still decides; the metal thread's finding, 2026-12-18)."""
@@ -411,6 +452,20 @@ OPS = {
     "first_n_of": lambda r, xs, n: first_n_of(xs, n),
     "last_n_of": lambda r, xs, n: last_n_of(xs, n),
     "rounded_to": _held2(rounded_to, "rounded to"),
+    "is_within": lambda r, a, b, t: _held3(lambda a, b, t: abs(a - b) <= t, "is within")(a, b, t),
+    "next_after": lambda r, xs, x: next_after(xs, x),
+    "every_nth": lambda r, xs, n: every_nth(xs, n),
+    "as_it_was_at": lambda r, v, at: as_it_was_at(v, at),
+    "up_to_n_tries": lambda r, p, x, n: up_to_n_tries(lambda v: r.one(p, v), x, n),
+    # Acts are rows (G1/G3/G4/G13): saying what to do is data; doing it, and stamping who and when, is the host's job
+    "hand_to": lambda r, who, what: {"act": "hand to", "who": who, "what": what},
+    "ask": lambda r, who, what: {"act": "ask", "who": who, "what": what},
+    "tell": lambda r, who, what: {"act": "tell", "who": who, "what": what},
+    "remind": lambda r, who, what, when: {"act": "remind", "who": who, "what": what, "when": when},
+    "wait_for": lambda r, what, days: {"act": "wait for", "what": what, "within": days},
+    "then": lambda r, a, b: [a, b],
+    "every": lambda r, when, what: {"act": "every", "when": when, "what": what},
+    "when": lambda r, when, what: {"act": "when", "when": when, "what": what},
     "count_by": lambda r, xs, p: {k: len(v) for k, v in _groups(xs, lambda x: r.one(p, x)).items()},
     "newest_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x))[-1] if xs else Held("nothing to take the newest of"),
     # trying things is a branch point said exactly: what is tried, on what, and what counts as how it went

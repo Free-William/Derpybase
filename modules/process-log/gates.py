@@ -25,6 +25,9 @@ The rows (all in rows/):
                                                              (exit 2) while changed work has no finish receipt
   python gates.py anyone                                     the two short checklists any agent can use (no repo
                                                              needed), as GET-DERPY step 1 shows them: a trial condition
+  python gates.py packet [--task "..."] [--team]             three pasteable sections for a single-chat trial
+                                                             (BEGIN before the task, CORE to carry, FINISH as the last
+                                                             step); --team uses the team rows for the task instead
   python gates.py measure TASKS.txt                          characters carried mid-work, today's brief vs gates
 
 Situations come from the task words, --for, and the files changed on this branch, so a hook with no task still
@@ -298,6 +301,23 @@ def hook(which, stdin_text=""):
     return 2
 
 
+def packet(task="", team=False):
+    """BEGIN / CORE / FINISH as plain text for a chat with no repo and no hooks (the hooks' order, simulated)."""
+    if team:
+        live = live_situations((), task, ())
+        parts = [render(plan(g, live)) for g in ("begin", "carry", "finish")]
+    else:
+        rows = [g for g in gate_rows() if g.get("for") == "anyone"]
+        now = pl.read_csv(os.path.join(REPO, "modules", "get-derpy", "rows", "now.csv"))
+        parts = ["\n".join("- " + g["item"] for g in rows if g["gate"] == "begin") + "\n",
+                 "\n".join("- %s: %s" % (n["habit"], n["what_you_do"]) for n in now if n["id"] != "N10") + "\n",
+                 "\n".join("- " + g["item"] for g in rows if g["gate"] == "finish") + "\n"]
+    heads = ("=== BEGIN: do this before you start (skip for a one-step answer) ===",
+             "=== CORE: carry only this while you work ===",
+             "=== FINISH: do this last, before you answer; skip what doesn't fit, with a few words why ===")
+    return "\n".join("%s\n%s" % (h, p) for h, p in zip(heads, parts))
+
+
 def measure(tasks, crows=None, tree=None, rule_text=None, grows=None):
     """Per task: characters an agent carries mid-work today (the full brief) vs with gates (the carry card),
     and what each gate costs at its moment."""
@@ -355,6 +375,9 @@ def main(argv=None):
     sub.add_parser("status")
     sub.add_parser("check")
     sub.add_parser("anyone")
+    s = sub.add_parser("packet")
+    s.add_argument("--task", default="")
+    s.add_argument("--team", action="store_true")
     s = sub.add_parser("hook")
     s.add_argument("which", choices=("start", "stop"))
     s = sub.add_parser("measure")
@@ -377,6 +400,9 @@ def main(argv=None):
             print(title)
             print("\n".join("- " + g["item"] for g in rows if g["gate"] == gate))
             print()
+        return 0
+    if a.cmd == "packet":
+        print(packet(a.task, a.team), end="")
         return 0
     if a.cmd == "check":
         bad = problems()

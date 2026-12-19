@@ -163,6 +163,15 @@ class Receipts(unittest.TestCase):
                         ".git" in gates.receipts_path(d))
 
 
+class Packet(unittest.TestCase):
+    def test_packet_has_three_pasteable_sections(self):
+        text = gates.packet()
+        self.assertEqual([l for l in text.splitlines() if l.startswith("===")][0][:9], "=== BEGIN")
+        self.assertIn("=== CORE", text)
+        self.assertIn("=== FINISH", text)
+        self.assertNotIn("Check at both ends", text)  # the core is the habits, not the gate habit itself
+
+
 class ClaudeHooks(unittest.TestCase):
     def test_repo_settings_fire_both_gates(self):
         with open(os.path.join(gates.REPO, ".claude", "settings.json"), encoding="utf-8") as fh:

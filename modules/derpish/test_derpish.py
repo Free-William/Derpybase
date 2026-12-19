@@ -730,7 +730,7 @@ def t21_compiles_to_python_and_sql():
     ok(ran > 300 and same == ran, "the Python written from Derpish gives what the rows give: %d of %d runs over %d programs" % (same, ran, len(cases)))
     db = sqlite3.connect(":memory:")
     # Older SQLite echoes February 30 unless DATE is forced to normalize it.
-    raw_days = ["0001-01-01", "9999-12-31", "0000-01-01", "1900-02-29", "2000-02-29",
+    raw_days = ["0300-02-29", "0300-03-01", "0001-01-01", "9999-12-31", "0000-01-01", "1900-02-29", "2000-02-29",
                 "2024-02-30", "2025-04-31", "2024-01-01 00:00", "\t2024-02-29\n", "\u00a02024-01-01", None]
     db.execute("CREATE TABLE dates (day TEXT)")
     db.executemany("INSERT INTO dates VALUES (?)", [(x,) for x in raw_days])
@@ -747,6 +747,18 @@ def t21_compiles_to_python_and_sql():
         cols = list(rs[0])
         db.execute("CREATE TABLE %s (%s)" % (name, ", ".join('"%s"' % c for c in cols)))
         db.executemany("INSERT INTO %s VALUES (%s)" % (name, ",".join("?" * len(cols))), [[r[c] for c in cols] for r in rs])
+    # Heronwood records the first uncovered day. Its predecessor must be a real Python date.
+    scope = "healthcare/heronwood/eligibility"
+    ends = ["0001-01-01", "0001-01-02", "0300-03-02", "2024-03-01", "9999-12-31"]
+    db.execute("CREATE TABLE spans (span_end_exclusive TEXT)")
+    db.executemany("INSERT INTO spans VALUES (?)", [(x,) for x in ends])
+    expected = []
+    for x in ends:
+        day = lang.run(T, "last covered day", scope, {"it": {"span_end_exclusive": x}})
+        expected.append(None if isinstance(day, lang.Held) else day.isoformat())
+    query = cc.to_sql(T, "last covered day", scope, "spans")
+    ok([r[0] for r in db.execute(query + " ORDER BY rowid")] == expected,
+       "SQLite holds the day before 0001-01-01 and preserves valid, leap and open ends")
     db.execute('CREATE TABLE files ("file")')
     db.executemany("INSERT INTO files VALUES (?)", [[f] for f in files])
     sql_cases = [("folder for", "door", "file", "files", files),

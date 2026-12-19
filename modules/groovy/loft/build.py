@@ -273,8 +273,8 @@ def studio_page():
     studio = open(os.path.join(UX, 'studio.html'), encoding='utf-8').read()
     grab = lambda a, b, src=built: src[src.index(a) + len(a):src.index(b, src.index(a))]
     styles = re.findall(r'<style>(.*?)</style>', built, re.S)          # feel, viz, blocks, the studio's own
-    scripts = re.findall(r'<script>(.*?)</script>', built, re.S)       # feel, voices, viz, extra, blocks, rows, the studio's own
-    names = ['feel', 'voices', 'viz', 'blocks', 'extra', 'rows', 'loft']
+    scripts = re.findall(r'<script>(.*?)</script>', built, re.S)       # storage, feel, voices, viz, extra, blocks, rows, the studio's own
+    names = ['storage', 'feel', 'voices', 'viz', 'blocks', 'extra', 'rows', 'loft']   # storage: the blocked-storage guard in <head> (Studio has its own)
     if len(scripts) != len(names):
         raise SystemExit('studio page: expected %d scripts in the built page, found %d' % (len(names), len(scripts)))
     S = dict(zip(names, scripts))

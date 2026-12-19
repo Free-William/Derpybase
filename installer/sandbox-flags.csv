@@ -6,3 +6,4 @@ flag,why
 --pids-limit=512,a runaway script can't fork-bomb the computer
 --memory=4g,it can't take all the memory
 --cpus=2,it can't take every core
+--env=HOME=/tmp,"an unknown user id has no home in the image, so HOME would be / (read-only) and git, pip and npm caches fail; /tmp is writable and gone with the container"

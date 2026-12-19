@@ -1142,6 +1142,92 @@ def t41_words_from_the_chips():
     ok(O["keep"](r, [1, 2, 3], lambda x: H if x == 2 else True) == [1, 3], "keep doesn't keep a row whose answer is held")
 
 
+def t42_compares_hold():
+    """The metal thread (2026-12-18): compare and number words hold on a missing side instead of raising, so both and
+    any of can follow their own rule: a known no (or yes) on one side decides, even when the other side is missing."""
+    class R:
+        def one(self, p, x):
+            return p(x)
+    O, r = lang.OPS, R()
+    ok(all(isinstance(O[w](r, None, 1), lang.Held) for w in ("at_least", "is_before", "plus", "minus", "times", "smaller_of", "larger_of", "out_of")),
+       "a missing side is held, not an error")
+    ok(isinstance(O["not_"](r, O["is_before"](r, None, 5)), lang.Held) and O["not_"](r, None) is True,
+       "not of a held answer holds (Held is falsy, so plain not gave yes); plain missing still counts as no")
+    h = O["smaller_of"](r, None, 65536)
+    ok(isinstance(O["is_same"](r, h, None), lang.Held) and isinstance(O["is_same"](r, 7, h), lang.Held)
+       and O["is_same"](r, None, None) is True and O["is_same"](r, None, 7) is False,
+       "is: a held side travels; plain missing stays a value (missing is missing, missing is not 7)")
+    ok(O["out_of"](r, O["divided_by"](r, 35, 1), -1) == -35, "out of takes a whole float from divided by (35 / 1 = 35.0, out of -1 is -35)")
+    ok(isinstance(O["out_of"](r, 402, None), lang.Held), "out of with a missing bottom holds (Fraction(402, None) would quietly give 402)")
+    ok(O["both"](r, O["at_least"](r, None, 5), O["at_least"](r, 1, 5)) is False, "both: the known no decides, the missing side doesn't matter")
+    ok(O["any_of"](r, O["at_least"](r, None, 5), O["at_least"](r, 9, 5)) is True, "any of: the known yes decides")
+    ok(isinstance(O["both"](r, O["at_least"](r, None, 5), O["at_least"](r, 9, 5)), lang.Held), "otherwise the hold travels")
+
+
+def t43_holds_sort_last():
+    """The metal break-it round (Antigravity and Codex, 2026-12-18): sorting texts with a hold raised, once could not
+    take a hold, and the day before the first day raised. Holds now sort after every value, in input order."""
+    class R:
+        def one(self, p, x):
+            return p(x)
+    O, r, H = lang.OPS, R(), lang.Held
+    xs = ["b", "", H("m"), "a", H("k")]
+    ok(O["in_order_of"](r, xs, lambda x: x) == ["", "a", "b", H("m"), H("k")], "in order of: holds after every value, in input order")
+    ok(O["once"](r, xs + [H("m"), "a"]) == ["", "a", "b", H("m"), H("k")], "once takes holds (equal holds hash alike)")
+    ok(O["put_together"](r, [["b", H("m")], ["a", H("m")]]) == ["a", "b", H("m")], "put together takes holds too")
+    ok(isinstance(O["day_before"](r, lang.dt.date.min), H) and isinstance(O["day_before"](r, None), H)
+       and O["day_before"](r, lang.dt.date(2026, 1, 1)) == lang.dt.date(2025, 12, 31), "day before the first day (or no day) holds")
+    import compile as cp
+    ns = {"dt": lang.dt}
+    for h in cp.HELPERS:
+        exec(cp.inspect.getsource(h), ns)
+    ok(eval("held_last(list(dict.fromkeys(xs)))", ns, {"xs": [x if not isinstance(x, H) else ns["Held"](x.note) for x in xs]})[:3] == ["", "a", "b"],
+       "the Python template sorts the same way")
+
+
+def t44_high_shortcuts_for_hearth():
+    """2026-12-19: the Hearth model's kit needs more High words it can translate. Seven shortcuts that say how steps act
+    together (no field words), each the same answer as its core spelling, in the interpreter and the Python template."""
+    class R:
+        def one(self, p, x):
+            return p(x)
+    O, r, H = lang.OPS, R(), lang.Held
+    xs, odd, key = [3, 8, 5, 2, 7, 4], (lambda x: x % 2 == 1), (lambda x: -x)
+    kept = O["keep"](r, xs, odd)
+    same = {
+        "oldest_of": (O["oldest_of"](r, xs, key), O["first_of"](r, O["in_order_of"](r, xs, key))),
+        "count_where": (O["count_where"](r, xs, odd), O["count"](r, kept)),
+        "any_where": (O["any_where"](r, xs, odd), O["at_least"](r, O["count"](r, kept), 1)),
+        "every_where": (O["every_where"](r, xs, odd), O["is_same"](r, O["count"](r, kept), O["count"](r, xs))),
+        "share_where": (O["share_where"](r, xs, odd), O["out_of"](r, O["count"](r, kept), O["count"](r, xs))),
+        "average_of": (O["average_of"](r, xs), O["divided_by"](r, O["add_up"](r, xs), O["count"](r, xs))),
+        "count_by": (O["count_by"](r, xs, odd), O["each_pile"](r, O["group"](r, xs, odd), lambda v: O["count"](r, v))),
+    }
+    ok(all(a == b for a, b in same.values()), "each new High word gives the same answer as its core spelling (%s)"
+       % [k for k, (a, b) in same.items() if a != b])
+    ok(isinstance(O["share_where"](r, [], odd), H) and isinstance(O["average_of"](r, []), H) and O["every_where"](r, [], odd) is True,
+       "an empty list: share and average hold, every one of nothing says yes")
+    import compile as cp
+    tpl = cp.templates(lang.Language(), "python")
+    ns = {"dt": lang.dt}
+    for h in cp.HELPERS:
+        exec(cp.inspect.getsource(h), ns)
+    exec(cp.inspect.getsource(cp._groups_by).replace("_groups_by", "groups_by"), ns)
+    args = {"oldest of": ("xs", "key"), "count where": ("xs", "odd"), "any where": ("xs", "odd"), "every where": ("xs", "odd"),
+            "share where": ("xs", "odd"), "average of": ("xs",), "count by": ("xs", "odd")}
+    env = {"xs": xs, "odd": odd, "key": key}
+    bad = []
+    for w, a in args.items():
+        code = tpl[w]
+        for i, n in enumerate(a, 1):
+            code = code.replace("{%d}" % i, n)
+        got = eval(code, ns, env)
+        want = same[w.replace(" ", "_")][0]
+        if got != want:
+            bad.append((w, got, want))
+    ok(not bad, "the Python template for each says the same (%s)" % bad)
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
@@ -1149,7 +1235,7 @@ if __name__ == "__main__":
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t40_derpish_as_bits, t41_words_from_the_chips):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t40_derpish_as_bits):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

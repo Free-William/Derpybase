@@ -43,3 +43,7 @@ share out,split {1} across {2} by their sizes,person,Plain form.
 share out,divide {1} among {2} in proportion to their size,model,Instruction form.
 divide each,divide each group of {1} by the same group of {2},model,Instruction form.
 divide each,{1} per {2} for each group,person,Rate-by-group form.
+count different,how many different {1} are there,person,The everyday question form for a distinct count.
+count different,how many different {1},person,Short question form.
+count different,number of distinct {1},model,Report-style noun phrase; distinct is the database word.
+count different,count the distinct {1},model,How a big model restates it as an instruction.

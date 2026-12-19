@@ -1274,6 +1274,7 @@ def t44_high_shortcuts_for_hearth():
         "every_where": (O["every_where"](r, xs, odd), O["is_same"](r, O["count"](r, kept), O["count"](r, xs))),
         "share_where": (O["share_where"](r, xs, odd), O["out_of"](r, O["count"](r, kept), O["count"](r, xs))),
         "average_of": (O["average_of"](r, xs), O["divided_by"](r, O["add_up"](r, xs), O["count"](r, xs))),
+        "count_different": (O["count_different"](r, xs + xs[:2]), O["count"](r, O["once"](r, xs + xs[:2]))),
         "count_by": (O["count_by"](r, xs, odd), O["each_pile"](r, O["group"](r, xs, odd), lambda v: O["count"](r, v))),
     }
     ok(all(a == b for a, b in same.values()), "each new High word gives the same answer as its core spelling (%s)"
@@ -1287,7 +1288,8 @@ def t44_high_shortcuts_for_hearth():
         exec(cp.inspect.getsource(h), ns)
     exec(cp.inspect.getsource(cp._groups_by).replace("_groups_by", "groups_by"), ns)
     args = {"oldest of": ("xs", "key"), "count where": ("xs", "odd"), "any where": ("xs", "odd"), "every where": ("xs", "odd"),
-            "share where": ("xs", "odd"), "average of": ("xs",), "count by": ("xs", "odd")}
+            "share where": ("xs", "odd"), "average of": ("xs",), "count by": ("xs", "odd"),
+            "count different": ("xs",)}
     env = {"xs": xs, "odd": odd, "key": key}
     bad = []
     for w, a in args.items():

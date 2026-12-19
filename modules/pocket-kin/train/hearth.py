@@ -329,8 +329,9 @@ def check(held_path, answers_path):
     return {kind: {"of": n, "right": k} for kind, (n, k) in sorted(by.items())}
 
 
-def answer(held_path, base, adapter, out_path, bits=4, max_new=400):
-    """BEAST: the tuned model answers every held example (greedy), for check. Needs torch, transformers, peft."""
+def answer(held_path, base, adapter, out_path, bits=4, max_new=400, pack=""):
+    """BEAST: the tuned model answers every held example (greedy), for check. Needs torch, transformers, peft.
+    `pack` (a tier) puts the home's whole pack in place of the short persona, so base and tuned can wear the same one."""
     import torch
     from peft import PeftModel
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -347,8 +348,10 @@ def answer(held_path, base, adapter, out_path, bits=4, max_new=400):
     with open(held_path, encoding="utf-8") as f, open(out_path, "w", encoding="utf-8") as out:
         for line in f:
             e = json.loads(line)
+            if pack:
+                e["messages"][0] = {"role": "system", "content": kin.pack(MID, pack)}
             ids = tok.apply_chat_template(e["messages"][:-1], add_generation_prompt=True, return_tensors="pt",
-                                          enable_thinking=False).to(model.device)
+                                          enable_thinking=False, return_dict=False).to(model.device)
             with torch.no_grad():
                 got = model.generate(ids, max_new_tokens=max_new, do_sample=False)
             out.write(json.dumps({"answer": tok.decode(got[0][ids.shape[1]:], skip_special_tokens=True).strip()}) + "\n")
@@ -375,6 +378,7 @@ def main(argv=None):
     a.add_argument("--adapter", default="", help="leave empty for the base model alone")
     a.add_argument("--out", required=True)
     a.add_argument("--bits", type=int, default=4)
+    a.add_argument("--pack", default="", help="a tier from rows/tiers.csv: wear the home's pack at that size")
     x = ap.parse_args(argv)
     MID = getattr(x, "member", MID)
     if x.cmd == "lines-check":
@@ -385,7 +389,7 @@ def main(argv=None):
             print(("ok   " if not p else "NO   ") + r["line"][:70] + ("" if not p else "  <- " + "; ".join(p)))
         return print("%d lines, %d refused" % (len(kin.rows(x.file)), bad))
     if x.cmd == "answer":
-        return answer(x.held, x.base, x.adapter, x.out, x.bits)
+        return answer(x.held, x.base, x.adapter, x.out, x.bits, pack=x.pack)
     print(json.dumps(build(x.out) if x.cmd == "build" else check(x.held, x.answers), indent=1))
 
 

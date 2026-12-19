@@ -98,6 +98,12 @@ def to_python(T, program, scope):
     return "\n".join(out)
 
 
+def _inner_name(name):
+    # Env resolves program calls separately from values. Inputs have no leading
+    # underscore and cached steps have one, so give nested programs two.
+    return "__" + ident(name)
+
+
 def _py_def(T, tpl, name, scope, depth, frames):
     p = T.program(name, scope)
     key = (p["program"], p["scope"])
@@ -106,7 +112,7 @@ def _py_def(T, tpl, name, scope, depth, frames):
     pad = "    " * depth
     frame = {"takes": set(takes), "steps": {s["name"] for s in steps}}
     frames = frames + [frame]
-    lines = ["%sdef %s(%s):" % (pad, ident(name), ", ".join(ident(t) for t in takes)),
+    lines = ["%sdef %s(%s):" % (pad, _inner_name(name) if depth else ident(name), ", ".join(ident(t) for t in takes)),
              '%s    """%s (%s, set at %s)"""' % (pad, p["about"].replace('"', "'"), p["says"].replace('"', "'"), p["scope"])]
     # programs this one hands on or calls, written inside it so they see its names (Derpish's rule)
     inner = []
@@ -164,13 +170,13 @@ def _py_expr(T, tpl, s, scope, frames):
             parts.append(number(a))
         elif sl == "program":
             if T.program(a, scope):
-                parts.append(ident(a))
+                parts.append(_inner_name(a))
             else:   # a core word handed on by name, such as 'month of' to group
                 parts.append("(lambda x: %s)" % fill(tpl[a], ["x"]))
         else:
             parts.append(_py_ref(a, frames))
     if T.word(s["word"], scope)[0] == "program":
-        return "%s(%s)" % (ident(s["word"]), ", ".join(parts))
+        return "%s(%s)" % (_inner_name(s["word"]), ", ".join(parts))
     return fill(tpl[s["word"]], parts)
 
 

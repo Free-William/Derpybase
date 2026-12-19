@@ -1243,6 +1243,31 @@ def t45_compiled_names_stay_apart():
     ok(cp.number("01") == "1" and cp.number("-007") == "-7" and eval(cp.number("01")) == 1, "01 is written as 1")
 
 
+def t45_nested_program_names():
+    """A program and an input can share a name, both in a call and when passed to each."""
+    import compile as cp
+    table = lang.Language()
+
+    def add(name, take, steps):
+        key = name, "tables"
+        table.programs[key] = dict(program=name, scope="tables", takes=take, gives="result",
+                                   says=name + " {1}", about=name, source="C55")
+        table.steps[key] = [dict(program=name, scope="tables", step=str(i), name=n, word=w, args=a)
+                            for i, (n, w, a) in enumerate(steps, 1)]
+        return key
+
+    add("increment", "amount", [("result", "plus", "amount|1")])
+    for arg in ("expected", "increment"):
+        key = add("check increment", arg, [("actual", "increment", "2"), ("result", "is", arg + "|actual")])
+        fn = cp.load_python(table, *key)
+        for value in (3, 4):
+            ok(fn(value) is lang.run(table, *key, {arg: value}) is (value == 3),
+               "direct call keeps input %s = %s" % (arg, value))
+        key = add("raise amounts", arg, [("result", "each", arg + "|increment")])
+        ok(cp.load_python(table, *key)([2, 3]) == lang.run(table, *key, {arg: [2, 3]}) == [3, 4],
+           "each keeps input %s" % arg)
+
+
 def t46_empty_lists_hold_in_python():
     """B35 diaries (Codex on DERPY, 2026-12-19): first of an empty list raised IndexError in compiled Python on all
     2,792 full schedules, where Derpish holds. The same for last of, newest of and oldest of."""
@@ -1264,7 +1289,7 @@ if __name__ == "__main__":
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t46_empty_lists_hold_in_python, t40_derpish_as_bits):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t40_derpish_as_bits):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

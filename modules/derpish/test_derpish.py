@@ -1228,6 +1228,21 @@ def t44_high_shortcuts_for_hearth():
     ok(not bad, "the Python template for each says the same (%s)" % bad)
 
 
+def t45_compiled_names_stay_apart():
+    """C55 (Codex on DERPY, 2026-12-19): two step names that read alike in Python became one function, so compiled
+    code answered 22 or 24 where the interpreter said 23; and the number 01 was a SyntaxError in Python."""
+    import compile as cp
+    names = {n for (_p, _s), sts in lang.Language().steps.items() for st in sts for n in [st["name"]]}
+    names |= {"a b", "a-b", "A b", "a  b", "a_b", "1x", "n 1x", "class"}
+    ids = {}
+    for n in names:
+        ids.setdefault(cp.ident(n), set()).add(n)
+    clash = {i: ns for i, ns in ids.items() if len(ns) > 1}
+    ok(not clash and all(i.isidentifier() for i in ids), "every name gets its own Python name (%s)" % clash)
+    ok(cp.ident("member months") == "member_months", "a plain name still reads as itself")
+    ok(cp.number("01") == "1" and cp.number("-007") == "-7" and eval(cp.number("01")) == 1, "01 is written as 1")
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
@@ -1235,7 +1250,7 @@ if __name__ == "__main__":
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t40_derpish_as_bits):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t40_derpish_as_bits):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

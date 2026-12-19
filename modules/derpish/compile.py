@@ -23,6 +23,7 @@ anything else says why it has no SQL yet.
 import argparse
 import csv
 import datetime as dt
+import hashlib
 import inspect
 import keyword
 import os
@@ -48,10 +49,19 @@ def fill(template, parts):
 
 
 def ident(name):
+    """A Python name for a Derpish name, one to one. A plain name (lowercase words and digits, single spaces) reads as
+    itself with underscores; any other name gets a short hash after a double underscore, which no plain name has, so
+    two different names never become the same function (C55: 'a-b' and 'a b' were one, and the answer depended on
+    which came last)."""
     s = re.sub(r"[^0-9a-zA-Z]+", "_", name.strip()).strip("_").lower() or "x"
-    if s[0].isdigit():
-        s = "n_" + s
+    if name != s.replace("_", " ") or s[0].isdigit():
+        s = "%s__h%s" % ("n_" + s if s[0].isdigit() else s, hashlib.sha1(name.encode("utf-8")).hexdigest()[:8])
     return s + "_" if keyword.iskeyword(s) else s
+
+
+def number(a):
+    """A number as Python and SQL read it: '01' is 1 (C55: Python refuses a leading zero)."""
+    return str(int(a))
 
 
 def literal(row, key="", scope=""):
@@ -151,7 +161,7 @@ def _py_expr(T, tpl, s, scope, frames):
         elif k == "text":
             parts.append(repr(a[1:-1]))
         elif k == "number":
-            parts.append(a)
+            parts.append(number(a))
         elif sl == "program":
             if T.program(a, scope):
                 parts.append(ident(a))
@@ -233,7 +243,7 @@ def _sql_value(T, tpl, program, scope, name, row):
         elif k == "text":
             parts.append(_sql_lit(a[1:-1]))
         elif k == "number":
-            parts.append(a)
+            parts.append(number(a))
         else:
             parts.append(_sql_value(T, tpl, program, scope, a, row))
     return fill(tpl[s["word"]], parts)

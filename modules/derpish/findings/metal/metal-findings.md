@@ -54,7 +54,7 @@ The same trees also become Commodore 64 machine code: 12,000/12,000 rows agree, 
 Will: "let Derpish be naturally compatible with the basic primitives so it contains the foundations needed to
 finish the process while not forcing every language's specific way of handling those in."
 
-- `rows/primitives.csv` now has 32 primitives, each with what it does, the instructions it maps to on today's chips,
+- `rows/primitives.csv` now has 33 primitives, each with what it does, the instructions it maps to on today's chips,
   and its **held rule**: when it must say "can't work this out" instead of answering. New per-row primitives:
   mul, fits_mul, div, fits_div, max, cmp_lt, blank, day_year, day_month, day_quarter, day_week. New pile
   primitives, which are rows only for now: popcount, compress, sum, group_count, group_sum, sort_perm,
@@ -86,8 +86,8 @@ finish the process while not forcing every language's specific way of handling t
     ARM runners don't pass piles yet.
 - **Interpreter changes coming in PR 524**, from the Derpish thread's adoption of words proposed here: larger of,
   both, any of, out of and look up.
-  - Keep will drop held rows ("missing counts as no"), so the keep row's known formula must change from
-    every(k_p) to all.
+  - Keep drops held rows ("missing counts as no"). Done after PR 525 landed: the keep row's known is now all,
+    and the tally reads that row and skips held rows instead of holding the pile (count on time: 0 held of 400).
   - Date words will hold instead of raising, so bits.interpreter's AttributeError catch can go.
 - **PR 524's words on the chips:** larger of (max), both (AND), any of (OR) and out of (div). Zero wrong
   answers on all six targets. Look up waits on a gather pile runner.

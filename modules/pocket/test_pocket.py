@@ -1,0 +1,336 @@
+"""Checks for Derpy Pocket: the seal, the postbox, the PC's bridge and the rows. Every deliberate break in
+mutants.csv must make them fail.   python test_pocket.py [--no-mutants]
+The browser run against a real Derpy Home is e2e.mjs (node modules/pocket/e2e.mjs [--php])."""
+import csv
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import pocket as P  # noqa: E402
+
+
+class StubHome:
+    """Stands in for Derpy Home: records each call, answers like the real one (shapes from installer/derpy.py)."""
+
+    def __init__(self):
+        self.calls = []
+
+    def call(self, method, path, body=None, headers=None, raw=None):
+        self.calls.append((method, path, body, headers, raw))
+        if path == "/api/status":
+            return {"version": "t", "user": "sam", "plans": [{"name": "garden", "rows": [], "source": "x", "review": "big"}],
+                    "doctor": [["secret-ish", True]], "tools": ["a"], "agents": [{"app": "codex", "here": True, "exe": "C:/Users/sam/codex.exe", "install": "irm ..."}]}
+        if path.startswith("/api/door"):
+            return {"installed": True, "offer": {"stopped": bool(body and body.get("on")), "enabled": True}, "events": [{"path": "C:/x"}]}
+        return {"ok": True, "path": path, "body": body}
+
+
+class Rig:
+    """One PC (state + bridge), one postbox, one phone, all in a temp folder."""
+
+    def __init__(self, tmp):
+        self.box = P.Postbox(Path(tmp) / "pb.sqlite")
+        self.state = P.State(Path(tmp) / "state")
+        self.home = StubHome()
+        self.work = Path(tmp) / "work"
+        self.courier = Local(self.box)
+        echo = [sys.executable, "-c", "import sys; print('derpy', *sys.argv[1:])"]
+        self.bridge = P.Bridge(self.state, self.courier, self.home, derpy_argv=echo, work=self.work)
+        self.k = P.Keys(b"\x07" * 32)
+        self.pk = P.pin_key(self.k, "2468")
+        data = self.state.load()
+        data["devices"]["ph-1"] = {"name": "Test phone", "secret": P.b64u(self.k.secret), "pin_key": P.b64u(self.pk), "seq": 0}
+        self.state.save(data)
+        self.after = 0
+        self.seq = 1000
+
+    def send(self, verb, args=None, pin=None, seq=None, at=None, env=None):
+        self.seq += 1
+        s = self.seq if seq is None else seq
+        req = {"seq": s, "at": time.time() * 1000 if at is None else at, "verb": verb, "args": args or {}}
+        if pin is not None:
+            req["pin"] = P.pin_proof(P.pin_key(self.k, pin), s, verb)
+        self.box.put(self.k.to_box, json.dumps(env or P.seal(self.k, "p2b", req)).encode())
+        self.bridge.tick()
+        got = self.box.get([self.k.to_phone], self.after)
+        if not got:
+            return None
+        self.after = got[-1]["id"]
+        return P.open_seal(self.k, "b2p", got[-1]["e"])
+
+
+class Local:
+    """A courier straight to an in-process postbox (same calls as the HTTP one)."""
+
+    def __init__(self, box):
+        self.box = box
+
+    def put(self, mb, env):
+        return self.box.put(mb, json.dumps(env).encode())
+
+    def get(self, mbs, after=0, wait=0):
+        return self.box.get(mbs, after, 0)
+
+    def ack(self, mb, upto):
+        self.box.ack(mb, upto)
+
+
+class Seal(unittest.TestCase):
+    def test_round_trip_and_vectors(self):
+        v = P.vectors()
+        k = P.Keys(P.unb64u(v["secret"]))
+        self.assertEqual(P.open_seal(k, "p2b", v["envelope"]), v["plain"])
+        self.assertEqual(P.seal(k, "p2b", v["plain"], nonce=bytes(range(16))), v["envelope"])
+        self.assertEqual(v["to_box"], "e374d9312c4eda433b3dbe44418dfb6d")       # the phone's tests pin the same value
+
+    def test_tamper_direction_and_padding(self):
+        k = P.Keys(b"\x01" * 32)
+        env = P.seal(k, "p2b", {"verb": "glance"})
+        bad = dict(env, c=env["c"][:10] + ("A" if env["c"][10] != "A" else "B") + env["c"][11:])
+        self.assertRaises(ValueError, P.open_seal, k, "p2b", bad)
+        self.assertRaises(ValueError, P.open_seal, k, "b2p", env)               # no reflecting a request back
+        self.assertRaises(ValueError, P.open_seal, P.Keys(b"\x02" * 32), "p2b", env)
+        short = P.seal(k, "p2b", {"verb": "glance"})
+        longer = P.seal(k, "p2b", {"verb": "approve", "args": {"name": "garden"}})
+        self.assertEqual(len(short["c"]), len(longer["c"]))                     # the size doesn't tell the verb
+
+    def test_each_phone_has_its_own_mailboxes(self):
+        a, b = P.Keys(b"\x01" * 32), P.Keys(b"\x02" * 32)
+        self.assertNotEqual(a.to_box, b.to_box)
+        self.assertNotEqual(a.to_box, a.to_phone)
+
+
+class Postbox(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.box = P.Postbox(Path(self.tmp) / "pb.sqlite")
+        self.env = json.dumps(P.seal(P.Keys(b"\x01" * 32), "p2b", {"x": 1})).encode()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_refuses_what_isnt_an_envelope(self):
+        self.assertRaises(ValueError, self.box.put, "nothex" * 6, self.env)
+        self.assertRaises(ValueError, self.box.put, "a" * 32, b'{"file": "secret.csv"}')
+        self.assertRaises(OverflowError, self.box.put, "a" * 32, b" " * (P.L["envelope_bytes"] + 1))
+
+    def test_keeps_forgets_and_caps(self):
+        mb = "a" * 32
+        i = self.box.put(mb, self.env)
+        self.assertEqual([x["id"] for x in self.box.get([mb])], [i])
+        self.box.ack(mb, i)
+        self.assertEqual(self.box.get([mb]), [])
+        for _ in range(P.L["mailbox_items"] + 5):
+            self.box.put(mb, self.env)
+        self.assertEqual(len(self.box.get([mb])), P.L["mailbox_items"])
+        self.box.db.execute("update env set at = at - ?", (P.L["ttl_seconds"] + 1,))
+        self.assertEqual(self.box.get([mb]), [])                                 # a day old: gone
+
+    def test_seen_and_long_poll(self):
+        mb = "b" * 32
+        self.assertEqual(self.box.seen([mb]), {})
+        threading.Timer(0.3, lambda: self.box.put(mb, self.env)).start()
+        t = time.time()
+        got = self.box.get([mb], 0, 3)
+        self.assertTrue(got and time.time() - t < 2.5)
+        self.assertLess(self.box.seen([mb])[mb], 5)
+
+    def test_http_postbox(self):
+        srv = P.relay_server(self.box, "127.0.0.1", 0)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        c = P.Courier("http://127.0.0.1:%d" % srv.server_address[1])
+        c.opener = __import__("urllib.request").request.build_opener(__import__("urllib.request").request.ProxyHandler({}))
+        i = c.put("c" * 32, json.loads(self.env))
+        self.assertEqual(c.get(["c" * 32])[0]["id"], i)
+        srv.shutdown()
+
+
+class Bridge(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.r = Rig(self.tmp)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_glance_sends_only_the_picked_fields(self):
+        rep = self.r.send("glance")
+        self.assertTrue(rep["ok"])
+        self.assertNotIn("doctor", rep["data"])
+        self.assertNotIn("tools", rep["data"])
+        self.assertEqual(rep["data"]["agents"], [{"app": "codex", "here": True}])   # no paths, no install lines
+        self.assertNotIn("review", rep["data"]["plans"][0])
+
+    def test_replay_old_and_tampered_envelopes(self):
+        self.assertTrue(self.r.send("glance", seq=5000)["ok"])
+        self.assertIn("replay", self.r.send("glance", seq=5000)["error"])
+        self.assertIn("replay", self.r.send("glance", seq=4000)["error"])
+        self.assertIn("too old", self.r.send("glance", seq=6000, at=time.time() * 1000 - 3600e3)["error"])
+        env = P.seal(self.r.k, "p2b", {"seq": 7000, "at": time.time() * 1000, "verb": "stop"})
+        env["c"] = env["c"][:10] + ("A" if env["c"][10] != "A" else "B") + env["c"][11:]   # not the last char: its low bits are padding
+        self.assertIsNone(self.r.send("x", env=env))                             # not ours: no answer at all
+        self.assertEqual(self.r.home.calls, [("GET", "/api/status", None, None, None)])
+
+    def test_a_bit_flipped_request_is_refused(self):
+        # The keystream is XORed in, so without the tag a meddler who guesses the plaintext could turn
+        # "door" (look) into "stop" (brake) by flipping bits. The tag must refuse it.
+        req = {"seq": 9000, "at": time.time() * 1000, "verb": "door", "args": {}}
+        env = P.seal(self.r.k, "p2b", req)
+        plain = P.pad(json.dumps(req, separators=(",", ":")).encode())
+        at = plain.index(b'"door"') + 1
+        c = bytearray(P.unb64u(env["c"]))
+        for i, (a, b) in enumerate(zip(b"door", b"stop")):
+            c[at + i] ^= a ^ b
+        env["c"] = P.b64u(bytes(c))
+        self.assertIsNone(self.r.send("x", env=env))
+        self.assertEqual(self.r.home.calls, [])
+
+    def test_tiers_from_rows(self):
+        self.assertIn("command", self.r.send("run")["error"])
+        self.assertIn("doesn't know", self.r.send("format-disk")["error"])
+        self.assertIn("PIN", self.r.send("approve", {"name": "garden", "approvals": [{"target": "garden.a"}]})["error"])
+        rep = self.r.send("approve", {"name": "garden", "approvals": [{"target": "garden.a"}], "load": True, "extra": "x"}, pin="2468")
+        self.assertTrue(rep["ok"], rep)
+        self.assertEqual(self.r.home.calls[-1][:3], ("POST", "/api/approve", {"name": "garden", "approvals": [{"target": "garden.a"}], "load": True}))
+
+    def test_wrong_pins_lock_to_look_only_but_stop_still_works(self):
+        for i in range(P.L["pin_tries"]):
+            rep = self.r.send("approve", {"name": "garden", "approvals": []}, pin="0000")
+            self.assertFalse(rep["ok"])
+        self.assertTrue(rep["locked"])
+        self.assertIn("locked", self.r.send("approve", {"name": "g", "approvals": []}, pin="2468")["error"])
+        self.assertIn("locked", self.r.send("note", {"text": "hi"})["error"])
+        self.assertTrue(self.r.send("glance")["ok"])
+        stop = self.r.send("stop")
+        self.assertTrue(stop["ok"])
+        self.assertEqual(self.r.home.calls[-1][:3], ("POST", "/api/door/stop", {"on": True}))
+        self.assertNotIn("events", stop["data"])                                 # door paths stay on the PC
+
+    def test_right_pin_resets_misses(self):
+        self.r.send("wake", {"app": "codex", "on": "on"}, pin="0000")
+        self.assertEqual(self.r.send("wake", {"app": "codex", "on": "on"}, pin="2468")["pin_tries_left"], P.L["pin_tries"])
+
+    def test_derpy_verbs_fill_argv_slots_never_a_shell(self):
+        rep = self.r.send("wake", {"app": "codex", "on": "yes please"}, pin="2468")
+        self.assertEqual(rep["data"]["lines"], ["derpy agents --wake off codex"])
+        self.assertIn("agent app", self.r.send("wake", {"app": "codex; rm -rf ~", "on": "on"}, pin="2468")["error"])
+        rep = self.r.send("say", {"text": "hello $(whoami) & bye"})
+        self.assertEqual(rep["data"]["lines"], ["derpy say hello $(whoami) & bye --from pocket"])
+
+    def test_note_and_file(self):
+        rep = self.r.send("note", {"text": "water plot B"})
+        self.assertTrue((self.r.work / rep["data"]["saved"]).read_text().endswith("water plot B\n"))
+        big = P.b64u(b"x" * (P.L["file_bytes"] + 1))
+        self.assertIn("KB", self.r.send("send-file", {"name": "a.csv", "data": big})["error"])
+        self.assertTrue(self.r.send("send-file", {"name": "a b.csv", "data": P.b64u(b"a,b\n1,2\n")})["ok"])
+        self.assertEqual(self.r.home.calls[-1][3]["X-Filename"], "a%20b.csv")
+
+    def test_revoked_phone_is_not_heard(self):
+        data = self.r.state.load()
+        data["devices"]["ph-1"]["revoked"] = True
+        self.r.state.save(data)
+        self.assertIsNone(self.r.send("glance"))
+
+    def test_lock_me_and_events_log(self):
+        self.assertTrue(self.r.send("lock-me")["data"]["locked"])
+        self.r.send("note", {"text": "private words"})
+        log = (self.r.state.d / "events.csv").read_text()
+        self.assertIn("lock-me,brake,done", log)
+        self.assertIn("note,do,refused", log)
+        self.assertNotIn("private words", log)
+
+    def test_replies_fit_one_envelope(self):
+        big = {"lines": ["x" * 300] * 1000, "text": "y" * 200000}
+        self.assertLessEqual(len(json.dumps(P.trim(big, P.L["reply_bytes"]))), P.L["reply_bytes"])
+
+
+class Pairing(unittest.TestCase):
+    def test_pair_needs_the_pcs_yes(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            for answer, want in (("n", None), ("y", "ph-")):
+                box = P.Postbox(Path(tmp) / ("pb-%s.sqlite" % answer))
+                st = P.State(Path(tmp) / ("st-%s" % answer))
+                c = Local(box)
+                asked = []
+
+                def out(s):
+                    if s.startswith("PAIR-LINK"):
+                        info = json.loads(P.unb64u(s.split("#pair=")[1]))
+                        k = P.Keys(P.unb64u(info["s"]))
+                        hello = P.seal(k, "p2b", {"seq": 1, "at": time.time() * 1000, "verb": "hello", "args": {"name": "Pixel", "pin_key": P.b64u(b"k" * 32)}})
+                        asked.append(P.confirm_code(k, hello))
+                        c.put(k.to_box, hello)
+                dev = P.pair(st, c, "http://pb", "https://app", "PC", confirm=lambda q: (asked.append(q), answer)[1], wait_s=2, out=out, page=False)
+                self.assertIn(asked[0][:3] + " " + asked[0][3:], asked[1])       # the PC shows the phone's code
+                if want:
+                    self.assertTrue(dev.startswith(want))
+                    self.assertEqual(st.load()["devices"][dev]["name"], "Pixel")
+                else:
+                    self.assertIsNone(dev)
+                    self.assertEqual(st.load()["devices"], {})
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+class Rows(unittest.TestCase):
+    def test_every_verb_has_a_tier_and_a_way(self):
+        tiers = {r["tier"] for r in P.rows("tiers.csv")}
+        screens = {r["screen"] for r in P.rows("screens.csv")}
+        for v in P.rows("verbs.csv"):
+            self.assertIn(v["tier"], tiers, v["verb"])
+            if v["tier"] != "never":
+                self.assertIn(v["kind"], ("home", "derpy", "pocket"), v["verb"])
+                self.assertIn(v["screen"], screens, v["verb"])
+            else:
+                self.assertEqual(v["kind"], "", "a never-verb must have no way to run: " + v["verb"])
+            self.assertTrue(v["meaning"])
+
+    def test_phone_app_rows_are_fresh(self):
+        got = (HERE / "app" / "rows.js").read_text("utf-8")
+        want = "window.POCKET_ROWS = %s;\n" % json.dumps(P.baked(), indent=1, ensure_ascii=False)
+        self.assertTrue(got.endswith(want), "app/rows.js is stale: run python pocket.py bake")
+
+
+def mutants():
+    caught = missed = 0
+    for m in csv.DictReader(open(HERE / "mutants.csv", newline="", encoding="utf-8")):
+        tmp = Path(tempfile.mkdtemp(prefix="pocket-mut-"))
+        try:
+            for name in ("rows", "app"):
+                shutil.copytree(HERE / name, tmp / name)
+            for name in ("pocket.py", "test_pocket.py"):
+                shutil.copy(HERE / name, tmp)
+            src = (HERE / m["file"]).read_text(encoding="utf-8")
+            if src.count(m["find"]) != 1:
+                print("%s: find text found %d times" % (m["id"], src.count(m["find"])))
+                missed += 1
+                continue
+            (tmp / m["file"]).write_text(src.replace(m["find"], m["replace"]), encoding="utf-8")
+            r = subprocess.run([sys.executable, str(tmp / "test_pocket.py"), "--no-mutants"], capture_output=True, text=True, timeout=300)
+            ok = r.returncode != 0
+            caught += ok
+            missed += not ok
+            print("%s: %s - %s" % (m["id"], "caught" if ok else "MISSED", m["what_breaks"]))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    print("%d/%d deliberate breaks caught" % (caught, caught + missed))
+    return missed == 0
+
+
+if __name__ == "__main__":
+    no_mut = "--no-mutants" in sys.argv
+    sys.argv = [a for a in sys.argv if a != "--no-mutants"]
+    res = unittest.main(exit=False, verbosity=1).result
+    if not res.wasSuccessful():
+        sys.exit(1)
+    if not no_mut and not mutants():
+        sys.exit(1)

@@ -1,0 +1,191 @@
+{
+ "_about": "Invented data for the demo PC. Nothing here is real: names, files and messages are made up to show what the phone does.",
+ "box": "Demo PC (invented)",
+ "status": {
+  "version": "demo",
+  "user": "sam",
+  "store": true,
+  "first_run": false,
+  "badges": [
+   "explorer",
+   "first-load",
+   "night-owl"
+  ],
+  "studio": {
+   "available": true,
+   "built": true
+  },
+  "agents": [
+   {
+    "app": "claude",
+    "here": true,
+    "wakes": true,
+    "signed_in": true
+   },
+   {
+    "app": "codex",
+    "here": true,
+    "wakes": true,
+    "signed_in": true
+   },
+   {
+    "app": "antigravity",
+    "here": true,
+    "wakes": false,
+    "signed_in": true
+   },
+   {
+    "app": "ollama",
+    "here": true,
+    "wakes": false,
+    "signed_in": null,
+    "tool": true
+   }
+  ],
+  "exports": [
+   {
+    "name": "xlsx-20261215-2140",
+    "format": "xlsx",
+    "rows": 1284,
+    "files": [
+     "store.xlsx",
+     "receipt.json"
+    ]
+   },
+   {
+    "name": "csv-20261214-0910",
+    "format": "csv",
+    "rows": 1270,
+    "files": [
+     "members.csv",
+     "visits.csv",
+     "receipt.json"
+    ]
+   }
+  ],
+  "plans": [
+   {
+    "name": "garden-club-members.csv",
+    "source": "drop-files-here/garden-club-members.csv",
+    "rows": [
+     {
+      "stream": "members",
+      "column": "member_id",
+      "attr": "member_id",
+      "type": "text",
+      "role": "key",
+      "meaning": "Club member number, printed on the card",
+      "status": "approved",
+      "origin": "inferred",
+      "blanks": 0
+     },
+     {
+      "stream": "members",
+      "column": "joined",
+      "attr": "joined_on",
+      "type": "date",
+      "role": "valid_from",
+      "meaning": "Date they first paid dues",
+      "status": "proposed",
+      "origin": "inferred",
+      "blanks": 2
+     },
+     {
+      "stream": "members",
+      "column": "plot",
+      "attr": "plot",
+      "type": "code",
+      "role": "value",
+      "meaning": "Allotment plot letter (A-H)",
+      "status": "proposed",
+      "origin": "inferred",
+      "allowed": "A|B|C|D|E|F|G|H",
+      "blanks": 5
+     },
+     {
+      "stream": "members",
+      "column": "dues_paid",
+      "attr": "dues_paid",
+      "type": "number",
+      "role": "value",
+      "meaning": "Dues paid this season, in dollars",
+      "status": "proposed",
+      "origin": "inferred",
+      "blanks": 0
+     },
+     {
+      "stream": "members",
+      "column": "notes",
+      "attr": "notes",
+      "type": "text",
+      "role": "skip",
+      "meaning": "Free text; not loaded",
+      "status": "proposed",
+      "origin": "inferred",
+      "blanks": 31
+     }
+    ]
+   },
+   {
+    "name": "seed-swap-2026.xlsx",
+    "source": "drop-files-here/seed-swap-2026.xlsx",
+    "rows": [
+     {
+      "stream": "swaps",
+      "column": "packet",
+      "attr": "packet",
+      "type": "text",
+      "role": "key",
+      "meaning": "Seed packet label",
+      "status": "approved",
+      "origin": "inferred",
+      "blanks": 0
+     },
+     {
+      "stream": "swaps",
+      "column": "variety",
+      "attr": "variety",
+      "type": "text",
+      "role": "value",
+      "meaning": "Plant variety as written on the packet",
+      "status": "approved",
+      "origin": "inferred",
+      "blanks": 1
+     }
+    ]
+   }
+  ]
+ },
+ "door": {
+  "installed": true,
+  "offer": {
+   "profile": "personal",
+   "enabled": true,
+   "stopped": false,
+   "targets": [
+    "C:\\Users\\sam\\DerpyDoorTest"
+   ],
+   "live_passes": [
+    {
+     "pass": "p-7f3a",
+     "agent": "codex",
+     "target": "C:\\Users\\sam\\DerpyDoorTest",
+     "expires": "2026-12-16T07:20:00Z"
+    }
+   ]
+  }
+ },
+ "inbox": [
+  "12-16 05:58  Hearth on demo-pc: Good morning! Two plans are waiting for you, both small.",
+  "12-16 06:03  codex on demo-pc: Sorted 6 of 10 test files through the little door; 4 left, pass ends in 38 min.",
+  "12-16 06:10  Workshop on demo-pc: Tested the seed-swap import: 2 columns, 0 surprises.",
+  "12-16 06:21  Lantern on demo-pc: Garden-club 'joined' has 2 blanks. I'd call them 'not recorded', not 'today'."
+ ],
+ "job": [
+  "▶ approve members.joined",
+  "  read mapping.csv (5 columns)",
+  "  ✓ approved by sam (via derpy)",
+  "▶ load the approved columns through the kernel's gate",
+  "  ✓ 212 rows admitted, 0 held"
+ ]
+}

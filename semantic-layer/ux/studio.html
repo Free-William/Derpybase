@@ -11681,7 +11681,15 @@ document.addEventListener('keydown', e => {
     if (DS.open){ closePop(true); return; }
     if (DS.about){ toggleAbout(false); const b = document.querySelector('[data-dslabout]'); b && b.focus(); return; }
     const rp = document.getElementById('rpop'); if (rp && rp.classList.contains('on')) return;
-    if (DS.clear()) e.preventDefault();
+    // keep the keyboard where it was: the same tile's chart (or the same cell) once the tiles redraw
+    const tile = t.closest && t.closest('#tiles .tile'), ti = tile ? tile.dataset.ti : null, wasSvg = !!(t.matches && t.matches('svg.dv-svg'));
+    const cfd = t.dataset && t.dataset.cfd, cfv = t.dataset && t.dataset.cfv;
+    if (DS.clear()){
+      e.preventDefault();
+      const el = ti != null && document.querySelector(`#tiles .tile[data-ti="${ti}"]`);
+      const back = el && ((wasSvg && el.querySelector('svg.dv-svg')) || (cfd && el.querySelector(`[data-cfd="${CSS.escape(cfd)}"][data-cfv="${CSS.escape(cfv || '')}"]`)) || el.querySelector('svg.dv-svg,[tabindex],button'));
+      back && back.focus();
+    }
     return;
   }
   // Enter or Space on a focused mark or cell picks it (ctrl or cmd adds); a chart's focused mark comes from its arrow keys

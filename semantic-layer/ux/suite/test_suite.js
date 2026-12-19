@@ -45,6 +45,12 @@ async function drag(p, from, to) {
   // dataset chooser by key, every fitting view arrives with it
   await p.click('#view', { position: { x: 5, y: 5 } }); await p.keyboard.press('Escape'); await p.keyboard.press('d'); await p.waitForTimeout(200);
   ok(await p.locator('#chooser:not([hidden]) .dscard').count() >= 5, 'D opens the chooser with every dataset');
+  // the chooser is modal: Shift+Tab can't reach the page behind it, and Escape gives focus back to where it was
+  await p.focus('#chooser-close'); await p.keyboard.press('Shift+Tab'); await p.keyboard.press('Shift+Tab');
+  ok(await p.evaluate(() => { const a = document.activeElement; return !a || a === document.body || !!a.closest('#chooser'); }), 'Shift+Tab stays out of the page behind the open chooser');
+  await p.keyboard.press('Escape'); await p.focus('#tabs button[data-t="views"]'); await p.keyboard.press('d'); await p.waitForTimeout(200); await p.keyboard.press('Escape');
+  ok(await p.evaluate(() => document.getElementById('chooser').hidden && document.activeElement && document.activeElement.matches('#tabs button[data-t="views"]') && !document.querySelector('body > [inert]')), 'Escape closes the chooser, returns focus to the control it came from, and wakes the page');
+  await p.keyboard.press('d'); await p.waitForTimeout(200);
   await p.locator('.dscard', { hasText: 'World health' }).click(); await p.waitForTimeout(300);
   ok(await p.evaluate(() => SUITE_APP.st.ds === 'world' && SUITE_APP.st.viz === 'bubble'), 'picking a dataset opens its best view');
   ok(await p.locator('.vcard').count() >= 7, 'the Views tab lists every fitting view for it');

@@ -1737,7 +1737,13 @@ def t56_acts_open_into_plain():
        "a wait that runs out is held, not guessed")
     chain = O["then"](None, w, O["hand_to"](None, "Ana", "publish"))
     ok(chain[1]["after"] == "the check", "then writes the order into the second act: publish carries after: the check")
-    high = {r["word"] for r in lang.phrasings(t)} | set(lang.tiers(t))
+    ok(O["together"](None, "a", "b") == {"act": "together", "what": ["a", "b"]}, "together holds both acts, done when both are")
+    for said, word in [("the different claims", "without repeats"), ("count it again since I misread the dice", "because"),
+                       ("ask Priya, then publish", "then"), ("sort the boxes and count the cans at the same time", "together")]:
+        got = [w for w, _, _ in lang.meet(t, said)]
+        ok(got == [word], "round 3: '%s' meets %s (%s)" % (said, word, got))
+    ok("without repeats" in lang.Language().words and "once" not in lang.Language().words,
+       "once is renamed without repeats: readers took once as one time and lost the dedupe (round 3, 3 of 3)")
     ok(not [h for h in lang.tiers(t) if h not in lang.opens(t) and h not in ("share out", "divide each", "add up each")],
        "every High word opens into plain steps, apart from the three core still can't say (%s)"
        % [h for h in lang.tiers(t) if h not in lang.opens(t)])

@@ -13,7 +13,7 @@ day of month,python,"day_of_month({1}, {2})",,
 each,python,[{2}(x) for x in {1}],,
 keep,python,[x for x in {1} if {2}(x)],,
 put together,python,held_last(list(dict.fromkeys(x for xs in {1} for x in xs))),,
-once,python,held_last(list(dict.fromkeys({1}))),,Python: holds sort after every value
+without repeats,python,held_last(list(dict.fromkeys({1}))),,Python: holds sort after every value
 count,python,len({1}),,
 group,python,"groups_by({1}, {2})",,
 count each,python,"{k: len(v) for k, v in {1}.items()}",,
@@ -121,3 +121,4 @@ by,python,"dict({1}, by={2})",,
 because,python,"dict({1}, why={2})",,
 until,python,"dict(act='until', when={1}, what={2})",,
 came in time,python,"came_in_time({1}, {2})",,
+together,python,"dict(act='together', what=[{1}, {2}])",,

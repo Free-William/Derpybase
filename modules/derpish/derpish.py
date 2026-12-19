@@ -484,6 +484,7 @@ OPS = {
     "then": lambda r, a, b: then_(a, b),
     "by": lambda r, act, t: dict(act, by=t),
     "because": lambda r, act, why: dict(act, why=why),
+    "together": lambda r, a, b: {"act": "together", "what": [a, b]},
     "until": lambda r, when, what: {"act": "until", "when": when, "what": what},
     "came_in_time": lambda r, w, d: came_in_time(w, d),
     "every": lambda r, when, what: {"act": "every", "when": when, "what": what},

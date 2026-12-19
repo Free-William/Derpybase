@@ -83,7 +83,7 @@ It takes *line* and gives *answer*.
 1. *parts* is the days and amount of *line*.
 2. *amount* is the "amount" of *parts*.
 3. *days per month* is the "days per month" of *parts*.
-4. *shared* is *amount* cents shared out across *days per month* by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again.
+4. *shared* is *amount* whole units (cents, boxes, hours...) shared out across *days per month* by their sizes: each gets its whole units, rounding down, then each unit left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again.
 5. *to* is the "to" of *parts*.
 6. *from* is the "from" of *parts*.
 7. *backwards* is whether *to* is before *from*.
@@ -1007,7 +1007,7 @@ It takes *line* and gives *answer*.
     1. *parts* is the days and amount of *line*.
     2. *amount* is the "amount" of *parts*.
     3. *days per month* is the "days per month" of *parts*.
-    4. *shared* is *amount* cents shared out across *days per month* by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again.
+    4. *shared* is *amount* whole units (cents, boxes, hours...) shared out across *days per month* by their sizes: each gets its whole units, rounding down, then each unit left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again.
     5. *to* is the "to" of *parts*.
     6. *from* is the "from" of *parts*.
     7. *backwards* is whether *to* is before *from*.
@@ -1055,7 +1055,7 @@ It takes *line* and gives *answer*.
     1. *parts* is the days and amount of *line*.
     2. *amount* is the "amount" of *parts*.
     3. *days per month* is the "days per month" of *parts*.
-    4. *shared* is *amount* cents shared out across *days per month* by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again.
+    4. *shared* is *amount* whole units (cents, boxes, hours...) shared out across *days per month* by their sizes: each gets its whole units, rounding down, then each unit left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again.
     5. *to* is the "to" of *parts*.
     6. *from* is the "from" of *parts*.
     7. *backwards* is whether *to* is before *from*.
@@ -1103,7 +1103,7 @@ It takes *line* and gives *answer*.
     1. *parts* is the days and amount of *line*.
     2. *amount* is the "amount" of *parts*.
     3. *days per month* is the "days per month" of *parts*.
-    4. *shared* is *amount* cents shared out across *days per month* by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again.
+    4. *shared* is *amount* whole units (cents, boxes, hours...) shared out across *days per month* by their sizes: each gets its whole units, rounding down, then each unit left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again.
     5. *to* is the "to" of *parts*.
     6. *from* is the "from" of *parts*.
     7. *backwards* is whether *to* is before *from*.
@@ -1151,7 +1151,7 @@ It takes *line* and gives *answer*.
     1. *parts* is the days and amount of *line*.
     2. *amount* is the "amount" of *parts*.
     3. *days per month* is the "days per month" of *parts*.
-    4. *shared* is *amount* cents shared out across *days per month* by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again.
+    4. *shared* is *amount* whole units (cents, boxes, hours...) shared out across *days per month* by their sizes: each gets its whole units, rounding down, then each unit left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again.
     5. *to* is the "to" of *parts*.
     6. *from* is the "from" of *parts*.
     7. *backwards* is whether *to* is before *from*.
@@ -1199,7 +1199,7 @@ It takes *line* and gives *answer*.
     1. *parts* is the days and amount of *line*.
     2. *amount* is the "amount" of *parts*.
     3. *days per month* is the "days per month" of *parts*.
-    4. *shared* is *amount* cents shared out across *days per month* by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again.
+    4. *shared* is *amount* whole units (cents, boxes, hours...) shared out across *days per month* by their sizes: each gets its whole units, rounding down, then each unit left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again.
     5. *to* is the "to" of *parts*.
     6. *from* is the "from" of *parts*.
     7. *backwards* is whether *to* is before *from*.
@@ -1247,7 +1247,7 @@ It takes *line* and gives *answer*.
     1. *parts* is the days and amount of *line*.
     2. *amount* is the "amount" of *parts*.
     3. *days per month* is the "days per month" of *parts*.
-    4. *shared* is *amount* cents shared out across *days per month* by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again.
+    4. *shared* is *amount* whole units (cents, boxes, hours...) shared out across *days per month* by their sizes: each gets its whole units, rounding down, then each unit left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again.
     5. *to* is the "to" of *parts*.
     6. *from* is the "from" of *parts*.
     7. *backwards* is whether *to* is before *from*.
@@ -1295,7 +1295,7 @@ It takes *line* and gives *answer*.
     1. *parts* is the days and amount of *line*.
     2. *amount* is the "amount" of *parts*.
     3. *days per month* is the "days per month" of *parts*.
-    4. *shared* is *amount* cents shared out across *days per month* by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again.
+    4. *shared* is *amount* whole units (cents, boxes, hours...) shared out across *days per month* by their sizes: each gets its whole units, rounding down, then each unit left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again.
     5. *to* is the "to" of *parts*.
     6. *from* is the "from" of *parts*.
     7. *backwards* is whether *to* is before *from*.
@@ -1343,7 +1343,7 @@ It takes *line* and gives *answer*.
     1. *parts* is the days and amount of *line*.
     2. *amount* is the "amount" of *parts*.
     3. *days per month* is the "days per month" of *parts*.
-    4. *shared* is *amount* cents shared out across *days per month* by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again.
+    4. *shared* is *amount* whole units (cents, boxes, hours...) shared out across *days per month* by their sizes: each gets its whole units, rounding down, then each unit left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again.
     5. *to* is the "to" of *parts*.
     6. *from* is the "from" of *parts*.
     7. *backwards* is whether *to* is before *from*.
@@ -1391,7 +1391,7 @@ It takes *line* and gives *answer*.
     1. *parts* is the days and amount of *line*.
     2. *amount* is the "amount" of *parts*.
     3. *days per month* is the "days per month" of *parts*.
-    4. *shared* is *amount* cents shared out across *days per month* by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again.
+    4. *shared* is *amount* whole units (cents, boxes, hours...) shared out across *days per month* by their sizes: each gets its whole units, rounding down, then each unit left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again.
     5. *to* is the "to" of *parts*.
     6. *from* is the "from" of *parts*.
     7. *backwards* is whether *to* is before *from*.
@@ -2164,7 +2164,7 @@ It takes *visits* and gives *answer*.
 1. *back* is those of *visits* for which *came back*.
 2. *by ambulance* is those of *back* for which *came by ambulance*.
 3. *people* is *person of* for each of *by ambulance*.
-4. *each person* is *people*, each one only once, earliest first.
+4. *each person* is *people* with each thing kept just one time, earliest first.
 5. *answer* is how many there are in *each person*.
 
 **The words it uses, as they are here:**
@@ -2405,7 +2405,7 @@ It takes *line* and gives *answer*.
     1. *parts* is the days and amount of *line*.
     2. *amount* is the "amount" of *parts*.
     3. *days per month* is the "days per month" of *parts*.
-    4. *shared* is *amount* cents shared out across *days per month* by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again.
+    4. *shared* is *amount* whole units (cents, boxes, hours...) shared out across *days per month* by their sizes: each gets its whole units, rounding down, then each unit left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again.
     5. *to* is the "to" of *parts*.
     6. *from* is the "from" of *parts*.
     7. *backwards* is whether *to* is before *from*.

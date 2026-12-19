@@ -1,0 +1,5 @@
+prefix,source,parent,says
+fork,modules/forks/rows/log.csv,fork-option,"fork:<decision>/<option>: an option of a decision in the forks log; its parent is the decision, and the decision's other options show beside it."
+terrain,modules/terrain/rows/nodes.csv,terrain-node,"terrain:<node>: a node of a terrain tree; its parent is the node's parent, up to the tree."
+ci,,path,"ci:<workflow>/<job>: a CI job; parents are the path's folders."
+task,,path,"task:<kind>/<what>: a kind of work handed to a model; parents are the path's folders."

@@ -1,0 +1,31 @@
+at,branch,cause,family,model,run,independent,source,says,evidence,by
+2026-12-04,fork:beast-bus-path/rclone,blocked,anthropic,claude,beast-bus-path:try,yes,,"Works on the Linux sandbox, but rclone isn't installed on BEAST.",modules/forks/rows/log.csv fork:beast-bus-path/rclone,claude/dead-ends
+2026-12-06,fork:phone-approvals/tailnet,refused,human,will,phone-approvals:card,yes,,"Declined on the decision card.",modules/forks/rows/log.csv fork:phone-approvals/tailnet,claude/dead-ends
+2026-12-08,fork:forks-history/accept,wrong-answer,openai,codex,forks-review-1,yes,,"Codex showed that checking today's state lets late work erase the very flags root cause needs.",modules/forks/rows/log.csv fork:forks-history/accept,claude/dead-ends
+2026-12-08,fork:forks-history/snapshot,wrong-answer,openai,codex,forks-review-2,yes,,"Folding by time let same-time and backdated rows rewrite the past (Codex, second review).",modules/forks/rows/log.csv fork:forks-history/snapshot,claude/dead-ends
+2026-12-08,fork:forks-pick-trust/author,wrong-answer,openai,codex,forks-review-2,yes,,"Any agent can type by=will: the field is a claim, not proof.",modules/forks/rows/log.csv fork:forks-pick-trust/author,claude/dead-ends
+2026-12-12,fork:dbt-writeback/own-file,test-fail,tool,dbt 1.12.8,dbt-parse,yes,,"dbt refuses a second schema.yml entry for the same resource.",modules/forks/rows/log.csv fork:dbt-writeback/own-file,claude/dead-ends
+2026-12-12,fork:dbt-writeback/rewrite,test-fail,anthropic,claude,dbt-roundtrip-diff,yes,,"PyYAML load and dump loses every comment and the team's flow style: the diff is the whole file.",modules/forks/rows/log.csv fork:dbt-writeback/rewrite,claude/dead-ends
+2026-12-12,fork:glass-strength/subtle-74,wrong-answer,anthropic,claude,glass-screens,yes,,"74% opaque panels read as plain white at full screen.",modules/forks/rows/log.csv fork:glass-strength/subtle-74,claude/dead-ends
+2026-12-12,fork:rights-columns/always-strict,wrong-answer,anthropic,claude,rights-tests,yes,,"Care managers lose diagnoses they need: the everyone-hide default beats their show.",modules/forks/rows/log.csv fork:rights-columns/always-strict,claude/dead-ends
+2026-12-12,terrain:g.2,harness,anthropic,claude-sonnet,g.2,yes,,"The gate's sound check listens to bar 1 only, so a correct solo of kick and bass read SILENT.",modules/terrain/rows/finds.csv g.2,claude/dead-ends
+2026-12-12,terrain:g.2.2,harness,anthropic,claude-sonnet,g.2.2,yes,,"The bar-1 sound check cried SILENT again for a correct answer.",modules/terrain/rows/finds.csv g.2.2,claude/dead-ends
+2026-12-12,terrain:s.1,harness,anthropic,claude-sonnet,s.1,yes,,"Our driver was wrong twice (left out option rows; clicked the legend behind the popup); the page was right.",modules/terrain/rows/finds.csv s.1,claude/dead-ends
+2026-12-12,terrain:s.4,gap,anthropic,claude-sonnet,s.4,yes,,"No way out to a slide, image or PDF from the dashboard: under the parity floor.",modules/terrain/rows/finds.csv s.4,claude/dead-ends
+2026-12-12,terrain:s.4.1,gap,anthropic,claude-sonnet,s.4.1,yes,,"No print either, and the Tools drawer covers the right-hand tiles while open.",modules/terrain/rows/finds.csv s.4.1,claude/dead-ends
+2026-12-12,terrain:s.7,gap,anthropic,claude-sonnet,s.7,yes,,"No story or present mode; Replay showed nothing a presenter could see.",modules/terrain/rows/finds.csv s.7,claude/dead-ends
+2026-12-12,terrain:s.7.1,gap,anthropic,claude-sonnet,s.7.1,yes,,"No way to make one chart big.",modules/terrain/rows/finds.csv s.7.1,claude/dead-ends
+2026-12-12,terrain:s.11,gap,anthropic,claude-sonnet,s.11,yes,,"No way to pin one number to the corner.",modules/terrain/rows/finds.csv s.11,claude/dead-ends
+2026-12-12,terrain:s.3.3,gap,anthropic,claude-sonnet,s.3.3,yes,,"No way to move a tile: under the parity floor.",modules/terrain/rows/finds.csv s.3.3,claude/dead-ends
+2026-12-12,terrain:s.3.3,gap,google,antigravity,s.3.3:forecast,yes,,"Antigravity's blind forecast, written before the walk, named the same problem.",modules/terrain/rows/branch_reviews.csv s.3.3,claude/dead-ends
+2026-12-12,terrain:s.3.7,gap,anthropic,claude-sonnet,s.3.7,yes,,"No chart mark to follow-up ticket.",modules/terrain/rows/finds.csv s.3.7,claude/dead-ends
+2026-12-12,terrain:s.3.7,gap,google,antigravity,s.3.7:forecast,yes,,"Antigravity's blind forecast matched, and the same crossing came again in its own B-T2 file.",modules/terrain/rows/branch_reviews.csv s.3.7,claude/dead-ends
+2026-12-12,terrain:s.1.6,gap,anthropic,claude-sonnet,s.1.6,yes,,"No share or send of any kind; Ctrl+S saves only in this browser.",modules/terrain/rows/finds.csv s.1.6,claude/dead-ends
+2026-12-15,ci:dash/cross-filter-test,flaky,openai,codex,beast-98of99,yes,,"Codex on BEAST stuck at 98 of 99: a donut cross-filter test race.",memory: feed-dont-block sweep 12-15,claude/dead-ends
+2026-12-15,ci:dash/cross-filter-test,flaky,anthropic,claude,cloud-1in8,yes,,"The cloud reproduced the same race about one run in eight.",memory: feed-dont-block sweep 12-15,claude/dead-ends
+2026-12-14,ci:installer/macos,blocked,tool,github-actions,many-branches-12-14,yes,,"macOS installer jobs cancelled for lack of a runner on many branches: not a code failure.",memory: process-log 12-14,claude/dead-ends
+2026-12-18,ci:installer/windows,blocked,tool,github-actions,pr510-run1,yes,,"A codeload network handshake timed out; the diff didn't touch the installer.",pr:510,claude/dead-ends
+2026-12-18,ci:installer/windows,revived,tool,github-actions,pr510-run2,yes,,"Passed on the next run.",pr:510,claude/dead-ends
+2026-12-18,ci:forks/gate,timeout,tool,github-actions,pr510-forks,yes,,"The gate refolded the whole log for every row (quadratic): the suite and mutation run timed out.",pr:510,claude/dead-ends
+2026-12-19,ci:forks/gate,revived,tool,github-actions,pr510-forks-fix,yes,,"Incremental fold: 12 s to 1.6 s, mutation run 15 min to 2.5 min, 76 of 76 mutants caught.",commit:c41c2c9,claude/dead-ends
+2026-12-19,task:team-round,safety-stop,anthropic,claude,team-round-12-19,yes,,"A team-task round on Claude was stopped by a safety flag; noted and parked under P56.",modules/handover/rows/playbook.csv P56 (why),claude/dead-ends

@@ -1,0 +1,5 @@
+fault,says
+branch,"The dead-end says something about the branch itself."
+unsure,"It could be the branch or the model that ran it: only agreement tells."
+setting,"It says something about our tools or setting, not the branch: fix those and the branch may be fine."
+none,"Not a dead-end: a branch coming back."

@@ -1,0 +1,27 @@
+# Dead-ends (modules/deadends): tests, checks, and the views must match the rows.
+name: deadends
+
+on:
+  pull_request:
+    paths: ["modules/deadends/**", ".github/workflows/deadends.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/deadends/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deadends:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests (calls follow the signal rows; a planted bad row for every check; the views are fresh)
+        run: python -m unittest modules/deadends/test_deadends.py
+      - name: DE1-DE8
+        run: python modules/deadends/deadends.py check

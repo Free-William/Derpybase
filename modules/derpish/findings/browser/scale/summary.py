@@ -24,7 +24,7 @@ def rows():
         for b in json.load(open(f)):
             for s in b.get("steps", []):
                 if s.get("warm_ms") is not None:
-                    yield dict(profile=prof, engine="duckdb-wasm tab", memory_limit="tab", threads="1", scale=b["scale"],
+                    yield dict(profile=prof, engine="duckdb-wasm tab", memory_limit="tab", threads=str(b.get("env", {}).get("queryThreads", 1)), scale=b["scale"],
                                member_months=None, how=s["how"], question=s["question"][:2], warm_ms=s["warm_ms"])
 
 

@@ -76,9 +76,9 @@ last of,python,"(({1})[-1] if ({1}) else Held('nothing to take the last of'))",,
 newest of,python,"(held_last({1}, {2})[-1] if ({1}) else Held('nothing to take the newest of'))",,
 larger of,python,"max({1}, {2})",,
 larger of,sql,"MAX({1}, {2})",,
-both,python,(bool({1}) and bool({2})),,Python: a held side counts as no here (the interpreter keeps the hold)
+both,python,"__both({1}, {2})",,Python: a known no decides it otherwise keep the first hold
 both,sql,({1} AND {2}),,
-any of,python,(bool({1}) or bool({2})),,Python: a held side counts as no here (the interpreter keeps the hold)
+any of,python,"__any_of({1}, {2})",,Python: a known yes decides it otherwise keep the first hold
 any of,sql,({1} OR {2}),,
 out of,python,"(Held('nothing on one side of out of', 'missing') if ({1}) is None or ({2}) is None else Held('out of nothing', 'cannot judge') if ({2}) == 0 else __import__('fractions').Fraction({1}) / __import__('fractions').Fraction({2}))",,Python: a missing side or a zero bottom holds as the interpreter does
 look up,python,{1}[{2}],,

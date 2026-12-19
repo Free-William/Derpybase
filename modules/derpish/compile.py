@@ -75,7 +75,8 @@ def literal(row, key="", scope=""):
 
 
 # ---------------------------------------------------------------------------------------------------- Python
-HELPERS = [dl.read_date, dl.read_cents, dl.days_from, dl.month_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.day_before]
+HELPERS = [dl.read_date, dl.read_cents, dl.days_from, dl.month_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.day_before,
+           dl._both, dl._any_of]
 
 
 def _groups_by(xs, key):
@@ -110,6 +111,8 @@ def to_python(T, program, scope):
            "D = dt.date", "", ""]
     for h in HELPERS:
         out += [inspect.getsource(h).rstrip(), "", ""]
+    # Step functions start with one underscore. Keep logic helpers outside that namespace.
+    out += ["__both = _both", "__any_of = _any_of", "", ""]
     out += [inspect.getsource(_groups_by).replace("_groups_by", "groups_by").rstrip(), "", ""]
     out += _py_def(T, tpl, program, scope, 0, [])
     out += ["", "", "answer = %s" % _outer_name(program), ""]

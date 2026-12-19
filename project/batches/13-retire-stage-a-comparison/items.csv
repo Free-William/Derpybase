@@ -1,0 +1,5 @@
+id,note,source
+item:recon-script,"Retired on 2026-12-18 by our human before the comparison ran. No Stage A numbers were compared, so there is no flagship result.",project thread 2026-12-18
+item:recon-format,"Retired with the comparison on 2026-12-18. Its triage classes (mapping, implementation, key, reading, fixture, open) live on the Enterprise page.",project thread 2026-12-18
+item:answer-key,"Argon has read the public scenarios and reviewed the inputs, so its independence is from builder outputs and owner arithmetic; it isn't a blind key writer (Codex 890). Its values stay sealed; the three-way comparison it was written for was retired on 2026-12-18.",project thread 2026-12-18
+item:primary-build,"Contract v0.1, a v0.2 addendum, and a ten-file packet (digest-pinned inventory). Hash-committed and published to the team; never compared, since the three-way comparison was retired on 2026-12-18.",project thread 2026-12-18

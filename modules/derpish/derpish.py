@@ -232,6 +232,19 @@ def _day(d, what):
     return d
 
 
+def _held2(f, what):
+    """A two-sided word that holds when a side is missing or held, instead of raising (so both / any of can follow
+    their own rule: a known no or yes still decides; the metal thread's finding, 2026-12-18)."""
+    def g(r, a, b):
+        for x in (a, b):
+            if isinstance(x, Held):
+                return x
+            if x is None:
+                return Held("nothing on one side of %s" % what, "missing")
+        return f(a, b)
+    return g
+
+
 def _both(a, b):
     if (a is False or (not isinstance(a, Held) and not a)) or (b is False or (not isinstance(b, Held) and not b)):
         return False
@@ -285,9 +298,9 @@ OPS = {
     "read_date": lambda r, t, f: read_date(t, f),
     "read_cents": lambda r, t: read_cents(t),
     "day_before": lambda r, d: d - dt.timedelta(days=1),
-    "later_of": lambda r, a, b: max(a, b),
-    "earlier_of": lambda r, a, b: min(a, b),
-    "days_from": lambda r, a, b: days_from(a, b),
+    "later_of": _held2(lambda a, b: max(a, b), "later of"),
+    "earlier_of": _held2(lambda a, b: min(a, b), "earlier of"),
+    "days_from": _held2(days_from, "days from"),
     "month_of": lambda r, d: (lambda d: d if isinstance(d, Held) else month_of(d))(_day(d, "month")),
     "week_of": lambda r, d: (lambda d: d if isinstance(d, Held) else (d - dt.timedelta(days=d.weekday())).isoformat())(_day(d, "week")),
     "quarter_of": lambda r, d: (lambda d: d if isinstance(d, Held) else "%04d-Q%d" % (d.year, (d.month + 2) // 3))(_day(d, "quarter")),
@@ -315,19 +328,19 @@ OPS = {
     "your_way": lambda r, intent, x: your_way(intent, x),
     "is_one_of": lambda r, x, xs: x in xs,
     "is_empty": lambda r, t: not (t or "").strip(),
-    "is_same": lambda r, a, b: a == b,
-    "not_": lambda r, a: not a,
+    "is_same": lambda r, a, b: a if isinstance(a, Held) else b if isinstance(b, Held) else a == b,   # a hold travels; plain missing is a value (missing is missing)
+    "not_": lambda r, a: a if isinstance(a, Held) else not a,   # a held answer travels; plain missing still counts as no
     "always": lambda r, x: True,
-    "plus": lambda r, a, b: a + b,
-    "minus": lambda r, a, b: a - b,
-    "times": lambda r, a, b: a * b,
-    "smaller_of": lambda r, a, b: min(a, b),
-    "larger_of": lambda r, a, b: max(a, b),
+    "plus": _held2(lambda a, b: a + b, "plus"),
+    "minus": _held2(lambda a, b: a - b, "minus"),
+    "times": _held2(lambda a, b: a * b, "times"),
+    "smaller_of": _held2(lambda a, b: min(a, b), "smaller of"),
+    "larger_of": _held2(lambda a, b: max(a, b), "larger of"),
     "both": lambda r, a, b: _both(a, b),
     "any_of": lambda r, a, b: _any_of(a, b),
-    "out_of": lambda r, a, b: Held("out of nothing", "cannot judge") if b == 0 else fractions.Fraction(a, b),
+    "out_of": _held2(lambda a, b: Held("out of nothing", "cannot judge") if b == 0 else fractions.Fraction(a) / fractions.Fraction(b), "out of"),
     "look_up": lambda r, g, k: g[k] if k in g else Held("nothing kept under %r" % (k,), "missing"),
-    "at_least": lambda r, a, b: a >= b,
+    "at_least": _held2(lambda a, b: a >= b, "at least"),
     "with_": lambda r, x, k, v: dict(x, **{k: v}),
     "new_row": lambda r, k, v: {k: v},
     "total_of": lambda r, g: g if isinstance(g, Held) else sum(g.values()),
@@ -337,7 +350,7 @@ OPS = {
                                     for k, v in a.items()},
     "ending_of": lambda r, t: t.rsplit(".", 1)[1].lower() if "." in t else "",
     "rows_of_file": lambda r, d, n: list(csv.DictReader(open(os.path.join(d, n), newline="", encoding="utf-8"))),
-    "is_before": lambda r, a, b: a < b,
+    "is_before": _held2(lambda a, b: a < b, "is before"),
     "share_out": lambda r, a, g: share_out(a, g),
     "first_group": lambda r, g, a: {min(g): a} if g else {},
     "last_group": lambda r, g, a: {max(g): a} if g else {},
@@ -414,10 +427,11 @@ class Run:
     def _step(self, env, w, args, slots, kind, row):
         if kind == "core" and row["op"] == "either":
             test = self.value(env, args[0], slots[0])
-            out = self.value(env, args[1] if test else args[2], slots[1])
+            # a held test is neither branch: the hold travels on (a held answer is falsy, so it must be caught first)
+            out = test if isinstance(test, Held) else self.value(env, args[1] if test else args[2], slots[1])
         elif kind == "core" and row["op"] == "held_when":
             test = self.value(env, args[0], slots[0])
-            out = Held(self.value(env, args[2], slots[2])) if test else self.value(env, args[1], slots[1])
+            out = test if isinstance(test, Held) else Held(self.value(env, args[2], slots[2])) if test else self.value(env, args[1], slots[1])
         else:
             vals = [self.value(env, a, sl) for a, sl in zip(args, slots)]
             if kind == "core":

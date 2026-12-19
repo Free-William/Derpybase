@@ -1142,6 +1142,28 @@ def t41_words_from_the_chips():
     ok(O["keep"](r, [1, 2, 3], lambda x: H if x == 2 else True) == [1, 3], "keep doesn't keep a row whose answer is held")
 
 
+def t42_compares_hold():
+    """The metal thread (2026-12-18): compare and number words hold on a missing side instead of raising, so both and
+    any of can follow their own rule: a known no (or yes) on one side decides, even when the other side is missing."""
+    class R:
+        def one(self, p, x):
+            return p(x)
+    O, r = lang.OPS, R()
+    ok(all(isinstance(O[w](r, None, 1), lang.Held) for w in ("at_least", "is_before", "plus", "minus", "times", "smaller_of", "larger_of", "out_of")),
+       "a missing side is held, not an error")
+    ok(isinstance(O["not_"](r, O["is_before"](r, None, 5)), lang.Held) and O["not_"](r, None) is True,
+       "not of a held answer holds (Held is falsy, so plain not gave yes); plain missing still counts as no")
+    h = O["smaller_of"](r, None, 65536)
+    ok(isinstance(O["is_same"](r, h, None), lang.Held) and isinstance(O["is_same"](r, 7, h), lang.Held)
+       and O["is_same"](r, None, None) is True and O["is_same"](r, None, 7) is False,
+       "is: a held side travels; plain missing stays a value (missing is missing, missing is not 7)")
+    ok(O["out_of"](r, O["divided_by"](r, 35, 1), -1) == -35, "out of takes a whole float from divided by (35 / 1 = 35.0, out of -1 is -35)")
+    ok(isinstance(O["out_of"](r, 402, None), lang.Held), "out of with a missing bottom holds (Fraction(402, None) would quietly give 402)")
+    ok(O["both"](r, O["at_least"](r, None, 5), O["at_least"](r, 1, 5)) is False, "both: the known no decides, the missing side doesn't matter")
+    ok(O["any_of"](r, O["at_least"](r, None, 5), O["at_least"](r, 9, 5)) is True, "any of: the known yes decides")
+    ok(isinstance(O["both"](r, O["at_least"](r, None, 5), O["at_least"](r, 9, 5)), lang.Held), "otherwise the hold travels")
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
@@ -1149,7 +1171,7 @@ if __name__ == "__main__":
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t40_derpish_as_bits, t41_words_from_the_chips):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t40_derpish_as_bits):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

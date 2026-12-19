@@ -4,6 +4,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* Storage that a browser blocks (strict private mode, a sandboxed frame) or that is full: the page keeps working in memory and remembers nothing after it closes. */
+(function () { ['localStorage', 'sessionStorage'].forEach(function (k) { try { var s = window[k]; s.setItem('derpy.probe', '1'); s.removeItem('derpy.probe'); return; } catch (e) { if (e && e.name === 'QuotaExceededError') try { window[k].removeItem('derpy.probe'); window[k].getItem('derpy.probe'); return; } catch (e2) { } }
+  var m = {}, mem = { getItem: function (x) { return Object.prototype.hasOwnProperty.call(m, x) ? m[x] : null; }, setItem: function (x, v) { m[x] = String(v); }, removeItem: function (x) { delete m[x]; }, clear: function () { m = {}; }, key: function (i) { var a = Object.keys(m); return i < a.length ? a[i] : null; } };
+  Object.defineProperty(mem, 'length', { get: function () { return Object.keys(m).length; } });
+  try { Object.defineProperty(window, k, { value: mem, configurable: true }); } catch (e3) { } }); })();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Groovy: a music studio made of rows</title>
 <style>/* SPDX-License-Identifier: Apache-2.0 */

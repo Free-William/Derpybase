@@ -72,6 +72,18 @@ Round D2 showed that pairing Pip with a small model at answer time doesn't help:
 
 The translator has no persona, because a model is a vessel (P55). A home's voice is laid on from its core pack. `translator.py check` scores step lines by what Pip reads: the same steps and slots as the gold, with step names free. Everything else must match exactly. Each home's cut of the Dialect packs joins as a part when those packs land. It trains with the same command as Hearth's kit (row b8 in train-options.csv).
 
+### Many Dialect packs on one translator (fork `translator-packs`)
+
+Will (2026-12-19) asked whether one agent can know High Derpish and every Dialect pack, contradictions included, and turn off whatever isn't relevant, or whether it's better to keep the core in the model and add packs on top. He prefers adding them on top, because new Dialects then join without changing the core model. `build` writes all three shapes, so BEAST can score them side by side:
+
+| shape | how packs are carried | what adding a Dialect costs |
+|---|---|---|
+| tagged | one model trained on every pack, with each question tagged with the packs that are on | retrain the whole model |
+| adapter | core trained once, plus a small adapter per pack, plugged in and out (`packs-adapter/adapters/<pack>/`) | train one small adapter |
+| context | core trained once to read pack rows placed in front of the question | nothing: the pack is only rows |
+
+The test questions come from the packs' own terms (`pack_cases`). Each term is asked with its pack on, which should give the pack's meaning. It is also asked with another pack on, or with no pack on, which should give Derpish's core meaning or the don't-know line. A home's own term is asked under another home's cut too. So the same question has different right answers depending on what's on, and that is the contradiction test. `recall.jsonl` asks the trained questions again, to see whether packs that disagree stay apart. `unseen.jsonl` is the Willows pack, which no shape trains on. Only the context shape can answer it without new training, and that is the case for adding packs on top. The pack data is small (145 questions plus 45 unseen), so a pack that adds more terms makes the test sharper.
+
 ## Where the lines come from
 
 Will (2026-12-19) also pointed at the game systems themselves and at public archetype references. Game rulebooks are full of worked examples of play (Fate Core's table talk, Blades in the Dark's playbook questions, Ironsworn's vows said aloud), and our seven archetypes are close cousins of well-studied ones in psychology (the twelve archetypes, the Big Five), real work (Holland's RIASEC codes in O*NET), writing and cinema (mentor, trickster, threshold guardian). [`../rows/character-sources.csv`](../rows/character-sources.csv) lists them with their licences. They are patterns only. We read how a type talks and write our own lines, credit the source in each line's `source` column, and never copy protected text or characters. Every line still passes `lines-check` and the Mister Rogers test.

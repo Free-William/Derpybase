@@ -73,6 +73,130 @@ def home_examples(slices):
     return out
 
 
+# ---- Dialect packs on a translator: three shapes, tested side by side (fork translator-packs) ----
+# Will 2026-12-19: one agent that knows every pack, contradictions included, and turns off what isn't relevant; or
+# Derpish in the weights with packs added on top. He prefers adding on top (new Dialects without changing the core).
+#   tagged   one model trained on every pack, each example tagged with the packs that are on
+#   adapter  the core model trained once; each pack its own small adapter, plugged in and out
+#   context  the core model trained once to read pack rows put in front of it; a new pack is only rows
+SHAPES = ("tagged", "adapter", "context")
+UNSEEN = "willows"   # a whole pack no shape trains on: can a new Dialect join without retraining?
+CORE_TERMS = os.path.join(H.MODS, "derpish", "rows", "terms.csv")
+
+
+def pack_terms():
+    """[(pack, home or '', term, means)] from every Dialect pack's terms.csv; a home's cut is <pack scope>/<home>."""
+    import derpish as dl
+    out = []
+    for pack, scope in dl.dialect_packs().items():
+        f = os.path.join(dl.PACKS, pack, "terms.csv")
+        if not os.path.exists(f):
+            continue
+        for r in kin.rows(f):
+            rest = r["scope"][len(scope):].strip("/") if r["scope"].startswith(scope) else ""
+            home = rest if rest in dl.home_cuts(pack) else ""
+            out.append((pack, home, r["term"], r["means"]))
+    return out
+
+
+def ask_line(term):
+    import derpish as dl
+    T = dl.Language()
+    return T.voices[("little", "@ask")]["says"].replace("{w}", term)
+
+
+def core_meaning(term):
+    return next((r["means"] for r in kin.rows(CORE_TERMS) if r["term"].lower() == term.lower()), None)
+
+
+def on_label(pack, home):
+    return pack + ("/" + home if home else "")
+
+
+def pack_cases():
+    """Every term asked with its pack on (its meaning), and with it off (Derpish's core meaning if core has one,
+    else the don't-know line). A home's own term is also asked under another home's cut of the same pack: off there.
+    The off cases are the contradictions: the same question, a different right answer."""
+    import derpish as dl
+    terms = pack_terms()
+    cases = []
+    for pack, home, term, means in terms:
+        on = on_label(pack, home)
+        cases.append({"on": [on], "pack": pack, "term": term, "want": means, "case": "on"})
+        others = [p for p in sorted({t[0] for t in terms}) if p != pack]
+        other = others[int(hashlib.sha256(term.encode()).hexdigest(), 16) % len(others)]
+        cases.append({"on": [other], "pack": pack, "term": term, "want": core_meaning(term) or ask_line(term),
+                      "case": "off, core meaning" if core_meaning(term) else "off, another pack"})
+        cases.append({"on": [], "pack": pack, "term": term, "want": core_meaning(term) or ask_line(term),
+                      "case": "off, no pack"})
+        if home:
+            elsewhere = next((h for h in sorted(dl.home_cuts(pack)) if h != home), None)
+            if elsewhere:
+                cases.append({"on": [on_label(pack, elsewhere)], "pack": pack, "term": term,
+                              "want": ask_line(term), "case": "off, another home's cut"})
+    return cases
+
+
+def rows_text(on):
+    """The context shape: the active packs' terms, as rows in front of the question."""
+    lines = []
+    for pack, home, term, means in pack_terms():
+        if pack in [o.split("/")[0] for o in on] and (not home or on_label(pack, home) in on):
+            lines.append("- %s: %s" % (term, means))
+    return "Packs on: %s\n%s\n" % (", ".join(on) or "none", "\n".join(lines)) if on else "Packs on: none\n"
+
+
+def pack_example(c, shape):
+    q = "What does *%s* mean here?" % c["term"]
+    if shape == "tagged":
+        q = "[packs: %s] %s" % (", ".join(c["on"]) or "none", q)
+    elif shape == "context":
+        q = rows_text(c["on"]) + q
+    e = H.ex(q, c["want"], "pack " + c["case"], "exact")
+    e["on"], e["pack"] = c["on"], c["pack"]
+    return e
+
+
+def pack_sets(shape):
+    """{set: [examples]}. 'train' and 'recall' hold the same questions (recall measures whether packs that disagree
+    stay apart once both are learned); 'unseen' is the whole UNSEEN pack, which nothing trains on. For adapter,
+    train is split per pack: adapters/<pack> gets the questions asked with that pack on, base gets the rest."""
+    out = {"train": [], "recall": [], "unseen": []}
+    for c in pack_cases():
+        e = pack_example(c, shape)
+        if c["pack"] == UNSEEN or UNSEEN in [o.split("/")[0] for o in c["on"]]:
+            out["unseen"].append(e)
+        else:
+            out["train"].append(e)
+            out["recall"].append(e)
+    return out
+
+
+def build_packs(out_dir, shape):
+    """The pack part for one shape, next to the base kit: train.jsonl (or base + adapters/<pack>/train.jsonl),
+    recall.jsonl and unseen.jsonl."""
+    d = os.path.join(out_dir, "packs-" + shape)
+    os.makedirs(d, exist_ok=True)
+    sets = pack_sets(shape)
+    files = {"recall": sets["recall"], "unseen": sets["unseen"]}
+    if shape == "adapter":
+        by = {}
+        for e in sets["train"]:
+            by.setdefault(e["on"][0].split("/")[0] if e["on"] else "base", []).append(e)
+        for k, es in by.items():
+            files[os.path.join("adapters", k, "train") if k != "base" else "train"] = es
+    else:
+        files["train"] = sets["train"]
+    counts = {}
+    for name, es in files.items():
+        p = os.path.join(d, name + ".jsonl")
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w", encoding="utf-8") as f:
+            f.writelines(json.dumps({k: v for k, v in e.items() if k not in ("on", "pack")}) + "\n" for e in es)
+        counts[name] = len(es)
+    return counts
+
+
 def build(out_dir):
     H.MID = "ember-pocket"   # Hearth's slice files: every scope
     os.makedirs(out_dir, exist_ok=True)
@@ -89,6 +213,7 @@ def build(out_dir):
     receipt = {"kit": "translator", "counts": {k: {s: len(v[s]) for s in v} for k, v in parts.items()},
                "train": len(train), "held": len(held),
                "sha256": {k: hashlib.sha256(open(p, "rb").read()).hexdigest() for k, p in paths.items()}}
+    receipt["packs"] = {sh: build_packs(out_dir, sh) for sh in SHAPES}
     with open(os.path.join(out_dir, "receipt.json"), "w") as f:
         json.dump(receipt, f, indent=1)
     return receipt

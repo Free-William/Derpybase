@@ -37,6 +37,21 @@ class Translator(unittest.TestCase):
         self.assertTrue(all(v["right"] == v["of"] for v in TR.check(held, gold).values()))
         self.assertTrue(all(v["right"] == 0 for k, v in TR.check(held, bad).items() if "Pip reads" not in k))
 
+    def test_pack_shapes_ask_the_same_question_with_different_right_answers(self):
+        """The contradiction test: one term, its pack on or off, two right answers; and one pack nothing trains on."""
+        for shape in TR.SHAPES:
+            self.assertGreater(self.receipt["packs"][shape]["unseen"], 0, shape)
+            self.assertEqual(self.receipt["packs"][shape]["recall"], self.receipt["packs"]["tagged"]["recall"])
+        by = {}
+        for c in TR.pack_cases():
+            by.setdefault(c["term"], set()).add(c["want"])
+        self.assertTrue(all(len(v) >= 2 for v in by.values()))
+        tagged = [json.loads(l) for l in open(os.path.join(self.dir, "packs-tagged", "train.jsonl"))]
+        self.assertTrue(all(e["messages"][1]["content"].startswith("[packs: ") for e in tagged))
+        ctx = [json.loads(l) for l in open(os.path.join(self.dir, "packs-context", "unseen.jsonl"))]
+        self.assertTrue(any("- " in e["messages"][1]["content"] for e in ctx))   # an unseen pack arrives as rows
+        self.assertTrue(os.path.exists(os.path.join(self.dir, "packs-adapter", "adapters", "ironsworn", "train.jsonl")))
+
     def test_renamed_steps_are_the_same_translation(self):
         e = next(e for e in self.held if e["check"] == "same steps")
         want = e["messages"][-1]["content"]

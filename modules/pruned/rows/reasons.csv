@@ -1,0 +1,11 @@
+id,reason,test_question,default_stance
+human-limit,"A human limit: working memory, attention, reading or typing time, tiredness",Does the limit still bind when an agent carries the load and a person only checks?,"reopen inside, keep a human-sized view at the edge"
+cost-then,"A cost that was high when the layer was born: storage, compute, paper, a second attempt","Is the cost still high today? Measure it, don't remember it.",reopen when the cost has fallen
+tool-then,"What the tools of the time could do: compilers needing formal grammar, line-based diff, fixed grids",Can today's tools do the thing the layer worked around?,reopen and keep a bridge to the old tools
+coordination,Strangers must agree so their work fits together,Can we reopen inside and stay enthusiastically compatible at the edges?,reopen inside only; never break the outside convention
+authority,"Somebody decided, and it was taught onward without a recorded reason","Who said so, and what were they short of? If nobody can say, hunt for the reason before reopening.",prime hunting ground: find the reason first
+commerce,"A vendor's or market's convenience: lock-in, a format that sells a product",Who benefits from the branch staying closed?,reopen with an easy way off
+physics,"Physics, biology or mathematics: toxicity, perception, representable numbers, the speed of light","Would reopening it hurt someone or break arithmetic, or only surprise someone?","keep closed: a fence, not a habit"
+integrity,"Identity and history: keys, receipts, seals, signatures that everything else points at",What points at this? Would changing it orphan or falsify anything?,"keep closed: a fence, not a habit"
+harm,"Harm, consent, privacy or safety for people","Who bears the cost if this is reopened, and did they agree?","keep closed: a fence, not a habit"
+attention,"Deliberate friction or a probabilistic nudge that makes people notice what they are doing: checklists, confirm steps, autocorrect suggestions","Does the friction catch real mistakes at the moment they happen, or is it only ceremony now?",keep the friction where attention matters; strip it where it is only ceremony

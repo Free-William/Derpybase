@@ -104,3 +104,7 @@ undo,undo {1},person,R22.
 undo,take back {1},person,R22.
 pair up,put {1} in twos so that {2},person,R23.
 pair up,put {1} in pairs where {2},person,R23.
+according to,{1} according to {2},person,R27.
+according to,{1} per {2},person,R27.
+rounded up to a multiple of,"{1} in {2}s, rounded up",person,R26: trays of 12.
+rounded down to a multiple of,{1} in full {2}s,person,R26.

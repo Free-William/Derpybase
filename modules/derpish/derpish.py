@@ -364,6 +364,23 @@ def rounded_dir(x, places, way):
     return int(out) if int(places) <= 0 else type(x)(out) if isinstance(x, float) else float(out)
 
 
+def multiple(x, n, way):
+    """x rounded up or down to a whole number of n (R26: trays of 12); a step of 0 or less can't be judged."""
+    if n <= 0:
+        return Held("no step of %s to round to" % n, "cannot judge")
+    k = fractions.Fraction(x) / fractions.Fraction(n)
+    whole = -((-k.numerator) // k.denominator) if way == "up" else k.numerator // k.denominator
+    out = whole * fractions.Fraction(n)
+    return int(out) if out.denominator == 1 else float(out)
+
+
+def habits():
+    """How to write Derpish, one line per habit (rows/habits.csv). Held-out asks, 2026-12-19: one sentence of writer
+    guidance beat a new word for purpose; habits are tested the same way as words."""
+    with open(os.path.join(HERE, "rows", "habits.csv"), newline="") as f:
+        return list(csv.DictReader(f))
+
+
 def pair_up(xs, ok, limit=20000):
     """Pairs, in input order where it can, that ok says yes to (ok sees the pair as a two-item list); one left alone
     when the count is odd. Held when no pairing fits, or when the search passes its bound (R23: never force one)."""
@@ -538,6 +555,9 @@ OPS = {
     "not_in": lambda r, xs, ys: [x for x in xs if x not in ys],
     "rounded_down_to": _held2(lambda x, p: rounded_dir(x, p, "down"), "rounded down to"),
     "rounded_up_to": _held2(lambda x, p: rounded_dir(x, p, "up"), "rounded up to"),
+    "rounded_up_to_multiple": _held2(lambda x, n: multiple(x, n, "up"), "rounded up to a multiple of"),
+    "rounded_down_to_multiple": _held2(lambda x, n: multiple(x, n, "down"), "rounded down to a multiple of"),
+    "according_to": lambda r, v, src: {"value": v, "source": src},
     "pair_up": lambda r, xs, p: pair_up(xs, lambda pr: r.one(p, pr)),
     "lasting": lambda r, act, how: dict(act, lasts=how),
     "ahead_of": lambda r, act, ev, lead: dict(act, before=ev, lead=lead),

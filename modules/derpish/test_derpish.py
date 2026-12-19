@@ -682,6 +682,19 @@ def t20_readmission_dates():
         ("came back within 30 days", "healthcare/population health", "discharge_date", "next_admit_date"),
     ):
         compiled = cc.load_python(table, program, scope)
+        valid = {first: "2024-02-01", second: "2024-02-02"}
+        for key in (first, second):
+            for value in (None, "", "  ", "2024-02-30", "bad", 42):
+                pair = dict(valid, **{key: value})
+                missing = value is None or not str(value).strip()
+                expected = ("missing date in " + key, "missing") if missing else (
+                    "invalid date in %s (expected iso)" % key, "cannot judge")
+                for result in (lang.run(table, program, scope, {"pair": pair}), compiled(pair)):
+                    ok((result.note, result.kind) == expected, "%s holds %s %r" % (program, key, value))
+        for pair in ({}, {first: valid[first]}, {second: valid[second]}):
+            for result in (lang.run(table, program, scope, {"pair": pair}), compiled(pair)):
+                ok(result.kind == "missing" and any(k in result.note for k in (first, second) if k not in pair),
+                   "%s names an absent field" % program)
         for end, expected in (("2024-01-31", lang.Held("last day before first day")),
                               ("2024-02-01", True), ("2024-03-02", True), ("2024-03-03", False)):
             pair = {first: "2024-02-01", second: end}

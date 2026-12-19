@@ -161,6 +161,23 @@ def read_date(text, form):
     raise ValueError("%r is not a day written %s" % (text, form))
 
 
+def date_field(row, name, form):
+    """Read a named date without including raw field contents in a hold."""
+    if not isinstance(row, dict):
+        return Held("no row for %s" % name, "missing")
+    value = row.get(name)
+    if isinstance(value, Held):
+        return value
+    if value is None or (isinstance(value, str) and not value.strip()):
+        return Held("missing date in %s" % name, "missing")
+    if isinstance(value, str):
+        try:
+            return read_date(value, form)
+        except ValueError:
+            pass
+    return Held("invalid date in %s (expected %s)" % (name, form), "cannot judge")
+
+
 def read_cents(text):
     t = (text or "").strip()
     m = re.fullmatch(r"(-?)(\d+)(?:\.(\d{1,2}))?", t)
@@ -316,6 +333,7 @@ def _sort(xs):
 
 OPS = {
     "field": lambda r, x, n: _field(x, n),
+    "date_field": lambda r, row, name, form: date_field(row, name, form),
     "read_date": lambda r, t, f: read_date(t, f),
     "read_cents": lambda r, t: read_cents(t),
     "day_before": lambda r, d: day_before(d),

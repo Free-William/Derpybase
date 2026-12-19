@@ -357,21 +357,19 @@ At **calendar**: Days, weeks, months, quarters and years, the same for everyone.
 
 It takes *pair* and gives *answer*.
 
-1. *first text* is the *first day field* [here: first] of *pair*.
-2. *second text* is the *second day field* [here: second] of *pair*.
-3. *first day* is *first text* read as a day written *date form* [here: iso].
-4. *second day* is *second text* read as a day written *date form* [here: iso].
-5. *days between* is every day from *first day* to *second day*, both of them counted.
-6. *how many days* is how many there are in *days between*.
-7. *in time* is whether *days allowed* [here: 31] is at least *how many days*.
-8. *backwards* is whether *second day* is before *first day*.
-9. *answer* is *in time*, but held with the note "last day before first day" when *backwards*.
+1. *first day* is the *first day field* [here: first] of *pair* read as a day written *date form* [here: iso].
+2. *second day* is the *second day field* [here: second] of *pair* read as a day written *date form* [here: iso].
+3. *days between* is every day from *first day* to *second day*, both of them counted.
+4. *how many days* is how many there are in *days between*.
+5. *in time* is whether *days allowed* [here: 31] is at least *how many days*.
+6. *backwards* is whether *second day* is before *first day*.
+7. *answer* is *in time*, but held with the note "last day before first day" when *backwards*.
 
 **Set higher up:**
 
 - *first day field* is first, set at calendar (a plain default name for a pair's first day (a pack sets its own)).
-- *second day field* is second, set at calendar (a plain default name for a pair's second day (a pack sets its own)).
 - *date form* is iso, set at calendar (a plain default: days written year-month-day).
+- *second day field* is second, set at calendar (a plain default name for a pair's second day (a pack sets its own)).
 - *days allowed* is 31, set at calendar (a plain default: a day and the 30 after it (a pack sets its own)).
 
 ### year level

@@ -10,6 +10,7 @@
 {"input": "count by", "output": "how many of {1} there are by {2} | example: count by([2024-01-31, 2024-02-01, 2024-02-02], month of) -> {2024-01:1, 2024-02:2}", "program": "count by", "scope": "", "task": "word"}
 {"input": "count each", "output": "how many there are in each group of {1} | example: count each({a:[x,y]}) -> {a:2}", "program": "count each", "scope": "", "task": "word"}
 {"input": "count where", "output": "how many of {1} {2} says yes to | example: count where([1,2,3], is odd) -> 2", "program": "count where", "scope": "", "task": "word"}
+{"input": "date field", "output": "the {2} of {1} read as a day written {3} | example: date field(row{a=2024-02-29},a,iso) -> 2024-02-29", "program": "date field", "scope": "", "task": "word"}
 {"input": "day before", "output": "the day before {1} | example: day before(2024-03-01) -> 2024-02-29", "program": "day before", "scope": "", "task": "word"}
 {"input": "day of month", "output": "day {2} of {1} | example: day of month(2024-02, 15) -> 2024-02-15", "program": "day of month", "scope": "", "task": "word"}
 {"input": "days from", "output": "every day from {1} to {2}, both of them counted | example: days from(2024-01-30, 2024-02-01) -> [2024-01-30, 2024-01-31, 2024-02-01]", "program": "days from", "scope": "", "task": "word"}

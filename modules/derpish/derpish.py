@@ -171,11 +171,8 @@ def read_cents(text):
 
 
 def days_from(a, b):
-    out, d = [], a
-    while d <= b:
-        out.append(d)
-        d += dt.timedelta(days=1)
-    return out
+    # Count both ends without advancing past the last representable day.
+    return [a + dt.timedelta(days=i) for i in range((b - a).days + 1)]
 
 
 def month_of(d):

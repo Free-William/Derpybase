@@ -5,7 +5,7 @@
 A pile program is a pile maker (keep, each, group) over a per-row program, then a reducer (count, add up, count
 each). The per-row program is lowered as before (lower.py) and runs as one kernel. The reducer is the pile
 primitives in rows/primitives.csv (popcount, sum, group_count), done as one tally per pile and key: r_tally in
-backends.csv, once per language. A row the per-row program holds holds its whole pile, and a total that leaves
+backends.csv, once per language. A row the per-row program holds holds its whole pile (keep just drops it, as the interpreter does), and a total that leaves
 64 bits is held, never wrapped. Which plane feeds the tally comes from the lowering rows' lanes column:
 compress -> the yes plane, load -> the values, group_count -> the values as keys; popcount -> a count,
 sum -> a total.
@@ -46,6 +46,9 @@ class Pile:
             raise NotImplementedError("a pile program is a maker then a reducer, for now")
         mk, rd = steps
         self.feed = MAKERS[low[mk["word"]]["lanes"]]
+        # A maker whose known is "all" (keep) never holds: a row its program holds is just not kept, as in the
+        # interpreter, where a held answer counts as no. Other makers hold the pile.
+        self.skips_held = low[mk["word"]]["known"].strip() == "all"
         self.reduce = REDUCERS[low[rd["word"]]["lanes"]]
         inner = mk["args"].split("|")[1]
         self.inner = lower.Program(T, inner, scope, T.program(inner, scope)["takes"])
@@ -92,6 +95,8 @@ def native(pile_prog, piles, lang):
             subprocess.run(["rustc", "-O", "--crate-type", "cdylib", "-C", "target-cpu=native", "-o", so, rs], check=True, capture_output=True)
             lib = ctypes.CDLL(so)
         yes, known, val, _ = metal.run_c(lib.derpish, prog, rows)
+        if pile_prog.skips_held:
+            yes, known = yes & known, np.full_like(known, np.iinfo(known.dtype).max)
         n, pile, key, K, keys = pile_prog.planes_args(piles, yes, known, val)
         out = np.zeros(len(piles) * K, np.int64)
         held = np.zeros(len(piles), np.uint8)
@@ -119,6 +124,8 @@ def duck(pile_prog, piles):
     con.register("t", df)
     per = con.execute(to_sql.duckdb_sql(prog, keep="rid")).df()
     per.columns = ["rid", "k", "y", "v"]
+    if pile_prog.skips_held:
+        per["y"], per["k"] = per["y"].fillna(False) & per["k"].fillna(False), True
     con.register("r", per)
     con.register("piles", pd.DataFrame({"rid": np.arange(len(rows)),
                                         "pile": np.repeat(np.arange(len(piles)), [len(p) for p in piles])}))

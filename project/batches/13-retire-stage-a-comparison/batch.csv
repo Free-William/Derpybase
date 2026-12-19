@@ -1,0 +1,4 @@
+attr,value
+learned_at,2026-12-18T20:22:54Z
+source,"Will, in the project thread, 2026-12-18"
+says,"Will retired the Stage A three-way comparison: it wasn't holding anything up and outside readers kept stopping on it. The key and the builds stay hash-committed, the key stays sealed, and how a disagreement between builds is read moved to the Enterprise page."

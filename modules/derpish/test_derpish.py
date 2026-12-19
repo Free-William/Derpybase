@@ -1374,6 +1374,27 @@ def t48_input_globals():
         ok(not lang.round_trip(T, *key) and
            lang.run(T, *key, {arg: value}) == expected == fn(value) == fn(**{arg: value}),
            "input %s leaves Python globals available" % arg)
+def t52_compiled_share():
+    """C55: out of checks each side in order before checking for a zero bottom."""
+    import compile as cp
+    t = lang.Language()
+    key = ("check share", "tables")
+    t.programs[key] = dict(program=key[0], scope=key[1], takes="left|right", gives="result",
+                           says="check share {1} against {2}", about="check share", source="C55")
+    t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="result", word="out of", args="left|right")]
+    fn = cp.load_python(t, *key)
+    cases = [(a, b) for a in (3, None, lang.Held("left")) for b in (4, 0, None, lang.Held("right"))]
+    for a, b in cases:
+        want = lang.run(t, *key, dict(left=a, right=b))
+        got = fn(a, b)
+        ok(got == want and type(got) is type(want), "compiled out of (%r, %r) matches %r" % (a, b, want))
+    t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="rate", word="divided by", args="left|right"),
+                    dict(program=key[0], scope=key[1], step="2", name="result", word="out of", args="rate|right")]
+    ok(not lang.round_trip(t, *key) and cp.load_python(t, *key)(1, 0) ==
+       lang.run(t, *key, dict(left=1, right=0)) == lang.Held("divided by zero"),
+       "a held rate keeps its reason even when the share denominator is zero")
+
+
 def t49_compiled_held_logic():
     """C55: a decisive boolean wins, otherwise keep the first hold and its reason."""
     import compile as cp
@@ -1470,7 +1491,7 @@ if __name__ == "__main__":
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t40_derpish_as_bits):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t40_derpish_as_bits):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

@@ -264,6 +264,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check('arrows walk the chart’s marks and Enter on the Heronwood bar cross-filters like a click', same(await obs(), fromMark));
   await p.keyboard.press('Escape');
   check('Escape from the chart clears it', (await p.evaluate(() => state.dashFocus)) === null);
+  check('and keeps focus on that chart, so Tab and the arrows carry on from it', await p.evaluate(() => { const a = document.activeElement; return !!a && a.matches('svg.dv-svg') && a.closest('.tile').dataset.ti === '2'; }));
 
   // 7. slicers survive re-renders, a trip to Build and a tile replay
   await p.evaluate(() => { state.slicers = []; DASH.addSlicer('payer', {values: ['HW']}); });

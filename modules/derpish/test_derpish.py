@@ -1742,9 +1742,9 @@ def t56_acts_open_into_plain():
     ok(O["days_after_within"](None, dt.date(2024, 1, 20), dt.date(2024, 1, 1), 30) is True
        and O["days_after_within"](None, dt.date(2023, 12, 31), dt.date(2024, 1, 1), 30) is False,
        "days after within keeps the direction: the day before discharge is not within 30 days after it")
-    ok(O["together"](None, "a", "b") == {"act": "together", "what": ["a", "b"]}, "together holds both acts, done when both are")
+    ok(O["together"](None, "a", "b") == {"act": "together", "what": ["a", "b"]}, "do both and wait holds both acts, done when both are")
     for said, word in [("the different claims", "without repeats"), ("count it again since I misread the dice", "because"),
-                       ("ask Priya, then publish", "then"), ("sort the boxes and count the cans at the same time", "together")]:
+                       ("ask Priya, then publish", "then"), ("sort the boxes and count the cans at the same time", "do both and wait"), ("the nearest sites by miles", "nearest of")]:
         got = [w for w, _, _ in lang.meet(t, said)]
         ok(got == [word], "round 3: '%s' meets %s (%s)" % (said, word, got))
     ok("without repeats" in lang.Language().words and "once" not in lang.Language().words,
@@ -1781,9 +1781,14 @@ def t53_open_and_raise():
         n = max(int(x) for r in rows for x in re.findall(r"\{(\d)\}", r["args"])) if rows else 0
         st = [dict(name="answer", word=h, args="|".join("in%d" % i for i in range(1, n + 1)))]
         opened = lang.open_steps(T, st)
-        if [r["word"] for r in opened] != [r["word"] for r in rows] or lang.raise_steps(T, opened) != st:
+        shape = lambda w: [(r["name"], r["word"], r["args"]) for r in ops[w]]
+        back = lang.raise_steps(T, opened)
+        # two High words may share one shape when only the name differs (oldest of, nearest of: round 6, R17, a
+        # name a cold reader gets right); raising may then give either, and both open into the same steps
+        same = len(back) == 1 and back[0]["args"] == st[0]["args"] and back[0]["word"] in ops and shape(back[0]["word"]) == shape(h)
+        if [r["word"] for r in opened] != [r["word"] for r in rows] or not same:
             bad.append(h)
-    ok(not bad, "each High word opens into its rows and raises back to itself (%s)" % bad)
+    ok(not bad, "each High word opens into its rows and raises back to itself, or to a word with the same shape (%s)" % bad)
     st = [dict(name="late", word="keep", args="orders|is late"), dict(name="n late", word="count", args="late"),
           dict(name="all", word="count", args="orders"), dict(name="share late", word="out of", args="n late|all")]
     ok([r["word"] for r in lang.raise_steps(T, st)] == ["share where"], "a plain set with free names raises to High")

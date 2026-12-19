@@ -158,6 +158,21 @@ Why Get Derpy doesn't pay off here, and what might make it:
 2. **The habits are paid for on every task.** The gates already skip one-step answers. Making BEGIN cheap when the ask is explicit (one line: "ask is explicit; no readings to split") would cut most of the extra working words.
 3. **Answers grow because the habits ask for more output** (labels, next steps, a file to carry). A "lean finish" (labels and next steps go in the working notes or the carry file, not the answer) would keep the answer the size the person asked for.
 
+### D2 rerun with the refreshed gates (dd3f624: one-line BEGIN for explicit asks, lean finish)
+
+`data/D2-gates.txt` is now the refreshed packet (the first one is `data/D2-gates-v1.txt`); packets in `runs/D2/packets-g2`, replies under agents `haiku-g2` and `opus-g2`.
+
+| agent | gates | checks | answer words | working words |
+|---|---|---|---|---|
+| Opus | first / refreshed | 0.99 / 0.98 | 181 / 191 | 176 / 125 |
+| Haiku | first / refreshed | 1.00 / 0.96 | 163 / 168 | 119 / 117 |
+
+The one-line BEGIN cut Opus's working notes by about 30%. The lean finish did not shorten answers: the extra words come from "held" explanations inside the answer fields, not from labels or next steps. No check gain.
+
+### D3 (team tasks): stopped by safety flags
+
+`d3.py` builds packets from the gates thread's six team tasks (Get Derpy off / today's brief / gates). All six Claude runs (Haiku and Opus, three arms) were stopped at once by a model safety flag (`reasoning_extraction`). Per the instructions on that flag they were not retried or reworded, and the packets were not sent to other agents. The packets and inputs are in `runs/D3/` for whoever picks this up.
+
 Codex, ChatGPT and Gemini are running D2 on the boxes. Blind cross-family judging comes after.
 
 ## Next

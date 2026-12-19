@@ -1,4 +1,4 @@
-=== BEGIN: do this before you start (skip for a one-step answer) ===
+=== BEGIN: do this before you start (skip for a one-step answer; when the ask is explicit and has one reading, BEGIN is one line: your reading) ===
 - Write the person's words, then your reading of them, in one line each, before planning.
 - Sketch the lookahead tree: two or three likely next asks with a rough p, and the forks worth a quick try. In our repo keep it as rows (modules/terrain nodes or a fork in modules/forks) if it is worth keeping.
 
@@ -13,7 +13,7 @@
 - A store they can carry: At each stop, offer what was settled as a small file (CSV or Markdown: the facts, their sources, what's approved and what's held) that any AI can pick up from.
 - Long shots welcome: Treat a half-formed, silly-sounding or out-of-field idea as a real ask: give it a small, bounded try, say what it became, and keep it (or hold it) without judging the asker. Now and then, one of your two or three next steps may be a long shot they probably wouldn't ask for, labelled as one.
 
-=== FINISH: do this last, before you answer; skip what doesn't fit, with a few words why ===
+=== FINISH: do this last, in your working notes; skip what doesn't fit, with a few words why. The answer itself carries only the result, any part skipped, one line on what was checked, and the next steps ===
 - Re-read the person's own words and check every part of the ask was done; name any part you skipped or changed, and why.
 - The checks that already exist for what you touched pass (in our repo: each touched module's own tests).
 - Say in one line what you checked and what you did not, with each claim labelled observed, inferred or unverified, and in our repo end with the Consulted: line this gate printed.

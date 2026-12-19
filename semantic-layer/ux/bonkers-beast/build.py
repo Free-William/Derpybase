@@ -35,7 +35,8 @@ def build(out, per_month, raw):
             for month in range(1,13):
                 day = date(year,month,1)
                 era = max(e['start'] for e in eras if e['start'] <= day.isoformat())
-                for _ in range(per_month):
+                growth = (2 * (year - 1966) - 59) * per_month // 120
+                for _ in range(max(1, per_month + growth)):
                     i += 1
                     a,b,d,p = rng.choice(pool)
                     counts[year,era,a,b,d,p] += 1

@@ -17,13 +17,13 @@ aside button{display:block;width:100%;margin:5px 0;text-align:left;background:li
 </style>
 <header><div><small>DERPYBASE STUDIO　/　SYNTHETIC CLAIMS</small><h1>Care crossings</h1></div>
 <nav><button id="sound">Sound off</button><button id="reset">Reset all</button></nav></header>
-<p>Each robot makes one transfer. Pick a setting or ribbon to trace its destination care. Open a year to filter by diagnosis.</p>
+<p>Each robot makes one transfer. Pick a setting or ribbon to trace its destination care. Drag across years to set a window, or open a year to filter by diagnosis.</p>
 <div id="summary" role="status"></div>
-<main><article><h2>01　Care transfers</h2><p>Origin → destination · ribbon width shows volume</p><svg id="flow" viewBox="0 0 560 330"></svg>
+<main><article><h2>01　Care transfers</h2><p>Origin → destination · width shows volume across routes</p><svg id="flow" viewBox="0 0 560 330"></svg>
 <button id="clearFlow">All routes</button></article>
 <article><h2>02　Diagnosis × procedure</h2><p id="groups"></p><svg id="web" viewBox="0 0 560 330"></svg>
 <details><summary>Pair counts and communities</summary><div id="pairs"></div></details></article></main>
-<section><div class="row"><h2>03　Transfers by year</h2><nav><label>From <select id="lo"></select></label><label>To <select id="hi"></select></label><button id="clearTime">All years</button></nav></div>
+<section><div class="row"><h2>03　Full-year context · drag to replace window</h2><nav><label>From <select id="lo"></select></label><label>To <select id="hi"></select></label><button id="clearTime">All years</button></nav></div>
 <div id="bars"></div><div class="row" id="ticks"></div><p>Choose a period between milestones. Dates use the destination visit. Policy and pandemic markers can overlap coding systems.</p><nav id="periods"></nav></section>
 <aside hidden id="tip" aria-label="Year detail"></aside>
 <script>
@@ -84,8 +84,8 @@ function network(rows){
  const g=partition(edges),colors=['#11766a','#9452a1','#ad5a17','#305bad','#ad3550','#546625']
  const y=(list,v)=>30+list.indexOf(v)*265/(list.length-1)
  const max=Math.max(...pairs.map(r=>r[2]))
- el('groups').textContent=new Set(g.values()).size+' communities · '+pairs.length+' pairs · fixed positions'
- el('web').innerHTML=pairs.map(([d,p,w])=>`<line x1="194" x2="366" y1="${y(D,d)}" y2="${y(P,p)}" stroke="#7299a6" opacity=".65" stroke-width="${1+15*w/max}"><title>${d} → ${p} · ${fmt(w)}</title></line>`).join('')+
+ el('groups').textContent=new Set(g.values()).size+' communities · '+pairs.length+' pairs · dashed lines show absent pairs'
+ el('web').innerHTML=matrix(rolls,4,5).map(([d,p])=>`<line x1="194" x2="366" y1="${y(D,d)}" y2="${y(P,p)}" stroke="#bdc9cf" stroke-dasharray="4 5"/>`).join('')+pairs.map(([d,p,w])=>`<line x1="194" x2="366" y1="${y(D,d)}" y2="${y(P,p)}" stroke="#7299a6" opacity=".65" stroke-width="${1+15*w/max}"><title>${d} → ${p} · ${fmt(w)}</title></line>`).join('')+
  [D,P].map((list,i)=>list.map(v=>{
   const c=g.get((i?'P':'D')+v)
   return `<g transform="translate(${i?366:194} ${y(list,v)})" opacity="${c?1:.35}"><circle r="13" fill="${colors[c-1]||'#62737a'}"/><text text-anchor="middle" y="5" style="fill:white">${c||'–'}</text><text x="${i?22:-22}" text-anchor="${i?'start':'end'}" y="5">${v}</text></g>`
@@ -119,12 +119,13 @@ function flow(rows){
  }
 }
 function matches(a,b){return (!route[0]||a===route[0])&&(!route[1]||b===route[1])}
+let drag=null
 const tip=el('tip')
-let anchor
+let anchor,btnPinned=false
 function show(btn,year,rows,focus){
- anchor=btn
+ anchor=btn;btnPinned=focus
  tip.hidden=false
- tip.innerHTML='<strong>'+year+' · '+fmt(sum(rows))+' transfers</strong><p>Filter this year by diagnosis</p>'
+ tip.innerHTML='<strong>'+year+' · '+fmt(sum(rows))+' transfers</strong><p>Select full year and diagnosis</p>'
  for(const d of unique(rows,4)){
   const n=sum(rows.filter(r=>r[4]===d)),b=document.createElement('button')
   b.textContent=d+' · '+fmt(n);b.style.setProperty('--w',100*n/sum(rows)+'%')
@@ -134,28 +135,35 @@ function show(btn,year,rows,focus){
  const close=document.createElement('button');close.textContent='Close';close.onclick=dismiss;tip.append(close)
  const box=btn.getBoundingClientRect()
  tip.style.left=Math.max(0,Math.min(innerWidth-tip.offsetWidth,box.left-90))+'px'
- tip.style.top=Math.max(0,box.top-tip.offsetHeight+4)+'px'
+ tip.style.top=Math.max(0,box.top-tip.offsetHeight-2)+'px'
  if(focus)tip.querySelector('button').focus()
 }
-function dismiss(){tip.hidden=true;anchor?.focus()}
+function dismiss(){tip.hidden=true;btnPinned=false;anchor?.focus()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!tip.hidden)dismiss()})
-document.addEventListener('pointerdown',e=>{if(!tip.contains(e.target))tip.hidden=true})
+document.addEventListener('pointerdown',e=>{if(!tip.contains(e.target)){tip.hidden=true;btnPinned=false}})
+document.addEventListener('mouseup',()=>{drag=null})
 function render(beep=true){
- tip.hidden=true
+ tip.hidden=true;btnPinned=false
  if(beep)ping()
  el('sound').textContent=audible?'Sound on':'Sound off'
  el('lo').value=low;el('hi').value=high
  const timed=rolls.filter(r=>r[0]>=low&&r[0]<=high&&(!period||r[1]===period)&&(!diagnosis||r[4]===diagnosis))
  const subset=timed.filter(r=>matches(r[2],r[3]))
- el('summary').textContent=[fmt(sum(subset))+' transfers',route.length?(route[0]||'Any')+' → '+(route[1]||'Any'):'All routes',period||low+'–'+high,diagnosis].filter(Boolean).join('　·　')
+ el('summary').textContent=[fmt(sum(subset))+' transfers',route.length?(route[0]||'Any')+' → '+(route[1]||'Any'):'All routes',(period?'Period from '+period:low+'–'+high),diagnosis].filter(Boolean).join('　·　')
  flow(timed);network(subset)
- const series=years.map(y=>subset.filter(r=>r[0]===y)),max=Math.max(...series.map(sum),1)
+ const context=rolls.filter(r=>matches(r[2],r[3])&&(!diagnosis||r[4]===diagnosis))
+ const series=years.map(y=>context.filter(r=>r[0]===y)),max=Math.max(...series.map(sum),1)
  el('bars').replaceChildren()
  years.forEach((year,i)=>{
   const b=document.createElement('button'),rows=series[i],n=sum(rows)
   b.style.height=Math.max(2,n*80/max)+'px';b.disabled=!n
   b.setAttribute('aria-label',year+' · '+fmt(n)+' transfers')
-  b.onmouseenter=()=>{if(n&&!tip.contains(document.activeElement))show(b,year,rows,false)}
+  if(year<low||year>high||period&&!rows.some(r=>r[1]===period))b.style.background='#a3b6bf'
+  b.onmousedown=e=>{if(e.button===0){drag=year;tip.hidden=true;btnPinned=false}}
+  b.onmouseup=()=>{if(drag!==null&&drag!==year){
+   low=Math.min(year,drag);high=Math.max(year,drag);period='';render()
+  }drag=null}
+  b.onmouseenter=()=>{if(!btnPinned&&drag===null&&n&&!tip.contains(document.activeElement))show(b,year,rows,false)}
   b.onclick=()=>show(b,year,rows,true)
   el('bars').append(b)
  })

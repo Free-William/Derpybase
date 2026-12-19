@@ -1800,46 +1800,16 @@ at,by,item,attr,value
 2026-12-18T19:55:00Z,claude/derpish-primitives,fork:tongue-metal/fraction-lane,label,"Divided by holds a fraction (2.5) instead of cutting it to 2; a fraction lane (f64 or a numerator/denominator pair) would answer the 1,043 of 4,000 rate rows held today"
 2026-12-18T19:55:00Z,claude/derpish-primitives,fork:tongue-metal/fraction-lane,depth,named
 2026-12-18T19:55:00Z,claude/derpish-primitives,fork:tongue-metal/fraction-lane,evidence,branch:claude/derpish-primitives
-2026-12-19T04:43:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,ask,"Does each home get its own tuned core model, or do all homes share one model with per-home prompts?"
-2026-12-19T04:43:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,where,pr:559
-2026-12-19T04:43:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,area,pocket-kin
-2026-12-19T04:43:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,stakes,reversible
-2026-12-19T04:43:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,status,open
-2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/home-core,label,"Each home's own tuned small model is its voice and core: perfect basic Derpish, a bit better than plain Derpish, its personality layer; bigger or specialist models are tools it calls beside its Self rows and context packs"
-2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/home-core,depth,built
-2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/home-core,evidence,pr:559
-2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/shared-model,label,"One model for all seven, each home set apart only by its prompt (persona, Self rows, skin)"
-2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/shared-model,depth,tried
-2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/shared-model,evidence,pr:361
-2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/shared-plus-layers,label,One shared Pip-steps tuning plus a small LoRA per home on its own words and voice (row b7)
-2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/shared-plus-layers,depth,named
-2026-12-19T04:44:02Z,claude/pip-pairing,fork:pocket-kin-model-shape,chose,home-core
-2026-12-19T04:44:02Z,claude/pip-pairing,fork:pocket-kin-model-shape,why,"Will 2026-12-19: each home's own model makes them really distinct, every home speaks basic Derpish perfectly, and other models become tools they choose among. Built as shared-plus-layers (cheapest way to a per-home core); the measured test is Hearth's 4B run on BEAST."
-2026-12-19T04:44:02Z,claude/pip-pairing,fork:pocket-kin-model-shape,status,chosen
-2026-12-19T04:44:02Z,claude/pip-pairing,fork:pocket-kin-model-shape/home-core,verdict,chosen
-2026-12-19T04:44:11Z,claude/pip-pairing,fork:pocket-kin-model-shape/shared-model,revisit_if,the per-home cores don't beat one shared model on pocket kin's tell-apart and the held Derpish checks
-2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape/pack-core,label,"A home's core is its trait and word pack in sizes per machine, its Self storage and its breakouts in shared packs (Derpish more/<home>, Dialect packs); any model that reads the pack takes the home on, and a tuned model is an optional accelerator, not the identity"
-2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape/pack-core,depth,built
-2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape/pack-core,evidence,pr:559
-2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,chose,pack-core
-2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,why,"Will 2026-12-19 04:52Z: the trait and word packs, Self storage and pack breakouts are the communities' cores; the models can take on parts of those personas but aren't necessary or attached to the communities. Built as pocket-kin rows/core.csv and kin.pack(member, tier)."
-2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,status,chosen
-2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape/pack-core,verdict,chosen
-2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape/home-core,revisit_if,"a tuned home model beats the same base model wearing the same pack by a wide margin on tell-apart and the held Derpish checks, and the pack alone can't close the gap"
-2026-12-19T04:55:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/home-core,verdict,saved
-2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs,ask,"How does one translator carry many Dialect packs, including packs that disagree: all trained in with tags, or core in the weights with packs added on top?"
-2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs,where,pr:559
-2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs,area,pocket-kin
-2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs,stakes,reversible
-2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs,status,open
-2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/tagged,label,"One model trained on every pack; each example tagged with the packs that are on, so the tag turns the rest off"
-2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/tagged,depth,built
-2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/tagged,evidence,pr:559
-2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/adapter,label,"Core Derpish and High Derpish trained once; each pack is its own small adapter, plugged in and out"
-2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/adapter,depth,built
-2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/adapter,evidence,pr:559
-2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/context,label,"Core trained once to read pack rows put in front of it; a new pack is only rows, no training"
-2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/context,depth,built
-2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/context,evidence,pr:559
-2026-12-19T18:59:10Z,claude/pip-pairing,fork:translator-packs,why,"Will 2026-12-19 18:55Z (chat:cmsg_016xNmGAQMb4prbZVRNVYvsL8cc2pBvfuGNsKCoEuThpXc) prefers core in the weights with packs added on top (adapter or context), so new Dialects join without changing the core model. Open until BEAST scores all three shapes on recall where packs disagree, off cases, and a pack none trained on."
-2026-12-19T18:59:11Z,claude/pip-pairing,fork:translator-packs/tagged,revisit_if,"the add-on shapes lose packs that disagree, or turn packs off worse than tags do"
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people,ask,"Should High Derpish be the side that faces people and big models (everyday phrasing that opens exactly into plain Derpish), settling uncertainty and laying out the workflow on the way? (Will 2026-12-19)"
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people,where,branch:claude/derpish-high-faces-people
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people,stakes,reversible
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people,status,open
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/phrasings,label,"everyday phrasings per High word (rows/phrasings.csv, meet): 13/83 Spider High asks land vs 0, but 60 wrong readings"
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/phrasings,depth,tried
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/phrasings,evidence,branch:claude/derpish-high-faces-people
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/pathway,label,"phrasings + signals (rows/signals.csv): hidden filters/groupings/second measures become settling questions and stages; wrong 60 -> 22, 46 asked"
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/pathway,depth,tried
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/pathway,evidence,branch:claude/derpish-high-faces-people
+2026-12-19T19:08:38Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/derpish-sentences,label,"High words reached only through their own Derpish sentences (the hand-off today): 0/83 land, 0 wrong"
+2026-12-19T19:08:38Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/derpish-sentences,depth,shipped
+2026-12-19T19:08:38Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/derpish-sentences,evidence,pr:562

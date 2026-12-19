@@ -608,6 +608,164 @@ def dialect_packs():
             if os.path.isdir(os.path.join(PACKS, n)) and not n.startswith("_")}
 
 
+def phrasings(T):
+    """[row] from rows/phrasings.csv: the everyday ways people and big models say each High word (Will, 2026-12-19:
+    High Derpish is the side that faces people and big models, so the hand-off from a big model to a middleman to plain
+    Derpish flows). Two guardrails, both checked: every phrasing opens into exactly one High word, and so exactly one
+    set of core steps; and no phrasing carries a field word, which stays in its Dialect pack."""
+    return _csv("phrasings.csv", T.rows)
+
+
+def _phrase_re(phrasing):
+    lit = re.escape(phrasing.lower())
+    return re.compile("^" + re.sub(r"\\\{(\d)\\\}", lambda m: "(?P<s%s>.+?)" % m.group(1), lit) + "$")
+
+
+def meet(T, text):
+    """The middleman's first step: an everyday sentence to the High word it says, with what fills each slot.
+    [(word, {slot: text}, phrasing)] for the most specific phrasings that fit (the most fixed words), so 'how many of
+    the orders are late' reads as 'how many of the {1} are {2}', not 'how many {1} are {2}' with {1} = 'of the orders'.
+    More than one word in the answer means the sentence is ambiguous: ask, don't guess."""
+    said = re.sub(r"\s+", " ", text.strip().lower()).rstrip("?.! ")
+    found = []
+    for r in phrasings(T):
+        m = _phrase_re(r["phrasing"]).match(said)
+        if m:
+            fixed = len(re.sub(r"\{\d\}", "", r["phrasing"]))
+            found.append((fixed, r["word"], {int(k[1:]): v for k, v in m.groupdict().items()}, r["phrasing"]))
+    if not found:
+        return []
+    top = max(f[0] for f in found)
+    return [(w, slots, ph) for fixed, w, slots, ph in found if fixed == top]
+
+
+def open_up(T, word, slots):
+    """A High word with its slots filled, opened into the core words it stands for (tiers.csv 'said in core')."""
+    row = {r["word"]: r for r in _csv("tiers.csv", T.rows)}[word]
+    core = row["said in core"]
+    if core.startswith("gap:"):
+        return Held("%s has no core spelling yet (%s)" % (word, core), "cannot judge")
+    return re.sub(r"\{(\d)\}", lambda m: slots.get(int(m.group(1)), m.group(0)), core)
+
+
+def signals(T):
+    """[row] from rows/signals.csv: words inside a slot that show the ask holds more than one High word can say: a
+    filter (keep first), a grouping, a second measure, or a field to read. Each has its settling question."""
+    return _csv("signals.csv", T.rows)
+
+
+def _signal_in(T, text):
+    """The first signal in a slot's text: (row, before, after), or None."""
+    best = None
+    for r in signals(T):
+        m = re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(r["signal"]), text)
+        if m and (m.start() > 0 or r["kind"] == "two") and (best is None or m.start() < best[1].start()):
+            best = (r, m)
+    if not best:
+        return None
+    r, m = best
+    return r, text[:m.start()].strip(), text[m.end():].strip()
+
+
+def pathway(T, text):
+    """English to High Derpish to plain Derpish, settling what is unclear on the way (Will, 2026-12-19: High Derpish is
+    the language of process and workflow: it organizes the work into stages and clears up uncertainty before the
+    plain steps). Returns {"reading", "unclear", "high", "plain"}:
+      reading  the High word and slots the sentence says (meet); several means ask which
+      unclear  the settling questions (rows/signals.csv), each a 'readings' unsure row until a person answers
+      high     High step rows in order: a filter or field the slot hid becomes its own stage before the High word
+      plain    the same steps opened into plain Derpish (rows/opens.csv)"""
+    found = meet(T, text)
+    if len(found) != 1:
+        kind = "nothing fits" if not found else "fits %s" % " and ".join(sorted({w for w, _, _ in found}))
+        return {"reading": found, "unclear": ["Which do you mean? (%s)" % kind], "high": [], "plain": []}
+    word, slots, _ = found[0]
+    unclear, high, slots = [], [], dict(slots)
+    for k in sorted(slots):
+        hit = _signal_in(T, slots[k])
+        if not hit:
+            continue
+        r, before, after = hit
+        unclear.append(r["question"].format(before=before or word, after=after))
+        if r["kind"] == "filter" and k == 1:
+            high.append(dict(name="%s kept" % before, word="keep", args="%s|%s %s" % (before, r["signal"], after)))
+            slots[k] = "%s kept" % before
+        elif r["kind"] == "field" and k == 1:
+            lst = after
+            inner = _signal_in(T, after)
+            if inner and inner[0]["kind"] == "filter":   # 'the weight of cars before 1980': keep first, then read
+                ir, ib, ia = inner
+                unclear.append(ir["question"].format(before=ib, after=ia))
+                high.append(dict(name="%s kept" % ib, word="keep", args="%s|%s %s" % (ib, ir["signal"], ia)))
+                lst = "%s kept" % ib
+            high.append(dict(name="%s of each" % before, word="each", args="%s|%s" % (lst, before)))
+            slots[k] = "%s of each" % before
+    high.append(dict(name="answer", word=word, args="|".join(slots[k] for k in sorted(slots))))
+    return {"reading": found, "unclear": unclear, "high": high, "plain": open_steps(T, high)}
+
+
+def opens(T):
+    """{high word: [row]} from rows/opens.csv: each High word as the plain step rows it stands for, in order."""
+    out = {}
+    for r in _csv("opens.csv", T.rows):
+        out.setdefault(r["high"], []).append(r)
+    return out
+
+
+def open_steps(T, steps):
+    """A step set with High words, opened into plain Derpish step rows (same names for every step that was already
+    plain, and for the last step of each High word). Words with no opens.csv rows yet stay as they are."""
+    ops, out = opens(T), []
+    for st in steps:
+        rows = ops.get(st["word"])
+        if not rows:
+            out.append(dict(st))
+            continue
+        a = st["args"].split("|") if st["args"] else []
+        def fill(x):
+            x = x.replace("{out}", st["name"])
+            return re.sub(r"\{(\d)\}", lambda m: a[int(m.group(1)) - 1], x)
+        for r in rows:
+            out.append(dict(st, name=fill(r["name"]), word=r["word"], args="|".join(fill(x) for x in r["args"].split("|"))))
+    return out
+
+
+def raise_steps(T, steps):
+    """The other way: a plain step set with every run that one High word stands for put back as that word. Longest
+    shapes first; a temporary step used anywhere else stays plain, since raising it would lose a name."""
+    ops = sorted(opens(T).items(), key=lambda kv: -len(kv[1]))
+    out, i = [], 0
+    uses = lambda n, rest: any(n in s["args"].split("|") for s in rest)
+    while i < len(steps):
+        for high, rows in ops:
+            run = steps[i:i + len(rows)]
+            if len(run) < len(rows) or any(s["word"] != r["word"] for s, r in zip(run, rows)):
+                continue
+            last, slots, ok = run[-1]["name"], {}, True
+            names = {r["name"].replace("{out}", last): s["name"] for s, r in zip(run, rows)}
+            for s, r in zip(run, rows):
+                for pat, got in zip(r["args"].split("|"), s["args"].split("|") if s["args"] else []):
+                    pat = pat.replace("{out}", last)
+                    m = re.fullmatch(r"\{(\d)\}", pat)
+                    if m:
+                        ok &= slots.setdefault(int(m.group(1)), got) == got
+                    else:
+                        ok &= names.get(pat, pat) == got
+            temps = [s["name"] for s in run[:-1]]
+            if ok and len(rows) > 1 and not any(uses(t, steps[i + len(rows):]) for t in temps):
+                out.append(dict(run[-1], word=high, args="|".join(slots[k] for k in sorted(slots))))
+                i += len(rows)
+                break
+            if ok and len(rows) == 1:
+                out.append(dict(run[-1], word=high, args="|".join(slots[k] for k in sorted(slots))))
+                i += 1
+                break
+        else:
+            out.append(dict(steps[i]))
+            i += 1
+    return out
+
+
 def high_shelf(T):
     """High Derpish (Will, 2026-12-18): Derpish, plus the shortcut procedures (tiers.csv), plus every community's own
     words (expansions.csv). A Dialect pack joins only once a home adopts it, that is, a home names a scope inside it."""

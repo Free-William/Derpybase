@@ -67,8 +67,13 @@ def seal(at):
 
 
 def words():
+    """(word, line) for the prompt. GAPS_REGISTER=butler (PR 619) shows each word's butler line plus its example."""
     T = dl.Language()
-    return [(r["word"], r["says"]) for r in dl._csv("words.csv", T.rows)]
+    rows = dl._csv("words.csv", T.rows)
+    if os.environ.get("GAPS_REGISTER") == "butler":
+        v = getattr(T, "voices", {})
+        return [(r["word"], "%s  e.g. %s" % (v.get(("butler", r["word"]), r)["says"], r["example"])) for r in rows]
+    return [(r["word"], r["says"]) for r in rows]
 
 
 def forward_prompt(ask, wl):

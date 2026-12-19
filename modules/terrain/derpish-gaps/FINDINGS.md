@@ -132,3 +132,21 @@ The GPT family kept roughly twice what Haiku kept on the same words: it carries 
 ("check the totals against finance") instead of declaring it missing. That's honest-looking, but it hides the gap.
 Local models can't produce the word(input) shape from a says-line list at all, which matches HDF-8 (0/360). PR 619's
 butler lines plus a worked example are the fix to test next.
+
+## Round 5: butler fork (PR 619, 832c8ac) and the plain-English control
+
+**Control.** Haiku wrote each ask as plain-English steps (any words), then the same Sonnet reader and Haiku judge
+scored them: **87 of 89 kept (97.8%)**, 2 lost (the vague "most" and "about 200", which arguably should be
+questions back anyway). That's the ceiling of this instrument. **99.3% can't be measured against these 89 points
+with one reader and one judge**, because plain English itself scores 97.8%. Proposal: measure Derpish as the gap
+to the control on the same asks (target: within 0.7 points of plain English), over 1,000+ points from fresh
+sealed asks, with two judges from different families and a third breaking ties.
+
+**Butler arm.** Butler lines plus one example per word: 67, 55 and 67 kept (mean **71%**), silent 12, 6 and 12.
+That's no gain over 611's says lines (77%, within the noise), so the register of the word list isn't what limits
+Haiku. Lost in all 3 butler samples:
+- Acts with no named doer or with a channel: "text each lead", "email the code", "reopen the task", "summarize
+  the notes". The model has no doer-free act and no channel on tell.
+- "Within 30 days after discharge": is within was used, but the "after" direction is lost.
+- "But nothing this year": the set difference got dropped (it was kept in earlier rounds, so this is new to watch).
+- "At the same time, half each" (together not used for a split).

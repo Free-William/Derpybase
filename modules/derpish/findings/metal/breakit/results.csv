@@ -111,3 +111,25 @@ B29,all,refused,refused,True,'is' between a number and a text isn't lowered yet
 B30,all,refused,refused,True,input 'x' holds both a number and a text
 B31,all,refused,refused,True,'at least' on a text isn't lowered (text codes aren't in text order)
 B32,all,refused,refused,True,"input 'x' holds a float, which no lane holds yet"
+B33,c,agree,agree,True,
+B33,rust,agree,agree,True,
+B33,wasm,agree,agree,True,
+B33,arm64-neon,agree,agree,True,
+B33,arm64-sve2,agree,agree,True,
+B33,duckdb,agree,agree,True,
+B34,all,refused,refused,True,'is' on a value that may be a text or a number isn't lowered
+B35,c,agree,agree,True,
+B35,rust,agree,agree,True,
+B35,wasm,agree,agree,True,
+B35,arm64-neon,agree,agree,True,
+B35,arm64-sve2,agree,agree,True,
+B35,duckdb,agree,agree,True,
+B36,c,agree,agree,True,
+B36,rust,agree,agree,True,
+B36,wasm,agree,agree,True,
+B36,arm64-neon,agree,agree,True,
+B36,arm64-sve2,agree,agree,True,
+B36,duckdb,agree,agree,True,
+B37,all,refused,refused,True,"the answer may be a text or a number, so it can't be read back"
+B38,all,refused,refused,True,a written day met an input whose kind is only known from the data
+B39,all,refused,refused,True,'either' picks with a yes/no; 'f_c' isn't one on the chips

@@ -120,6 +120,8 @@ class Program:
             if st["word"] in ("is", "is one of"):
                 self.same_kind(st["word"], args, leaves, kinds)
                 self.checks.append((st["word"], args, leaves, dict(kinds)))
+            if st["word"] == "either" and kinds.get(args[0]) != "bits":
+                raise NotImplementedError("'either' picks with a yes/no; %r isn't one on the chips" % args[0])
             if self.ORDERS & set(row["lanes"].split("|")):
                 self.in_order(st["word"], args, kinds)
                 self.checks.append((st["word"], args, leaves, dict(kinds)))
@@ -136,6 +138,15 @@ class Program:
             self.steps.append({"name": st["name"], "word": st["word"], "kind": kind, "leaves": leaves,
                                "yes": parse(row["yes"]) if bits else None, "known": parse(row["known"]),
                                "value": None if bits else parse(row["value"])})
+        self.kinds = kinds
+        self.one_kind_answer()
+
+    def one_kind_answer(self):
+        """A value answer (or group key) must be one kind: a lane that may hold a text code or a month number
+        reads back as whichever the decoder guesses (C53 choice/group: text codes came back as months, and two
+        equal Januaries landed in two groups)."""
+        if self.kinds.get(self.answer) == "col" and self.static_unit(self.answer, self.kinds) == "mixed":
+            raise NotImplementedError("the answer may be a text or a number, so it can't be read back")
 
     def static_unit(self, a, kinds):
         """What an argument holds, when the program alone says so (inputs are only known from the data)."""
@@ -159,7 +170,8 @@ class Program:
             b = [self.static_unit(x, kinds) for x in sargs[1:3]]
             if "mixed" in b or (None not in b and b[0] != b[1]):
                 return "mixed"
-            return None if None in b else b[0]
+            known = [x for x in b if x is not None]
+            return known[0] if known else None   # an input with no value yet holds nothing to mix up
         if kinds.get(a) == "bits":
             return "bits"
         if a in self.text_steps:
@@ -171,10 +183,13 @@ class Program:
            "year": lambda t: int(t), "week": lambda t: day_number(dt.date.fromisoformat(t)),
            "day": lambda t: day_number(dt.date.fromisoformat(t))}
 
-    def same_kind(self, word, args, leaves, kinds):
+    def same_kind(self, word, args, leaves, kinds, convert=True):
         """'is' must compare like with like (break-it D04/D05/D10): a month is compared as a month, so a written
         "2024-01" becomes that month's number; a month is never compared with a year, a number or a text code; and
-        yes/no answers aren't compared here yet. What can't be lowered faithfully is refused, never guessed."""
+        yes/no answers aren't compared here yet. What can't be lowered faithfully is refused, never guessed.
+        convert=False is the check made once the data is known: code may already be written from these leaves, so
+        nothing changes then; a written calendar text met by an input that turns out to hold days is refused
+        (C53 reuse: a leaf changed by one batch was read with the next batch's codes)."""
         u = [self.static_unit(a, kinds) for a in args[:2]]
         if "mixed" in u:
             raise NotImplementedError("'%s' on a value that may be a text or a number isn't lowered" % word)
@@ -194,6 +209,10 @@ class Program:
                 back = read_back(u[i], v)
                 if (back.isoformat() if isinstance(back, dt.date) else back) != t:
                     break
+                if leaves["x%d" % (j + 1)] == ("const", v):
+                    return
+                if not convert:
+                    raise NotImplementedError("a written %s met an input whose kind is only known from the data" % u[i])
                 leaves["x%d" % (j + 1)] = ("const", v)
                 return
         raise NotImplementedError("'%s' between a %s and a %s isn't lowered yet" % (word, u[0], u[1]))
@@ -279,6 +298,7 @@ class Program:
         tongue-bottom-up: narrowing must say so); it is stored as 1 with a valid bit of 0, so the missing plane
         (valid 0 and value 0) never mistakes it for a missing value (break-it D07)."""
         out = {}
+        self.units = {}   # what each input holds is this batch's, not the last one's (C53 reuse)
         for c in self.inputs:
             vals, ok = [], []
             for r in rows:
@@ -304,9 +324,10 @@ class Program:
             out[c] = (vals, ok)
         for word, args, leaves, kinds in self.checks:   # now the data says what each input holds
             if word in ("is", "is one of"):
-                self.same_kind(word, args, leaves, kinds)
+                self.same_kind(word, args, leaves, kinds, convert=False)
             else:
                 self.in_order(word, args, kinds)
+        self.one_kind_answer()
         return out
 
     def decode(self, kind, yes, known, value):
@@ -314,7 +335,8 @@ class Program:
             return "held"
         if kind == "bits":
             return bool(yes)
-        if self.answer in self.text_steps or self.unit(self.answer) == "text":
+        if self.answer in self.text_steps or self.unit(self.answer) == "text" or \
+                self.static_unit(self.answer, self.kinds) == "text":
             return self.words.text[value]
         return read_back(self.unit(self.answer), value)
 

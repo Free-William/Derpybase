@@ -743,6 +743,39 @@ def t21_compiles_to_python_and_sql():
     query = cc.to_sql(T, "day of row", "tables", "dates")
     ok([r[0] for r in db.execute(query + " ORDER BY rowid")] == expected,
        "SQLite day of row matches ISO calendar boundaries and whitespace, with NULL for invalid days")
+    def date_result(program, scope, args):
+        try:
+            answer = lang.run(T, program, scope, args)
+        except ValueError as error:
+            return None, str(error)
+        if isinstance(answer, lang.Held):
+            return None, answer.note
+        return answer.isoformat() if isinstance(answer, lang.dt.date) else answer, None
+
+    for program in ("day of row", "month of row", "in the range"):
+        query = cc.to_sql(T, program, "tables", "dates")
+        cursor = db.execute(query + " ORDER BY rowid")
+        want = [date_result(program, "tables", {"row": {"day": x}}) for x in raw_days]
+        ok([c[0] for c in cursor.description] == ["answer", "hold_reason"] and cursor.fetchall() == want,
+           "SQLite keeps the date error through " + program)
+    # A parse error aborts eager evaluation. A hold can still be decided.
+    steps = T.steps["in the range", "tables"]
+    original = steps[:]
+    try:
+        for op in ("both", "any of"):
+            for bounds in ("@range start|@range end", "@range end|@range start"):
+                for order in ("test|known", "known|test"):
+                    spec = [("day", "day of row", "row"), ("prev", "day before", "day"),
+                            ("test", "is before", "prev|@range start"), ("known", "is before", bounds),
+                            ("answer", op, order)]
+                    steps[:] = [dict(original[0], name=n, word=w, args=a, step=str(j))
+                                for j, (n, w, a) in enumerate(spec, 1)]
+                    query = cc.to_sql(T, "in the range", "tables", "dates")
+                    want = [date_result("in the range", "tables", {"row": {"day": x}}) for x in raw_days]
+                    ok(db.execute(query + " ORDER BY rowid").fetchall() == want,
+                       "SQLite date errors and holds " + op + " " + bounds + " " + order)
+    finally:
+        steps[:] = original
     for name, rs in (("rets", rets), ("ec", ec_elig)):
         cols = list(rs[0])
         db.execute("CREATE TABLE %s (%s)" % (name, ", ".join('"%s"' % c for c in cols)))
@@ -759,6 +792,11 @@ def t21_compiles_to_python_and_sql():
     query = cc.to_sql(T, "last covered day", scope, "spans")
     ok([r[0] for r in db.execute(query + " ORDER BY rowid")] == expected,
        "SQLite holds the day before 0001-01-01 and preserves valid, leap and open ends")
+    rejected = ["2024-02-30", "", None]
+    db.executemany("INSERT INTO spans VALUES (?)", [(x,) for x in rejected])
+    want = [date_result("last covered day", scope, {"it": {"span_end_exclusive": x}}) for x in ends + rejected]
+    ok(db.execute(query + " ORDER BY rowid").fetchall() == want,
+       "SQLite distinguishes underflow from parse failure and skips the unused open-end branch")
     db.execute('CREATE TABLE files ("file")')
     db.executemany("INSERT INTO files VALUES (?)", [[f] for f in files])
     # A whitespace-only return date must not turn into a second visit (C55).

@@ -275,8 +275,17 @@ def to_sql(T, program, scope, table):
     takes = p["takes"].split("|")
     if len(takes) != 1 or "|" in p["gives"]:
         raise NoSQL("%s takes %d things and gives %s; SQL here reads one row and gives one value" % (program, len(takes), p["gives"]))
-    expr = _sql_value(T, templates(T, "sql"), program, scope, p["gives"], takes[0])
-    return "SELECT %s AS answer FROM %s" % (expr, _q(table))
+    expr, error, hold = _sql_value(T, templates(T, "sql"), templates(T, "sql error"),
+                              templates(T, "sql reason"),
+                              program, scope, p["gives"], takes[0])
+    reason = _first_reason([error, hold])
+    # A consumer such as NOT can turn a rejected date into a real answer.
+    if reason:
+        expr = "(CASE WHEN %s IS NULL THEN %s END)" % (reason, expr)
+    columns = expr + " AS answer"
+    if reason:
+        columns += ", " + reason + " AS hold_reason"
+    return "SELECT %s FROM %s" % (columns, _q(table))
 
 
 def _ctx(T, key, scope):
@@ -298,12 +307,19 @@ def _sql_lit(v):
     return "'%s'" % str(v).replace("'", "''")
 
 
-def _sql_value(T, tpl, program, scope, name, source_column):
+def _first_reason(notes):
+    causes = [note for note in notes if note]
+    if not causes:
+        return None
+    return causes[0] if len(causes) == 1 else "COALESCE(%s)" % ", ".join(causes)
+
+
+def _sql_value(T, tpl, errors, reasons, program, scope, name, source_column):
     # Scalar calls rename their parameter locally but still read the outer SELECT column.
     p = T.program(program, scope)
     steps = {s["name"]: s for s in T.steps.get((p["program"], p["scope"]), [])}
     if name == p["takes"]:
-        return _q(source_column)
+        return _q(source_column), None, None
     s = steps.get(name)
     if s is None:
         raise NoSQL("%s needs %r from the program that calls it" % (program, name))
@@ -313,16 +329,17 @@ def _sql_value(T, tpl, program, scope, name, source_column):
         q = T.program(s["word"], scope)
         if args != [p["takes"]]:
             raise NoSQL("%s hands %s something other than its row" % (program, s["word"]))
-        return _sql_value(T, tpl, s["word"], scope, q["gives"], source_column)
+        return _sql_value(T, tpl, errors, reasons, s["word"], scope, q["gives"], source_column)
     if s["word"] not in tpl:
         raise NoSQL("the word %r has no SQL yet (step %r of %s)" % (s["word"], name, program))
     if tpl[s["word"]] == "@column":
         if args[0] != p["takes"] or dl.arg_kind(args[1]) not in ("text", "ctx"):
             raise NoSQL("%s takes a field of something other than its row" % program)
         col = args[1][1:-1] if dl.arg_kind(args[1]) == "text" else str(dl.ctx_value(_ctx(T, args[1][1:], scope)))
-        return _q(col)
-    parts = []
+        return _q(col), None, None
+    parts, failures, holds = [], [], []
     for a, sl in zip(args, slots):
+        error = hold = None
         k = dl.arg_kind(a)
         if sl == "program":
             raise NoSQL("%s hands a program to %r; SQL here has no lists" % (program, s["word"]))
@@ -333,8 +350,33 @@ def _sql_value(T, tpl, program, scope, name, source_column):
         elif k == "number":
             parts.append(number(a))
         else:
-            parts.append(_sql_value(T, tpl, program, scope, a, source_column))
-    return fill(tpl[s["word"]], parts)
+            value, error, hold = _sql_value(T, tpl, errors, reasons, program, scope, a, source_column)
+            parts.append(value)
+        failures.append(error)
+        holds.append(hold)
+    word = s["word"]
+    if word in ("both", "any of"):
+        # SQL three-valued logic can decide a held operand only if it is NULL.
+        parts = ["(CASE WHEN %s IS NULL THEN %s END)" % (hold, part) if hold else part
+                 for part, hold in zip(parts, holds)]
+    value = fill(tpl[word], parts)
+    if word == "either":
+        # A held test selects neither arm. Otherwise only the chosen arm ran.
+        for notes in (failures, holds):
+            if any(notes[1:]):
+                selected = fill(tpl[word], [parts[0], notes[1] or "NULL", notes[2] or "NULL"])
+                if holds[0]:
+                    selected = "(CASE WHEN %s IS NULL THEN %s END)" % (holds[0], selected)
+                notes[1:] = [selected]
+    if word in errors:
+        failures.append(fill(errors[word], parts + [value]))
+    if word in reasons:
+        holds.append(fill(reasons[word], parts + [value]))
+    hold = _first_reason(holds)
+    if hold and word in ("both", "any of"):
+        hold = "(CASE WHEN %s IS NULL THEN %s END)" % (value, hold)
+    # Eager arguments can raise even when another operand decides the answer.
+    return value, _first_reason(failures), hold
 
 
 def coverage(T):

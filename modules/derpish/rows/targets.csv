@@ -89,3 +89,5 @@ every where,python,(len([x for x in {1} if {2}(x)]) == len({1})),,"Python: held 
 share where,python,"(Held('out of nothing', 'cannot judge') if not {1} else __import__('fractions').Fraction(len([x for x in {1} if {2}(x)]), len({1})))",,
 average of,python,"divided_by(sum({1}), len({1}))",,
 count by,python,"{k: len(v) for k, v in groups_by({1}, {2}).items()}",,
+read date,sql error,(CASE WHEN {2} <> 'iso' THEN 'SQL cannot read date form ' || {2} WHEN {3} IS NULL THEN (CASE WHEN {1} IS NULL THEN 'None' ELSE quote({1}) END) || ' is not a day written ' || {2} END),,Use the untrimmed input and distinguish unsupported forms from invalid days.
+day before,sql reason,(CASE WHEN {1} IS NULL THEN 'no day to take the day before of' WHEN {2} IS NULL THEN 'no day before the first day' END),,An earlier parse failure takes precedence over a missing day.

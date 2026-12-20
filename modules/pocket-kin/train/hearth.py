@@ -352,17 +352,20 @@ def answer(held_path, base, adapter, out_path, bits=4, max_new=1100, pack="", ba
     if os.path.exists(part):
         with open(part, encoding="utf-8") as f:
             done = {r["i"]: r for r in map(json.loads, f)}
-    by, total = {}, 0
+    by, total, same = {}, 0, {}   # same: prompt -> every row that asks it; greedy answers repeat, so one run does them all
     with open(held_path, encoding="utf-8") as f:
         for i, line in enumerate(f):
             total += 1
             e = json.loads(line)
             if pack:
                 e["messages"][0] = {"role": "system", "content": kin.pack(MID, pack)}
-            if i not in done:
+            ask = json.dumps(e["messages"][:-1])
+            same.setdefault(ask, []).append(i)
+            if i not in done and len(same[ask]) == 1:
                 ids = tok.apply_chat_template(e["messages"][:-1], add_generation_prompt=True, enable_thinking=False,
                                               return_dict=False)
                 by.setdefault((len(ids), e["kind"]), []).append((i, ids))
+    twins = {i: g for g in same.values() for i in g}
     with open(part, "a", encoding="utf-8") as out:
         for _, rows_ in sorted(by.items()):
             for k in range(0, len(rows_), batch):
@@ -378,6 +381,9 @@ def answer(held_path, base, adapter, out_path, bits=4, max_new=1100, pack="", ba
                     done[i] = r
                     out.write(json.dumps(r) + "\n")
                 out.flush()
+    for i in range(total):
+        if i not in done:
+            done[i] = next(done[k] for k in twins[i] if k in done)
     with open(out_path, "w", encoding="utf-8", newline="\n") as out:
         out.writelines(json.dumps({k: v for k, v in done[i].items() if k != "i"}) + "\n" for i in range(total))
     os.remove(part)

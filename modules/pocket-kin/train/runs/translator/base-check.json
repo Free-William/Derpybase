@@ -1,0 +1,106 @@
+{
+ "core to high": {
+  "of": 10,
+  "right": 0
+ },
+ "english to steps": {
+  "of": 124,
+  "right": 0
+ },
+ "english to steps, Pip reads it": {
+  "of": 124,
+  "right": 0
+ },
+ "from Green": {
+  "of": 47,
+  "right": 1
+ },
+ "from Hearth": {
+  "of": 47,
+  "right": 0
+ },
+ "from Kite": {
+  "of": 47,
+  "right": 0
+ },
+ "from Lantern": {
+  "of": 47,
+  "right": 0
+ },
+ "from Mend": {
+  "of": 47,
+  "right": 0
+ },
+ "from Orchard": {
+  "of": 47,
+  "right": 0
+ },
+ "from Workshop": {
+  "of": 47,
+  "right": 0
+ },
+ "high to core": {
+  "of": 10,
+  "right": 0
+ },
+ "pathway high opens": {
+  "of": 124,
+  "right": 0
+ },
+ "pathway shape": {
+  "of": 124,
+  "right": 1
+ },
+ "pathway steps": {
+  "of": 124,
+  "right": 0
+ },
+ "pathway unclear": {
+  "of": 124,
+  "right": 0
+ },
+ "slice read": {
+  "of": 43,
+  "right": 0
+ },
+ "slice say little": {
+  "of": 47,
+  "right": 0
+ },
+ "slice word": {
+  "of": 25,
+  "right": 0
+ },
+ "slice write": {
+  "of": 47,
+  "right": 0
+ },
+ "to Green": {
+  "of": 47,
+  "right": 0
+ },
+ "to Hearth": {
+  "of": 47,
+  "right": 0
+ },
+ "to Kite": {
+  "of": 47,
+  "right": 0
+ },
+ "to Lantern": {
+  "of": 47,
+  "right": 0
+ },
+ "to Mend": {
+  "of": 47,
+  "right": 0
+ },
+ "to Orchard": {
+  "of": 47,
+  "right": 0
+ },
+ "to Workshop": {
+  "of": 47,
+  "right": 0
+ }
+}

@@ -18,3 +18,20 @@ rate at least as high,business/reporting,6,next missed,minus,next total|next cou
 rate at least as high,business/reporting,7,first part,times,first missed|next total
 rate at least as high,business/reporting,8,next part,times,next missed|first total
 rate at least as high,business/reporting,9,answer,at least,next part|first part
+rate check,business/reporting,1,first count,field,"line|""first_count"""
+rate check,business/reporting,2,first total,field,"line|""first_total"""
+rate check,business/reporting,3,next count,field,"line|""next_count"""
+rate check,business/reporting,4,next total,field,"line|""next_total"""
+rate check,business/reporting,5,low total,smaller of,first total|next total
+rate check,business/reporting,6,positive total,at least,low total|1
+rate check,business/reporting,7,low count,smaller of,first count|next count
+rate check,business/reporting,8,in range,at least,low count|0
+rate check,business/reporting,9,first check,at least,first total|first count
+rate check,business/reporting,10,next check,at least,next total|next count
+rate check,business/reporting,11,high check,both,first check|next check
+rate check,business/reporting,12,low check,both,positive total|in range
+rate check,business/reporting,13,answer,both,low check|high check
+checked rate order,business/reporting,1,good,rate check,line
+checked rate order,business/reporting,2,bad,not,good
+checked rate order,business/reporting,3,order,rate at least as high,line
+checked rate order,business/reporting,4,answer,held when,"bad|order|""bad count or total"""

@@ -595,7 +595,7 @@ def t19_tiers_and_ladder():
 # ---------------------------------------------------------------------------------------------------- 20 one Derpish, fancy tier, downloads
 def t28_rates_over_time():
     """Will (2026-12-17): "that's just math, time and context". Division, sums in each pile and rates over months
-    are core Derpish for every table; a field's words (PMPM, a dimension) come in a pack with no logic of its own."""
+    are core Derpish for every table; a field's words (PMPM, a dimension) come from packs that reuse the core operations."""
     H = lang.Held
     ok(lang.OPS["divided_by"](None, 10, 4) == 2.5 and lang.OPS["divided_by"](None, 1, 0) == H("divided by zero"),
        "divided by: 10 by 4 is 2.5; dividing by zero is held, never guessed")
@@ -1721,10 +1721,34 @@ def t_b35_reporting():
                 failures.append(values)
         ok(not failures, "729 standings with %r, first mismatch %r" % (missing, failures[:1]))
 
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE scores(wins INTEGER, points INTEGER)")
+    pending = lang.Held("pending", "missing")
+    for field in ("wins", "points"):
+        key = (field + " key", scope)
+        get_key = cp.load_python(t, *key)
+        query = cp.to_sql(t, *key, "scores")
+        failures = []
+        for w, p in product((-3, 0, 7, None, pending), repeat=2):
+            row = dict(wins=w, points=p)
+            db.execute("DELETE FROM scores")
+            db.execute("INSERT INTO scores VALUES (?,?)", tuple(None if x is pending else x for x in (w, p)))
+            result = db.execute(query).fetchone()[0]
+            values = (lang.run(t, *key, {"line": row}), get_key(row))
+            if all(isinstance(x, int) for x in (w, p)):
+                passed = all(x == -row[field] for x in values + (result,))
+            else:
+                passed = result is None and all(isinstance(x, lang.Held) for x in values)
+            if not passed:
+                failures.append(row)
+        ok(not failures, "%s standalone across three engines %r" % (key[0], failures[:1]))
+
+    checked = ("checked rate order", scope)
+    guarded = cp.load_python(t, *checked)
+    check_sql = cp.to_sql(t, "rate check", scope, "pairs")
     rate = ("rate at least as high", scope)
     compare = cp.load_python(t, *rate)
     sql = cp.to_sql(t, *rate, "pairs")
-    db = sqlite3.connect(":memory:")
     db.execute("CREATE TABLE pairs(first_count INTEGER, first_total INTEGER, next_count INTEGER, next_total INTEGER)")
     failures = []
     pairs = []
@@ -1740,8 +1764,28 @@ def t_b35_reporting():
         db.execute("DELETE FROM pairs")
         db.execute("INSERT INTO pairs VALUES (?,?,?,?)", (a, b, c, d))
         if (lang.run(t, *rate, {"line": row}) is not expected or compare(row) is not expected
-                or db.execute(sql).fetchone()[0] != expected):
+                or guarded(row) is not expected or lang.run(t, *checked, {"line": row}) is not expected
+                or db.execute(check_sql).fetchone()[0] != 1 or db.execute(sql).fetchone()[0] != expected):
             failures.append(row)
+    invalid = []
+    for a, b in [(-1, 2), (3, 2), (0, 0), (0, -2), (None, 2), (1, None), (pending, 2), (1, pending)]:
+        for values in ((a, b, 1, 2), (1, 2, a, b)):
+            row = dict(zip(("first_count", "first_total", "next_count", "next_total"), values))
+            db.execute("DELETE FROM pairs")
+            db.execute("INSERT INTO pairs VALUES (?,?,?,?)", tuple(None if x is pending else x for x in values))
+            if (not isinstance(guarded(row), lang.Held)
+                    or not isinstance(lang.run(t, *checked, {"line": row}), lang.Held)
+                    or db.execute(check_sql).fetchone()[0] == 1
+                    or ((a is pending or b is pending or a is None or b is None)
+                        and db.execute(sql).fetchone()[0] is not None)):
+                invalid.append(row)
+    ok(not invalid, "bad rates held or excluded by SQL check %r" % invalid[:1])
+    db.execute("DELETE FROM pairs")
+    db.execute("INSERT INTO pairs VALUES (1,4000000000,3000000000,3000000001)")
+    big = dict(first_count=1, first_total=4000000000, next_count=3000000000, next_total=3000000001)
+    ok(db.execute(check_sql).fetchone()[0] == 1 and db.execute(sql).fetchone()[0] is None
+       and guarded(big) is False and lang.run(t, *checked, {"line": big}) is False,
+       "one overflowing product leaves SQLite undecided while Python gives the exact order")
     db.close()
     ok(not failures, "rates match exact fractions across three engines, first mismatch %r" % failures[:1])
 

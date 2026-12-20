@@ -83,7 +83,7 @@ def _groups_by(xs, key):
     out = {}
     for x in xs:
         out.setdefault(key(x), []).append(x)
-    return {k: out[k] for k in sorted(out)}
+    return {k: out[k] for k in held_last(out)}
 
 
 def _uses_global(symbol):

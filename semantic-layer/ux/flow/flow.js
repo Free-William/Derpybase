@@ -511,7 +511,7 @@ function previewPair(box, ctx){
   const name = id => esc(nodeRow(ctx.attr, id).label) + ' (' + esc(id) + ')';
   const rows = result.pair.map((v, i) =>
     `<li>${i ? 'B' : 'A'} · Visit #${v.ordinal} at ${name(v.original)} → ${name(into)} + ${name(from)}</li>`).join('');
-  out.innerHTML = rows ? `<p>Was the visit at ${name(from)}? A says yes, B says no. The merged node alone cannot tell.</p>
+  out.innerHTML = rows ? `<p>Was the visit at ${name(from)}? A says yes, B says no. The merged node alone cannot tell. Visit numbers are per member. A and B may be different people.</p>
     <ul>${rows}</ul><p>Keep the original node to answer for each visit. In this selection the merge removes ${plural(result.lost, 'move')}.</p>
     <button type="button" class="chipbtn" data-flkeep>Keep separate</button>
     <button type="button" class="chipbtn" data-flmerge>Merge nodes</button>`

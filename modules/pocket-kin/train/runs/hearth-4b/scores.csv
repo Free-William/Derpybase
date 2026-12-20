@@ -1,0 +1,13 @@
+check,of,untrained,trained,untrained_with_pack,trained_with_pack,scored_by
+read a line as its step row,43,0,33,0,34,kit
+write a step row as a line,47,0,37,0,38,fair
+say it in the little voice,47,0,36,0,35,fair
+say it in Hearth's voice,47,0,35,0,35,fair
+plan: Pip reads it (one accepted plan),65,0,65,0,59,kit
+plan: same steps (one accepted plan),65,0,60,0,39,steps
+plan: Pip reads it (three long questions),59,0,35,0,35,kit
+plan: same steps (three long questions),59,0,0,0,0,steps
+character: leans into Hearth's words,12,11,7,12,7,kit
+explain a Derpish word,25,0,0,0,0,kit
+core to High,10,0,1,0,1,kit
+High to core,10,0,0,0,0,kit

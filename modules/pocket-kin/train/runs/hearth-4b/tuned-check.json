@@ -1,0 +1,50 @@
+{
+ "character, trait words": {
+  "of": 12,
+  "right": 7
+ },
+ "core to high": {
+  "of": 10,
+  "right": 1
+ },
+ "high to core": {
+  "of": 10,
+  "right": 0
+ },
+ "plan steps": {
+  "of": 124,
+  "right": 100
+ },
+ "slice read": {
+  "of": 43,
+  "right": 33
+ },
+ "slice say little": {
+  "of": 47,
+  "right": 10
+ },
+ "slice word": {
+  "of": 25,
+  "right": 0
+ },
+ "slice write": {
+  "of": 47,
+  "right": 8
+ },
+ "voice": {
+  "of": 47,
+  "right": 0
+ },
+ "voice words": {
+  "of": 3,
+  "right": 0
+ },
+ "voice words, meaning kept": {
+  "of": 3,
+  "right": 0
+ },
+ "voice, meaning kept": {
+  "of": 47,
+  "right": 7
+ }
+}

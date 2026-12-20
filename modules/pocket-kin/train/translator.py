@@ -113,7 +113,8 @@ def _lines(steps, voice=None):
         _, says = dl.voice_says(T, st["word"], P.SCOPE, voice)
         args = [a.strip() for a in st["args"].split("|")] if st["args"] else []
         body = dl.fill(says, ["*%s*" % a if a and not re.match(r'^[\d."-]', a) else a for a in args])
-        out.append("%d. *%s* is %s." % (i, st["name"].strip(), body))
+        line = dl.mark(T, voice, "@line") if hasattr(dl, "mark") else "{n}. *{name}* is {body}."
+        out.append(line.replace("{n}", str(i)).replace("{name}", st["name"].strip()).replace("{body}", body))
     return out
 
 

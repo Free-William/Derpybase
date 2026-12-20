@@ -129,8 +129,9 @@ body[data-fx-reduced="1"] details.fam[open] > .cards .card { animation:none !imp
 (function () {
   'use strict';
   const $ = s => document.querySelector(s), NS = 'http://www.w3.org/2000/svg', L = window.FX_LIB;
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-  const say = h => { $('#say').innerHTML = h; };
+  // text goes in as text nodes, never as markup, so no escape helper is needed
+  const h = (tag, props, ...kids) => { const e = document.createElement(tag); Object.entries(props || {}).forEach(([k, v]) => { if (v == null) return; if (k === 'class') e.className = v; else e.setAttribute(k, v); }); kids.flat().forEach(k => { if (k != null && k !== '') e.append(k); }); return e; };
+  const say = (...parts) => { $('#say').replaceChildren(...parts); };
   const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); Object.entries(attrs || {}).forEach(([k, v]) => e.setAttribute(k, v)); if (parent) parent.appendChild(e); return e; };
 
   // ---- made-up data
@@ -167,18 +168,22 @@ body[data-fx-reduced="1"] details.fam[open] > .cards .card { animation:none !imp
   function curveSvg(id) { const css = L.curves[id] || 'linear', m = /linear\((.*)\)/.exec(css), b = /cubic-bezier\(([^)]+)\)/.exec(css); let d;
     if (m) { const p = m[1].split(',').map(Number); d = 'M' + p.map((v, i) => `${(i / (p.length - 1) * 40).toFixed(1)},${(22 - v * 18).toFixed(1)}`).join('L'); }
     else if (b) { const [x1, y1, x2, y2] = b[1].split(',').map(Number); d = `M0,22 C${x1 * 40},${22 - y1 * 18} ${x2 * 40},${22 - y2 * 18} 40,4`; } else d = 'M0,22L40,4';
-    return `<svg class="curve" width="42" height="26" viewBox="-1 -2 42 26" aria-hidden="true"><line x1="0" y1="4" x2="40" y2="4"/><line x1="0" y1="22" x2="40" y2="22"/><path d="${d}"/></svg>`; }
+    const svg = el('svg', {class: 'curve', width: 42, height: 26, viewBox: '-1 -2 42 26', 'aria-hidden': 'true'});
+    el('line', {x1: 0, y1: 4, x2: 40, y2: 4}, svg); el('line', {x1: 0, y1: 22, x2: 40, y2: 22}, svg); el('path', {d}, svg); return svg; }
   function buildLib() { const box = $('#libscroll'); box.innerHTML = ''; const fams = [...new Set(L.patterns.map(p => p.family))];
     fams.forEach((f, k) => { const ps = L.patterns.filter(p => p.family === f), d = document.createElement('details'); d.className = 'fam'; if (k === 0 && document.body.dataset.look === 'desk') d.open = true;
-      d.innerHTML = `<summary data-glyph="${GLYPH[f] || '•'}">${esc(f[0].toUpperCase() + f.slice(1))} <span class="count">${ps.length}</span></summary><div class="cards">${ps.map(p => `
-        <article class="card" data-pattern="${esc(p.pattern)}">
-          ${p.status !== 'refused' ? `<button type="button" class="play" data-play="${esc(p.pattern)}" aria-label="Play ${esc(p.label)}">Play</button>` : ''}${curveSvg(p.curve)}
-          <h3>${esc(p.label)} <span class="st ${esc(p.status)}">${esc(p.status)}</span></h3>
-          <p>${esc(p.why)}</p>
-          <p><code>${esc(p.does)}</code> · ${esc(p.duration)} · <code>${esc(p.curve)}</code>${p.repeat !== 'once' ? ' · ' + esc(p.repeat) : ''}<br>on ${esc(p.applies_to)} · when ${esc(p.trigger)} · reduced motion: ${p.reduced ? `<code>${esc(p.reduced)}</code>` : 'nothing'}</p>
-          <div class="meta">${p.sources.split(/\s+/).filter(Boolean).map(s => { const r = SRC[s]; return r ? `<a class="lic" ${r.url && /^https:/.test(r.url) ? `href="${esc(r.url)}" target="_blank" rel="noopener"` : ''} title="${esc(r.credit)} · ${esc(r.license)} · used as ${esc(r.use)}">${esc(r.name.replace(/:.*$/, '').replace(/ \(.*$/, ''))} · ${esc(r.license.split(/[;(,]/)[0].trim())}</a>` : ''; }).join('')}
-            ${p.guidb_hint ? `<span class="lic" title="A search a person can run on the Game UI Database (we don't mine it)">look up: ${esc(p.guidb_hint)}</span>` : ''}</div>
-        </article>`).join('')}</div>`;
+      const lic = r => { const ok = r.url && /^https:/.test(r.url);
+        return h('a', {class: 'lic', href: ok ? r.url : null, target: ok ? '_blank' : null, rel: ok ? 'noopener' : null, title: `${r.credit} · ${r.license} · used as ${r.use}`},
+          `${r.name.replace(/:.*$/, '').replace(/ \(.*$/, '')} · ${r.license.split(/[;(,]/)[0].trim()}`); };
+      const card = p => h('article', {class: 'card', 'data-pattern': p.pattern},
+        p.status !== 'refused' ? h('button', {type: 'button', class: 'play', 'data-play': p.pattern, 'aria-label': `Play ${p.label}`}, 'Play') : null, curveSvg(p.curve),
+        h('h3', {}, p.label, ' ', h('span', {class: `st ${p.status}`}, p.status)),
+        h('p', {}, p.why),
+        h('p', {}, h('code', {}, p.does), ` · ${p.duration} · `, h('code', {}, p.curve), p.repeat !== 'once' ? ` · ${p.repeat}` : '', h('br'),
+          `on ${p.applies_to} · when ${p.trigger} · reduced motion: `, p.reduced ? h('code', {}, p.reduced) : 'nothing'),
+        h('div', {class: 'meta'}, p.sources.split(/\s+/).filter(Boolean).map(x => SRC[x] ? lic(SRC[x]) : null),
+          p.guidb_hint ? h('span', {class: 'lic', title: "A search a person can run on the Game UI Database (we don't mine it)"}, `look up: ${p.guidb_hint}`) : null));
+      d.append(h('summary', {'data-glyph': GLYPH[f] || '•'}, f[0].toUpperCase() + f.slice(1), ' ', h('span', {class: 'count'}, String(ps.length))), h('div', {class: 'cards'}, ps.map(card)));
       d.addEventListener('toggle', () => { if (d.open && document.body.dataset.look === 'arcade') box.querySelectorAll('details.fam').forEach(o => { if (o !== d) o.open = false; }); });
       box.appendChild(d); }); }
   // play a pattern on every element it applies to, so the card shows itself on the dashboard
@@ -189,7 +194,7 @@ body[data-fx-reduced="1"] details.fam[open] > .cards .card { animation:none !imp
     if (p.trigger === 'focus' && kinds.includes('focus_ring')) { FX.P[id] && FX.play(Object.assign(els[0], {}), id); }
     else els.slice(0, p.shape === 'to' ? 1 : 12).forEach((e, i) => FX.play(e, id, {index: i, count: els.length}));
     if (p.shape === 'to') setTimeout(() => els.forEach(e => FX.fire(e, {hover: 'unhover', preview: 'unhover', press: 'release', select: 'deselect', drag: 'drop', focus: 'blur', close: 'open', rest: 'unhover'}[p.trigger] || 'unhover')), 1100);
-    say(`<b>${esc(p.label)}</b> on ${esc(els.length)} element${els.length === 1 ? '' : 's'} (${esc(p.applies_to)}). ${FX.reduced() ? 'Reduced motion: only what doesn\'t move.' : FX.calm() ? 'Calm.' : ''}`); }
+    say(h('b', {}, p.label), ` on ${els.length} element${els.length === 1 ? '' : 's'} (${p.applies_to}). ${FX.reduced() ? 'Reduced motion: only what doesn\'t move.' : FX.calm() ? 'Calm.' : ''}`); }
 
   // ---- controls
   function setLook(lk) { document.body.dataset.look = lk; document.querySelectorAll('[data-look-btn]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lookBtn === lk)));
@@ -201,14 +206,14 @@ body[data-fx-reduced="1"] details.fam[open] > .cards .card { animation:none !imp
       const on = [...document.querySelectorAll('.chip[aria-pressed="true"]')].map(c => c.textContent); filt = on.length ? on : null; return; }
     const bar = e.target.closest('.bar, .bubble, .node'); if (bar) { const now = bar.getAttribute('aria-pressed') === 'true'; document.querySelectorAll('[data-fx="' + bar.dataset.fx + '"][aria-pressed="true"]').forEach(x => { if (x !== bar) x.setAttribute('aria-pressed', 'false'); }); bar.setAttribute('aria-pressed', String(!now)); FX.commit(bar); return; }
     const tab = e.target.closest('.tab'); if (tab) { document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t === tab))); return; }
-    if (e.target.closest('#refresh')) { const k = $('#kpi'), from = +k.textContent.replace(/,/g, ''), to = from + Math.round(80 + Math.random() * 240); FX.changed(k, from, to); document.querySelectorAll('.bar').forEach(b => FX.changed(b)); document.querySelectorAll('.line').forEach(l => FX.changed(l)); say(`Refreshed: <b>${to.toLocaleString()}</b> loans (was ${from.toLocaleString()}).`); return; }
-    if (e.target.closest('#apply')) { drawBars(true); FX.commit(document.querySelectorAll('main .tile')); say(filt ? `Filter applied: <b>${esc(filt.join(', '))}</b>.` : 'No branch picked, so every branch shows.'); return; }
+    if (e.target.closest('#refresh')) { const k = $('#kpi'), from = +k.textContent.replace(/,/g, ''), to = from + Math.round(80 + Math.random() * 240); FX.changed(k, from, to); document.querySelectorAll('.bar').forEach(b => FX.changed(b)); document.querySelectorAll('.line').forEach(l => FX.changed(l)); say('Refreshed: ', h('b', {}, to.toLocaleString()), ` loans (was ${from.toLocaleString()}).`); return; }
+    if (e.target.closest('#apply')) { drawBars(true); FX.commit(document.querySelectorAll('main .tile')); say(...(filt ? ['Filter applied: ', h('b', {}, filt.join(', ')), '.'] : ['No branch picked, so every branch shows.'])); return; }
     if (e.target.closest('#export')) { FX.done($('#export')); toast('Exported loans-by-branch.csv (made-up rows).'); return; }
     if (e.target.closest('#bad')) { FX.refuse($('#bad')); toast('Refused: Branch and Region are different keys, so merging them would double-count loans. Pick one key.', true); return; }
     if (e.target.closest('#libtoggle')) { const closed = document.body.classList.toggle('closed'); $('#libtoggle').setAttribute('aria-expanded', String(!closed)); $('#libtoggle').textContent = closed ? '◂' : '▸'; }
   });
   function toast(msg, err) { document.querySelectorAll('.toast').forEach(t => t.remove()); const t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : ''); t.dataset.fx = 'toast'; t.setAttribute('role', err ? 'alert' : 'status');
-    t.innerHTML = `${esc(msg)}<button type="button" aria-label="Close">×</button>`; document.body.appendChild(t); t.querySelector('button').onclick = () => t.remove(); FX.open && FX.fire(t, err ? 'error' : 'done'); if (!err) setTimeout(() => t.remove(), 6000); }
+    t.append(msg, h('button', {type: 'button', 'aria-label': 'Close'}, '×')); document.body.appendChild(t); t.querySelector('button').onclick = () => t.remove(); FX.open && FX.fire(t, err ? 'error' : 'done'); if (!err) setTimeout(() => t.remove(), 6000); }
   // the slider handle stretches at its ends (keyboard arrows or drag)
   const H = $('#handle'); let pos = 60;
   const move = d => { const n = pos + d; if (n < 0 || n > 100) { FX.edge(H); say('That is the end of the range.'); pos = Math.max(0, Math.min(100, n)); } else pos = n; H.style.left = `calc(${pos}% - 9px)`; };

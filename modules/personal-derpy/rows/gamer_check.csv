@@ -1,0 +1,7 @@
+game,genre,what_we_checked,how_personal_derpy_uses_it
+Factorio,Factory Logistics,Visible flow lines & bottleneck state at a glance,"Live GPU telemetry streams flow along Bus/Task/Local-First edges; blocked Little Door or P37 gates pulse clearly as bottlenecks."
+Into the Breach,Tactical Strategy,Hover action previews & calm zero-clutter readability,"Hovering a growth stage or approval button previews exactly what unlocks or loads before you click; every state fits without clutter."
+Civilization VI,Grand Strategy,Compact top yield bar & instant lens switching,"Top bar carries Growth Stage, Local-First Green Wh, Active Gate count, and GPU engine status—never dominating the screen."
+FTL: Faster Than Light,Ship Command,Crew/system status at a glance & instant pause,"Every LLM, local village home, and linked box shows status and duty in one view; Calm acts as instant tactical pause on all motion."
+Hades,Action Roguelike,Crisp 50ms hit-pause & high-contrast cards over rich visuals,"Approvals and task commits trigger a tight 50ms tactile hit-pause and optional sound cue while keeping >=7:1 card text over GPU art."
+Mini Metro,Minimalist Network,Organic spatial growth from tiny start to rich system,"Stage 1 begins as a calm 3-node lantern desk and visibly grows ring by ring into a 27+ node living Brain Carnival as the user expands."

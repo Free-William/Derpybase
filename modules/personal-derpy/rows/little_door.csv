@@ -1,0 +1,4 @@
+id,agent,action,target_path,risk,reason,status,sha_preview
+LD-01,gemini,write_export,exports/cedar-valley-q4-verified.xlsx,low,"Write read-back-verified Q4 workbook after your column approval (T-101).",waiting,sha256:8f41c0a2
+LD-02,codex,copy_receipt,team-out/Discussions/2026-12-20-contrast-receipt.md,low,"Copy verified forced-colors audit summary out of sandbox into team-out.",waiting,sha256:3b92e114
+LD-03,hearth,save_handover,DERPY-HANDOVER-2026-12-20.md,low,"Export cold-start handover packet built from live rows for portable chat pickup.",approved,sha256:a77c4e90

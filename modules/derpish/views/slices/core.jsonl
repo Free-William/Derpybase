@@ -125,6 +125,7 @@
 {"input": "week of", "output": "the Monday on or before {1} | example: week of(2024-02-04) -> 2024-01-29", "program": "week of", "scope": "", "task": "word"}
 {"input": "when", "output": "{2} run when {1} happens | example: when(\"the merge breaks\", the fix) -> act: when, when: the merge breaks, what: the fix", "program": "when", "scope": "", "task": "word"}
 {"input": "who can", "output": "those of {1} who can {2} | example: who can([can(Ada, drive the punt), can(Bo, bind thatch)], drive the punt) -> [who: Ada, can: drive the punt]", "program": "who can", "scope": "", "task": "word"}
+{"input": "whole number field", "output": "the {2} of {1}, which must be a whole number | example: whole number field(row{copies=\"01\"}, copies) -> held: copies '01' is not a whole number", "program": "whole number field", "scope": "", "task": "word"}
 {"input": "with", "output": "{1} with its {2} set to {3} | example: with(row{a=1}, a, 2) -> row{a=2}", "program": "with", "scope": "", "task": "word"}
 {"input": "without repeats", "output": "{1} with each thing kept just one time, earliest first | example: without repeats([b,a,b]) -> [a,b]", "program": "without repeats", "scope": "", "task": "word"}
 {"input": "year of", "output": "the year that {1} is in | example: year of(2024-05-15) -> 2024", "program": "year of", "scope": "", "task": "word"}

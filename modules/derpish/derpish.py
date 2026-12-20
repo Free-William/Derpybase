@@ -377,11 +377,11 @@ def multiple(x, n, way):
     return int(out) if out.denominator == 1 else float(out)
 
 
-def writer_sheet(T=None):
-    """The words a writer is shown by default (rows/sheet.csv marks the rest "more"): every word stays in the language
-    and in programs; the sheet only decides what goes in front of a writer (word-removal runs, PR 613, 2026-12-20:
-    cutting 43 rarely used words kept meaning within noise, and a short sheet suits small models)."""
-    more = {r["word"] for r in more_words()}
+def writer_sheet(short=False):
+    """The words a writer is shown: all of them by default; with short=True, those rows/sheet.csv doesn't mark "more".
+    Every word stays in the language and in programs. The short sheet is a trial (PR 613): cutting rare words held
+    meaning under a lenient judge, but one strict-judge f6 sample collapsed on ordering asks, so it isn't the default."""
+    more = {r["word"] for r in more_words()} if short else set()
     with open(os.path.join(HERE, "rows", "words.csv"), newline="") as f:
         return [r["word"] for r in csv.DictReader(f) if r["word"] not in more]
 
@@ -464,6 +464,18 @@ def day_each_month(n, first, last):
             out.append(d)
         y, m = (y + 1, 1) if m == 12 else (y, m + 1)
     return out
+
+
+def median_of(xs):
+    """The middle value (f6: median per supplier was lost); holds on an empty list or a hold inside, like smallest of."""
+    xs = list(xs)
+    if not xs:
+        return Held("no middle of nothing", "missing")
+    bad = next((x for x in xs if isinstance(x, Held) or x is None), False)
+    if bad is not False:
+        return bad if isinstance(bad, Held) else Held("a missing value in the list", "missing")
+    xs, k = sorted(xs), len(xs) // 2
+    return xs[k] if len(xs) % 2 else divided_by(xs[k - 1] + xs[k], 2)
 
 
 def is_allowed(who, act):
@@ -646,7 +658,7 @@ OPS = {
     "largest_of": lambda r, xs: largest_of(xs),
     "first_n_of": lambda r, xs, n: first_n_of(xs, n),
     "last_n_of": lambda r, xs, n: last_n_of(xs, n),
-    "rounded_to": _held2(rounded_to, "rounded to"),
+    "rounded_to": _held2(rounded_to, "rounded to places"),
     "is_within": lambda r, a, b, t: _held3(lambda a, b, t: abs(a - b) <= t, "is within")(a, b, t),
     "next_after": lambda r, xs, x: next_after(xs, x),
     "every_nth": lambda r, xs, n: every_nth(xs, n),
@@ -665,11 +677,11 @@ OPS = {
     "message": lambda r, who, what, how: {"act": "message", "who": who, "what": what, "how": how},
     "days_after_within": lambda r, a, b, n: _held3(lambda a, b, n: 0 <= (a - b).days <= n, "days after within")(a, b, n),
     "not_in": lambda r, xs, ys: [x for x in xs if x not in ys],
-    "rounded_down_to": _held2(lambda x, p: rounded_dir(x, p, "down"), "rounded down to"),
-    "rounded_up_to": _held2(lambda x, p: rounded_dir(x, p, "up"), "rounded up to"),
-    "rounded_up_to_multiple": _held2(lambda x, n: multiple(x, n, "up"), "rounded up to a multiple of"),
-    "rounded_down_to_multiple": _held2(lambda x, n: multiple(x, n, "down"), "rounded down to a multiple of"),
-    "rounded_to_multiple": _held2(lambda x, n: multiple(x, n, "nearest"), "rounded to a multiple of"),
+    "rounded_down_to": _held2(lambda x, p: rounded_dir(x, p, "down"), "rounded down to places"),
+    "rounded_up_to": _held2(lambda x, p: rounded_dir(x, p, "up"), "rounded up to places"),
+    "rounded_up_to_multiple": _held2(lambda x, n: multiple(x, n, "up"), "rounded up to nearest"),
+    "rounded_down_to_multiple": _held2(lambda x, n: multiple(x, n, "down"), "rounded down to nearest"),
+    "rounded_to_multiple": _held2(lambda x, n: multiple(x, n, "nearest"), "rounded to nearest"),
     "according_to": lambda r, v, src: {"value": v, "source": src},
     "can": lambda r, who, what: {"who": who, "can": what},
     "who_can": lambda r, xs, what: who_can(xs, what),
@@ -684,6 +696,7 @@ OPS = {
     "from_place": lambda r, xs, n: n if isinstance(n, Held) else list(xs)[int(n) - 1:] if int(n) >= 1 else Held("place %s is before the first" % n, "cannot judge"),
     "length_of": lambda r, t: t if isinstance(t, Held) else Held("no text to measure", "missing") if t is None else len(str(t)),
     "lines_of": lambda r, t: t if isinstance(t, Held) else Held("no text to split", "missing") if t is None else str(t).splitlines(),
+    "median_of": lambda r, xs: median_of(xs),
     "hours_between": _held2(lambda a, b: fractions.Fraction(int((b - a).total_seconds()), 3600), "hours between"),
     "pair_up": lambda r, xs, p: pair_up(xs, lambda pr: r.one(p, pr)),
     "lasting": lambda r, act, how: dict(act, lasts=how),

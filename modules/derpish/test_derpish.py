@@ -1735,7 +1735,7 @@ def t54_gap_speedrun_words():
     two = [("more than", [(60, 60), (61, 60), (None, 1)]), ("less than", [(59, 60), (60, 60), (lang.Held("x"), 1)]),
            ("days between", [(d(2024, 1, 30), d(2024, 2, 1)), (d(2024, 2, 1), d(2024, 1, 30)), (None, d(2024, 1, 1))]),
            ("days after", [(d(2024, 1, 30), 2), (d(9999, 12, 31), 1), (d(2024, 3, 1), -1)]),
-           ("rounded to", [(2.345, 2), (-2.5, 0), (2.675, 2), (None, 2)]),
+           ("rounded to places", [(2.345, 2), (-2.5, 0), (2.675, 2), (None, 2)]),
            ("first n of", [([1, 2, 3], 2), ([1], 5), ([1, 2], 0)]), ("last n of", [([1, 2, 3], 2), ([1], 5), ([1, 2], 0)])]
     one = [("smallest of", [[3, 1, 2], [], [3, None], [lang.Held("h"), 1]]), ("largest of", [[3, 1, 2], [], [2, lang.Held("h")]])]
     bad = []
@@ -1905,8 +1905,10 @@ def t56_acts_open_into_plain():
     with open(os.path.join(os.path.dirname(os.path.abspath(lang.__file__)), "rows", "words.csv"), newline="") as f:
         all_words = {r["word"] for r in csv.DictReader(f)}
     more = lang.more_words()
-    ok(all(m["word"] in all_words and m["why"] and m["evidence"] for m in more) and set(lang.writer_sheet()) | {m["word"] for m in more} == all_words,
+    ok(all(m["word"] in all_words and m["why"] and m["evidence"] for m in more) and set(lang.writer_sheet()) == all_words and set(lang.writer_sheet(short=True)) | {m["word"] for m in more} == all_words,
        "the writer sheet hides rarely used words, each with its evidence, and every word stays in the language (word-removal)")
+    ok(O["median_of"](None, [3, 1, 4, 1]) == 2 and O["median_of"](None, [5, 1, 3]) == 3 and O["median_of"](None, []).kind == "missing",
+       "median of is the middle value, halfway between two middles (held-out f6)")
     hb = lang.habits()
     ok(len(hb) >= 5 and all(len(h["says"].split()) <= 25 and h["evidence"] for h in hb),
        "writer habits are short rows, each with the run that earned it (held-out: one line beat a new word)")

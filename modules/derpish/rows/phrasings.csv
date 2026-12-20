@@ -62,7 +62,7 @@ is within,"{1} is about {2}, give or take {3}",person,About is a test with room 
 first n of,the top {2} of {1},person,Top N (G6).
 smallest of,the lowest of {1},person,Drop the lowest needs the lowest (G6).
 largest of,the highest of {1},person,The other end.
-rounded to,round {1} to {2} places,model,G10.
+rounded to places,round {1} to {2} places,model,G10.
 days between,how many days from {1} to {2},person,G2.
 days after,{2} days after {1},person,Due dates (G2).
 hand to,hand {2} to {1},person,G1.
@@ -96,8 +96,8 @@ not in,{1} except those in {2},person,R16.
 do both and wait,split {1} and {2} at once,person,R15.
 nearest of,the nearest {1} by {2},person,R17.
 nearest of,the closest {1} by {2},person,R17.
-rounded down to,{1} rounded down to {2} places,person,R20.
-rounded up to,{1} rounded up to {2} places,person,R20.
+rounded down to places,{1} rounded down to {2} places,person,R20.
+rounded up to places,{1} rounded up to {2} places,person,R20.
 lasting,{1} for {2},person,R21: hold the price for ten days.
 ahead of,{1} {3} before {2},person,R21.
 undo,undo {1},person,R22.
@@ -106,12 +106,12 @@ pair up,put {1} in twos so that {2},person,R23.
 pair up,put {1} in pairs where {2},person,R23.
 according to,{1} according to {2},person,R27.
 according to,{1} per {2},person,R27.
-rounded up to a multiple of,"{1} in {2}s, rounded up",person,R26: trays of 12.
-rounded down to a multiple of,{1} in full {2}s,person,R26.
+rounded up to nearest,"{1} in {2}s, rounded up",person,R26: trays of 12.
+rounded down to nearest,{1} in full {2}s,person,R26.
 who can,{1} who can {2},person,R31.
 who can,{1} able to {2},person,R31.
-rounded to a multiple of,{1} to the nearest {2},person,R32: nearest five minutes.
-rounded to,{1} to {2} decimal places,person,R32: one decimal place.
+rounded to nearest,{1} to the nearest {2},person,R32: nearest five minutes.
+rounded to places,{1} to {2} decimal places,person,R32: one decimal place.
 allowed only for,only {2} may {1},person,R35.
 match by,{1} checked with {2} by {3},person,R36.
 match by,{1} against {2} by {3},person,R36.
@@ -122,3 +122,4 @@ from place,{1} starting at row {2},person,R41: start at row three.
 length of,the characters in {1},person,R41.
 every nth,every {2}th of {1},person,R41: every fifth row.
 lines of,{1} one per line,person,R41.
+median of,the median of {1},person,f6.

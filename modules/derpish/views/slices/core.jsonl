@@ -72,6 +72,7 @@
 {"input": "local time", "output": "the moment the clock in {3} shows {2} on {1}, taking the one {4} minutes from world time when there are two | example: local time(2024-11-03, 01:30, America/New_York, -240) -> 2024-11-03 05:30 UTC", "program": "local time", "scope": "", "task": "word"}
 {"input": "look up", "output": "what {1} keeps under {2} | example: look up({a:1}, a) -> 1", "program": "look up", "scope": "", "task": "word"}
 {"input": "match by", "output": "each of {1} beside the one in {2} with the same {3} | example: match by(tickets, releases, bill of lading) -> [key: B1, this: ticket, that: release]", "program": "match by", "scope": "", "task": "word"}
+{"input": "median of", "output": "the middle of {1} in order, or halfway between the two middle ones | example: median of([3, 1, 4, 1]) -> 2", "program": "median of", "scope": "", "task": "word"}
 {"input": "message", "output": "{2} sent to {1} by way of {3} | example: message(\"Priya\", \"the code\", \"email\") -> act: message, who: Priya, what: the code, how: email", "program": "message", "scope": "", "task": "word"}
 {"input": "minus", "output": "{1} minus {2} | example: minus(5, 3) -> 2", "program": "minus", "scope": "", "task": "word"}
 {"input": "month of", "output": "the month that {1} is in | example: month of(2024-02-29) -> 2024-02", "program": "month of", "scope": "", "task": "word"}
@@ -92,12 +93,12 @@
 {"input": "read cents", "output": "{1} read as money in cents | example: read cents(28.05) -> 2805", "program": "read cents", "scope": "", "task": "word"}
 {"input": "read date", "output": "{1} read as a day written {2} | example: read date(03/04/2024, us) -> 2024-03-04", "program": "read date", "scope": "", "task": "word"}
 {"input": "remind", "output": "{1} reminded of {2} on {3} | example: remind(\"Ann\", the dues, 2024-02-05) -> act: remind, who: Ann, what: the dues, when: 2024-02-05", "program": "remind", "scope": "", "task": "word"}
-{"input": "rounded down to", "output": "{1} rounded down to {2} places | example: rounded down to(3.7, 0) -> 3", "program": "rounded down to", "scope": "", "task": "word"}
-{"input": "rounded down to a multiple of", "output": "{1} rounded down to a whole number of steps of {2}, given as that total | example: rounded down to a multiple of(30, 12) -> 24", "program": "rounded down to a multiple of", "scope": "", "task": "word"}
-{"input": "rounded to", "output": "{1} rounded to {2} places, a half going away from zero | example: \"rounded to(2.345, 2) -> 2.35; rounded to(7.26, 1) -> 7.3\"", "program": "rounded to", "scope": "", "task": "word"}
-{"input": "rounded to a multiple of", "output": "{1} rounded to the nearest step of {2}, a half going away from zero | example: rounded to a multiple of(17, 5) -> 15", "program": "rounded to a multiple of", "scope": "", "task": "word"}
-{"input": "rounded up to", "output": "{1} rounded up to {2} places | example: rounded up to(3.2, 0) -> 4", "program": "rounded up to", "scope": "", "task": "word"}
-{"input": "rounded up to a multiple of", "output": "{1} rounded up to a whole number of steps of {2}, given as that total | example: rounded up to a multiple of(30, 12) -> 36", "program": "rounded up to a multiple of", "scope": "", "task": "word"}
+{"input": "rounded down to nearest", "output": "{1} rounded down to a whole number of steps of {2}, given as that total | example: rounded down to nearest(30, 12) -> 24", "program": "rounded down to nearest", "scope": "", "task": "word"}
+{"input": "rounded down to places", "output": "{1} rounded down to {2} places | example: rounded down to places(3.7, 0) -> 3", "program": "rounded down to places", "scope": "", "task": "word"}
+{"input": "rounded to nearest", "output": "{1} rounded to the nearest step of {2}, a half going away from zero | example: rounded to nearest(17, 5) -> 15", "program": "rounded to nearest", "scope": "", "task": "word"}
+{"input": "rounded to places", "output": "{1} rounded to {2} places, a half going away from zero | example: \"rounded to places(2.345, 2) -> 2.35; rounded to places(7.26, 1) -> 7.3\"", "program": "rounded to places", "scope": "", "task": "word"}
+{"input": "rounded up to nearest", "output": "{1} rounded up to a whole number of steps of {2}, given as that total | example: rounded up to nearest(30, 12) -> 36", "program": "rounded up to nearest", "scope": "", "task": "word"}
+{"input": "rounded up to places", "output": "{1} rounded up to {2} places | example: rounded up to places(3.2, 0) -> 4", "program": "rounded up to places", "scope": "", "task": "word"}
 {"input": "rows of file", "output": "the rows in {1}, file {2} | example: rows of file(inputs, \"returns.csv\") -> [{person: P001, ...}, ...]", "program": "rows of file", "scope": "", "task": "word"}
 {"input": "share out", "output": "{1} whole units (cents, boxes, hours...) shared out across {2} by their sizes: each gets its whole units, rounding down, then each unit left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again | example: share out(100, {a:1,b:2}) -> {a:34,b:66}", "program": "share out", "scope": "", "task": "word"}
 {"input": "share where", "output": "the share of {1} that {2} says yes to | example: share where([1,2,3,4], is odd) -> 1/2; share where([], is odd) -> held", "program": "share where", "scope": "", "task": "word"}
@@ -120,4 +121,4 @@
 {"input": "with", "output": "{1} with its {2} set to {3} | example: with(row{a=1}, a, 2) -> row{a=2}", "program": "with", "scope": "", "task": "word"}
 {"input": "without repeats", "output": "{1} with each thing kept just one time, earliest first | example: without repeats([b,a,b]) -> [a,b]", "program": "without repeats", "scope": "", "task": "word"}
 {"input": "year of", "output": "the year that {1} is in | example: year of(2024-05-15) -> 2024", "program": "year of", "scope": "", "task": "word"}
-{"input": "your way", "output": "{2} done your way (summarize, explain, write, draw...), to {1} | example: your way(make it cheerful, picture) -> held: your way: make it cheerful", "program": "your way", "scope": "", "task": "word"}
+{"input": "your way", "output": "{2} done your way (summarize, explain, write, draw, plot, play...), to {1} | example: your way(make it cheerful, picture) -> held: your way: make it cheerful", "program": "your way", "scope": "", "task": "word"}

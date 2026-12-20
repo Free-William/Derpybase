@@ -179,7 +179,23 @@ def days_from(a, b):
 
 
 def month_of(d):
-    return "%04d-%02d" % (d.year, d.month)
+    d = _day(d, "month")
+    return d if isinstance(d, Held) else "%04d-%02d" % (d.year, d.month)
+
+
+def week_of(d):
+    d = _day(d, "week")
+    return d if isinstance(d, Held) else (d - dt.timedelta(days=d.weekday())).isoformat()
+
+
+def quarter_of(d):
+    d = _day(d, "quarter")
+    return d if isinstance(d, Held) else "%04d-Q%d" % (d.year, (d.month + 2) // 3)
+
+
+def year_of(d):
+    d = _day(d, "year")
+    return d if isinstance(d, Held) else "%04d" % d.year
 
 
 def day_of_month(month, n):
@@ -345,10 +361,10 @@ OPS = {
     "later_of": _held2(lambda a, b: max(a, b), "later of"),
     "earlier_of": _held2(lambda a, b: min(a, b), "earlier of"),
     "days_from": _held2(days_from, "days from"),
-    "month_of": lambda r, d: (lambda d: d if isinstance(d, Held) else month_of(d))(_day(d, "month")),
-    "week_of": lambda r, d: (lambda d: d if isinstance(d, Held) else (d - dt.timedelta(days=d.weekday())).isoformat())(_day(d, "week")),
-    "quarter_of": lambda r, d: (lambda d: d if isinstance(d, Held) else "%04d-Q%d" % (d.year, (d.month + 2) // 3))(_day(d, "quarter")),
-    "year_of": lambda r, d: (lambda d: d if isinstance(d, Held) else "%04d" % d.year)(_day(d, "year")),
+    "month_of": lambda r, d: month_of(d),
+    "week_of": lambda r, d: week_of(d),
+    "quarter_of": lambda r, d: quarter_of(d),
+    "year_of": lambda r, d: year_of(d),
     "day_of_month": lambda r, m, n: day_of_month(m, n),
     "each": lambda r, xs, p: [r.one(p, x) for x in xs],
     "keep": lambda r, xs, p: [x for x in xs if r.one(p, x)],

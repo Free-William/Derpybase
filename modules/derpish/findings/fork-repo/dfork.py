@@ -19,6 +19,7 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+os.environ.setdefault("DERPISH_FORK_HOME", HERE)  # so a copy of a forked file made by a child process still finds the switch
 sys.path.insert(0, os.path.join(HERE, "..", ".."))
 import derpish  # noqa: E402
 import preview  # noqa: E402

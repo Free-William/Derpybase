@@ -144,8 +144,20 @@ def apply(root, said):
         first = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
         depth = rel.count("/")
         up = ", ".join(['".."'] * depth) if depth else ""
-        header = ('import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), %s'
-                  '"modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)') % (up + ", " if up else "")
+        here = "_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), %s\"modules\", \"derpish\", \"findings\", \"fork-repo\")" % (up + ", " if up else "")
+        # The switch is found beside the repo, or through DERPISH_FORK_HOME when the file was copied out of it (a
+        # test that copies a folder to a temp dir, breaks.csv row 6). Not found: the file runs as its plain Python,
+        # because keeping Python is always allowed (Will 12-20 22:02Z); DERPISH_FORK_STRICT=1 makes it an error.
+        header = "\n".join([
+            "import os as _os, sys as _sys  # Derpish fork (make_fork.py)",
+            "_dhome = [_d for _d in (%s, _os.environ.get(\"DERPISH_FORK_HOME\", \"\")) if _d and _os.path.isfile(_os.path.join(_d, \"dfork.py\"))]" % here,
+            "if _dhome or _os.environ.get(\"DERPISH_FORK_STRICT\"):",
+            "    _sys.path.insert(0, _dhome[0] if _dhome else \"\")",
+            "    import dfork as _dfork",
+            "else:",
+            "    class _dfork:",
+            "        said = staticmethod(lambda program, scope: (lambda f: f))",
+        ])
         at = sorted(((first[s["function"]].lineno, s) for s in items), key=lambda x: -x[0])
         for ln, s in at:
             lines.insert(ln - 1, '@_dfork.said("%s", "%s")' % (s["programs"][-1]["program"], s["scope"]))

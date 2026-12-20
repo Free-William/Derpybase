@@ -595,6 +595,7 @@
     var pv = hooks.vagg; hooks.vagg = opts.agg || {}; try { draw[vizId](g, c); legendFor(g, c, vizId); } finally { hooks.vagg = pv; }   /* hooks.vagg: what S.aggOf answers while this view draws (and, for the live view, until the next draw) */
     /* rules.csv animate_max_marks: thumbnails and big views draw still (thousands of entrance animations froze the page) */
     svg.classList.toggle('still', mini || c.k > +rule('animate_max_marks', 400));
+    if (!mini && window.DERPY_ENGINES?.lightMarks) window.DERPY_ENGINES.lightMarks(svg, look, opts.markLight);
     return { enc: enc, year: yr, timeField: tf, rows: rows, cats: c.catList || null };
   }
 

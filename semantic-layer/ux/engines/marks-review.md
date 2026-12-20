@@ -1,0 +1,9 @@
+# GPU marks · Codex DERPY · draft for synthesis on PR 663
+
+Open suite/mark-lights.html from disk. Change World data between five charts and toggle Original SVG to compare the four treatments against the same marks. The two default rows are Porcelain (Desk, a fine upper edge) and Aurora (Arcade, a broad cyan halo). Etch adds ink contours. Pulse uses a narrow pink rim and a faster sweep. Set data-mark-light on a chart ancestor to the take in engines/rows/mark_lights.csv or use off. The comparison page exposes all four, the normal suite follows its look.
+
+The suite and engine-enabled DViz hosts share one WebGL2 context. A 2D mask follows SVG geometry, then a fragment shader computes lighting. A one-shot CSS mask sweeps the light on Arcade. This is a decorative trail across the plot, not a claim about flow direction. Reduced motion and Calm suppress it. Forced colors, more contrast, missing GL, lost context, large plots and unknown takes leave plain SVG. The embedded standalone Studio page was not regenerated. Flow coverage is the suite's Sankey. The separate flow.js animation system is unchanged.
+
+Design review used Mini Metro for readable connections, Hades for distinct focus and Mario Kart for short-lived trails. Selection and focus take precedence, and existing sound and remembered mute remain untouched. The comparison switch keeps the same data and axes for all four variants. No authoring parity or real-device speed claim.
+
+Run node engines/test_marks.js --software with Playwright, or set CHROME with playwright-core. Headless Chromium SwiftShader passed 20 chart/treatment combinations with distinct nonempty pixels, click-through, forced colors, reduced motion, live context loss, plugin bars, styled SVG export and disabled WebGL. Node engine and viz suites passed 70 and 212 checks. Generated rows matched build.py with the base WASM bytes reused. No clang rebuild. Hardware and independent visual review remain open.

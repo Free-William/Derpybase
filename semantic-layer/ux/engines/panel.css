@@ -63,3 +63,8 @@
 .bigdots-ring{fill:none;stroke:var(--acc,#2a5bd7);stroke-width:2;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.eng-bar u,.eng-chip.pulse{animation:none}.eng-g1,.eng-opt{transition:none}}
 body[data-calm="1"] .eng-bar u,body[data-calm="1"] .eng-chip.pulse{animation:none}
+
+/* Focus, selection, export and contrast have priority over decorative light. */
+.dv-hl .mark-light, .hassel .mark-light,
+svg:has(.dim,.dashdim,.dv-focus,.mk:hover,.mk:focus) .mark-light { visibility:hidden }
+@media print, (forced-colors:active), (prefers-contrast:more) { .mark-light { display:none } }

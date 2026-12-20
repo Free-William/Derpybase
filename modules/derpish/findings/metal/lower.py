@@ -154,6 +154,8 @@ class Program:
             return "text"
         if k == "ctx":
             v = dl.ctx_value(self.T.ctx(a[1:], self.scope))
+            if isinstance(v, bool):
+                return "bits"
             if isinstance(v, list):
                 return "number" if all(isinstance(e, int) for e in v) else "text"
             return "day" if isinstance(v, dt.date) else "number" if isinstance(v, int) else "text"
@@ -171,9 +173,7 @@ class Program:
             return known[0] if known else None   # an input with no value yet holds nothing to mix up
         if kinds.get(a) == "bits":
             return "bits"
-        # Only an unresolved input is unknown. A number reached through several
-        # inherited lanes is still a number once encode has inspected the batch.
-        return self.unit(a, unknown_input=None)
+        return self.unit(a, unknown_input=None, kinds=kinds)
 
     CAL = {"month": lambda t: int(t[:4]) * 12 + int(t[5:7]) - 1, "quarter": lambda t: int(t[:4]) * 4 + int(t[6]) - 1,
            "year": lambda t: int(t), "week": lambda t: day_number(dt.date.fromisoformat(t)),
@@ -217,6 +217,7 @@ class Program:
 
     REQUIRES = {
         "is empty": "text",
+        **dict.fromkeys(("not", "both", "any of"), "bits"),
         **dict.fromkeys(("plus", "minus", "times", "divided by", "out of"), "number"),
         **dict.fromkeys(("day before", "week of", "month of", "quarter of", "year of"), "day"),
     }
@@ -228,7 +229,8 @@ class Program:
         required = self.REQUIRES.get(word)
         for a in args[:2]:
             unit = self.static_unit(a, kinds)
-            if unit is None:
+            # A value column never supplies a yes mask, even for an all-missing batch.
+            if unit is None and required != "bits":
                 continue
             if required is None:
                 if unit not in self.CAL and unit != "number":
@@ -346,7 +348,7 @@ class Program:
             return self.words.text[value]
         return read_back(unit, value)
 
-    def unit(self, name, unknown_input="number"):
+    def unit(self, name, unknown_input="number", kinds=None):
         """day, week, month, quarter, year or number: what a step's lane holds, followed through 'gives'."""
         g = self.gives.get(name)
         for _ in range(len(self.steps) + 2):
@@ -355,6 +357,10 @@ class Program:
             if g[0] == "input":
                 return self.units.get(g[1], unknown_input)
             if g[0] == "lane":
+                # Follow ordinary inherited lanes iteratively. At a choice, x3
+                # may carry the only known unit, so inspect both branches.
+                if kinds is not None and self.step_args.get(g[1], (None,))[0] == "either":
+                    return self.static_unit(g[1], kinds)
                 g = self.gives.get(g[1])
                 continue
             return "number"
@@ -362,12 +368,23 @@ class Program:
 
 
 def test_operand_units():
-    """Run with python lower.py. Each review case must refuse before a backend sees the batch."""
+    """Run with python lower.py. Check refusal, decoding and batch reuse before code generation."""
 
     T = dl.Language()
     choice = 'low=plus(f_finish|1);room=at least(60|low);choice=either(room|low|"full");'
     minutes = [{"finish": x} for x in (0, 1, 2, 60)]
+    leap = dt.date(2024, 2, 29)
+    rows_day = [{"a": None, "c": -1, "d": leap}]
+    pred = "p=at least(f_c|0);"
+    day = pred + "e=either(p|f_a|f_d);"
+    month = pred + "m=month of(f_d);e=either(p|f_a|m);l=larger of(e|m)"
     cases = [
+        ("R1 add", day + "m=day before(e);s=plus(m|1)", rows_day),
+        ("R1 order", month + ";s=at least(l|f_d)", rows_day),
+        ("R1 blank", day + "m=day before(e);s=is empty(m)", rows_day),
+        ("R2 not", "s=not(f_a)", [{"a": 1}]),
+        ("R2 both", pred + "s=both(p|f_a)", [{"a": 1, "c": 1}]),
+        ("R2 any", pred + "s=any of(f_a|p)", [{"a": None, "c": 1}]),
         ("M1A", choice + "p=times(choice|1)", minutes[:2] + minutes[-1:]),
         ("M1B", choice + 'p=times(choice|1);s=is(p|"full")', minutes),
         ("M3A", choice + "s=is empty(choice)", minutes),
@@ -386,8 +403,8 @@ def test_operand_units():
     ]:
         cases.append((label, f"a={left} of(f_d);b={right} of(f_e);s=at least(a|b)",
                       [{"d": dt.date.fromisoformat(d), "e": dt.date.fromisoformat(e)}]))
-    accepted = []
-    for label, steps, rows in cases:
+
+    def build(label, steps, rows):
         key = (label, "review")
         program = [{"name": "f_" + c, "word": "field", "args": f'row|"{c}"'}
                    for c in sorted({c for row in rows for c in row})]
@@ -397,8 +414,25 @@ def test_operand_units():
             program.append({"name": name, "word": word, "args": args})
         T.steps[key] = program
         T.programs[key] = {"program": label, "scope": "review", "gives": name}
+        return Program(T, label, "review", "row")
+
+    for steps, value, expected in [
+        (day + "s=day before(e)", day_number(leap) - 1, leap - dt.timedelta(days=1)),
+        (day + "s=earlier of(e|f_d)", day_number(leap), leap),
+        (month, 24289, "2024-02"),
+    ]:
+        prog = build("decode", steps, rows_day)
+        prog.encode(rows_day)
+        assert prog.decode("col", None, True, value) == expected
+    match = build("match", month + ';s=is(l|"2024-02")', rows_day)
+    match.encode(rows_day)
+    assert match.steps[-1]["leaves"]["x2"] == ("const", 24289)
+    build("logic", pred + "q=not(p);r=both(p|q);s=any of(q|r)", rows_day).encode(rows_day)
+
+    accepted = []
+    for label, steps, rows in cases:
         try:
-            Program(T, label, "review", "row").encode(rows)
+            build(label, steps, rows).encode(rows)
         except NotImplementedError:
             continue
         accepted.append(label)

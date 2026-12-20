@@ -24,8 +24,6 @@ jobs:
         run: python semantic-layer/ux/engines/build.py --check && python semantic-layer/ux/engines/build.py
       - name: Every engine against the row engine, in node
         run: node semantic-layer/ux/engines/test_engines.js
-      - name: Deliberate breaks (tools/mutate)
-        run: python tools/mutate/run.py semantic-layer/ux/engines
       - name: In a browser (suite both looks, forced fallbacks, GPU failure, viz kit + plugin chip)
         run: node semantic-layer/ux/engines/test_page.js --rows 100000
       - name: GPU light on ordinary marks (rows/effects.csv, both looks, labels, colour, contrast, calm, shared context)
@@ -36,3 +34,5 @@ jobs:
         run: node semantic-layer/ux/engines/test_mark_input.js
       - name: Contrast as rendered (lit, plain SVG, forced colours)
         run: node semantic-layer/ux/engines/test_contrast.js --report
+      - name: Deliberate breaks (tools/mutate), last: every suite above has shown its own failures first
+        run: python tools/mutate/run.py semantic-layer/ux/engines

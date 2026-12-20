@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en" data-look="desk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Cedar Valley Population Health · Semantic GPU Workbench (Gemini R2 · Synthetic Data)</title>
+<style>
+:root{
+  --bg:#f5f3ed;
+  --surface:#ffffff;
+  --surface-glass:rgba(255,255,255,0.93);
+  --surface-alt:#efece4;
+  --border:#d6d1c6;
+  --border-strong:#b8b1a3;
+  --ink:#161922;
+  --ink-muted:#4a5160;
+  --ink-soft:#687082;
+  --care:#d95638;
+  --care-soft:#fdece8;
+  --fin:#4338ca;
+  --fin-soft:#ecebff;
+  --teal:#0f766e;
+  --teal-soft:#e6f6f4;
+  --warn:#b45309;
+  --shadow-sm:0 2px 6px rgba(22,25,34,.09), 0 1px 0 rgba(255,255,255,.78) inset;
+  --shadow-md:0 10px 26px rgba(22,25,34,.14), 0 1px 0 rgba(255,255,255,.82) inset;
+  --shadow-lg:0 18px 44px rgba(22,25,34,.20), 0 1px 0 rgba(255,255,255,.88) inset;
+  --stage-bg:#fbfaf7;
+  --fui-tick:rgba(67,56,202,.44);
+  --ease-fast:cubic-bezier(.2,0,0,1);
+  --ease-spring:cubic-bezier(.22,1.18,.36,1);
+  --dur-ui:150ms;
+}
+html[data-look="hud"]{
+  --bg:#090d16;
+  --surface:#121826;
+  --surface-glass:rgba(16,23,38,0.86);
+  --surface-alt:#182135;
+  --border:#2a3752;
+  --border-strong:#445982;
+  --ink:#f1f5f9;
+  --ink-muted:#b8c4d9;
+  --ink-soft:#8b9bb8;
+  --care:#ff785a;
+  --care-soft:rgba(255,120,90,.16);
+  --fin:#818cf8;
+  --fin-soft:rgba(129,140,248,.18);
+  --teal:#2dd4bf;
+  --teal-soft:rgba(45,212,191,.16);
+  --warn:#fbbf24;
+  --shadow-sm:0 3px 10px rgba(0,0,0,.44), 0 1px 0 rgba(148,163,184,.16) inset;
+  --shadow-md:0 12px 32px rgba(0,0,0,.58), 0 1px 0 rgba(148,163,184,.20) inset;
+  --shadow-lg:0 22px 54px rgba(0,0,0,.72), 0 1px 0 rgba(148,163,184,.24) inset;
+  --stage-bg:#0a101d;
+  --fui-tick:rgba(45,212,191,.62);
+  --ease-spring:cubic-bezier(.24,1.34,.38,1);
+  --dur-ui:175ms;
+}
+/* Addendum 1 (cloud/256): Game HUD & Sci-Fi FUI subtle 2.5D elevation, glass specular hairlines & corner reticles (no full 3D) */
+.kpi-tile,.shelf,.sem-card,.float-card,.assembly-banner{box-shadow:var(--shadow-sm)}
+.shelf.drag-over::after,.float-card.open::after,.assembly-banner.open::after{
+  content:"";position:absolute;inset:3px;pointer-events:none;border-radius:7px;
+  background:
+    linear-gradient(to right,var(--fui-tick) 8px,transparent 8px) 0 0 / 100% 1.5px no-repeat,
+    linear-gradient(to bottom,var(--fui-tick) 8px,transparent 8px) 0 0 / 1.5px 100% no-repeat,
+    linear-gradient(to left,var(--fui-tick) 8px,transparent 8px) 100% 100% / 100% 1.5px no-repeat,
+    linear-gradient(to top,var(--fui-tick) 8px,transparent 8px) 100% 100% / 1.5px 100% no-repeat;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:13px/1.4 "Inter","Segoe UI",system-ui,-apple-system,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{display:grid;grid-template-rows:auto auto 1fr;height:100vh;width:100vw}
+
+/* Header */
+.topbar{display:flex;align-items:center;gap:6px;padding:5px 10px;background:var(--surface);border-bottom:1px solid var(--border);z-index:30;flex-wrap:nowrap;overflow-x:auto}
+.brand{display:flex;align-items:center;gap:6px;margin-right:2px;flex:none}
+.brand h1{margin:0;font-size:13px;font-weight:750;letter-spacing:-.01em;white-space:nowrap}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.badge-syn{background:#fef3c7;color:#78350f;border-color:#f59e0b}
+html[data-look="hud"] .badge-syn{background:#451a03;color:#fde68a;border-color:#d97706}
+.badge-gpu{background:var(--teal-soft);color:var(--teal);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.seg{display:inline-flex;background:var(--surface-alt);border:1px solid var(--border);border-radius:7px;padding:2px;gap:1px;flex:none}
+.seg button{border:0;background:transparent;padding:3px 8px;border-radius:5px;font-size:11px;font-weight:600;color:var(--ink-muted);white-space:nowrap;transition:background var(--dur-ui) var(--ease-fast),color var(--dur-ui) var(--ease-fast)}
+.seg button:hover{color:var(--ink)}
+.seg button.active{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm)}
+.btn{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:11px;font-weight:600;white-space:nowrap;flex:none;transition:background var(--dur-ui),border-color var(--dur-ui),transform var(--dur-ui)}
+.btn:hover{border-color:var(--border-strong);background:var(--surface-alt)}
+.btn:active{transform:scale(.97)}
+.btn.active,.btn-primary{background:var(--fin);color:#fff;border-color:var(--fin)}
+.btn:focus-visible,.seg button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--fin);outline-offset:2px}
+
+/* KPI + Shelves Band */
+.band-top{display:grid;grid-template-columns:minmax(420px,1fr) minmax(490px,1.4fr);gap:10px;padding:7px 12px;background:var(--surface);border-bottom:1px solid var(--border);z-index:25}
+html[data-look="hud"] .band-top{grid-template-columns:1fr;padding:6px 12px}
+.kpi-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.kpi-tile{position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:6px 9px 6px 12px;border-radius:9px;border:1px solid var(--border);background:var(--surface-alt);text-align:left;transition:transform var(--dur-ui) var(--ease-spring),border-color var(--dur-ui)}
+.kpi-tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:9px 0 0 9px;background:var(--tile-col,var(--fin))}
+.kpi-val{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1;color:var(--ink)}
+.kpi-lbl{font-size:10.5px;font-weight:650;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-den{font-size:9.5px;color:var(--ink-soft);font-family:ui-monospace,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.shelves-area{display:flex;flex-direction:column;gap:4px;justify-content:center}
+html[data-look="hud"] .shelves-area{display:none}
+.shelves-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.shelf{position:relative;display:flex;flex-direction:column;gap:2px;padding:5px 8px;border-radius:9px;border:1.5px solid var(--border);background:var(--surface-alt);transition:border-color var(--dur-ui),background var(--dur-ui),transform var(--dur-ui) var(--ease-spring)}
+.shelf.drag-over{border-style:dashed;border-color:var(--fin);background:var(--fin-soft);transform:scale(1.02)}
+.shelf.snapped{animation:shelfSnap 220ms var(--ease-spring)}
+@keyframes shelfSnap{0%{transform:scale(.97)}55%{transform:scale(1.03)}100%{transform:scale(1)}}
+.shelf-head{display:flex;align-items:center;justify-content:space-between;font-size:9.8px;font-weight:750;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft)}
+.shelf-select{width:100%;border:0;background:transparent;font-weight:700;font-size:11.8px;color:var(--ink);cursor:pointer;padding:1px 0}
+.shelf-select option{background:var(--surface);color:var(--ink)}
+.lineage-line{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lineage-tag{padding:1px 6px;border-radius:5px;font-size:9.5px;font-weight:700;border:1px solid var(--border);background:var(--surface);color:var(--ink)}
+.lineage-tag.safe{background:var(--teal-soft);color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent)}
+
+/* Main Workspace */
+.workspace{position:relative;display:grid;grid-template-columns:1fr 346px;min-height:0;overflow:hidden}
+html[data-look="hud"] .workspace{grid-template-columns:1fr}
+.workspace.drawer-closed{grid-template-columns:1fr}
+.stage-col{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--stage-bg)}
+.filter-bar{display:flex;align-items:center;gap:8px;padding:5px 12px;border-bottom:1px solid var(--border);background:var(--surface);font-size:11px;flex-wrap:wrap}
+.chip-filter{padding:2px 8px;border-radius:999px;border:1px solid var(--border);background:var(--surface-alt);font-size:11px;font-weight:650;color:var(--ink-muted);transition:background var(--dur-ui),border-color var(--dur-ui)}
+.chip-filter.active{border-color:var(--fin);background:var(--fin-soft);color:var(--ink)}
+
+.stage-wrap{position:relative;flex:1;min-height:0;overflow:hidden}
+canvas.gl-layer,canvas.c2d-layer,svg.hud-layer{position:absolute;inset:0;width:100%;height:100%;display:block}
+canvas.c2d-layer{display:none}
+.use-c2d canvas.gl-layer{display:none}
+.use-c2d canvas.c2d-layer{display:block}
+svg.hud-layer{pointer-events:none;z-index:4}
+svg.hud-layer .hit-mark{pointer-events:auto;cursor:pointer}
+
+/* HUD Floating Dock (Look 2) */
+.hud-dock{display:none}
+html[data-look="hud"] .hud-dock{display:flex;position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:18;align-items:center;gap:6px;padding:6px 10px;border-radius:14px;background:var(--surface-glass);border:1px solid var(--border-strong);box-shadow:var(--shadow-lg);backdrop-filter:blur(12px);max-width:calc(100% - 20px);flex-wrap:nowrap}
+.hud-dock .shelf{min-width:136px;max-width:190px;background:rgba(15,23,42,.74);padding:4px 7px}
+
+/* Assembly Banner */
+.assembly-banner{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:20;display:none;align-items:center;gap:10px;padding:8px 14px;border-radius:12px;background:var(--surface-glass);border:1.5px solid var(--fin);box-shadow:var(--shadow-lg);backdrop-filter:blur(10px);max-width:min(700px,calc(100% - 32px))}
+.assembly-banner.open{display:flex}
+.assembly-step{font-size:10px;font-weight:800;text-transform:uppercase;color:var(--fin);background:var(--fin-soft);padding:2px 7px;border-radius:999px;white-space:nowrap}
+
+/* Floating Cohort Inspector */
+.float-card{position:absolute;right:12px;top:12px;width:320px;max-height:calc(100% - 24px);overflow:auto;z-index:16;display:none;padding:12px 14px;border-radius:12px;background:var(--surface-glass);border:1px solid var(--border-strong);box-shadow:var(--shadow-lg);backdrop-filter:blur(12px)}
+.float-card.open{display:block}
+.float-card h4{margin:0 0 4px;font-size:13.5px;display:flex;justify-content:space-between;align-items:center}
+.math-row{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;padding:3px 0;border-bottom:1px solid color-mix(in srgb,var(--border) 55%,transparent);font-variant-numeric:tabular-nums}
+.math-formula{font-family:ui-monospace,Consolas,monospace;font-size:10px;color:var(--teal);background:var(--teal-soft);padding:4px 7px;border-radius:6px;margin-top:6px}
+
+/* Right Semantic Drawer */
+.drawer{display:flex;flex-direction:column;min-height:0;background:var(--surface);border-left:1px solid var(--border);z-index:19}
+html[data-look="hud"] .drawer{position:absolute;top:0;right:0;bottom:0;width:356px;box-shadow:var(--shadow-lg);transform:translateX(100%);transition:transform 220ms var(--ease-spring)}
+html[data-look="hud"] .drawer.hud-open{transform:translateX(0)}
+.workspace.drawer-closed .drawer{display:none}
+.drawer-tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--border);background:var(--surface-alt);padding:4px;gap:4px}
+.drawer-tabs button{border:0;background:transparent;padding:6px 4px;border-radius:7px;font-size:11px;font-weight:700;color:var(--ink-muted)}
+.drawer-tabs button.active{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm)}
+.drawer-body{flex:1;overflow:auto;padding:10px}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+.sem-card{position:relative;padding:7px 9px 7px 12px;border-radius:9px;border:1px solid var(--border);background:var(--surface);margin-bottom:6px;cursor:grab;transition:transform var(--dur-ui),border-color var(--dur-ui)}
+.sem-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:9px 0 0 9px;background:var(--c-bar,var(--fin))}
+.sem-card:hover{transform:translateY(-1px);border-color:var(--border-strong);box-shadow:var(--shadow-sm)}
+.sem-card.is-bound{border-color:var(--fin);background:color-mix(in srgb,var(--fin) 5%,var(--surface))}
+.sc-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.sc-title{font-weight:750;font-size:12px}
+.sc-code{font-family:ui-monospace,Consolas,monospace;font-size:9.8px;color:var(--ink-soft)}
+.sc-about{font-size:11px;color:var(--ink-muted);margin:2px 0 5px}
+.sc-expr{font-family:ui-monospace,Consolas,monospace;font-size:10px;color:var(--teal);background:var(--teal-soft);padding:2px 6px;border-radius:5px;margin-bottom:5px;word-break:break-word}
+.sc-pills{display:flex;flex-wrap:wrap;gap:4px}
+.sc-pill{font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:4px;background:var(--surface-alt);border:1px solid var(--border);color:var(--ink-muted)}
+.sc-actions{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.sc-actions button{padding:2px 7px;border-radius:6px;border:1px solid var(--border);background:var(--surface-alt);font-size:10.5px;font-weight:700;color:var(--ink)}
+.sc-actions button:hover{border-color:var(--fin);background:var(--fin-soft)}
+
+.opt-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)}
+.opt-row label{font-weight:700;font-size:12px;display:block}
+.opt-row small{color:var(--ink-muted);font-size:11px;display:block}
+
+/* Flying capsule */
+.fly-capsule{position:fixed;z-index:9999;pointer-events:none;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--surface);border:2px solid var(--fin);box-shadow:var(--shadow-lg);font-size:11.5px;font-weight:750;color:var(--ink);transition:transform 250ms var(--ease-spring),opacity 250ms ease}
+
+/* Modal */
+.modal-backdrop{position:fixed;inset:0;z-index:100;background:rgba(10,14,22,.56);display:none;align-items:center;justify-content:center;padding:20px}
+.modal-backdrop.open{display:flex}
+.modal-box{width:min(920px,100%);max-height:82vh;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border-strong);border-radius:14px;box-shadow:var(--shadow-lg);overflow:hidden}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border)}
+.modal-body{padding:12px 16px;overflow:auto}
+.data-table{width:100%;border-collapse:collapse;font-size:11.8px}
+.data-table th,.data-table td{padding:6px 8px;border-bottom:1px solid var(--border);text-align:left;font-variant-numeric:tabular-nums}
+.data-table th{position:sticky;top:0;background:var(--surface-alt);font-size:10.5px;text-transform:uppercase;color:var(--ink-muted)}
+
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms !important;transition-duration:0.01ms !important}}
+@media (prefers-reduced-transparency: reduce){.float-card,.assembly-banner,html[data-look="hud"] .hud-dock{background:var(--surface) !important;backdrop-filter:none !important}}
+@media (forced-colors: active){
+  .float-card,.assembly-banner,.hud-dock,.kpi-tile,.shelf,.sem-card{background:Canvas !important;color:CanvasText !important;border:1px solid ButtonText !important;backdrop-filter:none !important}
+  .btn.active,.btn-primary,.seg button.active{forced-color-adjust:none;background:Highlight !important;color:HighlightText !important;border:2px solid Highlight !important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1>Cedar Valley Pop Health · Semantic GPU</h1>
+      <button type="button" class="badge badge-syn" id="btnProvenance">SYNTHETIC DATA</button>
+      <span class="badge badge-gpu" id="gpuBadge">WebGL2 · init</span>
+    </div>
+    <button type="button" class="btn btn-primary" id="btnAssemble">✦ Build from rows</button>
+    <div class="seg" role="group" aria-label="GPU View Mode">
+      <button type="button" class="active" data-view="scatter">Equity Scatter</button>
+      <button type="button" data-view="matrix">Care-Gap Matrix</button>
+      <button type="button" data-view="flow">Payer → County Flow</button>
+    </div>
+    <div class="seg" role="group" aria-label="UX Look">
+      <button type="button" class="active" data-look-btn="desk">Desk (Light)</button>
+      <button type="button" data-look-btn="hud">HUD (Dark)</button>
+    </div>
+    <button type="button" class="btn" id="btnCalm" aria-pressed="false">Calm</button>
+    <button type="button" class="btn" id="btnSound" aria-pressed="false">Sound: Off</button>
+    <button type="button" class="btn" id="btnTable">Table</button>
+    <button type="button" class="btn" id="btnDrawer">Semantic Layer</button>
+  </header>
+
+  <section class="band-top" aria-label="Denominator-Safe KPIs and Semantic Shelves">
+    <div class="kpi-strip" id="kpiStrip"></div>
+    <div class="shelves-area">
+      <div class="shelves-row">
+        <div class="shelf" data-shelf="x" id="shelfX">
+          <div class="shelf-head"><span>→ X Measure</span><span id="shelfXUnit">$</span></div>
+          <select class="shelf-select" id="selX" aria-label="X-axis semantic measure"></select>
+        </div>
+        <div class="shelf" data-shelf="y" id="shelfY">
+          <div class="shelf-head"><span>↑ Y Measure</span><span id="shelfYUnit">visits/1k</span></div>
+          <select class="shelf-select" id="selY" aria-label="Y-axis semantic measure"></select>
+        </div>
+        <div class="shelf" data-shelf="size" id="shelfSize">
+          <div class="shelf-head"><span>⬤ Size Measure</span><span id="shelfSizeUnit">mo</span></div>
+          <select class="shelf-select" id="selSize" aria-label="Size semantic measure"></select>
+        </div>
+        <div class="shelf" data-shelf="group" id="shelfGroup">
+          <div class="shelf-head"><span>⊞ Cohort Grain</span><span>dim</span></div>
+          <select class="shelf-select" id="selGroup" aria-label="Cohort grouping grain">
+            <option value="county_product">County × Product (21)</option>
+            <option value="county">County (7)</option>
+            <option value="age_band">Age band (8)</option>
+            <option value="product_age">Product × Age (24)</option>
+          </select>
+        </div>
+      </div>
+      <div class="lineage-line" id="lineageLine"></div>
+    </div>
+  </section>
+
+  <main class="workspace" id="workspace">
+    <div class="stage-col">
+      <div class="filter-bar" id="filterBar"></div>
+      <div class="stage-wrap" id="stageWrap">
+        <canvas class="gl-layer" id="glCanvas" aria-label="GPU Cedar Valley population health visualization"></canvas>
+        <canvas class="c2d-layer" id="c2dCanvas" aria-label="Canvas2D fallback visualization"></canvas>
+        <svg class="hud-layer" id="hudSvg"></svg>
+
+        <div class="assembly-banner" id="assemblyBanner" role="status" aria-live="polite">
+          <span class="assembly-step" id="asmBadge">Step 1 / 5</span>
+          <div id="asmText" style="font-size:12px"></div>
+          <div style="display:flex;gap:4px;margin-left:auto">
+            <button type="button" class="btn" id="asmPrev">◀</button>
+            <button type="button" class="btn btn-primary" id="asmNext">Next ▶</button>
+            <button type="button" class="btn" id="asmDone">✕</button>
+          </div>
+        </div>
+
+        <aside class="float-card" id="floatCard" aria-live="polite"></aside>
+
+        <div class="hud-dock" id="hudDock" aria-label="HUD Floating Semantic Shelves">
+          <div class="shelf" data-shelf="x" id="hudShelfX">
+            <div class="shelf-head"><span>→ X</span><span id="hudXUnit">$</span></div>
+            <select class="shelf-select" id="hudSelX" aria-label="HUD X measure"></select>
+          </div>
+          <div class="shelf" data-shelf="y" id="hudShelfY">
+            <div class="shelf-head"><span>↑ Y</span><span id="hudYUnit">visits</span></div>
+            <select class="shelf-select" id="hudSelY" aria-label="HUD Y measure"></select>
+          </div>
+          <div class="shelf" data-shelf="size" id="hudShelfSize">
+            <div class="shelf-head"><span>⬤ Size</span><span id="hudSizeUnit">mo</span></div>
+            <select class="shelf-select" id="hudSelSize" aria-label="HUD Size measure"></select>
+          </div>
+          <div class="shelf" data-shelf="group" id="hudShelfGroup">
+            <div class="shelf-head"><span>⊞ Grain</span><span>dim</span></div>
+            <select class="shelf-select" id="hudSelGroup" aria-label="HUD Grain">
+              <option value="county_product">County × Product</option>
+              <option value="county">County</option>
+              <option value="age_band">Age band</option>
+              <option value="product_age">Product × Age</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary" id="hudOpenFields">☰ Semantic Layer</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="drawer" id="drawer" aria-label="Cedar Valley Semantic Layer Studio">
+      <div class="drawer-tabs" role="tablist">
+        <button type="button" role="tab" class="active" data-tab="measures" aria-selected="true">Measures</button>
+        <button type="button" role="tab" data-tab="fields" aria-selected="false">Dimensions (18)</button>
+        <button type="button" role="tab" data-tab="options" aria-selected="false">Options &amp; Notes</button>
+      </div>
+      <div class="drawer-body">
+        <div class="tab-pane active" id="paneMeasures">
+          <div style="font-size:11px;color:var(--ink-muted);margin-bottom:7px">
+            From <code>measures-examples.csv</code>. Every ratio recomputes <b>sum(num) / sum(den) × scale</b> dynamically—never averaging rates. <b>Drag onto X, Y, or Size shelves!</b>
+          </div>
+          <div id="measureList"></div>
+        </div>
+        <div class="tab-pane" id="paneFields">
+          <div style="font-size:11px;color:var(--ink-muted);margin-bottom:7px">
+            All 18 columns of <code>cv-pop-health.csv</code> with exact grain, unit, and source from <code>fields-examples.csv</code>.
+          </div>
+          <div id="fieldList"></div>
+        </div>
+        <div class="tab-pane" id="paneOptions">
+          <div id="optionsBox"></div>
+          <div id="notesBox" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modalTitle" style="margin:0;font-size:15px">Accessible Cohort Table</h3>
+      <button type="button" class="btn" id="modalClose">Close (Esc)</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+const CV_SEM = {"fields":[{"dataset":"cv-pop-health","field":"year","kind":"time","label":"Year","unit":"","about":"Calendar year","source_field":"spec/member_year.csv: fact_eligibility  key","synthetic":"0","agg":""},{"dataset":"cv-pop-health","field":"product_label","kind":"label","label":"Product","unit":"","about":"Product name","source_field":"spec (invented)","synthetic":"0","agg":""},{"dataset":"cv-pop-health","field":"county_label","kind":"label","label":"County","unit":"","about":"County name (invented)","source_field":"spec (invented)","synthetic":"0","agg":""},{"dataset":"cv-pop-health","field":"rural","kind":"dim","label":"Rural","unit":"","about":"1 if rural","source_field":"spec (invented)","synthetic":"0","agg":""},{"dataset":"cv-pop-health","field":"deprivation","kind":"dim","label":"Deprivation (1-5)","unit":"score","about":"Deprivation score, 1 (least) to 5 (most)","source_field":"spec (invented)","synthetic":"0","agg":""},{"dataset":"cv-pop-health","field":"age_band","kind":"dim","label":"Age band","unit":"","about":"Age band in the last enrolled month","source_field":"spec/member_year.csv: fact_eligibility  last","synthetic":"0","agg":""},{"dataset":"cv-pop-health","field":"rows","kind":"measure","label":"Records","unit":"records","about":"How many source rows each line sums up","source_field":"(count)","synthetic":"0","agg":"sum"},{"dataset":"cv-pop-health","field":"months","kind":"measure","label":"Member-months","unit":"months","about":"Months enrolled in the year (total of each group)","source_field":"spec/member_year.csv: fact_eligibility  count","synthetic":"0","agg":"sum"},{"dataset":"cv-pop-health","field":"allowed","kind":"measure","label":"Medical allowed ($)","unit":"$","about":"Medical allowed dollars (reversals net out) (total of each group)","source_field":"spec/member_year.csv: fact_claim status!=denied sum:allowed","synthetic":"0","agg":"sum"},{"dataset":"cv-pop-health","field":"rx_allowed","kind":"measure","label":"Pharmacy allowed ($)","unit":"$","about":"Pharmacy allowed dollars (total of each group)","source_field":"spec/member_year.csv: fact_rx  sum:allowed","synthetic":"0","agg":"sum"},{"dataset":"cv-pop-health","field":"pcp_visits","kind":"measure","label":"Primary care visits","unit":"visits","about":"Primary care and telehealth visits (total of each group)","source_field":"spec/member_year.csv: fact_claim service=pcp|tele;status=paid;adjusts_claim_id= count","synthetic":"0","agg":"sum"},{"dataset":"cv-pop-health","field":"ed_visits","kind":"measure","label":"ED visits","unit":"visits","about":"Emergency department visits (total of each group)","source_field":"spec/member_year.csv: fact_claim service=ed;status=paid;adjusts_claim_id= count","synthetic":"0","agg":"sum"},{"dataset":"cv-pop-health","field":"admits","kind":"measure","label":"Hospital stays","unit":"stays","about":"Hospital stays (total of each group)","source_field":"spec/member_year.csv: fact_claim service=ip;status=paid;adjusts_claim_id= count","synthetic":"0","agg":"sum"},{"dataset":"cv-pop-health","field":"readmits","kind":"measure","label":"30-day readmissions","unit":"stays","about":"Stays starting within 30 days of the member's previous discharge (total of each group)","source_field":"spec/member_year.csv: fact_claim service=ip;status=paid;adjusts_claim_id= readmit:30","synthetic":"0","agg":"sum"},{"dataset":"cv-pop-health","field":"wellness_visit","kind":"measure","label":"Members with a preventive visit","unit":"","about":"1 if the member had a preventive visit in the year (total of each group)","source_field":"spec/member_year.csv: fact_claim service=wellness;status=paid;adjusts_claim_id= any","synthetic":"0","agg":"sum"},{"dataset":"cv-pop-health","field":"has_diabetes","kind":"measure","label":"Members with diabetes","unit":"","about":"1 if the member has diabetes (total of each group)","source_field":"spec/member_year.csv: fact_member_condition condition=DM any","synthetic":"0","agg":"sum"},{"dataset":"cv-pop-health","field":"a1c_tests","kind":"measure","label":"HbA1c tests","unit":"tests","about":"HbA1c tests (the diabetes care-gap measure counts these) (total of each group)","source_field":"spec/member_year.csv: fact_claim service=lab_a1c;status=paid;adjusts_claim_id= count","synthetic":"0","agg":"sum"},{"dataset":"cv-pop-health","field":"conditions","kind":"measure","label":"Chronic conditions","unit":"conditions","about":"Chronic conditions on file (total of each group)","source_field":"spec/member_year.csv: fact_member_condition  count","synthetic":"0","agg":"sum"}],"measures":[{"dataset":"cv-pop-health","name":"member_months","label":"Member-months","table":"fact_eligibility","expr":"count(member_month)","per":"","scale":"","unit":"member-months","meaning":"Months of coverage; the denominator of PMPM and rates","in_this_cut":"0"},{"dataset":"cv-pop-health","name":"members","label":"Members","table":"dim_member","expr":"count(member_id)","per":"","scale":"","unit":"members","meaning":"Invented members ever enrolled","in_this_cut":"0"},{"dataset":"cv-pop-health","name":"allowed","label":"Allowed dollars","table":"fact_claim","expr":"sum(allowed) where status != 'denied'","per":"","scale":"","unit":"$","meaning":"Medical allowed, reversals netting out","in_this_cut":"0"},{"dataset":"cv-pop-health","name":"paid","label":"Paid dollars","table":"fact_claim","expr":"sum(paid) where status != 'denied'","per":"","scale":"","unit":"$","meaning":"Medical paid by the plan","in_this_cut":"0"},{"dataset":"cv-pop-health","name":"pmpm","label":"Medical cost PMPM","table":"fact_claim","expr":"sum(allowed) where status != 'denied'","per":"member_months","scale":"","unit":"$","meaning":"Allowed dollars per member per month","in_this_cut":"0"},{"dataset":"cv-pop-health","name":"rx_pmpm","label":"Pharmacy cost PMPM","table":"fact_rx","expr":"sum(allowed)","per":"member_months","scale":"","unit":"$","meaning":"Pharmacy allowed per member per month","in_this_cut":"0"},{"dataset":"cv-pop-health","name":"ed_per_1000","label":"ED visits per 1000","table":"fact_claim","expr":"count(claim_id) where service = 'ed' and status = 'paid'","per":"member_months","scale":"12000","unit":"visits","meaning":"Emergency visits per 1000 member-years","in_this_cut":"0"},{"dataset":"cv-pop-health","name":"admits_per_1000","label":"Admissions per 1000","table":"fact_claim","expr":"count(claim_id) where service = 'ip' and status = 'paid'","per":"member_months","scale":"12000","unit":"stays","meaning":"Hospital stays per 1000 member-years","in_this_cut":"0"},{"dataset":"cv-pop-health","name":"denial_rate","label":"Denial rate","table":"fact_claim","expr":"count(claim_id) where status = 'denied' / count(claim_id)","per":"","scale":"","unit":"%","meaning":"Share of claims denied","in_this_cut":"0"},{"dataset":"cv-pop-health","name":"prevalence","label":"Prevalence","table":"fact_member_condition","expr":"count(member_id)","per":"members","scale":"","unit":"%","meaning":"Share of members with a condition","in_this_cut":"0"},{"dataset":"cv-pop-health","name":"fills","label":"Fills","table":"fact_rx","expr":"count(fill_id)","per":"","scale":"","unit":"fills","meaning":"Pharmacy fills","in_this_cut":"0"},{"dataset":"cv-pop-health","name":"member_years","label":"Member-years","table":"fact_member_year","expr":"count(member_year)","per":"","scale":"","unit":"member-years","meaning":"One member in one year (the pop health view)","in_this_cut":"1"},{"dataset":"cv-pop-health","name":"dm_members","label":"Members with diabetes (11+ months)","table":"fact_member_year","expr":"count(member_year) where has_diabetes = 1 and months >= 11","per":"","scale":"","unit":"members","meaning":"Denominator of the HbA1c care gap","in_this_cut":"1"},{"dataset":"cv-pop-health","name":"a1c_tested","label":"Diabetes: HbA1c tested","table":"fact_member_year","expr":"count(member_year) where has_diabetes = 1 and months >= 11 and a1c_tests >= 1","per":"dm_members","scale":"","unit":"%","meaning":"Care-gap measure (HEDIS-like idea; our own definition)","in_this_cut":"1"},{"dataset":"cv-pop-health","name":"a1c_gap","label":"Diabetes: no HbA1c test (care gap)","table":"fact_member_year","expr":"count(member_year) where has_diabetes = 1 and months >= 11 and a1c_tests = 0","per":"","scale":"","unit":"members","meaning":"Members to reach out to","in_this_cut":"1"},{"dataset":"cv-pop-health","name":"readmit_rate","label":"30-day readmission rate","table":"fact_member_year","expr":"sum(readmits)","per":"admits_total","scale":"","unit":"%","meaning":"Stays starting within 30 days of a discharge per stay","in_this_cut":"1"},{"dataset":"cv-pop-health","name":"admits_total","label":"Hospital stays","table":"fact_member_year","expr":"sum(admits)","per":"","scale":"","unit":"stays","meaning":"Paid stays in the pop health view","in_this_cut":"1"},{"dataset":"cv-pop-health","name":"pdc_80","label":"Medicine adherence (PDC 80%)","table":"fact_member_year","expr":"count(member_year) where pdc >= 0.8","per":"adherence_members","scale":"","unit":"%","meaning":"Members covered 80%+ of days per member with 2+ fills","in_this_cut":"1"},{"dataset":"cv-pop-health","name":"adherence_members","label":"Members with 2+ fills of a class","table":"fact_member_year","expr":"count(member_year) where pdc != ''","per":"","scale":"","unit":"members","meaning":"Denominator of adherence","in_this_cut":"1"},{"dataset":"cv-pop-health","name":"wellness_rate","label":"Members with a preventive visit","table":"fact_member_year","expr":"count(member_year) where wellness_visit = 1 and months >= 11","per":"member_years_11","scale":"","unit":"%","meaning":"Preventive visit share among members enrolled 11+ months","in_this_cut":"1"},{"dataset":"cv-pop-health","name":"member_years_11","label":"Member-years with 11+ months","table":"fact_member_year","expr":"count(member_year) where months >= 11","per":"","scale":"","unit":"member-years","meaning":"Continuous-enrollment denominator","in_this_cut":"1"}],"terms":[{"dataset":"cv-pop-health","field":"year","name":"Year","role":"time","entity":"member_year","grain":"one per member year","additivity":"","datatype":"integer","unit":"","origin":"invented","approval":"proposed","meaning":"Calendar year","came_from":"data/examples/cedar-valley: fact_member_year.year <- spec/member_year.csv: fact_eligibility  key"},{"dataset":"cv-pop-health","field":"product_label","name":"Product","role":"label","entity":"product","grain":"one per product","additivity":"","datatype":"text","unit":"","origin":"invented","approval":"proposed","meaning":"Product name","came_from":"data/examples/cedar-valley: dim_product.label <- spec (invented)"},{"dataset":"cv-pop-health","field":"county_label","name":"County","role":"label","entity":"county","grain":"one per county","additivity":"","datatype":"text","unit":"","origin":"invented","approval":"proposed","meaning":"County name (invented)","came_from":"data/examples/cedar-valley: dim_county.label <- spec (invented)"},{"dataset":"cv-pop-health","field":"rural","name":"Rural","role":"dim","entity":"county","grain":"one per county","additivity":"","datatype":"boolean","unit":"","origin":"invented","approval":"proposed","meaning":"1 if rural","came_from":"data/examples/cedar-valley: dim_county.rural <- spec (invented)"},{"dataset":"cv-pop-health","field":"deprivation","name":"Deprivation (1-5)","role":"dim","entity":"county","grain":"one per county","additivity":"","datatype":"integer","unit":"score","origin":"invented","approval":"proposed","meaning":"Deprivation score, 1 (least) to 5 (most)","came_from":"data/examples/cedar-valley: dim_county.deprivation <- spec (invented)"},{"dataset":"cv-pop-health","field":"age_band","name":"Age band","role":"dim","entity":"member_year","grain":"one per member year","additivity":"","datatype":"text","unit":"","origin":"invented","approval":"proposed","meaning":"Age band in the last enrolled month","came_from":"data/examples/cedar-valley: fact_member_year.age_band <- spec/member_year.csv: fact_eligibility  last"},{"dataset":"cv-pop-health","field":"months","name":"Member-months","role":"measure","entity":"member_year","grain":"one per member year","additivity":"additive","datatype":"integer","unit":"months","origin":"invented","approval":"proposed","meaning":"Months enrolled in the year","came_from":"data/examples/cedar-valley: fact_member_year.months <- spec/member_year.csv: fact_eligibility  count"},{"dataset":"cv-pop-health","field":"allowed","name":"Medical allowed ($)","role":"measure","entity":"member_year","grain":"one per member year","additivity":"additive","datatype":"decimal","unit":"$","origin":"invented","approval":"proposed","meaning":"Medical allowed dollars (reversals net out)","came_from":"data/examples/cedar-valley: fact_member_year.allowed <- spec/member_year.csv: fact_claim status!=denied sum:allowed"},{"dataset":"cv-pop-health","field":"rx_allowed","name":"Pharmacy allowed ($)","role":"measure","entity":"member_year","grain":"one per member year","additivity":"additive","datatype":"decimal","unit":"$","origin":"invented","approval":"proposed","meaning":"Pharmacy allowed dollars","came_from":"data/examples/cedar-valley: fact_member_year.rx_allowed <- spec/member_year.csv: fact_rx  sum:allowed"},{"dataset":"cv-pop-health","field":"pcp_visits","name":"Primary care visits","role":"measure","entity":"member_year","grain":"one per member year","additivity":"additive","datatype":"integer","unit":"visits","origin":"invented","approval":"proposed","meaning":"Primary care and telehealth visits","came_from":"data/examples/cedar-valley: fact_member_year.pcp_visits <- spec/member_year.csv: fact_claim service=pcp|tele;status=paid;adjusts_claim_id= count"},{"dataset":"cv-pop-health","field":"ed_visits","name":"ED visits","role":"measure","entity":"member_year","grain":"one per member year","additivity":"additive","datatype":"integer","unit":"visits","origin":"invented","approval":"proposed","meaning":"Emergency department visits","came_from":"data/examples/cedar-valley: fact_member_year.ed_visits <- spec/member_year.csv: fact_claim service=ed;status=paid;adjusts_claim_id= count"},{"dataset":"cv-pop-health","field":"admits","name":"Hospital stays","role":"measure","entity":"member_year","grain":"one per member year","additivity":"additive","datatype":"integer","unit":"stays","origin":"invented","approval":"proposed","meaning":"Hospital stays","came_from":"data/examples/cedar-valley: fact_member_year.admits <- spec/member_year.csv: fact_claim service=ip;status=paid;adjusts_claim_id= count"},{"dataset":"cv-pop-health","field":"readmits","name":"30-day readmissions","role":"measure","entity":"member_year","grain":"one per member year","additivity":"additive","datatype":"integer","unit":"stays","origin":"invented","approval":"proposed","meaning":"Stays starting within 30 days of the member's previous discharge","came_from":"data/examples/cedar-valley: fact_member_year.readmits <- spec/member_year.csv: fact_claim service=ip;status=paid;adjusts_claim_id= readmit:30"},{"dataset":"cv-pop-health","field":"wellness_visit","name":"Members with a preventive visit","role":"measure","entity":"member_year","grain":"one per member year","additivity":"additive","datatype":"integer","unit":"","origin":"invented","approval":"proposed","meaning":"1 if the member had a preventive visit in the year","came_from":"data/examples/cedar-valley: fact_member_year.wellness_visit <- spec/member_year.csv: fact_claim service=wellness;status=paid;adjusts_claim_id= any"},{"dataset":"cv-pop-health","field":"has_diabetes","name":"Members with diabetes","role":"measure","entity":"member_year","grain":"one per member year","additivity":"additive","datatype":"integer","unit":"","origin":"invented","approval":"proposed","meaning":"1 if the member has diabetes","came_from":"data/examples/cedar-valley: fact_member_year.has_diabetes <- spec/member_year.csv: fact_member_condition condition=DM any"},{"dataset":"cv-pop-health","field":"a1c_tests","name":"HbA1c tests","role":"measure","entity":"member_year","grain":"one per member year","additivity":"additive","datatype":"integer","unit":"tests","origin":"invented","approval":"proposed","meaning":"HbA1c tests (the diabetes care-gap measure counts these)","came_from":"data/examples/cedar-valley: fact_member_year.a1c_tests <- spec/member_year.csv: fact_claim service=lab_a1c;status=paid;adjusts_claim_id= count"},{"dataset":"cv-pop-health","field":"conditions","name":"Chronic conditions","role":"measure","entity":"member_year","grain":"one per member year","additivity":"additive","datatype":"integer","unit":"conditions","origin":"invented","approval":"proposed","meaning":"Chronic conditions on file","came_from":"data/examples/cedar-valley: fact_member_year.conditions <- spec/member_year.csv: fact_member_condition  count"},{"dataset":"cv-claims","field":"service_month","name":"Month","role":"time","entity":"claim","grain":"one per claim","additivity":"","datatype":"month","unit":"","origin":"invented","approval":"proposed","meaning":"Month of the first day of service","came_from":"data/examples/cedar-valley: fact_claim.service_month <- from_date (built)"},{"dataset":"cv-claims","field":"label","name":"Service","role":"label","entity":"service","grain":"one per service","additivity":"","datatype":"text","unit":"","origin":"invented","approval":"proposed","meaning":"Service name","came_from":"data/examples/cedar-valley: dim_service.label <- spec (invented)"},{"dataset":"cv-claims","field":"claim_type","name":"Claim type","role":"dim","entity":"service","grain":"one per service","additivity":"","datatype":"text","unit":"","origin":"invented","approval":"proposed","meaning":"Professional or institutional","came_from":"data/examples/cedar-valley: dim_service.claim_type <- spec (invented)"},{"dataset":"cv-claims","field":"pos_label","name":"Place of service","role":"dim","entity":"service","grain":"one per service","additivity":"","datatype":"text","unit":"","origin":"invented","approval":"proposed","meaning":"Place of service","came_from":"data/examples/cedar-valley: dim_service.pos_label <- spec (invented)"},{"dataset":"cv-claims","field":"product","name":"Product","role":"dim","entity":"member","grain":"one per member","additivity":"","datatype":"code","unit":"","origin":"invented","approval":"proposed","meaning":"Product at first enrollment","came_from":"data/examples/cedar-valley: dim_member.product <- spec (invented)"},{"dataset":"cv-claims","field":"allowed","name":"Allowed ($)","role":"measure","entity":"claim","grain":"one per claim","additivity":"additive","datatype":"decimal","unit":"$","origin":"invented","approval":"proposed","meaning":"Allowed amount (reversals negative)","came_from":"data/examples/cedar-valley: fact_claim.allowed <- spec (invented)"},{"dataset":"cv-claims","field":"paid","name":"Plan paid ($)","role":"measure","entity":"claim","grain":"one per claim","additivity":"additive","datatype":"decimal","unit":"$","origin":"invented","approval":"proposed","meaning":"Paid by the plan","came_from":"data/examples/cedar-valley: fact_claim.paid <- spec (invented)"},{"dataset":"cv-claims","field":"member_paid","name":"Member paid ($)","role":"measure","entity":"claim","grain":"one per claim","additivity":"additive","datatype":"decimal","unit":"$","origin":"invented","approval":"proposed","meaning":"Paid by the member (copay, deductible, coinsurance)","came_from":"data/examples/cedar-valley: fact_claim.member_paid <- spec (invented)"},{"dataset":"cv-claims","field":"los_days","name":"Hospital days","role":"measure","entity":"claim","grain":"one per claim","additivity":"additive","datatype":"integer","unit":"days","origin":"invented","approval":"proposed","meaning":"Length of stay (hospital stays)","came_from":"data/examples/cedar-valley: fact_claim.los_days <- spec (invented)"}],"notes":[{"dataset":"cv-pop-health","target":"county_label","value":"","kind":"caveat","text":"Invented counties on an invented map; zip3 values are made up too.","came_from":"data/examples/cedar-valley/semantic/notes.csv"},{"dataset":"cv-pop-health","target":"deprivation","value":"","kind":"how_to_use","text":"1 is least deprived, 5 most. It lifts condition prevalence and ED use and lowers test rates and adherence: a built-in equity story.","came_from":"data/examples/cedar-valley/semantic/notes.csv"},{"dataset":"cv-pop-health","target":"age_band","value":"","kind":"caveat","text":"Age band in the member's last enrolled month of the year.","came_from":"data/examples/cedar-valley/semantic/notes.csv"},{"dataset":"cv-pop-health","target":"months","value":"","kind":"how_to_use","text":"Sum it for member-months: the denominator of every PMPM and per-1,000 rate. Divide allowed by it for cost per member per month.","came_from":"data/examples/cedar-valley/semantic/notes.csv"},{"dataset":"cv-pop-health","target":"allowed","value":"","kind":"how_to_use","text":"Divide by member-months for PMPM. Medicare Advantage runs about three times Commercial, so compare within a product or adjust by age band.","came_from":"data/examples/cedar-valley/semantic/notes.csv"},{"dataset":"cv-pop-health","target":"ed_visits","value":"","kind":"how_to_use","text":"ED visits per 1,000 = ED visits / member-months x 12,000. Medicaid and deprived counties run higher, on purpose.","came_from":"data/examples/cedar-valley/semantic/notes.csv"},{"dataset":"cv-pop-health","target":"readmits","value":"","kind":"how_to_use","text":"Readmission rate = readmissions / hospital stays. A stay counts if it starts within 30 days of the member's previous discharge.","came_from":"data/examples/cedar-valley/semantic/notes.csv"},{"dataset":"cv-pop-health","target":"readmits","value":"","kind":"caveat","text":"Replacement claims from adjustments are left out so one stay isn't counted twice.","came_from":"data/examples/cedar-valley/semantic/notes.csv"},{"dataset":"cv-pop-health","target":"a1c_tests","value":"","kind":"how_to_use","text":"Care gap: members with diabetes, enrolled 11+ months, and no HbA1c test in the year. Deprived counties test less often, on purpose.","came_from":"data/examples/cedar-valley/semantic/notes.csv"},{"dataset":"cv-claims","target":"service_month","value":"","kind":"how_to_use","text":"Month of the first day of service. Claims paid more than 90 days after year end are not in the data (claims runout).","came_from":"data/examples/cedar-valley/semantic/notes.csv"},{"dataset":"cv-claims","target":"allowed","value":"","kind":"blank","text":"A blank here means: held: duplicate or impossible amount","came_from":"data/examples/cedar-valley/semantic/dictionary.csv"},{"dataset":"cv-claims","target":"allowed","value":"","kind":"breaks","text":"3 rows held at the gate (HOLD-DUPLICATE), e.g. the same member, service, day and amount as CLM000011520 under a new claim number (planted on purpose)","came_from":"data/examples/cedar-valley/holds.csv"},{"dataset":"cv-claims","target":"allowed","value":"","kind":"breaks","text":"11 rows held at the gate (HOLD-RANGE), e.g. a negative allowed amount on an original claim (planted on purpose)","came_from":"data/examples/cedar-valley/holds.csv"},{"dataset":"cv-claims","target":"allowed","value":"","kind":"caveat","text":"Reversals carry negative amounts and their replacement claims positive ones, so sums net out. Denied claims carry the billed-style allowed but pay 0.","came_from":"data/examples/cedar-valley/semantic/notes.csv"},{"dataset":"cv-claims","target":"los_days","value":"","kind":"how_to_use","text":"Days from admission to discharge; only hospital stays have it.","came_from":"data/examples/cedar-valley/semantic/notes.csv"}],"derived_count":31,"flags_count":22,"source_files":["semantic-layer/ux/suite/rows/fields-examples.csv","semantic-layer/ux/suite/rows/measures-examples.csv","semantic-layer/ux/suite/rows/terms-examples.csv","semantic-layer/ux/suite/rows/notes-examples.csv","semantic-layer/ux/suite/data/cv-pop-health.csv"]};
+const CV_DATA = [{"year":2024,"product_label":"Commercial","county_label":"Ash County","rural":0,"deprivation":3,"age_band":"0-4","rows":6,"months":61,"allowed":12961.32,"rx_allowed":0,"pcp_visits":15,"ed_visits":1,"admits":0,"readmits":0,"wellness_visit":1,"has_diabetes":0,"a1c_tests":0,"conditions":0},{"year":2024,"product_label":"Commercial","county_label":"Ash County","rural":0,"deprivation":3,"age_band":"18-34","rows":22,"months":254,"allowed":143884.48,"rx_allowed":12661.23,"pcp_visits":48,"ed_visits":4,"admits":3,"readmits":1,"wellness_visit":8,"has_diabetes":2,"a1c_tests":7,"conditions":15},{"year":2024,"product_label":"Commercial","county_label":"Ash County","rural":0,"deprivation":3,"age_band":"35-49","rows":26,"months":288,"allowed":86418.94,"rx_allowed":4602.98,"pcp_visits":54,"ed_visits":4,"admits":2,"readmits":0,"wellness_visit":6,"has_diabetes":0,"a1c_tests":0,"conditions":13},{"year":2024,"product_label":"Commercial","county_label":"Ash County","rural":0,"deprivation":3,"age_band":"5-17","rows":12,"months":132,"allowed":46423.66,"rx_allowed":1357.22,"pcp_visits":23,"ed_visits":1,"admits":2,"readmits":0,"wellness_visit":1,"has_diabetes":0,"a1c_tests":0,"conditions":4},{"year":2024,"product_label":"Commercial","county_label":"Ash County","rural":0,"deprivation":3,"age_band":"50-64","rows":28,"months":259,"allowed":144259.6,"rx_allowed":9998.11,"pcp_visits":101,"ed_visits":3,"admits":4,"readmits":2,"wellness_visit":10,"has_diabetes":3,"a1c_tests":7,"conditions":32},{"year":2024,"product_label":"Commercial","county_label":"Cedar County","rural":0,"deprivation":2,"age_band":"0-4","rows":9,"months":107,"allowed":77234.68,"rx_allowed":0,"pcp_visits":12,"ed_visits":2,"admits":2,"readmits":0,"wellness_visit":2,"has_diabetes":0,"a1c_tests":0,"conditions":0},{"year":2024,"product_label":"Commercial","county_label":"Cedar County","rural":0,"deprivation":2,"age_band":"18-34","rows":63,"months":670,"allowed":149211.07,"rx_allowed":13104.55,"pcp_visits":122,"ed_visits":14,"admits":2,"readmits":0,"wellness_visit":19,"has_diabetes":1,"a1c_tests":2,"conditions":24},{"year":2024,"product_label":"Commercial","county_label":"Cedar County","rural":0,"deprivation":2,"age_band":"35-49","rows":46,"months":496,"allowed":149953.86,"rx_allowed":27232.11,"pcp_visits":125,"ed_visits":8,"admits":3,"readmits":0,"wellness_visit":14,"has_diabetes":5,"a1c_tests":13,"conditions":31},{"year":2024,"product_label":"Commercial","county_label":"Cedar County","rural":0,"deprivation":2,"age_band":"5-17","rows":36,"months":389,"allowed":74268.66,"rx_allowed":1214.78,"pcp_visits":72,"ed_visits":5,"admits":1,"readmits":0,"wellness_visit":13,"has_diabetes":0,"a1c_tests":0,"conditions":4},{"year":2024,"product_label":"Commercial","county_label":"Cedar County","rural":0,"deprivation":2,"age_band":"50-64","rows":58,"months":620,"allowed":516957.78,"rx_allowed":37450.48,"pcp_visits":228,"ed_visits":11,"admits":6,"readmits":1,"wellness_visit":24,"has_diabetes":6,"a1c_tests":9,"conditions":48},{"year":2024,"product_label":"Commercial","county_label":"Juniper County","rural":1,"deprivation":4,"age_band":"0-4","rows":3,"months":36,"allowed":5668.58,"rx_allowed":753.21,"pcp_visits":7,"ed_visits":1,"admits":0,"readmits":0,"wellness_visit":2,"has_diabetes":0,"a1c_tests":0,"conditions":1},{"year":2024,"product_label":"Commercial","county_label":"Juniper County","rural":1,"deprivation":4,"age_band":"18-34","rows":23,"months":263,"allowed":44941.82,"rx_allowed":2799.84,"pcp_visits":44,"ed_visits":4,"admits":2,"readmits":1,"wellness_visit":9,"has_diabetes":0,"a1c_tests":0,"conditions":13},{"year":2024,"product_label":"Commercial","county_label":"Juniper County","rural":1,"deprivation":4,"age_band":"35-49","rows":19,"months":219,"allowed":25517.19,"rx_allowed":4923.37,"pcp_visits":61,"ed_visits":2,"admits":0,"readmits":0,"wellness_visit":8,"has_diabetes":1,"a1c_tests":2,"conditions":15},{"year":2024,"product_label":"Commercial","county_label":"Juniper County","rural":1,"deprivation":4,"age_band":"5-17","rows":14,"months":143,"allowed":56976.31,"rx_allowed":4570.39,"pcp_visits":27,"ed_visits":1,"admits":1,"readmits":0,"wellness_visit":5,"has_diabetes":1,"a1c_tests":3,"conditions":8},{"year":2024,"product_label":"Commercial","county_label":"Juniper County","rural":1,"deprivation":4,"age_band":"50-64","rows":28,"months":295,"allowed":112841.25,"rx_allowed":32524.41,"pcp_visits":104,"ed_visits":4,"admits":2,"readmits":0,"wellness_visit":11,"has_diabetes":4,"a1c_tests":7,"conditions":32},{"year":2024,"product_label":"Commercial","county_label":"Pine Hollow County","rural":1,"deprivation":5,"age_band":"0-4","rows":2,"months":24,"allowed":3758.36,"rx_allowed":0,"pcp_visits":6,"ed_visits":0,"admits":0,"readmits":0,"wellness_visit":1,"has_diabetes":0,"a1c_tests":0,"conditions":0},{"year":2024,"product_label":"Commercial","county_label":"Pine Hollow County","rural":1,"deprivation":5,"age_band":"18-34","rows":17,"months":190,"allowed":23662.1,"rx_allowed":200.05,"pcp_visits":24,"ed_visits":3,"admits":1,"readmits":0,"wellness_visit":5,"has_diabetes":0,"a1c_tests":0,"conditions":5},{"year":2024,"product_label":"Commercial","county_label":"Pine Hollow County","rural":1,"deprivation":5,"age_band":"35-49","rows":14,"months":148,"allowed":59518.1,"rx_allowed":9042.9,"pcp_visits":40,"ed_visits":1,"admits":1,"readmits":0,"wellness_visit":4,"has_diabetes":2,"a1c_tests":2,"conditions":10},{"year":2024,"product_label":"Commercial","county_label":"Pine Hollow County","rural":1,"deprivation":5,"age_band":"5-17","rows":9,"months":108,"allowed":6899.49,"rx_allowed":1434.76,"pcp_visits":14,"ed_visits":1,"admits":0,"readmits":0,"wellness_visit":3,"has_diabetes":0,"a1c_tests":0,"conditions":4},{"year":2024,"product_label":"Commercial","county_label":"Pine Hollow County","rural":1,"deprivation":5,"age_band":"50-64","rows":8,"months":68,"allowed":69210.72,"rx_allowed":4138.2,"pcp_visits":33,"ed_visits":0,"admits":2,"readmits":0,"wellness_visit":2,"has_diabetes":1,"a1c_tests":1,"conditions":9},{"year":2024,"product_label":"Commercial","county_label":"Riverbend County","rural":0,"deprivation":4,"age_band":"0-4","rows":11,"months":110,"allowed":8493.74,"rx_allowed":175.07,"pcp_visits":19,"ed_visits":1,"admits":0,"readmits":0,"wellness_visit":3,"has_diabetes":0,"a1c_tests":0,"conditions":1},{"year":2024,"product_label":"Commercial","county_label":"Riverbend County","rural":0,"deprivation":4,"age_band":"18-34","rows":23,"months":263,"allowed":28471.81,"rx_allowed":4781.03,"pcp_visits":45,"ed_visits":1,"admits":0,"readmits":0,"wellness_visit":11,"has_diabetes":0,"a1c_tests":0,"conditions":9},{"year":2024,"product_label":"Commercial","county_label":"Riverbend County","rural":0,"deprivation":4,"age_band":"35-49","rows":23,"months":245,"allowed":89819.88,"rx_allowed":6344.18,"pcp_visits":47,"ed_visits":3,"admits":3,"readmits":0,"wellness_visit":9,"has_diabetes":1,"a1c_tests":2,"conditions":17},{"year":2024,"product_label":"Commercial","county_label":"Riverbend County","rural":0,"deprivation":4,"age_band":"5-17","rows":16,"months":185,"allowed":26645.48,"rx_allowed":1580.56,"pcp_visits":26,"ed_visits":2,"admits":0,"readmits":0,"wellness_visit":9,"has_diabetes":0,"a1c_tests":0,"conditions":4},{"year":2024,"product_label":"Commercial","county_label":"Riverbend County","rural":0,"deprivation":4,"age_band":"50-64","rows":26,"months":287,"allowed":183131.44,"rx_allowed":19530.32,"pcp_visits":101,"ed_visits":4,"admits":4,"readmits":1,"wellness_visit":5,"has_diabetes":2,"a1c_tests":3,"conditions":31},{"year":2024,"product_label":"Commercial","county_label":"Sage Flats County","rural":1,"deprivation":3,"age_band":"0-4","rows":4,"months":40,"allowed":55677.36,"rx_allowed":0,"pcp_visits":15,"ed_visits":2,"admits":3,"readmits":1,"wellness_visit":1,"has_diabetes":0,"a1c_tests":0,"conditions":0},{"year":2024,"product_label":"Commercial","county_label":"Sage Flats County","rural":1,"deprivation":3,"age_band":"18-34","rows":8,"months":96,"allowed":10431.86,"rx_allowed":993.96,"pcp_visits":26,"ed_visits":1,"admits":0,"readmits":0,"wellness_visit":3,"has_diabetes":0,"a1c_tests":0,"conditions":4},{"year":2024,"product_label":"Commercial","county_label":"Sage Flats County","rural":1,"deprivation":3,"age_band":"35-49","rows":16,"months":192,"allowed":35764.55,"rx_allowed":207.55,"pcp_visits":39,"ed_visits":1,"admits":1,"readmits":0,"wellness_visit":7,"has_diabetes":0,"a1c_tests":0,"conditions":5},{"year":2024,"product_label":"Commercial","county_label":"Sage Flats County","rural":1,"deprivation":3,"age_band":"5-17","rows":9,"months":97,"allowed":6190.09,"rx_allowed":0,"pcp_visits":6,"ed_visits":1,"admits":0,"readmits":0,"wellness_visit":1,"has_diabetes":0,"a1c_tests":0,"conditions":0},{"year":2024,"product_label":"Commercial","county_label":"Sage Flats County","rural":1,"deprivation":3,"age_band":"50-64","rows":21,"months":220,"allowed":157003.14,"rx_allowed":8065.04,"pcp_visits":64,"ed_visits":2,"admits":5,"readmits":0,"wellness_visit":10,"has_diabetes":1,"a1c_tests":3,"conditions":19},{"year":2024,"product_label":"Commercial","county_label":"Willow County","rural":0,"deprivation":1,"age_band":"18-34","rows":28,"months":294,"allowed":33324.64,"rx_allowed":2196.69,"pcp_visits":37,"ed_visits":1,"admits":1,"readmits":0,"wellness_visit":10,"has_diabetes":0,"a1c_tests":0,"conditions":10},{"year":2024,"product_label":"Commercial","county_label":"Willow County","rural":0,"deprivation":1,"age_band":"35-49","rows":29,"months":332,"allowed":108783.86,"rx_allowed":30172.13,"pcp_visits":64,"ed_visits":2,"admits":3,"readmits":0,"wellness_visit":11,"has_diabetes":5,"a1c_tests":4,"conditions":18},{"year":2024,"product_label":"Commercial","county_label":"Willow County","rural":0,"deprivation":1,"age_band":"5-17","rows":16,"months":169,"allowed":16709.22,"rx_allowed":207.97,"pcp_visits":21,"ed_visits":0,"admits":0,"readmits":0,"wellness_visit":6,"has_diabetes":0,"a1c_tests":0,"conditions":5},{"year":2024,"product_label":"Commercial","county_label":"Willow County","rural":0,"deprivation":1,"age_band":"50-64","rows":31,"months":347,"allowed":366047.99,"rx_allowed":23757.73,"pcp_visits":107,"ed_visits":6,"admits":9,"readmits":1,"wellness_visit":12,"has_diabetes":3,"a1c_tests":4,"conditions":31},{"year":2024,"product_label":"Medicaid","county_label":"Ash County","rural":0,"deprivation":3,"age_band":"0-4","rows":9,"months":95,"allowed":95310.21,"rx_allowed":0,"pcp_visits":25,"ed_visits":1,"admits":1,"readmits":0,"wellness_visit":2,"has_diabetes":0,"a1c_tests":0,"conditions":0},{"year":2024,"product_label":"Medicaid","county_label":"Ash County","rural":0,"deprivation":3,"age_band":"18-34","rows":9,"months":98,"allowed":15332.45,"rx_allowed":388.61,"pcp_visits":25,"ed_visits":2,"admits":0,"readmits":0,"wellness_visit":3,"has_diabetes":0,"a1c_tests":0,"conditions":2},{"year":2024,"product_label":"Medicaid","county_label":"Ash County","rural":0,"deprivation":3,"age_band":"35-49","rows":3,"months":31,"allowed":4338.39,"rx_allowed":986.31,"pcp_visits":13,"ed_visits":1,"admits":0,"readmits":0,"wellness_visit":1,"has_diabetes":0,"a1c_tests":0,"conditions":2},{"year":2024,"product_label":"Medicaid","county_label":"Ash County","rural":0,"deprivation":3,"age_band":"5-17","rows":10,"months":102,"allowed":47473.27,"rx_allowed":0,"pcp_visits":15,"ed_visits":0,"admits":2,"readmits":1,"wellness_visit":3,"has_diabetes":0,"a1c_tests":0,"conditions":0},{"year":2024,"product_label":"Medicaid","county_label":"Ash County","rural":0,"deprivation":3,"age_band":"50-64","rows":10,"months":109,"allowed":67122.73,"rx_allowed":20556.3,"pcp_visits":40,"ed_visits":5,"admits":2,"readmits":0,"wellness_visit":5,"has_diabetes":4,"a1c_tests":8,"conditions":10},{"year":2024,"product_label":"Medicaid","county_label":"Cedar County","rural":0,"deprivation":2,"age_band":"0-4","rows":12,"months":110,"allowed":13558.56,"rx_allowed":492.36,"pcp_visits":26,"ed_visits":2,"admits":0,"readmits":0,"wellness_visit":2,"has_diabetes":0,"a1c_tests":0,"conditions":2},{"year":2024,"product_label":"Medicaid","county_label":"Cedar County","rural":0,"deprivation":2,"age_band":"18-34","rows":35,"months":359,"allowed":55801.07,"rx_allowed":4104.67,"pcp_visits":54,"ed_visits":7,"admits":1,"readmits":0,"wellness_visit":11,"has_diabetes":0,"a1c_tests":0,"conditions":10},{"year":2024,"product_label":"Medicaid","county_label":"Cedar County","rural":0,"deprivation":2,"age_band":"35-49","rows":11,"months":107,"allowed":13147.26,"rx_allowed":5366.81,"pcp_visits":30,"ed_visits":3,"admits":0,"readmits":0,"wellness_visit":1,"has_diabetes":0,"a1c_tests":0,"conditions":6},{"year":2024,"product_label":"Medicaid","county_label":"Cedar County","rural":0,"deprivation":2,"age_band":"5-17","rows":26,"months":275,"allowed":14094.06,"rx_allowed":1126.66,"pcp_visits":40,"ed_visits":1,"admits":0,"readmits":0,"wellness_visit":5,"has_diabetes":0,"a1c_tests":0,"conditions":4},{"year":2024,"product_label":"Medicaid","county_label":"Cedar County","rural":0,"deprivation":2,"age_band":"50-64","rows":24,"months":258,"allowed":119286.67,"rx_allowed":38245.02,"pcp_visits":78,"ed_visits":12,"admits":3,"readmits":0,"wellness_visit":10,"has_diabetes":5,"a1c_tests":6,"conditions":22},{"year":2024,"product_label":"Medicaid","county_label":"Juniper County","rural":1,"deprivation":4,"age_band":"0-4","rows":6,"months":57,"allowed":6010.53,"rx_allowed":532.39,"pcp_visits":8,"ed_visits":1,"admits":0,"readmits":0,"wellness_visit":1,"has_diabetes":0,"a1c_tests":0,"conditions":1},{"year":2024,"product_label":"Medicaid","county_label":"Juniper County","rural":1,"deprivation":4,"age_band":"18-34","rows":13,"months":123,"allowed":13457.47,"rx_allowed":778.47,"pcp_visits":25,"ed_visits":2,"admits":0,"readmits":0,"wellness_visit":2,"has_diabetes":0,"a1c_tests":0,"conditions":6},{"year":2024,"product_label":"Medicaid","county_label":"Juniper County","rural":1,"deprivation":4,"age_band":"35-49","rows":5,"months":59,"allowed":5859.86,"rx_allowed":7565.1,"pcp_visits":7,"ed_visits":1,"admits":0,"readmits":0,"wellness_visit":2,"has_diabetes":1,"a1c_tests":3,"conditions":5},{"year":2024,"product_label":"Medicaid","county_label":"Juniper County","rural":1,"deprivation":4,"age_band":"5-17","rows":11,"months":99,"allowed":5551.52,"rx_allowed":1413.65,"pcp_visits":10,"ed_visits":2,"admits":0,"readmits":0,"wellness_visit":3,"has_diabetes":0,"a1c_tests":0,"conditions":3},{"year":2024,"product_label":"Medicaid","county_label":"Juniper County","rural":1,"deprivation":4,"age_band":"50-64","rows":5,"months":58,"allowed":32643.01,"rx_allowed":301.07,"pcp_visits":22,"ed_visits":0,"admits":2,"readmits":1,"wellness_visit":2,"has_diabetes":0,"a1c_tests":0,"conditions":2},{"year":2024,"product_label":"Medicaid","county_label":"Pine Hollow County","rural":1,"deprivation":5,"age_band":"0-4","rows":6,"months":55,"allowed":12274.75,"rx_allowed":0,"pcp_visits":17,"ed_visits":7,"admits":0,"readmits":0,"wellness_visit":2,"has_diabetes":0,"a1c_tests":0,"conditions":0},{"year":2024,"product_label":"Medicaid","county_label":"Pine Hollow County","rural":1,"deprivation":5,"age_band":"18-34","rows":9,"months":77,"allowed":10413.57,"rx_allowed":1549.03,"pcp_visits":13,"ed_visits":1,"admits":0,"readmits":0,"wellness_visit":1,"has_diabetes":0,"a1c_tests":0,"conditions":6},{"year":2024,"product_label":"Medicaid","county_label":"Pine Hollow County","rural":1,"deprivation":5,"age_band":"35-49","rows":4,"months":46,"allowed":6357.09,"rx_allowed":132.66,"pcp_visits":5,"ed_visits":2,"admits":0,"readmits":0,"wellness_visit":0,"has_diabetes":0,"a1c_tests":0,"conditions":1},{"year":2024,"product_label":"Medicaid","county_label":"Pine Hollow County","rural":1,"deprivation":5,"age_band":"5-17","rows":10,"months":112,"allowed":13489.36,"rx_allowed":1541.35,"pcp_visits":23,"ed_visits":5,"admits":0,"readmits":0,"wellness_visit":2,"has_diabetes":0,"a1c_tests":0,"conditions":6},{"year":2024,"product_label":"Medicaid","county_label":"Pine Hollow County","rural":1,"deprivation":5,"age_band":"50-64","rows":4,"months":35,"allowed":10996.73,"rx_allowed":442.36,"pcp_visits":12,"ed_visits":1,"admits":0,"readmits":0,"wellness_visit":1,"has_diabetes":0,"a1c_tests":0,"conditions":5},{"year":2024,"product_label":"Medicaid","county_label":"Riverbend County","rural":0,"deprivation":4,"age_band":"0-4","rows":8,"months":83,"allowed":17212.95,"rx_allowed":791.83,"pcp_visits":20,"ed_visits":1,"admits":1,"readmits":0,"wellness_visit":5,"has_diabetes":0,"a1c_tests":0,"conditions":1},{"year":2024,"product_label":"Medicaid","county_label":"Riverbend County","rural":0,"deprivation":4,"age_band":"18-34","rows":17,"months":179,"allowed":32978.38,"rx_allowed":2895.52,"pcp_visits":35,"ed_visits":4,"admits":0,"readmits":0,"wellness_visit":6,"has_diabetes":0,"a1c_tests":0,"conditions":9},{"year":2024,"product_label":"Medicaid","county_label":"Riverbend County","rural":0,"deprivation":4,"age_band":"35-49","rows":13,"months":148,"allowed":59727.81,"rx_allowed":11825.66,"pcp_visits":32,"ed_visits":4,"admits":2,"readmits":0,"wellness_visit":4,"has_diabetes":1,"a1c_tests":1,"conditions":11},{"year":2024,"product_label":"Medicaid","county_label":"Riverbend County","rural":0,"deprivation":4,"age_band":"5-17","rows":11,"months":102,"allowed":26241.79,"rx_allowed":254.57,"pcp_visits":10,"ed_visits":3,"admits":1,"readmits":0,"wellness_visit":5,"has_diabetes":0,"a1c_tests":0,"conditions":6},{"year":2024,"product_label":"Medicaid","county_label":"Riverbend County","rural":0,"deprivation":4,"age_band":"50-64","rows":9,"months":74,"allowed":9835.8,"rx_allowed":5503.47,"pcp_visits":28,"ed_visits":1,"admits":0,"readmits":0,"wellness_visit":2,"has_diabetes":1,"a1c_tests":2,"conditions":6},{"year":2024,"product_label":"Medicaid","county_label":"Sage Flats County","rural":1,"deprivation":3,"age_band":"0-4","rows":7,"months":63,"allowed":10282.19,"rx_allowed":0,"pcp_visits":15,"ed_visits":0,"admits":0,"readmits":0,"wellness_visit":2,"has_diabetes":0,"a1c_tests":0,"conditions":0},{"year":2024,"product_label":"Medicaid","county_label":"Sage Flats County","rural":1,"deprivation":3,"age_band":"18-34","rows":10,"months":99,"allowed":6223.25,"rx_allowed":673.63,"pcp_visits":11,"ed_visits":1,"admits":0,"readmits":0,"wellness_visit":4,"has_diabetes":0,"a1c_tests":0,"conditions":4},{"year":2024,"product_label":"Medicaid","county_label":"Sage Flats County","rural":1,"deprivation":3,"age_band":"35-49","rows":5,"months":59,"allowed":8367.8,"rx_allowed":599.15,"pcp_visits":7,"ed_visits":3,"admits":0,"readmits":0,"wellness_visit":1,"has_diabetes":0,"a1c_tests":0,"conditions":4},{"year":2024,"product_label":"Medicaid","county_label":"Sage Flats County","rural":1,"deprivation":3,"age_band":"5-17","rows":9,"months":100,"allowed":32773.01,"rx_allowed":860.01,"pcp_visits":16,"ed_visits":8,"admits":1,"readmits":0,"wellness_visit":4,"has_diabetes":0,"a1c_tests":0,"conditions":1},{"year":2024,"product_label":"Medicaid","county_label":"Sage Flats County","rural":1,"deprivation":3,"age_band":"50-64","rows":4,"months":34,"allowed":8634.74,"rx_allowed":2175.04,"pcp_visits":15,"ed_visits":2,"admits":0,"readmits":0,"wellness_visit":2,"has_diabetes":0,"a1c_tests":0,"conditions":9},{"year":2024,"product_label":"Medicaid","county_label":"Willow County","rural":0,"deprivation":1,"age_band":"0-4","rows":8,"months":76,"allowed":17380.54,"rx_allowed":0,"pcp_visits":21,"ed_visits":0,"admits":1,"readmits":0,"wellness_visit":4,"has_diabetes":0,"a1c_tests":0,"conditions":0},{"year":2024,"product_label":"Medicaid","county_label":"Willow County","rural":0,"deprivation":1,"age_band":"18-34","rows":19,"months":218,"allowed":40588.82,"rx_allowed":2178.84,"pcp_visits":40,"ed_visits":7,"admits":0,"readmits":0,"wellness_visit":7,"has_diabetes":0,"a1c_tests":0,"conditions":13},{"year":2024,"product_label":"Medicaid","county_label":"Willow County","rural":0,"deprivation":1,"age_band":"35-49","rows":12,"months":140,"allowed":24704.23,"rx_allowed":393.54,"pcp_visits":34,"ed_visits":4,"admits":1,"readmits":0,"wellness_visit":4,"has_diabetes":0,"a1c_tests":0,"conditions":3},{"year":2024,"product_label":"Medicaid","county_label":"Willow County","rural":0,"deprivation":1,"age_band":"5-17","rows":19,"months":188,"allowed":9986.04,"rx_allowed":0,"pcp_visits":19,"ed_visits":2,"admits":0,"readmits":0,"wellness_visit":5,"has_diabetes":0,"a1c_tests":0,"conditions":4},{"year":2024,"product_label":"Medicaid","county_label":"Willow County","rural":0,"deprivation":1,"age_band":"50-64","rows":7,"months":84,"allowed":40163.45,"rx_allowed":12036.07,"pcp_visits":33,"ed_visits":1,"admits":0,"readmits":0,"wellness_visit":2,"has_diabetes":1,"a1c_tests":2,"conditions":10},{"year":2024,"product_label":"Medicare Advantage","county_label":"Ash County","rural":0,"deprivation":3,"age_band":"65-74","rows":15,"months":176,"allowed":151251.51,"rx_allowed":29614.75,"pcp_visits":100,"ed_visits":7,"admits":5,"readmits":0,"wellness_visit":5,"has_diabetes":4,"a1c_tests":7,"conditions":18},{"year":2024,"product_label":"Medicare Advantage","county_label":"Ash County","rural":0,"deprivation":3,"age_band":"75-84","rows":15,"months":165,"allowed":167010.83,"rx_allowed":33839.86,"pcp_visits":131,"ed_visits":12,"admits":4,"readmits":1,"wellness_visit":6,"has_diabetes":4,"a1c_tests":9,"conditions":23},{"year":2024,"product_label":"Medicare Advantage","county_label":"Ash County","rural":0,"deprivation":3,"age_band":"85+","rows":2,"months":14,"allowed":6693.71,"rx_allowed":1640.16,"pcp_visits":8,"ed_visits":2,"admits":0,"readmits":0,"wellness_visit":0,"has_diabetes":1,"a1c_tests":0,"conditions":6},{"year":2024,"product_label":"Medicare Advantage","county_label":"Cedar County","rural":0,"deprivation":2,"age_band":"65-74","rows":53,"months":605,"allowed":463401.81,"rx_allowed":97262.45,"pcp_visits":330,"ed_visits":17,"admits":10,"readmits":0,"wellness_visit":24,"has_diabetes":14,"a1c_tests":33,"conditions":72},{"year":2024,"product_label":"Medicare Advantage","county_label":"Cedar County","rural":0,"deprivation":2,"age_band":"75-84","rows":27,"months":316,"allowed":280849.7,"rx_allowed":72536.12,"pcp_visits":204,"ed_visits":15,"admits":7,"readmits":1,"wellness_visit":13,"has_diabetes":7,"a1c_tests":11,"conditions":45},{"year":2024,"product_label":"Medicare Advantage","county_label":"Cedar County","rural":0,"deprivation":2,"age_band":"85+","rows":9,"months":102,"allowed":120690.94,"rx_allowed":14115.19,"pcp_visits":80,"ed_visits":6,"admits":5,"readmits":2,"wellness_visit":5,"has_diabetes":1,"a1c_tests":4,"conditions":16},{"year":2024,"product_label":"Medicare Advantage","county_label":"Juniper County","rural":1,"deprivation":4,"age_band":"65-74","rows":15,"months":166,"allowed":108665.93,"rx_allowed":33720.41,"pcp_visits":98,"ed_visits":10,"admits":1,"readmits":0,"wellness_visit":8,"has_diabetes":4,"a1c_tests":5,"conditions":29},{"year":2024,"product_label":"Medicare Advantage","county_label":"Juniper County","rural":1,"deprivation":4,"age_band":"75-84","rows":8,"months":75,"allowed":175038.83,"rx_allowed":14746.88,"pcp_visits":56,"ed_visits":4,"admits":4,"readmits":1,"wellness_visit":3,"has_diabetes":1,"a1c_tests":2,"conditions":15},{"year":2024,"product_label":"Medicare Advantage","county_label":"Juniper County","rural":1,"deprivation":4,"age_band":"85+","rows":2,"months":24,"allowed":19693.61,"rx_allowed":3364.98,"pcp_visits":20,"ed_visits":2,"admits":0,"readmits":0,"wellness_visit":1,"has_diabetes":0,"a1c_tests":0,"conditions":5},{"year":2024,"product_label":"Medicare Advantage","county_label":"Pine Hollow County","rural":1,"deprivation":5,"age_band":"65-74","rows":10,"months":104,"allowed":35447.57,"rx_allowed":10613.46,"pcp_visits":75,"ed_visits":6,"admits":0,"readmits":0,"wellness_visit":5,"has_diabetes":1,"a1c_tests":0,"conditions":20},{"year":2024,"product_label":"Medicare Advantage","county_label":"Pine Hollow County","rural":1,"deprivation":5,"age_band":"75-84","rows":12,"months":104,"allowed":58720.63,"rx_allowed":18983.9,"pcp_visits":72,"ed_visits":4,"admits":1,"readmits":0,"wellness_visit":3,"has_diabetes":2,"a1c_tests":3,"conditions":20},{"year":2024,"product_label":"Medicare Advantage","county_label":"Pine Hollow County","rural":1,"deprivation":5,"age_band":"85+","rows":4,"months":38,"allowed":57174.27,"rx_allowed":13817.7,"pcp_visits":37,"ed_visits":2,"admits":3,"readmits":0,"wellness_visit":2,"has_diabetes":2,"a1c_tests":1,"conditions":13},{"year":2024,"product_label":"Medicare Advantage","county_label":"Riverbend County","rural":0,"deprivation":4,"age_band":"65-74","rows":14,"months":154,"allowed":220041.05,"rx_allowed":33525.51,"pcp_visits":75,"ed_visits":7,"admits":7,"readmits":3,"wellness_visit":5,"has_diabetes":5,"a1c_tests":12,"conditions":25},{"year":2024,"product_label":"Medicare Advantage","county_label":"Riverbend County","rural":0,"deprivation":4,"age_band":"75-84","rows":8,"months":91,"allowed":83814.39,"rx_allowed":10459.83,"pcp_visits":31,"ed_visits":4,"admits":2,"readmits":0,"wellness_visit":3,"has_diabetes":2,"a1c_tests":5,"conditions":12},{"year":2024,"product_label":"Medicare Advantage","county_label":"Riverbend County","rural":0,"deprivation":4,"age_band":"85+","rows":7,"months":76,"allowed":118386.98,"rx_allowed":11375.92,"pcp_visits":57,"ed_visits":6,"admits":5,"readmits":1,"wellness_visit":2,"has_diabetes":1,"a1c_tests":0,"conditions":10},{"year":2024,"product_label":"Medicare Advantage","county_label":"Sage Flats County","rural":1,"deprivation":3,"age_band":"65-74","rows":17,"months":189,"allowed":197750.66,"rx_allowed":35648.42,"pcp_visits":101,"ed_visits":4,"admits":6,"readmits":2,"wellness_visit":7,"has_diabetes":4,"a1c_tests":6,"conditions":29},{"year":2024,"product_label":"Medicare Advantage","county_label":"Sage Flats County","rural":1,"deprivation":3,"age_band":"75-84","rows":5,"months":60,"allowed":18514.89,"rx_allowed":5449.92,"pcp_visits":32,"ed_visits":2,"admits":1,"readmits":0,"wellness_visit":4,"has_diabetes":0,"a1c_tests":0,"conditions":5},{"year":2024,"product_label":"Medicare Advantage","county_label":"Sage Flats County","rural":1,"deprivation":3,"age_band":"85+","rows":1,"months":12,"allowed":1342.94,"rx_allowed":0,"pcp_visits":6,"ed_visits":1,"admits":0,"readmits":0,"wellness_visit":0,"has_diabetes":0,"a1c_tests":0,"conditions":0},{"year":2024,"product_label":"Medicare Advantage","county_label":"Willow County","rural":0,"deprivation":1,"age_band":"65-74","rows":27,"months":299,"allowed":212958.27,"rx_allowed":57622.08,"pcp_visits":171,"ed_visits":8,"admits":4,"readmits":0,"wellness_visit":9,"has_diabetes":8,"a1c_tests":9,"conditions":40},{"year":2024,"product_label":"Medicare Advantage","county_label":"Willow County","rural":0,"deprivation":1,"age_band":"75-84","rows":12,"months":144,"allowed":160001.24,"rx_allowed":13937.5,"pcp_visits":79,"ed_visits":7,"admits":4,"readmits":0,"wellness_visit":6,"has_diabetes":2,"a1c_tests":4,"conditions":16},{"year":2024,"product_label":"Medicare Advantage","county_label":"Willow County","rural":0,"deprivation":1,"age_band":"85+","rows":5,"months":60,"allowed":36813.21,"rx_allowed":2173.55,"pcp_visits":47,"ed_visits":1,"admits":1,"readmits":0,"wellness_visit":4,"has_diabetes":0,"a1c_tests":0,"conditions":9},{"year":2025,"product_label":"Commercial","county_label":"Ash County","rural":0,"deprivation":3,"age_band":"0-4","rows":4,"months":48,"allowed":49693.39,"rx_allowed":0,"pcp_visits":6,"ed_visits":0,"admits":1,"readmits":0,"wellness_visit":2,"has_diabetes":0,"a1c_tests":0,"conditions":0},{"year":2025,"product_label":"Commercial","county_label":"Ash County","rural":0,"deprivation":3,"age_band":"18-34","rows":24,"months":269,"allowed":65017.23,"rx_allowed":11762.73,"pcp_visits":53,"ed_visits":6,"admits":0,"readmits":0,"wellness_visit":10,"has_diabetes":2,"a1c_tests":5,"conditions":16},{"year":2025,"product_label":"Commercial","county_label":"Ash County","rural":0,"deprivation":3,"age_band":"35-49","rows":26,"months":279,"allowed":80745.85,"rx_allowed":1186.97,"pcp_visits":61,"ed_visits":6,"admits":2,"readmits":1,"wellness_visit":7,"has_diabetes":0,"a1c_tests":0,"conditions":12},{"year":2025,"product_label":"Commercial","county_label":"Ash County","rural":0,"deprivation":3,"age_band":"5-17","rows":10,"months":120,"allowed":17059.52,"rx_allowed":1593.97,"pcp_visits":16,"ed_visits":0,"admits":1,"readmits":0,"wellness_visit":3,"has_diabetes":0,"a1c_tests":0,"conditions":4},{"year":2025,"product_label":"Commercial","county_label":"Ash County","rural":0,"deprivation":3,"age_band":"50-64","rows":29,"months":251,"allowed":42571.99,"rx_allowed":11324.01,"pcp_visits":88,"ed_visits":2,"admits":0,"readmits":0,"wellness_visit":8,"has_diabetes":1,"a1c_tests":1,"conditions":30},{"year":2025,"product_label":"Commercial","county_label":"Ash County","rural":0,"deprivation":3,"age_band":"65-74","rows":3,"months":36,"allowed":83302.79,"rx_allowed":849.02,"pcp_visits":13,"ed_visits":0,"admits":2,"readmits":0,"wellness_visit":1,"has_diabetes":0,"a1c_tests":0,"conditions":4},{"year":2025,"product_label":"Commercial","county_label":"Cedar County","rural":0,"deprivation":2,"age_band":"0-4","rows":7,"months":84,"allowed":20181.28,"rx_allowed":0,"pcp_visits":9,"ed_visits":0,"admits":1,"readmits":0,"wellness_visit":2,"has_diabetes":0,"a1c_tests":0,"conditions":0},{"year":2025,"product_label":"Commercial","county_label":"Cedar County","rural":0,"deprivation":2,"age_band":"18-34","rows":53,"months":584,"allowed":158191.05,"rx_allowed":10933.18,"pcp_visits":100,"ed_visits":5,"admits":3,"readmits":1,"wellness_visit":21,"has_diabetes":1,"a1c_tests":2,"conditions":17},{"year":2025,"product_label":"Commercial","county_label":"Cedar County","rural":0,"deprivation":2,"age_band":"35-49","rows":50,"months":504,"allowed":220563.76,"rx_allowed":22230.52,"pcp_visits":142,"ed_visits":9,"admits":5,"readmits":0,"wellness_visit":16,"has_diabetes":4,"a1c_tests":6,"conditions":30},{"year":2025,"product_label":"Commercial","county_label":"Cedar County","rural":0,"deprivation":2,"age_band":"5-17","rows":30,"months":324,"allowed":37652.89,"rx_allowed":0,"pcp_visits":56,"ed_visits":3,"admits":0,"readmits":0,"wellness_visit":10,"has_diabetes":0,"a1c_tests":0,"conditions":0},{"year":2025,"product_label":"Commercial","county_label":"Cedar County","rural":0,"deprivation":2,"age_band":"50-64","rows":55,"months":609,"allowed":182707.37,"rx_allowed":33778.89,"pcp_visits":229,"ed_visits":8,"admits":2,"readmits":0,"wellness_visit":18,"has_diabetes":4,"a1c_tests":8,"conditions":47},{"year":2025,"product_label":"Commercial","county_label":"Cedar County","rural":0,"deprivation":2,"age_band":"65-74","rows":1,"months":5,"allowed":581.29,"rx_allowed":0,"pcp_visits":1,"ed_visits":0,"admits":0,"readmits":0,"wellness_visit":0,"has_diabetes":0,"a1c_tests":0,"conditions":0},{"year":2025,"product_label":"Commercial","county_label":"Juniper County","rural":1,"deprivation":4,"age_band":"0-4","rows":3,"months":36,"allowed":2788.37,"rx_allowed":889.58,"pcp_visits":11,"ed_visits":0,"admits":0,"readmits":0,"wellness_visit":0,"has_diabetes":0,"a1c_tests":0,"conditions":1},{"year":2025,"product_label":"Commercial","county_label":"Juniper County","rural":1,"deprivation":4,"age_band":"18-34","rows":23,"months":256,"allowed":98752.7,"rx_allowed":2435.3,"pcp_visits":44,"ed_visits":3,"admits":3,"readmits":1,"wellness_visit":7,"has_diabetes":0,"a1c_tests":0,"conditions":13},{"year":2025,"product_label":"Commercial","county_label":"Juniper County","rural":1,"deprivation":4,"age_band":"35-49","rows":23,"months":250,"allowed":50617.61,"rx_allowed":8352.73,"pcp_visits":40,"ed_visits":2,"admits":2,"readmits":0,"wellness_visit":9,"has_diabetes":1,"a1c_tests":1,"conditions":19},{"year":2025,"product_label":"Commercial","county_label":"Juniper County","rural":1,"deprivation":4,"age_band":"5-17","rows":12,"months":133,"allowed":8177.86,"rx_allowed":1853.49,"pcp_visits":31,"ed_visits":0,"admits":0,"readmits":0,"wellness_visit":5,"has_diabetes":0,"a1c_tests":0,"conditions":7},{"year":2025,"product_label":"Commercial","county_label":"Juniper County","rural":1,"deprivation":4,"age_band":"50-64","rows":26,"months":301,"allowed":149340.3,"rx_allowed":29645,"pcp_visits":96,"ed_visits":12,"admits":5,"readmits":1,"wellness_visit":9,"has_diabetes":4,"a1c_tests":2,"conditions":27},{"year":2025,"product_label":"Commercial","county_label":"Juniper County","rural":1,"deprivation":4,"age_band":"65-74","rows":2,"months":24,"allowed":7841.22,"rx_allowed":3538.65,"pcp_visits":10,"ed_visits":1,"admits":0,"readmits":0,"wellness_visit":0,"has_diabetes":0,"a1c_tests":0,"conditions":3},{"year":2025,"product_label":"Commercial","county_label":"Pine Hollow County","rural":1,"deprivation":5,"age_band":"0-4","rows":2,"months":24,"allowed":2367.79,"rx_allowed":0,"pcp_visits":7,"ed_visits":0,"admits":0,"readmits":0,"wellness_visit":1,"has_diabetes":0,"a1c_tests":0,"conditions":0},{"year":2025,"product_label":"Commercial","county_label":"Pine Hollow County","rural":1,"deprivation":5,"age_band":"18-34","rows":16,"months":184,"allowed":28284.28,"rx_allowed":1501.52,"pcp_visits":31,"ed_visits":1,"admits":1,"readmits":0,"wellness_visit":8,"has_diabetes":0,"a1c_tests":0,"conditions":6},{"year":2025,"product_label":"Commercial","county_label":"Pine Hollow County","rural":1,"deprivation":5,"age_band":"35-49","rows":13,"months":151,"allowed":18123.33,"rx_allowed":2739.38,"pcp_visits":40,"ed_visits":2,"admits":0,"readmits":0,"wellness_visit":3,"has_diabetes":1,"a1c_tests":1,"conditions":7},{"year":2025,"product_label":"Commercial","county_label":"Pine Hollow County","rural":1,"deprivation":5,"age_band":"5-17","rows":8,"months":86,"allowed":68734.22,"rx_allowed":0,"pcp_visits":16,"ed_visits":0,"admits":2,"readmits":0,"wellness_visit":4,"has_diabetes":0,"a1c_tests":0,"conditions":2},{"year":2025,"product_label":"Commercial","county_label":"Pine Hollow County","rural":1,"deprivation":5,"age_band":"50-64","rows":6,"months":60,"allowed":23396.46,"rx_allowed":5729.89,"pcp_visits":38,"ed_visits":1,"admits":1,"readmits":0,"wellness_visit":1,"has_diabetes":2,"a1c_tests":3,"conditions":8},{"year":2025,"product_label":"Commercial","county_label":"Pine Hollow County","rural":1,"deprivation":5,"age_band":"65-74","rows":1,"months":12,"allowed":1466.55,"rx_allowed":222.57,"pcp_visits":6,"ed_visits":0,"admits":0,"readmits":0,"wellness_visit":0,"has_diabetes":0,"a1c_tests":0,"conditions":1},{"year":2025,"product_label":"Commercial","county_label":"Riverbend County","rural":0,"deprivation":4,"age_band":"0-4","rows":9,"months":97,"allowed":10722.7,"rx_allowed":658.48,"pcp_visits":18,"ed_visits":1,"admits":0,"readmits":0,"wellness_visit":1,"has_diabetes":0,"a1c_tests":0,"conditions":1},{"year":2025,"product_label":"Commercial","county_label":"Riverbend County","rural":0,"deprivation":4,"age_band":"18-34","rows":25,"months":278,"allowed":77903.63,"rx_allowed":6058.18,"pcp_visits":46,"ed_visits":5,"admits":1,"readmits":0,"wellness_visit":11,"has_diabetes":0,"a1c_tests":0,"conditions":12},{"year":2025,"product_label":"Commercial","county_label":"Riverbend County","rural":0,"deprivation":4,"age_band":"35-49","rows":20,"months":201,"allowed":86071.12,"rx_allowed":4904.75,"pcp_visits":55,"ed_visits":4,"admits":2,"readmits":0,"wellness_visit":8,"has_diabetes":1,"a1c_tests":3,"conditions":14},{"year":2025,"product_label":"Commercial","county_label":"Riverbend County","rural":0,"deprivation":4,"age_band":"5-17","rows":16,"months":185,"allowed":24151.94,"rx_allowed":0,"pcp_visits":34,"ed_visits":1,"admits":0,"readmits":0,"wellness_visit":5,"has_diabetes":0,"a1c_tests":0,"conditions":2},{"year":2025,"product_label":"Commercial","county_label":"Riverbend County","rural":0,"deprivation":4,"age_band":"50-64","rows":28,"months":284,"allowed":275849.35,"rx_allowed":18640.59,"pcp_visits":97,"ed_visits":6,"admits":5,"readmits":2,"wellness_visit":13,"has_diabetes":2,"a1c_tests":1,"conditions":33},{"year":2025,"product_label":"Commercial","county_label":"Riverbend County","rural":0,"deprivation":4,"age_band":"65-74","rows":1,"months":10,"allowed":9685.32,"rx_allowed":0,"pcp_visits":6,"ed_visits":2,"admits":0,"readmits":0,"wellness_visit":1,"has_diabetes":0,"a1c_tests":0,"conditions":1},{"year":2025,"product_label":"Commercial","county_label":"Sage Flats County","rural":1,"deprivation":3,"age_band":"0-4","rows":3,"months":36,"allowed":2368.88,"rx_allowed":0,"pcp_visits":9,"ed_visits":0,"admits":0,"readmits":0,"wellness_visit":1,"has_diabetes":0,"a1c_tests":0,"conditions":0},{"year":2025,"product_label":"Commercial","county_label":"Sage Flats County","rural":1,"deprivation":3,"age_band":"18-34","rows":8,"months":87,"allowed":28955.36,"rx_allowed":1036.32,"pcp_visits":23,"ed_visits":0,"admits":1,"readmits":0,"wellness_visit":4,"has_diabetes":0,"a1c_tests":0,"conditions":4},{"year":2025,"product_label":"Commercial","county_label":"Sage Flats County","rural":1,"deprivation":3,"age_band":"35-49","rows":18,"months":192,"allowed":27275.35,"rx_allowed":179.95,"pcp_visits":50,"ed_visits":1,"admits":0,"readmits":0,"wellness_visit":11,"has_diabetes":0,"a1c_tests":0,"conditions":5},{"year":2025,"product_label":"Commercial","county_label":"Sage Flats County","rural":1,"deprivation":3,"age_band":"5-17","rows":7,"months":84,"allowed":3956.14,"rx_allowed":0,"pcp_visits":8,"ed_visits":0,"admits":0,"readmits":0,"wellness_visit":2,"has_diabetes":0,"a1c_tests":0,"conditions":0},{"year":2025,"product_label":"Commercial","county_label":"Sage Flats County","rural":1,"deprivation":3,"age_band":"50-64","rows":22,"months":234,"allowed":89635.07,"rx_allowed":8840.5,"pcp_visits":80,"ed_visits":5,"admits":3,"readmits":0,"wellness_visit":9,"has_diabetes":1,"a1c_tests":0,"conditions":23},{"year":2025,"product_label":"Commercial","county_label":"Sage Flats County","rural":1,"deprivation":3,"age_band":"65-74","rows":2,"months":13,"allowed":1252.52,"rx_allowed":0,"pcp_visits":4,"ed_visits":0,"admits":0,"readmits":0,"wellness_visit":0,"has_diabetes":0,"a1c_tests":0,"conditions":1},{"year":2025,"product_label":"Commercial","county_label":"Willow County","rural":0,"deprivation":1,"age_band":"18-34","rows":28,"months":300,"allowed":42981.43,"rx_allowed":2137.16,"pcp_visits":56,"ed_visits":2,"admits":0,"readmits":0,"wellness_visit":11,"has_diabetes":0,"a1c_tests":0,"conditions":8},{"year":2025,"product_label":"Commercial","county_label":"Willow County","rural":0,"deprivation":1,"age_band":"35-49","rows":32,"months":341,"allowed":169531.23,"rx_allowed":28306.44,"pcp_visits":75,"ed_visits":4,"admits":4,"readmits":2,"wellness_visit":8,"has_diabetes":5,"a1c_tests":7,"conditions":21},{"year":2025,"product_label":"Commercial","county_label":"Willow County","rural":0,"deprivation":1,"age_band":"5-17","rows":13,"months":147,"allowed":10641.61,"rx_allowed":0,"pcp_visits":19,"ed_visits":1,"admits":0,"readmits":0,"wellness_visit":4,"has_diabetes":0,"a1c_tests":0,"conditions":4},{"year":2025,"product_label":"Commercial","county_label":"Willow County","rural":0,"deprivation":1,"age_band":"50-64","rows":33,"months":332,"allowed":121006.51,"rx_allowed":20334.07,"pcp_visits":108,"ed_visits":3,"admits":1,"readmits":0,"wellness_visit":15,"has_diabetes":3,"a1c_tests":6,"conditions":35},{"year":2025,"product_label":"Commercial","county_label":"Willow County","rural":0,"deprivation":1,"age_band":"65-74","rows":2,"months":22,"allowed":10046.16,"rx_allowed":247.08,"pcp_visits":3,"ed_visits":1,"admits":0,"readmits":0,"wellness_visit":0,"has_diabetes":0,"a1c_tests":0,"conditions":1},{"year":2025,"product_label":"Medicaid","county_label":"Ash County","rural":0,"deprivation":3,"age_band":"0-4","rows":7,"months":60,"allowed":8835.73,"rx_allowed":0,"pcp_visits":20,"ed_visits":2,"admits":0,"readmits":0,"wellness_visit":2,"has_diabetes":0,"a1c_tests":0,"conditions":0},{"year":2025,"product_label":"Medicaid","county_label":"Ash County","rural":0,"deprivation":3,"age_band":"18-34","rows":12,"months":119,"allowed":8539.11,"rx_allowed":255.15,"pcp_visits":23,"ed_visits":2,"admits":0,"readmits":0,"wellness_visit":6,"has_diabetes":0,"a1c_tests":0,"conditions":4},{"year":2025,"product_label":"Medicaid","county_label":"Ash County","rural":0,"deprivation":3,"age_band":"35-49","rows":3,"months":34,"allowed":2398.13,"rx_allowed":739.68,"pcp_visits":8,"ed_visits":0,"admits":0,"readmits":0,"wellness_visit":0,"has_diabetes":0,"a1c_tests":0,"conditions":2},{"year":2025,"product_label":"Medicaid","county_label":"Ash County","rural":0,"deprivation":3,"age_band":"5-17","rows":10,"months":92,"allowed":13935.29,"rx_allowed":0,"pcp_visits":3,"ed_visits":1,"admits":1,"readmits":0,"wellness_visit":1,"has_diabetes":0,"a1c_tests":0,"conditions":0},{"year":2025,"product_label":"Medicaid","county_label":"Ash County","rural":0,"deprivation":3,"age_band":"50-64","rows":8,"months":91,"allowed":44782,"rx_allowed":13634.2,"pcp_visits":27,"ed_visits":6,"admits":1,"readmits":0,"wellness_visit":0,"has_diabetes":3,"a1c_tests":4,"conditions":8},{"year":2025,"product_label":"Medicaid","county_label":"Ash County","rural":0,"deprivation":3,"age_band":"65-74","rows":1,"months":12,"allowed":15276.1,"rx_allowed":4455.78,"pcp_visits":12,"ed_visits":1,"admits":0,"readmits":0,"wellness_visit":0,"has_diabetes":1,"a1c_tests":2,"conditions":2},{"year":2025,"product_label":"Medicaid","county_label":"Cedar County","rural":0,"deprivation":2,"age_band":"0-4","rows":6,"months":48,"allowed":5387.77,"rx_allowed":500.16,"pcp_visits":7,"ed_visits":1,"admits":0,"readmits":0,"wellness_visit":3,"has_diabetes":0,"a1c_tests":0,"conditions":1},{"year":2025,"product_label":"Medicaid","county_label":"Cedar County","rural":0,"deprivation":2,"age_band":"18-34","rows":32,"months":339,"allowed":97461.49,"rx_allowed":593.2,"pcp_visits":59,"ed_visits":8,"admits":4,"readmits":1,"wellness_visit":8,"has_diabetes":0,"a1c_tests":0,"conditions":10},{"year":2025,"product_label":"Medicaid","county_label":"Cedar County","rural":0,"deprivation":2,"age_band":"35-49","rows":14,"months":118,"allowed":9454.89,"rx_allowed":5145,"pcp_visits":31,"ed_visits":0,"admits":0,"readmits":0,"wellness_visit":5,"has_diabetes":0,"a1c_tests":0,"conditions":5},{"year":2025,"product_label":"Medicaid","county_label":"Cedar County","rural":0,"deprivation":2,"age_band":"5-17","rows":26,"months":272,"allowed":41840.94,"rx_allowed":1057.84,"pcp_visits":56,"ed_visits":3,"admits":1,"readmits":0,"wellness_visit":10,"has_diabetes":0,"a1c_tests":0,"conditions":3},{"year":2025,"product_label":"Medicaid","county_label":"Cedar County","rural":0,"deprivation":2,"age_band":"50-64","rows":20,"months":234,"allowed":126575.58,"rx_allowed":32127.73,"pcp_visits":61,"ed_visits":7,"admits":4,"readmits":1,"wellness_visit":8,"has_diabetes":3,"a1c_tests":2,"conditions":18},{"year":2025,"product_label":"Medicaid","county_label":"Cedar County","rural":0,"deprivation":2,"age_band":"65-74","rows":4,"months":36,"allowed":13075.47,"rx_allowed":7833.95,"pcp_visits":9,"ed_visits":4,"admits":0,"readmits":0,"wellness_visit":2,"has_diabetes":2,"a1c_tests":2,"conditions":4},{"year":2025,"product_label":"Medicaid","county_label":"Juniper County","rural":1,"deprivation":4,"age_band":"0-4","rows":4,"months":34,"allowed":1446.39,"rx_allowed":0,"pcp_visits":4,"ed_visits":0,"admits":0,"readmits":0,"wellness_visit":0,"has_diabetes":0,"a1c_tests":0,"conditions":0},{"year":2025,"product_label":"Medicaid","county_label":"Juniper County","rural":1,"deprivation":4,"age_band":"18-34","rows":17,"months":173,"allowed":14391.08,"rx_allowed":1050.13,"pcp_visits":20,"ed_visits":2,"admits":0,"readmits":0,"wellness_visit":5,"has_diabetes":0,"a1c_tests":0,"conditions":7},{"year":2025,"product_label":"Medicaid","county_label":"Juniper County","rural":1,"deprivation":4,"age_band":"35-49","rows":5,"months":55,"allowed":4596.3,"rx_allowed":3918.6,"pcp_visits":11,"ed_visits":3,"admits":0,"readmits":0,"wellness_visit":0,"has_diabetes":1,"a1c_tests":1,"conditions":2},{"year":2025,"product_label":"Medicaid","county_label":"Juniper County","rural":1,"deprivation":4,"age_band":"5-17","rows":8,"months":93,"allowed":21705.51,"rx_allowed":2294.78,"pcp_visits":14,"ed_visits":4,"admits":0,"readmits":0,"wellness_visit":3,"has_diabetes":0,"a1c_tests":0,"conditions":4},{"year":2025,"product_label":"Medicaid","county_label":"Juniper County","rural":1,"deprivation":4,"age_band":"50-64","rows":6,"months":66,"allowed":6757.25,"rx_allowed":3913.18,"pcp_visits":21,"ed_visits":1,"admits":0,"readmits":0,"wellness_visit":1,"has_diabetes":0,"a1c_tests":0,"conditions":7},{"year":2025,"product_label":"Medicaid","county_label":"Pine Hollow County","rural":1,"deprivation":5,"age_band":"0-4","rows":4,"months":42,"allowed":4736.55,"rx_allowed":0,"pcp_visits":13,"ed_visits":1,"admits":0,"readmits":0,"wellness_visit":1,"has_diabetes":0,"a1c_tests":0,"conditions":0},{"year":2025,"product_label":"Medicaid","county_label":"Pine Hollow County","rural":1,"deprivation":5,"age_band":"18-34","rows":9,"months":98,"allowed":29742.32,"rx_allowed":2074.69,"pcp_visits":17,"ed_visits":1,"admits":2,"readmits":1,"wellness_visit":7,"has_diabetes":0,"a1c_tests":0,"conditions":7},{"year":2025,"product_label":"Medicaid","county_label":"Pine Hollow County","rural":1,"deprivation":5,"age_band":"35-49","rows":2,"months":24,"allowed":3227.54,"rx_allowed":179.85,"pcp_visits":5,"ed_visits":0,"admits":0,"readmits":0,"wellness_visit":0,"has_diabetes":0,"a1c_tests":0,"conditions":1},{"year":2025,"product_label":"Medicaid","county_label":"Pine Hollow County","rural":1,"deprivation":5,"age_band":"5-17","rows":11,"months":122,"allowed":47292.48,"rx_allowed":1668.82,"pcp_visits":21,"ed_visits":3,"admits":1,"readmits":0,"wellness_visit":1,"has_diabetes":0,"a1c_tests":0,"conditions":7},{"year":2025,"product_label":"Medicaid","county_label":"Pine Hollow County","rural":1,"deprivation":5,"age_band":"50-64","rows":8,"months":73,"allowed":19264.16,"rx_allowed":620.88,"pcp_visits":34,"ed_visits":3,"admits":0,"readmits":0,"wellness_visit":5,"has_diabetes":0,"a1c_tests":0,"conditions":8},{"year":2025,"product_label":"Medicaid","county_label":"Riverbend County","rural":0,"deprivation":4,"age_band":"0-4","rows":6,"months":70,"allowed":7444.7,"rx_allowed":825.57,"pcp_visits":20,"ed_visits":0,"admits":0,"readmits":0,"wellness_visit":1,"has_diabetes":0,"a1c_tests":0,"conditions":1},{"year":2025,"product_label":"Medicaid","county_label":"Riverbend County","rural":0,"deprivation":4,"age_band":"18-34","rows":22,"months":183,"allowed":30740.21,"rx_allowed":1862.04,"pcp_visits":48,"ed_visits":3,"admits":0,"readmits":0,"wellness_visit":4,"has_diabetes":0,"a1c_tests":0,"conditions":13},{"year":2025,"product_label":"Medicaid","county_label":"Riverbend County","rural":0,"deprivation":4,"age_band":"35-49","rows":12,"months":126,"allowed":15816.99,"rx_allowed":11567.18,"pcp_visits":48,"ed_visits":2,"admits":1,"readmits":0,"wellness_visit":3,"has_diabetes":1,"a1c_tests":1,"conditions":11},{"year":2025,"product_label":"Medicaid","county_label":"Riverbend County","rural":0,"deprivation":4,"age_band":"5-17","rows":13,"months":117,"allowed":19371.78,"rx_allowed":267.51,"pcp_visits":19,"ed_visits":3,"admits":1,"readmits":0,"wellness_visit":1,"has_diabetes":0,"a1c_tests":0,"conditions":7},{"year":2025,"product_label":"Medicaid","county_label":"Riverbend County","rural":0,"deprivation":4,"age_band":"50-64","rows":5,"months":60,"allowed":26243.49,"rx_allowed":4748.72,"pcp_visits":23,"ed_visits":3,"admits":1,"readmits":0,"wellness_visit":0,"has_diabetes":1,"a1c_tests":2,"conditions":5},{"year":2025,"product_label":"Medicaid","county_label":"Sage Flats County","rural":1,"deprivation":3,"age_band":"0-4","rows":4,"months":48,"allowed":8317.14,"rx_allowed":0,"pcp_visits":14,"ed_visits":6,"admits":0,"readmits":0,"wellness_visit":0,"has_diabetes":0,"a1c_tests":0,"conditions":0},{"year":2025,"product_label":"Medicaid","county_label":"Sage Flats County","rural":1,"deprivation":3,"age_band":"18-34","rows":11,"months":55,"allowed":8805.43,"rx_allowed":512.3,"pcp_visits":14,"ed_visits":2,"admits":0,"readmits":0,"wellness_visit":3,"has_diabetes":0,"a1c_tests":0,"conditions":5},{"year":2025,"product_label":"Medicaid","county_label":"Sage Flats County","rural":1,"deprivation":3,"age_band":"35-49","rows":5,"months":47,"allowed":2056.59,"rx_allowed":443.7,"pcp_visits":6,"ed_visits":1,"admits":0,"readmits":0,"wellness_visit":1,"has_diabetes":0,"a1c_tests":0,"conditions":4},{"year":2025,"product_label":"Medicaid","county_label":"Sage Flats County","rural":1,"deprivation":3,"age_band":"5-17","rows":10,"months":102,"allowed":9459,"rx_allowed":0,"pcp_visits":22,"ed_visits":0,"admits":0,"readmits":0,"wellness_visit":1,"has_diabetes":0,"a1c_tests":0,"conditions":1},{"year":2025,"product_label":"Medicaid","county_label":"Sage Flats County","rural":1,"deprivation":3,"age_band":"50-64","rows":4,"months":43,"allowed":41948.52,"rx_allowed":700.96,"pcp_visits":14,"ed_visits":2,"admits":2,"readmits":1,"wellness_visit":1,"has_diabetes":0,"a1c_tests":0,"conditions":9},{"year":2025,"product_label":"Medicaid","county_label":"Willow County","rural":0,"deprivation":1,"age_band":"0-4","rows":4,"months":41,"allowed":15449.07,"rx_allowed":0,"pcp_visits":11,"ed_visits":2,"admits":0,"readmits":0,"wellness_visit":1,"has_diabetes":0,"a1c_tests":0,"conditions":0},{"year":2025,"product_label":"Medicaid","county_label":"Willow County","rural":0,"deprivation":1,"age_band":"18-34","rows":21,"months":227,"allowed":54143.63,"rx_allowed":1992.32,"pcp_visits":33,"ed_visits":4,"admits":1,"readmits":0,"wellness_visit":7,"has_diabetes":0,"a1c_tests":0,"conditions":13},{"year":2025,"product_label":"Medicaid","county_label":"Willow County","rural":0,"deprivation":1,"age_band":"35-49","rows":12,"months":137,"allowed":18966.38,"rx_allowed":195.63,"pcp_visits":35,"ed_visits":3,"admits":0,"readmits":0,"wellness_visit":4,"has_diabetes":0,"a1c_tests":0,"conditions":5},{"year":2025,"product_label":"Medicaid","county_label":"Willow County","rural":0,"deprivation":1,"age_band":"5-17","rows":21,"months":190,"allowed":23355.24,"rx_allowed":0,"pcp_visits":21,"ed_visits":5,"admits":0,"readmits":0,"wellness_visit":9,"has_diabetes":0,"a1c_tests":0,"conditions":3},{"year":2025,"product_label":"Medicaid","county_label":"Willow County","rural":0,"deprivation":1,"age_band":"50-64","rows":9,"months":93,"allowed":25816.94,"rx_allowed":9509.99,"pcp_visits":43,"ed_visits":3,"admits":0,"readmits":0,"wellness_visit":3,"has_diabetes":1,"a1c_tests":2,"conditions":11},{"year":2025,"product_label":"Medicaid","county_label":"Willow County","rural":0,"deprivation":1,"age_band":"65-74","rows":1,"months":12,"allowed":267.57,"rx_allowed":4769.35,"pcp_visits":1,"ed_visits":0,"admits":0,"readmits":0,"wellness_visit":0,"has_diabetes":0,"a1c_tests":0,"conditions":1},{"year":2025,"product_label":"Medicare Advantage","county_label":"Ash County","rural":0,"deprivation":3,"age_band":"65-74","rows":15,"months":170,"allowed":63984.08,"rx_allowed":30926.31,"pcp_visits":96,"ed_visits":4,"admits":1,"readmits":0,"wellness_visit":4,"has_diabetes":5,"a1c_tests":8,"conditions":20},{"year":2025,"product_label":"Medicare Advantage","county_label":"Ash County","rural":0,"deprivation":3,"age_band":"75-84","rows":16,"months":174,"allowed":312440.22,"rx_allowed":25853.8,"pcp_visits":147,"ed_visits":12,"admits":6,"readmits":1,"wellness_visit":5,"has_diabetes":3,"a1c_tests":9,"conditions":21},{"year":2025,"product_label":"Medicare Advantage","county_label":"Ash County","rural":0,"deprivation":3,"age_band":"85+","rows":2,"months":24,"allowed":222560.56,"rx_allowed":8805.59,"pcp_visits":33,"ed_visits":4,"admits":3,"readmits":0,"wellness_visit":1,"has_diabetes":1,"a1c_tests":1,"conditions":6},{"year":2025,"product_label":"Medicare Advantage","county_label":"Cedar County","rural":0,"deprivation":2,"age_band":"65-74","rows":53,"months":590,"allowed":616964.12,"rx_allowed":102584.69,"pcp_visits":339,"ed_visits":20,"admits":9,"readmits":2,"wellness_visit":12,"has_diabetes":15,"a1c_tests":25,"conditions":78},{"year":2025,"product_label":"Medicare Advantage","county_label":"Cedar County","rural":0,"deprivation":2,"age_band":"75-84","rows":34,"months":366,"allowed":444702.58,"rx_allowed":60676.94,"pcp_visits":234,"ed_visits":9,"admits":11,"readmits":2,"wellness_visit":7,"has_diabetes":7,"a1c_tests":12,"conditions":50},{"year":2025,"product_label":"Medicare Advantage","county_label":"Cedar County","rural":0,"deprivation":2,"age_band":"85+","rows":12,"months":119,"allowed":167512.74,"rx_allowed":19406.02,"pcp_visits":82,"ed_visits":4,"admits":4,"readmits":2,"wellness_visit":6,"has_diabetes":1,"a1c_tests":3,"conditions":19},{"year":2025,"product_label":"Medicare Advantage","county_label":"Juniper County","rural":1,"deprivation":4,"age_band":"65-74","rows":16,"months":172,"allowed":161083.73,"rx_allowed":35115.73,"pcp_visits":90,"ed_visits":7,"admits":7,"readmits":1,"wellness_visit":6,"has_diabetes":5,"a1c_tests":2,"conditions":26},{"year":2025,"product_label":"Medicare Advantage","county_label":"Juniper County","rural":1,"deprivation":4,"age_band":"75-84","rows":9,"months":108,"allowed":100202.31,"rx_allowed":19478.73,"pcp_visits":79,"ed_visits":4,"admits":3,"readmits":0,"wellness_visit":4,"has_diabetes":1,"a1c_tests":1,"conditions":20},{"year":2025,"product_label":"Medicare Advantage","county_label":"Juniper County","rural":1,"deprivation":4,"age_band":"85+","rows":4,"months":31,"allowed":22319.41,"rx_allowed":4554.49,"pcp_visits":32,"ed_visits":0,"admits":1,"readmits":0,"wellness_visit":2,"has_diabetes":1,"a1c_tests":0,"conditions":11},{"year":2025,"product_label":"Medicare Advantage","county_label":"Pine Hollow County","rural":1,"deprivation":5,"age_band":"65-74","rows":10,"months":102,"allowed":93798.43,"rx_allowed":9708.34,"pcp_visits":71,"ed_visits":3,"admits":2,"readmits":0,"wellness_visit":4,"has_diabetes":0,"a1c_tests":0,"conditions":19},{"year":2025,"product_label":"Medicare Advantage","county_label":"Pine Hollow County","rural":1,"deprivation":5,"age_band":"75-84","rows":10,"months":116,"allowed":112173.62,"rx_allowed":20678.95,"pcp_visits":61,"ed_visits":5,"admits":3,"readmits":1,"wellness_visit":4,"has_diabetes":2,"a1c_tests":3,"conditions":19},{"year":2025,"product_label":"Medicare Advantage","county_label":"Pine Hollow County","rural":1,"deprivation":5,"age_band":"85+","rows":5,"months":60,"allowed":111060.32,"rx_allowed":22897.81,"pcp_visits":53,"ed_visits":5,"admits":5,"readmits":1,"wellness_visit":4,"has_diabetes":2,"a1c_tests":5,"conditions":14},{"year":2025,"product_label":"Medicare Advantage","county_label":"Riverbend County","rural":0,"deprivation":4,"age_band":"65-74","rows":13,"months":134,"allowed":60208.95,"rx_allowed":28992.63,"pcp_visits":66,"ed_visits":10,"admits":1,"readmits":0,"wellness_visit":5,"has_diabetes":5,"a1c_tests":7,"conditions":22},{"year":2025,"product_label":"Medicare Advantage","county_label":"Riverbend County","rural":0,"deprivation":4,"age_band":"75-84","rows":10,"months":94,"allowed":205994.21,"rx_allowed":16556.05,"pcp_visits":48,"ed_visits":4,"admits":4,"readmits":1,"wellness_visit":2,"has_diabetes":4,"a1c_tests":5,"conditions":22},{"year":2025,"product_label":"Medicare Advantage","county_label":"Riverbend County","rural":0,"deprivation":4,"age_band":"85+","rows":9,"months":108,"allowed":156766.54,"rx_allowed":12804.22,"pcp_visits":74,"ed_visits":7,"admits":5,"readmits":1,"wellness_visit":5,"has_diabetes":1,"a1c_tests":1,"conditions":12},{"year":2025,"product_label":"Medicare Advantage","county_label":"Sage Flats County","rural":1,"deprivation":3,"age_band":"65-74","rows":14,"months":157,"allowed":137841.03,"rx_allowed":25268.42,"pcp_visits":86,"ed_visits":7,"admits":3,"readmits":1,"wellness_visit":3,"has_diabetes":2,"a1c_tests":5,"conditions":21},{"year":2025,"product_label":"Medicare Advantage","county_label":"Sage Flats County","rural":1,"deprivation":3,"age_band":"75-84","rows":8,"months":96,"allowed":32485.02,"rx_allowed":18480.39,"pcp_visits":49,"ed_visits":1,"admits":0,"readmits":0,"wellness_visit":2,"has_diabetes":2,"a1c_tests":4,"conditions":13},{"year":2025,"product_label":"Medicare Advantage","county_label":"Sage Flats County","rural":1,"deprivation":3,"age_band":"85+","rows":2,"months":13,"allowed":1342.17,"rx_allowed":13.64,"pcp_visits":3,"ed_visits":0,"admits":0,"readmits":0,"wellness_visit":1,"has_diabetes":0,"a1c_tests":0,"conditions":2},{"year":2025,"product_label":"Medicare Advantage","county_label":"Willow County","rural":0,"deprivation":1,"age_band":"65-74","rows":28,"months":299,"allowed":149941.09,"rx_allowed":73983.6,"pcp_visits":164,"ed_visits":10,"admits":2,"readmits":0,"wellness_visit":10,"has_diabetes":10,"a1c_tests":25,"conditions":42},{"year":2025,"product_label":"Medicare Advantage","county_label":"Willow County","rural":0,"deprivation":1,"age_band":"75-84","rows":17,"months":198,"allowed":182344.59,"rx_allowed":16713.4,"pcp_visits":101,"ed_visits":6,"admits":7,"readmits":2,"wellness_visit":6,"has_diabetes":2,"a1c_tests":4,"conditions":26},{"year":2025,"product_label":"Medicare Advantage","county_label":"Willow County","rural":0,"deprivation":1,"age_band":"85+","rows":8,"months":75,"allowed":90392.56,"rx_allowed":6090.21,"pcp_visits":70,"ed_visits":7,"admits":1,"readmits":0,"wellness_visit":3,"has_diabetes":0,"a1c_tests":0,"conditions":15}];
+
+(function(){
+  'use strict';
+
+  // ---------------- Denominator-Safe Measure Registry (bound directly to measures-examples.csv) ----------------
+  const RAW_M = Object.fromEntries(CV_SEM.measures.map(m => [m.measure, m]));
+  const MEASURES = [
+    {
+      id:'pmpm', label: RAW_M.pmpm?.label || 'Medical cost PMPM', unit:'$/mo',
+      source: RAW_M.pmpm?.table || 'fact_claim / fact_eligibility',
+      formula:'sum(allowed) / sum(months)',
+      about: RAW_M.pmpm?.about || 'Allowed medical dollars per member-month (reversals net out)',
+      layer:'fin',
+      calc: a => a.months > 0 ? a.allowed / a.months : null,
+      fmt: v => v == null ? '—' : '$' + v.toFixed(0),
+      receipt: a => `$${Math.round(a.allowed).toLocaleString()} ÷ ${a.months.toLocaleString()} member-mo`,
+    },
+    {
+      id:'rx_pmpm', label: RAW_M.rx_pmpm?.label || 'Pharmacy cost PMPM', unit:'$/mo',
+      source: RAW_M.rx_pmpm?.table || 'fact_rx / fact_eligibility',
+      formula:'sum(rx_allowed) / sum(months)',
+      about: RAW_M.rx_pmpm?.about || 'Pharmacy allowed dollars per member-month',
+      layer:'fin',
+      calc: a => a.months > 0 ? a.rx_allowed / a.months : null,
+      fmt: v => v == null ? '—' : '$' + v.toFixed(0),
+      receipt: a => `$${Math.round(a.rx_allowed).toLocaleString()} ÷ ${a.months.toLocaleString()} member-mo`,
+    },
+    {
+      id:'ed_per_1000', label: RAW_M.ed_per_1000?.label || 'ED visits per 1,000', unit:'visits/1k MY',
+      source: RAW_M.ed_per_1000?.table || 'fact_claim (service=ed)',
+      formula:'sum(ed_visits) / sum(months) × 12,000',
+      about: RAW_M.ed_per_1000?.about || 'Emergency department visits per 1,000 member-years',
+      layer:'care',
+      calc: a => a.months > 0 ? (a.ed_visits / a.months) * 12000 : null,
+      fmt: v => v == null ? '—' : Math.round(v).toLocaleString(),
+      receipt: a => `${a.ed_visits} ED ÷ ${a.months.toLocaleString()} mo × 12,000`,
+    },
+    {
+      id:'admits_per_1000', label: RAW_M.admits_per_1000?.label || 'Hospital stays per 1,000', unit:'stays/1k MY',
+      source: RAW_M.admits_per_1000?.table || 'fact_claim (service=ip)',
+      formula:'sum(admits) / sum(months) × 12,000',
+      about: RAW_M.admits_per_1000?.about || 'Inpatient stays per 1,000 member-years',
+      layer:'care',
+      calc: a => a.months > 0 ? (a.admits / a.months) * 12000 : null,
+      fmt: v => v == null ? '—' : Math.round(v).toLocaleString(),
+      receipt: a => `${a.admits} stays ÷ ${a.months.toLocaleString()} mo × 12,000`,
+    },
+    {
+      id:'readmit_rate', label: RAW_M.readmit_rate?.label || '30-day readmission rate', unit:'%',
+      source: RAW_M.readmit_rate?.table || 'fact_member_year',
+      formula:'sum(readmits) / sum(admits) × 100',
+      about: RAW_M.readmit_rate?.about || 'Stays starting within 30 days of prior discharge per stay',
+      layer:'care',
+      calc: a => a.admits > 0 ? (a.readmits / a.admits) * 100 : null,
+      fmt: v => v == null ? '—' : v.toFixed(1) + '%',
+      receipt: a => `${a.readmits} readmits ÷ ${a.admits} stays`,
+    },
+    {
+      id:'wellness_rate', label: RAW_M.wellness_rate?.label || 'Preventive wellness rate', unit:'%',
+      source: RAW_M.wellness_rate?.table || 'fact_member_year',
+      formula:'sum(wellness_visit) / sum(rows) × 100',
+      about: RAW_M.wellness_rate?.about || 'Share of member-years with an annual preventive visit',
+      layer:'care', higherIsGood: true,
+      calc: a => a.rows > 0 ? (a.wellness_visit / a.rows) * 100 : null,
+      fmt: v => v == null ? '—' : v.toFixed(1) + '%',
+      receipt: a => `${a.wellness_visit} visits ÷ ${a.rows} member-years`,
+    },
+    {
+      id:'a1c_per_dm', label: 'HbA1c tests per diabetic MY', unit:'tests/MY',
+      source: RAW_M.a1c_tested?.table || 'fact_member_year',
+      formula:'sum(a1c_tests) / sum(has_diabetes)',
+      about: 'Average HbA1c lab tests per diabetic member-year (guarded when diabetic denominator = 0)',
+      layer:'care', higherIsGood: true,
+      calc: a => a.has_diabetes > 0 ? a.a1c_tests / a.has_diabetes : null,
+      fmt: v => v == null ? '—' : v.toFixed(2),
+      receipt: a => `${a.a1c_tests} HbA1c tests ÷ ${a.has_diabetes} diabetic MY`,
+    },
+    {
+      id:'dm_prev', label: 'Diabetes prevalence', unit:'%',
+      source: 'fact_member_year',
+      formula:'sum(has_diabetes) / sum(rows) × 100',
+      about: 'Share of enrolled member-years with diagnosed diabetes',
+      layer:'care',
+      calc: a => a.rows > 0 ? (a.has_diabetes / a.rows) * 100 : null,
+      fmt: v => v == null ? '—' : v.toFixed(1) + '%',
+      receipt: a => `${a.has_diabetes} diabetic ÷ ${a.rows} member-years`,
+    },
+    {
+      id:'months', label: RAW_M.member_months?.label || 'Member-months', unit:'months',
+      source: RAW_M.member_months?.table || 'fact_eligibility',
+      formula:'sum(months)',
+      about: RAW_M.member_months?.about || 'Months of coverage; denominator of PMPM and per-1,000 rates',
+      layer:'fin',
+      calc: a => a.months,
+      fmt: v => v == null ? '—' : Math.round(v).toLocaleString(),
+      receipt: a => `${a.months.toLocaleString()} member-mo (${a.rows} member-yrs)`,
+    },
+    {
+      id:'allowed', label: RAW_M.allowed?.label || 'Medical allowed ($)', unit:'USD',
+      source: RAW_M.allowed?.table || 'fact_claim',
+      formula:'sum(allowed)',
+      about: RAW_M.allowed?.about || 'Total medical allowed dollars (reversals net out)',
+      layer:'fin',
+      calc: a => a.allowed,
+      fmt: v => v == null ? '—' : (v >= 1e6 ? '$' + (v/1e6).toFixed(2) + 'M' : '$' + Math.round(v/1000) + 'k'),
+      receipt: a => `$${Math.round(a.allowed).toLocaleString()} total medical allowed`,
+    },
+  ];
+  const ML = Object.fromEntries(MEASURES.map(m => [m.id, m]));
+
+  const PRODUCTS = ['Commercial', 'Medicaid', 'Medicare Advantage'];
+  const PROD_COL = { 'Commercial': '#2563eb', 'Medicaid': '#d97706', 'Medicare Advantage': '#0f766e' };
+  const COUNTIES = [...new Set(CV_DATA.map(r => r.county_label))].sort();
+  const AGE_ORDER = ['0-4','5-17','18-34','35-49','50-64','65-74','75-84','85+'];
+  const DEP_COL = { 1:'#22c55e', 2:'#14b8a6', 3:'#eab308', 4:'#f97316', 5:'#dc2626' };
+
+  function hexToRgb01(hex) {
+    const h = (hex || '#64748b').replace('#','');
+    const n = parseInt(h, 16);
+    return [((n>>16)&255)/255, ((n>>8)&255)/255, (n&255)/255];
+  }
+
+  // ---------------- State & Hash Options ----------------
+  const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const savedSound = (() => { try { return localStorage.getItem('derpy_v06_sound') === '1'; } catch { return false; } })();
+  const state = {
+    view: 'scatter',       // 'scatter' | 'matrix' | 'flow'
+    look: 'desk',          // 'desk' | 'hud'
+    xMeasure: 'pmpm',
+    yMeasure: 'ed_per_1000',
+    sizeMeasure: 'months',
+    group: 'county_product',
+    year: 'all',           // 'all' | '2024' | '2025'
+    product: 'all',
+    rural: 'all',          // 'all' | '0' | '1'
+    colorBy: 'product',    // 'product' | 'deprivation' | 'rural'
+    selectedId: null,
+    hoveredId: null,
+    drawerOpen: true,
+    hudDrawerOpen: false,
+    assemblyStep: 0,
+    opts: {
+      cv_ribbons: true,
+      cv_flydef: true,
+      cv_spotlight: true,
+      cv_assembly: false,
+      cv_morph: !REDUCED_MOTION,
+      cv_calm: REDUCED_MOTION,
+      cv_sound: savedSound,
+      cv_canvas2d: false,
+    }
+  };
+  (function parseHash(){
+    const h = location.hash.replace(/^#/, '');
+    if (!h) return;
+    h.split('&').forEach(p => {
+      const [k, v] = p.split('=');
+      if (k === 'look' && (v === 'desk' || v === 'hud')) state.look = v;
+      if (k === 'view' && ['scatter','matrix','flow'].includes(v)) state.view = v;
+      if (k === 'opt' && v) {
+        const [oid, ov] = v.split(':');
+        if (oid in state.opts) state.opts[oid] = ov !== '0';
+      }
+    });
+  })();
+
+  let audioCtx = null;
+  function playCue(kind) {
+    if (!state.opts.cv_sound) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.type = kind === 'snap' ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(kind === 'snap' ? 500 : 420, now);
+      osc.frequency.exponentialRampToValueAtTime(kind === 'snap' ? 740 : 620, now + 0.08);
+      g.gain.setValueAtTime(0.05, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      osc.start(now); osc.stop(now + 0.1);
+    } catch {}
+  }
+
+  // ---------------- Denominator-Safe Aggregation Engine ----------------
+  function filteredRaw() {
+    return CV_DATA.filter(r => {
+      if (state.year !== 'all' && String(r.year) !== state.year) return false;
+      if (state.product !== 'all' && r.product_label !== state.product) return false;
+      if (state.rural !== 'all' && String(r.rural) !== state.rural) return false;
+      return true;
+    });
+  }
+  function emptyAgg() {
+    return { rows:0, months:0, allowed:0, rx_allowed:0, pcp_visits:0, ed_visits:0, admits:0, readmits:0, wellness_visit:0, has_diabetes:0, a1c_tests:0, conditions:0, depSum:0, ruralSum:0, n:0 };
+  }
+  function addRow(agg, r) {
+    agg.rows += r.rows; agg.months += r.months; agg.allowed += r.allowed; agg.rx_allowed += r.rx_allowed;
+    agg.pcp_visits += r.pcp_visits; agg.ed_visits += r.ed_visits; agg.admits += r.admits; agg.readmits += r.readmits;
+    agg.wellness_visit += r.wellness_visit; agg.has_diabetes += r.has_diabetes; agg.a1c_tests += r.a1c_tests;
+    agg.conditions += r.conditions; agg.depSum += r.deprivation * r.months; agg.ruralSum += r.rural * r.months; agg.n++;
+  }
+
+  function buildCohorts() {
+    const raw = filteredRaw();
+    const total = emptyAgg();
+    const map = new Map();
+    raw.forEach(r => {
+      addRow(total, r);
+      let key, label, prod = r.product_label, county = r.county_label, age = r.age_band;
+      if (state.group === 'county') { key = county; label = county.replace(' County',''); prod = 'All'; }
+      else if (state.group === 'age_band') { key = age; label = 'Age ' + age; prod = 'All'; county = 'All'; }
+      else if (state.group === 'product_age') { key = prod + '|' + age; label = prod.split(' ')[0] + ' · ' + age; county = 'All'; }
+      else { key = county + '|' + prod; label = county.replace(' County','') + ' · ' + (prod === 'Medicare Advantage' ? 'MA' : prod.slice(0,4)); }
+      let entry = map.get(key);
+      if (!entry) { entry = { id: key, label, county, product: prod, age, agg: emptyAgg() }; map.set(key, entry); }
+      addRow(entry.agg, r);
+    });
+    const list = [...map.values()].map(c => {
+      const avgDep = c.agg.months ? Math.round(c.agg.depSum / c.agg.months) : 3;
+      const isRural = c.agg.months ? (c.agg.ruralSum / c.agg.months) >= 0.5 : false;
+      const colHex = state.colorBy === 'deprivation' ? (DEP_COL[avgDep] || '#eab308')
+                   : state.colorBy === 'rural' ? (isRural ? '#d95638' : '#2563eb')
+                   : (PROD_COL[c.product] || '#4338ca');
+      return { ...c, avgDep, isRural, colHex, rgb: hexToRgb01(colHex) };
+    });
+    return { raw, total, list };
+  }
+
+  // ---------------- WebGL2 Engine + Canvas2D Fallback ----------------
+  const stageWrap = document.getElementById('stageWrap');
+  const glCanvas = document.getElementById('glCanvas');
+  const c2dCanvas = document.getElementById('c2dCanvas');
+  const hudSvg = document.getElementById('hudSvg');
+  const gpuBadge = document.getElementById('gpuBadge');
+  let gl = null, glReady = false, glRendererName = 'Canvas2D';
+  let markProg = null, ribProg = null, markVao = null, instBuf = null, ribVao = null, ribBuf = null;
+  const MAX_MARKS = 128, STRIDE = 10;
+  const instData = new Float32Array(MAX_MARKS * STRIDE);
+
+  function initWebGL2() {
+    try {
+      gl = glCanvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true });
+      if (!gl) return false;
+      const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+      glRendererName = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+      const comp = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); return sh; };
+      const link = (vs, fs) => { const p = gl.createProgram(); gl.attachShader(p, comp(gl.VERTEX_SHADER, vs)); gl.attachShader(p, comp(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; };
+
+      const mVS = `#version 300 es
+      precision highp float;
+      layout(location=0) in vec2 aC;
+      layout(location=1) in vec4 aXYWH;   // cx, cy, halfW, halfH
+      layout(location=2) in vec4 aRGBA;   // r, g, b, alpha
+      layout(location=3) in vec2 aShapeG; // shape (0=circle,1=roundedRect), glow
+      uniform vec2 uRes;
+      out vec2 vUv;
+      out vec2 vHalf;
+      out vec4 vCol;
+      out float vShape;
+      out float vGlow;
+      void main(){
+        float pad = 16.0;
+        vec2 span = aXYWH.zw + pad;
+        vec2 px = aXYWH.xy + aC * span;
+        vec2 ndc = vec2((px.x/uRes.x)*2.0 - 1.0, 1.0 - (px.y/uRes.y)*2.0);
+        gl_Position = vec4(ndc, 0.0, 1.0);
+        vUv = aC * span;
+        vHalf = aXYWH.zw;
+        vCol = aRGBA;
+        vShape = aShapeG.x;
+        vGlow = aShapeG.y;
+      }`;
+      const mFS = `#version 300 es
+      precision highp float;
+      in vec2 vUv;
+      in vec2 vHalf;
+      in vec4 vCol;
+      in float vShape;
+      in float vGlow;
+      uniform float uDark;
+      out vec4 oCol;
+      float sdRoundBox(vec2 p, vec2 b, float r){
+        vec2 q = abs(p) - b + r;
+        return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+      }
+      void main(){
+        float d = vShape < 0.5 ? (length(vUv) - vHalf.x) : sdRoundBox(vUv, vHalf, 8.0);
+        float fill = 1.0 - smoothstep(-1.1, 1.1, d);
+        float border = (1.0 - smoothstep(-1.0, 1.2, abs(d))) * 0.45;
+        float glow = vGlow > 0.01 ? exp(-max(0.0, d)*max(0.0, d)/110.0) * vGlow * (uDark > 0.5 ? 0.55 : 0.28) : 0.0;
+        vec3 col = vCol.rgb;
+        if (vShape < 0.5) {
+          float hi = smoothstep(vHalf.x, 0.0, length(vUv + vec2(vHalf.x*0.26, vHalf.x*0.26))) * 0.22;
+          col = mix(col, vec3(1.0), hi * fill);
+        }
+        vec3 edgeCol = uDark > 0.5 ? vec3(0.95, 0.98, 1.0) : vec3(0.08, 0.1, 0.15);
+        col = mix(col, edgeCol, border * 0.5);
+        float a = max(fill * vCol.a, max(border * vCol.a, glow * vCol.a));
+        if (a < 0.008) discard;
+        oCol = vec4(col * a, a);
+      }`;
+      markProg = link(mVS, mFS);
+      markVao = gl.createVertexArray();
+      gl.bindVertexArray(markVao);
+      const qBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, qBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      instBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, instData.byteLength, gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, STRIDE*4, 0); gl.vertexAttribDivisor(1, 1);
+      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, STRIDE*4, 16); gl.vertexAttribDivisor(2, 1);
+      gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 2, gl.FLOAT, false, STRIDE*4, 32); gl.vertexAttribDivisor(3, 1);
+
+      const rVS = `#version 300 es
+      precision highp float;
+      layout(location=0) in vec2 aPos;
+      layout(location=1) in vec2 aUv;
+      layout(location=2) in vec4 aCol;
+      uniform vec2 uRes;
+      out vec2 vUv;
+      out vec4 vCol;
+      void main(){
+        vec2 ndc = vec2((aPos.x/uRes.x)*2.0 - 1.0, 1.0 - (aPos.y/uRes.y)*2.0);
+        gl_Position = vec4(ndc, 0.0, 1.0);
+        vUv = aUv; vCol = aCol;
+      }`;
+      const rFS = `#version 300 es
+      precision highp float;
+      in vec2 vUv;
+      in vec4 vCol;
+      uniform float uPhase;
+      uniform float uCalm;
+      out vec4 oCol;
+      void main(){
+        float edge = 1.0 - smoothstep(0.42, 1.0, abs(vUv.y));
+        float pulse = uCalm > 0.5 ? 1.0 : (0.76 + 0.24 * sin(vUv.x * 11.0 - uPhase * 3.455));
+        float a = vCol.a * edge * pulse;
+        if (a < 0.005) discard;
+        oCol = vec4(vCol.rgb * a, a);
+      }`;
+      ribProg = link(rVS, rFS);
+      ribVao = gl.createVertexArray();
+      gl.bindVertexArray(ribVao);
+      ribBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, ribBuf);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 32, 0);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 32, 8);
+      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 32, 16);
+      gl.bindVertexArray(null);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      glReady = true;
+      return true;
+    } catch (e) {
+      glReady = false;
+      glRendererName = 'Canvas2D (' + e.message.slice(0,28) + ')';
+      return false;
+    }
+  }
+  initWebGL2();
+
+  function updateGpuBadge() {
+    const active = glReady && !state.opts.cv_canvas2d;
+    gpuBadge.textContent = active ? 'WebGL2 · GPU' : 'Canvas2D fallback';
+    gpuBadge.title = active ? `Hardware WebGL2: ${glRendererName}` : `Canvas2D fallback (${glRendererName})`;
+    stageWrap.classList.toggle('use-c2d', !active);
+  }
+
+  // ---------------- UI Population from Cedar Valley Semantic Rows ----------------
+  function populateShelves() {
+    const opts = MEASURES.map(m => `<option value="${m.id}">${m.label} (${m.unit})</option>`).join('');
+    ['selX','hudSelX','selY','hudSelY','selSize','hudSelSize'].forEach(id => { document.getElementById(id).innerHTML = opts; });
+    syncShelfValues();
+  }
+  function syncShelfValues() {
+    document.getElementById('selX').value = state.xMeasure;
+    document.getElementById('hudSelX').value = state.xMeasure;
+    document.getElementById('selY').value = state.yMeasure;
+    document.getElementById('hudSelY').value = state.yMeasure;
+    document.getElementById('selSize').value = state.sizeMeasure;
+    document.getElementById('hudSelSize').value = state.sizeMeasure;
+    document.getElementById('selGroup').value = state.group;
+    document.getElementById('hudSelGroup').value = state.group;
+    document.getElementById('shelfXUnit').textContent = ML[state.xMeasure].unit;
+    document.getElementById('hudXUnit').textContent = ML[state.xMeasure].unit;
+    document.getElementById('shelfYUnit').textContent = ML[state.yMeasure].unit;
+    document.getElementById('hudYUnit').textContent = ML[state.yMeasure].unit;
+    document.getElementById('shelfSizeUnit').textContent = ML[state.sizeMeasure].unit;
+    document.getElementById('hudSizeUnit').textContent = ML[state.sizeMeasure].unit;
+
+    const xm = ML[state.xMeasure], ym = ML[state.yMeasure];
+    document.getElementById('lineageLine').innerHTML = `<span class="lineage-tag safe">✓ Denominator-safe math</span>
+      <span><b>X:</b> <code>${xm.formula}</code> (${xm.source})</span>
+      <span>· <b>Y:</b> <code>${ym.formula}</code> (${ym.source})</span>`;
+  }
+
+  function renderFilterBar() {
+    const fb = document.getElementById('filterBar');
+    fb.innerHTML = `<span style="font-weight:750;color:var(--ink-soft)">Slice:</span>
+      <button type="button" class="chip-filter ${state.year==='all'?'active':''}" data-yr="all">2024–2025</button>
+      <button type="button" class="chip-filter ${state.year==='2024'?'active':''}" data-yr="2024">2024</button>
+      <button type="button" class="chip-filter ${state.year==='2025'?'active':''}" data-yr="2025">2025</button>
+      <span style="color:var(--border-strong)">|</span>
+      <button type="button" class="chip-filter ${state.product==='all'?'active':''}" data-pr="all">All Products</button>
+      ${PRODUCTS.map(p => `<button type="button" class="chip-filter ${state.product===p?'active':''}" data-pr="${p}"><i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${PROD_COL[p]};margin-right:4px"></i>${p}</button>`).join('')}
+      <span style="color:var(--border-strong)">|</span>
+      <button type="button" class="chip-filter ${state.rural==='all'?'active':''}" data-ru="all">Urban + Rural</button>
+      <button type="button" class="chip-filter ${state.rural==='1'?'active':''}" data-ru="1">Rural only</button>
+      <button type="button" class="chip-filter ${state.rural==='0'?'active':''}" data-ru="0">Urban only</button>
+      <span style="margin-left:auto;font-weight:700;color:var(--ink-soft)">Colour:</span>
+      <button type="button" class="chip-filter ${state.colorBy==='product'?'active':''}" data-cb="product">Product</button>
+      <button type="button" class="chip-filter ${state.colorBy==='deprivation'?'active':''}" data-cb="deprivation">Deprivation (1-5)</button>
+      <button type="button" class="chip-filter ${state.colorBy==='rural'?'active':''}" data-cb="rural">Rural flag</button>`;
+    fb.querySelectorAll('[data-yr]').forEach(b => b.onclick = () => { state.year = b.dataset.yr; recompute(); });
+    fb.querySelectorAll('[data-pr]').forEach(b => b.onclick = () => { state.product = b.dataset.pr; recompute(); });
+    fb.querySelectorAll('[data-ru]').forEach(b => b.onclick = () => { state.rural = b.dataset.ru; recompute(); });
+    fb.querySelectorAll('[data-cb]').forEach(b => b.onclick = () => { state.colorBy = b.dataset.cb; recompute(); });
+  }
+
+  function renderDrawer() {
+    const ml = document.getElementById('measureList');
+    ml.innerHTML = MEASURES.map(m => {
+      const bound = m.id === state.xMeasure || m.id === state.yMeasure || m.id === state.sizeMeasure;
+      const bar = m.layer === 'fin' ? 'var(--fin)' : 'var(--care)';
+      return `<div class="sem-card ${bound?'is-bound':''}" draggable="true" tabindex="0" data-measure="${m.id}" style="--c-bar:${bar}">
+        <div class="sc-top"><span class="sc-title">${m.label}</span><span class="sc-code">${m.id}</span></div>
+        <div class="sc-about">${m.about}</div>
+        <div class="sc-expr">${m.formula}</div>
+        <div class="sc-pills">
+          <span class="sc-pill">unit: ${m.unit}</span>
+          <span class="sc-pill">src: ${m.source}</span>
+        </div>
+        <div class="sc-actions">
+          <button type="button" data-assign="x" data-m="${m.id}">→ X</button>
+          <button type="button" data-assign="y" data-m="${m.id}">↑ Y</button>
+          <button type="button" data-assign="size" data-m="${m.id}">⬤ Size</button>
+        </div>
+      </div>`;
+    }).join('');
+    ml.querySelectorAll('.sem-card').forEach(card => {
+      card.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', card.dataset.measure); e.dataTransfer.effectAllowed = 'copy'; });
+    });
+    ml.querySelectorAll('[data-assign]').forEach(b => b.addEventListener('click', () => assignMeasure(b.dataset.assign, b.dataset.m, b.closest('.sem-card'))));
+
+    const fl = document.getElementById('fieldList');
+    fl.innerHTML = CV_SEM.fields.map(f => `<div class="sem-card" style="--c-bar:${f.kind==='measure'?'var(--fin)':'var(--teal)'}">
+      <div class="sc-top"><span class="sc-title">${f.label}</span><span class="sc-code">${f.field}</span></div>
+      <div class="sc-about">${f.about}</div>
+      <div class="sc-pills">
+        <span class="sc-pill">${f.kind}</span>
+        ${f.unit ? `<span class="sc-pill">unit: ${f.unit}</span>` : ''}
+        ${f.agg ? `<span class="sc-pill">agg: ${f.agg}</span>` : ''}
+        <span class="sc-pill">src: ${f.source_field}</span>
+      </div>
+    </div>`).join('');
+
+    const OPT_META = [
+      ['cv_ribbons', 'GPU flow ribbons & halos (I01)', 'Animated WebGL2 ribbons in Flow view & depth halos in Scatter'],
+      ['cv_flydef', 'Flying measure capsules (I02)', 'Animate measure definition & denominator formula into shelves'],
+      ['cv_spotlight', 'Cohort spotlight dimming (I03)', 'Softly dim unfocused cohorts (>=0.28 alpha per G09)'],
+      ['cv_morph', '3-view GPU spring morph (I05)', 'Smooth 60 fps transitions across Scatter, Matrix & Flow'],
+      ['cv_calm', 'Calm mode (G03)', 'Stops ambient ribbon pulses immediately'],
+      ['cv_sound', 'Tactile audio cues (G11)', 'Muted by default; remembered in localStorage'],
+      ['cv_canvas2d', 'Canvas2D fallback mode', 'Test non-GPU parity path directly'],
+    ];
+    document.getElementById('optionsBox').innerHTML = OPT_META.map(([k, lbl, d]) => `<div class="opt-row">
+      <div><label for="o_${k}">${lbl}</label><small>${d}</small></div>
+      <input type="checkbox" id="o_${k}" ${state.opts[k]?'checked':''} style="width:16px;height:16px;accent-color:var(--fin);cursor:pointer">
+    </div>`).join('');
+    OPT_META.forEach(([k]) => document.getElementById('o_' + k).addEventListener('change', e => toggleOpt(k, e.target.checked)));
+
+    document.getElementById('notesBox').innerHTML = `<div style="padding:10px;border-radius:9px;background:var(--surface-alt);border:1px solid var(--border);font-size:11px;color:var(--ink-muted)">
+      <b>Cedar Valley Semantic Layer Notes</b><br>
+      Sources: <code>fields-examples.csv</code> (18 fields), <code>measures-examples.csv</code> (${CV_SEM.measures.length} measures), <code>cv-pop-health.csv</code> (${CV_DATA.length} cohort rows).<br>
+      ${CV_SEM.notes.slice(0,3).map(n => `<div style="margin-top:5px">• <b>${n.title || n.note_id || 'Note'}:</b> ${n.text || n.note || ''}</div>`).join('')}
+    </div>`;
+  }
+
+  function flyCapsule(fromEl, toEl, label, unit) {
+    if (!state.opts.cv_flydef || state.opts.cv_calm || REDUCED_MOTION || !fromEl || !toEl) return;
+    const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+    if (!a.width || !b.width) return;
+    const el = document.createElement('div');
+    el.className = 'fly-capsule';
+    el.innerHTML = `<span>${label}</span><small style="color:var(--teal)">${unit}</small>`;
+    el.style.left = a.left + 'px'; el.style.top = a.top + 'px';
+    document.body.appendChild(el);
+    requestAnimationFrame(() => {
+      el.style.transform = `translate(${b.left - a.left + 20}px, ${b.top - a.top}px) scale(0.92)`;
+      el.style.opacity = '0.15';
+    });
+    setTimeout(() => el.remove(), 270);
+  }
+  function snapShelf(el) {
+    if (!el || state.opts.cv_calm || REDUCED_MOTION) return;
+    el.classList.remove('snapped'); void el.offsetWidth; el.classList.add('snapped');
+  }
+
+  function assignMeasure(axis, mid, fromEl) {
+    if (!ML[mid]) return;
+    if (axis === 'x') state.xMeasure = mid;
+    else if (axis === 'y') state.yMeasure = mid;
+    else if (axis === 'size') state.sizeMeasure = mid;
+    const mapId = { x: state.look==='hud'?'hudShelfX':'shelfX', y: state.look==='hud'?'hudShelfY':'shelfY', size: state.look==='hud'?'hudShelfSize':'shelfSize' };
+    const target = document.getElementById(mapId[axis]);
+    flyCapsule(fromEl, target, ML[mid].label, ML[mid].unit);
+    snapShelf(target);
+    playCue('snap');
+    recompute();
+  }
+
+  document.querySelectorAll('.shelf[data-shelf]').forEach(shelf => {
+    shelf.addEventListener('dragover', e => { e.preventDefault(); shelf.classList.add('drag-over'); });
+    shelf.addEventListener('dragleave', () => shelf.classList.remove('drag-over'));
+    shelf.addEventListener('drop', e => {
+      e.preventDefault(); shelf.classList.remove('drag-over');
+      const mid = e.dataTransfer.getData('text/plain');
+      const axis = shelf.dataset.shelf;
+      if (['x','y','size'].includes(axis) && ML[mid]) {
+        assignMeasure(axis, mid, document.querySelector(`.sem-card[data-measure="${mid}"]`));
+      }
+    });
+  });
+
+  // ---------------- Layout & Spring Morph Targets ----------------
+  let stageW = 860, stageH = 500, dpr = Math.min(2, window.devicePixelRatio || 1);
+  let cohortsData = buildCohorts();
+  const markAnim = new Map(); // id -> { cx, cy, hw, hh, r, g, b, a, shape }
+  let computedMarks = [];
+  let computedRibbons = [];
+
+  function layoutTargets() {
+    const { list, total, raw } = cohortsData;
+    const padL = 74, padR = 30, padT = 36, padB = state.look === 'hud' ? 104 : 52;
+    const plotW = Math.max(200, stageW - padL - padR);
+    const plotH = Math.max(160, stageH - padT - padB);
+    const xm = ML[state.xMeasure], ym = ML[state.yMeasure], sm = ML[state.sizeMeasure];
+    computedMarks = [];
+    computedRibbons = [];
+
+    if (state.view === 'scatter') {
+      const xs = list.map(c => xm.calc(c.agg)).filter(v => v != null);
+      const ys = list.map(c => ym.calc(c.agg)).filter(v => v != null);
+      const ss = list.map(c => sm.calc(c.agg)).filter(v => v != null);
+      const xMin = Math.min(0, ...(xs.length?xs:[0])), xMax = Math.max(1, ...(xs.length?xs:[1])) * 1.08;
+      const yMin = Math.min(0, ...(ys.length?ys:[0])), yMax = Math.max(1, ...(ys.length?ys:[1])) * 1.08;
+      const sMax = Math.max(1, ...(ss.length?ss:[1]));
+
+      list.forEach(c => {
+        const xv = xm.calc(c.agg), yv = ym.calc(c.agg), sv = sm.calc(c.agg) || 0;
+        if (xv == null || yv == null) return;
+        const cx = padL + ((xv - xMin) / (xMax - xMin)) * plotW;
+        const cy = padT + (1 - (yv - yMin) / (yMax - yMin)) * plotH;
+        const rad = 9 + Math.sqrt(Math.max(0, sv) / sMax) * 24;
+        computedMarks.push({ id: c.id, c, cx, cy, hw: rad, hh: rad, shape: 0, rgb: c.rgb, xv, yv, sv });
+      });
+      return { kind: 'scatter', padL, padR, padT, padB, plotW, plotH, xMin, xMax, yMin, yMax, totalX: xm.calc(total), totalY: ym.calc(total) };
+    }
+
+    if (state.view === 'matrix') {
+      // County (rows) x Product (cols) matrix using Y measure as heat value
+      const cellMap = new Map();
+      raw.forEach(r => {
+        const key = r.county_label + '|' + r.product_label;
+        let e = cellMap.get(key);
+        if (!e) { e = { id: key, label: r.county_label.replace(' County','') + ' · ' + r.product_label, county: r.county_label, product: r.product_label, agg: emptyAgg() }; cellMap.set(key, e); }
+        addRow(e.agg, r);
+      });
+      const vals = [...cellMap.values()].map(e => ym.calc(e.agg)).filter(v => v != null);
+      const vMin = Math.min(...(vals.length?vals:[0])), vMax = Math.max(1, ...(vals.length?vals:[1]));
+      const mPadL = 138, mPadT = 48, mW = Math.max(200, stageW - mPadL - 36), mH = Math.max(180, stageH - mPadT - padB);
+      const cw = mW / PRODUCTS.length, ch = mH / COUNTIES.length;
+      COUNTIES.forEach((ct, ri) => {
+        PRODUCTS.forEach((pr, ci) => {
+          const key = ct + '|' + pr;
+          const e = cellMap.get(key);
+          if (!e) return;
+          const v = ym.calc(e.agg);
+          const normRaw = v == null ? 0 : Math.max(0, Math.min(1, (v - vMin) / Math.max(0.001, vMax - vMin)));
+          const norm = ym.higherIsGood ? (1 - normRaw) : normRaw; // warm coral = care gap/higher risk; teal = stronger outcome
+          const rgb = [0.14 + norm * 0.68, 0.50 - norm * 0.24, 0.56 - norm * 0.34];
+          computedMarks.push({
+            id: key, c: { ...e, avgDep: Math.round(e.agg.depSum / Math.max(1, e.agg.months)), isRural: (e.agg.ruralSum / Math.max(1, e.agg.months)) >= 0.5 },
+            cx: mPadL + (ci + 0.5) * cw, cy: mPadT + (ri + 0.5) * ch,
+            hw: Math.max(24, cw * 0.44), hh: Math.max(12, ch * 0.40), shape: 1, rgb, xv: xm.calc(e.agg), yv: v, sv: sm.calc(e.agg)
+          });
+        });
+      });
+      return { kind: 'matrix', mPadL, mPadT, mW, mH, cw, ch };
+    }
+
+    // View 3: Payer -> County GPU Flow Ribbons
+    const leftX = Math.max(150, stageW * 0.22), rightX = Math.min(stageW - 170, stageW * 0.78);
+    const fTop = 46, fH = Math.max(220, stageH - fTop - padB - 12);
+    const prodAgg = Object.fromEntries(PRODUCTS.map(p => [p, emptyAgg()]));
+    const ctyAgg = Object.fromEntries(COUNTIES.map(c => [c, emptyAgg()]));
+    const pairAgg = new Map();
+    raw.forEach(r => {
+      addRow(prodAgg[r.product_label], r);
+      addRow(ctyAgg[r.county_label], r);
+      const k = r.product_label + '|' + r.county_label;
+      if (!pairAgg.has(k)) pairAgg.set(k, emptyAgg());
+      addRow(pairAgg.get(k), r);
+    });
+    const wKey = state.sizeMeasure === 'allowed' ? 'allowed' : 'months';
+    const totW = Math.max(1, total[wKey]);
+
+    const prodNodes = {}, ctyNodes = {};
+    let py = fTop;
+    PRODUCTS.forEach(p => {
+      const h = Math.max(26, (prodAgg[p][wKey] / totW) * (fH - 28));
+      prodNodes[p] = { x: leftX, y0: py, y1: py + h, ym: py + h/2, curY: py, agg: prodAgg[p] };
+      computedMarks.push({ id: 'P:' + p, c: { id:'P:'+p, label: p, product: p, county:'All', agg: prodAgg[p] }, cx: leftX - 10, cy: py + h/2, hw: 10, hh: h/2, shape: 1, rgb: hexToRgb01(PROD_COL[p]), xv: xm.calc(prodAgg[p]), yv: ym.calc(prodAgg[p]), sv: prodAgg[p][wKey] });
+      py += h + 14;
+    });
+    let cy = fTop;
+    COUNTIES.forEach(ct => {
+      const h = Math.max(18, (ctyAgg[ct][wKey] / totW) * (fH - 60));
+      ctyNodes[ct] = { x: rightX, y0: cy, y1: cy + h, ym: cy + h/2, curY: cy, agg: ctyAgg[ct] };
+      computedMarks.push({ id: 'C:' + ct, c: { id:'C:'+ct, label: ct, product:'All', county: ct, agg: ctyAgg[ct] }, cx: rightX + 10, cy: cy + h/2, hw: 10, hh: h/2, shape: 1, rgb: [0.35, 0.45, 0.72], xv: xm.calc(ctyAgg[ct]), yv: ym.calc(ctyAgg[ct]), sv: ctyAgg[ct][wKey] });
+      cy += h + 10;
+    });
+
+    PRODUCTS.forEach(p => {
+      COUNTIES.forEach(ct => {
+        const a = pairAgg.get(p + '|' + ct);
+        if (!a || a[wKey] <= 0) return;
+        const rh = Math.max(2.5, (a[wKey] / totW) * (fH - 60));
+        const y0 = prodNodes[p].curY + rh/2; prodNodes[p].curY += rh;
+        const y1 = ctyNodes[ct].curY + rh/2; ctyNodes[ct].curY += rh;
+        computedRibbons.push({ id: p + '|' + ct, p, ct, x0: leftX, y0, x1: rightX, y1, w: rh, rgb: hexToRgb01(PROD_COL[p]), agg: a });
+      });
+    });
+    return { kind: 'flow', leftX, rightX, prodNodes, ctyNodes, wKey };
+  }
+
+  let lastLayoutMeta = null;
+
+  function renderKpis() {
+    const t = cohortsData.total;
+    const cards = [
+      { id:'pmpm', label:'Medical PMPM', val: ML.pmpm.fmt(ML.pmpm.calc(t)), den: `${t.months.toLocaleString()} member-mo`, col:'var(--fin)' },
+      { id:'rx', label:'Pharmacy PMPM', val: ML.rx_pmpm.fmt(ML.rx_pmpm.calc(t)), den: `$${Math.round(t.rx_allowed/1000)}k rx allowed`, col:'var(--fin)' },
+      { id:'ed', label:'ED / 1,000 MY', val: ML.ed_per_1000.fmt(ML.ed_per_1000.calc(t)), den: `${t.ed_visits} ED visits`, col:'var(--care)' },
+      { id:'readm', label:'30-day Readmit', val: ML.readmit_rate.fmt(ML.readmit_rate.calc(t)), den: `${t.readmits} ÷ ${t.admits} stays`, col:'var(--care)' },
+      { id:'well', label:'Wellness Rate', val: ML.wellness_rate.fmt(ML.wellness_rate.calc(t)), den: `${t.wellness_visit} ÷ ${t.rows} MY`, col:'var(--teal)' },
+    ];
+    document.getElementById('kpiStrip').innerHTML = cards.map(c => `<div class="kpi-tile" style="--tile-col:${c.col}">
+      <div class="kpi-val">${c.val}</div>
+      <div class="kpi-lbl">${c.label}</div>
+      <div class="kpi-den">${c.den}</div>
+    </div>`).join('');
+  }
+
+  function drawHudOverlay() {
+    const isDark = state.look === 'hud';
+    const meta = lastLayoutMeta; if (!meta) return;
+    const ink = isDark ? '#f1f5f9' : '#161922';
+    const mut = isDark ? '#94a3b8' : '#4a5160';
+    const grid = isDark ? 'rgba(148,163,184,0.16)' : 'rgba(22,25,34,0.10)';
+    const xm = ML[state.xMeasure], ym = ML[state.yMeasure];
+    let out = '';
+
+    if (meta.kind === 'scatter') {
+      const { padL, padT, plotW, plotH, xMin, xMax, yMin, yMax, totalX, totalY } = meta;
+      for (let i = 0; i <= 4; i++) {
+        const f = i / 4;
+        const x = padL + f * plotW, y = padT + (1 - f) * plotH;
+        const xv = xMin + f * (xMax - xMin), yv = yMin + f * (yMax - yMin);
+        out += `<line x1="${x}" x2="${x}" y1="${padT}" y2="${padT+plotH}" stroke="${grid}"/>`;
+        out += `<line x1="${padL}" x2="${padL+plotW}" y1="${y}" y2="${y}" stroke="${grid}"/>`;
+        out += `<text x="${x}" y="${padT+plotH+16}" text-anchor="middle" font-size="10.5" fill="${mut}">${xm.fmt(xv)}</text>`;
+        out += `<text x="${padL-8}" y="${y+3.5}" text-anchor="end" font-size="10.5" fill="${mut}">${ym.fmt(yv)}</text>`;
+      }
+      // Weighted population average crosshair
+      if (totalX != null && totalY != null) {
+        const tx = padL + ((totalX - xMin) / (xMax - xMin)) * plotW;
+        const ty = padT + (1 - (totalY - yMin) / (yMax - yMin)) * plotH;
+        out += `<line x1="${tx}" x2="${tx}" y1="${padT}" y2="${padT+plotH}" stroke="${isDark?'#818cf8':'#4338ca'}" stroke-dasharray="4 4" opacity="0.55"/>`;
+        out += `<line x1="${padL}" x2="${padL+plotW}" y1="${ty}" y2="${ty}" stroke="${isDark?'#818cf8':'#4338ca'}" stroke-dasharray="4 4" opacity="0.55"/>`;
+        out += `<text x="${tx+5}" y="${padT+12}" font-size="10" font-weight="700" fill="${isDark?'#a5b4fc':'#4338ca'}">Weighted avg ${xm.fmt(totalX)}</text>`;
+      }
+      out += `<text x="${padL + plotW/2}" y="${padT + plotH + 34}" text-anchor="middle" font-size="11.5" font-weight="750" fill="${ink}">${xm.label} (${xm.unit})</text>`;
+      out += `<text x="16" y="${padT + plotH/2}" text-anchor="middle" font-size="11.5" font-weight="750" fill="${ink}" transform="rotate(-90 16 ${padT + plotH/2})">${ym.label} (${ym.unit})</text>`;
+
+      // Crisp non-glowed cohort labels with greedy 2D collision avoidance (G08, zero label collisions!)
+      const placedBoxes = [];
+      const overlaps = b => placedBoxes.some(p => !(b.x1 < p.x0 || b.x0 > p.x1 || b.y1 < p.y0 || b.y0 > p.y1));
+      const sortedMarks = computedMarks.slice().sort((a, b) => {
+        const as = (state.selectedId === a.id || state.hoveredId === a.id) ? 1 : 0;
+        const bs = (state.selectedId === b.id || state.hoveredId === b.id) ? 1 : 0;
+        return (bs - as) || (b.hw - a.hw);
+      });
+      sortedMarks.forEach(m => {
+        const isSel = state.selectedId === m.id || state.hoveredId === m.id;
+        out += `<g class="hit-mark" data-mid="${m.id}">
+          <circle cx="${m.cx.toFixed(1)}" cy="${m.cy.toFixed(1)}" r="${Math.max(14, m.hw+3).toFixed(1)}" fill="transparent"/>`;
+        const pillW = Math.max(54, m.c.label.length * 6.2 + 12), pillH = 17;
+        const candidates = [
+          [m.cx, m.cy - m.hw - 10],
+          [m.cx, m.cy + m.hw + 12],
+          [m.cx + m.hw + pillW/2 + 6, m.cy],
+          [m.cx - m.hw - pillW/2 - 6, m.cy],
+        ];
+        let chosen = null;
+        for (const [lx, ly] of candidates) {
+          const box = { x0: lx - pillW/2 - 2, x1: lx + pillW/2 + 2, y0: ly - pillH/2 - 2, y1: ly + pillH/2 + 2 };
+          if (box.x0 < padL || box.x1 > padL + plotW + 10 || box.y0 < padT - 12 || box.y1 > padT + plotH + 6) continue;
+          if (!overlaps(box) || isSel) { chosen = { lx, ly, box }; break; }
+        }
+        if (chosen) {
+          placedBoxes.push(chosen.box);
+          out += `<rect x="${(chosen.lx - pillW/2).toFixed(1)}" y="${(chosen.ly - pillH/2).toFixed(1)}" width="${pillW.toFixed(1)}" height="${pillH}" rx="8.5" fill="${isDark?'#141b2b':'#ffffff'}" stroke="${isSel?'#4338ca':(isDark?'rgba(148,163,184,0.38)':'rgba(22,25,34,0.16)')}" stroke-width="${isSel?1.5:1}"/>
+            <text x="${chosen.lx.toFixed(1)}" y="${(chosen.ly + 3.5).toFixed(1)}" text-anchor="middle" font-size="10.1" font-weight="700" fill="${ink}">${m.c.label}</text>`;
+        }
+        out += `</g>`;
+      });
+    } else if (meta.kind === 'matrix') {
+      const { mPadL, mPadT, cw, ch } = meta;
+      PRODUCTS.forEach((pr, ci) => {
+        out += `<text x="${(mPadL + (ci+0.5)*cw).toFixed(1)}" y="${mPadT - 12}" text-anchor="middle" font-size="12" font-weight="750" fill="${ink}">${pr}</text>`;
+      });
+      COUNTIES.forEach((ct, ri) => {
+        out += `<text x="${mPadL - 10}" y="${(mPadT + (ri+0.5)*ch + 4).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="700" fill="${ink}">${ct.replace(' County','')}</text>`;
+      });
+      computedMarks.forEach(m => {
+        out += `<g class="hit-mark" data-mid="${m.id}">
+          <rect x="${(m.cx-m.hw).toFixed(1)}" y="${(m.cy-m.hh).toFixed(1)}" width="${(m.hw*2).toFixed(1)}" height="${(m.hh*2).toFixed(1)}" rx="8" fill="transparent"/>
+          <text x="${m.cx.toFixed(1)}" y="${(m.cy - 2).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">${ym.fmt(m.yv)}</text>
+          <text x="${m.cx.toFixed(1)}" y="${(m.cy + 12).toFixed(1)}" text-anchor="middle" font-size="9.8" font-weight="600" fill="rgba(255,255,255,0.90)">${m.c.agg.months.toLocaleString()} mo</text>
+        </g>`;
+      });
+    } else if (meta.kind === 'flow') {
+      const { leftX, rightX, prodNodes, ctyNodes, wKey } = meta;
+      out += `<text x="${leftX - 24}" y="28" text-anchor="end" font-size="11.5" font-weight="800" fill="${mut}">PRODUCT (PAYER)</text>`;
+      out += `<text x="${rightX + 24}" y="28" text-anchor="start" font-size="11.5" font-weight="800" fill="${mut}">COUNTY (WEIGHTED BY ${ML[wKey].label.toUpperCase()})</text>`;
+      PRODUCTS.forEach(p => {
+        const n = prodNodes[p];
+        out += `<g class="hit-mark" data-mid="P:${p}">
+          <rect x="${leftX-130}" y="${n.y0}" width="130" height="${n.y1-n.y0}" fill="transparent"/>
+          <text x="${leftX-26}" y="${n.ym-2}" text-anchor="end" font-size="12" font-weight="750" fill="${ink}">${p}</text>
+          <text x="${leftX-26}" y="${n.ym+12}" text-anchor="end" font-size="10.2" fill="${mut}">${ML.pmpm.fmt(ML.pmpm.calc(n.agg))} PMPM · ${n.agg.months.toLocaleString()} mo</text>
+        </g>`;
+      });
+      COUNTIES.forEach(ct => {
+        const n = ctyNodes[ct];
+        out += `<g class="hit-mark" data-mid="C:${ct}">
+          <rect x="${rightX}" y="${n.y0}" width="160" height="${n.y1-n.y0}" fill="transparent"/>
+          <text x="${rightX+26}" y="${n.ym-2}" text-anchor="start" font-size="11.8" font-weight="750" fill="${ink}">${ct.replace(' County','')}</text>
+          <text x="${rightX+26}" y="${n.ym+12}" text-anchor="start" font-size="10.2" fill="${mut}">${ML.pmpm.fmt(ML.pmpm.calc(n.agg))} PMPM · ED ${ML.ed_per_1000.fmt(ML.ed_per_1000.calc(n.agg))}</text>
+        </g>`;
+      });
+    }
+
+    hudSvg.innerHTML = out;
+    hudSvg.querySelectorAll('.hit-mark').forEach(g => {
+      const id = g.dataset.mid;
+      g.addEventListener('mouseenter', () => { state.hoveredId = id; showCohortInspector(id); });
+      g.addEventListener('mouseleave', () => { state.hoveredId = null; if (!state.selectedId) document.getElementById('floatCard').classList.remove('open'); });
+      g.addEventListener('click', () => {
+        state.selectedId = state.selectedId === id ? null : id;
+        if (state.selectedId) showCohortInspector(id); else document.getElementById('floatCard').classList.remove('open');
+        playCue('click');
+        drawHudOverlay();
+      });
+    });
+  }
+
+  function showCohortInspector(id) {
+    const m = computedMarks.find(x => x.id === id);
+    if (!m) return;
+    const a = m.c.agg;
+    const xm = ML[state.xMeasure], ym = ML[state.yMeasure];
+    const fc = document.getElementById('floatCard');
+    fc.innerHTML = `<h4><span>${m.c.label}</span><button type="button" class="btn" id="closeFloat" style="padding:2px 6px">✕</button></h4>
+      <div style="font-size:11px;color:var(--ink-muted);margin-bottom:6px">${a.rows.toLocaleString()} member-years · ${a.months.toLocaleString()} member-months</div>
+      <div class="math-row"><span>${xm.label}</span><b>${xm.fmt(xm.calc(a))}</b></div>
+      <div class="math-row"><span>${ym.label}</span><b>${ym.fmt(ym.calc(a))}</b></div>
+      <div class="math-row"><span>Pharmacy PMPM</span><b>${ML.rx_pmpm.fmt(ML.rx_pmpm.calc(a))}</b></div>
+      <div class="math-row"><span>30-day Readmission Rate</span><b>${ML.readmit_rate.fmt(ML.readmit_rate.calc(a))}</b></div>
+      <div class="math-row"><span>Preventive Wellness Rate</span><b>${ML.wellness_rate.fmt(ML.wellness_rate.calc(a))}</b></div>
+      <div class="math-row"><span>HbA1c Tests / Diabetic MY</span><b>${ML.a1c_per_dm.fmt(ML.a1c_per_dm.calc(a))}</b></div>
+      <div class="math-formula"><b>X receipt:</b> ${xm.receipt(a)}<br><b>Y receipt:</b> ${ym.receipt(a)}</div>`;
+    fc.classList.add('open');
+    document.getElementById('closeFloat').onclick = () => { state.selectedId = null; fc.classList.remove('open'); drawHudOverlay(); };
+  }
+
+  // ---------------- 60fps WebGL2 Render Loop ----------------
+  function pushBezierStrip(verts, x0, y0, x1, y1, width, rgba) {
+    const segs = 18;
+    const cx0 = x0 + (x1 - x0) * 0.45, cx1 = x0 + (x1 - x0) * 0.55;
+    for (let i = 1; i <= segs; i++) {
+      const t0 = (i-1)/segs, t1 = i/segs;
+      const pt = t => {
+        const omt = 1 - t;
+        return [
+          omt*omt*omt*x0 + 3*omt*omt*t*cx0 + 3*omt*t*t*cx1 + t*t*t*x1,
+          omt*omt*omt*y0 + 3*omt*omt*t*y0  + 3*omt*t*t*y1  + t*t*t*y1
+        ];
+      };
+      const [ax, ay] = pt(t0), [bx, by] = pt(t1);
+      const hw = width * 0.5;
+      verts.push(
+        ax, ay-hw, t0, -1, rgba[0], rgba[1], rgba[2], rgba[3],
+        ax, ay+hw, t0,  1, rgba[0], rgba[1], rgba[2], rgba[3],
+        bx, by-hw, t1, -1, rgba[0], rgba[1], rgba[2], rgba[3],
+        ax, ay+hw, t0,  1, rgba[0], rgba[1], rgba[2], rgba[3],
+        bx, by+hw, t1,  1, rgba[0], rgba[1], rgba[2], rgba[3],
+        bx, by-hw, t1, -1, rgba[0], rgba[1], rgba[2], rgba[3]
+      );
+    }
+  }
+
+  let lastT = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+    const sp = state.opts.cv_morph && !state.opts.cv_calm ? Math.min(1, dt * 11.0) : 1.0;
+    const focId = state.selectedId || state.hoveredId;
+    const count = Math.min(MAX_MARKS, computedMarks.length);
+
+    for (let i = 0; i < count; i++) {
+      const m = computedMarks[i];
+      let st = markAnim.get(m.id);
+      if (!st) { st = { cx: m.cx, cy: m.cy, hw: m.hw, hh: m.hh, r: m.rgb[0], g: m.rgb[1], b: m.rgb[2], a: 0.9, shape: m.shape }; markAnim.set(m.id, st); }
+      const isFoc = !focId || focId === m.id;
+      const targetA = state.assemblyStep === 1 ? 0.12 : (isFoc ? 0.90 : (state.opts.cv_spotlight ? 0.30 : 0.72));
+      st.cx += (m.cx - st.cx) * sp; st.cy += (m.cy - st.cy) * sp;
+      st.hw += (m.hw - st.hw) * sp; st.hh += (m.hh - st.hh) * sp;
+      st.r += (m.rgb[0] - st.r) * sp; st.g += (m.rgb[1] - st.g) * sp; st.b += (m.rgb[2] - st.b) * sp;
+      st.a += (targetA - st.a) * sp; st.shape = m.shape;
+
+      const b = i * STRIDE;
+      instData[b] = st.cx * dpr; instData[b+1] = st.cy * dpr;
+      instData[b+2] = st.hw * dpr; instData[b+3] = st.hh * dpr;
+      instData[b+4] = st.r; instData[b+5] = st.g; instData[b+6] = st.b; instData[b+7] = st.a;
+      instData[b+8] = st.shape;
+      instData[b+9] = (state.opts.cv_ribbons && (isFoc && (focId || state.look === 'hud'))) ? 0.44 : 0.14;
+    }
+
+    const ribVerts = [];
+    if (state.view === 'flow' && state.opts.cv_ribbons) {
+      computedRibbons.forEach(r => {
+        const hit = !focId || focId === 'P:' + r.p || focId === 'C:' + r.ct;
+        const a = hit ? (state.look === 'hud' ? 0.56 : 0.46) : 0.14;
+        pushBezierStrip(ribVerts, r.x0*dpr, r.y0*dpr, r.x1*dpr, r.y1*dpr, r.w*dpr, [r.rgb[0], r.rgb[1], r.rgb[2], a]);
+      });
+    }
+
+    if (glReady && !state.opts.cv_canvas2d) {
+      gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      if (ribVerts.length) {
+        gl.useProgram(ribProg);
+        gl.bindVertexArray(ribVao);
+        gl.uniform2f(gl.getUniformLocation(ribProg, 'uRes'), glCanvas.width, glCanvas.height);
+        gl.uniform1f(gl.getUniformLocation(ribProg, 'uPhase'), now * 0.001);
+        gl.uniform1f(gl.getUniformLocation(ribProg, 'uCalm'), state.opts.cv_calm ? 1.0 : 0.0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, ribBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(ribVerts), gl.DYNAMIC_DRAW);
+        gl.drawArrays(gl.TRIANGLES, 0, ribVerts.length / 8);
+      }
+      if (count > 0) {
+        gl.useProgram(markProg);
+        gl.bindVertexArray(markVao);
+        gl.uniform2f(gl.getUniformLocation(markProg, 'uRes'), glCanvas.width, glCanvas.height);
+        gl.uniform1f(gl.getUniformLocation(markProg, 'uDark'), state.look === 'hud' ? 1.0 : 0.0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, instData.subarray(0, count * STRIDE));
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, count);
+      }
+      gl.bindVertexArray(null);
+    } else {
+      const ctx = c2dCanvas.getContext('2d');
+      ctx.clearRect(0, 0, c2dCanvas.width, c2dCanvas.height);
+      for (let i = 0; i < count; i++) {
+        const b = i * STRIDE;
+        ctx.fillStyle = `rgba(${Math.round(instData[b+4]*255)},${Math.round(instData[b+5]*255)},${Math.round(instData[b+6]*255)},${instData[b+7].toFixed(2)})`;
+        if (instData[b+8] < 0.5) { ctx.beginPath(); ctx.arc(instData[b], instData[b+1], instData[b+2], 0, Math.PI*2); ctx.fill(); }
+        else { ctx.fillRect(instData[b]-instData[b+2], instData[b+1]-instData[b+3], instData[b+2]*2, instData[b+3]*2); }
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // ---------------- Assembly Tour (5 Steps) ----------------
+  const ASM_STEPS = [
+    { t:'1 · Cedar Valley Semantic Dimensions', d:'Loaded 18 fields from fields-examples.csv across 7 counties, 3 products, 8 age bands, rural flag, and deprivation 1–5.' },
+    { t:'2 · Denominator-Safe Measures Bound', d:'Bound Medical PMPM (sum(allowed)/sum(months)) and ED per 1,000 (sum(ed_visits)/sum(months)×12,000) directly from measures-examples.csv.' },
+    { t:'3 · GPU Equity Scatter & Weighted Average', d:'Anti-aliased WebGL2 SDF cohort bubbles sized by member-months with live weighted population crosshairs.' },
+    { t:'4 · Morph to Care-Gap Matrix', d:'60 fps GPU spring morph reorganizes every cohort into County × Product equity tiles with crisp non-glowed labels (G08).' },
+    { t:'5 · Morph to Payer → County Flow Ribbons', d:'Animated WebGL2 Bezier ribbons trace enrollment & spend from Commercial, Medicaid, and Medicare Advantage into all 7 counties.' },
+  ];
+  function setAssembly(step) {
+    state.assemblyStep = step;
+    const ban = document.getElementById('assemblyBanner');
+    if (step <= 0 || step > 5) { state.assemblyStep = 0; ban.classList.remove('open'); return; }
+    ban.classList.add('open');
+    document.getElementById('asmBadge').textContent = `Step ${step} / 5`;
+    document.getElementById('asmText').innerHTML = `<b>${ASM_STEPS[step-1].t}</b><br><span style="color:var(--ink-muted);font-size:11px">${ASM_STEPS[step-1].d}</span>`;
+    document.getElementById('asmNext').textContent = step === 5 ? 'Finish ✓' : 'Next ▶';
+    if (step <= 3) setView('scatter');
+    else if (step === 4) setView('matrix');
+    else if (step === 5) setView('flow');
+    playCue('snap');
+  }
+
+  // ---------------- Wiring ----------------
+  function resizeStage() {
+    const r = stageWrap.getBoundingClientRect();
+    stageW = Math.max(320, Math.round(r.width));
+    stageH = Math.max(240, Math.round(r.height));
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    [glCanvas, c2dCanvas].forEach(c => { c.width = Math.round(stageW * dpr); c.height = Math.round(stageH * dpr); });
+    recompute();
+  }
+  function recompute() {
+    cohortsData = buildCohorts();
+    syncShelfValues();
+    renderKpis();
+    renderFilterBar();
+    renderDrawer();
+    lastLayoutMeta = layoutTargets();
+    drawHudOverlay();
+  }
+  function setView(v) {
+    state.view = v;
+    document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+    recompute();
+  }
+  function applyLook(look) {
+    state.look = look;
+    document.documentElement.setAttribute('data-look', look);
+    document.querySelectorAll('[data-look-btn]').forEach(b => b.classList.toggle('active', b.dataset.lookBtn === look));
+    resizeStage();
+  }
+  function toggleOpt(k, v) {
+    state.opts[k] = v;
+    if (k === 'cv_sound') { try { localStorage.setItem('derpy_v06_sound', v ? '1' : '0'); } catch {} }
+    document.getElementById('btnCalm').classList.toggle('active', state.opts.cv_calm);
+    document.getElementById('btnCalm').setAttribute('aria-pressed', String(state.opts.cv_calm));
+    document.getElementById('btnSound').classList.toggle('active', state.opts.cv_sound);
+    document.getElementById('btnSound').textContent = state.opts.cv_sound ? 'Sound: On' : 'Sound: Off';
+    updateGpuBadge();
+    const cb = document.getElementById('o_' + k); if (cb) cb.checked = v;
+  }
+
+  document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { setView(b.dataset.view); playCue('click'); });
+  document.querySelectorAll('[data-look-btn]').forEach(b => b.onclick = () => applyLook(b.dataset.lookBtn));
+  document.getElementById('selX').onchange = e => assignMeasure('x', e.target.value, e.target);
+  document.getElementById('hudSelX').onchange = e => assignMeasure('x', e.target.value, e.target);
+  document.getElementById('selY').onchange = e => assignMeasure('y', e.target.value, e.target);
+  document.getElementById('hudSelY').onchange = e => assignMeasure('y', e.target.value, e.target);
+  document.getElementById('selSize').onchange = e => assignMeasure('size', e.target.value, e.target);
+  document.getElementById('hudSelSize').onchange = e => assignMeasure('size', e.target.value, e.target);
+  ['selGroup','hudSelGroup'].forEach(id => document.getElementById(id).onchange = e => { state.group = e.target.value; recompute(); });
+  document.getElementById('btnCalm').onclick = () => toggleOpt('cv_calm', !state.opts.cv_calm);
+  document.getElementById('btnSound').onclick = () => { toggleOpt('cv_sound', !state.opts.cv_sound); if (state.opts.cv_sound) playCue('snap'); };
+  document.getElementById('btnAssemble').onclick = () => setAssembly(state.assemblyStep ? 0 : 1);
+  document.getElementById('asmPrev').onclick = () => setAssembly(Math.max(1, state.assemblyStep - 1));
+  document.getElementById('asmNext').onclick = () => setAssembly(state.assemblyStep >= 5 ? 0 : state.assemblyStep + 1);
+  document.getElementById('asmDone').onclick = () => setAssembly(0);
+  document.getElementById('btnDrawer').onclick = () => {
+    if (state.look === 'hud') { state.hudDrawerOpen = !state.hudDrawerOpen; document.getElementById('drawer').classList.toggle('hud-open', state.hudDrawerOpen); }
+    else { state.drawerOpen = !state.drawerOpen; document.getElementById('workspace').classList.toggle('drawer-closed', !state.drawerOpen); resizeStage(); }
+  };
+  document.getElementById('hudOpenFields').onclick = () => { state.hudDrawerOpen = !state.hudDrawerOpen; document.getElementById('drawer').classList.toggle('hud-open', state.hudDrawerOpen); };
+  document.querySelectorAll('.drawer-tabs button').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.drawer-tabs button').forEach(b => { b.classList.toggle('active', b===btn); b.setAttribute('aria-selected', String(b===btn)); });
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.getElementById('pane' + btn.dataset.tab[0].toUpperCase() + btn.dataset.tab.slice(1)).classList.add('active');
+    };
+  });
+
+  const mb = document.getElementById('modalBackdrop');
+  document.getElementById('modalClose').onclick = () => mb.classList.remove('open');
+  mb.onclick = e => { if (e.target === mb) mb.classList.remove('open'); };
+  document.getElementById('btnTable').onclick = () => {
+    document.getElementById('modalTitle').textContent = 'Accessible Cedar Valley Cohort Table (Denominator-Safe)';
+    const rows = cohortsData.list.map(c => `<tr><td><b>${c.label}</b></td><td>${c.agg.months.toLocaleString()}</td><td>${ML.pmpm.fmt(ML.pmpm.calc(c.agg))}</td><td>${ML.rx_pmpm.fmt(ML.rx_pmpm.calc(c.agg))}</td><td>${ML.ed_per_1000.fmt(ML.ed_per_1000.calc(c.agg))}</td><td>${ML.readmit_rate.fmt(ML.readmit_rate.calc(c.agg))}</td><td>${ML.wellness_rate.fmt(ML.wellness_rate.calc(c.agg))}</td></tr>`).join('');
+    document.getElementById('modalBody').innerHTML = `<table class="data-table"><thead><tr><th>Cohort</th><th>Member-mo</th><th>Med PMPM</th><th>Rx PMPM</th><th>ED / 1k</th><th>Readmit %</th><th>Wellness %</th></tr></thead><tbody>${rows}</tbody></table>`;
+    mb.classList.add('open');
+  };
+  document.getElementById('btnProvenance').onclick = () => {
+    document.getElementById('modalTitle').textContent = 'Cedar Valley Synthetic Plan · Provenance (P50)';
+    document.getElementById('modalBody').innerHTML = `<p><b>SYNTHETIC DATA:</b> Cedar Valley Health Plan is an invented population-health dataset (<code>semantic-layer/ux/suite/data/cv-pop-health.csv</code>, ${CV_DATA.length} cohort rows). See <code>docs/33-how-we-make-synthetic-data.md</code>.</p>
+      <p><b>Semantic Layer Rows:</b> Built directly from <code>fields-examples.csv</code>, <code>measures-examples.csv</code>, <code>terms-examples.csv</code>, and <code>notes-examples.csv</code>. Every rate recomputes <code>sum(numerator) / sum(denominator) × scale</code> on the active slice and holds blank (<code>—</code>) when a denominator is zero.</p>`;
+    mb.classList.add('open');
+  };
+
+  window.__V06_R2__ = {
+    state,
+    getGpuInfo: () => ({ glReady, activeWebGL2: glReady && !state.opts.cv_canvas2d, renderer: glRendererName }),
+    setView, applyLook, assignMeasure, setAssembly, toggleOpt,
+  };
+
+  populateShelves();
+  applyLook(state.look);
+  toggleOpt('cv_calm', state.opts.cv_calm);
+  toggleOpt('cv_sound', state.opts.cv_sound);
+  updateGpuBadge();
+  window.addEventListener('resize', resizeStage);
+  resizeStage();
+  if (state.opts.cv_assembly) setAssembly(1);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

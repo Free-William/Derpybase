@@ -11,7 +11,8 @@ import csv, html, json, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PIECES = [('V01', 'v01', 'Patient journeys'), ('V03', 'v03', 'Health and wealth of nations'),
-          ('V06', 'v06', 'Cedar Valley population health'), ('PB', 'pb', 'Personal best'), ('WILD', 'wild', 'Wildcard')]
+          ('V06', 'v06', 'Cedar Valley population health'), ('PB', 'pb', 'Personal best'), ('WILD', 'wild', 'Wildcard'),
+          ('MEAT', 'meat', 'Wild theme: Meat'), ('PASTA', 'pasta', 'Wild theme: Pasta'), ('ORIGAMI', 'origami', 'Wild theme: Origami / papercraft')]
 
 
 def rows(path):
@@ -26,6 +27,8 @@ def key_of(name):
     n = name.lower()
     if n.startswith(('best', 'personal', 'pb')):
         return 'pb'
+    if n.startswith(('paper', 'fold', 'origami')):
+        return 'origami'
     return n.split('-')[0]
 
 

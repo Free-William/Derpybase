@@ -50,6 +50,8 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (c) pass++; 
         document.body.dataset.calm = '1'; s.syncMode();
         at(c, 'pointerdown'); at(c, 'pointerup');
         out.calmStill = !s.animating && !s.ripples.length && !s.vel;
+        at(bb, 'pointerover'); await frame(); const ci = s.inspect(); at(bb, 'pointerout');
+        out.calmHoverSnaps = ci.maxHover === 1;   /* under Calm a hover is shown at once, never sprung */
         await frame();
         out.calmFocusFrame = alpha(196, 20, 99, 140) > 0;
         document.body.dataset.calm = '0'; s.syncMode(); at(c, 'pointerout');

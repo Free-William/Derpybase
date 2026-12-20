@@ -124,10 +124,10 @@ per bar) is now the largest cost. No real GPU has run this yet: BEAST and DERPY 
 ```
 python build.py                    # rows + engines.c -> engines_data.js (needs clang with wasm32 and wasm-ld)
 node test_engines.js [--bench N]   # every engine against the row engine, busters, choosing rules (70 checks)
-python ../../../tools/mutate/run.py semantic-layer/ux/engines   # 30 deliberate breaks, all caught
+python ../../../tools/mutate/run.py semantic-layer/ux/engines   # 31 deliberate breaks, all caught
 python test_guards.py               # each feel-library guard refuses a bad effects row
 node test_page.js --rows 100000    # suite in both looks, no WebAssembly / no SIMD / no GPU / GPU failure, viz kit + plugin
 node test_gpu_marks.js [--shot x.png]   # light on ordinary marks and touch: both looks, labels, colour, calm, 24 tiles (82 checks)
-node test_mark_input.js            # focus over hover, foreign pointer, cancel, release point, keyboard, calm, glaze (25 checks)
+node test_mark_input.js            # focus over hover, foreign pointer, cancel, release point, keyboard, calm, glaze (27 checks)
 node test_contrast.js [--report]   # measured contrast, lit / plain / forced colours (60 checks)
 ```

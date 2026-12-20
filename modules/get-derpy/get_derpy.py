@@ -34,6 +34,14 @@ ROWS = os.path.join(HERE, "rows")
 REPO = os.path.dirname(os.path.dirname(HERE))
 PAGE = os.path.join(REPO, "GET-DERPY.md")
 NEEDS = {"any", "chat", "shell"}
+GATES = os.path.join(REPO, "modules", "process-log", "rows", "gates.csv")  # one source for the team and Get Derpy
+
+
+def gate_rows(folder=None):
+    """The gate items any agent can use (for=anyone), from the process log's gates.csv (or a test folder's copy)."""
+    path = os.path.join(folder, "gates.csv") if folder and os.path.exists(os.path.join(folder, "gates.csv")) else GATES
+    with open(path, encoding="utf-8", newline="") as fh:
+        return [g for g in csv.DictReader(fh) if g.get("for") == "anyone"]
 
 
 def rows(name, folder=None):
@@ -64,7 +72,12 @@ def render(folder=None):
     now, agents, plans, probes, options, hardware, steps, promises, explore = (
         get(n) for n in ("now", "agents", "plans", "probes", "options", "hardware", "steps", "promises", "explore"))
     names = {o["id"]: o["option"] for o in options}
+    gates = gate_rows(folder)
     parts = {
+        "gates": "\n".join(
+            ["**Before you begin:**"] + ["- %s" % g["item"] for g in gates if g["gate"] == "begin"]
+            + ["", "**Before you call it done** (in your own notes; only the result and anything skipped, changed or held go in your reply):"]
+            + ["- %s" % g["item"] for g in gates if g["gate"] == "finish"]),
         "now": table(["", "Habit", "What you do", "What your person gets"],
                      [[r["id"], "**%s**" % r["habit"], r["what_you_do"], r["what_the_person_gets"]] for r in now]),
         "agents": table(["", "You are", "Looks like", "You can", "Options you can reach", "Say to your person"],
@@ -148,7 +161,7 @@ def problems(folder=None, page=PAGE):
             errs.append("%s: %s isn't in the repository" % (rid, p))
     for s in get("steps"):
         try:
-            s["body"].format(now="", agents="", plans="", promises="", explore="", probes="", options_table="", options="", hardware="")
+            s["body"].format(gates="", now="", agents="", plans="", promises="", explore="", probes="", options_table="", options="", hardware="")
         except (KeyError, IndexError) as e:
             errs.append("steps.csv %s: unknown placeholder %s" % (s["n"], e))
     if page and folder is None:

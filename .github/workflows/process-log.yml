@@ -4,7 +4,7 @@ name: process-log
 
 on:
   pull_request:
-    paths: ["modules/process-log/**", "modules/handover/**", "AGENTS.md", "llms.txt", ".github/workflows/process-log.yml"]
+    paths: ["modules/process-log/**", "modules/handover/**", "AGENTS.md", "llms.txt", ".claude/settings.json", ".github/workflows/process-log.yml"]
   push:
     branches: [master]
     paths: ["modules/process-log/**", "modules/handover/**", "AGENTS.md", "llms.txt"]
@@ -25,7 +25,9 @@ jobs:
         with:
           python-version: "3.12"
       - name: Tests
-        run: python -m unittest modules/process-log/test_process.py
+        run: python -m unittest modules/process-log/test_process.py modules/process-log/test_gates.py
+      - name: Gate rows are well formed (begin and finish gates, every rule's phase)
+        run: python modules/process-log/gates.py check
       - name: Deliberate breaks (baseline first)
         run: python modules/process-log/mutate.py
       - name: Every boot card points at the log; every rule exists; the digest is fresh

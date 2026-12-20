@@ -132,4 +132,7 @@ Games explicitly checked against during design and verification:
 
 ## 7. Changed After Seal
 
-*(None yet — sealed before any piece HTML/JS/CSS or build script is written.)*
+- Sealed commit `04b3ba67` holds the exact pre-build `PLAN.md` (`aa5bb69f...`) + `rows/ballot-gemini.csv` (`b06d5bde...`), combined SHA-256 `3df0bb568d14a201413f42a8161bc828a01b43f60f19b47ea994026338201aa8`.
+- Data inspection during build showed Cedar Valley `cv-pop-health.csv` contains **7 counties** (Willow, Cedar, Ash, Riverbend, Sage Flats, Juniper, Pine Hollow) and **8 age bands** (`0-4` through `85+`), and `holds-examples.csv` contains **42 planted holds** across 5 hold families (`HOLD-NO-ELIGIBILITY`, `HOLD-ORDER`, `HOLD-UNKNOWN-CODE`, `HOLD-RANGE`, `HOLD-DUPLICATE`). All 7 counties, 8 age bands, and 45 total holds (42 Cedar Valley + 3 Gemini P50 stress busters, `+$271,626` net distortion) are built into V06 and Personal Best.
+- Added `entries/gemini/usability.csv` (P51 rows) and fixed `world.csv` default pinned country name `'United States'` → `'USA'` after Playwright visual verification.
+- Verified all four self-contained offline pages in real Chrome (`0` console/page errors, `0` external network requests, Look A Rail + Look B HUD Radial 6-wedge ring, Light/Dark, Calm, Accessible Data Table, Semantic Provenance modals, and live option toggles).

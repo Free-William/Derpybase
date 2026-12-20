@@ -1,0 +1,13 @@
+look,mark,treatment,bloom,depth,bevel,glass_alpha,pulse_hz,pulse_amp,trail_speed,trail_len,hover_swell,rebound_stiff,rebound_damp,calm_mode,about
+desk,bar,drafting_bevel,0.08,4.0,0.34,0.10,0.00,0.00,0.00,0.00,1.06,220,26,static,"Architectural daylight depth: soft ambient contact shadow, hairline top bevel light and tight hover rim"
+desk,line,drafting_ink,0.10,2.5,0.30,0.08,0.00,0.00,0.18,0.14,1.08,220,26,static,"Clean drafting ink: subtle under-stroke depth, lit vertex sheen and a quiet directional glide"
+desk,area,drafting_vellum,0.06,2.0,0.26,0.16,0.00,0.00,0.00,0.00,1.04,220,26,static,"Layered vellum glass: see-through atmospheric depth glaze and crisp upper crest highlight"
+desk,bubble,drafting_lens,0.10,4.5,0.45,0.14,0.00,0.00,0.00,0.00,1.10,210,24,static,"Optical lens dot: subtle drop elevation, specular upper-left rim light and smooth focus halo"
+desk,flow,drafting_ribbon,0.08,2.0,0.24,0.18,0.00,0.00,0.16,0.20,1.06,220,26,static,"Gossamer silk ribbon: translucent overlapping flow glaze with a restrained directional sheen"
+desk,bigdots,drafting_point,0.12,1.5,0.28,0.08,0.00,0.00,0.00,0.00,1.05,220,26,static,"Crisp GPU scatter point with fine specular core and gentle anti-aliased edge"
+arcade,bar,neon_prism,0.58,6.0,0.68,0.22,0.38,0.08,0.00,0.00,1.14,180,14,off,"Neon prism column: volumetric soft bloom, bright top glass rim, translucent sheen and spring hover swell"
+arcade,line,neon_trace,0.64,4.0,0.60,0.16,0.42,0.09,0.55,0.28,1.18,175,13,off,"Luminous light-table trace: soft glow halo with travelling luminance pulses along the series path"
+arcade,area,neon_aurora,0.52,4.0,0.55,0.28,0.30,0.07,0.00,0.00,1.10,180,14,off,"Translucent prism aurora: see-through layered depth glaze, glowing crest edge and gentle rhythmic pulse"
+arcade,bubble,neon_orb,0.70,6.0,0.80,0.24,0.46,0.10,0.00,0.00,1.22,160,12,off,"Lit neon orb: radiant volumetric halo, bright specular core, breathing glow and elastic click rebound"
+arcade,flow,neon_stream,0.56,3.5,0.52,0.26,0.36,0.08,0.48,0.32,1.14,175,13,off,"Luminous flow stream: see-through layered ribbon with travelling energy trails and focus swell"
+arcade,bigdots,neon_starfield,0.62,2.5,0.72,0.20,0.00,0.00,0.00,0.00,1.12,180,14,static,"Starfield GPU scatter dot: soft luminous halo around a crisp lit specular core"

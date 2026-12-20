@@ -216,6 +216,8 @@ def divided_by(a, b):
     """A rate. Dividing by zero can't be worked out, so it is held, never guessed; a held side stays held."""
     if isinstance(a, Held) or isinstance(b, Held):
         return a if isinstance(a, Held) else b
+    if a is None or b is None:  # B35 null cents (Codex on BEAST): a missing side holds, as plus and minus do
+        return Held("nothing on one side of divided by", "missing")
     return Held("divided by zero") if b == 0 else a / b
 
 
@@ -577,6 +579,8 @@ def your_way(intent, x):
 
 
 def _field(x, name):
+    if isinstance(x, Held):  # B35 parcel: a held row passes through with its own reason and kind, as other words do
+        return x
     if name not in x:
         raise KeyError("no %r in this row" % name)
     return x[name]
@@ -713,7 +717,7 @@ OPS = {
     "try_each": lambda r, options, x, judge: {o: (lambda got: {"result": got, "how it went": got if isinstance(got, Held) else r.one(judge, got)})(r.one(o, x)) for o in options},
     "unsure_as": lambda r, kind, note: unsure_as(kind, note),
     "your_way": lambda r, intent, x: your_way(intent, x),
-    "is_one_of": lambda r, x, xs: x in xs,
+    "is_one_of": lambda r, x, xs: x if isinstance(x, Held) else xs if isinstance(xs, Held) else x in xs,
     "is_empty": lambda r, t: not (t or "").strip(),
     "is_same": lambda r, a, b: a if isinstance(a, Held) else b if isinstance(b, Held) else a == b,   # a hold travels; plain missing is a value (missing is missing)
     "not_": lambda r, a: a if isinstance(a, Held) else not a,   # a held answer travels; plain missing still counts as no

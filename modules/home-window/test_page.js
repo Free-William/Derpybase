@@ -162,4 +162,10 @@ const W = (() => { const s = fs.readFileSync(path.join(__dirname, 'window_rows.j
   await browser.close(); server.close();
   console.log(`${n - failed.length}/${n} checks passed`);
   process.exit(failed.length ? 1 : 0);
-})().catch(e => { console.error(e); process.exit(2); });
+})().catch(e => {
+  // a page step that stops after checks have run is a failed check, not a broken suite;
+  // with no check run yet it stays a crash (the page or the harness never came up)
+  console.error(e);
+  if (n > 0) { console.log('FAIL', 'stopped after ' + n + ' checks: ' + String(e && e.message || e).split('\n')[0]); process.exit(1); }
+  process.exit(2);
+});

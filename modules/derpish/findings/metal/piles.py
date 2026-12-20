@@ -132,7 +132,9 @@ def duck(pile_prog, piles):
     con.register("t", df)
     per = con.execute(to_sql.duckdb_sql(prog, keep="rid")).df()
     per.columns = ["rid", "k", "y", "v"]
-    if pile_prog.skips_held:
+    replay = pile_prog.skips_held and pile_prog.reduce == "count"
+    unknown = per["rid"][~per["k"].fillna(False).astype(bool)].tolist() if replay else []
+    if pile_prog.skips_held and not replay:
         per["y"], per["k"] = per["y"].fillna(False) & per["k"].fillna(False), True
     con.register("r", per)
     con.register("piles", pd.DataFrame({"rid": np.arange(len(rows)),
@@ -151,6 +153,17 @@ def duck(pile_prog, piles):
                 cur["by"][prog.decode("col", 0, 1, int(rec[1]))] = int(rec[2])
         else:
             cur["total"] = int(rec[1])
+    if unknown:   # as in native(): only the rows the lanes couldn't decide go back to the interpreter (PR 638)
+        pile_of = np.repeat(np.arange(len(piles)), [len(p) for p in piles])
+        pending = {}
+        for i in unknown:
+            pending.setdefault(int(pile_of[i]), []).append(rows[i])
+        for p, subset in pending.items():
+            extra = interpreter(prog.T, pile_prog.program, pile_prog.scope, subset)
+            if extra != "held":
+                cur = res.setdefault(p, {"held": False, "by": {}, "total": 0})
+                cur["total"] += extra
+                cur["held"] = False
     out = []
     for p in range(len(piles)):
         c = res.get(p, {"held": False, "by": {}, "total": 0})

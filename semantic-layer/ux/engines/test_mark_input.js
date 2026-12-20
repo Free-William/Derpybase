@@ -48,7 +48,13 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (c) pass++; 
         c.focus(); c.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); out.keyPress = s.pressed === c;
         c.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', bubbles: true })); out.keyRelease = !s.pressed && s.ripples.length >= 1;
         document.body.dataset.calm = '1'; s.syncMode();
-        at(c, 'pointerdown'); at(c, 'pointerup');
+        c.blur(); at(c, 'pointerout'); await frame();
+        const resting = alpha(196, 30, 95, 130);
+        at(c, 'pointerdown'); await frame();
+        out.calmPress = !s.animating && alpha(196, 30, 95, 130) !== resting;
+        at(c, 'pointerup'); await frame();
+        out.calmRestored = alpha(196, 30, 95, 130) === resting;
+        c.focus();
         out.calmStill = !s.animating && !s.ripples.length && !s.vel;
         at(bb, 'pointerover'); await frame(); const ci = s.inspect(); at(bb, 'pointerout');
         out.calmHoverSnaps = ci.maxHover === 1;   /* under Calm a hover is shown at once, never sprung */

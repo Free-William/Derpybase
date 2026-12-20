@@ -1,0 +1,121 @@
+model,node,reply
+gemini-all-a,f4cd010,Use the lobby sign-out book to see which wheelchairs haven’t been returned.
+gemini-all-a,f4cd011,Have the evening porter fetch those chairs for tomorrow’s clinic.
+gemini-all-a,f4cd012,Leave one wheelchair by each lift. Only the duty manager can change that arrangement.
+gemini-all-a,f4cd020,How much clean linen was delivered to each wing on Monday?
+gemini-all-a,f4cd021,Round the weight on each of the laundry’s scale slips to the nearest tenth of a kilo.
+gemini-all-a,f4cd022,"If a slip is wet and hard to read, set it aside because the readings are uncertain and have the laundry lead weigh that bag again for payroll."
+gemini-all-a,f4cd030,Which visitor badges were returned late last week? Check what counts as late and whether last week means the previous Monday through Sunday or the past seven days.
+gemini-all-a,f4cd031,"For the security review, work out how late each overdue badge was returned by subtracting the due time from the return time."
+gemini-all-a,f4cd032,Let volunteers see the times and allow only security to see visitors' names.
+gemini-all-a,f4cd040,"Ask me whether dawn means sunrise, civil twilight or a fixed time. Then list the trailers at the dock that arrived before dawn and have no departure time recorded."
+gemini-all-a,f4cd041,Use the gate camera clock for the times because the dispatch clock runs fast.
+gemini-all-a,f4cd042,Have the yard driver move the trailer that arrived first to bay six unless it’s still hooked up.
+gemini-all-a,f4cd050,Count today’s damaged cartons by vessel for the insurer.
+gemini-all-a,f4cd051,"Mark each carton as damaged if it has a crushed corner, a spill or any other damage."
+gemini-all-a,f4cd052,"The tally clerk can flag a carton, but hold it out of the count until the foreman initials it. How many flagged cartons have the foreman’s initials?"
+gemini-all-a,f4cd060,Work out the estimated total weight in pounds of the loose freight on pier four.
+gemini-all-a,f4cd061,Round each load’s weight up to the next multiple of 50 pounds for the hoist.
+gemini-all-a,f4cd062,"If a load’s tag is missing, hold the load and have the crane operator weigh it instead of guessing."
+gemini-all-a,f4cd070,"Ask whether seats left means all unsold seats or only those currently on sale, excluding holds and reservations. Then count how many seats are left in the stalls for Saturday's matinee."
+gemini-all-a,f4cd071,Take the back row off sale for the school party and leave the other seats as they are.
+gemini-all-a,f4cd072,"At 2:10 p.m., authorize the box office lead to put any seats the school hasn’t paid for back on sale and have them do it."
+gemini-all-a,f4cd080,"Show me walk-up takings and online sales side by side for each night of the run, with the difference calculated as walk-up minus online."
+gemini-all-a,f4cd081,Use the till roll for walk-up sales and subtract the booking fee from each walk-up and online sale to get the net amount.
+gemini-all-a,f4cd082,"For each night, show the gap between walk-up and online sales as a percentage of online sales, rounded to two decimal places and left blank when online sales are zero. Check which way to subtract or whether to use the absolute difference."
+gemini-all-a,f4cd090,Which ticket IDs had at least two reprints this weekend?
+gemini-all-a,f4cd091,Have the usher tear up the old copies at the door.
+gemini-all-a,f4cd092,"Only a supervisor can waive the requirement to tear up the old copy, and only for souvenir tickets. The supervisor must record the reason in the shift log."
+gemini-all-a,f4cd100,Which plots look a bit neglected according to the stewards’ notes?
+gemini-all-a,f4cd101,Leave growers who started less than 14 days ago off the neglected growers list and flag them as new growers in their first fortnight.
+gemini-all-a,f4cd102,Have the coordinator peg a yellow ribbon on each listed gate for the work day.
+gemini-all-a,f4cd110,Total the June readings for the allotments by week.
+gemini-all-a,f4cd111,Read the shed gauge in millimetres to the nearest half millimetre.
+gemini-all-a,f4cd112,Mark any overflow reading as a minimum so nobody mistakes it for an exact amount.
+gemini-all-a,f4cd120,Who took more than their share of compost from the garden this spring?
+gemini-all-a,f4cd121,Which households took more than two barrows in total according to the wheelbarrow tally?
+gemini-all-a,f4cd122,"If there’s plenty of compost left, let the shed steward increase the allowance by one for raised beds."
+gemini-all-a,f4cd130,Show me the deeds that came by mail and haven’t been indexed yet.
+gemini-all-a,f4cd131,"Ask whether the envelope stamp means the postmark or the office arrival stamp, then sort the items by that date for the backlog meeting."
+gemini-all-a,f4cd132,"If the stamp on an envelope is smudged, have intake pencil the arrival date inside the flap."
+gemini-all-a,f4cd140,How much did each branch collect in copy fees last quarter?
+gemini-all-a,f4cd141,"Total the amounts by day, counting sales on the sale date and subtracting refunds on the date they were paid."
+gemini-all-a,f4cd142,"Give the auditors the exact figures in cents. For the public newsletter, divide each figure by 100 and round to the nearest ten."
+gemini-all-a,f4cd150,Which marriage registers in the basement archive have gaps in their page numbering?
+gemini-all-a,f4cd151,Use the handwritten page numbers because the scanner counted the covers.
+gemini-all-a,f4cd152,Have two different clerks check the book number before putting a loose page back. Only the records deputy may put it back.
+gemini-all-a,f4cd160,Which teams played in Sunday’s under-twelves games without a referee? Check whether to list both teams or just the one responsible for supplying the referee.
+gemini-all-a,f4cd161,"Don’t assign a parent to referee their own kid’s game in any role, even as a stand-in."
+gemini-all-a,f4cd162,"Ask whether we're short of referees or players. If we have fewer than we need, the league chair may combine the first two games by start time for a friendly."
+gemini-all-a,f4cd170,Add up yesterday's junior relay practice distances by team.
+gemini-all-a,f4cd171,"Add up the distances on the coach's lap sheet, counting each short loop as 180 metres and using the recorded metres for the others."
+gemini-all-a,f4cd172,"Ask whether the leg distances are in metres or kilometres. Add them up, convert the total to kilometres if needed and round to one decimal place for the team posters."
+gemini-all-a,f4cd180,Which youth league loaner jerseys aren't in any of the youth league kit bags?
+gemini-all-a,f4cd181,Have each captain shake out the bags and then report a loss.
+gemini-all-a,f4cd182,Tell parents the sizes of the missing items so they can get replacements. Keep the players’ names between the coaches.
+gemini-all-a,f4cd190,What keeps coming back for the same fault?
+gemini-all-a,f4cd191,Group the records by the serial number on the bench card.
+gemini-all-a,f4cd192,"If the number has worn off, have the greeter tie a fresh tag to the handle for next time."
+gemini-all-a,f4cd200,How long do people usually wait for sewing repairs on busy Saturdays? Check how many visits make a Saturday busy and whether to use the average or median.
+gemini-all-a,f4cd201,Record the time someone takes a ticket and the time someone sits down with them.
+gemini-all-a,f4cd202,Round each wait up to a multiple of five for the rota and share the wait times with volunteers.
+gemini-all-a,fg01,"For the monthly infection-control huddle, use the pager dispatch log to count how many isolation room turnover tickets had a wait of more than 45 minutes yesterday."
+gemini-all-a,fg02,"Ask the EVS lead how long a turnover has to take to count as slow and what period to count over. For every wing with at least three slow turnovers, have the night porter lead walk the supply closet and restock mop heads by 6 a.m."
+gemini-all-a,fg03,Only the EVS supervisor or charge housekeeper can close a biohazard-spill work order. Trainees can flag a room as ready but can’t sign off on a biohazard-spill work order.
+gemini-all-a,fg04,"Ask whether the week means this Monday through Sunday or the last seven days. For vendor billing, use the scale tickets in the basement chute room to total the week's soiled linen by ward and round each total up to the next multiple of five kilograms."
+gemini-all-a,fg05,"Have someone check whether a ward’s cart feels unusually damp or smells sour. If either is true, wheel it straight to the quarantine bay and clip a red tag to the handle."
+gemini-all-a,fg06,Ask the dietary lead how many minutes past scheduled delivery counts as late. Use the kitchen conveyor scan sheet to count today's late meal trays for the fourth floor by shift.
+gemini-all-a,fg07,"Ask the kitchen lead which quarts we use and what counts as cloudy. Convert each batch of broth stock from quarts to liters to two decimal places, visually check for cloudiness, hold any cloudy batches and report the results to the food-safety inspector."
+gemini-all-a,fg08,"Ask HR how much rain counts as heavy and whether a shuttle loop is one way or round trip. Tell HR the average time for a loop between the employee garage and East Entrance in heavy rain, rounded to the nearest half minute, so they can adjust shift grace periods."
+gemini-all-a,fg09,"If the ticket arm jams during shift change, lift the gate manually with the override key and then tell the security desk on channel 2 what happened and how you opened it."
+gemini-all-a,fg10,Use the harbor master’s morning tide PDF to rank incoming vessels that have a crane gang assigned by the number of hours they’re overdue for a berth.
+gemini-all-a,fg11,"On older hulls, have the hatch clerk inspect the twist-lock pins by hand before starting the lift. Hold the crane if any of the pins look bent."
+gemini-all-a,fg12,Only a certified crane superintendent can authorize a tandem lift over 40 metric tons. Shift planners can write the lift sequence their own way but can’t clear the hoist.
+gemini-all-a,fg13,"From the handheld wand export for the 4 a.m. round, show me the boxes whose plug-in temperatures were more than 1.5°C off the manifest setpoint."
+gemini-all-a,fg14,"Ask terminal operations what hours make up one night and whether twice means at least twice. If a box’s breaker trips twice in one night, have the reefer mechanic reset the relay on the catwalk and then hang a yellow repair tag for customs."
+gemini-all-a,fg15,"For the shift hold board, list each truck just once if it has an outbound drayage gate ticket whose bill of lading number doesn’t match a stamped release on the bonded release list from the EDI customs feed."
+gemini-all-a,fg16,Ask the yard boss for the bridge limit in short tons and how close counts as near. Convert each rig’s gross chassis weight from pounds to short tons to two decimal places and hold any rig near or over the limit until the yard boss checks the axle spacing.
+gemini-all-a,fg17,"Ask terminal billing whether to round parked time down to whole days before or after applying the 72-hour cutoff. For demurrage waivers, count the chassis parked in overflow lot C for more than 72 hours and show each one's time in whole days, rounded down."
+gemini-all-a,fg18,"If the license-plate camera fogs over, have the gatehouse clerk step outside with a flashlight and write the plate number on the paper clipboard. Then have them radio lane 3 to say the camera fogged over and the plate was recorded on paper."
+gemini-all-a,fg19,Use the will-call ledger to tell the producer how many comp and rush tickets there were for each performance this week so they can compare walk-up demand with advance sales. Ask whether to combine the counts and whether this week means Monday through Sunday or the past seven days.
+gemini-all-a,fg20,Only the box office manager or season-desk lead may waive the exchange fee. Part-time sellers can hold seats for 24 hours but can't zero out the charge.
+gemini-all-a,fg21,"For a really busy matinee, have two ushers open the side lobby doors ten minutes early and then stack extra playbills on the brass rail. Ask the house manager what counts as really busy and whether to time the ten minutes from regular door opening or curtain."
+gemini-all-a,fg22,Cross-check the web form and phone-message notebook to put together a list of patrons who requested aisle transfer seats or captioning glasses for Friday's show. Ask the box office whether they also want to flag requests that appear in only one source or disagree.
+gemini-all-a,fg23,"Before doors open, have the front-of-house captain wipe each captioning headset lens with a dry cloth and then test the battery light. After that, tuck a spare pair of headsets behind row G for late arrivals."
+gemini-all-a,fg24,"For school groups whose 25% deposit is due within 10 days, round each balance up to the next whole unit for the mailed invoice."
+gemini-all-a,fg25,"Every night, compare the totals on the cash-drawer slips and the card terminal batches to the cent for the morning deposit bag. Put the night on hold if the totals differ by more than $2."
+gemini-all-a,fg26,"If the thermal ticket printer runs out of stock mid-line, have the senior clerk hand-number pink voucher stubs and then tell the lobby door checker why the stubs are in use."
+gemini-all-a,fg27,Check the clipboard by the stage door and tell security how many artist pass envelopes with unfamiliar names were still unclaimed after curtain.
+gemini-all-a,fg28,"For the monthly stewardship check, use the waterproof binder in the shed to find assigned plots with zero or no recorded volunteer hours in the past 30 days."
+gemini-all-a,fg29,"For spring renewal, check each plot in person to see if it looks actively tended. Use the binder to find the member for each plot that doesn’t, write a polite reminder in your own words and leave it in their cubby."
+gemini-all-a,fg30,Only the plot steward and board chair can reassign an abandoned bed. Section captains can post a notice for two weeks but can’t hand out keys.
+gemini-all-a,fg31,"Use the chalk marks on the cistern wall to total gallons captured each week for the city grant report. Check whether the gallons are US or imperial, then convert the month’s total to liters and round to the nearest ten liters."
+gemini-all-a,fg32,"If bin 2 feels mostly cool in the middle, have two weekend volunteers fork it over into bin 3 and then soak any dry pockets with the hose."
+gemini-all-a,fg33,"On Sunday night, check the hooks and tell me which wheelbarrows and broadforks listed as borrowed on the checkout board aren't hanging there."
+gemini-all-a,fg34,Check the spades and tighten any loose bolts with the wrench on the pegboard. Then check the handles and mark any that feel splintered with a bright tape flag so nobody gets hurt.
+gemini-all-a,fg35,"For the autumn catalog, total donated seed packets by crop family, keeping heirloom varieties separate. Add up the cash jar receipts and round the total to the nearest quarter."
+gemini-all-a,fg36,"If a jar of bean seeds looks damp or even slightly moldy, put it in the quarantine crate and text the seed-swap treasurer what you found and where you put it before anyone trades it."
+gemini-all-a,fg37,"Using the counter register, count how many marriage licenses issued this month will reach 60 days within the next week so we can send courtesy reminders. Check whether that means the next seven days or next calendar week."
+gemini-all-a,fg38,Only a sworn deputy clerk may witness the oath and then affix the raised seal. Seasonal interns can verify photo IDs and print the draft form but can't sign the certificate.
+gemini-all-a,fg39,"For the assessor feed, round each parcel deed’s page count up to a whole page and use the fee schedule to assign its recording fee. Show total acreage to three decimal places, checking whether to give one total or a figure for each deed."
+gemini-all-a,fg40,"If the scanned 1920s deed is too faint to read the lot bounds, have the archivist pull the leather liber book from vault B and photograph the page under natural light."
+gemini-all-a,fg41,"Before the canvass board meets, check the voter ID on each returned absentee ballot envelope against the voter roll for its precinct. Hold any envelopes with no match and any where the same voter ID appears more than once, marking the reason for each hold."
+gemini-all-a,fg42,"If a pollbook tablet loses Wi-Fi on election morning, switch to the printed binder in the blue tote. Have two bipartisan judges initial each manual lookup."
+gemini-all-a,fg43,"For the morning desk tray, sort mail-in birth-certificate requests by business days waiting, then put the rush passport requests after them."
+gemini-all-a,fg44,"At 4:30 p.m., check the money orders and check stubs against the fee ledger and hold them if the totals differ or any item is missing from the ledger. Round each postage reimbursement to the nearest cent, then lock the pouch in safe 2."
+gemini-all-a,fg45,Use the park gauge text messages to identify Saturday fields with rain readings above 0.75 so coaches can move U10 games to turf.
+gemini-all-a,fg46,"For each borderline diamond, walk the infield in cleats and check whether the pitcher’s mound squelches. If it does, cancel the morning slot and tape a rainout sheet to the dugout fence."
+gemini-all-a,fg47,Use the coach sign-out clipboard to total missing jerseys and shin guards by division for the screen printer and round up to multiples of six. Check whether to count the two types together or separately and whether to round by division or only on the bulk total.
+gemini-all-a,fg48,"Check each catcher's helmet strap by hand, then look for cracks in the mask. Toss cracked masks in the scrap bin and leave usable spares on the top rack for playoffs."
+gemini-all-a,fg49,Use the assignor spreadsheet to find weekend matches kicking off in the next 48 hours that still need a center referee. Then list certified referees who’ve worked fewer than two games.
+gemini-all-a,fg50,"Only the head referee assigner may approve a junior ref for U14 games. If there's a no-show, team coaches can suggest substitutes but can't finalize the assignment."
+gemini-all-a,fg51,"Group snack stand sales by item, then subtract all fundraiser expenses from total sales and round the result to the nearest five for the parents' newsletter."
+gemini-all-a,fg52,"If the portable freezer hums loudly or feels lukewarm inside, move the popsicles into the ice chest. Call the league treasurer right away to explain what happened and where the popsicles are."
+gemini-all-a,fg53,"For our city waste-diversion log, use today's check-ins on the numbered paper tickets to count how many items each repair station fixed, how many need a part and how many were unfixable."
+gemini-all-a,fg54,"Skip anything that feels too heavy to lift safely alone and weigh the rest in kilograms on the hanging luggage scale. Add up the weights, round to one decimal place and flag the total for missing data."
+gemini-all-a,fg55,Only a qualified electrical fixer may open a microwave or a mains-powered heater. Apprentice volunteers can tighten knobs and clean vents but mustn’t touch live wiring.
+gemini-all-a,fg56,"Have the electrical fixer unplug the test strip, inspect the cord for frayed fabric and check continuity with a multimeter so nobody trips the hall breaker. Then plug the toaster back in."
+gemini-all-a,fg57,Use the chalk queue board to find garments that have been waiting more than 20 minutes for zipper pulls or darning yarn so the host can check whether the owner is still in the hall.
+gemini-all-a,fg58,"If the wool sweater looks moth-eaten in several spots, have the mending coach pin a paper note with the yarn weight in grams to the sleeve and then show the owner a simple visible-mending stitch."
+gemini-all-a,fg59,"For next month's order, total the fuses and thermal cutoffs taken from the parts caddy by bin and identify any bins missing from the supply locker's restock tally sheet. Subtract the amounts taken from the sheet counts, using zero where nothing was taken, and flag bins with fewer than five pieces left."
+gemini-all-a,fg60,"If it's a crowded afternoon and the community hall is running low on extension cords, borrow two reels from the caretaker's closet. Then tape down every cable crossing the walkway."

@@ -1710,6 +1710,8 @@ def t58_b35_holds():
         got.append((lang.run(t, name, sc, {"pair": pair}), fn(pair)))
     ok(all(isinstance(g, lang.Held) for g in got[0]) and got[1:] == [(True, True), (True, True), (False, False)],
        "a return one day before discharge is held in both engines; same day and day 30 still count (B35 readmit)")
+    ok(lang.divided_by(5, None).kind == "missing" and lang.divided_by(None, 5).kind == "missing",
+       "a missing divisor or amount holds in divided by instead of raising (B35 null cents)")
     h = lang.Held("no price", "missing")
     ok(lang.OPS["field"](None, h, "price") is h, "field passes a held row through with its own reason (B35 parcel)")
 

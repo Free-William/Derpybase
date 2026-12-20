@@ -319,6 +319,8 @@ def check(held_path, answers_path):
     ans = [json.loads(l).get("answer", "") for l in open(answers_path, encoding="utf-8")]
     by = {}
     for e, a in zip(held, ans):
+        if e["kind"] in ("slice write", "slice say little", "voice", "voice words") or e["kind"].startswith(("to ", "from ")):
+            a = fair("say little", a)   # the same fairness as the gold: no line number or sample value the question never gave
         want = e["messages"][-1]["content"]
         if e["check"] == "character":   # free wording: scored on leaning into the home's words, not on matching
             rate = kin.trait_rate(MID, a)
@@ -340,13 +342,13 @@ def check(held_path, answers_path):
             t = (a or "").strip()
             voiced = any(t.startswith(r["text"]) for r in vs if r["kind"] == "opener") or \
                 any(t.endswith(r["text"]) for r in vs if r["kind"] == "closer")
-            ok = voiced and kin.same(kin.unflavored(MID, a), e["plain"])
+            ok = voiced and kin.same(fair("say little", kin.unflavored(MID, a)), e["plain"])
         else:
             ok = kin.same(a, want)
         n, k = by.get(e["kind"], (0, 0))
         by[e["kind"]] = (n + 1, k + int(ok))
         if e["check"] == "voice":   # flavour may vary; the meaning under it may not
-            kept = kin.same(kin.unflavored(MID, a), e["plain"])
+            kept = kin.same(fair("say little", kin.unflavored(MID, a)), e["plain"])
             n, k = by.get(e["kind"] + ", meaning kept", (0, 0))
             by[e["kind"] + ", meaning kept"] = (n + 1, k + int(kept))
     return {kind: {"of": n, "right": k} for kind, (n, k) in sorted(by.items())}

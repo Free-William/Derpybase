@@ -353,6 +353,8 @@ def check(held_path, answers_path):
     for e in held:
         golds.setdefault(e["messages"][1]["content"], []).append(e["messages"][-1]["content"])
     for e, a in zip(held, ans):
+        if e["kind"] in ("slice write", "slice say little", "voice", "voice words") or e["kind"].startswith(("to ", "from ")):
+            a = H.fair("say little", a)   # the same fairness as the gold: no line number or sample value the question never gave
         want = e["messages"][-1]["content"]
         others = golds[e["messages"][1]["content"]]
         if e["check"] == "pathway":

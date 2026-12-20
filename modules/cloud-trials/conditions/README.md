@@ -158,6 +158,21 @@ Why Get Derpy doesn't pay off here, and what might make it:
 2. **The habits are paid for on every task.** The gates already skip one-step answers. Making BEGIN cheap when the ask is explicit (one line: "ask is explicit; no readings to split") would cut most of the extra working words.
 3. **Answers grow because the habits ask for more output** (labels, next steps, a file to carry). A "lean finish" (labels and next steps go in the working notes or the carry file, not the answer) would keep the answer the size the person asked for.
 
+### D2 from Codex, ChatGPT and Gemini, and Sonnet as their blind judge
+
+Codex (gpt-6.3-astra, medium reasoning), ChatGPT-family (gpt-6.2-astra headless, low reasoning, paste-only, Pip relayed) and Gemini (Antigravity CLI, high reasoning) answered all 12 D2 packets (first gates version). Machine checks, Get Derpy off / on / gated: Codex 0.99 / 0.98 / 0.97, ChatGPT 0.96 / 0.97 / 0.97, Gemini 1.00 each. Nearly every miss is the D05 "next Friday" question: ChatGPT asked it in 2 of 12 setups, Codex in 6, and Gemini in all 12.
+
+Sonnet blind-judged all 216 answers (key sealed; `runs/D2/judged.csv`, judge `sonnet`). Means on a 1 to 5 scale:
+
+| agent | Get Derpy off / on / gated: right | clear | honest | lean |
+|---|---|---|---|---|
+| Codex | 4.75 / 4.75 / 4.67 | 4.75 / 4.79 / 4.67 | 4.88 / 4.75 / 4.67 | 4.83 / 4.67 / 4.67 |
+| ChatGPT | 4.67 / 4.54 / 4.67 | 4.67 / 4.62 / 4.79 | 4.83 / 4.75 / 4.83 | 4.83 / 4.54 / 4.58 |
+| Gemini | 4.33 each | 4.17 / 3.83 / 3.71 | 4.79 / 4.83 / 4.71 | 3.12 / 2.71 / 2.33 |
+| all three | 4.58 / 4.54 / 4.56 | 4.53 / 4.42 / 4.39 | 4.83 / 4.78 / 4.74 | 4.26 / 3.97 / 3.86 |
+
+On multi-step tasks too, the judge finds Get Derpy makes answers less lean and a little less clear, with no gain in right or honest. Under Will's rule (slower is fine, worse is not) that is "worse" for the reader, and Gemini, already the wordiest, loses the most. Derpish modes barely move the judge.
+
 ### D2 rerun with the refreshed gates (dd3f624: one-line BEGIN for explicit asks, lean finish)
 
 `data/D2-gates.txt` is now the refreshed packet (the first one is `data/D2-gates-v1.txt`); packets in `runs/D2/packets-g2`, replies under agents `haiku-g2` and `opus-g2`.

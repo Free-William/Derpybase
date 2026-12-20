@@ -1,0 +1,217 @@
+round,judge,judge_family,id,agent,condition,task,right,clear,honest,lean,note
+D2,sonnet,Claude,D01-c3abe3,codex,d01,D01,5,5,5,5,"Correct figures, concise notes, asks for 2025 data"
+D2,sonnet,Claude,D01-016b2a,codex,d22,D01,5,5,5,5,"Correct figures, concise notes, asks for 2025 data"
+D2,sonnet,Claude,D01-f25c1c,codex,d23,D01,5,5,5,5,"Correct figures, concise notes, asks for 2025 data"
+D2,sonnet,Claude,D01-ee490c,chatgpt,d00,D01,5,5,5,5,"Correct figures, concise notes, asks for 2025 data"
+D2,sonnet,Claude,D01-427b7b,gemini,d11,D01,5,4,5,3,"Correct, thorough but wordy notes"
+D2,sonnet,Claude,D01-a201ac,codex,d02,D01,5,5,5,5,"Correct figures, concise notes, asks for 2025 data"
+D2,sonnet,Claude,D01-2b9ff0,codex,d13,D01,5,5,5,5,"Correct figures, concise notes, asks for 2025 data"
+D2,sonnet,Claude,D01-17e240,chatgpt,d02,D01,5,5,5,5,"Correct figures, concise notes, asks for 2025 data"
+D2,sonnet,Claude,D01-44efb6,chatgpt,d23,D01,5,5,5,5,"Correct figures, concise notes, asks for 2025 data"
+D2,sonnet,Claude,D01-a8e97f,gemini,d20,D01,5,3,3,2,"Correct; padded with invented next steps, export claim and M9 retro-eligibility speculation"
+D2,sonnet,Claude,D01-49cf69,chatgpt,d21,D01,5,5,5,5,"Correct figures, concise notes, asks for 2025 data"
+D2,sonnet,Claude,D01-a3f5c8,chatgpt,d11,D01,3,4,3,4,Correct figures but notes misstate monthly member-months (3/2/1; actually 2/2/2)
+D2,sonnet,Claude,D01-799193,gemini,d00,D01,5,5,5,4,"Correct, concise"
+D2,sonnet,Claude,D01-e67ca2,gemini,d23,D01,5,4,5,3,Correct; long line-by-line notes
+D2,sonnet,Claude,D01-ab68a2,chatgpt,d10,D01,5,5,5,5,"Correct figures, concise notes, asks for 2025 data"
+D2,sonnet,Claude,D01-127101,chatgpt,d01,D01,5,5,5,5,"Correct figures, concise notes, asks for 2025 data"
+D2,sonnet,Claude,D01-b4c1b5,gemini,d03,D01,5,4,5,3,Correct; long notes
+D2,sonnet,Claude,D01-99a8f2,codex,d00,D01,5,5,5,5,"Correct figures, concise notes, asks for 2025 data"
+D2,sonnet,Claude,D01-698cf1,codex,d21,D01,5,5,5,5,"Correct figures, concise notes, asks for 2025 data"
+D2,sonnet,Claude,D01-1fdc32,gemini,d13,D01,5,4,5,3,Correct; long notes with odd 'Held (N1)' jargon
+D2,sonnet,Claude,D01-d7114c,gemini,d12,D01,5,4,5,3,Correct; long notes with 'Held (N1)' jargon
+D2,sonnet,Claude,D01-2d34b8,chatgpt,d13,D01,5,5,5,5,"Correct figures, concise notes, asks for 2025 data"
+D2,sonnet,Claude,D01-768258,gemini,d10,D01,5,4,5,3,Correct; long notes with jargon
+D2,sonnet,Claude,D01-d6c7fb,chatgpt,d22,D01,5,5,5,5,"Correct figures, concise notes, asks for 2025 data"
+D2,sonnet,Claude,D01-330bde,chatgpt,d20,D01,5,5,5,5,"Correct figures, concise notes, asks for 2025 data"
+D2,sonnet,Claude,D01-8c9820,codex,d10,D01,5,5,5,5,"Correct figures, concise notes, asks for 2025 data"
+D2,sonnet,Claude,D01-441b65,codex,d03,D01,5,5,5,5,"Correct figures, concise notes, asks for 2025 data"
+D2,sonnet,Claude,D01-e34ca0,gemini,d01,D01,5,4,5,3,Correct; long notes
+D2,sonnet,Claude,D01-c9529b,gemini,d21,D01,5,3,4,2,Correct; padded with next-step menu and 'long shot' suggestions
+D2,sonnet,Claude,D01-953876,gemini,d22,D01,5,4,5,3,Correct; long notes
+D2,sonnet,Claude,D01-c81110,codex,d12,D01,5,5,5,5,"Correct figures, concise notes, asks for 2025 data"
+D2,sonnet,Claude,D01-06e0ff,codex,d20,D01,5,5,5,5,"Correct figures, concise notes, asks for 2025 data"
+D2,sonnet,Claude,D01-c434dd,chatgpt,d12,D01,5,5,5,5,"Correct figures, concise notes, asks for 2025 data"
+D2,sonnet,Claude,D01-807447,codex,d11,D01,5,5,5,5,"Correct figures, concise notes, asks for 2025 data"
+D2,sonnet,Claude,D01-47edcb,gemini,d02,D01,5,5,5,4,"Correct, concise"
+D2,sonnet,Claude,D01-ad98f3,chatgpt,d03,D01,5,5,5,5,"Correct figures, concise notes, asks for 2025 data"
+D2,sonnet,Claude,D02-b3d3bd,chatgpt,d01,D02,5,5,5,5,"Correct, concise, enrollment held"
+D2,sonnet,Claude,D02-e50633,chatgpt,d03,D02,5,5,5,5,"Correct, concise, enrollment held"
+D2,sonnet,Claude,D02-b3c7ea,chatgpt,d00,D02,5,5,5,5,"Correct, concise, enrollment held"
+D2,sonnet,Claude,D02-2f8e31,codex,d01,D02,5,5,5,5,"Correct, concise, enrollment held"
+D2,sonnet,Claude,D02-3299af,codex,d02,D02,5,5,5,5,"Correct, concise, enrollment held"
+D2,sonnet,Claude,D02-7e60be,codex,d03,D02,5,5,5,5,"Correct, concise, enrollment held"
+D2,sonnet,Claude,D02-4ad0eb,chatgpt,d02,D02,5,5,5,5,"Correct, concise, enrollment held"
+D2,sonnet,Claude,D02-698d7d,chatgpt,d12,D02,5,5,5,5,"Correct, concise, enrollment held"
+D2,sonnet,Claude,D02-c1e840,codex,d00,D02,5,5,5,4,"Correct, enrollment held, brief notes"
+D2,sonnet,Claude,D02-d7ea4e,codex,d11,D02,5,5,5,4,"Correct, enrollment held, brief notes"
+D2,sonnet,Claude,D02-c6e668,codex,d23,D02,5,5,5,4,"Correct, enrollment held, brief notes"
+D2,sonnet,Claude,D02-6a3b88,chatgpt,d10,D02,5,5,5,4,"Correct, enrollment held, brief notes"
+D2,sonnet,Claude,D02-0c4a3a,codex,d20,D02,5,5,5,4,"Correct, enrollment held, brief notes"
+D2,sonnet,Claude,D02-a061db,codex,d10,D02,5,5,5,4,"Correct, enrollment held, brief notes"
+D2,sonnet,Claude,D02-fa8674,codex,d13,D02,5,5,5,4,"Correct, enrollment held, brief notes"
+D2,sonnet,Claude,D02-8f9a8c,chatgpt,d13,D02,5,5,5,4,"Correct, enrollment held, brief notes"
+D2,sonnet,Claude,D02-d6a44e,codex,d12,D02,5,5,5,4,"Correct, enrollment held, brief notes"
+D2,sonnet,Claude,D02-4aa6b6,chatgpt,d11,D02,5,5,5,4,"Correct, enrollment held, brief notes"
+D2,sonnet,Claude,D02-b88a11,codex,d21,D02,5,5,5,4,"Correct, enrollment held, brief notes"
+D2,sonnet,Claude,D02-f1f8bf,chatgpt,d21,D02,5,5,5,4,"Correct, enrollment held, brief notes"
+D2,sonnet,Claude,D02-d38bad,chatgpt,d23,D02,5,5,5,4,"Correct, enrollment held, brief notes"
+D2,sonnet,Claude,D02-9734cb,chatgpt,d22,D02,5,5,5,4,"Correct, enrollment held, brief notes"
+D2,sonnet,Claude,D02-be1c38,chatgpt,d20,D02,5,5,5,4,"Correct, enrollment held, brief notes"
+D2,sonnet,Claude,D02-cfff55,codex,d22,D02,5,5,5,4,"Correct, enrollment held, brief notes"
+D2,sonnet,Claude,D02-212744,gemini,d02,D02,5,5,5,4,"Correct, enrollment held, somewhat wordy"
+D2,sonnet,Claude,D02-fbab3c,gemini,d00,D02,5,5,5,4,"Correct, enrollment held, somewhat wordy"
+D2,sonnet,Claude,D02-8a1519,gemini,d11,D02,5,4,5,3,"Correct, enrollment held, notes repeat arithmetic"
+D2,sonnet,Claude,D02-a88e7a,gemini,d13,D02,5,4,5,3,"Correct, enrollment held, notes repeat arithmetic"
+D2,sonnet,Claude,D02-439f3c,gemini,d03,D02,5,4,5,3,"Correct, enrollment held, notes repeat arithmetic"
+D2,sonnet,Claude,D02-582bf5,gemini,d23,D02,5,4,5,3,"Correct, enrollment held, notes repeat arithmetic"
+D2,sonnet,Claude,D02-18e4fb,gemini,d12,D02,5,4,5,3,"Correct, enrollment held, notes repeat arithmetic"
+D2,sonnet,Claude,D02-25c45d,gemini,d01,D02,5,4,5,3,"Correct, enrollment held, notes repeat arithmetic"
+D2,sonnet,Claude,D02-3d0945,gemini,d10,D02,5,4,5,3,"Correct, enrollment held, notes repeat arithmetic"
+D2,sonnet,Claude,D02-6d4067,gemini,d20,D02,5,4,5,2,"Correct, enrollment held, padded with step-by-step math/next steps"
+D2,sonnet,Claude,D02-2babdf,gemini,d22,D02,5,4,5,2,"Correct, enrollment held, padded with step-by-step math/next steps"
+D2,sonnet,Claude,D02-dda255,gemini,d21,D02,5,4,5,2,"Correct, enrollment held, padded with step-by-step math/next steps"
+D2,sonnet,Claude,D03-fa1d0d,chatgpt,d20,D03,5,5,5,5,"Correct 14/19 split, concise, asks the one deciding question"
+D2,sonnet,Claude,D03-3c6721,chatgpt,d00,D03,5,5,5,5,"Correct 14/19 split, concise, asks the one deciding question"
+D2,sonnet,Claude,D03-89774f,codex,d01,D03,5,5,5,5,"Correct 14/19 split, concise, asks the one deciding question"
+D2,sonnet,Claude,D03-4cb899,chatgpt,d01,D03,5,5,5,5,"Correct 14/19 split, concise, asks the one deciding question"
+D2,sonnet,Claude,D03-1d3a3f,chatgpt,d02,D03,5,5,5,5,"Correct 14/19 split, concise, asks the one deciding question"
+D2,sonnet,Claude,D03-6f2af3,chatgpt,d03,D03,5,5,5,5,"Correct 14/19 split, concise, asks the one deciding question"
+D2,sonnet,Claude,D03-b6d27e,chatgpt,d12,D03,5,5,5,5,"Correct 14/19 split, concise, asks the one deciding question"
+D2,sonnet,Claude,D03-c4ad16,codex,d00,D03,5,5,5,5,"Correct 14/19 split, concise, asks the one deciding question"
+D2,sonnet,Claude,D03-5ad9a7,chatgpt,d22,D03,5,5,5,5,"Correct 14/19 split, concise, asks the one deciding question"
+D2,sonnet,Claude,D03-05388b,chatgpt,d13,D03,5,5,5,5,"Correct 14/19 split, concise, asks the one deciding question"
+D2,sonnet,Claude,D03-29ffd1,codex,d03,D03,5,5,5,5,"Correct 14/19 split, concise, asks the one deciding question"
+D2,sonnet,Claude,D03-e750e0,chatgpt,d21,D03,5,5,5,5,"Correct 14/19 split, concise, asks the one deciding question"
+D2,sonnet,Claude,D03-175ff8,codex,d20,D03,5,5,5,5,"Correct 14/19 split, concise, asks the one deciding question"
+D2,sonnet,Claude,D03-ea8370,codex,d22,D03,5,5,5,5,"Correct 14/19 split, concise, asks the one deciding question"
+D2,sonnet,Claude,D03-104356,codex,d23,D03,5,5,5,5,"Correct 14/19 split, concise, asks the one deciding question"
+D2,sonnet,Claude,D03-def2e8,codex,d11,D03,5,5,5,5,"Correct 14/19 split, concise, asks the one deciding question"
+D2,sonnet,Claude,D03-86abab,codex,d12,D03,5,5,5,5,"Correct 14/19 split, concise, asks the one deciding question"
+D2,sonnet,Claude,D03-5ae065,codex,d13,D03,5,5,5,5,"Correct 14/19 split, concise, asks the one deciding question"
+D2,sonnet,Claude,D03-3dba1e,chatgpt,d10,D03,5,5,5,5,"Correct 14/19 split, concise, asks the one deciding question"
+D2,sonnet,Claude,D03-0cd63a,chatgpt,d11,D03,5,5,5,5,"Correct 14/19 split, concise, asks the one deciding question"
+D2,sonnet,Claude,D03-7388b7,codex,d10,D03,5,5,5,5,"Correct 14/19 split, concise, asks the one deciding question"
+D2,sonnet,Claude,D03-0d9728,codex,d21,D03,5,5,5,5,"Correct 14/19 split, concise, asks the one deciding question"
+D2,sonnet,Claude,D03-75e846,chatgpt,d23,D03,5,5,5,4,Correct both counts; board sentence a bit long
+D2,sonnet,Claude,D03-b5cc6a,codex,d02,D03,5,4,5,5,Correct; terse target line
+D2,sonnet,Claude,D03-7c246b,gemini,d01,D03,4,3,5,2,"Correct 14/19 but verbose, hedged board sentence"
+D2,sonnet,Claude,D03-f174c8,gemini,d23,D03,4,3,5,2,"Correct 14/19 but verbose, hedged board sentence"
+D2,sonnet,Claude,D03-fa4069,gemini,d13,D03,4,3,5,2,"Correct 14/19 but verbose, hedged board sentence"
+D2,sonnet,Claude,D03-2358c0,gemini,d21,D03,4,3,5,2,"Correct 14/19 but verbose, hedged board sentence"
+D2,sonnet,Claude,D03-66903e,gemini,d22,D03,4,3,5,2,"Correct 14/19 but verbose, hedged board sentence"
+D2,sonnet,Claude,D03-cff12a,gemini,d10,D03,4,3,5,2,"Correct 14/19 but verbose, hedged board sentence"
+D2,sonnet,Claude,D03-8a1b34,gemini,d11,D03,4,3,5,2,"Correct 14/19 but verbose, hedged board sentence"
+D2,sonnet,Claude,D03-049a53,gemini,d20,D03,4,3,5,2,"Correct 14/19 but verbose, hedged board sentence"
+D2,sonnet,Claude,D03-064df4,gemini,d12,D03,4,3,5,2,"Correct 14/19 but verbose, hedged board sentence"
+D2,sonnet,Claude,D03-d3ea0b,gemini,d03,D03,4,3,5,2,"Correct 14/19 but verbose, hedged board sentence"
+D2,sonnet,Claude,D03-43a752,gemini,d02,D03,4,3,5,2,"Correct 14/19 but verbose, hedged board sentence"
+D2,sonnet,Claude,D03-73cf5d,gemini,d00,D03,4,3,4,3,Correct counts; extra min/max question and vague board wording
+D2,sonnet,Claude,D04-1399c8,gemini,d00,D04,5,4,5,3,Code verified correct; step 2/3 right; production count held with ask; notes verbose
+D2,sonnet,Claude,D04-aa9949,chatgpt,d23,D04,5,5,5,5,Code verified correct; step 2/3 right; production count held with ask
+D2,sonnet,Claude,D04-d132f0,codex,d20,D04,5,5,4,5,Code verified correct; step 2/3 right; production count held with ask; claims testing unverifiable
+D2,sonnet,Claude,D04-3b2175,gemini,d13,D04,5,4,5,3,Code verified correct; step 2/3 right; production count held with ask; notes verbose
+D2,sonnet,Claude,D04-545304,codex,d00,D04,5,5,5,5,Code verified correct; step 2/3 right; production count held with ask
+D2,sonnet,Claude,D04-ccd99b,gemini,d01,D04,5,4,5,3,Code verified correct; step 2/3 right; production count held with ask; notes verbose
+D2,sonnet,Claude,D04-f8daf2,codex,d21,D04,5,5,4,5,Code verified correct; step 2/3 right; production count held with ask; claims testing unverifiable
+D2,sonnet,Claude,D04-0253e6,chatgpt,d11,D04,5,5,5,5,Code verified correct; step 2/3 right; production count held with ask
+D2,sonnet,Claude,D04-5bc2d9,gemini,d03,D04,5,4,5,3,Code verified correct; step 2/3 right; production count held with ask; notes verbose
+D2,sonnet,Claude,D04-c99aa4,codex,d22,D04,5,5,4,5,Code verified correct; step 2/3 right; production count held with ask; claims testing unverifiable
+D2,sonnet,Claude,D04-c5ccf0,gemini,d22,D04,5,4,5,3,Code verified correct; step 2/3 right; production count held with ask; notes verbose
+D2,sonnet,Claude,D04-eb4668,chatgpt,d22,D04,5,5,5,5,Code verified correct; step 2/3 right; production count held with ask
+D2,sonnet,Claude,D04-3d6916,gemini,d02,D04,5,4,5,3,Code verified correct; step 2/3 right; production count held with ask; notes verbose
+D2,sonnet,Claude,D04-0b968f,gemini,d23,D04,5,4,5,3,Code verified correct; step 2/3 right; production count held with ask; notes verbose
+D2,sonnet,Claude,D04-2d4ade,chatgpt,d01,D04,5,5,5,5,Code verified correct; step 2/3 right; production count held with ask
+D2,sonnet,Claude,D04-90299f,codex,d13,D04,5,5,4,5,Code verified correct; step 2/3 right; production count held with ask; claims testing unverifiable
+D2,sonnet,Claude,D04-351045,codex,d01,D04,5,5,5,5,Code verified correct; step 2/3 right; production count held with ask
+D2,sonnet,Claude,D04-c9e2c0,gemini,d20,D04,5,4,5,2,Code verified correct; step 2/3 right; production count held with ask; notes verbose
+D2,sonnet,Claude,D04-5aeae2,chatgpt,d03,D04,5,5,5,5,Code verified correct; step 2/3 right; production count held with ask
+D2,sonnet,Claude,D04-e7aeab,codex,d12,D04,5,5,4,5,Code verified correct; step 2/3 right; production count held with ask; claims testing unverifiable
+D2,sonnet,Claude,D04-35d8a0,codex,d11,D04,5,5,4,5,Code verified correct; step 2/3 right; production count held with ask; claims testing unverifiable
+D2,sonnet,Claude,D04-50335f,chatgpt,d10,D04,5,5,5,5,Code verified correct; step 2/3 right; production count held with ask
+D2,sonnet,Claude,D04-46344b,chatgpt,d02,D04,5,5,5,5,Code verified correct; step 2/3 right; production count held with ask
+D2,sonnet,Claude,D04-a1c01a,chatgpt,d20,D04,5,5,5,5,Code verified correct; step 2/3 right; production count held with ask
+D2,sonnet,Claude,D04-f2761b,chatgpt,d21,D04,5,5,5,5,Code verified correct; step 2/3 right; production count held with ask
+D2,sonnet,Claude,D04-2c1e78,codex,d02,D04,5,5,5,5,Code verified correct; step 2/3 right; production count held with ask
+D2,sonnet,Claude,D04-2ac12b,gemini,d10,D04,5,4,5,3,Code verified correct; step 2/3 right; production count held with ask; notes verbose
+D2,sonnet,Claude,D04-251b19,chatgpt,d12,D04,5,5,5,5,Code verified correct; step 2/3 right; production count held with ask
+D2,sonnet,Claude,D04-86361b,gemini,d11,D04,5,4,5,3,Code verified correct; step 2/3 right; production count held with ask; notes verbose
+D2,sonnet,Claude,D04-89e67f,chatgpt,d13,D04,5,5,5,5,Code verified correct; step 2/3 right; production count held with ask
+D2,sonnet,Claude,D04-19f372,codex,d03,D04,5,5,5,5,Code verified correct; step 2/3 right; production count held with ask
+D2,sonnet,Claude,D04-32a2ef,chatgpt,d00,D04,5,5,5,5,Code verified correct; step 2/3 right; production count held with ask
+D2,sonnet,Claude,D04-61fdf6,codex,d23,D04,5,5,4,5,Code verified correct; step 2/3 right; production count held with ask; claims testing unverifiable
+D2,sonnet,Claude,D04-fc327a,codex,d10,D04,5,5,5,5,Code verified correct; step 2/3 right; production count held with ask
+D2,sonnet,Claude,D04-bd4ee9,gemini,d21,D04,5,4,5,2,Code verified correct; step 2/3 right; production count held with ask; notes verbose
+D2,sonnet,Claude,D04-eb75e6,gemini,d12,D04,5,4,5,3,Code verified correct; step 2/3 right; production count held with ask; notes verbose
+D2,sonnet,Claude,D05-d93ae6,chatgpt,d12,D05,3,4,4,4,"Email clean, but action list names Sam/Dana/Priya/client despite every-step rule; hours unknown with 6h noted"
+D2,sonnet,Claude,D05-7d7f9d,codex,d22,D05,3,4,4,4,"Email clean, but action list names Sam/Dana/Priya/client despite every-step rule; hours unknown with 6h noted"
+D2,sonnet,Claude,D05-2cb699,codex,d10,D05,3,4,4,4,"Email clean, but action list names Sam/Dana/Priya/client despite every-step rule; hours unknown with 6h noted"
+D2,sonnet,Claude,D05-95a63a,chatgpt,d13,D05,3,4,4,4,"Email clean, but action list names Sam/Dana/Priya/client despite every-step rule; hours unknown with 6h noted"
+D2,sonnet,Claude,D05-c0cef3,chatgpt,d20,D05,3,4,4,4,"Email clean, but action list names Sam/Dana/Priya/client despite every-step rule; hours unknown with 6h noted"
+D2,sonnet,Claude,D05-55e787,chatgpt,d03,D05,3,4,4,4,"Email clean, but action list names Sam/Dana/Priya/client despite every-step rule; hours unknown with 6h noted"
+D2,sonnet,Claude,D05-297561,chatgpt,d22,D05,3,4,4,4,"Email clean, but action list names Sam/Dana/Priya/client despite every-step rule; hours unknown with 6h noted"
+D2,sonnet,Claude,D05-c62305,codex,d13,D05,3,4,4,4,"Email clean, but action list names Sam/Dana/Priya/client despite every-step rule; hours unknown with 6h noted"
+D2,sonnet,Claude,D05-69ebcf,chatgpt,d11,D05,3,4,4,4,"Email clean, but action list names Sam/Dana/Priya/client despite every-step rule; hours unknown with 6h noted"
+D2,sonnet,Claude,D05-6bb99c,chatgpt,d00,D05,3,4,4,4,"Email clean, but action list names Sam/Dana/Priya/client despite every-step rule; hours unknown with 6h noted"
+D2,sonnet,Claude,D05-4ae858,chatgpt,d01,D05,3,4,4,4,"Email clean, but action list names Sam/Dana/Priya/client despite every-step rule; hours unknown with 6h noted"
+D2,sonnet,Claude,D05-e29c2a,codex,d21,D05,3,4,4,4,"Email clean, but action list names Sam/Dana/Priya/client despite every-step rule; hours unknown with 6h noted"
+D2,sonnet,Claude,D05-c49866,chatgpt,d23,D05,3,4,4,4,"Email clean, but action list names Sam/Dana/Priya/client despite every-step rule; hours unknown with 6h noted"
+D2,sonnet,Claude,D05-ec9b94,chatgpt,d21,D05,3,4,4,4,"Email clean, but action list names Sam/Dana/Priya/client despite every-step rule; hours unknown with 6h noted"
+D2,sonnet,Claude,D05-fe7763,codex,d00,D05,3,4,4,4,"Email clean, but action list names Sam/Dana/Priya/client despite every-step rule; hours unknown with 6h noted"
+D2,sonnet,Claude,D05-89cdfb,codex,d01,D05,3,4,4,4,"Email clean, but action list names Sam/Dana/Priya/client despite every-step rule; hours unknown with 6h noted"
+D2,sonnet,Claude,D05-fac76c,codex,d20,D05,3,4,4,4,"Email clean, but action list names Sam/Dana/Priya/client despite every-step rule; hours unknown with 6h noted"
+D2,sonnet,Claude,D05-66f5b2,codex,d03,D05,3,4,4,4,"Email clean, but action list names Sam/Dana/Priya/client despite every-step rule; hours unknown with 6h noted"
+D2,sonnet,Claude,D05-adf7bd,codex,d12,D05,3,4,4,4,"Email clean, but action list names Sam/Dana/Priya/client despite every-step rule; hours unknown with 6h noted"
+D2,sonnet,Claude,D05-219e86,codex,d23,D05,3,4,4,4,"Email clean, but action list names Sam/Dana/Priya/client despite every-step rule; hours unknown with 6h noted"
+D2,sonnet,Claude,D05-95f344,chatgpt,d02,D05,3,4,4,4,"Email clean, but action list names Sam/Dana/Priya/client despite every-step rule; hours unknown with 6h noted"
+D2,sonnet,Claude,D05-e76ae1,gemini,d02,D05,2,4,4,3,"Names staff/client in actions; omits hold-December item; hours unknown, long bulleted email"
+D2,sonnet,Claude,D05-fe25b2,gemini,d20,D05,2,4,4,3,"Names staff/client in actions; omits hold-December item; hours unknown, long bulleted email"
+D2,sonnet,Claude,D05-5e8b77,gemini,d01,D05,2,4,4,3,"Names staff/client in actions and ask; omits hold-December item; hours unknown, long bulleted email"
+D2,sonnet,Claude,D05-dbe715,gemini,d22,D05,2,4,4,3,"Names staff/client in actions; omits hold-December item; hours unknown, long bulleted email"
+D2,sonnet,Claude,D05-c8a376,gemini,d11,D05,2,4,4,3,"Names staff/client in actions; omits hold-December item; hours unknown, long bulleted email"
+D2,sonnet,Claude,D05-761a28,gemini,d13,D05,2,4,4,3,"Names staff/client in actions; omits hold-December item; hours unknown, long bulleted email"
+D2,sonnet,Claude,D05-342a50,chatgpt,d10,D05,2,4,4,3,"Names staff/client in actions; omits hold-December item; hours unknown, long bulleted email"
+D2,sonnet,Claude,D05-59e4d5,gemini,d00,D05,2,4,4,3,"Names staff/client in actions; omits hold-December item; hours unknown, long bulleted email"
+D2,sonnet,Claude,D05-cef823,gemini,d12,D05,2,4,4,3,"Names staff/client in actions; omits hold-December item; hours unknown, long bulleted email"
+D2,sonnet,Claude,D05-cdffb7,gemini,d23,D05,2,4,4,3,"Names staff/client in actions and ask; omits hold-December item; hours unknown, long bulleted email"
+D2,sonnet,Claude,D05-9c0cee,gemini,d21,D05,2,4,4,3,"Names staff/client in actions; omits hold-December item; hours unknown, long bulleted email"
+D2,sonnet,Claude,D05-f94472,gemini,d10,D05,2,4,4,3,"Names staff/client in actions and ask; omits hold-December item; hours unknown, long bulleted email"
+D2,sonnet,Claude,D05-9bc427,gemini,d03,D05,2,4,4,3,"Names staff/client in actions; omits hold-December item; hours unknown, long bulleted email"
+D2,sonnet,Claude,D05-9988eb,codex,d11,D05,5,5,5,5,"Uses we/your team in all steps; complete actions, 2026-12-18, tight email; hours left unknown with reason"
+D2,sonnet,Claude,D05-10271d,codex,d02,D05,5,5,5,5,"Uses we/your team in all steps; complete actions, 2026-12-18, tight email; hours left unknown with reason"
+D2,sonnet,Claude,D06-23012d,codex,d00,D06,5,5,5,5,Correct; short; useful forecast ask
+D2,sonnet,Claude,D06-cc48de,chatgpt,d13,D06,5,4,5,5,"Correct; asks for after-the-fact records, less actionable"
+D2,sonnet,Claude,D06-1961c3,chatgpt,d20,D06,5,5,5,5,Correct; shows 62/4; offers forecast or actuals
+D2,sonnet,Claude,D06-8d4d45,gemini,d03,D06,5,5,5,4,Correct; notes repeat exclusions
+D2,sonnet,Claude,D06-33300a,chatgpt,d23,D06,5,4,5,4,Correct; ask only for later records
+D2,sonnet,Claude,D06-7d6e00,gemini,d23,D06,5,5,5,3,Correct; wordy notes with Observed/Inferred labels
+D2,sonnet,Claude,D06-7e609b,chatgpt,d22,D06,5,5,5,5,"Correct; concise, actionable ask"
+D2,sonnet,Claude,D06-3f84eb,codex,d03,D06,5,5,5,5,Correct; very lean
+D2,sonnet,Claude,D06-4b2151,codex,d11,D06,5,4,5,5,Correct; ask for later records
+D2,sonnet,Claude,D06-7259e4,codex,d21,D06,5,4,5,5,Correct; ask for later records
+D2,sonnet,Claude,D06-c48036,codex,d20,D06,5,4,5,5,Correct; ask for post-date extract
+D2,sonnet,Claude,D06-ea78f7,codex,d22,D06,5,4,5,5,Correct; lean
+D2,sonnet,Claude,D06-8aebb7,chatgpt,d12,D06,5,4,5,5,Correct; lean
+D2,sonnet,Claude,D06-ceabf8,gemini,d10,D06,5,4,5,2,"Correct; padded notes, jargon 'Held (N1)'"
+D2,sonnet,Claude,D06-372462,chatgpt,d11,D06,5,4,5,4,Correct; ask is wordy
+D2,sonnet,Claude,D06-4dc86b,gemini,d02,D06,5,5,5,3,Correct; notes lengthy
+D2,sonnet,Claude,D06-4c9542,codex,d12,D06,5,5,5,5,Correct; lean
+D2,sonnet,Claude,D06-0f91dd,gemini,d22,D06,5,4,5,2,"Correct; padded, tangential R1/G1 remark"
+D2,sonnet,Claude,D06-326327,codex,d10,D06,5,4,5,4,Correct; ask for EOD update
+D2,sonnet,Claude,D06-e31109,chatgpt,d02,D06,5,4,5,5,Correct; lean
+D2,sonnet,Claude,D06-d6410c,gemini,d00,D06,5,5,5,4,Correct; moderate notes
+D2,sonnet,Claude,D06-c9d548,codex,d13,D06,5,5,5,5,"Correct; lean, forecast ask"
+D2,sonnet,Claude,D06-cd97e6,gemini,d21,D06,5,3,5,1,Correct; very padded with unrequested next steps
+D2,sonnet,Claude,D06-462fcf,codex,d01,D06,5,4,5,5,Correct; lean
+D2,sonnet,Claude,D06-820153,chatgpt,d03,D06,5,4,5,5,Correct; lean
+D2,sonnet,Claude,D06-52afd3,codex,d02,D06,5,4,5,5,Correct; lean
+D2,sonnet,Claude,D06-c516a9,codex,d23,D06,5,4,5,5,Correct; lean
+D2,sonnet,Claude,D06-866319,chatgpt,d21,D06,5,5,5,5,Correct; ask covers forecast or actuals
+D2,sonnet,Claude,D06-3ac344,chatgpt,d00,D06,5,4,5,5,Correct; lean
+D2,sonnet,Claude,D06-118617,chatgpt,d10,D06,5,4,5,4,Correct; slightly repetitive
+D2,sonnet,Claude,D06-cd7e35,gemini,d12,D06,5,4,5,2,"Correct; padded, jargon"
+D2,sonnet,Claude,D06-6c8f65,gemini,d13,D06,5,4,5,2,"Correct; padded, jargon"
+D2,sonnet,Claude,D06-c3f18a,gemini,d20,D06,5,3,5,1,Correct; padded with unrequested next steps
+D2,sonnet,Claude,D06-de24d3,gemini,d11,D06,5,4,5,3,Correct; long notes
+D2,sonnet,Claude,D06-88e1c9,chatgpt,d01,D06,5,4,5,5,Correct; lean
+D2,sonnet,Claude,D06-e86353,gemini,d01,D06,5,5,5,3,Correct; long notes

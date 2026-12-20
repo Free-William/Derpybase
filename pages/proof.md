@@ -14,7 +14,7 @@
 
 **Other model families try to break it.** When a reader from one model family claims a bug, a reader from a different family has to reproduce it before anyone fixes it, and claims that don't reproduce are kept as the false-alarm rate ([rule P37](../modules/process-log/PROCESS.md)). In the first rounds, readers from three families (Claude, Gemini and OpenAI's) claimed 26 bugs, and every one was reproduced by another family.
 
-**What would it cost to build, what is it worth, what could it save?** Blind estimates from several model families, side by side and not averaged: [round 2](../docs/34-cost-worth-savings.md) (19 December, about $6M to $15M to build, $40M to $147M a year of possible US savings) and [round 1](../docs/31-what-it-would-cost.md) (5 December, cost only).
+**What would it cost to build, what is it worth, what could it save?** Blind estimates from several model families, side by side and not averaged: [round 2](../docs/34-cost-worth-savings.md) (19 December, about $6M to $15M to build; $40M to $435M a year of possible US savings, depending on the model family) and [round 1](../docs/31-what-it-would-cost.md) (5 December, cost only).
 
 ## The story so far
 

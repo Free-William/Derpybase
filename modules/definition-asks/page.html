@@ -362,7 +362,7 @@ body.feel-calm *{transition:none!important;animation:none!important}
     legacyReview: false, // holds automatic settlement for legacy none_fit rows with ambiguous provenance
     priorRuleIds: [],    // rule_ids that existed at the prior decision's revision
     acceptedRuleId: '',  // explicitly accepted non-rejected candidate rule during review
-    holdoutVerdict: '',
+    holdout: null,
     replayingFrom: null, // prior decision object when replaying
     preview: null,       // {entityId, choice} while hovering/focusing a verdict button
     customRules: {},     // askId -> array of custom declarative rule objects
@@ -377,6 +377,7 @@ body.feel-calm *{transition:none!important;animation:none!important}
   }
 
   function clearRejectionState(){
+    state.holdout = null;
     state.noneFit = false;
     state.rejectedRules = [];
     state.requireReview = false;
@@ -703,7 +704,7 @@ body.feel-calm *{transition:none!important;animation:none!important}
             state.noneFit = false;
           }
           state.acceptedRuleId = '';
-          state.holdoutVerdict = '';
+          state.holdout = null;
           if (state.answers[eid] === choice){
             delete state.answers[eid];
             playCue('unsnap');
@@ -722,7 +723,12 @@ body.feel-calm *{transition:none!important;animation:none!important}
 
   function renderPreviewOnly(){
     const analysis = currentAnalysis();
-    const res = resolveJS(analysis, state.answers, state.noneFit, currentResolveOpts());
+    // Preview replacing this answer without lifting saved rejections.
+    const answers = {...state.answers};
+    if (state.preview) delete answers[state.preview.entityId];
+    const resetDraft = state.preview && state.noneFit && !state.replayingFrom;
+    const res = resolveJS(analysis, answers, resetDraft ? false : state.noneFit,
+      resetDraft ? {} : currentResolveOpts());
     const displayed = getDisplayedCases(analysis, res);
     renderFlowSvg(analysis, displayed, res);
     document.querySelectorAll('.rule-card').forEach(el => {
@@ -739,6 +745,7 @@ body.feel-calm *{transition:none!important;animation:none!important}
   }
 
   function reconsiderRule(rid){
+    state.holdout = null;
     if (state.legacyReview && state.priorRuleIds.length){
       state.rejectedRules = state.priorRuleIds.filter(id => id !== rid).sort();
       state.legacyReview = false;
@@ -754,6 +761,7 @@ body.feel-calm *{transition:none!important;animation:none!important}
   }
 
   function reconsiderAllRejected(){
+    state.holdout = null;
     state.rejectedRules = [];
     state.noneFit = false;
     state.requireReview = false;
@@ -765,6 +773,7 @@ body.feel-calm *{transition:none!important;animation:none!important}
   }
 
   function acceptCandidateRule(rid){
+    state.holdout = null;
     state.acceptedRuleId = rid;
     playCue('done');
     toast(`Accepted new candidate "${rid}" — click Save decision row to record.`);
@@ -801,7 +810,6 @@ body.feel-calm *{transition:none!important;animation:none!important}
           state.rev = Number(m.base_rev);
           state.answers = {};
           clearRejectionState();
-          state.holdoutVerdict = '';
           state.replayingFrom = null;
           state.activeRerunDiff = null;
           playCue('tab');
@@ -961,16 +969,16 @@ body.feel-calm *{transition:none!important;animation:none!important}
       const btns = h('div', {class: 'verdict-row'});
       btns.appendChild(h('button', {
         type: 'button', class: 'btn',
-        'aria-pressed': state.holdoutVerdict === 'match' ? 'true' : 'false',
+        'aria-pressed': state.holdout?.verdict === 'match' ? 'true' : 'false',
         text: `Yes, ${pred} ${ent.label}`,
-        onclick: () => { state.holdoutVerdict = 'match'; playCue('done'); toast(`Hold-out ${ent.label} confirmed.`); render(); },
+        onclick: () => { state.holdout = {caseId: hEid, verdict: 'match'}; playCue('done'); toast(`Hold-out ${ent.label} confirmed.`); render(); },
       }));
       btns.appendChild(h('button', {
         type: 'button', class: 'btn warn',
-        'aria-pressed': state.holdoutVerdict === 'mismatch' ? 'true' : 'false',
+        'aria-pressed': state.holdout?.verdict === 'mismatch' ? 'true' : 'false',
         text: 'No — we missed a rule',
         onclick: () => {
-          state.holdoutVerdict = 'mismatch';
+          state.holdout = {caseId: hEid, verdict: 'mismatch'};
           state.noneFit = true;
           state.rejectedRules = Array.from(new Set(state.rejectedRules.concat(analysis.rules.map(r => r.rule_id)))).sort();
           state.acceptedRuleId = '';
@@ -1107,8 +1115,8 @@ body.feel-calm *{transition:none!important;animation:none!important}
       rejected_rules: (res.rejected_rules || []).join('|'),
       contact_list: res.contact_list.join('|'),
       contact_count: res.contact_count == null ? '' : String(res.contact_count),
-      holdout_case: Object.keys(res.holdout_predictions)[0] || '',
-      holdout_ok: state.holdoutVerdict || '',
+      holdout_case: state.holdout?.caseId || Object.keys(res.holdout_predictions)[0] || '',
+      holdout_ok: state.holdout?.verdict || '',
       reopen_witness: prior && prior.witness ? prior.witness : '',
       note: note || (prior ? `Rerun of ${prior.decision_id} at Rev ${state.rev}` : 'Interactive review pick'),
       spec_sha256: analysis.spec_sha256,
@@ -1142,14 +1150,14 @@ body.feel-calm *{transition:none!important;animation:none!important}
     state.rev = Number(askMeta.latest_rev);
     const priorAnswers = JSON.parse(dec.answers_json || '{}');
     state.answers = Object.assign({}, priorAnswers);
-    state.holdoutVerdict = '';
+    state.holdout = null;
     state.acceptedRuleId = '';
 
     const priorRevData = DATA.asks[dec.ask_id].revisions[String(dec.revision)];
     const priorRevRuleIds = priorRevData ? priorRevData.rules.map(r => r.rule_id) : [];
     const priorReason = (dec.none_fit_reason || '').trim();
     let priorRejected = parseRuleListJS(dec.rejected_rules);
-    const isLegacyAmbiguous = dec.status === 'none_fit' && !priorReason && !priorRejected.length;
+    const isLegacyAmbiguous = ['none_fit', 'reopened'].includes(dec.status) && !priorReason && !priorRejected.length;
     const hadExplicitRejection = priorRejected.length > 0 || priorReason === 'explicit_rejection';
     if (priorReason === 'explicit_rejection' && !priorRejected.length){
       priorRejected = priorRevRuleIds.slice();
@@ -1218,7 +1226,7 @@ body.feel-calm *{transition:none!important;animation:none!important}
       const ansObj = JSON.parse(d.answers_json || '{}');
       const ansText = Object.entries(ansObj).map(([k, v]) => `${k}=${v}`).join(', ') || '—';
       const askMeta = DATA.asks[d.ask_id].meta;
-      const canRerun = Number(d.revision) < Number(askMeta.latest_rev);
+      const canRerun = ['none_fit', 'reopened'].includes(d.status) || Number(d.revision) < Number(askMeta.latest_rev);
       const statusSub = d.none_fit_reason === 'explicit_rejection'
         ? `explicit rejection (${parseRuleListJS(d.rejected_rules).length})`
         : d.none_fit_reason === 'conflicting_answers'
@@ -1286,6 +1294,7 @@ body.feel-calm *{transition:none!important;animation:none!important}
 
   // Wire controls
   byId('btn-arrive-rev2').addEventListener('click', () => {
+    state.holdout = null;
     const askMeta = DATA.asks[state.askId].meta;
     if (state.rev < Number(askMeta.latest_rev)){
       // Preserve any existing answers and explicit rejections as a live rerun!
@@ -1330,7 +1339,6 @@ body.feel-calm *{transition:none!important;animation:none!important}
   byId('btn-reset').addEventListener('click', () => {
     state.answers = {};
     clearRejectionState();
-    state.holdoutVerdict = '';
     state.replayingFrom = null;
     state.activeRerunDiff = null;
     playCue('clear');
@@ -1340,6 +1348,7 @@ body.feel-calm *{transition:none!important;animation:none!important}
 
   byId('btn-save-decision').addEventListener('click', saveCurrentDecision);
   byId('btn-none-fit').addEventListener('click', () => {
+    state.holdout = null;
     const analysis = currentAnalysis();
     if (state.noneFit && !state.replayingFrom){
       state.noneFit = false;
@@ -1379,6 +1388,7 @@ body.feel-calm *{transition:none!important;animation:none!important}
       plain_english: `Count distinct ${grain}${wknd ? ' (weekdays only)' : ''}; include with ${comparison.replace('_', ' ')} ${threshold}${consec ? ' consecutive' : ''}.`,
     };
     (state.customRules[state.askId] = state.customRules[state.askId] || []).push(newRule);
+    state.holdout = null;
     // Keep previously rejected rules rejected so only the new custom rule enters as a fresh candidate.
     state.noneFit = false;
     state.acceptedRuleId = '';

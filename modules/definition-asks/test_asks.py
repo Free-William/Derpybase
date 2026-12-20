@@ -342,6 +342,13 @@ class TestDefinitionAsks(unittest.TestCase):
             self.assertIsNone(rr[key]["contact_count"])
             self.assertTrue(rr[key]["legacy_review_required"])
 
+        pending = asks.decision_row_from_resolution(
+            self.store, asks.analyze_revision(self.store, "came-twice-may", 2),
+            rr["replay_after_new_answer"], "reviewer", {"Bo": "include", "Cy": "exclude"})
+        again = asks.rerun_decision(self.store, pending, 2)["replay_after_new_answer"]
+        self.assertTrue(again["legacy_review_required"])
+        self.assertEqual(again["contact_list"], [])
+
         # Accepting a prior-rev rule without explicit reconsideration must hold
         with self.assertRaises(asks.HoldError) as ctx:
             asks.rerun_decision(self.store, legacy_row, 2, accept_rule="exact_visits")

@@ -763,7 +763,7 @@ def rerun_decision(store, prior_decision, target_rev, extra_rules=None, new_answ
     _, _, _, prior_rev_rules, _ = slice_revision(store, ask_id, prior_rev)
     prior_rev_rule_ids = [r["rule_id"] for r in prior_rev_rules]
     prior_is_legacy_ambiguous = bool(
-        prior_status == "none_fit" and not prior_none_fit_reason and not prior_rejected
+        prior_status in ("none_fit", "reopened") and not prior_none_fit_reason and not prior_rejected
     )
     prior_had_explicit_rejection = bool(prior_rejected or prior_none_fit_reason == "explicit_rejection")
     if prior_none_fit_reason == "explicit_rejection" and not prior_rejected:

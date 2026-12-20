@@ -167,7 +167,9 @@ function findChrome(){
     ok(rejSaved.csvTail[1].includes(',none_fit,,,explicit_rejection,') && !rejSaved.csvTail[1].includes('Ada|Bo|Fay'), 'exported CSV row records none_fit + explicit_rejection without Ada|Bo|Fay', rejSaved.csvTail);
 
     // 6c. Explicit reconsideration reinstates exact_visits cleanly
-    await page.click(`#decisions-tbody tr:nth-last-child(2) button`); // rerun the Rev 1 rejected row again
+    await page.click('#decisions-tbody tr:last-child button');
+    const latest = await page.evaluate(() => window.DEF_ASKS.state.replayingFrom);
+    ok(latest.decision_id === rejSaved.rerun.decision_id && Number(latest.revision) === 2, 'latest rejection can be reopened', latest);
     await page.click('.btn-reconsider-rule[data-rule-id="exact_visits"]');
     const afterReconsider = await page.evaluate(() => window.DEF_ASKS.resolve());
     ok(afterReconsider.status === 'settled' && afterReconsider.chosen_rule_id === 'exact_visits' && afterReconsider.contact_list.join('|') === 'Ada|Bo|Fay', 'explicitly reconsidering exact_visits reinstates it cleanly', afterReconsider);
@@ -222,6 +224,11 @@ function findChrome(){
     }));
     ok(legacyPreview.res.status === 'reopened' && legacyPreview.res.legacy_review_required === true && legacyPreview.res.chosen_rule_id === '' && legacyPreview.res.contact_list.length === 0 && /ambiguous provenance/.test(legacyPreview.banner), 'legacy none_fit row asks for review and holds automatic settlement', legacyPreview);
 
+    await page.click('#btn-save-decision');
+    await page.click('#decisions-tbody tr:last-child button');
+    const stillHeld = await page.evaluate(() => window.DEF_ASKS.resolve());
+    ok(stillHeld.legacy_review_required && !stillHeld.contact_list.length, 'saving and reopening legacy review keeps contacts pending', stillHeld);
+
     // 7. Unconventional fork live check: Try F02 (Bo=Unsure, Cy=Exclude) -> adaptive pivot to Dee
     await page.click('#btn-try-pivot');
     const pivot = await page.evaluate(() => ({
@@ -233,13 +240,29 @@ function findChrome(){
     const pivotSettled = await page.evaluate(() => window.DEF_ASKS.resolve());
     ok(pivotSettled.status === 'settled' && pivotSettled.chosen_rule_id === 'exact_days', 'answering pivot Dee settles exact_days without guessing on Bo', pivotSettled);
 
-    // 7. Add custom declarative interpretation live and verify immediate rerun
-    await page.evaluate(() => { document.getElementById('custom-rule-details').open = true; });
+    await page.click('#btn-reset');
+    const bo = '.vbtn[data-entity="Bo"][data-choice="include"]';
+    await page.click(bo);
+    await page.click('.vbtn[data-entity="Cy"][data-choice="exclude"]');
+    await page.click('#holdout-slot button.warn');
+    await page.click('#btn-save-decision');
+    const mismatch = await page.evaluate(() => window.DEF_ASKS.state.decisions.at(-1));
+    ok(mismatch.holdout_case === 'Dee' && mismatch.holdout_ok === 'mismatch' &&
+      mismatch.status === 'none_fit' && !mismatch.contact_list, 'failed prediction keeps Dee on pending row', mismatch);
+    await page.hover('.vbtn[data-entity="Bo"][data-choice="exclude"]');
+    ok(await page.locator('.rule-card.preview-keep').count() > 0 &&
+      await page.locator('.rule-card.preview-drop').count() > 0 &&
+      await page.getAttribute('#btn-none-fit', 'aria-pressed') === 'true', 'hover previews a changed draft without committing it');
+    await page.fill('#cr-label', 'Two visits, all days');
+    await page.selectOption('#cr-grain', 'visits');
+    await page.selectOption('#cr-wknd', '0');
     await page.click('#btn-add-custom');
-    const customState = await page.evaluate(() => ({
-      ruleCount: window.DEF_ASKS.currentAnalysis().rules.length,
-    }));
-    ok(customState.ruleCount === 5, 'custom declarative interpretation added live (4 -> 5 rules)', customState);
+    const custom = await page.evaluate(() => window.DEF_ASKS.resolve());
+    ok(custom.status === 'settled' && custom.chosen_rule_id.startsWith('custom_') &&
+      custom.rejected_rules.length === 4, 'only matching custom rule settles after rejection', custom);
+    await page.click('#btn-save-decision');
+    const revised = await page.evaluate(() => window.DEF_ASKS.state.decisions.at(-1));
+    ok(!revised.holdout_ok, 'custom rule does not inherit mismatched verdict', revised);
 
     // 8. Transfer test EX-133 tab
     await page.click('#ask-tab-list button:nth-child(2)');

@@ -1696,6 +1696,24 @@ def t53_compiled_lookup():
        "missing lookup preserves the key in the reason and leaves the piles untouched")
 
 
+def t58_b35_holds():
+    """B35 (Codex on DERPY, 2026-12-20): a return before discharge is held, not counted as in time; a held row passes
+    through field in both engines."""
+    import compile as gen
+    t = lang.Language(packs=["population-health"])
+    sc, name = "healthcare/population health", "came back within 30 days"
+    fn = gen.load_python(t, name, sc)
+    start = dt.date(2026, 3, 1)
+    got = []
+    for gap in (-1, 0, 30, 31):
+        pair = dict(discharge_date=start.isoformat(), next_admit_date=(start + dt.timedelta(days=gap)).isoformat())
+        got.append((lang.run(t, name, sc, {"pair": pair}), fn(pair)))
+    ok(all(isinstance(g, lang.Held) for g in got[0]) and got[1:] == [(True, True), (True, True), (False, False)],
+       "a return one day before discharge is held in both engines; same day and day 30 still count (B35 readmit)")
+    h = lang.Held("no price", "missing")
+    ok(lang.OPS["field"](None, h, "price") is h, "field passes a held row through with its own reason (B35 parcel)")
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
@@ -1704,7 +1722,7 @@ if __name__ == "__main__":
               t53_compiled_lookup,
               t21_sql_nul_text, t21_sql_affinity, t21_sql_text_comparisons, t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t40_derpish_as_bits):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t40_derpish_as_bits):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

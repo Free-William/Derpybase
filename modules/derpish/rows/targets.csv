@@ -1,5 +1,5 @@
 word,lang,template,shape,note
-field,python,{1}[{2}],,
+field,python,"({1} if isinstance({1}, Held) else {1}[{2}])",,Python: a held row passes through as the interpreter does (B35)
 read date,python,"read_date({1}, {2})",,
 day before,python,day_before({1}),,Python: a missing day or the first day holds
 later of,python,"___held2(max, 'later of')(None, {1}, {2})",,Python: preserve the first missing or held side

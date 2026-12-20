@@ -704,6 +704,12 @@
         }
         /* A chart that changes size (a window resize, a card that gains a neighbour) is lit again at its new size. */
         if (typeof ResizeObserver === 'function') { st.ro = new ResizeObserver(function () { if (st.wake) st.wake(); }); st.ro.observe(svg); }
+        /* Marks grow in and labels fade in after the chart is drawn, and a host may add text later: draw again once they
+           settle (one frame for however many marks finish together). */
+        var soon = function () { if (st.soon) return; st.soon = true; (root.requestAnimationFrame || setTimeout)(function () { st.soon = false; if (svg.__derpyGpuMarks === st && st.wake) { st.texts = Array.prototype.slice.call(svg.querySelectorAll('text')); st.wake(); } }); };
+        svg.addEventListener('animationend', soon); svg.addEventListener('transitionend', soon);
+        st.listeners.push([svg, 'animationend', soon], [svg, 'transitionend', soon]);
+        if (typeof MutationObserver === 'function') { st.mo = new MutationObserver(soon); st.mo.observe(svg, { childList: true, subtree: true }); }
         var onVis = function () { if (!d.hidden) st.wake(); };
         d.addEventListener('visibilitychange', onVis); st.listeners.push([d, 'visibilitychange', onVis]);
         function onEnter(ev) { var t = ev.target && ev.target.closest && ev.target.closest('.mk, [data-dv]'); if (t && svg.contains(t)) { st.hovered = t; st.wake(); } }
@@ -917,6 +923,7 @@
     (st.mqc || []).forEach(function (m) { if (m.removeEventListener) m.removeEventListener('change', st.mqcH); });
     if (st.io) st.io.disconnect();
     if (st.ro) st.ro.disconnect();
+    if (st.mo) st.mo.disconnect();
     var at = FX_LIVE.indexOf(svg); if (at >= 0) FX_LIVE.splice(at, 1);
     (st.listeners || []).forEach(function (l) { l[0].removeEventListener(l[1], l[2], true); l[0].removeEventListener(l[1], l[2]); });
     if (st.cv && st.cv.parentNode) st.cv.parentNode.removeChild(st.cv);

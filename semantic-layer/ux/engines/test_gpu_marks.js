@@ -215,12 +215,18 @@ async function openSuiteView(p, look, viz) {
   const fidelity = {};
   for (const look of ['desk', 'arcade']) for (const viz of ['bar', 'line', 'area', 'bubble']) {
     await openSuiteView(sp, look, viz);
-    const r = await sp.evaluate((look) => {
+    await sp.waitForTimeout(700);   /* marks and labels finish growing in */
+    const r = await sp.evaluate(async (look) => {
       const svg = document.getElementById('view'), cv = document.querySelector('canvas.derpy-gpu-marks');
       if (!cv) return { none: true };
       const g = cv.getContext('2d'); if (!g) return { notShared: true };
       const cr = cv.getBoundingClientRect(), sx = cv.width / cr.width, sy = cv.height / cr.height;
       const px = (x, y) => { const d = g.getImageData(Math.round((x - cr.left) * sx), Math.round((y - cr.top) * sy), 1, 1).data; return [d[0] / 255, d[1] / 255, d[2] / 255, d[3] / 255]; };
+      // a label added after the chart was lit is cut out too
+      const late = document.createElementNS('http://www.w3.org/2000/svg', 'text'); late.textContent = 'Late label'; late.setAttribute('class', 'axl late');
+      const firstMark = svg.querySelector('.mk'); const fb = firstMark.getBBox(); late.setAttribute('x', fb.x + fb.width / 2); late.setAttribute('y', fb.y + Math.min(fb.height / 2, 12) + 4);
+      svg.appendChild(late);
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       // labels: the light is cut out under every text box
       let textHits = 0, texts = 0;
       svg.querySelectorAll('text').forEach(t => { const b = t.getBoundingClientRect(); if (b.width < 2 || b.right < cr.left || b.left > cr.right) return; texts++; for (const [fx, fy] of [[.5, .5], [.2, .5], [.8, .5]]) if (px(b.left + b.width * fx, b.top + b.height * fy)[3] > 0.02) { textHits++; break; } });

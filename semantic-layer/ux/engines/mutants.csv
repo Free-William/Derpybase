@@ -19,3 +19,4 @@ engines.js,var keepRunning = !calm && st.visible && !d.hidden &&,var keepRunning
 engines.js,if (calm) { st.spring = target; st.vel = 0; st.ripples.length = 0; },if (false) { },calm leaves rebounds running
 engines.js,if (typeof ResizeObserver === 'function') {,if (false) {,a chart that changes size keeps light drawn for its old size
 engines.js,if (!svg.isConnected || !st.cv.parentNode) { E.marks.detach(svg); return; },,a chart thrown away by its host still tries to draw
+engines.js,"st.mo = new MutationObserver(soon); st.mo.observe(svg, { childList: true, subtree: true });",,a label added after the chart was lit sits under the glow

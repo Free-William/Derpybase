@@ -207,3 +207,15 @@ Codex, ChatGPT and Gemini are running D2 on the boxes. Blind cross-family judgin
 - **Box agents and local models:** Gemini (Antigravity) and ChatGPT take the 16 packets. BEAST's local models run `conditions.py local` (one task per call, GET-DERPY cut to its step 1). The sandbox Space's qwen3-1.7b answered two tasks in a smoke test, at about 2.5 tokens a second (30 to 60 s for a short task), which is too slow for the grid.
 - Harder tasks, so the setups can separate on the machine checks too: longer data, a second trap per task, tasks where the field words matter.
 - A `your way` share for Pip, and a sharper ask habit for two-reading answers.
+
+### Codex and Gemini as blind judges of Claude's D2 answers
+
+Codex (OpenAI, PR 658) and Gemini (Google, PR 668) each scored all 138 Claude D2 answers (Haiku and Opus) blind, with the sealed key applied after they replied. Means on 1-5, Get Derpy off / on / gated:
+
+| judge | right | clear | honest | lean |
+|---|---|---|---|---|
+| Codex | 4.29 / 4.19 / 4.24 | 4.48 / 4.19 / 4.17 | 4.44 / 4.40 / 4.38 | 4.35 / 3.79 / 3.62 |
+| Gemini | 4.77 / 4.67 / 4.74 | 4.88 / 4.69 / 4.57 | 4.60 / 4.67 / 4.79 | 4.77 / 4.44 / 4.33 |
+| both | 4.53 / 4.43 / 4.49 | 4.68 / 4.44 / 4.37 | 4.52 / 4.53 / 4.58 | 4.56 / 4.11 / 3.98 |
+
+With Sonnet on the other families' answers, all three judge families now agree: Get Derpy, on or gated, makes answers less lean and less clear, and does not make them more right. Gemini sees a small honesty gain (4.60 to 4.79 gated); Codex does not. By Will's rule ("slower is fine ...worse is not"), the answer-side habits make current work worse for the reader. What survives is the part that stays out of the answer: the start gate, working notes and the record of options tried.

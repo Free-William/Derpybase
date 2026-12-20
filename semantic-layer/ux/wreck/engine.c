@@ -46,7 +46,8 @@ EXPORT u32 wb_heap(void) { return htop; }
 EXPORT u32 wb_mark(void) { if (!htop) alloc(0); return htop; }
 static u8 *FB; static u32 FBW, FBH, FBCAP;
 static u32 *TB, *LM, *PV; static u32 TBN;
-EXPORT void wb_release(u32 mark) { htop = mark; FB = 0; FBW = FBH = FBCAP = 0; TB = LM = PV = 0; TBN = 0; }   // the page keeps its row tables below the mark
+static void jdrop(void);   // the journey's dot buffers sit above the mark too (defined with the journey)
+EXPORT void wb_release(u32 mark) { htop = mark; FB = 0; FBW = FBH = FBCAP = 0; TB = LM = PV = 0; TBN = 0; jdrop(); }   // the page keeps its row tables below the mark
 
 // ---------- small maths without libm ----------
 static float lnf(float x) {   // natural log, |err| < 1e-4 over the range we use
@@ -550,59 +551,94 @@ EXPORT void wb_layout(u32 D, i32 iters) {
 // golden-angle spirals so each place is a bubble that grows and shrinks with its crowd, a robot that moves flies along a
 // curve (over the top going right, underneath coming back), holes left by leavers close one at a time, and trips between
 // places are counted for the desire lines the page draws.
-#define MJ 40000
+#define MJ 2000000   // most dots a sample may hold (the page's Dots menu, rows in the html); the buffers are sized on demand
 #define MN (MS + 2)
 #define NONE 0xFFFFFFFFu
-static u32 js_p[MJ]; static u16 js_anchor[MJ]; static u32 JN;
-static float jx[MJ], jy[MJ], jfx[MJ], jfy[MJ], jfu[MJ]; static u8 jnode[MJ], jfrom[MJ]; static u32 jseat[MJ];
-static u32 seats[MN * MJ], nseat[MN], holelo[MN], trips[MN * MN];
-static float ext[MN];
-static i32 jcal;   // 1 = calendar clock: t is a calendar day for every robot; 0 = each robot's own clock from its anchor
+// Each dot keeps only EVENTS: its place, its seat, and where/when its last move started. Its position at any moment is
+// a pure function of those, the clock u and the per-place spacing, so the graphics card can work out every dot's
+// position each frame (wreck.js, WebGL2) while the engine only touches dots whose next event day has come (jnext).
+// The same function in C (dotpos) draws the CPU fallback and answers clicks. jd: one 24-byte record per dot, uploaded
+// as is: fx, fy (where the move started), fu (clock when it started; -9 = settled), seat, node, from (255 = a glide
+// inside one place), 2 spare bytes, colour (RGBA).
+typedef struct { float fx, fy, fu, seat; u8 node, from, k0, k1; u32 col; } Dot;
+static Dot *jd; static u32 *js_p, *jseat, *seats; static u16 *js_anchor, *jnext; static float *jx, *jy; static u32 JN, JCAP;
+static u32 nseat[MN], holelo[MN], trips[MN * MN];
+static float ext[MN], jsp[MN], jcen[MN * 2], jtransit = 0.02f, jmaxpaid = 1;
+static i32 jcal, jmode = -1, jlastt = -1000000;
 EXPORT void wb_jcal(i32 on) { jcal = on; }
 #define JDAY(i, t) (jcal ? (i32)(t) : (i32)js_anchor[i] + (i32)(t))
 EXPORT u32 *wb_jsample_ptr(void) { return js_p; }
 EXPORT u16 *wb_janchor_ptr(void) { return js_anchor; }
 EXPORT float *wb_jx(void) { return jx; }
 EXPORT float *wb_jy(void) { return jy; }
-EXPORT u8 *wb_jnode(void) { return jnode; }
+EXPORT Dot *wb_jdots(void) { return jd; }
 EXPORT u32 *wb_trips(void) { return trips; }
 EXPORT float *wb_ext(void) { return ext; }
+EXPORT float *wb_jsp(void) { return jsp; }     // per place: the spiral spacing this frame
+EXPORT float *wb_jcen(void) { return jcen; }   // per place: its centre (x, y), as handed in
+EXPORT u32 wb_jcap(void) { return JCAP; }
+static void jdrop(void) { jd = 0; JN = JCAP = 0; }
 
-// pick up to maxn robots of the cohort (D as primary, inside the selection), evenly; anchor = their first kept D claim,
-// or with acute = 1 their first kept D claim away from the clinic (robots with none are left out)
+// size the dot buffers for n dots (once per bigger n; a failed allocation leaves the old size)
+static u32 jgrow(u32 n) {
+  if (n <= JCAP && jd) return JCAP;
+  u32 m = wb_mark();
+  Dot *d = (Dot *)alloc(n * 24u); u32 *p = (u32 *)alloc(n * 4u), *se = (u32 *)alloc(n * 4u), *st = (u32 *)alloc((u32)MN * n * 4u);
+  u16 *an = (u16 *)alloc(n * 2u), *nx = (u16 *)alloc(n * 2u); float *x = (float *)alloc(n * 4u), *y = (float *)alloc(n * 4u);
+  if (!d || !p || !se || !st || !an || !nx || !x || !y) { htop = m; return jd ? JCAP : 0; }
+  jd = d; js_p = p; jseat = se; seats = st; js_anchor = an; jnext = nx; jx = x; jy = y; JCAP = n;
+  return n;
+}
+
+// pick up to maxn patients of the cohort (D as primary, inside the selection; D = 255: everyone in the selection),
+// evenly; anchor = their first kept D claim (any claim for everyone), or with acute = 1 their first kept one away from the
+// clinic (patients with none are left out)
 EXPORT u32 wb_jsample(u32 D, u32 maxn, i32 acute) {
   if (maxn > MJ) maxn = MJ;
-  for (u32 w = 0; w < W64; w++) TMP[w] = F_m1[D * W64 + w] & selword(w);
-  u32 n = pop(TMP, W64), stride = n > maxn ? (n + maxn - 1) / maxn : 1, k = 0, i = 0;
+  for (u32 w = 0; w < W64; w++) TMP[w] = (D < (u32)ND ? F_m1[D * W64 + w] : ~0ull) & selword(w);
+  if (D >= (u32)ND && (NP & 63)) TMP[W64 - 1] &= (1ull << (NP & 63)) - 1;
+  u32 n = pop(TMP, W64); if (maxn > n) maxn = n;
+  u32 cap = jgrow(maxn ? maxn : 1); if (maxn > cap) maxn = cap;
+  u32 stride = n > maxn ? (n + maxn - 1) / maxn : 1, k = 0, i = 0;
+  jmaxpaid = 1;
   for (u32 w = 0; w < W64; w++)
     for (u64 m = TMP[w]; m; m &= m - 1, i++) {
       if (i % stride) continue;
       u32 p = (w << 6) + (u32)__builtin_ctzll(m);
       u16 a = 0xFFFF;
-      for (u32 c = p_first[p]; c < p_first[p + 1]; c++) if (!(c_flag[c] & HELD) && c_dx1[c] == D && (!acute || c_set[c] != S_CLINIC)) { a = c_day[c]; break; }
+      for (u32 c = p_first[p]; c < p_first[p + 1]; c++) if (!(c_flag[c] & HELD) && (D >= (u32)ND || c_dx1[c] == D) && (!acute || c_set[c] != S_CLINIC)) { a = c_day[c]; break; }
       if (a == 0xFFFF || k >= maxn) continue;
-      js_p[k] = p; js_anchor[k] = a; jx[k] = -1; jy[k] = -1; jnode[k] = 255; jseat[k] = NONE; k++;
+      js_p[k] = p; js_anchor[k] = a; jx[k] = -1; jy[k] = -1; jd[k].node = 255; jd[k].from = 255; jd[k].fu = -9; jseat[k] = NONE; jnext[k] = 0; k++;
+      if (p_paid[p] > jmaxpaid) jmaxpaid = p_paid[p];
     }
-  JN = k;
-  for (i32 n2 = 0; n2 < MN; n2++) { nseat[n2] = 0; holelo[n2] = 0; ext[n2] = 0; }
+  JN = k; jmode = -1;
+  for (i32 n2 = 0; n2 < MN; n2++) { nseat[n2] = 0; holelo[n2] = 0; ext[n2] = 0; jsp[n2] = 0; }
   return k;
 }
 
-// where robot p is on `day`: a setting, or HOME, or NS = gone (died), NS+1 = outside the plan
-static i32 where(u32 p, i32 day) {
-  if (p_dead[p] != 0xFFFF && day >= (i32)p_dead[p]) return NS;
-  if (day < (i32)p_start[p] || day > (i32)p_end[p]) return NS + 1;
+// where patient p is on `day`: a setting, or HOME, or NS = gone (died), NS+1 = outside the plan. *next = the first day the
+// answer could change (a later claim, the end of a stay, death, leaving the plan); 0xFFFF = never.
+static i32 where_next(u32 p, i32 day, i32 *next) {
+  i32 nx = 0xFFFF;
+  if (p_dead[p] != 0xFFFF && day >= (i32)p_dead[p]) { *next = nx; return NS; }
+  if (p_dead[p] != 0xFFFF) nx = (i32)p_dead[p];
+  if (day < (i32)p_start[p]) { *next = (i32)p_start[p] < nx ? (i32)p_start[p] : nx; return NS + 1; }
+  if (day > (i32)p_end[p]) { *next = nx; return NS + 1; }
+  if ((i32)p_end[p] + 1 < nx) nx = (i32)p_end[p] + 1;
   u32 lo = p_first[p], hi = p_first[p + 1];
   while (lo < hi) { u32 mid = (lo + hi) >> 1; if ((i32)c_day[mid] <= day) lo = mid + 1; else hi = mid; }
+  if (lo < p_first[p + 1] && (i32)c_day[lo] < nx) nx = (i32)c_day[lo];
+  i32 at = S_HOME;
   for (i32 back = 0; back < 6 && lo > p_first[p]; back++) {
     u32 c = --lo;
     if (c_flag[c] & HELD) continue;
-    i32 los = c_los[c] ? c_los[c] : 1;
-    if (day < (i32)c_day[c] + los) return c_set[c];
+    i32 los = c_los[c] ? c_los[c] : 1, e = (i32)c_day[c] + los;
+    if (day < e) { if (e < nx) nx = e; if (at == S_HOME) at = c_set[c]; }
     if (day - (i32)c_day[c] > 90) break;
   }
-  return S_HOME;
+  *next = nx; return at;
 }
+static i32 where(u32 p, i32 day) { i32 nx; return where_next(p, day, &nx); }
 
 EXPORT u8 *wb_fb(u32 w, u32 h) {   // one frame buffer, re-made when the canvas grows
   if (!FB || w * h * 4 > FBCAP) { FB = (u8 *)alloc(w * h * 4); FBCAP = FB ? w * h * 4 : 0; }
@@ -625,23 +661,53 @@ static void disc(float cx, float cy, float r, u32 col, float alpha) {
     if (cov > 0) blend(x, y, col, cov * alpha);
   }
 }
-static float fsin2(float x) {   // sin for any x (golden-angle spirals need big angles)
-  x = x - 6.2831853f * (float)(i32)(x / 6.2831853f); if (x > 3.14159265f) x -= 6.2831853f; if (x < -3.14159265f) x += 6.2831853f;
-  return x * (1.27323954f - 0.405284735f * (x < 0 ? -x : x));
+// sin and cos to ~1e-6 for any angle (the spirals need big angles; the graphics card uses its own sin and cos, so both
+// must be accurate for the CPU and GPU dots to land on the same pixel)
+static float psin(float x) {
+  float q = x * 0.15915494f; q = x - 6.2831853f * (float)(i32)(q + (q < 0 ? -0.5f : 0.5f));   // to [-pi, pi]
+  if (q > 1.5707963f) q = 3.14159265f - q; else if (q < -1.5707963f) q = -3.14159265f - q;
+  float z = q * q;
+  return q * (1 + z * (-0.16666667f + z * (0.0083333310f + z * (-0.00019840874f + z * 2.7525562e-6f))));
+}
+static inline float pcos(float x) { return psin(x + 1.5707963f); }
+// a dot's position: the spiral seat in its place, or partway along the move that started at fu (dotflow.js's curves:
+// forward arcs over the top, a trip back swings underneath; a glide inside one place is a straight line). The vertex
+// shader in wreck.js is this function line for line.
+static void dotpos(const Dot *d, float u, float *ox, float *oy) {
+  i32 nd = d->node; float rad = jsp[nd] * sqrtf_(d->seat + 0.5f);
+  // golden angle x seat, reduced exactly enough for two million seats: seat = hi * 1024 + lo
+  float hi = (float)(i32)(d->seat * (1.0f / 1024)), lo = d->seat - hi * 1024, f = hi * 0.13319552f + lo * 0.38196601f;
+  float ang = 6.2831853f * (f - (float)(i32)f);
+  float tx = jcen[nd * 2] + rad * pcos(ang), ty = jcen[nd * 2 + 1] + rad * psin(ang);
+  float dur = d->from == 255 ? jtransit * 0.5f : jtransit;
+  if (d->fu < -1 || u < d->fu || u - d->fu >= dur) { *ox = tx; *oy = ty; return; }
+  float s = (u - d->fu) / dur; s = s < 0.5f ? 2 * s * s : 1 - (-2 * s + 2) * (-2 * s + 2) / 2;
+  float cx, cy;
+  if (d->from == 255) { cx = (d->fx + tx) / 2; cy = (d->fy + ty) / 2; }
+  else {
+    i32 f = d->from; float ax = jcen[f * 2], ay = jcen[f * 2 + 1], bx = jcen[nd * 2], by = jcen[nd * 2 + 1];
+    float dx = bx - ax, dy = by - ay, dd = sqrtf_(dx * dx + dy * dy) + 1e-3f, bend = dd * 0.3f;
+    cx = (ax + bx) / 2; cy = (ay + by) / 2;
+    if ((dx < 0 ? -dx : dx) < 0.35f * (dy < 0 ? -dy : dy)) cx += (dy > 0 ? 1 : -1) * bend * 0.7f;
+    else if (bx < ax) cy = (ay > by ? ay : by) + bend;
+    else cy = (ay < by ? ay : by) - bend * 0.55f;
+  }
+  float m = 1 - s;
+  *ox = m * m * d->fx + 2 * m * s * cx + s * s * tx; *oy = m * m * d->fy + 2 * m * s * cy + s * s * ty;
 }
 static void take_seat(i32 nd, u32 i) {
-  u32 *S = seats + (u32)nd * MJ, h = holelo[nd];
+  u32 *S = seats + (u32)nd * JCAP, h = holelo[nd];
   while (h < nseat[nd] && S[h] != NONE) h++;
   if (h == nseat[nd]) nseat[nd]++;
-  S[h] = i; jseat[i] = h; holelo[nd] = h + 1;
+  S[h] = i; jseat[i] = h; jd[i].seat = (float)h; holelo[nd] = h + 1;
 }
 static void leave_seat(i32 nd, u32 i) {
   if (nd == 255 || jseat[i] == NONE) return;
-  u32 *S = seats + (u32)nd * MJ;
+  u32 *S = seats + (u32)nd * JCAP;
   if (S[jseat[i]] == i) { S[jseat[i]] = NONE; if (jseat[i] < holelo[nd]) holelo[nd] = jseat[i]; }
   jseat[i] = NONE;
 }
-// the path robot i took up to day t, from `before` days before its anchor: every change of place counts as a trip
+// the path patient i took up to day t, from `before` days before its anchor: every change of place counts as a trip
 static void count_trips(u32 i, i32 t, i32 before) {
   u32 p = js_p[i]; i32 a = jcal ? 0 : (i32)js_anchor[i], d0 = jcal ? -1 : a - before, d1 = a + t;
   i32 cur = where(p, d0), endb = -100000;
@@ -655,85 +721,91 @@ static void count_trips(u32 i, i32 t, i32 before) {
   if (endb >= 0 && d1 > endb && cur != S_HOME && cur < NS) { trips[(u32)cur * MN + (u32)S_HOME]++; cur = S_HOME; }
   i32 fin = where(p, d1); if (fin != cur) trips[(u32)cur * MN + (u32)fin]++;
 }
+// a dot's colour (RGBA, alpha in the top byte): 0 by place, 1 by the condition group of the claim it is in, 2 by money
+// spent so far (ramp); the dead and those outside the plan are faint
+static u32 dotcol(u32 i, i32 nd, i32 day, i32 mode, const u32 *nodecol, const u32 *grpcol, const u32 *ramp) {
+  u32 col = nodecol[nd], p = js_p[i];
+  if (mode == 1 && nd < NS && nd != S_HOME) {
+    u32 lo = p_first[p], hi2 = p_first[p + 1];
+    while (lo < hi2) { u32 mid = (lo + hi2) >> 1; if ((i32)c_day[mid] <= day) lo = mid + 1; else hi2 = mid; }
+    if (lo > p_first[p]) col = grpcol[dxGrp[c_dx1[lo - 1]]];
+  } else if (mode == 2) {
+    float sm = 0;
+    for (u32 c = p_first[p]; c < p_first[p + 1] && (i32)c_day[c] <= day; c++) if (!(c_flag[c] & HELD)) sm += c_paid[c];
+    i32 q = (i32)(255.0f * sm / jmaxpaid); if (q > 255) q = 255; if (q < 0) q = 0;
+    col = ramp[q];
+  }
+  u32 a = (nd == NS || nd == NS + 1) ? 89u : 235u;   // 0.35 and 0.92
+  return (col & 0xFFFFFFu) | (a << 24);
+}
 
 // u = clock position (0..1, stretched by the page from rows/clock.csv), t = days after the anchor. jump = 1 snaps every
-// robot to its seat and recounts trips (a seek, a new sample or reduced motion). Node centres, the radius each may fill,
-// colours from the page. mode 0 colour by place, 1 by the condition group of the claim it's in, 2 by money spent so far.
-// out_u[0..MN): robots at each place; ext[]: each bubble's drawn radius; trips[a*MN+b]: trips so far.
+// patient to its seat and recounts trips (a seek, a new sample or reduced motion). Node centres, the radius each may
+// fill, colours from the page. mode 0 colour by place, 1 by condition group, 2 by money spent so far.
+// gpu = 1: update the events only (the page draws jd on the graphics card); 0: also draw every dot into the frame buffer
+// and fill jx/jy. out_u[0..MN): patients at each place; out_u[MN]: dots that changed this frame; out_u[MN+1]: the
+// highlighted dot's index (or NONE). ext[]: each bubble's drawn radius; trips[a*MN+b]: trips so far.
 EXPORT void wb_jframe(float u, float t, i32 jump, i32 before, const float *nodexy, const float *nodemax, const u32 *nodecol,
-                      const u32 *grpcol, const u32 *ramp, i32 mode, float r, float gap, u32 hi, float transit, float minr) {
-  u32 n = FBW * FBH * 4; for (u32 i = 0; i < n; i++) FB[i] = 0;
+                      const u32 *grpcol, const u32 *ramp, i32 mode, float r, float gap, u32 hi, float transit, float minr, i32 gpu) {
+  if (!jd) return;
+  if (!jump && (i32)t < jlastt) jump = 1;   // the clock went back without a seek: start over
+  jlastt = (i32)t; jtransit = transit;
+  for (i32 i = 0; i < MN * 2; i++) jcen[i] = nodexy[i];
   u32 cnt[MN]; for (i32 i = 0; i < MN; i++) cnt[i] = 0;
   if (jump) { for (i32 i = 0; i < MN; i++) { nseat[i] = 0; holelo[i] = 0; } for (i32 i = 0; i < MN * MN; i++) trips[i] = 0; }
+  i32 recol = jump || mode != jmode; jmode = mode;
+  u32 changed = 0, hidx = NONE;
   for (u32 i = 0; i < JN; i++) {
-    i32 nd = where(js_p[i], JDAY(i, t));
-    if (jump) { jnode[i] = (u8)nd; jseat[i] = NONE; take_seat(nd, i); jfu[i] = -9; count_trips(i, (i32)t, before); }
-    else if (nd != jnode[i]) {
-      i32 was = jnode[i] == 255 ? nd : jnode[i];
+    Dot *d = jd + i; i32 day = JDAY(i, t);
+    if (js_p[i] == hi) hidx = i;
+    if (!jump && day < (i32)jnext[i] && !recol) { cnt[d->node]++; continue; }
+    i32 nx, nd = where_next(js_p[i], day, &nx);
+    jnext[i] = (u16)(nx > 0xFFFF ? 0xFFFF : nx);
+    if (jump) { d->node = (u8)nd; jseat[i] = NONE; take_seat(nd, i); d->fu = -9; d->from = 255; count_trips(i, (i32)t, before); }
+    else if (nd != d->node) {
+      i32 was = d->node == 255 ? nd : d->node;
       trips[(u32)was * MN + (u32)nd]++;
-      leave_seat(jnode[i], i); take_seat(nd, i);
-      jfrom[i] = (u8)was; jfx[i] = jx[i]; jfy[i] = jy[i]; jfu[i] = u; jnode[i] = (u8)nd;
+      float px, py; dotpos(d, u, &px, &py);   // start from wherever it is now (even mid-flight)
+      leave_seat(d->node, i); take_seat(nd, i);
+      d->from = (u8)was; d->fx = px; d->fy = py; d->fu = u; d->node = (u8)nd;
     }
-    cnt[nd]++;
+    d->col = dotcol(i, nd, day, mode, nodecol, grpcol, ramp);
+    changed++; cnt[nd]++;
   }
-  // close holes: the outermost robot of each place moves into the innermost empty seat (a few a frame)
+  // close holes: the outermost patient of each place glides into the innermost empty seat (a few a frame)
   for (i32 nd = 0; nd < MN; nd++) {
-    u32 *S = seats + (u32)nd * MJ;
+    u32 *S = seats + (u32)nd * JCAP;
     for (i32 rep = 0; rep < 1 + (i32)(nseat[nd] - cnt[nd]) / 24; rep++) {
       while (nseat[nd] && S[nseat[nd] - 1] == NONE) nseat[nd]--;
       u32 h = holelo[nd]; while (h < nseat[nd] && S[h] != NONE) h++;
       holelo[nd] = h;
       if (h + 1 >= nseat[nd]) break;
-      u32 mv = S[nseat[nd] - 1]; S[h] = mv; jseat[mv] = h; S[--nseat[nd]] = NONE; holelo[nd] = h + 1;
+      u32 mv = S[nseat[nd] - 1]; Dot *d = jd + mv;
+      if (!(d->fu > -1 && u - d->fu < transit)) { float px, py; dotpos(d, u, &px, &py); d->fx = px; d->fy = py; d->fu = u; d->from = 255; }
+      S[h] = mv; jseat[mv] = h; d->seat = (float)h; S[--nseat[nd]] = NONE; holelo[nd] = h + 1; changed++;
     }
   }
   for (i32 i = 0; i < MN; i++) out_u[i] = cnt[i];
-  float sp[MN];
+  out_u[MN] = changed; out_u[MN + 1] = hidx;
   for (i32 nd = 0; nd < MN; nd++) {
     float g = gap, fit = nodemax[nd] / sqrtf_((float)nseat[nd] + 1.0f); if (fit < g) g = fit;
-    sp[nd] = g;
+    jsp[nd] = g;
     float want = nseat[nd] ? g * sqrtf_((float)nseat[nd] - 0.5f) + r + minr * 0.35f : minr;
     if (want < minr) want = minr;
     ext[nd] = (jump || ext[nd] <= 0) ? want : ext[nd] + (want - ext[nd]) * 0.18f;
   }
-  float maxpaid = 1;
-  if (mode == 2) for (u32 i = 0; i < JN; i++) if (p_paid[js_p[i]] > maxpaid) maxpaid = p_paid[js_p[i]];
-  i32 hidx = -1;
+  if (gpu) return;
+  u32 n = FBW * FBH * 4; for (u32 i = 0; i < n; i++) FB[i] = 0;
   for (u32 i = 0; i < JN; i++) {
-    i32 nd = jnode[i]; float kk = (float)jseat[i];
-    float rad = sp[nd] * sqrtf_(kk + 0.5f), ang = kk * 2.39996323f;
-    float tx = nodexy[nd * 2] + rad * fsin2(ang + 1.5707963f), ty = nodexy[nd * 2 + 1] + rad * fsin2(ang);
-    if (jx[i] < 0 || jump) { jx[i] = tx; jy[i] = ty; }
-    else if (u >= jfu[i] && u - jfu[i] < transit) {
-      // fly along the link curve: forward arcs over the top, a trip back swings underneath, so round trips read as loops
-      float s = (u - jfu[i]) / transit; s = s < 0.5f ? 2 * s * s : 1 - (-2 * s + 2) * (-2 * s + 2) / 2;
-      i32 f = jfrom[i];
-      float ax = nodexy[f * 2], ay = nodexy[f * 2 + 1], bx = nodexy[nd * 2], by = nodexy[nd * 2 + 1];
-      float dx = bx - ax, dy = by - ay, d = sqrtf_(dx * dx + dy * dy) + 1e-3f, bend = d * 0.3f;
-      float cx = (ax + bx) / 2, cy = (ay + by) / 2;
-      if ((dx < 0 ? -dx : dx) < 0.35f * (dy < 0 ? -dy : dy)) cx += (dy > 0 ? 1 : -1) * bend * 0.7f;
-      else if (bx < ax) cy = (ay > by ? ay : by) + bend;
-      else cy = (ay < by ? ay : by) - bend * 0.55f;
-      float m = 1 - s;
-      jx[i] = m * m * jfx[i] + 2 * m * s * cx + s * s * tx; jy[i] = m * m * jfy[i] + 2 * m * s * cy + s * s * ty;
-    } else { jx[i] += (tx - jx[i]) * 0.22f; jy[i] += (ty - jy[i]) * 0.22f; }
-    u32 col = nodecol[nd];
-    if (mode == 1 && nd < NS && nd != S_HOME) {
-      u32 p = js_p[i]; i32 day = JDAY(i, t); u32 lo = p_first[p], hi2 = p_first[p + 1];
-      while (lo < hi2) { u32 mid = (lo + hi2) >> 1; if ((i32)c_day[mid] <= day) lo = mid + 1; else hi2 = mid; }
-      if (lo > p_first[p]) col = grpcol[dxGrp[c_dx1[lo - 1]]];
-    } else if (mode == 2) {
-      u32 p = js_p[i]; i32 day = JDAY(i, t); float sm = 0;
-      for (u32 c = p_first[p]; c < p_first[p + 1] && (i32)c_day[c] <= day; c++) if (!(c_flag[c] & HELD)) sm += c_paid[c];
-      i32 q = (i32)(255.0f * sm / maxpaid); if (q > 255) q = 255; if (q < 0) q = 0;
-      col = ramp[q];
-    }
-    if (js_p[i] == hi) { hidx = (i32)i; continue; }
-    float a = (nd == NS || nd == NS + 1) ? 0.35f : 0.92f;
-    disc(jx[i], jy[i], r, col, a);
+    dotpos(jd + i, u, jx + i, jy + i);
+    if (i == hidx) continue;
+    disc(jx[i], jy[i], r, jd[i].col, (float)(jd[i].col >> 24) / 255.0f);
   }
-  if (hidx >= 0) disc(jx[hidx], jy[hidx], r + 2.5f, nodecol[jnode[hidx]], 1.0f);
+  if (hidx != NONE) disc(jx[hidx], jy[hidx], r + 2.5f, nodecol[jd[hidx].node], 1.0f);
 }
+// every dot's position at clock u into jx/jy (the graphics-card path calls this for clicks and tests)
+EXPORT void wb_jpos(float u) { for (u32 i = 0; i < JN; i++) dotpos(jd + i, u, jx + i, jy + i); }
+EXPORT void wb_jpos1(u32 i, float u) { if (i < JN) dotpos(jd + i, u, jx + i, jy + i); }
 EXPORT i32 wb_jpick(float x, float y, float within) {
   i32 best = -1; float bd = within * within;
   for (u32 i = 0; i < JN; i++) { float dx = jx[i] - x, dy = jy[i] - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = (i32)i; } }

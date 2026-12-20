@@ -9,15 +9,12 @@ const fs = require('fs');
 const {spawnSync} = require('child_process');
 
 let chromium;
-try {
-  ({chromium} = require('playwright'));
-} catch (e) {
-  try {
-    ({chromium} = require('/opt/node22/lib/node_modules/playwright'));
-  } catch (e2) {
-    console.log('SKIP: Playwright is not installed');
-    process.exit(0);
-  }
+for (const mod of ['playwright', 'playwright-core', '/opt/node22/lib/node_modules/playwright']) {
+  try { ({chromium} = require(mod)); break; } catch (_) {}
+}
+if (!chromium) {
+  console.log('SKIP: Playwright is not installed');
+  process.exit(0);
 }
 
 const HERE = __dirname;
@@ -129,7 +126,103 @@ function findChrome(){
     ok(rerunSaved.lastRow.chosen_rule_id === 'exact_consecutive_days' && rerunSaved.lastRow.supersedes === 'dec-001', 'rerun decision saved superseding dec-001 with exact_consecutive_days', rerunSaved.lastRow);
     ok(/Rerun receipt: dec-001/.test(rerunSaved.diffText), 'before/after rerun diff card shown', rerunSaved.diffText);
 
-    // 6. Unconventional fork live check: Try F02 (Bo=Unsure, Cy=Exclude) -> adaptive pivot to Dee
+    // 6. Paired control vs explicit rejection on replay (preview, saved row, CSV export, and explicit reconsideration)
+    await page.click('#btn-reset');
+    await page.click('#btn-arrive-rev2'); // return from Rev 2 to Rev 1
+    // 6a. Paired control: Bo=include, Cy=exclude -> save -> rerun at Rev 2 settles exact_visits (Ada, Bo, Fay)
+    await page.click('.vbtn[data-entity="Bo"][data-choice="include"]');
+    await page.click('.vbtn[data-entity="Cy"][data-choice="exclude"]');
+    await page.fill('#reviewer-name', 'paired-control');
+    await page.click('#btn-save-decision');
+    await page.click('#decisions-tbody tr:last-child button');
+    const ctrlReplay = await page.evaluate(() => ({
+      res: window.DEF_ASKS.resolve(),
+      banner: document.getElementById('rerun-banner').textContent,
+    }));
+    ok(ctrlReplay.res.status === 'settled' && ctrlReplay.res.chosen_rule_id === 'exact_visits' && ctrlReplay.res.contact_list.join('|') === 'Ada|Bo|Fay', 'paired control rerun settles exact_visits (Ada|Bo|Fay)', ctrlReplay);
+
+    // 6b. Explicit rejection: same answers (Bo=include, Cy=exclude) + None of these fit -> save -> rerun at Rev 2 holds settlement
+    await page.click('#btn-reset');
+    await page.click('#btn-arrive-rev2'); // return to Rev 1
+    await page.click('.vbtn[data-entity="Bo"][data-choice="include"]');
+    await page.click('.vbtn[data-entity="Cy"][data-choice="exclude"]');
+    await page.click('#btn-none-fit');
+    await page.fill('#reviewer-name', 'paired-rejection');
+    await page.click('#btn-save-decision');
+    await page.click('#decisions-tbody tr:last-child button');
+    const rejPreview = await page.evaluate(() => ({
+      res: window.DEF_ASKS.resolve(),
+      banner: document.getElementById('rerun-banner').textContent,
+      statText: document.getElementById('stat-strip').textContent,
+    }));
+    ok(rejPreview.res.status === 'none_fit' && rejPreview.res.chosen_rule_id === '' && rejPreview.res.contact_list.length === 0, 'explicit rejection rerun holds settlement and keeps contact list pending', rejPreview);
+    ok(/Explicit rejection/.test(rejPreview.banner) && /Automatic settlement is held/.test(rejPreview.banner) && !/Rerun settled/.test(rejPreview.banner), 'rerun banner states explicit rejection is preserved and settlement is held', rejPreview.banner);
+    await page.click('#btn-save-decision');
+    const rejSaved = await page.evaluate(() => {
+      const decs = window.DEF_ASKS.state.decisions;
+      const lines = window.DEF_ASKS.csv().trim().split('\n');
+      return {prior: decs[decs.length - 2], rerun: decs[decs.length - 1], csvTail: lines.slice(-2)};
+    });
+    ok(rejSaved.rerun.supersedes === rejSaved.prior.decision_id && rejSaved.rerun.status === 'none_fit' && rejSaved.rerun.chosen_rule_id === '' && rejSaved.rerun.contact_list === '' && rejSaved.rerun.none_fit_reason === 'explicit_rejection' && rejSaved.rerun.rejected_rules.includes('exact_visits'), 'saved rerun row and CSV preserve explicit rejection and pending contacts', rejSaved);
+    ok(rejSaved.csvTail[1].includes(',none_fit,,,explicit_rejection,') && !rejSaved.csvTail[1].includes('Ada|Bo|Fay'), 'exported CSV row records none_fit + explicit_rejection without Ada|Bo|Fay', rejSaved.csvTail);
+
+    // 6c. Explicit reconsideration reinstates exact_visits cleanly
+    await page.click(`#decisions-tbody tr:nth-last-child(2) button`); // rerun the Rev 1 rejected row again
+    await page.click('.btn-reconsider-rule[data-rule-id="exact_visits"]');
+    const afterReconsider = await page.evaluate(() => window.DEF_ASKS.resolve());
+    ok(afterReconsider.status === 'settled' && afterReconsider.chosen_rule_id === 'exact_visits' && afterReconsider.contact_list.join('|') === 'Ada|Bo|Fay', 'explicitly reconsidering exact_visits reinstates it cleanly', afterReconsider);
+
+    // 6d. Explicit rejection when a NEW Rev 2 candidate matches (Bo=exclude, Cy=exclude + None of these fit -> exact_consecutive_days shown pending review)
+    await page.click('#btn-reset');
+    await page.click('#btn-arrive-rev2'); // return to Rev 1
+    await page.click('.vbtn[data-entity="Bo"][data-choice="exclude"]');
+    await page.click('.vbtn[data-entity="Cy"][data-choice="exclude"]');
+    await page.click('#btn-none-fit');
+    await page.click('#btn-save-decision');
+    await page.click('#decisions-tbody tr:last-child button');
+    const newCandPreview = await page.evaluate(() => ({
+      res: window.DEF_ASKS.resolve(),
+      banner: document.getElementById('rerun-banner').textContent,
+      acceptBtns: document.querySelectorAll('.btn-accept-rule[data-rule-id="exact_consecutive_days"]').length,
+    }));
+    ok(newCandPreview.res.status === 'reopened' && newCandPreview.res.chosen_rule_id === '' && newCandPreview.res.contact_list.length === 0 && newCandPreview.res.compatible_rules.join(',') === 'exact_consecutive_days' && newCandPreview.acceptBtns === 1, 'new Rev 2 candidate after rejection opens pending review without auto-settling', newCandPreview);
+    await page.click('.btn-accept-rule[data-rule-id="exact_consecutive_days"]');
+    const newCandAccepted = await page.evaluate(() => window.DEF_ASKS.resolve());
+    ok(newCandAccepted.status === 'settled' && newCandAccepted.chosen_rule_id === 'exact_consecutive_days' && newCandAccepted.rejected_rules.includes('exact_days'), 'accepting new candidate settles exact_consecutive_days while keeping Rev 1 rules rejected', newCandAccepted);
+
+    // 6e. Legacy none_fit row with ambiguous provenance (no none_fit_reason / rejected_rules) asks for review
+    await page.evaluate(() => {
+      window.DEF_ASKS.state.decisions.push({
+        decision_id: 'dec-legacy',
+        at: '2026-12-12T23:59:00Z',
+        by: 'legacy',
+        ask_id: 'came-twice-may',
+        revision: '1',
+        supersedes: '',
+        answers_json: JSON.stringify({Bo: 'include', Cy: 'exclude'}),
+        status: 'none_fit',
+        chosen_rule_id: '',
+        compatible_rules: '',
+        none_fit_reason: '',
+        rejected_rules: '',
+        contact_list: '',
+        contact_count: '',
+        holdout_case: '',
+        holdout_ok: '',
+        reopen_witness: '',
+        note: 'legacy',
+        spec_sha256: '',
+      });
+      document.getElementById('btn-reset').click();
+    });
+    await page.click('#decisions-tbody tr:last-child button');
+    const legacyPreview = await page.evaluate(() => ({
+      res: window.DEF_ASKS.resolve(),
+      banner: document.getElementById('rerun-banner').textContent,
+    }));
+    ok(legacyPreview.res.status === 'reopened' && legacyPreview.res.legacy_review_required === true && legacyPreview.res.chosen_rule_id === '' && legacyPreview.res.contact_list.length === 0 && /ambiguous provenance/.test(legacyPreview.banner), 'legacy none_fit row asks for review and holds automatic settlement', legacyPreview);
+
+    // 7. Unconventional fork live check: Try F02 (Bo=Unsure, Cy=Exclude) -> adaptive pivot to Dee
     await page.click('#btn-try-pivot');
     const pivot = await page.evaluate(() => ({
       res: window.DEF_ASKS.resolve(),

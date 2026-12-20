@@ -17,3 +17,6 @@ asks.py,"pivot_cases = [eid for eid in next_cases if eid not in primary_set] if 
 asks.py,"rerun_state = ""reopened_by_new_interpretation""","rerun_state = ""still_settled_unchanged""",hides reopened collision when new interpretation arrives
 asks.py,"if actual_sha != payload.get(""pinned_sha256""):","if False:",ignores tampered spec hash hold control
 asks.py,"if ""summary"" in payload and ""events"" not in payload:","if False:",ignores aggregate-only membership hold control
+asks.py,"if rid in rejected_set:","if False:",drops explicit rule rejection during answer resolution
+asks.py,"prior_is_legacy_ambiguous = bool(","prior_is_legacy_ambiguous = False and bool(",skips legacy none_fit ambiguous provenance review hold
+asks.py,"before_require_review = bool(prior_had_explicit_rejection and not prior_rule)","before_require_review = False",auto-settles new candidates after explicit rejection without review

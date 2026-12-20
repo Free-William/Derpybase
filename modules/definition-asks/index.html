@@ -138,7 +138,9 @@ svg.flows{width:100%;height:320px;display:block;overflow:visible}
 .rule-plain{margin:0 0 6px;font-size:13px;color:var(--mute)}
 .rule-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px}
 .rule-reason{margin:6px 0 0;font-size:12.5px;color:var(--bad);font-weight:600}
+.rule-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .callout{border-radius:11px;padding:12px 14px;margin:12px 0 0;border:1.5px solid var(--line);background:var(--panel-alt)}
+.callout-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .callout.pivot{border-color:var(--warn);background:var(--warn-soft)}
 .callout.holdout{border-color:var(--good);background:var(--good-soft)}
 .callout.rerun{border-color:var(--brand);background:var(--brand-soft)}
@@ -871,7 +873,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 <script>
 (function(){
   'use strict';
-  const DATA = {"module": "definition-asks", "asks": {"came-twice-may": {"meta": {"ask_id": "came-twice-may", "title": "Who came twice in May?", "question": "Who came twice in May?", "domain": "visits", "window_start": "2026-05-01", "window_stop_exclusive": "2026-06-01", "coverage_rule": "complete_register", "complete_register": "1", "origin": "Synthetic guest register adapted from EX-132 and Derpy_Ideas.xlsx Who counts", "source_ref": "EX-132", "base_rev": "1", "latest_rev": "2"}, "revisions": {"1": {"ask": {"ask_id": "came-twice-may", "title": "Who came twice in May?", "question": "Who came twice in May?", "domain": "visits", "window_start": "2026-05-01", "window_stop_exclusive": "2026-06-01", "coverage_rule": "complete_register", "complete_register": "1", "origin": "Synthetic guest register adapted from EX-132 and Derpy_Ideas.xlsx Who counts", "source_ref": "EX-132", "base_rev": "1", "latest_rev": "2"}, "revision": 1, "spec_sha256": "21f7d758f00243263b975c2819792e6674e5bd8e838767aad328c34af4ef5659", "preferred_rule": null, "entities": [{"ask_id": "came-twice-may", "entity_id": "Ada", "label": "Ada", "summary": "Visited May 1, May 2, and June 1 (June 1 falls outside May).", "arrived_rev": "1", "role_note": "Always included across listed readings"}, {"ask_id": "came-twice-may", "entity_id": "Bo", "label": "Bo", "summary": "Visited twice on May 1, both times on the same day.", "arrived_rev": "1", "role_note": "Splits visit-count readings from distinct-day readings"}, {"ask_id": "came-twice-may", "entity_id": "Cy", "label": "Cy", "summary": "Visited on May 1, May 2, and May 31 (three separate days).", "arrived_rev": "1", "role_note": "Splits exact-count readings from at-least readings"}, {"ask_id": "came-twice-may", "entity_id": "Dee", "label": "Dee", "summary": "Visited three times across two days: twice on May 1, once on May 2.", "arrived_rev": "1", "role_note": "Hold-out check case and adaptive fallback when Bo or Cy is Unsure"}, {"ask_id": "came-twice-may", "entity_id": "Eli", "label": "Eli", "summary": "No visits recorded in May.", "arrived_rev": "1", "role_note": "Never included across listed readings"}], "events": [{"ask_id": "came-twice-may", "entity_id": "Ada", "event_id": "0", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Ada", "event_id": "1", "event_date": "2026-05-02", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Ada", "event_id": "2", "event_date": "2026-06-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Bo", "event_id": "0", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Bo", "event_id": "1", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Cy", "event_id": "0", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Cy", "event_id": "1", "event_date": "2026-05-02", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Cy", "event_id": "2", "event_date": "2026-05-31", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Dee", "event_id": "0", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Dee", "event_id": "1", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Dee", "event_id": "2", "event_date": "2026-05-02", "layer": "register", "arrived_rev": "1"}], "rules": [{"ask_id": "came-twice-may", "rule_id": "at_least_days", "label": "At least two distinct days", "grain": "days", "comparison": "at_least", "threshold": 2, "consecutive_only": 0, "layer_filter": "register", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-132", "plain_english": "Count distinct calendar days in May 2026; include guests with 2 or more."}, {"ask_id": "came-twice-may", "rule_id": "at_least_visits", "label": "At least two visits", "grain": "visits", "comparison": "at_least", "threshold": 2, "consecutive_only": 0, "layer_filter": "register", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-132", "plain_english": "Count distinct visits in May 2026; include guests with 2 or more."}, {"ask_id": "came-twice-may", "rule_id": "exact_days", "label": "Exactly two distinct days", "grain": "days", "comparison": "exactly", "threshold": 2, "consecutive_only": 0, "layer_filter": "register", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-132", "plain_english": "Count distinct calendar days in May 2026; include guests with exactly 2."}, {"ask_id": "came-twice-may", "rule_id": "exact_visits", "label": "Exactly two visits", "grain": "visits", "comparison": "exactly", "threshold": 2, "consecutive_only": 0, "layer_filter": "register", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-132", "plain_english": "Count distinct visits in May 2026; include guests with exactly 2."}], "members": {"at_least_days": ["Ada", "Cy", "Dee"], "at_least_visits": ["Ada", "Bo", "Cy", "Dee"], "exact_days": ["Ada", "Dee"], "exact_visits": ["Ada", "Bo"]}, "partition": {"always_in": ["Ada"], "never_in": ["Eli"], "depends": ["Bo", "Cy", "Dee"]}, "minimal_panels": [["Bo", "Cy"]], "primary_panel": ["Bo", "Cy"], "holdout_cases": ["Dee"], "equal_total_swaps": [{"rule_a": "exact_days", "rule_b": "exact_visits", "count": 2, "only_a": ["Dee"], "only_b": ["Bo"], "shared": ["Ada"]}]}, "2": {"ask": {"ask_id": "came-twice-may", "title": "Who came twice in May?", "question": "Who came twice in May?", "domain": "visits", "window_start": "2026-05-01", "window_stop_exclusive": "2026-06-01", "coverage_rule": "complete_register", "complete_register": "1", "origin": "Synthetic guest register adapted from EX-132 and Derpy_Ideas.xlsx Who counts", "source_ref": "EX-132", "base_rev": "1", "latest_rev": "2"}, "revision": 2, "spec_sha256": "5e69b20edfd7006b6ca1a563fc3d84ba6a05d53a04a2328d60dfdba56fb4c8ad", "preferred_rule": null, "entities": [{"ask_id": "came-twice-may", "entity_id": "Ada", "label": "Ada", "summary": "Visited May 1, May 2, and June 1 (June 1 falls outside May).", "arrived_rev": "1", "role_note": "Always included across listed readings"}, {"ask_id": "came-twice-may", "entity_id": "Bo", "label": "Bo", "summary": "Visited twice on May 1, both times on the same day.", "arrived_rev": "1", "role_note": "Splits visit-count readings from distinct-day readings"}, {"ask_id": "came-twice-may", "entity_id": "Cy", "label": "Cy", "summary": "Visited on May 1, May 2, and May 31 (three separate days).", "arrived_rev": "1", "role_note": "Splits exact-count readings from at-least readings"}, {"ask_id": "came-twice-may", "entity_id": "Dee", "label": "Dee", "summary": "Visited three times across two days: twice on May 1, once on May 2.", "arrived_rev": "1", "role_note": "Hold-out check case and adaptive fallback when Bo or Cy is Unsure"}, {"ask_id": "came-twice-may", "entity_id": "Eli", "label": "Eli", "summary": "No visits recorded in May.", "arrived_rev": "1", "role_note": "Never included across listed readings"}, {"ask_id": "came-twice-may", "entity_id": "Fay", "label": "Fay", "summary": "Visited on May 1 and May 3 (two distinct days with a gap on May 2).", "arrived_rev": "2", "role_note": "Separates distinct days from consecutive days when Rev 2 arrives"}], "events": [{"ask_id": "came-twice-may", "entity_id": "Ada", "event_id": "0", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Ada", "event_id": "1", "event_date": "2026-05-02", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Ada", "event_id": "2", "event_date": "2026-06-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Bo", "event_id": "0", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Bo", "event_id": "1", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Cy", "event_id": "0", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Cy", "event_id": "1", "event_date": "2026-05-02", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Cy", "event_id": "2", "event_date": "2026-05-31", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Dee", "event_id": "0", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Dee", "event_id": "1", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Dee", "event_id": "2", "event_date": "2026-05-02", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Fay", "event_id": "0", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "2"}, {"ask_id": "came-twice-may", "entity_id": "Fay", "event_id": "1", "event_date": "2026-05-03", "layer": "register", "arrived_rev": "2"}], "rules": [{"ask_id": "came-twice-may", "rule_id": "at_least_days", "label": "At least two distinct days", "grain": "days", "comparison": "at_least", "threshold": 2, "consecutive_only": 0, "layer_filter": "register", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-132", "plain_english": "Count distinct calendar days in May 2026; include guests with 2 or more."}, {"ask_id": "came-twice-may", "rule_id": "at_least_visits", "label": "At least two visits", "grain": "visits", "comparison": "at_least", "threshold": 2, "consecutive_only": 0, "layer_filter": "register", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-132", "plain_english": "Count distinct visits in May 2026; include guests with 2 or more."}, {"ask_id": "came-twice-may", "rule_id": "exact_consecutive_days", "label": "Exactly two consecutive days", "grain": "days", "comparison": "exactly", "threshold": 2, "consecutive_only": 1, "layer_filter": "register", "exclude_weekends": 0, "arrived_rev": 2, "origin": "Who counts row 12", "plain_english": "Count distinct calendar days in May 2026; include guests with exactly 2 back-to-back days."}, {"ask_id": "came-twice-may", "rule_id": "exact_days", "label": "Exactly two distinct days", "grain": "days", "comparison": "exactly", "threshold": 2, "consecutive_only": 0, "layer_filter": "register", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-132", "plain_english": "Count distinct calendar days in May 2026; include guests with exactly 2."}, {"ask_id": "came-twice-may", "rule_id": "exact_visits", "label": "Exactly two visits", "grain": "visits", "comparison": "exactly", "threshold": 2, "consecutive_only": 0, "layer_filter": "register", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-132", "plain_english": "Count distinct visits in May 2026; include guests with exactly 2."}], "members": {"at_least_days": ["Ada", "Cy", "Dee", "Fay"], "at_least_visits": ["Ada", "Bo", "Cy", "Dee", "Fay"], "exact_consecutive_days": ["Ada", "Dee"], "exact_days": ["Ada", "Dee", "Fay"], "exact_visits": ["Ada", "Bo", "Fay"]}, "partition": {"always_in": ["Ada"], "never_in": ["Eli"], "depends": ["Bo", "Cy", "Dee", "Fay"]}, "minimal_panels": [["Bo", "Cy", "Fay"]], "primary_panel": ["Bo", "Cy", "Fay"], "holdout_cases": ["Dee"], "equal_total_swaps": [{"rule_a": "exact_days", "rule_b": "exact_visits", "count": 3, "only_a": ["Dee"], "only_b": ["Bo"], "shared": ["Ada", "Fay"]}]}}}, "plan-gold-renewals": {"meta": {"ask_id": "plan-gold-renewals", "title": "Which Plan Gold policies are renewing?", "question": "Both reports show 3 renewing Plan Gold policies. Which policies belong on the contact list?", "domain": "cohorts", "window_start": "2026-05-01", "window_stop_exclusive": "2026-06-01", "coverage_rule": "complete_register", "complete_register": "1", "origin": "Synthetic cohort swap transfer test adapted from EX-133 W03/E03", "source_ref": "EX-133", "base_rev": "1", "latest_rev": "2"}, "revisions": {"1": {"ask": {"ask_id": "plan-gold-renewals", "title": "Which Plan Gold policies are renewing?", "question": "Both reports show 3 renewing Plan Gold policies. Which policies belong on the contact list?", "domain": "cohorts", "window_start": "2026-05-01", "window_stop_exclusive": "2026-06-01", "coverage_rule": "complete_register", "complete_register": "1", "origin": "Synthetic cohort swap transfer test adapted from EX-133 W03/E03", "source_ref": "EX-133", "base_rev": "1", "latest_rev": "2"}, "revision": 1, "spec_sha256": "ca84799f186be6ac715712f48789f2089a76657c2d82b0d9c83fd40f26fdf84b", "preferred_rule": null, "entities": [{"ask_id": "plan-gold-renewals", "entity_id": "p03", "label": "Policy p03", "summary": "Marked renewing in both Published and Revised layers.", "arrived_rev": "1", "role_note": "Always included across layers"}, {"ask_id": "plan-gold-renewals", "entity_id": "p10", "label": "Policy p10", "summary": "Marked renewing in both Published and Revised layers.", "arrived_rev": "1", "role_note": "Always included across layers"}, {"ask_id": "plan-gold-renewals", "entity_id": "p18", "label": "Policy p18", "summary": "Marked renewing in Published only (dropped in Revised).", "arrived_rev": "1", "role_note": "Separates Published vs Revised despite equal count of 3"}, {"ask_id": "plan-gold-renewals", "entity_id": "p40", "label": "Policy p40", "summary": "Marked renewing in Revised only (added after revision).", "arrived_rev": "1", "role_note": "Separates Published vs Revised despite equal count of 3"}, {"ask_id": "plan-gold-renewals", "entity_id": "p55", "label": "Policy p55", "summary": "Not renewing in either Published or Revised.", "arrived_rev": "1", "role_note": "Never included across layers"}], "events": [{"ask_id": "plan-gold-renewals", "entity_id": "p03", "event_id": "pub-1", "event_date": "2026-05-10", "layer": "published", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p03", "event_id": "rev-1", "event_date": "2026-05-10", "layer": "revised", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p10", "event_id": "pub-1", "event_date": "2026-05-12", "layer": "published", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p10", "event_id": "rev-1", "event_date": "2026-05-12", "layer": "revised", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p18", "event_id": "pub-1", "event_date": "2026-05-14", "layer": "published", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p40", "event_id": "rev-1", "event_date": "2026-05-15", "layer": "revised", "arrived_rev": "1"}], "rules": [{"ask_id": "plan-gold-renewals", "rule_id": "published_layer", "label": "Published cohort", "grain": "visits", "comparison": "at_least", "threshold": 1, "consecutive_only": 0, "layer_filter": "published", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-133", "plain_english": "Include policies marked renewing in the Published layer."}, {"ask_id": "plan-gold-renewals", "rule_id": "revised_layer", "label": "Revised cohort", "grain": "visits", "comparison": "at_least", "threshold": 1, "consecutive_only": 0, "layer_filter": "revised", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-133", "plain_english": "Include policies marked renewing in the Revised layer."}], "members": {"published_layer": ["p03", "p10", "p18"], "revised_layer": ["p03", "p10", "p40"]}, "partition": {"always_in": ["p03", "p10"], "never_in": ["p55"], "depends": ["p18", "p40"]}, "minimal_panels": [["p18"], ["p40"]], "primary_panel": ["p18"], "holdout_cases": ["p40"], "equal_total_swaps": [{"rule_a": "published_layer", "rule_b": "revised_layer", "count": 3, "only_a": ["p18"], "only_b": ["p40"], "shared": ["p03", "p10"]}]}, "2": {"ask": {"ask_id": "plan-gold-renewals", "title": "Which Plan Gold policies are renewing?", "question": "Both reports show 3 renewing Plan Gold policies. Which policies belong on the contact list?", "domain": "cohorts", "window_start": "2026-05-01", "window_stop_exclusive": "2026-06-01", "coverage_rule": "complete_register", "complete_register": "1", "origin": "Synthetic cohort swap transfer test adapted from EX-133 W03/E03", "source_ref": "EX-133", "base_rev": "1", "latest_rev": "2"}, "revision": 2, "spec_sha256": "1b6b9acbe2a41e328462046d84f256cf200c736fe87f3245ba266c57e1f2f398", "preferred_rule": null, "entities": [{"ask_id": "plan-gold-renewals", "entity_id": "p03", "label": "Policy p03", "summary": "Marked renewing in both Published and Revised layers.", "arrived_rev": "1", "role_note": "Always included across layers"}, {"ask_id": "plan-gold-renewals", "entity_id": "p10", "label": "Policy p10", "summary": "Marked renewing in both Published and Revised layers.", "arrived_rev": "1", "role_note": "Always included across layers"}, {"ask_id": "plan-gold-renewals", "entity_id": "p18", "label": "Policy p18", "summary": "Marked renewing in Published only (dropped in Revised).", "arrived_rev": "1", "role_note": "Separates Published vs Revised despite equal count of 3"}, {"ask_id": "plan-gold-renewals", "entity_id": "p40", "label": "Policy p40", "summary": "Marked renewing in Revised only (added after revision).", "arrived_rev": "1", "role_note": "Separates Published vs Revised despite equal count of 3"}, {"ask_id": "plan-gold-renewals", "entity_id": "p55", "label": "Policy p55", "summary": "Not renewing in either Published or Revised.", "arrived_rev": "1", "role_note": "Never included across layers"}, {"ask_id": "plan-gold-renewals", "entity_id": "p62", "label": "Policy p62", "summary": "Marked renewing in the late-May Grace layer only.", "arrived_rev": "2", "role_note": "Separates Revised from Revised + Grace when Rev 2 arrives"}], "events": [{"ask_id": "plan-gold-renewals", "entity_id": "p03", "event_id": "pub-1", "event_date": "2026-05-10", "layer": "published", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p03", "event_id": "rev-1", "event_date": "2026-05-10", "layer": "revised", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p10", "event_id": "pub-1", "event_date": "2026-05-12", "layer": "published", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p10", "event_id": "rev-1", "event_date": "2026-05-12", "layer": "revised", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p18", "event_id": "pub-1", "event_date": "2026-05-14", "layer": "published", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p40", "event_id": "rev-1", "event_date": "2026-05-15", "layer": "revised", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p03", "event_id": "grc-1", "event_date": "2026-05-10", "layer": "grace", "arrived_rev": "2"}, {"ask_id": "plan-gold-renewals", "entity_id": "p10", "event_id": "grc-1", "event_date": "2026-05-12", "layer": "grace", "arrived_rev": "2"}, {"ask_id": "plan-gold-renewals", "entity_id": "p40", "event_id": "grc-1", "event_date": "2026-05-15", "layer": "grace", "arrived_rev": "2"}, {"ask_id": "plan-gold-renewals", "entity_id": "p62", "event_id": "grc-1", "event_date": "2026-05-28", "layer": "grace", "arrived_rev": "2"}], "rules": [{"ask_id": "plan-gold-renewals", "rule_id": "published_layer", "label": "Published cohort", "grain": "visits", "comparison": "at_least", "threshold": 1, "consecutive_only": 0, "layer_filter": "published", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-133", "plain_english": "Include policies marked renewing in the Published layer."}, {"ask_id": "plan-gold-renewals", "rule_id": "revised_layer", "label": "Revised cohort", "grain": "visits", "comparison": "at_least", "threshold": 1, "consecutive_only": 0, "layer_filter": "revised", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-133", "plain_english": "Include policies marked renewing in the Revised layer."}, {"ask_id": "plan-gold-renewals", "rule_id": "revised_with_grace", "label": "Revised + Grace cohort", "grain": "visits", "comparison": "at_least", "threshold": 1, "consecutive_only": 0, "layer_filter": "grace", "exclude_weekends": 0, "arrived_rev": 2, "origin": "EX-133 rerun", "plain_english": "Include policies marked renewing in Revised plus the late-May Grace window."}], "members": {"published_layer": ["p03", "p10", "p18"], "revised_layer": ["p03", "p10", "p40"], "revised_with_grace": ["p03", "p10", "p40", "p62"]}, "partition": {"always_in": ["p03", "p10"], "never_in": ["p55"], "depends": ["p18", "p40", "p62"]}, "minimal_panels": [["p18", "p62"], ["p40", "p62"]], "primary_panel": ["p18", "p62"], "holdout_cases": ["p40"], "equal_total_swaps": [{"rule_a": "published_layer", "rule_b": "revised_layer", "count": 3, "only_a": ["p18"], "only_b": ["p40"], "shared": ["p03", "p10"]}]}}}}, "decisions": [{"decision_id": "dec-001", "at": "2026-12-12T23:40:00Z", "by": "demo-reviewer", "ask_id": "came-twice-may", "revision": "1", "supersedes": "", "answers_json": "{\"Bo\":\"exclude\",\"Cy\":\"exclude\"}", "status": "settled", "chosen_rule_id": "exact_days", "compatible_rules": "exact_days", "contact_list": "Ada|Dee", "contact_count": "2", "holdout_case": "Dee", "holdout_ok": "match", "reopen_witness": "", "note": "Round 1 neutral review: same-day visits excluded, 3-day visitor excluded; Dee confirmed.", "spec_sha256": "21f7d758f00243263b975c2819792e6674e5bd8e838767aad328c34af4ef5659"}, {"decision_id": "dec-002", "at": "2026-12-12T23:45:00Z", "by": "demo-reviewer", "ask_id": "came-twice-may", "revision": "2", "supersedes": "dec-001", "answers_json": "{\"Bo\":\"exclude\",\"Cy\":\"exclude\",\"Fay\":\"exclude\"}", "status": "settled", "chosen_rule_id": "exact_consecutive_days", "compatible_rules": "exact_consecutive_days", "contact_list": "Ada|Dee", "contact_count": "2", "holdout_case": "", "holdout_ok": "", "reopen_witness": "Fay", "note": "Rev 2 rerun after exact_consecutive_days arrived: Bo and Cy answers preserved, Fay (May 1 & May 3) settled the split.", "spec_sha256": "5e69b20edfd7006b6ca1a563fc3d84ba6a05d53a04a2328d60dfdba56fb4c8ad"}, {"decision_id": "dec-003", "at": "2026-12-12T23:46:00Z", "by": "demo-reviewer", "ask_id": "plan-gold-renewals", "revision": "1", "supersedes": "", "answers_json": "{\"p18\":\"exclude\",\"p40\":\"include\"}", "status": "settled", "chosen_rule_id": "revised_layer", "compatible_rules": "revised_layer", "contact_list": "p03|p10|p40", "contact_count": "3", "holdout_case": "", "holdout_ok": "", "reopen_witness": "", "note": "EX-133 transfer check: both layers report count 3, reviewer inspected p18 vs p40 and picked Revised.", "spec_sha256": "ca84799f186be6ac715712f48789f2089a76657c2d82b0d9c83fd40f26fdf84b"}, {"decision_id": "dec-004", "at": "2026-12-12T23:48:00Z", "by": "demo-reviewer", "ask_id": "plan-gold-renewals", "revision": "2", "supersedes": "dec-003", "answers_json": "{\"p18\":\"exclude\",\"p40\":\"include\",\"p62\":\"include\"}", "status": "settled", "chosen_rule_id": "revised_with_grace", "compatible_rules": "revised_with_grace", "contact_list": "p03|p10|p40|p62", "contact_count": "4", "holdout_case": "", "holdout_ok": "", "reopen_witness": "p62", "note": "EX-133 Rev 2 rerun after Revised + Grace arrived: p62 settled the split (+1 contact).", "spec_sha256": "1b6b9acbe2a41e328462046d84f256cf200c736fe87f3245ba266c57e1f2f398"}], "reruns": [{"ask_id": "came-twice-may", "prior_decision_id": "dec-001", "prior_revision": 1, "target_revision": 2, "prior_rule": "exact_days", "prior_contacts": ["Ada", "Dee"], "prior_answers": {"Bo": "exclude", "Cy": "exclude"}, "rerun_state": "reopened_by_new_interpretation", "reopen_witness": "Fay", "synthetic_witness": null, "replay_before_new_answer": {"status": "open", "chosen_rule_id": "", "compatible_rules": ["exact_consecutive_days", "exact_days"], "eliminated": {"at_least_days": ["includes Cy"], "at_least_visits": ["includes Bo", "includes Cy"], "exact_visits": ["includes Bo"]}, "certain_in": ["Ada", "Dee"], "certain_out": ["Bo", "Cy", "Eli"], "still_depends": ["Fay"], "next_separating_cases": ["Fay"], "panel_unsure": [], "pivot_cases": [], "blocked_on_unsure": false, "holdout_predictions": {}, "contact_list": [], "contact_count": null}, "merged_answers": {"Bo": "exclude", "Cy": "exclude"}, "replay_after_new_answer": {"status": "open", "chosen_rule_id": "", "compatible_rules": ["exact_consecutive_days", "exact_days"], "eliminated": {"at_least_days": ["includes Cy"], "at_least_visits": ["includes Bo", "includes Cy"], "exact_visits": ["includes Bo"]}, "certain_in": ["Ada", "Dee"], "certain_out": ["Bo", "Cy", "Eli"], "still_depends": ["Fay"], "next_separating_cases": ["Fay"], "panel_unsure": [], "pivot_cases": [], "blocked_on_unsure": false, "holdout_predictions": {}, "contact_list": [], "contact_count": null}, "diff": {"added": [], "removed": [], "unchanged": [], "count_before": 2, "count_after": null, "equal_total_swap": false}, "spec_sha256": "5e69b20edfd7006b6ca1a563fc3d84ba6a05d53a04a2328d60dfdba56fb4c8ad"}, {"ask_id": "plan-gold-renewals", "prior_decision_id": "dec-003", "prior_revision": 1, "target_revision": 2, "prior_rule": "revised_layer", "prior_contacts": ["p03", "p10", "p40"], "prior_answers": {"p18": "exclude", "p40": "include"}, "rerun_state": "reopened_by_new_interpretation", "reopen_witness": "p62", "synthetic_witness": null, "replay_before_new_answer": {"status": "open", "chosen_rule_id": "", "compatible_rules": ["revised_layer", "revised_with_grace"], "eliminated": {"published_layer": ["includes p18", "excludes p40"]}, "certain_in": ["p03", "p10", "p40"], "certain_out": ["p18", "p55"], "still_depends": ["p62"], "next_separating_cases": ["p62"], "panel_unsure": [], "pivot_cases": [], "blocked_on_unsure": false, "holdout_predictions": {}, "contact_list": [], "contact_count": null}, "merged_answers": {"p18": "exclude", "p40": "include"}, "replay_after_new_answer": {"status": "open", "chosen_rule_id": "", "compatible_rules": ["revised_layer", "revised_with_grace"], "eliminated": {"published_layer": ["includes p18", "excludes p40"]}, "certain_in": ["p03", "p10", "p40"], "certain_out": ["p18", "p55"], "still_depends": ["p62"], "next_separating_cases": ["p62"], "panel_unsure": [], "pivot_cases": [], "blocked_on_unsure": false, "holdout_predictions": {}, "contact_list": [], "contact_count": null}, "diff": {"added": [], "removed": [], "unchanged": [], "count_before": 3, "count_after": null, "equal_total_swap": false}, "spec_sha256": "1b6b9acbe2a41e328462046d84f256cf200c736fe87f3245ba266c57e1f2f398"}], "holds": [{"hold_id": "H1", "ask_id": "came-twice-may", "kind": "bad_date", "expected": "bad_date", "got": "bad_date", "passed": true, "message": "came-twice-may/Ada/bad1: invalid ISO date '2026-05-99'"}, {"hold_id": "H2", "ask_id": "came-twice-may", "kind": "duplicate_key", "expected": "duplicate_event_key", "got": "duplicate_event_key", "passed": true, "message": "duplicate or empty key ('Ada', '0')"}, {"hold_id": "H3", "ask_id": "came-twice-may", "kind": "unknown_coverage", "expected": "coverage_unknown", "got": "coverage_unknown", "passed": true, "message": "came-twice-may: complete register required"}, {"hold_id": "H4", "ask_id": "came-twice-may", "kind": "unknown_entity", "expected": "unknown_entity", "got": "unknown_entity", "passed": true, "message": "event references unlisted entity 'Zoe'"}, {"hold_id": "H5", "ask_id": "came-twice-may", "kind": "changed_spec", "expected": "spec_hash_mismatch", "got": "spec_hash_mismatch", "passed": true, "message": "expected 0000000000000000000000000000000000000000000000000000000000000000, got 21f7d758f00243263b975c2819792e6674e5bd8e838767aad328c34af4ef5659"}, {"hold_id": "H6", "ask_id": "plan-gold-renewals", "kind": "aggregate_only", "expected": "aggregate_only_cannot_prove_membership", "got": "aggregate_only_cannot_prove_membership", "passed": true, "message": "aggregate summary {'gold': 3} erases member identities"}], "fork_trials": [{"trial_id": "F01", "ask_id": "came-twice-may", "revision": "1", "scenario": "rev1: Bo=unsure, Cy=include", "answers_json": "{\"Bo\":\"unsure\",\"Cy\":\"include\"}", "static_panel_status": "open", "static_remaining": "2", "adaptive_status": "open", "adaptive_remaining": "2", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F02", "ask_id": "came-twice-may", "revision": "1", "scenario": "rev1: Bo=unsure, Cy=exclude", "answers_json": "{\"Bo\":\"unsure\",\"Cy\":\"exclude\"}", "static_panel_status": "open", "static_remaining": "2", "adaptive_status": "settled", "adaptive_remaining": "1", "adaptive_pivot_case": "Dee", "resolved_by_pivot": "1"}, {"trial_id": "F03", "ask_id": "came-twice-may", "revision": "1", "scenario": "rev1: Cy=unsure, Bo=include", "answers_json": "{\"Bo\":\"include\",\"Cy\":\"unsure\"}", "static_panel_status": "open", "static_remaining": "2", "adaptive_status": "settled", "adaptive_remaining": "1", "adaptive_pivot_case": "Dee", "resolved_by_pivot": "1"}, {"trial_id": "F04", "ask_id": "came-twice-may", "revision": "1", "scenario": "rev1: Cy=unsure, Bo=exclude", "answers_json": "{\"Bo\":\"exclude\",\"Cy\":\"unsure\"}", "static_panel_status": "open", "static_remaining": "2", "adaptive_status": "open", "adaptive_remaining": "2", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F05", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Bo=unsure, Cy=include, Fay=include", "answers_json": "{\"Bo\":\"unsure\",\"Cy\":\"include\",\"Fay\":\"include\"}", "static_panel_status": "open", "static_remaining": "2", "adaptive_status": "open", "adaptive_remaining": "2", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F06", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Bo=unsure, Cy=include, Fay=exclude", "answers_json": "{\"Bo\":\"unsure\",\"Cy\":\"include\",\"Fay\":\"exclude\"}", "static_panel_status": "none_fit", "static_remaining": "0", "adaptive_status": "none_fit", "adaptive_remaining": "0", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F07", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Bo=unsure, Cy=exclude, Fay=include", "answers_json": "{\"Bo\":\"unsure\",\"Cy\":\"exclude\",\"Fay\":\"include\"}", "static_panel_status": "open", "static_remaining": "2", "adaptive_status": "settled", "adaptive_remaining": "1", "adaptive_pivot_case": "Dee", "resolved_by_pivot": "1"}, {"trial_id": "F08", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Bo=unsure, Cy=exclude, Fay=exclude", "answers_json": "{\"Bo\":\"unsure\",\"Cy\":\"exclude\",\"Fay\":\"exclude\"}", "static_panel_status": "settled", "static_remaining": "1", "adaptive_status": "settled", "adaptive_remaining": "1", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F09", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Cy=unsure, Bo=include, Fay=include", "answers_json": "{\"Bo\":\"include\",\"Cy\":\"unsure\",\"Fay\":\"include\"}", "static_panel_status": "open", "static_remaining": "2", "adaptive_status": "settled", "adaptive_remaining": "1", "adaptive_pivot_case": "Dee", "resolved_by_pivot": "1"}, {"trial_id": "F10", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Cy=unsure, Bo=include, Fay=exclude", "answers_json": "{\"Bo\":\"include\",\"Cy\":\"unsure\",\"Fay\":\"exclude\"}", "static_panel_status": "none_fit", "static_remaining": "0", "adaptive_status": "none_fit", "adaptive_remaining": "0", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F11", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Cy=unsure, Bo=exclude, Fay=include", "answers_json": "{\"Bo\":\"exclude\",\"Cy\":\"unsure\",\"Fay\":\"include\"}", "static_panel_status": "open", "static_remaining": "2", "adaptive_status": "open", "adaptive_remaining": "2", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F12", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Cy=unsure, Bo=exclude, Fay=exclude", "answers_json": "{\"Bo\":\"exclude\",\"Cy\":\"unsure\",\"Fay\":\"exclude\"}", "static_panel_status": "settled", "static_remaining": "1", "adaptive_status": "settled", "adaptive_remaining": "1", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F13", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Fay=unsure, Bo=include, Cy=include", "answers_json": "{\"Bo\":\"include\",\"Cy\":\"include\",\"Fay\":\"unsure\"}", "static_panel_status": "settled", "static_remaining": "1", "adaptive_status": "settled", "adaptive_remaining": "1", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F14", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Fay=unsure, Bo=include, Cy=exclude", "answers_json": "{\"Bo\":\"include\",\"Cy\":\"exclude\",\"Fay\":\"unsure\"}", "static_panel_status": "settled", "static_remaining": "1", "adaptive_status": "settled", "adaptive_remaining": "1", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F15", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Fay=unsure, Bo=exclude, Cy=include", "answers_json": "{\"Bo\":\"exclude\",\"Cy\":\"include\",\"Fay\":\"unsure\"}", "static_panel_status": "settled", "static_remaining": "1", "adaptive_status": "settled", "adaptive_remaining": "1", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F16", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Fay=unsure, Bo=exclude, Cy=exclude", "answers_json": "{\"Bo\":\"exclude\",\"Cy\":\"exclude\",\"Fay\":\"unsure\"}", "static_panel_status": "open", "static_remaining": "2", "adaptive_status": "open", "adaptive_remaining": "2", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}], "cross_check_126": {"histories": 126, "rule_pairs_separated": 6}};
+  const DATA = {"module": "definition-asks", "asks": {"came-twice-may": {"meta": {"ask_id": "came-twice-may", "title": "Who came twice in May?", "question": "Who came twice in May?", "domain": "visits", "window_start": "2026-05-01", "window_stop_exclusive": "2026-06-01", "coverage_rule": "complete_register", "complete_register": "1", "origin": "Synthetic guest register adapted from EX-132 and Derpy_Ideas.xlsx Who counts", "source_ref": "EX-132", "base_rev": "1", "latest_rev": "2"}, "revisions": {"1": {"ask": {"ask_id": "came-twice-may", "title": "Who came twice in May?", "question": "Who came twice in May?", "domain": "visits", "window_start": "2026-05-01", "window_stop_exclusive": "2026-06-01", "coverage_rule": "complete_register", "complete_register": "1", "origin": "Synthetic guest register adapted from EX-132 and Derpy_Ideas.xlsx Who counts", "source_ref": "EX-132", "base_rev": "1", "latest_rev": "2"}, "revision": 1, "spec_sha256": "21f7d758f00243263b975c2819792e6674e5bd8e838767aad328c34af4ef5659", "preferred_rule": null, "entities": [{"ask_id": "came-twice-may", "entity_id": "Ada", "label": "Ada", "summary": "Visited May 1, May 2, and June 1 (June 1 falls outside May).", "arrived_rev": "1", "role_note": "Always included across listed readings"}, {"ask_id": "came-twice-may", "entity_id": "Bo", "label": "Bo", "summary": "Visited twice on May 1, both times on the same day.", "arrived_rev": "1", "role_note": "Splits visit-count readings from distinct-day readings"}, {"ask_id": "came-twice-may", "entity_id": "Cy", "label": "Cy", "summary": "Visited on May 1, May 2, and May 31 (three separate days).", "arrived_rev": "1", "role_note": "Splits exact-count readings from at-least readings"}, {"ask_id": "came-twice-may", "entity_id": "Dee", "label": "Dee", "summary": "Visited three times across two days: twice on May 1, once on May 2.", "arrived_rev": "1", "role_note": "Hold-out check case and adaptive fallback when Bo or Cy is Unsure"}, {"ask_id": "came-twice-may", "entity_id": "Eli", "label": "Eli", "summary": "No visits recorded in May.", "arrived_rev": "1", "role_note": "Never included across listed readings"}], "events": [{"ask_id": "came-twice-may", "entity_id": "Ada", "event_id": "0", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Ada", "event_id": "1", "event_date": "2026-05-02", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Ada", "event_id": "2", "event_date": "2026-06-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Bo", "event_id": "0", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Bo", "event_id": "1", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Cy", "event_id": "0", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Cy", "event_id": "1", "event_date": "2026-05-02", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Cy", "event_id": "2", "event_date": "2026-05-31", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Dee", "event_id": "0", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Dee", "event_id": "1", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Dee", "event_id": "2", "event_date": "2026-05-02", "layer": "register", "arrived_rev": "1"}], "rules": [{"ask_id": "came-twice-may", "rule_id": "at_least_days", "label": "At least two distinct days", "grain": "days", "comparison": "at_least", "threshold": 2, "consecutive_only": 0, "layer_filter": "register", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-132", "plain_english": "Count distinct calendar days in May 2026; include guests with 2 or more."}, {"ask_id": "came-twice-may", "rule_id": "at_least_visits", "label": "At least two visits", "grain": "visits", "comparison": "at_least", "threshold": 2, "consecutive_only": 0, "layer_filter": "register", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-132", "plain_english": "Count distinct visits in May 2026; include guests with 2 or more."}, {"ask_id": "came-twice-may", "rule_id": "exact_days", "label": "Exactly two distinct days", "grain": "days", "comparison": "exactly", "threshold": 2, "consecutive_only": 0, "layer_filter": "register", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-132", "plain_english": "Count distinct calendar days in May 2026; include guests with exactly 2."}, {"ask_id": "came-twice-may", "rule_id": "exact_visits", "label": "Exactly two visits", "grain": "visits", "comparison": "exactly", "threshold": 2, "consecutive_only": 0, "layer_filter": "register", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-132", "plain_english": "Count distinct visits in May 2026; include guests with exactly 2."}], "members": {"at_least_days": ["Ada", "Cy", "Dee"], "at_least_visits": ["Ada", "Bo", "Cy", "Dee"], "exact_days": ["Ada", "Dee"], "exact_visits": ["Ada", "Bo"]}, "partition": {"always_in": ["Ada"], "never_in": ["Eli"], "depends": ["Bo", "Cy", "Dee"]}, "minimal_panels": [["Bo", "Cy"]], "primary_panel": ["Bo", "Cy"], "holdout_cases": ["Dee"], "equal_total_swaps": [{"rule_a": "exact_days", "rule_b": "exact_visits", "count": 2, "only_a": ["Dee"], "only_b": ["Bo"], "shared": ["Ada"]}]}, "2": {"ask": {"ask_id": "came-twice-may", "title": "Who came twice in May?", "question": "Who came twice in May?", "domain": "visits", "window_start": "2026-05-01", "window_stop_exclusive": "2026-06-01", "coverage_rule": "complete_register", "complete_register": "1", "origin": "Synthetic guest register adapted from EX-132 and Derpy_Ideas.xlsx Who counts", "source_ref": "EX-132", "base_rev": "1", "latest_rev": "2"}, "revision": 2, "spec_sha256": "5e69b20edfd7006b6ca1a563fc3d84ba6a05d53a04a2328d60dfdba56fb4c8ad", "preferred_rule": null, "entities": [{"ask_id": "came-twice-may", "entity_id": "Ada", "label": "Ada", "summary": "Visited May 1, May 2, and June 1 (June 1 falls outside May).", "arrived_rev": "1", "role_note": "Always included across listed readings"}, {"ask_id": "came-twice-may", "entity_id": "Bo", "label": "Bo", "summary": "Visited twice on May 1, both times on the same day.", "arrived_rev": "1", "role_note": "Splits visit-count readings from distinct-day readings"}, {"ask_id": "came-twice-may", "entity_id": "Cy", "label": "Cy", "summary": "Visited on May 1, May 2, and May 31 (three separate days).", "arrived_rev": "1", "role_note": "Splits exact-count readings from at-least readings"}, {"ask_id": "came-twice-may", "entity_id": "Dee", "label": "Dee", "summary": "Visited three times across two days: twice on May 1, once on May 2.", "arrived_rev": "1", "role_note": "Hold-out check case and adaptive fallback when Bo or Cy is Unsure"}, {"ask_id": "came-twice-may", "entity_id": "Eli", "label": "Eli", "summary": "No visits recorded in May.", "arrived_rev": "1", "role_note": "Never included across listed readings"}, {"ask_id": "came-twice-may", "entity_id": "Fay", "label": "Fay", "summary": "Visited on May 1 and May 3 (two distinct days with a gap on May 2).", "arrived_rev": "2", "role_note": "Separates distinct days from consecutive days when Rev 2 arrives"}], "events": [{"ask_id": "came-twice-may", "entity_id": "Ada", "event_id": "0", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Ada", "event_id": "1", "event_date": "2026-05-02", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Ada", "event_id": "2", "event_date": "2026-06-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Bo", "event_id": "0", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Bo", "event_id": "1", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Cy", "event_id": "0", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Cy", "event_id": "1", "event_date": "2026-05-02", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Cy", "event_id": "2", "event_date": "2026-05-31", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Dee", "event_id": "0", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Dee", "event_id": "1", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Dee", "event_id": "2", "event_date": "2026-05-02", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Fay", "event_id": "0", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "2"}, {"ask_id": "came-twice-may", "entity_id": "Fay", "event_id": "1", "event_date": "2026-05-03", "layer": "register", "arrived_rev": "2"}], "rules": [{"ask_id": "came-twice-may", "rule_id": "at_least_days", "label": "At least two distinct days", "grain": "days", "comparison": "at_least", "threshold": 2, "consecutive_only": 0, "layer_filter": "register", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-132", "plain_english": "Count distinct calendar days in May 2026; include guests with 2 or more."}, {"ask_id": "came-twice-may", "rule_id": "at_least_visits", "label": "At least two visits", "grain": "visits", "comparison": "at_least", "threshold": 2, "consecutive_only": 0, "layer_filter": "register", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-132", "plain_english": "Count distinct visits in May 2026; include guests with 2 or more."}, {"ask_id": "came-twice-may", "rule_id": "exact_consecutive_days", "label": "Exactly two consecutive days", "grain": "days", "comparison": "exactly", "threshold": 2, "consecutive_only": 1, "layer_filter": "register", "exclude_weekends": 0, "arrived_rev": 2, "origin": "Who counts row 12", "plain_english": "Count distinct calendar days in May 2026; include guests with exactly 2 back-to-back days."}, {"ask_id": "came-twice-may", "rule_id": "exact_days", "label": "Exactly two distinct days", "grain": "days", "comparison": "exactly", "threshold": 2, "consecutive_only": 0, "layer_filter": "register", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-132", "plain_english": "Count distinct calendar days in May 2026; include guests with exactly 2."}, {"ask_id": "came-twice-may", "rule_id": "exact_visits", "label": "Exactly two visits", "grain": "visits", "comparison": "exactly", "threshold": 2, "consecutive_only": 0, "layer_filter": "register", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-132", "plain_english": "Count distinct visits in May 2026; include guests with exactly 2."}], "members": {"at_least_days": ["Ada", "Cy", "Dee", "Fay"], "at_least_visits": ["Ada", "Bo", "Cy", "Dee", "Fay"], "exact_consecutive_days": ["Ada", "Dee"], "exact_days": ["Ada", "Dee", "Fay"], "exact_visits": ["Ada", "Bo", "Fay"]}, "partition": {"always_in": ["Ada"], "never_in": ["Eli"], "depends": ["Bo", "Cy", "Dee", "Fay"]}, "minimal_panels": [["Bo", "Cy", "Fay"]], "primary_panel": ["Bo", "Cy", "Fay"], "holdout_cases": ["Dee"], "equal_total_swaps": [{"rule_a": "exact_days", "rule_b": "exact_visits", "count": 3, "only_a": ["Dee"], "only_b": ["Bo"], "shared": ["Ada", "Fay"]}]}}}, "plan-gold-renewals": {"meta": {"ask_id": "plan-gold-renewals", "title": "Which Plan Gold policies are renewing?", "question": "Both reports show 3 renewing Plan Gold policies. Which policies belong on the contact list?", "domain": "cohorts", "window_start": "2026-05-01", "window_stop_exclusive": "2026-06-01", "coverage_rule": "complete_register", "complete_register": "1", "origin": "Synthetic cohort swap transfer test adapted from EX-133 W03/E03", "source_ref": "EX-133", "base_rev": "1", "latest_rev": "2"}, "revisions": {"1": {"ask": {"ask_id": "plan-gold-renewals", "title": "Which Plan Gold policies are renewing?", "question": "Both reports show 3 renewing Plan Gold policies. Which policies belong on the contact list?", "domain": "cohorts", "window_start": "2026-05-01", "window_stop_exclusive": "2026-06-01", "coverage_rule": "complete_register", "complete_register": "1", "origin": "Synthetic cohort swap transfer test adapted from EX-133 W03/E03", "source_ref": "EX-133", "base_rev": "1", "latest_rev": "2"}, "revision": 1, "spec_sha256": "ca84799f186be6ac715712f48789f2089a76657c2d82b0d9c83fd40f26fdf84b", "preferred_rule": null, "entities": [{"ask_id": "plan-gold-renewals", "entity_id": "p03", "label": "Policy p03", "summary": "Marked renewing in both Published and Revised layers.", "arrived_rev": "1", "role_note": "Always included across layers"}, {"ask_id": "plan-gold-renewals", "entity_id": "p10", "label": "Policy p10", "summary": "Marked renewing in both Published and Revised layers.", "arrived_rev": "1", "role_note": "Always included across layers"}, {"ask_id": "plan-gold-renewals", "entity_id": "p18", "label": "Policy p18", "summary": "Marked renewing in Published only (dropped in Revised).", "arrived_rev": "1", "role_note": "Separates Published vs Revised despite equal count of 3"}, {"ask_id": "plan-gold-renewals", "entity_id": "p40", "label": "Policy p40", "summary": "Marked renewing in Revised only (added after revision).", "arrived_rev": "1", "role_note": "Separates Published vs Revised despite equal count of 3"}, {"ask_id": "plan-gold-renewals", "entity_id": "p55", "label": "Policy p55", "summary": "Not renewing in either Published or Revised.", "arrived_rev": "1", "role_note": "Never included across layers"}], "events": [{"ask_id": "plan-gold-renewals", "entity_id": "p03", "event_id": "pub-1", "event_date": "2026-05-10", "layer": "published", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p03", "event_id": "rev-1", "event_date": "2026-05-10", "layer": "revised", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p10", "event_id": "pub-1", "event_date": "2026-05-12", "layer": "published", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p10", "event_id": "rev-1", "event_date": "2026-05-12", "layer": "revised", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p18", "event_id": "pub-1", "event_date": "2026-05-14", "layer": "published", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p40", "event_id": "rev-1", "event_date": "2026-05-15", "layer": "revised", "arrived_rev": "1"}], "rules": [{"ask_id": "plan-gold-renewals", "rule_id": "published_layer", "label": "Published cohort", "grain": "visits", "comparison": "at_least", "threshold": 1, "consecutive_only": 0, "layer_filter": "published", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-133", "plain_english": "Include policies marked renewing in the Published layer."}, {"ask_id": "plan-gold-renewals", "rule_id": "revised_layer", "label": "Revised cohort", "grain": "visits", "comparison": "at_least", "threshold": 1, "consecutive_only": 0, "layer_filter": "revised", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-133", "plain_english": "Include policies marked renewing in the Revised layer."}], "members": {"published_layer": ["p03", "p10", "p18"], "revised_layer": ["p03", "p10", "p40"]}, "partition": {"always_in": ["p03", "p10"], "never_in": ["p55"], "depends": ["p18", "p40"]}, "minimal_panels": [["p18"], ["p40"]], "primary_panel": ["p18"], "holdout_cases": ["p40"], "equal_total_swaps": [{"rule_a": "published_layer", "rule_b": "revised_layer", "count": 3, "only_a": ["p18"], "only_b": ["p40"], "shared": ["p03", "p10"]}]}, "2": {"ask": {"ask_id": "plan-gold-renewals", "title": "Which Plan Gold policies are renewing?", "question": "Both reports show 3 renewing Plan Gold policies. Which policies belong on the contact list?", "domain": "cohorts", "window_start": "2026-05-01", "window_stop_exclusive": "2026-06-01", "coverage_rule": "complete_register", "complete_register": "1", "origin": "Synthetic cohort swap transfer test adapted from EX-133 W03/E03", "source_ref": "EX-133", "base_rev": "1", "latest_rev": "2"}, "revision": 2, "spec_sha256": "1b6b9acbe2a41e328462046d84f256cf200c736fe87f3245ba266c57e1f2f398", "preferred_rule": null, "entities": [{"ask_id": "plan-gold-renewals", "entity_id": "p03", "label": "Policy p03", "summary": "Marked renewing in both Published and Revised layers.", "arrived_rev": "1", "role_note": "Always included across layers"}, {"ask_id": "plan-gold-renewals", "entity_id": "p10", "label": "Policy p10", "summary": "Marked renewing in both Published and Revised layers.", "arrived_rev": "1", "role_note": "Always included across layers"}, {"ask_id": "plan-gold-renewals", "entity_id": "p18", "label": "Policy p18", "summary": "Marked renewing in Published only (dropped in Revised).", "arrived_rev": "1", "role_note": "Separates Published vs Revised despite equal count of 3"}, {"ask_id": "plan-gold-renewals", "entity_id": "p40", "label": "Policy p40", "summary": "Marked renewing in Revised only (added after revision).", "arrived_rev": "1", "role_note": "Separates Published vs Revised despite equal count of 3"}, {"ask_id": "plan-gold-renewals", "entity_id": "p55", "label": "Policy p55", "summary": "Not renewing in either Published or Revised.", "arrived_rev": "1", "role_note": "Never included across layers"}, {"ask_id": "plan-gold-renewals", "entity_id": "p62", "label": "Policy p62", "summary": "Marked renewing in the late-May Grace layer only.", "arrived_rev": "2", "role_note": "Separates Revised from Revised + Grace when Rev 2 arrives"}], "events": [{"ask_id": "plan-gold-renewals", "entity_id": "p03", "event_id": "pub-1", "event_date": "2026-05-10", "layer": "published", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p03", "event_id": "rev-1", "event_date": "2026-05-10", "layer": "revised", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p10", "event_id": "pub-1", "event_date": "2026-05-12", "layer": "published", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p10", "event_id": "rev-1", "event_date": "2026-05-12", "layer": "revised", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p18", "event_id": "pub-1", "event_date": "2026-05-14", "layer": "published", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p40", "event_id": "rev-1", "event_date": "2026-05-15", "layer": "revised", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p03", "event_id": "grc-1", "event_date": "2026-05-10", "layer": "grace", "arrived_rev": "2"}, {"ask_id": "plan-gold-renewals", "entity_id": "p10", "event_id": "grc-1", "event_date": "2026-05-12", "layer": "grace", "arrived_rev": "2"}, {"ask_id": "plan-gold-renewals", "entity_id": "p40", "event_id": "grc-1", "event_date": "2026-05-15", "layer": "grace", "arrived_rev": "2"}, {"ask_id": "plan-gold-renewals", "entity_id": "p62", "event_id": "grc-1", "event_date": "2026-05-28", "layer": "grace", "arrived_rev": "2"}], "rules": [{"ask_id": "plan-gold-renewals", "rule_id": "published_layer", "label": "Published cohort", "grain": "visits", "comparison": "at_least", "threshold": 1, "consecutive_only": 0, "layer_filter": "published", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-133", "plain_english": "Include policies marked renewing in the Published layer."}, {"ask_id": "plan-gold-renewals", "rule_id": "revised_layer", "label": "Revised cohort", "grain": "visits", "comparison": "at_least", "threshold": 1, "consecutive_only": 0, "layer_filter": "revised", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-133", "plain_english": "Include policies marked renewing in the Revised layer."}, {"ask_id": "plan-gold-renewals", "rule_id": "revised_with_grace", "label": "Revised + Grace cohort", "grain": "visits", "comparison": "at_least", "threshold": 1, "consecutive_only": 0, "layer_filter": "grace", "exclude_weekends": 0, "arrived_rev": 2, "origin": "EX-133 rerun", "plain_english": "Include policies marked renewing in Revised plus the late-May Grace window."}], "members": {"published_layer": ["p03", "p10", "p18"], "revised_layer": ["p03", "p10", "p40"], "revised_with_grace": ["p03", "p10", "p40", "p62"]}, "partition": {"always_in": ["p03", "p10"], "never_in": ["p55"], "depends": ["p18", "p40", "p62"]}, "minimal_panels": [["p18", "p62"], ["p40", "p62"]], "primary_panel": ["p18", "p62"], "holdout_cases": ["p40"], "equal_total_swaps": [{"rule_a": "published_layer", "rule_b": "revised_layer", "count": 3, "only_a": ["p18"], "only_b": ["p40"], "shared": ["p03", "p10"]}]}}}}, "decisions": [{"decision_id": "dec-001", "at": "2026-12-12T23:40:00Z", "by": "demo-reviewer", "ask_id": "came-twice-may", "revision": "1", "supersedes": "", "answers_json": "{\"Bo\":\"exclude\",\"Cy\":\"exclude\"}", "status": "settled", "chosen_rule_id": "exact_days", "compatible_rules": "exact_days", "none_fit_reason": "", "rejected_rules": "", "contact_list": "Ada|Dee", "contact_count": "2", "holdout_case": "Dee", "holdout_ok": "match", "reopen_witness": "", "note": "Round 1 neutral review: same-day visits excluded, 3-day visitor excluded; Dee confirmed.", "spec_sha256": "21f7d758f00243263b975c2819792e6674e5bd8e838767aad328c34af4ef5659"}, {"decision_id": "dec-002", "at": "2026-12-12T23:45:00Z", "by": "demo-reviewer", "ask_id": "came-twice-may", "revision": "2", "supersedes": "dec-001", "answers_json": "{\"Bo\":\"exclude\",\"Cy\":\"exclude\",\"Fay\":\"exclude\"}", "status": "settled", "chosen_rule_id": "exact_consecutive_days", "compatible_rules": "exact_consecutive_days", "none_fit_reason": "", "rejected_rules": "", "contact_list": "Ada|Dee", "contact_count": "2", "holdout_case": "", "holdout_ok": "", "reopen_witness": "Fay", "note": "Rev 2 rerun after exact_consecutive_days arrived: Bo and Cy answers preserved, Fay (May 1 & May 3) settled the split.", "spec_sha256": "5e69b20edfd7006b6ca1a563fc3d84ba6a05d53a04a2328d60dfdba56fb4c8ad"}, {"decision_id": "dec-003", "at": "2026-12-12T23:46:00Z", "by": "demo-reviewer", "ask_id": "plan-gold-renewals", "revision": "1", "supersedes": "", "answers_json": "{\"p18\":\"exclude\",\"p40\":\"include\"}", "status": "settled", "chosen_rule_id": "revised_layer", "compatible_rules": "revised_layer", "none_fit_reason": "", "rejected_rules": "", "contact_list": "p03|p10|p40", "contact_count": "3", "holdout_case": "", "holdout_ok": "", "reopen_witness": "", "note": "EX-133 transfer check: both layers report count 3, reviewer inspected p18 vs p40 and picked Revised.", "spec_sha256": "ca84799f186be6ac715712f48789f2089a76657c2d82b0d9c83fd40f26fdf84b"}, {"decision_id": "dec-004", "at": "2026-12-12T23:48:00Z", "by": "demo-reviewer", "ask_id": "plan-gold-renewals", "revision": "2", "supersedes": "dec-003", "answers_json": "{\"p18\":\"exclude\",\"p40\":\"include\",\"p62\":\"include\"}", "status": "settled", "chosen_rule_id": "revised_with_grace", "compatible_rules": "revised_with_grace", "none_fit_reason": "", "rejected_rules": "", "contact_list": "p03|p10|p40|p62", "contact_count": "4", "holdout_case": "", "holdout_ok": "", "reopen_witness": "p62", "note": "EX-133 Rev 2 rerun after Revised + Grace arrived: p62 settled the split (+1 contact).", "spec_sha256": "1b6b9acbe2a41e328462046d84f256cf200c736fe87f3245ba266c57e1f2f398"}], "reruns": [{"ask_id": "came-twice-may", "prior_decision_id": "dec-001", "prior_revision": 1, "target_revision": 2, "prior_status": "settled", "prior_none_fit_reason": "", "prior_rejected_rules": [], "prior_is_legacy_ambiguous": false, "prior_rule": "exact_days", "prior_contacts": ["Ada", "Dee"], "prior_answers": {"Bo": "exclude", "Cy": "exclude"}, "rerun_state": "reopened_by_new_interpretation", "reopen_witness": "Fay", "synthetic_witness": null, "new_candidates_arrived": ["exact_consecutive_days"], "new_candidates_compatible": ["exact_consecutive_days"], "reconsidered_rules": [], "accepted_rule": "", "replay_before_new_answer": {"status": "open", "chosen_rule_id": "", "compatible_rules": ["exact_consecutive_days", "exact_days"], "eliminated": {"at_least_days": ["includes Cy"], "at_least_visits": ["includes Bo", "includes Cy"], "exact_visits": ["includes Bo"]}, "none_fit_reason": "", "rejected_rules": [], "held_rejected_rules": [], "rejected_but_answer_compatible": [], "review_required": false, "legacy_review_required": false, "certain_in": ["Ada", "Dee"], "certain_out": ["Bo", "Cy", "Eli"], "still_depends": ["Fay"], "next_separating_cases": ["Fay"], "panel_unsure": [], "pivot_cases": [], "blocked_on_unsure": false, "holdout_predictions": {}, "contact_list": [], "contact_count": null}, "merged_answers": {"Bo": "exclude", "Cy": "exclude"}, "replay_after_new_answer": {"status": "open", "chosen_rule_id": "", "compatible_rules": ["exact_consecutive_days", "exact_days"], "eliminated": {"at_least_days": ["includes Cy"], "at_least_visits": ["includes Bo", "includes Cy"], "exact_visits": ["includes Bo"]}, "none_fit_reason": "", "rejected_rules": [], "held_rejected_rules": [], "rejected_but_answer_compatible": [], "review_required": false, "legacy_review_required": false, "certain_in": ["Ada", "Dee"], "certain_out": ["Bo", "Cy", "Eli"], "still_depends": ["Fay"], "next_separating_cases": ["Fay"], "panel_unsure": [], "pivot_cases": [], "blocked_on_unsure": false, "holdout_predictions": {}, "contact_list": [], "contact_count": null}, "diff": {"added": [], "removed": [], "unchanged": [], "count_before": 2, "count_after": null, "equal_total_swap": false}, "spec_sha256": "5e69b20edfd7006b6ca1a563fc3d84ba6a05d53a04a2328d60dfdba56fb4c8ad"}, {"ask_id": "plan-gold-renewals", "prior_decision_id": "dec-003", "prior_revision": 1, "target_revision": 2, "prior_status": "settled", "prior_none_fit_reason": "", "prior_rejected_rules": [], "prior_is_legacy_ambiguous": false, "prior_rule": "revised_layer", "prior_contacts": ["p03", "p10", "p40"], "prior_answers": {"p18": "exclude", "p40": "include"}, "rerun_state": "reopened_by_new_interpretation", "reopen_witness": "p62", "synthetic_witness": null, "new_candidates_arrived": ["revised_with_grace"], "new_candidates_compatible": ["revised_with_grace"], "reconsidered_rules": [], "accepted_rule": "", "replay_before_new_answer": {"status": "open", "chosen_rule_id": "", "compatible_rules": ["revised_layer", "revised_with_grace"], "eliminated": {"published_layer": ["includes p18", "excludes p40"]}, "none_fit_reason": "", "rejected_rules": [], "held_rejected_rules": [], "rejected_but_answer_compatible": [], "review_required": false, "legacy_review_required": false, "certain_in": ["p03", "p10", "p40"], "certain_out": ["p18", "p55"], "still_depends": ["p62"], "next_separating_cases": ["p62"], "panel_unsure": [], "pivot_cases": [], "blocked_on_unsure": false, "holdout_predictions": {}, "contact_list": [], "contact_count": null}, "merged_answers": {"p18": "exclude", "p40": "include"}, "replay_after_new_answer": {"status": "open", "chosen_rule_id": "", "compatible_rules": ["revised_layer", "revised_with_grace"], "eliminated": {"published_layer": ["includes p18", "excludes p40"]}, "none_fit_reason": "", "rejected_rules": [], "held_rejected_rules": [], "rejected_but_answer_compatible": [], "review_required": false, "legacy_review_required": false, "certain_in": ["p03", "p10", "p40"], "certain_out": ["p18", "p55"], "still_depends": ["p62"], "next_separating_cases": ["p62"], "panel_unsure": [], "pivot_cases": [], "blocked_on_unsure": false, "holdout_predictions": {}, "contact_list": [], "contact_count": null}, "diff": {"added": [], "removed": [], "unchanged": [], "count_before": 3, "count_after": null, "equal_total_swap": false}, "spec_sha256": "1b6b9acbe2a41e328462046d84f256cf200c736fe87f3245ba266c57e1f2f398"}], "holds": [{"hold_id": "H1", "ask_id": "came-twice-may", "kind": "bad_date", "expected": "bad_date", "got": "bad_date", "passed": true, "message": "came-twice-may/Ada/bad1: invalid ISO date '2026-05-99'"}, {"hold_id": "H2", "ask_id": "came-twice-may", "kind": "duplicate_key", "expected": "duplicate_event_key", "got": "duplicate_event_key", "passed": true, "message": "duplicate or empty key ('Ada', '0')"}, {"hold_id": "H3", "ask_id": "came-twice-may", "kind": "unknown_coverage", "expected": "coverage_unknown", "got": "coverage_unknown", "passed": true, "message": "came-twice-may: complete register required"}, {"hold_id": "H4", "ask_id": "came-twice-may", "kind": "unknown_entity", "expected": "unknown_entity", "got": "unknown_entity", "passed": true, "message": "event references unlisted entity 'Zoe'"}, {"hold_id": "H5", "ask_id": "came-twice-may", "kind": "changed_spec", "expected": "spec_hash_mismatch", "got": "spec_hash_mismatch", "passed": true, "message": "expected 0000000000000000000000000000000000000000000000000000000000000000, got 21f7d758f00243263b975c2819792e6674e5bd8e838767aad328c34af4ef5659"}, {"hold_id": "H6", "ask_id": "plan-gold-renewals", "kind": "aggregate_only", "expected": "aggregate_only_cannot_prove_membership", "got": "aggregate_only_cannot_prove_membership", "passed": true, "message": "aggregate summary {'gold': 3} erases member identities"}], "fork_trials": [{"trial_id": "F01", "ask_id": "came-twice-may", "revision": "1", "scenario": "rev1: Bo=unsure, Cy=include", "answers_json": "{\"Bo\":\"unsure\",\"Cy\":\"include\"}", "static_panel_status": "open", "static_remaining": "2", "adaptive_status": "open", "adaptive_remaining": "2", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F02", "ask_id": "came-twice-may", "revision": "1", "scenario": "rev1: Bo=unsure, Cy=exclude", "answers_json": "{\"Bo\":\"unsure\",\"Cy\":\"exclude\"}", "static_panel_status": "open", "static_remaining": "2", "adaptive_status": "settled", "adaptive_remaining": "1", "adaptive_pivot_case": "Dee", "resolved_by_pivot": "1"}, {"trial_id": "F03", "ask_id": "came-twice-may", "revision": "1", "scenario": "rev1: Cy=unsure, Bo=include", "answers_json": "{\"Bo\":\"include\",\"Cy\":\"unsure\"}", "static_panel_status": "open", "static_remaining": "2", "adaptive_status": "settled", "adaptive_remaining": "1", "adaptive_pivot_case": "Dee", "resolved_by_pivot": "1"}, {"trial_id": "F04", "ask_id": "came-twice-may", "revision": "1", "scenario": "rev1: Cy=unsure, Bo=exclude", "answers_json": "{\"Bo\":\"exclude\",\"Cy\":\"unsure\"}", "static_panel_status": "open", "static_remaining": "2", "adaptive_status": "open", "adaptive_remaining": "2", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F05", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Bo=unsure, Cy=include, Fay=include", "answers_json": "{\"Bo\":\"unsure\",\"Cy\":\"include\",\"Fay\":\"include\"}", "static_panel_status": "open", "static_remaining": "2", "adaptive_status": "open", "adaptive_remaining": "2", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F06", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Bo=unsure, Cy=include, Fay=exclude", "answers_json": "{\"Bo\":\"unsure\",\"Cy\":\"include\",\"Fay\":\"exclude\"}", "static_panel_status": "none_fit", "static_remaining": "0", "adaptive_status": "none_fit", "adaptive_remaining": "0", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F07", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Bo=unsure, Cy=exclude, Fay=include", "answers_json": "{\"Bo\":\"unsure\",\"Cy\":\"exclude\",\"Fay\":\"include\"}", "static_panel_status": "open", "static_remaining": "2", "adaptive_status": "settled", "adaptive_remaining": "1", "adaptive_pivot_case": "Dee", "resolved_by_pivot": "1"}, {"trial_id": "F08", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Bo=unsure, Cy=exclude, Fay=exclude", "answers_json": "{\"Bo\":\"unsure\",\"Cy\":\"exclude\",\"Fay\":\"exclude\"}", "static_panel_status": "settled", "static_remaining": "1", "adaptive_status": "settled", "adaptive_remaining": "1", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F09", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Cy=unsure, Bo=include, Fay=include", "answers_json": "{\"Bo\":\"include\",\"Cy\":\"unsure\",\"Fay\":\"include\"}", "static_panel_status": "open", "static_remaining": "2", "adaptive_status": "settled", "adaptive_remaining": "1", "adaptive_pivot_case": "Dee", "resolved_by_pivot": "1"}, {"trial_id": "F10", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Cy=unsure, Bo=include, Fay=exclude", "answers_json": "{\"Bo\":\"include\",\"Cy\":\"unsure\",\"Fay\":\"exclude\"}", "static_panel_status": "none_fit", "static_remaining": "0", "adaptive_status": "none_fit", "adaptive_remaining": "0", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F11", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Cy=unsure, Bo=exclude, Fay=include", "answers_json": "{\"Bo\":\"exclude\",\"Cy\":\"unsure\",\"Fay\":\"include\"}", "static_panel_status": "open", "static_remaining": "2", "adaptive_status": "open", "adaptive_remaining": "2", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F12", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Cy=unsure, Bo=exclude, Fay=exclude", "answers_json": "{\"Bo\":\"exclude\",\"Cy\":\"unsure\",\"Fay\":\"exclude\"}", "static_panel_status": "settled", "static_remaining": "1", "adaptive_status": "settled", "adaptive_remaining": "1", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F13", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Fay=unsure, Bo=include, Cy=include", "answers_json": "{\"Bo\":\"include\",\"Cy\":\"include\",\"Fay\":\"unsure\"}", "static_panel_status": "settled", "static_remaining": "1", "adaptive_status": "settled", "adaptive_remaining": "1", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F14", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Fay=unsure, Bo=include, Cy=exclude", "answers_json": "{\"Bo\":\"include\",\"Cy\":\"exclude\",\"Fay\":\"unsure\"}", "static_panel_status": "settled", "static_remaining": "1", "adaptive_status": "settled", "adaptive_remaining": "1", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F15", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Fay=unsure, Bo=exclude, Cy=include", "answers_json": "{\"Bo\":\"exclude\",\"Cy\":\"include\",\"Fay\":\"unsure\"}", "static_panel_status": "settled", "static_remaining": "1", "adaptive_status": "settled", "adaptive_remaining": "1", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F16", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Fay=unsure, Bo=exclude, Cy=exclude", "answers_json": "{\"Bo\":\"exclude\",\"Cy\":\"exclude\",\"Fay\":\"unsure\"}", "static_panel_status": "open", "static_remaining": "2", "adaptive_status": "open", "adaptive_remaining": "2", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}], "cross_check_126": {"histories": 126, "rule_pairs_separated": 6}};
 
   // Safe DOM builder (textContent only — zero innerHTML injection, zero esc-helper copies).
   function h(tag, attrs, ...kids){
@@ -914,13 +916,43 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     rev: 1,
     answers: {},
     noneFit: false,
+    rejectedRules: [],   // sorted rule_ids explicitly rejected by the reviewer
+    requireReview: false,// holds automatic settlement after prior explicit rejection
+    legacyReview: false, // holds automatic settlement for legacy none_fit rows with ambiguous provenance
+    priorRuleIds: [],    // rule_ids that existed at the prior decision's revision
+    acceptedRuleId: '',  // explicitly accepted non-rejected candidate rule during review
     holdoutVerdict: '',
     replayingFrom: null, // prior decision object when replaying
     preview: null,       // {entityId, choice} while hovering/focusing a verdict button
     customRules: {},     // askId -> array of custom declarative rule objects
-    decisions: (DATA.decisions || []).map(d => Object.assign({}, d)),
+    decisions: (DATA.decisions || []).map(d => Object.assign({none_fit_reason: '', rejected_rules: ''}, d)),
     activeRerunDiff: null,
   };
+
+  function parseRuleListJS(val){
+    if (!val) return [];
+    const arr = Array.isArray(val) ? val : String(val).split('|');
+    return Array.from(new Set(arr.map(x => String(x).trim()).filter(Boolean))).sort();
+  }
+
+  function clearRejectionState(){
+    state.noneFit = false;
+    state.rejectedRules = [];
+    state.requireReview = false;
+    state.legacyReview = false;
+    state.priorRuleIds = [];
+    state.acceptedRuleId = '';
+  }
+
+  function currentResolveOpts(){
+    return {
+      rejectedRules: state.rejectedRules,
+      requireReview: state.requireReview,
+      legacyReview: state.legacyReview,
+      priorRuleIds: state.priorRuleIds,
+      acceptRule: state.acceptedRuleId,
+    };
+  }
 
   // Pure JS evaluator mirroring asks.py evaluate_python (for live custom rule additions).
   function parseDayNum(iso){
@@ -1013,26 +1045,45 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     return -(p * Math.log2(p) + (1 - p) * Math.log2(1 - p));
   }
 
-  function resolveJS(analysis, answers, noneFit){
+  function resolveJS(analysis, answers, noneFit, opts){
+    opts = opts || {};
     const allRids = analysis.rules.map(r => r.rule_id);
+    const rejectedSet = new Set(parseRuleListJS(opts.rejectedRules));
+    if (noneFit) allRids.forEach(rid => rejectedSet.add(rid));
+    const priorSet = new Set(parseRuleListJS(opts.priorRuleIds));
+    const requireReview = !!opts.requireReview;
+    const legacyReview = !!opts.legacyReview;
+    const acceptRule = (opts.acceptRule || '').trim();
+
     const compatible = [];
     const eliminated = {};
-    if (!noneFit){
-      for (const rid of allRids){
-        const reasons = [];
-        for (const eid of Object.keys(answers).sort()){
-          const v = answers[eid];
-          if (v === 'unsure') continue;
-          const isIn = analysis.members[rid].includes(eid);
-          if (v === 'include' && !isIn) reasons.push('excludes ' + eid);
-          else if (v === 'exclude' && isIn) reasons.push('includes ' + eid);
-        }
-        if (reasons.length) eliminated[rid] = reasons;
-        else compatible.push(rid);
+    const heldRejected = [];
+    const rejectedButAnswerCompatible = [];
+
+    for (const rid of allRids){
+      const reasons = [];
+      for (const eid of Object.keys(answers).sort()){
+        const v = answers[eid];
+        if (v === 'unsure') continue;
+        const isIn = analysis.members[rid].includes(eid);
+        if (v === 'include' && !isIn) reasons.push('excludes ' + eid);
+        else if (v === 'exclude' && isIn) reasons.push('includes ' + eid);
       }
-    } else {
-      for (const rid of allRids) eliminated[rid] = ['reviewer indicated none of the listed rules fit'];
+      if (rejectedSet.has(rid)){
+        heldRejected.push(rid);
+        if (!reasons.length) rejectedButAnswerCompatible.push(rid);
+        if (noneFit && !(opts.rejectedRules && opts.rejectedRules.length)){
+          eliminated[rid] = ['reviewer indicated none of the listed rules fit'];
+        } else {
+          eliminated[rid] = ['explicitly rejected by reviewer'].concat(reasons);
+        }
+      } else if (reasons.length){
+        eliminated[rid] = reasons;
+      } else {
+        compatible.push(rid);
+      }
     }
+
     const allIds = analysis.entities.map(e => e.entity_id);
     let certainIn = [], certainOut = [], stillDepends = [];
     if (compatible.length){
@@ -1043,9 +1094,34 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
       certainOut = allIds.filter(id => !poss.has(id)).sort();
       stillDepends = allIds.filter(id => poss.has(id) && !certainIn.includes(id));
     }
-    let status = 'open', chosen = '';
-    if (noneFit || !compatible.length) status = 'none_fit';
-    else if (compatible.length === 1){ status = 'settled'; chosen = compatible[0]; }
+
+    let status = 'open', chosen = '', noneFitReason = '';
+    if (noneFit){
+      status = 'none_fit';
+      noneFitReason = 'explicit_rejection';
+    } else if (!compatible.length){
+      if (legacyReview){
+        status = 'reopened';
+      } else {
+        status = 'none_fit';
+        noneFitReason = heldRejected.length ? 'explicit_rejection' : 'conflicting_answers';
+      }
+    } else if (requireReview || legacyReview){
+      const canAccept = acceptRule
+        && compatible.includes(acceptRule)
+        && !rejectedSet.has(acceptRule)
+        && !(legacyReview && priorSet.size && priorSet.has(acceptRule));
+      if (canAccept){
+        status = 'settled';
+        chosen = acceptRule;
+      } else {
+        status = 'reopened';
+        if (heldRejected.length) noneFitReason = 'explicit_rejection';
+      }
+    } else if (compatible.length === 1){
+      status = 'settled';
+      chosen = compatible[0];
+    }
 
     const unsureIds = Object.keys(answers).filter(k => answers[k] === 'unsure');
     const splitters = stillDepends
@@ -1067,6 +1143,12 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     }
     return {
       status, chosen_rule_id: chosen, compatible_rules: compatible, eliminated,
+      none_fit_reason: noneFitReason,
+      rejected_rules: Array.from(rejectedSet).sort(),
+      held_rejected_rules: heldRejected,
+      rejected_but_answer_compatible: rejectedButAnswerCompatible,
+      review_required: status === 'reopened',
+      legacy_review_required: legacyReview && status === 'reopened',
       certain_in: certainIn, certain_out: certainOut, still_depends: stillDepends,
       next_separating_cases: splitters, panel_unsure: panelUnsure, pivot_cases: pivotCases,
       blocked_on_unsure: blockedOnUnsure, holdout_predictions: holdoutPredictions,
@@ -1173,7 +1255,13 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
         onfocus: () => { state.preview = {entityId: eid, choice}; renderPreviewOnly(); },
         onblur: () => { state.preview = null; renderPreviewOnly(); },
         onclick: () => {
-          state.noneFit = false;
+          if (!state.replayingFrom && state.noneFit){
+            state.noneFit = false;
+            state.rejectedRules = [];
+          } else {
+            state.noneFit = false;
+          }
+          state.acceptedRuleId = '';
           state.holdoutVerdict = '';
           if (state.answers[eid] === choice){
             delete state.answers[eid];
@@ -1193,7 +1281,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 
   function renderPreviewOnly(){
     const analysis = currentAnalysis();
-    const res = resolveJS(analysis, state.answers, state.noneFit);
+    const res = resolveJS(analysis, state.answers, state.noneFit, currentResolveOpts());
     const displayed = getDisplayedCases(analysis, res);
     renderFlowSvg(analysis, displayed, res);
     document.querySelectorAll('.rule-card').forEach(el => {
@@ -1209,6 +1297,39 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     });
   }
 
+  function reconsiderRule(rid){
+    if (state.legacyReview && state.priorRuleIds.length){
+      state.rejectedRules = state.priorRuleIds.filter(id => id !== rid).sort();
+      state.legacyReview = false;
+    } else {
+      state.rejectedRules = state.rejectedRules.filter(id => id !== rid);
+    }
+    state.noneFit = false;
+    state.requireReview = false;
+    state.acceptedRuleId = '';
+    playCue('morph');
+    toast(`Reconsidered ${rid} — reviewer lifted prior rejection.`);
+    render();
+  }
+
+  function reconsiderAllRejected(){
+    state.rejectedRules = [];
+    state.noneFit = false;
+    state.requireReview = false;
+    state.legacyReview = false;
+    state.acceptedRuleId = '';
+    playCue('morph');
+    toast('Explicitly reconsidered prior rejected rules.');
+    render();
+  }
+
+  function acceptCandidateRule(rid){
+    state.acceptedRuleId = rid;
+    playCue('done');
+    toast(`Accepted new candidate "${rid}" — click Save decision row to record.`);
+    render();
+  }
+
   function getDisplayedCases(analysis, res){
     const list = analysis.primary_panel.slice();
     // Always show any case already answered, any adaptive pivot case, and any new witness splitter.
@@ -1220,7 +1341,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 
   function render(){
     const analysis = currentAnalysis();
-    const res = resolveJS(analysis, state.answers, state.noneFit);
+    const res = resolveJS(analysis, state.answers, state.noneFit, currentResolveOpts());
     const askMeta = DATA.asks[state.askId].meta;
 
     // Ask tabs
@@ -1238,7 +1359,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
           state.askId = aid;
           state.rev = Number(m.base_rev);
           state.answers = {};
-          state.noneFit = false;
+          clearRejectionState();
           state.holdoutVerdict = '';
           state.replayingFrom = null;
           state.activeRerunDiff = null;
@@ -1262,19 +1383,23 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
       arriveBtn.disabled = false;
     }
 
+    const nfBtn = byId('btn-none-fit');
+    if (nfBtn) nfBtn.setAttribute('aria-pressed', state.noneFit ? 'true' : 'false');
+
     // Stat strip
     const strip = byId('stat-strip');
     clear(strip);
     const statusLabel = res.status === 'settled' ? 'Settled (1 rule)'
-      : res.status === 'none_fit' ? 'Open — new rule needed'
+      : res.status === 'reopened' ? 'Reopened — review needed'
+      : res.status === 'none_fit' ? (res.none_fit_reason === 'explicit_rejection' ? 'None fit (rejected)' : 'None fit (conflict)')
       : Object.keys(state.answers).length === 0 ? 'Neutral (unanswered)'
       : `Open (${res.compatible_rules.length} rules left)`;
     const chosenObj = analysis.rules.find(r => r.rule_id === res.chosen_rule_id);
     const stats = [
-      ['Review state', statusLabel, Object.keys(state.answers).length ? 'Answers saved only when you click Save' : 'No rule is pre-selected'],
-      ['Compatible rules', `${res.compatible_rules.length} / ${analysis.rules.length}`, chosenObj ? chosenObj.label : 'Answer conflicting cases to narrow'],
+      ['Review state', statusLabel, Object.keys(state.answers).length || res.rejected_rules.length ? 'Changes saved only when you click Save' : 'No rule is pre-selected'],
+      ['Compatible rules', `${res.compatible_rules.length} / ${analysis.rules.length}`, chosenObj ? chosenObj.label : (res.rejected_rules.length ? `${res.rejected_rules.length} explicitly rejected` : 'Answer conflicting cases to narrow')],
       ['Always in (certain)', res.certain_in.length ? res.certain_in.join(', ') : 'None', `Never in: ${res.certain_out.join(', ') || 'None'}`],
-      ['Contact list', chosenObj ? `${res.contact_list.join(', ')} (${res.contact_count})` : 'Pending decision', `Spec ${analysis.spec_sha256.slice(0, 10)}…`],
+      ['Contact list', chosenObj ? `${res.contact_list.join(', ')} (${res.contact_count})` : (res.status === 'reopened' ? 'Pending review' : 'Pending decision'), `Spec ${analysis.spec_sha256.slice(0, 10)}…`],
     ];
     stats.forEach(([k, v, s]) => {
       strip.appendChild(h('div', {class: 'stat'},
@@ -1309,10 +1434,43 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     clear(rrBanner);
     if (state.replayingFrom){
       const p = state.replayingFrom;
-      const box = h('div', {class: 'callout rerun', style: 'margin:0 0 16px'});
+      const priorSet = new Set(state.priorRuleIds);
+      const newRules = analysis.rules.filter(r => !priorSet.has(r.rule_id));
+      const newRuleNames = newRules.map(r => `"${r.label}"`).join(', ') || 'none';
+      const heldMatches = res.rejected_but_answer_compatible
+        .map(id => {
+          const r = analysis.rules.find(x => x.rule_id === id);
+          return r ? `"${r.label}"` : id;
+        });
+      const boxCls = (res.status === 'none_fit' || res.review_required) ? 'callout nonefit' : 'callout rerun';
+      const box = h('div', {class: boxCls, style: 'margin:0 0 16px'});
       box.appendChild(h('h3', {text: `Rerunning saved decision ${p.decision_id} (${p.chosen_rule_id || p.status} from Rev ${p.revision}) at Rev ${state.rev}`}));
-      if (res.status === 'open'){
-        box.appendChild(h('p', {text: `Prior answers (${Object.entries(p.priorAnswers).map(([k, v]) => `${k}=${v}`).join(', ')}) were preserved. The newly arrived interpretation collided with ${p.chosen_rule_id}, reopening ${res.compatible_rules.length} rules. Answer only the new witness (${res.next_separating_cases.join(', ')}) below and click Save decision row.`}));
+      if (res.legacy_review_required){
+        box.appendChild(h('p', {text: `Legacy none_fit row ${p.decision_id} has ambiguous provenance (no recorded rejection reason). Automatic settlement is held and the contact list stays pending. New Rev ${state.rev} candidate(s): ${newRuleNames}. Review candidates below, confirm rejection, or explicitly reconsider prior rules before saving.`}));
+        box.appendChild(h('div', {class: 'callout-actions'},
+          h('button', {type: 'button', class: 'btn subtle', id: 'btn-reconsider-all', text: 'Reconsider prior rules', onclick: reconsiderAllRejected}),
+          h('button', {type: 'button', class: 'btn warn', id: 'btn-confirm-reject', text: 'Confirm rejection (None of these fit)', onclick: () => byId('btn-none-fit').click()}),
+        ));
+      } else if (res.status === 'reopened'){
+        const compatNew = res.compatible_rules.map(id => {
+          const r = analysis.rules.find(x => x.rule_id === id);
+          return r ? `"${r.label}"` : id;
+        });
+        box.appendChild(h('p', {text: `Explicit rejection from ${p.decision_id} is preserved (${res.rejected_rules.length} prior rule(s) held back${heldMatches.length ? ', including ' + heldMatches.join(', ') : ''}). New candidate ${compatNew.join(', ')} matches your saved answers — review it below and click "Accept new candidate" to settle, or save to keep the contact list pending.`}));
+        if (res.rejected_rules.length){
+          box.appendChild(h('div', {class: 'callout-actions'},
+            h('button', {type: 'button', class: 'btn subtle', id: 'btn-reconsider-all', text: 'Reconsider rejected rules', onclick: reconsiderAllRejected}),
+          ));
+        }
+      } else if (res.status === 'none_fit' && res.none_fit_reason === 'explicit_rejection'){
+        box.appendChild(h('p', {text: `Explicit rejection from ${p.decision_id} is preserved. Automatic settlement is held${heldMatches.length ? ' — ' + heldMatches.join(', ') + ' will not be reinstated without explicit reconsideration' : ''}. New Rev ${state.rev} candidate(s): ${newRuleNames} (none compatible with saved answers). Contact list stays pending.`}));
+        box.appendChild(h('div', {class: 'callout-actions'},
+          h('button', {type: 'button', class: 'btn subtle', id: 'btn-reconsider-all', text: 'Reconsider rejected rules', onclick: reconsiderAllRejected}),
+        ));
+      } else if (res.status === 'none_fit'){
+        box.appendChild(h('p', {text: `Saved answers conflict with all ${analysis.rules.length} Rev ${state.rev} rules. Contact list stays pending until answers change or a new rule arrives.`}));
+      } else if (res.status === 'open'){
+        box.appendChild(h('p', {text: `Prior answers (${Object.entries(p.priorAnswers).map(([k, v]) => `${k}=${v}`).join(', ')}) were preserved. The newly arrived interpretation collided with ${p.chosen_rule_id || 'prior answers'}, reopening ${res.compatible_rules.length} rules. Answer only the new witness (${res.next_separating_cases.join(', ')}) below and click Save decision row.`}));
       } else if (res.status === 'settled'){
         box.appendChild(h('p', {text: `Rerun settled on "${chosenObj.label}" (${res.contact_list.join(', ')}, count ${res.contact_count}). Click Save decision row to record the superseding Rev ${state.rev} row.`}));
       }
@@ -1373,9 +1531,11 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
         onclick: () => {
           state.holdoutVerdict = 'mismatch';
           state.noneFit = true;
+          state.rejectedRules = Array.from(new Set(state.rejectedRules.concat(analysis.rules.map(r => r.rule_id)))).sort();
+          state.acceptedRuleId = '';
           byId('custom-rule-details').open = true;
           playCue('refuse');
-          toast('Hold-out mismatch: add a new interpretation below.');
+          toast('Hold-out mismatch: listed rules explicitly rejected; add a new interpretation below.');
           render();
         },
       }));
@@ -1401,16 +1561,23 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     byId('compat-badge').textContent = `${res.compatible_rules.length} of ${analysis.rules.length} compatible`;
     byId('neutral-badge').textContent = Object.keys(state.answers).length === 0 ? 'No preferred answer' : `${Object.keys(state.answers).length} answered`;
 
+    const priorRuleSet = new Set(state.priorRuleIds);
+    const rejectedRuleSet = new Set(res.rejected_rules);
     analysis.rules.forEach(rule => {
       const compat = res.compatible_rules.includes(rule.rule_id);
       const settled = res.chosen_rule_id === rule.rule_id;
+      const isRejected = rejectedRuleSet.has(rule.rule_id);
+      const isNewCandidate = state.priorRuleIds.length > 0 && !priorRuleSet.has(rule.rule_id);
       const members = analysis.members[rule.rule_id];
       const card = h('article', {
         class: 'rule-card ' + (settled ? 'settled' : compat ? 'compatible' : 'eliminated'),
         dataset: {ruleId: rule.rule_id},
       });
       const tag = settled ? ['badge good', 'Selected by your answers']
+        : (compat && res.review_required && isNewCandidate) ? ['badge warn', 'New candidate · review']
+        : (compat && res.legacy_review_required) ? ['badge warn', 'Prior rule · review needed']
         : compat ? ['badge neutral', 'Compatible']
+        : isRejected ? ['badge bad', 'Explicitly rejected']
         : ['badge bad', 'Ruled out'];
       card.appendChild(h('div', {class: 'rule-head'},
         h('span', {class: 'rule-title', text: rule.label}),
@@ -1421,13 +1588,39 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
         h('span', {class: 'badge neutral', text: `Contacts (${members.length}): ${members.join(', ') || 'none'}`}),
         h('span', {class: 'badge neutral', text: `Rev ${rule.arrived_rev}`}),
       );
+      if (isNewCandidate){
+        meta.appendChild(h('span', {class: 'badge warn', text: 'Arrived after prior decision'}));
+      }
       if (analysis.holdout_cases.length){
         const he = analysis.holdout_cases[0];
         meta.appendChild(h('span', {class: 'badge neutral', text: `${he}: ${members.includes(he) ? 'Yes' : 'No'}`}));
       }
       card.appendChild(meta);
       if (!compat && res.eliminated[rule.rule_id]){
-        card.appendChild(h('p', {class: 'rule-reason', text: 'Ruled out because this rule ' + res.eliminated[rule.rule_id].join(' and ') + '.'}));
+        const reasonPrefix = isRejected ? 'Held back: ' : 'Ruled out because this rule ';
+        card.appendChild(h('p', {class: 'rule-reason', text: reasonPrefix + res.eliminated[rule.rule_id].join(' and ') + '.'}));
+      }
+      const acts = [];
+      if (compat && res.review_required && isNewCandidate){
+        acts.push(h('button', {
+          type: 'button',
+          class: 'btn primary btn-accept-rule',
+          dataset: {ruleId: rule.rule_id},
+          text: 'Accept new candidate',
+          onclick: () => acceptCandidateRule(rule.rule_id),
+        }));
+      }
+      if (isRejected || (compat && res.legacy_review_required && priorRuleSet.has(rule.rule_id))){
+        acts.push(h('button', {
+          type: 'button',
+          class: 'btn subtle btn-reconsider-rule',
+          dataset: {ruleId: rule.rule_id},
+          text: 'Reconsider this rule',
+          onclick: () => reconsiderRule(rule.rule_id),
+        }));
+      }
+      if (acts.length){
+        card.appendChild(h('div', {class: 'rule-actions'}, ...acts));
       }
       ruleList.appendChild(card);
     });
@@ -1436,9 +1629,12 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     const nfSlot = byId('nonefit-slot');
     clear(nfSlot);
     if (res.status === 'none_fit'){
+      const reasonCopy = res.none_fit_reason === 'explicit_rejection'
+        ? 'Explicit rejection is active — rejected rules will not auto-settle on replay without explicit reconsideration. You can save this as a "none_fit" decision row or open "+ Add a new interpretation row" below.'
+        : 'Current answers conflict with every listed rule (no explicit rejection recorded). You can save this row, adjust answers, or open "+ Add a new interpretation row" below.';
       nfSlot.appendChild(h('div', {class: 'callout nonefit'},
-        h('h3', {text: 'None of the listed interpretations fit'}),
-        h('p', {text: 'You can save this as a "none_fit" decision row or open "+ Add a new interpretation row" below to test a new rule right away.'}),
+        h('h3', {text: res.none_fit_reason === 'explicit_rejection' ? 'None of the listed interpretations fit (explicit rejection)' : 'No listed interpretation matches these answers'}),
+        h('p', {text: reasonCopy}),
       ));
     }
 
@@ -1449,7 +1645,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 
   function saveCurrentDecision(){
     const analysis = currentAnalysis();
-    const res = resolveJS(analysis, state.answers, state.noneFit);
+    const res = resolveJS(analysis, state.answers, state.noneFit, currentResolveOpts());
     const by = (byId('reviewer-name').value || 'reviewer').trim() || 'reviewer';
     const note = (byId('decision-note').value || '').trim();
     const nextNum = state.decisions.length + 1;
@@ -1466,6 +1662,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
       status: res.status,
       chosen_rule_id: res.chosen_rule_id,
       compatible_rules: res.compatible_rules.join('|'),
+      none_fit_reason: res.none_fit_reason || '',
+      rejected_rules: (res.rejected_rules || []).join('|'),
       contact_list: res.contact_list.join('|'),
       contact_count: res.contact_count == null ? '' : String(res.contact_count),
       holdout_case: Object.keys(res.holdout_predictions)[0] || '',
@@ -1481,13 +1679,13 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
       state.activeRerunDiff = {
         priorId: prior.decision_id,
         newId: decId,
-        priorRule: prior.chosen_rule_id,
+        priorRule: prior.chosen_rule_id || prior.status,
         newRule: res.chosen_rule_id || res.status,
         priorContacts: prior.contacts,
         newContacts: res.contact_list,
         added: res.contact_list.filter(x => !beforeSet.has(x)),
         removed: prior.contacts.filter(x => !afterSet.has(x)),
-        equalTotalSwap: prior.contacts.length === res.contact_list.length && prior.contacts.join('|') !== res.contact_list.join('|'),
+        equalTotalSwap: prior.contacts.length > 0 && prior.contacts.length === res.contact_list.length && prior.contacts.join('|') !== res.contact_list.join('|'),
       };
       state.replayingFrom = null;
     }
@@ -1503,21 +1701,46 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     state.rev = Number(askMeta.latest_rev);
     const priorAnswers = JSON.parse(dec.answers_json || '{}');
     state.answers = Object.assign({}, priorAnswers);
-    state.noneFit = false;
     state.holdoutVerdict = '';
+    state.acceptedRuleId = '';
+
+    const priorRevData = DATA.asks[dec.ask_id].revisions[String(dec.revision)];
+    const priorRevRuleIds = priorRevData ? priorRevData.rules.map(r => r.rule_id) : [];
+    const priorReason = (dec.none_fit_reason || '').trim();
+    let priorRejected = parseRuleListJS(dec.rejected_rules);
+    const isLegacyAmbiguous = dec.status === 'none_fit' && !priorReason && !priorRejected.length;
+    const hadExplicitRejection = priorRejected.length > 0 || priorReason === 'explicit_rejection';
+    if (priorReason === 'explicit_rejection' && !priorRejected.length){
+      priorRejected = priorRevRuleIds.slice();
+    }
+
+    state.priorRuleIds = priorRevRuleIds;
+    state.noneFit = false;
+    state.rejectedRules = isLegacyAmbiguous ? [] : priorRejected;
+    state.legacyReview = isLegacyAmbiguous;
+    state.requireReview = hadExplicitRejection && !dec.chosen_rule_id;
+
     const analysis = currentAnalysis();
-    const res = resolveJS(analysis, state.answers, false);
+    const res = resolveJS(analysis, state.answers, state.noneFit, currentResolveOpts());
     state.replayingFrom = {
       decision_id: dec.decision_id,
       revision: dec.revision,
       chosen_rule_id: dec.chosen_rule_id,
       status: dec.status,
+      none_fit_reason: priorReason,
+      rejected_rules: priorRejected,
       priorAnswers,
       contacts: (dec.contact_list || '').split('|').filter(Boolean),
       witness: res.next_separating_cases[0] || '',
     };
-    playCue('morph');
-    toast(res.status === 'open'
+    playCue(isLegacyAmbiguous || hadExplicitRejection ? 'refuse' : 'morph');
+    toast(isLegacyAmbiguous
+      ? `Legacy none_fit ${dec.decision_id} needs review — automatic settlement held`
+      : res.status === 'reopened'
+      ? `New candidate(s) arrived for ${dec.decision_id} — review before settling`
+      : res.status === 'none_fit' && res.none_fit_reason === 'explicit_rejection'
+      ? `Rejection preserved from ${dec.decision_id} — automatic settlement held`
+      : res.status === 'open'
       ? `Reopened ${dec.decision_id}: answer ${res.next_separating_cases.join(', ')}`
       : `${dec.decision_id} stayed settled at Rev ${state.rev}`);
     render();
@@ -1555,11 +1778,21 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
       const ansText = Object.entries(ansObj).map(([k, v]) => `${k}=${v}`).join(', ') || '—';
       const askMeta = DATA.asks[d.ask_id].meta;
       const canRerun = Number(d.revision) < Number(askMeta.latest_rev);
+      const statusSub = d.none_fit_reason === 'explicit_rejection'
+        ? `explicit rejection (${parseRuleListJS(d.rejected_rules).length})`
+        : d.none_fit_reason === 'conflicting_answers'
+        ? 'conflicting answers'
+        : d.status === 'none_fit'
+        ? 'legacy none_fit'
+        : '';
       const tr = h('tr', {},
         h('td', {}, h('code', {text: d.decision_id})),
         h('td', {text: `${d.ask_id} · Rev ${d.revision}`}),
         h('td', {}, h('strong', {text: d.by}), h('div', {style: 'font-size:12.5px;color:var(--mute)', text: ansText})),
-        h('td', {}, h('span', {class: d.status === 'settled' ? 'badge good' : 'badge warn', text: d.chosen_rule_id || d.status})),
+        h('td', {},
+          h('span', {class: d.status === 'settled' ? 'badge good' : d.status === 'none_fit' ? 'badge bad' : 'badge warn', text: d.chosen_rule_id || d.status}),
+          statusSub ? h('div', {style: 'font-size:12px;color:var(--mute);margin-top:2px', text: statusSub}) : null,
+        ),
         h('td', {text: d.contact_list ? `${d.contact_list.split('|').join(', ')} (${d.contact_count})` : '—'}),
         h('td', {text: [d.supersedes ? 'supersedes ' + d.supersedes : '', d.reopen_witness ? 'witness ' + d.reopen_witness : ''].filter(Boolean).join(' · ') || '—'}),
         h('td', {}, canRerun
@@ -1605,7 +1838,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   }
 
   function exportDecisionsCsv(){
-    const cols = ['decision_id','at','by','ask_id','revision','supersedes','answers_json','status','chosen_rule_id','compatible_rules','contact_list','contact_count','holdout_case','holdout_ok','reopen_witness','note','spec_sha256'];
+    const cols = ['decision_id','at','by','ask_id','revision','supersedes','answers_json','status','chosen_rule_id','compatible_rules','none_fit_reason','rejected_rules','contact_list','contact_count','holdout_case','holdout_ok','reopen_witness','note','spec_sha256'];
     const q = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
     return [cols.join(',')].concat(state.decisions.map(r => cols.map(c => q(r[c])).join(','))).join('\n') + '\n';
   }
@@ -1614,27 +1847,38 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   byId('btn-arrive-rev2').addEventListener('click', () => {
     const askMeta = DATA.asks[state.askId].meta;
     if (state.rev < Number(askMeta.latest_rev)){
-      // Preserve any existing answers as a live rerun!
+      // Preserve any existing answers and explicit rejections as a live rerun!
       const priorAns = Object.assign({}, state.answers);
       const analysisBefore = currentAnalysis();
-      const resBefore = resolveJS(analysisBefore, priorAns, state.noneFit);
+      const resBefore = resolveJS(analysisBefore, priorAns, state.noneFit, currentResolveOpts());
+      const hadRejection = state.noneFit || state.rejectedRules.length > 0;
+      const priorRuleIds = analysisBefore.rules.map(r => r.rule_id);
+      if (hadRejection){
+        state.rejectedRules = Array.from(new Set(state.rejectedRules.concat(state.noneFit ? priorRuleIds : []))).sort();
+        state.noneFit = false;
+        state.requireReview = !resBefore.chosen_rule_id;
+        state.priorRuleIds = priorRuleIds;
+      }
       state.rev = Number(askMeta.latest_rev);
-      if (Object.keys(priorAns).length){
+      if (Object.keys(priorAns).length || hadRejection){
         state.replayingFrom = {
           decision_id: 'in-progress',
           revision: String(askMeta.base_rev),
           chosen_rule_id: resBefore.chosen_rule_id,
           status: resBefore.status,
+          none_fit_reason: resBefore.none_fit_reason,
+          rejected_rules: state.rejectedRules.slice(),
           priorAnswers: priorAns,
           contacts: resBefore.contact_list,
           witness: '',
         };
       }
       playCue('morph');
-      toast('Rev 2 interpretation arrived — replaying answers.');
+      toast(hadRejection ? 'Rev 2 arrived — prior explicit rejection preserved.' : 'Rev 2 interpretation arrived — replaying answers.');
     } else {
       state.rev = Number(askMeta.base_rev);
       state.answers = {};
+      clearRejectionState();
       state.replayingFrom = null;
       playCue('close');
       toast('Returned to Rev 1 neutral bench.');
@@ -1644,7 +1888,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 
   byId('btn-reset').addEventListener('click', () => {
     state.answers = {};
-    state.noneFit = false;
+    clearRejectionState();
     state.holdoutVerdict = '';
     state.replayingFrom = null;
     state.activeRerunDiff = null;
@@ -1655,8 +1899,17 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 
   byId('btn-save-decision').addEventListener('click', saveCurrentDecision);
   byId('btn-none-fit').addEventListener('click', () => {
-    state.noneFit = !state.noneFit;
-    if (state.noneFit) byId('custom-rule-details').open = true;
+    const analysis = currentAnalysis();
+    if (state.noneFit && !state.replayingFrom){
+      state.noneFit = false;
+      state.rejectedRules = [];
+    } else {
+      state.noneFit = true;
+      state.rejectedRules = Array.from(new Set(state.rejectedRules.concat(analysis.rules.map(r => r.rule_id)))).sort();
+      state.legacyReview = false;
+      state.acceptedRuleId = '';
+      byId('custom-rule-details').open = true;
+    }
     playCue('refuse');
     render();
   });
@@ -1685,7 +1938,9 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
       plain_english: `Count distinct ${grain}${wknd ? ' (weekdays only)' : ''}; include with ${comparison.replace('_', ' ')} ${threshold}${consec ? ' consecutive' : ''}.`,
     };
     (state.customRules[state.askId] = state.customRules[state.askId] || []).push(newRule);
+    // Keep previously rejected rules rejected so only the new custom rule enters as a fresh candidate.
     state.noneFit = false;
+    state.acceptedRuleId = '';
     playCue('morph');
     toast(`Added "${label}" and reran active answers.`);
     render();
@@ -1705,7 +1960,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     state.askId = 'came-twice-may';
     state.rev = 1;
     state.answers = {Bo: 'unsure', Cy: 'exclude'};
-    state.noneFit = false;
+    clearRejectionState();
     state.replayingFrom = null;
     playCue('morph');
     toast('Loaded F02 (Bo=Unsure, Cy=Exclude) — watch Dee pivot open!');
@@ -1748,7 +2003,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   window.DEF_ASKS = {
     state,
     currentAnalysis,
-    resolve: () => resolveJS(currentAnalysis(), state.answers, state.noneFit),
+    resolve: () => resolveJS(currentAnalysis(), state.answers, state.noneFit, currentResolveOpts()),
     csv: exportDecisionsCsv,
   };
 

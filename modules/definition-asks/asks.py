@@ -46,10 +46,12 @@ VALID_GRAINS = ("visits", "days")
 VALID_COMPARISONS = ("exactly", "at_least")
 VALID_ANSWERS = ("include", "exclude", "unsure")
 VALID_DECISION_STATUS = ("settled", "open", "reopened", "none_fit")
+VALID_NONE_FIT_REASONS = ("", "explicit_rejection", "conflicting_answers")
 
 DECISION_FIELDS = (
     "decision_id", "at", "by", "ask_id", "revision", "supersedes",
     "answers_json", "status", "chosen_rule_id", "compatible_rules",
+    "none_fit_reason", "rejected_rules",
     "contact_list", "contact_count", "holdout_case", "holdout_ok",
     "reopen_witness", "note", "spec_sha256",
 )
@@ -87,6 +89,21 @@ def parse_iso_date(text, ctx="date"):
     if parsed.isoformat() != text:
         raise HoldError("bad_date", f"{ctx}: non-canonical ISO date {text!r}")
     return parsed
+
+
+def parse_rule_list(value, ctx="rejected_rules"):
+    """Parse a pipe-delimited string or iterable of rule IDs into a sorted unique list."""
+    if not value:
+        return []
+    if isinstance(value, str):
+        parts = value.split("|")
+        if any(not p.strip() for p in parts):
+            raise HoldError("bad_decision", f"{ctx}: empty rule id in {value!r}")
+        return sorted({p.strip() for p in parts})
+    cleaned = [str(x).strip() for x in value]
+    if any(not x for x in cleaned):
+        raise HoldError("bad_decision", f"{ctx}: empty rule id in {value!r}")
+    return sorted(set(cleaned))
 
 
 def read_csv(path):
@@ -214,6 +231,13 @@ def validate_store(store):
             raise HoldError("unknown_ask", f"decision {did} references unknown ask {d.get('ask_id')!r}")
         if d.get("status") not in VALID_DECISION_STATUS:
             raise HoldError("bad_decision", f"decision {did} has invalid status {d.get('status')!r}")
+        nfr = (d.get("none_fit_reason") or "").strip()
+        if nfr not in VALID_NONE_FIT_REASONS:
+            raise HoldError("bad_decision", f"decision {did} has invalid none_fit_reason {nfr!r}")
+        rej = parse_rule_list(d.get("rejected_rules") or "", f"decision {did}.rejected_rules")
+        chosen = (d.get("chosen_rule_id") or "").strip()
+        if chosen and chosen in rej:
+            raise HoldError("bad_decision", f"decision {did}: chosen_rule_id {chosen!r} cannot also be in rejected_rules")
         try:
             ans = json.loads(d.get("answers_json") or "{}")
         except json.JSONDecodeError as exc:
@@ -522,8 +546,10 @@ def _split_score(entity_id, members, compatible_ids):
     return -(p * math.log2(p) + (1 - p) * math.log2(1 - p))
 
 
-def resolve_answers(analysis, answers, none_fit=False):
-    """Filter candidate rules by reviewer answers; compute adaptive pivot when Unsure stalls a panel."""
+def resolve_answers(analysis, answers, none_fit=False, rejected_rules=None,
+                    require_review=False, accept_rule="", legacy_review=False,
+                    prior_rule_ids=None):
+    """Filter candidate rules by reviewer answers; preserve explicit rejection and adaptive pivots."""
     answers = dict(answers or {})
     for k, v in answers.items():
         if v not in VALID_ANSWERS:
@@ -531,27 +557,47 @@ def resolve_answers(analysis, answers, none_fit=False):
 
     members = analysis["members"]
     all_rids = [r["rule_id"] for r in analysis["rules"]]
+    rejected_set = set(parse_rule_list(rejected_rules, "rejected_rules"))
+    if none_fit:
+        rejected_set.update(all_rids)
+
+    accept_rule = (accept_rule or "").strip()
+    if accept_rule:
+        if accept_rule not in all_rids:
+            raise HoldError("unknown_rule", f"accepted rule {accept_rule!r} is not in this revision")
+        if accept_rule in rejected_set:
+            raise HoldError(
+                "rule_explicitly_rejected",
+                f"cannot accept {accept_rule!r} without explicit reconsideration",
+            )
+
     compatible = []
     eliminated = {}
+    held_rejected_rules = []
+    rejected_but_answer_compatible = []
 
-    if not none_fit:
-        for rid in all_rids:
-            reasons = []
-            for eid, verdict in sorted(answers.items()):
-                if verdict == "unsure":
-                    continue
-                is_in = eid in members[rid]
-                if verdict == "include" and not is_in:
-                    reasons.append(f"excludes {eid}")
-                elif verdict == "exclude" and is_in:
-                    reasons.append(f"includes {eid}")
-            if reasons:
-                eliminated[rid] = reasons
+    for rid in all_rids:
+        reasons = []
+        for eid, verdict in sorted(answers.items()):
+            if verdict == "unsure":
+                continue
+            is_in = eid in members[rid]
+            if verdict == "include" and not is_in:
+                reasons.append(f"excludes {eid}")
+            elif verdict == "exclude" and is_in:
+                reasons.append(f"includes {eid}")
+        if rid in rejected_set:
+            held_rejected_rules.append(rid)
+            if not reasons:
+                rejected_but_answer_compatible.append(rid)
+            if none_fit and not rejected_rules:
+                eliminated[rid] = ["reviewer indicated none of the listed rules fit"]
             else:
-                compatible.append(rid)
-    else:
-        for rid in all_rids:
-            eliminated[rid] = ["reviewer indicated none of the listed rules fit"]
+                eliminated[rid] = ["explicitly rejected by reviewer"] + reasons
+        elif reasons:
+            eliminated[rid] = reasons
+        else:
+            compatible.append(rid)
 
     all_ids = [e["entity_id"] for e in analysis["entities"]]
     if compatible:
@@ -563,9 +609,39 @@ def resolve_answers(analysis, answers, none_fit=False):
     else:
         certain_in, certain_out, still_depends = [], [], []
 
-    if none_fit or not compatible:
+    prior_set = set(prior_rule_ids or ())
+    none_fit_reason = ""
+    if none_fit:
         status = "none_fit"
+        none_fit_reason = "explicit_rejection"
         chosen_rule_id = ""
+    elif not compatible:
+        if legacy_review:
+            status = "reopened"
+            chosen_rule_id = ""
+        else:
+            status = "none_fit"
+            none_fit_reason = "explicit_rejection" if held_rejected_rules else "conflicting_answers"
+            chosen_rule_id = ""
+    elif require_review or legacy_review:
+        if accept_rule:
+            if accept_rule not in compatible:
+                raise HoldError(
+                    "accepted_rule_incompatible",
+                    f"rule {accept_rule!r} does not match current answers",
+                )
+            if legacy_review and prior_set and accept_rule in prior_set:
+                raise HoldError(
+                    "rule_requires_reconsideration",
+                    f"prior rule {accept_rule!r} requires explicit reconsideration",
+                )
+            status = "settled"
+            chosen_rule_id = accept_rule
+        else:
+            status = "reopened"
+            chosen_rule_id = ""
+            if held_rejected_rules:
+                none_fit_reason = "explicit_rejection"
     elif len(compatible) == 1:
         status = "settled"
         chosen_rule_id = compatible[0]
@@ -603,6 +679,12 @@ def resolve_answers(analysis, answers, none_fit=False):
         "chosen_rule_id": chosen_rule_id,
         "compatible_rules": compatible,
         "eliminated": eliminated,
+        "none_fit_reason": none_fit_reason,
+        "rejected_rules": sorted(rejected_set),
+        "held_rejected_rules": held_rejected_rules,
+        "rejected_but_answer_compatible": rejected_but_answer_compatible,
+        "review_required": bool(status == "reopened"),
+        "legacy_review_required": bool(legacy_review and status == "reopened"),
         "certain_in": certain_in,
         "certain_out": certain_out,
         "still_depends": still_depends,
@@ -616,11 +698,8 @@ def resolve_answers(analysis, answers, none_fit=False):
     }
 
 
-def build_decision_row(store, ask_id, revision, by, answers, holdout_case="", holdout_ok="",
-                       supersedes="", reopen_witness="", note="", none_fit=False,
-                       at=None, decision_id=None, extra_rules=None):
-    analysis = analyze_revision(store, ask_id, revision, extra_rules=extra_rules)
-    res = resolve_answers(analysis, answers, none_fit=none_fit)
+def decision_row_from_resolution(store, analysis, res, by, answers, holdout_case="", holdout_ok="",
+                                 supersedes="", reopen_witness="", note="", at=None, decision_id=None):
     existing_ids = {d["decision_id"] for d in store["decisions"]}
     if not decision_id:
         n = len(existing_ids) + 1
@@ -632,13 +711,15 @@ def build_decision_row(store, ask_id, revision, by, answers, holdout_case="", ho
         "decision_id": decision_id,
         "at": at,
         "by": by,
-        "ask_id": ask_id,
-        "revision": str(int(revision)),
+        "ask_id": analysis["ask"]["ask_id"],
+        "revision": str(int(analysis["revision"])),
         "supersedes": supersedes,
         "answers_json": wire(answers),
         "status": res["status"],
         "chosen_rule_id": res["chosen_rule_id"],
         "compatible_rules": "|".join(res["compatible_rules"]),
+        "none_fit_reason": res.get("none_fit_reason", ""),
+        "rejected_rules": "|".join(res.get("rejected_rules", ())),
         "contact_list": "|".join(res["contact_list"]),
         "contact_count": "" if res["contact_count"] is None else str(res["contact_count"]),
         "holdout_case": holdout_case,
@@ -649,22 +730,77 @@ def build_decision_row(store, ask_id, revision, by, answers, holdout_case="", ho
     }
 
 
-def rerun_decision(store, prior_decision, target_rev, extra_rules=None, new_answers=None):
-    """Replay a saved decision row when a new interpretation arrives; reopen only on collision."""
+def build_decision_row(store, ask_id, revision, by, answers, holdout_case="", holdout_ok="",
+                       supersedes="", reopen_witness="", note="", none_fit=False,
+                       rejected_rules=None, require_review=False, accept_rule="",
+                       legacy_review=False, prior_rule_ids=None,
+                       at=None, decision_id=None, extra_rules=None):
+    analysis = analyze_revision(store, ask_id, revision, extra_rules=extra_rules)
+    res = resolve_answers(
+        analysis, answers, none_fit=none_fit, rejected_rules=rejected_rules,
+        require_review=require_review, accept_rule=accept_rule,
+        legacy_review=legacy_review, prior_rule_ids=prior_rule_ids,
+    )
+    return decision_row_from_resolution(
+        store, analysis, res, by, answers, holdout_case=holdout_case,
+        holdout_ok=holdout_ok, supersedes=supersedes, reopen_witness=reopen_witness,
+        note=note, at=at, decision_id=decision_id,
+    )
+
+
+def rerun_decision(store, prior_decision, target_rev, extra_rules=None, new_answers=None,
+                   reconsider_rules=None, reconsider_all=False, accept_rule="", none_fit=False):
+    """Replay a saved decision row when a new interpretation arrives; preserve explicit rejections."""
     ask_id = prior_decision["ask_id"]
+    prior_rev = int(prior_decision["revision"])
+    prior_status = prior_decision.get("status", "")
+    prior_none_fit_reason = (prior_decision.get("none_fit_reason") or "").strip()
+    prior_rejected = parse_rule_list(prior_decision.get("rejected_rules") or "", "prior.rejected_rules")
     prior_answers = json.loads(prior_decision.get("answers_json") or "{}")
     prior_contacts = [x for x in (prior_decision.get("contact_list") or "").split("|") if x]
     prior_rule = prior_decision.get("chosen_rule_id", "")
 
-    analysis_new = analyze_revision(store, ask_id, target_rev, extra_rules=extra_rules)
-    replay_before = resolve_answers(analysis_new, prior_answers)
+    _, _, _, prior_rev_rules, _ = slice_revision(store, ask_id, prior_rev)
+    prior_rev_rule_ids = [r["rule_id"] for r in prior_rev_rules]
+    prior_is_legacy_ambiguous = bool(
+        prior_status == "none_fit" and not prior_none_fit_reason and not prior_rejected
+    )
+    prior_had_explicit_rejection = bool(prior_rejected or prior_none_fit_reason == "explicit_rejection")
+    if prior_none_fit_reason == "explicit_rejection" and not prior_rejected:
+        prior_rejected = list(prior_rev_rule_ids)
 
-    # Determine whether the saved decision collided with the newly arrived interpretation(s).
-    if replay_before["status"] == "open":
+    analysis_new = analyze_revision(store, ask_id, target_rev, extra_rules=extra_rules)
+    all_new_rids = {r["rule_id"] for r in analysis_new["rules"]}
+    new_candidates_arrived = [
+        r["rule_id"] for r in analysis_new["rules"]
+        if r["rule_id"] not in set(prior_rev_rule_ids)
+    ]
+
+    before_require_review = bool(prior_had_explicit_rejection and not prior_rule)
+    replay_before = resolve_answers(
+        analysis_new,
+        prior_answers,
+        rejected_rules=prior_rejected,
+        require_review=before_require_review,
+        legacy_review=prior_is_legacy_ambiguous,
+        prior_rule_ids=prior_rev_rule_ids,
+    )
+
+    witness = ""
+    synthetic_witness = None
+    if prior_is_legacy_ambiguous:
+        rerun_state = "needs_review_legacy_none_fit"
+        witness = replay_before["next_separating_cases"][0] if replay_before["next_separating_cases"] else ""
+    elif before_require_review:
+        if replay_before["compatible_rules"]:
+            rerun_state = "reopened_new_candidate_after_rejection"
+            witness = replay_before["next_separating_cases"][0] if replay_before["next_separating_cases"] else ""
+        else:
+            rerun_state = "held_explicit_rejection"
+    elif replay_before["status"] == "open":
         rerun_state = "reopened_by_new_interpretation"
         witness = replay_before["next_separating_cases"][0] if replay_before["next_separating_cases"] else ""
         # If no existing row separates the remaining rules, synthesize a witness automatically.
-        synthetic_witness = None
         if not witness and len(replay_before["compatible_rules"]) >= 2:
             rmap = {r["rule_id"]: r for r in analysis_new["rules"]}
             ra = rmap[replay_before["compatible_rules"][0]]
@@ -672,21 +808,54 @@ def rerun_decision(store, prior_decision, target_rev, extra_rules=None, new_answ
             synthetic_witness = distinguish_pair(ra, rb, analysis_new["ask"])
     elif replay_before["status"] == "settled":
         new_contacts = replay_before["contact_list"]
-        if new_contacts == prior_contacts and replay_before["chosen_rule_id"] == prior_rule:
+        if prior_status == "none_fit":
+            rerun_state = "settled_by_new_interpretation"
+        elif new_contacts == prior_contacts and replay_before["chosen_rule_id"] == prior_rule:
             rerun_state = "still_settled_unchanged"
         else:
             rerun_state = "still_settled_membership_changed"
-        witness = ""
-        synthetic_witness = None
     else:
         rerun_state = "invalidated_no_match"
-        witness = ""
-        synthetic_witness = None
+
+    reconsider_list = parse_rule_list(reconsider_rules, "reconsider_rules")
+    known_reconsider_targets = all_new_rids | set(prior_rejected) | set(prior_rev_rule_ids)
+    for rid in reconsider_list:
+        if rid not in known_reconsider_targets:
+            raise HoldError("unknown_rule", f"cannot reconsider unknown rule {rid!r}")
+
+    after_rejected = set(prior_rejected)
+    lifted_any = bool(reconsider_all or reconsider_list)
+    if reconsider_all:
+        after_rejected.clear()
+        reconsidered_effective = sorted(
+            set(prior_rejected) | (set(prior_rev_rule_ids) if prior_is_legacy_ambiguous else set())
+        )
+    elif reconsider_list:
+        if prior_is_legacy_ambiguous:
+            # Specific reconsideration on a legacy none_fit row reinstates only the named rule(s).
+            after_rejected.update(set(prior_rev_rule_ids) - set(reconsider_list))
+        for rid in reconsider_list:
+            after_rejected.discard(rid)
+        reconsidered_effective = reconsider_list
+    else:
+        reconsidered_effective = []
+
+    after_legacy = bool(prior_is_legacy_ambiguous and not lifted_any and not none_fit)
+    after_require_review = bool(before_require_review and not lifted_any and not none_fit)
 
     merged_answers = dict(prior_answers)
     if new_answers:
         merged_answers.update(new_answers)
-    replay_after = resolve_answers(analysis_new, merged_answers)
+    replay_after = resolve_answers(
+        analysis_new,
+        merged_answers,
+        none_fit=none_fit,
+        rejected_rules=sorted(after_rejected),
+        require_review=after_require_review,
+        accept_rule=accept_rule,
+        legacy_review=after_legacy,
+        prior_rule_ids=prior_rev_rule_ids,
+    )
 
     after_contacts = replay_after["contact_list"]
     added = sorted(set(after_contacts) - set(prior_contacts)) if after_contacts else []
@@ -700,14 +869,24 @@ def rerun_decision(store, prior_decision, target_rev, extra_rules=None, new_answ
     return {
         "ask_id": ask_id,
         "prior_decision_id": prior_decision["decision_id"],
-        "prior_revision": int(prior_decision["revision"]),
+        "prior_revision": prior_rev,
         "target_revision": int(target_rev),
+        "prior_status": prior_status,
+        "prior_none_fit_reason": prior_none_fit_reason,
+        "prior_rejected_rules": prior_rejected,
+        "prior_is_legacy_ambiguous": prior_is_legacy_ambiguous,
         "prior_rule": prior_rule,
         "prior_contacts": prior_contacts,
         "prior_answers": prior_answers,
         "rerun_state": rerun_state,
         "reopen_witness": witness,
         "synthetic_witness": synthetic_witness,
+        "new_candidates_arrived": new_candidates_arrived,
+        "new_candidates_compatible": [
+            r for r in replay_before["compatible_rules"] if r in set(new_candidates_arrived)
+        ],
+        "reconsidered_rules": reconsidered_effective,
+        "accepted_rule": (accept_rule or "").strip(),
         "replay_before_new_answer": replay_before,
         "merged_answers": merged_answers,
         "replay_after_new_answer": replay_after,
@@ -937,6 +1116,10 @@ def main(argv=None):
     p_rer.add_argument("--rev", type=int, required=True)
     p_rer.add_argument("--by", default="")
     p_rer.add_argument("--answer", action="append", default=[], help="New answer Entity=include|exclude|unsure")
+    p_rer.add_argument("--reconsider", action="append", default=[], help="Explicitly reconsider a previously rejected rule_id")
+    p_rer.add_argument("--reconsider-all", action="store_true", help="Explicitly lift all prior rule rejections / legacy none_fit hold")
+    p_rer.add_argument("--accept-rule", default="", help="Explicitly accept a newly arrived compatible rule_id after prior rejection")
+    p_rer.add_argument("--none-fit", action="store_true", help="Explicitly reject all candidate rules at the target revision too")
     p_rer.add_argument("--note", default="")
     p_rer.add_argument("--at", default="")
     p_rer.add_argument("--id", default="")
@@ -990,11 +1173,16 @@ def main(argv=None):
         if prior is None:
             raise HoldError("missing_decision", f"decision {args.decision!r} not found")
         new_ans = parse_kv_answers(args.answer)
-        rr = rerun_decision(store, prior, args.rev, new_answers=new_ans)
+        rr = rerun_decision(
+            store, prior, args.rev, new_answers=new_ans,
+            reconsider_rules=args.reconsider, reconsider_all=args.reconsider_all,
+            accept_rule=args.accept_rule, none_fit=args.none_fit,
+        )
         if args.write:
             by = args.by or prior["by"]
-            row = build_decision_row(
-                store, prior["ask_id"], args.rev, by, rr["merged_answers"],
+            analysis_new = analyze_revision(store, prior["ask_id"], args.rev)
+            row = decision_row_from_resolution(
+                store, analysis_new, rr["replay_after_new_answer"], by, rr["merged_answers"],
                 supersedes=prior["decision_id"], reopen_witness=rr["reopen_witness"],
                 note=args.note or f"Rerun of {prior['decision_id']} at rev {args.rev} ({rr['rerun_state']})",
                 at=args.at or None, decision_id=args.id or None,

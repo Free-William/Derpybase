@@ -24,6 +24,8 @@ python modules/definition-asks/asks.py check          # Validate rows, 126-histo
 python modules/definition-asks/asks.py inspect        # Neutral partition, minimal panel, equal-total swap alert
 python modules/definition-asks/asks.py decide --ask came-twice-may --rev 1 --by alice --answer Bo=exclude --answer Cy=exclude --holdout Dee=include
 python modules/definition-asks/asks.py rerun --decision dec-001 --rev 2 --answer Fay=exclude
+python modules/definition-asks/asks.py rerun --decision dec-009 --rev 2 --reconsider exact_visits
+python modules/definition-asks/asks.py rerun --decision dec-009 --rev 2 --accept-rule exact_consecutive_days
 python modules/definition-asks/asks.py fork-bench     # Static panel vs adaptive pivot-on-unsure
 python modules/definition-asks/asks.py build          # Build index.html via semantic-layer/ux/pagekit
 python -m unittest modules/definition-asks/test_asks.py
@@ -37,7 +39,7 @@ The *Who counts* worksheet in `Derpy_Ideas.xlsx` hardcoded two gold cells (`Bo`,
 
 1. **Strict neutrality on load**: `preferred_rule` is `None`; every conflicting row starts unanswered (`Include` / `Exclude` / `Unsure`, plus `None of these fit`).
 2. **Automatic minimal panel & equal-total swap detection**: discovers `(Bo, Cy)` and hold-out `Dee` from rows, and flags every equal-count membership swap (`2 == 2` swapping `Bo ↔ Dee`; `3 == 3` swapping `p18 ↔ p40`).
-3. **Live rerun with answer preservation**: when `exact_consecutive_days` (`Rev 2`) or a reviewer's custom declarative rule arrives, prior saved answers replay automatically — reopening **only** on collision (`exact_days` vs `exact_consecutive_days`) and surfacing only the single new witness (`Fay: May 1 & May 3`), while leaving non-colliding decisions (`exact_visits`) settled with an explicit membership diff.
+3. **Live rerun with answer & rejection preservation**: when `exact_consecutive_days` (`Rev 2`) or a reviewer's custom declarative rule arrives, prior saved answers replay automatically — reopening **only** on collision (`exact_days` vs `exact_consecutive_days`) and surfacing only the single new witness (`Fay: May 1 & May 3`), while leaving non-colliding decisions (`exact_visits`) settled with an explicit membership diff. Decisions saved with **None of these fit** record `none_fit_reason=explicit_rejection` and `rejected_rules` separately from `conflicting_answers`: on replay, rejected rules never auto-settle without explicit reconsideration (`--reconsider` / `--reconsider-all` or **Reconsider this rule**), new candidates appear pending review (`status=reopened`, contact list pending until `--accept-rule` / **Accept new candidate**), and legacy `none_fit` rows with ambiguous provenance ask for review rather than auto-settling.
 4. **Adaptive pivot-on-unsure (winning fork)**: if a reviewer clicks `Unsure` on `Bo` or `Cy`, a static panel stalls in 4/4 Rev 1 scenarios. Ranking unanswered conflicting rows by split entropy surfaces `Dee` (`3 visits across 2 days`) and settles **2/4 (50%)** of Rev 1 single-Unsure stalls and **2/5 (40%)** of open Rev 2 stalls without forcing a guess (`rows/fork_trials.csv`, `rows/forks.csv`).
 
 ## Gamer check

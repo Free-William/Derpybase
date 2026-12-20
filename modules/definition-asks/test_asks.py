@@ -2,8 +2,11 @@
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Unit tests for modules/definition-asks (B20: The definition asks)."""
 import copy
+import csv
 import json
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -170,6 +173,246 @@ class TestDefinitionAsks(unittest.TestCase):
         self.assertEqual(rr_v["replay_before_new_answer"]["chosen_rule_id"], "exact_visits")
         self.assertEqual(rr_v["diff"]["added"], ["Fay"])
 
+    def test_explicit_rejection_preserved_on_replay_against_paired_control(self):
+        # Paired control: Bo=include, Cy=exclude -> settles exact_visits at Rev 1 and Rev 2
+        ctrl_r1 = asks.build_decision_row(
+            self.store, "came-twice-may", 1, "fixture", {"Bo": "include", "Cy": "exclude"},
+        )
+        self.assertEqual(ctrl_r1["status"], "settled")
+        self.assertEqual(ctrl_r1["chosen_rule_id"], "exact_visits")
+        self.assertEqual(ctrl_r1["none_fit_reason"], "")
+        self.assertEqual(ctrl_r1["rejected_rules"], "")
+        ctrl_rr = asks.rerun_decision(self.store, ctrl_r1, 2)
+        self.assertEqual(ctrl_rr["rerun_state"], "still_settled_membership_changed")
+        self.assertEqual(ctrl_rr["replay_before_new_answer"]["status"], "settled")
+        self.assertEqual(ctrl_rr["replay_before_new_answer"]["chosen_rule_id"], "exact_visits")
+        self.assertEqual(ctrl_rr["replay_before_new_answer"]["contact_list"], ["Ada", "Bo", "Fay"])
+
+        # Explicit rejection: same answers + none_fit=True -> must NOT auto-settle on exact_visits at Rev 2
+        rej_r1 = asks.build_decision_row(
+            self.store, "came-twice-may", 1, "fixture",
+            {"Bo": "include", "Cy": "exclude"}, none_fit=True,
+        )
+        self.assertEqual(rej_r1["status"], "none_fit")
+        self.assertEqual(rej_r1["chosen_rule_id"], "")
+        self.assertEqual(rej_r1["none_fit_reason"], "explicit_rejection")
+        self.assertEqual(
+            rej_r1["rejected_rules"],
+            "at_least_days|at_least_visits|exact_days|exact_visits",
+        )
+        rej_rr = asks.rerun_decision(self.store, rej_r1, 2)
+        self.assertEqual(rej_rr["rerun_state"], "held_explicit_rejection")
+        self.assertEqual(rej_rr["new_candidates_arrived"], ["exact_consecutive_days"])
+        self.assertEqual(rej_rr["new_candidates_compatible"], [])
+        for key in ("replay_before_new_answer", "replay_after_new_answer"):
+            self.assertEqual(rej_rr[key]["status"], "none_fit")
+            self.assertEqual(rej_rr[key]["chosen_rule_id"], "")
+            self.assertEqual(rej_rr[key]["contact_list"], [])
+            self.assertIsNone(rej_rr[key]["contact_count"])
+            self.assertEqual(rej_rr[key]["none_fit_reason"], "explicit_rejection")
+            self.assertEqual(rej_rr[key]["rejected_but_answer_compatible"], ["exact_visits"])
+            self.assertIn("exact_visits", rej_rr[key]["rejected_rules"])
+
+        # Accepting a rejected rule without explicit reconsideration must hold
+        with self.assertRaises(asks.HoldError) as ctx:
+            asks.rerun_decision(self.store, rej_r1, 2, accept_rule="exact_visits")
+        self.assertEqual(ctx.exception.code, "rule_explicitly_rejected")
+
+        # Explicit reconsideration reinstates exact_visits and keeps other rejected rules rejected
+        recons = asks.rerun_decision(self.store, rej_r1, 2, reconsider_rules=["exact_visits"])
+        self.assertEqual(recons["reconsidered_rules"], ["exact_visits"])
+        self.assertEqual(recons["replay_after_new_answer"]["status"], "settled")
+        self.assertEqual(recons["replay_after_new_answer"]["chosen_rule_id"], "exact_visits")
+        self.assertEqual(recons["replay_after_new_answer"]["contact_list"], ["Ada", "Bo", "Fay"])
+        self.assertNotIn("exact_visits", recons["replay_after_new_answer"]["rejected_rules"])
+        self.assertIn("exact_days", recons["replay_after_new_answer"]["rejected_rules"])
+
+    def test_explicit_rejection_shows_new_candidate_pending_until_accepted(self):
+        # Rev 1: Bo=exclude, Cy=exclude + none_fit -> rejects all 4 Rev 1 rules (including exact_days)
+        rej = asks.build_decision_row(
+            self.store, "came-twice-may", 1, "fixture",
+            {"Bo": "exclude", "Cy": "exclude"}, none_fit=True,
+        )
+        # Rev 2 adds exact_consecutive_days, which matches Bo=exclude, Cy=exclude.
+        # Must show exact_consecutive_days as a new candidate, keep exact_days rejected, and keep contact list pending!
+        rr = asks.rerun_decision(self.store, rej, 2)
+        self.assertEqual(rr["rerun_state"], "reopened_new_candidate_after_rejection")
+        self.assertEqual(rr["new_candidates_arrived"], ["exact_consecutive_days"])
+        self.assertEqual(rr["new_candidates_compatible"], ["exact_consecutive_days"])
+        before = rr["replay_before_new_answer"]
+        self.assertEqual(before["status"], "reopened")
+        self.assertEqual(before["chosen_rule_id"], "")
+        self.assertEqual(before["compatible_rules"], ["exact_consecutive_days"])
+        self.assertEqual(before["contact_list"], [])
+        self.assertIsNone(before["contact_count"])
+        self.assertTrue(before["review_required"])
+        self.assertEqual(before["rejected_but_answer_compatible"], ["exact_days"])
+
+        # Explicit acceptance settles exact_consecutive_days while keeping Rev 1 rules rejected
+        rr_acc = asks.rerun_decision(self.store, rej, 2, accept_rule="exact_consecutive_days")
+        after = rr_acc["replay_after_new_answer"]
+        self.assertEqual(after["status"], "settled")
+        self.assertEqual(after["chosen_rule_id"], "exact_consecutive_days")
+        self.assertEqual(after["contact_list"], ["Ada", "Dee"])
+        self.assertIn("exact_days", after["rejected_rules"])
+
+        # Explicitly reconsidering exact_days opens a split between exact_days and exact_consecutive_days with witness Fay
+        rr_rec = asks.rerun_decision(self.store, rej, 2, reconsider_rules=["exact_days"])
+        self.assertEqual(rr_rec["replay_after_new_answer"]["status"], "open")
+        self.assertEqual(
+            rr_rec["replay_after_new_answer"]["compatible_rules"],
+            ["exact_consecutive_days", "exact_days"],
+        )
+        self.assertEqual(rr_rec["replay_after_new_answer"]["next_separating_cases"][0], "Fay")
+
+    def test_conflicting_answers_separated_from_explicit_rejection(self):
+        # Bo=include, Cy=exclude, Dee=include matches zero Rev 1 rules without clicking none_fit
+        conflict = asks.build_decision_row(
+            self.store, "came-twice-may", 1, "fixture",
+            {"Bo": "include", "Cy": "exclude", "Dee": "include"}, none_fit=False,
+        )
+        self.assertEqual(conflict["status"], "none_fit")
+        self.assertEqual(conflict["none_fit_reason"], "conflicting_answers")
+        self.assertEqual(conflict["rejected_rules"], "")
+
+        # Standard Rev 2 still has no match -> invalidated_no_match with conflicting_answers provenance
+        rr_none = asks.rerun_decision(self.store, conflict, 2)
+        self.assertEqual(rr_none["rerun_state"], "invalidated_no_match")
+        self.assertEqual(rr_none["replay_after_new_answer"]["none_fit_reason"], "conflicting_answers")
+        self.assertEqual(rr_none["replay_after_new_answer"]["rejected_rules"], [])
+
+        # If a new Rev 2 rule genuinely matches Bo=include, Cy=exclude, Dee=include, it can settle because no rule was rejected
+        mod = copy.deepcopy(self.store)
+        mod["events"].append({
+            "ask_id": "came-twice-may", "entity_id": "Ada", "event_id": "v-special-a",
+            "event_date": "2026-05-05", "layer": "vip", "arrived_rev": "2",
+        })
+        mod["events"].append({
+            "ask_id": "came-twice-may", "entity_id": "Bo", "event_id": "v-special-b",
+            "event_date": "2026-05-05", "layer": "vip", "arrived_rev": "2",
+        })
+        mod["events"].append({
+            "ask_id": "came-twice-may", "entity_id": "Dee", "event_id": "v-special-d",
+            "event_date": "2026-05-05", "layer": "vip", "arrived_rev": "2",
+        })
+        vip_rule = [{
+            "rule_id": "vip_layer_any",
+            "label": "VIP layer visit",
+            "grain": "visits",
+            "comparison": "at_least",
+            "threshold": "1",
+            "consecutive_only": "0",
+            "layer_filter": "vip",
+            "exclude_weekends": "0",
+            "arrived_rev": "2",
+        }]
+        rr_match = asks.rerun_decision(mod, conflict, 2, extra_rules=vip_rule)
+        self.assertEqual(rr_match["rerun_state"], "settled_by_new_interpretation")
+        self.assertEqual(rr_match["replay_before_new_answer"]["status"], "settled")
+        self.assertEqual(rr_match["replay_before_new_answer"]["chosen_rule_id"], "vip_layer_any")
+
+    def test_legacy_none_fit_row_with_ambiguous_provenance_asks_for_review(self):
+        # Simulate a legacy CSV row lacking none_fit_reason and rejected_rules
+        legacy_row = {
+            "decision_id": "dec-099",
+            "at": "2026-12-12T23:59:00Z",
+            "by": "legacy-user",
+            "ask_id": "came-twice-may",
+            "revision": "1",
+            "supersedes": "",
+            "answers_json": asks.wire({"Bo": "include", "Cy": "exclude"}),
+            "status": "none_fit",
+            "chosen_rule_id": "",
+            "compatible_rules": "",
+            "contact_list": "",
+            "contact_count": "",
+            "holdout_case": "",
+            "holdout_ok": "",
+            "reopen_witness": "",
+            "note": "legacy row",
+            "spec_sha256": "",
+        }
+        rr = asks.rerun_decision(self.store, legacy_row, 2)
+        self.assertTrue(rr["prior_is_legacy_ambiguous"])
+        self.assertEqual(rr["rerun_state"], "needs_review_legacy_none_fit")
+        for key in ("replay_before_new_answer", "replay_after_new_answer"):
+            self.assertEqual(rr[key]["status"], "reopened")
+            self.assertEqual(rr[key]["chosen_rule_id"], "")
+            self.assertEqual(rr[key]["contact_list"], [])
+            self.assertIsNone(rr[key]["contact_count"])
+            self.assertTrue(rr[key]["legacy_review_required"])
+
+        # Accepting a prior-rev rule without explicit reconsideration must hold
+        with self.assertRaises(asks.HoldError) as ctx:
+            asks.rerun_decision(self.store, legacy_row, 2, accept_rule="exact_visits")
+        self.assertEqual(ctx.exception.code, "rule_requires_reconsideration")
+
+        # Confirming rejection (--none-fit) upgrades legacy row to explicit_rejection
+        rr_rej = asks.rerun_decision(self.store, legacy_row, 2, none_fit=True)
+        self.assertEqual(rr_rej["replay_after_new_answer"]["status"], "none_fit")
+        self.assertEqual(rr_rej["replay_after_new_answer"]["none_fit_reason"], "explicit_rejection")
+        self.assertIn("exact_visits", rr_rej["replay_after_new_answer"]["rejected_rules"])
+
+        # Explicit reconsideration reinstates exact_visits
+        rr_rec = asks.rerun_decision(self.store, legacy_row, 2, reconsider_rules=["exact_visits"])
+        self.assertEqual(rr_rec["replay_after_new_answer"]["status"], "settled")
+        self.assertEqual(rr_rec["replay_after_new_answer"]["chosen_rule_id"], "exact_visits")
+        self.assertEqual(rr_rec["replay_after_new_answer"]["contact_list"], ["Ada", "Bo", "Fay"])
+
+    def test_cli_paired_control_vs_explicit_rejection_disk_roundtrip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rows_dir = os.path.join(tmp, "rows")
+            shutil.copytree(os.path.join(HERE, "rows"), rows_dir)
+
+            def cli(*args):
+                out = subprocess.check_output(
+                    [sys.executable, os.path.join(HERE, "asks.py"), "--rows", rows_dir, *args],
+                    text=True,
+                )
+                return json.loads(out)
+
+            # Paired control
+            c1 = cli("decide", "--by", "fixture", "--answer", "Bo=include", "--answer", "Cy=exclude", "--write")
+            c2_rr = cli("rerun", "--decision", c1["decision_id"], "--rev", "2", "--write")
+            c2 = c2_rr["saved_decision"]
+            self.assertEqual(c2["status"], "settled")
+            self.assertEqual(c2["chosen_rule_id"], "exact_visits")
+            self.assertEqual(c2["contact_list"], "Ada|Bo|Fay")
+
+            # Paired explicit rejection
+            r1 = cli(
+                "decide", "--by", "fixture", "--answer", "Bo=include", "--answer", "Cy=exclude",
+                "--none-fit", "--write",
+            )
+            self.assertEqual(r1["status"], "none_fit")
+            self.assertEqual(r1["none_fit_reason"], "explicit_rejection")
+            r2_rr = cli("rerun", "--decision", r1["decision_id"], "--rev", "2", "--write")
+            r2 = r2_rr["saved_decision"]
+            self.assertEqual(r2["supersedes"], r1["decision_id"])
+            self.assertEqual(r2["status"], "none_fit")
+            self.assertEqual(r2["chosen_rule_id"], "")
+            self.assertEqual(r2["contact_list"], "")
+            self.assertEqual(r2["none_fit_reason"], "explicit_rejection")
+            self.assertEqual(r2["rejected_rules"], r1["rejected_rules"])
+            # Preview and persisted row match exactly
+            self.assertEqual(r2["status"], r2_rr["replay_after_new_answer"]["status"])
+            self.assertEqual(r2["chosen_rule_id"], r2_rr["replay_after_new_answer"]["chosen_rule_id"])
+
+            # Disk CSV round-trip
+            with open(os.path.join(rows_dir, "decisions.csv"), newline="", encoding="utf-8") as f:
+                saved = list(csv.DictReader(f))
+            self.assertEqual(saved[-2:], [r1, r2])
+
+            # Explicit reconsideration via CLI settles exact_visits
+            r3_rr = cli(
+                "rerun", "--decision", r1["decision_id"], "--rev", "2",
+                "--reconsider", "exact_visits", "--write",
+            )
+            r3 = r3_rr["saved_decision"]
+            self.assertEqual(r3["status"], "settled")
+            self.assertEqual(r3["chosen_rule_id"], "exact_visits")
+            self.assertEqual(r3["contact_list"], "Ada|Bo|Fay")
+
     def test_synthetic_witness_when_no_real_row_separates_new_rule(self):
         # Drop Fay from entities/events and add exact_consecutive_days at rev 1 -> distinguish_pair synthesizes May 1 & May 3
         mod = copy.deepcopy(self.store)
@@ -225,6 +468,20 @@ class TestDefinitionAsks(unittest.TestCase):
                 "threshold": "2", "consecutive_only": "1",
             })
         self.assertEqual(ctx.exception.code, "bad_rule")
+
+        # Invalid none_fit_reason
+        bad_nfr = copy.deepcopy(self.store)
+        bad_nfr["decisions"][0]["none_fit_reason"] = "guessed"
+        with self.assertRaises(asks.HoldError) as ctx:
+            asks.validate_store(bad_nfr)
+        self.assertEqual(ctx.exception.code, "bad_decision")
+
+        # Chosen rule cannot also appear in rejected_rules
+        bad_rej = copy.deepcopy(self.store)
+        bad_rej["decisions"][0]["rejected_rules"] = bad_rej["decisions"][0]["chosen_rule_id"]
+        with self.assertRaises(asks.HoldError) as ctx:
+            asks.validate_store(bad_rej)
+        self.assertEqual(ctx.exception.code, "bad_decision")
 
     def test_fork_benchmark_matches_committed_rows(self):
         fresh = asks.run_fork_benchmark(self.store)

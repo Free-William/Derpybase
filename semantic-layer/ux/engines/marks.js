@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   if (typeof document === 'undefined') return;
-  const rows = window.DERPY_ENGINE_ROWS?.marks || [];
+  const rows = window.DERPY_ENGINE_ROWS?.effects || [];
   const preview = new URLSearchParams(location.search).get('markTake') === 'chatgpt' ? 'chatgpt' : 'codex';
   const quiet = matchMedia('(prefers-reduced-motion: reduce)');
   const contrast = matchMedia('(forced-colors: active), (prefers-contrast: more)');
@@ -119,6 +119,14 @@
     gl.drawArrays(gl.TRIANGLES,0,3);
     if (gl.getError() !== gl.NO_ERROR || gl.isContextLost()) return;
     ctx.clearRect(0,0,w,h); ctx.drawImage(gl.canvas,0,0);
+    // Leave the text and a small margin completely free of decoration.
+    const inverse = svg.getScreenCTM().inverse();
+    for (const label of svg.querySelectorAll('text')) {
+      const box = label.getBoundingClientRect();
+      const a = new DOMPoint(box.left,box.top).matrixTransform(inverse);
+      const b = new DOMPoint(box.right,box.bottom).matrixTransform(inverse);
+      ctx.clearRect(a.x-1,a.y-1,b.x-a.x+2,b.y-a.y+2);
+    }
     const layer = document.createElementNS(svg.namespaceURI,'foreignObject');
     layer.setAttribute('width',w); layer.setAttribute('height',h);
     layer.setAttribute('aria-hidden','true'); layer.style.pointerEvents = 'none';
@@ -139,20 +147,49 @@
     }
   }
 
+  // Reveal a second translucent copy locally. Only its aperture moves.
+  function pulse(event) {
+    const mark = event.target.closest?.(selector);
+    const svg = mark?.ownerSVGElement;
+    const layer = svg?.querySelector('[data-mark-fx]');
+    if (!layer || calm() || contrast.matches || !layer.animate) return;
+    const row = rows.find(r => r.effect === layer.dataset.markFx);
+    if (!(+row?.pulse_ms > 0)) return;
+    const rect = mark.getBoundingClientRect();
+    const point = event.type === 'focusin'
+      ? new DOMPoint(rect.left+rect.width/2,rect.top+rect.height/2)
+      : new DOMPoint(event.clientX,event.clientY);
+    const pos = point.matrixTransform(svg.getScreenCTM().inverse());
+    const base = layer.firstChild, flash = base.cloneNode();
+    const ctx = flash.getContext('2d');
+    if (!ctx) return;
+    stopExtras(layer);
+    ctx.drawImage(base,0,0);
+    flash.style.cssText += ';position:absolute;inset:0';
+    const frame = (scale,opacity) => ({
+      clipPath:'circle('+scale*row.reach_px+'px at '+pos.x+'px '+pos.y+'px)', opacity
+    });
+    const animation = flash.animate([frame(0,0),frame(1,+row.peak),
+      frame(+row.rebound,+row.peak/2),frame(1,0)],{duration:+row.pulse_ms,easing:'ease-out'});
+    animation.onfinish = animation.oncancel = () => flash.remove();
+    layer.append(flash);
+  }
+  for (const type of ['pointerover','focusin']) document.addEventListener(type,pulse,true);
+  function stopExtras(root) {
+    root.querySelectorAll('[data-mark-fx] canvas + canvas').forEach(c => {
+      c.getAnimations().forEach(a => a.cancel()); c.remove();
+    });
+  }
   const pending = new WeakMap();
   function clear(svg) {
     pending.delete(svg);
     svg.querySelector('[data-mark-fx]')?.remove();
   }
   function calm() {
-    return quiet.matches || document.body.dataset.calm === '1' || document.body.classList.contains('feel-calm');
+    return quiet.matches || (document.body.hasAttribute('data-calm') && document.body.dataset.calm !== '0') || document.body.classList.contains('feel-calm');
   }
   function stopMotion() {
-    if (calm()) {
-      document.querySelectorAll('[data-mark-fx] canvas + canvas').forEach(c => {
-        c.getAnimations().forEach(a => a.cancel()); c.remove();
-      });
-    }
+    if (calm()) stopExtras(document);
   }
   quiet.addEventListener('change',stopMotion);
   function watchMotion() {

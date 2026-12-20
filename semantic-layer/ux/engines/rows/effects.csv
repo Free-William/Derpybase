@@ -1,0 +1,5 @@
+take,look,effect,radius,light,shade,halo,glint,trail_ms,pulse_ms,reach_px,rebound,peak
+codex,desk,relief,2,0.21,0.17,0.12,0.36,0,340,24,0.86,0.38
+codex,arcade,bloom,6,0.28,0.09,0.46,0.62,0,530,48,0.68,0.64
+chatgpt,desk,contour,3,0.16,0.19,0.20,0.26,0,300,30,0.90,0.45
+chatgpt,arcade,comet,5,0.23,0.13,0.38,0.58,1100,620,56,0.60,0.7

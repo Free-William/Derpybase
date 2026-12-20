@@ -46,7 +46,7 @@ const url = file => require('node:url').pathToFileURL(require('node:path').resol
           window.testHost = host;
         };
       },kit);
-      for (const row of await page.evaluate(()=>DERPY_ENGINE_ROWS.marks)) {
+      for (const row of await page.evaluate(()=>DERPY_ENGINE_ROWS.effects)) {
         const sums = [];
         for (const mark of ['bar','line','area','bubble','sankey']) {
           await page.evaluate(args => fixture(...args),[mark,row.look,row.take]);
@@ -79,6 +79,32 @@ const url = file => require('node:url').pathToFileURL(require('node:path').resol
       await page.emulateMedia({reducedMotion:'reduce'});
       await page.waitForFunction(()=>!testHost.querySelector('canvas + canvas'));
       assert.ok(await page.evaluate(()=>!!testHost.querySelector('[data-mark-fx] canvas')));
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      for (const row of await page.evaluate(()=>DERPY_ENGINE_ROWS.effects)) {
+        await page.evaluate(r=>fixture('bar',r.look,r.take),row);
+        await page.waitForFunction(()=>testHost.querySelector('[data-mark-fx]'));
+        for (const type of ['pointerover','focusin']) {
+          const result = await page.evaluate(async ({kit,type}) => {
+            const bar = testHost.querySelector(kit?'rect[data-dv]':'rect.mk');
+            const layer = testHost.querySelector('[data-mark-fx]');
+            const fire = () => bar.dispatchEvent(new MouseEvent(type,{bubbles:true,clientX:100,clientY:100}));
+            const count = () => layer.childElementCount;
+            document.body.setAttribute('data-calm','');
+            fire();
+            const still = count();
+            document.body.dataset.calm = '0';
+            document.body.classList.remove('feel-calm');
+            fire(); fire();
+            const active = count();
+            const timing = layer.lastChild.getAnimations()[0]?.effect.getTiming().duration;
+            document.body.dataset.calm = '1';
+            await Promise.resolve();
+            return [still,active,timing,count()];
+          },{kit,type});
+          assert.deepEqual(result,[1,2,+row.pulse_ms,1]);
+        }
+      }
+      console.log('Four treatments passed pointer, focus, repeat and live calm checks');
       await page.emulateMedia({forcedColors:'active'});
       await page.waitForFunction(()=>!testHost.querySelector('[data-mark-fx]'));
       console.log('Trail started, stopped on reduced motion, forced colors returned to SVG');

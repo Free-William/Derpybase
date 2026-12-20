@@ -997,7 +997,7 @@
     F.save(C); A().push(); paint(v + (into ? ' is now in ' : ' is now out of ') + (nodeOf(id) || {}).label);
   }
   function binCard(row, f) {
-    f = row ? row.field : f; var vs = S.D[dsId()].map(function (r) { return num(r[f]); }).filter(function (v) { return v != null; }), lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs);
+    f = row ? row.field : f; var vs = S.D[dsId()].map(function (r) { return num(r[f]); }).filter(function (v) { return v != null; }), mm = S.kit.minmax(vs), lo = mm[0], hi = mm[1];
     var nice = row ? row.size : String(Math.pow(10, Math.floor(Math.log10((hi - lo) / 10 || 1))) * ((hi - lo) / 10 / Math.pow(10, Math.floor(Math.log10((hi - lo) / 10 || 1))) > 5 ? 5 : (hi - lo) / 10 / Math.pow(10, Math.floor(Math.log10((hi - lo) / 10 || 1))) > 2 ? 2 : 1));
     var cc = card(row ? 'Change ' + row.label : 'Bins of ' + lbl(f), lbl(f) + ' runs from ' + S.fmt(lo) + ' to ' + S.fmt(hi) + '. The size may be a number or a parameter, like [Bin size].'), nm = inp(cc, 'Name', row ? row.label : lbl(f) + ' (bins)'), sz = inp(cc, 'Size of each bin', nice), say = h('p', 'sstat', null, cc);
     sz.oninput = function () { var s = /^\[/.test(sz.value) ? 0 : +sz.value; say.textContent = s > 0 ? Math.ceil((hi - lo) / s + 1) + ' bins' : sz.value ? 'Uses a parameter' : ''; }; sz.oninput();

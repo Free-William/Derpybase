@@ -595,7 +595,7 @@ def t19_tiers_and_ladder():
 # ---------------------------------------------------------------------------------------------------- 20 one Derpish, fancy tier, downloads
 def t28_rates_over_time():
     """Will (2026-12-17): "that's just math, time and context". Division, sums in each pile and rates over months
-    are core Derpish for every table; a field's words (PMPM, a dimension) come in a pack with no logic of its own."""
+    are core Derpish for every table; a field's words (PMPM, a dimension) come from packs that reuse the core operations."""
     H = lang.Held
     ok(lang.OPS["divided_by"](None, 10, 4) == 2.5 and lang.OPS["divided_by"](None, 1, 0) == H("divided by zero"),
        "divided by: 10 by 4 is 2.5; dividing by zero is held, never guessed")
@@ -1268,6 +1268,28 @@ def t40_derpish_as_bits():
     _s.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "findings"))
     import bits
     P = lang.Language(packs=["ironsworn", "willows", "food-safety"])
+    H = lang.Held("pending", "missing")
+    shelf = lang.Language(packs=bits.PACKS)
+    dice = {"challenge one": 2, "challenge two": 2}
+    for program, scope, arg, rows in [
+            ("is a six", "games/tabletop/rules", "die", [6, H, None, 5]),
+            ("families served", "business/food pantry", "state",
+             [{"hours": h, "boxes": b} for h in (2, H, None, 0) for b in (H, None, 31, 0)] + [H]),
+            ("is a match", "games/ironsworn", "roll",
+             [dice, H, {}, {"challenge one": None, "challenge two": None}, {"challenge one": H, "challenge two": H}, {"challenge one": H, "challenge two": 2}]),
+            ("action roll", "games/ironsworn", "roll",
+             [dict(dice, stat=1, adds=x, **{"action die": 4}) for x in (0, H, None, 1)] + [H]),
+            ("goes to", "music/groovy", "channel", [{"kind": x} for x in ("drum", H, None, "voice")] + [H]),
+            ("came by ambulance", "healthcare/returns/intake", "visit",
+             [{"intake": x} for x in ("ambulance", H, None, "walk")] + [H]),
+            ("came by ambulance", "healthcare/returns/any leg", "visit",
+             [{"intake": x, "earlier leg": H} for x in ("ambulance", "walk")])]:
+        report = bits.check_planes(shelf, program, scope, arg, rows)
+        ok(report["agree"] == len(rows), "%s/%s distinguishes missing and held lanes" % (scope, program))
+    # C53 in lowering.csv requires a hold here even though Python's "x in xs" returns False.
+    places = bits.Planes(shelf, "games/river bank", bits.Block([None, H]), "place")
+    ok(places.run("is risky") == ("bits", 0, 1) and places.no_from_missing == 1,
+       "only plain missing counts as a membership no")
     back = [k for k in P.steps if bits.unpack_program(P, k, bits.pack_program(P, k))
             != [{c: r[c] for c in ("program", "scope", "step", "name", "word", "args")} for r in P.steps[k]]]
     ok(not back, "every program packs to bytes and reads back to the same step rows (%s)" % back[:3])
@@ -1276,6 +1298,13 @@ def t40_derpish_as_bits():
                                  ("is risky", "games/river bank", bits.places(400))]:
         r = bits.check_planes(P, program, scope, "place" if program == "is risky" else "roll", rows)
         ok(r["agree"] == r["rows"], "%s on bit-planes agrees with the interpreter on %d/%d rows, %d held" % (program, r["agree"], r["rows"], r["held"]))
+    pantry = [{"hours": h, "boxes": b} for h in (None, 0, 2, -3, 2**64) for b in (None, 1, 30, 2**70)]
+    r = bits.check_planes(P, "families served", "business/food pantry", "state", pantry)
+    ok(r["agree"] == len(pantry) and r["held"] == 8, "times broadcasts the pantry rate and preserves holds and large products")
+    operands = ([None, -2, 0, 2**63, 7, 0], [7, 3, None, 2, 0, 7])
+    kernels = bits.kernels(bits.Block([{} for _ in operands[0]]))
+    ok(kernels["mul"](*operands) == [None, -6, None, 2**64, 0, 0], "times preserves zero products and missing lanes")
+    ok(kernels["fits_mul"](*operands) == 0b111010, "times marks pairs known when both operands are present, including zero")
     prim = {r["primitive"] for r in csv.DictReader(open(os.path.join(lang.ROWS, "primitives.csv"), encoding="utf-8"))}
     used = {x for r in bits.lowering(P).values() for x in r["lanes"].split("|") if x}
     ok(used <= prim, "every primitive a word lowers to has a kernel row (%s)" % sorted(used - prim))
@@ -1953,6 +1982,158 @@ def t53_open_and_raise():
     ok([r["word"] for r in lang.raise_steps(T, st)] == ["share where"], "a plain set with free names raises to High")
     st2 = st + [dict(name="list", word="first of", args="late")]
     ok("share where" not in [r["word"] for r in lang.raise_steps(T, st2)], "a run whose middle step is used later stays plain")
+def t_b35_reporting():
+    """Complete teams first, and close rates judged before display rounding."""
+    import compile as cp
+    from fractions import Fraction
+    from itertools import product
+
+    t = lang.Language(packs=["bi"])
+    scope = "business/reporting"
+    errors = [detail for _, passed, detail in lang.check(t) if not passed]
+    ok(not errors, "BI pack checks %s" % errors)
+
+    order = ("score order", scope)
+    rank = cp.load_python(t, *order)
+    for missing in (None, lang.Held("pending", "missing")):
+        failures = []
+        for values in product((0, 1, missing), repeat=6):
+            rows = [dict(team=i, wins=w, points=p)
+                    for i, (w, p) in enumerate(zip(values[::2], values[1::2]))]
+            complete = [r for r in rows if r["wins"] is not missing and r["points"] is not missing]
+            expected = sorted(complete, key=lambda r: (-r["wins"], -r["points"]))
+            expected.extend(r for r in rows if r not in complete)
+            if lang.run(t, *order, {"rows": rows}) != expected or rank(rows) != expected:
+                failures.append(values)
+        ok(not failures, "729 standings with %r, first mismatch %r" % (missing, failures[:1]))
+
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE scores(wins INTEGER, points INTEGER)")
+    pending = lang.Held("pending", "missing")
+    for field in ("wins", "points"):
+        key = (field + " key", scope)
+        get_key = cp.load_python(t, *key)
+        query = cp.to_sql(t, *key, "scores")
+        failures = []
+        for w, p in product((-3, 0, 7, None, pending), repeat=2):
+            row = dict(wins=w, points=p)
+            db.execute("DELETE FROM scores")
+            db.execute("INSERT INTO scores VALUES (?,?)", tuple(None if x is pending else x for x in (w, p)))
+            result = db.execute(query).fetchone()[0]
+            values = (lang.run(t, *key, {"line": row}), get_key(row))
+            if all(isinstance(x, int) for x in (w, p)):
+                passed = all(x == -row[field] for x in values + (result,))
+            else:
+                passed = result is None and all(isinstance(x, lang.Held) for x in values)
+            if not passed:
+                failures.append(row)
+        ok(not failures, "%s standalone across three engines %r" % (key[0], failures[:1]))
+
+    checked = ("checked rate order", scope)
+    guarded = cp.load_python(t, *checked)
+    check_sql = cp.to_sql(t, "rate check", scope, "pairs")
+    rate = ("rate at least as high", scope)
+    compare = cp.load_python(t, *rate)
+    sql = cp.to_sql(t, *rate, "pairs")
+    db.execute("CREATE TABLE pairs(first_count INTEGER, first_total INTEGER, next_count INTEGER, next_total INTEGER)")
+    failures = []
+    pairs = []
+    for base in (10, 10**6, 10**8, 2*10**8, 10**9, 3*10**9, 4*10**9):
+        for n in range(base, base + 10):
+            x, y = (n, n + 1), (n + 1, n + 2)
+            pairs.extend([(x, y), (y, x), (x, x)])
+    # Unequal misses, equivalent fractions, zero and full completion.
+    pairs.extend([((2, 3), (4, 6)), ((3, 5), (5, 8)), ((1, 1), (0, 5)), ((0, 2), (1, 3))])
+    for (a, b), (c, d) in pairs:
+        row = dict(first_count=a, first_total=b, next_count=c, next_total=d)
+        expected = Fraction(a, b) >= Fraction(c, d)
+        db.execute("DELETE FROM pairs")
+        db.execute("INSERT INTO pairs VALUES (?,?,?,?)", (a, b, c, d))
+        if (lang.run(t, *rate, {"line": row}) is not expected or compare(row) is not expected
+                or guarded(row) is not expected or lang.run(t, *checked, {"line": row}) is not expected
+                or db.execute(check_sql).fetchone()[0] != 1 or db.execute(sql).fetchone()[0] != expected):
+            failures.append(row)
+    invalid = []
+    for a, b in [(-1, 2), (3, 2), (0, 0), (0, -2), (None, 2), (1, None), (pending, 2), (1, pending)]:
+        for values in ((a, b, 1, 2), (1, 2, a, b)):
+            row = dict(zip(("first_count", "first_total", "next_count", "next_total"), values))
+            db.execute("DELETE FROM pairs")
+            db.execute("INSERT INTO pairs VALUES (?,?,?,?)", tuple(None if x is pending else x for x in values))
+            if (not isinstance(guarded(row), lang.Held)
+                    or not isinstance(lang.run(t, *checked, {"line": row}), lang.Held)
+                    or db.execute(check_sql).fetchone()[0] == 1
+                    or ((a is pending or b is pending or a is None or b is None)
+                        and db.execute(sql).fetchone()[0] is not None)):
+                invalid.append(row)
+    ok(not invalid, "bad rates held or excluded by SQL check %r" % invalid[:1])
+    db.execute("DELETE FROM pairs")
+    db.execute("INSERT INTO pairs VALUES (1,4000000000,3000000000,3000000001)")
+    big = dict(first_count=1, first_total=4000000000, next_count=3000000000, next_total=3000000001)
+    ok(db.execute(check_sql).fetchone()[0] == 1 and db.execute(sql).fetchone()[0] is None
+       and guarded(big) is False and lang.run(t, *checked, {"line": big}) is False,
+       "one overflowing product leaves SQLite undecided while Python gives the exact order")
+    db.close()
+    ok(not failures, "rates match exact fractions across three engines, first mismatch %r" % failures[:1])
+
+
+def t58_b35_holds():
+    """B35 (Codex on DERPY, 2026-12-20): a return before discharge is held, not counted as in time; a held row passes
+    through field in both engines."""
+    import compile as gen
+    t = lang.Language(packs=["population-health"])
+    sc, name = "healthcare/population health", "came back within 30 days"
+    fn = gen.load_python(t, name, sc)
+    start = dt.date(2026, 3, 1)
+    got = []
+    for gap in (-1, 0, 30, 31):
+        pair = dict(discharge_date=start.isoformat(), next_admit_date=(start + dt.timedelta(days=gap)).isoformat())
+        got.append((lang.run(t, name, sc, {"pair": pair}), fn(pair)))
+    ok(all(isinstance(g, lang.Held) for g in got[0]) and got[1:] == [(True, True), (True, True), (False, False)],
+       "a return one day before discharge is held in both engines; same day and day 30 still count (B35 readmit)")
+    ok(lang.divided_by(5, None).kind == "missing" and lang.divided_by(None, 5).kind == "missing",
+       "a missing divisor or amount holds in divided by instead of raising (B35 null cents)")
+    h = lang.Held("no price", "missing")
+    ok(lang.OPS["field"](None, h, "price") is h, "field passes a held row through with its own reason (B35 parcel)")
+
+
+def t_b35_membership():
+    """C53 distinguishes a held place from a blank place in the Willows pack."""
+    import compile as gen
+    t = lang.Language(packs=["willows"])
+    key = "is risky", "games/river bank"
+    ns = {}
+    exec(gen.to_python(t, *key), ns)
+    for mode, fn, held in (("interpreter", lambda x: lang.run(t, *key, {"place": x}), lang.Held),
+                           ("loaded", gen.load_python(t, *key), lang.Held),
+                           ("standalone", ns["answer"], ns["Held"])):
+        h = held("place disputed", "cannot judge")
+        ok(fn(h) is h and fn(None) is False and fn("the Wild Wood") is True and fn("home") is False,
+           "%s preserves a held place and still decides blank, member and nonmember (B35)" % mode)
+
+
+def t59_python_works_out_both_sides():
+    """C55 eager is (Codex on BEAST, 2026-12-20): generated Python works out both sides of is and your way, as the
+    interpreter does, so a bad date raises in both instead of hiding behind a hold in one."""
+    import compile as gen
+    diffs = 0
+    for word, args in [("is", "first day|read day"), ("is", "read day|first day"), ("your way", '"report"|read day')]:
+        t = lang.Language()
+        key = name, scope = "report dates", "tables"
+        t.programs[key] = dict(program=name, scope=scope, takes="dates|text|test", gives="answer", says="report {1} with {2} and {3}", about="test", source="C55")
+        t.steps[key] = [dict(program=name, scope=scope, step=str(i), name=n, word=w, args=a) for i, (n, w, a) in
+                        enumerate([("first day", "first of", "dates"), ("read day", "read date", 'text|"iso"'), ("answer", word, args)], 1)]
+        fn = gen.load_python(t, *key)
+        for dates in ([], [dt.date(2024, 2, 29)]):
+            for text in ("2024-02-30", "2024-02-29"):
+                got = []
+                for f in (lambda: lang.run(t, *key, dict(dates=dates, text=text, test=True)), lambda: fn(dates, text, True)):
+                    try:
+                        x = f()
+                        got.append((x.kind, x.note) if isinstance(x, lang.Held) else x)
+                    except ValueError:
+                        got.append("ValueError")
+                diffs += got[0] != got[1]
+    ok(diffs == 0, "generated Python works out both sides of is and your way, as the interpreter does (C55 eager is)")
 
 
 if __name__ == "__main__":
@@ -1963,7 +2144,7 @@ if __name__ == "__main__":
               t53_compiled_lookup,
               t21_sql_nul_text, t21_sql_affinity, t21_sql_text_comparisons, t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t52_high_faces_people, t53_open_and_raise, t54_gap_speedrun_words, t55_workflow_as_rows, t56_acts_open_into_plain, t40_derpish_as_bits):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t_b35_membership, t59_python_works_out_both_sides, t_b35_reporting, t52_high_faces_people, t53_open_and_raise, t54_gap_speedrun_words, t55_workflow_as_rows, t56_acts_open_into_plain, t40_derpish_as_bits):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

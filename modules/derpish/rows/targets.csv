@@ -1,5 +1,5 @@
 word,lang,template,shape,note
-field,python,{1}[{2}],,
+field,python,"({1} if isinstance({1}, Held) else {1}[{2}])",,Python: a held row passes through as the interpreter does (B35)
 read date,python,"read_date({1}, {2})",,
 day before,python,day_before({1}),,Python: a missing day or the first day holds
 later of,python,"___held2(max, 'later of')(None, {1}, {2})",,Python: preserve the first missing or held side
@@ -18,9 +18,9 @@ count,python,len({1}),,
 group,python,"groups_by({1}, {2})",,
 count each,python,"{k: len(v) for k, v in {1}.items()}",,
 keys of,python,sorted({1}),,
-is one of,python,({1} in {2}),,
+is one of,python,"(lambda x, xs: x if isinstance(x, Held) else xs if isinstance(xs, Held) else x in xs)({1}, {2})",,Python: preserve a held value or list after evaluating both inputs (C53)
 is empty,python,"(not ({1} or """").strip())",,
-is,python,"(({1}) if isinstance(({1}), Held) else ({2}) if isinstance(({2}), Held) else (({1}) == ({2})))",,Python: a held side travels; plain missing is a value
+is,python,"(lambda a, b: a if isinstance(a, Held) else b if isinstance(b, Held) else a == b)({1}, {2})",,"Python: both sides are worked out first, as the interpreter does, so a bad input still raises; a held side travels; plain missing is a value (C55 eager is, Codex on BEAST)"
 not,python,"(({1}) if isinstance(({1}), Held) else (not ({1})))",,Python: a held answer travels on as the interpreter does
 either,python,"(({1}) if isinstance(({1}), Held) else ({2}) if ({1}) else ({3}))",,Python: a held test travels on as the interpreter does
 share out,python,"share_out({1}, {2})",,
@@ -69,7 +69,7 @@ values of,python,[{1}[___key] for ___key in sorted({1})],,
 add up,python,sum({1}),,
 try each,python,"{___option: (lambda ___result: {'result': ___result, 'how it went': ___result if isinstance(___result, Held) else {3}(___result)})((___apply(___option, {2}) if isinstance(___option, str) else ___option({2}))) for ___option in {1}}",,"Python: runs each way and judges it, as the interpreter does (B34 review)"
 unsure as,python,"Held({2}, {1})",,
-your way,python,"Held('your way: %s' % {1}, 'cannot judge')",,
+your way,python,"(lambda intent, item: Held('your way: %s' % intent, 'cannot judge'))({1}, {2})",,"Python: the thing handed over is worked out too, as the interpreter does (C55 eager is)"
 in order of,python,"held_last({1}, {2})",,Python: held keys sort after every value in input order
 first of,python,(({1})[0] if ({1}) else Held('nothing to take the first of')),,Python: an empty list holds as the interpreter does (B35 diaries)
 last of,python,(({1})[-1] if ({1}) else Held('nothing to take the last of')),,Python: an empty list holds as the interpreter does

@@ -4,7 +4,7 @@
 
 Every way a branch stopped, as rows (rows/deadends.csv), and what agreement across model families says about it. One model once is a witness, not a verdict. Families agreeing on their own is the strong signal.
 
-56 dead-end rows on 25 branches: closed-by-person 1, confirmed-gap 3, dead 6, not-the-branch 2, one-witness 1, parked 1, revived 11.
+59 dead-end rows on 28 branches: closed-by-person 1, confirmed-gap 3, dead 6, not-the-branch 4, one-witness 2, parked 1, revived 11.
 
 ## How a branch is called
 
@@ -28,6 +28,9 @@ First row that fits wins (rows/signals.csv).
 | branch | call | families | runs | causes | next |
 |---|---|---|---|---|---|
 | `ci:dash/cross-filter-test` | revived | anthropic, openai | 2 | flaky, revived | Keep the rows as data. If the cause was ours (setting), say what fixed it. |
+| `ci:engines/big-file` | not-the-branch | anthropic | 1 | harness | Reopen candidate: fix the harness or setting and run it again. |
+| `ci:engines/pbiviz-lint` | not-the-branch | anthropic | 1 | harness | Reopen candidate: fix the harness or setting and run it again. |
+| `ci:engines/webgpu-picture` | one-witness | anthropic | 1 | test-fail | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
 | `ci:forks/gate` | revived | tool | 1 | revived, timeout | Keep the rows as data. If the cause was ours (setting), say what fixed it. |
 | `ci:installer/macos` | not-the-branch | tool | 1 | blocked | Reopen candidate: fix the harness or setting and run it again. |
 | `ci:installer/windows` | revived | tool | 1 | blocked, revived | Keep the rows as data. If the cause was ours (setting), say what fixed it. |

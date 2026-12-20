@@ -179,13 +179,21 @@ def kernels(block):
         a, b = lanes(a), lanes(b)
         return [a[i] if c >> i & 1 else b[i] for i in range(n)]
 
-    return {"load": lambda rows, col: [r.get(col) if isinstance(r, dict) else None for r in lanes(rows)],
-            "present": lambda xs: sum(1 << i for i, x in enumerate(lanes(xs)) if x is not None),
-            "add": lane2(lambda x, y: x + y), "sub": lane2(lambda x, y: x - y), "min": lane2(min),
+    def load(rows, col):
+        # A held record holds every field, including fields read through another field.
+        absent = dl.Held("no %r in this row" % col, "missing")
+        return [r if isinstance(r, dl.Held) else r.get(col, absent) if isinstance(r, dict) else absent
+                for r in lanes(rows)]
+
+    return {"load": load,
+            "present": lambda xs: sum(1 << i for i, x in enumerate(lanes(xs)) if x is not None and not isinstance(x, dl.Held)),
+            "add": lane2(lambda x, y: x + y), "sub": lane2(lambda x, y: x - y),
+            "mul": lane2(lambda x, y: x * y), "min": lane2(min),
             "cmp_ge": mask(lambda x, y: x >= y), "cmp_eq": mask(lambda x, y: x == y),
             "member": member, "select": select,
-            # Python's lanes never wrap, so every sum fits here; the C and 6502 rungs test their own lane width
-            "fits_add": mask(lambda x, y: True), "fits_sub": mask(lambda x, y: True)}
+            # Python's lanes never wrap, so integer sums, differences and products fit here; the C and 6502 rungs test their own lane width
+            "fits_add": mask(lambda x, y: True), "fits_sub": mask(lambda x, y: True),
+            "fits_mul": mask(lambda x, y: True)}
 
 
 class Planes:
@@ -228,12 +236,19 @@ class Planes:
         for i, a in enumerate(st["args"].split("|"), 1):
             x, k, y = self.val(a)
             raw = a == self.arg or (a in self.env and self.env[a]["word"] == "field")
+            missing = 0
+            if raw and k != self.b.all:
+                # Only plain None can compare equal to another missing input. Keep holds
+                # through field reads, then supply safe placeholders to eager kernels.
+                missing = sum(1 << j for j, value in enumerate(x) if value is None)
+                if st["word"] != "field" and (k | missing) != self.b.all:
+                    x = [None if isinstance(value, dl.Held) else value for value in x]
             names.update({"x%d" % i: x, "k%d" % i: k, "y%d" % i: y if y is not None else 0,
-                          "m%d" % i: (~k & self.b.all) if raw else 0})
+                          "m%d" % i: missing})
         ev = lambda f: eval(f.replace(";", ","), {"__builtins__": {}}, names)   # noqa: S307 (formulas are our own rows)
         known = ev(row["known"])
         if st["word"] == "is one of":
-            self.no_from_missing |= ~names["k1"] & self.b.all
+            self.no_from_missing |= names["m1"]
         if row["yes"] and not (row["value"] and names.get("x2") is not None):   # either picks values when its branches are values
             return ("bits", ev(row["yes"]), known)
         return ("col", ev(row["value"]), known)

@@ -13,6 +13,8 @@ const kit = VK.init({title: 'Patient journeys · remade', sub: D.sub,
   foot: D.foot, table: k => ({title: 'Where patients are at ' + clockLabel(T), cols: ['Care place', 'Part of care', 'Patients now', 'Allowed $ so far'],
     rows: PLACES.map((pl, i) => [pl.label, pl.band, occ[i] || 0, Math.round(dollars[i] || 0)])})});
 const ctx = kit.ctx;
+const GPU = VK.gpu(kit), BUF = new Float32Array(P.length * 7 * 2);
+const useGpu = () => GPU && kit.opts['v01-gpu'];
 // --- clock ---
 const H = D.horizon, KNEE = 14400;
 const toMin = u => kit.opts['v01-knee'] ? (u < .9 ? Math.expm1(u / .9 * Math.log1p(KNEE)) : KNEE + (u - .9) / .1 * (H - KNEE)) : u * H;
@@ -99,17 +101,22 @@ function draw(){
     if (er >= 0 && home >= 0) { const a = centers[home][0], b = centers[er][0]; ctx.beginPath(); ctx.moveTo(a[0], a[1] + 30); ctx.bezierCurveTo(a[0], Hh * .85, b[0], Hh * .85, b[0], b[1] + 30); ctx.stroke(); }
     ctx.setLineDash([]); ctx.globalAlpha = 1; }
   // dots
-  const trails = kit.opts['v01-trails'] && !VK.reduced;
+  const trails = kit.opts['v01-trails'] && !VK.reduced, gpu = useGpu(); let gn = 0; const dark = VK.dark();
+  if (GPU) GPU.hide(!gpu);
   dots.forEach(d => { const c = colorF ? catOf(d.it, colorF, colorCats) : 'All'; d.hid = hidden.has(c);
     if (d.hid) return;
     const r = sizeF ? 1.8 + Math.sqrt((sizeF === 'allowed' ? d.allowed : (d.it.a[sizeF] || 0)) / (sizeF === 'allowed' ? maxAllowed : 240)) * 7 : Math.max(1.4, Math.min(2.6, GAP * .6));
     d.r = r; const cc = col(d.it);
+    if (gpu) { const [cr, cg, cb] = VK.rgb(cc), o = gn * 7; BUF[o] = d.x; BUF[o + 1] = d.y; BUF[o + 2] = r * 2; BUF[o + 3] = cr; BUF[o + 4] = cg; BUF[o + 5] = cb; BUF[o + 6] = dark ? .9 : .95; gn++;
+      if (kit.opts['v01-returns'] && d.it.r) { const [rr, rg, rb] = VK.rgb(coral), q = gn * 7; BUF[q] = d.x; BUF[q + 1] = d.y; BUF[q + 2] = r * 4; BUF[q + 3] = rr; BUF[q + 4] = rg; BUF[q + 5] = rb; BUF[q + 6] = .25 + (VK.reduced ? 0 : .15 * Math.sin(performance.now() / 300 + d.jitter * 6)); gn++; }
+      return; }
     if (trails && d.hist.length > 1) { ctx.strokeStyle = cc; ctx.globalAlpha = .18; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(d.hist[0][0], d.hist[0][1]); d.hist.forEach(h => ctx.lineTo(h[0], h[1])); ctx.stroke(); ctx.globalAlpha = 1; }
     ctx.fillStyle = cc; ctx.beginPath();
     if (look === 'a') ctx.rect(d.x - r, d.y - r, r * 2, r * 2); else ctx.arc(d.x, d.y, r, 0, 7);
     ctx.fill();
     if (kit.opts['v01-returns'] && d.it.r) { ctx.strokeStyle = coral; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(d.x, d.y, r + 2, 0, 7); ctx.stroke(); }
   });
+  if (gpu) GPU.draw(BUF, gn, {fade: trails ? (dark ? .92 : .86) : 0, glow: dark ? .55 : .3, additive: false});
   // follow
   if (follow) { const d = follow; ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(d.x, d.y, (d.r || 3) + 5 + (VK.reduced ? 0 : Math.sin(performance.now() / 200) * 1.5), 0, 7); ctx.stroke();
     ctx.globalAlpha = .55; ctx.setLineDash([2, 3]); ctx.beginPath(); d.it.p.forEach(([pi], k) => { const c = centers[pi][lanes.length === 1 ? 0 : d.lane]; k ? ctx.lineTo(c[0], c[1]) : ctx.moveTo(c[0], c[1]); }); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; }

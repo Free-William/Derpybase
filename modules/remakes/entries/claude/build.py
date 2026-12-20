@@ -145,7 +145,7 @@ PIECES = {'v01': ('v01-patient-journeys', 'Patient journeys · remade', v01),
 
 def page(piece, title, data, fields):
     kit_css = open(os.path.join(HERE, 'kit', 'kit.css')).read()
-    kit_js = open(os.path.join(HERE, 'kit', 'kit.js')).read()
+    kit_js = open(os.path.join(HERE, 'kit', 'kit.js')).read() + '\n' + open(os.path.join(HERE, 'kit', 'gpu.js')).read()
     js = open(os.path.join(HERE, 'src', piece + '.js')).read()
     r = {'fields': fields, 'shelves': shelves(piece), 'options': options(piece)}
     blob = lambda o: json.dumps(o, separators=(',', ':')).replace('</', '<\\/')

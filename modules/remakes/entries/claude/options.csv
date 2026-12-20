@@ -19,3 +19,5 @@ pb-people,pb,People dots,Each dot is a block of members; dots pour from stage to
 pb-funnel,pb,Fair comparison,Each group's stage rate gets funnel limits against the whole plan,1,I13,#opt=pb-funnel
 pb-gap,pb,Show the gap,The members lost between stages fall away and are counted as the gap to reach,1,I17,#opt=pb-gap
 pb-hop,pb,Hypothetical outcomes,Group stage rates jitter through plausible draws,0,I14,#opt=pb-hop
+v01-gpu,v01,GPU comets,"Dots drawn on the video card: comet trails that fade on the GPU, glowing halos; off = plain canvas",1,I18,#opt=v01-gpu
+v03-gpu,v03,GPU people,"People-as-dots on the video card at one dot per million people (about 8,000 dots gliding between years); off = canvas at one dot per 10 million",1,I18,#opt=v03-gpu

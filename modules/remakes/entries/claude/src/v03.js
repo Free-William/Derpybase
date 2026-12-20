@@ -10,6 +10,8 @@ const kit = VK.init({title: 'Health and wealth of nations · remade', sub: C.len
   foot: D.licence + ' · ' + D.source + '. ' + D.note + ' Remake by Claude for the blind remakes round.',
   table: () => ({title: 'Year ' + Y[yi], cols: ['Country', 'Region', 'Income per person', 'Life expectancy', 'Population (k)'], rows: C.map(c => [c.name, c.region, c.gdp[yi], c.lex[yi], c.pop[yi]])})});
 const ctx = kit.ctx;
+const GPU = VK.gpu(kit), BUF = new Float32Array(20000 * 7);
+const gpuPeople = () => GPU && kit.opts['v03-gpu'] && kit.opts['v03-people'];
 const REG = ['asia', 'africa', 'americas', 'europe'];
 const colOf = c => { const f = (kit.state.Colour || [])[0]; if (!f) return VK.series()[0]; const v = c[f];
   const cats = f === 'region' ? REG : ['Low income', 'Lower middle income', 'Upper middle income', 'High income'];
@@ -70,8 +72,12 @@ function draw(){
     for (let k = 0; k <= i0; k += Y[k] < 1950 ? 2 : 10) { ctx.fillStyle = colOf(c); ctx.beginPath(); ctx.arc(sx(v(c, fx, k)), sy(v(c, fy, k)), 1.6, 0, 7); ctx.fill(); } });
   // marks
   const order = C.slice().sort((a, b) => at(b, 'pop') - at(a, 'pop'));
+  const gp = gpuPeople(); let gn = 0; if (GPU) GPU.hide(!gp);
   order.forEach(c => { if (hidden.has(catOf(c))) return; if (guess && guess.c === c && !guess.at) return;
     const x = sx(at(c, fx)), y = sy(at(c, fy)), col = colOf(c); c._x = x; c._y = y;
+    if (gp) { const n = Math.max(1, Math.round(at(c, 'pop') / 1000)), [cr, cg, cb] = VK.rgb(col); c._r = Math.sqrt(n) * 1.25;
+      for (let k = 0; k < n && gn < 20000; k++) { const a = k * 2.39996, rr = Math.sqrt(k + .5) * 1.25, o = gn * 7; BUF[o] = x + Math.cos(a) * rr; BUF[o + 1] = y + Math.sin(a) * rr; BUF[o + 2] = 1.6; BUF[o + 3] = cr; BUF[o + 4] = cg; BUF[o + 5] = cb; BUF[o + 6] = .95; gn++; }
+      return; }
     if (kit.opts['v03-people']) { const n = Math.max(1, Math.round(at(c, 'pop') / 10000)), spread = Math.sqrt(n) * 2.4; c._r = spread;
       ctx.fillStyle = col; for (let k = 0; k < Math.min(n, 160); k++) { const [a, b] = jit[C.indexOf(c)][k], ang = a * 6.283, rr = Math.sqrt(b) * spread; ctx.beginPath(); ctx.arc(x + Math.cos(ang) * rr, y + Math.sin(ang) * rr, 1.6, 0, 7); ctx.fill(); }
       return; }
@@ -79,7 +85,8 @@ function draw(){
     ctx.fillStyle = col; ctx.globalAlpha = sel.size && !sel.has(c.id) ? .45 : .82; ctx.beginPath();
     if (look === 'a') ctx.arc(x, y, r, 0, 7); else { ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x + r, y - r, x + r, y); ctx.quadraticCurveTo(x + r, y + r, x, y + r); ctx.quadraticCurveTo(x - r, y + r, x - r, y); ctx.quadraticCurveTo(x - r, y - r, x, y - r); }
     ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = VK.css('--s1'); ctx.lineWidth = look === 'a' ? 1 : 2; ctx.stroke(); });
-  if (kit.opts['v03-people']) { ctx.fillStyle = ink2; ctx.font = '11px system-ui'; ctx.textAlign = 'left'; ctx.fillText('each dot = 10 million people (shown up to 1.6 billion per country)', M.l + 6, M.t + 44); }
+  if (gp) { GPU.draw(BUF, gn, {fade: VK.reduced ? 0 : .6, glow: .25}); ctx.fillStyle = ink2; ctx.font = '11px system-ui'; ctx.textAlign = 'left'; ctx.fillText('each dot = 1 million people, drawn on the video card (' + gn.toLocaleString() + ' dots)', M.l + 6, M.t + 44); }
+  else if (kit.opts['v03-people']) { ctx.fillStyle = ink2; ctx.font = '11px system-ui'; ctx.textAlign = 'left'; ctx.fillText('each dot = 10 million people (shown up to 1.6 billion per country)', M.l + 6, M.t + 44); }
   // labels for selected
   ctx.font = '600 12px system-ui'; ctx.textAlign = 'left';
   sel.forEach(id => { const c = C.find(q => q.id === id); if (!c || c._x == null || hidden.has(catOf(c))) return; ctx.fillStyle = ink; ctx.fillText(c.name, c._x + (c._r || 4) + 3, c._y - 2); });

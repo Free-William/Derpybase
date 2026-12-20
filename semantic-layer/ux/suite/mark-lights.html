@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio · Mark lighting</title>
+<link rel="stylesheet" href="suite.css">
+<link rel="stylesheet" href="../engines/panel.css">
+<style>
+body{display:block;height:auto;overflow:auto;background:#e7e9ed;color:#162c43;padding:3vw;font:16px system-ui}
+main{max-width:1250px;margin:auto}
+h1{font-size:28px;margin:0 0 8px}
+#charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:16px;margin-top:20px}
+article{padding:18px;background:var(--bg);color:var(--ink);border-radius:10px}
+h2{font-size:17px;text-transform:capitalize;margin:0}
+svg{display:block;width:100%;height:auto}
+label{display:inline-block;margin:8px 16px 0 0}
+select{background:white;color:#162c43;padding:5px}
+</style>
+<main><h1>Mark lighting</h1>
+<label>World data <select id="kind"><option>bar</option><option>line</option><option>area</option><option selected>bubble</option><option value="sankey">flow</option></select></label>
+<label><input type="checkbox" id="plain"> Original SVG</label>
+<div id="charts"></div></main>
+<script src="rows.js"></script><script src="../engines/engines_data.js"></script>
+<script src="../engines/engines.js"></script><script src="objects.js"></script><script src="suite.js"></script>
+<script>
+const charts = document.querySelector('#charts'), kind = document.querySelector('#kind'), plain = document.querySelector('#plain');
+function draw() {
+  charts.replaceChildren();
+  for (const row of DERPY_ENGINE_ROWS.mark_lights) {
+    const card = document.createElement('article');
+    card.dataset.look = row.look;
+    card.style.cssText = SUITE.byId('looks',row.look).vars;
+    const title = document.createElement('h2');
+    title.textContent = row.look+' · '+row.take;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    card.append(title,svg);
+    charts.append(card);
+    SUITE.render(svg,'world',kind.value,null,{W:560,H:310,look:row.look,markLight:plain.checked?'off':row.take});
+  }
+}
+kind.onchange = plain.onchange = draw;
+SUITE.load('world').then(draw);
+</script></html>

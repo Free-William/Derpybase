@@ -576,6 +576,7 @@
     copyf: function (c) { var f = field(c.field); copyText(fieldLabel(c.field) + ' (' + f.kind + (f.unit ? ', ' + f.unit : '') + '): ' + (f.about || '') + ' Source: ' + (f.source_field || c.field) + ' in ' + ds().credit + (f.synthetic === '1' ? '; synthetic' : ''), 'Copied what ' + fieldLabel(c.field) + ' means'); },
     svg: function () {
       var sv = document.getElementById('view').cloneNode(true); sv.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      sv.querySelectorAll(".mark-light").forEach(function (n) { n.remove(); });
       var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(sv)], { type: 'image/svg+xml' })); a.download = st.ds + '-' + st.viz + '.svg'; a.click(); A.toast('Saved as a picture');
     },
     clrshelf: function (c) { A.removeFrom(c.slot); },

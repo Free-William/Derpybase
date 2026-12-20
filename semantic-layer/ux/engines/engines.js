@@ -438,3 +438,176 @@
   if (root.document) E.detect();   /* a page finds out at once; node tests call detect() themselves */
   if (typeof module === 'object' && module.exports) module.exports = E;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+// One WebGL context for the whole dashboard. Only light is copied to the chart.
+// SVG owns the ink, accessibility, hover targets and all data coordinates.
+(function (root) {
+  'use strict';
+  const E = root.DERPY_ENGINES;
+  if (!E || !root.document || !root.matchMedia) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const contrast = matchMedia('(forced-colors: active), (prefers-contrast: more)');
+  const pending = new WeakMap();
+  const selector = [
+    'rect.grow.mk', 'path.draw', '.v-area path.fade.mk', 'circle.pop.mk',
+    '.flowband', '.v-sankey rect.mk', 'rect.dv-bar', 'line.dv-seg',
+    'path.dv-area', 'circle.dv-pt:not(.dv-pt-h)'
+  ].join(',');
+  let gpu;
+  function clear() {
+    document.querySelectorAll('foreignObject.mark-light').forEach(n => n.remove());
+  }
+  contrast.addEventListener?.('change', clear);
+  reduced.addEventListener?.('change', clear);
+  function setup() {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl2', {antialias:false, premultipliedAlpha:false});
+    if (!gl) return null;
+    canvas.addEventListener('webglcontextlost', () => { gpu = null; clear(); });
+    const program = gl.createProgram();
+    function attach(type, src) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, src);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
+      gl.attachShader(program, shader);
+      gl.deleteShader(shader);
+    }
+    attach(gl.VERTEX_SHADER, `#version 300 es
+      void main(){
+        vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+        gl_Position = vec4(2.*p-1.,0.,1.);
+      }`);
+    attach(gl.FRAGMENT_SHADER, `#version 300 es
+      precision highp float;
+      uniform sampler2D ink;
+      uniform vec4 light;
+      uniform vec3 tint;
+      uniform float radius, contour;
+      out vec4 color;
+      void main(){
+        vec2 px = 1./vec2(textureSize(ink,0));
+        vec2 uv = gl_FragCoord.xy*px;
+        uv.y = 1.-uv.y;
+        vec4 mask = texture(ink,uv);
+        float a = mask.a;
+        float upper = texture(ink,uv-px*1.5).a;
+        float lower = texture(ink,uv+px*1.5).a;
+        float level = log2(radius);
+        vec2 d = px*radius*.45;
+        float mist = .25*(textureLod(ink,uv+d,level).a + textureLod(ink,uv-d,level).a
+          + textureLod(ink,uv+vec2(d.x,-d.y),level).a + textureLod(ink,uv+vec2(-d.x,d.y),level).a);
+        float band = contour*a*(1.-smoothstep(.0,.16,abs(mist-.76)));
+        float shine = a*((1.-upper)*light.x + mask.r*light.w);
+        float shade = a*(1.-lower)*light.y;
+        float halo = (1.-a)*mist*light.z;
+        float alpha = shine+shade+halo+band;
+        color = vec4((vec3(shine)+tint*(halo+band))/max(.001,alpha),min(alpha,.58));
+      }`);
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+    gl.useProgram(program);
+    const u = name => gl.getUniformLocation(program, name);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    for (const axis of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+      gl.texParameteri(gl.TEXTURE_2D, axis, gl.CLAMP_TO_EDGE);
+    return (mask, row) => {
+      const w = mask.width, h = mask.height;
+      if (canvas.width !== w) canvas.width = w;
+      if (canvas.height !== h) canvas.height = h;
+      gl.viewport(0,0,w,h);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,mask);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.uniform4f(u('light'), +row.rim,+row.shadow,+row.glow,+row.specular);
+      gl.uniform1f(u('radius'), +row.radius);
+      gl.uniform1f(u('contour'), +row.contour);
+      gl.uniform3fv(u('tint'), row.tint.slice(1).match(/../g).map(v => parseInt(v,16)/255));
+      gl.drawArrays(gl.TRIANGLES,0,3);
+      if (gl.isContextLost() || gl.getError() !== gl.NO_ERROR) throw Error('WebGL draw failed');
+      const ctx = mask.getContext('2d');
+      ctx.resetTransform();
+      ctx.globalCompositeOperation = 'copy';
+      ctx.drawImage(canvas,0,0);
+    };
+  }
+
+  // Black carries coverage. Red records the specular spot on each bubble.
+  function paint(svg, nodes, row) {
+    const box = svg.viewBox.baseVal;
+    const mask = document.createElement('canvas');
+    const w = Math.ceil(box.width), h = Math.ceil(box.height);
+    if (!w || !h || w*h > +row.pixels || Math.max(w,h)>4096) return;
+    mask.width = w; mask.height = h;
+    const c = mask.getContext('2d');
+    const inverse = svg.getScreenCTM().inverse();
+    for (const n of nodes) {
+      if (n.hasAttribute('stroke-dasharray') || n.matches('[fill="#fff"],[fill="none"]:is(rect,circle)')) continue;
+      const s = getComputedStyle(n);
+      if (s.display === 'none' || s.visibility !== 'visible' || +s.opacity < .5) continue;
+      c.setTransform(inverse.multiply(n.getScreenCTM()));
+      c.fillStyle = 'black';
+      const num = name => +n.getAttribute(name);
+      if (n.localName === 'circle') {
+        const x=num('cx'), y=num('cy'), r=num('r');
+        if (!r) continue;
+        const spot = c.createRadialGradient(x-r*.3,y-r*.35,0,x-r*.3,y-r*.35,r*.85);
+        spot.addColorStop(0,'red'); spot.addColorStop(1,'black');
+        c.fillStyle = spot;
+        c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fill();
+      } else if (n.localName === 'rect') {
+        c.fillRect(num('x'),num('y'),num('width'),num('height'));
+      } else {
+        const path = new Path2D(n.localName === 'line'
+          ? 'M'+num('x1')+' '+num('y1')+'L'+num('x2')+' '+num('y2') : n.getAttribute('d'));
+        if (n.localName === 'path' && s.fill !== 'none') c.fill(path);
+        else { c.lineWidth = parseFloat(s.strokeWidth); c.stroke(path); }
+      }
+    }
+    if (gpu === undefined) gpu = setup();
+    if (!gpu) return;
+    gpu(mask,row);
+    const layer = document.createElementNS(svg.namespaceURI,'foreignObject');
+    layer.setAttribute('class','mark-light');
+    layer.setAttribute('aria-hidden','true');
+    layer.setAttribute('width',w); layer.setAttribute('height',h);
+    layer.dataset.take = row.take;
+    layer.style.pointerEvents = mask.style.pointerEvents = 'none';
+    mask.style.display = 'block';
+    layer.append(mask);
+    svg.append(layer);
+    if (+row.trail_ms && !reduced.matches && !svg.closest('[data-calm="1"],.still') && mask.animate) {
+      mask.style.maskImage = 'linear-gradient(105deg,#0009 25%,black 46%,#0002 49%,#0009 52%)';
+      mask.style.maskSize = '300% 100%';
+      mask.animate([{maskPosition:'100% 0'},{maskPosition:'0% 0'}],{duration:+row.trail_ms,iterations:1});
+    }
+  }
+  E.lightMarks = function (svg, look, take) {
+    if (!svg || !svg.querySelectorAll || !root.requestAnimationFrame) return;
+    svg.querySelectorAll('.mark-light').forEach(n => n.remove());
+    const ticket = {};
+    pending.set(svg,ticket);
+    const current = () => pending.get(svg) === ticket && svg.isConnected && !contrast.matches;
+    requestAnimationFrame(async () => {
+      try {
+        if (!current() || svg.querySelector('.dv-bigdots') || E.picks.draw === 'svg') return;
+        const theme = look || svg.closest('[data-look]')?.dataset.look || 'desk';
+        const choice = take || svg.closest('[data-mark-light]')?.dataset.markLight;
+        const row = E.rows.mark_lights?.find(r => r.look === theme && (choice ? r.take === choice : r.default === '1'));
+        if (!row) return;
+        const nodes = [...svg.querySelectorAll(selector)];
+        if (!nodes.length || nodes.length > +row.limit) return;
+        // Wait for the actual entry transforms, including staggered bars.
+        const entry = (svg.getAnimations?.({subtree:true}) || []).filter(a =>
+          a.effect.getComputedTiming().endTime < Infinity && a.playState === 'running');
+        if (entry.length) await Promise.all(entry.map(a => a.finished));
+        if (current() && nodes[0].isConnected) paint(svg,nodes,row);
+      } catch (err) {
+        if (current()) {
+          svg.querySelectorAll('.mark-light').forEach(n => n.remove());
+          E.markLightError = err.message;
+        }
+      }
+    });
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

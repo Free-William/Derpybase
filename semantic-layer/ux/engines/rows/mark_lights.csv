@@ -1,0 +1,5 @@
+look,take,default,rim,shadow,glow,radius,specular,trail_ms,tint,limit,pixels,contour
+desk,porcelain,1,.23,.19,.09,3,.32,0,#193750,1500,1800000,0
+desk,etch,0,.04,.30,.34,1.5,.09,0,#153046,1500,1800000,.26
+arcade,aurora,1,.30,.13,.58,8,.46,1450,#45ebff,1500,1800000,0
+arcade,pulse,0,.48,.24,.40,4,.56,900,#ff81da,1500,1800000,.36

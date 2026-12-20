@@ -174,8 +174,64 @@ class Held:
     def __eq__(self, other):
         return isinstance(other, Held) and other.note == self.note and other.kind == self.kind
 
+    def __hash__(self):
+        return hash((self.note, self.kind))   # equal holds hash alike, so once and put together can take them
+
     def __repr__(self):
         return "held%s: %s" % (" (%s)" % self.kind if self.kind else "", self.note)
+
+    def __bool__(self):
+        """A held answer is not a yes: keep, either and not treat it as no (policy: missing counts as no, PR 493),
+        and the hold itself is still there to be read (the metal thread's finding, 2026-12-18)."""
+        return False
+
+
+def held_last(xs, key=None):
+    """Sorted, with every held value (or held sort key) after every other value, holds kept in input order: the metal
+    contract (break-it round, 2026-12-18), where sorting a mix of texts and a hold used to raise."""
+    key = key or (lambda x: x)
+    ks = [(x, key(x)) for x in xs]
+    return ([x for x, k in sorted([p for p in ks if not isinstance(p[1], Held)], key=lambda p: p[1])]
+            + [x for x, k in ks if isinstance(k, Held)])
+
+
+def day_before(d):
+    """The day before, or a hold: a missing day, or nothing before the first day the calendar has (0001-01-01)."""
+    if d is None or isinstance(d, Held):
+        return d if isinstance(d, Held) else Held("no day to take the day before of", "missing")
+    if d == dt.date.min:
+        return Held("no day before the first day", "cannot judge")
+    return d - dt.timedelta(days=1)
+
+
+def _both(a, b):
+    if (a is False or (not isinstance(a, Held) and not a)) or (b is False or (not isinstance(b, Held) and not b)):
+        return False
+    return a if isinstance(a, Held) else b if isinstance(b, Held) else True
+
+
+def _any_of(a, b):
+    if (a and not isinstance(a, Held)) or (b and not isinstance(b, Held)):
+        return True
+    return a if isinstance(a, Held) else b if isinstance(b, Held) else False
+
+
+def _held2(f, what):
+    """A two-sided word that holds when a side is missing or held, instead of raising (so both / any of can follow
+    their own rule: a known no or yes still decides; the metal thread's finding, 2026-12-18)."""
+    def g(r, a, b):
+        for x in (a, b):
+            if isinstance(x, Held):
+                return x
+            if x is None:
+                return Held("nothing on one side of %s" % what, "missing")
+        return f(a, b)
+    return g
+
+
+__both = _both
+__any_of = _any_of
+___held2 = _held2
 
 
 def groups_by(xs, key):
@@ -202,15 +258,15 @@ def action_roll(roll):
     # *with stat* is *die* plus *stat*.
     @functools.cache
     def _with_stat():
-        return (_die() + _stat())
+        return ___held2(lambda a, b: a + b, 'plus')(None, _die(), _stat())
     # *total* is *with stat* plus *adds*.
     @functools.cache
     def _total():
-        return (_with_stat() + _adds())
+        return ___held2(lambda a, b: a + b, 'plus')(None, _with_stat(), _adds())
     # *score* is the smaller of *total* and *highest score* [here: 10].
     @functools.cache
     def _score():
-        return min(_total(), (10))
+        return ___held2(min, 'smaller of')(None, _total(), (10))
     # *first* is the "challenge one" of *roll*.
     @functools.cache
     def _first():
@@ -222,31 +278,31 @@ def action_roll(roll):
     # *over first* is *first* plus 1.
     @functools.cache
     def _over_first():
-        return (_first() + 1)
+        return ___held2(lambda a, b: a + b, 'plus')(None, _first(), 1)
     # *over second* is *second* plus 1.
     @functools.cache
     def _over_second():
-        return (_second() + 1)
+        return ___held2(lambda a, b: a + b, 'plus')(None, _second(), 1)
     # *beats first* is whether *score* is at least *over first*.
     @functools.cache
     def _beats_first():
-        return (_score() >= _over_first())
+        return ___held2(lambda a, b: a >= b, 'at least')(None, _score(), _over_first())
     # *beats second* is whether *score* is at least *over second*.
     @functools.cache
     def _beats_second():
-        return (_score() >= _over_second())
+        return ___held2(lambda a, b: a >= b, 'at least')(None, _score(), _over_second())
     # *with first* is *strong* [here: strong hit] when *beats second*, and if not, *weak* [here: weak hit].
     @functools.cache
     def _with_first():
-        return (('strong hit') if _beats_second() else ('weak hit'))
+        return ((_beats_second()) if isinstance((_beats_second()), Held) else (('strong hit')) if (_beats_second()) else (('weak hit')))
     # *without first* is *weak* [here: weak hit] when *beats second*, and if not, "miss".
     @functools.cache
     def _without_first():
-        return (('weak hit') if _beats_second() else 'miss')
+        return ((_beats_second()) if isinstance((_beats_second()), Held) else (('weak hit')) if (_beats_second()) else ('miss'))
     # *answer* is *with first* when *beats first*, and if not, *without first*.
     @functools.cache
     def _answer():
-        return (_with_first() if _beats_first() else _without_first())
+        return ((_beats_first()) if isinstance((_beats_first()), Held) else (_with_first()) if (_beats_first()) else (_without_first()))
     return _answer()
 
 

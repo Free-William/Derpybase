@@ -1,0 +1,10 @@
+fork,option,status,why
+journey-draw,C rasterizer into wasm memory + putImageData,chosen,No copies: the frame is already in the tab's memory; 40k dots draw in a few ms on one core
+journey-draw,Canvas 2D arc per dot,saved,Simple but 40k arc() calls a frame were the slow part in the million-row fork
+journey-draw,WebGL points,saved,Fastest on a real GPU; SwiftShader in CI can't stand in for one (PR 539 finding)
+cohorts,Flag-major bit planes (PR 541) with Kleene both(),chosen,A cohort is AND/OR over 64-bit words and a distinct count is a popcount; don't-know stays its own answer
+cohorts,Hash set of robot ids,saved,Exact but allocates per query; the slow step (s.7) in PR 539
+cohorts,Yes-only bitmask,refused,PR 541 measured it wrong for 151k-187k of 400k robots: it calls don't-know a no
+data,Generate in the tab from rows (two passes; exact allocation),chosen,No download: 10 million claims cost ~42 KB of wasm plus the rows; any robot can be re-made alone from its id
+data,Ship pre-made columns,saved,Artifacts don't serve .bin; PR 539 had to wrap data in .wasm modules
+data,Cache columns in IndexedDB,saved,Writing hundreds of MB took longer than making them again; per-tab answers are cached instead

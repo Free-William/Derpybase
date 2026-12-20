@@ -21,8 +21,10 @@ anything else says why it has no SQL yet.
 """
 
 import argparse
+import builtins
 import csv
 import datetime as dt
+import hashlib
 import inspect
 import keyword
 import os
@@ -48,10 +50,19 @@ def fill(template, parts):
 
 
 def ident(name):
+    """A Python name for a Derpish name, one to one. A plain name (lowercase words and digits, single spaces) reads as
+    itself with underscores; any other name gets a short hash after a double underscore, which no plain name has, so
+    two different names never become the same function (C55: 'a-b' and 'a b' were one, and the answer depended on
+    which came last)."""
     s = re.sub(r"[^0-9a-zA-Z]+", "_", name.strip()).strip("_").lower() or "x"
-    if s[0].isdigit():
-        s = "n_" + s
+    if name != s.replace("_", " ") or s[0].isdigit():
+        s = "%s__h%s" % ("n_" + s if s[0].isdigit() else s, hashlib.sha1(name.encode("utf-8")).hexdigest()[:8])
     return s + "_" if keyword.iskeyword(s) else s
+
+
+def number(a):
+    """A number as Python and SQL read it: '01' is 1 (C55: Python refuses a leading zero)."""
+    return str(int(a))
 
 
 def literal(row, key="", scope=""):
@@ -64,7 +75,8 @@ def literal(row, key="", scope=""):
 
 
 # ---------------------------------------------------------------------------------------------------- Python
-HELPERS = [dl.read_date, dl.read_cents, dl.days_from, dl.month_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.day_before]
+HELPERS = [dl.read_date, dl.read_cents, dl.days_from, dl.month_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.day_before,
+           dl._both, dl._any_of, dl._held2]
 
 
 def _groups_by(xs, key):
@@ -72,6 +84,23 @@ def _groups_by(xs, key):
     for x in xs:
         out.setdefault(key(x), []).append(x)
     return {k: out[k] for k in sorted(out)}
+
+
+def _uses_global(symbol):
+    return (hasattr(builtins, symbol) or symbol in {"calendar", "csv", "dt", "functools", "os", "re", "groups_by"}
+            or any(symbol == h.__name__ for h in HELPERS))
+
+
+def _outer_name(name):
+    symbol = ident(name)
+    return "_program_" + symbol if _uses_global(symbol) else symbol
+
+
+def _input_name(name):
+    # Parameters also enclose nested programs and step decorators. No ident
+    # ends in two underscores, even for a literal name like "max__".
+    symbol = ident(name)
+    return symbol + "__" if _uses_global(symbol) else symbol
 
 
 def to_python(T, program, scope):
@@ -82,10 +111,60 @@ def to_python(T, program, scope):
            "D = dt.date", "", ""]
     for h in HELPERS:
         out += [inspect.getsource(h).rstrip(), "", ""]
+    # Step functions start with one underscore. Keep logic helpers outside that namespace.
+    out += ["__both = _both", "__any_of = _any_of", "___held2 = _held2", "", ""]
     out += [inspect.getsource(_groups_by).replace("_groups_by", "groups_by").rstrip(), "", ""]
     out += _py_def(T, tpl, program, scope, 0, [])
-    out += ["", "", "answer = %s" % ident(program), ""]
+    if any(line.lstrip().startswith("def ___apply(") for line in out):
+        out += _option_dispatch(T, tpl, scope)
+    out += ["", "", "answer = %s" % _outer_name(program), ""]
     return "\n".join(out)
+
+
+def _option_dispatch(T, tpl, scope):
+    """Emit visible unary choices once. Even an option containing another choice
+    can reuse the dispatcher. Never turn runtime strings into Python source."""
+    lines = ["", "", "def ___dispatch(___name, ___value, ___caller):"]
+    for name in sorted(set(T.words) | {n for n, _ in T.programs}):
+        program = T.program(name, scope)
+        if not program and name not in T.words:
+            continue
+        if len(T.slots(name, scope)[0]) != 1:
+            continue
+        lines.append("    if ___name == %r:" % name)
+        if program:
+            try:
+                body = _py_def(T, tpl, name, scope, 2, [{"dynamic": True}])
+            except (ValueError, KeyError) as exc:
+                # Unavailable context in one option must not disable other choices.
+                lines.append("        raise %s(%r)" % ("KeyError" if isinstance(exc, KeyError) else "ValueError", exc.args[0]))
+            else:
+                lines.extend(body)
+                lines.append("        return %s(___value)" % _inner_name(name))
+        elif name in tpl:
+            lines.append("        return " + fill(tpl[name], ["___value"]))
+        else:
+            lines.append("        raise KeyError(___name)")
+    return lines + ["    raise KeyError(___name)"]
+
+
+def _option_caller(frames):
+    # Capture thunks, so unselected choices never force a pending step.
+    refs = {}
+    for f in frames:
+        if f.get("dynamic"):
+            continue
+        refs.update({n: "_" + ident(n) for n in f["steps"]})
+        refs.update({n: "lambda: " + _input_name(n) for n in f["takes"]})
+    items = ["**___caller"] if frames[0].get("dynamic") else []
+    items.extend("%r: %s" % (n, refs[n]) for n in sorted(refs))
+    return "{" + ", ".join(items) + "}"
+
+
+def _inner_name(name):
+    # Env resolves program calls separately from values. Inputs have no leading
+    # underscore and cached steps have one, so give nested programs two.
+    return "__" + ident(name)
 
 
 def _py_def(T, tpl, name, scope, depth, frames):
@@ -96,7 +175,17 @@ def _py_def(T, tpl, name, scope, depth, frames):
     pad = "    " * depth
     frame = {"takes": set(takes), "steps": {s["name"] for s in steps}}
     frames = frames + [frame]
-    lines = ["%sdef %s(%s):" % (pad, ident(name), ", ".join(ident(t) for t in takes)),
+    symbol = _inner_name(name) if depth else _outer_name(name)
+    params = ", ".join(_input_name(t) for t in takes)
+    lines = []
+    if not depth:
+        # Keep the exported keyword arguments. Only the implementation needs
+        # safe locals, and it must live outside the wrapper's lexical scope.
+        public = ", ".join(ident(t) for t in takes)
+        if public != params:
+            lines += ["def %s(%s):" % (symbol, public), "    return _impl(%s)" % public, "", ""]
+            symbol = "_impl"
+    lines += ["%sdef %s(%s):" % (pad, symbol, params),
              '%s    """%s (%s, set at %s)"""' % (pad, p["about"].replace('"', "'"), p["says"].replace('"', "'"), p["scope"])]
     # programs this one hands on or calls, written inside it so they see its names (Derpish's rule)
     inner = []
@@ -110,6 +199,9 @@ def _py_def(T, tpl, name, scope, depth, frames):
         if any(n == f.get("name") for f in frames):
             raise ValueError("%s calls itself; Derpish programs don't" % n)
         lines += _py_def(T, tpl, n, scope, depth + 1, frames[:-1] + [dict(frame, name=name)])
+    if any("___apply(" in tpl.get(s["word"], "") and not T.program(s["word"], scope) for s in steps):
+        lines += [pad + "    def ___apply(___key, ___item):",
+                  pad + "        return ___dispatch(___key, ___item, %s)" % _option_caller(frames)]
     sentences = dl.render_steps(T, name, scope)
     for s, said in zip(steps, sentences):
         expr = _py_expr(T, tpl, s, scope, frames)
@@ -132,8 +224,10 @@ class NeedsCaller(KeyError):
 
 def _py_ref(name, frames):
     for f in reversed(frames):
+        if f.get("dynamic"):
+            return "___caller[%r]()" % name
         if name in f["takes"]:
-            return ident(name)
+            return _input_name(name)
         if name in f["steps"]:
             return "_%s()" % ident(name)
     raise NeedsCaller(name)
@@ -151,16 +245,16 @@ def _py_expr(T, tpl, s, scope, frames):
         elif k == "text":
             parts.append(repr(a[1:-1]))
         elif k == "number":
-            parts.append(a)
+            parts.append(number(a))
         elif sl == "program":
             if T.program(a, scope):
-                parts.append(ident(a))
+                parts.append(_inner_name(a))
             else:   # a core word handed on by name, such as 'month of' to group
                 parts.append("(lambda x: %s)" % fill(tpl[a], ["x"]))
         else:
             parts.append(_py_ref(a, frames))
     if T.word(s["word"], scope)[0] == "program":
-        return "%s(%s)" % (ident(s["word"]), ", ".join(parts))
+        return "%s(%s)" % (_inner_name(s["word"]), ", ".join(parts))
     return fill(tpl[s["word"]], parts)
 
 
@@ -168,6 +262,9 @@ def load_python(T, program, scope):
     """Compile and load the generated module; returns its function for `program`."""
     ns = {}
     exec(compile(to_python(T, program, scope), "<derpish %s>" % program, "exec"), ns)
+    # Loaded functions exchange holds with the interpreter and each other.
+    # Their helpers resolve Held at call time. Standalone exports keep their own class.
+    ns["Held"] = dl.Held
     return ns["answer"]
 
 
@@ -178,8 +275,15 @@ def to_sql(T, program, scope, table):
     takes = p["takes"].split("|")
     if len(takes) != 1 or "|" in p["gives"]:
         raise NoSQL("%s takes %d things and gives %s; SQL here reads one row and gives one value" % (program, len(takes), p["gives"]))
-    expr = _sql_value(T, templates(T, "sql"), program, scope, p["gives"], takes[0])
-    return "SELECT %s AS answer FROM %s" % (expr, _q(table))
+    expr, reason = _sql_value(T, templates(T, "sql"), templates(T, "sql reason"),
+                              program, scope, p["gives"], takes[0])
+    # A consumer such as NOT can turn a rejected date into a real answer.
+    if reason:
+        expr = "(CASE WHEN %s IS NULL THEN %s END)" % (reason, expr)
+    columns = expr + " AS answer"
+    if reason:
+        columns += ", " + reason + " AS hold_reason"
+    return "SELECT %s FROM %s" % (columns, _q(table))
 
 
 def _ctx(T, key, scope):
@@ -201,11 +305,12 @@ def _sql_lit(v):
     return "'%s'" % str(v).replace("'", "''")
 
 
-def _sql_value(T, tpl, program, scope, name, row):
+def _sql_value(T, tpl, reasons, program, scope, name, source_column):
+    # Scalar calls rename their parameter locally but still read the outer SELECT column.
     p = T.program(program, scope)
     steps = {s["name"]: s for s in T.steps.get((p["program"], p["scope"]), [])}
-    if name == p["takes"].split("|")[0]:   # a program that takes one value reads it from the column of that name
-        return _q(name)
+    if name == p["takes"]:
+        return _q(source_column), None
     s = steps.get(name)
     if s is None:
         raise NoSQL("%s needs %r from the program that calls it" % (program, name))
@@ -213,18 +318,19 @@ def _sql_value(T, tpl, program, scope, name, row):
     args = s["args"].split("|") if s["args"] else []
     if T.word(s["word"], scope)[0] == "program":
         q = T.program(s["word"], scope)
-        if args != [row] and not (len(args) == 1 and args[0] == p["takes"]):
+        if args != [p["takes"]]:
             raise NoSQL("%s hands %s something other than its row" % (program, s["word"]))
-        return _sql_value(T, tpl, s["word"], scope, q["gives"], q["takes"])
+        return _sql_value(T, tpl, reasons, s["word"], scope, q["gives"], source_column)
     if s["word"] not in tpl:
         raise NoSQL("the word %r has no SQL yet (step %r of %s)" % (s["word"], name, program))
     if tpl[s["word"]] == "@column":
-        if args[0] != row or dl.arg_kind(args[1]) not in ("text", "ctx"):
+        if args[0] != p["takes"] or dl.arg_kind(args[1]) not in ("text", "ctx"):
             raise NoSQL("%s takes a field of something other than its row" % program)
         col = args[1][1:-1] if dl.arg_kind(args[1]) == "text" else str(dl.ctx_value(_ctx(T, args[1][1:], scope)))
-        return _q(col)
-    parts = []
+        return _q(col), None
+    parts, notes = [], []
     for a, sl in zip(args, slots):
+        note = None
         k = dl.arg_kind(a)
         if sl == "program":
             raise NoSQL("%s hands a program to %r; SQL here has no lists" % (program, s["word"]))
@@ -233,10 +339,24 @@ def _sql_value(T, tpl, program, scope, name, row):
         elif k == "text":
             parts.append(_sql_lit(a[1:-1]))
         elif k == "number":
-            parts.append(a)
+            parts.append(number(a))
         else:
-            parts.append(_sql_value(T, tpl, program, scope, a, row))
-    return fill(tpl[s["word"]], parts)
+            value, note = _sql_value(T, tpl, reasons, program, scope, a, source_column)
+            parts.append(value)
+        notes.append(note)
+    word = s["word"]
+    value = fill(tpl[word], parts)
+    # Mirror lazy evaluation. A rejected date in an unused branch never ran.
+    if word == "either" and any(notes[1:]):
+        notes = [notes[0], fill(tpl[word], [parts[0], notes[1] or "NULL", notes[2] or "NULL"])]
+    causes = [note for note in notes if note]
+    if word in reasons:
+        # The last slot is the computed value. Reuse its calendar check.
+        causes.append(fill(reasons[word], parts + [value]))
+    if not causes:
+        return value, None
+    reason = causes[0] if len(causes) == 1 else "COALESCE(%s)" % ", ".join(causes)
+    return value, reason
 
 
 def coverage(T):

@@ -1,0 +1,5 @@
+reason,count,stages,expect
+under 8% but never tested,4,dm_all|dx|seen|ctrl,Held: a result with no test
+tested but never seen,3,dm_all|dx|a1c,Held: a test with no visit
+eye exam with no diagnosis,2,dm_all|seen|eye,Held: care for a condition not on file
+age 0-4 tested for HbA1c,2,dm_all|dx|seen|a1c,Held: an implausible age for the measure

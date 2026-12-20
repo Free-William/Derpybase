@@ -289,6 +289,20 @@ def _field(x, name):
     return x[name]
 
 
+def whole_field(x, name):
+    """A field that must be a whole number (B35 input gate, Codex on BEAST): blank or absent holds as missing, and
+    anything else that isn't an exact whole number (text '01', 1.0, yes/no) holds, naming the field and the value,
+    before any sum can quietly use it."""
+    if isinstance(x, Held):
+        return x
+    if not isinstance(x, dict) or name not in x or x[name] is None:
+        return Held("%s is blank" % name, "missing")
+    v = x[name]
+    if type(v) is not int or abs(v) >= 2 ** 63:
+        return Held("%s %r is not a whole number" % (name, v), "cannot judge")
+    return v
+
+
 def _groups(xs, key):
     out = {}
     for x in xs:
@@ -320,6 +334,7 @@ def _sort(xs):
 
 OPS = {
     "field": lambda r, x, n: _field(x, n),
+    "whole_field": lambda r, x, n: whole_field(x, n),
     "read_date": lambda r, t, f: read_date(t, f),
     "read_cents": lambda r, t: read_cents(t),
     "day_before": lambda r, d: day_before(d),

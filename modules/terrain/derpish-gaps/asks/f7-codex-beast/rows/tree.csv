@@ -1,0 +1,61 @@
+node,parent,hop,persona,ask,p
+f7cb011,,1,goalball equipment delegate,Which balls failed the rattle check before warmup? I need the ball IDs too.,1
+f7cb012,f7cb011,2,goalball equipment delegate,"Pair each with the court it came off, even if it's been replaced.",1
+f7cb013,f7cb012,3,goalball equipment delegate,Did either end of that court get a spare within two minutes?,1
+f7cb014,f7cb013,4,goalball equipment delegate,"Start the clock at the whistle, not the complaint.",1
+f7cb015,f7cb014,5,goalball equipment delegate,"If two whistles are logged, take the earlier one unless it was for a timeout.",1
+f7cb016,f7cb015,6,goalball equipment delegate,"Give the referee just the late ones, with the delay in seconds.",1
+f7cb021,,1,deer antler shed census observer,Find the stags still carrying both antlers at the spring count. Separate the enclosures.,1
+f7cb022,f7cb021,2,deer antler shed census observer,Which lost the left one first?,1
+f7cb023,f7cb022,3,deer antler shed census observer,Link each shed to the nearest camera sighting of that animal.,1
+f7cb024,f7cb023,4,deer antler shed census observer,Don't guess a side if the head is turned away.,1
+f7cb025,f7cb024,5,deer antler shed census observer,Only call it a pair when both antlers were found within fifty metres of one another.,1
+f7cb026,f7cb025,6,deer antler shed census observer,"Map the unmatched finds by slope, with north at the top.",1
+f7cb031,,1,roller coaster restraint inspector,Pull the lap bar readings from the first empty train. Include the spare train if it ran.,1
+f7cb032,f7cb031,2,roller coaster restraint inspector,Which seats needed a second push to latch?,1
+f7cb033,f7cb032,3,roller coaster restraint inspector,Compare the two outside seats in each row.,1
+f7cb034,f7cb033,4,roller coaster restraint inspector,Keep the test dummy runs out of that comparison.,1
+f7cb035,f7cb034,5,roller coaster restraint inspector,"When a bar fails twice in a row, mark the whole car for a repeat check.",1
+f7cb036,f7cb035,6,roller coaster restraint inspector,"Print the car numbers in track order, starting at the nose.",1
+f7cb041,,1,prosthetic eye colourist,Pull the iris samples we matched under north light last week. Show only the approved ones.,1
+f7cb042,f7cb041,2,prosthetic eye colourist,Which looked greener under the fitting room lamps?,1
+f7cb043,f7cb042,3,prosthetic eye colourist,Group those by pigment lot and show the backing shade.,1
+f7cb044,f7cb043,4,prosthetic eye colourist,Drop the trials with a clear backing unless they're the only match.,1
+f7cb045,f7cb044,5,prosthetic eye colourist,"For each remaining lot, set the palest trial beside its daylight reference.",1
+f7cb046,f7cb045,6,prosthetic eye colourist,Can I get that sheet with case numbers instead of patient names?,1
+f7cb051,,1,pneumatic tube dispatch mechanic,List carriers that came back empty on the midnight shift. Sort by return time.,1
+f7cb052,f7cb051,2,pneumatic tube dispatch mechanic,Which passed the same diverter twice on the way back?,1
+f7cb053,f7cb052,3,pneumatic tube dispatch mechanic,Measure the gap from the second pass to arrival.,1
+f7cb054,f7cb053,4,pneumatic tube dispatch mechanic,Leave out the workshop loop but show its traffic separately.,1
+f7cb055,f7cb054,5,pneumatic tube dispatch mechanic,"If the destination changed mid-trip, charge the delay to the final station only.",1
+f7cb056,f7cb055,6,pneumatic tube dispatch mechanic,Put the worst three stations on top by median delay.,1
+f7cb061,,1,water polo exclusion secretary,Find our exclusions in the second quarter. Show the referee signals too.,1
+f7cb062,f7cb061,2,water polo exclusion secretary,How many ended early when possession changed?,1
+f7cb063,f7cb062,3,water polo exclusion secretary,Split those by cap number and opposing team.,1
+f7cb064,f7cb063,4,water polo exclusion secretary,Did anyone reenter before the flag went up?,1
+f7cb065,f7cb064,5,water polo exclusion secretary,Use the bench video when the clocks disagree by more than a second.,1
+f7cb066,f7cb065,6,water polo exclusion secretary,Mark uncertain calls in pencil on the review copy.,1
+f7cb071,,1,commercial pearl grader,Bring up the loose pearls sorted on Monday. Leave out the auction lots.,1
+f7cb072,f7cb071,2,commercial pearl grader,Which got a lower lustre grade under the second lamp?,1
+f7cb073,f7cb072,3,commercial pearl grader,Show the surface marks separately from the colour notes.,1
+f7cb074,f7cb073,4,commercial pearl grader,Keep drilled pearls on the sheet but out of the matching pool.,1
+f7cb075,f7cb074,5,commercial pearl grader,"If two are equally close in size, favour the one with less pink overtone.",1
+f7cb076,f7cb075,6,commercial pearl grader,Line up the matched pairs from smallest to largest.,1
+f7cb081,,1,acoustic leak correlator operator,Find the overnight recordings from the cast iron main. Keep the original audio.,1
+f7cb082,f7cb081,2,acoustic leak correlator operator,Which sensor pairs heard the same hiss?,1
+f7cb083,f7cb082,3,acoustic leak correlator operator,Measure how much later it reached the east probe.,1
+f7cb084,f7cb083,4,acoustic leak correlator operator,Skip the stretches when the pumps were starting up.,1
+f7cb085,f7cb084,5,acoustic leak correlator operator,"If the peak splits, keep both possible leak locations until the next listening round.",1
+f7cb086,f7cb085,6,acoustic leak correlator operator,Mark those spots in metres from the upstream valve.,1
+f7cb091,,1,gecko incubation keeper,Show the clutches that hatched in the upper cabinet last month. Include the dam’s ID.,1
+f7cb092,f7cb091,2,gecko incubation keeper,How many eggs never opened in each clutch?,1
+f7cb093,f7cb092,3,gecko incubation keeper,Compare hatch times for siblings kept on different shelves.,1
+f7cb094,f7cb093,4,gecko incubation keeper,Leave out eggs moved between shelves after the first week.,1
+f7cb095,f7cb094,5,gecko incubation keeper,"If the hatch was only spotted at dawn, keep the whole interval since the last check.",1
+f7cb096,f7cb095,6,gecko incubation keeper,Give me the range in days for each shelf.,1
+f7cb101,,1,handwriting exemplar custodian,Which writing samples arrived without a witness slip this morning? Group them by courier.,1
+f7cb102,f7cb101,2,handwriting exemplar custodian,Set requested samples apart from ordinary correspondence.,1
+f7cb103,f7cb102,3,handwriting exemplar custodian,Find pairs written with the same pen on different days.,1
+f7cb104,f7cb103,4,handwriting exemplar custodian,Leave copies visible but don't use them to form pairs.,1
+f7cb105,f7cb104,5,handwriting exemplar custodian,"If two sheets share a number, show both scans under the earlier receipt.",1
+f7cb106,f7cb105,6,handwriting exemplar custodian,Replace signatures with grey boxes in the public set only.,1

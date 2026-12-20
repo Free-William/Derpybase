@@ -1,0 +1,9 @@
+option_id,piece,label,what_it_changes,default,idea_id,how_to_toggle
+bands,V01,Connect stages,Show patient-weighted paths,on,sets,Checkbox
+back,V01,Returns only,Restrict to patients with a recorded return,off,returns,Checkbox
+tail,V03,Draw history,Connect consecutive observations,on,trace,Checkbox
+line,V03,70-year guide,Mark a life expectancy threshold,on,guide,Checkbox
+join,V06,Join years,Connect annual observations,on,pairs,Checkbox
+base,V06,Plan rate,Show pooled 2025 benchmark,on,plan,Checkbox
+diag,best,Equality line,Show proportional share on the curve,on,equal,Checkbox
+events,best,Count differences,Switch the lower strip from percentage points to events,off,units,Checkbox

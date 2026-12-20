@@ -1,0 +1,9 @@
+idea_id,source_title,source_url,credit,technique,used_in,how_we_changed_it
+sets,Parallel sets,https://observablehq.com/@d3/parallel-sets,Mike Bostock / D3,Weighted ribbons,V01,Reconstruct care state at a selected minute
+returns,Highlighting,https://vega.github.io/vega-lite/examples/interactive_legend.html,Vega-Lite team,Subset selection,V01,Recompute every stage for returning patients
+trace,Gapminder Tools,https://www.gapminder.org/tools/,Gapminder Foundation,Bubble trails,V03,Hold a single country against a fixed domain
+guide,Rule mark,https://observablehq.com/plot/marks/rule,Observable Plot,Reference line,V03,Count countries at or above 70 years
+pairs,How to create a range plot,https://www.datawrapper.de/docs/how-to-create-a-range-plot,Datawrapper,Linked endpoints,V06,Use different shapes for earlier and later years
+plan,Rule mark,https://observablehq.com/plot/marks/rule,Observable Plot,Reference line,V06,Compare with the pooled rate using coverage months
+equal,Lorenz curve,https://ourworldindata.org/what-is-the-gini-coefficient,Max Lorenz via Our World in Data,Equality diagonal,best,Rank groups by event rate and track cumulative coverage
+units,How to create a range plot,https://www.datawrapper.de/docs/how-to-create-a-range-plot,Datawrapper,Distance between endpoints,best,Express the difference from proportional allocation as events

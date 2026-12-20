@@ -1,0 +1,5 @@
+idea_id,source_title,source_url,credit,technique,used_in,how_we_changed_it
+A,D3 Sankey,https://github.com/d3/d3-sankey,D3 contributors,Conserved ribbon width,V01,Route counts or returners with endpoint totals
+B,Gapminder Tools,https://www.gapminder.org/tools/,Gapminder Foundation,Country trails,V03,Five-year anchors with fixed axes
+C,Dot plots,https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/dotchart.html,William Cleveland,Dot position on a common axis,V06,Add an exposure-weighted reference
+D,Connected dot plot,https://www.data-to-viz.com/graph/connectedscatter.html,From Data to Viz,Connect paired positions,Best,Translate share distance into events against an explicit allocation

@@ -58,7 +58,7 @@ G.pieces.forEach(p => {
     piece.options.forEach(o => { const id = f.family + ':' + o.id;
       const star = el('button', {class: 'fav', 'aria-pressed': String(fav.has(id)), title: 'Keep this idea', 'aria-label': 'Keep ' + o.label, onclick: () => {
         fav.has(id) ? fav.delete(id) : fav.set(id, {family: f.family, piece: p.id, option: o.id, label: o.label, credit: o.credit}); star.setAttribute('aria-pressed', String(fav.has(id))); star.textContent = fav.has(id) ? '★' : '☆'; save(); }}, fav.has(id) ? '★' : '☆');
-      const open = piece.folder ? el('button', {title: 'Show this take with only this idea on', style: 'font-size:11px;padding:1px 7px', onclick: () => { let fr = frame.querySelector('iframe'); if (!fr) { fr = el('iframe', {title: p.name + ' by ' + f.family}); frame.append(fr); } fr.src = piece.folder + '#opt=' + o.id; }}, 'solo') : '';
+      const open = piece.folder && o.solo ? el('button', {title: 'Show this take with only this idea on', style: 'font-size:11px;padding:1px 7px', onclick: () => { let fr = frame.querySelector('iframe'); if (!fr) { fr = el('iframe', {title: p.name + ' by ' + f.family}); frame.append(fr); } fr.src = piece.folder + o.solo; }}, 'solo') : '';
       opts.append(el('div', {class: 'opt'}, star, el('span', {}, o.label, el('small', {}, o.what + (o.credit ? ' · idea: ' + o.credit : ''))), open)); });
     if (!piece.options.length) opts.append(el('div', {style: 'color:var(--ink2)'}, 'No options listed yet.'));
     row.append(el('div', {class: 'card'}, el('h3', {}, el('span', {}, f.who), el('span', {class: 'badge' + (f.sealed ? ' ok' : '')}, f.sealed ? 'sealed' : 'no seal yet')),

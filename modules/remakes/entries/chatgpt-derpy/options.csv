@@ -1,0 +1,6 @@
+option_id,piece,label,what_it_changes,default,idea_id,how_to_toggle
+routes,V01,Route widths,Proportional ribbons or fine links,on,A,Right rail checkbox
+trail,V03,History,Earlier observations for the selected country,on,B,Right rail checkbox
+pool,V06,Plan reference,Pooled rate across all groups,on,C,Right rail checkbox
+link,Best,Connect shares,Draw distance from baseline to event share,on,D,Right rail checkbox
+equal,Best,Equal allocation,Replace exposure share with equal group weights,off,D,Right rail checkbox

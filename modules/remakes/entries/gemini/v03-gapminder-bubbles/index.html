@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-calm="0">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V03 · Gapminder World Health & Wealth (1960–2020) · Gemini Blind Remake</title>
+<style>
+
+:root {
+  --bg: #f6f5f0;
+  --bg-elev: #ffffff;
+  --bg-soft: #eeece5;
+  --bg-hover: #e5e2d8;
+  --ink: #161d29;
+  --ink-2: #435066;
+  --ink-muted: #5a667a;
+  --line: #d6d3c8;
+  --line-strong: #b8b3a4;
+  --acc: #1d5fd6;
+  --acc-soft: rgba(29, 95, 214, 0.11);
+  --acc-ink: #ffffff;
+  --warn: #b45309;
+  --warn-soft: rgba(180, 83, 9, 0.12);
+  --danger: #b91c1c;
+  --danger-soft: rgba(185, 28, 28, 0.11);
+  --ok: #0f766e;
+  --ok-soft: rgba(15, 118, 110, 0.11);
+  --shadow-sm: 0 2px 8px rgba(18, 24, 38, 0.06);
+  --shadow-md: 0 10px 30px rgba(18, 24, 38, 0.12);
+  --shadow-lg: 0 20px 52px rgba(18, 24, 38, 0.22);
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --spring: cubic-bezier(0.22, 1.35, 0.36, 1);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --font: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, monospace;
+  /* Colorblind-safe Okabe-Ito / Tol tuned palette (light) */
+  --c0: #1d5fd6;
+  --c1: #d95f02;
+  --c2: #0f766e;
+  --c3: #7c3aed;
+  --c4: #be185d;
+  --c5: #b45309;
+  --c6: #0369a1;
+  --c7: #4d7c0f;
+}
+
+html[data-theme="dark"] {
+  --bg: #0e131c;
+  --bg-elev: #161d2a;
+  --bg-soft: #1d2638;
+  --bg-hover: #27324a;
+  --ink: #f1f5f9;
+  --ink-2: #cbd5e1;
+  --ink-muted: #94a3b8;
+  --line: #29354d;
+  --line-strong: #3d4d6d;
+  --acc: #60a5fa;
+  --acc-soft: rgba(96, 165, 250, 0.16);
+  --acc-ink: #0b1220;
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.16);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.16);
+  --ok: #2dd4bf;
+  --ok-soft: rgba(45, 212, 191, 0.15);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.6);
+  --c0: #60a5fa;
+  --c1: #fb923c;
+  --c2: #2dd4bf;
+  --c3: #c084fc;
+  --c4: #f472b6;
+  --c5: #fbbf24;
+  --c6: #38bdf8;
+  --c7: #a3e635;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; height: 100%; overflow: hidden;
+  background: var(--bg); color: var(--ink);
+  font: 13px/1.45 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: hidden;
+}
+
+/* Top Header Bar */
+.topbar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 14px; min-height: 48px;
+  background: var(--bg-elev); border-bottom: 1px solid var(--line);
+  z-index: 40; flex-shrink: 0;
+}
+.brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.brand-dot {
+  width: 10px; height: 10px; border-radius: 50%; background: var(--acc);
+  box-shadow: 0 0 0 3px var(--acc-soft); flex-shrink: 0;
+}
+.brand h1 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+.brand .sub { font-size: 12px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.01em; white-space: nowrap; border: 1px solid transparent;
+  cursor: pointer; transition: transform 140ms var(--spring), background 140ms var(--ease);
+}
+.badge:active { transform: scale(0.96); }
+.badge-syn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+.badge-real { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+.badge-family { background: var(--acc-soft); color: var(--acc); }
+
+.top-controls {
+  margin-left: auto; display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;
+}
+
+/* Tactile Buttons (Gamer Check U4) */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 32px; padding: 4px 10px; border-radius: var(--r-sm);
+  border: 1px solid var(--line); background: var(--bg-elev); color: var(--ink);
+  font: 600 12px/1 var(--font); cursor: pointer; white-space: nowrap;
+  transition: transform 140ms var(--spring), background 140ms var(--ease), border-color 140ms var(--ease), box-shadow 140ms var(--ease);
+}
+.btn:hover { background: var(--bg-soft); border-color: var(--line-strong); }
+.btn:active { transform: scale(0.96); }
+.btn:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.btn.active, .btn.primary {
+  background: var(--acc); color: var(--acc-ink); border-color: var(--acc);
+}
+.btn.active:hover, .btn.primary:hover { filter: brightness(1.06); }
+.btn.ghost { background: transparent; border-color: transparent; }
+.btn.ghost:hover { background: var(--bg-soft); border-color: var(--line); }
+
+.seg {
+  display: inline-flex; padding: 2px; border-radius: var(--r-sm);
+  background: var(--bg-soft); border: 1px solid var(--line); gap: 2px;
+}
+.seg button {
+  border: 0; background: transparent; color: var(--ink-2);
+  padding: 4px 9px; border-radius: 4px; font: 600 11.5px/1 var(--font);
+  cursor: pointer; min-height: 26px;
+  transition: background 140ms var(--ease), color 140ms var(--ease), transform 140ms var(--spring);
+}
+.seg button:active { transform: scale(0.96); }
+.seg button.on { background: var(--bg-elev); color: var(--ink); box-shadow: var(--shadow-sm); }
+.seg button:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+
+/* Main Workspace Layout */
+.workspace {
+  flex: 1; display: flex; min-height: 0; position: relative; overflow: hidden;
+}
+.stage {
+  flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0;
+  position: relative; overflow: hidden;
+}
+
+/* KPI / Status Strip */
+.kpi-strip {
+  display: flex; align-items: stretch; gap: 8px; padding: 8px 14px;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+  overflow-x: auto; flex-shrink: 0;
+}
+.kpi {
+  background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--r-md);
+  padding: 6px 11px; min-width: 118px; display: flex; flex-direction: column; gap: 2px;
+  box-shadow: var(--shadow-sm); transition: border-color 140ms var(--ease);
+}
+.kpi .k-lbl { font-size: 10.5px; font-weight: 600; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+.kpi .k-val { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.kpi .k-sub { font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+.kpi.warn { border-color: var(--warn); background: var(--warn-soft); }
+.kpi.ok { border-color: var(--ok); }
+
+/* Canvas Container */
+.viz-wrap {
+  flex: 1; position: relative; min-height: 0; overflow: hidden;
+  display: flex; flex-direction: column; padding: 10px 14px; gap: 8px;
+}
+.viz-card {
+  flex: 1; position: relative; min-height: 0;
+  background: var(--bg-elev); border: 1px solid var(--line);
+  border-radius: var(--r-lg); box-shadow: var(--shadow-sm);
+  overflow: hidden; display: flex; flex-direction: column;
+}
+
+/* LOOK A: Right Collapsible Studio/Clinic Rail + Slide-Over Drawer */
+.rail-wrap {
+  display: flex; flex-shrink: 0; z-index: 30; position: relative;
+}
+body[data-look="hud"] .rail-wrap { display: none; }
+
+.drawer {
+  width: 348px; max-width: 42vw; background: var(--bg-elev);
+  border-left: 1px solid var(--line); box-shadow: var(--shadow-md);
+  display: flex; flex-direction: column; min-height: 0;
+  transition: width 200ms var(--ease), opacity 180ms var(--ease);
+  overflow: hidden;
+}
+.drawer.closed { width: 0; border-left: 0; opacity: 0; pointer-events: none; }
+.drawer-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 12px; border-bottom: 1px solid var(--line); flex-shrink: 0;
+}
+.drawer-head h2 { margin: 0; font-size: 13px; font-weight: 700; }
+.drawer-body {
+  flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px;
+}
+
+.rail {
+  width: 52px; background: var(--bg-elev); border-left: 1px solid var(--line);
+  display: flex; flex-direction: column; align-items: center; padding: 8px 4px; gap: 6px;
+  flex-shrink: 0;
+}
+.rail-btn {
+  width: 44px; min-height: 44px; border-radius: var(--r-md);
+  border: 1px solid transparent; background: transparent; color: var(--ink-2);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font: 600 9.5px/1.1 var(--font); cursor: pointer;
+  transition: transform 140ms var(--spring), background 140ms var(--ease), color 140ms var(--ease);
+}
+.rail-btn svg { width: 17px; height: 17px; }
+.rail-btn:hover { background: var(--bg-soft); color: var(--ink); }
+.rail-btn:active { transform: scale(0.94); }
+.rail-btn.on { background: var(--acc-soft); color: var(--acc); border-color: var(--acc); }
+.rail-btn:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+
+/* LOOK B: Floating HUD Bottom-Right Dock + Radial Command Ring */
+.hud-dock {
+  display: none; position: absolute; right: 16px; bottom: 16px; z-index: 45;
+  flex-direction: column; align-items: flex-end; gap: 8px;
+  transition: opacity 260ms var(--ease), transform 220ms var(--spring);
+}
+body[data-look="hud"] .hud-dock { display: flex; }
+.hud-dock.idle { opacity: 0.78; transform: translateY(2px); }
+.hud-dock:hover, .hud-dock:focus-within, .hud-dock.radial-open { opacity: 1; transform: translateY(0); }
+
+.hud-bar {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end;
+  padding: 6px 8px; border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-elev) 92%, transparent);
+  backdrop-filter: blur(10px); border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-md);
+}
+.hud-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 34px; padding: 4px 11px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--bg-soft); color: var(--ink);
+  font: 600 12px/1 var(--font); cursor: pointer;
+  transition: transform 140ms var(--spring), background 140ms var(--ease), border-color 140ms var(--ease);
+}
+.hud-chip:hover { border-color: var(--acc); background: var(--acc-soft); color: var(--acc); transform: translateY(-1px); }
+.hud-chip:active { transform: scale(0.95); }
+.hud-chip:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.hud-chip .slot-k { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--ink-muted); }
+.hud-chip.active { background: var(--acc); color: var(--acc-ink); border-color: var(--acc); }
+.hud-chip.active .slot-k { color: var(--acc-ink); opacity: 0.85; }
+
+/* Radial Command Menu (Frostpunk / Game HUD style) */
+.radial-backdrop {
+  position: fixed; inset: 0; z-index: 70; display: none;
+}
+.radial-backdrop.open { display: block; }
+.radial-ring {
+  position: fixed; z-index: 75; width: 256px; height: 256px;
+  transform: translate(-50%, -50%) scale(0.86); opacity: 0; pointer-events: none;
+  transition: transform 180ms var(--spring), opacity 150ms var(--ease);
+}
+.radial-ring.open { transform: translate(-50%, -50%) scale(1); opacity: 1; pointer-events: auto; }
+.radial-center {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 84px; height: 84px; border-radius: 50%;
+  background: var(--bg-elev); border: 2px solid var(--acc); box-shadow: var(--shadow-md);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 6px; font-size: 10.5px; font-weight: 700; color: var(--ink);
+  z-index: 2;
+}
+.radial-center small { font-size: 9px; font-weight: 600; color: var(--ink-muted); }
+.radial-item {
+  position: absolute; left: 50%; top: 50%;
+  width: 86px; min-height: 44px; padding: 5px 7px; border-radius: 12px;
+  border: 1px solid var(--line-strong); background: var(--bg-elev); color: var(--ink);
+  box-shadow: var(--shadow-md); font: 700 11px/1.15 var(--font);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; cursor: pointer; gap: 2px;
+  transition: transform 140ms var(--spring), background 140ms var(--ease), border-color 140ms var(--ease);
+}
+.radial-item:hover, .radial-item:focus-visible {
+  background: var(--acc); color: var(--acc-ink); border-color: var(--acc); outline: none; z-index: 4;
+}
+.radial-item kbd {
+  font: 700 9px/1 var(--mono); opacity: 0.7;
+}
+
+/* Semantic Cards, Shelves & Option Switches */
+.shelf {
+  border: 1px solid var(--line); border-radius: var(--r-md); padding: 8px 10px;
+  background: var(--bg); display: flex; flex-direction: column; gap: 6px;
+  transition: border-color 140ms var(--ease), background 140ms var(--ease);
+}
+.shelf.drag-over { border-color: var(--acc); background: var(--acc-soft); }
+.shelf-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.shelf-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); }
+.shelf select {
+  width: 100%; padding: 6px 8px; border-radius: var(--r-sm);
+  border: 1px solid var(--line-strong); background: var(--bg-elev); color: var(--ink);
+  font: 600 12.5px/1.2 var(--font); cursor: pointer;
+}
+.shelf select:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+
+.sem-card {
+  border: 1px solid var(--line); border-radius: var(--r-md); padding: 8px 10px;
+  background: var(--bg-elev); display: flex; flex-direction: column; gap: 4px;
+  cursor: pointer; transition: border-color 140ms var(--ease), transform 140ms var(--spring), box-shadow 140ms var(--ease);
+}
+.sem-card:hover { border-color: var(--acc); box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+.sem-card:active { transform: scale(0.98); }
+.sem-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.sem-name { font-weight: 700; font-size: 12.5px; }
+.role-tag {
+  font: 700 10px/1 var(--mono); padding: 2px 6px; border-radius: 4px; text-transform: uppercase;
+}
+.role-dim { background: var(--acc-soft); color: var(--acc); }
+.role-measure { background: var(--ok-soft); color: var(--ok); }
+.role-time { background: var(--warn-soft); color: var(--warn); }
+.role-flag { background: var(--danger-soft); color: var(--danger); }
+.sem-meta { font-size: 11px; color: var(--ink-muted); }
+.sem-src { font: 500 10.5px/1.3 var(--mono); color: var(--ink-2); background: var(--bg-soft); padding: 3px 6px; border-radius: 4px; word-break: break-word; }
+
+.opt-row {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-md);
+  background: var(--bg-elev);
+}
+.opt-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.opt-title { font-weight: 700; font-size: 12px; }
+.opt-desc { font-size: 11px; color: var(--ink-muted); }
+.opt-credit { font: 600 10px/1.2 var(--mono); color: var(--acc); margin-top: 2px; }
+
+.switch {
+  position: relative; width: 38px; height: 22px; flex-shrink: 0;
+  border-radius: 999px; border: 1px solid var(--line-strong); background: var(--bg-soft);
+  cursor: pointer; transition: background 150ms var(--ease), border-color 150ms var(--ease);
+}
+.switch::after {
+  content: ""; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px;
+  border-radius: 50%; background: var(--ink-2);
+  transition: transform 170ms var(--spring), background 150ms var(--ease);
+}
+.switch[aria-checked="true"] { background: var(--acc); border-color: var(--acc); }
+.switch[aria-checked="true"]::after { transform: translateX(16px); background: var(--acc-ink); }
+.switch:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+/* Modals (Semantic Inspector, Table View, Synthetic Provenance, HUD Popover) */
+.modal-bg {
+  position: fixed; inset: 0; z-index: 90; background: rgba(10, 14, 24, 0.5);
+  display: none; align-items: center; justify-content: center; padding: 18px;
+}
+.modal-bg.open { display: flex; }
+.modal-box {
+  background: var(--bg-elev); border: 1px solid var(--line-strong); border-radius: var(--r-lg);
+  box-shadow: var(--shadow-lg); max-width: 820px; width: 100%; max-height: 84vh;
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.modal-hd {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 16px; border-bottom: 1px solid var(--line);
+}
+.modal-hd h3 { margin: 0; font-size: 14px; font-weight: 700; }
+.modal-bd { padding: 14px 16px; overflow-y: auto; flex: 1; }
+
+/* Accessible Data Table */
+.dt-wrap { overflow: auto; max-height: 62vh; border: 1px solid var(--line); border-radius: var(--r-md); }
+.dt { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.dt th, .dt td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.dt th { background: var(--bg-soft); position: sticky; top: 0; font-weight: 700; cursor: pointer; user-select: none; }
+.dt th:hover { background: var(--bg-hover); }
+.dt tr:hover td { background: var(--acc-soft); }
+
+/* Floating Tooltip */
+.tip {
+  position: fixed; z-index: 80; pointer-events: none; opacity: 0;
+  background: var(--bg-elev); color: var(--ink);
+  border: 1px solid var(--line-strong); border-radius: var(--r-md);
+  box-shadow: var(--shadow-md); padding: 9px 11px; max-width: 300px;
+  font-size: 12px; transition: opacity 100ms var(--ease);
+}
+.tip.show { opacity: 1; }
+.tip h4 { margin: 0 0 4px; font-size: 12.5px; }
+.tip .t-row { display: flex; justify-content: space-between; gap: 12px; font-size: 11.5px; color: var(--ink-2); }
+.tip .t-row b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* Story Bookmarks */
+.story-card {
+  border: 1px solid var(--line); border-radius: var(--r-md); padding: 9px 11px;
+  background: var(--bg-elev); cursor: pointer; text-align: left; width: 100%; color: var(--ink);
+  font: inherit; display: flex; flex-direction: column; gap: 3px;
+  transition: border-color 140ms var(--ease), transform 140ms var(--spring), background 140ms var(--ease);
+}
+.story-card:hover { border-color: var(--acc); background: var(--acc-soft); transform: translateY(-1px); }
+.story-card:active { transform: scale(0.98); }
+.story-card.active { border-color: var(--acc); box-shadow: 0 0 0 2px var(--acc-soft); }
+.story-card b { font-size: 12.5px; }
+.story-card span { font-size: 11.5px; color: var(--ink-2); }
+
+/* Banner / Caveat Callout */
+.guard-banner {
+  display: flex; align-items: center; gap: 10px; padding: 7px 12px;
+  background: var(--warn-soft); border: 1px solid var(--warn); border-radius: var(--r-md);
+  color: var(--ink); font-size: 12px; flex-shrink: 0;
+}
+.guard-banner b { color: var(--warn); }
+
+/* Calm / Reduced Motion */
+html[data-calm="1"] *, html[data-calm="1"] *::before, html[data-calm="1"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+
+
+.v03-stage-wrap { flex:1; position:relative; min-height:260px; display:flex; flex-direction:column; }
+.v03-canvas-box { flex:1; position:relative; min-height:0; overflow:hidden; }
+.v03-canvas-box canvas { position:absolute; inset:0; width:100%; height:100%; display:block; cursor:pointer; }
+.v03-legend {
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  padding:6px 12px; border-bottom:1px solid var(--line); background:var(--bg-soft); font-size:11.5px;
+}
+.reg-pill {
+  display:inline-flex; align-items:center; gap:5px; padding:2px 8px; border-radius:999px;
+  border:1px solid var(--line); background:var(--bg-elev); cursor:pointer; font-weight:600; font-size:11.5px;
+  transition: transform 140ms var(--spring), opacity 140ms var(--ease);
+}
+.reg-pill:active { transform:scale(0.95); }
+.reg-pill.off { opacity:0.35; }
+.pin-bar {
+  display:flex; align-items:center; gap:6px; margin-left:auto; flex-wrap:wrap;
+}
+.pin-tag {
+  display:inline-flex; align-items:center; gap:4px; padding:2px 7px; border-radius:999px;
+  background:var(--acc-soft); color:var(--acc); font-weight:700; font-size:11px; border:1px solid var(--acc);
+  cursor:pointer;
+}
+.v03-playbar {
+  display:flex; align-items:center; gap:10px; padding:7px 12px;
+  background:var(--bg-elev); border-top:1px solid var(--line); flex-shrink:0;
+}
+.v03-playbar input[type="range"] { flex:1; accent-color:var(--acc); cursor:pointer; }
+.yr-big { font:800 18px/1 var(--mono); min-width:56px; color:var(--ink); font-variant-numeric:tabular-nums; }
+.cc-foot {
+  font-size:10.5px; color:var(--ink-muted); padding:3px 12px;
+  border-top:1px solid var(--line); background:var(--bg); display:flex; justify-content:space-between; flex-shrink:0;
+}
+
+</style>
+</head>
+<body data-look="rail">
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <h1>V03 · Gapminder World Health & Wealth (1960–2020)</h1>
+      <span class="sub">195 countries · NYT connected trails, income mountain & small multiples</span>
+      <button type="button" id="dataBadge" class="badge badge-real" title="Click for data provenance & honesty note">REAL DATA · CC-BY 4.0</button>
+      <span class="badge badge-family" title="Gemini family blind remake (Antigravity on DERPY)">Gemini</span>
+    </div>
+    <div class="top-controls">
+      <div class="seg" role="group" aria-label="UX Look switcher (P44)">
+        <button type="button" data-look-btn="rail" class="on" title="Look A: Right collapsible Studio/Clinic Rail (L)">Rail</button>
+        <button type="button" data-look-btn="hud" title="Look B: Full-canvas HUD with Radial Command Ring (L)">HUD Radial</button>
+      </div>
+      <button type="button" id="btnTableTop" class="btn" title="Accessible Data Table (T)">Table</button>
+      <button type="button" id="btnCalm" class="btn" title="Honour prefers-reduced-motion / Calm mode">Calm</button>
+      <button type="button" id="btnSound" class="btn" title="Optional pentatonic chimes (remembered mute)">Sound: Off</button>
+      <button type="button" id="btnTheme" class="btn" title="Switch Light / Dark theme (D)">Dark</button>
+      <button type="button" id="btnReset" class="btn ghost" title="Reset shelves, filters and options">Reset</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <main class="stage" id="stage">
+      
+<div class="kpi-strip" id="kpiStrip"></div>
+<div class="viz-wrap">
+  <div class="viz-card v03-stage-wrap">
+    <div class="v03-legend" id="regLegend"></div>
+    <div class="v03-canvas-box">
+      <canvas id="worldCanvas" aria-label="Interactive Gapminder world health and wealth bubble visualization"></canvas>
+    </div>
+    <div class="v03-playbar">
+      <button type="button" id="btnPlay" class="btn primary" style="min-width:74px;">Play</button>
+      <input type="range" id="yearSlider" min="1960" max="2020" step="0.25" value="2020" aria-label="Year scrubber 1960 to 2020">
+      <span class="yr-big" id="yearReadout">2020</span>
+      <button type="button" id="btnLogQuick" class="btn active" title="Toggle Log vs Linear X scale">Log X</button>
+      <button type="button" id="btnSmQuick" class="btn" title="Toggle Small Multiples by Region">Small Multiples</button>
+    </div>
+    <div class="cc-foot">
+      <span>Based on free material from GAPMINDER.ORG, CC-BY 4.0 LICENSE (Fast Track dataset, open-numbers/ddf--gapminder--fasttrack).</span>
+      <span>Click any bubble to pin/unpin its 1960-2020 NYT connected trail.</span>
+    </div>
+  </div>
+</div>
+
+      <div class="hud-dock" id="hudDock" aria-label="HUD Semantic Shelf Dock">
+        
+<div class="hud-bar" id="hudBar">
+  <button type="button" class="hud-chip" data-hud-shelf="x"><span class="slot-k">X</span><b id="hudXVal">GDP/person</b></button>
+  <button type="button" class="hud-chip" data-hud-shelf="y"><span class="slot-k">Y</span><b id="hudYVal">Life exp.</b></button>
+  <button type="button" class="hud-chip" data-hud-shelf="size"><span class="slot-k">Size</span><b id="hudSizeVal">Population</b></button>
+  <button type="button" class="hud-chip" id="hudOptBtn"><span class="slot-k">Ideas</span><b>Options</b></button>
+  <button type="button" class="hud-chip" id="hudStoryBtn"><span class="slot-k">Guide</span><b>Stories</b></button>
+</div>
+
+      </div>
+    </main>
+
+    <aside class="rail-wrap" aria-label="Studio / Clinic Inspector">
+      <section class="drawer" id="drawer" aria-live="polite">
+        <div class="drawer-head">
+          <h2 id="drawerTitle">Viz-Making Shelves</h2>
+          <button type="button" id="drawerClose" class="btn ghost" style="min-height:26px;padding:2px 7px;" aria-label="Collapse drawer">✕</button>
+        </div>
+        <div class="drawer-body" id="drawerBody"></div>
+      </section>
+      <nav class="rail" aria-label="Inspector Tabs">
+        <button type="button" class="rail-btn on" data-tab="shelves" title="Viz-Making Shelves">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/></svg>
+          <span>Shelves</span>
+        </button>
+        <button type="button" class="rail-btn" data-tab="semantics" title="Semantic Layer Objects">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="M8.5 7.5 11 15.5M15.5 7.5 13 15.5"/></svg>
+          <span>Layer</span>
+        </button>
+        <button type="button" class="rail-btn" data-tab="options" title="Outside-Idea Options">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.5" fill="currentColor"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2.5" fill="currentColor"/></svg>
+          <span>Options</span>
+        </button>
+        <button type="button" class="rail-btn" data-tab="stories" title="Guided Story Chapters">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h10a4 4 0 0 1 4 4v10H8a4 4 0 0 0-4 4V5z"/></svg>
+          <span>Stories</span>
+        </button>
+        <button type="button" class="rail-btn" data-tab="table" title="Accessible Data Table (T)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+          <span>Table</span>
+        </button>
+      </nav>
+    </aside>
+  </div>
+</div>
+
+<div class="radial-backdrop" id="radialBackdrop"></div>
+<div class="radial-ring" id="radialRing" role="menu" aria-label="Radial Command Menu"></div>
+
+<div class="modal-bg" id="modalBg" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-box">
+    <div class="modal-hd">
+      <h3 id="modalTitle">Inspector</h3>
+      <button type="button" id="modalClose" class="btn ghost" aria-label="Close modal">✕</button>
+    </div>
+    <div class="modal-bd" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="tip" id="tip" role="status" aria-live="polite"></div>
+
+<script>
+
+window.GeminiUX = (function(){
+  'use strict';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const NOTES = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+
+  const Sound = {
+    key: 'gemini.remakes.sound',
+    on: false,
+    ctx: null,
+    last: 0,
+    init(){
+      try { this.on = localStorage.getItem(this.key) === 'on'; } catch(e){ this.on = false; }
+    },
+    toggle(){
+      this.on = !this.on;
+      try { localStorage.setItem(this.key, this.on ? 'on' : 'off'); } catch(e){}
+      if (this.on) this.chime(4);
+      return this.on;
+    },
+    chime(idx=2, vol=0.025, dur=0.14){
+      if (!this.on || document.documentElement.dataset.calm === '1') return;
+      const now = performance.now();
+      if (now - this.last < 65) return;
+      this.last = now;
+      try {
+        this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain(), t = this.ctx.currentTime;
+        o.type = 'triangle';
+        o.frequency.value = NOTES[Math.abs(idx) % NOTES.length];
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(t); o.stop(t + dur + 0.02);
+      } catch(e){}
+    }
+  };
+  Sound.init();
+
+  function parseHash(){
+    const out = { look: null, theme: null, calm: null, opt: {} };
+    const h = (location.hash || '').replace(/^#/, '');
+    if (!h) return out;
+    for (const part of h.split('&')){
+      const [k, v] = part.split('=');
+      if (!k || v == null) continue;
+      if (k === 'look' && (v === 'rail' || v === 'hud')) out.look = v;
+      else if (k === 'theme' && (v === 'light' || v === 'dark')) out.theme = v;
+      else if (k === 'calm') out.calm = v === '1';
+      else if (k === 'opt'){
+        for (const pair of decodeURIComponent(v).split(',')){
+          const [ok, ov] = pair.split(':');
+          if (ok && ov != null) out.opt[ok] = ov === '1' ? true : ov === '0' ? false : ov;
+        }
+      }
+    }
+    return out;
+  }
+
+  function writeHash(state){
+    const parts = [];
+    if (state.look) parts.push('look=' + state.look);
+    if (state.theme) parts.push('theme=' + state.theme);
+    if (state.calm) parts.push('calm=1');
+    if (state.opts){
+      const o = Object.entries(state.opts).map(([k,v]) => k + ':' + (typeof v === 'boolean' ? (v ? '1' : '0') : v));
+      if (o.length) parts.push('opt=' + encodeURIComponent(o.join(',')));
+    }
+    try { history.replaceState(null, '', '#' + parts.join('&')); } catch(e){}
+  }
+
+  function createShell(cfg){
+    const hash = parseHash();
+    const prefCalm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const savedTheme = (() => { try { return localStorage.getItem('gemini.remakes.theme'); } catch(e){ return null; } })();
+    const state = {
+      look: hash.look || 'rail',
+      theme: hash.theme || savedTheme || 'light',
+      calm: hash.calm != null ? hash.calm : prefCalm,
+      activeTab: 'shelves',
+      drawerOpen: true,
+      opts: Object.assign({}, cfg.defaultOpts || {}, hash.opt || {}),
+      radialOpen: false,
+      radialContext: null,
+    };
+
+    const applyLook = (look) => {
+      state.look = look;
+      document.body.dataset.look = look;
+      document.querySelectorAll('[data-look-btn]').forEach(b => b.classList.toggle('on', b.dataset.lookBtn === look));
+      writeHash(state);
+      Sound.chime(look === 'hud' ? 5 : 3);
+      if (cfg.onResize) setTimeout(cfg.onResize, 220);
+    };
+
+    const applyTheme = (theme, silent=false) => {
+      state.theme = theme;
+      document.documentElement.dataset.theme = theme;
+      try { localStorage.setItem('gemini.remakes.theme', theme); } catch(e){}
+      const tb = document.getElementById('btnTheme');
+      if (tb) tb.textContent = theme === 'dark' ? 'Light' : 'Dark';
+      if (!silent) {
+        writeHash(state);
+        Sound.chime(theme === 'dark' ? 1 : 4);
+        if (cfg.onTheme) cfg.onTheme(theme);
+      }
+    };
+
+    const applyCalm = (calm, silent=false) => {
+      state.calm = !!calm;
+      document.documentElement.dataset.calm = state.calm ? '1' : '0';
+      const cb = document.getElementById('btnCalm');
+      if (cb) { cb.classList.toggle('active', state.calm); cb.setAttribute('aria-pressed', String(state.calm)); }
+      if (!silent) {
+        writeHash(state);
+        if (cfg.onCalm) cfg.onCalm(state.calm);
+      }
+    };
+
+    const setOpt = (id, val) => {
+      state.opts[id] = val;
+      writeHash(state);
+      Sound.chime(val ? 4 : 1);
+      if (cfg.onOptChange) cfg.onOptChange(id, val, state.opts);
+      renderOptionsUI();
+    };
+
+    // Rail drawer tabs
+    const drawer = document.getElementById('drawer');
+    const drawerTitle = document.getElementById('drawerTitle');
+    const drawerBody = document.getElementById('drawerBody');
+    const openTab = (tab) => {
+      if (state.drawerOpen && state.activeTab === tab){
+        state.drawerOpen = false;
+        drawer.classList.add('closed');
+        document.querySelectorAll('.rail-btn').forEach(b => b.classList.remove('on'));
+      } else {
+        state.activeTab = tab;
+        state.drawerOpen = true;
+        drawer.classList.remove('closed');
+        document.querySelectorAll('.rail-btn').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+        renderDrawer();
+      }
+      Sound.chime(2);
+      if (cfg.onResize) setTimeout(cfg.onResize, 220);
+    };
+
+    const renderOptionsUI = () => {
+      if (state.activeTab === 'options' && state.drawerOpen) renderDrawer();
+      const pop = document.getElementById('hudPopBody');
+      if (pop && pop.dataset.mode === 'options') fillOptionsList(pop);
+    };
+
+    const fillOptionsList = (container) => {
+      container.innerHTML = '';
+      (cfg.optionsMeta || []).forEach(o => {
+        if (o.kind === 'look' || o.kind === 'sound' || o.kind === 'mode') return;
+        const val = !!state.opts[o.option_id];
+        const row = document.createElement('div');
+        row.className = 'opt-row';
+        row.innerHTML = `
+          <div class="opt-info">
+            <div class="opt-title">${esc(o.label)}</div>
+            <div class="opt-desc">${esc(o.what_it_changes)}</div>
+            <div class="opt-credit">${esc(o.idea_id)} · ${esc(o.credit || '')}</div>
+          </div>
+          <button type="button" class="switch" role="switch" aria-checked="${val}" aria-label="${esc(o.label)}" data-opt-id="${esc(o.option_id)}"></button>`;
+        row.querySelector('.switch').addEventListener('click', () => setOpt(o.option_id, !state.opts[o.option_id]));
+        container.appendChild(row);
+      });
+    };
+
+    const renderSemanticsList = (container) => {
+      container.innerHTML = `<input type="search" id="semSearch" placeholder="Filter semantic fields, measures, caveats..." style="width:100%;padding:6px 8px;border:1px solid var(--line-strong);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;margin-bottom:4px;">
+        <div id="semList" style="display:flex;flex-direction:column;gap:7px;"></div>`;
+      const listEl = container.querySelector('#semList');
+      const draw = (q) => {
+        listEl.innerHTML = '';
+        const ql = (q || '').toLowerCase();
+        (cfg.semantics || []).filter(s => !ql || (s.label + ' ' + s.field + ' ' + s.meaning + ' ' + (s.source || '')).toLowerCase().includes(ql)).forEach(s => {
+          const card = document.createElement('div');
+          card.className = 'sem-card';
+          card.setAttribute('tabindex', '0');
+          card.setAttribute('draggable', 'true');
+          card.dataset.field = s.field;
+          const rc = s.role === 'measure' ? 'role-measure' : s.role === 'time' ? 'role-time' : s.role === 'flag' ? 'role-flag' : 'role-dim';
+          card.innerHTML = `
+            <div class="sem-card-top">
+              <span class="sem-name">${esc(s.label)}</span>
+              <span class="role-tag ${rc}">${esc(s.role || 'dim')}</span>
+            </div>
+            <div class="sem-meta">${esc(s.meaning || '')}</div>
+            <div class="sem-src">${esc(s.source || '')}${s.unit ? ' · unit: ' + esc(s.unit) : ''}${s.grain ? ' · grain: ' + esc(s.grain) : ''}</div>`;
+          card.addEventListener('click', () => showSemanticModal(s));
+          card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showSemanticModal(s); } });
+          card.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', s.field); });
+          listEl.appendChild(card);
+        });
+      };
+      container.querySelector('#semSearch').addEventListener('input', e => draw(e.target.value));
+      draw('');
+    };
+
+    const renderDrawer = () => {
+      if (!drawerBody) return;
+      const titles = { shelves: 'Viz-Making Shelves', semantics: 'Semantic Layer Objects', options: 'Outside-Idea Options', stories: 'Guided Story Chapters', table: 'Accessible Data Table' };
+      drawerTitle.textContent = titles[state.activeTab] || state.activeTab;
+      if (state.activeTab === 'shelves' && cfg.renderShelves) cfg.renderShelves(drawerBody);
+      else if (state.activeTab === 'semantics') renderSemanticsList(drawerBody);
+      else if (state.activeTab === 'options') fillOptionsList(drawerBody);
+      else if (state.activeTab === 'stories' && cfg.renderStories) cfg.renderStories(drawerBody);
+      else if (state.activeTab === 'table') openTableModal();
+    };
+
+    // Modal helper
+    const modalBg = document.getElementById('modalBg');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+    const openModal = (title, htmlOrFn) => {
+      modalTitle.textContent = title;
+      if (typeof htmlOrFn === 'function') { modalBody.innerHTML = ''; htmlOrFn(modalBody); }
+      else modalBody.innerHTML = htmlOrFn;
+      modalBg.classList.add('open');
+      Sound.chime(3);
+    };
+    const closeModal = () => modalBg.classList.remove('open');
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    modalBg.addEventListener('click', e => { if (e.target === modalBg) closeModal(); });
+
+    const showSemanticModal = (s) => {
+      const bindBtns = (cfg.bindableShelves || []).filter(sh => !sh.roles || sh.roles.includes(s.role)).map(sh =>
+        `<button type="button" class="btn primary" data-bind-shelf="${esc(sh.id)}" data-bind-field="${esc(s.field)}">Bind to ${esc(sh.label)}</button>`
+      ).join(' ');
+      openModal(`Semantic Object · ${s.label} (${s.field})`, box => {
+        box.innerHTML = `
+          <div style="display:grid;grid-template-columns:130px 1fr;gap:8px 12px;font-size:12.5px;margin-bottom:14px;">
+            <b>Role</b><span><span class="role-tag ${s.role==='measure'?'role-measure':s.role==='time'?'role-time':s.role==='flag'?'role-flag':'role-dim'}">${esc(s.role)}</span></span>
+            <b>Source</b><code>${esc(s.source || '—')}</code>
+            <b>Meaning</b><span>${esc(s.meaning || '—')}</span>
+            <b>Unit / Format</b><span>${esc(s.unit || 'none')}</span>
+            <b>Grain</b><span>${esc(s.grain || '—')}</span>
+            <b>Additivity</b><span>${esc(s.additivity || '—')}</span>
+            <b>Formula / Expr</b><code>${esc(s.expr || s.field)}</code>
+            <b>Sensitivity</b><span>${esc(s.sensitivity || 'synthetic / public')}</span>
+            <b>Caveat / Note</b><span style="color:var(--warn)">${esc(s.caveat || 'None recorded')}</span>
+          </div>
+          ${bindBtns ? `<div style="display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px;">${bindBtns}</div>` : ''}`;
+        box.querySelectorAll('[data-bind-shelf]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (cfg.onBindShelf) cfg.onBindShelf(btn.dataset.bindShelf, btn.dataset.bindField);
+            closeModal();
+            if (state.activeTab === 'shelves' && state.drawerOpen) renderDrawer();
+          });
+        });
+      });
+    };
+
+    const openTableModal = () => {
+      if (!cfg.getTableData) return;
+      const { title, columns, rows } = cfg.getTableData();
+      let sortCol = null, sortDir = -1;
+      openModal(title || 'Accessible Data Table', box => {
+        const draw = () => {
+          const sorted = rows.slice();
+          if (sortCol != null){
+            sorted.sort((a,b) => {
+              const av = a[sortCol], bv = b[sortCol];
+              const an = Number(av), bn = Number(bv);
+              if (!Number.isNaN(an) && !Number.isNaN(bn)) return (an - bn) * sortDir;
+              return String(av ?? '').localeCompare(String(bv ?? '')) * sortDir;
+            });
+          }
+          box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;color:var(--ink-muted)">
+            <span>${sorted.length} rows · click any column header to sort · non-color accessible view</span>
+          </div>
+          <div class="dt-wrap"><table class="dt"><thead><tr>${columns.map((c,i)=>`<th tabindex="0" data-ci="${i}">${esc(c.label)}${sortCol===c.key?(sortDir>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead>
+          <tbody>${sorted.slice(0, 250).map(r => `<tr>${columns.map(c => `<td>${esc(c.fmt ? c.fmt(r[c.key], r) : r[c.key])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+          box.querySelectorAll('th').forEach(th => {
+            const act = () => {
+              const key = columns[+th.dataset.ci].key;
+              if (sortCol === key) sortDir *= -1; else { sortCol = key; sortDir = -1; }
+              draw();
+            };
+            th.addEventListener('click', act);
+            th.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
+          });
+        };
+        draw();
+      });
+    };
+
+    // Look B Radial Command Ring
+    const radialBg = document.getElementById('radialBackdrop');
+    const radialRing = document.getElementById('radialRing');
+    const hudDock = document.getElementById('hudDock');
+    const closeRadial = () => {
+      state.radialOpen = false;
+      radialBg.classList.remove('open');
+      radialRing.classList.remove('open');
+      if (hudDock) hudDock.classList.remove('radial-open');
+    };
+    const openRadial = (anchorEl, centerTitle, centerSub, actions) => {
+      const r = anchorEl.getBoundingClientRect();
+      const cx = Math.max(150, Math.min(window.innerWidth - 150, r.left + r.width / 2));
+      const cy = Math.max(150, Math.min(window.innerHeight - 196, r.top - 120));
+      radialRing.style.left = cx + 'px';
+      radialRing.style.top = cy + 'px';
+      radialRing.innerHTML = `<div class="radial-center"><span>${esc(centerTitle)}</span><small>${esc(centerSub)}</small></div>`;
+      const rad = 96;
+      actions.slice(0, 6).forEach((a, i) => {
+        const ang = (-Math.PI / 2) + (i * Math.PI * 2 / Math.min(6, actions.length));
+        const x = Math.cos(ang) * rad;
+        const y = Math.sin(ang) * rad;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'radial-item';
+        btn.style.transform = `translate(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px))`;
+        btn.innerHTML = `<kbd>${i + 1}</kbd><span>${esc(a.label)}</span>`;
+        btn.addEventListener('click', () => { Sound.chime(i); closeRadial(); a.run(); });
+        radialRing.appendChild(btn);
+      });
+      state.radialOpen = true;
+      state.radialActions = actions;
+      radialBg.classList.add('open');
+      radialRing.classList.add('open');
+      if (hudDock) hudDock.classList.add('radial-open');
+      Sound.chime(5);
+    };
+    radialBg.addEventListener('click', closeRadial);
+
+    // Wire header buttons
+    document.querySelectorAll('[data-look-btn]').forEach(b => b.addEventListener('click', () => applyLook(b.dataset.lookBtn)));
+    document.getElementById('btnTheme').addEventListener('click', () => applyTheme(state.theme === 'dark' ? 'light' : 'dark'));
+    document.getElementById('btnCalm').addEventListener('click', () => applyCalm(!state.calm));
+    const btnSound = document.getElementById('btnSound');
+    const syncSoundBtn = () => {
+      btnSound.textContent = Sound.on ? 'Sound: On' : 'Sound: Off';
+      btnSound.classList.toggle('active', Sound.on);
+      btnSound.setAttribute('aria-pressed', String(Sound.on));
+    };
+    btnSound.addEventListener('click', () => { Sound.toggle(); syncSoundBtn(); });
+    syncSoundBtn();
+
+    document.getElementById('btnTableTop').addEventListener('click', openTableModal);
+    document.getElementById('btnReset').addEventListener('click', () => { Sound.chime(0); if (cfg.onReset) cfg.onReset(); });
+
+    const dataBadge = document.getElementById('dataBadge');
+    if (dataBadge && cfg.provenanceHtml){
+      dataBadge.addEventListener('click', () => openModal(cfg.provenanceTitle || 'Data Provenance & Honesty', cfg.provenanceHtml));
+    }
+
+    document.querySelectorAll('.rail-btn').forEach(b => b.addEventListener('click', () => openTab(b.dataset.tab)));
+    document.getElementById('drawerClose').addEventListener('click', () => openTab(state.activeTab));
+
+    // HUD Idle fade
+    if (hudDock){
+      let idleTimer = null;
+      const poke = () => {
+        hudDock.classList.remove('idle');
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => { if (!state.radialOpen) hudDock.classList.add('idle'); }, 3500);
+      };
+      hudDock.addEventListener('mouseenter', poke);
+      hudDock.addEventListener('focusin', poke);
+      poke();
+    }
+
+    // Global Keyboard Shortcuts
+    window.addEventListener('keydown', e => {
+      if (e.target && ['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return;
+      if (e.key === 'Escape'){ closeRadial(); closeModal(); }
+      else if (state.radialOpen && e.key >= '1' && e.key <= '6'){
+        const idx = +e.key - 1;
+        if (state.radialActions && state.radialActions[idx]){
+          e.preventDefault(); const fn = state.radialActions[idx].run; closeRadial(); fn();
+        }
+      }
+      else if (e.key === 'l' || e.key === 'L'){ applyLook(state.look === 'rail' ? 'hud' : 'rail'); }
+      else if (e.key === 'd' || e.key === 'D'){ applyTheme(state.theme === 'dark' ? 'light' : 'dark'); }
+      else if (e.key === 't' || e.key === 'T'){ openTableModal(); }
+      else if ((e.key === 'r' || e.key === 'R') && cfg.onOpenDefaultRadial){
+        e.preventDefault();
+        if (state.look !== 'hud') applyLook('hud');
+        cfg.onOpenDefaultRadial();
+      }
+      else if (e.key === ' ' && cfg.onTogglePlay){ e.preventDefault(); cfg.onTogglePlay(); }
+    });
+
+    // Initial state application (silent during construction so callers finish initializing)
+    applyTheme(state.theme, true);
+    applyCalm(state.calm, true);
+    document.body.dataset.look = state.look;
+    document.querySelectorAll('[data-look-btn]').forEach(b => b.classList.toggle('on', b.dataset.lookBtn === state.look));
+    document.querySelectorAll('.rail-btn').forEach(b => b.classList.toggle('on', b.dataset.tab === state.activeTab));
+    queueMicrotask(() => renderDrawer());
+
+    // Tooltip helper
+    const tip = document.getElementById('tip');
+    const showTip = (x, y, html) => {
+      tip.innerHTML = html;
+      tip.classList.add('show');
+      const w = tip.offsetWidth || 240, h = tip.offsetHeight || 90;
+      const lx = x + 16 + w > window.innerWidth ? Math.max(8, x - w - 14) : x + 14;
+      const ly = y + 16 + h > window.innerHeight ? Math.max(8, y - h - 14) : y + 14;
+      tip.style.left = lx + 'px';
+      tip.style.top = ly + 'px';
+    };
+    const hideTip = () => tip.classList.remove('show');
+
+    return {
+      state, esc, Sound, setOpt, applyLook, applyTheme, applyCalm,
+      renderDrawer, openModal, closeModal, showSemanticModal, openTableModal,
+      openRadial, closeRadial, showTip, hideTip, fillOptionsList, renderSemanticsList
+    };
+  }
+
+  return { createShell, esc, Sound };
+})();
+
+</script>
+<script>
+const DATA = {"regions":["Africa","Americas","Asia","Europe"],"years":[1960,1965,1970,1975,1980,1985,1990,1995,2000,2005,2010,2015,2020],"countries":[{"n":"Afghanistan","r":2,"lex":[52.3,53.6,54.8,55.6,51.4,46.5,59.0,60.3,61.2,63.8,65.6,66.3,64.6],"gdp":[2278.0,2360.0,2478.0,2228.0,2251.0,3068.0,2413.0,1689.0,1427.0,1855.0,2849.0,2968.0,2770.0],"pop":[9035043,10036008,11290128,12773954,13169311,11426852,12045660,17065836,20130327,24404567,28284089,33831764,39068979],"tfr":[7.38,7.35,7.4,7.54,7.64,7.55,7.58,7.77,7.57,6.86,6.2,5.65,5.15],"u5":[358.2,329.8,302.1,273.8,243.6,210.9,178.4,150.6,129.2,108.4,87.8,70.5,59.1]},{"n":"Albania","r":3,"lex":[61.8,64.6,67.0,69.7,71.3,71.4,71.9,73.6,75.1,76.3,78.1,78.5,77.4],"gdp":[2898.0,3293.0,3877.0,4249.0,4417.0,5162.0,5490.0,5096.0,6558.0,8978.0,11828.0,13156.0,14663.0],"pop":[1649387,1894312,2181220,2454859,2735416,3026242,3277966,3258567,3166148,3076159,2928722,2898632,2871954],"tfr":[6.33,5.49,5.16,4.57,3.59,3.21,3.01,2.76,2.22,1.79,1.65,1.63,1.37],"u5":[187.5,153.4,125.6,105.0,82.1,55.1,41.0,33.9,27.2,20.0,13.3,9.6,9.8]},{"n":"Algeria","r":0,"lex":[40.1,46.7,50.6,55.0,59.7,65.2,68.4,70.2,72.2,73.7,74.5,75.1,74.7],"gdp":[4817.0,4328.0,5262.0,5946.0,7361.0,9521.0,9808.0,9650.0,11175.0,13708.0,14496.0,15240.0,14194.0],"pop":[11424922,12365976,13783719,15678596,18607174,22008544,25375810,28470191,30903893,33109249,36188236,40019529,44042091],"tfr":[7.54,7.7,7.7,7.49,6.99,6.04,4.51,3.49,2.59,2.56,2.88,3.09,2.94],"u5":[241.1,244.5,238.5,203.2,150.0,74.5,49.1,43.3,39.7,33.6,27.4,25.2,22.7]},{"n":"Andorra","r":3,"lex":[72.9,74.1,75.4,76.7,77.8,78.6,79.4,80.1,80.8,82.1,82.7,83.4,82.7],"gdp":[22017.0,33160.0,49939.0,52278.0,50135.0,44393.0,46236.0,42152.0,52815.0,64176.0,58285.0,62105.0,55488.0],"pop":[9510,13634,19977,27773,35782,43825,52597,63912,65685,77421,80706,72174,77380],"tfr":[2.55,2.72,2.79,2.46,1.83,1.43,1.4,1.32,1.27,1.22,1.28,1.22,1.03],"u5":[44.4,36.8,31.9,28.3,22.6,20.8,15.1,11.0,8.2,6.1,4.5,3.3,2.7]},{"n":"Angola","r":0,"lex":[41.9,41.3,43.0,44.9,46.4,47.7,49.7,51.6,54.0,57.1,60.0,62.7,62.8],"gdp":[3299.0,4432.0,5178.0,4131.0,3729.0,4028.0,4975.0,4176.0,5352.0,7592.0,9673.0,9981.0,7557.0],"pop":[5231654,5521981,5852788,6842947,8133872,9779120,11626360,13699778,16194869,19291161,23294825,28157798,33451132],"tfr":[6.86,7.16,7.43,7.49,7.46,7.45,7.27,6.92,6.64,6.46,6.19,5.77,5.37],"u5":[304.8,286.9,267.0,251.0,237.3,226.1,222.8,221.7,204.4,166.1,120.4,88.0,71.4]},{"n":"Antigua and Barbuda","r":1,"lex":[63.1,65.9,68.3,69.6,70.9,72.3,73.3,73.8,75.1,76.1,77.5,77.7,77.3],"gdp":[5001.0,5676.0,6432.0,7466.0,8642.0,13665.0,21697.0,22043.0,25853.0,27830.0,25827.0,25734.0,23931.0],"pop":[55603,59970,64528,63839,64513,64591,63066,68189,74912,79611,85320,89409,91846],"tfr":[4.56,4.39,3.63,2.77,2.31,2.15,2.25,2.16,2.2,1.83,1.79,1.57,1.57],"u5":[86.2,54.5,31.7,22.1,16.3,13.7,14.0,15.6,15.5,12.9,10.0,7.8,6.5]},{"n":"Argentina","r":1,"lex":[65.2,65.9,66.3,67.2,70.0,71.7,72.3,73.2,74.2,75.2,75.7,76.6,76.4],"gdp":[11546.0,12917.0,14600.0,15711.0,15887.0,15348.0,15986.0,20053.0,21811.0,23053.0,28056.0,28669.0,23877.0],"pop":[20386045,22112629,23878327,25874107,28011596,30336441,32755901,35070020,37213984,39216789,41288694,43477012,45191965],"tfr":[3.13,3.01,3.09,3.27,3.3,3.07,3.03,2.86,2.59,2.43,2.41,2.35,1.6],"u5":[73.3,57.5,69.0,63.3,42.0,28.0,30.0,24.3,20.0,16.2,14.6,11.3,8.7]},{"n":"Armenia","r":3,"lex":[61.3,64.6,67.1,68.5,70.7,71.4,70.4,70.2,72.6,73.2,74.0,75.8,70.7],"gdp":[6665.0,7585.0,8805.0,8890.0,8112.0,8681.0,7591.0,3950.0,4861.0,8511.0,10439.0,13113.0,15053.0],"pop":[1863705,2183635,2475633,2743660,3107415,3260432,3552128,3307581,3125628,3006351,2931078,2921177,2890892],"tfr":[4.73,3.99,3.33,2.92,2.48,2.64,2.71,2.07,1.47,1.49,1.59,1.62,1.62],"u5":[89.5,81.1,73.4,88.6,73.7,60.2,49.1,39.0,30.6,23.7,18.3,14.1,10.9]},{"n":"Australia","r":2,"lex":[71.0,71.0,71.0,72.3,74.4,75.4,76.8,78.1,79.6,81.2,82.0,82.6,83.8],"gdp":[16712.0,18628.0,21583.0,22732.0,24128.0,29896.0,36305.0,39087.0,45546.0,50324.0,52590.0,55692.0,57060.0],"pop":[10280813,11357477,12599411,13893989,14721347,15835747,17126298,18095344,19132471,20294490,22141581,23948002,25743791],"tfr":[3.45,2.98,2.86,2.21,1.9,1.9,1.91,1.83,1.76,1.85,1.95,1.8,1.59],"u5":[24.9,22.4,21.4,17.3,13.0,11.3,9.2,7.0,6.2,5.7,4.8,3.9,3.6]},{"n":"Austria","r":3,"lex":[68.9,69.9,70.0,71.3,72.7,74.1,75.8,76.8,78.3,79.5,80.4,81.2,81.3],"gdp":[13102.0,15304.0,19019.0,22384.0,26040.0,32425.0,41071.0,45066.0,52517.0,56454.0,59803.0,61026.0,60350.0],"pop":[7047274,7270415,7466319,7577830,7548406,7564309,7679624,7950322,8012928,8229204,8365092,8644039,8921405],"tfr":[2.69,2.7,2.29,1.82,1.65,1.48,1.47,1.43,1.36,1.41,1.44,1.49,1.44],"u5":[42.9,32.7,29.0,23.1,16.2,12.6,9.5,6.8,5.5,4.9,4.3,3.7,3.5]},{"n":"Azerbaijan","r":3,"lex":[51.2,56.5,60.6,62.2,64.3,65.4,66.1,65.0,68.5,69.7,71.5,72.4,70.1],"gdp":[6044.0,7262.0,8933.0,9899.0,10058.0,12089.0,10510.0,4167.0,5653.0,10057.0,19925.0,20679.0,19126.0],"pop":[3982706,4630313,5183825,5669260,6284708,6799814,7231077,7719282,8174785,8597248,9146851,9752850,10181730],"tfr":[5.8,5.74,4.9,4.22,3.59,3.2,2.98,2.19,1.7,1.98,1.92,2.09,1.76],"u5":[108.7,99.2,90.8,83.6,85.0,87.0,41.0,38.2,26.1,17.0,14.9,14.1,12.6]},{"n":"Bahamas","r":1,"lex":[63.6,62.3,66.4,67.6,68.2,70.4,71.0,71.1,71.2,71.8,72.4,72.6,71.2],"gdp":[19051.0,24396.0,26749.0,17214.0,26066.0,31461.0,35266.0,31608.0,35810.0,35913.0,32711.0,32777.0,26453.0],"pop":[116317,147952,184982,209886,232526,253154,275945,301461,323835,343894,367478,385346,395863],"tfr":[4.94,4.78,4.21,3.42,2.84,2.55,2.52,2.42,2.06,2.01,1.84,1.57,1.39],"u5":[38.1,33.0,30.4,31.5,29.4,27.8,23.5,18.5,16.2,16.8,15.6,14.0,11.7]},{"n":"Bahrain","r":2,"lex":[55.7,59.3,62.7,66.1,68.4,69.6,69.9,70.5,70.7,72.7,74.9,76.3,76.1],"gdp":[8236.0,9929.0,12801.0,14168.0,17827.0,22946.0,26752.0,40336.0,50713.0,51743.0,50705.0,54150.0,53814.0],"pop":[165477,200866,224809,283243,358978,430358,514797,593222,669581,932604,1213244,1369650,1483077],"tfr":[7.22,7.04,6.43,5.62,4.76,4.28,3.82,3.13,2.8,2.67,1.99,2.11,1.86],"u5":[99.0,125.4,76.3,47.0,32.2,25.0,23.0,18.1,12.5,10.6,8.5,7.6,6.8]},{"n":"Bangladesh","r":2,"lex":[47.0,42.9,42.2,50.8,52.5,54.3,57.0,60.4,63.6,66.1,68.3,69.9,69.6],"gdp":[1234.0,1328.0,1371.0,1135.0,1206.0,1505.0,1829.0,2160.0,2594.0,3179.0,4125.0,5353.0,7015.0],"pop":[51828660,59902519,69058894,77854351,88016432,100253825,111633717,122600370,134544304,144715786,152201981,159383179,166298024],"tfr":[6.74,6.78,6.84,6.73,6.33,5.54,4.51,3.59,3.28,2.85,2.38,2.23,2.18],"u5":[262.6,236.5,273.8,224.2,205.7,177.8,146.2,114.7,86.0,64.5,49.1,38.1,29.1]},{"n":"Barbados","r":1,"lex":[65.2,67.9,69.3,70.6,72.7,73.8,74.0,74.1,75.3,76.1,77.1,77.3,76.5],"gdp":[6223.0,7324.0,11007.0,10565.0,12795.0,14109.0,17083.0,15794.0,18548.0,19260.0,19253.0,18465.0,15749.0],"pop":[230893,242417,249387,251175,251524,255820,258582,262039,262063,268706,275243,278990,281698],"tfr":[4.61,4.15,3.08,2.45,1.78,1.77,1.84,1.7,1.93,1.74,1.79,1.73,1.71],"u5":[84.5,61.1,47.9,36.4,26.9,21.9,18.1,15.2,15.1,15.7,15.0,14.0,12.3]},{"n":"Belarus","r":3,"lex":[70.2,72.4,72.1,71.8,70.9,71.0,71.0,68.5,68.5,69.0,70.6,73.8,74.2],"gdp":[6528.0,7581.0,9212.0,10379.0,11205.0,12794.0,13134.0,8320.0,11318.0,16600.0,24013.0,25513.0,26731.0],"pop":[8207998,8679929,9014897,9324281,9603171,9944186,10186261,10197463,9991313,9667838,9490752,9487293,9350944],"tfr":[2.75,2.27,2.29,2.13,1.98,2.04,1.86,1.37,1.27,1.22,1.48,1.73,1.37],"u5":[63.8,43.3,34.1,29.0,21.1,22.0,15.2,15.7,12.8,8.7,5.6,4.1,2.9]},{"n":"Belgium","r":3,"lex":[70.0,70.6,70.9,72.0,73.2,74.4,76.0,76.9,77.9,79.1,80.0,80.9,80.4],"gdp":[13588.0,16389.0,19910.0,22879.0,25986.0,31278.0,40148.0,43182.0,49661.0,53931.0,56265.0,57534.0,57359.0],"pop":[9102171,9399858,9630504,9748476,9833093,9880337,9960968,10137265,10251717,10478886,10936626,11275335,11540107],"tfr":[2.55,2.61,2.25,1.75,1.69,1.5,1.63,1.56,1.66,1.75,1.85,1.69,1.58],"u5":[33.8,27.9,24.0,18.5,14.6,11.7,10.0,7.6,5.8,4.9,4.5,4.1,3.7]},{"n":"Belize","r":1,"lex":[63.2,65.7,67.9,69.4,70.9,72.5,73.2,72.6,70.3,72.2,73.8,74.1,73.2],"gdp":[2839.0,3067.0,3591.0,3882.0,4194.0,4503.0,7813.0,9573.0,11032.0,12530.0,11868.0,12339.0,10033.0],"pop":[91318,104675,120736,130387,145062,163796,183076,204146,240799,279731,320245,356333,390812],"tfr":[6.5,6.4,6.3,6.28,5.85,5.0,4.8,3.88,3.63,3.17,2.55,2.43,2.04],"u5":[86.5,71.2,62.2,47.7,57.4,25.1,19.2,21.7,24.9,23.2,16.4,17.1,11.7]},{"n":"Benin","r":0,"lex":[44.5,46.1,47.6,48.9,50.6,52.1,54.2,56.3,58.0,61.0,62.5,63.1,65.1],"gdp":[1766.0,1771.0,1803.0,1812.0,1927.0,2174.0,2266.0,2332.0,2538.0,2623.0,2734.0,2952.0,3318.0],"pop":[2517286,2757936,3065057,3445407,3925251,4538012,5281479,6226773,7221619,8426144,9797484,11360681,13070169],"tfr":[6.28,6.6,6.74,6.83,6.99,7.0,6.74,6.33,5.94,5.69,5.45,5.32,4.8],"u5":[309.9,284.2,260.6,236.7,212.7,192.8,172.9,153.4,136.8,121.5,109.0,97.6,85.9]},{"n":"Bhutan","r":2,"lex":[40.5,42.9,45.6,48.2,51.3,55.5,59.4,61.5,63.4,66.4,69.4,71.1,72.3],"gdp":[1152.0,1216.0,1284.0,1142.0,1318.0,1923.0,3333.0,4231.0,5181.0,6795.0,9985.0,12400.0,12980.0],"pop":[224084,261200,308528,365791,433404,508392,589287,547989,596863,661865,701632,740618,770006],"tfr":[6.7,6.68,6.65,6.62,6.51,6.18,5.6,4.62,3.38,2.73,2.25,1.84,1.5],"u5":[347.8,315.6,275.4,233.4,194.9,158.9,127.4,100.7,77.2,57.5,42.4,33.1,27.7]},{"n":"Bolivia","r":1,"lex":[43.3,46.8,50.6,54.1,57.5,60.8,63.0,65.0,66.8,68.0,69.4,70.6,63.8],"gdp":[3485.0,3943.0,4216.0,4864.0,4821.0,4462.0,4992.0,5558.0,6061.0,6531.0,7572.0,9142.0,9001.0],"pop":[3702323,4109796,4590010,5137539,5758900,6416185,7130142,7874676,8606326,9360754,10182345,11014705,11816299],"tfr":[6.38,6.23,6.0,5.75,5.47,5.15,4.9,4.41,3.99,3.56,3.21,2.89,2.65],"u5":[290.9,260.1,229.2,197.2,169.0,146.3,121.7,98.4,75.6,56.1,41.6,31.3,25.5]},{"n":"Bosnia and Herzegovina","r":3,"lex":[62.1,64.5,65.9,68.2,69.5,70.9,72.4,62.1,74.8,75.3,76.2,76.8,75.8],"gdp":[2735.0,3125.0,3421.0,3880.0,4477.0,4294.0,3383.0,3320.0,8042.0,9876.0,12139.0,14220.0,16746.0],"pop":[3281381,3562834,3773247,3965743,4148426,4330364,4448652,3715564,4159771,4096493,3811472,3518541,3299349],"tfr":[3.99,3.53,2.79,2.39,1.98,1.96,1.79,1.67,1.28,1.2,1.26,1.32,1.52],"u5":[155.6,112.2,79.7,53.3,38.2,27.0,18.1,14.0,9.9,8.9,7.2,6.3,5.7]},{"n":"Botswana","r":0,"lex":[48.1,49.5,51.8,55.3,58.7,62.4,64.4,59.5,48.8,60.8,65.8,68.0,69.0],"gdp":[751.0,824.0,1234.0,2361.0,3353.0,5465.0,9378.0,10731.0,12805.0,14267.0,14545.0,15995.0,16289.0],"pop":[516165,574664,590334,720380,937485,1121945,1305696,1498836,1677382,1839877,2033111,2203273,2365894],"tfr":[6.6,6.62,6.55,6.61,6.29,5.48,4.51,3.79,3.29,3.08,3.14,3.01,2.86],"u5":[168.1,144.5,122.4,96.9,72.5,54.7,48.9,65.2,80.5,67.0,51.4,49.6,45.0]},{"n":"Brazil","r":1,"lex":[57.5,59.3,61.5,63.7,65.9,67.9,69.7,70.7,72.4,74.0,74.9,75.8,75.2],"gdp":[4109.0,4490.0,5615.0,7882.0,9747.0,10746.0,11974.0,13192.0,13877.0,15212.0,18062.0,18357.0,17328.0],"pop":[72388126,83817583,95375651,107619565,121207461,135515595,149143223,161735073,174018282,184688101,193701929,201675532,208660842],"tfr":[6.09,5.69,4.93,4.42,4.04,3.48,2.9,2.57,2.25,1.94,1.79,1.78,1.65],"u5":[169.8,149.2,133.1,116.1,96.3,77.0,63.1,48.0,34.7,24.8,18.6,15.9,14.7]},{"n":"Brunei","r":2,"lex":[55.2,60.2,63.9,66.9,68.8,70.5,71.8,73.0,74.1,75.3,76.5,77.3,78.0],"gdp":[93770.0,102963.0,112970.0,132420.0,176249.0,124412.0,116695.0,107109.0,101599.0,100545.0,88587.0,81910.0,80281.0],"pop":[88347,110838,135138,158070,186111,218919,255292,291195,326424,358916,392332,422212,447404],"tfr":[7.11,6.57,5.8,4.99,4.07,3.61,3.29,2.79,2.4,2.02,1.94,1.95,1.8],"u5":[99.6,79.2,64.3,39.5,20.2,14.8,13.3,12.4,10.3,9.5,9.7,10.6,11.5]},{"n":"Bulgaria","r":3,"lex":[68.3,70.7,70.7,70.9,71.1,71.2,71.3,70.8,71.6,72.6,74.0,75.0,74.2],"gdp":[4842.0,6017.0,7013.0,8678.0,9839.0,12675.0,14014.0,13095.0,12360.0,17523.0,21716.0,24553.0,28546.0],"pop":[7862926,8202416,8490825,8723148,8859537,8958854,8822365,8357574,8000520,7695050,7437599,7177517,6933652],"tfr":[2.29,2.1,2.18,2.24,2.06,1.97,1.8,1.25,1.29,1.36,1.57,1.53,1.56],"u5":[66.8,37.7,32.5,28.7,23.9,19.7,18.4,19.3,17.5,13.3,10.8,8.2,6.3]},{"n":"Burkina Faso","r":0,"lex":[45.0,45.4,45.8,46.6,48.5,50.1,50.0,50.7,53.3,57.9,63.1,66.3,67.2],"gdp":[1037.0,1002.0,1022.0,962.0,993.0,1151.0,1256.0,1261.0,1465.0,1671.0,1874.0,2102.0,2381.0],"pop":[4778621,5152833,5610304,6147569,6947900,7999935,9159356,10386722,11925546,13932123,16176498,18777487,21478690],"tfr":[6.26,6.47,6.69,6.91,7.22,7.24,7.01,6.81,6.52,6.18,5.94,5.48,4.44],"u5":[345.5,328.9,316.5,285.2,239.9,215.3,199.1,195.1,178.9,153.1,121.5,100.9,84.9]},{"n":"Burundi","r":0,"lex":[43.1,44.1,45.6,46.7,48.1,48.8,48.0,42.9,45.4,51.5,59.0,60.8,61.2],"gdp":[844.0,786.0,969.0,917.0,976.0,1239.0,1425.0,1156.0,988.0,937.0,948.0,919.0,834.0],"pop":[2764258,3141367,3530432,3796612,4383706,5034042,5587052,6066316,6470194,7587299,9376444,11047580,12617036],"tfr":[6.99,7.12,7.21,7.24,7.35,7.29,7.37,7.18,6.87,6.71,6.26,5.7,5.18],"u5":[263.9,239.0,251.3,251.7,224.9,176.1,170.1,172.0,154.5,124.9,91.0,67.6,54.3]},{"n":"Cambodia","r":2,"lex":[49.1,51.5,45.0,26.8,53.2,55.4,58.3,59.5,62.4,66.6,70.1,72.2,73.4],"gdp":[1916.0,2109.0,2137.0,1733.0,1850.0,1961.0,2398.0,1723.0,1961.0,2788.0,3712.0,4969.0,6129.0],"pop":[5449966,6072289,6639182,6581371,5199872,6043783,7374752,10018497,12462336,13439202,14500726,15623251,16725474],"tfr":[6.48,6.34,6.07,4.1,5.77,6.31,5.64,5.08,3.79,3.24,2.86,2.73,2.7],"u5":[255.9,233.4,225.0,311.7,181.5,120.0,116.4,119.7,106.3,64.7,43.8,31.8,25.6]},{"n":"Cameroon","r":0,"lex":[24.7,46.6,48.4,49.7,51.0,53.3,55.0,54.1,51.8,53.5,55.7,57.7,60.2],"gdp":[1813.0,1931.0,2068.0,2184.0,2719.0,4404.0,3848.0,3188.0,3622.0,4097.0,4287.0,4699.0,4763.0],"pop":[5159057,5704686,6449793,7397120,8512219,9761730,11331821,13058516,14912631,17074594,19668066,22763414,26210558],"tfr":[5.71,5.82,6.2,6.4,6.61,6.56,6.36,5.92,5.51,5.42,5.15,4.84,4.56],"u5":[278.4,252.6,212.0,190.9,179.2,148.8,136.3,146.4,143.9,127.5,110.1,88.0,72.1]},{"n":"Canada","r":1,"lex":[71.0,71.8,72.7,73.6,75.1,76.3,77.4,78.1,79.3,80.4,81.5,82.0,81.6],"gdp":[16868.0,19669.0,22081.0,25046.0,27605.0,34270.0,40389.0,41665.0,48532.0,52477.0,52558.0,55661.0,54093.0],"pop":[17898790,19685518,21440022,23148986,24533776,25927465,27789443,29459131,30891803,32440173,34196899,35962234,38171902],"tfr":[3.84,3.08,2.27,1.8,1.66,1.59,1.7,1.67,1.51,1.57,1.64,1.6,1.41],"u5":[32.6,27.1,22.0,17.0,12.5,9.8,8.2,6.9,6.2,6.1,5.7,5.4,5.0]},{"n":"Cape Verde","r":0,"lex":[58.2,59.0,60.9,63.3,65.6,67.7,69.6,68.1,72.2,73.5,75.0,75.0,73.3],"gdp":[1198.0,1150.0,1349.0,1164.0,1214.0,1721.0,2043.0,2864.0,4549.0,5610.0,7072.0,7560.0,7208.0],"pop":[210024,244856,287885,305847,323301,347365,375428,418104,453317,485115,509784,512394,514679],"tfr":[6.89,6.99,6.94,6.77,6.38,5.92,5.36,4.49,3.55,2.73,2.33,1.97,1.59],"u5":[180.5,168.4,144.4,112.0,90.0,79.6,60.4,56.6,38.1,28.1,26.3,19.5,14.2]},{"n":"Central African Republic","r":0,"lex":[43.5,44.5,45.6,46.7,47.8,48.6,48.5,45.0,44.4,47.3,50.8,52.4,53.8],"gdp":[1765.0,1576.0,1557.0,1331.0,1203.0,1350.0,1447.0,1328.0,1252.0,1214.0,1479.0,1044.0,1137.0],"pop":[1702346,1877854,2097505,2313916,2450535,2600932,2871910,3348052,3833416,4288810,4492995,4629320,5026628],"tfr":[5.92,6.02,6.03,5.88,6.13,6.12,6.05,5.94,5.85,5.81,5.96,6.13,6.06],"u5":[280.3,252.1,223.2,201.3,185.8,177.9,176.7,174.6,168.9,160.8,145.0,123.3,102.9]},{"n":"Chad","r":0,"lex":[45.2,45.6,45.2,46.3,46.3,47.0,48.1,49.5,49.7,51.6,54.4,56.0,56.5],"gdp":[1345.0,1308.0,1304.0,1430.0,885.0,1162.0,1431.0,1416.0,1407.0,2607.0,2718.0,2823.0,2513.0],"pop":[3049838,3374220,3727828,4167234,4515453,5096269,5982833,7089064,8512093,10328092,12312575,14647621,17224679],"tfr":[6.25,6.34,6.53,6.88,6.91,7.04,7.22,7.29,7.25,7.13,6.99,6.71,6.35],"u5":[301.6,287.7,263.5,248.6,240.2,227.0,212.1,198.8,184.0,166.9,147.7,128.7,110.0]},{"n":"Chile","r":1,"lex":[55.2,58.7,62.3,66.5,69.8,72.1,73.5,75.3,77.0,78.1,78.8,79.8,79.4],"gdp":[7538.0,7677.0,8360.0,6582.0,8417.0,8433.0,11658.0,15581.0,17899.0,21053.0,24117.0,27811.0,26249.0],"pop":[8153350,9012938,9845344,10671559,11508550,12395274,13437176,14527381,15503635,16348778,17181464,18047625,19370624],"tfr":[4.92,4.44,3.78,3.18,2.74,2.59,2.58,2.35,2.05,1.83,1.84,1.74,1.31],"u5":[160.8,111.9,86.5,60.4,34.0,21.2,19.2,13.0,10.8,9.1,8.6,7.7,5.5]},{"n":"China","r":2,"lex":[26.4,56.6,58.4,60.8,62.8,65.6,66.8,68.4,70.3,73.0,76.0,78.4,80.7],"gdp":[913.0,954.0,947.0,967.0,1041.0,1617.0,2138.0,3223.0,4330.0,6453.0,10476.0,14857.0,19215.0],"pop":[654802069,723415733,823308967,916116793,983163542,1059807820,1153582724,1220133927,1269581175,1310027136,1351561514,1396134174,1426106093],"tfr":[4.33,6.53,6.09,3.57,2.74,2.63,2.51,1.59,1.63,1.62,1.69,1.67,1.24],"u5":[309.0,115.4,112.5,84.7,62.6,54.2,53.7,47.5,36.7,24.0,15.8,10.7,7.3]},{"n":"Colombia","r":1,"lex":[58.4,61.0,65.5,65.3,69.3,68.3,71.9,73.2,73.8,76.3,78.0,79.3,77.5],"gdp":[4667.0,4847.0,5415.0,6148.0,6949.0,8095.0,10077.0,11361.0,10888.0,12049.0,14037.0,16821.0,15861.0],"pop":[15606209,18169050,20811782,23344644,26104498,29268470,32440069,35804662,39089934,42128977,44777319,46969940,50629997],"tfr":[6.75,6.36,5.28,4.4,3.8,3.23,3.0,2.85,2.57,2.31,2.01,1.77,1.69],"u5":[134.6,114.9,97.5,78.2,58.3,43.6,35.6,29.9,25.1,21.5,18.3,15.5,13.1]},{"n":"Comoros","r":0,"lex":[51.4,52.1,53.6,55.9,59.0,63.1,66.5,68.7,70.1,72.7,74.8,75.1,74.3],"gdp":[880.0,1143.0,1251.0,1372.0,1430.0,1835.0,2070.0,2072.0,2273.0,2378.0,2652.0,3106.0,3425.0],"pop":[197700,214967,244185,287692,337721,388352,444596,490586,536080,592677,654836,726682,802163],"tfr":[6.79,6.97,7.1,7.16,7.15,7.02,6.51,5.73,5.23,5.01,4.76,4.42,4.07],"u5":[325.3,265.2,228.2,202.9,174.7,146.9,124.9,107.5,100.6,96.7,84.6,72.3,61.4]},{"n":"Congo, Dem. Rep.","r":0,"lex":[44.9,45.6,47.4,49.2,50.5,51.3,52.2,52.1,52.5,54.6,57.1,59.4,59.6],"gdp":[1809.0,1790.0,1912.0,1937.0,1583.0,1778.0,1782.0,1094.0,829.0,897.0,1031.0,1268.0,1278.0],"pop":[15264846,17427802,20137436,23021101,26711099,31264816,36684063,44433704,50507442,58775724,68563038,81035531,95989998],"tfr":[6.08,6.19,6.33,6.42,6.5,6.61,6.65,6.68,6.7,6.53,6.59,6.44,6.21],"u5":[279.7,269.8,247.4,229.9,212.0,197.5,185.7,175.1,159.2,136.1,113.8,95.9,80.7]},{"n":"Congo, Rep.","r":0,"lex":[40.4,42.4,44.7,47.8,50.7,54.4,55.2,54.0,55.2,59.2,62.0,63.4,62.7],"gdp":[2591.0,2705.0,3377.0,3880.0,4369.0,5816.0,7454.0,7028.0,7243.0,7764.0,8584.0,8978.0,6351.0],"pop":[1056732,1207880,1397638,1627032,1828985,2059311,2380560,2749461,3151345,3696393,4462290,5097581,5752791],"tfr":[6.03,6.21,6.38,6.36,6.07,5.59,5.27,5.07,4.72,4.67,4.85,4.61,4.33],"u5":[193.9,160.9,137.1,120.3,107.1,94.5,91.3,104.9,114.1,86.4,62.0,52.6,45.1]},{"n":"Costa Rica","r":1,"lex":[64.9,66.2,68.4,72.0,74.9,75.8,76.7,76.7,77.6,79.1,79.8,80.0,79.4],"gdp":[5331.0,5924.0,6900.0,7924.0,8706.0,8810.0,10704.0,12340.0,13783.0,15557.0,18661.0,21255.0,22212.0],"pop":[1327496,1586208,1838949,2092719,2390633,2741894,3121706,3535176,3937739,4261240,4555962,4818038,5034320],"tfr":[6.86,6.04,4.59,3.8,3.58,3.51,3.17,2.78,2.41,2.04,1.83,1.8,1.45],"u5":[96.0,90.3,74.7,45.3,24.4,22.0,16.8,14.8,13.1,11.3,10.5,9.1,7.9]},{"n":"Cote d'Ivoire","r":0,"lex":[44.3,46.6,48.9,51.5,53.9,55.4,54.5,52.0,52.0,56.1,59.6,61.1,63.1],"gdp":[2742.0,3442.0,4073.0,4233.0,4406.0,4441.0,4382.0,4137.0,4549.0,3956.0,4339.0,5111.0,5788.0],"pop":[3673666,4442377,5411567,6776297,8220714,10040483,12189778,14855565,17699004,20068458,22488065,25246342,28915449],"tfr":[7.61,7.82,7.94,7.91,7.59,7.27,6.72,6.04,5.77,5.5,5.29,4.97,4.46],"u5":[317.9,279.9,244.6,203.8,169.5,154.5,152.8,153.3,143.3,125.6,106.3,90.8,77.9]},{"n":"Croatia","r":3,"lex":[64.6,67.5,68.8,70.5,71.1,71.2,72.5,72.8,74.4,75.5,76.6,77.8,77.7],"gdp":[7377.0,10029.0,13304.0,17171.0,22530.0,22818.0,21461.0,16595.0,20744.0,27321.0,28705.0,29472.0,32494.0],"pop":[4200264,4346706,4462673,4552730,4643896,4754555,4835065,4619360,4326105,4313946,4301145,4183729,3953958],"tfr":[2.26,2.22,1.88,1.95,1.93,1.83,1.63,1.58,1.42,1.51,1.55,1.4,1.48],"u5":[57.3,44.3,35.8,27.3,24.2,18.2,12.9,10.0,8.3,6.7,5.5,4.9,4.8]},{"n":"Cuba","r":1,"lex":[70.7,70.7,71.6,73.5,74.0,74.8,75.3,75.6,77.2,78.1,78.5,78.4,77.8],"gdp":[4503.0,4784.0,4750.0,6138.0,6955.0,8934.0,8472.0,5298.0,7648.0,9264.0,13317.0,15971.0,14940.0],"pop":[7238081,8030797,8824382,9479726,9804796,10157228,10631799,10925362,11109109,11262554,11297409,11275065,11176354],"tfr":[4.14,4.52,3.98,2.82,1.64,1.77,1.81,1.48,1.61,1.49,1.67,1.69,1.49],"u5":[49.0,44.7,36.1,28.4,22.1,17.3,13.6,10.8,8.8,7.4,6.4,5.7,5.1]},{"n":"Cyprus","r":3,"lex":[64.3,66.5,68.9,69.7,71.7,73.6,75.0,76.0,77.1,78.2,79.3,80.1,80.1],"gdp":[4327.0,5791.0,7794.0,7059.0,11911.0,17245.0,25494.0,29909.0,35146.0,40868.0,42103.0,37903.0,44204.0],"pop":[586490,617736,647446,659405,683076,731277,788351,862695,947667,1036151,1127816,1219502,1302247],"tfr":[3.42,3.43,3.07,2.11,2.3,2.43,2.4,2.03,1.64,1.48,1.43,1.32,1.36],"u5":[31.9,54.5,40.4,27.8,18.7,13.2,11.2,9.1,6.5,4.5,3.4,2.9,2.8]},{"n":"Czech Republic","r":3,"lex":[70.2,70.3,69.6,70.4,70.6,71.0,71.5,73.3,75.0,76.3,77.6,78.8,78.3],"gdp":[11089.0,11926.0,13798.0,17763.0,20567.0,22035.0,24986.0,25066.0,28370.0,35071.0,39097.0,42067.0,45120.0],"pop":[9541605,9706847,9801252,10030774,10275403,10305145,10301988,10312042,10236804,10280153,10464035,10524416,10550129],"tfr":[2.14,2.17,1.92,2.43,2.08,1.95,1.89,1.28,1.15,1.28,1.51,1.59,1.76],"u5":[28.4,31.9,28.2,25.8,21.6,14.2,12.1,8.5,5.5,4.4,3.4,3.2,2.9]},{"n":"Denmark","r":3,"lex":[72.3,72.4,73.4,74.0,74.2,74.6,75.0,75.4,76.9,78.1,79.3,80.8,81.5],"gdp":[17159.0,20862.0,24047.0,25135.0,27653.0,36700.0,43848.0,49167.0,56640.0,60326.0,59696.0,61893.0,65205.0],"pop":[4579342,4758836,4928668,5060400,5123081,5113880,5141025,5233360,5339658,5419555,5547863,5683701,5831530],"tfr":[2.56,2.61,1.96,1.91,1.54,1.44,1.66,1.8,1.77,1.8,1.86,1.71,1.68],"u5":[25.0,21.1,16.6,12.3,10.0,9.6,9.0,6.5,5.7,5.0,4.1,4.1,3.9]},{"n":"Djibouti","r":0,"lex":[53.3,55.1,56.7,58.5,59.9,60.6,61.5,62.6,63.0,63.8,64.9,66.4,67.0],"gdp":[5913.0,5973.0,7189.0,6825.0,4396.0,3981.0,3045.0,2749.0,2522.0,2969.0,3762.0,4962.0,5791.0],"pop":[86024,109092,145175,209908,325815,402687,579538,633074,747318,839167,930251,1020313,1105188],"tfr":[6.75,6.83,6.88,6.74,6.46,6.19,5.93,5.33,4.6,4.04,3.43,3.04,2.75],"u5":[248.2,228.0,200.7,176.4,155.0,134.2,118.2,109.7,101.0,88.7,76.6,65.8,55.9]},{"n":"Dominica","r":1,"lex":[60.9,64.7,66.7,72.0,74.2,74.8,74.5,74.3,75.1,75.4,75.5,74.4,75.3],"gdp":[1933.0,1940.0,2498.0,3446.0,3962.0,5838.0,9089.0,10633.0,12875.0,14528.0,17517.0,16921.0,14920.0],"pop":[59372,63505,68908,71570,73083,71744,69627,69469,68511,68734,68859,70410,67573],"tfr":[6.18,5.95,5.22,3.46,3.04,3.12,3.09,2.71,2.35,2.0,1.89,1.65,1.5],"u5":[138.3,86.4,54.5,35.4,24.5,18.9,16.4,15.8,16.9,19.7,24.6,31.1,34.5]},{"n":"Dominican Republic","r":1,"lex":[57.9,57.2,61.4,63.7,66.1,68.7,70.9,72.7,74.0,74.7,75.0,74.0,72.0],"gdp":[2685.0,2608.0,3244.0,4362.0,4933.0,5645.0,6666.0,8157.0,10614.0,11938.0,14975.0,17973.0,19545.0],"pop":[3268336,3808963,4399290,5046776,5729037,6430404,7151166,7888115,8584190,9225034,9820175,10434829,11008300],"tfr":[7.56,7.05,6.18,5.24,4.3,3.69,3.41,3.1,2.87,2.57,2.56,2.43,2.33],"u5":[147.5,138.1,123.7,104.8,86.9,72.2,59.5,48.0,40.0,36.4,35.1,35.0,33.7]},{"n":"Ecuador","r":1,"lex":[55.8,59.0,60.7,63.8,66.4,69.3,70.9,72.0,71.8,73.3,75.8,78.5,73.7],"gdp":[4519.0,4902.0,5236.0,6577.0,7321.0,8197.0,8870.0,9483.0,9189.0,10686.0,11666.0,13882.0,12440.0],"pop":[4590891,5303963,6155387,7118251,8165877,9311154,10473673,11590514,12689206,13846163,15076695,16266225,17546065],"tfr":[6.71,6.56,6.14,5.43,4.73,4.15,3.68,3.38,3.1,2.8,2.62,2.21,1.97],"u5":[185.7,152.2,137.1,115.0,91.4,69.5,54.0,40.8,29.5,23.4,19.0,15.4,12.9]},{"n":"Egypt","r":0,"lex":[48.7,50.2,51.4,54.6,58.4,59.6,63.8,65.9,67.4,68.0,68.7,69.0,69.1],"gdp":[2037.0,2461.0,2693.0,2932.0,4203.0,5921.0,7144.0,8015.0,9805.0,10701.0,13129.0,13426.0,15309.0],"pop":[26896479,30629174,34623990,38875327,43950413,50734968,58396618,65652622,73083284,81101004,89196072,99597342,109315124],"tfr":[6.75,6.39,6.06,5.75,5.49,5.12,4.51,3.76,3.51,3.25,3.3,3.5,2.85],"u5":[313.8,224.3,209.9,154.6,166.0,85.9,55.2,39.9,31.9,26.8,25.7,24.6,18.4]},{"n":"El Salvador","r":1,"lex":[53.6,56.4,57.4,60.8,60.0,64.8,68.5,70.1,71.9,72.5,73.5,70.7,71.3],"gdp":[3608.0,4220.0,4350.0,4966.0,4646.0,4786.0,5515.0,6848.0,7498.0,8089.0,8649.0,9646.0,9692.0],"pop":[2791459,3199466,3668796,4120449,4540382,4894706,5399726,5762131,5943366,6005578,6068249,6183676,6234673],"tfr":[6.65,6.64,6.18,5.71,5.11,4.32,3.96,3.57,3.08,2.44,2.24,2.07,1.82],"u5":[184.9,166.7,150.0,131.0,125.2,79.9,60.0,45.0,33.2,25.1,19.4,15.5,13.0]},{"n":"Equatorial Guinea","r":0,"lex":[36.5,38.8,41.2,43.2,45.4,47.4,49.0,50.6,54.3,57.4,59.4,61.8,60.1],"gdp":[1101.0,1468.0,1365.0,1893.0,1617.0,1652.0,1528.0,2277.0,12428.0,32249.0,33669.0,27798.0,17089.0],"pop":[269807,298238,320803,287901,288644,385547,474274,571264,703279,947367,1189085,1453923,1716468],"tfr":[5.62,5.72,5.81,5.79,5.84,5.95,5.99,5.97,5.83,5.56,5.21,4.77,4.35],"u5":[297.6,266.7,237.4,234.3,213.0,188.6,178.0,170.9,155.7,133.5,111.2,93.2,78.6]},{"n":"Eritrea","r":0,"lex":[37.4,35.9,37.7,36.6,39.0,41.9,45.0,53.5,55.8,58.8,60.0,61.5,62.1],"gdp":[925.0,1014.0,1071.0,987.0,949.0,775.0,827.0,1424.0,1470.0,1406.0,1306.0,1603.0,1912.0],"pop":[972547,1098335,1243453,1408210,1605797,1807816,2032737,2025267,2247031,2661215,2945186,3105546,3291271],"tfr":[6.59,6.53,6.54,6.59,6.61,6.59,6.34,5.94,5.4,4.93,4.57,4.22,3.93],"u5":[290.1,260.5,238.0,212.4,193.4,178.1,153.0,114.4,85.2,67.5,55.0,46.3,39.3]},{"n":"Estonia","r":3,"lex":[69.2,70.5,70.2,70.1,69.5,70.0,70.0,68.7,70.9,72.7,75.5,77.6,78.5],"gdp":[10743.0,12600.0,15120.0,16892.0,18192.0,19756.0,20345.0,15335.0,20975.0,30445.0,30379.0,36730.0,41341.0],"pop":[1220453,1292804,1361866,1423504,1476463,1525280,1570303,1452777,1396997,1354848,1331448,1314576,1329669],"tfr":[1.98,1.91,2.17,2.04,2.03,2.13,2.04,1.37,1.35,1.52,1.72,1.58,1.59],"u5":[45.1,30.0,27.2,23.6,22.4,19.0,17.6,15.6,10.9,7.2,4.6,3.1,2.1]},{"n":"Eswatini","r":0,"lex":[40.0,42.4,44.9,48.0,50.9,53.6,56.4,57.0,50.0,40.4,48.1,56.1,57.0],"gdp":[943.0,1549.0,1949.0,3162.0,3172.0,3456.0,5423.0,5789.0,6238.0,7234.0,8211.0,9253.0,9728.0],"pop":[345337,388336,441216,507673,596644,706196,872428,970433,1041414,1079022,1111650,1142813,1192729],"tfr":[6.74,6.8,6.75,6.71,6.57,6.28,5.3,4.52,4.03,3.7,3.38,3.12,2.89],"u5":[208.8,190.7,169.9,142.1,114.0,86.3,67.4,83.5,112.2,119.4,85.5,57.2,46.8]},{"n":"Ethiopia","r":0,"lex":[42.9,43.1,43.6,43.2,44.4,45.4,44.5,47.3,49.7,55.9,60.5,63.2,63.7],"gdp":[813.0,937.0,968.0,914.0,901.0,832.0,962.0,805.0,839.0,962.0,1381.0,1957.0,2517.0],"pop":[21376693,24310612,27829128,31723252,34428514,39842136,47609755,57537335,67411494,78367470,90538514,103867135,118917671],"tfr":[6.61,6.66,6.78,7.08,7.29,7.34,7.2,7.0,6.65,6.19,5.28,4.53,4.27],"u5":[253.3,229.5,247.1,245.6,240.5,222.1,201.3,171.7,140.7,108.9,82.0,62.4,48.8]},{"n":"Fiji","r":2,"lex":[62.2,63.8,64.9,65.8,66.4,67.0,67.4,67.2,67.2,67.4,67.3,67.8,68.0],"gdp":[3716.0,3587.0,4424.0,5239.0,5586.0,6082.0,8052.0,8818.0,9351.0,10112.0,10167.0,12131.0,11255.0],"pop":[404887,472575,531188,575906,641975,723761,773316,798746,840909,882379,910419,918578,914963],"tfr":[6.39,5.73,4.71,4.1,4.04,3.66,3.39,3.25,2.99,2.92,2.7,2.57,2.36],"u5":[78.6,63.0,56.5,54.0,44.6,35.3,29.0,24.5,22.4,23.1,23.6,24.4,27.5]},{"n":"Finland","r":3,"lex":[69.0,69.4,70.2,71.9,73.7,74.6,75.2,76.7,77.9,79.2,80.1,81.3,81.9],"gdp":[11953.0,14339.0,17453.0,20464.0,22818.0,29460.0,37954.0,36482.0,46481.0,52477.0,54018.0,52782.0,55425.0],"pop":[4429624,4564150,4606305,4711168,4779350,4902261,4986575,5107922,5176202,5246082,5363350,5479717,5529612],"tfr":[2.72,2.47,1.82,1.68,1.63,1.64,1.78,1.81,1.73,1.8,1.86,1.65,1.37],"u5":[26.9,20.2,16.1,12.3,8.7,7.3,6.7,5.2,4.3,3.8,3.0,2.5,2.1]},{"n":"France","r":3,"lex":[71.1,71.8,72.7,73.4,74.7,75.8,77.3,78.3,79.2,80.5,81.5,82.4,82.3],"gdp":[13827.0,16622.0,20138.0,22449.0,25027.0,30237.0,38341.0,40292.0,45734.0,48196.0,49130.0,50683.0,49311.0],"pop":[46428134,48772830,50813075,52746325,53941061,55467150,56990238,58192203,59483717,61625032,63417363,64916336,65905277],"tfr":[2.74,2.82,2.48,1.94,1.95,1.82,1.78,1.72,1.88,1.92,2.02,1.93,1.79],"u5":[28.5,22.3,18.2,15.0,12.4,10.3,9.0,6.5,5.4,4.6,4.2,4.2,4.3]},{"n":"Gabon","r":0,"lex":[42.4,44.8,48.8,53.2,57.5,60.7,62.0,61.9,61.5,63.1,64.7,65.9,65.4],"gdp":[5136.0,6635.0,8420.0,16430.0,14105.0,17064.0,18736.0,21328.0,20440.0,20089.0,18531.0,20148.0,18681.0],"pop":[512316,546308,595846,662197,748389,856726,983734,1123213,1275572,1463495,1719879,2040989,2322539],"tfr":[4.41,4.78,5.1,5.39,5.66,5.71,5.46,4.88,4.47,4.21,4.15,3.92,3.83],"u5":[222.4,190.8,163.5,139.7,119.3,102.8,92.5,87.7,82.9,73.6,61.7,50.3,41.9]},{"n":"Gambia","r":0,"lex":[49.6,50.4,51.5,53.2,55.6,58.7,60.8,61.4,62.8,63.5,65.8,67.2,64.4],"gdp":[1707.0,1946.0,1976.0,2099.0,1846.0,2196.0,2401.0,2286.0,2539.0,2606.0,2824.0,2496.0,2702.0],"pop":[398060,455952,524105,606821,713913,858874,1054696,1264313,1455084,1667037,1926630,2224529,2515733],"tfr":[6.08,6.15,6.26,6.43,6.41,6.36,6.25,5.99,5.72,5.71,5.56,5.0,4.25],"u5":[360.1,326.8,295.1,261.9,229.7,197.1,166.3,138.6,113.4,91.5,73.6,59.8,49.4]},{"n":"Georgia","r":3,"lex":[61.0,63.1,65.0,65.3,67.4,68.4,69.2,70.3,69.5,71.5,71.7,72.8,73.2],"gdp":[6567.0,7781.0,10394.0,11620.0,12337.0,16003.0,13783.0,3968.0,5818.0,8531.0,11294.0,14937.0,17031.0],"pop":[4053800,4429322,4804055,4979409,5165546,5376896,5448868,4925743,4328358,4026131,3895925,3791573,3795678],"tfr":[2.95,2.78,2.7,2.55,2.35,2.4,2.31,1.81,1.61,1.58,1.97,2.21,1.98],"u5":[70.3,61.3,52.5,48.0,59.3,50.6,47.9,45.1,36.6,23.6,14.2,10.5,9.2]},{"n":"Germany","r":3,"lex":[69.3,70.4,70.4,71.6,73.2,74.7,75.6,76.7,78.3,79.4,80.3,80.8,81.0],"gdp":[15009.0,17631.0,20366.0,22282.0,25806.0,31941.0,39760.0,43965.0,49166.0,51074.0,54865.0,59699.0,60343.0],"pop":[72811640,75966964,78205102,78701865,78315375,77863424,79707959,82019890,81797258,82046731,80830924,82077550,83628708],"tfr":[2.39,2.49,2.02,1.48,1.56,1.38,1.46,1.26,1.39,1.34,1.4,1.5,1.53],"u5":[42.8,29.8,25.6,20.8,15.0,11.2,8.5,6.5,5.4,4.7,4.2,3.9,3.7]},{"n":"Ghana","r":0,"lex":[47.7,49.0,50.1,51.7,53.2,54.3,56.2,57.5,58.6,60.6,62.6,63.9,64.3],"gdp":[2664.0,2628.0,2668.0,2305.0,2120.0,2068.0,2624.0,2910.0,3247.0,3683.0,4496.0,5607.0,6413.0],"pop":[6961215,7882606,8925813,10294308,11941448,13661229,15394648,17399017,19637087,22449438,25474995,28696068,31887809],"tfr":[6.85,6.88,6.95,6.76,6.47,6.12,5.74,5.11,4.83,4.5,4.18,3.98,3.54],"u5":[208.2,202.3,202.5,186.8,167.2,154.9,127.4,114.2,99.7,83.0,69.1,54.6,44.7]},{"n":"Greece","r":3,"lex":[72.3,72.7,73.6,74.4,75.2,76.0,77.1,77.6,78.3,79.4,80.3,80.8,81.2],"gdp":[6441.0,9291.0,12904.0,15882.0,18240.0,21281.0,25182.0,26553.0,30878.0,37901.0,37567.0,31348.0,30487.0],"pop":[8384492,8521363,8747776,9016967,9653414,10037037,10258487,10519235,10782635,10981334,11124670,10820903,10699369],"tfr":[2.28,2.33,2.44,2.42,2.3,1.74,1.47,1.39,1.33,1.36,1.49,1.33,1.39],"u5":[45.8,39.4,30.9,26.4,19.5,14.7,10.4,8.5,6.4,4.6,3.9,4.4,4.1]},{"n":"Grenada","r":1,"lex":[60.9,64.4,66.4,68.0,68.7,69.5,70.6,72.0,73.1,74.0,75.1,75.5,74.6],"gdp":[2284.0,2468.0,2667.0,3667.0,4789.0,5966.0,9105.0,8911.0,11784.0,14316.0,13363.0,15146.0,14657.0],"pop":[94058,98067,98414,98126,94538,96111,99957,103869,107451,109734,111586,114676,116341],"tfr":[6.74,5.6,4.46,3.75,3.3,3.48,3.06,2.82,2.44,2.24,2.04,1.72,1.53],"u5":[101.6,67.8,56.1,47.7,38.0,29.0,22.4,17.6,15.5,14.6,15.1,16.2,16.3]},{"n":"Guatemala","r":1,"lex":[48.4,49.3,49.5,54.2,58.3,60.5,62.2,65.0,67.7,69.3,71.3,72.2,71.2],"gdp":[4241.0,4619.0,5379.0,6079.0,6932.0,6621.0,7389.0,8006.0,8629.0,9031.0,9825.0,10786.0,11097.0],"pop":[4063655,4704965,5396966,6128731,6900212,7849693,9024773,10312996,11697592,13087629,14500112,15971743,17357325],"tfr":[6.88,6.78,6.6,6.41,6.17,5.73,5.48,5.11,4.58,3.97,3.38,3.03,2.47],"u5":[221.2,195.9,170.8,145.7,122.1,100.1,80.4,64.3,52.1,42.7,34.8,28.3,23.7]},{"n":"Guinea","r":0,"lex":[40.3,42.0,43.4,44.5,45.6,46.6,48.5,50.7,53.5,56.6,58.6,59.4,61.1],"gdp":[1159.0,1325.0,1322.0,1489.0,1597.0,1608.0,1771.0,1916.0,2189.0,2421.0,2595.0,2870.0,3631.0],"pop":[3556749,3890716,4277535,4653876,5047419,5610373,6434374,7553249,8428832,9245844,10396086,11767070,13371183],"tfr":[6.11,6.17,6.24,6.37,6.46,6.53,6.52,6.29,5.92,5.73,5.44,5.0,4.49],"u5":[348.0,335.3,320.7,303.2,280.0,256.4,231.8,199.0,164.2,134.7,117.7,107.3,95.5]},{"n":"Guinea-Bissau","r":0,"lex":[41.7,40.4,42.6,47.0,47.8,49.0,50.7,52.3,53.6,53.9,57.6,59.2,59.3],"gdp":[1177.0,1558.0,1576.0,1634.0,1395.0,1596.0,1870.0,1925.0,1904.0,2004.0,2138.0,2203.0,2414.0],"pop":[577633,575005,584403,650966,829303,897697,973669,1119949,1234741,1381585,1566347,1786457,2013255],"tfr":[5.9,5.87,6.04,6.15,6.49,6.74,6.5,6.22,5.79,5.46,5.11,4.66,4.08],"u5":[328.3,312.3,294.7,277.8,258.8,244.0,222.3,199.2,173.8,144.5,114.5,92.1,76.8]},{"n":"Guyana","r":1,"lex":[59.5,61.5,62.9,62.6,63.4,64.5,64.8,65.5,66.4,66.7,67.8,68.6,69.6],"gdp":[3976.0,3990.0,4471.0,5071.0,4717.0,4569.0,4686.0,6643.0,7729.0,8100.0,10374.0,12040.0,19234.0],"pop":[569143,635128,702705,745393,774367,771477,749894,758388,764832,760914,749256,758781,807481],"tfr":[6.17,6.03,5.41,4.45,3.77,3.47,3.18,3.24,3.06,2.65,2.68,2.67,2.49],"u5":[92.0,78.2,73.8,72.5,70.0,66.4,60.5,52.8,46.4,41.4,37.4,33.1,28.4]},{"n":"Haiti","r":1,"lex":[43.2,44.8,46.0,47.3,48.8,50.7,51.4,53.1,56.1,58.3,31.0,61.0,61.6],"gdp":[2517.0,2270.0,2243.0,2504.0,3023.0,3177.0,3313.0,2813.0,3044.0,3056.0,3195.0,3422.0,3229.0],"pop":[3858443,4223820,4635124,5099086,5614493,6190862,6854441,7562546,8303151,9061273,9803294,10523242,11243848],"tfr":[6.21,6.14,5.91,5.75,5.56,5.5,5.41,4.88,4.39,3.84,3.5,3.11,2.8],"u5":[244.0,267.8,211.0,216.9,190.7,166.7,145.2,124.1,103.9,89.4,203.6,69.9,60.3]},{"n":"Honduras","r":1,"lex":[49.5,53.5,57.2,60.7,64.7,68.6,70.5,71.3,72.2,73.3,74.1,72.9,72.6],"gdp":[2694.0,2816.0,2825.0,3021.0,3528.0,3757.0,4286.0,4412.0,4562.0,5063.0,5396.0,5813.0,5603.0],"pop":[2062060,2377157,2750715,3193234,3727173,4323342,4980488,5739637,6577773,7478355,8365878,9237305,10119640],"tfr":[7.46,7.44,7.17,6.87,6.42,5.82,5.27,4.84,4.29,3.58,3.08,2.75,2.58],"u5":[208.4,175.8,146.1,118.9,94.8,74.3,58.2,46.3,37.0,29.2,23.3,19.2,16.3]},{"n":"Hong Kong, China","r":2,"lex":[67.5,70.0,71.9,73.5,74.9,76.3,77.5,78.7,80.4,81.9,82.8,83.7,null],"gdp":[5752.0,8097.0,9475.0,11298.0,16140.0,22163.0,33142.0,38877.0,40407.0,48152.0,56355.0,62780.0,null],"pop":[3094840,3855421,3739916,4438378,4962484,5393122,5560597,6177104,6704664,6908486,7101617,7366409,null],"tfr":[5.1,4.88,3.39,2.63,2.06,1.5,1.28,1.3,1.03,0.96,1.12,1.23,null],"u5":[53.9,36.3,25.5,17.6,13.5,9.9,7.4,5.5,4.2,3.2,2.7,2.3,null]},{"n":"Hungary","r":3,"lex":[67.9,69.4,69.3,69.5,69.1,69.0,69.4,69.9,71.8,73.0,74.6,75.9,75.7],"gdp":[7142.0,8453.0,9439.0,11471.0,12729.0,16087.0,18794.0,17651.0,21396.0,27497.0,27802.0,31486.0,36120.0],"pop":[9983374,10141119,10315143,10515652,10695367,10547265,10381281,10322788,10190600,10065706,9979129,9839211,9749457],"tfr":[2.03,1.83,1.98,2.36,1.92,1.85,1.86,1.57,1.32,1.31,1.26,1.45,1.58],"u5":[54.1,44.6,38.6,35.4,23.6,21.6,17.2,12.5,10.1,7.5,6.0,5.1,3.8]},{"n":"Iceland","r":3,"lex":[73.2,73.3,73.7,75.2,76.3,77.2,77.9,78.4,79.8,81.0,81.7,82.2,82.7],"gdp":[13178.0,16518.0,16924.0,21066.0,26582.0,32292.0,39621.0,38208.0,47246.0,54980.0,54589.0,59978.0,59627.0],"pop":[175560,192333,204478,218028,228144,241402,254833,267510,281280,296834,318158,330952,366614],"tfr":[4.23,3.7,2.82,2.64,2.48,1.94,2.3,2.08,2.07,2.05,2.19,1.81,1.72],"u5":[21.5,19.2,16.0,12.8,9.6,7.6,6.5,5.2,4.1,3.2,2.7,2.3,1.9]},{"n":"India","r":2,"lex":[43.4,43.8,46.9,49.5,54.2,56.1,58.5,61.4,63.6,66.2,67.6,69.4,70.3],"gdp":[1319.0,1310.0,1418.0,1398.0,1393.0,1804.0,2356.0,2661.0,3176.0,3925.0,5059.0,6488.0,7400.0],"pop":[435990338,490140146,545864268,611309535,687354025,772647793,864972221,960301044,1057922733,1154676322,1243481564,1328024498,1402617695],"tfr":[5.91,5.92,5.62,5.2,4.78,4.43,4.05,3.65,3.35,2.96,2.6,2.29,2.05],"u5":[242.6,227.2,213.6,194.6,168.1,145.7,126.2,109.4,91.7,74.4,58.1,43.5,32.6]},{"n":"Indonesia","r":2,"lex":[46.9,49.1,51.8,55.2,58.3,61.8,65.0,67.6,69.1,69.7,70.2,71.5,71.4],"gdp":[1805.0,1692.0,1868.0,2278.0,2772.0,3504.0,5005.0,6520.0,6207.0,7240.0,8848.0,10894.0,12389.0],"pop":[88296070,101365130,115657495,131843848,148950540,166776185,183501098,199888057,216077790,230871650,246305322,261799249,274814866],"tfr":[5.55,5.6,5.49,5.03,4.5,3.73,3.11,2.81,2.5,2.45,2.46,2.35,2.19],"u5":[224.0,229.5,166.3,141.1,120.9,102.5,84.0,66.2,52.2,41.7,33.8,27.7,23.0]},{"n":"Iran","r":2,"lex":[45.9,49.2,55.0,59.0,57.1,61.7,66.4,70.9,72.7,74.7,76.4,77.2,74.2],"gdp":[5430.0,7280.0,8908.0,11966.0,7399.0,8863.0,8576.0,9733.0,11079.0,13333.0,14737.0,13905.0,14397.0],"pop":[21470434,25036978,29145100,33802973,39842324,49582289,58380092,62205567,66418659,71828455,77420842,82619362,87723443],"tfr":[7.37,7.17,6.8,5.95,6.63,6.24,4.93,2.85,2.0,1.76,1.75,2.02,1.7],"u5":[326.9,298.6,225.7,153.5,108.2,76.3,57.5,45.9,36.2,26.4,19.3,15.4,13.0]},{"n":"Iraq","r":2,"lex":[60.0,60.5,61.8,61.8,61.6,61.3,66.6,66.7,67.5,66.2,68.4,68.2,67.5],"gdp":[5875.0,7078.0,7493.0,9486.0,14456.0,9333.0,8742.0,5023.0,11077.0,9965.0,11817.0,13516.0,12828.0],"pop":[7022052,8202140,9735611,11543639,13591992,15683430,17581206,20825860,24424056,28407448,31045366,37560535,42116605],"tfr":[5.54,7.02,7.07,6.91,6.59,6.25,5.93,5.36,4.92,4.45,4.46,4.08,3.42],"u5":[191.2,144.9,113.6,90.2,72.9,61.4,54.1,49.1,44.5,40.0,34.9,29.7,25.1]},{"n":"Ireland","r":3,"lex":[70.1,70.7,71.2,71.7,72.6,73.6,74.9,75.7,76.7,79.0,80.6,81.5,82.2],"gdp":[8656.0,10156.0,12299.0,14336.0,16463.0,20313.0,28252.0,35306.0,53466.0,63910.0,59286.0,81053.0,101971.0],"pop":[2827689,2873153,2961403,3180119,3415240,3531271,3514018,3610697,3802585,4155284,4559080,4702487,4982606],"tfr":[3.78,4.03,3.85,3.37,3.21,2.49,2.11,1.84,1.89,1.87,2.06,1.86,1.65],"u5":[35.3,28.6,22.2,20.0,14.3,10.7,9.2,7.3,7.1,5.2,4.2,3.7,3.1]},{"n":"Israel","r":2,"lex":[71.1,71.2,71.5,72.3,74.2,75.6,77.3,78.0,79.1,80.5,82.0,82.7,83.0],"gdp":[8927.0,11277.0,14147.0,17008.0,17286.0,21034.0,26021.0,29837.0,33489.0,33569.0,37722.0,40967.0,42916.0],"pop":[1891935,2331451,2864778,3318089,3721665,4105359,4544999,5354739,6111190,6728206,7336735,8052908,8800376],"tfr":[4.24,4.09,3.79,3.61,3.15,3.04,2.84,2.82,2.92,2.79,3.03,3.09,2.94],"u5":[40.1,34.3,29.2,25.3,18.1,14.4,11.6,8.6,6.9,5.6,4.5,3.9,3.5]},{"n":"Italy","r":3,"lex":[69.7,70.6,71.6,72.7,74.0,75.6,77.0,78.1,79.6,80.8,81.9,82.4,82.0],"gdp":[11440.0,14181.0,18366.0,20134.0,24146.0,30887.0,40222.0,43779.0,49343.0,51210.0,49302.0,47312.0,45505.0],"pop":[49514555,51480728,53390236,55166045,56412084,56855501,57031454,57403344,57272196,58519693,60164213,60575316,59912769],"tfr":[2.38,2.6,2.4,2.18,1.65,1.42,1.33,1.19,1.25,1.33,1.44,1.34,1.24],"u5":[51.9,41.1,33.5,23.1,16.1,12.0,9.7,7.5,5.6,4.5,4.0,3.5,3.0]},{"n":"Jamaica","r":1,"lex":[64.1,65.7,68.5,70.6,72.8,72.7,74.9,74.9,74.4,76.9,77.3,75.4,74.5],"gdp":[5312.0,6054.0,7135.0,7001.0,5498.0,6429.0,8541.0,9826.0,9400.0,10070.0,9654.0,9778.0,9178.0],"pop":[1650005,1769192,1878196,2018981,2145658,2290656,2379877,2500151,2607826,2687066,2748568,2802534,2830739],"tfr":[5.51,5.73,5.35,4.44,3.59,3.21,2.96,2.85,2.35,2.15,1.8,1.51,1.38],"u5":[83.0,68.2,57.2,47.9,41.0,35.3,30.4,25.9,22.2,19.9,18.0,15.5,13.2]},{"n":"Japan","r":2,"lex":[67.8,70.4,72.3,74.5,76.3,77.9,79.2,79.9,81.3,82.2,83.1,84.1,84.8],"gdp":[7245.0,10339.0,16116.0,18037.0,20466.0,27038.0,36562.0,38489.0,39728.0,41445.0,40882.0,43387.0,42992.0],"pop":[96399754,100916019,106712368,113321196,118358756,120832163,123399765,125672665,127027789,127913330,128185275,127275872,126304543],"tfr":[1.99,2.08,2.04,1.92,1.74,1.74,1.51,1.41,1.35,1.25,1.36,1.42,1.3],"u5":[39.7,24.6,17.4,13.3,9.9,7.5,6.3,5.7,4.5,3.7,3.2,2.8,2.2]},{"n":"Jordan","r":2,"lex":[53.5,57.7,60.7,64.6,67.4,69.8,70.7,71.0,71.7,72.8,74.9,76.6,75.3],"gdp":[4843.0,6479.0,4873.0,4557.0,7488.0,8951.0,7724.0,8072.0,8357.0,10047.0,10954.0,9582.0,9023.0],"pop":[853471,1099440,1565163,1899055,2234186,2778810,3621908,4752096,5386945,6029587,7297043,9544729,10865228],"tfr":[7.62,7.95,8.18,7.93,7.29,6.53,5.54,4.68,3.86,3.65,3.78,3.14,2.79],"u5":[155.4,116.5,89.7,70.0,55.2,43.9,36.0,30.8,26.8,23.2,20.1,17.5,15.0]},{"n":"Kazakhstan","r":2,"lex":[61.8,64.2,65.1,65.2,66.3,67.4,67.7,64.2,65.8,65.7,68.7,71.9,71.7],"gdp":[10375.0,12333.0,15160.0,16615.0,16434.0,16012.0,16557.0,10524.0,12863.0,20550.0,26375.0,30894.0,32012.0],"pop":[9429981,10993183,12419057,13700843,15152949,16031090,17154054,16730536,15501103,15968117,16836810,18084169,19482117],"tfr":[4.51,3.9,3.51,3.4,3.09,3.21,2.75,2.25,1.9,2.27,2.61,2.76,3.13],"u5":[108.2,97.5,87.7,78.3,70.7,59.6,51.9,52.8,42.5,31.0,20.4,11.9,10.0]},{"n":"Kenya","r":0,"lex":[51.5,53.3,54.9,57.0,59.4,61.5,62.0,59.2,57.2,59.7,64.4,67.0,66.6],"gdp":[1695.0,1781.0,2052.0,2126.0,2398.0,2785.0,3556.0,3505.0,3556.0,3766.0,4212.0,4680.0,5057.0],"pop":[7695307,9338078,11368791,13511671,16018459,19201768,22892651,26601751,30642890,35796484,41598567,47088526,52217334],"tfr":[7.72,7.95,7.94,7.8,7.53,6.96,6.14,5.37,5.14,4.8,4.45,3.77,3.36],"u5":[197.2,166.9,150.9,131.7,110.7,97.1,101.5,110.7,98.5,76.3,57.4,48.9,42.2]},{"n":"Kiribati","r":2,"lex":[52.7,55.4,58.0,61.0,62.8,63.9,65.0,65.6,66.9,68.0,68.9,70.1,70.5],"gdp":[3273.0,3716.0,4216.0,7613.0,2301.0,2261.0,2317.0,2500.0,2506.0,2212.0,2120.0,2616.0,2835.0],"pop":[47157,53439,57510,60987,61148,66496,74855,81234,88613,98035,108704,116815,126099],"tfr":[6.57,6.38,5.71,5.02,4.96,4.91,4.67,4.42,4.07,3.76,3.9,3.44,3.25],"u5":[199.1,170.2,140.5,124.7,118.6,108.5,91.8,77.3,68.1,64.7,64.4,57.6,49.5]},{"n":"Kuwait","r":2,"lex":[64.1,64.6,66.9,68.2,70.6,72.2,71.8,74.3,75.3,76.5,78.0,79.6,78.6],"gdp":[38862.0,72210.0,100689.0,63279.0,50510.0,33364.0,28477.0,56907.0,58580.0,78600.0,62956.0,57764.0,49373.0],"pop":[311060,521174,809114,1104863,1504782,1894242,1684819,1681513,1954709,2236788,2943372,3834454,4400144],"tfr":[7.23,7.33,7.03,6.06,5.18,4.22,3.49,3.25,2.89,2.73,2.04,2.03,2.1],"u5":[144.7,100.1,70.0,51.2,36.0,23.0,16.2,14.0,12.4,11.4,10.4,8.8,8.8]},{"n":"Kyrgyz Republic","r":2,"lex":[55.9,58.8,61.4,61.9,64.0,65.5,66.8,65.2,67.0,67.4,69.4,71.8,71.6],"gdp":[5555.0,6155.0,6798.0,7042.0,6850.0,6471.0,6509.0,3118.0,3731.0,4197.0,4876.0,5600.0,5538.0],"pop":[2215508,2615057,3025142,3381363,3729374,4102391,4459543,4713635,5025145,5246332,5491761,6001882,6664140],"tfr":[5.27,5.36,5.2,4.76,4.23,4.2,3.8,3.29,2.58,2.65,3.1,3.21,3.05],"u5":[139.1,129.4,120.3,113.0,98.8,85.0,65.4,62.5,49.8,39.2,29.5,22.3,17.5]},{"n":"Lao","r":2,"lex":[37.4,38.9,41.2,45.0,47.0,49.3,50.8,53.1,56.9,61.1,63.9,65.4,66.2],"gdp":[950.0,978.0,1006.0,1146.0,1167.0,1734.0,1998.0,2376.0,2916.0,3652.0,4946.0,6704.0,7996.0],"pop":[2121514,2376200,2669702,3005521,3292573,3739985,4311955,4929409,5431212,5869523,6334194,6801645,7346533],"tfr":[6.21,6.27,6.31,6.29,6.33,6.33,6.06,5.36,4.43,3.69,3.14,2.8,2.54],"u5":[253.8,245.4,235.0,223.5,206.2,179.4,153.9,129.0,107.2,86.8,68.3,53.8,44.0]},{"n":"Latvia","r":3,"lex":[70.4,71.4,70.5,69.9,69.6,70.3,69.9,67.6,70.3,70.9,73.3,75.1,75.8],"gdp":[9023.0,11019.0,13766.0,15625.0,16489.0,16902.0,18469.0,10899.0,14632.0,23183.0,24120.0,30600.0,34226.0],"pop":[2131171,2252762,2357559,2455771,2511759,2579231,2660131,2485949,2368313,2239784,2097831,1977867,1901123],"tfr":[1.93,1.74,1.96,1.95,1.88,2.06,1.99,1.25,1.24,1.39,1.37,1.71,1.55],"u5":[39.0,28.2,27.1,29.4,20.7,17.5,17.0,19.8,14.2,10.5,7.8,5.0,4.1]},{"n":"Lebanon","r":2,"lex":[66.6,69.6,72.1,67.0,74.5,70.8,74.7,77.7,79.3,80.6,80.4,79.0,72.9],"gdp":[8141.0,9316.0,10163.0,8368.0,7076.0,10895.0,4963.0,10137.0,11315.0,13042.0,17391.0,14980.0,12507.0],"pop":[1794406,2088831,2386114,2693191,2944763,3217376,3595175,3960735,4329340,4671102,5041288,6472469,5702398],"tfr":[5.84,5.73,5.19,4.52,4.01,3.53,3.27,2.73,2.6,2.29,2.26,2.38,2.31],"u5":[76.1,67.2,61.9,57.3,50.3,41.2,32.4,25.7,19.9,14.1,10.2,8.3,7.0]},{"n":"Lesotho","r":0,"lex":[49.1,50.7,52.3,53.7,55.9,57.5,58.9,57.0,47.9,42.7,53.3,51.7,56.3],"gdp":[808.0,974.0,933.0,1024.0,1182.0,1391.0,1673.0,1858.0,2019.0,2302.0,2651.0,2987.0,2517.0],"pop":[736500,854090,1019273,1213643,1406521,1624379,1809696,1951437,2003913,1953076,1996251,2104611,2235727],"tfr":[5.8,5.78,5.7,5.83,5.75,5.4,4.81,4.13,3.61,3.43,3.25,3.22,2.85],"u5":[187.3,188.6,178.2,155.7,124.0,97.6,84.0,93.2,106.9,116.1,96.4,94.6,89.5]},{"n":"Liberia","r":0,"lex":[43.7,44.4,45.6,47.0,47.6,47.7,46.8,47.8,51.7,56.0,57.9,57.7,58.2],"gdp":[3636.0,4507.0,5369.0,5156.0,4830.0,3765.0,1971.0,528.0,1773.0,1309.0,1539.0,1714.0,1497.0],"pop":[1139522,1291156,1466676,1670913,1929253,2240539,2223667,2169162,2928117,3301015,4058890,4659431,5149463],"tfr":[6.39,6.61,6.58,6.74,6.87,6.69,6.37,6.17,5.88,5.52,5.06,4.52,4.17],"u5":[312.9,307.2,286.3,263.0,244.1,239.5,264.4,247.4,189.7,129.6,99.8,88.2,78.1]},{"n":"Libya","r":0,"lex":[43.7,48.6,53.8,58.6,63.7,67.9,70.5,72.4,73.0,73.3,74.0,72.9,72.2],"gdp":[3308.0,8471.0,12523.0,13847.0,18679.0,14816.0,13562.0,15402.0,16980.0,20744.0,21110.0,12192.0,9976.0],"pop":[1492890,1804015,2082589,2571556,3424378,3898745,4445239,4906843,5305021,5858798,6497839,6531819,7045399],"tfr":[7.52,7.81,8.05,7.98,7.54,6.33,4.78,3.44,2.91,2.77,2.6,2.71,2.51],"u5":[276.6,196.7,136.1,95.3,71.0,54.9,41.9,33.1,28.1,23.1,16.6,13.3,10.8]},{"n":"Lithuania","r":3,"lex":[69.3,71.4,71.0,71.0,70.5,71.1,70.9,69.2,71.9,71.1,72.9,74.7,75.2],"gdp":[11001.0,12969.0,15647.0,17327.0,18109.0,19045.0,19949.0,11924.0,15573.0,23794.0,26887.0,35251.0,43092.0],"pop":[2769095,2965262,3135872,3295733,3428419,3562389,3695012,3627038,3500402,3322263,3097720,2905764,2795765],"tfr":[2.6,2.25,2.4,2.18,2.0,2.1,2.03,1.55,1.38,1.29,1.5,1.71,1.49],"u5":[31.2,27.4,22.7,22.5,20.4,17.5,15.2,15.0,10.7,9.0,6.0,4.9,2.9]},{"n":"Luxembourg","r":3,"lex":[68.8,69.3,69.9,70.9,72.5,73.7,75.2,76.6,78.1,79.6,80.9,82.1,82.5],"gdp":[21338.0,24154.0,28100.0,30950.0,33966.0,45502.0,70451.0,82523.0,105745.0,119947.0,131432.0,130097.0,129866.0],"pop":[313877,329702,339332,353680,363705,366661,381700,408227,436132,465363,507410,569536,630597],"tfr":[2.3,2.39,1.97,1.56,1.5,1.39,1.6,1.71,1.76,1.63,1.62,1.46,1.36],"u5":[37.5,28.8,22.4,16.7,13.3,11.2,8.8,6.3,4.5,3.4,2.8,2.8,2.9]},{"n":"Madagascar","r":0,"lex":[45.4,46.7,48.4,50.0,50.9,51.1,51.8,53.7,57.1,59.7,60.7,61.4,61.6],"gdp":[2175.0,2054.0,2299.0,2045.0,1861.0,1699.0,1883.0,1627.0,1695.0,1652.0,1635.0,1628.0,1546.0],"pop":[5111029,5819116,6672003,7739336,9006032,10433142,12055639,14051275,16516338,19159707,22183340,25426702,28953556],"tfr":[7.33,7.19,7.1,6.97,6.84,6.46,6.14,6.04,5.67,5.2,4.9,4.34,4.17],"u5":[241.4,214.9,191.3,168.1,172.2,177.4,156.1,131.1,105.4,84.8,69.3,59.0,50.3]},{"n":"Malawi","r":0,"lex":[43.7,44.5,45.0,43.9,44.6,45.3,45.6,44.8,44.9,49.2,57.3,60.7,61.2],"gdp":[646.0,652.0,766.0,955.0,1037.0,1126.0,1076.0,1156.0,1247.0,1216.0,1504.0,1598.0,1656.0],"pop":[3628134,4096157,4633944,5287367,6265529,7620508,9545852,10150117,11315942,12840031,14826463,17085587,19533888],"tfr":[7.01,7.12,7.3,7.36,7.52,7.17,6.74,6.39,6.0,5.85,5.26,4.38,3.88],"u5":[373.1,355.1,345.4,307.3,258.1,254.0,245.7,209.6,174.6,110.5,84.2,53.3,39.0]},{"n":"Malaysia","r":2,"lex":[58.7,61.5,63.5,65.9,68.3,70.2,71.4,72.1,72.7,74.2,74.9,75.2,76.6],"gdp":[2899.0,3336.0,3761.0,4986.0,6616.0,8643.0,11691.0,16369.0,18455.0,20777.0,23308.0,27700.0,29200.0],"pop":[7956197,9056408,10178802,11471914,12983363,15252258,17833171,20330599,22967816,25836071,28655776,31232798,33889558],"tfr":[6.36,5.81,5.04,4.5,4.04,3.8,3.3,3.32,2.94,2.39,2.14,2.01,1.68],"u5":[93.9,68.5,55.4,42.2,30.3,21.7,16.6,13.4,10.2,8.2,8.1,8.1,8.6]},{"n":"Maldives","r":2,"lex":[48.3,50.5,52.2,54.2,56.9,61.3,65.0,68.0,71.1,73.2,74.7,75.7,76.0],"gdp":[2613.0,2912.0,3238.0,2838.0,4016.0,6515.0,8824.0,10783.0,13644.0,13823.0,16730.0,18829.0,14243.0],"pop":[91189,104102,123219,143158,164835,190169,224762,256649,282019,306429,360792,428154,502118],"tfr":[6.79,7.09,7.39,7.32,7.23,6.94,6.13,4.29,2.69,2.2,2.35,2.0,1.61],"u5":[340.5,305.0,257.9,200.3,149.9,113.5,85.7,62.2,39.0,21.5,13.8,9.8,6.5]},{"n":"Mali","r":0,"lex":[40.5,40.5,40.8,41.7,43.6,45.8,48.2,50.4,53.1,58.2,60.8,61.7,61.3],"gdp":[1093.0,1027.0,1066.0,1106.0,1260.0,1250.0,1609.0,1649.0,1854.0,2281.0,2594.0,2687.0,2796.0],"pop":[5402550,5815487,6276472,6837261,7530515,8374663,9178830,10185365,11559290,13538647,15945198,18593022,21713836],"tfr":[6.94,7.05,7.18,7.25,7.37,7.26,7.31,7.05,6.89,6.71,6.58,6.39,5.85],"u5":[430.5,410.2,379.0,343.9,301.5,261.2,230.7,211.8,187.4,156.4,130.3,108.3,91.0]},{"n":"Malta","r":3,"lex":[68.6,69.8,70.7,71.9,72.5,74.4,76.3,77.7,78.3,79.5,80.9,82.0,82.2],"gdp":[2896.0,3007.0,4546.0,6565.0,10430.0,12945.0,18051.0,22211.0,30473.0,32483.0,37493.0,46128.0,50393.0],"pop":[330820,327398,326011,333450,342877,352566,367908,384550,399895,413320,422651,444981,518207],"tfr":[3.6,2.46,2.07,2.15,1.99,1.95,2.04,1.79,1.67,1.38,1.38,1.38,1.13],"u5":[40.3,33.8,27.9,21.4,16.9,13.9,11.3,9.5,7.8,7.0,6.7,6.6,3.6]},{"n":"Marshall Islands","r":2,"lex":[50.5,52.7,54.8,56.9,58.8,60.3,61.6,62.2,62.0,62.8,63.1,63.5,63.7],"gdp":[2275.0,2555.0,2869.0,3256.0,2807.0,2863.0,3900.0,4711.0,3800.0,4075.0,4269.0,4670.0,6417.0],"pop":[14703,17402,22530,26154,30774,37761,44629,48266,50706,51906,52044,48800,42706],"tfr":[8.08,8.16,8.08,7.83,7.37,6.87,5.97,5.09,4.7,4.28,3.67,3.13,2.99],"u5":[121.1,96.5,78.9,68.7,64.3,56.5,47.3,41.2,42.0,41.0,39.0,35.4,30.7]},{"n":"Mauritania","r":0,"lex":[53.2,54.2,55.3,55.5,57.6,59.1,60.6,62.6,63.7,64.6,66.0,67.4,66.1],"gdp":[1576.0,2656.0,3426.0,3963.0,4126.0,3886.0,4140.0,4507.0,4557.0,5239.0,5606.0,5970.0,5963.0],"pop":[824298,945838,1099806,1277330,1474043,1702107,1951878,2312017,2613441,2939059,3390965,3965959,4600131],"tfr":[6.31,6.49,6.68,6.71,6.67,6.42,6.18,5.96,5.46,5.38,5.38,5.21,4.91],"u5":[252.8,220.7,194.0,187.2,165.4,139.3,117.6,113.2,112.5,108.1,95.6,82.7,70.8]},{"n":"Mauritius","r":0,"lex":[58.7,61.9,63.4,64.6,66.9,68.9,69.8,70.9,72.0,72.8,74.0,74.8,74.6],"gdp":[4443.0,4989.0,4192.0,4987.0,5399.0,7058.0,10441.0,11800.0,14021.0,15488.0,18820.0,22335.0,21995.0],"pop":[680331,752660,827696,888023,954216,1025063,1089024,1159821,1216629,1257215,1282709,1292275,1283223],"tfr":[5.96,5.51,3.82,3.2,2.8,2.05,2.3,2.14,1.98,1.82,1.5,1.32,1.39],"u5":[104.3,84.8,78.4,63.2,41.0,28.8,23.0,22.3,18.8,15.6,14.5,14.5,16.5]},{"n":"Mexico","r":1,"lex":[58.4,60.6,62.0,64.6,67.0,69.3,71.1,72.5,74.5,75.3,75.4,76.2,71.4],"gdp":[6196.0,7463.0,8762.0,10223.0,12441.0,14304.0,15841.0,16145.0,19908.0,20124.0,20058.0,21409.0,19728.0],"pop":[36724615,43174477,50814953,58982400,67300334,75043414,82820170,90862455,98625552,105811504,113623895,121072306,126799054],"tfr":[6.77,6.81,6.53,5.74,4.74,4.09,3.44,3.04,2.71,2.5,2.34,2.14,1.99],"u5":[155.5,127.8,106.7,88.3,71.7,57.2,45.4,35.9,28.4,22.9,19.2,16.2,13.7]},{"n":"Micronesia, Fed. Sts.","r":2,"lex":[48.5,50.9,53.4,56.1,58.6,60.6,62.1,63.3,63.3,64.7,65.5,66.1,66.3],"gdp":[1823.0,1988.0,2168.0,3336.0,2938.0,3034.0,3272.0,3794.0,3686.0,3788.0,3842.0,3789.0,3851.0],"pop":[43061,50684,58922,67428,77407,89707,100888,110230,112044,111412,107540,108716,110916],"tfr":[6.79,6.76,6.93,6.88,6.42,5.75,5.05,4.49,4.22,3.6,3.27,3.05,2.85],"u5":[125.4,101.7,82.6,69.2,61.2,56.7,49.1,43.9,37.8,34.7,33.1,28.9,24.6]},{"n":"Moldova","r":3,"lex":[59.7,62.1,63.6,63.8,65.5,66.2,68.2,66.3,68.9,69.2,70.5,72.4,73.1],"gdp":[7015.0,8694.0,11141.0,12783.0,13523.0,14193.0,15057.0,6026.0,5439.0,7928.0,9650.0,11691.0,13559.0],"pop":[3076166,3385972,3643517,3836946,4048713,4261131,4451148,4414211,4234967,3988669,3631992,3287164,3069131],"tfr":[3.32,2.71,2.57,2.52,2.38,2.67,2.39,1.83,1.5,1.53,1.7,1.87,1.77],"u5":[93.3,74.9,65.3,57.6,50.0,40.5,33.6,38.6,31.5,20.1,17.1,15.8,14.5]},{"n":"Monaco","r":3,"lex":[71.5,72.3,72.6,73.6,74.8,75.8,76.2,76.6,76.9,77.4,78.3,79.3,79.6],"gdp":[34904.0,48161.0,66449.0,86548.0,111555.0,130555.0,166038.0,190296.0,238547.0,278689.0,317915.0,345111.0,332202.0],"pop":[21808,22941,24229,25500,27122,28731,30358,31609,32455,32210,33163,36757,38050],"tfr":[2.81,2.66,2.5,2.35,2.24,2.14,1.85,1.78,2.08,2.01,2.39,2.5,2.38],"u5":[0.0,0.0,0.0,0.0,0.0,9.7,7.8,6.3,5.1,4.5,4.0,3.5,3.0]},{"n":"Mongolia","r":2,"lex":[50.6,52.2,54.7,58.3,58.8,60.2,61.4,61.8,63.9,65.7,66.9,69.5,72.6],"gdp":[1555.0,1915.0,2361.0,2842.0,3531.0,4611.0,5206.0,4755.0,5499.0,7419.0,9507.0,13975.0,14801.0],"pop":[977595,1131177,1295272,1488296,1701335,1921514,2164573,2335715,2455182,2563461,2701732,2976526,3290785],"tfr":[6.85,7.4,7.31,7.07,6.21,5.26,4.21,2.74,2.26,1.99,2.52,3.01,2.95],"u5":[228.5,213.1,198.8,160.8,162.9,131.0,107.5,86.8,63.5,40.9,26.3,19.4,15.3]},{"n":"Montenegro","r":3,"lex":[67.5,69.6,71.0,71.8,72.2,72.3,73.1,73.0,73.3,73.9,75.1,76.0,75.2],"gdp":[4202.0,6981.0,9504.0,11495.0,17762.0,18485.0,16673.0,9006.0,13283.0,15973.0,19481.0,21139.0,21039.0],"pop":[471197,502892,529671,557151,584820,603500,620497,631381,634193,634050,632088,628145,607935],"tfr":[3.53,3.16,2.69,2.38,2.22,2.13,1.95,1.96,1.9,1.7,1.73,1.76,1.83],"u5":[77.7,44.1,36.7,32.2,25.7,24.8,16.5,15.1,14.2,10.5,7.5,4.0,2.4]},{"n":"Morocco","r":0,"lex":[45.5,49.1,51.9,54.8,58.4,62.0,65.0,66.8,68.3,69.5,70.9,72.0,71.6],"gdp":[2188.0,2438.0,2649.0,2888.0,3317.0,3887.0,4708.0,4661.0,5262.0,6201.0,7211.0,8199.0,8055.0],"pop":[11624933,13239171,15129449,17150786,19459943,22113953,24375551,26399429,28423435,30358144,32467016,34607588,36584208],"tfr":[6.93,6.95,6.68,6.3,5.78,4.99,4.06,3.3,2.77,2.61,2.63,2.41,2.32],"u5":[241.8,216.6,190.0,167.8,134.4,102.9,80.6,64.8,52.3,41.5,31.2,23.5,18.8]},{"n":"Mozambique","r":0,"lex":[49.7,49.7,50.4,51.4,51.3,46.1,52.3,53.8,54.0,55.5,60.0,62.1,62.8],"gdp":[524.0,550.0,615.0,596.0,512.0,425.0,583.0,530.0,719.0,973.0,1224.0,1513.0,1466.0],"pop":[6713695,7406421,8250506,9540817,11336221,12548949,13094537,15960530,18129653,20304569,22999235,26547572,30783688],"tfr":[6.38,6.55,6.7,6.66,6.53,6.43,6.32,6.02,5.83,5.5,5.66,5.25,4.96],"u5":[186.3,187.6,273.3,269.9,268.1,260.5,244.9,219.8,170.4,132.0,104.9,84.0,70.4]},{"n":"Myanmar","r":2,"lex":[39.8,41.9,43.7,46.1,49.1,52.5,54.8,56.8,58.8,61.0,63.4,65.1,65.8],"gdp":[986.0,1052.0,1031.0,1004.0,1166.0,1232.0,966.0,1113.0,1480.0,2465.0,3894.0,5314.0,5927.0],"pop":[21730250,24279431,27193016,30176565,33227204,36622827,39817251,42605338,45290841,47438365,49024382,51089056,53016522],"tfr":[5.94,5.94,5.68,5.25,4.79,4.32,3.5,3.13,2.81,2.52,2.34,2.27,2.18],"u5":[247.9,208.1,175.0,157.8,141.2,127.9,115.5,102.1,89.6,77.2,63.7,52.2,43.6]},{"n":"Namibia","r":0,"lex":[46.9,49.3,51.1,53.7,55.9,58.2,60.1,59.3,55.0,55.7,62.2,63.8,64.2],"gdp":[6169.0,8202.0,8146.0,8434.0,8610.0,7495.0,7107.0,7511.0,7875.0,9234.0,10615.0,12167.0,9652.0],"pop":[591465,660558,757868,881032,981434,1096890,1369303,1602170,1818647,1966582,2109811,2374300,2728762],"tfr":[6.22,6.42,6.52,6.53,6.24,5.88,5.4,4.42,3.99,3.57,3.66,3.6,3.35],"u5":[122.1,102.4,96.6,99.8,101.8,87.7,72.7,71.2,75.8,70.6,49.1,47.6,40.5]},{"n":"Nauru","r":2,"lex":[50.8,52.7,54.4,55.9,57.1,57.9,58.1,57.4,56.8,56.6,57.3,58.6,58.4],"gdp":[18303.0,34037.0,63277.0,65890.0,52990.0,41330.0,31402.0,14772.0,9046.0,7240.0,6967.0,11344.0,11441.0],"pop":[4607,5832,6710,6987,7649,8551,9622,10165,10168,10049,10043,10954,11643],"tfr":[5.34,5.48,4.74,3.97,3.88,4.14,4.02,3.81,3.54,3.38,4.02,4.08,3.47],"u5":[203.1,175.4,151.8,122.2,98.7,85.7,67.2,52.4,42.6,38.5,37.5,33.2,28.4]},{"n":"Nepal","r":2,"lex":[47.6,49.2,50.4,50.7,51.8,54.9,58.1,61.6,65.2,68.1,70.6,71.5,72.2],"gdp":[1172.0,1185.0,1196.0,1150.0,1125.0,1457.0,1793.0,2025.0,2326.0,2571.0,3085.0,3745.0,4413.0],"pop":[10123658,11173411,12436190,13870695,15553105,17477692,19524573,22245439,24546509,26309458,27341952,27823629,28966574],"tfr":[6.05,6.01,5.87,5.73,5.6,5.46,5.21,4.87,3.98,3.12,2.54,2.27,2.05],"u5":[325.1,298.5,266.0,238.3,207.9,174.7,138.8,105.8,79.2,59.4,45.9,35.5,28.4]},{"n":"Netherlands","r":3,"lex":[73.3,73.4,73.5,74.4,75.6,76.2,76.9,77.5,78.1,79.4,80.7,81.4,81.2],"gdp":[16061.0,18656.0,22541.0,24733.0,26844.0,32094.0,41199.0,45424.0,55211.0,58119.0,61519.0,63081.0,64862.0],"pop":[11486911,12301125,13052078,13680035,14162686,14538959,15030878,15565032,16058760,16465710,16771235,17107433,17636731],"tfr":[3.12,3.03,2.57,1.67,1.6,1.51,1.61,1.53,1.72,1.71,1.79,1.66,1.55],"u5":[20.8,18.3,15.8,13.1,10.9,9.7,8.3,6.9,6.2,5.3,4.4,4.0,4.0]},{"n":"New Zealand","r":2,"lex":[71.2,71.4,71.6,72.4,73.4,74.2,75.5,76.7,78.4,79.9,80.9,81.6,82.3],"gdp":[18228.0,20467.0,20493.0,22346.0,21521.0,27217.0,30241.0,32397.0,35871.0,40818.0,41271.0,44964.0,46105.0],"pop":[2379481,2636494,2822177,3094032,3146327,3268028,3396979,3674428,3857574,4135007,4347770,4614029,5069895],"tfr":[4.07,3.48,3.17,2.36,2.03,1.93,2.17,1.98,1.98,1.96,2.17,1.98,1.63],"u5":[27.9,23.1,20.8,18.3,15.6,13.8,11.2,8.7,7.4,6.6,6.1,5.5,4.8]},{"n":"Nicaragua","r":1,"lex":[53.5,55.8,56.3,60.5,63.1,62.6,71.0,72.7,74.8,74.9,75.0,75.0,71.9],"gdp":[4544.0,6457.0,6771.0,7770.0,5424.0,5018.0,3848.0,3863.0,4710.0,5291.0,5701.0,6939.0,6523.0],"pop":[1782370,2072681,2423065,2816943,3252403,3706479,4162559,4642931,5022633,5342105,5737450,6149417,6565267],"tfr":[7.2,7.03,6.77,6.45,5.96,5.36,4.6,3.78,3.12,2.77,2.6,2.43,2.3],"u5":[197.5,187.2,171.5,144.7,108.5,82.3,66.7,51.4,38.5,29.9,23.9,19.4,16.0]},{"n":"Niger","r":0,"lex":[41.3,41.5,41.1,40.8,41.1,41.3,42.5,44.5,48.2,52.3,55.6,56.9,57.5],"gdp":[1567.0,1885.0,1669.0,1279.0,1469.0,1256.0,1336.0,1198.0,1148.0,1216.0,1337.0,1472.0,1616.0],"pop":[3505050,4049695,4650275,5317019,6135971,7118457,8286059,9714529,11509630,13756192,16548835,19939498,23717613],"tfr":[7.41,7.44,7.51,7.54,7.78,7.93,7.81,7.78,7.83,7.77,7.64,7.22,6.37],"u5":[318.9,315.5,329.7,339.9,321.8,335.6,329.6,278.9,224.9,170.2,121.9,93.8,77.5]},{"n":"Nigeria","r":0,"lex":[43.0,44.6,45.7,48.4,50.5,51.3,51.4,52.2,52.9,56.1,59.3,61.2,63.0],"gdp":[2195.0,2470.0,2779.0,3513.0,3590.0,2836.0,3226.0,3049.0,3226.0,4380.0,5360.0,5985.0,5411.0],"pop":[45053782,50086764,55893838,63410815,73764641,84897973,97120925,110819428,126382494,145017253,166642886,190671878,213996181],"tfr":[6.36,6.36,6.47,6.77,6.85,6.62,6.46,6.27,6.12,6.06,5.95,5.5,4.7],"u5":[224.3,193.1,184.4,149.6,143.1,207.9,210.1,204.2,182.9,155.0,135.5,126.5,114.1]},{"n":"North Korea","r":2,"lex":[61.5,63.5,65.2,67.2,69.0,70.5,71.5,65.3,69.1,72.0,72.7,73.2,73.6],"gdp":[1403.0,1523.0,1623.0,2247.0,2471.0,2673.0,2597.0,1876.0,1672.0,1783.0,1687.0,1698.0,1445.0],"pop":[11722953,13219369,15172775,16971055,18236786,19620388,21112137,22669304,23665910,24396433,24987258,25575350,26136312],"tfr":[3.57,3.56,3.85,3.05,2.84,2.65,2.39,2.15,1.94,1.87,1.89,1.86,1.82],"u5":[116.0,100.0,70.0,53.4,43.1,35.1,43.4,72.8,60.0,33.0,29.5,21.1,16.5]},{"n":"North Macedonia","r":3,"lex":[58.4,62.1,65.4,68.0,69.3,70.1,71.1,71.8,72.7,73.9,74.9,75.7,74.6],"gdp":[4861.0,6711.0,8937.0,11053.0,13618.0,13662.0,12714.0,10254.0,11810.0,13252.0,16730.0,19214.0,20970.0],"pop":[1435059,1533466,1664208,1797972,1933038,2014331,2063689,1998534,2057253,2089807,2051505,1980366,1872015],"tfr":[3.8,3.5,3.01,2.69,2.36,2.25,2.27,2.13,1.86,1.47,1.71,1.76,1.63],"u5":[194.3,154.4,114.1,81.2,62.1,50.0,36.9,24.5,16.0,13.7,10.4,11.4,6.5]},{"n":"Norway","r":3,"lex":[73.6,73.9,74.0,74.9,75.6,76.1,76.6,77.8,78.7,80.2,81.0,82.2,83.1],"gdp":[15118.0,18170.0,20893.0,25513.0,31198.0,42495.0,51327.0,63662.0,76789.0,84553.0,83257.0,85550.0,86096.0],"pop":[3581121,3723172,3875345,4007365,4085604,4152400,4241440,4358993,4490867,4623124,4889162,5189771,5379274],"tfr":[2.86,2.93,2.51,1.99,1.72,1.68,1.93,1.87,1.85,1.84,1.94,1.73,1.48],"u5":[22.6,19.7,16.2,12.9,10.1,10.2,8.7,5.7,4.9,4.0,3.3,2.7,1.9]},{"n":"Oman","r":2,"lex":[48.6,52.0,56.4,59.2,62.8,66.5,68.7,71.0,72.9,73.8,73.9,74.7,73.5],"gdp":[1984.0,2233.0,8054.0,9667.0,11379.0,22052.0,26933.0,33915.0,40524.0,41482.0,48192.0,39814.0,37561.0],"pop":[530485,585236,662680,778864,1001248,1325480,1763954,2120528,2282131,2459802,2757446,4184895,4522497],"tfr":[7.27,7.38,7.52,7.71,7.89,7.51,6.46,5.07,3.85,3.03,2.97,2.97,2.64],"u5":[375.1,295.1,229.1,168.1,110.9,65.6,39.2,24.2,16.5,12.8,11.7,11.2,11.0]},{"n":"Pakistan","r":2,"lex":[49.0,51.6,55.0,57.0,58.8,61.0,62.1,62.8,64.3,64.0,66.5,67.8,66.8],"gdp":[1199.0,1398.0,1675.0,1676.0,1888.0,2582.0,3250.0,3559.0,3622.0,4115.0,4229.0,4645.0,5135.0],"pop":[45709310,52209010,60166719,69461175,82291010,98229285,116155576,134582253,154879127,175453212,199239047,217290883,235001746],"tfr":[6.75,6.78,6.8,6.81,6.73,6.59,6.36,5.89,5.35,4.6,4.4,3.99,3.77],"u5":[252.0,212.7,190.4,176.0,165.1,153.1,139.7,124.5,107.8,96.3,87.1,76.0,65.2]},{"n":"Palau","r":2,"lex":[54.7,57.5,60.0,61.8,63.4,65.1,66.3,66.8,67.1,67.6,68.2,68.4,68.3],"gdp":[20497.0,26420.0,34038.0,63246.0,21086.0,15761.0,18619.0,16397.0,15586.0,17475.0,16531.0,20021.0,18160.0],"pop":[9328,10547,11368,12655,12271,13688,15259,17195,19178,19819,18396,17770,17792],"tfr":[7.19,7.01,6.39,4.9,3.35,3.01,2.88,2.55,1.82,2.02,1.94,2.0,1.97],"u5":[11.7,98.3,16.8,60.5,45.9,38.7,35.3,31.9,28.5,26.0,23.1,19.8,16.9]},{"n":"Palestine","r":2,"lex":[56.9,59.9,59.0,65.4,67.8,69.5,70.8,71.7,72.7,73.4,74.4,75.9,76.0],"gdp":[2376.0,2695.0,2828.0,3605.0,4338.0,3592.0,3936.0,4658.0,4830.0,4965.0,5432.0,6073.0,5424.0],"pop":[1073081,1147310,1116280,1279321,1469059,1745256,2139067,2636551,3151793,3557401,4016916,4521565,5069692],"tfr":[7.77,7.81,7.65,7.48,7.18,6.94,6.81,6.16,5.46,4.87,4.43,3.98,3.51],"u5":[189.4,162.2,133.3,107.7,79.5,59.1,45.0,36.3,30.4,25.9,22.1,19.2,16.3]},{"n":"Panama","r":1,"lex":[65.9,67.9,68.0,71.7,74.4,75.3,76.1,76.4,77.5,77.8,78.1,78.6,76.7],"gdp":[4023.0,5098.0,6589.0,7187.0,8595.0,10694.0,10780.0,12912.0,14371.0,16744.0,22739.0,29933.0,26882.0],"pop":[1126005,1308835,1513070,1732389,1957534,2200915,2455583,2724557,3010369,3313026,3628535,3960035,4293261],"tfr":[5.84,5.72,5.18,4.41,3.8,3.43,3.07,2.85,2.74,2.64,2.59,2.53,2.18],"u5":[91.7,78.5,66.0,52.3,43.9,36.7,31.3,28.3,26.0,22.9,19.9,17.0,14.7]},{"n":"Papua New Guinea","r":2,"lex":[48.9,51.5,54.5,57.2,59.2,60.8,62.0,62.8,63.4,63.8,64.4,65.4,66.5],"gdp":[1350.0,1816.0,2348.0,2652.0,2598.0,2922.0,3105.0,4002.0,3350.0,3161.0,3579.0,4155.0,4078.0],"pop":[1995110,2235820,2505628,2814820,3131512,3478936,3896481,4644278,5537064,6535905,7633523,8743246,9815746],"tfr":[6.08,6.21,6.25,6.07,5.71,5.47,5.18,4.78,4.53,4.22,3.88,3.56,3.27],"u5":[197.7,168.7,143.1,121.8,105.7,93.9,84.9,77.3,71.1,64.9,57.9,51.0,44.0]},{"n":"Paraguay","r":1,"lex":[66.8,67.6,67.5,68.7,70.9,73.2,75.0,74.5,74.6,74.2,73.8,73.8,72.4],"gdp":[3156.0,3450.0,3699.0,4566.0,6638.0,7538.0,9001.0,10008.0,9410.0,10099.0,12739.0,14428.0,14992.0],"pop":[1883514,2125177,2388028,2691648,3053235,3510671,4035747,4579806,5100868,5448097,5737971,6159103,6603739],"tfr":[6.5,6.35,5.72,5.18,5.1,4.97,4.57,4.11,3.51,2.97,2.7,2.65,2.5],"u5":[82.3,79.7,77.7,73.0,65.0,54.8,45.5,38.4,33.9,30.0,26.2,22.3,18.8]},{"n":"Peru","r":1,"lex":[48.6,57.1,50.0,65.3,66.2,67.6,72.9,72.9,76.3,78.0,79.0,81.1,72.4],"gdp":[5618.0,6521.0,6787.0,7456.0,7026.0,7084.0,6342.0,7414.0,7724.0,8986.0,12059.0,14543.0,13610.0],"pop":[10174127,11761085,13501237,15333957,17360949,19648204,22014771,24348919,26598331,28101180,29086019,30457600,32838579],"tfr":[6.92,6.75,6.32,5.71,5.04,4.46,3.91,3.32,2.85,2.64,2.42,2.23,2.06],"u5":[228.5,194.4,194.8,142.4,126.4,105.1,80.2,57.8,38.2,26.5,19.8,15.7,12.8]},{"n":"Philippines","r":2,"lex":[62.2,63.2,63.8,64.4,66.2,66.3,68.8,70.0,70.5,70.6,70.8,70.9,71.7],"gdp":[2764.0,2963.0,3098.0,3451.0,3908.0,3694.0,4553.0,4556.0,4828.0,5448.0,6273.0,7692.0,8455.0],"pop":[27891897,32625316,37622204,42120826,48043740,55213006,62854666,70546246,79625397,88015962,96337125,105312992,112081264],"tfr":[7.03,6.8,6.22,5.6,5.11,4.66,4.32,4.07,3.75,3.45,3.32,2.83,2.08],"u5":[102.7,90.8,83.6,82.3,79.7,72.8,56.6,43.7,37.7,34.2,31.7,29.6,26.2]},{"n":"Poland","r":3,"lex":[67.5,69.7,70.3,71.3,70.9,71.0,71.2,72.3,73.9,75.3,76.4,77.6,76.7],"gdp":[6123.0,7013.0,7976.0,10040.0,10432.0,11141.0,12235.0,13853.0,18334.0,21514.0,27112.0,31700.0,37853.0],"pop":[29575966,31288336,32542633,33964399,35576519,37200853,38055455,38364667,38258071,38124379,38095351,38266314,38171012],"tfr":[3.0,2.52,2.25,2.28,2.28,2.32,2.07,1.63,1.37,1.24,1.41,1.32,1.38],"u5":[65.1,45.6,36.3,27.9,23.9,20.3,17.4,14.5,9.3,7.5,6.0,4.8,4.3]},{"n":"Portugal","r":3,"lex":[64.1,65.7,67.4,69.1,71.6,73.2,74.2,75.5,76.8,78.8,80.1,81.4,81.4],"gdp":[5852.0,7723.0,10452.0,12109.0,14467.0,17386.0,25935.0,28617.0,34491.0,35623.0,36703.0,35803.0,36852.0],"pop":[8873218,8889625,8669523,9182302,9763624,9979469,9989524,10031751,10283204,10502994,10578660,10370267,10370519],"tfr":[3.16,3.16,3.01,2.75,2.25,1.73,1.56,1.41,1.54,1.41,1.38,1.3,1.41],"u5":[114.6,85.0,68.2,43.5,27.6,20.4,14.7,9.7,7.2,4.6,3.8,3.6,2.9]},{"n":"Qatar","r":2,"lex":[56.9,61.0,64.5,66.9,68.4,70.2,71.7,72.9,73.6,74.8,77.4,80.8,80.5],"gdp":[27934.0,69033.0,91298.0,98843.0,86283.0,53010.0,46346.0,56106.0,87744.0,107404.0,129045.0,123071.0,103062.0],"pop":[36010,64065,116350,193087,275913,365940,440175,514325,644989,825408,1709229,2427331,2803375],"tfr":[6.64,6.58,6.23,5.86,5.33,4.64,4.23,3.56,3.07,2.64,2.14,1.98,1.68],"u5":[138.4,85.2,65.5,47.3,36.1,28.1,20.8,15.3,12.4,10.4,9.0,7.8,5.8]},{"n":"Romania","r":3,"lex":[65.7,67.9,68.1,69.8,69.4,69.7,70.1,69.3,71.1,72.4,73.9,75.2,74.3],"gdp":[3343.0,4406.0,5476.0,7871.0,9800.0,12762.0,13053.0,13026.0,13927.0,20120.0,24900.0,29179.0,35482.0],"pop":[18313495,18713054,20011625,21268070,22154771,22605820,22939530,22657723,22046262,21213388,20432574,19871019,19392469],"tfr":[2.32,1.9,2.81,2.6,2.44,2.31,1.84,1.34,1.3,1.39,1.57,1.62,1.73],"u5":[95.2,54.5,56.7,42.6,35.8,31.7,31.4,27.3,21.6,18.1,12.4,9.2,6.8]},{"n":"Russia","r":3,"lex":[68.5,69.6,69.0,68.5,67.7,68.6,69.4,65.0,65.8,65.9,69.2,71.4,72.0],"gdp":[8764.0,11621.0,15827.0,19947.0,22732.0,24223.0,25100.0,16601.0,19110.0,27181.0,33064.0,35037.0,36376.0],"pop":[119934141,126634214,130367189,134136098,138572623,143569389,148979541,148291403,146717783,144597884,143934465,145307616,146371299],"tfr":[2.61,2.11,2.01,2.0,1.92,2.09,1.91,1.35,1.19,1.3,1.59,1.79,1.51],"u5":[59.9,39.1,37.8,31.0,27.6,24.9,21.6,21.8,19.3,13.8,10.4,8.2,5.2]},{"n":"Rwanda","r":0,"lex":[37.6,38.6,40.0,41.0,42.3,44.4,46.9,47.8,43.8,42.9,52.4,60.7,63.7],"gdp":[1292.0,996.0,1171.0,976.0,1267.0,1425.0,1299.0,1017.0,1061.0,1377.0,1779.0,2239.0,2520.0],"pop":[3022294,3423210,3980669,4607728,5353259,6317228,7375307,5674118,8213931,9054528,10317553,11640022,13065837],"tfr":[8.26,8.24,8.15,8.1,8.12,7.79,6.8,6.35,5.97,5.5,4.52,4.11,3.91],"u5":[221.0,209.5,221.9,246.5,218.7,160.0,150.3,219.9,185.2,105.4,63.8,47.7,40.4]},{"n":"Samoa","r":2,"lex":[62.7,64.3,65.8,67.4,68.9,70.5,71.3,71.7,71.7,72.0,72.7,73.0,72.5],"gdp":[4214.0,4400.0,4595.0,3956.0,4621.0,4270.0,4226.0,4246.0,4787.0,5995.0,6427.0,6432.0,6745.0],"pop":[112490,127978,140400,153344,164322,166849,169042,174571,181685,186978,193023,201782,211944],"tfr":[7.75,7.64,7.34,6.61,5.86,5.49,5.01,4.77,4.52,4.32,4.52,4.34,4.0],"u5":[134.8,117.2,101.8,73.3,52.8,35.6,29.9,25.3,21.2,19.3,19.4,18.6,15.5]},{"n":"San Marino","r":3,"lex":[72.1,72.8,73.5,74.6,75.5,76.8,78.4,79.8,80.9,82.3,84.2,85.6,84.0],"gdp":[17114.0,23481.0,32045.0,38238.0,45827.0,48738.0,55770.0,66937.0,80165.0,83461.0,68669.0,59648.0,55998.0],"pop":[15428,17305,18168,19046,21585,22485,23475,25158,26799,28572,30624,33901,34769],"tfr":[2.43,2.33,2.32,2.05,1.53,1.17,1.16,1.17,1.4,1.2,1.46,1.2,1.11],"u5":[10.3,14.9,19.1,20.0,25.4,14.7,12.1,12.3,0.0,0.0,3.2,0.0,1.9]},{"n":"Sao Tome and Principe","r":0,"lex":[49.6,53.8,57.8,60.9,62.8,63.2,63.6,64.3,64.4,64.6,66.5,68.1,67.0],"gdp":[1762.0,2352.0,2888.0,3149.0,4033.0,3856.0,3594.0,3605.0,3711.0,4292.0,4882.0,5210.0,5743.0],"pop":[68012,71680,77626,86708,98544,108658,122980,134895,144018,161639,181802,200291,217435],"tfr":[6.24,6.35,6.47,6.53,6.39,6.1,5.83,5.55,5.16,4.94,4.77,4.35,3.83],"u5":[144.2,229.0,141.6,99.7,111.9,134.3,108.2,104.5,82.0,55.5,36.0,23.1,16.1]},{"n":"Saudi Arabia","r":2,"lex":[43.8,49.0,53.8,58.3,62.2,66.0,68.4,71.2,73.0,72.4,71.6,73.2,72.4],"gdp":[11172.0,17906.0,27209.0,45635.0,54630.0,40938.0,45938.0,50058.0,51650.0,54039.0,54912.0,58499.0,57421.0],"pop":[2435403,2928771,3562470,4556287,6047997,8151779,10640691,13289245,16177722,20559890,25157128,29974938,30991207],"tfr":[7.52,7.61,7.58,7.37,7.15,6.65,5.8,4.99,4.21,3.16,2.81,2.63,2.27],"u5":[242.5,210.5,181.4,131.0,93.1,65.0,44.3,30.5,22.0,16.5,12.2,9.1,6.9]},{"n":"Senegal","r":0,"lex":[48.3,47.8,48.1,49.0,51.2,54.4,57.5,58.9,61.7,63.7,67.1,69.1,68.4],"gdp":[2903.0,2886.0,2668.0,2535.0,2282.0,2619.0,2848.0,2764.0,3026.0,3266.0,3404.0,3594.0,4018.0],"pop":[3340907,3849788,4466328,5170810,5845638,6683287,7720523,8848101,9968260,11235472,12635413,14593331,16789219],"tfr":[6.98,7.19,7.26,7.25,7.29,7.01,6.4,5.82,5.5,5.13,5.06,4.75,4.0],"u5":[296.3,298.2,289.0,253.1,204.7,171.8,138.3,138.4,129.6,91.8,65.7,49.4,38.0]},{"n":"Serbia","r":3,"lex":[62.5,64.4,65.9,67.4,68.3,68.6,70.1,70.5,71.4,72.8,74.1,75.2,74.7],"gdp":[6000.0,8211.0,10563.0,14231.0,18548.0,19363.0,17998.0,8887.0,10614.0,14858.0,17840.0,18247.0,21478.0],"pop":[6702962,7031133,7324425,7572438,7796280,7881548,7874594,7823284,7694605,7539133,7395864,7177253,6907812],"tfr":[2.27,2.11,1.97,1.92,1.86,1.8,1.65,1.47,1.35,1.34,1.4,1.46,1.49],"u5":[108.1,87.4,65.7,49.9,42.1,39.1,28.2,19.7,12.7,8.9,7.6,6.3,5.6]},{"n":"Seychelles","r":0,"lex":[62.0,62.7,64.3,66.8,69.4,70.5,70.5,71.0,72.0,72.4,73.2,74.3,75.8],"gdp":[4068.0,4018.0,4708.0,5899.0,8216.0,9985.0,14041.0,15854.0,20423.0,19942.0,21709.0,27032.0,30056.0],"pop":[43230,48270,54252,61218,66260,69823,73983,78126,83318,89266,94971,107230,120291],"tfr":[5.3,5.73,5.31,4.75,3.79,3.09,2.61,2.36,2.07,2.18,2.2,2.22,2.23],"u5":[104.5,95.4,75.5,50.8,30.4,20.4,16.3,14.3,13.8,13.7,14.1,14.8,14.0]},{"n":"Sierra Leone","r":0,"lex":[41.9,42.8,43.9,45.2,45.9,46.0,47.0,46.4,48.4,51.3,53.9,55.3,57.3],"gdp":[1505.0,1744.0,2063.0,2041.0,2064.0,2248.0,2545.0,2012.0,1825.0,2243.0,2462.0,2631.0,2755.0],"pop":[2268356,2468666,2712286,2974657,3272089,3638438,4196828,4179179,4423611,5501712,6222714,7037655,7912558],"tfr":[6.14,6.32,6.41,6.55,6.56,6.59,6.57,6.56,6.36,5.81,5.33,4.55,4.08],"u5":[389.9,361.1,332.6,308.0,287.2,271.4,259.6,247.5,224.8,195.5,160.6,140.2,107.8]},{"n":"Singapore","r":2,"lex":[65.1,67.0,68.6,70.1,71.4,73.4,75.6,77.1,79.2,80.9,82.8,84.3,85.7],"gdp":[4672.0,5385.0,8973.0,12896.0,18149.0,26223.0,40541.0,55022.0,65418.0,80017.0,95456.0,108954.0,115893.0],"pop":[1619322,1870822,2091558,2268523,2437493,2735030,3039591,3533624,4035245,4268364,5077014,5525340,5620150],"tfr":[5.78,4.63,3.07,2.08,1.74,1.53,1.58,1.44,1.34,1.07,0.93,0.98,0.94],"u5":[47.7,35.1,27.1,17.2,14.8,10.8,7.7,5.0,3.9,2.9,2.8,2.7,2.2]},{"n":"Slovak Republic","r":3,"lex":[69.8,70.6,69.9,70.3,70.6,70.8,71.0,72.5,73.3,74.3,75.5,76.9,76.9],"gdp":[10109.0,10993.0,12861.0,14687.0,15760.0,16383.0,17230.0,15816.0,18369.0,23279.0,29746.0,33508.0,36201.0],"pop":[4124442,4365047,4525871,4739166,4976655,5151166,5266078,5354282,5379999,5376695,5391851,5420278,5455024],"tfr":[3.04,2.77,2.42,2.54,2.32,2.25,2.08,1.52,1.29,1.26,1.43,1.4,1.59],"u5":[41.5,40.7,35.4,32.9,24.9,18.2,14.7,11.9,9.8,8.2,7.0,6.2,5.7]},{"n":"Slovenia","r":3,"lex":[66.1,67.6,68.4,70.0,70.9,71.5,73.3,74.3,75.9,77.5,79.3,80.6,80.4],"gdp":[9701.0,13027.0,17453.0,23535.0,29032.0,28460.0,25006.0,24522.0,29866.0,35404.0,38066.0,38537.0,42474.0],"pop":[1605074,1675318,1739861,1817598,1903069,1941472,1998007,1988095,1986816,1996914,2044612,2059947,2102419],"tfr":[2.22,2.43,2.11,2.17,2.11,1.72,1.46,1.29,1.25,1.26,1.58,1.58,1.59],"u5":[54.6,41.5,32.1,25.3,19.6,14.4,10.4,7.4,5.5,4.2,3.2,2.6,2.1]},{"n":"Solomon Islands","r":2,"lex":[53.3,54.5,55.8,55.6,58.8,60.4,61.4,62.4,63.2,64.0,64.4,63.6,63.6],"gdp":[1507.0,1657.0,1683.0,1294.0,1833.0,2022.0,2398.0,3040.0,2298.0,2284.0,2682.0,2665.0,2515.0],"pop":[139688,156686,176579,200744,238135,282455,331435,384733,440469,483080,532968,639415,744498],"tfr":[6.9,6.94,6.98,6.99,6.77,6.38,5.74,5.34,4.76,4.41,4.34,4.29,3.75],"u5":[170.7,134.3,98.8,77.6,52.3,43.5,38.1,33.5,30.7,29.2,26.4,22.7,19.8]},{"n":"Somalia","r":0,"lex":[52.3,52.5,53.2,52.4,55.2,52.1,52.2,53.6,54.4,55.5,52.4,62.0,63.0],"gdp":[1448.0,1203.0,1226.0,1265.0,897.0,958.0,943.0,677.0,716.0,830.0,995.0,1343.0,1396.0],"pop":[2876331,3277874,3738448,4257535,5936154,6693289,7082811,7285007,8838713,10644228,12261756,13806963,16651191],"tfr":[7.25,7.26,7.18,7.03,7.18,7.33,7.44,7.58,7.65,7.53,7.32,6.98,6.45],"u5":[238.6,228.6,219.5,233.2,202.0,191.2,180.1,172.7,172.7,172.6,157.4,134.3,114.4]},{"n":"South Africa","r":0,"lex":[55.0,56.7,58.0,59.4,61.5,64.7,67.7,65.6,59.0,54.4,58.2,63.1,64.4],"gdp":[6160.0,7156.0,8008.0,8322.0,8444.0,9158.0,9985.0,9922.0,11038.0,12853.0,14182.0,14559.0,13267.0],"pop":[16440172,19089380,22279984,25690940,29518857,35042093,40746268,44541554,47159719,49490033,52344051,56723537,60562381],"tfr":[6.12,5.89,5.63,5.19,4.78,4.5,3.72,3.17,2.41,2.51,2.45,2.36,2.26],"u5":[166.2,153.3,142.8,123.7,95.0,74.4,60.9,61.7,71.5,78.8,52.0,36.4,26.7]},{"n":"South Korea","r":2,"lex":[56.4,58.8,62.3,65.5,66.2,69.3,71.7,74.1,76.2,78.7,80.7,82.4,83.5],"gdp":[1763.0,2029.0,2906.0,4041.0,5360.0,8816.0,15043.0,20914.0,25862.0,31673.0,37611.0,42460.0,46362.0],"pop":[26115379,29284338,32542197,35875743,38141107,41148963,44081427,45368425,46766661,47851644,48769332,50983912,51858482],"tfr":[5.99,4.89,4.46,3.31,2.73,1.71,1.6,1.65,1.47,1.12,1.23,1.2,0.81],"u5":[111.9,86.9,61.2,46.0,36.2,24.6,15.6,10.5,7.5,5.6,4.1,3.5,3.0]},{"n":"South Sudan","r":0,"lex":[48.0,47.7,48.2,49.2,49.2,48.5,50.1,51.3,52.8,54.8,56.0,56.3,55.8],"gdp":[1864.0,1538.0,1555.0,1592.0,1120.0,1188.0,1160.0,767.0,701.0,692.0,666.0,399.0,626.0],"pop":[2931559,3189835,3409614,3821494,4339030,4834296,4737633,5225836,6032267,7590143,9745953,11107561,10698467],"tfr":[7.05,7.17,7.29,7.33,7.33,7.36,7.38,7.34,6.8,6.02,5.32,4.7,4.16],"u5":[357.0,343.3,327.8,307.2,288.3,272.2,250.5,220.9,181.2,139.7,108.4,97.9,97.9]},{"n":"Spain","r":3,"lex":[69.3,70.8,72.0,73.4,75.3,76.2,76.8,78.0,79.4,80.4,82.0,82.6,82.1],"gdp":[6713.0,9910.0,12716.0,16209.0,17327.0,21081.0,29892.0,32419.0,39365.0,43400.0,42696.0,43054.0,41553.0],"pop":[30404939,32110668,33812723,35795769,37537565,38601321,39084979,40052738,41019774,43958885,46840471,46683686,47679489],"tfr":[2.8,2.91,2.88,2.77,2.21,1.64,1.36,1.15,1.21,1.33,1.37,1.33,1.19],"u5":[54.7,42.7,31.8,22.0,14.2,10.4,9.2,6.6,5.5,4.7,3.8,3.2,3.1]},{"n":"Sri Lanka","r":2,"lex":[62.9,64.0,65.3,64.5,68.7,68.9,69.4,70.6,71.8,74.0,74.2,76.6,78.2],"gdp":[2173.0,2180.0,2472.0,2448.0,2832.0,3863.0,4725.0,5677.0,6609.0,7534.0,9832.0,13330.0,13887.0],"pop":[9661389,10916965,12287110,13548984,14847974,15544154,16352458,17564068,19293054,20216524,20879089,21729971,22561807],"tfr":[5.4,4.94,4.39,3.82,3.73,2.9,2.54,2.35,2.21,2.26,2.13,2.09,2.01],"u5":[93.7,79.5,70.2,64.0,45.2,30.0,24.1,19.2,16.9,19.4,12.4,8.7,6.8]},{"n":"St. Kitts and Nevis","r":1,"lex":[54.8,61.1,65.8,65.3,65.8,67.5,68.8,70.1,71.4,72.6,73.6,74.2,74.1],"gdp":[4107.0,4181.0,4256.0,5166.0,7021.0,9795.0,15909.0,17960.0,20984.0,23227.0,24998.0,28730.0,26737.0],"pop":[55810,51139,44606,43606,42850,41874,40432,42326,45248,46437,46846,47087,46870],"tfr":[6.54,6.01,4.73,3.68,3.26,2.82,2.73,2.3,2.13,1.93,1.76,1.64,1.55],"u5":[125.8,89.4,60.3,48.1,70.6,34.3,28.6,20.4,17.6,7.0,17.6,26.0,15.1]},{"n":"St. Lucia","r":1,"lex":[58.1,60.9,63.7,66.8,68.5,69.7,70.6,72.0,73.9,74.7,75.6,76.7,76.7],"gdp":[2487.0,2932.0,3400.0,3912.0,5024.0,7561.0,13288.0,15218.0,17094.0,18740.0,20849.0,21143.0,17142.0],"pop":[92585,97493,103165,110725,119290,129159,137857,148208,158616,165450,170906,174905,178250],"tfr":[6.82,6.69,6.1,5.36,4.41,3.97,3.24,3.03,2.21,1.81,1.67,1.47,1.41],"u5":[131.7,99.7,74.1,47.0,32.8,25.7,21.8,19.5,18.4,18.4,19.6,21.9,24.2]},{"n":"St. Vincent and the Grenadines","r":1,"lex":[57.6,61.3,64.2,67.3,68.9,70.9,71.7,71.0,71.8,72.9,73.8,74.2,74.2],"gdp":[3573.0,3432.0,3432.0,3113.0,3849.0,5414.0,7462.0,8822.0,10013.0,12330.0,13176.0,14524.0,15764.0],"pop":[84388,90927,95964,100387,104213,108506,111812,113047,113545,112450,109959,106960,103526],"tfr":[7.24,6.74,6.12,5.17,3.92,3.08,2.73,2.61,2.31,2.07,2.14,2.13,1.83],"u5":[128.9,100.9,74.8,74.8,52.9,32.2,23.8,22.2,22.2,21.4,19.8,16.8,14.3]},{"n":"Sudan","r":0,"lex":[47.1,48.2,49.1,50.5,52.6,50.4,55.9,58.2,60.1,63.1,65.6,67.6,67.6],"gdp":[2073.0,1967.0,1753.0,1868.0,1854.0,1879.0,2182.0,2612.0,3418.0,4104.0,4220.0,4159.0,3401.0],"pop":[8364489,9858030,11695771,14064798,17058905,19905872,22021481,24672143,27816745,31262444,35414399,40024431,46789231],"tfr":[6.67,6.84,6.99,6.87,6.59,6.28,6.07,5.86,5.6,5.4,5.14,4.9,4.54],"u5":[176.7,164.2,156.9,152.4,146.7,182.9,131.7,119.6,104.3,88.1,75.7,65.9,56.6]},{"n":"Suriname","r":1,"lex":[62.6,64.3,66.7,68.3,69.0,70.1,70.7,70.8,70.9,71.5,72.4,72.8,72.2],"gdp":[8772.0,9925.0,11203.0,14036.0,15785.0,17438.0,16146.0,15499.0,15731.0,18965.0,22772.0,23328.0,19091.0],"pop":[263918,320000,379442,391170,375377,386972,412493,429606,476643,519313,549923,581627,612317],"tfr":[6.59,6.32,5.53,4.63,3.79,3.71,3.23,2.9,3.05,2.71,2.69,2.57,2.31],"u5":[61.2,53.8,49.8,31.8,29.7,36.3,23.4,16.2,22.7,19.8,20.9,20.3,17.6]},{"n":"Sweden","r":3,"lex":[73.3,74.0,74.6,75.0,75.8,76.8,77.7,78.9,79.8,80.6,81.6,82.3,82.4],"gdp":[16477.0,19917.0,22728.0,24633.0,25201.0,32471.0,39408.0,39885.0,47555.0,53150.0,55528.0,58976.0,59572.0],"pop":[7484596,7733007,8042780,8192641,8310469,8350244,8558567,8826302,8872101,9029771,9378232,9799481,10353686],"tfr":[2.18,2.4,1.92,1.77,1.67,1.73,2.12,1.73,1.54,1.77,1.97,1.85,1.67],"u5":[19.6,16.3,13.4,10.3,8.4,7.6,7.0,4.8,4.1,3.6,3.1,2.9,3.0]},{"n":"Switzerland","r":3,"lex":[71.7,72.3,73.2,74.9,75.8,77.0,77.7,78.8,80.1,81.4,82.4,83.2,83.1],"gdp":[22438.0,26967.0,31864.0,32787.0,36296.0,45298.0,58150.0,58306.0,65912.0,69407.0,74290.0,76566.0,77325.0],"pop":[5327780,5856419,6180922,6338600,6319846,6470957,6713173,7040477,7184007,7431823,7825753,8283934,8640582],"tfr":[2.46,2.58,2.1,1.61,1.55,1.51,1.58,1.48,1.49,1.42,1.52,1.54,1.47],"u5":[26.5,22.6,18.4,13.8,10.4,9.0,8.2,6.4,5.6,5.1,4.6,4.3,4.5]},{"n":"Syria","r":2,"lex":[59.5,61.2,62.7,64.5,66.2,68.0,69.1,70.0,71.3,73.0,74.5,67.0,74.4],"gdp":[4611.0,5060.0,4533.0,6549.0,7023.0,7319.0,7187.0,8400.0,8116.0,8868.0,9547.0,5302.0,4633.0],"pop":[4673500,5435267,6380609,7554364,8957663,10625672,12579208,14616801,16637888,18814091,22482421,19424618,21049429],"tfr":[7.5,7.54,7.62,7.49,7.12,6.48,5.56,4.7,4.07,3.61,3.36,3.07,2.84],"u5":[170.0,134.9,104.5,80.0,60.1,45.5,36.7,29.2,23.0,19.7,18.9,41.6,22.4]},{"n":"Taiwan","r":2,"lex":[63.3,66.5,68.6,70.3,71.8,73.3,74.2,75.1,76.7,77.8,79.3,80.0,81.1],"gdp":[1956.0,2406.0,3069.0,3951.0,5487.0,7790.0,11972.0,16989.0,22163.0,28273.0,36619.0,45236.0,57996.0],"pop":[11046258,13124802,14815745,16365267,18086520,19571687,20594906,21534495,22332870,22824931,23224049,23529254,23663459],"tfr":[5.78,4.99,3.98,2.97,2.53,1.88,1.79,1.78,1.47,1.13,0.92,1.19,0.99],"u5":[88.0,48.9,27.2,19.7,15.3,10.6,8.9,9.0,8.6,7.0,5.4,4.9,4.5]},{"n":"Tajikistan","r":2,"lex":[54.2,57.4,60.5,63.2,65.3,66.2,66.5,64.4,68.1,69.6,71.7,72.7,71.9],"gdp":[5137.0,5807.0,6714.0,6779.0,6002.0,5434.0,4718.0,1580.0,1471.0,2036.0,2449.0,3041.0,3725.0],"pop":[2112131,2492998,2936779,3430425,3995256,4619003,5398768,5948584,6284735,6924720,7652141,8643840,9749310],"tfr":[6.24,6.71,6.91,6.69,6.21,5.94,5.46,4.66,3.49,3.4,3.46,3.46,3.21],"u5":[195.0,180.6,164.0,141.2,129.9,119.1,102.3,111.7,83.6,55.6,42.7,37.5,32.2]},{"n":"Tanzania","r":0,"lex":[47.5,48.8,50.7,52.7,54.8,56.0,55.0,53.0,54.3,57.9,62.4,66.0,67.2],"gdp":[931.0,1017.0,1141.0,1196.0,1176.0,1276.0,1587.0,1579.0,1793.0,2240.0,2655.0,3111.0,3450.0],"pop":[9901419,11470728,13492677,16138361,19189769,22501693,26110207,30383497,34260139,39182076,44758488,52020962,60972798],"tfr":[6.6,6.74,7.0,7.1,6.99,6.6,6.2,5.82,5.67,5.58,5.23,5.03,4.8],"u5":[241.6,230.7,215.0,195.6,178.1,177.5,165.6,155.9,129.7,93.9,71.9,58.1,48.7]},{"n":"Thailand","r":2,"lex":[59.4,60.7,62.6,64.3,66.4,70.8,71.9,70.6,71.0,72.5,75.1,76.6,77.8],"gdp":[1832.0,2104.0,2891.0,3206.0,4035.0,5450.0,9019.0,12262.0,11791.0,14542.0,16730.0,18812.0,19957.0],"pop":[26851747,31149337,35954408,40940005,45650022,50270753,54738329,59098232,63007815,66017420,68579447,70540795,71641484],"tfr":[6.28,6.24,5.45,4.36,3.29,2.45,2.07,1.89,1.73,1.64,1.56,1.45,1.26],"u5":[146.6,122.2,98.8,77.4,60.8,48.0,37.1,28.4,21.9,17.2,13.6,10.8,8.7]},{"n":"Timor-Leste","r":2,"lex":[41.2,43.4,46.1,43.7,48.8,54.1,57.4,59.9,63.6,66.6,68.5,68.9,69.3],"gdp":[838.0,1001.0,1155.0,1362.0,1680.0,2044.0,2459.0,3238.0,3863.0,3502.0,4049.0,4470.0,6598.0],"pop":[468118,507034,553069,598158,649871,696665,760345,868146,745088,948311,1084679,1205131,1326053],"tfr":[6.33,6.05,5.66,5.19,5.22,5.65,5.81,5.94,5.93,5.61,4.82,3.78,3.01],"u5":[327.4,283.8,239.8,242.3,236.0,222.0,175.2,138.8,107.7,80.9,61.5,50.2,42.4]},{"n":"Togo","r":0,"lex":[42.6,44.0,46.6,49.1,52.0,54.1,55.8,56.1,55.8,57.5,59.5,61.9,63.4],"gdp":[1291.0,1713.0,1943.0,1831.0,1843.0,1727.0,2026.0,1879.0,2006.0,1909.0,1989.0,2318.0,2490.0],"pop":[1673110,1853771,2244773,2574622,2920894,3441091,3998761,4410832,5140037,5844631,6732590,7663195,8669720],"tfr":[6.73,6.92,7.04,7.09,6.88,6.46,6.07,5.57,5.17,5.04,5.09,4.66,4.39],"u5":[261.2,246.3,225.9,202.1,179.3,160.3,147.5,136.3,119.9,103.1,89.0,75.8,64.4]},{"n":"Tonga","r":2,"lex":[61.3,62.8,64.0,65.1,66.5,69.1,70.6,71.1,71.2,71.6,71.7,71.9,71.6],"gdp":[1614.0,1603.0,1594.0,1666.0,1908.0,3890.0,4569.0,5549.0,5856.0,5881.0,5489.0,6195.0,6995.0],"pop":[66170,75924,84401,93017,97769,97984,99700,100225,102677,105671,107400,106095,105704],"tfr":[6.83,6.48,6.07,5.75,5.6,5.34,4.93,4.56,4.16,4.2,3.88,3.54,3.23],"u5":[93.8,68.6,48.9,36.7,29.4,25.6,22.1,18.9,16.9,14.7,13.2,12.4,11.4]},{"n":"Trinidad and Tobago","r":1,"lex":[63.6,64.6,65.1,66.3,67.7,68.4,69.0,69.1,69.6,71.3,73.1,73.8,72.8],"gdp":[10308.0,11103.0,12371.0,12696.0,16249.0,14887.0,13558.0,14879.0,20420.0,29968.0,35190.0,38952.0,30723.0],"pop":[844943,928425,991471,1053469,1121744,1187366,1252208,1295169,1319774,1352034,1386654,1429188,1481024],"tfr":[5.37,4.82,3.71,3.21,3.15,2.99,2.39,1.97,1.73,1.63,1.61,1.6,1.57],"u5":[58.2,44.2,42.1,33.5,31.9,15.2,15.1,22.0,23.9,15.4,14.7,19.3,16.6]},{"n":"Tunisia","r":0,"lex":[49.1,52.2,55.9,60.1,63.7,67.1,69.0,70.3,71.5,72.7,73.8,74.9,72.7],"gdp":[2431.0,2791.0,3219.0,4168.0,4866.0,6023.0,6843.0,7545.0,9264.0,10628.0,12458.0,12803.0,11956.0],"pop":[4267288,4561385,5131396,5839262,6606195,7409903,8324509,9161258,9764935,10255472,10765980,11402264,11974057],"tfr":[7.13,7.11,6.43,5.97,5.03,4.52,3.44,2.67,2.03,1.95,2.08,2.31,2.0],"u5":[215.7,157.2,180.0,116.0,95.3,70.8,55.3,42.8,29.9,22.0,18.4,17.2,16.6]},{"n":"Turkey","r":3,"lex":[53.6,56.7,59.8,61.9,63.1,66.6,68.1,69.3,72.2,74.6,77.3,76.4,76.2],"gdp":[3937.0,4429.0,5478.0,6699.0,6760.0,8830.0,11860.0,12995.0,14898.0,17775.0,19565.0,25746.0,28379.0],"pop":[28329898,32345220,36638465,41053126,45408815,50687115,56015628,61024503,65425961,69329557,73346769,80014226,86091692],"tfr":[6.36,6.19,5.78,5.09,4.45,3.78,3.11,2.84,2.49,2.2,2.08,2.16,1.77],"u5":[193.0,218.3,187.2,158.1,127.9,98.6,74.2,53.9,37.9,26.1,18.1,12.9,9.5]},{"n":"Turkmenistan","r":2,"lex":[56.7,59.8,61.8,62.6,63.6,64.7,66.0,64.6,66.5,67.1,69.4,69.5,69.1],"gdp":[6621.0,7847.0,9517.0,10020.0,9155.0,8388.0,7872.0,4524.0,5176.0,6242.0,8842.0,13058.0,15791.0],"pop":[1643457,1915916,2195616,2494570,2832203,3247534,3760562,4191203,4582677,5052257,5564356,6215770,6949912],"tfr":[6.55,6.74,6.4,6.0,5.3,4.97,4.29,3.49,2.9,2.71,2.85,3.03,2.79],"u5":[197.2,175.4,155.8,139.7,119.4,95.7,79.5,79.4,69.7,52.3,43.1,42.2,41.8]},{"n":"Tuvalu","r":2,"lex":[49.5,51.3,53.1,54.6,55.8,57.5,59.7,60.9,58.4,62.4,62.9,63.2,63.1],"gdp":[2052.0,2148.0,2245.0,3399.0,3331.0,2426.0,3037.0,3338.0,3771.0,3513.0,3506.0,4089.0,5154.0],"pop":[5598,5715,5663,6117,7366,8046,8798,9280,9544,9940,10614,10963,10399],"tfr":[5.15,4.73,4.08,3.58,3.73,3.97,3.75,3.96,3.84,3.55,3.44,3.31,3.31],"u5":[169.6,134.3,106.0,80.1,63.1,55.3,52.8,48.6,42.1,37.8,31.3,26.0,22.0]},{"n":"UAE","r":2,"lex":[52.4,56.1,59.5,62.9,65.1,68.5,70.4,71.9,72.7,74.6,76.5,78.5,79.5],"gdp":[3067.0,15352.0,77424.0,74397.0,86120.0,73827.0,74727.0,83836.0,88047.0,89814.0,68800.0,70235.0,65785.0],"pop":[131334,167103,286536,542856,1015700,1377911,1898220,2434662,3493575,4664790,6938363,8674633,9448524],"tfr":[6.61,6.54,6.52,6.35,5.95,5.13,4.51,3.28,2.73,2.23,1.57,1.42,1.29],"u5":[198.0,147.7,97.3,59.4,35.4,22.8,16.5,13.1,11.2,9.8,8.7,7.6,6.6]},{"n":"UK","r":3,"lex":[71.0,71.4,71.9,72.6,73.6,74.6,75.7,76.7,77.9,79.2,80.4,81.1,80.4],"gdp":[16107.0,17554.0,18740.0,19880.0,21238.0,26888.0,34497.0,36792.0,43164.0,47788.0,47014.0,49983.0,47145.0],"pop":[52538548,54359020,55663801,56220143,56282103,56606414,57367862,58154635,59057338,60596108,63006483,65382110,67351861],"tfr":[2.7,2.85,2.42,1.81,1.89,1.79,1.83,1.71,1.64,1.76,1.92,1.8,1.57],"u5":[26.6,23.4,21.0,18.0,14.1,11.4,9.3,7.2,6.5,6.0,5.2,4.5,4.2]},{"n":"USA","r":1,"lex":[69.9,70.3,70.8,72.6,73.8,74.7,75.5,75.9,76.8,77.6,78.7,78.8,77.1],"gdp":[20646.0,23560.0,25441.0,26614.0,29271.0,37216.0,45755.0,48326.0,55890.0,60060.0,59789.0,64359.0,67342.0],"pop":[180274555,195653774,207796339,219129301,229858655,241690443,253373387,268205795,281484131,295716664,311062790,326126497,339436159],"tfr":[3.72,2.98,2.52,1.82,1.86,1.85,2.07,1.97,2.03,2.04,1.92,1.83,1.62],"u5":[30.1,27.1,23.2,18.8,15.0,12.7,11.2,9.5,8.4,8.0,7.3,6.8,6.4]},{"n":"Uganda","r":0,"lex":[46.9,47.7,48.8,50.1,49.4,48.7,46.9,46.4,48.5,55.2,59.3,62.7,64.6],"gdp":[1302.0,1384.0,1487.0,1282.0,890.0,965.0,1125.0,1313.0,1502.0,1777.0,2245.0,2520.0,2678.0],"pop":[7640973,8849203,10321603,11725240,13275741,15023681,17569897,20665667,24000150,27963289,32390802,37531446,44457152],"tfr":[6.93,7.05,7.15,7.2,7.11,7.04,7.01,6.87,6.79,6.53,6.02,5.25,4.62],"u5":[222.9,205.4,192.0,201.8,219.8,197.5,183.1,165.4,146.1,107.1,76.3,55.7,43.7]},{"n":"Ukraine","r":3,"lex":[70.6,71.7,70.9,70.5,69.8,70.3,70.6,67.1,68.1,67.7,70.4,72.8,72.3],"gdp":[7529.0,9547.0,11646.0,14284.0,15712.0,18150.0,19355.0,9882.0,9779.0,15259.0,16812.0,15404.0,17093.0],"pop":[42824093,45386892,47261306,48865229,49955152,51108770,52054092,51665539,49556660,47585556,46456003,45784896,44680014],"tfr":[2.32,1.95,2.08,2.05,1.95,2.03,1.85,1.4,1.11,1.22,1.44,1.39,1.21],"u5":[53.6,44.2,25.7,24.4,22.3,20.0,16.2,18.5,15.4,12.8,11.7,9.5,7.0]},{"n":"Uruguay","r":1,"lex":[68.2,68.4,68.2,69.5,70.7,72.3,73.1,73.6,74.7,75.6,76.4,77.0,77.9],"gdp":[9325.0,8852.0,9288.0,9698.0,11548.0,11098.0,13975.0,16502.0,18557.0,18679.0,24880.0,28942.0,27788.0],"pop":[2529957,2681169,2790807,2872320,2951953,3017037,3104403,3189440,3266206,3285771,3318580,3368017,3398968],"tfr":[2.84,2.84,2.77,3.02,2.59,2.47,2.48,2.4,2.2,2.1,2.01,2.04,1.5],"u5":[63.5,57.8,54.0,55.2,39.6,28.5,22.9,20.5,17.0,14.4,10.7,8.9,5.4]},{"n":"Uzbekistan","r":2,"lex":[61.2,64.2,66.0,66.4,66.9,67.3,68.3,67.0,68.3,69.0,70.1,71.1,71.2],"gdp":[5291.0,6127.0,7206.0,7217.0,6424.0,5860.0,5246.0,3535.0,3717.0,4321.0,5761.0,7530.0,8727.0],"pop":[8209109,9921681,11762638,13598521,15619936,17875339,20464956,22917589,24787054,26356975,28385506,30749346,33586372],"tfr":[6.64,6.8,6.31,5.92,5.04,4.69,4.12,3.57,2.7,2.44,2.44,2.58,3.06],"u5":[87.0,78.0,69.0,67.1,117.8,84.3,70.6,69.5,60.7,43.4,28.7,19.3,13.9]},{"n":"Vanuatu","r":2,"lex":[56.0,57.7,59.4,61.2,63.2,65.3,66.5,66.7,67.8,69.0,69.4,69.4,69.8],"gdp":[1820.0,1905.0,1992.0,2450.0,2272.0,2983.0,3186.0,3281.0,3400.0,3116.0,3360.0,3358.0,3260.0],"pop":[64431,74358,86266,100269,115660,130356,148063,167137,186281,210760,238248,266101,298858],"tfr":[6.89,6.55,6.35,5.98,5.69,5.43,5.17,4.85,4.54,4.13,4.13,3.95,3.74],"u5":[152.1,130.7,107.3,87.2,67.5,47.3,35.3,30.2,28.5,28.2,29.1,28.2,25.2]},{"n":"Venezuela","r":1,"lex":[64.3,65.6,65.9,67.0,69.1,70.9,71.7,72.2,73.6,74.3,74.6,73.8,71.8],"gdp":[11699.0,12859.0,12958.0,13038.0,12230.0,11155.0,11518.0,12915.0,12454.0,14035.0,16695.0,16971.0,5729.0],"pop":[8160090,9697790,11387790,13215892,15258218,17461434,19827010,22193821,24526708,26785804,28813101,30573972,28444077],"tfr":[6.44,6.03,5.32,4.69,4.2,3.79,3.45,3.08,2.79,2.63,2.4,2.25,2.12],"u5":[79.6,69.8,62.8,53.6,44.1,36.2,29.6,26.2,21.6,18.5,17.1,19.1,24.2]},{"n":"Vietnam","r":2,"lex":[57.0,55.8,55.0,61.4,65.4,67.8,69.2,70.9,72.7,73.5,74.2,75.1,75.9],"gdp":[1493.0,1586.0,1287.0,1213.0,1331.0,1920.0,2383.0,3230.0,4250.0,5705.0,7275.0,9248.0,11851.0],"pop":[32531933,37129656,41475230,46482903,52490101,59060622,65504552,72049940,77154011,81088313,87455152,92823254,98079191],"tfr":[6.29,6.2,6.02,5.62,4.8,4.21,3.6,2.7,2.03,1.89,1.91,2.1,1.96],"u5":[92.7,86.0,82.7,77.2,69.3,62.0,51.6,39.1,29.8,24.9,22.9,21.8,20.9]},{"n":"Yemen","r":2,"lex":[44.9,44.3,46.7,51.5,54.5,57.5,59.7,62.2,65.0,67.3,69.2,69.6,67.9],"gdp":[1462.0,1388.0,1575.0,2098.0,2474.0,2314.0,2333.0,2636.0,2926.0,3262.0,3603.0,2197.0,1661.0],"pop":[5532301,6195593,7065279,8133598,9543358,11453825,13887862,16740058,19624141,22790085,26754387,31159379,36134863],"tfr":[7.81,8.02,8.23,8.37,8.71,8.86,8.61,7.53,6.32,5.56,4.81,4.62,4.6],"u5":[429.7,390.2,330.8,272.5,209.1,154.6,126.4,111.9,95.0,73.0,58.8,60.7,59.7]},{"n":"Zambia","r":0,"lex":[42.6,43.6,46.5,49.7,51.9,52.0,48.8,43.9,43.1,48.5,55.4,58.6,59.2],"gdp":[2014.0,2353.0,2369.0,2300.0,1965.0,2014.0,2197.0,1990.0,2173.0,2569.0,3267.0,3577.0,3392.0],"pop":[3153729,3692086,4321718,4990086,5802833,6780953,7786169,8785763,10017631,11718819,13965594,16399089,19059395],"tfr":[6.96,7.14,7.22,7.42,7.14,6.93,6.57,6.23,5.92,5.7,5.36,4.78,4.32],"u5":[204.5,190.2,181.4,156.3,156.4,167.1,181.5,174.1,155.9,106.2,79.0,67.7,61.1]},{"n":"Zimbabwe","r":0,"lex":[54.6,55.9,57.3,59.3,61.8,65.3,64.8,54.7,46.7,47.7,56.7,62.1,63.5],"gdp":[2256.0,2434.0,3186.0,3515.0,3248.0,3409.0,3652.0,3661.0,3888.0,2590.0,2563.0,3367.0,2987.0],"pop":[3809389,4458462,5215918,6098658,7041303,8686813,10137281,10974599,11892055,12483432,13356548,14399013,15526888],"tfr":[7.19,7.25,6.98,6.83,6.52,5.87,4.88,4.15,4.01,3.69,4.04,3.91,3.75],"u5":[150.9,130.1,116.0,114.1,109.5,82.5,78.9,97.0,95.5,93.1,86.4,61.3,53.4]}],"semantics":[{"field":"gdp","label":"GDP per person (PPP)","role":"measure","unit":"USD (2021 int-$)","grain":"country-year","additivity":"non-additive (ratio)","expr":"gdp_per_person","sensitivity":"public (CC-BY 4.0)","source":"Gapminder Fast Track \u00b7 gm-gdp (open-numbers)","meaning":"Inflation-adjusted GDP per person in constant 2021 international dollars (PPP).","caveat":"Spans 2+ orders of magnitude; logarithmic X scale reveals multiplicative growth cleanly."},{"field":"lex","label":"Life expectancy at birth","role":"measure","unit":"years","grain":"country-year","additivity":"non-additive (pop-weighted mean)","expr":"life_expectancy","sensitivity":"public (CC-BY 4.0)","source":"Gapminder Fast Track \u00b7 gm-lex (open-numbers)","meaning":"Average years a newborn would live if current age-specific mortality rates held steady.","caveat":"Sharp single-decade dips reflect wars, famines, HIV/AIDS or pandemic shocks."},{"field":"pop","label":"Population","role":"measure","unit":"people","grain":"country-year","additivity":"additive","expr":"sum(population)","sensitivity":"public (CC-BY 4.0)","source":"Gapminder Fast Track \u00b7 gm-pop (open-numbers)","meaning":"Total country population; used for bubble area and population-weighted global shares.","caveat":"Area (not radius) is proportional to population so visual weight stays honest."},{"field":"tfr","label":"Babies per woman (fertility)","role":"measure","unit":"babies","grain":"country-year","additivity":"non-additive (pop-weighted)","expr":"babies_per_woman","sensitivity":"public (CC-BY 4.0)","source":"Gapminder Fast Track \u00b7 gm-tfr (open-numbers)","meaning":"Total fertility rate: average births per woman over her lifetime.","caveat":"Global convergence toward ~2.1 replacement level is one of the steepest shifts since 1960."},{"field":"u5","label":"Child deaths per 1,000 born","role":"measure","unit":"per 1,000","grain":"country-year","additivity":"non-additive (rate)","expr":"child_deaths_per_1000","sensitivity":"public (CC-BY 4.0)","source":"Gapminder Fast Track \u00b7 gm-u5mr (open-numbers)","meaning":"Deaths before age 5 per 1,000 live births (under-5 mortality rate).","caveat":"Lower is better; crossing <=25 per 1,000 marks modern child-survival transition."},{"field":"region","label":"World region (Gapminder 4)","role":"dim","unit":"","grain":"country","additivity":"categorical","expr":"dim_country.world_4region","sensitivity":"public (CC-BY 4.0)","source":"Gapminder Fast Track \u00b7 gm-countries","meaning":"Gapminder four-region partition: Africa, Americas, Asia, Europe.","caveat":"Paired with distinct outer ring patterns and direct labels so color never carries identity alone."},{"field":"year","label":"Year (1960-2020)","role":"time","unit":"year","grain":"5-year slice","additivity":"ordinal","expr":"year","sensitivity":"public (CC-BY 4.0)","source":"semantic-layer/ux/suite/data/world.csv","meaning":"13 five-year slices from 1960 to 2020, smoothly interpolated during playback.","caveat":"All KPI and Table values reflect the active year slice."}],"options":[{"option_id":"v03_trails","label":"NYT connected motion trails","what_it_changes":"Draws chronologically annotated 1960-2020 trails with arrowheads for pinned countries","default":"1","idea_id":"IDEA-07","credit":"Hannah Fairfield (The New York Times, 2012)","kind":"toggle"},{"option_id":"v03_income_mountain","label":"Gapminder income mountain","what_it_changes":"Docks population-weighted KDE ridges beneath X-axis and beside Y-axis","default":"1","idea_id":"IDEA-08","credit":"Hans, Ola & Anna Rosling (Gapminder Foundation)","kind":"toggle"},{"option_id":"v03_log_x","label":"Logarithmic X scale","what_it_changes":"Switches horizontal axis between logarithmic (Gapminder default) and linear scale","default":"1","idea_id":"IDEA-09","credit":"Our World in Data (Max Roser et al.)","kind":"toggle"},{"option_id":"v03_small_multiples","label":"Regional small multiples","what_it_changes":"Splits main bubble canvas into 4 synchronized regional facets with shared world-median line","default":"0","idea_id":"IDEA-10","credit":"Alan Smith (Financial Times) & Edward Tufte","kind":"toggle"},{"option_id":"v03_centroids","label":"Population-weighted centroids & IQR","what_it_changes":"Overlays regional weighted centroids and 25th-75th percentile spread ellipses","default":"0","idea_id":"IDEA-11","credit":"Gapminder / World Bank Development Indicators","kind":"toggle"},{"option_id":"v03_milestones","label":"Milestone crossing gates","what_it_changes":"Shows threshold reference lines and live % of world population past each milestone","default":"1","idea_id":"IDEA-12","credit":"LocalThunk (Balatro) & DERPYBase world.js","kind":"toggle"},{"option_id":"v03_direct_labels","label":"Direct country labels & shapes","what_it_changes":"Renders collision-avoided direct labels plus distinct region marker rings (non-color redundancy)","default":"1","idea_id":"IDEA-10","credit":"Alan Smith (Financial Times) & Edward Tufte","kind":"toggle"},{"option_id":"v03_ux_look","label":"UX Look (Rail vs HUD Radial)","what_it_changes":"Switches between Look A (Studio Rail drawers) and Look B (HUD inline chips + radial menu)","default":"rail","idea_id":"IDEA-20","credit":"Wube Software & 11 bit studios","kind":"look"},{"option_id":"v03_sound","label":"Milestone crossing chimes","what_it_changes":"Soft pentatonic chord when a region or pinned country crosses a milestone (muted by default)","default":"0","idea_id":"IDEA-12","credit":"LocalThunk (Balatro) & DERPYBase world.js","kind":"sound"}]};
+
+(function(){
+  'use strict';
+  const esc = GeminiUX.esc;
+  const getCss = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || '#2563eb';
+  const REG_VARS = ['--c1','--c3','--c0','--c2']; // Africa, Americas, Asia, Europe
+  const REG_PATTERNS = ['solid','dashed','double','dotted'];
+
+  const METRICS = {
+    gdp: { lbl:'GDP per person ($)', short:'GDP/person', min:400, max:120000, logOk:true, fmt:v=>'$'+Math.round(v).toLocaleString(), ms:{val:15000, op:'>=', lbl:'Income >= $15k'} },
+    lex: { lbl:'Life expectancy (yrs)', short:'Life exp.', min:25, max:88, logOk:false, fmt:v=>v.toFixed(1)+' yrs', ms:{val:70, op:'>=', lbl:'Life exp >= 70y'} },
+    tfr: { lbl:'Babies per woman', short:'Fertility', min:0.8, max:8.5, logOk:false, fmt:v=>v.toFixed(2), ms:{val:2.5, op:'<=', lbl:'Fertility <= 2.5'} },
+    u5:  { lbl:'Child deaths / 1,000', short:'Child mort.', min:1, max:420, logOk:false, fmt:v=>v.toFixed(1)+'/1k', ms:{val:25, op:'<=', lbl:'Child mort <= 25/1k'} },
+    pop: { lbl:'Population', short:'Population', min:1e4, max:1.5e9, logOk:true, fmt:v=>v>=1e9?(v/1e9).toFixed(2)+'B':v>=1e6?(v/1e6).toFixed(1)+'M':Math.round(v/1e3)+'k', ms:{val:5e7, op:'>=', lbl:'Pop >= 50M'} }
+  };
+  const METRIC_KEYS = ['gdp','lex','tfr','u5','pop'];
+
+  const st = {
+    xKey: 'gdp',
+    yKey: 'lex',
+    sizeKey: 'pop',
+    year: 2020,
+    playing: false,
+    hiddenRegs: new Set(),
+    pinned: new Set(['China', 'India', 'USA', 'South Korea', 'Rwanda']),
+    activeStory: 's1',
+    hoverCountry: null,
+    lastCrossCount: 0,
+  };
+
+  const STORIES = [
+    { id:'s1', title:'1. 1960–2020 Great Convergence', desc:'Full 60-year sweep with NYT trails for China, India, South Korea, USA & Rwanda plus Income Mountain.', apply(){ st.xKey='gdp'; st.yKey='lex'; st.sizeKey='pop'; st.pinned=new Set(['China','India','USA','South Korea','Rwanda']); st.hiddenRegs.clear(); shell.setOpt('v03_trails',true); shell.setOpt('v03_income_mountain',true); shell.setOpt('v03_small_multiples',false); shell.setOpt('v03_log_x',true); st.year=2020; st.playing=false; } },
+    { id:'s2', title:'2. 1960 Two-World Divide (Play Forward)', desc:'Starts in 1960 when two distinct global peaks existed, then plays forward to watch the Income Mountain merge.', apply(){ st.xKey='gdp'; st.yKey='lex'; st.sizeKey='pop'; st.pinned=new Set(['China','South Korea','Brazil','Nigeria']); st.hiddenRegs.clear(); shell.setOpt('v03_income_mountain',true); shell.setOpt('v03_small_multiples',false); st.year=1960; st.playing=!shell.state.calm; syncPlayBtn(); } },
+    { id:'s3', title:'3. Child Survival vs Fertility Transition', desc:'Swaps axes (OWID mode) to Fertility vs Child Mortality — shows the dramatic drop across Asia, Americas & Africa.', apply(){ st.xKey='tfr'; st.yKey='u5'; st.sizeKey='pop'; st.pinned=new Set(['Bangladesh','Ethiopia','Mexico','South Korea']); st.hiddenRegs.clear(); shell.setOpt('v03_log_x',false); shell.setOpt('v03_milestones',true); shell.setOpt('v03_small_multiples',false); st.year=2020; st.playing=false; } },
+    { id:'s4', title:'4. Regional Small Multiples + Centroids', desc:'Splits into 4 synchronized regional facets with population-weighted centroids and world-median ghost reference.', apply(){ st.xKey='gdp'; st.yKey='lex'; st.sizeKey='pop'; st.hiddenRegs.clear(); shell.setOpt('v03_small_multiples',true); shell.setOpt('v03_centroids',true); shell.setOpt('v03_log_x',true); st.year=2020; st.playing=false; } }
+  ];
+
+  // Smooth linear interpolation across 5-year Gapminder slices
+  function valAt(c, key, yr){
+    const arr = c[key];
+    const ys = DATA.years;
+    if (yr <= ys[0]) return arr[0];
+    if (yr >= ys[ys.length - 1]) return arr[ys.length - 1];
+    const idx = Math.floor((yr - ys[0]) / 5);
+    const i0 = Math.max(0, Math.min(ys.length - 2, idx));
+    const i1 = i0 + 1;
+    const v0 = arr[i0], v1 = arr[i1];
+    if (v0 == null) return v1;
+    if (v1 == null) return v0;
+    const t = (yr - ys[i0]) / (ys[i1] - ys[i0]);
+    return v0 + (v1 - v0) * t;
+  }
+
+  function regColor(ri){ return getCss(REG_VARS[ri % REG_VARS.length]); }
+
+  const defaultOpts = {};
+  DATA.options.forEach(o => { if (o.kind === 'toggle') defaultOpts[o.option_id] = o.default === '1'; });
+
+  const shell = GeminiUX.createShell({
+    defaultOpts,
+    optionsMeta: DATA.options,
+    semantics: DATA.semantics,
+    provenanceTitle: 'Real Public Data · Gapminder Fast Track (CC-BY 4.0)',
+    provenanceHtml: `<p><b>Real Data (CC-BY 4.0):</b> 195 countries × 13 five-year slices (1960–2020, 2,534 rows) from <code>semantic-layer/ux/suite/data/world.csv</code>.</p>
+      <p><b>Licence & Attribution:</b> Based on free material from GAPMINDER.ORG, CC-BY LICENSE (Fast Track dataset, <code>open-numbers/ddf--gapminder--fasttrack</code>: <code>gm-countries</code>, <code>gm-lex</code>, <code>gm-gdp</code>, <code>gm-pop</code>, <code>gm-tfr</code>, <code>gm-u5mr</code>).</p>`,
+    bindableShelves: [
+      { id:'x', label:'X Axis', roles:['measure'] },
+      { id:'y', label:'Y Axis', roles:['measure'] },
+      { id:'size', label:'Bubble Size', roles:['measure'] }
+    ],
+    onBindShelf(shelfId, field){
+      if (!METRICS[field]) return;
+      if (shelfId === 'x') { st.xKey = field; shell.setOpt('v03_log_x', METRICS[field].logOk); }
+      else if (shelfId === 'y') st.yKey = field;
+      else if (shelfId === 'size') st.sizeKey = field;
+      refreshAll();
+    },
+    renderShelves(box){
+      const semBy = Object.fromEntries(DATA.semantics.map(s=>[s.field,s]));
+      box.innerHTML = `
+        <div class="shelf"><div class="shelf-head"><span class="shelf-lbl">X Axis Indicator (OWID)</span><button type="button" class="btn ghost" style="min-height:22px;padding:1px 6px;font-size:11px;" id="inspX">Info</button></div>
+          <select id="selX">${METRIC_KEYS.map(k=>`<option value="${k}" ${st.xKey===k?'selected':''}>${esc(METRICS[k].lbl)}</option>`).join('')}</select></div>
+        <div class="shelf"><div class="shelf-head"><span class="shelf-lbl">Y Axis Indicator</span><button type="button" class="btn ghost" style="min-height:22px;padding:1px 6px;font-size:11px;" id="inspY">Info</button></div>
+          <select id="selY">${METRIC_KEYS.map(k=>`<option value="${k}" ${st.yKey===k?'selected':''}>${esc(METRICS[k].lbl)}</option>`).join('')}</select></div>
+        <div class="shelf"><div class="shelf-head"><span class="shelf-lbl">Bubble Area (Size)</span></div>
+          <select id="selSize">${METRIC_KEYS.map(k=>`<option value="${k}" ${st.sizeKey===k?'selected':''}>${esc(METRICS[k].lbl)}</option>`).join('')}</select></div>
+        <div class="shelf"><div class="shelf-head"><span class="shelf-lbl">Pin Country Trail (NYT Connected)</span></div>
+          <input type="search" id="countrySearch" placeholder="Search & pin country..." style="width:100%;padding:6px 8px;border:1px solid var(--line-strong);border-radius:6px;background:var(--bg-elev);color:var(--ink);font:inherit;">
+          <div id="countryHits" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;max-height:110px;overflow:auto;"></div>
+        </div>`;
+      box.querySelector('#selX').addEventListener('change', e => { st.xKey = e.target.value; shell.setOpt('v03_log_x', METRICS[st.xKey].logOk); refreshAll(); });
+      box.querySelector('#selY').addEventListener('change', e => { st.yKey = e.target.value; refreshAll(); });
+      box.querySelector('#selSize').addEventListener('change', e => { st.sizeKey = e.target.value; refreshAll(); });
+      box.querySelector('#inspX').addEventListener('click', () => { if (semBy[st.xKey]) shell.showSemanticModal(semBy[st.xKey]); });
+      box.querySelector('#inspY').addEventListener('click', () => { if (semBy[st.yKey]) shell.showSemanticModal(semBy[st.yKey]); });
+      const hits = box.querySelector('#countryHits');
+      const drawHits = q => {
+        hits.innerHTML = '';
+        const ql = (q||'').toLowerCase();
+        const list = ql ? DATA.countries.filter(c=>c.n.toLowerCase().includes(ql)).slice(0, 14)
+                        : DATA.countries.filter(c=>['China','India','USA','South Korea','Rwanda','Brazil','Nigeria','Japan','Sweden','Bangladesh'].includes(c.n));
+        list.forEach(c => {
+          const b = document.createElement('button');
+          b.type='button'; b.className='btn'+(st.pinned.has(c.n)?' active':'');
+          b.style.minHeight='24px'; b.style.padding='2px 7px'; b.style.fontSize='11px';
+          b.textContent = (st.pinned.has(c.n)?'★ ':'') + c.n;
+          b.addEventListener('click', () => { if (st.pinned.has(c.n)) st.pinned.delete(c.n); else st.pinned.add(c.n); drawHits(q); refreshAll(); });
+          hits.appendChild(b);
+        });
+      };
+      box.querySelector('#countrySearch').addEventListener('input', e => drawHits(e.target.value));
+      drawHits('');
+    },
+    renderStories(box){
+      box.innerHTML = '';
+      STORIES.forEach(s => {
+        const b = document.createElement('button');
+        b.type='button'; b.className='story-card'+(st.activeStory===s.id?' active':'');
+        b.innerHTML=`<b>${esc(s.title)}</b><span>${esc(s.desc)}</span>`;
+        b.addEventListener('click', () => { st.activeStory=s.id; s.apply(); shell.renderDrawer(); refreshAll(); });
+        box.appendChild(b);
+      });
+    },
+    getTableData(){
+      const yr = Math.round(st.year);
+      const rows = DATA.countries.filter(c => !st.hiddenRegs.has(c.r)).map(c => ({
+        country: c.n, region: DATA.regions[c.r],
+        gdp: valAt(c,'gdp',yr), lex: valAt(c,'lex',yr), pop: valAt(c,'pop',yr),
+        tfr: valAt(c,'tfr',yr), u5: valAt(c,'u5',yr)
+      })).filter(r => r.gdp != null || r.lex != null);
+      return {
+        title: `Gapminder World Indicators · Year ${yr} (${rows.length} countries)`,
+        columns: [
+          { key:'country', label:'Country' },
+          { key:'region', label:'Region' },
+          { key:'gdp', label:'GDP/person', fmt:v=>v==null?'—':'$'+Math.round(v).toLocaleString() },
+          { key:'lex', label:'Life Exp.', fmt:v=>v==null?'—':v.toFixed(1)+' y' },
+          { key:'pop', label:'Population', fmt:v=>v==null?'—':METRICS.pop.fmt(v) },
+          { key:'tfr', label:'Fertility', fmt:v=>v==null?'—':v.toFixed(2) },
+          { key:'u5', label:'Child Mort.', fmt:v=>v==null?'—':v.toFixed(1)+'/1k' },
+        ],
+        rows
+      };
+    },
+    onOptChange(){ syncQuickBtns(); drawWorld(); },
+    onTheme(){ drawWorld(); },
+    onCalm(c){ if (c) { st.playing = false; syncPlayBtn(); } drawWorld(); },
+    onResize(){ resizeCanvas(); drawWorld(); },
+    onTogglePlay(){ st.playing = !st.playing; if (st.playing && st.year >= 2020) st.year = 1960; syncPlayBtn(); },
+    onReset(){
+      st.xKey='gdp'; st.yKey='lex'; st.sizeKey='pop'; st.year=2020; st.playing=false;
+      st.hiddenRegs.clear(); st.pinned=new Set(['China','India','USA','South Korea','Rwanda']);
+      DATA.options.forEach(o=>{ if(o.kind==='toggle') shell.state.opts[o.option_id]=o.default==='1'; });
+      syncPlayBtn(); syncQuickBtns(); shell.renderDrawer(); refreshAll();
+    },
+    onOpenDefaultRadial(){
+      const btn = document.querySelector('[data-hud-shelf="x"]');
+      if (btn) openShelfRadial(btn, 'x');
+    }
+  });
+
+  function openShelfRadial(anchor, shelf){
+    const cur = shelf === 'x' ? st.xKey : shelf === 'y' ? st.yKey : st.sizeKey;
+    const next = METRIC_KEYS[(METRIC_KEYS.indexOf(cur)+1)%METRIC_KEYS.length];
+    const semBy = Object.fromEntries(DATA.semantics.map(s=>[s.field,s]));
+    shell.openRadial(anchor, shelf.toUpperCase()+' Axis', METRICS[cur].short, [
+      { label:'Next: '+METRICS[next].short, run(){ if(shelf==='x'){st.xKey=next; shell.setOpt('v03_log_x',METRICS[next].logOk);} else if(shelf==='y') st.yKey=next; else st.sizeKey=next; refreshAll(); } },
+      { label:'GDP / Person', run(){ if(shelf==='x'){st.xKey='gdp'; shell.setOpt('v03_log_x',true);} else if(shelf==='y') st.yKey='gdp'; else st.sizeKey='gdp'; refreshAll(); } },
+      { label:'Life Expectancy', run(){ if(shelf==='x'){st.xKey='lex'; shell.setOpt('v03_log_x',false);} else if(shelf==='y') st.yKey='lex'; else st.sizeKey='lex'; refreshAll(); } },
+      { label:'Child Mortality', run(){ if(shelf==='x'){st.xKey='u5'; shell.setOpt('v03_log_x',false);} else if(shelf==='y') st.yKey='u5'; else st.sizeKey='u5'; refreshAll(); } },
+      { label:'Toggle Log X', run(){ shell.setOpt('v03_log_x', !shell.state.opts.v03_log_x); } },
+      { label:'Inspect Source', run(){ if(semBy[cur]) shell.showSemanticModal(semBy[cur]); } },
+    ]);
+  }
+  document.querySelectorAll('[data-hud-shelf]').forEach(btn => btn.addEventListener('click', () => openShelfRadial(btn, btn.dataset.hudShelf)));
+  document.getElementById('hudOptBtn').addEventListener('click', () => shell.openModal('Outside-Idea Options', box => { box.id='hudPopBody'; box.dataset.mode='options'; shell.fillOptionsList(box); }));
+  document.getElementById('hudStoryBtn').addEventListener('click', () => shell.openModal('Guided Story Chapters', box => {
+    box.style.display='flex'; box.style.flexDirection='column'; box.style.gap='8px';
+    STORIES.forEach(s => {
+      const b = document.createElement('button');
+      b.type='button'; b.className='story-card'+(st.activeStory===s.id?' active':'');
+      b.innerHTML=`<b>${esc(s.title)}</b><span>${esc(s.desc)}</span>`;
+      b.addEventListener('click', () => { st.activeStory=s.id; s.apply(); shell.closeModal(); refreshAll(); });
+      box.appendChild(b);
+    });
+  }));
+
+  const canvas = document.getElementById('worldCanvas');
+  const ctx = canvas.getContext('2d');
+  let hitBubbles = [];
+
+  function resizeCanvas(){
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const r = canvas.parentElement.getBoundingClientRect();
+    const w = Math.max(240, Math.floor(r.width));
+    const h = Math.max(200, Math.floor(r.height));
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function syncPlayBtn(){
+    const b = document.getElementById('btnPlay');
+    b.textContent = st.playing ? 'Pause' : 'Play';
+    b.classList.toggle('primary', !st.playing);
+  }
+  function syncQuickBtns(){
+    document.getElementById('btnLogQuick').classList.toggle('active', !!shell.state.opts.v03_log_x);
+    document.getElementById('btnSmQuick').classList.toggle('active', !!shell.state.opts.v03_small_multiples);
+  }
+  document.getElementById('btnPlay').addEventListener('click', () => {
+    st.playing = !st.playing;
+    if (st.playing && st.year >= 2020) st.year = 1960;
+    syncPlayBtn();
+  });
+  document.getElementById('yearSlider').addEventListener('input', e => {
+    st.year = +e.target.value; st.playing = false; syncPlayBtn(); refreshAll();
+  });
+  document.getElementById('btnLogQuick').addEventListener('click', () => shell.setOpt('v03_log_x', !shell.state.opts.v03_log_x));
+  document.getElementById('btnSmQuick').addEventListener('click', () => shell.setOpt('v03_small_multiples', !shell.state.opts.v03_small_multiples));
+
+  function renderRegLegend(){
+    const bar = document.getElementById('regLegend');
+    bar.innerHTML = '';
+    DATA.regions.forEach((rn, ri) => {
+      const btn = document.createElement('button');
+      btn.type='button'; btn.className='reg-pill'+(st.hiddenRegs.has(ri)?' off':'');
+      btn.innerHTML = `<span style="width:10px;height:10px;border-radius:50%;background:${regColor(ri)};display:inline-block;"></span>${esc(rn)}`;
+      btn.addEventListener('click', () => { if (st.hiddenRegs.has(ri)) st.hiddenRegs.delete(ri); else st.hiddenRegs.add(ri); refreshAll(); });
+      bar.appendChild(btn);
+    });
+    const pinWrap = document.createElement('div');
+    pinWrap.className = 'pin-bar';
+    if (st.pinned.size){
+      pinWrap.innerHTML = `<span style="font-size:11px;color:var(--ink-muted);font-weight:600;">Trails:</span>`;
+      Array.from(st.pinned).slice(0, 6).forEach(name => {
+        const t = document.createElement('button');
+        t.type='button'; t.className='pin-tag'; t.textContent = name + ' ×';
+        t.addEventListener('click', () => { st.pinned.delete(name); refreshAll(); });
+        pinWrap.appendChild(t);
+      });
+    }
+    bar.appendChild(pinWrap);
+    document.getElementById('hudXVal').textContent = METRICS[st.xKey].short;
+    document.getElementById('hudYVal').textContent = METRICS[st.yKey].short;
+    document.getElementById('hudSizeVal').textContent = METRICS[st.sizeKey].short;
+  }
+
+  function renderKPIs(){
+    const yr = st.year;
+    let totPop = 0, wY = 0, wX = 0, pastPop = 0, pastCnt = 0, activeCnt = 0;
+    const ym = METRICS[st.yKey], xm = METRICS[st.xKey];
+    const ms = ym.ms;
+    DATA.countries.forEach(c => {
+      if (st.hiddenRegs.has(c.r)) return;
+      const vx = valAt(c, st.xKey, yr), vy = valAt(c, st.yKey, yr), vp = valAt(c, 'pop', yr) || 0;
+      if (vx == null || vy == null) return;
+      activeCnt++; totPop += vp; wX += vx * vp; wY += vy * vp;
+      const ok = ms.op === '>=' ? vy >= ms.val : vy <= ms.val;
+      if (ok) { pastPop += vp; pastCnt++; }
+    });
+    if (st.playing && pastCnt > st.lastCrossCount && st.lastCrossCount > 0) GeminiUX.Sound.chime(pastCnt % 6, 0.015, 0.12);
+    st.lastCrossCount = pastCnt;
+    const share = totPop ? (pastPop / totPop * 100) : 0;
+    document.getElementById('kpiStrip').innerHTML = `
+      <div class="kpi"><span class="k-lbl">Year</span><span class="k-val">${Math.round(yr)}</span><span class="k-sub">${activeCnt} countries shown</span></div>
+      <div class="kpi"><span class="k-lbl">World Pop-Weighted ${esc(xm.short)}</span><span class="k-val">${xm.fmt(totPop?wX/totPop:0)}</span><span class="k-sub">${shell.state.opts.v03_log_x?'Log scale':'Linear scale'}</span></div>
+      <div class="kpi"><span class="k-lbl">World Pop-Weighted ${esc(ym.short)}</span><span class="k-val">${ym.fmt(totPop?wY/totPop:0)}</span><span class="k-sub">Population weighted</span></div>
+      <div class="kpi ok"><span class="k-lbl">Milestone · ${esc(ms.lbl)}</span><span class="k-val">${share.toFixed(1)}% of people</span><span class="k-sub">${pastCnt} of ${activeCnt} countries</span></div>
+      <div class="kpi"><span class="k-lbl">Total Population</span><span class="k-val">${METRICS.pop.fmt(totPop)}</span><span class="k-sub">${st.pinned.size} pinned trails</span></div>`;
+  }
+
+  function mapX(v, x0, x1, logX, xm){
+    if (logX){
+      const lo = Math.log10(Math.max(10, xm.min)), hi = Math.log10(xm.max);
+      const t = (Math.log10(Math.max(10, v)) - lo) / (hi - lo);
+      return x0 + Math.max(0, Math.min(1, t)) * (x1 - x0);
+    }
+    return x0 + Math.max(0, Math.min(1, (v - xm.min) / (xm.max - xm.min))) * (x1 - x0);
+  }
+  function mapY(v, y0, y1, ym){
+    return y1 - Math.max(0, Math.min(1, (v - ym.min) / (ym.max - ym.min))) * (y1 - y0);
+  }
+
+  function drawPanel(bounds, regionFilter, showMargins){
+    const { left, top, right, bottom, title } = bounds;
+    const xm = METRICS[st.xKey], ym = METRICS[st.yKey];
+    const logX = !!shell.state.opts.v03_log_x && xm.logOk;
+    const ink = getCss('--ink'), ink2 = getCss('--ink-muted'), line = getCss('--line'), bgSoft = getCss('--bg-soft');
+
+    // Reserve space for Income Mountain ridges if enabled & single-panel
+    const mBot = showMargins && shell.state.opts.v03_income_mountain ? 48 : 0;
+    const mRight = showMargins && shell.state.opts.v03_income_mountain ? 44 : 0;
+    const x0 = left, x1 = right - mRight, y0 = top, y1 = bottom - mBot;
+
+    // Gridlines
+    ctx.strokeStyle = line; ctx.lineWidth = 1;
+    const xTicks = logX ? (st.xKey === 'gdp' ? [500, 2000, 8000, 32000, 100000] : [1e5, 1e6, 1e7, 1e8, 1e9])
+                        : [0, 0.25, 0.5, 0.75, 1].map(t => xm.min + t * (xm.max - xm.min));
+    ctx.font = '600 10.5px Inter, system-ui, sans-serif';
+    ctx.fillStyle = ink2;
+    xTicks.forEach(tv => {
+      const px = mapX(tv, x0, x1, logX, xm);
+      ctx.beginPath(); ctx.moveTo(px, y0); ctx.lineTo(px, y1); ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillText(xm.fmt(tv), px, bottom - (mBot ? 4 : -14));
+    });
+    const yTicks = [0, 0.25, 0.5, 0.75, 1].map(t => ym.min + t * (ym.max - ym.min));
+    yTicks.forEach(tv => {
+      const py = mapY(tv, y0, y1, ym);
+      ctx.beginPath(); ctx.moveTo(x0, py); ctx.lineTo(x1, py); ctx.stroke();
+      ctx.textAlign = 'right';
+      ctx.fillText(ym.fmt(tv), x0 - 7, py + 3);
+    });
+
+    // Watermark year or facet title
+    ctx.save();
+    ctx.fillStyle = ink;
+    ctx.globalAlpha = regionFilter == null ? 0.065 : 0.14;
+    ctx.font = regionFilter == null ? '900 96px Inter, system-ui, sans-serif' : '800 18px Inter, system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(title || String(Math.round(st.year)), x1 - 12, regionFilter == null ? y1 - 16 : y0 + 22);
+    ctx.restore();
+
+    // Axis labels
+    if (showMargins){
+      ctx.fillStyle = ink; ctx.font = '700 11.5px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(xm.lbl + (logX ? ' (log)' : ' (linear)'), (x0 + x1) / 2, bottom + 22);
+      ctx.save();
+      ctx.translate(16, (y0 + y1) / 2); ctx.rotate(-Math.PI / 2);
+      ctx.fillText(ym.lbl, 0, 0);
+      ctx.restore();
+    }
+
+    // Milestone crossing gate (IDEA-12)
+    if (shell.state.opts.v03_milestones && ym.ms){
+      const my = mapY(ym.ms.val, y0, y1, ym);
+      ctx.save();
+      ctx.strokeStyle = getCss('--ok'); ctx.lineWidth = 1.6; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(x0, my); ctx.lineTo(x1, my); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = getCss('--ok'); ctx.font = '700 10.5px Inter, system-ui, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('Milestone: ' + ym.ms.lbl, x0 + 6, my - 5);
+      ctx.restore();
+    }
+
+    // Filter countries for this panel
+    const pts = [];
+    DATA.countries.forEach(c => {
+      if (st.hiddenRegs.has(c.r)) return;
+      if (regionFilter != null && c.r !== regionFilter) return;
+      const vx = valAt(c, st.xKey, st.year), vy = valAt(c, st.yKey, st.year), vs = valAt(c, st.sizeKey, st.year) || 1;
+      if (vx == null || vy == null) return;
+      const px = mapX(vx, x0, x1, logX, xm), py = mapY(vy, y0, y1, ym);
+      const rad = Math.max(3, Math.min(regionFilter == null ? 30 : 16, Math.sqrt(vs / (st.sizeKey === 'pop' ? 1.8e6 : st.sizeKey === 'gdp' ? 250 : 1.5))));
+      pts.push({ c, px, py, rad, vx, vy, pop: valAt(c,'pop',st.year)||0 });
+    });
+
+    // IDEA-08: Gapminder Income-Mountain Marginal KDE Ridges
+    if (showMargins && shell.state.opts.v03_income_mountain && pts.length){
+      const bins = 56;
+      const dx = new Array(bins).fill(0), dy = new Array(bins).fill(0);
+      let maxDx = 0, maxDy = 0;
+      pts.forEach(p => {
+        const ux = (p.px - x0) / Math.max(1, x1 - x0);
+        const uy = (p.py - y0) / Math.max(1, y1 - y0);
+        const wgt = Math.max(1, p.pop);
+        for (let b = 0; b < bins; b++){
+          const bx = (b + 0.5) / bins;
+          const kx = Math.exp(-0.5 * Math.pow((bx - ux) / 0.055, 2));
+          dx[b] += wgt * kx;
+          const ky = Math.exp(-0.5 * Math.pow((bx - uy) / 0.055, 2));
+          dy[b] += wgt * ky;
+        }
+      });
+      maxDx = Math.max(1, ...dx); maxDy = Math.max(1, ...dy);
+      // Bottom Income Mountain
+      ctx.beginPath(); ctx.moveTo(x0, y1 + mBot - 14);
+      for (let b = 0; b < bins; b++){
+        const px = x0 + ((b + 0.5) / bins) * (x1 - x0);
+        const ph = (dx[b] / maxDx) * (mBot - 18);
+        ctx.lineTo(px, y1 + mBot - 14 - ph);
+      }
+      ctx.lineTo(x1, y1 + mBot - 14); ctx.closePath();
+      ctx.fillStyle = getCss('--acc-soft'); ctx.fill();
+      ctx.strokeStyle = getCss('--acc'); ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.fillStyle = ink2; ctx.font = '600 9.5px Inter, system-ui, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('Pop-weighted density mountain', x0 + 4, y1 + 11);
+
+      // Right Y-axis ridge
+      ctx.beginPath(); ctx.moveTo(x1 + 4, y0);
+      for (let b = 0; b < bins; b++){
+        const py = y0 + ((b + 0.5) / bins) * (y1 - y0);
+        const pw = (dy[b] / maxDy) * (mRight - 10);
+        ctx.lineTo(x1 + 4 + pw, py);
+      }
+      ctx.lineTo(x1 + 4, y1); ctx.closePath();
+      ctx.fillStyle = getCss('--ok-soft'); ctx.fill();
+      ctx.strokeStyle = getCss('--ok'); ctx.lineWidth = 1.4; ctx.stroke();
+    }
+
+    // IDEA-11: Population-Weighted Regional Centroids & IQR Ellipses
+    if (shell.state.opts.v03_centroids){
+      const regsToDraw = regionFilter != null ? [regionFilter] : DATA.regions.map((_, i) => i).filter(i => !st.hiddenRegs.has(i));
+      regsToDraw.forEach(ri => {
+        const rp = pts.filter(p => p.c.r === ri);
+        if (rp.length < 3) return;
+        const totP = rp.reduce((s,p)=>s+p.pop, 0) || 1;
+        const cx = rp.reduce((s,p)=>s+p.px*p.pop, 0) / totP;
+        const cy = rp.reduce((s,p)=>s+p.py*p.pop, 0) / totP;
+        const xs = rp.map(p=>p.px).sort((a,b)=>a-b);
+        const ys = rp.map(p=>p.py).sort((a,b)=>a-b);
+        const rx = Math.max(10, (xs[Math.floor(xs.length*0.75)] - xs[Math.floor(xs.length*0.25)]) / 2);
+        const ry = Math.max(10, (ys[Math.floor(ys.length*0.75)] - ys[Math.floor(ys.length*0.25)]) / 2);
+        ctx.save();
+        ctx.strokeStyle = regColor(ri); ctx.fillStyle = regColor(ri);
+        ctx.globalAlpha = 0.14;
+        ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 0.7; ctx.lineWidth = 1.5; ctx.setLineDash([4,3]); ctx.stroke();
+        ctx.setLineDash([]); ctx.globalAlpha = 1;
+        // Diamond centroid
+        ctx.beginPath(); ctx.moveTo(cx, cy - 7); ctx.lineTo(cx + 7, cy); ctx.lineTo(cx, cy + 7); ctx.lineTo(cx - 7, cy); ctx.closePath();
+        ctx.fill(); ctx.strokeStyle = getCss('--bg-elev'); ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    // IDEA-07: NYT Connected-Scatterplot Motion Trails for pinned countries
+    if (shell.state.opts.v03_trails){
+      pts.filter(p => st.pinned.has(p.c.n)).forEach(p => {
+        const col = regColor(p.c.r);
+        const trail = [];
+        DATA.years.forEach((yr, yi) => {
+          if (yr > st.year) return;
+          const vx = p.c[st.xKey][yi], vy = p.c[st.yKey][yi];
+          if (vx != null && vy != null) trail.push({ yr, x: mapX(vx, x0, x1, logX, xm), y: mapY(vy, y0, y1, ym) });
+        });
+        trail.push({ yr: Math.round(st.year), x: p.px, y: p.py });
+        if (trail.length < 2) return;
+        ctx.save();
+        ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        trail.forEach((t, i) => i === 0 ? ctx.moveTo(t.x, t.y) : ctx.lineTo(t.x, t.y));
+        ctx.stroke();
+        // Decade nodes & year annotations
+        ctx.fillStyle = col; ctx.font = '700 9.5px Inter, system-ui, sans-serif'; ctx.textAlign = 'center';
+        trail.forEach((t, i) => {
+          if (i === 0 || (t.yr % 20 === 0 && i < trail.length - 1)){
+            ctx.beginPath(); ctx.arc(t.x, t.y, 2.8, 0, Math.PI * 2); ctx.fill();
+            if (regionFilter == null) ctx.fillText(String(t.yr), t.x, t.y - 6);
+          }
+        });
+        // Directional arrowhead near current bubble
+        const prev = trail[trail.length - 2], cur = trail[trail.length - 1];
+        const ang = Math.atan2(cur.y - prev.y, cur.x - prev.x);
+        ctx.beginPath();
+        ctx.moveTo(cur.x, cur.y);
+        ctx.lineTo(cur.x - Math.cos(ang - 0.42) * 9, cur.y - Math.sin(ang - 0.42) * 9);
+        ctx.lineTo(cur.x - Math.cos(ang + 0.42) * 9, cur.y - Math.sin(ang + 0.42) * 9);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    // Draw bubbles largest-first so small bubbles stay clickable
+    pts.sort((a,b) => b.rad - a.rad);
+    const hasPins = st.pinned.size > 0 && shell.state.opts.v03_trails;
+    pts.forEach(p => {
+      const col = regColor(p.c.r);
+      const isPin = st.pinned.has(p.c.n);
+      ctx.beginPath(); ctx.arc(p.px, p.py, p.rad, 0, Math.PI * 2);
+      ctx.fillStyle = col;
+      ctx.globalAlpha = isPin ? 0.92 : hasPins ? 0.56 : 0.78;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = isPin ? ink : getCss('--bg-elev');
+      ctx.lineWidth = isPin ? 2.2 : 1;
+      if (shell.state.opts.v03_direct_labels && !isPin && REG_PATTERNS[p.c.r] === 'dashed') ctx.setLineDash([3,2]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      hitBubbles.push(p);
+    });
+
+    // Collision-avoided direct labels for pinned + top populous bubbles
+    if (shell.state.opts.v03_direct_labels){
+      const labelPts = pts.filter(p => st.pinned.has(p.c.n)).concat(pts.filter(p => !st.pinned.has(p.c.n)).slice(0, regionFilter == null ? 7 : 3));
+      const placed = [];
+      ctx.font = '700 11px Inter, system-ui, sans-serif';
+      labelPts.forEach(p => {
+        const tw = ctx.measureText(p.c.n).width + 8;
+        const lx = p.px + p.rad + 4, ly = p.py;
+        const box = { x1: lx, y1: ly - 7, x2: lx + tw, y2: ly + 7 };
+        if (box.x2 > x1) { box.x1 = p.px - p.rad - tw - 4; box.x2 = p.px - p.rad - 4; }
+        if (!st.pinned.has(p.c.n) && placed.some(b => !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2))) return;
+        placed.push(box);
+        ctx.fillStyle = getCss('--bg-elev'); ctx.globalAlpha = 0.85;
+        ctx.beginPath(); ctx.roundRect(box.x1 - 2, box.y1 - 1, tw, 15, 4); ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = ink; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(p.c.n, box.x1 + 2, ly);
+      });
+    }
+  }
+
+  function drawWorld(){
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    ctx.clearRect(0, 0, w, h);
+    hitBubbles = [];
+    document.getElementById('yearReadout').textContent = Math.round(st.year);
+    document.getElementById('yearSlider').value = st.year;
+
+    if (shell.state.opts.v03_small_multiples){
+      const padL = 62, padT = 18, padR = 16, padB = 34, gapX = 48, gapY = 34;
+      const pw = (w - padL - padR - gapX) / 2;
+      const ph = (h - padT - padB - gapY) / 2;
+      DATA.regions.forEach((rn, ri) => {
+        const col = ri % 2, row = Math.floor(ri / 2);
+        const left = padL + col * (pw + gapX);
+        const top = padT + row * (ph + gapY);
+        drawPanel({ left, top, right: left + pw, bottom: top + ph, title: rn }, ri, false);
+      });
+    } else {
+      drawPanel({ left: 66, top: 18, right: w - 18, bottom: h - 36 }, null, true);
+    }
+  }
+
+  function refreshAll(){
+    renderRegLegend();
+    renderKPIs();
+    drawWorld();
+  }
+
+  canvas.addEventListener('mousemove', e => {
+    const r = canvas.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    let best = null;
+    for (let i = hitBubbles.length - 1; i >= 0; i--){
+      const b = hitBubbles[i];
+      const d = Math.hypot(b.px - mx, b.py - my);
+      if (d <= Math.max(7, b.rad + 2)) { best = b; break; }
+    }
+    if (best){
+      const c = best.c, yr = Math.round(st.year);
+      shell.showTip(e.clientX, e.clientY, `<h4>${esc(c.n)} · ${esc(DATA.regions[c.r])} (${yr})</h4>
+        <div class="t-row"><span>GDP/person</span><b>${METRICS.gdp.fmt(valAt(c,'gdp',yr)||0)}</b></div>
+        <div class="t-row"><span>Life expectancy</span><b>${METRICS.lex.fmt(valAt(c,'lex',yr)||0)}</b></div>
+        <div class="t-row"><span>Population</span><b>${METRICS.pop.fmt(valAt(c,'pop',yr)||0)}</b></div>
+        <div class="t-row"><span>Fertility / Child mort.</span><b>${(valAt(c,'tfr',yr)||0).toFixed(2)} · ${(valAt(c,'u5',yr)||0).toFixed(1)}/1k</b></div>
+        <div style="font-size:10.5px;color:var(--acc);margin-top:4px;">Click to ${st.pinned.has(c.n)?'unpin':'pin'} 1960-2020 connected trail</div>`);
+    } else shell.hideTip();
+  });
+  canvas.addEventListener('mouseleave', () => shell.hideTip());
+  canvas.addEventListener('click', e => {
+    const r = canvas.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    for (let i = hitBubbles.length - 1; i >= 0; i--){
+      const b = hitBubbles[i];
+      if (Math.hypot(b.px - mx, b.py - my) <= Math.max(7, b.rad + 2)){
+        if (st.pinned.has(b.c.n)) st.pinned.delete(b.c.n); else st.pinned.add(b.c.n);
+        GeminiUX.Sound.chime(st.pinned.has(b.c.n) ? 5 : 1);
+        refreshAll();
+        return;
+      }
+    }
+  });
+
+  let lastTs = performance.now();
+  function tick(ts){
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    if (st.playing && !shell.state.calm){
+      st.year += dt * 4.5;
+      if (st.year >= 2020){ st.year = 2020; st.playing = false; syncPlayBtn(); }
+      renderKPIs();
+      drawWorld();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('resize', () => { resizeCanvas(); drawWorld(); });
+  if (window.ResizeObserver) new ResizeObserver(() => { resizeCanvas(); drawWorld(); }).observe(canvas.parentElement);
+  syncPlayBtn();
+  syncQuickBtns();
+  refreshAll();
+  resizeCanvas();
+  drawWorld();
+  requestAnimationFrame(tick);
+})();
+
+</script>
+</body>
+</html>

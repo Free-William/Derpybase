@@ -21,6 +21,24 @@ def rows(path):
         return list(csv.DictReader(f))
 
 
+def key_of(name):
+    """Families name their pieces their own way: V01, v01-patient-journeys, best, Best, personal-best, pb."""
+    n = name.lower()
+    if n.startswith(('best', 'personal', 'pb')):
+        return 'pb'
+    return n.split('-')[0]
+
+
+def solo(opt):
+    """The hash that turns on only this option, from the family's own how_to_toggle words."""
+    how = opt.get('how_to_toggle', '')
+    if '#opt=' + opt['option_id'] + ':1' in how:
+        return '#opt=' + opt['option_id'] + ':1'
+    if '#opt=' in how:
+        return '#opt=' + opt['option_id']
+    return ''
+
+
 def collect():
     fams = rows(os.path.join(HERE, 'rows', 'families.csv'))
     seals = {r['family']: r for r in rows(os.path.join(HERE, 'rows', 'seals.csv'))}
@@ -33,12 +51,12 @@ def collect():
         folders = sorted(d for d in os.listdir(base) if os.path.isfile(os.path.join(base, d, 'index.html'))) if os.path.isdir(base) else []
         pieces = {}
         for _, key, _ in PIECES:
-            folder = next((d for d in folders if d.split('-')[0].lower() == key), None)
+            folder = next((d for d in folders if key_of(d) == key), None)
             po = []
             for o in opts:
-                if o['piece'].lower() == key:
+                if key_of(o['piece']) == key:
                     i = ideas.get(o['idea_id'], {})
-                    po.append({'id': o['option_id'], 'label': o['label'], 'what': o['what_it_changes'], 'default': o['default'],
+                    po.append({'id': o['option_id'], 'solo': solo(o), 'label': o['label'], 'what': o['what_it_changes'], 'default': o['default'],
                                'credit': i.get('credit', ''), 'source': i.get('source_url', ''), 'source_title': i.get('source_title', '')})
             pieces[key] = {'folder': folder and 'entries/%s/%s/index.html' % (name, folder), 'options': po}
         out.append({'family': name, 'who': fam['who_builds'], 'sealed': name in seals, 'pieces': pieces})

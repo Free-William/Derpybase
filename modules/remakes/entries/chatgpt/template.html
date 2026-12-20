@@ -1,0 +1,211 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field notes</title>
+<style>
+*{box-sizing:border-box}body{--paper:#f7f5ee;--ink:#172d37;--sub:#465d65;--grid:#c7d1cd;--a:#006d66;--b:#ab4123;--card:#fffefa;--c:#475ba4;--d:#946412;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui;margin:0 auto;padding:2vw 4vw;max-width:1550px}
+body.deck{--paper:#0e1d29;--ink:#f6f7ed;--sub:#b3c9d3;--grid:#435666;--a:#5ee2ca;--b:#ff9977;--card:#192e3c;--c:#adbaff;--d:#f1ce72}
+header,nav,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid var(--grid);padding-bottom:14px}
+b,h2,summary{color:var(--a)}b,h2{font:bold 13px/1.5 monospace;letter-spacing:1.5px;text-transform:uppercase}
+h1{font:normal clamp(36px,5vw,68px)/1.1 Georgia,serif;margin:26px 0 4px;letter-spacing:-.04em}
+.deck h1{font:bold clamp(32px,4vw,55px)/1.2 system-ui;letter-spacing:-.045em}
+p{margin:6px 0 16px;color:var(--sub)}main{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:22px;align-items:start}
+main.closed{grid-template-columns:1fr}main.closed aside{display:none}
+article,aside{min-width:0;background:var(--card);border:1px solid var(--grid);border-radius:12px;padding:18px}
+.deck main:not(.closed){grid-template-columns:minmax(0,1fr) 335px}.deck aside{border-top:4px solid var(--a);border-radius:2px}
+button,select,input{font:inherit;accent-color:var(--a);cursor:pointer}button,select{border:1px solid var(--grid);background:var(--card);border-radius:7px;color:var(--ink);padding:8px 11px;max-width:100%;transition:background .15s}
+button:hover,select:hover,button[aria-pressed=true]{background:var(--a);color:var(--card)}button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--b);outline-offset:3px}label{display:block;margin:9px 0}select,input[type=range]{display:block;width:100%}
+summary,a{cursor:pointer;color:var(--a)}aside,footer,details,small{font-size:14px}summary{font-weight:650;padding:8px 0}
+details{border-top:1px solid var(--grid);margin-top:12px;overflow-wrap:anywhere}footer{margin:18px 0;color:var(--sub)}
+svg{width:100%;display:block;min-width:650px}text{font:15px system-ui;fill:var(--ink);font-variant-numeric:tabular-nums}
+svg .mark:hover{stroke:var(--ink);stroke-width:3}#plot,.scroll{overflow:auto}#stat{font:normal 23px/1.35 Georgia,serif;margin-bottom:10px}
+#stat.flash{animation:confirm .22s ease-out}@keyframes confirm{from{color:var(--a)}}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:7px;border-bottom:1px solid var(--grid)}th:first-child,td:first-child{text-align:left}
+.deck .choices{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 12px}.choices button{font-size:13px}
+@media(max-width:920px){main,.deck main:not(.closed){grid-template-columns:1fr}aside{grid-row:1}article,aside{padding:12px}body{padding:14px}h1{margin-top:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;transform:none!important}}
+</style>
+<header><b id="brand"></b><nav><button id="look">Command deck</button><button id="sound">Sound off</button><button id="tools" aria-expanded="true">Hide tools</button></nav></header>
+<h1></h1><p id="question"></p>
+<main><article><div id="stat" role="status"></div><div id="plot" tabindex="0" aria-label="Chart, scroll horizontally on narrow screens"></div><p id="caption"></p>
+<details><summary>Read the values</summary><div class="scroll" id="values"></div></details><details id="lens"><summary>Compare shares · GPU view</summary><p id="units"></p>
+<canvas id="density" width="1440" height="480" style="width:100%" aria-hidden="true"></canvas><div class="scroll" id="shares"></div></details></article>
+<aside><h2>Build the view</h2><div id="controls"></div><div id="opts"></div><button id="reset">Reset view</button>
+<p id="definition" style="margin-top:16px"></p><details><summary>Fields, measures &amp; sources</summary><div id="meta"></div></details></aside></main>
+<footer></footer>
+<script>
+const D=/*DATA*/, $=s=>document.querySelector(s), J=D.id==='V01', W=D.id==='V03', B=D.id==='best',
+ F=D.fields, R=D.rows, fmt=(n,d=0)=>n.toLocaleString('en-US',{maximumFractionDigits:d}),
+ esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),
+ colors=['var(--a)','var(--b)','var(--c)','var(--d)','var(--sub)','var(--ink)'],
+ initial={group:D.dims[0],measure:D.measures[0],year:W?2024:2025,country:'India',minute:120,order:'Change',
+ ...Object.fromEntries(D.options.map(o=>[o.option_id,o.default==='on']))}
+let s={...initial},deck=false,sound=false,audio
+try{sound=localStorage.getItem('fieldNotesSound')==='on'}catch{}
+function cue(){
+ if(!sound||!window.AudioContext)return
+ audio??=new AudioContext()
+ const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime
+ o.frequency.value=510;g.gain.value=.035;g.gain.exponentialRampToValueAtTime(.0001,t+.09)
+ o.connect(g).connect(audio.destination);o.start();o.stop(t+.1)
+}
+document.title=$('h1').textContent=D.title
+$('#brand').textContent='Field notes   /   '+D.id+'   ·   '+(W?'Gapminder':'Synthetic care data')
+$('#question').textContent=D.question
+$('footer').innerHTML=W?'Based on free material from <a href="https://www.gapminder.org/data/">GAPMINDER.ORG</a> · CC-BY 4.0 · Fast Track, rounded library snapshot. Estimates, 1960–2024.':
+ 'Synthetic · '+(J?'Copperbeech Regional Hospital · 1,414 first contacts, excluding the lead-in week':'Cedar Valley · grouped member-years, 2024–25')+' · <a href="../../../../../docs/33-how-we-make-synthetic-data.md">How the data was made</a> · No real patients.'
+$('#meta').innerHTML='<p>'+(W?'Public aggregates':'Synthetic health data · no real identifiers')+'</p>'+Object.values(F).map(f=>'<details><summary>'+esc(f.label)+'</summary>'+esc(f.meaning)+' · '+esc(f.unit)+'<p>'+esc(f.grain)+'<br>'+esc(f.source)+'</p></details>').join('')+
+ (W?'':J?'<p>Each ribbon sums the selected weight for paths joining two adjacent stages. Returns are known over the full follow-up.</p>':'<p>Pool counts and months before dividing. Rate = 12,000 × events / enrolled months. Share gap = event share − month share. Event difference = observed − months × pooled events per month.</p>')
+function pick(k,label,values){
+ const pairs=values.map(v=>[v,F[v]?.label||v])
+ if(deck&&pairs.length<10)return '<div>'+label+'</div><div class="choices">'+pairs.map(([v,l])=>'<button data-key="'+k+'" value="'+v+'" aria-pressed="'+(s[k]===v)+'">'+esc(l)+'</button>').join('')+'</div>'
+ return '<label>'+label+'<select data-key="'+k+'">'+pairs.map(([v,l])=>'<option '+(s[k]===v?'selected':'')+' value="'+esc(v)+'">'+esc(l)+'</option>').join('')+'</select></label>'
+}
+function controls(){
+ $('#controls').innerHTML=W?pick('country','Pin a country',R.map(r=>r.name).sort())+(deck?pick('year','Jump to',[1960,1980,2000,2024]):'')+'<label>Year <output></output><input data-key="year" type="range" min="1960" max="2024" value="'+s.year+'"></label>':
+ pick('group',J?'First stage':'Group by',D.dims)+pick('measure',J?'Ribbon weight':'Count',D.measures)+
+ (J?pick('minute','Minutes after arrival',[15,60,120,360,1440,10080,43200]):B?pick('year','Year',[2024,2025]):pick('order','Sort by',['Change','2025 rate','Name']))
+ $('#opts').innerHTML=D.options.map(o=>'<label title="'+o.what_it_changes+'"><input type="checkbox" data-key="'+o.option_id+'" '+(s[o.option_id]?'checked':'')+'> '+o.label+'</label>').join('')
+
+}
+function change(el){
+ const k=el.dataset.key;if(!k)return
+ s[k]=el.type==='checkbox'?el.checked:['minute','year'].includes(k)?+el.value:el.value
+ if(W&&k==='year'){
+  $('input[type=range]').value=s.year
+  for(const b of document.querySelectorAll('.choices button'))b.setAttribute('aria-pressed',+b.value===s.year)
+ }
+ if(el.tagName==='BUTTON')for(const b of el.parentNode.children)b.setAttribute('aria-pressed',b===el)
+ draw();cue()
+}
+$('aside').oninput=e=>change(e.target)
+$('aside').onclick=e=>{if(e.target.tagName==='BUTTON'&&e.target.dataset.key)change(e.target)}
+$('#reset').onclick=()=>{s={...initial};controls();draw();cue()}
+$('#look').onclick=()=>{deck=!deck;document.body.classList.toggle('deck',deck);$('#look').textContent=deck?'Paper inspector':'Command deck';controls();draw();cue()}
+$('#tools').onclick=()=>{let c=$('main').classList.toggle('closed');$('#tools').textContent=c?'Show tools':'Hide tools';$('#tools').setAttribute('aria-expanded',!c);cue()}
+function soundLabel(){$('#sound').textContent=sound?'Sound on':'Sound off'}
+$('#sound').onclick=()=>{sound=!sound;try{localStorage.setItem('fieldNotesSound',sound?'on':'off')}catch{}soundLabel();cue()}
+const txt=(x,y,v,a='start')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'">'+esc(v)+'</text>',
+ line=(x,y,u,v,c='var(--grid)',w=1,d='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+d+'"/>',
+ dot=(x,y,r,c,t)=>'<circle class="mark" cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="var(--card)" fill-opacity=".78"><title>'+esc(t)+'</title></circle>',
+ sum=(a,f)=>a.reduce((n,r)=>n+f(r),0),
+ group=(a,f)=>[...Map.groupBy(a,f)],
+ signed=n=>(n>0?'+':'')+fmt(n,1)
+function show(stat,svg,caption,head,rows,h=440){
+ $('#stat').textContent=stat;$('#stat').classList.remove('flash');void $('#stat').offsetWidth;$('#stat').classList.add('flash')
+ $('#plot').innerHTML='<svg role="img" aria-label="'+esc(stat)+'" viewBox="-10 0 860 '+h+'">'+svg+'</svg>'
+ $('#caption').textContent=caption
+ $('#values').innerHTML='<table><thead><tr>'+head.map(v=>'<th>'+esc(v)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+function journey(){
+ const state={home:'Home',walk:'Arrival',amb:'Arrival',uc:'Urgent care',clinic:'Clinic',door:'ER intake',wait:'Waiting',treat:'Treatment',tests:'Testing',ward:'Ward',board:'Boarding',snf:'Nursing',obs:'Observation',icu:'ICU',xfer:'Transfer'}
+ const a=R.filter(r=>!s.back||r.returns).map(r=>[r[s.group],state[r.path.filter(p=>p[1]<=s.minute).at(-1)[0]],r.ret==='No return'?'No return':r.ret.startsWith('Back')?'ER after stay':r.ret.startsWith('Bounced')?'Early step-down':'Within 72 h',r[s.measure]]).filter(r=>r[3])
+ const total=sum(a,r=>r[3]),cols=[0,1,2].map(i=>group(a,r=>r[i]).map(([k,g])=>({k,n:sum(g,r=>r[3])})).sort((a,b)=>b.n-a.n))
+ const h=Math.max(460,Math.max(...cols.map(c=>c.length))*36+230),scale=(h-55-Math.max(...cols.map(c=>c.length))*26)/total
+ let marks='',paths='',xs=[212,420,632]
+ cols.forEach((col,i)=>{
+  let y=46,x=xs[i],gap=(h-55-total*scale)/col.length
+  marks+=txt(x,20,[F[s.group].label,fmt(s.minute)+' min','30-day return'][i],'middle')
+  col.forEach((v,j)=>{
+   const height=v.n*scale;v.left=v.right=y;v.color=colors[j%6]
+   marks+='<rect x="'+x+'" y="'+y+'" width="10" height="'+Math.max(.7,height)+'" fill="'+v.color+'"/>'
+   const label=v.k.replace('Clinic appointment','Clinic appt.')+' · '+fmt(v.n),top=y+height/2
+   if(i===1)marks+='<rect x="325" y="'+(top-11)+'" width="180" height="22" rx="4" fill="var(--card)"/>'+txt(415,top+5,label,'middle')
+   else marks+=txt(i?648:205,top+5,label,i?'start':'end')
+   y+=height+gap
+  })
+ })
+ for(let i=0;i<2;i++)for(const l of cols[i])for(const r of cols[i+1]){
+  let n=sum(a,v=>v[i]===l.k&&v[i+1]===r.k?v[3]:0);if(!n)continue
+  let w=n*scale,x=xs[i]+10,u=xs[i+1],y=l.right+w/2,v=r.left+w/2,m=(x+u)/2
+  paths+='<path d="M'+x+' '+y+' C'+m+' '+y+' '+m+' '+v+' '+u+' '+v+'" stroke="'+l.color+'" stroke-width="'+w+'" opacity=".48" fill="none"><title>'+l.k+' → '+r.k+' · '+n+'</title></path>'
+  l.right+=w;r.left+=w
+ }
+ const table=group(a,r=>JSON.stringify(r.slice(0,3))).map(([k,g])=>[...JSON.parse(k),sum(g,r=>r[3])])
+ show(fmt(total)+' '+F[s.measure].label.toLowerCase()+' · '+(s.measure==='people'?fmt(sum(a,r=>r[2]==='No return'?0:1))+' with a return':fmt(a.length)+' patients represented'),(s.bands?paths:'')+marks,
+ 'Read left to right. Width counts '+F[s.measure].label.toLowerCase()+'. The middle is a snapshot. The final column classifies the full follow-up. Early step-down means a bounce back after early step-down.',
+ [F[s.group].label,'Snapshot','Return type',F[s.measure].label],table,h)
+}
+function world(){
+ $('output').textContent=s.year
+ const pts=R.filter(r=>r.series[s.year]).sort((a,b)=>b.series[s.year][2]-a.series[s.year][2]),pin=R.find(r=>r.name===s.country)
+ const x=v=>68+Math.log10(v/100)*198,y=v=>380-(v-10)*4.3
+ let svg=''
+ for(const v of [20,40,60,80])svg+=line(68,y(v),810,y(v))+txt(56,y(v)+5,v,'end')
+ for(const v of [100,1000,10000,100000])svg+=line(x(v),20,x(v),380)+txt(x(v),401,'$'+fmt(v),'middle')
+ svg+=txt(68,15,'Life expectancy · years')+txt(425,430,'GDP per person · 2021 international $ · log scale','middle')
+ if(s.line)svg+=line(68,y(70),815,y(70),colors[1],2,'6 5')+txt(56,y(70)+5,70,'end')
+ const regions=['africa','americas','asia','europe']
+ let rows=[]
+ for(const r of pts){
+  const [g,l,p]=r.series[s.year]
+  svg+=dot(x(g),y(l),Math.sqrt(p/1e9)*29,colors[regions.indexOf(r.region)]||colors[4],r.name+' · '+l+' years · $'+fmt(g))
+  rows.push([r.name,r.region,fmt(g),l,fmt(p)])
+ }
+ if(s.tail)for(let t=1961;t<=s.year;t++){
+  const a=pin.series[t-1],b=pin.series[t]
+  if(a&&b)svg+=line(x(a[0]),y(a[1]),x(b[0]),y(b[1]),'var(--ink)',2.6)
+ }
+ const v=pin.series[s.year]
+ if(v)svg+='<circle cx="'+x(v[0])+'" cy="'+y(v[1])+'" r="'+(Math.sqrt(v[2]/1e9)*29+4)+'" fill="none" stroke="var(--ink)" stroke-width="3"/>'
+ regions.forEach((r,i)=>svg+=dot(130+i*165,460,7,colors[i],r)+txt(144+i*165,465,r))
+ show(s.year+'  /  '+pin.name+' · '+(v?fmt(v[1],1)+' years · $'+fmt(v[0])+' per person':'no complete observation'),svg,
+ 'Area shows population. '+pts.length+' countries and territories with complete data. '+(s.line?pts.filter(r=>r.series[s.year][1]>=70).length+' reach 70 years. ':'')+(s.tail?'The line follows the pinned country from its first available year since 1960.':''),
+ ['Country','Region','GDP / person','Years','Population'],rows,482)
+}
+function population(){
+ const stats=a=>{
+  const n=sum(a,r=>r[s.measure]),m=sum(a,r=>r.months)
+  return {n,m,rate:n*12000/m}
+ }
+ const byYear=y=>R.filter(r=>r.year===y),pool=stats(byYear(s.year)),label=F[s.measure].label
+ const groups=group(R,r=>r[s.group]).map(([name,g])=>({name,a:stats(g.filter(r=>r.year===2024)),b:stats(g.filter(r=>r.year===2025)),...stats(g.filter(r=>r.year===s.year))}))
+ if(B)return queue(groups,pool,label)
+ const delta=r=>r.b.rate-r.a.rate
+ groups.sort((a,b)=>s.order==='Name'?a.name.localeCompare(b.name):s.order==='Change'?delta(b)-delta(a):b.rate-a.rate)
+ const max=Math.max(...groups.flatMap(r=>[r.a.rate,r.b.rate]))*1.08,x=v=>195+v/max*530,h=groups.length*47+90
+ let svg=txt(6,19,F[s.group].label)+txt(195,19,'□  2024      ●  2025')+txt(828,19,'Change','end')
+ for(let i=0;i<=4;i++){let v=max*i/4;svg+=line(x(v),36,x(v),h-35)+txt(x(v),h-10,fmt(v,1),'middle')}
+ if(s.base)svg+=line(x(pool.rate),35,x(pool.rate),h-35,colors[2],2,'5 4')
+ groups.forEach((r,i)=>{
+  let y=60+i*47,a=x(r.a.rate),b=x(r.b.rate)
+  svg+=txt(6,y+5,r.name)+line(195,y,725,y)+(s.join?line(a,y,b,y,colors[0],4):'')+
+  '<rect x="'+(a-6)+'" y="'+(y-6)+'" width="12" height="12" fill="var(--card)" stroke="var(--ink)" stroke-width="2"><title>2024 · '+fmt(r.a.rate,1)+'</title></rect>'+
+  dot(b,y,6,colors[0],'2025 · '+fmt(r.b.rate,1))+txt(828,y+5,signed(delta(r)),'end')
+ })
+ show(label+' per 1,000 member-years',svg,(s.base?'Dashed line · 2025 plan rate of '+fmt(pool.rate,1)+'. ':'')+'Rates use pooled enrollment months. Change is 2025 minus 2024. No risk adjustment.',
+ [F[s.group].label,'2024 rate','2025 rate','Change','2025 events','2025 months'],groups.map(r=>[r.name,fmt(r.a.rate,1),fmt(r.b.rate,1),signed(delta(r)),fmt(r.n),fmt(r.m)]),h)
+}
+function queue(g,p,label){
+ g.sort((a,b)=>b.rate-a.rate)
+ let m=0,n=0,svg='',path='M48 318',rows=[]
+ const x=v=>48+280*v,y=v=>318-280*v
+ for(let i=0;i<=4;i++){let v=i/4;svg+=line(48,y(v),328,y(v))+line(x(v),38,x(v),318)+txt(47,y(v)+5,i*25+'%','end')+txt(x(v),340,i*25+'%','middle')}
+ svg+=txt(48,20,'Cumulative event share')+txt(188,369,'Cumulative month share','middle')+txt(365,20,'Highest rate first')+txt(830,20,s.events?'Events':'Share gap','end')
+ if(s.diag)svg+=line(48,318,328,38,colors[1],2,'6 4')
+ const diff=r=>(r.n/p.n-r.m/p.m)*(s.events?p.n:100),max=Math.max(...g.map(r=>Math.abs(diff(r))))||1
+ svg+=line(650,34,650,346)
+ let dots=''
+ g.forEach((r,i)=>{
+  m+=r.m;n+=r.n
+  let u=x(m/p.m),v=y(n/p.n),z=55+i*289/Math.max(1,g.length-1),d=diff(r),end=650+85*d/max
+  path+=' L'+u+' '+v
+  dots+=dot(u,v,6,colors[0],r.name+' · '+fmt(n/p.n*100,1)+'% of events')
+  svg+=txt(365,z+5,(i+1)+'   '+r.name)+line(650,z,end,z,d>0?colors[1]:colors[0],8)+txt(831,z+5,signed(d)+(s.events?'':' pp'),'end')
+  rows.push([r.name,fmt(r.n),fmt(r.m),fmt(r.rate,1),fmt(m/p.m*100,1),fmt(n/p.n*100,1),signed(d)])
+ })
+ svg+='<path d="'+path+'" stroke="var(--a)" stroke-width="3" fill="none"/>'+dots
+ show(s.year+'  /  '+g[0].name+' accounts for '+fmt(g[0].n/p.n*100,1)+'% of '+label.replace('ED visits','emergency visits').toLowerCase()+' on '+fmt(g[0].m/p.m*100,1)+'% of months',svg,
+ 'Read the curve in ranked order. '+(s.diag?'The diagonal represents equal rates. ':'')+'Bars compare each group with its share of covered months in '+(s.events?'events':'percentage points (pp)')+'. Differences reflect population mix as well as care use. They do not measure avoidable visits.',
+ [F[s.group].label,'Events','Months','Rate per 1,000 member-years','Cumulative months %','Cumulative events %',s.events?'Event gap':'Gap (pp)'],rows,390)
+}
+/*LENS*/
+function draw(){
+ const note=$('#definition')
+ note.textContent=W?'Country × year · Gapminder Fast Track. Income uses purchasing power parity.':J?
+ F[s.group].meaning+' · '+F[s.measure].meaning+'. Source · journeys.json.':
+ F[s.measure].meaning+' by '+F[s.group].label.toLowerCase()+'. '+(B?'Shares use all events and months in the selected year.':'12,000 × summed events ÷ summed months.')+' Source · cv-pop-health.csv.'
+ if(J)journey();else if(W)world();else population()
+ compareShares()
+}
+soundLabel();controls();draw()
+</script></html>

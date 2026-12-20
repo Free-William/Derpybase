@@ -1,0 +1,13 @@
+family,candidate,K1,K2,K3,K4,K5,K6,why
+chatgpt,V01,5,5,5,5,4,5,Track the denominator through handoffs
+chatgpt,V02,5,4,4,4,5,4,Trace wasted energy
+chatgpt,V03,5,5,5,5,5,4,Compare trajectories without chasing dots
+chatgpt,V04,4,5,4,4,4,4,Expose fragile links
+chatgpt,V05,4,4,2,3,4,4,Test dense exploration
+chatgpt,V06,5,5,5,5,3,5,Show burden alongside rates
+chatgpt,V07,3,4,3,4,3,5,Trace data quality
+chatgpt,V08,5,5,5,2,4,3,Distinguish observed and modeled spread
+chatgpt,V09,2,3,2,5,3,4,Better for teaching structure
+chatgpt,V10,1,2,2,5,3,1,Architecture first
+chatgpt,V11,3,5,3,4,5,3,Sound as a second channel
+chatgpt,V12,3,3,2,4,4,3,Internal audience

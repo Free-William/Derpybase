@@ -1,0 +1,12 @@
+{
+  "branch": "fork:beast-bus-path/rclone",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "rclone_on_path": null,
+  "winfsp_x86_present": false,
+  "winfsp_x64_present": false,
+  "winfsp_dll_present": false,
+  "container_engine_in_sandbox": "denied/error (rc=1)",
+  "verdict": "blocked-needs-host-install",
+  "cause": "blocked",
+  "reason": "rclone mount on Windows requires the host-installed WinFsp kernel filesystem driver (not present in Program Files and impossible to install inside a user-space venv/sandbox without host Administrator rights), plus an rclone binary (not present in sandbox/PATH) and Google Drive OAuth credentials. Container FUSE mount also requires host privileged daemon access (docker npipe denied in sandbox) and cannot provide a native Windows host drive without host setup."
+}

@@ -1,0 +1,65 @@
+{
+  "branch": "ci:dash/cross-filter-test",
+  "total_runs": 8,
+  "passed_runs": 8,
+  "failed_runs": 0,
+  "outcome": "revived",
+  "runs": [
+    {
+      "run": "seq-1",
+      "returncode": 0,
+      "seconds": 17.05,
+      "stdout": "100/100 dashboard checks passed",
+      "stderr": ""
+    },
+    {
+      "run": "seq-2",
+      "returncode": 0,
+      "seconds": 15.09,
+      "stdout": "100/100 dashboard checks passed",
+      "stderr": ""
+    },
+    {
+      "run": "seq-3",
+      "returncode": 0,
+      "seconds": 17.71,
+      "stdout": "100/100 dashboard checks passed",
+      "stderr": ""
+    },
+    {
+      "run": "seq-4",
+      "returncode": 0,
+      "seconds": 20.52,
+      "stdout": "100/100 dashboard checks passed",
+      "stderr": ""
+    },
+    {
+      "run": "par-2",
+      "returncode": 0,
+      "seconds": 20.54,
+      "stdout": "100/100 dashboard checks passed",
+      "stderr": ""
+    },
+    {
+      "run": "par-1",
+      "returncode": 0,
+      "seconds": 20.63,
+      "stdout": "100/100 dashboard checks passed",
+      "stderr": ""
+    },
+    {
+      "run": "par-4",
+      "returncode": 0,
+      "seconds": 20.75,
+      "stdout": "100/100 dashboard checks passed",
+      "stderr": ""
+    },
+    {
+      "run": "par-3",
+      "returncode": 0,
+      "seconds": 21.44,
+      "stdout": "100/100 dashboard checks passed",
+      "stderr": ""
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+﻿3 row(s) written
+3 row(s) written
+3 row(s) written
+1 row(s) written
+1 row(s) written
+1 row(s) written
+4 row(s) written
+[
+  {
+    "branch": "fork:forks-history/accept",
+    "outcome": "wrong-answer",
+    "broken_invariants": "4/4",
+    "cases": {
+      "k1_erased_by_late_option": {
+        "today_only_flags": [],
+        "expected_flags": [
+          "K1"
+        ],
+        "broken": true
+      },
+      "k2_erased_by_later_trial": {
+        "today_only_flags": [],
+        "expected_flags": [
+          "K2"
+        ],
+        "broken": true
+      },
+      "k7_erased_by_stakes_downgrade": {
+        "today_only_flags": [],
+        "expected_flags": [
+          "K7"
+        ],
+        "broken": true
+      },
+      "k8_erased_by_post_incident_trial": {
+        "today_only_flags": [],
+        "expected_flags": [
+          "K8"
+        ],
+        "broken": true
+      }
+    }
+  },
+  {
+    "branch": "fork:forks-history/snapshot",
+    "outcome": "wrong-answer",
+    "broken_invariants": "3/3",
+    "cases": {
+      "backdated_append_rewrites_choice": {
+        "time_snap_options": 2,
+        "time_snap_explored": 2,
+        "time_snap_has_human_pick": true,
+        "order_snap_options": 1,
+        "order_snap_has_human_pick": false,
+        "broken": true
+      },
+      "same_timestamp_append_rewrites_choice": {
+        "time_snap_options": 2,
+        "order_snap_options": 1,
+        "broken": true
+      },
+      "same_timestamp_pick_readiness_impossible": {
+        "le_falsely_marks_c_ready": true,
+        "lt_falsely_drops_b_ready": true,
+        "order_exact_b_ready_c_not_ready": true,
+        "broken": true
+      }
+    }
+  },
+  {
+    "branch": "fork:forks-pick-trust/author",
+    "outcome": "wrong-answer",
+    "cli_exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "forged_row_by_field": "will",
+    "author_rule_accepts_unauthenticated_spoof": true,
+    "current_k7_catches_spoof": true,
+    "current_k7_detail": "the pick's receipt (note) is too weak or can't be verified here",
+    "author_rule_rejects_honest_agent_recording": true
+  }
+]

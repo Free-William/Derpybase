@@ -1,0 +1,514 @@
+{
+  "groovy": {
+    "errs": [],
+    "init": {
+      "soloBtns": [
+        {
+          "label": "Solo Kick",
+          "pressed": "false",
+          "cls": "rw-ms"
+        },
+        {
+          "label": "Solo Snare",
+          "pressed": "false",
+          "cls": "rw-ms"
+        },
+        {
+          "label": "Solo Clap",
+          "pressed": "false",
+          "cls": "rw-ms"
+        },
+        {
+          "label": "Solo Hat",
+          "pressed": "false",
+          "cls": "rw-ms"
+        },
+        {
+          "label": "Solo Open hat",
+          "pressed": "false",
+          "cls": "rw-ms"
+        },
+        {
+          "label": "Solo Shaker",
+          "pressed": "false",
+          "cls": "rw-ms"
+        },
+        {
+          "label": "Solo Bass",
+          "pressed": "false",
+          "cls": "rw-ms"
+        },
+        {
+          "label": "Solo Chords",
+          "pressed": "false",
+          "cls": "rw-ms"
+        },
+        {
+          "label": "Solo Lead",
+          "pressed": "false",
+          "cls": "rw-ms"
+        },
+        {
+          "label": "Solo Kick",
+          "pressed": "false",
+          "cls": "rw-ms"
+        },
+        {
+          "label": "Solo Snare",
+          "pressed": "false",
+          "cls": "rw-ms"
+        },
+        {
+          "label": "Solo Clap",
+          "pressed": "false",
+          "cls": "rw-ms"
+        },
+        {
+          "label": "Solo Hat",
+          "pressed": "false",
+          "cls": "rw-ms"
+        },
+        {
+          "label": "Solo Open hat",
+          "pressed": "false",
+          "cls": "rw-ms"
+        },
+        {
+          "label": "Solo Shaker",
+          "pressed": "false",
+          "cls": "rw-ms"
+        },
+        {
+          "label": "Solo Bass",
+          "pressed": "false",
+          "cls": "rw-ms"
+        },
+        {
+          "label": "Solo Chords",
+          "pressed": "false",
+          "cls": "rw-ms"
+        },
+        {
+          "label": "Solo Lead",
+          "pressed": "false",
+          "cls": "rw-ms"
+        }
+      ],
+      "drumGroupMention": []
+    },
+    "g2State": {
+      "strips": [
+        {
+          "label": "Kick",
+          "soloPressed": true,
+          "soloCls": "rw-ms",
+          "mutePressed": false,
+          "stripCls": "rw-strip"
+        },
+        {
+          "label": "Snare",
+          "soloPressed": false,
+          "soloCls": "rw-ms",
+          "mutePressed": false,
+          "stripCls": "rw-strip off"
+        },
+        {
+          "label": "Clap",
+          "soloPressed": false,
+          "soloCls": "rw-ms",
+          "mutePressed": false,
+          "stripCls": "rw-strip off"
+        },
+        {
+          "label": "Hat",
+          "soloPressed": false,
+          "soloCls": "rw-ms",
+          "mutePressed": false,
+          "stripCls": "rw-strip off"
+        },
+        {
+          "label": "Open hat",
+          "soloPressed": false,
+          "soloCls": "rw-ms",
+          "mutePressed": false,
+          "stripCls": "rw-strip off"
+        },
+        {
+          "label": "Shaker",
+          "soloPressed": false,
+          "soloCls": "rw-ms",
+          "mutePressed": false,
+          "stripCls": "rw-strip off"
+        },
+        {
+          "label": "Bass",
+          "soloPressed": true,
+          "soloCls": "rw-ms",
+          "mutePressed": false,
+          "stripCls": "rw-strip"
+        },
+        {
+          "label": "Chords",
+          "soloPressed": false,
+          "soloCls": "rw-ms",
+          "mutePressed": false,
+          "stripCls": "rw-strip off"
+        },
+        {
+          "label": "Lead",
+          "soloPressed": false,
+          "soloCls": "rw-ms",
+          "mutePressed": false,
+          "stripCls": "rw-strip off"
+        }
+      ],
+      "gridSoloOn": [
+        "Solo Kick",
+        "Kick step 1, velocity 70",
+        "Kick step 9, velocity 70",
+        "Hat step 3, velocity 45",
+        "Hat step 7, velocity 45",
+        "Hat step 11, velocity 45",
+        "Hat step 15, velocity 45",
+        "Shaker step 1, velocity 30",
+        "Shaker step 3, velocity 50, 60% chance",
+        "Shaker step 5, velocity 30",
+        "Shaker step 7, velocity 50, 60% chance",
+        "Shaker step 9, velocity 30",
+        "Shaker step 11, velocity 50, 60% chance",
+        "Shaker step 13, velocity 30",
+        "Shaker step 15, velocity 50, 60% chance",
+        "Open Bass below the grid:Bass",
+        "Solo Bass",
+        "Bass step 1 A2, velocity 60, gate 0.8",
+        "Bass step 9 F2, velocity 60, gate 0.8",
+        "Chords step 1 A3 C4 E4, velocity 60, gate 3",
+        "Chords step 9 F3 A3 C4, velocity 55, gate 3",
+        "Whether Bass follows the swing or stays straight:Swings",
+        "A2 at step 1",
+        "F2 at step 9",
+        "Solo Kick",
+        "Solo Bass"
+      ]
+    },
+    "g22State": {
+      "strips": [
+        {
+          "ch": "Kick",
+          "soloOn": true,
+          "cls": "rw-ms"
+        },
+        {
+          "ch": "Snare",
+          "soloOn": true,
+          "cls": "rw-ms"
+        },
+        {
+          "ch": "Clap",
+          "soloOn": true,
+          "cls": "rw-ms"
+        },
+        {
+          "ch": "Hat",
+          "soloOn": true,
+          "cls": "rw-ms"
+        },
+        {
+          "ch": "Open hat",
+          "soloOn": true,
+          "cls": "rw-ms"
+        },
+        {
+          "ch": "Shaker",
+          "soloOn": true,
+          "cls": "rw-ms"
+        },
+        {
+          "ch": "Bass",
+          "soloOn": false,
+          "cls": "rw-ms"
+        },
+        {
+          "ch": "Chords",
+          "soloOn": false,
+          "cls": "rw-ms"
+        },
+        {
+          "ch": "Lead",
+          "soloOn": false,
+          "cls": "rw-ms"
+        }
+      ]
+    }
+  },
+  "studio": {
+    "errs": [],
+    "starterTiles": {
+      "tab": "dash",
+      "tileCount": 4,
+      "titles": [
+        "Cost per member per month (PMPM) by insurer (money layer)",
+        "Claims by specialty and doctor (care layer)",
+        "Claims per 1,000 people, by insurer (mixes both)",
+        "Where each insurer's claims end up (care layer)"
+      ]
+    },
+    "s1": {
+      "slicerDims": [
+        "Payerevery tile can use it",
+        "Monthevery tile can use it · range",
+        "Calendar yearevery tile can use it · range",
+        "Plan or aid categoryevery tile can use it",
+        "Age bandevery tile can use it",
+        "Sexevery tile can use it",
+        "Coverage overlap0 of 4 tiles can use it",
+        "Specialty2 of 4 tiles can use it",
+        "Billing provider2 of 4 tiles can use it",
+        "Bill kind2 of 4 tiles can use it",
+        "Claim status2 of 4 tiles can use it",
+        "Settlement rule2 of 4 tiles can use it",
+        "Diagnosis2 of 4 tiles can use it"
+      ],
+      "s1ChangedCount": 3,
+      "s1After": {
+        "slicers": [
+          {
+            "dim": "payer",
+            "values": [
+              "HW"
+            ]
+          }
+        ],
+        "stripText": "SlicersPayerHeronwood Advantage▾×+ Slicer4 of 4 tiles filtered",
+        "tileBadges": [
+          {
+            "i": 0,
+            "title": "Cost per member per month (PMPM) by insurer (money layer)",
+            "badges": [
+              "Filtered: PayerFiltered by Payer: Payer in {Heronwood Advantage}"
+            ],
+            "changedText": "⛶⠿▶ Replay♪Edit×Cost per member per month (PMPM) by insurer (money layer)⛁ stitch(member_month, claim_event) ▾ CUT-2025-H1 · ⏸ 2 held, not in totals · Power BI: direct equivalent · Tableau: can’t be b"
+          },
+          {
+            "i": 1,
+            "title": "Claims by specialty and doctor (care layer)",
+            "badges": [
+              "Filtered: PayerFiltered by Payer: Payer in {Heronwood Advantage}"
+            ],
+            "changedText": "⛶⠿▶ Replay♪Edit×Claims by specialty and doctor (care layer)⛁ claim_event (partitioned by service month) ▾ CUT-2025-H1 · ⏸ 2 held, not in totals · Power BI: close equivalent · Tableau: close equivalent"
+          },
+          {
+            "i": 2,
+            "title": "Claims per 1,000 people, by insurer (mixes both)",
+            "badges": [
+              "Filtered: PayerFiltered by Payer: Payer in {Heronwood Advantage}"
+            ],
+            "changedText": "⛶⠿▶ Replay♪Edit×Claims per 1,000 people, by insurer (mixes both)⛁ stitch(member_month, claim_event) ▾ CUT-2025-H1 · ⏸ 2 held, not in totals · Power BI: direct equivalent · Tableau: can’t be built from"
+          },
+          {
+            "i": 3,
+            "title": "Where each insurer's claims end up (care layer)",
+            "badges": [
+              "Filtered: PayerFiltered by Payer: Payer in {Heronwood Advantage}"
+            ],
+            "changedText": "⛶⠿▶ Replay♪Edit×Where each insurer's claims end up (care layer)⛁ claim_event (partitioned by service month) ▾ CUT-2025-H1 · ⏸ 2 held, not in totals · Power BI: close equivalent · Tableau: close equiva"
+          }
+        ]
+      }
+    },
+    "s16": {
+      "s16Search": {
+        "shareLike": [
+          {
+            "text": "Power BI · Tableau",
+            "title": "Import from and export to Power BI and Tableau",
+            "id": "",
+            "cls": ""
+          },
+          {
+            "text": "📌 Pin to dashboard",
+            "title": "Save this view as a dashboard tile",
+            "id": "pin",
+            "cls": "chipbtn"
+          },
+          {
+            "text": "⇩ Export",
+            "title": "Slides, PDF, images or print",
+            "id": "",
+            "cls": "btn"
+          },
+          {
+            "text": "⛁ stitch(member_month, claim_event) ▾",
+            "title": "Routing receipt and export compatibility",
+            "id": "",
+            "cls": "rchip"
+          },
+          {
+            "text": "⛁ claim_event (partitioned by service month) ▾",
+            "title": "Routing receipt and export compatibility",
+            "id": "",
+            "cls": "rchip"
+          },
+          {
+            "text": "⛁ stitch(member_month, claim_event) ▾",
+            "title": "Routing receipt and export compatibility",
+            "id": "",
+            "cls": "rchip"
+          },
+          {
+            "text": "⛁ claim_event (partitioned by service month) ▾",
+            "title": "Routing receipt and export compatibility",
+            "id": "",
+            "cls": "rchip"
+          },
+          {
+            "text": "Paid-to-billedShare of billed that was paid",
+            "title": "",
+            "id": "",
+            "cls": "tpl"
+          },
+          {
+            "text": "Propose to the dictionary",
+            "title": "",
+            "id": "fsave",
+            "cls": "btn"
+          },
+          {
+            "text": "Send as a proposal",
+            "title": "",
+            "id": "suggbtn",
+            "cls": "btn"
+          }
+        ],
+        "hasUrlHashSync": true,
+        "currentUrl": "file:///C:/Users/lears/DERPYBase/.sandbox/repos/deadends-ag/semantic-layer/ux/studio.html#dash"
+      },
+      "pdfCheck": {
+        "filename": "DERPYBase dashboard 2026-12-19.pdf",
+        "bytes": 589603,
+        "isPdfHeader": true,
+        "mentionsHeronwood": false,
+        "mentionsPayer": false
+      },
+      "biExports": [
+        {
+          "text": "Power BI · Tableau",
+          "title": "Import from and export to Power BI and Tableau"
+        },
+        {
+          "text": "Power BI",
+          "title": ""
+        },
+        {
+          "text": "Tableau",
+          "title": ""
+        },
+        {
+          "text": "Download powerbi.zip",
+          "title": ""
+        },
+        {
+          "text": "Download tableau.zip",
+          "title": ""
+        },
+        {
+          "text": "Download studio-model.json",
+          "title": ""
+        },
+        {
+          "text": "Download a gathering pack",
+          "title": ""
+        }
+      ]
+    },
+    "s4": {
+      "pptxCheck": {
+        "filename": "DERPYBase dashboard 2026-12-19.pptx",
+        "bytes": 538078,
+        "isZipHeader": true,
+        "hasSlidesXml": true,
+        "slideCountEstimate": 4
+      }
+    },
+    "s41": {
+      "printExportCheck": {
+        "printCalled": 1,
+        "printHtmlLen": 0,
+        "printSlides": 0,
+        "printingClass": false
+      },
+      "frontPageCheck": {
+        "open": true,
+        "stories": 7,
+        "hasPrintBtn": true
+      }
+    },
+    "s7": {
+      "presentSlide1": {
+        "title": "Cost per member per month (PMPM) by insurer (money layer)",
+        "sentence": "Heronwood Advantage has the highest PMPM (paid per member per month) in a typical month at $397.82, 5.7 times the lowest, East Calder Medicaid at $69.95. 2 held chains are not in these totals.",
+        "foot": "CUT-2025-H1 · Mature months only · ⏸ 2 held, not in totals · Invented data · DERPYBase Studio1 / 4",
+        "hasChart": true,
+        "dotCount": 4
+      },
+      "presentSlide2": {
+        "title": "Claims by specialty and doctor (care layer)",
+        "sentence": "Family medicine · Dr. Anika Sorell has the highest Claims (settled) at 81; the lowest is Clinical laboratory · Pinwheel Reference Laboratory at 1 (21 combinations). 3 held chains are not in these totals.",
+        "foot": "CUT-2025-H1 · ⏸ 3 held, not in totals · Invented data · DERPYBase Studio2 / 4",
+        "hasChart": true
+      },
+      "presentClosed": true
+    },
+    "s71": {
+      "bigCheck": {
+        "overlayCount": 4,
+        "bigCls": "pr-chart",
+        "bigId": "",
+        "rect": {
+          "w": 1328,
+          "h": 580
+        },
+        "hasSvg": true,
+        "titleText": "$0$1K$2K$3K$4K$5K2024-012024-022024-032024-042024-052024-062024-072024-082024-09"
+      },
+      "bigClosed": true
+    },
+    "s11": {
+      "ctxItems": [
+        "Replay how it was built",
+        "Edit on the Build tab",
+        "Routing receipt",
+        "Watch this number ($102.32)",
+        "Move earlier",
+        "Move later",
+        "Move to the top",
+        "Move to the end",
+        "Remove from the dashboard"
+      ],
+      "watchClicked": true,
+      "watchAfterPin": {
+        "visible": true,
+        "rect": {
+          "right": 344,
+          "bottom": 886,
+          "w": 330,
+          "h": 150
+        },
+        "text": "◎ Watching 12024-01 · Bluebonnet Mutual, PMPM (paid per member per month) $102.32CUT-2025-H1 · no filters · pinned 2026-12-19 23:09 same now×",
+        "rows": [
+          {
+            "id": "wmxv143cm",
+            "tile": "Cost per member per month (PMPM) by insurer (money layer)",
+            "key": "{\"payer\":\"BB\",\"month\":\"2024-01\"}",
+            "what": "2024-01 · Bluebonnet Mutual, PMPM (paid per member per month)",
+            "value": "$102.32",
+            "cutoff": "CUT-2025-H1",
+            "filters": "",
+            "at": "2026-12-19 23:09"
+          }
+        ]
+      },
+      "watchAfterFilter": "◎ Watching 12024-01 · Bluebonnet Mutual, PMPM (paid per member per month) $102.32CUT-2025-H1 · no filters · pinned 2026-12-19 23:09 not drawn under today's filters filters changed×"
+    }
+  }
+}

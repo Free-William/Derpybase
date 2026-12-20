@@ -1833,16 +1833,6 @@ at,by,item,attr,value
 2026-12-19T19:08:38Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/derpish-sentences,label,"High words reached only through their own Derpish sentences (the hand-off today): 0/83 land, 0 wrong"
 2026-12-19T19:08:38Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/derpish-sentences,depth,shipped
 2026-12-19T19:08:38Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/derpish-sentences,evidence,pr:562
-2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers,ask,"Will 2026-12-19: should Derpish hold everything programs and workflow need (smart alien still learning English) and High Derpish become a verbose butler register that reads back exactly, keeping Derpish words inline where runs say so? Target 99.3% meaning kept."
-2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers,where,branch:claude/derpish-butler
-2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers,stakes,reversible
-2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers,status,open
-2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/butler,label,"two registers (rows/registers.csv): little = Derpish, core words only; butler = High, any English, every program reads back exactly (t57, 425 checks); model-read prompts in butler English with one worked example"
-2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/butler,depth,tried
-2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/butler,evidence,branch:claude/derpish-butler
-2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/current-split,label,"current split (PR 611): High = shortcut words with everyday phrasings, Derpish = core words; round 3 gap hunt mean 64% kept; HDF-8 0/360 on Derpish says-line prompts"
-2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/current-split,depth,tried
-2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/current-split,evidence,branch:claude/derpish-high-faces-people
 2026-12-20T06:47:54Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,ask,"After word-removal runs (80 words kept meaning within noise), how do rarely used words leave the writer's view?"
 2026-12-20T06:47:54Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,where,pr:611
 2026-12-20T06:47:54Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,area,derpish
@@ -1861,3 +1851,13 @@ at,by,item,attr,value
 2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,why,"Meaning held without them on the sheet, but exact programs still need many; a flag is data and keeps the two tiers Will picked"
 2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,status,chosen
 2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/sheet-flag,verdict,chosen
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers,ask,"Will 2026-12-19: should Derpish hold everything programs and workflow need (smart alien still learning English) and High Derpish become a verbose butler register that reads back exactly, keeping Derpish words inline where runs say so? Target 99.3% meaning kept."
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers,where,branch:claude/derpish-butler
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers,stakes,reversible
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers,status,open
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/butler,label,"two registers (rows/registers.csv): little = Derpish, core words only; butler = High, any English, every program reads back exactly (t57, 425 checks); model-read prompts in butler English with one worked example"
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/butler,depth,tried
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/butler,evidence,branch:claude/derpish-butler
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/current-split,label,"current split (PR 611): High = shortcut words with everyday phrasings, Derpish = core words; round 3 gap hunt mean 64% kept; HDF-8 0/360 on Derpish says-line prompts"
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/current-split,depth,tried
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/current-split,evidence,branch:claude/derpish-high-faces-people

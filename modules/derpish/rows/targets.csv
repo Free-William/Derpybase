@@ -6,9 +6,9 @@ later of,python,"___held2(max, 'later of')(None, {1}, {2})",,Python: preserve th
 earlier of,python,"___held2(min, 'earlier of')(None, {1}, {2})",,Python: preserve the first missing or held side
 days from,python,"___held2(days_from, 'days from')(None, {1}, {2})",,Python: preserve the first missing or held side
 month of,python,month_of({1}),,
-week of,python,({1} - dt.timedelta(days={1}.weekday())).isoformat(),,
-quarter of,python,"""%04d-Q%d"" % ({1}.year, ({1}.month + 2) // 3)",,
-year of,python,"""%04d"" % {1}.year",,
+week of,python,week_of({1}),,
+quarter of,python,quarter_of({1}),,
+year of,python,year_of({1}),,
 day of month,python,"day_of_month({1}, {2})",,
 each,python,[{2}(x) for x in {1}],,
 keep,python,[x for x in {1} if {2}(x)],,
@@ -17,15 +17,15 @@ once,python,held_last(list(dict.fromkeys({1}))),,Python: holds sort after every 
 count,python,len({1}),,
 group,python,"groups_by({1}, {2})",,
 count each,python,"{k: len(v) for k, v in {1}.items()}",,
-keys of,python,sorted({1}),,
+keys of,python,held_last({1}),,
 is one of,python,"(lambda x, xs: x if isinstance(x, Held) else xs if isinstance(xs, Held) else x in xs)({1}, {2})",,Python: preserve a held value or list after evaluating both inputs (C53)
 is empty,python,"(not ({1} or """").strip())",,
 is,python,"(lambda a, b: a if isinstance(a, Held) else b if isinstance(b, Held) else a == b)({1}, {2})",,"Python: both sides are worked out first, as the interpreter does, so a bad input still raises; a held side travels; plain missing is a value (C55 eager is, Codex on BEAST)"
 not,python,"(({1}) if isinstance(({1}), Held) else (not ({1})))",,Python: a held answer travels on as the interpreter does
 either,python,"(({1}) if isinstance(({1}), Held) else ({2}) if ({1}) else ({3}))",,Python: a held test travels on as the interpreter does
 share out,python,"share_out({1}, {2})",,
-first group,python,({min({1}): {2}} if {1} else {}),,
-last group,python,({max({1}): {2}} if {1} else {}),,
+first group,python,({held_last({1})[0]: {2}} if {1} else {}),,
+last group,python,({held_last({1})[-1]: {2}} if {1} else {}),,
 always,python,True,,
 read cents,python,read_cents({1}),,
 is before,python,"___held2(lambda a, b: a < b, 'is before')(None, {1}, {2})",,Python: preserve the first missing or held side
@@ -65,7 +65,7 @@ divided by,sql,(CASE WHEN {2} = 0 THEN NULL WHEN (typeof({1}) = 'integer' AND ({
 add up each,python,"{k: sum({2}(x) for x in v) for k, v in {1}.items()}",,
 divide each,python,"{___key: (divided_by(___amount, {2}[___key]) if ___key in {2} else Held('no %s to divide by' % ___key)) for ___key, ___amount in {1}.items()}",,
 each pile,python,"{k: {2}(v) for k, v in {1}.items()}",,
-values of,python,[{1}[___key] for ___key in sorted({1})],,
+values of,python,[{1}[___key] for ___key in held_last({1})],,
 add up,python,sum({1}),,
 try each,python,"{___option: (lambda ___result: {'result': ___result, 'how it went': ___result if isinstance(___result, Held) else {3}(___result)})((___apply(___option, {2}) if isinstance(___option, str) else ___option({2}))) for ___option in {1}}",,"Python: runs each way and judges it, as the interpreter does (B34 review)"
 unsure as,python,"Held({2}, {1})",,

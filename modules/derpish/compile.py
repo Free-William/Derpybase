@@ -75,7 +75,8 @@ def literal(row, key="", scope=""):
 
 
 # ---------------------------------------------------------------------------------------------------- Python
-HELPERS = [dl.read_date, dl.read_cents, dl.days_from, dl.month_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.day_before,
+HELPERS = [dl.read_date, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of,
+           dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.day_before,
            dl._both, dl._any_of, dl._held2, dl.whole_field]
 
 
@@ -83,7 +84,7 @@ def _groups_by(xs, key):
     out = {}
     for x in xs:
         out.setdefault(key(x), []).append(x)
-    return {k: out[k] for k in sorted(out)}
+    return {k: out[k] for k in held_last(out)}
 
 
 def _uses_global(symbol):

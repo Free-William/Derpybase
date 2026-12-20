@@ -235,3 +235,7 @@ Claude legs (Haiku writes, Sonnet reads back, Haiku judges), three samples per a
 - The reason habit holds on new asks: purpose lost 54% without it, 23% with it. Silent losses drop from 27 to 20.
 - Skill (who can do what, e.g. "I can bind thatch but can't drive the punt") is the worst category: 64% lost without habits, 49% with them.
 - Per-habit arms (one habit at a time) come from the box families' forward legs.
+
+### f3 rerun on PR 611 ddda6f84 (do() reads as any action, hands-on habit, can / who can)
+
+All six habits, 3 Haiku samples: 95.0 / 91.2 / 95.0, mean 93.7% (was 78.3% on 5dff63e7). Missing lines fell from 10-69 per sample to 2-12, and the samples now sit within 4 points of each other. Silent losses (about 20 per sample) are now most of what's left: reason 19% lost (short purposes like "for the newsletter", "for the tally"), quantity 17% (nearest gram, nearest five minutes, one decimal place written as whole numbers), skill 15%, condition 12%. f3 fed these fixes, so it is now dev data: the next bar needs a fresh set.

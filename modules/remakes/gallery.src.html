@@ -30,12 +30,23 @@ section h2{font-size:15px;margin:0 0 10px}
 .badge.ok{border-color:var(--acc);color:var(--acc)}
 #tray{position:fixed;right:14px;bottom:14px;background:var(--s1);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:10px 12px;font-size:12px;max-width:340px;z-index:9}
 #tray b{display:block;margin-bottom:4px}
+#viewer{position:fixed;inset:0;z-index:50;background:var(--s1);display:flex;flex-direction:column}
+#viewer[hidden]{display:none}
+#vbar{display:flex;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line);background:var(--s2);flex-wrap:wrap;font-size:13px}
+#vbar .back{font-weight:600;background:var(--acc);color:#fff;border-color:var(--acc)}
+#vbar .title{font-weight:600;margin:0 6px}
+#vbar .fam{display:flex;gap:4px;flex-wrap:wrap}#vbar .fam button[aria-current=true]{background:var(--ink);color:var(--s1)}
+#vbar .hint{margin-left:auto;color:var(--ink2);font-size:11px}
+#vframe{flex:1;border:0;width:100%}
+#vtoast{position:fixed;left:50%;top:52px;transform:translateX(-50%);background:var(--ink);color:var(--s1);padding:5px 12px;border-radius:8px;font-size:12px;z-index:60;pointer-events:none;opacity:0;transition:opacity .2s}
+.card h3 .openv{font-size:11px;padding:1px 8px;margin-left:auto}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header><h1>Blind remakes · every take side by side</h1>
 <p>Each family built its version blind from the same brief (modules/remakes/BRIEF.md). Every idea is a switch: open a take with one idea on, star the ones you want, then export your picks as rows for the synthesis. Credits stay with whoever had the idea.</p>
 <nav id="nav"></nav></header>
 <main id="main"></main>
+<div id="viewer" hidden role="dialog" aria-label="Remake viewer"><div id="vbar"><button class="back" id="vback" title="Back to the gallery (Esc, or the browser's Back)">← Gallery</button><button id="vprev" title="Previous take">‹ Prev</button><button id="vnext" title="Next take">Next ›</button><span class="title" id="vtitle"></span><span class="fam" id="vfam"></span><span class="hint">Esc twice or Back returns · Alt+← → moves</span></div><iframe id="vframe" title="Remake"></iframe></div><div id="vtoast"></div>
 <div id="tray" role="status"><b>Your picks: <span id="n">0</span></b><span id="list" style="color:var(--ink2)">Star an option to keep it.</span><div style="margin-top:6px;display:flex;gap:6px"><button id="cp">Copy picks (CSV)</button><button id="exp">Download</button><button id="clr">Clear</button></div></div>
 <script>
 const G = /*DATA*/null;
@@ -61,8 +72,8 @@ G.pieces.forEach(p => {
       const open = piece.folder && o.solo ? el('button', {title: 'Show this take with only this idea on', style: 'font-size:11px;padding:1px 7px', onclick: () => { let fr = frame.querySelector('iframe'); if (!fr) { fr = el('iframe', {title: p.name + ' by ' + f.family}); frame.append(fr); } fr.src = piece.folder + o.solo; }}, 'solo') : '';
       opts.append(el('div', {class: 'opt'}, star, el('span', {}, o.label, el('small', {}, o.what + (o.credit ? ' · idea: ' + o.credit : ''))), open)); });
     if (!piece.options.length) opts.append(el('div', {style: 'color:var(--ink2)'}, 'No options listed yet.'));
-    row.append(el('div', {class: 'card'}, el('h3', {}, el('span', {}, f.who), el('span', {class: 'badge' + (f.sealed ? ' ok' : '')}, f.sealed ? 'sealed' : 'no seal yet')),
-      frame, piece.folder ? el('div', {style: 'padding:6px 10px'}, el('a', {href: piece.folder, target: '_blank', rel: 'noopener'}, 'Open full size ↗')) : '', opts)); });
+    row.append(el('div', {class: 'card'}, el('h3', {}, el('span', {}, f.who), piece.folder ? el('button', {class: 'openv', onclick: () => openV(f.family, p.key)}, 'Open ⤢') : '', el('span', {class: 'badge' + (f.sealed ? ' ok' : '')}, f.sealed ? 'sealed' : 'no seal yet')),
+      frame, piece.folder ? el('div', {style: 'padding:6px 10px'}, el('button', {onclick: () => openV(f.family, p.key)}, 'Open full size ⤢'), ' ', el('a', {href: piece.folder, target: '_blank', rel: 'noopener', style: 'font-size:11px;color:var(--ink2)'}, 'new tab ↗')) : '', opts)); });
   main.append(el('section', {id: p.key}, el('h2', {}, p.id + ' · ' + p.name), row));
 });
 document.getElementById('exp').addEventListener('click', () => { const q = s => '"' + String(s).replace(/"/g, '""') + '"';
@@ -73,4 +84,35 @@ document.getElementById('cp').addEventListener('click', async e => { const q = s
   try { await navigator.clipboard.writeText(csv); e.target.textContent = 'Copied'; } catch (x) { e.target.textContent = 'Copy blocked'; } setTimeout(() => e.target.textContent = 'Copy picks (CSV)', 1500); });
 document.getElementById('clr').addEventListener('click', () => { fav.clear(); save(); document.querySelectorAll('.fav').forEach(b => { b.setAttribute('aria-pressed', 'false'); b.textContent = '☆'; }); });
 save();
+// ===== full-size viewer: always a way back, prev/next through every take, other families' take of the same piece =====
+const TAKES = []; G.pieces.forEach(p => G.families.forEach(f => { const pc = f.pieces[p.key]; if (pc && pc.folder) TAKES.push({fam: f.family, who: f.who, key: p.key, name: p.id + ' · ' + p.name, folder: pc.folder}); }));
+const V = document.getElementById('viewer'); let VF = document.getElementById('vframe'), toast = document.getElementById('vtoast');
+let cur = -1, lastEsc = 0;
+function say(t){ toast.textContent = t; toast.style.opacity = 1; clearTimeout(say.t); say.t = setTimeout(() => toast.style.opacity = 0, 1400); }
+function show(i, push){
+  cur = (i + TAKES.length) % TAKES.length; const t = TAKES[cur];
+  V.hidden = false; document.body.style.overflow = 'hidden'; newFrame(t.folder);
+  document.getElementById('vtitle').textContent = t.name;
+  const fam = document.getElementById('vfam'); fam.innerHTML = '';
+  TAKES.forEach((u, j) => { if (u.key === t.key) fam.append(el('button', {'aria-current': String(j === cur), title: 'This piece by ' + u.who, onclick: () => show(j, true)}, u.who.replace(/ *\([^)]*\)/g, ''))); });
+  const h = '#view=' + encodeURIComponent(t.fam) + ':' + t.key;
+  try { push ? history.pushState({v: cur}, '', h) : history.replaceState({v: cur}, '', h); } catch (e) {}
+  document.getElementById('vback').focus();
+}
+function openV(fam, key){ const i = TAKES.findIndex(t => t.fam === fam && t.key === key); if (i >= 0) show(i, V.hidden); }
+function closeV(fromPop){ if (V.hidden) return; V.hidden = true; newFrame(null); document.body.style.overflow = '';
+  const t = TAKES[cur]; if (!fromPop) { try { history.state && history.state.v != null ? history.back() : history.replaceState(null, '', '#' + t.key); } catch (e) {} }
+  const sec = document.getElementById(t.key); if (sec) sec.scrollIntoView({block: 'start'}); }
+document.getElementById('vback').onclick = () => closeV();
+document.getElementById('vprev').onclick = () => show(cur - 1, false);
+document.getElementById('vnext').onclick = () => show(cur + 1, false);
+addEventListener('popstate', e => { if (e.state && e.state.v != null) show(e.state.v, false); else closeV(true); });
+addEventListener('keydown', e => { if (V.hidden) return; if (e.key === 'Escape') closeV(); else if (e.key === 'ArrowLeft' && e.altKey) show(cur - 1, false); else if (e.key === 'ArrowRight' && e.altKey) show(cur + 1, false); });
+// Escape pressed inside a remake: the first press is the remake's own (closing its pop-ups), a second within a second goes back
+// a fresh iframe for each take, so changing takes never adds entries to the browser's history
+function newFrame(src){ const f = document.createElement('iframe'); f.id = 'vframe'; f.title = 'Remake'; if (src) f.src = src; VF.replaceWith(f); VF = f;
+  f.addEventListener('load', () => { try { f.contentWindow.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { const n = Date.now(); if (n - lastEsc < 1000) closeV(); else say('Esc again to go back to the gallery'); lastEsc = n; }
+    else if (e.altKey && e.key === 'ArrowLeft') show(cur - 1, false); else if (e.altKey && e.key === 'ArrowRight') show(cur + 1, false); }); } catch (x) {} }); }
+const m0 = location.hash.match(/^#view=([^:]+):(\w+)/); if (m0) openV(decodeURIComponent(m0[1]), m0[2]);
 </script></body></html>

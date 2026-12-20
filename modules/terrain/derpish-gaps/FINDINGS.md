@@ -220,3 +220,18 @@ questions), rounding/units 52% (control 0%), where a fact came from 43% (control
 asks they never saw. Most of what's left is the writer, which is exactly what training the 4B model is for. An
 untuned 9B local model gives up early (393 missing lines) and loses 61 points. Haiku sits in the middle and is
 the most useful canary.
+
+## Held-out f3 (asks/fresh3 = f3-codex-beast d4926222 + f3-chatgpt-beast fd250ce5; 120 asks, 400 points; PR 611 5dff63e7)
+
+Claude legs (Haiku writes, Sonnet reads back, Haiku judges), three samples per arm, arm names hidden from reader and judge.
+
+| arm | samples kept | mean | silent (mean) | missing lines |
+|---|---|---|---|---|
+| no habits | 79.6 / 70.5 / 92.2 | 80.8% | 27 | 47 / 50 / 10 |
+| all 5 habits (rows/habits.csv) | 69.0 / 91.0 / 75.0 | 78.3% | 20 | 44 / 10 / 69 |
+| plain English (do(any words)) | 99.5 | 99.5% | 2 | 0 |
+
+- The swing between samples (69 to 92) follows how often the writer gives up: samples with about 10 `missing:` lines score 91-92%, samples with 44-69 score 69-80%. Whole asks were written as only `missing:` (17-24 per bad sample), almost all hands-on steps: measure a gap, move a clapper, play middle C, pair two people, call off practice. `do()` covers these, but its says line lists only desk actions (publish, list, post, file).
+- The reason habit holds on new asks: purpose lost 54% without it, 23% with it. Silent losses drop from 27 to 20.
+- Skill (who can do what, e.g. "I can bind thatch but can't drive the punt") is the worst category: 64% lost without habits, 49% with them.
+- Per-habit arms (one habit at a time) come from the box families' forward legs.

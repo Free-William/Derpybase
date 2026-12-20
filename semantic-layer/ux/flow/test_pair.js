@@ -25,3 +25,19 @@ assert.equal(C.mergePreview({}, 'ed','ed'), null);
 const values = ['ED','ED-PROF','INPT','OBS','OFFICE'];
 for (let i=0; i<625; i++) check(Array.from({length:4}, (_,k) => values[Math.floor(i/5**k)%5]), 'ed','inpt');
 console.log('Pair preview matches regrouping on 625 held-out sequences.');
+
+// Read the same draft as the browser, even in a clean checkout without store.json.
+const page = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'studio.html'), 'utf8');
+const model = JSON.parse(page.split('<script id="model" type="application/json">')[1].split('</script>')[0]);
+const draft = model.facts.claim_event['CUT-2025-H1'];
+let checked = 0;
+for (const attr of ['bill_kind', 'specialty']){
+  const preset = C.preset(attr), V = C.visits(draft, preset, attr);
+  for (const a of preset) for (const b of preset){
+    if (a.id === b.id) continue;
+    const preview = C.mergePreview(V, a.id, b.id);
+    assert.equal(preview.lost, V.nMoves - C.visits(draft, C.merge(preset, a.id, b.id), attr).nMoves);
+    checked++;
+  }
+}
+console.log('Draft merges checked:', checked);

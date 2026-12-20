@@ -288,3 +288,18 @@ Three fresh-context Claude reviews ran on 2026-12-04: a code review (Sonnet), a 
 - The phone layout puts the canvas first, but the board is still long.
 - The linked charts don't draw the unfiltered totals as ghost bars.
 - The Sankey's paid weight isn't conserved through a node (said in the caption, not redesigned).
+
+### Preview a merge
+
+In **Flows → Node rows**, choose two visible nodes and select **Show me a pair**.
+The preview asks whether a visit belonged to the first node. It shows one visit
+from each node and how the merged node would label both. Visit numbers are
+relative to each member. The examples can come from different members.
+The move count covers the current selection before regrouping, including all
+direct moves between the two nodes in either direction. A hidden visit breaks
+the path. No identifiers are displayed.
+
+**Keep separate** preserves the distinction. **Merge nodes** applies the
+existing grouping and **Undo node edit** restores it. Direct drag still merges
+immediately. Run `node test_pair.js` here to compare the preview with fresh
+grouping on synthetic sequences and the embedded draft.

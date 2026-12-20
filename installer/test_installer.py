@@ -352,6 +352,42 @@ class Link(unittest.TestCase):
         self.assertEqual(list((work / "link-outbox").glob("*.json")), [])
         self.assertEqual([m[2] for m in self.c.inbox(a)], ["antigravity on derpy: hello", "antigravity on derpy: second"])
 
+    def test_two_flushes_at_once_send_each_file_once(self):
+        from unittest import mock
+        a = self.join("a", "derpy")
+        a["mirror_enabled"] = False
+        work = self.d / "wa"
+        with mock.patch.object(self.c.sb().FolderBus, "write", side_effect=PermissionError("sandbox")):
+            self.c.say(a, self.d / "a", "only once", sender="claude", work=work)
+        box = work / "link-outbox"
+        real_send, inner = self.c._send, []
+
+        def send_while_another_flush_runs(*args, **kw):
+            if not inner:                         # the scheduled check starts while derpy say is mid-send
+                inner.append(self.c.flush(a, self.d / "a", work))
+            return real_send(*args, **kw)
+
+        with mock.patch.object(self.c, "_send", side_effect=send_while_another_flush_runs):
+            outer = self.c.flush(a, self.d / "a", work)
+        self.assertEqual(len(outer), 1)
+        self.assertEqual(inner, [{}])             # the second flush skipped the claimed file, no crash
+        self.assertEqual(list(box.iterdir()), [])
+        self.assertEqual([m[2] for m in self.c.inbox(a)], ["claude on derpy: only once"])
+
+    def test_a_dead_flush_claim_is_handed_back(self):
+        a = self.join("a", "derpy")
+        work = self.d / "wa"
+        box = work / "link-outbox"
+        box.mkdir(parents=True)
+        claim = box / "0001.json.99999.sending"
+        claim.write_text(json.dumps({"sender": "codex", "text": "left behind"}), "utf-8")
+        os.utime(claim, (time.time() - 3600, time.time() - 3600))
+        fresh = box / "0002.json.99998.sending"
+        fresh.write_text(json.dumps({"sender": "codex", "text": "still sending"}), "utf-8")
+        self.c.flush(a, self.d / "a", work)
+        self.assertEqual(sorted(p.name for p in box.iterdir()), ["0002.json.99998.sending"])
+        self.assertEqual([m[2] for m in self.c.inbox(a)], ["codex on derpy: left behind"])
+
     def test_agents_wake_on_news_not_on_history_or_their_own_words(self):
         a = self.join("a", "beast")
         a["wake_apps"] = ["codex", "claude"]

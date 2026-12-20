@@ -1282,22 +1282,60 @@ def _send(cfg, derpy_home, item, now=None):
 def flush(cfg, derpy_home, work, now=None):
     """Send what's waiting in the workspace's link-outbox, oldest first. Stops at the first one this process
     isn't allowed to send (a sandboxed agent), leaving it and the rest for the scheduled check.
-    Returns {outbox file name: message id} for what went."""
+    Returns {outbox file name: message id} for what went.
+
+    Two flushes can run at once (an agent's `derpy say` and the scheduled check), so each file is claimed by
+    renaming it before it is sent: the rename succeeds for exactly one process, and the other skips the file.
+    A claim left behind by a process that died is handed back after CLAIM_STALE_SECONDS."""
     box = Path(work) / "link-outbox"
     sent = {}
     if not box.is_dir():
         return sent
+    _reclaim_stale(box)
+    tag = ".%d.sending" % os.getpid()
     for f in sorted(box.glob("*.json")):
+        claim = f.with_name(f.name + tag)
         try:
-            item = json.loads(f.read_text("utf-8"))
+            f.rename(claim)
+        except OSError:
+            continue                              # another flush took it first, or it's gone
+        try:
+            os.utime(claim)                       # the claim's age, for _reclaim_stale
+            item = json.loads(claim.read_text("utf-8"))
         except (OSError, ValueError):
+            _unclaim(claim, f)
             continue
         try:
             sent[f.name] = _send(cfg, derpy_home, item, now=now)
         except OSError:
+            _unclaim(claim, f)
             break
-        f.unlink()
+        try:
+            claim.unlink()
+        except FileNotFoundError:
+            pass
     return sent
+
+
+CLAIM_STALE_SECONDS = 600
+
+
+def _unclaim(claim, original):
+    try:
+        claim.rename(original)
+    except OSError:
+        pass
+
+
+def _reclaim_stale(box, now=None):
+    """Give back claims whose process died before sending (older than CLAIM_STALE_SECONDS)."""
+    now = time.time() if now is None else now
+    for c in box.glob("*.json.*.sending"):
+        try:
+            if now - c.stat().st_mtime > CLAIM_STALE_SECONDS:
+                c.rename(c.with_name(c.name.split(".json.", 1)[0] + ".json"))
+        except OSError:
+            pass
 
 
 def inbox(cfg, last=10):

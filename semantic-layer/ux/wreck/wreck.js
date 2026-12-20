@@ -297,7 +297,7 @@
   // each position: engine.c dotpos() and wb.js dotPos() are the same maths (the engine test holds them together).
   const DOT_VS = `#version 300 es
 in vec4 aA; in vec2 aB; in vec4 aC;
-uniform vec2 uCen[18]; uniform float uSp[18]; uniform float uU, uT, uR, uHi, uLag, uGlow; uniform vec2 uRes;
+uniform vec2 uCen[18]; uniform float uSp[18]; uniform float uU, uT, uR, uHi, uLag, uGlow, uCrowd; uniform vec2 uRes;
 out vec4 vC; out float vR, vS, vFly, vGlow;
 float fly = 0.0;
 vec2 dotAt(float u) {
@@ -321,8 +321,12 @@ vec2 dotAt(float u) {
 void main() {
   vec2 p = dotAt(uU - uLag);
   if (uLag > 0.0 && fly <= 0.0) { gl_Position = vec4(2.0, 2.0, 0.0, 1.0); gl_PointSize = 0.0; return; }   // trails only behind dots in flight
-  vFly = fly; vR = (uR * (1.0 + 0.6 * fly) + uHi * 2.5) * (uLag > 0.0 ? 0.6 : 1.0); vC = uHi > 0.5 ? vec4(aC.rgb, 1.0) : aC; vGlow = uHi > 0.5 ? 0.6 : uGlow + 0.5 * fly;
-  vS = 2.0 * vR * 2.6 + 2.0;
+  // uCrowd (1 = few in flight, down to 0.15 when thousands take off together) tones down the swell and glow, and the
+  // sprite is only as big as its halo reaches, so a mass take-off doesn't multiply the pixels the card has to shade
+  float fl = fly * uCrowd;
+  vFly = fl; vR = (uR * (1.0 + 0.6 * fl) + uHi * 2.5) * (uLag > 0.0 ? 0.6 : 1.0); vC = uHi > 0.5 ? vec4(aC.rgb, 1.0) : aC;
+  vGlow = uLag > 0.0 ? 0.0 : uHi > 0.5 ? 0.6 : uGlow + 0.5 * fl;
+  vS = 2.0 * (vR + (vR * 1.1 + 0.8) * 1.6 * sqrt(vGlow / 0.4)) + 2.0;
   gl_Position = vec4(p.x / uRes.x * 2.0 - 1.0, 1.0 - p.y / uRes.y * 2.0, 0.0, 1.0); gl_PointSize = vS;
 }`;
   // each dot is a small lit sphere with a soft halo; dots in flight swell, glow brighter and leave a fading comet tail
@@ -348,7 +352,7 @@ void main() {
     try { pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, DOT_VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, DOT_FS)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr)); }
     catch (e) { console.warn('dots stay on the CPU: ' + e.message); return null; }
     const U = n => gl.getUniformLocation(pr, n), vao = gl.createVertexArray(), buf = gl.createBuffer();
-    const un = { cen: U('uCen'), sp: U('uSp'), u: U('uU'), t: U('uT'), r: U('uR'), hi: U('uHi'), res: U('uRes'), lag: U('uLag'), glow: U('uGlow'), fade: U('uFade') };
+    const un = { cen: U('uCen'), sp: U('uSp'), u: U('uU'), t: U('uT'), r: U('uR'), hi: U('uHi'), res: U('uRes'), lag: U('uLag'), glow: U('uGlow'), fade: U('uFade'), crowd: U('uCrowd') };
     gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     const at = n => gl.getAttribLocation(pr, n);
     gl.enableVertexAttribArray(at('aA')); gl.vertexAttribPointer(at('aA'), 4, gl.FLOAT, false, 24, 0);
@@ -356,7 +360,7 @@ void main() {
     gl.enableVertexAttribArray(at('aC')); gl.vertexAttribPointer(at('aC'), 4, gl.UNSIGNED_BYTE, true, 24, 20);
     let cap = 0;
     return {
-      draw(n, hidx, u, transit, r) {
+      draw(n, hidx, u, transit, r, flying) {
         gl.viewport(0, 0, jgl.width, jgl.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
         if (!n) return;
         gl.useProgram(pr); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -367,7 +371,10 @@ void main() {
         gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         // the halo thins as the crowd grows, so a million dots read as a glowing mass, not a white blot
         gl.uniform1f(un.glow, Math.max(0.05, Math.min(0.38, 3000 / Math.sqrt(n) / 60))); gl.uniform1f(un.hi, 0);
-        if (!calm()) for (let k = 5; k >= 1; k--) { gl.uniform1f(un.lag, transit * 0.045 * k); gl.uniform1f(un.fade, 0.28 * (1 - k / 6)); gl.drawArrays(gl.POINTS, 0, n); }
+        // comet tails: five steps for a few hundred movers, fewer as the crowd in flight grows, none past 20,000
+        gl.uniform1f(un.crowd, Math.max(0.15, Math.min(1, 1500 / Math.max(1, flying))));
+        const tails = calm() ? 0 : flying < 1500 ? 5 : flying < 6000 ? 3 : flying < 20000 ? 1 : 0;
+        for (let k = tails; k >= 1; k--) { gl.uniform1f(un.lag, transit * 0.045 * k); gl.uniform1f(un.fade, 0.28 * (1 - k / 6)); gl.drawArrays(gl.POINTS, 0, n); }
         gl.uniform1f(un.lag, 0); gl.uniform1f(un.fade, 1); gl.drawArrays(gl.POINTS, 0, n);
         if (hidx >= 0 && hidx < n) { gl.uniform1f(un.hi, 1); gl.drawArrays(gl.POINTS, hidx, 1); }
       },
@@ -483,15 +490,15 @@ void main() {
     E.wb_jcal(J.cal);
     const t0 = now(), jump = J.jump || calm() ? 1 : 0; J.jump = false;
     E.wb_jframe(J.u, J.t, jump, CK.before_days, J.tab.xy, J.tab.mx, J.tab.nc, J.tab.gc, J.tab.ramp, J.color, r * DPR, r * DPR * 2.15, S.robot >= 0 ? S.robot : 0xFFFFFFFF, transit, 10 * DPR, gpu ? 1 : 0);
-    const ems = now() - t0, ou = W.outU(18 + 2), hidx = ou[19] === 0xFFFFFFFF ? -1 : ou[19], changed = ou[18];
-    if (gpu) { if (J.wasCpu !== false) { jdots.getContext('2d').clearRect(0, 0, JW, JH); J.wasCpu = false; } GL.draw(J.sample, hidx, J.u, transit, r * DPR); posAt = -1; }
+    const ems = now() - t0, ou = W.outU(18 + 3), flying = ou[20], hidx = ou[19] === 0xFFFFFFFF ? -1 : ou[19], changed = ou[18];
+    if (gpu) { if (J.wasCpu !== false) { jdots.getContext('2d').clearRect(0, 0, JW, JH); J.wasCpu = false; } GL.draw(J.sample, hidx, J.u, transit, r * DPR, flying); posAt = -1; }
     else {
       if (GL && J.wasCpu !== true) GL.clear(); J.wasCpu = true;
       const img = new ImageData(new Uint8ClampedArray(W.mem.buffer, (fb) >>> 0, JW * JH * 4), JW, JH);
       jdots.getContext('2d').putImageData(img, 0, 0);
     }
     const ms = now() - t0;
-    J.ft = J.ft ? J.ft * 0.9 + ms * 0.1 : ms; J.ems = ems; J.changed = changed;
+    J.ft = J.ft ? J.ft * 0.9 + ms * 0.1 : ms; J.ems = ems; J.changed = changed; J.flying = flying;
     const cnt = W.outU(NS + 2);
     drawFlow(cnt);
     for (let n = 0; n < NS + 2; n++) if (J.lbl[n]) J.lbl[n].textContent = cnt[n] ? fmt(cnt[n]) : '';
@@ -1276,5 +1283,5 @@ void main() {
     // warm the referral web quietly so the layer's third graph has its data
     setTimeout(async () => { if (!WB3.data) { const was = S.tab; S.tab = 'web'; sizeWeb(); await refreshWeb(); S.tab = was; drawLayer(); } }, 1500);
   }
-  window.WRECK = { W, S, J, CACHE, T, WB3, switchTab, setDx, pickRobot, applyUX, setLayer, runFilter, profile };
+  window.WRECK = { W, S, J, CACHE, T, WB3, drawNow: () => { J.last = 0; frame(performance.now()); const gl = jgl.getContext("webgl2"); if (gl) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); }, switchTab, setDx, pickRobot, applyUX, setLayer, runFilter, profile };
 })().catch(e => { const l = document.getElementById('ln'); if (l) l.textContent = 'Could not start: ' + e.message; console.error(e); });

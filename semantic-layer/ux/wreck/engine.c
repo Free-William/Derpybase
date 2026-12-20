@@ -744,7 +744,7 @@ static u32 dotcol(u32 i, i32 nd, i32 day, i32 mode, const u32 *nodecol, const u3
 // fill, colours from the page. mode 0 colour by place, 1 by condition group, 2 by money spent so far.
 // gpu = 1: update the events only (the page draws jd on the graphics card); 0: also draw every dot into the frame buffer
 // and fill jx/jy. out_u[0..MN): patients at each place; out_u[MN]: dots that changed this frame; out_u[MN+1]: the
-// highlighted dot's index (or NONE). ext[]: each bubble's drawn radius; trips[a*MN+b]: trips so far.
+// highlighted dot's index (or NONE); out_u[MN+2]: dots in flight now. ext[]: each bubble's drawn radius; trips[a*MN+b]: trips so far.
 EXPORT void wb_jframe(float u, float t, i32 jump, i32 before, const float *nodexy, const float *nodemax, const u32 *nodecol,
                       const u32 *grpcol, const u32 *ramp, i32 mode, float r, float gap, u32 hi, float transit, float minr, i32 gpu) {
   if (!jd) return;
@@ -786,7 +786,9 @@ EXPORT void wb_jframe(float u, float t, i32 jump, i32 before, const float *nodex
     }
   }
   for (i32 i = 0; i < MN; i++) out_u[i] = cnt[i];
-  out_u[MN] = changed; out_u[MN + 1] = hidx;
+  u32 flying = 0;   // dots mid-flight between places now (the page thins trails and glow when a crowd takes off at once)
+  for (u32 i = 0; i < JN; i++) { const Dot *d = jd + i; if (d->from != 255 && d->fu > -1 && u >= d->fu && u - d->fu < transit) flying++; }
+  out_u[MN] = changed; out_u[MN + 1] = hidx; out_u[MN + 2] = flying;
   for (i32 nd = 0; nd < MN; nd++) {
     float g = gap, fit = nodemax[nd] / sqrtf_((float)nseat[nd] + 1.0f); if (fit < g) g = fit;
     jsp[nd] = g;

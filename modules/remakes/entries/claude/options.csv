@@ -1,0 +1,21 @@
+option_id,piece,label,what_it_changes,default,idea_id,how_to_toggle
+v01-trails,v01,Trails,Faint after-images show where each dot has just been,1,I01,#opt=v01-trails or Options
+v01-river,v01,Time river,A stacked strip under the map shows the share of patients in each part of care over the whole clock,1,I02,#opt=v01-river
+v01-returns,v01,Return rings,Patients who came back get a coral ring and a dashed loop back to the ER,1,I03,#opt=v01-returns
+v01-knee,v01,Stretched clock,First hours get most of the slider (log to day 10 then linear); off = linear 30 days,1,I04,#opt=v01-knee
+v01-counts,v01,Live counts,Each care place shows how many are there now,1,I05,#opt=v01-counts
+v01-halo,v01,Place halos,Each care place glows in proportion to how full it is,0,I06,#opt=v01-halo
+v03-trails,v03,Trails,Connected-scatter trails behind selected countries,1,I07,#opt=v03-trails
+v03-levels,v03,Four income levels,Gapminder's four income levels as background bands,1,I08,#opt=v03-levels
+v03-guess,v03,Guess first,Hide a country and let the viewer drop a guess before revealing it,0,I09,#opt=v03-guess
+v03-people,v03,People as dots,Each dot is 10 million people instead of one bubble per country,0,I10,#opt=v03-people
+v03-ghost,v03,Ghost of 1900,Faint dots where each country stood in 1900,0,I11,#opt=v03-ghost
+v03-log,v03,Log income axis,Log scale for income; off = linear,1,I12,#opt=v03-log
+v06-funnel,v06,Funnel limits,95% and 99.8% control limits around the overall rate so small groups don't shout,1,I13,#opt=v06-funnel
+v06-hop,v06,Hypothetical outcomes,Dots jitter through plausible draws (Poisson) so uncertainty is felt,0,I14,#opt=v06-hop
+v06-tiles,v06,Tile strip,Ranked tiles beside the funnel with the interval drawn as a whisker,1,I15,#opt=v06-tiles
+v06-labels,v06,Label outliers,Name only the groups outside the 99.8% limits,1,I16,#opt=v06-labels
+pb-people,pb,People dots,Each dot is a block of members; dots pour from stage to stage,1,I10,#opt=pb-people
+pb-funnel,pb,Fair comparison,Each group's stage rate gets funnel limits against the whole plan,1,I13,#opt=pb-funnel
+pb-gap,pb,Show the gap,The members lost between stages fall away and are counted as the gap to reach,1,I17,#opt=pb-gap
+pb-hop,pb,Hypothetical outcomes,Group stage rates jitter through plausible draws,0,I14,#opt=pb-hop

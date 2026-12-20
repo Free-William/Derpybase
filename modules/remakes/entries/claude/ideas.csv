@@ -1,0 +1,18 @@
+idea_id,source_title,source_url,credit,technique,used_in,how_we_changed_it
+I01,Gapminder Trendalyzer trails,https://www.gapminder.org/tools/,Gapminder Foundation (Hans Rosling and team),Trails behind moving marks,v01 v03,Trails fade with time instead of staying; per-dot in v01
+I02,How People Spend Their Day / A Day in the Life of Americans,https://flowingdata.com/2015/12/15/a-day-in-the-life-of-americans/,Nathan Yau (FlowingData),Dots drifting between activity clusters on a clock; share-over-time strip,v01,Care places instead of activities; strip stacked by part of care; synthetic patients
+I03,Patient journeys incumbent (return loops),docs/27-patient-journeys.md,Team DERPY (Claude),Coral loops for returns,v01,Kept as an option
+I04,Patient journeys incumbent (clock knee),docs/27-patient-journeys.md,Team DERPY (Claude),Stretched clock,v01,Kept as an option with linear alternative
+I05,Factorio production statistics,https://wiki.factorio.com/Production_statistics,Wube Software (game),Live counts at each node,v01,Counts on each care place
+I06,Mini Metro station crowding,https://dinopoloclub.com/games/mini-metro/,Dinosaur Polo Club (game),Stations swell and glow as they fill,v01,Halo radius from occupancy
+I07,Connected scatterplots,https://doi.org/10.1109/TVCG.2015.2467851,Haroz Kosara Franconeri (2016),Connected scatter over time,v03,Only for selected countries
+I08,Gapminder Dollar Street income levels,https://www.gapminder.org/fw/income-levels/,Gapminder Foundation,Four income levels,v03,Background bands with labels
+I09,Gapminder ignorance test / NYT You Draw It,https://www.nytimes.com/interactive/2015/05/28/upshot/you-draw-it-how-family-income-affects-childrens-college-chances.html,Gapminder; The Upshot (NYT),Guess before reveal,v03,Drop a dot for a hidden country then see the distance
+I10,Isotype,https://en.wikipedia.org/wiki/Isotype_(picture_language),Otto and Marie Neurath,Countable picture units,v03 pb,Dots as blocks of people
+I11,Small Multiples / then-and-now ghosts,https://flowingdata.com/,FlowingData (general practice),Reference ghost of an earlier state,v03,1900 ghosts
+I12,Log scales for income (Rosling),https://www.gapminder.org/tools/,Gapminder Foundation,Log income axis,v03,Toggle
+I13,Funnel plots for institutional comparison,https://doi.org/10.1002/sim.1970,David Spiegelhalter (2005),Control limits by volume,v06 pb,Limits from Poisson/binomial on the plan-wide rate
+I14,Hypothetical outcome plots,https://doi.org/10.1371/journal.pone.0142444,Hullman Resnick Adar (2015),Animated draws show uncertainty,v06 pb,Toggle; frozen under reduced motion
+I15,Tile maps and ranked tiles,https://www.datawrapper.de/blog,Datawrapper blog (general practice),Ranked tiles with intervals,v06,Whiskers from the same limits
+I16,Selective labelling,https://www.storytellingwithdata.com/,Cole Nussbaumer Knaflic,Label only what matters,v06,Only outside the 99.8% limits
+I17,Care cascades (HIV treatment cascade),https://www.cdc.gov/hiv/,CDC and the HIV care continuum literature,Stage-by-stage drop-off,pb,Diabetes stages from the semantic layer; gap counted as members to reach

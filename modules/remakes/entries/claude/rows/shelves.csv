@@ -1,0 +1,16 @@
+piece,id,label,accepts,max,exclusive,empty,help,default
+v01,Colour,Colour,dim,1,0,drop a dimension,Colours every dot by this field,channel
+v01,Group,Lanes,dim,1,0,no lanes,Splits the picture into one lane per value,
+v01,Size,Size,measure,1,0,same size,Sizes dots by this measure at the clock time,allowed
+v06,Measure,Measure,measure,1,0,drop a rate,The rate on the y axis of the funnel and the tiles,ed_per_1000
+v06,Unit,Compare,dim,1,0,drop a dimension,The groups compared fairly (one dot each),county_label
+v06,Split,Small multiples,dim,1,0,no split,One panel per value,
+pb,Stage1,Stage 1,measure,1,1,drop a count,First stage of the cascade (everyone),members_all
+pb,Stage2,Stage 2,measure,1,1,drop a count,Second stage,dm_members
+pb,Stage3,Stage 3,measure,1,1,drop a count,Third stage,a1c_tested
+pb,Stage4,Stage 4,measure,1,1,drop a count,Fourth stage (optional),
+pb,Unit,Compare,dim,1,0,drop a dimension,Groups compared stage by stage,county_label
+v03,X,X axis,measure,1,0,drop a measure,Horizontal position,gdp
+v03,Y,Y axis,measure,1,0,drop a measure,Vertical position,lex
+v03,Size,Size,measure,1,0,same size,Bubble area,pop
+v03,Colour,Colour,dim,1,0,one colour,Colour by group (3 hues + neutral grey for a 4th),region

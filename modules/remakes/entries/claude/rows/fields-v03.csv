@@ -1,0 +1,6 @@
+id,label,role,unit,grain,source,meaning,sensitivity
+region,World region,dim,,country,"Gapminder geo entities: world_4region","Gapminder's four world regions",public
+income,Income group,dim,,country,"Gapminder geo entities: income_groups (World Bank grouping)","World Bank income group as Gapminder records it today",public
+lex,Life expectancy,measure,years,country x year,"Gapminder Fast Track lex (http://gapm.io/dlex)","Life expectancy at birth; later years are Gapminder projections",public
+gdp,Income per person,measure,$ PPP 2021,country x year,"Gapminder Fast Track gdp_pcap (http://gapm.io/dgdpcap_cppp)","GDP per person, PPP, constant 2021 international dollars",public
+pop,Population,measure,thousand people,country x year,"Gapminder Fast Track pop","Total population",public

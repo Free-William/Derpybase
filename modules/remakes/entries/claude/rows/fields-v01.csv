@@ -1,0 +1,11 @@
+id,label,role,unit,grain,source,meaning,sensitivity
+channel,Way in,dim,,patient,"journeys.json a.channel (make_journeys.py, synthetic)","How the patient first reached care: walk-in, ambulance, urgent care, clinic appointment or nursing facility",invented
+age_band,Age band,dim,,patient,journeys.json a.age_band,"Age band at first contact",invented
+payer,Payer,dim,,patient,"journeys.json a.payer (Pinwheel inputs)","Who pays: invented plans named after the Pinwheel world",invented
+cond,Condition,dim,,patient,journeys.json a.cond,"The broad reason for the visit, from the generator's condition list",invented
+esi,Acuity (ESI),dim,level,patient,journeys.json a.esi,"Emergency Severity Index 1 (most urgent) to 5",invented
+outcome,30-day outcome,dim,,patient,journeys.json a.outcome,"Where the patient was on day 30 (home means where they live)",invented
+ret,Came back,dim,,patient,journeys.json a.ret,"Whether the patient returned within 30 days (viz label, not an episode rule)",invented
+weekday,First contact day,time,,patient,journeys.json a.weekday,"Weekday of first contact",invented
+allowed,Allowed $ so far,measure,$,patient x minute,"journeys.json s.allowed (rates from stage-A inputs)","Allowed dollars accrued up to the clock time",invented
+door_to_provider,Door to provider,measure,minutes,ER visit,journeys.json a.door_to_provider,"Minutes from ER door to first provider",invented

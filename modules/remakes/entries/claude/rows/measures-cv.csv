@@ -1,0 +1,15 @@
+id,label,num,den,scale,unit,kind,better,layer_measure,meaning
+ed_per_1000,ED visits per 1000,ed_visits,months,12000,visits,rate,low,ed_per_1000,Emergency visits per 1000 member-years
+admits_per_1000,Admissions per 1000,admits,months,12000,stays,rate,low,admits_per_1000,Hospital stays per 1000 member-years
+readmit_rate,30-day readmission rate,readmits,admits,100,%,rate,low,readmit_rate,Stays starting within 30 days of a discharge per stay
+pmpm,Medical cost PMPM,allowed,months,1,$,rate,low,pmpm,Allowed dollars per member per month
+rx_pmpm,Pharmacy cost PMPM,rx_allowed,months,1,$,rate,low,rx_pmpm,Pharmacy allowed per member per month
+pcp_per_1000,Primary care visits per 1000,pcp_visits,months,12000,visits,rate,high,,Primary care and telehealth visits per 1000 member-years
+dm_prev,Diabetes prevalence,has_diabetes,rows,100,%,rate,,prevalence,Share of member-years with diabetes
+wellness_rate,Preventive visit rate,wellness_visit,rows,100,%,rate,high,wellness_rate,Share of member-years with a preventive visit
+a1c_per_dm,HbA1c tests per member with diabetes,a1c_tests,has_diabetes,1,tests,rate,high,a1c_tested,"Tests, not tested members: the layer's a1c_tested counts members; this cut has test counts only"
+members_all,Member-years,rows,,1,member-years,count,,member_years,One member in one year
+dm_members,Members with diabetes,has_diabetes,,1,members,count,,dm_members,Member-years with diabetes on file
+a1c_tested,HbA1c tests (capped at one per member),a1c_tests,,1,members,count_capped:has_diabetes,,a1c_tested,"Tests counted up to one per member with diabetes, so the stage can't exceed the stage before it (approximation in this cut; held for exact tested-member counts)"
+wellness_members,Members with a preventive visit,wellness_visit,,1,members,count,,wellness_rate,Member-years with a preventive visit
+pcp_members,Primary care visits (capped at one per member),pcp_visits,,1,members,count_capped:rows,,,"Visits capped at one per member-year: an approximation of 'saw primary care'"

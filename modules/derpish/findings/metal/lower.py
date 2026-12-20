@@ -131,7 +131,12 @@ class Program:
             kind = "bits" if bits else "col"
             kinds[st["name"]] = kind
             g = row.get("gives") or "x1"
-            self.gives[st["name"]] = leaves.get(g) if g[0] == "x" else g
+            source = leaves.get(g) if g[0] == "x" else g
+            # Packed constants lose their unit (a day becomes an integer).
+            # Inputs and lanes must stay live so each batch can supply its unit.
+            if source and source[0] == "const":
+                source = self.static_unit(args[int(g[1:]) - 1], kinds)
+            self.gives[st["name"]] = source
             self.steps.append({"name": st["name"], "word": st["word"], "kind": kind, "leaves": leaves,
                                "yes": parse(row["yes"]) if bits else None, "known": parse(row["known"]),
                                "value": None if bits else parse(row["value"])})
@@ -374,11 +379,14 @@ def test_operand_units():
     choice = 'low=plus(f_finish|1);room=at least(60|low);choice=either(room|low|"full");'
     minutes = [{"finish": x} for x in (0, 1, 2, 60)]
     leap = dt.date(2024, 2, 29)
+    T.context["review", "cutoff"] = {"kind": "day", "value": leap.isoformat()}
     rows_day = [{"a": None, "c": -1, "d": leap}]
     pred = "p=at least(f_c|0);"
     day = pred + "e=either(p|f_a|f_d);"
     month = pred + "m=month of(f_d);e=either(p|f_a|m);l=larger of(e|m)"
     cases = [
+        ("R4 add", "m=day before(@cutoff);s=plus(m|1)", rows_day),
+        ("R4 order", "m=earlier of(@cutoff|f_d);s=at least(m|0)", rows_day),
         ("R1 add", day + "m=day before(e);s=plus(m|1)", rows_day),
         ("R1 order", month + ";s=at least(l|f_d)", rows_day),
         ("R1 blank", day + "m=day before(e);s=is empty(m)", rows_day),
@@ -419,6 +427,12 @@ def test_operand_units():
     for steps, value, expected in [
         (day + "s=day before(e)", day_number(leap) - 1, leap - dt.timedelta(days=1)),
         (day + "s=earlier of(e|f_d)", day_number(leap), leap),
+        ("s=day before(@cutoff)", day_number(leap) - 1, leap - dt.timedelta(days=1)),
+        ("s=earlier of(@cutoff|f_d)", day_number(leap), leap),
+        ("s=later of(@cutoff|f_d)", day_number(leap), leap),
+        ("m=day before(@cutoff);s=month of(m)", 24289, "2024-02"),
+        (pred + "m=later of(@cutoff|f_d);e=either(p|f_d|m);s=day before(e)",
+         day_number(leap) - 1, leap - dt.timedelta(days=1)),
         (month, 24289, "2024-02"),
     ]:
         prog = build("decode", steps, rows_day)

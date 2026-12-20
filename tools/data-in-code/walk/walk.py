@@ -22,6 +22,9 @@ import sys
 import tokenize
 from collections import Counter, defaultdict
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "code-layer"))
+import layer  # noqa: E402  (tools/code-layer, PR 408)
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 TEST = re.compile(r"(^|/)(tests?|testing)(/|$)|(^|/)test_[^/]*$|_test\.|\.test\.|(^|/)mutat|(^|/)conftest\.py$", re.I)
@@ -102,22 +105,12 @@ class Book:
 
 
 # ---- files ----------------------------------------------------------------------------------------------------------
-def skipped(root):
-    out = set()
-    for name, col in (("skip.csv", "path"), ("generated.csv", "output")):
-        p = os.path.join(root, "tools", "dup-scan", name)
-        if os.path.exists(p):
-            with open(p, encoding="utf-8") as f:
-                out |= {r[col] for r in csv.DictReader(f) if r.get(col)}
-    return {s for s in out if not s.startswith("kernel")}  # the kernel is walked: it is the first layer
-
-
 def files(root):
     try:
         listed = subprocess.run(["git", "-C", root, "ls-files"], capture_output=True, text=True, check=True).stdout.split("\n")
     except (OSError, subprocess.CalledProcessError):
         listed = [os.path.relpath(os.path.join(d, f), root) for d, ds, fs in os.walk(root) for f in fs]
-    skips = skipped(root)
+    skips = layer.skipped(root)  # one copy: tools/code-layer reads skip.csv + generated.csv, kernel kept
     for rel in sorted(x.replace(os.sep, "/") for x in listed if x):
         ext = os.path.splitext(rel)[1].lower()
         if ext not in CODE_EXT or any(part in SKIPD for part in rel.split("/")):
@@ -488,11 +481,6 @@ def html_parts(src):
 # ---- the walk -------------------------------------------------------------------------------------------------------
 def card_ranges(root):
     """Line ranges of exact code-layer shape members that rebuilt from their rows: {file: [(a, b, shape)]}."""
-    sys.path.insert(0, os.path.join(root, "tools", "code-layer"))
-    try:
-        import layer  # noqa: E402  (tools/code-layer, PR 408)
-    finally:
-        sys.path.pop(0)
     import contextlib
     with contextlib.redirect_stdout(io.StringIO()):
         res = layer.run(root, os.path.join(HERE, "out", ".code-layer"), False)

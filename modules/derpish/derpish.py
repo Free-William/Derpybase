@@ -377,6 +377,21 @@ def multiple(x, n, way):
     return int(out) if out.denominator == 1 else float(out)
 
 
+def writer_sheet(T=None):
+    """The words a writer is shown by default (rows/sheet.csv marks the rest "more"): every word stays in the language
+    and in programs; the sheet only decides what goes in front of a writer (word-removal runs, PR 613, 2026-12-20:
+    cutting 43 rarely used words kept meaning within noise, and a short sheet suits small models)."""
+    more = {r["word"] for r in more_words()}
+    with open(os.path.join(HERE, "rows", "words.csv"), newline="") as f:
+        return [r["word"] for r in csv.DictReader(f) if r["word"] not in more]
+
+
+def more_words():
+    """The words kept off the default writer sheet, with why (rows/sheet.csv)."""
+    with open(os.path.join(HERE, "rows", "sheet.csv"), newline="") as f:
+        return [r for r in csv.DictReader(f) if r["sheet"] == "more"]
+
+
 def habits():
     """How to write Derpish, one line per habit (rows/habits.csv). Held-out asks, 2026-12-19: one sentence of writer
     guidance beat a new word for purpose; habits are tested the same way as words."""

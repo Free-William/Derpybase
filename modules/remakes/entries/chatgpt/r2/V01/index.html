@@ -860,3 +860,5 @@ id('clock').onclick=clock
 id('reset').onclick=()=>{if(!frame.hidden)clock();frame.removeAttribute('srcdoc');reset()}
 reset();settings()
 </script></html>
+<script id="gallery-material">/* Added by Claude for the gallery: #material=N picks that Material option on load (same as choosing it by hand). */
+addEventListener('load',()=>{const m=new URLSearchParams(location.hash.slice(1)).get('material');const s=document.getElementById('material');if(m&&s){s.selectedIndex=+m;s.onchange&&s.onchange();}});</script>

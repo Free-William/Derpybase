@@ -1,0 +1,19 @@
+fork,option,status,decided_by,at,why
+default-round,round 2 takes win by default,chosen,Will,2026-12-20T23:30Z,"""In general, your round 2 options won out, so assume that unless I say otherwise."""
+wild-themes,Gemini/Antigravity Meat (bacon),chosen,Will,2026-12-20T23:30Z,"""Antigravity's bacon was genuinely funny"""
+wild-themes,Claude Meat/Pasta/Papercraft skins,saved,Will,2026-12-20T23:30Z,"""everyone's were same-y"""
+wild-themes,Gemini/Antigravity Pasta and Origami,saved,Will,2026-12-20T23:30Z,"""everyone's were same-y"""
+wild-themes,ChatGPT/Codex Meat/Pasta/Origami,not judged,Will,2026-12-20T23:30Z,"Will saw only a blank screen: the gallery wrapper nested Codex's 4 MB V01 inside a second iframe; fixed 23:32Z by a redirect to V01#material=N (see notes-blank-wrapper.md)"
+pb,Gemini/Antigravity Cedar Valley Command Atlas,chosen,Will,2026-12-20T23:30Z,"""Gemini's Cedar Valley Command Atlas is also great"""
+pb,Claude round 2 Cascade Bench,chosen,Will,2026-12-20T23:30Z,"round 2 default (""also great"" puts Gemini's beside it)"
+pb,ChatGPT/Codex round 2 best,saved,Will,2026-12-20T23:30Z,round 2 default; not singled out
+v06,Claude round 2 Measure Bench,chosen,Will,2026-12-20T23:30Z,"""For V06, your and Gemini's round 2s were the best."""
+v06,Gemini/Antigravity round 2 Cedar Valley,chosen,Will,2026-12-20T23:30Z,"""For V06, your and Gemini's round 2s were the best."""
+v06,ChatGPT/Codex round 2 V06,saved,Will,2026-12-20T23:30Z,not named best
+v06,all round 1 takes,saved,Will,2026-12-20T23:30Z,round 2 default
+v03,every V03 take (both rounds and all families),chosen,Will,2026-12-20T23:30Z,"""that's just a nice general gallery and we don't use that dataset much, so put 'em all in."""
+v01,Claude round 1 Patient journeys,chosen,Will,2026-12-20T23:30Z,"""For V01, your round 1 and everyone's round 2s were great."""
+v01,Claude round 2 Journey Studio,chosen,Will,2026-12-20T23:30Z,"""everyone's round 2s were great"""
+v01,ChatGPT/Codex round 2 Copperbeech V01,chosen,Will,2026-12-20T23:30Z,"""everyone's round 2s were great"""
+v01,Gemini/Antigravity round 2 V01,chosen,Will,2026-12-20T23:30Z,"""everyone's round 2s were great"""
+v01,other round 1 takes,saved,Will,2026-12-20T23:30Z,round 2 default

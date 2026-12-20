@@ -117,3 +117,8 @@ match by,{1} checked with {2} by {3},person,R36.
 match by,{1} against {2} by {3},person,R36.
 days after within,{1} within {3} days of {2},person,R37: deposit due within 10 days.
 hours between,hours from {1} to {2},person,R37.
+numbered from,number {1} starting at {2},person,R41.
+from place,{1} starting at row {2},person,R41: start at row three.
+length of,the characters in {1},person,R41.
+every nth,every {2}th of {1},person,R41: every fifth row.
+lines of,{1} one per line,person,R41.

@@ -1849,3 +1849,19 @@ at,by,item,attr,value
 2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks,why,"Richest data-first rows and the only take run on a real GPU; synthesis adds the Codex guards (labels, contrast, one context, limits) and fixes colour drift"
 2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks,status,chosen
 2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks/gemini-rows,verdict,chosen
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick,ask,How can a listener inspect clip overlap?
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick,where,branch:fork/b21/codex-derpy
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick,stakes,reversible
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick,status,open
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick/overlap,label,overlap bars
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick/overlap,depth,tried
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick/overlap,evidence,modules/terrain/b21/replay.html
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick/overlap,result,kick overlap view across 26 bars
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick/dropout,label,dropout bars
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick/dropout,depth,tried
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick/dropout,evidence,modules/terrain/b21/replay.html
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick/dropout,result,kick dropout view across 26 bars
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick,chose,overlap
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick,why,Direct answer to g.13 with dropout retained as an optional inverse view
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick,status,chosen
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick/overlap,verdict,chosen

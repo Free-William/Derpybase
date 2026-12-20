@@ -791,7 +791,7 @@
         st = {
           svg: svg, cv: cv, ctx: cv.getContext('2d'), items: [], byEl: new Map(), mstate: new Map(),
           look: 'desk', raf: 0, animating: false, hovered: null, focused: null, pressed: null, pressHit: null,
-          legendCat: null, spring: 0, vel: 0, ripples: [], impulses: [], nudges: [], distinctColors: 1,
+          legendCat: null, spring: 0, vel: 0, ripples: [], impulses: [], nudges: [], fired: { releases: 0, ripples: 0, impulses: 0 }, distinctColors: 1,
           plot: { x0: 0, y0: 0, x1: 800, y1: 500 }, t0: now(), lastT: now(), frames: 0,
           obs: null, mq: null, listeners: [], visible: true
         };
@@ -865,12 +865,13 @@
             var ms = getMS(t), tNow = now();
             ms.hoverVel += fx.rebound_kick;
             ms.wake = Math.max(ms.wake, 1.0);
+            st.fired.releases++; st.fired.ripples++;   /* counted, so a test on a slow machine can see a release whose light has already faded */
             st.ripples.push({ cx: hit.cx, cy: hit.cy, r0: Math.max(4, found.rad * 0.4), r1: Math.max(30, found.rad * 2.1), col: found.col, start: tNow, dur: arcade ? 480 : 340, mode: 0 });
             if (arcade) {
-              st.ripples.push({ cx: hit.cx, cy: hit.cy, r0: Math.max(6, found.rad * 0.55), r1: Math.max(42, found.rad * 2.75), col: found.col, start: tNow + 85, dur: 540, mode: 1 });
+              st.fired.ripples++; st.ripples.push({ cx: hit.cx, cy: hit.cy, r0: Math.max(6, found.rad * 0.55), r1: Math.max(42, found.rad * 2.75), col: found.col, start: tNow + 85, dur: 540, mode: 1 });
             }
             if (found.kind === 1) {
-              st.impulses.push({ el: t, u0: hit.u, start: tNow, dur: arcade ? 620 : 420 });
+              st.fired.impulses++; st.impulses.push({ el: t, u0: hit.u, start: tNow, dur: arcade ? 620 : 420 });
             }
             if (fx.neighbor_kick > 0.005) {
               var cands = [];
@@ -1412,7 +1413,7 @@
         return {
           look: st.look, calm: E.isCalm(), animating: st.animating, mode: svg.dataset.gpuMarks || '',
           hovered: !!st.hovered, focused: !!st.focused, pressed: !!st.pressed, legendCat: st.legendCat,
-          ripples: st.ripples.length, impulses: st.impulses.length, pendingNudges: st.nudges.length,
+          ripples: st.ripples.length, impulses: st.impulses.length, pendingNudges: st.nudges.length, firedReleases: st.fired.releases, firedRipples: st.fired.ripples, firedImpulses: st.fired.impulses,
           wakes: wakes, symps: symps, nudged: nudged,
           maxHover: +maxH.toFixed(3), maxPress: +maxP.toFixed(3), maxWake: +maxW.toFixed(3),
           maxSympathy: +maxS.toFixed(3), maxNudge: +maxN.toFixed(3),

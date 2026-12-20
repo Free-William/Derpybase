@@ -176,7 +176,7 @@ async function openSuiteView(p, look, viz) {
     }));
     ok(holdSnap.pressed && holdSnap.maxPress > 0.35, `subtle (${look}): press detent compresses while held (pressed=${holdSnap.pressed}, maxPress=${holdSnap.maxPress})`);
     const expectRipples = look === 'arcade' ? 2 : 1;
-    ok(relSnap.ripples >= expectRipples, `subtle (${look}): release fires pointer-exact ripple(s) (ripples=${relSnap.ripples}, expected>=${expectRipples})`);
+    ok(relSnap.firedReleases === holdSnap.firedReleases + 1 && relSnap.firedRipples - holdSnap.firedRipples >= expectRipples, `subtle (${look}): release fires pointer-exact ripple(s) (ripples fired=${relSnap.firedRipples - holdSnap.firedRipples}, expected>=${expectRipples}; counted, not timed, so a slow runner still sees them)`);
     const peakNudge = Math.max(relSnap.maxNudge, nbSnap.maxNudge);
     ok(nbSnap.nudged >= 1 || relSnap.nudged >= 1 || peakNudge > 0.01 || relSnap.pendingNudges >= 1, `subtle (${look}): adjacent neighbour receives sympathetic micro-rebound (pending=${relSnap.pendingNudges}, nudged=${Math.max(relSnap.nudged, nbSnap.nudged)}, peakNudge=${peakNudge})`);
 
@@ -192,7 +192,7 @@ async function openSuiteView(p, look, viz) {
       svg.querySelectorAll('text').forEach(t => { const b = t.getBoundingClientRect(); if (b.width < 2 || b.right < cr.left || b.left > cr.right) return; texts++; for (const [fx, fy] of [[.5, .5], [.2, .5], [.8, .5]]) if (px(b.left + b.width * fx, b.top + b.height * fy) > 6) { textHits++; break; } });
       return Object.assign({ texts, textHits }, st.inspect());
     });
-    ok(dualSnap.hovered && dualSnap.focused && dualSnap.guideAlpha > 0.05 && dualSnap.textHits === 0, `subtle (${look}): hover + keyboard focus + sightline coexist with 0/${dualSnap.texts} label hits (guide=${dualSnap.guideAlpha})`);
+    ok(dualSnap.hovered && dualSnap.focused && dualSnap.guideAlpha > 0.05 && dualSnap.textHits === 0, `subtle (${look}): hover + keyboard focus + sightline coexist with 0/${dualSnap.texts} label hits (hovered=${!!dualSnap.hovered}, focused=${!!dualSnap.focused}, hits=${dualSnap.textHits}, guide=${dualSnap.guideAlpha})`);
 
     // (e) Keyboard Enter press & release on focused mark triggers ripple
     await p.keyboard.down('Enter'); await p.waitForTimeout(80); await p.keyboard.up('Enter'); await p.waitForTimeout(40);
@@ -234,7 +234,7 @@ async function openSuiteView(p, look, viz) {
       await new Promise(r => setTimeout(r, 50));
       return { uTracked: +uTracked.toFixed(3), snap: st.inspect() };
     });
-    ok(!lineImp.missing && lineImp.uTracked >= 0 && lineImp.uTracked <= 1 && lineImp.snap.impulses >= 1, `subtle (${look}): line tracks cursor bead (u=${lineImp.uTracked}) and fires bidirectional curve impulse (imp=${lineImp.snap && lineImp.snap.impulses})`);
+    ok(!lineImp.missing && lineImp.uTracked >= 0 && lineImp.uTracked <= 1 && lineImp.snap.firedImpulses >= 1, `subtle (${look}): line tracks cursor bead (u=${lineImp.uTracked}) and fires bidirectional curve impulse (fired=${lineImp.snap && lineImp.snap.firedImpulses})`);
 
     report.subtle[look] = { wakeSnap, sheenDiff, holdSnap, relSnap, nbSnap, dualSnap, kbSnap, legSnap, lineImp };
   }

@@ -1,0 +1,25 @@
+program,scope,step,name,word,args
+lace row,code/fork/data/examples/gearwell/score,1,los,field,"it|""los"""
+lace row,code/fork/data/examples/gearwell/score,2,acute value,field,"it|""acute"""
+lace row,code/fork/data/examples/gearwell/score,3,acute number,plus,acute value|0
+lace row,code/fork/data/examples/gearwell/score,4,acute zero,is,acute number|0
+lace row,code/fork/data/examples/gearwell/score,5,acute,not,acute zero
+lace row,code/fork/data/examples/gearwell/score,6,charlson,field,"it|""charlson"""
+lace row,code/fork/data/examples/gearwell/score,7,ed6,field,"it|""ed6"""
+lace row,code/fork/data/examples/gearwell/score,8,test,at least,los|1
+lace row,code/fork/data/examples/gearwell/score,9,test 2,not,test
+lace row,code/fork/data/examples/gearwell/score,10,test 3,at least,3|los
+lace row,code/fork/data/examples/gearwell/score,11,test 4,at least,6|los
+lace row,code/fork/data/examples/gearwell/score,12,test 5,at least,13|los
+lace row,code/fork/data/examples/gearwell/score,13,v,either,test 5|5|7
+lace row,code/fork/data/examples/gearwell/score,14,v 2,either,test 4|4|v
+lace row,code/fork/data/examples/gearwell/score,15,v 3,either,test 3|los|v 2
+lace row,code/fork/data/examples/gearwell/score,16,l,either,test 2|0|v 3
+lace row,code/fork/data/examples/gearwell/score,17,test 6,at least,charlson|4
+lace row,code/fork/data/examples/gearwell/score,18,test 7,not,test 6
+lace row,code/fork/data/examples/gearwell/score,19,c,either,test 7|charlson|5
+lace row,code/fork/data/examples/gearwell/score,20,v 4,either,acute|3|0
+lace row,code/fork/data/examples/gearwell/score,21,v 5,plus,l|v 4
+lace row,code/fork/data/examples/gearwell/score,22,v 6,plus,v 5|c
+lace row,code/fork/data/examples/gearwell/score,23,v 7,smaller of,ed6|4
+lace row,code/fork/data/examples/gearwell/score,24,v 8,plus,v 6|v 7

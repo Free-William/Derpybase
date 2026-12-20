@@ -1,0 +1,8 @@
+program,target,rows,agree with Derpish,agree with Python,Derpish agrees with Python,held where Python answered,ms,note
+lace row,c,20000,20000,19931,19931,69,0.052,2.9 ms per million rows
+lace row,rust,20000,20000,19931,19931,69,0.052,
+lace row,wasm,20000,20000,19931,19931,69,0.728,
+lace row,arm64-neon,20000,20000,19931,19931,69,,
+lace row,arm64-sve2,20000,20000,19931,19931,69,,
+lace row,duckdb,20000,20000,19931,19931,69,321.333,
+lace row,cuda (cpu emulation),20000,20000,19931,19931,69,,"the .cu's logic, run serially on the CPU; GPU runs are the boxes' (gpu/)"

@@ -1,0 +1,278 @@
+label,test,result,code,seconds,last_line
+before,coordination/test_ledger.py,pass,,2.4,(from log)
+before,data/examples/cedar-valley/layer/test_layer.py,fail,,240.0,(from log)
+before,data/examples/gearwell/pipeline/test_analytic.py,pass,,0.1,(from log)
+before,data/examples/gearwell/pipeline/test_preview.py,pass,,0.0,(from log)
+before,data/examples/pokemon/test_build.py,pass,,0.4,(from log)
+before,data/stage-a/checks/test_static_checks.py,pass,,0.1,(from log)
+before,docs/gallery/test_gallery.py,pass,,10.8,(from log)
+before,installer/test_installer.py,pass,,39.2,(from log)
+before,kernel/test_bi_flex.py,pass,,2.6,(from log)
+before,kernel/test_bi_roundtrip.py,pass,,13.6,(from log)
+before,kernel/test_derpybase_cli.py,pass,,0.1,(from log)
+before,kernel/test_derpybase_mini.py,pass,,3.3,(from log)
+before,kernel/test_semantic_layer.py,pass,,78.7,(from log)
+before,kernel/test_valid_date_bounds.py,pass,,0.1,(from log)
+before,modules/bi-blend/test_blend.py,pass,,2.0,(from log)
+before,modules/bi-improve/test_improve.py,pass,,1.5,(from log)
+before,modules/bi-lint/test_lint.py,pass,,0.1,(from log)
+before,modules/cloud-trials/test_homes.py,pass,,0.1,(from log)
+before,modules/cloud-trials/test_trials.py,pass,,0.1,(from log)
+before,modules/data-io/test_data_io.py,pass,,0.9,(from log)
+before,modules/deadends/test_deadends.py,pass,,0.1,(from log)
+before,modules/derpish/test_derpish.py,pass,,52.6,(from log)
+before,modules/desktop/test_gen.py,pass,,0.1,(from log)
+before,modules/dossier/test_dossier.py,pass,,9.9,(from log)
+before,modules/fleet/test_fleet.py,pass,,80.0,(from log)
+before,modules/forks/test_forks.py,pass,,1.9,(from log)
+before,modules/get-derpy/test_get_derpy.py,pass,,0.1,(from log)
+before,modules/green/test_green.py,pass,,0.2,(from log)
+before,modules/groovy/loft/receipt/minions/test_minions.py,pass,,4.5,(from log)
+before,modules/handover/test_handover.py,pass,,1.5,(from log)
+before,modules/hojak/test_hojak.py,pass,,0.1,(from log)
+before,modules/homes/test_studio.py,pass,,0.1,(from log)
+before,modules/library/test_library.py,pass,,0.3,(from log)
+before,modules/majordomo/test_majordomo.py,pass,,0.7,(from log)
+before,modules/ossie/test_ossie_bridge.py,pass,,38.4,(from log)
+before,modules/pbi-blend/test_pbi_blend.py,pass,,0.8,(from log)
+before,modules/pbi-improve/test_pbi_improve.py,pass,,1.2,(from log)
+before,modules/process-log/test_gates.py,pass,,0.2,(from log)
+before,modules/process-log/test_process.py,pass,,0.1,(from log)
+before,modules/pruned/tries/test_reconcile.py,pass,,0.1,(from log)
+before,modules/pruned/tries/test_rowdiff.py,pass,,0.0,(from log)
+before,modules/rights/test_rights.py,pass,,2.2,(from log)
+before,modules/savant/test_helpers.py,pass,,0.9,(from log)
+before,modules/savant/test_savant.py,pass,,1.3,(from log)
+before,modules/switchboard/communities/test_communities.py,pass,,0.9,(from log)
+before,modules/switchboard/communities/test_interpret.py,pass,,0.1,(from log)
+before,modules/switchboard/communities/test_voices.py,pass,,0.6,(from log)
+before,modules/switchboard/test_ask_ids.py,pass,,0.2,(from log)
+before,modules/switchboard/test_switchboard.py,pass,0,14.7,OK
+before,modules/tabletop/test_tabletop.py,pass,0,0.1,OK
+before,pages/test_build.py,pass,0,0.2,OK
+before,project/test_project.py,pass,0,5.0,"16 tests, 79 checks, 0 failed"
+before,semantic-layer/campaign/test_campaign.py,pass,0,0.1,OK
+before,semantic-layer/ux/journeys/test_journeys.py,pass,0,2.9,OK
+before,semantic-layer/ux/pagekit/test_pagekit.py,pass,0,0.1,OK
+before,semantic-layer/ux/suite/test_aliases.py,pass,0,0.0,
+before,semantic-layer/ux/suite/test_datasets.py,pass,0,0.1,OK
+before,semantic-layer/ux/suite/test_drill.py,pass,0,0.0,
+before,semantic-layer/ux/suite/test_transpose.py,pass,0,0.0,
+before,semantic-layer/ux/test_architecture_bridge.py,pass,0,0.8,OK
+before,semantic-layer/ux/test_pipeline_bridge.py,pass,0,11.0,OK
+before,semantic-layer/ux/test_pipeline_rows.py,pass,0,2.8,OK
+before,semantic-layer/ux/test_snap_kit.py,fail,timeout,150.1,over 150s
+before,semantic-layer/ux/test_store_studio.py,pass,0,0.3,OK
+before,semantic-layer/ux/test_studio_charts.py,fail,1,66.9,FAILED (errors=1)
+before,semantic-layer/ux/test_studio_dash.py,fail,timeout,150.1,over 150s
+before,semantic-layer/ux/test_studio_drawn.py,pass,0,2.3,OK
+before,semantic-layer/ux/test_studio_feel.py,fail,timeout,150.1,over 150s
+before,semantic-layer/ux/test_studio_snap.py,fail,timeout,150.1,over 150s
+before,semantic-layer/ux/test_tall_table_bridge.py,pass,0,1.6,OK
+before,site/test_evidence_panel.py,pass,0,1.2,OK
+before,site/test_evidence_scope.py,pass,0,1.8,fatal: bad object 0000000000000000000000000000000000000000
+before,tools/code-layer/test_layer.py,pass,0,0.1,OK
+before,tools/core-line/test_check.py,pass,0,14.4,OK
+before,tools/data-in-code/test_survey.py,pass,0,0.1,OK
+before,tools/dup-scan/test_check.py,pass,0,15.7,OK
+before,tools/mutate/test_run.py,pass,0,1.8,OK
+round1,coordination/test_ledger.py,pass,,4.0,(from log)
+round1,data/examples/cedar-valley/layer/test_layer.py,fail,,0.1,(from log)
+round1,data/examples/gearwell/pipeline/test_analytic.py,pass,,0.1,(from log)
+round1,data/examples/gearwell/pipeline/test_preview.py,fail,,0.1,(from log)
+round1,data/examples/pokemon/test_build.py,pass,,1.4,(from log)
+round1,data/stage-a/checks/test_static_checks.py,pass,,0.1,(from log)
+round1,docs/gallery/test_gallery.py,pass,,10.2,(from log)
+round1,installer/test_installer.py,fail,,38.4,(from log)
+round1,kernel/test_bi_flex.py,fail,,0.2,(from log)
+round1,kernel/test_bi_roundtrip.py,fail,,0.6,(from log)
+round1,kernel/test_derpybase_cli.py,pass,,0.1,(from log)
+round1,kernel/test_derpybase_mini.py,fail,,3.1,(from log)
+round1,kernel/test_semantic_layer.py,fail,,0.1,(from log)
+round1,kernel/test_valid_date_bounds.py,pass,,0.1,(from log)
+round1,modules/bi-blend/test_blend.py,fail,,1.8,(from log)
+round1,modules/bi-improve/test_improve.py,fail,,0.9,(from log)
+round1,modules/bi-lint/test_lint.py,fail,,0.1,(from log)
+round1,modules/cloud-trials/test_homes.py,fail,,0.2,(from log)
+round1,modules/cloud-trials/test_trials.py,pass,,0.2,(from log)
+round1,modules/data-io/test_data_io.py,fail,,0.9,(from log)
+round1,modules/deadends/test_deadends.py,pass,,0.2,(from log)
+round1,modules/derpish/test_derpish.py,fail,,2.0,(from log)
+round1,modules/desktop/test_gen.py,pass,,0.1,(from log)
+round1,modules/dossier/test_dossier.py,pass,,12.5,(from log)
+round1,modules/fleet/test_fleet.py,fail,,15.6,(from log)
+round1,modules/forks/test_forks.py,fail,,1.9,(from log)
+round1,modules/get-derpy/test_get_derpy.py,fail,,0.1,(from log)
+round1,modules/green/test_green.py,pass,,0.3,(from log)
+round1,modules/groovy/loft/receipt/minions/test_minions.py,pass,,4.2,(from log)
+round1,modules/handover/test_handover.py,fail,,0.1,(from log)
+round1,modules/hojak/test_hojak.py,pass,,0.2,(from log)
+round1,modules/homes/test_studio.py,pass,,0.1,(from log)
+round1,modules/library/test_library.py,fail,,0.3,(from log)
+round1,modules/majordomo/test_majordomo.py,fail,,0.7,(from log)
+round1,modules/ossie/test_ossie_bridge.py,fail,,0.1,(from log)
+round1,modules/pbi-blend/test_pbi_blend.py,fail,,0.5,(from log)
+round1,modules/pbi-improve/test_pbi_improve.py,fail,,1.4,(from log)
+round1,modules/process-log/test_gates.py,pass,,0.1,(from log)
+round1,modules/process-log/test_process.py,fail,,0.1,(from log)
+round1,modules/pruned/tries/test_reconcile.py,pass,,0.2,(from log)
+round1,modules/pruned/tries/test_rowdiff.py,pass,,0.1,(from log)
+round1,modules/rights/test_rights.py,pass,,3.4,(from log)
+round1,modules/savant/test_helpers.py,fail,,0.8,(from log)
+round1,modules/savant/test_savant.py,fail,,0.6,(from log)
+round1,modules/switchboard/communities/test_communities.py,pass,,1.3,(from log)
+round1,modules/switchboard/communities/test_interpret.py,fail,,0.3,(from log)
+round1,modules/switchboard/communities/test_voices.py,fail,,1.4,(from log)
+round1,modules/switchboard/test_ask_ids.py,pass,,0.2,(from log)
+round1,modules/switchboard/test_switchboard.py,fail,,8.5,(from log)
+round1,modules/tabletop/test_tabletop.py,pass,,0.1,(from log)
+round1,pages/test_build.py,pass,,0.2,(from log)
+round1,project/test_project.py,fail,,4.4,(from log)
+round1,semantic-layer/campaign/test_campaign.py,fail,,0.1,(from log)
+round1,semantic-layer/ux/journeys/test_journeys.py,pass,,6.2,(from log)
+round1,semantic-layer/ux/pagekit/test_pagekit.py,pass,,0.1,(from log)
+round1,semantic-layer/ux/suite/test_aliases.py,pass,,0.1,(from log)
+round1,semantic-layer/ux/suite/test_datasets.py,pass,,0.2,(from log)
+round1,semantic-layer/ux/suite/test_drill.py,pass,,0.0,(from log)
+round1,semantic-layer/ux/suite/test_transpose.py,pass,,0.1,(from log)
+round1,semantic-layer/ux/test_architecture_bridge.py,fail,,0.8,(from log)
+round1,semantic-layer/ux/test_pipeline_bridge.py,fail,,0.2,(from log)
+round1,semantic-layer/ux/test_pipeline_rows.py,fail,,0.6,(from log)
+round1,semantic-layer/ux/test_snap_kit.py,fail,,240.1,(from log)
+round1,semantic-layer/ux/test_store_studio.py,pass,,0.5,(from log)
+round1,semantic-layer/ux/test_studio_charts.py,fail,,58.4,(from log)
+round2,coordination/test_ledger.py,pass,0,4.0,"10 tests, 92 checks, 0 failed"
+round2,data/examples/cedar-valley/layer/test_layer.py,fail,timeout,150.1,over 150s
+round2,data/examples/gearwell/pipeline/test_analytic.py,pass,0,0.1,15/15 analytic cases
+round2,data/examples/gearwell/pipeline/test_preview.py,pass,0,0.1,5/5 preview cases
+round2,data/examples/pokemon/test_build.py,pass,0,1.4,"33 passed, 0 failed"
+round2,data/stage-a/checks/test_static_checks.py,pass,0,0.1,OK
+round2,docs/gallery/test_gallery.py,pass,0,10.9,OK
+round2,installer/test_installer.py,fail,1,44.2,"FAILED (failures=1, skipped=2)"
+round2,kernel/test_bi_flex.py,pass,0,21.0,OK
+round2,kernel/test_bi_roundtrip.py,pass,0,34.2,OK (skipped=4)
+round2,kernel/test_derpybase_cli.py,pass,0,0.1,OK
+round2,kernel/test_derpybase_mini.py,pass,0,4.8,"25 tests, 193 checks, 0 failed"
+round2,kernel/test_semantic_layer.py,pass,0,95.6,"24 tests, 166 checks, 0 failed"
+round2,kernel/test_valid_date_bounds.py,pass,0,0.1,18/18 boundary checks passed
+round2,modules/bi-blend/test_blend.py,fail,1,5.7,"FAILED (errors=3, skipped=18)"
+round2,modules/bi-improve/test_improve.py,pass,0,4.0,OK
+round2,modules/bi-lint/test_lint.py,pass,0,0.1,OK (skipped=1)
+round2,modules/cloud-trials/test_homes.py,pass,0,0.2,OK
+round2,modules/cloud-trials/test_trials.py,pass,0,0.2,OK
+round2,modules/data-io/test_data_io.py,fail,1,2.2,"FAILED (failures=1, skipped=14)"
+round2,modules/deadends/test_deadends.py,pass,0,0.2,OK
+round2,modules/derpish/test_derpish.py,pass,0,55.2,"553 checks, 0 failed"
+round2,modules/desktop/test_gen.py,pass,0,0.1,OK
+round2,modules/dossier/test_dossier.py,pass,0,12.1,all checks passed
+round2,modules/fleet/test_fleet.py,fail,1,99.9,FAILED (failures=1)
+round2,modules/forks/test_forks.py,pass,0,2.0,OK
+round2,modules/get-derpy/test_get_derpy.py,pass,0,0.2,OK
+round2,modules/green/test_green.py,pass,0,0.3,OK
+round2,modules/groovy/loft/receipt/minions/test_minions.py,pass,0,5.1,OK
+round2,modules/handover/test_handover.py,pass,0,2.4,OK
+round2,modules/hojak/test_hojak.py,pass,0,0.3,OK
+round2,modules/homes/test_studio.py,pass,0,0.1,OK
+round2,modules/library/test_library.py,pass,0,0.3,OK (skipped=4)
+round2,modules/majordomo/test_majordomo.py,pass,0,1.0,OK
+round2,modules/ossie/test_ossie_bridge.py,pass,0,46.0,OK (skipped=1)
+round2,modules/pbi-blend/test_pbi_blend.py,fail,1,8.0,"FAILED (errors=5, skipped=6)"
+round2,modules/pbi-improve/test_pbi_improve.py,pass,0,2.4,OK (skipped=1)
+round2,modules/process-log/test_gates.py,pass,0,0.1,OK
+round2,modules/process-log/test_process.py,pass,0,0.1,OK
+round2,modules/pruned/tries/test_reconcile.py,pass,0,0.1,OK
+round2,modules/pruned/tries/test_rowdiff.py,pass,0,0.1,OK
+round2,modules/rights/test_rights.py,pass,0,3.1,OK (skipped=1)
+round2,modules/savant/test_helpers.py,pass,0,1.6,OK
+round2,modules/savant/test_savant.py,fail,1,1.6,7/15 passed
+round2,modules/switchboard/communities/test_communities.py,pass,0,1.5,OK
+round2,modules/switchboard/communities/test_interpret.py,pass,0,0.4,OK
+round2,modules/switchboard/communities/test_voices.py,fail,1,0.9,FAILED (errors=1)
+round2,modules/switchboard/test_ask_ids.py,pass,0,0.1,OK
+round2,modules/switchboard/test_switchboard.py,pass,0,21.6,OK
+round2,modules/tabletop/test_tabletop.py,pass,0,0.1,OK
+round2,pages/test_build.py,pass,0,0.2,OK
+round2,project/test_project.py,pass,0,67.7,"16 tests, 79 checks, 0 failed"
+round2,semantic-layer/campaign/test_campaign.py,pass,0,0.1,OK
+round2,semantic-layer/ux/journeys/test_journeys.py,pass,0,6.5,OK
+round2,semantic-layer/ux/pagekit/test_pagekit.py,pass,0,0.1,OK
+round2,semantic-layer/ux/suite/test_aliases.py,pass,0,0.1,
+round2,semantic-layer/ux/suite/test_datasets.py,pass,0,0.2,OK
+round2,semantic-layer/ux/suite/test_drill.py,pass,0,0.1,
+round2,semantic-layer/ux/suite/test_transpose.py,pass,0,0.1,
+round2,semantic-layer/ux/test_architecture_bridge.py,fail,1,1.2,FAILED (errors=1)
+round2,semantic-layer/ux/test_pipeline_bridge.py,pass,0,28.8,OK
+round2,semantic-layer/ux/test_pipeline_rows.py,pass,0,6.9,OK
+round2,semantic-layer/ux/test_snap_kit.py,fail,timeout,150.0,over 150s
+round2,semantic-layer/ux/test_store_studio.py,pass,0,0.6,OK
+round3,coordination/test_ledger.py,pass,0,4.0,"10 tests, 92 checks, 0 failed"
+round3,data/examples/gearwell/pipeline/test_analytic.py,pass,0,0.1,15/15 analytic cases
+round3,data/examples/gearwell/pipeline/test_preview.py,pass,0,0.1,5/5 preview cases
+round3,data/examples/pokemon/test_build.py,pass,0,1.4,"33 passed, 0 failed"
+round3,data/stage-a/checks/test_static_checks.py,pass,0,0.1,OK
+round3,docs/gallery/test_gallery.py,pass,0,11.8,OK
+round3,installer/test_installer.py,fail,1,46.1,"FAILED (failures=1, skipped=2)"
+round3,kernel/test_bi_flex.py,pass,0,20.4,OK
+round3,kernel/test_bi_roundtrip.py,pass,0,33.6,OK (skipped=4)
+round3,kernel/test_derpybase_cli.py,pass,0,0.1,OK
+round3,kernel/test_derpybase_mini.py,pass,0,5.4,"25 tests, 193 checks, 0 failed"
+round3,kernel/test_semantic_layer.py,pass,0,92.7,"24 tests, 166 checks, 0 failed"
+round3,kernel/test_valid_date_bounds.py,pass,0,0.1,18/18 boundary checks passed
+round3,modules/bi-blend/test_blend.py,pass,0,4.2,OK (skipped=18)
+round3,modules/bi-improve/test_improve.py,pass,0,3.2,OK
+round3,modules/bi-lint/test_lint.py,pass,0,0.1,OK (skipped=1)
+round3,modules/cloud-trials/test_homes.py,pass,0,0.2,OK
+round3,modules/cloud-trials/test_trials.py,pass,0,0.2,OK
+round3,modules/data-io/test_data_io.py,fail,1,1.0,"FAILED (failures=1, skipped=14)"
+round3,modules/deadends/test_deadends.py,pass,0,0.2,OK
+round3,modules/derpish/test_derpish.py,pass,0,52.5,"553 checks, 0 failed"
+round3,modules/desktop/test_gen.py,pass,0,0.1,OK
+round3,modules/dossier/test_dossier.py,pass,0,11.2,all checks passed
+round3,modules/fleet/test_fleet.py,fail,1,93.2,FAILED (failures=1)
+round3,modules/forks/test_forks.py,pass,0,1.9,OK
+round3,modules/get-derpy/test_get_derpy.py,pass,0,0.1,OK
+round3,modules/green/test_green.py,pass,0,0.3,OK
+round3,modules/groovy/loft/receipt/minions/test_minions.py,pass,0,4.0,OK
+round3,modules/handover/test_handover.py,pass,0,2.3,OK
+round3,modules/hojak/test_hojak.py,pass,0,0.2,OK
+round3,modules/homes/test_studio.py,pass,0,0.1,OK
+round3,modules/library/test_library.py,pass,0,0.3,OK (skipped=4)
+round3,modules/majordomo/test_majordomo.py,pass,0,0.8,OK
+round3,modules/ossie/test_ossie_bridge.py,pass,0,44.6,OK (skipped=1)
+round3,modules/pbi-blend/test_pbi_blend.py,pass,0,8.1,OK (skipped=6)
+round3,modules/pbi-improve/test_pbi_improve.py,pass,0,2.3,OK (skipped=1)
+round3,modules/process-log/test_gates.py,pass,0,0.1,OK
+round3,modules/process-log/test_process.py,pass,0,0.1,OK
+round3,modules/pruned/tries/test_reconcile.py,pass,0,0.1,OK
+round3,modules/pruned/tries/test_rowdiff.py,pass,0,0.1,OK
+round3,modules/rights/test_rights.py,pass,0,3.0,OK (skipped=1)
+round3,modules/savant/test_helpers.py,pass,0,1.4,OK
+round3,modules/savant/test_savant.py,pass,0,2.2,15/15 passed
+round3,modules/switchboard/communities/test_communities.py,pass,0,1.1,OK
+round3,modules/switchboard/communities/test_interpret.py,pass,0,0.4,OK
+round3,modules/switchboard/communities/test_voices.py,pass,0,1.3,OK
+round3,modules/switchboard/test_ask_ids.py,pass,0,0.1,OK
+round3,modules/switchboard/test_switchboard.py,pass,0,19.9,OK
+round3,modules/tabletop/test_tabletop.py,pass,0,0.1,OK
+round3,pages/test_build.py,pass,0,0.2,OK
+round3,project/test_project.py,pass,0,61.7,"16 tests, 79 checks, 0 failed"
+round3,semantic-layer/campaign/test_campaign.py,pass,0,0.2,OK
+round3,semantic-layer/ux/journeys/test_journeys.py,pass,0,6.1,OK
+round3,semantic-layer/ux/pagekit/test_pagekit.py,pass,0,0.1,OK
+round3,semantic-layer/ux/suite/test_aliases.py,pass,0,0.1,
+round3,semantic-layer/ux/suite/test_datasets.py,pass,0,0.1,OK
+round3,semantic-layer/ux/suite/test_drill.py,pass,0,0.1,
+round3,semantic-layer/ux/suite/test_transpose.py,pass,0,0.0,
+round3,semantic-layer/ux/test_architecture_bridge.py,fail,1,0.8,FAILED (errors=1)
+round3,semantic-layer/ux/test_pipeline_bridge.py,pass,0,25.8,OK
+round3,semantic-layer/ux/test_pipeline_rows.py,pass,0,6.4,OK
+round3,semantic-layer/ux/test_store_studio.py,pass,0,0.6,OK
+round3,semantic-layer/ux/test_studio_drawn.py,pass,0,2.0,OK
+round3,semantic-layer/ux/test_tall_table_bridge.py,pass,0,2.6,OK
+round3,site/test_evidence_panel.py,pass,0,1.2,OK
+round3,site/test_evidence_scope.py,pass,0,1.3,fatal: bad object 0000000000000000000000000000000000000000
+round3,tools/code-layer/test_layer.py,pass,0,0.1,OK
+round3,tools/core-line/test_check.py,pass,0,13.4,OK
+round3,tools/data-in-code/test_survey.py,pass,0,0.1,OK
+round3,tools/dup-scan/test_check.py,pass,0,15.9,OK
+round3,tools/mutate/test_run.py,pass,0,1.3,OK

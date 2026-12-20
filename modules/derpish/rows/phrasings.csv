@@ -123,3 +123,11 @@ length of,the characters in {1},person,R41.
 every nth,every {2}th of {1},person,R41: every fifth row.
 lines of,{1} one per line,person,R41.
 median of,the median of {1},person,f6.
+match all by,"{1} against {2} by {3}, keeping the ones with no partner",person,f7 round.
+compare,compare {1} with {2},person,f7 round.
+compare,{1} versus {2},person,f7 round.
+split at,{1} before and after {3} by {2},person,f7 round.
+set aside,"{1} that are {2} on their own, even if",person,f7 round.
+first where,the first time {1} is {2},person,f7 round.
+is between,{1} between {2} and {3},person,f7 round.
+distance between,how much {1} moved from {2},person,f7 round.

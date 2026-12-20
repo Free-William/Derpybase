@@ -507,6 +507,70 @@ def match_by(xs, ys, key):
     return out
 
 
+def match_all_by(xs, ys, key):
+    """match by that keeps every row of both lists (f6: "retain unmatched recordings", "even if one file is missing"):
+    a row with no partner gets None beside it, which the ask said is fine. Two partners still hold as readings."""
+    out, used = [], set()
+    for x in xs:
+        if isinstance(x, Held):
+            out.append(x)
+            continue
+        k = x.get(key)
+        same = [i for i, y in enumerate(ys) if isinstance(y, dict) and y.get(key) == k]
+        used.update(same)
+        right = ys[same[0]] if len(same) == 1 else None if not same else Held("%d in the other list with %s %s" % (len(same), key, k), "readings")
+        out.append({"key": k, "this": x, "that": right})
+    for i, y in enumerate(ys):
+        if i not in used and isinstance(y, dict):
+            out.append({"key": y.get(key), "this": None, "that": y})
+    return out
+
+
+def compare(a, b):
+    """Two values side by side with the change from the first to the second (f6: before/after and A-versus-B asks were
+    written as two numbers and a missing: line). Change holds when a side is held, blank or not a number."""
+    if isinstance(a, Held) or isinstance(b, Held):
+        change = a if isinstance(a, Held) else b
+    elif a is None or b is None:
+        change = Held("nothing on one side to compare", "missing")
+    elif isinstance(a, bool) or isinstance(b, bool) or not all(isinstance(v, __import__('numbers').Number) for v in (a, b)):
+        change = Held("these are not numbers, so only side by side", "cannot judge")
+    else:
+        change = b - a
+    return {"this": a, "that": b, "change": change}
+
+
+def split_at(xs, moment, at):
+    """Rows put into two piles, before a moment and from it on (f6: "before and after switching to synthetic towlines").
+    A row whose own moment is held or blank holds in place, in a pile of its own, so nothing drops silently."""
+    out = {"before": [], "from then on": []}
+    for x in xs:
+        m = moment(x)
+        if isinstance(m, Held) or m is None or isinstance(at, Held) or at is None:
+            out.setdefault("held", []).append(m if isinstance(m, Held) else at if isinstance(at, Held) else Held("no moment for this row", "missing"))
+        else:
+            out["before" if m < at else "from then on"].append(x)
+    return out
+
+
+def set_aside(xs, test):
+    """Rows the test picks are set apart from the rest, before any other rule sees them (f6: "keep fuel boats on their
+    own even if they fit"). The exception is a step of its own, so it wins over what comes after."""
+    out = {"set aside": [], "rest": []}
+    for x in xs:
+        out["set aside" if test(x) is True else "rest"].append(x)
+    return out
+
+
+def first_where(xs, test):
+    """The first row in order that the test says yes to (f6: "the first time the bird comes within six metres"); held as
+    missing when none does."""
+    for x in xs:
+        if test(x) is True:
+            return x
+    return Held("nothing passes the test", "missing")
+
+
 def pair_up(xs, ok, limit=20000):
     """Pairs, in input order where it can, that ok says yes to (ok sees the pair as a two-item list); one left alone
     when the count is odd. Held when no pairing fits, or when the search passes its bound (R23: never force one)."""
@@ -586,6 +650,20 @@ def _field(x, name):
     return x[name]
 
 
+def whole_field(x, name):
+    """A field that must be a whole number (B35 input gate, Codex on BEAST): blank or absent holds as missing, and
+    anything else that isn't an exact whole number (text '01', 1.0, yes/no) holds, naming the field and the value,
+    before any sum can quietly use it."""
+    if isinstance(x, Held):
+        return x
+    if not isinstance(x, dict) or name not in x or x[name] is None:
+        return Held("%s is blank" % name, "missing")
+    v = x[name]
+    if type(v) is not int or abs(v) >= 2 ** 63:
+        return Held("%s %r is not a whole number" % (name, v), "cannot judge")
+    return v
+
+
 def _groups(xs, key):
     out = {}
     for x in xs:
@@ -617,6 +695,7 @@ def _sort(xs):
 
 OPS = {
     "field": lambda r, x, n: _field(x, n),
+    "whole_field": lambda r, x, n: whole_field(x, n),
     "read_date": lambda r, t, f: read_date(t, f),
     "read_cents": lambda r, t: read_cents(t),
     "day_before": lambda r, d: day_before(d),
@@ -701,6 +780,13 @@ OPS = {
     "length_of": lambda r, t: t if isinstance(t, Held) else Held("no text to measure", "missing") if t is None else len(str(t)),
     "lines_of": lambda r, t: t if isinstance(t, Held) else Held("no text to split", "missing") if t is None else str(t).splitlines(),
     "median_of": lambda r, xs: median_of(xs),
+    "match_all_by": lambda r, xs, ys, key: match_all_by(xs, ys, key),
+    "compare": lambda r, a, b: compare(a, b),
+    "split_at": lambda r, xs, p, at: split_at(xs, lambda x: r.one(p, x), at),
+    "set_aside": lambda r, xs, p: set_aside(xs, lambda x: r.one(p, x)),
+    "first_where": lambda r, xs, p: first_where(xs, lambda x: r.one(p, x)),
+    "is_between": lambda r, x, lo, hi: _held3(lambda x, lo, hi: lo <= x <= hi, "is between")(x, lo, hi),
+    "distance_between": _held2(lambda a, b: abs(a - b), "distance between"),
     "hours_between": _held2(lambda a, b: fractions.Fraction(int((b - a).total_seconds()), 3600), "hours between"),
     "pair_up": lambda r, xs, p: pair_up(xs, lambda pr: r.one(p, pr)),
     "lasting": lambda r, act, how: dict(act, lasts=how),

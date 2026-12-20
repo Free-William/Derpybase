@@ -154,3 +154,12 @@ from place,python,"(list({1})[int({2}) - 1:] if int({2}) >= 1 else Held('place b
 length of,python,"({1} if isinstance({1}, Held) else len(str({1})))",,
 lines of,python,"({1} if isinstance({1}, Held) else str({1}).splitlines())",,
 median of,python,median_of({1}),,
+match all by,python,"match_all_by({1}, {2}, {3})",,
+compare,python,"compare({1}, {2})",,
+split at,python,"split_at({1}, {2}, {3})",,
+set aside,python,"set_aside({1}, {2})",,
+first where,python,"first_where({1}, {2})",,
+is between,python,"___held3(lambda x, lo, hi: lo <= x <= hi, 'is between')({1}, {2}, {3})",,
+distance between,python,"___held2(lambda a, b: abs(a - b), 'distance between')(None, {1}, {2})",,
+whole number field,python,"whole_field({1}, {2})",,
+whole number field,sql,@whole column,,"SQL: only a stored integer passes; the reason names a blank or a wrong value (keep typed inputs in an untyped or STRICT ANY table: INTEGER affinity turns '01' into 1)"

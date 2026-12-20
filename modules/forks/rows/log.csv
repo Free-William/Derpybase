@@ -1887,6 +1887,20 @@ at,by,item,attr,value
 2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,why,"Strict-judge f6: full 91.5% vs short sheet 84.9%, one sample collapsed on ordering asks; ordering words back on the short sheet"
 2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,status,chosen
 2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/all-by-default,verdict,chosen
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,ask,"Close the strict-judge f6 losses (exceptions and keeping, before/after, thresholds) before the word freeze: new words, or writer habits alone?"
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,where,pr:611
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,stakes,reversible
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,status,open
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/words-and-habit,label,"Seven words (match all by, compare, split at, set aside, first where, is between, distance between) plus an exception habit"
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/words-and-habit,depth,built
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/words-and-habit,evidence,branch:claude/derpish-high-faces-people
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/habit-only,label,"Only the exception habit; before/after and thresholds spelled with minus, keep and both"
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/habit-only,depth,named
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/habit-only,evidence,pr:613 f6 replies wrote missing: compare even with minus on the sheet
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,chose,words-and-habit
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,why,f6 writers had minus and more than yet wrote missing: compare and dropped unmatched rows; f7 measures it blind
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,status,chosen
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/words-and-habit,verdict,chosen
 2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers,ask,"Will 2026-12-19: should Derpish hold everything programs and workflow need (smart alien still learning English) and High Derpish become a verbose butler register that reads back exactly, keeping Derpish words inline where runs say so? Target 99.3% meaning kept."
 2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers,where,branch:claude/derpish-butler
 2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers,stakes,reversible

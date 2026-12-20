@@ -4,6 +4,7 @@
 live Derpish word or marked missing, and changing a row changes the answer (the rows drive it, not the code)."""
 import os
 import shutil
+from collections import Counter
 import sys
 import tempfile
 
@@ -62,6 +63,7 @@ JS = '''const ROWS = [1, 2, 3, 4];
 const big = ROWS.filter(x => x > 1);
 document.querySelector("#a").textContent = "hi";
 const say = `hi ${big.length}`;
+const same = valueOf();
 '''
 HTML = '''<!DOCTYPE html>
 <html><body>
@@ -88,7 +90,8 @@ def mini():
     os.makedirs(os.path.join(d, "modules", "derpish", "rows"))
     shutil.copy(os.path.join(ROOT, "modules", "derpish", "rows", "words.csv"), os.path.join(d, "modules", "derpish", "rows"))
     os.makedirs(os.path.join(d, "kernel"))
-    for rel, text in (("kernel/k.py", PY), ("kernel/k.js", JS), ("kernel/k.html", HTML), ("kernel/k.css", ".b { margin: 0; }\n")):
+    for rel, text in (("kernel/k.py", PY), ("kernel/k.js", JS), ("kernel/k.html", HTML), ("kernel/k.css", ".b { margin: 0; }\n"),
+                      ("kernel/use.py", "import kernel.k\n\n\ndef go():\n    return kernel.k.add(1, 2)\n")):
         with open(os.path.join(d, rel), "w", encoding="utf-8") as f:
             f.write(text)
     return d
@@ -100,7 +103,7 @@ def lines_of(d):
     real_show = walk.SHOW
     import contextlib
     import io
-    for rel in ("kernel/k.py", "kernel/k.js", "kernel/k.html"):
+    for rel in ("kernel/k.py", "kernel/k.js", "kernel/k.html", "kernel/use.py"):
         walk.SHOW = {"file": rel}
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
@@ -139,6 +142,10 @@ def main():
         for rel, text, bucket in want:
             got = b.get((rel, text))
             ok(got == bucket, "%s: %s -> %s (got %s)" % (rel, text, bucket, got))
+        ok(b.get(("kernel/use.py", "return kernel.k.add(1, 2)")) != "host",
+           "a call into the repo's own package folder is the repo's code, not an outside library")
+        gaps = walk.walk(d, use_cards=False)[1]
+        ok(not any("native code" in k for k in gaps), "a JavaScript call named valueOf finds no Object prototype row")
         book = walk.Book(ROOT)
         ok(not book.unknown_words, "every mapped word is a live Derpish word or marked need: (stale: %s)" % book.unknown_words)
         # the rows drive it: take 'print' out of markers.csv and printing stops being host
@@ -157,6 +164,18 @@ def main():
            "mutant: without the 'print' marker row, printing is no longer host")
         ok(walk.word_order({frozenset({"a"}): 5, frozenset({"a", "b"}): 3, frozenset({"c"}): 4})[:2] == [("a", 5), ("c", 4)],
            "word order frees the most lines first")
+        # every kind of host code says plainly why it stays host (Will 12-20: an unsayable reason is a Derpish gap)
+        reasons = {r["kind"]: r for r in walk.rows("host_reasons.csv")}
+        kinds = {r["kind"] for r in walk.rows("markers.csv")}
+        ok(kinds <= set(reasons), "every host kind has a reason row (missing: %s)" % sorted(kinds - set(reasons)))
+        ok(all(len(r["reason"].split()) >= 6 and r["derpish_option"].strip() for r in reasons.values()),
+           "every host reason is a plain sentence and names the Derpish option")
+        out = os.path.join(d, "out")
+        hosts = Counter({("k", "io"): 3, ("k", "nowhy"): 2})
+        walk.write_out(out, [], Counter(), {}, hosts, [], [], [])
+        hr = {r["kind"]: r for r in walk.rows("host-reasons.csv", out)}
+        ok(hr["io"]["reason"] == reasons["io"]["reason"] and hr["nowhy"]["reason"].startswith("gap:"),
+           "a host kind with no reason row is written out as a gap")
     finally:
         shutil.rmtree(d, ignore_errors=True)
     print("%d failed" % len(FAILS))

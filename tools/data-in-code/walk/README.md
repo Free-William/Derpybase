@@ -77,6 +77,16 @@ free 21,919 of the 24,260 waiting lines.
 **Exact Mad Libs repeats stay small** (0.5% proven by rebuild); the card share is mostly text templates and markup.
 The looser idioms (`tools/code-layer` idioms.csv: 198 ideas in 1,309 places) are the next pass.
 
+## Where Derpish ends (boundary/)
+
+Will (12-20 22:01Z): our repo, and if possible everyone else's, sets Derpish's boundary; whatever stays host code needs
+an easy-to-say reason (22:02Z: keeping code as not-Derpish is fine for any reason; the option just has to exist). Every
+kind of host code now has a plain reason row and a named Derpish option (`rows/host_reasons.csv`, written out as
+`out/host-reasons.csv`; a kind without one is a gap and fails `test_walk.py`). `boundary/` walks 15 other people's repos
+(8 to choose words, 7 sealed as a held-out test) and sorts each missing word into core (ours + 3 unrelated domains),
+pack, or watch: 13 core words, the same top words as ours. See [boundary/README.md](boundary/README.md).
+`out/` was refreshed on this branch (136,416 lines with the walk's own tools; shares unchanged to 0.1 point).
+
 ## Is the estimate right? Converted and run (fork walk-to-rows)
 
 `modules/derpish/findings/walk/` takes random "rows today" functions (seed 20261220, 6 to 25 lines), says each again

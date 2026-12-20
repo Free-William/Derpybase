@@ -1,11 +1,11 @@
 layer,kind,lines
 studio and viz,dom,4958
 studio and viz,io,2619
+tools and site,io,1518
 portable and install,io,1447
-tools and site,io,1442
 team and process,io,1344
 bi and data in/out,io,1343
-language,io,752
+language,io,767
 bi and data in/out,dom,526
 kernel,io,477
 semantic engine,io,419
@@ -20,6 +20,7 @@ studio and viz,clock,218
 kernel,format,212
 bi and data in/out,format,203
 semantic engine,dom,194
+tools and site,lib,167
 portable and install,dom,144
 semantic engine,random,137
 language,bits,118
@@ -27,25 +28,24 @@ portable and install,clock,109
 studio and viz,sound,104
 team and process,format,104
 row apps,io,100
-tools and site,lib,92
 portable and install,process,90
 language,lib,84
 portable and install,format,83
 studio and viz,bits,81
-tools and site,format,67
+tools and site,format,79
 portable and install,net,67
-language,format,58
+language,format,60
 studio and viz,random,57
 semantic engine,format,50
 tools and site,clock,49
+language,random,45
 bi and data in/out,lib,44
 team and process,clock,42
-language,random,36
 semantic engine,lib,36
+tools and site,process,34
 tools and site,bits,34
 bi and data in/out,bits,32
 semantic engine,clock,32
-tools and site,process,31
 team and process,process,29
 language,dom,29
 portable and install,bits,27
@@ -66,10 +66,10 @@ portable and install,random,10
 bi and data in/out,db,10
 team and process,net,10
 bi and data in/out,random,10
+language,sys,9
 tools and site,draw,8
 studio and viz,lib,8
 row apps,clock,8
-language,sys,8
 kernel,db,7
 language,sound,7
 studio and viz,process,7

@@ -1,16 +1,16 @@
 order,word,lines_freed,cumulative
-1,says,8736,8736
-2,text,4630,13366
-3,part of,1349,14715
-4,text pattern,1176,15891
-5,as text,1028,16919
-6,kind of,816,17735
-7,is missing,767,18502
-8,round,739,19241
-9,fold,481,19722
-10,count from,484,20206
-11,find place,374,20580
-12,bits,345,20925
-13,number each,350,21275
-14,read number,323,21598
-15,format number,321,21919
+1,says,8769,8769
+2,text,4651,13420
+3,part of,1354,14774
+4,text pattern,1184,15958
+5,as text,1029,16987
+6,kind of,830,17817
+7,is missing,774,18591
+8,round,744,19335
+9,count from,490,19825
+10,fold,495,20320
+11,find place,374,20694
+12,bits,352,21046
+13,number each,356,21402
+14,read number,323,21725
+15,format number,321,22046

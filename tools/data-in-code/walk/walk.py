@@ -49,7 +49,9 @@ class Book:
     """Everything the walk decides with, read from rows."""
 
     def __init__(self, root):
-        self.words = {r["word"] for r in rows("words.csv", os.path.join(root, "modules", "derpish", "rows"))}
+        here = os.path.join(root, "modules", "derpish", "rows")
+        # someone else's repo has no Derpish of its own: judge it against ours
+        self.words = {r["word"] for r in rows("words.csv", here if os.path.isdir(here) else os.path.join(ROOT, "modules", "derpish", "rows"))}
         self.cons = {}
         for r in rows("constructs.csv"):
             self.cons[r["construct"]] = r["word"]
@@ -105,6 +107,9 @@ class Book:
 
 
 # ---- files ----------------------------------------------------------------------------------------------------------
+ONLY = []   # path prefixes to keep (--only): someone else's product source, not their bundles or docs
+
+
 def files(root):
     try:
         listed = subprocess.run(["git", "-C", root, "ls-files"], capture_output=True, text=True, check=True).stdout.split("\n")
@@ -116,6 +121,8 @@ def files(root):
         if ext not in CODE_EXT or any(part in SKIPD for part in rel.split("/")):
             continue
         if any(rel == s or (s.endswith("/") and rel.startswith(s)) for s in skips):
+            continue
+        if ONLY and not any(rel == o or (o.endswith("/") and rel.startswith(o)) for o in ONLY):
             continue
         p = os.path.join(root, rel)
         if not os.path.isfile(p) or os.path.getsize(p) > 1_500_000 or rel.endswith(".min.js"):
@@ -536,6 +543,7 @@ def walk(root, use_cards=True):
     for rel, lang in flist:
         if lang == "py":
             repo_mods.add(os.path.splitext(os.path.basename(rel))[0])
+            repo_mods.update(p_ for p_ in rel.split("/")[:-1] if p_ not in STDLIB)  # package folders are the repo's own too (import rich.console)
             try:
                 src = open(os.path.join(root, rel), encoding="utf-8").read()
                 py_src[rel] = src
@@ -742,6 +750,19 @@ def write_out(out, result, gaps, gap_files, hosts, unmapped, errors, by_layer):
         w.writerow(["layer", "kind", "lines"])
         for (layer_name, k), v in sorted(hosts.items(), key=lambda x: (-x[1])):
             w.writerow([layer_name, k, round(v)])
+    reasons = {r["kind"]: r for r in rows("host_reasons.csv")}
+    by_kind = Counter()
+    for (_, k), v in hosts.items():
+        by_kind[k] += v
+    with open(os.path.join(out, "host-reasons.csv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["kind", "lines", "outside", "reason", "derpish_option"])
+        for k, v in by_kind.most_common():
+            r = reasons.get(k)
+            if r and len(r["reason"].split()) >= 6:  # a reason that can't be said plainly is a Derpish gap
+                w.writerow([k, round(v), r["outside"], r["reason"], r["derpish_option"]])
+            else:
+                w.writerow([k, round(v), "", "gap: no plain reason row (rows/host_reasons.csv)", ""])
     with open(os.path.join(out, "word-order.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["order", "word", "lines_freed", "cumulative"])
@@ -761,10 +782,12 @@ def main():
     ap.add_argument("--out", default=os.path.join(HERE, "out"))
     ap.add_argument("--no-cards", action="store_true", help="skip the code-layer exact shapes")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--only", default="", help="walk only these path prefixes, | separated (folders end in /)")
     ap.add_argument("--show", help="print one file line by line with its bucket")
     a = ap.parse_args()
     if a.show:
         SHOW["file"] = a.show
+    ONLY[:] = [o for o in a.only.split("|") if o]
     result, gaps, gap_files, hosts, unmapped, errors, book = walk(a.root, not a.no_cards)
     by_layer, groups = summarize(result, gaps, hosts)
     write_out(a.out, result, gaps, gap_files, hosts, unmapped, errors, by_layer)

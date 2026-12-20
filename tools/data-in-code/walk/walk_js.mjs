@@ -31,7 +31,7 @@ const readCsv = (p) => {
 };
 const markers = {};
 for (const r of readCsv(path.join(here, "rows", "markers.csv"))) if (r.lang === "js") (markers[r.match] ||= []).push([r.pattern, r.kind]);
-const calls = {};
+const calls = Object.create(null);  // no prototype: a call named valueOf or toString must not find Object's own
 for (const r of readCsv(path.join(here, "rows", "calls.csv"))) if (r.lang === "js" || r.lang === "any") calls[r.name] = r.word;
 const local = new Set(input.local);
 const SQL = /^\s*(SELECT|WITH|INSERT|UPDATE|DELETE|CREATE|DROP|ALTER|PRAGMA)\b/i;

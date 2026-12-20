@@ -42,5 +42,6 @@ jobs:
         run: |
           NODE_PATH=/tmp/acorn/node_modules python tools/data-in-code/walk/test_walk.py
           NODE_PATH=/tmp/acorn/node_modules python tools/data-in-code/walk/walk.py --out /tmp/walk
+          python tools/data-in-code/walk/boundary/test_boundary.py
       - name: Fork walk-to-rows (sampled functions said in Derpish agree with the Python)
         run: python modules/derpish/findings/walk/fork.py

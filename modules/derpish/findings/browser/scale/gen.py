@@ -86,7 +86,7 @@ def build(con, scale, n=None):
         FROM c""")
     # claims: ~1.2 a member-month; 3% voided and replaced (B13), paid 0-400 days later with a long tail (B01)
     con.execute(f"""CREATE OR REPLACE TABLE claims0 AS
-      SELECT row_number() OVER () AS claim, robot,
+      SELECT row_number() OVER (ORDER BY robot, month, k) AS claim, robot,   -- ordered: an unordered number changed with the thread count (Codex review 12-19)
         CAST(month + CAST(floor({u(13, 'robot', 'CAST(month AS VARCHAR)', 'k')} * 28) AS INT) AS DATE) AS service_day,
         CAST(round(exp(4.6 + 4.2 * {u(14, 'robot', 'CAST(month AS VARCHAR)', 'k')}), 2) AS DECIMAL(12,2)) AS paid,
         CASE WHEN {u(15, 'robot', 'CAST(month AS VARCHAR)', 'k')} < 0.6 THEN 'professional'

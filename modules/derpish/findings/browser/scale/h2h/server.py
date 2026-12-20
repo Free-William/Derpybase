@@ -27,18 +27,20 @@ LOCK = threading.Lock()
 
 
 def prepare(db):
+    """snap, then fold (built from snap), then every roll. A table is built when it is missing, and fold again when snap
+    was rebuilt, so a half-built file never serves (Codex review 12-19: one roll present used to skip all of them)."""
     con = duckdb.connect(db)
     have = {r[0] for r in con.execute("SELECT table_name FROM duckdb_tables()").fetchall()}
     L = layer.Layer()
-    t = time.time()
-    if "snap" not in have:
-        con.execute(layer.SNAP)
-    if "fold" not in have:
-        con.execute(layer.FOLD)
-    if not any(h.startswith("roll ") for h in have):
-        for st in L.roll_sql():
-            con.execute(st)
-    print("ready in %.1f s" % (time.time() - t), flush=True)
+    chain = [("snap", layer.SNAP), ("fold", layer.FOLD)] + [(st.split('"')[1], st) for st in L.roll_sql()]
+    built = set()
+    for name, sql in chain:   # rolls read the sources (asof); fold reads snap, so a rebuilt snap rebuilds fold
+        if name not in have or (name == "fold" and "snap" in built):
+            t = time.time()
+            con.execute(sql)
+            built.add(name)
+            print("built %s in %.1f s" % (name, time.time() - t), flush=True)
+    print("ready", flush=True)
     con.close()
     return duckdb.connect(db, read_only=True)
 

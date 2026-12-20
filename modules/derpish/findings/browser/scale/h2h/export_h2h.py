@@ -10,7 +10,7 @@ For a scale it writes OUT/<scale>/:
                             so all three tools are checked against one set of numbers
 Tables: the six sources from gen.py plus `snap` (member-month attributes taken as of each month from the tall
 table). snap is help we give Tableau and Power BI: neither can do an as-of range join in its model, so without it
-they couldn't answer the county questions at all. Studio's timings are taken without using it.
+they couldn't answer the county questions at all. Studio uses it too: the fold that its zoom reads is built from snap.
 Usage: python export_h2h.py OUT 50 200 [--no-hyper]"""
 import json
 import os
@@ -47,7 +47,8 @@ def main(out, scales, hyper=True):
             gen.build(con, s)
             con.close()
         con = duckdb.connect(db)
-        con.execute(layer.SNAP)
+        if not con.execute("SELECT count(*) FROM duckdb_tables() WHERE table_name = 'snap'").fetchone()[0]:
+            con.execute(layer.SNAP)   # never replace a snap that a fold was built from
         d = os.path.join(out, str(s))
         os.makedirs(os.path.join(d, "parquet"), exist_ok=True)
         t = time.time()
@@ -55,7 +56,9 @@ def main(out, scales, hyper=True):
             con.execute("COPY %s TO '%s' (FORMAT parquet, COMPRESSION zstd)" % (tb, os.path.join(d, "parquet", tb + ".parquet")))
         L = layer.Layer()
         truth = {"scale": s, "rows": {tb: con.execute("SELECT count(*) FROM " + tb).fetchone()[0] for tb in TABLES},
-                 "questions": {}, "zoom": zoom_truth(con)}
+                 "questions": {}, "zoom": zoom_truth(con),
+                 "built_with": {"duckdb": duckdb.__version__, "threads": con.execute("SELECT current_setting('threads')").fetchone()[0],
+                                "claims_paid": str(con.execute("SELECT sum(paid) FROM claims").fetchone()[0])}}
         for q in L.questions:
             truth["questions"][q] = [[float(v) if type(v).__name__ == "Decimal" else (str(v) if hasattr(v, "isoformat") else v) for v in row]
                                      for row in con.execute(L.sql(q, "asof")).fetchall()]

@@ -56,9 +56,20 @@ it, both would need an as-of join they can't express cheaply, and we want to tim
 - **All three**: one 60 fps screen recording per tool (OBS) so click-to-pixel is measured the same way everywhere, since
   each tool's own recorder sees a different slice of the work. Frame-count from the click flash to the settled picture.
 
+## Freeze one dataset per scale
+
+The Codex review (team Discussions 2026-12-19-h2h-studio-review-codex-beast.md) found that `gen.py` numbered claims in no
+fixed order, so a build on 1 thread and one on 2 threads had the same counts but different voids, totals and Z3 patient.
+That is fixed (claims are numbered by patient, month and slot; `test_h2h.py` checks 1 and 4 threads agree), but any
+timing taken before the fix used data that another export would not reproduce. So: export once per scale, keep that DB,
+the Parquet, the .hyper and truth.json together, and check each tool's imported claims total (`truth.json` built_with)
+and the Z3 patient before timing. `server.py` now builds any missing helper table instead of skipping all rolls when one
+exists, and never serves a fold built from an older snap.
+
 ## Correctness first
 
-A time only counts if the view shows the truth.json numbers (counts exact, money within a cent). A wrong fast answer is a
+A time only counts if the view shows the truth.json numbers: counts exact, money equal in whole cents. `zoom_bench.js`
+checks every level, on the way in and on the way back, and that the trail is still marked. A wrong fast answer is a
 finding, not a win.
 
 ## Fairness rules

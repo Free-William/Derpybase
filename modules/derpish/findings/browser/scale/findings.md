@@ -98,3 +98,12 @@ Warm milliseconds for the `best` strategy, 4 threads (1 thread in brackets), mem
 - s.9 the same bench on DERPY and BEAST (`--profile derpy` / `--profile beast`), and `wasm_bench.js` in a real
   Chrome on each, with and without cross-origin isolation (DuckDB-WASM threads).
 - s.10 roll refresh by month instead of from scratch (38 s at a million robots today).
+
+## Correction (12-20): claim numbering depended on the thread count
+
+`gen.py` gave claims a `row_number()` with no order, and voids and replacements are chosen by hashing that number. So two
+builds of the same scale on different thread counts had the same row counts but different voids, totals and "patient with
+the most claims" (found by Codex on BEAST). Speed results above are unaffected, and every strategy answer was checked
+against `asof` on the same file, so those checks stand. Totals quoted from one build won't match a fresh build made
+before this fix. Claims are now numbered by patient, month and slot, and `h2h/test_h2h.py` checks that 1 and 4 threads
+build identical data.

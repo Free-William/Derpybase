@@ -17,7 +17,22 @@ def free_port():
     s = socket.socket(); s.bind(("127.0.0.1", 0)); p = s.getsockname()[1]; s.close(); return p
 
 
+def same_on_any_thread_count():
+    """gen.py once numbered claims in no fixed order, so 1 and 2 threads gave different voids and a different Z3 patient
+    (Codex review 12-19). Every tool must read the same rows."""
+    sys.path.insert(0, HERE)
+    import export_h2h as e
+    seen = set()
+    for n in (1, 4):
+        c = e.duckdb.connect(":memory:", config={"threads": n})
+        e.gen.build(c, 1)
+        c.execute(e.layer.SNAP)
+        seen.add((str(c.execute("SELECT count(*), sum(paid) FROM claims").fetchone()), str(e.zoom_truth(c)["Z3"])))
+    assert len(seen) == 1, seen
+
+
 def main():
+    same_on_any_thread_count()
     tmp = tempfile.mkdtemp(prefix="h2h-")
     env = dict(os.environ, H2H_DB_DIR=tmp)
     try:
@@ -40,7 +55,7 @@ def main():
                                check=True, env=dict(env, CALM=calm))
     finally:
         srv.terminate()
-    print("ok: zoom path matches the answer key in both takes, with and without motion")
+    print("ok: same data on 1 and 4 threads; zoom path matches the answer key in both takes, with and without motion")
 
 
 if __name__ == "__main__":

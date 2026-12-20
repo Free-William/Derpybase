@@ -204,3 +204,24 @@ button{font:inherit;color:inherit}
   background:linear-gradient(var(--accent),var(--accent)) 0 0/14px 1.5px,linear-gradient(var(--accent),var(--accent)) 0 0/1.5px 14px,
   linear-gradient(var(--accent),var(--accent)) 100% 100%/14px 1.5px,linear-gradient(var(--accent),var(--accent)) 100% 100%/1.5px 14px;background-repeat:no-repeat;opacity:.7;
   filter:drop-shadow(0 0 3px color-mix(in srgb,var(--accent) 70%,transparent))}
+
+/* ---- skins (Will 07:16Z): Meat, Pasta, Papercraft. Same data, same controls; only the material changes. ---- */
+[data-skin=meat]{--bg:#2a1416;--surface:#3a1c1e;--panel:rgba(247,226,220,.92);--panel-solid:#fbeee9;--ink:#2b1214;--ink2:#6e3b3b;--ink3:#9a6a66;--line:rgba(90,20,20,.16);--line2:rgba(90,20,20,.28);--accent:#c0392b}
+[data-skin=meat] #mapwrap{background:radial-gradient(ellipse at 30% 20%,#5a2a2a 0,#2a1416 60%),#2a1416}
+[data-skin=meat] #mapwrap::before{content:"";position:absolute;inset:0;opacity:.18;pointer-events:none;background:repeating-linear-gradient(115deg,transparent 0 38px,rgba(255,235,225,.5) 39px 41px,transparent 42px 90px)}
+[data-skin=meat] .sock,[data-skin=meat] .kpi,[data-skin=meat] #recipe{border-radius:18px 18px 18px 6px;box-shadow:0 2px 0 #b5525a,0 10px 24px rgba(0,0,0,.4)}
+[data-skin=meat] #top,[data-skin=meat] #clockbar{background:#f3ddd6;color:#2b1214}
+[data-skin=meat] .brand .t1 b{font-family:Georgia,serif;font-style:italic;color:#9b1d20}
+[data-skin=pasta]{--bg:#fff6e3;--panel:rgba(255,251,240,.94);--panel-solid:#fffaf0;--ink:#3b2a12;--ink2:#7a5a2a;--ink3:#a98a55;--line:rgba(160,110,30,.22);--line2:rgba(160,110,30,.35);--accent:#c0392b}
+[data-skin=pasta] #mapwrap{background:#fff;background-image:linear-gradient(90deg,rgba(200,40,40,.13) 50%,transparent 50%),linear-gradient(rgba(200,40,40,.13) 50%,transparent 50%);background-size:44px 44px}
+[data-skin=pasta] .sock,[data-skin=pasta] .kpi,[data-skin=pasta] .card,[data-skin=pasta] #recipe{border:2px solid #e8c46a;border-radius:16px;box-shadow:0 0 0 3px #fff3d0,0 6px 16px rgba(120,80,10,.18)}
+[data-skin=pasta] .sock .well{border-radius:50%;background:#f5d27a;box-shadow:inset 0 0 0 3px #e8b84a,inset 0 0 0 7px #f5d27a,inset 0 0 0 8px #d9a43a}
+[data-skin=pasta] .brand .t1 b{font-family:Georgia,serif;color:#c0392b}
+[data-skin=paper]{--bg:#ece7dc;--panel:#fbf9f4;--panel-solid:#fffdf8;--ink:#23211c;--ink2:#5f5a4f;--ink3:#8f897b;--line:rgba(0,0,0,.10);--line2:rgba(0,0,0,.18);--shadow:3px 4px 0 rgba(0,0,0,.12);--shadow-hi:5px 7px 0 rgba(0,0,0,.14);--accent:#d9481c}
+[data-skin=paper] #mapwrap{background:#ece7dc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+[data-skin=paper] .sock,[data-skin=paper] .kpi,[data-skin=paper] .card,[data-skin=paper] #recipe,[data-skin=paper] #tip,[data-skin=paper] #pcard,[data-skin=paper] #finale{backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:2px;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);background-image:linear-gradient(225deg,rgba(0,0,0,.10) 0 8px,transparent 9px)}
+[data-skin=paper] .sock:hover,[data-skin=paper] .card:hover{transform:translate(-1px,-2px) rotate(-.6deg)}
+[data-skin=paper] .sock .well{border-radius:2px;transform:rotate(45deg) scale(.8);box-shadow:2px 2px 0 rgba(0,0,0,.18)}
+[data-skin=paper] .sock .well > *{transform:rotate(-45deg)}
+[data-skin=paper] .brand .t1 b{letter-spacing:.04em}

@@ -16,3 +16,6 @@ r2-v06-totals,v06,Totals refused as rates,dropping a total on Rate is refused wi
 r2-v06-lineage,v06,How this rate is made,formula chips from the measure row; layer measure expr; notes for the fields,1,R05,always on bottom-left
 r2-v06-funnel,v06,Funnel limits by unit,Poisson / binomial / approximate limits chosen from the measure row's unit,1,R05,always on
 r2-v06-hop,v06,What if (hypothetical outcomes),groups redrawn from their own uncertainty with springs,0,R06,H key or What if
+r2-v01-meat,v01,Skin: Meat,GPU marbled dots with a wet highlight; sausage-link flows; butcher-board surface,0,R07,K key or #skin=meat
+r2-v01-pasta,v01,Skin: Pasta,ravioli dots (the data colour is the filling); spaghetti flows; gingham tablecloth,0,R07,K key or #skin=pasta
+r2-v01-paper,v01,Skin: Papercraft,origami pyramid dots with lit facets and hard shadows; folded paper flows; paper strips with dog-ears,0,R07,K key or #skin=paper

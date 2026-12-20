@@ -274,8 +274,13 @@ function drawBG() {
     const tint = hex(B.fill), base = dk ? [.09, .095, .12] : hex(B.tint);
     const mix = (k) => rgbCss(base.map((v, i) => lerp(v, tint[i], k)));
     g.addColorStop(0, mix(dk ? .16 : .25)); g.addColorStop(1, mix(dk ? .07 : 0));
-    c.globalAlpha = a; c.fillStyle = g; roundRect(c, x0, my(-6) - (1 - a) * 20, x1 - x0, H0 * SC + 12, 14); c.fill();
-    c.fillStyle = dk ? '#cfcde0' : '#3b3b45'; c.globalAlpha = a * (dk ? .75 : .8);
+    const sk = body.dataset.skin;
+    c.globalAlpha = a;
+    if (sk === 'paper') { c.save(); c.translate((x0 + x1) / 2, VH / 2); c.rotate((b % 2 ? .006 : -.008)); c.translate(-(x0 + x1) / 2, -VH / 2); c.shadowColor = 'rgba(0,0,0,.18)'; c.shadowOffsetY = 3; c.shadowOffsetX = 2; c.shadowBlur = 0; c.fillStyle = rgbCss(tint.map(v => lerp(v, 1, .55))); c.fillRect(x0 + 2, my(-6), x1 - x0 - 4, H0 * SC + 12); c.shadowColor = 'transparent'; c.fillStyle = 'rgba(0,0,0,.05)'; c.fillRect((x0 + x1) / 2, my(-6), 1, H0 * SC + 12); c.restore(); }
+    else if (sk === 'meat') { c.fillStyle = b % 2 ? 'rgba(245,232,228,.10)' : 'rgba(245,232,228,.05)'; roundRect(c, x0, my(-6), x1 - x0, H0 * SC + 12, 22); c.fill(); c.strokeStyle = 'rgba(255,220,210,.18)'; c.lineWidth = 1.5; c.setLineDash([2, 5]); c.stroke(); c.setLineDash([]); }
+    else if (sk === 'pasta') { c.fillStyle = 'rgba(255,250,236,.78)'; roundRect(c, x0 + 3, my(-6), x1 - x0 - 6, H0 * SC + 12, 28); c.fill(); c.strokeStyle = rgbCss(tint); c.lineWidth = 3; c.stroke(); }
+    else { c.fillStyle = g; roundRect(c, x0, my(-6) - (1 - a) * 20, x1 - x0, H0 * SC + 12, 14); c.fill(); }
+    c.fillStyle = body.dataset.skin === 'meat' ? '#f6dcd4' : dk ? '#cfcde0' : '#3b3b45'; c.globalAlpha = a * (dk ? .75 : .8);
     c.font = `600 ${Math.max(10, 11.5 * Math.min(1.15, SC))}px Inter,system-ui,sans-serif`; c.textAlign = 'center';
     const lab = (x1 - x0) > 120 ? B.label : B.short;
     c.fillText(lab.toUpperCase().split('').join(String.fromCharCode(8202)), (x0 + x1) / 2, my(-6) + 16);
@@ -479,11 +484,11 @@ function render(now) {
     dotsBuf[o + 8] = D.lit[i]; dotsBuf[o + 9] = i === hd ? 1 : (D.lit[i] > .5 && legendPick ? .5 : 0); dotsBuf[o + 10] = pt > 0 && pt < 1 && !RM ? pt : 0; dotsBuf[o + 11] = 0;
     n++;
   }
-  G.dots(dotsBuf, n, dk);
+  G.dots(dotsBuf, n, dk || body.dataset.skin === 'meat');
   drawOverlay(now);
 }
 function drawOverlay(now) {
-  const c = ox, dk = dark(); c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, VW, VH);
+  const c = ox, dk = dark() || body.dataset.skin === 'meat'; c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, VW, VH);
   const ink = dk ? '#ecebf2' : '#1c1c21', ink2 = dk ? '#a9a8b6' : '#5d5d66';
   const counts = new Map(); for (const [key, g] of groups) counts.set(key, g.length);
   // zone labels + crowd rings (mix of the ring field)
@@ -1082,6 +1087,7 @@ addEventListener('keydown', ev => {
   else if (k === 'm' || k === 'M') $('#b-sound').click();
   else if (k === 't' || k === 'T') showTable();
   else if (k === 'r' || k === 'R') assemble();
+  else if (k === 'k' || k === 'K') $('#b-skin').click();
   else if (k === '[') $('#deckpin').click();
   else if (k === '/') { ev.preventDefault(); $('#find').focus(); }
   else if (fan && (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'Enter')) {
@@ -1102,12 +1108,16 @@ function saveHash() {
     if (body.dataset.look !== 'a') h.set('look', body.dataset.look);
     if (enc.color) h.set('c', enc.color.name); h.set('s', enc.size ? enc.size.name : ''); if (enc.ring) h.set('r', enc.ring.name);
     if (enc.lanes) h.set('l', enc.lanes.name); if (enc.show !== 'focus:all') h.set('f', enc.show.slice(6));
-    if (clock.key !== 'aligned') h.set('clock', clock.key); if (dark()) h.set('theme', 'dark');
+    if (clock.key !== 'aligned') h.set('clock', clock.key); if (body.dataset.skin && body.dataset.skin !== 'studio') h.set('skin', body.dataset.skin); if (dark()) h.set('theme', 'dark');
     if (!playing) h.set('u', U.toFixed(4));
     try { history.replaceState(null, '', '#' + h.toString()); } catch (e) { }
   }, 300);
 }
 
+// ===== skins: Meat, Pasta, Papercraft (Will 07:16Z) =====
+const SKINS = ['studio', 'meat', 'pasta', 'paper'], SKIN_LABEL = { studio: 'Studio', meat: 'Meat', pasta: 'Pasta', paper: 'Papercraft' };
+function setSkin(k) { body.dataset.skin = k; build.dotScale = { studio: 1, meat: 1.5, pasta: 1.6, paper: 1.45 }[k] || 1; G.setSkin(SKINS.indexOf(k)); $('#b-skin .lbl').textContent = SKIN_LABEL[k]; drawBG(); saveHash(); }
+$('#b-skin').onclick = () => { setSkin(SKINS[(SKINS.indexOf(body.dataset.skin || 'studio') + 1) % SKINS.length]); SND.snap(); };
 // ===== 17. Go =====
 let theme = H.get('theme'); if (!theme) try { theme = localStorage.getItem('js-r2-theme'); } catch (e) { }
 if (!theme && matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark';
@@ -1115,7 +1125,7 @@ body.dataset.theme = theme === 'dark' ? 'dark' : 'light';
 body.dataset.look = H.get('look') === 'b' ? 'b' : 'a';
 $('#b-look .lbl').textContent = body.dataset.look === 'a' ? 'Look A · Deck' : 'Look B · Fan';
 $('#subtitle').textContent = `${fmtNum(DATA.items.filter(x => !x[1]).length)} synthetic patients from one week, followed 30 days. Every control is read from layer rows.`;
-renderDeck(); buildTransitions(); buildCensus(); movePill(); updPlay();
+setSkin(SKINS.includes(H.get('skin')) ? H.get('skin') : 'studio'); renderDeck(); buildTransitions(); buildCensus(); movePill(); updPlay();
 resize(); addEventListener('resize', resize);
 let last = performance.now(), frames = 0;
 const skipBuild = H.has('nobuild') || H.has('u') || RM;

@@ -210,6 +210,27 @@ button{font:inherit;color:inherit}
   background:linear-gradient(var(--accent),var(--accent)) 0 0/14px 1.5px,linear-gradient(var(--accent),var(--accent)) 0 0/1.5px 14px,
   linear-gradient(var(--accent),var(--accent)) 100% 100%/14px 1.5px,linear-gradient(var(--accent),var(--accent)) 100% 100%/1.5px 14px;background-repeat:no-repeat;opacity:.7;
   filter:drop-shadow(0 0 3px color-mix(in srgb,var(--accent) 70%,transparent))}
+
+/* ---- skins (Will 07:16Z): Meat, Pasta, Papercraft. Same data, same controls; only the material changes. ---- */
+[data-skin=meat]{--bg:#2a1416;--surface:#3a1c1e;--panel:rgba(247,226,220,.92);--panel-solid:#fbeee9;--ink:#2b1214;--ink2:#6e3b3b;--ink3:#9a6a66;--line:rgba(90,20,20,.16);--line2:rgba(90,20,20,.28);--accent:#c0392b}
+[data-skin=meat] #mapwrap{background:radial-gradient(ellipse at 30% 20%,#5a2a2a 0,#2a1416 60%),#2a1416}
+[data-skin=meat] #mapwrap::before{content:"";position:absolute;inset:0;opacity:.18;pointer-events:none;background:repeating-linear-gradient(115deg,transparent 0 38px,rgba(255,235,225,.5) 39px 41px,transparent 42px 90px)}
+[data-skin=meat] .sock,[data-skin=meat] .kpi,[data-skin=meat] #recipe{border-radius:18px 18px 18px 6px;box-shadow:0 2px 0 #b5525a,0 10px 24px rgba(0,0,0,.4)}
+[data-skin=meat] #top,[data-skin=meat] #clockbar{background:#f3ddd6;color:#2b1214}
+[data-skin=meat] .brand .t1 b{font-family:Georgia,serif;font-style:italic;color:#9b1d20}
+[data-skin=pasta]{--bg:#fff6e3;--panel:rgba(255,251,240,.94);--panel-solid:#fffaf0;--ink:#3b2a12;--ink2:#7a5a2a;--ink3:#a98a55;--line:rgba(160,110,30,.22);--line2:rgba(160,110,30,.35);--accent:#c0392b}
+[data-skin=pasta] #mapwrap{background:#fff;background-image:linear-gradient(90deg,rgba(200,40,40,.13) 50%,transparent 50%),linear-gradient(rgba(200,40,40,.13) 50%,transparent 50%);background-size:44px 44px}
+[data-skin=pasta] .sock,[data-skin=pasta] .kpi,[data-skin=pasta] .card,[data-skin=pasta] #recipe{border:2px solid #e8c46a;border-radius:16px;box-shadow:0 0 0 3px #fff3d0,0 6px 16px rgba(120,80,10,.18)}
+[data-skin=pasta] .sock .well{border-radius:50%;background:#f5d27a;box-shadow:inset 0 0 0 3px #e8b84a,inset 0 0 0 7px #f5d27a,inset 0 0 0 8px #d9a43a}
+[data-skin=pasta] .brand .t1 b{font-family:Georgia,serif;color:#c0392b}
+[data-skin=paper]{--bg:#ece7dc;--panel:#fbf9f4;--panel-solid:#fffdf8;--ink:#23211c;--ink2:#5f5a4f;--ink3:#8f897b;--line:rgba(0,0,0,.10);--line2:rgba(0,0,0,.18);--shadow:3px 4px 0 rgba(0,0,0,.12);--shadow-hi:5px 7px 0 rgba(0,0,0,.14);--accent:#d9481c}
+[data-skin=paper] #mapwrap{background:#ece7dc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+[data-skin=paper] .sock,[data-skin=paper] .kpi,[data-skin=paper] .card,[data-skin=paper] #recipe,[data-skin=paper] #tip,[data-skin=paper] #pcard,[data-skin=paper] #finale{backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:2px;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);background-image:linear-gradient(225deg,rgba(0,0,0,.10) 0 8px,transparent 9px)}
+[data-skin=paper] .sock:hover,[data-skin=paper] .card:hover{transform:translate(-1px,-2px) rotate(-.6deg)}
+[data-skin=paper] .sock .well{border-radius:2px;transform:rotate(45deg) scale(.8);box-shadow:2px 2px 0 rgba(0,0,0,.18)}
+[data-skin=paper] .sock .well > *{transform:rotate(-45deg)}
+[data-skin=paper] .brand .t1 b{letter-spacing:.04em}
 </style>
 </head>
 <body data-look="a" data-theme="light">
@@ -224,6 +245,7 @@ button{font:inherit;color:inherit}
       <input id="find" type="search" autocomplete="off" spellcheck="false" aria-label="Find">
       <button class="tb" id="b-look" title="Switch look (L)"><span class="ic">◧</span><span class="lbl">Look A</span></button>
       <button class="tb" id="b-build" title="Watch it assemble from rows again (R)"><span class="ic">⟲</span><span class="lbl">Assemble</span></button>
+      <button class="tb" id="b-skin" title="Skin: Studio, Meat, Pasta, Papercraft (K)"><span class="ic">✦</span><span class="lbl">Studio</span></button>
       <button class="tb ic-only" id="b-table" title="Table view (T)">▦</button>
       <button class="tb ic-only" id="b-theme" title="Light or dark (D)">◑</button>
       <button class="tb ic-only" id="b-sound" title="Sound (M), off by default">♪</button>
@@ -305,7 +327,7 @@ const GPU = (() => {
     const pDot = prog(H + `layout(location=0) in vec2 q;layout(location=1) in vec4 pr;layout(location=2) in vec4 col;layout(location=3) in vec4 lg;
 uniform vec2 res;out vec2 vq;out vec4 vc;out vec4 vl;out float vr;out float vf;
 void main(){float pad=pr.z*2.6+6.0;vq=q*pad;vc=col;vl=lg;vr=pr.z;vf=pr.w;vec2 p=pr.xy+vq;gl_Position=vec4(p/res*2.0-1.0,0,1);gl_Position.y=-gl_Position.y;}`,
-      H + `in vec2 vq;in vec4 vc;in vec4 vl;in float vr;in float vf;uniform vec2 so;uniform float dark;out vec4 o;
+      H + `in vec2 vq;in vec4 vc;in vec4 vl;in float vr;in float vf;uniform vec2 so;uniform float dark;uniform int skin;out vec4 o;
 vec4 over(vec4 t,vec4 b){return t+b*(1.0-t.a);}
 void main(){float r=max(vr,0.6);float d=length(vq);float aa=0.9;
 float lit=mix(0.16,1.0,vl.x);
@@ -320,6 +342,22 @@ vec3 c=vc.rgb;float lum=dot(c,vec3(.299,.587,.114));c=mix(vec3(lum)*(dark>0.5?0.
 float hl=clamp(dot(vq/max(d,0.001),vec2(-0.55,-0.83)),0.0,1.0)*smoothstep(0.2*r,r,d);c=mix(c,vec3(1.0),0.22*hl);
 c*=mix(1.0,0.8,smoothstep(r*0.55,r,d));
 float a=vc.a*lit;
+if(skin==1){ // meat: marbled, wet
+  vec2 p=vq/r; float n=sin(p.x*7.0+sin(p.y*5.0+vr)*2.0)+sin(p.y*9.0-p.x*3.0);
+  float fat=smoothstep(1.1,1.6,n); vec3 raw=mix(vc.rgb,vec3(.62,.12,.14),.38);
+  c=mix(raw,vec3(.98,.88,.86),fat*.55); c*=mix(1.0,.72,smoothstep(.5,1.0,d/r));
+  float spec=pow(clamp(1.0-length(p-vec2(-.35,-.4))*1.6,0.0,1.0),3.0); c+=spec*.45;
+}else if(skin==2){ // pasta: ravioli, crimped dough with the data colour as filling
+  vec2 p=vq/r; float ang=atan(p.y,p.x); float sq=max(abs(p.x),abs(p.y))*0.86+length(p)*0.18; float crimp=0.08*sin(ang*18.0);
+  float edge=1.0-smoothstep(1.0+crimp-0.06,1.0+crimp+0.04,sq*1.08); body=edge*(hollow>0.5?0.0:1.0)+body*(hollow>0.5?1.0:0.0);
+  float fill=1.0-smoothstep(.48,.62,sq); vec3 dough=vec3(.96,.82,.48)*(0.9+0.1*sin(p.x*40.0)*sin(p.y*40.0));
+  c=mix(dough,vc.rgb*0.92,fill); c*=mix(1.0,.8,smoothstep(.7,1.0,sq)); c+=0.12*pow(clamp(1.0-length(p-vec2(-.3,-.35)),0.0,1.0),4.0);
+}else if(skin==3){ // paper: an origami pyramid, four lit facets, crisp edges
+  vec2 p=vq/max(d,0.001); float f=step(0.0,p.x)+2.0*step(0.0,p.y); float sh=f<0.5?1.12:f<1.5?0.96:f<2.5?1.0:0.82;
+  float sq=max(abs(vq.x),abs(vq.y)); body=(1.0-smoothstep(r*.92-aa,r*.92+aa,sq))*(hollow>0.5?smoothstep(r*.45,r*.45+aa,sq):1.0);
+  c=vc.rgb*sh; c=mix(c,vec3(1.0),0.06*(1.0-step(0.02*r,abs(abs(vq.x)-abs(vq.y)))));
+  sd=max(abs(vq.x-so.x*1.8),abs(vq.y-so.y*1.8))-r*.92; shad=(1.0-smoothstep(-1.0,2.0,sd))*0.28*lit*vc.a; g*=0.0;
+}
 vec4 res=vec4(0.0,0.0,0.0,shad*(1.0-body));
 res=over(vec4(vc.rgb*g*0.55*a,g*0.55*a),res);
 res=over(vec4(vc.rgb*rg*a,rg*a),res);
@@ -329,12 +367,23 @@ o=res;}`);
     // ribbons: x,y,u(px along),v(-1..1) | r,g,b,a | speed,dash
     const pRib = prog(H + `layout(location=0) in vec4 p;layout(location=1) in vec4 col;layout(location=2) in vec2 ex;uniform vec2 res;out vec2 uv;out vec4 vc;out vec2 vx;
 void main(){uv=p.zw;vc=col;vx=ex;gl_Position=vec4(p.xy/res*2.0-1.0,0,1);gl_Position.y=-gl_Position.y;}`,
-      H + `in vec2 uv;in vec4 vc;in vec2 vx;uniform float time;uniform float dpr;out vec4 o;
+      H + `in vec2 uv;in vec4 vc;in vec2 vx;uniform float time;uniform float dpr;uniform int skin;out vec4 o;
 void main(){float e=1.0-smoothstep(0.35,1.0,abs(uv.y));float core=1.0-smoothstep(0.0,0.45,abs(uv.y));
 float ph=fract(uv.x/(46.0*dpr)-time*vx.x);float pulse=smoothstep(0.78,0.97,ph)*(1.0-smoothstep(0.97,1.0,ph));
-float a=vc.a*(e*0.55+core*0.25+pulse*0.9*e);
+float a=vc.a*(e*0.55+core*0.25+pulse*0.9*e);vec3 col=vc.rgb;
+if(skin==1){ // meat: sausage links
+  float link=fract(uv.x/(26.0*dpr)-time*vx.x*0.3); float pinch=0.55+0.45*sin(link*3.14159);
+  float body=1.0-smoothstep(pinch-0.15,pinch,abs(uv.y)); col=mix(vec3(.55,.22,.16),vc.rgb,.35)*(1.0-0.35*uv.y*uv.y)+0.25*smoothstep(.6,.9,1.0-abs(uv.y+.4))*body;
+  a=vc.a*1.6*body;
+}else if(skin==2){ // pasta: spaghetti strands
+  float w=0.0; for(int k=0;k<4;k++){float off=-0.66+0.44*float(k)+0.12*sin(uv.x/(17.0*dpr)+float(k)*1.7-time*vx.x*0.8); w=max(w,1.0-smoothstep(0.05,0.13,abs(uv.y-off)));}
+  col=vec3(.97,.83,.45)*(0.85+0.15*w); a=vc.a*1.8*w;
+}else if(skin==3){ // paper: a folded strip, creases every few millimetres
+  float seg=floor(uv.x/(14.0*dpr)-time*vx.x*0.5); float sh=mod(seg,2.0)<1.0?1.0:0.82; float body=1.0-smoothstep(0.82,0.9,abs(uv.y));
+  col=mix(vec3(.97,.95,.9),vc.rgb,.55)*sh; a=vc.a*1.7*body;
+}
 if(vx.y>0.5){a*=step(0.45,fract(uv.x/(9.0*dpr)-time*vx.x*3.0));}
-o=vec4(vc.rgb*a,a);}`);
+o=vec4(col*a,a);}`);
     // halos: x,y,rx,ry | r,g,b,a | mode(0 pool,1 ring,2 rect),soft
     const pHalo = prog(H + `layout(location=0) in vec2 q;layout(location=1) in vec4 pr;layout(location=2) in vec4 col;layout(location=3) in vec2 md;uniform vec2 res;out vec2 vq;out vec4 vc;out vec2 vm;
 void main(){vm=md;vc=col;float k=md.x>1.5?1.0:1.6;vq=q*k;vec2 p=pr.xy+q*k*pr.zw;gl_Position=vec4(p/res*2.0-1.0,0,1);gl_Position.y=-gl_Position.y;}`,
@@ -356,21 +405,21 @@ a*=vc.a;o=vec4(vc.rgb*a,a);}`);
     [4, 4, 2].reduce((off, n, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, RIB * 4, off * 4); return off + n; }, 0);
     gl.bindVertexArray(null);
     const U = (p, n) => gl.getUniformLocation(p, n);
-    let W = 1, Hgt = 1, dpr = 1;
+    let W = 1, Hgt = 1, dpr = 1, skin = 0;
     return {
-      kind: 'webgl2', DOT, RIB, HALO,
+      kind: 'webgl2', DOT, RIB, HALO, setSkin(k) { skin = k; },
       resize(w, h, d) { dpr = d; W = canvas.width = Math.round(w * d); Hgt = canvas.height = Math.round(h * d); gl.viewport(0, 0, W, Hgt); },
       begin() { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); },
       halos(arr, n) { if (!n) return; gl.useProgram(pHalo); gl.uniform2f(U(pHalo, 'res'), W, Hgt); gl.bindVertexArray(Hh.vao); gl.bindBuffer(gl.ARRAY_BUFFER, Hh.b); gl.bufferData(gl.ARRAY_BUFFER, arr.subarray(0, n * HALO), gl.DYNAMIC_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); },
-      ribbons(arr, nv, time) { if (!nv) return; gl.useProgram(pRib); gl.uniform2f(U(pRib, 'res'), W, Hgt); gl.uniform1f(U(pRib, 'time'), time); gl.uniform1f(U(pRib, 'dpr'), dpr); gl.bindVertexArray(Rv); gl.bindBuffer(gl.ARRAY_BUFFER, rb); gl.bufferData(gl.ARRAY_BUFFER, arr.subarray(0, nv * RIB), gl.DYNAMIC_DRAW); gl.drawArrays(gl.TRIANGLES, 0, nv); },
-      dots(arr, n, dark) { if (!n) return; gl.useProgram(pDot); gl.uniform2f(U(pDot, 'res'), W, Hgt); gl.uniform2f(U(pDot, 'so'), 1.2 * dpr, 2.0 * dpr); gl.uniform1f(U(pDot, 'dark'), dark ? 1 : 0); gl.bindVertexArray(D.vao); gl.bindBuffer(gl.ARRAY_BUFFER, D.b); gl.bufferData(gl.ARRAY_BUFFER, arr.subarray(0, n * DOT), gl.DYNAMIC_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); },
+      ribbons(arr, nv, time) { if (!nv) return; gl.useProgram(pRib); gl.uniform2f(U(pRib, 'res'), W, Hgt); gl.uniform1f(U(pRib, 'time'), time); gl.uniform1f(U(pRib, 'dpr'), dpr); gl.uniform1i(U(pRib, 'skin'), skin); gl.bindVertexArray(Rv); gl.bindBuffer(gl.ARRAY_BUFFER, rb); gl.bufferData(gl.ARRAY_BUFFER, arr.subarray(0, nv * RIB), gl.DYNAMIC_DRAW); gl.drawArrays(gl.TRIANGLES, 0, nv); },
+      dots(arr, n, dark) { if (!n) return; gl.useProgram(pDot); gl.uniform2f(U(pDot, 'res'), W, Hgt); gl.uniform2f(U(pDot, 'so'), 1.2 * dpr, 2.0 * dpr); gl.uniform1f(U(pDot, 'dark'), dark ? 1 : 0); gl.uniform1i(U(pDot, 'skin'), skin); gl.bindVertexArray(D.vao); gl.bindBuffer(gl.ARRAY_BUFFER, D.b); gl.bufferData(gl.ARRAY_BUFFER, arr.subarray(0, n * DOT), gl.DYNAMIC_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); },
     };
   }
   function fallback(canvas) {          // same calls, canvas 2D, no glow or pulses
     const c = canvas.getContext('2d'); let W = 1, Hgt = 1;
     const rgba = (a, i) => `rgba(${a[i] * 255 | 0},${a[i + 1] * 255 | 0},${a[i + 2] * 255 | 0},${a[i + 3]})`;
     return {
-      kind: 'canvas2d', DOT, RIB, HALO,
+      kind: 'canvas2d', DOT, RIB, HALO, setSkin() { },
       resize(w, h, d) { W = canvas.width = Math.round(w * d); Hgt = canvas.height = Math.round(h * d); },
       begin() { c.clearRect(0, 0, W, Hgt); },
       halos(a, n) { for (let i = 0; i < n; i++) { const o = i * HALO; if (a[o + 8] !== 0) continue; c.fillStyle = rgba(a, o + 4).replace(/[\d.]+\)$/, a[o + 7] * 0.35 + ')'); c.beginPath(); c.ellipse(a[o], a[o + 1], a[o + 2], a[o + 3], 0, 0, 7); c.fill(); } },
@@ -680,8 +729,13 @@ function drawBG() {
     const tint = hex(B.fill), base = dk ? [.09, .095, .12] : hex(B.tint);
     const mix = (k) => rgbCss(base.map((v, i) => lerp(v, tint[i], k)));
     g.addColorStop(0, mix(dk ? .16 : .25)); g.addColorStop(1, mix(dk ? .07 : 0));
-    c.globalAlpha = a; c.fillStyle = g; roundRect(c, x0, my(-6) - (1 - a) * 20, x1 - x0, H0 * SC + 12, 14); c.fill();
-    c.fillStyle = dk ? '#cfcde0' : '#3b3b45'; c.globalAlpha = a * (dk ? .75 : .8);
+    const sk = body.dataset.skin;
+    c.globalAlpha = a;
+    if (sk === 'paper') { c.save(); c.translate((x0 + x1) / 2, VH / 2); c.rotate((b % 2 ? .006 : -.008)); c.translate(-(x0 + x1) / 2, -VH / 2); c.shadowColor = 'rgba(0,0,0,.18)'; c.shadowOffsetY = 3; c.shadowOffsetX = 2; c.shadowBlur = 0; c.fillStyle = rgbCss(tint.map(v => lerp(v, 1, .55))); c.fillRect(x0 + 2, my(-6), x1 - x0 - 4, H0 * SC + 12); c.shadowColor = 'transparent'; c.fillStyle = 'rgba(0,0,0,.05)'; c.fillRect((x0 + x1) / 2, my(-6), 1, H0 * SC + 12); c.restore(); }
+    else if (sk === 'meat') { c.fillStyle = b % 2 ? 'rgba(245,232,228,.10)' : 'rgba(245,232,228,.05)'; roundRect(c, x0, my(-6), x1 - x0, H0 * SC + 12, 22); c.fill(); c.strokeStyle = 'rgba(255,220,210,.18)'; c.lineWidth = 1.5; c.setLineDash([2, 5]); c.stroke(); c.setLineDash([]); }
+    else if (sk === 'pasta') { c.fillStyle = 'rgba(255,250,236,.78)'; roundRect(c, x0 + 3, my(-6), x1 - x0 - 6, H0 * SC + 12, 28); c.fill(); c.strokeStyle = rgbCss(tint); c.lineWidth = 3; c.stroke(); }
+    else { c.fillStyle = g; roundRect(c, x0, my(-6) - (1 - a) * 20, x1 - x0, H0 * SC + 12, 14); c.fill(); }
+    c.fillStyle = body.dataset.skin === 'meat' ? '#f6dcd4' : dk ? '#cfcde0' : '#3b3b45'; c.globalAlpha = a * (dk ? .75 : .8);
     c.font = `600 ${Math.max(10, 11.5 * Math.min(1.15, SC))}px Inter,system-ui,sans-serif`; c.textAlign = 'center';
     const lab = (x1 - x0) > 120 ? B.label : B.short;
     c.fillText(lab.toUpperCase().split('').join(String.fromCharCode(8202)), (x0 + x1) / 2, my(-6) + 16);
@@ -885,11 +939,11 @@ function render(now) {
     dotsBuf[o + 8] = D.lit[i]; dotsBuf[o + 9] = i === hd ? 1 : (D.lit[i] > .5 && legendPick ? .5 : 0); dotsBuf[o + 10] = pt > 0 && pt < 1 && !RM ? pt : 0; dotsBuf[o + 11] = 0;
     n++;
   }
-  G.dots(dotsBuf, n, dk);
+  G.dots(dotsBuf, n, dk || body.dataset.skin === 'meat');
   drawOverlay(now);
 }
 function drawOverlay(now) {
-  const c = ox, dk = dark(); c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, VW, VH);
+  const c = ox, dk = dark() || body.dataset.skin === 'meat'; c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, VW, VH);
   const ink = dk ? '#ecebf2' : '#1c1c21', ink2 = dk ? '#a9a8b6' : '#5d5d66';
   const counts = new Map(); for (const [key, g] of groups) counts.set(key, g.length);
   // zone labels + crowd rings (mix of the ring field)
@@ -1488,6 +1542,7 @@ addEventListener('keydown', ev => {
   else if (k === 'm' || k === 'M') $('#b-sound').click();
   else if (k === 't' || k === 'T') showTable();
   else if (k === 'r' || k === 'R') assemble();
+  else if (k === 'k' || k === 'K') $('#b-skin').click();
   else if (k === '[') $('#deckpin').click();
   else if (k === '/') { ev.preventDefault(); $('#find').focus(); }
   else if (fan && (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'Enter')) {
@@ -1508,12 +1563,16 @@ function saveHash() {
     if (body.dataset.look !== 'a') h.set('look', body.dataset.look);
     if (enc.color) h.set('c', enc.color.name); h.set('s', enc.size ? enc.size.name : ''); if (enc.ring) h.set('r', enc.ring.name);
     if (enc.lanes) h.set('l', enc.lanes.name); if (enc.show !== 'focus:all') h.set('f', enc.show.slice(6));
-    if (clock.key !== 'aligned') h.set('clock', clock.key); if (dark()) h.set('theme', 'dark');
+    if (clock.key !== 'aligned') h.set('clock', clock.key); if (body.dataset.skin && body.dataset.skin !== 'studio') h.set('skin', body.dataset.skin); if (dark()) h.set('theme', 'dark');
     if (!playing) h.set('u', U.toFixed(4));
     try { history.replaceState(null, '', '#' + h.toString()); } catch (e) { }
   }, 300);
 }
 
+// ===== skins: Meat, Pasta, Papercraft (Will 07:16Z) =====
+const SKINS = ['studio', 'meat', 'pasta', 'paper'], SKIN_LABEL = { studio: 'Studio', meat: 'Meat', pasta: 'Pasta', paper: 'Papercraft' };
+function setSkin(k) { body.dataset.skin = k; build.dotScale = { studio: 1, meat: 1.5, pasta: 1.6, paper: 1.45 }[k] || 1; G.setSkin(SKINS.indexOf(k)); $('#b-skin .lbl').textContent = SKIN_LABEL[k]; drawBG(); saveHash(); }
+$('#b-skin').onclick = () => { setSkin(SKINS[(SKINS.indexOf(body.dataset.skin || 'studio') + 1) % SKINS.length]); SND.snap(); };
 // ===== 17. Go =====
 let theme = H.get('theme'); if (!theme) try { theme = localStorage.getItem('js-r2-theme'); } catch (e) { }
 if (!theme && matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark';
@@ -1521,7 +1580,7 @@ body.dataset.theme = theme === 'dark' ? 'dark' : 'light';
 body.dataset.look = H.get('look') === 'b' ? 'b' : 'a';
 $('#b-look .lbl').textContent = body.dataset.look === 'a' ? 'Look A · Deck' : 'Look B · Fan';
 $('#subtitle').textContent = `${fmtNum(DATA.items.filter(x => !x[1]).length)} synthetic patients from one week, followed 30 days. Every control is read from layer rows.`;
-renderDeck(); buildTransitions(); buildCensus(); movePill(); updPlay();
+setSkin(SKINS.includes(H.get('skin')) ? H.get('skin') : 'studio'); renderDeck(); buildTransitions(); buildCensus(); movePill(); updPlay();
 resize(); addEventListener('resize', resize);
 let last = performance.now(), frames = 0;
 const skipBuild = H.has('nobuild') || H.has('u') || RM;

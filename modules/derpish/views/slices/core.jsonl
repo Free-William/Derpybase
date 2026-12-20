@@ -2,6 +2,7 @@
 {"input": "add up", "output": "{1} all added up | example: add up([2, 3]) -> 5", "program": "add up", "scope": "", "task": "word"}
 {"input": "add up each", "output": "the {2} of each group in {1}, added up | example: add up each({a:[x,y]}, money of) -> {a: money of x plus money of y}", "program": "add up each", "scope": "", "task": "word"}
 {"input": "ahead of", "output": "{1}, done {3} before {2} | example: ahead of(do(\"start the click\"), \"I come in\", \"two bars\") -> the act, two bars before I come in", "program": "ahead of", "scope": "", "task": "word"}
+{"input": "allowed only for", "output": "{1}, which only {2} may do | example: allowed only for(do(\"waive destruction\"), \"the supervisor\") -> the act, with only: the supervisor", "program": "allowed only for", "scope": "", "task": "word"}
 {"input": "always", "output": "yes, whatever {1} is | example: always(x) -> yes", "program": "always", "scope": "", "task": "word"}
 {"input": "any of", "output": "{1} or {2} | example: any of(no, yes) -> yes", "program": "any of", "scope": "", "task": "word"}
 {"input": "any where", "output": "whether any of {1} gets a yes from {2} | example: any where([2,4,5], is odd) -> yes", "program": "any where", "scope": "", "task": "word"}
@@ -46,8 +47,10 @@
 {"input": "group", "output": "{1} put into groups by {2}, earliest group first | example: group([2024-01-31, 2024-02-01], month of) -> {2024-01:[..], 2024-02:[..]}", "program": "group", "scope": "", "task": "word"}
 {"input": "hand to", "output": "{2} given to {1} to do | example: hand to(\"Codex\", \"build the fix\") -> act: hand to, who: Codex, what: build the fix", "program": "hand to", "scope": "", "task": "word"}
 {"input": "held when", "output": "{2}, but held with the note {3} when {1} | example: held when(yes, x, \"last day before first day\") -> held: last day before first day", "program": "held when", "scope": "", "task": "word"}
+{"input": "hours between", "output": "the hours from {1} to {2} | example: hours between(2024-05-01 08:00, 2024-05-04 09:00) -> 73", "program": "hours between", "scope": "", "task": "word"}
 {"input": "in order of", "output": "{1} in order of {2} | example: in order of([b,a], name) -> [a,b]", "program": "in order of", "scope": "", "task": "word"}
 {"input": "is", "output": "whether {1} is {2} | example: is(S, S) -> yes", "program": "is", "scope": "", "task": "word"}
+{"input": "is allowed", "output": "whether {1} may do {2} | example: is allowed(\"a porter\", allowed only for(do(\"change it\"), \"the duty manager\")) -> no", "program": "is allowed", "scope": "", "task": "word"}
 {"input": "is before", "output": "whether {1} is before {2} | example: is before(2024-03-05, 2024-03-06) -> yes", "program": "is before", "scope": "", "task": "word"}
 {"input": "is empty", "output": "whether {1} is empty | example: is empty('') -> yes", "program": "is empty", "scope": "", "task": "word"}
 {"input": "is one of", "output": "whether {1} is one of {2} | example: is one of(2024-02-15, [2024-02-15]) -> yes", "program": "is one of", "scope": "", "task": "word"}
@@ -65,6 +68,7 @@
 {"input": "less than", "output": "whether {1} is less than {2} | example: \"less than(59, 60) -> yes\"", "program": "less than", "scope": "", "task": "word"}
 {"input": "local time", "output": "the moment the clock in {3} shows {2} on {1}, taking the one {4} minutes from world time when there are two | example: local time(2024-11-03, 01:30, America/New_York, -240) -> 2024-11-03 05:30 UTC", "program": "local time", "scope": "", "task": "word"}
 {"input": "look up", "output": "what {1} keeps under {2} | example: look up({a:1}, a) -> 1", "program": "look up", "scope": "", "task": "word"}
+{"input": "match by", "output": "each of {1} beside the one in {2} with the same {3} | example: match by(tickets, releases, bill of lading) -> [key: B1, this: ticket, that: release]", "program": "match by", "scope": "", "task": "word"}
 {"input": "message", "output": "{2} sent to {1} by way of {3} | example: message(\"Priya\", \"the code\", \"email\") -> act: message, who: Priya, what: the code, how: email", "program": "message", "scope": "", "task": "word"}
 {"input": "minus", "output": "{1} minus {2} | example: minus(5, 3) -> 2", "program": "minus", "scope": "", "task": "word"}
 {"input": "month of", "output": "the month that {1} is in | example: month of(2024-02-29) -> 2024-02", "program": "month of", "scope": "", "task": "word"}

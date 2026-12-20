@@ -125,3 +125,7 @@ little,local time,"on {1}, at {2} by the clock in {3}, {4} minutes from world ti
 little,every day at,"from {1}, {2} days, each at {3} by the clock in {4}",
 little,day each month,"day {1} of each month, from {2} to {3}",
 little,is whole number,is {1} a whole number,
+little,allowed only for,"{1}, but only {2} may",
+little,is allowed,may {1} do {2},
+little,match by,"each of {1}, with the one in {2} that has the same {3}",
+little,hours between,hours from {1} to {2},

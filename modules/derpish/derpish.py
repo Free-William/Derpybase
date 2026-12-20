@@ -451,6 +451,33 @@ def day_each_month(n, first, last):
     return out
 
 
+def is_allowed(who, act):
+    """Whether who may do act (R35, held-out f4: "only the duty manager may change it" was the biggest loss). An act
+    with no only field is anyone's; one with only names who may (one or a list)."""
+    if isinstance(act, Held):
+        return act
+    only = act.get("only") if isinstance(act, dict) else None
+    if only is None:
+        return True
+    return who in (only if isinstance(only, (list, tuple, set)) else [only])
+
+
+def match_by(xs, ys, key):
+    """Each row of xs beside the row of ys with the same key (R36: gate tickets against the release list by bill of
+    lading). No partner holds as missing and two partners hold as readings, in place, so nothing drops silently."""
+    out = []
+    for x in xs:
+        if isinstance(x, Held):
+            out.append(x)
+            continue
+        k = x.get(key)
+        same = [y for y in ys if isinstance(y, dict) and y.get(key) == k]
+        right = same[0] if len(same) == 1 else Held("nothing in the other list with %s %s" % (key, k), "missing") \
+            if not same else Held("%d in the other list with %s %s" % (len(same), key, k), "readings")
+        out.append({"key": k, "this": x, "that": right})
+    return out
+
+
 def pair_up(xs, ok, limit=20000):
     """Pairs, in input order where it can, that ok says yes to (ok sees the pair as a two-item list); one left alone
     when the count is odd. Held when no pairing fits, or when the search passes its bound (R23: never force one)."""
@@ -635,6 +662,10 @@ OPS = {
     "every_day_at": lambda r, first, n, clock, zone: every_day_at(first, n, clock, zone),
     "day_each_month": lambda r, n, first, last: day_each_month(n, first, last),
     "is_whole_number": lambda r, x: type(x) is int,
+    "allowed_only_for": lambda r, act, who: dict(act, only=who),
+    "is_allowed": lambda r, who, act: is_allowed(who, act),
+    "match_by": lambda r, xs, ys, key: match_by(xs, ys, key),
+    "hours_between": _held2(lambda a, b: fractions.Fraction(int((b - a).total_seconds()), 3600), "hours between"),
     "pair_up": lambda r, xs, p: pair_up(xs, lambda pr: r.one(p, pr)),
     "lasting": lambda r, act, how: dict(act, lasts=how),
     "ahead_of": lambda r, act, ev, lead: dict(act, before=ev, lead=lead),

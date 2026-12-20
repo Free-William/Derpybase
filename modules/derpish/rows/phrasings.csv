@@ -112,3 +112,8 @@ who can,{1} who can {2},person,R31.
 who can,{1} able to {2},person,R31.
 rounded to a multiple of,{1} to the nearest {2},person,R32: nearest five minutes.
 rounded to,{1} to {2} decimal places,person,R32: one decimal place.
+allowed only for,only {2} may {1},person,R35.
+match by,{1} checked with {2} by {3},person,R36.
+match by,{1} against {2} by {3},person,R36.
+days after within,{1} within {3} days of {2},person,R37: deposit due within 10 days.
+hours between,hours from {1} to {2},person,R37.

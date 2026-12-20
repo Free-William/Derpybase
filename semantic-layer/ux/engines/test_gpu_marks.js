@@ -181,8 +181,9 @@ async function openSuiteView(p, look, viz) {
     ok(nbSnap.nudged >= 1 || relSnap.nudged >= 1 || peakNudge > 0.01 || relSnap.pendingNudges >= 1, `subtle (${look}): adjacent neighbour receives sympathetic micro-rebound (pending=${relSnap.pendingNudges}, nudged=${Math.max(relSnap.nudged, nbSnap.nudged)}, peakNudge=${peakNudge})`);
 
     // (d) Simultaneous mouse hover on bar 0 + distinct keyboard focus frame on bar 3 + 0 text-box hits with alignment sightline
-    /* measure the first bar again: the click above may have redrawn or reflowed the view (a slow runner shows it) */
-    const nb0 = await p.evaluate(() => { const r = document.querySelector('#view rect.mk.grow').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+    /* the click above can open the look's menu over the chart (Arcade's ring): close it, then measure the first bar again */
+    await p.keyboard.press('Escape'); await p.mouse.move(2, 2); await p.waitForTimeout(120);
+    const nb0 = await p.evaluate(() => { const r = document.querySelector('#view rect.mk.grow').getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width * .5, r.top + r.height * .4); return { x: r.left, y: r.top, w: r.width, h: r.height, top: top ? top.tagName + '.' + (top.getAttribute('class') || '') : 'none' }; });
     await p.mouse.move(nb0.x + nb0.w * 0.5, nb0.y + nb0.h * 0.4);
     await p.evaluate(() => { const mks = document.querySelectorAll('#view rect.mk.grow'); if (mks[3]) mks[3].focus(); });
     await p.waitForTimeout(160);
@@ -194,7 +195,7 @@ async function openSuiteView(p, look, viz) {
       svg.querySelectorAll('text').forEach(t => { const b = t.getBoundingClientRect(); if (b.width < 2 || b.right < cr.left || b.left > cr.right) return; texts++; for (const [fx, fy] of [[.5, .5], [.2, .5], [.8, .5]]) if (px(b.left + b.width * fx, b.top + b.height * fy) > 6) { textHits++; break; } });
       return Object.assign({ texts, textHits }, st.inspect());
     });
-    ok(dualSnap.hovered && dualSnap.focused && dualSnap.guideAlpha > 0.05 && dualSnap.textHits === 0, `subtle (${look}): hover + keyboard focus + sightline coexist with 0/${dualSnap.texts} label hits (hovered=${!!dualSnap.hovered}, focused=${!!dualSnap.focused}, hits=${dualSnap.textHits}, guide=${dualSnap.guideAlpha})`);
+    ok(dualSnap.hovered && dualSnap.focused && dualSnap.guideAlpha > 0.05 && dualSnap.textHits === 0, `subtle (${look}): hover + keyboard focus + sightline coexist with 0/${dualSnap.texts} label hits (top=${nb0.top}, hovered=${!!dualSnap.hovered}, focused=${!!dualSnap.focused}, hits=${dualSnap.textHits}, guide=${dualSnap.guideAlpha})`);
 
     // (e) Keyboard Enter press & release on focused mark triggers ripple
     await p.keyboard.down('Enter'); await p.waitForTimeout(80); await p.keyboard.up('Enter'); await p.waitForTimeout(40);

@@ -7,6 +7,7 @@ for any reason; the Derpish option just has to exist.
 So, all from rows (rows/):
   repos.csv   which repos, pinned by commit, which folders are their product source, in which domain; set dev (used to choose) or sealed (held out)
   seal.csv    the hash of the sealed rows: the script refuses to run if they change without a new seal row
+  word_map.csv  missing words the Derpish thread already has under another name (not new words)
   rules.csv   the thresholds: when a domain needs a word, how many domains make a word core, what sealed may show
 
 It walks each repo with ../walk.py (same rows as ours), then writes out/:
@@ -180,8 +181,12 @@ def main():
         w.writeheader()
         w.writerows(table)
     words = scope_words(our_gaps, summary["code_lines"], dev, rules)
+    known = {r["need"]: r for r in rows("word_map.csv")}   # words the Derpish thread already has under a name
+    for w_ in words:
+        k = known.get(w_["word"])
+        w_["exists_as"] = "%s (%s)" % (k["exists_as"], k["where"]) if k else ""
     with open(os.path.join(a.out, "words.csv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, ["word", "ours_lines", "ours_share", "domains", "domain_list", "scope"])
+        w = csv.DictWriter(f, ["word", "ours_lines", "ours_share", "domains", "domain_list", "scope", "exists_as"])
         w.writeheader()
         w.writerows(words)
     reasons = {r["kind"]: r for r in rows("host_reasons.csv", os.path.join(WALK, "rows"))}

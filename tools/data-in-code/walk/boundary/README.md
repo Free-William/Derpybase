@@ -52,6 +52,9 @@ remainder of, repeat until. Pack (ours, too few domains): round (dates), find pl
 number (graph science), geometry (charts), format number, pair up, middle of, matrix. Others only, in 1-2 domains (no
 word for us): size of, to the power, whole part of, every pair. Watch (others need them in 3+
 domains, ours barely): stop when (7 domains), one at a time (5), without (4), backwards (4).
+`rows/word_map.csv` (from the Derpish thread, PR 611) marks the ones that already exist under a name: pair up (core),
+middle of = median of, number each = numbered from, round = rounded to places / to nearest (numbers only, no dates),
+without = not in or without repeats, stop when = until or up to n tries; `words.csv` carries them as `exists_as`.
 
 **Sealed baseline.** Before any word is added, the held-out repos sit at 62-95% rows-or-word (median 70.9%), against
 74.7% for ours. When the Derpish thread freezes the core batch, `seal.csv` gets its id and the sealed per-word needs are

@@ -381,6 +381,23 @@ def habits():
         return list(csv.DictReader(f))
 
 
+def who_can(rows, what):
+    """Those of the rows who can do what (R31, held-out f3: skill was the worst-kept meaning). A row says what someone
+    can do in its can field: one skill, a list, or skills split by ';' (a can() row is the plain way to write one).
+    A row with no can field holds: nobody said, so leaving them out would be a guess."""
+    out = []
+    for row in rows:
+        if isinstance(row, Held):
+            return row
+        has = row.get("can") if isinstance(row, dict) else None
+        if has is None:
+            return Held("who can: nobody said what %s can do" % (row.get("who", row) if isinstance(row, dict) else row), "missing")
+        skills = has if isinstance(has, (list, tuple, set)) else [x.strip() for x in str(has).split(";")]
+        if what in skills:
+            out.append(row)
+    return out
+
+
 def pair_up(xs, ok, limit=20000):
     """Pairs, in input order where it can, that ok says yes to (ok sees the pair as a two-item list); one left alone
     when the count is odd. Held when no pairing fits, or when the search passes its bound (R23: never force one)."""
@@ -558,6 +575,8 @@ OPS = {
     "rounded_up_to_multiple": _held2(lambda x, n: multiple(x, n, "up"), "rounded up to a multiple of"),
     "rounded_down_to_multiple": _held2(lambda x, n: multiple(x, n, "down"), "rounded down to a multiple of"),
     "according_to": lambda r, v, src: {"value": v, "source": src},
+    "can": lambda r, who, what: {"who": who, "can": what},
+    "who_can": lambda r, xs, what: who_can(xs, what),
     "pair_up": lambda r, xs, p: pair_up(xs, lambda pr: r.one(p, pr)),
     "lasting": lambda r, act, how: dict(act, lasts=how),
     "ahead_of": lambda r, act, ev, lead: dict(act, before=ev, lead=lead),

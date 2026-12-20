@@ -13,6 +13,7 @@
 {"input": "both", "output": "both {1} and {2} | example: both(yes, no) -> no", "program": "both", "scope": "", "task": "word"}
 {"input": "by", "output": "{1} done by {2} at the latest | example: by(hand to(\"Ana\", \"publish\"), 2024-02-09) -> the act, with by: 2024-02-09", "program": "by", "scope": "", "task": "word"}
 {"input": "came in time", "output": "what {1} waited for, or held if it took {2} days, longer than the wait allows | example: came in time(wait for(\"the check\", 1), 2) -> held (missing): the check did not come within 1 days", "program": "came in time", "scope": "", "task": "word"}
+{"input": "can", "output": "{1} can {2} | example: can(\"Ada\", \"drive the punt\") -> who: Ada, can: drive the punt", "program": "can", "scope": "", "task": "word"}
 {"input": "count", "output": "how many there are in {1} | example: count([a,b]) -> 2", "program": "count", "scope": "", "task": "word"}
 {"input": "count by", "output": "how many of {1} there are by {2} | example: count by([2024-01-31, 2024-02-01, 2024-02-02], month of) -> {2024-01:1, 2024-02:2}", "program": "count by", "scope": "", "task": "word"}
 {"input": "count different", "output": "how many different things there are in {1} | example: count different([b, a, b]) -> 2", "program": "count different", "scope": "", "task": "word"}
@@ -26,7 +27,7 @@
 {"input": "days from", "output": "every day from {1} to {2}, both of them counted | example: days from(2024-01-30, 2024-02-01) -> [2024-01-30, 2024-01-31, 2024-02-01]", "program": "days from", "scope": "", "task": "word"}
 {"input": "divide each", "output": "each group of {1} divided by the same group of {2} | example: divide each({a:10, b:6}, {a:4, b:0}) -> {a:2.5, b:held: no b to divide by}", "program": "divide each", "scope": "", "task": "word"}
 {"input": "divided by", "output": "{1} divided by {2} | example: divided by(10, 4) -> 2.5; divided by(1, 0) -> held: divided by zero", "program": "divided by", "scope": "", "task": "word"}
-{"input": "do", "output": "{1} done (publish, list, post, file...) by whoever runs this | example: do(\"publish the post\") -> act: do, what: publish the post", "program": "do", "scope": "", "task": "word"}
+{"input": "do", "output": "{1} done (move, measure, play, check, publish, post...) by whoever runs this | example: do(\"publish the post\") -> act: do, what: publish the post", "program": "do", "scope": "", "task": "word"}
 {"input": "do both and wait", "output": "{1} and {2} started at the same time, then a wait until both are done | example: do both and wait(message(\"Ann\", first n of(list, 50), \"email\"), message(\"Bo\", last n of(list, 50), \"email\")) -> both halves sent at once", "program": "do both and wait", "scope": "", "task": "word"}
 {"input": "each", "output": "{2} for each of {1} | example: each([1,2], double) -> [2,4]", "program": "each", "scope": "", "task": "word"}
 {"input": "each pile", "output": "{2} for each pile of {1} | example: each pile({a:[x,y]}, count) -> {a:2}", "program": "each pile", "scope": "", "task": "word"}
@@ -102,6 +103,7 @@
 {"input": "wait for", "output": "{1} waited for, for {2} days at most, held if it does not come | example: wait for(the review, 1) -> act: wait for, what: the review, within: 1", "program": "wait for", "scope": "", "task": "word"}
 {"input": "week of", "output": "the Monday on or before {1} | example: week of(2024-02-04) -> 2024-01-29", "program": "week of", "scope": "", "task": "word"}
 {"input": "when", "output": "{2} run when {1} happens | example: when(\"the merge breaks\", the fix) -> act: when, when: the merge breaks, what: the fix", "program": "when", "scope": "", "task": "word"}
+{"input": "who can", "output": "those of {1} who can {2} | example: who can([can(Ada, drive the punt), can(Bo, bind thatch)], drive the punt) -> [who: Ada, can: drive the punt]", "program": "who can", "scope": "", "task": "word"}
 {"input": "with", "output": "{1} with its {2} set to {3} | example: with(row{a=1}, a, 2) -> row{a=2}", "program": "with", "scope": "", "task": "word"}
 {"input": "without repeats", "output": "{1} with each thing kept just one time, earliest first | example: without repeats([b,a,b]) -> [a,b]", "program": "without repeats", "scope": "", "task": "word"}
 {"input": "year of", "output": "the year that {1} is in | example: year of(2024-05-15) -> 2024", "program": "year of", "scope": "", "task": "word"}

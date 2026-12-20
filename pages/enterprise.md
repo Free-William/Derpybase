@@ -1,14 +1,14 @@
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | [Mind Palace](mind-palace.md) | [Studio](studio.md) | **Enterprise** | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | [Mind Palace](mind-palace.md) | [Derpish](derpish.md) | [Studio](studio.md) | **Enterprise** | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
 # DERPYBase Enterprise (But still free!)
 
 *Enterprise-class tools, built to share rather than to sell: open source, with no account and no licence fee.*
 
-**The other three parts, working inside the tools a business already runs.** The core keeps the facts and their meaning, the Mind Palace keeps the AI work disciplined, and Studio is where people build. Enterprise puts them to work beside Tableau, Power BI, dbt and the documents a team already has: definitions authored once and used in every tool, the security those tools expect, and a way in for the requirements and process documents that usually live in someone's inbox.
+**The other parts, working inside the tools a business already runs.** The core keeps the facts and their meaning, the Mind Palace keeps the AI work disciplined, Derpish lets people and agents say what they mean exactly, and Studio is where people build. Enterprise puts them to work beside Tableau, Power BI, dbt and the documents a team already has: definitions authored once and used in every tool, the security those tools expect, and a way in for the requirements and process documents that usually live in someone's inbox.
 
 **It's a proof of concept, and it says so.** Studio's Power BI and Tableau exports, the three Tableau modules and the round trip open in the real desktop tools on invented data, with every checked value matching. No outside team has run them on its own warehouse yet.
 
@@ -26,7 +26,22 @@
 
 ## The healthcare flagship
 
-**The full enterprise test lives here.** [The healthcare flagship](../starters/healthcare-flagship.md) is an invented payer world (Pinwheel's claims, eligibility and three payers, with over a hundred planted cases) built to run the whole chain at once: intake through the gate, curation, the semantic layer, and dashboards in Studio, Tableau and Power BI. Its first stage's decisions and inputs are frozen and its answer key is hash-committed. The three-way comparison hasn't run yet, so there's no flagship result. [Pinwheel Bench](../docs/15-pinwheel-bench.md) offers the same world as a benchmark for AI data agents, and [patient journeys](../docs/27-patient-journeys.md) draws one invented week of it.
+**The full enterprise test lives here.** [The healthcare flagship](../starters/healthcare-flagship.md) is an invented payer world (Pinwheel's claims, eligibility and three payers, with over a hundred planted cases) built to run the whole chain at once: intake through the gate, curation, the semantic layer, and dashboards in Studio, Tableau and Power BI. Its first stage's decisions and inputs are frozen, and its answer key is hash-committed and sealed. Its one hard rule is that every planted case ends up handled, held with a reason, or failed at a named step, and none silently vanishes. The same invented data drives Studio, the semantic layer and most of the healthcare examples. [Pinwheel Bench](../docs/15-pinwheel-bench.md) offers the same world as a benchmark for AI data agents, and [patient journeys](../docs/27-patient-journeys.md) draws one invented week of it.
+
+## Reading a disagreement between builds
+
+**When two builds, or a build and an answer key, disagree, the report is a list of disagreements, not a scorecard.** There's no overall pass rate. Each difference is followed down to the first intermediate value where the two part, with the input rows and the rule involved, and then put in one of six classes:
+
+| Class | Meaning | What happens |
+|---|---|---|
+| Mapping | The difference is in a translation into the shared comparison form | Fix the mapping and keep both versions; it isn't a data disagreement |
+| Implementation | A build doesn't do what the frozen rules say | That build publishes a revised run with its own digest; the first stays visible |
+| Key | The answer key doesn't follow the frozen rules | The key gets a revision with a new digest; the committed key stays visible |
+| Reading | The rules support more than one reading, and the builds chose differently | Recorded as an ambiguity and reported under each reading, not re-scored; a clarification goes into a later, separately marked revision |
+| Fixture | The input data contradicts its own declared contract | Recorded as a fixture defect and fixed only in a new input revision, never in place |
+| Open | Nobody can yet say which of the above | Held, with a reason. A hold is never a pass |
+
+**Majority isn't truth.** Two builds agreeing against a third settles nothing. The frozen rules decide, and where they can't, the difference is a reading. A case that silently vanishes from any build is a failure, whatever the numbers say. [Pinwheel Bench](../docs/15-pinwheel-bench.md) uses the same triage for key challenges.
 
 ## Security, pipelines and documents
 

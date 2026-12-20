@@ -1,0 +1,5 @@
+program,scope,step,name,word,args
+on the beat,music/electronic,1,answer,is one of,step|@beat steps
+four on the floor,music/electronic,1,on beats,keep,hits|on the beat
+four on the floor,music/electronic,2,beat count,count,on beats
+four on the floor,music/electronic,3,answer,at least,beat count|@beats in a bar

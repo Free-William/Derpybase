@@ -1,7 +1,7 @@
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| **Home** | [Approach](pages/approach.md) | [Core](pages/core.md) | [Mind Palace](pages/mind-palace.md) | [Studio](pages/studio.md) | [Enterprise](pages/enterprise.md) | [Proof](pages/proof.md) | [Why](pages/why.md) | [How we work](pages/team.md) | [Start](pages/start.md) |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| **Home** | [Approach](pages/approach.md) | [Core](pages/core.md) | [Mind Palace](pages/mind-palace.md) | [Derpish](pages/derpish.md) | [Studio](pages/studio.md) | [Enterprise](pages/enterprise.md) | [Proof](pages/proof.md) | [Why](pages/why.md) | [How we work](pages/team.md) | [Start](pages/start.md) |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
 # DERPYBase
@@ -20,12 +20,13 @@ Most tools find out later, if at all. **DERPYBase finds out at the door.** Every
 
 That one rule, applied to facts *and* to what they mean, is enough to build a lot on: semantic layers for Tableau and Power BI, briefs for AI assistants, a BI studio, whole apps. They're all drawn from the same record, so they stop drifting apart.
 
-**Four parts, one record.**
+**Five parts, one record.**
 
 | Part | What it is | Where it stands |
 |---|---|---|
 | **[Core](pages/core.md)** | The spec, the gate and store, curation, the semantic layer engine and the viz kit: data and meaning in at the top, every view out at the bottom. | The kernel runs here with nothing to install, and its tests are re-runnable; the semantic layer runs on invented data; the spec is a 0.1 draft. |
 | **[Mind Palace](pages/mind-palace.md)** | *(It's more of a Brain Carnival, if we're being honest.)* The same discipline pointed at AI work: process, memory and teamwork for one AI or many, and the portable kit that takes it anywhere. | In daily use building this repository; the portable workflow works in any chat. |
+| **[Derpish](pages/derpish.md)** | Code that reads as plain English and runs exactly: the language small and big agents use to talk to each other, with two tiers and Dialect packs for each field, and the bridge from a person's ask to rows. | An experiment with its own checks; writes out as Python and SQL, and in draft forks down to C, Rust, WebAssembly and Snapdragon. |
 | **[Studio](pages/studio.md)** | Where people build: an adaptive Tableau- and Power BI-shaped workbench, every chart, and showcases that carry the core far past a dashboard. | A working prototype in the browser, on invented data. |
 | **[Enterprise](pages/enterprise.md)** *(But still free!)* | Core, Mind Palace and Studio inside the tools a business already runs: Tableau and Power BI models, security, dbt, and intake for the documents a team already has. | Exports open in Power BI Desktop and Tableau Desktop, on invented data; the healthcare comparison hasn't run. |
 
@@ -121,11 +122,11 @@ Other AI, from other model families, and then the running product. When a reader
 
 ## What isn't proven yet
 
-The healthcare flagship's first three-way comparison hasn't run, so there's no flagship result. Where a plain single-file app beat the rows (it was the richer app to click through), [that result stays beside the others](apps/rowapp/README.md#against-the-plain-prompt-baseline-work-tracking).
+Where a plain single-file app beat the rows (it was the richer app to click through), [that result stays beside the others](apps/rowapp/README.md#against-the-plain-prompt-baseline-work-tracking).
 
 **Scale is measured locally, not in a warehouse yet.** The approach adds options rather than taking any away: SQL still runs as SQL on the host engine, and the tall rows add shapes and column choices on top. What we've measured ourselves is the kernel's store loading 992,506 rows in about nine seconds on one machine. Billion-row query latency, many teams editing at once and production warehouse throughput haven't been run here.
 
-**Won't curating rows make too much review work?** The steward hours on a messy live domain aren't measured yet: that is what the flagship comparison is built to test. Three things bound the cost by design. A definition or join is approved once instead of kept in step across SQL, Tableau, Power BI, docs and AI prompts. Rules clear routine intake and people see exceptions: in one run of the frozen healthcare-claims sample, 10 of 22,388 rows (about 0.04%) were held for a person. And a small model ([Savant](modules/savant/README.md)) works beside the rules rather than replacing them: it drafts the metadata rows they can't settle, so stewards confirm or edit instead of writing from scratch.
+**Won't curating rows make too much review work?** The steward hours on a messy live domain aren't measured yet: that needs a real team on a real domain. Three things bound the cost by design. A definition or join is approved once instead of kept in step across SQL, Tableau, Power BI, docs and AI prompts. Rules clear routine intake and people see exceptions: in one run of the frozen healthcare-claims sample, 10 of 22,388 rows (about 0.04%) were held for a person. And a small model ([Savant](modules/savant/README.md)) works beside the rules rather than replacing them: it drafts the metadata rows they can't settle, so stewards confirm or edit instead of writing from scratch.
 
 ## Licence
 

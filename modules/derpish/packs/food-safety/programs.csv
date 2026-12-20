@@ -1,2 +1,3 @@
 program,scope,takes,gives,says,about,source
+cold enough,business/food pantry/food safety,box,answer,whether {1} is cold enough,"Kept at or below the warmest the pantry allows.",invented for the test
 safe to give,business/food pantry/food safety,box,answer,whether {1} is safe to give,"Cold enough, and with enough days left to be eaten.",invented for the test

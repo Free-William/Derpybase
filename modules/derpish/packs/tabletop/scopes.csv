@@ -1,0 +1,4 @@
+scope,uses,says,source
+games/tabletop,,"A group playing a tabletop game by post: its rules, and its world.",modules/tabletop
+games/tabletop/rules,,"Talking about the rules: rolling dice and reading what they mean.","Blades in the Dark SRD, action roll (CC BY 3.0)"
+games/tabletop/in character,,"Talking in character, inside the world of the Patent Office of Impossible Weather.",modules/tabletop world 2

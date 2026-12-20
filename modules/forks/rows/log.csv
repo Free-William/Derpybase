@@ -1580,3 +1580,243 @@ at,by,item,attr,value
 2026-12-16T07:51:09Z,claude/studio-example-data,fork:studio-example-data,pick_receipt,chat:cmsg_016xNmGAQMb4prbZVRNVYvsLLz8Y4wRPmwByuKbS6b7S2U
 2026-12-16T07:51:09Z,claude/studio-example-data,fork:studio-example-data,human_pick,grand-bend-oulad
 2026-12-16T07:51:09Z,claude/studio-example-data,fork:studio-example-data,human_why,Schools first; Ed-Fi compatibility; real data beside synthetic
+2026-12-16T21:03:13Z,claude/derpish-code,fork:tongue-code,ask,How does Derpish become Python and SQL (and later other languages)?
+2026-12-16T21:03:13Z,claude/derpish-code,fork:tongue-code,where,branch:claude/derpish-code
+2026-12-16T21:03:13Z,claude/derpish-code,fork:tongue-code,area,tongue
+2026-12-16T21:03:13Z,claude/derpish-code,fork:tongue-code,stakes,reversible
+2026-12-16T21:03:13Z,claude/derpish-code,fork:tongue-code,status,open
+2026-12-16T21:03:18Z,claude/derpish-code,fork:tongue-code/template-rows,label,Template rows per core word and language (rows/targets.csv); compile.py only walks steps and fills slots; each step keeps its Derpish sentence as a comment
+2026-12-16T21:03:18Z,claude/derpish-code,fork:tongue-code/template-rows,depth,built
+2026-12-16T21:03:18Z,claude/derpish-code,fork:tongue-code/template-rows,evidence,branch:claude/derpish-code
+2026-12-16T21:03:18Z,claude/derpish-code,fork:tongue-code/template-rows,result,"47/47 programs write out as Python (1 only inside its caller), 22 as SQL; 430/430 Python runs and 4/4 SQLite programs match the interpreter; template mutations caught"
+2026-12-16T21:03:18Z,claude/derpish-code,fork:tongue-code/hand-codegen,label,A hand-written code generator per language with the word meanings in code
+2026-12-16T21:03:18Z,claude/derpish-code,fork:tongue-code/hand-codegen,depth,sketched
+2026-12-16T21:03:18Z,claude/derpish-code,fork:tongue-code/hand-codegen,verdict,saved
+2026-12-16T21:03:18Z,claude/derpish-code,fork:tongue-code/hand-codegen,revisit_if,"a target needs control flow that slot templates can't say (loops with state, async)"
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code/through-code-layer,label,"Go through the code-as-layer thread's shapes.csv/fills.csv as the one IR: a Derpish word names a shape id, the shape's text per language is the template"
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code/through-code-layer,depth,sketched
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code/through-code-layer,verdict,saved
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code/through-code-layer,revisit_if,code-as-layer merges shapes.csv; then targets.csv gains a shape column filled per word and the two tables meet
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code/llm-translate,label,Ask a model to translate the English sentences to code
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code/llm-translate,depth,named
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code/llm-translate,verdict,saved
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code/llm-translate,revisit_if,"never as the source of truth; maybe to propose a missing template row, checked by t21"
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code,chose,template-rows
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code,why,"Data first: each word's meaning per language is a row anyone can read and fix, the output keeps the Derpish phrasing, and a shape column lets it meet the code-layer IR instead of being a second one"
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code,status,chosen
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code/template-rows,verdict,chosen
+2026-12-16T23:38:26Z,claude/derpish-code,fork:tongue-tiers-two,ask,"How many tiers does Derpish have, and where does a field's vocabulary live?"
+2026-12-16T23:38:26Z,claude/derpish-code,fork:tongue-tiers-two,where,branch:claude/derpish-code
+2026-12-16T23:38:26Z,claude/derpish-code,fork:tongue-tiers-two,area,tongue
+2026-12-16T23:38:26Z,claude/derpish-code,fork:tongue-tiers-two,stakes,reversible
+2026-12-16T23:38:26Z,claude/derpish-code,fork:tongue-tiers-two,status,open
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/derpish-high-packs,label,"Derpish (30 words, every agent) and High Derpish (11 words for how things act on each other); a field's words, senses, processes and verbs live in context packs, never in a tier"
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/derpish-high-packs,depth,built
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/derpish-high-packs,evidence,branch:claude/derpish-code
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/derpish-high-packs,result,122/122 checks; door and Groovy need no High words; pack verb cold enough compiles inline to Python and SQL
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/tiny-mid-fancy,label,"Three tiers by model size (tiny, mid for laptops, fancy), with hard words of any kind placed by difficulty"
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/tiny-mid-fancy,depth,shipped
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/tiny-mid-fancy,evidence,commit:4e6f10e
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/tiny-mid-fancy,verdict,saved
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/tiny-mid-fancy,revisit_if,a mid-sized model class turns out to need its own word list in measured runs
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/core-plus-seven,label,A core Derpish plus one module per community (seven)
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/core-plus-seven,depth,named
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/core-plus-seven,verdict,saved
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/core-plus-seven,revisit_if,never alone: overlapping areas block it; packs cover the need
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two,picked_by,will
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two,pick_receipt,chat:cmsg_016xNmGAQMb4prbZVRNVYvsLSPPXATXTyywqVVRA6xirsu
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two,human_pick,derpish-high-packs
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two,human_why,"Simply two tiers so very small models have room and bigger ones fill gaps; packs carry field words, processes and verbs; High Derpish is about complex interactions, not vocabulary"
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two,chose,derpish-high-packs
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two,why,Our human's call (2026-12-16); built and checked
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two,status,chosen
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/derpish-high-packs,verdict,chosen
+2026-12-17T21:28:43Z,claude/derpish-code,fork:tongue-lookahead,ask,How do we find the words Derpish will need before anyone asks? (Will 2026-12-17: simulate likely conversations with our trees)
+2026-12-17T21:28:43Z,claude/derpish-code,fork:tongue-lookahead,where,pr:407
+2026-12-17T21:28:43Z,claude/derpish-code,fork:tongue-lookahead,stakes,reversible
+2026-12-17T21:28:43Z,claude/derpish-code,fork:tongue-lookahead,status,open
+2026-12-17T21:28:43Z,claude/derpish-code,fork:tongue-lookahead/model-tree,label,"A small model guesses the next asks, 2 at a time, 2 deep, from real conversation openings; gaps read against core, High, terms and every pack"
+2026-12-17T21:28:43Z,claude/derpish-code,fork:tongue-lookahead/model-tree,depth,tried
+2026-12-17T21:28:43Z,claude/derpish-code,fork:tongue-lookahead/model-tree,evidence,branch:claude/derpish-code
+2026-12-17T21:28:44Z,claude/derpish-code,fork:tongue-lookahead/real-only,label,Read only what people really asked later in real conversations (no guessing)
+2026-12-17T21:28:44Z,claude/derpish-code,fork:tongue-lookahead/real-only,depth,sketched
+2026-12-17T21:28:44Z,claude/derpish-code,fork:tongue-lookahead/real-only,evidence,branch:claude/derpish-code
+2026-12-17T21:28:44Z,claude/derpish-code,fork:tongue-lookahead/big-model-tree,label,"A larger model builds the tree (better guesses, more cost)"
+2026-12-17T21:28:44Z,claude/derpish-code,fork:tongue-lookahead/big-model-tree,depth,named
+2026-12-17T21:28:44Z,claude/derpish-code,fork:tongue-lookahead/big-model-tree,evidence,branch:claude/derpish-code
+2026-12-17T21:46:45Z,claude/derpish-code,fork:tongue-clauses,ask,Do the places a sentence breaks match where work breaks into steps? (Will 2026-12-17)
+2026-12-17T21:46:45Z,claude/derpish-code,fork:tongue-clauses,where,pr:407
+2026-12-17T21:46:45Z,claude/derpish-code,fork:tongue-clauses,stakes,reversible
+2026-12-17T21:46:45Z,claude/derpish-code,fork:tongue-clauses,status,open
+2026-12-17T21:46:46Z,claude/derpish-code,fork:tongue-clauses/punctuation-and-joins,label,Split at punctuation and joining words; 79% of steps tie to their sentence's pieces vs 16% on a shuffled control
+2026-12-17T21:46:46Z,claude/derpish-code,fork:tongue-clauses/punctuation-and-joins,depth,tried
+2026-12-17T21:46:46Z,claude/derpish-code,fork:tongue-clauses/punctuation-and-joins,evidence,branch:claude/derpish-code
+2026-12-17T21:46:46Z,claude/derpish-code,fork:tongue-clauses/model-splits,label,Let a model split the ask into pieces
+2026-12-17T21:46:46Z,claude/derpish-code,fork:tongue-clauses/model-splits,depth,named
+2026-12-17T21:46:46Z,claude/derpish-code,fork:tongue-clauses/model-splits,evidence,branch:claude/derpish-code
+2026-12-17T22:12:17Z,claude/derpish-code,fork:tongue-clauses/split-ask,label,"Hand a small model the ask in its pieces: values 5/5 vs 3/5 whole, cases fully right 3/4 vs 1/4 (Qwen3-1.7B, 4 asks)"
+2026-12-17T22:12:17Z,claude/derpish-code,fork:tongue-clauses/split-ask,depth,tried
+2026-12-17T22:12:17Z,claude/derpish-code,fork:tongue-clauses/split-ask,evidence,branch:claude/derpish-code
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting,ask,"Which human-made, creditable rules and world should the Derpish RPG demo packs use? (Will 2026-12-17)"
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting,where,branch:claude/derpish-rpg
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting,stakes,reversible
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting,status,open
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting/ironsworn-willows,label,"Ironsworn SRD rules (Shawn Tomkin, CC BY 4.0) + The Wind in the Willows world (Grahame 1908, public domain); built, 212 checks"
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting/ironsworn-willows,depth,tried
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting/ironsworn-willows,evidence,branch:claude/derpish-rpg
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting/mausritter,label,"Mausritter (Isaac Williams, CC BY); the SRD has little lore"
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting/mausritter,depth,named
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting/mausritter,evidence,branch:claude/derpish-rpg
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting/pepper-carrot,label,Pepper&Carrot world; out: its author prohibits AI derivation
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting/pepper-carrot,depth,named
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting/pepper-carrot,evidence,branch:claude/derpish-rpg
+2026-12-18T03:55:52Z,claude/derpish-rpg,fork:tongue-rpg-setting/oz,label,"Oz (Baum, public domain); out: Baum's 1890s editorials fail the Mister Rogers test"
+2026-12-18T03:55:52Z,claude/derpish-rpg,fork:tongue-rpg-setting/oz,depth,named
+2026-12-18T03:55:52Z,claude/derpish-rpg,fork:tongue-rpg-setting/oz,evidence,branch:claude/derpish-rpg
+2026-12-18T03:55:52Z,claude/derpish-rpg,fork:tongue-rpg-setting,chose,ironsworn-willows
+2026-12-18T03:55:52Z,claude/derpish-rpg,fork:tongue-rpg-setting,status,chosen
+2026-12-18T03:55:52Z,claude/derpish-rpg,fork:tongue-rpg-setting/ironsworn-willows,verdict,chosen
+2026-12-18T04:20:05Z,claude/high-derpish-shelf,fork:tongue-high-shelf,ask,"What is High Derpish: shortcuts only, or Derpish plus every community's pack plus the shortcut procedures? (Will 2026-12-18)"
+2026-12-18T04:20:05Z,claude/high-derpish-shelf,fork:tongue-high-shelf,where,branch:claude/high-derpish-shelf
+2026-12-18T04:20:05Z,claude/high-derpish-shelf,fork:tongue-high-shelf,stakes,reversible
+2026-12-18T04:20:05Z,claude/high-derpish-shelf,fork:tongue-high-shelf,status,open
+2026-12-18T04:20:06Z,claude/high-derpish-shelf,fork:tongue-high-shelf/full-shelf,label,High = Derpish + shortcut procedures + every home's own words; tiny agent = Derpish + its home; field/context/personal packs are Dialect packs outside High until a home adopts one (Will's pick)
+2026-12-18T04:20:06Z,claude/high-derpish-shelf,fork:tongue-high-shelf/full-shelf,depth,tried
+2026-12-18T04:20:06Z,claude/high-derpish-shelf,fork:tongue-high-shelf/full-shelf,evidence,branch:claude/high-derpish-shelf
+2026-12-18T04:20:06Z,claude/high-derpish-shelf,fork:tongue-high-shelf/shortcuts-only,label,High = shortcut words spelled in core only (the 2026-12-17 layering)
+2026-12-18T04:20:06Z,claude/high-derpish-shelf,fork:tongue-high-shelf/shortcuts-only,depth,shipped
+2026-12-18T04:20:06Z,claude/high-derpish-shelf,fork:tongue-high-shelf/shortcuts-only,evidence,pr:407
+2026-12-18T04:20:06Z,claude/high-derpish-shelf,fork:tongue-high-shelf,chose,full-shelf
+2026-12-18T04:20:06Z,claude/high-derpish-shelf,fork:tongue-high-shelf,status,chosen
+2026-12-18T04:20:06Z,claude/high-derpish-shelf,fork:tongue-high-shelf/full-shelf,verdict,chosen
+2026-12-18T05:53:27Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts,ask,How does a Dialect pack keep the seven homes distinct as dialects pile up? (Will 2026-12-18)
+2026-12-18T05:53:27Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts,where,branch:claude/dialect-home-cuts
+2026-12-18T05:53:27Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts,stakes,reversible
+2026-12-18T05:53:27Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts,status,open
+2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts/full-plus-home-cuts,label,"Each pack = full High version + a cut per home (role, words it takes, own words at <scope>/<home>); Hearth speaks all (Will's design)"
+2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts/full-plus-home-cuts,depth,tried
+2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts/full-plus-home-cuts,evidence,branch:claude/dialect-home-cuts
+2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts/whole-pack-for-all,label,Every home loads the whole pack (before 2026-12-18); risks washing out the homes' differences
+2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts/whole-pack-for-all,depth,shipped
+2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts/whole-pack-for-all,evidence,pr:466
+2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts,chose,full-plus-home-cuts
+2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts,status,chosen
+2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts/full-plus-home-cuts,verdict,chosen
+2026-12-18T18:27:09Z,claude/derpish-bits,fork:tongue-bits,ask,"Can Derpish be written in binary, with and/or on clean blocks, and lowered step by step toward machine code? (Will 2026-12-18)"
+2026-12-18T18:27:09Z,claude/derpish-bits,fork:tongue-bits,where,branch:claude/derpish-bits
+2026-12-18T18:27:09Z,claude/derpish-bits,fork:tongue-bits,stakes,reversible
+2026-12-18T18:27:09Z,claude/derpish-bits,fork:tongue-bits,status,open
+2026-12-18T18:27:09Z,claude/derpish-bits,fork:tongue-bits/planes-from-rows,label,"Bytecode (99/99 read back, 35% of CSV) + yes/known bit-planes lowered from rows/lowering.csv to primitives.csv; 60,000/60,000 rows agree with the interpreter, held included; ~9-16x faster in plain Python"
+2026-12-18T18:27:09Z,claude/derpish-bits,fork:tongue-bits/planes-from-rows,depth,tried
+2026-12-18T18:27:09Z,claude/derpish-bits,fork:tongue-bits/planes-from-rows,evidence,branch:claude/derpish-bits
+2026-12-18T18:27:10Z,claude/derpish-bits,fork:tongue-bits/one-plane-sql-null,label,"One plane, NULL for missing (what SQLite does): loses held reasons and flips them in later steps (B34/B35)"
+2026-12-18T18:27:10Z,claude/derpish-bits,fork:tongue-bits/one-plane-sql-null,depth,named
+2026-12-18T18:27:10Z,claude/derpish-bits,fork:tongue-bits/one-plane-sql-null,evidence,branch:claude/derpish-bits
+2026-12-18T18:27:10Z,claude/derpish-bits,fork:tongue-bits/real-simd,label,numpy/Arrow or SIMD kernels per primitive row
+2026-12-18T18:27:10Z,claude/derpish-bits,fork:tongue-bits/real-simd,depth,named
+2026-12-18T18:27:10Z,claude/derpish-bits,fork:tongue-bits/real-simd,evidence,branch:claude/derpish-bits
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal,ask,"Take Derpish down to driver and CPU level, all the way to assembly and below (Will 2026-12-18; builds on fork:tongue-bits)"
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal,where,branch:claude/derpish-metal
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal,stakes,reversible
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal,status,open
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/c-and-6502,label,"lowering.csv as a compiler IR with two back ends: C (x86 AVX-512, ARM SVE, RISC-V V) and Commodore 64 6502 machine code; every row agrees with the interpreter, held included (C 60,000/60,000; 6502 12,000/12,000)"
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/c-and-6502,depth,tried
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/c-and-6502,evidence,branch:claude/derpish-metal
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/gcc-not-vectorized,label,"Same C with gcc: compare-into-bits loops stay scalar, 5-9x slower than clang's AVX-512 code"
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/gcc-not-vectorized,depth,tried
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/gcc-not-vectorized,evidence,branch:claude/derpish-metal
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/intrinsics-rows,label,"A row per (primitive, instruction family) with its intrinsic, so the vector form does not depend on the compiler"
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/intrinsics-rows,depth,named
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/intrinsics-rows,evidence,branch:claude/derpish-metal
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/circuit,label,"Verilog from the same lowering rows: a Derpish program as a circuit (FPGA)"
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/circuit,depth,named
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/circuit,evidence,branch:claude/derpish-metal
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/gpu,label,"WebGPU compute rung: Derpish on the GPU in a browser, no install"
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/gpu,depth,named
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/gpu,evidence,branch:claude/derpish-metal
+2026-12-18T19:01:01Z,claude/derpish-metal,fork:tongue-metal/todays-targets,label,"Will 18:55Z: aim at today's languages and chips. Languages as rows (backends.csv: c, rust); Rust, WebAssembly SIMD, ARM64 NEON + SVE2 (qemu) and DuckDB SQL all agree 60,000/60,000; 6502 kept as a teaching rung only"
+2026-12-18T19:01:01Z,claude/derpish-metal,fork:tongue-metal/todays-targets,depth,tried
+2026-12-18T19:01:01Z,claude/derpish-metal,fork:tongue-metal/todays-targets,evidence,branch:claude/derpish-metal
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store,ask,Where do pruned forks live as rows?
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store,where,branch:claude/pruned-forks
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store,area,process
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store,stakes,reversible
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store,status,open
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store/own-module,label,"Own module, one wide row per closed branch (modules/pruned)"
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store/own-module,depth,built
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store/own-module,evidence,branch:claude/pruned-forks
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store/forks-log,label,Items prune:<id> in the decision-forks log
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store/forks-log,depth,sketched
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store/forks-log,verdict,saved
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store/forks-log,revisit_if,Hunts need dated history per branch (who changed a verdict when) or seals
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store,chose,own-module
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store,why,"A pruning is a fork history made for us, but it needs realm, reason kind and then/now columns that the forks gate doesn't know; a wide row reads in one glance and feeds the map. Tries still go to the forks log."
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store,status,chosen
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:pruned-store/own-module,verdict,chosen
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:g3-rowdiff,ask,How far to take diff-by-meaning for rows (pruning G3)?
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:g3-rowdiff,where,branch:claude/pruned-forks
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:g3-rowdiff,area,tools
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:g3-rowdiff,stakes,reversible
+2026-12-19T01:08:34Z,claude/pruned-forks,fork:g3-rowdiff,status,open
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff/cli,label,"rowdiff.py: two files or two git revisions, by key"
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff/cli,depth,built
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff/cli,evidence,branch:claude/pruned-forks
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff/cli,result,"Re-sorted playbook.csv with one field edited: 90 changed lines in diff, 1 changed field in rowdiff"
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff/textconv,label,Level two: git textconv so git diff/log -p read rows by meaning
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff/textconv,depth,tried
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff/textconv,evidence,branch:claude/pruned-forks
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff/textconv,result,Same edit: git diff shows 1 changed line instead of 45+45
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff/ci-comment,label,Post a row diff as a PR comment in CI
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff/ci-comment,depth,named
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff/ci-comment,verdict,saved
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff/ci-comment,revisit_if,Reviewers keep reading rows PRs on GitHub's line view
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff,chose,textconv
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff,why,"Keeps the CLI and adds the git route; opt-in and local, so nothing changes for anyone who doesn't turn it on"
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff,status,chosen
+2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff/textconv,verdict,chosen
+2026-12-18T19:12:12Z,claude/derpish-bottom-up,fork:tongue-bottom-up,ask,"What if Derpish had started from machine code and built up? (Will 2026-12-18; targets: today's languages and chips, e.g. Snapdragon)"
+2026-12-18T19:12:12Z,claude/derpish-bottom-up,fork:tongue-bottom-up,where,branch:claude/derpish-bottom-up
+2026-12-18T19:12:12Z,claude/derpish-bottom-up,fork:tongue-bottom-up,stakes,reversible
+2026-12-18T19:12:12Z,claude/derpish-bottom-up,fork:tongue-bottom-up,status,open
+2026-12-18T19:12:12Z,claude/derpish-bottom-up,fork:tongue-bottom-up/top-down,label,"What we did: plain-English words first, the chips reached later (PRs 298-514). Found unsure kinds, the voice, Dialect packs, cross-engine policies; missed silent overflow until the metal rung"
+2026-12-18T19:12:12Z,claude/derpish-bottom-up,fork:tongue-bottom-up/top-down,depth,shipped
+2026-12-18T19:12:12Z,claude/derpish-bottom-up,fork:tongue-bottom-up/top-down,evidence,branch:claude/derpish-bottom-up
+2026-12-18T19:12:12Z,claude/derpish-bottom-up,fork:tongue-bottom-up/chips-first,label,"Blind bottom-up design (fresh agent, no view of Derpish): 26 primitive words from NEON/SVE/AVX-512/GPU, layers on top. Finds overflow, float order, rounding rules, running totals early; its bottom third must be hidden from people"
+2026-12-18T19:12:12Z,claude/derpish-bottom-up,fork:tongue-bottom-up/chips-first,depth,sketched
+2026-12-18T19:12:12Z,claude/derpish-bottom-up,fork:tongue-bottom-up/chips-first,evidence,branch:claude/derpish-bottom-up
+2026-12-18T19:12:12Z,claude/derpish-bottom-up,fork:tongue-bottom-up/two-ended,label,"Build from both ends: people speak the top; every core word also gets a lowering row and fixed-lane checks when added. Fold-in done: plus/minus held when the lane overflows on all 7 back ends (was silently wrong in C, Rust, WASM, NEON, SVE2, 6502)"
+2026-12-18T19:12:12Z,claude/derpish-bottom-up,fork:tongue-bottom-up/two-ended,depth,tried
+2026-12-18T19:12:12Z,claude/derpish-bottom-up,fork:tongue-bottom-up/two-ended,evidence,branch:claude/derpish-bottom-up
+2026-12-18T19:12:13Z,claude/derpish-bottom-up,fork:tongue-bottom-up,chose,two-ended
+2026-12-18T19:12:13Z,claude/derpish-bottom-up,fork:tongue-bottom-up,why,"Both roads meet in the same middle (two planes, lazy either, the interpreter as spec); the bottom end is a cheap second reviewer, the top end is what people and tiny agents speak"
+2026-12-18T19:12:13Z,claude/derpish-bottom-up,fork:tongue-bottom-up,status,chosen
+2026-12-18T19:12:13Z,claude/derpish-bottom-up,fork:tongue-bottom-up/two-ended,verdict,chosen
+2026-12-18T19:12:13Z,claude/derpish-bottom-up,fork:tongue-bottom-up/chips-first,verdict,saved
+2026-12-18T19:12:13Z,claude/derpish-bottom-up,fork:tongue-bottom-up/chips-first,revisit_if,a target with no scalar fallback (GPU/NPU-only) or a word whose meaning depends on lane width
+2026-12-18T19:12:13Z,claude/derpish-bottom-up,fork:tongue-bottom-up/top-down,verdict,saved
+2026-12-18T19:55:00Z,claude/derpish-primitives,fork:tongue-metal/primitives-foundation,label,"Primitives as Derpish's own foundation (Will 19:32Z): 32 primitive rows with held rules; every language says each primitive in one backends.csv row (C, Rust, DuckDB); 12 more words lowered, zero wrong answers on 6 targets"
+2026-12-18T19:55:00Z,claude/derpish-primitives,fork:tongue-metal/primitives-foundation,depth,tried
+2026-12-18T19:55:00Z,claude/derpish-primitives,fork:tongue-metal/primitives-foundation,evidence,branch:claude/derpish-primitives
+2026-12-18T19:55:00Z,claude/derpish-primitives,fork:tongue-metal/fraction-lane,label,"Divided by holds a fraction (2.5) instead of cutting it to 2; a fraction lane (f64 or a numerator/denominator pair) would answer the 1,043 of 4,000 rate rows held today"
+2026-12-18T19:55:00Z,claude/derpish-primitives,fork:tongue-metal/fraction-lane,depth,named
+2026-12-18T19:55:00Z,claude/derpish-primitives,fork:tongue-metal/fraction-lane,evidence,branch:claude/derpish-primitives
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store,ask,"Where do dead-ends on a branch live as rows, so agreement across families can be counted?"
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store,where,branch:claude/dead-ends
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store,area,process
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store,stakes,reversible
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store,status,open
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/own-pack,label,Own append-only log (modules/deadends) whose branch refs point into the forks log and terrain
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/own-pack,depth,built
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/own-pack,evidence,branch:claude/dead-ends
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/forks-attrs,label,Items dead:<id> with new attrs in the forks log
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/forks-attrs,depth,sketched
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/forks-attrs,verdict,saved
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/forks-attrs,revisit_if,The forks gate should refuse a choice whose option is called dead across families
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/terrain-finds,label,Widen terrain finds.csv (kind failure) with cause and family columns
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/terrain-finds,depth,sketched
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/terrain-finds,result,"Only covers terrain nodes; fork options, CI jobs and safety stops would have no home"
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/terrain-finds,verdict,data
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store,chose,own-pack
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store,why,"Dead-ends hang on several trees (forks, terrain, CI, kinds of task) and need cause, family and run columns the forks gate does not know; refs keep them attached to the trees without changing either gate"
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store,status,chosen
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/own-pack,verdict,chosen

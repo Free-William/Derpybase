@@ -47,4 +47,4 @@ for id,title,question,records,meta,dims,measures in [
                  options=[o for o in rows(here/'options.csv') if o['piece']==id])
     out=here/id
     out.mkdir(exist_ok=True)
-    (out/'index.html').write_text((here/'template.html').read_text().replace('/*DATA*/',json.dumps(payload,separators=(',',':')).replace('</','<\\/')))
+    (out/'index.html').write_text((here/'template.html').read_text().replace('/*LENS*/',(here/'lens.js').read_text()).replace('/*DATA*/',json.dumps(payload,separators=(',',':')).replace('</','<\\/')))

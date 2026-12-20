@@ -27,7 +27,8 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,t
 <header><b id="brand"></b><nav><button id="look">Command deck</button><button id="sound">Sound off</button><button id="tools" aria-expanded="true">Hide tools</button></nav></header>
 <h1></h1><p id="question"></p>
 <main><article><div id="stat" role="status"></div><div id="plot" tabindex="0" aria-label="Chart, scroll horizontally on narrow screens"></div><p id="caption"></p>
-<details><summary>Read the values</summary><div class="scroll" id="values"></div></details></article>
+<details><summary>Read the values</summary><div class="scroll" id="values"></div></details><details id="lens"><summary>Compare shares · GPU view</summary><p id="units"></p>
+<canvas id="density" width="1440" height="480" style="width:100%" aria-hidden="true"></canvas><div class="scroll" id="shares"></div></details></article>
 <aside><h2>Build the view</h2><div id="controls"></div><div id="opts"></div><button id="reset">Reset view</button>
 <p id="definition" style="margin-top:16px"></p><details><summary>Fields, measures &amp; sources</summary><div id="meta"></div></details></aside></main>
 <footer></footer>
@@ -162,12 +163,12 @@ function population(){
  const delta=r=>r.b.rate-r.a.rate
  groups.sort((a,b)=>s.order==='Name'?a.name.localeCompare(b.name):s.order==='Change'?delta(b)-delta(a):b.rate-a.rate)
  const max=Math.max(...groups.flatMap(r=>[r.a.rate,r.b.rate]))*1.08,x=v=>195+v/max*530,h=groups.length*47+90
- let svg=txt(0,19,F[s.group].label)+txt(195,19,'□  2024      ●  2025')+txt(828,19,'Change','end')
+ let svg=txt(6,19,F[s.group].label)+txt(195,19,'□  2024      ●  2025')+txt(828,19,'Change','end')
  for(let i=0;i<=4;i++){let v=max*i/4;svg+=line(x(v),36,x(v),h-35)+txt(x(v),h-10,fmt(v,1),'middle')}
  if(s.base)svg+=line(x(pool.rate),35,x(pool.rate),h-35,colors[2],2,'5 4')
  groups.forEach((r,i)=>{
   let y=60+i*47,a=x(r.a.rate),b=x(r.b.rate)
-  svg+=txt(0,y+5,r.name)+line(195,y,725,y)+(s.join?line(a,y,b,y,colors[0],4):'')+
+  svg+=txt(6,y+5,r.name)+line(195,y,725,y)+(s.join?line(a,y,b,y,colors[0],4):'')+
   '<rect x="'+(a-6)+'" y="'+(y-6)+'" width="12" height="12" fill="var(--card)" stroke="var(--ink)" stroke-width="2"><title>2024 · '+fmt(r.a.rate,1)+'</title></rect>'+
   dot(b,y,6,colors[0],'2025 · '+fmt(r.b.rate,1))+txt(828,y+5,signed(delta(r)),'end')
  })
@@ -197,12 +198,14 @@ function queue(g,p,label){
  'Read the curve in ranked order. '+(s.diag?'The diagonal represents equal rates. ':'')+'Bars compare each group with its share of covered months in '+(s.events?'events':'percentage points (pp)')+'. Differences reflect population mix as well as care use. They do not measure avoidable visits.',
  [F[s.group].label,'Events','Months','Rate per 1,000 member-years','Cumulative months %','Cumulative events %',s.events?'Event gap':'Gap (pp)'],rows,390)
 }
+/*LENS*/
 function draw(){
  const note=$('#definition')
  note.textContent=W?'Country × year · Gapminder Fast Track. Income uses purchasing power parity.':J?
  F[s.group].meaning+' · '+F[s.measure].meaning+'. Source · journeys.json.':
  F[s.measure].meaning+' by '+F[s.group].label.toLowerCase()+'. '+(B?'Shares use all events and months in the selected year.':'12,000 × summed events ÷ summed months.')+' Source · cv-pop-health.csv.'
  if(J)journey();else if(W)world();else population()
+ compareShares()
 }
 soundLabel();controls();draw()
 </script></html>

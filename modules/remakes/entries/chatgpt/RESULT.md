@@ -18,3 +18,9 @@ I would keep the return lens and event-unit switch. They let the reader test wha
 Chromium 158 offline with reduced motion. Ran verify.js in the page context across all four pages, including conservation, numeric validity, label bounds, 65 annual views and cumulative totals. Also exercised option toggles, group and measure changes, both looks, reset, tool collapse, sound persistence and 390 px page width. The clips show still states with no audio. No hardware GPU needed.
 
 The pages use local semantic projections of the journey records and Cedar Valley suite terms. No store load or Studio integration. No new patient data. No clinical, parity, full usability floor or cross-browser sign-off. The synthetic methods link assumes the repository layout.
+
+## GPU addendum • cloud 250
+
+Read section 6 at 533582cb. Original seal and ballot unchanged. Open **Compare shares** in any view. The two edges independently sum to 100%. In V01 compare the patient's group share with its share of all return visits. In V03 compare territory and population shares by region. In V06 compare shares of annual event counts alongside the rate chart. In The other queue compare exposure and events. This shows where the two weights diverge while keeping exact denominators in reach. Band heights encode shares, the interpolation is illustrative.
+
+Each redraw allocates 262,144 WebGL2 points by mean endpoint share. The table stays available without graphics. Chromium with SwiftShader passed test-lens.cjs including 16,206 original assertions, rendered-pixel checks and both share totals per piece. The test exposed a left bearing on Juniper County, now inset. Existing tours predate the optional lens. No hardware performance claim.

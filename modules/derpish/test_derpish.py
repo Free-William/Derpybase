@@ -1279,10 +1279,10 @@ def t40_derpish_as_bits():
     pantry = [{"hours": h, "boxes": b} for h in (None, 0, 2, -3, 2**64) for b in (None, 1, 30, 2**70)]
     r = bits.check_planes(P, "families served", "business/food pantry", "state", pantry)
     ok(r["agree"] == len(pantry) and r["held"] == 8, "times broadcasts the pantry rate and preserves holds and large products")
-    kernels = bits.kernels(bits.Block([{}, {}, {}, {}]))
-    operands = ([None, -2, 0, 2**63], [7, 3, None, 2])
-    ok(kernels["mul"](*operands) == [None, -6, None, 2**64] and kernels["fits_mul"](*operands) == 0b1010,
-       "times pairs lanes and marks only present integer pairs known")
+    operands = ([None, -2, 0, 2**63, 7, 0], [7, 3, None, 2, 0, 7])
+    kernels = bits.kernels(bits.Block([{} for _ in operands[0]]))
+    ok(kernels["mul"](*operands) == [None, -6, None, 2**64, 0, 0], "times preserves zero products and missing lanes")
+    ok(kernels["fits_mul"](*operands) == 0b111010, "times marks pairs known when both operands are present, including zero")
     prim = {r["primitive"] for r in csv.DictReader(open(os.path.join(lang.ROWS, "primitives.csv"), encoding="utf-8"))}
     used = {x for r in bits.lowering(P).values() for x in r["lanes"].split("|") if x}
     ok(used <= prim, "every primitive a word lowers to has a kernel row (%s)" % sorted(used - prim))

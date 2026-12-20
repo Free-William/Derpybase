@@ -1898,6 +1898,10 @@ def t56_acts_open_into_plain():
        "match by keeps every row: no partner and two partners hold in place (held-out f4 R36)")
     ok(O["hours_between"](None, dt.datetime(2024, 5, 1, 8), dt.datetime(2024, 5, 4, 9)) == 73,
        "parked over 72 hours is a span in hours (held-out f4 R37)")
+    ok(O["numbered_from"](None, ["a", "b"], 1) == [{"n": 1, "item": "a"}, {"n": 2, "item": "b"}]
+       and O["from_place"](None, list("abcd"), 3) == ["c", "d"] and O["length_of"](None, "hi there") == 8
+       and O["lines_of"](None, "A1\nB2") == ["A1", "B2"] and O["length_of"](None, None).kind == "missing",
+       "numbered from, from place, length of, lines of: counting and positions (held-out f5 R41)")
     hb = lang.habits()
     ok(len(hb) >= 5 and all(len(h["says"].split()) <= 25 and h["evidence"] for h in hb),
        "writer habits are short rows, each with the run that earned it (held-out: one line beat a new word)")

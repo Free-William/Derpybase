@@ -44,6 +44,7 @@
 {"input": "first group", "output": "all {2} cents given to the earliest group of {1} | example: first group({a:1,b:2}, 100) -> {a:100}", "program": "first group", "scope": "", "task": "word"}
 {"input": "first n of", "output": "the first {2} of {1} | example: \"first n of([a, b, c], 2) -> [a, b]\"", "program": "first n of", "scope": "", "task": "word"}
 {"input": "first of", "output": "the first of {1} | example: first of([a,b]) -> a", "program": "first of", "scope": "", "task": "word"}
+{"input": "from place", "output": "{1} from place {2} on, places counted from 1 | example: from place([a, b, c, d], 3) -> [c, d]", "program": "from place", "scope": "", "task": "word"}
 {"input": "group", "output": "{1} put into groups by {2}, earliest group first | example: group([2024-01-31, 2024-02-01], month of) -> {2024-01:[..], 2024-02:[..]}", "program": "group", "scope": "", "task": "word"}
 {"input": "hand to", "output": "{2} given to {1} to do | example: hand to(\"Codex\", \"build the fix\") -> act: hand to, who: Codex, what: build the fix", "program": "hand to", "scope": "", "task": "word"}
 {"input": "held when", "output": "{2}, but held with the note {3} when {1} | example: held when(yes, x, \"last day before first day\") -> held: last day before first day", "program": "held when", "scope": "", "task": "word"}
@@ -65,7 +66,9 @@
 {"input": "last of", "output": "the last of {1} | example: last of([a,b]) -> b", "program": "last of", "scope": "", "task": "word"}
 {"input": "lasting", "output": "{1}, which lasts for {2} | example: lasting(do(\"hold the price\"), \"ten days\") -> the act, with lasts: ten days", "program": "lasting", "scope": "", "task": "word"}
 {"input": "later of", "output": "the later of {1} and {2} | example: later of(2024-01-05, 2024-01-01) -> 2024-01-05", "program": "later of", "scope": "", "task": "word"}
+{"input": "length of", "output": "how many letters and marks are in {1} | example: length of(\"hi there\") -> 8", "program": "length of", "scope": "", "task": "word"}
 {"input": "less than", "output": "whether {1} is less than {2} | example: \"less than(59, 60) -> yes\"", "program": "less than", "scope": "", "task": "word"}
+{"input": "lines of", "output": "the lines of {1} | example: lines of(\"A1\\nB2\") -> [A1, B2]", "program": "lines of", "scope": "", "task": "word"}
 {"input": "local time", "output": "the moment the clock in {3} shows {2} on {1}, taking the one {4} minutes from world time when there are two | example: local time(2024-11-03, 01:30, America/New_York, -240) -> 2024-11-03 05:30 UTC", "program": "local time", "scope": "", "task": "word"}
 {"input": "look up", "output": "what {1} keeps under {2} | example: look up({a:1}, a) -> 1", "program": "look up", "scope": "", "task": "word"}
 {"input": "match by", "output": "each of {1} beside the one in {2} with the same {3} | example: match by(tickets, releases, bill of lading) -> [key: B1, this: ticket, that: release]", "program": "match by", "scope": "", "task": "word"}
@@ -79,6 +82,7 @@
 {"input": "next after", "output": "the one after {2} in {1}, going round to the first after the last | example: next after([ann, bo, cy], cy) -> ann", "program": "next after", "scope": "", "task": "word"}
 {"input": "not", "output": "the opposite of {1} | example: not(yes) -> no", "program": "not", "scope": "", "task": "word"}
 {"input": "not in", "output": "those of {1} that are not in {2} | example: not in([a, b, c], [b]) -> [a, c]", "program": "not in", "scope": "", "task": "word"}
+{"input": "numbered from", "output": "each of {1} with its number, counting from {2} | example: numbered from([a, b], 1) -> [n: 1, item: a; n: 2, item: b]", "program": "numbered from", "scope": "", "task": "word"}
 {"input": "oldest of", "output": "the oldest of {1} by {2} | example: oldest of(rows, file date) -> the row from the earliest file", "program": "oldest of", "scope": "", "task": "word"}
 {"input": "out of", "output": "{1} out of {2} | example: out of(3, 4) -> 3/4", "program": "out of", "scope": "", "task": "word"}
 {"input": "pair up", "output": "{1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits | example: pair up([ann, bo, cy, di], not siblings) -> [[ann, cy], [bo, di]]", "program": "pair up", "scope": "", "task": "word"}

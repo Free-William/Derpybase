@@ -28,7 +28,7 @@ SHARED = [(os.path.join(VIZ, "viz.js"), "viz.js"), (os.path.join(VIZ, "viz.css")
           (os.path.join(HERE, "core", "plugin_core.js"), "plugin_core.js"), (os.path.join(HERE, "core", "plugin.css"), "plugin.css")]
 # the engine room Studio uses (semantic-layer/ux/engines): capability probes, WebAssembly, GPU dots, the panel
 ENG = os.path.join(HERE, "..", "..", "semantic-layer", "ux", "engines")
-SHARED += [(os.path.join(ENG, n), n) for n in ("engines_data.js", "engines.js", "panel.js", "panel.css")]
+SHARED += [(os.path.join(ENG, n), n) for n in ("engines_data.js", "engines.js", "marks.js", "panel.js", "panel.css")]
 
 
 def tableau(lib=None):

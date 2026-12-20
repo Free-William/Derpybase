@@ -14,6 +14,7 @@ import IVisual = powerbi.extensibility.visual.IVisual;
 
 import "./vendor/engines_data.js";   // the engine room (semantic-layer/ux/engines): probes, WebAssembly, GPU dots, panel
 import "./vendor/engines.js";
+import "./vendor/marks.js";
 import "./vendor/panel.js";
 import * as DV from "./vendor/viz.js";
 import * as P from "./vendor/plugin_core.js";

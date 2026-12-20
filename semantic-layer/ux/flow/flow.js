@@ -138,8 +138,9 @@ Stage.prototype.show = function(L, ctx, animate){
       if (g.p){ if (t && t.p) e.setAttribute('d', bandPath({p: g.p.map((v, i) => lerp(v, t.p[i], k)), w0: lerp(g.w0, t.w0, k), w1: lerp(g.w1, t.w1, k)})); }
       else if (t && !t.p){ const x = lerp(g.x, t.x, k), y = lerp(g.y, t.y, k), w = lerp(g.w, t.w, k), h = lerp(g.h, t.h, k); e.setAttribute('x', x - w / 2); e.setAttribute('y', y - h / 2); e.setAttribute('width', w); e.setAttribute('height', h); } });
   };
+  window.DERPY_MARKS?.clear(this.svg);
   cancelAnimationFrame(this.anim);
-  const done = () => { exits.forEach(g => { if (next.has(g.key)) return; const e = this.els.get(g.key); e && e.remove(); this.els.delete(g.key); }); this.pending = []; };
+  const done = () => { window.DERPY_MARKS?.draw(this.svg); exits.forEach(g => { if (next.has(g.key)) return; const e = this.els.get(g.key); e && e.remove(); this.els.delete(g.key); }); this.pending = []; };
   if (!animate || reduced() || !prev.size){ draw(1); done(); }
   else { const t0 = performance.now(), D = 720; const tick = now => { const u = Math.min(1, (now - t0) / D); draw(u); if (u < 1) this.anim = requestAnimationFrame(tick); else done(); }; this.anim = requestAnimationFrame(tick); }
   this.cur = next; this.L = L;

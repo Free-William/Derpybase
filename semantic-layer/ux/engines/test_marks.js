@@ -1,0 +1,80 @@
+// SPDX-License-Identifier: Apache-2.0
+// Run with Playwright. This explicitly permits software GL and makes no hardware claim.
+'use strict';
+const {chromium} = require('playwright'), assert = require('node:assert/strict');
+const url = file => require('node:url').pathToFileURL(require('node:path').resolve(__dirname,'..',file)).href;
+(async () => {
+  const browser = await chromium.launch({args:['--enable-unsafe-swiftshader']});
+  try {
+    for (const kit of [false,true]) {
+      const page = await browser.newPage({reducedMotion:'reduce'});
+      const errors = [];
+      page.on('pageerror',e => errors.push(e.message));
+      await page.goto(kit ? url('studio.html')+'#flows' : url('suite/suite.html'));
+      await page.waitForFunction(kit => kit ? window.FLOWS && window.DViz : window.SUITE?.D.school,kit);
+      await page.evaluate(kit => {
+        const host = document.createElement('div'); host.id = 'gpu-fixture';
+        host.style.cssText = 'position:fixed;inset:0;background:white;z-index:999999;width:640px;height:360px';
+        document.body.append(host);
+        window.fixture = (mark,look,take) => {
+          document.body.dataset.look = look; document.body.dataset.markTake = take;
+          document.body.dataset.calm = '1';
+          host.replaceChildren();
+          if (!kit) {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+            svg.setAttribute('width',640); svg.setAttribute('height',360); host.append(svg);
+            SUITE.render(svg,'school',mark,null,{W:640,H:360,look});
+          } else if (mark === 'sankey') {
+            const board = {nodes:['n_setting'],links:['l_next'],weight:['w_members']};
+            FlowView.draw(host,M.facts.claim_event['CUT-2025-H1'],FlowCore.preset('bill_kind'),board,{width:640,height:360,look});
+          } else {
+            const meas = ['xv','yv','size'];
+            const fields = {day:{name:'Day',kind:'dim',time:'valid'}};
+            meas.forEach(m => fields[m] = {name:m,kind:'measure',additive:true});
+            const cells = [4,7,3,9].map((v,i) => ({k:String(i),kv:{day:'2024-0'+(i+1)},v:{xv:i+1,yv:v,size:v*v}}));
+            const frame = DViz.frame({fields,dims:['day'],meas,cells});
+            DViz.mount(host,frame,mark==='bubble' ? {mark:'point',y:meas} : {mark,x:'day',y:['yv']},{W:640,H:360,anim:false});
+          }
+          window.testHost = host;
+        };
+      },kit);
+      for (const row of await page.evaluate(()=>DERPY_ENGINE_ROWS.marks)) {
+        const sums = [];
+        for (const mark of ['bar','line','area','bubble','sankey']) {
+          await page.evaluate(args => fixture(...args),[mark,row.look,row.take]);
+          await page.waitForFunction(() => testHost.querySelector('[data-mark-fx] canvas'),null,{timeout:5000});
+          const result = await page.evaluate(() => {
+            const layer = testHost.querySelector('[data-mark-fx]'), c = layer.firstChild;
+            const bytes = c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+            let total = 0;
+            for (let i=3;i<bytes.length;i+=4) total += bytes[i];
+            return [layer.dataset.markFx,total,layer.getAttribute('aria-hidden'),getComputedStyle(c).pointerEvents,layer.getAnimations({subtree:true}).length];
+          });
+          assert.equal(result[0],row.effect); assert.ok(result[1]>0,mark);
+          assert.deepEqual(result.slice(2),['true','none',0]); sums.push(result[1]);
+          if (mark === 'bar') {
+            const bar = page.locator('#gpu-fixture').locator(kit ? 'rect[data-dv]' : 'rect.mk').first();
+            await page.evaluate(()=>window.didClick=false); await bar.evaluate(n => n.addEventListener('click',()=>window.didClick=true,{once:true}));
+            await bar.click({timeout:2000});
+            assert.ok(await page.evaluate(()=>window.didClick));
+          }
+        }
+        console.log(kit?'kit':'suite',row.effect,sums);
+      }
+      assert.deepEqual(errors,[]);
+      await page.close();
+    }
+    const p = await browser.newPage();
+    await p.addInitScript(() => {
+      const get = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function(k,...args){return k==='webgl2'?null:get.call(this,k,...args);};
+    });
+    await p.goto(url('suite/suite.html'));
+    await p.waitForFunction(()=>window.SUITE?.D.school);
+    await p.evaluate(()=>SUITE.render(document.querySelector('#view'),'school','bar',null,{look:'desk'}));
+    await p.waitForTimeout(1500);
+    assert.equal(await p.locator('#view [data-mark-fx]').count(),0);
+    assert.ok(await p.locator('#view rect.mk[aria-label][tabindex="0"]').count());
+    console.log('No GL: accessible SVG retained');
+  } finally { await browser.close(); }
+})().catch(e=>{console.error(e);process.exitCode=1;});

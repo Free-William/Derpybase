@@ -1470,6 +1470,7 @@ ${g.edges.map((e, i) => `    <edge id="e${i}" source="${x(e.source)}" target="${
   DV.wire = function (el, res, h = {}) {
     if (typeof document === 'undefined' || !el) return;
     const marks = res.marks, svg = el.querySelector('svg.dv-svg') || el;
+    window.DERPY_MARKS?.draw(svg);
     let tip = document.getElementById('dv-tip');
     if (!tip) { tip = document.createElement('div'); tip.id = 'dv-tip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); }
     let live = el.querySelector('.dv-live'); if (!live) { live = document.createElement('div'); live.className = 'dv-live'; live.setAttribute('aria-live', 'polite'); el.appendChild(live); }

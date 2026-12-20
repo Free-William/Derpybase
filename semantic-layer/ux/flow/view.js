@@ -322,6 +322,7 @@ function draw(el, rows, nodeRows, board, o){
   if (o.focus) env.focus = () => o.focus;
   const ctx = compute(rows, nodeRows, board, {T: o.T, movers: o.movers, K: o.K, src: !!o.focus, E: env});
   mount(el, `<div class="fl-view">${under(staticSVG)(ctx, W, H)}</div>`);
+  if (typeof window !== 'undefined' && window.DERPY_MARKS) window.DERPY_MARKS.draw(el.querySelector('.fl-svg'), o.look);
   if (o.onPick && !el.__flPick){ el.__flPick = true; el.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-cfd]'); if (!t || !el.__flCtx) return;
     const attr = t.dataset.cfd, value = t.dataset.cfv; el.__flOnPick({attr, value, members: [...memberSetOf(el.__flCtx, attr, value)].sort(), additive: e.ctrlKey || e.metaKey}); }); }
   el.__flCtx = ctx; el.__flOnPick = o.onPick;

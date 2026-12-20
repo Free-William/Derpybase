@@ -593,6 +593,7 @@
     var g = el('g', { class: 'plot v-' + vizId }, svg);
     if (!rows.length) { el('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle', class: 'axl' }, g, 'No rows left: clear a filter'); return { enc: enc, year: yr, timeField: tf }; }
     var pv = hooks.vagg; hooks.vagg = opts.agg || {}; try { draw[vizId](g, c); legendFor(g, c, vizId); } finally { hooks.vagg = pv; }   /* hooks.vagg: what S.aggOf answers while this view draws (and, for the live view, until the next draw) */
+    if (!mini && ['bar','line','area','bubble','sankey','combo','scatter'].includes(vizId)) window.DERPY_MARKS?.draw(svg,look);
     /* rules.csv animate_max_marks: thumbnails and big views draw still (thousands of entrance animations froze the page) */
     svg.classList.toggle('still', mini || c.k > +rule('animate_max_marks', 400));
     return { enc: enc, year: yr, timeField: tf, rows: rows, cats: c.catList || null };

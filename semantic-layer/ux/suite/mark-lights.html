@@ -18,6 +18,10 @@ select,button{font:inherit;padding:4px 8px;border-radius:6px;border:1px solid #4
 article{padding:14px;border-radius:12px;background:var(--bg);color:var(--ink);position:relative}
 article h2{font-size:14px;margin:0 0 6px;letter-spacing:.03em}
 article .why{font-size:12px;opacity:.8;margin:6px 0 0}
+article .hud{font:11px ui-monospace,Consolas,monospace;opacity:.76;margin:4px 0 0;min-height:15px}
+.probe{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-6px 0 14px;font-size:13px;color:#b9c3d3}
+.probe button{font-size:12px;padding:3px 9px;cursor:pointer}
+.probe button:hover{border-color:#7aa2f7}
 .plotbox{position:relative}
 svg.ml{display:block;width:100%;height:auto}
 article svg text{fill:var(--ink)}
@@ -32,6 +36,14 @@ article svg .axl{fill:var(--sub)}
 <label><input type="checkbox" id="calm"> Calm</label>
 <span id="status" aria-live="polite"></span>
 </div>
+<div class="probe" role="group" aria-label="Try subtle interactions">
+<span>Try on both:</span>
+<button type="button" id="act-hover">Hover + sheen</button>
+<button type="button" id="act-press">Press &amp; rebound</button>
+<button type="button" id="act-focus">Focus + hover</button>
+<button type="button" id="act-scrub">Scrub wake</button>
+<button type="button" id="act-reset">Reset</button>
+</div>
 <div id="cards"></div>
 </main>
 <script src="rows.js"></script><script src="../engines/engines_data.js"></script>
@@ -39,7 +51,21 @@ article svg .axl{fill:var(--sub)}
 <script>
 (function () {
   var E = DERPY_ENGINES, S = SUITE, cards = document.getElementById('cards'), kind = document.getElementById('kind'), plain = document.getElementById('plain');
+  var hudTimer = 0;
   function dsFor(viz) { var d = S.R.datasets.filter(function (x) { return !+x.hidden && S.isLoaded(x.id) && S.fit(x.id, viz); })[0]; return d && d.id; }
+  function updateHud() {
+    Array.prototype.forEach.call(cards.querySelectorAll('article'), function (card) {
+      var svg = card.querySelector('svg.ml'), hud = card.querySelector('.hud'), st = svg && svg.__derpyGpuMarks;
+      if (!hud) return;
+      if (!st || !st.inspect) { hud.textContent = plain.checked ? 'plain SVG' : (svg && svg.dataset.gpuMarks || ''); return; }
+      var info = st.inspect();
+      card.dataset.mode = svg.dataset.gpuMarks || '';
+      hud.textContent = info.mode + ' · hover ' + info.maxHover.toFixed(2) + ' · press ' + info.maxPress.toFixed(2) +
+        ' · wake ' + info.wakes + ' · symp ' + info.symps + ' · ripples ' + info.ripples +
+        (info.impulses ? ' · imp ' + info.impulses : '') + (info.focused ? ' · FOCUS' : '') +
+        (info.guideAlpha > 0.01 ? ' · guide' : '');
+    });
+  }
   function draw() {
     Array.prototype.forEach.call(cards.querySelectorAll('svg.ml'), function (s) { E.marks.detach(s); });
     while (cards.firstChild) cards.removeChild(cards.firstChild);
@@ -47,10 +73,10 @@ article svg .axl{fill:var(--sub)}
     ['desk', 'arcade'].forEach(function (look) {
       var card = document.createElement('article'), lk = S.byId('looks', look) || {};
       card.dataset.look = look; if (lk.vars) card.style.cssText = lk.vars;
-      var h = document.createElement('h2'), box = document.createElement('div'), why = document.createElement('p');
-      box.className = 'plotbox'; why.className = 'why';
+      var h = document.createElement('h2'), box = document.createElement('div'), why = document.createElement('p'), hud = document.createElement('p');
+      box.className = 'plotbox'; why.className = 'why'; hud.className = 'hud';
       var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'ml'); svg.dataset.look = look;
-      box.appendChild(svg); card.appendChild(h); card.appendChild(box); card.appendChild(why); cards.appendChild(card);
+      box.appendChild(svg); card.appendChild(h); card.appendChild(box); card.appendChild(why); card.appendChild(hud); cards.appendChild(card);
       S.render(svg, ds, viz, null, { W: 620, H: 340, look: look });
       var fx = E.effect(look, viz === 'sankey' ? 'flow' : viz === 'line' ? 'line' : viz);
       h.textContent = look.toUpperCase() + ' · ' + fx.treatment.replace(/_/g, ' ');
@@ -60,9 +86,66 @@ article svg .axl{fill:var(--sub)}
       if (!res.ok) why.textContent += ' (Showing plain SVG: ' + res.reason + '.)';
     });
     document.getElementById('status').textContent = 'Showing ' + viz + ' from ' + ((S.byId('datasets', ds) || {}).title || ds);
+    updateHud();
   }
-  document.getElementById('calm').addEventListener('change', function (e) { document.body.dataset.calm = e.target.checked ? '1' : '0'; });
+  function eachCard(fn) {
+    Array.prototype.forEach.call(cards.querySelectorAll('svg.ml'), function (svg) {
+      var mks = Array.prototype.slice.call(svg.querySelectorAll('rect.mk.grow, circle.mk.pop, path.mk.draw, path.mk.flowband, path.mk.fade')).filter(function (el) {
+        return el.tagName.toLowerCase() !== 'path' || !el.getTotalLength || el.getTotalLength() > 10;
+      });
+      if (mks.length) fn(svg, mks);
+    });
+  }
+  function ptr(el, type, fx, fy) {
+    var b = el.getBoundingClientRect();
+    el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, clientX: b.left + b.width * (fx == null ? 0.5 : fx), clientY: b.top + b.height * (fy == null ? 0.45 : fy) }));
+  }
+  function resetAll() {
+    eachCard(function (svg, mks) {
+      mks.forEach(function (m) { m.dispatchEvent(new PointerEvent('pointerout', { bubbles: true })); m.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); });
+      svg.dispatchEvent(new PointerEvent('pointerleave', { bubbles: false }));
+    });
+    updateHud();
+  }
+  document.getElementById('act-reset').addEventListener('click', resetAll);
+  document.getElementById('act-hover').addEventListener('click', function () {
+    resetAll();
+    eachCard(function (svg, mks) { var m = mks[Math.min(1, mks.length - 1)]; ptr(m, 'pointerover', 0.35, 0.35); setTimeout(function () { ptr(m, 'pointermove', 0.65, 0.30); updateHud(); }, 90); });
+  });
+  document.getElementById('act-press').addEventListener('click', function () {
+    resetAll();
+    eachCard(function (svg, mks) {
+      var m = mks[Math.min(2, mks.length - 1)];
+      ptr(m, 'pointerover', 0.5, 0.38);
+      ptr(m, 'pointerdown', 0.5, 0.38);
+      setTimeout(function () { window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); updateHud(); }, 150);
+    });
+  });
+  document.getElementById('act-focus').addEventListener('click', function () {
+    resetAll();
+    eachCard(function (svg, mks) {
+      var mH = mks[0], mF = mks[Math.min(2, mks.length - 1)];
+      ptr(mH, 'pointerover', 0.5, 0.35);
+      mF.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    });
+    updateHud();
+  });
+  document.getElementById('act-scrub').addEventListener('click', function () {
+    resetAll();
+    eachCard(function (svg, mks) {
+      var n = Math.min(4, mks.length);
+      for (var i = 0; i < n; i++) (function (idx) {
+        setTimeout(function () {
+          if (idx > 0) ptr(mks[idx - 1], 'pointerout', 0.5, 0.5);
+          ptr(mks[idx], 'pointerover', 0.5, 0.35);
+          updateHud();
+        }, idx * 75);
+      })(i);
+    });
+  });
+  document.getElementById('calm').addEventListener('change', function (e) { document.body.dataset.calm = e.target.checked ? '1' : '0'; setTimeout(updateHud, 40); });
   kind.addEventListener('change', draw); plain.addEventListener('change', draw);
+  hudTimer = setInterval(updateHud, 220);
   E.ready.then(function () { return S.loadAll(); }).then(draw);
 })();
 </script></html>

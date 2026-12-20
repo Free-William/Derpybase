@@ -280,6 +280,8 @@ def your_way(intent, x):
 
 
 def _field(x, name):
+    if isinstance(x, Held):
+        return x
     if name not in x:
         raise KeyError("no %r in this row" % name)
     return x[name]

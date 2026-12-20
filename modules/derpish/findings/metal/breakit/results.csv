@@ -58,3 +58,14 @@ B14,wasm,agree,agree,True,
 B14,arm64-neon,agree,agree,True,
 B14,arm64-sve2,agree,agree,True,
 B14,duckdb,agree,agree,True,
+B15,all,refused,refused,True,'is' between a month and a text isn't lowered yet
+B16,all,refused,refused,True,'is' between a month and a text isn't lowered yet
+B17,all,refused,refused,True,'is' between a month and a text isn't lowered yet
+B18,all,refused,refused,True,'is' between a quarter and a text isn't lowered yet
+B19,all,refused,refused,True,'is' between a year and a text isn't lowered yet
+B20,c,agree,agree,True,
+B20,rust,agree,agree,True,
+B20,wasm,agree,agree,True,
+B20,arm64-neon,agree,agree,True,
+B20,arm64-sve2,agree,agree,True,
+B20,duckdb,agree,agree,True,

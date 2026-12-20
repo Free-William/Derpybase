@@ -113,7 +113,8 @@ VK.fmt = (v, unit) => { if (v == null || isNaN(v)) return 'held'; const a = Math
 
 /* --- sound: tiny original blips, off by default, mute remembered --- */
 let ac = null; const SKEY = 'vk-sound';
-VK.soundOn = () => localStorage.getItem(SKEY) === 'on';
+const LS = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }};
+VK.soundOn = () => LS.get(SKEY) === 'on';
 VK.blip = (f = 660, d = .06, type = 'sine', vol = .05) => { if (!VK.soundOn()) return; try {
   ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f;
   g.gain.setValueAtTime(vol, ac.currentTime); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + d);
@@ -128,7 +129,7 @@ VK.init = function(cfg){
   cfg.shelves.forEach(s => kit.state[s.id] = (h[s.id] !== undefined ? h[s.id].split(',').filter(Boolean) : (cfg.state[s.id] || []).slice()));
   const on = h.opt !== undefined ? new Set(h.opt.split(',').filter(Boolean)) : null;
   cfg.options.forEach(o => kit.opts[o.id] = on ? on.has(o.id) : String(o.default) === '1');
-  const look = h.look || localStorage.getItem('vk-look') || 'a';
+  const look = h.look || LS.get('vk-look') || 'a';
   const field = id => cfg.fields.find(f => f.id === id);
   kit.field = field;
   const root = $('div', {class: 'vk', 'data-look': look});
@@ -137,7 +138,7 @@ VK.init = function(cfg){
   const lookBtn = l => $('button', {class: 'vk-btn', 'aria-pressed': String(look === l), 'data-l': l, title: l === 'a' ? 'Look A: right rail of slide-over drawers' : 'Look B: inline pills and a radial pocket (right-click or + key)',
     onclick: () => setLook(l)}, l === 'a' ? 'Look A · Drawer' : 'Look B · Pocket');
   const sndBtn = $('button', {class: 'vk-btn', 'aria-pressed': String(VK.soundOn()), title: 'Sound (off by default; remembered)', onclick: () => {
-    localStorage.setItem(SKEY, VK.soundOn() ? 'off' : 'on'); sndBtn.setAttribute('aria-pressed', String(VK.soundOn())); VK.blip(880); }}, '♪');
+    LS.set(SKEY, VK.soundOn() ? 'off' : 'on'); sndBtn.setAttribute('aria-pressed', String(VK.soundOn())); VK.blip(880); }}, '♪');
   const themeBtn = $('button', {class: 'vk-btn', title: 'Light / dark', onclick: () => { const d = document.documentElement;
     const dark = d.dataset.theme ? d.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; d.dataset.theme = dark ? 'light' : 'dark'; kit.emit(); }}, '◐');
   const tblBtn = $('button', {class: 'vk-btn', title: 'Table view (T)', onclick: () => toggleTable()}, '▦ Table');
@@ -268,7 +269,7 @@ VK.init = function(cfg){
     return $('label', {class: 'vk-opt', for: id}, inp, $('span', {style: 'flex:1'}, o.label, $('small', {}, o.what)), $('span', {class: 'who', title: 'Where the idea came from'}, o.credit || '')); }
   function setOpt(id, v){ kit.opts[id] = v; VK.blip(v ? 700 : 420); kit.emit(); }
   kit.setOpt = setOpt;
-  function setLook(l){ root.dataset.look = l; localStorage.setItem('vk-look', l); root.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === l))); VK.blip(l === 'a' ? 500 : 800); kit.emit(); }
+  function setLook(l){ root.dataset.look = l; LS.set('vk-look', l); root.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === l))); VK.blip(l === 'a' ? 500 : 800); kit.emit(); }
   function toggleTable(){ const on = !table.classList.contains('on'); table.innerHTML = '';
     if (on && cfg.table) { const t = cfg.table(kit); const tb = $('table');
       tb.append($('thead', {}, $('tr', {}, t.cols.map(c => $('th', {}, c)))));
@@ -276,7 +277,7 @@ VK.init = function(cfg){
       tb.append(body); table.append($('div', {style: 'display:flex;justify-content:space-between'}, $('b', {}, t.title || 'Table view'), $('button', {class: 'vk-btn', onclick: () => table.classList.remove('on')}, 'Close (Esc)')), tb); }
     table.classList.toggle('on', on); }
   function writeHash(){ const p = ['look=' + root.dataset.look, 'opt=' + Object.keys(kit.opts).filter(k => kit.opts[k]).join(',')];
-    Object.entries(kit.state).forEach(([k, v]) => p.push(encodeURIComponent(k) + '=' + v.join(','))); history.replaceState(null, '', '#' + p.join('&')); }
+    Object.entries(kit.state).forEach(([k, v]) => p.push(encodeURIComponent(k) + '=' + v.join(','))); try { history.replaceState(null, '', '#' + p.join('&')); } catch (e) {} }
   kit.look = () => root.dataset.look;
   kit.on = fn => kit.listeners.push(fn);
   kit.emit = () => { renderUI(); writeHash(); kit.listeners.forEach(fn => fn(kit)); };

@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Blind remakes · every take side by side</title>
+<meta name="claude:search" content="A side-by-side gallery of visualization remakes built blind by different AI model families from one brief: patient journeys, world health and wealth bubbles, a population health funnel dashboard and a diabetes care cascade. Each idea is a switch you can try on its own and star, and your picks copy out as rows.">
 <style>
 :root{color-scheme:light dark;--s1:#fff;--s2:#f6f6f4;--ink:#191919;--ink2:#5c5c5c;--line:#d9d9d6;--acc:#257de0;--fav:#d28e05}
 @media (prefers-color-scheme:dark){:root{--s1:#191919;--s2:#232323;--ink:#efefef;--ink2:#a3a3a3;--line:#3a3a3a;--acc:#338ced}}
@@ -35,13 +36,13 @@ section h2{font-size:15px;margin:0 0 10px}
 <p>Each family built its version blind from the same brief (modules/remakes/BRIEF.md). Every idea is a switch: open a take with one idea on, star the ones you want, then export your picks as rows for the synthesis. Credits stay with whoever had the idea.</p>
 <nav id="nav"></nav></header>
 <main id="main"></main>
-<div id="tray" role="status"><b>Your picks: <span id="n">0</span></b><span id="list" style="color:var(--ink2)">Star an option to keep it.</span><div style="margin-top:6px;display:flex;gap:6px"><button id="exp">Export picks (CSV)</button><button id="clr">Clear</button></div></div>
+<div id="tray" role="status"><b>Your picks: <span id="n">0</span></b><span id="list" style="color:var(--ink2)">Star an option to keep it.</span><div style="margin-top:6px;display:flex;gap:6px"><button id="cp">Copy picks (CSV)</button><button id="exp">Download</button><button id="clr">Clear</button></div></div>
 <script>
 const G = /*DATA*/null;
 const KEY = 'remakes-favourites';
-const fav = new Map(JSON.parse(localStorage.getItem(KEY) || '[]'));
+let fav; try { fav = new Map(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) { fav = new Map(); }
 const el = (t, a = {}, ...k) => { const e = document.createElement(t); for (const [x, v] of Object.entries(a)) x.startsWith('on') ? e.addEventListener(x.slice(2), v) : e.setAttribute(x, v); k.flat().forEach(c => c != null && e.append(c.nodeType ? c : document.createTextNode(c))); return e; };
-function save(){ localStorage.setItem(KEY, JSON.stringify([...fav])); document.getElementById('n').textContent = fav.size;
+function save(){ try { localStorage.setItem(KEY, JSON.stringify([...fav])); } catch (e) {} document.getElementById('n').textContent = fav.size;
   const l = document.getElementById('list'); l.textContent = fav.size ? [...fav.values()].map(v => v.label + ' (' + v.family + ')').join(' · ') : 'Star an option to keep it.'; }
 const main = document.getElementById('main'), nav = document.getElementById('nav');
 G.pieces.forEach(p => {
@@ -57,7 +58,7 @@ G.pieces.forEach(p => {
     piece.options.forEach(o => { const id = f.family + ':' + o.id;
       const star = el('button', {class: 'fav', 'aria-pressed': String(fav.has(id)), title: 'Keep this idea', 'aria-label': 'Keep ' + o.label, onclick: () => {
         fav.has(id) ? fav.delete(id) : fav.set(id, {family: f.family, piece: p.id, option: o.id, label: o.label, credit: o.credit}); star.setAttribute('aria-pressed', String(fav.has(id))); star.textContent = fav.has(id) ? '★' : '☆'; save(); }}, fav.has(id) ? '★' : '☆');
-      const open = piece.folder ? el('a', {href: piece.folder + '#opt=' + o.id, target: '_blank', rel: 'noopener', title: 'Open with only this idea on'}, 'solo ↗') : '';
+      const open = piece.folder ? el('button', {title: 'Show this take with only this idea on', style: 'font-size:11px;padding:1px 7px', onclick: () => { let fr = frame.querySelector('iframe'); if (!fr) { fr = el('iframe', {title: p.name + ' by ' + f.family}); frame.append(fr); } fr.src = piece.folder + '#opt=' + o.id; }}, 'solo') : '';
       opts.append(el('div', {class: 'opt'}, star, el('span', {}, o.label, el('small', {}, o.what + (o.credit ? ' · idea: ' + o.credit : ''))), open)); });
     if (!piece.options.length) opts.append(el('div', {style: 'color:var(--ink2)'}, 'No options listed yet.'));
     row.append(el('div', {class: 'card'}, el('h3', {}, el('span', {}, f.who), el('span', {class: 'badge' + (f.sealed ? ' ok' : '')}, f.sealed ? 'sealed' : 'no seal yet')),
@@ -67,6 +68,9 @@ G.pieces.forEach(p => {
 document.getElementById('exp').addEventListener('click', () => { const q = s => '"' + String(s).replace(/"/g, '""') + '"';
   const csv = 'piece,family,option_id,label,credit,picked_at\n' + [...fav.values()].map(v => [v.piece, v.family, v.option, v.label, v.credit, new Date().toISOString()].map(q).join(',')).join('\n') + '\n';
   const a = el('a', {href: URL.createObjectURL(new Blob([csv], {type: 'text/csv'})), download: 'favourites.csv'}); document.body.append(a); a.click(); a.remove(); });
+document.getElementById('cp').addEventListener('click', async e => { const q = s => '"' + String(s).replace(/"/g, '""') + '"';
+  const csv = 'piece,family,option_id,label,credit,picked_at\n' + [...fav.values()].map(v => [v.piece, v.family, v.option, v.label, v.credit, new Date().toISOString()].map(q).join(',')).join('\n') + '\n';
+  try { await navigator.clipboard.writeText(csv); e.target.textContent = 'Copied'; } catch (x) { e.target.textContent = 'Copy blocked'; } setTimeout(() => e.target.textContent = 'Copy picks (CSV)', 1500); });
 document.getElementById('clr').addEventListener('click', () => { fav.clear(); save(); document.querySelectorAll('.fav').forEach(b => { b.setAttribute('aria-pressed', 'false'); b.textContent = '☆'; }); });
 save();
 </script></body></html>

@@ -387,7 +387,7 @@ async function openSuiteView(p, look, viz) {
     fidelity[look + ':' + viz] = r;
     ok(!r.none && !r.notShared && r.textHits === 0, `labels clear (${look} ${viz}): light under 0 of ${r.texts} text boxes (hits ${r.textHits})`);
     ok(r.n > 0 && r.hue <= 12 && r.sat >= 0.66, `colour kept (${look} ${viz}): median hue shift ${r.hue}° and colourfulness ×${r.sat} over ${r.n} samples`);
-    if (r.joints) ok(r.joint <= 1.5, `no hot spots (${look} ${viz}): light at ${r.joints} line joints is ×${r.joint} the light along the segments`);
+    if (r.joints) ok(r.joint <= 1.3, `no hot spots (${look} ${viz}): light at ${r.joints} line joints is ×${r.joint} the light along the segments`);
   }
   report.synthesis = { fidelity };
   ok(!sErrs.length, 'synthesis: zero page errors ' + sErrs.join(' | '));

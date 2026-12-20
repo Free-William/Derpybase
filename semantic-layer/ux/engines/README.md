@@ -128,6 +128,6 @@ python ../../../tools/mutate/run.py semantic-layer/ux/engines   # 31 deliberate 
 python test_guards.py               # each feel-library guard refuses a bad effects row
 node test_page.js --rows 100000    # suite in both looks, no WebAssembly / no SIMD / no GPU / GPU failure, viz kit + plugin
 node test_gpu_marks.js [--shot x.png]   # light on ordinary marks and touch: both looks, labels, colour, calm, 24 tiles (82 checks)
-node test_mark_input.js            # focus over hover, foreign pointer, cancel, release point, keyboard, calm, glaze (27 checks)
-node test_contrast.js [--report]   # measured contrast, lit / plain / forced colours (60 checks)
+node test_mark_input.js            # focus over hover, foreign pointer, cancel, release point, keyboard, calm, glaze, stacked bubbles (32 checks)
+node test_contrast.js [--report]   # measured contrast, lit / plain / forced colours, seams and crossings (78 checks)
 ```

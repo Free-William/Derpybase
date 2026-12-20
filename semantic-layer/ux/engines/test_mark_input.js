@@ -74,6 +74,20 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (c) pass++; 
       await p.waitForTimeout(420); await p.screenshot({ path: SHOT + '-states.png' });
       await p.evaluate(() => { for (const svg of document.querySelectorAll('svg')) { const c = svg.querySelectorAll('rect')[2]; c.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 })); } });
     }
+    const knock = await p.evaluate(async () => {
+      /* a small dot the SVG draws on top of a big bubble must not sit under the big one's light (the contrast test found it) */
+      const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('width', 200); svg.setAttribute('height', 160); svg.setAttribute('viewBox', '0 0 200 160');
+      svg.innerHTML = '<circle class="mk pop" cx="100" cy="80" r="60" fill="#2b5bd7"/><circle class="mk pop" cx="81" cy="60" r="5" fill="#c2410c"/>';
+      const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:0;top:0;background:#f6f5f1;z-index:9'; box.appendChild(svg); document.body.appendChild(box);
+      const r = DERPY_ENGINES.marks(svg, { look: 'desk', pin: true }); if (!r.ok) return { why: r.reason };
+      await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
+      const s = svg.__derpyGpuMarks, cr = s.cv.getBoundingClientRect(), k = s.cv.width / cr.width, sb = svg.getBoundingClientRect();
+      const at = (x, y) => s.ctx.getImageData(Math.round((sb.left + x - cr.left) * k), Math.round((sb.top + y - cr.top) * k), 1, 1).data[3];
+      let lit = 0; { const d = s.ctx.getImageData(0, 0, s.cv.width, s.cv.height).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 8) lit++; }
+      const out = { small: at(81, 60), big: at(84, 63), lit, w: s.cv.width, items: s.items ? s.items.length : -1, mode: svg.dataset.gpuMarks }; DERPY_ENGINES.marks.detach(svg); box.remove(); return out;
+    });
+    ok(knock.big > 0 && knock.small < 40, `a dot on top of a bubble is clear of the bubble's light (alpha ${knock.small} on the dot, ${knock.big} on the bubble; ${JSON.stringify(knock)})`);
     const glaze = await p.evaluate(() => {
       const E = DERPY_ENGINES, mm = window.matchMedia, before = E.effect('arcade', 'area').glass_alpha;
       window.matchMedia = q => /reduced-transparency/.test(q) ? { matches: true, media: q, addEventListener() {}, removeEventListener() {} } : mm.call(window, q);

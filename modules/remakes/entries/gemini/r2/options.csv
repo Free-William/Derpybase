@@ -1,0 +1,17 @@
+option_id,piece,label,what_it_changes,default,idea_id,how_to_toggle
+ribbons,V01,GPU flow ribbons,Toggles animated WebGL2 Bezier flow ribbons and coral return loops between care zones,on,I01,Toggle 'GPU ribbons' in Options tab or #opt=ribbons:1 / #opt=ribbons:0
+flydef,V01,Flying definition capsules,Toggles animated semantic definition capsules flying from field catalog cards into Colour/Size/Focus shelves,on,I02,Toggle 'Flying defs' in Options tab or #opt=flydef:1 / #opt=flydef:0
+spotlight,V01,GPU spotlight dimming,Dims non-matching patients (>=0.28 alpha) and adds soft GPU focus halos on search/hover/KPI focus,on,I03,Toggle 'Spotlight' in Options tab or #opt=spotlight:1 / #opt=spotlight:0
+assembly,V01,Watch rows build the map,Runs the 5-stage animated semantic assembly from objects.csv rows,off,I04,Click 'Build from rows' in header or #opt=assembly:1
+morph,V01,Spring layout morph,Smoothly spring-interpolates all 2772 dots between Map and Swim-Lanes layouts on GPU,on,I05,Toggle 'Spring morph' in Options tab or #opt=morph:1 / #opt=morph:0
+calm,V01,Calm mode (G03),Stops all ambient ribbon pulses and glow motion immediately while preserving static clarity,off,I06,Click 'Calm' in header or #opt=calm:1
+sound,V01,Tactile audio cues (G11),Optional Web Audio click/chime cues on shelf snap and assembly steps (off by default, remembered in localStorage),off,I06,Click 'Sound' in header or #opt=sound:1
+canvas2d,V01,Canvas2D fallback mode,Switches renderer from WebGL2 to Canvas2D fallback to verify non-GPU parity,off,I06,Toggle 'Canvas2D fallback' in Options tab or #opt=canvas2d:1
+cv_ribbons,V06,GPU flow ribbons & halos,Toggles WebGL2 depth halos in Scatter/Matrix and animated Payer->County ribbons in Flow view,on,I01,Toggle 'GPU ribbons' in Options tab or #opt=cv_ribbons:1 / #opt=cv_ribbons:0
+cv_flydef,V06,Flying measure definitions,Animates semantic measure/dimension capsules (with denominator math) flying into X/Y/Colour/Size shelves,on,I02,Toggle 'Flying defs' in Options tab or #opt=cv_flydef:1 / #opt=cv_flydef:0
+cv_spotlight,V06,Cohort spotlight dimming,Softly dims unfocused cohorts and highlights selected county/product/age clusters,on,I03,Toggle 'Spotlight' in Options tab or #opt=cv_spotlight:1 / #opt=cv_spotlight:0
+cv_assembly,V06,Watch semantic layer build view,Runs 5-stage semantic assembly showing dimensions, denominator-safe measures, and GPU marks building live,off,I04,Click 'Build from rows' in header or #opt=cv_assembly:1
+cv_morph,V06,3-view GPU spring morph,Smoothly spring-interpolates cohort marks between Equity Scatter, Care-Gap Matrix, and Payer->County Flow,on,I05,Toggle 'Spring morph' in Options tab or #opt=cv_morph:1 / #opt=cv_morph:0
+cv_calm,V06,Calm mode (G03),Freezes ambient ribbon travel and halo shimmer immediately,off,I06,Click 'Calm' in header or #opt=cv_calm:1
+cv_sound,V06,Tactile audio cues (G11),Optional procedural Web Audio shelf cues (off by default, remembered in localStorage),off,I06,Click 'Sound' in header or #opt=cv_sound:1
+cv_canvas2d,V06,Canvas2D fallback mode,Switches renderer from WebGL2 to Canvas2D fallback,off,I06,Toggle 'Canvas2D fallback' in Options tab or #opt=cv_canvas2d:1

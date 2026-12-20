@@ -15,6 +15,7 @@
 {"input": "by", "output": "{1} done by {2} at the latest | example: by(hand to(\"Ana\", \"publish\"), 2024-02-09) -> the act, with by: 2024-02-09", "program": "by", "scope": "", "task": "word"}
 {"input": "came in time", "output": "what {1} waited for, or held if it took {2} days, longer than the wait allows | example: came in time(wait for(\"the check\", 1), 2) -> held (missing): the check did not come within 1 days", "program": "came in time", "scope": "", "task": "word"}
 {"input": "can", "output": "{1} can {2} | example: can(\"me\", \"voice flutes\") -> who: me, can: voice flutes", "program": "can", "scope": "", "task": "word"}
+{"input": "compare", "output": "{1} and {2} side by side, with the change from {1} to {2} | example: compare(4, 7) -> [this: 4, that: 7, change: 3]", "program": "compare", "scope": "", "task": "word"}
 {"input": "count", "output": "how many there are in {1} | example: count([a,b]) -> 2", "program": "count", "scope": "", "task": "word"}
 {"input": "count by", "output": "how many of {1} there are by {2} | example: count by([2024-01-31, 2024-02-01, 2024-02-02], month of) -> {2024-01:1, 2024-02:2}", "program": "count by", "scope": "", "task": "word"}
 {"input": "count different", "output": "how many different things there are in {1} | example: count different([b, a, b]) -> 2", "program": "count different", "scope": "", "task": "word"}
@@ -27,6 +28,7 @@
 {"input": "days after within", "output": "whether {1} is on or after {2}, and at most {3} days after it | example: days after within(2024-01-20, 2024-01-01, 30) -> yes", "program": "days after within", "scope": "", "task": "word"}
 {"input": "days between", "output": "how many days it is from {1} to {2} | example: \"days between(2024-01-30, 2024-02-01) -> 2\"", "program": "days between", "scope": "", "task": "word"}
 {"input": "days from", "output": "every day from {1} to {2}, both of them counted | example: days from(2024-01-30, 2024-02-01) -> [2024-01-30, 2024-01-31, 2024-02-01]", "program": "days from", "scope": "", "task": "word"}
+{"input": "distance between", "output": "how far apart {1} and {2} are, up or down | example: distance between(2.1, 1.6) -> 0.5", "program": "distance between", "scope": "", "task": "word"}
 {"input": "divide each", "output": "each group of {1} divided by the same group of {2} | example: divide each({a:10, b:6}, {a:4, b:0}) -> {a:2.5, b:held: no b to divide by}", "program": "divide each", "scope": "", "task": "word"}
 {"input": "divided by", "output": "{1} divided by {2} | example: divided by(10, 4) -> 2.5; divided by(1, 0) -> held: divided by zero", "program": "divided by", "scope": "", "task": "word"}
 {"input": "do", "output": "{1} done (move, measure, play, check, publish, post...) by whoever runs this | example: do(\"publish the post\") -> act: do, what: publish the post", "program": "do", "scope": "", "task": "word"}
@@ -44,6 +46,7 @@
 {"input": "first group", "output": "all {2} cents given to the earliest group of {1} | example: first group({a:1,b:2}, 100) -> {a:100}", "program": "first group", "scope": "", "task": "word"}
 {"input": "first n of", "output": "the first {2} of {1} | example: \"first n of([a, b, c], 2) -> [a, b]\"", "program": "first n of", "scope": "", "task": "word"}
 {"input": "first of", "output": "the first of {1} | example: first of([a,b]) -> a", "program": "first of", "scope": "", "task": "word"}
+{"input": "first where", "output": "the first of {1} that {2} says yes to | example: first where(fixes, is within 6 metres of the glove) -> the first close fix", "program": "first where", "scope": "", "task": "word"}
 {"input": "from place", "output": "{1} from place {2} on, places counted from 1 | example: from place([a, b, c, d], 3) -> [c, d]", "program": "from place", "scope": "", "task": "word"}
 {"input": "group", "output": "{1} put into groups by {2}, earliest group first | example: group([2024-01-31, 2024-02-01], month of) -> {2024-01:[..], 2024-02:[..]}", "program": "group", "scope": "", "task": "word"}
 {"input": "hand to", "output": "{2} given to {1} to do | example: hand to(\"Codex\", \"build the fix\") -> act: hand to, who: Codex, what: build the fix", "program": "hand to", "scope": "", "task": "word"}
@@ -53,6 +56,7 @@
 {"input": "is", "output": "whether {1} is {2} | example: is(S, S) -> yes", "program": "is", "scope": "", "task": "word"}
 {"input": "is allowed", "output": "whether {1} may do {2} | example: is allowed(\"a porter\", allowed only for(do(\"change it\"), \"the duty manager\")) -> no", "program": "is allowed", "scope": "", "task": "word"}
 {"input": "is before", "output": "whether {1} is before {2} | example: is before(2024-03-05, 2024-03-06) -> yes", "program": "is before", "scope": "", "task": "word"}
+{"input": "is between", "output": "whether {1} is {2} or more and {3} or less | example: is between(10, 9, 11) -> yes", "program": "is between", "scope": "", "task": "word"}
 {"input": "is empty", "output": "whether {1} is empty | example: is empty('') -> yes", "program": "is empty", "scope": "", "task": "word"}
 {"input": "is one of", "output": "whether {1} is one of {2} | example: is one of(2024-02-15, [2024-02-15]) -> yes", "program": "is one of", "scope": "", "task": "word"}
 {"input": "is whole number", "output": "whether {1} is a whole number | example: is whole number(true) -> no", "program": "is whole number", "scope": "", "task": "word"}
@@ -71,6 +75,7 @@
 {"input": "lines of", "output": "the lines of {1} | example: lines of(\"A1\\nB2\") -> [A1, B2]", "program": "lines of", "scope": "", "task": "word"}
 {"input": "local time", "output": "the moment the clock in {3} shows {2} on {1}, taking the one {4} minutes from world time when there are two | example: local time(2024-11-03, 01:30, America/New_York, -240) -> 2024-11-03 05:30 UTC", "program": "local time", "scope": "", "task": "word"}
 {"input": "look up", "output": "what {1} keeps under {2} | example: look up({a:1}, a) -> 1", "program": "look up", "scope": "", "task": "word"}
+{"input": "match all by", "output": "each of {1} beside the one in {2} with the same {3}, keeping every row of both, even with no one beside it | example: match all by(noon takes, dawn takes, bell) -> [key: B2, this: noon take, that: nothing]", "program": "match all by", "scope": "", "task": "word"}
 {"input": "match by", "output": "each of {1} beside the one in {2} with the same {3} | example: match by(tickets, releases, bill of lading) -> [key: B1, this: ticket, that: release]", "program": "match by", "scope": "", "task": "word"}
 {"input": "median of", "output": "the middle of {1} in order, or halfway between the two middle ones | example: median of([3, 1, 4, 1]) -> 2", "program": "median of", "scope": "", "task": "word"}
 {"input": "message", "output": "{2} sent to {1} by way of {3} | example: message(\"Priya\", \"the code\", \"email\") -> act: message, who: Priya, what: the code, how: email", "program": "message", "scope": "", "task": "word"}
@@ -100,10 +105,12 @@
 {"input": "rounded up to nearest", "output": "{1} rounded up to a whole number of steps of {2}, given as that total | example: rounded up to nearest(30, 12) -> 36", "program": "rounded up to nearest", "scope": "", "task": "word"}
 {"input": "rounded up to places", "output": "{1} rounded up to {2} places | example: rounded up to places(3.2, 0) -> 4", "program": "rounded up to places", "scope": "", "task": "word"}
 {"input": "rows of file", "output": "the rows in {1}, file {2} | example: rows of file(inputs, \"returns.csv\") -> [{person: P001, ...}, ...]", "program": "rows of file", "scope": "", "task": "word"}
+{"input": "set aside", "output": "{1} in two piles: those {2} says yes to, set aside before any later step, and the rest | example: set aside(boats, is carrying fuel) -> [set aside: fuel boats, rest: the others]", "program": "set aside", "scope": "", "task": "word"}
 {"input": "share out", "output": "{1} whole units (cents, boxes, hours...) shared out across {2} by their sizes: each gets its whole units, rounding down, then each unit left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again | example: share out(100, {a:1,b:2}) -> {a:34,b:66}", "program": "share out", "scope": "", "task": "word"}
 {"input": "share where", "output": "the share of {1} that {2} says yes to | example: share where([1,2,3,4], is odd) -> 1/2; share where([], is odd) -> held", "program": "share where", "scope": "", "task": "word"}
 {"input": "smaller of", "output": "the smaller of {1} and {2} | example: smaller of(20, 30) -> 20", "program": "smaller of", "scope": "", "task": "word"}
 {"input": "smallest of", "output": "the smallest of {1} | example: \"smallest of([3, 1, 2]) -> 1\"", "program": "smallest of", "scope": "", "task": "word"}
+{"input": "split at", "output": "{1} in two piles by {2}: before {3}, and from {3} on | example: split at(runs, run day, switch day) -> [before: ..., from then on: ...]", "program": "split at", "scope": "", "task": "word"}
 {"input": "tell", "output": "{1} told {2} | example: tell(\"Will\", the answer) -> act: tell, who: Will, what: the answer", "program": "tell", "scope": "", "task": "word"}
 {"input": "then", "output": "{1}, and after it, {2}, which waits for it | example: then(ask(\"Priya\", \"check it\"), hand to(\"Ana\", \"publish\")) -> [the ask, the hand-off with after: check it]", "program": "then", "scope": "", "task": "word"}
 {"input": "times", "output": "{1} times {2} | example: times(2, 15) -> 30", "program": "times", "scope": "", "task": "word"}

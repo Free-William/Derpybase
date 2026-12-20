@@ -2136,6 +2136,50 @@ def t59_python_works_out_both_sides():
     ok(diffs == 0, "generated Python works out both sides of is and your way, as the interpreter does (C55 eager is)")
 
 
+def t62_f7_round_words():
+    """Last round before the word freeze (held-out f6, strict judges): exceptions and keeping, before/after, thresholds.
+    Every new word gives the same answer in the interpreter and in generated Python, holds included."""
+    import compile as gen
+    t = lang.Language()
+    sc = "tables"
+    def prog(name, takes, steps):
+        t.programs[(name, sc)] = dict(program=name, scope=sc, takes=takes, gives="answer", says="f7 %s {1}" % name, about="test", source="f7")
+        t.steps[(name, sc)] = [dict(program=name, scope=sc, step=str(i), name=n, word=w, args=a) for i, (n, w, a) in enumerate(steps, 1)]
+    prog("is big", "it", [("v", "field", 'it|"v"'), ("answer", "more than", "v|5")])
+    prog("moment", "it", [("answer", "field", 'it|"v"')])
+    prog("f7 match all", "xs|ys", [("answer", "match all by", 'xs|ys|"k"')])
+    prog("f7 compare", "a|b", [("answer", "compare", "a|b")])
+    prog("f7 split", "xs|at", [("answer", "split at", "xs|moment|at")])
+    prog("f7 aside", "xs", [("answer", "set aside", "xs|is big")])
+    prog("f7 first", "xs", [("answer", "first where", "xs|is big")])
+    prog("f7 between", "a|lo|hi", [("answer", "is between", "a|lo|hi")])
+    prog("f7 distance", "a|b", [("answer", "distance between", "a|b")])
+    H = lang.Held("h", "cannot judge")
+    rows = [{"k": 1, "v": 3}, {"k": 2, "v": 9}, {"k": 3, "v": 6}]
+    cases = [("f7 match all", (rows, [{"k": 2, "v": 0}, {"k": 4, "v": 1}])), ("f7 match all", (rows, [{"k": 1}, {"k": 1}])),
+             ("f7 compare", (4, 7)), ("f7 compare", (H, 7)), ("f7 compare", (None, 7)), ("f7 compare", ("a", "b")),
+             ("f7 split", (rows, 6)), ("f7 split", (rows + [{"k": 9, "v": None}], 6)), ("f7 aside", (rows,)), ("f7 aside", (rows + [{"k": 9, "v": H}],)),
+             ("f7 first", (rows,)), ("f7 first", ([{"v": 1}],)), ("f7 between", (10, 9, 11)), ("f7 between", (12, 9, 11)), ("f7 between", (9, 9, 11)),
+             ("f7 between", (None, 9, 11)), ("f7 distance", (2, 7)), ("f7 distance", (7, 2)), ("f7 distance", (H, 2))]
+    show = lambda x: (x.kind, x.note) if isinstance(x, lang.Held) else {k: show(v) for k, v in x.items()} if isinstance(x, dict) else [show(v) for v in x] if isinstance(x, list) else x
+    bad = []
+    for name, args in cases:
+        fn = gen.load_python(t, name, sc)
+        takes = t.programs[(name, sc)]["takes"].split("|")
+        a, b = show(lang.run(t, name, sc, dict(zip(takes, args)))), show(fn(*args))
+        if a != b:
+            bad.append((name, a, b))
+    ok(not bad, "the f7 words give the same answer in the interpreter and generated Python, holds included %s" % bad[:2])
+    O = lang.OPS
+    m = O["match_all_by"](None, rows, [{"k": 2}, {"k": 4}], "k")
+    ok(len(m) == 4 and m[0]["that"] is None and m[-1]["this"] is None, "match all by keeps a row with no partner on either side (retain unmatched recordings)")
+    c = O["compare"](None, 4, 7)
+    ok(c["change"] == 3 and O["compare"](None, "a", "b")["change"].kind == "cannot judge", "compare puts two values side by side with the change (before and after)")
+    ok(O["is_between"](None, 9, 9, 11) is True and O["is_between"](None, 12, 9, 11) is False and O["distance_between"](None, 2.5, 3) == 0.5,
+       "is between counts both ends, and distance between is the same either way (thresholds)")
+    ok(any(h["habit"] == "exception" for h in lang.habits()), "the exception habit writes even if and unless as a step of its own (exceptions)")
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
@@ -2144,7 +2188,7 @@ if __name__ == "__main__":
               t53_compiled_lookup,
               t21_sql_nul_text, t21_sql_affinity, t21_sql_text_comparisons, t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t_b35_membership, t59_python_works_out_both_sides, t_b35_reporting, t52_high_faces_people, t53_open_and_raise, t54_gap_speedrun_words, t55_workflow_as_rows, t56_acts_open_into_plain, t40_derpish_as_bits):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t_b35_membership, t59_python_works_out_both_sides, t62_f7_round_words, t_b35_reporting, t52_high_faces_people, t53_open_and_raise, t54_gap_speedrun_words, t55_workflow_as_rows, t56_acts_open_into_plain, t40_derpish_as_bits):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

@@ -1,0 +1,7 @@
+id,criterion,weight,why
+K1,Reads as a real visualization of data (not an explainer diagram),3,The round is about viz skill; diagrams of our own architecture don't test it
+K2,Room to enhance with outside ideas,3,A remake is only worth it if the wider viz world has techniques to bring in
+K3,Audience value for schools / nonprofits / health,2,Our audience test (memory: audience vision 12-05)
+K4,Data is ready and shareable (licence clear or synthetic),2,Nobody should stall on data access during a blind round
+K5,Variety against the other picks (domain and form),1,Three remakes of one form teach less than three forms
+K6,Can come from a full semantic layer through viz-making UX,2,Will 12-20 05:27Z: show viz-making UX skill not only viz skill

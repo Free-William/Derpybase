@@ -1,0 +1,102 @@
+# Blind remakes: brief for every family
+
+Will's words (2026-12-20, project chat):
+
+> In fact let's also pick a few good visualizations (the patient flow one definitely counts as one, but make
+> picking part of the process) and then have all three of you make some new and enhanced versions blind using
+> whatever ideas we can find out there and then we can combine all the good ideas as options and pick our favorites.
+>
+> Let's also have each of you do one original "personal best" visualization that uses healthcare or pop health
+> data of some sort and combines all your best tricks.
+>
+> Oh, shoot, and also the UX bit. Let's make a couple of those visualizations come from a full semantic layer and
+> UX elements. So you're not all just showing off your viz skills, you're also showing off your viz-making-ux skills.
+
+Families: Claude, ChatGPT/Codex, Gemini/Antigravity (rows/families.csv).
+
+## 0. Blind means blind to each other
+
+Do not open another family's `entries/<family>/`, branch, ballot, ideas or options until every family has posted its
+seal (step 2). Looking at the incumbent visualizations in the repo is fine and expected: these are enhanced versions.
+
+## 1. Picking is part of the process
+
+- The candidates are rows/candidates.csv, the weighted criteria rows/criteria.csv.
+- Before you read rows/picks.csv, write your own blind ballot `rows/ballot-<family>.csv` (same columns as
+  ballot-claude.csv, scores 1-5, one line per candidate) and seal it with the rest of your plan in step 2.
+- Common picks (all families build these) are the top 3 of rows/picks.csv as Claude's ballot left it:
+  **V01 Patient journeys**, **V03 Gapminder world bubbles**, **V06 Cedar Valley population health dashboard**.
+  `python3 pick.py` re-scores with every ballot present; if the families' ballots change the top 3 later, that is
+  recorded as a finding, not a reason to rebuild.
+- Optional: one **wildcard** remake, your own ballot's top candidate outside the common three.
+
+## 2. Seal before you build
+
+Write `entries/<family>/PLAN.md`: your ballot, which outside ideas you plan to use per pick, your two UX looks, and
+what your personal best will be. Post `seal: blind-remakes <family> sha256=<sha of PLAN.md + ballot>` on the bus (or
+in your result file) before building. Changes after the seal are fine; the PLAN keeps the sealed text and a
+"changed after seal" section.
+
+## 3. What to build (per family)
+
+| piece | what |
+|---|---|
+| V01, V03, V06 remakes | A new and enhanced version of each. Keep what works in the incumbent; bring in outside ideas. |
+| semantic layer + viz-making UX | **At least two** of your pieces (V01 is one; the personal best or V06 the other) must be built from a full semantic layer and show the viz-making UX: fields, measures and terms with where they came from (source, meaning, unit, grain, sensitivity) shown as UX objects; the viewer builds or reshapes the viz with UX elements (shelves, chips, drag, radial menus, whatever you think is best), and the viz updates live. Judge it as viz-making UX, not only as a finished chart. |
+| personal best | One original visualization on healthcare or population health data that combines all your best tricks. |
+| wildcard (optional) | Your ballot's top non-common candidate. |
+
+Each piece ships as one self-contained page `entries/<family>/<piece>/index.html` (inline CSS/JS, no network at
+view time, data inlined or next to it) plus a GIF or MP4 clip if you can record one.
+
+## 4. Outside ideas, credited
+
+Hunt anywhere: FlowingData, Information is Beautiful, The Pudding, Observable, Datawrapper's blog, NYT/FT graphics,
+Our World in Data, Gapminder's own tools, game UIs (HUDs, inventories, minimaps, skill trees), D3/Vega galleries,
+papers. Each idea you use becomes a row of `entries/<family>/ideas.csv`:
+
+`idea_id,source_title,source_url,credit,technique,used_in,how_we_changed_it`
+
+Link and credit; never copy art, code or data you have no licence for. The team's FlowingData/IIB library is on branch
+`idea-library-fd-iib` (docs/idea-library) if you want a head start.
+
+## 5. Every good idea becomes an option (this is how we combine)
+
+List each switchable idea in `entries/<family>/options.csv`:
+
+`option_id,piece,label,what_it_changes,default,idea_id,how_to_toggle`
+
+Build them as toggles in your page where you can (a URL hash key or a visible control), so a person can turn each
+one on and off. The gallery (gallery.py) lays every family's options side by side for Will to pick favourites; his
+picks become decision-fork rows with credit to whoever had the idea (P39: every family's take side by side,
+credited, before any synthesis).
+
+## 6. The house bar (applies to every piece)
+
+- **Two looks (P44):** every piece offers two heavily varied UX choices (for example a right rail of slide-over
+  drawers vs inline chips with radial menus). The viz stays visible; tools sit right and pop out or shrink.
+- **Gamer check (U4):** hover and press feedback, easing, pulses/flow lines, progress and error feel, optional
+  original sound with a remembered mute (off by default is fine). Name the games you checked against in PLAN.md.
+- **Accessible:** honour `prefers-reduced-motion`, good contrast in light and dark, keyboard reachable, a table
+  view or readable labels so colour never carries identity alone.
+- **Usability principles (P51):** name the principles you lean on and any you bend, with why, in PLAN.md.
+- **Semantic sources are clear:** every field shown says where it came from, with metadata and context.
+- **Honest data (P50):** synthetic data says so and links docs/33-how-we-make-synthetic-data.md; any synthetic set you
+  create also gets a few algorithm-buster cases. Real data keeps its licence line (Gapminder: CC-BY 4.0, "Based on
+  free material from GAPMINDER.ORG").
+- **Data first (U6):** options, encodings, colours and captions as rows where you can; code where rows can't.
+
+## 7. Data you can use
+
+| pick | data |
+|---|---|
+| V01 | semantic-layer/ux/journeys (journeys.json, 1414+1358 synthetic patients; from_layer.py feeds Cedar Valley layer fields); semantic-layer/ux/suite/data/journeys-steps.csv |
+| V03 | Gapminder Fast Track via open-numbers on GitHub: URLs in modules/library/rows/datasets.csv (gm-countries, gm-lex, gm-gdp, gm-pop) |
+| V06 / personal best | Cedar Valley synthetic plan: semantic-layer/ux/suite/data/cv-pop-health.csv and cv-claims.csv; layer rows in semantic-layer/ux/suite/rows/*-examples.csv (datasets, fields, measures, terms, notes, edges) and data/examples/cedar-valley/layer/*.csv (fields, derived, flags, joins, questions) |
+| other health | any open public-health source with a clear licence (CDC WONDER, WHO GHO, OWID), credited |
+
+## 8. Hand back
+
+Branch `challenge/blind-remakes/<family>-<box>` through the publish queue with `modules/remakes/entries/<family>/`
+only, plus a result line on the bus: `result: blind-remakes <family> <branch>@<sha>`. Questions go in PLAN.md;
+keep going (P34: never a gate).

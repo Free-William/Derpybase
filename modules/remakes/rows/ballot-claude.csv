@@ -1,0 +1,13 @@
+family,candidate,K1,K2,K3,K4,K5,K6,note
+claude,V01,5,5,5,5,4,5,Will's own pick; from_layer.py already feeds it from the Cedar Valley layer
+claude,V02,5,5,3,5,4,3,Sankey has the deepest outside idea pool (alluvial, bump lanes, small multiples)
+claude,V03,5,5,4,5,5,4,The classic Rosling remake: every viz community has tried it; health and wealth
+claude,V04,4,4,3,5,3,3,Strong but ten charts is too wide for one blind round
+claude,V05,4,3,2,5,3,2,Satire first; less to learn from outside sources
+claude,V06,5,4,5,5,2,5,Overlaps V01 in domain, but it is the one our audience asks for most
+claude,V07,3,3,4,4,2,4,Still moving on its own thread
+claude,V08,4,4,5,3,3,3,Evidence still being verified (B36)
+claude,V09,2,2,2,5,2,2,Explainer
+claude,V10,1,2,2,5,2,1,Explainer
+claude,V11,3,3,1,5,4,2,More instrument than viz
+claude,V12,2,2,1,5,3,2,Process data only

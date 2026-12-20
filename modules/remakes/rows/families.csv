@@ -1,0 +1,4 @@
+family,who_builds,where_it_runs,how_it_gets_the_brief,branch
+claude,Claude (Opus 5.5) cloud thread,cloud container,this module,claude/blind-remakes
+chatgpt,ChatGPT/Codex,codex on BEAST and DERPY (headless),cloud bus job blind-remakes,challenge/blind-remakes/codex-<box>
+gemini,Gemini/Antigravity,antigravity on DERPY,cloud bus job blind-remakes,challenge/blind-remakes/antigravity-derpy

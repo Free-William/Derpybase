@@ -1,0 +1,13 @@
+id,name,where,what_it_shows,data,domain,suggested_by
+V01,Patient journeys (DotFlow),semantic-layer/ux/journeys,"Synthetic patients as dots moving through ways in, ER, hospital and lower care over a stretched clock, with return loops",synthetic (journeys.json; Cedar Valley layer feeds fields),healthcare,Will (12-20: definitely counts)
+V02,Layered energy Sankey,semantic-layer/ux/flow (Flows tab),"US energy from sources to sectors, layered over the years",real (EIA Monthly Energy Review),energy,
+V03,Gapminder world bubbles,modules/library (world view),"Countries by income and life expectancy over time, sized by population",real (Gapminder Fast Track CC-BY),world health and wealth,
+V04,Network + chart hybrids,semantic-layer/ux/hybrids,"Ten network-and-chart hybrids (hub fragility, payer exit and others)",synthetic,healthcare finance,
+V05,Bonkers century of robot claims,claude/bonkers-flex (PR 555),"Sixty years of absurd claims with viz-in-tooltip and a cluster map",synthetic,satire / scale,
+V06,Cedar Valley population health dashboard,semantic-layer/ux/suite (cv-pop-health),"Member-months, visits, admits, diabetes care by county, age and product",synthetic (Cedar Valley),population health,
+V07,Gearwell playback,claude/gearwell-demo,"A robot-named health plan's intake replayed step by step through the semantic layer",synthetic with busters,health plan operations,
+V08,What Spreads (measles and misinformation),Discussions 2026-12-17 what-spreads,"How a measles outbreak and a rumour spread side by side",real + synthetic,public health,
+V09,Tower (tall table),semantic-layer/ux/tall_table.html,"How one tall table of rows holds every shape",illustrative,architecture,
+V10,Architecture hourglass,semantic-layer/ux/architecture.html,"The whole DERPYBase architecture as one animated hourglass",illustrative,architecture,
+V11,Groovy mixer,modules/groovy,"A music studio made of rows, every track a viz",rows,music,
+V12,Process forest,semantic-layer/ux (Slices and their trees),"How the team's process slices grow as trees",project rows,process,

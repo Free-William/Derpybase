@@ -1,0 +1,13 @@
+rank,candidate,name,mean_score,families,pinned_by,pick
+1,V01,Patient journeys (DotFlow),0.985,1,Will,common
+2,V03,Gapminder world bubbles,0.938,1,,common
+3,V06,Cedar Valley population health dashboard,0.908,1,,common
+4,V02,Layered energy Sankey,0.862,1,,wildcard:claude
+5,V04,Network + chart hybrids,0.754,1,,
+6,V08,What Spreads (measles and misinformation),0.754,1,,
+7,V07,Gearwell playback,0.677,1,,
+8,V05,Bonkers century of robot claims,0.646,1,,
+9,V11,Groovy mixer,0.585,1,,
+10,V09,Tower (tall table),0.492,1,,
+11,V12,Process forest,0.477,1,,
+12,V10,Architecture hourglass,0.415,1,,

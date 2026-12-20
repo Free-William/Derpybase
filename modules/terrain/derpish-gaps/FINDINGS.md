@@ -239,3 +239,14 @@ Claude legs (Haiku writes, Sonnet reads back, Haiku judges), three samples per a
 ### f3 rerun on PR 611 ddda6f84 (do() reads as any action, hands-on habit, can / who can)
 
 All six habits, 3 Haiku samples: 95.0 / 91.2 / 95.0, mean 93.7% (was 78.3% on 5dff63e7). Missing lines fell from 10-69 per sample to 2-12, and the samples now sit within 4 points of each other. Silent losses (about 20 per sample) are now most of what's left: reason 19% lost (short purposes like "for the newsletter", "for the tally"), quantity 17% (nearest gram, nearest five minutes, one decimal place written as whole numbers), skill 15%, condition 12%. f3 fed these fixes, so it is now dev data: the next bar needs a fresh set.
+
+## Held-out f4 (asks/fresh4 = f4-codex-derpy 9b4e0e0f + f4-gemini-derpy 498f27cf; 120 asks, 400 points; PR 611 1eb70fce, GAPS_HABITS=all)
+
+Never used for a fix. Haiku writes, Sonnet reads back, Haiku judges; 3 samples: 92.8 / 91.2 / 92.0, mean 92.0%. Plain English 99.5%. Gap 7.5 points, samples within 1.6 points. Missing lines 0-12, silent losses 29-32 per sample (now nearly all the loss).
+
+Biggest losses (share of points lost across the 3 samples):
+- Who is allowed to do something ("only the duty manager may change it", "only a certified crane superintendent may authorize"): 19-33%. New gap; no word says permission.
+- Matching two lists by a key (gate tickets to the release list by bill of lading): 23%.
+- Time windows ("deposit due within 10 days", "parked over 72 hours"): 20%.
+- Units and precision (kilometres, kilograms, Celsius to 0.1, inches to hundredths): 15-17%.
+- Who does a step, named in passing ("the linen cart runner handles the diversion"): 16%.

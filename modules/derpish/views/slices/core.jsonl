@@ -13,7 +13,7 @@
 {"input": "both", "output": "both {1} and {2} | example: both(yes, no) -> no", "program": "both", "scope": "", "task": "word"}
 {"input": "by", "output": "{1} done by {2} at the latest | example: by(hand to(\"Ana\", \"publish\"), 2024-02-09) -> the act, with by: 2024-02-09", "program": "by", "scope": "", "task": "word"}
 {"input": "came in time", "output": "what {1} waited for, or held if it took {2} days, longer than the wait allows | example: came in time(wait for(\"the check\", 1), 2) -> held (missing): the check did not come within 1 days", "program": "came in time", "scope": "", "task": "word"}
-{"input": "can", "output": "{1} can {2} | example: can(\"Ada\", \"drive the punt\") -> who: Ada, can: drive the punt", "program": "can", "scope": "", "task": "word"}
+{"input": "can", "output": "{1} can {2} | example: can(\"me\", \"voice flutes\") -> who: me, can: voice flutes", "program": "can", "scope": "", "task": "word"}
 {"input": "count", "output": "how many there are in {1} | example: count([a,b]) -> 2", "program": "count", "scope": "", "task": "word"}
 {"input": "count by", "output": "how many of {1} there are by {2} | example: count by([2024-01-31, 2024-02-01, 2024-02-02], month of) -> {2024-01:1, 2024-02:2}", "program": "count by", "scope": "", "task": "word"}
 {"input": "count different", "output": "how many different things there are in {1} | example: count different([b, a, b]) -> 2", "program": "count different", "scope": "", "task": "word"}
@@ -82,7 +82,8 @@
 {"input": "remind", "output": "{1} reminded of {2} on {3} | example: remind(\"Ann\", the dues, 2024-02-05) -> act: remind, who: Ann, what: the dues, when: 2024-02-05", "program": "remind", "scope": "", "task": "word"}
 {"input": "rounded down to", "output": "{1} rounded down to {2} places | example: rounded down to(3.7, 0) -> 3", "program": "rounded down to", "scope": "", "task": "word"}
 {"input": "rounded down to a multiple of", "output": "{1} rounded down to a whole number of steps of {2}, given as that total | example: rounded down to a multiple of(30, 12) -> 24", "program": "rounded down to a multiple of", "scope": "", "task": "word"}
-{"input": "rounded to", "output": "{1} rounded to {2} places, a half going away from zero | example: \"rounded to(2.345, 2) -> 2.35\"", "program": "rounded to", "scope": "", "task": "word"}
+{"input": "rounded to", "output": "{1} rounded to {2} places, a half going away from zero | example: \"rounded to(2.345, 2) -> 2.35; rounded to(7.26, 1) -> 7.3\"", "program": "rounded to", "scope": "", "task": "word"}
+{"input": "rounded to a multiple of", "output": "{1} rounded to the nearest step of {2}, a half going away from zero | example: rounded to a multiple of(17, 5) -> 15", "program": "rounded to a multiple of", "scope": "", "task": "word"}
 {"input": "rounded up to", "output": "{1} rounded up to {2} places | example: rounded up to(3.2, 0) -> 4", "program": "rounded up to", "scope": "", "task": "word"}
 {"input": "rounded up to a multiple of", "output": "{1} rounded up to a whole number of steps of {2}, given as that total | example: rounded up to a multiple of(30, 12) -> 36", "program": "rounded up to a multiple of", "scope": "", "task": "word"}
 {"input": "rows of file", "output": "the rows in {1}, file {2} | example: rows of file(inputs, \"returns.csv\") -> [{person: P001, ...}, ...]", "program": "rows of file", "scope": "", "task": "word"}

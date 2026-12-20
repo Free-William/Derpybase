@@ -110,3 +110,5 @@ rounded up to a multiple of,"{1} in {2}s, rounded up",person,R26: trays of 12.
 rounded down to a multiple of,{1} in full {2}s,person,R26.
 who can,{1} who can {2},person,R31.
 who can,{1} able to {2},person,R31.
+rounded to a multiple of,{1} to the nearest {2},person,R32: nearest five minutes.
+rounded to,{1} to {2} decimal places,person,R32: one decimal place.

@@ -140,3 +140,4 @@ rounded down to a multiple of,python,"___held2(lambda x, n: multiple(x, n, 'down
 according to,python,"dict(value={1}, source={2})",,
 can,python,"dict(who={1}, can={2})",,
 who can,python,"who_can({1}, {2})",,
+rounded to a multiple of,python,"___held2(lambda x, n: multiple(x, n, 'nearest'), 'rounded to a multiple of')(None, {1}, {2})",,

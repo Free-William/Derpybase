@@ -1,0 +1,4 @@
+job,label,icon,about
+tally,Adding up,Σ,"Grouping rows and adding them up: every bar, line, table and total. The row engine is always the reference."
+draw,Drawing dots,⁘,"Scatters with more dots than SVG can carry. Below the threshold every dot stays its own SVG mark with its own menu."
+planes,Bit planes,▦,"Cohort filters and yes / known / held / approved flags packed one bit a row (PR 541)."

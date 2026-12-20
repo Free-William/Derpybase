@@ -1,0 +1,11 @@
+id,label,probe,why
+wasm,WebAssembly,wasm,"Runs the C inner loops in the tab. Some hosts (a strict Content-Security-Policy, an old embedded browser) refuse it, so it is tried, not assumed."
+wasm_simd,WebAssembly SIMD,wasm_simd,"Four lanes at once on bit planes and counts. Validated with a 1-function module, so a host that compiles plain WebAssembly but not SIMD still gets the plain build."
+webgl2,WebGL 2,webgl2,"Draws a million dots in one call on almost any GPU, including integrated ones."
+webgpu,WebGPU,webgpu,"The newest GPU path: instanced, soft-edged dots with no per-dot JavaScript. Needs an adapter, which the probe asks for."
+software_gl,Software-only GPU,software_gl,"The GPU is a software stand-in (SwiftShader, llvmpipe, Microsoft Basic Render). The GPU path is still the default (our human, 2026-12-20: assume the video card, fall back only when it fails); the panel says so, and a race can show whether the CPU picture is faster here."
+workers,Web workers,workers,Lets heavy work leave the page's thread. Not used yet; listed so the panel says so.
+threads,Shared memory (threads),threads,SharedArrayBuffer with cross-origin isolation. Needed for multi-threaded WebAssembly; most pages opened from disk don't have it.
+cores,CPU cores,cores,navigator.hardwareConcurrency. Picks the tier.
+memory_gb,Memory (GB),memory_gb,"navigator.deviceMemory, which browsers round down and cap at 8. Missing (Firefox, Safari) counts as 4."
+reduce_motion,Reduced motion,reduce_motion,"The system setting. Doesn't change the engine, only how the panel animates."

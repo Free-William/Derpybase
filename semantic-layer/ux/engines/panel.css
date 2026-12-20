@@ -1,0 +1,65 @@
+/* SPDX-License-Identifier: Apache-2.0
+   DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+   The engine panel and chip. Colours come from the host page's tokens (--acc, --ink, --mut, --line, --panelbg, --glow)
+   with plain fallbacks, so the plugins and the suite each look like themselves. */
+.eng{--e-acc:var(--acc,#2a5bd7);--e-ink:var(--ink,#1c2330);--e-mut:var(--mut,#5b6577);--e-line:var(--line,#d8dde6);font:13px/1.4 system-ui,sans-serif;color:var(--e-ink);display:grid;gap:10px}
+.eng .eng-sub{color:var(--e-mut);font-size:12px;display:block}
+.eng-dev b{font-size:14px;margin-right:6px}
+.eng-caps{display:flex;flex-wrap:wrap;gap:4px}
+.eng-cap{border:1px solid var(--e-line);border-radius:4px;padding:1px 7px;font-size:11.5px;color:var(--e-mut);background:transparent}
+.eng-cap.on{border-color:var(--e-acc);color:var(--e-ink);background:color-mix(in srgb,var(--e-acc) 10%,transparent)}
+.eng-cap.warn{border-color:#b8860b;color:#7a5a00}
+.eng-jobs{display:grid;gap:8px}
+.eng-job{border-top:1px solid var(--e-line);padding-top:8px}
+.eng-jh{display:flex;gap:10px;align-items:center}
+.eng-ic{width:28px;height:28px;display:grid;place-items:center;border:1px solid var(--e-line);border-radius:4px;font-size:15px}
+.eng-jt{display:grid}
+.eng-now{font-weight:600;color:var(--e-acc)}
+.eng-why{color:var(--e-mut);font-size:11.5px}
+.eng-seg{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.eng-opt{font:inherit;font-size:12px;border:1px solid var(--e-line);background:transparent;color:var(--e-ink);padding:3px 8px;border-radius:4px;cursor:pointer;transition:background var(--ms,160ms) var(--ease,ease),border-color var(--ms,160ms),transform 90ms}
+.eng-opt:hover:not(:disabled){border-color:var(--e-acc)}
+.eng-opt:active:not(:disabled){transform:translateY(1px) scale(.98)}
+.eng-opt:focus-visible,.eng-go:focus-visible,.eng-chip:focus-visible{outline:2px solid var(--e-acc);outline-offset:2px}
+.eng-opt.on{background:var(--e-acc);border-color:var(--e-acc);color:#fff}
+.eng-opt:disabled{opacity:.55;cursor:not-allowed}
+.eng-opt i{display:block;font-style:normal;font-size:10.5px;color:var(--e-mut)}
+.eng-go{font:inherit;font-weight:600;border:1px solid var(--e-acc);color:var(--e-acc);background:transparent;padding:5px 12px;border-radius:4px;cursor:pointer}
+.eng-go:hover:not(:disabled){background:color-mix(in srgb,var(--e-acc) 12%,transparent)}
+.eng-bars{display:grid;gap:3px;margin-top:6px}
+.eng-bar{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:12px}
+.eng-bar i{height:6px;background:var(--e-line);border-radius:3px;overflow:hidden}
+.eng-bar u{display:block;height:100%;width:var(--w);background:var(--e-mut);transform-origin:left;animation:eng-grow var(--ms,300ms) var(--ease,ease-out)}
+.eng-bar.win u{background:var(--e-acc)}
+.eng-bar.win span{font-weight:600}
+.eng-bar em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--e-mut)}
+@keyframes eng-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.eng-log{list-style:none;margin:0;padding:0;display:grid;gap:2px;font-size:12px}
+.eng-log li{display:grid;grid-template-columns:18px 1fr;column-gap:4px}
+.eng-log li small{grid-column:2;color:var(--e-mut)}
+.eng-log li.held span{color:#a33}
+/* gauges (Arcade) */
+.eng-gauges .eng-job{border:1px solid var(--e-line);border-radius:14px;padding:8px 10px;background:var(--panelbg,transparent);box-shadow:var(--glow,none)}
+.eng-g{width:44px;height:44px;flex:none}
+.eng-g0{fill:none;stroke:var(--e-line);stroke-width:4}
+.eng-g1{fill:none;stroke:var(--e-acc);stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 0 4px var(--e-acc));transition:stroke-dasharray var(--ms,500ms) var(--ease,ease)}
+.eng-gt{font:700 11px system-ui;fill:currentColor;text-anchor:middle}
+.eng-gu{font:8px system-ui;fill:var(--e-mut);text-anchor:middle}
+.eng-gauges .eng-opt{border-radius:99px}
+.eng-gauges .eng-opt.on{box-shadow:0 0 10px var(--e-acc)}
+.eng-gauges .eng-go{border-radius:99px;box-shadow:var(--glow,none)}
+.eng-gauges .eng-bar{grid-template-columns:28px auto 1fr auto}
+.eng-place{font-size:11px;color:var(--e-mut)}
+.eng-gauges .eng-bar.win .eng-place{color:var(--e-acc)}
+.eng-gauges .eng-cap{border-radius:99px}
+/* the chip: small, in a corner, never over the view's middle */
+.eng-chip{position:absolute;right:10px;bottom:8px;z-index:4;font:11.5px system-ui;display:flex;gap:5px;align-items:center;border:1px solid var(--line,#d8dde6);background:var(--bg,#fff);color:var(--mut,#5b6577);border-radius:99px;padding:2px 9px 2px 6px;opacity:.72;cursor:pointer;transition:opacity var(--ms,160ms),border-color var(--ms,160ms)}
+.eng-chip:hover,.eng-chip:focus-visible{opacity:1;border-color:var(--acc,#2a5bd7)}
+.eng-chip b{color:var(--acc,#2a5bd7);font-weight:400}
+.eng-chip.pulse{animation:eng-pulse 700ms var(--ease,ease-out)}
+@keyframes eng-pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc,#2a5bd7) 55%,transparent);opacity:1}100%{box-shadow:0 0 0 10px transparent}}
+/* big dots in a view */
+.bigdots-hit{fill:transparent;cursor:crosshair}
+.bigdots-ring{fill:none;stroke:var(--acc,#2a5bd7);stroke-width:2;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.eng-bar u,.eng-chip.pulse{animation:none}.eng-g1,.eng-opt{transition:none}}
+body[data-calm="1"] .eng-bar u,body[data-calm="1"] .eng-chip.pulse{animation:none}

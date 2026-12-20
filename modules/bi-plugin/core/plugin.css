@@ -4,3 +4,7 @@ html, body { margin: 0; height: 100%; background: #fff; font: 12px Inter, system
 .dp-notes { font-size: 11px; color: #8a5a00; background: #fff7e6; border-left: 3px solid #e0a400; padding: 4px 8px; margin-bottom: 6px; }
 .dp-empty, .dp-refused { color: #45454d; padding: 16px; text-align: center; }
 .dp-refused { color: #b4372b; }
+
+/* the engine panel (semantic-layer/ux/engines/panel.css draws its inside): a narrow sheet on the right over the chart */
+.dp-eng{position:absolute;top:6px;right:6px;bottom:6px;width:min(320px,80%);overflow:auto;background:#fff;border:1px solid #d8dde6;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.14);padding:10px 12px;z-index:5}
+.dp-eng-x{position:absolute;top:4px;right:6px;border:0;background:transparent;font-size:14px;cursor:pointer;color:#5b6577}

@@ -63,6 +63,16 @@ def fill(page, values, name="page"):
     return page
 
 
+def folder(path):
+    """Every rows/*.csv in a folder, by file name without .csv (plain tables, no slot checks)."""
+    out = {}
+    for f in sorted(os.listdir(path)):
+        if f.endswith(".csv"):
+            with open(os.path.join(path, f), newline="", encoding="utf-8") as fh:
+                out[f[:-4]] = list(csv.DictReader(fh))
+    return out
+
+
 def rows(path):
     with open(path, newline="", encoding="utf-8") as f:
         out = list(csv.DictReader(f))

@@ -1,0 +1,12 @@
+job,engine,rank,needs,min_n,label,what,source
+tally,wasm_simd,1,wasm|wasm_simd,20000,WebAssembly (SIMD),"Columns in WebAssembly memory, keys turned into small numbers once, every group added up in one pass, in row order","engines.c (this folder); the approach from the million-row fork, PR 539"
+tally,wasm,2,wasm,20000,WebAssembly,"The same C loops without SIMD, for hosts that refuse SIMD",engines.c built plain
+tally,columns,3,,20000,Typed-array columns,"The same column-and-dictionary plan in plain JavaScript typed arrays, for hosts that refuse WebAssembly",engines.js
+tally,rows,9,,0,Row objects,"Studio's original engine: one object per row, a text key per group. Always there, and the reference every other engine is checked against",suite.js agg()
+draw,webgpu,1,webgpu,3000,WebGPU dots,"Instanced soft dots drawn by the GPU, no per-dot JavaScript","the GPU dots of PR 653 (wrecking-ball page)"
+draw,webgl2,2,webgl2,3000,WebGL 2 dots,"Every dot in one draw call","the million-mark fork of PR 539 (studio-million-marks: webgl chosen)"
+draw,density,3,,3000,Canvas density,"Dots binned to pixels (in WebAssembly when there is one) and painted as a density image: exact counts, any machine",engines.c bin2d
+draw,svg,9,,0,SVG marks,"One SVG element per mark: every mark is its own object with its own menu. Best below a few thousand marks",suite.js
+planes,wasm_simd,1,wasm|wasm_simd,0,WebAssembly (SIMD) planes,"Bit planes ANDed four words at a time","modules/bitflags (PR 541)"
+planes,wasm,2,wasm,0,WebAssembly planes,"The same planes, plain",engines.c
+planes,columns,9,,0,JavaScript planes,"Uint32 words in JavaScript",engines.js

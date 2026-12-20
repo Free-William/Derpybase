@@ -1,0 +1,4 @@
+tier,min_memory_gb,min_cores,max_rows,max_dots,label,why
+phone,0,0,250000,200000,"Small device","Phones, tablets and anything that reports under 4 GB: a quarter of a million rows stays snappy"
+laptop,4,4,1000000,1000000,"Laptop","The common case: a million rows read from your own file and a million dots"
+desk,8,8,4000000,2000000,"Workstation","8 GB reported (the browser's cap) and 8+ cores: four million rows, two million dots. The wrecking-ball page measured 7M rows in a 4 GB WebAssembly heap"

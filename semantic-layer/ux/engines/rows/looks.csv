@@ -1,0 +1,3 @@
+look,form,about
+desk,list,"Calm list: one line per job, the chosen engine in words, options as a plain segmented switch, race results as thin bars"
+arcade,gauges,"A gauge per job: the arc is how many times faster than the row engine, it pulses when the engine answers, options orbit as chips, the race is a lit-up podium"

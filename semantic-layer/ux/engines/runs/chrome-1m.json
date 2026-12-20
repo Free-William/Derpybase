@@ -1,0 +1,69 @@
+{
+ "rows": 1000000,
+ "when": "2026-12-20T01:57:49.475Z",
+ "runs": {
+  "suite desk": {
+   "caps": {
+    "wasm": true,
+    "wasm_simd": true,
+    "webgl2": true,
+    "webgpu": true,
+    "software_gl": true,
+    "workers": true,
+    "threads": false,
+    "cores": 4,
+    "memory_gb": 16,
+    "reduce_motion": false,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "tier": "laptop"
+   },
+   "load_ms": 5531,
+   "n": 1000000,
+   "engine region": "wasm_simd",
+   "engine region+kind": "wasm_simd",
+   "engine year": "wasm_simd",
+   "bar_paint_ms": [
+    388,
+    412,
+    408
+   ],
+   "bar_paint_row_engine_ms": [
+    428,
+    418,
+    414
+   ],
+   "add_up_whole_file_ms": {
+    "rows": 148.9,
+    "chosen": 5.9,
+    "engine": "wasm_simd"
+   },
+   "scatter_paint_ms": 311,
+   "scatter_caption": "136,023 dots · WebGPU dots · 5 ms",
+   "forced webgl2": {
+    "cap": "136,023 dots · WebGL 2 dots · 9 ms",
+    "lit": 3462
+   },
+   "forced webgpu": {
+    "cap": "136,023 dots · WebGPU dots · 5 ms",
+    "lit": 3462
+   },
+   "race": {
+    "job": "tally",
+    "n": 200000,
+    "ms": {
+     "wasm_simd": 5.400000000139698,
+     "wasm": 5.300000000046566,
+     "columns": 8.399999999906868,
+     "rows": 17.300000000046566
+    },
+    "ok": {
+     "wasm_simd": true,
+     "wasm": true,
+     "columns": true,
+     "rows": true
+    },
+    "winner": "wasm"
+   }
+  }
+ }
+}

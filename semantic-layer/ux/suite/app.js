@@ -183,6 +183,19 @@
   /* ---- right panel: Fields / Views / Source ---- */
   function setTab(t) { st.tab = t; if (t === 'detail') { var dt = document.querySelector('#tabs [data-t=detail]'); if (dt) dt.classList.remove('news'); } document.querySelectorAll('#tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.t === t); }); document.querySelectorAll('.pane').forEach(function (p) { p.hidden = p.dataset.t !== t; }); }
   function openPanel() { if (st.panel !== 'open') act('panel'); }
+  /* rules.csv thumbs_later_rows: on a big dataset each thumbnail is drawn after the view, one a frame, and kept for this
+     dataset, look and field set, so a paint of a million rows doesn't redraw a dozen little views it already has */
+  var thumbCache = {}, thumbGen = 0;
+  function thumbLater(list, nrows) {
+    var gen = ++thumbGen, sig = st.ds + '|' + st.look + '|' + nrows + '|' + S.fieldsOf(st.ds).map(function (f) { return [f.field, f.kind, S.aggOf(st.ds, f.field)].join(':'); }).join(',');
+    (function next() {
+      if (gen !== thumbGen || !list.length) return;
+      var it = list.shift(), k = sig + '|' + it[1];
+      if (thumbCache[k] == null) { S.render(it[0], st.ds, it[1], {}, { mini: true, W: 132, H: 80, look: st.look }); thumbCache[k] = it[0].outerHTML; }
+      else it[0].outerHTML = thumbCache[k];
+      (window.requestAnimationFrame || setTimeout)(next);
+    })();
+  }
   function buildPanel() {
     var d = S.byId('datasets', st.ds), fl = $('#pane-fields'); fl.innerHTML = '';
     var head = h('button', 'dshead', null, fl); h('b', null, d.title, head); h('span', 'badge k-' + d.kind, d.kind, head); h('small', null, d.n + ' rows · change ▸', head); head.onclick = function () { chooser(true); };
@@ -206,14 +219,16 @@
     SUITE_FPANE.list(fl, gs, addChip, st.ds, onView);   /* fieldspane.js: folders with counts, closed when there are hundreds, paged */
     var vw = $('#pane-views'); vw.innerHTML = '';
     h('p', 'hint', 'Every view this dataset can make. Drag one onto the canvas or press it.', vw);
+    var nrows = (S.D[st.ds] || []).length, later = nrows >= +S.rule('thumbs_later_rows', 50000), thumbs = [];
     S.fits(st.ds).forEach(function (v) {
       var card = h('button', 'vcard' + (v.id === st.viz ? ' cur' : ''), null, vw); card.dataset.viz = v.id;
       var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); card.appendChild(svg);
-      S.render(svg, st.ds, v.id, {}, { mini: true, W: 132, H: 80, look: st.look });
+      if (later) thumbs.push([svg, v.id]); else S.render(svg, st.ds, v.id, {}, { mini: true, W: 132, H: 80, look: st.look });
       var t = h('div', 'vt', null, card); h('b', null, v.glyph + ' ' + v.title, t); h('small', null, v.question, t);
       card.title = v.about; card.onclick = function () { setViz(v.id, {}); };
       dragSource(card, { viz: v.id });
     });
+    if (later) thumbLater(thumbs, nrows);
     var sp = $('#pane-source'); sp.innerHTML = '';
     h('h3', null, d.title, sp); h('p', null, d.blurb, sp);
     var dl = h('dl', null, null, sp);

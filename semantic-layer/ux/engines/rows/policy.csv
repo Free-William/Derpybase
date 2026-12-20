@@ -1,0 +1,9 @@
+id,value,why
+verify_first_use,1,"The first time a fast engine answers a question on a dataset, the row-object engine answers it too and every group is compared to the last bit. A difference holds that engine for the session and says why; the reference answer is the one shown."
+verify_every,0,"After the first check, answers are trusted. Set to 1 to check every answer (tests do)."
+race_rows,200000,"The Race button times each engine on this many rows of the current dataset, or all of them if fewer."
+race_repeats,5,"Each engine runs this many times in a race; the median counts."
+prefer,measured,"measured: once a race has run on this device, the fastest engine that matched is the default. rank: always the first engine whose needs are met."
+max_combo,16777216,"Two keys are combined into one lane only when their product of distinct values is at most this; otherwise the row-object engine answers."
+store_key,derpy.engines,"Where the picks and the last race live in localStorage. Nothing leaves the browser."
+svg_marks_kept,1500,"When a chart in Studio's viz kit (the Tableau and Power BI plugins draw with it) becomes one picture of every point, this many points still get their own SVG mark with a tooltip and a click that filters the host."

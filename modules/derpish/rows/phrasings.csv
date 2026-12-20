@@ -108,3 +108,5 @@ according to,{1} according to {2},person,R27.
 according to,{1} per {2},person,R27.
 rounded up to a multiple of,"{1} in {2}s, rounded up",person,R26: trays of 12.
 rounded down to a multiple of,{1} in full {2}s,person,R26.
+who can,{1} who can {2},person,R31.
+who can,{1} able to {2},person,R31.

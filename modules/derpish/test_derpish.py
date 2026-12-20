@@ -1754,6 +1754,10 @@ def t56_acts_open_into_plain():
     ok(isinstance(lang.pair_up(["ann", "bo"], apart), H), "when no pairing fits the rule, pair up holds rather than forcing one")
     ok(O["rounded_up_to_multiple"](None, 30, 12) == 36 and O["rounded_down_to_multiple"](None, 30, 12) == 24
        and isinstance(O["rounded_up_to_multiple"](None, 30, 0), H), "rounding to a step size: trays of 12 (held-out R26)")
+    crew = [O["can"](None, "Ada", "drive the punt"), {"who": "Bo", "can": ["bind thatch", "row"]}, {"who": "Cy", "can": "row; drive the punt"}]
+    ok([c["who"] for c in O["who_can"](None, crew, "drive the punt")] == ["Ada", "Cy"]
+       and isinstance(O["who_can"](None, crew + [{"who": "Di"}], "row"), H),
+       "who can keeps people by skill, and holds when someone never said what they can do (held-out f3 R31)")
     hb = lang.habits()
     ok(len(hb) >= 5 and all(len(h["says"].split()) <= 25 and h["evidence"] for h in hb),
        "writer habits are short rows, each with the run that earned it (held-out: one line beat a new word)")

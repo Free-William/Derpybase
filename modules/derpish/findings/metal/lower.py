@@ -94,7 +94,8 @@ class Program:
         low = lowering_rows(T)
         self.steps, self.inputs, kinds = [], [], {}
         self.text_steps, self.checks = set(), []
-        self.units, self.gives, self.field_col = {}, {}, {}   # unit of each input column (from the data) and each step's 'gives' row
+        self.units, self.gives, self.field_col = {}, {}, {}
+        self.step_args = {}   # each step's own arguments, so 'either' can say what its two branches hold   # unit of each input column (from the data) and each step's 'gives' row
         for st in T.steps[key]:
             row = low.get(st["word"])
             if row is None:
@@ -115,8 +116,14 @@ class Program:
             for i, a in enumerate(args, 1):
                 x, k, y = self.leaf(a, kinds)
                 leaves.update({"x%d" % i: x, "k%d" % i: k, "y%d" % i: y, "m%d" % i: self.missing(a)})
+            self.step_args[st["name"]] = (st["word"], args)
             if st["word"] in ("is", "is one of"):
                 self.same_kind(st["word"], args, leaves, kinds)
+                self.checks.append((st["word"], args, leaves, dict(kinds)))
+            if st["word"] == "either" and kinds.get(args[0]) != "bits":
+                raise NotImplementedError("'either' picks with a yes/no; %r isn't one on the chips" % args[0])
+            if self.ORDERS & set(row["lanes"].split("|")):
+                self.in_order(st["word"], args, kinds)
                 self.checks.append((st["word"], args, leaves, dict(kinds)))
             if st["word"] == "is empty" and self.static_unit(args[0], kinds) not in (None, "text"):
                 raise NotImplementedError("'is empty' of a %s isn't lowered (it is never a text)" % self.static_unit(args[0], kinds))
@@ -131,6 +138,15 @@ class Program:
             self.steps.append({"name": st["name"], "word": st["word"], "kind": kind, "leaves": leaves,
                                "yes": parse(row["yes"]) if bits else None, "known": parse(row["known"]),
                                "value": None if bits else parse(row["value"])})
+        self.kinds = kinds
+        self.one_kind_answer()
+
+    def one_kind_answer(self):
+        """A value answer (or group key) must be one kind: a lane that may hold a text code or a month number
+        reads back as whichever the decoder guesses (C53 choice/group: text codes came back as months, and two
+        equal Januaries landed in two groups)."""
+        if self.kinds.get(self.answer) == "col" and self.static_unit(self.answer, self.kinds) == "mixed":
+            raise NotImplementedError("the answer may be a text or a number, so it can't be read back")
 
     def static_unit(self, a, kinds):
         """What an argument holds, when the program alone says so (inputs are only known from the data)."""
@@ -146,6 +162,16 @@ class Program:
             return "day" if isinstance(v, dt.date) else "number" if isinstance(v, int) else "text"
         if a == self.arg or a in self.field_col:
             return self.units.get(self.field_col.get(a, a))
+        word, sargs = self.step_args.get(a, (None, []))
+        if word == "either" and kinds.get(a) == "col":
+            # A lane picked from two branches holds whatever either branch holds. Text codes and numbers share
+            # the lane, so a text branch and a number branch can't be told apart there (C53: "A" and 2 were the
+            # same lane value). Known only once both branches are.
+            b = [self.static_unit(x, kinds) for x in sargs[1:3]]
+            if "mixed" in b or (None not in b and b[0] != b[1]):
+                return "mixed"
+            known = [x for x in b if x is not None]
+            return known[0] if known else None   # an input with no value yet holds nothing to mix up
         if kinds.get(a) == "bits":
             return "bits"
         if a in self.text_steps:
@@ -157,11 +183,16 @@ class Program:
            "year": lambda t: int(t), "week": lambda t: day_number(dt.date.fromisoformat(t)),
            "day": lambda t: day_number(dt.date.fromisoformat(t))}
 
-    def same_kind(self, word, args, leaves, kinds):
+    def same_kind(self, word, args, leaves, kinds, convert=True):
         """'is' must compare like with like (break-it D04/D05/D10): a month is compared as a month, so a written
         "2024-01" becomes that month's number; a month is never compared with a year, a number or a text code; and
-        yes/no answers aren't compared here yet. What can't be lowered faithfully is refused, never guessed."""
+        yes/no answers aren't compared here yet. What can't be lowered faithfully is refused, never guessed.
+        convert=False is the check made once the data is known: code may already be written from these leaves, so
+        nothing changes then; a written calendar text met by an input that turns out to hold days is refused
+        (C53 reuse: a leaf changed by one batch was read with the next batch's codes)."""
         u = [self.static_unit(a, kinds) for a in args[:2]]
+        if "mixed" in u:
+            raise NotImplementedError("'%s' on a value that may be a text or a number isn't lowered" % word)
         if "bits" in u:
             raise NotImplementedError("'%s' on two yes/no answers isn't lowered yet" % word)
         if None in u or u[0] == u[1]:
@@ -178,9 +209,24 @@ class Program:
                 back = read_back(u[i], v)
                 if (back.isoformat() if isinstance(back, dt.date) else back) != t:
                     break
+                if leaves["x%d" % (j + 1)] == ("const", v):
+                    return
+                if not convert:
+                    raise NotImplementedError("a written %s met an input whose kind is only known from the data" % u[i])
                 leaves["x%d" % (j + 1)] = ("const", v)
                 return
         raise NotImplementedError("'%s' between a %s and a %s isn't lowered yet" % (word, u[0], u[1]))
+
+    ORDERS = {"cmp_ge", "cmp_gt", "cmp_le", "cmp_lt", "min", "max"}
+
+    def in_order(self, word, args, kinds):
+        """Order words compare lane values, and text codes count up in the order texts were first seen, not in
+        the interpreter's order (C53: reversing a batch flipped 'at least' on text). So order on texts, or on a
+        value that may be either, is refused; numbers, days and calendar numbers keep their order."""
+        for a in args[:2]:
+            u = self.static_unit(a, kinds)
+            if u in ("text", "mixed"):
+                raise NotImplementedError("'%s' on a %s isn't lowered (text codes aren't in text order)" % (word, u))
 
     EITHER_MISSING = "(y1 & m2) | (~y1 & k1 & m3)"
 
@@ -252,15 +298,23 @@ class Program:
         tongue-bottom-up: narrowing must say so); it is stored as 1 with a valid bit of 0, so the missing plane
         (valid 0 and value 0) never mistakes it for a missing value (break-it D07)."""
         out = {}
+        self.units = {}   # what each input holds is this batch's, not the last one's (C53 reuse)
         for c in self.inputs:
             vals, ok = [], []
             for r in rows:
                 v = r.get(c) if isinstance(r, dict) else r
+                if v is None:
+                    pass
+                elif isinstance(v, float) or not isinstance(v, (int, str, dt.date)):
+                    # the lanes hold whole numbers; a float is refused, never crashed on or cut (C53 order)
+                    raise NotImplementedError("input %r holds a %s, which no lane holds yet" % (c, type(v).__name__))
+                else:
+                    kind = "day" if isinstance(v, dt.date) else "text" if isinstance(v, str) else "number"
+                    if self.units.get(c, kind) != kind:   # one column, one kind (contracts.csv), or codes collide
+                        raise NotImplementedError("input %r holds both a %s and a %s" % (c, self.units[c], kind))
+                    self.units[c] = kind
                 if isinstance(v, dt.date):
-                    self.units[c] = "day"
                     v = day_number(v)
-                if isinstance(v, str):
-                    self.units.setdefault(c, "text")
                 if isinstance(v, int) and not isinstance(v, bool) and not lo <= v <= hi:
                     ok.append(False)
                     vals.append(1)
@@ -269,7 +323,11 @@ class Program:
                 vals.append(0 if v is None else v if isinstance(v, int) else self.words(v))
             out[c] = (vals, ok)
         for word, args, leaves, kinds in self.checks:   # now the data says what each input holds
-            self.same_kind(word, args, leaves, kinds)
+            if word in ("is", "is one of"):
+                self.same_kind(word, args, leaves, kinds, convert=False)
+            else:
+                self.in_order(word, args, kinds)
+        self.one_kind_answer()
         return out
 
     def decode(self, kind, yes, known, value):
@@ -277,7 +335,8 @@ class Program:
             return "held"
         if kind == "bits":
             return bool(yes)
-        if self.answer in self.text_steps or self.unit(self.answer) == "text":
+        if self.answer in self.text_steps or self.unit(self.answer) == "text" or \
+                self.static_unit(self.answer, self.kinds) == "text":
             return self.words.text[value]
         return read_back(self.unit(self.answer), value)
 

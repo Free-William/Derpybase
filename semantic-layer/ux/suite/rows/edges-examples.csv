@@ -19,3 +19,6 @@ cv-claims,fact_claim,service,dim_service,service,many-to-one,kind of service,lab
 ou-students,fact_registration,module_presentation,dim_module,module_presentation,many-to-one,the module run,module|year
 ou-weekly,fact_registration,module_presentation,dim_module,module_presentation,many-to-one,the module run,module|start_month
 ou-weekly,fact_weekly_activity,registration,fact_registration,registration,many-to-one,the student on that run,final_result
+room-swap,fact_booking,hotel_id,dim_hotel,hotel_id,many-to-one,the hotel booked,name
+room-swap,fact_booking,arrival_date,dim_date,date,many-to-one,arrival day (the main date),season
+room-swap,fact_booking,status_date,dim_date,date,many-to-one,day of the last status (a second role of the calendar),season

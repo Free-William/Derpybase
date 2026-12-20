@@ -9,3 +9,4 @@ tree-of-life,Tree of life,domain,kingdom
 tree-of-life,Tree of life,kingdom,phylum
 tree-of-life,Tree of life,phylum,class
 tree-of-life,Tree of life,class,order
+room-swap,Room,reserved_room_type,assigned_room_type

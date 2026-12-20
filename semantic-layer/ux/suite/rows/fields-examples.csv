@@ -117,3 +117,13 @@ tree-of-life,species,measure,Species named,species,Species named under the famil
 tree-of-life,living_species,measure,Living species,species,Species not flagged extinct (total of each group),species - extinct_species,0,sum
 tree-of-life,extinct_species,measure,Extinct species,species,"Of those, flagged extinct (total of each group)","flags extinct, extinct_inherited",0,sum
 tree-of-life,estimated_living,measure,Estimated living species (where known),species,Catalogue of Life estimate of living species in the family (described or not) (total of each group),COL25 SpeciesEstimate.estimate,0,sum
+room-swap,name,label,Hotel,,Hotel kind,,0,
+room-swap,season,label,Arrival season,,Northern-hemisphere season,,0,
+room-swap,reserved_room_type,dim,Booked type,,Room type booked (codes anonymised by the authors),reserved_room_type,0,
+room-swap,assigned_room_type,dim,Assigned type,,Room type given at check-in or later (same codes),assigned_room_type,0,
+room-swap,room_changed,dim,Different type (1 means yes),,The room given differs from the one booked,reserved_room_type != assigned_room_type,0,
+room-swap,is_repeated_guest,dim,Repeat guest (1 means yes),,The guest had stayed before,is_repeated_guest,0,
+room-swap,rows,measure,Records,records,How many source rows each line sums up,(count),0,sum
+room-swap,nights,measure,Booked nights,nights,All nights booked (weekend plus week) (total of each group),stays_in_weekend_nights + stays_in_week_nights,0,sum
+room-swap,special_requests,measure,Special requests,requests,Special requests (twin bed or high floor for example) (total of each group),total_of_special_requests,0,sum
+room-swap,booking_changes,measure,Booking edits,changes,Changes made to the booking before arrival or cancellation (total of each group),booking_changes,0,sum

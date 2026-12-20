@@ -20,3 +20,12 @@ engines.js,if (calm) { st.spring = target; st.vel = 0; st.ripples.length = 0; },
 engines.js,if (typeof ResizeObserver === 'function') {,if (false) {,a chart that changes size keeps light drawn for its old size
 engines.js,if (!svg.isConnected || !st.cv.parentNode) { E.marks.detach(svg); return; },,a chart thrown away by its host still tries to draw
 engines.js,"st.mo = new MutationObserver(soon); st.mo.observe(svg, { childList: true, subtree: true });",,a label added after the chart was lit sits under the glow
+engines.js,"var n = Math.max(1, Math.ceil(dt / 0.004)), h = dt / n","var n = 1, h = dt / n","springs take one big step on a slow frame, so a stiff damped kick vanishes"
+engines.js,if (ev && ev.pointerId != null && st.pressId != null && ev.pointerId !== st.pressId) return;,,another finger lifting ends the press
+engines.js,{ hit.cx = upPt.x; hit.cy = upPt.y; },{ },"the release light starts where the press began, not where it let go"
+engines.js,if (calm && !anyActive && !st.focused) {,if (calm && !anyActive) {,Calm drops the still focus frame (guard G05)
+engines.js,matchMedia('(prefers-reduced-transparency: reduce)').matches) out.glass_alpha = 0;,matchMedia('(prefers-reduced-transparency: reduce)').matches) out.glass_alpha = out.glass_alpha;,reduced transparency keeps the see-through glaze (guard G12)
+build.py,        if abs(x - target) > 0.1:,        if abs(x - target) > 0.5:,"settle time counts only big swings, so a ringing spring passes G06"
+build.py,"t = max(settle_ms(k, c, 0.0, 0.0), settle_ms(k, c, 1.0, kick))","t = settle_ms(k, c, 0.0, 0.0)",a release kick is never checked against G06
+build.py,                if val[cols[0]] > float(lim):,                if val[cols[0]] > float(lim) * 2:,"max guards (flash rate, bloom) allow double"
+build.py,inside = lo <= val[cols[0]] <= hi,inside = lo < val[cols[0]] < hi,range guards refuse their own edges

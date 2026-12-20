@@ -354,6 +354,13 @@
     try { var d = root.document; if (d && d.body && d.body.dataset && d.body.dataset.look) return d.body.dataset.look; } catch (e) { /* node */ }
     return 'desk';
   };
+  /* One spring step, cut into 4 ms pieces: a slow (software) frame then feels the same as a fast one, and a
+     stiff, well-damped spring cannot lose its whole kick in a single 50 ms step. Same maths as build.py settle_ms. */
+  function springStep(o, xk, vk, target, k, c, dt, lo, hi) {
+    var n = Math.max(1, Math.ceil(dt / 0.004)), h = dt / n, x = o[xk], v = o[vk];
+    for (var i = 0; i < n; i++) { v += (-k * (x - target) - c * v) * h; x += v * h; }
+    o[xk] = Math.max(lo, Math.min(hi, x)); o[vk] = v;
+  }
   var FX_NUMS = ['bloom', 'depth', 'bevel', 'glass_alpha', 'pulse_hz', 'pulse_amp', 'trail_speed', 'trail_len', 'hover_swell', 'rebound_stiff', 'rebound_damp', 'press_dip', 'rebound_kick', 'wake_decay', 'cursor_sheen', 'focus_ring', 'series_sympathy', 'neighbor_kick', 'align_guide', 'pulse_stagger'];
   E.effect = function (look, mark) {
     var lk = look || E.look(), mk = mark || 'bar', list = ROWS.effects || [];
@@ -362,6 +369,8 @@
     var out = row ? Object.assign({}, row) : { look: lk, mark: mk, treatment: 'plain', bloom: 0, depth: 0, bevel: 0, glass_alpha: 0, pulse_hz: 0, pulse_amp: 0, trail_speed: 0, trail_len: 0, hover_swell: 1, rebound_stiff: 200, rebound_damp: 22, calm_mode: 'off', press_dip: 0.96, rebound_kick: 3, wake_decay: 5, cursor_sheen: 0.3, focus_ring: 0.6, series_sympathy: 0.18, neighbor_kick: 0.15, align_guide: 0.18, pulse_stagger: 0 };
     FX_NUMS.forEach(function (k) { out[k] = +out[k] || 0; });
     if (out.hover_swell < 1) out.hover_swell = 1;
+    /* People who ask for less transparency get solid light: no see-through glaze (guard G12) */
+    try { if (root.matchMedia && root.matchMedia('(prefers-reduced-transparency: reduce)').matches) out.glass_alpha = 0; } catch (e) { /* node */ }
     if (out.press_dip < 0.85 || out.press_dip > 1) out.press_dip = 0.96;
     return out;
   };
@@ -467,7 +476,7 @@
     '  float scaleEff=mix(1.,swell,clamp(foc,-.25,1.45))*mix(1.,pressDip,press);\n' +
     '  vec3 outC=vec3(0.); float outA=0.;\n' +
     '  if(u_kind==0){\n' +
-    '    vec2 cen=u_geo.xy+u_geo.zw*.5; vec2 halfS=u_geo.zw*.5*scaleEff;\n' +
+    '    vec2 cen=u_geo.xy+u_geo.zw*.5; vec2 halfS=vec2(u_geo.z*.5*scaleEff, u_geo.w*.5);\n' +   /* a bar's length is its value: swell and dip act across it only */
     '    float d=sdBox(v_px-cen, halfS, min(u_extra.x+1.5, min(halfS.x,halfS.y)));\n' +
     '    float dEff=depth*(1.-press*.55)*(1.+energy*.35);\n' +
     '    if(u_arcade==0 && dEff>0. && d>0.){\n' +
@@ -823,6 +832,7 @@
           var found = firstItemOf(t);
           if (!found) return;
           st.pressed = t;
+          st.pressId = ev && ev.pointerId != null ? ev.pointerId : null;
           var pt = svgCoords(ev);
           var cx = pt ? pt.x : found.cx, cy = pt ? pt.y : found.cy;
           var u = found.kind === 1 ? (pt ? projectCurveU(t, pt.x, pt.y) : 0.5) : 0.5;
@@ -831,16 +841,17 @@
             var ms = getMS(t);
             ms.pressVel += 14;
             if (pt) { ms.cursorX = pt.x; ms.cursorY = pt.y; ms.hasCursor = true; if (found.kind === 1) ms.cursorU = u; }
-            st.ripples.push({ cx: cx, cy: cy, r0: Math.max(4, found.rad * 0.28), r1: Math.max(18, found.rad * 1.1), col: found.col, start: now(), dur: 220, mode: 2 });
           }
           st.wake();
         }
-        function endPress(cancel) {
+        function endPress(cancel, ev) {
           var t = st.pressed;
           if (!t) return;
-          var hit = st.pressHit;
+          if (ev && ev.pointerId != null && st.pressId != null && ev.pointerId !== st.pressId) return;   /* another finger or pen lifting */
+          var hit = st.pressHit, upPt = svgCoords(ev);
+          if (hit && upPt && ev && ev.target && ev.target.closest && ev.target.closest('.mk, [data-dv]') === t) { hit.cx = upPt.x; hit.cy = upPt.y; }   /* the light returns where the press let go */
           st.pressed = null;
-          st.pressHit = null;
+          st.pressHit = null; st.pressId = null;
           if (!cancel && !E.isCalm() && hit && hit.item) {
             var found = hit.item, fx = E.effect(st.look, found.mark), arcade = st.look === 'arcade';
             var ms = getMS(t), tNow = now();
@@ -939,8 +950,8 @@
           var t = ev.target && ev.target.closest && ev.target.closest('.mk, [data-dv]');
           if (t && svg.contains(t)) startPress(t, ev);
         }
-        function onUp() { endPress(false); }
-        function onCancel() { endPress(true); }
+        function onUp(ev) { endPress(false, ev); }
+        function onCancel(ev) { endPress(true, ev); }
         function onKeyDown(ev) {
           if (ev.repeat || (ev.key !== 'Enter' && ev.key !== ' ')) return;
           var t = ev.target && ev.target.closest && ev.target.closest('.mk, [data-dv]');
@@ -1046,7 +1057,7 @@
         gl.viewport(0, 0, M.W, M.H);
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT);
-        if (calm && !anyActive) {
+        if (calm && !anyActive && !st.focused) {
           st.animating = false;
           st.vel = 0; st.spring = 0; st.ripples.length = 0; st.impulses.length = 0; st.nudges.length = 0;
           st.mstate.forEach(function (m) { m.hover = 0; m.hoverVel = 0; m.press = 0; m.pressVel = 0; m.nudge = 0; m.nudgeVel = 0; m.wake = 0; m.sympathy = 0; m.focus = 0; });
@@ -1114,19 +1125,13 @@
             ms.sympathy = sTarget;
             ms.focus = fTarget;
           } else {
-            var acc = -f.rebound_stiff * (ms.hover - hTarget) - f.rebound_damp * ms.hoverVel;
-            ms.hoverVel += acc * dt;
-            ms.hover = Math.max(-0.12, Math.min(1.45, ms.hover + ms.hoverVel * dt));
+            springStep(ms, 'hover', 'hoverVel', hTarget, f.rebound_stiff, f.rebound_damp, dt, -0.12, 1.45);
             if (Math.abs(ms.hover - hTarget) < 0.002 && Math.abs(ms.hoverVel) < 0.015) { ms.hover = hTarget; ms.hoverVel = 0; }
 
-            var pAcc = -340 * (ms.press - pTarget) - 28 * ms.pressVel;
-            ms.pressVel += pAcc * dt;
-            ms.press = Math.max(0, Math.min(1.15, ms.press + ms.pressVel * dt));
+            springStep(ms, 'press', 'pressVel', pTarget, 340, 28, dt, 0, 1.15);
             if (Math.abs(ms.press - pTarget) < 0.002 && Math.abs(ms.pressVel) < 0.015) { ms.press = pTarget; ms.pressVel = 0; }
 
-            var nAcc = -(f.rebound_stiff * 0.85) * ms.nudge - (f.rebound_damp * 0.85) * ms.nudgeVel;
-            ms.nudgeVel += nAcc * dt;
-            ms.nudge = Math.max(-0.35, Math.min(0.65, ms.nudge + ms.nudgeVel * dt));
+            springStep(ms, 'nudge', 'nudgeVel', 0, f.rebound_stiff * 0.85, f.rebound_damp * 0.85, dt, -0.35, 0.65);
             if (Math.abs(ms.nudge) < 0.002 && Math.abs(ms.nudgeVel) < 0.015) { ms.nudge = 0; ms.nudgeVel = 0; }
 
             if (isH) ms.wake = Math.max(ms.wake, Math.min(1, ms.hover));
@@ -1271,7 +1276,7 @@
           var fArr = st.byEl.get(st.focused), fMs = st.mstate.get(st.focused);
           if (fArr && fArr[0] && fMs && fMs.focus > 0.02) {
             var fIt = fArr[0], fFx = fxByMark[fIt.mark];
-            if ((!calm || fFx.calm_mode === 'static') && fFx.focus_ring > 0.01) {
+            if (fFx.focus_ring > 0.01) {   /* under Calm too, drawn still: focus is a meaning, not decoration (guard G05) */
               var fStr = fFx.focus_ring * fMs.focus;
               gl.blendEquation(gl.FUNC_ADD);
               gl.uniform1i(FX.u.u_kind, 5);

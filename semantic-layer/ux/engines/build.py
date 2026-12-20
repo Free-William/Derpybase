@@ -68,8 +68,51 @@ def check_rows(R):
             v = float(fx[k])
             if v < lo or v > hi:
                 bad.append("effect %s:%s %s=%s outside [%s,%s]" % (fx["look"], fx["mark"], k, v, lo, hi))
+    bad += check_guards(R)
     if bad:
         raise SystemExit("\n".join(bad))
+
+
+def settle_ms(stiff, damp, x0, v0, target=1.0):
+    """How long the light's spring (the one engines.js runs per mark) takes to stop swinging more than 10% of the way:
+    the last moment it is more than 0.1 from where it is going, stepped at 1 ms for two seconds."""
+    x, v, last, dt = x0, v0, 0.0, 0.001
+    for i in range(2000):
+        v += (-stiff * (x - target) - damp * v) * dt
+        x += v * dt
+        if abs(x - target) > 0.1:
+            last = (i + 1) * dt
+    return last * 1000
+
+
+def check_guards(R):
+    """rows/guards.csv: the feel library's guards (semantic-layer/ux/feel/library/rows/guards.csv) that a row of
+    rows/effects.csv can break on its own, checked before anything is built."""
+    bad = []
+    for g in R.get("guards", []):
+        cols, lim = g["columns"].split("|"), g["limit"]
+        for fx in R.get("effects", []):
+            where = "%s %s:%s" % (g["id"], fx["look"], fx["mark"])
+            val = {c: float(fx[c]) for c in cols if c in fx and fx[c] != "" and c != "calm_mode"}
+            if g["kind"] == "max":
+                if val[cols[0]] > float(lim):
+                    bad.append("%s %s=%s is over %s (%s)" % (where, cols[0], val[cols[0]], lim, g["why"]))
+            elif g["kind"] in ("between", "not_between"):
+                lo, hi = (float(x) for x in lim.split("-"))
+                inside = lo <= val[cols[0]] <= hi
+                if (g["kind"] == "between") != inside and not (g["kind"] == "not_between" and val[cols[0]] == 0):
+                    bad.append("%s %s=%s (%s %s) (%s)" % (where, cols[0], val[cols[0]], "must be in" if g["kind"] == "between" else "must not be in", lim, g["why"]))
+            elif g["kind"] == "loops_calm_off":
+                if any(val[c] > 0 for c in cols) and fx["calm_mode"] != "off":
+                    bad.append("%s loops but calm_mode is %s (%s)" % (where, fx["calm_mode"], g["why"]))
+            elif g["kind"] == "settle_ms":
+                k, c, kick = val[cols[0]], val[cols[1]], val.get(cols[2], 0)
+                t = max(settle_ms(k, c, 0.0, 0.0), settle_ms(k, c, 1.0, kick))
+                if t > float(lim):
+                    bad.append("%s settles in %.0f ms, over %s (%s)" % (where, t, lim, g["why"]))
+            else:
+                bad.append("guard %s has unknown kind %s" % (g["id"], g["kind"]))
+    return bad
 
 
 def compile_wasm():

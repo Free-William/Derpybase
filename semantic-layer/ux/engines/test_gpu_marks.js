@@ -168,8 +168,12 @@ async function openSuiteView(p, look, viz) {
     await p.mouse.up();
     await p.waitForTimeout(45);
     const relSnap = await p.evaluate(() => document.getElementById('view').__derpyGpuMarks.inspect());
-    await p.waitForTimeout(45);
-    const nbSnap = await p.evaluate(() => document.getElementById('view').__derpyGpuMarks.inspect());
+    /* Watch every frame for 300 ms: a slow software GPU can step past the neighbour's small peak between two fixed samples. */
+    const nbSnap = await p.evaluate(() => new Promise(done => {
+      const st = document.getElementById('view').__derpyGpuMarks, t0 = performance.now(), out = { nudged: 0, maxNudge: 0, pendingNudges: 0 };
+      (function look() { const s = st.inspect(); out.nudged = Math.max(out.nudged, s.nudged); out.maxNudge = Math.max(out.maxNudge, s.maxNudge);
+        if (performance.now() - t0 < 300) requestAnimationFrame(look); else done(out); })();
+    }));
     ok(holdSnap.pressed && holdSnap.maxPress > 0.35, `subtle (${look}): press detent compresses while held (pressed=${holdSnap.pressed}, maxPress=${holdSnap.maxPress})`);
     const expectRipples = look === 'arcade' ? 2 : 1;
     ok(relSnap.ripples >= expectRipples, `subtle (${look}): release fires pointer-exact ripple(s) (ripples=${relSnap.ripples}, expected>=${expectRipples})`);

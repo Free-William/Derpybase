@@ -204,6 +204,8 @@ def divided_by(a, b):
     """A rate. Dividing by zero can't be worked out, so it is held, never guessed; a held side stays held."""
     if isinstance(a, Held) or isinstance(b, Held):
         return a if isinstance(a, Held) else b
+    if a is None or b is None:  # B35 null cents (Codex on BEAST): a missing side holds, as plus and minus do
+        return Held("nothing on one side of divided by", "missing")
     return Held("divided by zero") if b == 0 else a / b
 
 

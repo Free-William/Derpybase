@@ -1,0 +1,4 @@
+idea_id,source_title,source_url,credit,technique,used_in,how_we_changed_it
+S,Sankey,https://github.com/d3/d3-sankey,D3 contributors,conserved band widths,V01,Rebuild both ends from layer fields and isolate exact pairs
+D,Dot plot,https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/dotchart.html,William Cleveland via R graphics,dot position,best,Pair each subgroup with its inclusive group mean and print both denominators
+J,DotFlow,../../../../../semantic-layer/ux/journeys/journeys.html,Team DERPY,live journey clock,V01,Keep full engine and annotate mode buttons with layer provenance

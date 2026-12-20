@@ -285,20 +285,27 @@ function journeyItems(V, payerName){
 // ------------------------------------------------------------------ node edits (each returns new rows; the old rows are kept by the caller for undo)
 // Project only the node column. A hidden visit breaks adjacency even when both
 // neighbours would have the same node. Never return member or claim identifiers.
+// Both IDs must refer to visible nodes in the map used to build V.
 function mergePreview(V, from, into){
-  if (from === into) return null;
-  const examples = new Map();
+  if (!V || !V.byMember || from === into) return null;
+  const examples = new Map(), positions = new Map();
+  let common = null;
   let lost = 0;
   for (const visits of Object.values(V.byMember)){
     let previous;
     for (const v of visits){
       if (v.node === from || v.node === into){
-        if (!examples.has(v.node)) examples.set(v.node, {original: v.node, projected: into, ordinal: v.i + 1});
+        const ordinal = v.i + 1;
+        if (!examples.has(v.node)) examples.set(v.node, {original: v.node, projected: into, ordinal});
+        // Prefer the earliest shared position so visit number cannot give away the answer.
+        if (positions.has(ordinal) && positions.get(ordinal) !== v.node) common = Math.min(common ?? Infinity, ordinal);
+        positions.set(ordinal, v.node);
         if (!v.cut && previous !== v.node && (previous === from || previous === into)) lost++;
       }
       previous = v.node;
     }
   }
+  if (common != null) examples.forEach(v => v.ordinal = common);
   return {lost, pair: examples.size === 2 ? [examples.get(from), examples.get(into)] : []};
 }
 function merge(nodes, fromId, intoId){

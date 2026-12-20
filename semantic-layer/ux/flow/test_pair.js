@@ -30,14 +30,22 @@ console.log('Pair preview matches regrouping on 625 held-out sequences.');
 const page = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'studio.html'), 'utf8');
 const model = JSON.parse(page.split('<script id="model" type="application/json">')[1].split('</script>')[0]);
 const draft = model.facts.claim_event['CUT-2025-H1'];
-let checked = 0;
+assert.equal(C.mergePreview({}, 'ed', 'inpt'), null);
+let checked = 0, shared = 0;
 for (const attr of ['bill_kind', 'specialty']){
   const preset = C.preset(attr), V = C.visits(draft, preset, attr);
   for (const a of preset) for (const b of preset){
     if (a.id === b.id) continue;
     const preview = C.mergePreview(V, a.id, b.id);
     assert.equal(preview.lost, V.nMoves - C.visits(draft, C.merge(preset, a.id, b.id), attr).nMoves);
+    const visits = Object.values(V.byMember).flat();
+    const positions = id => visits.filter(v => v.node === id).map(v => v.i + 1);
+    const same = positions(a.id).filter(i => positions(b.id).includes(i));
+    if (same.length){
+      shared++;
+      assert.deepEqual(preview.pair.map(v => v.ordinal), [Math.min(...same), Math.min(...same)]);
+    }
     checked++;
   }
 }
-console.log('Draft merges checked:', checked);
+console.log('Draft merges checked:', checked, 'shared visit positions:', shared);

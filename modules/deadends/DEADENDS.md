@@ -4,7 +4,7 @@
 
 Every way a branch stopped, as rows (rows/deadends.csv), and what agreement across model families says about it. One model once is a witness, not a verdict. Families agreeing on their own is the strong signal.
 
-30 dead-end rows on 25 branches: closed-by-person 1, confirmed-gap 2, dead 1, not-the-branch 6, one-witness 12, parked 1, revived 2.
+59 dead-end rows on 28 branches: closed-by-person 1, confirmed-gap 3, dead 6, not-the-branch 4, one-witness 2, parked 1, revived 11.
 
 ## How a branch is called
 
@@ -20,38 +20,41 @@ First row that fits wins (rows/signals.csv).
 | 6 | confirmed-gap | gap | any | any | 2+ | 0+ | Families agree on their own that the thing is missing. | A real gap, not a quirk: build it (check the parity floor), don't argue it. |
 | 7 | dead | any | branch | any | 2+ | 0+ | Families agree on their own that the branch fails. | Really dead: fence it (a keep-closed row in modules/pruned) unless the constraint changes. |
 | 8 | dead | any | branch | tool | 1+ | 0+ | A deterministic tool refuses it: the same input gives the same no. | Dead while the tool's rule holds: fence it, revisit if the tool changes. |
-| 9 | stubborn | any | any | any | 1+ | 2+ | One family, several runs: it fails the same way more than once. | Likely dead for that family. Ask another family for a blind try before fencing. |
+| 9 | stubborn | any | branch|unsure | any | 1+ | 2+ | One family, several runs: it fails the same way more than once. | Likely dead for that family. Ask another family for a blind try before fencing. |
 | 10 | one-witness | any | any | any | 1+ | 1+ | One model or tool, once: it may be the branch, or that model's quirk. | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
 
 ## Branches
 
 | branch | call | families | runs | causes | next |
 |---|---|---|---|---|---|
-| `ci:dash/cross-filter-test` | not-the-branch | anthropic, openai | 2 | flaky | Reopen candidate: fix the harness or setting and run it again. |
+| `ci:dash/cross-filter-test` | revived | anthropic, openai | 2 | flaky, revived | Keep the rows as data. If the cause was ours (setting), say what fixed it. |
+| `ci:engines/big-file` | not-the-branch | anthropic | 1 | harness | Reopen candidate: fix the harness or setting and run it again. |
+| `ci:engines/pbiviz-lint` | not-the-branch | anthropic | 1 | harness | Reopen candidate: fix the harness or setting and run it again. |
+| `ci:engines/webgpu-picture` | one-witness | anthropic | 1 | test-fail | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
 | `ci:forks/gate` | revived | tool | 1 | revived, timeout | Keep the rows as data. If the cause was ours (setting), say what fixed it. |
 | `ci:installer/macos` | not-the-branch | tool | 1 | blocked | Reopen candidate: fix the harness or setting and run it again. |
 | `ci:installer/windows` | revived | tool | 1 | blocked, revived | Keep the rows as data. If the cause was ours (setting), say what fixed it. |
-| `fork:beast-bus-path/rclone` | not-the-branch | anthropic | 1 | blocked | Reopen candidate: fix the harness or setting and run it again. |
+| `fork:beast-bus-path/rclone` | not-the-branch | anthropic, google | 2 | blocked | Reopen candidate: fix the harness or setting and run it again. |
 | `fork:dbt-writeback/own-file` | dead | tool | 1 | test-fail | Dead while the tool's rule holds: fence it, revisit if the tool changes. |
-| `fork:dbt-writeback/rewrite` | one-witness | anthropic | 1 | test-fail | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
-| `fork:forks-history/accept` | one-witness | openai | 1 | wrong-answer | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
-| `fork:forks-history/snapshot` | one-witness | openai | 1 | wrong-answer | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
-| `fork:forks-pick-trust/author` | one-witness | openai | 1 | wrong-answer | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
-| `fork:glass-strength/subtle-74` | one-witness | anthropic | 1 | wrong-answer | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
+| `fork:dbt-writeback/rewrite` | dead | anthropic, openai | 2 | test-fail | Really dead: fence it (a keep-closed row in modules/pruned) unless the constraint changes. |
+| `fork:forks-history/accept` | dead | google, openai | 2 | wrong-answer | Really dead: fence it (a keep-closed row in modules/pruned) unless the constraint changes. |
+| `fork:forks-history/snapshot` | dead | google, openai | 2 | wrong-answer | Really dead: fence it (a keep-closed row in modules/pruned) unless the constraint changes. |
+| `fork:forks-pick-trust/author` | dead | google, openai | 2 | wrong-answer | Really dead: fence it (a keep-closed row in modules/pruned) unless the constraint changes. |
+| `fork:glass-strength/subtle-74` | one-witness | anthropic, openai | 2 | harness, wrong-answer | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
 | `fork:phone-approvals/tailnet` | closed-by-person | human | 1 | refused | Reopen only if they ask, or the reason they gave has changed. |
-| `fork:rights-columns/always-strict` | one-witness | anthropic | 1 | wrong-answer | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
+| `fork:rights-columns/always-strict` | dead | anthropic, openai | 2 | wrong-answer | Really dead: fence it (a keep-closed row in modules/pruned) unless the constraint changes. |
 | `task:team-round` | parked | anthropic | 1 | safety-stop | A parked note (P56): move on, never reroute or reword it. Our human decides later if it comes back. |
-| `terrain:g.2` | not-the-branch | anthropic | 1 | harness | Reopen candidate: fix the harness or setting and run it again. |
-| `terrain:g.2.2` | not-the-branch | anthropic | 1 | harness | Reopen candidate: fix the harness or setting and run it again. |
-| `terrain:s.1` | not-the-branch | anthropic | 1 | harness | Reopen candidate: fix the harness or setting and run it again. |
-| `terrain:s.1.6` | one-witness | anthropic | 1 | gap | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
-| `terrain:s.11` | one-witness | anthropic | 1 | gap | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
+| `terrain:g.2` | revived | anthropic | 1 | harness, revived | Keep the rows as data. If the cause was ours (setting), say what fixed it. |
+| `terrain:g.2.2` | revived | anthropic | 1 | harness, revived | Keep the rows as data. If the cause was ours (setting), say what fixed it. |
+| `terrain:s.1` | revived | anthropic | 1 | harness, revived | Keep the rows as data. If the cause was ours (setting), say what fixed it. |
+| `terrain:s.1.6` | confirmed-gap | anthropic, google | 3 | gap | A real gap, not a quirk: build it (check the parity floor), don't argue it. |
+| `terrain:s.11` | revived | anthropic | 1 | gap, revived | Keep the rows as data. If the cause was ours (setting), say what fixed it. |
 | `terrain:s.3.3` | confirmed-gap | anthropic, google | 2 | gap | A real gap, not a quirk: build it (check the parity floor), don't argue it. |
 | `terrain:s.3.7` | confirmed-gap | anthropic, google | 2 | gap | A real gap, not a quirk: build it (check the parity floor), don't argue it. |
-| `terrain:s.4` | one-witness | anthropic | 1 | gap | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
-| `terrain:s.4.1` | one-witness | anthropic | 1 | gap | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
-| `terrain:s.7` | one-witness | anthropic | 1 | gap | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
-| `terrain:s.7.1` | one-witness | anthropic | 1 | gap | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
+| `terrain:s.4` | revived | anthropic | 1 | gap, revived | Keep the rows as data. If the cause was ours (setting), say what fixed it. |
+| `terrain:s.4.1` | revived | anthropic | 1 | gap, revived | Keep the rows as data. If the cause was ours (setting), say what fixed it. |
+| `terrain:s.7` | revived | anthropic | 1 | gap, revived | Keep the rows as data. If the cause was ours (setting), say what fixed it. |
+| `terrain:s.7.1` | revived | anthropic | 1 | gap, revived | Keep the rows as data. If the cause was ours (setting), say what fixed it. |
 
 ## Causes
 

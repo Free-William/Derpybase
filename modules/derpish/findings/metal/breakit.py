@@ -40,6 +40,10 @@ def main(targets=("c",) + tuple(modern.TARGETS)):
     out, d = [], tempfile.mkdtemp()
     for c in cases():
         data = eval(c["rows"], {"datetime": datetime})   # noqa: S307 (our own rows)
+        for item in filter(None, (c.get("context") or "").split(";")):   # key=kind:value, a context row of the case's own
+            key, kv = item.split("=", 1)
+            kind, value = kv.split(":", 1)
+            T.context[(fuzz.SCOPE, key.strip())] = {"scope": fuzz.SCOPE, "key": key.strip(), "kind": kind, "value": value}
         st, last = steps_of(c["steps"], data)
         name = "breakit " + c["id"]
         fuzz.install(T, name, st, last)

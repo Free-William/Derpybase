@@ -1,0 +1,17 @@
+county,label,weight,lon,lat,hub
+cuyahoga,Cuyahoga,1.26,-81.68,41.45,cuyahoga
+franklin,Franklin,1.32,-83.0,39.96,franklin
+hamilton,Hamilton,0.83,-84.52,39.2,hamilton
+summit,Summit,0.54,-81.52,41.12,cuyahoga
+montgomery,Montgomery,0.54,-84.28,39.75,hamilton
+lucas,Lucas,0.43,-83.58,41.65,lucas
+stark,Stark,0.37,-81.37,40.81,cuyahoga
+butler,Butler,0.39,-84.57,39.44,hamilton
+lorain,Lorain,0.31,-82.15,41.3,cuyahoga
+mahoning,Mahoning,0.23,-80.73,41.01,cuyahoga
+lake,Lake,0.23,-81.25,41.7,cuyahoga
+warren,Warren,0.24,-84.17,39.43,hamilton
+delaware,Delaware,0.22,-83.0,40.28,franklin
+clermont,Clermont,0.21,-84.15,39.05,hamilton
+licking,Licking,0.18,-82.48,40.09,franklin
+athens,Athens,0.06,-82.05,39.33,franklin

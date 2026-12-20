@@ -25,7 +25,11 @@ const W = (() => { const s = fs.readFileSync(path.join(__dirname, 'window_rows.j
     if (opt && opt.profile) await ctx.addInitScript(p => localStorage.setItem('dh.profile', p), opt.profile);
     const page = await ctx.newPage(), errs = [];
     page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/404|Failed to load/.test(m.text())) errs.push(m.text()); });
-    await page.goto(url); await page.waitForFunction(() => window.DH); await page.waitForTimeout(400);
+    await page.goto(url);
+    const up = await page.waitForFunction(() => window.DH, null, { timeout: 15000 }).then(() => true, () => false);
+    check('the window comes up' + (opt && opt.profile ? ' (' + opt.profile + ')' : ''), up || console.log(errs));
+    if (!up) throw new Error('the window never came up: ' + errs.join(' | '));
+    await page.waitForTimeout(400);
     return { page, ctx, errs };
   };
   const toast = page => page.evaluate(() => [...document.querySelectorAll('.toast')].map(t => t.textContent).join(' | '));

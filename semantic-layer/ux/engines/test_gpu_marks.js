@@ -181,7 +181,9 @@ async function openSuiteView(p, look, viz) {
     ok(nbSnap.nudged >= 1 || relSnap.nudged >= 1 || peakNudge > 0.01 || relSnap.pendingNudges >= 1, `subtle (${look}): adjacent neighbour receives sympathetic micro-rebound (pending=${relSnap.pendingNudges}, nudged=${Math.max(relSnap.nudged, nbSnap.nudged)}, peakNudge=${peakNudge})`);
 
     // (d) Simultaneous mouse hover on bar 0 + distinct keyboard focus frame on bar 3 + 0 text-box hits with alignment sightline
-    await p.mouse.move(b0.x + b0.w * 0.5, b0.y + b0.h * 0.4);
+    /* measure the first bar again: the click above may have redrawn or reflowed the view (a slow runner shows it) */
+    const nb0 = await p.evaluate(() => { const r = document.querySelector('#view rect.mk.grow').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+    await p.mouse.move(nb0.x + nb0.w * 0.5, nb0.y + nb0.h * 0.4);
     await p.evaluate(() => { const mks = document.querySelectorAll('#view rect.mk.grow'); if (mks[3]) mks[3].focus(); });
     await p.waitForTimeout(160);
     const dualSnap = await p.evaluate(() => {

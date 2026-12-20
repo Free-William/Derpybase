@@ -29,6 +29,23 @@ const check = (name, cond, extra) => { n++; if (!cond){ failed.push(name); conso
 
   // ---------------------------------------------------------------- the grammar
   check('tab opens on a Sankey (nodes + links + weight)', await p.evaluate(() => FLOWS.last.mode) === 'sankey');
+  const nodeCount = () => p.locator('.fl-rowlist > li').count();
+  const initial = await nodeCount();
+  await p.click('[data-flpair]');
+  check('preview has two visits and leaves nodes alone', await p.locator('.fl-pair li').count() === 2 && await nodeCount() === initial);
+  await p.selectOption('[data-flinto]', 'office');
+  check('changing target cancels pending merge', await p.locator('[data-flmerge]').count() === 0);
+  await p.click('[data-flpair]');
+  check('refuse self merge', await p.locator('.fl-pair [role=status]').innerText() === 'Choose two different nodes.');
+  await p.selectOption('[data-flinto]', 'ed');
+  await p.click('[data-flpair]');
+  await p.click('[data-flkeep]');
+  check('keep original nodes', await nodeCount() === initial);
+  await p.press('[data-flpair]', 'Enter');
+  await p.press('[data-flmerge]', 'Enter');
+  check('confirmed keyboard merge', await nodeCount() === initial - 1);
+  await p.press('[data-flundo]', 'Enter');
+  check('undo restores nodes', await nodeCount() === initial);
   for (const m of ['map', 'bubbles', 'network', 'sankey', 'alluvial', 'dots']) check(`mode chip ${m} draws ${m}`, await mode(m) === m);
   const drawn = await p.evaluate(() => { const svg = document.querySelector('.fl-canvas svg'); return {cls: svg.getAttribute('class'), nodes: svg.querySelectorAll('rect.fl-node').length}; });
   check('dots: a soft node per visible node', drawn.cls.includes('fl-dots') && drawn.nodes === 6, drawn);

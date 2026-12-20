@@ -493,10 +493,35 @@ function timeSync(){
 function timeButton(){ const b = VIEW.host && VIEW.host.querySelector('.fl-play'); if (b){ b.textContent = FL.playing ? '❚❚' : '▶'; b.setAttribute('aria-label', FL.playing ? 'Pause' : 'Play'); } }
 
 // ------------------------------------------------------------------ node rows: the map is rows a person edits
+function pairControls(nodes){
+  const visible = nodes.filter(n => !n.hidden);
+  if (visible.length < 2) return '';
+  const choices = selected => visible.map((n, i) =>
+    `<option value="${esc(n.id)}" ${i === selected ? 'selected' : ''}>${esc(n.label)} (${esc(n.id)})</option>`).join('');
+  return `<fieldset class="fl-pair"><legend>Preview a merge</legend>
+    <label>Move <select data-flfrom>${choices(0)}</select></label>
+    <label>Into <select data-flinto>${choices(1)}</select></label>
+    <button type="button" class="chipbtn" data-flpair>Show me a pair</button>
+    <div role="status"></div></fieldset>`;
+}
+function previewPair(box, ctx){
+  const from = box.querySelector('[data-flfrom]').value, into = box.querySelector('[data-flinto]').value;
+  const result = C.mergePreview(ctx.V, from, into), out = box.querySelector('[role=status]');
+  if (!result){ out.textContent = 'Choose two different nodes.'; return; }
+  const name = id => esc(nodeRow(ctx.attr, id).label) + ' (' + esc(id) + ')';
+  const rows = result.pair.map((v, i) =>
+    `<li>${i ? 'B' : 'A'} · Visit #${v.ordinal} at ${name(v.original)} → ${name(into)} + ${name(from)}</li>`).join('');
+  out.innerHTML = rows ? `<p>Was the visit at ${name(from)}? A says yes, B says no. The merged node alone cannot tell.</p>
+    <ul>${rows}</ul><p>Keep the original node to answer for each visit. In this selection the merge removes ${plural(result.lost, 'move')}.</p>
+    <button type="button" class="chipbtn" data-flkeep>Keep separate</button>
+    <button type="button" class="chipbtn" data-flmerge>Merge nodes</button>`
+    : 'No pair in this selection. Both nodes need a visible visit.';
+}
 function rowsUI(ctx){
   const el = VIEW.host.querySelector('.fl-rows'), attr = ctx.attr, G = ctx.G;
   el.innerHTML = `<h4>Node rows <span class="small">${esc(ATTR_NAME[attr])}, from ${esc(attr === 'bill_kind' ? 'Bill kind' : 'Specialty')}</span></h4>
     <p class="small fl-how">Drag a node to move it (left to right is the Sankey’s column order). Drop one node on another to merge them. Rename a node here; move a source value with its chip.</p>
+    ${pairControls(ctx.nodes)}
     <ol class="fl-rowlist">${ctx.nodes.map(n => { const g = G.nodes[n.id];
       return `<li data-row="${esc(n.id)}" class="${n.hidden ? 'hid' : ''}"><span class="sw" style="background:${n.color}"></span><input class="fl-name" value="${esc(n.label)}" aria-label="Name of node ${esc(n.label)}"><label class="fl-show" title="Show or hide this node"><input type="checkbox" ${n.hidden ? '' : 'checked'} data-flhide="${esc(n.id)}"> show</label>
         <div class="fl-vals">${n.values.map(v => `<button type="button" class="fl-val" data-flval="${esc(v)}" title="Move ${esc(v)} to another node">${esc(v)} ▾</button>`).join('')}${n.values.length > 1 ? `<button type="button" class="fl-split" data-flsplit="${esc(n.id)}">Split</button>` : ''}</div>
@@ -642,6 +667,20 @@ function wire(host){
     if (e.target.closest('[data-flgo]')){ const id = VIEW.pinned; VIEW.pinned = null; switchTab('dash'); const i = state.dash.findIndex(t => t.id === id), el = document.querySelector(`#tiles .tile[data-ti="${i}"]`); if (el){ el.scrollIntoView({block: 'center', behavior: reduced() ? 'auto' : 'smooth'}); el.classList.add('fl-flash'); setTimeout(() => el.classList.remove('fl-flash'), 1600); } return; }
     if (e.target.closest('.fl-play')){ const sp = VIEW.sp; if (!FL.playing && sp && FL.T >= sp.t1) FL.T = sp.t0; FL.playing = !FL.playing; timeButton(); kick(); return; }
     const attr = VIEW.ctx.attr;
+    const box = e.target.closest('.fl-pair');
+    if (box){
+      if (e.target.closest('[data-flpair]')) previewPair(box, VIEW.ctx);
+      if (e.target.closest('[data-flkeep]')){
+        box.querySelector('[role=status]').textContent = 'Original nodes kept.';
+        box.querySelector('[data-flpair]').focus();
+      }
+      if (e.target.closest('[data-flmerge]')){
+        const from = box.querySelector('[data-flfrom]').value, into = box.querySelector('[data-flinto]').value;
+        editNodes(attr, C.merge(FL.nodes[attr], from, into), 'Nodes merged. Undo node edit restores both.');
+        host.querySelector('[data-flundo]').focus();
+      }
+      return;
+    }
     if (e.target.closest('[data-flundo]')){ FL.undoNodes(); return; }
     if (e.target.closest('[data-flreset]')){ editNodes(attr, C.preset(attr), 'Nodes reset to the starting set.'); return; }
     if (e.target.closest('[data-flcsv]')){ download(`flow-nodes-${attr}.csv`, C.toCSV(FL.nodes[attr], attr), 'text/csv'); return; }
@@ -656,6 +695,7 @@ function wire(host){
   });
   host.addEventListener('change', e => {
     const attr = VIEW.ctx.attr;
+    if (e.target.matches('[data-flfrom],[data-flinto]')) e.target.closest('.fl-pair').querySelector('[role=status]').textContent = '';
     if (e.target.matches('.fl-name')){ const id = e.target.closest('li').dataset.row, v = e.target.value.trim() || nodeRow(attr, id).label; editNodes(attr, FL.nodes[attr].map(n => n.id === id ? Object.assign({}, n, {label: v}) : n), `Renamed to ${v}.`); }
     if (e.target.matches('[data-flhide]')){ const id = e.target.dataset.flhide; editNodes(attr, FL.nodes[attr].map(n => n.id === id ? Object.assign({}, n, {hidden: !e.target.checked}) : n), `${nodeRow(attr, id).label} ${e.target.checked ? 'shown' : 'hidden; its claims are left out'}.`); }
     if (e.target.matches('.fl-speed')) FL.speed = +e.target.value;

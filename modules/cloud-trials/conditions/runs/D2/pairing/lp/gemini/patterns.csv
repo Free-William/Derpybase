@@ -1,0 +1,64 @@
+pattern,steps,variants,kind_id,pack,domain,archetype,ends_your_way,op_sequence,group_sizes,group_names
+GEM-L04-P01,4,3,T2,healthcare,healthcare,k_o_c,no,keep|without repeats|keep|count,,
+GEM-L04-P02,4,2,S3,food-safety,food-safety,k_s_e_f,no,keep|in order of|each|first of,,
+GEM-L04-P03,4,2,D1,bi,bi,k_e_pk_cd,no,keep|each|keep|count different,,
+GEM-L04-P04,4,2,M3,electronic-music,electronic-music,k_o_cw,no,keep|without repeats|keep|count where,,
+GEM-L04-P05,4,2,E3,tabletop,tabletop,k_s_e_z,no,keep|in order of|each|last of,,
+GEM-L04-P06,4,2,S2,none,shopping,k_s_o_e,no,keep|in order of|without repeats|each,,
+GEM-L04-P07,4,2,W3,none,editorial,yw_o_s,yes,keep|without repeats|in order of|your way,,
+GEM-L05-P01,5,3,T2,population-health,population-health,k_o_cw,no,keep|without repeats|keep|keep|count where,,
+GEM-L05-P02,5,2,M2,studio-suite,studio-suite,k_s_e_o,no,keep|keep|in order of|each|without repeats,,
+GEM-L05-P03,5,2,E3,ironsworn,ironsworn,k_e_pk_s_z,no,keep|each|keep|in order of|last of,,
+GEM-L05-P04,5,2,S1,willows,willows,k_e_pk_cd,no,keep|keep|each|keep|count different,,
+GEM-L05-P05,5,2,T1,bi,bi,k_o_c,no,keep|without repeats|keep|keep|count,,
+GEM-L05-P06,5,2,O1,none,software,k_o_s,no,keep|without repeats|keep|keep|in order of,,
+GEM-L05-P07,5,2,E1,none,community,yw_e_o,yes,keep|keep|each|without repeats|your way,,
+GEM-L06-P01,6,3,D1,healthcare,healthcare,k_s_e_z,no,keep|keep|keep|in order of|each|last of,3|3,stage 1 filter|final order and extract
+GEM-L06-P02,6,2,D2,food-safety,food-safety,k_o_c,no,keep|keep|without repeats|keep|keep|count,3|3,stage 1 filter and dedupe|final filter and count
+GEM-L06-P03,6,2,T3,studio-suite,studio-suite,k_o_e_pk,no,keep|without repeats|each|keep|keep|keep,3|3,stage 1 filter and dedupe|final screen
+GEM-L06-P04,6,2,T1,ironsworn,ironsworn,k_e_pk_cw,no,keep|keep|each|keep|keep|count where,3|3,stage 1 filter and extract|final screen and count match
+GEM-L06-P05,6,2,W5,willows,willows,k_s_f,no,keep|keep|keep|keep|in order of|first of,3|3,stage 1 filter|final filter and order
+GEM-L06-P06,6,2,S2,none,shopping,k_e_pk_cd,no,keep|keep|each|keep|keep|count different,3|3,stage 1 filter and extract|final screen and count unique
+GEM-L06-P07,6,2,W1,none,editorial,yw_s_f,yes,keep|keep|keep|in order of|first of|your way,3|3,stage 1 filter|final order and pick first
+GEM-L07-P01,7,3,G4,population-health,population-health,k_e_pk_cd,no,keep|keep|keep|each|keep|keep|count different,3|2|2,stage 1 filter|stage 2 extract and screen|final screen and count unique
+GEM-L07-P02,7,2,M2,bi,bi,k_s_e_f,no,keep|keep|keep|keep|in order of|each|first of,3|2|2,stage 1 filter|stage 2 filter and order|final extract and pick first
+GEM-L07-P03,7,2,G3,electronic-music,electronic-music,k_s_o_e,no,keep|keep|keep|keep|in order of|without repeats|each,3|2|2,stage 1 filter|stage 2 filter and order|final dedupe and extract
+GEM-L07-P04,7,2,D3,tabletop,tabletop,k_o_c,no,keep|keep|without repeats|keep|keep|keep|count,3|2|2,stage 1 filter and dedupe|stage 2 filter|final filter and count
+GEM-L07-P05,7,2,G1,none,software,k_e_pk_cw,no,keep|keep|each|keep|keep|keep|count where,3|2|2,stage 1 filter and extract|stage 2 screen|final screen and count match
+GEM-L07-P06,7,2,S3,none,kitchen,k_e_pk_s_z,no,keep|keep|each|keep|keep|in order of|last of,3|2|2,stage 1 filter and extract|stage 2 screen|final order and pick last
+GEM-L07-P07,7,2,M1,none,media_art,yw_s_z,yes,keep|keep|keep|keep|in order of|last of|your way,3|2|2,stage 1 filter|stage 2 filter and order|final pick last and compose
+GEM-L08-P01,8,3,G4,healthcare,healthcare,k_o_cw,no,keep|keep|keep|without repeats|keep|keep|keep|count where,3|3|2,stage 1 filter|stage 2 dedupe and filter|final filter and count match
+GEM-L08-P02,8,2,G1,food-safety,food-safety,k_e_pk_s_f,no,keep|keep|each|keep|keep|keep|in order of|first of,3|3|2,stage 1 filter and extract|stage 2 screen|final order and pick first
+GEM-L08-P03,8,2,D2,studio-suite,studio-suite,k_e_pk_cd,no,keep|keep|keep|keep|each|keep|keep|count different,3|3|2,stage 1 filter|stage 2 filter and extract|final screen and count unique
+GEM-L08-P04,8,2,T3,electronic-music,electronic-music,k_o_c,no,keep|keep|keep|without repeats|keep|keep|keep|count,3|3|2,stage 1 filter|stage 2 dedupe and filter|final filter and count
+GEM-L08-P05,8,2,W2,willows,willows,k_s_e_o,no,keep|keep|keep|keep|keep|in order of|each|without repeats,3|3|2,stage 1 filter|stage 2 filter and order|final extract and dedupe
+GEM-L08-P06,8,2,O1,none,community,k_s_z,no,keep|keep|keep|keep|keep|keep|in order of|last of,3|3|2,stage 1 filter|stage 2 filter|final order and pick last
+GEM-L08-P07,8,2,W4,none,editorial,yw_o_s,yes,keep|keep|keep|keep|keep|without repeats|in order of|your way,3|3|2,stage 1 filter|stage 2 filter and dedupe|final order and compose
+GEM-L09-P01,9,3,D1,population-health,population-health,k_o_c,no,keep|keep|keep|without repeats|keep|keep|keep|keep|count,3|3|3,stage 1 filter|stage 2 dedupe and filter|final filter and count
+GEM-L09-P02,9,2,T2,food-safety,food-safety,k_e_pk_cd,no,keep|keep|keep|keep|each|keep|keep|keep|count different,3|3|3,stage 1 filter|stage 2 filter and extract|final screen and count unique
+GEM-L09-P03,9,2,D1,ironsworn,ironsworn,k_s_e_f,no,keep|keep|keep|keep|keep|keep|in order of|each|first of,3|3|3,stage 1 filter|stage 2 filter|final order and extract
+GEM-L09-P04,9,2,G2,tabletop,tabletop,k_e_pk_cw,no,keep|keep|keep|each|keep|keep|keep|keep|count where,3|3|3,stage 1 filter|stage 2 extract and screen|final screen and count match
+GEM-L09-P05,9,2,E2,willows,willows,k_s_o_e,no,keep|keep|keep|keep|keep|keep|in order of|without repeats|each,3|3|3,stage 1 filter|stage 2 filter|final order and dedupe
+GEM-L09-P06,9,2,M3,none,media_art,k_o_s,no,keep|keep|keep|without repeats|keep|keep|keep|keep|in order of,3|3|3,stage 1 filter|stage 2 dedupe and filter|final filter and order
+GEM-L09-P07,9,2,W5,ironsworn,ironsworn,yw_s_z,yes,keep|keep|keep|keep|keep|keep|in order of|last of|your way,3|3|3,stage 1 filter|stage 2 filter|final order and pick last
+GEM-L10-P01,10,3,D3,healthcare,healthcare,k_s_e_f,no,keep|keep|keep|keep|keep|keep|keep|in order of|each|first of,3|3|2|2,stage 1 filter|stage 2 filter|stage 3 filter and order|final extract and pick first
+GEM-L10-P02,10,2,T2,bi,bi,k_o_cw,no,keep|keep|keep|keep|without repeats|keep|keep|keep|keep|count where,3|3|2|2,stage 1 filter|stage 2 filter and dedupe|stage 3 filter|final filter and count match
+GEM-L10-P03,10,2,D3,studio-suite,studio-suite,k_o_c,no,keep|keep|keep|keep|without repeats|keep|keep|keep|keep|count,3|3|2|2,stage 1 filter|stage 2 filter and dedupe|stage 3 filter|final filter and count
+GEM-L10-P04,10,2,D2,electronic-music,electronic-music,k_e_pk_cd,no,keep|keep|keep|keep|keep|each|keep|keep|keep|count different,3|3|2|2,stage 1 filter|stage 2 filter and extract|stage 3 screen|final screen and count unique
+GEM-L10-P05,10,2,S1,none,kitchen,k_s_z,no,keep|keep|keep|keep|keep|keep|keep|keep|in order of|last of,3|3|2|2,stage 1 filter|stage 2 filter|stage 3 filter|final order and pick last
+GEM-L10-P06,10,2,G2,none,software,k_e_pk_s_f,no,keep|keep|keep|each|keep|keep|keep|keep|in order of|first of,3|3|2|2,stage 1 filter|stage 2 extract and screen|stage 3 screen|final order and pick first
+GEM-L10-P07,10,2,E2,none,community,yw_e_o,yes,keep|keep|keep|keep|keep|keep|keep|each|without repeats|your way,3|3|2|2,stage 1 filter|stage 2 filter|stage 3 filter and extract|final dedupe and compose
+GEM-L11-P01,11,3,D2,population-health,population-health,k_o_e_pk,no,keep|keep|keep|keep|without repeats|each|keep|keep|keep|keep|keep,3|3|3|2,stage 1 filter|stage 2 filter and dedupe|stage 3 screen|final screen
+GEM-L11-P02,11,2,W2,food-safety,food-safety,k_s_e_z,no,keep|keep|keep|keep|keep|keep|keep|keep|in order of|each|last of,3|3|3|2,stage 1 filter|stage 2 filter|stage 3 filter and order|final extract and pick last
+GEM-L11-P03,11,2,G1,studio-suite,studio-suite,k_e_pk_cw,no,keep|keep|keep|keep|each|keep|keep|keep|keep|keep|count where,3|3|3|2,stage 1 filter|stage 2 filter and extract|stage 3 screen|final screen and count match
+GEM-L11-P04,11,2,G2,ironsworn,ironsworn,k_o_c,no,keep|keep|keep|keep|without repeats|keep|keep|keep|keep|keep|count,3|3|3|2,stage 1 filter|stage 2 filter and dedupe|stage 3 filter|final filter and count
+GEM-L11-P05,11,2,W1,tabletop,tabletop,k_e_pk_cd,no,keep|keep|keep|keep|keep|keep|each|keep|keep|keep|count different,3|3|3|2,stage 1 filter|stage 2 filter|stage 3 extract and screen|final screen and count unique
+GEM-L11-P06,11,2,M1,willows,willows,k_s_e_f,no,keep|keep|keep|keep|keep|keep|keep|keep|in order of|each|first of,3|3|3|2,stage 1 filter|stage 2 filter|stage 3 filter and order|final extract and pick first
+GEM-L11-P07,11,2,W3,none,editorial,yw_s_f,yes,keep|keep|keep|keep|keep|keep|keep|keep|in order of|first of|your way,3|3|3|2,stage 1 filter|stage 2 filter|stage 3 filter and order|final pick first and compose
+GEM-L12-P01,12,3,W4,healthcare,healthcare,k_o_c,no,keep|keep|keep|keep|keep|without repeats|keep|keep|keep|keep|keep|count,3|3|3|3,stage 1 filter|stage 2 filter and dedupe|stage 3 filter|final filter and count
+GEM-L12-P02,12,2,T1,population-health,population-health,k_e_pk_s_z,no,keep|keep|keep|keep|each|keep|keep|keep|keep|keep|in order of|last of,3|3|3|3,stage 1 filter|stage 2 filter and extract|stage 3 screen|final screen and order
+GEM-L12-P03,12,2,T2,bi,bi,k_s_e_o,no,keep|keep|keep|keep|keep|keep|keep|keep|keep|in order of|each|without repeats,3|3|3|3,stage 1 filter|stage 2 filter|stage 3 filter|final order and extract
+GEM-L12-P04,12,2,W1,electronic-music,electronic-music,k_s_o_e,no,keep|keep|keep|keep|keep|keep|keep|keep|keep|in order of|without repeats|each,3|3|3|3,stage 1 filter|stage 2 filter|stage 3 filter|final order and dedupe
+GEM-L12-P05,12,2,W4,tabletop,tabletop,k_o_cw,no,keep|keep|keep|keep|keep|without repeats|keep|keep|keep|keep|keep|count where,3|3|3|3,stage 1 filter|stage 2 filter and dedupe|stage 3 filter|final filter and count match
+GEM-L12-P06,12,2,E1,none,community,k_e_pk_cd,no,keep|keep|keep|keep|keep|keep|each|keep|keep|keep|keep|count different,3|3|3|3,stage 1 filter|stage 2 filter|stage 3 extract and screen|final screen and count unique
+GEM-L12-P07,12,2,G3,none,kitchen,yw_o_s,yes,keep|keep|keep|keep|keep|keep|keep|keep|keep|without repeats|in order of|your way,3|3|3|3,stage 1 filter|stage 2 filter|stage 3 filter|final dedupe and order

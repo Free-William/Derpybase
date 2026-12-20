@@ -1,0 +1,9 @@
+look,piece,treatment,mark_budget,bloom,bevel,glass_alpha,pulse_hz,trail_speed,hover_swell,point_scale,calm_mode,about
+desk,v01-patient-journeys,drafting_point,120000,0.14,0.34,0.16,0.00,0.22,1.08,1.00,static,"PR 684 Desk Drafting Glass: crisp optical micro-event sparks with subtle contact sheen and clean ER thermal tint"
+arcade,v01-patient-journeys,neon_starfield,120000,0.68,0.72,0.28,0.42,0.52,1.16,1.18,off,"PR 684 Arcade Neon Light Table: luminous additive clinical flow streams with radiant thermal congestion halos"
+desk,v03-gapminder-bubbles,drafting_lens,200000,0.12,0.45,0.18,0.00,0.16,1.10,1.00,static,"PR 684 Desk Optical Lens: 200k population-weighted specular points with crisp Fresnel rim refraction"
+arcade,v03-gapminder-bubbles,neon_orb,200000,0.72,0.80,0.28,0.45,0.42,1.22,1.20,off,"PR 684 Arcade Neon Orb: radiant 200k population galaxy with volumetric bloom and luminous orb halos"
+desk,v06-cedar-valley-pop-health,drafting_bevel,120000,0.10,0.34,0.14,0.00,0.18,1.06,1.00,static,"PR 684 Desk Drafting Bevel: 120k member-month cohort marks morphing cleanly behind analytical SVG lenses"
+arcade,v06-cedar-valley-pop-health,neon_prism,120000,0.60,0.68,0.26,0.38,0.46,1.14,1.16,off,"PR 684 Arcade Neon Prism: high-glow 120k denominator field revealing Simpson confounding in live motion"
+desk,personal-best,drafting_ribbon,250000,0.12,0.32,0.16,0.00,0.20,1.08,1.00,static,"PR 684 Desk Clinical Atlas: 250k-mark cascade, claims density, and crisp P50 quarantine containment field"
+arcade,personal-best,neon_stream,250000,0.66,0.74,0.28,0.40,0.50,1.18,1.18,off,"PR 684 Arcade Telemetry Stream: 250k additive cascade particles, OOP rim glow, and live breach shockwave"

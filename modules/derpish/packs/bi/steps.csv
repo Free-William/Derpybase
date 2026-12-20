@@ -1,0 +1,20 @@
+program,scope,step,name,word,args
+wins key,business/reporting,1,wins,field,"line|""wins"""
+wins key,business/reporting,2,points,field,"line|""points"""
+wins key,business/reporting,3,zero,minus,points|points
+wins key,business/reporting,4,answer,minus,zero|wins
+points key,business/reporting,1,points,field,"line|""points"""
+points key,business/reporting,2,wins,field,"line|""wins"""
+points key,business/reporting,3,zero,minus,wins|wins
+points key,business/reporting,4,answer,minus,zero|points
+score order,business/reporting,1,by points,in order of,rows|points key
+score order,business/reporting,2,answer,in order of,by points|wins key
+rate at least as high,business/reporting,1,first count,field,"line|""first_count"""
+rate at least as high,business/reporting,2,first total,field,"line|""first_total"""
+rate at least as high,business/reporting,3,next count,field,"line|""next_count"""
+rate at least as high,business/reporting,4,next total,field,"line|""next_total"""
+rate at least as high,business/reporting,5,first missed,minus,first total|first count
+rate at least as high,business/reporting,6,next missed,minus,next total|next count
+rate at least as high,business/reporting,7,first part,times,first missed|next total
+rate at least as high,business/reporting,8,next part,times,next missed|first total
+rate at least as high,business/reporting,9,answer,at least,next part|first part

@@ -102,8 +102,43 @@ def lines_of_plan(plan):
 
 
 # ---------------------------------------------------------------------------
-# Concrete small table builder & deterministic executor
+# Concrete small table builder & strict relational executor (zero entity_flags)
 # ---------------------------------------------------------------------------
+def check_strict_relational(plan):
+    """Fail if any step applies a row-column op after 'each'/scalar/number (LP-F4)
+    or repeats the same yes/no predicate on already-filtered rows."""
+    kinds = {}
+    preds = {}
+    for idx, (name, word, src_name, arg) in enumerate(plan, 1):
+        st = kinds.get(src_name, "rows")
+        sp = preds.get(src_name, frozenset())
+        if word in ("keep", "count where"):
+            assert st == "rows", f"LP-F4 at step {idx} ({name}): {word} '{arg}' on {st} (not rows)"
+            assert arg not in sp, f"Redundant duplicate predicate '{arg}' at step {idx} ({name})"
+            kinds[name] = "rows" if word == "keep" else "number"
+            preds[name] = sp | {arg}
+        elif word == "in order of":
+            assert st == "rows", f"LP-F4 at step {idx} ({name}): in order of '{arg}' on {st} (not rows)"
+            kinds[name], preds[name] = "rows", sp
+        elif word == "each":
+            assert st == "rows", f"LP-F4 at step {idx} ({name}): each '{arg}' on {st} (not rows)"
+            kinds[name], preds[name] = "scalars", frozenset()
+        elif word == "without repeats":
+            assert st in ("rows", "scalars"), f"Invalid without repeats at step {idx} on {st}"
+            kinds[name], preds[name] = st, sp
+        elif word in ("first of", "last of"):
+            assert st in ("rows", "scalars"), f"Invalid {word} at step {idx} on {st}"
+            kinds[name] = "single_row" if st == "rows" else "single_scalar"
+            preds[name] = frozenset()
+        elif word in ("count", "count different"):
+            assert st in ("rows", "scalars"), f"Invalid {word} at step {idx} on {st}"
+            kinds[name], preds[name] = "number", frozenset()
+        elif word == "your way":
+            kinds[name], preds[name] = "your_way", frozenset()
+        else:
+            raise ValueError(f"Unsupported word: {word}")
+
+
 def build_concrete_table(plan_id, cols, plan):
     """Build a compact 8-row concrete table for this plan's exact columns:
     - Rows R1, R2, R3 pass every test (and R4 is an exact duplicate of R1 so 'without repeats' fires!)
@@ -116,14 +151,7 @@ def build_concrete_table(plan_id, cols, plan):
     sort_cols = [c for c, t in cols if t == "sortable"]
     field_cols = [c for c, t in cols if t == "field"]
 
-    # Determine tests used on rows vs after 'each'
-    seen_each = False
-    row_tests, post_tests = [], []
-    for _, w, _, u in plan:
-        if w == "each":
-            seen_each = True
-        elif w in ("keep", "count where"):
-            (post_tests if seen_each else row_tests).append(u)
+    row_tests = [u for _, w, _, u in plan if w in ("keep", "count where")]
 
     def make_row(idx, pass_all=False, fail_test=None):
         rec = {"row_id": f"R{idx}"}
@@ -137,7 +165,6 @@ def build_concrete_table(plan_id, cols, plan):
         for j, c in enumerate(sort_cols):
             rec[c] = 10 + ((h0 + idx * 17 + j * 11) % 89)
         for j, c in enumerate(field_cols):
-            # Give distinct codes with controlled sharing between R1/R4 and some others
             bucket = (idx - 1) % 5 + 1
             slug = re.sub(r"[^a-z0-9]+", "_", c.lower()).strip("_")[:10]
             rec[c] = f"{slug}_{bucket}"
@@ -152,40 +179,19 @@ def build_concrete_table(plan_id, cols, plan):
     for k in range(4):
         ft = all_tests[k % len(all_tests)] if all_tests else None
         extra.append(make_row(5 + k, pass_all=False, fail_test=ft))
-    rows = [r1, r2, r3, r4] + extra
-
-    # If the plan has post-each tests, also provide an entity lookup dict for those extracted field values
-    entity_flags = {}
-    if post_tests and field_cols:
-        # Collect all field values appearing in rows
-        vals = sorted({r[fc] for r in rows for fc in field_cols})
-        for vi, val in enumerate(vals):
-            # Keep buckets 1, 2, 3 passing all post_tests so result is never empty; bucket 4, 5 fail one
-            pass_entity = val.endswith(("_1", "_2", "_3"))
-            entity_flags[val] = {
-                pt: (True if pass_entity else ((vi + pi) % 2 == 0))
-                for pi, pt in enumerate(post_tests)
-            }
-            for sc in sort_cols:
-                entity_flags[val][sc] = 100 + ((h0 + vi * 23) % 90)
-    return rows, entity_flags
+    return [r1, r2, r3, r4] + extra
 
 
-def run_on_concrete_table(plan, rows, entity_flags):
-    """Execute plan on the concrete small table and return a JSON-serializable expected answer."""
+def run_on_concrete_table(plan, rows):
+    """Execute plan strictly relationally on the concrete small table (no synthetic entity_flags)."""
     env = {}
     first_src = plan[0][2]
     env[first_src] = list(rows)
 
-    def test_val(item, pred):
-        if isinstance(item, dict):
-            return bool(item.get(pred, False))
-        return bool(entity_flags.get(item, {}).get(pred, False))
-
-    def key_val(item, col):
-        if isinstance(item, dict):
-            return item[col]
-        return entity_flags.get(item, {}).get(col, item)
+    def require_rows(seq, word, col):
+        for r in seq:
+            assert isinstance(r, dict), f"Relational violation: {word} '{col}' received scalar {r!r}"
+            assert col in r, f"Missing column '{col}' for {word} in record {r!r}"
 
     def dedupe(seq):
         out, seen = [], set()
@@ -200,12 +206,15 @@ def run_on_concrete_table(plan, rows, entity_flags):
     for name, word, src_name, arg in plan:
         src = env[src_name]
         if word == "keep":
-            v = [r for r in src if test_val(r, arg)]
+            require_rows(src, word, arg)
+            v = [r for r in src if bool(r[arg])]
         elif word == "in order of":
-            v = sorted(src, key=lambda r: key_val(r, arg))
+            require_rows(src, word, arg)
+            v = sorted(src, key=lambda r: r[arg])
         elif word == "without repeats":
             v = dedupe(src)
         elif word == "each":
+            require_rows(src, word, arg)
             v = [r[arg] for r in src]
         elif word == "first of":
             v = src[0]
@@ -216,7 +225,8 @@ def run_on_concrete_table(plan, rows, entity_flags):
         elif word == "count different":
             v = len(dedupe(src))
         elif word == "count where":
-            v = sum(1 for r in src if test_val(r, arg))
+            require_rows(src, word, arg)
+            v = sum(1 for r in src if bool(r[arg]))
         elif word == "your way":
             v = {"your_way": arg, "input_count": len(src) if isinstance(src, list) else 1,
                  "input_preview": src[:2] if isinstance(src, list) else src}
@@ -225,6 +235,36 @@ def run_on_concrete_table(plan, rows, entity_flags):
         env[name] = v
         last_val = v
     return last_val
+
+
+def verify_shared_value_distinction(plan_id, cols, plan):
+    """LP-F4 regression check (ChatGPT LP-GEM-124 test): for every plan using 'each', construct two records
+    sharing the exact same extracted field value with opposite values on the last row predicate, and assert
+    strict relational execution distinguishes them cleanly."""
+    each_steps = [(i, u) for i, (_, w, _, u) in enumerate(plan) if w == "each"]
+    keep_steps = [(i, u) for i, (_, w, _, u) in enumerate(plan) if w == "keep"]
+    if not each_steps or not keep_steps:
+        return
+    ecol = each_steps[0][1]
+    last_pred = keep_steps[-1][1]
+    rec_pass, rec_fail = {"row_id": "A"}, {"row_id": "B"}
+    for c, t in cols:
+        if t == "yes/no":
+            rec_pass[c] = True
+            rec_fail[c] = True
+        elif t == "sortable":
+            rec_pass[c] = 10
+            rec_fail[c] = 20
+        else:
+            rec_pass[c] = f"shared_{ecol}"
+            rec_fail[c] = f"shared_{ecol}"
+    rec_fail[last_pred] = False
+    got = run_on_concrete_table(plan, [rec_pass, rec_fail])
+    # If plan returns a list of extracted scalars, only the passing record survives (len == 1, not 2)
+    if isinstance(got, list):
+        assert len(got) == 1, f"{plan_id}: shared-value counterexample failed to distinguish records: {got!r}"
+    elif isinstance(got, str):
+        assert got == f"shared_{ecol}", f"{plan_id}: unexpected scalar result {got!r}"
 
 
 def load_csv(path):
@@ -334,13 +374,15 @@ def build():
             assert back is not None and X.steps_key(dl.open_steps(T, back)) == X.steps_key(plain) and X._steps(pl) is not None, pid
             pathway_ok += 1
 
-        # 7. Concrete small table execution check
-        table_rows, entity_flags = build_concrete_table(pid, cols, plan)
-        concrete_expected = run_on_concrete_table(plan, table_rows, entity_flags)
+        # 7. Strict relational stream-type, concrete small table & shared-value counterexample checks (LP-F4 gate)
+        check_strict_relational(plan)
+        table_rows = build_concrete_table(pid, cols, plan)
+        concrete_expected = run_on_concrete_table(plan, table_rows)
         if isinstance(concrete_expected, list):
             assert len(concrete_expected) > 0, f"Empty list result on concrete table for {pid}"
         elif isinstance(concrete_expected, int):
             assert concrete_expected > 0, f"Zero count on concrete table for {pid}"
+        verify_shared_value_distinction(pid, cols, plan)
 
         # Track stats
         len_counts[L] += 1
@@ -372,7 +414,6 @@ def build():
             "sentences": sents,
             "plan": plan,
             "table": table_rows,
-            "entity_flags": entity_flags,
             "expected": concrete_expected,
             "harness_seed0": seed0_val,
         })

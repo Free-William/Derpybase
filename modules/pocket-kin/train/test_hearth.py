@@ -74,6 +74,45 @@ class Hearth(unittest.TestCase):
         finally:
             H.MID = "ember-pocket"
 
+    def test_lp_relational_stream_gate_and_unique_ids(self):
+        """LP-F4 & LP-F3 regression gate: no kept long plan applies a row-column op after 'each' or repeats a
+        predicate on filtered rows, and kept.csv keys every plan by a unique (batch, id)."""
+        import csv
+        lp_dir = os.path.join(H.COND, "runs", "D2", "pairing", "lp")
+        sys.path.insert(0, lp_dir)
+        try:
+            import keep as lp_keep
+            # Rejects post-each column filter (LP-GEM-124 failure shape)
+            bad_post = [
+                "1. *s1* is *care team* for each of *members*.",
+                "2. *answer* is those of *s1* for which *is frail*.",
+            ]
+            self.assertIn("LP-F4", lp_keep.stream_issue(bad_post))
+            # Rejects duplicate predicate on same row stream
+            bad_dup = [
+                "1. *s1* is those of *members* for which *is frail*.",
+                "2. *answer* is those of *s1* for which *is frail*.",
+            ]
+            self.assertIn("LP-F4", lp_keep.stream_issue(bad_dup))
+            # Accepts relational filter -> extract
+            good = [
+                "1. *s1* is those of *members* for which *is frail*.",
+                "2. *answer* is *care team* for each of *s1*.",
+            ]
+            self.assertEqual(lp_keep.stream_issue(good), "")
+            # Every kept row in kept.csv has a unique (batch, id) and zero LP-F4 reasons
+            kept_rows = list(csv.DictReader(open(os.path.join(lp_dir, "kept.csv"), encoding="utf-8-sig")))
+            keys = [(r["batch"], r["id"]) for r in kept_rows]
+            self.assertEqual(len(keys), len(set(keys)))
+            self.assertTrue(all(not r["why"].startswith("LP-F4") for r in kept_rows if r["kept"] == "yes"))
+            # Verify LP-F4 check passes on every kept plan across all batches
+            for r in lp_keep.rows():
+                if r["kept"] == "yes":
+                    self.assertEqual(r["why"], "")
+        finally:
+            if lp_dir in sys.path:
+                sys.path.remove(lp_dir)
+
 
 if __name__ == "__main__":
     unittest.main()

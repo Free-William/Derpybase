@@ -272,7 +272,9 @@ def step_examples():
     lp = os.path.join(COND, "runs", "D2", "pairing", "lp")
     kept = os.path.join(lp, "kept.csv")
     if os.path.exists(kept):
-        keep = {(r["batch"], r["pattern"]): r["split"] for r in kin.rows(kept) if r["kept"] == "yes"}
+        rows_k = kin.rows(kept)
+        use_id = bool(rows_k and "id" in rows_k[0])
+        keep = {(r["batch"], r["id"] if use_id else r["pattern"]): r["split"] for r in rows_k if r["kept"] == "yes"}
 
         def add(kind, ask, lines, s):
             got, asks, _ = unsure.understand(T, "tables", refreshed(lines), voice=None)
@@ -283,13 +285,15 @@ def step_examples():
         for b in sorted({b for b, _ in keep}):
             for line in open(os.path.join(lp, b, "steps.jsonl"), encoding="utf-8"):
                 r = json.loads(line)
-                if (b, r["pattern"]) in keep:
-                    add("long plan steps", r["ask"], r["steps"], keep[b, r["pattern"]])
+                k = (b, (r.get("id") or r["pattern"]) if use_id else r["pattern"])
+                if k in keep:
+                    add("long plan steps", r["ask"], r["steps"], keep[k])
             for line in open(os.path.join(lp, b, "nested.jsonl"), encoding="utf-8"):
                 r = json.loads(line)
-                if (b, r["pattern"]) in keep:
+                k = (b, (r.get("id") or r["pattern"]) if use_id else r["pattern"])
+                if k in keep:
                     for g in r["groups"]:
-                        add("group steps", g["ask"], g["steps"], keep[b, r["pattern"]])
+                        add("group steps", g["ask"], g["steps"], keep[k])
         # A short group ("Use the group 3 result. Take the last item.") can recur word for word in other shapes:
         # a question that is held out never also trains.
         held = {e["messages"][1]["content"] for e in out["test"]}

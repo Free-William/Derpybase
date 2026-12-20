@@ -9,10 +9,10 @@ and `scenarios.csv` with zero model calls.
 
 - `patterns.csv` — 63 distinct pattern blueprints (7 per length 4..12; max 3 variants/pattern).
 - `scenarios.csv` — 135 concrete scenario specifications.
-- `steps.jsonl` (`sha256:767cb4ce7f83cbd9`) — **LP-1**: 135 flat plans (lengths 4..12, 15 per length) in PP3 format (`kind_id`, `kind`, `pattern`, `ask`, `steps`) plus `columns`, concrete 8-row `table`, concrete `expected`, and BEAST ladder harness `plan`/`sentences`/`harness_seed0`.
-- `nested.jsonl` (`sha256:00faff642fcba510`) — **LP-2**: 105 nested plans (all lengths 6..12) split into named groups of 2–3 steps (`groups`) and mechanically joined (`joined_steps`) via `nesting.join()`.
-- `nested_groups.jsonl` (`sha256:bf29998c82109bd1`) — **LP-2 exploded**: 345 standalone 2–3 step group training records (PP3-shaped, sharing their parent `pattern` so groups never straddle train/test splits; 0 intermediate `your way` steps).
-- `asks.csv` (`sha256:dda5ed111be21fea`) — BEAST `nesting.py`-native CSV (`id,steps,source,sentences,plan,columns`) for direct ladder harness evaluation.
+- `steps.jsonl` (`sha256:439bb49aa2d0f05d`) — **LP-1**: 135 flat plans (lengths 4..12, 15 per length) in PP3 format (`kind_id`, `kind`, `pattern`, `ask`, `steps`) plus `columns`, concrete 8-row `table`, concrete `expected`, and BEAST ladder harness `plan`/`sentences`/`harness_seed0`.
+- `nested.jsonl` (`sha256:5dd6553c6eb846c5`) — **LP-2**: 105 nested plans (all lengths 6..12) split into named groups of 2–3 steps (`groups`) and mechanically joined (`joined_steps`) via `nesting.join()`.
+- `nested_groups.jsonl` (`sha256:155bc2c9d84921fc`) — **LP-2 exploded**: 345 standalone 2–3 step group training records (PP3-shaped, sharing their parent `pattern` so groups never straddle train/test splits; 0 intermediate `your way` steps).
+- `asks.csv` (`sha256:9dc4376778548204`) — BEAST `nesting.py`-native CSV (`id,steps,source,sentences,plan,columns`) for direct ladder harness evaluation.
 
 ## Coverage & Verification Summary
 
@@ -34,15 +34,13 @@ and `scenarios.csv` with zero model calls.
 
 | Final word | Plans |
 |---|---|
+| `each` | 32 |
 | `count` | 21 |
-| `count where` | 20 |
-| `count different` | 19 |
+| `last of` | 19 |
+| `count where` | 18 |
 | `your way` | 18 |
 | `first of` | 17 |
-| `last of` | 17 |
-| `each` | 8 |
 | `without repeats` | 6 |
-| `keep` | 5 |
 | `in order of` | 4 |
 
 ## Dialect Pack Distribution (LP-1)

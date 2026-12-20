@@ -330,7 +330,7 @@
     axes(g, c, x, y, lab(c.ds, s.t), lab(c.ds, s.m), tticks(s.ts), y.ticks(5));
     tops.forEach(function (band, j) {
       var up = band.map(function (b, i) { return x(s.ts[i]).toFixed(1) + ',' + y(b[1]).toFixed(1); }), dn = band.map(function (b, i) { return x(s.ts[i]).toFixed(1) + ',' + y(b[0]).toFixed(1); }).reverse();
-      mark(el('path', { d: 'M' + up.join('L') + 'L' + dn.join('L') + 'Z', fill: c.cat[j % c.cat.length], 'fill-opacity': .85, stroke: c.cat[j % c.cat.length], 'stroke-width': 1.5, 'stroke-linejoin': 'round', class: 'fade' }, g), c,
+      mark(el('path', { d: 'M' + up.join('L') + 'L' + dn.join('L') + 'Z', fill: c.cat[j % c.cat.length], 'fill-opacity': .9, class: c.mini ? 'fade' : 'fade areaband' }, g), c,
         { say: s.cats[j] + ': ' + c.fy(band[band.length - 1][1] - band[band.length - 1][0]) + ' in ' + s.ts[s.ts.length - 1], filt: [s.col, s.cats[j]], rows: [], v: band[band.length - 1][1] - band[band.length - 1][0], m: s.m, cat: s.cats[j], series: band.map(function (b, i) { return { k: s.ts[i], v: b[1] - b[0] }; }) });   /* R8-05: every period, for the numbers export */
     });
   };
@@ -438,11 +438,39 @@
     var maxN = Math.max.apply(null, colTot.map(function (t, i) { return nodes.filter(function (n) { return col[n] === i; }).length; })), H = c.H - c.T - c.B, pad = Math.min(c.mini ? 2 : 8, H * .3 / Math.max(1, maxN - 1)), k =   /* r6: a column of hundreds of nodes shrinks its gaps instead of running off the picture */ Math.min.apply(null, colTot.map(function (t, i) { var cnt = nodes.filter(function (n) { return col[n] === i; }).length; return t > 0 ? (H - pad * (Math.max(1, cnt) - 1)) / t : Infinity; }).concat([H]));
     var nw = c.mini ? 4 : 12, L = c.mini ? 4 : c.L + 30, xs = function (i) { return L + i * (c.W - L - c.Rm - (c.mini ? 4 : 90) - nw) / Math.max(1, ncol - 1); };
     var pos = {}, cy = []; nodes.sort(function (a, b) { return size[b] - size[a]; }).forEach(function (n) { var i = col[n]; cy[i] = cy[i] || c.T; pos[n] = { x: xs(i), y: cy[i], h: size[n] * k, oi: 0, oo: 0 }; cy[i] += size[n] * k + pad; });
-    links.sort(function (a, b) { return pos[a.key[1]].y - pos[b.key[1]].y; }).forEach(function (l, j) {
+    function subCubic(x0, y0, x1, y1, x2, y2, x3, y3, t0, t1) {
+      function sp(ax, ay, bx, by, cx, cy, dx, dy, t) {
+        var abx = ax + (bx - ax) * t, aby = ay + (by - ay) * t, bcx = bx + (cx - bx) * t, bcy = by + (cy - by) * t, cdx = cx + (dx - cx) * t, cdy = cy + (dy - cy) * t;
+        var abcx = abx + (bcx - abx) * t, abcy = aby + (bcy - aby) * t, bcdx = bcx + (cdx - bcx) * t, bcdy = bcy + (cdy - bcy) * t;
+        var px = abcx + (bcdx - abcx) * t, py = abcy + (bcdy - abcy) * t;
+        return [[ax, ay, abx, aby, abcx, abcy, px, py], [px, py, bcdx, bcdy, cdx, cdy, dx, dy]];
+      }
+      var r = sp(x0, y0, x1, y1, x2, y2, x3, y3, t0)[1];
+      var s = sp(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], (t1 - t0) / (1 - t0))[0];
+      return 'M' + s[0].toFixed(1) + ',' + s[1].toFixed(1) + 'C' + s[2].toFixed(1) + ',' + s[3].toFixed(1) + ' ' + s[4].toFixed(1) + ',' + s[5].toFixed(1) + ' ' + s[6].toFixed(1) + ',' + s[7].toFixed(1);
+    }
+    var drawn = links.sort(function (a, b) { return pos[a.key[1]].y - pos[b.key[1]].y; }).map(function (l, j) {
       var a = pos[l.key[0]], b = pos[l.key[1]], w = l.v * k, y0 = a.y + a.oo + w / 2, y1 = b.y + b.oi + w / 2; a.oo += w; b.oi += w;
-      var x0 = a.x + nw, x1 = b.x, mx = (x0 + x1) / 2;
-      mark(el('path', { d: 'M' + x0 + ',' + y0 + 'C' + mx + ',' + y0 + ' ' + mx + ',' + y1 + ' ' + x1 + ',' + y1, fill: 'none', stroke: c.cat[nodes.indexOf(l.key[0]) % c.cat.length], 'stroke-opacity': .45, 'stroke-width': Math.max(1, w), class: 'flowband' }, g), c,
-        { say: l.key[0] + ' → ' + l.key[1] + ': ' + c.fy(l.v) + ' ' + (c.fx(e.y).unit || ''), filt: [e.from, l.key[0]], rows: l.rows, v: l.v, m: e.y });
+      var x0 = a.x + nw, x1 = b.x, mx = (x0 + x1) / 2, sw = Math.max(1, w);
+      return { l: l, j: j, x0: x0, x1: x1, mx: mx, y0: y0, y1: y1, sw: sw, d: 'M' + x0 + ',' + y0 + 'C' + mx + ',' + y0 + ' ' + mx + ',' + y1 + ' ' + x1 + ',' + y1 };
+    });
+    /* paint widest ribbons first and thinnest last so a wider ribbon's casing never buries a thin flow */
+    drawn.sort(function (a, b) { return (b.sw - a.sw) || (a.j - b.j); });
+    drawn.forEach(function (r, idx) {
+      if (!c.mini) {
+        var t0 = 0, t1 = 1;
+        for (var q = 0; q < idx; q++) {
+          var prev = drawn[q];
+          if (prev.sw < 4 && (r.y0 - prev.y0) * (r.y1 - prev.y1) >= 0) {
+            if (prev.l.key[0] === r.l.key[0] && Math.abs(r.y0 - prev.y0) < (r.sw + prev.sw) / 2 + 2.5) t0 = 0.06;
+            if (prev.l.key[1] === r.l.key[1] && Math.abs(r.y1 - prev.y1) < (r.sw + prev.sw) / 2 + 2.5) t1 = 0.94;
+          }
+        }
+        var cd = (t0 > 0 || t1 < 1) ? subCubic(r.x0, r.y0, r.mx, r.y0, r.mx, r.y1, r.x1, r.y1, t0, t1) : r.d;
+        el('path', { d: cd, fill: 'none', 'stroke-width': r.sw + 4.2, class: 'flowcase' }, g);
+      }
+      mark(el('path', { d: r.d, fill: 'none', stroke: c.cat[nodes.indexOf(r.l.key[0]) % c.cat.length], 'stroke-opacity': .45, 'stroke-width': r.sw, class: 'flowband' }, g), c,
+        { say: r.l.key[0] + ' → ' + r.l.key[1] + ': ' + c.fy(r.l.v) + ' ' + (c.fx(e.y).unit || ''), filt: [e.from, r.l.key[0]], rows: r.l.rows, v: r.l.v, m: e.y });
     });
     var cl = [];
     nodes.forEach(function (n) {

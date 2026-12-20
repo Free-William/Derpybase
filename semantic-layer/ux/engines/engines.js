@@ -527,12 +527,13 @@
     '    float impWave=impAmp>0.005 ? exp(-pow(dImp/.055,2.))*impAmp*(u_arcade==1?.82:.52) : 0.;\n' +
     '    float sig=max(bead, impWave);\n' +
     '    float spread=max(2.5, (bloom*(isFlow>0.5?9.:14.)+energy*8.+symp*5.+sig*6.)*pulse);\n' +
-    '    float glow=exp(-edge/spread)*(bloom*(isFlow>0.5?.20:.44)+energy*.30+symp*.22+press*.18+sig*.32)*pulse;\n' +
-    '    float core=smoothstep(hw+1.0, max(0.,hw-1.0), dist);\n' +
+    '    float caseMask=isFlow>0.5 ? smoothstep(hw+2.1, hw+3.5, dist) : 1.;\n' +
+    '    float glow=exp(-edge/spread)*(bloom*(isFlow>0.5?.20:.44)+energy*.30+symp*.22+press*.18+sig*.32)*pulse*caseMask;\n' +
+    '    float core=isFlow>0.5 ? smoothstep(hw+.2, max(0.,hw-1.2), dist) : smoothstep(hw+1.0, max(0.,hw-1.0), dist);\n' +
     '    float phase=fract(u-t*tspd);\n' +
     '    float wave=tspd>0. ? exp(-pow(min(phase,1.-phase)/tlen,2.)) : 0.;\n' +
     '    float edgeRim=isFlow>0.5 ? exp(-abs(dist-hw*.88)/1.8)*(bevel*.36+energy*.24+symp*.18+press*.22) : 0.;\n' +
-    '    float sheen=core*(bevel*(isFlow>0.5?.12:.2) + glass*.18 + wave*(u_arcade==1?(isFlow>0.5?.48:.5):(isFlow>0.5?.26:.34)) + energy*.22 + wake*.12 + symp*.16 + press*.20 + sig*.65) + edgeRim;\n' +
+    '    float sheen=core*(bevel*(isFlow>0.5?.12:.2) + glass*.18 + wave*(u_arcade==1?(isFlow>0.5?.48:.5):(isFlow>0.5?.26:.34)) + energy*.22 + wake*.12 + symp*.16 + press*.20 + sig*.65 + edgeRim);\n' +
     '    float a=clamp(glow+sheen,0.,isFlow>0.5?(.52+sig*.26):(.78+sig*.16));\n' +
     /* Light lifts a line toward white on Arcade's night card, toward deeper ink on Desk's light one: never toward the card (the contrast test) */
     '    vec3 lc=mix(u_col, u_arcade==1 ? vec3(1.) : u_col*.62, clamp(wave*.35+bevel*.1+sig*.45,0.,.65));\n' +
@@ -634,6 +635,14 @@
     '    outC=gc*a; outA=clamp(a,0.,.65);\n' +
     '  } else if(u_kind==7){\n' +   /* knockout: a bubble drawn on top of another clears the light beneath its own disc */
     '    float a=1.-smoothstep(-.8,.8,length(v_px-u_geo.xy)-u_geo.z);\n' +
+    '    outC=vec3(a); outA=a;\n' +
+    '  } else if(u_kind==8){\n' +   /* knockout: an upper flow ribbon clears lower ribbons light across its core + casing */
+    '    vec2 ba=u_geo.zw-u_geo.xy; float len=max(1e-4,length(ba)); vec2 dir=ba/len; vec2 pa=v_px-u_geo.xy;\n' +
+    '    float proj=dot(pa,dir); if(proj<-1.5 || proj>len+1.5) discard;\n' +
+    '    float dist=abs(pa.x*dir.y-pa.y*dir.x);\n' +
+    '    float hw=u_extra.x*.5;\n' +
+    '    float a=1.-smoothstep(hw-.6, hw+.6, dist);\n' +
+    '    if(a<0.004) discard;\n' +
     '    outC=vec3(a); outA=a;\n' +
     '  }\n' +
     '  if(outA<0.004) discard;\n' +
@@ -1266,6 +1275,23 @@
             var abx = Math.min(ax1, ax2) - 4, aby = Math.min(ay1, ay2) - pad;
             gl.uniform4f(FX.u.u_box, abx, aby, Math.abs(ax2 - ax1) + 8, Math.max(10, ab - aby + 4));
           }
+          if (it.kind === 1 && it.mark === 'flow' && (i === 0 || st.items[i - 1].el !== it.el)) {
+            /* An upper flow ribbon clears lower ribbons' light beneath its core + casing before lighting itself so crossings stay >=3:1. */
+            var casePad = fxPolicy('marks_flow_case', 4.2);
+            gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA);
+            gl.uniform1i(FX.u.u_kind, 8);
+            for (var fi = i; fi < st.items.length && st.items[fi].el === it.el; fi++) {
+              var fit = st.items[fi];
+              var fx1 = mx(fit.geo[0]), fy1 = my(fit.geo[1]), fx2 = mx(fit.geo[2]), fy2 = my(fit.geo[3]);
+              var fcw = (fit.extra[0] + casePad) * M.sc, fpad = fcw + 4 * M.dpr;
+              gl.uniform4f(FX.u.u_box, Math.min(fx1, fx2) - fpad, Math.min(fy1, fy2) - fpad, Math.abs(fx2 - fx1) + fpad * 2, Math.abs(fy2 - fy1) + fpad * 2);
+              gl.uniform4f(FX.u.u_geo, fx1, fy1, fx2, fy2);
+              gl.uniform4f(FX.u.u_extra, fcw, 0, 0, 0);
+              gl.drawArrays(gl.TRIANGLES, 0, 6);
+            }
+            gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+            gl.uniform4f(FX.u.u_box, bx, by, Math.abs(x2 - x1) + (sw + pad) * 2, Math.abs(y2 - y1) + (sw + pad) * 2);
+          }
           if (it.kind === 2) {
             /* A bubble the SVG draws on top of another must not sit under that one's light (the contrast test found
                small dots washed out inside big bubbles): clear the light under its own disc, then light it. */
@@ -1369,6 +1395,18 @@
           c2.beginPath(); if (c2.roundRect) c2.roundRect(rx, ry, rw, rh, Math.min(rh / 2, 4 * M.dpr)); else c2.rect(rx, ry, rw, rh); c2.fill();
         });
         c2.shadowBlur = 0;
+        var seamCut = fxPolicy('marks_seam_cut', 2.6);
+        if (seamCut > 0) {
+          c2.beginPath();
+          for (i = 0; i < st.items.length; i++) {
+            var ait = st.items[i];
+            if (ait.kind !== 3) continue;
+            c2.moveTo(mx(ait.geo[0]), my(ait.geo[1]));
+            c2.lineTo(mx(ait.geo[2]), my(ait.geo[3]));
+          }
+          c2.lineWidth = seamCut * M.dpr; c2.lineCap = 'round'; c2.lineJoin = 'round';
+          c2.stroke();
+        }
         c2.globalCompositeOperation = 'source-over';
         st.frames++;
         st.lastGuideAlpha = guideAlphaOut;

@@ -18,6 +18,27 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   await p.goto('file://' + path.resolve(PAGE) + '#build'); await p.waitForFunction(() => window.DViz && typeof renderBuild === 'function');
   const set = (o) => p.evaluate(o => { Object.assign(state, o); state.vz = Object.assign({calc: '', ref: [], target: '', layout: 'color', topN: 0, sort: '', scale: 'shared'}, o.vz || {}); renderBuild(); return {viz: state.viz, refused: (document.querySelector('#vizbox .vrefuse') || {}).textContent || '', svg: !!document.querySelector('#vizbox svg.dv-svg, #vizbox .cyhost, #vizbox .dv-kpis, #vizbox svg, #vizbox table[role="grid"]')}; }, o);
 
+  // Exercise both write paths with an aggregate beside a single editable member.
+  const edits = await p.evaluate(() => {
+    const F = DViz.fromTall(['A', 'A', 'B'].map((value, entity) => ({entity, attr: 's', value})),
+      {dims: ['s'], measure: {id: 'v'}});
+    const r = DViz.render(F, {mark: 'bar', x: 's', y: ['v']}, {});
+    const host = document.body.appendChild(document.createElement('div')), events = [];
+    host.innerHTML = r.html;
+    DViz.editable(host, r, {step: 1, max: 10, onLive: e => events.push('live ' + e.kv.s),
+      onCommit: e => events.push('commit ' + e.kv.s)});
+    for (const t of host.querySelectorAll('[data-dv]')) {
+      t.classList.add('dv-focus');
+      t.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowUp', shiftKey: true, bubbles: true}));
+      t.classList.remove('dv-focus');
+      for (const [type, y] of [['pointerdown', 50], ['pointermove', 230], ['pointerup', 230]])
+        t.dispatchEvent(new PointerEvent(type, {clientY: y, bubbles: true, pointerId: 3}));
+    }
+    host.remove();
+    return events;
+  });
+  check('keyboard and drag both skip aggregate A and edit only B', edits.join() === 'live B,commit B,live B,commit B', edits);
+
   // 1. every view, on several questions: it draws, or the picker greys it with a reason; nothing throws
   const QS = [
     {rows: ['payer', 'month'], vals: ['paid', 'mm_any', 'pmpm'], filters: []},
@@ -291,7 +312,13 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
     });
     const res = {};
     for (const t of ['build', 'map', 'dash', 'flows', 'hybrids', 'studio', 'bar', 'trip', 'flow']) {
-      await q.evaluate(t => { switchTab(t); openDrawer(true); }, t); await q.waitForTimeout(500); res[t] = await look();
+      // measure the settled page: wait for the drawer's slide-in (and any other finite animation) to end. On a busy
+      // box the 180 ms slide-in sat at 0 ms for 2.5 s, and its 30 px start offset read as a sideways scroll (BEAST, 12-15)
+      await q.evaluate(t => { switchTab(t); openDrawer(true); }, t); await q.waitForTimeout(500);
+      await q.evaluate(() => Promise.race([Promise.all(document.getAnimations()
+        .filter(a => { const tm = a.effect && a.effect.getComputedTiming(); return tm && isFinite(tm.endTime); })
+        .map(a => a.finished.catch(() => null))), new Promise(r => setTimeout(r, 8000))]));
+      res[t] = await look();
       check(`drawer open at 1280: the ${t} tab keeps 560 px or more beside the field page, with no sideways page scroll`, res[t].center >= 560 && res[t].right >= 380 && !res[t].hscroll, res[t]);
     }
     check('drawer open at 1280: the five Power BI · Tableau step cards are 200 px or wider, or stacked', res.trip.steps === true, res.trip);
@@ -299,6 +326,14 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
     await q.evaluate(() => openDrawer(false)); await q.waitForTimeout(100);
     const shut = await look(); await q.evaluate(() => switchTab('trip')); await q.waitForTimeout(100); const shutTrip = await look();
     check('drawer closed: the wide tabs get the whole width and the steps sit in one row', shutTrip.center === 1280 && shutTrip.steps === true && shutTrip.stepW.length === 5 && shutTrip.stepW.every(w => w >= 160), shutTrip);
+    // No tab traps its content: a view taller than the screen either scrolls itself or lets the pane scroll. The
+    // journeys view clipped with overflow:hidden, so on a desktop screen most of it was out of reach (Will, 12-16).
+    for (const t of ['build', 'map', 'dash', 'flows', 'hybrids', 'studio', 'bar', 'trip', 'flow']) {
+      await q.evaluate(t => switchTab(t), t); await q.waitForTimeout(300);
+      const cut = await q.evaluate(() => [...document.querySelectorAll('.view.on, .view.on > *')].filter(e => e.scrollHeight > e.clientHeight + 2 &&
+        /^(hidden|clip)$/.test(getComputedStyle(e).overflowY)).map(e => ({id: e.id || e.className, scrollH: e.scrollHeight, clientH: e.clientHeight})));
+      check(`closed drawer at 1280x800: nothing in the ${t} tab is cut off below the fold without a way to scroll to it`, cut.length === 0, cut);
+    }
     await q.setViewportSize({width: 1100, height: 760}); await q.evaluate(() => { switchTab('build'); openDrawer(true); }); await q.waitForTimeout(500);
     const narrow = await look();
     check('drawer open at 1100: the drawer floats over the page instead of shrinking it under 560 px', narrow.center >= 560 && narrow.right >= 380 && !narrow.hscroll, narrow);

@@ -19,6 +19,14 @@
   derpy add postgres|everything           add an option later, without running the installer again
   derpy start | stop         run Derpy Home in the background (for AI agents and shortcuts) and print its address
   derpy connect [--join]     link this computer with your others through a folder they share (Google Drive...)
+  derpy front [--name N]     make this a front PC: join the link a bigger computer made, wake no helpers here,
+                             and hand heavy work to the others (rows: profiles.csv)
+  derpy ask BOX TEXT         hand work to a linked computer (derpy ask beast -- rebuild my Studio); its helpers wake
+  derpy share on --for BOX|ADDRESS   let one front PC on your home network use this computer's Home (off by
+                             default; firewall rule for that one address, Private networks only; rows: share-rows.csv)
+  derpy share off            close it: stop listening, remove the firewall rule, retire the pairing code
+  derpy share                what the LAN view opens right now, in plain words
+  derpy view BOX             on the front PC: open BOX's Home through its LAN view
   derpy connected            which computers are linked, and the digest to compare between them
   derpy disconnect           stop keeping this computer in step (the link and its history stay)
   derpy agents [APP]         which agent app to use (codex, antigravity, claude, chatgpt): folder and safe mode
@@ -38,6 +46,7 @@
   derpy ai                   which AI can plan your Studio dashboards: local models found running, and the rest
   derpy doctor               check the install, one line per check
   derpy update               fetch the newest DERPYBase; your workspace and database are kept
+  derpy update --auto on|off let it update itself from GitHub every six hours (asked at install; default off)
   derpy uninstall [--everything]          remove DERPYBase (your workspace stays unless --everything)
 
 Everything runs as a visible pipeline: each step says what it read, what it wrote and its check.
@@ -64,6 +73,8 @@ import urllib.parse
 import urllib.request
 import webbrowser
 from pathlib import Path
+
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)   # Windows opens a console per child otherwise, over whoever is at the PC
 
 VERSION = "0.1.0"
 HERE = Path(__file__).resolve().parent
@@ -497,7 +508,7 @@ DOSSIER_CLI = REPO / "modules" / "dossier" / "dossier.py"
 
 def dossier(*args, check=True):
     """Run the dossier module on your own folder. Returns (ok, its output)."""
-    r = subprocess.run([sys.executable, str(DOSSIER_CLI), *args, "--dir", str(DOSSIER)], capture_output=True,
+    r = subprocess.run([sys.executable, str(DOSSIER_CLI), *args, "--dir", str(DOSSIER)], capture_output=True, creationflags=NO_WINDOW,
                        text=True, encoding="utf-8", env=py_env())
     text = (r.stdout + r.stderr).strip()
     saved = r.returncode == 0 or r.returncode == 1 and "\npage: " in "\n" + r.stdout   # 1: saved, part of it held
@@ -796,13 +807,22 @@ def ai_rows():
         return sorted(csv.DictReader(f), key=lambda r: int(r["order"] or 99))
 
 
-def ai_chatty(model_id):
-    """False for embedding and other models that can't write a plan (Studio's byom/not_chat.csv)."""
+def ai_not_chat():
+    """Lowercase name patterns for models that can't write a plan (Studio's byom/not_chat.csv)."""
     path = AI_ROWS.parent / "not_chat.csv"
     if not path.is_file():
-        return True
+        return ()
     with path.open(newline="", encoding="utf-8") as f:
-        return not any(r["pattern"].lower() in str(model_id).lower() for r in csv.DictReader(f))
+        return tuple(r["pattern"].lower() for r in csv.DictReader(f) if r.get("pattern"))
+
+
+def ai_chatty(model_id, patterns=None):
+    """False for embedding and other models that can't write a plan (Studio's byom/not_chat.csv)."""
+    if not model_id:
+        return False
+    pats = ai_not_chat() if patterns is None else patterns
+    low = str(model_id).lower()
+    return not any(p in low for p in pats)
 
 
 def ai_probe(row, timeout=1.0):
@@ -812,9 +832,12 @@ def ai_probe(row, timeout=1.0):
     if not url or host not in ("localhost", "127.0.0.1", "::1"):
         return None
     try:
-        with urllib.request.urlopen(url + "/models", timeout=timeout) as r:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(url + "/models", timeout=timeout) as r:
             data = json.loads(r.read().decode("utf-8") or "{}")
-        return [m.get("id", "?") for m in data.get("data", []) if ai_chatty(m.get("id", ""))]
+        pats = ai_not_chat()
+        items = data.get("data", []) if isinstance(data, dict) else []
+        return [m["id"] for m in items if isinstance(m, dict) and m.get("id") and ai_chatty(m["id"], pats)]
     except (OSError, ValueError):
         return None
 
@@ -833,11 +856,14 @@ def ai_report():
     say("On this computer:")
     for r, models in ai_local():
         if models is not None:
-            ok("%-38s running at %s%s" % (r["name"], r["base_url"], (": " + ", ".join(models[:6])) if models else ""))
             if r["kind"] == "local" and not models:
-                note("    → it has no chat model yet (embedding models can't plan): ollama pull %s" % (r["model"] or "a chat model"))
-            elif r["model"] and models and r["model"] not in models:
-                note("    → %s isn't installed; Studio will use the closest one it has: pick it in Studio's Model box" % r["model"])
+                say("  {y}○{x} %-38s running at %s (no chat models yet)" % (r["name"], r["base_url"]))
+                hint = ("ollama pull %s" % (r["model"] or "a chat model")) if r["id"] == "ollama" else ("load a chat model in %s" % r["name"].split(" (")[0])
+                note("    → it has no chat model yet (embedding models can't plan): " + hint)
+            else:
+                ok("%-38s running at %s%s" % (r["name"], r["base_url"], (": " + ", ".join(models[:6])) if models else ""))
+                if r["model"] and models and r["model"] not in models:
+                    note("    → %s isn't installed; Studio will use the closest one it has: pick it in Studio's Model box" % r["model"])
         else:
             say("  {y}○{x} %-38s not running%s" % (r["name"], (" (" + r["get_it"] + ")") if r["get_it"] else ""))
             if r["kind"] == "builtin" and r.get("origin_note"):
@@ -877,15 +903,39 @@ def doctor_checks(probe_ai=True):
     add("Pieces", bool(tools()), ", ".join(t["key"] for t in tools()))
     if not probe_ai:
         return checks
-    found = [r["name"].split(" (")[0] for r, m in ai_local() if m is not None]
-    add("Local AI", bool(found), ("running: " + ", ".join(found)) if found else "none running (optional: Studio uses its built-in rules)",
-        "derpy ai shows the choices")
+    local = ai_local()
+    ready = [r["name"].split(" (")[0] for r, m in local if m]
+    empty = [r["name"].split(" (")[0] for r, m in local if m == []]
+    detail = ("running: " + ", ".join(ready)) if ready else (("running without a chat model: " + ", ".join(empty)) if empty else "none running (optional: Studio uses its built-in rules)")
+    add("Local AI", bool(ready), detail, "derpy ai shows the choices")
     return checks
 
 
 # --------------------------------------------------------------------------------------------- Home server
 
 HOME_PAGE = HERE / "home" / "index.html"
+DOOR_STATE = HOME / "door"          # the little door's host folder: keys, switches, ledgers; never mounted into a sandbox
+
+
+def door_mod():
+    sys.path.insert(0, str(REPO / "modules" / "door"))
+    import door
+    return door
+
+
+def door_state():
+    """What the door's Work / Watch / Play page reads: the offer, recent events (paths only from this PC's own
+    receipts, for its owner) and the passes. Reading grants nothing."""
+    door = door_mod()
+    d = door.Door(DOOR_STATE)
+    if not (DOOR_STATE / "install.csv").exists():
+        return {"installed": False, "offer": None, "events": [], "passes": [], "items": {}}
+    items = {}
+    for r in d._csv("receipts.csv"):
+        if r["kind"] == "do":
+            items["%s:%s" % (r["pass"], r["n"])] = [r["src"], r["dst"], r["verb"]]
+    return {"installed": True, "offer": d.offer(), "events": d.events()[-300:], "passes": d._csv("passes.csv"),
+            "items": items}
 STOPPED_PAGE = """<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Derpy Home</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f5f2;
 color:#1c1c21;font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}div{max-width:440px;text-align:center;
@@ -992,6 +1042,9 @@ class Home(http.server.BaseHTTPRequestHandler):
                               {"Content-Security-Policy": "sandbox allow-scripts allow-forms allow-modals allow-downloads; "
                                                           "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
                                                           "img-src data:; form-action 'none'"})
+        if u.path in ("/door", "/door/"):
+            page = door_mod().build_page(None, None, live=True).replace("__DERPY_TOKEN__", self.token)
+            return self._send(200, page, "text/html; charset=utf-8", cookie)
         if u.path.startswith("/work/"):
             return self._file(WORK, u.path[len("/work/"):])
         if u.path == "/api/status":
@@ -1013,9 +1066,13 @@ class Home(http.server.BaseHTTPRequestHandler):
             return self._send(421, {"error": "wrong host"})
         u = urllib.parse.urlsplit(self.path)
         # POSTs need the header too: a cookie alone could ride along on a cross-site form.
-        if not secrets.compare_digest(self.headers.get("X-Derpy-Token", ""), self.token):
-            return self._send(401, {"error": "missing token"})
         n = int(self.headers.get("Content-Length") or 0)
+        if not secrets.compare_digest(self.headers.get("X-Derpy-Token", ""), self.token):
+            # Read a small refused body before answering: on Windows, closing a socket with unread bytes sends a
+            # reset, and the caller sees ConnectionAbortedError instead of the 401 (seen in CI on 2026-12-16).
+            if 0 < n <= 64 * 1024:
+                self.rfile.read(n)
+            return self._send(401, {"error": "missing token"})
         if n > 512 * 1024 * 1024:
             return self._send(413, {"error": "files over 512 MB go through the command line: derpy bring-in FILE"})
         raw = self.rfile.read(n) if n else b""
@@ -1171,6 +1228,14 @@ def post(path, raw, headers):
             steps.append(("turn on its timer", [sys.executable, str(HERE / "derpy.py"), "agents", "--wake", "on",
                                                 row["app"]], str(HOME)))
         return Job("Add %s" % row["app"], steps).run(lambda: {"app": row["app"]}).view()
+    if path == "/api/door":
+        return door_state()
+    if path == "/api/door/stop":
+        # The owner's Stop, from Home: Home runs as the owner, outside every agent's sandbox.
+        if not (DOOR_STATE / "install.csv").exists():
+            raise ValueError("the little door isn't installed on this PC")
+        door_mod().Door(DOOR_STATE).stop(bool(body.get("on")), by="owner-home")
+        return door_state()
     if path == "/api/reveal":
         rel = body.get("rel") or ""
         p = (WORK / rel).resolve()
@@ -1197,6 +1262,65 @@ def _home_running(port, token):
             return r.status == 200
     except Exception:
         return False
+
+
+def share_mod():
+    sys.path.insert(0, str(HERE))
+    import share
+    return share
+
+
+class ShareHome(Home):
+    """Home for the one front PC the LAN view was switched on for: its own pairing code and host name, the front
+    PC's address only, and never the paths share-rows.csv denies. Everything else is Home, unchanged."""
+    allowed = ""
+    bind = ""
+
+    def _host_ok(self):
+        return (self.headers.get("Host") or "").lower() == "%s:%d" % (self.bind, self.port)
+
+    def _gate(self):
+        if self.client_address[0] != self.allowed:
+            self._send(403, {"error": "this computer's LAN view is only for one other computer"})
+            return False
+        if share_mod().is_denied(urllib.parse.urlsplit(self.path).path):
+            self._send(403, {"error": "that is only for the person at this computer"})
+            return False
+        return True
+
+    def do_GET(self):
+        if self._gate():
+            Home.do_GET(self)
+
+    def do_POST(self):
+        if self._gate():
+            Home.do_POST(self)
+
+
+def start_share(cfg, server_cls):
+    """Start the LAN view beside Home when `derpy share on` switched it on; returns its address or ''."""
+    sh = cfg.get("share")
+    if not sh:
+        return ""
+    ShareHome.token, ShareHome.port, ShareHome.bind, ShareHome.allowed = sh["token"], sh["port"], sh["bind"], sh["for"]
+    try:
+        lan = server_cls((sh["bind"], sh["port"]), ShareHome)
+    except OSError as e:
+        note("the LAN view couldn't start on %s:%d (%s): Home still runs here" % (sh["bind"], sh["port"], e))
+        return ""
+    threading.Thread(target=lan.serve_forever, daemon=True).start()
+    return "%s:%d for %s" % (sh["bind"], sh["port"], sh["for"])
+
+
+def restart_home_if_running():
+    cfg = load_config()
+    if cfg.get("home_pid") and cfg.get("home_token") and _home_running(
+            int(cfg.get("home_live_port") or cfg.get("home_port") or 8765), cfg["home_token"]):
+        stop_background()
+        time.sleep(1)
+        start_background()
+        return True
+    return False
 
 
 def serve(port=8765, open_browser=True):
@@ -1226,11 +1350,13 @@ def serve(port=8765, open_browser=True):
         allow_reuse_address = True
 
     httpd = Server(("127.0.0.1", port), Home)
+    lan = start_share(cfg, Server)
     url = "http://127.0.0.1:%d/?t=%s" % (port, Home.token)
     say(TIGER)
     say("  {b}Derpy Home{x} is open at {o}%s{x}" % url)
     say("  {y}Leave this window open:{x} it is what runs Derpy Home. Close it (or press Ctrl+C) when you're done.")
-    note("Only this computer can reach it. Next time: type derpy, or double-click DERPYBase.")
+    note("Only this computer can reach it%s. Next time: type derpy, or double-click DERPYBase." %
+         (" (and %s, through the LAN view: derpy share off closes it)" % lan if lan else ""))
     if open_browser and not open_url(url):
         note("(couldn't open a browser by itself: copy the address above)")
     try:
@@ -1470,7 +1596,7 @@ def stop_background():
         return 0
     try:
         if os.name == "nt":
-            subprocess.run(["taskkill", "/PID", str(pid), "/F"], capture_output=True)
+            subprocess.run(["taskkill", "/PID", str(pid), "/F"], capture_output=True, creationflags=NO_WINDOW)
         else:
             import signal
             os.kill(int(pid), signal.SIGTERM)
@@ -1493,9 +1619,10 @@ def write_agent_files(quiet=False):
     WORK.mkdir(parents=True, exist_ok=True)
     for name, text in link.agent_files(load_config(), WORK, REPO, HOME).items():
         (WORK / name).write_text(text, "utf-8")
-    # derpy publish for a container with no derpy in it (Codex in Docker sees it as /work/.derpy/publish.sh)
+    # derpy publish & mirror bridge for sandboxes with no derpy CLI (seen as /work/.derpy/ in Docker)
     (WORK / ".derpy").mkdir(exist_ok=True)
     (WORK / ".derpy" / "publish.sh").write_text((HERE / "publish.sh").read_text("utf-8"), "utf-8", newline="\n")
+    link.stage_mirror_bridge(WORK)
     if not quiet:
         ok("wrote AGENTS.md, CLAUDE.md and GEMINI.md in %s: any agent you open there reads them" % WORK)
 
@@ -1541,21 +1668,33 @@ def agents_setup(install=None, schedule_it=None):
     found = [r["app"] for r in link.runners() if link.find_runner(r)]
     off = set(cfg.get("wake_off") or [])
     live = {r["app"] for r in link.runners()}                # a retired runner (its maker stopped it) drops out
-    cfg["wake_apps"] = sorted(((set(cfg.get("wake_apps") or []) | set(found)) - off) & live)
+    # The installer asks once whether the timer may wake agents (default no) and writes wake_by_timer. A copy
+    # installed before that question has no key and keeps waking as it did.
+    may_wake = cfg.get("wake_by_timer") is not False
+    cfg["wake_apps"] = sorted(((set(cfg.get("wake_apps") or []) | set(found)) - off) & live) if may_wake else []
     save_config(cfg)
     on = [a for a in cfg["wake_apps"] if a in found]
     if on:
         ok("the five-minute check wakes %s when there's news for them (derpy agents --wake off stops one)"
            % ", ".join(on))
+    elif not may_wake:
+        note("the timer wakes no agent: you said no at install (derpy agents --wake on switches it on)")
     else:
         note("no agent command line here yet, so nothing wakes by timer")
-    schedule_it = not (os.environ.get("DERPY_NO_SCHEDULE") or _no_installs()) if schedule_it is None else schedule_it
-    if schedule_it and not cfg.get("tick_scheduled"):
+    # Nothing for the check to do (no updates, no waking, no linked computers): no timer at all.
+    idle = cfg.get("auto_update") is False and not may_wake and not cfg.get("link_path")
+    if schedule_it is None:
+        schedule_it = not (os.environ.get("DERPY_NO_SCHEDULE") or _no_installs() or idle)
+    want = " ".join(link._task_command(HOME))         # a task that runs another copy is rewritten, so a stale one heals
+    if schedule_it and (not cfg.get("tick_scheduled") or cfg.get("tick_command") != want):
         try:
             link.schedule(HOME)
-            cfg["tick_scheduled"] = True
+            cfg["tick_scheduled"], cfg["tick_command"] = True, want
             save_config(cfg)
-            ok("a check runs every five minutes: it keeps DERPYBase up to date and wakes the agents")
+            does = [w for w, yes in (("keeps DERPYBase up to date", cfg.get("auto_update") is not False),
+                                     ("wakes the agents you allowed", bool(on)),
+                                     ("links your computers", bool(cfg.get("link_path")))) if yes]
+            ok("a check runs every five minutes: it %s" % (" and ".join(does) or "has nothing to do yet"))
         except (RuntimeError, OSError) as e:
             note("couldn't schedule the five-minute check (%s)" % e)
     say("  each agent names itself on the link with exactly:")
@@ -1565,6 +1704,43 @@ def agents_setup(install=None, schedule_it=None):
     if waiting:
         note("one thing left for a person: sign in to %s, once each. Derpy Home has a button for each."
              % ", ".join(waiting))
+    return 0
+
+
+def ensure_timer(cfg):
+    """After a person turns updates or waking on (or both off), keep the five-minute check in step: schedule it
+    when there's something for it to do, take it away when there's nothing."""
+    sys.path.insert(0, str(HERE))
+    import connect as link
+    busy = cfg.get("auto_update") is not False or cfg.get("wake_by_timer") is not False or cfg.get("link_path")
+    if os.environ.get("DERPY_NO_SCHEDULE") or _no_installs():
+        save_config(cfg)                                 # tests, CI and DERPY_NO_SCHEDULE never touch the host's timer
+        return
+    try:
+        if busy and not cfg.get("tick_scheduled"):
+            link.schedule(HOME)
+            cfg["tick_scheduled"], cfg["tick_command"] = True, " ".join(link._task_command(HOME))
+            ok("a check now runs every five minutes")
+        elif not busy and cfg.get("tick_scheduled"):
+            link.unschedule()
+            cfg["tick_scheduled"] = False
+            ok("the five-minute check is gone: nothing runs on its own")
+    except (RuntimeError, OSError) as e:
+        note("couldn't change the five-minute check (%s)" % e)
+    save_config(cfg)
+
+
+def auto_update_cli(argv):
+    """derpy update --auto on|off: the person's answer to the install question, changed later."""
+    what = argv[0] if argv else "status"
+    cfg = load_config()
+    if what in ("on", "off"):
+        if under_an_agent():
+            raise SystemExit("updating by itself is a person's yes: run derpy update --auto %s in your own terminal" % what)
+        cfg["auto_update"] = what == "on"
+        save_config(cfg)
+        ensure_timer(cfg)
+    say("  updates by itself: %s" % ("on" if cfg.get("auto_update") is not False else "off"))
     return 0
 
 
@@ -1746,6 +1922,62 @@ def publish_cli(argv):
     return 0
 
 
+def mirror_cli(argv):
+    """derpy mirror [list|clone DEST [--branch master]|fetch REF [--clone DIR] [--remote mirror]|sync]: read-only workspace git mirror."""
+    sys.path.insert(0, str(HERE))
+    import connect as link
+    sub = argv.pop(0) if argv else "list"
+    if sub == "list":
+        refs = link.mirror_list(WORK)
+        if not refs:
+            note("no mirrored refs yet at %s (host tick keeps it fresh from installer/mirror-refs.csv)" % link.mirror_path(WORK))
+            return 0
+        for branch, sha, ctime in refs:
+            stamp = time.strftime("%Y-%m-%d", time.gmtime(ctime))
+            say("  {o}%-42s{x} {d}%s  %s{x}" % (branch, sha[:10], stamp))
+        return 0
+    if sub == "clone":
+        opts, dest = {"--branch": None, "--remote": "origin"}, ""
+        while argv:
+            w = argv.pop(0)
+            if w in opts and argv:
+                opts[w] = argv.pop(0)
+            else:
+                dest = w
+        if not dest:
+            raise SystemExit("derpy mirror clone DEST [--branch master] [--remote origin]")
+        try:
+            res = link.mirror_clone(WORK, Path(dest), branch=opts["--branch"], remote=opts["--remote"])
+        except (ValueError, RuntimeError) as e:
+            raise SystemExit(str(e))
+        ok("cloned %s (%s) into %s via %s" % (res["branch"], res["sha"][:10], res["dst"], res["via"]))
+        return 0
+    if sub == "fetch":
+        opts, ref = {"--clone": str(Path.cwd()), "--remote": "mirror"}, ""
+        while argv:
+            w = argv.pop(0)
+            if w in opts and argv:
+                opts[w] = argv.pop(0)
+            else:
+                ref = w
+        if not ref:
+            raise SystemExit("derpy mirror fetch REF [--clone DIR] [--remote mirror]")
+        try:
+            res = link.mirror_fetch(WORK, Path(opts["--clone"]), ref, remote=opts["--remote"])
+        except (ValueError, RuntimeError) as e:
+            raise SystemExit(str(e))
+        ok("fetched %s (%s) -> %s via %s" % (res["ref"], res["sha"][:10], res["remote_ref"], res["via"]))
+        return 0
+    if sub == "sync":
+        res = link.mirror_refs(load_config(), HOME, WORK)
+        if not res.get("ok"):
+            raise SystemExit("mirror sync failed: %s" % res.get("error", res.get("skipped", "unknown")))
+        ok("mirror synced (%s): %d mirrored, %d fetched, %d pruned, %d expired" % (
+            res["path"], res["mirrored"], res["fetched"], res["pruned"], res["expired"]))
+        return 0
+    raise SystemExit("derpy mirror [list|clone DEST [--branch master]|fetch REF [--clone DIR] [--remote mirror]|sync]")
+
+
 def agents_cli(argv):
     """Which app, which folder, which mode, for each agent app: rows in agent-apps.csv."""
     if argv and argv[0] == "--setup":
@@ -1786,12 +2018,17 @@ def agents_cli(argv):
                 pick = paused if paused is not None else [r["app"] for r in link.runners() if link.find_runner(r)]
             cfg["wake_apps"] = sorted(set(cfg.get("wake_apps") or []) | set(pick))
             cfg["wake_off"] = [a for a in (cfg.get("wake_off") or []) if a not in pick]
+            cfg["wake_by_timer"] = True                      # the person's yes, after a no at install
         elif what == "off":
             if not argv[2:]:
                 cfg["wake_paused"] = sorted(a for a in (cfg.get("wake_apps") or []) if a not in (cfg.get("wake_off") or []))
             cfg["wake_apps"] = [a for a in (cfg.get("wake_apps") or []) if a not in pick]
             cfg["wake_off"] = sorted(set(cfg.get("wake_off") or []) | set(pick))   # setup won't turn it back on
+        if what == "off" and not cfg.get("wake_apps"):
+            cfg["wake_by_timer"] = False                     # every helper off: the timer may go if nothing else needs it
         save_config(cfg)
+        if what in ("on", "off"):
+            ensure_timer(cfg)
         for r in link.runners():
             exe = link.find_runner(r)
             say("  %-12s %-4s %s" % (r["app"], "on" if r["app"] in (cfg.get("wake_apps") or []) else "off",
@@ -1828,6 +2065,91 @@ def _unswallow(words, a):
     return [text] if text else []
 
 
+def front_hello(cfg, link, p, box, poll=20):
+    """The front PC's first test: one ask to a bigger computer, then wait for its answer and show it."""
+    if not box:
+        say("  {y}No bigger computer is linked yet,{x} so there's no one to say hello to. Start DERPYBase on it first.")
+        return 1
+    mid = link.say(cfg, HOME, p.get("hello", "hello"), sender="front", to="box-" + box, work=WORK)
+    if not mid:
+        note("the hello is queued and goes out with the next check: derpy inbox shows the answer when it comes")
+        return 0
+    ok("said hello to box:%s; waiting for its answer (up to %s minutes)..." % (box, p.get("hello_minutes", "15")))
+    until = time.time() + 60 * float(p.get("hello_minutes") or 15)
+    while time.time() < until:
+        got = link.answer_after(cfg, box, mid)
+        if got:
+            ok("box:%s answered: %s" % (box, got[1]))
+            note("It works. From now on: derpy ask %s -- what you need, and derpy inbox for answers." % box)
+            return 0
+        time.sleep(poll)
+    say("  {y}No answer yet.{x} That's usually Drive still syncing or %s asleep: derpy inbox shows it when it "
+        "comes, and derpy connected shows whether %s is up." % (box, box))
+    return 2
+
+
+def share_cli(cfg, link, argv):
+    sh = share_mod()
+    what = argv[0] if argv else "status"
+    if what == "on":
+        target = argv[argv.index("--for") + 1] if "--for" in argv and argv.index("--for") + 1 < len(argv) else ""
+        if not target:
+            raise SystemExit("derpy share on --for BOX|ADDRESS   (the front PC: its box name on the link, or its address)")
+        addr = target if sh.home_net(target) else link.box_address(cfg, link.slug(target.replace("box:", "")))
+        if not addr:
+            raise SystemExit("box:%s hasn't told the link its address yet: run derpy front on it (or give its "
+                             "address: ipconfig there shows the IPv4 Address)" % target)
+        share = sh.plan(addr)
+        old = cfg.get("share")
+        if old:
+            sh.apply_firewall(old, on=False)
+        cfg["share"] = share
+        save_config(cfg)
+        say("{b}The LAN view: what this opens{x}")
+        for line in sh.opens():
+            say("  - " + line)
+        done, cmds = sh.apply_firewall(share, on=True)
+        if not done:
+            say("  {y}One step needs an administrator:{x} open PowerShell as administrator and run")
+            for c in cmds:
+                say("    " + sh.quote(c))
+            note("Until then Windows keeps the front PC out (nothing else changes). derpy share off undoes it all.")
+        elif cmds:
+            ok("firewall rule %r: TCP %d from %s only, Private networks only" % (sh.setting("firewall_rule"),
+                                                                                  share["port"], addr))
+        if cfg.get("link_path"):
+            link.share_announce(cfg, HOME, sh.offer_body(share, cfg["link_name"]))
+            ok("told the link, so the front PC can open it with: derpy view %s" % cfg["link_name"])
+        else:
+            note("on the front PC, open %s" % sh.url(share))
+        if restart_home_if_running():
+            ok("Derpy Home restarted with the LAN view on %s:%d" % (share["bind"], share["port"]))
+        else:
+            note("start Derpy Home (derpy start) and the LAN view comes up with it")
+        return 0
+    if what == "off":
+        old = cfg.pop("share", None)
+        save_config(cfg)
+        done, cmds = sh.apply_firewall(old or {}, on=False)
+        if not done:
+            say("  {y}To remove the firewall rule, run this in PowerShell as administrator:{x}")
+            for c in cmds:
+                say("    " + sh.quote(c))
+        if cfg.get("link_path"):
+            link.share_announce(cfg, HOME, "off")
+        restart_home_if_running()
+        ok("the LAN view is off: Home listens on 127.0.0.1 only and the pairing code is retired")
+        return 0
+    cur = cfg.get("share")
+    if not cur:
+        say("  The LAN view is off: Derpy Home listens on 127.0.0.1 only. derpy share on --for BOX switches it on.")
+        return 0
+    say("  The LAN view is on: %s:%d, for %s only." % (cur["bind"], cur["port"], cur["for"]))
+    for line in sh.opens():
+        say("  - " + line)
+    return 0
+
+
 def link_cli(cmd, argv):
     sys.path.insert(0, str(HERE))
     import connect as link
@@ -1849,6 +2171,39 @@ def link_cli(cmd, argv):
         print()
         link.show(link.status(cfg), say=print)
         note("On your other computer: derpy connect --join. Then derpy connected on both: the digests match.")
+        return 0
+    if cmd == "front":
+        a = {"name": None, "folder": None}
+        hello = None
+        while argv:
+            flag = argv.pop(0)
+            if flag in ("--name", "--folder") and argv:
+                a[flag[2:]] = argv.pop(0)
+            elif flag == "--hello":
+                hello = argv.pop(0) if argv and not argv[0].startswith("-") else ""
+            else:
+                raise SystemExit("derpy front [--name NAME] [--folder PATH] [--hello [BOX]]")
+        p = link.profile("front")
+        say("{b}Making this computer a %s{x}" % p.get("label", "front PC"))
+        cfg.update(link.connect(cfg, HOME, say=print, join=p.get("link") == "join", role="front", **a))
+        if p.get("wake") == "off":
+            cfg["wake_paused"] = sorted(set(cfg.get("wake_apps") or []) - set(cfg.get("wake_off") or []))
+            cfg["wake_off"] = sorted(set(cfg.get("wake_off") or []) | {r["app"] for r in link.runners()})
+            cfg["wake_apps"], cfg["wake_by_timer"] = [], False
+        if p.get("voices") == "off":
+            cfg["voices"] = "off"
+        save_config(cfg)
+        addr = share_mod().lan_address()
+        if share_mod().home_net(addr):
+            link.address_announce(cfg, HOME, addr)
+        write_agent_files(quiet=True)
+        print()
+        link.show(link.status(cfg), say=print)
+        others = [b["box"][4:] for b in link.status(cfg)["boxes"] if not b["this_computer"] and b["box"] != "box:sandbox"]
+        note("Hand work to %s: derpy ask %s -- what you need. Read replies with derpy inbox."
+             % (" or ".join(others) or "another computer", others[0] if others else "BOX"))
+        if hello is not None:
+            return front_hello(cfg, link, p, hello or link.big_box(cfg))
         return 0
     if cmd == "link-tick":
         # run by the scheduler with no window, so it keeps its own short log of what each check did
@@ -1899,6 +2254,35 @@ def link_cli(cmd, argv):
             ok("said it on the link: %s" % mid)
         else:
             ok("queued in %s; it goes out with the next check, within five minutes" % (WORK / "link-outbox"))
+        return 0
+    if cmd == "ask":
+        if not argv or argv[0].startswith("-"):
+            raise SystemExit("derpy ask BOX [--from APP] -- what you need   (derpy connected lists the boxes)")
+        box = link.slug(argv.pop(0).replace("box:", ""))
+        boxes = {b["box"][4:] for b in link.status(cfg)["boxes"]}
+        if box not in boxes:
+            raise SystemExit("There's no box:%s on the link. Linked: %s" % (box, ", ".join(sorted(boxes))))
+        if box == cfg.get("link_name"):
+            raise SystemExit("box:%s is this computer: ask it here, or name another one" % box)
+        return link_cli("say", argv + ["--to", "box-" + box] if "--" not in argv else
+                        argv[:argv.index("--")] + ["--to", "box-" + box] + argv[argv.index("--"):])
+    if cmd == "share":
+        return share_cli(cfg, link, argv)
+    if cmd == "view":
+        if not argv:
+            raise SystemExit("derpy view BOX   (the computer that ran derpy share on for this one)")
+        box = link.slug(argv[0].replace("box:", ""))
+        offer = link.share_offer(cfg, box)
+        if not offer:
+            raise SystemExit("box:%s hasn't switched its LAN view on. On it: derpy share on --for %s"
+                             % (box, cfg.get("link_name", "this-pc")))
+        mine = share_mod().lan_address(offer["url"].split("//")[1].split(":")[0])
+        if mine and mine != offer.get("for"):
+            note("box:%s opened its view for %s, but this computer is %s now (its address changed?). On %s: "
+                 "derpy share on --for %s" % (box, offer.get("for"), mine, box, cfg.get("link_name", "this-pc")))
+        ok("opening box:%s's Home: %s" % (box, offer["url"].split("?")[0]))
+        if not open_url(offer["url"]):
+            note("open this in your browser: %s" % offer["url"])
         return 0
     if cmd == "inbox":
         for when, mid, body in link.inbox(cfg, int(argv[0]) if argv and argv[0].isdigit() else 10):
@@ -2115,9 +2499,12 @@ def main(argv=None):
         return push_cli(argv)
     if cmd == "publish":
         return publish_cli(argv)
+    if cmd == "mirror":
+        return mirror_cli(argv)
     if cmd == "stop":
         return stop_background()
-    if cmd in ("connect", "connected", "disconnect", "link-tick", "say", "inbox", "voices", "majordomo"):
+    if cmd in ("connect", "front", "ask", "connected", "disconnect", "link-tick", "say", "inbox", "voices", "majordomo", "share",
+               "view"):
         return link_cli(cmd, argv)
     if cmd == "setup":
         setup()
@@ -2250,6 +2637,8 @@ def main(argv=None):
                 worst = max(worst, 0 if c["name"] in optional else 1)
         return worst
     if cmd == "update":
+        if argv and argv[0] == "--auto":
+            return auto_update_cli(argv[1:])
         if under_an_agent() and "--here" not in argv:
             return request_update()
         return update()

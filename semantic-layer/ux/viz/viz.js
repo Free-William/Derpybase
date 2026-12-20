@@ -72,7 +72,7 @@
     const cells = rows.map((r, i) => { const kv = {}, v = {}, st = {}, held = {};
       dims.forEach(d => kv[d] = r[d] == null || r[d] === '' ? '(not recorded)' : r[d]);
       meas.forEach(m => { const x = r[m]; v[m] = x == null || x === '' || Number.isNaN(+x) ? null : +x; const s = per(o.stateCol && r[o.stateCol], m); if (s) st[m] = STATE_WORDS[String(s).toLowerCase()] || s; const h = per(o.heldCol && r[o.heldCol], m); if (h) held[m] = +h; });
-      return {k: JSON.stringify(dims.map(d => kv[d])), kv, v, st, held}; });
+      return {k: JSON.stringify(dims.map(d => kv[d])), kv, v, st, held, rowCount: 1}; });
     return DV.frame({fields, dims, meas, cells, maturity: o.maturity || null});
   };
   DV.fromTall = function (rows, o) {
@@ -86,8 +86,8 @@
       let combos = [[]];
       dims.forEach(d => { const vs = a[d] && a[d].length ? [...new Set(a[d])] : ['(not recorded)']; if (vs.length > 1) multi[d] = true; const nx = []; combos.forEach(c => vs.forEach(v => nx.push([...c, v]))); combos = nx; });
       const w = m.attr ? (a[m.attr] || []).reduce((s, x) => s + (+x || 0), 0) : 1;
-      combos.forEach(kv => { const k = JSON.stringify(kv); if (!cells.has(k)) cells.set(k, {k, kv: Object.fromEntries(dims.map((d, i) => [d, kv[i]])), v: {[m.id]: 0}, n: {[m.id]: 0}, members: new Set()});
-        const c = cells.get(k); c.v[m.id] += w; c.n[m.id] += 1; c.members.add(e); });
+      combos.forEach(kv => { const k = JSON.stringify(kv); if (!cells.has(k)) cells.set(k, {k, kv: Object.fromEntries(dims.map((d, i) => [d, kv[i]])), v: {[m.id]: 0}, n: {[m.id]: 0}, rowCount: 0, members: new Set()});
+        const c = cells.get(k); c.v[m.id] += w; c.n[m.id] += 1; c.rowCount += m.attr ? (a[m.attr] || []).length : 1; c.members.add(e); });
     }
     dims.forEach(d => { if (multi[d]) fields[d].multivalued = true; });
     fields[m.id] = {name: m.name || m.id, kind: 'measure', additive: true, unit: m.unit || (m.attr ? '' : 'entities')};
@@ -615,7 +615,25 @@
     return `<text x="${r1(x)}" y="${r1(y)}"${o.a ? ` text-anchor="${o.a}"` : ''}${st ? ` style="${st}"` : ''} class="${o.c || 'dv-t'}${o.d != null ? ' dv-in' : ''}">${esc(s)}</text>`; };
   const clip = (s, n) => { s = String(s); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 
+  // A write needs one identifiable source row. Both edit adapters consume this gate.
+  const editRule = {keys: 1, rows: 1, why: 'Read only. This mark does not identify a single source row.'};
   function markAttrs(ctx, mk) {
+    const edit = mk.edit || mk.rowEdit;
+    if (edit) {
+      if (!ctx.editKeys) {
+        ctx.editKeys = new Map();
+        for (const row of ctx.editCells) ctx.editKeys.set(row.k, (ctx.editKeys.get(row.k) || 0) + 1);
+      }
+      const c = edit.cell, measures = edit.ms || [edit.m];
+      if (c.k == null || ctx.editKeys.get(c.k) !== editRule.keys || c.other || ctx.computed ||
+          (c.members != null && (c.members.size ?? c.members.length) !== editRule.rows) ||
+          (c.rowCount != null && c.rowCount !== editRule.rows) ||
+          !measures.every(m => (c.n[m] ?? c.rowCount) === editRule.rows)) {
+        delete mk.edit; delete mk.rowEdit;
+        mk.lines.push(editRule.why);
+        if (mk.aria) mk.aria += '. ' + editRule.why;
+      }
+    }
     const i = ctx.marks.push(mk) - 1;
     return ` data-dv="${i}" role="graphics-symbol" aria-label="${esc(mk.aria || mk.lines.join(', '))}"${mk.cf ? ` data-cfd="${esc(mk.cf[0])}" data-cfv="${esc(mk.cf[1])}"` : ''}${ctx.anim ? ` class="dv-in ${mk.cls || ''}" style="--d:${Math.round(mk.delay || 0)}ms"` : mk.cls ? ` class="${mk.cls}"` : ''}`;
   }
@@ -798,15 +816,21 @@
     const L = mini ? 2 : 64, B = mini ? 2 : 34, X0 = box.x + L, X1 = box.x + box.w - 16, Y0 = box.y + 10, Y1 = box.y + box.h - B;
     const pts = cells.filter(c => hasVal(c.st[mx]) && hasVal(c.st[my]));
     const out = cells.filter(c => !(hasVal(c.st[mx]) && hasVal(c.st[my])));
-    const tx = niceTicks(Math.min(0, ...pts.map(c => c.v[mx])), Math.max(1e-9, ...pts.map(c => c.v[mx])), 5), ty = niceTicks(Math.min(0, ...pts.map(c => c.v[my])), Math.max(1e-9, ...pts.map(c => c.v[my])), 5);
+    // loops, not Math.min(...list): spreading runs out of stack past ~120k points, and hosts now hand over that many
+    const lo = (f, a) => pts.reduce((m, c) => Math.min(m, f(c)), a), hi = (f, a) => pts.reduce((m, c) => Math.max(m, f(c)), a);
+    const tx = niceTicks(lo(c => c.v[mx], 0), hi(c => c.v[mx], 1e-9), 5), ty = niceTicks(lo(c => c.v[my], 0), hi(c => c.v[my], 1e-9), 5);
     const x = lin(tx[0], tx[tx.length - 1], X0, X1), y = lin(ty[0], ty[ty.length - 1], Y1, Y0);
-    const smax = ms ? Math.max(1e-9, ...pts.map(c => Math.abs(c.v[ms] || 0))) : 1;
+    const smax = ms ? hi(c => Math.abs(c.v[ms] || 0), 1e-9) : 1;
     let g = '';
     if (!mini) { tx.forEach(t => { g += `<line x1="${r1(x(t))}" x2="${r1(x(t))}" y1="${Y0}" y2="${Y1}" class="${t === 0 ? 'dv-zero' : 'dv-grid'}"/>` + T(x(t), Y1 + 14, fmtOf(F, mx, t), {a: 'middle', c: 'dv-t dv-ax'}); });
       ty.forEach(t => { g += `<line x1="${X0}" x2="${X1}" y1="${r1(y(t))}" y2="${r1(y(t))}" class="${t === 0 ? 'dv-zero' : 'dv-grid'}"/>` + T(X0 - 6, y(t) + 3.5, fmtOf(F, my, t), {a: 'end', c: 'dv-t dv-ax'}); });
       g += T((X0 + X1) / 2, Y1 + 29, nameOf(F, mx) + ' →', {a: 'middle', c: 'dv-t dv-axname'}) + T(X0 + 4, Y0 + 2, '↑ ' + nameOf(F, my), {c: 'dv-t dv-axname'}); }
     const series = cd ? DV.valuesOf(F, cd) : [null];
-    pts.slice().sort((a, b) => (b.v[ms] || 0) - (a.v[ms] || 0)).forEach((c, i) => {
+    // the engine room (../engines): past its draw threshold every point goes into one picture drawn by the GPU (or as
+    // density), and only the biggest few keep their own SVG mark, tooltip and click (engines rows/policy.csv svg_marks_kept)
+    const big = bigDots(pts, mx, my, x, y, box, ctx, (c, i) => { const s = cd ? c.kv[cd] : null; return s == null ? ctx.color(d, c.kv[d], i) : ctx.color(cd, s, series.indexOf(s)); });
+    if (big) g += big.svg;
+    (big ? big.keep : pts.slice().sort((a, b) => (b.v[ms] || 0) - (a.v[ms] || 0))).forEach((c, i) => {
       const s = cd ? c.kv[cd] : null, j = series.indexOf(s), col = s == null ? ctx.color(d, c.kv[d], i) : ctx.color(cd, s, j);
       const r = mini ? 1.6 : ms ? 3 + 15 * Math.sqrt(Math.abs(c.v[ms] || 0) / smax) : 4.5;
       const partial = [mx, my, ms].some(m => m && c.st[m] === 'partial');
@@ -817,6 +841,23 @@
     });
     if (!mini && out.length) g += T(X1, Y0 + 2, `${out.length} not plotted: no eligible result on one axis`, {a: 'end', c: 'dv-t dv-note'});
     return {svg: g, series, colorD: cd};
+  }
+
+  function bigDots(pts, mx, my, x, y, box, ctx, colorOf) {
+    const E = typeof window !== 'undefined' && window.DERPY_ENGINES;
+    if (!E || typeof document === 'undefined' || E.choose('draw', pts.length).engine === 'svg') return null;
+    const n = pts.length, xs = new Float64Array(n), ys = new Float64Array(n), idx = new Uint8Array(n), pal = [], palIx = new Map();
+    for (let i = 0; i < n; i++) {
+      const c = pts[i]; xs[i] = x(c.v[mx]) - box.x; ys[i] = y(c.v[my]) - box.y;
+      const col = colorOf(c, i); let j = palIx.get(col); if (j === undefined) { j = pal.length < 8 ? pal.length : 7; if (pal.length < 8) { pal.push(col); palIx.set(col, j); } } idx[i] = j;
+    }
+    const cv = document.createElement('canvas'), dpr = window.devicePixelRatio || 1; cv.width = Math.round(box.w * dpr); cv.height = Math.round(box.h * dpr);
+    const lk = (typeof document !== 'undefined' && document.body && document.body.dataset && document.body.dataset.look) || 'desk';
+    const out = E.dots(cv, {x: xs, y: ys, x0: 0, x1: box.w, y0: box.h, y1: 0, color: idx, palette: pal, r: ctx.mini ? 1 : 2.2, alpha: n > 200000 ? .35 : .6, look: lk, note: 'Studio chart', sync: true});
+    const kept = +((E.rows.policy || []).find(p => p.id === 'svg_marks_kept') || {value: 1500}).value;
+    const lab = (E.engines('draw').find(r => r.engine === out.engine) || {}).label || out.engine;
+    return {keep: ctx.mini ? [] : pts.slice(0, kept), svg: `<image x="${r1(box.x)}" y="${r1(box.y)}" width="${r1(box.w)}" height="${r1(box.h)}" href="${cv.toDataURL('image/png')}" preserveAspectRatio="none" class="dv-bigdots" aria-hidden="true"/>` +
+      (ctx.mini ? '' : T(box.x + box.w - 16, box.y + 22, `${n.toLocaleString()} points · ${lab} · ${Math.round(out.ms)} ms · the first ${Math.min(kept, n).toLocaleString()} keep their own tooltip`, {a: 'end', c: 'dv-t dv-note'}))};
   }
 
   // ------------------------------------------------------------------ heatmap (the Stakes red; small cells guarded)
@@ -1192,6 +1233,9 @@
     const ctx = Object.assign({color: (d, v, i) => CATS[i % CATS.length], lab: (d, v) => String(v), cf: () => null, stagger: 0}, ctx0, {uid: 'dv' + (++UID), marks: [], endLabels: []});
     if (ctx.anim && !ctx.stagger) ctx.stagger = ctx.replay ? 140 : 18;
     let F = F0;
+    ctx.computed = !!(S.calc && S.calc.op || F.calcApplied);
+    ctx.editCells = F.cells;
+    ctx.editKeys = null;
     const mark = M[S.mark];
     if (!mark) return {refused: `Unknown view "${S.mark}". The engine refuses unknown shapes rather than drawing a table by accident (K3).`, marks: []};
     // the target setting: in a native mode, only what that tool draws itself (result states are always shown)
@@ -1275,6 +1319,10 @@
     } else if (S.mark === 'map') {
       if (!mini) H = ctx.height || 420;
       const res = mapPanel(F, R, {x: 0, y: 0, w: W, h: H}, ctx); body = res.svg; if (!mini) { legend = res.legend; extra = res.note; }
+    } else if (mark.rows && DV.rowPanel) {
+      // a mark defined by rows (viz/geometry): its geometry, layout, state cues and interactions are all rows
+      if (!mini && !ctx.height && mark.rows.height) H = mark.rows.height;
+      const res = DV.rowPanel(F, R, {x: 0, y: 0, w: W, h: H}, ctx, mark); ctx.rowItems = res.items; body = res.svg; series = res.series; colorD = res.colorD; if (res.note && !mini) extra = res.note;
     }
     // end labels, nudged apart
     if (ctx.endLabels.length) { const ls = ctx.endLabels.sort((a, b) => a.y - b.y); for (let i = 1; i < ls.length; i++) if (ls[i].y - ls[i - 1].y < 13) ls[i].y = ls[i - 1].y + 13; }
@@ -1291,11 +1339,14 @@
       const note = [F.topNote, extra, F.calcApplied ? calcNote(F, R) : ''].filter(Boolean).join(' ');
       return Object.assign({
         html: o.html ? o.html : `${o.svg}${mini ? '' : `<div class="dv-legend">${legend}${states}</div>`}${note && !mini ? `<div class="dv-note">${note}</div>` : ''}`,
-        marks: ctx.marks, uid: ctx.uid, frame: F, resolved: R, summary: summarize(F, R, S, ctx), table: mini ? '' : DV.table(F, R, ctx),
+        marks: ctx.marks, uid: ctx.uid, frame: F, resolved: R, rowItems: ctx.rowItems, summary: summarize(F, R, S, ctx), table: mini ? '' : DV.table(F, R, ctx),
       }, o.more || {});
     }
   };
+  // the engine's own helpers, for marks defined by rows (viz/geometry/rowmarks.js); not a public API
+  DV._h = {fld, nameOf, fmtOf, axOf, isTime, mature, additive, multiIn, negIn, stateLine, markAttrs, T, clip, badge, defs, lin, niceTicks, r1, heatRed, heatBlue, seqP};
   const CATS = ['#4b3fd1', '#56B4E9', '#E69F00', '#009E73', '#CC79A7', '#0072B2', '#D55E00', '#8f8f9c'];
+  DV.CATS = CATS;
   function calcNote(F, R) { return R.y.map(m => fld(F, m).derived ? `${nameOf(F, m)} is computed in your browser from the governed cells (K5 moves it into the kernel).` : '').filter(Boolean)[0] || ''; }
   function cueLegend(F, R, S, ctx) {
     // only the cues this chart actually uses
@@ -1469,6 +1520,9 @@ ${g.edges.map((e, i) => `    <edge id="e${i}" source="${x(e.source)}" target="${
     });
     svg.addEventListener('blur', () => { hide(); markEls.forEach(x => x.classList.remove('dv-focus')); });
     if (h.focusAt != null && markEls[h.focusAt]) { try { svg.focus({preventScroll: true}); } catch (e) {} focus(h.focusAt); }   // a redrawn chart keeps the mark that had focus
+    if (typeof window !== 'undefined' && window.DERPY_ENGINES && typeof window.DERPY_ENGINES.marks === 'function' && svg && svg.tagName && svg.tagName.toLowerCase() === 'svg' && !svg.classList.contains('dv-mini')) {
+      window.DERPY_ENGINES.marks(svg, { look: (document.body && document.body.dataset && document.body.dataset.look) || 'desk', host: 'viz' });
+    }
   };
 
   // ------------------------------------------------------------------ direct manipulation: marks a person can drag

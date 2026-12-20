@@ -1,0 +1,149 @@
+table,field,meaning,type,unit,allowed,role,blank_meaning,source_field
+dim_member,member_id,One invented member,code,,,key,,spec (invented)
+dim_member,birth_year,Year of birth,integer,year,,attribute,held: impossible age,spec (invented)
+dim_member,sex,Sex as enrolled,code,,F|M,dimension,,spec (invented)
+dim_member,product,Product at first enrollment,code,,COM|MA|MCD,dimension,,spec (invented)
+dim_member,county,Home county,code,,,dimension,,spec (invented)
+dim_member,pcp_id,Assigned primary care practice,code,,,dimension,,spec (invented)
+dim_member,conditions,Chronic conditions the member has (count),integer,conditions,,measure,,spec (invented)
+dim_member,first_month,First month enrolled,month,,,date,,spec (invented)
+dim_member,last_month,Last month enrolled,month,,,date,,spec (invented)
+dim_provider,provider_id,One invented practice or facility,code,,,key,,spec (invented)
+dim_provider,kind,Kind of provider,text,,hospital|lab|pcp|specialist|urgent,dimension,,spec (invented)
+dim_provider,name,Invented name,text,,,label,,spec (invented)
+dim_provider,specialty,Specialty,text,,,dimension,,spec (invented)
+dim_provider,county,County it sits in,code,,,dimension,,spec (invented)
+dim_county,county,Invented county,code,,,key,,spec (invented)
+dim_county,label,County name (invented),text,,,label,,spec (invented)
+dim_county,zip3,First three ZIP digits (invented),code,,,geo,,spec (invented)
+dim_county,rural,1 if rural,boolean,,0|1,dimension,,spec (invented)
+dim_county,deprivation,"Deprivation score, 1 (least) to 5 (most)",integer,score,1|2|3|4|5,dimension,,spec (invented)
+dim_county,x,Map position across (invented map),integer,,,geo,,spec (invented)
+dim_county,y,Map position down (invented map),integer,,,geo,,spec (invented)
+dim_county,about,What the county is like,text,,,attribute,,spec (invented)
+dim_product,product,Product,code,,,key,,spec (invented)
+dim_product,label,Product name,text,,,label,,spec (invented)
+dim_product,about,Who it covers,text,,,attribute,,spec (invented)
+dim_condition,condition,Chronic condition,code,,,key,,spec (invented)
+dim_condition,label,Condition name,text,,,label,,spec (invented)
+dim_condition,icd10,ICD-10-CM code used for it,code,,,dimension,,spec (invented)
+dim_condition,dx_label,ICD-10-CM description,text,,,attribute,,spec (invented)
+dim_condition,drug_class,Medicine class it brings,text,,,dimension,,spec (invented)
+dim_service,service,Kind of service,code,,,key,,spec (invented)
+dim_service,label,Service name,text,,,label,,spec (invented)
+dim_service,claim_type,Professional or institutional,text,,professional|institutional,dimension,,spec (invented)
+dim_service,pos,CMS place of service code,code,,,dimension,,spec (invented)
+dim_service,pos_label,Place of service,text,,,dimension,,spec (invented)
+dim_service,rev_code,Revenue code (institutional only),code,,,attribute,,spec (invented)
+dim_service,about,What it is,text,,,attribute,,spec (invented)
+dim_dx,icd10,ICD-10-CM diagnosis code,code,,,key,,spec (invented)
+dim_dx,label,ICD-10-CM description,text,,,label,,spec (invented)
+fact_eligibility,member_month,One member enrolled in one month,text,,,key,,spec (invented)
+fact_eligibility,member_id,Member,code,,,dimension,,spec (invented)
+fact_eligibility,month,Month enrolled,month,,,time,,spec (invented)
+fact_eligibility,product,Product that month,code,,COM|MA|MCD,dimension,,spec (invented)
+fact_eligibility,county,County that month,code,,,dimension,,spec (invented)
+fact_eligibility,pcp_id,Assigned practice that month,code,,,dimension,,spec (invented)
+fact_eligibility,age_band,Age band that month,text,,0-4|5-17|18-34|35-49|50-64|65-74|75-84|85+,dimension,,spec (invented)
+fact_member_condition,member_condition,One member with one chronic condition,text,,,key,,spec (invented)
+fact_member_condition,member_id,Member,code,,,dimension,,spec (invented)
+fact_member_condition,condition,Condition,code,,,dimension,,spec (invented)
+fact_member_condition,icd10,ICD-10-CM code,code,,,dimension,,spec (invented)
+fact_member_condition,first_seen,First claim with the condition,date,,,date,,spec (invented)
+fact_claim,claim_id,One claim line (invented),code,,,key,,spec (invented)
+fact_claim,member_id,Member,code,,,dimension,held: no eligibility,spec (invented)
+fact_claim,provider_id,Billing provider,code,,,dimension,,spec (invented)
+fact_claim,claim_type,Professional or institutional,text,,professional|institutional,dimension,,spec (invented)
+fact_claim,service,Kind of service,code,,,dimension,,spec (invented)
+fact_claim,pos,CMS place of service code,code,,,dimension,,spec (invented)
+fact_claim,rev_code,Revenue code (institutional),code,,,attribute,,spec (invented)
+fact_claim,service_month,Month of the first day of service,month,,,time,,from_date (built)
+fact_claim,from_date,First day of service,date,,,time,held: dates out of order,spec (invented)
+fact_claim,thru_date,Last day of service,date,,,date,,spec (invented)
+fact_claim,paid_date,Day the plan paid,date,,,date,,spec (invented)
+fact_claim,dx1,Primary diagnosis (ICD-10-CM),code,,,dimension,held: unknown code,spec (invented)
+fact_claim,dx2,Second diagnosis,code,,,dimension,,spec (invented)
+fact_claim,allowed,Allowed amount (reversals negative),decimal,$,,measure,held: duplicate or impossible amount,spec (invented)
+fact_claim,paid,Paid by the plan,decimal,$,,measure,,spec (invented)
+fact_claim,member_paid,"Paid by the member (copay, deductible, coinsurance)",decimal,$,,measure,,spec (invented)
+fact_claim,status,Claim status,text,,paid|denied|reversed,dimension,,spec (invented)
+fact_claim,los_days,Length of stay (hospital stays),integer,days,,measure,,spec (invented)
+fact_claim,adjusts_claim_id,Claim this one reverses or replaces,code,,,attribute,,spec (invented)
+fact_rx,fill_id,One pharmacy fill (invented),code,,,key,,spec (invented)
+fact_rx,member_id,Member,code,,,dimension,,spec (invented)
+fact_rx,drug_class,Medicine class (no drug names),text,,,dimension,,spec (invented)
+fact_rx,fill_date,Day filled,date,,,time,,spec (invented)
+fact_rx,days_supply,Days of medicine,integer,days,,measure,,spec (invented)
+fact_rx,allowed,Allowed amount,decimal,$,,measure,,spec (invented)
+fact_rx,paid,Paid by the plan,decimal,$,,measure,,spec (invented)
+fact_member_year,member_year,One member in one calendar year,text,,,key,,(built)
+fact_member_year,member_id,Member,code,,,dimension,,spec/member_year.csv: fact_eligibility  key
+fact_member_year,year,Calendar year,integer,,,time,,spec/member_year.csv: fact_eligibility  key
+fact_member_year,product,Product in the member's last enrolled month of the year,code,,,dimension,,spec/member_year.csv: fact_eligibility  last
+fact_member_year,county,County in the last enrolled month,code,,,dimension,,spec/member_year.csv: fact_eligibility  last
+fact_member_year,age_band,Age band in the last enrolled month,text,,,dimension,,spec/member_year.csv: fact_eligibility  last
+fact_member_year,months,Months enrolled in the year,integer,months,,measure,,spec/member_year.csv: fact_eligibility  count
+fact_member_year,allowed,Medical allowed dollars (reversals net out),decimal,$,,measure,,spec/member_year.csv: fact_claim status!=denied sum:allowed
+fact_member_year,paid,Medical paid by the plan,decimal,$,,measure,,spec/member_year.csv: fact_claim status!=denied sum:paid
+fact_member_year,member_paid,Paid by the member,decimal,$,,measure,,spec/member_year.csv: fact_claim status!=denied sum:member_paid
+fact_member_year,rx_allowed,Pharmacy allowed dollars,decimal,$,,measure,,spec/member_year.csv: fact_rx  sum:allowed
+fact_member_year,pcp_visits,Primary care and telehealth visits,integer,visits,,measure,,spec/member_year.csv: fact_claim service=pcp|tele;status=paid;adjusts_claim_id= count
+fact_member_year,ed_visits,Emergency department visits,integer,visits,,measure,,spec/member_year.csv: fact_claim service=ed;status=paid;adjusts_claim_id= count
+fact_member_year,admits,Hospital stays,integer,stays,,measure,,spec/member_year.csv: fact_claim service=ip;status=paid;adjusts_claim_id= count
+fact_member_year,readmits,Stays starting within 30 days of the member's previous discharge,integer,stays,,measure,,spec/member_year.csv: fact_claim service=ip;status=paid;adjusts_claim_id= readmit:30
+fact_member_year,bh_visits,Behavioral health visits,integer,visits,,measure,,spec/member_year.csv: fact_claim service=bh;status=paid;adjusts_claim_id= count
+fact_member_year,wellness_visit,1 if the member had a preventive visit in the year,integer,,0|1,measure,,spec/member_year.csv: fact_claim service=wellness;status=paid;adjusts_claim_id= any
+fact_member_year,conditions,Chronic conditions on file,integer,conditions,,measure,,spec/member_year.csv: fact_member_condition  count
+fact_member_year,has_diabetes,1 if the member has diabetes,integer,,0|1,measure,,spec/member_year.csv: fact_member_condition condition=DM any
+fact_member_year,a1c_tests,HbA1c tests (the diabetes care-gap measure counts these),integer,tests,,measure,,spec/member_year.csv: fact_claim service=lab_a1c;status=paid;adjusts_claim_id= count
+fact_member_year,fills,Pharmacy fills,integer,fills,,measure,,spec/member_year.csv: fact_rx  count
+fact_member_year,pdc,"Proportion of days covered, across the member's medicine classes (blank with fewer than 2 fills)",decimal,%,,measure,fewer than 2 fills,spec/member_year.csv: fact_rx  pdc
+dim_condition,tier,"How rare: common, less_common or rare",code,,common|less_common|rare,dimension,,spec (invented)
+dim_biomarker,biomarker,One lab or vital sign gathered for some members,code,,,key,,spec/biomarkers.csv
+dim_biomarker,label,Biomarker name,text,,,label,,spec/biomarkers.csv
+dim_biomarker,attr,Layer attribute that carries its readings,code,,,attribute,,spec/biomarkers.csv
+dim_biomarker,unit,Unit the reading should arrive in,text,,,attribute,,spec/biomarkers.csv
+dim_biomarker,source,Where readings come from,text,,,dimension,,spec/biomarkers.csv
+dim_biomarker,ref_lo,Low end of the reference range,decimal,,,attribute,none: no lower bound,spec/biomarkers.csv
+dim_biomarker,ref_hi,High end of the reference range,decimal,,,attribute,none: no upper bound,spec/biomarkers.csv
+dim_biomarker,watch_above,Reading above this needs follow-up,decimal,,,attribute,none: no upper watch line,spec/biomarkers.csv
+dim_biomarker,watch_below,Reading below this needs follow-up,decimal,,,attribute,none: no lower watch line,spec/biomarkers.csv
+dim_biomarker,sensitivity,internal or restricted (restricted readings stay out of open questions),code,,internal|restricted,dimension,,spec/biomarkers.csv
+dim_biomarker,about,Who gets measured and why,text,,,attribute,,spec/biomarkers.csv
+fact_biomarker,reading_id,One reading for one member,text,,,key,,spec (invented)
+fact_biomarker,member_id,Member,code,,,dimension,,spec (invented)
+fact_biomarker,biomarker,Biomarker,code,,,dimension,,spec (invented)
+fact_biomarker,taken_on,Day the reading was taken,date,,,date,,spec (invented)
+fact_biomarker,value,"Reading value: a number, except BRCA which is a category",text,,,measure,held: unit mix (see holds.csv),spec (invented)
+fact_biomarker,unit,Unit as sent,text,,,attribute,,spec (invented)
+fact_biomarker,source,Feed it came from,text,,,dimension,,spec (invented)
+fact_biomarker,claim_id,Lab or visit claim that produced it,code,,,dimension,none: reading came without a claim,spec (invented)
+dim_eligibility_status,status,One eligibility situation that makes coverage complex or unusual,code,,,key,,spec/eligibility.csv
+dim_eligibility_status,label,Status name,text,,,label,,spec/eligibility.csv
+dim_eligibility_status,attr,Layer attribute it sets,code,,,attribute,,spec/eligibility.csv
+dim_eligibility_status,value,Value it sets,code,,,attribute,,spec/eligibility.csv
+dim_eligibility_status,default,Value when the status does not apply,code,,,attribute,,spec/eligibility.csv
+dim_eligibility_status,complex,1 if it makes eligibility complex,integer,,0|1,dimension,,spec/eligibility.csv
+dim_eligibility_status,about,What it means for claims and coverage,text,,,attribute,,spec/eligibility.csv
+fact_eligibility_status,episode_id,One status episode for one member,text,,,key,,spec (invented)
+fact_eligibility_status,member_id,Member,code,,,dimension,,spec (invented)
+fact_eligibility_status,status,Status,code,,,dimension,,spec (invented)
+fact_eligibility_status,attr,Layer attribute it sets,code,,,attribute,,spec (invented)
+fact_eligibility_status,value,Value during the episode,code,,,dimension,,spec (invented)
+fact_eligibility_status,start_month,First month,month,,,time,,spec (invented)
+fact_eligibility_status,end_month,Last month,month,,,time,,spec (invented)
+fact_eligibility_status,learned_on,Day the plan learned of it (later than start for retro coverage),date,,,date,,spec (invented)
+fact_eligibility_status,complex,1 if it makes eligibility complex,integer,,0|1,measure,,spec (invented)
+dim_situation,situation,"A life situation coded on claims (pregnancy, housing, food, transplant...)",code,,,key,,spec/situations.csv
+dim_situation,label,Situation name,text,,,label,,spec/situations.csv
+dim_situation,icd10,ICD-10-CM Z or O code used for it,code,,,dimension,,spec/situations.csv
+dim_situation,dx_label,ICD-10-CM description,text,,,attribute,,spec/situations.csv
+dim_situation,kind,"pregnancy, sdoh or status",code,,pregnancy|sdoh|status,dimension,,spec/situations.csv
+dim_situation,about,How it shows in the data,text,,,attribute,,spec/situations.csv
+fact_member_situation,member_situation,One member in one situation,text,,,key,,spec (invented)
+fact_member_situation,member_id,Member,code,,,dimension,,spec (invented)
+fact_member_situation,situation,Situation,code,,,dimension,,spec (invented)
+fact_member_situation,icd10,ICD-10-CM code,code,,,dimension,,spec (invented)
+fact_member_situation,kind,"pregnancy, sdoh or status",code,,pregnancy|sdoh|status,dimension,,spec (invented)
+fact_member_situation,start_date,First day,date,,,date,,spec (invented)
+fact_member_situation,end_date,Last day,date,,,date,,spec (invented)

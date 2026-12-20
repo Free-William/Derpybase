@@ -1,0 +1,35 @@
+primitive,kind,does,bits,simd,held rule,tier,why
+load,lane,the column's values for every row,a column of the block,a contiguous load (vmovdqu),,row,"The bottom rung: words lower to these, and each has a bitwise or vector kernel (Will, 2026-12-18)."
+present,mask,a 1 bit for every row that has a value,validity bitmap (as in Apache Arrow),a compare against the null marker then movemask,,row,Missing values travel as their own plane.
+add,lane,a + b for every row,,vpaddd,a sum past the lane is held by fits_add,row,Arithmetic stays in lanes; only yes/no answers become bits.
+sub,lane,a - b for every row,,vpsubd,held by fits_sub,row,
+fits_add,mask,1 where a + b fits the lane (no silent wrap),,"signed: SVE SQADD vs ADD compare, AVX-512 vpternlogd sign test into a k-mask; 6502: carry clear after ADC",is the hold,row,"Found by the bottom-up fork: every chip wraps an overflowing add without a word, the interpreter never does."
+fits_sub,mask,1 where a - b fits the lane,,"signed: SVE SQSUB vs SUB compare, AVX-512 vpternlogd sign test; 6502: carry set after SBC (no borrow)",is the hold,row,
+min,lane,the smaller of a and b for every row,,vpminsd,,row,
+cmp_ge,mask,1 where a >= b,,vpcmpgtd plus vpcmpeqd then movemask,,row,A comparison makes a mask.
+cmp_eq,mask,1 where a = b,,vpcmpeqd then movemask,,row,
+member,mask,1 where a is one of the list,a bitmap per value ORed together (bitmap index),a compare per list item ORed,,row,One-of becomes ORs of equality masks.
+select,lane,a where c else b,(c & a) | (~c & b),vpblendvb,,row,Derpish's either.
+and,mask,&,AND,vpand,,row,
+or,mask,|,OR,vpor,,row,
+invert,mask,~ within the block,NOT then AND with the block's all-ones,vpxor with all-ones,,row,
+mul,lane,a * b for every row,,vpmulld; NEON MUL; SVE MUL,held by fits_mul,row,Will 2026-12-18 19:32Z: Derpish carries the basic primitives as its own foundation; each language's way of doing them stays in its template rows.
+fits_mul,mask,1 where a * b fits the lane,,AVX-512 vpmuldq high half vs sign; SVE SMULH; C __builtin_mul_overflow,is the hold,row,"A product leaves the lane far sooner than a sum, so it carries its own hold."
+div,lane,"a / b for every row, whole numbers only",,"no vector divide on most chips: scalar idiv, or multiply by a reciprocal",held by fits_div,row,Most chips have no vector integer divide; a compiler turns a divide by a constant into a multiply.
+fits_div,mask,1 where b is not zero and a / b is a whole number that fits,,"compare b with 0, then a % b with 0 (and the one overflow: smallest number / -1)","is the hold: divided by zero, or a fraction this lane can't hold",row,"Divided by zero is held, never guessed (rates, PR 443). A fraction is held too until a fraction lane exists: never cut down to a whole number."
+max,lane,the larger of a and b for every row,,vpmaxsd; NEON SMAX,,row,Later of is max on days.
+cmp_lt,mask,1 where a < b,,vpcmpgtd swapped then movemask,,row,Is before.
+blank,mask,1 where the text is blank (spaces only or empty),,a compare against the blank text's code,,row,"Texts are codes; every blank text shares one code (lower.Words), so blank is one compare."
+day_year,lane,the year of a day (days since 1970-01-01),,"whole-number civil calendar (H. Hinnant's days_from_civil, inverted): shifts, multiplies, no tables",,row,"Dates are whole numbers of days, so the calendar is arithmetic every chip can vectorise."
+day_month,lane,"the month of a day, as year * 12 + month - 1",,the same civil calendar,,row,"A month is a whole number too, so months sort, group and compare like numbers."
+day_quarter,lane,"the quarter of a day, as year * 4 + quarter - 1",,the same civil calendar,,row,
+day_week,lane,"the Monday that starts the day's week, as a day",,day - (day + 3) mod 7 (1970-01-01 was a Thursday),,row,
+popcount,reduce,how many 1 bits a mask has,count of a yes plane,POPCNT; NEON CNT + ADDV; SVE CNTP,a held row in the pile holds the count unless the word says what a held row counts as,row,Count is popcount of keep's mask: one instruction per 64 rows.
+compress,reduce,"the lanes where a mask is 1, packed together",,AVX-512 vpcompressd; SVE COMPACT,held rows travel with their known bit,row,Keep is a mask until something needs the rows themselves; then compress packs them.
+sum,reduce,"a + ... for the lanes a mask selects, into a wide total",,vpaddq into 64-bit lanes then a horizontal add; NEON ADDV,"held when any selected row is held, or the total leaves the wide lane",row,"Add up: the total gets a wider lane than its parts, and still says when it would not fit."
+group_count,reduce,"for each small key code, how many rows have it","a bitmap per key, then popcount",scatter-add into a counts table (AVX-512 conflict detection),"a held key is its own pile, never folded into another",row,"Count each: keys are codes, so a table indexed by code is the group."
+group_sum,reduce,"for each key code, the sum of a lane",,scatter-add into a wide table,"as sum, per key",row,Add up each.
+sort_perm,reduce,"the order of rows by a lane, as row numbers",,"sorting networks / radix sort on vector registers (vqsort, x86-simd-sort)",held values sort last and stay held,row,"In order of, first of, last of, newest of: all read a sort or a min/max index."
+first_index,reduce,the row number of the first 1 in a mask,,TZCNT on the first nonzero word; SVE BRKB,nothing to take the first of is held,row,First of.
+gather,reduce,lanes read at given row numbers,,vpgatherdd; SVE LD1W gather,a row number past the end is held,row,"Reading rows back in a new order (after sort_perm), or a key's row (a join)."
+last_index,reduce,the row number of the last 1 in a mask,,LZCNT on the last nonzero word; SVE LASTB / BRKA,nothing to take the last of is held,row,"Last of, newest of."

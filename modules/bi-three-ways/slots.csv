@@ -1,0 +1,11 @@
+marker,kind,sources,join,why
+/*VIZCSS*/,text,../../semantic-layer/ux/viz/viz.css,,Chart layout
+/*HYBCSS*/,fn,hybrid_styles,,Scope plugin styles to the hybrid panel
+/*FLOWCSS*/,text,../../semantic-layer/ux/flow/flow.css,,Flow layout
+/*DATA*/,fn,data,,Compact model with the same ordering as the source
+/*LOOKS*/,fn,looks,,Selectable styles from looks.csv
+/*VIZJS*/,script,../../semantic-layer/ux/viz/viz.js,,Studio's chart renderer
+/*HYBJS*/,fn,hybrids,,Insert generated hybrid entries before the plugin views
+/*FLOWJS*/,fn,flow,,Use the selected flow rows
+/*PLUGINJS*/,script,../bi-plugin/core/plugin_core.js,,Shared plugin behavior
+/*APPJS*/,fn,app,,Use the selected page script

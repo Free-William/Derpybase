@@ -46,6 +46,24 @@ build with a bad row, naming each one. Then it writes `loft.html`.
 - **Everywhere.** Undo and redo for every gesture. Right-click, the menu key or Shift+F10 for a menu on anything.
   Files: every table as CSV, your edits as CSV, the song as WAV.
 
+## One kind of object (2026-12-16)
+
+The studio's twenty tables are now one file, `rows/objects.csv`, in the same shape as the Studio suite's objects:
+entity, attr, value, origin. A clip is `clip:c01` with rows saying it is `in` track `track:kick` and `plays` pattern
+`pattern:intro`; a note sits `in` its pattern and is played `on_channel` a channel. Every relationship names its
+backward reading as a row too (a pattern `contains` notes and has `clips`; a strip has `routes_out` and `routes_in`), so
+you can walk the song from any end. Kinds, the dictionary (what every attribute means) and a spin-off per table are
+objects in the same file. The toy's own tables (`../rows`) are taken in through intake recipes at every build.
+
+The build sends every object through the suite's gate and then the kernel (`kernel/derpybase_mini.py`): all 7,453 rows
+admitted, none held, read back equal, or nothing is written. Each table the studio's code reads is drawn back from the
+objects by its spin-off, identical to the old CSV. `python3 build.py --table clips` prints one as CSV, and a table CSV
+dropped beside `objects.csv` replaces that table (that is how the tests feed the build a bad row).
+
+The **Objects** panel opens the suite's own objects view, unchanged: every object with its little graph, its
+connections by name both ways, and a trail back. It reads the song as it stands, so a row you changed shows as
+proposed: it has not been through the gate. The conversion is kept in `proposals/groovy-objects/convert.py`.
+
 ## What is rows and what is code
 
 | | |
@@ -357,6 +375,14 @@ Nobody has listened to all 410.
 `python3 modules/library/music.py extract` writes it), the Browser also offers "From the library": a searchable list
 where picking a piece fetches that one file and opens it. A piece in a format with no reader (ABC today) is listed but
 cannot be opened. With no folder the button stays hidden; nothing from a corpus is in this repository.
+
+## Show what plays with it
+
+Studio's dashboard grammar works in the music panels too. On a dashboard, a click on a mark acts as a passing slicer. Here, **Show what plays with Kick** (on a track head's or a channel strip's right-click menu, or <kbd>X</kbd> on the picked track) lights the tracks that play in the same bars as the kick and the kick's own clips, and puts a ring on the kick. It dims the clips, strips and routing boxes of everything else. Nothing is edited, so the history doesn't move. A chip in the transport says what is showing, and <kbd>Esc</kbd> or its × shows everything again. A clip edit updates the lit set straight away.
+
+What dims in which panel is a row of `cross/cross.csv` (page rows like `wild/wild.csv`, not song tables, so a kit or a saved song never carries them): a selector, the attribute that names the thing, and whether that thing is a track, a clip or a bar. A new panel joins by adding a row. The code is `views/cross.js`, and its checks are `views/test_cross.js` (21, with known-bad cases).
+
+This came from a terrain walk (`modules/terrain`, node g.13). A blind answerer asked to "click the kick and show only what plays with it" declined to fake a step, because the rows had nowhere to put it. Building it turned up a finding: in the shipped song every track shares some bar with every other, so at whole-song scale the filter lights every track. Clips and bars carry the meaning there, and the test leaves one track only its intro clip so that lit and dim both mean something.
 
 ## The gamer check
 

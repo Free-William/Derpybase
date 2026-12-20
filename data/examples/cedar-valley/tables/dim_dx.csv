@@ -1,0 +1,61 @@
+icd10,label
+Z00.00,Encounter for general adult medical examination without abnormal findings
+Z00.129,Encounter for routine child health examination without abnormal findings
+J06.9,"Acute upper respiratory infection, unspecified"
+J02.9,"Acute pharyngitis, unspecified"
+J11.1,Influenza due to unidentified influenza virus with other respiratory manifestations
+J18.9,"Pneumonia, unspecified organism"
+M54.50,"Low back pain, unspecified"
+R10.9,Unspecified abdominal pain
+R07.9,"Chest pain, unspecified"
+S93.401A,"Sprain of unspecified ligament of right ankle, initial encounter"
+N39.0,"Urinary tract infection, site not specified"
+K21.9,Gastro-esophageal reflux disease without esophagitis
+F41.1,Generalized anxiety disorder
+M17.11,"Unilateral primary osteoarthritis, right knee"
+K80.20,Calculus of gallbladder without cholecystitis without obstruction
+Z12.31,Encounter for screening mammogram for malignant neoplasm of breast
+Z01.419,Encounter for gynecological examination (general) (routine) without abnormal findings
+R53.83,Other fatigue
+E78.5,"Hyperlipidemia, unspecified"
+E11.9,Type 2 diabetes mellitus without complications
+I10,Essential (primary) hypertension
+J45.909,"Unspecified asthma, uncomplicated"
+J44.9,"Chronic obstructive pulmonary disease, unspecified"
+I50.9,"Heart failure, unspecified"
+N18.9,"Chronic kidney disease, unspecified"
+F32.A,"Depression, unspecified"
+E66.9,"Obesity, unspecified"
+E84.9,"Cystic fibrosis, unspecified"
+D57.1,Sickle-cell disease without crisis
+D66,Hereditary factor VIII deficiency
+G12.21,Amyotrophic lateral sclerosis
+G10,Huntington's disease
+E70.0,Classical phenylketonuria
+E75.22,Gaucher disease
+G71.01,Duchenne or Becker muscular dystrophy
+M32.9,"Systemic lupus erythematosus, unspecified"
+G35,Multiple sclerosis
+E10.9,Type 1 diabetes mellitus without complications
+N18.6,End stage renal disease
+B20,Human immunodeficiency virus [HIV] disease
+Q90.9,"Down syndrome, unspecified"
+Q05.9,"Spina bifida, unspecified"
+F11.20,"Opioid dependence, uncomplicated"
+F84.0,Autistic disorder
+K50.90,"Crohn's disease, unspecified, without complications"
+B18.2,Chronic viral hepatitis C
+I27.0,Primary pulmonary hypertension
+G70.00,Myasthenia gravis without (acute) exacerbation
+G47.419,Narcolepsy without cataplexy
+Z34.90,"Encounter for supervision of normal pregnancy, unspecified, unspecified trimester"
+Z59.00,"Homelessness, unspecified"
+Z59.41,Food insecurity
+Z62.21,Child in welfare custody
+Z94.0,Kidney transplant status
+Z99.3,Dependence on wheelchair
+Z99.11,Dependence on respirator [ventilator] status
+O80,Encounter for full-term uncomplicated delivery
+Z51.5,Encounter for palliative care
+Z99.2,Dependence on renal dialysis
+G35.A,Relapsing-remitting multiple sclerosis

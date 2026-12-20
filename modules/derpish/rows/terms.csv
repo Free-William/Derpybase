@@ -1,0 +1,134 @@
+scope,term,means,source
+,row,"One line of a table: one thing, with a value for each field.",spec (tall rows)
+,field,"A named part of a row, such as the day cover starts.",spec
+,program,"A named list of steps, kept as rows, that gives an answer. Its words are the same as its steps.",modules/derpish
+,it,The one thing a program is working on just now.,modules/derpish
+healthcare,healthcare,"Care for people who are ill or hurt, and the money paid for it.",scenario/freeze-decisions-stage-a.md
+healthcare,health plan,A group that pays for the care of the people it covers.,scenario
+healthcare,state program,A health plan run by the state.,scenario
+healthcare,payer,The health plan or state program that pays.,scenario
+healthcare,member,A person a payer covers.,scenario
+healthcare,eligibility,"A payer's list of who it covers, from what day to what day.",data/stage-a/inputs/*_eligibility.csv
+healthcare,claim,A bill a payer gets for care.,scenario
+healthcare,claim lines,"The parts of a claim: each is one kind of care, from one day to another, with the money paid.",R-LINE-DATES
+healthcare,stay,"Time a person spends in a hospital or care home, over one or more days.",R-STAY-NIGHTS
+healthcare,window,"The days a report looks at, from its first day to its last. No month after it is counted.",report_cutoffs.csv; R-OPEN-END
+healthcare,member months,For one member and one payer: the months that member counts toward.,R-MM-ANY; R-MM-MID
+healthcare,rows,Here: all the rows of one payer's eligibility for one member.,F-E1
+healthcare,line,Here: one of the claim lines.,R-LINE-DATES
+healthcare,open ends,The ways a payer writes 'no last day yet'. Cover with an open end runs to the end of the window.,R-OPEN-END
+healthcare/bluebonnet,bluebonnet,A made-up health plan in our test world.,scenario
+healthcare/heronwood,heronwood,A made-up health plan in our test world.,scenario
+healthcare/east calder,east calder,A made-up state program in our test world.,scenario
+healthcare/east calder/eligibility,status,A mark on a row that says how things stand.,status_domains.csv
+healthcare/east calder/eligibility,on hold mark,"The mark ""S"", for suspended: cover is on hold. It is not the end of cover, but it gives no cover while it lasts.",status_domains.csv EC S
+healthcare/heronwood/eligibility,end field,Heronwood's end field is the first day NOT covered.,R-ENDDATE-HW
+healthcare/bluebonnet/eligibility,end field,"Bluebonnet's end field is the last covered day, counted in.",R-ENDDATE-BB
+healthcare/east calder/eligibility,end field,"East Calder's end field is the last covered day, counted in.",R-ENDDATE-EC
+business/food pantry,pantry,"A place that gives boxes of food to families who need them, for free.",invented
+business/food pantry,neighbours,The people who live nearby.,invented
+business/food pantry,families,Here: the families waiting for a box of food.,invented
+business/food pantry,box drive,"A helper goes around asking neighbours to give food, and brings it back in boxes.",invented
+games/rain jars,jar,A glass pot for rain. Ours have no marks on them.,the two-jar puzzle
+games/rain jars,barrel,A big tub that holds more rain than we will ever need.,the two-jar puzzle
+games/rain jars,rain,Water that falls from the sky. Here the inventors keep it in jars.,world #2
+games,patent office of impossible weather,"A made-up office where inventors bring weather nobody has made before, to have it written down as theirs.",Twelve worlds #2 (Claude's)
+games,inventors,"People who make new things, here new kinds of weather.",Twelve worlds #2
+healthcare/returns,ambulance,A car that carries sick or hurt people to care.,"ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"
+healthcare/returns,intake,What the first desk writes down about how a person came.,"ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"
+healthcare/returns,leg,One part of a trip.,"ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"
+healthcare/returns,visit,One time a person came for care.,"ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"
+healthcare/returns,visits,Times people came for care.,"ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"
+healthcare/returns,care home,A place where people live and are cared for every day.,"ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"
+healthcare/returns,desk,The place where a person is first met and written down.,"ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"
+music,channel,"Something that plays notes, such as a drum or a bass.",modules/groovy/loft/receipt/talk/HARNESS.md
+music,channels,Things that play notes.,HARNESS.md
+music,route,"Where a sound goes next: to a group, to a room, or out.",HARNESS.md routes
+music,routes,Where sounds go next.,HARNESS.md routes
+music,send,"A route that gives a little of a sound to a room, and keeps the rest going on.",HARNESS.md routes kind send
+music,sends,Routes that give a little of a sound to a room.,HARNESS.md
+music,master,The last stop: where every sound ends up before you hear it.,HARNESS.md strips kind master
+music,drums,Here: the group all the drum sounds go through together.,talk ask 3
+music,room,"Here: a place that makes sounds ring as if in a room, not dry.",talk ask 3
+music,dry,With no ring of a room on it.,talk ask 3
+door,folder,A named place on a computer that holds files.,modules/door
+door,photos,Here: the folder for pictures.,modules/door/rows/sort_rules.csv
+door,paperwork,Here: the folder for papers and notes.,modules/door/rows/sort_rules.csv
+more/hearth,briefing,A short note that tells someone what they need to know before they start.,pocket kin expansion
+more/hearth,handoff,"When one helper gives work to another, with what they need to go on.",pocket kin expansion
+more/hearth,reminder,A note that comes back at the right time so nothing is missed.,pocket kin expansion
+more/hearth,welcome,What we say and do so someone new is at home.,pocket kin expansion
+more/hearth,errand,"A small bit of work someone asked for, done and then said done.",pocket kin expansion
+more/hearth,news,"What changed, said to the people it changes things for.",pocket kin expansion
+more/hearth,okay okay,"Hearth's yes, said two times, warm and kind: okay okay!",pocket kin quirk (Will 2026-12-18: Hearth harmlessly repeats yes words, and fixes things for more people than the one asking)
+more/hearth,go go,"Hearth's go, said two times: go go!",pocket kin quirk (Will 2026-12-18: Hearth harmlessly repeats yes words, and fixes things for more people than the one asking)
+more/hearth,who else,"Hearth asks who else a fix can help, not only the one who asked.",pocket kin quirk (Will 2026-12-18: Hearth harmlessly repeats yes words, and fixes things for more people than the one asking)
+more/mend,meaning,"What a word or a value is about, the same at both ends.",pocket kin expansion
+more/mend,mixup,"When two people use one word for two things, or two words for one thing.",pocket kin expansion
+more/mend,origin,"Where a value came from, and who said it first.",pocket kin expansion
+more/mend,journey,The trip a value takes from one place to the next.,pocket kin expansion
+more/mend,glossary,A list of words with what each one means here.,pocket kin expansion
+more/mend,mend,"Make a meaning whole again, and say what changed.",pocket kin expansion
+more/mend,spelling,"How a word is written, from start to end.",pocket kin expansion (did-you-mean game)
+more/mend,typo,"A word written wrong, not the way it was meant.",pocket kin expansion (did-you-mean game)
+more/mend,alias,"A second name for the same thing.",pocket kin expansion (did-you-mean game)
+more/mend,lookalike,"Two words that look the same but mean two things.",pocket kin expansion (did-you-mean game)
+more/mend,translate,"Say the same meaning in other words.",pocket kin expansion (did-you-mean game)
+more/mend,rename,"Give a thing a new name and keep what it means.",pocket kin expansion (did-you-mean game)
+more/workshop,test,A small run that shows whether a part does what it should.,pocket kin expansion
+more/workshop,tool,A thing we made to help make other things.,pocket kin expansion
+more/workshop,bench,The place where we test a part before we use it.,pocket kin expansion
+more/workshop,repair,"What we change so a part works again, and what we keep from it.",pocket kin expansion
+more/workshop,part,"One bit of a big thing, that can be changed for another.",pocket kin expansion
+more/workshop,breaks,Said when a part does not do what it should.,pocket kin expansion
+more/orchard,hunch,"Something we think makes it so, not tested yet.",pocket kin expansion
+more/orchard,guess,"An answer we try, to see if it holds.",pocket kin expansion
+more/orchard,try,Do one small thing to see which hunch holds.,pocket kin expansion
+more/orchard,seed,A small hunch that might turn into what we do next.,pocket kin expansion
+more/orchard,harvest,What we keep from the tries that worked.,pocket kin expansion
+more/orchard,maybe,Said when more than one hunch could be right.,pocket kin expansion
+more/kite,chart,A picture made from numbers so people can see them.,pocket kin expansion
+more/kite,colour,"How a part of a picture looks, picked so all can see it.",pocket kin expansion
+more/kite,shape,The form a mark takes in a picture.,pocket kin expansion
+more/kite,look,How a thing is to see.,pocket kin expansion
+more/kite,button,A part of a screen people use to do something.,pocket kin expansion
+more/kite,screen,Where people see a page and use it.,pocket kin expansion
+more/lantern,proof,"Rows that show something is right, so someone else can test it again.",pocket kin expansion
+more/lantern,source,"Where a value came from, written down.",pocket kin expansion
+more/lantern,exact,"Right to the last number, with nothing left out.",pocket kin expansion
+more/lantern,again,Run one more time to see the same answer.,pocket kin expansion
+more/lantern,counterexample,One row that shows a rule is wrong.,pocket kin expansion
+more/lantern,receipt,"A note that says what was run, on what, and what came out.",pocket kin expansion
+more/lantern,tally,"A count kept as you go, so you can check it at the end.",pocket kin expansion (wrong-number game)
+more/lantern,mismatch,"Two numbers that should be the same and are not.",pocket kin expansion (wrong-number game)
+more/lantern,recount,"Count again from the start to check the first count.",pocket kin expansion (wrong-number game)
+more/lantern,outlier,"One number a big way away from all the others.",pocket kin expansion (wrong-number game)
+more/lantern,checksum,"A number made from the other numbers, to see if one changed.",pocket kin expansion (wrong-number game)
+more/lantern,rounding,"Making a number short, and the small bit that is not kept.",pocket kin expansion (wrong-number game)
+more/green,voices,"The helpers who say things, each in its own way.",pocket kin expansion
+more/green,gap,Something none of the voices has said yet.,pocket kin expansion
+more/green,both,When two voices agree.,pocket kin expansion
+more/green,vote,"Each of the voices picks one, and we count.",pocket kin expansion
+more/green,turn,When it is time for one of the voices to say something.,pocket kin expansion
+more/green,circle,"All the voices together, each heard.",pocket kin expansion
+more/hearth,meeting,A time when people come together to talk.,pocket-kin views/gap-words.csv (asks people really make)
+more/hearth,beans,A small food that grows on a plant.,pocket-kin views/gap-words.csv (asks people really make)
+more/hearth,onion,A round food with many layers that can make your eyes wet.,pocket-kin views/gap-words.csv (asks people really make)
+more/mend,spanish,"A language many people speak, in many places.",pocket-kin views/gap-words.csv (asks people really make)
+more/mend,carrot,A long orange food that grows in the ground.,pocket-kin views/gap-words.csv (asks people really make)
+more/kite,story,"Things that happen, told one after another.",pocket-kin views/gap-words.csv (asks people really make)
+more/kite,scared,Feeling that something bad may happen.,pocket-kin views/gap-words.csv (asks people really make)
+more/kite,dark,With little or no light.,pocket-kin views/gap-words.csv (asks people really make)
+more/kite,song,Words and notes to sing.,pocket-kin views/gap-words.csv (asks people really make)
+more/kite,calm,Quiet and not worried.,pocket-kin views/gap-words.csv (asks people really make)
+more/kite,study,Time spent learning something.,pocket-kin views/gap-words.csv (asks people really make)
+more/green,story,"Things that happen, told one after another.",pocket-kin views/gap-words.csv (asks people really make)
+more/green,scared,Feeling that something bad may happen.,pocket-kin views/gap-words.csv (asks people really make)
+more/green,dark,With little or no light.,pocket-kin views/gap-words.csv (asks people really make)
+more/green,song,Words and notes to sing.,pocket-kin views/gap-words.csv (asks people really make)
+more/green,calm,Quiet and not worried.,pocket-kin views/gap-words.csv (asks people really make)
+more/green,study,Time spent learning something.,pocket-kin views/gap-words.csv (asks people really make)
+tables,slice,"""All the rows that share one value of the field you picked, such as every row for one county.""","Will, 2026-12-17: values over time, piles, counts, sums and rates are universal; industry words belong in packs"
+tables,range,"""The first and last day you look at, both counted in.""","Will, 2026-12-17: values over time, piles, counts, sums and rates are universal; industry words belong in packs"
+tables,amount,"""A number in a row that can be added up, such as money.""","Will, 2026-12-17: values over time, piles, counts, sums and rates are universal; industry words belong in packs"
+tables,rate,"""An amount for each one of something: the amount divided by how many there are.""","Will, 2026-12-17: values over time, piles, counts, sums and rates are universal; industry words belong in packs"

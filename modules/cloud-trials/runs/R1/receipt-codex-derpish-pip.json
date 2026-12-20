@@ -1,0 +1,14 @@
+{
+  "round": "R1",
+  "agent": "codex",
+  "model": "Codex (GPT-6, exact variant unavailable)",
+  "cloud_trials": "3b6efd11a5",
+  "derpish": "5cb32a82fe",
+  "verified_against": "2feb878 (identical regenerated packet and item scores)",
+  "method": "One fresh Codex agent instructed to read only the Pip packet. The generator added a fresh-chat instruction since the original R1 packet.",
+  "sha256": {
+    "packets/packet-codex-derpish-pip.md": "c276a2dcc645037c929256ff5b29acaf79fdfbf38770f2197be57b9728080695",
+    "replies/codex-derpish-pip.jsonl": "9c0860e917a5c04cdaff676cbd53362dccd386abd9991db3c5e6490c4252e687",
+    "items-codex-derpish-pip.csv": "f821abfda11d1ab289d8761ea2249be3d179b641ab6f327484e7cd4c470ea85b"
+  }
+}

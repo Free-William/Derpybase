@@ -8,14 +8,24 @@ import json, os, re, subprocess, sys, tempfile, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = json.load(open(os.path.join(HERE, 'journeys.json')))
-ZONES = set(re.findall(r"\{ id: '([a-z]+)', (?:short: '[^']*', )?label:", open(os.path.join(HERE, 'triage.js')).read()))
+sys.path.insert(0, HERE)
+import build_journeys as BJ  # noqa: E402
+ZONES = {e[5:] for e in BJ.objects_of().order if e.startswith('zone:')}   # the map's zones are objects now
+PRELUDE = None
 
-def DotAt(series, t):
-    """Linear interpolation, as dotflow.js linAt does."""
-    if t <= series[0][0]: return series[0][1]
-    for (ta, va), (tb, vb) in zip(series, series[1:]):
-        if tb >= t: return va + (vb - va) * (t - ta) / max(1e-9, tb - ta)
-    return series[-1][1]
+def prelude():
+    """A script that sets window.SUITE_OBJECTS to the objects as the kernel admitted them and loads the suite's objects.js,
+    so triage.js can read its config under node as it does in the page (written once per run)."""
+    global PRELUDE
+    if PRELUDE is None:
+        objs, bad = BJ.admit()
+        assert not bad, bad
+        fd, PRELUDE = tempfile.mkstemp(suffix='.js')
+        with os.fdopen(fd, 'w', encoding='utf-8') as f:
+            f.write(BJ.objects_js(objs))
+    return PRELUDE
+
+from to_suite import lin_at as DotAt  # noqa: E402  (linear interpolation, as dotflow.js linAt does: one copy)
 
 class Journeys(unittest.TestCase):
     def test_reproducible(self):
@@ -107,11 +117,11 @@ class Journeys(unittest.TestCase):
         import shutil
         if not shutil.which('node'): self.skipTest('node not installed')
         js = r'''
-          global.window = global; require(process.argv[1] + '/dotflow.js'); require(process.argv[1] + '/triage.js');
+          global.window = global; require(process.argv[2]); require(process.argv[1] + '/dotflow.js'); require(process.argv[1] + '/triage.js');
           const d = require(process.argv[1] + '/journeys.json'), c = TriageJourneys.config(d), api = {items: d.items.filter(i => c.inMode(i, 'aligned')), state: {focus: 'all'}};
           const k = c.kpis(api, d.horizon); c.sidePanel(api);
           console.log(JSON.stringify({back: k[2].v, bounce: k[3].v, table: api._chStats.map(r => [r.ch, r.n])}));'''
-        out = json.loads(subprocess.run(['node', '-e', js, HERE], check=True, capture_output=True, text=True).stdout)
+        out = json.loads(subprocess.run(['node', '-e', js, HERE, prelude()], check=True, capture_output=True, text=True).stdout)
         S = DATA['summary']
         self.assertEqual(out['back'], S['readmit'] + S['r72'])
         self.assertEqual(out['bounce'], S['bounce_early'])
@@ -120,10 +130,10 @@ class Journeys(unittest.TestCase):
     def _node(self, body):
         import shutil
         if not shutil.which('node'): self.skipTest('node not installed')
-        js = r"""global.window = global; require(process.argv[1] + '/dotflow.js'); require(process.argv[1] + '/triage.js');
+        js = r"""global.window = global; require(process.argv[2]); require(process.argv[1] + '/dotflow.js'); require(process.argv[1] + '/triage.js');
           const d = require(process.argv[1] + '/journeys.json'), c = TriageJourneys.config(d), api = {items: d.items.filter(i => c.inMode(i, 'aligned')), state: {focus: 'all'}, clock: DotFlow.Clock(c.clock)};
           """ + body
-        return json.loads(subprocess.run(['node', '-e', js, HERE], check=True, capture_output=True, text=True).stdout)
+        return json.loads(subprocess.run(['node', '-e', js, HERE, prelude()], check=True, capture_output=True, text=True).stdout)
 
     def test_clock_knee_is_continuous_and_invertible(self):
         """The squeezed clock: log to day 10 at 90% of the loop, linear after; t(u(x)) == x everywhere, no jump at the knee."""
@@ -165,6 +175,31 @@ class Journeys(unittest.TestCase):
         self.assertEqual(len(out['sums']), 5)
         for got, total in out['sums']: self.assertEqual(got, total)
         self.assertEqual(out['n'].get('back', 0), out['back'])   # the card's 'came back' equals the KPI at day 30
+
+    def test_ag20_master_parity(self):
+        """AG-20 parity: Day-30 finale keeps 'Nursing facility' full (while sidePanel/lanes abbreviate),
+        colorModes/zoneRing cats omit unused short, and swim-lane Ward/ICU notes put Ward before ICU."""
+        out = self._node(r"""const wardNotes = c.layouts[0].zones.filter(z => z.base === 'ward').map(z => z.note);
+          const chCats = c.colorModes.find(m => m.id === 'channel').cats;
+          const costRamp = c.colorModes.find(m => m.id === 'allowed').ramp;
+          console.log(JSON.stringify({
+            finale: c.finale(api), side: c.sidePanel(api), wardNotes,
+            chShort: chCats.some(x => 'short' in x), ringShort: c.zoneRing.cats.some(x => 'short' in x),
+            laneShorts: c.layouts[0].lanes.map(l => [l.ch, l.short]), costRamp
+          }));""")
+        self.assertIn('>Nursing facility <span', out['finale'])
+        self.assertNotIn('Nursing fac.', out['finale'])
+        self.assertIn('>Clinic <span', out['finale'])
+        self.assertIn('Nursing fac.<', out['side'])
+        self.assertIn('Clinic<', out['side'])
+        self.assertFalse(out['chShort'])
+        self.assertFalse(out['ringShort'])
+        self.assertEqual(dict(out['laneShorts'])['Nursing facility'], 'Nursing fac.')
+        self.assertEqual(dict(out['laneShorts'])['Clinic appointment'], 'Clinic')
+        self.assertEqual(len(out['wardNotes']), 5)
+        for note in out['wardNotes']:
+            self.assertEqual(note, 'An inpatient bed. Its expected length of stay depends on the condition. Intensive care. Priced at twice the general inpatient day: a synthetic uplift.')
+        self.assertEqual(out['costRamp'], ['rgb(236,235,255)', 'rgb(140,128,235)', 'rgb(75,63,209)', 'rgb(29,22,96)'])
 
     def test_search_finds_by_code_and_clinician(self):
         """Find (given the lowercased query, as the engine passes it) matches the id, also typed without zeros or prefix, the
@@ -216,6 +251,142 @@ class Journeys(unittest.TestCase):
         # the computed caption names the average day's busiest ER hour
         avg = [sum(crowd[dd][h] for dd in range(7)) for h in range(24)]
         self.assertIn('%02d:00' % avg.index(max(avg)), out['beats'][2])
+
+class Objects(unittest.TestCase):
+    """The config is objects (rows/objects.csv), through the suite's gate and the kernel, or the build writes nothing."""
+
+    def _rows(self, d, edit=None, intake=None):
+        import shutil
+        for f in os.listdir(os.path.join(HERE, 'rows')): shutil.copy(os.path.join(HERE, 'rows', f), d)
+        if edit:
+            p = os.path.join(d, 'objects.csv'); s = open(p, encoding='utf-8').read()
+            open(p, 'w', encoding='utf-8').write(edit(s))
+        for name, text in (intake or {}).items():
+            with open(os.path.join(d, name), 'a', encoding='utf-8') as f: f.write(text)
+
+    def _build(self, d):
+        out = os.path.join(d, 'out.html')
+        r = subprocess.run([sys.executable, os.path.join(HERE, 'build_journeys.py')], capture_output=True, text=True, env={**os.environ, 'JOURNEYS_ROWS': d, 'JOURNEYS_OUT': out})
+        return r, out
+
+    def test_receipt_all_admitted(self):
+        """Every object admitted by the gate and the kernel, none held, read back equal; every relationship names its backward reading."""
+        objs, bad = BJ.admit()
+        self.assertEqual(bad, [])
+        rc = objs['receipt']
+        self.assertRegex(rc['dictionary'], r'^\d+ admitted, 0 held$'); self.assertRegex(rc['objects'], r'^\d+ admitted, 0 held$')
+        self.assertEqual(rc['readback'], 'equal')
+        O = BJ.objects_of()
+        rels = [e for e in O.order if e.startswith('rel:')]
+        self.assertTrue(rels and all(O.one(e, 'inverse') for e in rels), [e for e in rels if not O.one(e, 'inverse')])
+        self.assertTrue(all(O.one(k, 'isa') for k in O.order if k.startswith('kind:') and k[5:] not in ('kind', 'term', 'rel', 'spinoff', 'recipe', 'pack', 'mappart', 'recordpart', 'encpart', 'storypart')))
+
+    def test_bad_row_writes_nothing(self):
+        """A row whose attribute has no dictionary entry, or that points at an object that does not exist, stops the build: nothing is written."""
+        drop = lambda pre: (lambda s: '\n'.join(l for l in s.split('\n') if not l.startswith(pre)))
+        for name, edit in (('no term', lambda s: s + 'zone:door,colour_hint,red,\n'), ('dangling', lambda s: s.replace('zone:wait,in,band:er,', 'zone:wait,in,band:nowhere,')),
+                           ('a zone the paths visit is gone', drop('zone:tests,')), ('a way in with no value object', drop('cat:channel/clinic,')),
+                           ('an acuity with no value object', drop('cat:esi/5,')),
+                           ('a zone in a zone where a band goes (Codex BEAST B157-04)', lambda s: s.replace('zone:home,in,band:community', 'zone:home,in,zone:amb'))):
+            with tempfile.TemporaryDirectory() as d:
+                self._rows(d, edit)
+                r, out = self._build(d)
+                self.assertEqual(r.returncode, 1, name); self.assertIn('nothing was written', r.stdout, name)
+                self.assertFalse(os.path.exists(out), name)
+
+    def test_config_is_read_from_the_objects(self):
+        """Change one zone's label and one way in's colour in the rows: the built config says the new words and colour. And
+        triage.js holds none of the old config literals."""
+        src = open(os.path.join(HERE, 'triage.js'), encoding='utf-8').read()
+        for lit in ('Waiting room', 'Door and triage', '#3a8fd6', '#1f9d55', 'Compare the ways in', 'Early step-downs came back', 'Admissions board, then go up', 'Lower care and elsewhere'):
+            self.assertNotIn(lit, src, lit)
+        with tempfile.TemporaryDirectory() as d:
+            self._rows(d, lambda s: s.replace('zone:wait,label,Waiting room,', 'zone:wait,label,Waiting area,').replace('cat:channel/walk-in,color,#3a8fd6,', 'cat:channel/walk-in,color,#123456,'))
+            r, out = self._build(d)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            objs, _ = BJ.admit(d)
+            pre = os.path.join(d, 'pre.js'); open(pre, 'w', encoding='utf-8').write(BJ.objects_js(objs))
+            js = r"""global.window = global; require(process.argv[2]); require(process.argv[1] + '/dotflow.js'); require(process.argv[1] + '/triage.js');
+              const c = TriageJourneys.config(require(process.argv[1] + '/journeys.json'));
+              console.log(JSON.stringify({wait: c.zones.find(z => z.id === 'wait').label, walk: c.zoneRing.cats.find(x => x.v === 'Walk-in').col}));"""
+            got = json.loads(subprocess.run(['node', '-e', js, HERE, pre], check=True, capture_output=True, text=True).stdout)
+            self.assertEqual(got, {'wait': 'Waiting area', 'walk': '#123456'})
+
+    def test_healthcare_intake(self):
+        """The healthcare semantic layer's rows drop in beside objects.csv: a field row through the fields spin-off and tall rows
+        as they are, both through the same gate (a field in a layer that does not exist is refused)."""
+        good = {'healthcare-fields.csv': 'a1c,HbA1c,Glycated haemoglobin (a biomarker gathered for some patients),care,decimal,measure,,%,,,1,synthetic\n',
+                'healthcare-objects.csv': 'field:retro_elig,label,Retroactive eligibility period,\nfield:retro_elig,in_layer,layer:fin,\nfield:retro_elig,flag,1,\n'}
+        with tempfile.TemporaryDirectory() as d:
+            self._rows(d, intake=good)
+            objs, bad = BJ.admit(d)
+            self.assertEqual(bad, [])
+            ents = {r[0] for r in objs['rows']}
+            self.assertIn('field:a1c', ents); self.assertIn('field:retro_elig', ents)
+            self.assertIn(['field:a1c', 'rare', '1', 'ia'], objs['rows'])   # taken in through the recipe: inherited
+        with tempfile.TemporaryDirectory() as d:
+            self._rows(d, intake={'healthcare-fields.csv': 'egfr,eGFR,Kidney function,renal,decimal,measure,,,,,1,synthetic\n'})
+            objs, bad = BJ.admit(d)
+            self.assertIsNone(objs); self.assertTrue(any('layer:renal' in b for b in bad), bad)
+
+    def test_no_restricted_field_in_the_intake(self):
+        """PHQ-9, HIV viral load, CD4 and BRCA are restricted in the Cedar Valley layer: the intake never carries them, and the check fails a hand edit that adds one."""
+        import from_layer as FL
+        self.assertEqual(FL.check(), [])
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, 'h.csv')
+            with open(p, 'w', encoding='utf-8') as f:
+                f.write(','.join(FL.COLS) + '\nhiv_viral_load,HIV viral load,x,care,decimal,measure,,,,,1,x\n')
+            self.assertTrue(FL.check(p))
+            for name in ('PHQ9_score', 'BRCA_result', 'HIV_Viral_Load', 'CD4_count'):   # Antigravity AG2-09: letter case never hides one
+                with open(p, 'w', encoding='utf-8') as f:
+                    f.write(','.join(FL.COLS) + '\n' + name + ',x,x,care,decimal,measure,,,,,1,x\n')
+                self.assertTrue(FL.check(p), name)
+
+    def test_studio_bundle_carries_its_objects(self):
+        """Studio's embed.py takes bundle(): the config piece brings the admitted objects and objects.js with it, so the tab works on its own."""
+        eng, cfg, data = BJ.bundle()
+        with tempfile.TemporaryDirectory() as d:
+            for n, t in (('e.js', eng), ('c.js', cfg)): open(os.path.join(d, n), 'w', encoding='utf-8').write(t)
+            js = r"""global.window = global; require(process.argv[1] + '/e.js'); require(process.argv[1] + '/c.js');
+              const c = TriageJourneys.config(require(process.argv[2])); console.log(JSON.stringify({z: c.zones.length, m: c.colorModes.length, rc: SUITE_OBJ.receipt.readback}));"""
+            got = json.loads(subprocess.run(['node', '-e', js, d, os.path.join(HERE, 'journeys.json')], check=True, capture_output=True, text=True).stdout)
+        self.assertEqual(got, {'z': 15, 'm': 8, 'rc': 'equal'})
+
+    def test_suite_dataset(self):
+        """to_suite.py: the suite's committed journeys files are what it writes now (labelled synthetic), its day-30 outcome
+        agrees with triage.js's endOf for every patient, and every step's allowed adds up to the patient's allowed by day 30
+        less what accrued at home (nothing does)."""
+        import csv, io, contextlib, shutil
+        import to_suite as TS
+        S = os.path.join(HERE, '..', 'suite')
+        names = [os.path.join(S, 'data', 'journeys-steps.csv'), os.path.join(S, 'rows', 'datasets-journeys.csv'), os.path.join(S, 'rows', 'fields-journeys.csv')]
+        before = [open(n, 'rb').read() for n in names]
+        with contextlib.redirect_stdout(io.StringIO()): TS.main()
+        self.assertEqual([open(n, 'rb').read() for n in names], before)
+        ds = list(csv.DictReader(open(names[1], encoding='utf-8')))[0]
+        self.assertEqual(ds['kind'], 'synthetic'); self.assertIn('SYNTHETIC', ds['blurb'])
+        self.assertTrue(all(f['synthetic'] == '1' for f in csv.DictReader(open(names[2], encoding='utf-8'))))
+        rows = list(csv.DictReader(open(names[0], encoding='utf-8')))
+        tot = {}
+        d2p = {}
+        for r in rows:
+            tot[r['patient']] = tot.get(r['patient'], 0) + float(r['allowed'])
+            if r['door_to_provider'] != '':
+                self.assertEqual(r['stage'], 'Door and triage', r['patient'])
+                self.assertNotIn(r['patient'], d2p, r['patient'])
+                d2p[r['patient']] = float(r['door_to_provider'])
+        for it in DATA['items']:
+            if not it['lead']: self.assertAlmostEqual(tot.get(it['id'], 0), it['a']['allowed_total'], delta=1.5, msg=it['id'])
+        want_d2p = {it['id']: float(it['a']['door_to_provider']) for it in DATA['items'] if not it['lead'] and it['a']['door_to_provider'] is not None}
+        self.assertEqual(d2p, want_d2p)
+        out = self._node_end()
+        self.assertEqual(out, {it['id']: TS.end_of(it) for it in DATA['items'] if not it['lead']})
+
+    def _node_end(self):
+        js = r"""global.window = global; require(process.argv[2]); require(process.argv[1] + '/dotflow.js'); require(process.argv[1] + '/triage.js');
+          const d = require(process.argv[1] + '/journeys.json'); console.log(JSON.stringify(Object.fromEntries(d.items.filter(i => !i.lead).map(i => [i.id, TriageJourneys.endOf(i)]))));"""
+        return json.loads(subprocess.run(['node', '-e', js, HERE, prelude()], check=True, capture_output=True, text=True).stdout)
 
 if __name__ == '__main__':
     unittest.main()

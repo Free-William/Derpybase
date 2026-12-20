@@ -131,7 +131,8 @@ class Licences(unittest.TestCase):
                    "singer_sdk": "singer-sdk", "psycopg": "psycopg", "psycopg2": "psycopg2"}
         byid = {r["id"]: r for r in reg}
         ours = {os.path.splitext(os.path.basename(p))[0] for p in glob.glob(os.path.join(HERE, "*.py"))} | \
-               {"derpybase_mini", "dbconnect", "demo_warehouse", "bi_roundtrip", "blend"}
+               {"derpybase_mini", "semantic_layer", "dbconnect", "demo_warehouse", "bi_roundtrip", "blend", "pagekit", "rowkit"}
+        self.assertTrue(os.path.isfile(os.path.join(HERE, "..", "..", "semantic-layer", "ux", "pagekit", "pagekit.py")))
         stdlib = set(sys.stdlib_module_names)
         for p in glob.glob(os.path.join(HERE, "*.py")) + glob.glob(os.path.join(HERE, "fixtures", "*.py")):
             for node in ast.walk(ast.parse(open(p).read())):
@@ -252,6 +253,61 @@ class BringIn(Base):
         self.assertEqual(sorted(rec[0]["left_out"]), ["days_supply", "drug_class", "fill_date", "member_id"])
         attrs = {r[0] for r in ioc.open_store(self.store_path).execute("SELECT DISTINCT attr FROM current WHERE entity LIKE 'fills:%'")}
         self.assertEqual(attrs, {"paid_amt"})
+
+    def test_a_left_out_column_is_promoted_from_the_recorded_delivery_with_no_reload(self):
+        # Intake stages only approved columns. Every column of the delivery stays readable as a view (the minimum
+        # level), and "I need that" is one call: approve, admit from the recorded delivery, nothing restated.
+        src = self.csv_source()
+        mpath, first = self.bring(src, approvals=[("fills.fill_id", {}), ("fills.paid_amt", {})])
+        self.assertIn("days_supply", first[0]["left_out"])
+        cols, rows = bring_in.view(mpath, "fills", "left_out")
+        self.assertIn("days_supply", cols)
+        self.assertEqual([r["days_supply"] for r in rows], ["30", "90", "30", "30", "30"])
+        self.assertEqual(bring_in.view(mpath, "fills")[0], ["fill_id", "paid_amt"])   # the key comes along
+        levels = {c: lv for _s, c, lv in bring_in.column_levels(mpath, self.store_path)}
+        self.assertEqual((levels["days_supply"], levels["paid_amt"]), ("virtual", "loaded"))
+        got = bring_in.promote(mpath, "fills.days_supply", self.store_path, learned_at="2026-12-02T00:00:00Z")
+        self.assertEqual(got[0]["tall_rows_staged"], got[0]["admitted"])   # only the new column (and its term) was staged
+        conn = ioc.open_store(self.store_path)
+        new = conn.execute("SELECT attr, count(*) FROM store WHERE entity LIKE 'fills:%' AND learned_at >= '2026-12-02' GROUP BY attr").fetchall()
+        self.assertEqual(dict(new), {"days_supply": 5})
+        self.assertEqual({c: lv for _s, c, lv in bring_in.column_levels(mpath, self.store_path)}["days_supply"], "loaded")
+        # the feed keeps the decision: its next delivery carries the column with no further approval
+        later = self.csv_source(FILLS + "RX6,M4,statin,2026-03-04,12.50,60\n")
+        rec = bring_in.load(later, mpath, self.store_path, "2026-12-03T00:00:00Z")[0]
+        self.assertNotIn("days_supply", rec["left_out"])
+
+    def test_a_promotion_refuses_a_delivery_that_changed_since_it_was_recorded(self):
+        src = self.csv_source()
+        mpath, _ = self.bring(src, approvals=[("fills.fill_id", {}), ("fills.paid_amt", {})])
+        write(src, FILLS.replace("12.50,30", "12.50,31"))
+        before = self.count()
+        with self.assertRaises(ioc.IORefused):
+            bring_in.promote(mpath, "fills.days_supply", self.store_path)
+        with self.assertRaises(ioc.IORefused):
+            bring_in.view(mpath, "fills", "all")
+        self.assertEqual(self.count(), before)
+        self.assertEqual(ioc.read_mapping(mpath)[("fills", "days_supply")]["status"], "proposed")   # nothing approved either
+        with self.assertRaises(ioc.IORefused):
+            bring_in.promote(mpath, "fills.nothing_here", self.store_path)
+        with self.assertRaises(ioc.IORefused):
+            bring_in.promote(mpath, "fills.days_supply", self.store_path, field="measure")         # no aggregation
+
+    def test_promote_with_a_field_role_reaches_the_semantic_layer_in_one_step(self):
+        import semantic_layer as sl
+        src = self.csv_source()
+        mpath, _ = self.bring(src, approvals=[("fills.fill_id", {}), ("fills.paid_amt", {})])
+        sl.install(ioc.open_store(self.store_path), "2026-12-01T00:00:00Z")
+        got = bring_in.promote(mpath, "fills.days_supply", self.store_path, learned_at="2026-12-02T00:00:00Z",
+                               field="measure", aggregation="sum")
+        self.assertEqual(got[-1]["field"], "days_supply")
+        self.assertEqual(got[-1]["held"], 0)
+        f = sl.field(ioc.open_store(self.store_path), "days_supply")
+        self.assertEqual((f["role"], f["entity_kind"], f["source_attr"], f["aggregation"]), ("measure", "fills", "days_supply", "sum"))
+        self.assertEqual({c: lv for _s, c, lv in bring_in.column_levels(mpath, self.store_path)}["days_supply"], "field")
+
+    def test_the_levels_are_rows_in_order(self):
+        self.assertEqual([r["level"] for r in bring_in.read_levels()], ["virtual", "loaded", "field"])
 
     def test_unapproved_key_refuses_the_load(self):
         src = self.csv_source()

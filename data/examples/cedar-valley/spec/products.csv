@@ -1,0 +1,4 @@
+product,label,share,min_age,max_age,monthly_churn,new_joiners,paid_ratio,member_share_ratio,cost_index,ed_lift,rejoin_share,about
+COM,Commercial,0.52,0,64,0.012,0.012,0.82,0.12,1.15,0.8,0.3,employer plans; members and dependents under 65
+MA,Medicare Advantage,0.20,65,99,0.006,0.007,0.90,0.06,1.00,1.0,0.2,people 65 and over
+MCD,Medicaid,0.28,0,64,0.022,0.024,0.97,0.00,0.80,1.9,0.45,lower income; churns the most

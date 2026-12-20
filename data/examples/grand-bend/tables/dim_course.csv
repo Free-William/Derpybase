@@ -1,0 +1,85 @@
+course_key,school_id,course_code,title,subject,core
+255901001:ALG-1,255901001,ALG-1,Algebra I,Mathematics,1
+255901001:ALG-2,255901001,ALG-2,Algebra II,Mathematics,1
+255901001:ART-1,255901001,ART-1,Art I,Fine and Performing Arts,1
+255901001:ART2-EM,255901001,ART2-EM,Art II Electronic Media,Career and Technical Education,1
+255901001:ART3-EM,255901001,ART3-EM,Art III Electronic Media,Career and Technical Education,1
+255901001:BIO,255901001,BIO,Biology,Science,1
+255901001:CHEM,255901001,CHEM,Chemistry,Science,1
+255901001:CREAT-WR,255901001,CREAT-WR,Creative/Imaginative Writing,English Language Arts,1
+255901001:ECO-FE,255901001,ECO-FE,Economics With Free System Emphasis,Social Sciences and History,1
+255901001:ENG-1,255901001,ENG-1,English I,English Language Arts,1
+255901001:ENG-2,255901001,ENG-2,English II,English Language Arts,1
+255901001:ENG-3,255901001,ENG-3,English III,English Language Arts,1
+255901001:ENG-4,255901001,ENG-4,English IV,English Language Arts,1
+255901001:ENVIRSYS,255901001,ENVIRSYS,Environmental Systems,Life and Physical Sciences,1
+255901001:GEOM,255901001,GEOM,Geometry,Mathematics,1
+255901001:GOVT,255901001,GOVT,United States Government,Social Sciences and History,1
+255901001:HLTH-ED,255901001,HLTH-ED,Health Education,Social Sciences and History,1
+255901001:HUMT,255901001,HUMT,Humanities,Life and Physical Sciences,1
+255901001:PHOTJOUR,255901001,PHOTJOUR,Photojournalism,Career and Technical Education,1
+255901001:PHYSICS,255901001,PHYSICS,Physics,Science,1
+255901001:PRE-CALC,255901001,PRE-CALC,Precalculus,Mathematics,1
+255901001:SPAN-1,255901001,SPAN-1,Languages Other Than English Level I,Foreign Language and Literature,1
+255901001:SPAN-2,255901001,SPAN-2,Languages Other Than English Level II,Foreign Language and Literature,1
+255901001:SPAN-3,255901001,SPAN-3,Languages Other Than English Level III,Foreign Language and Literature,1
+255901001:TAMULTIM,255901001,TAMULTIM,Multimedia,Career and Technical Education,1
+255901001:US-HIST,255901001,US-HIST,United States History Since Reconstruction,Social Sciences and History,1
+255901001:W-HIST,255901001,W-HIST,World History Studies,Social Sciences and History,1
+255901001:WGEO,255901001,WGEO,World Geography Studies,Social Studies,1
+255901044:ART-06,255901044,ART-06,"Art, Departmentalized Grade 6",Fine and Performing Arts,1
+255901044:BAND-07,255901044,BAND-07,"Music/Band, Grade 7",Fine and Performing Arts,1
+255901044:BAND-08,255901044,BAND-08,"Music/Band, Grade 8",Fine and Performing Arts,1
+255901044:ELA-06,255901044,ELA-06,"English Language Arts, Grade 6",English Language Arts,1
+255901044:ELA-07,255901044,ELA-07,"English Language Arts And Reading, Grade 7",English Language Arts,1
+255901044:ELA-08,255901044,ELA-08,"English Language Arts And Reading, Grade 8",English Language Arts,1
+255901044:HLTH-07,255901044,HLTH-07,"Health Education, Grades 7-8","Physical, Health, and Safety Education",1
+255901044:HLTH-08,255901044,HLTH-08,"Health Education, Grades 7-8","Physical, Health, and Safety Education",1
+255901044:MATH-06,255901044,MATH-06,"Mathematics, Departmentalized Grade 6",Mathematics,1
+255901044:MATH-07,255901044,MATH-07,"Mathematics, Grade 7",Mathematics,1
+255901044:MATH-08,255901044,MATH-08,"Mathematics, Grade 8",Mathematics,1
+255901044:MUS-06,255901044,MUS-06,"General Music, Departmentalized Grade 6",Fine and Performing Arts,1
+255901044:PE-06,255901044,PE-06,"Physical Education, Grades 1-6","Physical, Health, and Safety Education",1
+255901044:PE-07,255901044,PE-07,"Physical Education, Grades 7-8","Physical, Health, and Safety Education",1
+255901044:PE-08,255901044,PE-08,"Physical Education, Grades 7-8","Physical, Health, and Safety Education",1
+255901044:SCI-06,255901044,SCI-06,"Science, Departmentalized Grade 6",Science,1
+255901044:SCI-07,255901044,SCI-07,"Science, Grade 7",Science,1
+255901044:SCI-08,255901044,SCI-08,"Science, Grade 8",Science,1
+255901044:SS-06,255901044,SS-06,"Social Studies, Departmentalized Grade 6",Social Studies,1
+255901044:SS-07,255901044,SS-07,"Social Studies, Grade 7",Social Studies,1
+255901044:SS-08,255901044,SS-08,"Social Studies, Grade 8",Social Studies,1
+255901107:ART-01,255901107,ART-01,"Art, Grade 1",Fine and Performing Arts,1
+255901107:ART-02,255901107,ART-02,"Art, Grade 2",Fine and Performing Arts,1
+255901107:ART-03,255901107,ART-03,"Art, Grade 3",Fine and Performing Arts,1
+255901107:ART-04,255901107,ART-04,"Art, Grade 4",Fine and Performing Arts,1
+255901107:ART-05,255901107,ART-05,"Art, Grade 5",Fine and Performing Arts,1
+255901107:ELA-01,255901107,ELA-01,"English Language Arts, Grade 1",English Language Arts,1
+255901107:ELA-02,255901107,ELA-02,"English Language Arts, Grade 2",English Language Arts,1
+255901107:ELA-03,255901107,ELA-03,"English Language Arts, Grade 3",English Language Arts,1
+255901107:ELA-04,255901107,ELA-04,"English Language Arts, Grade 4",English Language Arts,1
+255901107:ELA-05,255901107,ELA-05,"English Language Arts, Grade 5",English Language Arts,1
+255901107:MATH-01,255901107,MATH-01,"Mathematics, Grade 1",Mathematics,1
+255901107:MATH-02,255901107,MATH-02,"Mathematics, Grade 2",Mathematics,1
+255901107:MATH-03,255901107,MATH-03,"Mathematics, Grade 3",Mathematics,1
+255901107:MATH-04,255901107,MATH-04,"Mathematics, Grade 4",Mathematics,1
+255901107:MATH-05,255901107,MATH-05,"Mathematics, Grade 5",Mathematics,1
+255901107:MUS-01,255901107,MUS-01,"Music, Grade 1",Fine and Performing Arts,1
+255901107:MUS-02,255901107,MUS-02,"Music, Grade 2",Fine and Performing Arts,1
+255901107:MUS-03,255901107,MUS-03,"Music, Grade 3",Fine and Performing Arts,1
+255901107:MUS-04,255901107,MUS-04,"Music, Grade 4",Fine and Performing Arts,1
+255901107:MUS-05,255901107,MUS-05,"Music, Grade 5",Fine and Performing Arts,1
+255901107:PE-01,255901107,PE-01,"Physical Education, Grades 1-6","Physical, Health, and Safety Education",1
+255901107:PE-02,255901107,PE-02,"Physical Education, Grades 1-6","Physical, Health, and Safety Education",1
+255901107:PE-03,255901107,PE-03,"Physical Education, Grades 1-6","Physical, Health, and Safety Education",1
+255901107:PE-04,255901107,PE-04,"Physical Education, Grades 1-6","Physical, Health, and Safety Education",1
+255901107:PE-05,255901107,PE-05,"Physical Education, Grades 1-6","Physical, Health, and Safety Education",1
+255901107:SCI-01,255901107,SCI-01,"Science, Grade 1",Science,1
+255901107:SCI-02,255901107,SCI-02,"Science, Grade 2",Science,1
+255901107:SCI-03,255901107,SCI-03,"Science, Grade 3",Science,1
+255901107:SCI-04,255901107,SCI-04,"Science, Grade 4",Science,1
+255901107:SCI-05,255901107,SCI-05,"Science, Grade 5",Science,1
+255901107:SS-01,255901107,SS-01,"Social Studies, Grade 1",Social Studies,1
+255901107:SS-02,255901107,SS-02,"Social Studies, Grade 2",Social Studies,1
+255901107:SS-03,255901107,SS-03,"Social Studies, Grade 3",Social Studies,1
+255901107:SS-04,255901107,SS-04,"Social Studies, Grade 4",Social Studies,1
+255901107:SS-05,255901107,SS-05,"Social Studies, Grade 5",Social Studies,1

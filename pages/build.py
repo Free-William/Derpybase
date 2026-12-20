@@ -6,7 +6,7 @@ members.csv (which page shows which part; a part may sit on several pages). Writ
 - the top-bar menu between <!-- menu:start --> and <!-- menu:end --> in README.md and every page;
 - each page's parts table between <!-- parts:start --> and <!-- parts:end -->;
 - pages/diagrams/*.svg: the approach diagrams, from pages/diagrams/rows (see draw.py);
-- pages/module-map.svg: the core and the five offerings as columns, every part as a row,
+- pages/module-map.svg: the core and the parts built on it as columns, every part as a row,
   and a line through each part that sits in more than one, so the overlap is the picture.
 
   python pages/build.py           # rewrite the blocks and the map
@@ -102,7 +102,7 @@ def module_map(pages, things, members):
     shared = sum(1 for t in order if len(homes[t['id']]) > 1)
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" '
            f'aria-labelledby="t d" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">',
-           '<title id="t">DERPYBase: the core and five offerings, drawn from rows</title>',
+           '<title id="t">DERPYBase: the core, Mind Palace, Derpish, Studio and Enterprise, drawn from rows</title>',
            f'<desc id="d">{len(order)} parts as rows, {len(cols)} columns. {shared} parts sit in more than one '
            'column; a line joins their dots. Drawn from pages/rows by pages/build.py.</desc>',
            '<style>',
@@ -117,7 +117,7 @@ def module_map(pages, things, members):
            '</style>',
            f'<rect class="bg" width="{w}" height="{h}" rx="10"/>',
            f'<text class="ink" x="16" y="28" font-size="17" font-weight="600">One store, many doorways</text>',
-           f'<text class="ink2" x="16" y="48" font-size="12">Each part lives once. Blue: a part that sits in more than one offering ({shared} of {len(order)}).</text>']
+           f'<text class="ink2" x="16" y="48" font-size="12">Each part lives once. Blue: a part that sits in more than one part ({shared} of {len(order)}).</text>']
     for i, c in enumerate(cols):
         x = left + cw * i + cw / 2
         out.append(f'<text class="ink" x="{x}" y="{top - 14}" font-size="12" font-weight="600" text-anchor="middle">{escape(c["label"])}</text>')
@@ -136,7 +136,7 @@ def module_map(pages, things, members):
             names = ', '.join(cols[k]['label'] for k in hs)
             out.append(f'<circle class="col {"sh" if many else "dot"}" cx="{x}" cy="{y}" r="5" '
                        f'style="animation-delay:{i * .2 + j * .015:.2f}s"><title>{escape(t["title"])}: {escape(names)}</title></circle>')
-    out.append(f'<text class="ink2" x="16" y="{h - 18}" font-size="11">Drawn from pages/rows/members.csv by pages/build.py. Lines: parts shared across offerings.</text>')
+    out.append(f'<text class="ink2" x="16" y="{h - 18}" font-size="11">Drawn from pages/rows/members.csv by pages/build.py. Lines: pieces shared across parts.</text>')
     out.append('</svg>')
     return '\n'.join(out) + '\n'
 

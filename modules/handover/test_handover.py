@@ -318,6 +318,12 @@ class Kit(unittest.TestCase):
         for word in (bytes.fromhex("6e656d70"), bytes.fromhex("6e6f6e6576696c")):   # a name our human keeps private
             self.assertNotIn(word.decode(), text.lower())
 
+    def test_short_why_drops_the_source_and_keeps_reconstructed(self):
+        self.assertEqual(ho.short_why("It broke twice (Habitat 1)."), "It broke twice.")
+        self.assertEqual(ho.short_why("Guessed (reconstructed from X)"), "Guessed. (Reconstructed.)")
+        self.assertEqual(ho.short_why("No source here."), "No source here.")
+        self.assertIn("_Why:_", ho.essentials())
+
     def test_essentials_green_ids_match_the_green_module_when_present(self):
         ids = [r["id"] for r in ho.read_csv(os.path.join(ho.ROWS, "essentials.csv")) if r["section"] == "Green commitments"]
         self.assertEqual(ids, ["G1", "G2", "G3", "G4", "G5", "G6"])
@@ -343,6 +349,33 @@ class Kit(unittest.TestCase):
         self.assertIn("Yours:\n  %s [claimed]" % w1, text)
         self.assertIn(w3, text)
         self.assertIn("Hello from Antigravity", text)
+
+    def test_inbox_prints_none_when_yours_is_empty_and_hides_local_only_from_premium(self):
+        w_local = sb.post_work(self.bus, "will", "Index local notes", needs_box="any", tier="local",
+                               written_at=self.c.at(20))
+        v = ho.bus_view(sb.fold(self.bus.entries()))
+        codex_ib = ho.inbox(v, "codex")
+        self.assertIn("Yours:\n  none\n", codex_ib)
+        self.assertNotIn(w_local, codex_ib)
+        plan = {r["writer"]: r for r in ho.budget(v, now=T0 + 25 * 60)}
+        self.assertNotIn(w_local, plan["codex"]["next_work"])
+        # Local residents still see tier=local work in their queue
+        res_ib = ho.inbox(v, "residents")
+        self.assertIn(w_local, res_ib)
+
+    def test_unsafe_memory_keys_and_escaping_paths_are_rejected(self):
+        for bad_key in ("../../escaped", "../outside", "sub/nested", "sub\\nested", "C:drive", ".hidden", ".."):
+            bad_rows = [{"key": bad_key, "name": "Bad", "description": "d", "mem_type": "project",
+                         "updated": "2026-12-05", "body": "no"}]
+            with self.assertRaises(ValueError, msg=bad_key):
+                ho.kit_files(bad_rows, ho.empty_view(T0), [], [])
+            bad_csv = os.path.join(self.mem, "bad.csv")
+            ho.write_rows(bad_rows, ho.MEM_FIELDS, bad_csv)
+            sub_kit = os.path.join(self.out, "nested", "kit")
+            with self.assertRaises(ValueError, msg=bad_key):
+                ho.build(bad_csv, None, sub_kit)
+            self.assertFalse(os.path.exists(os.path.join(self.out, "escaped.md")))
+            self.assertFalse(os.path.exists(os.path.join(self.out, "nested", "outside.md")))
 
     def test_cli_allowance_writes_a_memory_row_the_budget_reads(self):
         ho.main(["allowance", "--bus", self.d, "--as", "gemini", "--window-used", "12",

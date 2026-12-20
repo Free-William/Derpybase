@@ -318,7 +318,7 @@ function introHTML(legend){
     : `${tiles}, computed live. Click a bar to cross-filter, or add a slicer.`;
   const L = LAYERS || {}, both = `--la:${(L.fin || {}).col};--lb:${(L.care || {}).col}`;
   const leg = legend ? `<span class="dsl-leg" aria-hidden="true"><span title="${esc(L.fin.name)}: ${esc(L.fin.note)}"><span class="lyr" style="background:${L.fin.col}"></span>Finance</span><span title="${esc(L.care.name)}: ${esc(L.care.note)}"><span class="lyr" style="background:${L.care.col}"></span>Care</span><span title="A key both layers share (Payer, Month)"><span class="lyr key" style="${both}"></span>shared key</span><span title="A field or tile that combines both layers"><span class="lyr both" style="${both}"></span>both</span></span>` : '';
-  const about = `<div class="dsl-aboutpop" id="dslabout" role="dialog" aria-label="About this dashboard" hidden>${seeded ? `<p><b>This is DERPYBase Studio</b>, on an invented health plan: three payers, their members and claims, computed live in this page. These tiles are what the AI box builds for <b>“Cost and care network across both layers”</b>. Click a bar or a block to cross-filter, add a slicer, press ▶ Replay to watch a tile being built, or open <b>Build</b> to snap your own view together.</p>` : ''}<p>Pin views from the Build tab, or ask the AI. It builds every tile through the same field list and shelves you use, so you can watch, stop, and edit any step.</p>${legend || ''}</div>`;
+  const about = `<div class="dsl-aboutpop" id="dslabout" role="dialog" aria-label="About this dashboard" hidden><p>For People and AI that make mistakes.</p>${seeded ? `<p><b>This is DERPYBase Studio</b>, on an invented health plan: three payers, their members and claims, computed live in this page. These tiles are what the AI box builds for <b>“Cost and care network across both layers”</b>. Click a bar or a block to cross-filter, add a slicer, press ▶ Replay to watch a tile being built, or open <b>Build</b> to snap your own view together.</p>` : ''}<p>Pin views from the Build tab, or ask the AI. It builds every tile through the same field list and shelves you use, so you can watch, stop, and edit any step.</p>${legend || ''}</div>`;
   return `<div class="dsl-intro"><span class="dsl-line">${esc(line)}</span>${leg}<button class="dsl-about" data-dslabout aria-expanded="false" aria-controls="dslabout">${legend ? `<span class="sw" aria-hidden="true"><span class="lyr" style="background:${L.fin.col}"></span><span class="lyr" style="background:${L.care.col}"></span></span>Two layers` : 'About'} <span aria-hidden="true">ⓘ</span></button></div>${about}`;
 }
 // the tile's provenance line: one line, darker grey, the full text on hover; the receipt popover holds the details
@@ -458,7 +458,15 @@ document.addEventListener('keydown', e => {
     if (DS.open){ closePop(true); return; }
     if (DS.about){ toggleAbout(false); const b = document.querySelector('[data-dslabout]'); b && b.focus(); return; }
     const rp = document.getElementById('rpop'); if (rp && rp.classList.contains('on')) return;
-    if (DS.clear()) e.preventDefault();
+    // keep the keyboard where it was: the same tile's chart (or the same cell) once the tiles redraw
+    const tile = t.closest && t.closest('#tiles .tile'), ti = tile ? tile.dataset.ti : null, wasSvg = !!(t.matches && t.matches('svg.dv-svg'));
+    const cfd = t.dataset && t.dataset.cfd, cfv = t.dataset && t.dataset.cfv;
+    if (DS.clear()){
+      e.preventDefault();
+      const el = ti != null && document.querySelector(`#tiles .tile[data-ti="${ti}"]`);
+      const back = el && ((wasSvg && el.querySelector('svg.dv-svg')) || (cfd && el.querySelector(`[data-cfd="${CSS.escape(cfd)}"][data-cfv="${CSS.escape(cfv || '')}"]`)) || el.querySelector('svg.dv-svg,[tabindex],button'));
+      back && back.focus();
+    }
     return;
   }
   // Enter or Space on a focused mark or cell picks it (ctrl or cmd adds); a chart's focused mark comes from its arrow keys

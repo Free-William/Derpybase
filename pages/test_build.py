@@ -20,10 +20,10 @@ class RealTree(unittest.TestCase):
 
     def test_menu_marks_the_current_page(self):
         pages, _, _ = build.load()
-        bar = build.menu(pages, 'pages/ai.md')
-        self.assertIn('**AI improvement**', bar)
+        bar = build.menu(pages, 'pages/mind-palace.md')
+        self.assertIn('**Mind Palace**', bar)
         self.assertIn('[Home](../README.md)', bar)
-        self.assertNotIn('(ai.md)', bar)
+        self.assertNotIn('(mind-palace.md)', bar)
 
     def test_map_joins_shared_parts(self):
         pages, things, members = build.load()
@@ -126,6 +126,25 @@ class Diagrams(unittest.TestCase):
         self.assertTrue(any('unknown node nowhere' in b for b in bad))
         self.assertTrue(any('unknown route sideways' in b for b in bad))
 
+
+
+class DerpishVizzes(unittest.TestCase):
+    def test_the_derpish_vizzes_are_current_and_match_the_interpreter(self):
+        import subprocess
+        here = os.path.dirname(os.path.abspath(__file__))
+        r = subprocess.run([sys.executable, os.path.join(here, 'derpish-viz', 'draw.py'), '--check'], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_a_wrong_plane_is_caught(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('derpish_viz_draw', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'derpish-viz', 'draw.py'))
+        draw = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(draw)
+        rolls = draw.rows('rolls.csv')
+        pl = draw.planes(rolls)
+        pl['answer'][0][0] = not pl['answer'][0][0]      # roll A's answer flipped
+        with self.assertRaises(SystemExit):
+            draw.check_against_interpreter(rolls, pl)
 
 if __name__ == '__main__':
     unittest.main()

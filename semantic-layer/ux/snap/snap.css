@@ -38,12 +38,17 @@ body.snap #keyset h4{margin:0}
 body.snap .chip .x{min-width:22px;min-height:22px;font-size:15px}
 #tree .obj:focus-visible,#q:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .teeth .s{fill:#fff;stroke:#55556a;stroke-width:1.4}
-.teeth .t.need{fill:#e4e4ee;stroke:#44445a;stroke-width:1.4}
-.teeth .s.reach{fill:#fff;stroke:#44445a;stroke-width:1.4}
+.teeth .t.need{fill:var(--tc,#e4e4ee);stroke:#44445a;stroke-width:1.4}
+.teeth .s.reach{fill:var(--tc,#fff);fill-opacity:.3;stroke:#44445a;stroke-width:1.4}
+/* tooth shapes and colours are rows (snap/teeth_*.csv); the picker says what shape and colour show */
+.teethpick{display:inline-flex;gap:2px;margin-left:8px;vertical-align:middle;flex-wrap:wrap}
+.teethpick button{font:inherit;font-size:11px;padding:1px 7px;border:1px solid var(--line,#ccc);border-radius:9px;background:transparent;color:inherit;cursor:pointer}
+.teethpick button[aria-pressed="true"]{background:var(--accent,#4b3fd1);border-color:var(--accent,#4b3fd1);color:#fff}
+.teeth.key{overflow:visible;vertical-align:-1px}
 .teeth .s.miss{fill:none;stroke:none}
-.teeth .t.need.lock{fill:var(--accent);stroke:var(--accent)}
+.teeth .t.need.lock{fill:var(--tc,var(--accent));stroke:var(--accent);stroke-width:2.2}
 .teeth .t.need.clash{fill:var(--held);stroke:var(--held)}
-.teeth .s.reach.plug{fill:var(--accent);stroke:var(--accent);stroke-width:1.4}
+.teeth .s.reach.plug{fill:var(--tc,var(--accent));fill-opacity:.62;stroke:var(--accent);stroke-width:2}
 .chip.clash .teeth .t.need.x,.chip.clash .teeth .s.x{fill:var(--held);stroke:var(--held)}
 .chip.clash .teeth .s.miss.x{fill:var(--held)}
 body.snap .chip.clash{animation:snapShake .42s ease 2;border-color:var(--held)}
@@ -137,3 +142,8 @@ body.snap .chip.snapin::after{content:"";position:absolute;inset:-4px;border-rad
   body.snap .chip.snapin::after{display:none}
 }
 @media (max-width: 820px){ .snapplate{min-width:0;flex-direction:row;flex-wrap:wrap;gap:4px 10px;border:0;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);margin:2px 0;width:100%} .snapplate .ph{width:100%} }
+
+.snapplate .pr .bt.tooth{fill:var(--tc,#e4e4ee);stroke:#44445a;stroke-width:2}
+.snapplate .pr.idle .bt.tooth{fill-opacity:.4}
+.snapplate .pr.lock .bt.tooth{stroke:var(--accent);stroke-width:3}
+.snapplate .pr.clash .bt.tooth,.snapplate .pr.flash .bt.tooth{fill:var(--held);stroke:var(--held)}

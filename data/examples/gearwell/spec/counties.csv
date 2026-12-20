@@ -1,0 +1,13 @@
+fips,county,zip3,share,about
+39035,Cuyahoga,441,0.20,real Ohio county codes so SVI and other county metadata join; places inside are invented
+39049,Franklin,432,0.16,
+39061,Hamilton,452,0.12,
+39153,Summit,443,0.08,
+39095,Lucas,436,0.08,
+39113,Montgomery,454,0.08,
+39099,Mahoning,445,0.06,
+39151,Stark,447,0.06,
+39093,Lorain,440,0.05,
+39017,Butler,450,0.04,
+39057,Greene,453,0.03,
+39089,Licking,430,0.04,

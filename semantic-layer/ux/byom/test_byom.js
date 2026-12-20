@@ -11,6 +11,8 @@
 //  - an unreadable reply, an unreachable server and a refusal each do the right thing;
 //  - the Anthropic call carries the browser header, and a key is kept only for the tab unless you tick remember;
 //  - Esc stops a slow model and nothing is built; a tile's replay never calls the model;
+//  - a small model in this tab (WebLLM, a stand-in module): never holds up an ask while it downloads, says when the
+//    browser has no WebGPU, and once loaded plans through the same gates with nothing fetched;
 //  - reduced motion drops the animations.
 // Run: node byom/test_byom.js [path/to/studio.html]
 'use strict';
@@ -54,7 +56,7 @@ const GOOD = {title: 'Where the money goes', tiles: [
   await p.click('#aiwho');
   check('picker opens', await p.isVisible('#aipop'));
   const groups = await p.$$eval('#ai_p optgroup', gs => gs.map(g => [g.label, [...g.querySelectorAll('option')].map(o => o.value)]));
-  check('groups in kind order', groups.map(g => g[0].match(/^\w+/)[0]).join() === 'Built,On,Cloud,Anything', groups);
+  check('groups in kind order', groups.map(g => g[0].match(/^\w+/)[0]).join() === 'Built,In,On,On,Cloud,Anything', groups);
   check('every provider row is offered', groups.flatMap(g => g[1]).length === await p.evaluate(() => BYOM.providers.length));
   check('savant is offered as built in', groups[0][1].includes('savant') && await p.$eval('#ai_p option[value=savant]', o => !o.disabled));
   check('rules: nothing leaves the page', (await p.textContent('#aipop')).includes('Nothing leaves the page'));
@@ -105,16 +107,16 @@ const GOOD = {title: 'Where the money goes', tiles: [
     {title: 'Unbuilt', rows: ['payer'], vals: [await p.evaluate(() => FIELDS.find(f => f.role === 'measure' && f.status === 'not_built').id)], viz: 'bars', why: 'x'},
     {title: 'Odd chart, no reason', rows: ['payer'], vals: ['paid'], viz: 'radar'},
     {title: 'Avoided pair', rows: ['provider'], vals: ['pmpm'], viz: 'bars', why: 'x'},
-    {title: 'Too many', rows: ['payer'], vals: ['paid', 'pmpm', 'mm_any', 'claim_events', 'happiness'], viz: 'table', why: 'x'},
+    {title: 'Too many, top 3', rows: ['payer'], vals: ['paid', 'pmpm', 'mm_any', 'claim_events', 'happiness'], viz: 'table', why: 'x', topN: 9},
   ]};
   p.reply = r => r.fulfill(oa('Sure! Here is the plan:\n```json\n' + JSON.stringify(BAD) + '\n```'));
   await p.evaluate(() => { state.dash = []; });
   await askFor(p, 'mixed bag');
   const t4 = await titles(p), l4 = await logText(p);
   check('good tile beside bad ones builds', t4.length === 1 && t4[0] === 'Fine one', t4);
-  for (const g of ['reach', 'role', 'built', 'choice', 'size', 'reason', 'pairs']) check('gate ' + g + ' holds its tile', l4.includes(`Held by the ${g} gate`), g);
+  for (const g of ['reach', 'role', 'built', 'choice', 'size', 'reason', 'pairs', 'claims']) check('gate ' + g + ' holds its tile', l4.includes(`Held by the ${g} gate`), g);
   check('fenced JSON with prose read', /Planned by/.test(l4));
-  check('every gate row is exercised', await p.evaluate(() => BYOM.rows.gates.map(g => g.gate).sort().join()) === 'built,choice,pairs,reach,reason,role,shape,size');
+  check('every gate row is exercised', await p.evaluate(() => BYOM.rows.gates.map(g => g.gate).sort().join()) === 'built,choice,claims,pairs,reach,reason,role,shape,size');
   check('pairs gate quotes the dictionary reason', /attribution rule/.test(l4));
   check('prompt carries the avoid pairs', /- pmpm by provider: /.test(sys));
   const unit = await p.evaluate(() => [BYOM.check(null).held[0].gate, BYOM.check({tiles: 'no'}).held[0].gate, BYOM.check([]).held[0].gate, BYOM.check({title: 't', tiles: Array(7).fill({title: 'a', vals: ['paid'], viz: 'table', why: 'w'})}).held[0].gate]);
@@ -128,9 +130,25 @@ const GOOD = {title: 'Where the money goes', tiles: [
     check('misplaced fields are moved and the tile builds', t.length === 1 && sp && sp.rows.join() === 'payer' && sp.vals.join() === 'paid', sp);
     check('the move is said in the log', /moved Paid amount.* to the numbers/.test(l) && /moved Payer to the categories/.test(l), l.slice(0, 500)); }
 
+  // 4b2. shelf aliases (categories / measures from contract.csv) normalize cleanly and prompt names both shelves
+  check('prompt labels rows as categories and vals as measures', /rows \(categories\) and vals \(measures\)/.test(sys));
+  p.reply = r => r.fulfill(oa('Here is a plan using {payer} and {paid}:\n' + '{"title": "Aliases", "tiles": [{"title": "Paid by payer", "categories": ["payer"], "measures": ["paid"], "viz": "bars", "why": "Money by insurer.",}],}'));
+  await p.evaluate(() => { state.dash = []; });
+  await askFor(p, 'paid by payer');
+  { const t = await titles(p), l = await logText(p), sp = await p.evaluate(() => state.dash[0] && {rows: state.dash[0].rows, vals: state.dash[0].vals});
+    check('categories/measures aliases and prose braces + trailing commas build the tile', t.length === 1 && sp && sp.rows.join() === 'payer' && sp.vals.join() === 'paid', {t, sp, l: l.slice(0, 400)});
+    check('alias normalization is noted in the log', /read categories as the categories shelf/i.test(l) && /read measures as the measures shelf/i.test(l), l.slice(0, 500)); }
+
+  // 4b3. an empty silent plan (tiles: [], no refusals) is held by shape and falls back instead of leaving a blank board
+  p.reply = r => r.fulfill(oa(JSON.stringify({title: 'Nothing', tiles: [], refusals: []})));
+  await p.evaluate(() => { state.dash = []; });
+  await askFor(p, 'cost overview');
+  { const t = await titles(p), l = await logText(p);
+    check('empty silent plan falls back to rules instead of blank board', t.length > 0 && /wasn't a plan Studio can read/.test(l), {t, l: l.slice(0, 300)}); }
+
   // 4c. the model name isn't installed (Ollama reads llama3.2 as llama3.2:latest): Studio reads /models and uses the closest chat model
   p.reply = r => { const u = r.request().url();
-    if (/\/models$/.test(u)) return r.fulfill({status: 200, contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: JSON.stringify({data: [{id: 'nomic-embed-text:latest'}, {id: 'llama3.2:3b'}, {id: 'gemma3:4b'}]})});
+    if (/\/models$/.test(u)) return r.fulfill({status: 200, contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: JSON.stringify({data: [{id: 'nomic-embed-text:latest'}, {id: 'paraphrase-multilingual:latest'}, {id: 'llama3.2:3b'}, {id: 'gemma3:4b'}]})});
     const m = JSON.parse(r.request().postData() || '{}').model;
     if (m === 'llama3.2:3b') return r.fulfill(oa(JSON.stringify(GOOD)));
     return r.fulfill({status: 404, contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: JSON.stringify({error: {message: `model '${m}' not found`}})}); };
@@ -139,13 +157,22 @@ const GOOD = {title: 'Where the money goes', tiles: [
   { const t = await titles(p), l = await logText(p), sent = p.calls.filter(c => /chat\/completions$/.test(c.url)).slice(-2).map(c => JSON.parse(c.body).model);
     check('closest installed model used', t.includes('PMPM by payer') && sent.join() === 'llama3.2,llama3.2:3b', sent);
     check('the swap is said in the log', /llama3\.2 isn't installed, so Studio used llama3\.2:3b/i.test(l), l.slice(0, 400));
-    check('an embedding model is never picked', !sent.includes('nomic-embed-text:latest')); }
+    check('an embedding model is never picked', !sent.includes('nomic-embed-text:latest') && !sent.includes('paraphrase-multilingual:latest')); }
   await p.click('#aiwho');
   await p.waitForFunction(() => document.querySelectorAll('#ai_ml option').length > 0, null, {timeout: 5000}).catch(() => {});
   check('Model box offers the installed chat models', (await p.$$eval('#ai_ml option', os => os.map(o => o.value))).join() === 'llama3.2:3b,gemma3:4b');
   await p.click('#ai_t'); await p.waitForSelector('#ai_s.good, #ai_s.bad');
   check('Test names the installed models when the name is wrong', /isn't installed\. This server has: llama3\.2:3b, gemma3:4b/.test(await p.textContent('#ai_s')), await p.textContent('#ai_s'));
   await p.keyboard.press('Escape');
+
+  // 4d. empty local model reads /models first instead of failing with "model is required"
+  await use(p, {provider: 'ollama', model: ''});
+  await p.evaluate(() => { state.dash = []; });
+  await askFor(p, 'where does the money go?');
+  { const t = await titles(p), l = await logText(p), last = JSON.parse(p.calls.filter(c => /chat\/completions$/.test(c.url)).slice(-1)[0].body);
+    check('empty local model reads /models and skips embedding models', t.includes('PMPM by payer') && last.model === 'llama3.2:3b', {t, model: last.model});
+    check('log notes the /models pick', /No model was set, so Studio used llama3\.2:3b from \/models/.test(l), l.slice(0, 400)); }
+  await use(p, {provider: 'ollama', model: 'llama3.2'});
 
   // 5. an unreadable reply falls back to the rules, and says so
   p.reply = r => r.fulfill(oa('I think you should look at costs by payer.'));
@@ -249,6 +276,80 @@ const GOOD = {title: 'Where the money goes', tiles: [
   check('remember moves the key', await p.evaluate(() => localStorage.getItem('derpybase.ai.key') === 'sk-test-123' && !sessionStorage.getItem('derpybase.ai.key')));
   await p.evaluate(() => localStorage.setItem('derpybase.ai', JSON.stringify({provider: 'nope'})));
   check('an unknown provider falls back to rules', await p.evaluate(() => BYOM.cfg().provider) === 'rules');
+  await ctx.close();
+
+  // 11b. a small model inside this tab: the WebLLM module is a stand-in served for esm.run, WebGPU is stubbed per context
+  const FAKE_WL = `export async function CreateMLCEngine(model, o){
+    o.initProgressCallback({progress: 0.4}); window.__wlModel = model;
+    await new Promise(r => { window.__wlGo = r; if (window.__wlReady) r(); });
+    o.initProgressCallback({progress: 1});
+    return {chat: {completions: {create: async req => { window.__wlReq = req; return {choices: [{message: {role: 'assistant', content: window.__wlReply}}]}; }}}};
+  }`;
+  const inTab = async gpu => {
+    const r = await fresh();
+    if (!gpu) await r.p.evaluate(() => { BYOM.gpu.has = () => false; });
+    await r.ctx.route(/esm\.run/, rt => { r.p.calls.push({url: rt.request().url()}); return rt.fulfill({status: 200, contentType: 'text/javascript', headers: {'access-control-allow-origin': '*'}, body: FAKE_WL}); });
+    await r.p.evaluate(g => { window.__wlReply = g; }, JSON.stringify(GOOD));
+    return r;
+  };
+  ({ctx, p} = await inTab(false));
+  await p.click('#aiwho'); await p.selectOption('#ai_p', 'webllm');
+  { const t = await p.textContent('#aipop');
+    check('browser: nothing leaves the page', t.includes('Nothing leaves the page') && !t.includes('What is sent'));
+    check('browser: size from the model rows', /about 1\.1 GB/.test(t), t.slice(0, 400));
+    check('browser: says when there is no WebGPU', t.includes('no WebGPU')); }
+  check('browser: model list is the browser_models rows', (await p.$$eval('#ai_ml option', os => os.map(o => o.value))).join() === (await p.evaluate(() => BYOM.rows.browser_models.map(m => m.model).join())));
+  await p.click('#ai_ok');
+  check('browser: purple dot kind', await p.getAttribute('#aiwho', 'data-kind') === 'browser');
+  await askFor(p, 'cost overview');
+  { const l = await logText(p); check('no WebGPU: rules plan it and the log says why', /no WebGPU/.test(l) && /rule-based planner/.test(l), l.slice(0, 400)); }
+  check('no WebGPU: the module is never fetched', !p.calls.some(c => /esm\.run/.test(c.url)), p.calls);
+  check('no WebGPU: tiles still built', (await titles(p)).length > 0);
+  await ctx.close();
+
+  ({ctx, p} = await inTab(true));
+  await use(p, {provider: 'webllm', base_url: 'https://esm.run/@mlc-ai/web-llm@0.2.89', model: 'Qwen3.5-2B-q4f16_1-MLC'});
+  { let waited = false; await p.fill('#askq', 'cost overview'); await p.click('#askbtn');
+    try { await p.waitForFunction(() => !AG.running && !document.querySelector('#askbtn.byom-busy'), null, {timeout: 20000}); } catch (e) { waited = true; }
+    check('downloading: the ask does not wait for the download', !waited);
+    if (waited){ await p.evaluate(() => { window.__wlReady = true; window.__wlGo && window.__wlGo(); }); await p.waitForFunction(() => !AG.running && !document.querySelector('#askbtn.byom-busy'), null, {timeout: 60000}); }
+    await p.waitForTimeout(150); }
+  { const l = await logText(p); check('downloading: the ask is not held up, the rules plan it', /still downloading its model \(\d+%\)/.test(l) && /rule-based planner/.test(l), l.slice(0, 400)); }
+  check('downloading: the button shows progress', /40%/.test(await p.textContent('#aiwho')));
+  check('downloading: the right model is loading', await p.evaluate(() => window.__wlModel) === 'Qwen3.5-2B-q4f16_1-MLC');
+  await p.evaluate(() => { window.__wlReady = true; window.__wlGo && window.__wlGo(); });
+  await p.waitForFunction(() => BYOM.engine.engine);
+  check('ready: the progress leaves the button', !/%/.test(await p.textContent('#aiwho')));
+  await p.evaluate(() => { state.dash = []; }); const callsBefore = p.calls.length;
+  await askFor(p, 'where does the money go');
+  { const l = await logText(p), t = await titles(p);
+    check('ready: tiles from the in-tab model', t.includes('PMPM by payer'), t);
+    check('ready: log names the in-tab model', /Planned by A small model in this browser \(Qwen3\.5-2B-q4f16_1-MLC\), the AI you chose/.test(l), l.slice(0, 300)); }
+  { const req = await p.evaluate(() => window.__wlReq);
+    check('ready: system prompt from the contract rows, thinking off', /Reply with ONE JSON object/.test(req.messages[0].content) && req.extra_body.enable_thinking === false && req.temperature === 0); }
+  check('ready: nothing is fetched once the model is in the tab', p.calls.length === callsBefore && p.calls.filter(c => /esm\.run/.test(c.url)).length === 1, p.calls.map(c => c.url));
+  await ctx.close();
+
+  // 11c. what the live browser-model run on BEAST found (12-16): plain synonyms, and titles that promise what the tile won't show
+  ({ctx, p} = await fresh());
+  { const r = await p.evaluate(() => {
+      const t = (title, x) => Object.assign({title, rows: ['payer'], vals: ['pmpm'], viz: 'bars', why: 'A reason.'}, x || {});
+      const one = tile => BYOM.check({title: 'x', tiles: [tile]});
+      const a = one(t('Cost by payer', {viz: 'bar'})), b = one(t('Cost by payer', {viz: 'Column'})), c = one(t('Cost by payer', {viz: 'scatter'}));
+      const d = one(t('Top 5 payers by cost')), e = one(t('Payers, sorted descending')), f = one(t('Top 5 payers by cost', {topN: 12}));
+      const g = one(t('Top 5 payers by cost', {topN: 5})), h = one(t('Cost by payer, sorted ascending', {sort: 'descending'}));
+      return {a: [a.plan.tiles[0] && a.plan.tiles[0].viz, a.plan.moved.join()], b: b.plan.tiles[0] && b.plan.tiles[0].viz, c: c.held.map(x => x.gate),
+              d: [d.plan.tiles[0].topN, d.plan.moved.join()], e: e.plan.tiles[0].sort, f: [f.plan.tiles.length, f.held.map(x => x.gate), f.held.map(x => x.say).join()],
+              g: [g.plan.tiles[0].topN, g.held.length], h: h.held.map(x => x.gate)};
+    });
+    check('alias: "bar" is read as bars, and the log says so', r.a[0] === 'bars' && /read viz “bar” as “bars”/.test(r.a[1]), r.a);
+    check('alias: case-insensitive ("Column" is bars)', r.b === 'bars', r.b);
+    check('alias: an unknown chart is still held', r.c.join() === 'choice', r.c);
+    check('claims: "Top 5" with no topN becomes topN 5, and the log says so', r.d[0] === 5 && /title says “Top 5”/.test(r.d[1]), r.d);
+    check('claims: "sorted descending" with no sort becomes desc', r.e === 'desc', r.e);
+    check('claims: "Top 5" with topN 12 is held by the claims gate', r.f[0] === 0 && r.f[1].join() === 'claims' && /says one thing in its title/.test(r.f[2]), r.f);
+    check('claims: a title that matches its settings passes untouched', r.g[0] === 5 && r.g[1] === 0, r.g);
+    check('claims: "ascending" with sort "descending" (read as desc) is held', r.h.join() === 'claims', r.h); }
   await ctx.close();
 
   // 12. reduced motion: no pop-in, no sweep

@@ -1,5 +1,6 @@
 k,t,d,w,run,per
 Present,Present the dashboard,"One tile at a time, full screen, with its sentence (P)",slides slideshow fullscreen full screen show meeting board,present,
+Present,Show the dashboard as a front page,"A newspaper front page: a headline per tile, the first as the lead story; prints on one page",front page newspaper paper gazette headline headlines print one page news,front,
 Present,Play the dashboard as a story,"Moves on by itself every 8 seconds, for a class or a lobby screen",story auto advance autoplay kiosk class teach slideshow,story,
 Present,Make it big: {title},"This chart as big as the screen allows, for a projector (Esc comes back)",big large projector enlarge zoom focus fullscreen full screen,spotlight,tile
 Export,Export slides (PowerPoint),One slide per tile; title and sentence stay editable,pptx powerpoint slides deck ppt keynote google slides download save,export:pptx,

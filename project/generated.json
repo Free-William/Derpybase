@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-05T16:20:00Z",
+ "as_of": "2026-12-18T20:22:54Z",
  "outputs": {
   "decision-trail/README.md#stage-a-decisions": {
    "audience": "audience:public",
@@ -27,16 +27,13 @@
   "project/briefs/argon.md": {
    "audience": "agent:argon",
    "depends_on": [
-    "entity|action:argon-format-wording",
     "entity|action:argon-review-semantic",
-    "entity|action:codex-commit-build",
     "entity|action:codex-review-kernel-032",
-    "entity|action:reconcile",
-    "entity|action:steward-format-i3",
     "entity|agent:argon",
     "entity|agent:cloud-claude",
     "entity|agent:codex",
     "entity|agent:fable",
+    "entity|agent:human",
     "entity|agent:steward",
     "entity|brief:argon",
     "entity|commit:answer-key",
@@ -61,31 +58,21 @@
     "entity|decision:fg1-4",
     "entity|decision:independence",
     "entity|decision:key-writer",
+    "entity|decision:retire-stage-a-comparison",
     "entity|decision:role-rotation",
     "entity|decision:sandbox",
     "entity|decision:status-words",
     "entity|decision:success",
     "entity|decision:two-validators",
-    "entity|ev:format-01",
-    "entity|ev:format-02",
-    "entity|ev:format-917",
-    "entity|ev:format-919",
-    "entity|ev:format-937",
-    "entity|ev:format-asks",
     "entity|ev:key-376",
     "entity|ev:key-891",
     "entity|ev:key-969",
     "entity|ev:key-check6",
-    "entity|ev:primary-428",
-    "entity|ev:primary-926",
-    "entity|ev:primary-937",
-    "entity|ev:primary-964",
-    "entity|ev:primary-969",
-    "entity|ev:primary-run1",
     "entity|ev:recon-1017",
     "entity|ev:recon-432",
     "entity|ev:recon-976",
     "entity|ev:recon-979",
+    "entity|ev:retire-comparison",
     "entity|ev:script-925",
     "entity|ev:script-937",
     "entity|ev:script-built",
@@ -132,8 +119,6 @@
     "select|decision|",
     "select|ev|item=item:answer-key",
     "select|ev|item=item:opened-bi",
-    "select|ev|item=item:primary-build",
-    "select|ev|item=item:recon-format",
     "select|ev|item=item:recon-script",
     "select|ev|item=item:semantic-layer",
     "select|ev|item=item:shadow-tableau",
@@ -142,7 +127,7 @@
     "select|rule|audience=*",
     "select|rule|audience=agent:argon"
    ],
-   "sha256": "b0caf4cd5db9fd313de63864880ec6a39722569897f5765492481e3f7359c64f"
+   "sha256": "a6f7057a68500123527a16034b9b27595afc7322626ed991e3bbb8915890e6ee"
   },
   "project/briefs/blind-reviewer.md": {
    "audience": "audience:blind-reviewer",
@@ -169,16 +154,13 @@
     "select|rule|audience=*",
     "select|rule|audience=audience:blind-reviewer"
    ],
-   "sha256": "6304215059486789bc18128f2259dab1200d97b6def96076fec0322a80754aff"
+   "sha256": "d01e3b088b4eafd4b0d2035a68c8af26f7e9e41e1e5d74d1e888734cd8b5bee8"
   },
   "project/briefs/codex.md": {
    "audience": "agent:codex",
    "depends_on": [
-    "entity|action:argon-format-wording",
     "entity|action:argon-review-semantic",
     "entity|action:codex-review-kernel-032",
-    "entity|action:reconcile",
-    "entity|action:steward-format-i3",
     "entity|agent:cloud-claude",
     "entity|agent:cloud-claude-reviewer",
     "entity|agent:codex",
@@ -206,6 +188,7 @@
     "entity|decision:fg1-4",
     "entity|decision:independence",
     "entity|decision:key-writer",
+    "entity|decision:retire-stage-a-comparison",
     "entity|decision:role-rotation",
     "entity|decision:sandbox",
     "entity|decision:status-words",
@@ -269,7 +252,7 @@
     "select|rule|audience=*",
     "select|rule|audience=agent:codex"
    ],
-   "sha256": "213cbfa05ab9aa38e121f3128c0103e9f8ac69c3d368779499947b77ab6d22a8"
+   "sha256": "19528ba80d1415ccd04975c3d97a653dd96b3a91cbcc852b199e9c0d3441ced0"
   },
   "project/views/decisions.md": {
    "audience": "audience:public",
@@ -291,6 +274,7 @@
     "entity|decision:fg1-4",
     "entity|decision:independence",
     "entity|decision:key-writer",
+    "entity|decision:retire-stage-a-comparison",
     "entity|decision:role-rotation",
     "entity|decision:sandbox",
     "entity|decision:status-words",
@@ -302,7 +286,7 @@
     "select|rule|audience=*",
     "select|rule|audience=audience:public"
    ],
-   "sha256": "ccc3aa4d5a01d6476cecd3a91716438fc2d6a79284e733f92d0b48615e22106c"
+   "sha256": "8396abe6cbf936286d54bbf1661e804d89e57a22136ae6ad5fcea99d1e532eda"
   },
   "project/views/ladder.html": {
    "audience": "audience:public",
@@ -316,6 +300,7 @@
     "entity|agent:fable",
     "entity|agent:hand-checker",
     "entity|agent:helper",
+    "entity|agent:human",
     "entity|agent:neon",
     "entity|agent:red-team",
     "entity|agent:steward",
@@ -396,6 +381,8 @@
     "entity|ev:recon-432",
     "entity|ev:recon-976",
     "entity|ev:recon-979",
+    "entity|ev:retire-comparison",
+    "entity|ev:retire-format",
     "entity|ev:script-925",
     "entity|ev:script-937",
     "entity|ev:script-built",
@@ -496,18 +483,14 @@
     "select|rule|audience=*",
     "select|rule|audience=audience:public"
    ],
-   "sha256": "392d3cd16f18299d1ae11d9d71fe52fad2332ec2e0e9579cdec79cae95bacf7e"
+   "sha256": "eb953e1d6cdc01c9a0c7a465ca0730cd5f575b5a5840d68d5fc308cde0c8222a"
   },
   "project/views/status.md": {
    "audience": "audience:public",
    "depends_on": [
     "clock",
-    "entity|action:argon-format-wording",
     "entity|action:argon-review-semantic",
-    "entity|action:codex-commit-build",
     "entity|action:codex-review-kernel-032",
-    "entity|action:reconcile",
-    "entity|action:steward-format-i3",
     "entity|agent:argon",
     "entity|agent:beast-claude",
     "entity|agent:cloud-claude",
@@ -516,6 +499,7 @@
     "entity|agent:fable",
     "entity|agent:hand-checker",
     "entity|agent:helper",
+    "entity|agent:human",
     "entity|agent:neon",
     "entity|agent:red-team",
     "entity|agent:steward",
@@ -597,6 +581,8 @@
     "entity|ev:recon-432",
     "entity|ev:recon-976",
     "entity|ev:recon-979",
+    "entity|ev:retire-comparison",
+    "entity|ev:retire-format",
     "entity|ev:script-925",
     "entity|ev:script-937",
     "entity|ev:script-built",
@@ -706,7 +692,7 @@
     "select|rule|audience=*",
     "select|rule|audience=audience:public"
    ],
-   "sha256": "a9f4f6bb5b7103fb8d245fae771ea324dd3413b28831047a6c9b8ff5081567d9"
+   "sha256": "16d1919846e447bbcaeb75e3c0c2767b68835c066c25bd5e6bdde3bc1d7909bc"
   }
  }
 }

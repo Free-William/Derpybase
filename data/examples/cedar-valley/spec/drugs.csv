@@ -1,0 +1,25 @@
+drug_class,label,days_supply,median_allowed,sigma,adherence_mean,adherence_spread,max_fills,tier
+Diabetes medicines,Diabetes medicines,30,420,0.9,0.88,0.12,,everyday
+Blood pressure medicines,Blood pressure medicines,30,18,0.5,0.9,0.12,,everyday
+Asthma inhalers,Asthma inhalers,30,95,0.4,0.66,0.12,,everyday
+COPD inhalers,COPD inhalers,30,380,0.3,0.76,0.12,,everyday
+Heart failure medicines,Heart failure medicines,30,260,0.7,0.88,0.12,,everyday
+Antidepressants,Antidepressants,30,22,0.6,0.74,0.12,,everyday
+Hemophilia factor,Hemophilia factor,30,26000,0.5,0.9,0.08,,specialty
+CF modulators,CF modulators,30,24000,0.15,0.85,0.1,,specialty
+MS disease-modifying medicines,MS disease-modifying medicines,30,7400,0.4,0.8,0.12,,specialty
+HIV antiretrovirals,HIV antiretrovirals,30,3100,0.25,0.86,0.1,,specialty
+Hepatitis C antivirals,Hepatitis C antivirals,28,13000,0.15,0.95,0.04,3,specialty
+Sickle cell medicines,Sickle cell medicines,30,85,0.5,0.6,0.15,,everyday
+Enzyme replacement,Enzyme replacement,30,32000,0.3,0.92,0.05,,specialty
+PAH medicines,PAH medicines,30,9300,0.4,0.85,0.1,,specialty
+Insulin,Insulin,30,470,0.5,0.8,0.12,,everyday
+Opioid use disorder medicines,Opioid use disorder medicines,30,175,0.4,0.62,0.18,,everyday
+Crohn's biologics,Crohn's biologics,28,6700,0.3,0.8,0.12,,specialty
+Lupus medicines,Lupus medicines,30,24,0.5,0.7,0.12,,everyday
+Myasthenia medicines,Myasthenia medicines,30,65,0.5,0.8,0.12,,everyday
+Narcolepsy medicines,Narcolepsy medicines,30,1250,0.4,0.8,0.12,,specialty
+ALS medicines,ALS medicines,30,1500,0.4,0.85,0.1,,specialty
+Huntington's medicines,Huntington's medicines,30,2400,0.4,0.8,0.12,,specialty
+Muscular dystrophy medicines,Muscular dystrophy medicines,30,8800,0.4,0.85,0.1,,specialty
+PKU medicines,PKU medicines,30,2900,0.3,0.75,0.15,,specialty

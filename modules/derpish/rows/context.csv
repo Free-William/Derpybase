@@ -1,0 +1,58 @@
+scope,key,kind,value,source
+healthcare,window start,day,2024-01-01,report_cutoffs.csv CUT-2025-H1 service_window_start
+healthcare,window end,day,2025-06-30,report_cutoffs.csv CUT-2025-H1 service_window_end; R-OPEN-END (months never past the cutoff)
+healthcare,middle day,number,15,R-MM-MID
+healthcare/bluebonnet,date form,text,iso or us,R-DATEFMT-BB
+healthcare/heronwood,date form,text,iso,R-DATEFMT-HW
+healthcare/east calder,date form,text,us,R-DATEFMT-EC
+healthcare/bluebonnet/eligibility,start field,text,span_start,bb_eligibility.csv header
+healthcare/bluebonnet/eligibility,end field,text,span_end,R-ENDDATE-BB (inclusive)
+healthcare/bluebonnet/eligibility,open ends,list,|9999-12-31,R-ENDDATE-BB; R-OPEN-END
+healthcare/heronwood/eligibility,start field,text,span_start,hw_eligibility.csv header
+healthcare/heronwood/eligibility,end field,text,span_end_exclusive,R-ENDDATE-HW (first uncovered day)
+healthcare/heronwood/eligibility,open ends,list,9999-12-31,R-ENDDATE-HW; R-OPEN-END
+healthcare/east calder/eligibility,start field,text,span_start,ec_eligibility.csv header
+healthcare/east calder/eligibility,end field,text,span_end,R-ENDDATE-EC (inclusive)
+healthcare/east calder/eligibility,open ends,list,12/31/2099,R-ENDDATE-EC; R-OPEN-END
+healthcare/east calder/eligibility,status field,text,status,status_domains.csv EC eligibility.status
+healthcare/east calder/eligibility,on hold mark,text,S,"status_domains.csv: S = suspended (not a termination), not covered"
+healthcare/bluebonnet/claim lines,from field,text,service_from,R-LINE-DATES
+healthcare/bluebonnet/claim lines,to field,text,service_to,R-LINE-DATES
+healthcare/bluebonnet/claim lines,amount field,text,paid_amt,bb_claims_lines header
+healthcare/heronwood/claim lines,from field,text,from_dt,R-LINE-DATES
+healthcare/heronwood/claim lines,to field,text,thru_dt,R-LINE-DATES
+healthcare/heronwood/claim lines,amount field,text,paid_delta,hw_claims_lines header
+healthcare/east calder/claim lines,from field,text,svc_from,R-LINE-DATES
+healthcare/east calder/claim lines,to field,text,svc_to,R-LINE-DATES
+healthcare/east calder/claim lines,amount field,text,paid,ec_claims_lines header
+healthcare/bluebonnet/claim lines/from 2025,amount field,text,paid_amount,"bb_claims_lines_2025Q1-Q3 header (paid_amt renamed, schema drift)"
+business/food pantry,start money,number,300,invented for the scenarios test
+business/food pantry,start helpers,number,4,invented for the scenarios test
+business/food pantry,start hours,number,2,invented for the scenarios test
+business/food pantry,start boxes,number,20,invented for the scenarios test
+business/food pantry,box price,number,50,invented for the scenarios test
+business/food pantry,boxes per buy,number,20,invented for the scenarios test
+business/food pantry,families per hour,number,15,invented for the scenarios test
+business/food pantry,families waiting,number,60,invented for the scenarios test
+business/food pantry,boxes per drive,number,15,invented for the scenarios test
+business/food pantry,helpers per hour,number,2,invented for the scenarios test
+business/food pantry,helpers per drive,number,1,invented for the scenarios test
+games/rain jars,big jar,number,5,invented for the scenarios test
+games/rain jars,small jar,number,3,invented for the scenarios test
+games/rain jars,rain wanted,number,4,invented for the scenarios test
+music/groovy,sent to room,list,chords|lead,"modules/groovy/loft/receipt/talk/steps/03.json (ask 3, accepted): chords and lead send to the room"
+music/groovy,room amount,text,0.3,"modules/groovy/loft/receipt/talk/steps/03.json (ask 3, accepted): chords and lead send 0.3"
+door,photo endings,list,jpg|jpeg|png|heic,modules/door/rows/sort_rules.csv order 1 (pictures)
+door,paper endings,list,pdf|docx|txt|md,modules/door/rows/sort_rules.csv order 2 (documents)
+tables,date form,text,iso,"a plain default: days written year-month-day (a pack or table sets its own)"
+tables,date field,text,day,a plain default name for a row's day field (a pack or table sets its own)
+tables,slice field,text,kind,a plain default name for the field to slice by (a pack or table sets its own)
+tables,amount field,text,amount,a plain default name for a row's amount field (a pack or table sets its own)
+tables,range start,day,2026-01-01,a plain default range (a person or pack sets their own)
+tables,range end,day,2026-12-31,a plain default range (a person or pack sets their own)
+tables/months written,month field,text,month,a plain default name for a row's month field (written year-month)
+tables/months written,first day,number,1,a month is named by its first day
+calendar,first day field,text,first,a plain default name for a pair's first day (a pack sets its own)
+calendar,second day field,text,second,a plain default name for a pair's second day (a pack sets its own)
+calendar,date form,text,iso,"a plain default: days written year-month-day"
+calendar,days allowed,number,31,"a plain default: a day and the 30 after it (a pack sets its own)"

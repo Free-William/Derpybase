@@ -1,0 +1,17 @@
+measure,before,after,note
+survey pure data findings,147,128,literal tables/maps/lists in code
+survey pure data lines,1752,1421,
+survey mixed findings,173,171,"code with data inline (JS chart entries, renderers)"
+survey mixed lines,4993,4966,
+survey sql findings,9,6,SQL strings in code
+survey sql lines,48,32,
+semantic-layer/campaign code lines,1512,1323,fat.py
+semantic-layer/campaign row lines,0,286,fat.py
+modules/switchboard code lines,3534,3457,fat.py
+modules/switchboard row lines,585,704,fat.py
+semantic-layer/ux code lines,5989,5944,fat.py
+semantic-layer/ux row lines,32,32,fat.py
+type maps written as code (outside the kernel),17,0,now rows in semantic-layer/rowkit/typemaps.csv
+type maps in the kernel held equal to rows by a test,0,5,
+catalog SQL dialects,2,3,DuckDB added from 3 .sql files + 3 rows + a 20-line adapter
+switchboard work actions as code,7,0,"pack/actions.csv, 16 rows"

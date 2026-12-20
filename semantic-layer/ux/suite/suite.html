@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DERPYBase Studio · suite</title>
+<link rel="stylesheet" href="suite.css">
+<link rel="stylesheet" href="objview.css">
+<link rel="stylesheet" href="semantic.css">
+<link rel="stylesheet" href="pad.css">
+<link rel="stylesheet" href="../voice/voice.css">
+<link rel="stylesheet" href="../engines/panel.css">
+</head>
+<body>
+<div id="lip" title="Menu (move to the top edge, or press Alt)" aria-hidden="true"></div>
+<nav id="menubar" aria-label="Studio menu"></nav>
+<main id="stage" aria-label="The view">
+  <header id="vhead">
+    <h1 id="ttl"></h1>
+    <p id="sub"></p>
+    <div id="filters"></div>
+  </header>
+  <div id="shelves" aria-label="Shelves: drop fields here"></div>
+  <div id="qbar" aria-label="Quick controls"></div>
+  <div id="vrow">
+    <aside id="qfs" aria-label="Quick filters" hidden></aside>
+    <div id="tiles"><svg id="view" role="img" aria-label="The current view"></svg></div>
+  </div>
+  <div id="scrub" hidden>
+    <button id="play" aria-label="Play the years">▶</button>
+    <input id="yr" type="range" aria-label="Year">
+    <b id="yrl"></b>
+  </div>
+  <div id="sheettabs" role="tablist" aria-label="Sheets"></div>
+</main>
+<aside id="panel" aria-label="Fields, views and source">
+  <button id="rail-toggle" aria-label="Pop the panel out or in (\)">⇆</button>
+  <div id="tabs" role="tablist">
+    <button data-t="fields" role="tab" title="Fields: drag them onto the shelves or the view">▦<span>Fields</span></button>
+    <button data-t="views" role="tab" title="Every view that fits this dataset">◔<span>Views</span></button>
+    <button data-t="source" role="tab" title="Where the rows come from">ⓘ<span>Source</span></button>
+    <button data-t="query" role="tab" title="Query panel: result objects, filters, scope, run">⌸<span>Query</span></button>
+    <button data-t="format" role="tab" title="Format: numbers, axes, colours, tooltip">Aa<span>Format</span></button>
+    <button data-t="detail" role="tab" title="What you asked about: explanations, rows, lineage, notes">✦<span>Detail</span></button>
+  </div>
+  <section class="pane" data-t="fields" id="pane-fields"></section>
+  <section class="pane" data-t="views" id="pane-views" hidden></section>
+  <section class="pane" data-t="source" id="pane-source" hidden></section>
+  <section class="pane" data-t="query" id="pane-query" hidden></section>
+  <section class="pane" data-t="format" id="pane-format" hidden></section>
+  <section class="pane" data-t="detail" id="pane-detail" hidden><p class="hint">Right-click (or press) any mark, field or empty space. Explanations, the rows behind a number, lineage and notes open here.</p></section>
+</aside>
+<div id="chooser" hidden role="dialog" aria-modal="true" aria-label="Choose a dataset">
+  <div class="sheet">
+    <div class="shead"><h2>Choose a dataset</h2><p>Each one brings every view that fits it. Real, synthetic and mixed sets are labelled.</p><button id="chooser-close" aria-label="Close">✕</button></div>
+    <div id="dsgrid"></div>
+  </div>
+</div>
+<div id="tip" hidden role="status"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="rows.js"></script>
+<script src="../engines/engines_data.js"></script>
+<script src="../engines/engines.js"></script>
+<script src="../engines/panel.js"></script>
+<script src="objects.js"></script>
+<script src="../feel/feel.js"></script>
+<script src="../snap/kit.js"></script>
+<script src="security.js"></script>
+<script src="suite.js"></script>
+<script src="owndata.js"></script>
+<script src="charts.js"></script>
+<script src="fields.js"></script>
+<script src="semantic.js"></script>
+<script src="fieldspane.js"></script>
+<script src="app.js"></script>
+<script src="actions.js"></script>
+<script src="select.js"></script>
+<script src="filters.js"></script>
+<script src="views.js"></script>
+<script src="qfile.js"></script>
+<script src="dash.js"></script>
+<script src="pptx.js"></script>
+<script src="dashplus.js"></script>
+<script src="sheetagg.js"></script>
+<script src="quick.js"></script>
+<script src="diagram.js"></script>
+<script src="objview.js"></script>
+<script src="pad.js"></script>
+<script src="../voice/rows.js"></script>
+<script src="../voice/voice.js"></script>
+<script src="voicehost.js"></script>
+<script src="enginehost.js"></script>
+</body>
+</html>

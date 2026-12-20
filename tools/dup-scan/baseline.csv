@@ -1,8 +1,6 @@
 check,key,count,reason
-F,modules/bi-improve/improve.py::accept,1,Same function body in another file
 F,modules/bi-plugin/test_flows.js::pbivizContent,1,Same function body in another file
 F,modules/bi-plugin/test_hybrids.js::pbivizContent,1,Same function body in another file
-F,modules/pbi-improve/pbi_improve.py::accept,1,Same function body in another file
 F,semantic-layer/campaign/app.html::flyChip,1,Same function body in another file
 F,semantic-layer/ux/app.html::flyChip,1,Same function body in another file
 F,semantic-layer/ux/record/record_pull.js::drag,1,Same function body in another file
@@ -24,6 +22,7 @@ P,accent-token::modules/bi-your-layer/page.html,1,Studio's colours pasted per pa
 P,accent-token::modules/data-io/io_page.html,1,Studio's colours pasted per page; the dark accent has drifted
 P,accent-token::modules/green/page.html,2,Studio's colours pasted per page; the dark accent has drifted
 P,accent-token::modules/groovy/loft/views/insight.css,1,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::modules/history/page.html,3,"History page: the chart palette's validated light and dark accent steps (feel.css reads --accent); moves to tokens.css when that exists"
 P,accent-token::modules/library/page.src.html,3,Studio's colours pasted per page; the dark accent has drifted
 P,accent-token::modules/library/world.src.html,3,Studio's colours pasted per page; the dark accent has drifted
 P,accent-token::modules/pbi-blend/two_tools_page.html,1,Studio's colours pasted per page; the dark accent has drifted
@@ -67,6 +66,7 @@ P,esc-helper::modules/forks/page.html,1,"About 100 copies in 15 variants; some s
 P,esc-helper::modules/green/page.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::modules/groovy/groovy.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::modules/groovy/musicxml.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::modules/history/page.html,1,"History page: escapes & < > and double quote; no shared ui_core.js on master yet (feel.js keeps its escH private)"
 P,esc-helper::modules/homes/studio.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::modules/library/page.src.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::modules/library/studio.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
@@ -103,6 +103,7 @@ P,esc-helper::semantic-layer/ux/pipeline_app.html,1,"About 100 copies in 15 vari
 P,esc-helper::semantic-layer/ux/record/record_forms_all.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::semantic-layer/ux/snap/kit.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::semantic-layer/ux/viz/viz.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::data/examples/gearwell/pipeline/playback/page.html,1,"Gearwell playback page: escapes all five characters; no shared ui_core.js on master yet"
 P,mutation-runner-inplace::modules/bi-blend/mutate.py,2,Edits the real source file with no try/finally: a killed run leaves a mutated file in the tree
 P,mutation-runner-js-loose::modules/bi-plugin/mutations.js,1,Counts a crash or a timeout as a caught mutation
 P,mutation-runner-js-loose::modules/bi-plugin/mutations_flows.js,1,Counts a crash or a timeout as a caught mutation
@@ -112,17 +113,6 @@ P,mutation-runner-py::modules/bi-blend/mutate.py,1,"15 hand-copied runners in tw
 P,mutation-runner-py::modules/process-log/mutate.py,1,Landed on master 12-12 while wave 2 (PR 202) was merging; move onto tools/mutate in wave 3
 P,mutation-runner-py::modules/rights/mutate.py,1,Landed on master 12-12 while wave 2 (PR 202) was merging; move onto tools/mutate in wave 3
 P,mutation-runner-py::project/mutations.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
-P,page-fill::apps/field-guide/build.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
-P,page-fill::modules/bi-blend/make_page.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
-P,page-fill::modules/bi-improve/make_page.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
-P,page-fill::modules/bi-three-ways/make_page.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
-P,page-fill::modules/data-io/make_page.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
-P,page-fill::modules/green/green.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
-P,page-fill::modules/pbi-blend/make_page.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
-P,page-fill::modules/switchboard/communities/communities.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
-P,page-fill::semantic-layer/campaign/embed.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
-P,page-fill::semantic-layer/ux/architecture_bridge.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
-P,page-fill::semantic-layer/ux/explain_bridge.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
-P,page-fill::semantic-layer/ux/pipeline_bridge.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
-P,page-fill::semantic-layer/ux/store_studio.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
-P,page-fill::semantic-layer/ux/tall_table_bridge.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
+P,audio-engine::modules/door/page.html,1,Each page with its own audio engine keeps its own mute: muting one page doesn't mute the next
+P,esc-helper::modules/pruned/page.html,1,"Deliberate copy until a shared ui_core.js exists: the map builds SVG and panel markup as strings from rows, so every value is escaped (all five characters)"
+P,esc-helper::modules/deadends/page.html,1,"Deliberate copy until a shared ui_core.js exists: the tree map builds outline, SVG and panel markup as strings from rows, so every value is escaped (all five characters)"

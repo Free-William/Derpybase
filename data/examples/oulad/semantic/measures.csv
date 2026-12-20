@@ -1,0 +1,9 @@
+name,label,table,expr,unit,meaning,per,scale
+registrations,Registrations,fact_registration,count(registration),students,Students on module runs,,
+pass_rate,Pass rate,fact_registration,sum(passed),%,Pass or Distinction per registration,registrations,
+withdrawal_rate,Withdrawal rate,fact_registration,sum(withdrew),%,Withdrawn per registration,registrations,
+clicks_per_student,Clicks per student,fact_registration,sum(total_clicks),clicks,Online activity per registration,registrations,
+avg_score,Average score,fact_result,avg(score),points,Average assessment score,,
+late_rate,Late submissions,fact_result,count(result_id) where days_late > 0,%,Results handed in after the due day,results,
+results,Results,fact_result,count(result_id),results,Assessment results,,
+weekly_clicks,Clicks,fact_weekly_activity,sum(clicks),clicks,Clicks in the online learning environment,,

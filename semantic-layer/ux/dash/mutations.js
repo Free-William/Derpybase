@@ -16,10 +16,11 @@ const M = [
   ['the source tile filters itself', "if (f && f.kind === 'rows'){\n    if (f.src != null && spec.id === f.src) out.src = true;", "if (f && f.kind === 'rows'){\n    if (false) out.src = true;"],
   ['Ctrl-click replaces instead of adding', 'if (add && mine) next =', 'if (false) next ='],
   ['two picked marks intersect instead of widening with OR', 'return !C || C.picks.some(p =>', 'return !C || C.picks.every(p =>'],
-  ['Esc does not clear the cross-filter', 'if (DS.clear()) e.preventDefault();', 'if (false) e.preventDefault();'],
+  ['Esc does not clear the cross-filter', 'if (DS.clear()){', 'if (false){'],
+  ['Esc clears but drops the keyboard to the page', '      back && back.focus();\n    }\n    return;', '    }\n    return;'],
   ['a tile left with no rows draws its empty shape', 'if (Q && !Q.rows.length && (P.on.length || P.cf)){', 'if (false){'],
   ['the month range drops its first month', "String(v) >= s.lo && String(v) <= s.hi", "String(v) > s.lo && String(v) <= s.hi"],
-  ['the live region stays silent', 'setTimeout(() => { l.textContent = t; }, 30);', 'setTimeout(() => {}, 30);'],
+  ['the live region stays silent', 'setTimeout(() => { l.textContent = t; }, 30); DS.said = t;', 'setTimeout(() => {}, 30); DS.said = t;'],   // DS.said keeps the anchor on the dashboard's own say() (the watch panel has the same line)
   ['donut slices carry the wrong member (render order ignored)', ".map((r, i) => ({k: r.kv[0], v: Math.max(0, r.v), i})).sort((a, b) => b.v - a.v); let j = 0;", ".map((r, i) => ({k: r.kv[0], v: Math.max(0, r.v), i})); let j = 0;"],
   ['Space in the value list does nothing', "(t === L && (e.key === ' ' || e.key === 'Enter'))", "(t === L && e.key === 'Enter')"],
   ['the receipt doesn\'t name the dashboard filters', "return rows.length ? h.replace('</dl>',", "return false ? h.replace('</dl>',"],

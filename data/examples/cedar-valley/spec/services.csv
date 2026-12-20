@@ -1,0 +1,22 @@
+service,label,claim_type,pos,pos_label,rev_code,base_per_year,median_allowed,sigma,denial_rate,dx_from_condition,season,about,provider_kind
+pcp,Primary care visit,professional,11,Office,,2.2,135,0.35,0.03,0.6,resp,office visit with the member's own doctor,
+wellness,Preventive visit,professional,11,Office,,0.45,210,0.25,0.02,0.0,,yearly checkup; dx Z00,
+specialist,Specialist visit,professional,11,Office,,1.1,210,0.45,0.05,0.5,,,
+tele,Telehealth visit,professional,10,Telehealth in home,,0.5,85,0.3,0.03,0.5,,,
+bh,Behavioral health visit,professional,11,Office,,0.35,140,0.3,0.06,0.9,,counseling; boosted by depression,
+urgent,Urgent care visit,professional,20,Urgent care facility,,0.3,180,0.35,0.04,0.2,resp,,
+ed,Emergency department visit,institutional,23,Emergency room,0450,0.19,1450,0.7,0.06,0.3,resp,,
+ip,Hospital stay,institutional,21,Inpatient hospital,0110,0.055,16500,0.6,0.04,0.6,resp,an inpatient admission,
+op_surg,Outpatient surgery,institutional,22,Outpatient hospital,0360,0.06,4200,0.65,0.05,0.2,,,
+imaging,Imaging,professional,22,Outpatient hospital,,0.45,380,0.8,0.07,0.3,,,
+lab,Lab test,professional,81,Independent laboratory,,1.6,38,0.6,0.02,0.3,,,
+lab_a1c,HbA1c test,professional,81,Independent laboratory,,0,28,0.2,0.01,1.0,,the diabetes test quality measures count,
+lab_kidney,Kidney function test,professional,81,Independent laboratory,,0,32,0.2,0.01,1.0,,,
+dialysis,Dialysis session,institutional,65,End-stage renal disease treatment facility,0821,0,285,0.2,0.02,1.0,,"hemodialysis, three a week",hospital
+infusion,Infusion visit,institutional,22,Outpatient hospital,0260,0,2300,0.5,0.05,1.0,,"IV therapy: factor, enzyme replacement, biologics",hospital
+prenatal,Prenatal visit,professional,11,Office,,0,165,0.25,0.02,1.0,,pregnancy check,specialist
+delivery,Delivery stay,institutional,21,Inpatient hospital,0720,0,9800,0.35,0.02,1.0,,birth: a hospital stay,hospital
+hospice,Hospice month,institutional,34,Hospice,0651,0,5600,0.25,0.01,1.0,,"routine home hospice care, billed by the month here",hospital
+home_health,Home health visit,institutional,12,Home,0551,0,190,0.3,0.04,1.0,,a nurse or therapist at home,hospital
+lab_specialty,Specialty lab test,professional,81,Independent laboratory,,0,160,0.5,0.04,1.0,,"viral load, factor levels, specialty panels",lab
+pulmonary_test,Breathing test,professional,22,Outpatient hospital,,0,170,0.3,0.03,1.0,,pulmonary function test (FEV1),hospital

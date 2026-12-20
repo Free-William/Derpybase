@@ -30,9 +30,11 @@ pub unsafe extern "C" fn derpish(in_0p: *const i32, valid_0p: *const u64, in_1p:
         // note: field
         let s4_k: u64 = valid_2[w] & ALL; let s4_v: &[i32] = &in_2[base..base + LANES];
         // empty: is empty
-        let s5_k: u64 = ALL & ALL;
-        let mut m2: u64 = 0; for i in 0..LANES { m2 |= ((s4_v[i] <= 1) as u64) << i; }
-        let s5_y: u64 = (((!s4_k) & ALL) | (m2 & s4_k)) & ALL;
+        let mut m2: u64 = 0; for i in 0..LANES { m2 |= ((in_2[base + i] == (0_i32)) as u64) << i; }
+        let s5_k: u64 = (s4_k | ((!valid_2[w]) & m2)) & ALL;
+        let mut m3: u64 = 0; for i in 0..LANES { m3 |= ((in_2[base + i] == (0_i32)) as u64) << i; }
+        let mut m4: u64 = 0; for i in 0..LANES { m4 |= ((s4_v[i] <= 1) as u64) << i; }
+        let s5_y: u64 = (((!valid_2[w]) & m3) | (m4 & s4_k)) & ALL;
         // has note: not
         let s6_k: u64 = s5_k & ALL;
         let s6_y: u64 = (((!s5_y) & s5_k) & ALL) & ALL;

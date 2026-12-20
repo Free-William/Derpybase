@@ -105,7 +105,9 @@ def install(T, name, steps, gives):
 
 
 def edge(T, name, r):
-    """True when the interpreter's own trace shows a value a 32-bit lane can't hold: a back end may hold it."""
+    """True when the interpreter's own trace shows a value a 32-bit lane can't hold, or a hold of its own that a
+    later word swallowed ('is one of' and 'is empty' read a held value as no or empty): a back end may hold it.
+    The chips have one known plane, so they can't tell a lane edge from a real hold and keep both held (C53)."""
     trace = []
     try:
         dl.run(T, name, SCOPE, {"row": r}, trace=trace)
@@ -114,6 +116,8 @@ def edge(T, name, r):
     for _, _, v in trace:
         if isinstance(v, bool):
             continue
+        if isinstance(v, dl.Held):
+            return True
         if isinstance(v, int) and not LO <= v <= HI:
             return True
         if isinstance(v, (float, fractions.Fraction)) and v != int(v):

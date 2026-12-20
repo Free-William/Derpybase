@@ -249,6 +249,40 @@ def m11_breakit():
         len(res) - len(bad), len(res), "" if fuzz.interpreter_holds() else " (interpreter predates PR 525: note, not a failure)"))
 
 
+def m12_batches_and_groups():
+    """C53 (Codex, 2026-12-19): one batch never changes how the next is read, and a group key is one kind.
+    A text batch after a day batch, on the same lowered program, gives the interpreter's answers; a month-or-text
+    group key is refused rather than split one January into two groups."""
+    import datetime
+    import fuzz
+    import piles
+    T = lower.dl.Language()
+    st = [{"name": "f_d", "word": "field", "args": 'row|"d"'}, {"name": "f_e", "word": "field", "args": 'row|"e"'},
+          {"name": "s", "word": "is", "args": "f_d|f_e"}]
+    fuzz.install(T, "m12 reuse", st, "s")
+    p = lower.Program(T, "m12 reuse", fuzz.SCOPE, "row")
+    p.encode([{"d": datetime.date(1970, 1, 1), "e": datetime.date(1970, 1, 2)}])
+    rows = [{"d": "1970-01-01", "e": "1970-01-01"}, {"d": "other", "e": "1970-01-01"}, {"d": None, "e": None}]
+    lib, bd = metal.build(metal.to_c.CWriter(p, "derpish").source(), "m12")
+    yes, known, val, _ = metal.run_c(lib.derpish, p, rows)
+    got = [p.decode("bits", metal.bit(yes, i), metal.bit(known, i), int(val[i])) for i in range(len(rows))]
+    ok(got == [fuzz.answer(T, "m12 reuse", r) for r in rows], "a text batch after a day batch reads its own codes: %s" % got)
+    T.programs[("m12 pick", fuzz.SCOPE)] = dict(program="m12 pick", scope=fuzz.SCOPE, takes="row", gives="s", says="m12", about="", source="C53")
+    T.steps[("m12 pick", fuzz.SCOPE)] = [dict(program="m12 pick", scope=fuzz.SCOPE, step=str(i), name=n, word=w, args=a) for i, (n, w, a) in enumerate(
+        [("f_c", "field", 'row|"c"'), ("f_d", "field", 'row|"d"'), ("f_t", "field", 'row|"t"'), ("m", "month of", "f_d"),
+         ("p", "at least", "f_c|0"), ("s", "either", "p|m|f_t")], 1)]
+    T.programs[("m12 tally", fuzz.SCOPE)] = dict(program="m12 tally", scope=fuzz.SCOPE, takes="rows", gives="n", says="m12", about="", source="C53")
+    T.steps[("m12 tally", fuzz.SCOPE)] = [dict(program="m12 tally", scope=fuzz.SCOPE, step=str(i), name=n, word=w, args=a) for i, (n, w, a) in enumerate(
+        [("g", "group", "rows|m12 pick"), ("n", "count each", "g")], 1)]
+    try:
+        batch = [{"c": c, "d": datetime.date(2025, 1, 1), "t": "2025-01"} for c in (1, -1)]
+        piles.native(piles.Pile(T, "m12 tally", fuzz.SCOPE), [batch], "c")
+        refused = False
+    except NotImplementedError:
+        refused = True
+    ok(refused, "a group key that may be a month or a text is refused, not split")
+
+
 if __name__ == "__main__":
     T = lower.dl.Language(packs=bits.PACKS)
     m1_c_agrees(T)
@@ -262,6 +296,7 @@ if __name__ == "__main__":
     m9_fuzz()
     m10_contract()
     m11_breakit()
+    m12_batches_and_groups()
     bad = sum(1 for g, _ in RESULTS if not g)
     print("%d/%d metal checks pass" % (len(RESULTS) - bad, len(RESULTS)))
     sys.exit(1 if bad else 0)

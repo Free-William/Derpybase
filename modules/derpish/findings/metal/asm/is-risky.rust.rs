@@ -17,9 +17,10 @@ pub unsafe extern "C" fn derpish(in_0p: *const i32, valid_0p: *const u64, n: std
     for w in 0..nw {
         let base = w * LANES; let ALL: u64 = if n - base >= LANES { !0u64 } else { (1u64 << (n - base)) - 1 };
         // answer: is one of
-        let s0_k: u64 = ALL & ALL;
-        let mut m1: u64 = 0; for i in 0..LANES { m1 |= (((in_0[base + i] == 2) || (in_0[base + i] == 3)) as u64) << i; }
-        let s0_y: u64 = (m1 & valid_0[w]) & ALL;
+        let mut m1: u64 = 0; for i in 0..LANES { m1 |= ((in_0[base + i] == (0_i32)) as u64) << i; }
+        let s0_k: u64 = (valid_0[w] | ((!valid_0[w]) & m1)) & ALL;
+        let mut m2: u64 = 0; for i in 0..LANES { m2 |= (((in_0[base + i] == 2) || (in_0[base + i] == 3)) as u64) << i; }
+        let s0_y: u64 = (m2 & valid_0[w]) & ALL;
         out_known[w] = s0_k;
         out_yes[w] = s0_y;
     }

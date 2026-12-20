@@ -1851,6 +1851,13 @@ at,by,item,attr,value
 2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,why,"Meaning held without them on the sheet, but exact programs still need many; a flag is data and keeps the two tiers Will picked"
 2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,status,chosen
 2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/sheet-flag,verdict,chosen
+2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/all-by-default,label,Show every word by default; the short sheet is a trial (writer_sheet(short=True))
+2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/all-by-default,depth,built
+2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/all-by-default,evidence,branch:claude/derpish-high-faces-people
+2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,chose,all-by-default
+2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,why,"Strict-judge f6: full 91.5% vs short sheet 84.9%, one sample collapsed on ordering asks; ordering words back on the short sheet"
+2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,status,chosen
+2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/all-by-default,verdict,chosen
 2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers,ask,"Will 2026-12-19: should Derpish hold everything programs and workflow need (smart alien still learning English) and High Derpish become a verbose butler register that reads back exactly, keeping Derpish words inline where runs say so? Target 99.3% meaning kept."
 2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers,where,branch:claude/derpish-butler
 2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers,stakes,reversible

@@ -7,3 +7,8 @@ tray2,best,Paper tray,Horizontal field inventory,off,D,Paper tray
 meat,meat,Meat,Marbled bands with cut highlights,off,F,Material selector
 pasta,pasta,Pasta,Parallel strands with pasta bows,off,M,Material selector
 fold,origami,Origami,Folded facets with kite tracers,off,H,Material selector
+track,V03,Country trail,Trace yearly observations,on,W,Country selector and Trail
+axes,V03,Reverse axes,Swap income and lifespan,off,W,Choose the other axis field
+paper3,V03,Paper tray,Horizontal field inventory,off,W,Paper tray
+relative,V06,Plan gap,Subtract each year's pooled rate,off,C,Gap to plan
+paper6,V06,Paper tray,Horizontal field inventory,off,C,Paper tray

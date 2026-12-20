@@ -25,7 +25,7 @@ article svg .axl{fill:var(--sub)}
 </style>
 <main>
 <h1>Mark light: Desk beside Arcade</h1>
-<p class="sub">Same data, same chart, two looks. The light comes from <code>engines/rows/effects.csv</code>; labels are cut out of it, and it switches off for reduced motion, Calm, forced colours and more contrast.</p>
+<p class="sub">Same data, same chart, two looks. The light comes from <code>engines/rows/effects.csv</code>; labels stay clear of the light. Calm and reduced motion keep Desk lighting still and turn Arcade lighting off. Forced colours and increased contrast show plain SVG.</p>
 <div class="bar">
 <label>Chart <select id="kind"><option>bar</option><option>line</option><option>area</option><option>bubble</option><option value="sankey">flow</option></select></label>
 <label><input type="checkbox" id="plain"> Plain SVG</label>
@@ -51,7 +51,7 @@ article svg .axl{fill:var(--sub)}
       box.className = 'plotbox'; why.className = 'why';
       var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'ml'); svg.dataset.look = look;
       box.appendChild(svg); card.appendChild(h); card.appendChild(box); card.appendChild(why); cards.appendChild(card);
-      S.render(svg, ds, viz, null, { W: 620, H: 340, look: look });
+      S.render(svg, ds, viz, null, { W: 620, H: 340, Rm: viz === 'line' ? 94 : 28, look: look });
       var fx = E.effect(look, viz === 'sankey' ? 'flow' : viz === 'line' ? 'line' : viz);
       h.textContent = look.toUpperCase() + ' · ' + fx.treatment.replace(/_/g, ' ');
       why.textContent = fx.about || '';

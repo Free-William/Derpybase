@@ -1,0 +1,9 @@
+Manual traces only. Suffix-only comparisons below share a 1.0.0 core.
+R1 PASS. 1.10.0 vs 1.9.0 compares minor lengths 2 > 1, returning 1. 2.0.0 vs 1.999.999 compares major digits first and returns 1.
+R2 PASS. -alpha.1 splits into alpha and 1. -alpha vs release compares False < True and returns -1. 2.0.0-alpha vs 1.9.9 returns 1 on core before considering release status.
+R3 PASS. -alpha.2 vs -alpha.10 ties on alpha then compares lengths 1 < 2 for -1. -rc.20.0 vs -rc.19.999 compares equal lengths then 20 > 19 for 1.
+R4 PASS. -1 vs -alpha and -alpha.1 vs -alpha.beta each compare numeric tag 0 against text tag 1 for -1. -Z vs -a compares text in ASCII order for -1. -10x vs -2x is lexical and returns -1.
+R5 PASS. -alpha vs -alpha.1 has a shared first element then a shorter list, returning -1. -a.0.0 vs -a.0 gives 1 despite the extra zero.
+R6 PASS. +build.5 yields the release key. -rc.1+exp.sha.5114f85 yields the rc.1 key. +a vs +b gives 0. -rc.1+001 vs -rc.1 gives 0 since metadata allows leading zeros.
+R7 PASS. 1.0 lacks patch, 01.0.0 fails canonical core syntax, -01 triggers the numeric check. -alpha..1, bare - and bare + lack required identifiers. -al_pha and " 1.0.0" fail fullmatch. Each raises ValueError. A second argument of "1.0.0+ok..bad" also raises before comparison even if the first core differs.
+R8 PASS. -x-y-z.-- captures x-y-z and -- as text. -x-y vs -x returns 1 on a longer matching string prefix. --+- is valid with one hyphen each for pre-release and build and equals --.

@@ -24,3 +24,11 @@ date,task,variant,run,model,hidden_tests,missed,fuzz_vs_ref,note
 2026-12-20,4,F,F4a,"claude-haiku (subagent, Read/Write only, no code execution)",12/12,,8737/9000,swarm member; three-way vote of F4a/F4b/F4c 3000/3000 on seed 5
 2026-12-20,4,F,F4b,"claude-haiku (subagent, Read/Write only, no code execution)",12/12,,9000/9000,
 2026-12-20,4,F,F4c,"claude-haiku (subagent, Read/Write only, no code execution)",12/12,,8992/9000,
+2026-12-20,4,A,codex-derpy-A4,GPT-6 Codex,12/12,,8972/9000,Codex on derpy. Seeds 1/2/3: 2991 / 2993 / 2988. runs/A4_codex_derpy.py
+2026-12-20,4,B,codex-derpy-B4,GPT-6 Codex,12/12,,8956/9000,Codex on derpy. Seeds 1/2/3: 2985 / 2985 / 2986. runs/B4_codex_derpy.py
+2026-12-20,4,C,codex-derpy-C4,GPT-6 Codex,12/12,,8709/9000,Codex on derpy. Seeds 1/2/3: 2913 / 2911 / 2885. runs/C4_codex_derpy.py
+2026-12-20,4,H,codex-derpy-H4,GPT-6 Codex,12/12,,8709/9000,Codex on derpy. Seeds 1/2/3: 2913 / 2911 / 2885. runs/H4_codex_derpy.py
+2026-12-20,3,A,codex-derpy-A3,GPT-6 Codex,8/8,,,Codex on derpy. runs/A3_codex_derpy.py
+2026-12-20,3,B,codex-derpy-B3,GPT-6 Codex,8/8,,,Codex on derpy. runs/B3_codex_derpy.py
+2026-12-20,3,C,codex-derpy-C3,GPT-6 Codex,8/8,,,Codex on derpy. runs/C3_codex_derpy.py
+2026-12-20,3,H,codex-derpy-H3,GPT-6 Codex,8/8,,,Codex on derpy. runs/H3_codex_derpy.py

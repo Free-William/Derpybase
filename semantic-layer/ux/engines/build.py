@@ -10,8 +10,6 @@ plugins load engines_data.js and engines.js; nothing else is generated.
 
 Needs clang with the wasm32 target and wasm-ld (no emscripten, no libc)."""
 import base64
-import csv
-import glob
 import hashlib
 import os
 import subprocess
@@ -28,11 +26,7 @@ BUILDS = {"simd": ["-msimd128"], "plain": []}
 
 
 def rows():
-    out = {}
-    for f in sorted(glob.glob(os.path.join(HERE, "rows", "*.csv"))):
-        with open(f, newline="", encoding="utf-8") as fh:
-            out[os.path.basename(f)[:-4]] = list(csv.DictReader(fh))
-    return out
+    return pagekit.folder(os.path.join(HERE, "rows"))
 
 
 def check_rows(R):

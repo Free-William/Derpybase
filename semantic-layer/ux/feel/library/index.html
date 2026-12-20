@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feel library: effects made of rows</title>
+<link rel="icon" href="data:,">
+<script src="fx_rows.js"></script>
+<script src="fx.js"></script>
+<style>
+:root { --bg:#f6f4ef; --ink:#1f2330; --mute:#5b6070; --card:#fffdf8; --line:#d9d4c7; --acc:#1d2bd6; --fx-ring:#1d2bd6; --s1:#3d6fd8; --s2:#d2642a; --s3:#2f9a6b; --s4:#8a4fc4; --panel-w:360px; }
+body[data-look="arcade"] { --bg:#0d0f1c; --ink:#eef0ff; --mute:#a9afcf; --card:#151933; --line:#2a3060; --acc:#4ff0ff; --fx-ring:#4ff0ff; --s1:#4ff0ff; --s2:#ff5ac8; --s3:#a6ff4f; --s4:#ffb347; --panel-w:92px; }
+* { box-sizing:border-box; }
+body { margin:0; font:14px/1.45 system-ui, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); transition:background .3s, color .3s; overflow-x:hidden; }
+header { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; padding:10px calc(var(--panel-w) + 20px) 10px 18px; border-bottom:1px solid var(--line); }
+body.closed header { padding-right:58px; }
+header h1 { font-size:16px; margin:0 10px 0 0; } header h1 small { font-weight:400; color:var(--mute); }
+.seg { display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; }
+.seg button { border:0; background:transparent; color:var(--ink); padding:5px 12px; font:inherit; cursor:pointer; }
+.seg button[aria-pressed="true"] { background:var(--acc); color:var(--bg); }
+.tog { display:inline-flex; gap:6px; align-items:center; color:var(--mute); cursor:pointer; } .tog input { accent-color:var(--acc); }
+main { display:grid; grid-template-columns:1fr; padding:16px calc(var(--panel-w) + 30px) 24px 18px; gap:14px; transition:padding .3s; }
+body.closed main { padding-right:58px; }
+/* an open card stack pushes the charts aside instead of covering them */
+body[data-look="arcade"]:has(#lib details.fam[open]) main { padding-right:470px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:14px; }
+.tile { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; position:relative; }
+.tile h2 { font-size:13px; margin:0 0 6px; color:var(--mute); font-weight:600; letter-spacing:.02em; }
+body[data-look="arcade"] .tile { border-radius:4px; border-color:#2f3a80; box-shadow:0 0 0 1px #11163a inset; }
+body[data-look="arcade"] .tile h2 { text-transform:uppercase; letter-spacing:.14em; color:var(--acc); font-size:11px; }
+svg text { fill:var(--ink); font-size:11px; } svg .axis { stroke:var(--line); }
+.bar { fill:var(--s1); transform-box:fill-box; transform-origin:50% 100%; cursor:pointer; outline:none; }
+.bubble { transform-box:fill-box; transform-origin:center; cursor:pointer; fill-opacity:.85; outline:none; }
+.node { transform-box:fill-box; transform-origin:center; cursor:grab; outline:none; } .edge { stroke:var(--mute); stroke-width:1.6; fill:none; }
+.line { fill:none; stroke-width:2.4; } .kpi { font-size:40px; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 10px; }
+.chip { border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:999px; padding:3px 11px; font:inherit; cursor:pointer; }
+.chip[aria-pressed="true"] { background:var(--acc); color:var(--bg); border-color:var(--acc); }
+body[data-look="arcade"] .chip { border-radius:3px; text-transform:uppercase; font-size:11px; letter-spacing:.1em; }
+.btn { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:8px; padding:7px 14px; font:inherit; cursor:pointer; position:relative; }
+body[data-look="arcade"] .btn { border-radius:2px; border-color:var(--acc); color:var(--acc); background:transparent; text-transform:uppercase; letter-spacing:.1em; font-size:12px; }
+.row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.slider { position:relative; height:28px; flex:1; min-width:160px; } .slider .track { position:absolute; left:0; right:0; top:13px; height:3px; background:var(--line); border-radius:2px; }
+.handle { position:absolute; top:5px; width:18px; height:18px; border-radius:50%; background:var(--acc); border:0; cursor:pointer; }
+.say { min-height:1.4em; color:var(--mute); font-size:13px; } .say b { color:var(--ink); }
+.note { color:var(--mute); font-size:12px; } .note a { color:inherit; }
+:focus-visible { outline:none; }
+.fx-focus-ring { position:fixed; pointer-events:none; border:2px solid var(--fx-ring); border-radius:8px; z-index:50; opacity:0; } .fx-focus-ring[data-on="1"] { opacity:1; }
+.fx-ring { position:fixed; pointer-events:none; border:2px solid; border-radius:50%; z-index:40; }
+.fx-trace { position:absolute; width:7px; height:7px; border-radius:50%; pointer-events:none; transform:translateX(-50%); z-index:30; box-shadow:0 0 0 2px var(--bg); }
+.fx-check { position:fixed; width:22px; height:22px; pointer-events:none; z-index:60; } .fx-check path { fill:none; stroke:var(--s3); stroke-width:3; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:1; }
+.toast { position:fixed; left:18px; bottom:18px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 40px 10px 14px; max-width:360px; z-index:70; color:var(--ink); }
+.toast.err { border-color:#b3261e; } .toast button { position:absolute; right:8px; top:6px; border:0; background:none; color:var(--ink); font-size:16px; cursor:pointer; }
+.tab { border:0; background:linear-gradient(var(--acc), var(--acc)) left bottom / 0% 3px no-repeat; padding:6px 10px; font:inherit; color:var(--ink); cursor:pointer; }
+.tab[aria-selected="true"] { background-size:100% 3px; font-weight:600; }
+
+/* the library panel: Desk = a right drawer of accordions; Arcade = a glyph rail whose cards slide over in 3-D */
+#lib { position:fixed; top:0; right:0; bottom:0; width:var(--panel-w); background:var(--card); border-left:1px solid var(--line); z-index:20; display:flex; flex-direction:column; }
+#lib { transition:right .3s cubic-bezier(.05,.7,.1,1); } body.closed #lib { right:calc(40px - var(--panel-w)); }
+@media (prefers-reduced-motion: reduce) { #lib { transition:none; } } body[data-fx-reduced="1"] #lib { transition:none; }
+#lib .head { display:flex; align-items:center; gap:8px; padding:12px 12px 8px; border-bottom:1px solid var(--line); }
+#lib .head h2 { margin:0; font-size:14px; flex:1; } #lib .scroll { overflow:auto; flex:1; padding:8px 12px 20px; }
+#libtoggle { border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:6px; width:28px; height:28px; cursor:pointer; }
+details.fam { border-bottom:1px solid var(--line); } details.fam > summary { cursor:pointer; padding:8px 2px; font-weight:600; list-style:none; display:flex; gap:8px; align-items:center; }
+details.fam > summary::before { content:"▸"; color:var(--mute); transition:transform .2s; } details.fam[open] > summary::before { transform:rotate(90deg); }
+.count { color:var(--mute); font-weight:400; font-size:12px; }
+.card { border:1px solid var(--line); border-radius:10px; padding:9px 10px; margin:0 0 8px; background:var(--bg); }
+.card h3 { margin:0; font-size:13px; display:flex; gap:6px; align-items:center; } .card p { margin:4px 0; font-size:12px; color:var(--mute); }
+.card .meta { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; } .lic { font-size:11px; border:1px solid var(--line); border-radius:4px; padding:0 5px; color:var(--mute); text-decoration:none; }
+.lic:hover { color:var(--ink); } .st { font-size:10px; text-transform:uppercase; letter-spacing:.08em; border-radius:3px; padding:0 4px; }
+.st.use { background:#dbeedd; color:#1d5b2b; } .st.trial { background:#fbedc9; color:#6b4b00; } .st.existing { background:#e2e5f5; color:#2b3a8a; } .st.refused { background:#f6d9d6; color:#8a1d12; }
+.card .play { float:right; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:6px; padding:2px 8px; cursor:pointer; font:inherit; font-size:12px; }
+.curve { float:right; margin:0 6px 0 0; } .curve path { fill:none; stroke:var(--acc); stroke-width:1.6; } .curve line { stroke:var(--line); }
+.card code { font-size:11px; }
+/* Arcade form */
+body[data-look="arcade"] #lib { width:92px; --fx-surface:#0a0c18; background:#0a0c18; border-left:1px solid #2f3a80; }
+body[data-look="arcade"] #lib .head h2 { display:none; } body[data-look="arcade"] #lib .scroll { padding:6px; }
+body[data-look="arcade"] details.fam { border:0; position:relative; } body[data-look="arcade"] details.fam > summary { flex-direction:column; gap:2px; font-size:10px; text-transform:uppercase; letter-spacing:.1em; color:var(--acc); padding:8px 2px; text-align:center; border:1px solid #2f3a80; border-radius:4px; margin-bottom:5px; padding:5px 1px; overflow-wrap:anywhere; }
+body[data-look="arcade"] details.fam > summary::before { content:attr(data-glyph); font-size:20px; color:var(--acc); transform:none !important; }
+body[data-look="arcade"] details.fam[open] > summary { background:#1b2152; box-shadow:0 0 12px #4ff0ff55; }
+body[data-look="arcade"] details.fam > .cards { position:fixed; right:104px; top:60px; width:340px; max-height:calc(100vh - 80px); overflow:auto; perspective:900px; z-index:25; }
+body[data-look="arcade"] details.fam[open] > .cards .card { animation:slideover .32s cubic-bezier(.05,.7,.1,1) both; transform-origin:right center; }
+body[data-look="arcade"] .card { background:#121733; border-color:#2f3a80; border-radius:4px; box-shadow:-6px 8px 24px #000a; }
+@keyframes slideover { from { transform:rotateY(-28deg) translateX(40px); opacity:0; } to { transform:none; opacity:1; } }
+@media (prefers-reduced-motion: reduce) { body[data-look="arcade"] details.fam[open] > .cards .card { animation:none; } }
+body[data-fx-reduced="1"] details.fam[open] > .cards .card { animation:none !important; }
+@media (forced-colors: active) { .bar, .bubble, .node { forced-color-adjust:auto; } }
+</style>
+</head>
+<body data-look="desk">
+<header>
+  <h1>Feel library <small>effects as rows, each credited</small></h1>
+  <span class="seg" role="group" aria-label="Look"><button type="button" data-look-btn="desk" aria-pressed="true">Desk</button><button type="button" data-look-btn="arcade" aria-pressed="false">Arcade</button></span>
+  <label class="tog"><input type="checkbox" id="calm"> Calm</label>
+  <label class="tog"><input type="checkbox" id="reduced"> Reduced motion</label>
+  <label class="tog"><input type="checkbox" id="opaque"> Solid panels</label>
+  <label class="tog"><input type="checkbox" id="sound"> Sound</label>
+</header>
+<main>
+  <div class="say" id="say" aria-live="polite">Point at, click, tab through or drag anything below. The panel on the right lists every pattern with where it came from.</div>
+  <div class="grid" data-fx-group>
+    <section class="tile" data-fx="tile" id="t-bars"><h2>Loans by branch</h2>
+      <div class="chips" id="chips"></div>
+      <svg id="bars" viewBox="0 0 320 170" width="100%" role="img" aria-label="Bar chart of loans by branch"></svg></section>
+    <section class="tile" data-fx="tile" id="t-kpi"><h2>Loans this week</h2>
+      <div class="kpi" data-fx="number" id="kpi">1,204</div>
+      <div class="row" style="margin-top:8px">
+        <button type="button" class="btn" data-fx="button" id="refresh">Refresh</button>
+        <button type="button" class="btn" data-fx="button" id="apply">Apply filter</button>
+        <button type="button" class="btn" data-fx="button" id="export">Export</button>
+        <button type="button" class="btn" data-fx="button" id="bad">Merge two keys</button>
+      </div>
+      <div class="row" style="margin-top:10px"><span class="note">Weeks</span><div class="slider" id="slider"><div class="track"></div><button type="button" class="handle" data-fx="handle" id="handle" aria-label="Weeks shown" style="left:60%"></button></div></div>
+      <div class="row" role="tablist" style="margin-top:6px"><button class="tab" role="tab" data-fx="tab" aria-selected="true">Week</button><button class="tab" role="tab" data-fx="tab" aria-selected="false">Month</button><button class="tab" role="tab" data-fx="tab" aria-selected="false">Year</button></div>
+    </section>
+    <section class="tile" data-fx="tile" id="t-bub"><h2>Visits and loans</h2><svg id="bub" viewBox="0 0 320 170" width="100%" role="img" aria-label="Bubble chart of visits against loans"></svg></section>
+    <section class="tile" data-fx="tile" id="t-line"><h2>Daily loans</h2><svg id="lines" viewBox="0 0 320 150" width="100%" role="img" aria-label="Line chart of daily loans"></svg></section>
+    <section class="tile" data-fx="tile" id="t-net" data-fx-drag="1"><h2>Branches that share books</h2><svg id="net" viewBox="0 0 320 170" width="100%" role="img" aria-label="Network of branches that share books"></svg></section>
+  </div>
+  <p class="note">Every number here is made up for the demo (see <a href="../../../../docs/33-how-we-make-synthetic-data.md">how we make synthetic data</a>). Effects: <code>rows/patterns.csv</code>; the catalog with every credit: <a href="CATALOG.md">CATALOG.md</a>.</p>
+</main>
+<aside id="lib" data-fx="panel" aria-label="Feel library">
+  <div class="head"><button type="button" id="libtoggle" aria-expanded="true" aria-label="Hide the library">▸</button><h2>Patterns</h2></div>
+  <div class="scroll" id="libscroll"></div>
+</aside>
+<script>
+(function () {
+  'use strict';
+  const $ = s => document.querySelector(s), NS = 'http://www.w3.org/2000/svg', L = window.FX_LIB;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const say = h => { $('#say').innerHTML = h; };
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); Object.entries(attrs || {}).forEach(([k, v]) => e.setAttribute(k, v)); if (parent) parent.appendChild(e); return e; };
+
+  // ---- made-up data
+  const BR = [['North', 312, 'var(--s1)'], ['Harbor', 248, 'var(--s2)'], ['Oak St', 401, 'var(--s3)'], ['Mill', 173, 'var(--s4)'], ['Central', 356, 'var(--s1)']];
+  let filt = null;
+  function drawBars(anim) { const s = $('#bars'); s.innerHTML = ''; const max = 420, rows = BR.filter(b => !filt || filt.includes(b[0]));
+    el('line', {class: 'axis', x1: 28, x2: 312, y1: 140, y2: 140}, s);
+    const bars = rows.map((b, i) => { const w = 284 / rows.length, h = b[1] / max * 118, x = 32 + i * w;
+      const r = el('rect', {class: 'bar', x: x, y: 140 - h, width: w - 12, height: h, rx: 2, tabindex: 0, 'data-fx': 'bar', 'data-v': (b[1] / max).toFixed(2), 'aria-pressed': 'false', 'aria-label': `${b[0]}: ${b[1]} loans`}, s);
+      r.style.fill = b[2]; r.style.setProperty('--fx-c', getComputedStyle(document.body).getPropertyValue(b[2].slice(4, -1)));
+      const t = el('text', {x: x + (w - 12) / 2, y: 155, 'text-anchor': 'middle', 'data-fx': 'label'}, s); t.textContent = b[0];
+      const v = el('text', {x: x + (w - 12) / 2, y: 136 - h, 'text-anchor': 'middle', 'data-fx': 'label'}, s); v.textContent = b[1]; return r; });
+    if (anim) FX.enter(bars); return bars; }
+  function drawChips() { const c = $('#chips'); c.innerHTML = '';
+    BR.forEach(b => { const x = document.createElement('button'); x.type = 'button'; x.className = 'chip'; x.dataset.fx = 'chip'; x.textContent = b[0]; x.setAttribute('aria-pressed', 'false'); c.appendChild(x); }); }
+  function drawBubbles(anim) { const s = $('#bub'); s.innerHTML = ''; const pts = [[40, 120, 18, 1], [90, 70, 26, 2], [150, 100, 14, 3], [210, 50, 30, 4], [270, 110, 20, 1], [120, 135, 10, 2], [240, 140, 12, 3]];
+    el('line', {class: 'axis', x1: 20, x2: 310, y1: 158, y2: 158}, s);
+    const bs = pts.map(([x, y, r, k], i) => { const c = el('circle', {class: 'bubble', cx: x, cy: y, r, tabindex: 0, 'data-fx': 'bubble', 'data-v': (r / 30).toFixed(2), 'aria-pressed': 'false', 'aria-label': `Branch ${i + 1}: ${r * 20} visits`}, s);
+      c.style.fill = `var(--s${k})`; c.style.setProperty('--fx-c', getComputedStyle(document.body).getPropertyValue(`--s${k}`)); return c; });
+    if (anim) FX.enter(bs); }
+  function drawLines() { const s = $('#lines'); s.innerHTML = ''; const series = [[60, 72, 55, 90, 84, 110, 98, 120], [40, 44, 52, 48, 66, 62, 75, 71]];
+    el('line', {class: 'axis', x1: 20, x2: 310, y1: 132, y2: 132}, s);
+    series.forEach((d, k) => { const p = el('path', {class: 'line', d: 'M' + d.map((v, i) => `${24 + i * 40},${132 - v}`).join('L'), 'data-fx': 'line', tabindex: 0, 'aria-label': `Series ${k + 1}`}, s);
+      p.style.stroke = `var(--s${k + 1})`; p.style.setProperty('--fx-c', getComputedStyle(document.body).getPropertyValue(`--s${k + 1}`)); });
+    ['Mon', 'Wed', 'Fri', 'Sun'].forEach((d, i) => { const t = el('text', {x: 24 + i * 93, y: 146, 'data-fx': 'label', 'text-anchor': i === 3 ? 'end' : i ? 'middle' : 'start'}, s); t.textContent = d; }); }
+  function drawNet() { const s = $('#net'); s.innerHTML = ''; const N = [[60, 50], [160, 40], [260, 60], [110, 125], [220, 130]], E = [[0, 1], [1, 2], [0, 3], [3, 4], [1, 4], [2, 4]];
+    E.forEach(([a, b]) => el('line', {class: 'edge', x1: N[a][0], y1: N[a][1], x2: N[b][0], y2: N[b][1], 'data-fx': 'edge'}, s));
+    N.forEach(([x, y], i) => { const c = el('circle', {class: 'node', cx: x, cy: y, r: 13, tabindex: 0, 'data-fx': 'node', 'data-fx-drag': '1', 'aria-pressed': 'false', 'aria-label': `${BR[i][0]} branch`}, s);
+      c.style.fill = BR[i][2]; c.style.setProperty('--fx-c', getComputedStyle(document.body).getPropertyValue(BR[i][2].slice(4, -1))); const t = el('text', {x, y: y + 27, 'text-anchor': 'middle', 'data-fx': 'label'}, s); t.textContent = BR[i][0]; }); }
+  function drawAll(anim) { drawBars(anim); drawBubbles(anim); drawLines(); drawNet(); }
+
+  // ---- the library panel, from the rows
+  const SRC = Object.fromEntries(L.sources.map(s => [s.source, s])), GLYPH = {hover: '◎', press: '◉', commit: '◆', focus: '▢', swell: '⬤', pulse: '◌', rebound: '↯', error: '!', depth: '▤', translucency: '◫', flow: '≋', success: '✓'};
+  function curveSvg(id) { const css = L.curves[id] || 'linear', m = /linear\((.*)\)/.exec(css), b = /cubic-bezier\(([^)]+)\)/.exec(css); let d;
+    if (m) { const p = m[1].split(',').map(Number); d = 'M' + p.map((v, i) => `${(i / (p.length - 1) * 40).toFixed(1)},${(22 - v * 18).toFixed(1)}`).join('L'); }
+    else if (b) { const [x1, y1, x2, y2] = b[1].split(',').map(Number); d = `M0,22 C${x1 * 40},${22 - y1 * 18} ${x2 * 40},${22 - y2 * 18} 40,4`; } else d = 'M0,22L40,4';
+    return `<svg class="curve" width="42" height="26" viewBox="-1 -2 42 26" aria-hidden="true"><line x1="0" y1="4" x2="40" y2="4"/><line x1="0" y1="22" x2="40" y2="22"/><path d="${d}"/></svg>`; }
+  function buildLib() { const box = $('#libscroll'); box.innerHTML = ''; const fams = [...new Set(L.patterns.map(p => p.family))];
+    fams.forEach((f, k) => { const ps = L.patterns.filter(p => p.family === f), d = document.createElement('details'); d.className = 'fam'; if (k === 0 && document.body.dataset.look === 'desk') d.open = true;
+      d.innerHTML = `<summary data-glyph="${GLYPH[f] || '•'}">${esc(f[0].toUpperCase() + f.slice(1))} <span class="count">${ps.length}</span></summary><div class="cards">${ps.map(p => `
+        <article class="card" data-pattern="${esc(p.pattern)}">
+          ${p.status !== 'refused' ? `<button type="button" class="play" data-play="${esc(p.pattern)}" aria-label="Play ${esc(p.label)}">Play</button>` : ''}${curveSvg(p.curve)}
+          <h3>${esc(p.label)} <span class="st ${esc(p.status)}">${esc(p.status)}</span></h3>
+          <p>${esc(p.why)}</p>
+          <p><code>${esc(p.does)}</code> · ${esc(p.duration)} · <code>${esc(p.curve)}</code>${p.repeat !== 'once' ? ' · ' + esc(p.repeat) : ''}<br>on ${esc(p.applies_to)} · when ${esc(p.trigger)} · reduced motion: ${p.reduced ? `<code>${esc(p.reduced)}</code>` : 'nothing'}</p>
+          <div class="meta">${p.sources.split(/\s+/).filter(Boolean).map(s => { const r = SRC[s]; return r ? `<a class="lic" ${r.url && /^https:/.test(r.url) ? `href="${esc(r.url)}" target="_blank" rel="noopener"` : ''} title="${esc(r.credit)} · ${esc(r.license)} · used as ${esc(r.use)}">${esc(r.name.replace(/:.*$/, '').replace(/ \(.*$/, ''))} · ${esc(r.license.split(/[;(,]/)[0].trim())}</a>` : ''; }).join('')}
+            ${p.guidb_hint ? `<span class="lic" title="A search a person can run on the Game UI Database (we don't mine it)">look up: ${esc(p.guidb_hint)}</span>` : ''}</div>
+        </article>`).join('')}</div>`;
+      d.addEventListener('toggle', () => { if (d.open && document.body.dataset.look === 'arcade') box.querySelectorAll('details.fam').forEach(o => { if (o !== d) o.open = false; }); });
+      box.appendChild(d); }); }
+  // play a pattern on every element it applies to, so the card shows itself on the dashboard
+  function demo(id) { const p = L.patterns.find(x => x.pattern === id); if (!p) return; const kinds = p.applies_to.split(/\s+/);
+    let els = [...document.querySelectorAll('main [data-fx]')].filter(e => kinds.includes(e.dataset.fx)); if (p.trigger === 'focus' && kinds.includes('focus_ring')) els = [document.querySelector('.bar')];
+    if (p.shape === 'to') els = els.slice(0, 1);
+    if (/count=/.test(p.does)) { const k = $('#kpi'); k.dataset.fxFrom = 1204; k.dataset.fxTo = 1204 + Math.round(Math.random() * 300); }
+    if (p.trigger === 'focus' && kinds.includes('focus_ring')) { FX.P[id] && FX.play(Object.assign(els[0], {}), id); }
+    else els.slice(0, p.shape === 'to' ? 1 : 12).forEach((e, i) => FX.play(e, id, {index: i, count: els.length}));
+    if (p.shape === 'to') setTimeout(() => els.forEach(e => FX.fire(e, {hover: 'unhover', preview: 'unhover', press: 'release', select: 'deselect', drag: 'drop', focus: 'blur', close: 'open', rest: 'unhover'}[p.trigger] || 'unhover')), 1100);
+    say(`<b>${esc(p.label)}</b> on ${esc(els.length)} element${els.length === 1 ? '' : 's'} (${esc(p.applies_to)}). ${FX.reduced() ? 'Reduced motion: only what doesn\'t move.' : FX.calm() ? 'Calm.' : ''}`); }
+
+  // ---- controls
+  function setLook(lk) { document.body.dataset.look = lk; document.querySelectorAll('[data-look-btn]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lookBtn === lk)));
+    buildLib(); drawAll(true); drawChips(); say(lk === 'arcade' ? 'Arcade: half again as far, springier curves. The library is a rail of glyphs; each opens a stack of cards that slides over.' : 'Desk: amounts and curves as written. The library is a drawer of folding sections.'); }
+  document.addEventListener('click', e => {
+    const lb = e.target.closest('[data-look-btn]'); if (lb) return setLook(lb.dataset.lookBtn);
+    const pl = e.target.closest('[data-play]'); if (pl) return demo(pl.dataset.play);
+    const ch = e.target.closest('.chip'); if (ch) { ch.setAttribute('aria-pressed', String(ch.getAttribute('aria-pressed') !== 'true'));
+      const on = [...document.querySelectorAll('.chip[aria-pressed="true"]')].map(c => c.textContent); filt = on.length ? on : null; return; }
+    const bar = e.target.closest('.bar, .bubble, .node'); if (bar) { const now = bar.getAttribute('aria-pressed') === 'true'; document.querySelectorAll('[data-fx="' + bar.dataset.fx + '"][aria-pressed="true"]').forEach(x => { if (x !== bar) x.setAttribute('aria-pressed', 'false'); }); bar.setAttribute('aria-pressed', String(!now)); FX.commit(bar); return; }
+    const tab = e.target.closest('.tab'); if (tab) { document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t === tab))); return; }
+    if (e.target.closest('#refresh')) { const k = $('#kpi'), from = +k.textContent.replace(/,/g, ''), to = from + Math.round(80 + Math.random() * 240); FX.changed(k, from, to); document.querySelectorAll('.bar').forEach(b => FX.changed(b)); document.querySelectorAll('.line').forEach(l => FX.changed(l)); say(`Refreshed: <b>${to.toLocaleString()}</b> loans (was ${from.toLocaleString()}).`); return; }
+    if (e.target.closest('#apply')) { drawBars(true); FX.commit(document.querySelectorAll('main .tile')); say(filt ? `Filter applied: <b>${esc(filt.join(', '))}</b>.` : 'No branch picked, so every branch shows.'); return; }
+    if (e.target.closest('#export')) { FX.done($('#export')); toast('Exported loans-by-branch.csv (made-up rows).'); return; }
+    if (e.target.closest('#bad')) { FX.refuse($('#bad')); toast('Refused: Branch and Region are different keys, so merging them would double-count loans. Pick one key.', true); return; }
+    if (e.target.closest('#libtoggle')) { const closed = document.body.classList.toggle('closed'); $('#libtoggle').setAttribute('aria-expanded', String(!closed)); $('#libtoggle').textContent = closed ? '◂' : '▸'; }
+  });
+  function toast(msg, err) { document.querySelectorAll('.toast').forEach(t => t.remove()); const t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : ''); t.dataset.fx = 'toast'; t.setAttribute('role', err ? 'alert' : 'status');
+    t.innerHTML = `${esc(msg)}<button type="button" aria-label="Close">×</button>`; document.body.appendChild(t); t.querySelector('button').onclick = () => t.remove(); FX.open && FX.fire(t, err ? 'error' : 'done'); if (!err) setTimeout(() => t.remove(), 6000); }
+  // the slider handle stretches at its ends (keyboard arrows or drag)
+  const H = $('#handle'); let pos = 60;
+  const move = d => { const n = pos + d; if (n < 0 || n > 100) { FX.edge(H); say('That is the end of the range.'); pos = Math.max(0, Math.min(100, n)); } else pos = n; H.style.left = `calc(${pos}% - 9px)`; };
+  H.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { move(10); e.preventDefault(); } if (e.key === 'ArrowLeft') { move(-10); e.preventDefault(); } });
+  // toggles: Calm is the same body flag Studio's engines read; the other two simulate the system settings
+  $('#calm').onchange = e => { document.body.dataset.calm = e.target.checked ? '1' : '0'; };
+  $('#reduced').onchange = e => { document.body.dataset.fxReduced = e.target.checked ? '1' : '0'; };
+  $('#opaque').onchange = e => { document.body.dataset.fxOpaque = e.target.checked ? '1' : '0'; FX.fire($('#lib'), 'rest'); };
+  $('#sound').checked = FX.sound; $('#sound').onchange = e => FX.setSound(e.target.checked);
+  const q = new URLSearchParams(location.search);
+  if (q.get('look') === 'arcade') document.body.dataset.look = 'arcade';
+  if (q.get('reduced') === '1') { document.body.dataset.fxReduced = '1'; $('#reduced').checked = true; }
+  if (q.get('calm') === '1') { document.body.dataset.calm = '1'; $('#calm').checked = true; }
+  FX.bind(document); setLook(document.body.dataset.look);
+})();
+</script>
+</body>
+</html>

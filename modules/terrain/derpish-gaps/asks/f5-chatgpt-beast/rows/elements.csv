@@ -1,0 +1,196 @@
+node,e,cat,element,predict
+F5B01,1,M,pair before and after recordings by mould number,K
+F5B01,2,A,find pitch drift after tuning,K
+F5B01,3,U,report cents,L
+F5B01,4,U,one decimal place,L
+F5B02,1,C,duplicate on either reel,K
+F5B02,2,A,set both takes aside,K
+F5B02,3,O,Nan resolves duplicates,L
+F5B03,1,T,wait until ringing stops,K
+F5B03,2,H,remove the chalk mark,L
+F5B03,3,H,use a thumb,L
+F5B04,1,P,founder alone may release cracked bells,K
+F5B04,2,A,release for display,K
+F5B04,3,R,prevent reinstallation in tower,L
+F5B05,1,M,swaps against envelopes,K
+F5B05,2,M,join on lot code,K
+F5B05,3,C,report codes absent from either side,K
+F5B05,4,U,one code per line,L
+F5B06,1,A,count borrowed packets as out,K
+F5B06,2,T,through Sunday inclusive,K
+F5B06,3,C,Saturday postal returns included,K
+F5B07,1,A,reserve last six beans,K
+F5B07,2,R,for germination tests,L
+F5B07,3,O,Kit handles testing,L
+F5B08,1,H,fold top twice,L
+F5B08,2,H,clip after folding,L
+F5B08,3,R,prevent seed escape,L
+F5B09,1,T,before matinee,K
+F5B09,2,H,pin blue loop inside sleeve,L
+F5B09,3,C,left sleeves only,K
+F5B09,4,R,understudy locates arm by touch,L
+F5B10,1,C,when both twins appear,K
+F5B10,2,A,charge one wash per joint appearance,K
+F5B10,3,R,twins share one costume,L
+F5B11,1,P,only Bea may cut strings,K
+F5B11,2,P,director must approve,K
+F5B11,3,T,approval precedes cutting,K
+F5B12,1,H,view tags upside down,L
+F5B12,2,H,view from pit,L
+F5B12,3,A,identify visually similar pairs,K
+F5B13,1,A,flag unticketed passages,K
+F5B13,2,M,passage book against sales,K
+F5B13,3,M,use painted hull number,K
+F5B13,4,T,yesterday only,K
+F5B14,1,A,count two boats,K
+F5B14,2,C,tied pair,K
+F5B14,3,A,count one lock turn,K
+F5B15,1,A,record upstream level,K
+F5B15,2,U,centimetres,L
+F5B15,3,U,floor between ticks,L
+F5B16,1,H,keep chamber empty,L
+F5B16,2,T,ten minutes from last canoe exit,K
+F5B16,3,O,Jo keeps time,L
+F5B17,1,A,identify cooling loads,K
+F5B17,2,U,drop strictly over 80 degrees Celsius,L
+F5B17,3,T,any rolling thirty minutes,K
+F5B17,4,R,investigate glaze cracks,L
+F5B18,1,C,avoid probe averages,K
+F5B18,2,A,single hot spot matters,K
+F5B18,3,R,one spot can spoil a shelf,L
+F5B19,1,C,lid must be cold,K
+F5B19,2,H,lay paper strip across rim,L
+F5B19,3,H,close lid over paper,L
+F5B20,1,P,firing lead alone marks reusable,K
+F5B20,2,H,photograph underside,L
+F5B20,3,T,photo before clearance,K
+F5B21,1,M,compare stop list with pipes,K
+F5B21,2,M,composite rank and note key,K
+F5B21,3,H,circle gaps in pencil,L
+F5B21,4,R,allow later erasure,L
+F5B22,1,C,two notes beating together,K
+F5B22,2,T,count pulses over fifteen seconds,K
+F5B22,3,A,multiply count by four,K
+F5B23,1,A,retain original alongside correction,K
+F5B23,2,O,Mae corrects pitch,L
+F5B23,3,T,corrections on Fridays,K
+F5B24,1,H,descend top octave,L
+F5B24,2,C,skip alternating keys,K
+F5B24,3,H,first skip directly below top key,L
+F5B25,1,A,select quietest interval,K
+F5B25,2,T,continuous sixty seconds,K
+F5B25,3,C,one per dawn tape,K
+F5B25,4,C,exclude microphone downtime,K
+F5B26,1,C,equal quietness,K
+F5B26,2,A,choose later stretch,K
+F5B26,3,R,earlier stretch may contain footsteps,L
+F5B27,1,P,precise nest location restricted to field staff,K
+F5B27,2,A,display valley name,K
+F5B27,3,C,applies to everyone else,K
+F5B28,1,H,fade to silence,L
+F5B28,2,T,final half second,K
+F5B28,3,C,preserve clip length,K
+F5B29,1,A,display translation above stage,K
+F5B29,2,T,one breath before vocal entrance,K
+F5B29,3,O,Max calls cue,L
+F5B29,4,H,cue from wings,L
+F5B30,1,A,show blank slide,K
+F5B30,2,T,at joke landing,K
+F5B30,3,R,prevent reading punch line early,L
+F5B31,1,M,captions against cues,K
+F5B31,2,M,scene and bar together,K
+F5B31,3,C,retain repeated wording,K
+F5B32,1,A,find maximum line length per language,K
+F5B32,2,U,measure characters,L
+F5B32,3,C,include spaces,K
+F5B33,1,H,trace missing pane on paper from inside,L
+F5B33,2,H,reverse tracing,L
+F5B33,3,T,reverse before cutting,K
+F5B33,4,R,glass faces differ,L
+F5B34,1,A,measure width,K
+F5B34,2,C,both ends separately,K
+F5B34,3,U,nearest 0.5 mm,L
+F5B35,1,P,Sal alone approves,K
+F5B35,2,A,applies to colour substitutions,K
+F5B35,3,C,supplier sample insufficient,K
+F5B36,1,M,pair offcut with original sheet,K
+F5B36,2,C,chipped edge exception,K
+F5B36,3,H,chipped pieces into red tub,L
+F5B37,1,M,deliveries against blossom diary by block,K
+F5B37,2,A,use first hive delivery,K
+F5B37,3,A,compare with first bloom,K
+F5B37,4,T,delivery strictly over two days earlier,K
+F5B38,1,A,assign hive move to new day,K
+F5B38,2,T,exactly midnight,K
+F5B38,3,O,Lina maintains move book,L
+F5B39,1,H,leave rows untouched for comparison,L
+F5B39,2,U,every fifth row,L
+F5B39,3,C,start at row three,K
+F5B40,1,U,fruit set in percent,L
+F5B40,2,U,one decimal place,L
+F5B40,3,C,blank when no flowers counted,K
+F5B41,1,A,find interpreters covering both shows,K
+F5B41,2,C,same booth required,K
+F5B41,3,M,roster against booth bookings,K
+F5B41,4,M,interpreter badge key,K
+F5B42,1,A,visiting pair gets first break,K
+F5B42,2,T,strictly after noon,K
+F5B42,3,C,except while still signing,K
+F5B43,1,P,on-camera interpreter alone requests retake,K
+F5B43,2,A,record reason,K
+F5B43,3,O,Pat logs it,L
+F5B44,1,H,mirror rehearsal video,L
+F5B44,2,C,for my view,K
+F5B44,3,C,audience sees original orientation,K
+F5B45,1,A,identify lasting samples,K
+F5B45,2,T,uncap at closing,K
+F5B45,3,T,detectable at opening,K
+F5B45,4,C,no replenishment,K
+F5B46,1,H,weigh dry wick,L
+F5B46,2,H,reweigh same wick after soaking,L
+F5B46,3,U,report mass gain in mg,L
+F5B47,1,H,circulate jars,L
+F5B47,2,T,vary order daily,K
+F5B47,3,R,reduce first-scent scoring bias,L
+F5B48,1,C,distinguish no scent from skipped,K
+F5B48,2,A,tally both responses separately,K
+F5B48,3,O,Jules tallies,L
+F5B49,1,M,embossed pages against print index,K
+F5B49,2,M,section number key,K
+F5B49,3,C,flag absence on either side,K
+F5B49,4,C,include appendix,K
+F5B50,1,H,feel last line with finger,L
+F5B50,2,H,move backwards,L
+F5B50,3,R,detect flattened dots,L
+F5B51,1,P,second reader required,K
+F5B51,2,A,clear correction,K
+F5B51,3,C,exclude original corrector,K
+F5B52,1,A,begin at first raised numeral,K
+F5B52,2,U,number starting at one,L
+F5B52,3,C,dotted cover does not override rule,K
+F5B53,1,H,measure edge recession at each corner,L
+F5B53,2,T,since sunrise,K
+F5B53,3,A,report greatest loss,K
+F5B53,4,U,round upward to whole millimetres,L
+F5B54,1,H,collect each wing separately,L
+F5B54,2,O,Ren weighs cups,L
+F5B54,3,T,at dusk,K
+F5B55,1,H,slide light behind block,L
+F5B55,2,C,stop when seam invisible,K
+F5B55,3,H,judge from front row,L
+F5B56,1,C,second nose break,K
+F5B56,2,T,withdraw entire head for rest of day,K
+F5B56,3,R,allow time for recasting,L
+F5B57,1,M,narration against star cues,K
+F5B57,2,M,slide number key,K
+F5B57,3,A,flag late voice starts,K
+F5B57,4,T,strictly more than one second,K
+F5B58,1,H,dim dome,L
+F5B58,2,U,three equal increments,L
+F5B58,3,T,pause before final step until applause subsides,K
+F5B59,1,P,console operator alone,K
+F5B59,2,A,permission covers sky restart,K
+F5B59,3,O,Inez handles house lights,L
+F5B60,1,H,leave one star lit at end,L
+F5B60,2,T,until last child points it out,K
+F5B60,3,R,verify everyone sees it,L

@@ -330,6 +330,15 @@ def check(held_path, answers_path):
                 ok = bool(got) and not asks
             except Exception:
                 ok = False
+        elif e["check"] == "voice":
+            # Which opener a line gets is the kit's arbitrary pick (round 1 on BEAST: exact flavour 0/47, meaning 35/47),
+            # so a voice answer is right when it says the home's voice, any of its openers or closers, around the
+            # exact meaning
+            vs = kin.voice_rows(MID)
+            t = (a or "").strip()
+            voiced = any(t.startswith(r["text"]) for r in vs if r["kind"] == "opener") or \
+                any(t.endswith(r["text"]) for r in vs if r["kind"] == "closer")
+            ok = voiced and kin.same(kin.unflavored(MID, a), e["plain"])
         else:
             ok = kin.same(a, want)
         n, k = by.get(e["kind"], (0, 0))

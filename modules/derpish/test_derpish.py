@@ -1871,6 +1871,33 @@ def t56_acts_open_into_plain():
     ok(O["rounded_to_multiple"](None, 17, 5) == 15 and O["rounded_to_multiple"](None, 17.5, 5) == 20 and O["rounded_to_multiple"](None, 0.3, 0.25) == 0.25
        and O["rounded_to_multiple"](None, 2.675, 0.01) == 2.68 and isinstance(O["rounded_to_multiple"](None, 3, 0), H),
        "rounding to the nearest step: nearest five minutes, nearest quarter (held-out f3 R32)")
+    D, utc = dt.date, dt.timezone.utc
+    ny = "America/New_York"
+    ok(O["local_time"](None, D(2024, 11, 3), "01:30", ny, -240) == dt.datetime(2024, 11, 3, 5, 30, tzinfo=utc)
+       and O["local_time"](None, D(2024, 11, 3), "01:30", ny, -300) == dt.datetime(2024, 11, 3, 6, 30, tzinfo=utc)
+       and O["local_time"](None, D(2024, 11, 3), "01:30", ny, None).kind == "readings"
+       and O["local_time"](None, D(2024, 3, 10), "02:30", ny, None).kind == "missing"
+       and O["local_time"](None, D(2024, 11, 3), "01:30", ny, -60).kind == "disagree",
+       "local time: a doubled 1:30 asks which, a skipped 2:30 holds, a wrong offset disagrees (B35 fold)")
+    lh = O["every_day_at"](None, D(2024, 4, 6), 2, "09:00", "Australia/Lord_Howe")
+    ok((lh[1] - lh[0]) == dt.timedelta(minutes=1470) and all(isinstance(x, H) is False for x in lh)
+       and O["every_day_at"](None, D(2011, 12, 29), 3, "09:00", "Pacific/Apia")[1].kind == "missing",
+       "every day at moves the date, not 24 hours; a skipped day holds (B35 recur: Lord Howe, Apia)")
+    ok(O["day_each_month"](None, 31, D(2024, 1, 1), D(2024, 4, 30)) == [D(2024, 1, 31), D(2024, 2, 29), D(2024, 3, 31), D(2024, 4, 30)]
+       and O["day_each_month"](None, 31, D(2024, 2, 29), D(2024, 2, 29)) == [D(2024, 2, 29)]
+       and O["day_each_month"](None, 31, D(2024, 2, 15), D(2024, 3, 15)) == [D(2024, 2, 29)],
+       "day each month works out whole months, then the window: a one-day view still shows its booking (B35 anchor)")
+    ok([O["is_whole_number"](None, x) for x in (3, True, 1.0, "3")] == [True, False, False, False],
+       "is whole number: yes or no and 1.0 are not counts (B35 ledger)")
+    act = O["allowed_only_for"](None, {"act": "do", "what": "waive destruction"}, "the supervisor")
+    ok(O["is_allowed"](None, "the supervisor", act) is True and O["is_allowed"](None, "a porter", act) is False
+       and O["is_allowed"](None, "anyone", {"act": "do", "what": "sweep"}) is True,
+       "only the supervisor may waive it: an act names who may do it (held-out f4 R35)")
+    got = O["match_by"](None, [{"bol": "B1"}, {"bol": "B2"}, {"bol": "B3"}], [{"bol": "B1", "ok": 1}, {"bol": "B3"}, {"bol": "B3"}], "bol")
+    ok(got[0]["that"] == {"bol": "B1", "ok": 1} and got[1]["that"].kind == "missing" and got[2]["that"].kind == "readings",
+       "match by keeps every row: no partner and two partners hold in place (held-out f4 R36)")
+    ok(O["hours_between"](None, dt.datetime(2024, 5, 1, 8), dt.datetime(2024, 5, 4, 9)) == 73,
+       "parked over 72 hours is a span in hours (held-out f4 R37)")
     hb = lang.habits()
     ok(len(hb) >= 5 and all(len(h["says"].split()) <= 25 and h["evidence"] for h in hb),
        "writer habits are short rows, each with the run that earned it (held-out: one line beat a new word)")

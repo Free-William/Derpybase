@@ -401,6 +401,83 @@ def who_can(rows, what):
     return out
 
 
+def local_time(day, clock, zone, offset=None):
+    """The one instant a wall clock names (B35 fold, Codex on BEAST): day, clock "HH:MM" and zone give a UTC time.
+    A time the clocks skip holds; when the clocks fall back and two instants fit, the offset (minutes east of UTC)
+    picks one, and without it the ask holds with both readings; an offset that fits neither holds as a disagreement."""
+    import zoneinfo
+    try:
+        tz = zoneinfo.ZoneInfo(str(zone))
+    except (zoneinfo.ZoneInfoNotFoundError, ValueError):
+        return Held("no time zone called %s" % (zone,), "cannot judge")
+    try:
+        h, m = (int(x) for x in str(clock).split(":"))
+        wall = dt.datetime(day.year, day.month, day.day, h, m)
+    except (ValueError, TypeError, AttributeError):
+        return Held("%s on %s is not a clock time" % (clock, day), "cannot judge")
+    fits = {}
+    for fold in (0, 1):
+        at = wall.replace(tzinfo=tz, fold=fold)
+        utc = at.astimezone(dt.timezone.utc)
+        if utc.astimezone(tz).replace(tzinfo=None) == wall:
+            fits[int(at.utcoffset().total_seconds() // 60)] = utc
+    where = "%s %s in %s" % (day, clock, zone)
+    if not fits:
+        return Held("%s never happens: the clocks skip it" % where, "missing")
+    if offset not in (None, ""):
+        return fits.get(int(offset), Held("%s is not at %s minutes from UTC" % (where, offset), "disagree"))
+    if len(fits) > 1:
+        return Held("%s happens twice (%s minutes from UTC): say which" % (where, " or ".join(str(k) for k in sorted(fits))), "readings")
+    return next(iter(fits.values()))
+
+
+def every_day_at(first, days, clock, zone):
+    """The same wall-clock time on each of so many days (B35 recur): step the date, then read the clock in its zone each
+    day, so a clock change never moves the booking. A day whose time is skipped or doubled holds, naming its date."""
+    return [local_time(first + dt.timedelta(days=i), clock, zone) for i in range(int(days))]
+
+
+def day_each_month(n, first, last):
+    """Day n of every month that touches first..last, the last day of a short month standing in (B35 anchor: whole
+    months are worked out before the window is applied, so a one-day view of a booked day still shows it)."""
+    if not 1 <= int(n) <= 31:
+        return Held("there is no day %s of a month" % n, "cannot judge")
+    out, y, m = [], first.year, first.month
+    while (y, m) <= (last.year, last.month):
+        d = dt.date(y, m, min(int(n), calendar.monthrange(y, m)[1]))
+        if first <= d <= last:
+            out.append(d)
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    return out
+
+
+def is_allowed(who, act):
+    """Whether who may do act (R35, held-out f4: "only the duty manager may change it" was the biggest loss). An act
+    with no only field is anyone's; one with only names who may (one or a list)."""
+    if isinstance(act, Held):
+        return act
+    only = act.get("only") if isinstance(act, dict) else None
+    if only is None:
+        return True
+    return who in (only if isinstance(only, (list, tuple, set)) else [only])
+
+
+def match_by(xs, ys, key):
+    """Each row of xs beside the row of ys with the same key (R36: gate tickets against the release list by bill of
+    lading). No partner holds as missing and two partners hold as readings, in place, so nothing drops silently."""
+    out = []
+    for x in xs:
+        if isinstance(x, Held):
+            out.append(x)
+            continue
+        k = x.get(key)
+        same = [y for y in ys if isinstance(y, dict) and y.get(key) == k]
+        right = same[0] if len(same) == 1 else Held("nothing in the other list with %s %s" % (key, k), "missing") \
+            if not same else Held("%d in the other list with %s %s" % (len(same), key, k), "readings")
+        out.append({"key": k, "this": x, "that": right})
+    return out
+
+
 def pair_up(xs, ok, limit=20000):
     """Pairs, in input order where it can, that ok says yes to (ok sees the pair as a two-item list); one left alone
     when the count is odd. Held when no pairing fits, or when the search passes its bound (R23: never force one)."""
@@ -581,6 +658,14 @@ OPS = {
     "according_to": lambda r, v, src: {"value": v, "source": src},
     "can": lambda r, who, what: {"who": who, "can": what},
     "who_can": lambda r, xs, what: who_can(xs, what),
+    "local_time": lambda r, day, clock, zone, off: local_time(day, clock, zone, off),
+    "every_day_at": lambda r, first, n, clock, zone: every_day_at(first, n, clock, zone),
+    "day_each_month": lambda r, n, first, last: day_each_month(n, first, last),
+    "is_whole_number": lambda r, x: type(x) is int,
+    "allowed_only_for": lambda r, act, who: dict(act, only=who),
+    "is_allowed": lambda r, who, act: is_allowed(who, act),
+    "match_by": lambda r, xs, ys, key: match_by(xs, ys, key),
+    "hours_between": _held2(lambda a, b: fractions.Fraction(int((b - a).total_seconds()), 3600), "hours between"),
     "pair_up": lambda r, xs, p: pair_up(xs, lambda pr: r.one(p, pr)),
     "lasting": lambda r, act, how: dict(act, lasts=how),
     "ahead_of": lambda r, act, ev, lead: dict(act, before=ev, lead=lead),

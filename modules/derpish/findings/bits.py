@@ -181,11 +181,13 @@ def kernels(block):
 
     return {"load": lambda rows, col: [r.get(col) if isinstance(r, dict) else None for r in lanes(rows)],
             "present": lambda xs: sum(1 << i for i, x in enumerate(lanes(xs)) if x is not None),
-            "add": lane2(lambda x, y: x + y), "sub": lane2(lambda x, y: x - y), "min": lane2(min),
+            "add": lane2(lambda x, y: x + y), "sub": lane2(lambda x, y: x - y),
+            "mul": lane2(lambda x, y: x * y), "min": lane2(min),
             "cmp_ge": mask(lambda x, y: x >= y), "cmp_eq": mask(lambda x, y: x == y),
             "member": member, "select": select,
-            # Python's lanes never wrap, so every sum fits here; the C and 6502 rungs test their own lane width
-            "fits_add": mask(lambda x, y: True), "fits_sub": mask(lambda x, y: True)}
+            # Python's lanes never wrap, so integer sums, differences and products fit here; the C and 6502 rungs test their own lane width
+            "fits_add": mask(lambda x, y: True), "fits_sub": mask(lambda x, y: True),
+            "fits_mul": mask(lambda x, y: True)}
 
 
 class Planes:

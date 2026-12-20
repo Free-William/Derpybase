@@ -11,7 +11,7 @@ Both kept 331 points, only full kept 38, only reduced kept 10 and both lost 21. 
 
 ## Independent Codex check
 
-A separate reader rescored 15 asks per half per arm. On full, primary kept 90/98 and the slice kept 92/98. On reduced, primary kept 80/100 and the slice kept 81/100. They agreed on 193/198 points. Primary lost and slice kept B001 e1, B007 e2, B028 e2 and B135 e4. Primary kept and slice lost B058 e3. The primary marks stand. Some points require context beyond the literal ask, such as matching keys on the same piano. These figures measure agreement within Codex.
+A separate reader rescored 15 asks per half per arm. On full, primary kept 90/98 and the slice kept 92/98. On reduced, primary kept 81/100 and the slice kept 82/100. They agreed on 193/198 points. Primary lost and slice kept B001 e1, B007 e2, B028 e2 and B135 e4. Primary kept and slice lost B058 e3. The primary marks stand. Some points require context beyond the literal ask, such as matching keys on the same piano. These figures measure agreement within Codex.
 
 ## Audit
 

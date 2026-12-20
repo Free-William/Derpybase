@@ -1716,12 +1716,61 @@ def t58_b35_holds():
     ok(lang.OPS["field"](None, h, "price") is h, "field passes a held row through with its own reason (B35 parcel)")
 
 
+def t_b35_parcel_quote():
+    """Replay B35 rate-ties and null-cents through the same weight lookup in both engines."""
+    import itertools
+    import compile as gen
+
+    pack = lang.Language(packs=["parcel"])
+    name, scope = "parcel quote", "business/parcel"
+    compiled = gen.load_python(pack, name, scope)
+    missing = lang.Held("Missing cents at the selected parcel weight limit", "missing")
+    readings = lang.Held("Which price applies at this parcel weight limit?", "readings")
+    empty = lang.Held("nothing to take the first of")
+
+    def replay(need, rates, expected):
+        interpreted = lang.run(pack, name, scope, dict(need=need, rates=rates))
+        generated = compiled(need, rates)
+        if interpreted != expected or generated != expected:
+            return (need, rates, expected, interpreted, generated)
+
+    failures = []
+    plans = [[], [(500, 0)], [(500, 410), (500, 410), (1000, 580)],
+             [(500, 410), (500, 450), (1000, 580)], [(500, 0), (1000, 580), (1000, 590)]]
+    for plan in plans:
+        for order in sorted(set(itertools.permutations(plan))):
+            rates = [dict(limit=cap, cents=price) for cap, price in order]
+            for need in (499, 500, 501, 1000, 1001, lang.Held("weight disputed", "disagree")):
+                expected = need
+                if isinstance(need, int):
+                    selected = min((cap for cap, _ in plan if cap >= need), default=None)
+                    prices = {price for cap, price in plan if cap == selected}
+                    expected = empty if not prices else readings if len(prices) > 1 else prices.pop()
+                failure = replay(need, rates, expected)
+                if failure:
+                    failures.append(failure)
+    ok(not failures, "parcel quote checks only the smallest fitting limit in every order (102 cases) %s" % failures[:1])
+
+    failures = []
+    for length in range(1, 4):
+        for values in itertools.product(("absent", None, 0, 410), repeat=length):
+            tier = [dict(limit=500) if v == "absent" else dict(limit=500, cents=v) for v in values]
+            # Missing prices outside the selected tier must have no effect.
+            rates = [dict(limit=250)] + tier + [dict(limit=1000, cents=None)]
+            expected = missing if "absent" in values or None in values else (
+                readings if len(set(values)) > 1 else values[0])
+            failure = replay(500, rates, expected)
+            if failure:
+                failures.append(failure)
+    ok(not failures, "parcel quote holds missing cents before conflicting readings (84 cases) %s" % failures[:1])
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
               t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean,
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
-              t53_compiled_lookup,
+              t53_compiled_lookup, t_b35_parcel_quote,
               t21_sql_nul_text, t21_sql_affinity, t21_sql_text_comparisons, t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
               t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t40_derpish_as_bits):

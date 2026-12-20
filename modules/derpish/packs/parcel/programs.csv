@@ -1,0 +1,7 @@
+program,scope,takes,gives,says,about,source
+parcel limit,business/parcel,it,answer,the parcel limit of {1},The top weight for this rate.,B35
+parcel fits,business/parcel,it,answer,whether {1} fits the parcel,The limit is at least the weight.,B35
+parcel tied,business/parcel,it,answer,whether {1} is at the selected limit,Only rows at the selected limit.,B35
+parcel cents,business/parcel,it,answer,the parcel price in cents of {1},Add zero to hold missing cents and keep a free rate.,B35
+known price,business/parcel,it,answer,whether {1} is a known price,A number is the same as itself. A hold stays held.,B35
+parcel quote,business/parcel,need|rates,answer,the parcel quote for {1} from {2},Check for missing cents before asking whether the prices agree.,B35

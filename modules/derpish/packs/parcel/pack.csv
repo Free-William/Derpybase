@@ -1,0 +1,6 @@
+key,value
+name,parcel
+version,1
+scope,business/parcel
+needs,business
+says,Quote a parcel from synthetic weight limits and integer cents.

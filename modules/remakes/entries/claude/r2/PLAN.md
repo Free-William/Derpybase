@@ -60,3 +60,11 @@ motion" is bent for the assemble run (skippable, off under reduced motion).
 
 Games checked against: Factorio (sockets and belts), Slay the Spire (card hover and fan), Mini Metro (calm lines),
 Into the Breach (show the outcome before you commit).
+
+## Changed after seal
+
+- 07:13Z Will's addendum (game HUDs, sci-fi FUI; only minor 3-D: depth, transparency, shadows): added thin glowing HUD
+  corner brackets on floating cards (R07, reference only), kept every panel flat with frosted transparency and shadows.
+- Second piece is **V06 Measure Bench** (Cedar Valley rates in a funnel plot): same sockets, deck and fan, fed by
+  fields-examples, measures-examples and notes-examples rows plus round 1's measures-cv.csv.
+- 07:16Z Will's addendum 2: one Meat, one Pasta and one origami/papercraft skin, done as GPU skins of Journey Studio (#skin=meat|pasta|paper).

@@ -82,7 +82,7 @@ let VW = 1, VH = 1, DPR = 1, plot = { x0: 0, x1: 1, y0: 0, y1: 1 };
 function resize() {
   const r = wrap.getBoundingClientRect(); VW = r.width; VH = r.height; DPR = Math.min(2, devicePixelRatio || 1);
   for (const c of [bg, $('#ov')]) { c.width = VW * DPR; c.height = VH * DPR; } GP.resize(VW, VH, DPR);
-  plot = { x0: 76, x1: VW - 40, y0: 120, y1: VH - 110 };
+  plot = { x0: 76, x1: VW - 40, y0: 150, y1: VH - 200 };
 }
 // scales tween so a measure change glides
 const sx = { lo: 1, hi: 10, tlo: 1, thi: 10 }, sy = { lo: 0, hi: 1, tlo: 0, thi: 1 };
@@ -300,7 +300,7 @@ function lineage() {
   <div class="formula"><b>${esc(m.label)}</b> = ${chip(nf, m.num)} ÷ ${chip(df, m.den)}${+m.scale !== 1 ? ' × ' + (+m.scale).toLocaleString() : ''} <span class="dim">per</span> <span class="chip" style="--lay:${LAYC.dim}">${esc(cf.label)}</span>${enc.color && enc.color !== cf ? ` <span class="dim">×</span> <span class="chip" style="--lay:${LAYC.dim}">${esc(enc.color.label)}</span>` : ''}</div>
   ${m.lm ? `<div class="src">layer measure <b>${esc(m.lm.name)}</b>: ${esc(m.lm.table)} · ${esc(m.lm.expr)}${m.lm.per ? ' per ' + esc(m.lm.per) : ''}${m.lm.scale ? ' × ' + esc(m.lm.scale) : ''}</div>` : ''}
   ${nf ? `<div class="src">${esc(m.num)} ← ${esc(nf.source_field)}</div>` : ''}
-  ${notes.map(n => `<div class="znote"><b>${esc(n.kind.replace('_', ' '))}</b> (${esc(n.target)}): ${esc(n.text)}</div>`).join('')}
+  ${notes.map((n, i) => `<div class="znote${i ? ' more' : ''}"><b>${esc(n.kind.replace('_', ' '))}</b> (${esc(n.target)}): ${esc(n.text)}</div>`).join('')}
   <div class="znote dim">Synthetic data · <a href="https://github.com/Free-William/Derpybase/blob/master/docs/33-how-we-make-synthetic-data.md" target="_blank" rel="noopener">how we make synthetic data</a></div>`;
 }
 // hover

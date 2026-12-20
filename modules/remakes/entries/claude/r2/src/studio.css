@@ -198,3 +198,9 @@ button{font:inherit;color:inherit}
 #recipe:not(:hover):not(:focus-within):not(.open) .rh,#recipe:not(:hover):not(:focus-within):not(.open) table{display:none}
 #recipe:hover .rline,#recipe:focus-within .rline,#recipe.open .rline{display:none}
 #find,#deckfind,#recipe,#pcard,#tableview,#finale{user-select:text;-webkit-user-select:text}
+
+/* HUD corner brackets (sci-fi FUI touch, Will 07:13Z): thin glowing corners on floating cards */
+#tip::after,#pcard::after,#finale::after{content:"";position:absolute;inset:-4px;pointer-events:none;border-radius:14px;
+  background:linear-gradient(var(--accent),var(--accent)) 0 0/14px 1.5px,linear-gradient(var(--accent),var(--accent)) 0 0/1.5px 14px,
+  linear-gradient(var(--accent),var(--accent)) 100% 100%/14px 1.5px,linear-gradient(var(--accent),var(--accent)) 100% 100%/1.5px 14px;background-repeat:no-repeat;opacity:.7;
+  filter:drop-shadow(0 0 3px color-mix(in srgb,var(--accent) 70%,transparent))}

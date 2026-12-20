@@ -49,5 +49,30 @@ def build_v01():
     print(out.relative_to(HERE), len(html) // 1024, 'KB,', len(rows), 'layer rows,', len(data['items']), 'patients')
 
 
+def csv_rows(p):
+    with open(p, newline='', encoding='utf-8') as f:
+        return list(csv.DictReader(f))
+
+
+def build_v06():
+    suite = REPO / 'semantic-layer' / 'ux' / 'suite'
+    cv = {
+        'fields': csv_rows(suite / 'rows' / 'fields-examples.csv'),
+        'measures': csv_rows(suite / 'rows' / 'measures-examples.csv'),
+        'notes': csv_rows(suite / 'rows' / 'notes-examples.csv'),
+        'rates': csv_rows(HERE.parent / 'rows' / 'measures-cv.csv'),
+        'data': csv_rows(suite / 'data' / 'cv-pop-health.csv'),
+    }
+    cv = {k: [r for r in v if r.get('dataset', 'cv-pop-health') == 'cv-pop-health'] for k, v in cv.items()}
+    js = '\n'.join(read('src/' + n) for n in ('gl.js', 'sound.js', 'v06.js'))
+    html = read('src/v06.html').replace('/*CSS*/', read('src/studio.css') + read('src/bench.css'))
+    html = html.replace('/*ROWS*/', 'const CV=' + json.dumps(cv, separators=(',', ':'), ensure_ascii=False) + ';').replace('/*JS*/', js)
+    out = HERE / 'v06-measure-bench' / 'index.html'
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(html, encoding='utf-8')
+    print(out.relative_to(HERE), len(html) // 1024, 'KB,', sum(len(v) for k, v in cv.items() if k != 'data'), 'layer rows,', len(cv['data']), 'data rows')
+
+
 if __name__ == '__main__':
     build_v01()
+    build_v06()

@@ -1,0 +1,18 @@
+option_id,piece,label,what_it_changes,default,idea_id,how_to_toggle
+r2-v01-deck,v01,Look A: layer deck + drag to sockets,fields as cards on the right; drag onto a socket on the map,1,R01,L key or the Look button
+r2-v01-fan,v01,Look B: socket fan,click a socket; only fields it accepts fan out; hover previews,0,R02,L key or #look=b
+r2-v01-preview,v01,Preview before drop,hovering a socket with a card applies it live; leave to revert,1,R03,always on while dragging
+r2-v01-refuse,v01,Refusals with reasons from rows,sockets dim and say why a field doesn't fit (role / type / value count / colour rows),1,R01,always on while dragging
+r2-v01-lanes,v01,Lanes by any field,drop any low-cardinality dim on Lanes (payer / acuity / age band…),0,R09,drop a field on Lanes or #l=payer
+r2-v01-ribbons,v01,Flow ribbons tinted by who flows,GPU ribbons; width = recent flow; tint = mix of dot colours; pulses show direction,1,R04,always on
+r2-v01-thread,v01,Patient thread,hover a dot: whole 30-day path glows with timestamps; card made from cardrow rows,1,R09,hover or click a dot
+r2-v01-assemble,v01,Assemble from rows,the picture builds itself from band / zone / colour-mode rows with a ticker; skippable,1,R09,R key or Assemble; #nobuild skips
+r2-v01-recipe,v01,Recipe strip,the current picture as rows; copy as CSV,1,R09,hover the strip bottom-left
+r2-v01-wave,v01,Colour wave from the socket,a new colour sweeps out from the socket that changed it,1,R03,always on (off under reduced motion)
+r2-v01-hud,v01,HUD corner brackets,thin glowing corners on floating cards,1,R07,always on
+r2-v06-deck,v06,Look A: deck of rates / dims / totals,cards from fields-examples and measure rows; drag to sockets,1,R01,L key
+r2-v06-fan,v06,Look B: socket fan,click a socket; what fits fans out,0,R02,L key or #look=b
+r2-v06-totals,v06,Totals refused as rates,dropping a total on Rate is refused with the rate rows that use it,1,R01,drag Allowed onto Rate
+r2-v06-lineage,v06,How this rate is made,formula chips from the measure row; layer measure expr; notes for the fields,1,R05,always on bottom-left
+r2-v06-funnel,v06,Funnel limits by unit,Poisson / binomial / approximate limits chosen from the measure row's unit,1,R05,always on
+r2-v06-hop,v06,What if (hypothetical outcomes),groups redrawn from their own uncertainty with springs,0,R06,H key or What if

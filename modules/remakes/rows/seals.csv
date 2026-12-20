@@ -3,4 +3,4 @@ claude,2026-12-20T05:50:00Z,dd79fc1d46a847552fd6c7a4dc8dae8dc8ed5d0bdfa554040a94
 chatgpt,2026-12-20T06:00:00Z,952b80da9eebc51eb965d9c8268ea5efdf4c6fff6322ad87f4e1fdcf091f74af,entries/chatgpt/PLAN.md + rows/ballot-chatgpt.csv (codex on BEAST; commit 02d7f535 before any build; PR 697)
 gemini,2026-12-20T06:00:00Z,3df0bb568d14a201413f42a8161bc828a01b43f60f19b47ea994026338201aa8,entries/gemini/PLAN.md + rows/ballot-gemini.csv (antigravity on DERPY; sealed commit 04b3ba67; PR 699)
 chatgpt-derpy,2026-12-20T06:00:00Z,,second ChatGPT-family take (codex on DERPY; PR 698); same family as chatgpt so it counts once in ballots
-claude-r2,2026-12-20T07:00:00Z,76a810c33b8b1e15ff0d4dbebfa286780fd204dd777520f2bd5d26111a75f5c6,entries/claude/r2/PLAN.md (round 2; sealed before any r2 code)
+claude/r2,2026-12-20T07:00:00Z,76a810c33b8b1e15ff0d4dbebfa286780fd204dd777520f2bd5d26111a75f5c6,entries/claude/r2/PLAN.md (round 2; sealed before any r2 code)

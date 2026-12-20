@@ -140,3 +140,10 @@ lot of good inspiration. It also doesn't seem like there's much of a benefit for
 that have minor 3-d effects, transparencies, and shadows and such." Sci-fi fictional UI (FUI) sources fit this, for
 example scifiinterfaces.com (Chris Noessel) and the HUDS+GUIS gallery: credit them in ideas.csv and use them as reference
 only unless their licence allows more. No real 3-D interface; small depth, transparency and shadow touches only.
+
+**Round 2 addendum 2 (Will, 07:16Z):** "It might be that a couple of wild creative examples might have useful results
+too. For example we know you can do a LOT more with concepts like "Meat" and "Pasta" if you've got that extra video
+power to work with. Similarly if I asked you to do one where the interface looks like origami or papercraft I bet you
+all could do an excellent job. So each of you try each of those three once while you're doing the other work. :)"
+So each family also makes one Meat, one Pasta and one origami/papercraft interface with the GPU (a reskin of a round 2
+piece is fine), in entries/<family>/r2/.

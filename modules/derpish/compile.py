@@ -76,7 +76,7 @@ def literal(row, key="", scope=""):
 
 # ---------------------------------------------------------------------------------------------------- Python
 HELPERS = [dl.read_date, dl.read_cents, dl.days_from, dl.month_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.day_before,
-           dl._both, dl._any_of, dl._held2]
+           dl._both, dl._any_of, dl._held2, dl.whole_field]
 
 
 def _groups_by(xs, key):
@@ -376,11 +376,19 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, source_column, layers):
         return _sql_value(T, tpl, reasons, s["word"], scope, q["gives"], source_column, layers)
     if s["word"] not in tpl:
         raise NoSQL("the word %r has no SQL yet (step %r of %s)" % (s["word"], s["name"], program))
-    if tpl[s["word"]] == "@column":
+    if tpl[s["word"]] in ("@column", "@whole column"):
         if args[0] != p["takes"] or dl.arg_kind(args[1]) not in ("text", "ctx"):
             raise NoSQL("%s takes a field of something other than its row" % program)
         col = args[1][1:-1] if dl.arg_kind(args[1]) == "text" else str(dl.ctx_value(_ctx(T, args[1][1:], scope)))
-        return _column(col), None
+        if tpl[s["word"]] == "@column":
+            return _column(col), None
+        # B35 input gate: only a stored whole number passes; SQL sees what the table stored (an INTEGER column has
+        # already turned '01' into 1), so keep typed inputs in an untyped or STRICT ANY table.
+        c = _column(col)
+        within = "typeof(%s) = 'integer'" % c
+        reason = ("(CASE WHEN %s IS NULL THEN %s WHEN NOT %s THEN %s || quote(%s) || ' is not a whole number' END)"
+                  % (c, _sql_lit("%s is blank" % col), within, _sql_lit(col + " "), c))
+        return _layer(layers, "(CASE WHEN %s THEN %s END)" % (within, c), reason)
     parts, notes = [], []
     for a, sl in zip(args, slots):
         note = None

@@ -6,8 +6,8 @@ can". The fork's programs were translated from Python by py2derp.py; the ones wh
 ARM64 NEON and SVE2 (qemu), DuckDB SQL. Each answer is checked three ways: against the Derpish interpreter, against
 the ORIGINAL Python function, and against the other back ends. GPU sources are written for the boxes, which have the
 GPUs: CUDA for BEAST (NVIDIA RTX 5060), HIP with unified (managed) memory and WGSL for DERPY (AMD, shared memory).
-The CUDA source is also run here on the CPU through a small emulation header, so its logic is checked before a box
-compiles it.
+Each CUDA and HIP file (rows/gpu_dialects.csv: dialect x memory mode) is also compiled here as plain C through a small
+shim and run on the CPU, so the very file a box compiles is checked first.
 
     python chips.py                 writes out/chips.csv and gpu/ (CUDA, HIP, WGSL sources + inputs for the boxes)
 
@@ -24,6 +24,8 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# The reference answers are the ORIGINAL Python: on the fork branch score.py wears the switch, so ask it for Python.
+os.environ["DERPISH_FORK"] = "python"
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 METAL = os.path.join(HERE, "..", "metal")
 sys.path.insert(0, METAL)
@@ -38,7 +40,7 @@ import to_wgsl  # noqa: E402
 PACK = os.path.join(HERE, "pack")
 CHIPS = os.path.join(HERE, "out", "chips-pack")
 GPU = os.path.join(HERE, "gpu")
-TARGETS = ["c", "rust", "wasm", "arm64-neon", "arm64-sve2", "duckdb", "cuda (cpu emulation)"]
+TARGETS = ["c", "rust", "wasm", "arm64-neon", "arm64-sve2", "duckdb"]  # + one per rows/gpu_dialects.csv row
 
 
 def rows_of(name, folder):
@@ -111,25 +113,33 @@ def write_chips_pack(made):
 
 
 # ---- CUDA and HIP from the C rung ---------------------------------------------------------------------------------
-EMU = r"""
-/* Runs a CUDA kernel on the CPU, one 'thread' at a time: checks the generated source's logic where no GPU is. */
+# A GPU dialect is a row of rows/gpu_dialects.csv (its allocate, copy, wait and launch spellings): CUDA and HIP differ
+# only in those words, so adding a dialect or a memory mode is a row, not code.
+SHIM = r"""
+/* Lets a generated CUDA or HIP file compile as plain C and run on the CPU, one 'thread' at a time, so the very file a
+   box compiles is checked where no GPU is. Included before the file (-include), so the file's own macros step aside. */
+#define DERPISH_CPU_SHIM 1
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 struct dim3_ { unsigned x; }; static struct dim3_ blockIdx, threadIdx, blockDim, gridDim;
 #define __global__
 #define __device__
-#define cudaMalloc(p, n) (*(p) = malloc(n), 0)
-#define cudaMallocManaged(p, n) (*(p) = malloc(n), 0)
-#define cudaMemcpy(d, s, n, k) memcpy(d, s, n)
-#define cudaDeviceSynchronize() 0
-#define cudaFree free
+#define ALLOC(p, n) (*(p) = malloc(n), 0)
+#define COPY_IN(d, s, n) memcpy(d, s, n)
+#define HOST_VIEW(d, n) (d)
+#define SYNC() 0
 #define LAUNCH(k, g, b, ...) do { gridDim.x = g; blockDim.x = b; for (unsigned bi = 0; bi < (g); bi++) for (unsigned ti = 0; ti < (b); ti++) { blockIdx.x = bi; threadIdx.x = ti; k(__VA_ARGS__); } } while (0)
 """
 
 
-def to_cuda(c_src, k):
-    """The C rung's source made a CUDA kernel: one GPU thread works one 64-row word (the same bit planes)."""
+def gpu_dialects():
+    with open(os.path.join(HERE, "rows", "gpu_dialects.csv"), newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def to_gpu(c_src, k):
+    """The C rung's source made a GPU kernel: one GPU thread works one 64-row word (the same bit planes)."""
     s = c_src.replace("static inline", "__device__ static inline")
     s = re.sub(r"static inline int fits_add\(i32 a, i32 b\) \{[^}]*\}",
                "static inline int fits_add(i32 a, i32 b) { long long o = (long long)a + b; return o >= -2147483648LL && o <= 2147483647LL; }", s)
@@ -140,43 +150,51 @@ def to_cuda(c_src, k):
     s = s.replace("void derpish(", "__global__ void derpish(")
     s = re.sub(r"for \(long w = 0; w \* LANES < n; w\+\+\) \{",
                "{ long w = (long)blockIdx.x * blockDim.x + threadIdx.x; if (w * LANES >= n) return;", s, count=1)
-    ins = "".join("i32 *d%d; u64 *dv%d;\n" % (j, j) for j in range(k))
-    alloc = "".join(" ALLOC(&d%d, nw * 256); memcpy(d%d, p[%d], nw * 256); ALLOC(&dv%d, nw * 8); memcpy(dv%d, p[%d], nw * 8);\n"
+    ins = "".join(" i32 *d%d; u64 *dv%d;\n" % (j, j) for j in range(k))
+    alloc = "".join(" ALLOC(&d%d, nw * 256); COPY_IN(d%d, p[%d], nw * 256); ALLOC(&dv%d, nw * 8); COPY_IN(dv%d, p[%d], nw * 8);\n"
                     % (j, j, 2 * j, j, j, 2 * j + 1) for j in range(k))
     call = ", ".join("d%d, dv%d" % (j, j) for j in range(k))
+    reads = "".join(" p[%d] = malloc(nw * 256); if (fread(p[%d], 4, nw * 64, f)) {}; p[%d] = malloc(nw * 8); if (fread(p[%d], 8, nw, f)) {};\n"
+                    % (2 * j, 2 * j, 2 * j + 1, 2 * j + 1) for j in range(k))
     main = ("int main(int argc, char **argv) {\n FILE *f = fopen(argv[1], \"rb\"); long long n; int k;\n"
             " if (fread(&n, 8, 1, f) != 1 || fread(&k, 4, 1, f) != 1) return 2; long nw = (n + 63) / 64; void *p[%d];\n"
-            "%s"
-            " %s"
-            "%s"
+            "%s%s%s"
             " u64 *yes, *known; i32 *val; ALLOC(&yes, nw * 8); ALLOC(&known, nw * 8); ALLOC(&val, nw * 256);\n"
             " int threads = 128; int blocks = (int)((nw + threads - 1) / threads);\n"
-            " LAUNCH(derpish, blocks, threads, %s, n, yes, known, val); cudaDeviceSynchronize();\n"
-            " FILE *o = fopen(argv[2], \"wb\"); fwrite(yes, 8, nw, o); fwrite(known, 8, nw, o); fwrite(val, 4, nw * 64, o); fclose(o);\n"
-            " return 0;\n}\n") % (2 * k, "".join(" p[%d] = malloc(nw * 256); if (fread(p[%d], 4, nw * 64, f)) {}; p[%d] = malloc(nw * 8); if (fread(p[%d], 8, nw, f)) {};\n"
-                                                % (2 * j, 2 * j, 2 * j + 1, 2 * j + 1) for j in range(k)), ins, alloc, call)
+            " LAUNCH(derpish, blocks, threads, %s, n, yes, known, val); SYNC();\n"
+            " int reps = argc > 3 ? atoi(argv[3]) : 0; if (reps > 0) { double t0 = now_ms(); for (int r = 0; r < reps; r++) {"
+            " LAUNCH(derpish, blocks, threads, %s, n, yes, known, val); SYNC(); } fprintf(stderr, \"%%.4f ms per run\\n\", (now_ms() - t0) / reps); }\n"
+            " FILE *o = fopen(argv[2], \"wb\"); fwrite(HOST_VIEW(yes, nw * 8), 8, nw, o); fwrite(HOST_VIEW(known, nw * 8), 8, nw, o);"
+            " fwrite(HOST_VIEW(val, nw * 256), 4, nw * 64, o); fclose(o);\n"
+            " return 0;\n}\n") % (2 * k, reads, ins, alloc, call, call)
     return s, main
 
 
-def cuda_file(c_src, k, managed):
-    """A .cu a box compiles with nvcc (BEAST) or, through hipify, hipcc (DERPY). managed=True uses unified memory:
-    the CPU writes the inputs and reads the answers in the very buffers the GPU works on, with no copy step."""
-    kern, main = to_cuda(c_src, k)
-    head = ("/* Generated by findings/fork-repo/chips.py from Derpish rows (via the C rung). %s */\n"
-            "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n"
-            "#define ALLOC(p, n) %s\n"
-            "#define LAUNCH(k, g, b, ...) k<<<g, b>>>(__VA_ARGS__)\n") % (
-        "Unified memory: one set of buffers for CPU and GPU." if managed else "Device memory: inputs copied over.",
-        "cudaMallocManaged((void **)(p), n)" if managed else "cudaMallocManaged((void **)(p), n)")
+def gpu_file(c_src, k, row):
+    """The source a box compiles: CUDA (nvcc, BEAST) or HIP (hipcc, DERPY), in one memory mode, all from one row."""
+    kern, main = to_gpu(c_src, k)
+    pre = row["host_view"].replace("hostview_", "")
+    if row["host_view"] == "same":
+        view = "#define HOST_VIEW(d, n) (d)\n"
+    else:
+        view = ("static void *host_view(void *d, size_t n) { void *h = malloc(n); %sMemcpy(h, d, n, %sMemcpyDeviceToHost); return h; }\n"
+                "#define HOST_VIEW(d, n) host_view(d, n)\n") % (pre, pre)
+    head = ("/* Generated by findings/fork-repo/chips.py from Derpish rows (via the C rung), row %s/%s of rows/gpu_dialects.csv.\n"
+            "   %s\n   For: %s.  Build: %s\n   Run: ./%s lace-row.in.bin out.bin 200   (the last number = timed repeats) */\n"
+            "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <time.h>\n"
+            "#ifndef DERPISH_CPU_SHIM\n#include <%s>\n#define ALLOC(p, n) %s\n#define COPY_IN(d, s, n) %s\n%s"
+            "#define SYNC() %s\n#define LAUNCH(k, g, b, ...) %s\n#endif\n"
+            "static double now_ms(void) { struct timespec t; timespec_get(&t, TIME_UTC); return t.tv_sec * 1e3 + t.tv_nsec / 1e6; }\n") % (
+        row["dialect"], row["memory"], row["says"], row["box"], row["build"], re.search(r"-o (\S+)", row["build"]).group(1), row["include"], row["alloc"], row["copy_in"],
+        view, row["sync"], row["launch"])
     return head + kern + main
 
 
-def run_emulated(c_src, k, prog, rows, d):
-    kern, main = to_cuda(c_src, k)
-    src = EMU + "#define ALLOC(p, n) (*(p) = malloc(n))\n" + kern + main
-    c, b = os.path.join(d, "emu.c"), os.path.join(d, "emu")
-    open(c, "w").write(src)
-    subprocess.run(["gcc", "-O2", "-o", b, c], check=True, capture_output=True)
+def run_on_cpu(path, prog, rows, d):
+    """Compile the generated GPU file itself as C through the shim and run it on this CPU."""
+    shim, b = os.path.join(d, "shim.h"), os.path.join(d, "gpu-on-cpu")
+    open(shim, "w").write(SHIM)
+    subprocess.run(["gcc", "-O2", "-x", "c", "-include", shim, "-o", b, path], check=True, capture_output=True)
     inp, n, nw = modern.pack(prog, rows)
     open(os.path.join(d, "in.bin"), "wb").write(inp)
     subprocess.run([b, os.path.join(d, "in.bin"), os.path.join(d, "out.bin")], check=True)
@@ -215,8 +233,11 @@ def main():
         c_src = to_c.CWriter(prog, "derpish").source()
         slug = metal.slug(name)
         open(os.path.join(GPU, slug + ".c"), "w").write(c_src)
-        open(os.path.join(GPU, slug + ".cu"), "w").write(cuda_file(c_src, len(prog.inputs), managed=False))
-        open(os.path.join(GPU, slug + ".unified.cu"), "w").write(cuda_file(c_src, len(prog.inputs), managed=True))
+        gpu_files = {}
+        for row in gpu_dialects():
+            path = os.path.join(GPU, slug + row["ext"])
+            open(path, "w").write(gpu_file(c_src, len(prog.inputs), row))
+            gpu_files["%s %s (cpu run of the file)" % (row["dialect"], row["memory"])] = path
         for variant in to_wgsl.VARIANTS:
             try:
                 open(os.path.join(GPU, "%s.%s.wgsl" % (slug, variant)), "w").write(to_wgsl.WGSLWriter(prog, variant).source())
@@ -228,7 +249,7 @@ def main():
             w = csv.writer(f)
             w.writerow(["row", "answer"])
             w.writerows(enumerate(py))
-        for target in TARGETS:
+        for target in TARGETS + list(gpu_files):
             d = tempfile.mkdtemp()
             try:
                 if target == "c":
@@ -238,9 +259,9 @@ def main():
                     _, _, _, t_big = metal.run_c(lib.derpish, prog, big, repeat=3)
                     ms = dt * 1000
                     note = "%.1f ms per million rows" % (t_big * 1000 * 1_000_000 / len(big))
-                elif target.startswith("cuda"):
-                    yes, known, val = run_emulated(c_src, len(prog.inputs), prog, rows, d)
-                    ms, note = None, "the .cu's logic, run serially on the CPU; GPU runs are the boxes' (gpu/)"
+                elif target in gpu_files:
+                    yes, known, val = run_on_cpu(gpu_files[target], prog, rows, d)
+                    ms, note = None, "gpu/%s compiled as C and run serially on the CPU; the GPU run is the box's" % os.path.basename(gpu_files[target])
                 else:
                     r = modern.run_target(target, T, name, scope, "it", rows, d, write=False)
                     yes, known, val = r["planes"]

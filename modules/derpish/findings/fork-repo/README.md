@@ -48,13 +48,19 @@ have, plus random rows past the edges, 2% of them with a field missing.
 | WASM (V8) | 20,000 | 19,931 | |
 | ARM64 NEON, ARM64 SVE2 (qemu) | 20,000 | 19,931 | |
 | DuckDB SQL | 20,000 | 19,931 | |
-| CUDA source, run on the CPU | 20,000 | 19,931 | GPU run: BEAST |
+| CUDA, device memory and unified (`.cu`, `.unified.cu`), the files themselves run on the CPU | 20,000 | 19,931 | GPU run: BEAST |
+| HIP, device, unified and pinned (`.hip.cpp`, `.unified.hip.cpp`, `.pinned.hip.cpp`), run on the CPU | 20,000 | 19,931 | GPU run: DERPY |
 
 The other 69 rows are stays with no acute flag. Python quietly scores those as not acute (None counts as false), while
 Derpish holds them (held, not guessed). Whether a missing flag should hold is a question for the LACE rule (`breaks.csv`
-8). `gpu/` has the sources for the boxes: `lace-row.cu` for BEAST's RTX 5060, `lace-row.unified.cu` (managed memory: the
-CPU and the GPU share one set of buffers, so nothing is copied) for DERPY via hipify, the three WGSL layouts for DERPY's
-RDNA 3 (all pass `naga` validation), and the inputs with Python's answers.
+8). `gpu/` has the sources for the boxes. Each CUDA and HIP file comes from one row of `rows/gpu_dialects.csv` (the
+dialect's spellings for allocate, copy, wait and launch, plus a memory mode), so HIP is CUDA with different words, and a
+new dialect or memory mode is a row. Before a box compiles a file, the file itself is compiled here as plain C through a
+small shim and run on the CPU. CUDA is for BEAST's RTX 5060. HIP is for DERPY's Radeon 8060S (gfx1151): AMD's ROCm
+7.2.1 lists the Ryzen AI Max+ 395 on Windows 11 and, with Adrenalin 26.2.2, on WSL; its own matrix only promises
+PyTorch on Windows, so hipcc on that chip is the box's test. The unified and pinned modes are the APU point: the CPU and
+the GPU work in the same buffers, so nothing is copied. If HIP won't build there, the three WGSL layouts (all pass
+`naga` validation) run the same rows through WebGPU, which sits on Vulkan or DirectX on that machine.
 
 ## Rerun
 

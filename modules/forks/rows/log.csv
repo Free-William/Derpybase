@@ -1849,3 +1849,20 @@ at,by,item,attr,value
 2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks,why,"Richest data-first rows and the only take run on a real GPU; synthesis adds the Codex guards (labels, contrast, one context, limits) and fixes colour drift"
 2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks,status,chosen
 2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks/gemini-rows,verdict,chosen
+2026-12-20T05:10:48Z,codex/beast,fork:gpu-marks-r2-beast,ask,How can a mark acknowledge contact without changing its apparent value?
+2026-12-20T05:10:48Z,codex/beast,fork:gpu-marks-r2-beast,where,cloud/244
+2026-12-20T05:10:48Z,codex/beast,fork:gpu-marks-r2-beast,area,ux
+2026-12-20T05:10:48Z,codex/beast,fork:gpu-marks-r2-beast,stakes,reversible
+2026-12-20T05:10:48Z,codex/beast,fork:gpu-marks-r2-beast,origin,live
+2026-12-20T05:10:48Z,codex/beast,fork:gpu-marks-r2-beast,status,open
+2026-12-20T05:10:48Z,codex/beast,fork:gpu-marks-r2-beast/swell,label,Expand the lit silhouette on hover and send a ring on down
+2026-12-20T05:10:48Z,codex/beast,fork:gpu-marks-r2-beast/swell,depth,shipped
+2026-12-20T05:10:48Z,codex/beast,fork:gpu-marks-r2-beast/swell,evidence,commit:cba077d4
+2026-12-20T05:10:48Z,codex/beast,fork:gpu-marks-r2-beast/swell,result,Focus and hover share a target. Down fires before a drag can cancel.
+2026-12-20T05:10:48Z,codex/beast,fork:gpu-marks-r2-beast/swell,verdict,data
+2026-12-20T05:10:48Z,codex/beast,fork:gpu-marks-r2-beast/withdraw,label,Withdraw light on press and return it at contact on release
+2026-12-20T05:10:48Z,codex/beast,fork:gpu-marks-r2-beast/withdraw,depth,built
+2026-12-20T05:10:48Z,codex/beast,fork:gpu-marks-r2-beast/withdraw,evidence,semantic-layer/ux/engines/test_mark_contact.js
+2026-12-20T05:10:48Z,codex/beast,fork:gpu-marks-r2-beast/withdraw,result,Both looks dimmed in software. Focus survived hover exit and cancellation produced no ring. Hardware comparison open.
+2026-12-20T05:10:48Z,codex/beast,fork:gpu-marks-r2-beast/withdraw,verdict,saved
+2026-12-20T05:10:48Z,codex/beast,fork:gpu-marks-r2-beast/withdraw,revisit_if,Leased GPU confirms the contact is visible without obscuring adjacent marks.

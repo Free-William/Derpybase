@@ -354,7 +354,8 @@
     try { var d = root.document; if (d && d.body && d.body.dataset && d.body.dataset.look) return d.body.dataset.look; } catch (e) { /* node */ }
     return 'desk';
   };
-  var FX_NUMS = ['bloom', 'depth', 'bevel', 'glass_alpha', 'pulse_hz', 'pulse_amp', 'trail_speed', 'trail_len', 'hover_swell', 'rebound_stiff', 'rebound_damp'];
+  var FX_NUMS = ['bloom', 'depth', 'bevel', 'glass_alpha', 'pulse_hz', 'pulse_amp', 'trail_speed', 'trail_len', 'hover_swell', 'rebound_stiff', 'rebound_damp',
+    'hover_light', 'focus_light', 'press_light', 'release_ms', 'release_radius'];
   E.effect = function (look, mark) {
     var lk = look || E.look(), mk = mark || 'bar', list = ROWS.effects || [];
     var row = list.filter(function (r) { return r.look === lk && r.mark === mk; })[0] ||
@@ -696,7 +697,7 @@
         parent.appendChild(cv);
         var F = fxGL();
         if (!F) { cv.remove(); E.hold('marks', 'webgl2', 'webgl2 context unavailable'); svg.dataset.gpuMarks = 'fallback'; return { ok: false, fallback: true, reason: 'webgl2 context unavailable' }; }
-        st = { svg: svg, cv: cv, ctx: cv.getContext('2d'), items: [], look: 'desk', raf: 0, animating: false, hovered: null, spring: 0, vel: 0, ripples: [], t0: now(), lastT: now(), frames: 0, obs: null, mq: null, listeners: [], visible: true };
+        st = { svg: svg, cv: cv, ctx: cv.getContext('2d'), items: [], look: 'desk', raf: 0, animating: false, hovered: null, focused: null, pressed: null, spring: 0, vel: 0, ripples: [], t0: now(), lastT: now(), frames: 0, obs: null, mq: null, listeners: [], visible: true };
         FX_LIVE.push(svg);
         if (typeof IntersectionObserver === 'function') {
           st.io = new IntersectionObserver(function (es) { var v = es[es.length - 1].isIntersecting; if (v !== st.visible) { st.visible = v; if (v) st.wake(); } });
@@ -712,18 +713,64 @@
         if (typeof MutationObserver === 'function') { st.mo = new MutationObserver(soon); st.mo.observe(svg, { childList: true, subtree: true }); }
         var onVis = function () { if (!d.hidden) st.wake(); };
         d.addEventListener('visibilitychange', onVis); st.listeners.push([d, 'visibilitychange', onVis]);
-        function onEnter(ev) { var t = ev.target && ev.target.closest && ev.target.closest('.mk, [data-dv]'); if (t && svg.contains(t)) { st.hovered = t; st.wake(); } }
-        function onLeave(ev) { var t = ev.target && ev.target.closest && ev.target.closest('.mk, [data-dv]'); if (t && st.hovered === t) { st.hovered = null; st.wake(); } }
-        function onDown(ev) {
+        function mark(ev) {
           var t = ev.target && ev.target.closest && ev.target.closest('.mk, [data-dv]');
-          if (!t || !svg.contains(t) || E.isCalm()) return;
-          var found = st.items.filter(function (it) { return it.el === t; })[0];
-          if (found) { st.ripples.push({ cx: found.cx, cy: found.cy, r0: Math.max(4, found.rad * 0.45), r1: Math.max(26, found.rad * 1.9), col: found.col, start: now(), dur: 460 }); st.vel += 6.5; st.wake(); }
+          return t && svg.contains(t) ? t : null;
         }
-        svg.addEventListener('pointerover', onEnter, true); svg.addEventListener('pointerout', onLeave, true);
-        svg.addEventListener('focusin', onEnter, true); svg.addEventListener('focusout', onLeave, true);
-        svg.addEventListener('pointerdown', onDown, true);
-        st.listeners.push([svg, 'pointerover', onEnter], [svg, 'pointerout', onLeave], [svg, 'focusin', onEnter], [svg, 'focusout', onLeave], [svg, 'pointerdown', onDown]);
+        function listen(node, type, fn) {
+          node.addEventListener(type, fn, true);
+          st.listeners.push([node, type, fn]);
+        }
+        function cancelPress() {
+          if (st.pressed) { st.pressed = null; st.wake(); }
+        }
+        listen(svg, 'pointerover', function (ev) {
+          var t = mark(ev);
+          if (!t || ev.pointerType === 'touch' || t === st.hovered) return;
+          st.hovered = t;
+          st.spring = st.vel = 0;
+          st.wake();
+        });
+        listen(svg, 'pointerout', function (ev) {
+          var t = mark(ev);
+          if (t && !t.contains(ev.relatedTarget)) {
+            if (st.hovered === t) { st.hovered = null; st.wake(); }
+            if (st.pressed && st.pressed.id === ev.pointerId) cancelPress();
+          }
+        });
+        listen(svg, 'focusin', function (ev) { st.focused = mark(ev); st.wake(); });
+        listen(svg, 'focusout', function () { st.focused = null; st.wake(); });
+        listen(svg, 'pointerdown', function (ev) {
+          var t = mark(ev);
+          if (!t || ev.button !== 0 || !ev.isPrimary || E.isCalm()) return;
+          st.pressed = { el: t, id: ev.pointerId };
+          st.ripples.length = 0;
+          st.wake();
+        });
+        listen(root, 'pointerup', function (ev) {
+          var down = st.pressed;
+          if (!down || down.id !== ev.pointerId) return;
+          st.pressed = null;
+          var hit = d.elementFromPoint(ev.clientX, ev.clientY);
+          if (!E.isCalm() && down.el.contains(hit)) {
+            var it = st.items.find(function (item) { return item.el === down.el; });
+            if (it) {
+              var f = E.effect(st.look, it.mark), m = st.map, box = svg.getBoundingClientRect();
+              // Return light at the contact point, even on a very long path or column.
+              st.ripples.push({ cx: m.vx + ((ev.clientX - box.left) * m.dpr - m.ox) / m.sc,
+                cy: m.vy + ((ev.clientY - box.top) * m.dpr - m.oy) / m.sc,
+                r0: 0, r1: f.release_radius * m.dpr / m.sc, col: it.col, start: now(), dur: f.release_ms });
+              if (st.hovered === it.el) st.vel = Math.sqrt(f.rebound_stiff) * f.hover_light;
+            }
+          }
+          st.wake();
+        });
+        listen(root, 'pointercancel', function (ev) {
+          if (st.pressed && st.pressed.id === ev.pointerId) cancelPress();
+        });
+        listen(root, 'blur', function (ev) {
+          if (ev.target === root) { st.hovered = null; st.pressed = null; st.wake(); }
+        });
         if (typeof MutationObserver === 'function' && d.body) {
           st.obs = new MutationObserver(function () { if (!st.pin) st.look = E.look(); st.syncMode(); });
           st.obs.observe(d.body, { attributes: true, attributeFilter: ['data-calm', 'data-look'] });
@@ -782,6 +829,9 @@
         gl.viewport(0, 0, M.W, M.H);
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT);
+        if (calm) st.pressed = null;
+        var target = st.hovered ? 1 : 0;
+        if (calm) { st.spring = target; st.vel = 0; st.ripples.length = 0; }
         if (calm && !anyActive) {
           st.animating = false;
           svg.dataset.gpuMarks = 'calm-off';
@@ -790,10 +840,9 @@
           st.ctx.clearRect(0, 0, M.W, M.H);
           return;
         }
-        var target = st.hovered ? 1 : 0;
-        if (calm) { st.spring = target; st.vel = 0; st.ripples.length = 0; }
-        else {
-          var refFx = fxByMark[st.items[0].mark];
+        if (!calm) {
+          var active = st.hovered && st.items.find(function (item) { return item.el === st.hovered; });
+          var refFx = fxByMark[(active || st.items[0]).mark];
           var acc = -refFx.rebound_stiff * (st.spring - target) - refFx.rebound_damp * st.vel;
           st.vel += acc * dt; st.spring = Math.max(0, Math.min(1.35, st.spring + st.vel * dt));
         }
@@ -811,8 +860,10 @@
         for (var i = 0; i < st.items.length; i++) {
           var it = st.items[i], f = fxByMark[it.mark];
           if (calm && f.calm_mode === 'off') continue;
-          var isH = st.hovered && it.el === st.hovered, foc = isH ? st.spring : 0;
-          var pad = Math.max(24, (f.bloom * 44 + f.depth * 4.5 + (isH ? 18 : 0)) * M.dpr);
+          var isH = it.el === st.hovered, held = st.pressed && st.pressed.el === it.el;
+          var foc = Math.max(isH ? st.spring * f.hover_light : 0, it.el === st.focused ? f.focus_light : 0);
+          var light = held ? f.press_light : 1;
+          var pad = Math.max(24, (f.bloom * 44 + f.depth * 4.5 + (foc ? 18 : 0)) * M.dpr);
           var gx0, gy0, gw, gh, geo, extra;
           if (it.kind === 0) {
             gx0 = mx(it.geo[0]); gy0 = my(it.geo[1]); gw = it.geo[2] * M.sc; gh = it.geo[3] * M.sc;
@@ -838,15 +889,15 @@
           gl.uniform4f(FX.u.u_geo, geo[0], geo[1], geo[2], geo[3]);
           gl.uniform4f(FX.u.u_extra, extra[0], extra[1], extra[2], extra[3]);
           gl.uniform3f(FX.u.u_col, it.col[0], it.col[1], it.col[2]);
-          gl.uniform4f(FX.u.u_fx, f.bloom, f.depth * M.dpr, f.bevel, f.glass_alpha);
+          gl.uniform4f(FX.u.u_fx, f.bloom * light, f.depth * M.dpr * light, f.bevel * light, f.glass_alpha * light);
           gl.uniform4f(FX.u.u_anim, elapsed, calm ? 0 : f.pulse_hz, calm ? 0 : f.pulse_amp, calm ? 0 : f.trail_speed);
-          gl.uniform4f(FX.u.u_inter, f.trail_len, f.hover_swell, foc, 0);
+          gl.uniform4f(FX.u.u_inter, f.trail_len, f.hover_swell, foc * light, 0);
           gl.drawArrays(gl.TRIANGLES, 0, 6);
         }
         if (!calm && st.ripples.length) {
           var liveR = [];
           for (i = 0; i < st.ripples.length; i++) {
-            var rp = st.ripples[i], prog = (ts - rp.start) / rp.dur;
+            var rp = st.ripples[i], prog = Math.max(0, (ts - rp.start) / rp.dur);
             if (prog >= 1) continue;
             liveR.push(rp);
             var rcx = mx(rp.cx), rcy = my(rp.cy), r0 = rp.r0 * M.sc, r1 = rp.r1 * M.sc, rpad = r1 + 12;

@@ -110,11 +110,12 @@ async function openSuiteView(p, look, viz) {
   const duringHover = await gpuStats(p);
   const tipVisible = await p.evaluate(() => !document.getElementById('tip').hidden);
   await p.mouse.down(); await p.waitForTimeout(100);
-  const rippleCount = await p.evaluate(() => { const s = document.getElementById('view').__derpyGpuMarks; return s ? s.ripples.length : 0; });
+  const held = await p.evaluate(() => !!document.getElementById('view').__derpyGpuMarks?.pressed);
   await p.mouse.up();
+  const rippleCount = await p.evaluate(() => { const s = document.getElementById('view').__derpyGpuMarks; return s ? s.ripples.length : 0; });
   report.interactions = { beforeHover: beforeHover.lit, duringHover: duringHover.lit, tipVisible, rippleCount };
   ok(tipVisible, 'interaction: SVG tooltip stays active and clickable over GPU marks');
-  ok(duringHover.lit !== beforeHover.lit || rippleCount > 0, `interaction: hover swell & click rebound respond on GPU (lit ${beforeHover.lit}->${duringHover.lit}, ripples=${rippleCount})`);
+  ok(held && duringHover.lit !== beforeHover.lit, `interaction: hover and press respond on GPU (lit ${beforeHover.lit}->${duringHover.lit}, ripples=${rippleCount})`);
 
   // 3. Live body[data-calm="1"] cancellation
   await openSuiteView(p, 'arcade', 'line');
@@ -215,7 +216,12 @@ async function openSuiteView(p, look, viz) {
   const fidelity = {};
   for (const look of ['desk', 'arcade']) for (const viz of ['bar', 'line', 'area', 'bubble']) {
     await openSuiteView(sp, look, viz);
-    await sp.waitForTimeout(700);   /* marks and labels finish growing in */
+    // A slow first GPU frame can consume a fixed sleep before the bars even start growing.
+    await sp.evaluate(async () => {
+      const svg = document.getElementById('view');
+      await Promise.allSettled(svg.getAnimations({ subtree: true })
+        .filter(a => Number.isFinite(a.effect.getComputedTiming().endTime)).map(a => a.finished));
+    });
     const r = await sp.evaluate(async (look) => {
       const svg = document.getElementById('view'), cv = document.querySelector('canvas.derpy-gpu-marks');
       if (!cv) return { none: true };
@@ -305,7 +311,8 @@ async function openSuiteView(p, look, viz) {
   ok(farNow === true, `it starts again when scrolled into view (animating=${farNow})`);
   const resized = await mp.evaluate(async () => {
     const h = document.querySelector('#tiles > div'); h.style.width = '520px'; h.querySelector('svg').style.width = '520px';
-    await new Promise(r => setTimeout(r, 300));
+    // Let layout reach ResizeObserver and its redraw before measuring the next frame.
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     const s = h.querySelector('svg').getBoundingClientRect(), c = h.querySelector('canvas.derpy-gpu-marks').getBoundingClientRect();
     return { svg: Math.round(s.width), canvas: Math.round(c.width) };
   });

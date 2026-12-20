@@ -36,7 +36,7 @@ class KeepCount(unittest.TestCase):
                 prog = tally(op, arg)
                 want = [piles.interpreter(prog.inner.T, prog.program, prog.scope, b) for b in batches]
                 with patch.object(piles, "interpreter", wraps=piles.interpreter) as fallback:
-                    actual = piles.native(prog, batches, target)
+                    actual = piles.duck(prog, batches) if target == "duckdb" else piles.native(prog, batches, target)
                 self.assertEqual(actual, want)
                 for call in fallback.call_args_list:
                     self.assertTrue(call.args[-1])
@@ -51,6 +51,13 @@ class KeepCount(unittest.TestCase):
     @unittest.skipUnless(shutil.which("rustc"), "needs rustc")
     def test_rust(self):
         self.check_counts("rust")
+
+    def test_duckdb(self):
+        try:
+            import duckdb  # noqa: F401
+        except ImportError:
+            self.skipTest("needs duckdb")
+        self.check_counts("duckdb")
 
 
 if __name__ == "__main__":

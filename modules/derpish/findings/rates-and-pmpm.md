@@ -9,8 +9,8 @@ The missing pieces were universal, so they went into core Derpish, and the indus
   *slice of*, *month of row*, *count by slice*, *count by month*, *amount by month*, *amount by slice*,
   *amount per row by month* and *amount per row by slice*. At `calendar`: *within days* (the second day of a pair
   comes no more than N days after the first, both counted).
-- **Packs bring words, not logic.** The BI pack now has no programs: it maps Tableau's and Power BI's words
-  (dimension, measure, filter, calculated field) onto the core. The healthcare pack says *PMPM* as a term at
+- **Packs reuse core operations.** The BI pack originally mapped Tableau's and Power BI's words
+  (dimension, measure, filter, calculated field) onto the core. It later added standings and rate examples using those shared operations. The healthcare pack says *PMPM* as a term at
   `healthcare/gearwell/member months` plus six settings (month field, amount field, slice field, range). The
   population health pack's *came back within 30 days* is one step: core *within days* with 31 days allowed.
 

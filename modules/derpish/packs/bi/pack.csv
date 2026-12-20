@@ -1,6 +1,6 @@
 key,value
 name,bi
-version,2
+version,3
 scope,business/reporting
 needs,business|tables
-says,"A Derpish Context Download for Tableau and Power BI people: their words for the moves core Derpish already makes on any table (a date filter is a range, a dimension's member is a slice, SUM over COUNT is a rate). It brings no logic of its own, only words and the settings that point a report at a table; here, Gearwell's hospital stays."
+says,"A Derpish Context Download for Tableau and Power BI people: their words for the moves core Derpish already makes on any table (a date filter is a range, a dimension's member is a slice, SUM over COUNT is a rate). It also orders complete scores first and compares rates by missed counts near full completion."

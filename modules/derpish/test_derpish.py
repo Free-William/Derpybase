@@ -595,7 +595,7 @@ def t19_tiers_and_ladder():
 # ---------------------------------------------------------------------------------------------------- 20 one Derpish, fancy tier, downloads
 def t28_rates_over_time():
     """Will (2026-12-17): "that's just math, time and context". Division, sums in each pile and rates over months
-    are core Derpish for every table; a field's words (PMPM, a dimension) come in a pack with no logic of its own."""
+    are core Derpish for every table; a field's words (PMPM, a dimension) come from packs that reuse the core operations."""
     H = lang.Held
     ok(lang.OPS["divided_by"](None, 10, 4) == 2.5 and lang.OPS["divided_by"](None, 1, 0) == H("divided by zero"),
        "divided by: 10 by 4 is 2.5; dividing by zero is held, never guessed")
@@ -1703,6 +1703,100 @@ def t53_compiled_lookup():
        "missing lookup preserves the key in the reason and leaves the piles untouched")
 
 
+def t_b35_reporting():
+    """Complete teams first, and close rates judged before display rounding."""
+    import compile as cp
+    from fractions import Fraction
+    from itertools import product
+
+    t = lang.Language(packs=["bi"])
+    scope = "business/reporting"
+    errors = [detail for _, passed, detail in lang.check(t) if not passed]
+    ok(not errors, "BI pack checks %s" % errors)
+
+    order = ("score order", scope)
+    rank = cp.load_python(t, *order)
+    for missing in (None, lang.Held("pending", "missing")):
+        failures = []
+        for values in product((0, 1, missing), repeat=6):
+            rows = [dict(team=i, wins=w, points=p)
+                    for i, (w, p) in enumerate(zip(values[::2], values[1::2]))]
+            complete = [r for r in rows if r["wins"] is not missing and r["points"] is not missing]
+            expected = sorted(complete, key=lambda r: (-r["wins"], -r["points"]))
+            expected.extend(r for r in rows if r not in complete)
+            if lang.run(t, *order, {"rows": rows}) != expected or rank(rows) != expected:
+                failures.append(values)
+        ok(not failures, "729 standings with %r, first mismatch %r" % (missing, failures[:1]))
+
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE scores(wins INTEGER, points INTEGER)")
+    pending = lang.Held("pending", "missing")
+    for field in ("wins", "points"):
+        key = (field + " key", scope)
+        get_key = cp.load_python(t, *key)
+        query = cp.to_sql(t, *key, "scores")
+        failures = []
+        for w, p in product((-3, 0, 7, None, pending), repeat=2):
+            row = dict(wins=w, points=p)
+            db.execute("DELETE FROM scores")
+            db.execute("INSERT INTO scores VALUES (?,?)", tuple(None if x is pending else x for x in (w, p)))
+            result = db.execute(query).fetchone()[0]
+            values = (lang.run(t, *key, {"line": row}), get_key(row))
+            if all(isinstance(x, int) for x in (w, p)):
+                passed = all(x == -row[field] for x in values + (result,))
+            else:
+                passed = result is None and all(isinstance(x, lang.Held) for x in values)
+            if not passed:
+                failures.append(row)
+        ok(not failures, "%s standalone across three engines %r" % (key[0], failures[:1]))
+
+    checked = ("checked rate order", scope)
+    guarded = cp.load_python(t, *checked)
+    check_sql = cp.to_sql(t, "rate check", scope, "pairs")
+    rate = ("rate at least as high", scope)
+    compare = cp.load_python(t, *rate)
+    sql = cp.to_sql(t, *rate, "pairs")
+    db.execute("CREATE TABLE pairs(first_count INTEGER, first_total INTEGER, next_count INTEGER, next_total INTEGER)")
+    failures = []
+    pairs = []
+    for base in (10, 10**6, 10**8, 2*10**8, 10**9, 3*10**9, 4*10**9):
+        for n in range(base, base + 10):
+            x, y = (n, n + 1), (n + 1, n + 2)
+            pairs.extend([(x, y), (y, x), (x, x)])
+    # Unequal misses, equivalent fractions, zero and full completion.
+    pairs.extend([((2, 3), (4, 6)), ((3, 5), (5, 8)), ((1, 1), (0, 5)), ((0, 2), (1, 3))])
+    for (a, b), (c, d) in pairs:
+        row = dict(first_count=a, first_total=b, next_count=c, next_total=d)
+        expected = Fraction(a, b) >= Fraction(c, d)
+        db.execute("DELETE FROM pairs")
+        db.execute("INSERT INTO pairs VALUES (?,?,?,?)", (a, b, c, d))
+        if (lang.run(t, *rate, {"line": row}) is not expected or compare(row) is not expected
+                or guarded(row) is not expected or lang.run(t, *checked, {"line": row}) is not expected
+                or db.execute(check_sql).fetchone()[0] != 1 or db.execute(sql).fetchone()[0] != expected):
+            failures.append(row)
+    invalid = []
+    for a, b in [(-1, 2), (3, 2), (0, 0), (0, -2), (None, 2), (1, None), (pending, 2), (1, pending)]:
+        for values in ((a, b, 1, 2), (1, 2, a, b)):
+            row = dict(zip(("first_count", "first_total", "next_count", "next_total"), values))
+            db.execute("DELETE FROM pairs")
+            db.execute("INSERT INTO pairs VALUES (?,?,?,?)", tuple(None if x is pending else x for x in values))
+            if (not isinstance(guarded(row), lang.Held)
+                    or not isinstance(lang.run(t, *checked, {"line": row}), lang.Held)
+                    or db.execute(check_sql).fetchone()[0] == 1
+                    or ((a is pending or b is pending or a is None or b is None)
+                        and db.execute(sql).fetchone()[0] is not None)):
+                invalid.append(row)
+    ok(not invalid, "bad rates held or excluded by SQL check %r" % invalid[:1])
+    db.execute("DELETE FROM pairs")
+    db.execute("INSERT INTO pairs VALUES (1,4000000000,3000000000,3000000001)")
+    big = dict(first_count=1, first_total=4000000000, next_count=3000000000, next_total=3000000001)
+    ok(db.execute(check_sql).fetchone()[0] == 1 and db.execute(sql).fetchone()[0] is None
+       and guarded(big) is False and lang.run(t, *checked, {"line": big}) is False,
+       "one overflowing product leaves SQLite undecided while Python gives the exact order")
+    db.close()
+    ok(not failures, "rates match exact fractions across three engines, first mismatch %r" % failures[:1])
+
+
 def t58_b35_holds():
     """B35 (Codex on DERPY, 2026-12-20): a return before discharge is held, not counted as in time; a held row passes
     through field in both engines."""
@@ -1771,7 +1865,7 @@ if __name__ == "__main__":
               t53_compiled_lookup,
               t21_sql_nul_text, t21_sql_affinity, t21_sql_text_comparisons, t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t_b35_membership, t59_python_works_out_both_sides, t40_derpish_as_bits):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t_b35_membership, t59_python_works_out_both_sides, t_b35_reporting, t40_derpish_as_bits):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

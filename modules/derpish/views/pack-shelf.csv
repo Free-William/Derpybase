@@ -10,7 +10,7 @@ action die,ironsworn,1,games/ironsworn,term
 action roll,ironsworn,1,games/ironsworn,verb
 action roll,tabletop,1,games/tabletop/rules,verb
 adds,ironsworn,1,games/ironsworn,term
-amount field,bi,2,business/reporting,setting
+amount field,bi,3,business/reporting,setting
 amount field,healthcare,1,healthcare/gearwell/member months,setting
 amount field,healthcare,1,healthcare/gearwell/stays,setting
 another way,ironsworn,1,games/ironsworn/orchard,term
@@ -20,13 +20,14 @@ beats in a bar,electronic-music,1,music/electronic,setting
 best face,tabletop,1,games/tabletop/rules,setting
 box,food-safety,1,business/food pantry/food safety,term
 business/food pantry/food safety,food-safety,1,business/food pantry/food safety,area
-business/reporting,bi,2,business/reporting,area
-calculated field,bi,2,business/reporting,term
+business/reporting,bi,3,business/reporting,area
+calculated field,bi,3,business/reporting,term
 came back,population-health,1,healthcare/population health,term
 came back within 30 days,population-health,1,healthcare/population health,verb
 came through field,population-health,1,healthcare/population health,setting
 came through the er,population-health,1,healthcare/population health,verb
 challenge dice,ironsworn,1,games/ironsworn,term
+checked rate order,bi,3,business/reporting,verb
 claim,tabletop,1,games/tabletop/in character,term
 clerk,tabletop,1,games/tabletop/in character,term
 cold,food-safety,1,business/food pantry/food safety,term
@@ -36,8 +37,8 @@ companion can help,ironsworn,1,games/ironsworn,verb
 could have been prevented,population-health,1,healthcare/population health,verb
 counts as cover,healthcare,1,healthcare/gearwell/roster,verb
 critical,tabletop,1,games/tabletop/rules,term
-date field,bi,2,business/reporting,setting
-date form,bi,2,business/reporting,setting
+date field,bi,3,business/reporting,setting
+date form,bi,3,business/reporting,setting
 date form,healthcare,1,healthcare/gearwell,setting
 date form,population-health,1,healthcare/population health,setting
 days allowed,population-health,1,healthcare/population health,setting
@@ -45,13 +46,13 @@ days needed,food-safety,1,business/food pantry/food safety,setting
 death field,healthcare,1,healthcare/gearwell/roster,setting
 dice,tabletop,1,games/tabletop,term
 die,tabletop,1,games/tabletop,term
-dimension,bi,2,business/reporting,term
+dimension,bi,3,business/reporting,term
 drop,electronic-music,1,music/electronic,term
 edge,ironsworn,1,games/ironsworn,term
 end field,healthcare,1,healthcare/gearwell/roster,setting
 ended mark,healthcare,1,healthcare/gearwell/roster,setting
 face danger,ironsworn,1,games/ironsworn,verb
-filter,bi,2,business/reporting,term
+filter,bi,3,business/reporting,term
 first day,healthcare,1,healthcare/gearwell/member months,setting
 first day field,population-health,1,healthcare/population health,setting
 floor,electronic-music,1,music/electronic,term
@@ -116,7 +117,7 @@ leave out,studio-suite,1,studio/suite/answers,verb
 level,studio-suite,1,studio/suite,term
 look one level down,studio-suite,1,studio/suite/answers,verb
 match,ironsworn,1,games/ironsworn,term
-measure,bi,2,business/reporting,term
+measure,bi,3,business/reporting,term
 member month,healthcare,1,healthcare/gearwell/member months,term
 middling faces,tabletop,1,games/tabletop/rules,setting
 miss,ironsworn,1,games/ironsworn,term
@@ -139,22 +140,26 @@ picked value,studio-suite,1,studio/suite,setting
 place,willows,1,games/river bank,term
 plan,tabletop,1,games/tabletop/in character,term
 pmpm,healthcare,1,healthcare/gearwell/member months,term
+points key,bi,3,business/reporting,verb
 prevention,population-health,1,healthcare/population health,term
 prevention field,population-health,1,healthcare/population health,setting
-range end,bi,2,business/reporting,setting
+range end,bi,3,business/reporting,setting
 range end,healthcare,1,healthcare/gearwell/member months,setting
-range start,bi,2,business/reporting,setting
+range start,bi,3,business/reporting,setting
 range start,healthcare,1,healthcare/gearwell/member months,setting
+rate at least as high,bi,3,business/reporting,verb
+rate check,bi,3,business/reporting,verb
 risky places,willows,1,games/river bank,setting
 robot,healthcare,1,healthcare/gearwell,term
 roll,tabletop,1,games/tabletop/rules,term
 roster,healthcare,1,healthcare/gearwell,term
 safe places,willows,1,games/river bank,setting
 safe to give,food-safety,1,business/food pantry/food safety,verb
+score order,bi,3,business/reporting,verb
 scored kinds,tabletop,1,games/tabletop/in character,setting
 second day field,population-health,1,healthcare/population health,setting
 sixes for critical,tabletop,1,games/tabletop/rules,setting
-slice field,bi,2,business/reporting,setting
+slice field,bi,3,business/reporting,setting
 slice field,healthcare,1,healthcare/gearwell/member months,setting
 start field,healthcare,1,healthcare/gearwell/roster,setting
 status field,healthcare,1,healthcare/gearwell/roster,setting
@@ -181,4 +186,5 @@ weak hit,ironsworn,1,games/ironsworn,term
 went on to a nursing home,healthcare,1,healthcare/gearwell/stays,verb
 window end,healthcare,1,healthcare/gearwell,setting
 window start,healthcare,1,healthcare/gearwell,setting
+wins key,bi,3,business/reporting,verb
 yes mark,population-health,1,healthcare/population health,setting

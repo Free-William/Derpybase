@@ -1,0 +1,7 @@
+program,scope,takes,gives,says,about,source
+wins key,business/reporting,line,answer,the wins key of {1},Most wins first when both scores are in.,B35 score holds
+points key,business/reporting,line,answer,the points key of {1},Most points first when both scores are in.,B35 score holds
+score order,business/reporting,rows,answer,the score order of {1},Order by wins then points and keep rows with a missing score last in input order.,B35 score holds
+rate at least as high,business/reporting,line,answer,the first rate is at least as high as the next rate in {1},Compare whole counts out of positive whole totals by how many were missed.,B35 rate order
+rate check,business/reporting,line,answer,the rate check of {1},Check that each total is positive and each count is in range.,B35 rate order
+checked rate order,business/reporting,line,answer,the checked rate order of {1},Compare the first rate with the next or hold a bad count or total.,B35 rate order

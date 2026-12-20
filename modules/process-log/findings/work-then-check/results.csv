@@ -24,3 +24,11 @@ date,task,variant,run,model,hidden_tests,missed,fuzz_vs_ref,note
 2026-12-20,4,F,F4a,"claude-haiku (subagent, Read/Write only, no code execution)",12/12,,8737/9000,swarm member; three-way vote of F4a/F4b/F4c 3000/3000 on seed 5
 2026-12-20,4,F,F4b,"claude-haiku (subagent, Read/Write only, no code execution)",12/12,,9000/9000,
 2026-12-20,4,F,F4c,"claude-haiku (subagent, Read/Write only, no code execution)",12/12,,8992/9000,
+2026-12-20,3,A,A3_gemini,"gemini (Antigravity subagent, Read/Write only, no code execution)",8/8,,,
+2026-12-20,3,B,B3_gemini,"gemini (Antigravity subagent, Read/Write only, no code execution)",8/8,,,Step 2 hand-check: 0 fixes needed
+2026-12-20,3,C,C3_gemini,"gemini (Antigravity subagent, Read/Write only, no code execution)",8/8,,,
+2026-12-20,3,H,H3_gemini,"gemini (Antigravity subagent, Read/Write only, no code execution)",8/8,,,8 per-requirement agents (H3_gemini_R1..R8.py) + 1 merger
+2026-12-20,4,A,A4_gemini,"gemini (Antigravity subagent, Read/Write only, no code execution)",12/12,,8883/9000,"9000/9000 identical to B4_gemini and H4_gemini; all 117/9000 diffs vs ref/t4.py are R11 abbrev preceded by '.' (e.g. word.e.g. x)"
+2026-12-20,4,B,B4_gemini,"gemini (Antigravity subagent, Read/Write only, no code execution)",12/12,,8883/9000,"9000/9000 identical to A4_gemini and H4_gemini; Step 2 added future annotations for Py<3.10; all 117 diffs are R11 '.'+abbrev boundary"
+2026-12-20,4,C,C4_gemini,"gemini (Antigravity subagent, Read/Write only, no code execution)",12/12,,8864/9000,"Step 12 hand-check caught and fixed raw-string \\u2014 regex bug in R8; 19 extra diffs vs A4/B4/H4 are inline-code-adjacent abbrev (``Mr. go)"
+2026-12-20,4,H,H4_gemini,"gemini (Antigravity subagent, Read/Write only, no code execution)",12/12,,8883/9000,"12 per-requirement agents (H4_gemini_R1..R12.py) + 1 merger; 9000/9000 identical to single-agent A4_gemini and B4_gemini"

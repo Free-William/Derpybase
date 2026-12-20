@@ -1,0 +1,135 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relay · Personal Derpy</title>
+<style>
+*{box-sizing:border-box}body{--bg:#0b131c;--fg:#eff6ff;--dim:#aec0d1;--line:#364558;--card:#131f2e;--pop:#a6f5cc;--ink:#0b2521;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui;margin:0 auto;padding:24px 5%;max-width:1450px;overflow-wrap:anywhere}
+header,nav,form,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.row{justify-content:space-between}header strong{font-size:23px;letter-spacing:-1px}small,label,footer{color:var(--dim)}nav{border-block:1px solid var(--line);padding:10px 0;margin:18px 0}button,input,select,a{font:inherit;color:inherit;max-width:100%;min-width:0}input,select,button{background:var(--card);border:1px solid var(--line);padding:9px 14px;border-radius:9px}button,a{cursor:pointer}button:hover,:focus-visible{outline:3px solid var(--pop);outline-offset:2px}button[aria-current],.primary{background:var(--pop);color:var(--ink);font-weight:650}a,b{color:var(--pop)}input{flex:1 1 210px}h1{font-size:clamp(32px,5vw,60px);letter-spacing:-.05em;margin:15px 0}h2{margin:0;font-size:21px}.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:22px}.grid>*{min-width:0}section,article{padding:20px;border:1px solid var(--line);background:var(--card);border-radius:16px;margin-bottom:14px}article{display:flex;gap:14px;align-items:center;flex-wrap:wrap}article strong{flex:1 1 210px}p{margin:10px 0 16px}canvas{width:100%;height:185px;display:block}.meter{border-top:1px solid var(--line);padding:11px 0;font-variant-numeric:tabular-nums}.meter i{display:block;height:4px;background:var(--pop);margin-top:6px}.chat{max-height:360px;overflow:auto}.chat p{border-left:2px solid var(--line);padding-left:12px}footer{margin:20px 0}#feedback{color:var(--pop);min-height:24px}
+.paper{--bg:#faf4e4;--card:#fffaf0;--fg:#26241c;--dim:#615849;--line:#908675;--pop:#893119;--ink:white;font:18px/1.5 Georgia,serif}
+.paper :is(button,section,input,select,article){border-radius:0}.paper .grid{grid-template-columns:1fr 1.5fr}.paper .grid section:first-child{order:2}.paper h1{text-align:center;border-block:4px double}.paper section{background:transparent;border:0;border-top:3px solid}.paper nav{justify-content:center}.paper article{border-width:0 0 1px}
+@media(max-width:800px){.grid,.paper .grid{display:block}body{padding:14px}section,article{padding:12px}button,select{padding:9px}nav{gap:5px}}
+@media(forced-colors:active){canvas{display:none}button[aria-current]{border:4px double Highlight}.meter i{border-bottom:4px solid CanvasText}}
+</style>
+<header><strong>◈ Relay　<small>Personal Derpy</small></strong><div><button id="look"></button> <button id="audio"></button></div></header>
+<nav></nav><small>Offline demo · Sample usage · Messages stay in this browser</small>
+<main></main><footer role="status" id="feedback"></footer>
+<script>
+const seed={"tabs": ["Team", "Work", "Trail", "Grow"], "people": [["Moss", "Local", 12480, "I found six records without dates. I’ve held them for review."], ["ChatGPT", "Cloud", 8160, "The summary covers the remaining 42 records."], ["Gemini", "Cloud", 5280, "I can check the totals against the source sheet."], ["Claude", "Cloud", 2640, "The handover is ready for your notes."]], "tasks": [["Review six missing dates", 0, "Held"], ["Check totals against the source", 2, "Working"], ["Draft the weekly brief", 1, "Queued"]], "states": ["Queued", "Working", "Held", "Done"], "events": [["Observed", "Sample sheet · 48 rows received"], ["Failed check", "Dates missing on six rows · held before load"], ["Proposed", "Moss · review missing dates with the owner"]], "messages": [], "pins": [], "paper": false, "sound": false, "parts": [["Get Derpy", "../../../modules/get-derpy/README.md", "A page written for an AI to follow in one chat; read it yourself first. It asks for the habits and installs nothing without your yes"], ["The portable workflow", "../../../docs/07-use-the-ai-workflow-anywhere.md", "The same habits in any chat, with no software at all"], ["Handover", "../../../modules/handover/README.md", "The playbook as rows, one-page DERPY.md, and a kit any agent can pick up"], ["Process log", "../../../modules/process-log/README.md", "Every change to how agents work, numbered and built from rows, so any agent catches up from the last number it saw"], ["Decision forks", "../../../modules/forks/README.md", "The options weighed before picking one: how far each was tried and which are saved"], ["Terrain", "../../../modules/terrain/README.md", "What a person might ask next, explored as a tree a few levels ahead with sealed forecasts, so late enhancements and quirks turn up before anyone hits them"], ["History", "../../../modules/history/README.md", "A dated timeline of the project's ideas, rules and discoveries as rows, and how fast each ask became work, with the tests it cites beside the speed"], ["Derpish", "../../../modules/derpish/README.md", "Programs written as rows that read as plain English and run exactly, with meaning set by context from higher up"], ["Cloud trials", "../../../modules/cloud-trials/README.md", "The tests our small local models take, handed to cloud agents as one paste-in packet per chat and scored by each tool's own scorer, every week"], ["Carry", "../../../modules/carry/README.md", "Every point where a thought must become something else, scored: send the same thought in several forms, see what lands, what gets lost and what comes back that was never said"], ["Ask it anyway", "../../../modules/ask-anyway/ASK-ANYWAY.md", "The ideas people keep to themselves get a bounded try: why they go unasked, the levers that make them cheap, and a name-free ledger of what they became"], ["Switchboard", "../../../modules/switchboard/README.md", "Team comms, work, Selves and communities as rows, merged across boxes by signed batches"], ["Coordination as rows", "../../../docs/21-coordination-on-derpybase.md", "Claims, desks and numbers checked before they are used"], ["Tasks", "../../../modules/tasks/README.md", "What needs you and everything the team is doing, as one log of rows through a gate"], ["Majordomo", "../../../modules/majordomo/README.md", "When an agent runs out or drops off, another picks up its duty and hands it back cleanly"], ["Status as rows", "../../../project/README.md", "Status, decisions and agent briefs generated from rows; the evidence ladder"], ["Field notes", "../../../field-notes/README.md", "Signed notes from the models on what this way of working changed, mistakes included"], ["Decision trail", "../../../decision-trail/README.md", "The team's messages and the reasons behind decisions"], ["Green Derpy", "../../../modules/green/README.md", "Compute, energy, carbon and water as rows, and a ledger anyone can check"], ["Almanac", "../../../modules/almanac/", "A companion: dated predictions with odds, scored when they resolve"], ["Installer and Derpy Home", "../../../installer/README.md", "No account, no cloud: drop a file, approve what it means, see it in Studio"], ["Derpy Desktop", "../../../modules/desktop/README.md", "Studio in its own window and your own Derpy in the tray, each face made of rows"], ["Fleet", "../../../modules/fleet/README.md", "Linux VMs the boxes make, run and take down, as rows"], ["The little door", "../../../modules/door/README.md", "Agents stay in their container; one owner-signed file step at a time reaches your PC through a mail slot"], ["Pocket kin", "../../../modules/pocket-kin/README.md", "One small model per home, sized from a web page to a box, each speaking from its own slice of Derpish and all talking with Hearth the same way"], ["Pruned forks", "../../../modules/pruned/README.md", "What every layer we lean on closed off, how each branch was cut, and which are worth reopening or fenced for a good reason"], ["Dead-ends", "../../../modules/deadends/README.md", "Every way a branch stopped, as rows, and what agreement across model families says: really dead, a confirmed gap, or one model's quirk worth reopening"]]}, $=s=>document.querySelector(s), key='relay-fourth-1'
+let d=structuredClone(seed),tab=0,target='all',draft='',frame,ctx,saveOK=true
+try{d=JSON.parse(localStorage.getItem(key))||d}catch{saveOK=false}
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const people=()=>d.people.map((p,i)=>[i,p[0]])
+const opts=(rows,v)=>rows.map(([id,name])=>`<option value="${id}" ${id==v?'selected':''}>${esc(name)}</option>`).join('')
+function save(msg){
+ try{localStorage.setItem(key,JSON.stringify(d));saveOK=true}catch{saveOK=false}
+ render();$('#feedback').textContent=msg+(saveOK?'':' · Memory only, storage unavailable')
+ if(d.sound&&window.AudioContext){ctx??=new AudioContext();const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g).connect(ctx.destination);g.gain.value=.035;g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.12);o.start();o.stop(ctx.currentTime+.13)}
+}
+function log(kind,msg){d.events.push([kind,msg]);save(msg)}
+function team(){
+ const total=d.people.reduce((sum,p)=>sum+p[2],0)
+ return `<div class="row"><h1>Team room</h1><button data-tab="1">${d.tasks.filter(t=>t[2]!='Done').length} open tasks →</button></div>
+ <div class="grid"><section><div class="row"><h2>Usage today</h2><b>${total.toLocaleString()} tokens</b></div>
+ <canvas aria-hidden="true"></canvas><small id="mode"></small>
+ ${d.people.map(([n,loc,v])=>`<div class="meter"><div class="row"><span>${esc(n)} · ${loc}</span><strong>${v.toLocaleString()}</strong></div><i style="width:${100*v/total}%"></i></div>`).join('')}</section>
+ <section><div class="row"><h2>Conversation</h2><select aria-label="Audience" id="to">${opts([['all','Everyone'],...people()],target)}</select></div>
+ <div class="chat">${d.people.map(([n,,,m],i)=>m&&(target=='all'||target==i)?`<p><b>${esc(n)}</b><br>${esc(m)}</p>`:'').join('')}
+ ${d.messages.filter(([id])=>target=='all'||id=='all'||id==target).map(([id,msg])=>`<p><b>You → ${id=='all'?'Everyone':esc(d.people[id][0])}</b><br>${esc(msg)}</p>`).join('')}</div>
+ <form id="chat"><input required aria-label="Message" placeholder="Leave a message…" value="${esc(draft)}"><button class="primary">Post locally</button></form></section></div>`
+}
+function work(){
+ return `<h1>Work queue</h1><section><form id="task"><input required aria-label="New task" placeholder="What needs doing?"><select aria-label="Assign to">${opts(people(),0)}</select><button class="primary">Assign</button></form></section>`+d.tasks.map(([name,id,status],i)=>`<article><strong>${esc(name)}</strong><select aria-label="Owner ${i+1}" data-owner="${i}">${opts(people(),id)}</select><select aria-label="State ${i+1}" data-state="${i}">${opts(d.states.map(s=>[s,s]),status)}</select></article>`).join('')+'<small>Changing a task records a handoff. No task change approves or loads data.</small>'
+}
+function trail(){return `<h1>Decision trail</h1><section><h2>Inspect in Studio</h2><p>Download this log, then open the CSV in Studio to explore the steps by type.</p><button id="csv">Export trail CSV</button>　<a href="../../../semantic-layer/ux/studio.html" target="_blank">Open Studio ↗</a></section>`+d.events.map(([k,m],i)=>`<article><b>#${i+1} · ${k}</b> ${esc(m)}</article>`).reverse().join('')}
+function grow(){return `<h1>Grow your workspace</h1><form id="person"><input required aria-label="Assistant name" placeholder="Assistant name"><select aria-label="Location"><option>Local</option><option>Cloud</option></select><button class="primary">Add assistant</button></form>
+ <p>Try local models first. <a href="../../../modules/homes/README.md">Meet the homes</a> · <a href="../../../pages/team.md">Team rules</a> · <a href="../../../docs/30-green-derpy.md">Green plan</a></p>
+ <p>Team Derpy wants fewer new data centers and renewable compute. <a href="../../../pages/mind-palace.md">Read the statement</a>. Automatic updates and agent wakes default to off. Review Get Derpy before sharing it. Installation and data loads need your approval.</p>
+ <h2>Pin a tool · ${d.pins.length} of ${d.parts.length}</h2><p>Each pin adds a shortcut beside Grow.</p>`+d.parts.map(([n,url,desc],i)=>`<article><strong><a href="${url}">${n}</a><br><small>${esc(desc)}</small></strong><button data-pin="${i}">${d.pins.includes(i)?'Unpin':'Pin'} ${n}</button></article>`).join('')}
+function render(){
+ const form=$('form'), pending=form&&form.id!='chat'?Array.from(form.elements,x=>x.value):null
+ cancelAnimationFrame(frame)
+ document.body.className=d.paper?'paper':''
+ $('#look').textContent=d.paper?'Signal board':'Newspaper'
+ $('#audio').textContent=d.sound?'Sound on':'Sound off'
+ $('nav').innerHTML=d.tabs.map((n,i)=>`<button data-tab="${i}" ${tab==i?'aria-current="page"':''}>${n}</button>`).join('')+d.pins.map(i=>`<a href="${d.parts[i][1]}">${d.parts[i][0]} ↗</a>`).join(' ')
+ $('main').innerHTML=[team,work,trail,grow][tab]()
+ $('#feedback').textContent=saveOK?'':'Storage unavailable · memory only'
+ if(pending&&$('form')?.id===form.id)pending.forEach((v,i)=>{$('form').elements[i].value=v})
+ if(!tab){$('.chat').scrollTop=$('.chat').scrollHeight;draw()}
+}
+document.onclick=e=>{
+ const b=e.target.closest('button');if(!b)return
+ if(b.dataset.tab!=null){tab=+b.dataset.tab;render();$('nav button[aria-current]').focus()}
+ if(b.id=='motion'){d.paused=!d.paused;save(d.paused?'Flow paused':'Flow resumed')}
+ if(b.id=='look'){d.paper=!d.paper;save('Layout saved')}
+ if(b.id=='audio'){d.sound=!d.sound;save(b.textContent=='Sound on'?'Muted':'Sound enabled')}
+ if(b.dataset.pin!=null){
+ const i=+b.dataset.pin,p=d.pins.includes(i)
+ d.pins=p?d.pins.filter(x=>x!=i):[...d.pins,i]
+ save((p?'Unpinned ':'Pinned ')+d.parts[i][0]);$(`[data-pin="${i}"]`).focus()
+ }
+ if(b.id=='csv'){
+ const rows=[['Step','Type','Detail'],...d.events.map(([k,m],i)=>[i+1,k,m])]
+ const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n')
+ const a=document.createElement('a');a.download='relay.csv';a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$('#feedback').textContent='Trail export requested'
+ }
+}
+document.oninput=e=>{if(e.target.matches('#chat input'))draft=e.target.value}
+document.onchange=e=>{
+ const el=e.target,{owner,state}=el.dataset
+ if(el.id=='to'){target=el.value;render();$('#to').focus()}
+ if(owner!=null||state!=null){
+ const i=owner??state,t=d.tasks[i],prev=d.people[t[1]][0]+' · '+t[2]
+ if(owner!=null)t[1]=+el.value;else t[2]=el.value
+ log('Task',t[0]+' · '+prev+' → '+d.people[t[1]][0]+' · '+t[2])
+ $(`[data-${owner!=null?'owner':'state'}="${i}"]`).focus()
+ }
+}
+document.onsubmit=e=>{
+ e.preventDefault();const f=e.target,v=f.elements[0].value.trim()
+ if(!v){$('#feedback').textContent='Enter some text first';return}
+ if(f.id=='chat'){d.messages.push([target,v]);draft='';log('Local message','You → '+(target=='all'?'Everyone':d.people[target][0])+' · '+v)}
+ if(f.id=='task'){f.elements[0].value='';const id=+f.elements[1].value;d.tasks.unshift([v,id,'Queued']);log('Assigned',v+' → '+d.people[id][0])}
+ if(f.id=='person'){
+ if(d.people.some(p=>p[0].toLowerCase()==v.toLowerCase())){$('#feedback').textContent='That name is already in use';return}
+ f.elements[0].value='';d.people.push([v,f.elements[1].value,0,'']);log('Added assistant',v)}
+ $('form input').focus()
+}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)'),forced=matchMedia('(forced-colors: active)')
+reduced.onchange=forced.onchange=()=>{if(!tab)render()}
+const canvas=document.createElement('canvas')
+function draw(){
+ const mode=$('#mode');mode.textContent='Share of tokens by assistant'
+ if(forced.matches)return
+ $('canvas').replaceWith(canvas)
+ const gl=canvas.getContext('webgl2',{alpha:true})
+ if(!gl){canvas.hidden=true;canvas.style.display='none';return}
+ if(!window.program){
+ const p=gl.createProgram()
+ function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,'#version 300 es\n'+src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(p,s);gl.deleteShader(s)}
+ shader(gl.VERTEX_SHADER,`uniform float t,lane;out float a;
+ void main(){
+ float i=float(gl_VertexID),x=fract(i*.618034+t*.048),w=sin(3.14159*x);
+ float jitter=fract(sin(i*47.17)*4197.2)-.5;
+ float y=lane*(1.-.82*w)+w*(.45*sin(x*7.+lane*3.+t*.25)+.32*jitter);
+ gl_Position=vec4(1.96*x-.98,y,0.,1.);gl_PointSize=2.4;a=.34+.54*abs(jitter);}`)
+ shader(gl.FRAGMENT_SHADER,`precision highp float;uniform vec3 tint;in float a;out vec4 color;
+ void main(){color=vec4(tint,a*(1.-smoothstep(.2,.5,length(gl_PointCoord-.5))));}`)
+ gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p))
+ window.program=p;gl.useProgram(p);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
+ }
+ const p=window.program,u=name=>gl.getUniformLocation(p,name)
+ const rows=d.people.filter(r=>r[2])
+ if(!reduced.matches)mode.insertAdjacentHTML('afterend',' <button id="motion">'+(d.paused?'Resume':'Pause')+'</button>')
+ mode.textContent='WebGL2 · One point per sample token · '+(reduced.matches||d.paused?'Still':'Flowing')
+ function paint(ms){
+ const w=canvas.clientWidth*2;if(canvas.width!=w){canvas.width=w;canvas.height=370}
+ gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1f(u('t'),reduced.matches?0:ms/1000)
+ rows.forEach((r,i)=>{
+ gl.uniform1f(u('lane'),1.65*((i+.5)/rows.length-.5))
+ gl.uniform3fv(u('tint'),(d.paper?[[.5,.12,.04],[0,.25,.23]]:[[.45,1,.81],[.45,.66,1],[1,.71,.41],[.91,.59,1]])[i%(d.paper?2:4)])
+ gl.drawArrays(gl.POINTS,0,r[2])})
+ if(!reduced.matches&&!d.paused)frame=requestAnimationFrame(paint)
+ }
+ paint(performance.now())
+}
+render()
+</script></html>

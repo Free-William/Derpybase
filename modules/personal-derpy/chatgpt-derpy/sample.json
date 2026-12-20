@@ -1,0 +1,8 @@
+{
+ "tabs":["Team","Work","Trail","Grow"],
+ "people":[["Moss","Local",12480,"I found six records without dates. I’ve held them for review."],["ChatGPT","Cloud",8160,"The summary covers the remaining 42 records."],["Gemini","Cloud",5280,"I can check the totals against the source sheet."],["Claude","Cloud",2640,"The handover is ready for your notes."]],
+ "tasks":[["Review six missing dates",0,"Held"],["Check totals against the source",2,"Working"],["Draft the weekly brief",1,"Queued"]],
+ "states":["Queued","Working","Held","Done"],
+ "events":[["Observed","Sample sheet · 48 rows received"],["Failed check","Dates missing on six rows · held before load"],["Proposed","Moss · review missing dates with the owner"]],
+ "messages":[], "pins":[], "paper":false, "sound":false
+}

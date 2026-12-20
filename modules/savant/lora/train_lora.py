@@ -79,6 +79,20 @@ def pieces(batch, budget, pad_to=1):
     return out
 
 
+def answer_loss(model, ids, att, want, chunk=128):
+    """Summed cross entropy over the answer tokens only. A big vocabulary (248k words here) makes scores for every
+    position cost gigabytes, so only answer positions are scored, `chunk` at a time, and each chunk's scores are worked
+    out again on the way back instead of being kept. Same loss and gradient as scoring everything."""
+    from torch.utils.checkpoint import checkpoint
+    lm = model.get_base_model()
+    use = want != -100
+    h, y, head = lm.model(input_ids=ids, attention_mask=att).last_hidden_state[:, :-1][use], want[use], lm.get_output_embeddings()
+
+    def part(h, y):
+        return torch.nn.functional.cross_entropy(head(h).float(), y, reduction="sum")
+    return sum(checkpoint(part, h[i:i + chunk], y[i:i + chunk], use_reentrant=False) for i in range(0, len(y), chunk))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("train")
@@ -93,6 +107,10 @@ def main(argv=None):
                     help="split a batch into pieces of at most this many padded tokens, to fit a small card (0: never)")
     ap.add_argument("--pad-to", type=int, default=1,
                     help="round each piece's length up to a multiple of this, so compiled layers meet few shapes")
+    ap.add_argument("--gpu-gb", type=float, default=0,
+                    help="never hold more than this much card memory: PyTorch then hands back its spare blocks instead of "
+                         "spilling into the computer's memory, which Windows allows and which is many times slower")
+    ap.add_argument("--save-every", type=int, default=0, help="also write OUT_DIR/adapter and the log every N steps")
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--bits", type=int, default=0, help="4: load the base in 4 bits (QLoRA, needs bitsandbytes)")
     ap.add_argument("--dtype", default="fp32", choices=["fp32", "bf16"])
@@ -109,6 +127,8 @@ def main(argv=None):
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
     dev = "cuda" if torch.cuda.is_available() else "cpu"
+    if dev == "cuda" and x.gpu_gb:
+        torch.cuda.set_per_process_memory_fraction(min(1.0, x.gpu_gb * 2**30 / torch.cuda.get_device_properties(0).total_memory))
     dtype = torch.bfloat16 if x.dtype == "bf16" else torch.float32
     if x.bits == 4 and not x.smoke:
         from peft import prepare_model_for_kbit_training
@@ -130,6 +150,14 @@ def main(argv=None):
     opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=x.lr)
     log, t0 = [], time.time()
     model.train()
+
+    def save():
+        model.save_pretrained(os.path.join(x.out, "adapter"))
+        with open(os.path.join(x.out, "train_log.csv"), "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=["step", "loss", "seconds"], lineterminator="\n")
+            w.writeheader()
+            w.writerows(log)
+
     for step in range(1, x.steps + 1):
         batch = random.sample(data, min(x.batch, len(data)))
         # A batch with a long example is run in pieces that fit the card. Each piece's loss is a share of the whole
@@ -140,31 +168,24 @@ def main(argv=None):
             ids = torch.tensor([i + [tok.pad_token_id] * (n - len(i)) for i, _ in part], device=dev)
             lab = torch.tensor([l + [-100] * (n - len(l)) for _, l in part], device=dev)
             att = (torch.arange(n, device=dev)[None, :] < torch.tensor([len(i) for i, _ in part], device=dev)[:, None])
-            # Score only the positions the loss uses: the same loss, without vocabulary-wide scores for every prompt
-            # token (about 3 GB at batch 4 x 768 on a 248k vocabulary).
             want = lab[:, 1:]
-            keep = (want != -100).any(0).nonzero().squeeze(1)
-            if not len(keep):   # the cut at --max-len left no answer in this piece
+            if not (want != -100).any():   # the cut at --max-len left no answer in this piece
                 continue
-            logits = model(input_ids=ids, attention_mask=att.long(), logits_to_keep=keep).logits
-            part_loss = torch.nn.functional.cross_entropy(logits.float().flatten(0, 1), want[:, keep].flatten(),
-                                                          ignore_index=-100, reduction="sum") / total
+            part_loss = answer_loss(model, ids, att.long(), want) / total
             part_loss.backward()
             loss += part_loss.item()
         opt.step()
         opt.zero_grad()
         if step % 10 == 0 or step == 1:
             log.append({"step": step, "loss": "%.4f" % loss, "seconds": "%.1f" % (time.time() - t0)})
-            print(log[-1])
-    model.save_pretrained(os.path.join(x.out, "adapter"))
+            print(log[-1], "held %.1f GB" % (torch.cuda.memory_reserved() / 2**30) if dev == "cuda" else "")
+        if x.save_every and step % x.save_every == 0:
+            save()
+    save()
     tok.save_pretrained(os.path.join(x.out, "adapter"))
-    with open(os.path.join(x.out, "train_log.csv"), "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["step", "loss", "seconds"], lineterminator="\n")
-        w.writeheader()
-        w.writerows(log)
     digest = hashlib.sha256(open(x.train, "rb").read()).hexdigest()
     rev = getattr(getattr(model, "config", None), "_commit_hash", None)
-    json.dump({"base": base, "base_revision": rev, "smoke": x.smoke, "steps": x.steps, "batch": x.batch, "micro_tokens": x.micro_tokens, "pad_to": x.pad_to, "max_len": x.max_len, "lr": x.lr,
+    json.dump({"base": base, "base_revision": rev, "smoke": x.smoke, "steps": x.steps, "batch": x.batch, "micro_tokens": x.micro_tokens, "pad_to": x.pad_to, "gpu_gb": x.gpu_gb, "max_len": x.max_len, "lr": x.lr,
                "seed": x.seed, "device": dev, "bits": x.bits, "dtype": x.dtype, "targets": x.targets, "train_sha256": digest, "pairs": len(pairs),
                "seconds": round(time.time() - t0, 1)}, open(os.path.join(x.out, "run.json"), "w"), indent=1)
 

@@ -329,9 +329,12 @@ def check(held_path, answers_path):
     return {kind: {"of": n, "right": k} for kind, (n, k) in sorted(by.items())}
 
 
-def answer(held_path, base, adapter, out_path, bits=4, max_new=400, pack=""):
+def answer(held_path, base, adapter, out_path, bits=4, max_new=1100, pack="", batch=16):
     """BEAST: the tuned model answers every held example (greedy), for check. Needs torch, transformers, peft.
-    `pack` (a tier) puts the home's whole pack in place of the short persona, so base and tuned can wear the same one."""
+    `pack` (a tier) puts the home's whole pack in place of the short persona, so base and tuned can wear the same one.
+    Prompts of equal length run together (no padding, so nothing about a prompt changes). Answers land in OUT.part as
+    they come, so a stopped run goes on where it was; OUT is written in the held file's order at the end, with `cut`
+    on an answer that hit max_new."""
     import torch
     from peft import PeftModel
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -345,17 +348,39 @@ def answer(held_path, base, adapter, out_path, bits=4, max_new=400, pack=""):
     if adapter:
         model = PeftModel.from_pretrained(model, adapter)
     model.eval()
-    with open(held_path, encoding="utf-8") as f, open(out_path, "w", encoding="utf-8") as out:
-        for line in f:
+    part, done = out_path + ".part", {}
+    if os.path.exists(part):
+        with open(part, encoding="utf-8") as f:
+            done = {r["i"]: r for r in map(json.loads, f)}
+    by, total = {}, 0
+    with open(held_path, encoding="utf-8") as f:
+        for i, line in enumerate(f):
+            total += 1
             e = json.loads(line)
             if pack:
                 e["messages"][0] = {"role": "system", "content": kin.pack(MID, pack)}
-            ids = tok.apply_chat_template(e["messages"][:-1], add_generation_prompt=True, return_tensors="pt",
-                                          enable_thinking=False, return_dict=False).to(model.device)
-            with torch.no_grad():
-                got = model.generate(ids, max_new_tokens=max_new, do_sample=False)
-            out.write(json.dumps({"answer": tok.decode(got[0][ids.shape[1]:], skip_special_tokens=True).strip()}) + "\n")
-            out.flush()
+            if i not in done:
+                ids = tok.apply_chat_template(e["messages"][:-1], add_generation_prompt=True, enable_thinking=False,
+                                              return_dict=False)
+                by.setdefault((len(ids), e["kind"]), []).append((i, ids))
+    with open(part, "a", encoding="utf-8") as out:
+        for _, rows_ in sorted(by.items()):
+            for k in range(0, len(rows_), batch):
+                some = rows_[k:k + batch]
+                ids = torch.tensor([r[1] for r in some], device=model.device)
+                with torch.no_grad():
+                    got = model.generate(ids, attention_mask=torch.ones_like(ids), max_new_tokens=max_new, do_sample=False,
+                                         eos_token_id=tok.eos_token_id, pad_token_id=tok.pad_token_id)
+                for (i, _), g in zip(some, got[:, ids.shape[1]:]):
+                    r = {"i": i, "answer": tok.decode(g, skip_special_tokens=True).strip()}
+                    if len(g) >= max_new and tok.eos_token_id not in g.tolist():
+                        r["cut"] = True
+                    done[i] = r
+                    out.write(json.dumps(r) + "\n")
+                out.flush()
+    with open(out_path, "w", encoding="utf-8", newline="\n") as out:
+        out.writelines(json.dumps({k: v for k, v in done[i].items() if k != "i"}) + "\n" for i in range(total))
+    os.remove(part)
 
 
 def main(argv=None):
@@ -378,6 +403,8 @@ def main(argv=None):
     a.add_argument("--adapter", default="", help="leave empty for the base model alone")
     a.add_argument("--out", required=True)
     a.add_argument("--bits", type=int, default=4)
+    a.add_argument("--batch", type=int, default=16, help="how many equal-length prompts to answer together")
+    a.add_argument("--max-new", type=int, default=1100, help="the longest held gold answer is about 1,010 tokens")
     a.add_argument("--pack", default="", help="a tier from rows/tiers.csv: wear the home's pack at that size")
     x = ap.parse_args(argv)
     MID = getattr(x, "member", MID)
@@ -389,7 +416,7 @@ def main(argv=None):
             print(("ok   " if not p else "NO   ") + r["line"][:70] + ("" if not p else "  <- " + "; ".join(p)))
         return print("%d lines, %d refused" % (len(kin.rows(x.file)), bad))
     if x.cmd == "answer":
-        return answer(x.held, x.base, x.adapter, x.out, x.bits, pack=x.pack)
+        return answer(x.held, x.base, x.adapter, x.out, x.bits, x.max_new, x.pack, x.batch)
     print(json.dumps(build(x.out) if x.cmd == "build" else check(x.held, x.answers), indent=1))
 
 

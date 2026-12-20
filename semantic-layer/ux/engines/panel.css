@@ -63,3 +63,5 @@
 .bigdots-ring{fill:none;stroke:var(--acc,#2a5bd7);stroke-width:2;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.eng-bar u,.eng-chip.pulse{animation:none}.eng-g1,.eng-opt{transition:none}}
 body[data-calm="1"] .eng-bar u,body[data-calm="1"] .eng-chip.pulse{animation:none}
+.derpy-gpu-marks{pointer-events:none;display:block}
+@media (forced-colors:active),print{.derpy-gpu-marks{display:none!important}}

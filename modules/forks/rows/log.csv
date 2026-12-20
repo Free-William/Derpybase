@@ -1800,6 +1800,26 @@ at,by,item,attr,value
 2026-12-18T19:55:00Z,claude/derpish-primitives,fork:tongue-metal/fraction-lane,label,"Divided by holds a fraction (2.5) instead of cutting it to 2; a fraction lane (f64 or a numerator/denominator pair) would answer the 1,043 of 4,000 rate rows held today"
 2026-12-18T19:55:00Z,claude/derpish-primitives,fork:tongue-metal/fraction-lane,depth,named
 2026-12-18T19:55:00Z,claude/derpish-primitives,fork:tongue-metal/fraction-lane,evidence,branch:claude/derpish-primitives
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store,ask,"Where do dead-ends on a branch live as rows, so agreement across families can be counted?"
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store,where,branch:claude/dead-ends
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store,area,process
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store,stakes,reversible
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store,status,open
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/own-pack,label,Own append-only log (modules/deadends) whose branch refs point into the forks log and terrain
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/own-pack,depth,built
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/own-pack,evidence,branch:claude/dead-ends
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/forks-attrs,label,Items dead:<id> with new attrs in the forks log
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/forks-attrs,depth,sketched
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/forks-attrs,verdict,saved
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/forks-attrs,revisit_if,The forks gate should refuse a choice whose option is called dead across families
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/terrain-finds,label,Widen terrain finds.csv (kind failure) with cause and family columns
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/terrain-finds,depth,sketched
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/terrain-finds,result,"Only covers terrain nodes; fork options, CI jobs and safety stops would have no home"
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/terrain-finds,verdict,data
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store,chose,own-pack
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store,why,"Dead-ends hang on several trees (forks, terrain, CI, kinds of task) and need cause, family and run columns the forks gate does not know; refs keep them attached to the trees without changing either gate"
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store,status,chosen
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/own-pack,verdict,chosen
 2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people,ask,"Should High Derpish be the side that faces people and big models (everyday phrasing that opens exactly into plain Derpish), settling uncertainty and laying out the workflow on the way? (Will 2026-12-19)"
 2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people,where,branch:claude/derpish-high-faces-people
 2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people,stakes,reversible

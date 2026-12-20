@@ -168,11 +168,18 @@ class Program:
             return
         for i, j in ((0, 1), (1, 0)):
             if u[i] in self.CAL and u[j] == "text" and dl.arg_kind(args[j]) == "text":
+                t = args[j][1:-1]
                 try:
-                    leaves["x%d" % (j + 1)] = ("const", self.CAL[u[i]](args[j][1:-1]))
-                    return
-                except ValueError:
+                    v = self.CAL[u[i]](t)
+                except (ValueError, IndexError):
                     break
+                # Only a text written exactly as the interpreter writes that unit can match it (C53: "2024-13" and
+                # "2025-01-31" packed into January 2025 though the interpreter says no). Anything else is refused.
+                back = read_back(u[i], v)
+                if (back.isoformat() if isinstance(back, dt.date) else back) != t:
+                    break
+                leaves["x%d" % (j + 1)] = ("const", v)
+                return
         raise NotImplementedError("'%s' between a %s and a %s isn't lowered yet" % (word, u[0], u[1]))
 
     EITHER_MISSING = "(y1 & m2) | (~y1 & k1 & m3)"

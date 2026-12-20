@@ -1268,6 +1268,28 @@ def t40_derpish_as_bits():
     _s.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "findings"))
     import bits
     P = lang.Language(packs=["ironsworn", "willows", "food-safety"])
+    H = lang.Held("pending", "missing")
+    shelf = lang.Language(packs=bits.PACKS)
+    dice = {"challenge one": 2, "challenge two": 2}
+    for program, scope, arg, rows in [
+            ("is a six", "games/tabletop/rules", "die", [6, H, None, 5]),
+            ("families served", "business/food pantry", "state",
+             [{"hours": h, "boxes": b} for h in (2, H, None, 0) for b in (H, None, 31, 0)] + [H]),
+            ("is a match", "games/ironsworn", "roll",
+             [dice, H, {}, {"challenge one": None, "challenge two": None}, {"challenge one": H, "challenge two": H}, {"challenge one": H, "challenge two": 2}]),
+            ("action roll", "games/ironsworn", "roll",
+             [dict(dice, stat=1, adds=x, **{"action die": 4}) for x in (0, H, None, 1)] + [H]),
+            ("goes to", "music/groovy", "channel", [{"kind": x} for x in ("drum", H, None, "voice")] + [H]),
+            ("came by ambulance", "healthcare/returns/intake", "visit",
+             [{"intake": x} for x in ("ambulance", H, None, "walk")] + [H]),
+            ("came by ambulance", "healthcare/returns/any leg", "visit",
+             [{"intake": x, "earlier leg": H} for x in ("ambulance", "walk")])]:
+        report = bits.check_planes(shelf, program, scope, arg, rows)
+        ok(report["agree"] == len(rows), "%s/%s distinguishes missing and held lanes" % (scope, program))
+    # C53 in lowering.csv requires a hold here even though Python's "x in xs" returns False.
+    places = bits.Planes(shelf, "games/river bank", bits.Block([None, H]), "place")
+    ok(places.run("is risky") == ("bits", 0, 1) and places.no_from_missing == 1,
+       "only plain missing counts as a membership no")
     back = [k for k in P.steps if bits.unpack_program(P, k, bits.pack_program(P, k))
             != [{c: r[c] for c in ("program", "scope", "step", "name", "word", "args")} for r in P.steps[k]]]
     ok(not back, "every program packs to bytes and reads back to the same step rows (%s)" % back[:3])

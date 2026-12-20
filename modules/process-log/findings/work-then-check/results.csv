@@ -24,3 +24,11 @@ date,task,variant,run,model,hidden_tests,missed,fuzz_vs_ref,note
 2026-12-20,4,F,F4a,"claude-haiku (subagent, Read/Write only, no code execution)",12/12,,8737/9000,swarm member; three-way vote of F4a/F4b/F4c 3000/3000 on seed 5
 2026-12-20,4,F,F4b,"claude-haiku (subagent, Read/Write only, no code execution)",12/12,,9000/9000,
 2026-12-20,4,F,F4c,"claude-haiku (subagent, Read/Write only, no code execution)",12/12,,8992/9000,
+2026-12-20,4,A,A4_codex_beast,"Codex GPT-6 (BEAST, shared A/B/C session)",12/12,,8741/9000,Seeds 1/2/3: 2922/2912/2907
+2026-12-20,4,B,B4_codex_beast,"Codex GPT-6 (BEAST, shared A/B/C session)",12/12,,8960/9000,Seeds 1/2/3: 2987/2989/2984
+2026-12-20,4,C,C4_codex_beast,"Codex GPT-6 (BEAST, shared A/B/C session)",12/12,,8960/9000,Seeds 1/2/3: 2987/2989/2984
+2026-12-20,4,H,H4_codex_beast,"Codex GPT-6 (BEAST, one agent per requirement, parent merge)",12/12,,8972/9000,Seeds 1/2/3: 2991/2993/2988
+2026-12-20,3,A,A3_codex_beast,"Codex GPT-6 (BEAST, shared A/B/C session)",8/8,,,
+2026-12-20,3,B,B3_codex_beast,"Codex GPT-6 (BEAST, shared A/B/C session)",8/8,,,
+2026-12-20,3,C,C3_codex_beast,"Codex GPT-6 (BEAST, shared A/B/C session)",8/8,,,
+2026-12-20,3,H,H3_codex_beast,"Codex GPT-6 (BEAST, one agent per requirement, parent merge)",1/8,R1 R2 R3 R4 R5 R6 R8,,Merge omitted R2 helper. Separate post-score repair gave 8/8.

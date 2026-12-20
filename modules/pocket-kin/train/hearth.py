@@ -266,6 +266,34 @@ def step_examples():
             steps = [{"name": n, "word": w, "args": a.split("|") if a else []} for n, w, a in got]
             s = "test" if int(hashlib.sha256(r["pattern"].encode()).hexdigest(), 16) % 5 == 0 else "train"
             out[s].append(ex(PLAN_ASK + r["ask"], json.dumps({"steps": steps}), "plan steps", "pip reads"))
+    # The long plans (4 to 12 steps, LP bounty 2026-12-20; BEAST's length test showed the translator squeezing long jobs
+    # into 2 or 3 steps and adding a summary). Only the plans lp/kept.csv keeps (3 per shape), split by shape; each
+    # nested group of a kept plan goes with it, so a model learns both the long plan and its groups of 3.
+    lp = os.path.join(COND, "runs", "D2", "pairing", "lp")
+    kept = os.path.join(lp, "kept.csv")
+    if os.path.exists(kept):
+        keep = {(r["batch"], r["pattern"]): r["split"] for r in kin.rows(kept) if r["kept"] == "yes"}
+
+        def add(kind, ask, lines, s):
+            got, asks, _ = unsure.understand(T, "tables", refreshed(lines), voice=None)
+            if asks or not got:
+                return
+            steps = [{"name": n, "word": w, "args": a.split("|") if a else []} for n, w, a in got]
+            out[s].append(ex(PLAN_ASK + ask, json.dumps({"steps": steps}), kind, "pip reads"))
+        for b in sorted({b for b, _ in keep}):
+            for line in open(os.path.join(lp, b, "steps.jsonl"), encoding="utf-8"):
+                r = json.loads(line)
+                if (b, r["pattern"]) in keep:
+                    add("long plan steps", r["ask"], r["steps"], keep[b, r["pattern"]])
+            for line in open(os.path.join(lp, b, "nested.jsonl"), encoding="utf-8"):
+                r = json.loads(line)
+                if (b, r["pattern"]) in keep:
+                    for g in r["groups"]:
+                        add("group steps", g["ask"], g["steps"], keep[b, r["pattern"]])
+        # A short group ("Use the group 3 result. Take the last item.") can recur word for word in other shapes:
+        # a question that is held out never also trains.
+        held = {e["messages"][1]["content"] for e in out["test"]}
+        out["train"] = [e for e in out["train"] if e["messages"][1]["content"] not in held]
     return out
 
 

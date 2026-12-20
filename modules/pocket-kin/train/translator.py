@@ -60,7 +60,9 @@ def english_examples():
         for e in es:
             ask = e["messages"][1]["content"][len(H.PLAN_ASK):]
             out[s].append(H.ex("Translate this English task into Derpish step lines: " + ask,
-                               "\n".join(to_lines(e["messages"][-1]["content"])), "english to steps", "same steps"))
+                               "\n".join(to_lines(e["messages"][-1]["content"])),
+                               {"long plan steps": "english to long steps", "group steps": "english to group steps"}.get(
+                                   e["kind"], "english to steps"), "same steps"))
     return out
 
 

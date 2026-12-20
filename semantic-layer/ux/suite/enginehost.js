@@ -23,7 +23,7 @@
         var seen = new Map(); idx = new Uint8Array(n);
         for (i = 0; i < n; i++) { var k = rows[i][e.color], j = seen.get(k); if (j === undefined) { j = cats.length; seen.set(k, j); cats.push(k); } idx[i] = j % Math.min(8, c.cat.length); }
       }
-      var P = E.picture({ x: xs, y: ys, x0: 0, x1: c.W, y0: c.H, y1: 0, color: idx, palette: c.cat.slice(0, 8), r: c.mini ? 1 : 2.2, sync: !!c.mini, alpha: n > 200000 ? 0.35 : 0.6, note: K.lab(c.ds, e.x) + ' × ' + K.lab(c.ds, e.y) }, c.W, c.H), out = P.first;
+      var P = E.picture({ x: xs, y: ys, x0: 0, x1: c.W, y0: c.H, y1: 0, color: idx, palette: c.cat.slice(0, 8), r: c.mini ? 1 : 2.2, sync: !!c.mini, alpha: n > 200000 ? 0.35 : 0.6, look: A.st.look, calm: !!A.st.calm, note: K.lab(c.ds, e.x) + ' × ' + K.lab(c.ds, e.y) }, c.W, c.H), out = P.first;
       var img = K.el('image', { x: 0, y: 0, width: c.W, height: c.H, class: 'bigdots', 'aria-hidden': 'true', preserveAspectRatio: 'none', href: '' }, g);
       P.url.then(function (u) { img.setAttribute('href', u); });
       if (c.mini) { c.catList = e.color ? cats : null; return; }   /* a thumbnail: the picture is enough */
@@ -69,6 +69,23 @@
     var st = A.st, rows = (S.D && S.D[st.ds]) || [];
     P.render(host, { look: st.look, race: race, raceNote: rows.length < 20000 ? 'This dataset has ' + rows.length.toLocaleString() + ' rows, under the size where a fast engine pays (rows/engines.csv min_n). Open your own file of up to ' + E.maxRows().toLocaleString() + ' rows to see the difference.' : null, onChange: function () { A.paint(); } });
     AC.next(c, [['Open your own file…', function () { if (AC.DO.owndata) AC.DO.owndata({}); }]]);
+  }
+  /* ---- GPU effects for ordinary marks (bars, lines, areas, bubbles, flows): rows/effects.csv via E.marks ---- */
+  if (typeof E.marks === 'function' && typeof S.render === 'function') {
+    var origRender = S.render;
+    S.render = function (svg, ds, vizId, enc, opts) {
+      var res = origRender.apply(this, arguments);
+      if (opts && opts.mini) return res;
+      if (svg && svg.id === 'view') {
+        if (vizId === 'table' || vizId === 'crosstab' || res.loading || !res.rows || !res.rows.length) {
+          E.marks.detach(svg);
+          svg.dataset.gpuMarks = 'none';
+        } else {
+          E.marks(svg, { look: (opts && opts.look) || A.st.look || 'desk', viz: vizId, host: 'suite' });
+        }
+      }
+      return res;
+    };
   }
   AC.DO.engines = open;
   var stage = document.getElementById('stage');

@@ -50,6 +50,37 @@ click that filters the host. The build copies the engine room into both plugins;
 the right, so a person can see what Tableau's or Power BI's embedded browser allows. The Power BI package passes
 `pbiviz` lint and the certification audit (no external requests).
 
+## Light on ordinary marks (rows/effects.csv)
+
+Bars, lines, areas, bubbles and flows in the suite and in Studio's viz kit get GPU light: depth, a bevel, see-through
+glaze, a glow, a spring swell on hover or focus, a rebound on click, and travelling trails on Arcade. One row per look
+and kind of mark says how much of each (`rows/effects.csv`, 6 Desk rows and 6 Arcade rows); `build.py` refuses a row
+outside its range. The SVG stays the chart: it keeps colour, text, focus, tooltips and clicks, and the light is a
+layer above it that takes no pointer events.
+
+The light never costs the data its meaning:
+
+- text is cut out of it (`marks_label_pad` in `rows/policy.csv`), so a glow never sits on a label or a value;
+- a mark keeps its own hue: the browser test composites the light over every mark the way the page does and refuses
+  a hue shift over 12° or a loss of more than a third of its colour, and line joints may not glow brighter than the
+  segments beside them;
+- forced colours or "more contrast" in the system settings give the plain SVG, and so does a chart past
+  `marks_max_items` or `marks_max_pixels`;
+- reduced motion and Calm stop it at once: Arcade's light goes away, Desk's stays as still depth, and a hover or
+  click shows focus without a spring;
+- a chart off the screen or in a hidden tab does not animate, and a chart that changes size is lit again at its size.
+
+One WebGL 2 context lights every chart on the page, and each chart gets a plain 2D canvas with its picture, so a
+dashboard of many tiles never runs into the browser's limit of about 16 live contexts. If WebGL 2 is missing or the
+context is lost, every chart goes back to plain SVG.
+
+`suite/mark-lights.html` shows one chart in both looks side by side, with a Plain SVG switch and a Calm switch.
+
+This came from the "GPU-first marks" team round (12-20): Gemini on DERPY built the rows, the shader and the motion
+(PR 673, the only take run on a real GPU), Codex on BEAST (PR 666) and Codex on DERPY (PR 670) built the shared
+context, the label cutouts, the contrast and size guards and the comparison page, and Claude folded them together and
+added the colour and joint checks. The saved options are in `modules/forks` (fork:studio-gpu-marks).
+
 ## Measured (headless Chrome, 4-core container, SwiftShader GPU; runs/)
 
 | | Row engine | Chosen engine |
@@ -66,6 +97,7 @@ per bar) is now the largest cost. No real GPU has run this yet: BEAST and DERPY 
 ```
 python build.py                    # rows + engines.c -> engines_data.js (needs clang with wasm32 and wasm-ld)
 node test_engines.js [--bench N]   # every engine against the row engine, busters, choosing rules (70 checks)
-python ../../../tools/mutate/run.py semantic-layer/ux/engines   # 12 deliberate breaks, all caught
+python ../../../tools/mutate/run.py semantic-layer/ux/engines   # 20 deliberate breaks, all caught
 node test_page.js --rows 100000    # suite in both looks, no WebAssembly / no SIMD / no GPU / GPU failure, viz kit + plugin
+node test_gpu_marks.js [--shot x.png]   # light on ordinary marks: both looks, labels, colour, contrast, calm, 24 tiles (64 checks)
 ```

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio · Mark light, Desk beside Arcade</title>
+<!-- The same chart, the same data, in both looks side by side, with the plain SVG one click away (the comparison page
+     is Codex DERPY's idea from the gpu-marks round; the light is Gemini's rows/effects.csv with the synthesis guards). -->
+<link rel="stylesheet" href="suite.css">
+<link rel="stylesheet" href="../engines/panel.css">
+<style>
+body{display:block;height:auto;overflow:auto;background:#1a1f29;color:#e6ebf3;padding:24px;font:15px system-ui,sans-serif}
+main{max-width:1320px;margin:auto}
+h1{font-size:22px;margin:0 0 4px}
+p.sub{margin:0 0 14px;color:#b9c3d3}
+.bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:16px}
+.bar label{display:inline-flex;gap:6px;align-items:center}
+select,button{font:inherit;padding:4px 8px;border-radius:6px;border:1px solid #4a5568;background:#0f141c;color:#e6ebf3}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(560px,100%),1fr));gap:16px}
+article{padding:14px;border-radius:12px;background:var(--bg);color:var(--ink);position:relative}
+article h2{font-size:14px;margin:0 0 6px;letter-spacing:.03em}
+article .why{font-size:12px;opacity:.8;margin:6px 0 0}
+.plotbox{position:relative}
+svg.ml{display:block;width:100%;height:auto}
+article svg text{fill:var(--ink)}
+article svg .axl{fill:var(--sub)}
+</style>
+<main>
+<h1>Mark light: Desk beside Arcade</h1>
+<p class="sub">Same data, same chart, two looks. The light comes from <code>engines/rows/effects.csv</code>; labels are cut out of it, and it switches off for reduced motion, Calm, forced colours and more contrast.</p>
+<div class="bar">
+<label>Chart <select id="kind"><option>bar</option><option>line</option><option>area</option><option>bubble</option><option value="sankey">flow</option></select></label>
+<label><input type="checkbox" id="plain"> Plain SVG</label>
+<label><input type="checkbox" id="calm"> Calm</label>
+<span id="status" aria-live="polite"></span>
+</div>
+<div id="cards"></div>
+</main>
+<script src="rows.js"></script><script src="../engines/engines_data.js"></script>
+<script src="../engines/engines.js"></script><script src="objects.js"></script><script src="suite.js"></script>
+<script>
+(function () {
+  var E = DERPY_ENGINES, S = SUITE, cards = document.getElementById('cards'), kind = document.getElementById('kind'), plain = document.getElementById('plain');
+  function dsFor(viz) { var d = S.R.datasets.filter(function (x) { return !+x.hidden && S.isLoaded(x.id) && S.fit(x.id, viz); })[0]; return d && d.id; }
+  function draw() {
+    Array.prototype.forEach.call(cards.querySelectorAll('svg.ml'), function (s) { E.marks.detach(s); });
+    while (cards.firstChild) cards.removeChild(cards.firstChild);
+    var viz = kind.value, ds = dsFor(viz);
+    ['desk', 'arcade'].forEach(function (look) {
+      var card = document.createElement('article'), lk = S.byId('looks', look) || {};
+      card.dataset.look = look; if (lk.vars) card.style.cssText = lk.vars;
+      var h = document.createElement('h2'), box = document.createElement('div'), why = document.createElement('p');
+      box.className = 'plotbox'; why.className = 'why';
+      var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'ml'); svg.dataset.look = look;
+      box.appendChild(svg); card.appendChild(h); card.appendChild(box); card.appendChild(why); cards.appendChild(card);
+      S.render(svg, ds, viz, null, { W: 620, H: 340, look: look });
+      var fx = E.effect(look, viz === 'sankey' ? 'flow' : viz === 'line' ? 'line' : viz);
+      h.textContent = look.toUpperCase() + ' · ' + fx.treatment.replace(/_/g, ' ');
+      why.textContent = fx.about || '';
+      var res = plain.checked ? { ok: false, reason: 'plain SVG on purpose' } : E.marks(svg, { look: look, pin: true, host: 'mark-lights' });
+      card.dataset.mode = svg.dataset.gpuMarks || (plain.checked ? 'plain' : '');
+      if (!res.ok) why.textContent += ' (Showing plain SVG: ' + res.reason + '.)';
+    });
+    document.getElementById('status').textContent = 'Showing ' + viz + ' from ' + ((S.byId('datasets', ds) || {}).title || ds);
+  }
+  document.getElementById('calm').addEventListener('change', function (e) { document.body.dataset.calm = e.target.checked ? '1' : '0'; });
+  kind.addEventListener('change', draw); plain.addEventListener('change', draw);
+  E.ready.then(function () { return S.loadAll(); }).then(draw);
+})();
+</script></html>

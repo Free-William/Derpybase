@@ -15,6 +15,7 @@ fork:forks-pick-trust/author,dead,google|openai,2,wrong-answer,2026-12-19,Really
 fork:glass-strength/subtle-74,one-witness,anthropic|openai,2,harness|wrong-answer,2026-12-19,A reopen candidate: give another family a blind try (the hunt in modules/pruned).
 fork:phone-approvals/tailnet,closed-by-person,human,1,refused,2026-12-06,"Reopen only if they ask, or the reason they gave has changed."
 fork:rights-columns/always-strict,dead,anthropic|openai,2,wrong-answer,2026-12-19,Really dead: fence it (a keep-closed row in modules/pruned) unless the constraint changes.
+task:gpu-marks-r2-hardware,not-the-branch,openai,1,blocked,2026-12-20,Reopen candidate: fix the harness or setting and run it again.
 task:team-round,parked,anthropic,1,safety-stop,2026-12-19,"A parked note (P56): move on, never reroute or reword it. Our human decides later if it comes back."
 terrain:g.2,revived,anthropic,1,harness|revived,2026-12-19,"Keep the rows as data. If the cause was ours (setting), say what fixed it."
 terrain:g.2.2,revived,anthropic,1,harness|revived,2026-12-19,"Keep the rows as data. If the cause was ours (setting), say what fixed it."

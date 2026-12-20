@@ -59,9 +59,11 @@ def check_rows(R):
         seen_fx.add(key)
         if fx["calm_mode"] not in ("static", "off"):
             bad.append("effect %s:%s invalid calm_mode %s" % (fx["look"], fx["mark"], fx["calm_mode"]))
-        for k, lo, hi in (("bloom", 0, 1), ("bevel", 0, 1), ("glass_alpha", 0, 1), ("pulse_amp", 0, 0.25), ("hover_swell", 1, 1.5)):
+        for k, lo, hi in (("bloom", 0, 1), ("bevel", 0, 1), ("glass_alpha", 0, 1), ("pulse_amp", 0, 0.25), ("hover_swell", 1, 1.5),
+                          ("hover_light", 0, 1), ("focus_light", 0, 1), ("press_light", 0, 1),
+                          ("release_ms", 80, 600), ("release_radius", 2, 32)):
             v = float(fx[k])
-            if v < lo or v > hi:
+            if not lo <= v <= hi:
                 bad.append("effect %s:%s %s=%s outside [%s,%s]" % (fx["look"], fx["mark"], k, v, lo, hi))
     if bad:
         raise SystemExit("\n".join(bad))

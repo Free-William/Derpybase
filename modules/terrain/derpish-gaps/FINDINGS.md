@@ -273,3 +273,17 @@ f5 fed R40-R42, so these numbers compare arms against each other, not against th
 - Showing the writer 80 words instead of 123 costs no measurable meaning (both within the ±2-point sample noise), and writers don't fall back on do() more often.
 - This measures meaning kept, not what compiles: the cut words (share out, divide each, undo, without repeats, first n of ...) may still matter for exact programs. They are candidates to keep in the language but leave off the writer's default sheet, opening on demand.
 - R40-R42 (detail habit, position words, reasons as facts) took f5 from 93.0% to 96.6% with all words; needs a fresh set to confirm.
+
+## Held-out f6 (asks/fresh6 = f6-codex-derpy 2e01258a + f6-gemini-derpy 27fc0aba; 120 asks, 400 points; PR 611 d7e5dc79, GAPS_HABITS=all)
+
+Judges: Gemini primary, blind, all runs (PR 725); Codex slices on BEAST (PR 723) and DERPY (PR 722). No Claude judge. 4 of the Codex half's 10 fields echo earlier sets (README); "no echo" leaves them out.
+
+| arm | Gemini judge, samples | mean | without echo fields |
+|---|---|---|---|
+| all 123 words | 90.0 / 91.8 / 92.8 | 91.5% | 93.4% |
+| 80-word writer sheet | 91.2 / 73.8 / 89.8 | 84.9% | 85.6% |
+| plain English | 100.0 | 100% | 100% |
+
+- Strict-judge gap to plain English: f4 16.8, f5 12.2, f6 8.5 points.
+- The 80-word sheet isn't cleared: one of three samples (rare-b) fell to 73.8% with 39 flagged and 66 silent losses. Its missing lines include ordering and position asks ("longest hull first", "the next three lockings") that cut words like first n of and next after would cover. The other two samples match the full list. Codex's slices agree: full about 91%, reduced 83.5%, with rare-b the outlier. The Haiku-judged shrink result on f5 was too lenient to show this.
+- Remaining losses on the full list are spread out: requested actions such as play, draw and plot (12%), exceptions and preservation such as "retain unmatched recordings" and "no intervening cut" (19%), thresholds (13%), aggregates such as median and rate per supplier (13%), and before/after comparisons (16%).

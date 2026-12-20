@@ -108,3 +108,9 @@ tree-of-life,families,Families,dim_family,count(uid),,,families,Families in the 
 tree-of-life,species,Species named,dim_family,sum(species),,,species,Species named in the Open Tree Taxonomy,1
 tree-of-life,extinct,Extinct species,dim_family,sum(extinct_species),,,species,Species flagged extinct,1
 tree-of-life,estimated,Estimated living species,dim_family,sum(estimated_living),,,species,Catalogue of Life estimates (families that have one),1
+park-encounters,sightings,Sightings,fact_sighting,count(sighting_id),,,sightings,Every sighting (a squirrel may be seen twice; the census counts sightings),1
+park-encounters,juvenile_share,Juvenile share,fact_sighting,sum(age = 'Juvenile') / count(age),,,share,Of sightings with an age recorded,1
+park-encounters,above_ground_share,Above ground,fact_sighting,sum(location = 'Above Ground') / count(location),,,share,Of sightings with a location recorded,1
+park-encounters,avg_height,Average height when up,fact_sighting,avg(height_ft),,,feet,Measured heights only,1
+park-encounters,approach_rate,Approached people,fact_sighting,sum(approaches) / count(sighting_id),,,share,Sightings where the squirrel came up to people,1
+park-encounters,runs_from_rate,Ran from people,fact_sighting,sum(runs_from) / count(sighting_id),,,share,Sightings where the squirrel ran from people,1

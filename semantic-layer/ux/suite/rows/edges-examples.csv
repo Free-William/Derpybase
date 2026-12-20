@@ -19,3 +19,4 @@ cv-claims,fact_claim,service,dim_service,service,many-to-one,kind of service,lab
 ou-students,fact_registration,module_presentation,dim_module,module_presentation,many-to-one,the module run,module|year
 ou-weekly,fact_registration,module_presentation,dim_module,module_presentation,many-to-one,the module run,module|start_month
 ou-weekly,fact_weekly_activity,registration,fact_registration,registration,many-to-one,the student on that run,final_result
+park-encounters,fact_sighting,session_id,dim_session,session_id,many-to-one,when (day and shift),shift

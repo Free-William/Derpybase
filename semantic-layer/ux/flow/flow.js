@@ -513,12 +513,22 @@ function pairControls(nodes){
       <button type="button" class="chipbtn" data-flmerge>Merge nodes</button>
     </div></fieldset>`;
 }
+// A selection made here highlights this flow but filters the linked charts.
+// Count the shared filter before each chart applies its own slicers.
+function linkedMembers(focus){
+  if (!focus) return new Set(factRows('claim_event').filter(r => r.status !== 'void' && r.member_key).map(r => r.member_key));
+  const keys = new Set();
+  for (const value of focus.values || [focus.value])
+    atomSet({attr: focus.attr, value}).forEach(k => keys.add(k));
+  return keys;
+}
 // Evaluate the same slicers, picks and movers rule as a real edit, without
 // drawing or touching history. Restore the original references even on error.
 function mergeImpact(ctx, from, into){
   const focus = state.dashFocus, attr = ctx.attr, nodes = FL.nodes[attr];
   const before = Object.keys(ctx.V.byMember);
   if (!ctx.movers && !focus?.attr?.startsWith('care_')) return '';
+  const linked = focus?.src === 'flows' && focus.attr?.startsWith('care_') ? linkedMembers(focus) : null;
   try {
     FL.nodes[attr] = C.merge(nodes, from, into);
     if (focus?.attr?.startsWith('care_')) pruneFocus();
@@ -530,7 +540,13 @@ function mergeImpact(ctx, from, into){
     else if (focus?.attr?.startsWith('care_') && (removed || count !== before.length || focus.values?.length !== state.dashFocus.values?.length))
       parts.push('The flow filter or its results change.');
     if (ctx.movers && removed) parts.push('Only members who moved stays on.');
-    if (parts.length || removed || count !== before.length)
+    if (linked){
+      const next = linkedMembers(state.dashFocus);
+      const left = [...linked].filter(k => !next.has(k)).length;
+      if (left || linked.size !== next.size || !state.dashFocus)
+        parts.push(`Linked chart filter before slicers: ${linked.size} → ${next.size} members (${left} leave, ${next.size - linked.size + left} join).`);
+    }
+    if ((!linked && parts.length) || removed || count !== before.length)
       parts.push(`Visible members: ${before.length} → ${count} (${removed} leave, ${count - before.length + removed} join). After merging: ${plural(after.nMoves, 'move')}.`);
     return parts.length ? '<p><strong>' + parts.join(' ') + '</strong></p>' : '';
   } finally { FL.nodes[attr] = nodes; state.dashFocus = focus; }
@@ -540,7 +556,8 @@ function previewPair(box, ctx){
   const result = C.mergePreview(ctx.V, from, into), out = box.querySelector('[role=status]');
   box.querySelector('[data-fldecision]').hidden = !result?.pair.length;
   if (!result){ out.textContent = 'Choose two different nodes.'; return; }
-  const name = id => pairLabel(ctx.nodes, nodeRow(ctx.attr, id));
+  const visible = ctx.nodes.filter(n => !n.hidden);
+  const name = id => pairLabel(visible, nodeRow(ctx.attr, id));
   const rows = result.pair.map((v, i) =>
     `<li>${i ? 'B' : 'A'} · Visit #${v.ordinal} at ${name(v.original)} → ${name(into)} + ${name(from)}</li>`).join('');
   out.innerHTML = rows ? `<p>Was the visit at ${name(from)}? A says yes, B says no. The merged node alone cannot tell. Visit numbers are per member. A and B may be different people.</p>
@@ -738,7 +755,13 @@ function wire(host){
       }
       return;
     }
-    if (e.target.closest('[data-flundo]')){ FL.undoNodes(); (host.querySelector('[data-flpair]') || host.querySelector('[data-flreset]')).focus(); return; }
+    if (e.target.closest('[data-flundo]')){
+      const legend = e.target.closest('.fl-legend');
+      FL.undoNodes();
+      if (legend) host.querySelector('.fl-legend [data-flundo], .fl-legend [data-flmovers][aria-pressed="true"]')?.focus({preventScroll: true});
+      else (host.querySelector('[data-flpair]') || host.querySelector('[data-flreset]')).focus();
+      return;
+    }
     if (e.target.closest('[data-flreset]')){ editNodes(attr, C.preset(attr), 'Nodes reset to the starting set.'); return; }
     if (e.target.closest('[data-flcsv]')){ download(`flow-nodes-${attr}.csv`, C.toCSV(FL.nodes[attr], attr), 'text/csv'); return; }
     const sp = e.target.closest('[data-flsplit]'); if (sp){ const n = nodeRow(attr, sp.dataset.flsplit); editNodes(attr, C.split(FL.nodes[attr], sp.dataset.flsplit, attr), `Split ${n.label} into ${n.values.length} nodes.`); return; }
@@ -762,11 +785,15 @@ function wire(host){
     if (e.target.matches('.fl-speed')) FL.speed = +e.target.value;
   });
   host.addEventListener('input', e => { if (e.target.matches('.fl-scrub')){ FL.T = VIEW.sp.t0 + (+e.target.value) * C.DAY; FL.playing = false; timeButton(); timeSync(); kick(); } });
-  host.addEventListener('keydown', e => { if (e.key === 'Escape'){
+  function cancelDecision(e){
     const keep = host.querySelector('[data-fldecision]:not([hidden]) [data-flkeep]');
-    if (keep){ e.stopPropagation(); keep.click(); return; }
+    if (!keep) return false;
+    e.stopPropagation(); keep.click(); return true;
+  }
+  host.addEventListener('keydown', e => { if (e.key === 'Escape'){
+    if (cancelDecision(e)) return;
     const m = host.querySelector('.fl-menu'); if (m && !m.hidden){ m.hidden = true; return; } if (FL.clear()) e.stopPropagation(); } });
-  document.addEventListener('keydown', e => { if (e.key !== 'Escape' || state.tab !== 'flows' || host.contains(e.target)) return; if (document.querySelector('.snappop')) return; FL.clear(); });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape' || state.tab !== 'flows' || host.contains(e.target)) return; if (document.querySelector('.snappop') || cancelDecision(e)) return; FL.clear(); });
   window.addEventListener('resize', () => { if (state.tab === 'flows') { clearTimeout(VIEW.rt); VIEW.rt = setTimeout(() => draw(false), 120); } });
 }
 

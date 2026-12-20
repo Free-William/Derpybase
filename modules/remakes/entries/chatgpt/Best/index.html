@@ -1,0 +1,147 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field notes</title>
+<style>
+*{box-sizing:border-box}body{--bg:#f6f4ec;--ink:#172f38;--a:#006b64;--b:#ae401a;--rule:#b5c3bd;--paper:#fffef9;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui;margin:3vw auto;padding:0 4vw;max-width:1500px}
+body.dark{--bg:#102329;--ink:#f4f2df;--a:#68dec7;--b:#ffa87e;--rule:#65868a;--paper:#173038}
+header,nav,summary{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header{border-bottom:2px solid;padding-bottom:14px}strong,small{color:var(--a);letter-spacing:.1em;font-weight:750}h1{font:clamp(36px,5vw,76px)/1 Georgia;margin:28px 0 10px;letter-spacing:-.045em}
+button,select,summary{font:inherit;background:var(--paper);color:inherit;border:1px solid var(--rule);border-radius:6px;cursor:pointer;padding:8px 12px;transition:.14s}
+button:hover,summary:hover,select:hover{border-color:var(--a);box-shadow:0 2px var(--a)}button:active{transform:translateY(2px)}:focus-visible{outline:3px solid var(--b);outline-offset:3px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 265px;gap:24px;align-items:start}aside{border-top:3px solid var(--a);padding:14px 0}label{display:block;margin:12px 0;font-weight:600}select{width:100%;margin-top:5px}input{accent-color:var(--a);width:18px;height:18px;vertical-align:middle}
+section,details{min-width:0}figure{margin:0;background:var(--paper);border:1px solid var(--rule);padding:14px;border-radius:8px;overflow:auto}svg{display:block;width:100%;min-width:660px;font:15px system-ui;fill:var(--ink)}svg path:hover,svg circle:hover{opacity:1;stroke:var(--ink);stroke-width:3}
+#story{font:24px/1.3 Georgia;color:var(--a);margin:8px 0 18px}#caption,footer,aside p{font-size:14px}footer,details{margin-top:16px}a{color:var(--a)}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:8px;border-bottom:1px solid var(--rule)}td:first-child,th:first-child{text-align:left}.scroll{overflow:auto}
+.strip main{display:flex;flex-direction:column-reverse;gap:10px}.strip aside,.strip section{width:100%}.strip aside{display:flex;justify-content:flex-end;gap:14px;align-items:center;flex-wrap:wrap;padding:4px}.strip label{margin:0;max-width:210px}.strip aside small{display:none}
+@media(max-width:850px){main{display:flex;flex-direction:column-reverse}aside,section{width:100%}aside label{display:inline-block;margin:4px;max-width:200px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;transform:none!important}}
+</style>
+<header><strong id="brand"></strong><nav><button id="layout">Inline shelves</button><button id="theme">Dark</button><button id="audioBtn">Sound off</button></nav></header>
+<h1 id="title"></h1><p id="intro"></p>
+<main><section><figure><div id="story" role="status"></div><div id="plot"></div><div id="caption"></div></figure>
+<details><summary>Read the numbers +</summary><div class="scroll" id="numbers"></div></details>
+<details><summary>Field guide · sources and formulas +</summary><div id="guide"></div></details></section>
+<aside id="rail"><small>BUILD THE VIEW</small></aside></main><footer id="source"></footer>
+<script>
+const [piece,data,options]=["Best", [["Ash County", "Commercial", "0-4", 2024, 61, 1, 0, 15], ["Ash County", "Commercial", "18-34", 2024, 254, 4, 3, 48], ["Ash County", "Commercial", "35-49", 2024, 288, 4, 2, 54], ["Ash County", "Commercial", "5-17", 2024, 132, 1, 2, 23], ["Ash County", "Commercial", "50-64", 2024, 259, 3, 4, 101], ["Cedar County", "Commercial", "0-4", 2024, 107, 2, 2, 12], ["Cedar County", "Commercial", "18-34", 2024, 670, 14, 2, 122], ["Cedar County", "Commercial", "35-49", 2024, 496, 8, 3, 125], ["Cedar County", "Commercial", "5-17", 2024, 389, 5, 1, 72], ["Cedar County", "Commercial", "50-64", 2024, 620, 11, 6, 228], ["Juniper County", "Commercial", "0-4", 2024, 36, 1, 0, 7], ["Juniper County", "Commercial", "18-34", 2024, 263, 4, 2, 44], ["Juniper County", "Commercial", "35-49", 2024, 219, 2, 0, 61], ["Juniper County", "Commercial", "5-17", 2024, 143, 1, 1, 27], ["Juniper County", "Commercial", "50-64", 2024, 295, 4, 2, 104], ["Pine Hollow County", "Commercial", "0-4", 2024, 24, 0, 0, 6], ["Pine Hollow County", "Commercial", "18-34", 2024, 190, 3, 1, 24], ["Pine Hollow County", "Commercial", "35-49", 2024, 148, 1, 1, 40], ["Pine Hollow County", "Commercial", "5-17", 2024, 108, 1, 0, 14], ["Pine Hollow County", "Commercial", "50-64", 2024, 68, 0, 2, 33], ["Riverbend County", "Commercial", "0-4", 2024, 110, 1, 0, 19], ["Riverbend County", "Commercial", "18-34", 2024, 263, 1, 0, 45], ["Riverbend County", "Commercial", "35-49", 2024, 245, 3, 3, 47], ["Riverbend County", "Commercial", "5-17", 2024, 185, 2, 0, 26], ["Riverbend County", "Commercial", "50-64", 2024, 287, 4, 4, 101], ["Sage Flats County", "Commercial", "0-4", 2024, 40, 2, 3, 15], ["Sage Flats County", "Commercial", "18-34", 2024, 96, 1, 0, 26], ["Sage Flats County", "Commercial", "35-49", 2024, 192, 1, 1, 39], ["Sage Flats County", "Commercial", "5-17", 2024, 97, 1, 0, 6], ["Sage Flats County", "Commercial", "50-64", 2024, 220, 2, 5, 64], ["Willow County", "Commercial", "18-34", 2024, 294, 1, 1, 37], ["Willow County", "Commercial", "35-49", 2024, 332, 2, 3, 64], ["Willow County", "Commercial", "5-17", 2024, 169, 0, 0, 21], ["Willow County", "Commercial", "50-64", 2024, 347, 6, 9, 107], ["Ash County", "Medicaid", "0-4", 2024, 95, 1, 1, 25], ["Ash County", "Medicaid", "18-34", 2024, 98, 2, 0, 25], ["Ash County", "Medicaid", "35-49", 2024, 31, 1, 0, 13], ["Ash County", "Medicaid", "5-17", 2024, 102, 0, 2, 15], ["Ash County", "Medicaid", "50-64", 2024, 109, 5, 2, 40], ["Cedar County", "Medicaid", "0-4", 2024, 110, 2, 0, 26], ["Cedar County", "Medicaid", "18-34", 2024, 359, 7, 1, 54], ["Cedar County", "Medicaid", "35-49", 2024, 107, 3, 0, 30], ["Cedar County", "Medicaid", "5-17", 2024, 275, 1, 0, 40], ["Cedar County", "Medicaid", "50-64", 2024, 258, 12, 3, 78], ["Juniper County", "Medicaid", "0-4", 2024, 57, 1, 0, 8], ["Juniper County", "Medicaid", "18-34", 2024, 123, 2, 0, 25], ["Juniper County", "Medicaid", "35-49", 2024, 59, 1, 0, 7], ["Juniper County", "Medicaid", "5-17", 2024, 99, 2, 0, 10], ["Juniper County", "Medicaid", "50-64", 2024, 58, 0, 2, 22], ["Pine Hollow County", "Medicaid", "0-4", 2024, 55, 7, 0, 17], ["Pine Hollow County", "Medicaid", "18-34", 2024, 77, 1, 0, 13], ["Pine Hollow County", "Medicaid", "35-49", 2024, 46, 2, 0, 5], ["Pine Hollow County", "Medicaid", "5-17", 2024, 112, 5, 0, 23], ["Pine Hollow County", "Medicaid", "50-64", 2024, 35, 1, 0, 12], ["Riverbend County", "Medicaid", "0-4", 2024, 83, 1, 1, 20], ["Riverbend County", "Medicaid", "18-34", 2024, 179, 4, 0, 35], ["Riverbend County", "Medicaid", "35-49", 2024, 148, 4, 2, 32], ["Riverbend County", "Medicaid", "5-17", 2024, 102, 3, 1, 10], ["Riverbend County", "Medicaid", "50-64", 2024, 74, 1, 0, 28], ["Sage Flats County", "Medicaid", "0-4", 2024, 63, 0, 0, 15], ["Sage Flats County", "Medicaid", "18-34", 2024, 99, 1, 0, 11], ["Sage Flats County", "Medicaid", "35-49", 2024, 59, 3, 0, 7], ["Sage Flats County", "Medicaid", "5-17", 2024, 100, 8, 1, 16], ["Sage Flats County", "Medicaid", "50-64", 2024, 34, 2, 0, 15], ["Willow County", "Medicaid", "0-4", 2024, 76, 0, 1, 21], ["Willow County", "Medicaid", "18-34", 2024, 218, 7, 0, 40], ["Willow County", "Medicaid", "35-49", 2024, 140, 4, 1, 34], ["Willow County", "Medicaid", "5-17", 2024, 188, 2, 0, 19], ["Willow County", "Medicaid", "50-64", 2024, 84, 1, 0, 33], ["Ash County", "Medicare Advantage", "65-74", 2024, 176, 7, 5, 100], ["Ash County", "Medicare Advantage", "75-84", 2024, 165, 12, 4, 131], ["Ash County", "Medicare Advantage", "85+", 2024, 14, 2, 0, 8], ["Cedar County", "Medicare Advantage", "65-74", 2024, 605, 17, 10, 330], ["Cedar County", "Medicare Advantage", "75-84", 2024, 316, 15, 7, 204], ["Cedar County", "Medicare Advantage", "85+", 2024, 102, 6, 5, 80], ["Juniper County", "Medicare Advantage", "65-74", 2024, 166, 10, 1, 98], ["Juniper County", "Medicare Advantage", "75-84", 2024, 75, 4, 4, 56], ["Juniper County", "Medicare Advantage", "85+", 2024, 24, 2, 0, 20], ["Pine Hollow County", "Medicare Advantage", "65-74", 2024, 104, 6, 0, 75], ["Pine Hollow County", "Medicare Advantage", "75-84", 2024, 104, 4, 1, 72], ["Pine Hollow County", "Medicare Advantage", "85+", 2024, 38, 2, 3, 37], ["Riverbend County", "Medicare Advantage", "65-74", 2024, 154, 7, 7, 75], ["Riverbend County", "Medicare Advantage", "75-84", 2024, 91, 4, 2, 31], ["Riverbend County", "Medicare Advantage", "85+", 2024, 76, 6, 5, 57], ["Sage Flats County", "Medicare Advantage", "65-74", 2024, 189, 4, 6, 101], ["Sage Flats County", "Medicare Advantage", "75-84", 2024, 60, 2, 1, 32], ["Sage Flats County", "Medicare Advantage", "85+", 2024, 12, 1, 0, 6], ["Willow County", "Medicare Advantage", "65-74", 2024, 299, 8, 4, 171], ["Willow County", "Medicare Advantage", "75-84", 2024, 144, 7, 4, 79], ["Willow County", "Medicare Advantage", "85+", 2024, 60, 1, 1, 47], ["Ash County", "Commercial", "0-4", 2025, 48, 0, 1, 6], ["Ash County", "Commercial", "18-34", 2025, 269, 6, 0, 53], ["Ash County", "Commercial", "35-49", 2025, 279, 6, 2, 61], ["Ash County", "Commercial", "5-17", 2025, 120, 0, 1, 16], ["Ash County", "Commercial", "50-64", 2025, 251, 2, 0, 88], ["Ash County", "Commercial", "65-74", 2025, 36, 0, 2, 13], ["Cedar County", "Commercial", "0-4", 2025, 84, 0, 1, 9], ["Cedar County", "Commercial", "18-34", 2025, 584, 5, 3, 100], ["Cedar County", "Commercial", "35-49", 2025, 504, 9, 5, 142], ["Cedar County", "Commercial", "5-17", 2025, 324, 3, 0, 56], ["Cedar County", "Commercial", "50-64", 2025, 609, 8, 2, 229], ["Cedar County", "Commercial", "65-74", 2025, 5, 0, 0, 1], ["Juniper County", "Commercial", "0-4", 2025, 36, 0, 0, 11], ["Juniper County", "Commercial", "18-34", 2025, 256, 3, 3, 44], ["Juniper County", "Commercial", "35-49", 2025, 250, 2, 2, 40], ["Juniper County", "Commercial", "5-17", 2025, 133, 0, 0, 31], ["Juniper County", "Commercial", "50-64", 2025, 301, 12, 5, 96], ["Juniper County", "Commercial", "65-74", 2025, 24, 1, 0, 10], ["Pine Hollow County", "Commercial", "0-4", 2025, 24, 0, 0, 7], ["Pine Hollow County", "Commercial", "18-34", 2025, 184, 1, 1, 31], ["Pine Hollow County", "Commercial", "35-49", 2025, 151, 2, 0, 40], ["Pine Hollow County", "Commercial", "5-17", 2025, 86, 0, 2, 16], ["Pine Hollow County", "Commercial", "50-64", 2025, 60, 1, 1, 38], ["Pine Hollow County", "Commercial", "65-74", 2025, 12, 0, 0, 6], ["Riverbend County", "Commercial", "0-4", 2025, 97, 1, 0, 18], ["Riverbend County", "Commercial", "18-34", 2025, 278, 5, 1, 46], ["Riverbend County", "Commercial", "35-49", 2025, 201, 4, 2, 55], ["Riverbend County", "Commercial", "5-17", 2025, 185, 1, 0, 34], ["Riverbend County", "Commercial", "50-64", 2025, 284, 6, 5, 97], ["Riverbend County", "Commercial", "65-74", 2025, 10, 2, 0, 6], ["Sage Flats County", "Commercial", "0-4", 2025, 36, 0, 0, 9], ["Sage Flats County", "Commercial", "18-34", 2025, 87, 0, 1, 23], ["Sage Flats County", "Commercial", "35-49", 2025, 192, 1, 0, 50], ["Sage Flats County", "Commercial", "5-17", 2025, 84, 0, 0, 8], ["Sage Flats County", "Commercial", "50-64", 2025, 234, 5, 3, 80], ["Sage Flats County", "Commercial", "65-74", 2025, 13, 0, 0, 4], ["Willow County", "Commercial", "18-34", 2025, 300, 2, 0, 56], ["Willow County", "Commercial", "35-49", 2025, 341, 4, 4, 75], ["Willow County", "Commercial", "5-17", 2025, 147, 1, 0, 19], ["Willow County", "Commercial", "50-64", 2025, 332, 3, 1, 108], ["Willow County", "Commercial", "65-74", 2025, 22, 1, 0, 3], ["Ash County", "Medicaid", "0-4", 2025, 60, 2, 0, 20], ["Ash County", "Medicaid", "18-34", 2025, 119, 2, 0, 23], ["Ash County", "Medicaid", "35-49", 2025, 34, 0, 0, 8], ["Ash County", "Medicaid", "5-17", 2025, 92, 1, 1, 3], ["Ash County", "Medicaid", "50-64", 2025, 91, 6, 1, 27], ["Ash County", "Medicaid", "65-74", 2025, 12, 1, 0, 12], ["Cedar County", "Medicaid", "0-4", 2025, 48, 1, 0, 7], ["Cedar County", "Medicaid", "18-34", 2025, 339, 8, 4, 59], ["Cedar County", "Medicaid", "35-49", 2025, 118, 0, 0, 31], ["Cedar County", "Medicaid", "5-17", 2025, 272, 3, 1, 56], ["Cedar County", "Medicaid", "50-64", 2025, 234, 7, 4, 61], ["Cedar County", "Medicaid", "65-74", 2025, 36, 4, 0, 9], ["Juniper County", "Medicaid", "0-4", 2025, 34, 0, 0, 4], ["Juniper County", "Medicaid", "18-34", 2025, 173, 2, 0, 20], ["Juniper County", "Medicaid", "35-49", 2025, 55, 3, 0, 11], ["Juniper County", "Medicaid", "5-17", 2025, 93, 4, 0, 14], ["Juniper County", "Medicaid", "50-64", 2025, 66, 1, 0, 21], ["Pine Hollow County", "Medicaid", "0-4", 2025, 42, 1, 0, 13], ["Pine Hollow County", "Medicaid", "18-34", 2025, 98, 1, 2, 17], ["Pine Hollow County", "Medicaid", "35-49", 2025, 24, 0, 0, 5], ["Pine Hollow County", "Medicaid", "5-17", 2025, 122, 3, 1, 21], ["Pine Hollow County", "Medicaid", "50-64", 2025, 73, 3, 0, 34], ["Riverbend County", "Medicaid", "0-4", 2025, 70, 0, 0, 20], ["Riverbend County", "Medicaid", "18-34", 2025, 183, 3, 0, 48], ["Riverbend County", "Medicaid", "35-49", 2025, 126, 2, 1, 48], ["Riverbend County", "Medicaid", "5-17", 2025, 117, 3, 1, 19], ["Riverbend County", "Medicaid", "50-64", 2025, 60, 3, 1, 23], ["Sage Flats County", "Medicaid", "0-4", 2025, 48, 6, 0, 14], ["Sage Flats County", "Medicaid", "18-34", 2025, 55, 2, 0, 14], ["Sage Flats County", "Medicaid", "35-49", 2025, 47, 1, 0, 6], ["Sage Flats County", "Medicaid", "5-17", 2025, 102, 0, 0, 22], ["Sage Flats County", "Medicaid", "50-64", 2025, 43, 2, 2, 14], ["Willow County", "Medicaid", "0-4", 2025, 41, 2, 0, 11], ["Willow County", "Medicaid", "18-34", 2025, 227, 4, 1, 33], ["Willow County", "Medicaid", "35-49", 2025, 137, 3, 0, 35], ["Willow County", "Medicaid", "5-17", 2025, 190, 5, 0, 21], ["Willow County", "Medicaid", "50-64", 2025, 93, 3, 0, 43], ["Willow County", "Medicaid", "65-74", 2025, 12, 0, 0, 1], ["Ash County", "Medicare Advantage", "65-74", 2025, 170, 4, 1, 96], ["Ash County", "Medicare Advantage", "75-84", 2025, 174, 12, 6, 147], ["Ash County", "Medicare Advantage", "85+", 2025, 24, 4, 3, 33], ["Cedar County", "Medicare Advantage", "65-74", 2025, 590, 20, 9, 339], ["Cedar County", "Medicare Advantage", "75-84", 2025, 366, 9, 11, 234], ["Cedar County", "Medicare Advantage", "85+", 2025, 119, 4, 4, 82], ["Juniper County", "Medicare Advantage", "65-74", 2025, 172, 7, 7, 90], ["Juniper County", "Medicare Advantage", "75-84", 2025, 108, 4, 3, 79], ["Juniper County", "Medicare Advantage", "85+", 2025, 31, 0, 1, 32], ["Pine Hollow County", "Medicare Advantage", "65-74", 2025, 102, 3, 2, 71], ["Pine Hollow County", "Medicare Advantage", "75-84", 2025, 116, 5, 3, 61], ["Pine Hollow County", "Medicare Advantage", "85+", 2025, 60, 5, 5, 53], ["Riverbend County", "Medicare Advantage", "65-74", 2025, 134, 10, 1, 66], ["Riverbend County", "Medicare Advantage", "75-84", 2025, 94, 4, 4, 48], ["Riverbend County", "Medicare Advantage", "85+", 2025, 108, 7, 5, 74], ["Sage Flats County", "Medicare Advantage", "65-74", 2025, 157, 7, 3, 86], ["Sage Flats County", "Medicare Advantage", "75-84", 2025, 96, 1, 0, 49], ["Sage Flats County", "Medicare Advantage", "85+", 2025, 13, 0, 0, 3], ["Willow County", "Medicare Advantage", "65-74", 2025, 299, 10, 2, 164], ["Willow County", "Medicare Advantage", "75-84", 2025, 198, 6, 7, 101], ["Willow County", "Medicare Advantage", "85+", 2025, 75, 7, 1, 70]], [{"option_id": "link", "piece": "Best", "label": "Connect shares", "what_it_changes": "Draw distance from baseline to event share", "default": "on", "idea_id": "D", "how_to_toggle": "Right rail checkbox"}, {"option_id": "equal", "piece": "Best", "label": "Equal allocation", "what_it_changes": "Replace exposure share with equal group weights", "default": "off", "idea_id": "D", "how_to_toggle": "Right rail checkbox"}]], $=id=>document.getElementById(id), J=piece==='V01',W=piece==='V03',B=piece==='Best'
+const [heading,description]={
+ V01:['Through the doors','Follow synthetic patients from their first arrival to their recorded 30-day outcome.'],
+ V03:['The long climb','Income and life expectancy across countries and territories, 1960–2020.'],
+ V06:['Cedar Valley rounds','Compare how often members use care, allowing for different lengths of enrollment.'],
+ Best:['Two ledgers','If each covered month carried the same share of visits, where would the totals differ most?']
+}[piece]
+$('brand').textContent='FIELD NOTES   /   '+piece.toUpperCase()
+document.title=$('title').textContent=heading
+$('intro').textContent=description
+const src=J?'journeys-steps.csv':W?'Gapminder Fast Track · modules/library/world.html':'cv-pop-health.csv'
+$('source').innerHTML=W?'Based on free material from GAPMINDER.ORG · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Five-year extracts, complete observations only.':'Synthetic · Cedar Valley · '+src+' · <a href="../../../../../docs/33-how-we-make-synthetic-data.md">How the data was made</a>'
+const dimensions=['County','Product','Age band'],measures=['ED visits','Admissions','Primary care visits']
+const fields=J?[
+ ['way_in','Arrival route','category'],['acuity','Emergency Severity Index at entry','ESI level'],['outcome_30','Recorded disposition at 30 days','category'],['came_back','Recorded ER return flag','Yes / No'],['Patients','Count first steps, one per patient','people'],['Returners','Count first steps with came_back = Yes','people']
+]:W?[['Country / region','Gapminder geographic grouping','category'],['Year','Observation date','year'],['gdp_pcap','GDP per person at purchasing power parity','2021 international $'],['lex','Life expectancy at birth','years'],['pop','Population','people']]:
+[['county_label','County of membership','county'],['product_label','Coverage product','plan'],['age_band','Grouped member age','band'],['year','Coverage year','year'],['months','Summed enrollment time','member-months'],['ed_visits','Emergency department visits','visits'],['admits','Inpatient admissions','admissions'],['pcp_visits','Primary care contacts','visits'],...(B?[['Exposure share','Group months / all months','%'],['Event share','Group events / all events','%'],['Difference','Observed events − total events × baseline share','events']]:[['Rate','1,000 × sum of events / sum of enrolled months','events per 1,000 member-months']])]
+$('guide').innerHTML=fields.map(([k,m,u])=>'<p><b>'+k+'</b> · '+m+' ('+u+')<br>'+src+' · '+(J?'step 1 per patient · synthetic health':W?'country-year · public aggregate':'year × product × county × age band · synthetic health aggregate')+'</p>').join('')
+function shelf(id,label,items,n=0){
+ $('rail').insertAdjacentHTML('beforeend','<label>'+label+'<select id="'+id+'">'+items.map((v,i)=>'<option '+(i===n?'selected':'')+'>'+v+'</option>').join('')+'</select></label>')
+}
+if(J){shelf('group','Start with',['Arrival route','Acuity']);shelf('metric','Count',['Patients','Returners'])}
+else if(W){let names=data.map(r=>r[0]).sort();shelf('year','Year',Array.from({length:13},(_,i)=>1960+i*5),12);shelf('country','Trace country',names,names.indexOf('India'))}
+else{shelf('year','Coverage year',[2024,2025],1);shelf('group','Group by',dimensions);shelf('metric','Measure',measures)}
+// Make the field guide a second way to author the view.
+const bindings=J?[[0,1],[4,5]]:W?[[],[]]:[[0,1,2],[5,6,7]]
+for(let [j,ids] of bindings.entries())ids.forEach((index,i)=>{
+ let id=j?'metric':'group',select=$(id),button=document.createElement('button')
+ button.textContent='Use '+select.options[i].text
+ button.onclick=()=>{select.selectedIndex=i;select.dispatchEvent(new Event('change',{bubbles:true}));select.focus()}
+ $('guide').children[index].append(' ',button)
+})
+for(let o of options)$('rail').insertAdjacentHTML('beforeend','<label title="'+o.what_it_changes+'"><input type="checkbox" id="'+o.option_id+'" '+(o.default==='on'?'checked':'')+'> '+o.label+'</label>')
+const A='var(--a)',R='var(--b)',L='var(--rule)',num=x=>x.toLocaleString('en-US',{maximumFractionDigits:1})
+const txt=(x,y,t,a='start',c='var(--ink)')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'" fill="'+c+'">'+t+'</text>'
+const line=(x,y,u,v,c=L,w=1)=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+w+'"/>'
+const dot=(x,y,r,c,h='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"><title>'+h+'</title></circle>'
+function show(h,s,story,caption,heads,rows){
+ $('story').textContent=story
+ $('plot').innerHTML='<svg role="img" aria-label="'+heading+'" viewBox="0 0 850 '+h+'">'+s+'</svg>'
+ $('caption').textContent=caption
+ $('numbers').innerHTML='<table><thead><tr>'+heads.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('story').animate([{opacity:.65},{opacity:1}],180)
+}
+function routes(){
+ const g=$('group').selectedIndex,rows=data.filter(r=>!$('metric').selectedIndex||r[3]==='Yes')
+ const side=k=>[...new Set(rows.map(r=>r[k]))].sort().map(name=>({name,n:rows.filter(r=>r[k]===name).length}))
+ let a=side(g),b=side(2),s='',table=[],unit=315/rows.length
+ for(let [list,x] of [[a,190],[b,555]]){
+ let y=32
+ for(let r of list){
+ r.y=y;let mid=y+r.n*unit/2
+ s+=line(x,y,x,y+r.n*unit,x===190?A:R,8)
+ let name=r.name==='Clinic appointment'?'Clinic':r.name.startsWith('Stepped down')?'Facility / transfer / still in':r.name.replace('ER or observation, then home','ER / observation → home')
+ s+=txt(x===190?176:570,mid+5,name+' · '+r.n,x===190?'end':'start')
+ y+=r.n*unit+30
+ }}
+ for(let l of a)for(let r of b){
+ let n=rows.filter(x=>x[g]===l.name&&x[2]===r.name).length
+ if(!n)continue
+ let w=n*unit,y=l.y+w/2,z=r.y+w/2
+ s+='<path d="M194 '+y+' C360 '+y+' 390 '+z+' 551 '+z+'" fill="none" stroke="'+(r.name.includes('Came back')?R:A)+'" stroke-width="'+($('routes').checked?w:1.5)+'" opacity=".46"><title>'+l.name+' → '+r.name+' · '+n+'</title></path>'
+ l.y+=w;r.y+=w;table.push([l.name,r.name,n])
+ }
+ show(510,s,num(rows.length)+' '+$('metric').value.toLowerCase()+' · '+table.length+' paths','Each person contributes once. Amber links end at a recorded ER return. '+($('routes').checked?'Width shows people.':'Thin links show connectivity only.'),[$('group').value,'30-day outcome','People'],table)
+}
+function world(){
+ let i=$('year').selectedIndex,name=$('country').value
+ let rows=data.filter(r=>r[2][i].every(v=>v>0)).map(([n,z,t])=>[n,z,...t[i]]).sort((a,b)=>b[4]-a[4])
+ let X=v=>65+730*Math.log(v/100)/Math.log(500000/100),Y=v=>445-v*4.5,s=''
+ for(let y of [20,40,60,80])s+=line(65,Y(y),810,Y(y))+txt(52,Y(y)+5,y,'end')
+ for(let x of [100,1000,10000,100000,500000])s+=txt(X(x),470,'$'+num(x),'middle')
+ s+=txt(65,24,'Life expectancy · years')+txt(420,506,'GDP per person · 2021 international $ · log scale','middle')
+ for(let [n,z,y,x,p] of rows)s+='<g opacity=".52">'+dot(X(x),Y(y),Math.sqrt(p/1e6)*.93,A,n+' · '+num(y)+' years · $'+num(x))+'</g>'
+ let history=data.find(r=>r[0]===name)[2],last=null
+ for(let j=$('trail').checked?0:i;j<=i;j++){
+ let [y,x,p]=history[j]
+ if(!x||!y||!p){last=null;continue}
+ let u=X(x),v=Y(y)
+ if(last)s+=line(...last,u,v,R,3)
+ s+=dot(u,v,j===i?7:3,R,1960+j*5+' · '+num(y)+' years')
+ last=[u,v]
+ }
+ let r=rows.find(r=>r[0]===name)
+ show(520,s,name+' · '+$('year').value+' · '+(r?num(r[2])+' years at $'+num(r[3]):'Missing observation'),rows.length+' complete observations. Teal area shows population. Amber marks the selected country. Gaps break the trail.',['Country','Region','Years','GDP/person','People'],rows.map(([n,z,...v])=>[n,z,...v.map(num)]))
+}
+function ledger(){
+ let g=$('group').selectedIndex,m=5+$('metric').selectedIndex,groups=new Map(),months=0,events=0
+ for(let r of data.filter(r=>r[3]===+$('year').value)){
+ let a=groups.get(r[g])||[r[g],0,0];a[1]+=r[4];a[2]+=r[m];groups.set(r[g],a);months+=r[4];events+=r[m]
+ }
+ let equal=B&&$('equal').checked,pool=events/months*1000
+ let rows=[...groups.values()].map(([n,t,e])=>{
+ let base=equal?1/groups.size:t/months
+ return [n,t,e,B?100*base:pool,B?100*e/events:1000*e/t,e-events*base]
+ }).sort((a,b)=>B?Math.abs(b[5])-Math.abs(a[5]):b[4]-a[4])
+ let max=Math.ceil(Math.max(...rows.flatMap(r=>r.slice(3,5)))/4)*4,X=v=>203+475*v/max,h=rows.length*51+75,s=''
+ for(let v=0;v<=max;v+=max/4)s+=line(X(v),43,X(v),h-15)+txt(X(v),31,num(v)+(B?'%':''),'middle')
+ if(!B&&$('pool').checked)s+=line(X(pool),43,X(pool),h-15,R,2)
+ let table=[]
+ rows.forEach(([n,t,e,b,v,d],i)=>{
+ let y=72+i*51
+ s+=txt(4,y+5,n)+line(202,y,680,y)
+ if(B){if($('link').checked)s+=line(X(b),y,X(v),y,A,4)
+ s+=dot(X(b),y,9,R,'Baseline '+num(b)+'%')}
+ s+=dot(X(v),y,6,A,num(v))+txt(837,y+5,B?(d>0?'+':'')+num(d)+' events':num(v),'end')
+ table.push([n,num(t),num(e),...(B?[num(b)+'%',num(v)+'%',num(d)]:[num(v)])])
+ })
+ let base=equal?'equal group allocation':'share of covered months'
+ show(h,s,num(events)+' '+$('metric').value.replace(/^ED visits$/,'ED visits').replace(/^Admissions/,'admissions').replace(/^Primary/,'primary')+' across '+num(months)+' member-months',B?'Amber shows '+base+'. Teal shows event share. Right column shows observed minus allocated events. Descriptive only, without risk adjustment.':'Teal shows events per 1,000 member-months. '+($('pool').checked?'Amber marks the pooled rate of '+num(pool)+'.':''),[$('group').value,'Months','Events',...(B?['Baseline','Event share','Difference']:['Rate'])],table)
+ if(B)$('intro').textContent='How far do event totals differ from an allocation based on '+base+'?'
+}
+let audio=false,ctx
+try{audio=localStorage.fieldAudio==='on'}catch{}
+function sound(){if(!audio)return
+ try{ctx??=new AudioContext();let o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=530;g.gain.value=.025;g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.085);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+.09)}catch{}}
+function audioText(){$('audioBtn').textContent=audio?'Sound on':'Sound off'}
+$('audioBtn').onclick=()=>{audio=!audio;try{localStorage.fieldAudio=audio?'on':'off'}catch{}audioText();sound()}
+$('theme').onclick=()=>{$('theme').textContent=document.body.classList.toggle('dark')?'Light':'Dark';sound()}
+$('layout').onclick=()=>{$('layout').textContent=document.body.classList.toggle('strip')?'Right inspector':'Inline shelves';sound()}
+const draw=J?routes:W?world:ledger
+$('rail').onchange=()=>{draw();sound()}
+audioText();draw()
+</script></html>

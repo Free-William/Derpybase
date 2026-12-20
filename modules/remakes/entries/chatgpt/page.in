@@ -1,0 +1,147 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field notes</title>
+<style>
+*{box-sizing:border-box}body{--bg:#f6f4ec;--ink:#172f38;--a:#006b64;--b:#ae401a;--rule:#b5c3bd;--paper:#fffef9;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui;margin:3vw auto;padding:0 4vw;max-width:1500px}
+body.dark{--bg:#102329;--ink:#f4f2df;--a:#68dec7;--b:#ffa87e;--rule:#65868a;--paper:#173038}
+header,nav,summary{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header{border-bottom:2px solid;padding-bottom:14px}strong,small{color:var(--a);letter-spacing:.1em;font-weight:750}h1{font:clamp(36px,5vw,76px)/1 Georgia;margin:28px 0 10px;letter-spacing:-.045em}
+button,select,summary{font:inherit;background:var(--paper);color:inherit;border:1px solid var(--rule);border-radius:6px;cursor:pointer;padding:8px 12px;transition:.14s}
+button:hover,summary:hover,select:hover{border-color:var(--a);box-shadow:0 2px var(--a)}button:active{transform:translateY(2px)}:focus-visible{outline:3px solid var(--b);outline-offset:3px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 265px;gap:24px;align-items:start}aside{border-top:3px solid var(--a);padding:14px 0}label{display:block;margin:12px 0;font-weight:600}select{width:100%;margin-top:5px}input{accent-color:var(--a);width:18px;height:18px;vertical-align:middle}
+section,details{min-width:0}figure{margin:0;background:var(--paper);border:1px solid var(--rule);padding:14px;border-radius:8px;overflow:auto}svg{display:block;width:100%;min-width:660px;font:15px system-ui;fill:var(--ink)}svg path:hover,svg circle:hover{opacity:1;stroke:var(--ink);stroke-width:3}
+#story{font:24px/1.3 Georgia;color:var(--a);margin:8px 0 18px}#caption,footer,aside p{font-size:14px}footer,details{margin-top:16px}a{color:var(--a)}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:8px;border-bottom:1px solid var(--rule)}td:first-child,th:first-child{text-align:left}.scroll{overflow:auto}
+.strip main{display:flex;flex-direction:column-reverse;gap:10px}.strip aside,.strip section{width:100%}.strip aside{display:flex;justify-content:flex-end;gap:14px;align-items:center;flex-wrap:wrap;padding:4px}.strip label{margin:0;max-width:210px}.strip aside small{display:none}
+@media(max-width:850px){main{display:flex;flex-direction:column-reverse}aside,section{width:100%}aside label{display:inline-block;margin:4px;max-width:200px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;transform:none!important}}
+</style>
+<header><strong id="brand"></strong><nav><button id="layout">Inline shelves</button><button id="theme">Dark</button><button id="audioBtn">Sound off</button></nav></header>
+<h1 id="title"></h1><p id="intro"></p>
+<main><section><figure><div id="story" role="status"></div><div id="plot"></div><div id="caption"></div></figure>
+<details><summary>Read the numbers +</summary><div class="scroll" id="numbers"></div></details>
+<details><summary>Field guide · sources and formulas +</summary><div id="guide"></div></details></section>
+<aside id="rail"><small>BUILD THE VIEW</small></aside></main><footer id="source"></footer>
+<script>
+const [piece,data,options]=@@, $=id=>document.getElementById(id), J=piece==='V01',W=piece==='V03',B=piece==='Best'
+const [heading,description]={
+ V01:['Through the doors','Follow synthetic patients from their first arrival to their recorded 30-day outcome.'],
+ V03:['The long climb','Income and life expectancy across countries and territories, 1960–2020.'],
+ V06:['Cedar Valley rounds','Compare how often members use care, allowing for different lengths of enrollment.'],
+ Best:['Two ledgers','If each covered month carried the same share of visits, where would the totals differ most?']
+}[piece]
+$('brand').textContent='FIELD NOTES   /   '+piece.toUpperCase()
+document.title=$('title').textContent=heading
+$('intro').textContent=description
+const src=J?'journeys-steps.csv':W?'Gapminder Fast Track · modules/library/world.html':'cv-pop-health.csv'
+$('source').innerHTML=W?'Based on free material from GAPMINDER.ORG · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Five-year extracts, complete observations only.':'Synthetic · Cedar Valley · '+src+' · <a href="../../../../../docs/33-how-we-make-synthetic-data.md">How the data was made</a>'
+const dimensions=['County','Product','Age band'],measures=['ED visits','Admissions','Primary care visits']
+const fields=J?[
+ ['way_in','Arrival route','category'],['acuity','Emergency Severity Index at entry','ESI level'],['outcome_30','Recorded disposition at 30 days','category'],['came_back','Recorded ER return flag','Yes / No'],['Patients','Count first steps, one per patient','people'],['Returners','Count first steps with came_back = Yes','people']
+]:W?[['Country / region','Gapminder geographic grouping','category'],['Year','Observation date','year'],['gdp_pcap','GDP per person at purchasing power parity','2021 international $'],['lex','Life expectancy at birth','years'],['pop','Population','people']]:
+[['county_label','County of membership','county'],['product_label','Coverage product','plan'],['age_band','Grouped member age','band'],['year','Coverage year','year'],['months','Summed enrollment time','member-months'],['ed_visits','Emergency department visits','visits'],['admits','Inpatient admissions','admissions'],['pcp_visits','Primary care contacts','visits'],...(B?[['Exposure share','Group months / all months','%'],['Event share','Group events / all events','%'],['Difference','Observed events − total events × baseline share','events']]:[['Rate','1,000 × sum of events / sum of enrolled months','events per 1,000 member-months']])]
+$('guide').innerHTML=fields.map(([k,m,u])=>'<p><b>'+k+'</b> · '+m+' ('+u+')<br>'+src+' · '+(J?'step 1 per patient · synthetic health':W?'country-year · public aggregate':'year × product × county × age band · synthetic health aggregate')+'</p>').join('')
+function shelf(id,label,items,n=0){
+ $('rail').insertAdjacentHTML('beforeend','<label>'+label+'<select id="'+id+'">'+items.map((v,i)=>'<option '+(i===n?'selected':'')+'>'+v+'</option>').join('')+'</select></label>')
+}
+if(J){shelf('group','Start with',['Arrival route','Acuity']);shelf('metric','Count',['Patients','Returners'])}
+else if(W){let names=data.map(r=>r[0]).sort();shelf('year','Year',Array.from({length:13},(_,i)=>1960+i*5),12);shelf('country','Trace country',names,names.indexOf('India'))}
+else{shelf('year','Coverage year',[2024,2025],1);shelf('group','Group by',dimensions);shelf('metric','Measure',measures)}
+// Make the field guide a second way to author the view.
+const bindings=J?[[0,1],[4,5]]:W?[[],[]]:[[0,1,2],[5,6,7]]
+for(let [j,ids] of bindings.entries())ids.forEach((index,i)=>{
+ let id=j?'metric':'group',select=$(id),button=document.createElement('button')
+ button.textContent='Use '+select.options[i].text
+ button.onclick=()=>{select.selectedIndex=i;select.dispatchEvent(new Event('change',{bubbles:true}));select.focus()}
+ $('guide').children[index].append(' ',button)
+})
+for(let o of options)$('rail').insertAdjacentHTML('beforeend','<label title="'+o.what_it_changes+'"><input type="checkbox" id="'+o.option_id+'" '+(o.default==='on'?'checked':'')+'> '+o.label+'</label>')
+const A='var(--a)',R='var(--b)',L='var(--rule)',num=x=>x.toLocaleString('en-US',{maximumFractionDigits:1})
+const txt=(x,y,t,a='start',c='var(--ink)')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'" fill="'+c+'">'+t+'</text>'
+const line=(x,y,u,v,c=L,w=1)=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+w+'"/>'
+const dot=(x,y,r,c,h='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"><title>'+h+'</title></circle>'
+function show(h,s,story,caption,heads,rows){
+ $('story').textContent=story
+ $('plot').innerHTML='<svg role="img" aria-label="'+heading+'" viewBox="0 0 850 '+h+'">'+s+'</svg>'
+ $('caption').textContent=caption
+ $('numbers').innerHTML='<table><thead><tr>'+heads.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('story').animate([{opacity:.65},{opacity:1}],180)
+}
+function routes(){
+ const g=$('group').selectedIndex,rows=data.filter(r=>!$('metric').selectedIndex||r[3]==='Yes')
+ const side=k=>[...new Set(rows.map(r=>r[k]))].sort().map(name=>({name,n:rows.filter(r=>r[k]===name).length}))
+ let a=side(g),b=side(2),s='',table=[],unit=315/rows.length
+ for(let [list,x] of [[a,190],[b,555]]){
+ let y=32
+ for(let r of list){
+ r.y=y;let mid=y+r.n*unit/2
+ s+=line(x,y,x,y+r.n*unit,x===190?A:R,8)
+ let name=r.name==='Clinic appointment'?'Clinic':r.name.startsWith('Stepped down')?'Facility / transfer / still in':r.name.replace('ER or observation, then home','ER / observation → home')
+ s+=txt(x===190?176:570,mid+5,name+' · '+r.n,x===190?'end':'start')
+ y+=r.n*unit+30
+ }}
+ for(let l of a)for(let r of b){
+ let n=rows.filter(x=>x[g]===l.name&&x[2]===r.name).length
+ if(!n)continue
+ let w=n*unit,y=l.y+w/2,z=r.y+w/2
+ s+='<path d="M194 '+y+' C360 '+y+' 390 '+z+' 551 '+z+'" fill="none" stroke="'+(r.name.includes('Came back')?R:A)+'" stroke-width="'+($('routes').checked?w:1.5)+'" opacity=".46"><title>'+l.name+' → '+r.name+' · '+n+'</title></path>'
+ l.y+=w;r.y+=w;table.push([l.name,r.name,n])
+ }
+ show(510,s,num(rows.length)+' '+$('metric').value.toLowerCase()+' · '+table.length+' paths','Each person contributes once. Amber links end at a recorded ER return. '+($('routes').checked?'Width shows people.':'Thin links show connectivity only.'),[$('group').value,'30-day outcome','People'],table)
+}
+function world(){
+ let i=$('year').selectedIndex,name=$('country').value
+ let rows=data.filter(r=>r[2][i].every(v=>v>0)).map(([n,z,t])=>[n,z,...t[i]]).sort((a,b)=>b[4]-a[4])
+ let X=v=>65+730*Math.log(v/100)/Math.log(500000/100),Y=v=>445-v*4.5,s=''
+ for(let y of [20,40,60,80])s+=line(65,Y(y),810,Y(y))+txt(52,Y(y)+5,y,'end')
+ for(let x of [100,1000,10000,100000,500000])s+=txt(X(x),470,'$'+num(x),'middle')
+ s+=txt(65,24,'Life expectancy · years')+txt(420,506,'GDP per person · 2021 international $ · log scale','middle')
+ for(let [n,z,y,x,p] of rows)s+='<g opacity=".52">'+dot(X(x),Y(y),Math.sqrt(p/1e6)*.93,A,n+' · '+num(y)+' years · $'+num(x))+'</g>'
+ let history=data.find(r=>r[0]===name)[2],last=null
+ for(let j=$('trail').checked?0:i;j<=i;j++){
+ let [y,x,p]=history[j]
+ if(!x||!y||!p){last=null;continue}
+ let u=X(x),v=Y(y)
+ if(last)s+=line(...last,u,v,R,3)
+ s+=dot(u,v,j===i?7:3,R,1960+j*5+' · '+num(y)+' years')
+ last=[u,v]
+ }
+ let r=rows.find(r=>r[0]===name)
+ show(520,s,name+' · '+$('year').value+' · '+(r?num(r[2])+' years at $'+num(r[3]):'Missing observation'),rows.length+' complete observations. Teal area shows population. Amber marks the selected country. Gaps break the trail.',['Country','Region','Years','GDP/person','People'],rows.map(([n,z,...v])=>[n,z,...v.map(num)]))
+}
+function ledger(){
+ let g=$('group').selectedIndex,m=5+$('metric').selectedIndex,groups=new Map(),months=0,events=0
+ for(let r of data.filter(r=>r[3]===+$('year').value)){
+ let a=groups.get(r[g])||[r[g],0,0];a[1]+=r[4];a[2]+=r[m];groups.set(r[g],a);months+=r[4];events+=r[m]
+ }
+ let equal=B&&$('equal').checked,pool=events/months*1000
+ let rows=[...groups.values()].map(([n,t,e])=>{
+ let base=equal?1/groups.size:t/months
+ return [n,t,e,B?100*base:pool,B?100*e/events:1000*e/t,e-events*base]
+ }).sort((a,b)=>B?Math.abs(b[5])-Math.abs(a[5]):b[4]-a[4])
+ let max=Math.ceil(Math.max(...rows.flatMap(r=>r.slice(3,5)))/4)*4,X=v=>203+475*v/max,h=rows.length*51+75,s=''
+ for(let v=0;v<=max;v+=max/4)s+=line(X(v),43,X(v),h-15)+txt(X(v),31,num(v)+(B?'%':''),'middle')
+ if(!B&&$('pool').checked)s+=line(X(pool),43,X(pool),h-15,R,2)
+ let table=[]
+ rows.forEach(([n,t,e,b,v,d],i)=>{
+ let y=72+i*51
+ s+=txt(4,y+5,n)+line(202,y,680,y)
+ if(B){if($('link').checked)s+=line(X(b),y,X(v),y,A,4)
+ s+=dot(X(b),y,9,R,'Baseline '+num(b)+'%')}
+ s+=dot(X(v),y,6,A,num(v))+txt(837,y+5,B?(d>0?'+':'')+num(d)+' events':num(v),'end')
+ table.push([n,num(t),num(e),...(B?[num(b)+'%',num(v)+'%',num(d)]:[num(v)])])
+ })
+ let base=equal?'equal group allocation':'share of covered months'
+ show(h,s,num(events)+' '+$('metric').value.replace(/^ED visits$/,'ED visits').replace(/^Admissions/,'admissions').replace(/^Primary/,'primary')+' across '+num(months)+' member-months',B?'Amber shows '+base+'. Teal shows event share. Right column shows observed minus allocated events. Descriptive only, without risk adjustment.':'Teal shows events per 1,000 member-months. '+($('pool').checked?'Amber marks the pooled rate of '+num(pool)+'.':''),[$('group').value,'Months','Events',...(B?['Baseline','Event share','Difference']:['Rate'])],table)
+ if(B)$('intro').textContent='How far do event totals differ from an allocation based on '+base+'?'
+}
+let audio=false,ctx
+try{audio=localStorage.fieldAudio==='on'}catch{}
+function sound(){if(!audio)return
+ try{ctx??=new AudioContext();let o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=530;g.gain.value=.025;g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.085);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+.09)}catch{}}
+function audioText(){$('audioBtn').textContent=audio?'Sound on':'Sound off'}
+$('audioBtn').onclick=()=>{audio=!audio;try{localStorage.fieldAudio=audio?'on':'off'}catch{}audioText();sound()}
+$('theme').onclick=()=>{$('theme').textContent=document.body.classList.toggle('dark')?'Light':'Dark';sound()}
+$('layout').onclick=()=>{$('layout').textContent=document.body.classList.toggle('strip')?'Right inspector':'Inline shelves';sound()}
+const draw=J?routes:W?world:ledger
+$('rail').onchange=()=>{draw();sound()}
+audioText();draw()
+</script></html>

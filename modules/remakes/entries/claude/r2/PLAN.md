@@ -68,3 +68,7 @@ Into the Breach (show the outcome before you commit).
 - Second piece is **V06 Measure Bench** (Cedar Valley rates in a funnel plot): same sockets, deck and fan, fed by
   fields-examples, measures-examples and notes-examples rows plus round 1's measures-cv.csv.
 - 07:16Z Will's addendum 2: one Meat, one Pasta and one origami/papercraft skin, done as GPU skins of Journey Studio (#skin=meat|pasta|paper).
+
+### Added 12-20 18:xx Z (filling the gallery blanks)
+- V03 World Bench: Gapminder bubbles with the same bench (deck, sockets, fan) on rows/fields-v03.csv and rows/cats-v03.csv. Size takes only rows that add up.
+- PB Cascade Bench: the diabetes care cascade, one GPU dot per synthetic person. Stages are rows/cascade-stages.csv with a `within` column, so a stage socket only takes a row nested in the stage before. Compare dims in rows/dims-pb.csv, busters in rows/busters-pb.csv (P50). Synthetic people are drawn in build_r2.py from the Cedar Valley layer's counts.

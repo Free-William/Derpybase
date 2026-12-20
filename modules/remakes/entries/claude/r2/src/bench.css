@@ -7,3 +7,21 @@
   font:600 11.5px ui-monospace,SFMono-Regular,Menlo,monospace;animation:popin .4s var(--spring)}
 .legbar button.leg{border:1px solid var(--line);cursor:pointer;font:inherit}.legbar .leg.on{background:var(--ink);color:var(--bg)}
 #lineage:not(:hover) .znote.more{display:none}
+#yearbar{position:absolute;right:12px;bottom:10px;left:min(560px,45%);z-index:8;display:flex;gap:10px;align-items:center;background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px 10px}
+#ybar{flex:1;height:44px;cursor:ew-resize}
+#yearbar ~ #lineage,#lineage{max-width:min(540px,calc(45% - 24px))}
+/* PB: the compare strip and the year segment */
+.seg{display:flex;gap:2px}.seg .tb{padding:4px 9px}.tb.on{background:var(--ink);color:var(--bg)}
+#cmpstrip{position:absolute;right:12px;bottom:10px;left:min(560px,46%);z-index:8;background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:7px 10px;font-size:11.5px;max-height:160px;overflow:auto}
+#cmpstrip .rh{font:600 10px Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:3px}
+#cmpstrip .rh .dim{text-transform:none;letter-spacing:0;font-weight:400}
+#cmpstrip .cr{display:grid;grid-template-columns:10px minmax(60px,1fr) 150px 34px 48px minmax(120px,1.3fr);gap:6px;align-items:center;padding:1px 4px;border-radius:6px;cursor:pointer;transition:opacity .2s,background .2s}
+#cmpstrip .cr:hover,#cmpstrip .cr.on{background:color-mix(in srgb,var(--ink) 8%,transparent)}#cmpstrip .cr.dim{opacity:.4}
+#cmpstrip .sw{width:9px;height:9px;border-radius:50%}#cmpstrip .gl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cmpstrip .v{font-weight:700;text-align:right}#cmpstrip .n{color:var(--ink3);font-variant-numeric:tabular-nums}
+#cmpstrip .rd{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cmpstrip .rd.low,#cmpstrip .rd.high{font-weight:700;color:var(--ink)}
+#cmpstrip .b99{fill:color-mix(in srgb,var(--ink) 7%,transparent)}#cmpstrip .b95{fill:color-mix(in srgb,var(--ink) 13%,transparent)}#cmpstrip .pl{stroke:var(--ink2);stroke-width:1.5}
+#cmpstrip .pt{stroke:var(--ink2);stroke-width:1;transition:cx .5s cubic-bezier(.2,.8,.2,1)}
+#cmpstrip ~ #lineage{max-width:min(540px,calc(46% - 24px))}
+#subtitle a{color:inherit}
+#lineage a{color:inherit}

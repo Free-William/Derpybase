@@ -19,3 +19,16 @@ r2-v06-hop,v06,What if (hypothetical outcomes),groups redrawn from their own unc
 r2-v01-meat,meat,Skin: Meat,GPU marbled dots with a wet highlight; sausage-link flows; butcher-board surface,0,R07,K key or #skin=meat
 r2-v01-pasta,pasta,Skin: Pasta,ravioli dots (the data colour is the filling); spaghetti flows; gingham tablecloth,0,R07,K key or #skin=pasta
 r2-v01-paper,paper,Skin: Papercraft,origami pyramid dots with lit facets and hard shadows; folded paper flows; paper strips with dog-ears,0,R07,K key or #skin=paper
+r2-v03-deck,v03,Look A: layer deck + drag to sockets,field rows as cards on the right; drag onto X / Y / Size / Colour with live preview,1,R01,L key or the Look button
+r2-v03-fan,v03,Look B: socket fan,click a socket; only fields it accepts fan out; hover previews,0,R02,L key or #look=b
+r2-v03-size-refuse,v03,Size refuses per-person measures,"the field row's 'additive' column decides; the reason shows while you drag",1,R10,always on
+r2-v03-trails,v03,Trails for every country,thin GPU trails for all lit countries; click a country to pin its own trail,0,R10,W key or the Trails button
+r2-v03-play,v03,Play bar with a year scrubber,"plays 1800 to 2024, faster before 1950; drag to scrub",1,R10,Space or the play button
+r2-pb-deck,pb,Look A: cascade deck + drag to stage sockets,stage rows as cards; Stage 1 to 5 sockets and Compare,1,R01,L key or the Look button
+r2-pb-fan,pb,Look B: socket fan,click a stage socket; only rows nested in the stage before fan out,0,R02,L key or #look=b
+r2-pb-nest,pb,Stages must nest,"a stage socket refuses a row whose 'within' isn't the stage before, and says what it is counted within",1,R12,always on
+r2-pb-isotype,pb,One dot per person,"GPU dots in piles, poured from the stage before; drop-outs fall to a tray as hollow dots",1,R11,always on
+r2-pb-band,pb,Flow bands between piles,soft Sankey-like band with a pulsing spine,1,R13,always on
+r2-pb-funnel,pb,Key step by group with chance bands,"95% and 99.8% bands around the plan rate; click a group to pour only its people, click a pile to change the step",1,R05,click a row or a pile
+r2-pb-hop,pb,What if: chance draws,every group redrawn at the plan rate each 0.8 s to show what chance alone does,0,R06,H key or What if
+r2-pb-thread,pb,Person thread,hover a dot: a line joins that person across every pile; the card says where they stopped,1,R09,hover

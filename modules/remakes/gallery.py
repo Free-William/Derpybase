@@ -61,6 +61,9 @@ def collect():
                     i = ideas.get(o['idea_id'], {})
                     po.append({'id': o['option_id'], 'solo': solo(o), 'label': o['label'], 'what': o['what_it_changes'], 'default': o['default'],
                                'credit': i.get('credit', ''), 'source': i.get('source_url', ''), 'source_title': i.get('source_title', '')})
+            # wild themes were only asked of round 2 (Will 07:16Z), so round 1 columns don't owe them
+            if key in ('meat', 'pasta', 'origami') and '/r2' not in name:
+                continue
             pieces[key] = {'folder': folder and 'entries/%s/%s/index.html' % (name, folder), 'options': po}
         out.append({'family': name, 'who': fam['who_builds'], 'sealed': name in seals, 'pieces': pieces})
     return out

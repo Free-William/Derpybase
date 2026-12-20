@@ -1,0 +1,6 @@
+id,label,field,order,colours
+product,Product,product_label,Commercial|Medicaid|Medicare Advantage,#257de0|#f47230|#00b894
+rural,Rural or urban,rural,Urban|Rural,#257de0|#f47230
+deprivation,Deprivation (1 least to 5 most),deprivation,1|2|3|4|5,#b6d5f8|#84b9f3|#519ced|#2370cd|#0f4a96
+age,Age band,age_band,0-4|5-17|18-34|35-49|50-64|65-74|75-84|85+,#d9d9de|#b9b9c0|#cce3fd|#9dc8f7|#6aabf1|#338ced|#1b64be|#0e3d7e
+county,County,county_label,Ash County|Cedar County|Juniper County|Pine Hollow County|Riverbend County|Sage Flats County|Willow County,#257de0|#f47230|#00b894|#f2a600|#ee7fac|#008a17|#6a4ce2

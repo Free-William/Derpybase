@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World Bench · Gapminder from the layer rows</title>
+<style>/*CSS*/</style>
+</head>
+<body data-look="a" data-theme="light">
+<div id="app">
+  <header id="top">
+    <div class="brand">
+      <div class="t1">Health and wealth <span class="dim">·</span> <b>World Bench</b></div>
+      <div class="t2" id="subtitle"></div>
+    </div>
+    <div id="kpis" role="group" aria-label="Key numbers"></div>
+    <div id="tools">
+      <button class="tb" id="b-look" title="Switch look (L)"><span class="ic">◧</span><span class="lbl">Look A</span></button>
+      <button class="tb" id="b-trails" title="Trails for every country (W)"><span class="ic">〰</span><span class="lbl">Trails</span></button>
+      <button class="tb ic-only" id="b-table" title="Table view (T)">▦</button>
+      <button class="tb ic-only" id="b-theme" title="Light or dark (D)">◑</button>
+      <button class="tb ic-only" id="b-sound" title="Sound (M), off by default">♪</button>
+    </div>
+  </header>
+  <main id="stage">
+    <div id="mapwrap">
+      <canvas id="gl"></canvas>
+      <canvas id="ov"></canvas>
+      <div id="sockets" role="toolbar" aria-label="Encodings: drop a field or measure on a socket"></div>
+      <div id="fan" hidden></div>
+      <div id="lineage" aria-live="polite"></div><div id="yearbar"><button id="b-play" class="round" title="Play or pause (Space)">▶</button><canvas id="ybar"></canvas></div>
+      <div id="tip" role="tooltip" hidden></div>
+      <div id="tableview" hidden></div>
+    </div>
+    <aside id="deck" aria-label="The Gapminder layer">
+      <div class="deckhead">
+        <div class="dh1"><span class="glyph">☰</span> Gapminder layer <span class="count" id="rowcount"></span></div>
+        <div class="dh2">entries/claude/r2/rows/fields-v03.csv</div>
+        <input id="deckfind" type="search" placeholder="Filter fields and measures…" aria-label="Filter">
+      </div>
+      <div id="cards"></div>
+      <button id="deckpin" title="Fold the deck ( [ )">⟩</button>
+    </aside>
+  </main>
+</div>
+<svg id="cables" aria-hidden="true"></svg>
+<div id="ghost" hidden></div>
+<div id="dropwhy" hidden></div>
+<script>/*ROWS*/</script>
+<script>/*JS*/</script>
+</body>
+</html>

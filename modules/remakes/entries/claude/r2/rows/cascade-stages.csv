@@ -1,0 +1,9 @@
+id,label,short,kind,within,rate,mods,source,meaning
+dm_all,People with diabetes,With diabetes,count,,,,"Cedar Valley layer has_diabetes (diagnosed) plus synthetic undiagnosed people: 0.30 per diagnosed person, the 23% undiagnosed share in CDC's National Diabetes Statistics Report",Everyone in the plan who has diabetes, known or not
+dx,Diagnosed (on file),Diagnosed,count,dm_all,,,Cedar Valley layer has_diabetes: one synthetic person per member-year with diabetes on file,People whose diabetes is in the plan's records
+seen,Saw primary care this year,Seen,count,dx,0.86,product=Medicaid:-0.09;rural=1:-0.07;deprivation=5:-0.08,"Invented rate, shaped like published US cascades (not their numbers)",Diagnosed people with at least one primary care or telehealth visit in the year
+a1c,HbA1c tested,Tested,count,seen,0.90,product=Medicaid:-0.05;deprivation=5:-0.05,"Invented rate, shaped like published US cascades",Seen people with at least one HbA1c test in the year
+ctrl,HbA1c under 8%,Under 8%,count,a1c,0.66,product=Medicaid:-0.10;age_band=65-74:+0.05;age_band=75-84:+0.06;deprivation=5:-0.07,"Invented rate, shaped like published US cascades",Tested people whose last HbA1c of the year was under 8%
+eye,Eye exam,Eye exam,count,seen,0.58,rural=1:-0.12;product=Medicare Advantage:+0.06,"Invented rate, shaped like published US cascades",Seen people with a retinal eye exam in the year
+statin,On a statin,Statin,count,seen,0.68,age_band=18-34:-0.30;product=Medicaid:-0.06,"Invented rate, shaped like published US cascades",Seen people with a statin fill in the year
+ctrl_rate,HbA1c control rate,Control rate,rate,a1c,,,"Computed: Under 8% / Tested","A rate, not a count of people: the cascade's stages nest counts"

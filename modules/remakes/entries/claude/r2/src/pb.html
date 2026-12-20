@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Care Cascade Bench · personal best</title>
+<style>/*CSS*/</style>
+</head>
+<body data-look="a" data-theme="light">
+<div id="app">
+  <header id="top">
+    <div class="brand">
+      <div class="t1">Diabetes care <span class="dim">·</span> <b>Cascade Bench</b></div>
+      <div class="t2" id="subtitle"></div>
+    </div>
+    <div id="kpis" role="group" aria-label="Key numbers"></div>
+    <div id="tools">
+      <button class="tb" id="b-look" title="Switch look (L)"><span class="ic">◧</span><span class="lbl">Look A</span></button>
+      <span class="seg" id="years" role="group" aria-label="Year"></span><button class="tb" id="b-pour" title="Pour again (P)"><span class="ic">⤵</span><span class="lbl">Pour</span></button><button class="tb" id="b-hop" title="What if: redraw with chance alone (H)"><span class="ic">⚄</span><span class="lbl">What if</span></button>
+      <button class="tb ic-only" id="b-table" title="Table view (T)">▦</button>
+      <button class="tb ic-only" id="b-theme" title="Light or dark (D)">◑</button>
+      <button class="tb ic-only" id="b-sound" title="Sound (M), off by default">♪</button>
+    </div>
+  </header>
+  <main id="stage">
+    <div id="mapwrap">
+      <canvas id="gl"></canvas>
+      <canvas id="ov"></canvas>
+      <div id="sockets" role="toolbar" aria-label="Encodings: drop a field or measure on a socket"></div>
+      <div id="fan" hidden></div>
+      <div id="lineage" aria-live="polite"></div><div id="cmpstrip" aria-label="Groups compared"></div>
+      <div id="tip" role="tooltip" hidden></div>
+      <div id="tableview" hidden></div>
+    </div>
+    <aside id="deck" aria-label="The Cascade layer">
+      <div class="deckhead">
+        <div class="dh1"><span class="glyph">☰</span> Cascade layer <span class="count" id="rowcount"></span></div>
+        <div class="dh2">rows/cascade-stages.csv · dims-pb.csv</div>
+        <input id="deckfind" type="search" placeholder="Filter stages and dims…" aria-label="Filter">
+      </div>
+      <div id="cards"></div>
+      <button id="deckpin" title="Fold the deck ( [ )">⟩</button>
+    </aside>
+  </main>
+</div>
+<svg id="cables" aria-hidden="true"></svg>
+<div id="ghost" hidden></div>
+<div id="dropwhy" hidden></div>
+<script>/*ROWS*/</script>
+<script>/*JS*/</script>
+</body>
+</html>

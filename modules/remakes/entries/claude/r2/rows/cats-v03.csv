@@ -1,0 +1,9 @@
+field,value,label,color,color_dark,order,note
+region,asia,Asia,#257de0,#338ced,1,validated categorical slot 1
+region,africa,Africa,#f47230,#e76624,2,validated categorical slot 2
+region,americas,Americas,#00b894,#00a888,3,validated categorical slot 3
+region,europe,Europe,#8a8a93,#9c9c9c,4,neutral grey: a 4th hue fails the all-pairs scatter check
+income,low_income,Low income,#b6d5f8,#1757ac,1,sequential blue: order matters
+income,lower_middle_income,Lower middle income,#6aabf1,#2370cd,2,sequential blue
+income,upper_middle_income,Upper middle income,#2370cd,#6aabf1,3,sequential blue
+income,high_income,High income,#0e3d7e,#b6d5f8,4,sequential blue

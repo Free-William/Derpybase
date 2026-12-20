@@ -46,11 +46,11 @@ function save(){ try { localStorage.setItem(KEY, JSON.stringify([...fav])); } ca
   const l = document.getElementById('list'); l.textContent = fav.size ? [...fav.values()].map(v => v.label + ' (' + v.family + ')').join(' · ') : 'Star an option to keep it.'; }
 const main = document.getElementById('main'), nav = document.getElementById('nav');
 G.pieces.forEach(p => {
-  const any = G.families.some(f => f.pieces[p.key].folder || f.pieces[p.key].options.length);
+  const any = G.families.some(f => f.pieces[p.key] && (f.pieces[p.key].folder || f.pieces[p.key].options.length));
   if (!any && p.key === 'wild') return;
   nav.append(el('a', {href: '#' + p.key}, p.name));
   const row = el('div', {class: 'row'});
-  G.families.forEach(f => { const piece = f.pieces[p.key];
+  G.families.forEach(f => { const piece = f.pieces[p.key]; if (!piece) return;
     const frame = el('div', {class: 'frame'});
     if (piece.folder) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !frame.querySelector('iframe')) { frame.append(el('iframe', {src: piece.folder, title: p.name + ' by ' + f.family, loading: 'lazy'})); io.disconnect(); } })); io.observe(frame); }
     else frame.append(el('div', {class: 'empty'}, f.sealed ? 'Sealed and building. Not shipped yet.' : 'Not started yet: waiting on this family\'s seal.'));

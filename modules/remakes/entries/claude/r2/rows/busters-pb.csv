@@ -1,0 +1,7 @@
+id,scenario,expect
+PB-B1,A group with nobody at the stage before (age 0-4 has no one with diabetes),Shown as held with no rate and never flagged
+PB-B2,A tiny group where every tested person is under 8%,100% but within the wide limits: not called better
+PB-B3,Undiagnosed people,Appear in the first stage only and never in a later one
+PB-B4,Eye exam dropped after Under 8%,Refused: eye exams are counted within Seen; the reason names the row
+PB-B5,A rate row dropped on a stage,Refused: a rate is not a count of people
+PB-B6,Every stage count,Never larger than the stage it sits within (checked at build for every group and year)

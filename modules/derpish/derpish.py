@@ -280,6 +280,8 @@ def your_way(intent, x):
 
 
 def _field(x, name):
+    if isinstance(x, Held):  # B35 parcel: a held row passes through with its own reason and kind, as other words do
+        return x
     if name not in x:
         raise KeyError("no %r in this row" % name)
     return x[name]

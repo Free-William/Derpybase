@@ -1,0 +1,8 @@
+layer,label,key,default,gpu,fallback,about
+flows,Talk and work in motion,F,1,particles,dashes,"Lights travel the paths as messages and work move; brighter = more today"
+rings,Usage rings,U,1,glow,arcs,"A ring around each AI fills with its window use; hollow when the reading is stale"
+tickets,Work tickets,T,1,,,"Each open item sits beside its owner as a ticket stub"
+rides,Brain Carnival rides,R,1,glow,plain,"The outer ring of rides; unopened ones are empty lots with a sign"
+beats,Behind-the-scenes beats,B,0,ripple,blink,"A ripple from the Green each time a rule, fork or dead-end lands"
+homes,Homes and residents,H,1,,,"The seven homes with their residents as small dots"
+xray,X-ray: rows behind everything,X,0,,,"Every object names its row and file"

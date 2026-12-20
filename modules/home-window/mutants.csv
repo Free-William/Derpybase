@@ -1,0 +1,14 @@
+file,old,new,why
+build.py,if len(first) > 3:,if len(first) > 9:,day one could open every tab at once
+build.py,                if r < 4.5:,                if r < 1.5:,unreadable text would pass
+build.py,        if p not in rode:,        if p not in rode and False:,a Brain Carnival part could have no place in the window
+build.py,['tier'] != 'sure':,['tier'] == 'nope':,the little door could send without asking
+build.py,"            if r.get('synthetic') != '1':","            if r.get('synthetic') == 'x':",invented rows could pass as real
+window.js,    if (!awake(a)) return { ok: false,    if (false) return { ok: false,work could be handed to an asleep AI
+window.js,    if (lastStage != null && i > lastStage && S.preview == null) {,    if (false) {,the grounds could grow without saying so
+window.js,"const still = reduced(), calm","const still = false, calm",the lights would keep moving under reduced motion
+window.js,"const pct = Math.min(100, +u.window_pct), stale = (NOW() - Date.parse(u.read_at)) > 864e5, C = 2","const pct = +u.window_pct, stale = (NOW() - Date.parse(u.read_at)) > 864e5, C = 2",a meter over 100% would draw past its circle
+window.js,      w.status = 'open'; w.owner = ''; n++;,      n++;,an asleep owner's work would stay stuck (P31)
+window.js,      if (v.does.startsWith('move:')) { const g = o && gate(o,      if (false) { const g = o && gate(o,gated moves would look allowed on the menu
+window.js,if (!gl) { ctx = cv.getContext('2d'); mode = ctx ? 'canvas' : 'none'; },if (!gl) { mode = 'none'; },a machine without WebGL2 would get no lights
+window.js,const isOpen = (id, opensAt) => SIDX[opensAt] <= stageIdx() || PS().early.has(id);,const isOpen = (id, opensAt) => true;,the grounds would start full instead of growing

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Derpy Home: the team window</title>
+<link rel="icon" href="../../installer/home/derpy.svg">
+<link rel="stylesheet" href="window.css">
+<script src="../../semantic-layer/ux/feel/library/fx_rows.js"></script>
+<script src="../../semantic-layer/ux/feel/library/fx.js"></script>
+<script src="window_rows.js"></script>
+</head>
+<body data-look="midway">
+<a class="skip" href="#rail">Skip to the side panel</a>
+<div id="top" role="toolbar" aria-label="Derpy Home">
+  <span class="brand" title="Derpy Home: a window into your team of AIs">🐯 <b>Derpy Home</b></span>
+  <label class="sel" title="Whose grounds to show (both invented)">
+    <span class="vh">Grounds</span><select id="profile" data-fx="chip"></select></label>
+  <span class="seg" role="radiogroup" aria-label="Look" id="looks"></span>
+  <button id="sound" class="ib" data-fx="button" aria-pressed="false" title="Sound (remembered)">🔇</button>
+  <button id="calm" class="ib" data-fx="button" aria-pressed="false" title="Calm: fewer lights and less motion">🌙</button>
+  <button id="xraybtn" class="ib" data-fx="button" aria-pressed="false" title="X-ray: show the rows behind everything (X)">🩻</button>
+  <button id="helpbtn" class="ib" data-fx="button" title="Keys and help (?)">?</button>
+</div>
+<div id="ribbon" aria-live="polite"></div>
+<main id="stage" aria-label="Your grounds">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <svg id="map" role="group" aria-label="Map of your AIs, homes and rides"></svg>
+  <div id="layers" role="group" aria-label="Layers on the map"></div>
+  <div id="growchip" data-fx="chip" tabindex="0" role="button"></div>
+</main>
+<aside id="rail" aria-label="Side panel">
+  <nav id="tabs" role="tablist" aria-orientation="vertical"></nav>
+  <section id="panel" role="tabpanel" data-fx="panel" tabindex="-1"></section>
+</aside>
+<div id="tip" role="tooltip" hidden></div>
+<div id="menu" role="menu" hidden></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="help" role="dialog" aria-modal="true" aria-labelledby="helph" hidden>
+  <div class="card">
+    <h2 id="helph">Derpy Home</h2>
+    <p>Your AIs, homes and the Brain Carnival's rides on one map, with a slim panel on the right. Nothing here is real yet: both grounds are invented to show the shape, and every invented thing links to <a id="synthlink" href="#">how we make synthetic data</a>.</p>
+    <ul class="keys" id="keys"></ul>
+    <button class="btn" data-fx="button" id="helpclose">Close</button>
+  </div>
+</div>
+<script src="window.js"></script>
+</body>
+</html>

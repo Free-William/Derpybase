@@ -1,0 +1,3 @@
+look,name,fx_look,stage,rail,menu,corners,motion,bg,surface,ink,mute,line,accent,glow,about
+midway,Midway at dusk,arcade,grounds,tickets,ring,round,lively,#0f0b1e,#1a1433,#f4efff,#b9b0d8,#3a2f66,#ffcf5a,1,"A carnival map at dusk: your AIs are tents and carts around the Green, talk and work travel as glowing lights along the paths, and the rail is a stack of ticket stubs. Right-click opens a ring of actions."
+ledger,Ledger by daylight,desk,lanes,accordion,list,square,calm,#f7f5ef,#ffffff,#1d2430,#4f5868,#d6d1c4,#1f6feb,0,"A quiet daybook: one lane per AI down the page, today's talk, work and usage drawn along a time ruler, and the rail is an accordion of plain sections. Right-click opens a plain list of the same actions."

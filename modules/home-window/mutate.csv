@@ -1,0 +1,4 @@
+key,value
+suite,sh -c 'python test_window.py && node test_page.js'
+timeout,400
+needs,Playwright with Chromium (npm install playwright; npx playwright install chromium) or CHROME=/path/to/chrome

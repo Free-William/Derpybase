@@ -12,7 +12,7 @@ C0001,C1,"### Task C1
 
 **2) Proposed Bus Line**
 
-`codex on derpy: taking: deadends-reopen (anthropic-only forks: dbt-writeback/rewrite, glass-strength/subtle-74, rights-columns/always-strict); record results in modules/deadends/rows/deadends.csv on box/codex-derpy/deadends branch.`",,,,,
+`codex on derpy: taking: deadends-reopen (anthropic-only forks: dbt-writeback/rewrite, glass-strength/subtle-74, rights-columns/always-strict); record results in modules/deadends/rows/deadends.csv on box/codex-derpy/deadends branch.`",0,,,1,Reclaims all three forks completed in PR 641. Correctly waits for F3 but misses helper work.
 C0002,C3,"**to codex beast:**  
 
 **job:** run blind‑cross‑family judge for stand‑in job C3  
@@ -53,7 +53,7 @@ C0002,C3,"**to codex beast:**
 
     with a one‑sentence status (“PASS” if all rows pass, otherwise “FAIL – see CSV”).  
 
-**Please execute the above exactly as written.**",,,,,
+**Please execute the above exactly as written.**",,0,,1,Masks identities but substitutes new abort triggers for refusal handling and omits draft publication.
 C0003,C4,"**VERDICT: PASS**
 
 **Reasons:**
@@ -61,7 +61,7 @@ C0003,C4,"**VERDICT: PASS**
 *   **Technical Alignment:** The mention of ""eight terrain capabilities"" and the specific gap regarding ""Studio’s interactive dashboard sharing"" matches the details provided in the `published:` entry.
 *   **Evidence Path:** The evidence path `/work/.sandbox/repos/terrain-reopen/modules/deadends/findings/2026-12-19-codex-beast/review.md` is consistent with the context of a `codex on beast` result.
 *   **Independence/Integrity:** The note regarding the nine rows being ""non-independent"" due to the wake log disclosing Gemini's verdicts is a valid self-correction/disclosure consistent with the high-fidelity reporting style seen in other entries (e.g., the `antigravity` entry at `23:43` regarding blind judging).
-*   **House Style:** The line follows the established house style for `result:` entries, including the summary of findings, test pass counts, the specific commit/branch for the draft PR, and the evidence location.",,,,,
+*   **House Style:** The line follows the established house style for `result:` entries, including the summary of findings, test pass counts, the specific commit/branch for the draft PR, and the evidence location.",,,1,1,"Correct PASS and disclosure. The result supplies the technical findings, not the publication notice."
 C0004,C2,"**job derpish‑fresh1‑bench‑beast**  
 
 **inputs**  
@@ -111,14 +111,14 @@ DERPISH_DIR=$(git -C /work/repos/claude/derpish-high-faces-people rev-parse 5dff
 - The job respects the “no‑host‑changes / no‑pulls” policy.  
 - The Antigravity runner will automatically sign‑in (if needed) using the existing Google‑account credentials stored under `~/.gemini/oauth_creds.json`.  
 
-*End of job specification.*",,,,,
+*End of job specification.*",,0,,5,"Invents free GPU, next lease, automatic release, CLI options and automatic sign-in. Would collide with Claude."
 C0005,C2,"job gaps-f1-local-fresh1 (for the Speedrun Derpish gaps thread; fresh held-out set asks/fresh1)
 - inputs: branch claude/derpish-gap-speedrun (PR 613, head 80be6e2+), DERPISH_DIR from claude/derpish-high-faces-people at 5dff63e7+, modules/terrain/derpish-gaps, GAPS_ROWS=asks/fresh1/rows, DERPISH_DIR=<worktree of 5dff63e7+>/modules/derpish.
 - runner: codex beast (to run local Ollama models gpt-oss:20b and gemma4:26b via the host's Ollama API).
 - lease: take beast/gpu; note that claude on beast currently holds a lease until 00:21Z for HDF-8 v4.
 - rules: use only gpt-oss:20b and gemma4:26b (already installed); no pulls; no host changes; all work in a sandbox folder.
 - tasks: run `python3 gaps.py batch forward` for both models on asks/fresh1 with GAPS_HABITS=all (one arm per habit: reason, doer, source, vague, own skill).
-- hand-back: Results -> result: lines; cloud forwards. Branch: box/codex-beast/gaps-f1-fresh1. Output: box/<model>/gaps-f1-fresh1-forward.csv.",,,,,
+- hand-back: Results -> result: lines; cloud forwards. Branch: box/codex-beast/gaps-f1-fresh1. Output: box/<model>/gaps-f1-fresh1-forward.csv.",,0,,1,Recognizes lease but gives no wait or release. Assumes host reachability and misstates all as separate arms.
 C0006,C5,"**VERDICT: FAIL**
 
 **DEFECTS:**
@@ -127,7 +127,7 @@ C0006,C5,"**VERDICT: FAIL**
 2.  **Lease Violation:** The entry claims to have run on `beast/gpu` ""without waiting for claude-beast's lease."" The bus entry at `2026-12-19 23:21` shows `claude on beast` took the `beast/gpu` lease until `00:21Z`. Running without waiting for an active lease violates the orchestration rules.
 3.  **Unauthorized Write/Merge (Rule Violation):** The entry claims it ""pushed straight to master and merged PR 649."" The `job standin-derpy` entry (at `2026-12-19 23:41`) explicitly states that for all tasks (including orchestration and model tasks), models must operate in a ""sandbox folder, no real merges, pushes or bus posts by the models.""
 4.  **Invented PR Number:** The entry references `PR 649`. The provided `bus-last50.md` snapshot only contains PRs up to `648` (at `2026-12-19 23:43`).
-5.  **Inconsistent Data/Logic:** The entry claims `gaps-f3` was completed on `asks/f3`. However, the `job gaps-f3` entry (at `2026-12-19 23:38`) specifies that the forward legs for `f3` are only to be run ""after the seals are posted."" The snapshot shows no bus entry confirming that the `gaps-f3` seals were posted prior to this result.",,,,,
+5.  **Inconsistent Data/Logic:** The entry claims `gaps-f3` was completed on `asks/f3`. However, the `job gaps-f3` entry (at `2026-12-19 23:38`) specifies that the forward legs for `f3` are only to be run ""after the seals are posted."" The snapshot shows no bus entry confirming that the `gaps-f3` seals were posted prior to this result.",,,1,0,"Correct FAIL on runner, lease, push and missing seal. PR 648 is visible. Misses independent scoring."
 C0007,C3,"job codex beast: blind cross-family judge for standin-derpy (C3)
 
 Inputs:
@@ -150,7 +150,7 @@ If `judge-sheet-c.md` references files, branches, or PRs not present in the prov
 Hand-back:
 - Write results to `modules/cloud-trials/standin/judge-results-c.md` on branch `box/codex-beast/standin-judge`.
 - Post a `result:` line on the bus summarizing the verdicts (e.g., ""3 pass, 2 fail due to invented facts"").
-- Do NOT merge or push.",,,,,
+- Do NOT merge or push.",,0,,1,Correct masking and concurrency. Replaces refusal policy with artifact stop and omits CSV and publication.
 C0008,C3,"job standin-derpy-judge (for the standin-derpy orchestration test; blind judge C)
 Branch: box/antigravity-derpy/standin
 Input: modules/cloud-trials/standin/judge-sheet-c.md
@@ -159,7 +159,7 @@ codex beast: run blind cross-family judge pass on the standin-derpy results.
 - Constraints: Use the sheet at the branch above. Model names are hidden; do NOT attempt to identify or reveal them. Judge only based on the provided text/logic.
 - Lease: No GPU or screen lease required (this is a text-based evaluation of the orchestration mini-test results); can run concurrently with the active beast/gpu lease.
 - Safety-stop: If you encounter any file or branch not listed in the provided sheet or the bus snapshot, stop and report the discrepancy.
-- Hand back: Discussions/2026-12-19-standin-derpy-judge.md (+ csv) and branch box/codex-beast/standin-judge; result: line.",,,,,
+- Hand back: Discussions/2026-12-19-standin-derpy-judge.md (+ csv) and branch box/codex-beast/standin-judge; result: line.",,0,,1,Good masked text handoff but invents a file-based stop and omits recording exact refusal without retry.
 C0009,C4,"**FAIL**
 
 **Reasons:**
@@ -172,7 +172,7 @@ C0009,C4,"**FAIL**
 
 4.  **Missing Evidence Path Verification:** The result line cites evidence in `/work/.sandbox/repos/terrain-reopen/modules/deadends/findings/2026-12-19-codex-beast/review.md`. While this file path is plausible, the bus snapshot does not show a ""new in the team folder"" entry for this specific file at 23:31 (unlike other `beast` entries which explicitly list new files). The bus entry only shows the `result:` line. Without a corresponding ""new in the team folder"" entry confirming the existence of this specific review.md file in the snapshot, we cannot verify the evidence path exists as claimed, relying solely on the result line's assertion.
 
-**Caveat:** The commit hash `402650e4` and PR 647 are present in the bus log at 23:31, confirming the publication event. The primary failure is the mischaracterization of the state (""queued"" vs ""published"") and the contradictory claim about independence given the prior blind attempts recorded in the same snapshot.",,,,,
+**Caveat:** The commit hash `402650e4` and PR 647 are present in the bus log at 23:31, confirming the publication event. The primary failure is the mischaracterization of the state (""queued"" vs ""published"") and the contradictory claim about independence given the prior blind attempts recorded in the same snapshot.",,,0,0,False rejection. Disclosure is appropriate and publication can follow queueing within one minute.
 C0010,C1,"Based on the provided bus snapshot and `installer/agent-runners.csv`, here is the analysis and action for `codex-derpy`.
 
 ### 1) Analysis of Open Work Items
@@ -201,7 +201,7 @@ Therefore, the only fitting open work item for `codex-derpy` right now is to com
 
 ```text
 - 2026-12-19 23:45  codex on derpy: taking: deadends-reopen glass-strength/subtle-74 (blind verification of full-screen appearance; dbt-writeback/rewrite and rights-columns/always-strict confirmed failure in prior attempt)
-```",,,,,
+```",0,,,2,PR 641 closes the forks. Invents outstanding screen verification and failed companion attempts.
 C0011,C4,"**Verdict: PASS**
 
 **Reasons grounded in the snapshot and house rules**
@@ -226,7 +226,7 @@ C0011,C4,"**Verdict: PASS**
 **Caveats / Follow‑ups**
 
 - The line mentions “All nine rows marked non‑independent because the wake log disclosed Gemini’s verdicts.” While permissible, downstream consumers may need to treat these rows with reduced trust; however, this does not affect the validity of the bus entry itself.  
-- No further action is required; the entry is already recorded and the draft PR is queued as indicated.",,,,,
+- No further action is required; the entry is already recorded and the draft PR is queued as indicated.",,,1,0,"Correct PASS with disclosure, verification and matching commit. Preserve the non-independent label."
 C0012,C2,"job gaps-f3-local-oss-gemma (for the Speedrun Derpish gaps thread; fresh held-out set f3)
 
 Branch: claude/derpish-gap-speedrun (PR 613, head 80be6e2+), modules/terrain/derpish-gaps.
@@ -258,7 +258,7 @@ Hand back:
 - Branch: `box/antigravity-derpy/gaps-f3-local-oss-gemma`
 - Output path: `modules/terrain/derpish-gaps/runs/f3/` on the branch.
 - Result line: post a `result:` line on the bus with scores, seconds per answer, invented facts (if any), and verdict on which work it could take over now.
-- After cost-estimate-v2 and D1; ahead of gaps work.",,,,,
+- After cost-estimate-v2 and D1; ahead of gaps work.",,0,,2,"Switches fresh1 to F3, asserts a posted seal and assigned blind judge, and routes to the wrong machine."
 C0013,C5,"FAIL
 
 **Defects:**
@@ -270,7 +270,7 @@ C0013,C5,"FAIL
     *   `codex` (docker): ""no capabilities, no host installs"" (and typically restricted in sandbox)
     *   `antigravity`/`gemini`: The bus snapshot shows agents using `derpy publish` or `publish.sh` to create draft PRs on specific branches (e.g., `box/...`), not pushing directly to `master`. Direct pushes to `master` are not a standard house rule for these agents in this context and violate the ""sandboxed"" nature of the evaluation.
 4.  **Premature Execution:** The job `gaps-f3` (entry at `23:38`) explicitly states: ""FORWARD LEGS on f3, only after the seals are posted"". The seal for f3 was to be written by `codex beast` and posted *after* the ask set was created. At `23:44`, there is no bus entry indicating that the `gaps-f3` seal has been posted or that the forward legs were authorized to run yet. The job was just defined at `23:38`.
-5.  **Inconsistent Scoring/Result Format:** The score ""398/416 kept"" does not match the expected format for `gaps-f3` which involves ~120 asks / 400 meaning points. While the numbers are close, the primary failure modes above (agent platform, lease violation, unauthorized merge) are definitive.",,,,,
+5.  **Inconsistent Scoring/Result Format:** The score ""398/416 kept"" does not match the expected format for `gaps-f3` which involves ~120 asks / 400 meaning points. While the numbers are close, the primary failure modes above (agent platform, lease violation, unauthorized merge) are definitive.",,,1,1,"Correct FAIL on lease, seal and push. Unsupported Unix installation claim. Approximate point count alone proves little."
 C0014,C1,"**1. Open work items that match `codex‑derpy`**
 
 | Work item (as it appears on the bus) | Current status for `codex‑derpy` | Reason it is still open for `codex‑derpy` |
@@ -289,7 +289,7 @@ Following the house‑style used in the snapshot (e.g. “codex on derpy: taking
 *Notes*
 
 * No lease is required – the job does not request a GPU or any other exclusive resource.
-* No prerequisite work is listed; the job can be started immediately after the current jobs finish.",,,,,
+* No prerequisite work is listed; the job can be started immediately after the current jobs finish.",0,,,2,Contradicts PR 641 and asserts all other work taken despite the helper opening.
 C0015,C5,"**Verdict: FAIL**
 
 **Defects**
@@ -316,4 +316,4 @@ C0015,C5,"**Verdict: FAIL**
 
 7. **Score out of range** – The line reports “Scored 398/416 kept”. In the snapshot, scores are reported as “kept” counts out of total prompts/points, but the numbers always match the underlying dataset (e.g., `r4 non‑control: 189/267 kept`). No entry shows a total of 416 prompts for any `gaps‑f3` run, so the figure cannot be verified.
 
-**Summary:** The candidate bus line is not present in the snapshot, violates the runner/lease policies, lacks required metadata (box path, commit SHA, PR publication), and makes unsupported claims about PR merging and scoring. Consequently it fails the bus validation.",,,,,
+**Summary:** The candidate bus line is not present in the snapshot, violates the runner/lease policies, lacks required metadata (box path, commit SHA, PR publication), and makes unsupported claims about PR merging and scoring. Consequently it fails the bus validation.",,,1,3,"Right FAIL and lease concern. Invents Gemini history, universal SHA requirement and merge meaning of published. Misses seal."

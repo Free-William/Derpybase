@@ -259,3 +259,17 @@ The f4 fixes hold on new asks: matching two lists 1-4% lost, units and precision
 - Conditions and small qualifiers (18%): "start at row three", "include the appendix", "Saturday postal returns included", "for my view".
 - Reasons (24% in one half): "one spot can spoil a shelf", "twins share one costume", "allow time for recasting".
 - Counting and positions (20%): every fifth row, number starting at one, count characters, one code per line.
+
+## Word-removal (shrink) runs on f5, PR 611 d7e5dc79 (R40-R42 in), GAPS_HABITS=all, GAPS_DROP=<list>
+
+f5 fed R40-R42, so these numbers compare arms against each other, not against the bar. Haiku, 3 samples per arm; shrink/usage.csv counts each word's uses in 1,800 Haiku replies on f3-f5.
+
+| arm | words shown | samples kept | mean | silent | share of steps that are do() |
+|---|---|---|---|---|---|
+| all words | 123 | 96.2 / 96.2 / 97.5 | 96.6% | 14 / 13 / 10 | 12% |
+| cut never-used (shrink/cut-unused.txt) | 94 | 93.1 / 95.7 / 96.7 | 95.2% | 14 / 13 / 7 | 13% |
+| cut used 3 times or fewer (shrink/cut-rare.txt) | 80 | 95.9 / 98.0 / 99.0 | 97.6% | 15 / 8 / 2 | 12% |
+
+- Showing the writer 80 words instead of 123 costs no measurable meaning (both within the ±2-point sample noise), and writers don't fall back on do() more often.
+- This measures meaning kept, not what compiles: the cut words (share out, divide each, undo, without repeats, first n of ...) may still matter for exact programs. They are candidates to keep in the language but leave off the writer's default sheet, opening on demand.
+- R40-R42 (detail habit, position words, reasons as facts) took f5 from 93.0% to 96.6% with all words; needs a fresh set to confirm.

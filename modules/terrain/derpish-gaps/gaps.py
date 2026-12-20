@@ -70,6 +70,10 @@ def words():
     """(word, line) for the prompt. GAPS_REGISTER=butler (PR 619) shows each word's butler line plus its example."""
     T = dl.Language()
     rows = dl._csv("words.csv", T.rows)
+    drop = os.environ.get("GAPS_DROP", "")  # GAPS_DROP: a file of words (one per line) to leave out, for shrink runs
+    if drop:
+        cut = {l.strip() for l in open(drop, encoding="utf-8") if l.strip() and not l.startswith("#")}
+        rows = [r for r in rows if r["word"] not in cut]
     if os.environ.get("GAPS_REGISTER") == "butler":
         v = getattr(T, "voices", {})
         return [(r["word"], "%s  e.g. %s" % (v.get(("butler", r["word"]), r)["says"], r["example"])) for r in rows]

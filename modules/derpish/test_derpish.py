@@ -1716,6 +1716,31 @@ def t58_b35_holds():
     ok(lang.OPS["field"](None, h, "price") is h, "field passes a held row through with its own reason (B35 parcel)")
 
 
+def t59_python_works_out_both_sides():
+    """C55 eager is (Codex on BEAST, 2026-12-20): generated Python works out both sides of is and your way, as the
+    interpreter does, so a bad date raises in both instead of hiding behind a hold in one."""
+    import compile as gen
+    diffs = 0
+    for word, args in [("is", "first day|read day"), ("is", "read day|first day"), ("your way", '"report"|read day')]:
+        t = lang.Language()
+        key = name, scope = "report dates", "tables"
+        t.programs[key] = dict(program=name, scope=scope, takes="dates|text|test", gives="answer", says="report {1} with {2} and {3}", about="test", source="C55")
+        t.steps[key] = [dict(program=name, scope=scope, step=str(i), name=n, word=w, args=a) for i, (n, w, a) in
+                        enumerate([("first day", "first of", "dates"), ("read day", "read date", 'text|"iso"'), ("answer", word, args)], 1)]
+        fn = gen.load_python(t, *key)
+        for dates in ([], [dt.date(2024, 2, 29)]):
+            for text in ("2024-02-30", "2024-02-29"):
+                got = []
+                for f in (lambda: lang.run(t, *key, dict(dates=dates, text=text, test=True)), lambda: fn(dates, text, True)):
+                    try:
+                        x = f()
+                        got.append((x.kind, x.note) if isinstance(x, lang.Held) else x)
+                    except ValueError:
+                        got.append("ValueError")
+                diffs += got[0] != got[1]
+    ok(diffs == 0, "generated Python works out both sides of is and your way, as the interpreter does (C55 eager is)")
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
@@ -1724,7 +1749,7 @@ if __name__ == "__main__":
               t53_compiled_lookup,
               t21_sql_nul_text, t21_sql_affinity, t21_sql_text_comparisons, t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t40_derpish_as_bits):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t59_python_works_out_both_sides, t40_derpish_as_bits):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

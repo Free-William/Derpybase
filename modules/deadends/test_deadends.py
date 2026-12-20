@@ -53,6 +53,9 @@ class Calls(unittest.TestCase):
     def test_our_harness_is_not_the_branch(self):
         self.assertEqual(call(row(cause="harness"), row(cause="harness", family="openai", run="r2")), "not-the-branch")
 
+    def test_one_harness_row_does_not_outvote_a_witness(self):
+        self.assertEqual(call(row(), row(cause="harness", family="openai", run="r2")), "one-witness")
+
     def test_one_safety_stop_is_parked(self):
         self.assertEqual(call(row(cause="safety-stop")), "parked")
 

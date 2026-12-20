@@ -12,3 +12,5 @@ Opened the incumbent offline in Chromium. Keep its complete DotFlow clock as a V
 |End cards|Compare a subgroup with its own full-population baseline|
 
 D3 Sankey inspires the ribbon ledger, Cleveland dot plots the comparison. Check against Mini Metro for route continuity and Hades for visible choice and response. P51 recognition over recall, direct manipulation, visibility of state, reversible edits. Trade simultaneous maps for one large view so labels have room. No parity claim. Test motion guards, keyboard, sound, drop and synthetic totals. Keep the alternative horizontal layout as a fork option.
+
+Cloud 256–257 addendum after seal • Try a flat tracking HUD on V01. Give Meat marbled cuts, Pasta fine strands and Origami folded facets, each with a distinct WebGL2 tracer. Keep the measured band boundaries, text and keyboard targets unchanged.

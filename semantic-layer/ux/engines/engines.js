@@ -500,9 +500,9 @@
     '    float phase=fract(u-t*tspd);\n' +
     '    float wave=tspd>0. ? exp(-pow(min(phase,1.-phase)/tlen,2.)) : 0.;\n' +
     '    float edgeRim=isFlow>0.5 ? exp(-abs(dist-hw*.88)/1.8)*bevel*.36 : 0.;\n' +
-    '    float sheen=core*(bevel*(isFlow>0.5?.12:.28) + glass*(isFlow>0.5?.18:.18) + wave*(u_arcade==1?(isFlow>0.5?.48:.72):(isFlow>0.5?.26:.34)) + foc*.22) + edgeRim;\n' +
+    '    float sheen=core*(bevel*(isFlow>0.5?.12:.2) + glass*.18 + wave*(u_arcade==1?(isFlow>0.5?.48:.5):(isFlow>0.5?.26:.34)) + foc*.22) + edgeRim;\n' +
     '    float a=clamp(glow+sheen,0.,isFlow>0.5?.52:.78);\n' +
-    '    vec3 lc=mix(u_col, vec3(1.), clamp(wave*.65+bevel*.32,0.,.82));\n' +
+    '    vec3 lc=mix(u_col, vec3(1.), clamp(wave*.35+bevel*.1,0.,.35));\n' +
     '    outC+=lc*a; outA=max(outA,a);\n' +
     '  } else if(u_kind==2){\n' +
     '    vec2 cen=u_geo.xy; float r=max(2.5,u_geo.z)*mix(1.,swell,foc);\n' +
@@ -536,7 +536,7 @@
     '    float inside=(v_px.y>=topY && v_px.y<=baseY) ? 1. : 0.;\n' +
     '    float grad=inside * pow(1.-clamp((v_px.y-topY)/h,0.,1.), 1.5) * glass * (u_arcade==1?.45:.24) * pulse;\n' +
     '    float a=clamp(crest+grad,0.,.62);\n' +
-    '    vec3 ac=mix(u_col, vec3(1.), crest>grad ? .55 : .35);\n' +
+    '    vec3 ac=mix(u_col, vec3(1.), crest>grad ? .42 : .12);\n' +
     '    outC+=ac*a; outA=a;\n' +
     '  } else if(u_kind==4){\n' +
     '    float r=mix(u_geo.z, u_geo.w, rprog);\n' +
@@ -629,6 +629,39 @@
     return items;
   }
 
+  /* One WebGL 2 context lights every chart on the page (Codex BEAST + DERPY takes): browsers keep only about 16 live
+     contexts, so a dashboard of tiles with a context each would lose the oldest. Each chart gets a plain 2D canvas and
+     the shared context's picture is copied into it, then the chart's text is cut back out. */
+  var FX = null, FX_LIVE = [];
+  function fxGL() {
+    if (FX) return FX;
+    var cv = root.document.createElement('canvas');
+    var gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true, preserveDrawingBuffer: true });
+    if (!gl) return null;
+    var pr = gl.createProgram();
+    [[gl.VERTEX_SHADER, MARKS_VS], [gl.FRAGMENT_SHADER, MARKS_FS]].forEach(function (pair) {
+      var sh = gl.createShader(pair[0]); gl.shaderSource(sh, pair[1]); gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh) || 'shader compile');
+      gl.attachShader(pr, sh);
+    });
+    gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr) || 'program link');
+    var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1]), gl.STATIC_DRAW);
+    var u = {}; ['u_res', 'u_box', 'u_kind', 'u_arcade', 'u_geo', 'u_extra', 'u_col', 'u_fx', 'u_anim', 'u_inter'].forEach(function (n) { u[n] = gl.getUniformLocation(pr, n); });
+    cv.addEventListener('webglcontextlost', function (ev) {
+      ev.preventDefault(); E.hold('marks', 'webgl2', 'webgl context lost'); FX = null;
+      FX_LIVE.slice().forEach(function (svg) { E.marks.detach(svg); svg.dataset.gpuMarks = 'fallback'; });
+    });
+    FX = { cv: cv, gl: gl, pr: pr, buf: buf, loc: gl.getAttribLocation(pr, 'a_pos'), u: u };
+    return FX;
+  }
+  function fxPolicy(id, d) { var r = (ROWS.policy || []).filter(function (x) { return x.id === id; })[0]; return r ? +r.value : d; }
+  /* People who ask the system for forced colours or more contrast get the plain SVG: light and glow are decoration. */
+  E.marksContrast = function () {
+    try { return !!(root.matchMedia && (root.matchMedia('(forced-colors: active)').matches || root.matchMedia('(prefers-contrast: more)').matches)); } catch (e) { return false; }
+  };
+
   E.marks = function (svg, opts) {
     opts = opts || {};
     var d = root.document;
@@ -639,7 +672,13 @@
       svg.dataset.gpuMarks = 'fallback';
       return { ok: false, fallback: true, reason: E.held['marks:webgl2'] || 'no webgl2' };
     }
+    if (E.marksContrast()) {
+      if (prev) E.marks.detach(svg);
+      svg.dataset.gpuMarks = 'contrast';
+      return { ok: false, fallback: true, reason: 'forced colours or more contrast: plain SVG' };
+    }
     var items = extractMarks(svg);
+    if (items.length > fxPolicy('marks_max_items', 760)) items = items.slice(0, fxPolicy('marks_max_items', 760));
     if (!items.length) {
       if (prev) E.marks.detach(svg);
       svg.dataset.gpuMarks = 'none';
@@ -655,21 +694,18 @@
         cv.setAttribute('aria-hidden', 'true');
         cv.style.cssText = 'position:absolute;pointer-events:none;z-index:2;left:0;top:0;';
         parent.appendChild(cv);
-        var gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true, preserveDrawingBuffer: true });
-        if (!gl) { cv.remove(); E.hold('marks', 'webgl2', 'webgl2 context unavailable'); svg.dataset.gpuMarks = 'fallback'; return { ok: false, fallback: true, reason: 'webgl2 context unavailable' }; }
-        var pr = gl.createProgram();
-        [[gl.VERTEX_SHADER, MARKS_VS], [gl.FRAGMENT_SHADER, MARKS_FS]].forEach(function (pair) {
-          var sh = gl.createShader(pair[0]); gl.shaderSource(sh, pair[1]); gl.compileShader(sh);
-          if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh) || 'shader compile');
-          gl.attachShader(pr, sh);
-        });
-        gl.linkProgram(pr);
-        if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr) || 'program link');
-        var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1]), gl.STATIC_DRAW);
-        var u = {}; ['u_res', 'u_box', 'u_kind', 'u_arcade', 'u_geo', 'u_extra', 'u_col', 'u_fx', 'u_anim', 'u_inter'].forEach(function (n) { u[n] = gl.getUniformLocation(pr, n); });
-        st = { svg: svg, cv: cv, gl: gl, pr: pr, buf: buf, loc: gl.getAttribLocation(pr, 'a_pos'), u: u, items: [], look: 'desk', raf: 0, animating: false, hovered: null, spring: 0, vel: 0, ripples: [], t0: now(), lastT: now(), frames: 0, obs: null, mq: null, listeners: [] };
-        cv.addEventListener('webglcontextlost', function (ev) { ev.preventDefault(); E.hold('marks', 'webgl2', 'webgl context lost'); E.marks.detach(svg); svg.dataset.gpuMarks = 'fallback'; });
+        var F = fxGL();
+        if (!F) { cv.remove(); E.hold('marks', 'webgl2', 'webgl2 context unavailable'); svg.dataset.gpuMarks = 'fallback'; return { ok: false, fallback: true, reason: 'webgl2 context unavailable' }; }
+        st = { svg: svg, cv: cv, ctx: cv.getContext('2d'), items: [], look: 'desk', raf: 0, animating: false, hovered: null, spring: 0, vel: 0, ripples: [], t0: now(), lastT: now(), frames: 0, obs: null, mq: null, listeners: [], visible: true };
+        FX_LIVE.push(svg);
+        if (typeof IntersectionObserver === 'function') {
+          st.io = new IntersectionObserver(function (es) { var v = es[es.length - 1].isIntersecting; if (v !== st.visible) { st.visible = v; if (v) st.wake(); } });
+          st.io.observe(svg);
+        }
+        /* A chart that changes size (a window resize, a card that gains a neighbour) is lit again at its new size. */
+        if (typeof ResizeObserver === 'function') { st.ro = new ResizeObserver(function () { if (st.wake) st.wake(); }); st.ro.observe(svg); }
+        var onVis = function () { if (!d.hidden) st.wake(); };
+        d.addEventListener('visibilitychange', onVis); st.listeners.push([d, 'visibilitychange', onVis]);
         function onEnter(ev) { var t = ev.target && ev.target.closest && ev.target.closest('.mk, [data-dv]'); if (t && svg.contains(t)) { st.hovered = t; st.wake(); } }
         function onLeave(ev) { var t = ev.target && ev.target.closest && ev.target.closest('.mk, [data-dv]'); if (t && st.hovered === t) { st.hovered = null; st.wake(); } }
         function onDown(ev) {
@@ -683,7 +719,7 @@
         svg.addEventListener('pointerdown', onDown, true);
         st.listeners.push([svg, 'pointerover', onEnter], [svg, 'pointerout', onLeave], [svg, 'focusin', onEnter], [svg, 'focusout', onLeave], [svg, 'pointerdown', onDown]);
         if (typeof MutationObserver === 'function' && d.body) {
-          st.obs = new MutationObserver(function () { st.look = E.look(); st.syncMode(); });
+          st.obs = new MutationObserver(function () { if (!st.pin) st.look = E.look(); st.syncMode(); });
           st.obs.observe(d.body, { attributes: true, attributeFilter: ['data-calm', 'data-look'] });
         }
         if (root.matchMedia) {
@@ -691,12 +727,19 @@
           var mqH = function () { st.syncMode(); };
           if (st.mq.addEventListener) st.mq.addEventListener('change', mqH);
           st.mqH = mqH;
+          st.mqc = ['(forced-colors: active)', '(prefers-contrast: more)'].map(function (q) { return root.matchMedia(q); });
+          st.mqcH = function () { if (E.marksContrast()) { E.marks.detach(svg); svg.dataset.gpuMarks = 'contrast'; } };
+          st.mqc.forEach(function (m) { if (m.addEventListener) m.addEventListener('change', st.mqcH); });
         }
         svg.__derpyGpuMarks = st;
       }
       st.items = items;
       st.look = opts.look || E.look();
+      st.pin = !!opts.pin;   /* a card that shows one look whatever the page's look is (mark-lights.html) */
       st.host = opts.host || 'suite';
+      /* Text stays exactly as the chart drew it: its boxes (in the chart's own units) are cut out of the light. */
+      st.texts = [];
+      Array.prototype.forEach.call(svg.querySelectorAll('text'), function (t) { try { var b = t.getBBox(); if (b.width > 0 && b.height > 0) st.texts.push({ t: t, b: b }); } catch (e) { /* not rendered */ } });
 
       function syncLayout() {
         var sr = svg.getBoundingClientRect(), prRect = st.cv.parentNode.getBoundingClientRect();
@@ -708,14 +751,19 @@
         st.cv.style.mixBlendMode = st.look === 'arcade' ? 'screen' : 'normal';
         var dpr = root.devicePixelRatio || 1, W = Math.round(cssW * dpr), H = Math.round(cssH * dpr);
         if (st.cv.width !== W || st.cv.height !== H) { st.cv.width = W; st.cv.height = H; }
+        if (FX.cv.width !== W || FX.cv.height !== H) { FX.cv.width = W; FX.cv.height = H; }
         var vb = svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width ? svg.viewBox.baseVal : { x: 0, y: 0, width: cssW, height: cssH };
         var sc = Math.min(cssW / vb.width, cssH / vb.height);
         st.map = { vx: vb.x, vy: vb.y, sc: sc * dpr, ox: (cssW - vb.width * sc) * 0.5 * dpr, oy: (cssH - vb.height * sc) * 0.5 * dpr, W: W, H: H, dpr: dpr };
       }
 
+      function tooBig() { var r = svg.getBoundingClientRect(), dpr = root.devicePixelRatio || 1; return r.width * r.height * dpr * dpr > fxPolicy('marks_max_pixels', 4000000); }
       function drawFrame(ts) {
+        if (!FX || !svg.__derpyGpuMarks) return;
+        if (!svg.isConnected || !st.cv.parentNode) { E.marks.detach(svg); return; }   /* the host redrew the chart and threw this one away */
+        if (tooBig()) { E.marks.detach(svg); svg.dataset.gpuMarks = 'too-large'; return; }
         syncLayout();
-        var gl = st.gl, M = st.map, calm = E.isCalm(), arcade = st.look === 'arcade' ? 1 : 0;
+        var gl = FX.gl, M = st.map, calm = E.isCalm(), arcade = st.look === 'arcade' ? 1 : 0;
         var dt = Math.min(0.05, Math.max(0.001, (ts - st.lastT) / 1000));
         st.lastT = ts;
         var fxByMark = {};
@@ -734,6 +782,7 @@
           svg.dataset.gpuMarks = 'calm-off';
           st.cv.dataset.look = st.look;
           st.cv.dataset.mode = 'calm-off';
+          st.ctx.clearRect(0, 0, M.W, M.H);
           return;
         }
         var target = st.hovered ? 1 : 0;
@@ -743,14 +792,14 @@
           var acc = -refFx.rebound_stiff * (st.spring - target) - refFx.rebound_damp * st.vel;
           st.vel += acc * dt; st.spring = Math.max(0, Math.min(1.35, st.spring + st.vel * dt));
         }
-        gl.useProgram(st.pr);
-        gl.bindBuffer(gl.ARRAY_BUFFER, st.buf);
-        gl.enableVertexAttribArray(st.loc);
-        gl.vertexAttribPointer(st.loc, 2, gl.FLOAT, false, 0, 0);
+        gl.useProgram(FX.pr);
+        gl.bindBuffer(gl.ARRAY_BUFFER, FX.buf);
+        gl.enableVertexAttribArray(FX.loc);
+        gl.vertexAttribPointer(FX.loc, 2, gl.FLOAT, false, 0, 0);
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-        gl.uniform2f(st.u.u_res, M.W, M.H);
-        gl.uniform1i(st.u.u_arcade, arcade);
+        gl.uniform2f(FX.u.u_res, M.W, M.H);
+        gl.uniform1i(FX.u.u_arcade, arcade);
         var elapsed = calm ? 0 : (ts - st.t0) / 1000;
         var mx = function (x) { return (x - M.vx) * M.sc + M.ox; }, my = function (y) { return (y - M.vy) * M.sc + M.oy; };
 
@@ -763,29 +812,30 @@
           if (it.kind === 0) {
             gx0 = mx(it.geo[0]); gy0 = my(it.geo[1]); gw = it.geo[2] * M.sc; gh = it.geo[3] * M.sc;
             geo = [gx0, gy0, gw, gh]; extra = [it.extra[0] * M.sc, 0, 0, 0];
-            gl.uniform4f(st.u.u_box, gx0 - pad, gy0 - pad, gw + pad * 2, gh + pad * 2);
+            gl.uniform4f(FX.u.u_box, gx0 - pad, gy0 - pad, gw + pad * 2, gh + pad * 2);
           } else if (it.kind === 1) {
             var x1 = mx(it.geo[0]), y1 = my(it.geo[1]), x2 = mx(it.geo[2]), y2 = my(it.geo[3]), sw = it.extra[0] * M.sc;
             geo = [x1, y1, x2, y2]; extra = [sw, it.extra[1], it.extra[2], it.extra[3]];
             var bx = Math.min(x1, x2) - sw - pad, by = Math.min(y1, y2) - sw - pad;
-            gl.uniform4f(st.u.u_box, bx, by, Math.abs(x2 - x1) + (sw + pad) * 2, Math.abs(y2 - y1) + (sw + pad) * 2);
+            gl.uniform4f(FX.u.u_box, bx, by, Math.abs(x2 - x1) + (sw + pad) * 2, Math.abs(y2 - y1) + (sw + pad) * 2);
           } else if (it.kind === 2) {
             var cx = mx(it.geo[0]), cy = my(it.geo[1]), rr = it.geo[2] * M.sc;
             geo = [cx, cy, rr, 0]; extra = [0, 0, 0, 0];
-            gl.uniform4f(st.u.u_box, cx - rr - pad, cy - rr - pad, (rr + pad) * 2, (rr + pad) * 2);
+            gl.uniform4f(FX.u.u_box, cx - rr - pad, cy - rr - pad, (rr + pad) * 2, (rr + pad) * 2);
           } else {
             var ax1 = mx(it.geo[0]), ay1 = my(it.geo[1]), ax2 = mx(it.geo[2]), ay2 = my(it.geo[3]), ab = my(it.extra[0]);
             geo = [ax1, ay1, ax2, ay2]; extra = [ab, 0, 0, 0];
             var abx = Math.min(ax1, ax2) - 4, aby = Math.min(ay1, ay2) - pad;
-            gl.uniform4f(st.u.u_box, abx, aby, Math.abs(ax2 - ax1) + 8, Math.max(10, ab - aby + 4));
+            gl.uniform4f(FX.u.u_box, abx, aby, Math.abs(ax2 - ax1) + 8, Math.max(10, ab - aby + 4));
           }
-          gl.uniform1i(st.u.u_kind, it.kind);
-          gl.uniform4f(st.u.u_geo, geo[0], geo[1], geo[2], geo[3]);
-          gl.uniform4f(st.u.u_extra, extra[0], extra[1], extra[2], extra[3]);
-          gl.uniform3f(st.u.u_col, it.col[0], it.col[1], it.col[2]);
-          gl.uniform4f(st.u.u_fx, f.bloom, f.depth * M.dpr, f.bevel, f.glass_alpha);
-          gl.uniform4f(st.u.u_anim, elapsed, calm ? 0 : f.pulse_hz, calm ? 0 : f.pulse_amp, calm ? 0 : f.trail_speed);
-          gl.uniform4f(st.u.u_inter, f.trail_len, f.hover_swell, foc, 0);
+          gl.blendEquation(it.kind === 1 || it.kind === 3 ? gl.MAX : gl.FUNC_ADD);
+          gl.uniform1i(FX.u.u_kind, it.kind);
+          gl.uniform4f(FX.u.u_geo, geo[0], geo[1], geo[2], geo[3]);
+          gl.uniform4f(FX.u.u_extra, extra[0], extra[1], extra[2], extra[3]);
+          gl.uniform3f(FX.u.u_col, it.col[0], it.col[1], it.col[2]);
+          gl.uniform4f(FX.u.u_fx, f.bloom, f.depth * M.dpr, f.bevel, f.glass_alpha);
+          gl.uniform4f(FX.u.u_anim, elapsed, calm ? 0 : f.pulse_hz, calm ? 0 : f.pulse_amp, calm ? 0 : f.trail_speed);
+          gl.uniform4f(FX.u.u_inter, f.trail_len, f.hover_swell, foc, 0);
           gl.drawArrays(gl.TRIANGLES, 0, 6);
         }
         if (!calm && st.ripples.length) {
@@ -795,25 +845,39 @@
             if (prog >= 1) continue;
             liveR.push(rp);
             var rcx = mx(rp.cx), rcy = my(rp.cy), r0 = rp.r0 * M.sc, r1 = rp.r1 * M.sc, rpad = r1 + 12;
-            gl.uniform1i(st.u.u_kind, 4);
-            gl.uniform4f(st.u.u_box, rcx - rpad, rcy - rpad, rpad * 2, rpad * 2);
-            gl.uniform4f(st.u.u_geo, rcx, rcy, r0, r1);
-            gl.uniform4f(st.u.u_extra, 0, 0, 0, 0);
-            gl.uniform3f(st.u.u_col, rp.col[0], rp.col[1], rp.col[2]);
-            gl.uniform4f(st.u.u_fx, 0, 0, 0, 0);
-            gl.uniform4f(st.u.u_anim, elapsed, 0, 0, 0);
-            gl.uniform4f(st.u.u_inter, 0, 1, 0, prog);
+            gl.blendEquation(gl.FUNC_ADD);
+            gl.uniform1i(FX.u.u_kind, 4);
+            gl.uniform4f(FX.u.u_box, rcx - rpad, rcy - rpad, rpad * 2, rpad * 2);
+            gl.uniform4f(FX.u.u_geo, rcx, rcy, r0, r1);
+            gl.uniform4f(FX.u.u_extra, 0, 0, 0, 0);
+            gl.uniform3f(FX.u.u_col, rp.col[0], rp.col[1], rp.col[2]);
+            gl.uniform4f(FX.u.u_fx, 0, 0, 0, 0);
+            gl.uniform4f(FX.u.u_anim, elapsed, 0, 0, 0);
+            gl.uniform4f(FX.u.u_inter, 0, 1, 0, prog);
             gl.drawArrays(gl.TRIANGLES, 0, 6);
           }
           st.ripples = liveR;
         }
-        gl.flush();
+        gl.blendEquation(gl.FUNC_ADD);
+        var c2 = st.ctx;
+        c2.globalCompositeOperation = 'copy'; c2.drawImage(FX.cv, 0, 0);
+        c2.globalCompositeOperation = 'destination-out';
+        var pad = fxPolicy('marks_label_pad', 2);
+        /* rounded, with a soft edge, so a cut under a label reads as a quiet plate rather than a hole */
+        c2.shadowColor = '#000'; c2.shadowBlur = 3 * M.dpr;
+        st.texts.forEach(function (x) {
+          if (!x.t.isConnected) return;
+          var b = x.b, rx = (b.x - M.vx) * M.sc + M.ox - pad * M.dpr, ry = (b.y - M.vy) * M.sc + M.oy - pad * M.dpr, rw = b.width * M.sc + pad * 2 * M.dpr, rh = b.height * M.sc + pad * 2 * M.dpr;
+          c2.beginPath(); if (c2.roundRect) c2.roundRect(rx, ry, rw, rh, Math.min(rh / 2, 4 * M.dpr)); else c2.rect(rx, ry, rw, rh); c2.fill();
+        });
+        c2.shadowBlur = 0;
+        c2.globalCompositeOperation = 'source-over';
         st.frames++;
         svg.dataset.gpuMarks = calm ? 'calm-static' : (st.look + '-webgl2');
         st.cv.dataset.look = st.look;
         st.cv.dataset.mode = calm ? 'calm-static' : 'live';
         var springMoving = Math.abs(st.spring - target) > 0.005 || Math.abs(st.vel) > 0.02;
-        var keepRunning = !calm && (anyMotion || springMoving || st.ripples.length > 0);
+        var keepRunning = !calm && st.visible && !d.hidden && (anyMotion || springMoving || st.ripples.length > 0);
         if (keepRunning && typeof root.requestAnimationFrame === 'function') {
           st.animating = true;
           st.raf = root.requestAnimationFrame(drawFrame);
@@ -847,7 +911,11 @@
     if (st.raf && root.cancelAnimationFrame) root.cancelAnimationFrame(st.raf);
     if (st.obs) st.obs.disconnect();
     if (st.mq && st.mqH && st.mq.removeEventListener) st.mq.removeEventListener('change', st.mqH);
-    (st.listeners || []).forEach(function (l) { l[0].removeEventListener(l[1], l[2], true); });
+    (st.mqc || []).forEach(function (m) { if (m.removeEventListener) m.removeEventListener('change', st.mqcH); });
+    if (st.io) st.io.disconnect();
+    if (st.ro) st.ro.disconnect();
+    var at = FX_LIVE.indexOf(svg); if (at >= 0) FX_LIVE.splice(at, 1);
+    (st.listeners || []).forEach(function (l) { l[0].removeEventListener(l[1], l[2], true); l[0].removeEventListener(l[1], l[2]); });
     if (st.cv && st.cv.parentNode) st.cv.parentNode.removeChild(st.cv);
     delete svg.__derpyGpuMarks;
   };

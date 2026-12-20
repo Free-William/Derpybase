@@ -28,3 +28,5 @@ jobs:
         run: python tools/mutate/run.py semantic-layer/ux/engines
       - name: In a browser (suite both looks, forced fallbacks, GPU failure, viz kit + plugin chip)
         run: node semantic-layer/ux/engines/test_page.js --rows 100000
+      - name: GPU light on ordinary marks (rows/effects.csv, both looks, labels, colour, contrast, calm, shared context)
+        run: node semantic-layer/ux/engines/test_gpu_marks.js

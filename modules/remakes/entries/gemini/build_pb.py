@@ -6,7 +6,7 @@
 import csv, json, os
 from shared_ui import wrap_html
 
-def build_pb(repo_root, out_dir, ideas_by_id, options_rows):
+def build_pb(repo_root, out_dir, ideas_by_id, options_rows, gpu_effects=None):
     suite = os.path.join(repo_root, 'semantic-layer', 'ux', 'suite')
     pop_raw = list(csv.DictReader(open(os.path.join(suite, 'data', 'cv-pop-health.csv'), encoding='utf-8')))
     cl_raw = list(csv.DictReader(open(os.path.join(suite, 'data', 'cv-claims.csv'), encoding='utf-8')))
@@ -86,7 +86,8 @@ def build_pb(repo_root, out_dir, ideas_by_id, options_rows):
 
     payload = {
         'pop': pop, 'claims': claims, 'holds': holds, 'edges': edges_raw,
-        'semantics': semantics, 'options': pb_opts
+        'semantics': semantics, 'options': pb_opts,
+        'gpuEffects': gpu_effects or {},
     }
 
     extra_css = r"""
@@ -141,6 +142,32 @@ def build_pb(repo_root, out_dir, ideas_by_id, options_rows):
 }
 .buster-banner.unshielded { border-color:var(--danger); background:var(--danger-soft); }
 .hold-chips { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
+.gpu-telemetry-deck {
+  position:relative; height:192px; flex-shrink:0;
+  background:radial-gradient(ellipse at 50% 45%, #121c30 0%, #090e18 100%);
+  border:1px solid #2b3a55; border-radius:var(--r-lg);
+  overflow:hidden; box-shadow:var(--shadow-md);
+}
+.gpu-telemetry-deck.hidden-gpu { display:none; }
+#pbGpuCanvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+.gpu-hud-overlay {
+  position:absolute; inset:0; pointer-events:none; display:flex; flex-direction:column;
+  justify-content:space-between; padding:8px 12px; z-index:2;
+}
+.gpu-hud-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.gpu-tag {
+  font:700 10.5px/1.2 var(--mono); padding:3px 9px; border-radius:999px;
+  background:rgba(12, 18, 30, 0.84);
+  border:1px solid #3c4f73; color:#e2e8f0;
+}
+.gpu-hud-labels {
+  display:flex; justify-content:space-between; align-items:center; gap:6px;
+  font:700 10.5px/1.1 var(--font); color:#f1f5f9;
+}
+.gpu-hud-labels span {
+  background:rgba(12, 18, 30, 0.86);
+  padding:3px 8px; border-radius:6px; border:1px solid #334566;
+}
 """
 
     stage_html = r"""
@@ -151,7 +178,19 @@ def build_pb(repo_root, out_dir, ideas_by_id, options_rows):
   <button type="button" role="tab" class="lens-pill" data-lens="busters">3 · Lineage & P50 Buster Audit</button>
   <span class="preview-pill" id="previewPill"></span>
 </div>
-<div class="atlas-body" id="atlasBody"></div>
+<div class="atlas-body" id="atlasBodyWrap">
+  <div class="gpu-telemetry-deck" id="pbGpuDeck" aria-label="250,000-mark GPU Clinical Telemetry Stage">
+    <canvas id="pbGpuCanvas"></canvas>
+    <div class="gpu-hud-overlay">
+      <div class="gpu-hud-top">
+        <span class="gpu-tag" id="pbGpuTitle">GPU Telemetry · 250,000 Marks</span>
+        <span class="gpu-tag" id="pbGpuStatus">WebGL2 Ready</span>
+      </div>
+      <div class="gpu-hud-labels" id="pbGpuLabels"></div>
+    </div>
+  </div>
+  <div id="atlasBody" style="display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;"></div>
+</div>
 """
 
     hud_html = r"""
@@ -349,9 +388,10 @@ def build_pb(repo_root, out_dir, ideas_by_id, options_rows):
         })
       };
     },
-    onOptChange(){ refreshAll(); },
+    onOptChange(){ syncGpuControls(); refreshAll(); },
     onTheme(){ refreshAll(); },
-    onResize(){ refreshAll(); },
+    onCalm(){ refreshAll(); },
+    onResize(){ resizePbGpu(); refreshAll(); },
     onReset(){
       st.lens='equity'; st.groupBy='county'; st.measure='ed_1000'; st.productFilter='ALL'; st.holdFilter='ALL';
       DATA.options.forEach(o=>{ if(o.kind==='toggle') shell.state.opts[o.option_id]=o.default==='1'; });
@@ -699,6 +739,170 @@ def build_pb(repo_root, out_dir, ideas_by_id, options_rows):
     }));
   }
 
+  // 250,000-Mark WebGL2 Clinical Telemetry & P50 Quarantine Force-Field Engine
+  const pbGpuDeck = document.getElementById('pbGpuDeck');
+  const pbGpuCanvas = document.getElementById('pbGpuCanvas');
+  let syncGpuControls = () => {};
+  const gpu = GeminiGPU.createEngine(pbGpuCanvas, {
+    pieceId: 'personal-best',
+    gpuEffects: DATA.gpuEffects,
+    onTelemetryUpdate(){ syncGpuControls(); updateGpuBadge(); }
+  });
+  syncGpuControls = GeminiGPU.wireHeaderControls(shell, 'pb_gpu_telemetry', 'pb_gpu_arcade', gpu);
+
+  const GPU_BUDGET = (DATA.gpuEffects && DATA.gpuEffects.desk && DATA.gpuEffects.desk.mark_budget) || 250000;
+  const gP01 = new Float32Array(GPU_BUDGET * 4);
+  const gP23 = new Float32Array(GPU_BUDGET * 4);
+  const gCol = new Float32Array(GPU_BUDGET * 4);
+  const gMeta = new Float32Array(GPU_BUDGET * 4);
+  const gR0 = new Float32Array(GPU_BUDGET);
+  const gR1 = new Float32Array(GPU_BUDGET);
+  const gR2 = new Float32Array(GPU_BUDGET);
+  (function initPbNoise(){
+    let s = 20261220;
+    const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    for (let i = 0; i < GPU_BUDGET; i++){
+      gR0[i] = rnd(); gR1[i] = rnd(); gR2[i] = rnd();
+    }
+  })();
+
+  function resizePbGpu(){
+    if (!gpu.ok) return;
+    const r = pbGpuDeck.getBoundingClientRect();
+    gpu.resize(Math.max(300, r.width), Math.max(120, r.height));
+  }
+
+  function updateGpuBadge(){
+    const on = !!shell.state.opts.pb_gpu_telemetry && gpu.ok;
+    pbGpuDeck.classList.toggle('hidden-gpu', !on);
+    const el = document.getElementById('pbGpuStatus');
+    if (el){
+      const t = gpu.telemetry;
+      const hw = t.webgpuAvailable ? 'WebGPU + WebGL2' : t.backend;
+      el.textContent = `${hw} · ${(t.markCount/1000).toFixed(0)}k marks · ${t.look === 'arcade' ? 'Arcade Neon' : 'Desk Glass'}`;
+    }
+  }
+
+  function rebuildPbGpu(){
+    updateGpuBadge();
+    if (!gpu.ok || !shell.state.opts.pb_gpu_telemetry) return;
+    const titleEl = document.getElementById('pbGpuTitle');
+    const lblEl = document.getElementById('pbGpuLabels');
+    // Vivid calibrated telemetry palette for the obsidian GPU oscilloscope deck
+    const c0 = [0.35, 0.65, 1.00];   // Sapphire
+    const c1 = [1.00, 0.56, 0.22];   // Amber-orange
+    const c2 = [0.16, 0.86, 0.74];   // Emerald-teal
+    const c3 = [0.74, 0.50, 1.00];   // Violet
+    const c5 = [1.00, 0.78, 0.24];   // Gold OOP
+    const danger = [1.00, 0.34, 0.38]; // Crimson buster
+
+    if (st.lens === 'equity'){
+      // Lens 1: 250k-particle 6-Stage Care Equity Cascade Flow
+      const fp = DATA.pop.filter(r => st.productFilter==='ALL' || r.product===st.productFilter);
+      const s = sumPop(fp);
+      const adj = !!shell.state.opts.pb_age_adjust;
+      titleEl.textContent = `GPU Care Equity Cascade · 250,000 Member-Month Streams (${adj ? 'Age-Adjusted' : 'Crude'} · ${st.productFilter})`;
+      lblEl.innerHTML = '<span>1 · Enrolled</span><span>2 · Chronic</span><span>3 · Diabetes</span><span>4 · Wellness</span><span>5 · ED Visits</span><span>6 · 30d Readmits</span>';
+      const stageX = [0.05, 0.23, 0.41, 0.59, 0.77, 0.95];
+      const stageHalf = [0.27, 0.23, 0.16, 0.20, 0.14, 0.08];
+      const stageCols = [c0, c3, c5, c2, c1, danger];
+      const weights = [s.rows, s.conds, Math.max(100, s.diabetes * 3), s.wellness, Math.max(100, s.ed * 2), Math.max(80, s.readmits * 8)];
+      const totW = weights.reduce((a,b)=>a+b, 0) || 1;
+      let cursor = 0;
+      for (let seg = 0; seg < 5 && cursor < GPU_BUDGET; seg++){
+        const alloc = seg === 4 ? (GPU_BUDGET - cursor) : Math.max(18000, Math.round((weights[seg] / totW) * GPU_BUDGET));
+        const x0 = stageX[seg], x3 = stageX[seg + 1];
+        const h0 = stageHalf[seg] * (adj ? 0.88 : 1.0), h3 = stageHalf[seg + 1] * (adj ? 0.88 : 1.0);
+        const col = stageCols[seg + 1];
+        for (let k = 0; k < alloc && cursor < GPU_BUDGET; k++, cursor++){
+          const i4 = cursor * 4;
+          const u = gR1[cursor] * 2.0 - 1.0;
+          const y0 = 0.50 + u * h0;
+          const y3 = 0.50 + u * h3;
+          const mx = (x0 + x3) * 0.5;
+          gP01[i4+0] = x0; gP01[i4+1] = y0; gP01[i4+2] = mx; gP01[i4+3] = y0;
+          gP23[i4+0] = mx; gP23[i4+1] = y3; gP23[i4+2] = x3; gP23[i4+3] = y3;
+          gCol[i4+0] = col[0]; gCol[i4+1] = col[1]; gCol[i4+2] = col[2]; gCol[i4+3] = 0.26 * (0.55 + gR2[cursor] * 0.65);
+          gMeta[i4+0] = gR0[cursor]; gMeta[i4+1] = 0.30 + gR2[cursor] * 0.65; gMeta[i4+2] = 1.65 + gR1[cursor] * 1.4; gMeta[i4+3] = seg >= 3 ? 1.0 : 0.0;
+        }
+      }
+      gpu.setBarrier(0.0, true);
+      gpu.setHotspots(stageX.map((x, i) => ({ x, y: 0.50, r: 0.13, w: i === 4 ? 0.62 : 0.42, rgb: stageCols[i] })));
+      gpu.uploadParticles(gP01, gP23, gCol, gMeta, cursor, 0, false);
+    } else if (st.lens === 'claims'){
+      // Lens 2: 250k-mark Claims Spend & Out-of-Pocket Density Galaxy
+      const fc = DATA.claims.filter(c => st.productFilter==='ALL' || c.prod===st.productFilter);
+      const oopOn = !!shell.state.opts.pb_oop_overlay;
+      titleEl.textContent = `GPU Claims Density Galaxy · 250,000 Dollar-Weighted Claims (${fc.length} service-month cells${oopOn ? ' · Gold OOP Ring' : ''})`;
+      lblEl.innerHTML = '<span>Medicare Advantage ($6.42M)</span><span>Commercial ($5.47M · 12.1% OOP)</span><span>Medicaid ($1.78M)</span><span>24-Month Spend Galaxy</span>';
+      const prods = ['Medicare Advantage','Commercial','Medicaid'];
+      const prodX = { 'Medicare Advantage': 0.22, 'Commercial': 0.54, 'Medicaid': 0.83 };
+      const prodCol = { 'Medicare Advantage': c0, 'Commercial': c3, 'Medicaid': c2 };
+      const totA = fc.reduce((a,c)=>a+c.allowed, 0) || 1;
+      let cursor = 0;
+      const byP = prods.map(pr => {
+        const sub = fc.filter(c=>c.prod===pr);
+        const allow = sub.reduce((a,c)=>a+c.allowed,0);
+        const oop = sub.reduce((a,c)=>a+c.member,0);
+        return { pr, allow, oopShare: allow ? oop / allow : 0 };
+      }).filter(x => x.allow > 0);
+      for (let pi = 0; pi < byP.length && cursor < GPU_BUDGET; pi++){
+        const bp = byP[pi];
+        const alloc = pi === byP.length - 1 ? (GPU_BUDGET - cursor) : Math.max(18000, Math.round((bp.allow / totA) * GPU_BUDGET));
+        const cx = prodX[bp.pr] || 0.5;
+        const baseCol = prodCol[bp.pr] || c0;
+        for (let k = 0; k < alloc && cursor < GPU_BUDGET; k++, cursor++){
+          const i4 = cursor * 4;
+          const isOop = oopOn && gR2[cursor] < bp.oopShare * 1.6;
+          const col = isOop ? c5 : baseCol;
+          const ringR = isOop ? (0.76 + gR1[cursor] * 0.28) : (0.12 + Math.sqrt(gR1[cursor]) * 0.82);
+          const rx = 0.115 * ringR, ry = 0.30 * ringR;
+          gP01[i4+0] = cx; gP01[i4+1] = 0.50; gP01[i4+2] = cx; gP01[i4+3] = 0.50;
+          gP23[i4+0] = rx; gP23[i4+1] = ry; gP23[i4+2] = 0; gP23[i4+3] = 0;
+          gCol[i4+0] = col[0]; gCol[i4+1] = col[1]; gCol[i4+2] = col[2]; gCol[i4+3] = isOop ? 0.45 : 0.24;
+          gMeta[i4+0] = gR0[cursor]; gMeta[i4+1] = 0.25 + gR2[cursor] * 0.55; gMeta[i4+2] = isOop ? 2.3 : (1.5 + gR1[cursor] * 1.3); gMeta[i4+3] = isOop ? 2.0 : 0.0;
+        }
+      }
+      gpu.setBarrier(0.0, true);
+      gpu.setHotspots(byP.map(bp => ({ x: prodX[bp.pr] || 0.5, y: 0.50, r: 0.17, w: 0.58, rgb: prodCol[bp.pr] || c0 })));
+      gpu.uploadParticles(gP01, gP23, gCol, gMeta, cursor, 1, true);
+    } else {
+      // Lens 3: 250k-mark Interactive P50 Quarantine Force-Field Barrier Simulator!
+      const shielded = !!shell.state.opts.pb_quarantine_busters;
+      titleEl.textContent = shielded
+        ? 'GPU P50 Quarantine Barrier · SHIELDED (250k Claims · 45 Busters Deflected)'
+        : 'GPU P50 Quarantine Barrier · BREACHED! (45 Algorithm Busters Flooding KPI Pool)';
+      lblEl.innerHTML = shielded
+        ? '<span>Incoming Claims Stream</span><span>Quarantine Trap (45 Holds Held)</span><span style="border-color:#2dd4bf;color:#2dd4bf;">DERPYBase Gate ACTIVE</span><span>Clean Semantic KPIs</span>'
+        : '<span>Incoming Claims Stream</span><span style="border-color:#f87171;color:#f87171;">GATE BYPASSED!</span><span style="border-color:#f87171;color:#f87171;">+$271,626 Phantom Spend Breach</span>';
+      const bx = 0.62;
+      const busterCount = Math.round(GPU_BUDGET * 0.24);
+      for (let i = 0; i < GPU_BUDGET; i++){
+        const i4 = i * 4;
+        const isBuster = i < busterCount;
+        const y0 = 0.16 + gR1[i] * 0.68;
+        const y3 = isBuster ? (0.18 + gR2[i] * 0.64) : (0.24 + gR1[i] * 0.52);
+        const col = isBuster ? danger : (gR2[i] > 0.45 ? c0 : c2);
+        gP01[i4+0] = 0.03; gP01[i4+1] = y0;
+        gP01[i4+2] = 0.34; gP01[i4+3] = y0 + (gR2[i] - 0.5) * 0.14;
+        gP23[i4+0] = 0.74; gP23[i4+1] = y3;
+        gP23[i4+2] = 0.97; gP23[i4+3] = y3;
+        gCol[i4+0] = col[0]; gCol[i4+1] = col[1]; gCol[i4+2] = col[2];
+        gCol[i4+3] = isBuster ? 0.55 : 0.24;
+        gMeta[i4+0] = gR0[i];
+        gMeta[i4+1] = isBuster ? (0.48 + gR2[i] * 0.45) : (0.28 + gR2[i] * 0.42);
+        gMeta[i4+2] = isBuster ? (2.1 + gR1[i] * 1.5) : (1.4 + gR1[i] * 1.2);
+        gMeta[i4+3] = isBuster ? 1.0 : 0.0;
+      }
+      gpu.setBarrier(bx, shielded);
+      gpu.setHotspots(shielded
+        ? [{ x: 0.48, y: 0.50, r: 0.18, w: 0.54, rgb: c5 }, { x: 0.84, y: 0.50, r: 0.20, w: 0.48, rgb: c2 }]
+        : [{ x: 0.64, y: 0.50, r: 0.22, w: 0.78, rgb: danger }, { x: 0.85, y: 0.50, r: 0.24, w: 0.72, rgb: danger }]);
+      gpu.uploadParticles(gP01, gP23, gCol, gMeta, GPU_BUDGET, 2, false);
+    }
+    syncGpuControls();
+  }
+
   function refreshAll(){
     document.querySelectorAll('[data-lens]').forEach(b => b.classList.toggle('on', b.dataset.lens === st.lens));
     renderKPIs();
@@ -706,10 +910,21 @@ def build_pb(repo_root, out_dir, ideas_by_id, options_rows):
     if (st.lens === 'equity') renderEquityLens(body);
     else if (st.lens === 'claims') renderClaimsLens(body);
     else renderBustersLens(body);
+    rebuildPbGpu();
   }
 
-  window.addEventListener('resize', () => refreshAll());
+  function tick(ts){
+    // Obsidian GPU telemetry deck always renders with crisp dark-backdrop shader blending
+    if (gpu.ok && shell.state.opts.pb_gpu_telemetry) gpu.render(ts, true, shell.state.calm);
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('resize', () => { resizePbGpu(); refreshAll(); });
+  if (window.ResizeObserver) new ResizeObserver(() => resizePbGpu()).observe(pbGpuDeck);
+  resizePbGpu();
+  syncGpuControls();
   refreshAll();
+  requestAnimationFrame(tick);
 })();
 """
 

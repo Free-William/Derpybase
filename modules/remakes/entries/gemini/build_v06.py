@@ -5,7 +5,7 @@
 import csv, json, os
 from shared_ui import wrap_html
 
-def build_v06(repo_root, out_dir, ideas_by_id, options_rows):
+def build_v06(repo_root, out_dir, ideas_by_id, options_rows, gpu_effects=None):
     dpath = os.path.join(repo_root, 'semantic-layer', 'ux', 'suite', 'data', 'cv-pop-health.csv')
     raw_rows = list(csv.DictReader(open(dpath, encoding='utf-8')))
 
@@ -74,6 +74,7 @@ def build_v06(repo_root, out_dir, ideas_by_id, options_rows):
         'rows': rows,
         'semantics': semantics,
         'options': v06_opts,
+        'gpuEffects': gpu_effects or {},
     }
 
     extra_css = r"""
@@ -83,7 +84,9 @@ def build_v06(repo_root, out_dir, ideas_by_id, options_rows):
 }
 .ft-note { margin-left:auto; font-size:11.5px; color:var(--ink-2); }
 .ft-note b { color:var(--acc); }
-.svg-stage { flex:1; min-height:260px; position:relative; overflow:auto; padding:10px 14px; }
+.v06-gpu-stage { position:relative; flex:1; min-height:260px; display:flex; flex-direction:column; overflow:hidden; }
+#v06GpuCanvas { position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none; opacity:0.88; }
+.svg-stage { flex:1; min-height:260px; position:relative; overflow:auto; padding:10px 14px; z-index:2; background:transparent; }
 .svg-stage svg { width:100%; height:100%; min-height:320px; display:block; }
 .county-grid {
   display:grid; grid-template-columns:repeat(3, minmax(150px, 1fr)); gap:12px;
@@ -120,7 +123,10 @@ def build_v06(repo_root, out_dir, ideas_by_id, options_rows):
       </div>
       <span class="ft-note" id="ftNote"></span>
     </div>
-    <div class="svg-stage" id="vizStage"></div>
+    <div class="v06-gpu-stage" id="v06GpuWrap">
+      <canvas id="v06GpuCanvas" aria-hidden="true"></canvas>
+      <div class="svg-stage" id="vizStage"></div>
+    </div>
   </div>
 </div>
 """
@@ -320,9 +326,10 @@ def build_v06(repo_root, out_dir, ideas_by_id, options_rows):
         rows
       };
     },
-    onOptChange(){ refreshAll(); },
+    onOptChange(){ syncGpuControls(); refreshAll(); },
     onTheme(){ refreshAll(); },
-    onResize(){ refreshAll(); },
+    onCalm(){ refreshAll(); },
+    onResize(){ resizeGpu(); refreshAll(); },
     onReset(){
       st.mode='dumbbell'; st.groupBy='county_label'; st.measure='ed_1000'; st.splitBy='year';
       st.productFilter='ALL'; st.yearFilter='ALL';
@@ -411,6 +418,84 @@ def build_v06(repo_root, out_dir, ideas_by_id, options_rows):
     }
   }
 
+  // 120,000-Mark WebGL2 Member-Month Cohort Field (PR 684 Desk Bevel / Arcade Prism)
+  const v06GpuWrap = document.getElementById('v06GpuWrap');
+  const v06GpuCanvas = document.getElementById('v06GpuCanvas');
+  let syncGpuControls = () => {};
+  const gpu = GeminiGPU.createEngine(v06GpuCanvas, {
+    pieceId: 'v06-cedar-valley-pop-health',
+    gpuEffects: DATA.gpuEffects,
+    onTelemetryUpdate(){ syncGpuControls(); }
+  });
+  syncGpuControls = GeminiGPU.wireHeaderControls(shell, 'v06_gpu_member_field', 'v06_gpu_arcade', gpu);
+
+  const GPU_BUDGET = (DATA.gpuEffects && DATA.gpuEffects.desk && DATA.gpuEffects.desk.mark_budget) || 120000;
+  const gP01 = new Float32Array(GPU_BUDGET * 4);
+  const gP23 = new Float32Array(GPU_BUDGET * 4);
+  const gCol = new Float32Array(GPU_BUDGET * 4);
+  const gMeta = new Float32Array(GPU_BUDGET * 4);
+  const gPrevX = new Float32Array(GPU_BUDGET);
+  const gPrevY = new Float32Array(GPU_BUDGET);
+  const gAng = new Float32Array(GPU_BUDGET);
+  const gRad = new Float32Array(GPU_BUDGET);
+  const gSpd = new Float32Array(GPU_BUDGET);
+  const gSz = new Float32Array(GPU_BUDGET);
+  let hasPrev = false;
+  (function initNoise(){
+    let s = 9001;
+    const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    for (let i = 0; i < GPU_BUDGET; i++){
+      gAng[i] = rnd();
+      gRad[i] = Math.sqrt(rnd());
+      gSpd[i] = 0.20 + rnd() * 0.65;
+      gSz[i] = 1.55 + rnd() * 1.65;
+      gPrevX[i] = 0.5; gPrevY[i] = 0.5;
+    }
+  })();
+
+  function resizeGpu(){
+    if (!gpu.ok) return;
+    const r = v06GpuWrap.getBoundingClientRect();
+    gpu.resize(Math.max(240, r.width), Math.max(240, r.height));
+  }
+
+  function syncCohortGpu(clusters, spots){
+    if (!gpu.ok || !clusters.length) return;
+    const totW = clusters.reduce((s, c) => s + Math.max(10, c.weight || 100), 0) || 1;
+    const isDark = shell.state.theme === 'dark';
+    let cursor = 0;
+    for (let ci = 0; ci < clusters.length && cursor < GPU_BUDGET; ci++){
+      const c = clusters[ci];
+      const alloc = ci === clusters.length - 1
+        ? (GPU_BUDGET - cursor)
+        : Math.max(80, Math.round((Math.max(10, c.weight || 100) / totW) * GPU_BUDGET));
+      const rgb = GeminiGPU.parseColorRGB(c.color);
+      const rx = c.rx || 0.045, ry = c.ry || 0.025;
+      const alpha = isDark ? 0.16 : 0.14;
+      for (let k = 0; k < alloc && cursor < GPU_BUDGET; k++, cursor++){
+        const i4 = cursor * 4;
+        const tx = Math.max(0.02, Math.min(0.98, c.x + (c.spreadX ? ((gAng[cursor] - 0.5) * c.spreadX) : 0)));
+        const ty = Math.max(0.04, Math.min(0.96, c.y));
+        const ox = hasPrev ? gPrevX[cursor] : tx;
+        const oy = hasPrev ? gPrevY[cursor] : ty;
+        gPrevX[cursor] = tx; gPrevY[cursor] = ty;
+        gP01[i4+0] = ox; gP01[i4+1] = oy;
+        gP01[i4+2] = tx; gP01[i4+3] = ty;
+        gP23[i4+0] = rx * gRad[cursor]; gP23[i4+1] = ry * gRad[cursor];
+        gP23[i4+2] = 0; gP23[i4+3] = 0;
+        gCol[i4+0] = rgb[0]; gCol[i4+1] = rgb[1]; gCol[i4+2] = rgb[2]; gCol[i4+3] = alpha;
+        gMeta[i4+0] = gAng[cursor];
+        gMeta[i4+1] = gSpd[cursor];
+        gMeta[i4+2] = gSz[cursor];
+        gMeta[i4+3] = c.kind || 0.0;
+      }
+    }
+    hasPrev = true;
+    gpu.setHotspots(spots || []);
+    gpu.uploadParticles(gP01, gP23, gCol, gMeta, cursor, 1, true);
+    syncGpuControls();
+  }
+
   function renderViz(fr){
     const stage = document.getElementById('vizStage');
     const m = MEASURES[st.measure];
@@ -449,6 +534,14 @@ def build_v06(repo_root, out_dir, ideas_by_id, options_rows):
             </div>
           </div>`;
         }).join('')}</div>`;
+      const mapClusters = items.map((it, idx) => {
+        const col = idx % 3, row = Math.floor(idx / 3);
+        const t = maxV > minV ? (it.val - minV) / (maxV - minV) : 0.5;
+        const bad = m.lowerBetter ? t : (1 - t);
+        const cHex = bad > 0.66 ? getCss('--danger') : bad > 0.33 ? getCss('--warn') : getCss('--ok');
+        return { x: 0.22 + col * 0.28, y: 0.22 + row * 0.28, rx: 0.11, ry: 0.09, weight: it.months, color: cHex };
+      });
+      syncCohortGpu(mapClusters, mapClusters.map(c => ({ x: c.x, y: c.y, r: 0.15, w: 0.42, color: c.color })));
       return;
     }
 
@@ -519,6 +612,21 @@ def build_v06(repo_root, out_dir, ideas_by_id, options_rows):
       });
       svg += `</svg>`;
       stage.innerHTML = svg;
+      const dbClusters = [];
+      const dbSpots = [];
+      items.forEach((it, idx) => {
+        const yn = (padT + idx * rowH + rowH / 2) / svgH;
+        if (it.a != null) {
+          const xa = sx(it.a) / W;
+          dbClusters.push({ x: xa, y: yn, rx: 0.036, ry: 0.024, weight: Math.max(100, it.mA), color: c0 });
+        }
+        if (it.b != null) {
+          const xb = sx(it.b) / W;
+          dbClusters.push({ x: xb, y: yn, rx: 0.038, ry: 0.024, weight: Math.max(100, it.mB), color: c1 });
+          if (idx < 8) dbSpots.push({ x: xb, y: yn, r: 0.11, w: 0.32, color: c1 });
+        }
+      });
+      syncCohortGpu(dbClusters, dbSpots);
       return;
     }
 
@@ -550,6 +658,13 @@ def build_v06(repo_root, out_dir, ideas_by_id, options_rows):
       });
       svg += `</svg>`;
       stage.innerHTML = svg;
+      const slClusters = [];
+      items.forEach(it => {
+        const y1 = sy(it.v24) / H, y2 = sy(it.v25) / H, diff = it.v25 - it.v24;
+        const col = (m.lowerBetter ? diff > 0 : diff < 0) ? danger : ok;
+        slClusters.push({ x: (x24 + x25) * 0.5 / W, y: (y1 + y2) * 0.5, rx: 0.19, ry: Math.max(0.02, Math.abs(y2 - y1) * 0.5), weight: 1000, color: col });
+      });
+      syncCohortGpu(slClusters, slClusters.slice(0, 8).map(c => ({ x: c.x, y: c.y, r: 0.14, w: 0.30, color: c.color })));
       return;
     }
 
@@ -584,6 +699,13 @@ def build_v06(repo_root, out_dir, ideas_by_id, options_rows):
       });
       svg += `</svg>`;
       stage.innerHTML = svg;
+      const qClusters = items.map(it => ({
+        x: sx(it.x) / W, y: sy(it.y) / H,
+        rx: Math.max(0.03, Math.sqrt(it.mm / 90) / W * 1.8),
+        ry: Math.max(0.04, Math.sqrt(it.mm / 90) / H * 1.8),
+        weight: it.mm, color: getCss('--c' + (it.idx % 7))
+      }));
+      syncCohortGpu(qClusters, qClusters.slice(0, 10).map(c => ({ x: c.x, y: c.y, r: 0.13, w: 0.38, color: c.color })));
       return;
     }
 
@@ -608,6 +730,12 @@ def build_v06(repo_root, out_dir, ideas_by_id, options_rows):
     });
     svg += `</svg>`;
     stage.innerHTML = svg;
+    const bClusters = items.map((it, i) => {
+      const yn = (padT + i * rowH + rowH / 2) / svgH;
+      const xStart = padL / W, xEnd = sx(it.v) / W;
+      return { x: (xStart + xEnd) * 0.5, y: yn, spreadX: Math.max(0.04, xEnd - xStart), rx: 0.02, ry: 0.018, weight: it.mm, color: getCss('--c' + (i % 7)) };
+    });
+    syncCohortGpu(bClusters, bClusters.slice(0, 8).map(c => ({ x: c.x, y: c.y, r: 0.12, w: 0.30, color: c.color })));
   }
 
   function refreshAll(){
@@ -616,8 +744,17 @@ def build_v06(repo_root, out_dir, ideas_by_id, options_rows):
     renderViz(fr);
   }
 
-  window.addEventListener('resize', () => refreshAll());
+  function tick(ts){
+    if (gpu.ok) gpu.render(ts, shell.state.theme === 'dark', shell.state.calm);
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('resize', () => { resizeGpu(); refreshAll(); });
+  if (window.ResizeObserver) new ResizeObserver(() => { resizeGpu(); refreshAll(); }).observe(v06GpuWrap);
+  resizeGpu();
+  syncGpuControls();
   refreshAll();
+  requestAnimationFrame(tick);
 })();
 """
 

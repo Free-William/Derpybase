@@ -5,7 +5,7 @@
 import csv, json, os
 from shared_ui import wrap_html
 
-def build_v03(repo_root, out_dir, ideas_by_id, options_rows):
+def build_v03(repo_root, out_dir, ideas_by_id, options_rows, gpu_effects=None):
     wpath = os.path.join(repo_root, 'semantic-layer', 'ux', 'suite', 'data', 'world.csv')
     rows = list(csv.DictReader(open(wpath, encoding='utf-8')))
 
@@ -63,6 +63,7 @@ def build_v03(repo_root, out_dir, ideas_by_id, options_rows):
         'countries': countries,
         'semantics': semantics,
         'options': v03_opts,
+        'gpuEffects': gpu_effects or {},
     }
 
     extra_css = r"""
@@ -106,7 +107,8 @@ def build_v03(repo_root, out_dir, ideas_by_id, options_rows):
   <div class="viz-card v03-stage-wrap">
     <div class="v03-legend" id="regLegend"></div>
     <div class="v03-canvas-box">
-      <canvas id="worldCanvas" aria-label="Interactive Gapminder world health and wealth bubble visualization"></canvas>
+      <canvas id="worldGpuCanvas" style="z-index:1;pointer-events:none;" aria-hidden="true"></canvas>
+      <canvas id="worldCanvas" style="z-index:2;" aria-label="Interactive Gapminder world health and wealth bubble visualization"></canvas>
     </div>
     <div class="v03-playbar">
       <button type="button" id="btnPlay" class="btn primary" style="min-width:74px;">Play</button>
@@ -277,10 +279,10 @@ def build_v03(repo_root, out_dir, ideas_by_id, options_rows):
         rows
       };
     },
-    onOptChange(){ syncQuickBtns(); drawWorld(); },
-    onTheme(){ drawWorld(); },
-    onCalm(c){ if (c) { st.playing = false; syncPlayBtn(); } drawWorld(); },
-    onResize(){ resizeCanvas(); drawWorld(); },
+    onOptChange(){ syncQuickBtns(); syncGpuControls(); drawWorld(true); },
+    onTheme(){ drawWorld(false); },
+    onCalm(c){ if (c) { st.playing = false; syncPlayBtn(); } drawWorld(false); },
+    onResize(){ resizeCanvas(); drawWorld(false); },
     onTogglePlay(){ st.playing = !st.playing; if (st.playing && st.year >= 2020) st.year = 1960; syncPlayBtn(); },
     onReset(){
       st.xKey='gdp'; st.yKey='lex'; st.sizeKey='pop'; st.year=2020; st.playing=false;
@@ -320,9 +322,97 @@ def build_v03(repo_root, out_dir, ideas_by_id, options_rows):
     });
   }));
 
+  const gpuCanvas = document.getElementById('worldGpuCanvas');
   const canvas = document.getElementById('worldCanvas');
   const ctx = canvas.getContext('2d');
   let hitBubbles = [];
+
+  let syncGpuControls = () => {};
+  const gpu = GeminiGPU.createEngine(gpuCanvas, {
+    pieceId: 'v03-gapminder-bubbles',
+    gpuEffects: DATA.gpuEffects,
+    onTelemetryUpdate(){ syncGpuControls(); }
+  });
+  syncGpuControls = GeminiGPU.wireHeaderControls(shell, 'v03_gpu_pop_cloud', 'v03_gpu_arcade', gpu);
+
+  const GPU_BUDGET = (DATA.gpuEffects && DATA.gpuEffects.desk && DATA.gpuEffects.desk.mark_budget) || 200000;
+  const gP01 = new Float32Array(GPU_BUDGET * 4);
+  const gP23 = new Float32Array(GPU_BUDGET * 4);
+  const gCol = new Float32Array(GPU_BUDGET * 4);
+  const gMeta = new Float32Array(GPU_BUDGET * 4);
+  let prevCountryPos = new Map();
+  let gpuSeedDone = false;
+  const gAngle = new Float32Array(GPU_BUDGET);
+  const gRadFrac = new Float32Array(GPU_BUDGET);
+  const gSpeed = new Float32Array(GPU_BUDGET);
+  const gSz = new Float32Array(GPU_BUDGET);
+  (function initGalaxyNoise(){
+    let s = 424242;
+    const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    for (let i = 0; i < GPU_BUDGET; i++){
+      gAngle[i] = rnd();
+      gRadFrac[i] = Math.sqrt(rnd());
+      gSpeed[i] = 0.25 + rnd() * 0.75;
+      gSz[i] = 1.6 + rnd() * 1.9;
+    }
+    gpuSeedDone = true;
+  })();
+
+  function syncWorldGpu(allPts, w, h, animateMorph){
+    if (!gpu.ok || !allPts.length) return;
+    const totPop = allPts.reduce((s, p) => s + Math.max(2e5, p.pop), 0) || 1;
+    const regRgbs = DATA.regions.map((_, ri) => GeminiGPU.parseColorRGB(regColor(ri)));
+    const isDark = shell.state.theme === 'dark';
+    const hasPins = st.pinned.size > 0 && shell.state.opts.v03_trails;
+
+    let cursor = 0;
+    const spots = [];
+    const nextPos = new Map();
+
+    // Sort descending by pop so top 14 populate SDF density hotspots
+    const sorted = allPts.slice().sort((a,b) => b.pop - a.pop);
+    for (let i = 0; i < Math.min(14, sorted.length); i++){
+      const p = sorted[i];
+      spots.push({
+        x: p.px / w, y: p.py / h,
+        r: Math.max(0.06, (p.rad * 2.2) / Math.max(w, h)),
+        w: st.pinned.has(p.c.n) ? 0.75 : 0.42,
+        rgb: regRgbs[p.c.r]
+      });
+    }
+    gpu.setHotspots(spots);
+
+    for (let ci = 0; ci < sorted.length && cursor < GPU_BUDGET; ci++){
+      const p = sorted[ci];
+      const alloc = ci === sorted.length - 1
+        ? (GPU_BUDGET - cursor)
+        : Math.max(40, Math.round((Math.max(2e5, p.pop) / totPop) * GPU_BUDGET));
+      const nx = p.px / w, ny = p.py / h;
+      const old = prevCountryPos.get(p.c.n) || [nx, ny];
+      nextPos.set(p.c.n, [nx, ny]);
+      const rx = (p.rad * 1.25) / w, ry = (p.rad * 1.25) / h;
+      const rgb = regRgbs[p.c.r];
+      const isPin = st.pinned.has(p.c.n);
+      const alpha = isPin ? (isDark ? 0.62 : 0.48) : (hasPins ? (isDark ? 0.24 : 0.18) : (isDark ? 0.40 : 0.30));
+
+      for (let k = 0; k < alloc && cursor < GPU_BUDGET; k++, cursor++){
+        const i4 = cursor * 4;
+        const rf = gRadFrac[cursor];
+        gP01[i4+0] = old[0]; gP01[i4+1] = old[1];
+        gP01[i4+2] = nx;     gP01[i4+3] = ny;
+        gP23[i4+0] = rx * rf; gP23[i4+1] = ry * rf;
+        gP23[i4+2] = 0; gP23[i4+3] = 0;
+        gCol[i4+0] = rgb[0]; gCol[i4+1] = rgb[1]; gCol[i4+2] = rgb[2]; gCol[i4+3] = alpha;
+        gMeta[i4+0] = gAngle[cursor];
+        gMeta[i4+1] = gSpeed[cursor];
+        gMeta[i4+2] = isPin ? (gSz[cursor] * 1.2) : gSz[cursor];
+        gMeta[i4+3] = isPin ? 2.0 : 0.0;
+      }
+    }
+    prevCountryPos = nextPos;
+    gpu.uploadParticles(gP01, gP23, gCol, gMeta, cursor, 1, !!animateMorph);
+    syncGpuControls();
+  }
 
   function resizeCanvas(){
     const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -334,6 +424,7 @@ def build_v03(repo_root, out_dir, ideas_by_id, options_rows):
     canvas.style.width = w + 'px';
     canvas.style.height = h + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    gpu.resize(w, h);
   }
 
   function syncPlayBtn(){
@@ -600,7 +691,8 @@ def build_v03(repo_root, out_dir, ideas_by_id, options_rows):
       });
     }
 
-    // Draw bubbles largest-first so small bubbles stay clickable
+    // Draw bubbles largest-first so small bubbles stay clickable (translucent glass lens when GPU 200k galaxy is active)
+    const gpuOn = gpu.ok && !!shell.state.opts.v03_gpu_pop_cloud;
     pts.sort((a,b) => b.rad - a.rad);
     const hasPins = st.pinned.size > 0 && shell.state.opts.v03_trails;
     pts.forEach(p => {
@@ -608,11 +700,22 @@ def build_v03(repo_root, out_dir, ideas_by_id, options_rows):
       const isPin = st.pinned.has(p.c.n);
       ctx.beginPath(); ctx.arc(p.px, p.py, p.rad, 0, Math.PI * 2);
       ctx.fillStyle = col;
-      ctx.globalAlpha = isPin ? 0.92 : hasPins ? 0.56 : 0.78;
+      ctx.globalAlpha = gpuOn
+        ? (isPin ? 0.36 : hasPins ? 0.16 : 0.24)
+        : (isPin ? 0.92 : hasPins ? 0.56 : 0.78);
       ctx.fill();
+      if (gpuOn && p.rad >= 5){
+        // PR 684 Fresnel upper-left specular lens crescent on glass orb
+        ctx.beginPath();
+        ctx.arc(p.px - p.rad * 0.24, p.py - p.rad * 0.24, Math.max(1.5, p.rad * 0.35), 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.globalAlpha = isPin ? 0.34 : 0.18;
+        ctx.fill();
+      }
       ctx.globalAlpha = 1;
-      ctx.strokeStyle = isPin ? ink : getCss('--bg-elev');
-      ctx.lineWidth = isPin ? 2.2 : 1;
+      ctx.beginPath(); ctx.arc(p.px, p.py, p.rad, 0, Math.PI * 2);
+      ctx.strokeStyle = isPin ? ink : (gpuOn ? col : getCss('--bg-elev'));
+      ctx.lineWidth = isPin ? 2.2 : (gpuOn ? 1.4 : 1);
       if (shell.state.opts.v03_direct_labels && !isPin && REG_PATTERNS[p.c.r] === 'dashed') ctx.setLineDash([3,2]);
       ctx.stroke();
       ctx.setLineDash([]);
@@ -640,7 +743,7 @@ def build_v03(repo_root, out_dir, ideas_by_id, options_rows):
     }
   }
 
-  function drawWorld(){
+  function drawWorld(animateMorph){
     const w = canvas.clientWidth, h = canvas.clientHeight;
     ctx.clearRect(0, 0, w, h);
     hitBubbles = [];
@@ -660,12 +763,13 @@ def build_v03(repo_root, out_dir, ideas_by_id, options_rows):
     } else {
       drawPanel({ left: 66, top: 18, right: w - 18, bottom: h - 36 }, null, true);
     }
+    syncWorldGpu(hitBubbles, w, h, animateMorph);
   }
 
   function refreshAll(){
     renderRegLegend();
     renderKPIs();
-    drawWorld();
+    drawWorld(true);
   }
 
   canvas.addEventListener('mousemove', e => {
@@ -710,18 +814,19 @@ def build_v03(repo_root, out_dir, ideas_by_id, options_rows):
       st.year += dt * 4.5;
       if (st.year >= 2020){ st.year = 2020; st.playing = false; syncPlayBtn(); }
       renderKPIs();
-      drawWorld();
+      drawWorld(false);
     }
+    if (gpu.ok) gpu.render(ts, shell.state.theme === 'dark', shell.state.calm);
     requestAnimationFrame(tick);
   }
 
-  window.addEventListener('resize', () => { resizeCanvas(); drawWorld(); });
-  if (window.ResizeObserver) new ResizeObserver(() => { resizeCanvas(); drawWorld(); }).observe(canvas.parentElement);
+  window.addEventListener('resize', () => { resizeCanvas(); drawWorld(false); });
+  if (window.ResizeObserver) new ResizeObserver(() => { resizeCanvas(); drawWorld(false); }).observe(canvas.parentElement);
   syncPlayBtn();
   syncQuickBtns();
-  refreshAll();
   resizeCanvas();
-  drawWorld();
+  syncGpuControls();
+  refreshAll();
   requestAnimationFrame(tick);
 })();
 """

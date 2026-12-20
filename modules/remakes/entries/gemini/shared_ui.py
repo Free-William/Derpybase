@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Shared CSS/JS design system, dual-look shell (Look A Rail vs Look B HUD Radial),
-semantic provenance cards, pentatonic audio, URL-hash options, and accessible table view
-for Gemini's blind-remakes pieces."""
+semantic provenance cards, pentatonic audio, URL-hash options, accessible table view,
+and WebGL2/WebGPU shader runtime for Gemini's blind-remakes pieces."""
+from shared_gpu import SHARED_GPU_JS
 
 SHARED_CSS = r"""
 :root {
@@ -864,6 +865,7 @@ def wrap_html(title, subtitle, badge_text, badge_class, stage_html, hud_html, sc
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
 <title>{title} · Gemini Blind Remake</title>
 <style>
 {SHARED_CSS}
@@ -881,6 +883,8 @@ def wrap_html(title, subtitle, badge_text, badge_class, stage_html, hud_html, sc
       <span class="badge badge-family" title="Gemini family blind remake (Antigravity on DERPY)">Gemini</span>
     </div>
     <div class="top-controls">
+      <button type="button" id="btnGpuToggle" class="btn active" title="Toggle WebGL2/WebGPU flex vs simplified No-GPU fallback">GPU · WebGL2</button>
+      <button type="button" id="btnShaderLook" class="btn" title="Switch PR 684 GPU shader lighting: Desk Glass vs Arcade Neon">Desk Glass</button>
       <div class="seg" role="group" aria-label="UX Look switcher (P44)">
         <button type="button" data-look-btn="rail" class="on" title="Look A: Right collapsible Studio/Clinic Rail (L)">Rail</button>
         <button type="button" data-look-btn="hud" title="Look B: Full-canvas HUD with Radial Command Ring (L)">HUD Radial</button>
@@ -950,6 +954,9 @@ def wrap_html(title, subtitle, badge_text, badge_class, stage_html, hud_html, sc
 
 <div class="tip" id="tip" role="status" aria-live="polite"></div>
 
+<script>
+{SHARED_GPU_JS}
+</script>
 <script>
 {SHARED_JS}
 </script>

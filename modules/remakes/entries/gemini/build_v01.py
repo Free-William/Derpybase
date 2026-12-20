@@ -5,7 +5,7 @@
 import csv, json, os
 from shared_ui import wrap_html
 
-def build_v01(repo_root, out_dir, ideas_by_id, options_rows):
+def build_v01(repo_root, out_dir, ideas_by_id, options_rows, gpu_effects=None):
     jpath = os.path.join(repo_root, 'semantic-layer', 'ux', 'journeys', 'journeys.json')
     raw = json.load(open(jpath, encoding='utf-8'))
     focal = [it for it in raw['items'] if not it.get('lead')]
@@ -98,6 +98,7 @@ def build_v01(repo_root, out_dir, ideas_by_id, options_rows):
         'patients': packed,
         'semantics': semantics,
         'options': v01_opts,
+        'gpuEffects': gpu_effects or {},
     }
 
     extra_css = r"""
@@ -151,7 +152,8 @@ def build_v01(repo_root, out_dir, ideas_by_id, options_rows):
     <div class="viz-card">
       <div class="legend-bar" id="legendBar" aria-label="Active semantic color legend"></div>
       <div class="flow-stage" id="flowStage">
-        <canvas id="flowCanvas" aria-label="Interactive patient journey flow visualization"></canvas>
+        <canvas id="flowGpuCanvas" style="z-index:1;pointer-events:none;" aria-hidden="true"></canvas>
+        <canvas id="flowCanvas" style="z-index:2;" aria-label="Interactive patient journey flow visualization"></canvas>
         <div class="microscope" id="microscope" role="region" aria-label="Selected patient microscope"></div>
       </div>
       <div class="playback-bar">
@@ -427,10 +429,10 @@ def build_v01(repo_root, out_dir, ideas_by_id, options_rows):
         rows: fp
       };
     },
-    onOptChange(){ syncStrips(); refreshAll(); },
-    onTheme(){ drawAll(); },
+    onOptChange(){ syncStrips(); syncGpuControls(); refreshAll(); },
+    onTheme(){ rebuildGpuStreams(filteredPatients(), catList(st.colorBy)); drawAll(); },
     onCalm(c){ if (c) { st.playing = false; syncPlayBtn(); } drawAll(); },
-    onResize(){ resizeCanvases(); drawAll(); },
+    onResize(){ resizeCanvases(); rebuildGpuStreams(filteredPatients(), catList(st.colorBy)); drawAll(); },
     onTogglePlay(){ st.playing = !st.playing; syncPlayBtn(); },
     onReset(){
       st.colorBy='channel'; st.sizeBy='uniform'; st.filterField='all'; st.filterVal='ALL';
@@ -492,6 +494,7 @@ def build_v01(repo_root, out_dir, ideas_by_id, options_rows):
   }));
 
   // Canvas & layout setup
+  const flowGpuCanvas = document.getElementById('flowGpuCanvas');
   const flowCanvas = document.getElementById('flowCanvas');
   const fCtx = flowCanvas.getContext('2d');
   const rainCanvas = document.getElementById('rainCanvas');
@@ -499,8 +502,90 @@ def build_v01(repo_root, out_dir, ideas_by_id, options_rows):
   const surgeCanvas = document.getElementById('surgeCanvas');
   const sCtx = surgeCanvas.getContext('2d');
 
+  let syncGpuControls = () => {};
+  const gpu = GeminiGPU.createEngine(flowGpuCanvas, {
+    pieceId: 'v01-patient-journeys',
+    gpuEffects: DATA.gpuEffects,
+    onTelemetryUpdate(){ syncGpuControls(); }
+  });
+  syncGpuControls = GeminiGPU.wireHeaderControls(shell, 'v01_gpu_flex', 'v01_gpu_arcade', gpu);
+
+  const GPU_BUDGET = (DATA.gpuEffects && DATA.gpuEffects.desk && DATA.gpuEffects.desk.mark_budget) || 120000;
+  const gP01 = new Float32Array(GPU_BUDGET * 4);
+  const gP23 = new Float32Array(GPU_BUDGET * 4);
+  const gCol = new Float32Array(GPU_BUDGET * 4);
+  const gMeta = new Float32Array(GPU_BUDGET * 4);
+
   let nodePos = {};
   let dotPositions = [];
+
+  function rebuildGpuStreams(fp, cats){
+    if (!gpu.ok) return;
+    const w = Math.max(120, flowCanvas.clientWidth || 800);
+    const h = Math.max(120, flowCanvas.clientHeight || 400);
+    if (!Object.keys(nodePos).length) computeNodes();
+
+    // Collect weighted edges with dominant semantic cohort color
+    const edges = [];
+    const eMap = new Map();
+    fp.forEach(p => {
+      const colHex = colorFor(p[st.colorBy], cats);
+      for (let i = 0; i < p.path.length - 1; i++){
+        const a = DATA.stages[p.path[i][0]], b = DATA.stages[p.path[i+1][0]];
+        if (a === b || (i === 0 && a === 'home')) continue;
+        const na = nodePos[a], nb = nodePos[b];
+        if (!na || !nb) continue;
+        const isBack = nb.col < na.col;
+        if (isBack && !shell.state.opts.v01_return_arcs) continue;
+        const key = a + '>' + b + '|' + colHex;
+        let rec = eMap.get(key);
+        if (!rec){
+          rec = { na, nb, isBack, col: GeminiGPU.parseColorRGB(isBack ? getCss('--danger') : colHex), cnt: 0 };
+          eMap.set(key, rec);
+          edges.push(rec);
+        }
+        rec.cnt++;
+      }
+    });
+
+    const totW = edges.reduce((s, e) => s + e.cnt, 0) || 1;
+    let seed = 1337;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+
+    let cursor = 0;
+    const isDark = shell.state.theme === 'dark';
+    for (let ei = 0; ei < edges.length && cursor < GPU_BUDGET; ei++){
+      const e = edges[ei];
+      const alloc = ei === edges.length - 1
+        ? (GPU_BUDGET - cursor)
+        : Math.max(12, Math.round((e.cnt / totW) * GPU_BUDGET));
+      const x0 = e.na.x / w, y0 = e.na.y / h;
+      const x3 = e.nb.x / w, y3 = e.nb.y / h;
+      const midX = (x0 + x3) * 0.5;
+      const archY = Math.max(0.06, Math.min(y0, y3) - 0.14 - Math.min(0.12, e.cnt * 0.003));
+      const c1x = midX, c1y = e.isBack ? archY : y0;
+      const c2x = midX, c2y = e.isBack ? archY : y3;
+      const baseAlpha = isDark ? (e.isBack ? 0.52 : 0.28) : (e.isBack ? 0.44 : 0.22);
+
+      for (let k = 0; k < alloc && cursor < GPU_BUDGET; k++, cursor++){
+        const i4 = cursor * 4;
+        const jy = (rnd() - 0.5) * 0.032;
+        const jx = (rnd() - 0.5) * 0.014;
+        gP01[i4+0] = x0 + jx; gP01[i4+1] = y0 + jy;
+        gP01[i4+2] = c1x + jx; gP01[i4+3] = c1y + jy * 1.3;
+        gP23[i4+0] = c2x + jx; gP23[i4+1] = c2y + jy * 1.3;
+        gP23[i4+2] = x3 + jx; gP23[i4+3] = y3 + jy;
+        gCol[i4+0] = e.col[0]; gCol[i4+1] = e.col[1]; gCol[i4+2] = e.col[2];
+        gCol[i4+3] = baseAlpha * (0.55 + rnd() * 0.65);
+        gMeta[i4+0] = rnd();
+        gMeta[i4+1] = (e.isBack ? 0.55 : 0.35) + rnd() * 0.65;
+        gMeta[i4+2] = e.isBack ? (2.4 + rnd() * 2.2) : (1.7 + rnd() * 1.8);
+        gMeta[i4+3] = e.isBack ? 1.0 : 0.0;
+      }
+    }
+    gpu.uploadParticles(gP01, gP23, gCol, gMeta, cursor, 0, false);
+    syncGpuControls();
+  }
 
   function resizeCanvases(){
     const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -513,6 +598,7 @@ def build_v01(repo_root, out_dir, ideas_by_id, options_rows):
       c.style.width = w + 'px';
       c.style.height = h + 'px';
       c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (c === flowCanvas) gpu.resize(w, h);
     }
     computeNodes();
   }
@@ -726,10 +812,17 @@ def build_v01(repo_root, out_dir, ideas_by_id, options_rows):
       dotPositions.push({ p, x: px, y: py, r: rad, col: colorFor(p[st.colorBy], cats) });
     });
 
-    // Draw stage nodes & IDEA-04 Mini Motorways Bottleneck Heat Rings
+    // Draw stage nodes & IDEA-04 Mini Motorways Bottleneck Heat Rings + GPU Thermal Field hotspots
     const pulsePhase = shell.state.calm ? 0 : (Math.sin(performance.now() / 280) * 0.5 + 0.5);
+    const gpuSpots = [];
     Object.values(nodePos).forEach(n => {
       const cnt = census[n.key] || 0;
+      if (shell.state.opts.v01_bottleneck_rings && n.target && cnt > n.target){
+        const stress = Math.min(1, (cnt - n.target) / n.target);
+        gpuSpots.push({ x: n.x / w, y: n.y / h, r: 0.14 + stress * 0.09, w: 0.55 + stress * 0.45, color: stress > 0.5 ? getCss('--danger') : getCss('--warn') });
+      } else if (cnt > 18){
+        gpuSpots.push({ x: n.x / w, y: n.y / h, r: 0.11, w: Math.min(0.45, cnt / 220), color: getCss('--acc') });
+      }
       if (shell.state.opts.v01_bottleneck_rings && n.target && cnt > n.target){
         const stress = Math.min(1, (cnt - n.target) / n.target);
         ctx.beginPath();
@@ -785,6 +878,7 @@ def build_v01(repo_root, out_dir, ideas_by_id, options_rows):
       ctx.textBaseline = 'middle';
       ctx.fillText(tag, n.x, n.y - 22.5);
     });
+    if (gpu.ok) gpu.setHotspots(gpuSpots);
 
     // Highlight selected patient path
     if (selectedPt){
@@ -920,6 +1014,7 @@ def build_v01(repo_root, out_dir, ideas_by_id, options_rows):
     const cats = catList(st.colorBy);
     renderKPIs(fp);
     renderLegend(cats);
+    rebuildGpuStreams(fp, cats);
     drawAll();
   }
 
@@ -958,7 +1053,7 @@ def build_v01(repo_root, out_dir, ideas_by_id, options_rows):
     if (best) openMicroscope(best.p);
   });
 
-  // Animation loop
+  // Animation loop (60fps GPU 120k clinical stream + 2D interactive overlay)
   let lastTs = performance.now();
   function tick(ts){
     const dt = Math.min(0.05, (ts - lastTs) / 1000);
@@ -970,16 +1065,17 @@ def build_v01(repo_root, out_dir, ideas_by_id, options_rows):
       drawFlow(fp, catList(st.colorBy));
       drawSurge(fp);
     }
+    if (gpu.ok) gpu.render(ts, shell.state.theme === 'dark', shell.state.calm);
     requestAnimationFrame(tick);
   }
 
-  window.addEventListener('resize', () => { resizeCanvases(); drawAll(); });
-  if (window.ResizeObserver) new ResizeObserver(() => { resizeCanvases(); drawAll(); }).observe(flowCanvas.parentElement);
+  window.addEventListener('resize', () => { resizeCanvases(); rebuildGpuStreams(filteredPatients(), catList(st.colorBy)); drawAll(); });
+  if (window.ResizeObserver) new ResizeObserver(() => { resizeCanvases(); rebuildGpuStreams(filteredPatients(), catList(st.colorBy)); drawAll(); }).observe(flowCanvas.parentElement);
   syncStrips();
   syncPlayBtn();
-  refreshAll();
   resizeCanvases();
-  drawAll();
+  syncGpuControls();
+  refreshAll();
   requestAnimationFrame(tick);
 })();
 """

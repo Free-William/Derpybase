@@ -1,0 +1,1 @@
+C61 Codex DERPY. Predict existing rows miss one reproducible dead end (0/1), candidate records it with evidence and a concrete reopening condition (1/1). Check B35 held field first, otherwise test a missed case in the recording process. Preserve existing catches and count distinct families conservatively.

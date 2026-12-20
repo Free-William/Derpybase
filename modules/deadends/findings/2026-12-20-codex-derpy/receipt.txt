@@ -1,0 +1,4 @@
+interpreter [{'price': 500}] 500 expected 500
+interpreter [] "TypeError argument of type 'Held' is not iterable" expected held: nothing to take the first of
+compiled [{'price': 500}] 500 expected 500
+compiled [] "TypeError 'Held' object is not subscriptable" expected held: nothing to take the first of

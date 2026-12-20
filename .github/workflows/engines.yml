@@ -34,5 +34,5 @@ jobs:
         run: node semantic-layer/ux/engines/test_mark_input.js
       - name: Contrast as rendered (lit, plain SVG, forced colours)
         run: node semantic-layer/ux/engines/test_contrast.js --report
-      - name: Deliberate breaks (tools/mutate), last: every suite above has shown its own failures first
+      - name: Deliberate breaks (tools/mutate), run last so each suite above shows its own failures first
         run: python tools/mutate/run.py semantic-layer/ux/engines

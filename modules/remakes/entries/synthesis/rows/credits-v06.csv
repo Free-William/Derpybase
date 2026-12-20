@@ -1,0 +1,12 @@
+idea,from,here
+Funnel plot with 95% and 99.8% limits against group size,Claude round 2 (after Spiegelhalter),the default view
+Measure cards that refuse totals as rates and say why,Claude round 2 (after Factorio),Rate and Across sockets
+Lineage strip: the formula built from the measure rows,Claude round 2,bottom-left box
+What if: hypothetical outcome draws,Claude round 2 (after Hullman),What if button (H)
+Equity scatter of two rates with weighted all-groups lines,Gemini round 2,Scatter view and the Across socket
+Care-gap matrix,Gemini round 2,Matrix view (cell shade = standard errors from all groups)
+Three-view spring morph of the same marks,Gemini round 2,"Funnel, Scatter and Matrix glide into each other (V)"
+Flying measure definitions,Gemini round 2,a formula capsule flies from the card to its socket
+Denominator-safe math called out,Gemini round 2,"scatter note: weighted by denominators, never an average of rates"
+Calm mode,Gemini round 2,Calm button (C) stops pulses and shimmer
+Deck and fan looks,Claude round 2,Look A / Look B (L)

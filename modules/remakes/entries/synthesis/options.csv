@@ -1,0 +1,12 @@
+option_id,piece,label,what_it_changes,default,idea_id,how_to_toggle
+s-v06-01,v06,Funnel plot with 95% and 99.8% limits against group size,the default view,1,S06-01,
+s-v06-02,v06,Measure cards that refuse totals as rates and say why,Rate and Across sockets,1,S06-02,
+s-v06-03,v06,Lineage strip: the formula built from the measure rows,bottom-left box,1,S06-03,
+s-v06-04,v06,What if: hypothetical outcome draws,What if button (H),1,S06-04,
+s-v06-05,v06,Equity scatter of two rates with weighted all-groups lines,Scatter view and the Across socket,1,S06-05,
+s-v06-06,v06,Care-gap matrix,Matrix view (cell shade = standard errors from all groups),1,S06-06,
+s-v06-07,v06,Three-view spring morph of the same marks,"Funnel, Scatter and Matrix glide into each other (V)",1,S06-07,
+s-v06-08,v06,Flying measure definitions,a formula capsule flies from the card to its socket,1,S06-08,
+s-v06-09,v06,Denominator-safe math called out,"scatter note: weighted by denominators, never an average of rates",1,S06-09,
+s-v06-10,v06,Calm mode,Calm button (C) stops pulses and shimmer,1,S06-10,
+s-v06-11,v06,Deck and fan looks,Look A / Look B (L),1,S06-11,

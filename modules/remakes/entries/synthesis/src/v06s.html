@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Synthesis · Measure Bench · Cedar Valley rates built from the layer rows</title>
+<style>/*CSS*/</style>
+</head>
+<body data-look="a" data-theme="light">
+<div id="app">
+  <header id="top">
+    <div class="brand">
+      <div class="t1">Cedar Valley <span class="dim">·</span> <b>Measure Bench</b> <span class="synb">synthesis</span></div>
+      <div class="t2" id="subtitle"></div>
+    </div>
+    <div id="kpis" role="group" aria-label="Key numbers"></div>
+    <div id="tools"><div id="views" class="seg" role="group" aria-label="View"></div>
+      <button class="tb" id="b-look" title="Switch look (L)"><span class="ic">◧</span><span class="lbl">Look A</span></button>
+      <button class="tb" id="b-dice" title="Hypothetical outcomes: redraw each group from its own rate (H)"><span class="ic">⚄</span><span class="lbl">What if</span></button>
+      <button class="tb" id="b-calm" title="Calm: no pulses or shimmer (C) · idea: Gemini"><span class="ic">◌</span><span class="lbl">Calm</span></button><button class="tb" id="b-credits" title="Who had each idea"><span class="ic">✦</span><span class="lbl">Credits</span></button><button class="tb ic-only" id="b-table" title="Table view (T)">▦</button>
+      <button class="tb ic-only" id="b-theme" title="Light or dark (D)">◑</button>
+      <button class="tb ic-only" id="b-sound" title="Sound (M), off by default">♪</button>
+    </div>
+  </header>
+  <main id="stage">
+    <div id="mapwrap">
+      <canvas id="gl"></canvas>
+      <canvas id="ov"></canvas>
+      <div id="sockets" role="toolbar" aria-label="Encodings: drop a field or measure on a socket"></div>
+      <div id="fan" hidden></div>
+      <div id="lineage" aria-live="polite"></div>
+      <div id="tip" role="tooltip" hidden></div>
+      <div id="tableview" hidden></div>
+    </div>
+    <aside id="deck" aria-label="The Cedar Valley layer">
+      <div class="deckhead">
+        <div class="dh1"><span class="glyph">☰</span> Cedar Valley layer <span class="count" id="rowcount"></span></div>
+        <div class="dh2">semantic-layer/ux/suite/rows/*-examples.csv</div>
+        <input id="deckfind" type="search" placeholder="Filter fields and measures…" aria-label="Filter">
+      </div>
+      <div id="cards"></div>
+      <button id="deckpin" title="Fold the deck ( [ )">⟩</button>
+    </aside>
+  </main>
+</div>
+<svg id="cables" aria-hidden="true"></svg>
+<div id="ghost" hidden></div>
+<div id="dropwhy" hidden></div>
+<script>/*ROWS*/</script>
+<script>/*JS*/</script>
+</body>
+</html>

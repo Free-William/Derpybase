@@ -6,3 +6,4 @@ chatgpt-derpy,ChatGPT/Codex second take (DERPY),codex on DERPY (headless),cloud 
 claude/r2,Claude (Opus 5.5) round 2,cloud container,BRIEF.md section 9,claude/blind-remakes
 chatgpt/r2,ChatGPT/Codex (BEAST) round 2,codex on BEAST (headless),cloud.000255-257,PR 707
 gemini/r2,Gemini/Antigravity (DERPY) round 2,antigravity on DERPY,cloud.000255-257,PR 712
+synthesis,Synthesis of Will's picks (built by Claude; every idea credited),cloud container,rows/forks-picks.csv,claude/blind-remakes

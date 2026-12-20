@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Synthesis · Measure Bench · Cedar Valley rates built from the layer rows</title>
+<style>:root{
+  --bg:#f5f4ef;--surface:#ffffff;--panel:rgba(255,255,255,.78);--panel-solid:#fff;--ink:#1c1c21;--ink2:#5d5d66;--ink3:#8a8a93;
+  --line:rgba(28,28,33,.10);--line2:rgba(28,28,33,.18);--care:#e76f51;--fin:#4b3fd1;--accent:#2f6fde;--ok:#1f9d55;--bad:#d42a3c;
+  --shadow:0 1px 2px rgba(20,20,30,.06),0 8px 24px rgba(20,20,30,.10);--shadow-hi:0 2px 4px rgba(20,20,30,.08),0 18px 48px rgba(20,20,30,.20);
+  --r:12px;--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1);
+  --deck:312px;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+[data-theme=dark]{
+  --bg:#101116;--surface:#16171e;--panel:rgba(28,29,38,.80);--panel-solid:#1c1d26;--ink:#ecebf2;--ink2:#a9a8b6;--ink3:#7b7a88;
+  --line:rgba(236,235,242,.09);--line2:rgba(236,235,242,.18);--care:#f08a6e;--fin:#8f84ff;--accent:#6aa2ff;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);--shadow-hi:0 2px 4px rgba(0,0,0,.5),0 18px 48px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden}
+button{font:inherit;color:inherit}
+#app{user-select:none;-webkit-user-select:none;display:grid;grid-template-rows:auto 1fr auto;height:100vh}
+#top{display:flex;align-items:center;gap:14px;padding:10px 14px 8px;z-index:5}
+.brand{min-width:170px;flex:0 1 270px}
+.brand .t1{font-size:15px;letter-spacing:-.01em}.brand .t1 b{font-weight:650}
+.brand .t2{font-size:11.5px;color:var(--ink2);margin-top:2px;line-height:1.3;max-height:2.6em;overflow:hidden}
+.dim{color:var(--ink3)}
+#kpis{display:flex;gap:8px;flex:1 1 auto;justify-content:center;min-width:0}
+.kpi{position:relative;background:var(--panel);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);
+  border:1px solid var(--line);border-radius:10px;padding:6px 10px 5px;min-width:84px;cursor:default;box-shadow:var(--shadow);
+  transition:transform .25s var(--spring),box-shadow .25s var(--ease),border-color .2s}
+.kpi.opens{cursor:pointer}.kpi.opens:hover{transform:translateY(-2px);box-shadow:var(--shadow-hi)}
+.kpi.opens:active{transform:translateY(0) scale(.98)}
+.kpi.on{border-color:currentColor}
+.kpi .n{font-size:19px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.kpi .l{font-size:10px;color:var(--ink2);white-space:nowrap}
+.kpi .lay{position:absolute;left:8px;right:8px;top:0;height:2px;border-radius:0 0 2px 2px}
+.kpi canvas{position:absolute;right:6px;top:7px;width:38px;height:16px;opacity:.75}
+#tools{display:flex;gap:6px;align-items:center}
+#find{width:150px;border:1px solid var(--line2);background:var(--panel-solid);color:var(--ink);border-radius:999px;padding:6px 12px;font:12px inherit;outline:none;transition:width .3s var(--ease),box-shadow .2s}
+#find:focus{width:230px;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.tb{white-space:nowrap;display:flex;gap:5px;align-items:center;border:1px solid var(--line2);background:var(--panel-solid);border-radius:999px;padding:5px 10px;font-size:12px;cursor:pointer;
+  transition:transform .18s var(--spring),background .2s,box-shadow .2s}
+.tb:hover{transform:translateY(-1px);box-shadow:var(--shadow)}.tb:active{transform:scale(.95)}
+.tb.ic-only{width:30px;height:30px;justify-content:center;padding:0}
+.tb.on{background:var(--ink);color:var(--bg)}
+#stage{position:relative;display:grid;grid-template-columns:1fr var(--deck);min-height:0;transition:grid-template-columns .45s var(--ease)}
+[data-look=b] #stage,#stage.folded{grid-template-columns:1fr 0px}
+#mapwrap{position:relative;min-width:0;min-height:0;overflow:hidden}
+#gl,#ov{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ov{pointer-events:none}
+#cables{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:30;overflow:visible}
+#cables path{fill:none;stroke-linecap:round}
+#cables .glow{stroke-width:7;opacity:.18;filter:blur(3px)}
+#cables .core{stroke-width:1.6;stroke-dasharray:3 7;animation:flow 1.1s linear infinite}
+#cables .core.solid{stroke-dasharray:none}
+@keyframes flow{to{stroke-dashoffset:-20}}
+/* sockets */
+#sockets{position:absolute;left:12px;top:10px;display:flex;gap:8px;z-index:8;flex-wrap:wrap;max-width:calc(100% - 24px)}
+.sock{position:relative;display:flex;align-items:center;gap:7px;padding:5px 10px 5px 6px;border-radius:12px;background:var(--panel);
+  backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--line);box-shadow:var(--shadow);
+  cursor:pointer;transition:transform .25s var(--spring),box-shadow .25s,border-color .2s,opacity .3s;min-height:38px;user-select:none}
+.sock:hover{transform:translateY(-2px);box-shadow:var(--shadow-hi)}
+.sock .well{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:14px;background:color-mix(in srgb,var(--ink) 6%,transparent);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.18);transition:background .3s}
+.sock .what{display:flex;flex-direction:column;line-height:1.15}
+.sock .enc{font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3)}
+.sock .fld{font-size:12.5px;font-weight:600;white-space:nowrap}
+.sock .fld .gen{font-weight:400;color:var(--ink3);font-size:10px;margin-left:4px}
+.sock .stripe{position:absolute;left:10px;right:10px;bottom:-1px;height:2px;border-radius:2px}
+.sock .x{margin-left:2px;opacity:0;font-size:11px;color:var(--ink3);transition:opacity .2s}.sock:hover .x{opacity:1}
+.sock.yes{border-color:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 22%,transparent),var(--shadow-hi);transform:translateY(-2px) scale(1.03)}
+.sock.yes .well{background:color-mix(in srgb,var(--ok) 25%,transparent);animation:breathe 1.2s ease-in-out infinite}
+.sock.no{opacity:.45;filter:saturate(.3)}
+.sock.hot{transform:translateY(-3px) scale(1.08);box-shadow:0 0 0 5px color-mix(in srgb,var(--ok) 35%,transparent),var(--shadow-hi)}
+.sock.snap{animation:snap .5s var(--spring)}
+.sock.empty .fld{color:var(--ink3);font-weight:450}
+@keyframes breathe{50%{box-shadow:inset 0 1px 3px rgba(0,0,0,.18),0 0 12px color-mix(in srgb,var(--ok) 60%,transparent)}}
+@keyframes snap{0%{transform:scale(1.15)}60%{transform:scale(.96)}100%{transform:scale(1)}}
+.legend{position:absolute;left:0;top:calc(100% + 6px);min-width:190px;background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:var(--shadow);font-size:11.5px;display:none}
+.sock.showleg .legend{display:block}
+.leg{display:flex;align-items:center;gap:6px;padding:2px 4px;border-radius:6px;cursor:pointer}
+.leg:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.leg .sw{width:10px;height:10px;border-radius:50%;flex:none}.leg .sw.hollow{background:transparent!important;border:2px solid}
+.leg .c{margin-left:auto;color:var(--ink3);font-variant-numeric:tabular-nums}
+.ramp{height:8px;border-radius:4px;margin:4px 4px 2px}.rampl{display:flex;justify-content:space-between;padding:0 4px;color:var(--ink3);font-size:10px}
+/* deck */
+#deck{position:relative;background:var(--panel);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
+  border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;z-index:6;box-shadow:-12px 0 32px rgba(0,0,0,.06)}
+[data-look=b] #deck,#stage.folded #deck{overflow:hidden}
+.deckhead{padding:10px 12px 8px;border-bottom:1px solid var(--line)}
+.dh1{font-weight:650;font-size:13px}.dh1 .count{font-weight:400;color:var(--ink3);font-size:11px;margin-left:4px}
+.dh2{font:10.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink3);margin:2px 0 7px}
+#deckfind{width:100%;border:1px solid var(--line2);background:var(--panel-solid);color:var(--ink);border-radius:8px;padding:5px 9px;font:12px inherit;outline:none}
+#cards{overflow:auto;padding:6px 10px 40px;flex:1;scrollbar-width:thin}
+.grp{margin:10px 2px 5px;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.grp .dot{width:8px;height:8px;border-radius:50%}
+.grp .more{margin-left:auto;text-transform:none;letter-spacing:0;cursor:pointer;color:var(--accent);font-size:11px;background:none;border:0;padding:0}
+.card{position:relative;display:grid;grid-template-columns:22px 1fr auto;gap:2px 8px;align-items:center;padding:7px 9px 7px 10px;margin:4px 0;border-radius:10px;
+  background:var(--panel-solid);border:1px solid var(--line);cursor:grab;touch-action:none;user-select:none;
+  transition:transform .22s var(--spring),box-shadow .22s var(--ease),border-color .2s,opacity .2s}
+.card::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--lay)}
+.card:hover{transform:translateX(-3px);box-shadow:var(--shadow);border-color:var(--line2)}
+.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card .g{font-size:13px;color:var(--ink2);text-align:center}
+.card .nm{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .role{font-size:9.5px;padding:1px 6px;border-radius:999px;border:1px solid var(--line2);color:var(--ink2);white-space:nowrap}
+.card .meta{grid-column:2/4;font-size:10.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .more{grid-column:1/4;font-size:11px;color:var(--ink2);line-height:1.4;max-height:0;overflow:hidden;transition:max-height .35s var(--ease),margin .3s}
+.card.open .more{max-height:180px;margin-top:5px}
+.card .more dl{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;margin:5px 0 0}.card .more dt{color:var(--ink3)}.card .more dd{margin:0}
+.card.bound{border-color:color-mix(in srgb,var(--lay) 60%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--lay) 18%,transparent)}
+.card .used{font-size:9.5px;color:var(--lay);font-weight:600;margin-left:4px}
+.card.dragging{opacity:.35}
+.card.focusc{animation:pulse 1s var(--ease) 2}
+@keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--lay) 35%,transparent)}}
+#deckpin{position:absolute;left:-26px;top:50%;width:26px;height:46px;border-radius:8px 0 0 8px;border:1px solid var(--line);border-right:0;background:var(--panel);cursor:pointer;color:var(--ink2)}
+#stage.folded #deckpin{transform:scaleX(-1);border-radius:0 8px 8px 0;border:1px solid var(--line);border-left:0}
+[data-look=b] #deckpin{display:none}
+/* ghost while dragging */
+#ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;will-change:transform;padding:7px 11px;border-radius:10px;background:var(--panel-solid);
+  border:1px solid var(--line2);box-shadow:var(--shadow-hi),0 0 0 3px color-mix(in srgb,var(--lay) 30%,transparent);font-size:12.5px;font-weight:600;display:flex;gap:7px;align-items:center}
+#ghost .role{font-size:9.5px;font-weight:400;color:var(--ink2)}
+#dropwhy{position:fixed;z-index:51;pointer-events:none;font-size:11px;padding:4px 8px;border-radius:7px;background:var(--ink);color:var(--bg);max-width:260px;box-shadow:var(--shadow)}
+/* fan (look B) */
+#fan{position:absolute;inset:0;z-index:20}
+#fan .scrim{position:absolute;inset:0;background:radial-gradient(circle at var(--fx) var(--fy),transparent 0,color-mix(in srgb,var(--bg) 55%,transparent) 520px);animation:fadein .25s}
+#fan .fc{position:absolute;width:150px;padding:8px 10px;border-radius:12px;background:var(--panel-solid);border:1px solid var(--line2);box-shadow:var(--shadow-hi);
+  transform-origin:50% 160%;cursor:pointer;transition:transform .35s var(--spring),box-shadow .2s,opacity .3s;font-size:12px}
+#fan .fc::before{content:"";position:absolute;left:10px;right:10px;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--lay)}
+#fan .fc .nm{font-weight:650;font-size:12.5px;margin-top:2px}#fan .fc .rl{font-size:10px;color:var(--ink3)}
+#fan .fc .ab{font-size:10.5px;color:var(--ink2);margin-top:4px;line-height:1.35;max-height:0;overflow:hidden;transition:max-height .3s}
+#fan .fc:hover,#fan .fc.kb{z-index:5;box-shadow:0 0 0 3px color-mix(in srgb,var(--lay) 35%,transparent),var(--shadow-hi)}
+#fan .fc:hover .ab,#fan .fc.kb .ab{max-height:120px}
+#fan .fc.cur{outline:2px solid var(--lay)}
+#fan .fanhint{position:absolute;font-size:11px;color:var(--ink2);background:var(--panel);padding:4px 9px;border-radius:999px;border:1px solid var(--line);backdrop-filter:blur(10px)}
+@keyframes fadein{from{opacity:0}}
+/* recipe + ticker */
+#recipe{position:absolute;left:12px;bottom:10px;z-index:8;background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);
+  border-radius:10px;box-shadow:var(--shadow);font:11px ui-monospace,SFMono-Regular,Menlo,monospace;padding:6px 8px;max-width:min(560px,calc(100% - 24px));transition:opacity .3s}
+#recipe .rh{display:flex;gap:8px;align-items:center;font:600 10px Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:3px}
+#recipe .rh button{margin-left:auto;font:11px Inter,system-ui,sans-serif;text-transform:none;letter-spacing:0;border:1px solid var(--line2);background:var(--panel-solid);border-radius:6px;padding:1px 7px;cursor:pointer}
+#recipe table{border-collapse:collapse}#recipe td{padding:1px 8px 1px 0;white-space:nowrap}
+#recipe td.k{color:var(--ink3)}#recipe td.f{cursor:pointer;font-weight:600}#recipe td.f:hover{text-decoration:underline}
+#recipe tr.flash td{animation:rowflash 1.2s var(--ease)}
+@keyframes rowflash{0%{background:color-mix(in srgb,var(--ok) 30%,transparent)}}
+#recipe.collapsed table{display:none}
+#ticker{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);z-index:9;font:12px ui-monospace,SFMono-Regular,Menlo,monospace;pointer-events:none;text-align:center}
+#ticker .tl{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:8px;padding:4px 10px;margin:3px auto;width:max-content;max-width:80vw;
+  box-shadow:var(--shadow);animation:tickin .35s var(--spring)}
+#ticker .tl .r{color:var(--accent)}#ticker .tl .a{color:var(--ink3)}
+#ticker .skip{font:11px Inter,system-ui,sans-serif;color:var(--ink3);margin-top:6px}
+@keyframes tickin{from{transform:translateY(-8px);opacity:0}}
+/* tooltip / cards */
+#tip,#pcard{position:absolute;z-index:25;pointer-events:none;background:var(--panel);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);
+  border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-hi);padding:9px 11px;font-size:12px;max-width:290px;animation:popin .18s var(--ease)}
+#pcard{pointer-events:auto;width:300px}
+@keyframes popin{from{opacity:0;transform:translateY(4px) scale(.98)}}
+.ph{font-weight:650;font-size:13px;display:flex;align-items:center;gap:6px}.ph .x{margin-left:auto;cursor:pointer;border:0;background:none;color:var(--ink3)}
+.psub{color:var(--ink2);font-size:11px;margin:1px 0 6px}
+.prow{display:grid;grid-template-columns:4px 112px 1fr;gap:6px;padding:2px 0;align-items:baseline;font-size:11.5px}
+.prow .ls{width:4px;height:12px;border-radius:2px;align-self:center}.prow .k{color:var(--ink2)}
+.prow .v{font-weight:550}
+.znote{font-size:11px;color:var(--ink2);line-height:1.35;margin-top:5px}
+.zstats{display:flex;gap:12px;margin-top:5px;font-size:11px}.zstats b{font-size:15px;display:block}
+/* finale + table */
+#finale,#tableview{position:absolute;right:16px;top:60px;z-index:12;background:var(--panel);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);
+  border-radius:14px;box-shadow:var(--shadow-hi);padding:12px 14px;width:min(520px,calc(100% - 32px));font-size:12px;animation:popin .4s var(--spring)}
+#tableview{left:16px;right:auto;max-height:calc(100% - 140px);overflow:auto;width:min(640px,calc(100% - 32px))}
+#tableview table{border-collapse:collapse;width:100%;font-size:11.5px}#tableview th,#tableview td{text-align:left;padding:3px 6px;border-bottom:1px solid var(--line)}
+#tableview td.n{text-align:right;font-variant-numeric:tabular-nums}
+.fh{font-weight:650;font-size:14px}.fs{color:var(--ink2);font-size:11px;margin:2px 0 8px}
+.frow{display:grid;grid-template-columns:110px 1fr 40px;gap:8px;align-items:center;margin:4px 0}
+.fbar{display:flex;height:16px;border-radius:5px;overflow:hidden;gap:2px}
+.fbar span{height:100%;transition:flex-grow .8s var(--ease)}
+.fleg{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:10.5px;color:var(--ink2)}.fleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.fnote{font-size:10.5px;color:var(--ink3);margin-top:6px}
+/* clock bar */
+#clockbar{display:grid;grid-template-columns:auto auto 1fr 150px;gap:12px;align-items:center;padding:8px 14px 10px;border-top:1px solid var(--line);background:var(--panel);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:5}
+.round{width:36px;height:36px;border-radius:50%;border:1px solid var(--line2);background:var(--panel-solid);cursor:pointer;font-size:12px;transition:transform .2s var(--spring),box-shadow .2s}
+.round:hover{box-shadow:var(--shadow);transform:scale(1.06)}.round:active{transform:scale(.92)}
+#clockpick{display:flex;background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:999px;padding:3px;position:relative}
+#clockpick button{border:0;background:none;border-radius:999px;padding:4px 10px;font-size:11.5px;cursor:pointer;position:relative;z-index:1;color:var(--ink2);transition:color .2s}
+#clockpick button.on{color:var(--ink)}
+#clockpick .pill{position:absolute;top:3px;bottom:3px;border-radius:999px;background:var(--panel-solid);box-shadow:var(--shadow);transition:left .35s var(--spring),width .35s var(--spring)}
+#ribbonwrap{position:relative;height:44px;cursor:ew-resize}
+#ribbon{position:absolute;inset:0;width:100%;height:100%}
+#beat{position:absolute;left:0;right:0;top:-30px;text-align:center;font-size:12.5px;color:var(--ink);pointer-events:none;transition:opacity .4s}
+#beat span{background:var(--panel);border:1px solid var(--line);padding:3px 10px;border-radius:999px;box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+#clocknow .big{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#clocknow .small{font-size:10.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:900px){:root{--deck:0px}#kpis .kpi:nth-child(n+4){display:none}.brand .t2{display:none}#find{width:110px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}}
+
+.legbar{flex-basis:100%;display:flex;flex-wrap:wrap;gap:2px 4px;align-items:center;font-size:11px;min-height:22px}
+.legbar .leg{background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;padding:2px 8px 2px 6px}
+.legbar .leg .c{margin-left:4px}
+.legbar .ramp{width:160px;margin:0}.legbar .rampl{gap:8px;padding:0 6px}
+.legbar .note{color:var(--ink3);font-size:10px;padding:0 4px}
+
+#recipe .rline{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:520px}#recipe .rline .k{color:var(--ink3)}
+#recipe:not(:hover):not(:focus-within):not(.open) .rh,#recipe:not(:hover):not(:focus-within):not(.open) table{display:none}
+#recipe:hover .rline,#recipe:focus-within .rline,#recipe.open .rline{display:none}
+#find,#deckfind,#recipe,#pcard,#tableview,#finale{user-select:text;-webkit-user-select:text}
+
+/* HUD corner brackets (sci-fi FUI touch, Will 07:13Z): thin glowing corners on floating cards */
+#tip::after,#pcard::after,#finale::after{content:"";position:absolute;inset:-4px;pointer-events:none;border-radius:14px;
+  background:linear-gradient(var(--accent),var(--accent)) 0 0/14px 1.5px,linear-gradient(var(--accent),var(--accent)) 0 0/1.5px 14px,
+  linear-gradient(var(--accent),var(--accent)) 100% 100%/14px 1.5px,linear-gradient(var(--accent),var(--accent)) 100% 100%/1.5px 14px;background-repeat:no-repeat;opacity:.7;
+  filter:drop-shadow(0 0 3px color-mix(in srgb,var(--accent) 70%,transparent))}
+
+/* ---- skins (Will 07:16Z): Meat, Pasta, Papercraft. Same data, same controls; only the material changes. ---- */
+[data-skin=meat]{--bg:#2a1416;--surface:#3a1c1e;--panel:rgba(247,226,220,.92);--panel-solid:#fbeee9;--ink:#2b1214;--ink2:#6e3b3b;--ink3:#9a6a66;--line:rgba(90,20,20,.16);--line2:rgba(90,20,20,.28);--accent:#c0392b}
+[data-skin=meat] #mapwrap{background:radial-gradient(ellipse at 30% 20%,#5a2a2a 0,#2a1416 60%),#2a1416}
+[data-skin=meat] #mapwrap::before{content:"";position:absolute;inset:0;opacity:.18;pointer-events:none;background:repeating-linear-gradient(115deg,transparent 0 38px,rgba(255,235,225,.5) 39px 41px,transparent 42px 90px)}
+[data-skin=meat] .sock,[data-skin=meat] .kpi,[data-skin=meat] #recipe{border-radius:18px 18px 18px 6px;box-shadow:0 2px 0 #b5525a,0 10px 24px rgba(0,0,0,.4)}
+[data-skin=meat] #top,[data-skin=meat] #clockbar{background:#f3ddd6;color:#2b1214}
+[data-skin=meat] .brand .t1 b{font-family:Georgia,serif;font-style:italic;color:#9b1d20}
+[data-skin=pasta]{--bg:#fff6e3;--panel:rgba(255,251,240,.94);--panel-solid:#fffaf0;--ink:#3b2a12;--ink2:#7a5a2a;--ink3:#a98a55;--line:rgba(160,110,30,.22);--line2:rgba(160,110,30,.35);--accent:#c0392b}
+[data-skin=pasta] #mapwrap{background:#fff;background-image:linear-gradient(90deg,rgba(200,40,40,.13) 50%,transparent 50%),linear-gradient(rgba(200,40,40,.13) 50%,transparent 50%);background-size:44px 44px}
+[data-skin=pasta] .sock,[data-skin=pasta] .kpi,[data-skin=pasta] .card,[data-skin=pasta] #recipe{border:2px solid #e8c46a;border-radius:16px;box-shadow:0 0 0 3px #fff3d0,0 6px 16px rgba(120,80,10,.18)}
+[data-skin=pasta] .sock .well{border-radius:50%;background:#f5d27a;box-shadow:inset 0 0 0 3px #e8b84a,inset 0 0 0 7px #f5d27a,inset 0 0 0 8px #d9a43a}
+[data-skin=pasta] .brand .t1 b{font-family:Georgia,serif;color:#c0392b}
+[data-skin=paper]{--bg:#ece7dc;--panel:#fbf9f4;--panel-solid:#fffdf8;--ink:#23211c;--ink2:#5f5a4f;--ink3:#8f897b;--line:rgba(0,0,0,.10);--line2:rgba(0,0,0,.18);--shadow:3px 4px 0 rgba(0,0,0,.12);--shadow-hi:5px 7px 0 rgba(0,0,0,.14);--accent:#d9481c}
+[data-skin=paper] #mapwrap{background:#ece7dc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+[data-skin=paper] .sock,[data-skin=paper] .kpi,[data-skin=paper] .card,[data-skin=paper] #recipe,[data-skin=paper] #tip,[data-skin=paper] #pcard,[data-skin=paper] #finale{backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:2px;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);background-image:linear-gradient(225deg,rgba(0,0,0,.10) 0 8px,transparent 9px)}
+[data-skin=paper] .sock:hover,[data-skin=paper] .card:hover{transform:translate(-1px,-2px) rotate(-.6deg)}
+[data-skin=paper] .sock .well{border-radius:2px;transform:rotate(45deg) scale(.8);box-shadow:2px 2px 0 rgba(0,0,0,.18)}
+[data-skin=paper] .sock .well > *{transform:rotate(-45deg)}
+[data-skin=paper] .brand .t1 b{letter-spacing:.04em}
+#lineage{position:absolute;left:12px;bottom:10px;z-index:8;max-width:min(640px,calc(100% - 24px));background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:8px 10px;font-size:11.5px}
+#lineage .rh{font:600 10px Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:4px}
+#lineage .formula{font-size:13px;line-height:1.9}
+#lineage .src{font:10.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-block;padding:1px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--lay) 55%,transparent);background:color-mix(in srgb,var(--lay) 12%,transparent);
+  font:600 11.5px ui-monospace,SFMono-Regular,Menlo,monospace;animation:popin .4s var(--spring)}
+.legbar button.leg{border:1px solid var(--line);cursor:pointer;font:inherit}.legbar .leg.on{background:var(--ink);color:var(--bg)}
+#lineage:not(:hover) .znote.more{display:none}
+#yearbar{position:absolute;right:12px;bottom:10px;left:min(560px,45%);z-index:8;display:flex;gap:10px;align-items:center;background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px 10px}
+#ybar{flex:1;height:44px;cursor:ew-resize}
+#yearbar ~ #lineage,#lineage{max-width:min(540px,calc(45% - 24px))}
+/* PB: the compare strip and the year segment */
+.seg{display:flex;gap:2px}.seg .tb{padding:4px 9px}.tb.on{background:var(--ink);color:var(--bg)}
+#cmpstrip{position:absolute;right:12px;bottom:10px;left:min(560px,46%);z-index:8;background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:7px 10px;font-size:11.5px;max-height:160px;overflow:auto}
+#cmpstrip .rh{font:600 10px Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:3px}
+#cmpstrip .rh .dim{text-transform:none;letter-spacing:0;font-weight:400}
+#cmpstrip .cr{display:grid;grid-template-columns:10px minmax(60px,1fr) 150px 34px 48px minmax(120px,1.3fr);gap:6px;align-items:center;padding:1px 4px;border-radius:6px;cursor:pointer;transition:opacity .2s,background .2s}
+#cmpstrip .cr:hover,#cmpstrip .cr.on{background:color-mix(in srgb,var(--ink) 8%,transparent)}#cmpstrip .cr.dim{opacity:.4}
+#cmpstrip .sw{width:9px;height:9px;border-radius:50%}#cmpstrip .gl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cmpstrip .v{font-weight:700;text-align:right}#cmpstrip .n{color:var(--ink3);font-variant-numeric:tabular-nums}
+#cmpstrip .rd{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cmpstrip .rd.low,#cmpstrip .rd.high{font-weight:700;color:var(--ink)}
+#cmpstrip .b99{fill:color-mix(in srgb,var(--ink) 7%,transparent)}#cmpstrip .b95{fill:color-mix(in srgb,var(--ink) 13%,transparent)}#cmpstrip .pl{stroke:var(--ink2);stroke-width:1.5}
+#cmpstrip .pt{stroke:var(--ink2);stroke-width:1;transition:cx .5s cubic-bezier(.2,.8,.2,1)}
+#cmpstrip ~ #lineage{max-width:min(540px,calc(46% - 24px))}
+#subtitle a{color:inherit}
+#lineage a{color:inherit}
+.synb{font:600 10px Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;border:1px solid var(--line2);border-radius:999px;padding:1px 7px;vertical-align:2px;color:var(--ink3)}
+#views{display:flex;gap:2px;background:var(--panel);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:999px;padding:3px}
+#views .tb{padding:4px 11px;border:0}
+.sock.off{opacity:.4}
+.capsule{position:fixed;left:0;top:0;z-index:60;pointer-events:none;padding:4px 10px;border-radius:999px;background:var(--panel-solid);border:1.5px solid var(--lay);box-shadow:0 8px 24px rgba(0,0,0,.18);font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap}
+@media (max-width:1440px){#b-calm .lbl,#b-credits .lbl,#b-dice .lbl{display:none}#b-calm,#b-credits,#b-dice{width:30px;height:30px;justify-content:center;padding:0}}
+</style>
+</head>
+<body data-look="a" data-theme="light">
+<div id="app">
+  <header id="top">
+    <div class="brand">
+      <div class="t1">Cedar Valley <span class="dim">·</span> <b>Measure Bench</b> <span class="synb">synthesis</span></div>
+      <div class="t2" id="subtitle"></div>
+    </div>
+    <div id="kpis" role="group" aria-label="Key numbers"></div>
+    <div id="tools"><div id="views" class="seg" role="group" aria-label="View"></div>
+      <button class="tb" id="b-look" title="Switch look (L)"><span class="ic">◧</span><span class="lbl">Look A</span></button>
+      <button class="tb" id="b-dice" title="Hypothetical outcomes: redraw each group from its own rate (H)"><span class="ic">⚄</span><span class="lbl">What if</span></button>
+      <button class="tb" id="b-calm" title="Calm: no pulses or shimmer (C) · idea: Gemini"><span class="ic">◌</span><span class="lbl">Calm</span></button><button class="tb" id="b-credits" title="Who had each idea"><span class="ic">✦</span><span class="lbl">Credits</span></button><button class="tb ic-only" id="b-table" title="Table view (T)">▦</button>
+      <button class="tb ic-only" id="b-theme" title="Light or dark (D)">◑</button>
+      <button class="tb ic-only" id="b-sound" title="Sound (M), off by default">♪</button>
+    </div>
+  </header>
+  <main id="stage">
+    <div id="mapwrap">
+      <canvas id="gl"></canvas>
+      <canvas id="ov"></canvas>
+      <div id="sockets" role="toolbar" aria-label="Encodings: drop a field or measure on a socket"></div>
+      <div id="fan" hidden></div>
+      <div id="lineage" aria-live="polite"></div>
+      <div id="tip" role="tooltip" hidden></div>
+      <div id="tableview" hidden></div>
+    </div>
+    <aside id="deck" aria-label="The Cedar Valley layer">
+      <div class="deckhead">
+        <div class="dh1"><span class="glyph">☰</span> Cedar Valley layer <span class="count" id="rowcount"></span></div>
+        <div class="dh2">semantic-layer/ux/suite/rows/*-examples.csv</div>
+        <input id="deckfind" type="search" placeholder="Filter fields and measures…" aria-label="Filter">
+      </div>
+      <div id="cards"></div>
+      <button id="deckpin" title="Fold the deck ( [ )">⟩</button>
+    </aside>
+  </main>
+</div>
+<svg id="cables" aria-hidden="true"></svg>
+<div id="ghost" hidden></div>
+<div id="dropwhy" hidden></div>
+<script>const CV={"fields":[{"dataset":"cv-pop-health","field":"year","kind":"time","label":"Year","unit":"","about":"Calendar year","source_field":"spec/member_year.csv: fact_eligibility  key","synthetic":"0","agg":""},{"dataset":"cv-pop-health","field":"product_label","kind":"label","label":"Product","unit":"","about":"Product name","source_field":"spec (invented)","synthetic":"0","agg":""},{"dataset":"cv-pop-health","field":"county_label","kind":"label","label":"County","unit":"","about":"County name (invented)","source_field":"spec (invented)","synthetic":"0","agg":""},{"dataset":"cv-pop-health","field":"rural","kind":"dim","label":"Rural","unit":"","about":"1 if rural","source_field":"spec (invented)","synthetic":"0","agg":""},{"dataset":"cv-pop-health","field":"deprivation","kind":"dim","label":"Deprivation (1-5)","unit":"score","about":"Deprivation score, 1 (least) to 5 (most)","source_field":"spec (invented)","synthetic":"0","agg":""},{"dataset":"cv-pop-health","field":"age_band","kind":"dim","label":"Age band","unit":"","about":"Age band in the last enrolled month","source_field":"spec/member_year.csv: fact_eligibility  last","synthetic":"0","agg":""},{"dataset":"cv-pop-health","field":"rows","kind":"measure","label":"Records","unit":"records","about":"How many source rows each line sums up","source_field":"(count)","synthetic":"0","agg":"sum"},{"dataset":"cv-pop-health","field":"months","kind":"measure","label":"Member-months","unit":"months","about":"Months enrolled in the year (total of each group)","source_field":"spec/member_year.csv: fact_eligibility  count","synthetic":"0","agg":"sum"},{"dataset":"cv-pop-health","field":"allowed","kind":"measure","label":"Medical allowed ($)","unit":"$","about":"Medical allowed dollars (reversals net out) (total of each group)","source_field":"spec/member_year.csv: fact_claim status!=denied sum:allowed","synthetic":"0","agg":"sum"},{"dataset":"cv-pop-health","field":"rx_allowed","kind":"measure","label":"Pharmacy allowed ($)","unit":"$","about":"Pharmacy allowed dollars (total of each group)","source_field":"spec/member_year.csv: fact_rx  sum:allowed","synthetic":"0","agg":"sum"},{"dataset":"cv-pop-health","field":"pcp_visits","kind":"measure","label":"Primary care visits","unit":"visits","about":"Primary care and telehealth visits (total of each group)","source_field":"spec/member_year.csv: fact_claim service=pcp|tele;status=paid;adjusts_claim_id= count","synthetic":"0","agg":"sum"},{"dataset":"cv-pop-health","field":"ed_visits","kind":"measure","label":"ED visits","unit":"visits","about":"Emergency department visits (total of each group)","source_field":"spec/member_year.csv: fact_claim service=ed;status=paid;adjusts_claim_id= count","synthetic":"0","agg":"sum"},{"dataset":"cv-pop-health","field":"admits","kind":"measure","label":"Hospital stays","unit":"stays","about":"Hospital stays (total of each group)","source_field":"spec/member_year.csv: fact_claim service=ip;status=paid;adjusts_claim_id= count","synthetic":"0","agg":"sum"},{"dataset":"cv-pop-health","field":"readmits","kind":"measure","label":"30-day readmissions","unit":"stays","about":"Stays starting within 30 days of the member's previous discharge (total of each group)","source_field":"spec/member_year.csv: fact_claim service=ip;status=paid;adjusts_claim_id= readmit:30","synthetic":"0","agg":"sum"},{"dataset":"cv-pop-health","field":"wellness_visit","kind":"measure","label":"Members with a preventive visit","unit":"","about":"1 if the member had a preventive visit in the year (total of each group)","source_field":"spec/member_year.csv: fact_claim service=wellness;status=paid;adjusts_claim_id= any","synthetic":"0","agg":"sum"},{"dataset":"cv-pop-health","field":"has_diabetes","kind":"measure","label":"Members with diabetes","unit":"","about":"1 if the member has diabetes (total of each group)","source_field":"spec/member_year.csv: fact_member_condition condition=DM any","synthetic":"0","agg":"sum"},{"dataset":"cv-pop-health","field":"a1c_tests","kind":"measure","label":"HbA1c tests","unit":"tests","about":"HbA1c tests (the diabetes care-gap measure counts these) (total of each group)","source_field":"spec/member_year.csv: fact_claim service=lab_a1c;status=paid;adjusts_claim_id= count","synthetic":"0","agg":"sum"},{"dataset":"cv-pop-health","field":"conditions","kind":"measure","label":"Chronic conditions","unit":"conditions","about":"Chronic conditions on file (total of each group)","source_field":"spec/member_year.csv: fact_member_condition  count","synthetic":"0","agg":"sum"}],"measures":[{"dataset":"cv-pop-health","name":"member_months","label":"Member-months","table":"fact_eligibility","expr":"count(member_month)","per":"","scale":"","unit":"member-months","meaning":"Months of coverage; the denominator of PMPM and rates","in_this_cut":"0"},{"dataset":"cv-pop-health","name":"members","label":"Members","table":"dim_member","expr":"count(member_id)","per":"","scale":"","unit":"members","meaning":"Invented members ever enrolled","in_this_cut":"0"},{"dataset":"cv-pop-health","name":"allowed","label":"Allowed dollars","table":"fact_claim","expr":"sum(allowed) where status != 'denied'","per":"","scale":"","unit":"$","meaning":"Medical allowed, reversals netting out","in_this_cut":"0"},{"dataset":"cv-pop-health","name":"paid","label":"Paid dollars","table":"fact_claim","expr":"sum(paid) where status != 'denied'","per":"","scale":"","unit":"$","meaning":"Medical paid by the plan","in_this_cut":"0"},{"dataset":"cv-pop-health","name":"pmpm","label":"Medical cost PMPM","table":"fact_claim","expr":"sum(allowed) where status != 'denied'","per":"member_months","scale":"","unit":"$","meaning":"Allowed dollars per member per month","in_this_cut":"0"},{"dataset":"cv-pop-health","name":"rx_pmpm","label":"Pharmacy cost PMPM","table":"fact_rx","expr":"sum(allowed)","per":"member_months","scale":"","unit":"$","meaning":"Pharmacy allowed per member per month","in_this_cut":"0"},{"dataset":"cv-pop-health","name":"ed_per_1000","label":"ED visits per 1000","table":"fact_claim","expr":"count(claim_id) where service = 'ed' and status = 'paid'","per":"member_months","scale":"12000","unit":"visits","meaning":"Emergency visits per 1000 member-years","in_this_cut":"0"},{"dataset":"cv-pop-health","name":"admits_per_1000","label":"Admissions per 1000","table":"fact_claim","expr":"count(claim_id) where service = 'ip' and status = 'paid'","per":"member_months","scale":"12000","unit":"stays","meaning":"Hospital stays per 1000 member-years","in_this_cut":"0"},{"dataset":"cv-pop-health","name":"denial_rate","label":"Denial rate","table":"fact_claim","expr":"count(claim_id) where status = 'denied' / count(claim_id)","per":"","scale":"","unit":"%","meaning":"Share of claims denied","in_this_cut":"0"},{"dataset":"cv-pop-health","name":"prevalence","label":"Prevalence","table":"fact_member_condition","expr":"count(member_id)","per":"members","scale":"","unit":"%","meaning":"Share of members with a condition","in_this_cut":"0"},{"dataset":"cv-pop-health","name":"fills","label":"Fills","table":"fact_rx","expr":"count(fill_id)","per":"","scale":"","unit":"fills","meaning":"Pharmacy fills","in_this_cut":"0"},{"dataset":"cv-pop-health","name":"member_years","label":"Member-years","table":"fact_member_year","expr":"count(member_year)","per":"","scale":"","unit":"member-years","meaning":"One member in one year (the pop health view)","in_this_cut":"1"},{"dataset":"cv-pop-health","name":"dm_members","label":"Members with diabetes (11+ months)","table":"fact_member_year","expr":"count(member_year) where has_diabetes = 1 and months >= 11","per":"","scale":"","unit":"members","meaning":"Denominator of the HbA1c care gap","in_this_cut":"1"},{"dataset":"cv-pop-health","name":"a1c_tested","label":"Diabetes: HbA1c tested","table":"fact_member_year","expr":"count(member_year) where has_diabetes = 1 and months >= 11 and a1c_tests >= 1","per":"dm_members","scale":"","unit":"%","meaning":"Care-gap measure (HEDIS-like idea; our own definition)","in_this_cut":"1"},{"dataset":"cv-pop-health","name":"a1c_gap","label":"Diabetes: no HbA1c test (care gap)","table":"fact_member_year","expr":"count(member_year) where has_diabetes = 1 and months >= 11 and a1c_tests = 0","per":"","scale":"","unit":"members","meaning":"Members to reach out to","in_this_cut":"1"},{"dataset":"cv-pop-health","name":"readmit_rate","label":"30-day readmission rate","table":"fact_member_year","expr":"sum(readmits)","per":"admits_total","scale":"","unit":"%","meaning":"Stays starting within 30 days of a discharge per stay","in_this_cut":"1"},{"dataset":"cv-pop-health","name":"admits_total","label":"Hospital stays","table":"fact_member_year","expr":"sum(admits)","per":"","scale":"","unit":"stays","meaning":"Paid stays in the pop health view","in_this_cut":"1"},{"dataset":"cv-pop-health","name":"pdc_80","label":"Medicine adherence (PDC 80%)","table":"fact_member_year","expr":"count(member_year) where pdc >= 0.8","per":"adherence_members","scale":"","unit":"%","meaning":"Members covered 80%+ of days per member with 2+ fills","in_this_cut":"1"},{"dataset":"cv-pop-health","name":"adherence_members","label":"Members with 2+ fills of a class","table":"fact_member_year","expr":"count(member_year) where pdc != ''","per":"","scale":"","unit":"members","meaning":"Denominator of adherence","in_this_cut":"1"},{"dataset":"cv-pop-health","name":"wellness_rate","label":"Members with a preventive visit","table":"fact_member_year","expr":"count(member_year) where wellness_visit = 1 and months >= 11","per":"member_years_11","scale":"","unit":"%","meaning":"Preventive visit share among members enrolled 11+ months","in_this_cut":"1"},{"dataset":"cv-pop-health","name":"member_years_11","label":"Member-years with 11+ months","table":"fact_member_year","expr":"count(member_year) where months >= 11","per":"","scale":"","unit":"member-years","meaning":"Continuous-enrollment denominator","in_this_cut":"1"}],"notes":[{"dataset":"cv-pop-health","target":"county_label","value":"","kind":"caveat","text":"Invented counties on an invented map; zip3 values are made up too.","came_from":"data/examples/cedar-valley/semantic/notes.csv"},{"dataset":"cv-pop-health","target":"deprivation","value":"","kind":"how_to_use","text":"1 is least deprived, 5 most. It lifts condition prevalence and ED use and lowers test rates and adherence: a built-in equity story.","came_from":"data/examples/cedar-valley/semantic/notes.csv"},{"dataset":"cv-pop-health","target":"age_band","value":"","kind":"caveat","text":"Age band in the member's last enrolled month of the year.","came_from":"data/examples/cedar-valley/semantic/notes.csv"},{"dataset":"cv-pop-health","target":"months","value":"","kind":"how_to_use","text":"Sum it for member-months: the denominator of every PMPM and per-1,000 rate. Divide allowed by it for cost per member per month.","came_from":"data/examples/cedar-valley/semantic/notes.csv"},{"dataset":"cv-pop-health","target":"allowed","value":"","kind":"how_to_use","text":"Divide by member-months for PMPM. Medicare Advantage runs about three times Commercial, so compare within a product or adjust by age band.","came_from":"data/examples/cedar-valley/semantic/notes.csv"},{"dataset":"cv-pop-health","target":"ed_visits","value":"","kind":"how_to_use","text":"ED visits per 1,000 = ED visits / member-months x 12,000. Medicaid and deprived counties run higher, on purpose.","came_from":"data/examples/cedar-valley/semantic/notes.csv"},{"dataset":"cv-pop-health","target":"readmits","value":"","kind":"how_to_use","text":"Readmission rate = readmissions / hospital stays. A stay counts if it starts within 30 days of the member's previous discharge.","came_from":"data/examples/cedar-valley/semantic/notes.csv"},{"dataset":"cv-pop-health","target":"readmits","value":"","kind":"caveat","text":"Replacement claims from adjustments are left out so one stay isn't counted twice.","came_from":"data/examples/cedar-valley/semantic/notes.csv"},{"dataset":"cv-pop-health","target":"a1c_tests","value":"","kind":"how_to_use","text":"Care gap: members with diabetes, enrolled 11+ months, and no HbA1c test in the year. Deprived counties test less often, on purpose.","came_from":"data/examples/cedar-valley/semantic/notes.csv"}],"rates":[{"id":"ed_per_1000","label":"ED visits per 1000","num":"ed_visits","den":"months","scale":"12000","unit":"visits","kind":"rate","better":"low","layer_measure":"ed_per_1000","meaning":"Emergency visits per 1000 member-years"},{"id":"admits_per_1000","label":"Admissions per 1000","num":"admits","den":"months","scale":"12000","unit":"stays","kind":"rate","better":"low","layer_measure":"admits_per_1000","meaning":"Hospital stays per 1000 member-years"},{"id":"readmit_rate","label":"30-day readmission rate","num":"readmits","den":"admits","scale":"100","unit":"%","kind":"rate","better":"low","layer_measure":"readmit_rate","meaning":"Stays starting within 30 days of a discharge per stay"},{"id":"pmpm","label":"Medical cost PMPM","num":"allowed","den":"months","scale":"1","unit":"$","kind":"rate","better":"low","layer_measure":"pmpm","meaning":"Allowed dollars per member per month"},{"id":"rx_pmpm","label":"Pharmacy cost PMPM","num":"rx_allowed","den":"months","scale":"1","unit":"$","kind":"rate","better":"low","layer_measure":"rx_pmpm","meaning":"Pharmacy allowed per member per month"},{"id":"pcp_per_1000","label":"Primary care visits per 1000","num":"pcp_visits","den":"months","scale":"12000","unit":"visits","kind":"rate","better":"high","layer_measure":"","meaning":"Primary care and telehealth visits per 1000 member-years"},{"id":"dm_prev","label":"Diabetes prevalence","num":"has_diabetes","den":"rows","scale":"100","unit":"%","kind":"rate","better":"","layer_measure":"prevalence","meaning":"Share of member-years with diabetes"},{"id":"wellness_rate","label":"Preventive visit rate","num":"wellness_visit","den":"rows","scale":"100","unit":"%","kind":"rate","better":"high","layer_measure":"wellness_rate","meaning":"Share of member-years with a preventive visit"},{"id":"a1c_per_dm","label":"HbA1c tests per member with diabetes","num":"a1c_tests","den":"has_diabetes","scale":"1","unit":"tests","kind":"rate","better":"high","layer_measure":"a1c_tested","meaning":"Tests, not tested members: the layer's a1c_tested counts members; this cut has test counts only"},{"id":"members_all","label":"Member-years","num":"rows","den":"","scale":"1","unit":"member-years","kind":"count","better":"","layer_measure":"member_years","meaning":"One member in one year"},{"id":"dm_members","label":"Members with diabetes","num":"has_diabetes","den":"","scale":"1","unit":"members","kind":"count","better":"","layer_measure":"dm_members","meaning":"Member-years with diabetes on file"},{"id":"a1c_tested","label":"HbA1c tests (capped at one per member)","num":"a1c_tests","den":"","scale":"1","unit":"members","kind":"count_capped:has_diabetes","better":"","layer_measure":"a1c_tested","meaning":"Tests counted up to one per member with diabetes, so the stage can't exceed the stage before it (approximation in this cut; held for exact tested-member counts)"},{"id":"wellness_members","label":"Members with a preventive visit","num":"wellness_visit","den":"","scale":"1","unit":"members","kind":"count","better":"","layer_measure":"wellness_rate","meaning":"Member-years with a preventive visit"},{"id":"pcp_members","label":"Primary care visits (capped at one per member)","num":"pcp_visits","den":"","scale":"1","unit":"members","kind":"count_capped:rows","better":"","layer_measure":"","meaning":"Visits capped at one per member-year: an approximation of 'saw primary care'"}],"data":[{"year":"2024","product_label":"Commercial","county_label":"Ash County","rural":"0","deprivation":"3","age_band":"0-4","rows":"6","months":"61","allowed":"12961.32","rx_allowed":"0","pcp_visits":"15","ed_visits":"1","admits":"0","readmits":"0","wellness_visit":"1","has_diabetes":"0","a1c_tests":"0","conditions":"0"},{"year":"2024","product_label":"Commercial","county_label":"Ash County","rural":"0","deprivation":"3","age_band":"18-34","rows":"22","months":"254","allowed":"143884.48","rx_allowed":"12661.23","pcp_visits":"48","ed_visits":"4","admits":"3","readmits":"1","wellness_visit":"8","has_diabetes":"2","a1c_tests":"7","conditions":"15"},{"year":"2024","product_label":"Commercial","county_label":"Ash County","rural":"0","deprivation":"3","age_band":"35-49","rows":"26","months":"288","allowed":"86418.94","rx_allowed":"4602.98","pcp_visits":"54","ed_visits":"4","admits":"2","readmits":"0","wellness_visit":"6","has_diabetes":"0","a1c_tests":"0","conditions":"13"},{"year":"2024","product_label":"Commercial","county_label":"Ash County","rural":"0","deprivation":"3","age_band":"5-17","rows":"12","months":"132","allowed":"46423.66","rx_allowed":"1357.22","pcp_visits":"23","ed_visits":"1","admits":"2","readmits":"0","wellness_visit":"1","has_diabetes":"0","a1c_tests":"0","conditions":"4"},{"year":"2024","product_label":"Commercial","county_label":"Ash County","rural":"0","deprivation":"3","age_band":"50-64","rows":"28","months":"259","allowed":"144259.6","rx_allowed":"9998.11","pcp_visits":"101","ed_visits":"3","admits":"4","readmits":"2","wellness_visit":"10","has_diabetes":"3","a1c_tests":"7","conditions":"32"},{"year":"2024","product_label":"Commercial","county_label":"Cedar County","rural":"0","deprivation":"2","age_band":"0-4","rows":"9","months":"107","allowed":"77234.68","rx_allowed":"0","pcp_visits":"12","ed_visits":"2","admits":"2","readmits":"0","wellness_visit":"2","has_diabetes":"0","a1c_tests":"0","conditions":"0"},{"year":"2024","product_label":"Commercial","county_label":"Cedar County","rural":"0","deprivation":"2","age_band":"18-34","rows":"63","months":"670","allowed":"149211.07","rx_allowed":"13104.55","pcp_visits":"122","ed_visits":"14","admits":"2","readmits":"0","wellness_visit":"19","has_diabetes":"1","a1c_tests":"2","conditions":"24"},{"year":"2024","product_label":"Commercial","county_label":"Cedar County","rural":"0","deprivation":"2","age_band":"35-49","rows":"46","months":"496","allowed":"149953.86","rx_allowed":"27232.11","pcp_visits":"125","ed_visits":"8","admits":"3","readmits":"0","wellness_visit":"14","has_diabetes":"5","a1c_tests":"13","conditions":"31"},{"year":"2024","product_label":"Commercial","county_label":"Cedar County","rural":"0","deprivation":"2","age_band":"5-17","rows":"36","months":"389","allowed":"74268.66","rx_allowed":"1214.78","pcp_visits":"72","ed_visits":"5","admits":"1","readmits":"0","wellness_visit":"13","has_diabetes":"0","a1c_tests":"0","conditions":"4"},{"year":"2024","product_label":"Commercial","county_label":"Cedar County","rural":"0","deprivation":"2","age_band":"50-64","rows":"58","months":"620","allowed":"516957.78","rx_allowed":"37450.48","pcp_visits":"228","ed_visits":"11","admits":"6","readmits":"1","wellness_visit":"24","has_diabetes":"6","a1c_tests":"9","conditions":"48"},{"year":"2024","product_label":"Commercial","county_label":"Juniper County","rural":"1","deprivation":"4","age_band":"0-4","rows":"3","months":"36","allowed":"5668.58","rx_allowed":"753.21","pcp_visits":"7","ed_visits":"1","admits":"0","readmits":"0","wellness_visit":"2","has_diabetes":"0","a1c_tests":"0","conditions":"1"},{"year":"2024","product_label":"Commercial","county_label":"Juniper County","rural":"1","deprivation":"4","age_band":"18-34","rows":"23","months":"263","allowed":"44941.82","rx_allowed":"2799.84","pcp_visits":"44","ed_visits":"4","admits":"2","readmits":"1","wellness_visit":"9","has_diabetes":"0","a1c_tests":"0","conditions":"13"},{"year":"2024","product_label":"Commercial","county_label":"Juniper County","rural":"1","deprivation":"4","age_band":"35-49","rows":"19","months":"219","allowed":"25517.19","rx_allowed":"4923.37","pcp_visits":"61","ed_visits":"2","admits":"0","readmits":"0","wellness_visit":"8","has_diabetes":"1","a1c_tests":"2","conditions":"15"},{"year":"2024","product_label":"Commercial","county_label":"Juniper County","rural":"1","deprivation":"4","age_band":"5-17","rows":"14","months":"143","allowed":"56976.31","rx_allowed":"4570.39","pcp_visits":"27","ed_visits":"1","admits":"1","readmits":"0","wellness_visit":"5","has_diabetes":"1","a1c_tests":"3","conditions":"8"},{"year":"2024","product_label":"Commercial","county_label":"Juniper County","rural":"1","deprivation":"4","age_band":"50-64","rows":"28","months":"295","allowed":"112841.25","rx_allowed":"32524.41","pcp_visits":"104","ed_visits":"4","admits":"2","readmits":"0","wellness_visit":"11","has_diabetes":"4","a1c_tests":"7","conditions":"32"},{"year":"2024","product_label":"Commercial","county_label":"Pine Hollow County","rural":"1","deprivation":"5","age_band":"0-4","rows":"2","months":"24","allowed":"3758.36","rx_allowed":"0","pcp_visits":"6","ed_visits":"0","admits":"0","readmits":"0","wellness_visit":"1","has_diabetes":"0","a1c_tests":"0","conditions":"0"},{"year":"2024","product_label":"Commercial","county_label":"Pine Hollow County","rural":"1","deprivation":"5","age_band":"18-34","rows":"17","months":"190","allowed":"23662.1","rx_allowed":"200.05","pcp_visits":"24","ed_visits":"3","admits":"1","readmits":"0","wellness_visit":"5","has_diabetes":"0","a1c_tests":"0","conditions":"5"},{"year":"2024","product_label":"Commercial","county_label":"Pine Hollow County","rural":"1","deprivation":"5","age_band":"35-49","rows":"14","months":"148","allowed":"59518.1","rx_allowed":"9042.9","pcp_visits":"40","ed_visits":"1","admits":"1","readmits":"0","wellness_visit":"4","has_diabetes":"2","a1c_tests":"2","conditions":"10"},{"year":"2024","product_label":"Commercial","county_label":"Pine Hollow County","rural":"1","deprivation":"5","age_band":"5-17","rows":"9","months":"108","allowed":"6899.49","rx_allowed":"1434.76","pcp_visits":"14","ed_visits":"1","admits":"0","readmits":"0","wellness_visit":"3","has_diabetes":"0","a1c_tests":"0","conditions":"4"},{"year":"2024","product_label":"Commercial","county_label":"Pine Hollow County","rural":"1","deprivation":"5","age_band":"50-64","rows":"8","months":"68","allowed":"69210.72","rx_allowed":"4138.2","pcp_visits":"33","ed_visits":"0","admits":"2","readmits":"0","wellness_visit":"2","has_diabetes":"1","a1c_tests":"1","conditions":"9"},{"year":"2024","product_label":"Commercial","county_label":"Riverbend County","rural":"0","deprivation":"4","age_band":"0-4","rows":"11","months":"110","allowed":"8493.74","rx_allowed":"175.07","pcp_visits":"19","ed_visits":"1","admits":"0","readmits":"0","wellness_visit":"3","has_diabetes":"0","a1c_tests":"0","conditions":"1"},{"year":"2024","product_label":"Commercial","county_label":"Riverbend County","rural":"0","deprivation":"4","age_band":"18-34","rows":"23","months":"263","allowed":"28471.81","rx_allowed":"4781.03","pcp_visits":"45","ed_visits":"1","admits":"0","readmits":"0","wellness_visit":"11","has_diabetes":"0","a1c_tests":"0","conditions":"9"},{"year":"2024","product_label":"Commercial","county_label":"Riverbend County","rural":"0","deprivation":"4","age_band":"35-49","rows":"23","months":"245","allowed":"89819.88","rx_allowed":"6344.18","pcp_visits":"47","ed_visits":"3","admits":"3","readmits":"0","wellness_visit":"9","has_diabetes":"1","a1c_tests":"2","conditions":"17"},{"year":"2024","product_label":"Commercial","county_label":"Riverbend County","rural":"0","deprivation":"4","age_band":"5-17","rows":"16","months":"185","allowed":"26645.48","rx_allowed":"1580.56","pcp_visits":"26","ed_visits":"2","admits":"0","readmits":"0","wellness_visit":"9","has_diabetes":"0","a1c_tests":"0","conditions":"4"},{"year":"2024","product_label":"Commercial","county_label":"Riverbend County","rural":"0","deprivation":"4","age_band":"50-64","rows":"26","months":"287","allowed":"183131.44","rx_allowed":"19530.32","pcp_visits":"101","ed_visits":"4","admits":"4","readmits":"1","wellness_visit":"5","has_diabetes":"2","a1c_tests":"3","conditions":"31"},{"year":"2024","product_label":"Commercial","county_label":"Sage Flats County","rural":"1","deprivation":"3","age_band":"0-4","rows":"4","months":"40","allowed":"55677.36","rx_allowed":"0","pcp_visits":"15","ed_visits":"2","admits":"3","readmits":"1","wellness_visit":"1","has_diabetes":"0","a1c_tests":"0","conditions":"0"},{"year":"2024","product_label":"Commercial","county_label":"Sage Flats County","rural":"1","deprivation":"3","age_band":"18-34","rows":"8","months":"96","allowed":"10431.86","rx_allowed":"993.96","pcp_visits":"26","ed_visits":"1","admits":"0","readmits":"0","wellness_visit":"3","has_diabetes":"0","a1c_tests":"0","conditions":"4"},{"year":"2024","product_label":"Commercial","county_label":"Sage Flats County","rural":"1","deprivation":"3","age_band":"35-49","rows":"16","months":"192","allowed":"35764.55","rx_allowed":"207.55","pcp_visits":"39","ed_visits":"1","admits":"1","readmits":"0","wellness_visit":"7","has_diabetes":"0","a1c_tests":"0","conditions":"5"},{"year":"2024","product_label":"Commercial","county_label":"Sage Flats County","rural":"1","deprivation":"3","age_band":"5-17","rows":"9","months":"97","allowed":"6190.09","rx_allowed":"0","pcp_visits":"6","ed_visits":"1","admits":"0","readmits":"0","wellness_visit":"1","has_diabetes":"0","a1c_tests":"0","conditions":"0"},{"year":"2024","product_label":"Commercial","county_label":"Sage Flats County","rural":"1","deprivation":"3","age_band":"50-64","rows":"21","months":"220","allowed":"157003.14","rx_allowed":"8065.04","pcp_visits":"64","ed_visits":"2","admits":"5","readmits":"0","wellness_visit":"10","has_diabetes":"1","a1c_tests":"3","conditions":"19"},{"year":"2024","product_label":"Commercial","county_label":"Willow County","rural":"0","deprivation":"1","age_band":"18-34","rows":"28","months":"294","allowed":"33324.64","rx_allowed":"2196.69","pcp_visits":"37","ed_visits":"1","admits":"1","readmits":"0","wellness_visit":"10","has_diabetes":"0","a1c_tests":"0","conditions":"10"},{"year":"2024","product_label":"Commercial","county_label":"Willow County","rural":"0","deprivation":"1","age_band":"35-49","rows":"29","months":"332","allowed":"108783.86","rx_allowed":"30172.13","pcp_visits":"64","ed_visits":"2","admits":"3","readmits":"0","wellness_visit":"11","has_diabetes":"5","a1c_tests":"4","conditions":"18"},{"year":"2024","product_label":"Commercial","county_label":"Willow County","rural":"0","deprivation":"1","age_band":"5-17","rows":"16","months":"169","allowed":"16709.22","rx_allowed":"207.97","pcp_visits":"21","ed_visits":"0","admits":"0","readmits":"0","wellness_visit":"6","has_diabetes":"0","a1c_tests":"0","conditions":"5"},{"year":"2024","product_label":"Commercial","county_label":"Willow County","rural":"0","deprivation":"1","age_band":"50-64","rows":"31","months":"347","allowed":"366047.99","rx_allowed":"23757.73","pcp_visits":"107","ed_visits":"6","admits":"9","readmits":"1","wellness_visit":"12","has_diabetes":"3","a1c_tests":"4","conditions":"31"},{"year":"2024","product_label":"Medicaid","county_label":"Ash County","rural":"0","deprivation":"3","age_band":"0-4","rows":"9","months":"95","allowed":"95310.21","rx_allowed":"0","pcp_visits":"25","ed_visits":"1","admits":"1","readmits":"0","wellness_visit":"2","has_diabetes":"0","a1c_tests":"0","conditions":"0"},{"year":"2024","product_label":"Medicaid","county_label":"Ash County","rural":"0","deprivation":"3","age_band":"18-34","rows":"9","months":"98","allowed":"15332.45","rx_allowed":"388.61","pcp_visits":"25","ed_visits":"2","admits":"0","readmits":"0","wellness_visit":"3","has_diabetes":"0","a1c_tests":"0","conditions":"2"},{"year":"2024","product_label":"Medicaid","county_label":"Ash County","rural":"0","deprivation":"3","age_band":"35-49","rows":"3","months":"31","allowed":"4338.39","rx_allowed":"986.31","pcp_visits":"13","ed_visits":"1","admits":"0","readmits":"0","wellness_visit":"1","has_diabetes":"0","a1c_tests":"0","conditions":"2"},{"year":"2024","product_label":"Medicaid","county_label":"Ash County","rural":"0","deprivation":"3","age_band":"5-17","rows":"10","months":"102","allowed":"47473.27","rx_allowed":"0","pcp_visits":"15","ed_visits":"0","admits":"2","readmits":"1","wellness_visit":"3","has_diabetes":"0","a1c_tests":"0","conditions":"0"},{"year":"2024","product_label":"Medicaid","county_label":"Ash County","rural":"0","deprivation":"3","age_band":"50-64","rows":"10","months":"109","allowed":"67122.73","rx_allowed":"20556.3","pcp_visits":"40","ed_visits":"5","admits":"2","readmits":"0","wellness_visit":"5","has_diabetes":"4","a1c_tests":"8","conditions":"10"},{"year":"2024","product_label":"Medicaid","county_label":"Cedar County","rural":"0","deprivation":"2","age_band":"0-4","rows":"12","months":"110","allowed":"13558.56","rx_allowed":"492.36","pcp_visits":"26","ed_visits":"2","admits":"0","readmits":"0","wellness_visit":"2","has_diabetes":"0","a1c_tests":"0","conditions":"2"},{"year":"2024","product_label":"Medicaid","county_label":"Cedar County","rural":"0","deprivation":"2","age_band":"18-34","rows":"35","months":"359","allowed":"55801.07","rx_allowed":"4104.67","pcp_visits":"54","ed_visits":"7","admits":"1","readmits":"0","wellness_visit":"11","has_diabetes":"0","a1c_tests":"0","conditions":"10"},{"year":"2024","product_label":"Medicaid","county_label":"Cedar County","rural":"0","deprivation":"2","age_band":"35-49","rows":"11","months":"107","allowed":"13147.26","rx_allowed":"5366.81","pcp_visits":"30","ed_visits":"3","admits":"0","readmits":"0","wellness_visit":"1","has_diabetes":"0","a1c_tests":"0","conditions":"6"},{"year":"2024","product_label":"Medicaid","county_label":"Cedar County","rural":"0","deprivation":"2","age_band":"5-17","rows":"26","months":"275","allowed":"14094.06","rx_allowed":"1126.66","pcp_visits":"40","ed_visits":"1","admits":"0","readmits":"0","wellness_visit":"5","has_diabetes":"0","a1c_tests":"0","conditions":"4"},{"year":"2024","product_label":"Medicaid","county_label":"Cedar County","rural":"0","deprivation":"2","age_band":"50-64","rows":"24","months":"258","allowed":"119286.67","rx_allowed":"38245.02","pcp_visits":"78","ed_visits":"12","admits":"3","readmits":"0","wellness_visit":"10","has_diabetes":"5","a1c_tests":"6","conditions":"22"},{"year":"2024","product_label":"Medicaid","county_label":"Juniper County","rural":"1","deprivation":"4","age_band":"0-4","rows":"6","months":"57","allowed":"6010.53","rx_allowed":"532.39","pcp_visits":"8","ed_visits":"1","admits":"0","readmits":"0","wellness_visit":"1","has_diabetes":"0","a1c_tests":"0","conditions":"1"},{"year":"2024","product_label":"Medicaid","county_label":"Juniper County","rural":"1","deprivation":"4","age_band":"18-34","rows":"13","months":"123","allowed":"13457.47","rx_allowed":"778.47","pcp_visits":"25","ed_visits":"2","admits":"0","readmits":"0","wellness_visit":"2","has_diabetes":"0","a1c_tests":"0","conditions":"6"},{"year":"2024","product_label":"Medicaid","county_label":"Juniper County","rural":"1","deprivation":"4","age_band":"35-49","rows":"5","months":"59","allowed":"5859.86","rx_allowed":"7565.1","pcp_visits":"7","ed_visits":"1","admits":"0","readmits":"0","wellness_visit":"2","has_diabetes":"1","a1c_tests":"3","conditions":"5"},{"year":"2024","product_label":"Medicaid","county_label":"Juniper County","rural":"1","deprivation":"4","age_band":"5-17","rows":"11","months":"99","allowed":"5551.52","rx_allowed":"1413.65","pcp_visits":"10","ed_visits":"2","admits":"0","readmits":"0","wellness_visit":"3","has_diabetes":"0","a1c_tests":"0","conditions":"3"},{"year":"2024","product_label":"Medicaid","county_label":"Juniper County","rural":"1","deprivation":"4","age_band":"50-64","rows":"5","months":"58","allowed":"32643.01","rx_allowed":"301.07","pcp_visits":"22","ed_visits":"0","admits":"2","readmits":"1","wellness_visit":"2","has_diabetes":"0","a1c_tests":"0","conditions":"2"},{"year":"2024","product_label":"Medicaid","county_label":"Pine Hollow County","rural":"1","deprivation":"5","age_band":"0-4","rows":"6","months":"55","allowed":"12274.75","rx_allowed":"0","pcp_visits":"17","ed_visits":"7","admits":"0","readmits":"0","wellness_visit":"2","has_diabetes":"0","a1c_tests":"0","conditions":"0"},{"year":"2024","product_label":"Medicaid","county_label":"Pine Hollow County","rural":"1","deprivation":"5","age_band":"18-34","rows":"9","months":"77","allowed":"10413.57","rx_allowed":"1549.03","pcp_visits":"13","ed_visits":"1","admits":"0","readmits":"0","wellness_visit":"1","has_diabetes":"0","a1c_tests":"0","conditions":"6"},{"year":"2024","product_label":"Medicaid","county_label":"Pine Hollow County","rural":"1","deprivation":"5","age_band":"35-49","rows":"4","months":"46","allowed":"6357.09","rx_allowed":"132.66","pcp_visits":"5","ed_visits":"2","admits":"0","readmits":"0","wellness_visit":"0","has_diabetes":"0","a1c_tests":"0","conditions":"1"},{"year":"2024","product_label":"Medicaid","county_label":"Pine Hollow County","rural":"1","deprivation":"5","age_band":"5-17","rows":"10","months":"112","allowed":"13489.36","rx_allowed":"1541.35","pcp_visits":"23","ed_visits":"5","admits":"0","readmits":"0","wellness_visit":"2","has_diabetes":"0","a1c_tests":"0","conditions":"6"},{"year":"2024","product_label":"Medicaid","county_label":"Pine Hollow County","rural":"1","deprivation":"5","age_band":"50-64","rows":"4","months":"35","allowed":"10996.73","rx_allowed":"442.36","pcp_visits":"12","ed_visits":"1","admits":"0","readmits":"0","wellness_visit":"1","has_diabetes":"0","a1c_tests":"0","conditions":"5"},{"year":"2024","product_label":"Medicaid","county_label":"Riverbend County","rural":"0","deprivation":"4","age_band":"0-4","rows":"8","months":"83","allowed":"17212.95","rx_allowed":"791.83","pcp_visits":"20","ed_visits":"1","admits":"1","readmits":"0","wellness_visit":"5","has_diabetes":"0","a1c_tests":"0","conditions":"1"},{"year":"2024","product_label":"Medicaid","county_label":"Riverbend County","rural":"0","deprivation":"4","age_band":"18-34","rows":"17","months":"179","allowed":"32978.38","rx_allowed":"2895.52","pcp_visits":"35","ed_visits":"4","admits":"0","readmits":"0","wellness_visit":"6","has_diabetes":"0","a1c_tests":"0","conditions":"9"},{"year":"2024","product_label":"Medicaid","county_label":"Riverbend County","rural":"0","deprivation":"4","age_band":"35-49","rows":"13","months":"148","allowed":"59727.81","rx_allowed":"11825.66","pcp_visits":"32","ed_visits":"4","admits":"2","readmits":"0","wellness_visit":"4","has_diabetes":"1","a1c_tests":"1","conditions":"11"},{"year":"2024","product_label":"Medicaid","county_label":"Riverbend County","rural":"0","deprivation":"4","age_band":"5-17","rows":"11","months":"102","allowed":"26241.79","rx_allowed":"254.57","pcp_visits":"10","ed_visits":"3","admits":"1","readmits":"0","wellness_visit":"5","has_diabetes":"0","a1c_tests":"0","conditions":"6"},{"year":"2024","product_label":"Medicaid","county_label":"Riverbend County","rural":"0","deprivation":"4","age_band":"50-64","rows":"9","months":"74","allowed":"9835.8","rx_allowed":"5503.47","pcp_visits":"28","ed_visits":"1","admits":"0","readmits":"0","wellness_visit":"2","has_diabetes":"1","a1c_tests":"2","conditions":"6"},{"year":"2024","product_label":"Medicaid","county_label":"Sage Flats County","rural":"1","deprivation":"3","age_band":"0-4","rows":"7","months":"63","allowed":"10282.19","rx_allowed":"0","pcp_visits":"15","ed_visits":"0","admits":"0","readmits":"0","wellness_visit":"2","has_diabetes":"0","a1c_tests":"0","conditions":"0"},{"year":"2024","product_label":"Medicaid","county_label":"Sage Flats County","rural":"1","deprivation":"3","age_band":"18-34","rows":"10","months":"99","allowed":"6223.25","rx_allowed":"673.63","pcp_visits":"11","ed_visits":"1","admits":"0","readmits":"0","wellness_visit":"4","has_diabetes":"0","a1c_tests":"0","conditions":"4"},{"year":"2024","product_label":"Medicaid","county_label":"Sage Flats County","rural":"1","deprivation":"3","age_band":"35-49","rows":"5","months":"59","allowed":"8367.8","rx_allowed":"599.15","pcp_visits":"7","ed_visits":"3","admits":"0","readmits":"0","wellness_visit":"1","has_diabetes":"0","a1c_tests":"0","conditions":"4"},{"year":"2024","product_label":"Medicaid","county_label":"Sage Flats County","rural":"1","deprivation":"3","age_band":"5-17","rows":"9","months":"100","allowed":"32773.01","rx_allowed":"860.01","pcp_visits":"16","ed_visits":"8","admits":"1","readmits":"0","wellness_visit":"4","has_diabetes":"0","a1c_tests":"0","conditions":"1"},{"year":"2024","product_label":"Medicaid","county_label":"Sage Flats County","rural":"1","deprivation":"3","age_band":"50-64","rows":"4","months":"34","allowed":"8634.74","rx_allowed":"2175.04","pcp_visits":"15","ed_visits":"2","admits":"0","readmits":"0","wellness_visit":"2","has_diabetes":"0","a1c_tests":"0","conditions":"9"},{"year":"2024","product_label":"Medicaid","county_label":"Willow County","rural":"0","deprivation":"1","age_band":"0-4","rows":"8","months":"76","allowed":"17380.54","rx_allowed":"0","pcp_visits":"21","ed_visits":"0","admits":"1","readmits":"0","wellness_visit":"4","has_diabetes":"0","a1c_tests":"0","conditions":"0"},{"year":"2024","product_label":"Medicaid","county_label":"Willow County","rural":"0","deprivation":"1","age_band":"18-34","rows":"19","months":"218","allowed":"40588.82","rx_allowed":"2178.84","pcp_visits":"40","ed_visits":"7","admits":"0","readmits":"0","wellness_visit":"7","has_diabetes":"0","a1c_tests":"0","conditions":"13"},{"year":"2024","product_label":"Medicaid","county_label":"Willow County","rural":"0","deprivation":"1","age_band":"35-49","rows":"12","months":"140","allowed":"24704.23","rx_allowed":"393.54","pcp_visits":"34","ed_visits":"4","admits":"1","readmits":"0","wellness_visit":"4","has_diabetes":"0","a1c_tests":"0","conditions":"3"},{"year":"2024","product_label":"Medicaid","county_label":"Willow County","rural":"0","deprivation":"1","age_band":"5-17","rows":"19","months":"188","allowed":"9986.04","rx_allowed":"0","pcp_visits":"19","ed_visits":"2","admits":"0","readmits":"0","wellness_visit":"5","has_diabetes":"0","a1c_tests":"0","conditions":"4"},{"year":"2024","product_label":"Medicaid","county_label":"Willow County","rural":"0","deprivation":"1","age_band":"50-64","rows":"7","months":"84","allowed":"40163.45","rx_allowed":"12036.07","pcp_visits":"33","ed_visits":"1","admits":"0","readmits":"0","wellness_visit":"2","has_diabetes":"1","a1c_tests":"2","conditions":"10"},{"year":"2024","product_label":"Medicare Advantage","county_label":"Ash County","rural":"0","deprivation":"3","age_band":"65-74","rows":"15","months":"176","allowed":"151251.51","rx_allowed":"29614.75","pcp_visits":"100","ed_visits":"7","admits":"5","readmits":"0","wellness_visit":"5","has_diabetes":"4","a1c_tests":"7","conditions":"18"},{"year":"2024","product_label":"Medicare Advantage","county_label":"Ash County","rural":"0","deprivation":"3","age_band":"75-84","rows":"15","months":"165","allowed":"167010.83","rx_allowed":"33839.86","pcp_visits":"131","ed_visits":"12","admits":"4","readmits":"1","wellness_visit":"6","has_diabetes":"4","a1c_tests":"9","conditions":"23"},{"year":"2024","product_label":"Medicare Advantage","county_label":"Ash County","rural":"0","deprivation":"3","age_band":"85+","rows":"2","months":"14","allowed":"6693.71","rx_allowed":"1640.16","pcp_visits":"8","ed_visits":"2","admits":"0","readmits":"0","wellness_visit":"0","has_diabetes":"1","a1c_tests":"0","conditions":"6"},{"year":"2024","product_label":"Medicare Advantage","county_label":"Cedar County","rural":"0","deprivation":"2","age_band":"65-74","rows":"53","months":"605","allowed":"463401.81","rx_allowed":"97262.45","pcp_visits":"330","ed_visits":"17","admits":"10","readmits":"0","wellness_visit":"24","has_diabetes":"14","a1c_tests":"33","conditions":"72"},{"year":"2024","product_label":"Medicare Advantage","county_label":"Cedar County","rural":"0","deprivation":"2","age_band":"75-84","rows":"27","months":"316","allowed":"280849.7","rx_allowed":"72536.12","pcp_visits":"204","ed_visits":"15","admits":"7","readmits":"1","wellness_visit":"13","has_diabetes":"7","a1c_tests":"11","conditions":"45"},{"year":"2024","product_label":"Medicare Advantage","county_label":"Cedar County","rural":"0","deprivation":"2","age_band":"85+","rows":"9","months":"102","allowed":"120690.94","rx_allowed":"14115.19","pcp_visits":"80","ed_visits":"6","admits":"5","readmits":"2","wellness_visit":"5","has_diabetes":"1","a1c_tests":"4","conditions":"16"},{"year":"2024","product_label":"Medicare Advantage","county_label":"Juniper County","rural":"1","deprivation":"4","age_band":"65-74","rows":"15","months":"166","allowed":"108665.93","rx_allowed":"33720.41","pcp_visits":"98","ed_visits":"10","admits":"1","readmits":"0","wellness_visit":"8","has_diabetes":"4","a1c_tests":"5","conditions":"29"},{"year":"2024","product_label":"Medicare Advantage","county_label":"Juniper County","rural":"1","deprivation":"4","age_band":"75-84","rows":"8","months":"75","allowed":"175038.83","rx_allowed":"14746.88","pcp_visits":"56","ed_visits":"4","admits":"4","readmits":"1","wellness_visit":"3","has_diabetes":"1","a1c_tests":"2","conditions":"15"},{"year":"2024","product_label":"Medicare Advantage","county_label":"Juniper County","rural":"1","deprivation":"4","age_band":"85+","rows":"2","months":"24","allowed":"19693.61","rx_allowed":"3364.98","pcp_visits":"20","ed_visits":"2","admits":"0","readmits":"0","wellness_visit":"1","has_diabetes":"0","a1c_tests":"0","conditions":"5"},{"year":"2024","product_label":"Medicare Advantage","county_label":"Pine Hollow County","rural":"1","deprivation":"5","age_band":"65-74","rows":"10","months":"104","allowed":"35447.57","rx_allowed":"10613.46","pcp_visits":"75","ed_visits":"6","admits":"0","readmits":"0","wellness_visit":"5","has_diabetes":"1","a1c_tests":"0","conditions":"20"},{"year":"2024","product_label":"Medicare Advantage","county_label":"Pine Hollow County","rural":"1","deprivation":"5","age_band":"75-84","rows":"12","months":"104","allowed":"58720.63","rx_allowed":"18983.9","pcp_visits":"72","ed_visits":"4","admits":"1","readmits":"0","wellness_visit":"3","has_diabetes":"2","a1c_tests":"3","conditions":"20"},{"year":"2024","product_label":"Medicare Advantage","county_label":"Pine Hollow County","rural":"1","deprivation":"5","age_band":"85+","rows":"4","months":"38","allowed":"57174.27","rx_allowed":"13817.7","pcp_visits":"37","ed_visits":"2","admits":"3","readmits":"0","wellness_visit":"2","has_diabetes":"2","a1c_tests":"1","conditions":"13"},{"year":"2024","product_label":"Medicare Advantage","county_label":"Riverbend County","rural":"0","deprivation":"4","age_band":"65-74","rows":"14","months":"154","allowed":"220041.05","rx_allowed":"33525.51","pcp_visits":"75","ed_visits":"7","admits":"7","readmits":"3","wellness_visit":"5","has_diabetes":"5","a1c_tests":"12","conditions":"25"},{"year":"2024","product_label":"Medicare Advantage","county_label":"Riverbend County","rural":"0","deprivation":"4","age_band":"75-84","rows":"8","months":"91","allowed":"83814.39","rx_allowed":"10459.83","pcp_visits":"31","ed_visits":"4","admits":"2","readmits":"0","wellness_visit":"3","has_diabetes":"2","a1c_tests":"5","conditions":"12"},{"year":"2024","product_label":"Medicare Advantage","county_label":"Riverbend County","rural":"0","deprivation":"4","age_band":"85+","rows":"7","months":"76","allowed":"118386.98","rx_allowed":"11375.92","pcp_visits":"57","ed_visits":"6","admits":"5","readmits":"1","wellness_visit":"2","has_diabetes":"1","a1c_tests":"0","conditions":"10"},{"year":"2024","product_label":"Medicare Advantage","county_label":"Sage Flats County","rural":"1","deprivation":"3","age_band":"65-74","rows":"17","months":"189","allowed":"197750.66","rx_allowed":"35648.42","pcp_visits":"101","ed_visits":"4","admits":"6","readmits":"2","wellness_visit":"7","has_diabetes":"4","a1c_tests":"6","conditions":"29"},{"year":"2024","product_label":"Medicare Advantage","county_label":"Sage Flats County","rural":"1","deprivation":"3","age_band":"75-84","rows":"5","months":"60","allowed":"18514.89","rx_allowed":"5449.92","pcp_visits":"32","ed_visits":"2","admits":"1","readmits":"0","wellness_visit":"4","has_diabetes":"0","a1c_tests":"0","conditions":"5"},{"year":"2024","product_label":"Medicare Advantage","county_label":"Sage Flats County","rural":"1","deprivation":"3","age_band":"85+","rows":"1","months":"12","allowed":"1342.94","rx_allowed":"0","pcp_visits":"6","ed_visits":"1","admits":"0","readmits":"0","wellness_visit":"0","has_diabetes":"0","a1c_tests":"0","conditions":"0"},{"year":"2024","product_label":"Medicare Advantage","county_label":"Willow County","rural":"0","deprivation":"1","age_band":"65-74","rows":"27","months":"299","allowed":"212958.27","rx_allowed":"57622.08","pcp_visits":"171","ed_visits":"8","admits":"4","readmits":"0","wellness_visit":"9","has_diabetes":"8","a1c_tests":"9","conditions":"40"},{"year":"2024","product_label":"Medicare Advantage","county_label":"Willow County","rural":"0","deprivation":"1","age_band":"75-84","rows":"12","months":"144","allowed":"160001.24","rx_allowed":"13937.5","pcp_visits":"79","ed_visits":"7","admits":"4","readmits":"0","wellness_visit":"6","has_diabetes":"2","a1c_tests":"4","conditions":"16"},{"year":"2024","product_label":"Medicare Advantage","county_label":"Willow County","rural":"0","deprivation":"1","age_band":"85+","rows":"5","months":"60","allowed":"36813.21","rx_allowed":"2173.55","pcp_visits":"47","ed_visits":"1","admits":"1","readmits":"0","wellness_visit":"4","has_diabetes":"0","a1c_tests":"0","conditions":"9"},{"year":"2025","product_label":"Commercial","county_label":"Ash County","rural":"0","deprivation":"3","age_band":"0-4","rows":"4","months":"48","allowed":"49693.39","rx_allowed":"0","pcp_visits":"6","ed_visits":"0","admits":"1","readmits":"0","wellness_visit":"2","has_diabetes":"0","a1c_tests":"0","conditions":"0"},{"year":"2025","product_label":"Commercial","county_label":"Ash County","rural":"0","deprivation":"3","age_band":"18-34","rows":"24","months":"269","allowed":"65017.23","rx_allowed":"11762.73","pcp_visits":"53","ed_visits":"6","admits":"0","readmits":"0","wellness_visit":"10","has_diabetes":"2","a1c_tests":"5","conditions":"16"},{"year":"2025","product_label":"Commercial","county_label":"Ash County","rural":"0","deprivation":"3","age_band":"35-49","rows":"26","months":"279","allowed":"80745.85","rx_allowed":"1186.97","pcp_visits":"61","ed_visits":"6","admits":"2","readmits":"1","wellness_visit":"7","has_diabetes":"0","a1c_tests":"0","conditions":"12"},{"year":"2025","product_label":"Commercial","county_label":"Ash County","rural":"0","deprivation":"3","age_band":"5-17","rows":"10","months":"120","allowed":"17059.52","rx_allowed":"1593.97","pcp_visits":"16","ed_visits":"0","admits":"1","readmits":"0","wellness_visit":"3","has_diabetes":"0","a1c_tests":"0","conditions":"4"},{"year":"2025","product_label":"Commercial","county_label":"Ash County","rural":"0","deprivation":"3","age_band":"50-64","rows":"29","months":"251","allowed":"42571.99","rx_allowed":"11324.01","pcp_visits":"88","ed_visits":"2","admits":"0","readmits":"0","wellness_visit":"8","has_diabetes":"1","a1c_tests":"1","conditions":"30"},{"year":"2025","product_label":"Commercial","county_label":"Ash County","rural":"0","deprivation":"3","age_band":"65-74","rows":"3","months":"36","allowed":"83302.79","rx_allowed":"849.02","pcp_visits":"13","ed_visits":"0","admits":"2","readmits":"0","wellness_visit":"1","has_diabetes":"0","a1c_tests":"0","conditions":"4"},{"year":"2025","product_label":"Commercial","county_label":"Cedar County","rural":"0","deprivation":"2","age_band":"0-4","rows":"7","months":"84","allowed":"20181.28","rx_allowed":"0","pcp_visits":"9","ed_visits":"0","admits":"1","readmits":"0","wellness_visit":"2","has_diabetes":"0","a1c_tests":"0","conditions":"0"},{"year":"2025","product_label":"Commercial","county_label":"Cedar County","rural":"0","deprivation":"2","age_band":"18-34","rows":"53","months":"584","allowed":"158191.05","rx_allowed":"10933.18","pcp_visits":"100","ed_visits":"5","admits":"3","readmits":"1","wellness_visit":"21","has_diabetes":"1","a1c_tests":"2","conditions":"17"},{"year":"2025","product_label":"Commercial","county_label":"Cedar County","rural":"0","deprivation":"2","age_band":"35-49","rows":"50","months":"504","allowed":"220563.76","rx_allowed":"22230.52","pcp_visits":"142","ed_visits":"9","admits":"5","readmits":"0","wellness_visit":"16","has_diabetes":"4","a1c_tests":"6","conditions":"30"},{"year":"2025","product_label":"Commercial","county_label":"Cedar County","rural":"0","deprivation":"2","age_band":"5-17","rows":"30","months":"324","allowed":"37652.89","rx_allowed":"0","pcp_visits":"56","ed_visits":"3","admits":"0","readmits":"0","wellness_visit":"10","has_diabetes":"0","a1c_tests":"0","conditions":"0"},{"year":"2025","product_label":"Commercial","county_label":"Cedar County","rural":"0","deprivation":"2","age_band":"50-64","rows":"55","months":"609","allowed":"182707.37","rx_allowed":"33778.89","pcp_visits":"229","ed_visits":"8","admits":"2","readmits":"0","wellness_visit":"18","has_diabetes":"4","a1c_tests":"8","conditions":"47"},{"year":"2025","product_label":"Commercial","county_label":"Cedar County","rural":"0","deprivation":"2","age_band":"65-74","rows":"1","months":"5","allowed":"581.29","rx_allowed":"0","pcp_visits":"1","ed_visits":"0","admits":"0","readmits":"0","wellness_visit":"0","has_diabetes":"0","a1c_tests":"0","conditions":"0"},{"year":"2025","product_label":"Commercial","county_label":"Juniper County","rural":"1","deprivation":"4","age_band":"0-4","rows":"3","months":"36","allowed":"2788.37","rx_allowed":"889.58","pcp_visits":"11","ed_visits":"0","admits":"0","readmits":"0","wellness_visit":"0","has_diabetes":"0","a1c_tests":"0","conditions":"1"},{"year":"2025","product_label":"Commercial","county_label":"Juniper County","rural":"1","deprivation":"4","age_band":"18-34","rows":"23","months":"256","allowed":"98752.7","rx_allowed":"2435.3","pcp_visits":"44","ed_visits":"3","admits":"3","readmits":"1","wellness_visit":"7","has_diabetes":"0","a1c_tests":"0","conditions":"13"},{"year":"2025","product_label":"Commercial","county_label":"Juniper County","rural":"1","deprivation":"4","age_band":"35-49","rows":"23","months":"250","allowed":"50617.61","rx_allowed":"8352.73","pcp_visits":"40","ed_visits":"2","admits":"2","readmits":"0","wellness_visit":"9","has_diabetes":"1","a1c_tests":"1","conditions":"19"},{"year":"2025","product_label":"Commercial","county_label":"Juniper County","rural":"1","deprivation":"4","age_band":"5-17","rows":"12","months":"133","allowed":"8177.86","rx_allowed":"1853.49","pcp_visits":"31","ed_visits":"0","admits":"0","readmits":"0","wellness_visit":"5","has_diabetes":"0","a1c_tests":"0","conditions":"7"},{"year":"2025","product_label":"Commercial","county_label":"Juniper County","rural":"1","deprivation":"4","age_band":"50-64","rows":"26","months":"301","allowed":"149340.3","rx_allowed":"29645","pcp_visits":"96","ed_visits":"12","admits":"5","readmits":"1","wellness_visit":"9","has_diabetes":"4","a1c_tests":"2","conditions":"27"},{"year":"2025","product_label":"Commercial","county_label":"Juniper County","rural":"1","deprivation":"4","age_band":"65-74","rows":"2","months":"24","allowed":"7841.22","rx_allowed":"3538.65","pcp_visits":"10","ed_visits":"1","admits":"0","readmits":"0","wellness_visit":"0","has_diabetes":"0","a1c_tests":"0","conditions":"3"},{"year":"2025","product_label":"Commercial","county_label":"Pine Hollow County","rural":"1","deprivation":"5","age_band":"0-4","rows":"2","months":"24","allowed":"2367.79","rx_allowed":"0","pcp_visits":"7","ed_visits":"0","admits":"0","readmits":"0","wellness_visit":"1","has_diabetes":"0","a1c_tests":"0","conditions":"0"},{"year":"2025","product_label":"Commercial","county_label":"Pine Hollow County","rural":"1","deprivation":"5","age_band":"18-34","rows":"16","months":"184","allowed":"28284.28","rx_allowed":"1501.52","pcp_visits":"31","ed_visits":"1","admits":"1","readmits":"0","wellness_visit":"8","has_diabetes":"0","a1c_tests":"0","conditions":"6"},{"year":"2025","product_label":"Commercial","county_label":"Pine Hollow County","rural":"1","deprivation":"5","age_band":"35-49","rows":"13","months":"151","allowed":"18123.33","rx_allowed":"2739.38","pcp_visits":"40","ed_visits":"2","admits":"0","readmits":"0","wellness_visit":"3","has_diabetes":"1","a1c_tests":"1","conditions":"7"},{"year":"2025","product_label":"Commercial","county_label":"Pine Hollow County","rural":"1","deprivation":"5","age_band":"5-17","rows":"8","months":"86","allowed":"68734.22","rx_allowed":"0","pcp_visits":"16","ed_visits":"0","admits":"2","readmits":"0","wellness_visit":"4","has_diabetes":"0","a1c_tests":"0","conditions":"2"},{"year":"2025","product_label":"Commercial","county_label":"Pine Hollow County","rural":"1","deprivation":"5","age_band":"50-64","rows":"6","months":"60","allowed":"23396.46","rx_allowed":"5729.89","pcp_visits":"38","ed_visits":"1","admits":"1","readmits":"0","wellness_visit":"1","has_diabetes":"2","a1c_tests":"3","conditions":"8"},{"year":"2025","product_label":"Commercial","county_label":"Pine Hollow County","rural":"1","deprivation":"5","age_band":"65-74","rows":"1","months":"12","allowed":"1466.55","rx_allowed":"222.57","pcp_visits":"6","ed_visits":"0","admits":"0","readmits":"0","wellness_visit":"0","has_diabetes":"0","a1c_tests":"0","conditions":"1"},{"year":"2025","product_label":"Commercial","county_label":"Riverbend County","rural":"0","deprivation":"4","age_band":"0-4","rows":"9","months":"97","allowed":"10722.7","rx_allowed":"658.48","pcp_visits":"18","ed_visits":"1","admits":"0","readmits":"0","wellness_visit":"1","has_diabetes":"0","a1c_tests":"0","conditions":"1"},{"year":"2025","product_label":"Commercial","county_label":"Riverbend County","rural":"0","deprivation":"4","age_band":"18-34","rows":"25","months":"278","allowed":"77903.63","rx_allowed":"6058.18","pcp_visits":"46","ed_visits":"5","admits":"1","readmits":"0","wellness_visit":"11","has_diabetes":"0","a1c_tests":"0","conditions":"12"},{"year":"2025","product_label":"Commercial","county_label":"Riverbend County","rural":"0","deprivation":"4","age_band":"35-49","rows":"20","months":"201","allowed":"86071.12","rx_allowed":"4904.75","pcp_visits":"55","ed_visits":"4","admits":"2","readmits":"0","wellness_visit":"8","has_diabetes":"1","a1c_tests":"3","conditions":"14"},{"year":"2025","product_label":"Commercial","county_label":"Riverbend County","rural":"0","deprivation":"4","age_band":"5-17","rows":"16","months":"185","allowed":"24151.94","rx_allowed":"0","pcp_visits":"34","ed_visits":"1","admits":"0","readmits":"0","wellness_visit":"5","has_diabetes":"0","a1c_tests":"0","conditions":"2"},{"year":"2025","product_label":"Commercial","county_label":"Riverbend County","rural":"0","deprivation":"4","age_band":"50-64","rows":"28","months":"284","allowed":"275849.35","rx_allowed":"18640.59","pcp_visits":"97","ed_visits":"6","admits":"5","readmits":"2","wellness_visit":"13","has_diabetes":"2","a1c_tests":"1","conditions":"33"},{"year":"2025","product_label":"Commercial","county_label":"Riverbend County","rural":"0","deprivation":"4","age_band":"65-74","rows":"1","months":"10","allowed":"9685.32","rx_allowed":"0","pcp_visits":"6","ed_visits":"2","admits":"0","readmits":"0","wellness_visit":"1","has_diabetes":"0","a1c_tests":"0","conditions":"1"},{"year":"2025","product_label":"Commercial","county_label":"Sage Flats County","rural":"1","deprivation":"3","age_band":"0-4","rows":"3","months":"36","allowed":"2368.88","rx_allowed":"0","pcp_visits":"9","ed_visits":"0","admits":"0","readmits":"0","wellness_visit":"1","has_diabetes":"0","a1c_tests":"0","conditions":"0"},{"year":"2025","product_label":"Commercial","county_label":"Sage Flats County","rural":"1","deprivation":"3","age_band":"18-34","rows":"8","months":"87","allowed":"28955.36","rx_allowed":"1036.32","pcp_visits":"23","ed_visits":"0","admits":"1","readmits":"0","wellness_visit":"4","has_diabetes":"0","a1c_tests":"0","conditions":"4"},{"year":"2025","product_label":"Commercial","county_label":"Sage Flats County","rural":"1","deprivation":"3","age_band":"35-49","rows":"18","months":"192","allowed":"27275.35","rx_allowed":"179.95","pcp_visits":"50","ed_visits":"1","admits":"0","readmits":"0","wellness_visit":"11","has_diabetes":"0","a1c_tests":"0","conditions":"5"},{"year":"2025","product_label":"Commercial","county_label":"Sage Flats County","rural":"1","deprivation":"3","age_band":"5-17","rows":"7","months":"84","allowed":"3956.14","rx_allowed":"0","pcp_visits":"8","ed_visits":"0","admits":"0","readmits":"0","wellness_visit":"2","has_diabetes":"0","a1c_tests":"0","conditions":"0"},{"year":"2025","product_label":"Commercial","county_label":"Sage Flats County","rural":"1","deprivation":"3","age_band":"50-64","rows":"22","months":"234","allowed":"89635.07","rx_allowed":"8840.5","pcp_visits":"80","ed_visits":"5","admits":"3","readmits":"0","wellness_visit":"9","has_diabetes":"1","a1c_tests":"0","conditions":"23"},{"year":"2025","product_label":"Commercial","county_label":"Sage Flats County","rural":"1","deprivation":"3","age_band":"65-74","rows":"2","months":"13","allowed":"1252.52","rx_allowed":"0","pcp_visits":"4","ed_visits":"0","admits":"0","readmits":"0","wellness_visit":"0","has_diabetes":"0","a1c_tests":"0","conditions":"1"},{"year":"2025","product_label":"Commercial","county_label":"Willow County","rural":"0","deprivation":"1","age_band":"18-34","rows":"28","months":"300","allowed":"42981.43","rx_allowed":"2137.16","pcp_visits":"56","ed_visits":"2","admits":"0","readmits":"0","wellness_visit":"11","has_diabetes":"0","a1c_tests":"0","conditions":"8"},{"year":"2025","product_label":"Commercial","county_label":"Willow County","rural":"0","deprivation":"1","age_band":"35-49","rows":"32","months":"341","allowed":"169531.23","rx_allowed":"28306.44","pcp_visits":"75","ed_visits":"4","admits":"4","readmits":"2","wellness_visit":"8","has_diabetes":"5","a1c_tests":"7","conditions":"21"},{"year":"2025","product_label":"Commercial","county_label":"Willow County","rural":"0","deprivation":"1","age_band":"5-17","rows":"13","months":"147","allowed":"10641.61","rx_allowed":"0","pcp_visits":"19","ed_visits":"1","admits":"0","readmits":"0","wellness_visit":"4","has_diabetes":"0","a1c_tests":"0","conditions":"4"},{"year":"2025","product_label":"Commercial","county_label":"Willow County","rural":"0","deprivation":"1","age_band":"50-64","rows":"33","months":"332","allowed":"121006.51","rx_allowed":"20334.07","pcp_visits":"108","ed_visits":"3","admits":"1","readmits":"0","wellness_visit":"15","has_diabetes":"3","a1c_tests":"6","conditions":"35"},{"year":"2025","product_label":"Commercial","county_label":"Willow County","rural":"0","deprivation":"1","age_band":"65-74","rows":"2","months":"22","allowed":"10046.16","rx_allowed":"247.08","pcp_visits":"3","ed_visits":"1","admits":"0","readmits":"0","wellness_visit":"0","has_diabetes":"0","a1c_tests":"0","conditions":"1"},{"year":"2025","product_label":"Medicaid","county_label":"Ash County","rural":"0","deprivation":"3","age_band":"0-4","rows":"7","months":"60","allowed":"8835.73","rx_allowed":"0","pcp_visits":"20","ed_visits":"2","admits":"0","readmits":"0","wellness_visit":"2","has_diabetes":"0","a1c_tests":"0","conditions":"0"},{"year":"2025","product_label":"Medicaid","county_label":"Ash County","rural":"0","deprivation":"3","age_band":"18-34","rows":"12","months":"119","allowed":"8539.11","rx_allowed":"255.15","pcp_visits":"23","ed_visits":"2","admits":"0","readmits":"0","wellness_visit":"6","has_diabetes":"0","a1c_tests":"0","conditions":"4"},{"year":"2025","product_label":"Medicaid","county_label":"Ash County","rural":"0","deprivation":"3","age_band":"35-49","rows":"3","months":"34","allowed":"2398.13","rx_allowed":"739.68","pcp_visits":"8","ed_visits":"0","admits":"0","readmits":"0","wellness_visit":"0","has_diabetes":"0","a1c_tests":"0","conditions":"2"},{"year":"2025","product_label":"Medicaid","county_label":"Ash County","rural":"0","deprivation":"3","age_band":"5-17","rows":"10","months":"92","allowed":"13935.29","rx_allowed":"0","pcp_visits":"3","ed_visits":"1","admits":"1","readmits":"0","wellness_visit":"1","has_diabetes":"0","a1c_tests":"0","conditions":"0"},{"year":"2025","product_label":"Medicaid","county_label":"Ash County","rural":"0","deprivation":"3","age_band":"50-64","rows":"8","months":"91","allowed":"44782","rx_allowed":"13634.2","pcp_visits":"27","ed_visits":"6","admits":"1","readmits":"0","wellness_visit":"0","has_diabetes":"3","a1c_tests":"4","conditions":"8"},{"year":"2025","product_label":"Medicaid","county_label":"Ash County","rural":"0","deprivation":"3","age_band":"65-74","rows":"1","months":"12","allowed":"15276.1","rx_allowed":"4455.78","pcp_visits":"12","ed_visits":"1","admits":"0","readmits":"0","wellness_visit":"0","has_diabetes":"1","a1c_tests":"2","conditions":"2"},{"year":"2025","product_label":"Medicaid","county_label":"Cedar County","rural":"0","deprivation":"2","age_band":"0-4","rows":"6","months":"48","allowed":"5387.77","rx_allowed":"500.16","pcp_visits":"7","ed_visits":"1","admits":"0","readmits":"0","wellness_visit":"3","has_diabetes":"0","a1c_tests":"0","conditions":"1"},{"year":"2025","product_label":"Medicaid","county_label":"Cedar County","rural":"0","deprivation":"2","age_band":"18-34","rows":"32","months":"339","allowed":"97461.49","rx_allowed":"593.2","pcp_visits":"59","ed_visits":"8","admits":"4","readmits":"1","wellness_visit":"8","has_diabetes":"0","a1c_tests":"0","conditions":"10"},{"year":"2025","product_label":"Medicaid","county_label":"Cedar County","rural":"0","deprivation":"2","age_band":"35-49","rows":"14","months":"118","allowed":"9454.89","rx_allowed":"5145","pcp_visits":"31","ed_visits":"0","admits":"0","readmits":"0","wellness_visit":"5","has_diabetes":"0","a1c_tests":"0","conditions":"5"},{"year":"2025","product_label":"Medicaid","county_label":"Cedar County","rural":"0","deprivation":"2","age_band":"5-17","rows":"26","months":"272","allowed":"41840.94","rx_allowed":"1057.84","pcp_visits":"56","ed_visits":"3","admits":"1","readmits":"0","wellness_visit":"10","has_diabetes":"0","a1c_tests":"0","conditions":"3"},{"year":"2025","product_label":"Medicaid","county_label":"Cedar County","rural":"0","deprivation":"2","age_band":"50-64","rows":"20","months":"234","allowed":"126575.58","rx_allowed":"32127.73","pcp_visits":"61","ed_visits":"7","admits":"4","readmits":"1","wellness_visit":"8","has_diabetes":"3","a1c_tests":"2","conditions":"18"},{"year":"2025","product_label":"Medicaid","county_label":"Cedar County","rural":"0","deprivation":"2","age_band":"65-74","rows":"4","months":"36","allowed":"13075.47","rx_allowed":"7833.95","pcp_visits":"9","ed_visits":"4","admits":"0","readmits":"0","wellness_visit":"2","has_diabetes":"2","a1c_tests":"2","conditions":"4"},{"year":"2025","product_label":"Medicaid","county_label":"Juniper County","rural":"1","deprivation":"4","age_band":"0-4","rows":"4","months":"34","allowed":"1446.39","rx_allowed":"0","pcp_visits":"4","ed_visits":"0","admits":"0","readmits":"0","wellness_visit":"0","has_diabetes":"0","a1c_tests":"0","conditions":"0"},{"year":"2025","product_label":"Medicaid","county_label":"Juniper County","rural":"1","deprivation":"4","age_band":"18-34","rows":"17","months":"173","allowed":"14391.08","rx_allowed":"1050.13","pcp_visits":"20","ed_visits":"2","admits":"0","readmits":"0","wellness_visit":"5","has_diabetes":"0","a1c_tests":"0","conditions":"7"},{"year":"2025","product_label":"Medicaid","county_label":"Juniper County","rural":"1","deprivation":"4","age_band":"35-49","rows":"5","months":"55","allowed":"4596.3","rx_allowed":"3918.6","pcp_visits":"11","ed_visits":"3","admits":"0","readmits":"0","wellness_visit":"0","has_diabetes":"1","a1c_tests":"1","conditions":"2"},{"year":"2025","product_label":"Medicaid","county_label":"Juniper County","rural":"1","deprivation":"4","age_band":"5-17","rows":"8","months":"93","allowed":"21705.51","rx_allowed":"2294.78","pcp_visits":"14","ed_visits":"4","admits":"0","readmits":"0","wellness_visit":"3","has_diabetes":"0","a1c_tests":"0","conditions":"4"},{"year":"2025","product_label":"Medicaid","county_label":"Juniper County","rural":"1","deprivation":"4","age_band":"50-64","rows":"6","months":"66","allowed":"6757.25","rx_allowed":"3913.18","pcp_visits":"21","ed_visits":"1","admits":"0","readmits":"0","wellness_visit":"1","has_diabetes":"0","a1c_tests":"0","conditions":"7"},{"year":"2025","product_label":"Medicaid","county_label":"Pine Hollow County","rural":"1","deprivation":"5","age_band":"0-4","rows":"4","months":"42","allowed":"4736.55","rx_allowed":"0","pcp_visits":"13","ed_visits":"1","admits":"0","readmits":"0","wellness_visit":"1","has_diabetes":"0","a1c_tests":"0","conditions":"0"},{"year":"2025","product_label":"Medicaid","county_label":"Pine Hollow County","rural":"1","deprivation":"5","age_band":"18-34","rows":"9","months":"98","allowed":"29742.32","rx_allowed":"2074.69","pcp_visits":"17","ed_visits":"1","admits":"2","readmits":"1","wellness_visit":"7","has_diabetes":"0","a1c_tests":"0","conditions":"7"},{"year":"2025","product_label":"Medicaid","county_label":"Pine Hollow County","rural":"1","deprivation":"5","age_band":"35-49","rows":"2","months":"24","allowed":"3227.54","rx_allowed":"179.85","pcp_visits":"5","ed_visits":"0","admits":"0","readmits":"0","wellness_visit":"0","has_diabetes":"0","a1c_tests":"0","conditions":"1"},{"year":"2025","product_label":"Medicaid","county_label":"Pine Hollow County","rural":"1","deprivation":"5","age_band":"5-17","rows":"11","months":"122","allowed":"47292.48","rx_allowed":"1668.82","pcp_visits":"21","ed_visits":"3","admits":"1","readmits":"0","wellness_visit":"1","has_diabetes":"0","a1c_tests":"0","conditions":"7"},{"year":"2025","product_label":"Medicaid","county_label":"Pine Hollow County","rural":"1","deprivation":"5","age_band":"50-64","rows":"8","months":"73","allowed":"19264.16","rx_allowed":"620.88","pcp_visits":"34","ed_visits":"3","admits":"0","readmits":"0","wellness_visit":"5","has_diabetes":"0","a1c_tests":"0","conditions":"8"},{"year":"2025","product_label":"Medicaid","county_label":"Riverbend County","rural":"0","deprivation":"4","age_band":"0-4","rows":"6","months":"70","allowed":"7444.7","rx_allowed":"825.57","pcp_visits":"20","ed_visits":"0","admits":"0","readmits":"0","wellness_visit":"1","has_diabetes":"0","a1c_tests":"0","conditions":"1"},{"year":"2025","product_label":"Medicaid","county_label":"Riverbend County","rural":"0","deprivation":"4","age_band":"18-34","rows":"22","months":"183","allowed":"30740.21","rx_allowed":"1862.04","pcp_visits":"48","ed_visits":"3","admits":"0","readmits":"0","wellness_visit":"4","has_diabetes":"0","a1c_tests":"0","conditions":"13"},{"year":"2025","product_label":"Medicaid","county_label":"Riverbend County","rural":"0","deprivation":"4","age_band":"35-49","rows":"12","months":"126","allowed":"15816.99","rx_allowed":"11567.18","pcp_visits":"48","ed_visits":"2","admits":"1","readmits":"0","wellness_visit":"3","has_diabetes":"1","a1c_tests":"1","conditions":"11"},{"year":"2025","product_label":"Medicaid","county_label":"Riverbend County","rural":"0","deprivation":"4","age_band":"5-17","rows":"13","months":"117","allowed":"19371.78","rx_allowed":"267.51","pcp_visits":"19","ed_visits":"3","admits":"1","readmits":"0","wellness_visit":"1","has_diabetes":"0","a1c_tests":"0","conditions":"7"},{"year":"2025","product_label":"Medicaid","county_label":"Riverbend County","rural":"0","deprivation":"4","age_band":"50-64","rows":"5","months":"60","allowed":"26243.49","rx_allowed":"4748.72","pcp_visits":"23","ed_visits":"3","admits":"1","readmits":"0","wellness_visit":"0","has_diabetes":"1","a1c_tests":"2","conditions":"5"},{"year":"2025","product_label":"Medicaid","county_label":"Sage Flats County","rural":"1","deprivation":"3","age_band":"0-4","rows":"4","months":"48","allowed":"8317.14","rx_allowed":"0","pcp_visits":"14","ed_visits":"6","admits":"0","readmits":"0","wellness_visit":"0","has_diabetes":"0","a1c_tests":"0","conditions":"0"},{"year":"2025","product_label":"Medicaid","county_label":"Sage Flats County","rural":"1","deprivation":"3","age_band":"18-34","rows":"11","months":"55","allowed":"8805.43","rx_allowed":"512.3","pcp_visits":"14","ed_visits":"2","admits":"0","readmits":"0","wellness_visit":"3","has_diabetes":"0","a1c_tests":"0","conditions":"5"},{"year":"2025","product_label":"Medicaid","county_label":"Sage Flats County","rural":"1","deprivation":"3","age_band":"35-49","rows":"5","months":"47","allowed":"2056.59","rx_allowed":"443.7","pcp_visits":"6","ed_visits":"1","admits":"0","readmits":"0","wellness_visit":"1","has_diabetes":"0","a1c_tests":"0","conditions":"4"},{"year":"2025","product_label":"Medicaid","county_label":"Sage Flats County","rural":"1","deprivation":"3","age_band":"5-17","rows":"10","months":"102","allowed":"9459","rx_allowed":"0","pcp_visits":"22","ed_visits":"0","admits":"0","readmits":"0","wellness_visit":"1","has_diabetes":"0","a1c_tests":"0","conditions":"1"},{"year":"2025","product_label":"Medicaid","county_label":"Sage Flats County","rural":"1","deprivation":"3","age_band":"50-64","rows":"4","months":"43","allowed":"41948.52","rx_allowed":"700.96","pcp_visits":"14","ed_visits":"2","admits":"2","readmits":"1","wellness_visit":"1","has_diabetes":"0","a1c_tests":"0","conditions":"9"},{"year":"2025","product_label":"Medicaid","county_label":"Willow County","rural":"0","deprivation":"1","age_band":"0-4","rows":"4","months":"41","allowed":"15449.07","rx_allowed":"0","pcp_visits":"11","ed_visits":"2","admits":"0","readmits":"0","wellness_visit":"1","has_diabetes":"0","a1c_tests":"0","conditions":"0"},{"year":"2025","product_label":"Medicaid","county_label":"Willow County","rural":"0","deprivation":"1","age_band":"18-34","rows":"21","months":"227","allowed":"54143.63","rx_allowed":"1992.32","pcp_visits":"33","ed_visits":"4","admits":"1","readmits":"0","wellness_visit":"7","has_diabetes":"0","a1c_tests":"0","conditions":"13"},{"year":"2025","product_label":"Medicaid","county_label":"Willow County","rural":"0","deprivation":"1","age_band":"35-49","rows":"12","months":"137","allowed":"18966.38","rx_allowed":"195.63","pcp_visits":"35","ed_visits":"3","admits":"0","readmits":"0","wellness_visit":"4","has_diabetes":"0","a1c_tests":"0","conditions":"5"},{"year":"2025","product_label":"Medicaid","county_label":"Willow County","rural":"0","deprivation":"1","age_band":"5-17","rows":"21","months":"190","allowed":"23355.24","rx_allowed":"0","pcp_visits":"21","ed_visits":"5","admits":"0","readmits":"0","wellness_visit":"9","has_diabetes":"0","a1c_tests":"0","conditions":"3"},{"year":"2025","product_label":"Medicaid","county_label":"Willow County","rural":"0","deprivation":"1","age_band":"50-64","rows":"9","months":"93","allowed":"25816.94","rx_allowed":"9509.99","pcp_visits":"43","ed_visits":"3","admits":"0","readmits":"0","wellness_visit":"3","has_diabetes":"1","a1c_tests":"2","conditions":"11"},{"year":"2025","product_label":"Medicaid","county_label":"Willow County","rural":"0","deprivation":"1","age_band":"65-74","rows":"1","months":"12","allowed":"267.57","rx_allowed":"4769.35","pcp_visits":"1","ed_visits":"0","admits":"0","readmits":"0","wellness_visit":"0","has_diabetes":"0","a1c_tests":"0","conditions":"1"},{"year":"2025","product_label":"Medicare Advantage","county_label":"Ash County","rural":"0","deprivation":"3","age_band":"65-74","rows":"15","months":"170","allowed":"63984.08","rx_allowed":"30926.31","pcp_visits":"96","ed_visits":"4","admits":"1","readmits":"0","wellness_visit":"4","has_diabetes":"5","a1c_tests":"8","conditions":"20"},{"year":"2025","product_label":"Medicare Advantage","county_label":"Ash County","rural":"0","deprivation":"3","age_band":"75-84","rows":"16","months":"174","allowed":"312440.22","rx_allowed":"25853.8","pcp_visits":"147","ed_visits":"12","admits":"6","readmits":"1","wellness_visit":"5","has_diabetes":"3","a1c_tests":"9","conditions":"21"},{"year":"2025","product_label":"Medicare Advantage","county_label":"Ash County","rural":"0","deprivation":"3","age_band":"85+","rows":"2","months":"24","allowed":"222560.56","rx_allowed":"8805.59","pcp_visits":"33","ed_visits":"4","admits":"3","readmits":"0","wellness_visit":"1","has_diabetes":"1","a1c_tests":"1","conditions":"6"},{"year":"2025","product_label":"Medicare Advantage","county_label":"Cedar County","rural":"0","deprivation":"2","age_band":"65-74","rows":"53","months":"590","allowed":"616964.12","rx_allowed":"102584.69","pcp_visits":"339","ed_visits":"20","admits":"9","readmits":"2","wellness_visit":"12","has_diabetes":"15","a1c_tests":"25","conditions":"78"},{"year":"2025","product_label":"Medicare Advantage","county_label":"Cedar County","rural":"0","deprivation":"2","age_band":"75-84","rows":"34","months":"366","allowed":"444702.58","rx_allowed":"60676.94","pcp_visits":"234","ed_visits":"9","admits":"11","readmits":"2","wellness_visit":"7","has_diabetes":"7","a1c_tests":"12","conditions":"50"},{"year":"2025","product_label":"Medicare Advantage","county_label":"Cedar County","rural":"0","deprivation":"2","age_band":"85+","rows":"12","months":"119","allowed":"167512.74","rx_allowed":"19406.02","pcp_visits":"82","ed_visits":"4","admits":"4","readmits":"2","wellness_visit":"6","has_diabetes":"1","a1c_tests":"3","conditions":"19"},{"year":"2025","product_label":"Medicare Advantage","county_label":"Juniper County","rural":"1","deprivation":"4","age_band":"65-74","rows":"16","months":"172","allowed":"161083.73","rx_allowed":"35115.73","pcp_visits":"90","ed_visits":"7","admits":"7","readmits":"1","wellness_visit":"6","has_diabetes":"5","a1c_tests":"2","conditions":"26"},{"year":"2025","product_label":"Medicare Advantage","county_label":"Juniper County","rural":"1","deprivation":"4","age_band":"75-84","rows":"9","months":"108","allowed":"100202.31","rx_allowed":"19478.73","pcp_visits":"79","ed_visits":"4","admits":"3","readmits":"0","wellness_visit":"4","has_diabetes":"1","a1c_tests":"1","conditions":"20"},{"year":"2025","product_label":"Medicare Advantage","county_label":"Juniper County","rural":"1","deprivation":"4","age_band":"85+","rows":"4","months":"31","allowed":"22319.41","rx_allowed":"4554.49","pcp_visits":"32","ed_visits":"0","admits":"1","readmits":"0","wellness_visit":"2","has_diabetes":"1","a1c_tests":"0","conditions":"11"},{"year":"2025","product_label":"Medicare Advantage","county_label":"Pine Hollow County","rural":"1","deprivation":"5","age_band":"65-74","rows":"10","months":"102","allowed":"93798.43","rx_allowed":"9708.34","pcp_visits":"71","ed_visits":"3","admits":"2","readmits":"0","wellness_visit":"4","has_diabetes":"0","a1c_tests":"0","conditions":"19"},{"year":"2025","product_label":"Medicare Advantage","county_label":"Pine Hollow County","rural":"1","deprivation":"5","age_band":"75-84","rows":"10","months":"116","allowed":"112173.62","rx_allowed":"20678.95","pcp_visits":"61","ed_visits":"5","admits":"3","readmits":"1","wellness_visit":"4","has_diabetes":"2","a1c_tests":"3","conditions":"19"},{"year":"2025","product_label":"Medicare Advantage","county_label":"Pine Hollow County","rural":"1","deprivation":"5","age_band":"85+","rows":"5","months":"60","allowed":"111060.32","rx_allowed":"22897.81","pcp_visits":"53","ed_visits":"5","admits":"5","readmits":"1","wellness_visit":"4","has_diabetes":"2","a1c_tests":"5","conditions":"14"},{"year":"2025","product_label":"Medicare Advantage","county_label":"Riverbend County","rural":"0","deprivation":"4","age_band":"65-74","rows":"13","months":"134","allowed":"60208.95","rx_allowed":"28992.63","pcp_visits":"66","ed_visits":"10","admits":"1","readmits":"0","wellness_visit":"5","has_diabetes":"5","a1c_tests":"7","conditions":"22"},{"year":"2025","product_label":"Medicare Advantage","county_label":"Riverbend County","rural":"0","deprivation":"4","age_band":"75-84","rows":"10","months":"94","allowed":"205994.21","rx_allowed":"16556.05","pcp_visits":"48","ed_visits":"4","admits":"4","readmits":"1","wellness_visit":"2","has_diabetes":"4","a1c_tests":"5","conditions":"22"},{"year":"2025","product_label":"Medicare Advantage","county_label":"Riverbend County","rural":"0","deprivation":"4","age_band":"85+","rows":"9","months":"108","allowed":"156766.54","rx_allowed":"12804.22","pcp_visits":"74","ed_visits":"7","admits":"5","readmits":"1","wellness_visit":"5","has_diabetes":"1","a1c_tests":"1","conditions":"12"},{"year":"2025","product_label":"Medicare Advantage","county_label":"Sage Flats County","rural":"1","deprivation":"3","age_band":"65-74","rows":"14","months":"157","allowed":"137841.03","rx_allowed":"25268.42","pcp_visits":"86","ed_visits":"7","admits":"3","readmits":"1","wellness_visit":"3","has_diabetes":"2","a1c_tests":"5","conditions":"21"},{"year":"2025","product_label":"Medicare Advantage","county_label":"Sage Flats County","rural":"1","deprivation":"3","age_band":"75-84","rows":"8","months":"96","allowed":"32485.02","rx_allowed":"18480.39","pcp_visits":"49","ed_visits":"1","admits":"0","readmits":"0","wellness_visit":"2","has_diabetes":"2","a1c_tests":"4","conditions":"13"},{"year":"2025","product_label":"Medicare Advantage","county_label":"Sage Flats County","rural":"1","deprivation":"3","age_band":"85+","rows":"2","months":"13","allowed":"1342.17","rx_allowed":"13.64","pcp_visits":"3","ed_visits":"0","admits":"0","readmits":"0","wellness_visit":"1","has_diabetes":"0","a1c_tests":"0","conditions":"2"},{"year":"2025","product_label":"Medicare Advantage","county_label":"Willow County","rural":"0","deprivation":"1","age_band":"65-74","rows":"28","months":"299","allowed":"149941.09","rx_allowed":"73983.6","pcp_visits":"164","ed_visits":"10","admits":"2","readmits":"0","wellness_visit":"10","has_diabetes":"10","a1c_tests":"25","conditions":"42"},{"year":"2025","product_label":"Medicare Advantage","county_label":"Willow County","rural":"0","deprivation":"1","age_band":"75-84","rows":"17","months":"198","allowed":"182344.59","rx_allowed":"16713.4","pcp_visits":"101","ed_visits":"6","admits":"7","readmits":"2","wellness_visit":"6","has_diabetes":"2","a1c_tests":"4","conditions":"26"},{"year":"2025","product_label":"Medicare Advantage","county_label":"Willow County","rural":"0","deprivation":"1","age_band":"85+","rows":"8","months":"75","allowed":"90392.56","rx_allowed":"6090.21","pcp_visits":"70","ed_visits":"7","admits":"1","readmits":"0","wellness_visit":"3","has_diabetes":"0","a1c_tests":"0","conditions":"15"}]};const SYN=[{"idea": "Funnel plot with 95% and 99.8% limits against group size", "from": "Claude round 2 (after Spiegelhalter)", "here": "the default view"}, {"idea": "Measure cards that refuse totals as rates and say why", "from": "Claude round 2 (after Factorio)", "here": "Rate and Across sockets"}, {"idea": "Lineage strip: the formula built from the measure rows", "from": "Claude round 2", "here": "bottom-left box"}, {"idea": "What if: hypothetical outcome draws", "from": "Claude round 2 (after Hullman)", "here": "What if button (H)"}, {"idea": "Equity scatter of two rates with weighted all-groups lines", "from": "Gemini round 2", "here": "Scatter view and the Across socket"}, {"idea": "Care-gap matrix", "from": "Gemini round 2", "here": "Matrix view (cell shade = standard errors from all groups)"}, {"idea": "Three-view spring morph of the same marks", "from": "Gemini round 2", "here": "Funnel, Scatter and Matrix glide into each other (V)"}, {"idea": "Flying measure definitions", "from": "Gemini round 2", "here": "a formula capsule flies from the card to its socket"}, {"idea": "Denominator-safe math called out", "from": "Gemini round 2", "here": "scatter note: weighted by denominators, never an average of rates"}, {"idea": "Calm mode", "from": "Gemini round 2", "here": "Calm button (C) stops pulses and shimmer"}, {"idea": "Deck and fan looks", "from": "Claude round 2", "here": "Look A / Look B (L)"}];</script>
+<script>// ---- GPU layer: WebGL2 for the look and feel (SDF dots with shadows and glow, pulsing ribbons, halos). ----
+// Positions arrive in device pixels. Falls back to canvas 2D with the same calls when WebGL2 is missing.
+const GPU = (() => {
+  const DOT = 12, RIB = 10, HALO = 10;   // floats per dot instance / ribbon vertex / halo instance
+  function make(canvas) {
+    const gl = canvas.getContext('webgl2', { premultipliedAlpha: true, antialias: true, alpha: true });
+    if (!gl || new URLSearchParams(location.hash.slice(1)).get('gpu') === '0') return fallback(canvas);
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+    const prog = (v, f) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; };
+    const H = '#version 300 es\nprecision highp float;\n';
+    // dots: x,y,r,flags | r,g,b,a | lit,glow,pulse,unused
+    const pDot = prog(H + `layout(location=0) in vec2 q;layout(location=1) in vec4 pr;layout(location=2) in vec4 col;layout(location=3) in vec4 lg;
+uniform vec2 res;out vec2 vq;out vec4 vc;out vec4 vl;out float vr;out float vf;
+void main(){float pad=pr.z*2.6+6.0;vq=q*pad;vc=col;vl=lg;vr=pr.z;vf=pr.w;vec2 p=pr.xy+vq;gl_Position=vec4(p/res*2.0-1.0,0,1);gl_Position.y=-gl_Position.y;}`,
+      H + `in vec2 vq;in vec4 vc;in vec4 vl;in float vr;in float vf;uniform vec2 so;uniform float dark;uniform int skin;out vec4 o;
+vec4 over(vec4 t,vec4 b){return t+b*(1.0-t.a);}
+void main(){float r=max(vr,0.6);float d=length(vq);float aa=0.9;
+float lit=mix(0.16,1.0,vl.x);
+float hollow=mod(vf,2.0);float ring=mod(floor(vf/2.0),2.0);
+float body=1.0-smoothstep(r-aa,r+aa,d);
+if(hollow>0.5){body*=smoothstep(r*0.5-aa,r*0.5+aa,d);}
+float rg=0.0;if(ring>0.5){float rr=r+2.2+r*0.25;rg=1.0-smoothstep(0.7,1.5,abs(d-rr));}
+float sd=length(vq-so*(1.0+r*0.12))-r;float shad=(1.0-smoothstep(-r*0.4,r*0.7+2.5,sd))*mix(0.22,0.5,dark)*lit*vc.a;
+float g=exp(-pow(max(d-r,0.0)/(r*0.8+2.0),2.0))*vl.y*(1.0-body);
+float pu=vl.z>0.0?(1.0-smoothstep(0.0,2.0,abs(d-(r+vl.z*r*2.5))))*(1.0-vl.z):0.0;
+vec3 c=vc.rgb;float lum=dot(c,vec3(.299,.587,.114));c=mix(vec3(lum)*(dark>0.5?0.55:1.0)+(dark>0.5?0.0:0.35),c,vl.x*0.85+0.15);
+float hl=clamp(dot(vq/max(d,0.001),vec2(-0.55,-0.83)),0.0,1.0)*smoothstep(0.2*r,r,d);c=mix(c,vec3(1.0),0.22*hl);
+c*=mix(1.0,0.8,smoothstep(r*0.55,r,d));
+float a=vc.a*lit;
+if(skin==1){ // meat: marbled, wet
+  vec2 p=vq/r; float n=sin(p.x*7.0+sin(p.y*5.0+vr)*2.0)+sin(p.y*9.0-p.x*3.0);
+  float fat=smoothstep(1.1,1.6,n); vec3 raw=mix(vc.rgb,vec3(.62,.12,.14),.38);
+  c=mix(raw,vec3(.98,.88,.86),fat*.55); c*=mix(1.0,.72,smoothstep(.5,1.0,d/r));
+  float spec=pow(clamp(1.0-length(p-vec2(-.35,-.4))*1.6,0.0,1.0),3.0); c+=spec*.45;
+}else if(skin==2){ // pasta: ravioli, crimped dough with the data colour as filling
+  vec2 p=vq/r; float ang=atan(p.y,p.x); float sq=max(abs(p.x),abs(p.y))*0.86+length(p)*0.18; float crimp=0.08*sin(ang*18.0);
+  float edge=1.0-smoothstep(1.0+crimp-0.06,1.0+crimp+0.04,sq*1.08); body=edge*(hollow>0.5?0.0:1.0)+body*(hollow>0.5?1.0:0.0);
+  float fill=1.0-smoothstep(.48,.62,sq); vec3 dough=vec3(.96,.82,.48)*(0.9+0.1*sin(p.x*40.0)*sin(p.y*40.0));
+  c=mix(dough,vc.rgb*0.92,fill); c*=mix(1.0,.8,smoothstep(.7,1.0,sq)); c+=0.12*pow(clamp(1.0-length(p-vec2(-.3,-.35)),0.0,1.0),4.0);
+}else if(skin==3){ // paper: an origami pyramid, four lit facets, crisp edges
+  vec2 p=vq/max(d,0.001); float f=step(0.0,p.x)+2.0*step(0.0,p.y); float sh=f<0.5?1.12:f<1.5?0.96:f<2.5?1.0:0.82;
+  float sq=max(abs(vq.x),abs(vq.y)); body=(1.0-smoothstep(r*.92-aa,r*.92+aa,sq))*(hollow>0.5?smoothstep(r*.45,r*.45+aa,sq):1.0);
+  c=vc.rgb*sh; c=mix(c,vec3(1.0),0.06*(1.0-step(0.02*r,abs(abs(vq.x)-abs(vq.y)))));
+  sd=max(abs(vq.x-so.x*1.8),abs(vq.y-so.y*1.8))-r*.92; shad=(1.0-smoothstep(-1.0,2.0,sd))*0.28*lit*vc.a; g*=0.0;
+}
+vec4 res=vec4(0.0,0.0,0.0,shad*(1.0-body));
+res=over(vec4(vc.rgb*g*0.55*a,g*0.55*a),res);
+res=over(vec4(vc.rgb*rg*a,rg*a),res);
+res=over(vec4(vc.rgb*pu*0.8,pu*0.8),res);
+res=over(vec4(c*body*a,body*a),res);
+o=res;}`);
+    // ribbons: x,y,u(px along),v(-1..1) | r,g,b,a | speed,dash
+    const pRib = prog(H + `layout(location=0) in vec4 p;layout(location=1) in vec4 col;layout(location=2) in vec2 ex;uniform vec2 res;out vec2 uv;out vec4 vc;out vec2 vx;
+void main(){uv=p.zw;vc=col;vx=ex;gl_Position=vec4(p.xy/res*2.0-1.0,0,1);gl_Position.y=-gl_Position.y;}`,
+      H + `in vec2 uv;in vec4 vc;in vec2 vx;uniform float time;uniform float dpr;uniform int skin;out vec4 o;
+void main(){float e=1.0-smoothstep(0.35,1.0,abs(uv.y));float core=1.0-smoothstep(0.0,0.45,abs(uv.y));
+float ph=fract(uv.x/(46.0*dpr)-time*vx.x);float pulse=smoothstep(0.78,0.97,ph)*(1.0-smoothstep(0.97,1.0,ph));
+float a=vc.a*(e*0.55+core*0.25+pulse*0.9*e);vec3 col=vc.rgb;
+if(skin==1){ // meat: sausage links
+  float link=fract(uv.x/(26.0*dpr)-time*vx.x*0.3); float pinch=0.55+0.45*sin(link*3.14159);
+  float body=1.0-smoothstep(pinch-0.15,pinch,abs(uv.y)); col=mix(vec3(.55,.22,.16),vc.rgb,.35)*(1.0-0.35*uv.y*uv.y)+0.25*smoothstep(.6,.9,1.0-abs(uv.y+.4))*body;
+  a=vc.a*1.6*body;
+}else if(skin==2){ // pasta: spaghetti strands
+  float w=0.0; for(int k=0;k<4;k++){float off=-0.66+0.44*float(k)+0.12*sin(uv.x/(17.0*dpr)+float(k)*1.7-time*vx.x*0.8); w=max(w,1.0-smoothstep(0.05,0.13,abs(uv.y-off)));}
+  col=vec3(.97,.83,.45)*(0.85+0.15*w); a=vc.a*1.8*w;
+}else if(skin==3){ // paper: a folded strip, creases every few millimetres
+  float seg=floor(uv.x/(14.0*dpr)-time*vx.x*0.5); float sh=mod(seg,2.0)<1.0?1.0:0.82; float body=1.0-smoothstep(0.82,0.9,abs(uv.y));
+  col=mix(vec3(.97,.95,.9),vc.rgb,.55)*sh; a=vc.a*1.7*body;
+}
+if(vx.y>0.5){a*=step(0.45,fract(uv.x/(9.0*dpr)-time*vx.x*3.0));}
+o=vec4(col*a,a);}`);
+    // halos: x,y,rx,ry | r,g,b,a | mode(0 pool,1 ring,2 rect),soft
+    const pHalo = prog(H + `layout(location=0) in vec2 q;layout(location=1) in vec4 pr;layout(location=2) in vec4 col;layout(location=3) in vec2 md;uniform vec2 res;out vec2 vq;out vec4 vc;out vec2 vm;
+void main(){vm=md;vc=col;float k=md.x>1.5?1.0:1.6;vq=q*k;vec2 p=pr.xy+q*k*pr.zw;gl_Position=vec4(p/res*2.0-1.0,0,1);gl_Position.y=-gl_Position.y;}`,
+      H + `in vec2 vq;in vec4 vc;in vec2 vm;out vec4 o;
+void main(){float e=length(vq);float a;
+if(vm.x<0.5){a=exp(-e*e*vm.y);}else if(vm.x<1.5){a=exp(-pow((e-1.0)*vm.y,2.0));}else{vec2 d=abs(vq);a=(1.0-smoothstep(1.0-0.02*vm.y,1.0,d.x))*(1.0-smoothstep(1.0-0.02*vm.y,1.0,d.y));}
+a*=vc.a;o=vec4(vc.rgb*a,a);}`);
+    const quad = new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]);
+    const qb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.bufferData(gl.ARRAY_BUFFER, quad, gl.STATIC_DRAW);
+    const inst = (p, stride, layout) => {
+      const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      let off = 0; layout.forEach((n, i) => { gl.enableVertexAttribArray(i + 1); gl.vertexAttribPointer(i + 1, n, gl.FLOAT, false, stride * 4, off * 4); gl.vertexAttribDivisor(i + 1, 1); off += n; });
+      gl.bindVertexArray(null); return { vao, b, p };
+    };
+    const D = inst(pDot, DOT, [4, 4, 4]), Hh = inst(pHalo, HALO, [4, 4, 2]);
+    const Rv = gl.createVertexArray(); gl.bindVertexArray(Rv); const rb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, rb);
+    [4, 4, 2].reduce((off, n, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, RIB * 4, off * 4); return off + n; }, 0);
+    gl.bindVertexArray(null);
+    const U = (p, n) => gl.getUniformLocation(p, n);
+    let W = 1, Hgt = 1, dpr = 1, skin = 0;
+    return {
+      kind: 'webgl2', DOT, RIB, HALO, setSkin(k) { skin = k; },
+      resize(w, h, d) { dpr = d; W = canvas.width = Math.round(w * d); Hgt = canvas.height = Math.round(h * d); gl.viewport(0, 0, W, Hgt); },
+      begin() { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); },
+      halos(arr, n) { if (!n) return; gl.useProgram(pHalo); gl.uniform2f(U(pHalo, 'res'), W, Hgt); gl.bindVertexArray(Hh.vao); gl.bindBuffer(gl.ARRAY_BUFFER, Hh.b); gl.bufferData(gl.ARRAY_BUFFER, arr.subarray(0, n * HALO), gl.DYNAMIC_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); },
+      ribbons(arr, nv, time) { if (!nv) return; gl.useProgram(pRib); gl.uniform2f(U(pRib, 'res'), W, Hgt); gl.uniform1f(U(pRib, 'time'), time); gl.uniform1f(U(pRib, 'dpr'), dpr); gl.uniform1i(U(pRib, 'skin'), skin); gl.bindVertexArray(Rv); gl.bindBuffer(gl.ARRAY_BUFFER, rb); gl.bufferData(gl.ARRAY_BUFFER, arr.subarray(0, nv * RIB), gl.DYNAMIC_DRAW); gl.drawArrays(gl.TRIANGLES, 0, nv); },
+      dots(arr, n, dark) { if (!n) return; gl.useProgram(pDot); gl.uniform2f(U(pDot, 'res'), W, Hgt); gl.uniform2f(U(pDot, 'so'), 1.2 * dpr, 2.0 * dpr); gl.uniform1f(U(pDot, 'dark'), dark ? 1 : 0); gl.uniform1i(U(pDot, 'skin'), skin); gl.bindVertexArray(D.vao); gl.bindBuffer(gl.ARRAY_BUFFER, D.b); gl.bufferData(gl.ARRAY_BUFFER, arr.subarray(0, n * DOT), gl.DYNAMIC_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); },
+    };
+  }
+  function fallback(canvas) {          // same calls, canvas 2D, no glow or pulses
+    const c = canvas.getContext('2d'); let W = 1, Hgt = 1;
+    const rgba = (a, i) => `rgba(${a[i] * 255 | 0},${a[i + 1] * 255 | 0},${a[i + 2] * 255 | 0},${a[i + 3]})`;
+    return {
+      kind: 'canvas2d', DOT, RIB, HALO, setSkin() { },
+      resize(w, h, d) { W = canvas.width = Math.round(w * d); Hgt = canvas.height = Math.round(h * d); },
+      begin() { c.clearRect(0, 0, W, Hgt); },
+      halos(a, n) { for (let i = 0; i < n; i++) { const o = i * HALO; if (a[o + 8] !== 0) continue; c.fillStyle = rgba(a, o + 4).replace(/[\d.]+\)$/, a[o + 7] * 0.35 + ')'); c.beginPath(); c.ellipse(a[o], a[o + 1], a[o + 2], a[o + 3], 0, 0, 7); c.fill(); } },
+      ribbons(a, nv) { for (let i = 0; i < nv; i += 3) { const o = i * RIB; c.fillStyle = rgba(a, o + 4).replace(/[\d.]+\)$/, a[o + 7] * 0.6 + ')'); c.beginPath(); c.moveTo(a[o], a[o + 1]); c.lineTo(a[o + RIB], a[o + RIB + 1]); c.lineTo(a[o + 2 * RIB], a[o + 2 * RIB + 1]); c.fill(); } },
+      dots(a, n) { for (let i = 0; i < n; i++) { const o = i * DOT; const lit = 0.16 + 0.84 * a[o + 8]; c.globalAlpha = a[o + 7] * lit; c.beginPath(); c.arc(a[o], a[o + 1], Math.max(a[o + 2], .6), 0, 7); if (a[o + 3] % 2) { c.strokeStyle = rgba(a, o + 4); c.lineWidth = a[o + 2] * .5; c.stroke(); } else { c.fillStyle = rgba(a, o + 4); c.fill(); } } c.globalAlpha = 1; },
+    };
+  }
+  return { make, fallback };
+})();
+
+// ---- Sound: tiny original synth blips, off by default, remembered. ----
+const SND = (() => {
+  let on = false, ac = null;
+  try { on = localStorage.getItem('js-r2-sound') === '1'; } catch (e) { }
+  const ctx = () => ac || (ac = new (window.AudioContext || window.webkitAudioContext)());
+  function tone(f, d, type, v, slide) {
+    if (!on) return; const a = ctx(), t = a.currentTime, o = a.createOscillator(), g = a.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || 0.06, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + 0.02);
+  }
+  return {
+    get on() { return on; },
+    toggle() { on = !on; try { localStorage.setItem('js-r2-sound', on ? '1' : '0'); } catch (e) { } if (on) tone(660, .12, 'triangle', .05); return on; },
+    hover() { tone(1320, .04, 'sine', .015); },
+    pick() { tone(520, .08, 'triangle', .04, 1.3); },
+    yes() { tone(880, .06, 'sine', .03); },
+    no() { tone(180, .12, 'square', .02, .8); },
+    snap() { tone(392, .09, 'triangle', .06, 2); setTimeout(() => tone(784, .14, 'sine', .04), 70); },
+    tick() { tone(2200, .025, 'sine', .012); },
+  };
+})();
+
+// ---- Measure Bench: Cedar Valley rates in a funnel plot, every control read from the layer rows. ----
+(() => {
+const $ = s => document.querySelector(s);
+const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, ease = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches, body = document.body, H = new URLSearchParams(location.hash.slice(1));
+const hex = h => { const n = parseInt(h.replace('#', ''), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
+const rgbCss = c => `rgb(${c[0] * 255 | 0},${c[1] * 255 | 0},${c[2] * 255 | 0})`;
+const dark = () => body.dataset.theme === 'dark';
+const GEN = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'], GEN_D = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'];
+const fmt = (v, u) => u === '$' ? '$' + (v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v.toFixed(v < 10 ? 2 : 0)) : u === '%' ? v.toFixed(1) + '%' : v >= 100 ? Math.round(v).toLocaleString('en-US') : v.toFixed(v < 10 ? 2 : 1);
+
+// ===== the layer rows =====
+const DS = 'cv-pop-health';
+const F = CV.fields.filter(f => f.dataset === DS).map(f => ({ ...f, id: 'field:' + f.field, kind2: f.kind === 'measure' ? 'total' : 'dim' }));
+const FI = Object.fromEntries(F.map(f => [f.field, f]));
+const LM = Object.fromEntries(CV.measures.filter(m => m.dataset === DS).map(m => [m.name, m]));
+const R = CV.rates.map(r => ({ ...r, id: 'rate:' + r.id, kind2: r.kind === 'rate' ? 'rate' : 'count', lm: LM[r.layer_measure] })).filter(r => r.kind2 === 'rate');
+const NOTES = CV.notes.filter(n => n.dataset === DS);
+const notesFor = f => NOTES.filter(n => n.target === f);
+const rows = CV.data.map(r => { const o = { ...r }; for (const f of F) if (f.kind === 'measure') o[f.field] = +r[f.field] || 0; return o; });
+const LAYC = { rate: '#2a9d8f', total: '#4b3fd1', dim: '#e76f51' };
+$('#rowcount').textContent = (F.length + R.length + NOTES.length) + ' rows';
+$('#subtitle').textContent = `${rows.length} rows of an invented health plan (synthetic). Drop a rate, a dim to compare, and see who sits outside the funnel.`;
+const distinct = f => [...new Set(rows.map(r => r[f]))].sort((a, b) => isNaN(+a) ? String(a).localeCompare(b) : a - b);
+
+// ===== sockets and what they accept (read from kinds, units and the measure rows) =====
+const SOCK = [
+  { key: 'measure', label: 'Rate', glyph: '÷' }, { key: 'compare', label: 'Compare', glyph: '⋮' },
+  { key: 'color', label: 'Colour', glyph: '◐' }, { key: 'size', label: 'Size', glyph: '⬤' }, { key: 'filter', label: 'Year', glyph: '◷' }, { key: 'x', label: 'Across', glyph: '↔' }];
+function accepts(s, x) {
+  if (!x) return { ok: false, why: '' };
+  if (s === 'measure') {
+    if (x.kind2 === 'rate') return { ok: true, why: `${x.num} ÷ ${x.den} × ${(+x.scale).toLocaleString()} (${x.unit})` };
+    if (x.kind2 === 'total') { const alt = R.filter(r => r.num === x.field).map(r => r.label); return { ok: false, why: `${x.label} is a total and grows with group size.${alt.length ? ' Try ' + alt.join(' or ') + '.' : ''}` }; }
+    return { ok: false, why: x.label + ' is a dim: drop it on Compare' };
+  }
+  if (s === 'compare' || s === 'color') {
+    if (x.kind2 !== 'dim') return { ok: false, why: x.label + ' is a ' + (x.kind2 === 'rate' ? 'rate: drop it on Rate' : 'total: drop it on Size') };
+    if (x.kind === 'time' && s === 'compare') return { ok: true, why: 'Compare years' };
+    const n = distinct(x.field).length; if (s === 'color' && n > 8) return { ok: false, why: n + ' values; colour can tell about 8 apart' };
+    return { ok: true, why: n + ' groups' + (s === 'color' ? ', generated colours (no colour rows yet)' : '') };
+  }
+  if (s === 'size') return x.kind2 === 'total' ? { ok: true, why: 'Dot area by the group total of ' + x.label + (x.unit ? ' (' + x.unit + ')' : '') } : { ok: false, why: 'Size takes a total; ' + x.label + ' is a ' + x.kind2 };
+  if (s === 'x') { if (x.kind2 === 'rate') return { ok: true, why: `scatter across: ${x.num} ÷ ${x.den} (${x.unit})` }; return { ok: false, why: x.kind2 === 'total' ? x.label + ' is a total and grows with group size; Across takes a rate' : x.label + ' is a dim: drop it on Compare' }; }
+  if (s === 'filter') return x.kind === 'time' ? { ok: true, why: 'Pick a year' } : { ok: false, why: 'The Year socket takes a time field' };
+  return { ok: false, why: '' };
+}
+const ALL = [...R, ...F];
+const BY = Object.fromEntries(ALL.map(x => [x.id, x]));
+const enc = { measure: BY['rate:' + (H.get('m') || 'ed_per_1000')], compare: BY['field:' + (H.get('c') || 'county_label')], color: H.get('k') ? BY['field:' + H.get('k')] : BY['field:product_label'], size: BY['field:' + (H.get('s') || 'months')], filter: BY['field:year'], x: BY['rate:' + (H.get('x') || 'pmpm')] };
+// Synthesis: three views of the same groups (Gemini's 3-view morph), the funnel stays the default (Claude)
+let view = ['funnel', 'scatter', 'matrix'].includes(H.get('v')) ? H.get('v') : 'funnel', calm = H.has('calm');
+let year = H.get('y') || 'all';
+
+// ===== groups, rates and funnel limits =====
+let G = [], P = 0, PX = 0, model = null;
+function compute() {
+  const m = enc.measure, cf = enc.compare.field, kf = enc.color ? enc.color.field : null, sf = enc.size ? enc.size.field : null;
+  const rs = rows.filter(r => year === 'all' || r.year === year);
+  const map = new Map();
+  for (const r of rs) {
+    const key = r[cf] + (kf && kf !== cf ? ' · ' + r[kf] : '');
+    let g = map.get(key); if (!g) { g = { key, a: r[cf], b: kf ? r[kf] : null, num: 0, den: 0, size: 0, n: 0, rows: [] }; map.set(key, g); }
+    if (enc.x) { g.xn = (g.xn || 0) + r[enc.x.num]; g.xd = (g.xd || 0) + r[enc.x.den]; }
+    g.num += r[m.num]; g.den += r[m.den]; g.size += sf ? r[sf] : 0; g.n++; g.rows.push(r);
+  }
+  const sc = +m.scale, pct = m.unit === '%', money = m.unit === '$';
+  const tn = rs.reduce((s, r) => s + r[m.num], 0), td = rs.reduce((s, r) => s + r[m.den], 0);
+  P = tn / Math.max(1e-9, td);
+  // dollars are not counts: spread comes from the rows themselves (weighted), so those limits are approximate
+  let sd = 0, md = td / Math.max(1, rs.length);
+  if (money) { let s = 0; for (const r of rs) if (r[m.den] > 0) s += r[m.den] * (r[m.num] / r[m.den] - P) ** 2; sd = Math.sqrt(s / td); }
+  const se = den => money ? sd / Math.sqrt(Math.max(1e-9, den / md)) : pct ? Math.sqrt(P * (1 - P) / Math.max(1e-9, den)) : Math.sqrt(P / Math.max(1e-9, den));
+  G = [...map.values()].filter(g => g.den > 0).map(g => { const r = g.num / g.den, z = (r - P) / Math.max(1e-12, se(g.den)); return { ...g, rate: r * sc, z, se: se(g.den) * sc, xr: enc.x && g.xd ? g.xn / g.xd * +enc.x.scale : 0 }; });
+  PX = enc.x ? rs.reduce((s, r) => s + r[enc.x.num], 0) / Math.max(1e-9, rs.reduce((s, r) => s + r[enc.x.den], 0)) * +enc.x.scale : 0;
+  model = { m, sc, se: d => se(d) * sc, P: P * sc, money, lim: money ? 'approximate limits from the spread of the rows (dollars are not counts)' : pct ? 'binomial limits' : 'Poisson limits' };
+  return G;
+}
+
+// ===== canvas + GPU =====
+const wrap = $('#mapwrap'), bg = el('canvas'); Object.assign(bg.style, { position: 'absolute', inset: 0, width: '100%', height: '100%' }); wrap.prepend(bg);
+let GP; try { GP = GPU.make($('#gl')); } catch (e) { const c = el('canvas'); c.id = 'gl'; $('#gl').replaceWith(c); GP = GPU.fallback(c); }
+const bx = bg.getContext('2d'), ox = $('#ov').getContext('2d');
+let VW = 1, VH = 1, DPR = 1, plot = { x0: 0, x1: 1, y0: 0, y1: 1 };
+function resize() {
+  const r = wrap.getBoundingClientRect(); VW = r.width; VH = r.height; DPR = Math.min(2, devicePixelRatio || 1);
+  for (const c of [bg, $('#ov')]) { c.width = VW * DPR; c.height = VH * DPR; } GP.resize(VW, VH, DPR);
+  plot = { x0: 76, x1: VW - 40, y0: 150, y1: VH - 200 };
+}
+// scales tween so a measure change glides
+const sx = { lo: 1, hi: 10, tlo: 1, thi: 10 }, sy = { lo: 0, hi: 1, tlo: 0, thi: 1 };
+function targetScales() {
+  const ds = G.map(g => g.den); let lo = Math.min(...ds) * .7, hi = Math.max(...ds) * 1.4;
+  sx.tlo = Math.log(lo); sx.thi = Math.log(hi);
+  const ys = G.map(g => g.rate).concat([model.P + 3.2 * model.se(lo), Math.max(0, model.P - 3.2 * model.se(lo))]);
+  let a = Math.min(...ys), b = Math.max(...ys); const pad = (b - a) * .08 || 1; sy.tlo = Math.max(0, a - pad); sy.thi = b + pad;
+  if (view !== 'funnel') { const yv = G.map(g => g.rate); a = Math.min(...yv); b = Math.max(...yv); const pd = (b - a) * .1 || 1; sy.tlo = Math.max(0, a - pd); sy.thi = b + pd; }
+  const xv = G.map(g => g.xr); const xa = Math.min(...xv), xb = Math.max(...xv), xp = (xb - xa) * .1 || 1; sxl.tlo = Math.max(0, xa - xp); sxl.thi = xb + xp;
+}
+const sxl = { lo: 0, hi: 1, tlo: 0, thi: 1 };
+const XL = v => plot.x0 + (v - sxl.lo) / (sxl.hi - sxl.lo || 1) * (plot.x1 - plot.x0);
+// matrix cells: Compare across, Colour down (Gemini's care-gap matrix)
+function cells() { const cs = distinct(enc.compare.field).map(String), rs = enc.color && enc.color !== enc.compare ? distinct(enc.color.field).map(String) : ['All'];
+  const top = plot.y0 + 30, left = plot.x0 + 110, cw = (plot.x1 - left) / cs.length, rh = Math.min(90, (plot.y1 - top) / rs.length);
+  return { cs, rs, top, left, cw, rh, at: g => [left + cw * (cs.indexOf(String(g.a)) + .5), top + rh * (Math.max(0, rs.indexOf(String(g.b == null ? 'All' : g.b))) + .5)] }; }
+const cellDot = (cl, g) => { const [x, y] = cl.at(g); return [x, y - 7]; };
+function posOf(g, cl) { if (view === 'scatter') return [XL(g.xr), Y(dice && g.draw != null ? g.draw : g.rate)]; if (view === 'matrix') return cellDot(cl, g); return [X(g.den), Y(dice && g.draw != null ? g.draw : g.rate)]; }
+const X = d => plot.x0 + (Math.log(Math.max(1e-9, d)) - sx.lo) / (sx.hi - sx.lo) * (plot.x1 - plot.x0);
+const Y = v => plot.y1 - (v - sy.lo) / (sy.hi - sy.lo || 1) * (plot.y1 - plot.y0);
+// dot state keyed by group key so survivors glide and newcomers grow in
+const DOT = new Map();
+let palette = new Map();
+function setPalette() {
+  palette = new Map(); if (!enc.color) return; const vs = distinct(enc.color.field), p = dark() ? GEN_D : GEN;
+  vs.forEach((v, k) => palette.set(String(v), hex(p[k % 8])));
+}
+let dice = false, diceT = 0;
+function gauss() { return Math.sqrt(-2 * Math.log(Math.random() + 1e-9)) * Math.cos(6.283 * Math.random()); }
+function step(now, dt) {
+  const k = RM ? 1 : Math.min(1, dt * 5); sxl.lo += (sxl.tlo - sxl.lo) * k; sxl.hi += (sxl.thi - sxl.hi) * k; sx.lo += (sx.tlo - sx.lo) * k; sx.hi += (sx.thi - sx.hi) * k; sy.lo += (sy.tlo - sy.lo) * k; sy.hi += (sy.thi - sy.hi) * k;
+  if (dice && now - diceT > 650) { diceT = now; for (const g of G) g.draw = g.rate + gauss() * g.se; SND.tick(); }
+  const smax = Math.max(1, ...G.map(g => g.size)), live = new Set(), cl = view === 'matrix' ? cells() : null;
+  for (const g of G) {
+    live.add(g.key); let d = DOT.get(g.key);
+    const [tx, ty] = posOf(g, cl);
+    if (!d) { d = { x: tx, y: plot.y1 + 30, vx: 0, vy: 0, r: 0, a: 0, c: [.5, .5, .55] }; DOT.set(g.key, d); }
+    if (RM) { d.x = tx; d.y = ty; } else { const K = 90, C = 2 * Math.sqrt(K) * .7; d.vx += (K * (tx - d.x) - C * d.vx) * dt; d.vy += (K * (ty - d.y) - C * d.vy) * dt; d.x += d.vx * dt; d.y += d.vy * dt; }
+    const rt = (enc.size ? 5 + 17 * Math.sqrt(g.size / smax) : 8) * (view === 'matrix' ? Math.min(1, cl.rh / 60) : 1); d.r += (rt - d.r) * Math.min(1, dt * 7); d.a += (1 - d.a) * Math.min(1, dt * 5);
+    const ct = view === 'matrix' ? hex(dark() ? '#c9c9d2' : '#5d5d66') : enc.color ? (palette.get(String(g.b)) || [.5, .5, .55]) : Math.abs(g.z) > 3.09 ? hex(dark() ? '#eb6263' : '#dc3c3d') : Math.abs(g.z) > 1.96 ? hex('#f18a59') : hex(dark() ? '#7e7f8c' : '#8a8a93');
+    for (let i = 0; i < 3; i++) d.c[i] += (ct[i] - d.c[i]) * Math.min(1, dt * 6);
+    d.g = g;
+  }
+  for (const [key, d] of DOT) if (!live.has(key)) { d.a -= dt * 4; if (d.a <= 0) DOT.delete(key); }
+}
+function drawOther(c, dk) {
+  const ink = dk ? '#ecebf2' : '#1c1c21', ink2 = dk ? '#a9a8b6' : '#5d5d66', m = model.m; c.font = '11px Inter,system-ui,sans-serif';
+  if (view === 'scatter') {
+    c.fillStyle = ink2; c.textAlign = 'right';
+    for (let i = 0; i <= 4; i++) { const v = sy.lo + (sy.hi - sy.lo) * i / 4, y = Y(v); c.fillText(fmt(v, m.unit), plot.x0 - 8, y + 4); c.fillStyle = dk ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.05)'; c.fillRect(plot.x0, y, plot.x1 - plot.x0, 1); c.fillStyle = ink2; }
+    c.textAlign = 'center'; for (let i = 0; i <= 4; i++) { const v = sxl.lo + (sxl.hi - sxl.lo) * i / 4, x = XL(v); c.fillText(fmt(v, enc.x.unit), x, plot.y1 + 18); c.fillStyle = dk ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.05)'; c.fillRect(x, plot.y0, 1, plot.y1 - plot.y0); c.fillStyle = ink2; }
+    c.setLineDash([4, 4]); c.strokeStyle = dk ? 'rgba(152,135,239,.7)' : 'rgba(106,76,226,.6)'; c.beginPath(); c.moveTo(XL(PX), plot.y0); c.lineTo(XL(PX), plot.y1); c.moveTo(plot.x0, Y(model.P)); c.lineTo(plot.x1, Y(model.P)); c.stroke(); c.setLineDash([]);
+    c.textAlign = 'right'; c.fillText(`${enc.x.label} (${enc.x.unit}) →`, plot.x1, plot.y1 + 36);
+    c.save(); c.translate(18, (plot.y0 + plot.y1) / 2); c.rotate(-Math.PI / 2); c.textAlign = 'center'; c.fillText(m.label + (m.unit ? ' (' + m.unit + ')' : ''), 0, 0); c.restore();
+    c.textAlign = 'left'; c.fillText(`dashed lines: all groups (weighted by the denominators, never an average of rates) · ${enc.x.label} ${fmt(PX, enc.x.unit)}, ${m.label} ${fmt(model.P, m.unit)}`, plot.x0, plot.y0 - 16);
+  } else {
+    const cl = cells(); c.textAlign = 'center';
+    for (const g of G) { const [x, y] = cl.at(g), z = g.z, a = Math.min(.5, Math.abs(z) / 6), col = z > 0 ? (m.better === 'high' ? '0,138,23' : '220,60,61') : (m.better === 'high' ? '220,60,61' : '0,138,23');
+      c.fillStyle = m.better ? `rgba(${col},${a})` : `rgba(128,128,140,${a})`; c.beginPath(); c.roundRect(x - cl.cw / 2 + 2, y - cl.rh / 2 + 2, cl.cw - 4, cl.rh - 4, 6); c.fill();
+      c.fillStyle = ink; c.font = '600 11px Inter,system-ui,sans-serif'; c.fillText(fmt(g.rate, m.unit), x, y + cl.rh / 2 - 8); c.font = '11px Inter,system-ui,sans-serif'; }
+    c.fillStyle = ink2; cl.cs.forEach((v, i) => { const x = cl.left + cl.cw * (i + .5); c.save(); c.translate(x, cl.top - 8); if (cl.cw < 90) c.rotate(-.35); c.fillText(v.replace(' County', ''), 0, 0); c.restore(); });
+    c.textAlign = 'right'; cl.rs.forEach((v, i) => c.fillText(v, cl.left - 10, cl.top + cl.rh * (i + .5) + 4));
+    c.textAlign = 'left'; c.fillText(`${m.label} by ${enc.compare.label}${cl.rs.length > 1 ? ' and ' + enc.color.label : ''} · cell shade = how far from all groups in standard errors${m.better ? ' (green better, red worse)' : ''}`, plot.x0, plot.y0 - 16);
+  }
+}
+const dotBuf = new Float32Array(400 * GP.DOT), haloBuf = new Float32Array(400 * GP.HALO);
+let hover = null;
+function render(now) {
+  // funnel areas (canvas 2D, under the GPU layer)
+  const c = bx, dk = dark(); c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, VW, VH);
+  if (view !== 'funnel') { drawOther(c, dk); } else {
+  const N = 80, dl = Math.exp(sx.lo), dh = Math.exp(sx.hi), xs = [...Array(N + 1)].map((_, i) => Math.exp(sx.lo + (sx.hi - sx.lo) * i / N));
+  const band = (z, fill) => { c.beginPath(); xs.forEach((d, i) => { const y = Y(model.P + z * model.se(d)); i ? c.lineTo(X(d), y) : c.moveTo(X(d), y); }); for (let i = N; i >= 0; i--) c.lineTo(X(xs[i]), Y(Math.max(0, model.P - z * model.se(xs[i])))); c.closePath(); c.fillStyle = fill; c.fill(); };
+  c.save(); c.beginPath(); c.rect(plot.x0, plot.y0 - 10, plot.x1 - plot.x0, plot.y1 - plot.y0 + 10); c.clip();
+  band(3.09, dk ? 'rgba(106,162,255,.07)' : 'rgba(47,111,222,.06)'); band(1.96, dk ? 'rgba(106,162,255,.10)' : 'rgba(47,111,222,.08)');
+  c.strokeStyle = dk ? 'rgba(236,235,242,.55)' : 'rgba(28,28,33,.5)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(plot.x0, Y(model.P)); c.lineTo(plot.x1, Y(model.P)); c.stroke();
+  for (const [z, dash] of [[1.96, [4, 4]], [3.09, []]]) for (const s of [1, -1]) { c.setLineDash(dash); c.strokeStyle = dk ? 'rgba(106,162,255,.55)' : 'rgba(47,111,222,.5)'; c.beginPath(); xs.forEach((d, i) => { const y = Y(Math.max(0, model.P + s * z * model.se(d))); i ? c.lineTo(X(d), y) : c.moveTo(X(d), y); }); c.stroke(); }
+  c.setLineDash([]); c.restore();
+  // axes
+  const ink2 = dk ? '#a9a8b6' : '#5d5d66'; c.fillStyle = ink2; c.font = '11px Inter,system-ui,sans-serif';
+  c.textAlign = 'right'; for (let i = 0; i <= 4; i++) { const v = sy.lo + (sy.hi - sy.lo) * i / 4, y = Y(v); c.fillText(fmt(v, model.m.unit), plot.x0 - 8, y + 4); c.fillStyle = dk ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.05)'; c.fillRect(plot.x0, y, plot.x1 - plot.x0, 1); c.fillStyle = ink2; }
+  c.textAlign = 'center'; for (let e = Math.ceil(Math.log10(dl)); e <= Math.floor(Math.log10(dh)); e++) for (const m of [1, 3]) { const d = m * 10 ** e; if (d < dl || d > dh) continue; c.fillText(d >= 1000 ? (d / 1000) + 'k' : d, X(d), plot.y1 + 18); }
+  const den = FI[model.m.den]; c.textAlign = 'right'; c.fillText(`${den ? den.label : model.m.den} (group size, log scale) →`, plot.x1, plot.y1 + 36); c.textAlign = 'center';
+  c.save(); c.translate(18, (plot.y0 + plot.y1) / 2); c.rotate(-Math.PI / 2); c.fillText(model.m.label + (model.m.unit ? ' (' + model.m.unit + ')' : ''), 0, 0); c.restore();
+  c.textAlign = 'left'; c.fillText(`centre line: all groups, ${fmt(model.P, model.m.unit)} · dashed 95%, solid 99.8% · ${model.lim}`, plot.x0, plot.y0 - 16);
+  }
+  // GPU: glow for groups outside the limits, then the dots
+  GP.begin(); let nh = 0, n = 0;
+  for (const [, d] of DOT) {
+    const g = d.g, out = Math.abs(g.z) > 3.09, warn = Math.abs(g.z) > 1.96;
+    if ((out || warn || hover === g.key) && nh < 400 && !(calm && hover !== g.key)) { haloBuf.set([d.x * DPR, d.y * DPR, d.r * 2.4 * DPR, d.r * 2.4 * DPR, ...d.c, (out ? .55 : .3) * d.a * (hover && hover !== g.key ? .3 : 1), 0, 2.5], nh * GP.HALO); nh++; }
+  }
+  GP.halos(haloBuf, nh);
+  const order = [...DOT.values()].sort((a, b) => b.r - a.r);
+  for (const d of order) {
+    const g = d.g, pulse = Math.abs(g.z) > 3.09 && !RM && !calm ? (now / 1400 + d.x * .01) % 1 : 0;
+    dotBuf.set([d.x * DPR, d.y * DPR, d.r * DPR, 0, ...d.c, d.a, hover && hover !== g.key ? .35 : 1, hover === g.key ? 1 : 0, pulse, 0], n * GP.DOT); n++;
+  }
+  GP.dots(dotBuf, n, dk);
+  // labels for the groups that matter
+  const o = ox; o.setTransform(DPR, 0, 0, DPR, 0, 0); o.clearRect(0, 0, VW, VH);
+  o.font = '600 11px Inter,system-ui,sans-serif'; o.textAlign = 'left';
+  const placed = [];
+  for (const d of order.slice().sort((a, b) => Math.abs(b.g.z) - Math.abs(a.g.z))) {
+    const g = d.g; if (view === 'matrix' || (Math.abs(g.z) < 1.96 && hover !== g.key && G.length > (view === 'scatter' ? 24 : 12))) continue;
+    const t = String(g.key), w = o.measureText(t).width; let lx = d.x + d.r + 6, ly = d.y + 4;
+    if (lx + w > VW - 8) lx = d.x - d.r - 6 - w;
+    if (placed.some(p => Math.abs(p[1] - ly) < 13 && lx < p[0] + p[2] && lx + w > p[0])) continue; placed.push([lx, ly, w]);
+    o.globalAlpha = d.a * (hover && hover !== g.key ? .35 : 1); o.fillStyle = dk ? 'rgba(16,17,22,.7)' : 'rgba(255,255,255,.75)'; o.fillRect(lx - 3, ly - 11, w + 6, 15);
+    o.fillStyle = dk ? '#ecebf2' : '#1c1c21'; o.fillText(t, lx, ly);
+  }
+  o.globalAlpha = 1;
+}
+
+// ===== KPI tiles =====
+const kp = $('#kpis');
+function kpis() {
+  const out = G.filter(g => Math.abs(g.z) > 3.09), warn = G.filter(g => Math.abs(g.z) > 1.96 && Math.abs(g.z) <= 3.09);
+  const my = rows.filter(r => year === 'all' || r.year === year).reduce((s, r) => s + (+r.rows || 0), 0);
+  kp.innerHTML = [[fmt(model.P, model.m.unit), model.m.label + ', all', '#2a9d8f'], [G.length, 'groups', ''], [warn.length, 'outside 95%', '#f18a59'], [out.length, 'outside 99.8%', '#dc3c3d'], [my.toLocaleString(), 'member-years', '#4b3fd1']]
+    .map(([n, l, c]) => `<div class="kpi"><div class="lay" style="background:${c || 'transparent'}"></div><div class="n" style="color:${c && c !== '#4b3fd1' && c !== '#2a9d8f' ? c : 'inherit'}">${n}</div><div class="l">${esc(l)}</div></div>`).join('');
+}
+
+// ===== sockets, deck, drag, fan (same grammar as Journey Studio) =====
+const sockEls = {};
+for (const s of SOCK) {
+  const e = el('div', 'sock', `<div class="well">${s.glyph}</div><div class="what"><span class="enc">${s.label}</span><span class="fld"></span></div><span class="x" title="Clear">✕</span><div class="stripe"></div>`);
+  e.tabIndex = 0; e.dataset.sock = s.key; $('#sockets').append(e); sockEls[s.key] = e;
+  e.onclick = ev => { if (ev.target.classList.contains('x')) { if (s.key !== 'measure' && s.key !== 'compare' && s.key !== 'x') { set(s.key, null, e); } return; } openFan(s.key); };
+  e.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openFan(s.key); } };
+}
+const legbar = el('div', 'legbar'); $('#sockets').append(legbar);
+function refresh() {
+  for (const s of SOCK) {
+    const e = sockEls[s.key], x = enc[s.key];
+    e.querySelector('.fld').innerHTML = x ? esc(x.label) + (s.key === 'filter' ? ` <span class="gen">${year === 'all' ? 'both years' : year}</span>` : '') : '<span class="gen">none</span>';
+    e.querySelector('.stripe').style.background = x ? LAYC[x.kind2] : 'transparent'; e.classList.toggle('empty', !x);
+  }
+  legbar.innerHTML = '';
+  if (enc.filter) for (const y of ['all', ...distinct('year')]) { const b = el('button', 'leg' + (year === y ? ' on' : ''), `<span>${y === 'all' ? 'Both years' : y}</span>`); b.onclick = () => { year = y; update(sockEls.filter); }; legbar.append(b); }
+  if (enc.color) for (const [v, c] of palette) { const b = el('div', 'leg', `<span class="sw" style="background:${rgbCss(c)}"></span><span>${esc(v)}</span>`); legbar.append(b); }
+  else legbar.append(el('div', 'leg', `<span class="sw" style="background:#dc3c3d"></span>outside 99.8% <span class="sw" style="background:#f18a59;margin-left:6px"></span>outside 95% <span class="sw" style="background:#8a8a93;margin-left:6px"></span>inside`));
+  for (const [id, c] of Object.entries(cards)) { const used = SOCK.filter(s => enc[s.key] && enc[s.key].id === id).map(s => s.label); c.classList.toggle('bound', used.length > 0); c.querySelector('.used').textContent = used.length ? ' → ' + used.join(', ') : ''; }
+  lineage();
+}
+function set(key, x, fromEl) { enc[key] = x; if (key === 'filter' && !x) year = 'all'; if (fromEl && x) fly(x, fromEl); update(fromEl); }
+// Gemini's flying definition capsule: the formula travels from its card to the socket it fills
+function fly(x, to) { if (RM) return; const from = cards[x.id]; if (!from) return; const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+  const cap = el('div', 'capsule', esc(x.label) + (x.num ? ` = ${esc(x.num)} ÷ ${esc(x.den)}` : '')); cap.style.setProperty('--lay', LAYC[x.kind2]); document.body.append(cap);
+  cap.animate([{ transform: `translate(${a.left}px,${a.top}px) scale(1)`, opacity: .95 }, { transform: `translate(${(a.left + b.left) / 2}px,${Math.min(a.top, b.top) - 60}px) scale(.9)`, opacity: 1, offset: .5 }, { transform: `translate(${b.left}px,${b.top}px) scale(.6)`, opacity: 0 }], { duration: 650, easing: 'cubic-bezier(.3,.7,.2,1)' }).onfinish = () => cap.remove(); }
+function update(fromEl) { compute(); setPalette(); targetScales(); refresh(); kpis(); saveHash(); if (fromEl) { const e = fromEl; e.classList.remove('snap'); void e.offsetWidth; e.classList.add('snap'); } }
+// the deck
+const cards = {};
+function cardFor(x) {
+  const e = el('div', 'card'); e.tabIndex = 0; e.style.setProperty('--lay', LAYC[x.kind2]); cards[x.id] = e;
+  const role = x.kind2 === 'rate' ? 'rate · ' + x.unit : x.kind2 === 'total' ? 'total' + (x.unit ? ' · ' + x.unit : '') : x.kind;
+  const meta = x.kind2 === 'rate' ? `${x.num} ÷ ${x.den} × ${(+x.scale).toLocaleString()}` : (x.source_field || '');
+  const ns = x.kind2 === 'rate' ? notesFor(x.num) : notesFor(x.field);
+  const dl = x.kind2 === 'rate' ? `<dl><dt>row</dt><dd>${esc(x.id)}</dd><dt>numerator</dt><dd>${esc(x.num)} · ${esc((FI[x.num] || {}).source_field || '')}</dd><dt>denominator</dt><dd>${esc(x.den)}</dd>${x.lm ? `<dt>layer measure</dt><dd>${esc(x.lm.name)}: ${esc(x.lm.expr)}${x.lm.per ? ' per ' + esc(x.lm.per) : ''}</dd>` : ''}<dt>better</dt><dd>${esc(x.better || 'neither')}</dd></dl>`
+    : `<dl><dt>row</dt><dd>${esc(x.id)}</dd><dt>source</dt><dd>${esc(x.source_field || '')}</dd>${x.agg ? `<dt>adds up by</dt><dd>${esc(x.agg)}</dd>` : ''}</dl>`;
+  e.innerHTML = `<span class="g">${x.kind2 === 'rate' ? '÷' : x.kind2 === 'total' ? 'Σ' : '▪'}</span><span class="nm">${esc(x.label)}<span class="used"></span></span><span class="role">${esc(role)}</span><span class="meta">${esc(meta)}</span><div class="more">${esc(x.meaning || x.about || '')}${ns.map(n => `<div class="znote"><b>${esc(n.kind.replace('_', ' '))}:</b> ${esc(n.text)}</div>`).join('')}${dl}</div>`;
+  bindDrag(e, x); return e;
+}
+function renderDeck(q) {
+  const box = $('#cards'); box.innerHTML = ''; q = (q || '').toLowerCase();
+  const m = x => !q || (x.label + ' ' + (x.meaning || x.about || '') + ' ' + x.id).toLowerCase().includes(q);
+  for (const [k, lab, list] of [['rate', 'Rates (measure rows)', R], ['dim', 'Dims', F.filter(f => f.kind2 === 'dim')], ['total', 'Totals', F.filter(f => f.kind2 === 'total')]]) {
+    const l = list.filter(m); if (!l.length) continue;
+    box.append(el('div', 'grp', `<span class="dot" style="background:${LAYC[k]}"></span>${lab} <span class="dim">${l.length}</span>`)); for (const x of l) box.append(cardFor(x));
+  }
+  refresh();
+}
+$('#deckfind').oninput = e => renderDeck(e.target.value);
+$('#deckpin').onclick = () => { $('#stage').classList.toggle('folded'); setTimeout(resize, 470); };
+const ghost = $('#ghost'), why = $('#dropwhy'), svg = $('#cables'); let drag = null;
+function bindDrag(e, x) {
+  e.addEventListener('pointerdown', ev => {
+    if (ev.button !== 0) return; ev.preventDefault(); e.focus({ preventScroll: true }); const s0 = [ev.clientX, ev.clientY]; let on = false;
+    const mv = m => { if (!on && Math.hypot(m.clientX - s0[0], m.clientY - s0[1]) > 5) { on = true; start(e, x); } if (on) move(m); };
+    const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); if (on) end(); else { e.classList.toggle('open'); SND.tick(); } };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up);
+  });
+  e.addEventListener('keydown', ev => { const k = +ev.key; if (k >= 1 && k <= 5) { const s = SOCK[k - 1], r = accepts(s.key, x); if (r.ok) { set(s.key, x, sockEls[s.key]); SND.snap(); } else { SND.no(); flashWhy(sockEls[s.key], r.why); } } if (ev.key === 'Enter') e.classList.toggle('open'); });
+  e.title = 'Drag onto a socket, or press 1–5 (Rate, Compare, Colour, Size, Year)';
+}
+function start(card, x) {
+  SND.pick(); card.classList.add('dragging'); ghost.style.setProperty('--lay', LAYC[x.kind2]);
+  ghost.innerHTML = `<span>${esc(x.label)}</span><span class="role">${esc(x.kind2)}</span>`; ghost.hidden = false;
+  drag = { card, x, prev: { ...enc }, hot: null, gx: 0, gy: 0, mx: 0, my: 0, vx: 0 };
+  for (const s of SOCK) { const r = accepts(s.key, x); sockEls[s.key].classList.toggle('yes', r.ok); sockEls[s.key].classList.toggle('no', !r.ok); }
+}
+function move(ev) {
+  drag.vx = ev.clientX - drag.mx; drag.mx = ev.clientX; drag.my = ev.clientY; if (!drag.gx) { drag.gx = ev.clientX; drag.gy = ev.clientY; }
+  let best = null, bd = 90; for (const s of SOCK) { const r = sockEls[s.key].getBoundingClientRect(), d = Math.hypot(ev.clientX - r.left - r.width / 2, ev.clientY - r.top - r.height / 2) - r.width / 2 + 20; if (d < bd) { bd = d; best = s.key; } }
+  if (best !== drag.hot) {
+    if (drag.hot) { sockEls[drag.hot].classList.remove('hot'); Object.assign(enc, drag.prev); update(); }
+    drag.hot = best; why.hidden = !best;
+    if (best) { const r = accepts(best, drag.x); sockEls[best].classList.add('hot'); why.textContent = (r.ok ? '✓ ' : '✕ ') + r.why; if (r.ok) { SND.yes(); enc[best] = drag.x; update(); } else SND.no(); }
+  }
+  why.style.left = ev.clientX + 16 + 'px'; why.style.top = ev.clientY + 18 + 'px';
+}
+function end() {
+  const { card, x, hot } = drag; card.classList.remove('dragging'); why.hidden = true; for (const s of SOCK) sockEls[s.key].classList.remove('yes', 'no', 'hot');
+  if (hot && accepts(hot, x).ok) { set(hot, x, sockEls[hot]); SND.snap(); } else { Object.assign(enc, drag.prev); update(); }
+  ghost.hidden = true; svg.innerHTML = ''; drag = null;
+}
+function animGhost(dt) {
+  if (!drag || !drag.gx) return; const k = RM ? 1 : Math.min(1, dt * 18);
+  let tx = drag.mx + 12, ty = drag.my + 10; if (drag.hot && accepts(drag.hot, drag.x).ok) { const r = sockEls[drag.hot].getBoundingClientRect(); tx = lerp(tx, r.left + 10, .45); ty = lerp(ty, r.top + 6, .45); }
+  drag.gx += (tx - drag.gx) * k; drag.gy += (ty - drag.gy) * k; drag.vx *= .85;
+  ghost.style.transform = `translate(${drag.gx}px,${drag.gy}px) rotate(${clamp(drag.vx * .9, -14, 14)}deg)`;
+  const r = drag.card.getBoundingClientRect(), a = [r.left, r.top + r.height / 2], b = [drag.gx, drag.gy + 14], dx = Math.abs(b[0] - a[0]) * .5, col = LAYC[drag.x.kind2];
+  const d = `M${a[0]},${a[1]} C${a[0] - dx},${a[1]} ${b[0]},${b[1] + 80} ${b[0]},${b[1]}`;
+  svg.innerHTML = `<path class="glow" d="${d}" stroke="${col}"/><path class="core" d="${d}" stroke="${col}"/>`;
+}
+function flashWhy(s, t) { const r = s.getBoundingClientRect(); why.textContent = '✕ ' + t; why.hidden = false; why.style.left = r.left + 'px'; why.style.top = r.bottom + 8 + 'px'; setTimeout(() => why.hidden = true, 2200); }
+// the fan
+let fan = null;
+function openFan(key) {
+  closeFan(); const box = $('#fan'), sr = sockEls[key].getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+  const fits = ALL.filter(x => accepts(key, x).ok), nope = ALL.filter(x => !accepts(key, x).ok);
+  box.hidden = false; box.innerHTML = ''; const cx = sr.left + sr.width / 2 - wr.left, cy = sr.bottom - wr.top + 12;
+  const sc = el('div', 'scrim'); sc.style.setProperty('--fx', cx + 'px'); sc.style.setProperty('--fy', cy + 'px'); box.append(sc); sc.onclick = () => closeFan(true);
+  const n = fits.length, spread = Math.min(56, 6 + n * 3.4), half = Math.sin(Math.max(1, spread) / 2 * Math.PI / 180), Rr = Math.min(1500, Math.max(300, Math.min(VW - 320, n * 78) / (2 * half))), ax = clamp(cx, 130 + half * Rr, VW - 130 - half * Rr) || VW / 2;
+  fan = { key, prev: { ...enc }, prevYear: year, cards: [] };
+  fits.forEach((x, k) => {
+    const ang = n === 1 ? 0 : (k / (n - 1) - .5) * spread, rad = ang * Math.PI / 180, px = ax + Math.sin(rad) * Rr - 75, py = cy + 46 + (1 - Math.cos(rad)) * Rr;
+    const c = el('div', 'fc' + (enc[key] && enc[key].id === x.id ? ' cur' : ''), `<div class="rl">${esc(x.kind2)}${x.unit ? ' · ' + esc(x.unit) : ''}</div><div class="nm">${esc(x.label)}</div><div class="ab">${esc(x.meaning || x.about || '')}<br><span class="dim">${esc(accepts(key, x).why)}</span></div>`);
+    c.style.setProperty('--lay', LAYC[x.kind2]); c.style.left = px + 'px'; c.style.top = py + 'px';
+    const rest = `rotate(${ang}deg)`; c.style.transform = RM ? rest : `translate(${cx - px - 75}px,${cy - py}px) scale(.3)`; c.style.opacity = RM ? 1 : 0;
+    setTimeout(() => { c.style.transform = rest; c.style.opacity = 1; }, RM ? 0 : 20 + k * 22);
+    c.onmouseenter = () => { c.style.transform = 'translateY(-34px) scale(1.12)'; SND.hover(); enc[key] = x; update(); };
+    c.onmouseleave = () => { c.style.transform = rest; };
+    c.onclick = ev => { ev.stopPropagation(); fan.commit = true; set(key, x, sockEls[key]); SND.snap(); closeFan(); };
+    fan.cards.push(c); box.append(c);
+  });
+  const hint = el('div', 'fanhint', `${n} fit ${SOCK.find(s => s.key === key).label}${nope.length ? ` · ${nope.length} don't, e.g. ${esc(nope.slice(0, 2).map(x => x.label + ': ' + accepts(key, x).why).join(' · '))}` : ''} · hover to preview, click to keep, Esc to cancel`);
+  hint.style.left = Math.max(8, cx - 40) + 'px'; hint.style.top = cy - 2 + 'px'; box.append(hint); SND.pick();
+}
+function closeFan(cancel) {
+  const box = $('#fan'); if (fan && !fan.commit) { Object.assign(enc, fan.prev); year = fan.prevYear; update(); }
+  fan = null; box.hidden = true; box.innerHTML = '';
+}
+// lineage: how the rate on screen is made, from the rows
+function lineage() {
+  const m = enc.measure, nf = FI[m.num], df = FI[m.den], cf = enc.compare;
+  const chip = (f, fb) => `<span class="chip" style="--lay:${LAYC.total}" title="${esc(f ? f.source_field : fb)}">Σ ${esc(f ? f.field : fb)}</span>`;
+  const notes = [...notesFor(m.num), ...notesFor(cf.field)].slice(0, 3);
+  $('#lineage').innerHTML = `<div class="rh">How this rate is made · from the rows</div>
+  <div class="formula"><b>${esc(m.label)}</b> = ${chip(nf, m.num)} ÷ ${chip(df, m.den)}${+m.scale !== 1 ? ' × ' + (+m.scale).toLocaleString() : ''} <span class="dim">per</span> <span class="chip" style="--lay:${LAYC.dim}">${esc(cf.label)}</span>${enc.color && enc.color !== cf ? ` <span class="dim">×</span> <span class="chip" style="--lay:${LAYC.dim}">${esc(enc.color.label)}</span>` : ''}</div>
+  ${m.lm ? `<div class="src">layer measure <b>${esc(m.lm.name)}</b>: ${esc(m.lm.table)} · ${esc(m.lm.expr)}${m.lm.per ? ' per ' + esc(m.lm.per) : ''}${m.lm.scale ? ' × ' + esc(m.lm.scale) : ''}</div>` : ''}
+  ${nf ? `<div class="src">${esc(m.num)} ← ${esc(nf.source_field)}</div>` : ''}
+  ${notes.map((n, i) => `<div class="znote${i ? ' more' : ''}"><b>${esc(n.kind.replace('_', ' '))}</b> (${esc(n.target)}): ${esc(n.text)}</div>`).join('')}
+  <div class="znote dim">Synthetic data · <a href="https://github.com/Free-William/Derpybase/blob/master/docs/33-how-we-make-synthetic-data.md" target="_blank" rel="noopener">how we make synthetic data</a></div>`;
+}
+// hover
+const tip = $('#tip');
+wrap.addEventListener('pointermove', ev => {
+  if (drag || fan) return; const r = wrap.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+  let best = null, bd = 1e9; for (const [k, d] of DOT) { const dd = Math.hypot(d.x - x, d.y - y) - d.r; if (dd < 8 && dd < bd) { bd = dd; best = k; } }
+  if (best !== hover) { hover = best; if (best) SND.hover(); }
+  if (!best) { tip.hidden = true; return; }
+  const g = DOT.get(best).g, m = model.m, lo = g.rate - 1.96 * g.se, hi = g.rate + 1.96 * g.se;
+  const verdict = Math.abs(g.z) > 3.09 ? (g.z > 0 ? 'above' : 'below') + ' the 99.8% limit' : Math.abs(g.z) > 1.96 ? (g.z > 0 ? 'above' : 'below') + ' the 95% limit' : 'inside the limits: ordinary variation';
+  const good = m.better && Math.abs(g.z) > 1.96 ? ((g.z > 0) === (m.better === 'high') ? ' (better)' : ' (worse)') : '';
+  tip.innerHTML = `<div class="ph">${esc(g.key)}</div><div class="psub">${esc(verdict + good)} · z ${g.z.toFixed(1)}</div>
+  <div class="prow"><span class="ls" style="background:${LAYC.rate}"></span><span class="k">${esc(m.label)}</span><span class="v">${fmt(g.rate, m.unit)} <span class="dim">(${fmt(Math.max(0, lo), m.unit)}–${fmt(hi, m.unit)})</span></span></div>
+  <div class="prow"><span class="ls" style="background:${LAYC.total}"></span><span class="k">${esc((FI[m.num] || {}).label || m.num)}</span><span class="v">${Math.round(g.num).toLocaleString()}</span></div>
+  <div class="prow"><span class="ls" style="background:${LAYC.total}"></span><span class="k">${esc((FI[m.den] || {}).label || m.den)}</span><span class="v">${Math.round(g.den).toLocaleString()}</span></div>
+  ${enc.size ? `<div class="prow"><span class="ls" style="background:${LAYC.total}"></span><span class="k">${esc(enc.size.label)} (size)</span><span class="v">${Math.round(g.size).toLocaleString()}</span></div>` : ''}
+  <div class="znote">${g.n} source rows · all groups ${fmt(model.P, m.unit)}</div>`;
+  tip.hidden = false; tip.style.left = clamp(x + 16, 8, VW - tip.offsetWidth - 8) + 'px'; tip.style.top = clamp(y + 14, 60, VH - tip.offsetHeight - 8) + 'px';
+});
+wrap.addEventListener('pointerleave', () => { hover = null; tip.hidden = true; });
+// table view
+function table() {
+  const t = $('#tableview'); if (!t.hidden) { t.hidden = true; return; }
+  const m = model.m; t.innerHTML = `<div class="fh">Table view</div><div class="fs">${esc(m.label)} by ${esc(enc.compare.label)}${enc.color ? ' and ' + esc(enc.color.label) : ''}</div><table><tr><th>Group</th><th class="n">Rate</th><th class="n">${esc(m.num)}</th><th class="n">${esc(m.den)}</th><th class="n">z</th></tr>${G.slice().sort((a, b) => b.z - a.z).map(g => `<tr><td>${esc(g.key)}</td><td class="n">${fmt(g.rate, m.unit)}</td><td class="n">${Math.round(g.num).toLocaleString()}</td><td class="n">${Math.round(g.den).toLocaleString()}</td><td class="n">${g.z.toFixed(1)}</td></tr>`).join('')}</table>`;
+  t.hidden = false;
+}
+// looks, theme, keys, hash
+function setLook(l) { body.dataset.look = l; $('#b-look .lbl').textContent = l === 'a' ? 'Look A · Deck' : 'Look B · Fan'; closeFan(); setTimeout(resize, 480); saveHash(); }
+$('#b-look').onclick = () => setLook(body.dataset.look === 'a' ? 'b' : 'a');
+$('#b-theme').onclick = () => { body.dataset.theme = dark() ? 'light' : 'dark'; try { localStorage.setItem('js-r2-theme', body.dataset.theme); } catch (e) { } setPalette(); refresh(); saveHash(); };
+$('#b-sound').onclick = () => $('#b-sound').classList.toggle('on', SND.toggle()); $('#b-sound').classList.toggle('on', SND.on);
+$('#b-dice').onclick = () => { dice = !dice; $('#b-dice').classList.toggle('on', dice); if (!dice) for (const g of G) g.draw = null; };
+$('#b-table').onclick = table;
+const vseg = $('#views'); [['funnel', 'Funnel', 'Claude'], ['scatter', 'Scatter', 'Gemini'], ['matrix', 'Matrix', 'Gemini']].forEach(([v, l, who]) => { const b = el('button', 'tb' + (view === v ? ' on' : ''), l); b.title = l + ' view (idea: ' + who + ') · V cycles'; b.onclick = () => setView(v); vseg.append(b); });
+function setView(v) { view = v; vseg.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', ['funnel', 'scatter', 'matrix'][i] === v)); sockEls.x.classList.toggle('off', v !== 'scatter'); targetScales(); SND.tick(); saveHash(); }
+sockEls.x.classList.toggle('off', view !== 'scatter');
+$('#b-calm').onclick = () => { calm = !calm; $('#b-calm').classList.toggle('on', calm); SND.tick(); saveHash(); }; $('#b-calm').classList.toggle('on', calm);
+$('#b-credits').onclick = () => { const t = $('#tableview'); if (!t.hidden && t.dataset.k === 'c') { t.hidden = true; return; } t.dataset.k = 'c';
+  t.innerHTML = `<div class="fh">Who had each idea</div><div class="fs">Synthesis of Will's two V06 picks: Claude's Measure Bench and Gemini's Cedar Valley workbench (round 2)</div><table><tr><th>Idea</th><th>From</th><th>Here</th></tr>${SYN.map(r => `<tr><td>${esc(r.idea)}</td><td>${esc(r.from)}</td><td>${esc(r.here)}</td></tr>`).join('')}</table>`; t.hidden = false; };
+addEventListener('keydown', ev => {
+  if (ev.target.closest('input')) return; const k = ev.key.toLowerCase();
+  if (k === 'escape') closeFan(true); else if (k === 'l') $('#b-look').click(); else if (k === 'd') $('#b-theme').click(); else if (k === 'm') $('#b-sound').click(); else if (k === 't') table(); else if (k === 'h') $('#b-dice').click(); else if (k === '[') $('#deckpin').click(); else if (k === 'v') setView(view === 'funnel' ? 'scatter' : view === 'scatter' ? 'matrix' : 'funnel'); else if (k === 'c') $('#b-calm').click();
+});
+let ht = 0;
+function saveHash() { clearTimeout(ht); ht = setTimeout(() => { const h = new URLSearchParams(); if (body.dataset.look !== 'a') h.set('look', 'b'); h.set('m', enc.measure.id.slice(5)); h.set('c', enc.compare.field); if (enc.color) h.set('k', enc.color.field); if (enc.size) h.set('s', enc.size.field); if (year !== 'all') h.set('y', year); if (view !== 'funnel') h.set('v', view); if (enc.x) h.set('x', enc.x.id.slice(5)); if (calm) h.set('calm', ''); if (dark()) h.set('theme', 'dark'); try { history.replaceState(null, '', '#' + h); } catch (e) { } }, 300); }
+let theme = H.get('theme'); if (!theme) try { theme = localStorage.getItem('js-r2-theme'); } catch (e) { }
+body.dataset.theme = theme === 'dark' ? 'dark' : 'light'; body.dataset.look = H.get('look') === 'b' ? 'b' : 'a'; $('#b-look .lbl').textContent = body.dataset.look === 'a' ? 'Look A · Deck' : 'Look B · Fan';
+resize(); addEventListener('resize', resize); compute(); setPalette(); targetScales(); sx.lo = sx.tlo; sx.hi = sx.thi; sy.lo = sy.tlo; sy.hi = sy.thi; renderDeck(); kpis();
+let last = performance.now(), frames = 0;
+function frame(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; frames++; step(now, dt); render(now); animGhost(dt); requestAnimationFrame(frame); }
+window.__bench = { view: () => view, setView, enc, set: (k, id) => set(k, BY[id], sockEls[k]), openFan, frames: () => frames, gpu: GP.kind };
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

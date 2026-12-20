@@ -1,0 +1,12 @@
+idea_id,source_title,source_url,credit,technique,used_in,how_we_changed_it
+S06-01,Funnel plot with 95% and 99.8% limits against group size,,Claude round 2 (after Spiegelhalter),Funnel plot with 95% and 99.8% limits against group size,v06,the default view
+S06-02,Measure cards that refuse totals as rates and say why,,Claude round 2 (after Factorio),Measure cards that refuse totals as rates and say why,v06,Rate and Across sockets
+S06-03,Lineage strip: the formula built from the measure rows,,Claude round 2,Lineage strip: the formula built from the measure rows,v06,bottom-left box
+S06-04,What if: hypothetical outcome draws,,Claude round 2 (after Hullman),What if: hypothetical outcome draws,v06,What if button (H)
+S06-05,Equity scatter of two rates with weighted all-groups lines,,Gemini round 2,Equity scatter of two rates with weighted all-groups lines,v06,Scatter view and the Across socket
+S06-06,Care-gap matrix,,Gemini round 2,Care-gap matrix,v06,Matrix view (cell shade = standard errors from all groups)
+S06-07,Three-view spring morph of the same marks,,Gemini round 2,Three-view spring morph of the same marks,v06,"Funnel, Scatter and Matrix glide into each other (V)"
+S06-08,Flying measure definitions,,Gemini round 2,Flying measure definitions,v06,a formula capsule flies from the card to its socket
+S06-09,Denominator-safe math called out,,Gemini round 2,Denominator-safe math called out,v06,"scatter note: weighted by denominators, never an average of rates"
+S06-10,Calm mode,,Gemini round 2,Calm mode,v06,Calm button (C) stops pulses and shimmer
+S06-11,Deck and fan looks,,Claude round 2,Deck and fan looks,v06,Look A / Look B (L)

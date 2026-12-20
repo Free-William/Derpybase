@@ -72,7 +72,7 @@ G.pieces.forEach(p => {
       const open = piece.folder && o.solo ? el('button', {title: 'Show this take with only this idea on', style: 'font-size:11px;padding:1px 7px', onclick: () => { let fr = frame.querySelector('iframe'); if (!fr) { fr = el('iframe', {title: p.name + ' by ' + f.family}); frame.append(fr); } fr.src = piece.folder + o.solo; }}, 'solo') : '';
       opts.append(el('div', {class: 'opt'}, star, el('span', {}, o.label, el('small', {}, o.what + (o.credit ? ' · idea: ' + o.credit : ''))), open)); });
     if (!piece.options.length) opts.append(el('div', {style: 'color:var(--ink2)'}, 'No options listed yet.'));
-    row.append(el('div', {class: 'card'}, el('h3', {}, el('span', {}, f.who), piece.folder ? el('button', {class: 'openv', onclick: () => openV(f.family, p.key)}, 'Open ⤢') : '', el('span', {class: 'badge' + (f.sealed ? ' ok' : '')}, f.sealed ? 'sealed' : 'no seal yet')),
+    row.append(el('div', {class: 'card'}, el('h3', {}, el('span', {}, f.who), piece.folder ? el('button', {class: 'openv', onclick: () => openV(f.family, p.key)}, 'Open ⤢') : '', el('span', {class: 'badge' + (f.sealed || f.badge ? ' ok' : '')}, f.badge || (f.sealed ? 'sealed' : 'no seal yet'))),
       frame, piece.folder ? el('div', {style: 'padding:6px 10px'}, el('button', {onclick: () => openV(f.family, p.key)}, 'Open full size ⤢'), ' ', el('a', {href: piece.folder, target: '_blank', rel: 'noopener', style: 'font-size:11px;color:var(--ink2)'}, 'new tab ↗')) : '', opts)); });
   main.append(el('section', {id: p.key}, el('h2', {}, p.id + ' · ' + p.name), row));
 });

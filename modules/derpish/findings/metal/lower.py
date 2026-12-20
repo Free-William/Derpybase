@@ -176,8 +176,9 @@ class Program:
             return "bits"
         if a in self.text_steps:
             return "text"
-        u = self.unit(a)
-        return None if u == "number" and self.gives.get(a) and self.gives[a][0] in ("input", "lane") else u
+        # Only an unresolved input is unknown. A number reached through several
+        # inherited lanes is still a number once encode has inspected the batch.
+        return self.unit(a, unknown_input=None)
 
     CAL = {"month": lambda t: int(t[:4]) * 12 + int(t[5:7]) - 1, "quarter": lambda t: int(t[:4]) * 4 + int(t[6]) - 1,
            "year": lambda t: int(t), "week": lambda t: day_number(dt.date.fromisoformat(t)),
@@ -340,14 +341,14 @@ class Program:
             return self.words.text[value]
         return read_back(self.unit(self.answer), value)
 
-    def unit(self, name):
+    def unit(self, name, unknown_input="number"):
         """day, week, month, quarter, year or number: what a step's lane holds, followed through 'gives'."""
         g = self.gives.get(name)
         for _ in range(len(self.steps) + 2):
             if g is None or isinstance(g, str):
                 return g or "number"
             if g[0] == "input":
-                return self.units.get(g[1], "number")
+                return self.units.get(g[1], unknown_input)
             if g[0] == "lane":
                 g = self.gives.get(g[1])
                 continue

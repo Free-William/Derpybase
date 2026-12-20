@@ -153,11 +153,13 @@ def character_examples():
     tasks = {r["id"]: r["ask"] for r in kin.R("tasks")}
     rows_ += [(SITUATION_ASK.get(r["situation"]) or tasks.get(r["situation"]) or r["situation"], r["line"])
               for r in kin.R("character-lines") if r["member"] == MID and not line_ok(MID, r["line"])]
-    # whole situations are held out, so a held ask never appears in training with another line
-    held = sorted({a for a, _ in rows_}, key=lambda a: hashlib.sha256(a.encode()).hexdigest())[::5]
+    # whole situations are held out, so a held ask never appears in training with another line. Each ask's side
+    # depends on that ask alone, so new lines never move an old ask across (round 2: picking every fifth of the
+    # sorted asks let 18 to 28 held asks drift into training as situations were added; C61)
     out = {"train": [], "test": []}
     for ask, line in rows_:
-        out["test" if ask in held else "train"].append(ex(ask, line, "character", "character"))
+        held = int(hashlib.sha256(ask.encode()).hexdigest(), 16) % 5 == 0
+        out["test" if held else "train"].append(ex(ask, line, "character", "character"))
     return out
 
 

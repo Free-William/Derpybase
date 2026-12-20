@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
-<title>Patient Journeys · Semantic GPU Studio (Gemini R2 · Synthetic Data)</title>
+<title>/*PAGE_TITLE*/Patient Journeys · Semantic GPU Studio (Gemini R2 · Synthetic Data)</title>
 <style>
 :root{
   --bg:#f5f3ed;
   --surface:#ffffff;
-  --surface-glass:rgba(255,255,255,0.92);
+  --surface-glass:rgba(255,255,255,0.90);
   --surface-alt:#efece4;
   --border:#d6d1c6;
   --border-strong:#b8b1a3;
@@ -24,26 +24,28 @@
   --accent:#0f766e;
   --accent-soft:#e6f6f4;
   --warn:#b45309;
-  --shadow-sm:0 1px 3px rgba(22,25,34,.08);
-  --shadow-md:0 8px 24px rgba(22,25,34,.12);
-  --shadow-lg:0 16px 40px rgba(22,25,34,.18);
+  --shadow-sm:0 2px 6px rgba(22,25,34,.09), 0 1px 0 rgba(255,255,255,.75) inset;
+  --shadow-md:0 10px 26px rgba(22,25,34,.14), 0 1px 0 rgba(255,255,255,.8) inset;
+  --shadow-lg:0 18px 44px rgba(22,25,34,.20), 0 1px 0 rgba(255,255,255,.85) inset;
   --radius:10px;
   --pill-bg:#ffffff;
   --pill-ink:#141720;
   --pill-border:rgba(22,25,34,.18);
   --stage-bg:#fbfaf7;
+  --fui-tick:rgba(67,56,202,.42);
+  --font-display:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
   --ease-fast:cubic-bezier(.2,0,0,1);
   --ease-spring:cubic-bezier(.22,1.18,.36,1);
   --dur-ui:150ms;
   --dur-morph:260ms;
 }
 html[data-look="hud"]{
-  --bg:#0b0f17;
-  --surface:#131926;
-  --surface-glass:rgba(19,25,38,0.90);
-  --surface-alt:#1a2234;
-  --border:#2a354d;
-  --border-strong:#405173;
+  --bg:#090d16;
+  --surface:#121826;
+  --surface-glass:rgba(16,23,38,0.86);
+  --surface-alt:#182135;
+  --border:#2a3752;
+  --border-strong:#445982;
   --ink:#f1f5f9;
   --ink-muted:#b8c4d9;
   --ink-soft:#8b9bb8;
@@ -55,15 +57,142 @@ html[data-look="hud"]{
   --accent:#2dd4bf;
   --accent-soft:rgba(45,212,191,.16);
   --warn:#fbbf24;
-  --shadow-sm:0 2px 6px rgba(0,0,0,.35);
-  --shadow-md:0 10px 28px rgba(0,0,0,.50);
-  --shadow-lg:0 18px 46px rgba(0,0,0,.62);
+  --shadow-sm:0 3px 10px rgba(0,0,0,.44), 0 1px 0 rgba(148,163,184,.16) inset;
+  --shadow-md:0 12px 32px rgba(0,0,0,.58), 0 1px 0 rgba(148,163,184,.20) inset;
+  --shadow-lg:0 22px 54px rgba(0,0,0,.72), 0 1px 0 rgba(148,163,184,.24) inset;
   --pill-bg:#141b2b;
   --pill-ink:#f8fafc;
-  --pill-border:rgba(148,163,184,.34);
-  --stage-bg:#0d1320;
+  --pill-border:rgba(148,163,184,.38);
+  --stage-bg:#0a101d;
+  --fui-tick:rgba(45,212,191,.62);
   --ease-spring:cubic-bezier(.24,1.34,.38,1);
   --dur-ui:175ms;
+}
+/* Wild GPU Theme 1: MEAT · Marbled Butcher Cut & Cardiac Flow */
+html[data-look="meat"]{
+  --bg:#21080d;
+  --surface:#300e16;
+  --surface-glass:rgba(44,12,20,0.88);
+  --surface-alt:#411520;
+  --border:#6e2938;
+  --border-strong:#a24455;
+  --ink:#fdf4ec;
+  --ink-muted:#f0cfc6;
+  --ink-soft:#d9a69d;
+  --care:#ff7b6b;
+  --care-soft:rgba(255,123,107,.20);
+  --fin:#e8b36b;
+  --fin-soft:rgba(232,179,107,.20);
+  --ret:#ff5c57;
+  --accent:#f4c48b;
+  --accent-soft:rgba(244,196,139,.18);
+  --warn:#fbbf24;
+  --shadow-sm:0 3px 10px rgba(10,0,4,.48), 0 1px 0 rgba(255,220,205,.18) inset;
+  --shadow-md:0 12px 30px rgba(10,0,4,.62), 0 1px 0 rgba(255,220,205,.20) inset;
+  --shadow-lg:0 22px 52px rgba(10,0,4,.74), 0 1px 0 rgba(255,220,205,.24) inset;
+  --pill-bg:#2a0b12;
+  --pill-ink:#fff5ec;
+  --pill-border:rgba(244,196,139,.48);
+  --stage-bg:#2c0a11;
+  --fui-tick:rgba(244,196,139,.72);
+  --font-display:"Georgia","Times New Roman",serif;
+}
+/* Wild GPU Theme 2: PASTA · Bronze-Die Semolina & Trattoria Copper */
+html[data-look="pasta"]{
+  --bg:#f2e7d0;
+  --surface:#fffaf0;
+  --surface-glass:rgba(255,250,240,0.92);
+  --surface-alt:#f6ebd6;
+  --border:#d7bf96;
+  --border-strong:#b88d52;
+  --ink:#26180f;
+  --ink-muted:#5c422f;
+  --ink-soft:#7c5e47;
+  --care:#c43422;
+  --care-soft:#fdebe7;
+  --fin:#3d6b35;
+  --fin-soft:#e8f3e5;
+  --ret:#b92b1d;
+  --accent:#b86b24;
+  --accent-soft:#fbf0df;
+  --warn:#b45309;
+  --shadow-sm:0 2px 7px rgba(68,38,14,.11), 0 1px 0 rgba(255,255,255,.85) inset;
+  --shadow-md:0 10px 26px rgba(68,38,14,.16), 0 1px 0 rgba(255,255,255,.9) inset;
+  --shadow-lg:0 18px 44px rgba(68,38,14,.22), 0 1px 0 rgba(255,255,255,.92) inset;
+  --pill-bg:#fffdf7;
+  --pill-ink:#24150c;
+  --pill-border:rgba(184,107,36,.42);
+  --stage-bg:#f7f0e1;
+  --fui-tick:rgba(196,52,34,.55);
+  --font-display:"Georgia","Palatino Linotype",serif;
+}
+/* Wild GPU Theme 3: ORIGAMI / PAPERCRAFT · Washi Fold & Layered Shadowbox */
+html[data-look="origami"]{
+  --bg:#ede6d7;
+  --surface:#fbf8f1;
+  --surface-glass:rgba(251,248,241,0.93);
+  --surface-alt:#f2ece0;
+  --border:#cec3b0;
+  --border-strong:#9b8e78;
+  --ink:#181c24;
+  --ink-muted:#474f5c;
+  --ink-soft:#666f7d;
+  --care:#c83e2b;
+  --care-soft:#fbeae7;
+  --fin:#254878;
+  --fin-soft:#e8eff8;
+  --ret:#c83e2b;
+  --accent:#2b6e5f;
+  --accent-soft:#e6f4f0;
+  --warn:#b45309;
+  --shadow-sm:2px 3px 0 rgba(24,28,36,.08), 0 4px 10px rgba(24,28,36,.08);
+  --shadow-md:4px 6px 0 rgba(24,28,36,.09), 0 12px 28px rgba(24,28,36,.14);
+  --shadow-lg:6px 9px 0 rgba(24,28,36,.11), 0 20px 44px rgba(24,28,36,.18);
+  --radius:4px;
+  --pill-bg:#fdfbf6;
+  --pill-ink:#181c24;
+  --pill-border:rgba(37,72,120,.34);
+  --stage-bg:#f5efe3;
+  --fui-tick:rgba(37,72,120,.56);
+  --font-display:"Inter","Segoe UI",system-ui,sans-serif;
+}
+.brand h1{font-family:var(--font-display)}
+/* Addendum 1 (cloud/256): Game HUD & Sci-Fi FUI subtle 2.5D depth, glass layers & chamfered corner reticles (NO full 3D) */
+html[data-fui="1"] .kpi-tile,
+html[data-fui="1"] .shelf,
+html[data-fui="1"] .float-card,
+html[data-fui="1"] .finale-card,
+html[data-fui="1"] .assembly-banner,
+html[data-fui="1"] .field-card{
+  box-shadow:var(--shadow-sm);
+}
+html[data-fui="1"] .kpi-tile.active::after,
+html[data-fui="1"] .shelf.drag-over::after,
+html[data-fui="1"] .float-card.open::after{
+  content:"";position:absolute;inset:3px;pointer-events:none;border-radius:calc(var(--radius) - 3px);
+  background:
+    linear-gradient(to right,var(--fui-tick) 8px,transparent 8px) 0 0 / 100% 1.5px no-repeat,
+    linear-gradient(to bottom,var(--fui-tick) 8px,transparent 8px) 0 0 / 1.5px 100% no-repeat,
+    linear-gradient(to left,var(--fui-tick) 8px,transparent 8px) 100% 100% / 100% 1.5px no-repeat,
+    linear-gradient(to top,var(--fui-tick) 8px,transparent 8px) 100% 100% / 1.5px 100% no-repeat;
+}
+/* Origami folded dog-ear paper accent on cards & KPI tiles */
+html[data-look="origami"] .kpi-tile,
+html[data-look="origami"] .shelf,
+html[data-look="origami"] .float-card,
+html[data-look="origami"] .field-card{
+  border-radius:3px;
+  background-image:linear-gradient(225deg,var(--bg) 8px,rgba(24,28,36,0.14) 8.5px,rgba(255,255,255,0.6) 11px,transparent 11.5px);
+}
+html[data-look="meat"] .topbar,
+html[data-look="meat"] .band-top,
+html[data-look="meat"] .timeline{
+  background:linear-gradient(180deg,rgba(56,16,25,0.96),rgba(38,10,16,0.98));
+}
+html[data-look="pasta"] .topbar,
+html[data-look="pasta"] .band-top,
+html[data-look="pasta"] .timeline{
+  background:linear-gradient(180deg,#fffdf8,#f8efdd);
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:13px/1.4 "Inter","Segoe UI",system-ui,-apple-system,sans-serif;overflow:hidden}
@@ -72,9 +201,9 @@ button{cursor:pointer}
 .app{display:grid;grid-template-rows:auto auto 1fr auto;height:100vh;width:100vw}
 
 /* Header */
-.topbar{display:flex;align-items:center;gap:6px;padding:5px 10px;background:var(--surface);border-bottom:1px solid var(--border);z-index:30;flex-wrap:nowrap;overflow-x:auto}
-.brand{display:flex;align-items:center;gap:6px;margin-right:2px;flex:none}
-.brand h1{margin:0;font-size:13px;font-weight:750;letter-spacing:-.01em;white-space:nowrap}
+.topbar{display:flex;align-items:center;gap:4px;padding:5px 8px;background:var(--surface);border-bottom:1px solid var(--border);z-index:30;flex-wrap:nowrap;overflow-x:auto}
+.brand{display:flex;align-items:center;gap:5px;margin-right:2px;flex:none}
+.brand h1{margin:0;font-size:12.2px;font-weight:750;letter-spacing:-.01em;white-space:nowrap}
 .badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
 .badge-syn{background:#fef3c7;color:#78350f;border-color:#f59e0b}
 html[data-look="hud"] .badge-syn{background:#451a03;color:#fde68a;border-color:#d97706}
@@ -91,8 +220,8 @@ html[data-look="hud"] .badge-syn{background:#451a03;color:#fde68a;border-color:#
 .btn-primary:hover{filter:brightness(1.08);background:var(--fin)}
 .btn:focus-visible,.seg button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--fin);outline-offset:2px}
 .search-wrap{margin-left:auto;display:flex;align-items:center;gap:6px;position:relative;flex:none}
-.search-wrap input{width:170px;padding:4px 24px 4px 8px;border-radius:7px;border:1px solid var(--border);background:var(--surface-alt);font-size:11.5px;transition:border-color var(--dur-ui),width var(--dur-ui)}
-.search-wrap input:focus{border-color:var(--fin);background:var(--surface);width:210px}
+.search-wrap input{width:130px;padding:4px 22px 4px 7px;border-radius:7px;border:1px solid var(--border);background:var(--surface-alt);font-size:11px;transition:border-color var(--dur-ui),width var(--dur-ui)}
+.search-wrap input:focus{border-color:var(--fin);background:var(--surface);width:190px}
 .search-count{position:absolute;right:8px;font-size:10.5px;font-weight:700;color:var(--fin);pointer-events:none}
 
 /* KPI + Shelf Band */
@@ -284,14 +413,17 @@ html[data-look="hud"] .drawer.hud-open{transform:translateX(0)}
   <!-- TOP HEADER -->
   <header class="topbar">
     <div class="brand">
-      <h1>Patient Journeys · Semantic GPU Studio</h1>
+      <h1 id="brandTitle">/*BRAND_TITLE*/Patient Journeys · Semantic GPU Studio</h1>
       <button type="button" class="badge badge-syn" id="btnProvenance" title="Synthetic patient journeys from make_journeys.py — click for honest data provenance">SYNTHETIC DATA</button>
       <span class="badge badge-gpu" id="gpuBadge" title="Live WebGL2 GPU rendering status">WebGL2 · init</span>
     </div>
     <button type="button" class="btn btn-primary" id="btnAssemble" title="Watch semantic rows from objects.csv assemble the visualization step by step">✦ Build from rows</button>
-    <div class="seg" role="group" aria-label="UX Look">
-      <button type="button" id="lookDesk" class="active" data-look-btn="desk">Desk (Light)</button>
-      <button type="button" id="lookHud" data-look-btn="hud">HUD (Dark)</button>
+    <div class="seg" role="group" aria-label="UX Look & GPU Theme">
+      <button type="button" id="lookDesk" class="active" data-look-btn="desk">Desk</button>
+      <button type="button" id="lookHud" data-look-btn="hud">HUD</button>
+      <button type="button" id="lookMeat" data-look-btn="meat" title="Wild GPU Theme: Marbled Butcher Cut & Cardiac Flow">Meat</button>
+      <button type="button" id="lookPasta" data-look-btn="pasta" title="Wild GPU Theme: Bronze-Die Semolina & Trattoria Copper">Pasta</button>
+      <button type="button" id="lookOrigami" data-look-btn="origami" title="Wild GPU Theme: Washi Fold & Layered Papercraft Shadowbox">Origami</button>
     </div>
     <div class="seg" role="group" aria-label="Map Layout">
       <button type="button" id="layMap" class="active" data-layout="map">Map</button>
@@ -655,8 +787,13 @@ const DATA = /*JOURNEYS_DATA*/null;
   const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const savedSound = (() => { try { return localStorage.getItem('derpy_v01_sound') === '1'; } catch { return false; } })();
 
+  const VALID_LOOKS = ['desk', 'hud', 'meat', 'pasta', 'origami'];
+  const DEFAULT_LOOK = /*DEFAULT_LOOK*/'desk';
+  const THEME_INDEX = { desk: 0, hud: 1, meat: 2, pasta: 3, origami: 4 };
+  const DARK_LOOKS = new Set(['hud', 'meat']);
+
   const state = {
-    look: 'desk',          // 'desk' | 'hud'
+    look: DEFAULT_LOOK,    // 'desk' | 'hud' | 'meat' | 'pasta' | 'origami'
     layout: 'map',         // 'map' | 'lanes'
     clock: 'aligned',      // 'aligned' | 'wall'
     colorMode: SETTINGS.default_color.value || 'status',
@@ -672,6 +809,8 @@ const DATA = /*JOURNEYS_DATA*/null;
     zoom: 1,
     panX: 0,
     panY: 0,
+    pointerU: 0.5,
+    pointerV: 0.42,
     drawerOpen: true,
     hudDrawerOpen: false,
     fieldFilter: 'all',
@@ -682,6 +821,7 @@ const DATA = /*JOURNEYS_DATA*/null;
       ribbons: true,
       flydef: true,
       spotlight: true,
+      fui_depth: true,
       assembly: false,
       morph: !REDUCED_MOTION,
       calm: REDUCED_MOTION,
@@ -695,7 +835,7 @@ const DATA = /*JOURNEYS_DATA*/null;
     if (!h) return;
     h.split('&').forEach(pair => {
       const [k, v] = pair.split('=');
-      if (k === 'look' && (v === 'desk' || v === 'hud')) state.look = v;
+      if (k === 'look' && VALID_LOOKS.includes(v)) state.look = v;
       if (k === 'layout' && (v === 'map' || v === 'lanes')) state.layout = v;
       if (k === 'clock' && (v === 'aligned' || v === 'wall')) state.clock = v;
       if (k === 'u' && !isNaN(+v)) { state.u = Math.max(0, Math.min(1, +v)); state.playing = false; }
@@ -708,16 +848,47 @@ const DATA = /*JOURNEYS_DATA*/null;
   }
   parseHash();
 
-  // ---------------- Web Audio Tactile Cues (G11, muted by default) ----------------
+  // ---------------- Web Audio Tactile Cues (G11, muted by default, theme-aware) ----------------
   let audioCtx = null;
   function playCue(kind) {
     if (!state.opts.sound) return;
     try {
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
       const now = audioCtx.currentTime;
+      if (state.look === 'meat') {
+        // Warm low cardiac lub-dub pulse
+        [0, 0.11].forEach((off, i) => {
+          const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+          osc.type = 'sine'; osc.frequency.setValueAtTime(i ? 62 : 78, now + off);
+          osc.frequency.exponentialRampToValueAtTime(40, now + off + 0.08);
+          g.gain.setValueAtTime(0.08, now + off); g.gain.exponentialRampToValueAtTime(0.001, now + off + 0.10);
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(now + off); osc.stop(now + off + 0.10);
+        });
+        return;
+      }
+      if (state.look === 'origami') {
+        // Crisp short paper-fold filtered rustle
+        const len = Math.floor(audioCtx.sampleRate * 0.055);
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+        const src = audioCtx.createBufferSource(); src.buffer = buf;
+        const filt = audioCtx.createBiquadFilter(); filt.type = 'bandpass'; filt.frequency.value = 2600; filt.Q.value = 1.6;
+        const g = audioCtx.createGain(); g.gain.value = 0.07;
+        src.connect(filt); filt.connect(g); g.connect(audioCtx.destination);
+        src.start(now); return;
+      }
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.connect(gain); gain.connect(audioCtx.destination);
+      if (state.look === 'pasta') {
+        osc.type = 'sine'; osc.frequency.setValueAtTime(kind === 'snap' ? 392 : 330, now);
+        osc.frequency.exponentialRampToValueAtTime(kind === 'snap' ? 587 : 440, now + 0.08);
+        gain.gain.setValueAtTime(0.055, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.start(now); osc.stop(now + 0.11);
+        return;
+      }
       if (kind === 'snap') {
         osc.type = 'triangle'; osc.frequency.setValueAtTime(520, now); osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
         gain.gain.setValueAtTime(0.06, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
@@ -1162,6 +1333,7 @@ const DATA = /*JOURNEYS_DATA*/null;
     ['ribbons', 'GPU flow ribbons (I01)', 'Animated WebGL2 Bezier corridors & coral return loops'],
     ['flydef', 'Flying definition capsules (I02)', 'Animate semantic metadata flying into Colour/Size shelves'],
     ['spotlight', 'GPU spotlight dimming (I03)', 'Soft focus halos and >=0.28 dimming on search/KPI/hover'],
+    ['fui_depth', 'FUI micro-depth & reticles (I07/I08)', 'Layered 2.5D shadows, glass depth & corner reticles (no full 3D)'],
     ['morph', 'Spring layout morph (I05)', 'Smooth 60 fps GPU interpolation between Map and Lanes'],
     ['calm', 'Calm mode (Feel Library G03)', 'Freezes all ambient flow pulses & shimmer immediately'],
     ['sound', 'Tactile Web Audio cues (G11)', 'Muted by default; remembered in localStorage'],
@@ -1185,6 +1357,7 @@ const DATA = /*JOURNEYS_DATA*/null;
   function toggleOption(k, val) {
     state.opts[k] = val;
     if (k === 'sound') { try { localStorage.setItem('derpy_v01_sound', val ? '1' : '0'); } catch {} }
+    if (k === 'fui_depth') document.documentElement.setAttribute('data-fui', val ? '1' : '0');
     syncHeaderButtons();
     if (k === 'canvas2d') {
       stageWrap.classList.toggle('use-c2d', val || !glReady);
@@ -1220,8 +1393,9 @@ const DATA = /*JOURNEYS_DATA*/null;
     needsHudRedraw = true;
   }
 
-  // ---------------- WebGL2 GPU Engine + Canvas2D Fallback ----------------
+  // ---------------- WebGL2 GPU Engine + Procedural Wild Material Shaders + Canvas2D Fallback ----------------
   let gl = null, glReady = false, glRendererName = 'Canvas2D';
+  let bgProg = null, bgVao = null;
   let dotProg = null, ribProg = null, dotVao = null, instBuf = null, ribVao = null, ribBuf = null;
   const MAX_INST = ALL_ITEMS.length;
   const INST_STRIDE = 10; // x, y, r, cr, cg, cb, alpha, flags, glow, pad
@@ -1250,22 +1424,162 @@ const DATA = /*JOURNEYS_DATA*/null;
         return p;
       };
 
-      // Program 1: Instanced SDF Patient Marks (crisp anti-aliased disc, hollow ring, danger outer ring, dashed return orbit, soft spotlight halo)
+      // Program 0: Procedural Stage Material & Shadowbox Shader (Desk, FUI HUD, Meat, Pasta, Origami)
+      const bgVS = `#version 300 es
+      precision highp float;
+      layout(location=0) in vec2 aPos;
+      out vec2 vUv;
+      void main() {
+        vUv = aPos * 0.5 + 0.5;
+        gl_Position = vec4(aPos, 0.0, 1.0);
+      }`;
+      const bgFS = `#version 300 es
+      precision highp float;
+      in vec2 vUv;
+      uniform vec2 uRes;
+      uniform float uTheme; // 0=desk, 1=hud, 2=meat, 3=pasta, 4=origami
+      uniform float uPhase;
+      uniform float uCalm;
+      uniform vec2 uPointer;
+      out vec4 oCol;
+
+      float hash(vec2 p) {
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
+      }
+      float noise(vec2 p) {
+        vec2 i = floor(p), f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+          mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+          u.y
+        );
+      }
+      float fbm(vec2 p) {
+        float v = 0.0, a = 0.5;
+        mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+        for (int i = 0; i < 4; i++) {
+          v += a * noise(p);
+          p = rot * p * 2.03 + vec2(1.7, 9.2);
+          a *= 0.5;
+        }
+        return v;
+      }
+
+      void main() {
+        vec2 aspect = vec2(uRes.x / max(1.0, uRes.y), 1.0);
+        vec2 uv = vUv;
+        vec2 p = uv * aspect;
+        vec2 ptr = vec2(uPointer.x, 1.0 - uPointer.y) * aspect;
+        float ptrLight = exp(-dot(p - ptr, p - ptr) * 2.4);
+        int th = int(uTheme + 0.5);
+
+        if (th == 0) {
+          // Desk: very subtle translucent architectural paper grain (lets band tints show behind)
+          float g = (hash(floor(gl_FragCoord.xy)) - 0.5) * 0.03;
+          float sheen = ptrLight * 0.05;
+          vec3 col = vec3(0.98, 0.97, 0.94) + g + sheen;
+          oCol = vec4(col * 0.14, 0.14);
+          return;
+        }
+        if (th == 1) {
+          // Command HUD (FUI): translucent precision telemetry grid & subtle raking glass light
+          vec2 cell = fract(gl_FragCoord.xy / 38.0);
+          float grid = (step(cell.x, 0.025) + step(cell.y, 0.025)) * 0.18;
+          float vig = smoothstep(1.25, 0.25, length((uv - 0.5) * vec2(1.3, 1.0)));
+          vec3 col = vec3(0.08, 0.15, 0.26) * (grid + ptrLight * 0.22 * vig);
+          float a = clamp(grid * 0.35 + ptrLight * 0.16, 0.0, 0.42);
+          oCol = vec4(col * a, a);
+          return;
+        }
+        if (th == 2) {
+          // MEAT: procedural domain-warped fBM wagyu/butcher marbling + myofibril sheen
+          float t = uCalm > 0.5 ? 0.0 : uPhase * 0.18;
+          vec2 q = vec2(fbm(p * 3.1 + vec2(0.0, t * 0.15)), fbm(p * 3.1 + vec2(5.2, 1.3)));
+          float warp = fbm(p * 3.8 + 2.1 * q);
+          float vein = smoothstep(0.62, 0.77, warp) + 0.45 * smoothstep(0.47, 0.51, abs(warp - 0.52));
+          float fiber = 0.5 + 0.5 * sin((p.x * 26.0 + q.x * 9.0) + p.y * 5.0);
+          vec3 deepOx = vec3(0.22, 0.04, 0.07);
+          vec3 primeRose = vec3(0.50, 0.11, 0.16);
+          vec3 tallow = vec3(0.92, 0.81, 0.72);
+          vec3 col = mix(deepOx, primeRose, 0.35 + 0.65 * fiber * (1.0 - vein * 0.5));
+          col = mix(col, tallow, clamp(vein * 0.42, 0.0, 0.48));
+          // Butcher-block warm wet specular sheen responding to pointer
+          float wet = pow(clamp(ptrLight, 0.0, 1.0), 1.6) * (0.14 + 0.12 * vein);
+          col += vec3(1.0, 0.88, 0.82) * wet;
+          // Subtle cast-iron vignette
+          float vig = smoothstep(1.32, 0.28, length((uv - 0.5) * vec2(1.25, 1.0)));
+          col *= mix(0.66, 1.02, vig);
+          oCol = vec4(col, 1.0);
+          return;
+        }
+        if (th == 3) {
+          // PASTA: flour-dusted Carrara marble pastry board + warm trattoria copper light
+          vec2 q = vec2(fbm(p * 2.2), fbm(p * 2.2 + vec2(4.1, 2.7)));
+          float m = fbm(p * 3.0 + 1.8 * q);
+          float marbleVein = smoothstep(0.50, 0.54, abs(m - 0.52));
+          float flour = smoothstep(0.58, 0.82, fbm(p * 9.5)) * 0.18;
+          float semolina = hash(floor(gl_FragCoord.xy * 0.75)) * 0.035;
+          vec3 ivory = vec3(0.96, 0.93, 0.86);
+          vec3 stone = vec3(0.84, 0.79, 0.71);
+          vec3 col = mix(stone, ivory, 0.58 + 0.42 * marbleVein);
+          col = mix(col, vec3(0.99, 0.97, 0.92), flour) - semolina * vec3(0.2, 0.3, 0.5);
+          // Warm copper kitchen lamp glow reacting to pointer
+          col += vec3(0.11, 0.07, 0.02) * ptrLight;
+          float vig = smoothstep(1.38, 0.32, length((uv - 0.5) * vec2(1.2, 1.0)));
+          col *= mix(0.90, 1.01, vig);
+          oCol = vec4(col, 1.0);
+          return;
+        }
+        // ORIGAMI (th == 4): handmade kozo/washi paper fibers + geometric crease pattern + shadowbox frame
+        float fiberH = fbm(p * vec2(16.0, 4.5));
+        float fiberV = fbm(p * vec2(4.5, 16.0) + 3.1);
+        float washi = 0.5 * (fiberH + fiberV);
+        vec3 basePaper = mix(vec3(0.92, 0.89, 0.83), vec3(0.97, 0.95, 0.90), washi);
+        // Subtle geometric origami crease pattern (45-deg and 90-deg mountain/valley guides)
+        vec2 g1 = abs(fract(p * 4.5) - 0.5);
+        vec2 rotP = mat2(0.7071, -0.7071, 0.7071, 0.7071) * p;
+        vec2 g2 = abs(fract(rotP * 4.5) - 0.5);
+        float crease = smoothstep(0.014, 0.002, min(min(g1.x, g1.y), min(g2.x, g2.y)));
+        vec3 col = mix(basePaper, vec3(0.76, 0.72, 0.65), crease * 0.34);
+        // Soft backlit shoji lantern light reacting to pointer
+        col += vec3(0.06, 0.05, 0.03) * ptrLight;
+        // Layered 2.5D shadowbox paper bezel near viewport border
+        float edgeD = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y));
+        float bezel = smoothstep(0.0, 0.032, edgeD);
+        col *= mix(0.86, 1.0, bezel);
+        oCol = vec4(col, 1.0);
+      }`;
+
+      bgProg = link(bgVS, bgFS);
+      bgVao = gl.createVertexArray();
+      gl.bindVertexArray(bgVao);
+      const fsQuad = new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]);
+      const bgBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, bgBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, fsQuad, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+      // Program 1: Instanced Material-Aware SDF Patient Marks (with 2.5D cast shadows + Meat/Pasta/Origami geometry)
       const dotVS = `#version 300 es
       precision highp float;
       layout(location=0) in vec2 aCorner;
       layout(location=1) in vec4 aPosRadAlpha; // x, y, rad_px, alpha
       layout(location=2) in vec4 aColorFlag;   // r, g, b, flags (bit0=hollow, bit1=dangerRing, bit2=retOrbit, bit3=selected)
-      layout(location=3) in vec2 aGlowPad;     // glow (0..0.6), pad
+      layout(location=3) in vec2 aGlowPad;     // glow (0..0.6), seed
       uniform vec2 uRes;
       out vec2 vUv;
       out vec4 vCol;
       out float vRad;
       out float vFlags;
       out float vGlow;
+      out float vSeed;
       void main() {
         float r = aPosRadAlpha.z;
-        float pad = max(5.0, r * 1.45 + aGlowPad.x * 16.0);
+        float pad = max(7.0, r * 1.65 + aGlowPad.x * 16.0);
         float halfSz = r + pad;
         vec2 px = aPosRadAlpha.xy + aCorner * halfSz;
         vec2 ndc = vec2((px.x / uRes.x) * 2.0 - 1.0, 1.0 - (px.y / uRes.y) * 2.0);
@@ -1275,6 +1589,7 @@ const DATA = /*JOURNEYS_DATA*/null;
         vRad = r;
         vFlags = aColorFlag.w;
         vGlow = aGlowPad.x;
+        vSeed = aGlowPad.y;
       }`;
 
       const dotFS = `#version 300 es
@@ -1284,10 +1599,33 @@ const DATA = /*JOURNEYS_DATA*/null;
       in float vRad;
       in float vFlags;
       in float vGlow;
+      in float vSeed;
       uniform float uDark;
+      uniform float uTheme; // 0=desk, 1=hud, 2=meat, 3=pasta, 4=origami
+      uniform float uFuiDepth;
       out vec4 oCol;
+
+      float shapeDist(vec2 p, float r, int th, float seed) {
+        if (th == 4) {
+          // Origami: crisp diamond / kite-folded paper silhouette (slightly varied by seed)
+          float a = (seed - 0.5) * 0.25;
+          float ca = cos(a), sa = sin(a);
+          vec2 q = vec2(p.x * ca - p.y * sa, p.x * sa + p.y * ca);
+          return (abs(q.x) + abs(q.y)) * 0.78;
+        }
+        if (th == 3) {
+          // Pasta: crimped ravioli/tortellini scalloped edge
+          float ang = atan(p.y, p.x);
+          float crimp = 1.0 + 0.075 * cos(10.0 * ang + seed * 6.283);
+          return length(p) / crimp;
+        }
+        return length(p);
+      }
+
       void main() {
-        float d = length(vUv);
+        int th = int(uTheme + 0.5);
+        float d = shapeDist(vUv, vRad, th, vSeed);
+        float circD = length(vUv);
         float aa = 1.15;
         int fl = int(vFlags + 0.5);
         bool isHollow = (fl & 1) != 0;
@@ -1298,51 +1636,101 @@ const DATA = /*JOURNEYS_DATA*/null;
         vec3 col = vCol.rgb;
         float a = 0.0;
 
+        // Subtle 2.5D cast drop shadow (Addendum 1 micro-depth + Origami/Pasta papercraft lift)
+        if (uFuiDepth > 0.5 || th >= 2) {
+          vec2 shOff = th == 4 ? vec2(2.3, 3.0) : (th == 3 ? vec2(1.8, 2.4) : vec2(1.3, 2.0));
+          float sd = shapeDist(vUv - shOff, vRad, th, vSeed);
+          float shBlur = th == 4 ? 1.5 : 2.6;
+          float shA = (1.0 - smoothstep(vRad - 0.4, vRad + shBlur, sd)) * (uDark > 0.5 ? 0.36 : 0.22) * vCol.a;
+          if (shA > 0.005) {
+            col = th == 2 ? vec3(0.08, 0.01, 0.02) : vec3(0.06, 0.08, 0.14);
+            a = shA;
+          }
+        }
+
         // Soft GPU spotlight glow (bounded per G09)
         if (vGlow > 0.01) {
-          float gDist = max(0.0, d - vRad * 0.6);
+          float gDist = max(0.0, circD - vRad * 0.6);
           float gFall = exp(-gDist * gDist / max(12.0, vRad * vRad * 4.2)) * vGlow * (uDark > 0.5 ? 0.65 : 0.35);
-          a = max(a, gFall * vCol.a);
+          if (gFall * vCol.a > a) {
+            col = vCol.rgb;
+            a = gFall * vCol.a;
+          }
         }
 
-        // Core disc or hollow early-step-down ring
+        // Core mark (theme-aware material shading)
         float outer = 1.0 - smoothstep(vRad - aa, vRad + aa, d);
-        if (isHollow) {
-          float inner = smoothstep(vRad * 0.45 - aa, vRad * 0.45 + aa, d);
-          float coreA = outer * inner * vCol.a;
-          vec3 fillBg = uDark > 0.5 ? vec3(0.05, 0.07, 0.12) : vec3(0.98, 0.98, 0.97);
-          float fillA = (1.0 - inner) * outer * vCol.a * 0.92;
-          col = mix(fillBg, col, coreA / max(0.001, coreA + fillA));
-          a = max(a, coreA + fillA);
-        } else {
-          // Subtle spherical depth sheen inside dot
-          float hi = smoothstep(vRad, 0.0, length(vUv + vec2(vRad*0.24, vRad*0.24))) * (uDark > 0.5 ? 0.22 : 0.14);
-          col = mix(col, vec3(1.0), hi * outer);
-          a = max(a, outer * vCol.a);
+        if (outer > 0.004) {
+          vec3 mCol = vCol.rgb;
+          if (th == 2) {
+            // Meat: glossy marbled medallion with wet specular crescent & seared edge
+            float vein = sin(vUv.x * 0.9 + vUv.y * 0.65 + vSeed * 12.0) * cos(vUv.y * 0.85 - vSeed * 8.0);
+            mCol = mix(mCol, vec3(0.98, 0.89, 0.82), smoothstep(0.55, 0.92, vein) * 0.32);
+            float spec = smoothstep(vRad * 0.68, 0.0, length(vUv + vec2(vRad * 0.30, vRad * 0.32)));
+            mCol = mix(mCol, vec3(1.0, 0.95, 0.92), spec * 0.36);
+            mCol *= mix(0.76, 1.04, 1.0 - smoothstep(vRad * 0.55, vRad, d));
+          } else if (th == 3) {
+            // Pasta: warm semolina bronze-die rim with translucent sauced interior
+            float rim = smoothstep(vRad * 0.58, vRad * 0.94, d);
+            vec3 dough = vec3(0.93, 0.78, 0.45);
+            mCol = mix(mCol, dough, rim * 0.52);
+            float hi = smoothstep(vRad, 0.0, length(vUv + vec2(vRad * 0.24, vRad * 0.24))) * 0.18;
+            mCol = mix(mCol, vec3(1.0, 0.98, 0.92), hi);
+          } else if (th == 4) {
+            // Origami: 4-facet mountain/valley directional paper lighting + crisp white fold crease
+            float qx = step(0.0, vUv.x), qy = step(0.0, vUv.y);
+            float facetShade = mix(mix(1.16, 0.96, qx), mix(0.92, 0.76, qx), qy);
+            mCol = clamp(mCol * facetShade, 0.0, 1.0);
+            float foldLine = 1.0 - smoothstep(0.45, 1.35, min(abs(vUv.x), abs(vUv.y)));
+            mCol = mix(mCol, vec3(0.99, 0.98, 0.95), foldLine * 0.38);
+          } else {
+            // Desk / HUD: crisp anti-aliased sphere sheen
+            float hi = smoothstep(vRad, 0.0, length(vUv + vec2(vRad * 0.24, vRad * 0.24))) * (uDark > 0.5 ? 0.24 : 0.15);
+            mCol = mix(mCol, vec3(1.0), hi);
+          }
+
+          if (isHollow) {
+            float inner = smoothstep(vRad * 0.45 - aa, vRad * 0.45 + aa, d);
+            float coreA = outer * inner * vCol.a;
+            vec3 fillBg = th == 2 ? vec3(0.24, 0.05, 0.08) : (th == 3 ? vec3(0.96, 0.93, 0.86) : (th == 4 ? vec3(0.95, 0.92, 0.86) : (uDark > 0.5 ? vec3(0.05, 0.07, 0.12) : vec3(0.98, 0.98, 0.97))));
+            float fillA = (1.0 - inner) * outer * vCol.a * 0.94;
+            vec3 cMix = mix(fillBg, mCol, coreA / max(0.001, coreA + fillA));
+            float mA = coreA + fillA;
+            col = mix(col, cMix, mA / max(0.001, mA + a * (1.0 - mA)));
+            a = mA + a * (1.0 - mA);
+          } else {
+            float mA = outer * vCol.a;
+            col = mix(col, mCol, mA / max(0.001, mA + a * (1.0 - mA)));
+            a = mA + a * (1.0 - mA);
+          }
         }
 
-        // Outer danger ring
+        // Outer danger ring / folded danger frame
         if (isDanger) {
-          float dr = vRad + 2.5;
+          float dr = vRad + 2.6;
           float ring = (1.0 - smoothstep(dr - 1.0, dr + 1.0, d)) * smoothstep(dr - 2.4, dr - 1.2, d);
-          a = max(a, ring * vCol.a * 0.92);
+          if (ring > 0.02) {
+            col = vCol.rgb;
+            a = max(a, ring * vCol.a * 0.94);
+          }
         }
 
-        // Persistent dashed coral return orbit
+        // Persistent dashed return orbit (butcher twine in Meat, stitched thread in Origami, coral in Desk/HUD)
         if (isRet) {
-          float rr = vRad + 4.3;
+          float rr = vRad + 4.4;
           float ang = atan(vUv.y, vUv.x);
           float dash = step(0.0, sin(ang * 8.0));
-          float ring = (1.0 - smoothstep(rr - 0.9, rr + 0.9, d)) * smoothstep(rr - 2.0, rr - 1.0, d) * dash;
+          float ring = (1.0 - smoothstep(rr - 0.9, rr + 0.9, circD)) * smoothstep(rr - 2.0, rr - 1.0, circD) * dash;
           if (ring > 0.02) {
-            col = mix(col, vec3(0.91, 0.43, 0.32), ring);
+            vec3 retCol = th == 2 ? vec3(0.97, 0.86, 0.76) : (th == 3 ? vec3(0.77, 0.21, 0.14) : (th == 4 ? vec3(0.78, 0.24, 0.17) : vec3(0.91, 0.43, 0.32)));
+            col = mix(col, retCol, ring);
             a = max(a, ring * vCol.a * 0.95);
           }
         }
 
         // Pinned / hovered selection halo
         if (isSel) {
-          float sr = vRad + 6.2;
+          float sr = vRad + 6.3;
           float ring = (1.0 - smoothstep(sr - 1.2, sr + 1.2, d)) * smoothstep(sr - 2.8, sr - 1.4, d);
           if (ring > 0.02) {
             col = uDark > 0.5 ? vec3(0.98, 0.99, 1.0) : vec3(0.09, 0.11, 0.18);
@@ -1379,7 +1767,7 @@ const DATA = /*JOURNEYS_DATA*/null;
       gl.vertexAttribPointer(3, 2, gl.FLOAT, false, strideBytes, 32);
       gl.vertexAttribDivisor(3, 1);
 
-      // Program 2: Animated GPU Flow Ribbons (smooth Bezier strips with 0.55Hz directional pulse)
+      // Program 2: Material-Aware Animated GPU Flow Ribbons (Desk/HUD, Cardiac Meat, Fluted Pasta, Pleated Origami)
       const ribVS = `#version 300 es
       precision highp float;
       layout(location=0) in vec2 aPos;
@@ -1400,14 +1788,52 @@ const DATA = /*JOURNEYS_DATA*/null;
       in vec4 vCol;
       uniform float uPhase;
       uniform float uCalm;
+      uniform float uTheme; // 0=desk, 1=hud, 2=meat, 3=pasta, 4=origami
       out vec4 oCol;
       void main() {
-        float edge = 1.0 - smoothstep(0.35, 1.0, abs(vUv.y));
-        float endFade = smoothstep(0.0, 0.12, vUv.x) * smoothstep(1.0, 0.88, vUv.x);
-        float pulse = uCalm > 0.5 ? 1.0 : (0.72 + 0.28 * sin((vUv.x * 10.0 - uPhase * 3.455))); // 0.55 Hz smooth directional travel (G01/G02 compliant)
-        float a = vCol.a * edge * endFade * pulse;
+        int th = int(uTheme + 0.5);
+        float edge = 1.0 - smoothstep(0.45, 1.0, abs(vUv.y));
+        float endFade = smoothstep(0.0, 0.10, vUv.x) * smoothstep(1.0, 0.90, vUv.x);
+        vec3 col = vCol.rgb;
+        float a = vCol.a * edge * endFade;
+
+        if (th == 2) {
+          // MEAT: glistening cardiac flow cord with lub-dub pulse (~0.85 Hz, Calm-stopped) & wet specular ridge
+          float pArg = vUv.x * 7.5 - (uCalm > 0.5 ? 0.0 : uPhase * 5.34);
+          float lubDub = uCalm > 0.5 ? 0.85 : (0.64 + 0.24 * pow(max(0.0, sin(pArg)), 4.0) + 0.14 * pow(max(0.0, sin(pArg - 0.85)), 6.0));
+          float tube = sqrt(max(0.0, 1.0 - vUv.y * vUv.y));
+          float spec = pow(max(0.0, 1.0 - abs(vUv.y + 0.30) * 2.4), 3.0);
+          col = mix(vec3(0.72, 0.18, 0.24), col, 0.45) * (0.65 + 0.45 * tube) + vec3(1.0, 0.90, 0.84) * spec * 0.42;
+          a = min(0.88, a * 1.45 * lubDub);
+        } else if (th == 3) {
+          // PASTA: bronze-die extruded fluted tagliatelle / rigatoni ribbon with translucent sauce glaze
+          float ridge = 0.5 + 0.5 * sin(vUv.y * 18.85);
+          float flow = uCalm > 0.5 ? 1.0 : (0.86 + 0.14 * sin(vUv.x * 9.0 - uPhase * 3.455));
+          vec3 semolina = mix(vec3(0.82, 0.64, 0.30), vec3(0.98, 0.88, 0.58), ridge);
+          float glaze = smoothstep(0.85, 0.15, abs(vUv.y)) * 0.44;
+          col = mix(semolina, vCol.rgb, glaze) * flow;
+          float rimDark = smoothstep(0.68, 0.98, abs(vUv.y));
+          col *= mix(1.0, 0.72, rimDark);
+          a = min(0.92, (vCol.a * 1.85 + 0.22) * (1.0 - smoothstep(0.80, 1.0, abs(vUv.y))) * endFade);
+        } else if (th == 4) {
+          // ORIGAMI: accordion-pleated folded washi strip with alternating diagonal mountain/valley facets
+          float pleat = fract(vUv.x * 16.0 + vUv.y * 0.35);
+          float facet = step(0.5, pleat);
+          float creaseHi = 1.0 - smoothstep(0.0, 0.08, min(pleat, abs(pleat - 0.5)));
+          float travel = uCalm > 0.5 ? 1.0 : (0.88 + 0.12 * sin(vUv.x * 8.0 - uPhase * 3.455));
+          vec3 paperBase = mix(vec3(0.94, 0.90, 0.83), vCol.rgb, 0.55);
+          col = paperBase * mix(0.82, 1.12, facet) * travel;
+          col = mix(col, vec3(1.0, 0.99, 0.96), creaseHi * 0.50);
+          float crispEdge = 1.0 - smoothstep(0.82, 0.98, abs(vUv.y));
+          a = min(0.88, (vCol.a * 1.75 + 0.18) * crispEdge * endFade);
+        } else {
+          // Desk / HUD: smooth 0.55 Hz directional luminous pulse
+          float pulse = uCalm > 0.5 ? 1.0 : (0.72 + 0.28 * sin((vUv.x * 10.0 - uPhase * 3.455)));
+          a *= pulse;
+        }
+
         if (a < 0.004) discard;
-        oCol = vec4(vCol.rgb * a, a);
+        oCol = vec4(col * a, a);
       }`;
       ribProg = link(ribVS, ribFS);
       ribVao = gl.createVertexArray();
@@ -1538,13 +1964,14 @@ const DATA = /*JOURNEYS_DATA*/null;
 
   // ---------------- Crisp Native-DPR SVG Map Geometry + Crowd Rings + Labels (G08) ----------------
   function drawHudSvg(clockT) {
-    const isDark = state.look === 'hud';
+    const isDark = DARK_LOOKS.has(state.look);
+    const isWild = state.look === 'meat' || state.look === 'pasta' || state.look === 'origami';
     const S = mapTransform.scale;
     const hideDots = state.assemblyStep === 1;
     let back = '';
     let out = '';
 
-    // 1. Bands (from band:* rows) rendered on backdropSvg BEHIND WebGL2 canvas so dots shine vividly in BOTH looks!
+    // 1. Bands (from band:* rows): in Desk/HUD filled on backdropSvg behind glCanvas; in wild GPU themes framed crisply on hudSvg over the full-bleed material shader
     BANDS.forEach(b => {
       const bx0 = state.layout === 'lanes' ? b.lane_x0 : b.x0;
       const bx1 = state.layout === 'lanes' ? b.lane_x1 : b.x1;
@@ -1552,11 +1979,27 @@ const DATA = /*JOURNEYS_DATA*/null;
       const y = toScreenY(state.layout === 'lanes' ? 4 : 10);
       const h = (state.layout === 'lanes' ? 642 : 540) * S;
       const fill = isDark ? 'rgba(30,41,59,0.44)' : b.tint;
-      const stroke = isDark ? 'rgba(148,163,184,0.18)' : 'rgba(22,25,34,0.09)';
-      const headCol = isDark ? '#cbd5e1' : '#334155';
-      back += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="1"/>`;
-      const bandLabel = state.layout === 'lanes' ? b.short.toUpperCase() : b.label.toUpperCase();
-      out += `<text x="${(x + 9).toFixed(1)}" y="${(y + 15).toFixed(1)}" font-size="${Math.max(9.5, Math.min(11.5, 11 * S)).toFixed(1)}" font-weight="800" letter-spacing="0.04em" fill="${headCol}">${bandLabel}</text>`;
+      const stroke = state.look === 'meat' ? 'rgba(244,196,139,0.34)'
+        : state.look === 'pasta' ? 'rgba(184,107,36,0.30)'
+        : state.look === 'origami' ? 'rgba(37,72,120,0.28)'
+        : (isDark ? 'rgba(148,163,184,0.18)' : 'rgba(22,25,34,0.09)');
+      const headCol = state.look === 'meat' ? '#fff3e6'
+        : state.look === 'pasta' ? '#3d2212'
+        : state.look === 'origami' ? '#182436'
+        : (isDark ? '#cbd5e1' : '#334155');
+      const rx = state.look === 'origami' ? 2 : 10;
+      if (isWild) {
+        out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${rx}" fill="none" stroke="${stroke}" stroke-width="1.2" stroke-dasharray="${state.look === 'origami' ? '5 4' : 'none'}"/>`;
+        const bLbl = state.layout === 'lanes' ? b.short.toUpperCase() : b.label.toUpperCase();
+        const tabW = Math.max(52, bLbl.length * 6.5 + 14);
+        const tabFill = state.look === 'meat' ? 'rgba(42,10,17,0.88)' : (state.look === 'pasta' ? 'rgba(255,250,240,0.92)' : 'rgba(251,248,241,0.94)');
+        out += `<rect x="${(x + 6).toFixed(1)}" y="${(y + 4).toFixed(1)}" width="${tabW.toFixed(1)}" height="16" rx="${state.look === 'origami' ? 2 : 5}" fill="${tabFill}" stroke="${stroke}" stroke-width="1"/>`;
+        out += `<text x="${(x + 12).toFixed(1)}" y="${(y + 15).toFixed(1)}" font-size="${Math.max(9.2, Math.min(11.0, 10.5 * S)).toFixed(1)}" font-weight="800" letter-spacing="0.04em" fill="${headCol}">${bLbl}</text>`;
+      } else {
+        back += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="1"/>`;
+        const bandLabel = state.layout === 'lanes' ? b.short.toUpperCase() : b.label.toUpperCase();
+        out += `<text x="${(x + 9).toFixed(1)}" y="${(y + 15).toFixed(1)}" font-size="${Math.max(9.5, Math.min(11.5, 11 * S)).toFixed(1)}" font-weight="800" letter-spacing="0.04em" fill="${headCol}">${bandLabel}</text>`;
+      }
     });
 
     // Night atmospheric veil on Calendar week clock (on backdrop behind dots & labels so contrast stays razor sharp)
@@ -1619,12 +2062,14 @@ const DATA = /*JOURNEYS_DATA*/null;
         const ly = z.label_below ? (cy + ringR + 15) : (cy - ringR - 11);
         const labelTxt = `${z.label}${n > 0 && !hideDots ? ' · ' + n : ''}`;
         const pillW = Math.max(58, labelTxt.length * 6.5 + 14);
-        const pillFill = isFoc ? (isDark ? '#4338ca' : '#312e81') : (isDark ? '#141b2b' : '#ffffff');
-        const pillInk = isFoc ? '#ffffff' : (isDark ? '#f8fafc' : '#141720');
-        const pillStroke = isFoc ? '#818cf8' : (isHov ? '#4338ca' : (isDark ? 'rgba(148,163,184,0.40)' : 'rgba(22,25,34,0.18)'));
+        const pillFill = isFoc ? (state.look === 'meat' ? '#8c2232' : state.look === 'pasta' ? '#a62c1e' : state.look === 'origami' ? '#254878' : (isDark ? '#4338ca' : '#312e81'))
+          : (state.look === 'meat' ? '#2c0b13' : state.look === 'pasta' ? '#fffdf7' : state.look === 'origami' ? '#fdfbf6' : (isDark ? '#141b2b' : '#ffffff'));
+        const pillInk = isFoc ? '#ffffff' : (isDark ? '#f8fafc' : '#181c24');
+        const pillStroke = isFoc ? '#e8b36b' : (isHov ? '#c43422' : (state.look === 'meat' ? 'rgba(244,196,139,0.52)' : state.look === 'pasta' ? 'rgba(184,107,36,0.46)' : state.look === 'origami' ? 'rgba(37,72,120,0.40)' : (isDark ? 'rgba(148,163,184,0.40)' : 'rgba(22,25,34,0.18)')));
+        const pillRx = state.look === 'origami' ? 2.5 : 9.5;
         out += `<g class="zone-hit" data-zone="${z.id}">
           <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${Math.max(24, ringR + 6).toFixed(1)}" fill="transparent"/>
-          <rect x="${(cx - pillW/2).toFixed(1)}" y="${(ly - 10).toFixed(1)}" width="${pillW.toFixed(1)}" height="19" rx="9.5" fill="${pillFill}" stroke="${pillStroke}" stroke-width="${isHov||isFoc?1.6:1}"/>
+          <rect x="${(cx - pillW/2).toFixed(1)}" y="${(ly - 10).toFixed(1)}" width="${pillW.toFixed(1)}" height="19" rx="${pillRx}" fill="${pillFill}" stroke="${pillStroke}" stroke-width="${isHov||isFoc?1.6:1}"/>
           <text x="${cx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" font-size="10.8" font-weight="700" fill="${pillInk}">${labelTxt}</text>
         </g>`;
       });
@@ -1912,7 +2357,7 @@ const DATA = /*JOURNEYS_DATA*/null;
       instData[baseIdx+6] = it._cb;
       instData[baseIdx+7] = flags;
       instData[baseIdx+8] = glow;
-      instData[baseIdx+9] = 0;
+      instData[baseIdx+9] = it._seed;
       count++;
     }
     lastRenderedItems = items;
@@ -1927,15 +2372,19 @@ const DATA = /*JOURNEYS_DATA*/null;
         ['treat','board'],['treat','obs'],['treat','home'],['board','ward'],['board','icu'],
         ['obs','home'],['obs','ward'],['ward','home'],['ward','snf'],['icu','ward'],['snf','home'],['ward','xfer']
       ];
-      const baseCol = state.look === 'hud' ? [0.44, 0.56, 0.88] : [0.32, 0.38, 0.56];
+      const baseCol = state.look === 'meat' ? [0.85, 0.25, 0.30]
+        : state.look === 'pasta' ? [0.82, 0.28, 0.16]
+        : state.look === 'origami' ? [0.22, 0.40, 0.62]
+        : (state.look === 'hud' ? [0.44, 0.56, 0.88] : [0.32, 0.38, 0.56]);
+      const ribBoost = state.look === 'pasta' ? 2.15 : ((state.look === 'origami' || state.look === 'meat') ? 1.75 : 1.0);
       CORRIDORS.forEach(([a, b]) => {
         const za = ZL[a], zb = ZL[b];
         const liveN = transMap.get(a + '>' + b) || 0;
         const x0 = toScreenX(za.x) * dpr, y0 = toScreenY(za.y) * dpr;
         const x1 = toScreenX(zb.x) * dpr, y1 = toScreenY(zb.y) * dpr;
         const cx = (x0 + x1) * 0.5, cy = (y0 + y1) * 0.5 - 18 * S * dpr;
-        const w = (2.2 + Math.min(12, Math.sqrt(liveN) * 2.4)) * dpr;
-        const alpha = (state.look === 'hud' ? 0.14 : 0.09) + Math.min(0.42, liveN * 0.03);
+        const w = (2.6 + Math.min(13, Math.sqrt(liveN) * 2.5)) * ribBoost * dpr;
+        const alpha = (DARK_LOOKS.has(state.look) ? 0.18 : 0.11) + Math.min(0.45, liveN * 0.032);
         pushQuadRibbon(ribVerts, x0, y0, cx, cy, x1, y1, w, [baseCol[0], baseCol[1], baseCol[2], alpha]);
       });
       // Live coral return loops
@@ -1947,7 +2396,7 @@ const DATA = /*JOURNEYS_DATA*/null;
         const x0 = toScreenX(za.x) * dpr, y0 = toScreenY(za.y) * dpr;
         const x1 = toScreenX(zb.x) * dpr, y1 = toScreenY(zb.y) * dpr;
         const cx = (x0 + x1) * 0.5, cy = Math.min(y0, y1) - 72 * S * dpr;
-        pushQuadRibbon(ribVerts, x0, y0, cx, cy, x1, y1, (3.2 + Math.min(9, n * 1.1)) * dpr, [0.92, 0.41, 0.31, 0.52]);
+        pushQuadRibbon(ribVerts, x0, y0, cx, cy, x1, y1, (3.4 + Math.min(10, n * 1.1)) * ribBoost * dpr, [0.92, 0.36, 0.26, 0.62]);
       });
     }
 
@@ -1960,15 +2409,28 @@ const DATA = /*JOURNEYS_DATA*/null;
         const isR = trailItem._retKs.includes(j);
         const x0 = toScreenX(p0.x)*dpr, y0 = toScreenY(p0.y)*dpr, x1 = toScreenX(p1.x)*dpr, y1 = toScreenY(p1.y)*dpr;
         const cx = (x0+x1)*0.5, cy = (y0+y1)*0.5 - (isR ? 68 : 22)*S*dpr;
-        pushQuadRibbon(ribVerts, x0, y0, cx, cy, x1, y1, 5.5*dpr, isR ? [0.95,0.34,0.28,0.85] : [0.31,0.44,0.96,0.82]);
+        pushQuadRibbon(ribVerts, x0, y0, cx, cy, x1, y1, 6.2*dpr, isR ? [0.95,0.34,0.28,0.88] : [0.31,0.44,0.96,0.85]);
       }
     }
 
-    // Draw WebGL2 or Canvas2D fallback
+    // Draw WebGL2 (Program 0 Material -> Program 2 Ribbons -> Program 1 SDF Marks) or Canvas2D fallback
     if (glReady && !state.opts.canvas2d) {
+      const thIdx = THEME_INDEX[state.look] || 0;
+      const isDarkF = DARK_LOOKS.has(state.look) ? 1.0 : 0.0;
       gl.viewport(0, 0, glCanvas.width, glCanvas.height);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
+
+      if (bgProg) {
+        gl.useProgram(bgProg);
+        gl.bindVertexArray(bgVao);
+        gl.uniform2f(gl.getUniformLocation(bgProg, 'uRes'), glCanvas.width, glCanvas.height);
+        gl.uniform1f(gl.getUniformLocation(bgProg, 'uTheme'), thIdx);
+        gl.uniform1f(gl.getUniformLocation(bgProg, 'uPhase'), now * 0.001);
+        gl.uniform1f(gl.getUniformLocation(bgProg, 'uCalm'), state.opts.calm ? 1.0 : 0.0);
+        gl.uniform2f(gl.getUniformLocation(bgProg, 'uPointer'), state.pointerU, state.pointerV);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      }
 
       if (ribVerts.length) {
         gl.useProgram(ribProg);
@@ -1976,6 +2438,7 @@ const DATA = /*JOURNEYS_DATA*/null;
         gl.uniform2f(gl.getUniformLocation(ribProg, 'uRes'), glCanvas.width, glCanvas.height);
         gl.uniform1f(gl.getUniformLocation(ribProg, 'uPhase'), now * 0.001);
         gl.uniform1f(gl.getUniformLocation(ribProg, 'uCalm'), state.opts.calm ? 1.0 : 0.0);
+        gl.uniform1f(gl.getUniformLocation(ribProg, 'uTheme'), thIdx);
         gl.bindBuffer(gl.ARRAY_BUFFER, ribBuf);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(ribVerts), gl.DYNAMIC_DRAW);
         gl.drawArrays(gl.TRIANGLES, 0, ribVerts.length / 8);
@@ -1985,7 +2448,9 @@ const DATA = /*JOURNEYS_DATA*/null;
         gl.useProgram(dotProg);
         gl.bindVertexArray(dotVao);
         gl.uniform2f(gl.getUniformLocation(dotProg, 'uRes'), glCanvas.width, glCanvas.height);
-        gl.uniform1f(gl.getUniformLocation(dotProg, 'uDark'), state.look === 'hud' ? 1.0 : 0.0);
+        gl.uniform1f(gl.getUniformLocation(dotProg, 'uDark'), isDarkF);
+        gl.uniform1f(gl.getUniformLocation(dotProg, 'uTheme'), thIdx);
+        gl.uniform1f(gl.getUniformLocation(dotProg, 'uFuiDepth'), state.opts.fui_depth ? 1.0 : 0.0);
         gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
         gl.bufferSubData(gl.ARRAY_BUFFER, 0, instData.subarray(0, count * INST_STRIDE));
         gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, count);
@@ -2077,6 +2542,8 @@ const DATA = /*JOURNEYS_DATA*/null;
     }
     const rect = stageWrap.getBoundingClientRect();
     if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+      state.pointerU = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+      state.pointerV = Math.max(0, Math.min(1, (e.clientY - rect.top) / Math.max(1, rect.height)));
       const hit = pickItemAt(e.clientX, e.clientY);
       if (hit !== state.hoveredItem) {
         state.hoveredItem = hit;
@@ -2102,10 +2569,22 @@ const DATA = /*JOURNEYS_DATA*/null;
   }, { passive: false });
 
   // ---------------- Wiring All Buttons, Look Switch, Keyboard & Table Modal ----------------
+  const THEME_TITLES = {
+    desk: 'Patient Journeys · GPU Studio',
+    hud: 'Patient Journeys · Command HUD',
+    meat: 'Meat · Butcher Cut Flow',
+    pasta: 'Pasta · Trattoria Semolina',
+    origami: 'Origami · Washi Shadowbox',
+  };
   function applyLook(look) {
+    if (!VALID_LOOKS.includes(look)) look = 'desk';
     state.look = look;
     document.documentElement.setAttribute('data-look', look);
+    document.documentElement.setAttribute('data-fui', state.opts.fui_depth ? '1' : '0');
     document.querySelectorAll('[data-look-btn]').forEach(b => b.classList.toggle('active', b.dataset.lookBtn === look));
+    const bt = document.getElementById('brandTitle');
+    if (bt) bt.textContent = THEME_TITLES[look] || THEME_TITLES.desk;
+    playCue('click');
     resizeStage();
   }
   function applyLayout(lay) {
@@ -2242,6 +2721,9 @@ const DATA = /*JOURNEYS_DATA*/null;
     else if (e.key === 'c' || e.key === 'C') applyClock(state.clock === 'aligned' ? 'wall' : 'aligned');
     else if (e.key === '1') applyLook('desk');
     else if (e.key === '2') applyLook('hud');
+    else if (e.key === '3') applyLook('meat');
+    else if (e.key === '4') applyLook('pasta');
+    else if (e.key === '5') applyLook('origami');
     else if (e.key === 'Escape') {
       state.pinnedItem = null; floatCard.classList.remove('open');
       finaleCard.classList.remove('open'); state.finaleOpen = false;

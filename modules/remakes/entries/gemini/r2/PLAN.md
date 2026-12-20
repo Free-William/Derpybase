@@ -100,3 +100,18 @@ Tracked in `entries/gemini/r2/ideas.csv` and `entries/gemini/r2/options.csv` (al
 2. Run Playwright against Chromium with `--use-angle=d3d11` (`software_gl=false`) on both `v01-patient-journeys/index.html` and `v06-cedar-valley/index.html`.
 3. Verify: zero console/page errors, WebGL2 active on real Radeon hardware (`AMD Radeon` / `ANGLE D3D11`), real-time drag/assign of semantic fields updates active lineage pills & GPU encodings, Map↔Lanes & Scatter↔Matrix↔Flow morphs succeed, KPI focus click & find-box filter work, Calm / Reduced-Motion / Forced-Colors / Canvas2D fallback / Table View all pass, and WCAG label contrast passes in both `Drafting Desk` and `Command HUD`.
 4. Capture high-DPI screenshots of both looks + build-up states (and record a short animated GIF of the "Watch rows build the map" assembly if tooling succeeds) and visually inspect every PNG before releasing `derpy/gpu` and publishing.
+
+---
+
+## 8. Changed After Seal · Round 2 Addenda (`cloud/256` & `cloud/257`)
+
+> Pre-build seal above (`sha256=86e151785e7f971b78815ebff52ba37d69e9fdb020d0ee358f0d8481fc2cd7a4` @ `02c1a311`) is preserved verbatim.
+
+### Addendum 1 (`cloud/256`, Will 07:13Z) — Game HUDs & Sci-Fi Fictional UI (FUI) Micro-Depth
+- Added restrained **2.5D layered depth, translucent glass panels, specular edge hairlines, and chamfered FUI reticle corner ticks** (inspired by Chris Noessel's critiques at `scifiinterfaces.com` and the `HUDS+GUIS` gallery, credited in `ideas.csv` rows `I07`–`I08`) plus subtle **2.5D cast drop shadows** inside the WebGL2 SDF mark shader (`dotFS`) — **no full 3-D camera or perspective projection**, purely crisp depth separation, translucency, and shadows (toggleable via `opt=fui_depth`, with opaque solid fallbacks under `prefers-reduced-transparency` and `forced-colors` per `G12`).
+
+### Addendum 2 (`cloud/257`, Will 07:16Z) — Three Wild GPU-Themed Interfaces (`Meat`, `Pasta`, `Origami/Papercraft`)
+Built directly on our semantic-layer Patient Journeys engine (`objects.csv` + `journeys.json`) as three standalone zero-network pages AND live-switchable GPU shader looks (`#look=desk|hud|meat|pasta|origami`), powered by three custom WebGL2 programs (`bgProg` procedural full-stage material shader, `ribProg` material flow ribbons, `dotProg` material SDF marks):
+1. **`meat/index.html` — Meat (Marbled Butcher Cut & Cardiac Flow):** Procedural WebGL2 domain-warped fBM wagyu marbling + pointer-reactive wet butcher-lamp sheen (`bgProg`), glistening cardiac lub-dub arterial flow cords (`~0.85 Hz`, Calm-halted per `G03`, `ribProg`), glossy marbled medallions with butcher-twine dashed return orbits (`dotProg`), and optional soft cardiac double-thump audio cue (`G11`).
+2. **`pasta/index.html` — Pasta (Bronze-Die Semolina & Trattoria Copper):** Procedural WebGL2 flour-dusted Carrara marble pastry board + warm copper kitchen glow (`bgProg`), bronze-die extruded fluted tagliatelle/rigatoni ribbons with translucent sauce glaze (`ribProg`), scalloped crimped-edge ravioli/tortellini marks & hollow rigatoni rings (`dotProg`), and serif trattoria menu HUD.
+3. **`origami/index.html` — Origami / Papercraft (Washi Fold & Layered Shadowbox):** Procedural WebGL2 handmade kozo/washi paper fibers + 45°/90° geometric crease-pattern guides + shadowbox vignette (`bgProg`), accordion-pleated folded paper flow strips (`ribProg`), 4-facet mountain/valley directional-lit folded origami diamond marks & kirigami cutouts with crisp offset paper shadows (`dotProg`), folded dog-ear cardstock cards, and optional crisp paper-crease audio cue (`G11`).

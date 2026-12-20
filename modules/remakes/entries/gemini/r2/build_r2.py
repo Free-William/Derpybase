@@ -270,12 +270,43 @@ def build():
     v01_tpl_path = os.path.join(HERE, "v01_template.html")
     if os.path.exists(v01_tpl_path):
         tpl = open(v01_tpl_path, encoding="utf-8").read()
-        out = tpl.replace("/*SEMANTIC_DATA*/null", safe_json(v01_sem)).replace("/*JOURNEYS_DATA*/null", safe_json(v01_data))
-        dst_dir = os.path.join(HERE, "v01-patient-journeys")
-        os.makedirs(dst_dir, exist_ok=True)
-        dst = os.path.join(dst_dir, "index.html")
-        open(dst, "w", encoding="utf-8", newline="\n").write(out)
-        print(f"V01 built: {dst} ({len(out)/1024:.1f} KB, {v01_sem['object_count']} objects, {len(v01_data['items'])} patients)")
+        sem_json = safe_json(v01_sem)
+        dat_json = safe_json(v01_data)
+        shared_js_path = os.path.join(HERE, "shared_journeys.js")
+        open(shared_js_path, "w", encoding="utf-8", newline="\n").write(
+            f"window.__DERPY_R2_SEM__={sem_json};\nwindow.__DERPY_R2_DATA__={dat_json};\n"
+        )
+        variants = [
+            ("v01-patient-journeys", "desk", True,
+             "Patient Journeys · Semantic GPU Studio (Gemini R2 · Synthetic Data)",
+             "Patient Journeys · GPU Studio"),
+            ("meat", "meat", False,
+             "Meat · Marbled Butcher Cut & Cardiac Flow GPU Interface (Gemini R2 · Synthetic Data)",
+             "Meat · Butcher Cut Flow"),
+            ("pasta", "pasta", False,
+             "Pasta · Bronze-Die Semolina & Trattoria Flow GPU Interface (Gemini R2 · Synthetic Data)",
+             "Pasta · Trattoria Semolina"),
+            ("origami", "origami", False,
+             "Origami · Washi Fold & Papercraft Shadowbox GPU Interface (Gemini R2 · Synthetic Data)",
+             "Origami · Washi Shadowbox"),
+        ]
+        for folder, look, inline_data, page_title, brand_title in variants:
+            if inline_data:
+                out = tpl.replace("/*SEMANTIC_DATA*/null", sem_json).replace("/*JOURNEYS_DATA*/null", dat_json)
+            else:
+                out = (tpl
+                       .replace("<script>\nconst SEM = /*SEMANTIC_DATA*/null;\nconst DATA = /*JOURNEYS_DATA*/null;",
+                                '<script src="../shared_journeys.js"></script>\n<script>\nconst SEM = window.__DERPY_R2_SEM__;\nconst DATA = window.__DERPY_R2_DATA__;'))
+            out = (out
+                   .replace("/*DEFAULT_LOOK*/'desk'", json.dumps(look))
+                   .replace('<html lang="en" data-look="desk">', f'<html lang="en" data-look="{look}" data-fui="1">')
+                   .replace("/*PAGE_TITLE*/Patient Journeys · Semantic GPU Studio (Gemini R2 · Synthetic Data)", page_title)
+                   .replace("/*BRAND_TITLE*/Patient Journeys · Semantic GPU Studio", brand_title))
+            dst_dir = os.path.join(HERE, folder)
+            os.makedirs(dst_dir, exist_ok=True)
+            dst = os.path.join(dst_dir, "index.html")
+            open(dst, "w", encoding="utf-8", newline="\n").write(out)
+            print(f"Built {folder}: {dst} ({len(out)/1024:.1f} KB, look={look}, inline={inline_data})")
 
     cv_sem, cv_data = load_cv_semantic()
     v06_tpl_path = os.path.join(HERE, "v06_template.html")

@@ -30,7 +30,6 @@ import lower  # noqa: E402
 import metal  # noqa: E402
 import to_lang  # noqa: E402
 import to_sql  # noqa: E402
-import workbench  # noqa: E402
 
 dl = lower.dl
 MAKERS = {"compress": "mask", "load": "values", "group_count": "keys"}
@@ -95,8 +94,6 @@ def native(pile_prog, piles, lang):
             subprocess.run(["rustc", "-O", "--crate-type", "cdylib", "-C", "target-cpu=native", "-o", so, rs], check=True, capture_output=True)
             lib = ctypes.CDLL(so)
         yes, known, val, _ = metal.run_c(lib.derpish, prog, rows)
-        if pile_prog.skips_held:
-            yes, known = yes & known, np.full_like(known, np.iinfo(known.dtype).max)
         n, pile, key, K, keys = pile_prog.planes_args(piles, yes, known, val)
         out = np.zeros(len(piles) * K, np.int64)
         held = np.zeros(len(piles), np.uint8)
@@ -104,6 +101,19 @@ def native(pile_prog, piles, lang):
         lib.derpish_tally(ctypes.c_long(n), P(pile), P(key), ctypes.c_long(K),
                           P(yes) if pile_prog.feed == "mask" else None, P(known),
                           P(val) if pile_prog.reduce == "sum" else None, P(out), P(held))
+        if pile_prog.skips_held and pile_prog.reduce == "count" and held.any():
+            # Tally already counted every known yes. A lane can hold a fraction
+            # or overflow even when the interpreter keeps the row. Recount only
+            # the unknown rows, preserving pile boundaries and the original data.
+            valid = np.unpackbits(known.astype("<u8", copy=False).view(np.uint8), bitorder="little", count=n)
+            pending = {}
+            for i in np.flatnonzero(valid == 0):
+                pending.setdefault(pile[i], []).append(rows[i])
+            for p, subset in pending.items():
+                extra = interpreter(prog.T, pile_prog.program, pile_prog.scope, subset)
+                if extra != "held":
+                    out[p] += extra
+                    held[p] = 0
         return pile_prog.answers(piles, out, held, K, keys)
     finally:
         shutil.rmtree(d, ignore_errors=True)
@@ -163,6 +173,7 @@ PROGRAMS = ["count on time", "add up members", "count by month"]
 
 
 def main(n=4000, size=10, write=True):
+    import workbench
     T = workbench.language()
     rows = workbench.bills(n, seed=9)
     piles = [rows[i:i + size] for i in range(0, n, size)]

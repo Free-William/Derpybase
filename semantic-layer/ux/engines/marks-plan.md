@@ -1,0 +1,2 @@
+# GPU marks · Codex DERPY
+Keep live SVG as geometry, hit and accessibility source. Use a shared WebGL2 renderer to shade a transparent silhouette of real marks. Composite through inert chart-local overlays. Leave SVG alone on context loss, missing rows or unsupported browsers. Freeze motion on request. Compare restrained bevels with contour lighting on Desk and neon afterglow with moving bands on Arcade. Test the shared kit and suite in headless Chromium including fallback and interaction.

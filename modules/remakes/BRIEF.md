@@ -133,3 +133,10 @@ round 2 plan first: `seal: blind-remakes-r2 <family> sha256=...` of `entries/<fa
 4. **At least V01 and one more piece in round 2.** Two looks still (P44), gamer check, reduced motion, P51 names.
 5. **Hand back** on `challenge/blind-remakes/<family>-<box>-r2` with `entries/<family>/r2/` only, plus
    `result: blind-remakes-r2 <family> <branch>@<sha>`. A short clip (MP4 or GIF) of the build-up is very welcome.
+
+**Round 2 addendum (Will, 07:13Z):** "Looking around, it seems like a lot of the better ideas are in Game UXes, Game HUDs,
+and the imaginary visualizations and interfaces that appear in Sci-fi media. There's a lot of inconsistency, but also a
+lot of good inspiration. It also doesn't seem like there's much of a benefit for an actual 3-D interface, just elements
+that have minor 3-d effects, transparencies, and shadows and such." Sci-fi fictional UI (FUI) sources fit this, for
+example scifiinterfaces.com (Chris Noessel) and the HUDS+GUIS gallery: credit them in ideas.csv and use them as reference
+only unless their licence allows more. No real 3-D interface; small depth, transparency and shadow touches only.

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Journey Studio · patient journeys built from the layer rows</title>
+<style>/*CSS*/</style>
+</head>
+<body data-look="a" data-theme="light">
+<div id="app">
+  <header id="top">
+    <div class="brand">
+      <div class="t1">Patient journeys <span class="dim">·</span> <b>Journey Studio</b></div>
+      <div class="t2" id="subtitle"></div>
+    </div>
+    <div id="kpis" role="group" aria-label="Key numbers"></div>
+    <div id="tools">
+      <input id="find" type="search" autocomplete="off" spellcheck="false" aria-label="Find">
+      <button class="tb" id="b-look" title="Switch look (L)"><span class="ic">◧</span><span class="lbl">Look A</span></button>
+      <button class="tb" id="b-build" title="Watch it assemble from rows again (R)"><span class="ic">⟲</span><span class="lbl">Assemble</span></button>
+      <button class="tb ic-only" id="b-table" title="Table view (T)">▦</button>
+      <button class="tb ic-only" id="b-theme" title="Light or dark (D)">◑</button>
+      <button class="tb ic-only" id="b-sound" title="Sound (M), off by default">♪</button>
+    </div>
+  </header>
+  <main id="stage">
+    <div id="mapwrap">
+      <canvas id="gl"></canvas>
+      <canvas id="ov"></canvas>
+      <svg id="cables" aria-hidden="true"></svg>
+      <div id="sockets" role="toolbar" aria-label="Encodings: drop a field on a socket"></div>
+      <div id="fan" hidden></div>
+      <div id="ticker" aria-live="polite"></div>
+      <div id="recipe" tabindex="0" aria-label="Recipe: this picture as rows"></div>
+      <div id="tip" role="tooltip" hidden></div>
+      <div id="pcard" hidden></div>
+      <div id="finale" hidden></div>
+      <div id="tableview" hidden></div>
+      <div id="dropwhy" hidden></div>
+    </div>
+    <aside id="deck" aria-label="The journeys layer">
+      <div class="deckhead">
+        <div class="dh1"><span class="glyph">☰</span> Journeys layer <span class="count" id="rowcount"></span></div>
+        <div class="dh2">semantic-layer/ux/journeys/rows/objects.csv</div>
+        <input id="deckfind" type="search" placeholder="Filter fields…" aria-label="Filter fields">
+      </div>
+      <div id="cards"></div>
+      <button id="deckpin" title="Fold the deck ( [ )">⟩</button>
+    </aside>
+  </main>
+  <footer id="clockbar">
+    <button id="b-play" class="round" title="Play or pause (Space)">❚❚</button>
+    <div id="clockpick" role="radiogroup" aria-label="Clock"></div>
+    <div id="ribbonwrap"><canvas id="ribbon"></canvas><div id="beat"></div></div>
+    <div id="clocknow"><div class="big" id="bigclock">-</div><div class="small" id="clockwhy"></div></div>
+  </footer>
+</div>
+<div id="ghost" hidden></div>
+<script>/*ROWS*/</script>
+<script>/*DATA*/</script>
+<script>/*JS*/</script>
+</body>
+</html>

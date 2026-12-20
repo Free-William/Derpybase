@@ -197,6 +197,22 @@ def m8_piles(have_duckdb):
             continue
         ok(r["wrong"] == 0, "piles: %s on %s agrees on %d/%d piles, %d held" % (r["program"], r["target"], r["agree"], r["piles"], r["held"]))
     T = workbench.language()
+    # Known keys stay sorted. Equal holds coalesce and distinct reasons keep first-seen order,
+    # even across the boundary between two 64-bit masks.
+    from datetime import date
+    first = lower.dl.Held("review receipt", "cannot judge")
+    second = lower.dl.Held("check ledger", "cannot judge")
+    missing = lower.dl.Held("no day to take the month of", "missing")
+    mixed = [{"paid": date(2024, 3, 1)}] * 63 + [{"paid": d} for d in
+             (first, None, second, first, date(2024, 2, 29), None)]
+    batches = [[], mixed, [{"paid": None}], [second], []]
+    expected = [[], [("2024-02", 1), ("2024-03", 63), (first, 2), (missing, 2), (second, 1)],
+                [(missing, 1)], [(second, 1)], []]
+    for target in (["c", "rust", "duckdb"] if have_duckdb else ["c", "rust"]):
+        program = piles.Pile(T, "count by month", workbench.SCOPE)
+        got = piles.duck(program, batches) if target == "duckdb" else piles.native(program, batches, target)
+        ok([list(g.items()) if isinstance(g, dict) else g for g in got] == expected,
+           "piles: %s counts missing and held month keys in stable order" % target)
     bills = workbench.bills(200, seed=9)
     pl = [bills[i:i + 10] for i in range(0, 200, 10)]
     want = [piles.interpreter(T, "count on time", workbench.SCOPE, p) for p in pl]

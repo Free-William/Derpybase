@@ -129,6 +129,29 @@ function findChrome(){
     ok(rerunSaved.lastRow.chosen_rule_id === 'exact_consecutive_days' && rerunSaved.lastRow.supersedes === 'dec-001', 'rerun decision saved superseding dec-001 with exact_consecutive_days', rerunSaved.lastRow);
     ok(/Rerun receipt: dec-001/.test(rerunSaved.diffText), 'before/after rerun diff card shown', rerunSaved.diffText);
 
+    // Same answers as exact_visits, with an explicit rejection.
+    await page.click('#ask-tab-list button:first-child');
+    await page.click('.vbtn[data-entity="Bo"][data-choice="include"]');
+    await page.click('.vbtn[data-entity="Cy"][data-choice="exclude"]');
+    await page.click('#btn-none-fit');
+    await page.click('#btn-save-decision');
+    await page.click('#decisions-tbody tr:last-child button');
+    const banner = await page.textContent('#rerun-banner');
+    ok(banner.includes('Contact list pending') && banner.includes('Exactly two visits'), 'rejected match shown only for review', banner);
+    await page.click('#btn-save-decision');
+    const held = await page.evaluate(() => ({
+      row: window.DEF_ASKS.state.decisions.at(-1), csv: window.DEF_ASKS.csv().trim().split('\n').at(-1)
+    }));
+    ok(held.row.status === 'none_fit' && held.row.supersedes === 'dec-007' &&
+      !held.row.chosen_rule_id && !held.row.contact_list && !held.row.contact_count &&
+      held.csv.includes('none_fit') && !held.csv.includes('exact_visits'), 'CSV preserves rejection and lineage', held);
+    await page.click('#decisions-tbody tr:last-child button');
+    await page.getByRole('button', {name: 'Reconsider interpretations'}).click();
+    await page.click('#btn-save-decision');
+    const restored = await page.evaluate(() => window.DEF_ASKS.state.decisions.at(-1));
+    ok(restored.chosen_rule_id === 'exact_visits' && restored.supersedes === 'dec-008' &&
+      restored.contact_list === 'Ada|Bo|Fay', 'explicit reconsideration can settle a saved hold', restored);
+
     // 6. Unconventional fork live check: Try F02 (Bo=Unsure, Cy=Exclude) -> adaptive pivot to Dee
     await page.click('#btn-try-pivot');
     const pivot = await page.evaluate(() => ({

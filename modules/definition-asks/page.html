@@ -614,7 +614,6 @@ body.feel-calm *{transition:none!important;animation:none!important}
         onfocus: () => { state.preview = {entityId: eid, choice}; renderPreviewOnly(); },
         onblur: () => { state.preview = null; renderPreviewOnly(); },
         onclick: () => {
-          state.noneFit = false;
           state.holdoutVerdict = '';
           if (state.answers[eid] === choice){
             delete state.answers[eid];
@@ -707,6 +706,7 @@ body.feel-calm *{transition:none!important;animation:none!important}
     const strip = byId('stat-strip');
     clear(strip);
     const statusLabel = res.status === 'settled' ? 'Settled (1 rule)'
+      : state.noneFit ? 'Pending reconsideration'
       : res.status === 'none_fit' ? 'Open — new rule needed'
       : Object.keys(state.answers).length === 0 ? 'Neutral (unanswered)'
       : `Open (${res.compatible_rules.length} rules left)`;
@@ -746,13 +746,18 @@ body.feel-calm *{transition:none!important;animation:none!important}
     }
 
     // Rerun banner when replaying a saved decision
+    byId('btn-none-fit').textContent = state.noneFit ? 'Reconsider interpretations' : 'None of these fit';
     const rrBanner = byId('rerun-banner');
     clear(rrBanner);
     if (state.replayingFrom){
       const p = state.replayingFrom;
       const box = h('div', {class: 'callout rerun', style: 'margin:0 0 16px'});
       box.appendChild(h('h3', {text: `Rerunning saved decision ${p.decision_id} (${p.chosen_rule_id || p.status} from Rev ${p.revision}) at Rev ${state.rev}`}));
-      if (res.status === 'open'){
+      if (state.noneFit){
+        const candidates = resolveJS(analysis, state.answers, false).compatible_rules;
+        const labels = analysis.rules.filter(r => candidates.includes(r.rule_id)).map(r => r.label);
+        box.appendChild(h('p', {text: 'Contact list pending. Use “Reconsider interpretations” to review matches. Matching answers alone: ' + (labels.join(', ') || 'none') + '.'}));
+      } else if (res.status === 'open'){
         box.appendChild(h('p', {text: `Prior answers (${Object.entries(p.priorAnswers).map(([k, v]) => `${k}=${v}`).join(', ')}) were preserved. The newly arrived interpretation collided with ${p.chosen_rule_id}, reopening ${res.compatible_rules.length} rules. Answer only the new witness (${res.next_separating_cases.join(', ')}) below and click Save decision row.`}));
       } else if (res.status === 'settled'){
         box.appendChild(h('p', {text: `Rerun settled on "${chosenObj.label}" (${res.contact_list.join(', ')}, count ${res.contact_count}). Click Save decision row to record the superseding Rev ${state.rev} row.`}));
@@ -879,7 +884,7 @@ body.feel-calm *{transition:none!important;animation:none!important}
     if (res.status === 'none_fit'){
       nfSlot.appendChild(h('div', {class: 'callout nonefit'},
         h('h3', {text: 'None of the listed interpretations fit'}),
-        h('p', {text: 'You can save this as a "none_fit" decision row or open "+ Add a new interpretation row" below to test a new rule right away.'}),
+        h('p', {text: state.noneFit ? 'The contact list stays pending until you choose Reconsider interpretations.' : 'Change an answer, add an interpretation or save this unmatched set of answers.'}),
       ));
     }
 
@@ -904,7 +909,7 @@ body.feel-calm *{transition:none!important;animation:none!important}
       revision: String(state.rev),
       supersedes: prior ? prior.decision_id : '',
       answers_json: JSON.stringify(state.answers),
-      status: res.status,
+      status: res.status === 'none_fit' && !state.noneFit ? 'no_match' : res.status,
       chosen_rule_id: res.chosen_rule_id,
       compatible_rules: res.compatible_rules.join('|'),
       contact_list: res.contact_list.join('|'),
@@ -944,10 +949,10 @@ body.feel-calm *{transition:none!important;animation:none!important}
     state.rev = Number(askMeta.latest_rev);
     const priorAnswers = JSON.parse(dec.answers_json || '{}');
     state.answers = Object.assign({}, priorAnswers);
-    state.noneFit = false;
+    state.noneFit = dec.status === 'none_fit';
     state.holdoutVerdict = '';
     const analysis = currentAnalysis();
-    const res = resolveJS(analysis, state.answers, false);
+    const res = resolveJS(analysis, state.answers, state.noneFit);
     state.replayingFrom = {
       decision_id: dec.decision_id,
       revision: dec.revision,
@@ -958,7 +963,8 @@ body.feel-calm *{transition:none!important;animation:none!important}
       witness: res.next_separating_cases[0] || '',
     };
     playCue('morph');
-    toast(res.status === 'open'
+    toast(res.status === 'none_fit' ? 'Contact list pending review'
+      : res.status === 'open'
       ? `Reopened ${dec.decision_id}: answer ${res.next_separating_cases.join(', ')}`
       : `${dec.decision_id} stayed settled at Rev ${state.rev}`);
     render();
@@ -995,7 +1001,7 @@ body.feel-calm *{transition:none!important;animation:none!important}
       const ansObj = JSON.parse(d.answers_json || '{}');
       const ansText = Object.entries(ansObj).map(([k, v]) => `${k}=${v}`).join(', ') || '—';
       const askMeta = DATA.asks[d.ask_id].meta;
-      const canRerun = Number(d.revision) < Number(askMeta.latest_rev);
+      const canRerun = d.status === 'none_fit' || Number(d.revision) < Number(askMeta.latest_rev);
       const tr = h('tr', {},
         h('td', {}, h('code', {text: d.decision_id})),
         h('td', {text: `${d.ask_id} · Rev ${d.revision}`}),
@@ -1075,6 +1081,7 @@ body.feel-calm *{transition:none!important;animation:none!important}
       toast('Rev 2 interpretation arrived — replaying answers.');
     } else {
       state.rev = Number(askMeta.base_rev);
+      state.noneFit = false;
       state.answers = {};
       state.replayingFrom = null;
       playCue('close');
@@ -1126,7 +1133,6 @@ body.feel-calm *{transition:none!important;animation:none!important}
       plain_english: `Count distinct ${grain}${wknd ? ' (weekdays only)' : ''}; include with ${comparison.replace('_', ' ')} ${threshold}${consec ? ' consecutive' : ''}.`,
     };
     (state.customRules[state.askId] = state.customRules[state.askId] || []).push(newRule);
-    state.noneFit = false;
     playCue('morph');
     toast(`Added "${label}" and reran active answers.`);
     render();

@@ -5,6 +5,8 @@ import copy
 import json
 import os
 import sys
+import shutil
+import subprocess
 import tempfile
 import unittest
 
@@ -169,6 +171,37 @@ class TestDefinitionAsks(unittest.TestCase):
         self.assertEqual(rr_v["rerun_state"], "still_settled_membership_changed")
         self.assertEqual(rr_v["replay_before_new_answer"]["chosen_rule_id"], "exact_visits")
         self.assertEqual(rr_v["diff"]["added"], ["Fay"])
+
+    def test_rejection_survives_cli_preview_write_and_reload(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rows = shutil.copytree(asks.ROWS_DIR, os.path.join(tmp, "rows"))
+
+            def cli(*args):
+                return json.loads(subprocess.check_output(
+                    [sys.executable, asks.__file__, "--rows", rows, *args], text=True))
+
+            rejected = cli("decide", "--by", "tester", "--answer", "Bo=include",
+                           "--answer", "Cy=exclude", "--none-fit", "--write")
+            replay = ("rerun", "--decision", rejected["decision_id"], "--rev", "2")
+            preview = cli(*replay)
+            self.assertEqual(preview["candidates_for_review"], ["exact_visits"])
+            self.assertEqual(preview["replay_before_new_answer"]["status"], "none_fit")
+            saved = cli(*replay, "--answer", "Fay=include", "--write")["saved_decision"]
+            self.assertEqual(saved["status"], "none_fit")
+            self.assertEqual(saved["supersedes"], rejected["decision_id"])
+            for field in ("chosen_rule_id", "contact_list", "contact_count"):
+                self.assertEqual(saved[field], "")
+            self.assertEqual(asks.load_store(rows)["decisions"][-1], saved)
+            restored = cli("rerun", "--decision", saved["decision_id"], "--rev", "2",
+                           "--reconsider", "--write")["saved_decision"]
+            self.assertEqual(restored["chosen_rule_id"], "exact_visits")
+            self.assertEqual(restored["contact_list"], "Ada|Bo|Fay")
+
+    def test_automatic_mismatch_is_distinct_from_rejection(self):
+        row = asks.build_decision_row(self.store, "came-twice-may", 1, "tester",
+                                      {"Ada": "exclude"})
+        self.assertEqual(row["status"], "no_match")
+        self.assertFalse(asks.rerun_decision(self.store, row, 2)["requires_reconsideration"])
 
     def test_synthetic_witness_when_no_real_row_separates_new_rule(self):
         # Drop Fay from entities/events and add exact_consecutive_days at rev 1 -> distinguish_pair synthesizes May 1 & May 3

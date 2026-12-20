@@ -4,6 +4,12 @@ Bounty **B20** (Top 15 #3, grounded in `Derpy_Ideas.xlsx` *Who counts*, `EX-132`
 
 > **"Who came twice in May?"** can produce equal totals (`2 == 2`) and different contact lists (`Ada, Bo` vs `Ada, Dee`). Instead of asking a busy domain reviewer to read SQL, let the definition present the smallest conflicting rows with **no preferred answer**, save their pick as an append-only row, and rerun the question automatically when a new interpretation arrives.
 
+## Replaying a rejection
+
+“None of these fit” saves a `none_fit` row. A rerun shows candidates that match the answers but leaves the rule, contacts and count blank until the reviewer chooses **Reconsider interpretations** or passes `--reconsider` to `rerun`. Save the result to append a linked row. A reviewer can reopen a saved rejection even at the latest revision.
+
+Older `none_fit` rows carry no reason, so they receive the same review. New rows use `no_match` when the answers alone eliminate every rule. Those rows can match a new interpretation automatically.
+
 ## What lives in rows (`rows/*.csv`)
 
 | File | What it holds |

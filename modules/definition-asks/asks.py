@@ -45,7 +45,7 @@ import pagekit  # noqa: E402
 VALID_GRAINS = ("visits", "days")
 VALID_COMPARISONS = ("exactly", "at_least")
 VALID_ANSWERS = ("include", "exclude", "unsure")
-VALID_DECISION_STATUS = ("settled", "open", "reopened", "none_fit")
+VALID_DECISION_STATUS = ("settled", "open", "reopened", "none_fit", "no_match")
 
 DECISION_FIELDS = (
     "decision_id", "at", "by", "ask_id", "revision", "supersedes",
@@ -636,7 +636,7 @@ def build_decision_row(store, ask_id, revision, by, answers, holdout_case="", ho
         "revision": str(int(revision)),
         "supersedes": supersedes,
         "answers_json": wire(answers),
-        "status": res["status"],
+        "status": "no_match" if res["status"] == "none_fit" and not none_fit else res["status"],
         "chosen_rule_id": res["chosen_rule_id"],
         "compatible_rules": "|".join(res["compatible_rules"]),
         "contact_list": "|".join(res["contact_list"]),
@@ -649,7 +649,7 @@ def build_decision_row(store, ask_id, revision, by, answers, holdout_case="", ho
     }
 
 
-def rerun_decision(store, prior_decision, target_rev, extra_rules=None, new_answers=None):
+def rerun_decision(store, prior_decision, target_rev, extra_rules=None, new_answers=None, reconsider=False):
     """Replay a saved decision row when a new interpretation arrives; reopen only on collision."""
     ask_id = prior_decision["ask_id"]
     prior_answers = json.loads(prior_decision.get("answers_json") or "{}")
@@ -657,10 +657,16 @@ def rerun_decision(store, prior_decision, target_rev, extra_rules=None, new_answ
     prior_rule = prior_decision.get("chosen_rule_id", "")
 
     analysis_new = analyze_revision(store, ask_id, target_rev, extra_rules=extra_rules)
-    replay_before = resolve_answers(analysis_new, prior_answers)
+    # Legacy none_fit rows cannot distinguish rejection from an empty candidate set.
+    held = prior_decision["status"] == "none_fit" and not reconsider
+    replay_before = resolve_answers(analysis_new, prior_answers, none_fit=held)
 
     # Determine whether the saved decision collided with the newly arrived interpretation(s).
-    if replay_before["status"] == "open":
+    if held:
+        rerun_state = "awaiting_reconsideration"
+        witness = ""
+        synthetic_witness = None
+    elif replay_before["status"] == "open":
         rerun_state = "reopened_by_new_interpretation"
         witness = replay_before["next_separating_cases"][0] if replay_before["next_separating_cases"] else ""
         # If no existing row separates the remaining rules, synthesize a witness automatically.
@@ -686,7 +692,7 @@ def rerun_decision(store, prior_decision, target_rev, extra_rules=None, new_answ
     merged_answers = dict(prior_answers)
     if new_answers:
         merged_answers.update(new_answers)
-    replay_after = resolve_answers(analysis_new, merged_answers)
+    replay_after = resolve_answers(analysis_new, merged_answers, none_fit=held)
 
     after_contacts = replay_after["contact_list"]
     added = sorted(set(after_contacts) - set(prior_contacts)) if after_contacts else []
@@ -706,6 +712,8 @@ def rerun_decision(store, prior_decision, target_rev, extra_rules=None, new_answ
         "prior_contacts": prior_contacts,
         "prior_answers": prior_answers,
         "rerun_state": rerun_state,
+        "requires_reconsideration": held,
+        "candidates_for_review": resolve_answers(analysis_new, merged_answers)["compatible_rules"] if held else [],
         "reopen_witness": witness,
         "synthetic_witness": synthetic_witness,
         "replay_before_new_answer": replay_before,
@@ -940,6 +948,7 @@ def main(argv=None):
     p_rer.add_argument("--note", default="")
     p_rer.add_argument("--at", default="")
     p_rer.add_argument("--id", default="")
+    p_rer.add_argument("--reconsider", action="store_true", help="Explicitly reconsider a saved none_fit decision")
     p_rer.add_argument("--write", action="store_true")
 
     sub.add_parser("check", help="Validate rows, Python==SQLite 126-history agreement, and all hold controls")
@@ -990,11 +999,12 @@ def main(argv=None):
         if prior is None:
             raise HoldError("missing_decision", f"decision {args.decision!r} not found")
         new_ans = parse_kv_answers(args.answer)
-        rr = rerun_decision(store, prior, args.rev, new_answers=new_ans)
+        rr = rerun_decision(store, prior, args.rev, new_answers=new_ans, reconsider=args.reconsider)
         if args.write:
             by = args.by or prior["by"]
             row = build_decision_row(
                 store, prior["ask_id"], args.rev, by, rr["merged_answers"],
+                none_fit=rr["requires_reconsideration"],
                 supersedes=prior["decision_id"], reopen_witness=rr["reopen_witness"],
                 note=args.note or f"Rerun of {prior['decision_id']} at rev {args.rev} ({rr['rerun_state']})",
                 at=args.at or None, decision_id=args.id or None,

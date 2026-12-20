@@ -1,0 +1,10 @@
+program,scope,step,name,word,args
+seats free,business/ticketing,1,still booked,minus,booked|cancelled
+seats free,business/ticketing,2,answer,minus,size|still booked
+waiting rank,business/ticketing,1,answer,field,"it|""rank"""
+waiting line,business/ticketing,1,answer,in order of,list|waiting rank
+offer seats,business/ticketing,1,rank,waiting rank,it
+offer seats,business/ticketing,2,people,field,"it|""size"""
+offer seats,business/ticketing,3,fits,at least,free|people
+offer seats,business/ticketing,4,taken,either,fits|people|0
+offer seats,business/ticketing,5,left,minus,free|taken

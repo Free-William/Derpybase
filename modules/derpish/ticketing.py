@@ -1,0 +1,41 @@
+"""Carry the seat balance between Derpish offers. No bookings are changed.
+
+Inputs are counts with 0 <= cancelled <= booked <= capacity and a list of
+groups with distinct integer ranks and positive integer sizes.
+"""
+import compile as compiler
+import derpish
+
+SCOPE = "business/ticketing"
+
+
+def make_queue(compiled=False):
+    language = derpish.Language(packs=["ticketing"])
+
+    def program(name):
+        if compiled:
+            return compiler.load_python(language, name, SCOPE)
+        fields = language.program(name, SCOPE)["takes"].split("|")
+        return lambda *args: derpish.run(language, name, SCOPE, dict(zip(fields, args)))
+
+    available = program("seats free")
+    ordered = program("waiting line")
+    offer = program("offer seats")
+
+    def accepted(capacity, booked, cancelled, groups):
+        if not all(type(x) is int for x in (capacity, booked, cancelled)) or not 0 <= cancelled <= booked <= capacity:
+            raise ValueError("Expected counts with 0 <= cancelled <= booked <= capacity")
+        if any(type(g["rank"]) is not int or type(g["size"]) is not int or g["size"] <= 0 for g in groups):
+            raise ValueError("Expected integer ranks and positive integer sizes")
+        if len({g["rank"] for g in groups}) != len(groups):
+            raise ValueError("Waiting ranks must be distinct")
+        free = available(capacity, booked, cancelled)
+        ranks = []
+        for group in ordered(groups):
+            result = offer(free, group)
+            free = result["left"]
+            if result["fits"]:
+                ranks.append(result["rank"])
+        return ranks
+
+    return accepted

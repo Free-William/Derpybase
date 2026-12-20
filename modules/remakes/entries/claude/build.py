@@ -128,9 +128,19 @@ def v06():
             'foot': SYN + ' Data: semantic-layer/ux/suite/data/cv-pop-health.csv with the layer rows beside it (fields, measures, notes). Remake by Claude.'}, fields
 
 
+def pb():
+    data, fields, meas, cols = cv_layer()
+    counts = {m['id'] for m in meas if m['kind'].startswith('count')}
+    fields = [f for f in fields if f['role'] != 'measure' or f['id'] in counts]
+    return {'rows': data, 'measures': meas, 'colLabels': cols,
+            'sub': 'Personal best: how many members with diabetes get the care they need, stage by stage and county by county. Build the cascade from count chips; click a group to pour only its members.',
+            'foot': SYN + ' Stages are the layer\'s count rows; where a later stage counts events (tests, visits) it is capped at the stage before, per group, and the page says how often that bit. Personal best by Claude for the blind remakes round.'}, fields
+
+
 PIECES = {'v01': ('v01-patient-journeys', 'Patient journeys · remade', v01),
           'v03': ('v03-world-bubbles', 'Health and wealth of nations · remade', v03),
-          'v06': ('v06-population-health', 'Cedar Valley population health · remade', v06)}
+          'v06': ('v06-population-health', 'Cedar Valley population health · remade', v06),
+          'pb': ('pb-care-cascade', 'The diabetes care cascade · personal best', pb)}
 
 
 def page(piece, title, data, fields):

@@ -40,3 +40,10 @@ show meaning on hover), Fitts (big drop targets), Hick (radial pocket shows 6 at
 fate (dots moving together read as a group). Bends: Look B hides the field list until asked (bends visibility for
 space; the pocket's hint chip stays visible).
 Synthetic data (V01, V06, personal best) says so on the page and links docs/33-how-we-make-synthetic-data.md.
+
+## Changed after seal (built 2026-12-20)
+- The rows decided the third common pick: V06 outscored V02 on my own ballot, so V02 became my wildcard and is not built yet.
+- V03 colour: four regions as blue, orange, aqua and a neutral grey, because no four hues of our palette pass the all-pairs colour-blind check for a scatter (validator run); legend, hover and labels carry the region too.
+- Personal best stage counts: this pop-health cut stores HbA1c *tests* and primary care *visits*, not tested members, so those stages are capped at the stage before, per group, and the page says how many rows were capped (held for exact tested-member counts from fact_member_year).
+- V06 and the personal best read the layer straight from semantic-layer/ux/suite/rows (fields, measures, notes): chips show the layer's expression and notes.
+- Not done yet: recorded clips (GIF/MP4), and the V02 wildcard.

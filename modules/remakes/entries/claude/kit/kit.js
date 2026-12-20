@@ -157,7 +157,7 @@ VK.init = function(cfg){
     cfg.shelves.forEach(s => pills.append(shelfEl(s)));
     pills.append($('button', {class: 'vk-btn', title: 'Open the field pocket (+ or right-click the viz)', onclick: e => { const r = e.target.getBoundingClientRect(); pocket(r.left + 20, r.bottom + 90, null); }}, '+ fields'));
     const ob = $('button', {class: 'vk-btn', title: 'Options', onclick: e => { const r = e.target.getBoundingClientRect();
-      pk.innerHTML = ''; pk.style.left = Math.min(innerWidth - 200, r.left) + 'px'; pk.style.top = (r.bottom + 120) + 'px';
+      pk.innerHTML = ''; const RR = Math.max(80, 20 * cfg.options.length); pk.style.left = Math.max(RR + 90, Math.min(innerWidth - RR - 90, r.left)) + 'px'; pk.style.top = Math.max(RR + 20, Math.min(innerHeight - RR - 20, r.bottom + RR)) + 'px';
       pk.append($('button', {class: 'hub', onclick: closePocket}, '×'));
       cfg.options.forEach((o, i, a) => { const ang = -Math.PI / 2 + i * 2 * Math.PI / a.length, R = Math.max(80, 20 * a.length);
         const b = $('button', {role: 'menuitemcheckbox', 'aria-checked': String(kit.opts[o.id]), title: o.what, onclick: () => { setOpt(o.id, !kit.opts[o.id]); b.setAttribute('aria-checked', String(kit.opts[o.id])); b.textContent = (kit.opts[o.id] ? '● ' : '○ ') + o.label; }}, (kit.opts[o.id] ? '● ' : '○ ') + o.label);

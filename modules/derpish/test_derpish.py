@@ -1276,6 +1276,13 @@ def t40_derpish_as_bits():
                                  ("is risky", "games/river bank", bits.places(400))]:
         r = bits.check_planes(P, program, scope, "place" if program == "is risky" else "roll", rows)
         ok(r["agree"] == r["rows"], "%s on bit-planes agrees with the interpreter on %d/%d rows, %d held" % (program, r["agree"], r["rows"], r["held"]))
+    pantry = [{"hours": h, "boxes": b} for h in (None, 0, 2, -3, 2**64) for b in (None, 1, 30, 2**70)]
+    r = bits.check_planes(P, "families served", "business/food pantry", "state", pantry)
+    ok(r["agree"] == len(pantry) and r["held"] == 8, "times broadcasts the pantry rate and preserves holds and large products")
+    operands = ([None, -2, 0, 2**63, 7, 0], [7, 3, None, 2, 0, 7])
+    kernels = bits.kernels(bits.Block([{} for _ in operands[0]]))
+    ok(kernels["mul"](*operands) == [None, -6, None, 2**64, 0, 0], "times preserves zero products and missing lanes")
+    ok(kernels["fits_mul"](*operands) == 0b111010, "times marks pairs known when both operands are present, including zero")
     prim = {r["primitive"] for r in csv.DictReader(open(os.path.join(lang.ROWS, "primitives.csv"), encoding="utf-8"))}
     used = {x for r in bits.lowering(P).values() for x in r["lanes"].split("|") if x}
     ok(used <= prim, "every primitive a word lowers to has a kernel row (%s)" % sorted(used - prim))
@@ -1810,6 +1817,21 @@ def t58_b35_holds():
     ok(lang.OPS["field"](None, h, "price") is h, "field passes a held row through with its own reason (B35 parcel)")
 
 
+def t_b35_membership():
+    """C53 distinguishes a held place from a blank place in the Willows pack."""
+    import compile as gen
+    t = lang.Language(packs=["willows"])
+    key = "is risky", "games/river bank"
+    ns = {}
+    exec(gen.to_python(t, *key), ns)
+    for mode, fn, held in (("interpreter", lambda x: lang.run(t, *key, {"place": x}), lang.Held),
+                           ("loaded", gen.load_python(t, *key), lang.Held),
+                           ("standalone", ns["answer"], ns["Held"])):
+        h = held("place disputed", "cannot judge")
+        ok(fn(h) is h and fn(None) is False and fn("the Wild Wood") is True and fn("home") is False,
+           "%s preserves a held place and still decides blank, member and nonmember (B35)" % mode)
+
+
 def t59_python_works_out_both_sides():
     """C55 eager is (Codex on BEAST, 2026-12-20): generated Python works out both sides of is and your way, as the
     interpreter does, so a bad date raises in both instead of hiding behind a hold in one."""
@@ -1843,7 +1865,7 @@ if __name__ == "__main__":
               t53_compiled_lookup,
               t21_sql_nul_text, t21_sql_affinity, t21_sql_text_comparisons, t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t_b35_reporting, t59_python_works_out_both_sides, t40_derpish_as_bits):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t_b35_membership, t59_python_works_out_both_sides, t_b35_reporting, t40_derpish_as_bits):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

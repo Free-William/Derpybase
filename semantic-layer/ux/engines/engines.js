@@ -473,7 +473,7 @@
     '  float impU0=u_impulse.x, impDist=u_impulse.y, impAmp=clamp(u_impulse.z,0.,1.), pressDip=max(.85,u_impulse.w);\n' +
     '  float pulse=1.+sin(t*6.28318*phz+phOff)*pamp;\n' +
     '  float energy=max(max(0.,foc), wake*.65);\n' +
-    '  float scaleEff=mix(1.,swell,clamp(foc,-.25,1.45))*mix(1.,pressDip,press);\n' +
+    '  float scaleEff=clamp(mix(1.,swell,clamp(foc,-.25,1.45))*mix(1.,pressDip,press),.85,1.25);\n' +
     '  vec3 outC=vec3(0.); float outA=0.;\n' +
     '  if(u_kind==0){\n' +
     '    vec2 cen=u_geo.xy+u_geo.zw*.5; vec2 halfS=vec2(u_geo.z*.5*scaleEff, u_geo.w*.5);\n' +   /* a bar's length is its value: swell and dip act across it only */
@@ -1066,7 +1066,7 @@
         gl.viewport(0, 0, M.W, M.H);
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT);
-        if (calm && !anyActive && !st.focused) {
+        if (calm && !anyActive && !st.focused && !st.pressed) {
           st.animating = false;
           st.vel = 0; st.spring = 0; st.ripples.length = 0; st.impulses.length = 0; st.nudges.length = 0;
           st.mstate.forEach(function (m) { m.hover = 0; m.hoverVel = 0; m.press = 0; m.pressVel = 0; m.nudge = 0; m.nudgeVel = 0; m.wake = 0; m.sympathy = 0; m.focus = 0; });
@@ -1128,7 +1128,7 @@
           var hTarget = isH ? 1 : 0, fTarget = isF ? 1 : 0, pTarget = isP ? 1 : 0, sTarget = isSym ? f.series_sympathy : 0;
           if (calm) {
             ms.hover = hTarget; ms.hoverVel = 0;
-            ms.press = 0; ms.pressVel = 0;
+            ms.press = pTarget; ms.pressVel = 0;
             ms.nudge = 0; ms.nudgeVel = 0;
             ms.wake = 0;
             ms.sympathy = sTarget;
@@ -1233,7 +1233,8 @@
         /* Pass 1: Marks (bars, lines/flows, bubbles, areas) with per-mark springs, wake, press detent, cursor sheen, sympathy, impulses */
         for (var i = 0; i < st.items.length; i++) {
           var it = st.items[i], f = fxByMark[it.mark];
-          if (calm && f.calm_mode === 'off') continue;
+          /* Keep a stationary pressed rim even when decorative light is off. */
+          if (calm && f.calm_mode === 'off' && it.el !== st.pressed) continue;
           var ms = st.mstate.get(it.el);
           var foc = ms ? (ms.hover + ms.nudge) : 0;
           var press = ms ? ms.press : 0;
@@ -1281,10 +1282,10 @@
           gl.uniform3f(FX.u.u_col, it.col[0], it.col[1], it.col[2]);
           gl.uniform4f(FX.u.u_fx, f.bloom, f.depth * M.dpr, f.bevel, f.glass_alpha);
           gl.uniform4f(FX.u.u_anim, elapsed, calm ? 0 : f.pulse_hz, calm ? 0 : f.pulse_amp, calm ? 0 : f.trail_speed);
-          gl.uniform4f(FX.u.u_inter, f.trail_len, f.hover_swell, foc, 0);
+          gl.uniform4f(FX.u.u_inter, f.trail_len, calm ? 1 : f.hover_swell, foc, 0);
           gl.uniform4f(FX.u.u_inter2, press, wake, symp, phOff);
           gl.uniform4f(FX.u.u_cursor, curX, curY, curSheen, curU);
-          gl.uniform4f(FX.u.u_impulse, imp ? imp.u0 : 0, imp ? imp.dist : 0, imp ? imp.amp : 0, f.press_dip);
+          gl.uniform4f(FX.u.u_impulse, imp ? imp.u0 : 0, imp ? imp.dist : 0, imp ? imp.amp : 0, calm ? 1 : f.press_dip);
           gl.drawArrays(gl.TRIANGLES, 0, 6);
         }
 
@@ -1337,7 +1338,8 @@
             if (prog >= 1) continue;
             liveR.push(rp);
             if (prog < 0) continue;   /* delayed harmonic echo not started yet */
-            var rcx = mx(rp.cx), rcy = my(rp.cy), r0 = rp.r0 * M.sc, r1 = rp.r1 * M.sc, rpad = r1 + 14 * M.dpr;
+            var rcx = mx(rp.cx), rcy = my(rp.cy), r0 = rp.r0 * M.sc, r1 = Math.min(rp.r1 * M.sc, r0 + 40 * M.dpr); // G09 limits travel in CSS pixels after viewBox scaling
+            var rpad = r1 + 14 * M.dpr;
             gl.blendEquation(gl.FUNC_ADD);
             gl.uniform1i(FX.u.u_kind, 4);
             gl.uniform4f(FX.u.u_box, rcx - rpad, rcy - rpad, rpad * 2, rpad * 2);

@@ -24,6 +24,7 @@ class Guards(unittest.TestCase):
 
     def test_each_guard_fires(self):
         cases = {"G01": dict(pulse_hz=3.5), "G02": dict(pulse_hz=0.2), "G06": dict(rebound_damp=8),
+                 "G01trail": dict(trail_speed=3.5), "G02trail": dict(trail_speed=0.18),
                  "G09a": dict(bloom=0.9), "G09b": dict(hover_swell=1.4), "G09c": dict(press_dip=0.8)}
         for gid, change in cases.items():
             with self.subTest(gid):
@@ -31,6 +32,12 @@ class Guards(unittest.TestCase):
 
     def test_edges_allowed(self):
         self.assertEqual(self.broken(pulse_hz=0, bloom=0.6, hover_swell=1.25, press_dip=0.85), [])
+
+    def test_trail_band_is_inclusive(self):
+        for rate in (0.15, 0.16, 0.18, 0.30):
+            self.assertTrue(any(b.startswith("G02trail ") for b in self.broken(trail_speed=rate)))
+        for rate in (0, 0.12, 0.31):
+            self.assertEqual(self.broken(trail_speed=rate), [])
 
     def test_release_kick_counts(self):
         """A spring that settles a hover in time can still ring after a hard release kick."""

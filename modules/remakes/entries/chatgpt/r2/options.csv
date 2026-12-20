@@ -4,3 +4,6 @@ clock,V01,Live clock,Follow individuals in real time,off,J,Live clock
 paired,best,Paired means,Compare within each category,on,D,Choose group and measure
 tray,V01,Paper tray,Horizontal field inventory,off,S,Paper tray
 tray2,best,Paper tray,Horizontal field inventory,off,D,Paper tray
+meat,V01,Meat,Marbled bands with cut highlights,off,F,Material selector
+pasta,V01,Pasta,Parallel strands with pasta bows,off,M,Material selector
+fold,V01,Origami,Folded facets with kite tracers,off,H,Material selector

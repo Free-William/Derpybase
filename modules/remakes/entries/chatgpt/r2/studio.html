@@ -9,8 +9,17 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:20px;margin:20px
 #fields{display:grid;gap:8px;max-height:65vh;overflow:auto;padding:4px}#fields button{width:100%;padding:11px;cursor:grab}#fields small{margin-top:5px}input{width:100%;background:var(--deep);margin:5px 0 10px;cursor:text}#read{padding:10px 0;color:var(--gold);min-height:42px}#pan{overflow:auto}#plot{min-width:660px;position:relative}svg{display:block;width:100%}canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}svg text{font:14px system-ui;fill:var(--ink)}.mark{cursor:pointer;transition:opacity .2s}.dim{opacity:.13}.mark:focus{outline:none}.mark:focus-visible path,.mark:hover path{stroke:var(--ink);stroke-width:2px}summary{cursor:pointer;color:var(--hi);padding:10px 0}table{width:100%;border-collapse:collapse}td,th{padding:6px;text-align:left;border-bottom:1px solid var(--edge)}footer{margin:14px 2vw;color:var(--soft);font-size:12px}iframe{width:100%;height:88vh;border:0;background:white}
 .paper main{display:flex;flex-direction:column}.paper aside{width:100%;order:-1;padding:10px}.paper #fields{display:flex;max-height:180px}.paper #fields button{min-width:255px}.paper aside input{width:240px;margin:0}.paper aside h2,.paper aside p{display:inline;margin-right:15px}.paper section{width:100%;max-width:1200px;margin:auto}.paper #plot{max-width:950px;margin:auto}
 [hidden],.feel-sr{display:none!important}@media(max-width:950px){main{display:flex;flex-direction:column}aside{width:100%}#fields{display:flex;max-height:210px}#fields button{min-width:245px}header strong{width:100%}#slots button{padding:7px}article{padding:10px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#material{font:inherit;color:var(--ink);background:var(--deep);padding:9px;border:1px solid var(--hi);border-radius:6px}
+body[data-skin] article{box-shadow:0 9px 22px #180f1726}
+body[data-skin="1"] button{border-radius:24px 12px}
+body[data-skin="2"] header{border-bottom:6px double var(--gold)}
+body[data-skin="2"] #cards button{border-radius:32px;border:3px double var(--edge)}
+body[data-skin="3"] button{border-radius:0;box-shadow:3px 4px 0 #19385422;background-image:linear-gradient(135deg,transparent 10px,#5695a81c 10px,transparent 50%)}
+body[data-skin="3"] header{background:linear-gradient(150deg,#b3d1dd 14%,var(--panel) 14% 77%,var(--deep) 77%)}
+@media(forced-colors:active){.grain,canvas{display:none}}
 </style>
-<header><strong><b>◈</b> COPPERBEECH</strong><nav id="feelctl"><button id="clock">Live clock</button><button id="look">Paper tray</button><button id="sound"></button><button id="motion"></button><button id="reset">Reset</button></nav></header>
+<header><strong><b>◈</b> COPPERBEECH</strong><nav id="feelctl"><button id="clock">Live clock</button><label id="finish">Material <select id="material"></select></label><button id="look">Paper tray</button><button id="sound"></button><button id="motion"></button><button id="reset">Reset</button></nav></header>
 <main><section><em id="chapter"></em><h1></h1><p id="intro"></p>
 <div class=row id="cards"></div>
 <article><div id="slots"></div><div id="read" role=status></div><div id="pan"><div id="plot"><svg></svg><canvas aria-hidden=true></canvas></div></div>
@@ -67,6 +76,27 @@ function shelves(){
  library()
 }
 search.oninput=library
+const material=id('material')
+for(const row of MATERIALS)material.add(new Option(row.name,row.id))
+id('finish').hidden=BEST
+material.onchange=()=>{
+ const row=MATERIALS[material.selectedIndex]
+ for(const [key,value] of Object.entries(row)){
+  if(key!=='name'&&key!=='id')document.body.style.setProperty('--'+key,value)
+ }
+ if(material.selectedIndex)document.body.dataset.skin=row.id
+ else delete document.body.dataset.skin
+ const saved=pin
+ render()
+ if(saved!==null){pin=saved;restoreTrace(pin)}
+ FEEL.play('morph')
+}
+let restoreTrace
+const grains=['',
+ '<path d="M-2 6 Q8 -1 15 6 T32 6 T50 6 M10 4 Q20 20 33 14 T52 17 M26 15 L21 24" fill="none" stroke="#ffdfca" stroke-width="2"/>',
+ '<path d="M0 1H48 M0 7H48 M0 13H48 M0 19H48" stroke="#fff0aa" stroke-width="2.8"/>',
+ '<path d="M0 0L35 0L12 24Z" fill="white"/><path d="M35 0L48 24H12Z" fill="#142241"/>']
+const paints=[null,['#c23147','#fa805f','#8c1938','#ef4767'],['#d88607','#ac5011','#af8818','#b6320f'],['#258899','#cb5144','#475faa','#98701f']]
 const colors=['#43cbb6','#f9b366','#819fff','#df86b6','#95c86b','#b79aef','#e87a62','#52b1d6','#bec5ce']
 function label(x,y,v,anchor='start'){
  const lines=[''];for(const word of String(v).split(' ')){
@@ -86,18 +116,19 @@ function ribbons(data,a,b){
   let y=gap/2,side=new Map();ends.push(side)
   for(const v of groups){
    const n=data.filter(r=>r[k]===v).length,dy=n*scale,x=right?674:186
-   side.set(v,y);out+='<rect x="'+x+'" y="'+y+'" width="10" height="'+Math.max(1,dy)+'" rx="2" fill="'+(right?'var(--soft)':colors[A.indexOf(v)])+'"/>'
+   side.set(v,y);out+='<rect x="'+x+'" y="'+y+'" width="10" height="'+Math.max(1,dy)+'" rx="2" fill="'+(right?'var(--soft)':(material.selectedIndex?paints[material.selectedIndex][A.indexOf(v)%4]:colors[A.indexOf(v)]))+'"/>'
    out+=label(right?698:0,y+dy/2-13,v)+label(right?698:0,y+dy/2+21,fmt(n)+'  ·  '+fmt(n*100/data.length)+'%');y+=dy+gap
   }
  }
- let paths=''
+ const skin=material.selectedIndex
+ let paths=skin?'<defs><pattern id="texture" patternUnits="userSpaceOnUse" width="48" height="24">'+grains[skin]+'</pattern></defs>':''
  for(const u of A)for(const v of B){
   const n=data.filter(r=>r[a]===u&&r[b]===v).length;if(!n)continue
-  const y=ends[0].get(u),z=ends[1].get(v),w=n*scale,c=colors[A.indexOf(u)]
+  const y=ends[0].get(u),z=ends[1].get(v),w=n*scale,c=skin?paints[skin][A.indexOf(u)%4]:colors[A.indexOf(u)]
   ends[0].set(u,y+w);ends[1].set(v,z+w)
   const desc=u+' → '+v+' · '+n+' patients · '+fmt(n*100/data.filter(r=>r[a]===u).length)+'% of '+u
   const d='M196 '+y+' C435 '+y+' 435 '+z+' 674 '+z+' v'+w+' C435 '+(z+w)+' 435 '+(y+w)+' 196 '+(y+w)+' Z'
-  paths+=mark(desc,'<path fill="'+c+'" fill-opacity=".65" d="'+d+'"/>',[196,y+w/2,674,z+w/2])
+  paths+=mark(desc,'<path fill="'+c+'" fill-opacity=".65" d="'+d+'"/>'+(skin?'<path class="grain" pointer-events="none" opacity=".45" fill="url(#texture)" d="'+d+'"/>':''),[196,y+w/2,674,z+w/2])
   table.push([u,v,n])
  }
  return [h,paths+out,[[field(a).label,field(b).label,'Patients'],...table]]
@@ -138,11 +169,25 @@ function renderer(){
  }`)
  add(gl.FRAGMENT_SHADER,`
  precision highp float;
+ uniform int finish;
  out vec4 color;
  void main(){
   float d=length(gl_PointCoord-.5);
   float a=.46*exp(-22.*d*d)+.54*exp(-420.*d*d);
-  color=vec4(vec3(.8,1.,1.)*a,a);
+  vec2 q=gl_PointCoord-.5;
+  vec3 ink=vec3(.8,1.,1.);
+  if(finish==1){
+   float edge=length(q*vec2(1.2,2.1))+.035*sin(18.*q.x);
+   a=1.-smoothstep(.37,.41,edge);
+   ink=mix(vec3(.67,.04,.16),vec3(1.,.88,.74),smoothstep(.23,.29,edge));
+  }else if(finish==2){
+   a=1.-smoothstep(0.,.035,max(abs(q.x)-.34,abs(q.y)-.06-.55*abs(q.x)));
+   ink=mix(vec3(.35,.14,.01),vec3(1.,.89,.34),smoothstep(.01,.12,abs(q.x)));
+  }else if(finish==3){
+   a=1.-smoothstep(.34,.4,abs(q.y)*1.6+abs(q.x+.05)*.85);
+   ink=q.y>.3*q.x?vec3(.07,.18,.34):vec3(.94,1.,1.);
+  }
+  color=vec4(ink*a,a);
  }`)
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
  gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0)
@@ -152,6 +197,7 @@ function renderer(){
   const s=Math.min(2,devicePixelRatio)
   cv.width=Math.round(880*s);cv.height=Math.round(h*s);gl.viewport(0,0,cv.width,cv.height)
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(Array(6).fill(m.coords).flat()),gl.DYNAMIC_DRAW)
+  gl.uniform1i(gl.getUniformLocation(program,'finish'),material.selectedIndex)
   gl.uniform1f(u[1],h);gl.uniform1f(u[2],s)
   function draw(t){
    gl.clear(gl.COLOR_BUFFER_BIT)
@@ -192,6 +238,7 @@ function render(){
   }
   cell.append(button)
  })
+ restoreTrace=select
  select(null)
  nodes.forEach((g,i)=>{
   g.onmouseenter=()=>{if(pin===null)select(i)};g.onfocus=()=>select(i);g.onmouseleave=g.onblur=()=>select(pin)
@@ -244,6 +291,7 @@ frame.onload=()=>{
 function clock(){
  frame.hidden=!frame.hidden;el('main').hidden=!frame.hidden
  id('clock').textContent=frame.hidden?'Live clock':'← Route ledger'
+ id('finish').hidden=!frame.hidden
  id('look').hidden=!frame.hidden
  if(!frame.hidden){cancelAnimationFrame(raf);cv.hidden=true;if(!frame.srcdoc)frame.srcdoc=/*LIVE*/}
  else frame.contentWindow?.FLOW?.pause()

@@ -18,6 +18,21 @@ async function check(){
   await p.waitForTimeout(160)
   assert.equal(await p.evaluate(()=>pin),0)
   assert.equal(await p.evaluate(()=>!light||cv.getContext('webgl2').getError()===0),true)
+  if(piece==='V01'){
+   const snapshot=()=>p.evaluate(()=>[pin,id('read').textContent,el('table').innerText,
+    ...Array.from(svg.querySelectorAll('.mark path:first-child'),n=>n.getAttribute('d'))])
+   const before=await snapshot()
+   for(const name of ['Meat','Pasta','Origami','Original']){
+    await p.selectOption('#material',{label:name})
+    await p.waitForTimeout(750)
+    assert.deepEqual(await snapshot(),before)
+    assert.deepEqual(await p.evaluate(()=>FEEL.audit()),[])
+    assert.equal(await p.evaluate(()=>svg.querySelectorAll('.grain').length===(material.selectedIndex?marks.length:0)),true)
+    assert.equal(await p.evaluate(()=>!light||(!cv.hidden&&cv.getContext('webgl2').getError()===0)),true)
+    console.log('Material OK',name)
+   }
+   await p.locator('.mark').first().focus()
+  }
   await p.keyboard.press('Escape')
   await p.click('summary')
   await p.locator('table button').last().click()

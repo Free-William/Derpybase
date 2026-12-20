@@ -21,7 +21,7 @@ for piece in ('V01','best'):
     path = Path(piece)
     path.mkdir(exist_ok=True)
     page = Path('studio.html').read_text()
-    values = dict(BEST=piece=='best', O=objects, DATA=rows, FEEL_ROWS=tables())
+    values = dict(MATERIALS=list(csv.DictReader(Path('materials.csv').open())), BEST=piece=='best', O=objects, DATA=rows, FEEL_ROWS=tables())
     scripts = 'window.'+';window.'.join(k+'='+json.dumps(v,separators=(',',':')).replace('</','<\\/') for k,v in values.items())+';'
     live = (j/'journeys.html').read_text() if piece=='V01' else ''
     page = page.replace('/*ROWS*/',scripts).replace('/*FEEL*/',(ux/'feel/feel.js').read_text()).replace('/*LIVE*/',json.dumps(live).replace('</','<\\/'))

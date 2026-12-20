@@ -76,7 +76,7 @@ def literal(row, key="", scope=""):
 
 # ---------------------------------------------------------------------------------------------------- Python
 HELPERS = [dl.read_date, dl.read_cents, dl.days_from, dl.month_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.day_before,
-           dl._both, dl._any_of, dl._held2]
+           dl._both, dl._any_of, dl._held2, dl.unsure_as]
 
 
 def _groups_by(xs, key):
@@ -87,7 +87,7 @@ def _groups_by(xs, key):
 
 
 def _uses_global(symbol):
-    return (hasattr(builtins, symbol) or symbol in {"calendar", "csv", "dt", "functools", "os", "re", "groups_by"}
+    return (hasattr(builtins, symbol) or symbol in {"calendar", "csv", "dt", "functools", "os", "re", "groups_by", "unsure_kinds"}
             or any(symbol == h.__name__ for h in HELPERS))
 
 
@@ -109,6 +109,8 @@ def to_python(T, program, scope):
     out = ['"""%s at %s: written from Derpish rows by modules/derpish/compile.py. Change the rows, not this file."""'
            % (program, scope), "", "import calendar", "import csv", "import datetime as dt", "import functools", "import os", "import re", "",
            "D = dt.date", "", ""]
+    # Standalone exports carry the same allowed kinds without reading the source CSV at runtime.
+    out += ["def unsure_kinds():", "    return %r" % dl.unsure_kinds(), "", ""]
     for h in HELPERS:
         out += [inspect.getsource(h).rstrip(), "", ""]
     # Step functions start with one underscore. Keep logic helpers outside that namespace.

@@ -1674,6 +1674,32 @@ def t51_named_options():
        "nested options inherit the original caller's names")
 
 
+def t_compiled_unsure():
+    import compile as cp
+    t = lang.Language()
+    key = ("report kind", "tables")
+    t.programs[key] = dict(program=key[0], scope=key[1], takes="kind|note", gives="answer",
+                           says="report {1} with {2}", about="Report kind", source="C55")
+    t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="answer",
+                         word="unsure as", args="kind|note")]
+    ok(not lang.round_trip(t, *key) and all(p for _, p, _ in lang.check(t)), "valid unsure program")
+    standalone = {}
+    exec(cp.to_python(t, *key), standalone)
+    for fn in (cp.load_python(t, *key), standalone["answer"]):
+        for kind in lang.unsure_kinds():
+            got = fn(kind, "no day")
+            want = lang.run(t, *key, {"kind": kind, "note": "no day"})
+            ok((got.kind, got.note) == (want.kind, want.note), "compiled unsure preserves " + kind)
+
+        def rejection(f):
+            try:
+                f("missng", "no day")
+            except ValueError as exc:
+                return str(exc)
+        expected = rejection(lambda k, n: lang.run(t, *key, {"kind": k, "note": n}))
+        ok(expected and rejection(fn) == expected, "unknown kind gets the interpreter's error")
+
+
 def t53_compiled_lookup():
     """C55: an absent key holds without creating a default pile."""
     from collections import defaultdict
@@ -1701,7 +1727,7 @@ if __name__ == "__main__":
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
               t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean,
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
-              t53_compiled_lookup,
+              t53_compiled_lookup, t_compiled_unsure,
               t21_sql_nul_text, t21_sql_affinity, t21_sql_text_comparisons, t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
               t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t40_derpish_as_bits):

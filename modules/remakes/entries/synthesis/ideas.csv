@@ -18,3 +18,17 @@ S-pb-05,P50 quarantine gate: planted bad records held out before anything is cou
 S-pb-06,Direct age standardization,,Gemini round 2 (Command Atlas),Direct age standardization,pb,Age-std button (A) on the compared step
 S-pb-07,Busters planted by a second family,,Gemini round 2 (P50 stress busters),Busters planted by a second family,pb,rows/holds-pb.csv beside Claude's busters-pb.csv
 S-pb-08,Calm motion and sound off by default,,both,Calm motion and sound off by default,pb,
+S-v01-01,Controls read from the journeys layer rows: deck of field cards and sockets that accept or refuse with a reason,,Claude round 2,Controls read from the journeys layer rows: deck of field cards and sockets that accept or refuse with a reason,v01,Colour / Size / Ring / Lanes / Show sockets
+S-v01-02,Assemble the picture from rows,,Claude round 2 (Gemini built the same idea as 'Watch rows build the map'),Assemble the picture from rows,v01,Assemble button (R)
+S-v01-03,WebGL2 SDF dots with tinted pulsing ribbons and a patient thread,,Claude round 2,WebGL2 SDF dots with tinted pulsing ribbons and a patient thread,v01,the map
+S-v01-04,Spring morph between Map and Lanes,,Claude round 2 and Gemini round 2 (both),Spring morph between Map and Lanes,v01,drop a field on Lanes
+S-v01-05,Route ledger: way in to day-30 outcome; pick a route to trace those patients,,ChatGPT/Codex round 2 (Copperbeech),Route ledger: way in to day-30 outcome; pick a route to trace those patients,v01,Routes button: hover lights the patients on the map; click pins
+S-v01-06,Time river: share of patients in each part of care across the clock,,Claude round 1,Time river: share of patients in each part of care across the clock,v01,≋ button behind the scrubber
+S-v01-07,Calm mode,,Gemini round 2,Calm mode,v01,◌ button freezes the pulses
+S-v01-08,Find box that spotlights matches and dims the rest,,the original journeys page (Gemini round 2 sharpened it),Find box that spotlights matches and dims the rest,v01,Find (/)
+S-v01-09,Bacon skin: marbled meat background shader,,Gemini round 2 (Meat),Bacon skin: marbled meat background shader,v01,K key: Studio or Bacon; Claude's meat marks sit on Gemini's shader (Will: the other skins were same-y)
+S-v03-01,Every V03 take kept side by side,,Will (23:30Z: put 'em all in),Every V03 take kept side by side,v03,one tab per take
+S-v03-02,World bubbles with GPU dots and real Gapminder data,,Claude round 1,World bubbles with GPU dots and real Gapminder data,v03,tab
+S-v03-03,World Bench: field-row sockets; Size refuses per-person measures,,Claude round 2,World Bench: field-row sockets; Size refuses per-person measures,v03,tab
+S-v03-04,Country trail and swapped axes,,ChatGPT/Codex rounds 1 and 2,Country trail and swapped axes,v03,tabs
+S-v03-05,Income mountain ridges and 3-view morph,,Gemini round 2,Income mountain ridges and 3-view morph,v03,tab

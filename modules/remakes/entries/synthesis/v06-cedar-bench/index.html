@@ -266,6 +266,16 @@ button{font:inherit;color:inherit}
 @media (max-width:1440px){#b-calm .lbl,#b-credits .lbl,#b-dice .lbl{display:none}#b-calm,#b-credits,#b-dice{width:30px;height:30px;justify-content:center;padding:0}}
 .tb.warn{background:#dc3c3d;color:#fff;border-color:#dc3c3d}
 @media (max-width:1440px){#b-std .lbl,#b-credits .lbl,#b-hop .lbl,#b-pour .lbl{display:none}#b-std,#b-credits,#b-hop,#b-pour{width:30px;height:30px;justify-content:center;padding:0}}
+#routes{position:absolute;right:12px;top:150px;z-index:9;background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:8px 10px;font-size:11px;animation:popin .35s var(--spring)}
+#routes .rh{font:600 10px Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);margin-bottom:4px}#routes .rh .dim{text-transform:none;letter-spacing:0;font-weight:400}
+#routes svg{display:block;overflow:visible}#routes path{fill:none;stroke-opacity:.35;cursor:pointer;transition:stroke-opacity .15s}#routes path:hover,#routes path.on{stroke-opacity:.85}
+#routes text{font:10.5px Inter,system-ui,sans-serif;fill:var(--ink2)}#routes .rnote{color:var(--ink2);margin-top:4px;max-width:380px}
+#credits{position:absolute;left:16px;top:60px;z-index:13;background:var(--panel-solid);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:10px 12px;max-width:min(640px,calc(100% - 32px));max-height:calc(100% - 140px);overflow:auto;font-size:12px}
+#credits table{border-collapse:collapse}#credits td,#credits th{padding:3px 8px 3px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+#credits .fh{font-weight:700}#credits .fs{color:var(--ink2);margin-bottom:6px}
+#routes[hidden],#credits[hidden]{display:none}
+@media (max-width:1440px){#b-routes .lbl,#b-build .lbl,#b-skin .lbl{display:none}#b-routes,#b-build,#b-skin{width:30px;height:30px;justify-content:center;padding:0}}
+@media (max-width:1440px){#find{width:110px!important;min-width:0}#b-look .lbl{display:none}#b-look{width:30px;height:30px;justify-content:center;padding:0}}
 </style>
 </head>
 <body data-look="a" data-theme="light">

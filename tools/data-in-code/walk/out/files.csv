@@ -1,0 +1,923 @@
+file,lang,role,layer_order,layer,rows:data,rows:style,rows:logic,rows:needs-word,card:proven,card:template,card:markup,host,wiring,prose,strict rows:data,strict rows:style,strict rows:logic,strict rows:needs-word,strict card:proven,strict card:template,strict card:markup,strict host,strict wiring,strict prose
+apps/field-guide/build.py,py,code,4,row apps,3,0,35,7,0,0,0,13,4,6,1,0,0,0,0,0,0,57,4,6
+apps/field-guide/shell.html,html,code,4,row apps,15,156,262,120,0,21,109,99,26,0,15,156,123,71,0,0,109,323,11,0
+apps/field-guide/test_page.js,js,test,4,row apps,0,0,7,7,0,0,0,81,1,0,0,0,2,0,0,0,0,93,1,0
+apps/rowapp/examples/squirrel-census/make_rows.py,py,code,4,row apps,3,0,14,4,2,0,0,11,4,5,3,0,1,0,0,0,0,30,4,5
+apps/rowapp/packs/crm/make_sample.py,py,code,4,row apps,25,0,56,48,5,0,0,58,3,1,25,0,56,48,5,0,0,58,3,1
+apps/rowapp/packs/crm/out/app.html,html,code,4,row apps,4,119,173,151,0,21,19,49,24,0,4,119,157,139,0,14,19,84,24,0
+apps/rowapp/packs/data-catalog/make_sample.py,py,code,4,row apps,69,0,67,44,5,0,0,23,2,1,69,0,67,44,5,0,0,23,2,1
+apps/rowapp/packs/data-catalog/out/app.html,html,code,4,row apps,4,119,173,151,0,21,19,49,24,0,4,119,157,139,0,14,19,84,24,0
+apps/rowapp/packs/equipment-loans/make_sample.py,py,code,4,row apps,16,0,99,38,5,0,0,50,3,2,16,0,99,38,5,0,0,50,3,2
+apps/rowapp/packs/equipment-loans/out/app.html,html,code,4,row apps,4,119,173,151,0,21,19,49,24,0,4,119,157,139,0,14,19,84,24,0
+apps/rowapp/packs/finance-close/make_sample.py,py,code,4,row apps,19,0,112,57,5,0,0,35,2,2,19,0,112,57,5,0,0,35,2,2
+apps/rowapp/packs/finance-close/out/app.html,html,code,4,row apps,4,119,173,151,0,21,19,49,24,0,4,119,157,139,0,14,19,84,24,0
+apps/rowapp/packs/service-desk/make_sample.py,py,code,4,row apps,18,0,74,26,5,0,0,46,3,3,18,0,74,26,5,0,0,46,3,3
+apps/rowapp/packs/service-desk/out/app.html,html,code,4,row apps,4,119,173,151,0,21,19,49,24,0,4,119,157,139,0,14,19,84,24,0
+apps/rowapp/packs/work-tracking/make_sample.py,py,code,4,row apps,32,0,97,48,5,0,0,48,3,2,32,0,97,48,5,0,0,48,3,2
+apps/rowapp/packs/work-tracking/out/app.html,html,code,4,row apps,4,119,173,151,0,21,19,49,24,0,4,119,157,139,0,14,19,84,24,0
+apps/rowapp/rowapp.py,py,code,4,row apps,5,0,266,80,3,5,0,68,10,55,5,0,116,35,0,0,0,271,10,55
+apps/rowapp/shell.html,html,code,4,row apps,3,119,174,151,0,21,19,49,24,0,3,119,158,139,0,14,19,84,24,0
+apps/rowapp/test_rowapp.py,py,test,4,row apps,34,0,135,53,6,16,0,70,8,19,30,0,66,25,4,11,0,178,8,19
+bench/pinwheel_bench.py,py,code,9,tools and site,29,0,196,86,8,0,0,59,6,21,22,0,72,24,6,0,0,254,6,21
+bench/test_pinwheel_bench.py,py,test,9,tools and site,0,0,136,36,2,22,0,63,3,7,0,0,24,3,2,22,0,208,3,7
+coordination/ledger.py,py,code,7,team and process,44,0,232,87,5,17,0,56,14,64,39,0,166,57,0,17,0,162,14,64
+coordination/mutations.py,py,test,7,team and process,48,0,9,1,0,0,0,15,6,4,48,0,0,0,0,0,0,25,6,4
+coordination/test_ledger.py,py,test,7,team and process,10,0,153,28,0,0,0,49,12,19,2,0,49,3,0,0,0,186,12,19
+data/examples/cedar-valley/build.py,py,code,9,tools and site,0,0,0,1,0,0,0,8,3,5,0,0,0,1,0,0,0,8,3,5
+data/examples/cedar-valley/enrich.py,py,code,9,tools and site,0,0,200,64,2,0,0,71,10,19,0,0,10,4,0,0,0,323,10,19
+data/examples/cedar-valley/layer/load.py,py,code,9,tools and site,0,0,205,95,8,3,0,52,13,19,0,0,53,24,3,0,0,283,13,19
+data/examples/cedar-valley/layer/test_layer.py,py,test,9,tools and site,2,0,74,18,5,5,0,42,9,7,0,0,8,0,5,0,0,133,9,7
+data/examples/cedar-valley/memberyear.py,py,code,9,tools and site,1,0,55,17,0,0,0,12,6,3,1,0,4,3,0,0,0,77,6,3
+data/examples/check.py,py,code,9,tools and site,0,0,93,28,0,0,0,47,13,9,0,0,0,0,0,0,0,168,13,9
+data/examples/claims_synth.py,py,code,9,tools and site,3,0,128,66,4,0,0,72,9,13,0,0,10,1,0,0,0,262,9,13
+data/examples/erasmus-mobility/build.py,py,code,9,tools and site,9,0,31,9,4,0,0,13,5,5,9,0,3,1,0,0,0,53,5,5
+data/examples/exlib.py,py,code,9,tools and site,6,0,8,2,0,0,0,16,7,12,6,0,5,0,0,0,0,21,7,12
+data/examples/gearwell/build.py,py,code,9,tools and site,5,0,15,5,0,0,0,73,12,9,0,0,0,2,0,0,0,96,12,9
+data/examples/gearwell/fetch_metadata.py,py,code,9,tools and site,5,0,56,13,0,0,0,49,13,16,2,0,4,1,0,0,0,116,13,16
+data/examples/gearwell/pipeline/casebook/casebook.py,py,code,9,tools and site,3,0,11,4,3,0,0,14,8,5,0,0,1,0,3,0,0,31,8,5
+data/examples/gearwell/pipeline/playback/build_page.py,py,code,9,tools and site,1,0,3,2,0,0,0,17,5,12,0,0,2,0,0,0,0,21,5,12
+data/examples/gearwell/pipeline/playback/page.html,html,code,9,tools and site,6,103,32,22,0,10,75,31,5,0,6,103,21,6,0,0,75,71,2,0
+data/examples/gearwell/pipeline/run.py,py,code,9,tools and site,25,0,295,84,5,34,0,173,23,19,2,0,34,22,5,0,0,553,23,19
+data/examples/gearwell/pipeline/test_analytic.py,py,test,9,tools and site,5,0,26,6,0,7,0,18,5,4,5,0,18,6,0,0,0,33,5,4
+data/examples/gearwell/pipeline/test_preview.py,py,test,9,tools and site,7,0,5,1,0,0,0,4,3,1,7,0,5,1,0,0,0,4,3,1
+data/examples/gearwell/pipeline/timing.py,py,code,9,tools and site,1,0,11,13,4,0,0,8,7,3,1,0,0,0,0,0,0,36,7,3
+data/examples/gearwell/render.py,py,code,9,tools and site,5,0,666,277,0,0,0,136,13,12,5,0,194,94,0,0,0,791,13,12
+data/examples/gearwell/score.py,py,code,9,tools and site,2,0,306,133,2,23,0,4,9,10,2,0,305,133,2,23,0,5,9,10
+data/examples/gearwell/sim.py,py,code,9,tools and site,1,0,516,134,5,0,0,218,9,12,0,0,108,36,3,0,0,727,9,12
+data/examples/grand-bend/build.py,py,code,9,tools and site,7,0,147,42,4,0,0,23,10,17,7,0,5,8,0,0,0,203,10,17
+data/examples/hotel-bookings/build.py,py,code,9,tools and site,10,0,37,21,0,0,0,14,6,4,10,0,2,1,0,0,0,69,6,4
+data/examples/mammal-tree/build.py,py,code,9,tools and site,2,0,8,12,0,0,0,8,5,4,2,0,1,0,0,0,0,27,5,4
+data/examples/oulad/build.py,py,code,9,tools and site,2,0,52,31,0,0,0,14,6,6,2,0,3,0,0,0,0,94,6,6
+data/examples/owid-co2/build.py,py,code,9,tools and site,4,0,31,9,2,0,0,11,5,7,4,0,4,0,0,0,0,49,5,7
+data/examples/playlist/build.py,py,code,9,tools and site,0,0,28,15,0,0,0,9,5,5,0,0,4,2,0,0,0,46,5,5
+data/examples/pokemon/build.py,py,code,9,tools and site,71,0,118,44,0,8,0,43,4,22,71,0,98,41,0,5,0,69,4,22
+data/examples/pokemon/test_build.py,py,test,9,tools and site,0,0,38,25,0,0,0,10,2,1,0,0,25,24,0,0,0,24,2,1
+data/examples/squirrel-census/build.py,py,code,9,tools and site,2,0,32,9,0,0,0,10,7,4,2,0,4,0,0,0,0,47,7,4
+data/examples/suite/export.py,py,code,9,tools and site,0,0,134,70,4,0,0,34,6,10,0,0,36,11,0,0,0,195,6,10
+data/examples/synth.py,py,code,9,tools and site,1,0,83,42,5,0,0,24,8,13,1,0,25,10,5,0,0,114,8,13
+data/examples/tree-of-life/build.py,py,code,9,tools and site,1,0,28,8,0,0,0,9,5,5,1,0,1,0,0,0,0,44,5,5
+data/stage-a/checks/static_checks.py,py,code,9,tools and site,12,0,1023,268,14,42,0,67,16,25,11,0,751,201,13,31,0,419,16,25
+data/stage-a/checks/test_static_checks.py,py,test,9,tools and site,0,0,38,16,0,0,0,19,9,1,0,0,13,11,0,0,0,49,9,1
+docs/cost-estimate/mc/mc.py,py,code,9,tools and site,30,0,18,21,0,0,0,10,1,19,30,0,18,21,0,0,0,10,1,19
+docs/cost-estimate/report.html,html,code,9,tools and site,39,70,16,11,0,0,137,20,11,0,39,70,14,10,0,0,137,23,11,0
+docs/drawn/build.py,py,code,9,tools and site,0,0,0,0,0,0,0,13,4,6,0,0,0,0,0,0,0,13,4,6
+docs/drawn/index.html,html,code,9,tools and site,2,30,4,0,0,0,44,5,0,0,2,30,4,0,0,0,44,5,0,0
+docs/gallery/build_gallery.py,py,code,9,tools and site,14,0,106,121,2,10,0,40,2,34,14,0,53,84,0,10,0,132,2,34
+docs/gallery/record/capture.js,js,code,9,tools and site,0,0,16,9,0,0,0,34,1,0,0,0,2,1,0,0,0,57,0,0
+docs/gallery/record/record_clip.js,js,code,9,tools and site,0,0,7,3,0,0,0,47,0,0,0,0,0,0,0,0,0,57,0,0
+docs/gallery/test_gallery.py,py,test,9,tools and site,0,0,34,71,0,0,0,12,8,4,0,0,27,63,0,0,0,27,8,4
+docs/images/src/box_visual.html,html,code,9,tools and site,0,28,3,0,0,0,19,13,0,0,0,28,3,0,0,0,19,13,0,0
+docs/images/src/check_visual.html,html,code,9,tools and site,21,34,28,3,0,0,19,53,3,0,20,34,13,1,0,0,19,72,2,0
+docs/images/src/make_front_figures.py,py,code,9,tools and site,31,0,325,43,0,36,0,5,4,14,31,0,317,39,0,36,0,17,4,14
+docs/images/src/memory_visual.html,html,code,9,tools and site,14,41,10,2,0,0,30,31,2,0,14,41,6,1,0,0,30,36,2,0
+docs/images/src/modules_visual.html,html,code,9,tools and site,20,43,32,5,0,0,18,27,3,0,20,43,15,3,0,0,18,46,3,0
+docs/images/src/record_flex_survives.js,js,code,9,tools and site,0,0,2,0,0,0,0,16,0,0,0,0,0,0,0,0,0,18,0,0
+docs/images/src/record_visual.js,js,code,9,tools and site,0,0,2,1,0,0,0,5,0,0,0,0,1,0,0,0,0,7,0,0
+docs/images/src/same_total_visual.html,html,code,9,tools and site,5,40,0,1,0,0,15,10,0,0,5,40,0,1,0,0,15,10,0,0
+docs/images/src/story_visual.html,html,code,9,tools and site,59,36,65,24,0,0,10,46,2,0,59,36,38,21,0,0,10,76,2,0
+installer/build_bundles.py,py,code,8,portable and install,6,0,13,13,0,10,0,34,6,15,6,0,0,0,0,10,0,60,6,15
+installer/connect.py,py,code,8,portable and install,35,0,1071,478,22,157,0,541,37,243,12,0,223,107,12,75,0,1875,37,243
+installer/derpy.py,py,code,8,portable and install,48,0,1054,442,3,53,0,563,60,114,42,0,152,90,3,23,0,1853,60,114
+installer/extras.py,py,code,8,portable and install,1,0,59,21,0,1,0,20,8,15,1,0,27,11,0,1,0,62,8,15
+installer/home/index.html,html,code,8,portable and install,12,194,84,19,0,40,130,120,25,0,10,194,24,3,0,24,130,226,13,0
+installer/mirror.py,py,code,8,portable and install,12,0,61,51,0,5,0,39,10,19,0,0,8,11,0,0,0,149,10,19
+installer/share.py,py,code,8,portable and install,0,0,25,24,0,1,0,15,7,12,0,0,9,16,0,1,0,39,7,12
+installer/test_installer.py,py,test,8,portable and install,18,0,576,742,48,14,0,469,84,18,10,0,131,226,12,1,0,1487,84,18
+kernel/bi_demo.py,py,code,1,kernel,10,0,80,27,0,22,0,69,13,25,9,0,3,10,0,0,0,186,13,25
+kernel/bi_flex.py,py,code,1,kernel,63,0,566,204,0,25,0,81,11,48,63,0,481,184,0,16,0,195,11,48
+kernel/bi_roundtrip.py,py,code,1,kernel,46,0,1597,710,17,204,0,225,13,223,35,0,821,392,16,76,0,1459,13,223
+kernel/demo_two_meanings.py,py,code,1,kernel,15,0,16,7,0,0,0,12,1,4,15,0,16,7,0,0,0,12,1,4
+kernel/derpybase_cli.py,py,code,1,kernel,24,0,35,10,0,3,0,18,6,15,1,0,0,0,0,0,0,89,6,15
+kernel/derpybase_mini.py,py,code,1,kernel,7,0,257,133,0,106,0,122,7,132,5,0,29,34,0,66,0,491,7,132
+kernel/durability.py,py,code,1,kernel,9,0,98,45,2,17,0,94,14,35,3,0,6,7,2,0,0,247,14,35
+kernel/fixtures/bi/make_fixtures.py,py,code,1,kernel,36,0,0,0,0,0,0,4,3,7,36,0,0,0,0,0,0,4,3,7
+kernel/mutations.py,py,test,1,kernel,5,0,17,11,2,147,0,19,7,11,5,0,0,0,0,147,0,49,7,11
+kernel/semantic_demo.py,py,code,1,kernel,195,0,144,38,3,0,0,31,9,18,179,0,23,3,3,0,0,203,9,18
+kernel/semantic_layer.py,py,code,1,kernel,85,0,885,487,2,183,0,113,5,149,79,0,418,255,0,156,0,847,5,149
+kernel/test_bi_flex.py,py,test,1,kernel,5,0,256,100,0,0,0,8,14,11,5,0,243,74,0,0,0,47,14,11
+kernel/test_bi_roundtrip.py,py,test,1,kernel,0,0,413,362,12,1,0,122,33,52,0,0,309,245,11,0,0,345,33,52
+kernel/test_derpybase_cli.py,py,test,1,kernel,0,0,32,36,0,0,0,18,9,1,0,0,18,8,0,0,0,60,9,1
+kernel/test_derpybase_mini.py,py,test,1,kernel,6,0,476,145,3,19,0,143,15,9,0,0,137,27,2,0,0,626,15,9
+kernel/test_semantic_layer.py,py,test,1,kernel,6,0,324,39,12,11,0,32,7,11,4,0,194,20,7,8,0,191,7,11
+kernel/test_valid_date_bounds.py,py,test,1,kernel,0,0,19,12,0,0,0,8,3,1,0,0,0,0,0,0,0,39,3,1
+modules/almanac/almanac.py,py,code,6,bi and data in/out,5,0,22,9,0,0,0,8,6,12,0,0,8,5,0,0,0,31,6,12
+modules/ask-anyway/ask_anyway.py,py,code,7,team and process,10,0,61,47,5,23,0,23,8,18,10,0,18,32,5,23,0,81,8,18
+modules/ask-anyway/test_ask_anyway.py,py,test,7,team and process,0,0,31,15,6,0,0,14,9,1,0,0,25,14,6,0,0,21,9,1
+modules/bi-blend/bi_review.py,py,code,6,bi and data in/out,0,0,33,13,0,0,0,2,3,4,0,0,9,6,0,0,0,33,3,4
+modules/bi-blend/blend.py,py,code,6,bi and data in/out,28,0,514,252,29,5,0,57,14,88,4,0,281,159,18,5,0,418,14,88
+modules/bi-blend/blend_page.html,html,code,6,bi and data in/out,3,173,119,46,0,27,45,42,17,0,2,173,76,35,0,27,45,104,10,0
+modules/bi-blend/dbconnect.py,py,code,6,bi and data in/out,2,0,162,73,8,19,0,56,16,49,2,0,136,57,8,19,0,98,16,49
+modules/bi-blend/demo_warehouse.py,py,code,6,bi and data in/out,24,0,57,27,0,5,0,26,11,20,24,0,29,18,0,5,0,63,11,20
+modules/bi-blend/make_page.py,py,code,6,bi and data in/out,3,0,84,27,2,2,0,22,11,11,2,0,8,4,0,0,0,126,11,11
+modules/bi-blend/mutate.py,py,test,6,bi and data in/out,45,0,5,0,0,0,0,7,1,0,45,0,5,0,0,0,0,7,1,0
+modules/bi-blend/test_blend.py,py,test,6,bi and data in/out,9,0,225,184,22,15,0,95,32,10,3,0,140,102,21,1,0,283,32,10
+modules/bi-improve/improve.py,py,code,6,bi and data in/out,43,0,416,239,14,0,0,65,15,70,20,0,234,155,10,0,0,358,15,70
+modules/bi-improve/improve_page.html,html,code,6,bi and data in/out,19,115,117,56,0,17,41,30,14,0,18,115,67,39,0,13,41,111,5,0
+modules/bi-improve/make_page.py,py,code,6,bi and data in/out,1,0,23,9,0,0,0,18,10,1,1,0,1,0,0,0,0,49,10,1
+modules/bi-improve/mutate.py,py,test,6,bi and data in/out,0,0,0,0,0,0,0,3,4,7,0,0,0,0,0,0,0,3,4,7
+modules/bi-improve/team_source.py,py,code,6,bi and data in/out,17,0,30,17,0,0,0,15,9,20,16,0,3,0,0,0,0,60,9,20
+modules/bi-improve/test_improve.py,py,test,6,bi and data in/out,0,0,135,165,12,0,0,164,21,2,0,0,25,53,0,0,0,398,21,2
+modules/bi-lint/lint.py,py,code,6,bi and data in/out,18,0,115,87,0,0,0,16,8,33,14,0,77,65,0,0,0,80,8,33
+modules/bi-lint/mutate.py,py,test,6,bi and data in/out,0,0,0,0,0,0,0,3,4,7,0,0,0,0,0,0,0,3,4,7
+modules/bi-lint/team_workbook.py,py,code,6,bi and data in/out,23,0,9,94,0,53,0,4,4,6,23,0,9,94,0,53,0,4,4,6
+modules/bi-lint/test_lint.py,py,test,6,bi and data in/out,6,0,18,29,0,0,0,26,12,8,6,0,15,18,0,0,0,40,12,8
+modules/bi-plugin/build.py,py,code,6,bi and data in/out,0,0,21,4,4,5,0,93,8,17,0,0,3,2,0,0,0,122,8,17
+modules/bi-plugin/core/flow_rows.js,js,code,6,bi and data in/out,11,0,33,27,0,0,0,0,1,0,11,0,33,27,0,0,0,0,1,0
+modules/bi-plugin/core/groovy_host.css,css,code,6,bi and data in/out,0,10,0,0,0,0,0,0,0,0,0,10,0,0,0,0,0,0,0,0
+modules/bi-plugin/core/groovy_host.js,js,code,6,bi and data in/out,0,0,45,13,0,0,0,8,1,0,0,0,13,6,0,0,0,47,1,0
+modules/bi-plugin/core/groovy_rows.js,js,code,6,bi and data in/out,4,0,57,30,0,0,0,1,1,0,0,0,54,25,0,0,0,13,1,0
+modules/bi-plugin/core/hybrids.css,css,code,6,bi and data in/out,0,17,0,0,0,0,0,0,0,0,0,17,0,0,0,0,0,0,0,0
+modules/bi-plugin/core/hybrids_view.js,js,code,6,bi and data in/out,1,0,45,7,0,0,0,14,1,0,0,0,18,4,0,0,0,45,1,0
+modules/bi-plugin/core/plugin.css,css,code,6,bi and data in/out,0,7,0,0,0,0,0,0,0,0,0,7,0,0,0,0,0,0,0,0
+modules/bi-plugin/core/plugin_core.js,js,code,6,bi and data in/out,4,0,132,31,0,1,0,11,1,0,4,0,92,23,0,0,0,60,1,0
+modules/bi-plugin/core/recipe_rows.js,js,code,6,bi and data in/out,17,0,48,21,0,0,0,0,1,0,17,0,48,21,0,0,0,0,1,0
+modules/bi-plugin/fixtures/make_fixture.py,py,code,6,bi and data in/out,0,0,7,5,0,8,0,13,7,9,0,0,5,1,0,8,0,19,7,9
+modules/bi-plugin/groovy/tableau/groovy.html,html,code,6,bi and data in/out,0,0,0,0,0,0,5,0,0,0,0,0,0,0,0,0,5,0,0,0
+modules/bi-plugin/groovy/tableau/groovy_main.js,js,code,6,bi and data in/out,0,0,22,2,0,0,0,14,1,0,0,0,8,1,0,0,0,29,1,0
+modules/bi-plugin/mutations.js,js,test,6,bi and data in/out,37,0,4,0,0,0,0,9,1,0,37,0,4,0,0,0,0,9,1,0
+modules/bi-plugin/mutations_flows.js,js,test,6,bi and data in/out,18,0,4,0,0,0,0,10,1,0,18,0,4,0,0,0,0,10,1,0
+modules/bi-plugin/mutations_groovy.js,js,test,6,bi and data in/out,30,0,4,3,0,0,0,14,1,0,30,0,4,3,0,0,0,14,1,0
+modules/bi-plugin/mutations_recipes.js,js,test,6,bi and data in/out,16,0,4,0,0,0,0,9,1,0,16,0,4,0,0,0,0,9,1,0
+modules/bi-plugin/recipes/powerbi/webpack.statistics.prod.html,html,code,6,bi and data in/out,0,0,14,0,0,0,13,4,1,0,0,0,14,0,0,0,13,4,1,0
+modules/bi-plugin/recipes/tableau/hybrids.html,html,code,6,bi and data in/out,0,0,0,0,0,0,5,0,0,0,0,0,0,0,0,0,5,0,0,0
+modules/bi-plugin/recipes/tableau/hybrids_main.js,js,code,6,bi and data in/out,0,0,21,7,0,0,0,19,1,0,0,0,4,0,0,0,0,43,1,0
+modules/bi-plugin/tableau/index.html,html,code,6,bi and data in/out,0,0,0,0,0,0,5,0,0,0,0,0,0,0,0,0,5,0,0,0
+modules/bi-plugin/tableau/tableau_main.js,js,code,6,bi and data in/out,0,0,18,0,0,0,0,20,1,0,0,0,1,0,0,0,0,37,1,0
+modules/bi-plugin/test_flows.js,js,test,6,bi and data in/out,14,0,45,22,0,13,0,102,8,0,13,0,20,6,0,13,0,148,4,0
+modules/bi-plugin/test_groovy_hosts.js,js,test,6,bi and data in/out,6,0,28,32,0,12,0,135,7,0,5,0,7,8,0,12,0,186,2,0
+modules/bi-plugin/test_groovy_rows.js,js,test,6,bi and data in/out,1,0,38,19,0,0,0,14,4,0,1,0,35,19,0,0,0,17,4,0
+modules/bi-plugin/test_hosts.js,js,test,6,bi and data in/out,3,0,27,29,0,11,0,97,8,0,2,0,5,12,0,11,0,142,3,0
+modules/bi-plugin/test_hybrids.js,js,test,6,bi and data in/out,5,0,21,14,0,11,0,75,6,0,5,0,5,9,0,11,0,99,3,0
+modules/bi-plugin/test_plugin.js,js,test,6,bi and data in/out,7,0,67,29,0,0,0,7,43,0,7,0,67,29,0,0,0,7,43,0
+modules/bi-plugin/test_recipe_rows.js,js,test,6,bi and data in/out,4,0,7,18,0,0,0,8,15,0,4,0,7,18,0,0,0,8,15,0
+modules/bi-publish/mutate.py,py,test,6,bi and data in/out,0,0,0,0,0,0,0,3,4,7,0,0,0,0,0,0,0,3,4,7
+modules/bi-publish/publish_tableau.py,py,code,6,bi and data in/out,15,0,95,62,0,0,0,57,14,37,1,0,22,16,0,0,0,190,14,37
+modules/bi-publish/test_publish_tableau.py,py,test,6,bi and data in/out,1,0,79,68,0,0,0,70,16,6,0,0,26,25,0,0,0,167,16,6
+modules/bi-three-ways/app.js,js,code,6,bi and data in/out,8,0,166,47,0,50,0,81,1,0,0,0,66,22,0,18,0,246,1,0
+modules/bi-three-ways/make_page.py,py,code,6,bi and data in/out,0,0,5,11,2,0,0,21,4,4,0,0,3,8,0,0,0,28,4,4
+modules/bi-three-ways/mutations.js,js,test,6,bi and data in/out,17,0,9,1,0,0,0,22,0,0,17,0,0,0,0,0,0,32,0,0
+modules/bi-three-ways/page.html,html,code,6,bi and data in/out,2,205,0,0,0,0,61,0,5,0,2,205,0,0,0,0,61,0,5,0
+modules/bi-three-ways/test_three_ways.js,js,test,6,bi and data in/out,4,0,25,29,0,39,0,50,2,0,4,0,1,0,0,0,0,144,0,0
+modules/bi-three-ways/three_ways.py,py,code,6,bi and data in/out,10,0,155,44,5,14,0,108,18,37,7,0,29,12,0,12,0,276,18,37
+modules/bi-your-layer/app.js,js,code,6,bi and data in/out,8,0,441,147,0,0,0,213,1,0,1,0,240,91,0,0,0,477,1,0
+modules/bi-your-layer/check_saved.py,py,code,6,bi and data in/out,0,0,57,57,1,0,0,80,16,22,0,0,10,9,0,0,0,176,16,22
+modules/bi-your-layer/make_page.py,py,code,6,bi and data in/out,0,0,8,0,0,0,0,13,3,2,0,0,3,0,0,0,0,18,3,2
+modules/bi-your-layer/mutations.js,js,test,6,bi and data in/out,26,0,10,3,0,0,0,21,0,0,26,0,1,0,0,0,0,33,0,0
+modules/bi-your-layer/page.html,html,code,6,bi and data in/out,1,317,0,0,0,0,111,0,3,0,1,317,0,0,0,0,111,0,3,0
+modules/bi-your-layer/record_clip.js,js,code,6,bi and data in/out,0,0,6,6,0,0,0,77,0,0,0,0,0,0,0,0,0,89,0,0
+modules/bi-your-layer/test_twin.js,js,test,6,bi and data in/out,0,0,37,13,0,0,0,29,0,0,0,0,7,0,0,0,0,72,0,0
+modules/bi-your-layer/test_your_layer.js,js,test,6,bi and data in/out,0,0,55,15,0,0,0,135,0,0,0,0,10,2,0,0,0,193,0,0
+modules/bi-your-layer/twin.py,py,code,6,bi and data in/out,0,0,27,12,0,0,0,43,8,11,0,0,11,1,0,0,0,70,8,11
+modules/bi-your-layer/writers.js,js,code,6,bi and data in/out,8,0,349,148,0,3,0,85,1,0,1,0,210,98,0,3,0,281,1,0
+modules/bi-your-layer/your_layer.py,py,code,6,bi and data in/out,0,0,108,38,5,0,0,69,19,27,0,0,37,10,0,0,0,173,19,27
+modules/carry/carry.py,py,code,7,team and process,5,0,51,17,0,0,0,19,6,8,1,0,6,0,0,0,0,85,6,8
+modules/carry/run_ollama.py,py,code,7,team and process,4,0,4,2,0,0,0,20,6,8,0,0,1,0,0,0,0,29,6,8
+modules/carry/test_carry.py,py,test,7,team and process,0,0,5,5,11,0,0,8,8,0,0,0,1,5,10,0,0,13,8,0
+modules/cloud-trials/homes.py,py,code,7,team and process,29,0,94,49,0,2,0,26,12,24,2,0,47,36,0,0,0,115,12,24
+modules/cloud-trials/test_homes.py,py,test,7,team and process,0,0,13,15,0,0,0,12,7,2,0,0,3,5,0,0,0,32,7,2
+modules/cloud-trials/test_trials.py,py,test,7,team and process,1,0,37,25,0,0,0,8,9,3,1,0,28,22,0,0,0,20,9,3
+modules/cloud-trials/trials.py,py,code,7,team and process,20,0,129,47,0,9,0,46,11,18,2,0,84,32,0,9,0,124,11,18
+modules/data-io/bring_in.py,py,code,6,bi and data in/out,40,0,278,129,0,2,0,65,12,48,4,0,132,87,0,1,0,290,12,48
+modules/data-io/demo.py,py,code,6,bi and data in/out,14,0,44,24,0,7,0,68,19,19,2,0,11,16,0,0,0,128,19,19
+modules/data-io/dlt_bridge.py,py,code,6,bi and data in/out,10,0,47,16,0,5,0,24,13,20,10,0,9,2,0,0,0,81,13,20
+modules/data-io/fixtures/tap_provider_directory.py,py,code,6,bi and data in/out,8,0,9,1,0,0,0,7,5,8,8,0,9,1,0,0,0,7,5,8
+modules/data-io/io_core.py,py,code,6,bi and data in/out,24,0,87,68,6,8,0,32,13,31,24,0,70,65,6,8,0,52,13,31
+modules/data-io/io_page.html,html,code,6,bi and data in/out,20,129,44,19,0,34,53,31,4,0,20,129,19,14,0,21,53,76,2,0
+modules/data-io/make_page.py,py,code,6,bi and data in/out,10,0,6,0,0,0,0,10,9,5,7,0,1,0,0,0,0,18,9,5
+modules/data-io/mutate.py,py,test,6,bi and data in/out,0,0,0,0,0,0,0,3,4,7,0,0,0,0,0,0,0,3,4,7
+modules/data-io/readers.py,py,code,6,bi and data in/out,2,0,182,81,0,2,0,57,16,27,2,0,28,14,0,1,0,279,16,27
+modules/data-io/send_out.py,py,code,6,bi and data in/out,24,0,278,99,2,31,0,103,32,44,8,0,134,59,0,1,0,335,32,44
+modules/data-io/test_data_io.py,py,test,6,bi and data in/out,5,0,275,185,18,27,0,232,44,11,2,0,59,38,5,11,0,627,44,11
+modules/dbt-side/dbt_side.py,py,code,6,bi and data in/out,3,0,268,109,0,3,0,102,16,35,0,0,126,54,0,1,0,304,16,35
+modules/dbt-side/test_dbt_side.py,py,test,6,bi and data in/out,0,0,111,9,0,0,0,88,14,8,0,0,25,0,0,0,0,183,14,8
+modules/dbt-side/twin/make_seeds.py,py,code,6,bi and data in/out,8,0,16,6,0,0,0,17,5,5,8,0,16,6,0,0,0,17,5,5
+modules/deadends/deadends.py,py,code,7,team and process,25,0,133,44,3,0,0,49,9,21,24,0,67,29,0,0,0,134,9,21
+modules/deadends/evidence/codex-derpy/blind.py,py,code,7,team and process,0,0,13,7,0,0,0,6,1,1,0,0,13,7,0,0,0,6,1,1
+modules/deadends/findings/2026-12-19-gemini-derpy/probe_ci_cross_filter.py,py,code,7,team and process,0,0,17,11,0,0,0,22,7,3,0,0,3,0,0,0,0,47,7,3
+modules/deadends/findings/2026-12-19-gemini-derpy/probe_openai_forks.py,py,code,7,team and process,89,0,107,6,0,2,0,9,8,10,89,0,73,6,0,0,0,45,8,10
+modules/deadends/findings/2026-12-19-gemini-derpy/probe_rclone_sandbox.py,py,code,7,team and process,0,0,0,2,0,18,0,7,5,3,0,0,0,2,0,18,0,7,5,3
+modules/deadends/findings/2026-12-19-gemini-derpy/walk_terrain_blind.cjs,js,code,7,team and process,0,0,31,13,0,0,0,252,3,0,0,0,2,0,0,0,0,296,1,0
+modules/deadends/page.html,html,code,7,team and process,3,57,30,14,0,0,30,14,6,0,3,57,22,13,0,0,30,26,3,0
+modules/deadends/test_deadends.py,py,test,7,team and process,3,0,25,48,6,0,0,5,10,1,3,0,24,48,6,0,0,6,10,1
+modules/derpish/compile.py,py,code,2,language,10,0,172,111,7,2,0,24,15,36,0,0,134,93,7,2,0,90,15,36
+modules/derpish/derpish.py,py,code,2,language,14,0,590,325,19,24,0,175,16,131,5,0,394,248,19,2,0,479,16,131
+modules/derpish/did_you_mean.py,py,code,2,language,11,0,110,27,7,0,0,30,9,38,2,0,62,24,7,0,0,90,9,38
+modules/derpish/findings/bits.py,py,code,2,language,5,0,146,66,2,8,0,24,9,24,2,0,126,59,2,8,0,54,9,24
+modules/derpish/findings/bottom-up/probes.py,py,code,2,language,1,0,36,40,3,0,0,14,12,7,1,0,15,4,1,0,0,73,12,7
+modules/derpish/findings/clauses.py,py,code,2,language,2,0,41,27,4,0,0,13,4,15,0,0,13,20,0,0,0,54,4,15
+modules/derpish/findings/lookahead.py,py,code,2,language,6,0,35,20,2,4,0,23,3,14,0,0,9,10,0,4,0,67,3,14
+modules/derpish/findings/metal/breakit.py,py,code,2,language,0,0,17,15,0,0,0,13,10,4,0,0,6,7,0,0,0,32,10,4
+modules/derpish/findings/metal/c64.py,py,code,2,language,0,0,13,6,0,0,0,10,8,3,0,0,3,0,0,0,0,26,8,3
+modules/derpish/findings/metal/contract.py,py,code,2,language,4,0,34,13,4,25,0,42,10,4,3,0,7,8,0,25,0,79,10,4
+modules/derpish/findings/metal/fuzz.py,py,code,2,language,16,0,72,24,0,0,0,36,15,19,16,0,9,3,0,0,0,120,15,19
+modules/derpish/findings/metal/lower.py,py,code,2,language,1,0,180,67,2,0,0,12,11,38,1,0,164,53,2,0,0,42,11,38
+modules/derpish/findings/metal/metal.py,py,code,2,language,6,0,52,18,7,0,0,43,15,11,5,0,11,9,2,0,0,99,15,11
+modules/derpish/findings/metal/modern.py,py,code,2,language,5,0,67,19,1,12,0,80,22,15,4,0,11,9,1,8,0,151,22,15
+modules/derpish/findings/metal/native.py,py,code,2,language,0,0,6,2,0,0,0,20,9,4,0,0,0,0,0,0,0,28,9,4
+modules/derpish/findings/metal/npu_bench.py,py,code,2,language,10,0,181,137,3,0,0,107,16,22,10,0,20,6,3,0,0,399,16,22
+modules/derpish/findings/metal/piles.py,py,code,2,language,5,0,109,30,5,3,0,37,19,17,3,0,53,14,5,0,0,114,19,17
+modules/derpish/findings/metal/run.js,js,code,2,language,0,0,9,7,0,0,0,11,0,0,0,0,0,2,0,0,0,25,0,0
+modules/derpish/findings/metal/run_hexagon_qnn.py,py,code,2,language,5,0,35,21,0,0,0,36,12,8,0,0,2,3,0,0,0,92,12,8
+modules/derpish/findings/metal/run_webgpu.cjs,js,code,2,language,1,0,26,13,0,270,0,50,4,0,0,0,0,0,0,270,0,93,1,0
+modules/derpish/findings/metal/run_webnn.cjs,js,code,2,language,0,0,25,13,0,309,0,46,4,0,0,0,0,0,0,309,0,87,1,0
+modules/derpish/findings/metal/tablet.py,py,code,2,language,1,0,17,5,1,0,0,25,12,9,1,0,1,0,0,0,0,47,12,9
+modules/derpish/findings/metal/tablet.template.html,html,code,2,language,0,27,70,32,0,0,28,50,11,0,0,27,14,5,0,0,28,141,3,0
+modules/derpish/findings/metal/test_keep_count.py,py,test,2,language,0,0,19,15,0,0,0,10,8,1,0,0,9,10,0,0,0,25,8,1
+modules/derpish/findings/metal/test_m38.py,py,test,2,language,0,0,36,10,3,0,0,25,11,4,0,0,2,0,3,0,0,69,11,4
+modules/derpish/findings/metal/test_metal.py,py,test,2,language,4,0,121,51,6,0,0,43,29,27,0,0,26,10,3,0,0,186,29,27
+modules/derpish/findings/metal/to_6502.py,py,code,2,language,3,0,204,62,1,2,0,9,4,19,3,0,74,29,0,0,0,175,4,19
+modules/derpish/findings/metal/to_c.py,py,code,2,language,0,0,2,0,0,0,0,0,2,1,0,0,2,0,0,0,0,0,2,1
+modules/derpish/findings/metal/to_lang.py,py,code,2,language,0,0,89,16,7,0,0,11,5,7,0,0,73,15,7,0,0,28,5,7
+modules/derpish/findings/metal/to_onnx.py,py,code,2,language,6,0,275,44,2,1,0,41,8,38,0,0,155,32,2,0,0,180,8,38
+modules/derpish/findings/metal/to_sql.py,py,code,2,language,0,0,45,29,2,0,0,5,4,4,0,0,37,23,2,0,0,19,4,4
+modules/derpish/findings/metal/to_wgsl.py,py,code,2,language,1,0,87,13,7,4,0,9,7,14,1,0,48,8,7,0,0,57,7,14
+modules/derpish/findings/metal/webgpu-adreno.html,html,code,2,language,88,14,24,18,0,0,19,54,2,0,87,14,1,0,0,0,19,98,0,0
+modules/derpish/findings/metal/webgpu_bench.py,py,code,2,language,11,0,108,100,3,141,0,78,14,22,11,0,20,4,3,0,0,403,14,22
+modules/derpish/findings/metal/workbench.py,py,code,2,language,0,0,50,8,6,0,0,23,13,18,0,0,21,5,1,0,0,60,13,18
+modules/derpish/findings/qwen_pip.py,py,code,2,language,25,0,96,69,2,47,0,38,13,23,13,0,67,39,0,47,0,111,13,23
+modules/derpish/findings/rpg_demo.py,py,code,2,language,26,0,15,13,0,0,0,5,5,5,8,0,1,0,0,0,0,50,5,5
+modules/derpish/scenarios.py,py,code,2,language,6,0,92,29,0,0,0,15,7,27,0,0,78,27,0,0,0,37,7,27
+modules/derpish/slices.py,py,code,2,language,0,0,30,17,0,0,0,20,8,22,0,0,22,14,0,0,0,31,8,22
+modules/derpish/test_derpish.py,py,test,2,language,45,0,966,351,18,4,0,238,87,102,21,0,423,169,16,1,0,992,87,102
+modules/derpish/test_ticketing.py,py,test,2,language,0,0,26,13,0,0,0,9,10,1,0,0,10,9,0,0,0,29,10,1
+modules/derpish/ticketing.py,py,code,2,language,0,0,26,6,0,0,0,2,2,5,0,0,10,2,0,0,0,22,2,5
+modules/derpish/unsure.py,py,code,2,language,0,0,77,40,2,0,0,11,6,29,0,0,72,39,2,0,0,17,6,29
+modules/derpish/views/derpish-learn.js,js,code,2,language,0,0,10,7,0,1,0,0,0,0,0,0,10,7,0,1,0,0,0,0
+modules/desktop/gen.py,py,code,8,portable and install,17,0,85,50,0,2,0,15,3,9,17,0,62,47,0,2,0,41,3,9
+modules/desktop/test_gen.py,py,test,8,portable and install,0,0,26,20,0,3,0,4,5,2,0,0,22,16,0,3,0,12,5,2
+modules/door/challenge.py,py,code,8,portable and install,13,0,201,37,0,2,0,66,13,7,8,0,28,7,0,0,0,276,13,7
+modules/door/door.py,py,code,8,portable and install,16,0,300,29,8,0,0,107,17,43,1,0,63,7,8,0,0,381,17,43
+modules/door/page.html,html,code,8,portable and install,1,70,80,19,0,0,42,79,12,0,1,70,39,18,0,0,42,124,9,0
+modules/door/test_door.py,py,test,8,portable and install,0,0,19,2,0,0,0,30,7,2,0,0,0,0,0,0,0,51,7,2
+modules/dossier/dossier.py,py,code,6,bi and data in/out,39,0,104,79,4,0,0,93,14,35,13,0,22,23,0,0,0,261,14,35
+modules/dossier/home.html,html,code,6,bi and data in/out,0,14,7,3,0,0,21,23,3,0,0,14,1,1,0,0,21,33,1,0
+modules/dossier/sample/make_sample.py,py,code,6,bi and data in/out,90,0,71,31,0,0,0,10,2,3,90,0,71,31,0,0,0,10,2,3
+modules/dossier/sample/out/app.html,html,code,6,bi and data in/out,3,119,173,149,0,21,19,49,24,0,3,119,157,137,0,14,19,84,24,0
+modules/dossier/test_dossier.py,py,test,6,bi and data in/out,6,0,103,38,4,18,0,60,9,13,6,0,101,37,4,18,0,63,9,13
+modules/fleet/agent.py,py,code,8,portable and install,6,0,63,16,0,17,0,67,15,22,0,0,10,2,0,17,0,140,15,22
+modules/fleet/box.py,py,code,8,portable and install,18,0,123,39,2,162,0,102,21,30,1,0,20,9,0,161,0,255,21,30
+modules/fleet/demo.py,py,code,8,portable and install,0,0,43,5,0,0,0,8,6,10,0,0,5,0,0,0,0,51,6,10
+modules/fleet/fleet.py,py,code,8,portable and install,53,0,252,90,0,8,0,177,31,38,17,0,65,35,0,8,0,455,31,38
+modules/fleet/live_run.py,py,code,8,portable and install,6,0,38,5,0,0,0,26,8,9,0,0,1,0,0,0,0,74,8,9
+modules/fleet/mutate.py,py,test,8,portable and install,0,0,0,0,0,0,0,3,4,7,0,0,0,0,0,0,0,3,4,7
+modules/fleet/test_fleet.py,py,test,8,portable and install,1,0,226,130,12,10,0,75,35,5,1,0,172,71,12,0,0,198,35,5
+modules/forks/forks.py,py,code,7,team and process,27,0,297,165,12,0,0,62,14,62,11,0,171,110,12,0,0,259,14,62
+modules/forks/mutate.py,py,test,7,team and process,0,0,0,0,0,0,0,3,4,7,0,0,0,0,0,0,0,3,4,7
+modules/forks/page.html,html,code,7,team and process,1,59,40,29,0,18,30,25,6,0,1,59,33,28,0,1,30,53,3,0
+modules/forks/test_forks.py,py,test,7,team and process,2,0,436,140,42,0,0,84,22,15,1,0,386,108,42,0,0,167,22,15
+modules/get-derpy/get_derpy.py,py,code,7,team and process,10,0,60,75,3,0,0,31,9,22,4,0,23,59,3,0,0,90,9,22
+modules/get-derpy/test_get_derpy.py,py,test,7,team and process,0,0,21,24,26,0,0,11,10,1,0,0,16,23,22,0,0,21,10,1
+modules/green/green.py,py,code,7,team and process,17,0,146,72,3,0,0,30,7,18,2,0,114,67,3,0,0,82,7,18
+modules/green/mutate.py,py,test,7,team and process,0,0,0,0,0,0,0,3,4,7,0,0,0,0,0,0,0,3,4,7
+modules/green/page.html,html,code,7,team and process,2,77,35,17,0,14,48,42,13,0,2,77,22,9,0,14,48,67,9,0
+modules/green/test_green.py,py,test,7,team and process,4,0,123,90,30,0,0,22,15,1,4,0,110,72,22,0,0,61,15,1
+modules/groovy/build.py,py,code,5,studio and viz,23,0,105,60,5,0,0,39,4,17,23,0,91,56,0,0,0,62,4,17
+modules/groovy/corpus/make_midi.py,py,code,5,studio and viz,3,0,56,36,0,0,0,7,2,6,2,0,47,34,0,0,0,19,2,6
+modules/groovy/corpus/run_corpus.js,js,code,5,studio and viz,0,0,7,4,0,0,0,8,1,0,0,0,2,4,0,0,0,13,1,0
+modules/groovy/groovy.css,css,code,5,studio and viz,0,301,0,0,0,0,0,0,0,0,0,301,0,0,0,0,0,0,0,0
+modules/groovy/groovy.js,js,code,5,studio and viz,30,0,411,131,0,61,0,169,1,0,0,0,194,74,0,42,0,492,1,0
+modules/groovy/loft/build.py,py,code,5,studio and viz,5,0,90,31,14,0,0,94,5,27,1,0,30,16,9,0,0,178,5,27
+modules/groovy/loft/core.js,js,code,5,studio and viz,5,0,221,81,0,3,0,108,1,0,0,0,124,64,0,2,0,228,1,0
+modules/groovy/loft/host_studio.js,js,code,5,studio and viz,2,0,23,11,0,0,0,35,1,0,0,0,10,7,0,0,0,54,1,0
+modules/groovy/loft/loft.css,css,code,5,studio and viz,0,188,0,0,0,0,0,0,0,0,0,188,0,0,0,0,0,0,0,0
+modules/groovy/loft/page.html,html,code,5,studio and viz,0,4,4,0,0,0,49,0,8,0,0,4,4,0,0,0,49,0,8,0
+modules/groovy/loft/receipt/apply.js,js,code,5,studio and viz,0,0,4,1,0,0,0,24,1,0,0,0,1,1,0,0,0,27,1,0
+modules/groovy/loft/receipt/make_empty.py,py,code,5,studio and viz,1,0,14,2,0,0,0,9,1,6,1,0,14,2,0,0,0,9,1,6
+modules/groovy/loft/receipt/minions/run.py,py,code,5,studio and viz,19,0,228,94,0,6,0,120,4,31,3,0,55,12,0,6,0,391,4,31
+modules/groovy/loft/receipt/minions/shoot.js,js,code,5,studio and viz,0,0,2,2,0,0,0,18,1,0,0,0,0,1,0,0,0,21,1,0
+modules/groovy/loft/receipt/minions/test_minions.py,py,test,5,studio and viz,6,0,13,41,0,0,0,29,8,3,4,0,6,24,0,0,0,55,8,3
+modules/groovy/loft/record_learn.js,js,code,5,studio and viz,1,0,7,1,0,0,0,32,2,0,1,0,2,1,0,0,0,38,1,0
+modules/groovy/loft/seed.py,py,code,5,studio and viz,11,0,150,18,3,13,0,11,2,10,0,0,16,2,3,0,0,185,2,10
+modules/groovy/loft/songs/from_lmms.py,py,code,5,studio and viz,21,0,87,49,0,0,0,9,3,9,19,0,34,26,0,0,0,87,3,9
+modules/groovy/loft/songs/measure_ear.js,js,code,5,studio and viz,0,0,7,2,0,0,0,5,1,0,0,0,7,2,0,0,0,5,1,0
+modules/groovy/loft/test_loft.js,js,test,5,studio and viz,0,0,53,18,0,16,0,65,1,0,0,0,14,6,0,13,0,119,1,0
+modules/groovy/loft/test_studio.js,js,test,5,studio and viz,0,0,2,0,0,0,0,39,0,0,0,0,1,0,0,0,0,40,0,0
+modules/groovy/loft/to_suite.py,py,code,5,studio and viz,15,0,22,10,6,0,0,4,3,8,2,0,5,1,0,0,0,49,3,8
+modules/groovy/loft/views/arrange.css,css,code,5,studio and viz,0,115,0,0,0,0,0,0,0,0,0,115,0,0,0,0,0,0,0,0
+modules/groovy/loft/views/arrange.js,js,code,5,studio and viz,0,0,150,56,0,3,0,93,1,0,0,0,70,18,0,1,0,213,1,0
+modules/groovy/loft/views/balls.css,css,code,5,studio and viz,0,24,0,0,0,0,0,0,0,0,0,24,0,0,0,0,0,0,0,0
+modules/groovy/loft/views/balls.js,js,code,5,studio and viz,3,0,91,26,0,0,0,49,1,0,3,0,60,18,0,0,0,88,1,0
+modules/groovy/loft/views/browser.css,css,code,5,studio and viz,0,46,0,0,0,0,0,0,0,0,0,46,0,0,0,0,0,0,0,0
+modules/groovy/loft/views/browser.js,js,code,5,studio and viz,2,0,33,21,0,0,0,29,1,0,0,0,14,5,0,0,0,66,1,0
+modules/groovy/loft/views/credits.css,css,code,5,studio and viz,0,19,0,0,0,0,0,0,0,0,0,19,0,0,0,0,0,0,0,0
+modules/groovy/loft/views/credits.js,js,code,5,studio and viz,1,0,27,12,0,0,0,15,1,0,1,0,23,12,0,0,0,19,1,0
+modules/groovy/loft/views/cross.css,css,code,5,studio and viz,0,6,0,0,0,0,0,0,0,0,0,6,0,0,0,0,0,0,0,0
+modules/groovy/loft/views/cross.js,js,code,5,studio and viz,0,0,40,3,0,0,0,13,1,0,0,0,27,2,0,0,0,27,1,0
+modules/groovy/loft/views/ear_core.js,js,code,5,studio and viz,2,0,52,10,0,0,0,0,1,0,2,0,52,10,0,0,0,0,1,0
+modules/groovy/loft/views/insight.css,css,code,5,studio and viz,0,24,0,0,0,0,0,0,0,0,0,24,0,0,0,0,0,0,0,0
+modules/groovy/loft/views/insight.js,js,code,5,studio and viz,15,0,39,13,0,0,0,15,1,0,3,0,23,7,0,0,0,49,1,0
+modules/groovy/loft/views/instrument.css,css,code,5,studio and viz,0,177,0,0,0,0,0,0,0,0,0,177,0,0,0,0,0,0,0,0
+modules/groovy/loft/views/instrument.js,js,code,5,studio and viz,6,0,93,30,0,0,0,75,1,0,0,0,57,17,0,0,0,130,1,0
+modules/groovy/loft/views/learn.css,css,code,5,studio and viz,0,17,0,0,0,0,0,0,0,0,0,17,0,0,0,0,0,0,0,0
+modules/groovy/loft/views/learn.js,js,code,5,studio and viz,0,0,36,13,0,0,0,16,1,0,0,0,10,6,0,0,0,49,1,0
+modules/groovy/loft/views/listen.css,css,code,5,studio and viz,0,7,0,0,0,0,0,0,0,0,0,7,0,0,0,0,0,0,0,0
+modules/groovy/loft/views/listen.js,js,code,5,studio and viz,1,0,23,12,0,0,0,10,1,0,1,0,19,12,0,0,0,14,1,0
+modules/groovy/loft/views/mixer.css,css,code,5,studio and viz,0,85,0,0,0,0,0,0,0,0,0,85,0,0,0,0,0,0,0,0
+modules/groovy/loft/views/mixer.js,js,code,5,studio and viz,0,0,71,30,0,1,0,53,1,0,0,0,43,17,0,0,0,95,1,0
+modules/groovy/loft/views/objects.css,css,code,5,studio and viz,0,7,0,0,0,0,0,0,0,0,0,7,0,0,0,0,0,0,0,0
+modules/groovy/loft/views/objects.js,js,code,5,studio and viz,0,0,23,10,0,0,0,9,1,0,0,0,7,1,0,0,0,34,1,0
+modules/groovy/loft/views/prompts.css,css,code,5,studio and viz,0,42,0,0,0,0,0,0,0,0,0,42,0,0,0,0,0,0,0,0
+modules/groovy/loft/views/prompts.js,js,code,5,studio and viz,0,0,28,12,0,0,0,22,1,0,0,0,14,2,0,0,0,46,1,0
+modules/groovy/loft/views/routing.css,css,code,5,studio and viz,0,50,0,0,0,0,0,0,0,0,0,50,0,0,0,0,0,0,0,0
+modules/groovy/loft/views/routing.js,js,code,5,studio and viz,1,0,61,24,0,0,0,44,1,0,0,0,40,19,0,0,0,71,1,0
+modules/groovy/loft/views/score.js,js,code,5,studio and viz,1,0,31,8,0,0,0,13,1,0,1,0,30,8,0,0,0,14,1,0
+modules/groovy/loft/views/songs.js,js,code,5,studio and viz,1,0,17,0,0,0,0,0,1,0,1,0,17,0,0,0,0,0,1,0
+modules/groovy/loft/views/test_arrange.js,js,test,5,studio and viz,0,0,27,3,0,1,0,144,1,0,0,0,7,0,0,0,0,168,1,0
+modules/groovy/loft/views/test_balls.js,js,test,5,studio and viz,0,0,36,7,0,5,0,35,1,0,0,0,20,1,0,0,0,62,1,0
+modules/groovy/loft/views/test_credits.js,js,test,5,studio and viz,0,0,9,15,0,0,0,20,1,0,0,0,1,1,0,0,0,42,1,0
+modules/groovy/loft/views/test_cross.js,js,test,5,studio and viz,0,0,20,5,0,0,0,47,1,0,0,0,10,0,0,0,0,62,1,0
+modules/groovy/loft/views/test_insight.js,js,test,5,studio and viz,0,0,8,7,0,0,0,58,1,0,0,0,4,0,0,0,0,69,1,0
+modules/groovy/loft/views/test_instrument.js,js,test,5,studio and viz,0,0,12,4,0,1,0,107,1,0,0,0,7,2,0,0,0,115,1,0
+modules/groovy/loft/views/test_learn.js,js,test,5,studio and viz,0,0,7,2,0,1,0,22,1,0,0,0,1,0,0,0,0,31,1,0
+modules/groovy/loft/views/test_listen.js,js,test,5,studio and viz,0,0,15,16,0,0,0,18,1,0,0,0,3,1,0,0,0,45,1,0
+modules/groovy/loft/views/test_mixer.js,js,test,5,studio and viz,0,0,34,9,0,1,0,111,1,0,0,0,12,2,0,0,0,141,1,0
+modules/groovy/loft/views/test_prompts.js,js,test,5,studio and viz,0,0,17,12,0,0,0,67,1,0,0,0,8,1,0,0,0,87,1,0
+modules/groovy/loft/views/test_score.js,js,test,5,studio and viz,0,0,12,7,0,0,0,19,1,0,0,0,2,5,0,0,0,31,1,0
+modules/groovy/loft/views/test_songs.js,js,test,5,studio and viz,1,0,6,7,0,0,0,22,1,0,1,0,2,2,0,0,0,31,1,0
+modules/groovy/loft/views/test_stores.js,js,test,5,studio and viz,0,0,2,2,0,0,0,6,1,0,0,0,0,1,0,0,0,9,1,0
+modules/groovy/loft/views/test_wild.js,js,test,5,studio and viz,0,0,24,7,0,3,0,25,1,0,0,0,11,0,0,0,0,48,1,0
+modules/groovy/loft/views/wild.css,css,code,5,studio and viz,0,39,0,0,0,0,0,0,0,0,0,39,0,0,0,0,0,0,0,0
+modules/groovy/loft/views/wild.js,js,code,5,studio and viz,1,0,51,14,0,0,0,44,1,0,0,0,17,8,0,0,0,85,1,0
+modules/groovy/musicxml.js,js,code,5,studio and viz,20,0,206,85,0,1,0,20,1,0,6,0,107,50,0,0,0,169,1,0
+modules/groovy/page.html,html,code,5,studio and viz,0,2,0,0,0,0,71,0,6,0,0,2,0,0,0,0,71,0,6,0
+modules/groovy/scores/make_ode.py,py,code,5,studio and viz,21,0,28,17,0,0,0,3,2,7,17,0,23,10,0,0,0,19,2,7
+modules/groovy/test_page.js,js,test,5,studio and viz,0,0,92,59,0,6,0,290,1,0,0,0,20,27,0,0,0,400,1,0
+modules/groovy/test_scores.js,js,test,5,studio and viz,1,0,47,28,0,0,0,39,1,0,0,0,15,4,0,0,0,96,1,0
+modules/groovy/test_toyview.js,js,test,5,studio and viz,0,0,8,9,0,0,0,45,1,0,0,0,3,0,0,0,0,59,1,0
+modules/groovy/toyview-demo.html,html,code,5,studio and viz,0,1,5,0,0,0,8,2,0,0,0,1,5,0,0,0,8,2,0,0
+modules/groovy/toyview.src.js,js,code,5,studio and viz,5,0,116,31,0,29,0,53,10,0,5,0,59,22,0,29,0,125,4,0
+modules/handover/handover.py,py,code,7,team and process,44,0,210,159,0,87,0,69,13,35,3,0,86,78,0,78,0,324,13,35
+modules/handover/mutate.py,py,test,7,team and process,0,0,0,0,0,0,0,3,4,7,0,0,0,0,0,0,0,3,4,7
+modules/handover/test_handover.py,py,test,7,team and process,9,0,123,132,14,0,0,47,13,2,7,0,71,99,14,0,0,134,13,2
+modules/history/history.py,py,code,7,team and process,14,0,299,161,13,28,0,83,6,36,9,0,111,96,2,0,0,380,6,36
+modules/history/page.html,html,code,7,team and process,3,80,46,25,0,7,89,59,5,0,2,80,22,11,0,7,89,102,1,0
+modules/history/test_history.py,py,test,7,team and process,1,0,50,50,10,0,0,29,7,1,1,0,36,38,8,0,0,57,7,1
+modules/hojak/hojak.py,py,code,5,studio and viz,2,0,117,59,5,29,0,26,8,13,2,0,84,55,3,29,0,65,8,13
+modules/hojak/preview.html,html,code,5,studio and viz,0,14,0,0,0,0,12,0,0,0,0,14,0,0,0,0,12,0,0,0
+modules/hojak/test_hojak.py,py,test,5,studio and viz,0,0,23,12,0,0,0,12,7,1,0,0,13,8,0,0,0,26,7,1
+modules/homes/studio.css,css,code,5,studio and viz,0,104,0,0,0,0,0,0,0,0,0,104,0,0,0,0,0,0,0,0
+modules/homes/studio.js,js,code,5,studio and viz,1,0,117,39,0,43,0,29,1,0,0,0,58,29,0,37,0,105,1,0
+modules/homes/studio.py,py,code,5,studio and viz,1,0,78,40,2,3,0,14,2,16,1,0,71,39,2,0,0,25,2,16
+modules/homes/test_studio.py,py,test,5,studio and viz,2,0,34,18,6,0,0,13,5,1,2,0,28,16,5,0,0,22,5,1
+modules/library/creators.py,py,code,3,semantic engine,9,0,78,46,4,0,0,9,4,26,9,0,63,43,3,0,0,28,4,26
+modules/library/library.py,py,code,3,semantic engine,4,0,182,59,5,0,0,39,6,18,4,0,111,47,4,0,0,123,6,18
+modules/library/music.py,py,code,3,semantic engine,3,0,18,25,0,0,0,12,3,10,3,0,5,5,0,0,0,45,3,10
+modules/library/mutate.py,py,test,3,semantic engine,0,0,0,0,0,0,0,3,4,7,0,0,0,0,0,0,0,3,4,7
+modules/library/page.src.html,html,code,3,semantic engine,2,81,41,17,0,24,60,51,3,0,0,81,15,7,0,6,60,107,3,0
+modules/library/studio.css,css,code,3,semantic engine,0,6,0,0,0,0,0,0,0,0,0,6,0,0,0,0,0,0,0,0
+modules/library/studio.js,js,code,3,semantic engine,0,0,27,7,0,15,0,11,1,0,0,0,4,4,0,0,0,52,1,0
+modules/library/test_library.py,py,test,3,semantic engine,17,0,128,101,17,12,0,29,16,4,17,0,124,98,16,12,0,37,16,4
+modules/library/test_page.js,js,test,3,semantic engine,0,0,7,5,0,0,0,70,0,0,0,0,1,0,0,0,0,81,0,0
+modules/library/test_studio.js,js,test,3,semantic engine,0,0,2,4,0,0,0,28,0,0,0,0,0,0,0,0,0,34,0,0
+modules/library/test_world.js,js,test,3,semantic engine,0,0,12,7,0,0,0,52,0,0,0,0,9,1,0,0,0,61,0,0
+modules/library/tree.css,css,code,3,semantic engine,0,36,0,0,0,0,0,0,0,0,0,36,0,0,0,0,0,0,0,0
+modules/library/tree.js,js,code,3,semantic engine,1,0,239,54,0,0,0,43,1,0,1,0,161,48,0,0,0,127,1,0
+modules/library/world.js,js,code,3,semantic engine,2,0,168,47,0,0,0,40,1,0,0,0,89,25,0,0,0,143,1,0
+modules/library/world.py,py,code,3,semantic engine,0,0,37,17,0,0,0,8,3,11,0,0,10,11,0,0,0,41,3,11
+modules/library/world.src.html,html,code,3,semantic engine,0,58,13,4,0,0,38,32,5,0,0,58,8,2,0,0,38,40,4,0
+modules/majordomo/majordomo.py,py,code,7,team and process,1,0,168,70,9,30,0,72,9,36,0,0,21,12,9,21,0,287,9,36
+modules/majordomo/test_majordomo.py,py,test,7,team and process,4,0,287,111,8,0,0,120,20,10,1,0,68,28,8,0,0,425,20,10
+modules/ossie/mutate.py,py,test,6,bi and data in/out,0,0,0,0,0,0,0,3,4,7,0,0,0,0,0,0,0,3,4,7
+modules/ossie/ossie_bridge.py,py,code,6,bi and data in/out,54,0,661,323,2,48,0,54,15,75,34,0,379,236,2,8,0,483,15,75
+modules/ossie/test_ossie_bridge.py,py,test,6,bi and data in/out,21,0,207,150,8,6,0,73,21,6,11,0,121,69,4,0,0,260,21,6
+modules/pbi-blend/make_page.py,py,code,6,bi and data in/out,1,0,52,16,6,0,0,22,8,11,1,0,44,16,2,0,0,34,8,11
+modules/pbi-blend/mutate.py,py,test,6,bi and data in/out,0,0,0,0,0,0,0,3,4,7,0,0,0,0,0,0,0,3,4,7
+modules/pbi-blend/pbi_blend.py,py,code,6,bi and data in/out,13,0,249,107,14,17,0,56,14,46,1,0,161,68,7,17,0,202,14,46
+modules/pbi-blend/test_pbi_blend.py,py,test,6,bi and data in/out,3,0,92,107,10,4,0,101,24,11,2,0,26,48,8,0,0,233,24,11
+modules/pbi-blend/two_tools_page.html,html,code,6,bi and data in/out,1,68,20,10,0,0,19,12,3,0,1,68,2,4,0,0,19,39,0,0
+modules/pbi-improve/mutate.py,py,test,6,bi and data in/out,0,0,0,0,0,0,0,3,4,7,0,0,0,0,0,0,0,3,4,7
+modules/pbi-improve/pbi_improve.py,py,code,6,bi and data in/out,39,0,465,163,10,20,0,80,13,56,18,0,238,102,8,7,0,404,13,56
+modules/pbi-improve/team_model.py,py,code,6,bi and data in/out,38,0,31,58,0,6,0,20,5,11,37,0,15,17,0,6,0,78,5,11
+modules/pbi-improve/test_pbi_improve.py,py,test,6,bi and data in/out,0,0,87,131,9,8,0,123,25,8,0,0,16,51,6,8,0,277,25,8
+modules/pinboard/pinboard.py,py,code,6,bi and data in/out,5,0,26,12,0,0,0,8,6,18,0,0,1,0,0,0,0,50,6,18
+modules/pocket-kin/kin.py,py,code,8,portable and install,15,0,266,113,1,7,0,48,5,67,6,0,165,90,0,7,0,182,5,67
+modules/pocket-kin/proof.py,py,code,8,portable and install,0,0,45,17,0,0,0,9,3,10,0,0,1,0,0,0,0,70,3,10
+modules/pocket-kin/test_kin.py,py,test,8,portable and install,0,0,69,108,0,0,0,4,11,2,0,0,63,95,0,0,0,23,11,2
+modules/process-log/gates.py,py,code,7,team and process,21,0,164,76,6,3,0,60,11,45,1,0,78,43,0,0,0,208,11,45
+modules/process-log/mutate.py,py,test,7,team and process,29,0,9,0,0,0,0,18,2,2,29,0,0,0,0,0,0,27,2,2
+modules/process-log/process.py,py,code,7,team and process,34,0,154,104,3,24,0,74,11,45,3,0,70,68,3,24,0,225,11,45
+modules/process-log/test_gates.py,py,test,7,team and process,20,0,35,49,0,0,0,28,17,0,20,0,34,42,0,0,0,36,17,0
+modules/process-log/test_process.py,py,test,7,team and process,15,0,46,138,0,0,0,41,20,0,15,0,35,116,0,0,0,74,20,0
+modules/pruned/page.html,html,code,7,team and process,1,46,47,29,0,12,31,15,8,0,1,46,39,22,0,0,31,46,4,0
+modules/pruned/pruned.py,py,code,7,team and process,25,0,60,30,3,10,0,29,7,25,25,0,34,27,0,10,0,61,7,25
+modules/pruned/test_pruned.py,py,test,7,team and process,0,0,11,7,12,0,0,7,7,1,0,0,11,7,12,0,0,7,7,1
+modules/pruned/tries/reconcile.py,py,code,7,team and process,10,0,190,89,0,0,0,48,8,20,10,0,90,70,0,0,0,167,8,20
+modules/pruned/tries/rowdiff.py,py,code,7,team and process,0,0,90,27,4,0,0,16,5,21,0,0,69,24,0,0,0,44,5,21
+modules/pruned/tries/test_reconcile.py,py,test,7,team and process,1,0,60,28,0,0,0,22,10,1,1,0,28,10,0,0,0,72,10,1
+modules/pruned/tries/test_rowdiff.py,py,test,7,team and process,0,0,15,21,0,0,0,2,6,0,0,0,15,21,0,0,0,2,6,0
+modules/rights/mutate.py,py,test,6,bi and data in/out,34,0,5,0,0,0,0,11,4,1,34,0,5,0,0,0,0,11,4,1
+modules/rights/rights.py,py,code,6,bi and data in/out,8,0,298,108,11,3,0,53,10,55,4,0,192,68,3,0,0,214,10,55
+modules/rights/test_rights.py,py,test,6,bi and data in/out,4,0,132,123,0,5,0,34,12,3,0,0,83,87,0,5,0,123,12,3
+modules/sandbox-mcp/serve.py,py,code,8,portable and install,7,0,113,37,0,3,0,39,17,17,2,0,32,7,0,0,0,158,17,17
+modules/sandbox-mcp/space/fetch_model.py,py,code,8,portable and install,0,0,3,4,0,0,0,13,6,2,0,0,2,3,0,0,0,15,6,2
+modules/sandbox-mcp/space/gateway.py,py,code,8,portable and install,4,0,75,34,0,10,0,89,19,19,3,0,14,9,0,10,0,176,19,19
+modules/sandbox-mcp/space/push.py,py,code,8,portable and install,2,0,12,7,0,0,0,27,8,8,0,0,0,0,0,0,0,48,8,8
+modules/sandbox-mcp/space/test_gateway.py,py,test,8,portable and install,0,0,69,63,0,0,0,50,21,7,0,0,32,46,0,0,0,104,21,7
+modules/sandbox-mcp/test_serve.py,py,test,8,portable and install,0,0,57,48,0,0,0,13,12,4,0,0,49,47,0,0,0,22,12,4
+modules/savant/bridge.py,py,code,3,semantic engine,1,0,24,9,0,0,0,17,6,17,1,0,19,9,0,0,0,22,6,17
+modules/savant/evaluate.py,py,code,3,semantic engine,7,0,62,16,0,0,0,11,8,12,0,0,47,10,0,0,0,39,8,12
+modules/savant/explain/evaluate_explain.py,py,code,3,semantic engine,0,0,29,11,0,0,0,15,9,8,0,0,0,0,0,0,0,55,9,8
+modules/savant/explain/faithful.py,py,code,3,semantic engine,0,0,75,61,0,0,0,11,5,16,0,0,72,57,0,0,0,18,5,16
+modules/savant/explain/run_cases.py,py,code,3,semantic engine,0,0,9,0,0,0,0,7,5,4,0,0,0,0,0,0,0,16,5,4
+modules/savant/fallback/bench.py,py,code,3,semantic engine,21,0,97,49,2,8,0,59,17,29,9,0,32,21,2,8,0,164,17,29
+modules/savant/fallback/bench_local.py,py,code,3,semantic engine,10,0,28,10,0,0,0,18,11,11,0,0,10,7,0,0,0,49,11,11
+modules/savant/fallback/evaluate_blind.py,py,code,3,semantic engine,0,0,27,1,0,0,0,8,6,4,0,0,7,1,0,0,0,28,6,4
+modules/savant/fallback/layers.py,py,code,3,semantic engine,2,0,9,10,0,0,0,4,3,7,2,0,2,7,0,0,0,14,3,7
+modules/savant/fallback/serve.py,py,code,3,semantic engine,5,0,66,37,0,0,0,32,16,26,5,0,49,28,0,0,0,58,16,26
+modules/savant/features.py,py,code,3,semantic engine,2,0,115,63,0,0,0,3,3,16,2,0,106,60,0,0,0,15,3,16
+modules/savant/heronwood.py,py,code,3,semantic engine,0,0,37,10,0,0,0,14,7,13,0,0,4,0,0,0,0,57,7,13
+modules/savant/hunches/eia_blind.py,py,code,3,semantic engine,0,0,15,0,0,0,0,10,8,10,0,0,2,0,0,0,0,23,8,10
+modules/savant/hunches/hunches.py,py,code,3,semantic engine,10,0,321,90,2,0,0,44,13,29,2,0,82,21,0,0,0,362,13,29
+modules/savant/lora/eval_lora.py,py,code,3,semantic engine,9,0,10,15,0,0,0,25,11,9,0,0,1,2,0,0,0,56,11,9
+modules/savant/lora/make_sft.py,py,code,3,semantic engine,4,0,16,8,0,3,0,15,7,10,0,0,2,6,0,3,0,35,7,10
+modules/savant/lora/train_lora.py,py,code,3,semantic engine,11,0,14,10,0,0,0,43,13,12,0,0,5,2,0,0,0,71,13,12
+modules/savant/make_corpus.py,py,code,3,semantic engine,17,0,161,56,3,0,0,64,8,22,11,0,20,9,3,0,0,258,8,22
+modules/savant/mutate.py,py,test,3,semantic engine,0,0,0,0,0,0,0,3,4,7,0,0,0,0,0,0,0,3,4,7
+modules/savant/mutate_helpers.py,py,test,3,semantic engine,30,0,8,0,0,0,0,15,4,1,30,0,8,0,0,0,0,15,4,1
+modules/savant/ossie_blind.py,py,code,3,semantic engine,4,0,55,19,0,0,0,33,9,15,4,0,6,11,0,0,0,90,9,15
+modules/savant/questions/questions.py,py,code,3,semantic engine,14,0,151,84,0,0,0,30,11,26,2,0,84,58,0,0,0,135,11,26
+modules/savant/rules.py,py,code,3,semantic engine,3,0,48,12,0,0,0,7,7,8,3,0,48,12,0,0,0,7,7,8
+modules/savant/run_all.py,py,code,3,semantic engine,2,0,3,3,0,0,0,18,8,11,0,0,3,0,0,0,0,23,8,11
+modules/savant/savant.py,py,code,3,semantic engine,12,0,260,98,4,2,0,50,16,36,2,0,108,64,0,0,0,252,16,36
+modules/savant/test_helpers.py,py,test,3,semantic engine,20,0,117,112,11,8,0,25,24,1,12,0,95,71,11,8,0,96,24,1
+modules/savant/test_savant.py,py,test,3,semantic engine,22,0,98,14,2,0,0,46,18,5,22,0,73,9,2,0,0,76,18,5
+modules/savant/tpcds.py,py,code,3,semantic engine,1,0,39,10,0,0,0,21,7,13,0,0,2,0,0,0,0,69,7,13
+modules/savant/tree/distill.py,py,code,3,semantic engine,0,0,93,17,4,0,0,25,9,21,0,0,57,10,0,0,0,72,9,21
+modules/swatch/swatch.py,py,code,5,studio and viz,12,0,32,17,1,0,0,3,5,12,6,0,31,15,1,0,0,12,5,12
+modules/switchboard/ask_ids.py,py,code,7,team and process,11,0,28,12,0,10,0,29,10,2,1,0,0,0,0,0,0,89,10,2
+modules/switchboard/communities/board.template.html,html,code,7,team and process,9,65,24,6,0,5,29,29,3,0,9,65,10,4,0,0,29,53,0,0
+modules/switchboard/communities/communities.py,py,code,7,team and process,14,0,132,53,3,18,0,30,11,26,6,0,50,29,3,18,0,144,11,26
+modules/switchboard/communities/interpret.py,py,code,7,team and process,13,0,149,63,4,0,0,27,6,31,3,0,130,58,4,0,0,61,6,31
+modules/switchboard/communities/mutate.py,py,test,7,team and process,0,0,0,0,0,0,0,3,4,7,0,0,0,0,0,0,0,3,4,7
+modules/switchboard/communities/test_communities.py,py,test,7,team and process,5,0,73,63,25,14,0,29,25,3,5,0,51,46,25,0,0,82,25,3
+modules/switchboard/communities/test_interpret.py,py,test,7,team and process,5,0,52,69,15,0,0,10,13,2,5,0,44,63,15,0,0,24,13,2
+modules/switchboard/communities/test_voices.py,py,test,7,team and process,12,0,112,177,39,4,0,18,20,2,11,0,93,154,39,4,0,61,20,2
+modules/switchboard/communities/voices.py,py,code,7,team and process,16,0,257,173,3,16,0,91,22,74,9,0,151,101,3,16,0,276,22,74
+modules/switchboard/demo.py,py,code,7,team and process,11,0,104,16,0,0,0,11,7,10,0,0,8,0,0,0,0,134,7,10
+modules/switchboard/mutate.py,py,test,7,team and process,0,0,0,0,0,0,0,3,4,7,0,0,0,0,0,0,0,3,4,7
+modules/switchboard/page.html,html,code,7,team and process,6,149,123,77,0,17,57,45,7,0,5,149,92,52,0,17,57,102,7,0
+modules/switchboard/record/record.js,js,code,7,team and process,0,0,9,4,0,5,0,61,1,0,0,0,5,4,0,5,0,66,0,0
+modules/switchboard/switchboard.py,py,code,7,team and process,73,0,751,298,0,10,0,222,25,143,11,0,339,126,0,0,0,878,25,143
+modules/switchboard/test_ask_ids.py,py,test,7,team and process,0,0,20,23,0,0,0,12,8,0,0,0,6,2,0,0,0,47,8,0
+modules/switchboard/test_switchboard.py,py,test,7,team and process,0,0,474,289,59,34,0,106,27,20,0,0,252,141,53,0,0,516,27,20
+modules/tabletop/tabletop.py,py,code,7,team and process,2,0,137,82,4,75,0,13,9,12,2,0,123,82,4,75,0,27,9,12
+modules/tabletop/test_tabletop.py,py,test,7,team and process,0,0,27,25,0,0,0,16,11,1,0,0,25,23,0,0,0,20,11,1
+modules/tasks/mutate.py,py,test,7,team and process,0,0,0,0,0,0,0,3,4,7,0,0,0,0,0,0,0,3,4,7
+modules/tasks/page.html,html,code,7,team and process,0,1,0,0,0,0,41,0,3,0,0,1,0,0,0,0,41,0,3,0
+modules/tasks/tasks.css,css,code,7,team and process,0,181,0,0,0,0,0,0,0,0,0,181,0,0,0,0,0,0,0,0
+modules/tasks/tasks.js,js,code,7,team and process,1,0,305,81,0,33,0,102,1,0,0,0,172,56,0,14,0,280,1,0
+modules/tasks/tasks.py,py,code,7,team and process,29,0,139,66,4,0,0,33,2,26,18,0,92,47,4,0,0,110,2,26
+modules/tasks/test_page.js,js,test,7,team and process,13,0,30,28,0,1,0,105,1,0,1,0,8,15,0,0,0,153,1,0
+modules/tasks/test_tasks.py,py,test,7,team and process,3,0,58,4,0,1,0,10,3,4,3,0,54,4,0,1,0,14,3,4
+modules/terrain/drivers/studio.js,js,code,7,team and process,0,0,6,3,0,0,0,34,1,0,0,0,1,0,0,0,0,42,1,0
+modules/terrain/terrain.py,py,code,7,team and process,3,0,87,24,5,21,0,52,2,17,1,0,54,16,3,14,0,104,2,17
+modules/terrain/test_terrain.py,py,test,7,team and process,0,0,14,11,0,0,0,9,4,0,0,0,14,10,0,0,0,10,4,0
+modules/terrain/views/terrain.html,html,code,7,team and process,0,6,0,0,0,0,3,0,0,0,0,6,0,0,0,0,3,0,0,0
+pages/build.py,py,code,9,tools and site,1,0,91,58,0,0,0,22,8,20,1,0,44,48,0,0,0,79,8,20
+pages/derpish-viz/draw.py,py,code,9,tools and site,14,0,127,104,9,16,0,12,6,15,14,0,102,102,9,16,0,39,6,15
+pages/diagrams/draw.py,py,code,9,tools and site,2,0,116,88,0,26,0,7,3,17,2,0,94,73,0,26,0,44,3,17
+pages/test_build.py,py,test,9,tools and site,0,0,29,30,15,0,0,27,13,6,0,0,16,21,15,0,0,49,13,6
+project/build_project.py,py,code,7,team and process,86,0,461,146,4,55,0,61,12,74,81,0,337,101,0,38,0,256,12,74
+project/demo_propagation.py,py,code,7,team and process,0,0,26,18,0,0,0,3,5,13,0,0,26,18,0,0,0,3,5,13
+project/ladder_page.html,html,code,7,team and process,4,40,29,37,0,6,23,10,4,0,4,40,26,34,0,3,23,19,4,0
+project/mutations.py,py,test,7,team and process,35,0,17,5,2,0,0,31,10,12,35,0,0,0,0,0,0,55,10,12
+project/test_project.py,py,test,7,team and process,2,0,214,90,6,7,0,31,8,10,2,0,170,68,5,5,0,100,8,10
+proposals/groovy-objects/convert.py,py,code,9,tools and site,41,0,24,4,10,58,0,10,3,9,41,0,5,2,6,58,0,35,3,9
+proposals/journeys-objects/convert.py,py,code,9,tools and site,211,0,128,4,10,0,0,9,3,12,211,0,114,3,6,0,0,28,3,12
+proposals/objects-spec/convert.py,py,code,9,tools and site,0,0,45,11,0,0,0,15,5,11,0,0,4,0,0,0,0,67,5,11
+proposals/objects-spec/measure.py,py,code,9,tools and site,0,0,20,15,0,0,0,26,9,5,0,0,2,6,0,0,0,53,9,5
+proposals/objects-spec/menus_snapshot.js,js,code,9,tools and site,0,0,14,8,0,0,0,15,1,0,0,0,3,3,0,0,0,32,0,0
+semantic-layer/campaign/app.html,html,code,3,semantic engine,10,292,290,78,0,64,49,62,36,0,10,292,208,60,0,55,49,181,26,0
+semantic-layer/campaign/campaign.py,py,code,3,semantic engine,2,0,154,65,0,0,0,5,5,29,2,0,154,65,0,0,0,5,5,29
+semantic-layer/campaign/check_page.js,js,code,3,semantic engine,0,0,4,0,0,0,0,11,0,0,0,0,1,0,0,0,0,14,0,0
+semantic-layer/campaign/embed.py,py,code,3,semantic engine,0,0,0,0,0,0,0,6,4,1,0,0,0,0,0,0,0,6,4,1
+semantic-layer/campaign/kernel_bridge.py,py,code,3,semantic engine,8,0,25,7,0,0,0,10,6,10,8,0,24,7,0,0,0,11,6,10
+semantic-layer/campaign/srd_extract.py,py,code,3,semantic engine,6,0,11,15,0,4,0,7,5,12,6,0,0,0,0,4,0,33,5,12
+semantic-layer/campaign/test_campaign.py,py,test,3,semantic engine,2,0,39,70,0,0,0,18,16,6,2,0,28,50,0,0,0,49,16,6
+semantic-layer/rowkit/rowkit.py,py,code,3,semantic engine,0,0,62,18,3,0,0,14,4,14,0,0,5,0,3,0,0,89,4,14
+semantic-layer/rowkit/test_rowkit.py,py,test,3,semantic engine,1,0,35,23,0,0,0,45,13,6,1,0,3,15,0,0,0,85,13,6
+semantic-layer/rowkit/typecheck.py,py,code,3,semantic engine,0,0,30,2,3,0,0,4,4,3,0,0,22,1,3,0,0,13,4,3
+semantic-layer/ux/adapt/adapt.css,css,code,5,studio and viz,0,113,0,0,0,0,0,0,0,0,0,113,0,0,0,0,0,0,0,0
+semantic-layer/ux/adapt/adapt.js,js,code,5,studio and viz,1,0,247,67,0,22,0,77,1,0,1,0,136,24,0,0,0,253,1,0
+semantic-layer/ux/adapt/canvas.css,css,code,5,studio and viz,0,107,0,0,0,0,0,0,0,0,0,107,0,0,0,0,0,0,0,0
+semantic-layer/ux/adapt/canvas.js,js,code,5,studio and viz,1,0,131,46,0,3,0,66,1,0,1,0,67,35,0,1,0,143,1,0
+semantic-layer/ux/adapt/mutations.js,js,test,5,studio and viz,26,0,10,1,0,0,0,13,1,0,26,0,8,1,0,0,0,15,1,0
+semantic-layer/ux/adapt/mutations_canvas.js,js,test,5,studio and viz,22,0,7,1,0,0,0,9,1,0,22,0,7,1,0,0,0,9,1,0
+semantic-layer/ux/adapt/mutations_source.js,js,test,5,studio and viz,16,0,7,1,0,0,0,9,1,0,16,0,7,1,0,0,0,9,1,0
+semantic-layer/ux/adapt/source.js,js,code,5,studio and viz,0,0,80,17,0,5,0,22,1,0,0,0,29,7,0,0,0,88,1,0
+semantic-layer/ux/adapt/test_adapt.js,js,test,5,studio and viz,0,0,38,6,0,10,0,227,1,0,0,0,17,2,0,0,0,262,1,0
+semantic-layer/ux/adapt/test_canvas.js,js,test,5,studio and viz,0,0,13,10,0,0,0,163,1,0,0,0,8,3,0,0,0,175,1,0
+semantic-layer/ux/adapt/test_source.js,js,test,5,studio and viz,0,0,25,5,0,0,0,82,1,0,0,0,11,0,0,0,0,101,1,0
+semantic-layer/ux/adapt/test_tabs.js,js,test,5,studio and viz,0,0,12,3,0,0,0,63,1,0,0,0,6,0,0,0,0,72,1,0
+semantic-layer/ux/app.html,html,code,5,studio and viz,150,691,1330,469,0,226,197,361,152,0,145,691,870,334,0,111,197,1127,101,0
+semantic-layer/ux/architecture_app.html,html,code,5,studio and viz,32,53,271,62,0,0,30,130,29,0,30,53,113,35,0,0,30,334,12,0
+semantic-layer/ux/architecture_bridge.py,py,code,5,studio and viz,21,0,43,26,2,0,0,10,7,17,0,0,3,5,0,0,0,94,7,17
+semantic-layer/ux/blocks/blocks.css,css,code,5,studio and viz,0,40,0,0,0,0,0,0,0,0,0,40,0,0,0,0,0,0,0,0
+semantic-layer/ux/blocks/blocks.js,js,code,5,studio and viz,0,0,44,19,0,0,0,32,1,0,0,0,26,11,0,0,0,58,1,0
+semantic-layer/ux/blocks/build_demo.py,py,code,5,studio and viz,0,0,1,3,0,0,0,9,3,7,0,0,1,0,0,0,0,12,3,7
+semantic-layer/ux/blocks/demo/demo.js,js,code,5,studio and viz,0,0,16,5,0,0,0,14,1,0,0,0,9,5,0,0,0,21,1,0
+semantic-layer/ux/blocks/demo/page.html,html,code,5,studio and viz,0,26,0,0,0,0,20,0,3,0,0,26,0,0,0,0,20,0,3,0
+semantic-layer/ux/blocks/test_blocks.js,js,test,5,studio and viz,0,0,9,12,0,2,0,65,1,0,0,0,5,0,0,1,0,82,1,0
+semantic-layer/ux/build_store.py,py,code,5,studio and viz,14,0,300,67,3,0,0,23,4,18,14,0,172,54,3,0,0,164,4,18
+semantic-layer/ux/byom/byom.css,css,code,5,studio and viz,0,28,0,0,0,0,0,0,0,0,0,28,0,0,0,0,0,0,0,0
+semantic-layer/ux/byom/byom.js,js,code,5,studio and viz,2,0,173,73,0,12,0,81,1,0,0,0,68,47,0,12,0,214,1,0
+semantic-layer/ux/byom/mutations.js,js,test,5,studio and viz,38,0,10,1,0,0,0,13,1,0,38,0,8,1,0,0,0,15,1,0
+semantic-layer/ux/byom/test_byom.js,js,test,5,studio and viz,3,0,65,47,0,6,0,181,1,0,3,0,26,1,0,0,0,272,1,0
+semantic-layer/ux/byom/test_byom_live.js,js,test,5,studio and viz,0,0,8,0,0,0,0,24,1,0,0,0,2,0,0,0,0,30,1,0
+semantic-layer/ux/dash/arrange.css,css,code,5,studio and viz,0,17,0,0,0,0,0,0,0,0,0,17,0,0,0,0,0,0,0,0
+semantic-layer/ux/dash/arrange.js,js,code,5,studio and viz,0,0,119,12,0,0,0,63,1,0,0,0,47,3,0,0,0,144,1,0
+semantic-layer/ux/dash/dash.css,css,code,5,studio and viz,0,130,0,0,0,0,0,0,0,0,0,130,0,0,0,0,0,0,0,0
+semantic-layer/ux/dash/dash.js,js,code,5,studio and viz,4,0,253,58,0,4,0,100,1,0,0,0,113,31,0,4,0,271,1,0
+semantic-layer/ux/dash/mutations.js,js,test,5,studio and viz,36,0,5,1,0,0,0,11,1,0,36,0,5,1,0,0,0,11,1,0
+semantic-layer/ux/dash/mutations_arrange.js,js,test,5,studio and viz,18,0,5,1,0,0,0,11,1,0,18,0,5,1,0,0,0,11,1,0
+semantic-layer/ux/dash/shots.js,js,code,5,studio and viz,0,0,4,0,0,0,0,16,1,0,0,0,2,0,0,0,0,18,1,0
+semantic-layer/ux/dash/test_arrange.js,js,test,5,studio and viz,0,0,19,5,0,0,0,82,1,0,0,0,7,0,0,0,0,99,1,0
+semantic-layer/ux/dash/test_dash.js,js,test,5,studio and viz,12,0,82,33,0,0,0,173,1,0,0,0,31,10,0,0,0,259,1,0
+semantic-layer/ux/dash/test_first_open.js,js,test,5,studio and viz,0,0,4,9,0,0,0,23,0,0,0,0,1,0,0,0,0,35,0,0
+semantic-layer/ux/dash/test_watch.js,js,test,5,studio and viz,0,0,4,12,0,1,0,29,0,0,0,0,1,0,0,0,0,45,0,0
+semantic-layer/ux/dash/watch.css,css,code,5,studio and viz,0,21,0,0,0,0,0,0,0,0,0,21,0,0,0,0,0,0,0,0
+semantic-layer/ux/dash/watch.js,js,code,5,studio and viz,0,0,38,16,0,3,0,27,1,0,0,0,8,1,0,0,0,75,1,0
+semantic-layer/ux/dock/dock.css,css,code,5,studio and viz,0,202,0,0,0,0,0,0,0,0,0,202,0,0,0,0,0,0,0,0
+semantic-layer/ux/dock/dock.js,js,code,5,studio and viz,5,0,318,82,0,4,0,196,1,0,1,0,116,46,0,4,0,438,1,0
+semantic-layer/ux/dock/layers.js,js,code,5,studio and viz,23,0,33,11,0,0,0,3,1,0,0,0,25,10,0,0,0,35,1,0
+semantic-layer/ux/dock/mutations.js,js,test,5,studio and viz,52,0,10,1,0,0,0,14,1,0,52,0,8,1,0,0,0,16,1,0
+semantic-layer/ux/dock/test_dock.js,js,test,5,studio and viz,0,0,90,29,0,0,0,223,1,0,0,0,26,2,0,0,0,314,1,0
+semantic-layer/ux/embed.py,py,code,5,studio and viz,3,0,20,4,2,0,0,58,12,23,3,0,8,0,1,0,0,75,12,23
+semantic-layer/ux/engines/build.py,py,code,5,studio and viz,3,0,40,16,0,0,0,24,8,10,3,0,24,11,0,0,0,45,8,10
+semantic-layer/ux/engines/engines.js,js,code,5,studio and viz,6,0,467,275,0,0,0,146,1,0,0,0,210,63,0,0,0,621,1,0
+semantic-layer/ux/engines/engines_data.js,js,code,5,studio and viz,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,2,0,0
+semantic-layer/ux/engines/panel.css,css,code,5,studio and viz,0,63,0,0,0,0,0,0,0,0,0,63,0,0,0,0,0,0,0,0
+semantic-layer/ux/engines/panel.js,js,code,5,studio and viz,0,0,54,19,0,0,0,12,1,0,0,0,27,7,0,0,0,51,1,0
+semantic-layer/ux/engines/test_engines.js,js,test,5,studio and viz,10,0,42,22,0,0,0,13,3,0,9,0,13,4,0,0,0,61,3,0
+semantic-layer/ux/engines/test_gpu_marks.js,js,test,5,studio and viz,8,0,91,47,0,14,0,158,3,0,0,0,18,6,0,4,0,292,1,0
+semantic-layer/ux/engines/test_page.js,js,test,5,studio and viz,1,0,37,25,0,3,0,74,5,0,0,0,10,4,0,0,0,129,2,0
+semantic-layer/ux/explain_app.html,html,code,5,studio and viz,8,78,201,91,0,28,66,21,2,0,8,78,176,87,0,20,66,58,2,0
+semantic-layer/ux/explain_bridge.py,py,code,5,studio and viz,2,0,64,13,0,42,0,9,6,22,2,0,21,7,0,3,0,97,6,22
+semantic-layer/ux/feel/feel.css,css,code,5,studio and viz,0,80,0,0,0,0,0,0,0,0,0,80,0,0,0,0,0,0,0,0
+semantic-layer/ux/feel/feel.js,js,code,5,studio and viz,7,0,287,43,0,5,0,126,1,0,1,0,132,16,0,5,0,314,1,0
+semantic-layer/ux/feel/feel_rows.py,py,code,5,studio and viz,1,0,8,2,0,0,0,2,2,3,1,0,3,2,0,0,0,7,2,3
+semantic-layer/ux/feel/looks.css,css,code,5,studio and viz,0,75,0,0,0,0,0,0,0,0,0,75,0,0,0,0,0,0,0,0
+semantic-layer/ux/feel/mutations.js,js,test,5,studio and viz,34,0,5,2,0,0,0,7,1,0,34,0,5,2,0,0,0,7,1,0
+semantic-layer/ux/feel/skin.py,py,code,5,studio and viz,2,0,104,71,1,0,0,1,4,13,2,0,104,71,1,0,0,1,4,13
+semantic-layer/ux/feel/styles.js,js,code,5,studio and viz,0,0,28,4,0,4,0,15,1,0,0,0,7,0,0,4,0,40,1,0
+semantic-layer/ux/feel/test_feel.js,js,test,5,studio and viz,0,0,50,14,0,2,0,127,1,0,0,0,15,6,0,0,0,172,1,0
+semantic-layer/ux/feel/test_styles.js,js,test,5,studio and viz,0,0,8,0,0,0,0,33,0,0,0,0,3,0,0,0,0,38,0,0
+semantic-layer/ux/feel/toy.css,css,code,5,studio and viz,0,48,0,0,0,0,0,0,0,0,0,48,0,0,0,0,0,0,0,0
+semantic-layer/ux/feel/toy.js,js,code,5,studio and viz,1,0,81,12,0,15,0,34,1,0,0,0,46,5,0,4,0,88,1,0
+semantic-layer/ux/flow/core.js,js,code,5,studio and viz,60,0,196,65,0,30,0,1,1,0,10,0,186,61,0,2,0,93,1,0
+semantic-layer/ux/flow/energy/build_energy.py,py,code,5,studio and viz,17,0,36,10,0,0,0,13,2,9,17,0,2,1,0,0,0,56,2,9
+semantic-layer/ux/flow/energy/build_sectors.py,py,code,5,studio and viz,12,0,38,21,0,0,0,24,2,21,12,0,5,6,0,0,0,72,2,21
+semantic-layer/ux/flow/flow.css,css,code,5,studio and viz,0,172,0,0,0,0,0,0,0,0,0,172,0,0,0,0,0,0,0,0
+semantic-layer/ux/flow/flow.js,js,code,5,studio and viz,50,0,343,78,0,24,0,145,1,0,3,0,123,40,0,3,0,471,1,0
+semantic-layer/ux/flow/journeys.js,js,code,5,studio and viz,2,0,35,36,0,3,0,0,1,0,2,0,35,36,0,3,0,0,1,0
+semantic-layer/ux/flow/layers.css,css,code,5,studio and viz,0,82,0,0,0,0,0,0,0,0,0,82,0,0,0,0,0,0,0,0
+semantic-layer/ux/flow/layers.js,js,code,5,studio and viz,26,0,186,109,0,2,0,31,1,0,26,0,165,95,0,2,0,66,1,0
+semantic-layer/ux/flow/layers_tab.js,js,code,5,studio and viz,4,0,54,9,0,19,0,22,1,0,0,0,7,0,0,1,0,100,1,0
+semantic-layer/ux/flow/loops.js,js,code,5,studio and viz,0,0,170,78,0,0,0,22,1,0,0,0,161,70,0,0,0,39,1,0
+semantic-layer/ux/flow/mutations.js,js,test,5,studio and viz,58,0,5,1,0,0,0,12,1,0,58,0,5,1,0,0,0,12,1,0
+semantic-layer/ux/flow/mutations_layers.js,js,test,5,studio and viz,33,0,5,1,0,0,0,12,1,0,33,0,5,1,0,0,0,12,1,0
+semantic-layer/ux/flow/mutations_loops.js,js,test,5,studio and viz,25,0,5,1,0,0,0,12,1,0,25,0,5,1,0,0,0,12,1,0
+semantic-layer/ux/flow/mutations_mobile.js,js,test,5,studio and viz,17,0,3,7,0,0,0,11,1,0,17,0,3,7,0,0,0,11,1,0
+semantic-layer/ux/flow/test_core.js,js,test,5,studio and viz,3,0,96,32,0,2,0,8,7,0,3,0,96,32,0,2,0,8,7,0
+semantic-layer/ux/flow/test_flow.js,js,test,5,studio and viz,1,0,131,45,0,0,0,144,1,0,0,0,39,2,0,0,0,280,1,0
+semantic-layer/ux/flow/test_layers.js,js,test,5,studio and viz,2,0,87,36,0,0,0,43,1,0,2,0,61,32,0,0,0,73,1,0
+semantic-layer/ux/flow/test_loops.js,js,test,5,studio and viz,3,0,63,17,0,1,0,33,2,0,3,0,47,13,0,1,0,53,2,0
+semantic-layer/ux/flow/test_mobile.js,js,test,5,studio and viz,0,0,19,5,0,0,0,47,1,0,0,0,2,0,0,0,0,69,1,0
+semantic-layer/ux/flow/test_view.js,js,test,5,studio and viz,8,0,14,8,0,0,0,23,1,0,8,0,6,3,0,0,0,36,1,0
+semantic-layer/ux/flow/view.js,js,code,5,studio and viz,4,0,179,107,0,0,0,7,1,0,4,0,160,96,0,0,0,37,1,0
+semantic-layer/ux/forms/aim.css,css,code,5,studio and viz,0,9,0,0,0,0,0,0,0,0,0,9,0,0,0,0,0,0,0,0
+semantic-layer/ux/forms/aim.js,js,code,5,studio and viz,0,0,73,18,0,0,0,19,1,0,0,0,21,4,0,0,0,85,1,0
+semantic-layer/ux/forms/box.css,css,code,5,studio and viz,0,68,0,0,0,0,0,0,0,0,0,68,0,0,0,0,0,0,0,0
+semantic-layer/ux/forms/deck.js,js,code,5,studio and viz,0,0,21,0,0,0,0,2,1,0,0,0,15,0,0,0,0,8,1,0
+semantic-layer/ux/forms/depth.css,css,code,5,studio and viz,0,36,0,0,0,0,0,0,0,0,0,36,0,0,0,0,0,0,0,0
+semantic-layer/ux/forms/depth.js,js,code,5,studio and viz,0,0,17,0,0,0,0,7,1,0,0,0,3,0,0,0,0,21,1,0
+semantic-layer/ux/forms/drill.css,css,code,5,studio and viz,0,32,0,0,0,0,0,0,0,0,0,32,0,0,0,0,0,0,0,0
+semantic-layer/ux/forms/drill.js,js,code,5,studio and viz,0,0,72,10,0,0,0,44,1,0,0,0,15,3,0,0,0,108,1,0
+semantic-layer/ux/forms/fields.css,css,code,5,studio and viz,0,36,0,0,0,0,0,0,0,0,0,36,0,0,0,0,0,0,0,0
+semantic-layer/ux/forms/fields.js,js,code,5,studio and viz,0,0,29,5,0,0,0,7,1,0,0,0,13,1,0,0,0,27,1,0
+semantic-layer/ux/forms/forms.css,css,code,5,studio and viz,0,22,0,0,0,0,0,0,0,0,0,22,0,0,0,0,0,0,0,0
+semantic-layer/ux/forms/forms.js,js,code,5,studio and viz,0,0,40,2,0,0,0,34,1,0,0,0,5,0,0,0,0,71,1,0
+semantic-layer/ux/forms/found.css,css,code,5,studio and viz,0,10,0,0,0,0,0,0,0,0,0,10,0,0,0,0,0,0,0,0
+semantic-layer/ux/forms/found.js,js,code,5,studio and viz,0,0,21,0,0,0,0,13,1,0,0,0,7,0,0,0,0,27,1,0
+semantic-layer/ux/forms/hold.css,css,code,5,studio and viz,0,11,0,0,0,0,0,0,0,0,0,11,0,0,0,0,0,0,0,0
+semantic-layer/ux/forms/hold.js,js,code,5,studio and viz,1,0,55,10,0,0,0,35,1,0,0,0,31,5,0,0,0,65,1,0
+semantic-layer/ux/forms/hover.css,css,code,5,studio and viz,0,56,0,0,0,0,0,0,0,0,0,56,0,0,0,0,0,0,0,0
+semantic-layer/ux/forms/hover.js,js,code,5,studio and viz,0,0,54,1,0,0,0,34,1,0,0,0,7,1,0,0,0,81,1,0
+semantic-layer/ux/forms/lean.css,css,code,5,studio and viz,0,19,0,0,0,0,0,0,0,0,0,19,0,0,0,0,0,0,0,0
+semantic-layer/ux/forms/lean.js,js,code,5,studio and viz,1,0,47,6,0,0,0,36,1,0,0,0,11,1,0,0,0,78,1,0
+semantic-layer/ux/forms/lift.css,css,code,5,studio and viz,0,10,0,0,0,0,0,0,0,0,0,10,0,0,0,0,0,0,0,0
+semantic-layer/ux/forms/lift.js,js,code,5,studio and viz,0,0,9,0,0,0,0,3,1,0,0,0,1,0,0,0,0,11,1,0
+semantic-layer/ux/forms/menu.css,css,code,5,studio and viz,0,95,0,0,0,0,0,0,0,0,0,95,0,0,0,0,0,0,0,0
+semantic-layer/ux/forms/menu.js,js,code,5,studio and viz,1,0,92,14,0,0,0,82,1,0,0,0,14,4,0,0,0,171,1,0
+semantic-layer/ux/forms/menubar.css,css,code,5,studio and viz,0,42,0,0,0,0,0,0,0,0,0,42,0,0,0,0,0,0,0,0
+semantic-layer/ux/forms/menubar.js,js,code,5,studio and viz,0,0,63,6,0,0,0,35,1,0,0,0,35,5,0,0,0,64,1,0
+semantic-layer/ux/forms/move.css,css,code,5,studio and viz,0,131,0,0,0,0,0,0,0,0,0,131,0,0,0,0,0,0,0,0
+semantic-layer/ux/forms/move.js,js,code,5,studio and viz,4,0,365,31,0,0,0,142,1,0,0,0,115,13,0,0,0,414,1,0
+semantic-layer/ux/forms/mutations_move.js,js,test,5,studio and viz,46,0,10,1,0,0,0,14,1,0,46,0,8,1,0,0,0,16,1,0
+semantic-layer/ux/forms/pad.css,css,code,5,studio and viz,0,32,0,0,0,0,0,0,0,0,0,32,0,0,0,0,0,0,0,0
+semantic-layer/ux/forms/pad.js,js,code,5,studio and viz,2,0,222,13,0,2,0,64,1,0,0,0,72,4,0,0,0,227,1,0
+semantic-layer/ux/forms/rig.css,css,code,5,studio and viz,0,165,0,0,0,0,0,0,0,0,0,165,0,0,0,0,0,0,0,0
+semantic-layer/ux/forms/rig.js,js,code,5,studio and viz,2,0,151,29,0,0,0,56,1,0,0,0,35,5,0,0,0,198,1,0
+semantic-layer/ux/forms/shape.css,css,code,5,studio and viz,0,114,0,0,0,0,0,0,0,0,0,114,0,0,0,0,0,0,0,0
+semantic-layer/ux/forms/shell.css,css,code,5,studio and viz,0,178,0,0,0,0,0,0,0,0,0,178,0,0,0,0,0,0,0,0
+semantic-layer/ux/forms/shell.js,js,code,5,studio and viz,0,0,101,4,0,0,0,33,1,0,0,0,19,1,0,0,0,118,1,0
+semantic-layer/ux/forms/test_aim.js,js,test,5,studio and viz,0,0,11,2,0,0,0,54,1,0,0,0,2,0,0,0,0,65,1,0
+semantic-layer/ux/forms/test_continuity.js,js,test,5,studio and viz,1,0,24,1,0,0,0,62,2,0,1,0,1,0,0,0,0,87,1,0
+semantic-layer/ux/forms/test_found.js,js,test,5,studio and viz,0,0,6,2,0,0,0,36,0,0,0,0,0,0,0,0,0,44,0,0
+semantic-layer/ux/forms/test_look.js,js,test,5,studio and viz,0,0,57,23,0,1,0,101,1,0,0,0,17,4,0,0,0,161,1,0
+semantic-layer/ux/forms/test_menu.js,js,test,5,studio and viz,0,0,29,13,0,0,0,90,0,0,0,0,8,3,0,0,0,121,0,0
+semantic-layer/ux/forms/test_menubar.js,js,test,5,studio and viz,0,0,13,1,0,0,0,29,1,0,0,0,9,0,0,0,0,34,1,0
+semantic-layer/ux/forms/test_more.js,js,test,5,studio and viz,1,0,21,10,0,0,0,81,1,0,0,0,8,2,0,0,0,103,1,0
+semantic-layer/ux/forms/test_move.js,js,test,5,studio and viz,4,0,67,32,0,0,0,354,1,0,3,0,23,4,0,0,0,427,1,0
+semantic-layer/ux/forms/test_pad.js,js,test,5,studio and viz,0,0,29,5,0,1,0,218,1,0,0,0,9,3,0,0,0,241,1,0
+semantic-layer/ux/forms/test_rig.js,js,test,5,studio and viz,1,0,17,5,0,0,0,55,1,0,0,0,3,2,0,0,0,73,1,0
+semantic-layer/ux/forms/test_rooms.js,js,test,5,studio and viz,0,0,21,10,0,0,0,41,0,0,0,0,7,2,0,0,0,63,0,0
+semantic-layer/ux/forms/test_shell.js,js,test,5,studio and viz,1,0,49,30,0,0,0,249,1,0,1,0,19,3,0,0,0,306,1,0
+semantic-layer/ux/hybrids/build.py,py,code,5,studio and viz,5,0,81,31,0,125,0,42,10,18,2,0,26,11,0,98,0,147,10,18
+semantic-layer/ux/hybrids/check.js,js,code,5,studio and viz,0,0,7,2,0,0,0,18,0,0,0,0,0,0,0,0,0,27,0,0
+semantic-layer/ux/hybrids/check_scenes.js,js,code,5,studio and viz,1,0,89,26,0,0,0,37,1,0,1,0,89,26,0,0,0,37,1,0
+semantic-layer/ux/hybrids/check_slots.js,js,code,5,studio and viz,1,0,52,22,0,0,0,21,0,0,0,0,12,3,0,0,0,81,0,0
+semantic-layer/ux/hybrids/entries/_scene-kit.js,js,code,5,studio and viz,10,0,125,51,0,0,0,8,0,0,0,0,106,43,0,0,0,45,0,0
+semantic-layer/ux/hybrids/entries/beast-window-web.js,js,code,5,studio and viz,3,0,90,23,0,17,0,19,0,0,3,0,56,5,0,0,0,88,0,0
+semantic-layer/ux/hybrids/entries/bramble-hub-fragility.js,js,code,5,studio and viz,1,0,81,39,0,0,0,7,0,0,1,0,77,39,0,0,0,11,0,0
+semantic-layer/ux/hybrids/entries/bramble-payer-exit.js,js,code,5,studio and viz,1,0,105,48,0,0,0,6,0,0,1,0,86,38,0,0,0,35,0,0
+semantic-layer/ux/hybrids/entries/ember-er-handoff.js,js,code,5,studio and viz,40,0,109,46,0,1,0,1,0,0,38,0,92,40,0,1,0,26,0,0
+semantic-layer/ux/hybrids/entries/ember-patient-threads.js,js,code,5,studio and viz,34,0,77,40,0,0,0,3,0,0,34,0,61,37,0,0,0,22,0,0
+semantic-layer/ux/hybrids/entries/opus-bars-open.js,js,code,5,studio and viz,1,0,69,33,0,34,0,2,0,0,1,0,51,29,0,32,0,26,0,0
+semantic-layer/ux/hybrids/entries/opus-scatter-net.js,js,code,5,studio and viz,0,0,52,15,0,0,0,0,0,0,0,0,52,15,0,0,0,0,0,0
+semantic-layer/ux/hybrids/entries/rivet-knockout.js,js,code,5,studio and viz,0,0,82,46,0,34,0,11,0,0,0,0,38,39,0,32,0,64,0,0
+semantic-layer/ux/hybrids/entries/scene-forest.js,js,code,5,studio and viz,8,0,113,90,0,0,0,31,0,0,8,0,55,61,0,0,0,118,0,0
+semantic-layer/ux/hybrids/entries/scene-hourglass.js,js,code,5,studio and viz,3,0,80,35,0,1,0,13,0,0,3,0,28,3,0,0,0,98,0,0
+semantic-layer/ux/hybrids/entries/scene-hybrid.js,js,code,5,studio and viz,0,0,52,28,0,40,0,15,0,0,0,0,18,13,0,40,0,64,0,0
+semantic-layer/ux/hybrids/entries/scene-reshape.js,js,code,5,studio and viz,1,0,46,25,0,34,0,13,0,0,1,0,23,18,0,34,0,43,0,0
+semantic-layer/ux/hybrids/entries/scene-same-total.js,js,code,5,studio and viz,2,0,83,50,0,33,0,4,0,0,2,0,37,23,0,33,0,77,0,0
+semantic-layer/ux/hybrids/entries/scene-star.js,js,code,5,studio and viz,3,0,108,40,0,35,0,20,0,0,3,0,53,22,0,35,0,93,0,0
+semantic-layer/ux/hybrids/entries/scene-tower.js,js,code,5,studio and viz,1,0,68,70,0,0,0,17,0,0,0,0,15,29,0,0,0,112,0,0
+semantic-layer/ux/hybrids/entries/scene-worlds.js,js,code,5,studio and viz,4,0,117,64,0,0,0,4,0,0,4,0,71,54,0,0,0,60,0,0
+semantic-layer/ux/hybrids/entries/skye-corona.js,js,code,5,studio and viz,1,0,80,42,0,0,0,1,0,0,1,0,75,42,0,0,0,6,0,0
+semantic-layer/ux/hybrids/entries/skye-loom.js,js,code,5,studio and viz,0,0,66,43,0,34,0,12,0,0,0,0,24,10,0,32,0,89,0,0
+semantic-layer/ux/hybrids/entries/wick-code-twins.js,js,code,5,studio and viz,1,0,105,44,0,35,0,30,0,0,0,0,49,27,0,33,0,106,0,0
+semantic-layer/ux/hybrids/kit.js,js,code,5,studio and viz,8,0,105,46,0,0,0,11,0,0,0,0,77,25,0,0,0,68,0,0
+semantic-layer/ux/hybrids/make_rows.py,py,code,5,studio and viz,1,0,16,4,0,0,0,6,3,4,0,0,3,1,0,0,0,23,3,4
+semantic-layer/ux/hybrids/plan.js,js,code,5,studio and viz,36,0,242,200,0,12,0,5,0,0,35,0,128,153,0,11,0,168,0,0
+semantic-layer/ux/hybrids/studio.js,js,code,5,studio and viz,23,0,162,86,0,19,0,80,0,0,0,0,41,41,0,0,0,288,0,0
+semantic-layer/ux/hybrids/studio_rows.js,js,code,5,studio and viz,1,0,17,12,0,0,0,3,0,0,1,0,16,11,0,0,0,5,0,0
+semantic-layer/ux/hybrids/tab.css,css,code,5,studio and viz,0,205,0,0,0,0,0,0,0,0,0,205,0,0,0,0,0,0,0,0
+semantic-layer/ux/hybrids/test_fromrows.js,js,test,5,studio and viz,1,0,16,4,0,0,0,7,1,0,1,0,16,4,0,0,0,7,1,0
+semantic-layer/ux/hybrids/test_plan.js,js,test,5,studio and viz,18,0,88,46,0,58,0,23,8,0,18,0,80,39,0,58,0,40,6,0
+semantic-layer/ux/hybrids/test_studio.js,js,test,5,studio and viz,0,0,15,17,0,0,0,104,0,0,0,0,1,0,0,0,0,135,0,0
+semantic-layer/ux/hybrids/test_studio_rows.js,js,test,5,studio and viz,0,0,2,1,0,0,0,11,0,0,0,0,2,1,0,0,0,11,0,0
+semantic-layer/ux/hybrids/tuck.js,js,code,5,studio and viz,0,0,76,22,0,1,0,55,1,0,0,0,35,9,0,1,0,109,1,0
+semantic-layer/ux/hybtab/tab.css,css,code,5,studio and viz,0,13,0,0,0,0,0,0,0,0,0,13,0,0,0,0,0,0,0,0
+semantic-layer/ux/hybtab/tab.js,js,code,5,studio and viz,0,0,57,10,0,0,0,40,1,0,0,0,10,3,0,0,0,94,1,0
+semantic-layer/ux/hybtab/test_tab.js,js,test,5,studio and viz,0,0,29,29,0,0,0,86,0,0,0,0,7,0,0,0,0,137,0,0
+semantic-layer/ux/hybtab/tip.css,css,code,5,studio and viz,0,2,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0
+semantic-layer/ux/journeys/build_journeys.py,py,code,5,studio and viz,2,0,50,16,14,0,0,21,3,29,1,0,15,3,14,0,0,70,3,29
+semantic-layer/ux/journeys/dotflow.js,js,code,5,studio and viz,0,0,307,83,0,86,0,134,1,0,0,0,113,48,0,71,0,378,1,0
+semantic-layer/ux/journeys/from_layer.py,py,code,5,studio and viz,2,0,15,11,2,0,0,13,2,12,2,0,0,3,0,0,0,38,2,12
+semantic-layer/ux/journeys/journeys_app.html,html,code,5,studio and viz,0,11,2,0,0,0,12,5,5,0,0,11,2,0,0,0,12,5,5,0
+semantic-layer/ux/journeys/make_journeys.py,py,code,5,studio and viz,45,0,231,83,3,0,0,45,1,23,41,0,160,75,3,0,0,128,1,23
+semantic-layer/ux/journeys/record_journeys.js,js,code,5,studio and viz,0,0,15,3,0,0,0,55,0,0,0,0,2,0,0,0,0,71,0,0
+semantic-layer/ux/journeys/record_phone.js,js,code,5,studio and viz,0,0,4,0,0,0,0,16,0,0,0,0,1,0,0,0,0,19,0,0
+semantic-layer/ux/journeys/record_week.js,js,code,5,studio and viz,0,0,10,0,0,0,0,27,0,0,0,0,2,0,0,0,0,35,0,0
+semantic-layer/ux/journeys/test_journeys.py,py,test,5,studio and viz,2,0,83,120,2,47,0,53,13,34,1,0,47,77,2,38,0,142,13,34
+semantic-layer/ux/journeys/test_journeys_page.js,js,test,5,studio and viz,0,0,12,18,0,0,0,43,0,0,0,0,2,0,0,0,0,71,0,0
+semantic-layer/ux/journeys/to_suite.py,py,code,5,studio and viz,29,0,56,13,6,0,0,5,3,13,0,0,23,3,0,0,0,83,3,13
+semantic-layer/ux/journeys/triage.js,js,code,5,studio and viz,1,0,195,114,0,46,0,3,1,0,1,0,193,112,0,46,0,7,1,0
+semantic-layer/ux/make_dictionary.py,py,code,5,studio and viz,0,0,254,2,0,0,0,2,1,5,0,0,254,2,0,0,0,2,1,5
+semantic-layer/ux/mut_verdict.js,js,code,5,studio and viz,0,0,15,8,0,0,0,0,1,0,0,0,15,8,0,0,0,0,1,0
+semantic-layer/ux/pagekit/pagekit.py,py,code,5,studio and viz,1,0,26,17,10,0,0,8,4,31,1,0,6,11,10,0,0,34,4,31
+semantic-layer/ux/pagekit/test_pagekit.py,py,test,5,studio and viz,0,0,24,28,9,0,0,32,10,1,0,0,0,11,9,0,0,73,10,1
+semantic-layer/ux/picker/mutations.js,js,test,5,studio and viz,0,0,5,1,0,26,0,11,1,0,0,0,5,1,0,26,0,11,1,0
+semantic-layer/ux/picker/picker.css,css,code,5,studio and viz,0,63,0,0,0,0,0,0,0,0,0,63,0,0,0,0,0,0,0,0
+semantic-layer/ux/picker/picker.js,js,code,5,studio and viz,2,0,184,33,0,0,0,80,1,0,0,0,73,18,0,0,0,208,1,0
+semantic-layer/ux/picker/test_picker.js,js,test,5,studio and viz,0,0,77,21,0,2,0,132,1,0,0,0,9,1,0,0,0,222,1,0
+semantic-layer/ux/pipeline_app.html,html,code,5,studio and viz,46,279,680,302,0,176,90,188,82,0,46,279,420,239,0,93,90,621,55,0
+semantic-layer/ux/pipeline_bridge.py,py,code,5,studio and viz,2,0,233,102,3,23,0,26,14,31,2,0,152,71,3,0,0,161,14,31
+semantic-layer/ux/pipeline_rows.py,py,code,5,studio and viz,2,0,53,19,0,0,0,3,5,1,0,0,7,2,0,0,0,68,5,1
+semantic-layer/ux/plan/mutations.js,js,test,5,studio and viz,32,0,6,1,0,0,0,12,0,0,32,0,6,1,0,0,0,12,0,0
+semantic-layer/ux/plan/routes.js,js,code,5,studio and viz,2,0,170,85,0,1,0,11,1,0,2,0,151,79,0,0,0,37,1,0
+semantic-layer/ux/plan/test_routes.js,js,test,5,studio and viz,31,0,48,40,0,0,0,73,0,0,30,0,9,3,0,0,0,150,0,0
+semantic-layer/ux/present/front.js,js,code,5,studio and viz,0,0,24,4,0,13,0,19,1,0,0,0,4,0,0,7,0,49,1,0
+semantic-layer/ux/present/present.css,css,code,5,studio and viz,0,127,0,0,0,0,0,0,0,0,0,127,0,0,0,0,0,0,0,0
+semantic-layer/ux/present/present.js,js,code,5,studio and viz,6,0,203,88,0,9,0,100,1,0,0,0,88,45,0,0,0,273,1,0
+semantic-layer/ux/present/test_present.js,js,test,5,studio and viz,0,0,19,31,0,25,0,98,0,0,0,0,9,2,0,24,0,138,0,0
+semantic-layer/ux/record/capture.js,js,code,5,studio and viz,0,0,16,9,0,0,0,35,1,0,0,0,2,1,0,0,0,58,0,0
+semantic-layer/ux/record/extract_hybrid.js,js,code,5,studio and viz,1,0,17,9,0,0,0,11,0,0,0,0,5,0,0,0,0,33,0,0
+semantic-layer/ux/record/hybrid-data.js,js,code,5,studio and viz,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
+semantic-layer/ux/record/hybrid.html,html,code,5,studio and viz,3,40,85,35,0,0,13,72,4,0,2,40,24,11,0,0,13,162,0,0
+semantic-layer/ux/record/rec_geometry.js,js,code,5,studio and viz,0,0,2,2,0,0,0,24,0,0,0,0,0,0,0,0,0,28,0,0
+semantic-layer/ux/record/rec_hybrid.js,js,code,5,studio and viz,0,0,1,0,0,0,0,10,0,0,0,0,1,0,0,0,0,10,0,0
+semantic-layer/ux/record/record.js,js,code,5,studio and viz,0,0,4,1,0,5,0,55,0,0,0,0,2,0,0,5,0,58,0,0
+semantic-layer/ux/record/record_adapt.js,js,code,5,studio and viz,0,0,2,0,0,0,0,29,0,0,0,0,2,0,0,0,0,29,0,0
+semantic-layer/ux/record/record_adapt_more.js,js,code,5,studio and viz,0,0,4,0,0,0,0,45,1,0,0,0,0,0,0,0,0,50,0,0
+semantic-layer/ux/record/record_adaptive_videos.js,js,code,5,studio and viz,8,0,15,2,0,27,0,126,3,0,8,0,3,0,0,0,0,170,0,0
+semantic-layer/ux/record/record_aim.js,js,code,5,studio and viz,0,0,2,2,0,0,0,19,0,0,0,0,0,0,0,0,0,23,0,0
+semantic-layer/ux/record/record_architecture.js,js,code,5,studio and viz,0,0,2,3,0,0,0,16,0,0,0,0,0,0,0,0,0,21,0,0
+semantic-layer/ux/record/record_crosstab.js,js,code,5,studio and viz,0,0,2,2,0,0,0,23,0,0,0,0,0,0,0,0,0,27,0,0
+semantic-layer/ux/record/record_dash.js,js,code,5,studio and viz,0,0,1,2,0,0,0,27,0,0,0,0,0,0,0,0,0,30,0,0
+semantic-layer/ux/record/record_explain.js,js,code,5,studio and viz,0,0,4,0,0,0,0,33,0,0,0,0,0,0,0,0,0,37,0,0
+semantic-layer/ux/record/record_feel.js,js,code,5,studio and viz,0,0,19,1,0,0,0,98,6,0,0,0,7,1,0,0,0,116,0,0
+semantic-layer/ux/record/record_flows.js,js,code,5,studio and viz,0,0,1,1,0,0,0,24,0,0,0,0,0,0,0,0,0,26,0,0
+semantic-layer/ux/record/record_forms_all.js,js,code,5,studio and viz,1,0,8,0,0,0,0,40,0,0,0,0,0,0,0,0,0,49,0,0
+semantic-layer/ux/record/record_forms_gallery.js,js,code,5,studio and viz,0,0,3,0,0,0,0,28,0,0,0,0,1,0,0,0,0,30,0,0
+semantic-layer/ux/record/record_hybrids.js,js,code,5,studio and viz,0,0,2,1,0,0,0,19,0,0,0,0,1,0,0,0,0,21,0,0
+semantic-layer/ux/record/record_layers.js,js,code,5,studio and viz,0,0,2,0,0,0,0,21,0,0,0,0,1,0,0,0,0,22,0,0
+semantic-layer/ux/record/record_links.js,js,code,5,studio and viz,0,0,3,0,0,0,0,27,0,0,0,0,0,0,0,0,0,30,0,0
+semantic-layer/ux/record/record_loops.js,js,code,5,studio and viz,0,0,6,0,0,0,0,17,0,0,0,0,3,0,0,0,0,20,0,0
+semantic-layer/ux/record/record_map.js,js,code,5,studio and viz,0,0,4,2,0,0,0,21,0,0,0,0,1,0,0,0,0,26,0,0
+semantic-layer/ux/record/record_menus.js,js,code,5,studio and viz,0,0,4,0,0,0,0,50,0,0,0,0,1,0,0,0,0,53,0,0
+semantic-layer/ux/record/record_pipeline.js,js,code,5,studio and viz,0,0,2,0,0,12,0,55,0,0,0,0,2,0,0,2,0,65,0,0
+semantic-layer/ux/record/record_pull.js,js,code,5,studio and viz,0,0,5,1,0,0,0,48,0,0,0,0,0,0,0,0,0,54,0,0
+semantic-layer/ux/record/record_rig_gallery.js,js,code,5,studio and viz,0,0,13,0,0,0,0,65,0,0,0,0,1,0,0,0,0,77,0,0
+semantic-layer/ux/record/record_snap.js,js,code,5,studio and viz,0,0,5,1,0,0,0,46,0,0,0,0,0,0,0,0,0,52,0,0
+semantic-layer/ux/record/record_source.js,js,code,5,studio and viz,0,0,2,0,0,0,0,20,0,0,0,0,1,0,0,0,0,21,0,0
+semantic-layer/ux/record/record_styles.js,js,code,5,studio and viz,1,0,5,0,0,0,0,17,0,0,1,0,1,0,0,0,0,21,0,0
+semantic-layer/ux/record/record_tall_table.js,js,code,5,studio and viz,0,0,4,2,0,0,0,16,0,0,0,0,0,0,0,0,0,22,0,0
+semantic-layer/ux/snap/kit.css,css,code,5,studio and viz,0,45,0,0,0,0,0,0,0,0,0,45,0,0,0,0,0,0,0,0
+semantic-layer/ux/snap/kit.js,js,code,5,studio and viz,1,0,135,40,0,7,0,91,1,0,0,0,59,24,0,1,0,190,1,0
+semantic-layer/ux/snap/links.css,css,code,5,studio and viz,0,48,0,0,0,0,0,0,0,0,0,48,0,0,0,0,0,0,0,0
+semantic-layer/ux/snap/links.js,js,code,5,studio and viz,2,0,128,32,0,1,0,74,1,0,0,0,44,18,0,1,0,174,1,0
+semantic-layer/ux/snap/make_teeth.py,py,code,5,studio and viz,2,0,3,1,3,0,0,10,2,2,0,0,1,0,3,0,0,15,2,2
+semantic-layer/ux/snap/mutations.js,js,test,5,studio and viz,0,0,5,0,0,18,0,11,1,0,0,0,5,0,0,18,0,11,1,0
+semantic-layer/ux/snap/mutations_kit.js,js,test,5,studio and viz,0,0,5,2,0,34,0,12,1,0,0,0,5,2,0,34,0,12,1,0
+semantic-layer/ux/snap/mutations_links.js,js,test,5,studio and viz,19,0,5,0,0,0,0,11,1,0,19,0,5,0,0,0,0,11,1,0
+semantic-layer/ux/snap/mutations_pull.js,js,test,5,studio and viz,21,0,5,0,0,0,0,11,1,0,21,0,5,0,0,0,0,11,1,0
+semantic-layer/ux/snap/pull.css,css,code,5,studio and viz,0,31,0,0,0,0,0,0,0,0,0,31,0,0,0,0,0,0,0,0
+semantic-layer/ux/snap/pull.js,js,code,5,studio and viz,2,0,135,23,0,0,0,40,1,0,0,0,75,20,0,0,0,105,1,0
+semantic-layer/ux/snap/snap.css,css,code,5,studio and viz,0,127,0,0,0,0,0,0,0,0,0,127,0,0,0,0,0,0,0,0
+semantic-layer/ux/snap/snap.js,js,code,5,studio and viz,2,0,248,55,0,2,0,137,1,0,0,0,95,24,0,0,0,325,1,0
+semantic-layer/ux/snap/test_kit.js,js,test,5,studio and viz,0,0,76,21,0,5,0,159,2,0,0,0,28,4,0,0,0,230,1,0
+semantic-layer/ux/snap/test_links.js,js,test,5,studio and viz,0,0,25,11,0,0,0,85,1,0,0,0,15,0,0,0,0,106,1,0
+semantic-layer/ux/snap/test_pull.js,js,test,5,studio and viz,0,0,34,6,0,0,0,71,1,0,0,0,13,0,0,0,0,98,1,0
+semantic-layer/ux/snap/test_snap.js,js,test,5,studio and viz,0,0,41,17,0,0,0,153,1,0,0,0,10,0,0,0,0,201,1,0
+semantic-layer/ux/store_studio.py,py,code,5,studio and viz,0,0,42,17,0,0,0,22,10,17,0,0,3,5,0,0,0,73,10,17
+semantic-layer/ux/studio_bridge.py,py,code,5,studio and viz,1,0,105,67,0,5,0,26,8,15,1,0,16,2,0,0,0,185,8,15
+semantic-layer/ux/suite/actions.js,js,code,5,studio and viz,2,0,518,142,0,2,0,94,1,0,0,0,412,127,0,1,0,218,1,0
+semantic-layer/ux/suite/app.js,js,code,5,studio and viz,1,0,329,28,0,5,0,152,1,0,0,0,135,15,0,2,0,363,1,0
+semantic-layer/ux/suite/build.py,py,code,5,studio and viz,2,0,159,90,0,0,0,31,13,19,2,0,44,31,0,0,0,205,13,19
+semantic-layer/ux/suite/charts.js,js,code,5,studio and viz,0,0,78,22,0,0,0,3,1,0,0,0,62,20,0,0,0,21,1,0
+semantic-layer/ux/suite/dash.js,js,code,5,studio and viz,0,0,99,12,0,0,0,20,1,0,0,0,80,10,0,0,0,41,1,0
+semantic-layer/ux/suite/dashplus.js,js,code,5,studio and viz,0,0,78,13,0,0,0,66,1,0,0,0,32,7,0,0,0,118,1,0
+semantic-layer/ux/suite/data-js/co2-map.js,js,code,5,studio and viz,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
+semantic-layer/ux/suite/data-js/co2-sources.js,js,code,5,studio and viz,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
+semantic-layer/ux/suite/data-js/cv-claims.js,js,code,5,studio and viz,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
+semantic-layer/ux/suite/data-js/cv-pop-health.js,js,code,5,studio and viz,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
+semantic-layer/ux/suite/data-js/energy.js,js,code,5,studio and viz,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
+semantic-layer/ux/suite/data-js/gb-attendance.js,js,code,5,studio and viz,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
+semantic-layer/ux/suite/data-js/gb-grades.js,js,code,5,studio and viz,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
+semantic-layer/ux/suite/data-js/gb-students.js,js,code,5,studio and viz,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
+semantic-layer/ux/suite/data-js/groovy-song.js,js,code,5,studio and viz,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
+semantic-layer/ux/suite/data-js/holds-co2-map.js,js,code,5,studio and viz,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
+semantic-layer/ux/suite/data-js/holds-co2-sources.js,js,code,5,studio and viz,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
+semantic-layer/ux/suite/data-js/holds-cv-claims.js,js,code,5,studio and viz,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
+semantic-layer/ux/suite/data-js/holds-gb-attendance.js,js,code,5,studio and viz,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
+semantic-layer/ux/suite/data-js/holds-mammal-tree.js,js,code,5,studio and viz,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
+semantic-layer/ux/suite/data-js/holds-ou-students.js,js,code,5,studio and viz,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
+semantic-layer/ux/suite/data-js/holds-ou-weekly.js,js,code,5,studio and viz,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
+semantic-layer/ux/suite/data-js/holds-tree-of-life.js,js,code,5,studio and viz,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
+semantic-layer/ux/suite/data-js/journeys-steps.js,js,code,5,studio and viz,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
+semantic-layer/ux/suite/data-js/mammal-tree.js,js,code,5,studio and viz,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
+semantic-layer/ux/suite/data-js/music.js,js,code,5,studio and viz,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
+semantic-layer/ux/suite/data-js/ou-students.js,js,code,5,studio and viz,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
+semantic-layer/ux/suite/data-js/ou-weekly.js,js,code,5,studio and viz,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
+semantic-layer/ux/suite/data-js/school.js,js,code,5,studio and viz,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
+semantic-layer/ux/suite/data-js/tree-of-life.js,js,code,5,studio and viz,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
+semantic-layer/ux/suite/data-js/tree.js,js,code,5,studio and viz,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
+semantic-layer/ux/suite/data-js/world.js,js,code,5,studio and viz,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
+semantic-layer/ux/suite/diagram.js,js,code,5,studio and viz,2,0,288,59,0,3,0,20,1,0,0,0,256,53,0,3,0,60,1,0
+semantic-layer/ux/suite/enginehost.js,js,code,5,studio and viz,0,0,53,10,0,0,0,19,1,0,0,0,16,4,0,0,0,62,1,0
+semantic-layer/ux/suite/fields.js,js,code,5,studio and viz,1,0,84,17,0,0,0,28,1,0,0,0,44,9,0,0,0,77,1,0
+semantic-layer/ux/suite/fieldspane.js,js,code,5,studio and viz,0,0,25,3,0,0,0,10,1,0,0,0,11,1,0,0,0,26,1,0
+semantic-layer/ux/suite/filters.js,js,code,5,studio and viz,2,0,179,40,0,1,0,52,1,0,0,0,133,36,0,0,0,105,1,0
+semantic-layer/ux/suite/gallery.css,css,code,5,studio and viz,0,21,0,0,0,0,0,0,0,0,0,21,0,0,0,0,0,0,0,0
+semantic-layer/ux/suite/gallery.html,html,code,5,studio and viz,0,0,0,0,0,0,17,0,0,0,0,0,0,0,0,0,17,0,0,0
+semantic-layer/ux/suite/gallery.js,js,code,5,studio and viz,0,0,50,3,0,0,0,17,1,0,0,0,29,1,0,0,0,40,1,0
+semantic-layer/ux/suite/make_data.py,py,code,5,studio and viz,20,0,40,13,0,0,0,28,6,11,13,0,7,2,0,0,0,79,6,11
+semantic-layer/ux/suite/mark-lights.html,html,code,5,studio and viz,0,17,12,0,0,0,19,16,0,0,0,17,3,0,0,0,19,25,0,0
+semantic-layer/ux/suite/objects.js,js,code,5,studio and viz,4,0,183,65,0,0,0,13,1,0,0,0,160,58,0,0,0,47,1,0
+semantic-layer/ux/suite/objects_lib.py,py,code,5,studio and viz,10,0,316,141,6,1,0,22,8,25,5,0,211,122,6,0,0,152,8,25
+semantic-layer/ux/suite/objview.css,css,code,5,studio and viz,0,47,0,0,0,0,0,0,0,0,0,47,0,0,0,0,0,0,0,0
+semantic-layer/ux/suite/objview.js,js,code,5,studio and viz,2,0,108,31,0,0,0,22,1,0,1,0,72,25,0,0,0,65,1,0
+semantic-layer/ux/suite/owndata.js,js,code,5,studio and viz,0,0,150,25,0,0,0,19,1,0,0,0,122,22,0,0,0,50,1,0
+semantic-layer/ux/suite/pad.css,css,code,5,studio and viz,0,50,0,0,0,0,0,0,0,0,0,50,0,0,0,0,0,0,0,0
+semantic-layer/ux/suite/pad.js,js,code,5,studio and viz,2,0,259,36,0,1,0,75,1,0,0,0,137,12,0,1,0,223,1,0
+semantic-layer/ux/suite/pptx.js,js,code,5,studio and viz,1,0,30,30,0,0,0,9,1,0,0,0,13,19,0,0,0,38,1,0
+semantic-layer/ux/suite/proposals/b3/verify_b3.js,js,code,5,studio and viz,3,0,230,130,0,0,0,49,17,0,3,0,101,32,0,0,0,283,10,0
+semantic-layer/ux/suite/qfile.js,js,code,5,studio and viz,1,0,55,16,0,0,0,25,1,0,0,0,39,10,0,0,0,48,1,0
+semantic-layer/ux/suite/quick.js,js,code,5,studio and viz,0,0,54,7,0,0,0,19,1,0,0,0,30,4,0,0,0,46,1,0
+semantic-layer/ux/suite/record_menus.js,js,code,5,studio and viz,0,0,4,0,0,0,0,34,0,0,0,0,2,0,0,0,0,36,0,0
+semantic-layer/ux/suite/record_pad.js,js,code,5,studio and viz,0,0,11,5,0,0,0,58,0,0,0,0,7,1,0,0,0,66,0,0
+semantic-layer/ux/suite/record_pair.js,js,code,5,studio and viz,0,0,4,0,0,0,0,37,0,0,0,0,2,0,0,0,0,39,0,0
+semantic-layer/ux/suite/record_parity.js,js,code,5,studio and viz,0,0,9,4,0,1,0,67,1,0,0,0,2,1,0,0,0,79,0,0
+semantic-layer/ux/suite/rows.js,js,code,5,studio and viz,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,4,0,0
+semantic-layer/ux/suite/security.js,js,code,5,studio and viz,0,0,44,8,0,0,0,8,1,0,0,0,36,8,0,0,0,16,1,0
+semantic-layer/ux/suite/select.js,js,code,5,studio and viz,1,0,256,34,0,0,0,72,1,0,0,0,151,31,0,0,0,181,1,0
+semantic-layer/ux/suite/semantic.css,css,code,5,studio and viz,0,67,0,0,0,0,0,0,0,0,0,67,0,0,0,0,0,0,0,0
+semantic-layer/ux/suite/semantic.js,js,code,5,studio and viz,3,0,762,231,0,0,0,76,1,0,0,0,689,201,0,0,0,182,1,0
+semantic-layer/ux/suite/sheetagg.js,js,code,5,studio and viz,0,0,16,3,0,0,0,4,1,0,0,0,13,2,0,0,0,8,1,0
+semantic-layer/ux/suite/smoke_all.js,js,code,5,studio and viz,0,0,4,1,0,0,0,14,0,0,0,0,0,0,0,0,0,19,0,0
+semantic-layer/ux/suite/suite.css,css,code,5,studio and viz,0,423,0,0,0,0,0,0,0,0,0,423,0,0,0,0,0,0,0,0
+semantic-layer/ux/suite/suite.html,html,code,5,studio and viz,0,0,0,0,0,0,62,0,0,0,0,0,0,0,0,0,62,0,0,0
+semantic-layer/ux/suite/suite.js,js,code,5,studio and viz,0,0,410,108,0,0,0,45,1,0,0,0,362,103,0,0,0,98,1,0
+semantic-layer/ux/suite/test_aliases.py,py,test,5,studio and viz,2,0,6,2,0,10,0,2,5,0,0,0,0,0,0,0,0,22,5,0
+semantic-layer/ux/suite/test_b3.js,js,test,5,studio and viz,0,0,41,34,0,0,0,34,0,0,0,0,5,4,0,0,0,100,0,0
+semantic-layer/ux/suite/test_datasets.py,py,test,5,studio and viz,3,0,14,5,0,0,0,12,10,1,0,0,2,5,0,0,0,27,10,1
+semantic-layer/ux/suite/test_diagram.js,js,test,5,studio and viz,0,0,31,16,0,0,0,91,0,0,0,0,19,5,0,0,0,114,0,0
+semantic-layer/ux/suite/test_drill.py,py,test,5,studio and viz,0,0,11,5,0,16,0,3,5,1,0,0,0,0,0,0,0,35,5,1
+semantic-layer/ux/suite/test_jd.js,js,test,5,studio and viz,2,0,31,19,0,0,0,159,0,0,1,0,17,2,0,0,0,191,0,0
+semantic-layer/ux/suite/test_objs.js,js,test,5,studio and viz,11,0,111,67,0,1,0,132,0,0,10,0,24,20,0,0,0,268,0,0
+semantic-layer/ux/suite/test_oc.js,js,test,5,studio and viz,0,0,5,2,0,0,0,57,0,0,0,0,3,0,0,0,0,61,0,0
+semantic-layer/ux/suite/test_pad.js,js,test,5,studio and viz,0,0,24,20,0,0,0,110,0,0,0,0,10,0,0,0,0,144,0,0
+semantic-layer/ux/suite/test_r3.js,js,test,5,studio and viz,0,0,16,10,0,0,0,109,0,0,0,0,10,0,0,0,0,125,0,0
+semantic-layer/ux/suite/test_r6.js,js,test,5,studio and viz,0,0,15,13,0,0,0,37,0,0,0,0,5,0,0,0,0,60,0,0
+semantic-layer/ux/suite/test_r7.js,js,test,5,studio and viz,0,0,54,37,0,0,0,94,0,0,0,0,28,1,0,0,0,156,0,0
+semantic-layer/ux/suite/test_r8.js,js,test,5,studio and viz,0,0,9,19,0,0,0,57,0,0,0,0,6,4,0,0,0,75,0,0
+semantic-layer/ux/suite/test_suite.js,js,test,5,studio and viz,1,0,42,43,0,0,0,665,1,0,0,0,21,4,0,0,0,727,0,0
+semantic-layer/ux/suite/test_transpose.py,py,test,5,studio and viz,0,0,19,8,0,0,0,3,4,1,0,0,18,8,0,0,0,4,4,1
+semantic-layer/ux/suite/test_voicehost.js,js,test,5,studio and viz,0,0,4,5,0,0,0,19,0,0,0,0,1,1,0,0,0,26,0,0
+semantic-layer/ux/suite/views.js,js,code,5,studio and viz,2,0,170,54,0,1,0,45,1,0,0,0,127,49,0,0,0,96,1,0
+semantic-layer/ux/suite/voicehost.js,js,code,5,studio and viz,2,0,25,7,0,0,0,1,1,0,0,0,22,7,0,0,0,6,1,0
+semantic-layer/ux/tall_table_app.html,html,code,5,studio and viz,40,48,387,100,0,0,34,89,19,0,40,48,197,45,0,0,34,348,5,0
+semantic-layer/ux/tall_table_bridge.py,py,code,5,studio and viz,2,0,26,9,3,38,0,8,6,13,1,0,3,0,0,0,0,82,6,13
+semantic-layer/ux/test_architecture_bridge.py,py,test,5,studio and viz,0,0,15,39,2,18,0,21,11,7,0,0,8,35,1,0,0,51,11,7
+semantic-layer/ux/test_pipeline_bridge.py,py,test,5,studio and viz,1,0,23,44,0,22,0,21,10,11,0,0,12,14,0,0,0,85,10,11
+semantic-layer/ux/test_pipeline_rows.py,py,test,5,studio and viz,0,0,32,10,0,0,0,17,11,1,0,0,0,0,0,0,0,59,11,1
+semantic-layer/ux/test_snap_kit.py,py,test,5,studio and viz,0,0,27,23,1,0,0,13,9,3,0,0,24,19,0,0,0,21,9,3
+semantic-layer/ux/test_store_studio.py,py,test,5,studio and viz,0,0,6,23,0,0,0,37,11,2,0,0,1,0,0,0,0,65,11,2
+semantic-layer/ux/test_studio_charts.py,py,test,5,studio and viz,0,0,15,21,10,0,0,32,15,11,0,0,0,0,8,0,0,70,15,11
+semantic-layer/ux/test_studio_dash.py,py,test,5,studio and viz,0,0,4,1,6,0,0,9,7,1,0,0,4,0,5,0,0,11,7,1
+semantic-layer/ux/test_studio_drawn.py,py,test,5,studio and viz,2,0,28,19,0,11,0,11,8,7,2,0,28,18,0,11,0,12,8,7
+semantic-layer/ux/test_studio_feel.py,py,test,5,studio and viz,0,0,51,48,8,0,0,15,12,2,0,0,49,43,8,0,0,22,12,2
+semantic-layer/ux/test_studio_snap.py,py,test,5,studio and viz,0,0,13,1,5,0,0,9,7,1,0,0,12,0,5,0,0,11,7,1
+semantic-layer/ux/test_tall_table_bridge.py,py,test,5,studio and viz,0,0,16,32,1,21,0,23,13,8,0,0,5,23,0,5,0,60,13,8
+semantic-layer/ux/viz/geo_extract.js,js,code,5,studio and viz,1,0,29,9,0,0,0,9,1,0,1,0,29,9,0,0,0,9,1,0
+semantic-layer/ux/viz/geometry/demo.html,html,code,5,studio and viz,6,37,53,9,0,0,62,29,1,0,0,37,16,4,0,0,62,77,1,0
+semantic-layer/ux/viz/geometry/mutations.js,js,test,5,studio and viz,23,0,8,0,0,0,0,13,1,0,23,0,2,0,0,0,0,19,1,0
+semantic-layer/ux/viz/geometry/rowmarks.js,js,code,5,studio and viz,9,0,201,94,0,0,0,20,1,0,0,0,171,54,0,0,0,99,1,0
+semantic-layer/ux/viz/geometry/rows.bundle.js,js,code,5,studio and viz,0,0,0,0,0,0,0,11,0,0,0,0,0,0,0,0,0,11,0,0
+semantic-layer/ux/viz/geometry/test_geometry.js,js,test,5,studio and viz,4,0,59,37,0,0,0,9,2,0,4,0,59,37,0,0,0,9,2,0
+semantic-layer/ux/viz/mutations.js,js,test,5,studio and viz,96,0,4,0,0,0,0,10,1,0,96,0,1,0,0,0,0,13,1,0
+semantic-layer/ux/viz/mutations_page.js,js,test,5,studio and viz,22,0,4,0,0,0,0,11,1,0,22,0,4,0,0,0,0,11,1,0
+semantic-layer/ux/viz/mutations_restricted.js,js,test,5,studio and viz,15,0,5,1,0,0,0,11,1,0,15,0,5,1,0,0,0,11,1,0
+semantic-layer/ux/viz/test_restricted.js,js,test,5,studio and viz,1,0,43,16,0,0,0,44,1,0,0,0,13,3,0,0,0,88,1,0
+semantic-layer/ux/viz/test_studio_page.js,js,test,5,studio and viz,11,0,114,52,0,0,0,115,1,0,0,0,16,2,0,0,0,274,1,0
+semantic-layer/ux/viz/test_viz.js,js,test,5,studio and viz,15,0,215,176,0,0,0,10,54,0,15,0,215,176,0,0,0,10,54,0
+semantic-layer/ux/viz/viz.css,css,code,5,studio and viz,0,203,0,0,0,0,0,0,0,0,0,203,0,0,0,0,0,0,0,0
+semantic-layer/ux/viz/viz.js,js,code,5,studio and viz,93,0,887,358,0,37,0,85,1,0,92,0,627,291,0,37,0,413,1,0
+semantic-layer/ux/voice/build.py,py,code,5,studio and viz,4,0,35,16,0,0,0,15,5,12,4,0,1,3,0,0,0,62,5,12
+semantic-layer/ux/voice/demo.css,css,code,5,studio and viz,0,40,0,0,0,0,0,0,0,0,0,40,0,0,0,0,0,0,0,0
+semantic-layer/ux/voice/demo.html,html,code,5,studio and viz,0,0,0,0,0,0,28,0,0,0,0,0,0,0,0,0,28,0,0,0
+semantic-layer/ux/voice/demo.js,js,code,5,studio and viz,1,0,51,6,0,14,0,26,1,0,0,0,6,1,0,0,0,91,1,0
+semantic-layer/ux/voice/record_voice.js,js,code,5,studio and viz,0,0,6,2,0,3,0,30,1,0,0,0,2,0,0,3,0,36,1,0
+semantic-layer/ux/voice/rows.js,js,code,5,studio and viz,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0
+semantic-layer/ux/voice/test_rows.py,py,test,5,studio and viz,0,0,5,7,0,0,0,11,7,2,0,0,4,6,0,0,0,13,7,2
+semantic-layer/ux/voice/test_voice.js,js,test,5,studio and viz,0,0,24,9,0,24,0,139,1,0,0,0,7,0,0,24,0,165,1,0
+semantic-layer/ux/voice/voice.css,css,code,5,studio and viz,0,140,0,0,0,0,0,0,0,0,0,140,0,0,0,0,0,0,0,0
+semantic-layer/ux/voice/voice.js,js,code,5,studio and viz,0,0,356,35,0,0,0,171,1,0,0,0,127,13,0,0,0,422,1,0
+semantic-layer/ux/wreck/bench_page.js,js,code,5,studio and viz,0,0,9,5,0,0,0,27,1,0,0,0,0,1,0,0,0,40,1,0
+semantic-layer/ux/wreck/build.py,py,code,5,studio and viz,4,0,33,18,0,0,0,36,13,8,3,0,24,11,0,0,0,53,13,8
+semantic-layer/ux/wreck/hcc_rows.py,py,code,5,studio and viz,9,0,43,4,2,0,0,17,7,7,8,0,7,0,0,0,0,60,7,7
+semantic-layer/ux/wreck/test_engine.js,js,test,5,studio and viz,0,0,127,77,0,0,0,33,1,0,0,0,16,8,0,0,0,213,1,0
+semantic-layer/ux/wreck/test_page.js,js,test,5,studio and viz,0,0,12,3,0,0,0,98,2,0,0,0,9,0,0,0,0,105,1,0
+semantic-layer/ux/wreck/wb.js,js,code,5,studio and viz,0,0,79,46,0,0,0,12,1,0,0,0,24,9,0,0,0,104,1,0
+semantic-layer/ux/wreck/wreck.css,css,code,5,studio and viz,0,239,0,0,0,0,0,0,0,0,0,239,0,0,0,0,0,0,0,0
+semantic-layer/ux/wreck/wreck.html,html,code,5,studio and viz,0,2,0,0,0,0,123,0,5,0,0,2,0,0,0,0,123,0,5,0
+semantic-layer/ux/wreck/wreck.js,js,code,5,studio and viz,12,0,518,162,0,0,0,410,2,0,0,0,64,16,0,0,0,1022,2,0
+site/build_site.py,py,code,9,tools and site,18,0,59,29,0,18,0,55,12,19,18,0,18,16,0,0,0,127,12,19
+site/evidence.py,py,code,9,tools and site,11,0,12,19,0,0,0,90,8,8,10,0,7,15,0,0,0,100,8,8
+site/index.html,html,code,9,tools and site,0,71,0,0,0,0,137,0,0,0,0,71,0,0,0,0,137,0,0,0
+site/record/og_card.html,html,code,9,tools and site,0,13,0,0,0,0,17,0,0,0,0,13,0,0,0,0,17,0,0,0
+site/record/record_hero.js,js,code,9,tools and site,0,0,52,9,0,4,0,165,10,0,0,0,19,2,0,0,0,217,2,0
+site/test_evidence_panel.py,py,test,9,tools and site,0,0,28,11,0,0,0,28,10,1,0,0,0,0,0,0,0,67,10,1
+site/test_evidence_scope.py,py,test,9,tools and site,0,0,32,15,0,0,0,27,9,10,0,0,28,15,0,0,0,31,9,10
+team/build_team_page.py,py,code,7,team and process,15,0,33,44,6,19,0,6,6,13,15,0,22,37,6,19,0,24,6,13
+testing/check_os_gates.py,py,test,9,tools and site,7,0,45,17,0,0,0,27,9,11,0,0,2,2,0,0,0,92,9,11
+testing/history-replay/replay.py,py,test,9,tools and site,6,0,52,10,0,0,0,28,9,1,6,0,11,5,0,0,0,74,9,1
+testing/history-replay/test_replay.py,py,test,9,tools and site,0,0,3,3,6,0,0,8,6,1,0,0,0,2,6,0,0,12,6,1
+testing/test_os_gates.py,py,test,9,tools and site,5,0,20,14,0,0,0,32,10,1,0,0,1,0,0,0,0,70,10,1
+testing/usability/check_floor.py,py,test,9,tools and site,0,0,69,20,0,0,0,32,2,24,0,0,6,1,0,0,0,114,2,24
+testing/usability/fixture_conventional.html,html,test,9,tools and site,0,13,4,2,0,0,23,16,0,0,0,13,3,2,0,0,23,17,0,0
+testing/usability/probe_workspace.js,js,test,9,tools and site,14,0,110,29,0,0,0,280,2,0,9,0,17,5,0,0,0,403,1,0
+tools/bi-check/pbir_schema_check.py,py,code,9,tools and site,0,0,13,6,0,0,0,14,6,7,0,0,3,1,0,0,0,29,6,7
+tools/bi-check/tableau_shape_check.py,py,code,9,tools and site,3,0,70,53,0,0,0,7,4,25,3,0,63,51,0,0,0,16,4,25
+tools/bi-check/twb_xsd_check.py,py,code,9,tools and site,0,0,10,9,0,6,0,26,6,11,0,0,4,0,0,6,0,41,6,11
+tools/code-layer/layer.py,py,code,9,tools and site,2,0,265,102,25,0,0,87,16,31,1,0,75,25,21,0,0,359,16,31
+tools/code-layer/page.html,html,code,9,tools and site,2,53,61,19,0,0,34,47,6,0,0,53,22,3,0,0,34,107,3,0
+tools/code-layer/test_layer.py,py,test,9,tools and site,0,0,25,27,0,37,0,21,9,2,0,0,18,22,0,37,0,33,9,2
+tools/code-layer/view.py,py,code,9,tools and site,0,0,22,11,0,4,0,20,7,5,0,0,1,0,0,4,0,52,7,5
+tools/code-size/count.py,py,code,9,tools and site,2,0,11,2,0,0,0,9,2,0,2,0,2,1,0,0,0,19,2,0
+tools/core-line/build_map.py,py,code,9,tools and site,30,0,37,19,0,84,0,22,6,7,30,0,2,0,0,84,0,76,6,7
+tools/core-line/check.py,py,code,9,tools and site,6,0,144,63,0,0,0,63,10,30,5,0,51,27,0,0,0,193,10,30
+tools/core-line/map.html,html,code,9,tools and site,1,38,14,1,0,0,20,6,1,0,1,38,1,0,0,0,20,21,0,0
+tools/core-line/test_check.py,py,test,9,tools and site,0,0,56,33,29,24,0,32,12,4,0,0,42,27,29,24,0,52,12,4
+tools/data-in-code/survey.py,py,code,9,tools and site,4,0,94,29,16,0,0,49,9,12,2,0,14,11,10,0,0,155,9,12
+tools/data-in-code/survey_js.mjs,js,code,9,tools and site,0,0,75,20,0,0,0,8,8,0,0,0,75,20,0,0,0,8,8,0
+tools/data-in-code/test_survey.py,py,test,9,tools and site,0,0,2,8,0,29,0,11,8,1,0,0,2,8,0,29,0,11,8,1
+tools/dup-scan/check.py,py,code,9,tools and site,6,0,102,41,0,0,0,50,14,26,4,0,44,28,0,0,0,123,14,26
+tools/dup-scan/fat.py,py,code,9,tools and site,1,0,41,23,0,0,0,15,7,14,1,0,6,14,0,0,0,59,7,14
+tools/mutate/run.py,py,test,9,tools and site,6,0,147,47,0,0,0,208,23,43,0,0,18,24,0,0,0,366,23,43
+tools/mutate/test_run.py,py,test,9,tools and site,0,0,100,73,0,97,0,292,15,5,0,0,35,32,0,0,0,495,15,5
+tools/regen_bundles.py,py,code,9,tools and site,0,0,5,10,0,0,0,11,1,8,0,0,5,8,0,0,0,13,1,8
+tools/worklist/test_worklist.py,py,test,9,tools and site,0,0,14,10,0,4,0,10,6,1,0,0,10,9,0,0,0,19,6,1
+tools/worklist/worklist.py,py,code,9,tools and site,6,0,48,20,0,0,0,17,8,2,0,0,34,10,0,0,0,47,8,2

@@ -34,3 +34,13 @@ jobs:
           npm install --no-save --prefix /tmp/acorn acorn@8
           NODE_PATH=/tmp/acorn/node_modules python tools/data-in-code/test_survey.py
           NODE_PATH=/tmp/acorn/node_modules python tools/data-in-code/survey.py --summary > /dev/null
+      - name: Code layer (every shape member rebuilds from its rows)
+        run: |
+          python tools/code-layer/test_layer.py
+          python tools/code-layer/layer.py --out /tmp/code-layer --summary
+      - name: Architecture walk (rows, Mad Libs card or host code, kernel upward)
+        run: |
+          NODE_PATH=/tmp/acorn/node_modules python tools/data-in-code/walk/test_walk.py
+          NODE_PATH=/tmp/acorn/node_modules python tools/data-in-code/walk/walk.py --out /tmp/walk
+      - name: Fork walk-to-rows (sampled functions said in Derpish agree with the Python)
+        run: python modules/derpish/findings/walk/fork.py

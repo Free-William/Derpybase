@@ -30,6 +30,8 @@ import re
 KINDS = ("text", "script", "json", "fn")
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("_safe_json()", "code/fork/semantic-layer/ux/pagekit/pagekit")
 def _safe_json(text):
     """Make JSON text safe inside <script> (</, <!--, U+2028, U+2029) while staying valid JSON."""
     return (text.replace("</", "<\\/")

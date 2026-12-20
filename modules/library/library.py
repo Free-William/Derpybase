@@ -61,11 +61,14 @@ DATASET_FIELDS = ['dataset', 'title', 'publisher', 'landing', 'url', 'format', '
 STATUSES = {'proposed', 'approved', 'retired'}
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("gate_fields()", "code/fork/modules/library/library")
 def gate_fields(lib, r):
     miss = [k for k in ('dataset', 'title', 'url', 'licence', 'credit', 'about', 'found_by') if not (r.get(k) or '').strip()]
     return f'missing {", ".join(miss)}' if miss else ''
 
 
+@_dfork.said("gate_https()", "code/fork/modules/library/library")
 def gate_https(lib, r):
     return '' if r['url'].startswith('https://') else 'the url must be https'
 

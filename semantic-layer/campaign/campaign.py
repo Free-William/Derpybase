@@ -78,6 +78,8 @@ def sheet():
     return {a: v for a, v, _ in SHEET}
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("option_id()", "code/fork/semantic-layer/campaign/campaign")
 def option_id(key, sub=None):
     return "feat:" + key + (":" + sub if sub else "")
 

@@ -144,6 +144,8 @@ def lighten(h):
 COLOUR_PROPS = ('background', 'background-color', 'color', 'fill', 'stroke')
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("_is_colour_prop()", "code/fork/semantic-layer/ux/feel/skin")
 def _is_colour_prop(k):
     return k in COLOUR_PROPS or (k.startswith('border') and not k.endswith(('radius', 'image', 'width', 'style', 'collapse', 'spacing')))
 

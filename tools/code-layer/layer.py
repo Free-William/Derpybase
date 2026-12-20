@@ -175,6 +175,8 @@ def size(n):
 
 
 # ---- objects ------------------------------------------------------------------------------------------------------
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("group_of()", "code/fork/tools/code-layer/layer")
 def group_of(rel):
     parts = rel.split("/")
     return "/".join(parts[:2]) if len(parts) > 2 else parts[0] if len(parts) > 1 else "(root)"

@@ -87,6 +87,8 @@ def parameters_tmdl(dbfacts, server=None):
     return "\n".join(out)
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("mode_for()", "code/fork/modules/pbi-blend/pbi_blend")
 def mode_for(dbfacts, mode):
     if dbfacts["kind"] == "sqlite" and mode == "directquery":
         return "import", "Generic ODBC sources import only in Power BI; DirectQuery isn't offered for them"

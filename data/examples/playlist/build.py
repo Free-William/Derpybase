@@ -16,6 +16,8 @@ import exlib  # noqa: E402
 import creators as CR  # noqa: E402
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("secs()", "code/fork/data/examples/playlist/build")
 def secs(m):
     if not m:
         return ""

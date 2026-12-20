@@ -203,6 +203,8 @@ def collisions(posts):
     return {k: sorted(v, key=order_key) for k, v in by.items() if len(v) > 1}
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("next_number()", "code/fork/coordination/ledger")
 def next_number(posts, claims, series):
     nums = [int(r["number"]) for r in list(posts) + list(claims) if r["series"] == series]
     return (max(nums) + 1) if nums else 1

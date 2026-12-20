@@ -34,12 +34,15 @@ def palette():
     return {r["token"]: r for r in rows("palette")}
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("colour()", "code/fork/modules/hojak/hojak")
 def colour(token, theme, pal):
     if not token:
         return "none"
     return pal[token][theme] if theme in THEMES else "var(--%s)" % token
 
 
+@_dfork.said("nums()", "code/fork/modules/hojak/hojak")
 def nums(geom):
     return [float(v) for v in geom.split()]
 

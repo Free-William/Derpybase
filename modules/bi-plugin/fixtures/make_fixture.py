@@ -30,6 +30,8 @@ ORDER BY p.payer_code, m.month_key
 """
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("state()", "code/fork/modules/bi-plugin/fixtures/make_fixture")
 def state(n, paid, held):
     if held:
         return "partial"

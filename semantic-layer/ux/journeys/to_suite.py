@@ -28,6 +28,8 @@ def lin_at(series, t):
     return series[-1][1]
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("step_at()", "code/fork/semantic-layer/ux/journeys/to_suite")
 def step_at(series, t):
     v = series[0][1]
     for ta, va in series:

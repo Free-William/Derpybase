@@ -264,6 +264,8 @@ def answer_after(cfg, box, after_id):
     return None
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("role_of()", "code/fork/installer/connect")
 def role_of(ents, writer):
     """A linked computer's role (front, or '' for an ordinary computer), read from its writer's row."""
     return (ents.get("member:" + writer) or {}).get("role", "")
@@ -683,6 +685,7 @@ def team_path(cfg, work=None):
     return Path(work) / "team" if work else None
 
 
+@_dfork.said("_keeps_here()", "code/fork/installer/connect")
 def _keeps_here(r, cfg):
     """Where this computer puts a part: 'shared', 'local', or None (not here)."""
     k = r["keep"]
@@ -1665,6 +1668,7 @@ def open_sign_in(row, launch=True):
     return args
 
 
+@_dfork.said("own()", "code/fork/installer/connect")
 def own(cfg, app, msg):
     """This agent's own words: written by this computer's writer AND signed with its --from. A message from the
     cloud that starts "claude on beast: ..." is addressed to it, not by it."""
@@ -2109,6 +2113,7 @@ def _by_tier(cfg, derpy_home, app, st, new, t):
     return keep
 
 
+@_dfork.said("overran()", "code/fork/installer/connect")
 def overran(row, st, now):
     """Has this agent's last run gone past its row's max_run_minutes (agent-runners.csv; 180 when blank)?"""
     started = float(st.get("started") or st.get("reply_of") or now)

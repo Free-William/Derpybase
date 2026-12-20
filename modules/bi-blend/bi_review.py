@@ -25,6 +25,8 @@ def groups(attributes, path=Path(__file__).with_name("review_groups.csv")):
     return selected, defaults
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("hidden()", "code/fork/modules/bi-blend/bi_review")
 def hidden(v):
     if v in (True, False):
         return v, None

@@ -287,6 +287,8 @@ def lint(path):
     return {"workbook": wb, "sheets": len(sheets), "findings": findings}
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("lint_md()", "code/fork/modules/bi-lint/lint")
 def lint_md(results):
     out = ["# Workbook lint", "", "Read-only: nothing in these workbooks was changed. %s." % VERSION, ""]
     for res in results:

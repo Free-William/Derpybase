@@ -35,15 +35,19 @@ NEEDED_RULES = ("for-not-as", "grounded", "no-invent", "no-relay")
 CLOUD = "Your cloud agent"
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("rows()", "code/fork/modules/switchboard/communities/interpret")
 def rows(d, kind):
     return [r for r in d.get("interpreting", []) if r["kind"] == kind]
 
 
+@_dfork.said("one()", "code/fork/modules/switchboard/communities/interpret")
 def one(d, kind, default=""):
     r = rows(d, kind)
     return r[0]["text"] if r else default
 
 
+@_dfork.said("interpreter()", "code/fork/modules/switchboard/communities/interpret")
 def interpreter(d):
     return one(d, "who", "hearth")
 
@@ -149,6 +153,7 @@ def packet(d, home, play_sources=()):
     return "\n".join(lines)
 
 
+@_dfork.said("tell()", "code/fork/modules/switchboard/communities/interpret")
 def tell(d, kind):
     return [r for r in d.get("tellapart", []) if r["kind"] == kind]
 

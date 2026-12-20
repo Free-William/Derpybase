@@ -104,6 +104,8 @@ def current(rows):
     return out
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("is_held()", "code/fork/modules/bi-blend/blend")
 def is_held(attrs):
     s = attrs.get("_state")
     return bool(s and s["status"] == "held")
@@ -116,6 +118,7 @@ def _position(v):
         return float("inf")       # sorted() is stable: unplaced items keep the database's order, after placed ones
 
 
+@_dfork.said("usable()", "code/fork/modules/bi-blend/blend")
 def usable(r, include_proposed):
     return r["status"] == "approved" or (include_proposed and r["status"] == "proposed")
 
@@ -896,6 +899,7 @@ def db_witness(db, ir, requests):
             "checks": checks}
 
 
+@_dfork.said("node_is_count()", "code/fork/modules/bi-blend/blend")
 def node_is_count(formula):
     return formula.strip().startswith(("count_rows(", "count_distinct("))
 

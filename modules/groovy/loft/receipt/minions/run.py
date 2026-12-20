@@ -484,6 +484,8 @@ def run_one(model, level, args, script, checks, pool, harness, out_root):
     return summary
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("corr_last()", "code/fork/modules/groovy/loft/receipt/minions/run")
 def corr_last(log):
     """For each ask, its last word: the correction when there was one, else the ask."""
     last = {}

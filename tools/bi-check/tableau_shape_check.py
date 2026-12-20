@@ -34,6 +34,8 @@ FLAGGED = {"object-graph": "ObjectModelEncapsulateLegacy", "folders-common": "Sc
            "table-description": "TableDescription"}   # 2026.2 still saves this one behind its flag
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("_plain()", "code/fork/tools/bi-check/tableau_shape_check")
 def _plain(tag):
     return tag.split("...", 1)[1] if tag.startswith("_.fcp.") and ".true..." in tag else tag
 

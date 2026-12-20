@@ -62,6 +62,8 @@ def sha256_file(path):
     return h.hexdigest()
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("verify_seal()", "code/fork/modules/pruned/tries/reconcile")
 def verify_seal(actual_sha, expected_seal, min_hex=12):
     if not expected_seal:
         return "unverified"
@@ -130,6 +132,7 @@ def inspect_submission(path, label=None, expected_seal=None, schema=None, rules=
     }
 
 
+@_dfork.said("norm_token()", "code/fork/modules/pruned/tries/reconcile")
 def norm_token(tok):
     if len(tok) >= 6 and tok.endswith("ing"):
         return tok[:-3]

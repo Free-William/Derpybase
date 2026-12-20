@@ -158,6 +158,8 @@ def age_on(dob, on):
         a += 1
     return a
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("band()", "code/fork/semantic-layer/ux/build_store")
 def band(a):
     if a is None: return '(held: DOB conflict)'
     if a < 1: return '0'

@@ -37,6 +37,8 @@ def merged(face, base=None, face_rows=None):
     return face_rows + [r for r in base if (r["kind"], r["key"]) not in own]   # the face's order leads
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("size()", "code/fork/modules/desktop/gen")
 def size(v):
     w, h = v.lower().split("x")
     return int(w), int(h)

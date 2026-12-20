@@ -257,6 +257,8 @@ def sha(p):
         return hashlib.sha256(f.read()).hexdigest()
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("norm()", "code/fork/modules/savant/fallback/bench")
 def norm(tag):
     """Ollama lists an untagged pull as name:latest (BEAST, Habitat 596)."""
     tag = tag or ""

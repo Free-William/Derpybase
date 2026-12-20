@@ -1542,6 +1542,8 @@ def _job_cli(steps, title):
     return 0
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("_home_url()", "code/fork/installer/derpy")
 def _home_url(cfg):
     port = cfg.get("home_live_port") or cfg.get("home_port")
     return "http://127.0.0.1:%d/?t=%s" % (int(port), cfg["home_token"]) if port and cfg.get("home_token") else ""

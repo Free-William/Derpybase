@@ -200,6 +200,8 @@ def learn_words(corpus):
     return out, known
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("caption()", "code/fork/modules/savant/savant")
 def caption(toks, words, table_entity=()):
     """Sentence-case caption from tokens and the word table; an unseen token stays as itself."""
     out = []

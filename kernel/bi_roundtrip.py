@@ -94,6 +94,8 @@ def column(t, name):
     raise KeyError("no column %r in %r" % (name, t["name"]))
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("caption()", "code/fork/kernel/bi_roundtrip")
 def caption(o):
     return o.get("caption") or o["name"]
 
@@ -122,6 +124,7 @@ def _find_measure(ir, ref):
     return None, None
 
 
+@_dfork.said("visible_columns()", "code/fork/kernel/bi_roundtrip")
 def visible_columns(ir, t):
     """Columns the export audience may read. Hiding isn't access control: a restricted field is left out of the
     file entirely, not shipped hidden (doc 12, section 9)."""
@@ -129,6 +132,7 @@ def visible_columns(ir, t):
     return [c for c in t["columns"] if AUDIENCE.get((c.get("derpy") or {}).get("sensitivity") or "internal", 1) <= lvl]
 
 
+@_dfork.said("exportable()", "code/fork/kernel/bi_roundtrip")
 def exportable(o, dialect):
     """A measure or calculated column the target can carry: a typed formula, or an expression already written in
     the target's own language. Anything else is blocked and left out of the file (the receipt lists it)."""
@@ -143,6 +147,7 @@ def exportable(o, dialect):
     return True
 
 
+@_dfork.said("visible_measures()", "code/fork/kernel/bi_roundtrip")
 def visible_measures(ir, t):
     lvl = AUDIENCE[ir.get("audience", "internal")]
     return [m for m in t.get("measures", []) if AUDIENCE.get((m.get("derpy") or {}).get("sensitivity") or "internal", 1) <= lvl]
@@ -150,6 +155,7 @@ def visible_measures(ir, t):
 
 # ------------------------------------------------------------------------------------------------ formats
 
+@_dfork.said("fmt_to_pbi()", "code/fork/kernel/bi_roundtrip")
 def fmt_to_pbi(f):
     if not f:
         return None
@@ -278,11 +284,13 @@ def parse_formula(ir, text):
     raise ValueError("not in the vocabulary: %s(...)" % op)
 
 
+@_dfork.said("_q()", "code/fork/kernel/bi_roundtrip")
 def _q(name):
     """Quote a TMDL/DAX object name when it isn't a plain identifier."""
     return name if re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", name) else "'" + name.replace("'", "''") + "'"
 
 
+@_dfork.said("_qt()", "code/fork/kernel/bi_roundtrip")
 def _qt(name):
     """A table reference inside generated DAX: always quoted. A bare name can parse as something else, e.g.
     ISFILTERED(Member) when table Member has a column Member (BEAST-Claude 447: all six state measures errored)."""
@@ -340,6 +348,7 @@ def chasm_tables(ir, m):
     return sorted(t for t in one if not table(ir, t).get("hidden"))
 
 
+@_dfork.said("_pbi_columns()", "code/fork/kernel/bi_roundtrip")
 def _pbi_columns(ir, t):
     """The column captions the TMDL writes for a table, value-label columns included."""
     out = []
@@ -408,6 +417,7 @@ def to_tableau_calc(ir, tree, inline=False):
     return {"sum": "SUM(%s)", "count_distinct": "COUNTD(%s)", "min": "MIN(%s)", "max": "MAX(%s)"}[op] % ref
 
 
+@_dfork.said("formula_text()", "code/fork/kernel/bi_roundtrip")
 def formula_text(tree):
     op = tree["op"]
     if op == "measure":
@@ -436,6 +446,7 @@ _DAX_OPAQUE = [(re.compile(r"\bCALCULATE(TABLE)?\s*\(", re.I), "filter-context c
                (re.compile(r"\bUSERPRINCIPALNAME|USERNAME\s*\(", re.I), "user-dependent")]
 
 
+@_dfork.said("_unq()", "code/fork/kernel/bi_roundtrip")
 def _unq(s):
     s = s.strip()
     return s[1:-1].replace("''", "'") if s.startswith("'") else s
@@ -644,10 +655,12 @@ _SUMMARIZE = {"sum": "sum", "count": "count", "distinct_count": "distinctCount",
               "average": "average", "none": "none"}
 
 
+@_dfork.said("_desc_lines()", "code/fork/kernel/bi_roundtrip")
 def _desc_lines(text, indent):
     return ["%s/// %s" % (indent, line) if line else "%s///" % indent for line in text.split("\n")] if text else []
 
 
+@_dfork.said("_tmdl_prop_value()", "code/fork/kernel/bi_roundtrip")
 def _tmdl_prop_value(v):
     return v.replace("\n", " ")
 
@@ -673,6 +686,7 @@ def _m_source(ir, t):
             "    Typed") % (fname, types)
 
 
+@_dfork.said("pbi_data_folder()", "code/fork/kernel/bi_roundtrip")
 def pbi_data_folder(ir):
     """None (the default): rows travel inside the model, the way Power BI's own 'Enter data' stores them, so the file
     opens with data on any machine (BEAST-Claude 434: a folder parameter left a fresh open empty). A path: rows are read
@@ -1266,23 +1280,27 @@ def _desc(parent, text):
             r.text = line + ("\n" if i < len(text.split("\n")) - 1 else "")
 
 
+@_dfork.said("tableau_folder()", "code/fork/kernel/bi_roundtrip")
 def tableau_folder(path):
     """Tableau's data pane has one level of folders (the published schema has no nested <folder>): nested paths are
     flattened, which the receipt reports as a presentation fallback."""
     return " / ".join(p for p in path.split("/") if p)
 
 
+@_dfork.said("_rel_name()", "code/fork/kernel/bi_roundtrip")
 def _rel_name(t):
     src = t.get("source") or {}
     return src.get("tableau_relation") or (src.get("file") or t["name"] + ".csv")
 
 
+@_dfork.said("_data_file()", "code/fork/kernel/bi_roundtrip")
 def _data_file(t):
     """The packaged file a table's rows travel in: its own file name when it has one (a relation named fct_claim whose
     rows ship as fct_claim.csv), else the relation name."""
     return (t.get("source") or {}).get("file") or _rel_name(t)
 
 
+@_dfork.said("_relation_attrs()", "code/fork/kernel/bi_roundtrip")
 def _relation_attrs(t, cname):
     src = t.get("source") or {}
     if src.get("kind") == "sql" and src.get("sql"):
@@ -1424,6 +1442,7 @@ def mf_ratio_sides(ir, m):
     return num, den, _tableau_dim_fields(ir, rn - rd), _tableau_dim_fields(ir, rd - rn), neither
 
 
+@_dfork.said("_same_at_grain()", "code/fork/kernel/bi_roundtrip")
 def _same_at_grain(agg, fields, zn=False):
     """True in a view that has none of `fields` on a shelf: EXCLUDE of a field that isn't in the view changes nothing,
     and EXCLUDE of one that is gives the total across it, which differs unless the cell holds all of it. zn=True
@@ -1545,6 +1564,7 @@ def to_tableau_sources(ir):
 
 
 
+@_dfork.said("tableau_order()", "code/fork/kernel/bi_roundtrip")
 def tableau_order(ir):
     """Tables in the order Desktop saves the relation collection: the root (the first fact, a table with outgoing
     relationships) first, then every other table sorted by relation name, which is also the order of the objects.
@@ -1587,6 +1607,7 @@ _FLAGGED = {"object-graph": "ObjectModelEncapsulateLegacy", "folders-common": "S
 _REMOTE_TYPE = {"string": "129", "int64": "20", "double": "5", "decimal": "5", "date": "133", "datetime": "135", "boolean": "11"}
 
 
+@_dfork.said("_tag()", "code/fork/kernel/bi_roundtrip")
 def _tag(name, flavor):
     """'modern' writes graduated features bare (as Desktop 2025.1 saves); 'flagged' writes them behind their
     feature-flag prefix (as the older samples Tableau 2026.3 ships, which Habitat 442 v2 loaded)."""
@@ -1818,6 +1839,7 @@ def tableau_sheets(ir, checks):
     return out
 
 
+@_dfork.said("_instance()", "code/fork/kernel/bi_roundtrip")
 def _instance(col, kind):
     name = _unbr(col.get("name"))
     if kind == "measure":
@@ -2254,6 +2276,7 @@ def _restore_holds(ir, m):
                                     "keys": {k: v for k, v in row.items()}})
 
 
+@_dfork.said("_join()", "code/fork/kernel/bi_roundtrip")
 def _join(e):
     if isinstance(e, list):
         return "\n".join(e)
@@ -2272,6 +2295,7 @@ def _tom_source(tj):
     return {"kind": "unknown"}
 
 
+@_dfork.said("_strip_generated()", "code/fork/kernel/bi_roundtrip")
 def _strip_generated(text, original):
     return original if original is not None else text
 
@@ -2477,6 +2501,7 @@ def import_tmdl(folder):
 _FROM_TAB = {"string": "string", "integer": "int64", "real": "double", "date": "date", "datetime": "datetime", "boolean": "boolean"}
 
 
+@_dfork.said("_unbr()", "code/fork/kernel/bi_roundtrip")
 def _unbr(s):
     return s[1:-1] if s and s.startswith("[") and s.endswith("]") else s
 
@@ -3216,6 +3241,7 @@ def _col(t, n):
     return next(c for c in t["columns"] if c["name"] == n)
 
 
+@_dfork.said("_studio_fmt()", "code/fork/kernel/bi_roundtrip")
 def _studio_fmt(f):
     if f.get("datatype") == "money":
         return "currency:USD:0" if "cents" in (f.get("unit") or "") else "currency:USD:2"

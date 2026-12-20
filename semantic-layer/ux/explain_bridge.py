@@ -41,6 +41,8 @@ def gate_rules(folder=ROWS):
     return {code: key for key, (code, _) in checks.items()}, [[key, label] for key, (_, label) in checks.items()]
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("claim_of()", "code/fork/semantic-layer/ux/explain_bridge")
 def claim_of(entity):
     return entity.split("#")[0]
 

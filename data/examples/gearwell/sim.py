@@ -37,6 +37,8 @@ def month_end(ym):
     return D(y, m, calendar.monthrange(y, m)[1])
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("add_months()", "code/fork/data/examples/gearwell/sim")
 def add_months(ym, k):
     y, m = ym
     n = y * 12 + (m - 1) + k
@@ -47,15 +49,18 @@ def ym_of(d):
     return (d.year, d.month)
 
 
+@_dfork.said("ym_str()", "code/fork/data/examples/gearwell/sim")
 def ym_str(ym):
     return "%04d-%02d" % ym
 
 
+@_dfork.said("parse_ym()", "code/fork/data/examples/gearwell/sim")
 def parse_ym(s):
     y, m = s.split("-")
     return (int(y), int(m))
 
 
+@_dfork.said("months_between()", "code/fork/data/examples/gearwell/sim")
 def months_between(a, b):
     return (b[0] - a[0]) * 12 + (b[1] - a[1])
 

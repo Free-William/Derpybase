@@ -94,6 +94,8 @@ def _uuid(s):
     return str(uuid.uuid5(uuid.NAMESPACE_URL, "derpybase-lint:" + s)).upper()
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("q()", "code/fork/modules/bi-lint/team_workbook")
 def q(inst):
     return "[%s].[%s]" % (DS, inst)
 

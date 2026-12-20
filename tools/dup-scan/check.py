@@ -71,6 +71,8 @@ def tracked(root):
     return sorted(paths)
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("skipped()", "code/fork/tools/dup-scan/check")
 def skipped(path, skips):
     return any(path == s or path.startswith(s if s.endswith("/") else s + "/") for s in skips)
 

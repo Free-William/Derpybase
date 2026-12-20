@@ -114,6 +114,8 @@ def read(name):
         return list(csv.DictReader(f))
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("claim_entity()", "code/fork/semantic-layer/ux/pipeline_bridge")
 def claim_entity(src, r):
     if src == "BB":
         return "clm:BB:%s#v%s" % (r["claim_id"], r["version_no"])

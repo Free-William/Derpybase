@@ -290,6 +290,8 @@ def _interval_problem(vf, vt):
     return None
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("_empty_span()", "code/fork/kernel/derpybase_mini")
 def _empty_span(vf, vt):
     """Intervals are closed calendar spans, [valid_from, valid_to]: valid_to is the LAST day the fact holds (spec 18.6,
     19.1: the final valid day is inclusive; Will, 2026-12-13). The kernel, the semantic layer and the BI surfaces all
@@ -694,6 +696,7 @@ def _decision_scope(subject):
     return None
 
 
+@_dfork.said("_in_scope()", "code/fork/kernel/derpybase_mini")
 def _in_scope(scope, hold_id, attr):
     return attr == scope[1] if scope[0] == "attr" else hold_id in scope[1]
 

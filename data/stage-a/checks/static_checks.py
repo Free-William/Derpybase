@@ -119,6 +119,8 @@ COLS = {
 }
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("hkey()", "code/fork/data/stage-a/checks/static_checks")
 def hkey(src, r):
     """Header identity: BB (claim_id, version_no); HW (hw_claim_id, adj_seq); EC (batch_id, source_seq, icn) per F-A3."""
     if src == "BB":
@@ -128,6 +130,7 @@ def hkey(src, r):
     return (r["batch_id"], r["source_seq"], r["icn"])
 
 
+@_dfork.said("lkey()", "code/fork/data/stage-a/checks/static_checks")
 def lkey(src, r):
     if src == "BB":
         return (r["claim_id"], r["version_no"])

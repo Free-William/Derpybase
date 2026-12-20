@@ -37,6 +37,8 @@ NICE = {'drum': 'Drum', 'bass': 'Bass', 'chords': 'Keys', 'lead': 'Lead'}
 def family(name):
     k = re.sub(r'[\s_\-]+', ' ', PART.sub(' ', re.sub(r'(\D)(\d+)', r'\1 \2', name.lower()))).strip()
     return k or name.lower()
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("name_of()", "code/fork/modules/groovy/loft/songs/from_lmms")
 def name_of(m): return NAMES[m % 12] + str(m // 12 - 1)
 def num(x, d=0.0):
     try: return float(x)

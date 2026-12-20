@@ -202,6 +202,8 @@ def ladder_carousel(lad):
 SHOW_STEPS = ["die up", "die down", "first up", "first down", "second up", "second down", "die ok", "dice ok", "answer"]
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("cell_kind()", "code/fork/pages/derpish-viz/draw")
 def cell_kind(pl, name, i):
     y, k = pl[name][0][i], pl[name][1][i]
     return "held" if not k else ("yes" if y else "no")

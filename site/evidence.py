@@ -115,6 +115,8 @@ def count(kind, out):
     return (a - b, a) if "failed" in m.group(0) else (a, b)
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("figures()", "code/fork/site/evidence")
 def figures(tot):
     return [{"value": tot["checks"][0], "label": "browser and engine checks run"},
                       {"value": f'{tot["mutations"][0]}/{tot["mutations"][1]}', "label": "deliberate breaks of the page and engine rules, chosen by the team, each caught by a test"},

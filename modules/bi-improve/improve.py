@@ -129,6 +129,8 @@ def load(path, datasource=None):
     return {"path": path, "kind": kind, "root": root, "ds": ds, "inner": inner, "text": text, "bom": bom, "crlf": crlf}
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("_unbr()", "code/fork/modules/bi-improve/improve")
 def _unbr(s):
     return s[1:-1] if s and s.startswith("[") and s.endswith("]") else s
 
@@ -831,6 +833,7 @@ def save(src, text, out_dir):
     return dest
 
 
+@_dfork.said("change_note()", "code/fork/modules/bi-improve/improve")
 def change_note(src, rep):
     """A page for the data steward: what changed for people who use this data source, and how to publish it."""
     caps = [c for c in rep["changed"] if "caption" in c["what"]]

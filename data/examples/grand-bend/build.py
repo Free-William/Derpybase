@@ -62,6 +62,8 @@ def t(e, path):
     return (x.text or "").strip() if x is not None else ""
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("desc()", "code/fork/data/examples/grand-bend/build")
 def desc(v):
     """uri://ed-fi.org/GradeLevelDescriptor#Fifth grade -> Fifth grade"""
     return v.split("#", 1)[1] if "#" in v else v

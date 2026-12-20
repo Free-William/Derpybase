@@ -55,6 +55,8 @@ DICT = [("t1", "term:customer_name", "meaning", "the customer's trading name"), 
         ("t5", "term:status", "allowed", "OPEN|CLOSED")]
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("_row()", "code/fork/kernel/durability")
 def _row(srow, ent, attr, value, source, origin):
     return {"source_row": srow, "entity": ent, "attr": attr, "value": value, "source": source, "origin": origin,
             "valid_from": None, "valid_to": None}
@@ -67,6 +69,7 @@ def new_store(path, shape="%Y-%m-%dT%H:%MZ"):
     conn.close()
 
 
+@_dfork.said("batch_rows()", "code/fork/kernel/durability")
 def batch_rows(tag, n):
     """n rows: names observed (approved on admission) and, for every fifth customer, inferred (proposed)."""
     rows = []

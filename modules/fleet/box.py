@@ -375,6 +375,8 @@ def pid():
         return None
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("url()", "code/fork/modules/fleet/box")
 def url(s):
     return "http://127.0.0.1:%d/?t=%s" % (s["port"], s["token"]) if s.get("token") else ""
 

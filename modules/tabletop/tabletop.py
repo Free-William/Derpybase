@@ -65,6 +65,8 @@ def _order(t, c):
             for r in t[c["table"]] if [r[x] for x in cols] != sorted(r[x] for x in cols)]
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("_house_if_no_ref()", "code/fork/modules/tabletop/tabletop")
 def _house_if_no_ref(t, c):
     return [f"{r.get('ruling')} has no rule reference and isn't labeled house"
             for r in t[c["table"]] if not r[c["column"]].strip() and r[c["target"]] != c["value"]]

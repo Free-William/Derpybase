@@ -45,6 +45,8 @@ def load(name):
 
 # ------------------------------------------------------------------------------------------------ naming
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("split_words()", "code/fork/modules/savant/make_corpus")
 def split_words(name):
     """A canonical snake name to words: 'gift_amount' -> ['gift', 'amount']."""
     return [w for w in name.split("_") if w]

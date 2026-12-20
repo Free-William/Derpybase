@@ -268,6 +268,8 @@ class Rights:
 
 
 # ----------------------------------------------------------------- reads
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("_mask()", "code/fork/modules/rights/rights")
 def _mask(v):
     return None if v is None else "•••" + str(v)[-2:]
 

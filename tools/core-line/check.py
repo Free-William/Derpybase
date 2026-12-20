@@ -198,6 +198,8 @@ def edges(root, files):
     return out
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("split()", "code/fork/tools/core-line/check")
 def split(v):
     if isinstance(v, list):
         v = " ".join(v)

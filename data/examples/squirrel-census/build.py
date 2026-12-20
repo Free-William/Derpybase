@@ -21,6 +21,8 @@ SEEN = ["running", "chasing", "climbing", "eating", "foraging", "kuks", "quaas",
         "approaches", "indifferent", "runs_from"]
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("na()", "code/fork/data/examples/squirrel-census/build")
 def na(v):
     return "" if v == "NA" else v
 

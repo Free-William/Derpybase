@@ -53,6 +53,8 @@ def load(root=ROWS):
     return d
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("residents()", "code/fork/modules/switchboard/communities/communities")
 def residents(d):
     return [r for r in d["roster"] if r["kind"] == "resident"]
 

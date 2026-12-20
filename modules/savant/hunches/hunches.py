@@ -79,12 +79,15 @@ def column_kind(vals):
     return "other"
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("median()", "code/fork/modules/savant/hunches/hunches")
 def median(xs):
     s = sorted(xs)
     n = len(s)
     return (s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2) if n else 0.0
 
 
+@_dfork.said("mad()", "code/fork/modules/savant/hunches/hunches")
 def mad(xs, m):
     return median([abs(x - m) for x in xs]) or 1e-9
 
@@ -224,6 +227,7 @@ def run_lengths(vals):
     return out
 
 
+@_dfork.said("bucket()", "code/fork/modules/savant/hunches/hunches")
 def bucket(name, x, cuts=(2, 4, 8, 16)):
     f = {}
     for c in cuts:
@@ -336,6 +340,7 @@ def plant(table, rnd, defects):
     return t, [{"subject": s, "attr": "hunch", "value": k} for s, k in truth.items()]
 
 
+@_dfork.said("fmt_like()", "code/fork/modules/savant/hunches/hunches")
 def fmt_like(orig, x):
     s = str(orig)
     if "." in s:

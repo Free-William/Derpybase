@@ -181,6 +181,8 @@ def states(d, m):
 
 
 # ---------------------------------------------------------------- routing, the window, the gate
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("route()", "code/fork/modules/green/green")
 def route(kind, deferrable, est_wh, task_kind="work", gate_ok=False):
     """Where a task should run by default. Portable Derpy's switchboard tiers decide local vs premium;
     this adds the green rules on top. Returns (site kind, why)."""
@@ -254,6 +256,7 @@ def ledger(d):
             "metrics": m, "commitments": states(d, m), "demo": d["demo"]}
 
 
+@_dfork.said("fmt()", "code/fork/modules/green/green")
 def fmt(r, unit):
     return "%.3g-%.3g %s (mid %.3g)" % (r[0], r[2], unit, r[1])
 

@@ -457,6 +457,8 @@ def _qi(n):
     return '"%s"' % n.replace('"', '""')
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("_lit()", "code/fork/modules/data-io/send_out")
 def _lit(s):
     return "'%s'" % str(s).replace("'", "''")
 

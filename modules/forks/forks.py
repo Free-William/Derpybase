@@ -327,14 +327,18 @@ def append(new_rows, rows=ROWS):
 
 # ---------------------------------------------------------------- checks
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("explored()", "code/fork/modules/forks/forks")
 def explored(depths, o):
     return depths.get(o.get("depth", "named"), {}).get("counts_as_explored") == "yes"
 
 
+@_dfork.said("n_explored()", "code/fork/modules/forks/forks")
 def n_explored(depths, d):
     return sum(1 for o in d["options"].values() if explored(depths, o))
 
 
+@_dfork.said("pick_strength()", "code/fork/modules/forks/forks")
 def pick_strength(d, receipts):
     """How much a decision's recorded human pick can be trusted: its receipt kind's strength (rows/receipts.csv),
     and whether that kind can be verified where the checks run. None when there's no pick."""

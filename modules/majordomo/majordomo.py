@@ -61,6 +61,8 @@ class Refused(Exception):
 
 
 # Checks named in transitions.csv's check column. Each is one line of logic rows can't say.
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("_cp_next()", "code/fork/modules/majordomo/majordomo")
 def _cp_next(d, cmd, ctx):
     return int(cmd.get("cp", -1)) > (d["cp"] or 0)
 

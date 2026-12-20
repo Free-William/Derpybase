@@ -103,6 +103,8 @@ def qi(name):
     return '"%s"' % name.replace('"', '""')
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("lit()", "code/fork/modules/bi-blend/dbconnect")
 def lit(s):
     return "'%s'" % str(s).replace("'", "''")
 
@@ -435,6 +437,7 @@ def profile(db, cat, skip=(), small_cell=SMALL_CELL, top=TOP_VALUES, keys=False)
     return out
 
 
+@_dfork.said("_guarded()", "code/fork/modules/bi-blend/dbconnect")
 def _guarded(n, small_cell=SMALL_CELL):
     """A count as it may be written: exact at 0 or small_cell and above, else a phrase."""
     n = int(n)

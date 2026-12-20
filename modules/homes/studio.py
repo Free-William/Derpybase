@@ -23,6 +23,8 @@ def load():
     return c, s
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("holds()", "code/fork/modules/homes/studio")
 def holds(cond, ctx):
     """A routes.csv condition: '*' or key=value, where key is the cell's state, the profile, or hearth (Hearth's state)."""
     if cond == '*': return True

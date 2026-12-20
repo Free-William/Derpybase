@@ -60,6 +60,8 @@ VENDORS = {
 }
 
 def tri(t): return random.triangular(t[0], t[2], t[1])
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("q()", "code/fork/docs/cost-estimate/mc/mc")
 def q(xs, p):
     return xs[min(len(xs) - 1, int(p * len(xs)))]
 

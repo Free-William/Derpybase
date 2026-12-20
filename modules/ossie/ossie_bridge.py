@@ -225,10 +225,13 @@ def _pairs_sql(pairs):
     return "(" + " OR ".join("(kind = %s AND attr IN (%s))" % (_q(kd), ", ".join(_q(a) for a in v)) for kd, v in by.items()) + ")"
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("_q()", "code/fork/modules/ossie/ossie_bridge")
 def _q(s):
     return "'" + str(s).replace("'", "''") + "'"
 
 
+@_dfork.said("_field_expr()", "code/fork/modules/ossie/ossie_bridge")
 def _field_expr(col, transform):
     if transform == "quarter":
         return "CONCAT(SUBSTRING(%s, 1, 4), '-Q', CAST((CAST(SUBSTRING(%s, 6, 2) AS INTEGER) + 2) / 3 AS VARCHAR))" % (col, col)
@@ -663,6 +666,7 @@ def _star_join(conn, star):
     return None
 
 
+@_dfork.said("description_text()", "code/fork/modules/ossie/ossie_bridge")
 def description_text(given, audience, known_at):
     return ("A DERPYBase semantic layer for the %s audience, as known at %s. One tall table is the source of truth; every other "
             "dataset here is generated from it and witnessed against it." % (audience, known_at))
@@ -694,6 +698,7 @@ FEATURES = [
 
 # ---------------------------------------------------------------- import
 
+@_dfork.said("_exts()", "code/fork/modules/ossie/ossie_bridge")
 def _exts(obj, vendor=None):
     out = []
     for x in obj.get("nonportable_extensions") or []:
@@ -702,6 +707,7 @@ def _exts(obj, vendor=None):
     return out
 
 
+@_dfork.said("_ours()", "code/fork/modules/ossie/ossie_bridge")
 def _ours(obj):
     x = _exts(obj, VENDOR)
     return x[0]["data"] if x else None
@@ -1110,6 +1116,7 @@ def admit(conn, rows, batch, learned_at):
 
 # ---------------------------------------------------------------- checks
 
+@_dfork.said("check_doc()", "code/fork/modules/ossie/ossie_bridge")
 def check_doc(doc):
     """Structural checks this module needs before reading a document (the full schema check is check_schema)."""
     errs = []
@@ -1238,6 +1245,7 @@ def ossie_query(doc, metric, dims=(), filters=None, dataset=None):
     return sql
 
 
+@_dfork.said("_norm()", "code/fork/modules/ossie/ossie_bridge")
 def _norm(v):
     if isinstance(v, str) and v.startswith("(") and v.endswith(")"):
         return None
@@ -1274,6 +1282,7 @@ def witness(conn, doc, requests, audience="internal", known_at=None):
     return out
 
 
+@_dfork.said("_fold()", "code/fork/modules/ossie/ossie_bridge")
 def _fold(rows, nd):
     """Rows as {dimension values: measure}. Planner labels that all arrive as NULL in Ossie ((conflict), (held),
     (none on anchor date), (not recorded)) are added up in one NULL group, so the comparison is like for like."""

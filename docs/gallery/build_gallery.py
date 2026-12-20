@@ -91,15 +91,19 @@ def validate(rows):
     return out
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("slug()", "code/fork/docs/gallery/build_gallery")
 def slug(title):
     """GitHub's heading anchor: lowercase, punctuation dropped, spaces to hyphens."""
     return re.sub(r'[^\w\- ]', '', title.strip().lower()).replace(' ', '-')
 
 
+@_dfork.said("thumb_rel()", "code/fork/docs/gallery/build_gallery")
 def thumb_rel(r):
     return f'thumbs/{r["id"]}.gif'
 
 
+@_dfork.said("clip_href()", "code/fork/docs/gallery/build_gallery")
 def clip_href(r):
     """Where a feature's full clip lives, from inside docs/gallery/: its area's page, at its heading."""
     return f'{AREA_FILE[r["area"]]}#{slug(r["title"])}'

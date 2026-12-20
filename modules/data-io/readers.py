@@ -271,6 +271,8 @@ def read_database(url):
     return used, out
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("_pg_value()", "code/fork/modules/data-io/readers")
 def _pg_value(v):
     # psql --csv returns '' for NULL and for an empty string alike; both are blanks for the gate
     return None if v == "" else v

@@ -16,6 +16,8 @@ pagekit = L.pagekit
 DIGITS = {'pop': -3}          # population to the nearest thousand; everything else by size below
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("rnd()", "code/fork/modules/library/world")
 def rnd(v):
     a = abs(v)
     return round(v) if a >= 100 else round(v, 1) if a >= 10 else round(v, 2) if a >= 1 else round(v, 3)

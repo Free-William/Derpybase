@@ -28,6 +28,8 @@ def sh(x):
     return zlib.crc32(repr(x).encode("utf-8"))
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("money()", "code/fork/data/examples/gearwell/render")
 def money(x):
     return "%.2f" % x
 

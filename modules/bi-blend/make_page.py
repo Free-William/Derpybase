@@ -92,6 +92,8 @@ def _reads(formula, part):
     return ["%s.%s" % c for c in cols] + tabs + ["[%s]" % m for m in meas]
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("_statuses()", "code/fork/modules/bi-blend/make_page")
 def _statuses(attrs):
     out = {}
     for a, r in attrs.items():

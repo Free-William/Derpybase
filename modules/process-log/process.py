@@ -127,6 +127,8 @@ def behind(folder, rows=None):
     return out
 
 
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo")); import dfork as _dfork  # Derpish fork (make_fork.py)
+@_dfork.said("behind_line()", "code/fork/modules/process-log/process")
 def behind_line(report):
     """The one line the daily history and TEAM-TALK print."""
     if not report:
@@ -348,6 +350,7 @@ def run_checks(rows=None, check_rows=None):
     return res
 
 
+@_dfork.said("_pat()", "code/fork/modules/process-log/process")
 def _pat(rx):
     """Word-bound a bare '(word|phrase|...)' pattern so 'no' never matches 'know' and 'ask' never matches 'asked'."""
     if rx and rx.startswith("(") and rx.endswith(")") and not rx.startswith("(?"):

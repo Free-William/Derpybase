@@ -183,6 +183,8 @@ async function openSuiteView(p, look, viz) {
     // (d) Simultaneous mouse hover on bar 0 + distinct keyboard focus frame on bar 3 + 0 text-box hits with alignment sightline
     /* the click above can open the look's menu over the chart (Arcade's ring): close it, then measure the first bar again */
     await p.keyboard.press('Escape'); await p.mouse.move(2, 2); await p.waitForTimeout(120);
+    /* and let a redraw the click caused finish growing its bars (a slow runner measured a bar mid-grow) */
+    await p.evaluate(() => Promise.race([Promise.all(document.getAnimations().map(a => a.finished.catch(() => 0))), new Promise(r => setTimeout(r, 4000))]));
     const nb0 = await p.evaluate(() => { const r = document.querySelector('#view rect.mk.grow').getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width * .5, r.top + r.height * .4); return { x: r.left, y: r.top, w: r.width, h: r.height, top: top ? top.tagName + '.' + (top.getAttribute('class') || '') : 'none' }; });
     await p.mouse.move(nb0.x + nb0.w * 0.5, nb0.y + nb0.h * 0.4);
     await p.evaluate(() => { const mks = document.querySelectorAll('#view rect.mk.grow'); if (mks[3]) mks[3].focus(); });

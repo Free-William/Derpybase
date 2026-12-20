@@ -1,0 +1,29 @@
+program,scope,step,name,word,args
+parcel limit,business/parcel,1,answer,field,"it|""limit"""
+parcel fits,business/parcel,1,cap,parcel limit,it
+parcel fits,business/parcel,2,answer,at least,cap|need
+parcel tied,business/parcel,1,cap,parcel limit,it
+parcel tied,business/parcel,2,answer,is,cap|selected
+parcel cents,business/parcel,1,raw,look up,"it|""cents"""
+parcel cents,business/parcel,2,answer,plus,raw|0
+known price,business/parcel,1,answer,is,it|it
+parcel quote,business/parcel,1,valid,keep,rates|parcel fits
+parcel quote,business/parcel,2,sorted,in order of,valid|parcel limit
+parcel quote,business/parcel,3,rate,first of,sorted
+parcel quote,business/parcel,4,selected,parcel limit,rate
+parcel quote,business/parcel,5,tied,keep,valid|parcel tied
+parcel quote,business/parcel,6,prices,each,tied|parcel cents
+parcel quote,business/parcel,7,known,keep,prices|known price
+parcel quote,business/parcel,8,total,count,prices
+parcel quote,business/parcel,9,size,count,known
+parcel quote,business/parcel,10,complete,is,size|total
+parcel quote,business/parcel,11,distinct,once,known
+parcel quote,business/parcel,12,low,first of,distinct
+parcel quote,business/parcel,13,high,last of,distinct
+parcel quote,business/parcel,14,same,is,low|high
+parcel quote,business/parcel,15,conflict,unsure as,"""readings""|""Which price applies at this parcel weight limit?"""
+parcel quote,business/parcel,16,price,either,same|low|conflict
+parcel quote,business/parcel,17,missing,unsure as,"""missing""|""Missing cents at the selected parcel weight limit"""
+parcel quote,business/parcel,18,quote,either,complete|price|missing
+parcel quote,business/parcel,19,ready,is,need|need
+parcel quote,business/parcel,20,answer,either,ready|quote|quote

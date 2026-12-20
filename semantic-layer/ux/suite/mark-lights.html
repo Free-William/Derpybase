@@ -77,7 +77,7 @@ article svg .axl{fill:var(--sub)}
       box.className = 'plotbox'; why.className = 'why'; hud.className = 'hud';
       var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'ml'); svg.dataset.look = look;
       box.appendChild(svg); card.appendChild(h); card.appendChild(box); card.appendChild(why); card.appendChild(hud); cards.appendChild(card);
-      S.render(svg, ds, viz, null, { W: 620, H: 340, look: look });
+      S.render(svg, ds, viz, null, { W: 620, H: 340, Rm: viz === 'line' ? 94 : 28, look: look });
       var fx = E.effect(look, viz === 'sankey' ? 'flow' : viz === 'line' ? 'line' : viz);
       h.textContent = look.toUpperCase() + ' · ' + fx.treatment.replace(/_/g, ' ');
       why.textContent = fx.about || '';

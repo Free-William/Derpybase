@@ -91,18 +91,30 @@ PATH_ASK = "Translate this English task into a Derpish pathway (Unclear, High, D
 SETTLES = ("group",)   # signals that are real either-or choices; filters and fields are structure, carried by High
 
 
-def _steps(lines):
+REGISTER = None   # the High part's voice: None (High words said plainly) or "butler" (PR 619's register), --register
+
+
+def _steps(lines, voice=None):
     import pairing as P
     import unsure
     _, T = P.language()
-    got, asks, _ = unsure.understand(T, "tables", lines, voice=None)
+    got, asks, _ = unsure.understand(T, "tables", lines, voice=voice)
     return None if asks or not got else [{"name": n, "word": w, "args": a} for n, w, a in got]
 
 
-def _lines(steps):
+def _lines(steps, voice=None):
     import pairing as P
-    return P.lines_of([{"name": s["name"], "word": s["word"], "args": s["args"].split("|") if s["args"] else []}
-                       for s in steps])
+    if voice is None:
+        return P.lines_of([{"name": s["name"], "word": s["word"], "args": s["args"].split("|") if s["args"] else []}
+                           for s in steps])
+    dl, T = P.language()
+    out = []
+    for i, st in enumerate(steps, 1):
+        _, says = dl.voice_says(T, st["word"], P.SCOPE, voice)
+        args = [a.strip() for a in st["args"].split("|")] if st["args"] else []
+        body = dl.fill(says, ["*%s*" % a if a and not re.match(r'^[\d."-]', a) else a for a in args])
+        out.append("%d. *%s* is %s." % (i, st["name"].strip(), body))
+    return out
 
 
 def unclear_of(T, english, plain):
@@ -134,8 +146,8 @@ def pathway_examples():
                 continue
             plain = dl.open_steps(T, gold)
             high = dl.raise_steps(T, plain)
-            hl, pl = _lines(high), _lines(plain)
-            back = _steps(hl)
+            hl, pl = _lines(high, REGISTER), _lines(plain)
+            back = _steps(hl, REGISTER)
             if back is None or steps_key(dl.open_steps(T, back)) != steps_key(plain) or _steps(pl) is None:
                 continue
             english = e["messages"][1]["content"].split(": ", 1)[1]
@@ -163,7 +175,7 @@ def check_pathway(a, want):
     got, gold = parts_of(a), parts_of(want)
     if not got:
         return {"pathway shape": False, "pathway unclear": False, "pathway high opens": False, "pathway steps": False}
-    pg, ph = _steps(got[2]), _steps(got[1])
+    pg, ph = _steps(got[2]), _steps(got[1], REGISTER)
     plain_ok = pg is not None and steps_key(pg) == steps_key(_steps(gold[2]))
     return {"pathway shape": True, "pathway unclear": kin.same(got[0], gold[0]),
             "pathway high opens": ph is not None and pg is not None and steps_key(dl.open_steps(T, ph)) == steps_key(pg),
@@ -308,7 +320,7 @@ def build(out_dir):
         paths[name] = os.path.join(out_dir, name + ".jsonl")
         with open(paths[name], "w", encoding="utf-8") as f:
             f.writelines(json.dumps(e) + "\n" for e in rows_)
-    receipt = {"words": H.words_pin(), "kit": "translator", "counts": {k: {s: len(v[s]) for s in v} for k, v in parts.items()},
+    receipt = {"words": H.words_pin(), "register": REGISTER or "plain", "kit": "translator", "counts": {k: {s: len(v[s]) for s in v} for k, v in parts.items()},
                "train": len(train), "held": len(held),
                "sha256": {k: hashlib.sha256(open(p, "rb").read()).hexdigest() for k, p in paths.items()}}
     receipt["packs"] = {sh: build_packs(out_dir, sh) for sh in SHAPES}
@@ -381,12 +393,17 @@ def your_way_tally(out_csv):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("build").add_argument("--out", required=True)
+    b = sub.add_parser("build")
+    b.add_argument("--out", required=True)
+    b.add_argument("--register", default=None, help="butler: say the High part in PR 619's butler register")
     c = sub.add_parser("check")
     c.add_argument("--held", required=True)
     c.add_argument("--answers", required=True)
+    c.add_argument("--register", default=None)
     sub.add_parser("your-way").add_argument("--out", default=os.path.join(HERE, "views", "your-way.csv"))
     x = ap.parse_args(argv)
+    global REGISTER
+    REGISTER = getattr(x, "register", None)
     if x.cmd == "your-way":
         return print(json.dumps(your_way_tally(x.out)))
     print(json.dumps(build(x.out) if x.cmd == "build" else check(x.held, x.answers), indent=1))

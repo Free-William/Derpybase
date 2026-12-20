@@ -9,3 +9,4 @@ order,call,cause,fault,family,families_at_least,runs_at_least,revived,all_rows,m
 8,dead,any,branch,tool,1,0,no,no,A deterministic tool refuses it: the same input gives the same no.,"Dead while the tool's rule holds: fence it, revisit if the tool changes."
 9,stubborn,any,branch|unsure,any,1,2,no,no,"One family, several runs: it fails the same way more than once.",Likely dead for that family. Ask another family for a blind try before fencing.
 10,one-witness,any,any,any,1,1,no,no,"One model or tool, once: it may be the branch, or that model's quirk.",A reopen candidate: give another family a blind try (the hunt in modules/pruned).
+11,dependent-only,any,any,any,0,1,no,no,"Only dependent rows: each saw another model's answer first, so nobody has witnessed it on their own.","Give it an independent try; until then it counts for nothing either way."

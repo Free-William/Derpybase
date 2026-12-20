@@ -26,7 +26,7 @@ either,python,"(({1}) if isinstance(({1}), Held) else ({2}) if ({1}) else ({3}))
 share out,python,"share_out({1}, {2})",,
 first group,python,"(lambda groups, cents: {min(groups): cents} if groups else {})({1}, {2})",,Evaluate the amount even for empty groups
 last group,python,"(lambda groups, cents: {max(groups): cents} if groups else {})({1}, {2})",,Evaluate the amount even for empty groups
-always,python,True,,
+always,python,(lambda value: True)({1}),,Evaluate the input even though the answer is constant
 read cents,python,read_cents({1}),,
 is before,python,"___held2(lambda a, b: a < b, 'is before')(None, {1}, {2})",,Python: preserve the first missing or held side
 held when,python,"(({1}) if isinstance(({1}), Held) else Held({3}) if ({1}) else ({2}))",,Python: a held test travels on as the interpreter does

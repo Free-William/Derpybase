@@ -24,8 +24,8 @@ is,python,"(({1}) if isinstance(({1}), Held) else ({2}) if isinstance(({2}), Hel
 not,python,"(({1}) if isinstance(({1}), Held) else (not ({1})))",,Python: a held answer travels on as the interpreter does
 either,python,"(({1}) if isinstance(({1}), Held) else ({2}) if ({1}) else ({3}))",,Python: a held test travels on as the interpreter does
 share out,python,"share_out({1}, {2})",,
-first group,python,({min({1}): {2}} if {1} else {}),,
-last group,python,({max({1}): {2}} if {1} else {}),,
+first group,python,"(lambda groups, cents: {min(groups): cents} if groups else {})({1}, {2})",,Evaluate the amount even for empty groups
+last group,python,"(lambda groups, cents: {max(groups): cents} if groups else {})({1}, {2})",,Evaluate the amount even for empty groups
 always,python,True,,
 read cents,python,read_cents({1}),,
 is before,python,"___held2(lambda a, b: a < b, 'is before')(None, {1}, {2})",,Python: preserve the first missing or held side

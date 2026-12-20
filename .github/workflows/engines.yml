@@ -30,3 +30,9 @@ jobs:
         run: node semantic-layer/ux/engines/test_page.js --rows 100000
       - name: GPU light on ordinary marks (rows/effects.csv, both looks, labels, colour, contrast, calm, shared context)
         run: node semantic-layer/ux/engines/test_gpu_marks.js
+      - name: Each feel-library guard refuses a bad effects row
+        run: python semantic-layer/ux/engines/test_guards.py
+      - name: How marks answer a touch (focus, pointers, keyboard, calm, glaze)
+        run: node semantic-layer/ux/engines/test_mark_input.js
+      - name: Contrast as rendered (lit, plain SVG, forced colours)
+        run: node semantic-layer/ux/engines/test_contrast.js --report

@@ -330,7 +330,7 @@
     axes(g, c, x, y, lab(c.ds, s.t), lab(c.ds, s.m), tticks(s.ts), y.ticks(5));
     tops.forEach(function (band, j) {
       var up = band.map(function (b, i) { return x(s.ts[i]).toFixed(1) + ',' + y(b[1]).toFixed(1); }), dn = band.map(function (b, i) { return x(s.ts[i]).toFixed(1) + ',' + y(b[0]).toFixed(1); }).reverse();
-      mark(el('path', { d: 'M' + up.join('L') + 'L' + dn.join('L') + 'Z', fill: c.cat[j % c.cat.length], 'fill-opacity': .85, class: 'fade' }, g), c,
+      mark(el('path', { d: 'M' + up.join('L') + 'L' + dn.join('L') + 'Z', fill: c.cat[j % c.cat.length], 'fill-opacity': .85, stroke: c.cat[j % c.cat.length], 'stroke-width': 1.5, 'stroke-linejoin': 'round', class: 'fade' }, g), c,
         { say: s.cats[j] + ': ' + c.fy(band[band.length - 1][1] - band[band.length - 1][0]) + ' in ' + s.ts[s.ts.length - 1], filt: [s.col, s.cats[j]], rows: [], v: band[band.length - 1][1] - band[band.length - 1][0], m: s.m, cat: s.cats[j], series: band.map(function (b, i) { return { k: s.ts[i], v: b[1] - b[0] }; }) });   /* R8-05: every period, for the numbers export */
     });
   };
@@ -372,13 +372,15 @@
   function dots(g, c, withSize) {
     var e = c.enc, rows = c.rows.filter(function (r) { return typeof r[e.x] === 'number' && typeof r[e.y] === 'number'; });
     if (window.SUITE_BIGDOTS && SUITE_BIGDOTS.wants(rows.length)) return SUITE_BIGDOTS.draw(g, c, rows, withSize);   /* ../engines: GPU or density dots past rows/engines.csv draw min_n, thumbnails too */
-    var fx = c.fx(e.x), fy = c.fx(e.y), x = scale(ext(rows.map(function (r) { return r[e.x]; }), false), [c.L, c.W - c.Rm], fx.scale), y = scale(rng(c, ext(rows.map(function (r) { return r[e.y]; }), false)), [c.H - c.B, c.T], fy.scale);
     var sz = withSize ? scale([0, minmax(c.allRows.map(function (r) { return r[e.size] || 0; }))[1]], [c.mini ? 1 : 2, c.mini ? 9 : 38], 'sqrt') : null;
+    /* the biggest bubble stays inside the plot: drawn at the edge, it covered the axis numbers (the contrast test, gpu-marks r2) */
+    var pad = withSize ? Math.min(sz(minmax(rows.map(function (r) { return r[e.size] || 0; }))[1]), (c.W - c.L - c.Rm) / 6, (c.H - c.T - c.B) / 6) : 0;
+    var fx = c.fx(e.x), fy = c.fx(e.y), x = scale(ext(rows.map(function (r) { return r[e.x]; }), false), [c.L + pad, c.W - c.Rm - pad], fx.scale), y = scale(rng(c, ext(rows.map(function (r) { return r[e.y]; }), false)), [c.H - c.B - pad, c.T + pad], fy.scale);
     var cats = e.color ? uniq(c.allRows.map(function (r) { return r[e.color]; })) : [];
     axes(g, c, x, y, lab(c.ds, e.x), lab(c.ds, e.y), x.ticks(6), y.ticks(5));
     rows.slice().sort(function (a, b) { return withSize ? b[e.size] - a[e.size] : 0; }).forEach(function (r) {
       var id = e.detail ? r[e.detail] : '';
-      mark(el('circle', { cx: x(r[e.x]), cy: y(r[e.y]), r: withSize ? sz(r[e.size]) : (c.mini ? 1.6 : 4.5), fill: e.color ? c.cat[cats.indexOf(r[e.color]) % c.cat.length] : c.cat[0], 'fill-opacity': withSize ? .72 : .8, class: 'pop', 'data-k': id }, g), c,
+      mark(el('circle', { cx: x(r[e.x]), cy: y(r[e.y]), r: withSize ? sz(r[e.size]) : (c.mini ? 1.6 : 4.5), fill: e.color ? c.cat[cats.indexOf(r[e.color]) % c.cat.length] : c.cat[0], 'fill-opacity': .8, class: 'pop', 'data-k': id }, g), c,
         { say: (id ? id + ': ' : '') + lab(c.ds, e.x) + ' ' + c.fxx(r[e.x]) + ', ' + lab(c.ds, e.y) + ' ' + c.fy(r[e.y]) + (withSize ? ', ' + lab(c.ds, e.size) + ' ' + c.ff(e.size)(r[e.size]) : ''), filt: e.color ? [e.color, r[e.color]] : (e.detail ? [e.detail, r[e.detail]] : null), rows: [r], v: r[e.y], m: e.y, cat: e.color ? r[e.color] : undefined });
     });
     c.catList = e.color ? cats : null;
@@ -387,7 +389,7 @@
   function legend(g, c, cats) {   /* r6: its own row above the plot (the y-axis title sits below it), each entry as wide as its measured text, and "+N more" when the row is full */
     var lg = el('g', { class: 'legend' }, g), x = c.L + 4, y = c.T - (c.big ? 44 : 30), lim = c.W - c.Rm - (c.big ? 70 : 0), n = 0, full = false;
     cats.slice(0, 10).forEach(function (ct, j) {
-      if (full) return; var it = el('g', { class: 'legit', 'data-cat': String(ct), tabindex: c.mini ? -1 : 0, role: 'button', 'aria-label': 'Highlight ' + ct }, lg), dot = el('circle', { cx: x + 5, cy: y - 4, r: 5, fill: c.cat[j % c.cat.length] }, it), t = el('text', { x: x + 14, y: y }, it, ct), w = tw(t, 7);
+      if (full) return; var it = el('g', { class: 'legit', 'data-cat': String(ct), tabindex: c.mini ? -1 : 0, role: 'button', 'aria-label': 'Highlight ' + ct }, lg), dot = el('circle', { cx: x + 5, cy: y - 4, r: 5, fill: c.cat[j % c.cat.length] }, it), t = el('text', { x: x + 14, y: y }, it, ct === '' || ct == null ? '(blank)' : ct), w = tw(t, 7);   /* a blank category still says what it is */
       if (n && x + 14 + w > lim) { it.remove(); full = true; return; } x += 24 + w; n++;
       it.__cat = ct; it.addEventListener('click', function (e) { e.stopPropagation(); legendPick(g, ct, it); }); it.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); it.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); legendPick(g, ct, it); } });   /* R7-07: a legend entry highlights its marks */
     });

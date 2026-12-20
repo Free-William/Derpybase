@@ -534,7 +534,8 @@
     '    float edgeRim=isFlow>0.5 ? exp(-abs(dist-hw*.88)/1.8)*(bevel*.36+energy*.24+symp*.18+press*.22) : 0.;\n' +
     '    float sheen=core*(bevel*(isFlow>0.5?.12:.2) + glass*.18 + wave*(u_arcade==1?(isFlow>0.5?.48:.5):(isFlow>0.5?.26:.34)) + energy*.22 + wake*.12 + symp*.16 + press*.20 + sig*.65) + edgeRim;\n' +
     '    float a=clamp(glow+sheen,0.,isFlow>0.5?(.52+sig*.26):(.78+sig*.16));\n' +
-    '    vec3 lc=mix(u_col, vec3(1.), clamp(wave*.35+bevel*.1+sig*.45,0.,.65));\n' +
+    /* Light lifts a line toward white on Arcade's night card, toward deeper ink on Desk's light one: never toward the card (the contrast test) */
+    '    vec3 lc=mix(u_col, u_arcade==1 ? vec3(1.) : u_col*.62, clamp(wave*.35+bevel*.1+sig*.45,0.,.65));\n' +
     '    outC+=lc*a; outA=max(outA,a);\n' +
     '  } else if(u_kind==2){\n' +
     '    vec2 cen=u_geo.xy; float r=max(2.5,u_geo.z)*scaleEff;\n' +
@@ -562,7 +563,11 @@
     '      float spec=exp(-dot(n+spBase,n+spBase)*5.5)*bevel*(u_arcade==1?.72:.54)*(1.+cSheen*.35);\n' +
     '      float rim=smoothstep(-.32,0.,d/r)*(glass*(u_arcade==1?.42:.24)+symp*.38+press*.44);\n' +
     '      float hi=clamp(spec+rim+energy*.18+wake*.10,0.,.80);\n' +
-    '      outC+=mix(u_col,vec3(1.),.78)*hi; outA=max(outA,hi);\n' +
+    '      if(u_arcade==1){ outC+=mix(u_col,vec3(1.),.78)*hi; outA=max(outA,hi); }\n' +
+    /* Desk sits on a light card: white light over a whole small lens took it under 3:1 (the contrast test). So Desk
+       keeps the highlight a small spot, fading out on small dots. (Deepening the lens with its own colour was tried:
+       it tinted overlapping bubbles with their neighbour's hue, which test_gpu_marks refuses.) */
+    '      else { float h2=min(hi,.42)*smoothstep(3.,10.,r); outC+=mix(u_col,vec3(1.),.7)*h2; outA=max(outA,h2); }\n' +
     '    }\n' +
     '  } else if(u_kind==3){\n' +
     '    float x0=min(u_geo.x,u_geo.z), x1=max(u_geo.x,u_geo.z);\n' +
@@ -627,6 +632,9 @@
     '    float a=line*ends*nearA*dash*gAlpha;\n' +
     '    vec3 gc=u_arcade==1 ? mix(u_col,vec3(1.),.52) : mix(u_col,vec3(.12,.18,.28),.52);\n' +
     '    outC=gc*a; outA=clamp(a,0.,.65);\n' +
+    '  } else if(u_kind==7){\n' +   /* knockout: a bubble drawn on top of another clears the light beneath its own disc */
+    '    float a=1.-smoothstep(-.8,.8,length(v_px-u_geo.xy)-u_geo.z);\n' +
+    '    outC=vec3(a); outA=a;\n' +
     '  }\n' +
     '  if(outA<0.004) discard;\n' +
     '  o=vec4(min(vec3(1.),outC), clamp(outA,0.,1.));\n' +
@@ -1256,6 +1264,14 @@
             geo = [ax1, ay1, ax2, ay2]; extra = [ab, 0, 0, 0];
             var abx = Math.min(ax1, ax2) - 4, aby = Math.min(ay1, ay2) - pad;
             gl.uniform4f(FX.u.u_box, abx, aby, Math.abs(ax2 - ax1) + 8, Math.max(10, ab - aby + 4));
+          }
+          if (it.kind === 2) {
+            /* A bubble the SVG draws on top of another must not sit under that one's light (the contrast test found
+               small dots washed out inside big bubbles): clear the light under its own disc, then light it. */
+            gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA);
+            gl.uniform1i(FX.u.u_kind, 7); gl.uniform4f(FX.u.u_geo, geo[0], geo[1], geo[2], 0);
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+            gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
           }
           gl.blendEquation(it.kind === 1 || it.kind === 3 ? gl.MAX : gl.FUNC_ADD);
           gl.uniform1i(FX.u.u_kind, it.kind);

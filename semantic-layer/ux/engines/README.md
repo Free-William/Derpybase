@@ -81,6 +81,33 @@ This came from the "GPU-first marks" team round (12-20): Gemini on DERPY built t
 context, the label cutouts, the contrast and size guards and the comparison page, and Claude folded them together and
 added the colour and joint checks. The saved options are in `modules/forks` (fork:studio-gpu-marks).
 
+## How a mark answers a touch (round 2)
+
+Hover, press, release and focus are light first and motion second, all from more columns of the same rows
+(`press_dip`, `rebound_kick`, `wake_decay`, `cursor_sheen`, `focus_ring`, `series_sympathy`, `neighbor_kick`,
+`align_guide`, `pulse_stagger`). A mark leans toward the pointer, dips while pressed, rebounds where the press let go,
+nudges its nearest neighbours, warms its own series and the legend entry, and shows a still focus frame for the
+keyboard. Each mark has its own springs, stepped in 4 ms pieces so a slow software frame feels the same as a fast one.
+
+The feel library's guards (`semantic-layer/ux/feel/library`) are rows here too, in `rows/guards.csv`, and `build.py`
+refuses a row of `rows/effects.csv` that breaks one: no light faster than 3 Hz (G01), no sway near 0.2 Hz (G02), every
+spring settles within 250 ms after a hover and after a release kick (G06), glow at most 0.6 and swell and dip
+moderate (G09). The guards a row cannot break on its own live in the code: Calm keeps a still focus frame because
+focus is a meaning (G05), and "reduce transparency" in the system settings removes the see-through glaze (G12).
+Only the pointer that pressed can release; a cancelled press leaves nothing behind.
+
+Contrast is measured on the page as people see it, light included (`test_contrast.js`): every text 4.5:1 against
+what is behind it and every mark 3:1 against its card, lit, as plain SVG and in forced colours. It found, and the
+synthesis fixed: bubbles drawn over the axis numbers (the plot now keeps the biggest bubble inside), faint flow
+ribbons (`--flow-a` per look in `suite/rows/looks.csv`), area fills with no edge, Desk light that whitened lenses and
+lines on a light card (Desk now deepens instead), and Desk's amber, darkened in `suite/rows/palettes.csv`.
+
+This came from round 2 of the team round (12-20): Gemini on DERPY built the rows, the springs and the interactions
+(PR 695, 436 checks on a real GPU); Codex on BEAST (PR 692) and Codex on DERPY (PR 693) built the input guards,
+ported here as `test_mark_input.js`; Codex audits found the five guard failures; Codex on BEAST's PR 687 gave flow
+labels a backdrop and forced colours their own ink; the ChatGPT family and Codex on DERPY measured the contrast gaps.
+Claude folded them together. The saved options are in `modules/forks` (fork:studio-gpu-touch).
+
 ## Measured (headless Chrome, 4-core container, SwiftShader GPU; runs/)
 
 | | Row engine | Chosen engine |
@@ -97,7 +124,10 @@ per bar) is now the largest cost. No real GPU has run this yet: BEAST and DERPY 
 ```
 python build.py                    # rows + engines.c -> engines_data.js (needs clang with wasm32 and wasm-ld)
 node test_engines.js [--bench N]   # every engine against the row engine, busters, choosing rules (70 checks)
-python ../../../tools/mutate/run.py semantic-layer/ux/engines   # 20 deliberate breaks, all caught
+python ../../../tools/mutate/run.py semantic-layer/ux/engines   # 30 deliberate breaks, all caught
+python test_guards.py               # each feel-library guard refuses a bad effects row
 node test_page.js --rows 100000    # suite in both looks, no WebAssembly / no SIMD / no GPU / GPU failure, viz kit + plugin
-node test_gpu_marks.js [--shot x.png]   # light on ordinary marks: both looks, labels, colour, contrast, calm, 24 tiles (64 checks)
+node test_gpu_marks.js [--shot x.png]   # light on ordinary marks and touch: both looks, labels, colour, calm, 24 tiles (82 checks)
+node test_mark_input.js            # focus over hover, foreign pointer, cancel, release point, keyboard, calm, glaze (25 checks)
+node test_contrast.js [--report]   # measured contrast, lit / plain / forced colours (60 checks)
 ```

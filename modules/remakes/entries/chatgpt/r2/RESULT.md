@@ -13,3 +13,8 @@ tour.mp4 is a 12.5-second illustrated walkthrough assembled from browser frames 
 On V01, pin a band and use Material to compare Meat, Pasta and Origami. The cut, bow and folded kite follow the same centreline. SVG marbling, strands and facets remain with motion off. Each study works in either shelf layout. Original restores the standard palette. Mini Metro, Hades and the motion tracker in Aliens informed path continuity, feedback and direction. All artwork is procedural.
 
 Offline Chromium with SwiftShader passed the four-way switch with an unchanged pinned description, table and all path coordinates, no WebGL errors and a clean Feel audit. Both combination sweeps passed again. Hardware review remains open. The earlier clip predates these options.
+
+## Catch-up • V03 and V06
+Plan extension 800eccf1, SHA-256 e3cbf459081e434a9465c1fd0d57a1f670e14cab7d885e6769d206161053d0e3.
+Run python3 build.py from r2. The two pages reuse our first round’s embedded snapshots and field definitions. V03 tracks a country even after transposing axes. V06 can compare each group with the plan in each year, so a plan-wide shift can be distinguished from a local one. Mini Metro informed path continuity and Hades informed the bright focus against dimmed peers. Paper tray moves the controls above the plot. Tiny marks have an equivalent Trace action in Exact values.
+Offline Chromium with SwiftShader passed check-comparisons.cjs (set CHROME and provide playwright-core), including 130 year/axis cases, 18 coverage cases with event and month reconciliation, keyboard pin, drag and mobile width. No hardware timing or usability parity claim. DERPY Radeon capture outstanding.

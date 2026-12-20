@@ -1902,6 +1902,11 @@ def t56_acts_open_into_plain():
        and O["from_place"](None, list("abcd"), 3) == ["c", "d"] and O["length_of"](None, "hi there") == 8
        and O["lines_of"](None, "A1\nB2") == ["A1", "B2"] and O["length_of"](None, None).kind == "missing",
        "numbered from, from place, length of, lines of: counting and positions (held-out f5 R41)")
+    with open(os.path.join(os.path.dirname(os.path.abspath(lang.__file__)), "rows", "words.csv"), newline="") as f:
+        all_words = {r["word"] for r in csv.DictReader(f)}
+    more = lang.more_words()
+    ok(all(m["word"] in all_words and m["why"] and m["evidence"] for m in more) and set(lang.writer_sheet()) | {m["word"] for m in more} == all_words,
+       "the writer sheet hides rarely used words, each with its evidence, and every word stays in the language (word-removal)")
     hb = lang.habits()
     ok(len(hb) >= 5 and all(len(h["says"].split()) <= 25 and h["evidence"] for h in hb),
        "writer habits are short rows, each with the run that earned it (held-out: one line beat a new word)")

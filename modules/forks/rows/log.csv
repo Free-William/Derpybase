@@ -1833,3 +1833,21 @@ at,by,item,attr,value
 2026-12-19T19:08:38Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/derpish-sentences,label,"High words reached only through their own Derpish sentences (the hand-off today): 0/83 land, 0 wrong"
 2026-12-19T19:08:38Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/derpish-sentences,depth,shipped
 2026-12-19T19:08:38Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/derpish-sentences,evidence,pr:562
+2026-12-20T06:47:54Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,ask,"After word-removal runs (80 words kept meaning within noise), how do rarely used words leave the writer's view?"
+2026-12-20T06:47:54Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,where,pr:611
+2026-12-20T06:47:54Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,area,derpish
+2026-12-20T06:47:54Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,stakes,reversible
+2026-12-20T06:47:54Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,status,open
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/sheet-flag,label,rows/sheet.csv marks words more; writer_sheet() shows the rest; all stay in the language
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/sheet-flag,depth,built
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/sheet-flag,evidence,branch:claude/derpish-high-faces-people
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/third-tier,label,A third tier beside core and High for rare words
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/third-tier,depth,named
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/third-tier,evidence,PR 613 word-removal
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/cut-words,label,Remove the 43 words from the language
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/cut-words,depth,named
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/cut-words,evidence,PR 613 word-removal
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,chose,sheet-flag
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,why,"Meaning held without them on the sheet, but exact programs still need many; a flag is data and keeps the two tiers Will picked"
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,status,chosen
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/sheet-flag,verdict,chosen

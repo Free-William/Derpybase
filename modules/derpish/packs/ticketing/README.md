@@ -12,9 +12,14 @@ line = [{"rank": 3, "size": 2}, {"rank": 1, "size": 4}, {"rank": 2, "size": 2}]
 assert accepted(5, 5, 3, line) == [2]
 ```
 
-The inputs are capacity, booked before cancellations, cancelled and a list
+The inputs are capacity, booked before cancellations, cancelled and an iterable
 of groups. Counts obey 0 <= cancelled <= booked <= capacity. Each group
 has a distinct integer rank and a positive integer size. Lower ranks go first.
+
+Use make_queue for input validation. It rejects malformed group dictionaries,
+noninteger counts and duplicate ranks with ValueError. Direct pack calls assume
+integer counts and valid ranks. Out-of-range counts hold the vacancy result,
+and negative vacancies or group sizes below one hold both fits and left.
 
 The pack calculates vacancies, orders the line and decides each offer.
 The Python driver carries the returned balance to the next offer and collects

@@ -336,10 +336,11 @@ class Program:
             return "held"
         if kind == "bits":
             return bool(yes)
-        if self.answer in self.text_steps or self.unit(self.answer) == "text" or \
-                self.static_unit(self.answer, self.kinds) == "text":
+        # 'either' inherits x2 in gives, but only x3 may have values in this batch.
+        unit = self.static_unit(self.answer, self.kinds) or self.unit(self.answer)
+        if unit == "text":
             return self.words.text[value]
-        return read_back(self.unit(self.answer), value)
+        return read_back(unit, value)
 
     def unit(self, name, unknown_input="number"):
         """day, week, month, quarter, year or number: what a step's lane holds, followed through 'gives'."""

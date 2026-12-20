@@ -1,6 +1,33 @@
 # Length test: plain, nested, or task rows?
 
-**Status:** questions, arms and expectations committed before any model saw them (2026-12-20 UTC).
+**Status:** run on BEAST, 2026-12-20. The questions, arms and expectations below were committed first (9a73b52c). A confirming test of the fix found afterwards is sealed and waiting to run.
+
+## What came out
+Right result, of 10 at each length (trained translator, round 1). The untrained model got 0 of 85 in every arm.
+
+| arm | 2 | 3 | 4 | 5 | 6 | 8 | 10 | 12 |
+|---|---|---|---|---|---|---|---|---|
+| flat | 10 | 5 | 7 | 2 | 2 | 2 | 0 | 0 |
+| cut every 3 sentences | 10 | 5 | 0 | 5 | 7 | 5 | 1 | 4 |
+| cut every 2 sentences | 10 | 0 | 2 | 1 | 2 | 2 | 0 | 1 |
+| *cut every 2, made-up jobs dropped (after the fact)* | 10 | 0 | 4 | 2 | 8 | 10 | 7 | 10 |
+| same information, step lines (`sheet`) | 10 | 6 | 8 | 3 | 3 | 3 | 0 | 0 |
+| same information, task rows | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+- **It starts to fail at 3 steps and has mostly failed by 5.** Not because length is hard in itself: it squeezes a long job into the 2 or 3 step shape that fills its training.
+- **Cutting helps from 5 steps up,** 22 of 50 against 6 of 50. I expected 8 in 10, so that expectation was wrong.
+- **One habit costs most of the rest.** Every training plan ended in a job, so a middle group with no job gets one made up ("done your way"). Dropping that line by rule took cuts of 2 from 5 of 40 to 35 of 40 at 6 to 12 steps. This was found after reading the answers, so [`confirm.py`](confirm.py) tests it on 80 fresh questions.
+- **A lone last sentence is the other trouble:** odd lengths cut in twos end on one, and mostly fail.
+- **Neither model can split a question itself.** The trained one starts translating, as expected. The untrained one splits well, but can't translate the pieces.
+- **Task rows failed here for a plain reason:** neither model filled the six columns correctly. The untrained one leaves cells out and shifts the rest; the trained one mixes in other marks. So this says a 4B model can't type such rows freely. It doesn't say rows are a bad way to hold a plan. A fair next try holds the reply to the row shape, or trains on rows.
+- **The three long questions:** still wrong in the answers read, with or without the columns shown. With them, the trained model did name a person column for "distinct people", but missed that ids change.
+- **The gates** ([`gate.csv`](gate.csv)): I expected the tasks gate to catch nothing. It flagged 73 of 84 wrong plans from the trained model and 61 of 85 from the untrained one, mostly because broken rows share a name. The dependency check flagged 84 of 84 and 84 of 85. Neither stopped the one right plan, but one right plan is far too few to say they never would.
+
+## The confirming test, sealed before it runs
+80 fresh questions ([`confirm-asks.csv`](confirm-asks.csv)), the rule written in `confirm.py`, round 1 and round 2 adapters. I expect 30 of 40 or better at 6 to 12 steps with the rule, against 8 or fewer flat. The fix fails if it gets under 24 of 40.
+
+# The sealed plan
+
 
 Will asked (2026-12-20) whether there's a point where a plan is too long and should be nested into smaller groups, and then whether DERPYBase's own rows could organise the task instead. Round 1 can't say. Its 44 long plans were three different questions, and they were also a new kind of question that needs columns the ask never shows.
 

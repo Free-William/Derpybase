@@ -1,0 +1,145 @@
+who,way,steps,asks,same_steps,right_result,pip_reads
+trained,flat,2,10,10,10,10
+trained,flat,3,10,5,5,8
+trained,flat,4,10,7,7,9
+trained,flat,5,10,2,2,7
+trained,flat,6,10,2,2,9
+trained,flat,8,10,2,2,9
+trained,flat,10,10,0,0,8
+trained,flat,12,10,0,0,9
+trained,flat,1,5,5,5,5
+trained,sheet,2,10,10,10,10
+trained,sheet,3,10,6,6,10
+trained,sheet,4,10,8,8,10
+trained,sheet,5,10,3,3,10
+trained,sheet,6,10,3,3,10
+trained,sheet,8,10,3,3,10
+trained,sheet,10,10,0,0,10
+trained,sheet,12,10,0,0,10
+trained,sheet,1,5,0,0,5
+trained,rows,2,10,1,1,1
+trained,rows,3,10,0,0,0
+trained,rows,4,10,0,0,0
+trained,rows,5,10,0,0,0
+trained,rows,6,10,0,0,0
+trained,rows,8,10,0,0,0
+trained,rows,10,10,0,0,0
+trained,rows,12,10,0,0,0
+trained,rows,1,5,0,0,0
+trained,cut 3,2,10,10,10,10
+trained,cut 3,3,10,5,5,8
+trained,cut 3,4,10,0,0,6
+trained,cut 3,5,10,5,5,6
+trained,cut 3,6,10,6,7,10
+trained,cut 3,8,10,5,5,8
+trained,cut 3,10,10,1,1,6
+trained,cut 3,12,10,2,4,7
+trained,cut 3,1,5,5,5,5
+trained,cut 2,2,10,10,10,10
+trained,cut 2,3,10,0,0,7
+trained,cut 2,4,10,2,2,4
+trained,cut 2,5,10,1,1,10
+trained,cut 2,6,10,2,2,8
+trained,cut 2,8,10,2,2,10
+trained,cut 2,10,10,0,0,8
+trained,cut 2,12,10,1,1,10
+trained,cut 2,1,5,5,5,5
+trained,rows cut 3,2,10,1,1,1
+trained,rows cut 3,3,10,0,0,0
+trained,rows cut 3,4,10,0,0,0
+trained,rows cut 3,5,10,0,0,0
+trained,rows cut 3,6,10,0,0,0
+trained,rows cut 3,8,10,0,0,0
+trained,rows cut 3,10,10,0,0,0
+trained,rows cut 3,12,10,0,0,0
+trained,rows cut 3,1,5,0,0,0
+trained,split 3,2,10,0,0,5
+trained,split 3,3,10,0,0,8
+trained,split 3,4,10,0,0,10
+trained,split 3,5,10,0,0,10
+trained,split 3,6,10,0,0,10
+trained,split 3,8,10,0,0,10
+trained,split 3,10,10,0,0,10
+trained,split 3,12,10,0,0,10
+trained,split 3,1,5,0,0,5
+trained,split 2,2,10,0,0,4
+trained,split 2,3,10,0,0,4
+trained,split 2,4,10,0,0,10
+trained,split 2,5,10,0,0,9
+trained,split 2,6,10,0,0,8
+trained,split 2,8,10,0,0,10
+trained,split 2,10,10,0,0,10
+trained,split 2,12,10,0,0,9
+trained,split 2,1,5,0,0,5
+untrained,flat,2,10,0,0,0
+untrained,flat,3,10,0,0,0
+untrained,flat,4,10,0,0,0
+untrained,flat,5,10,0,0,0
+untrained,flat,6,10,0,0,0
+untrained,flat,8,10,0,0,0
+untrained,flat,10,10,0,0,0
+untrained,flat,12,10,0,0,0
+untrained,flat,1,5,0,0,0
+untrained,sheet,2,10,0,0,1
+untrained,sheet,3,10,0,0,1
+untrained,sheet,4,10,0,0,0
+untrained,sheet,5,10,0,0,0
+untrained,sheet,6,10,0,0,1
+untrained,sheet,8,10,0,0,0
+untrained,sheet,10,10,0,0,0
+untrained,sheet,12,10,0,0,1
+untrained,sheet,1,5,0,0,0
+untrained,rows,2,10,0,0,6
+untrained,rows,3,10,0,0,2
+untrained,rows,4,10,0,0,0
+untrained,rows,5,10,0,0,1
+untrained,rows,6,10,0,0,0
+untrained,rows,8,10,0,0,1
+untrained,rows,10,10,0,0,0
+untrained,rows,12,10,0,0,1
+untrained,rows,1,5,0,0,1
+untrained,cut 3,2,10,0,0,0
+untrained,cut 3,3,10,0,0,0
+untrained,cut 3,4,10,0,0,0
+untrained,cut 3,5,10,0,0,0
+untrained,cut 3,6,10,0,0,0
+untrained,cut 3,8,10,0,0,0
+untrained,cut 3,10,10,0,0,0
+untrained,cut 3,12,10,0,0,0
+untrained,cut 3,1,5,0,0,0
+untrained,cut 2,2,10,0,0,0
+untrained,cut 2,3,10,0,0,0
+untrained,cut 2,4,10,0,0,0
+untrained,cut 2,5,10,0,0,0
+untrained,cut 2,6,10,0,0,0
+untrained,cut 2,8,10,0,0,0
+untrained,cut 2,10,10,0,0,0
+untrained,cut 2,12,10,0,0,0
+untrained,cut 2,1,5,0,0,0
+untrained,rows cut 3,2,10,0,0,6
+untrained,rows cut 3,3,10,0,0,2
+untrained,rows cut 3,4,10,0,0,0
+untrained,rows cut 3,5,10,0,0,0
+untrained,rows cut 3,6,10,0,0,0
+untrained,rows cut 3,8,10,0,0,0
+untrained,rows cut 3,10,10,0,0,0
+untrained,rows cut 3,12,10,0,0,0
+untrained,rows cut 3,1,5,0,0,1
+untrained,split 3,2,10,0,0,0
+untrained,split 3,3,10,0,0,0
+untrained,split 3,4,10,0,0,0
+untrained,split 3,5,10,0,0,0
+untrained,split 3,6,10,0,0,0
+untrained,split 3,8,10,0,0,0
+untrained,split 3,10,10,0,0,0
+untrained,split 3,12,10,0,0,0
+untrained,split 3,1,5,0,0,0
+untrained,split 2,2,10,0,0,0
+untrained,split 2,3,10,0,0,0
+untrained,split 2,4,10,0,0,0
+untrained,split 2,5,10,0,0,0
+untrained,split 2,6,10,0,0,0
+untrained,split 2,8,10,0,0,0
+untrained,split 2,10,10,0,0,0
+untrained,split 2,12,10,0,0,0
+untrained,split 2,1,5,0,0,0

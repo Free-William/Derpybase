@@ -312,12 +312,12 @@ def packet(task="", team=False):
         now = pl.read_csv(os.path.join(REPO, "modules", "get-derpy", "rows", "now.csv"))
         parts = ["\n".join("- " + g["item"] for g in rows if g["gate"] == "begin") + "\n",
                  "\n".join("- %s: %s" % (n["habit"], n["what_you_do"]) for n in now if n["id"] != "N10") + "\n",
-                 "\n".join("- " + g["item"] for g in rows if g["gate"] == "finish") + "\n"]
+                 "\n".join("- [%s] %s" % (g["output"], g["item"]) for g in rows if g["gate"] == "finish") + "\n"]
     heads = ("=== BEGIN: do this before you start (skip for a one-step answer; when the ask is explicit and has one "
              "reading, BEGIN is one line: your reading) ===",
              "=== CORE: carry only this while you work ===",
-             "=== FINISH: do this last, in your working notes; skip what doesn't fit, with a few words why. The answer "
-             "itself carries only the result, any part skipped, one line on what was checked, and the next steps ===")
+             "=== FINISH: do this last, in your working notes or log; skip what doesn't fit. The answer carries only the "
+             "result and any part skipped, changed or held: no restated ask, visible checklist or closing summary ===")
     return "\n".join("%s\n%s" % (h, p) for h, p in zip(heads, parts))
 
 
@@ -353,6 +353,10 @@ def problems(grows=None, crows=None, tree=None):
             bad.append("%s is kind %s but its check does not start %s:" % (g["id"], g["kind"], g["kind"]))
         if g.get("for") not in ("anyone", "team"):
             bad.append("%s for must be anyone or team" % g["id"])
+        if g.get("output") not in ("notes", "log", "answer"):
+            bad.append("%s output must be notes, log or answer" % g["id"])
+        if g.get("for") == "anyone" and g.get("output") == "answer" and g["gate"] != "finish":
+            bad.append("%s puts begin-gate text in the answer; judges scored answer-side process text worse" % g["id"])
         if g["blocks"] not in ("yes", "no"):
             bad.append("%s blocks must be yes or no" % g["id"])
         if not g.get("trial", "").strip():

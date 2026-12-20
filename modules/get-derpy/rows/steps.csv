@@ -6,7 +6,7 @@ n,title,body
 
 {now}
 
-**Check at both ends, so the middle stays light (N10).** For work with several steps, run these two short checklists yourself: one before you start, one before you say it's done. In between, carry only the habits above. A one-step answer skips them, and when the ask is explicit with one reading, the start is one line. Work the checklists in your own notes: the answer carries only the result, anything skipped, one line on what you checked, and the next steps. If you have a shell in a clone of our repository, `python modules/process-log/gates.py begin|finish --task ""...""` prints the fuller team versions for what you touched (`--run` runs their checks), and Claude Code sessions in the repository fire them by themselves.
+**Check at both ends, so the middle stays light (N10).** For work with several steps, run these two short checklists yourself: one before you start, one before you say it's done. In between, carry only the habits above. A one-step answer skips them, and when the ask is explicit with one reading, the start is one line. Work the checklists in your own notes, never in the reply: three families of blind judges scored restated asks, visible checks and closing summaries as worse answers. The reply carries the result and anything skipped, changed or held. If you have a shell in a clone of our repository, `python modules/process-log/gates.py begin|finish --task ""...""` prints the fuller team versions for what you touched (`--run` runs their checks), and Claude Code sessions in the repository fire them by themselves.
 
 {gates}
 

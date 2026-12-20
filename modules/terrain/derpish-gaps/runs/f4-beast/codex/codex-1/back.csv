@@ -1,0 +1,61 @@
+model,node,reply
+codex-beast-1,f4cd010,List the wheelchairs that are still out according to the lobby sign-out book.
+codex-beast-1,f4cd011,Have the evening porter fetch those chairs for tomorrow's clinic.
+codex-beast-1,f4cd012,"Leave one wheelchair by each lift, and the duty manager can change the one-wheelchair-per-lift rule."
+codex-beast-1,f4cd020,Total the amount of clean linen delivered on Monday for each hospital wing.
+codex-beast-1,f4cd021,Take the linen amounts in kilograms from the laundry's scale slips and round each amount to one decimal place.
+codex-beast-1,f4cd022,"For each slip that is both wet and hard to read, have the laundry lead weigh the corresponding bag again for payroll."
+codex-beast-1,f4cd030,List the hospital visitor badges returned last week whose due time was before their return time.
+codex-beast-1,f4cd031,"For the security review, subtract each late badge's due time in minutes from its return time in minutes."
+codex-beast-1,f4cd032,"Volunteers can see the times, and security can see visitors' names."
+codex-beast-1,f4cd040,List the trailers that are at the dock and whose current stay started before dawn.
+codex-beast-1,f4cd041,Use the gate camera clock for the times because the dispatch clock runs fast.
+codex-beast-1,f4cd042,"Find the trailer with the oldest start of its current stay and have the yard driver move it to bay six, unless it is still hooked up, in which case hold the move because it is still hooked up."
+codex-beast-1,f4cd050,Count today's damaged cartons by vessel for the insurer.
+codex-beast-1,f4cd051,Mark a carton as damaged if it has a crushed corner or is otherwise damaged.
+codex-beast-1,f4cd052,"A tally clerk can flag a carton, and each flagged carton is held when the foreman's initials are missing (with the reason that the foreman's initials are required) before counting the flagged cartons."
+codex-beast-1,f4cd060,"Estimate the total weight in pounds of the loose freight at pier 4, and mark the estimate as a guess."
+codex-beast-1,f4cd061,Round each load's weight in pounds up to a multiple of 50 for the hoist.
+codex-beast-1,f4cd062,"If a load's tag is empty, ask the crane operator to weigh this load; otherwise use the weight on the tag."
+codex-beast-1,f4cd070,Count how many seats are available in the stalls for Saturday's matinee.
+codex-beast-1,f4cd071,Mark all the back-row seats as not on sale because of the school party.
+codex-beast-1,f4cd072,"At ten past two (first asking the user whether that means 2:10 a.m. or 2:10 p.m.), the box office lead can release any reserved seats that have not been paid for by the school."
+codex-beast-1,f4cd080,"Group the run sales by night, add up each night's walk-up takings and online sales, and compare each night's walk-up takings with the corresponding online sales in your own way."
+codex-beast-1,f4cd081,"Use the till roll for walk-up takings and subtract walk-up booking fees, and subtract online booking fees from online sales."
+codex-beast-1,f4cd082,"Ask the user whether the gap should be walk-up sales minus online sales, online sales minus walk-up sales, or the absolute difference. For each night, leave the result blank if online sales are 0; otherwise divide the gap by online sales, multiply by 100, and round to two decimal places."
+codex-beast-1,f4cd090,Count this weekend's reprints by ticket and keep the tickets that had at least 2 reprints this weekend.
+codex-beast-1,f4cd091,Ask the usher to tear up the old copies at the door.
+codex-beast-1,f4cd092,"A supervisor can waive tearing up old copies for souvenir tickets, and the waiver reason must be recorded in the shift log."
+codex-beast-1,f4cd100,"Using the plot observations from the stewards' notes, use your own way to identify garden plots that look a bit neglected, and mark those results as readings (uncertain)."
+codex-beast-1,f4cd101,Keep only the growers being considered for the list whose start date was at least 14 days ago (today is not before 14 days after their start date).
+codex-beast-1,f4cd102,Have the coordinator peg a yellow ribbon on each of the listed gates for the work day.
+codex-beast-1,f4cd110,"Keep the allotment rain readings from June, group them by week, and add up the rainfall for each week."
+codex-beast-1,f4cd111,Read the shed gauge in millimetres and round it to the nearest 0.5.
+codex-beast-1,f4cd112,"If a reading overflowed, mark it as a minimum (""yes"") so nobody mistakes it for an exact amount; otherwise leave the reading as is."
+codex-beast-1,f4cd120,"Group this spring's garden compost collections by collector, add up each collector's total amount, and list the collectors whose total amount exceeds their share."
+codex-beast-1,f4cd121,"Using the wheelbarrow tally of compost collections, group by household, add up each household's barrows, and keep only the households with more than 2 barrows."
+codex-beast-1,f4cd122,"First ask how much compost must remain to count as plenty. If a household has raised beds and at least that much compost remains, hold the ""no extra barrow"" rule because the shed steward may allow that household one extra barrow."
+codex-beast-1,f4cd130,Find the county office deeds that were received by mail and have not yet been indexed.
+codex-beast-1,f4cd131,"Ask whether to use the postal cancellation date or the office receipt stamp, and put the deeds in order by that date for the backlog meeting."
+codex-beast-1,f4cd132,"For every envelope with a smudged stamp, have intake pencil the arrival date inside its flap."
+codex-beast-1,f4cd140,"Keep the clerk's office copy fees with a collection date in last quarter, group them by branch, and add up the amount for each branch."
+codex-beast-1,f4cd141,"For each refund, set its date to its payment date and negate its amount."
+codex-beast-1,f4cd142,"Read each branch amount in cents and give those exact amounts to the auditors. For the newsletter, round each branch amount to a multiple of 1,000 cents, divide by 100, and give those figures to the public."
+codex-beast-1,f4cd150,"From the basement archive marriage registers, list the ones whose count of unique page numbers is less than the span from their smallest to their largest page number (largest page number minus smallest page number plus 1)."
+codex-beast-1,f4cd151,"Use the handwritten numbers for the page numbers, because the scanner counted the covers."
+codex-beast-1,f4cd152,"The records deputy can put a loose page back; have a first clerk and a second clerk both check the book number and wait for both to finish, then have the records deputy put the loose page back."
+codex-beast-1,f4cd160,"From the teams with Sunday games, list the ones in the under-twelves age division whose Sunday game has no referee."
+codex-beast-1,f4cd161,"Keep only the parent referee candidates, including stand-ins, who do not have any of their children among the game's players."
+codex-beast-1,f4cd162,"When there are fewer available referees than referees needed, the league chair can combine the two early games because it is a friendly."
+codex-beast-1,f4cd170,"Take the junior relay practice legs from the day before today, group them by team, and add up the distance for each team."
+codex-beast-1,f4cd171,"Using the coach's lap sheet, set the distance in metres to 180 for each lap on the short loop, and keep the recorded distance in metres for all other laps."
+codex-beast-1,f4cd172,"Group the relay legs by team, add up each team's distance in metres, divide each team total by 1000, and round to one decimal place for the team posters."
+codex-beast-1,f4cd180,Gather all the jerseys from the youth league kit bags and find which loaner jerseys are not in that combined set.
+codex-beast-1,f4cd181,Have each captain shake out the kit bags and then report any remaining loss.
+codex-beast-1,f4cd182,"Let parents see missing jersey sizes for replacements, and let coaches see player names."
+codex-beast-1,f4cd190,Group repair cafe visits by item and check for each item whether any fault occurred more than once.
+codex-beast-1,f4cd191,Group the repair cafe visits by serial number according to the bench card.
+codex-beast-1,f4cd192,"For every item whose serial number is worn off, have the greeter tie a fresh tag to its handle for next time."
+codex-beast-1,f4cd200,"Ask whether ""usually"" should mean the average or the median wait and what makes a Saturday busy, then take the sewing visits on busy Saturdays from the repair cafe visits and find the average of their wait times."
+codex-beast-1,f4cd201,"For each visit, calculate the difference in minutes between the time someone sits down with the visitor and the ticket-taking time."
+codex-beast-1,f4cd202,"Round each raw wait in minutes up to a multiple of 5 for the rota, while allowing volunteers to see the raw wait times."

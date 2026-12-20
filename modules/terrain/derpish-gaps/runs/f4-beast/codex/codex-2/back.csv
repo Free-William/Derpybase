@@ -1,0 +1,61 @@
+model,node,reply
+codex-beast-2,f4cd010,List the wheelchairs that are still out according to the lobby sign-out book.
+codex-beast-2,f4cd011,Have the evening porter fetch those chairs for tomorrow's clinic.
+codex-beast-2,f4cd012,"Leave one wheelchair by each lift, and allow only the duty manager to change that rule."
+codex-beast-2,f4cd020,"Take Monday's clean hospital linen deliveries, group them by wing, and add up the amount for each wing."
+codex-beast-2,f4cd021,Round each linen weight in kilos from the laundry's scale slips to 1 decimal place.
+codex-beast-2,f4cd022,"For each slip that is both wet and hard to read, have the laundry lead weigh that bag again for payroll."
+codex-beast-2,f4cd030,Ask whether they mean badges returned after their due time last week or badges returned near the end of last week.
+codex-beast-2,f4cd031,Get how many minutes late each late badge was for the security review.
+codex-beast-2,f4cd032,"Volunteers can see the times, and only security can see visitors' names."
+codex-beast-2,f4cd040,Keep the trailers that are still at the dock and arrived before dawn.
+codex-beast-2,f4cd041,Go by the gate camera clock for times because the dispatch clock runs fast.
+codex-beast-2,f4cd042,"Have the yard driver move the trailer with the oldest arrival time to bay six, unless it is still hooked up, in which case hold the move."
+codex-beast-2,f4cd050,Count today's damaged cartons by vessel for the insurer.
+codex-beast-2,f4cd051,"For each carton, mark it as damaged if it has a crushed corner or is otherwise damaged."
+codex-beast-2,f4cd052,"A tally clerk can flag a carton, but hold off on including the flagged carton in the total when the carton's foreman's initials are missing, because the foreman's initials are required."
+codex-beast-2,f4cd060,"Estimate the weight in pounds of the loose freight on pier four in your own way, and mark it as a guess."
+codex-beast-2,f4cd061,Round each load's weight in pounds up to a multiple of 50 for the hoist.
+codex-beast-2,f4cd062,"For each load with an empty tag, ask the crane operator to weigh the load instead of guessing."
+codex-beast-2,f4cd070,Count how many seats are available in the stalls for Saturday's matinee.
+codex-beast-2,f4cd071,Keep the back row off sale for the school party.
+codex-beast-2,f4cd072,Ask the user whether they mean 2:10 a.m. or 2:10 p.m.
+codex-beast-2,f4cd080,"For each night of the run, list the night, walk-up takings, online sales, and the difference (walk-up takings minus online sales)."
+codex-beast-2,f4cd081,"For each night of the run, make a row with walk-up takings from the till roll minus walk-up booking fees, and online sales minus online booking fees."
+codex-beast-2,f4cd082,"For each night of the run, calculate walk-up takings minus online sales, divided by online sales and multiplied by 100, rounded to 2 decimal places, or leave it blank if online sales are 0."
+codex-beast-2,f4cd090,Show me the tickets that have had at least two reprints this weekend.
+codex-beast-2,f4cd091,Ask the usher to tear up the old copies at the door.
+codex-beast-2,f4cd092,"Allow only a supervisor to waive tearing up old copies for souvenir tickets, and whenever a souvenir ticket waiver is granted, record the waiver reason in the shift log."
+codex-beast-2,f4cd100,"Using the garden plot descriptions from the stewards' notes, use your own way to identify plots that look a bit neglected, and mark those results as worked out (uncertain)."
+codex-beast-2,f4cd101,"From the growers considered for the list, keep only those whose start date was at least 14 days ago."
+codex-beast-2,f4cd102,Have our coordinator peg a yellow ribbon on each of the listed gates for work day.
+codex-beast-2,f4cd110,"Keep the allotment rainfall readings from June, group them by week, and add up the rainfall for each week."
+codex-beast-2,f4cd111,Read the shed gauge in millimetres and round it to the nearest 0.5.
+codex-beast-2,f4cd112,"If a reading overflowed, mark it as a minimum so nobody mistakes it for an exact amount."
+codex-beast-2,f4cd120,Find the people who took more compost from the garden this spring than their share of compost.
+codex-beast-2,f4cd121,"From the wheelbarrow tally, keep the households that have taken more than 2 barrows."
+codex-beast-2,f4cd122,"The shed steward can allow a household one extra barrow only if the household has raised beds and there is plenty of compost left; otherwise, hold that permission."
+codex-beast-2,f4cd130,Keep only the county office deeds that were received by mail and are not indexed.
+codex-beast-2,f4cd131,"For the backlog meeting, ask me whether to sort by the postal postmark or the county office's receipt stamp."
+codex-beast-2,f4cd132,"For every envelope with a smudged stamp, have intake pencil the arrival date inside the flap."
+codex-beast-2,f4cd140,"Keep the clerk's office copy fee payments from last quarter, group them by branch, and add up the amount for each branch."
+codex-beast-2,f4cd141,"For each day, subtract the total refunds paid on that date from that day's copy fees."
+codex-beast-2,f4cd142,"Give the auditors the figures in cents. For the newsletter, round each figure in cents to the nearest multiple of 1,000 and divide by 100."
+codex-beast-2,f4cd150,Find the basement archive marriage registers that have missing page numbers (gaps between their lowest and highest unique page numbers).
+codex-beast-2,f4cd151,Use the handwritten numbers for the page numbers because the scanner counted the covers.
+codex-beast-2,f4cd152,"Have both the first clerk and the second clerk check the book number and wait until both finish, then allow only the records deputy to put the loose page back."
+codex-beast-2,f4cd160,"From the under-twelves teams playing Sunday, keep those whose Sunday referee is empty."
+codex-beast-2,f4cd161,"Hold assigning a parent as referee or stand-in whenever any of the parent's children is among the game's players, with the reason that the parent's own child is playing."
+codex-beast-2,f4cd162,"The league chair can combine the two early games as a friendly, but hold off unless we are short of referees."
+codex-beast-2,f4cd170,Group the junior relay legs from yesterday's practice by team and add up each team's distance.
+codex-beast-2,f4cd171,"Using the coach's lap sheet, set the distance in metres to 180 for every lap on the short loop and keep the existing distance in metres for all other laps."
+codex-beast-2,f4cd172,"For the team posters, group the relay legs by team, add up each team's distance in metres, divide each team total by 1,000, and round to one decimal place."
+codex-beast-2,f4cd180,Show me which loaner jerseys are not in the youth league kit bags.
+codex-beast-2,f4cd181,Have each captain shake out the bags and then report any loss.
+codex-beast-2,f4cd182,"Let parents see missing sizes for replacements, and allow only coaches to see player names."
+codex-beast-2,f4cd190,List every item-and-fault pair that has appeared in more than one repair cafe visit.
+codex-beast-2,f4cd191,Group the repair cafe visits by serial number according to the bench card.
+codex-beast-2,f4cd192,"For every item whose serial number has worn off, have the greeter tie a fresh tag to the handle for next time."
+codex-beast-2,f4cd200,"Ask the user whether ""usually"" means the average or median wait, and which Saturdays count as busy."
+codex-beast-2,f4cd201,Get the ticket taken time and the time someone sat down with the customer for a repair.
+codex-beast-2,f4cd202,"Round each raw wait in minutes up to a multiple of 5 minutes for the rota, and let volunteers see the raw times too."

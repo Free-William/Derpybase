@@ -12,6 +12,9 @@ Will's words (2026-12-20, project chat):
 > Oh, shoot, and also the UX bit. Let's make a couple of those visualizations come from a full semantic layer and
 > UX elements. So you're not all just showing off your viz skills, you're also showing off your viz-making-ux skills.
 
+> And lastly they're to assume we have video cards with this. It's okay if a couple have to be simplified for users
+> without them. Let's not let that limit how much we flex here. (Will, 2026-12-20 05:47Z)
+
 Families: Claude, ChatGPT/Codex, Gemini/Antigravity (rows/families.csv).
 
 ## 0. Blind means blind to each other
@@ -72,6 +75,10 @@ picks become decision-fork rows with credit to whoever had the idea (P39: every 
 credited, before any synthesis).
 
 ## 6. The house bar (applies to every piece)
+
+- **Assume a GPU and flex (Will 05:47Z):** WebGL2/WebGPU, shaders, tens or hundreds of thousands of marks, real-time
+  physics and glow are all fair game. Simplify a couple of pieces for viewers without a GPU (a fallback is fine), but
+  don't let the fallback set the ceiling. The repo's GPU marks (PR 684, semantic-layer/ux/engines) are there to use.
 
 - **Two looks (P44):** every piece offers two heavily varied UX choices (for example a right rail of slide-over
   drawers vs inline chips with radial menus). The viz stays visible; tools sit right and pop out or shrink.

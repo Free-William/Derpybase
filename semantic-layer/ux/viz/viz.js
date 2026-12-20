@@ -816,15 +816,21 @@
     const L = mini ? 2 : 64, B = mini ? 2 : 34, X0 = box.x + L, X1 = box.x + box.w - 16, Y0 = box.y + 10, Y1 = box.y + box.h - B;
     const pts = cells.filter(c => hasVal(c.st[mx]) && hasVal(c.st[my]));
     const out = cells.filter(c => !(hasVal(c.st[mx]) && hasVal(c.st[my])));
-    const tx = niceTicks(Math.min(0, ...pts.map(c => c.v[mx])), Math.max(1e-9, ...pts.map(c => c.v[mx])), 5), ty = niceTicks(Math.min(0, ...pts.map(c => c.v[my])), Math.max(1e-9, ...pts.map(c => c.v[my])), 5);
+    // loops, not Math.min(...list): spreading runs out of stack past ~120k points, and hosts now hand over that many
+    const lo = (f, a) => pts.reduce((m, c) => Math.min(m, f(c)), a), hi = (f, a) => pts.reduce((m, c) => Math.max(m, f(c)), a);
+    const tx = niceTicks(lo(c => c.v[mx], 0), hi(c => c.v[mx], 1e-9), 5), ty = niceTicks(lo(c => c.v[my], 0), hi(c => c.v[my], 1e-9), 5);
     const x = lin(tx[0], tx[tx.length - 1], X0, X1), y = lin(ty[0], ty[ty.length - 1], Y1, Y0);
-    const smax = ms ? Math.max(1e-9, ...pts.map(c => Math.abs(c.v[ms] || 0))) : 1;
+    const smax = ms ? hi(c => Math.abs(c.v[ms] || 0), 1e-9) : 1;
     let g = '';
     if (!mini) { tx.forEach(t => { g += `<line x1="${r1(x(t))}" x2="${r1(x(t))}" y1="${Y0}" y2="${Y1}" class="${t === 0 ? 'dv-zero' : 'dv-grid'}"/>` + T(x(t), Y1 + 14, fmtOf(F, mx, t), {a: 'middle', c: 'dv-t dv-ax'}); });
       ty.forEach(t => { g += `<line x1="${X0}" x2="${X1}" y1="${r1(y(t))}" y2="${r1(y(t))}" class="${t === 0 ? 'dv-zero' : 'dv-grid'}"/>` + T(X0 - 6, y(t) + 3.5, fmtOf(F, my, t), {a: 'end', c: 'dv-t dv-ax'}); });
       g += T((X0 + X1) / 2, Y1 + 29, nameOf(F, mx) + ' →', {a: 'middle', c: 'dv-t dv-axname'}) + T(X0 + 4, Y0 + 2, '↑ ' + nameOf(F, my), {c: 'dv-t dv-axname'}); }
     const series = cd ? DV.valuesOf(F, cd) : [null];
-    pts.slice().sort((a, b) => (b.v[ms] || 0) - (a.v[ms] || 0)).forEach((c, i) => {
+    // the engine room (../engines): past its draw threshold every point goes into one picture drawn by the GPU (or as
+    // density), and only the biggest few keep their own SVG mark, tooltip and click (engines rows/policy.csv svg_marks_kept)
+    const big = bigDots(pts, mx, my, x, y, box, ctx, (c, i) => { const s = cd ? c.kv[cd] : null; return s == null ? ctx.color(d, c.kv[d], i) : ctx.color(cd, s, series.indexOf(s)); });
+    if (big) g += big.svg;
+    (big ? big.keep : pts.slice().sort((a, b) => (b.v[ms] || 0) - (a.v[ms] || 0))).forEach((c, i) => {
       const s = cd ? c.kv[cd] : null, j = series.indexOf(s), col = s == null ? ctx.color(d, c.kv[d], i) : ctx.color(cd, s, j);
       const r = mini ? 1.6 : ms ? 3 + 15 * Math.sqrt(Math.abs(c.v[ms] || 0) / smax) : 4.5;
       const partial = [mx, my, ms].some(m => m && c.st[m] === 'partial');
@@ -835,6 +841,22 @@
     });
     if (!mini && out.length) g += T(X1, Y0 + 2, `${out.length} not plotted: no eligible result on one axis`, {a: 'end', c: 'dv-t dv-note'});
     return {svg: g, series, colorD: cd};
+  }
+
+  function bigDots(pts, mx, my, x, y, box, ctx, colorOf) {
+    const E = typeof window !== 'undefined' && window.DERPY_ENGINES;
+    if (!E || typeof document === 'undefined' || E.choose('draw', pts.length).engine === 'svg') return null;
+    const n = pts.length, xs = new Float64Array(n), ys = new Float64Array(n), idx = new Uint8Array(n), pal = [], palIx = new Map();
+    for (let i = 0; i < n; i++) {
+      const c = pts[i]; xs[i] = x(c.v[mx]) - box.x; ys[i] = y(c.v[my]) - box.y;
+      const col = colorOf(c, i); let j = palIx.get(col); if (j === undefined) { j = pal.length < 8 ? pal.length : 7; if (pal.length < 8) { pal.push(col); palIx.set(col, j); } } idx[i] = j;
+    }
+    const cv = document.createElement('canvas'), dpr = window.devicePixelRatio || 1; cv.width = Math.round(box.w * dpr); cv.height = Math.round(box.h * dpr);
+    const out = E.dots(cv, {x: xs, y: ys, x0: 0, x1: box.w, y0: box.h, y1: 0, color: idx, palette: pal, r: ctx.mini ? 1 : 2.2, alpha: n > 200000 ? .35 : .6, note: 'Studio chart', sync: true});
+    const kept = +((E.rows.policy || []).find(p => p.id === 'svg_marks_kept') || {value: 1500}).value;
+    const lab = (E.engines('draw').find(r => r.engine === out.engine) || {}).label || out.engine;
+    return {keep: ctx.mini ? [] : pts.slice(0, kept), svg: `<image x="${r1(box.x)}" y="${r1(box.y)}" width="${r1(box.w)}" height="${r1(box.h)}" href="${cv.toDataURL('image/png')}" preserveAspectRatio="none" class="dv-bigdots" aria-hidden="true"/>` +
+      (ctx.mini ? '' : T(box.x + box.w - 16, box.y + 22, `${n.toLocaleString()} points · ${lab} · ${Math.round(out.ms)} ms · the first ${Math.min(kept, n).toLocaleString()} keep their own tooltip`, {a: 'end', c: 'dv-t dv-note'}))};
   }
 
   // ------------------------------------------------------------------ heatmap (the Stakes red; small cells guarded)

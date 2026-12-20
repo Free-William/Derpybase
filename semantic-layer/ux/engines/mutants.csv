@@ -1,0 +1,13 @@
+file,old,new,why
+engines.c,if (v == v) { sum[g] += v;,if (1) { sum[g] += v;,text and missing values added as numbers
+engines.c,first[G - 1] = i;,first[G - 1] = 0;,every group labelled with the first row's key
+engines.c,c += __builtin_popcount(a[i]);,c += __builtin_popcount(a[i]) > 0;,"popcount counts words, not bits"
+engines.c,out[i] = a[i] & ~b[i];,out[i] = a[i] & b[i];,and-not plane is an and
+engines.c,if (sel && !((sel[i >> 5] >> (i & 31)) & 1)) { gid[i] = 0xFFFFFFFFu; continue; },if (sel && !((sel[i >> 5] >> (i & 31)) & 1) && 0) { gid[i] = 0xFFFFFFFFu; continue; },the selection is ignored: filtered rows are added up
+engines.js,"var v = t.rows[i][f], s = v == null ? '' : String(v), k = dict.get(s);","var v = t.rows[i][f], s = v == null ? 'null' : String(v), k = dict.get(s);",null and empty text become two groups (the row engine makes one)
+engines.js,if (v !== v) nan = true;,,a real NaN value goes through the fast path
+engines.js,if (i <= last || i >= t.n) return null;,if (i >= t.n) return null;,rows out of base order are added up in base order
+engines.js,"if (diff) { E.hold('tally', fast.engine, 'answered differently from the row engine: ' + diff); return ref; }",if (diff) { return fast; },a fast engine that disagrees is believed
+engines.js,if (kind === 'k') { var s = v == null ? '' : String(v); if (L.dict.get(s) !== L.lane[i]) { delete t.keys[f]; delete t.wasm['k' + f]; return; } },if (kind === 'k') { return; },key lanes are never re-checked after an edit
+engines.js,else { var d = typeof v === 'number' ? v : NaN; if (!(d === L.lane[i] || (d !== d && L.lane[i] !== L.lane[i]))) { delete t.vals[f]; delete t.wasm['v' + f]; return; } },else { return; },value lanes are never re-checked after an edit
+engines.js,if (E.picks[job] && by(E.picks[job])) return by(E.picks[job]);,,the person's pick is ignored

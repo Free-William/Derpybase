@@ -2,3 +2,4 @@ rows,sha256,sealed_at,note
 30,77c9eb5796243faa4c0df4462dcfd9379afbf925c363f968a2285d3c5d383c74,2026-12-19T22:32:03Z,"seed: forks options, terrain walks, CI runs, one safety stop"
 33,26f61fe8965bbd087a7d514895b03bdf37a6753567243b039b3e170a15c5e8bd,2026-12-19T22:56:31Z,"Codex Derpy blind retries, evidence frozen at 68c6922e"
 56,4565f9afa0a228f81147dd148a32156779f0de9e76ff8eada70107d12eb62328,2026-12-20T00:23:10Z,"Fold of the blind reopen round: Codex DERPY (PR 641, rows 31-33), Gemini on DERPY (PR 644, its seal 12c2d6ae over its own 44), Codex BEAST (PR 647, its seal 952d0721 over its own 39)"
+60,9c99c14d318ae9c6743bc75a253814ee612bfa92b71647ed7bb96261eb922724,2026-12-20T03:21:22Z,C61 B35 first price at 17fddede

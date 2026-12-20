@@ -10,6 +10,14 @@ const url = file => require('node:url').pathToFileURL(require('node:path').resol
       const page = await browser.newPage({reducedMotion:'reduce'});
       const errors = [];
       page.on('pageerror',e => errors.push(e.message));
+      await page.addInitScript(() => {
+        const get = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function(kind,...args) {
+          const ctx = get.call(this,kind,...args);
+          if (kind==='webgl2' && args[0]?.premultipliedAlpha===false) window.markGL = ctx;
+          return ctx;
+        };
+      });
       await page.goto(kit ? url('studio.html')+'#flows' : url('suite/suite.html'));
       await page.waitForFunction(kit => kit ? window.FLOWS && window.DViz : window.SUITE?.D.school,kit);
       await page.evaluate(kit => {
@@ -74,6 +82,13 @@ const url = file => require('node:url').pathToFileURL(require('node:path').resol
       await page.emulateMedia({forcedColors:'active'});
       await page.waitForFunction(()=>!testHost.querySelector('[data-mark-fx]'));
       console.log('Trail started, stopped on reduced motion, forced colors returned to SVG');
+      await page.emulateMedia({forcedColors:'none'});
+      await page.evaluate(()=>fixture('bar','desk','codex'));
+      await page.waitForFunction(()=>testHost.querySelector('[data-mark-fx]'));
+      await page.evaluate(()=>markGL.getExtension('WEBGL_lose_context').loseContext());
+      await page.waitForFunction(()=>!testHost.querySelector('[data-mark-fx]'));
+      assert.ok(await page.evaluate(()=>!!testHost.querySelector('rect[aria-label]')));
+      console.log('Lost WebGL context: decoration removed, labelled SVG retained');
       assert.deepEqual(errors,[]);
       await page.close();
     }

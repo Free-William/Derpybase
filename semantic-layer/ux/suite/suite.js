@@ -372,8 +372,11 @@
   function dots(g, c, withSize) {
     var e = c.enc, rows = c.rows.filter(function (r) { return typeof r[e.x] === 'number' && typeof r[e.y] === 'number'; });
     if (window.SUITE_BIGDOTS && SUITE_BIGDOTS.wants(rows.length)) return SUITE_BIGDOTS.draw(g, c, rows, withSize);   /* ../engines: GPU or density dots past rows/engines.csv draw min_n, thumbnails too */
-    var fx = c.fx(e.x), fy = c.fx(e.y), x = scale(ext(rows.map(function (r) { return r[e.x]; }), false), [c.L, c.W - c.Rm], fx.scale), y = scale(rng(c, ext(rows.map(function (r) { return r[e.y]; }), false)), [c.H - c.B, c.T], fy.scale);
-    var sz = withSize ? scale([0, minmax(c.allRows.map(function (r) { return r[e.size] || 0; }))[1]], [c.mini ? 1 : 2, c.mini ? 9 : 38], 'sqrt') : null;
+    // Keep the outermost bubble and its light inside the plot, clear of tick labels.
+    var maxR = c.mini ? 9 : Math.max(2, Math.min(38, (c.W - c.L - c.Rm) / 6, (c.H - c.B - c.T) / 6));
+    var inset = withSize && !c.mini ? maxR + 6 : 0;
+    var fx = c.fx(e.x), fy = c.fx(e.y), x = scale(ext(rows.map(function (r) { return r[e.x]; }), false), [c.L + inset, c.W - c.Rm - inset], fx.scale), y = scale(rng(c, ext(rows.map(function (r) { return r[e.y]; }), false)), [c.H - c.B - inset, c.T + inset], fy.scale);
+    var sz = withSize ? scale([0, minmax(c.allRows.map(function (r) { return r[e.size] || 0; }))[1]], [c.mini ? 1 : 2, maxR], 'sqrt') : null;
     var cats = e.color ? uniq(c.allRows.map(function (r) { return r[e.color]; })) : [];
     axes(g, c, x, y, lab(c.ds, e.x), lab(c.ds, e.y), x.ticks(6), y.ticks(5));
     rows.slice().sort(function (a, b) { return withSize ? b[e.size] - a[e.size] : 0; }).forEach(function (r) {

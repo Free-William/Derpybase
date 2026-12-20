@@ -84,6 +84,17 @@ function findChrome(){
     }));
     ok(hoverState.keep === 2 && hoverState.drop === 2 && hoverState.previewFlows > 0, 'hover telegraphs 2 kept vs 2 dropped rules + flow lines', hoverState);
 
+    const includeBo = page.locator('.vbtn[data-entity="Bo"][data-choice="include"]');
+    await includeBo.click();
+    await page.mouse.move(0, 0);
+    await includeBo.hover();
+    const toggled = await page.locator('.rule-card.preview-keep').evaluateAll(cards => cards.map(c => c.dataset.ruleId).sort());
+    ok(toggled.length === 4 && await page.locator('.flow-path.preview').count() === 4 &&
+      await includeBo.getAttribute('aria-pressed') === 'true', 'hovering a pressed answer previews clearing it on cards and flow lines');
+    await includeBo.click();
+    ok(await page.evaluate(() => window.DEF_ASKS.resolve().compatible_rules.sort().join('|')) === toggled.join('|'),
+      'clearing Bo matches the preview');
+
     // 3. Answer Bo=Exclude, Cy=Exclude -> settles exact_days, reveals Dee hold-out check
     await page.click('.vbtn[data-entity="Bo"][data-choice="exclude"]');
     await page.click('.vbtn[data-entity="Cy"][data-choice="exclude"]');
@@ -188,9 +199,24 @@ function findChrome(){
       acceptBtns: document.querySelectorAll('.btn-accept-rule[data-rule-id="exact_consecutive_days"]').length,
     }));
     ok(newCandPreview.res.status === 'reopened' && newCandPreview.res.chosen_rule_id === '' && newCandPreview.res.contact_list.length === 0 && newCandPreview.res.compatible_rules.join(',') === 'exact_consecutive_days' && newCandPreview.acceptBtns === 1, 'new Rev 2 candidate after rejection opens pending review without auto-settling', newCandPreview);
+    const acceptPending = page.locator('.btn-accept-rule[data-rule-id="exact_consecutive_days"]');
+    for (let pass = 1; pass <= 2; pass++){
+      await page.click('#btn-save-decision');
+      await page.click('#decisions-tbody tr:last-child button');
+      const pending = await page.evaluate(() => window.DEF_ASKS.resolve());
+      ok(pending.status === 'reopened' && !pending.contact_list.length &&
+        !pending.chosen_rule_id && !pending.legacy_review_required &&
+        pending.rejected_rules.join('|') === newCandPreview.res.rejected_rules.join('|') &&
+        await acceptPending.count() === 1 && await acceptPending.isVisible(),
+        'pending replay ' + pass + ' preserves four rejections and offers acceptance', pending);
+    }
     await page.click('.btn-accept-rule[data-rule-id="exact_consecutive_days"]');
     const newCandAccepted = await page.evaluate(() => window.DEF_ASKS.resolve());
     ok(newCandAccepted.status === 'settled' && newCandAccepted.chosen_rule_id === 'exact_consecutive_days' && newCandAccepted.rejected_rules.includes('exact_days'), 'accepting new candidate settles exact_consecutive_days while keeping Rev 1 rules rejected', newCandAccepted);
+
+    ok(newCandAccepted.contact_list.join('|') === 'Ada|Dee' &&
+      newCandAccepted.rejected_rules.join('|') === newCandPreview.res.rejected_rules.join('|'),
+      'explicit acceptance agrees with CLI contacts and preserves every rejection');
 
     // 6e. Legacy none_fit row with ambiguous provenance (no none_fit_reason / rejected_rules) asks for review
     await page.evaluate(() => {
@@ -228,6 +254,21 @@ function findChrome(){
     await page.click('#decisions-tbody tr:last-child button');
     const stillHeld = await page.evaluate(() => window.DEF_ASKS.resolve());
     ok(stillHeld.legacy_review_required && !stillHeld.contact_list.length, 'saving and reopening legacy review keeps contacts pending', stillHeld);
+
+    ok(await page.locator('.btn-accept-rule').count() === 0 &&
+      await page.locator('.btn-reconsider-rule[data-rule-id="exact_visits"]').count() === 1,
+      'legacy replay still requires reconsideration of prior matches');
+
+    await page.click('.vbtn[data-entity="Bo"][data-choice="exclude"]');
+    await page.click('#btn-save-decision');
+    await page.click('#decisions-tbody tr:last-child button');
+    ok(await acceptPending.count() === 1 &&
+      await page.locator('.btn-reconsider-rule[data-rule-id="exact_days"]').count() === 1 &&
+      !(await page.evaluate(() => window.DEF_ASKS.resolve())).contact_list.length,
+      'linked legacy replays preserve the original review boundary after an answer changes');
+    await acceptPending.click();
+    ok((await page.evaluate(() => window.DEF_ASKS.resolve())).chosen_rule_id === 'exact_consecutive_days',
+      'legacy reviewer can explicitly accept the later rule');
 
     // 7. Unconventional fork live check: Try F02 (Bo=Unsure, Cy=Exclude) -> adaptive pivot to Dee
     await page.click('#btn-try-pivot');

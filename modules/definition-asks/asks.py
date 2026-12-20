@@ -748,6 +748,22 @@ def build_decision_row(store, ask_id, revision, by, answers, holdout_case="", ho
     )
 
 
+def legacy_review_revision(decisions, decision):
+    """Use the original ambiguous rejection only when the whole chain is present."""
+    by_id = {d["decision_id"]: d for d in decisions}
+    current, seen = decision, set()
+    while current["status"] == "reopened":
+        seen.add(current["decision_id"])
+        parent = by_id.get(current.get("supersedes"))
+        if (not parent or parent["decision_id"] in seen or parent["ask_id"] != decision["ask_id"]
+                or parent["status"] not in ("reopened", "none_fit")
+                or parent.get("none_fit_reason") or parent.get("rejected_rules")
+                or int(parent["revision"]) > int(current["revision"])):
+            return int(decision["revision"])
+        current = parent
+    return int(current["revision"])
+
+
 def rerun_decision(store, prior_decision, target_rev, extra_rules=None, new_answers=None,
                    reconsider_rules=None, reconsider_all=False, accept_rule="", none_fit=False):
     """Replay a saved decision row when a new interpretation arrives; preserve explicit rejections."""
@@ -760,20 +776,22 @@ def rerun_decision(store, prior_decision, target_rev, extra_rules=None, new_answ
     prior_contacts = [x for x in (prior_decision.get("contact_list") or "").split("|") if x]
     prior_rule = prior_decision.get("chosen_rule_id", "")
 
-    _, _, _, prior_rev_rules, _ = slice_revision(store, ask_id, prior_rev)
-    prior_rev_rule_ids = [r["rule_id"] for r in prior_rev_rules]
     prior_is_legacy_ambiguous = bool(
         prior_status in ("none_fit", "reopened") and not prior_none_fit_reason and not prior_rejected
     )
+    review_rev = (legacy_review_revision(store["decisions"], prior_decision)
+                  if prior_is_legacy_ambiguous else prior_rev)
+    _, _, _, review_rules, _ = slice_revision(store, ask_id, review_rev)
+    review_rule_ids = [r["rule_id"] for r in review_rules]
     prior_had_explicit_rejection = bool(prior_rejected or prior_none_fit_reason == "explicit_rejection")
     if prior_none_fit_reason == "explicit_rejection" and not prior_rejected:
-        prior_rejected = list(prior_rev_rule_ids)
+        prior_rejected = list(review_rule_ids)
 
     analysis_new = analyze_revision(store, ask_id, target_rev, extra_rules=extra_rules)
     all_new_rids = {r["rule_id"] for r in analysis_new["rules"]}
     new_candidates_arrived = [
         r["rule_id"] for r in analysis_new["rules"]
-        if r["rule_id"] not in set(prior_rev_rule_ids)
+        if r["rule_id"] not in set(review_rule_ids)
     ]
 
     before_require_review = bool(prior_had_explicit_rejection and not prior_rule)
@@ -783,7 +801,7 @@ def rerun_decision(store, prior_decision, target_rev, extra_rules=None, new_answ
         rejected_rules=prior_rejected,
         require_review=before_require_review,
         legacy_review=prior_is_legacy_ambiguous,
-        prior_rule_ids=prior_rev_rule_ids,
+        prior_rule_ids=review_rule_ids,
     )
 
     witness = ""
@@ -818,7 +836,7 @@ def rerun_decision(store, prior_decision, target_rev, extra_rules=None, new_answ
         rerun_state = "invalidated_no_match"
 
     reconsider_list = parse_rule_list(reconsider_rules, "reconsider_rules")
-    known_reconsider_targets = all_new_rids | set(prior_rejected) | set(prior_rev_rule_ids)
+    known_reconsider_targets = all_new_rids | set(prior_rejected) | set(review_rule_ids)
     for rid in reconsider_list:
         if rid not in known_reconsider_targets:
             raise HoldError("unknown_rule", f"cannot reconsider unknown rule {rid!r}")
@@ -828,12 +846,12 @@ def rerun_decision(store, prior_decision, target_rev, extra_rules=None, new_answ
     if reconsider_all:
         after_rejected.clear()
         reconsidered_effective = sorted(
-            set(prior_rejected) | (set(prior_rev_rule_ids) if prior_is_legacy_ambiguous else set())
+            set(prior_rejected) | (set(review_rule_ids) if prior_is_legacy_ambiguous else set())
         )
     elif reconsider_list:
         if prior_is_legacy_ambiguous:
             # Specific reconsideration on a legacy none_fit row reinstates only the named rule(s).
-            after_rejected.update(set(prior_rev_rule_ids) - set(reconsider_list))
+            after_rejected.update(set(review_rule_ids) - set(reconsider_list))
         for rid in reconsider_list:
             after_rejected.discard(rid)
         reconsidered_effective = reconsider_list
@@ -854,7 +872,7 @@ def rerun_decision(store, prior_decision, target_rev, extra_rules=None, new_answ
         require_review=after_require_review,
         accept_rule=accept_rule,
         legacy_review=after_legacy,
-        prior_rule_ids=prior_rev_rule_ids,
+        prior_rule_ids=review_rule_ids,
     )
 
     after_contacts = replay_after["contact_list"]

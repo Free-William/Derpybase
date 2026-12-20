@@ -311,6 +311,34 @@ class TestDefinitionAsks(unittest.TestCase):
         self.assertEqual(rr_match["replay_before_new_answer"]["status"], "settled")
         self.assertEqual(rr_match["replay_before_new_answer"]["chosen_rule_id"], "vip_layer_any")
 
+    def test_legacy_review_follows_only_complete_supersedes_chains(self):
+        answers = {"Bo": "exclude", "Cy": "exclude"}
+        origin = dict(self.store["decisions"][0], decision_id="origin", status="none_fit",
+                      none_fit_reason="", rejected_rules="", chosen_rule_id="", contact_list="",
+                      contact_count="", compatible_rules="", answers_json=asks.wire(answers))
+        store = dict(self.store, decisions=[origin])
+        prior = origin
+        for _ in range(2):
+            res = asks.rerun_decision(store, prior, 2)["replay_after_new_answer"]
+            self.assertTrue(res["legacy_review_required"])
+            self.assertEqual(res["contact_list"], [])
+            prior = asks.decision_row_from_resolution(
+                store, asks.analyze_revision(store, origin["ask_id"], 2), res,
+                "reviewer", answers, supersedes=prior["decision_id"])
+            store["decisions"].append(prior)
+
+        candidate = "exact_consecutive_days"
+        accepted = asks.rerun_decision(store, prior, 2, accept_rule=candidate)
+        self.assertEqual(accepted["replay_after_new_answer"]["chosen_rule_id"], candidate)
+        with self.assertRaises(asks.HoldError) as held:
+            asks.rerun_decision(store, prior, 2, accept_rule="exact_days")
+        self.assertEqual(held.exception.code, "rule_requires_reconsideration")
+        for broken in ("missing", prior["decision_id"]):
+            store["decisions"][1]["supersedes"] = broken
+            with self.assertRaises(asks.HoldError) as held:
+                asks.rerun_decision(store, prior, 2, accept_rule=candidate)
+            self.assertEqual(held.exception.code, "rule_requires_reconsideration")
+
     def test_legacy_none_fit_row_with_ambiguous_provenance_asks_for_review(self):
         # Simulate a legacy CSV row lacking none_fit_reason and rejected_rules
         legacy_row = {

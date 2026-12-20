@@ -603,6 +603,13 @@ body.feel-calm *{transition:none!important;animation:none!important}
     return analysis.events.filter(ev => ev.entity_id === eid);
   }
 
+  function matchesPreview(included){
+    const {entityId, choice} = state.preview;
+    // A second click clears the verdict, so either membership survives.
+    return state.answers[entityId] === choice || choice === 'unsure'
+      || (choice === 'include') === included;
+  }
+
   function renderFlowSvg(analysis, displayedCases, res){
     const svg = byId('flow-svg');
     clear(svg);
@@ -624,10 +631,7 @@ body.feel-calm *{transition:none!important;animation:none!important}
         let stroke = inc ? 'var(--good)' : 'var(--bad)';
         let dash = inc ? '' : '4 4';
         if (state.preview && state.preview.entityId === eid){
-          const matchesPreview = state.preview.choice === 'unsure'
-            || (state.preview.choice === 'include' && inc)
-            || (state.preview.choice === 'exclude' && !inc);
-          cls += matchesPreview && compat ? ' preview' : ' dim';
+          cls += matchesPreview(inc) && compat ? ' preview' : ' dim';
           if (state.preview.choice === 'unsure') stroke = 'var(--unsure)';
         } else if (!compat){
           cls += ' dim';
@@ -737,10 +741,7 @@ body.feel-calm *{transition:none!important;animation:none!important}
       const rid = el.dataset.ruleId;
       if (!res.compatible_rules.includes(rid)) return;
       const inc = analysis.members[rid].includes(state.preview.entityId);
-      const keep = state.preview.choice === 'unsure'
-        || (state.preview.choice === 'include' && inc)
-        || (state.preview.choice === 'exclude' && !inc);
-      el.classList.add(keep ? 'preview-keep' : 'preview-drop');
+      el.classList.add(matchesPreview(inc) ? 'preview-keep' : 'preview-drop');
     });
   }
 
@@ -1017,13 +1018,14 @@ body.feel-calm *{transition:none!important;animation:none!important}
       const settled = res.chosen_rule_id === rule.rule_id;
       const isRejected = rejectedRuleSet.has(rule.rule_id);
       const isNewCandidate = state.priorRuleIds.length > 0 && !priorRuleSet.has(rule.rule_id);
+      const canAccept = compat && res.review_required && (!res.legacy_review_required || isNewCandidate);
       const members = analysis.members[rule.rule_id];
       const card = h('article', {
         class: 'rule-card ' + (settled ? 'settled' : compat ? 'compatible' : 'eliminated'),
         dataset: {ruleId: rule.rule_id},
       });
       const tag = settled ? ['badge good', 'Selected by your answers']
-        : (compat && res.review_required && isNewCandidate) ? ['badge warn', 'New candidate · review']
+        : (canAccept) ? ['badge warn', 'New candidate · review']
         : (compat && res.legacy_review_required) ? ['badge warn', 'Prior rule · review needed']
         : compat ? ['badge neutral', 'Compatible']
         : isRejected ? ['badge bad', 'Explicitly rejected']
@@ -1050,7 +1052,7 @@ body.feel-calm *{transition:none!important;animation:none!important}
         card.appendChild(h('p', {class: 'rule-reason', text: reasonPrefix + res.eliminated[rule.rule_id].join(' and ') + '.'}));
       }
       const acts = [];
-      if (compat && res.review_required && isNewCandidate){
+      if (canAccept){
         acts.push(h('button', {
           type: 'button',
           class: 'btn primary btn-accept-rule',
@@ -1144,6 +1146,22 @@ body.feel-calm *{transition:none!important;animation:none!important}
     render();
   }
 
+  function legacyReviewRevision(dec){
+    const byId = new Map(state.decisions.map(d => [d.decision_id, d]));
+    const seen = new Set();
+    let current = dec;
+    while (current.status === 'reopened'){
+      seen.add(current.decision_id);
+      const parent = byId.get(current.supersedes);
+      if (!parent || seen.has(parent.decision_id) || parent.ask_id !== dec.ask_id
+          || !['reopened', 'none_fit'].includes(parent.status)
+          || parent.none_fit_reason || parent.rejected_rules
+          || Number(parent.revision) > Number(current.revision)) return dec.revision;
+      current = parent;
+    }
+    return current.revision;
+  }
+
   function startRerunFromDecision(dec){
     const askMeta = DATA.asks[dec.ask_id].meta;
     state.askId = dec.ask_id;
@@ -1153,11 +1171,12 @@ body.feel-calm *{transition:none!important;animation:none!important}
     state.holdout = null;
     state.acceptedRuleId = '';
 
-    const priorRevData = DATA.asks[dec.ask_id].revisions[String(dec.revision)];
-    const priorRevRuleIds = priorRevData ? priorRevData.rules.map(r => r.rule_id) : [];
     const priorReason = (dec.none_fit_reason || '').trim();
     let priorRejected = parseRuleListJS(dec.rejected_rules);
     const isLegacyAmbiguous = ['none_fit', 'reopened'].includes(dec.status) && !priorReason && !priorRejected.length;
+    const reviewRev = isLegacyAmbiguous ? legacyReviewRevision(dec) : dec.revision;
+    const priorRevData = DATA.asks[dec.ask_id].revisions[String(reviewRev)];
+    const priorRevRuleIds = priorRevData ? priorRevData.rules.map(r => r.rule_id) : [];
     const hadExplicitRejection = priorRejected.length > 0 || priorReason === 'explicit_rejection';
     if (priorReason === 'explicit_rejection' && !priorRejected.length){
       priorRejected = priorRevRuleIds.slice();

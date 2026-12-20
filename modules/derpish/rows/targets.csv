@@ -6,9 +6,9 @@ later of,python,"___held2(max, 'later of')(None, {1}, {2})",,Python: preserve th
 earlier of,python,"___held2(min, 'earlier of')(None, {1}, {2})",,Python: preserve the first missing or held side
 days from,python,"___held2(days_from, 'days from')(None, {1}, {2})",,Python: preserve the first missing or held side
 month of,python,month_of({1}),,
-week of,python,({1} - dt.timedelta(days={1}.weekday())).isoformat(),,
-quarter of,python,"""%04d-Q%d"" % ({1}.year, ({1}.month + 2) // 3)",,
-year of,python,"""%04d"" % {1}.year",,
+week of,python,week_of({1}),,
+quarter of,python,quarter_of({1}),,
+year of,python,year_of({1}),,
 day of month,python,"day_of_month({1}, {2})",,
 each,python,[{2}(x) for x in {1}],,
 keep,python,[x for x in {1} if {2}(x)],,

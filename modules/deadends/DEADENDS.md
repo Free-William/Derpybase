@@ -4,7 +4,7 @@
 
 Every way a branch stopped, as rows (rows/deadends.csv), and what agreement across model families says about it. One model once is a witness, not a verdict. Families agreeing on their own is the strong signal.
 
-59 dead-end rows on 26 branches: closed-by-person 1, confirmed-gap 3, dead 6, not-the-branch 2, one-witness 2, parked 1, revived 11.
+59 dead-end rows on 28 branches: closed-by-person 1, confirmed-gap 3, dead 6, not-the-branch 4, one-witness 2, parked 1, revived 11.
 
 ## How a branch is called
 
@@ -28,10 +28,12 @@ First row that fits wins (rows/signals.csv).
 | branch | call | families | runs | causes | next |
 |---|---|---|---|---|---|
 | `ci:dash/cross-filter-test` | revived | anthropic, openai | 2 | flaky, revived | Keep the rows as data. If the cause was ours (setting), say what fixed it. |
+| `ci:engines/big-file` | not-the-branch | anthropic | 1 | harness | Reopen candidate: fix the harness or setting and run it again. |
+| `ci:engines/pbiviz-lint` | not-the-branch | anthropic | 1 | harness | Reopen candidate: fix the harness or setting and run it again. |
+| `ci:engines/webgpu-picture` | one-witness | anthropic | 1 | test-fail | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
 | `ci:forks/gate` | revived | tool | 1 | revived, timeout | Keep the rows as data. If the cause was ours (setting), say what fixed it. |
 | `ci:installer/macos` | not-the-branch | tool | 1 | blocked | Reopen candidate: fix the harness or setting and run it again. |
 | `ci:installer/windows` | revived | tool | 1 | blocked, revived | Keep the rows as data. If the cause was ours (setting), say what fixed it. |
-| `claude/studio-engines` | one-witness | anthropic | 3 | harness, test-fail | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
 | `fork:beast-bus-path/rclone` | not-the-branch | anthropic, google | 2 | blocked | Reopen candidate: fix the harness or setting and run it again. |
 | `fork:dbt-writeback/own-file` | dead | tool | 1 | test-fail | Dead while the tool's rule holds: fence it, revisit if the tool changes. |
 | `fork:dbt-writeback/rewrite` | dead | anthropic, openai | 2 | test-fail | Really dead: fence it (a keep-closed row in modules/pruned) unless the constraint changes. |

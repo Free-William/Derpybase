@@ -5,6 +5,7 @@
   'use strict';
   if (typeof document === 'undefined') return;
   const rows = window.DERPY_ENGINE_ROWS?.marks || [];
+  const preview = new URLSearchParams(location.search).get('markTake') === 'chatgpt' ? 'chatgpt' : 'codex';
   const quiet = matchMedia('(prefers-reduced-motion: reduce)');
   const contrast = matchMedia('(forced-colors: active), (prefers-contrast: more)');
   const selector = 'rect.mk,circle.mk,path.mk,path.comboline,rect[data-dv],circle[data-dv],line.dv-seg,path.dv-area,path.fl-link,rect.fl-node';
@@ -18,6 +19,7 @@
     uniform sampler2D maskTex;
     uniform vec4 strength;
     uniform float radius;
+    uniform bool echo;
     out vec4 pixel;
     void main(){
       vec2 stepUV = 1./vec2(textureSize(maskTex,0));
@@ -37,6 +39,14 @@
       float shine = a*(1.-upper)*strength.x + here.g*strength.w;
       float dark = a*(1.-lower)*strength.y;
       float halo = (1.-a)*strength.z*blur;
+      if (echo) {
+        // Offset silhouette, with an unpainted gap between it and the mark.
+        float gap = texture(maskTex,uv-vec2(d.x,-d.y)*.55).a;
+        float rim = texture(maskTex,uv-vec2(d.x,-d.y)).a;
+        halo = (1.-a)*max(0.,rim-gap)*strength.z;
+        shine = a*(1.-lower)*strength.x + here.g*strength.w;
+        dark = a*(1.-upper)*strength.y;
+      }
       vec3 ink = mix(vec3(.04,.13,.23),vec3(.12,.83,1.),step(4.,radius));
       float opacity = min(.66,shine+dark+halo);
       pixel = vec4((vec3(shine)+ink*halo)/max(.001,shine+dark+halo),opacity);
@@ -93,7 +103,7 @@
   function paint(svg, row, nodes) {
     const {width:w,height:h} = svg.viewBox.baseVal;
     if (!(w>0 && h>0) || w*h>4000000 || nodes.length>5000) return;
-    if (gpu === undefined) gpu = init();
+    if (gpu === undefined) { gpu = null; gpu = init(); }
     if (!gpu || gpu.gl.isContextLost()) return;
     const {gl,program} = gpu;
     const canvas = document.createElement('canvas');
@@ -105,6 +115,7 @@
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);
     gl.uniform4f(gl.getUniformLocation(program,'strength'),+row.light,+row.shade,+row.halo,+row.glint);
     gl.uniform1f(gl.getUniformLocation(program,'radius'),+row.radius);
+    gl.uniform1i(gl.getUniformLocation(program,'echo'),['contour','comet'].includes(row.effect));
     gl.drawArrays(gl.TRIANGLES,0,3);
     if (gl.getError() !== gl.NO_ERROR || gl.isContextLost()) return;
     ctx.clearRect(0,0,w,h); ctx.drawImage(gl.canvas,0,0);
@@ -114,6 +125,18 @@
     layer.dataset.markFx = row.effect;
     canvas.style.cssText = 'display:block;width:100%;height:100%;pointer-events:none';
     layer.append(canvas); svg.append(layer);
+    if (+row.trail_ms && !calm() && canvas.animate) {
+      // One sweep, then release the extra bitmap. The mask trails behind its leading edge.
+      const trail = canvas.cloneNode();
+      const t = trail.getContext('2d');
+      t.drawImage(canvas,0,0);
+      t.globalCompositeOperation = 'source-in';
+      t.fillStyle = '#b7faff'; t.fillRect(0,0,w,h);
+      trail.style.cssText += ';position:absolute;inset:0;mask-image:linear-gradient(90deg,transparent 34%,#0004 46%,black 50%,transparent 51%);mask-size:320% 100%';
+      layer.append(trail);
+      const sweep = trail.animate([{maskPosition:'100% 0'},{maskPosition:'0% 0'}],{duration:+row.trail_ms});
+      sweep.onfinish = sweep.oncancel = () => trail.remove();
+    }
   }
 
   const pending = new WeakMap();
@@ -121,9 +144,25 @@
     pending.delete(svg);
     svg.querySelector('[data-mark-fx]')?.remove();
   }
+  function calm() {
+    return quiet.matches || document.body.dataset.calm === '1' || document.body.classList.contains('feel-calm');
+  }
+  function stopMotion() {
+    if (calm()) {
+      document.querySelectorAll('[data-mark-fx] canvas + canvas').forEach(c => {
+        c.getAnimations().forEach(a => a.cancel()); c.remove();
+      });
+    }
+  }
+  quiet.addEventListener('change',stopMotion);
+  function watchMotion() {
+    new MutationObserver(stopMotion).observe(document.body,{attributes:true,attributeFilter:['data-calm','class']});
+  }
+  if (document.body) watchMotion();
+  else document.addEventListener('DOMContentLoaded',watchMotion,{once:true});
   function clearAll() { document.querySelectorAll('[data-mark-fx]').forEach(x => x.remove()); }
   contrast.addEventListener('change',clearAll);
-  function draw(svg, look, take = document.body.dataset.markTake || 'codex') {
+  function draw(svg, look, take = document.body.dataset.markTake || preview) {
     if (!svg?.viewBox || svg.classList.contains('dv-mini')) return;
     clear(svg);
     const row = rows.find(r => r.look === (look || document.body.dataset.look || 'desk') && r.take === take);

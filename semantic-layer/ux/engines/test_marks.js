@@ -61,6 +61,19 @@ const url = file => require('node:url').pathToFileURL(require('node:path').resol
         }
         console.log(kit?'kit':'suite',row.effect,sums);
       }
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      await page.evaluate(() => {
+        fixture('bar','arcade','chatgpt');
+        document.body.dataset.calm = '0';
+        document.body.classList.remove('feel-calm');
+      });
+      await page.waitForFunction(()=>testHost.querySelector('canvas + canvas')?.getAnimations().length,{},{timeout:5000});
+      await page.emulateMedia({reducedMotion:'reduce'});
+      await page.waitForFunction(()=>!testHost.querySelector('canvas + canvas'));
+      assert.ok(await page.evaluate(()=>!!testHost.querySelector('[data-mark-fx] canvas')));
+      await page.emulateMedia({forcedColors:'active'});
+      await page.waitForFunction(()=>!testHost.querySelector('[data-mark-fx]'));
+      console.log('Trail started, stopped on reduced motion, forced colors returned to SVG');
       assert.deepEqual(errors,[]);
       await page.close();
     }

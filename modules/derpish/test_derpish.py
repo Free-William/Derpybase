@@ -1868,6 +1868,9 @@ def t56_acts_open_into_plain():
     ok([c["who"] for c in O["who_can"](None, crew, "drive the punt")] == ["Ada", "Cy"]
        and isinstance(O["who_can"](None, crew + [{"who": "Di"}], "row"), H),
        "who can keeps people by skill, and holds when someone never said what they can do (held-out f3 R31)")
+    ok(O["rounded_to_multiple"](None, 17, 5) == 15 and O["rounded_to_multiple"](None, 17.5, 5) == 20 and O["rounded_to_multiple"](None, 0.3, 0.25) == 0.25
+       and O["rounded_to_multiple"](None, 2.675, 0.01) == 2.68 and isinstance(O["rounded_to_multiple"](None, 3, 0), H),
+       "rounding to the nearest step: nearest five minutes, nearest quarter (held-out f3 R32)")
     hb = lang.habits()
     ok(len(hb) >= 5 and all(len(h["says"].split()) <= 25 and h["evidence"] for h in hb),
        "writer habits are short rows, each with the run that earned it (held-out: one line beat a new word)")

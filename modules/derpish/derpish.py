@@ -368,9 +368,12 @@ def multiple(x, n, way):
     """x rounded up or down to a whole number of n (R26: trays of 12); a step of 0 or less can't be judged."""
     if n <= 0:
         return Held("no step of %s to round to" % n, "cannot judge")
-    k = fractions.Fraction(x) / fractions.Fraction(n)
-    whole = -((-k.numerator) // k.denominator) if way == "up" else k.numerator // k.denominator
-    out = whole * fractions.Fraction(n)
+    k = fractions.Fraction(str(x)) / fractions.Fraction(str(n))
+    if way == "nearest":  # R32: nearest five minutes, nearest quarter; a half goes away from zero, as people round by hand
+        whole = int((decimal.Decimal(k.numerator) / decimal.Decimal(k.denominator)).quantize(1, rounding=decimal.ROUND_HALF_UP))
+    else:
+        whole = -((-k.numerator) // k.denominator) if way == "up" else k.numerator // k.denominator
+    out = whole * fractions.Fraction(str(n))
     return int(out) if out.denominator == 1 else float(out)
 
 
@@ -574,6 +577,7 @@ OPS = {
     "rounded_up_to": _held2(lambda x, p: rounded_dir(x, p, "up"), "rounded up to"),
     "rounded_up_to_multiple": _held2(lambda x, n: multiple(x, n, "up"), "rounded up to a multiple of"),
     "rounded_down_to_multiple": _held2(lambda x, n: multiple(x, n, "down"), "rounded down to a multiple of"),
+    "rounded_to_multiple": _held2(lambda x, n: multiple(x, n, "nearest"), "rounded to a multiple of"),
     "according_to": lambda r, v, src: {"value": v, "source": src},
     "can": lambda r, who, what: {"who": who, "can": what},
     "who_can": lambda r, xs, what: who_can(xs, what),

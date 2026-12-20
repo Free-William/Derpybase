@@ -349,20 +349,26 @@ def check(held_path, answers_path):
     held = [json.loads(l) for l in open(held_path, encoding="utf-8")]
     ans = [json.loads(l).get("answer", "") for l in open(answers_path, encoding="utf-8")]
     by = {}
+    golds = {}   # a question asked more than once has several right plans; matching any of them counts
+    for e in held:
+        golds.setdefault(e["messages"][1]["content"], []).append(e["messages"][-1]["content"])
     for e, a in zip(held, ans):
         want = e["messages"][-1]["content"]
+        others = golds[e["messages"][1]["content"]]
         if e["check"] == "pathway":
-            for k, ok in check_pathway(a, want).items():
+            got = [check_pathway(a, w) for w in others]
+            best = max(got, key=lambda g: (g["pathway steps"], sum(g.values())))
+            for k, ok in best.items():
                 n, r = by.get(k, (0, 0))
                 by[k] = (n + 1, r + int(ok))
             continue
         if e["check"] == "same steps":
             got = steps_of(a)
-            ok = got is not None and got == steps_of(want)
+            ok = got is not None and any(got == steps_of(w) for w in others)
             n, k = by.get(e["kind"] + ", Pip reads it", (0, 0))
             by[e["kind"] + ", Pip reads it"] = (n + 1, k + int(got is not None))
         else:
-            ok = kin.same(a, want)
+            ok = any(kin.same(a, w) for w in others)
         n, k = by.get(e["kind"], (0, 0))
         by[e["kind"]] = (n + 1, k + int(ok))
     return {kind: {"of": n, "right": k} for kind, (n, k) in sorted(by.items())}

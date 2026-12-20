@@ -20,7 +20,7 @@ class Hearth(unittest.TestCase):
         cls.held = [json.loads(l) for l in open(os.path.join(cls.dir, "held.jsonl"), encoding="utf-8")]
 
     def test_every_part_trains_and_is_checked(self):
-        for part in ("slices", "voice", "high", "steps", "character"):
+        for part in ("slices", "voice", "steps", "character"):   # High words are vocabulary: all train
             self.assertGreater(self.receipt["counts"][part]["train"], 0, part)
             self.assertGreater(self.receipt["counts"][part]["test"], 0, part)
 

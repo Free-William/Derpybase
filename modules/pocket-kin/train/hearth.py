@@ -68,6 +68,15 @@ def slice_files():
     return [os.path.join(SLICES, f) for f in ["core.jsonl"] + [idx[s] for s in named if s in idx]]
 
 
+def fair(task, answer):
+    """Only what the question gives: a step row carries no line number and no sample value, so the sentence said
+    from it doesn't either (round 1 on BEAST: write and say-little answers wanted "2." and "[here: 50]")."""
+    if task not in ("write", "say little"):
+        return answer
+    answer = re.sub(r"^\s*\d+\.\s*", "", answer)
+    return re.sub(r"\s*\[(?:here|as provided): [^\]]*\]", "", answer)
+
+
 def slice_examples():
     seen, out = set(), {"train": [], "test": []}
     for f in slice_files():
@@ -78,8 +87,11 @@ def slice_examples():
                 if key in seen:
                     continue
                 seen.add(key)
-                out[p.get("split") or split_of(p["input"])].append(
-                    ex(kin.DRILL[p["task"]] + p["input"], p["output"], "slice " + p["task"]))
+                # A word's meaning is vocabulary: a model can't explain a word it never saw, so every word pair
+                # trains (round 1 on BEAST: 0 of 25 held words). Use of words is tested by the other tasks.
+                split = "train" if p["task"] == "word" else (p.get("split") or split_of(p["input"]))
+                out[split].append(ex(kin.DRILL[p["task"]] + p["input"], fair(p["task"], p["output"]),
+                                     "slice " + p["task"]))
     held = {e["messages"][1]["content"] for e in out["test"]}   # an input held in any task stays out of all of them
     out["train"] = [e for e in out["train"] if e["messages"][1]["content"] not in held]
     return out
@@ -179,7 +191,7 @@ def high_examples():
         a = ["*%s*" % x if x and not re.match(r'^[\d."]', x) else x for x in args.split("|")]
         core = "1. *%s* is %s." % (name, dl.fill(said, a))
         n += 1
-        s = "test" if n % 3 == 0 else "train"   # every third High word is held out, both ways
+        s = "train"   # vocabulary: a High word never seen can't be said (round 1: 0 of 10); use is tested by pathways
         out[s].append(ex("Say this High Derpish line the core way: " + lines[w], core, "high to core"))
         out[s].append(ex("Say this the High Derpish way: " + core, lines[w], "core to high"))
     return out

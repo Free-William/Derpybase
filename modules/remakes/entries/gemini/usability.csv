@@ -1,0 +1,11 @@
+principle_id,framework,principle,status,pieces,how_applied_or_why_bent
+U-01,Nielsen,"Visibility of system status",followed,all,"Live playback clock/year, active cohort count, quarantine delta badge, mute status, and active UX look pill stay visible without cluttering the stage"
+U-02,Nielsen,"Match between system and real world",followed,all,"Plain healthcare and demographic labels (ED visits per 1,000, 30-day readmission %, HbA1c tested %, Life expectancy) paired with one-click semantic formulas"
+U-03,Nielsen,"User control and freedom",followed,all,"Instant Reset button, reversible non-destructive filters and options, URL-hash state sync, and Escape key to dismiss drawers, radials and inspect cards"
+U-04,Nielsen,"Recognition rather than recall",followed,all,"Semantic field chips show role badges (dim/measure/time), units and clickable provenance cards; chart lens choices include FT Visual Vocabulary rationale"
+U-05,Nielsen,"Flexibility and efficiency of use",followed,all,"Keyboard shortcuts across every piece: Space (play/pause), L (switch Look A/B), D (Light/Dark), T (accessible table), R (HUD radial menu), Esc (close)"
+U-06,Fitts,"Fitts's Law",followed,all,"Primary playhead, right-rail icon buttons and Look B radial wedges are >=44px hit targets; Look B radial ring spawns right next to the clicked chip"
+U-07,Hick,"Hick's Law",followed,all,"Progressive disclosure keeps 3-4 primary semantic shelves upfront while grouping secondary outside-idea toggles into a structured Options drawer/pill"
+U-08,Gestalt,"Proximity, Similarity and Common Fate",followed,all,"Consistent color + shape/badge redundancy links cohorts across lenses; animated patient dots and bubble trails use Common Fate to reveal surges and drift"
+U-09,WCAG,"WCAG 2.1 AA/AAA Contrast, Keyboard & Motion Safety",followed,all,">=4.5:1 text contrast in both Light and Dark themes, keyboard focus rings, non-color redundancy, full accessible Data Table view, and prefers-reduced-motion Calm mode"
+U-10,Minimalism,"Minimalism vs. High-Density Motion",bent_on_purpose,v01-patient-journeys|v03-gapminder-bubbles,"Active playback shows 1,414 patients or multi-country trails simultaneously (higher motion density than static dashboards) so Common Fate reveals clinical queues and global momentum; mitigated by Pause, Focus Isolation, Calm mode and Table View"

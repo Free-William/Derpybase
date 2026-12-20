@@ -250,3 +250,12 @@ Biggest losses (share of points lost across the 3 samples):
 - Time windows ("deposit due within 10 days", "parked over 72 hours"): 20%.
 - Units and precision (kilometres, kilograms, Celsius to 0.1, inches to hundredths): 15-17%.
 - Who does a step, named in passing ("the linen cart runner handles the diversion"): 16%.
+
+## Held-out f5 (asks/fresh5 = f5-chatgpt-beast 06311304 + f5-gemini-derpy 1bef2af7; 120 asks, 393 points; PR 611 9c857d89, GAPS_HABITS=all)
+
+Never used for a fix. Haiku, 3 samples: 92.1 / 96.2 / 90.6, mean 93.0%. Plain English 99.5%. Gap 6.5 points (f4: 7.5, f2: 20).
+
+The f4 fixes hold on new asks: matching two lists 1-4% lost, units and precision 5%, hands-on steps 3%, time windows 8%. What's left is spread thin:
+- Conditions and small qualifiers (18%): "start at row three", "include the appendix", "Saturday postal returns included", "for my view".
+- Reasons (24% in one half): "one spot can spoil a shelf", "twins share one costume", "allow time for recasting".
+- Counting and positions (20%): every fifth row, number starting at one, count characters, one code per line.

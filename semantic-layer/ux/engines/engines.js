@@ -354,7 +354,7 @@
     try { var d = root.document; if (d && d.body && d.body.dataset && d.body.dataset.look) return d.body.dataset.look; } catch (e) { /* node */ }
     return 'desk';
   };
-  var FX_NUMS = ['bloom', 'depth', 'bevel', 'glass_alpha', 'pulse_hz', 'pulse_amp', 'trail_speed', 'trail_len', 'hover_swell', 'rebound_stiff', 'rebound_damp'];
+  var FX_NUMS = ['bloom', 'depth', 'bevel', 'glass_alpha', 'pulse_hz', 'pulse_amp', 'trail_speed', 'trail_len', 'hover_swell', 'rebound_stiff', 'rebound_damp', 'tick_px', 'press_scale', 'release_ms', 'kick'];
   E.effect = function (look, mark) {
     var lk = look || E.look(), mk = mark || 'bar', list = ROWS.effects || [];
     var row = list.filter(function (r) { return r.look === lk && r.mark === mk; })[0] ||
@@ -712,18 +712,59 @@
         if (typeof MutationObserver === 'function') { st.mo = new MutationObserver(soon); st.mo.observe(svg, { childList: true, subtree: true }); }
         var onVis = function () { if (!d.hidden) st.wake(); };
         d.addEventListener('visibilitychange', onVis); st.listeners.push([d, 'visibilitychange', onVis]);
-        function onEnter(ev) { var t = ev.target && ev.target.closest && ev.target.closest('.mk, [data-dv]'); if (t && svg.contains(t)) { st.hovered = t; st.wake(); } }
-        function onLeave(ev) { var t = ev.target && ev.target.closest && ev.target.closest('.mk, [data-dv]'); if (t && st.hovered === t) { st.hovered = null; st.wake(); } }
-        function onDown(ev) {
+        function mark(ev) {
           var t = ev.target && ev.target.closest && ev.target.closest('.mk, [data-dv]');
-          if (!t || !svg.contains(t) || E.isCalm()) return;
-          var found = st.items.filter(function (it) { return it.el === t; })[0];
-          if (found) { st.ripples.push({ cx: found.cx, cy: found.cy, r0: Math.max(4, found.rad * 0.45), r1: Math.max(26, found.rad * 1.9), col: found.col, start: now(), dur: 460 }); st.vel += 6.5; st.wake(); }
+          return t && svg.contains(t) ? t : null;
         }
-        svg.addEventListener('pointerover', onEnter, true); svg.addEventListener('pointerout', onLeave, true);
-        svg.addEventListener('focusin', onEnter, true); svg.addEventListener('focusout', onLeave, true);
-        svg.addEventListener('pointerdown', onDown, true);
-        st.listeners.push([svg, 'pointerover', onEnter], [svg, 'pointerout', onLeave], [svg, 'focusin', onEnter], [svg, 'focusout', onLeave], [svg, 'pointerdown', onDown]);
+        function listen(host, name, fn) {
+          host.addEventListener(name, fn, true);
+          st.listeners.push([host, name, fn]);
+        }
+        function enter(ev) {
+          var t = mark(ev);
+          if (!t) return;
+          if (ev.type === 'focusin') st.focused = t;
+          else st.hovered = t;
+          st.wake();
+        }
+        function leave(ev) {
+          var t = mark(ev), key = ev.type === 'focusout' ? 'focused' : 'hovered';
+          if (!t || st[key] !== t || (ev.relatedTarget && ev.relatedTarget.nodeType && t.contains(ev.relatedTarget))) return;
+          st[key] = null;
+          if (st.press && st.press.el === t && (key === 'focused') === (st.press.id === 'key')) st.press = null;
+          st.wake();
+        }
+        function down(ev) {
+          var key = ev.type === 'keydown', t = mark(ev);
+          if (!t || st.press || (ev.pointerType && !ev.isPrimary) || E.isCalm() || (key ? ev.repeat || !['Enter', ' '].includes(ev.key) : ev.button !== 0)) return;
+          st.press = { el: t, id: key ? 'key' : ev.pointerId, key: ev.key };
+          st.wake();
+        }
+        function release(ev) {
+          var p = st.press, key = ev.type === 'keyup';
+          if (!p || (key ? p.id !== 'key' || ev.key !== p.key : ev.pointerId !== p.id)) return;
+          st.press = null;
+          if (ev.type === 'pointercancel' && st.hovered === p.el) st.hovered = null;
+          var hit = st.items.find(function (it) { return it.el === p.el; });
+          if (hit && ev.type !== 'pointercancel' && mark(ev) === p.el && !E.isCalm()) {
+            var f = E.effect(st.look, hit.mark), pt = svg.createSVGPoint(), matrix = svg.getScreenCTM();
+            pt.x = ev.clientX || 0; pt.y = ev.clientY || 0;
+            if (matrix && !key) pt = pt.matrixTransform(matrix.inverse());
+            else { pt.x = hit.cx; pt.y = hit.cy; }
+            st.vel = !key || !st.hovered || st.hovered === p.el ? f.kick : 0;
+            if (f.release_ms) st.ripples = [{ cx: pt.x, cy: pt.y, r0: 3, r1: 4 * f.tick_px, col: hit.col, start: now(), dur: f.release_ms }];
+          }
+          st.wake();
+        }
+        listen(svg, 'pointerover', enter); listen(svg, 'pointerout', leave);
+        listen(svg, 'focusin', enter); listen(svg, 'focusout', leave);
+        listen(svg, 'pointerdown', down); listen(svg, 'keydown', down);
+        listen(root, 'pointerup', release); listen(root, 'pointercancel', release); listen(root, 'keyup', release);
+        listen(root, 'blur', function (ev) {
+          if (ev.target !== root) return;
+          st.press = st.hovered = st.focused = null;
+          st.ripples.length = 0; st.vel = st.spring = 0; st.wake();
+        });
         if (typeof MutationObserver === 'function' && d.body) {
           st.obs = new MutationObserver(function () { if (!st.pin) st.look = E.look(); st.syncMode(); });
           st.obs.observe(d.body, { attributes: true, attributeFilter: ['data-calm', 'data-look'] });
@@ -782,6 +823,7 @@
         gl.viewport(0, 0, M.W, M.H);
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT);
+        if (calm) { st.press = null; st.vel = st.spring = 0; st.ripples.length = 0; }
         if (calm && !anyActive) {
           st.animating = false;
           svg.dataset.gpuMarks = 'calm-off';
@@ -790,10 +832,12 @@
           st.ctx.clearRect(0, 0, M.W, M.H);
           return;
         }
-        var target = st.hovered ? 1 : 0;
+        var active = (st.press && st.press.el) || st.hovered || st.focused;
+        var hit = active && st.items.find(function (it) { return it.el === active; });
+        var refFx = fxByMark[(hit || st.items[0]).mark];
+        var target = hit ? (st.press ? refFx.press_scale : 1) : 0;
         if (calm) { st.spring = target; st.vel = 0; st.ripples.length = 0; }
         else {
-          var refFx = fxByMark[st.items[0].mark];
           var acc = -refFx.rebound_stiff * (st.spring - target) - refFx.rebound_damp * st.vel;
           st.vel += acc * dt; st.spring = Math.max(0, Math.min(1.35, st.spring + st.vel * dt));
         }
@@ -811,7 +855,7 @@
         for (var i = 0; i < st.items.length; i++) {
           var it = st.items[i], f = fxByMark[it.mark];
           if (calm && f.calm_mode === 'off') continue;
-          var isH = st.hovered && it.el === st.hovered, foc = isH ? st.spring : 0;
+          var isH = it.el === active, foc = isH ? st.spring : 0;
           var pad = Math.max(24, (f.bloom * 44 + f.depth * 4.5 + (isH ? 18 : 0)) * M.dpr);
           var gx0, gy0, gw, gh, geo, extra;
           if (it.kind === 0) {
@@ -866,6 +910,31 @@
         gl.blendEquation(gl.FUNC_ADD);
         var c2 = st.ctx;
         c2.globalCompositeOperation = 'copy'; c2.drawImage(FX.cv, 0, 0);
+        /* Draw once per element, before the label mask, even for a segmented path. */
+        function corners(el, focus, fx) {
+          if (!fx.tick_px || !svg.contains(el)) return;
+          var b = el.getBoundingClientRect(), r = svg.getBoundingClientRect();
+          var gap = st.press && st.press.el === el ? 1 : 3 + (1 - (el === active ? st.spring : 1)) * fx.tick_px;
+          var len = Math.min(fx.tick_px, gap + Math.min(b.width, b.height) / 2);
+          c2.save(); c2.scale(M.dpr, M.dpr);
+          c2.globalCompositeOperation = 'source-over';
+          c2.strokeStyle = arcade ? '#d7faff' : '#24374b';
+          c2.lineWidth = focus ? 2 : 1;
+          c2.beginPath();
+          [-1, 1].forEach(function (dx) {
+            [-1, 1].forEach(function (dy) {
+              var x = (dx < 0 ? b.left : b.right) - r.left + dx * gap;
+              var y = (dy < 0 ? b.top : b.bottom) - r.top + dy * gap;
+              c2.moveTo(x - dx * len, y); c2.lineTo(x, y); c2.lineTo(x, y - dy * len);
+            });
+          });
+          c2.stroke(); c2.restore();
+        }
+        if (hit) corners(active, active === st.focused, refFx);
+        if (st.focused && st.focused !== active) {
+          var focusedItem = st.items.find(function (it) { return it.el === st.focused; });
+          if (focusedItem) corners(st.focused, true, fxByMark[focusedItem.mark]);
+        }
         c2.globalCompositeOperation = 'destination-out';
         var pad = fxPolicy('marks_label_pad', 2);
         /* rounded, with a soft edge, so a cut under a label reads as a quiet plate rather than a hole */

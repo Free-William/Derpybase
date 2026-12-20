@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0
    DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-   Contrast as people see it, measured on the rendered page (GPU light included): node test_contrast.js [--report]
+   Contrast as people see it, measured on the rendered page (GPU light included): node test_contrast.js [--report] [--real-gpu] [--captures=DIR]
    suite/mark-lights.html, every chart, both looks, three ways: lit, plain SVG, forced colours.
    Text: 4.5:1 against what is behind it (its own halo when it has an opaque one, otherwise the darkest/lightest 5% of
    the pixels under it with the text hidden). Marks: 3:1 against the card (WCAG 1.4.11), by their fill or their edge.
@@ -9,6 +9,9 @@
 'use strict';
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
 const UX = path.join(__dirname, '..'), REPORT = process.argv.includes('--report');
+const hardware = process.argv.includes('--real-gpu');
+const captures = process.argv.find(a => a.startsWith('--captures='))?.slice(11);
+if (captures) fs.mkdirSync(captures, { recursive: true });
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.csv': 'text/csv', '.json': 'application/json', '.wasm': 'application/wasm' };
 const server = require('http').createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]), f = u.startsWith('/engines/') ? path.join(__dirname, u.slice(9)) : path.join(UX, u);
@@ -69,11 +72,19 @@ const MEASURE = async ({ png, hidePng, mode }) => {
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const BASE = 'http://127.0.0.1:' + server.address().port;
-  const b = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] });
+  const b = await chromium.launch(hardware ? { args: ['--disable-software-rasterizer'] } : { args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] });
   const rows = [];
   try {
     for (const mode of ['lit', 'plain', 'forced']) {
       const p = await b.newPage({ viewport: { width: 1360, height: 900 }, deviceScaleFactor: 1 });
+      const renderer = await p.evaluate(() => {
+        const gl = document.createElement('canvas').getContext('webgl2');
+        const ext = gl?.getExtension('WEBGL_debug_renderer_info');
+        return ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);
+      });
+      console.log(mode, b.version(), renderer);
+      if (hardware && (!renderer || /swiftshader|llvmpipe|softpipe|software|basic render|warp|lavapipe/i.test(renderer)))
+        throw Error('Hardware WebGL2 unavailable or unverified');
       if (mode === 'forced') await p.emulateMedia({ forcedColors: 'active' });
       await p.goto(BASE + '/suite/mark-lights.html');
       await p.waitForFunction(() => document.querySelectorAll('#cards svg.ml').length === 2, null, { timeout: 20000 });
@@ -86,6 +97,12 @@ const MEASURE = async ({ png, hidePng, mode }) => {
         await p.addStyleTag({ content: '#cards svg text{visibility:hidden!important}' }).then(h => h.evaluate(e => e.id = 'hide-text'));
         const hidePng = (await cards.screenshot()).toString('base64');
         await p.evaluate(() => document.getElementById('hide-text').remove());
+        if (captures) {
+          const stem = path.join(captures, mode + '-' + kind);
+          fs.writeFileSync(stem + '.png', Buffer.from(png, 'base64'));
+          fs.writeFileSync(stem + '-bare.png', Buffer.from(hidePng, 'base64'));
+          fs.writeFileSync(stem + '.json', JSON.stringify({ mode, kind, renderer, browser: b.version() }));
+        }
         const off = await cards.boundingBox();
         await p.evaluate(o => window.scrollTo(0, 0), off);
         const res = await p.evaluate(async args => {

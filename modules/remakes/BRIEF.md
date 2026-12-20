@@ -107,3 +107,29 @@ credited, before any synthesis).
 Branch `challenge/blind-remakes/<family>-<box>` through the publish queue with `modules/remakes/entries/<family>/`
 only, plus a result line on the bus: `result: blind-remakes <family> <branch>@<sha>`. Questions go in PLAN.md;
 keep going (P34: never a gate).
+
+## 9. Round 2: raise the bar (Will, 2026-12-20 06:54Z)
+
+> "Let's have everyone take another shot at the galleries.. None of the patient flows was noticably better than the
+> original one and I didnn't see much UX work or any semantic layers being used to make the UX. Take advantage of the
+> video card not for millions of rows this time, but to make the UX itself robust and high quality. Give it one more
+> shot and try to raise the bar a bit before I start hunting for examples..."
+
+Still blind to each other's round 2 (round 1 takes are fair game to learn from, credited in ideas.csv). Seal a
+round 2 plan first: `seal: blind-remakes-r2 <family> sha256=...` of `entries/<family>/r2/PLAN.md`.
+
+1. **The bar is the original Patient journeys** (`semantic-layer/ux/journeys/journeys.html`). Open it, list what it
+   does well (KPI tiles that open focuses, status colours, crowd rings, clock with a knee, find box, lanes switch,
+   end cards), and beat it clearly. Say in PLAN.md, row by row, what you kept, what you beat and how.
+2. **The UX is built from the semantic layer, visibly.** The journeys layer is
+   `semantic-layer/ux/journeys/rows/objects.csv` (fields with label/about/layer/role/unit/source, colour and size
+   modes, categories, bands, zones, KPIs, clocks, focuses, terms). Read the controls from those rows rather than
+   hard-coding them: a field the user can pick must show its layer, source, meaning and unit where it is picked,
+   and a person should be able to watch the picture assemble from rows (for example, drag a field onto the map
+   and see its definition travel with it). Cedar Valley rows work the same way for V06 and personal bests.
+3. **Spend the GPU on the UX, not on row counts.** Smooth 60 fps transitions, soft shadows and depth on panels,
+   glow and focus dimming, animated flow ribbons, fluid drag/snap, physics, crisp large text at any zoom. Keep
+   a fallback; the fallback never sets the ceiling.
+4. **At least V01 and one more piece in round 2.** Two looks still (P44), gamer check, reduced motion, P51 names.
+5. **Hand back** on `challenge/blind-remakes/<family>-<box>-r2` with `entries/<family>/r2/` only, plus
+   `result: blind-remakes-r2 <family> <branch>@<sha>`. A short clip (MP4 or GIF) of the build-up is very welcome.

@@ -39,6 +39,25 @@ const url = f => require('node:url').pathToFileURL(require('node:path').resolve(
     }
     await p.selectOption('#kind','bar');
     await ready(4);
+    // Put a value on a known lit pixel and verify the shader leaves it clear.
+    const point = await p.evaluate(()=>{
+      const svg = document.querySelector('article svg');
+      const canvas = svg.querySelector('.mark-light canvas');
+      const {width:w,height:h} = canvas;
+      const pixels = canvas.getContext('2d').getImageData(0,0,w,h).data;
+      const i = pixels.findIndex((v,i)=>i%4===3 && v>0);
+      if (i<0) throw Error('No light under test');
+      const x = Math.floor(i/4)%w, y = Math.floor(i/4/w);
+      const label = document.createElementNS(svg.namespaceURI,'text');
+      label.setAttribute('x',x); label.setAttribute('y',y);
+      label.textContent='42';
+      svg.append(label);
+      DERPY_ENGINES.lightMarks(svg,'desk','porcelain');
+      return [x,y];
+    });
+    await ready(4);
+    assert.equal(await p.evaluate(([x,y])=>document.querySelector('.mark-light canvas')
+      .getContext('2d').getImageData(x,y,1,1).data[3],point),0);
     const target = p.locator('rect.mk').first();
     await target.evaluate(n=>n.addEventListener('click',()=>n.dataset.clicked='yes'));
     await target.click();
@@ -49,6 +68,22 @@ const url = f => require('node:url').pathToFileURL(require('node:path').resolve(
     await p.uncheck('#plain');
     await ready(4);
     assert(await p.evaluate(()=>document.querySelector('[data-look="arcade"] canvas').getAnimations().length>0));
+    const rebounds = await p.evaluate(async () => {
+      const charts = [...document.querySelectorAll('article svg')];
+      const counts = () => charts.map(svg=>svg.querySelector('.mark-light canvas').getAnimations().length);
+      const fire = type => charts.forEach(svg=>svg.querySelector('.mk').dispatchEvent(new Event(type,{bubbles:true})));
+      fire('pointerout');
+      const hover = counts();
+      fire('focusout');
+      const focus = counts();
+      document.querySelector('#calm').click();
+      await Promise.resolve();
+      const cancelled = counts();
+      fire('pointerout');
+      return [hover,focus,cancelled,counts()];
+    });
+    assert.deepEqual(rebounds,[[1,1,1,1],[1,1,1,1],[0,0,0,0],[0,0,0,0]]);
+    await p.uncheck('#calm');
     await p.emulateMedia({forcedColors:'active'});
     await ready(0);
     await p.emulateMedia({forcedColors:'none',reducedMotion:'reduce'});

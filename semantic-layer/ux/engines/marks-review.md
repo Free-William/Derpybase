@@ -1,6 +1,8 @@
-# GPU marks · Codex DERPY · draft for synthesis on PR 663
+# GPU marks · Codex DERPY · follow-up on master 17fddede
 
-Open suite/mark-lights.html from disk. Change World data between five charts and toggle Original SVG to compare the four treatments against the same marks. The two default rows are Porcelain (Desk, a fine upper edge) and Aurora (Arcade, a broad cyan halo). Etch adds ink contours. Pulse uses a narrow pink rim and a faster sweep. Set data-mark-light on a chart ancestor to the take in engines/rows/mark_lights.csv or use off. The comparison page exposes all four, the normal suite follows its look.
+Follow-up for synthesis with the BEAST take. Use this branch independently because both drafts supply effects.csv. Light rebounds when the pointer or keyboard leaves a mark. Only the overlay changes opacity. Calm cancels active motion and blocks new rebounds. Text bounds are cut out after shading, including the surrounding halo. The browser test places a value over a lit pixel and checks that the overlay becomes transparent there.
+
+Open suite/mark-lights.html from disk. Change World data between five charts and toggle Original SVG to compare the four treatments against the same marks. The two default rows are Porcelain (Desk, a fine upper edge) and Aurora (Arcade, a broad cyan halo). Etch adds ink contours. Pulse uses a narrow pink rim and a faster sweep. Set data-mark-light on a chart ancestor to the take in engines/rows/effects.csv or use off. The comparison page exposes all four, the normal suite follows its look.
 
 The suite and engine-enabled DViz hosts share one WebGL2 context. A 2D mask follows SVG geometry, then a fragment shader computes lighting. A one-shot CSS mask sweeps the light on Arcade. This is a decorative trail across the plot, not a claim about flow direction. Reduced motion and Calm suppress it. Forced colors, more contrast, missing GL, lost context, large plots and unknown takes leave plain SVG. The embedded standalone Studio page was not regenerated. Flow coverage is the suite's Sankey. The separate flow.js animation system is unchanged.
 

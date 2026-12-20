@@ -459,6 +459,33 @@
   }
   contrast.addEventListener?.('change', clear);
   reduced.addEventListener?.('change', clear);
+  const still = svg => reduced.matches || svg.closest('[data-calm]:not([data-calm="0"]),.still');
+  function stop(mask) {
+    mask.getAnimations?.().forEach(a => a.cancel());
+    mask.style.maskImage = mask.style.maskSize = '';
+  }
+  function observeCalm() {
+    new MutationObserver(() => {
+      if (still(document.body)) document.querySelectorAll('.mark-light canvas').forEach(stop);
+    }).observe(document.body,{attributes:true,attributeFilter:['data-calm']});
+  }
+  if (document.body) observeCalm();
+  else document.addEventListener('DOMContentLoaded',observeCalm,{once:true});
+
+  // After inspection, bring the light back without moving any data.
+  function restore(event) {
+    const svg = event.target.closest?.(selector)?.ownerSVGElement;
+    if (!svg || still(svg)) return;
+    const mask = svg.querySelector('.mark-light canvas');
+    if (!mask?.animate) return;
+    const row = E.rows.effects.find(r => r.take === mask.parentNode.dataset.take);
+    if (!+row?.return_ms) return;
+    stop(mask);
+    mask.animate([{opacity:0},{opacity:1},{opacity:+row.dip},{opacity:1}],
+      {duration:+row.return_ms,easing:'ease-out'});
+  }
+  document.addEventListener('pointerout',restore);
+  document.addEventListener('focusout',restore);
   function setup() {
     const canvas = document.createElement('canvas');
     const gl = canvas.getContext('webgl2', {antialias:false, premultipliedAlpha:false});
@@ -567,6 +594,13 @@
     if (gpu === undefined) gpu = setup();
     if (!gpu) return;
     gpu(mask,row);
+    // Punch out text after shading so the blur cannot bleed back into labels.
+    const pad = +row.label_pad;
+    for (const text of svg.querySelectorAll('text')) {
+      const b = text.getBBox();
+      c.setTransform(inverse.multiply(text.getScreenCTM()));
+      c.clearRect(b.x-pad,b.y-pad,b.width+2*pad,b.height+2*pad);
+    }
     const layer = document.createElementNS(svg.namespaceURI,'foreignObject');
     layer.setAttribute('class','mark-light');
     layer.setAttribute('aria-hidden','true');
@@ -576,7 +610,7 @@
     mask.style.display = 'block';
     layer.append(mask);
     svg.append(layer);
-    if (+row.trail_ms && !reduced.matches && !svg.closest('[data-calm="1"],.still') && mask.animate) {
+    if (+row.trail_ms && !still(svg) && mask.animate) {
       mask.style.maskImage = 'linear-gradient(105deg,#0009 25%,black 46%,#0002 49%,#0009 52%)';
       mask.style.maskSize = '300% 100%';
       mask.animate([{maskPosition:'100% 0'},{maskPosition:'0% 0'}],{duration:+row.trail_ms,iterations:1});
@@ -593,7 +627,7 @@
         if (!current() || svg.querySelector('.dv-bigdots') || E.picks.draw === 'svg') return;
         const theme = look || svg.closest('[data-look]')?.dataset.look || 'desk';
         const choice = take || svg.closest('[data-mark-light]')?.dataset.markLight;
-        const row = E.rows.mark_lights?.find(r => r.look === theme && (choice ? r.take === choice : r.default === '1'));
+        const row = E.rows.effects?.find(r => r.look === theme && (choice ? r.take === choice : r.default === '1'));
         if (!row) return;
         const nodes = [...svg.querySelectorAll(selector)];
         if (!nodes.length || nodes.length > +row.limit) return;

@@ -18,6 +18,7 @@ select{background:white;color:#162c43;padding:5px}
 <main><h1>Mark lighting</h1>
 <label>World data <select id="kind"><option>bar</option><option>line</option><option>area</option><option selected>bubble</option><option value="sankey">flow</option></select></label>
 <label><input type="checkbox" id="plain"> Original SVG</label>
+<label><input type="checkbox" id="calm"> Calm</label>
 <div id="charts"></div></main>
 <script src="rows.js"></script><script src="../engines/engines_data.js"></script>
 <script src="../engines/engines.js"></script><script src="objects.js"></script><script src="suite.js"></script>
@@ -25,7 +26,7 @@ select{background:white;color:#162c43;padding:5px}
 const charts = document.querySelector('#charts'), kind = document.querySelector('#kind'), plain = document.querySelector('#plain');
 function draw() {
   charts.replaceChildren();
-  for (const row of DERPY_ENGINE_ROWS.mark_lights) {
+  for (const row of DERPY_ENGINE_ROWS.effects) {
     const card = document.createElement('article');
     card.dataset.look = row.look;
     card.style.cssText = SUITE.byId('looks',row.look).vars;
@@ -37,6 +38,7 @@ function draw() {
     SUITE.render(svg,'world',kind.value,null,{W:560,H:310,look:row.look,markLight:plain.checked?'off':row.take});
   }
 }
+document.querySelector('#calm').onchange = e => document.body.dataset.calm = e.target.checked ? '1' : '0';
 kind.onchange = plain.onchange = draw;
 SUITE.load('world').then(draw);
 </script></html>

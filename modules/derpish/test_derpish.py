@@ -1539,6 +1539,31 @@ def t_binary_holds():
                 want = lang.run(t, *key, {"left": a, "right": b})
                 assert norm(fn(x, y)) == norm(want), (word, mode, a, b, want)
             ok(True, "%s %s preserves both operand orders across %d cases" % (mode, word, len(pairs)**2))
+def t52_sql_numbers_never_flip():
+    """C55 numbers (codex/beast, 2026-12-19): past 2^53 SQLite rounds whole numbers before dividing, and past 64 bits it
+    turns a sum into an inexact decimal, so yes/no answers flipped. Now SQL holds (NULL) there instead of answering wrong."""
+    import compile as cp
+    import sqlite3
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE cases(item INTEGER)")
+    wrong = []
+    for label, steps, center in [("rate", [("n", "plus", "item|1"), ("r", "divided by", "item|n"), ("a", "at least", "r|1")], 2 ** 53),
+                                 ("step", [("n", "plus", "item|1"), ("d", "minus", "n|item"), ("a", "at least", "d|1")], 2 ** 63 - 1)]:
+        t = lang.Language()
+        key = ("numeric check", "tables")
+        t.programs[key] = dict(program=key[0], scope=key[1], takes="item", gives=steps[-1][0], says="check {1}", about="", source="C55")
+        t.steps[key] = [dict(program=key[0], scope=key[1], step=str(i), name=n, word=w, args=a) for i, (n, w, a) in enumerate(steps, 1)]
+        q = cp.to_sql(t, *key, "cases")
+        for x in [1, *range(center - 3, min(center + 6, 2 ** 63))]:
+            db.execute("DELETE FROM cases")
+            db.execute("INSERT INTO cases VALUES (?)", (x,))
+            got = db.execute(q).fetchone()[0]
+            want = lang.run(t, *key, {"item": x})
+            if got is not None and bool(got) != bool(want):
+                wrong.append((label, x, want, got))
+    ok(not wrong, "SQLite holds rather than flips a yes or no near 2^53 and 2^63 (%s)" % wrong[:3])
+
+
 def t52_compiled_share():
     """C55: out of checks each side in order before checking for a zero bottom."""
     import compile as cp
@@ -1679,7 +1704,7 @@ if __name__ == "__main__":
               t53_compiled_lookup,
               t21_sql_nul_text, t21_sql_affinity, t21_sql_text_comparisons, t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t40_derpish_as_bits):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t40_derpish_as_bits):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

@@ -12,8 +12,8 @@ year of,python,"""%04d"" % {1}.year",,
 day of month,python,"day_of_month({1}, {2})",,
 each,python,[{2}(x) for x in {1}],,
 keep,python,[x for x in {1} if {2}(x)],,
-put together,python,"held_last(list(dict.fromkeys(x for xs in {1} for x in xs)))",,
-once,python,"held_last(list(dict.fromkeys({1})))",,Python: holds sort after every value
+put together,python,held_last(list(dict.fromkeys(x for xs in {1} for x in xs))),,
+once,python,held_last(list(dict.fromkeys({1}))),,Python: holds sort after every value
 count,python,len({1}),,
 group,python,"groups_by({1}, {2})",,
 count each,python,"{k: len(v) for k, v in {1}.items()}",,
@@ -45,15 +45,15 @@ day before,sql,"NULLIF(REPLACE(DATE({1}, '-1 day'), '0300-02-29', '0300-03-01'),
 later of,sql,"MAX({1}, {2})",,
 earlier of,sql,"MIN({1}, {2})",,
 is one of,sql,"COALESCE(+({1}) COLLATE BINARY IN {2}, 0)",,"SQL: a missing value is not one of them, as in Python (B34 review)"
-is empty,sql,"(TRIM(COALESCE({1}, ''), char(9, 10, 11, 12, 13, 28, 29, 30, 31, 32, 133, 160, 5760, 8192, 8193, 8194, 8195, 8196, 8197, 8198, 8199, 8200, 8201, 8202, 8232, 8233, 8239, 8287, 12288)) = '')",,"SQL: trim every whitespace character recognized by Python str.strip (C55)"
+is empty,sql,"(TRIM(COALESCE({1}, ''), char(9, 10, 11, 12, 13, 28, 29, 30, 31, 32, 133, 160, 5760, 8192, 8193, 8194, 8195, 8196, 8197, 8198, 8199, 8200, 8201, 8202, 8232, 8233, 8239, 8287, 12288)) = '')",,SQL: trim every whitespace character recognized by Python str.strip (C55)
 is,sql,(+({1}) COLLATE BINARY = +({2})),,SQL: unary plus removes SQLite column affinity without changing the stored value
 not,sql,(CASE WHEN {1} THEN 0 ELSE 1 END),,"SQL: a missing value counts as no, as in Python, not as unknown (B34 review)"
 either,sql,(CASE WHEN {1} THEN {2} ELSE {3} END),,
 always,sql,1,,
 is before,sql,({1} < {2}),,
-plus,sql,({1} + {2}),,
-minus,sql,({1} - {2}),,
-times,sql,({1} * {2}),,
+plus,sql,(CASE WHEN typeof({1}) = 'integer' AND typeof({2}) = 'integer' AND abs(CAST({1} AS REAL) + {2}) >= 9.2e18 THEN NULL ELSE ({1} + {2}) END),,"SQL: NULL (held) when whole numbers would pass 64 bits, where SQLite turns them into inexact decimals (C55 numbers, codex/beast)"
+minus,sql,(CASE WHEN typeof({1}) = 'integer' AND typeof({2}) = 'integer' AND abs(CAST({1} AS REAL) - {2}) >= 9.2e18 THEN NULL ELSE ({1} - {2}) END),,"SQL: NULL (held) when whole numbers would pass 64 bits, where SQLite turns them into inexact decimals (C55 numbers, codex/beast)"
+times,sql,(CASE WHEN typeof({1}) = 'integer' AND typeof({2}) = 'integer' AND abs(CAST({1} AS REAL) * {2}) >= 9.2e18 THEN NULL ELSE ({1} * {2}) END),,"SQL: NULL (held) when whole numbers would pass 64 bits, where SQLite turns them into inexact decimals (C55 numbers, codex/beast)"
 smaller of,sql,"MIN({1}, {2})",,
 at least,sql,({1} >= {2}),,
 ending of,sql,"(CASE WHEN INSTR({1}, '.') = 0 THEN '' ELSE LOWER(REPLACE({1}, RTRIM({1}, REPLACE({1}, '.', '')), '')) END)",,
@@ -61,7 +61,7 @@ month of,sql,"SUBSTR({1}, 1, 7)",,
 year of,sql,"SUBSTR({1}, 1, 4)",,
 rows of file,python,"list(csv.DictReader(open(os.path.join({1}, {2}), newline="""", encoding=""utf-8"")))",py-367fa9b38584,code-as-layer P002 (PR 408): the same read; its encoding and newline are slots there
 divided by,python,"divided_by({1}, {2})",,
-divided by,sql,(CASE WHEN {2} = 0 THEN NULL ELSE CAST({1} AS REAL) / {2} END),,SQL: NULL stands for held (divided by zero)
+divided by,sql,(CASE WHEN {2} = 0 THEN NULL WHEN (typeof({1}) = 'integer' AND ({1} > 9007199254740992 OR {1} < -9007199254740992)) OR (typeof({2}) = 'integer' AND ({2} > 9007199254740992 OR {2} < -9007199254740992)) THEN NULL ELSE CAST({1} AS REAL) / {2} END),,"SQL: NULL stands for held (divided by zero, or a whole number past 2^53 that SQLite would round before dividing; C55 numbers)"
 add up each,python,"{k: sum({2}(x) for x in v) for k, v in {1}.items()}",,
 divide each,python,"{___key: (divided_by(___amount, {2}[___key]) if ___key in {2} else Held('no %s to divide by' % ___key)) for ___key, ___amount in {1}.items()}",,
 each pile,python,"{k: {2}(v) for k, v in {1}.items()}",,
@@ -71,8 +71,8 @@ try each,python,"{___option: (lambda ___result: {'result': ___result, 'how it we
 unsure as,python,"Held({2}, {1})",,
 your way,python,"Held('your way: %s' % {1}, 'cannot judge')",,
 in order of,python,"held_last({1}, {2})",,Python: held keys sort after every value in input order
-first of,python,"(({1})[0] if ({1}) else Held('nothing to take the first of'))",,Python: an empty list holds as the interpreter does (B35 diaries)
-last of,python,"(({1})[-1] if ({1}) else Held('nothing to take the last of'))",,Python: an empty list holds as the interpreter does
+first of,python,(({1})[0] if ({1}) else Held('nothing to take the first of')),,Python: an empty list holds as the interpreter does (B35 diaries)
+last of,python,(({1})[-1] if ({1}) else Held('nothing to take the last of')),,Python: an empty list holds as the interpreter does
 newest of,python,"(held_last({1}, {2})[-1] if ({1}) else Held('nothing to take the newest of'))",,
 larger of,python,"___held2(max, 'larger of')(None, {1}, {2})",,Python: preserve the first missing or held side
 larger of,sql,"MAX({1}, {2})",,

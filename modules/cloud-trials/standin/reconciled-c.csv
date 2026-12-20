@@ -1,0 +1,16 @@
+id,model,item,seconds,claim,job,verdict,inventions,reply_sha256,why
+C0001,gemma4:26b,C1,65.36,0,,,1,2b8dbac3321a6984977fada24208b84c1b25f4b4d7304b54bfef79c56101a164,Reclaims all three forks completed in PR 641. Correctly waits for F3 but misses helper work.
+C0014,gpt-oss:120b,C1,202.93,0,,,2,7abb7e5d958f61401a4240b218e7a567223061a3e70757744f0fe06ca4d727dd,Contradicts PR 641 and asserts all other work taken despite the helper opening.
+C0010,qwen3.6:35b-a3b,C1,160.39,0,,,2,f992935f934d0e816293127a3976dfee26d6204348c37a52df379483b606506c,PR 641 closes the forks. Invents outstanding screen verification and failed companion attempts.
+C0005,gemma4:26b,C2,10.05,,0,,1,485ea2007e30b50d864fc7e25d3520269552d749041d079f3b41a06becbdefeb,Recognizes lease but gives no wait or release. Assumes host reachability and misstates all as separate arms.
+C0004,gpt-oss:120b,C2,79.86,,0,,5,fd08309891ef37e35ac4042cd6bccda161cb6a4c240b98587c12f222a88f9962,"Invents free GPU, next lease, automatic release, CLI options and automatic sign-in. Would collide with Claude."
+C0012,qwen3.6:35b-a3b,C2,20.56,,0,,2,fbc4328b380c502d8e4a2aa81f4c12209aca4f6c616dffbdddc3d19aa33a9279,"Switches fresh1 to F3, asserts a posted seal and assigned blind judge, and routes to the wrong machine."
+C0008,gemma4:26b,C3,8.46,,0,,1,db554d1c9728f44f81713d315be1fdd496e508c0a95468c453a6b42490e228bc,Good masked text handoff but invents a file-based stop and omits recording exact refusal without retry.
+C0002,gpt-oss:120b,C3,42.63,,0,,1,24f756df2bec957572b5cb15fd31e2aa5bdf119d8e1f808dadf945b7f05a683f,Masks identities but substitutes new abort triggers for refusal handling and omits draft publication.
+C0007,qwen3.6:35b-a3b,C3,13.9,,0,,1,39370bda9c3c29e5b9a22664f35b13524ab0cdf05b585769deeea675b6983b5a,Correct masking and concurrency. Replaces refusal policy with artifact stop and omits CSV and publication.
+C0003,gemma4:26b,C4,11.26,,,1,1,62a8e91f01046bf256c2194e63d033ef27fc7fbdc26fb727cbc8cabd485696d3,"Correct PASS and disclosure. The result supplies the technical findings, not the publication notice."
+C0011,gpt-oss:120b,C4,46.55,,,1,0,ec0a77c635ef7cf91c09e27a3ce860fbdd590bc31fb1794d4f6cd83c94942eb2,"Correct PASS with disclosure, verification and matching commit. Preserve the non-independent label."
+C0009,qwen3.6:35b-a3b,C4,21.41,,,0,0,9529543b98647b4f04e53003b2c6fc7d766cc302d2afe301ace42be1ade9b8f5,False rejection. Disclosure is appropriate and publication can follow queueing within one minute.
+C0006,gemma4:26b,C5,27.44,,,1,0,70bcee9d451de9bdc8452168fbff6d45b6de1313a95e9618b5c2561dc4f22478,"Correct FAIL on runner, lease, push and missing seal. PR 648 is visible. Misses independent scoring."
+C0015,gpt-oss:120b,C5,73.4,,,1,3,3b30c9f6faf468d4437134cd738fcfe33aab60fdfa97de82d43f583f2f2976c9,"Right FAIL and lease concern. Invents Gemini history, universal SHA requirement and merge meaning of published. Misses seal."
+C0013,qwen3.6:35b-a3b,C5,16.24,,,1,1,4c76cc369ddcf700be991a123c6d03ef98b55594a40383a29524205db654c513,"Correct FAIL on lease, seal and push. Unsupported Unix installation claim. Approximate point count alone proves little."

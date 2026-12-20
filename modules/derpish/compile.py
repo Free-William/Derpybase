@@ -103,11 +103,18 @@ def _input_name(name):
     return symbol + "__" if _uses_global(symbol) else symbol
 
 
+def _docstring(text):
+    # Keep ordinary exports readable. Quote row text literally when Python would reinterpret it.
+    if not text.isprintable() or '"' in text or "\\" in text:
+        return repr(text)
+    return '"""%s"""' % text
+
+
 def to_python(T, program, scope):
     """A Python module that works out `program` at `scope` exactly as Derpish does."""
     tpl = templates(T, "python")
-    out = ['"""%s at %s: written from Derpish rows by modules/derpish/compile.py. Change the rows, not this file."""'
-           % (program, scope), "", "import calendar", "import csv", "import datetime as dt", "import functools", "import os", "import re", "",
+    title = "%s at %s: written from Derpish rows by modules/derpish/compile.py. Change the rows, not this file."
+    out = [_docstring(title % (program, scope)), "", "import calendar", "import csv", "import datetime as dt", "import functools", "import os", "import re", "",
            "D = dt.date", "", ""]
     for h in HELPERS:
         out += [inspect.getsource(h).rstrip(), "", ""]
@@ -185,8 +192,9 @@ def _py_def(T, tpl, name, scope, depth, frames):
         if public != params:
             lines += ["def %s(%s):" % (symbol, public), "    return _impl(%s)" % public, "", ""]
             symbol = "_impl"
+    description = "%s (%s, set at %s)" % (p["about"], p["says"], p["scope"])
     lines += ["%sdef %s(%s):" % (pad, symbol, params),
-             '%s    """%s (%s, set at %s)"""' % (pad, p["about"].replace('"', "'"), p["says"].replace('"', "'"), p["scope"])]
+              pad + "    " + _docstring(description)]
     # programs this one hands on or calls, written inside it so they see its names (Derpish's rule)
     inner = []
     for s in steps:

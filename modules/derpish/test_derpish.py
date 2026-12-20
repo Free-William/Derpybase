@@ -1314,6 +1314,15 @@ def t45_compiled_names_stay_apart():
     """C55 (Codex on DERPY, 2026-12-19): two step names that read alike in Python became one function, so compiled
     code answered 22 or 24 where the interpreter said 23; and the number 01 was a SyntaxError in Python."""
     import compile as cp
+    table = lang.Language()
+    key = ("day level", "calendar")
+    day = D(2026, 12, 20)
+    for about in (r"Read from day\Up", r"Read from day\next", 'Read from "day"'):
+        table.programs[key]["about"] = about
+        ok(all(passed for _, passed, _ in lang.check(table)), "valid description " + about)
+        fn = cp.load_python(table, *key)
+        ok(fn(day) == lang.run(table, *key, {"day": day}) == day and fn.__doc__.startswith(about + " ("),
+           "generated Python preserves the description " + about)
     names = {n for (_p, _s), sts in lang.Language().steps.items() for st in sts for n in [st["name"]]}
     names |= {"a b", "a-b", "A b", "a  b", "a_b", "1x", "n 1x", "class"}
     ids = {}

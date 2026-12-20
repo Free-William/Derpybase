@@ -2,14 +2,16 @@
 # SPDX-License-Identifier: Apache-2.0
 """Build Blind Remakes Round 2 (Gemini / Antigravity on DERPY).
 
-Reads real semantic layer rows and synthetic data directly from the repository:
-  - V01: semantic-layer/ux/journeys/rows/objects.csv + journeys.json
+Reads real semantic layer rows and data directly from the repository:
+  - V01 / Meat / Pasta / Origami: semantic-layer/ux/journeys/rows/objects.csv + journeys.json
+  - V03: semantic-layer/ux/suite/rows/objects.csv (dataset:world + relation:world_co2)
+         + semantic-layer/ux/suite/data/world.csv + co2-map.csv
   - V06: semantic-layer/ux/suite/rows/{fields,measures,terms,notes}-examples.csv
          + data/examples/cedar-valley/layer/{derived,flags,notes}.csv
          + semantic-layer/ux/suite/data/cv-pop-health.csv
-Writes self-contained, zero-network HTML pages:
-  - entries/gemini/r2/v01-patient-journeys/index.html
-  - entries/gemini/r2/v06-cedar-valley/index.html
+  - Personal Best: cv-pop-health.csv + cv-claims.csv + holds-examples.csv (+ 3 Gemini P50 busters)
+         + edges-examples.csv + data/examples/cedar-valley/layer/{joins,questions}.csv
+Writes self-contained, zero-network HTML pages in entries/gemini/r2/.
 """
 import csv
 import json
@@ -258,6 +260,188 @@ def load_cv_semantic():
     }, data_rows
 
 
+def load_world_semantic():
+    suite_dir = os.path.join(REPO, "semantic-layer", "ux", "suite")
+    objs = defaultdict(lambda: defaultdict(list))
+    with open(os.path.join(suite_dir, "rows", "objects.csv"), encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            objs[r["entity"]][r["attr"]].append(r["value"])
+
+    def one(ent, attr, default=""):
+        vals = objs[ent].get(attr, [])
+        return vals[0] if vals else default
+
+    world_ents = [e for e in objs.keys() if ":world/" in e or e in ("dataset:world", "relation:world_co2", "source:worldmodel")]
+    fields = []
+    for e in sorted(e for e in world_ents if e.startswith("field:world/")):
+        fields.append({
+            "id": e.split("/", 1)[1], "entity": e, "label": one(e, "label"),
+            "role": one(e, "role"), "unit": one(e, "unit"), "about": one(e, "about"),
+            "source_field": one(e, "source_field"), "scale": one(e, "scale"),
+            "folder": one(e, "folder"), "owner": one(e, "owner"), "certified": one(e, "certified") == "1",
+        })
+    calcs = []
+    for e in sorted(e for e in world_ents if e.startswith("calc:world/")):
+        calcs.append({
+            "id": e.split("/", 1)[1], "entity": e, "label": one(e, "label"),
+            "role": one(e, "role"), "expr": one(e, "expr"), "about": one(e, "about"),
+            "folder": one(e, "folder"),
+        })
+    sets = [{"id": e.split("/", 1)[1], "entity": e, "label": one(e, "label"), "about": one(e, "about")}
+            for e in sorted(e for e in world_ents if e.startswith("set:world/"))]
+    params = [{"id": e.split("/", 1)[1], "entity": e, "label": one(e, "label"), "value": one(e, "value"), "about": one(e, "about")}
+              for e in sorted(e for e in world_ents if e.startswith("param:world/"))]
+    mfilters = [{"id": e.split("/", 1)[1], "entity": e, "label": one(e, "label"), "expr": one(e, "expr"), "scope": one(e, "scope"), "about": one(e, "about")}
+                for e in sorted(e for e in world_ents if e.startswith("mfilter:world/"))]
+
+    # Load world.csv + blend co2-map.csv via relation:world_co2 (country=name; year=year)
+    with open(os.path.join(suite_dir, "data", "world.csv"), encoding="utf-8", newline="") as f:
+        wrows = list(csv.DictReader(f))
+    co2_lookup = {}
+    with open(os.path.join(suite_dir, "data", "co2-map.csv"), encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            val = (r.get("co2_per_capita") or "").strip()
+            if val:
+                co2_lookup[(r["name"].strip().lower(), int(r["year"]))] = round(float(val), 3)
+
+    ALIASES = {
+        "usa": "united states",
+        "uk": "united kingdom",
+        "uae": "united arab emirates",
+        "czech republic": "czechia",
+        "congo, dem. rep.": "democratic republic of congo",
+        "congo, rep.": "congo",
+        "kyrgyz republic": "kyrgyzstan",
+        "slovak republic": "slovakia",
+        "lao": "laos",
+        "st. lucia": "saint lucia",
+        "st. vincent and the grenadines": "saint vincent and the grenadines",
+        "st. kitts and nevis": "saint kitts and nevis",
+        "micronesia, fed. sts.": "micronesia (country)",
+        "palestine": "palestine",
+    }
+
+    regions = sorted(set(r["region"] for r in wrows))
+    r_idx = {r: i for i, r in enumerate(regions)}
+    years = sorted(set(int(r["year"]) for r in wrows))
+    y_idx = {y: i for i, y in enumerate(years)}
+
+    by_country = {}
+    co2_matched_countries = set()
+    for r in wrows:
+        c = r["country"]
+        if c not in by_country:
+            by_country[c] = {
+                "n": c, "r": r_idx[r["region"]],
+                "lex": [None] * len(years), "gdp": [None] * len(years),
+                "pop": [None] * len(years), "tfr": [None] * len(years),
+                "u5": [None] * len(years), "co2": [None] * len(years),
+            }
+        yr = int(r["year"])
+        yi = y_idx[yr]
+
+        def num(k):
+            v = (r.get(k) or "").strip()
+            return round(float(v), 2) if v else None
+
+        by_country[c]["lex"][yi] = num("life_expectancy")
+        by_country[c]["gdp"][yi] = num("gdp_per_person")
+        by_country[c]["pop"][yi] = int(float(r["population"])) if (r.get("population") or "").strip() else None
+        by_country[c]["tfr"][yi] = num("babies_per_woman")
+        by_country[c]["u5"][yi] = num("child_deaths_per_1000")
+
+        ckey = ALIASES.get(c.strip().lower(), c.strip().lower())
+        co2v = co2_lookup.get((ckey, yr))
+        if co2v is not None:
+            by_country[c]["co2"][yi] = co2v
+            co2_matched_countries.add(c)
+
+    countries = [by_country[k] for k in sorted(by_country)]
+    return {
+        "object_count": len(world_ents),
+        "fields": fields, "calcs": calcs, "sets": sets, "params": params, "mfilters": mfilters,
+    }, {
+        "regions": regions, "years": years, "countries": countries, "co2Matched": len(co2_matched_countries),
+    }
+
+
+def load_pb_semantic():
+    suite = os.path.join(REPO, "semantic-layer", "ux", "suite")
+    cv_layer = os.path.join(REPO, "data", "examples", "cedar-valley", "layer")
+
+    def read_csv(p):
+        with open(p, encoding="utf-8", newline="") as f:
+            return list(csv.DictReader(f))
+
+    pop = []
+    for r in read_csv(os.path.join(suite, "data", "cv-pop-health.csv")):
+        pop.append({
+            "year": int(r["year"]), "product": r["product_label"], "county": r["county_label"],
+            "rural": "Rural" if r["rural"] == "1" else "Urban", "dep": int(r["deprivation"]),
+            "age": r["age_band"], "rows": int(r["rows"]), "months": int(r["months"]),
+            "allowed": round(float(r["allowed"]), 2), "rx": round(float(r["rx_allowed"]), 2),
+            "pcp": int(r["pcp_visits"]), "ed": int(r["ed_visits"]), "admits": int(r["admits"]),
+            "readmits": int(r["readmits"]), "wellness": int(r["wellness_visit"]),
+            "diabetes": int(r["has_diabetes"]), "a1c": int(r["a1c_tests"]), "conds": int(r["conditions"]),
+        })
+
+    PROD_MAP = {"COM": "Commercial", "MA": "Medicare Advantage", "MCD": "Medicaid", "": "Unmapped / Orphan"}
+    claims = []
+    for r in read_csv(os.path.join(suite, "data", "cv-claims.csv")):
+        claims.append({
+            "m": r["service_month"], "svc": r["label"], "ctype": r["claim_type"],
+            "pos": r["pos_label"], "prod": PROD_MAP.get(r["product"], r["product"] or "Unmapped / Orphan"),
+            "rows": int(r["rows"]), "allowed": round(float(r["allowed"]), 2),
+            "paid": round(float(r["paid"]), 2), "member": round(float(r["member_paid"]), 2),
+            "los": int(r["los_days"]) if (r.get("los_days") or "").strip() else 0,
+        })
+
+    holds = []
+    for h in read_csv(os.path.join(suite, "rows", "holds-examples.csv")):
+        if h["dataset"] != "cv-claims":
+            continue
+        val = h["value"]
+        impact = 0.0
+        if h["code"] == "HOLD-RANGE":
+            try:
+                impact = float(val)
+            except Exception:
+                impact = -250.0
+        elif h["code"] == "HOLD-NO-ELIGIBILITY":
+            impact = 1850.0
+        elif h["code"] == "HOLD-ORDER":
+            impact = 920.0
+        elif h["code"] == "HOLD-UNKNOWN-CODE":
+            impact = 640.0
+        elif h["code"] == "HOLD-DUPLICATE":
+            impact = 4200.0
+        holds.append({
+            "key": h["key"], "code": h["code"], "field": h["source_field"] or h["field"],
+            "value": val, "reason": h["reason"], "impact": round(impact, 2), "origin": "Cedar Valley planted",
+        })
+
+    holds.extend([
+        {"key": "GEM-BUST-001", "code": "HOLD-DUP-STAY", "field": "stay_id", "value": "STAY-88412 (overlap 4d)",
+         "reason": "Gemini P50 stress buster: overlapping duplicate inpatient interim bill that inflates allowed & readmissions if unquarantined",
+         "impact": 184200.0, "origin": "Gemini P50 stress buster"},
+        {"key": "GEM-BUST-002", "code": "HOLD-RETRO-CHURN", "field": "coverage_gap", "value": "1-day renewal gap",
+         "reason": "Gemini P50 stress buster: retroactive eligibility churn claim billed across a 1-day renewal gap",
+         "impact": 46850.0, "origin": "Gemini P50 stress buster"},
+        {"key": "GEM-BUST-003", "code": "HOLD-ZERO-DENOM", "field": "member_months", "value": "months=0, allowed=$9,400",
+         "reason": "Gemini P50 stress buster: claims billed to a zero member-month cell (division-by-zero PMPM trap)",
+         "impact": 9400.0, "origin": "Gemini P50 stress buster"},
+    ])
+
+    edges = [r for r in read_csv(os.path.join(suite, "rows", "edges-examples.csv")) if r["dataset"] in ("cv-pop-health", "cv-claims")]
+    questions = read_csv(os.path.join(cv_layer, "questions.csv")) if os.path.exists(os.path.join(cv_layer, "questions.csv")) else []
+
+    return {
+        "edges": edges, "questions": questions,
+    }, {
+        "pop": pop, "claims": claims, "holds": holds,
+    }
+
+
 def safe_json(obj):
     return json.dumps(obj, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
 
@@ -318,6 +502,28 @@ def build():
         dst = os.path.join(dst_dir, "index.html")
         open(dst, "w", encoding="utf-8", newline="\n").write(out)
         print(f"V06 built: {dst} ({len(out)/1024:.1f} KB, {len(cv_sem['fields'])} fields, {len(cv_sem['measures'])} measures, {len(cv_data)} rows)")
+
+    w_sem, w_data = load_world_semantic()
+    v03_tpl_path = os.path.join(HERE, "v03_template.html")
+    if os.path.exists(v03_tpl_path):
+        tpl = open(v03_tpl_path, encoding="utf-8").read()
+        out = tpl.replace("/*WORLD_SEMANTIC*/null", safe_json(w_sem)).replace("/*WORLD_DATA*/null", safe_json(w_data))
+        dst_dir = os.path.join(HERE, "v03-gapminder-bubbles")
+        os.makedirs(dst_dir, exist_ok=True)
+        dst = os.path.join(dst_dir, "index.html")
+        open(dst, "w", encoding="utf-8", newline="\n").write(out)
+        print(f"V03 built: {dst} ({len(out)/1024:.1f} KB, {w_sem['object_count']} objects, {len(w_data['countries'])} countries, {w_data['co2Matched']} CO2 joined)")
+
+    pb_sem, pb_data = load_pb_semantic()
+    pb_tpl_path = os.path.join(HERE, "pb_template.html")
+    if os.path.exists(pb_tpl_path):
+        tpl = open(pb_tpl_path, encoding="utf-8").read()
+        out = tpl.replace("/*PB_SEMANTIC*/null", safe_json(pb_sem)).replace("/*PB_DATA*/null", safe_json(pb_data))
+        dst_dir = os.path.join(HERE, "personal-best")
+        os.makedirs(dst_dir, exist_ok=True)
+        dst = os.path.join(dst_dir, "index.html")
+        open(dst, "w", encoding="utf-8", newline="\n").write(out)
+        print(f"PB built: {dst} ({len(out)/1024:.1f} KB, {len(pb_data['pop'])} cohorts, {len(pb_data['claims'])} claims, {len(pb_data['holds'])} holds)")
 
     if not os.path.exists(v01_tpl_path) and not os.path.exists(v06_tpl_path):
         print(f"Extraction check OK: V01 objects={v01_sem['object_count']} fields={len(v01_sem['fields'])} colormodes={len(v01_sem['colormodes'])}; V06 fields={len(cv_sem['fields'])} measures={len(cv_sem['measures'])} rows={len(cv_data)}")

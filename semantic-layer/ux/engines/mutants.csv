@@ -11,7 +11,7 @@ engines.js,"if (diff) { E.hold('tally', fast.engine, 'answered differently from 
 engines.js,if (kind === 'k') { var s = v == null ? '' : String(v); if (L.dict.get(s) !== L.lane[i]) { delete t.keys[f]; delete t.wasm['k' + f]; return; } },if (kind === 'k') { return; },key lanes are never re-checked after an edit
 engines.js,else { var d = typeof v === 'number' ? v : NaN; if (!(d === L.lane[i] || (d !== d && L.lane[i] !== L.lane[i]))) { delete t.vals[f]; delete t.wasm['v' + f]; return; } },else { return; },value lanes are never re-checked after an edit
 engines.js,if (E.picks[job] && by(E.picks[job])) return by(E.picks[job]);,,the person's pick is ignored
-engines.js,st.texts.forEach(function (x) {,[].forEach(function (x) {,light no longer cut out under labels
+engines.js,st.texts.forEach(function (t) {,[].forEach(function (t) {,light no longer cut out under labels
 engines.js,"vec3 lc=mix(u_col, vec3(1.), clamp(wave*.35+bevel*.1,0.,.35));","vec3 lc=mix(u_col, vec3(1.), clamp(wave*.9+bevel*.9,0.,.95));","lines washed toward white, colours stop matching the legend"
 engines.js,gl.blendEquation(it.kind === 1 || it.kind === 3 ? gl.MAX : gl.FUNC_ADD);,,line joints add up into hot spots (blend left at MAX for every kind after a line)
 engines.js,    if (E.marksContrast()) {\n      if (prev) E.marks.detach(svg);,    if (false) {\n      if (prev) E.marks.detach(svg);,people asking for more contrast still get glow

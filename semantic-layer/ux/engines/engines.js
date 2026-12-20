@@ -738,8 +738,7 @@
       st.pin = !!opts.pin;   /* a card that shows one look whatever the page's look is (mark-lights.html) */
       st.host = opts.host || 'suite';
       /* Text stays exactly as the chart drew it: its boxes (in the chart's own units) are cut out of the light. */
-      st.texts = [];
-      Array.prototype.forEach.call(svg.querySelectorAll('text'), function (t) { try { var b = t.getBBox(); if (b.width > 0 && b.height > 0) st.texts.push({ t: t, b: b }); } catch (e) { /* not rendered */ } });
+      st.texts = Array.prototype.slice.call(svg.querySelectorAll('text'));   /* measured on screen every frame: labels move, fade in and carry transforms */
 
       function syncLayout() {
         var sr = svg.getBoundingClientRect(), prRect = st.cv.parentNode.getBoundingClientRect();
@@ -865,9 +864,11 @@
         var pad = fxPolicy('marks_label_pad', 2);
         /* rounded, with a soft edge, so a cut under a label reads as a quiet plate rather than a hole */
         c2.shadowColor = '#000'; c2.shadowBlur = 3 * M.dpr;
-        st.texts.forEach(function (x) {
-          if (!x.t.isConnected) return;
-          var b = x.b, rx = (b.x - M.vx) * M.sc + M.ox - pad * M.dpr, ry = (b.y - M.vy) * M.sc + M.oy - pad * M.dpr, rw = b.width * M.sc + pad * 2 * M.dpr, rh = b.height * M.sc + pad * 2 * M.dpr;
+        var sr0 = svg.getBoundingClientRect();
+        st.texts.forEach(function (t) {
+          if (!t.isConnected) return;
+          var b = t.getBoundingClientRect(); if (!(b.width > 0 && b.height > 0)) return;
+          var rx = (b.left - sr0.left - pad) * M.dpr, ry = (b.top - sr0.top - pad) * M.dpr, rw = (b.width + pad * 2) * M.dpr, rh = (b.height + pad * 2) * M.dpr;
           c2.beginPath(); if (c2.roundRect) c2.roundRect(rx, ry, rw, rh, Math.min(rh / 2, 4 * M.dpr)); else c2.rect(rx, ry, rw, rh); c2.fill();
         });
         c2.shadowBlur = 0;
@@ -877,6 +878,8 @@
         st.cv.dataset.look = st.look;
         st.cv.dataset.mode = calm ? 'calm-static' : 'live';
         var springMoving = Math.abs(st.spring - target) > 0.005 || Math.abs(st.vel) > 0.02;
+        var vr = svg.getBoundingClientRect(), vw = root.innerWidth || 1e9, vh = root.innerHeight || 1e9;
+        st.visible = vr.bottom > 0 && vr.right > 0 && vr.top < vh && vr.left < vw;   /* asked every frame; the observer only wakes a chart that comes back */
         var keepRunning = !calm && st.visible && !d.hidden && (anyMotion || springMoving || st.ripples.length > 0);
         if (keepRunning && typeof root.requestAnimationFrame === 'function') {
           st.animating = true;

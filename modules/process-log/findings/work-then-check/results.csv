@@ -24,3 +24,9 @@ date,task,variant,run,model,hidden_tests,missed,fuzz_vs_ref,note
 2026-12-20,4,F,F4a,"claude-haiku (subagent, Read/Write only, no code execution)",12/12,,8737/9000,swarm member; three-way vote of F4a/F4b/F4c 3000/3000 on seed 5
 2026-12-20,4,F,F4b,"claude-haiku (subagent, Read/Write only, no code execution)",12/12,,9000/9000,
 2026-12-20,4,F,F4c,"claude-haiku (subagent, Read/Write only, no code execution)",12/12,,8992/9000,
+2026-12-21,3,A,A3beastq4,"qwen3.5:4b (BEAST, profile: everyday-pc)",0/8,R1 R2 R3 R4 R5 R6 R7 R8,,One prompt
+2026-12-21,3,C,C3beastq4,"qwen3.5:4b (BEAST, profile: everyday-pc)",1/8,R1 R2 R3 R4 R5 R6 R8,,One prompt requesting cumulative checks
+2026-12-21,3,G,G3beastq4,"qwen3.5:4b (BEAST, profile: everyday-pc)",0/? (did not load),,,8 fresh chats carrying the file; IndentationError line 18
+2026-12-21,4,A,A4beastq4,"qwen3.5:4b (BEAST, profile: everyday-pc)",0/12,R1 R10 R11 R12 R2 R3 R4 R5 R6 R7 R8 R9,0/9000,One prompt; seeds 1/2/3: 0/0/0; length limit at step(s) 1
+2026-12-21,4,C,C4beastq4,"qwen3.5:4b (BEAST, profile: everyday-pc)",0/? (did not load),,,One prompt requesting cumulative checks; SyntaxError line 435; length limit at step(s) 1
+2026-12-21,4,G,G4beastq4,"qwen3.5:4b (BEAST, profile: everyday-pc)",0/12,R1 R10 R11 R12 R2 R3 R4 R5 R6 R7 R8 R9,0/9000,12 fresh chats carrying the file; seeds 1/2/3: 0/0/0; length limit at step(s) 3/4/11/12

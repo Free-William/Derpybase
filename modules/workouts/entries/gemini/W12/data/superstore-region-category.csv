@@ -1,0 +1,13 @@
+region,category,sales,profit,quantity
+Central,Furniture,163797.16,-2871.05,1827
+Central,Office Supplies,167026.42,8879.98,5409
+Central,Technology,170416.31,33697.43,1544
+East,Furniture,208291.20,3046.17,2214
+East,Office Supplies,205516.05,41014.58,6462
+East,Technology,264973.98,47462.04,1942
+South,Furniture,117298.68,6771.21,1291
+South,Office Supplies,125651.31,19986.39,3800
+South,Technology,148771.91,19991.83,1118
+West,Furniture,252612.74,11504.95,2696
+West,Office Supplies,220853.25,52609.85,7235
+West,Technology,251991.83,44303.65,2335

@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 root = Path(__file__).resolve().parent
-sys.path.insert(0, str(root.parents[1] / "modules/pocket-kin/train"))
+sys.path.insert(0, str(root.parents[1]))
 import translator
 
 

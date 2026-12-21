@@ -198,6 +198,20 @@ class Checks(unittest.TestCase):
         d["deadends"] = copy.deepcopy(DATA["deadends"]) + [row(at="2026-11-01", branch="task:x"), row(at="2026-12-18", branch="task:x", run="d", independent="no", source="r1")]
         self.assertIn("task:x", " ".join(m for c, _, m in deadends.check(d, TODAY) if c == "DE8"))
 
+    def test_de8_backfill_does_not_age_a_recent_retry(self):
+        # Codex on DERPY (C61): a harness failure backfilled at 12-01 must not age a later retry, in either order.
+        for cause in ("wrong-answer", "harness"):
+            for day, stale in (("04", True), ("05", False), ("19", False)):
+                recent = row(at=f"2026-12-{day}", branch="task:bf", cause=cause, run="new")
+                old = row(at="2026-12-01", branch="task:bf", cause="harness", run="old")
+                for pair in ((recent, old), (old, recent)):
+                    d = copy.deepcopy(DATA); d["seals"] = []
+                    d["deadends"] += list(pair)
+                    got = [m for c, _, m in deadends.check(d, TODAY) if c == "DE8" and "task:bf" in m]
+                    self.assertEqual(len(got), 1 if stale else 0, (cause, day, got))
+                    if stale:
+                        self.assertIn(f"2026-12-{day}", got[0])
+
     def test_de8_stale_reopen_candidate(self):
         self.assertIn("DE8", trip(row(at="2026-11-01", branch="task:old")))
 

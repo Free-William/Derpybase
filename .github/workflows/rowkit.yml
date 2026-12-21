@@ -34,7 +34,7 @@ jobs:
           npm install --no-save --prefix /tmp/acorn acorn@8
           NODE_PATH=/tmp/acorn/node_modules python tools/data-in-code/test_survey.py
           NODE_PATH=/tmp/acorn/node_modules python tools/data-in-code/survey.py --summary > /dev/null
-      - name: Code layer (every shape member rebuilds from its rows)
+      - name: Code layer (every shared code shape must derive back to its members exactly)
         run: |
           python tools/code-layer/test_layer.py
           python tools/code-layer/layer.py --out /tmp/code-layer --summary

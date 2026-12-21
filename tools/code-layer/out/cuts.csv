@@ -1,4 +1,4 @@
 cut,groups,biggest,links,cross_links,cross_share,templates_split,repeated_lines_across_groups
-repo,79,542,7498,495,0.066,29,168
-calls,407,301,7498,2210,0.295,40,200
-templates,164,536,7498,986,0.132,0,0
+repo,72,540,6119,369,0.06,25,134
+calls,343,205,6119,1696,0.277,29,147
+templates,140,535,6119,759,0.124,0,0

@@ -484,7 +484,7 @@ def cuts(fns, links, fams):
         split = sum(1 for fam in fams if len({cut[m["id"]] for m in fam["members"]}) > 1)
         repeated = sum((len(fam["members"]) - 1) * fam["members"][0]["lines"] for fam in fams
                        if len({cut[m["id"]] for m in fam["members"]}) > 1)
-        out.append({"cut": name, "groups": len(groups), "biggest": max(groups.values(), default=0), "links": len(links),
+        out.append({"cut": name, "groups": len(groups), "biggest": max(groups.values()), "links": len(links),
                     "cross_links": cross, "cross_share": round(cross / len(links), 3) if links else 0,
                     "templates_split": split, "repeated_lines_across_groups": repeated, "assign": cut})
     return out

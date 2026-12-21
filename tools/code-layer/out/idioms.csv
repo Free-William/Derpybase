@@ -1,201 +1,174 @@
 idiom,members,spellings,groups,first_line,first_member
-I001,38,2,24,"with open(path, newline='', encoding='utf-8') as f:",py:data/examples/check.py::rd
-I002,34,2,1,"db.stage(conn, 'b1-ok', [row('r1', 'cust:aster', 'customer_name', 'Aster Bakery')])",py:kernel/test_derpybase_mini.py::test_undefined_attribute_refuses_whole_unit
-I003,33,2,13,"shell = open(os.path.join(HERE, 'shell.html'), encoding='utf-8').read()",py:apps/rowapp/test_rowapp.py::blind_review
-I004,30,18,18,"p.add_argument('--repo', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))",py:bench/pinwheel_bench.py::main
-I005,27,6,16,ap = argparse.ArgumentParser(description=__doc__.split('\n')[0]),py:coordination/ledger.py::main
-I006,26,25,17,"coverage.sort(key=lambda c: (c['chain_id'], c['next_species_id']))",py:data/examples/pokemon/build.py::transform
-I007,25,3,16,"with open(p, 'wb') as f:",py:data/examples/gearwell/fetch_metadata.py::write
-I008,25,2,17,tid = {t['id']: t['identifier'] for t in raw['types']},py:data/examples/pokemon/build.py::check_raw
-I009,21,4,1,"self.c.address_announce(f, self.d / 'b', '192.168.1.9')",py:installer/test_installer.py::Link.test_a_front_pc_address_and_a_lan_view_offer_travel_on_the_link
-I010,19,2,10,"with open(os.path.join(base, name), newline='', encoding='utf-8') as f:",py:data/examples/cedar-valley/layer/load.py::rows
-I011,19,2,9,"self.assertEqual((a['link_writer'], b['link_writer']), ('box-derpy', 'box-beast'))",py:installer/test_installer.py::Link.test_two_computers_fold_to_the_same_digest
-I012,19,2,7,pm = next((m for m in claim['measures'] if m['name'] == 'per_1000')),py:kernel/bi_roundtrip.py::ir_from_studio
-I013,19,2,10,"self.assertEqual(prof['fields']['Claim.bill_kind']['rows'], 785)",py:kernel/test_bi_roundtrip.py::GatherAndSynthesize.test_sql_pack_runs_and_synthetic_keeps_shape
-I014,17,5,1,"self.C.majordomo_tick(self.cfg, self.home, self.work)",py:modules/majordomo/test_majordomo.py::Wiring.test_inbox_refuses_owner_and_applies_worker
-I015,16,2,4,"claims = list(csv.DictReader(open(os.path.join(full, 'fact_claim.csv'))))",py:data/examples/cedar-valley/layer/test_layer.py::t_generator
-I016,15,3,13,"g, k = (case['grain'], case['key'])",py:bench/pinwheel_bench.py::score_case
-I017,14,2,8,ks = {r[0] for r in conn.execute('SELECT DISTINCT entity_kind FROM sem_fields WHERE entity_kind IS NOT NULL')},py:kernel/semantic_layer.py::_kinds_declared
-I018,13,2,2,"st = sl.plan(c, {'measures': ['allowed_amount'], 'dimensions': ['complex_eligibility']}, record=False)",py:data/examples/cedar-valley/layer/test_layer.py::t_layer
-I019,12,8,10,"with open(os.path.join(out, 'store.json'), 'w', encoding='utf-8', newline='\n') as f:",py:apps/rowapp/rowapp.py::write_page
-I020,12,2,1,"sb.change(bus, 'steward', rerun, sb.ACTIONS['claim']('member:steward', None), written_at=at(24))",py:modules/switchboard/demo.py::night
-I021,11,4,7,"self.assertEqual((p['link'], p['wake'], p['voices']), ('join', 'off', 'off'))",py:installer/test_installer.py::Link.test_front_profile_is_rows_and_unknown_profiles_say_which_exist
-I022,11,4,3,"sb.post_work(bus, 'codex', 'Run the kernel witness suite on a fresh VM', 'vm:codex/kernel-check', 'community:w",py:modules/fleet/demo.py::run
-I023,11,2,8,"self.assertLess(body.index('C01'), body.index('C02'))",py:installer/test_installer.py::Link.test_a_quiet_link_hands_an_idle_full_tier_agent_the_open_pool
-I024,11,2,1,"check('positive control: the same good row alone is admitted', db.admit(conn, 'b1-ok', '2026-02-01T00:00Z')['a",py:kernel/test_derpybase_mini.py::test_undefined_attribute_refuses_whole_unit
-I025,10,8,8,"with open(path, 'w', encoding='utf-8', newline='') as fh:",py:modules/ask-anyway/test_ask_anyway.py::Planted.edit
-I026,10,7,1,"with self.assertRaisesRegex(pt.TableauError, 'TABLEAU_PAT_NAME'):",py:modules/bi-publish/test_publish_tableau.py::Publish.test_no_token_no_call
-I027,10,4,2,"sb.say(bus, 'gemini', 'Hello from Antigravity', community='community:green', written_at=c.at(5))",py:modules/handover/test_handover.py::live_like_bus
-I028,10,2,3,"path = os.path.join(tempfile.mkdtemp(dir=self.tmp), 'crlf.tds')",py:modules/bi-improve/test_improve.py::ReviewFindings.test_line_endings_and_bom_kept
-I029,9,7,1,"self.assertEqual(call(row(), row(family='openai', run='r2')), 'dead')",py:modules/deadends/test_deadends.py::Calls.test_two_families_agreeing_call_it_dead
-I030,9,5,2,"s0 = sl.plan(c, dict(q, force_surface='surface:tall'), record=False)",py:data/examples/cedar-valley/layer/test_layer.py::t_layer
-I031,9,4,6,rows = {r['column']: r for r in bring_in.plan(streams)},py:modules/data-io/test_data_io.py::BringIn.test_declared_key_approved_inferred_meaning_proposed_and_not_loaded
-I032,9,4,2,"sb.publish(bus, 'will', [('grant:vms/beast', 'providers', 'wsl|fake|hyperv', 'supplied')], written_at=at(1))",py:modules/fleet/demo.py::run
-I033,9,4,1,"self.assertTrue(run.check(c(where='panel=mixer'), b, a))",py:modules/groovy/loft/receipt/minions/test_minions.py::T.test_checks
-I034,9,3,3,"rows = list(_csv.DictReader(open(os.path.join(HERE, 'sql', 'queries.csv'))))",py:modules/bi-blend/test_blend.py::CatalogAsRows.test_every_dialect_answers_every_purpose_from_a_file
-I035,9,2,7,"a, b = (keyed(num), keyed(den))",py:kernel/semantic_layer.py::stitch
-I036,9,2,1,"forks.append([row('fork:x/b', 'depth', 'built', '2026-12-08T12:00Z'), row('fork:x/b', 'evidence', 'e', '2026-1",py:modules/forks/test_forks.py::HistoryTest.test_k2_not_cleared_by_later_trial
-I037,8,7,7,"return sorted(out, key=lambda b: (b['learned_at'], b['id']))",py:coordination/ledger.py::read_batches
-I038,8,5,2,"w1 = sb.post_work(bus, 'cloud', 'Handover dry run: read the kit and fix one gap', community='community:lantern",py:modules/handover/test_handover.py::live_like_bus
-I039,8,4,1,if k == 'const':,py:modules/derpish/findings/metal/to_lang.py::Writer.at
-I040,8,3,5,"with open(p, 'w', encoding='utf-8') as f:",py:bench/test_pinwheel_bench.py::_rekeyed
-I041,8,3,1,"self.assertIn('C15 profiles', rules(edit(lambda d: d.update(profiles=[p for p in d['profiles'] if p['profile']",py:modules/switchboard/communities/test_interpret.py::Rows.test_designs_for_exactly_one_cloud_agent
-I042,8,2,7,"with open(os.path.join(out, 'app.html'), 'w', encoding='utf-8', newline='\n') as f:",py:apps/rowapp/rowapp.py::write_page
-I043,8,2,6,"open(os.path.join(wt, 'views.csv'), 'w').write(v)",py:apps/rowapp/test_rowapp.py::adversarial
-I044,8,2,1,"check(any(('checks their own work' in p for p in with_change('duty:S-01', fresh='agent:cloud-a'))), ""6b the ow",py:coordination/test_ledger.py::test_6_duty_rules
-I045,8,2,2,"st = b.state_measure(self.ir, self.mt, self.m)",py:kernel/bi_flex.py::Sankey.state_name
-I046,8,2,4,"self.assertEqual(b.column(sales, 'Amount')['format'], 'currency:USD:2')",py:kernel/test_bi_roundtrip.py::Imports.test_power_bi_inventory
-I047,8,2,6,"j = json.load(open(os.path.join(out, 'lint.json')))",py:modules/bi-lint/test_lint.py::Lint.test_never_writes_the_workbook
-I048,7,6,4,"broken = dict(PAGES, **{f: PAGES[f].replace(f""## {r['title']}\n"", '## Renamed heading\n', 1)})",py:docs/gallery/test_gallery.py::Links.test_a_broken_anchor_is_caught
-I049,7,6,6,"seq = sorted(order_of, key=lambda k: order_of[k])",py:modules/bi-blend/blend.py::build_ir
-I050,7,4,1,"said = self.c.voices_run(b, self.d / 'b', wb, ask=ask, ram=128, installed=big)",py:installer/test_installer.py::Link.test_the_community_voices_speak_from_the_strongest_computer
-I051,7,4,1,"mpath, rec = self.bring(src, approvals=[('fills.fill_id', {}), ('fills.paid_amt', {})])",py:modules/data-io/test_data_io.py::BringIn.test_declared_key_approved_inferred_meaning_proposed_and_not_loaded
-I052,7,4,1,"t.programs[key] = dict(program=key[0], scope=key[1], takes='left|right', gives='held2', says='compare {1} and ",py:modules/derpish/test_derpish.py::t_binary_holds
-I053,7,4,1,"fleet.ask(bus, 'codex', 'kernel-check', 'box:beast', 'fake', 'local', 2, 2048, written_at=at(1), purpose='reru",py:modules/fleet/demo.py::run
-I054,7,3,4,"with open(os.path.join(crm, 'rows.csv'), 'a', newline='') as f:",py:apps/rowapp/test_rowapp.py::adversarial
-I055,7,3,6,"shutil.copytree(os.path.join(HERE, '..'), root, ignore=shutil.ignore_patterns('.git', '*.gif', '*.png', 'data'",py:coordination/test_ledger.py::test_9_stale_detection
-I056,7,3,5,"fin, care = (LAYERS['fin'][1], LAYERS['care'][1])",py:kernel/bi_flex.py::_parts
-I057,7,3,1,"db.stage(conn, 'd-qty', [row('t1', 'term:qty', 'meaning', 'units ordered', 'steward', 'supplied'), row('t2', '",py:kernel/test_derpybase_mini.py::test_types
-I058,7,3,1,"check('finding 5, positive control: a type every stored value fits is accepted', db._term(conn, 'customer_name",py:kernel/test_derpybase_mini.py::test_blind_review_kernel_findings
-I059,7,3,6,"ir, rep = blend.build_ir(rows, cat, include_proposed)",py:modules/bi-blend/make_page.py::scene
-I060,7,3,1,"r = self.C.majordomo_tick(self.cfg, self.home, self.work)",py:modules/majordomo/test_majordomo.py::Wiring.test_offline_notices_wait_in_order_then_catch_up
-I061,7,3,1,"rerun = sb.post_work(bus, 'will', ""Windows rerun of the kernel's durability suite (v0.3.3)"", 'box:beast', 'com",py:modules/switchboard/demo.py::night
-I062,7,2,7,"with open(os.path.join(HERE, 'shell.html'), encoding='utf-8') as f:",py:apps/rowapp/rowapp.py::write_page
-I063,7,2,6,here = os.path.dirname(os.path.abspath(__file__)),py:bench/pinwheel_bench.py::build_packet
-I064,7,2,5,"with open(path, encoding='utf-8', newline='') as f:",py:bench/pinwheel_bench.py::_read_csv
-I065,7,2,2,v = ho.bus_view(sb.fold(self.bus.entries())),py:modules/handover/test_handover.py::Kit.test_no_bus_means_status_unavailable_not_nothing_open
-I066,6,5,1,"e = green.estimate(self.task(tokens_in='10000', tokens_out='1000'), self.d)",py:modules/green/test_green.py::Estimates.test_factor_math
-I067,6,5,1,"md.apply(dict(sender='owner', duty='d1', event='appoint', cmd_id='a', lead='codex'), 'owner')",py:modules/majordomo/test_majordomo.py::Wiring.test_inbox_refuses_owner_and_applies_worker
-I068,6,5,1,"self.assertEqual(self.first_failure(dict(g, spellbook=['hold-person', 'see-invisibility', 'shatter']))[0], 'G1",py:semantic-layer/campaign/test_campaign.py::Gate.test_each_check_has_a_known_bad
-I069,6,4,1,"sb.log_time(bus, 'argon', 35, 'play', about='mem:argon/crooked-captions', note='fixed three gallery captions',",py:modules/switchboard/demo.py::night
-I070,6,3,4,"self.assertEqual(got[0]['tall_rows_staged'], got[0]['admitted'])",py:modules/data-io/test_data_io.py::BringIn.test_a_left_out_column_is_promoted_from_the_recorded_delivery_with_no_reload
-I071,6,2,3,"shutil.copytree(os.path.join(HERE, 'packs', 'crm'), crm, ignore=shutil.ignore_patterns('out'))",py:apps/rowapp/test_rowapp.py::adversarial
-I072,6,2,5,"shutil.copytree(pack, os.path.join(tmp, 'p'))",py:apps/rowapp/test_rowapp.py::blind_review
-I073,6,2,2,"with open(os.path.join(out, 'flags.csv'), 'w', newline='', encoding='utf-8') as f:",py:data/examples/cedar-valley/layer/load.py::main
-I074,6,2,3,flags = {f['flag']: f for f in L.flags()},py:data/examples/cedar-valley/layer/test_layer.py::t_layer
-I075,6,2,4,"os.makedirs(os.path.join(out, 'flex'), exist_ok=True)",py:kernel/bi_flex.py::export_flex
-I076,6,2,1,"db.stage(conn, 'b7', [row('r1', 'cust:fir', 'status', 'OPEN', 'crm', 'observed', '2026-01-01', '2026-12-31')])",py:kernel/test_derpybase_mini.py::test_replace_and_archive
-I077,6,2,5,if os.path.exists(path):,py:modules/bi-blend/demo_warehouse.py::build_sqlite
-I078,6,2,1,with self.assertRaises(ioc.IORefused):,py:modules/data-io/test_data_io.py::Readers.test_jsonl_flattens_objects_and_refuses_lists
-I079,6,2,1,"doc, _ = ob.export(conn, d.LATER_AT, 'restricted')",py:modules/ossie/test_ossie_bridge.py::Export.test_field_with_no_sensitivity_is_withheld
-I080,5,5,3,"rc = self._run_main_with(digests_ok=True, bullet_statuses=('PASS', 'OBSERVATIONS, not scored', 'PARTIAL: file-",py:data/stage-a/checks/test_static_checks.py::StaticChecksExitStatus.test_clean_run_with_observations_and_partial_exits_zero
-I081,5,5,4,"conn = sqlite3.connect(path, isolation_level=None, timeout=BUSY_MS / 1000)",py:kernel/derpybase_mini.py::connect
-I082,5,5,1,if c['size'] not in SIZES:,py:modules/library/creators.py::gate
-I083,5,4,4,"where, me = link.voices_where(cfg, HOME, ram=ram, installed=installed, state=state)",py:installer/derpy.py::voices_cli
-I084,5,4,1,"send('parquet (wide + tall)', 'parquet:' + os.path.join(o, 'parquet'), ['arrow-pyarrow'], shape='both')",py:modules/data-io/demo.py::main
-I085,5,4,1,"self.assertEqual(green.route('local', 1, 9999, 'train', gate_ok=True)[0], 'clean')",py:modules/green/test_green.py::Routing.test_train_needs_gate
-I086,5,3,1,"res1 = self.c.mirror_refs({}, self.d / 'home', work, now=now_ts, url_for=lambda _r: str(upstream))",py:installer/test_installer.py::RepoMirror.test_mirror_syncs_expires_prunes_and_fetches_headless
-I087,5,3,4,"with open(tds, 'w', encoding='utf-8') as f:",py:modules/bi-improve/make_page.py::build
-I088,5,3,2,"self.assertEqual((f['month_start']['relation'], f['month_start']['remote']), ('dim_month', 'month_start'))",py:modules/bi-improve/test_improve.py::Step1Read.test_reads_every_field_with_its_tableau_name_and_column
-I089,5,3,2,"ents, _, outgoing = rowapp.state(conn, approved=True)",py:modules/dossier/dossier.py::brief
-I090,5,3,2,"sb.publish(bus, 'beast-claude', [('member:vm-beast-1', 'guilds', 'community:hearth', 'supplied'), ('member:vm-",py:modules/fleet/test_fleet.py::Minting.test_the_grantee_cant_hand_out_guilds_or_store_size
-I091,5,3,1,"wid = sb.post_work(self.bus, 'will', 'on the sandbox', 'box:sandbox', written_at=self.c.at(2.5))",py:modules/switchboard/test_switchboard.py::Work.test_a_claim_only_its_own_box_could_make_settles_at_once
-I092,5,2,5,"with open(os.path.join(wt, 'rows.csv'), 'a', newline='') as f:",py:apps/rowapp/test_rowapp.py::extensions
-I093,5,2,4,"with open(p, encoding='utf-8') as f:",py:bench/pinwheel_bench.py::check_commitment
-I094,5,2,4,return next((r for r in raw['pokemon'] if r['pokemon'] == name)),py:data/examples/pokemon/test_build.py::poke
-I095,5,2,1,"f = self.c.connect({}, self.d / 'b', name='yngvie', folder=str(self.d / 'drive'), join=True, wait=0, schedule_",py:installer/test_installer.py::Link.test_a_front_pc_joins_with_its_role_and_nothing_is_held
-I096,5,2,5,"op, inner = (m.group(1), m.group(2))",py:kernel/semantic_layer.py::compile_formula
-I097,5,2,1,"check(""role-played 'month' is held, not guessed"", sl.plan(conn, {'measures': ['paid_amount'], 'dimensions': ['",py:kernel/test_semantic_layer.py::t6_refusals
-I098,5,2,3,"with open(os.path.join(out_dir, 'review.md'), 'w', encoding='utf-8') as f:",py:modules/bi-improve/improve.py::run
-I099,5,2,2,"with open(os.path.join(out, 'target', 'manifest.json')) as f:",py:modules/dbt-side/dbt_side.py::prove
-I100,5,2,1,"self.assertIn('H5', [c for c, _ in h.run_checks(self.d)])",py:modules/history/test_history.py::Rules.test_hand_promoted_state_is_caught
-I101,5,2,1,with self.assertRaises(M.Refused):,py:modules/majordomo/test_majordomo.py::Recovery.test_lost_offer_expire_fallback_progress_handback
-I102,5,2,2,"self.assertEqual(V.clean('review PR 184: a hash regression', D['rules']), 'View on PR 184: a hash regression')",py:modules/switchboard/communities/test_voices.py::WhatTheySay.test_a_voice_is_never_taken_for_a_review
-I103,4,4,4,"wr = csv.DictWriter(buf, cols, extrasaction='ignore', lineterminator='\r\n' if bom else '\n')",py:data/examples/gearwell/render.py::Render.csv_bytes
-I104,4,4,4,"exlib.write(os.path.join(T, 'fact_booking.csv'), cols, fact)",py:data/examples/hotel-bookings/build.py::main
-I105,4,4,1,"with mock.patch.object(self.c, 'docker_up', return_value=True):",py:installer/test_installer.py::Link.test_a_sandboxed_runner_waits_for_docker_and_keeps_its_news
-I106,4,4,1,"self.assertEqual(derpy.maybe_update(self.plan(), now=10 ** 9, fetch=lambda ref: 'a' * 40, launch=lambda: self.",py:installer/test_installer.py::StaysCurrent.test_the_same_commit_or_no_network_does_nothing
-I107,4,4,3,"with open(os.path.join(out, 'slices.csv'), 'w', newline='', encoding='utf-8') as f:",py:modules/derpish/slices.py::build
-I108,4,4,2,"bus = sb.FolderBus(tempfile.mkdtemp(prefix='fleet-test-'), clock=c)",py:modules/fleet/test_fleet.py::new_bus
-I109,4,4,1,"if n_rows < t.get('min_rows', 15):",py:modules/pruned/tries/reconcile.py::inspect_submission
-I110,4,3,2,"pmpm = sl.plan(c, {'measures': ['pmpm'], 'dimensions': ['month', 'product']}, record=False)",py:data/examples/cedar-valley/layer/test_layer.py::t_layer
-I111,4,3,1,"self.c.tick(a, self.d / 'a', work=work)",py:installer/test_installer.py::Link.test_a_sandboxed_agent_queues_and_the_check_sends_it
-I112,4,3,3,"threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()",py:installer/test_installer.py::HomeServer.setUpClass
-I113,4,3,3,"with open(RESULTS, 'a', newline='', encoding='utf-8') as f:",py:modules/cloud-trials/trials.py::record
-I114,4,3,1,if x[0] == 'all':,py:modules/derpish/findings/metal/to_lang.py::Writer.leaf
-I115,4,3,1,"sb.publish(bus, 'residents', [], written_at=at(147), note='reading STATUS slowly')",py:modules/switchboard/demo.py::night
-I116,4,2,2,"sessions = {r['session_id']: r for r in csv.DictReader(open(os.path.join(SRC, 'tables', 'dim_session.csv'), en",py:apps/rowapp/examples/squirrel-census/make_rows.py::main
-I117,4,2,4,"out = ['| ' + ' | '.join(head) + ' |', '|' + '---|' * len(head)]",py:coordination/ledger.py::md_table
-I118,4,2,1,"self.assertEqual(self.c.wake(a, self.d / 'a', work, REPO, rows=rows, launch=False, now=later), ['codex'])",py:installer/test_installer.py::Link.test_a_job_posted_just_before_setup_still_wakes
-I119,4,2,1,"rn, rd = (_side_reach(ir, num), _side_reach(ir, den))",py:kernel/bi_roundtrip.py::mf_ratio_sides
-I120,4,2,2,ir2 = b.import_bim(json.dumps(b.to_bim(self.ir))),py:kernel/test_bi_roundtrip.py::RoundTrips.test_bim
-I121,4,2,1,"check(""the first day is covered, the day before isn't"", day('2024-01-15') == 1 and day('2024-01-14') == 0)",py:kernel/test_semantic_layer.py::t22_one_interval_contract
-I122,4,2,3,"ir, prof, nstat = TW.gather(tds, db_path, tmp)",py:modules/bi-your-layer/your_layer.py::tableau_part
-I123,4,2,1,"t.steps[key] = [dict(program=key[0], scope=key[1], step='1', name='result', word='out of', args='left|right')]",py:modules/derpish/test_derpish.py::t52_compiled_share
-I124,4,2,1,"door, root = (pc(base, 'p-revoke'), desk(base, 'desk-revoke'))",py:modules/door/challenge.py::run_all
-I125,4,2,1,for _ in range(6):,py:modules/fleet/demo.py::run
-I126,4,2,1,"forks.append([row('fork:x', 'why', 'w', at='2026-12-08T10:00:05Z')], self.tmp)",py:modules/forks/test_forks.py::GateTest.test_seconds_form_accepted
-I127,4,2,1,"self.rewrite('checks.csv', lambda rows: rows + [dict(rows[0])])",py:modules/forks/test_forks.py::RulesTest.test_duplicate_check_id_refused
-I128,4,2,2,site = next((s for s in d['sites'] if s['id'] == t['site'])),py:modules/green/green.py::estimate
-I129,4,2,1,"self.assertEqual(ho.advise(self.a(window_used='40', window_resets=sb.utc(T0 + 4 * 3600)), T0)[0], 'STEADY')",py:modules/handover/test_handover.py::Budget.test_steady_when_reset_is_far
-I130,4,2,3,"with open(os.path.join(pages, 'pages.json')) as f:",py:modules/pbi-blend/test_pbi_blend.py::Model.test_republish_keeps_the_teams_report
-I131,4,2,1,"self.assertIn('PF1', trip(lambda r, d: r.update(reason='vibes')))",py:modules/pruned/test_pruned.py::Pruned.test_pf1_unknown_reason
-I132,4,2,1,"self.assertIn('PF4', trip(lambda r, d: r.update(unlocks=''), 'try'))",py:modules/pruned/test_pruned.py::Pruned.test_pf4_opening_without_unlocks
-I133,4,2,1,"alone = r.read(self.c, 'agent:savant', 'claim', 'project:claims', NOW, TODAY)",py:modules/rights/test_rights.py::Rights.test_agent_on_behalf_of_gets_the_intersection
-I134,4,2,1,"sb.change(bus, 'argon', fork, sb.ACTIONS['done']('member:argon', Args('Two levels deep: the board reads well, ",py:modules/switchboard/demo.py::night
-I135,4,2,3,"self.assertEqual([r['state'] for r in rec], ['refused', 'admitted'])",py:modules/switchboard/test_switchboard.py::BadFiles.test_an_unforeseen_error_refuses_only_its_file
-I136,4,2,2,crew = [c for c in t['crews'] if c['campaign'] == paper['campaign']],py:modules/tabletop/tabletop.py::build
-I137,4,2,1,"state_a, outs_a, man_a = bp.build(BEFORE, batches)",py:project/demo_propagation.py::run
-I138,4,2,3,"p = subprocess.run([sys.executable, os.path.join(HERE, 'typecheck.py')], capture_output=True, text=True)",py:semantic-layer/rowkit/test_rowkit.py::TypeMaps.test_no_new_lossy_round_trip
-I139,3,3,1,"check(name(c) == 'Oak' and name(c, at='2026-01-03T00:00Z') == 'Oak', 'GEMINI-HH-08: approved=True holds at a p",py:apps/rowapp/test_rowapp.py::hostile_hunt
-I140,3,3,3,"kind_of = {'pcp': 'pcp', 'wellness': 'pcp', 'tele': 'pcp', 'bh': 'specialist', 'specialist': 'specialist', 'ur",py:data/examples/claims_synth.py::main
-I141,3,3,3,"i, j = (text.find(START), text.find(END))",py:docs/gallery/build_gallery.py::splice
-I142,3,3,3,"self.assertEqual((done[0]['app'], done[0]['usage'], done[0]['usage_unit']), ('codex', '12345', 'tokens'))",py:installer/test_installer.py::Link.test_a_listening_agent_wakes_only_when_named_or_urgent_and_logs_every_skip
-I143,3,3,2,"env = dict(os.environ, DERPY_HOME=str(self.d / 'a'), DERPY_WORK=str(self.d / 'w'))",py:installer/test_installer.py::Link.test_link_tick_runs_with_no_stdout_like_pythonw
-I144,3,3,2,"c.request(method, path, body=json.dumps(body or {}) if method == 'POST' else None, headers=h)",py:installer/test_installer.py::LanView.req
-I145,3,3,2,"self.assertTrue(out['mirror']['ok'], out['mirror'])",py:installer/test_installer.py::RepoMirror.test_tick_keeps_mirror_fresh_and_agent_docs_point_to_mirror
-I146,3,3,3,"return hashlib.sha256(json.dumps(body, default=str).encode()).hexdigest()",py:kernel/derpybase_mini.py::_input_hash
-I147,3,3,3,"with open(path, 'a', newline='') as f:",py:modules/data-io/bring_in.py::record_delivery
-I148,3,3,1,with self.assertRaises(ioc.IORefused):,py:modules/data-io/test_data_io.py::BringIn.test_unapproved_key_refuses_the_load
-I149,3,3,3,"body = [dict(r, source_row='%s|%s' % (r['entity'], r['attr'])) for r in recs]",py:modules/dbt-side/dbt_side.py::admit
-I150,3,3,3,"base = {'at': '2026-12-19', 'branch': 'task:demo', 'cause': 'wrong-answer', 'family': 'anthropic', 'model': 'm",py:modules/deadends/test_deadends.py::row
-I151,3,3,1,"log_k2 = [row('fork:x', 'ask', 'Which?', '2026-12-08T10:00Z'), row('fork:x', 'stakes', 'costly', '2026-12-08T1",py:modules/deadends/findings/2026-12-19-gemini-derpy/probe_openai_forks.py::probe_forks_history_accept
-I152,3,3,3,"sb.publish(bus, 'will', sb.genesis_rows('2026-12-04'), written_at=c.step())",py:modules/fleet/test_fleet.py::new_bus
-I153,3,3,1,"forks.append([*pick('a', receipt=receipt), row('fork:x', 'chose', 'a'), row('fork:x', 'why', 'w')], self.tmp)",py:modules/forks/test_forks.py::CheckTest.irreversible_picked_first
-I154,3,3,2,"w4 = sb.post_work(self.bus, 'cloud', 'Fix one gap', tier='premium', written_at=self.c.at(9))",py:modules/handover/test_handover.py::Kit.test_a_settling_claim_names_the_writer_it_waits_on
-I155,3,3,3,"print(f'{len(ideas)} ideas, {len(acts)} asks, {len(origins)} origin rows -> views/')",py:modules/history/history.py::build
-I156,3,3,1,if sum((x['creator'] == c['creator'] for x in book.creators)) > 1:,py:modules/library/creators.py::gate
-I157,3,3,1,with self.assertRaises(M.Refused) as e:,py:modules/majordomo/test_majordomo.py::Receipts.test_retry_returns_original_receipt_and_conflict_is_refused
-I158,3,3,2,with self.assertRaises(ValueError):,py:modules/process-log/test_process.py::Append.test_add_refuses_unknown_rule_and_audience
-I159,3,3,1,"self.assertIsNone(journal.move(*self.key, 'ready'))",py:modules/switchboard/test_ask_ids.py::AskIdsTests.test_retry_requires_explicit_transition_and_fences_old_attempt
-I160,3,3,1,"a = sb.encode('codex', 1, prev, c.at(1), [('beat:codex', 'pulse', 'a', 'supplied'), ('beat:codex', 'kind', 'be",py:modules/switchboard/test_switchboard.py::Chain.test_a_fork_is_refused_and_the_first_stands
-I161,3,3,1,"F.append(dict(id=id, name=name, role=role, entity=entity, grain=grain, additivity=additivity, period_anchor=an",py:semantic-layer/ux/make_dictionary.py::field
-I162,3,2,2,"inc2 = {k2: list(v) for k2, v in incoming.items()}",py:apps/rowapp/rowapp.py::transition_gate
-I163,3,2,2,"with open(os.path.join(tmp, 'p', 'docs.csv'), 'w', encoding='utf-8') as fh:",py:apps/rowapp/test_rowapp.py::blind_review
-I164,3,2,3,"facts = list(csv.DictReader(open(path, encoding='utf-8')))",py:apps/rowapp/examples/squirrel-census/make_rows.py::main
-I165,3,2,3,need_service = {b['from_service'] for b in bio if b['from_service']},py:data/examples/cedar-valley/enrich.py::main
-I166,3,2,2,"check('complex eligibility stored on segments equals the rule spelled out', keys(f['complex_eligibility']) == ",py:data/examples/cedar-valley/layer/test_layer.py::t_layer
-I167,3,2,3,"for name, text in built.items():",py:docs/gallery/build_gallery.py::main
-I168,3,2,2,"sender, to = (item.get('sender', ''), item.get('to', ''))",py:installer/connect.py::_send
-I169,3,2,1,"self.assertEqual(self.c.voices_report(a, self.d / 'a', ram=64, installed={'gpt-oss:20b'})['ram_gb'], '64')",py:installer/test_installer.py::Link.test_the_community_voices_speak_from_the_strongest_computer
-I170,3,2,3,"self.assertEqual((a['wake_apps'], a['wake_off']), (['codex'], ['claude']))",py:installer/test_installer.py::Link.test_the_bus_can_pause_one_agent_on_every_box
-I171,3,2,2,"part = json.loads(json.dumps(ir, default=str))",py:kernel/bi_roundtrip.py::multi_fact_part
-I172,3,2,1,"admit_rows(conn, _next('surfaces'), rows, learned_at, origin='observed', source='surface-generator')",py:kernel/semantic_layer.py::build_surfaces
-I173,3,2,2,root = ET.fromstring(b.to_tds(claim).encode()),py:kernel/test_bi_roundtrip.py::NativeFindings.test_tableau_shape_check_catches_each_refusal
-I174,3,2,1,"r = sl.plan(conn, {'measures': ['paid_amount'], 'dimensions': ['bill_kind'], 'filters': {'service_month': '202",py:kernel/test_semantic_layer.py::t5_holds_survive
-I175,3,2,2,"cols = sorted(shown.values(), key=lambda c: rank[c.get('name')])",py:modules/bi-blend/blend.py::data_pane_order
-I176,3,2,3,"with open(os.path.join(out, 'review.md'), 'w') as f:",py:modules/bi-blend/blend.py::publish
-I177,3,2,1,with self.assertRaises(ioc.IORefused):,py:modules/data-io/test_data_io.py::BringIn.test_a_promotion_refuses_a_delivery_that_changed_since_it_was_recorded
-I178,3,2,1,with self.assertRaises(ioc.IORefused):,py:modules/data-io/test_data_io.py::BringIn.test_an_incomplete_approval_is_refused
-I179,3,2,1,"self.assertEqual(conn.execute(""SELECT count(*) FROM store WHERE entity LIKE 'term:%' AND superseded_at IS NOT ",py:modules/data-io/test_data_io.py::BringIn.test_new_code_and_blank_are_held_not_dropped
-I180,3,2,1,for s in self.chain(scope):,py:modules/derpish/derpish.py::Language.program
-I181,3,2,2,"know = {n: knows_of(T, n) for n in ex}",py:modules/derpish/derpish.py::ladder
-I182,3,2,2,gaps = [a['activity'] for a in acts if a['status'] != 'covered'],py:modules/derpish/test_derpish.py::t17_tiny_kaiju
-I183,3,2,1,"self.assertAlmostEqual(e['wh'][0], 10 * 0.03 + 0.2)",py:modules/green/test_green.py::Estimates.test_factor_math
-I184,3,2,3,"rev = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=HERE, capture_output=True, text=True).stdout.strip()",py:modules/groovy/loft/receipt/minions/run.py::main
-I185,3,2,1,"wu, wr = (pct(a.get('window_used')), when(a.get('window_resets')))",py:modules/handover/handover.py::advise
-I186,3,2,1,"v = ho.advise(self.a(window_used='10', window_resets=sb.utc(T0 + 3 * 3600), week_used='93', week_resets=sb.utc",py:modules/handover/test_handover.py::Budget.test_handoff_near_week_cap
-I187,3,2,1,if o['creator'] not in {c['creator'] for c in book.creators}:,py:modules/library/creators.py::gate_obs
-I188,3,2,3,"k = {'creator': 'komiku', 'checked_at': '2026-12-07', 'result': 'clear', 'lens': '', 'finding': '', 'sources':",py:modules/library/test_library.py::Creators.test_known_bad_neighbour_checks_refused
-I189,3,2,1,"r, _out, files = self.publish(url=url, meta=meta)",py:modules/pbi-blend/test_pbi_blend.py::Model.test_a_dropped_column_holds_what_reads_it
-I190,3,2,2,"with self.assertRaisesRegex(ValueError, 'measure Our own'):",py:modules/pbi-blend/test_pbi_blend.py::Model.test_republish_refuses_a_model_the_team_added_to
-I191,3,2,1,"r = pb.publish(self.pg, self.pg_meta, tempfile.mkdtemp(dir=self.tmp), witness=WITNESS[:3])",py:modules/pbi-blend/test_pbi_blend.py::PostgresLive.test_same_rows_same_files_on_postgres
-I192,3,2,2,mine = [t for t in table if t['login'] == login],py:modules/rights/rights.py::simulate_native
-I193,3,2,2,"r = urllib.request.Request(base + '/v1/chat/completions', data=b'{""messages"":[]}', headers={'Content-Type': 'a",py:modules/sandbox-mcp/space/test_gateway.py::WatchedModel.test_loading_message_counts_time_and_health_shows_it
-I194,3,2,1,"self.assertEqual(journal.move(*self.key, 'retry', attempt=1)['attempt'], 2)",py:modules/switchboard/test_ask_ids.py::AskIdsTests.test_retry_requires_explicit_transition_and_fences_old_attempt
-I195,3,2,1,"name, data = sb.encode('codex', 3, 'genesis', '2026-12-04T03:00:00Z', [('msg:codex/3', 'body', 'hi, ""you""', 's",py:modules/switchboard/test_switchboard.py::Files.test_round_trip
-I196,3,2,1,"sb.change(self.bus, 'argon', self.any, rows, written_at=self.c.at(5))",py:modules/switchboard/test_switchboard.py::Work.test_a_disagreeing_check_sends_the_work_back_to_running
-I197,3,2,2,"with open(os.path.join(ROOT, p), encoding='utf-8', newline='') as f:",py:proposals/objects-spec/measure.py::text_now
-I198,3,2,1,"admit('ELIG-A-BB', it.eligibility('BB', 'ELIG-A-BB'), at_of['ELIG-A-BB'], 'Bluebonnet eligibility', 'eligibili",py:semantic-layer/ux/pipeline_bridge.py::run
-I199,3,2,1,"self.assertIn(open(os.path.join(VIZ, 'viz.js')).read().replace('</script', '<\\/script'), page, 'studio.html i",py:semantic-layer/ux/test_studio_charts.py::Page.test_page_embeds_engine_not_a_copy
-I200,3,2,1,"return write('world', ['country', 'region', 'year', 'decade', 'income_band', 'life_expectancy', 'gdp_per_perso",py:semantic-layer/ux/suite/make_data.py::world
+I001,31,2,1,"db.stage(conn, 'b1-ok', [row('r1', 'cust:aster', 'customer_name', 'Aster Bakery')])",py:kernel/test_derpybase_mini.py::test_undefined_attribute_refuses_whole_unit
+I002,29,2,12,"shell = open(os.path.join(HERE, 'shell.html'), encoding='utf-8').read()",py:apps/rowapp/test_rowapp.py::blind_review
+I003,28,2,21,"with open(path, newline='', encoding='utf-8') as f:",py:data/examples/check.py::rd
+I004,24,17,15,"p.add_argument('--repo', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))",py:bench/pinwheel_bench.py::main
+I005,24,5,16,ap = argparse.ArgumentParser(description=__doc__.split('\n')[0]),py:coordination/ledger.py::main
+I006,22,21,14,"coverage.sort(key=lambda c: (c['chain_id'], c['next_species_id']))",py:data/examples/pokemon/build.py::transform
+I007,21,3,14,"with open(FRONT, 'w', encoding='utf-8', newline='\n') as f:",py:docs/gallery/build_gallery.py::main
+I008,19,2,14,tid = {t['id']: t['identifier'] for t in raw['types']},py:data/examples/pokemon/build.py::check_raw
+I009,19,2,7,pm = next((m for m in claim['measures'] if m['name'] == 'per_1000')),py:kernel/bi_roundtrip.py::ir_from_studio
+I010,19,2,10,"self.assertEqual(prof['fields']['Claim.bill_kind']['rows'], 785)",py:kernel/test_bi_roundtrip.py::GatherAndSynthesize.test_sql_pack_runs_and_synthetic_keeps_shape
+I011,17,5,1,"self.C.majordomo_tick(self.cfg, self.home, self.work)",py:modules/majordomo/test_majordomo.py::Wiring.test_inbox_refuses_owner_and_applies_worker
+I012,16,3,1,"self.c.say(a, self.d / 'a', 'taking the Gapminder import', sender='antigravity', work=self.d / 'wa')",py:installer/test_installer.py::Link.test_messages_cross_and_name_the_agent
+I013,16,2,9,"self.assertEqual((a['link_writer'], b['link_writer']), ('box-derpy', 'box-beast'))",py:installer/test_installer.py::Link.test_two_computers_fold_to_the_same_digest
+I014,15,2,9,"with open(os.path.join(INPUTS, name), newline='') as f:",py:kernel/semantic_demo.py::_csv
+I015,12,8,10,"with open(os.path.join(out, 'store.json'), 'w', encoding='utf-8', newline='\n') as f:",py:apps/rowapp/rowapp.py::write_page
+I016,12,3,11,"g, k = (case['grain'], case['key'])",py:bench/pinwheel_bench.py::score_case
+I017,12,2,7,ks = {r[0] for r in conn.execute('SELECT DISTINCT entity_kind FROM sem_fields WHERE entity_kind IS NOT NULL')},py:kernel/semantic_layer.py::_kinds_declared
+I018,12,2,1,"r = sl.plan(conn, {'measures': ['claim_count'], 'dimensions': ['claim_form']})",py:kernel/test_semantic_layer.py::t1_witnesses_and_equivalence
+I019,12,2,1,"sb.change(bus, 'steward', rerun, sb.ACTIONS['claim']('member:steward', None), written_at=at(24))",py:modules/switchboard/demo.py::night
+I020,11,4,3,"sb.post_work(bus, 'codex', 'Run the kernel witness suite on a fresh VM', 'vm:codex/kernel-check', 'community:w",py:modules/fleet/demo.py::run
+I021,11,2,1,"check('positive control: the same good row alone is admitted', db.admit(conn, 'b1-ok', '2026-02-01T00:00Z')['a",py:kernel/test_derpybase_mini.py::test_undefined_attribute_refuses_whole_unit
+I022,10,7,1,"with self.assertRaisesRegex(pt.TableauError, 'TABLEAU_PAT_NAME'):",py:modules/bi-publish/test_publish_tableau.py::Publish.test_no_token_no_call
+I023,10,4,2,"sb.say(bus, 'gemini', 'Hello from Antigravity', community='community:green', written_at=c.at(5))",py:modules/handover/test_handover.py::live_like_bus
+I024,10,3,6,"self.assertEqual((d['human_pick'], d['picked_by'], d['pick_receipt']), ('a', 'will', 'chat:cmsg_1'))",py:modules/forks/test_forks.py::FoldTest.test_prefer_records_who
+I025,10,2,7,"self.assertLess(listed.index('Payer'), listed.index('Bill kind'))",py:modules/bi-blend/test_blend.py::Step5Publish.test_data_pane_keeps_our_order_without_number_prefixes
+I026,10,2,3,"path = os.path.join(tempfile.mkdtemp(dir=self.tmp), 'crlf.tds')",py:modules/bi-improve/test_improve.py::ReviewFindings.test_line_endings_and_bom_kept
+I027,9,4,2,"sb.publish(bus, 'will', [('grant:vms/beast', 'providers', 'wsl|fake|hyperv', 'supplied')], written_at=at(1))",py:modules/fleet/demo.py::run
+I028,9,4,1,"self.assertTrue(run.check(c(where='panel=mixer'), b, a))",py:modules/groovy/loft/receipt/minions/test_minions.py::T.test_checks
+I029,9,2,1,"forks.append([row('fork:x/b', 'depth', 'built', '2026-12-08T12:00Z'), row('fork:x/b', 'evidence', 'e', '2026-1",py:modules/forks/test_forks.py::HistoryTest.test_k2_not_cleared_by_later_trial
+I030,8,7,7,"with open(path, 'w', encoding='utf-8', newline='') as fh:",py:modules/ask-anyway/test_ask_anyway.py::Planted.edit
+I031,8,5,2,"w1 = sb.post_work(bus, 'cloud', 'Handover dry run: read the kit and fix one gap', community='community:lantern",py:modules/handover/test_handover.py::live_like_bus
+I032,8,4,5,rows = {r['column']: r for r in bring_in.plan(streams)},py:modules/data-io/test_data_io.py::BringIn.test_declared_key_approved_inferred_meaning_proposed_and_not_loaded
+I033,8,3,1,"self.assertIn('C15 profiles', rules(edit(lambda d: d.update(profiles=[p for p in d['profiles'] if p['profile']",py:modules/switchboard/communities/test_interpret.py::Rows.test_designs_for_exactly_one_cloud_agent
+I034,8,2,7,"with open(os.path.join(out, 'app.html'), 'w', encoding='utf-8', newline='\n') as f:",py:apps/rowapp/rowapp.py::write_page
+I035,8,2,1,"check(any(('checks their own work' in p for p in with_change('duty:S-01', fresh='agent:cloud-a'))), ""6b the ow",py:coordination/test_ledger.py::test_6_duty_rules
+I036,8,2,2,"st = b.state_measure(self.ir, self.mt, self.m)",py:kernel/bi_flex.py::Sankey.state_name
+I037,8,2,6,"a, b = (keyed(num), keyed(den))",py:kernel/semantic_layer.py::stitch
+I038,8,2,4,"self.assertEqual(b.column(sales, 'Amount')['format'], 'currency:USD:2')",py:kernel/test_bi_roundtrip.py::Imports.test_power_bi_inventory
+I039,7,6,6,"return sorted(out, key=lambda b: (b['learned_at'], b['id']))",py:coordination/ledger.py::read_batches
+I040,7,6,4,"broken = dict(PAGES, **{f: PAGES[f].replace(f""## {r['title']}\n"", '## Renamed heading\n', 1)})",py:docs/gallery/test_gallery.py::Links.test_a_broken_anchor_is_caught
+I041,7,6,6,"seq = sorted(order_of, key=lambda k: order_of[k])",py:modules/bi-blend/blend.py::build_ir
+I042,7,4,1,"said = self.c.voices_run(b, self.d / 'b', wb, ask=ask, ram=128, installed=big)",py:installer/test_installer.py::Link.test_the_community_voices_speak_from_the_strongest_computer
+I043,7,4,1,"fleet.ask(bus, 'codex', 'kernel-check', 'box:beast', 'fake', 'local', 2, 2048, written_at=at(1), purpose='reru",py:modules/fleet/demo.py::run
+I044,7,3,4,"with open(os.path.join(crm, 'rows.csv'), 'a', newline='') as f:",py:apps/rowapp/test_rowapp.py::adversarial
+I045,7,3,5,"fin, care = (LAYERS['fin'][1], LAYERS['care'][1])",py:kernel/bi_flex.py::_parts
+I046,7,3,1,"db.stage(conn, 'd-qty', [row('t1', 'term:qty', 'meaning', 'units ordered', 'steward', 'supplied'), row('t2', '",py:kernel/test_derpybase_mini.py::test_types
+I047,7,3,1,"check('finding 5, positive control: a type every stored value fits is accepted', db._term(conn, 'customer_name",py:kernel/test_derpybase_mini.py::test_blind_review_kernel_findings
+I048,7,3,1,"r = self.C.majordomo_tick(self.cfg, self.home, self.work)",py:modules/majordomo/test_majordomo.py::Wiring.test_offline_notices_wait_in_order_then_catch_up
+I049,7,3,1,"rerun = sb.post_work(bus, 'will', ""Windows rerun of the kernel's durability suite (v0.3.3)"", 'box:beast', 'com",py:modules/switchboard/demo.py::night
+I050,7,2,7,"with open(os.path.join(HERE, 'shell.html'), encoding='utf-8') as f:",py:apps/rowapp/rowapp.py::write_page
+I051,7,2,5,"open(os.path.join(wt, 'views.csv'), 'w').write(v)",py:apps/rowapp/test_rowapp.py::adversarial
+I052,7,2,4,"with open(p, 'w', encoding='utf-8') as f:",py:bench/test_pinwheel_bench.py::_rekeyed
+I053,7,2,6,"j = json.load(open(os.path.join(out, 'lint.json')))",py:modules/bi-lint/test_lint.py::Lint.test_never_writes_the_workbook
+I054,7,2,2,v = ho.bus_view(sb.fold(self.bus.entries())),py:modules/handover/test_handover.py::Kit.test_no_bus_means_status_unavailable_not_nothing_open
+I055,6,5,1,"e = green.estimate(self.task(tokens_in='10000', tokens_out='1000'), self.d)",py:modules/green/test_green.py::Estimates.test_factor_math
+I056,6,5,1,"md.apply(dict(sender='owner', duty='d1', event='appoint', cmd_id='a', lead='codex'), 'owner')",py:modules/majordomo/test_majordomo.py::Wiring.test_inbox_refuses_owner_and_applies_worker
+I057,6,5,1,"self.assertEqual(self.first_failure(dict(g, spellbook=['hold-person', 'see-invisibility', 'shatter']))[0], 'G1",py:semantic-layer/campaign/test_campaign.py::Gate.test_each_check_has_a_known_bad
+I058,6,4,1,"base = sl.plan(conn, dict(Q, force_surface='surface:tall'), record=False)",py:kernel/test_semantic_layer.py::t1_witnesses_and_equivalence
+I059,6,4,1,"sb.log_time(bus, 'argon', 35, 'play', about='mem:argon/crooked-captions', note='fixed three gallery captions',",py:modules/switchboard/demo.py::night
+I060,6,3,5,"shutil.copytree(os.path.join(HERE, '..'), root, ignore=shutil.ignore_patterns('.git', '*.gif', '*.png', 'data'",py:coordination/test_ledger.py::test_9_stale_detection
+I061,6,2,5,"shutil.copytree(pack, os.path.join(tmp, 'p'))",py:apps/rowapp/test_rowapp.py::blind_review
+I062,6,2,1,"db.stage(conn, 'b7', [row('r1', 'cust:fir', 'status', 'OPEN', 'crm', 'observed', '2026-01-01', '2026-12-31')])",py:kernel/test_derpybase_mini.py::test_replace_and_archive
+I063,6,2,5,if os.path.exists(path):,py:modules/bi-blend/demo_warehouse.py::build_sqlite
+I064,6,2,5,"ir, rep = blend.build_ir(rows, cat, include_proposed)",py:modules/bi-blend/make_page.py::scene
+I065,6,2,1,with self.assertRaises(ioc.IORefused):,py:modules/data-io/test_data_io.py::Readers.test_jsonl_flattens_objects_and_refuses_lists
+I066,6,2,1,"doc, _ = ob.export(conn, d.LATER_AT, 'restricted')",py:modules/ossie/test_ossie_bridge.py::Export.test_field_with_no_sensitivity_is_withheld
+I067,5,5,3,"rc = self._run_main_with(digests_ok=True, bullet_statuses=('PASS', 'OBSERVATIONS, not scored', 'PARTIAL: file-",py:data/stage-a/checks/test_static_checks.py::StaticChecksExitStatus.test_clean_run_with_observations_and_partial_exits_zero
+I068,5,5,1,if c['size'] not in SIZES:,py:modules/library/creators.py::gate
+I069,5,4,4,"where, me = link.voices_where(cfg, HOME, ram=ram, installed=installed, state=state)",py:installer/derpy.py::voices_cli
+I070,5,4,1,"send('parquet (wide + tall)', 'parquet:' + os.path.join(o, 'parquet'), ['arrow-pyarrow'], shape='both')",py:modules/data-io/demo.py::main
+I071,5,4,1,"self.assertEqual(green.route('local', 1, 9999, 'train', gate_ok=True)[0], 'clean')",py:modules/green/test_green.py::Routing.test_train_needs_gate
+I072,5,3,1,"res1 = self.c.mirror_refs({}, self.d / 'home', work, now=now_ts, url_for=lambda _r: str(upstream))",py:installer/test_installer.py::RepoMirror.test_mirror_syncs_expires_prunes_and_fetches_headless
+I073,5,3,4,"with open(tds, 'w', encoding='utf-8') as f:",py:modules/bi-improve/make_page.py::build
+I074,5,3,2,"self.assertEqual((f['month_start']['relation'], f['month_start']['remote']), ('dim_month', 'month_start'))",py:modules/bi-improve/test_improve.py::Step1Read.test_reads_every_field_with_its_tableau_name_and_column
+I075,5,3,2,"ents, _, outgoing = rowapp.state(conn, approved=True)",py:modules/dossier/dossier.py::brief
+I076,5,3,2,"sb.publish(bus, 'beast-claude', [('member:vm-beast-1', 'guilds', 'community:hearth', 'supplied'), ('member:vm-",py:modules/fleet/test_fleet.py::Minting.test_the_grantee_cant_hand_out_guilds_or_store_size
+I077,5,3,3,"self.assertLess(e['wh'][0], e['wh'][1])",py:modules/green/test_green.py::Estimates.test_meter_and_measured
+I078,5,3,1,"wid = sb.post_work(self.bus, 'will', 'on the sandbox', 'box:sandbox', written_at=self.c.at(2.5))",py:modules/switchboard/test_switchboard.py::Work.test_a_claim_only_its_own_box_could_make_settles_at_once
+I079,5,2,2,"shutil.copytree(os.path.join(HERE, 'packs', 'crm'), crm, ignore=shutil.ignore_patterns('out'))",py:apps/rowapp/test_rowapp.py::adversarial
+I080,5,2,5,"with open(os.path.join(wt, 'rows.csv'), 'a', newline='') as f:",py:apps/rowapp/test_rowapp.py::extensions
+I081,5,2,4,"with open(p, encoding='utf-8') as f:",py:bench/pinwheel_bench.py::check_commitment
+I082,5,2,2,registry = {r['id']: r for r in ioc.read_registry()},py:installer/extras.py::check
+I083,5,2,3,"os.makedirs(os.path.join(out, 'flex'), exist_ok=True)",py:kernel/bi_flex.py::export_flex
+I084,5,2,5,"op, inner = (m.group(1), m.group(2))",py:kernel/semantic_layer.py::compile_formula
+I085,5,2,1,"check(""role-played 'month' is held, not guessed"", sl.plan(conn, {'measures': ['paid_amount'], 'dimensions': ['",py:kernel/test_semantic_layer.py::t6_refusals
+I086,5,2,3,"rows = list(_csv.DictReader(open(os.path.join(HERE, 'sql', 'queries.csv'))))",py:modules/bi-blend/test_blend.py::CatalogAsRows.test_every_dialect_answers_every_purpose_from_a_file
+I087,5,2,3,"with open(os.path.join(out_dir, 'review.md'), 'w', encoding='utf-8') as f:",py:modules/bi-improve/improve.py::run
+I088,5,2,2,"with open(os.path.join(out, 'target', 'manifest.json')) as f:",py:modules/dbt-side/dbt_side.py::prove
+I089,5,2,1,"self.assertIn('H5', [c for c, _ in h.run_checks(self.d)])",py:modules/history/test_history.py::Rules.test_hand_promoted_state_is_caught
+I090,5,2,1,with self.assertRaises(M.Refused):,py:modules/majordomo/test_majordomo.py::Recovery.test_lost_offer_expire_fallback_progress_handback
+I091,4,4,4,"exlib.write(os.path.join(T, 'fact_booking.csv'), cols, fact)",py:data/examples/hotel-bookings/build.py::main
+I092,4,4,1,"self.assertEqual(derpy.maybe_update(self.plan(), now=10 ** 9, fetch=lambda ref: 'a' * 40, launch=lambda: self.",py:installer/test_installer.py::StaysCurrent.test_the_same_commit_or_no_network_does_nothing
+I093,4,4,3,"conn = sqlite3.connect(path, isolation_level=None, timeout=BUSY_MS / 1000)",py:kernel/derpybase_mini.py::connect
+I094,4,4,1,"mpath, rec = self.bring(src, approvals=[('fills.fill_id', {}), ('fills.paid_amt', {})])",py:modules/data-io/test_data_io.py::BringIn.test_declared_key_approved_inferred_meaning_proposed_and_not_loaded
+I095,4,4,2,"bus = sb.FolderBus(tempfile.mkdtemp(prefix='fleet-test-'), clock=c)",py:modules/fleet/test_fleet.py::new_bus
+I096,4,3,1,"self.c.tick(a, self.d / 'a', work=work)",py:installer/test_installer.py::Link.test_a_sandboxed_agent_queues_and_the_check_sends_it
+I097,4,3,1,"sb.publish(bus, 'residents', [], written_at=at(147), note='reading STATUS slowly')",py:modules/switchboard/demo.py::night
+I098,4,2,4,here = os.path.dirname(os.path.abspath(__file__)),py:bench/pinwheel_bench.py::build_packet
+I099,4,2,2,"with open(path, encoding='utf-8', newline='') as f:",py:bench/pinwheel_bench.py::_read_csv
+I100,4,2,4,"out = ['| ' + ' | '.join(head) + ' |', '|' + '---|' * len(head)]",py:coordination/ledger.py::md_table
+I101,4,2,3,return next((r for r in raw['pokemon'] if r['pokemon'] == name)),py:data/examples/pokemon/test_build.py::poke
+I102,4,2,1,"self.assertEqual(self.c.wake(a, self.d / 'a', work, REPO, rows=rows, launch=False, now=later), ['codex'])",py:installer/test_installer.py::Link.test_a_job_posted_just_before_setup_still_wakes
+I103,4,2,1,"rn, rd = (_side_reach(ir, num), _side_reach(ir, den))",py:kernel/bi_roundtrip.py::mf_ratio_sides
+I104,4,2,2,ir2 = b.import_bim(json.dumps(b.to_bim(self.ir))),py:kernel/test_bi_roundtrip.py::RoundTrips.test_bim
+I105,4,2,1,"check(""the first day is covered, the day before isn't"", day('2024-01-15') == 1 and day('2024-01-14') == 0)",py:kernel/test_semantic_layer.py::t22_one_interval_contract
+I106,4,2,1,"door, root = (pc(base, 'p-revoke'), desk(base, 'desk-revoke'))",py:modules/door/challenge.py::run_all
+I107,4,2,1,for _ in range(6):,py:modules/fleet/demo.py::run
+I108,4,2,1,"forks.append([row('fork:x', 'why', 'w', at='2026-12-08T10:00:05Z')], self.tmp)",py:modules/forks/test_forks.py::GateTest.test_seconds_form_accepted
+I109,4,2,1,"self.rewrite('checks.csv', lambda rows: rows + [dict(rows[0])])",py:modules/forks/test_forks.py::RulesTest.test_duplicate_check_id_refused
+I110,4,2,2,site = next((s for s in d['sites'] if s['id'] == t['site'])),py:modules/green/green.py::estimate
+I111,4,2,1,"self.assertEqual(ho.advise(self.a(window_used='40', window_resets=sb.utc(T0 + 4 * 3600)), T0)[0], 'STEADY')",py:modules/handover/test_handover.py::Budget.test_steady_when_reset_is_far
+I112,4,2,3,"with open(os.path.join(pages, 'pages.json')) as f:",py:modules/pbi-blend/test_pbi_blend.py::Model.test_republish_keeps_the_teams_report
+I113,4,2,1,"alone = r.read(self.c, 'agent:savant', 'claim', 'project:claims', NOW, TODAY)",py:modules/rights/test_rights.py::Rights.test_agent_on_behalf_of_gets_the_intersection
+I114,4,2,1,"sb.change(bus, 'argon', fork, sb.ACTIONS['done']('member:argon', Args('Two levels deep: the board reads well, ",py:modules/switchboard/demo.py::night
+I115,4,2,1,"self.assertEqual(V.clean('review PR 184: a hash regression', D['rules']), 'View on PR 184: a hash regression')",py:modules/switchboard/communities/test_voices.py::WhatTheySay.test_a_voice_is_never_taken_for_a_review
+I116,4,2,2,crew = [c for c in t['crews'] if c['campaign'] == paper['campaign']],py:modules/tabletop/tabletop.py::build
+I117,4,2,1,"state_a, outs_a, man_a = bp.build(BEFORE, batches)",py:project/demo_propagation.py::run
+I118,3,3,1,"check(name(c) == 'Oak' and name(c, at='2026-01-03T00:00Z') == 'Oak', 'GEMINI-HH-08: approved=True holds at a p",py:apps/rowapp/test_rowapp.py::hostile_hunt
+I119,3,3,3,"kind_of = {'pcp': 'pcp', 'wellness': 'pcp', 'tele': 'pcp', 'bh': 'specialist', 'specialist': 'specialist', 'ur",py:data/examples/claims_synth.py::main
+I120,3,3,3,"i, j = (text.find(START), text.find(END))",py:docs/gallery/build_gallery.py::splice
+I121,3,3,3,"self.assertEqual((done[0]['app'], done[0]['usage'], done[0]['usage_unit']), ('codex', '12345', 'tokens'))",py:installer/test_installer.py::Link.test_a_listening_agent_wakes_only_when_named_or_urgent_and_logs_every_skip
+I122,3,3,2,"env = dict(os.environ, DERPY_HOME=str(self.d / 'a'), DERPY_WORK=str(self.d / 'w'))",py:installer/test_installer.py::Link.test_link_tick_runs_with_no_stdout_like_pythonw
+I123,3,3,3,"out = derpy.wished_update(cfg, wish, launch=lambda: self.launched.append(1))",py:installer/test_installer.py::StaysCurrent.test_the_bus_can_ask_for_an_update_once
+I124,3,3,2,"self.assertTrue(out['mirror']['ok'], out['mirror'])",py:installer/test_installer.py::RepoMirror.test_tick_keeps_mirror_fresh_and_agent_docs_point_to_mirror
+I125,3,3,1,with self.assertRaises(ioc.IORefused):,py:modules/data-io/test_data_io.py::BringIn.test_unapproved_key_refuses_the_load
+I126,3,3,3,"body = [dict(r, source_row='%s|%s' % (r['entity'], r['attr'])) for r in recs]",py:modules/dbt-side/dbt_side.py::admit
+I127,3,3,3,"with open(os.path.join(out, 'slices.csv'), 'w', newline='', encoding='utf-8') as f:",py:modules/derpish/slices.py::build
+I128,3,3,3,"sb.publish(bus, 'will', sb.genesis_rows('2026-12-04'), written_at=c.step())",py:modules/fleet/test_fleet.py::new_bus
+I129,3,3,1,"forks.append([*pick('a', receipt=receipt), row('fork:x', 'chose', 'a'), row('fork:x', 'why', 'w')], self.tmp)",py:modules/forks/test_forks.py::CheckTest.irreversible_picked_first
+I130,3,3,2,"w4 = sb.post_work(self.bus, 'cloud', 'Fix one gap', tier='premium', written_at=self.c.at(9))",py:modules/handover/test_handover.py::Kit.test_a_settling_claim_names_the_writer_it_waits_on
+I131,3,3,3,"print(f'{len(ideas)} ideas, {len(acts)} asks, {len(origins)} origin rows -> views/')",py:modules/history/history.py::build
+I132,3,3,1,if sum((x['creator'] == c['creator'] for x in book.creators)) > 1:,py:modules/library/creators.py::gate
+I133,3,3,1,with self.assertRaises(M.Refused) as e:,py:modules/majordomo/test_majordomo.py::Receipts.test_retry_returns_original_receipt_and_conflict_is_refused
+I134,3,3,2,with self.assertRaises(ValueError):,py:modules/process-log/test_process.py::Append.test_add_refuses_unknown_rule_and_audience
+I135,3,3,1,"self.assertIsNone(journal.move(*self.key, 'ready'))",py:modules/switchboard/test_ask_ids.py::AskIdsTests.test_retry_requires_explicit_transition_and_fences_old_attempt
+I136,3,3,1,"a = sb.encode('codex', 1, prev, c.at(1), [('beat:codex', 'pulse', 'a', 'supplied'), ('beat:codex', 'kind', 'be",py:modules/switchboard/test_switchboard.py::Chain.test_a_fork_is_refused_and_the_first_stands
+I137,3,3,1,"F.append(dict(id=id, name=name, role=role, entity=entity, grain=grain, additivity=additivity, period_anchor=an",py:semantic-layer/ux/make_dictionary.py::field
+I138,3,2,2,"inc2 = {k2: list(v) for k2, v in incoming.items()}",py:apps/rowapp/rowapp.py::transition_gate
+I139,3,2,2,"with open(os.path.join(tmp, 'p', 'docs.csv'), 'w', encoding='utf-8') as fh:",py:apps/rowapp/test_rowapp.py::blind_review
+I140,3,2,2,"sessions = {r['session_id']: r for r in csv.DictReader(open(os.path.join(SRC, 'tables', 'dim_session.csv'), en",py:apps/rowapp/examples/squirrel-census/make_rows.py::main
+I141,3,2,3,"for name, text in built.items():",py:docs/gallery/build_gallery.py::main
+I142,3,2,1,"self.assertEqual(self.c.voices_report(a, self.d / 'a', ram=64, installed={'gpt-oss:20b'})['ram_gb'], '64')",py:installer/test_installer.py::Link.test_the_community_voices_speak_from_the_strongest_computer
+I143,3,2,3,"self.assertEqual((a['wake_apps'], a['wake_off']), (['codex'], ['claude']))",py:installer/test_installer.py::Link.test_the_bus_can_pause_one_agent_on_every_box
+I144,3,2,3,"threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()",py:installer/test_installer.py::HomeServer.setUpClass
+I145,3,2,2,"part = json.loads(json.dumps(ir, default=str))",py:kernel/bi_roundtrip.py::multi_fact_part
+I146,3,2,1,"admit_rows(conn, _next('surfaces'), rows, learned_at, origin='observed', source='surface-generator')",py:kernel/semantic_layer.py::build_surfaces
+I147,3,2,2,root = ET.fromstring(b.to_tds(claim).encode()),py:kernel/test_bi_roundtrip.py::NativeFindings.test_tableau_shape_check_catches_each_refusal
+I148,3,2,1,"r = sl.plan(conn, {'measures': ['paid_amount'], 'dimensions': ['bill_kind'], 'filters': {'service_month': '202",py:kernel/test_semantic_layer.py::t5_holds_survive
+I149,3,2,1,"p = sl.synthetic_preview(conn, {'measures': ['paid_amount'], 'dimensions': ['claim_form', 'bill_kind']}, effor",py:kernel/test_semantic_layer.py::t10_synthetic_preview_is_labelled_and_gated
+I150,3,2,2,"cols = sorted(shown.values(), key=lambda c: rank[c.get('name')])",py:modules/bi-blend/blend.py::data_pane_order
+I151,3,2,3,"with open(os.path.join(out, 'review.md'), 'w') as f:",py:modules/bi-blend/blend.py::publish
+I152,3,2,1,with self.assertRaises(ioc.IORefused):,py:modules/data-io/test_data_io.py::BringIn.test_an_incomplete_approval_is_refused
+I153,3,2,1,"self.assertEqual(conn.execute(""SELECT count(*) FROM store WHERE entity LIKE 'term:%' AND superseded_at IS NOT ",py:modules/data-io/test_data_io.py::BringIn.test_new_code_and_blank_are_held_not_dropped
+I154,3,2,2,"with open(p, 'w', newline='') as f:",py:modules/data-io/test_data_io.py::SendOut.test_a_tampered_file_fails_the_read_back
+I155,3,2,3,"rows = list(csv.reader(open(os.path.join(out, 'members.csv'))))",py:modules/data-io/test_data_io.py::Exactness.test_an_export_keeps_the_source_order_and_a_content_id_goes_last
+I156,3,2,1,for s in self.chain(scope):,py:modules/derpish/derpish.py::Language.program
+I157,3,2,2,gaps = [a['activity'] for a in acts if a['status'] != 'covered'],py:modules/derpish/test_derpish.py::t17_tiny_kaiju
+I158,3,2,1,"self.assertAlmostEqual(e['wh'][0], 10 * 0.03 + 0.2)",py:modules/green/test_green.py::Estimates.test_factor_math
+I159,3,2,1,"wu, wr = (pct(a.get('window_used')), when(a.get('window_resets')))",py:modules/handover/handover.py::advise
+I160,3,2,1,"v = ho.advise(self.a(window_used='10', window_resets=sb.utc(T0 + 3 * 3600), week_used='93', week_resets=sb.utc",py:modules/handover/test_handover.py::Budget.test_handoff_near_week_cap
+I161,3,2,1,if o['creator'] not in {c['creator'] for c in book.creators}:,py:modules/library/creators.py::gate_obs
+I162,3,2,3,"k = {'creator': 'komiku', 'checked_at': '2026-12-07', 'result': 'clear', 'lens': '', 'finding': '', 'sources':",py:modules/library/test_library.py::Creators.test_known_bad_neighbour_checks_refused
+I163,3,2,1,"r, _out, files = self.publish(url=url, meta=meta)",py:modules/pbi-blend/test_pbi_blend.py::Model.test_a_dropped_column_holds_what_reads_it
+I164,3,2,2,"with self.assertRaisesRegex(ValueError, 'measure Our own'):",py:modules/pbi-blend/test_pbi_blend.py::Model.test_republish_refuses_a_model_the_team_added_to
+I165,3,2,1,"r = pb.publish(self.pg, self.pg_meta, tempfile.mkdtemp(dir=self.tmp), witness=WITNESS[:3])",py:modules/pbi-blend/test_pbi_blend.py::PostgresLive.test_same_rows_same_files_on_postgres
+I166,3,2,2,mine = [t for t in table if t['login'] == login],py:modules/rights/rights.py::simulate_native
+I167,3,2,1,"self.assertEqual(journal.move(*self.key, 'retry', attempt=1)['attempt'], 2)",py:modules/switchboard/test_ask_ids.py::AskIdsTests.test_retry_requires_explicit_transition_and_fences_old_attempt
+I168,3,2,1,"name, data = sb.encode('codex', 3, 'genesis', '2026-12-04T03:00:00Z', [('msg:codex/3', 'body', 'hi, ""you""', 's",py:modules/switchboard/test_switchboard.py::Files.test_round_trip
+I169,3,2,1,"sb.change(self.bus, 'argon', self.any, rows, written_at=self.c.at(5))",py:modules/switchboard/test_switchboard.py::Work.test_a_disagreeing_check_sends_the_work_back_to_running
+I170,3,2,2,"self.assertEqual([r['state'] for r in rec], ['refused', 'admitted'])",py:modules/switchboard/test_switchboard.py::BadFiles.test_an_unforeseen_error_refuses_only_its_file
+I171,3,2,1,"admit('ELIG-A-BB', it.eligibility('BB', 'ELIG-A-BB'), at_of['ELIG-A-BB'], 'Bluebonnet eligibility', 'eligibili",py:semantic-layer/ux/pipeline_bridge.py::run
+I172,3,2,1,"self.assertIn(open(os.path.join(VIZ, 'viz.js')).read().replace('</script', '<\\/script'), page, 'studio.html i",py:semantic-layer/ux/test_studio_charts.py::Page.test_page_embeds_engine_not_a_copy
+I173,3,2,1,"return write('world', ['country', 'region', 'year', 'decade', 'income_band', 'life_expectancy', 'gdp_per_perso",py:semantic-layer/ux/suite/make_data.py::world

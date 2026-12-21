@@ -1,0 +1,6 @@
+rule,value,meaning
+lookback_months,12,"A diagnosis code counts for this many months before the as-of date."
+known_no_after_months,6,"'No' is only known once the member has been enrolled this long before the as-of date; before that a flag with no code is not recorded."
+approve_after_claims,2,"Two or more claims with a code for the flag approve a yes (policy, like the CMS chronic-conditions two-claim rule); one claim proposes it."
+unmapped_code,held,"A code that looks like the flag's family but has no flag_codes row valid on that date holds the flag (reason U1)."
+approve_no_after_months,12,"A 'no' is approved once the member has been enrolled for the whole lookback; between known_no_after_months and this it is proposed."

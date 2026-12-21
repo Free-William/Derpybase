@@ -1,0 +1,3 @@
+look,gain,duration_gain,curves,about
+desk,1,1,,"Calm drafting desk: every amount and curve as written in patterns.csv."
+arcade,1.5,1.15,m3_standard_decel>ease_out_back m3_emphasized_decel>ease_out_back rebound_desk>rebound_arcade m3_spring>rebound_arcade,"Neon arcade: half again as far from rest, springier curves that overshoot, a touch longer. The checker applies the gain before testing the guards, so Arcade is held to the same limits."

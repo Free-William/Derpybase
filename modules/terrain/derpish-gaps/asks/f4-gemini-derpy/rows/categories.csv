@@ -1,0 +1,15 @@
+cat,category,example,predict,carriers,predicted_loss,why
+G01,count-filter,Count open work orders from last week,K,filter|count,low,Basic filtering and counting on structured rows
+G02,sum-group,Total hours by shift and building,K,group|sum,low,Standard grouped aggregation
+G03,rank-threshold,Flag bins above 80% capacity and list top 5,K,threshold|sort|top,low,Numeric comparison and ordering
+G04,match-reconcile,Match gate tickets against yard manifest by container ID,K,join|mismatch,low,Cross-table reconciliation on keys
+G05,schedule-window,Find permits expiring within 14 days,K,date|window,low,Date arithmetic and window checks
+G06,unit-rounding,Round weight up to nearest 5 kg or show meters to 2 decimals,L,unit|round-step|round-dec,medium,Unit conversions and step/decimal rounding rules can slip or drop direction
+G07,reason-purpose,Hold the invoice for the fire marshal audit,L,reason|for-x|because,high,Short 'for X' purposes and causal 'because' clauses often vanish in pure data steps
+G08,doer-actor,Have the night porter log the linen cart count,L,doer|assignee,high,Who performs a specific step is frequently dropped when rewriting into rules
+G09,authority-permission,Only a sworn deputy clerk may void a recorded deed,L,can-do|role-gate,high,Role-based capabilities and prohibitions are easy to omit or flatten
+G10,source-provenance,Take the tide height from the harbor master's morning PDF,L,source|provenance,high,"Where a fact came from (clipboard, radio log, PDF, photo) is often lost"
+G11,hands-on-physical,"Wipe the rubber seal, unplug the kettle, and test the cord",L,physical|hands-on,high,Real-world physical steps cannot be reduced to table queries alone
+G12,vague-qualifier,Skip plots that look mostly cleared or soil that is still soggy,L,vague|judgment,high,"Fuzzy everyday words ('roughly', 'soggy', 'busy', 'worn') resist crisp predicates"
+G13,exception-fallback,"If the card reader jams, stamp a paper stub and log it later",L,fallback|exception,medium,Operational contingencies and manual fallbacks are easily dropped
+G14,notify-handoff,Text the rainout captain and tape a notice to the dugout gate,L,handoff|message,medium,Human notifications and physical sign-posting carry channel and recipient

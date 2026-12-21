@@ -1,0 +1,121 @@
+model,node,reply
+control-haiku,f4cd010,Check the lobby sign-out book and show me which wheelchairs are still out.
+control-haiku,f4cd011,Have the evening porter fetch those wheelchairs for tomorrow's clinic.
+control-haiku,f4cd012,"Leave one wheelchair by each lift, and only the duty manager can change that."
+control-haiku,f4cd020,Total up the clean linen each hospital wing received on Monday.
+control-haiku,f4cd021,"Use the laundry's scale slips, and give the weights in kilos to one decimal place."
+control-haiku,f4cd022,"If a slip is wet and hard to read, have the laundry lead weigh that bag again for payroll."
+control-haiku,f4cd030,Find the hospital visitor badges that came back late last week.
+control-haiku,f4cd031,"For the security review, show how late each badge was, in minutes."
+control-haiku,f4cd032,"Let volunteers see the badge return times, but only security may see the visitors' names."
+control-haiku,f4cd040,List the trailers that have been sitting at the dock since before dawn.
+control-haiku,f4cd041,"Use the gate camera clock for all times, not the dispatch clock, which runs fast."
+control-haiku,f4cd042,"Have the yard driver move the oldest trailer to bay six, unless it is still hooked up."
+control-haiku,f4cd050,Add up today's damaged cartons by vessel for the insurer.
+control-haiku,f4cd051,"Count a crushed corner as damage, even if nothing spilled."
+control-haiku,f4cd052,"Let the tally clerk flag a carton, but don't add a flagged carton to the total until the foreman's initials are on it."
+control-haiku,f4cd060,Estimate the loose freight on pier four in pounds.
+control-haiku,f4cd061,Round each load up to the next 50 pounds for the hoist.
+control-haiku,f4cd062,"If the tag is gone, have the crane operator weigh that load instead of guessing."
+control-haiku,f4cd070,Count how many seats are left in the stalls for Saturday's matinee.
+control-haiku,f4cd071,Keep the back row off sale for the school party.
+control-haiku,f4cd072,"At 2:10 p.m., let the box office lead release any of those seats the school has not paid for."
+control-haiku,f4cd080,Compare walk-up takings with online sales for each night of the run.
+control-haiku,f4cd081,"Use the till roll for walk-up takings, and strip out booking fees on both sides."
+control-haiku,f4cd082,"Show the gap as a percentage of online sales, to two decimal places, and leave it blank on nights with zero online sales."
+control-haiku,f4cd090,Pull up the tickets that were reprinted two or more times this weekend.
+control-haiku,f4cd091,Ask the usher to tear up the old copies at the door.
+control-haiku,f4cd092,"Only a supervisor may waive that for souvenir tickets, and the reason should be recorded in the shift log."
+control-haiku,f4cd100,Check the stewards' notes for garden plots that look a bit neglected.
+control-haiku,f4cd101,Give new growers a fortnight before putting them on that list.
+control-haiku,f4cd102,"For the work day, have the coordinator tie a yellow ribbon on each listed gate."
+control-haiku,f4cd110,Find how much rain the allotments got each week in June.
+control-haiku,f4cd111,Read the shed gauge in millimetres and round to the nearest half millimetre.
+control-haiku,f4cd112,"If the gauge overflowed, mark the reading as a minimum so nobody mistakes it for an exact amount."
+control-haiku,f4cd120,Find who took more than their share of compost from the garden this spring.
+control-haiku,f4cd121,"Go by the wheelbarrow tally, which allows two barrows per household."
+control-haiku,f4cd122,Let the shed steward allow an extra barrow for raised beds if there is plenty left.
+control-haiku,f4cd130,List the deeds the county office received by mail but has not indexed yet.
+control-haiku,f4cd131,Sort them by the stamp on the envelope for the backlog meeting.
+control-haiku,f4cd132,"If the stamp is smudged, have intake pencil the arrival date inside the flap."
+control-haiku,f4cd140,"Find what the clerk's office collected in copy fees last quarter, by branch."
+control-haiku,f4cd141,"Take refunds off on the day they were paid, not the day of the sale."
+control-haiku,f4cd142,"Give auditors the figures with cents, but round the public figures for the newsletter to the nearest ten dollars."
+control-haiku,f4cd150,Find the marriage registers in the basement archive that have a gap in the page numbers.
+control-haiku,f4cd151,"Use the handwritten numbers, not the scanner's count of covers."
+control-haiku,f4cd152,"Only the records deputy may put a loose page back, and two clerks must check the book number first."
+control-haiku,f4cd160,Find which under-twelves teams still need a referee for Sunday.
+control-haiku,f4cd161,"Don't put a parent on their own child's game, even as a stand-in."
+control-haiku,f4cd162,"If we are short, let the league chair combine the two early games into a friendly."
+control-haiku,f4cd170,Find how far each junior relay team ran at yesterday's practice.
+control-haiku,f4cd171,"Use the coach's lap sheet, and count the short loop as 180 metres."
+control-haiku,f4cd172,Add up the legs and round the total to tenths of a kilometre for the team posters.
+control-haiku,f4cd180,Find which loaner jerseys are still missing from the youth league kit bags.
+control-haiku,f4cd181,Have each captain shake out the bags before reporting a loss.
+control-haiku,f4cd182,"Let parents see the missing sizes for replacements, but keep player names between the coaches."
+control-haiku,f4cd190,Find what keeps coming back to the repair cafe with the same fault.
+control-haiku,f4cd191,"Match on the serial number from the bench card, not the owner's name."
+control-haiku,f4cd192,"If the number has worn off, have the greeter tie a fresh tag to the handle for next time."
+control-haiku,f4cd200,Find how long people usually wait for a sewing repair on busy Saturdays.
+control-haiku,f4cd201,"Time each wait from taking a ticket until someone sits down with the customer, in minutes."
+control-haiku,f4cd202,"Round waits up to five-minute blocks for the rota, but let volunteers see the raw times too."
+control-haiku,fg01,"Count how many isolation-room turnover tickets waited more than 45 minutes yesterday, using the timestamps from the pager dispatch log. I'll use the count for the monthly infection-control huddle."
+control-haiku,fg02,"For any wing with three or more slow turnovers, have the night porter lead walk the supply closet. Also have the night porter restock mop heads before 6 a.m."
+control-haiku,fg03,Only the EVS supervisor or charge housekeeper may close a biohazard-spill work order. Trainees can flag a room as ready but can't sign it off.
+control-haiku,fg04,"Sum the soiled linen weight by ward for the week, using the scale tickets in the basement chute room, and round up to the nearest 5 kg for vendor billing."
+control-haiku,fg05,"If a ward's cart feels unusually damp or smells sour, wheel it straight to the quarantine bay and clip a red tag onto the cart's handle."
+control-haiku,fg06,"List the meal trays delivered late to the fourth floor today, using the kitchen conveyor scan sheet, and group the totals by shift."
+control-haiku,fg07,"Convert the bulk broth stock from quarts to liters, to two decimal places, and flag anything that looks cloudy for the food-safety inspector."
+control-haiku,fg08,"Average the shuttle loop times between the employee garage and East Entrance during heavy rain, rounded to the nearest half-minute, and send the result to HR so they can adjust shift grace periods."
+control-haiku,fg09,"When the ticket arm jams during shift change, lift the gate manually with the override key, and tell the security desk on channel 2."
+control-haiku,fg10,"Rank the incoming container vessels by overdue berth hours, using the harbor master's morning tide PDF, and keep only ships that already have crane gangs assigned."
+control-haiku,fg11,"Before starting a lift on an older hull, have the hatch clerk inspect the twist-lock pins by hand, and hold the crane if any pin looks bent."
+control-haiku,fg12,Only a certified crane superintendent may authorize a tandem lift over 40 metric tons. Shift planners can draft the sequence but can't clear the hoist.
+control-haiku,fg13,"Find the refrigerated boxes whose plug-in temperature drifted more than 1.5 degrees Celsius from the manifest setpoint, using the handheld wand export from the 4 a.m. round."
+control-haiku,fg14,"When a cold-chain box trips its breaker twice in one night, have the reefer mechanic reset the relay on the catwalk and hang a yellow repair tag on the box for customs."
+control-haiku,fg15,"Match outbound drayage gate tickets against the bonded release list, by bill-of-lading number from the EDI customs feed, and list the trucks missing a release stamp for the shift hold board."
+control-haiku,fg16,"Convert gross chassis weights from pounds to short tons, rounded to two decimal places. If a rig is near the bridge limit, hold it until the yard boss checks the axle spacing."
+control-haiku,fg17,"Count the chassis parked in overflow lot C for more than 72 hours, rounding down to whole days, for demurrage waivers."
+control-haiku,fg18,"If the license-plate camera fogs over, have the gatehouse clerk step outside with a flashlight, write the plate on the paper clipboard, and radio lane 3."
+control-haiku,fg19,"Total the comp and rush tickets issued per performance this week, from the will-call ledger, and give the totals to the producer so walk-up demand can be compared with advance sales."
+control-haiku,fg20,Only the box office manager or season-desk lead may waive the exchange fee. Part-time sellers can hold seats for 24 hours but can't zero out the charge.
+control-haiku,fg21,"On a very busy matinee, have two ushers open the side lobby doors ten minutes early and stack extra playbills on the brass rail."
+control-haiku,fg22,"List the patrons who requested aisle transfer seats or captioning glasses for Friday's show, cross-checking the web form against the phone-message notebook."
+control-haiku,fg23,"Before doors open, have the front-of-house captain wipe every captioning headset lens with a dry cloth and test the battery light. Tuck a spare pair behind row G for late arrivals."
+control-haiku,fg24,"Find the school groups whose 25% deposit is due within 10 days, and round each balance up to the nearest dollar for the mailed invoice."
+control-haiku,fg25,"Reconcile the nightly cash-drawer slips against the card terminal batches, and flag any variance larger than $2.00 for the morning deposit bag."
+control-haiku,fg26,"If the thermal ticket printer runs out of stock mid-line, have the senior clerk hand-number pink voucher stubs and alert the lobby door checker."
+control-haiku,fg27,"Count the unclaimed artist-pass envelopes left after curtain, using the clipboard by the stage door, and keep only names that look unfamiliar, for security."
+control-haiku,fg28,"List the assigned plots with zero volunteer work-day hours logged in the last 30 days, using the waterproof binder in the shed. I'll use the list for the monthly stewardship check."
+control-haiku,fg29,"Skip any plot that looks actively tended, even if the binder is blank. Put a polite spring-renewal reminder card in the member's cubby."
+control-haiku,fg30,Only the plot steward and board chair may reassign an abandoned bed. Section captains can post a two-week notice but can't hand out keys.
+control-haiku,fg31,"Sum the rain-barrel capture in gallons by week, using the chalk marks on the cistern wall, and convert the monthly total to liters, rounded to the nearest 10 liters, for the city grant report."
+control-haiku,fg32,"When bin 2 feels mostly cool in the middle, have two weekend volunteers fork it over into bin 3, and soak any dry pockets with the hose."
+control-haiku,fg33,"Match the borrowed wheelbarrows and broadforks on the checkout board against what is on the hooks Sunday night, and list the missing tools."
+control-haiku,fg34,"Tighten any loose spade bolts with the wrench on the pegboard, and hang a bright tape flag on any handle that feels splintered."
+control-haiku,fg35,Total the seed-packet donations by crop family and round cash jar receipts to the nearest $0.25. Keep heirloom varieties separate for the autumn catalog.
+control-haiku,fg36,"If a jar of bean seeds looks damp or slightly moldy, set it aside in the quarantine crate, and text the seed-swap treasurer before anyone trades it."
+control-haiku,fg37,"Count the marriage licenses issued this month whose 60-day ceremony window closes within the next week, pulling dates from the counter register for courtesy reminders."
+control-haiku,fg38,Only a sworn deputy clerk may witness the oath and affix the raised seal. Seasonal interns can verify photo IDs and print the draft form but can't sign the certificate.
+control-haiku,fg39,"Calculate the recording fees per parcel deed from the page count, rounding partial pages up to whole pages, and show total acreage to three decimal places for the assessor feed."
+control-haiku,fg40,"If a scanned 1920s deed looks too faint to read the lot bounds, have the archivist pull the leather liber book from vault B and photograph the page under natural light."
+control-haiku,fg41,"Match the returned absentee ballot envelopes against the voter roll by precinct, and flag duplicates before the canvass board meets."
+control-haiku,fg42,"When a pollbook tablet loses Wi-Fi on election morning, switch to the printed paper binder in the blue tote, and have two bipartisan judges initial every manual lookup."
+control-haiku,fg43,"Rank the mail-in birth-certificate requests by business days waiting, and separate rush passport requests into the morning desk tray."
+control-haiku,fg44,"At 4:30 p.m., reconcile the money orders and check stubs against the fee ledger, round postage reimbursements to the nearest cent, and lock the pouch in safe 2."
+control-haiku,fg45,"List the Saturday fields that got more than 0.75 inches of rain since midnight, using the park gauge SMS, and send the list so coaches can shift U10 games to turf."
+control-haiku,fg46,"Walk the infield of any borderline diamond in cleats. If the pitcher's mound squelches, cancel the morning slot and tape a rainout sheet to the dugout fence."
+control-haiku,fg47,"Sum the missing jerseys and shin guards by division, from the coach sign-out clipboard, and round bulk reorder counts up to the nearest half-dozen for the screen printer."
+control-haiku,fg48,"Check every catcher's helmet strap by hand, toss cracked masks into the scrap bin, and leave usable spares on the top rack for playoffs."
+control-haiku,fg49,"Find the weekend matches that still lack a center referee within 48 hours of kickoff, using the assignor spreadsheet, and list certified refs who worked fewer than two games."
+control-haiku,fg50,Only the head referee assigner may approve a junior ref for U14 games. Team coaches can suggest substitutes during a no-show but can't finalize the assignment.
+control-haiku,fg51,"Group the snack-stand sales by item, and round net fundraiser profit to the nearest $5 for the parents' newsletter."
+control-haiku,fg52,"When the portable freezer hums loudly or feels lukewarm inside, move the popsicles into the ice chest and call the league treasurer right away."
+control-haiku,fg53,"Count the items checked in today by repair station, using the numbered paper tickets, and separate fixed, needs-part, and unfixable outcomes for the city waste-diversion log."
+control-haiku,fg54,"Estimate the avoided landfill weight in kilograms, to one decimal place, using the hanging luggage scale, and skip any item that feels too heavy to lift safely alone."
+control-haiku,fg55,Only a qualified electrical fixer may open a microwave or mains-powered heater. Apprentice volunteers can tighten knobs and clean vents but can't touch live wiring.
+control-haiku,fg56,"Before plugging a toaster back in, have the electrical fixer unplug the test strip, inspect the cord for frayed fabric, and check continuity with the multimeter, so nobody trips the hall breaker."
+control-haiku,fg57,"List the garments still waiting on zipper pulls or darning yarn for longer than 20 minutes, using the chalk queue board, and have the host check whether the owner is still in the hall."
+control-haiku,fg58,"If a wool sweater looks moth-eaten in several spots, have the mending coach pin a paper note to the sleeve giving the yarn weight in grams, and show the owner a simple visible-mend stitch."
+control-haiku,fg59,"Match the fuses and thermal cutoffs from the parts caddy against the restock tally sheet from the supply locker, and flag any bin with fewer than five pieces left for next month's order."
+control-haiku,fg60,"When the community hall runs low on extension cords during a crowded afternoon, borrow two reels from the caretaker's closet, and tape down every cable across the walkway."

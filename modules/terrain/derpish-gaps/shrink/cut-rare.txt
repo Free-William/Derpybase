@@ -1,0 +1,44 @@
+# words used 3 times or fewer in 1,800 Haiku replies on f3-f5 (new words kept)
+read date
+later of
+earlier of
+quarter of
+year of
+day of month
+without repeats
+keys of
+share out
+first group
+last group
+read cents
+smaller of
+new row
+ending of
+rows of file
+divide each
+each pile
+values of
+try each
+newest of
+larger of
+out of
+oldest of
+count where
+every where
+share where
+count different
+smallest of
+first n of
+last n of
+next after
+up to n tries
+came in time
+do both and wait
+nearest of
+undo
+local time
+every day at
+day each month
+is whole number
+is allowed
+hours between

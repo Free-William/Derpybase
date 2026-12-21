@@ -1,0 +1,231 @@
+model,node,reply
+haiku-all-a,F3C001,"look up('pump diary'; 'last frost date')
+according to(#1; 'pump diary')
+tell('Tova'; #2)
+because(#3; 'she needs it to plan the reed cut')"
+haiku-all-a,F3C002,"hand to('Steff'; 'weigh the wet bundles in kilos')
+missing: finishing before the bundles dry out, since no word sets a deadline by drying"
+haiku-all-a,F3C003,"rounded down to('bed yields'; 0)
+because(#1; 'we do not want to promise too many sheaves')"
+haiku-all-a,F3C004,"ask('you'; 'what level counts as a bit low, and which date did the sluice crew leave?')"
+haiku-all-a,F3C005,missing: find me a bank job for Friday that suits someone who can bind thatch but cannot drive a punt (no word for searching jobs or judging skills)
+haiku-all-a,F3C006,"hand to('Nels'; 'check the east cut for nests')
+missing: keeping the east cut off the map until Nels's check (no word for hiding a map item or waiting on a check)"
+haiku-all-a,F3C007,"more than('stack heights'; 'six feet')
+keep('stacks'; #1)
+missing: marking those stacks in red on the yard plan (no word for marking or colour)"
+haiku-all-a,F3C008,"look up('report log'; 'broken gate at Weir Nine')
+is one of('marsh warden'; #1)
+is one of('a cutter'; #1)
+any of(#2; #3)"
+haiku-all-a,F3C009,"in order of('patches'; 'softness')
+because(#1; 'the cart gets stuck on the softest patch')"
+haiku-all-a,F3C010,"as it was at('Jori chalkboard'; 'dawn')
+look up(#1; 'spare sickles')
+according to(#2; 'Jori chalkboard')
+tell('you'; #3)"
+haiku-all-a,F3C011,"hand to('Bex'; 'tune the pipes by ear')
+because(#1; 'the meter is away for repair')"
+haiku-all-a,F3C012,"look up('brass plate'; 'blower pressure')
+according to(#1; 'brass plate')
+missing: the unit, inches of water, with its decimal kept (no word for units or for keeping a figure unrounded)"
+haiku-all-a,F3C013,missing: playing middle C with the swell box shut and seeing which stops still buzz (no word for playing a note or testing)
+haiku-all-a,F3C014,"is('first pedal'; 'passed the bench test')
+is('second pedal'; 'passed the bench test')
+both(#1; #2)
+hand to('Ilo'; 'invoice the chapel')
+then(#3; #4)"
+haiku-all-a,F3C015,missing: pairing the requester with a beginner for the morning shift (no word for choosing a partner by skill or shift)
+haiku-all-a,F3C016,"not in('cracked keys'; 'practice console')
+count by(#1; 'manual')"
+haiku-all-a,F3C017,"missing: the distance between the pins on Edda's tracing, in millimetres (no word for measuring a distance)"
+haiku-all-a,F3C018,"hand to('Fenn'; 'flag the slow bellows')
+by(#1; 'rehearsal')
+because(#2; 'the choir should not lose time')"
+haiku-all-a,F3C019,"with('old pitch'; 'label'; 'estimate')
+missing: placing the old pitch beside today's reading (no word for side-by-side placement)"
+haiku-all-a,F3C020,"look up('sign-off log'; 'who signed off the loft ladder last winter')
+look up('sign-off log'; 'method of sign-off for the loft ladder last winter')
+is(#2; 'over the phone')
+tell('you'; #1)
+tell('you'; #3)"
+haiku-all-a,F3C021,"not in('flight runs'; 'wind-assisted runs')
+in order of('pairs'; #1)"
+haiku-all-a,F3C022,"look up('van log'; 'spools Zuri owes us')
+according to(#1; 'van log')
+tell('you'; #2)"
+haiku-all-a,F3C023,missing: moving the juniors upwind so their lines do not cross ours (no word for moving people or setting positions)
+haiku-all-a,F3C024,"look up('skills log'; 'who can splice braided line without a jig')
+tell('you'; #1)"
+haiku-all-a,F3C025,"rounded up to a multiple of('gusts in knots'; 5)
+tell('you'; #1)"
+haiku-all-a,F3C026,"look up('flight log'; 'flights near the nesting dunes since Easter')
+is empty(#1)
+not(#2)
+tell('you'; #3)"
+haiku-all-a,F3C027,"is('the scores'; 'tied')
+hand to('Nima'; 'initial each scorecard twice')
+when(#1; #2)"
+haiku-all-a,F3C028,"largest of('hang times')
+missing: keeping the longest hang time even if the kite landed outside the circle (no word for ignoring a landing rule)"
+haiku-all-a,F3C029,"look up('referee audio'; 'protest time')
+according to(#1; 'referee audio')
+missing: excluding the livestream as a source (no word for ruling out a source)"
+haiku-all-a,F3C030,missing: calling off practice when the beach looks too crowded (no word for cancelling or judging a crowd)
+haiku-all-a,F3C031,"look up('hem list'; 'capes needing hems before the matinee')
+tell('you'; #1)"
+haiku-all-a,F3C032,hand to('Oz'; 'copy cuff sizes from the fitting slips')
+haiku-all-a,F3C033,"missing: someone else to fit the zips (no name, and no word for finding a helper)"
+haiku-all-a,F3C034,"plus('inseams'; '2 cm')
+because(#1; 'the wearers are growing')"
+haiku-all-a,F3C035,"group('hat loans'; 'school term')
+count each(#1)
+tell('you'; #2)
+missing: the most borrowed hat within each term (no word for picking the top item of each group)"
+haiku-all-a,F3C036,"not in('printed cast list'; 'understudies')
+because(#1; 'privacy')"
+haiku-all-a,F3C037,"look up('return log'; 'boots Paz returned')
+is(#1; 'both boots')
+tell('you'; #2)"
+haiku-all-a,F3C038,missing: a reminder a little before pickup about the velvet (no word for a time set just before an event)
+haiku-all-a,F3C039,"look up('ribbon stock'; 'metres of ribbon left')
+tell('you'; #1)
+missing: rounding to the nearest quarter metre (rounding words only go up, down, or to places)"
+haiku-all-a,F3C040,missing: matching each mask to its box by the pencilled number inside (no word for matching items or reading a mark)
+haiku-all-a,F3C041,"look up('check log'; 'bunks Oona checked after the avalanche drill')
+do(#1)"
+haiku-all-a,F3C042,unsure as('guess'; 'stove fuel for a long weekend in litres')
+haiku-all-a,F3C043,"missing: hiding the key location, since guests share screenshots (no word for hiding or keeping a place secret)"
+haiku-all-a,F3C044,"according to('snow depth'; 'rope team')
+do(#1)
+missing: logging it even if it sounds high (no word for ignoring a plausibility check)"
+haiku-all-a,F3C045,"look up('lead rules'; 'who may lead a traverse')
+is one of('self-arrest only'; #1)
+tell('you'; #2)"
+haiku-all-a,F3C046,missing: finding a fairly quiet night for the radio test (no word for searching by noise level)
+haiku-all-a,F3C047,hand to('Bo'; 'count crampons in pairs instead of singles')
+haiku-all-a,F3C048,"look up('battery log'; 'backup battery below half charge')
+newest of(#1; 'time')
+tell('you'; #2)"
+haiku-all-a,F3C049,"look up('trail book'; 'arrivals with missing departure times')
+tell('you'; #1)"
+haiku-all-a,F3C050,"look up('stay log'; 'guests staying a second night for weather reasons')
+missing: putting a star by each of them (no word for marking)"
+haiku-all-a,F3C051,"look up('Uma dating notes'; 'shards dated from the kiln stamp alone')
+tell('you'; #1)"
+haiku-all-a,F3C052,group('handles'; 'glaze')
+haiku-all-a,F3C053,missing: enlarging the photo so the potter's marks can be read (no word for enlarging an image)
+haiku-all-a,F3C054,"missing: weighing each lid to the nearest gram before packing (no word for weighing, and rounding only goes to places, up or down)"
+haiku-all-a,F3C055,"look up('shelf codes'; 'urn')
+tell('Kito'; #1)
+because(#2; 'so he can put the urn back')"
+haiku-all-a,F3C056,"look up('bowl catalogue'; 'bowls about as wide as the requester's hand')
+tell('you'; #1)
+missing: a measured hand width to compare against (no word for measuring)"
+haiku-all-a,F3C057,"is('the tag'; 'unreadable')
+missing: leaving the donor field blank if the tag is unreadable (no word for blanking a field)"
+haiku-all-a,F3C058,"as it was at('rim condition'; 'the auction photo')
+is(#1; 'chipped')
+tell('you'; #2)"
+haiku-all-a,F3C059,"in order of('trays'; 'drying urgency, worst first')"
+haiku-all-a,F3C060,"look up('firing log'; 'firing temperature in Celsius')
+tell('you'; #1)"
+haiku-all-a,F3G001,do('two printed copies of Saffron's intake card')
+haiku-all-a,F3G002,ask('Dr Noura'; 'when Juno can move back to the flight pen')
+haiku-all-a,F3G003,"look up('perch scale log'; 'Tavi weight')
+rounded to(#1; 0)"
+haiku-all-a,F3G004,missing: moving the spare hood to a place reachable from a stool (no word for moving or reach)
+haiku-all-a,F3G005,"look up('ring records'; 'Zephyr ring number')
+tell('you'; #1)
+missing: reading it aloud slowly (no word for pace or speaking)"
+haiku-all-a,F3G006,missing: putting the feather envelopes in the blue tray before the courier arrives (no word for placing items in a tray)
+haiku-all-a,F3G007,hand to('Ilyas'; 'take a picture of Bracken's left foot')
+haiku-all-a,F3G008,"is('the carrier'; 'rattling again')
+unsure as('guess'; 'where the rattle comes from')
+when(#1; #2)"
+haiku-all-a,F3G009,"look up('Kite passport'; 'hatch date')
+according to(#1; 'Kite passport')
+because(#2; 'the transfer form needs finishing')"
+haiku-all-a,F3G010,missing: keeping about an arm's length of counter clear beside the incubator for the morning weigh-in (no word for clearing space)
+haiku-all-a,F3G011,"hand to('Fen'; 'chalk the mould number on the cope')
+by(#1; 'lunch')"
+haiku-all-a,F3G012,missing: weighing the offcuts in kilograms (no word for weighing; rounding only goes to places)
+haiku-all-a,F3G013,"look up('Ada Pike folder'; 'peal sheet, tenor name')
+tell('you'; #1)"
+haiku-all-a,F3G014,missing: marking the wax where the inscription starts (no word for marking)
+haiku-all-a,F3G015,do('save a palm-sized piece of the broken core for tomorrow's apprentice class')
+haiku-all-a,F3G016,"do('play the St Osyth's recording twice, so the hum note can be heard')"
+haiku-all-a,F3G017,"do('wrap the bronze sample in felt')
+missing: sending the wrapped sample to Laleh (no way of sending is given, and message needs one)"
+haiku-all-a,F3G018,"is('the lettering'; 'cramped')
+last of('words in the lettering')
+when(#1; #2)
+missing: making a rubbing of that last word to show (no word for a rubbing)"
+haiku-all-a,F3G019,do('put Moss End's clapper on the low shelf so it can be lifted alone')
+haiku-all-a,F3G020,"look up('Oriel sketch'; 'diameter')
+missing: pencilling that diameter onto the job card (no word for writing onto a card)"
+haiku-all-a,F3G021,do('book the end piste for Mina's first foil lesson')
+haiku-all-a,F3G022,missing: measuring the gap between the frames in centimetres (no word for measuring a distance)
+haiku-all-a,F3G023,missing: turning the scoring box a little toward the requester so the lights can be seen past a glove (no word for turning or positioning)
+haiku-all-a,F3G024,ask('Joël'; 'whether the spare mask has a conductive bib')
+haiku-all-a,F3G025,"look up('kit cupboard sheet'; 'pool order')
+tell('you'; #1)"
+haiku-all-a,F3G026,"do('leave the bag unzipped')
+because(#1; 'the foils can be pulled out one-handed')"
+haiku-all-a,F3G027,"look up('armoury'; 'left-handed épées')
+count(#1)
+by(#2; 'the visitors get here')"
+haiku-all-a,F3G028,"is('the red strap'; 'slipping again')
+hand to('Coach Bex'; 'come over to the frame')
+when(#1; #2)"
+haiku-all-a,F3G029,"look up('bout times'; 'my bout time')
+message('Ravi'; #1; 'a voice note')"
+haiku-all-a,F3G030,"look up('practice register'; 'attendance')
+missing: rounding the attendance to the nearest ten (rounding words go only to places, or up or down to steps of a number)"
+haiku-all-a,F3G031,"look up('deck log'; 'bicycle count')
+look up('Edda boarding tally'; 'bicycle count')
+is(#1; #2)"
+haiku-all-a,F3G032,do('put a fresh sick bag at every window seat in the aft lounge')
+haiku-all-a,F3G033,"is('the engine noise'; 'dying down a bit')
+held when(#1; 'the announcement'; 'waiting for the engine noise to ease')"
+haiku-all-a,F3G034,"look up('lost property log'; 'lost scarf colour')
+tell('you'; #1)
+because(#2; 'colour names are hard to tell apart for the requester')"
+haiku-all-a,F3G035,ask('Tomas'; 'how many foot passengers are waiting at Gull Steps')
+haiku-all-a,F3G036,"look up('crossing schedule'; 'crossing time')
+missing: rounding the crossing time to the nearest five minutes (rounding words only go to places, up or down)"
+haiku-all-a,F3G037,"do('clip the café receipt behind the fuel slip')
+because(#1; 'it can be found at cash-up')"
+haiku-all-a,F3G038,"missing: paging the owner of the greyhound before docking (the owner is not named, and no way of paging is given)"
+haiku-all-a,F3G039,"look up('harbourmaster text'; 'new berth number')
+tell('you'; #1)"
+haiku-all-a,F3G040,do('leave a metre or so clear by the gangway for the pram')
+haiku-all-a,F3G041,"look up('Auntie Vee bean envelope'; 'sowing month')
+according to(#1; 'Auntie Vee bean envelope')"
+haiku-all-a,F3G042,do('set aside six empty packets for the school swap')
+haiku-all-a,F3G043,ask('Idris'; 'whether his speckled peas have a local name')
+haiku-all-a,F3G044,your way('you'; 'tray labels in block capitals')
+haiku-all-a,F3G045,"missing: weighing the runner beans to the nearest half ounce (no word for weighing, and rounding does not reach halves of an ounce)"
+haiku-all-a,F3G046,"is('the year field'; 'left blank')
+do('put a question mark in the harvest field')
+when(#1; #2)"
+haiku-all-a,F3G047,do('move the sunflower jar down a shelf so the younger visitors can reach it')
+haiku-all-a,F3G048,"look up('Nell's margin notes'; 'the bit about saving dill')
+tell('you'; #1)"
+haiku-all-a,F3G049,do('put the two lots of Moonbeam corn in separate drawers')
+haiku-all-a,F3G050,"is('the afternoon sun'; 'hitting the seed display')
+missing: a reminder to turn the seed display around, set for when the sun hits it (no word for a reminder tied to sunlight)"
+haiku-all-a,F3G051,do('move the lantern a little left so Kit's signing hand stays lit')
+haiku-all-a,F3G052,ask('Soraya'; 'which sign she uses for the ferryman's name')
+haiku-all-a,F3G053,"look up('signed rehearsal video'; 'blackout cue')
+according to(#1; 'signed rehearsal video')"
+haiku-all-a,F3G054,do('leave two beats between the kiss and the caption change')
+haiku-all-a,F3G055,do('show the entrance cue face-on')
+haiku-all-a,F3G056,"is('Anouk's signing hand'; 'switched')
+do('shift the spotlight with Anouk')
+when(#1; #2)"
+haiku-all-a,F3G057,unsure as('guess'; 'where the balcony rail cuts off the audience's view of the wrists')
+haiku-all-a,F3G058,"missing: sending the understudy the mirrored clip before fight call (no name is given, and no way of sending is given)"
+haiku-all-a,F3G059,"look up('scene timings'; 'scene length')
+rounded to(#1; 0)"
+haiku-all-a,F3G060,"missing: flagging any caption that gives away the joke, before Niko signs it (no word for judging or flagging a caption, and no way to tie it to Niko's signing)"

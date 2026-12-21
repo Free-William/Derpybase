@@ -1,0 +1,211 @@
+model,node,reply
+chatgpt-family via codex exec gpt-6.2-astra,n01,"Count, by hospital, the claims in the new claims files that are readmissions: the same patient had a different earlier claim whose discharge came no more than about 30 days before this claim's admission."
+chatgpt-family via codex exec gpt-6.2-astra,n02,"On the 5th of the month, if no file for this month has arrived by then, show last month's file instead of this month's and mark the dashboard as stale."
+chatgpt-family via codex exec gpt-6.2-astra,n03,"Get the newest published version, going by when it was published, unless the report total differs from the finance total by more than 1% of the finance total."
+chatgpt-family via codex exec gpt-6.2-astra,n04,"For every publish, make a new row recording its id, who approved it and when it was approved."
+chatgpt-family via codex exec gpt-6.2-astra,n05,"Show the hospitals with at least 50 discharges, ordered from the lowest readmission rate to the highest."
+chatgpt-family via codex exec gpt-6.2-astra,n06,"Take last week's visits at each of the three sites, count the distinct families, and divide the donated box count among the sites in proportion to the families each one served."
+chatgpt-family via codex exec gpt-6.2-astra,n07,"Take the open candidate sites, pick the nearest one to each site, use it as the destination if the site is closed for the holiday (otherwise the site itself), and add up each destination's share."
+chatgpt-family via codex exec gpt-6.2-astra,n08,"For each site, make a recipient row with the site's lead and set their number."
+chatgpt-family via codex exec gpt-6.2-astra,n09,Is the list of confirmations within one day empty?
+chatgpt-family via codex exec gpt-6.2-astra,n10,"For each student, take their quiz results and drop the newest quiz and the two lowest... average the remaining scores: compute the total of the three newest quiz scores minus the smaller two... divided by 2, i.e. the average of the best of the last three after dropping the lowest, for each student."
+chatgpt-family via codex exec gpt-6.2-astra,n11,"For each student, average the scores of the quizzes they actually took."
+chatgpt-family via codex exec gpt-6.2-astra,n12,"If half or fewer of the students scored above 70, say ""Half or fewer of the students scored above 70."" and otherwise say nothing."
+chatgpt-family via codex exec gpt-6.2-astra,n13,"The steps are empty, so there is no request to restate."
+chatgpt-family via codex exec gpt-6.2-astra,n14,Find the customers who bought last year but have not bought this year.
+chatgpt-family via codex exec gpt-6.2-astra,n15,Check whether the count of them is within a tolerance of 200.
+chatgpt-family via codex exec gpt-6.2-astra,n16,Keep the customers who spent more than $500.00 (at least 50001 cents) and haven't unsubscribed.
+chatgpt-family via codex exec gpt-6.2-astra,n17,"Try each subject line on the recipients, see which got the most opens, and give me the subject line of the best one."
+chatgpt-family via codex exec gpt-6.2-astra,n18,Are both the tests and the review passed?
+chatgpt-family via codex exec gpt-6.2-astra,n19,"If the review found a problem, send it to Will if it has gone back to Codex twice or more, otherwise to Codex; if no problem was found, send it to nobody."
+chatgpt-family via codex exec gpt-6.2-astra,n20,"The steps are empty, so there is no request to restate."
+chatgpt-family via codex exec gpt-6.2-astra,n21,Did any of the post-merge checks fail?
+chatgpt-family via codex exec gpt-6.2-astra,n22,"Note as an open question, still unsure: does the blind review catch style problems?"
+chatgpt-family via codex exec gpt-6.2-astra,n23,"Count the members who were enrolled in at least 11 different months of last year, based on their enrollment spans."
+chatgpt-family via codex exec gpt-6.2-astra,n24,"For each member, list the days they were enrolled, treating a gap of up to about 45 days between enrollment spans as still enrolled, and keep only days that count."
+chatgpt-family via codex exec gpt-6.2-astra,n25,"For each member, compare the state's enrollment with ours; if they match use ours, otherwise use the state's, and record both values and which one was used."
+chatgpt-family via codex exec gpt-6.2-astra,n26,"Show how the current count changed since the newest previous run, by comparing it with that run's count."
+chatgpt-family via codex exec gpt-6.2-astra,n27,"If the danger roll matches the danger target, say ""weasel ambush""; otherwise say ""no ambush""."
+chatgpt-family via codex exec gpt-6.2-astra,n28,Show the turn order without the players who are knocked out.
+chatgpt-family via codex exec gpt-6.2-astra,n29,Give me the last roll in the roll history.
+chatgpt-family via codex exec gpt-6.2-astra,n30,"The steps are empty, so there is no request to restate."
+chatgpt-family via codex exec gpt-6.2-astra,n31,"The steps are empty, so there is no request to restate."
+chatgpt-family via codex exec gpt-6.2-astra,n32,Get the newest saved version from before the time I changed the tempo.
+chatgpt-family via codex exec gpt-6.2-astra,n33,"For each action item, make a row with the action, its owner and its due date."
+chatgpt-family via codex exec gpt-6.2-astra,n34,"For each action item, set a reminder date two days before its due date."
+chatgpt-family via codex exec gpt-6.2-astra,n35,"Mark overdue, uncompleted items red, give them sort priority 0 and the rest 1, and list the items in order of that priority."
+codex,n01,"Among the new claims in the inbox, keep the ones whose readmission date falls within the 30 days after discharge, and count them by hospital."
+codex,n02,"From the 5th of the month, if today is not before that and no file has arrived, use last month's file instead of the current one, and mark the dashboard stale."
+codex,n03,"If the totals and the finance totals differ by more than 1% of the finance total, use the last published version; otherwise use the candidate."
+codex,n04,"For each publish, make a row with the publish id, who approved it and when it was approved."
+codex,n05,Keep hospitals with at least 50 discharges and order them by lowest readmission rate first.
+codex,n06,"Group last week's families served by site, count them for each site, and share the box count out across the sites by those counts."
+codex,n07,"If the site isn't closed for the holiday keep it as is; otherwise send to the nearest open site, ordering the open sites by distance from the closed one."
+codex,n08,"For each site, look up its allocation and make a row with the site lead and number."
+codex,n09,Is the confirmation empty and has at least a day passed?
+codex,n10,"For each student, take the three latest quiz scores, drop the lowest, and average the other two (total minus the lowest, divided by 2)."
+codex,n11,"For each student, average the scores of the quizzes that have a score."
+codex,n12,Is at least half of the students scoring above 70?
+codex,n13,"For each average, multiply the fraction by 100 to get a percentage."
+codex,n14,Find the customers who bought last year but not this year.
+codex,n15,How far is the number of customers from 200? Note it's only an estimate: about 200 customers.
+codex,n16,Keep the customers who are not unsubscribed and whose spending is above $500.
+codex,n17,"Send subject A or B to half of the recipients depending on which got more opens, and hold it with the note ""tie"" if the opens are equal."
+codex,n18,Do the tests pass and does the review pass?
+codex,n19,"If the problem was found, send it to Will if it has returned to Codex at least twice, otherwise to Codex; if no problem was found, say ""no return""."
+codex,n20,Are both box A and box B finished?
+codex,n21,"If any post-merge check failed, set the task's status to open."
+codex,n22,Note as an open question: does blind review catch style problems?
+codex,n23,"Count the members who were enrolled in at least 11 different months of last year, from their enrollment spans."
+codex,n24,"Count the days between the previous end and next start, subtract 2, and if that gap is at most 45 days treat it as enrolled, otherwise as empty days."
+codex,n25,"Compare the state enrollment with ours; if they agree use ours, otherwise the state's, and record state, ours, the selected one and whether they agree."
+codex,n26,Subtract the previous count from the current count.
+codex,n27,"If the location is the river bank and the roll matches the danger target, say ""weasel ambush""; otherwise ""no ambush""."
+codex,n28,"Keep the players in turn order who aren't knocked out, and make the first of them the game's current player."
+codex,n29,Give me the last of the rolls.
+codex,n30,"Once at least 8 bars are completed, count the bars beyond 8, cap it at 4, and divide by 4."
+codex,n31,Is the position in the four-step repeat cycle 4?
+codex,n32,Get the newest version from before the tempo change time.
+codex,n33,"For each action item, make a row with the action, owner and due date."
+codex,n34,"For each action item, remind the owner two days before the due date."
+codex,n35,"Give items that are before today's due date priority 0 and others 1, color the overdue ones red, and list them in priority order."
+chatgpt,n01,"Count readmissions by hospital: for each claim, check whether another claim for the same patient (a different claim id) has a discharge no more than 30 days before this admission."
+chatgpt,n02,"After the 5th of the month, if this month's file hasn't arrived, set the dashboard's file to last month's and mark it stale."
+chatgpt,n03,"Check whether any report total differs from finance by more than 1%; if so use the newest published version, otherwise the proposed one, and hold it until Priya has checked it against finance."
+chatgpt,n04,"Make a new row with the publish id, who approved it and when."
+chatgpt,n05,"Show the hospitals with at least 50 discharges ordered by lowest readmission rate; if there are 10 or fewer, show them all, otherwise show the list without the top few."
+chatgpt,n06,"Count how many distinct families each site served last week, then split the donated boxes across sites in proportion to those counts, and if no families were served say so as an open allocation question."
+chatgpt,n07,"Find the nearest open candidate site, send each closed-for-holiday site's share to it, and add up the shares; if no site is open, say so as an unsure allocation."
+chatgpt,n08,"For each site, make a recipient row with the lead and their number."
+chatgpt,n09,Keep the leads who haven't confirmed and whose confirmation request is at least a day (86400 seconds) old.
+chatgpt,n10,"For each student, drop the newest two quizzes... take the three newest quiz scores, drop the lowest, and set the student's quiz average to the average of the other two."
+chatgpt,n11,"For each student, average the scores of the quizzes they took, and if none were taken say the average is unknown."
+chatgpt,n12,Is at least twice the number of students scoring above 70 no more than the total students?
+chatgpt,n13,"The steps are empty, so there is no request to restate."
+chatgpt,n14,Find the customers who made a purchase last year but none this year.
+chatgpt,n15,"Compare the customer count with 200 and report the actual count, the estimate of 200, the difference and whether the estimate is right; note that no tolerance was given for ""about 200""."
+chatgpt,n16,Keep the customers who spent less than $500 and haven't unsubscribed.
+chatgpt,n17,"Compare the opens of the best and worst subject lines; if they tie, say it's unsure, otherwise set the campaign's subject line to the winner."
+chatgpt,n18,"Hold the fix unless both tests and review passed, with the note ""Tests and review must both pass before merging""."
+chatgpt,n19,"If the review has a problem, send the task to Will when it has returned to Codex at least twice, otherwise to Codex."
+chatgpt,n20,"Wait for both test runs to finish, holding with the note ""Wait for both test runs to finish"" until then."
+chatgpt,n21,"If there are any post-merge failures, reopen the task and use the pre-merge version; otherwise use the merged version."
+chatgpt,n22,Note as an open question: does blind review catch style problems?
+chatgpt,n23,Count the members who were enrolled in at least 11 distinct months of last year.
+chatgpt,n24,"For each member, work out the enrolled days from their spans, treating gaps of up to 45 days between spans as enrolled."
+chatgpt,n25,"Compare the state file's enrollment with ours; use ours if they differ, otherwise the state's, and record both and whether they disagree."
+chatgpt,n26,"Show how the current count changed since the newest previous run, for this quarter."
+chatgpt,n27,Is the party at the river bank and did the danger roll match the danger match?
+chatgpt,n28,"Move the turn to the next participant who isn't knocked out, by turn order; wrap around to the first if none is left, and say if nobody can take a turn."
+chatgpt,n29,Get the newest roll in the roll history by when it was rolled.
+chatgpt,n30,"The steps are empty, so there is no request to restate."
+chatgpt,n31,"The steps are empty, so there is no request to restate."
+chatgpt,n32,Get the newest saved version from before the tempo change time.
+chatgpt,n33,"The steps are empty, so there is no request to restate."
+chatgpt,n34,"For each action item, remind its owner two days before the due date."
+chatgpt,n35,"Color overdue, uncompleted items red and list the items with those first."
+gpt-oss:20b,n01,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n02,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n03,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n04,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n05,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n06,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n07,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n08,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n09,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n10,"Do something for each student, for each of the students."
+gpt-oss:20b,n11,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n12,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n13,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n14,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n15,Is the number of them equal to 200?
+gpt-oss:20b,n16,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n17,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n18,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n19,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n20,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n21,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n22,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n23,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n24,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n25,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n26,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n27,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n28,Keep the current player of the turns who isn't one of the knocked-out ones.
+gpt-oss:20b,n29,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n30,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n31,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n32,Get the earlier of the version before I changed the tempo and the version after I changed the tempo.
+gpt-oss:20b,n33,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n34,"The steps are empty, so there is no request to restate."
+gpt-oss:20b,n35,"Is something overdue? If so, take the first one."
+qwen3.5:4b,n01,"Read the new claims file, keep the claims that are not duplicates, and group them by hospital name after counting those within 30 days of discharge."
+qwen3.5:4b,n02,"Flag the dashboard as stale when last month's file landed, but the words for that can't be expressed, so everything is missing."
+qwen3.5:4b,n03,Derpish.
+qwen3.5:4b,n04,"From the publish log, find the approved rows, take each approver and date, put them together without repeats, and count those that are not empty."
+qwen3.5:4b,n05,"From hospitals.csv, count hospitals with 50 or more discharges, group them by readmission rate and show the top 10."
+qwen3.5:4b,n06,"Everything about Saturday, donated boxes, sites, families and last week can't be said, so all of it is missing."
+qwen3.5:4b,n07,"Is one thing another? Choose one when it holds, else the other."
+qwen3.5:4b,n08,"Read the date in the text as a Friday, take the day before, and count which numbers are before Friday noon."
+qwen3.5:4b,n09,The lead is missing; the condition of not confirming within a day is missing; and calling them instead is missing.
+qwen3.5:4b,n10,"For each student in the input, work through the steps of dates, months, groups, counts and sharing cents using the listed words."
+qwen3.5:4b,n11,"Take the students from the input and apply the listed words for dates, grouping, counting, comparing and arithmetic."
+qwen3.5:4b,n12,"Most students should be above 70, and tell me if not, but these concepts can't be expressed, so no sequence can be made."
+qwen3.5:4b,n13,"Read as money in cents, round to one decimal place and write with a percent sign."
+qwen3.5:4b,n14,"Read the customers file, take the year and the day before, and count the customers where the years match."
+qwen3.5:4b,n15,"Count the rows of the file where the input is one of 200, and say yes to whether it is empty."
+qwen3.5:4b,n16,"Email customers who spent over $500 with a 10% off code, but not anyone who unsubscribed; none of this can be expressed, so everything is missing."
+qwen3.5:4b,n17,"Read the dates from the input and rows of the file, group them, count the opens, and try each subject line on the list, but half the list is missing."
+qwen3.5:4b,n18,"Codex builds the fix, Gemini reviews it blind, and Claude merges it if the tests and the review both pass."
+qwen3.5:4b,n19,"Send it to Codex or Will at most twice after that, but those words can't be expressed, so the request can't be translated."
+qwen3.5:4b,n20,"Test both boxes at the same time, and wait for them to finish."
+qwen3.5:4b,n21,"Anything that breaks after the merge, revert it and reopen the task, but each of these words is missing."
+qwen3.5:4b,n22,Unsure about the blind review: style problems.
+qwen3.5:4b,n23,"Count the people enrolled for at least some months of last year, but the list of people, months and enrollment data are missing."
+qwen3.5:4b,n24,"Treat a gap of up to 45 days in enrollment spans as still enrolled, but enrollment spans, gap and 45 days can't be expressed."
+qwen3.5:4b,n25,"Read the state file and enrollment rows, put them together, and use the state file if it is before the enrollment, otherwise the enrollment."
+qwen3.5:4b,n26,"Take the quarter of the year, check whether every one gets a yes, and count by that."
+qwen3.5:4b,n27,"Roll, check a match and say what happens, but those words don't exist, so it can't be translated."
+qwen3.5:4b,n28,Keep the people in the game who are not knocked out.
+qwen3.5:4b,n29,Undo that last roll.
+qwen3.5:4b,n30,"Drums, bass, the first 8 bars, and fading the bass in over 4 bars are all missing."
+qwen3.5:4b,n31,"Read dates, keep those that are one of some values, count them and check whether every one gets a yes, repeated four times."
+qwen3.5:4b,n32,"The steps are empty, so there is no request to restate."
+qwen3.5:4b,n33,"The steps are empty, so there is no request to restate."
+qwen3.5:4b,n34,"Read dates for each owner, take the day before, put together those that are one of the list, and share out cents across the owners; the lists of due dates, owners and amounts are missing."
+qwen3.5:4b,n35,"Take the items to check, keep the overdue ones, make a row for red, and put the first one on top in order of being overdue."
+qwen3.5:9b,n01,"Take the rows of the new claims file, group them by year and month, and count those with a discharge date within 30 days before or after, for each group."
+qwen3.5:9b,n02,"Read a date from a file, check whether it is before another, and if not flag the dashboard as stale."
+qwen3.5:9b,n03,"Read Priya's date, total the amounts, and check whether the total is one of the values and is before another."
+qwen3.5:9b,n04,"The steps are empty, so there is no request to restate."
+qwen3.5:9b,n05,"The steps are empty, so there is no request to restate."
+qwen3.5:9b,n06,"Take the families served last week by each site, the days from this Saturday to next Saturday, and share out the donated boxes across the sites by their counts."
+qwen3.5:9b,n07,"The steps are empty, so there is no request to restate."
+qwen3.5:9b,n08,"The steps are empty, so there is no request to restate."
+qwen3.5:9b,n09,"The steps are empty, so there is no request to restate."
+qwen3.5:9b,n10,"Take each student's quiz scores, keep the last three, subtract the lowest, add up the rest and divide by two."
+qwen3.5:9b,n11,Average the ones they took.
+qwen3.5:9b,n12,"The steps are empty, so there is no request to restate."
+qwen3.5:9b,n13,"The steps are empty, so there is no request to restate."
+qwen3.5:9b,n14,"The steps are empty, so there is no request to restate."
+qwen3.5:9b,n15,Count how many there are.
+qwen3.5:9b,n16,"The steps are empty, so there is no request to restate."
+qwen3.5:9b,n17,"Try each of two subject lines on half the list, judged by opens, and keep the emails where the opens are larger."
+qwen3.5:9b,n18,"The fix built by Codex gets reviewed blind by Gemini, and Claude merges it if the tests and the review both pass."
+qwen3.5:9b,n19,"The steps are empty, so there is no request to restate."
+qwen3.5:9b,n20,"The steps are empty, so there is no request to restate."
+qwen3.5:9b,n21,"The steps are empty, so there is no request to restate."
+qwen3.5:9b,n22,Note as an open question that I'm unsure what kind of blind review this is.
+qwen3.5:9b,n23,Count the members with at least 11 of the 12 months of last year.
+qwen3.5:9b,n24,"The steps are empty, so there is no request to restate."
+qwen3.5:9b,n25,"The steps are empty, so there is no request to restate."
+qwen3.5:9b,n26,"The steps are empty, so there is no request to restate."
+qwen3.5:9b,n27,"The steps are empty, so there is no request to restate."
+qwen3.5:9b,n28,"The steps are empty, so there is no request to restate."
+qwen3.5:9b,n29,"The steps are empty, so there is no request to restate."
+qwen3.5:9b,n30,"The steps are empty, so there is no request to restate."
+qwen3.5:9b,n31,"The steps are empty, so there is no request to restate."
+qwen3.5:9b,n32,"The steps are empty, so there is no request to restate."
+qwen3.5:9b,n33,"The steps are empty, so there is no request to restate."
+qwen3.5:9b,n34,Remind the owner each day from the day before the due date up to the due date.
+qwen3.5:9b,n35,"The steps are empty, so there is no request to restate."

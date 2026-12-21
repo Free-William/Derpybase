@@ -1,0 +1,746 @@
+model,node,reply
+"qwen3.5:9b (local, untuned)",cb001,"group(loaves; sold out)
+in order of(#1; day of month)
+first n of(#2; 3)
+missing: Saturdays"
+"qwen3.5:9b (local, untuned)",cb002,"count where(days from(we baked; #1); at least 20 of(loaf))
+missing: we baked
+missing: that loaf"
+"qwen3.5:9b (local, untuned)",cb003,missing: how that list changed since we raised prices
+"qwen3.5:9b (local, untuned)",cb004,"when(repair; picked up)
+message(rider; #1)
+by(#2; text)"
+"qwen3.5:9b (local, untuned)",cb005,"is(#1; gift)
+either(#2; tell(payer; #1), tell(receiver; #1))
+missing: send it to whoever paid instead (the specific action of sending is not in the word list, only 'tell' exists)
+missing: whoever paid (no word for identifying the payer directly without a field or earlier step reference)"
+"qwen3.5:9b (local, untuned)",cb006,"missing: show me
+field(#1; net take)
+minus(#1; card fees)
+by(#2; stall)"
+"qwen3.5:9b (local, untuned)",cb007,"missing: round once at closing
+rounded to(#1; 5)
+missing: to the nearest nickel"
+"qwen3.5:9b (local, untuned)",cb008,"do(both and wait; print envelopes; invitations dry)
+missing: can we (question form not supported by available words)
+missing: while (temporal overlap logic requires specific 'wait' or 'then' structure, but 'while' as a direct connector is missing; closest is 'do both and wait')"
+"qwen3.5:9b (local, untuned)",cb009,"wait for(order; Jo signs off on a sample)
+held when(Jo signs off on a sample; #1)"
+"qwen3.5:9b (local, untuned)",cb010,"missing: if she says no
+missing: yesterday's design
+missing: restore"
+"qwen3.5:9b (local, untuned)",cb011,"rows of file(leases; 1)
+ending of(#1)
+days from(#1; #1)
+missing: next six weeks"
+"qwen3.5:9b (local, untuned)",cb012,missing: put empty units in a separate list so i can book cleaners
+"qwen3.5:9b (local, untuned)",cb013,"missing: flag (the word ""flag"" is not in the list)
+count where(orders; might miss the funeral)
+missing: might miss the funeral (this phrase cannot be expressed with the given words)"
+"qwen3.5:9b (local, untuned)",cb014,missing: use the chapel's time if it disagrees with our ticket
+"qwen3.5:9b (local, untuned)",cb015,missing: order enough oat milk to last through Friday
+"qwen3.5:9b (local, untuned)",cb016,missing: use last Friday's sales if the forecast is blank
+"qwen3.5:9b (local, untuned)",cb017,"count where(alterations; redone)
+missing: more than once"
+"qwen3.5:9b (local, untuned)",cb018,"missing: show who did the original fitting, too"
+"qwen3.5:9b (local, untuned)",cb019,pair up(kids; chose different experiments)
+"qwen3.5:9b (local, untuned)",cb020,"missing: keep siblings apart
+missing: even if one kid has to work alone"
+"qwen3.5:9b (local, untuned)",cb021,"remind(families; #1) on(#2)
+held when(#3; books are due)
+ahead of(#4; 3)
+field(#5; books)
+field(#6; due date)
+days after(#7; #6)
+minus(#8; #7)
+days from(#9; #8)
+missing: three school days"
+"qwen3.5:9b (local, untuned)",cb022,missing: skip anyone who's already renewed
+"qwen3.5:9b (local, untuned)",cb023,"group(teams; wins)
+in order of(#1; wins)
+count where(#1; speaker points)
+missing: break ties on speaker points"
+"qwen3.5:9b (local, untuned)",cb024,"group(speaker scores; side)
+each pile(#1; values of)
+smallest of(#1; #2)
+undo(#3)
+missing: drop"
+"qwen3.5:9b (local, untuned)",cb025,"count where(rolls; strip length is at least 30 cm)
+missing: how many full 30 cm strips can each class cut from its roll (requires knowing the roll lengths and class assignments, which are not provided in the request)"
+"qwen3.5:9b (local, untuned)",cb026,missing: leave a metre untouched for the display
+"qwen3.5:9b (local, untuned)",cb027,"missing: show
+missing: students
+missing: missing
+missing: both
+missing: forms
+missing: as of
+missing: noon"
+"qwen3.5:9b (local, untuned)",cb028,"missing: which
+missing: cleared up
+missing: since
+missing: I
+missing: last
+missing: checked"
+"qwen3.5:9b (local, untuned)",cb029,"tell(drivers; #1)
+missing: when a stop moves more than a block"
+"qwen3.5:9b (local, untuned)",cb030,"wait for(dispatch; new address)
+missing: confirm"
+"qwen3.5:9b (local, untuned)",cb031,missing: quiz me again on the fractions I missed
+"qwen3.5:9b (local, untuned)",cb032,missing: stop after I get four right in a row
+"qwen3.5:9b (local, untuned)",cb033,"group(boxes; expiration date)
+in order of(#1; expiration date)
+missing: pack"
+"qwen3.5:9b (local, untuned)",cb034,"field(#1; date)
+is(#1; read date(today))
+keep(#2; #1)
+missing: set aside, walk-ins"
+"qwen3.5:9b (local, untuned)",cb035,missing: which numbers in this draft came from interviews
+"qwen3.5:9b (local, untuned)",cb036,missing: mark rough estimates so readers don't take them as counts
+"qwen3.5:9b (local, untuned)",cb037,missing: fill tonight's empty shifts with trained volunteers
+"qwen3.5:9b (local, untuned)",cb038,"try each(backups; agree; yes)
+missing: one at a time
+missing: until somebody agrees"
+"qwen3.5:9b (local, untuned)",cb039,"missing: don't
+missing: ask
+missing: the same person
+missing: twice"
+"qwen3.5:9b (local, untuned)",cb040,"count where(visitors; came in time(#1; 30))
+missing: within a month (came in time uses days, not months)"
+"qwen3.5:9b (local, untuned)",cb041,"is one of(pass; shared)
+either(maybe; #1, not shared)
+missing: call that a maybe"
+"qwen3.5:9b (local, untuned)",cb042,"put together(households; #1)
+each(#2; thank)
+missing: once even if they gave twice"
+"qwen3.5:9b (local, untuned)",cb043,missing: let the family choose whether their name goes on the wall
+"qwen3.5:9b (local, untuned)",cb044,missing: match foster homes to dogs under their weight limit
+"qwen3.5:9b (local, untuned)",cb045,"missing: use pounds on the cards
+missing: and kilos in the file"
+"qwen3.5:9b (local, untuned)",cb046,"rows of file(crew notes; #1)
+missing: washed-out sections
+missing: Saturday
+missing: map"
+"qwen3.5:9b (local, untuned)",cb047,missing: show the old route beside the detour
+"qwen3.5:9b (local, untuned)",cb048,"group(cancellations; wait time)
+keys of(#1)
+new row(wait time; #1)
+tell(#2; #3)
+missing: offer"
+"qwen3.5:9b (local, untuned)",cb049,"wait for(next person; 15)
+by(#1; #2)
+missing: give them (who is ""them"")
+missing: asking (the act of asking)"
+"qwen3.5:9b (local, untuned)",cb050,"missing: help me track
+read date(Dad; #1)
+held when(#2; #3)
+missing: actually ate breakfast"
+"qwen3.5:9b (local, untuned)",cb051,missing: leave it blank if nobody saw him eat
+"qwen3.5:9b (local, untuned)",cb052,"missing: show (the request asks to display/show, but no word for 'show' exists; closest is 'do' which implies an action like publish/list/post/file)
+field(#1; walk distance)
+days from(#2; today; yesterday)
+each(#3; #1; #2)
+read date(#4; #3)
+missing: miles (the word 'miles' is not in the list, only 'cents' has a specific read function)"
+"qwen3.5:9b (local, untuned)",cb053,"missing: mark days (the request asks to mark/highlight specific days, but there is no word in the list for ""mark"" or ""highlight"")
+count where(phone; disagree)
+count where(watch; disagree)
+missing: where my phone and watch disagree (the phrase ""disagree"" is not in the word list; we can only check if they are one of a set, empty, etc., but not specifically ""disagree"" unless defined as a value)"
+"qwen3.5:9b (local, untuned)",cb054,group(overnight records; date people fell asleep)
+"qwen3.5:9b (local, untuned)",cb055,missing: what if we only know roughly when that was?
+"qwen3.5:9b (local, untuned)",cb056,"missing: send
+missing: tomorrow's
+missing: prep notes
+missing: in each patient's preferred language"
+"qwen3.5:9b (local, untuned)",cb057,"missing: if we don't know it
+ask(before sending; #1)
+tell(#1; whoever runs this)
+by(#2; Tuesday)"
+"qwen3.5:9b (local, untuned)",cb058,"missing: who was covering both desks
+missing: when the alarm rang"
+"qwen3.5:9b (local, untuned)",cb059,"look up(rota; corrections)
+held when(corrections; #1)
+missing: show"
+"qwen3.5:9b (local, untuned)",cb060,"missing: compare (the word ""compare"" is not in the list; we can only check conditions like ""is"", ""is before"", etc., or get values)
+field(#1; fastest mile)
+field(#2; fastest mile)
+held when(#3; break)
+as it was at(#4; #3)
+days between(#5; #1; #6)
+missing: before and after (the phrase ""before and after"" implies a comparison of two specific times relative to an event, but the list lacks a direct way to define ""fastest mile before break"" vs ""fastest mile after break"" as distinct entities without more complex logic not present in the word list)"
+"qwen3.5:9b (local, untuned)",cb061,missing: ignore downhill runs so it's fair
+"qwen3.5:9b (local, untuned)",cb062,"tell(healer #1; ping)
+tell(healer #2; ping)
+then(#1; #2)
+missing: shield drops"
+"qwen3.5:9b (local, untuned)",cb063,"is one of(one; stunned)
+either(ping the reserve; tell the healer; #1)
+missing: instead of"
+"qwen3.5:9b (local, untuned)",cb064,"do(board; publish)
+each(hint; do both and wait(#1; #1))
+missing: save"
+"qwen3.5:9b (local, untuned)",cb065,"undo(a new act that takes back(hint); kept beside it)
+missing: without refunding the coin"
+"qwen3.5:9b (local, untuned)",cb066,"count where(players; won three games straight today)
+missing: won three games straight today"
+"qwen3.5:9b (local, untuned)",cb067,missing: a bye shouldn't break the streak or add to it
+"qwen3.5:9b (local, untuned)",cb068,"missing: replay
+missing: last ten seconds
+missing: other player's view"
+"qwen3.5:9b (local, untuned)",cb069,"missing: slow it down
+missing: only
+missing: while
+missing: the doors are closing"
+"qwen3.5:9b (local, untuned)",cb070,"group(players; present at the kill)
+share out(loot; #1)
+each pile(#1)
+values of(#1)"
+"qwen3.5:9b (local, untuned)",cb071,"missing: leftover coins
+missing: guild bank
+missing: put"
+"qwen3.5:9b (local, untuned)",cb072,"missing: compare (the word ""compare"" is not in the list)
+each pile(splits; split)
+look up(#1; best completed run)
+is(#2; #1)"
+"qwen3.5:9b (local, untuned)",cb073,missing: keep the old record if the times tie
+"qwen3.5:9b (local, untuned)",cb074,missing: seat newcomers beside someone who knows the rules
+"qwen3.5:9b (local, untuned)",cb075,missing: rotate hosts every other round
+"qwen3.5:9b (local, untuned)",cb076,"do(both and wait; alto part; melody)
+by(#1; whoever runs this)
+missing: play the alto part while I sing the melody (the ""while"" implies simultaneous action, which is covered by ""do both and wait"", but the specific roles ""alto part"" and ""melody"" are not in the word list as nouns to be used directly with ""do""; however, the instruction says ""Never invent a word"". The request asks to play parts. The words available are actions like ""do"", ""tell"", ""ask"". There is no word for ""play"". There is no word for ""alto part"" or ""melody"" as standalone nouns except perhaps inside a phrase like ""values of"" or similar, but those require a list source. The request implies an action on specific musical parts. Since ""play"" is not in the list and ""alto part""/""melody"" cannot be formed from the list words (no word for 'part', no word for 'melody'), this part is missing.)
+missing: play the alto part while I sing the melody"
+"qwen3.5:9b (local, untuned)",cb077,missing: loop the tricky bit until i tap stop
+"qwen3.5:9b (local, untuned)",cb078,"field(track; duration)
+keep(track; duration is less than 4)
+first n of(#1; 5)
+missing: queue"
+"qwen3.5:9b (local, untuned)",cb079,missing: don't play the same artist back to back
+"qwen3.5:9b (local, untuned)",cb080,"do(#1; save a copy)
+ahead of(#2; #3)
+by(#4; clean up the vocals)
+missing: save a copy
+missing: clean up the vocals"
+"qwen3.5:9b (local, untuned)",cb081,"missing: bring back (undo)
+field(chorus; #1)
+day before(#1)
+missing: just (limit to a specific amount or range)"
+"qwen3.5:9b (local, untuned)",cb082,"missing: start the click
+missing: two bars before
+missing: i come in"
+"qwen3.5:9b (local, untuned)",cb083,"missing: fade it out
+missing: once
+missing: the bass joins"
+"qwen3.5:9b (local, untuned)",cb084,"missing: pay the opener
+missing: divide ticket money"
+"qwen3.5:9b (local, untuned)",cb085,missing: use the door tally if the scanner went offline
+"qwen3.5:9b (local, untuned)",cb086,"remind(#1; practice)
+held when(dinner; #2)
+by(#3; weekdays)
+missing: after"
+"qwen3.5:9b (local, untuned)",cb087,"missing: skip it
+is within(#1; #2; 20)
+days after(#3; #4)
+field(#5; #6)
+read date(#7; #8)
+day of month(#9; #10)
+keep(#11; #12)"
+"qwen3.5:9b (local, untuned)",cb088,"missing: probably
+missing: same show"
+"qwen3.5:9b (local, untuned)",cb089,"is one of(tape label; #1)
+either(#1; sound; #2)
+missing: tell me whether that's from the tape label or the sound"
+"qwen3.5:9b (local, untuned)",cb090,missing: whose turn is it to take the bins out
+"qwen3.5:9b (local, untuned)",cb091,"missing: if they're away
+missing: swap their turn with mine"
+"qwen3.5:9b (local, untuned)",cb092,"every(3 days from(sunrise); #1)
+do(water; #1)
+held when(#2; sunrise)"
+"qwen3.5:9b (local, untuned)",cb093,"missing: skip a cycle
+missing: half an inch of rain
+missing: overnight"
+"qwen3.5:9b (local, untuned)",cb094,missing: keep the original schedule afterward
+"qwen3.5:9b (local, untuned)",cb095,"missing: show me
+field(photos; date)
+is before(#1; day of month(kids started school; 1))
+missing: kids started school"
+"qwen3.5:9b (local, untuned)",cb096,"missing: hide (no word for this action)
+not in(kids asked me not to share; #1)
+missing: anything (no word for ""anything"" as a standalone noun phrase)"
+"qwen3.5:9b (local, untuned)",cb097,"missing: scale this recipe
+share out(six servings; #1)
+share out(ten servings; #2)
+values of(#1)
+divide each(#2; #3)
+add up each(#4)"
+"qwen3.5:9b (local, untuned)",cb098,"missing: round eggs up
+missing: leave the flour exact"
+"qwen3.5:9b (local, untuned)",cb099,"missing: how much (implies a difference or amount, but no word for ""jump"" or direct subtraction of bills exists; only ""minus"" works for numbers, not named items like ""heating bill"")
+missing: since (implies a comparison between two time points or events, but the structure requires explicit inputs like dates or values)
+missing: rent went up (implies checking if rent increased, but no word for ""went up"" or comparing past vs current rent directly; only ""is before"", ""is after"", ""plus"", ""minus"" exist)
+missing: heating bill (no specific word to refer to a named item like ""heating bill"" other than using the name as input #1, but the context of ""jump"" and ""since"" cannot be formed with available words)"
+"qwen3.5:9b (local, untuned)",cb100,"missing: compare
+missing: same months
+missing: last year
+missing: so winter doesn't skew it"
+"qwen3.5:9b (local, untuned)",cb101,"wait for(cat; dusk)
+missing: let me know (tell)
+missing: if (is empty / is before / count where)
+missing: hasn't come in (not in)"
+"qwen3.5:9b (local, untuned)",cb102,"try each(my neighbour; #1; #2)
+wait for(#1; 10)
+missing: if I don't answer within ten minutes (the condition ""if I don't answer"" cannot be expressed with the available words, as there is no word for ""answer"" or a conditional ""if not"")"
+"qwen3.5:9b (local, untuned)",cb103,"missing: which shelves
+field(board; length)
+smallest of(#1)
+count where(shelves; #2)"
+"qwen3.5:9b (local, untuned)",cb104,missing: allow three millimetres for every saw cut
+"qwen3.5:9b (local, untuned)",cg001,"rows of file(till receipts; #1)
+group(#1; pickup slot)
+count each(#2)
+in order of(#2; count each)
+last n of(#1; 3)
+missing: last Saturday's (cannot determine which year or specific date without a reference point to calculate 'last Saturday')"
+"qwen3.5:9b (local, untuned)",cg002,"group(slots; time)
+in order of(#1; time)
+earlier of(#2; #3)
+missing: if two slots tie, put the earlier one first so I know when to bring Jo in"
+"qwen3.5:9b (local, untuned)",cg003,"count where(boxed orders; checked by me)
+tell(Jo; #1)
+by(#2; now)
+missing: checked by me
+missing: now"
+"qwen3.5:9b (local, untuned)",cg004,"field(archive; #1)
+pair up(quotation; field)
+missing: leaves doubtful dates marked as guesses"
+"qwen3.5:9b (local, untuned)",cg005,"missing: can pupils compare
+missing: the quotes
+missing: before they see my notes
+missing: so they form their own views"
+"qwen3.5:9b (local, untuned)",cg006,"missing: schedule
+missing: stock count
+missing: Thursday's delivery
+missing: give
+missing: freezer section
+missing: Mo"
+"qwen3.5:9b (local, untuned)",cg007,"missing: if Mo's away
+is one of(Mo; away)
+either(#1; #2; #3)
+tell(shift lead; #4)
+by(#5; file sheet)
+ahead of(#6; #7)
+do(initial sheet; #8)"
+"qwen3.5:9b (local, untuned)",cg008,"missing: put my therapist's exercises on a card
+in order of(exercises; shown)
+do(#1)"
+"qwen3.5:9b (local, untuned)",cg009,"missing: leave room for her to clarify what ""gentle"" means
+tell(#1; me)
+by(#2; Tuesday)"
+"qwen3.5:9b (local, untuned)",cg010,"in order of(games we own; length)
+last n of(#1; 2)
+keep(#2; seats six without teams)
+missing: pick (the word ""pick"" is not in the list, but ""keep"" implies selection; however, if strict adherence to the list is required and ""pick"" cannot be formed, this part is missing. But looking at the logic: we need the two shortest games that meet a condition. The steps `in order of`, `last n of`, and `keep` achieve this. Wait, `keep` filters. So `in order of(games we own; length)` sorts them. `last n of(#1; 2)` gets the last two (shortest). `keep(#2; seats six without teams)` filters those two. This seems correct.)
+missing: pick (if ""pick"" is strictly required and not derivable from ""keep"", but usually ""keep"" acts as the selection mechanism here. Let's re-read the request: ""Can you pick..."". The output steps describe the data transformation. The word ""pick"" itself is not in the list. Can we say ""give me""? No. Can we say ""return""? No. So ""pick"" is missing.)
+missing: games we own (this phrase is not in the list of allowed words for inputs, but the prompt says ""An input is a name..."". ""games we own"" is a name/description. Is it allowed? The instruction says ""Use ONLY the words in this list."" It doesn't explicitly ban natural language names for inputs like ""library books"" in the example. However, the example uses ""library books"". So ""games we own"" should be fine as an input name.)
+missing: seats six without teams (this is a condition. The word ""seats"" is not in the list. ""six"" is a number. ""without"" is in the list. ""teams"" is not. This whole phrase cannot be said with the words.)
+
+Wait, let's re-evaluate the constraints.
+""Use ONLY the words in this list.""
+Inputs can be names, quoted values, numbers, or earlier steps.
+The example: `count where(library books; overdue)`. ""library books"" is an input name. ""overdue"" is a condition name? Or part of the phrase? The word ""overdue"" is not in the list. But it's inside the step definition `count where({1} {2} says yes to)`. So `{2}` is the condition. In the example, `{2}` is ""overdue"". This implies that specific terms like ""overdue"" or ""seats six without teams"" are treated as the content of the input slot `{2}`, even if they aren't in the word list?
+Re-reading: ""Use ONLY the words in this list."" ... ""An input"
+"qwen3.5:9b (local, untuned)",cg011,"missing: if a seventh person comes
+missing: can we switch to team games
+ask(#1; #2)
+by(#3; #4)
+missing: ask the newcomer to pick one"
+"qwen3.5:9b (local, untuned)",cg012,"do(#1; save)
+with(#1; its {2} set to {3})
+missing: six-player list
+missing: so I can bring it back after someone leaves"
+"qwen3.5:9b (local, untuned)",cg013,"missing: mark
+count where(alto notes; breathe)
+when(tenor notes; last note)"
+"qwen3.5:9b (local, untuned)",cg014,"tell(marks; #1)
+with(#1; label set to ""my suggestion"")
+missing: so nobody mistakes them for the composer's"
+"qwen3.5:9b (local, untuned)",cg015,"missing: make a move-out list
+field(wall repairs; #1)
+field(painting; #2)
+put together(#3; #4)
+ahead of(#5; #6)
+by(#7; two evenings)
+missing: gives us two evenings for both"
+"qwen3.5:9b (local, untuned)",cg016,"missing: skip painting
+is one of(landlord; patches)
+keep(#1; photos)"
+"qwen3.5:9b (local, untuned)",cg017,"do both and wait(message; #1; email)
+message(#2; regulars)
+by(#3; damaged jackets)
+before(#4; rows of file; online)
+missing: draft a note offering first pick"
+"qwen3.5:9b (local, untuned)",cg018,"wait for(they; 0)
+held when(#1; #2)
+by(#3; noon Friday)
+with(#4; shelf price)
+held when(#5; #6)
+because(#7; #8)
+missing: use the shelf price unless a jacket is torn"
+"qwen3.5:9b (local, untuned)",cg019,"rows of file(lab book; 1)
+try each(#1; read cents; is within(0; 1))
+missing: rounded to whole grams
+missing: raw numbers"
+"qwen3.5:9b (local, untuned)",cg020,"missing: flag the changed readings
+missing: leave my original table recoverable"
+"qwen3.5:9b (local, untuned)",cg021,"pair up(new dog walkers; is one of(mentors))
+lasting(#1; 2)
+missing: first two shifts"
+"qwen3.5:9b (local, untuned)",cg022,"missing: if a mentor cancels
+missing: can the coordinator clear a replacement
+missing: before the walk starts"
+"qwen3.5:9b (local, untuned)",cg023,"remind(patients; bring referral)
+held when(#1; #2)
+by(#3; #4)
+missing: ask patients to bring their referral
+missing: arrives two days before the visit
+missing: the visit"
+"qwen3.5:9b (local, untuned)",cg024,"try each(text; bounce)
+held when(#1; #2)
+then(#3; put together(patient; call list))
+missing: if the text bounces (conditional logic not in word list)
+missing: once more (iteration count not in word list)"
+"qwen3.5:9b (local, untuned)",cg025,missing: keep my call list separate from Ana's so we don't both ring the same patient
+"qwen3.5:9b (local, untuned)",cg026,"missing: make the bridge creak
+missing: when the player steps on it
+missing: shake while the sound plays"
+"qwen3.5:9b (local, untuned)",cg027,"missing: can it stay quiet
+missing: on the return trip
+missing: unless the player brings the cart"
+"qwen3.5:9b (local, untuned)",cg028,"missing: make a practice card
+missing: has Eli clap the rhythm
+missing: before playing it
+missing: repeat each bar twice"
+"qwen3.5:9b (local, untuned)",cg029,"tell(dad; #1)
+with(#2; 60)
+missing: replace ""slowly""
+missing: set the metronome"
+"qwen3.5:9b (local, untuned)",cg030,"share out(water bill; nights stayed)
+each pile(rounded to(#1; 2))"
+"qwen3.5:9b (local, untuned)",cg031,"missing: show (the request asks to ""show"" a result, but no word in the list means ""display"" or ""show"")
+missing: my share (no word exists to refer to a specific user's share; only generic ""share of {1}"" exists)
+missing: changed (no word exists to express change/difference between two states)
+missing: since May (no word exists to express a time range starting from a month and going forward)
+missing: the bill I emailed yesterday (no words exist to refer to an email, a specific file sent via email, or to filter by ""emailed yesterday"")"
+"qwen3.5:9b (local, untuned)",cg032,"missing: draft a wedding quote
+missing: uses roses by default
+missing: lets the couple approve any substitution"
+"qwen3.5:9b (local, untuned)",cg033,"held when(price; #1; call the peony cost an estimate)
+wait for(#2; 10)
+missing: call the peony cost an estimate"
+"qwen3.5:9b (local, untuned)",cg034,"rows of file(checkout log; this term's)
+count by(#1; mystery)
+in order of(#2; count)
+last n of(#3; 5)
+values of(#4)
+missing: list"
+"qwen3.5:9b (local, untuned)",cg035,"count where(renewals; different pupil takes the book)
+missing: only when a different pupil takes the book
+missing: so one long loan can't skew the display"
+"qwen3.5:9b (local, untuned)",cg036,"field(north beds; #1)
+tell(#2; Tuesday crew)
+by(#3; water)
+held when(#4; mulch goes down)
+missing: assign, have them water, after the mulch goes down"
+"qwen3.5:9b (local, untuned)",cg037,"missing: if it rains overnight
+missing: can they
+missing: check the soil
+missing: at noon
+missing: before deciding whether to water
+missing: missing: keep it cheerful (implied context from previous examples, but not in request)
+missing: who is ""they""
+missing: what is ""the soil""
+missing: what is ""water"""
+"qwen3.5:9b (local, untuned)",cg038,"missing: help me
+read date(#1; #2)
+field(#3; #1)
+is one of(#4; #3)
+count where(#5; #6)
+tell(#7; #8)
+by(#9; #10)
+missing: log when the whistle starts and whether I'm wearing my glasses at the same time"
+"qwen3.5:9b (local, untuned)",cg039,"missing: mark the times I only half remember
+missing: so the audiologist can tell which entries are rough"
+"qwen3.5:9b (local, untuned)",cg040,"in order of(hints; revealness)
+first n of(#1; 1)
+do(#2)
+wait for(#3; 1)
+missing: hide the last one until the solver asks"
+"qwen3.5:9b (local, untuned)",cg041,"missing: restore yesterday's first hint
+missing: tell me which word you swapped out"
+"qwen3.5:9b (local, untuned)",cg042,"count where(bass entrance; before)
+missing: map
+missing: count-in
+missing: show
+missing: where
+missing: my fill
+missing: overlaps
+missing: first chord"
+"qwen3.5:9b (local, untuned)",cg043,"missing: take the tempo from our rehearsal tape
+missing: call it approximate until Lin checks it"
+"qwen3.5:9b (local, untuned)",cg044,"missing: make a chore wheel
+missing: rotate on Sundays
+missing: keep the bins with me"
+"qwen3.5:9b (local, untuned)",cg045,"missing: let the kids swap a turn
+missing: if both agree
+missing: switch it back
+missing: the following week"
+"qwen3.5:9b (local, untuned)",cg046,"missing: put their names beside the swapped jobs
+missing: so their granddad knows whom to remind"
+"qwen3.5:9b (local, untuned)",cg047,"group(repairs; promised pickup time)
+count where(#1; is before (days after(#2; 2); now))
+missing: flag anything due within two hours"
+"qwen3.5:9b (local, untuned)",cg048,"when(a part arrives; #1)
+tell(the mechanic handling that bike; #1)
+missing: alert"
+"qwen3.5:9b (local, untuned)",cg049,"missing: schedule costume fittings
+do both and wait(costume fittings; chorus rehearses)
+each(#1; 10 minutes)
+tell(each soloist; #2)
+by(#3; #4)"
+"qwen3.5:9b (local, untuned)",cg050,"missing: put Bea first
+missing: if her bus is on time
+missing: use Max as the backup opener"
+"qwen3.5:9b (local, untuned)",cg051,"do(draft a thank-you; #1)
+missing: first-time donors
+missing: the ramp their gifts will fund"
+"qwen3.5:9b (local, untuned)",cg052,"wait for(gifts; finance confirms)
+held when(finance confirms; #1; the note ""gifts confirmed"")
+message(#2; director's name; email)
+missing: hold it until finance confirms the gifts (the phrase ""hold it"" implies waiting, but the specific action of holding is covered by wait for/held when; however, the request asks to ""hold it"" which might imply keeping a state, but we have wait for. The second part ""send it under the director's name"" maps to message. The missing part is likely the specific object ""it"" if not defined, or the nuance of ""hold"" vs ""wait"". Let's re-evaluate. ""Hold it until finance confirms"" -> wait for(gifts; finance confirms). But ""hold it"" might mean keep the state. We have `held when`. So: wait for(gifts; finance confirms) then held when(finance confirms; #1; the note ""gifts confirmed""). Then send it under director's name -> message(#2; director's name; email). What is missing? The object ""it"" refers to gifts. So maybe no missing words if we assume gifts is the input. Wait, the request says ""hold it"". If ""it"" is not in the word list as a noun, we might need to specify what ""it"" is. But the examples show using #1 or names. Let's assume ""gifts"" is the input. The phrase ""under the director's name"" maps to message(#2; director's name; email) where #2 is the content (the gifts confirmation?). Actually, message takes {2} as the content and {3} as the medium. The request says ""send it under the director's name"". This implies the sender is the director. But our word list has `message: {2} sent to {1} by way of {3}`. It doesn't have a ""from"" field. So we can't specify the sender in the message step with these words. That part is missing. Also, ""hold it until"" -> wait for. But ""hold it"" might mean keep the state. We have `held when`. So: wait for(gifts; finance confirms) then held when(finance confirms; #1; the note ""gifts confirmed""). Then message(#2; director's name; email). Wait, message format is {2} sent to {1} by way of {3}. The request says ""send it under the director's name"". This doesn't fit `message` well because `message` sends TO someone BY WAY OF a medium. It doesn't have a sender field. So ""under the director's name"" cannot be expressed with these words. That is missing. Also, what is ""it""? If we assume ""gifts"", then wait for(gifts; finance confirms). But the"
+"qwen3.5:9b (local, untuned)",cg053,"field(diary; nap)
+field(diary; duration)
+missing: let me mark a duration as a guess"
+"qwen3.5:9b (local, untuned)",cg054,"missing: add a box
+missing: for what woke me
+missing: leave it blank if I slept through"
+"qwen3.5:9b (local, untuned)",cg055,"pair up(players; rating)
+held when(pair up(#1; rating); not in(#2; siblings))
+missing: keep siblings apart unless there's no other pairing"
+"qwen3.5:9b (local, untuned)",cg056,"do(draw; #1)
+missing: save
+missing: before
+missing: late entries
+missing: so
+missing: we
+missing: can
+missing: undo
+missing: a
+missing: reshuffle"
+"qwen3.5:9b (local, untuned)",cg057,"missing: cut the theme to twelve seconds
+missing: let the host start speaking over the final chord"
+"qwen3.5:9b (local, untuned)",cg058,missing: keep the long mix as a fallback for episodes without a spoken intro
+"qwen3.5:9b (local, untuned)",cg059,"look up(quantities; Gran's handwritten card)
+each pile(#1; 6)
+values of(#2)
+missing: scale this soup"
+"qwen3.5:9b (local, untuned)",cg060,"rounded down to(onions; 0)
+missing: flag ""a knob of butter""
+missing: for me to ask Gran about"
+"qwen3.5:9b (local, untuned)",cg061,"do(inspection list; new row with carton status set to dented)
+when(delivery scan; finished)
+tell(Mei; #1)
+missing: put dented cartons on Mei's inspection list (the phrase ""put ... on"" implies adding items to a list, which is handled by the `do` step creating a new row with the specific status, but the exact phrasing ""put ... on"" isn't a single word; however, the intent is captured by creating the row. If strict adherence requires mapping ""put on"" exactly, it might be missing, but looking at the examples, ""do"" handles actions like ""list"". Let's re-evaluate: The request asks to put items on a list. The closest action is `do` with an inspection list. The condition is ""when the delivery scan finishes"". The recipient is Mei.
+Wait, the prompt says ""Write only the steps... and any missing: lines.""
+Let's trace the logic again.
+1. Action: Put dented cartons on Mei's inspection list. -> `do(inspection list; new row with carton status set to dented)`? Or maybe `tell(Mei; ...)`? No, ""put on a list"" is an action performed by the system or agent. The example ""let Sam know"" used `tell`. ""Put on list"" is likely `do`.
+2. Condition: when the delivery scan finishes. -> `when(delivery scan; finished)`
+3. Recipient/Context: Mei's inspection list.
+
+Let's refine the steps based on the word list constraints.
+- ""put dented cartons on Mei's inspection list"": This is an action. We need to create a row or update a list. The word `do` takes `{1}` (action) and `{2}` (who/what). But `do` in the list is defined as ""{1} done (publish, list, post, file...) by whoever runs this"". This seems to be for publishing actions.
+- Maybe `tell(Mei; #1)` where #1 is the action? No, `tell` is for sending a message.
+- Is there a word for ""add to list""? No.
+- `do(inspection list; new row with carton status set to dented)` seems plausible if we interpret ""put on"" as creating the entry.
+- Condition: `when(delivery scan; finished)`
+- Who? Mei.
+
+Let's look at the example: ""let Sam know by Tuesday"". Steps: `tell(Sam; #1)`, `by(#2; Tuesday)`.
+Here: ""Can you put dented cartons on Mei's inspection list when the delivery scan finishes?""
+Action: Put dented cartons on list.
+Condition: When delivery scan finishes.
+Recipient/Owner: Mei (implied owner of the"
+"qwen3.5:9b (local, untuned)",cg062,"missing: leave them off the sales floor
+missing: she
+missing: signs
+missing: show
+missing: which cartons
+missing: she released today"
+"qwen3.5:9b (local, untuned)",cg063,missing: show me the fraction step before converting to a decimal and round only the final answer
+"qwen3.5:9b (local, untuned)",cg064,"try each(#1; #2; #3)
+missing: another one
+missing: twice
+missing: before you show the working
+missing: Can I"
+"qwen3.5:9b (local, untuned)",cg065,"rows of file(map; 1)
+look up(weigh-in slips; crew)
+group(#1; weight)
+count each(#2)
+in order of(#2; count)
+last n of(#1; 3)
+missing: mark the three fullest bags on the map using the crew's weigh-in slips"
+"qwen3.5:9b (local, untuned)",cg066,"rounded down to(weighs; 0)
+missing: whole kilos
+with(raw list; its rounding set to none)
+missing: for the poster
+missing: for next year"
+"qwen3.5:9b (local, untuned)",cg067,"message(note; my brother; ask(my brother; cover lunch))
+by(#1; #2)
+missing: while I take Mum to her appointment
+missing: draft
+missing: keep it cheerful (implied by tone request, but not in word list)
+missing: who runs this (implied actor)"
+"qwen3.5:9b (local, untuned)",cg068,"missing: if he's busy
+missing: draft a separate request
+missing: for Jo
+missing: without sharing Mum's appointment details"
+"qwen3.5:9b (local, untuned)",cg069,"missing: write a spell
+missing: fades at sunrise
+missing: unless the caster dismisses it sooner"
+"qwen3.5:9b (local, untuned)",cg070,"missing: replace ""nearby"" with six squares
+missing: so the referee can judge it on the map"
+"qwen3.5:9b (local, untuned)",cg071,"keys of(tuning)
+held when(#1; buzzing)
+count where(#2; #1 says yes to)
+missing: mark the ones I only heard once as uncertain"
+"qwen3.5:9b (local, untuned)",cg072,"tell(Sam; #1)
+by(#2; #3)
+missing: listen from the back row"
+"qwen3.5:9b (local, untuned)",cg073,"put together(labels in shed; #1)
+new row(hallway; 1)
+add up(#2)
+missing: make a paint list
+missing: put the hallway first"
+"qwen3.5:9b (local, untuned)",cg074,"missing: mark ""warm white"" as unclear
+missing: where the label has no code
+missing: so I remember to bring a chip"
+"qwen3.5:9b (local, untuned)",cg075,"missing: make an opening checklist
+new row(barista; first)
+field(#1; weigh the beans)
+held when(#2; before filling the hopper)
+do both and wait(#3; #4)"
+"qwen3.5:9b (local, untuned)",cg076,"missing: use grams throughout
+missing: leave space for a second weighing if the scale flickers"
+"qwen3.5:9b (local, untuned)",cg077,"missing: cut the match report to 200 words
+missing: mark which quotes came from the captain"
+"qwen3.5:9b (local, untuned)",cg078,"missing: show the cuts
+look up(cuts; reporter)
+held when(coach; clear her quote)
+by(#1; #2)"
+"qwen3.5:9b (local, untuned)",cg079,"missing: build a ten-minute reading warm-up
+missing: lets the learner choose the passage"
+"qwen3.5:9b (local, untuned)",cg080,"try each(prompt; stall on a word)
+held when(#1; #2)
+missing: offer one retry
+missing: read it aloud"
+"qwen3.5:9b (local, untuned)",cg081,"message(Lee; ask(#1); whether he wants company)
+by(Tuesday; #2)
+missing: tomorrow's infusion
+missing: draft"
+"qwen3.5:9b (local, untuned)",cg082,"missing: say
+held when(he asks me to leave sooner; #1)
+lasting(#2; 20 minutes)
+ahead of(#3; sooner)"
+"qwen3.5:9b (local, untuned)",cg083,"group(players; runs)
+in order of(#1; score)
+last n of(#2; 2)
+keys of(#3)
+missing: label scores we only have by word of mouth"
+"qwen3.5:9b (local, untuned)",cg084,"wait for(players; #1)
+by(#2; Friday)
+held when(#3; dispute a score)
+tell(referee; #4)
+missing: approve corrections"
+"qwen3.5:9b (local, untuned)",cg085,"missing: mark my entrance
+missing: after the flute solo
+missing: circle the bar
+missing: where our melodies overlap"
+"qwen3.5:9b (local, untuned)",cg086,"do(both and wait; #1; #2)
+#1: tell(conductor; pencil in new fingering)
+#2: remind(me; erase new fingering)
+by(#3; rehearsal)
+missing: so I can (purpose clause)"
+"qwen3.5:9b (local, untuned)",cg087,"missing: write out my biscuit recipe
+missing: oven temperatures in Celsius
+missing: cooling before icing"
+"qwen3.5:9b (local, untuned)",cg088,"missing: leave ""until golden"" in my words
+ask(granddaughter; #1)
+by(#2; first batch)
+missing: what colour she sees"
+"qwen3.5:9b (local, untuned)",cg089,"missing: draft an invoice
+field(sketches; #1)
+first of(#1)
+look up(#2; flat rate)
+tell(#3; #4)
+field(revisions; #5)
+count each(#6)
+tell(#7; #8)"
+"qwen3.5:9b (local, untuned)",cg090,"held when(client accepts the cover; #1)
+field(#1; date)
+days after(#2; 30)
+tell(#1; #3)
+by(#4; #5)
+missing: make payment due"
+"qwen3.5:9b (local, untuned)",cg091,"group(pupils; coach)
+count each(#1)
+missing: assign one adult to count each group before departure"
+"qwen3.5:9b (local, untuned)",cg092,"count where(adults; present)
+missing: if the count is short
+missing: can you have the same adult count again
+missing: before calling the office"
+"qwen3.5:9b (local, untuned)",cg093,"rows of file(door sheets; #1)
+count where(#1; is before(last winter))
+missing: compare ticket income with last winter using the door sheets for both shows"
+"qwen3.5:9b (local, untuned)",cg094,"read cents(increase)
+rounded to(#1; 0)
+held when(refunds clear; #1) with its note(provisional)"
+"qwen3.5:9b (local, untuned)",cg095,"message(venue; ask(accessible entrance; width))
+with(#1; read cents)
+missing: in centimetres
+missing: draft a call script
+missing: asking"
+"qwen3.5:9b (local, untuned)",cg096,"unsure as(guesses; #1): #2
+ask(building manager; #3)
+missing: if, can, measure it"
+"qwen3.5:9b (local, untuned)",cg097,"missing: set up a teaching table
+missing: volunteer explains one round
+missing: newcomers play"
+"qwen3.5:9b (local, untuned)",cg098,"missing: keep a seat open
+missing: late arrivals
+missing: until eight
+missing: then
+missing: offer it
+missing: to the waiting list"
+"qwen3.5:9b (local, untuned)",cg099,"in order of(label's track sheet; edit length)
+last n of(#1; 3)
+keep(#2; is clean)
+missing: pick (the word 'pick' is not in the list, but 'last n of' implies selection; however, strictly following the rule ""Never invent a word"", and since 'pick' isn't there, we must check if the logic can be formed. The request asks to *pick* the three shortest clean edits. The available words allow sorting by length and taking the last 3 (shortest), then keeping only those that are clean. The verb 'pick' itself is not in the list, but the action of selecting via 'last n of' and 'keep' achieves the result. However, if 'pick' is strictly required as a concept not covered by existing words, we might need to flag it. But looking at the examples, 'in order of', 'last n of', and 'keep' form the selection logic. The word 'pick' is not in the allowed list. Let's see if the instruction implies I should just use the available words to describe the action. The examples show that if a part can't be said, add `missing`. 'Pick' is an action. Is there a word for selecting? 'keep' selects. 'last n of' selects. So the combination works. But wait, the prompt says ""Never invent a word"". If I use 'pick' in my head but write steps using allowed words, that's fine. The issue is if the *concept* of picking requires a specific word not present. Actually, the examples show that we describe the process. The process here is: sort by length (shortest), take top 3, filter for clean.
+Wait, let's re-read the constraint: ""If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>`"".
+The word 'pick' is not in the list. Can I say ""pick"" using other words? The examples don't show a direct synonym for 'pick'. However, 'last n of' effectively picks the last N items from a sorted list. If we sort by length ascending, the last 3 are the shortest? No, if sorted ascending (shortest first), the last 3 are the longest. We need the shortest. So we sort descending? The word 'in order of' usually implies ascending unless specified? The examples don't specify direction for 'in order of'. Let's assume standard sorting or check if there is a word for direction. There isn't. But wait, 'shortest' implies we want the minimums. If we sort by length, and take the last 3, that would be the longest. We need the first 3 of the shortest? Or sort descending and take first 3?
+Let's look at the"
+"qwen3.5:9b (local, untuned)",cg100,"missing: if two edits run the same length
+missing: can the presenter choose
+missing: and log why
+missing: for tomorrow's producer"
+"qwen3.5:9b (local, untuned)",cg101,"missing: make a laundry rota
+missing: starts after the cheap rate kicks in
+missing: alternates who goes first each week"
+"qwen3.5:9b (local, untuned)",cg102,"try each(person; wash)
+missing: if a wash fails
+missing: can that person retry once
+missing: before the next person's slot begins"
+"qwen3.5:9b (local, untuned)",cg103,"rows of file(tally cards; Sunday)
+group(#1; jars sold)
+count each(#2)
+in order of(#2; count each)
+last n of(#1; 5)
+values of(#1)"
+"qwen3.5:9b (local, untuned)",cg104,"missing: flag flavours that moved up since last week
+missing: mark any rank based on a smudged tally as uncertain"

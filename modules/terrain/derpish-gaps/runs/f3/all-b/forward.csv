@@ -1,0 +1,226 @@
+model,node,reply
+haiku-all-b,F3C001,"look up(""pump diary""; ""last frost date"")
+according to(#1; ""pump diary"")
+tell(Tova; #2)
+because(#3; ""so she can plan the reed cut"")"
+haiku-all-b,F3C002,"hand to(Steff; ""weigh the wet bundles in kilos"")
+by(#1; ""before they dry out"")"
+haiku-all-b,F3C003,"rounded down to(""bed yield""; 0)
+each(""beds""; #1)
+because(#2; ""so we don't promise too many"")"
+haiku-all-b,F3C004,"ask(requester; ""Does 'a bit low' mean below the usual level, or below the minimum the ditch needs?"")"
+haiku-all-b,F3C005,missing: find a bank job for Friday (no word searches for jobs); the job must need thatch binding and not punt driving
+haiku-all-b,F3C006,"hand to(Nels; ""check the east cut for nests"")
+with(""east cut""; ""on map""; ""no"")
+until(#1; #2)"
+haiku-all-b,F3C007,"more than(""stack height in feet""; 6)
+keep(""stacks""; #1)
+with(""yard plan""; ""red marks""; #2)"
+haiku-all-b,F3C008,"any of(""marsh warden""; ""cutter"")
+any where(#1; ""reported the broken gate by Weir Nine"")"
+haiku-all-b,F3C009,"in order of(""patches""; ""softest last"")
+because(#1; ""the cart gets stuck"")"
+haiku-all-b,F3C010,"as it was at(""spare sickles""; ""dawn"")
+count(#1)
+according to(#2; ""Jori's chalkboard"")"
+haiku-all-b,F3C011,"hand to(Bex; ""tune the pipes by ear"")
+because(#1; ""the meter is away for repair"")"
+haiku-all-b,F3C012,"field(""brass plate""; ""blower pressure, in inches of water, with decimal"")
+according to(#1; ""brass plate"")"
+haiku-all-b,F3C013,"keep(""stops""; ""still buzz when middle C is held with the swell box shut"")"
+haiku-all-b,F3C014,"both(""first pedal passes the bench test""; ""second pedal passes the bench test"")
+hand to(Ilo; ""invoice the chapel"")
+then(#1; #2)"
+haiku-all-b,F3C015,"pair up(""people on the morning shift""; ""pairs a beginner with an experienced flute voicer"")"
+haiku-all-b,F3C016,"not in(""cracked keys""; ""practice console"")
+count by(#1; ""manual"")"
+haiku-all-b,F3C017,"according to(""distance between pins in millimetres""; ""Edda's tracing"")
+rounded to(#1; 1)"
+haiku-all-b,F3C018,"keep(""bellows""; ""slow"")
+tell(Fenn; #1)
+by(#2; ""before rehearsal"")
+because(#3; ""so the choir won't lose time"")"
+haiku-all-b,F3C019,"put together(""old pitch""; ""today's reading"")
+with(""old pitch""; ""label""; ""estimate"")"
+haiku-all-b,F3C020,"look up(""loft ladder""; ""who signed off last winter"")
+is(""sign-off method""; ""over the phone"")"
+haiku-all-b,F3C021,"not(""the run was wind-assisted"")
+keep(""flight runs""; #1)
+in order of(#2; ""best flight"")"
+haiku-all-b,F3C022,"look up(""van log""; ""spools Zuri owes us"")
+according to(#1; ""van log"")"
+haiku-all-b,F3C023,"hand to(juniors; ""move upwind so their lines do not cross ours"")
+because(#1; ""their lines won't cross ours"")"
+haiku-all-b,F3C024,"keep(""people""; ""can splice braided line without a jig"")"
+haiku-all-b,F3C025,"rounded up to a multiple of(""gusts in knots""; 5)"
+haiku-all-b,F3C026,"any where(""flights since Easter""; ""flown near the nesting dunes"")"
+haiku-all-b,F3C027,"hand to(Nima; ""initial each scorecard twice"")
+either(""there is a tie""; #1; ""nothing"")"
+haiku-all-b,F3C028,"always(""the kite landed outside the circle"")
+keep(""hang times""; #1)
+largest of(#2)"
+haiku-all-b,F3C029,"look up(""referee's audio""; ""protest time"")
+according to(#1; ""referee's audio, not the livestream"")"
+haiku-all-b,F3C030,"do(""call off practice"")
+either(""the beach looks too crowded""; #1; ""nothing"")"
+haiku-all-b,F3C031,"keep(""capes""; ""still needs hems before the matinee"")"
+haiku-all-b,F3C032,"according to(""cuff sizes""; ""fitting slips"")
+hand to(Oz; #1)"
+haiku-all-b,F3C033,"hand to(""someone else""; ""fit the zips"")"
+haiku-all-b,F3C034,"plus(""inseam""; 2)
+each(""inseams""; #1)
+because(#2; ""growth"")"
+haiku-all-b,F3C035,"count by(""hat borrowings""; ""school term"")
+missing: the most borrowed hat within each school term (no word picks the top item in each group)"
+haiku-all-b,F3C036,"not in(""cast names""; ""understudies"")
+because(#1; ""privacy"")"
+haiku-all-b,F3C037,"is(""Paz's boot return""; ""both boots, not just the left one"")"
+haiku-all-b,F3C038,"remind(me; ""the velvet""; ""a little before pickup"")"
+haiku-all-b,F3C039,"minus(""ribbon on the roll""; ""ribbon used"")
+missing: round the ribbon to the nearest quarter metre (the words round only to a set number of places, or up or down to a step)"
+haiku-all-b,F3C040,"look up(""box""; ""pencilled number inside the mask"")
+each(""masks""; #1)"
+haiku-all-b,F3C041,"keep(""bunks""; ""checked by Oona after the avalanche drill"")
+do(#1)"
+haiku-all-b,F3C042,"missing: estimate stove fuel in litres for a long weekend (no word estimates from a rate, and the fuel use per day is not given)"
+haiku-all-b,F3C043,"with(""key location""; ""shown to guests""; ""no"")
+because(#1; ""guests share screenshots"")"
+haiku-all-b,F3C044,"according to(""snow depth""; ""rope team"")
+always(""the reading sounds high"")
+keep(#1; #2)
+do(#3)"
+haiku-all-b,F3C045,"is(""my training""; ""enough to lead a traverse"")"
+haiku-all-b,F3C046,"keep(""nights""; ""fairly quiet for the radio test"")"
+haiku-all-b,F3C047,"hand to(Bo; ""count crampons in pairs, not singles"")"
+haiku-all-b,F3C048,"less than(""charge level""; ""half"")
+keep(""battery log""; #1)
+last of(#2)"
+haiku-all-b,F3C049,"is empty(""departure time"")
+keep(""arrivals in the trail book""; #1)"
+haiku-all-b,F3C050,"keep(""guests""; ""staying a second night for weather reasons"")
+with(#1; ""star""; ""yes"")"
+haiku-all-b,F3C051,"keep(""shards""; ""dated by Uma from the kiln stamp alone"")"
+haiku-all-b,F3C052,"group(""handles""; ""glaze"")"
+haiku-all-b,F3C053,"either(""you enlarge the photo""; ""the potter's marks can be read""; ""the potter's marks cannot be read"")"
+haiku-all-b,F3C054,"rounded to(""lid weight in grams""; 0)
+each(""lids""; #1)
+by(#2; ""before packing"")"
+haiku-all-b,F3C055,"tell(Kito; ""the shelf code"")
+because(#1; ""so he can put the urn back"")"
+haiku-all-b,F3C056,"is within(""bowl width""; ""width of my hand""; ""tolerance not given"")
+keep(""bowls""; #1)
+missing: how close 'about as wide' must be (no tolerance is given)"
+haiku-all-b,F3C057,"with(""the donor field""; ""value""; ""blank"")
+either(""the tag is unreadable""; #1; ""the donor field kept as read"")"
+haiku-all-b,F3C058,"is(""the rim""; ""already chipped in the auction photo"")
+according to(#1; ""auction photo"")"
+haiku-all-b,F3C059,"in order of(""trays""; ""urgency of drying, worst first"")"
+haiku-all-b,F3C060,"look up(""firing""; ""temperature in Celsius"")
+tell(me; #1)"
+haiku-all-b,F3G001,"do(""print two copies of Saffron's intake card"")"
+haiku-all-b,F3G002,"ask(""Dr Noura""; ""when Juno can move back to the flight pen"")"
+haiku-all-b,F3G003,"according to(""Tavi's weight""; ""perch scale log"")
+rounded to(#1; 0)"
+haiku-all-b,F3G004,"with(""spare hood""; ""location""; ""within reach from a stool"")"
+haiku-all-b,F3G005,"look up(""Zephyr""; ""ring number"")
+tell(me; #1)
+because(#2; ""digits get mixed up when tired"")
+missing: read it aloud slowly, digit by digit (no word sets a speaking pace)"
+haiku-all-b,F3G006,"do(""put the feather envelopes in the blue tray"")
+by(#1; ""before the courier arrives"")"
+haiku-all-b,F3G007,"hand to(Ilyas; ""take a picture of Bracken's left foot"")"
+haiku-all-b,F3G008,"do(""jot down roughly where the sound comes from"")
+when(""the carrier rattles again""; #1)"
+haiku-all-b,F3G009,"look up(""Kite's passport""; ""hatch date"")
+according to(#1; ""Kite's passport"")
+because(#2; ""so I can finish the transfer form"")"
+haiku-all-b,F3G010,"with(""counter beside the incubator""; ""clear space""; ""about an arm's length"")
+because(#1; ""the morning weigh-in"")"
+haiku-all-b,F3G011,"hand to(Fen; ""chalk the mould number on the cope"")
+by(#1; ""before lunch"")"
+haiku-all-b,F3G012,"rounded to(""offcuts weight in kilograms""; 0)
+because(#1; ""for the tally"")"
+haiku-all-b,F3G013,"look up(""Ada Pike's folder""; ""peal sheet"")
+look up(#1; ""tenor's name"")
+tell(me; #2)"
+haiku-all-b,F3G014,"with(""the wax""; ""mark""; ""where the inscription starts"")
+because(#1; ""close vision is poor"")"
+haiku-all-b,F3G015,"keep(""pieces of the broken core""; ""palm-sized"")
+with(#1; ""status""; ""saved for tomorrow's apprentice class"")"
+haiku-all-b,F3G016,"do(""play the recording from St Osyth's twice"")
+because(#1; ""so I can listen for the hum note"")"
+haiku-all-b,F3G017,"do(""wrap the bronze sample in felt"")
+hand to(Laleh; ""the wrapped bronze sample"")
+then(#1; #2)"
+haiku-all-b,F3G018,"do(""make a rubbing of just the last word"")
+either(""the lettering looks cramped""; #1; ""nothing"")"
+haiku-all-b,F3G019,"with(""Moss End's clapper""; ""location""; ""the low shelf"")
+because(#1; ""the user can lift it from there alone"")"
+haiku-all-b,F3G020,"look up(""Oriel's sketch""; ""diameter"")
+with(""job card""; ""pencilled diameter""; #1)"
+haiku-all-b,F3G021,"do(""book the end piste for Mina's first foil lesson"")"
+haiku-all-b,F3G022,missing: measure the gap between the frames in centimetres (no word measures a physical gap)
+haiku-all-b,F3G023,"with(""scoring box""; ""angle""; ""turned a little toward me"")
+because(#1; ""so I can see the lights past my glove"")"
+haiku-all-b,F3G024,"ask(Joël; ""whether the spare mask has a conductive bib"")"
+haiku-all-b,F3G025,"look up(""sheet on the kit cupboard""; ""pool order"")
+tell(me; #1)"
+haiku-all-b,F3G026,"with(""the bag""; ""zip""; ""unzipped"")
+because(#1; ""the user can pull the foils out one-handed"")"
+haiku-all-b,F3G027,"keep(""épées""; ""left-handed"")
+count(#1)
+by(#2; ""before the visitors get here"")"
+haiku-all-b,F3G028,"hand to(""Coach Bex""; ""come over to my frame"")
+when(""the red strap slips again""; #1)"
+haiku-all-b,F3G029,"message(Ravi; ""my bout time""; ""a voice note"")"
+haiku-all-b,F3G030,"missing: round the practice attendance to the nearest ten (the words round only to a set number of places, or up or down to a step)"
+haiku-all-b,F3G031,"is(""the bicycle count""; ""Edda's boarding tally"")"
+haiku-all-b,F3G032,"keep(""seats in the aft lounge""; ""a window seat"")
+with(#1; ""sick bag""; ""fresh"")"
+haiku-all-b,F3G033,"do(""make the announcement"")
+until(""the engine noise dies down a bit""; #1)"
+haiku-all-b,F3G034,"your way(me; ""the lost scarf's colour, written down"")
+because(#1; ""the user has trouble telling blue from green"")"
+haiku-all-b,F3G035,"ask(Tomas; ""how many foot passengers are waiting at Gull Steps"")"
+haiku-all-b,F3G036,"look up(""crossing""; ""time"")
+missing: round the crossing time to the nearest five minutes (the words round only up or down to a step, or to a set number of places)"
+haiku-all-b,F3G037,"with(""café receipt""; ""position""; ""clipped behind the fuel slip"")
+because(#1; ""so I can find it at cash-up"")"
+haiku-all-b,F3G038,"tell(""owner of the greyhound""; ""a page is waiting"")
+by(#1; ""before we dock"")"
+haiku-all-b,F3G039,"according to(""new berth number""; ""harbourmaster's text"")
+tell(me; #1)"
+haiku-all-b,F3G040,"with(""the space by the gangway""; ""clear""; ""about a metre"")
+because(#1; ""for the pram"")"
+haiku-all-b,F3G041,"according to(""sowing month""; ""Auntie Vee's bean envelope"")"
+haiku-all-b,F3G042,"with(""six empty packets""; ""status""; ""set aside for the school swap"")"
+haiku-all-b,F3G043,"ask(Idris; ""whether his speckled peas have a local name"")"
+haiku-all-b,F3G044,"your way(me; ""the tray labels in block capitals"")
+because(#1; ""the user can read them without glasses"")"
+haiku-all-b,F3G045,"do(""weigh the runner beans"")
+missing: round the runner beans to the nearest half ounce (the words round only to a set number of places, or up or down to a step)"
+haiku-all-b,F3G046,"with(""the harvest field""; ""value""; ""a question mark"")
+either(""the donor left the year blank""; #1; ""nothing"")"
+haiku-all-b,F3G047,"with(""sunflower jar""; ""shelf""; ""one shelf lower"")
+because(#1; ""younger visitors can reach it"")"
+haiku-all-b,F3G048,"look up(""Nell's margin notes""; ""saving dill"")
+tell(me; #1)"
+haiku-all-b,F3G049,"with(""the two lots of Moonbeam corn""; ""drawer""; ""separate drawers"")"
+haiku-all-b,F3G050,"remind(me; ""turn the seed display around""; ""when the afternoon sun hits it"")"
+haiku-all-b,F3G051,"with(""lantern""; ""position""; ""a little to the left"")
+because(#1; ""Kit's signing hand stays lit"")"
+haiku-all-b,F3G052,"ask(Soraya; ""which sign she uses for the ferryman's name"")"
+haiku-all-b,F3G053,"look up(""signed rehearsal video""; ""blackout cue"")"
+haiku-all-b,F3G054,"with(""the kiss and caption change""; ""gap""; ""two beats"")"
+haiku-all-b,F3G055,"tell(me; ""the entrance cue, face-on"")
+because(#1; ""the user misses it in profile"")"
+haiku-all-b,F3G056,"do(""shift the spotlight with Anouk"")
+when(""Anouk switches signing hands""; #1)"
+haiku-all-b,F3G057,"do(""mark roughly where the balcony rail cuts off the audience's view of my wrists"")"
+haiku-all-b,F3G058,"hand to(understudy; ""the mirrored clip"")
+by(#1; ""before fight call"")"
+haiku-all-b,F3G059,"rounded to(""scene length in minutes""; 0)
+because(#1; ""for the access guide"")"
+haiku-all-b,F3G060,"keep(""captions""; ""gives away the joke"")
+with(#1; ""flag""; ""yes"")
+by(#2; ""before Niko signs it"")"

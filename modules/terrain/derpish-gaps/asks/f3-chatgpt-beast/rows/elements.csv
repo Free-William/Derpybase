@@ -1,0 +1,201 @@
+node,e,cat,element,predict
+F3G001,1,action,print,K
+F3G001,2,quantity,two copies,K
+F3G001,3,object,intake card,K
+F3G001,4,qualifier,for Saffron,K
+F3G002,1,action,ask,K
+F3G002,2,person,Dr Noura,K
+F3G002,3,object,Juno’s transfer to the flight pen,K
+F3G002,4,time,find out when the transfer can happen,K
+F3G003,1,action,copy,K
+F3G003,2,object,Tavi’s weight,K
+F3G003,3,source,perch scale log,K
+F3G003,4,quantity,round to the nearest gram,L
+F3G004,1,action,move,K
+F3G004,2,object,spare hood,K
+F3G004,3,qualifier,any destination within my reach,L
+F3G004,4,condition,judge my reach while I’m on a stool,L
+F3G005,1,action,read aloud,K
+F3G005,2,object,Zephyr’s ring number,K
+F3G005,3,qualifier,slowly,K
+F3G005,4,reason,fatigue makes me mix up digits,L
+F3G006,1,action,put in tray,K
+F3G006,2,object,feather envelopes,K
+F3G006,3,qualifier,use the blue tray,K
+F3G006,4,time,before the courier arrives,K
+F3G007,1,action,arrange a photograph,K
+F3G007,2,person,Ilyas should take it,K
+F3G007,3,object,Bracken’s foot,K
+F3G007,4,qualifier,left side,K
+F3G008,1,action,jot down,K
+F3G008,2,object,source location of the sound,K
+F3G008,3,qualifier,an approximate location is enough,L
+F3G008,4,condition,only if the carrier rattles again,L
+F3G009,1,action,look up,K
+F3G009,2,object,hatch date,K
+F3G009,3,source,Kite’s passport,K
+F3G009,4,reason,finish the transfer form,K
+F3G010,1,action,clear counter space,K
+F3G010,2,quantity,about an arm’s length,L
+F3G010,3,qualifier,beside the incubator,K
+F3G010,4,reason,morning weigh-in,K
+F3G011,1,person,Fen should do it,K
+F3G011,2,action,chalk the mould number,K
+F3G011,3,object,cope as marking surface,K
+F3G011,4,time,before lunch,K
+F3G012,1,action,weigh the offcuts,K
+F3G012,2,quantity,use kilograms,K
+F3G012,3,qualifier,round to the nearest whole number,L
+F3G012,4,reason,for the tally,K
+F3G013,1,action,find the peal sheet,K
+F3G013,2,source,Ada Pike’s folder,K
+F3G013,3,action,read aloud,K
+F3G013,4,object,tenor bell’s name,K
+F3G014,1,action,mark,K
+F3G014,2,object,wax,K
+F3G014,3,qualifier,where the inscription starts,K
+F3G014,4,skill,I have poor close vision,L
+F3G015,1,action,save a piece,K
+F3G015,2,object,broken core,K
+F3G015,3,quantity,roughly the size of a palm,L
+F3G015,4,reason,tomorrow’s apprentice class,K
+F3G016,1,action,play the recording,K
+F3G016,2,source,St Osyth’s,K
+F3G016,3,quantity,twice,K
+F3G016,4,reason,listen for the hum note,L
+F3G017,1,action,wrap the bronze sample,K
+F3G017,2,object,felt wrapping,K
+F3G017,3,person,Laleh is the recipient,K
+F3G017,4,time,wrap before sending,K
+F3G018,1,action,show me,K
+F3G018,2,object,a rubbing,K
+F3G018,3,qualifier,include only the last word,L
+F3G018,4,condition,if the lettering looks cramped,L
+F3G019,1,action,put on shelf,K
+F3G019,2,object,Moss End’s clapper,K
+F3G019,3,qualifier,low shelf,K
+F3G019,4,skill,I can lift it unaided from that height,L
+F3G020,1,action,write in pencil,K
+F3G020,2,object,diameter,K
+F3G020,3,source,Oriel’s sketch,K
+F3G020,4,qualifier,on the job card,K
+F3G021,1,action,book,K
+F3G021,2,object,end piste,K
+F3G021,3,reason,Mina’s first foil lesson,K
+F3G022,1,action,measure,K
+F3G022,2,object,gap between the frames,K
+F3G022,3,quantity,use centimetres,K
+F3G023,1,action,turn the scoring box,K
+F3G023,2,qualifier,a little toward me,L
+F3G023,3,reason,see the lights past my glove,L
+F3G024,1,action,ask for a check,K
+F3G024,2,person,Joël should check,K
+F3G024,3,object,whether the spare mask has a conductive bib,K
+F3G025,1,action,read aloud,K
+F3G025,2,object,pool order,K
+F3G025,3,source,sheet on the kit cupboard,K
+F3G026,1,action,leave the bag,K
+F3G026,2,qualifier,unzipped,K
+F3G026,3,skill,I can take out foils one-handed,L
+F3G027,1,action,count,K
+F3G027,2,object,left-handed épées,K
+F3G027,3,time,before the visitors arrive,K
+F3G028,1,action,call over to my frame,K
+F3G028,2,person,Coach Bex,K
+F3G028,3,condition,if the red strap slips again,L
+F3G029,1,person,Ravi is the recipient,K
+F3G029,2,object,my bout time,K
+F3G029,3,qualifier,send as a voice note,K
+F3G030,1,action,round the practice attendance,K
+F3G030,2,quantity,nearest ten,L
+F3G030,3,reason,for the newsletter,K
+F3G031,1,action,cross-check,K
+F3G031,2,object,bicycle count,K
+F3G031,3,source,Edda’s boarding tally,K
+F3G032,1,action,place fresh sick bags,K
+F3G032,2,quantity,one at every window seat,K
+F3G032,3,qualifier,in the aft lounge,K
+F3G033,1,action,delay,K
+F3G033,2,object,announcement,K
+F3G033,3,condition,until the engine noise eases somewhat,L
+F3G034,1,action,write down,K
+F3G034,2,object,lost scarf’s colour,K
+F3G034,3,skill,I have trouble distinguishing blue from green,L
+F3G035,1,action,ask for the number of waiting foot passengers,K
+F3G035,2,person,Tomas,K
+F3G035,3,qualifier,at Gull Steps,K
+F3G036,1,object,crossing time,K
+F3G036,2,quantity,round to the nearest five minutes,L
+F3G036,3,reason,for the chalkboard,K
+F3G037,1,action,clip the café receipt,K
+F3G037,2,qualifier,behind the fuel slip,K
+F3G037,3,reason,find the receipt at cash-up,L
+F3G038,1,action,page,K
+F3G038,2,person,greyhound’s owner,K
+F3G038,3,time,before docking,K
+F3G039,1,action,read,K
+F3G039,2,object,new berth number,K
+F3G039,3,source,harbourmaster’s text,K
+F3G040,1,action,leave space clear by the gangway,K
+F3G040,2,quantity,roughly one metre,L
+F3G040,3,reason,room for the pram,K
+F3G041,1,action,copy,K
+F3G041,2,object,sowing month,K
+F3G041,3,source,Auntie Vee’s bean envelope,K
+F3G042,1,action,set aside empty packets,K
+F3G042,2,quantity,six,K
+F3G042,3,reason,school swap,K
+F3G043,1,action,ask,K
+F3G043,2,person,Idris,K
+F3G043,3,object,whether his speckled peas have a local name,K
+F3G044,1,action,write tray labels,K
+F3G044,2,qualifier,use block capitals,K
+F3G044,3,skill,I can read block capitals without my glasses,L
+F3G045,1,action,weigh,K
+F3G045,2,object,runner beans,K
+F3G045,3,quantity,round to the nearest half ounce,L
+F3G046,1,action,enter a question mark,K
+F3G046,2,object,harvest field,K
+F3G046,3,condition,if the donor omitted the year,K
+F3G047,1,action,move the sunflower jar,K
+F3G047,2,qualifier,down one shelf,K
+F3G047,3,reason,younger visitors can reach it,K
+F3G048,1,action,read aloud,K
+F3G048,2,object,passage about saving dill,K
+F3G048,3,source,Nell’s margin notes,K
+F3G049,1,action,store the corn,K
+F3G049,2,object,two lots of Moonbeam corn,K
+F3G049,3,qualifier,use separate drawers,K
+F3G050,1,action,remind me,K
+F3G050,2,object,turning the seed display around,K
+F3G050,3,time,when afternoon sunlight reaches the display,L
+F3G051,1,action,move the lantern,K
+F3G051,2,qualifier,a little left,L
+F3G051,3,reason,keep Kit’s signing hand lit,K
+F3G052,1,action,ask,K
+F3G052,2,person,Soraya,K
+F3G052,3,object,her sign for the ferryman’s name,K
+F3G053,1,action,identify,K
+F3G053,2,object,blackout cue,K
+F3G053,3,source,signed rehearsal video,K
+F3G054,1,action,leave a pause,K
+F3G054,2,quantity,two beats,K
+F3G054,3,qualifier,between the kiss and the caption change,L
+F3G055,1,action,show the entrance cue,K
+F3G055,2,qualifier,face-on,K
+F3G055,3,skill,I miss the cue in profile,L
+F3G056,1,action,shift the spotlight,K
+F3G056,2,qualifier,follow Anouk’s movement,L
+F3G056,3,condition,if Anouk switches signing hands,L
+F3G057,1,action,mark the location,K
+F3G057,2,qualifier,approximate position is enough,L
+F3G057,3,object,where the balcony rail hides my wrists from the audience,L
+F3G058,1,person,understudy is the recipient,K
+F3G058,2,object,mirrored clip,K
+F3G058,3,time,before fight call,K
+F3G059,1,action,round the scene length,K
+F3G059,2,quantity,nearest minute,L
+F3G059,3,reason,for the access guide,K
+F3G060,1,action,flag,K
+F3G060,2,object,captions that reveal the joke,K
+F3G060,3,condition,the caption reveals it before Niko signs it,L

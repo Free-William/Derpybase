@@ -1,0 +1,1 @@
+union of f6-codex-derpy (2e01258a) and f6-gemini-derpy (27fc0aba), both sealed before any run. Field check: 4 of the Codex half's 10 fields echo earlier sets (piano technician = f1 chatgpt-beast; lock keeper ~ f5 canal lock keeper; bell tuner ~ f5 bell founder; falconer ~ f3 falcon hospital). The Gemini half's 12 fields are new.

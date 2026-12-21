@@ -1,0 +1,112 @@
+model,node,reply
+claude-haiku-a,n01,"#1 = rows of file(inputs; claims)
+missing: which claims file counts as the new one
+#2 = without repeats(#1)
+missing: readmissions within 30 days of discharge (no word tests a 30-day window)
+missing: count per hospital (no word reads the hospital from a row)
+every(""month""; #2)"
+claude-haiku-a,n02,"#1 = day of month(missing: this month; 5)
+missing: the date the file landed (no word reads a file's arrival date)
+#2 = not(is before(missing: landing date; #1))
+#3 = either(#2; rows of file(inputs; last month); rows of file(inputs; this month))
+missing: flag the dashboard as stale (no word for flagging)"
+claude-haiku-a,n03,"missing: our total and the finance total as numbers (no names given)
+#1 = then(ask(""Priya""; ""check the totals against finance""); missing: publish)
+#2 = out of(minus(missing: our total; missing: finance total); missing: finance total)
+#3 = more than(#2; 0.01)
+#4 = either(#3; missing: roll back to the last published version; missing: keep the publish)"
+claude-haiku-a,n04,"every(""publish""; missing: record who approved it and when, for audit later)
+missing: audit later (no word for logging or auditing)"
+claude-haiku-a,n05,"missing: hospital rows with discharge count and readmission rate (no word computes a rate from raw rows)
+#1 = keep(missing: hospitals; missing: has at least 50 discharges)
+#2 = in order of(#1; readmission rate)
+#3 = last n of(#2; 10)"
+claude-haiku-a,n06,"missing: number of donated boxes
+missing: families served by each site last week (no word reads that)
+#1 = share out(missing: number of boxes; missing: families per site)
+every(""Saturday""; #1)"
+claude-haiku-a,n07,#1 = either(missing: site is closed for the holiday; missing: nearest open site; missing: its own share)
+claude-haiku-a,n08,"missing: site leads and their numbers (no word reads a contact list)
+#1 = each(missing: site leads; tell(missing: each lead; their number))
+by(#1; missing: Friday noon as a date)"
+claude-haiku-a,n09,"#1 = wait for(missing: the lead's confirmation; 1)
+#2 = came in time(#1; 1)
+missing: call the lead instead (no word for placing a call)"
+claude-haiku-a,n10,"#1 = last n of(missing: student's quiz scores in date order; 3)
+#2 = in order of(#1; score)
+#3 = last n of(#2; 2)
+#4 = average of(#3)
+each(missing: students; #4)"
+claude-haiku-a,n11,"missing: a rule to keep only scores that are not blank (no word composes ""not blank"" as a filter)
+#1 = keep(missing: student's scores; missing: not blank)
+#2 = average of(#1)"
+claude-haiku-a,n12,"#1 = share where(missing: student averages; missing: above 70)
+#2 = more than(#1; 0.5)
+#3 = either(not(#2); tell(missing: user name; ""most students are not above 70""); missing: nothing to tell)"
+claude-haiku-a,n13,"#1 = each(missing: averages; rounded to(missing: this average; 1))
+#2 = each(#1; times(missing: this rounded average; 100))
+missing: show the values with a percent sign (no word for formatting)"
+claude-haiku-a,n14,"#1 = year of(missing: today)
+#2 = minus(#1; 1)
+missing: customers who bought in the year in #2 but not in #1 (no word for purchase lookup or set difference)"
+claude-haiku-a,n15,"#1 = count(missing: the customers from the previous answer)
+#2 = is within(#1; 200; missing: tolerance for ""about"")
+#3 = either(#2; missing: say you are right; tell(missing: user name; the actual count is #1))"
+claude-haiku-a,n16,"missing: each customer's total spend (no word for spend per customer)
+#1 = keep(missing: customers; missing: spent over read cents(500))
+#2 = keep(#1; missing: has not unsubscribed)
+#3 = each(#2; tell(missing: customer; ""a 10% off code""))
+missing: email the code (no word for email)"
+claude-haiku-a,n17,"#1 = share out(missing: list count; {A:1, B:1})
+#2 = try each([""subject line A"", ""subject line B""]; missing: half the list each; missing: opens)
+#3 = wait for(missing: one week passes; 7)
+#4 = more than(missing: opens for A; missing: opens for B)
+#5 = either(#4; missing: keep subject line A; missing: keep subject line B)"
+claude-haiku-a,n18,"#1 = hand to(""Codex""; ""build the fix"")
+#2 = then(#1; hand to(""Gemini""; ""review the fix blind""))
+missing: whether the tests passed (no word reads test results)
+#3 = both(missing: tests passed; missing: review passed)
+#4 = either(#3; hand to(""Claude""; ""merge the fix""); missing: do not merge)"
+claude-haiku-a,n19,"missing: whether the review found a problem (no word checks a review result)
+#1 = up to n tries(hand to(""Codex""; ""fix the problem""); missing: review check; 2)
+#2 = then(#1; ask(""Will""; ""the review still finds a problem after two tries""))"
+claude-haiku-a,n20,"#1 = together(hand to(""box one""; ""run the tests""); hand to(""box two""; ""run the tests""))
+#2 = wait for(missing: both boxes finish; missing: time limit in days)"
+claude-haiku-a,n21,"#1 = when(""anything breaks after the merge""; together(missing: revert the merge; missing: reopen the task))"
+claude-haiku-a,n22,"#1 = unsure as(""open question""; ""whether the blind review catches style problems"")"
+claude-haiku-a,n23,"#1 = each(missing: members; count(missing: months enrolled last year))
+#2 = count where(#1; missing: at least 11 of 12)"
+claude-haiku-a,n24,"#1 = days between(missing: span end; missing: next span start)
+#2 = at least(45; #1)
+#3 = either(#2; missing: still enrolled across the gap; missing: treat as a gap)"
+claude-haiku-a,n25,"#1 = is(missing: state file's value; missing: our enrollment value)
+#2 = either(not(#1); missing: the state file's value; missing: our enrollment value)
+#3 = put together([missing: state file's value, missing: our value])
+missing: an explanation of the difference (no word writes one)"
+claude-haiku-a,n26,"#1 = count(missing: claims as of this run)
+#2 = minus(#1; missing: last run's count)
+every(""quarter""; #2)
+missing: show the change since the last run (no word for showing or storing last run)"
+claude-haiku-a,n27,"#1 = when(""the party reaches the river bank""; missing: roll for danger)
+#2 = either(missing: the roll matches; tell(""the party""; ""a weasel ambush happens""); missing: no ambush)"
+claude-haiku-a,n28,"missing: the players in turn order (none given)
+missing: which players are knocked out (no word for status)
+#1 = keep(missing: players; missing: is not knocked out)
+#2 = next after(#1; missing: current player)"
+claude-haiku-a,n29,"#1 = as it was at(missing: the dice state; missing: time before the last roll)
+#2 = because(missing: undo the last roll; ""I misread the dice"")"
+claude-haiku-a,n30,#1 = then(missing: bring drums in at bar 9; missing: fade bass in over 4 bars)
+claude-haiku-a,n31,"#1 = every nth(missing: chorus loops; 4)
+#2 = until(""the song ends""; missing: loop the chorus, dropping the snare on loops in #1)"
+claude-haiku-a,n32,"#1 = as it was at(missing: project versions; missing: the version before the tempo change)
+missing: restore that version (no word for restoring)"
+claude-haiku-a,n33,"missing: the meeting notes (none given in the request)
+missing: summarize the notes (no word for summary)
+missing: find the action items (no word for finding them)
+#1 = each(missing: action items; field(missing: item; owner))
+#2 = each(missing: action items; field(missing: item; due date))"
+claude-haiku-a,n34,"missing: two days before each due date (days after only adds days; no subtract word)
+#1 = each(missing: owners; remind(missing: owner; missing: their task; missing: two days before due))"
+claude-haiku-a,n35,"#1 = keep(missing: items; missing: is overdue)
+#2 = put together([#1; missing: the other items])
+missing: mark it red (no word for marking or colour)"

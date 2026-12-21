@@ -1,0 +1,13 @@
+cat,category
+q,task or quantity
+g,scope or grouping
+t,time or order
+s,source
+a,actor
+p,permission
+r,purpose or reason
+h,physical action
+v,qualifier or interpretation
+c,condition
+u,unit or rate
+n,rounding

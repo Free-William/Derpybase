@@ -1,0 +1,61 @@
+node,parent,hop,persona,ask,p
+f6g01,,0,marine-buoy-tender,"List every coastal channel buoy whose solar battery bank dropped below 11.8 volts during the last 14 days, sorted from lowest voltage up.",1.0
+f6g02,,0,marine-buoy-tender,"Count active lightstations by headland district where the foghorn compressor missed its monthly pressure check, and flag any district with two or more overdue.",1.0
+f6g03,,0,marine-buoy-tender,Match each offshore spar buoy against the chain inspection ledger and show those whose upper mooring shackle lost more than 12 percent of original thickness.,1.0
+f6g04,,0,marine-buoy-tender,"Compare average lantern flash-rhythm drift before and after winter ice-buoy swaps across outer harbor approaches, excluding buoys struck by vessel traffic.",1.0
+f6g05,,0,marine-buoy-tender,Put any unlit reef beacon on urgent dispatch for the tender crew unless the district engineer already logged a storm deferral with a weather reason.,1.0
+f6g06,,0,seismic-field-tech,Find all broadband seismograph vaults whose GPS clock drift exceeded 5 milliseconds on at least three days this month.,1.0
+f6g07,,0,seismic-field-tech,"Show the top six borehole geophone stations by telemetry packet loss rate over the past 72 hours, along with their last battery swap date.",1.0
+f6g08,,0,seismic-field-tech,"For each mountain seismic subnet, calculate the median background noise floor at night and note any station that went silent for over 6 hours.",1.0
+f6g09,,0,seismic-field-tech,Flag vault sensors whose tilt angle shifted by more than 0.4 degrees since the spring thaw inspection and assign a re-leveling ticket to the regional crew.,1.0
+f6g10,,0,seismic-field-tech,"Hold automatic tremor alerts from any newly installed station until the duty seismologist approves its calibration trace, noting the station serial number.",1.0
+f6g11,,0,neon-tube-bender,List every custom glass sign order whose vacuum manifold failed to reach 4 torr during bombarding in the past two weeks.,1.0
+f6g12,,0,neon-tube-bender,Sum total mercury dose milligrams and argon fill counts by phosphor coating color across all cold-weather outdoor tube runs this quarter.,1.0
+f6g13,,0,neon-tube-bender,Find electrode batches where more than 8 percent of sealed glass units developed dark spots during the 24-hour burn-in rack test.,1.0
+f6g14,,0,neon-tube-bender,Compare average transformer draw in milliamps between ruby-red neon tubes and powder-coated green argon tubes of the same diameter.,1.0
+f6g15,,0,neon-tube-bender,Quarantine any cracked vintage theater letter from re-pumping if the glassmaker marks its lead glass as too brittle for ribbon-burner annealing.,1.0
+f6g16,,0,hyperbaric-life-support,Show all saturation diving runs where chamber carbon-dioxide scrubber sodalime canisters exceeded 18 hours of use without a logged changeout.,1.0
+f6g17,,0,hyperbaric-life-support,Compute the average heliox oxygen fraction and minimum umbilical hot-water temperature per bell sortie over the last 30 days.,1.0
+f6g18,,0,hyperbaric-life-support,Rank commercial decompression schedules by total hold duration and list any run where a medical lock transfer paused the descent clock.,1.0
+f6g19,,0,hyperbaric-life-support,Join diver pressure logs with pre-dive gas cylinder certificates to catch any heliox quad filled more than 60 days before deployment.,1.0
+f6g20,,0,hyperbaric-life-support,Block chamber blowdown clearance whenever chamber humidity exceeds 75 percent unless the diving medical officer signs a written waiver with standby oxygen ready.,1.0
+f6g21,,0,master-milliner,"List bespoke rabbit-fur felt hats waiting on cedar steam blocks longer than 48 hours, grouped by crown block shape.",1.0
+f6g22,,0,master-milliner,Find all custom millinery orders whose brim curl flange changed after final fitting and count how many required re-stiffening with shellac.,1.0
+f6g23,,0,master-milliner,Match client head-conformateur cards to grosgrain sweatband stock and flag sizes where fewer than four matching bands remain on the shelf.,1.0
+f6g24,,0,master-milliner,"Compare pouncing rework rates across fur-hood suppliers over the last two seasons, ignoring trial hoods bought for apprentice practice.",1.0
+f6g25,,0,master-milliner,Hold shipment of any bridal fascinator missing a stitch-inspector stamp and return it to the trimming bench with the wedding date highlighted.,1.0
+f6g26,,0,bonsai-curator,"Show every black-pine specimen overdue for root pruning by more than six months, ordered by tree age from oldest to youngest.",1.0
+f6g27,,0,bonsai-curator,Count potted maples by overwintering cold-frame bench where substrate drainage tests took longer than 45 seconds using coarse akadama mix.,1.0
+f6g28,,0,bonsai-curator,Flag any juniper with copper training wire left on for more than 120 days where no bark-bite check was logged this spring.,1.0
+f6g29,,0,bonsai-curator,Compare nebari root-graft survival percentages between heated greenhouse benches and shaded outdoor racks over the past three years.,1.0
+f6g30,,0,bonsai-curator,Pause exhibition loan requests for any deciduous specimen repotted within the last nine months unless the head curator approves a short indoor display.,1.0
+f6g31,,0,carousel-restorer,List every carved wooden carousel horse whose brass jumper-pole crank showed play above 2 millimeters during the spring safety check.,1.0
+f6g32,,0,carousel-restorer,Total restoration labor hours and gold-leaf sheet count by figure row across inner standers and outer jumpers since January.,1.0
+f6g33,,0,carousel-restorer,Match platform decking sections to sweep-arm bearing logs to identify any deck bay that needed leveling shims twice in the same season.,1.0
+f6g34,,0,carousel-restorer,"Find painted chariot panels where gesso cracking worsened compared to last autumn's condition photos, excluding panels already stripped for repainting.",1.0
+f6g35,,0,carousel-restorer,Lock out the center-pole clutch drive if grease-cup temperature rises above 65 Celsius and alert the park mechanic with the affected bearing number.,1.0
+f6g36,,0,radar-site-engineer,"List all coastal Doppler radar sites where klystron tube runtime crossed 18,000 hours without a scheduled replacement order.",1.0
+f6g37,,0,radar-site-engineer,Rank regional weather radar domes by average pedestal azimuth motor current during gale-force winds over the past six months.,1.0
+f6g38,,0,radar-site-engineer,Check waveguide desiccant dryer logs against humidity alarms to find towers whose pressurization line leaked more than 3 psi overnight.,1.0
+f6g39,,0,radar-site-engineer,Compare clutter-map baseline attenuation before and after applying fresh hydrophobic paint to fiberglass radome panels across highland stations.,1.0
+f6g40,,0,radar-site-engineer,"Defer non-urgent radome caulking whenever severe thunderstorm watch is active in that radar's sector, noting the forecast office watch ID.",1.0
+f6g41,,0,truffle-orchard-manager,"Show all inoculated holm-oak blocks whose topsoil pH dipped below 7.6 in autumn lab assays, sorted from lowest pH upward.",1.0
+f6g42,,0,truffle-orchard-manager,Sum harvested winter truffle grams and calculate extra-grade yield percentage by irrigation dripper zone across December dog-search transects.,1.0
+f6g43,,0,truffle-orchard-manager,Match sapling mycorrhiza certification lots to orchard row maps and find blocks older than six years with zero fruiting finds so far.,1.0
+f6g44,,0,truffle-orchard-manager,"Compare average basket weight per search hour between morning frost runs and afternoon runs, excluding rookie dogs in their first season.",1.0
+f6g45,,0,truffle-orchard-manager,"Hold limestone spreading on any hillside block until the agronomist verifies soil moisture is dry enough to prevent compaction, logging the crew name.",1.0
+f6g46,,0,drydock-dockmaster,List all harbor tugs scheduled for graving dock whose zinc hull anodes have less than 25 percent remaining mass at last dive survey.,1.0
+f6g47,,0,drydock-dockmaster,Count towing winches by fleet class whose brake lining thickness fell below spec and show the three tugs with the heaviest escort hours this year.,1.0
+f6g48,,0,drydock-dockmaster,Join vessel docking plans with timber keel-block inventories to flag any haul-out needing extra bilge cribbing wedges not currently in the yard.,1.0
+f6g49,,0,drydock-dockmaster,"Compare hawser chafing-sleeve replacement frequency before and after switching to synthetic towlines across escort tugs, separating bow and stern winches.",1.0
+f6g50,,0,drydock-dockmaster,"Stop drydock flooding immediately if any azimuth thruster shaft seal leaks during pressure testing, and page the port engineer with the bay number.",1.0
+f6g51,,0,traditional-bowyer,List seasoned yew bow staves stored in the drying loft for at least 36 months whose moisture reading is between 9 and 11 percent.,1.0
+f6g52,,0,traditional-bowyer,Calculate the average draw-weight loss in pounds after 500 tiller pulls grouped by stave wood species across custom longbows finished this year.,1.0
+f6g53,,0,traditional-bowyer,Match cedar arrow shaft spine readings against customer bow orders and flag any dozen lacking at least twelve shafts within a 2-pound spine band.,1.0
+f6g54,,0,traditional-bowyer,"Find bow limbs that kept more than 1.5 inches of string-follow set after heat-tempering compared to their unbraced profile, excluding laminated recurves.",1.0
+f6g55,,0,traditional-bowyer,Reject any Flemish-twist bowstring showing frayed serving loops before dispatch and send a replacement note to the archer with the corrected brace height.,1.0
+f6g56,,0,tatami-weaver,"Show all harvested igusa rush bundles whose kiln moisture reading stayed above 13 percent after drying, ordered by farm lot number.",1.0
+f6g57,,0,tatami-weaver,Count finished tatami mats by brocade border pattern where warp hemp tension alarms tripped during loom weaving in the last 30 days.,1.0
+f6g58,,0,tatami-weaver,Join room layout measurements with compressed straw-core stock to catch any tea-room order requiring non-standard mat width not cut yet.,1.0
+f6g59,,0,tatami-weaver,"Compare stalk breakage rates between first-cut and late-cut rush harvests across lowland paddies, leaving out lots damaged by typhoon lodging.",1.0
+f6g60,,0,tatami-weaver,Hold delivery of any temple-hall mat set until the master weaver checks corner miter seams under raking light and signs the room-grid card.,1.0

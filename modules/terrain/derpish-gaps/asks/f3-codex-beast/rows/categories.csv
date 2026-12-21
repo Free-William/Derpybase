@@ -1,0 +1,11 @@
+cat,category,example,predict,carriers,predicted_loss,why
+action,Action,find work on bank,K,28,4,Majority of blind point predictions (ties keep)
+condition,Condition,until nest inspection,L,15,12,Majority of blind point predictions (ties keep)
+object,Object,last frost date,K,42,0,Majority of blind point predictions (ties keep)
+person,Person,Tova,K,23,0,Majority of blind point predictions (ties keep)
+qualifier,Qualifier,a bit low,L,17,14,Majority of blind point predictions (ties keep)
+quantity,Quantity,kilograms,K,21,10,Majority of blind point predictions (ties keep)
+reason,Reason,plan reed cutting,L,12,12,Majority of blind point predictions (ties keep)
+skill,Skill,can bind thatch,L,7,5,Majority of blind point predictions (ties keep)
+source,Source,pump diary,L,15,15,Majority of blind point predictions (ties keep)
+time,Time,before drying,K,20,6,Majority of blind point predictions (ties keep)

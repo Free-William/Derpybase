@@ -1,0 +1,205 @@
+model,node,reply
+control-haiku,f4cd010,do(Check the lobby sign-out book and show which wheelchairs are still out.)
+control-haiku,f4cd011,do(Have the evening porter fetch those wheelchairs for tomorrow's clinic.)
+control-haiku,f4cd012,"do(Leave one wheelchair by each lift.)
+do(Only the duty manager may change that.)"
+control-haiku,f4cd020,do(Total the clean linen each hospital wing received on Monday.)
+control-haiku,f4cd021,"do(Use the laundry's scale slips.)
+do(Give the weights in kilos to one decimal place.)"
+control-haiku,f4cd022,"do(If a slip is wet and hard to read, have the laundry lead weigh that bag again for payroll.)"
+control-haiku,f4cd030,do(Find the hospital visitor badges that came back late last week.)
+control-haiku,f4cd031,"do(For the security review, show how late each badge was, in minutes.)"
+control-haiku,f4cd032,"do(Let volunteers see the badge return times.)
+do(Only security may see the visitors' names.)"
+control-haiku,f4cd040,do(List the trailers that have been sitting at the dock since before dawn.)
+control-haiku,f4cd041,"do(Use the gate camera clock for all times.)
+do(Do not use the dispatch clock, which runs fast.)"
+control-haiku,f4cd042,"do(Have the yard driver move the oldest trailer to bay six, unless it is still hooked up.)"
+control-haiku,f4cd050,do(Add up today's damaged cartons by vessel for the insurer.)
+control-haiku,f4cd051,"do(Count a crushed corner as damage, even if nothing spilled.)"
+control-haiku,f4cd052,"do(Let the tally clerk flag a carton.)
+do(Do not add a flagged carton to the total until the foreman's initials are on it.)"
+control-haiku,f4cd060,do(Estimate the loose freight on pier four in pounds.)
+control-haiku,f4cd061,do(Round each load up to the next 50 pounds for the hoist.)
+control-haiku,f4cd062,"do(If the tag is gone, have the crane operator weigh that load instead of guessing.)"
+control-haiku,f4cd070,do(Count how many seats are left for Saturday's matinee in the stalls.)
+control-haiku,f4cd071,do(Keep the back row off sale for the school party.)
+control-haiku,f4cd072,"do(At 2:10 p.m., let the box office lead release any of those seats the school has not paid for.)"
+control-haiku,f4cd080,do(Compare walk-up takings with online sales for each night of the run.)
+control-haiku,f4cd081,"do(Use the till roll for walk-up takings.)
+do(Strip out booking fees on both sides.)"
+control-haiku,f4cd082,"do(Show the gap as a percentage of online sales, to two decimal places.)
+do(Leave it blank on nights with zero online sales.)"
+control-haiku,f4cd090,do(Pull up the tickets reprinted two or more times this weekend.)
+control-haiku,f4cd091,do(Ask the usher to tear up the old copies at the door.)
+control-haiku,f4cd092,"do(Only a supervisor may waive that for souvenir tickets.)
+do(Record the reason in the shift log.)"
+control-haiku,f4cd100,do(Check the stewards' notes for garden plots that look a bit neglected.)
+control-haiku,f4cd101,do(Give new growers a fortnight before putting them on that list.)
+control-haiku,f4cd102,"do(For the work day, have the coordinator tie a yellow ribbon on each listed gate.)"
+control-haiku,f4cd110,do(Find how much rain the allotments got each week in June.)
+control-haiku,f4cd111,"do(Read the shed gauge in millimetres.)
+do(Round to the nearest half millimetre.)"
+control-haiku,f4cd112,"do(If the gauge overflowed, mark the reading as a minimum so nobody mistakes it for an exact amount.)"
+control-haiku,f4cd120,do(Find who took more than their share of compost from the garden this spring.)
+control-haiku,f4cd121,"do(Go by the wheelbarrow tally, which allows two barrows per household.)"
+control-haiku,f4cd122,do(Let the shed steward allow an extra barrow for raised beds if there is plenty left.)
+control-haiku,f4cd130,do(List the deeds the county office received by mail but has not indexed yet.)
+control-haiku,f4cd131,do(Sort them by the stamp on the envelope for the backlog meeting.)
+control-haiku,f4cd132,"do(If the stamp is smudged, have intake pencil the arrival date inside the flap.)"
+control-haiku,f4cd140,"do(Find what the clerk's office collected in copy fees last quarter, by branch.)"
+control-haiku,f4cd141,"do(Take refunds off on the day they were paid, not the day of the sale.)"
+control-haiku,f4cd142,"do(Give auditors the figures with cents.)
+do(Round the public figures for the newsletter to the nearest ten dollars.)"
+control-haiku,f4cd150,do(Find marriage registers with a gap in the page numbers in the basement archive.)
+control-haiku,f4cd151,"do(Use the handwritten numbers, not the scanner's count of covers.)"
+control-haiku,f4cd152,"do(Only the records deputy may put a loose page back.)
+do(Two clerks must check the book number first.)"
+control-haiku,f4cd160,do(Find which under-twelves teams still need a referee for Sunday.)
+control-haiku,f4cd161,"do(Do not put a parent on their own child's game, even as a stand-in.)"
+control-haiku,f4cd162,"do(If we are short, let the league chair combine the two early games into a friendly.)"
+control-haiku,f4cd170,do(Find how far each junior relay team ran at yesterday's practice.)
+control-haiku,f4cd171,"do(Use the coach's lap sheet.)
+do(Count the short loop as 180 metres.)"
+control-haiku,f4cd172,"do(Add up the legs.)
+do(Round the total to tenths of a kilometre for the team posters.)"
+control-haiku,f4cd180,do(Find which loaner jerseys are still missing from the youth league kit bags.)
+control-haiku,f4cd181,do(Have each captain shake out the bags before reporting a loss.)
+control-haiku,f4cd182,"do(Let parents see the missing sizes for replacements.)
+do(Keep player names between the coaches.)"
+control-haiku,f4cd190,do(Find what keeps coming back to the repair cafe with the same fault.)
+control-haiku,f4cd191,"do(Match on the serial number from the bench card, not the owner's name.)"
+control-haiku,f4cd192,"do(If the number has worn off, have the greeter tie a fresh tag to the handle for next time.)"
+control-haiku,f4cd200,do(Find how long people usually wait for a sewing repair on busy Saturdays.)
+control-haiku,f4cd201,"do(Time each wait from taking a ticket until someone sits down with the customer, in minutes.)"
+control-haiku,f4cd202,"do(Round waits up to five-minute blocks for the rota.)
+do(Let volunteers see the raw times too.)"
+control-haiku,fg01,"do(Count how many isolation-room turnover tickets waited more than 45 minutes yesterday, using timestamps from the pager dispatch log.)
+do(Use the count for the monthly infection-control huddle.)"
+control-haiku,fg02,"do(For any wing with three or more slow turnovers, have the night porter lead walk the supply closet.)
+do(Have the night porter restock mop heads before 6 a.m.)"
+control-haiku,fg03,"do(Only the EVS supervisor or charge housekeeper may close a biohazard-spill work order.)
+do(Trainees may flag a room as ready but may not sign it off.)"
+control-haiku,fg04,"do(Sum soiled linen weight by ward for the week, using the scale tickets in the basement chute room.)
+do(Round up to the nearest 5 kg for vendor billing.)"
+control-haiku,fg05,"do(If a ward's cart feels unusually damp or smells sour, wheel it straight to the quarantine bay.)
+do(Clip a red tag onto the cart's handle.)"
+control-haiku,fg06,"do(List meal trays delivered late to the fourth floor today, using the kitchen conveyor scan sheet.)
+do(Group the totals by shift.)"
+control-haiku,fg07,"do(Convert bulk broth stock from quarts to liters, to two decimal places.)
+do(Flag anything that looks cloudy for the food-safety inspector.)"
+control-haiku,fg08,"do(Average shuttle loop times between the employee garage and East Entrance during heavy rain.)
+do(Round to the nearest half-minute.)
+do(Send the result to HR so they can adjust shift grace periods.)"
+control-haiku,fg09,"do(When the ticket arm jams during shift change, lift the gate manually with the override key.)
+do(Tell the security desk on channel 2.)"
+control-haiku,fg10,"do(Rank incoming container vessels by overdue berth hours, using the harbor master's morning tide PDF.)
+do(Keep only ships that already have crane gangs assigned.)"
+control-haiku,fg11,"do(Before starting a lift on an older hull, have the hatch clerk inspect the twist-lock pins by hand.)
+do(If any pin looks bent, hold the crane.)"
+control-haiku,fg12,"do(Only a certified crane superintendent may authorize a tandem lift over 40 metric tons.)
+do(Shift planners may draft the sequence but may not clear the hoist.)"
+control-haiku,fg13,"do(Find refrigerated boxes whose plug-in temperature drifted more than 1.5 degrees Celsius from the manifest setpoint.)
+do(Use the handheld wand export from the 4 a.m. round.)"
+control-haiku,fg14,"do(When a cold-chain box trips its breaker twice in one night, have the reefer mechanic reset the relay on the catwalk.)
+do(Have the reefer mechanic hang a yellow repair tag on the box for customs.)"
+control-haiku,fg15,"do(Match outbound drayage gate tickets against the bonded release list, by bill-of-lading number from the EDI customs feed.)
+do(List trucks missing a release stamp for the shift hold board.)"
+control-haiku,fg16,"do(Convert gross chassis weights from pounds to short tons, rounded to two decimal places.)
+do(If a rig is near the bridge limit, hold it until the yard boss checks the axle spacing.)"
+control-haiku,fg17,"do(Count chassis parked in overflow lot C for more than 72 hours.)
+do(Round down to whole days, for demurrage waivers.)"
+control-haiku,fg18,"do(If the license-plate camera fogs over, have the gatehouse clerk step outside with a flashlight.)
+do(Have the clerk write the plate on the paper clipboard and radio lane 3.)"
+control-haiku,fg19,"do(Total comp and rush tickets issued per performance this week, from the will-call ledger.)
+do(Give the totals to the producer so walk-up demand can be compared with advance sales.)"
+control-haiku,fg20,"do(Only the box office manager or season-desk lead may waive the exchange fee.)
+do(Part-time sellers may hold seats for 24 hours but may not zero out the charge.)"
+control-haiku,fg21,"do(On a very busy matinee, have two ushers open the side lobby doors ten minutes early.)
+do(Have them stack extra playbills on the brass rail.)"
+control-haiku,fg22,"do(List patrons who requested aisle transfer seats or captioning glasses for Friday's show.)
+do(Cross-check the web form against the phone-message notebook.)"
+control-haiku,fg23,"do(Before doors open, have the front-of-house captain wipe every captioning headset lens with a dry cloth.)
+do(Have the captain test the battery light.)
+do(Tuck a spare pair behind row G for late arrivals.)"
+control-haiku,fg24,"do(Find school groups whose 25% deposit is due within 10 days.)
+do(Round each balance up to the nearest dollar for the mailed invoice.)"
+control-haiku,fg25,"do(Reconcile nightly cash-drawer slips against card terminal batches.)
+do(Flag any variance larger than $2.00 for the morning deposit bag.)"
+control-haiku,fg26,"do(If the thermal ticket printer runs out of stock mid-line, have the senior clerk hand-number pink voucher stubs.)
+do(Have the senior clerk alert the lobby door checker.)"
+control-haiku,fg27,"do(Count unclaimed artist-pass envelopes left after curtain, using the clipboard by the stage door.)
+do(Keep only names that look unfamiliar, for security.)"
+control-haiku,fg28,"do(List assigned plots with zero volunteer work-day hours logged in the last 30 days, using the waterproof binder in the shed.)
+do(Use the list for the monthly stewardship check.)"
+control-haiku,fg29,"do(Skip any plot that looks actively tended, even if the binder is blank.)
+do(Put a polite spring-renewal reminder card in the member's cubby.)"
+control-haiku,fg30,"do(Only the plot steward and board chair may reassign an abandoned bed.)
+do(Section captains may post a two-week notice but may not hand out keys.)"
+control-haiku,fg31,"do(Sum rain-barrel capture in gallons by week, using the chalk marks on the cistern wall.)
+do(Convert the monthly total to liters, rounded to the nearest 10 liters, for the city grant report.)"
+control-haiku,fg32,"do(When bin 2 feels mostly cool in the middle, have two weekend volunteers fork it over into bin 3.)
+do(Soak any dry pockets with the hose.)"
+control-haiku,fg33,"do(Match borrowed wheelbarrows and broadforks on the checkout board against what is on the hooks Sunday night.)
+do(List missing tools.)"
+control-haiku,fg34,"do(Tighten any loose spade bolts with the wrench on the pegboard.)
+do(Hang a bright tape flag on any handle that feels splintered.)"
+control-haiku,fg35,"do(Total seed-packet donations by crop family.)
+do(Round cash jar receipts to the nearest $0.25.)
+do(Keep heirloom varieties separate for the autumn catalog.)"
+control-haiku,fg36,"do(If a jar of bean seeds looks damp or slightly moldy, set it aside in the quarantine crate.)
+do(Text the seed-swap treasurer before anyone trades it.)"
+control-haiku,fg37,"do(Count marriage licenses issued this month whose 60-day ceremony window closes within the next week.)
+do(Pull dates from the counter register for courtesy reminders.)"
+control-haiku,fg38,"do(Only a sworn deputy clerk may witness the oath and affix the raised seal.)
+do(Seasonal interns may verify photo IDs and print the draft form but may not sign the certificate.)"
+control-haiku,fg39,"do(Calculate recording fees per parcel deed from the page count.)
+do(Round partial pages up to whole pages.)
+do(Show total acreage to three decimal places for the assessor feed.)"
+control-haiku,fg40,"do(If a scanned 1920s deed looks too faint to read the lot bounds, have the archivist pull the leather liber book from vault B.)
+do(Have the archivist photograph the page under natural light.)"
+control-haiku,fg41,"do(Match returned absentee ballot envelopes against the voter roll by precinct.)
+do(Flag duplicates before the canvass board meets.)"
+control-haiku,fg42,"do(When a pollbook tablet loses Wi-Fi on election morning, switch to the printed paper binder in the blue tote.)
+do(Have two bipartisan judges initial every manual lookup.)"
+control-haiku,fg43,"do(Rank mail-in birth-certificate requests by business days waiting.)
+do(Separate rush passport requests into the morning desk tray.)"
+control-haiku,fg44,"do(At 4:30 p.m., reconcile money orders and check stubs against the fee ledger.)
+do(Round postage reimbursements to the nearest cent.)
+do(Lock the pouch in safe 2.)"
+control-haiku,fg45,"do(List Saturday fields that got more than 0.75 inches of rain since midnight, using the park gauge SMS.)
+do(Send the list so coaches can shift U10 games to turf.)"
+control-haiku,fg46,"do(Walk the infield of any borderline diamond in cleats.)
+do(If the pitcher's mound squelches, cancel the morning slot.)
+do(Tape a rainout sheet to the dugout fence.)"
+control-haiku,fg47,"do(Sum missing jerseys and shin guards by division, from the coach sign-out clipboard.)
+do(Round bulk reorder counts up to the nearest half-dozen for the screen printer.)"
+control-haiku,fg48,"do(Check every catcher's helmet strap by hand.)
+do(Toss cracked masks into the scrap bin.)
+do(Leave usable spares on the top rack for playoffs.)"
+control-haiku,fg49,"do(Find weekend matches that still lack a center referee within 48 hours of kickoff, using the assignor spreadsheet.)
+do(List certified refs who worked fewer than two games.)"
+control-haiku,fg50,"do(Only the head referee assigner may approve a junior ref for U14 games.)
+do(Team coaches may suggest substitutes during a no-show but may not finalize the assignment.)"
+control-haiku,fg51,"do(Group snack-stand sales by item.)
+do(Round net fundraiser profit to the nearest $5 for the parents' newsletter.)"
+control-haiku,fg52,"do(When the portable freezer hums loudly or feels lukewarm inside, move the popsicles into the ice chest.)
+do(Call the league treasurer right away.)"
+control-haiku,fg53,"do(Count items checked in today by repair station, using the numbered paper tickets.)
+do(Separate fixed, needs-part, and unfixable outcomes for the city waste-diversion log.)"
+control-haiku,fg54,"do(Estimate avoided landfill weight in kilograms, to one decimal place, using the hanging luggage scale.)
+do(Skip any item that feels too heavy to lift safely alone.)"
+control-haiku,fg55,"do(Only a qualified electrical fixer may open a microwave or mains-powered heater.)
+do(Apprentice volunteers may tighten knobs and clean vents but may not touch live wiring.)"
+control-haiku,fg56,"do(Before plugging a toaster back in, have the electrical fixer unplug the test strip.)
+do(Have the fixer inspect the cord for frayed fabric.)
+do(Have the fixer check continuity with the multimeter, so nobody trips the hall breaker.)"
+control-haiku,fg57,"do(List garments still waiting on zipper pulls or darning yarn for longer than 20 minutes, using the chalk queue board.)
+do(Have the host check whether the owner is still in the hall.)"
+control-haiku,fg58,"do(If a wool sweater looks moth-eaten in several spots, have the mending coach pin a paper note to the sleeve.)
+do(The note should give the yarn weight in grams.)
+do(Show the owner a simple visible-mend stitch.)"
+control-haiku,fg59,"do(Match fuses and thermal cutoffs from the parts caddy against the restock tally sheet from the supply locker.)
+do(Flag any bin with fewer than five pieces left for next month's order.)"
+control-haiku,fg60,"do(When the community hall runs low on extension cords during a crowded afternoon, borrow two reels from the caretaker's closet.)
+do(Tape down every cable across the walkway.)"

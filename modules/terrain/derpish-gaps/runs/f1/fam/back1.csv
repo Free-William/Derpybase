@@ -1,0 +1,417 @@
+model,node,reply
+gemini,cb001,Show me the three loaf types with the earliest sell-out time among sales from a week ago that have a sell-out time recorded.
+gemini,cb002,How many different days did we bake at least 20 of the target loaf?
+gemini,cb003,"Show what the loaf list looked like the day before the price raise compared with now, including which loaves were added and which were removed."
+gemini,cb004,"When a repair is picked up, send a text to the rider with the receipt."
+gemini,cb005,"Text the receipt to whoever should get it: the payer if the repair is a gift, otherwise the rider."
+gemini,cb006,"Work out each sale's net after the card fee, grouped by stall, and total the net per stall."
+gemini,cb007,"When closing, take the total of the amounts in cents, round it to the nearest 5 cents."
+gemini,cb008,Print the envelopes and dry the invitations at the same time and wait for both to finish.
+gemini,cb009,"Ask Jo to sign off on a sample first, and hold the order, saying we're waiting for Jo, until Jo says yes."
+gemini,cb010,"If Jo says no to the design, go back to the design as it was yesterday; otherwise keep the current design on the order."
+gemini,cb011,Show leases ending within 42 days from today.
+gemini,cb012,"Find the units with no tenant, and say it's so we can book cleaners."
+gemini,cb013,"For each order, hold it if the expected delivery might miss the funeral time."
+gemini,cb014,"If the chapel time and ticket time are both given and differ, use both; otherwise use whichever one exists."
+gemini,cb015,"Work out how much oat milk to order from the supplier: the forecast need over the coming days after the current week's cutoff, minus what we have on hand, and not below zero."
+gemini,cb016,"Get the sales figures for the relevant day, using the daily sales and falling back to the forecast if there are none."
+gemini,cb017,Which alterations had more than one redo job?
+gemini,cb018,"For each alteration with fitting jobs, who was the fitter on the oldest one?"
+gemini,cb019,Pair up kids who aren't doing the same experiment.
+gemini,cb020,Pair up kids who aren't from the same family.
+gemini,cb021,"Remind each loan's family that books are due, using the last school day before the due date."
+gemini,cb022,Which loans haven't been renewed?
+gemini,cb023,"Rank the teams by speaker points, highest first, with wins as a tie-breaker, highest first."
+gemini,cb024,"For each side, keep all but the lowest speaker score, dropping one score from the ordered list."
+gemini,cb025,"For each class, work out how many full 30 cm strips fit in its roll."
+gemini,cb026,"For each class, work out the usable length of the roll after setting aside 100 cm, never below zero."
+gemini,cb027,Which students as of noon haven't turned in either form A or form B?
+gemini,cb028,Which students are no longer missing since the last check?
+gemini,cb029,"If a stop's new location is more than a block from the old one, tell the drivers about the stop."
+gemini,cb030,Hold the next step until dispatch confirms the new address.
+gemini,cb031,Ask me about each distinct fraction the kids got wrong.
+gemini,cb032,Keep going with the quiz until the last four answers are all correct.
+gemini,cb033,Pack the boxes in order of expiry date.
+gemini,cb034,Assign today's boxes to walk-ins and show the boxes that are left.
+gemini,cb035,Which draft numbers came from interviews?
+gemini,cb036,"Mark any draft number that is a rough estimate as a guess, and leave the others as they are."
+gemini,cb037,"Find tonight's unfilled shifts today, and the trained volunteers."
+gemini,cb038,"Ask the first backup to take the shift, and if they say no, move on to the next one until someone says yes."
+gemini,cb039,"Ask the next candidate who hasn't been asked yet, and if there's no one left, hold and say no one is left to ask."
+gemini,cb040,"For each visitor, how many came back within 30 days of their first visit?"
+gemini,cb041,"If a visit's pass was shared, mark whether they came back as ""cannot judge""; otherwise as ""came back""."
+gemini,cb042,"Thank each household that donated, once each."
+gemini,cb043,"Ask each family whether their name should go on the wall, and hold their name if they say no."
+gemini,cb044,"Which foster homes can take each dog, where the dog's weight is under the home's weight limit?"
+gemini,cb045,"Add pounds to each dog's weight, rounded to one decimal, while keeping the kilograms."
+gemini,cb046,Draw a map of the washed-out sections from this week's crew notes.
+gemini,cb047,Draw the old route beside the detour.
+gemini,cb048,"When there's a cancellation, offer the cancelled appointment to whoever has been waiting longest on the waitlist."
+gemini,cb049,Offer the cancelled appointment to the next person on the waitlist if the current patient doesn't respond within 15 minutes.
+gemini,cb050,"Every day, ask me when Dad ate breakfast and log it with today's date."
+gemini,cb051,"If an entry has no witness, leave the eaten-at time blank; otherwise use the recorded time."
+gemini,cb052,Convert each walk's distance in meters to miles and total the miles per date.
+gemini,cb053,"For each day, if the phone and watch disagree, mark it as ""disagree""."
+gemini,cb054,Group the overnight records by when they fell asleep.
+gemini,cb055,"Treat an approximate time as a guess, and check whether the actual time is within the margin of it."
+gemini,cb056,"Tomorrow's appointments: tell each patient their prep notes, in their preferred language."
+gemini,cb057,"If a value is missing, ask the recipient for it, and then tell them; otherwise just tell them the note."
+gemini,cb058,"Who was working at desk 1 or desk 2 when the alarm went off, without repeats?"
+gemini,cb059,Tell me what the rota looked like at the target time.
+gemini,cb060,How much faster or slower was the shortest mile after the break compared to the shortest mile before the break?
+gemini,cb061,"Keep the runs that don't lose elevation, so it is fair."
+gemini,cb062,"When the shield drops, ping both healers at once."
+gemini,cb063,"Ping each healer who isn't stunned, or the reserve healer if they're stunned, without repeating anyone."
+gemini,cb064,"When a hint is requested, save the board and then give the hint."
+gemini,cb065,"When the user asks to undo, undo the last hint's board change."
+gemini,cb066,"Show today's games in time order, grouped by player."
+gemini,cb067,Show the games that aren't byes.
+gemini,cb068,Who's next after me in the players?
+gemini,cb069,"Use the slow speed when the doors are closing, otherwise the normal speed."
+gemini,cb070,Share out the loot among the players who were present at the kill.
+gemini,cb071,"Split the coins evenly among the players, round down, and put the remainder into the guild bank."
+gemini,cb072,"Compare my current run's splits against the fastest completed run, showing the time differences for each split."
+gemini,cb073,"Which is faster, the new run or the old record? Keep the better one."
+gemini,cb074,Pair up players so that at least one of each pair knows the rules.
+gemini,cb075,Rotate to the next host every 2 rounds.
+gemini,cb076,Play the alto part and sing the melody at the same time.
+gemini,cb077,Keep playing the tricky bit until I tap stop.
+gemini,cb078,Give me the first five dance tracks under four minutes.
+gemini,cb079,Find the tracks whose artist isn't the same as the previous track's.
+gemini,cb080,"Save a copy of the vocals, then clean them up."
+gemini,cb081,Go back to the vocals as they were before the cleanup.
+gemini,cb082,Start the click two bars ahead of the entry point.
+gemini,cb083,Fade out when the bass joins.
+gemini,cb084,Split the ticket money minus the opener's pay among the recipients.
+gemini,cb085,"Use the door tally if the scanner is offline, otherwise use the scanner tally."
+gemini,cb086,Remind me to practice today if it's within five days of the week start and after dinner.
+gemini,cb087,Don't remind me if I've already played 20 minutes on the target day.
+gemini,cb088,Group the recordings by date and call it a guess.
+gemini,cb089,Tell me the source of the finding.
+gemini,cb090,Whose turn is it for the bins? The housemate after whoever did the latest one in the bin log.
+gemini,cb091,"For upcoming turns, swap in me for the assigned person's turn if they're away, and otherwise leave the turns as they are."
+gemini,cb092,"Every third day at sunrise, water the raised beds."
+gemini,cb093,Hold the watering cycle if there was half an inch of rain overnight.
+gemini,cb094,Which days in the original schedule weren't skipped?
+gemini,cb095,Find the photos taken before the oldest kid's school start date.
+gemini,cb096,Which items aren't among the ones kids don't want to share?
+gemini,cb097,Scale the recipe from 6 servings to 10.
+gemini,cb098,"Scale the recipe, but round the eggs up to a whole number."
+gemini,cb099,How much higher is the average heating bill since the rent increase compared with before?
+gemini,cb100,"Compare the average of recent bills to the average of the same months last year, so winter doesn't skew it."
+gemini,cb101,Tell me if the cat hasn't come in by dusk.
+gemini,cb102,Ask me about the alert and then tell the neighbour.
+gemini,cb103,Which shelves are at least as long as the smallest board?
+gemini,cb104,Add up the shelves' lengths in mm plus 3 for each shelf.
+gemini,cg001,What were the top three pickup slots by number of receipts from last Saturday?
+gemini,cg002,"List the slots in order of start time and by how many orders there are, busiest first, so we know when to bring Jo in."
+gemini,cg003,"Give Jo the count of boxed orders while I check the till, and do both at once."
+gemini,cg004,"Add each quotation with its text, archive, and date, marking the date as a guess if it's doubtful."
+gemini,cg005,"Have the pupils compare the quotes in their own way, then give them my notes afterward, so the pupils form their own views."
+gemini,cg006,"Count the freezer stock and give the count to Mo while I count the rest of the stock, then do Thursday's delivery."
+gemini,cg007,"If Mo is away, give the stock count to the shift lead to initial the sheet; otherwise Mo does it, then file the sheet."
+gemini,cg008,"Write the therapist's exercises on a card, in the order they're shown."
+gemini,cg009,"Write the exercise card with room for notes, mark what ""gentle"" means as missing, and ask the therapist to clarify it at Tuesday's visit."
+gemini,cg010,Which two games we own that fit six players and don't have teams have the shortest play time?
+gemini,cg011,"When the seventh person arrives, tell the newcomer which team games we own fit seven players and ask them to pick one."
+gemini,cg012,"When someone leaves, bring back the saved six-player list."
+gemini,cg013,Mark a breath on the alto breaths that fall between the end of the last tenor note and its start.
+gemini,cg014,"Label all my marks as ""my suggestion"" so nobody mistakes them for the composer's."
+gemini,cg015,"Do the wall repairs then the painting over 2 evenings, and give us a move-out list."
+gemini,cg016,"Ask the landlord to accept the patches; if accepted, drop painting from the move-out tasks, and attach the landlord's approval to the photos."
+gemini,cg017,"Draft a note offering regulars first pick of the damaged jackets, tell the regulars, then list the damaged jackets online."
+gemini,cg018,"By noon Friday, offer regulars the damaged jackets, but hold any torn jacket from getting an offer price based on the shelf price."
+gemini,cg019,Find the readings whose grams match the lab book's rounded value for that reading but not its exact value.
+gemini,cg020,"Flag each reading where the value differs from the raw value, and be able to go back to before the flagging."
+gemini,cg021,"Pair each new walker with a mentor of a different role, and set them up for the first two walker shifts by date."
+gemini,cg022,"If a mentor cancels, ask the coordinator to clear a replacement before the walk starts, and hold the walk if not cleared."
+gemini,cg023,Remind each patient the day before their visit to bring their referral.
+gemini,cg024,"Text the patient the reminder, retry up to two times if it bounces, and if it still bounces put the patient on my call list."
+gemini,cg025,"Make sure my call list doesn't include anyone on Ana's call list, so we don't both ring the same patient."
+gemini,cg026,"When a player steps on the bridge, play the creak sound and shake the bridge until the creak sound ends."
+gemini,cg027,"When a player steps on the bridge, play the creak sound unless they're on the return trip or have a cart; otherwise stay quiet."
+gemini,cg028,"For each bar, clap the rhythm and then play the bar, and give it to Eli as a practice card."
+gemini,cg029,"If the practice card's tempo says ""slowly"", change it to 60 beats per minute so his dad can set the metronome."
+gemini,cg030,"Split the water bill among the people by their share of nights stayed, in cents, rounded."
+gemini,cg031,How much is my share of yesterday's sent email minus my share on the first May bill?
+gemini,cg032,"Use roses where an item's flower is missing, draft a wedding quote, and hold the quote until the couple approves the substitution."
+gemini,cg033,"Hold the quoted price for 10 days, mark the peony cost as worked out, and hold the price if the 10 days have expired."
+gemini,cg034,What are the top five mystery books checked out this term?
+gemini,cg035,"For each book, count the different pupils who checked it out, so one long loan can't skew the display."
+gemini,cg036,"Assign the north beds to Tuesday's crew, who put mulch on the north beds and water them."
+gemini,cg037,"At noon, give Tuesday's crew the soil check and ask them whether to water; if yes, water, otherwise skip, but only if it rained overnight."
+gemini,cg038,"When the whistle starts, ask me if I'm wearing glasses and log it with the current time."
+gemini,cg039,"Mark the whistle log entries whose time was half-remembered as guesses, so the audiologist can tell which entries are rough."
+gemini,cg040,"When the solver asks for the last hint, tell them the last hint, the most revealing one, and not the previous ones."
+gemini,cg041,"Undo the edit to the first hint from yesterday, and tell me the word that got swapped out."
+gemini,cg042,Draw a musical timeline map with the count-in ahead of the bass entrance and where my fill overlaps the first chord.
+gemini,cg043,"Mark the rehearsal tape's tempo as readings and ask Lin to check it, using Lin's check once they've done it."
+gemini,cg044,"Every Sunday, rotate the bins chore to the next person, with me for the bins if there's no assignee."
+gemini,cg045,"Ask both kids whether they agree to swap their turns; if both say yes, swap the chores, otherwise hold, and undo the swap after a week."
+gemini,cg046,"Tell Granddad which jobs were swapped and who now has them, so he knows whom to remind."
+gemini,cg047,Flag repairs that are promised for pickup within the next two hours.
+gemini,cg048,"When a part arrives, tell whoever is assigned to that bike that it has arrived."
+gemini,cg049,"Give each soloist a 10-minute costume fitting; hold it if that's more than the rehearsal time, and run it alongside chorus rehearsal."
+gemini,cg050,"If Bea's bus is on time, put Bea first; otherwise Max, then order the lineup by slot."
+gemini,cg051,"Draft a thank-you to donors who gave only once, mentioning the ramp their gifts will fund."
+gemini,cg052,"Ask finance to confirm the gifts, and hold the thank-you note until they do; send it as a letter from the director to each first-time donor."
+gemini,cg053,"Record the duration in minutes, marked as a guess if it is a guess."
+gemini,cg054,"Record who woke the baby from the nap, leaving it blank if they slept through."
+gemini,cg055,Order players by rating and pair them up so that siblings aren't paired together.
+gemini,cg056,"Save the draw, then handle the late entries, and be able to undo the reshuffle."
+gemini,cg057,The theme lasts 12 seconds; have the final chord land before the host starts speaking.
+gemini,cg058,"For each episode, use the long mix if there's no spoken intro, otherwise the short mix."
+gemini,cg059,Scale the ingredient quantities from the original number of bowls to 6.
+gemini,cg060,"Round the onions to a whole number, and ask Gran about a knob of butter."
+gemini,cg061,"When the delivery scan finishes, hand the dented cartons to Mei."
+gemini,cg062,"Keep cartons off the sales floor until Mei signs, and tell me which cartons Mei released today."
+gemini,cg063,"Tell me the fraction out of a denominator, then the decimal rounded to the number of places."
+gemini,cg064,"Ask me the next problem, tell me to try again if wrong, up to two tries, and then show the working."
+gemini,cg065,Show the three heaviest weigh-in slips from the crew folder.
+gemini,cg066,Round the weights to whole kilos and draw a poster.
+gemini,cg067,Write a draft note asking my brother to cover lunch because I take Mum to her appointment.
+gemini,cg068,"If my brother is busy, write a separate draft request for Jo to cover lunch."
+gemini,cg069,Write a spell that lasts until sunrise or until the caster dismisses it.
+gemini,cg070,The spell has a range of 6 squares; check if the target is within 6 of the origin.
+gemini,cg071,"For keys that buzz after tuning, mark those heard only once as readings."
+gemini,cg072,Ask Sam to test the buzzing keys again while I listen from the back row.
+gemini,cg073,Put the paint labels in order for everything except the hallway.
+gemini,cg074,"For warm white paint with no code, mark it missing and tell me to bring a paint chip."
+gemini,cg075,Write an opening checklist: the first barista weighs the beans and then fills the hopper.
+gemini,cg076,"Record weights in grams, and if the scale flickers add a second weighing."
+gemini,cg077,"Cut the match report to 200 words, and mark which quotes are from the captain."
+gemini,cg078,Tell the reporter about the cuts and ask the coach to clear her quote.
+gemini,cg079,Ask the learner to choose a passage after a 10-minute reading warm-up.
+gemini,cg080,"When the learner stalls on a word, ask them to try the word again, and if they're still stalled, read the word aloud."
+gemini,cg081,Write a draft message asking Lee whether he wants company during tomorrow's infusion.
+gemini,cg082,Write that I'll stay twenty minutes unless Lee asks me to leave sooner.
+gemini,cg083,"Rank players by the total of their top two scores, treating word-of-mouth scores as readings."
+gemini,cg084,Players can dispute a score by the end of the week; hold the correction until the referee approves it.
+gemini,cg085,"The flute solo, then my entrance."
+gemini,cg086,"Change the score bar to the conductor's new fingering, undoing it, and then rehearse."
+gemini,cg087,"Cool the biscuits, then ice them, in Celsius, and write out the biscuit recipe."
+gemini,cg088,"Add a bake cue ""until golden"" to the biscuit recipe and ask my granddaughter what colour she sees on her first batch, when it's done."
+gemini,cg089,Draft an invoice with a flat rate for the first sketch plus revisions at the hourly rate.
+gemini,cg090,"When the client accepts the cover, date the invoice that day and make payment due 30 days later."
+gemini,cg091,"Group the pupils by coach, hand each group's count to the assigned adult, then depart."
+gemini,cg092,"If the first count is short of what's expected, have the assigned adult count again, and if still short, phone the office to say the count is short."
+gemini,cg093,"How much more ticket income did we have this winter than last winter, from the door sheets?"
+gemini,cg094,"Round the increase, and mark it as a late fix unless refunds have cleared."
+gemini,cg095,Write a call script that asks the venue how wide its accessible entrance is in centimetres.
+gemini,cg096,"If the front desk's answer is a guess, ask the building manager to measure the accessible entrance width in centimetres, and write it into the call script."
+gemini,cg097,"Have a volunteer explain one round, then have the newcomers play."
+gemini,cg098,"Hold the open seat for late arrivals until 8:00, then ask the first on the waiting list to take it if it's still open."
+gemini,cg099,Show the three shortest clean edits from the label's track sheet.
+gemini,cg100,"If two edits have the same duration, ask the presenter to choose one and say why, and remind the producer tomorrow."
+gemini,cg101,"Each week, rotate to the next person after last week's first, when the cheap rate starts."
+gemini,cg102,"If the wash fails, try again up to two times with the current person, before the next slot starts."
+gemini,cg103,"Show the five lowest-selling jams on Sunday from the tally cards, by jars sold."
+gemini,cg104,"For each flavour this week, mark whether it moved up compared to a week ago, treating smudged tallies as readings."
+"qwen3.5:9b (local, untuned)",cb001,Which three loaves sold out on the earliest days of the month?
+"qwen3.5:9b (local, untuned)",cb002,How many days did we bake at least 20 of a loaf?
+"qwen3.5:9b (local, untuned)",cb003,There are no steps.
+"qwen3.5:9b (local, untuned)",cb004,"When a repair is picked up, text the rider."
+"qwen3.5:9b (local, untuned)",cb005,"If it's a gift, tell the payer; otherwise tell the receiver."
+"qwen3.5:9b (local, untuned)",cb006,Take each stall's net takings minus the card fees.
+"qwen3.5:9b (local, untuned)",cb007,Round it to the nearest 5.
+"qwen3.5:9b (local, untuned)",cb008,Print the envelopes and dry the invitations at the same time and wait for both.
+"qwen3.5:9b (local, untuned)",cb009,"Wait for Jo to sign off on a sample, and hold the order until then."
+"qwen3.5:9b (local, untuned)",cb010,There are no steps.
+"qwen3.5:9b (local, untuned)",cb011,"Show the leases that are ending soon, and how many days from now."
+"qwen3.5:9b (local, untuned)",cb012,There are no steps.
+"qwen3.5:9b (local, untuned)",cb013,How many orders might miss the funeral?
+"qwen3.5:9b (local, untuned)",cb014,There are no steps.
+"qwen3.5:9b (local, untuned)",cb015,There are no steps.
+"qwen3.5:9b (local, untuned)",cb016,There are no steps.
+"qwen3.5:9b (local, untuned)",cb017,How many alterations were redone?
+"qwen3.5:9b (local, untuned)",cb018,There are no steps.
+"qwen3.5:9b (local, untuned)",cb019,Pair up the kids who chose different experiments.
+"qwen3.5:9b (local, untuned)",cb020,There are no steps.
+"qwen3.5:9b (local, untuned)",cb021,"Remind the families that books are due, a few days ahead of the due date."
+"qwen3.5:9b (local, untuned)",cb022,There are no steps.
+"qwen3.5:9b (local, untuned)",cb023,"Rank the teams by wins, and show their speaker points."
+"qwen3.5:9b (local, untuned)",cb024,Group the speaker scores by side and drop the lowest one.
+"qwen3.5:9b (local, untuned)",cb025,How many rolls have a strip length of at least 30 cm?
+"qwen3.5:9b (local, untuned)",cb026,There are no steps.
+"qwen3.5:9b (local, untuned)",cb027,There are no steps.
+"qwen3.5:9b (local, untuned)",cb028,There are no steps.
+"qwen3.5:9b (local, untuned)",cb029,Tell the drivers.
+"qwen3.5:9b (local, untuned)",cb030,Wait for dispatch to give the new address.
+"qwen3.5:9b (local, untuned)",cb031,There are no steps.
+"qwen3.5:9b (local, untuned)",cb032,There are no steps.
+"qwen3.5:9b (local, untuned)",cb033,Order the boxes by expiration date.
+"qwen3.5:9b (local, untuned)",cb034,Which boxes have today's date?
+"qwen3.5:9b (local, untuned)",cb035,There are no steps.
+"qwen3.5:9b (local, untuned)",cb036,There are no steps.
+"qwen3.5:9b (local, untuned)",cb037,There are no steps.
+"qwen3.5:9b (local, untuned)",cb038,Try each backup until one agrees with yes.
+"qwen3.5:9b (local, untuned)",cb039,There are no steps.
+"qwen3.5:9b (local, untuned)",cb040,How many visitors came back within 30 days?
+"qwen3.5:9b (local, untuned)",cb041,"If the pass was shared, mark it as maybe; otherwise not shared."
+"qwen3.5:9b (local, untuned)",cb042,Thank each household.
+"qwen3.5:9b (local, untuned)",cb043,There are no steps.
+"qwen3.5:9b (local, untuned)",cb044,There are no steps.
+"qwen3.5:9b (local, untuned)",cb045,There are no steps.
+"qwen3.5:9b (local, untuned)",cb046,Show the crew notes.
+"qwen3.5:9b (local, untuned)",cb047,There are no steps.
+"qwen3.5:9b (local, untuned)",cb048,Group the cancellations by wait time and tell the one who has waited the longest.
+"qwen3.5:9b (local, untuned)",cb049,"Wait 15 minutes, then go to the next person."
+"qwen3.5:9b (local, untuned)",cb050,"Check Dad's date, and hold it."
+"qwen3.5:9b (local, untuned)",cb051,There are no steps.
+"qwen3.5:9b (local, untuned)",cb052,Show each walk's distance for today and yesterday.
+"qwen3.5:9b (local, untuned)",cb053,How many days did the phone and the watch disagree?
+"qwen3.5:9b (local, untuned)",cb054,Group the overnight records by the date people fell asleep.
+"qwen3.5:9b (local, untuned)",cb055,There are no steps.
+"qwen3.5:9b (local, untuned)",cb056,There are no steps.
+"qwen3.5:9b (local, untuned)",cb057,"Ask before sending, and tell whoever runs this by Tuesday."
+"qwen3.5:9b (local, untuned)",cb058,There are no steps.
+"qwen3.5:9b (local, untuned)",cb059,Look up the rota and hold it for corrections.
+"qwen3.5:9b (local, untuned)",cb060,How much did the fastest mile change before and after the break?
+"qwen3.5:9b (local, untuned)",cb061,There are no steps.
+"qwen3.5:9b (local, untuned)",cb062,"Ping both healers, one then the other."
+"qwen3.5:9b (local, untuned)",cb063,"If one is stunned, ping the reserve; otherwise ping the healer."
+"qwen3.5:9b (local, untuned)",cb064,Publish the board and give a hint.
+"qwen3.5:9b (local, untuned)",cb065,"Undo the hint by adding a new act that takes it back, kept beside it."
+"qwen3.5:9b (local, untuned)",cb066,How many players won three games straight today?
+"qwen3.5:9b (local, untuned)",cb067,There are no steps.
+"qwen3.5:9b (local, untuned)",cb068,There are no steps.
+"qwen3.5:9b (local, untuned)",cb069,There are no steps.
+"qwen3.5:9b (local, untuned)",cb070,Share the loot among the players who were present at the kill.
+"qwen3.5:9b (local, untuned)",cb071,There are no steps.
+"qwen3.5:9b (local, untuned)",cb072,Compare each split with the best completed run.
+"qwen3.5:9b (local, untuned)",cb073,There are no steps.
+"qwen3.5:9b (local, untuned)",cb074,There are no steps.
+"qwen3.5:9b (local, untuned)",cb075,There are no steps.
+"qwen3.5:9b (local, untuned)",cb076,Play the alto part and the melody at the same time.
+"qwen3.5:9b (local, untuned)",cb077,There are no steps.
+"qwen3.5:9b (local, untuned)",cb078,Show the first five tracks under four minutes.
+"qwen3.5:9b (local, untuned)",cb079,There are no steps.
+"qwen3.5:9b (local, untuned)",cb080,Save a copy of the vocals before cleaning them up.
+"qwen3.5:9b (local, untuned)",cb081,Show the chorus as it was the day before.
+"qwen3.5:9b (local, untuned)",cb082,There are no steps.
+"qwen3.5:9b (local, untuned)",cb083,There are no steps.
+"qwen3.5:9b (local, untuned)",cb084,There are no steps.
+"qwen3.5:9b (local, untuned)",cb085,There are no steps.
+"qwen3.5:9b (local, untuned)",cb086,"Remind me to practice on weekdays, after dinner."
+"qwen3.5:9b (local, untuned)",cb087,Check whether I've played within 20 minutes on a given day of the month.
+"qwen3.5:9b (local, untuned)",cb088,There are no steps.
+"qwen3.5:9b (local, untuned)",cb089,"Check the tape label, and use the sound if it matches."
+"qwen3.5:9b (local, untuned)",cb090,There are no steps.
+"qwen3.5:9b (local, untuned)",cb091,There are no steps.
+"qwen3.5:9b (local, untuned)",cb092,"Every 3 days at sunrise, water."
+"qwen3.5:9b (local, untuned)",cb093,There are no steps.
+"qwen3.5:9b (local, untuned)",cb094,There are no steps.
+"qwen3.5:9b (local, untuned)",cb095,Find the photos taken before the kids started school.
+"qwen3.5:9b (local, untuned)",cb096,Which ones aren't among the ones the kids asked me not to share?
+"qwen3.5:9b (local, untuned)",cb097,Scale six servings up to ten servings.
+"qwen3.5:9b (local, untuned)",cb098,There are no steps.
+"qwen3.5:9b (local, untuned)",cb099,There are no steps.
+"qwen3.5:9b (local, untuned)",cb100,There are no steps.
+"qwen3.5:9b (local, untuned)",cb101,Wait for the cat until dusk.
+"qwen3.5:9b (local, untuned)",cb102,"Try my neighbour, and wait 10 for a response."
+"qwen3.5:9b (local, untuned)",cb103,How many shelves are as long as the smallest board?
+"qwen3.5:9b (local, untuned)",cb104,There are no steps.
+"qwen3.5:9b (local, untuned)",cg001,What are the three least popular pickup slots from the till receipts?
+"qwen3.5:9b (local, untuned)",cg002,Group the slots by time and put them in order of time.
+"qwen3.5:9b (local, untuned)",cg003,Count the boxed orders I've checked and tell Jo now.
+"qwen3.5:9b (local, untuned)",cg004,Pair up the quotation with its fields from the archive.
+"qwen3.5:9b (local, untuned)",cg005,There are no steps.
+"qwen3.5:9b (local, untuned)",cg006,There are no steps.
+"qwen3.5:9b (local, untuned)",cg007,"If Mo is away, tell the shift lead to initial the sheet before filing it."
+"qwen3.5:9b (local, untuned)",cg008,Show the exercises in the order they're shown.
+"qwen3.5:9b (local, untuned)",cg009,Tell me by Tuesday.
+"qwen3.5:9b (local, untuned)",cg010,Show the two shortest games we own that seat six without teams.
+"qwen3.5:9b (local, untuned)",cg011,"Ask them, and do it by then."
+"qwen3.5:9b (local, untuned)",cg012,"Save it, and set its value."
+"qwen3.5:9b (local, untuned)",cg013,"Count the alto notes where we breathe, after the tenor's last note."
+"qwen3.5:9b (local, untuned)",cg014,"Tell the marks their label is set to ""my suggestion""."
+"qwen3.5:9b (local, untuned)",cg015,"Do the wall repairs and the painting, one ahead of the other, within two evenings."
+"qwen3.5:9b (local, untuned)",cg016,Check with the landlord about the patches and keep the photos.
+"qwen3.5:9b (local, untuned)",cg017,"Message the regulars about the damaged jackets by email, before listing them online."
+"qwen3.5:9b (local, untuned)",cg018,"Hold the offer until noon Friday and add the shelf price, with a reason."
+"qwen3.5:9b (local, untuned)",cg019,Check each lab book reading is within 1 cent of the other.
+"qwen3.5:9b (local, untuned)",cg020,There are no steps.
+"qwen3.5:9b (local, untuned)",cg021,Pair up new dog walkers with mentors for 2 shifts.
+"qwen3.5:9b (local, untuned)",cg022,There are no steps.
+"qwen3.5:9b (local, untuned)",cg023,Remind the patients to bring their referral.
+"qwen3.5:9b (local, untuned)",cg024,"Try texting, and if it bounces put the patient on the call list."
+"qwen3.5:9b (local, untuned)",cg025,There are no steps.
+"qwen3.5:9b (local, untuned)",cg026,There are no steps.
+"qwen3.5:9b (local, untuned)",cg027,There are no steps.
+"qwen3.5:9b (local, untuned)",cg028,There are no steps.
+"qwen3.5:9b (local, untuned)",cg029,Tell Dad to set it to 60.
+"qwen3.5:9b (local, untuned)",cg030,"Share the water bill by nights stayed, rounded to 2."
+"qwen3.5:9b (local, untuned)",cg031,There are no steps.
+"qwen3.5:9b (local, untuned)",cg032,There are no steps.
+"qwen3.5:9b (local, untuned)",cg033,Hold the price for 10 days and call the peony cost an estimate.
+"qwen3.5:9b (local, untuned)",cg034,Which five mystery books were checked out least this term?
+"qwen3.5:9b (local, untuned)",cg035,How many renewals were by a different pupil taking the book?
+"qwen3.5:9b (local, untuned)",cg036,"Tell Tuesday's crew about the north beds and water them, after the mulch goes down."
+"qwen3.5:9b (local, untuned)",cg037,There are no steps.
+"qwen3.5:9b (local, untuned)",cg038,Check each reading against the list and tell the count.
+"qwen3.5:9b (local, untuned)",cg039,There are no steps.
+"qwen3.5:9b (local, untuned)",cg040,Give the least revealing hint first and wait for the response.
+"qwen3.5:9b (local, untuned)",cg041,There are no steps.
+"qwen3.5:9b (local, untuned)",cg042,Count the bass entrances that are before.
+"qwen3.5:9b (local, untuned)",cg043,There are no steps.
+"qwen3.5:9b (local, untuned)",cg044,There are no steps.
+"qwen3.5:9b (local, untuned)",cg045,There are no steps.
+"qwen3.5:9b (local, untuned)",cg046,There are no steps.
+"qwen3.5:9b (local, untuned)",cg047,How many repairs are promised for pickup within the next 2 days?
+"qwen3.5:9b (local, untuned)",cg048,"When a part arrives, tell the mechanic handling that bike."
+"qwen3.5:9b (local, untuned)",cg049,"Do the costume fittings while the chorus rehearses, 10 minutes each, and tell each soloist."
+"qwen3.5:9b (local, untuned)",cg050,There are no steps.
+"qwen3.5:9b (local, untuned)",cg051,Draft a thank-you.
+"qwen3.5:9b (local, untuned)",cg052,"Wait for finance to confirm the gifts, and send the note by email from the director."
+"qwen3.5:9b (local, untuned)",cg053,Show the diary's nap entries and their duration.
+"qwen3.5:9b (local, untuned)",cg054,There are no steps.
+"qwen3.5:9b (local, untuned)",cg055,"Pair up the players by rating, but not siblings."
+"qwen3.5:9b (local, untuned)",cg056,Draw it.
+"qwen3.5:9b (local, untuned)",cg057,There are no steps.
+"qwen3.5:9b (local, untuned)",cg058,There are no steps.
+"qwen3.5:9b (local, untuned)",cg059,Look up the quantities on Gran's handwritten card and scale them for 6.
+"qwen3.5:9b (local, untuned)",cg060,Round the onions down to a whole number.
+"qwen3.5:9b (local, untuned)",cg061,"When the delivery scan finishes, add the dented cartons to the inspection list and tell Mei."
+"qwen3.5:9b (local, untuned)",cg062,There are no steps.
+"qwen3.5:9b (local, untuned)",cg063,There are no steps.
+"qwen3.5:9b (local, untuned)",cg064,"Try each problem, retrying."
+"qwen3.5:9b (local, untuned)",cg065,What are the three lowest-count weigh-in slips from the crew's map?
+"qwen3.5:9b (local, untuned)",cg066,Round the weights down and keep the raw list unrounded.
+"qwen3.5:9b (local, untuned)",cg067,Message my brother to ask him to cover lunch.
+"qwen3.5:9b (local, untuned)",cg068,There are no steps.
+"qwen3.5:9b (local, untuned)",cg069,There are no steps.
+"qwen3.5:9b (local, untuned)",cg070,There are no steps.
+"qwen3.5:9b (local, untuned)",cg071,"Which keys buzz after tuning, and how many did I say yes to?"
+"qwen3.5:9b (local, untuned)",cg072,Tell Sam about it.
+"qwen3.5:9b (local, untuned)",cg073,"Count the labels in the shed, plus the hallway."
+"qwen3.5:9b (local, untuned)",cg074,There are no steps.
+"qwen3.5:9b (local, untuned)",cg075,"The first barista weighs the beans before filling the hopper, both at once."
+"qwen3.5:9b (local, untuned)",cg076,There are no steps.
+"qwen3.5:9b (local, untuned)",cg077,There are no steps.
+"qwen3.5:9b (local, untuned)",cg078,"Tell the reporter about the cuts, and have the coach clear her quote."
+"qwen3.5:9b (local, untuned)",cg079,There are no steps.
+"qwen3.5:9b (local, untuned)",cg080,"If the learner stalls on a word, prompt them."
+"qwen3.5:9b (local, untuned)",cg081,Message Lee by Tuesday to ask whether he wants company.
+"qwen3.5:9b (local, untuned)",cg082,"If he asks me to leave sooner, I'll stay 20 minutes at most."
+"qwen3.5:9b (local, untuned)",cg083,"Group the players by runs, and show the last two by score."
+"qwen3.5:9b (local, untuned)",cg084,"Players get until Friday to dispute a score, and I tell the referee."
+"qwen3.5:9b (local, untuned)",cg085,There are no steps.
+"qwen3.5:9b (local, untuned)",cg086,"Tell the conductor to pencil in the new fingering and remind me to erase it, by rehearsal."
+"qwen3.5:9b (local, untuned)",cg087,There are no steps.
+"qwen3.5:9b (local, untuned)",cg088,Ask my granddaughter about the first batch.
+"qwen3.5:9b (local, untuned)",cg089,Show the first sketch's flat rate and count the revisions.
+"qwen3.5:9b (local, untuned)",cg090,"When the client accepts the cover, set the date and have payment due 30 days later."
+"qwen3.5:9b (local, untuned)",cg091,Group the pupils by coach and count each group.
+"qwen3.5:9b (local, untuned)",cg092,How many adults are present?
+"qwen3.5:9b (local, untuned)",cg093,Show the door sheets from before last winter.
+"qwen3.5:9b (local, untuned)",cg094,Round the increase and hold it with a provisional note until refunds clear.
+"qwen3.5:9b (local, untuned)",cg095,Message the venue to ask about the width of the accessible entrance.
+"qwen3.5:9b (local, untuned)",cg096,Ask the building manager.
+"qwen3.5:9b (local, untuned)",cg097,There are no steps.
+"qwen3.5:9b (local, untuned)",cg098,There are no steps.
+"qwen3.5:9b (local, untuned)",cg099,Show the three shortest clean edits from the label's track sheet.
+"qwen3.5:9b (local, untuned)",cg100,There are no steps.
+"qwen3.5:9b (local, untuned)",cg101,There are no steps.
+"qwen3.5:9b (local, untuned)",cg102,Try each person on the wash.
+"qwen3.5:9b (local, untuned)",cg103,What are the five least-sold jams on Sunday from the tally cards?
+"qwen3.5:9b (local, untuned)",cg104,There are no steps.

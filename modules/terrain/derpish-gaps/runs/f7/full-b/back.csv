@@ -1,0 +1,121 @@
+model,node,reply
+haiku-full-b,f7cb011,Give me the ID of every ball that failed the rattle check before warmup.
+haiku-full-b,f7cb012,"Show which court each ball came off, always, even if the ball has since been replaced, and match the balls to the courts by that court."
+haiku-full-b,f7cb013,Take the spare time of each court end and tell me which court ends have one within 2 minutes of the court time.
+haiku-full-b,f7cb014,Give me the time of each whistle.
+haiku-full-b,f7cb015,"For the whistles that are timeouts, count them; if there are at least 2, use the earlier of whistle 1 and whistle 2, otherwise use the only whistle."
+haiku-full-b,f7cb016,"Take the delays longer than 0 seconds, get each delay in seconds, and message the referee those through the usual channel."
+haiku-full-b,f7cb021,Take the stags that have both antlers at spring count and group them by enclosure.
+haiku-full-b,f7cb022,Take the left-side antlers and give me the one with the earliest loss date.
+haiku-full-b,f7cb023,"For each shed, find the camera sighting of that animal that is nearest by distance."
+haiku-full-b,f7cb024,"If the head is turned away, mark the side of the antler as ""cannot judge""; otherwise use the side from the antlers."
+haiku-full-b,f7cb025,Pair up the antlers whose found locations are within 50 metres of each other.
+haiku-full-b,f7cb026,"Take the finds that aren't among the matched finds, and draw them by slope with north at the top, the way the requester wants."
+haiku-full-b,f7cb031,"Take the first train that is empty and get its lap bar readings; if the spare train ran, put those together with the spare train's lap bar readings, otherwise just use the first train's."
+haiku-full-b,f7cb032,"Get how many pushes each seat takes to latch, and keep the seats that need at least 2."
+haiku-full-b,f7cb033,"For each row, get its outside seats and compare the left outside seat with the right outside seat."
+haiku-full-b,f7cb034,"Take the runs whose type is test dummy, then take all the other runs and compare the left outside seat with the right outside seat for each."
+haiku-full-b,f7cb035,"If there are at least 2 consecutive bar failures, mark the whole car for a repeat check."
+haiku-full-b,f7cb036,Put the car numbers in track order from the nose and print them in that order.
+haiku-full-b,f7cb041,"Show the iris samples under north light, matched last week, with an approved status."
+haiku-full-b,f7cb042,Hand it to the colour checker to judge which trial looked greener under the fitting room lamps.
+haiku-full-b,f7cb043,Group the trials by pigment lot and show the backing shade for each lot.
+haiku-full-b,f7cb044,"If the match count is 1, use all the trials; otherwise keep only the trials whose backing isn't clear."
+haiku-full-b,f7cb045,"For each lot, take the first trial in order of lightness, palest first, and match those to the daylight references by lot."
+haiku-full-b,f7cb046,"Ask the data owner whether the requester may have the sheet with case numbers instead of patient names, and check that the requester is allowed to get it."
+haiku-full-b,f7cb051,Take the empty carriers on the midnight shift and put them in order of return time.
+haiku-full-b,f7cb052,"Group the carrier passes by diverter, count each group, and keep the carriers with at least 2."
+haiku-full-b,f7cb053,Take the second pass time and subtract the arrival time from it.
+haiku-full-b,f7cb054,"Take the traffic that isn't on the workshop loop route, and show the workshop loop traffic separately."
+haiku-full-b,f7cb055,"If the destination changed mid-trip, use the last station; otherwise use all stations; then give the delay at those stations."
+haiku-full-b,f7cb056,Get the median delay for each station and give me the first 3 stations in that order.
+haiku-full-b,f7cb061,Take the second-quarter exclusions and the second-quarter referee signals and put them together.
+haiku-full-b,f7cb062,Count the games where possession changed and which ended early.
+haiku-full-b,f7cb063,"Group the results by cap number, and also group them by opposing team."
+haiku-full-b,f7cb064,Check that there are no reentries where the reentry time is before the flag time.
+haiku-full-b,f7cb065,"If the bench clock and the game clock are more than 1 second apart, use the bench video time; otherwise use the game clock time."
+haiku-full-b,f7cb066,Take the calls that are uncertain and mark them in pencil on the review copy.
+haiku-full-b,f7cb071,"Take the pearls sorted on Monday that aren't in the auction lots, and bring up the loose pearls."
+haiku-full-b,f7cb072,"Get each pearl's lustre grade under the second lamp, and keep the pearls where it is lower than the grade under the other lamp."
+haiku-full-b,f7cb073,"Get the surface marks and the colour notes for the pearls, and show surface marks separately from colour notes."
+haiku-full-b,f7cb074,"Take the pearls that are drilled, then the ones that aren't, and keep the drilled pearls on the sheet."
+haiku-full-b,f7cb075,"If the size distance is equal, use the candidate pearl with the smallest pink overtone; otherwise use the one closest in size."
+haiku-full-b,f7cb076,Get the size of the matched pairs and put the pairs in order of size.
+haiku-full-b,f7cb081,"Take the overnight recordings of the cast iron main, with the original audio."
+haiku-full-b,f7cb082,Pair up the sensors that have the same hiss.
+haiku-full-b,f7cb083,Subtract the arrival at the reference probe from the arrival at the east probe.
+haiku-full-b,f7cb084,Take the stretches that aren't in the starting-up pump state.
+haiku-full-b,f7cb085,"If the peak is split, give both leak location A and leak location B; otherwise give the leak location; keep it until the next listening round."
+haiku-full-b,f7cb086,Get the distance of the spots from the upstream valve and mark those spots at these distances in metres.
+haiku-full-b,f7cb091,Take the clutches hatched last month on the upper cabinet shelf and give me the dam ID of each.
+haiku-full-b,f7cb092,"Take the eggs that haven't been opened, group them by clutch, and count each group."
+haiku-full-b,f7cb093,"Take the siblings on a different shelf, get their hatch time, and compare it with the hatch time on the other shelf."
+haiku-full-b,f7cb094,Take the eggs that weren't moved between shelves after the first week.
+haiku-full-b,f7cb095,"If the hatch was spotted at dawn, use the days between the last check and the hatch; otherwise use the hatch date."
+haiku-full-b,f7cb096,"Group the clutches by shelf and, for each, subtract the smallest hatch days from the largest."
+haiku-full-b,f7cb101,"Take the writing samples with a missing witness slip that arrived this morning, and group them by courier."
+haiku-full-b,f7cb102,Set aside the samples whose type is the requested one.
+haiku-full-b,f7cb103,"Pair up the samples written with the same pen, and keep the pairs from different days."
+haiku-full-b,f7cb104,"Take the samples that are copies, then pair up the rest with the same pen."
+haiku-full-b,f7cb105,"Group the sheets by number, count each group, and show both scans under the earlier receipt."
+haiku-full-b,f7cb106,Replacing signatures with grey boxes is allowed only for the public set.
+haiku-full-b,f7ld01,"Take the Q3 call-out logs for utility lines where the confirmed burial depth is under 18 inches, group them by street segment, and flag the blocks needing priority trench permits."
+haiku-full-b,f7ld02,"Take the days from 1 May to 30 June, get the safety checklists on those dates, match them to water main crossings from the GPS logs by crossing, keep those without a clearance mark, and hand them to the supervisor for immediate review by Tuesday."
+haiku-full-b,f7ld03,"Count active utility conflicts by street segment, keep segments with at least 3, and find the oldest unresolved gas line permit by permit date. Rank the street segments by total active conflicts, ties broken by the oldest unresolved gas line permit, and give them to the field coordination lead to update the excavation maps."
+haiku-full-b,f7ld04,"Take the safety checklists with a calibration timestamp under 48 hours old, leave out residential driveways, and split them into April and March. For each, divide confirmed electric conduit crossings by unmarked underground spots, compare the two ratios, and explain whether exposure risk is trending up or down."
+haiku-full-b,f7ld05,"Take the conflict reports for the downtown corridor from the last 60 days, put them together with the municipal permit database, keep those on a gas line crossing the trench path, and take the first 3 by depth variance. Hard stop digging in those zones until the utility owner signs off."
+haiku-full-b,f7ld06,"For the Dolce & Gabbana shoot next Tuesday, keep the lighting setups that use Arri SkyPanel fixtures, because it reduces CRI variance."
+haiku-full-b,f7ld07,"Take the models booked for the H&M Milan campaign this week; if I'm allowed to check their personal calendars, keep those with a calendar conflict that haven't already been flagged, according to the personal calendars."
+haiku-full-b,f7ld08,"Take last month's prop rentals, order them by total cost, highest first, and give me the top 5."
+haiku-full-b,f7ld09,"Take the lenses in the equipment rental log that are rented out, match them to the prop inventory sheet by serial number, and leave out those in the active booking records."
+haiku-full-b,f7ld10,"For the October 12 shoot, if the primary strobe is unavailable, use the backup strobe if it's in stock; if not, message the procurement team that there's no backup strobe in stock, as a priority escalation. If the primary is available, use the primary strobe."
+haiku-full-b,f7ld11,"Take the RTU inspection logs for Magnificent Mile from the two weeks before now (14 days), keep those where the discharge air temperature isn't within 3 degrees of setpoint, and flag these RTU units."
+haiku-full-b,f7ld12,Take the filters at Navy Pier that were replaced more than 9 months ago and match them to current inventory by serial number.
+haiku-full-b,f7ld13,"Take the October refrigerant charge records, match them to the chillers, and subtract last year's charge from this year's. Keep those more than 0.25 lb per unit."
+haiku-full-b,f7ld14,"Take the compressor replacement work orders from last quarter with oil degradation as the root cause, order them by labor hours, highest first, and give me the top 5."
+haiku-full-b,f7ld15,Take the VAV box sensors that are stale with no data for 24 hours and message the night shift supervisor an alert ticket by now.
+haiku-full-b,f7ld16,Take the fermentation logs for the October 12 Cabernet Sauvignon harvest where the temperature deviation from target is more than 2 degrees.
+haiku-full-b,f7ld17,"Get the Brix at crush for the 2023 vintage in Block A and Block B, compare them, and tell me which block had higher initial ripeness."
+haiku-full-b,f7ld18,Take the barrels that are aging and whose last racking event was before January 1.
+haiku-full-b,f7ld19,Take the reserved barrels and match last week's bottling batches to them by barrel number.
+haiku-full-b,f7ld20,"Take this year's Pinot Noir batches and average their fermentation duration. Keep those over 14 days; if there are any, message the winemaker about them as an escalation because of extended maceration risk, otherwise no escalation."
+haiku-full-b,f7ld21,"Take the pour logs for Friday, October 12 with a slump over 8 inches, because of possible segregation issues."
+haiku-full-b,f7ld22,"Take last week's truck tickets, work out crew hours per cubic yard for each, and order them by hours per cubic yard, highest first."
+haiku-full-b,f7ld23,"Compare Wednesday's forecast temperature with today's temperature, and ask the field engineer whether the temperature drop made the concrete set faster than planned."
+haiku-full-b,f7ld24,"Count last month's delayed truck tickets by project and find the largest. If there's a tie, pick the tied project with the largest weather penalties; otherwise take the largest."
+haiku-full-b,f7ld25,"Take the crew members on the downtown high-rise project who aren't in last Tuesday's payroll log, and flag them as a compliance risk."
+haiku-full-b,f7ld26,Take this month's fuel logs with consumption over 45 gallons.
+haiku-full-b,f7ld27,"Get the days between March 10 and today, and the engine oil change due date from the maintenance schedule. Check whether the due date is before today and the days exceed the oil change interval, according to the maintenance schedule."
+haiku-full-b,f7ld28,Take the catch records from the last trip for striped bass and give me the 3 heaviest by weight.
+haiku-full-b,f7ld29,Take the customers booked for next week whose deposit isn't paid and hand them to the billing manager to follow up on unpaid deposits.
+haiku-full-b,f7ld30,"Take the bluefin tuna trips from the last 3 years up to today with net revenue over $1,200, and average the weight per trip."
+haiku-full-b,f7ld31,"Take the discrepancy reports for tail number N456PA from the last 48 hours with status MEL Deferred, and give me the grounded system and MEL deadline for each."
+haiku-full-b,f7ld32,"Take the parts manifest from yesterday's A-check on tail N789CF, match all of it to current inventory by part number, and keep the parts that were consumed but whose stock system hasn't been updated."
+haiku-full-b,f7ld33,"Take the landing gear discrepancy logs from the last 30 days, count them by aircraft, and give me the top 3 aircraft by count, highest first."
+haiku-full-b,f7ld34,"Take the airframe AD compliance due dates within 7 days of today. Keep those with no inspection log entry, and those past due, put them together, and hand them to the Chief Mechanic for immediate attention."
+haiku-full-b,f7ld35,Take the non-routine maintenance actions on tail N123AB in Q3 and total the labor cost and parts cost. Also check each part number for FAA Form 8130-3 attached.
+haiku-full-b,f7ld36,Take the water quality logs for North Marsh from March 1 to March 7 where the pH is below 6.5.
+haiku-full-b,f7ld37,Take the trap camera sites with at least 48 consecutive hours of no motion data.
+haiku-full-b,f7ld38,"Take the plant counts for plot B4 in the spring survey, group them by species, count each, and give me the top 3 by count. Compare the native species count with the invasive reed count."
+haiku-full-b,f7ld39,"Take the battery replacement log for Camera Unit Alpha and match the sighting counts by date, noting where the low-battery warning coincided with a drop in detection rate. Keep those where the battery was replaced but there are no new motion events after replacement, and flag these discrepancies."
+haiku-full-b,f7ld40,"Take the wetland zones with heron sightings in April and average their nitrogen level. If it's over 15 mg/L, email Dr. Aris the average because of potential eutrophication risk; otherwise no email."
+haiku-full-b,f7ld41,"Take the Crag wall section inspection logs last checked before October 1, and those with route grade V4 last inspected more than 30 days ago, and flag the holds from the lists above."
+haiku-full-b,f7ld42,"Take the top 5 problems this month by member session count, leaving out those with a beta note."
+haiku-full-b,f7ld43,"Divide the Alpine wall's hold count by the original build specs' hold count. If it's under 0.95, flag the Alpine wall for restocking; otherwise no flag."
+haiku-full-b,f7ld44,"Take the members upgraded last week who didn't have an orientation session within 24 hours of the upgrade date, and mark them as non-compliant."
+haiku-full-b,f7ld45,"Take Sarah's beta notes with a crash status, group them by wall section, and count each. For sections with more than 3, message the Head Setter the route names as an escalation, every week."
+haiku-full-b,f7ld46,"Take the Hop Head Reserve batches more than 48 hours past the end of primary fermentation, with final gravity above 1.012, that haven't been transferred to conditioning."
+haiku-full-b,f7ld47,"Take the yeast harvest batches collected from the fermenter in March, average their attenuation percentage, compare it with 75%, and explain whether we are losing performance."
+haiku-full-b,f7ld48,"Take the Q1 2024 production logs at the dry hopping stage, group them by hop variety, total the pounds for each, and give me the top 3 by pounds, highest first."
+haiku-full-b,f7ld49,Take the barrels in use that haven't had a sanitization record within the last 72 hours.
+haiku-full-b,f7ld50,"Take the batches in fermentation with a specific gravity drop per day over 0.015 for at least 2 consecutive days, flag them as High Activity, and email the Head Brewer with the batch ID."
+haiku-full-b,f7ld51,"Take the oak inspection logs from Sector 4 flagged for structural decay, take the last 3 by assessment date, and explain whether the decline is accelerating."
+haiku-full-b,f7ld52,Take the climbing harnesses and ropes whose 5-year service life deadline is within 6 months of today and hand them to procurement to schedule replacement.
+haiku-full-b,f7ld53,"Take the weekly fuel logs for diesel pickups that used more than 15 gallons in a single week, match them to the vehicle maintenance schedule by vehicle, and keep those with an open brake inspection work order."
+haiku-full-b,f7ld54,"Take last quarter's canopy treatment logs, group them by arborist, average cuts per hour for each, and keep those under 2.5 cuts per hour."
+haiku-full-b,f7ld55,"Take the Spring 2023 audit tree inspection records with no soil pH recorded, near a public sidewalk, and hand them to the senior arborist for immediate re-inspection with a note of the safety risk."
+haiku-full-b,f7ld56,"Take the daily feed tonnage for Pen Block A over the last 7 days, divide by biomass in kg for each, and average. If it's under 1.8 kg/kg/day, flag as potential under-feeding; otherwise no flag."
+haiku-full-b,f7ld57,"Compare Sensor S-405's salinity at 08:00 today with 08:00 24 hours ago. If the difference is over 3 PSU, alert the site manager with a salinity drift explanation; otherwise no alert."
+haiku-full-b,f7ld58,Take the pens with mortality over 2% this week and check whether the last oxygen probe maintenance log was before 14 days ago.
+haiku-full-b,f7ld59,"Take the top 3 pens by estimated biomass this month, highest first, and check that the feed delivery dates match the scheduled delivery dates."
+haiku-full-b,f7ld60,"Take the pens warmer than 18 °C and the pens with salinity below 25 PSU, take both, and check whether the mortality change versus the previous month's average is over 50%."

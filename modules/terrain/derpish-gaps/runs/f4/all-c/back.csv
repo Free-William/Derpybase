@@ -1,0 +1,121 @@
+model,node,reply
+haiku-all-c,f4cd010,"Going by the lobby sign-out book, which wheelchairs are still out?"
+haiku-all-c,f4cd011,"Going by the lobby sign-out book, find the wheelchairs that are still out, and give that list to the evening porter because of tomorrow's clinic."
+haiku-all-c,f4cd012,"In each lift, leave one wheelchair. The duty manager can change that."
+haiku-all-c,f4cd020,"For each hospital wing, give the total of the clean linen issued on the day that is Monday."
+haiku-all-c,f4cd021,"For each hospital wing, total the clean linen weight in kilos on Monday according to the laundry scale slips, rounded to 1."
+haiku-all-c,f4cd022,"Because of payroll, when a laundry slip is both wet and hard to read, hand it to the laundry lead to weigh that bag again."
+haiku-all-c,f4cd030,Which hospital visitor badges were returned late last week?
+haiku-all-c,f4cd031,"For the hospital visitor badges returned late last week, work out each one's return time minus its due time, for the security review."
+haiku-all-c,f4cd032,"Volunteers can see the times. Security can see the visitors' names, but volunteers can't."
+haiku-all-c,f4cd040,Which trailers at the dock have an arrival time before dawn?
+haiku-all-c,f4cd041,"Going by the gate camera clock, which trailers at the dock arrived before dawn? This is because the dispatch clock runs fast."
+haiku-all-c,f4cd042,"Find the oldest by arrival time of the trailers at the dock that arrived before dawn. If it isn't still hooked up, have the yard driver move the oldest trailer to bay six."
+haiku-all-c,f4cd050,"Group today's damaged cartons by vessel and add up the cartons for each, for the insurer."
+haiku-all-c,f4cd051,"Take today's cartons that are damaged or have a crushed corner, group them by vessel and add up the cartons for each. A crushed corner counts as damage even if nothing spilled."
+haiku-all-c,f4cd052,"Have the tally clerk flag a carton. Hold the total of flagged cartons, awaiting the foreman's initials, when a carton hasn't been initialled by the foreman."
+haiku-all-c,f4cd060,What's the average of the weights of loose freight on pier four in pounds? Mark it as a guess.
+haiku-all-c,f4cd061,"Round each load's weight in pounds up to a multiple of 50, because of the hoist."
+haiku-all-c,f4cd062,"When a freight tag is gone, ask the crane operator to weigh the load, so we avoid a guess."
+haiku-all-c,f4cd070,How many stall seats for Saturday's matinee are not yet sold?
+haiku-all-c,f4cd071,Keep the back row off sale because of the school party.
+haiku-all-c,f4cd072,"Take the seats held for the school party that are not paid for, and at 2:10 p.m. hand them to the box office lead."
+haiku-all-c,f4cd080,"For each night of the run, what's walk-up takings minus online sales?"
+haiku-all-c,f4cd081,"For each night of the run, take walk-up takings minus booking fees and online sales minus booking fees, and subtract the second from the first, according to the till roll."
+haiku-all-c,f4cd082,"For each night of the run, if online sales is 0 leave it blank. Otherwise, give (walk-up takings minus online sales) divided by online sales, times 100, rounded to 2."
+haiku-all-c,f4cd090,Which tickets reprinted this weekend have at least 2 reprints?
+haiku-all-c,f4cd091,Ask the usher to tear up the old copies at the door.
+haiku-all-c,f4cd092,The supervisor can waive the fee for souvenir tickets. Record the reason in the shift log.
+haiku-all-c,f4cd100,"According to the stewards' notes, which garden plots look a bit neglected?"
+haiku-all-c,f4cd101,"Wait 14 for new growers, then put them on the list."
+haiku-all-c,f4cd102,"Because of the work day, have our coordinator peg a yellow ribbon on each listed gate."
+haiku-all-c,f4cd110,"For each week in June, what's the total rain at the allotments in that week?"
+haiku-all-c,f4cd111,"Read the shed gauge in millimetres, rounded to a multiple of 0.5."
+haiku-all-c,f4cd112,"When the shed gauge has overflowed, mark the reading as a minimum, so nobody mistakes it for an exact amount."
+haiku-all-c,f4cd120,Which households have taken more than 2 compost barrows this spring?
+haiku-all-c,f4cd121,"According to the wheelbarrow tally, which households have taken more than 2 barrows this spring?"
+haiku-all-c,f4cd122,"When there's plenty of compost left, have the shed steward allow an extra barrow for raised beds."
+haiku-all-c,f4cd130,Which deeds received by mail at the county office are not in the indexed deeds?
+haiku-all-c,f4cd131,"Put the deeds received by mail at the county office that aren't in the indexed deeds in order of envelope stamp date, for the backlog meeting."
+haiku-all-c,f4cd132,"When the stamp is smudged, have intake pencil the arrival date inside the flap."
+haiku-all-c,f4cd140,Group the copy fees collected last quarter by branch and add up the copy fee for each.
+haiku-all-c,f4cd141,Group the refunds by day paid.
+haiku-all-c,f4cd142,"Hand the auditors the cents of the copy fee totals, because of the newsletter, which uses the copy fee totals rounded to a multiple of 10."
+haiku-all-c,f4cd150,Which marriage registers in the basement archive have a gap in their page numbers?
+haiku-all-c,f4cd151,"According to the handwritten numbers, which marriage registers in the basement archive have a gap in their page numbers? This is because the scanner counted the covers."
+haiku-all-c,f4cd152,"Have two clerks check the book number, then have the records deputy put a loose page back. The records deputy can put a loose page back."
+haiku-all-c,f4cd160,Which under-12 teams still need a referee for Sunday?
+haiku-all-c,f4cd161,A parent can't referee their own child's game.
+haiku-all-c,f4cd162,"When referees are short, have the league chair combine the two early games for a friendly."
+haiku-all-c,f4cd170,"For each junior relay team, what's the total distance run at yesterday's practice?"
+haiku-all-c,f4cd171,"For each junior relay team, total short loop laps times 180 plus the long loop distance, according to the coach's lap sheet."
+haiku-all-c,f4cd172,"For each junior relay team, total the leg distances in metres, divide by 1000 and round to 1, for the team posters."
+haiku-all-c,f4cd180,Which loaner jerseys are not among the jerseys in the youth league kit bags?
+haiku-all-c,f4cd181,"Have each captain shake out the bags, then report any loss."
+haiku-all-c,f4cd182,Tell the parents the missing sizes for replacements. Parents can't see player names.
+haiku-all-c,f4cd190,Which repair cafe items have had at least 2 visits with the same fault?
+haiku-all-c,f4cd191,"Group the repair cafe items, going by the bench card, by serial number."
+haiku-all-c,f4cd192,"When the serial number has worn off, have the greeter tie a fresh tag to the handle, for next time."
+haiku-all-c,f4cd200,What's the average of the sewing repair waits on busy Saturdays?
+haiku-all-c,f4cd201,"For each sewing repair ticket on busy Saturdays, time the wait from taking a ticket until someone sits down, in minutes."
+haiku-all-c,f4cd202,"Round the waits up to a multiple of 5, for the rota. Volunteers can see the raw times."
+haiku-all-c,fg01,"Going by the pager dispatch log, count the isolation-room turnover tickets where yesterday's wait was more than 45 minutes, for the monthly infection-control huddle."
+haiku-all-c,fg02,"For each wing with at least 3 slow turnovers, have the night porter walk the supply closet and restock mop heads by 6 a.m."
+haiku-all-c,fg03,The EVS supervisor or the charge housekeeper can close a biohazard-spill work order. Trainees can flag a room ready but can't sign off a biohazard-spill work order.
+haiku-all-c,fg04,"Group the soiled linen weights for the week by ward and add up the kilos for each, according to the scale tickets in the basement chute room. Round that up to a multiple of 5 for vendor billing."
+haiku-all-c,fg05,"If a ward cart is unusually damp or smells sour, wheel it straight to the quarantine bay and clip a red tag onto the handle."
+haiku-all-c,fg06,"According to the kitchen conveyor scan sheet, take the meal trays delivered late to the fourth floor today and count them for each shift."
+haiku-all-c,fg07,"Multiply the bulk broth stock in quarts by 0.946353 and round to 2. Flag anything that looks cloudy in the bulk broth stock, because of the food-safety inspector."
+haiku-all-c,fg08,"Take the average of the shuttle loop times from the garage to the East Entrance in heavy rain, rounded to a multiple of 0.5, so HR can adjust shift grace periods."
+haiku-all-c,fg09,"If the ticket arm jams during shift change, lift the gate manually with the override key and tell the security desk on channel 2."
+haiku-all-c,fg10,"Put the incoming container vessels that already have crane gangs assigned in order of overdue berth hours, according to the harbor master's morning tide PDF."
+haiku-all-c,fg11,"Have the hatch clerk inspect the twist-lock pins by hand, then start the lift on an older hull. If any twist-lock pin looks bent, hold the crane."
+haiku-all-c,fg12,A certified crane superintendent can authorize a tandem lift over 40 metric tons. Shift planners can draft the sequence but can't clear the hoist.
+haiku-all-c,fg13,"According to the handheld wand export from the 4 a.m. round, which refrigerated boxes have a plug-in temperature more than 1.5 above the manifest setpoint?"
+haiku-all-c,fg14,"If there are at least 2 breaker trips in one night, have the reefer mechanic reset the relay on the catwalk and then hang a yellow repair tag for customs."
+haiku-all-c,fg15,"Going by the EDI customs feed, which outbound drayage gate tickets are not on the bonded release list? This is for the shift hold board."
+haiku-all-c,fg16,"Divide the gross chassis weights in pounds by 2000 and round to 2. If a rig is near the bridge limit, hold it and have the yard boss check the axle spacing, waiting for the yard boss's axle spacing check."
+haiku-all-c,fg17,"Count the chassis parked in overflow lot C whose hours parked, divided by 24 and rounded down, is more than 3, for demurrage waivers."
+haiku-all-c,fg18,"If the license-plate camera is fogged over, have the gatehouse clerk step outside with a flashlight and write the plate on the paper clipboard, then message lane 3 the plate by radio."
+haiku-all-c,fg19,"Group the comp and rush tickets issued this week by performance and add up the ticket count for each, according to the will-call ledger. This is so the producer can compare walk-up demand against advance sales."
+haiku-all-c,fg20,The box office manager or the season-desk lead can waive the exchange fee. Part-time sellers can hold seats for 24 hours but can't zero out the charge.
+haiku-all-c,fg21,"If a matinee is really busy, have two ushers open the side lobby doors ten minutes ahead of normal opening time, and have two ushers stack extra playbills on the brass rail."
+haiku-all-c,fg22,"According to both the web form and the phone-message notebook, which patrons requested aisle transfer seats or captioning glasses?"
+haiku-all-c,fg23,"Have the front-of-house captain wipe the lens of each captioning headset with a dry cloth and then test the battery light, by the time doors open. Also have the captain tuck a spare pair behind row G, because of late arrivals."
+haiku-all-c,fg24,"For each school group whose deposit due date is within 10 of today, round the balance up to 0, because of the mailed invoice."
+haiku-all-c,fg25,Which nightly cash-drawer slips have a variance against the card terminal batches of more than 2.00? This is for the morning deposit bag.
+haiku-all-c,fg26,"If the thermal ticket printer stock is empty, have the senior clerk hand-number pink voucher stubs and tell the lobby door checker the printer is out of stock."
+haiku-all-c,fg27,"Count the unclaimed artist-pass envelopes left after curtain, going by the clipboard by the stage door, that have names that look unfamiliar, for security."
+haiku-all-c,fg28,"According to the waterproof binder in the shed, which assigned plots have 0 volunteer work-day hours logged in the last 30 days? This is for the monthly stewardship check."
+haiku-all-c,fg29,"Of the plots with zero hours logged, keep the ones that don't look actively tended. For each, drop a polite reminder card into the member's cubby, because of spring renewal."
+haiku-all-c,fg30,The plot steward or the board chair can reassign an abandoned bed. Section captains can post a two-week notice but can't hand out keys.
+haiku-all-c,fg31,"Group the rain-barrel capture in gallons by week and add up the gallons for each, according to the chalk marks on the cistern wall. Then multiply the total by 3.78541 and round to a multiple of 10, for the city grant report."
+haiku-all-c,fg32,"If the middle of bin 2 is mostly cool, have two weekend volunteers fork bin 2 over into bin 3 and soak any dry pockets with the hose."
+haiku-all-c,fg33,Which borrowed wheelbarrows and broadforks on the checkout board are not among the tools hanging on the hooks Sunday night?
+haiku-all-c,fg34,"For each loose spade bolt, tighten it with the wrench on the pegboard. For each spade handle that feels splintered, hang a bright tape flag on it, so nobody gets hurt."
+haiku-all-c,fg35,"Group the seed-packet donations by crop family and add up the packets for each. Round the cash jar receipts to a multiple of 0.25. Also group the seed-packet donations by heirloom or not, for the autumn catalog."
+haiku-all-c,fg36,"If a jar of bean seeds is damp or slightly moldy, set it aside in the quarantine crate and text the seed-swap treasurer about the jar of bean seeds."
+haiku-all-c,fg37,"According to the counter register, count the marriage licenses issued this month whose issue date plus 60 is within 7 of today, for courtesy reminders."
+haiku-all-c,fg38,A sworn deputy clerk can witness the oath and affix the raised seal. Seasonal interns can verify photo IDs and print the draft form but can't sign the certificate.
+haiku-all-c,fg39,"For each parcel deed, round the page count up to 0 and multiply by the recording fee per page. Add up the parcel acreage rounded to 3, for the assessor feed."
+haiku-all-c,fg40,"If a scanned 1920s deed is too faint to read the lot bounds, have the archivist pull the leather liber book from vault B and photograph the page under natural light."
+haiku-all-c,fg41,"Which returned absentee ballot envelopes have more than 1 match on the voter roll? Group the returned absentee ballot envelopes by precinct and then flag duplicates, by the canvass board meeting."
+haiku-all-c,fg42,"If the pollbook tablet loses Wi-Fi on election morning, switch to the printed paper binder in the blue tote, and have two bipartisan judges initial each manual lookup."
+haiku-all-c,fg43,"Put the mail-in birth-certificate requests in order of business days waiting, and separate out the rush passport requests, because of the morning desk tray."
+haiku-all-c,fg44,"By 4:30 p.m., reconcile money orders and check stubs against the fee ledger, then lock the pouch in safe 2. Round the postage reimbursements to 2."
+haiku-all-c,fg45,"According to the park gauge SMS, which Saturday fields got more than 0.75 inches of rain since midnight? That way coaches can shift U10 games to turf."
+haiku-all-c,fg46,"For each borderline diamond, walk the infield in cleats. If the pitcher's mound squelches, cancel the morning slot and tape a rainout sheet to the dugout fence."
+haiku-all-c,fg47,"Group the missing jerseys and shin guards by division, going by the coach sign-out clipboard, add up the count for each, and round up to a multiple of 6, for the screen printer."
+haiku-all-c,fg48,"Check each catcher's helmet strap by hand. Toss each cracked mask into the scrap bin. Leave each usable spare on the top rack, because of the playoffs."
+haiku-all-c,fg49,"According to the assignor spreadsheet, which weekend matches still lack a center referee within 48 hours of kickoff? Also, which certified refs have worked fewer than 2 games?"
+haiku-all-c,fg50,The head referee assigner can approve a junior ref for U14 games. Team coaches can suggest substitutes during a no-show but can't finalize the assignment.
+haiku-all-c,fg51,"Group the snack-stand sales by item. Round the net fundraiser profit to a multiple of 5, for the parents' newsletter."
+haiku-all-c,fg52,"If the portable freezer is humming loudly or lukewarm inside, move the popsicles into the ice chest and phone the league treasurer about the freezer problem."
+haiku-all-c,fg53,"According to the numbered paper tickets, count the items checked in today by repair station, and also by outcome. The outcome count is for our city waste-diversion log."
+haiku-all-c,fg54,"Take the total of the items that aren't too heavy to lift safely alone, rounded to 1."
+haiku-all-c,fg55,A qualified electrical fixer can open a microwave or mains-powered heater. Apprentice volunteers can tighten knobs and clean vents but can't touch live wiring.
+haiku-all-c,fg56,"Have the electrical fixer unplug the test strip, inspect the cord for frayed fabric and check continuity with the multimeter, then plug the toaster back in, so nobody trips the hall breaker."
+haiku-all-c,fg57,"According to the chalk queue board, which garments have waited more than 20 minutes for zipper pulls or darning yarn? Have the host check whether the owner is still in the hall, because the garment has waited more than 20 minutes."
+haiku-all-c,fg58,"If a wool sweater is moth-eaten in several spots, have the mending coach pin a paper note with the yarn weight in grams to the sleeve, and show the owner a simple visible-mend stitch."
+haiku-all-c,fg59,"According to the restock tally sheet from the supply locker, which fuse and thermal cutoff bins have fewer than 5 pieces left? This is for next month's order."
+haiku-all-c,fg60,"If the community hall extension cords are running low and the afternoon is crowded, borrow two reels from the caretaker's closet and tape down each cable across the walkway."

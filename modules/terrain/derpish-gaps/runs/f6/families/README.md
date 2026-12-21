@@ -1,0 +1,1 @@
+Independent back-reading of the shuffled f6 family packet (Codex BEAST handoff 2026-12-20, packet sha256 b1756eca...). Reader: Claude Sonnet, which wrote none of these runs; saw only the steps in each prompt.

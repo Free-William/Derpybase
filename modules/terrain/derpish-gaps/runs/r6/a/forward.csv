@@ -1,0 +1,170 @@
+model,node,reply
+claude-haiku-a,n01,"rows of file('claims'; 'new')
+without repeats(#1)
+group(#2; 'hospital')
+field(#2; 'readmission date')
+field(#2; 'discharge date')
+days after within(#4; #5; 30)
+keep(#2; #6)
+group(#7; 'hospital')
+count each(#8)
+every('month'; #9)"
+claude-haiku-a,n02,"day of month('this month'; 5)
+rows of file('claims'; 'this month')
+is empty(#2)
+rows of file('claims'; 'last month')
+either(#3; #4; #2)
+either(#3; 'stale'; 'current')
+with('dashboard'; 'status'; #6)"
+claude-haiku-a,n03,"total of('our totals')
+total of('finance totals')
+minus(#1; #2)
+divided by(#3; #2)
+times(#4; 100)
+more than(#5; 1)
+hand to('Priya'; #6)
+as it was at('published version'; 'last publish')
+either(#6; #8; 'current version')
+with('publish'; 'version'; #9)
+missing: ""checks the totals"" before publishing has no word for checking; publishing itself has no word"
+claude-haiku-a,n04,"field('publish'; 'approver')
+field('publish'; 'time approved')
+with('audit trail'; 'approver'; #1)
+with(#3; 'time'; #2)
+missing: keeping a record (log) of each approval has no word for a log or audit trail"
+claude-haiku-a,n05,"rows of file('claims'; 'latest')
+group(#1; 'hospital')
+count each(#2)
+at least(#3; 50)
+keep(#2; #4)
+count where(#5; 'readmitted within 30 days')
+divided by(#6; #3)
+in order of(#5; #7)
+last n of(#8; 10)"
+claude-haiku-a,n06,"field('site list'; 'families served last week')
+share out('donated boxes'; #1)
+every('Saturday'; #2)"
+claude-haiku-a,n07,"is('site'; 'closed for the holiday')
+next after('open sites'; 'this site')
+either(#1; #2; 'this site')"
+claude-haiku-a,n08,"field('site lead'; 'number')
+message('site lead'; #1; 'text')
+each('site leads'; #2)
+by(#3; 'Friday noon')"
+claude-haiku-a,n09,"wait for('lead confirmation'; 1)
+came in time(#1; 1)
+not(#2)
+message('site lead'; 'please call'; 'phone')
+held when(#3; #4; 'call them instead')"
+claude-haiku-a,n10,"last n of('quiz scores'; 3)
+smallest of(#1)
+is one of(#1; #2)
+not(#3)
+keep(#1; #4)
+average of(#5)
+each('student'; #6)"
+claude-haiku-a,n11,"is('quiz score'; 'missing')
+not(#1)
+keep('quiz scores'; #2)
+average of(#3)"
+claude-haiku-a,n12,"share where('students'; 'above 70')
+more than(#1; 0.5)
+not(#2)
+either(#3; 'most students are not above 70'; 'ok')
+tell('me'; #4)"
+claude-haiku-a,n13,"rounded to('averages'; 1)
+times(#1; 100)
+missing: show as percents (there is no word for displaying or formatting)"
+claude-haiku-a,n14,"year of('today')
+minus(#1; 1)
+keep('purchases'; is('purchase year'; #2))
+group(#3; 'customer')
+keys of(#4)
+keep('purchases'; is('purchase year'; #1))
+group(#6; 'customer')
+keys of(#7)
+not in(#5; #8)"
+claude-haiku-a,n15,"count('those customers')
+is within(#1; 200; 10)
+tell('me'; #2)
+missing: ""about"" needs a stated tolerance; 10 is assumed here"
+claude-haiku-a,n16,"field('customer'; 'total spent')
+more than(#1; 500)
+keep('customers'; #2)
+is('customer'; 'unsubscribed')
+not(#4)
+keep(#3; #5)
+message(#6; '10% off code'; 'email')"
+claude-haiku-a,n17,"try each('subject lines'; 'half the list'; 'opens')
+wait for(#1; 7)
+largest of(#1)
+then(#2; #3)"
+claude-haiku-a,n18,"hand to('Codex'; 'build the fix')
+hand to('Gemini'; 'review it blind')
+both('tests pass'; 'review passes')
+hand to('Claude'; 'merge it')
+held when(#3; #4; 'tests or review not passing')"
+claude-haiku-a,n19,"up to n tries('the fix'; 'review'; 2)
+ask('Will'; 'the fix')
+held when(#1; #2; 'after two sends back')"
+claude-haiku-a,n20,together('tests on box A'; 'tests on box B')
+claude-haiku-a,n21,"is('anything'; 'broken after the merge')
+as it was at('the code'; 'before the merge')
+either(#1; #2; 'the code')
+with('the code'; 'state'; #3)
+missing: reopen the task (no word for reopening)"
+claude-haiku-a,n22,"unsure as('cannot judge'; 'whether the blind review catches style problems')
+with('open questions'; 'item'; #1)"
+claude-haiku-a,n23,"year of('today')
+minus(#1; 1)
+count where('members'; 'enrolled for at least 11 of the 12 months of the year')"
+claude-haiku-a,n24,"days between('enrollment span end'; 'next span start')
+at least(45; #1)
+either(#2; 'still enrolled'; 'a gap')"
+claude-haiku-a,n25,"is('state file'; 'the same as our enrollment')
+not(#1)
+either(#2; 'state file'; 'our enrollment')
+both('state file'; 'our enrollment')
+missing: explaining the difference has no word"
+claude-haiku-a,n26,"count('claims')
+as it was at('count'; 'last run')
+minus(#1; #2)
+every('quarter'; #3)"
+claude-haiku-a,n27,"is('party'; 'at the river bank')
+is('danger roll'; 'a match')
+when(#1; 'roll for danger')
+when(#2; 'a weasel ambush')
+missing: rolling dice has no word"
+claude-haiku-a,n28,"is('player'; 'knocked out')
+not(#1)
+keep('players'; #2)
+next after(#3; 'current player')
+with('game'; 'turn'; #4)"
+claude-haiku-a,n29,"unsure as('readings'; 'the last roll')
+as it was at('the dice'; 'before the last roll')
+with('the game'; 'dice'; #2)"
+claude-haiku-a,n30,"first n of('bars'; 8)
+hand to('the drums'; 'come in')
+then(#1; #2)
+with('bass'; 'level'; 'rise over 4 bars')
+missing: fading in has no word; the bass rise is approximated by with"
+claude-haiku-a,n31,"every nth('chorus plays'; 4)
+with('that chorus play'; 'snare'; 'off')
+until('the end'; #2)"
+claude-haiku-a,n32,"as it was at('the song'; 'before the tempo change')
+with('the song'; 'version'; #1)"
+claude-haiku-a,n33,"missing: summarizing the meeting notes has no word
+keep('meeting notes'; is('line'; 'an action item'))
+field(#2; 'owner')
+field(#2; 'due date')
+with(#2; 'owner'; #3)
+with(#5; 'due date'; #4)"
+claude-haiku-a,n34,"field('action item'; 'due date')
+days after(#1; -2)
+remind('owner'; 'their action item'; #2)
+each('owners'; #3)"
+claude-haiku-a,n35,"is before('due date'; 'today')
+either(#1; 'top'; 'unchanged')
+with('item'; 'position'; #2)
+either(#1; 'red'; 'unchanged')
+with('item'; 'colour'; #4)"

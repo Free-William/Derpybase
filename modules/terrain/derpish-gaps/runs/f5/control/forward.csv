@@ -1,0 +1,282 @@
+model,node,reply
+control-haiku,F5B01,"do(Pair the two recordings by bell mould number.)
+do(Work out which bells drifted after tuning.)
+do(Give the change in cents for each, to one decimal place.)"
+control-haiku,F5B02,"do(If a bell mould number appears twice on either recording reel, set both takes aside.)
+do(Hand the set-aside takes to Nan, who sorts these out.)"
+control-haiku,F5B03,"do(Leave the chalk mark in place until the bell stops ringing.)
+do(Then rub the chalk mark off with your thumb.)"
+control-haiku,F5B04,"do(Allow only the founder to release a cracked bell for display.)
+do(Make sure a cracked bell does not go back in the tower.)"
+control-haiku,F5B05,"do(Line up the swaps with the envelopes by lot code.)
+do(List the lot codes missing on either side, one per line.)"
+control-haiku,F5B06,"do(Count a borrowed packet as out through Sunday.)
+do(Keep counting it as out even if it comes back in Saturday's post.)"
+control-haiku,F5B07,"do(Keep the last six beans for germination tests.)
+do(Give the germination test beans to Kit.)"
+control-haiku,F5B08,"do(Fold the top of the seed envelope over twice before clipping it.)
+do(Clip the seed envelope so the tiny seeds cannot slip out.)"
+control-haiku,F5B09,"do(Before the matinee, pin a blue loop inside each left sleeve.)
+do(So the understudy can find the arm by touch.)"
+control-haiku,F5B10,"do(Bill for one wash each time both twin puppets appear, since they share one costume.)"
+control-haiku,F5B11,"do(Allow only Bea to cut the strings.)
+do(Require the director's nod before Bea cuts any strings.)"
+control-haiku,F5B12,"do(Read the tags upside down from the pit.)
+do(Tell me which pairs of tags look alike.)"
+control-haiku,F5B13,"do(Find the boats that were waved through without a ticket.)
+do(For yesterday only, use the painted number on each hull to check the passage book against sales.)"
+control-haiku,F5B14,"do(Count two boats tied together as two boats.)
+do(Note that they take one turn in the lock.)"
+control-haiku,F5B15,"do(Write the upstream level in centimetres.)
+do(If the level falls between ticks, round it down to the next lower whole mark.)"
+control-haiku,F5B16,"do(Hold the empty chamber for ten minutes after the last canoe leaves.)
+do(Have Jo time the ten minutes.)"
+control-haiku,F5B17,"do(Show me kiln loads that cooled by more than 80 degrees Celsius in any sliding half hour.)
+do(This is for tracking glaze cracks.)"
+control-haiku,F5B18,"do(Do not average the probes.)
+do(Treat a single hot spot as enough to spoil a shelf.)"
+control-haiku,F5B19,"do(With the lid cold, lay a strip of paper across the rim.)
+do(Shut the lid on the paper strip.)"
+control-haiku,F5B20,"do(Allow only the firing lead to mark a shelf reusable.)
+do(Take a photo of the bottom face of the shelf before marking it reusable.)"
+control-haiku,F5B21,"do(Match the stop list to the pipes by rank and note.)
+do(Circle any gaps in pencil so they can be erased later.)"
+control-haiku,F5B22,"do(When two notes beat together, count the pulses for fifteen seconds.)
+do(Multiply the pulse count by four.)"
+control-haiku,F5B23,"do(Keep the original pipe pitch beside the corrected pitch.)
+do(Let Mae do the corrections on Fridays.)"
+control-haiku,F5B24,"do(Play the top octave downwards.)
+do(Skip every other key, starting with the one just below the highest.)"
+control-haiku,F5B25,"do(From each dawn tape, find the quietest uninterrupted minute.)
+do(Exclude stretches where the microphone was off.)
+do(Give me that minute from each dawn tape.)"
+control-haiku,F5B26,"do(If two stretches of tape tie for quietest, take the later one.)
+do(Skip the earlier one, since it often has my footsteps in it.)"
+control-haiku,F5B27,"do(Give the exact nest coordinates only to field staff.)
+do(Show everyone else the valley name instead.)"
+control-haiku,F5B28,"do(Fade the last half second of the clip to silence.)
+do(Do not trim the clip.)"
+control-haiku,F5B29,"do(Put the translation above the stage one breath before the singer comes in.)
+do(Let Max call the cue from the wings.)"
+control-haiku,F5B30,"do(Leave a blank slide where the joke lands.)
+do(So nobody reads the punch line early.)"
+control-haiku,F5B31,"do(Pair each caption with its cue by scene and bar.)
+do(Do this even when the words repeat.)"
+control-haiku,F5B32,"do(For each language separately, find the longest line in characters.)
+do(Count spaces as characters.)"
+control-haiku,F5B33,"do(Trace the missing pane on paper from the inside.)
+do(Flip the tracing before cutting.)
+do(Remember the glass has a good side.)"
+control-haiku,F5B34,do(Give the pane width at both ends to the nearest half millimetre.)
+control-haiku,F5B35,"do(Allow only Sal to approve a colour substitution.)
+do(Do not count a supplier's sample as consent.)"
+control-haiku,F5B36,"do(Put each offcut back beside its parent sheet, unless the edge is chipped.)
+do(Put chipped offcuts in the red tub.)"
+control-haiku,F5B37,"do(Check the hive deliveries against the blossom diary by block.)
+do(List which blocks got their first hive more than two days before first bloom.)"
+control-haiku,F5B38,"do(Count a hive moved at midnight against the new day.)
+do(Have Lina keep the move book.)"
+control-haiku,F5B39,"do(Leave one row in five untouched for comparison.)
+do(Start with row three.)"
+control-haiku,F5B40,"do(Show the fruit set as a percentage to one decimal place.)
+do(Leave it blank if no flowers were counted.)"
+control-haiku,F5B41,"do(Cross the roster with the booth bookings by interpreter badge.)
+do(Find who can cover both shows without changing booths.)"
+control-haiku,F5B42,"do(Give the visiting pair the first break after noon.)
+do(Do this unless they are still signing.)"
+control-haiku,F5B43,"do(Allow only the interpreter on camera to ask for a retake.)
+do(Have Pat log the reason.)"
+control-haiku,F5B44,"do(Mirror the rehearsal feed.)
+do(Keep the audience feed the right way round.)"
+control-haiku,F5B45,"do(Find which samples lasted all night.)
+do(Define that as still detectable at opening after being uncapped at closing, with no top-ups.)"
+control-haiku,F5B46,"do(Weigh each wick dry.)
+do(Weigh each wick again after soaking.)
+do(Report the gain in milligrams.)"
+control-haiku,F5B47,"do(Pass the scent jars round in a different order each day.)
+do(So the first smell does not always get the best score.)"
+control-haiku,F5B48,"do(If someone says they smell nothing, record that answer separately from a skipped jar.)
+do(Have Jules tally both.)"
+control-haiku,F5B49,"do(Compare the embossed pages with the print index by section number.)
+do(Flag missing sections in either copy, including the appendix.)"
+control-haiku,F5B50,"do(Run a finger backwards over the last line.)
+do(Use this to catch flattened dots.)"
+control-haiku,F5B51,"do(Allow only a second reader to clear a correction.)
+do(Never let the person who made the correction clear it.)"
+control-haiku,F5B52,"do(Count pages from the first raised numeral.)
+do(Call that page one, even if the cover has dots.)"
+control-haiku,F5B53,"do(At each corner, measure how far the edge has receded since sunrise.)
+do(Give the worst loss in whole millimetres, rounded up.)"
+control-haiku,F5B54,"do(Catch the drips from the two wings separately.)
+do(Have Ren weigh the cups at dusk.)"
+control-haiku,F5B55,do(Slide the light behind the block until the seam disappears from the front row.)
+control-haiku,F5B56,"do(If the ice nose breaks twice, retire the whole head for the day.)
+do(Do this so there is time to recast it.)"
+control-haiku,F5B57,"do(Line up the narration with the star cues by slide number.)
+do(Tell me where the voice starts over a second late.)"
+control-haiku,F5B58,"do(Dim the dome in three equal steps.)
+do(Wait for applause to die away before the last step.)"
+control-haiku,F5B59,"do(Allow only the console operator to restart the sky.)
+do(Have Inez handle the house lights.)"
+control-haiku,F5B60,"do(At the end, leave one star on until the last child points it out.)
+do(This confirms everyone can see it.)"
+control-haiku,f5g01,"do(Board medical transports first.)
+do(Then board island-resident decals.)
+do(Fill remaining deck slots by ticket arrival time.)"
+control-haiku,f5g02,"do(Hold any box truck over 4.10 meters tall.)
+do(The upper car deck clearance is 4.15 meters.)
+do(Have Raj wave the held trucks into Lane 4.)"
+control-haiku,f5g03,"do(Compare today's commercial hazmat permits against the booked vehicle manifest.)
+do(Only the Coast Guard liaison may clear a mismatched placard.)"
+control-haiku,f5g04,"do(Close walk-on ticket sales 12 minutes before sailing.)
+do(Chalk the last car's rear tire.)
+do(If the captain reopens the gate for an ambulance, keep an audit line.)"
+control-haiku,f5g05,"do(Match the folders returned after Sunday's concert against the September checkout ledger.)
+do(Match by singer name and folder number.)
+do(List anyone still holding a score.)"
+control-haiku,f5g06,"do(Check each returned Bach cantata copy for ink markings.)
+do(Erase light pencil notes on the bench.)
+do(If pen ink bled through, bill $18.50 replacement.)"
+control-haiku,f5g07,"do(Allow only the music librarian or the rehearsal accompanist to unlock the out-of-print choral cabinet.)
+do(Shred photocopies within 7 days after the performance.)"
+control-haiku,f5g08,"do(If a transposed alto part is missing from a rental set, do not pull a spare yet.)
+do(Pull a spare from the archive only after Hannah confirms our publisher license covers the extra copy.)
+do(Post the shortage without naming who lost it.)"
+control-haiku,f5g09,"do(Flag any ridge-route patrol team that has gone more than 25 minutes without a radio check-in.)
+do(Show each flagged team's last logged lift tower.)"
+control-haiku,f5g10,"do(Before opening North Bowl, check every transceiver at the morning gate.)
+do(Verify each reads at least 65% battery.)
+do(Swap any weak batteries on the spot.)"
+control-haiku,f5g11,"do(Allow only the snow-safety director to lift a storm closure.)
+do(State the crown depth in centimeters in every reopen note.)
+do(State in every reopen note why the slope passed.)"
+control-haiku,f5g12,"do(Never assign the same patroller to back-to-back summit sweep shifts.)
+do(If wind gusts look sketchy on the ridge camera, let Devon hold the chair.)
+do(Do this even if the anemometer reads under 45 km/h.)"
+control-haiku,f5g13,"do(Match RFID door swipes from the woodshop against the certified-tool roster.)
+do(If someone walked in with a badge that expired less than 14 days ago, send a gentle reminder.)"
+control-haiku,f5g14,"do(Lock out the CO2 laser cutter automatically if a member has an unpaid material tab over $35.)
+do(Also lock it out if a member has not passed the fire-extinguisher refresher in the last 12 months.)"
+control-haiku,f5g15,"do(Never let bookings for the ceramic kiln and the TIG welder overlap on the East Wall schedule.)
+do(Reason: both pull from breaker panel B.)
+do(When the dust collector hits 40 run-hours, flip the red lockout tag.)"
+control-haiku,f5g16,"do(Allow a tool-damage fee to be waived only if two keyholders sign together.)
+do(If the table saw fence feels out of square, pull the breaker fuse.)
+do(Leave a note for Priya.)
+do(Do not let anyone finish their cut.)"
+control-haiku,f5g17,"do(Group seed packets by crop family and harvest year.)
+do(Pull any lot whose latest germination test came back below 72%.)"
+control-haiku,f5g18,"do(Schedule tomato transplants for the two-week window starting 10 days after the county last-frost date.)
+do(If nighttime bench lows drop below 8.5 °C, warn Omar.)"
+control-haiku,f5g19,"do(Hold any donated heirloom squash seeds in quarantine for 21 days.)
+do(Reason: we had powdery mildew last autumn.)
+do(Bag the seeds with silica packs.)
+do(Store the bagged seeds on Shelf C.)"
+control-haiku,f5g20,"do(Match Saturday's potting-bench sign-up sheet against the actual watering log.)
+do(Spot missed benches.)
+do(If a seedling flat is half-wilted, water it first.)
+do(Log the recovery before moving the flat to the swap table.)"
+control-haiku,f5g21,do(List all county legal notices booked for Thursday's paper that still lack a signed proof by Tuesday at 4:00 PM.)
+control-haiku,f5g22,"do(Compare the layout photo slugs against the freelance invoice sheet.)
+do(Make sure every printed image has a matching credit line and agreed rate.)"
+control-haiku,f5g23,"do(Hold any story tagged embargoed until the exact release minute on the press wire.)
+do(Allow only the managing editor to break an embargo.)
+do(Require the override to record why.)"
+control-haiku,f5g24,"do(When a town-council brief needs a correction, retract the web copy immediately.)
+do(Preserve the original text in the archive.)
+do(Wait for Samira's fact-check sign-off before republishing.)
+do(Keep confidential source names off the newsroom wall log.)"
+control-haiku,f5g25,"do(Rank open repair jobs by promised delivery date.)
+do(If two jobs fall on the same day, put library rare-book loans ahead of private collector bindings.)"
+control-haiku,f5g26,"do(Delay wheat-paste spine lining whenever shop relative humidity is outside 42% to 52%.)
+do(Reason: damp boards warp in the nipping press.)"
+control-haiku,f5g27,"do(Match each restoration ticket's leather swatch code against the dyed-goat skin bin.)
+do(If a hide is too thin for a folio spine, set it aside.)
+do(Measure its thickness in tenths of a millimeter.)"
+control-haiku,f5g28,"do(Allow only the master binder to quote gilding work over $600.)
+do(If a client calls to downgrade from full calfskin to half-cloth, do not revise the quote yet.)
+do(Revise the quote only after Nadia pulls the reserved hide back into stock.)"
+control-haiku,f5g29,"do(Match incoming puppies needing quiet homes against approved foster households.)
+do(Only match households that have no resident dogs and a fenced yard.)"
+control-haiku,f5g30,"do(Keep every stray intake on a 72-hour legal stray hold before foster placement.)
+do(Weigh kittens in grams to one decimal place.)
+do(Do this before dosing dewormer.)"
+control-haiku,f5g31,"do(Allow only the shelter veterinarian to clear a kennel-cough dog for transfer.)
+do(Pack two weeks of measured kibble.)
+do(Convert any ounce instructions on the vet card to grams.)
+do(Hand the foster parent a paper dosing chart.)"
+control-haiku,f5g32,"do(If a shy senior cat seems stressed during the meet-and-greet, pause the handoff.)
+do(Have Tessa try a calm room tomorrow.)
+do(Note the pause reason without blaming the volunteer.)"
+control-haiku,f5g33,"do(Count active mainsail repairs by cloth weight in ounces per square yard.)
+do(Total the labor hours promised this week.)"
+control-haiku,f5g34,"do(Match incoming rigging work orders against the stainless turnbuckle drawer.)
+do(If we're short on parts, sew the canvas work now.)
+do(Carry the missing hardware onto Monday's chandlery order.)"
+control-haiku,f5g35,"do(Allow only a certified crane operator to step a mast over 12 meters.)
+do(Bump storm-damaged commercial fishing boats ahead of pleasure yachts.)
+do(Reason: their crew loses daily income.)"
+control-haiku,f5g36,"do(Spread every genoa out on the loft floor.)
+do(Inspect UV leech stitching every 24 months.)
+do(If the thread looks chalky when rubbed, tape a repair flag on the clew.)
+do(Ask Mateo to call the skipper.)"
+control-haiku,f5g37,"do(Check each sealed transport cooler every 30 minutes.)
+do(Flag any unit that drifts outside 2.0 °C to 6.0 °C.)"
+control-haiku,f5g38,"do(Before the van departs, reconcile every whole-blood collection bag barcode against its paired pilot-tube labels.)
+do(If even one tube has no matching bag, hold the batch.)"
+control-haiku,f5g39,"do(Defer whole-blood donors for 56 days since their last donation.)
+do(Only the charge nurse may override a borderline pulse check.)
+do(Do the override only after a 10-minute seated rest.)"
+control-haiku,f5g40,"do(Log who packed the cooler at the church hall.)
+do(Log who broke the tamper seal at the main lab.)
+do(Zip-tie the replacement seal in red.)
+do(Keep donor names off the courier clipboard.)"
+control-haiku,f5g41,"do(Wait until the sanctuary furnace has held the room within ±1.0 °C for at least 3 hours.)
+do(Only then tune the reed ranks.)
+do(Reason: metal pipes drift flat as the air cools.)"
+control-haiku,f5g42,"do(Log every pipe in the Great chorus that measures more than 3.5 cents off A=440 Hz.)
+do(Sort the worst drift to the top.)"
+control-haiku,f5g43,"do(Compare the ciphered-note report from Sunday's organist against the chest-leather replacement list.)
+do(Bundle nearby repairs into the same scaffold rental.)"
+control-haiku,f5g44,"do(Allow only the church warden to hand out the loft padlock key.)
+do(If a wooden bourdon pipe sounds breathy, tap the stopper gently with a rawhide mallet.)
+do(Leave a voice memo for Klaus before packing up.)"
+control-haiku,f5g45,"do(Hold every raw-milk tomme wheel for at least 60 days from make date before release.)
+do(List batches clearing aging in the next 5 days.)"
+control-haiku,f5g46,"do(Flip Rack 2 wheels every 48 hours.)
+do(Brush them with 3.2% brine.)
+do(Skip any wheel already washed today.)"
+control-haiku,f5g47,"do(Match pasteurizer lot codes from Batch 118 against last week's farm-shop invoices.)
+do(Identify every buyer to notify if a culture test comes back off.)"
+control-haiku,f5g48,"do(If a cave wheel smells sharply ammoniated or feels slippery, pull it onto the oak quarantine board for Elena.)
+do(Only Elena or the food-safety inspector may clear it back to retail.)"
+control-haiku,f5g49,"do(Match Tuesday evening voice check-ins against the county ARES roster by FCC callsign.)
+do(List registered stations that haven't checked in for 3 consecutive weeks.)"
+control-haiku,f5g50,"do(If the solar battery bank drops below 11.85 volts at dawn, alert the hilltop crew.)
+do(Drop the repeater to low-power 5 watts until recharge.)"
+control-haiku,f5g51,"do(Allow only the repeater trustee or an Extra-class control operator to enable the cross-band link during a storm net.)
+do(Log the weather warning number for every link-up.)"
+control-haiku,f5g52,"do(If the primary net controller goes silent for 4 minutes mid-storm, hand control to the backup station automatically.)
+do(Confirm the handoff on air with your callsign.)
+do(Ask Yusuf to log the relay shift.)"
+control-haiku,f5g53,"do(Keep every newly pressed plant shipment inside the -20 °C blast freezer for 72 continuous hours.)
+do(Only then file it in the main cabinets.)
+do(Reason: beetle larvae ruin dried sheets.)"
+control-haiku,f5g54,"do(Cross-check outgoing university loan manifests against returned herbarium sheet barcodes.)
+do(Flag any borrowed specimen overdue by more than 30 days.)"
+control-haiku,f5g55,"do(Allow only the senior curator to authorize tissue sampling from a holotype sheet.)
+do(If a collector's locality tag is faded or uncertain, keep the original pencil note stapled beside the typed label.)"
+control-haiku,f5g56,"do(Never publish exact GPS coordinates for endangered orchids on the public portal.)
+do(Round them to a 10 km grid square instead.)
+do(Have Beatriz verify the redaction before export.)"
+control-haiku,f5g57,"do(Match open youth-bike build tickets against the donated-parts bins by wheel diameter in inches and brake type.)
+do(List builds blocked by missing parts.)"
+control-haiku,f5g58,"do(Torque carbon stem bolts to 5.0 N·m with a ±0.2 N·m tolerance.)
+do(Send any torque wrench for recalibration once it passes 6 months or 500 uses.)"
+control-haiku,f5g59,"do(Allow only adult shop leads to operate the electric repair-stand lift.)
+do(Warn members who leave a project bike on the storage rack past 14 days.)
+do(Reclaim parts after 30 days.)"
+control-haiku,f5g60,"do(Before any rebuilt commuter bike leaves the shop, take it for a block test ride.)
+do(Squeeze both brake levers hard.)
+do(Get Keiko's signature on the safety hang-tag.)
+do(If the headset feels gritty, put the bike straight back on Stand 1.)"

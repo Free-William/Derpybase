@@ -1,0 +1,11 @@
+cat,category,example,predict,carriers,predicted_loss,why
+action,Action,print,K,58,0,Majority of blind point predictions (ties keep)
+condition,Condition,judge my reach while I’m on a stool,L,8,7,Majority of blind point predictions (ties keep)
+object,Object,intake card,K,40,1,Majority of blind point predictions (ties keep)
+person,Person,Dr Noura,K,12,0,Majority of blind point predictions (ties keep)
+qualifier,Qualifier,for Saffron,K,26,9,Majority of blind point predictions (ties keep)
+quantity,Quantity,two copies,L,15,8,Majority of blind point predictions (ties keep)
+reason,Reason,fatigue makes me mix up digits,K,16,4,Majority of blind point predictions (ties keep)
+skill,Skill,I have poor close vision,L,6,6,Majority of blind point predictions (ties keep)
+source,Source,perch scale log,K,11,0,Majority of blind point predictions (ties keep)
+time,Time,find out when the transfer can happen,K,8,1,Majority of blind point predictions (ties keep)

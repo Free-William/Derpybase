@@ -1,0 +1,201 @@
+node,e,cat,element,predict
+f7cb011,1,O,goalballs,K
+f7cb011,2,F,failed rattle check,K
+f7cb011,3,T,before warmup,K
+f7cb011,4,F,include ball IDs,K
+f7cb012,1,A,show pairs,K
+f7cb012,2,R,original court,L
+f7cb012,3,X,include replaced balls,L
+f7cb013,1,O,spare ball delivery,K
+f7cb013,2,G,either court end,K
+f7cb013,3,M,within two minutes,K
+f7cb014,1,A,time the delay,K
+f7cb014,2,T,from whistle,L
+f7cb014,3,X,ignore complaint time,L
+f7cb015,1,C,two whistles,K
+f7cb015,2,A,choose one,K
+f7cb015,3,T,earlier,L
+f7cb015,4,X,exclude timeout whistle,L
+f7cb016,1,A,prepare referee list,K
+f7cb016,2,F,late only,K
+f7cb016,3,M,delay in seconds,K
+f7cb021,1,O,stags,K
+f7cb021,2,F,both antlers attached,K
+f7cb021,3,T,spring count,K
+f7cb021,4,G,separate enclosures,K
+f7cb022,1,O,those stags,K
+f7cb022,2,F,left antler,K
+f7cb022,3,T,first shed,K
+f7cb023,1,A,connect shed event,K
+f7cb023,2,R,nearest camera sighting,L
+f7cb023,3,G,same animal,K
+f7cb024,1,C,head turned away,K
+f7cb024,2,X,no inference,L
+f7cb024,3,O,antler side,K
+f7cb025,1,A,classify pair,K
+f7cb025,2,C,both found,K
+f7cb025,3,M,within fifty metres,K
+f7cb025,4,R,between antlers,L
+f7cb026,1,A,map unmatched finds,K
+f7cb026,2,G,slope,K
+f7cb026,3,F,north up,K
+f7cb031,1,O,lap bar readings,K
+f7cb031,2,T,first train,K
+f7cb031,3,F,empty,K
+f7cb031,4,X,include spare if used,L
+f7cb032,1,O,seats,K
+f7cb032,2,A,identify,K
+f7cb032,3,F,second push to latch,K
+f7cb033,1,A,compare,K
+f7cb033,2,F,two outer seats,K
+f7cb033,3,G,per row,K
+f7cb034,1,X,exclude,L
+f7cb034,2,O,test dummy runs,K
+f7cb034,3,R,outside seat comparison,L
+f7cb035,1,C,bar fails,K
+f7cb035,2,M,twice consecutively,K
+f7cb035,3,G,whole car,K
+f7cb035,4,A,flag for retest,K
+f7cb036,1,A,print car numbers,K
+f7cb036,2,F,track order,K
+f7cb036,3,T,nose first,L
+f7cb041,1,O,iris samples,K
+f7cb041,2,F,north light,K
+f7cb041,3,T,last week,K
+f7cb041,4,F,approved only,K
+f7cb042,1,O,those samples,K
+f7cb042,2,R,greener appearance,L
+f7cb042,3,F,fitting room lamps,K
+f7cb043,1,G,pigment lot,K
+f7cb043,2,A,show shade,K
+f7cb043,3,O,backing,K
+f7cb044,1,A,exclude trials,K
+f7cb044,2,F,clear backing,K
+f7cb044,3,X,retain sole match,L
+f7cb045,1,G,per remaining lot,K
+f7cb045,2,F,palest trial,K
+f7cb045,3,A,pair,K
+f7cb045,4,R,its daylight reference,L
+f7cb046,1,O,comparison sheet,K
+f7cb046,2,F,show case numbers,K
+f7cb046,3,X,omit patient names,L
+f7cb051,1,O,carriers,K
+f7cb051,2,F,empty returns,K
+f7cb051,3,T,midnight shift,K
+f7cb051,4,F,return time order,K
+f7cb052,1,O,return trip,K
+f7cb052,2,R,same diverter,L
+f7cb052,3,M,two passes,K
+f7cb053,1,A,measure interval,K
+f7cb053,2,T,start second pass,K
+f7cb053,3,T,end at arrival,K
+f7cb054,1,X,exclude workshop loop,L
+f7cb054,2,A,show its traffic,K
+f7cb054,3,F,separate view,K
+f7cb055,1,C,destination changed,K
+f7cb055,2,T,mid-trip,L
+f7cb055,3,A,attribute delay,K
+f7cb055,4,G,final station only,K
+f7cb056,1,O,stations,K
+f7cb056,2,M,top three,K
+f7cb056,3,R,descending median delay,L
+f7cb061,1,O,exclusions,K
+f7cb061,2,G,our side,K
+f7cb061,3,T,second quarter,K
+f7cb061,4,O,referee signals,K
+f7cb062,1,A,count,K
+f7cb062,2,F,early endings,K
+f7cb062,3,C,possession changed,K
+f7cb063,1,O,early endings,K
+f7cb063,2,G,cap number,K
+f7cb063,3,G,opponent,K
+f7cb064,1,O,player reentry,K
+f7cb064,2,T,before flag raised,L
+f7cb064,3,A,check for any,K
+f7cb065,1,C,clocks disagree,K
+f7cb065,2,M,strictly over one second,K
+f7cb065,3,A,use video,K
+f7cb065,4,F,bench view,K
+f7cb066,1,F,uncertain calls,K
+f7cb066,2,A,pencil mark,K
+f7cb066,3,O,review copy,K
+f7cb071,1,O,pearls,K
+f7cb071,2,F,loose,K
+f7cb071,3,T,sorted Monday,K
+f7cb071,4,X,exclude auction lots,L
+f7cb072,1,O,lustre grade,K
+f7cb072,2,R,lower,L
+f7cb072,3,F,second lamp,K
+f7cb073,1,O,surface marks,K
+f7cb073,2,A,show separately,K
+f7cb073,3,R,colour notes,L
+f7cb074,1,O,drilled pearls,K
+f7cb074,2,F,visible on sheet,K
+f7cb074,3,X,exclude from matching,L
+f7cb075,1,C,two candidates,K
+f7cb075,2,R,equal size distance,L
+f7cb075,3,A,prefer one,K
+f7cb075,4,F,less pink overtone,K
+f7cb076,1,O,matched pairs,K
+f7cb076,2,A,arrange,K
+f7cb076,3,R,ascending size,L
+f7cb081,1,O,recordings,K
+f7cb081,2,T,overnight,K
+f7cb081,3,F,cast iron main,K
+f7cb081,4,X,preserve original audio,L
+f7cb082,1,O,sensor pairs,K
+f7cb082,2,R,common hiss,L
+f7cb082,3,A,identify,K
+f7cb083,1,A,measure lag,K
+f7cb083,2,F,east probe,K
+f7cb083,3,R,relative to other sensor,L
+f7cb084,1,A,exclude intervals,K
+f7cb084,2,O,pumps,K
+f7cb084,3,T,during startup,L
+f7cb085,1,C,split peak,K
+f7cb085,2,A,retain locations,K
+f7cb085,3,M,both candidates,K
+f7cb085,4,T,until next listening round,L
+f7cb086,1,A,mark candidate spots,K
+f7cb086,2,M,metres,K
+f7cb086,3,R,from upstream valve,L
+f7cb091,1,O,gecko clutches,K
+f7cb091,2,F,upper cabinet,K
+f7cb091,3,T,last month,K
+f7cb091,4,O,dam identifier,K
+f7cb092,1,A,count,K
+f7cb092,2,F,unhatched eggs,K
+f7cb092,3,G,per clutch,K
+f7cb093,1,A,compare hatch times,K
+f7cb093,2,R,siblings,L
+f7cb093,3,F,different shelves,K
+f7cb094,1,A,exclude eggs,K
+f7cb094,2,F,moved between shelves,K
+f7cb094,3,T,after first week,L
+f7cb095,1,C,detected only at dawn,K
+f7cb095,2,A,keep interval,K
+f7cb095,3,T,from previous check,L
+f7cb095,4,X,avoid assigning exact time,L
+f7cb096,1,O,range,K
+f7cb096,2,M,days,K
+f7cb096,3,G,per shelf,K
+f7cb101,1,O,writing samples,K
+f7cb101,2,F,missing witness slip,K
+f7cb101,3,T,this morning,K
+f7cb101,4,G,by courier,K
+f7cb102,1,A,separate,K
+f7cb102,2,O,requested samples,K
+f7cb102,3,R,ordinary correspondence,L
+f7cb103,1,A,find pairs,K
+f7cb103,2,R,same pen,L
+f7cb103,3,T,different days,K
+f7cb104,1,O,copies,K
+f7cb104,2,F,keep visible,K
+f7cb104,3,X,exclude from pairing,L
+f7cb105,1,C,duplicate sheet number,K
+f7cb105,2,A,show scans,K
+f7cb105,3,M,both,K
+f7cb105,4,G,earlier receipt,K
+f7cb106,1,O,signatures,K
+f7cb106,2,A,grey boxes,K
+f7cb106,3,G,public set only,K

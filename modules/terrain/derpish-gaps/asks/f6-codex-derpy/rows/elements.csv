@@ -1,0 +1,201 @@
+node,e,cat,element,predict
+D6011,1,O,bells,K
+D6011,2,F,below target pitch,K
+D6011,3,T,Sunday dawn,K
+D6011,4,X,exclude practice strikes,L
+D6012,1,G,per flat bell,K
+D6012,2,T,first eligible strike,K
+D6012,3,M,shortfall in cents,K
+D6013,1,O,pitch returned to target,K
+D6013,2,T,by noon,K
+D6013,3,X,no intervening cut,L
+D6014,1,R,pair noon and dawn,L
+D6014,2,O,recordings,K
+D6014,3,G,match by bell,K
+D6014,4,X,retain unmatched recordings,L
+D6015,1,A,play pairs,K
+D6015,2,F,quieter first,K
+D6015,3,X,preserve playback speed,L
+D6016,1,C,doubtful mark triggers exclusion,L
+D6016,2,O,both takes,K
+D6016,3,A,omit from recital mix,K
+D6021,1,O,cuffs,K
+D6021,2,F,broken picots,K
+D6021,3,F,outer edge only,K
+D6021,4,X,omit replicas,L
+D6022,1,M,break count,K
+D6022,2,M,per 10 cm of surviving edge,K
+D6022,3,G,per cuff,K
+D6023,1,F,highest break density,K
+D6023,2,R,same cuff at intake,L
+D6023,3,A,side by side,K
+D6024,1,F,breaks since intake,K
+D6024,2,A,trace in blue,K
+D6024,3,O,working copy,K
+D6024,4,X,preserve intake image,L
+D6025,1,C,touching breaks,L
+D6025,2,A,request my approval,K
+D6025,3,T,before merging,K
+D6026,1,A,treatment slip,K
+D6026,2,G,per cuff,K
+D6026,3,X,omit lender name,L
+D6031,1,T,yesterday,K
+D6031,2,O,hawks in flight,K
+D6031,3,F,ridge departure,K
+D6031,4,R,departure precedes first lure movement,L
+D6032,1,M,distance from glove,K
+D6032,2,G,per bird,K
+D6032,3,T,at departure,K
+D6033,1,F,fix age over five seconds,K
+D6033,2,A,discard stale fixes,K
+D6033,3,X,no interpolation,L
+D6034,1,T,first return,K
+D6034,2,A,top view replay,K
+D6034,3,M,half speed,K
+D6034,4,F,centre on glove,K
+D6035,1,A,pause replay,K
+D6035,2,T,first entry,K
+D6035,3,M,six metres from glove,K
+D6036,1,A,share only paused frame,K
+D6036,2,O,my apprentice,K
+D6036,3,C,my approval required first,L
+D6041,1,O,boats,K
+D6041,2,F,eastbound below lock seven,K
+D6041,3,T,at dusk,K
+D6041,4,F,descending hull length,K
+D6042,1,G,pairs of boats,K
+D6042,2,R,combined length fits chamber,L
+D6042,3,M,at least one metre clearance,K
+D6043,1,F,fuel cargo,K
+D6043,2,A,assign solo passage,K
+D6043,3,X,overrides fit,L
+D6044,1,A,draw lockings,K
+D6044,2,T,next three in sequence,K
+D6044,3,M,water used per locking,K
+D6044,4,F,place below each,K
+D6045,1,C,upper gate stuck,L
+D6045,2,A,stop queue changes,K
+D6045,3,X,notes remain editable,L
+D6046,1,T,after fault clears,K
+D6046,2,A,resume queue,K
+D6046,3,R,anchor on last confirmed passage,L
+D6051,1,O,sorts,K
+D6051,2,F,lowercase,K
+D6051,3,T,cast today,K
+D6051,4,F,nick on incorrect side,K
+D6052,1,M,count defective sorts,K
+D6052,2,G,by mould,K
+D6052,3,G,by body size,K
+D6053,1,M,defect rate,K
+D6053,2,R,compare with preceding pour,L
+D6053,3,F,twofold increase,K
+D6054,1,A,print proof,K
+D6054,2,G,each suspect letter,K
+D6054,3,M,once per orientation,K
+D6054,4,F,upright and inverted,K
+D6055,1,A,mark with circles,K
+D6055,2,O,proof letters,K
+D6055,3,R,visually unchanged by inversion,L
+D6056,1,O,affected trays,K
+D6056,2,A,hold back,K
+D6056,3,C,until another caster signs,L
+D6061,1,O,core sections,K
+D6061,2,F,borehole K,K
+D6061,3,R,ash intersects saw cut,L
+D6061,4,F,ascending depth,K
+D6062,1,R,compare halves,L
+D6062,2,M,band thickness,K
+D6062,3,F,absolute difference at most 1 mm,K
+D6063,1,C,either half missing,L
+D6063,2,O,comparison,K
+D6063,3,A,mark incomplete,K
+D6064,1,A,plot thickness by depth,K
+D6064,2,F,zero at top,K
+D6064,3,G,every missing section,K
+D6064,4,X,break curve across gaps,L
+D6065,1,A,switch depth to age,K
+D6065,2,O,selected band,K
+D6065,3,X,keep visible,L
+D6066,1,A,export visible interval,K
+D6066,2,O,depth and age,K
+D6066,3,F,separate columns,K
+D6071,1,O,grand pianos,K
+D6071,2,F,black key sticks,K
+D6071,3,T,second repetition,K
+D6071,4,F,soft touch,K
+D6072,1,O,affected keys,K
+D6072,2,R,match same key on same piano,L
+D6072,3,F,occurred on both visits,K
+D6073,1,M,change in return time,K
+D6073,2,R,before versus after bushing work,L
+D6073,3,G,per affected key,K
+D6074,1,A,keyboard map,K
+D6074,2,F,slower is darker,K
+D6074,3,O,untested keys,K
+D6074,4,A,hatch untested keys,K
+D6075,1,C,tap key,L
+D6075,2,A,play both tests,K
+D6075,3,T,earlier visit first,K
+D6076,1,A,mute playback,K
+D6076,2,C,space bar shortcut,L
+D6076,3,X,preserve position,L
+D6081,1,O,survey loops,K
+D6081,2,T,closed last weekend,K
+D6081,3,M,vertical error magnitude,K
+D6081,4,F,strictly over two metres,K
+D6082,1,O,leg,K
+D6082,2,G,per loop,K
+D6082,3,F,steepest descent,K
+D6083,1,C,reverse selected leg hypothetically,L
+D6083,2,X,other legs unchanged,L
+D6083,3,R,smaller closure error,L
+D6084,1,O,trial route,K
+D6084,2,A,dotted overlay,K
+D6084,3,R,over original plan,L
+D6084,4,X,entrance stays fixed,L
+D6085,1,A,hide station names,K
+D6085,2,F,near bat roost,K
+D6085,3,G,public copies only,K
+D6086,1,A,undo redaction,K
+D6086,2,G,single copy only,K
+D6086,3,X,no rebuild,L
+D6091,1,A,lay out panels,K
+D6091,2,F,triangular staysail pieces,K
+D6091,3,O,narrower roll,K
+D6091,4,F,lengthwise grain,K
+D6092,1,M,metres saved,K
+D6092,2,R,compare to original layout,L
+D6092,3,C,rotate every other panel 180 degrees,L
+D6093,1,O,seam allowances,K
+D6093,2,O,chalked flaws,K
+D6093,3,X,forbid any overlap,L
+D6094,1,F,smallest panel,K
+D6094,2,A,move clear of flaw,K
+D6094,3,M,additional waste,K
+D6094,4,M,square centimetres,K
+D6095,1,C,equal smallest areas,L
+D6095,2,F,nearest selvage,K
+D6095,3,A,move that panel,K
+D6096,1,A,save trial,K
+D6096,2,F,include date,K
+D6096,3,X,preserve existing sheet,L
+D6101,1,O,frames,K
+D6101,2,F,take four,K
+D6101,3,F,left eye jumps,K
+D6101,4,C,head stationary,L
+D6102,1,O,pupil,K
+D6102,2,M,displacement in pixels,K
+D6102,3,R,adjacent exposures,L
+D6103,1,A,flag jumps,K
+D6103,2,F,direction reverses,K
+D6103,3,T,immediately following exposure,K
+D6104,1,A,loop playback,K
+D6104,2,G,per flag,K
+D6104,3,M,three frames each side,K
+D6104,4,M,double duration at flag,K
+D6105,1,T,prior pose,K
+D6105,2,A,overlay on current pose,K
+D6105,3,F,low opacity,K
+D6106,1,C,accept correction,L
+D6106,2,A,clear only corresponding flag,K
+D6106,3,X,continue playback,L

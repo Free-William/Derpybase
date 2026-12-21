@@ -1,0 +1,121 @@
+model,node,reply
+gemini-full-a,f7cb011,List the IDs of balls that failed their rattle check before warmup.
+gemini-full-a,f7cb012,"Match items to courts by court. When you say to include replacements, do you mean the item, the court or both?"
+gemini-full-a,f7cb013,Was a spare delivered to either end of that court at the reference time or within the next two minutes?
+gemini-full-a,f7cb014,"Ignore complaints and start the clock at the first remaining whistle, using its recorded time."
+gemini-full-a,f7cb015,"If the log contains exactly two whistles, use the earliest non-timeout whistle and flag it if both were for timeouts. Otherwise use the earliest logged whistle."
+gemini-full-a,f7cb016,"How many seconds of delay count as late? Give the referee every item exceeding that cutoff, with its delay in seconds from the expected time."
+gemini-full-a,f7cb021,"Using the spring count records as they stood then, group stags still carrying both antlers by enclosure."
+gemini-full-a,f7cb022,"Do you want all animals that lost the left one before the right, including those with no right loss recorded, or just the first animal to lose its left one?"
+gemini-full-a,f7cb023,"For each shed, attach the nearest camera sighting of the same animal. Should nearest mean in distance or in time?"
+gemini-full-a,f7cb024,"Report the side for each sighting, but mark it unknown and hold it for review if the head is turned away."
+gemini-full-a,f7cb025,Pair antlers found within 50 metres of each other only when both find locations are known.
+gemini-full-a,f7cb026,"Map the unmatched finds by slope with north at the top. Does slope mean hillside or aspect, or how steep it is?"
+gemini-full-a,f7cb031,Combine the lap bar readings from the first empty train to run and any spare trains that ran.
+gemini-full-a,f7cb032,Which seats latched on a second push? Should I include seats that took more than two pushes too?
+gemini-full-a,f7cb033,"Compare the first and last seats by position in each row, flagging rows with fewer than two seats."
+gemini-full-a,f7cb034,"Exclude test dummy runs, then compare the first and last of the remaining comparison groups."
+gemini-full-a,f7cb035,"If a bar fails two consecutive checks in time order, mark its car for a repeat check and record that reason."
+gemini-full-a,f7cb036,Print the car numbers in track order starting at the nose.
+gemini-full-a,f7cb041,Show approved iris samples we matched in north light last week.
+gemini-full-a,f7cb042,"Do you want every sample that looked greener under the fitting room lamps than under its reference light, or just the greenest under those lamps, including ties?"
+gemini-full-a,f7cb043,List the backing shades of the samples by pigment lot.
+gemini-full-a,f7cb044,Leave out clear-backed trials unless there's just one trial or all the backings are clear.
+gemini-full-a,f7cb045,Take the lightest remaining trial from each lot and match it to its daylight reference by lot.
+gemini-full-a,f7cb046,Match the sheet to case records by patient name and add the case number to each match.
+gemini-full-a,f7cb051,"List midnight-shift carriers that returned empty and have a recorded return time, in order of return."
+gemini-full-a,f7cb052,Which carriers passed the same diverter twice on the return leg? Does twice mean exactly twice or at least twice?
+gemini-full-a,f7cb053,"Measure the gap from the second pass in time order to arrival, flagging trips with fewer than two recorded passes. Should the gap be in seconds, minutes or hours?"
+gemini-full-a,f7cb054,Exclude workshop loop traffic and give me the first and last remaining records.
+gemini-full-a,f7cb055,"If a trip has more than one distinct mid-trip destination, charge its delay to the last one. Otherwise keep the default delay charges."
+gemini-full-a,f7cb056,"Rank stations by median trip delay, worst first. Do you want just the worst three or all stations with those three at the top?"
+gemini-full-a,f7cb061,Show me our second-quarter exclusions and the referee's signal for each. Do you mean exclusions against us or ones we drew?
+gemini-full-a,f7cb062,Count how many ended early and had a change of possession.
+gemini-full-a,f7cb063,"Break those down by cap number and opposing team. Should those be combined or separate breakdowns, and do you want the items or counts?"
+gemini-full-a,f7cb064,Did anyone have a recorded reentry before their flag went up?
+gemini-full-a,f7cb065,"If the earliest and latest clocks differ by more than a second, use the bench video for the time and note why. Otherwise use the clocks."
+gemini-full-a,f7cb066,Mark uncertain calls in pencil on the review copy as too uncertain to judge.
+gemini-full-a,f7cb071,Show me loose pearls sorted this week that aren't in auction lots.
+gemini-full-a,f7cb072,Find items with a lower lustre grade under the second lamp. Should I compare it with the first lamp or the previous recorded grade?
+gemini-full-a,f7cb073,Show the surface marks separately from the colour notes.
+gemini-full-a,f7cb074,"Keep all pearls on the sheet, including drilled ones, but only use undrilled pearls for matching."
+gemini-full-a,f7cb075,"Choose the candidate closest to the target size, breaking ties by taking the one with the least pink overtone."
+gemini-full-a,f7cb076,"Order the matched pairs from smallest to largest. What measure should I use, and how should I combine the two values if they differ?"
+gemini-full-a,f7cb081,Keep the original audio unchanged for overnight recordings from the cast iron main. Which hours count as overnight?
+gemini-full-a,f7cb082,Find pairs of sensors that both heard the same hiss. What acoustic criteria should establish a match?
+gemini-full-a,f7cb083,"Subtract the reference probe's arrival time from the east probe's. Which reference probe, time unit and precision should I use?"
+gemini-full-a,f7cb084,Exclude stretches when the pumps were starting up. What duration or condition defines startup?
+gemini-full-a,f7cb085,"If a peak splits, keep both possible leak locations marked uncertain and recheck them at the next listening round. Otherwise take the first location."
+gemini-full-a,f7cb086,Mark each of those spots with its distance in metres from the upstream valve.
+gemini-full-a,f7cb091,"Show me clutches with a recorded hatch date last month in the upper cabinet, along with their dams' IDs."
+gemini-full-a,f7cb092,Count unopened eggs in each clutch.
+gemini-full-a,f7cb093,"For siblings spread across shelves, compare hatch times on the first and last shelves within each sibling group. Should I use means or medians?"
+gemini-full-a,f7cb094,"Exclude eggs moved between shelves more than seven days after the first week began, keeping those with no move recorded. Does that week start at laying, at incubation or at the start of the calendar week?"
+gemini-full-a,f7cb095,"For hatches only spotted at dawn, mark the exact time unknown and give the interval from the last check to the sighting, including its length in hours. Otherwise use the recorded hatch time."
+gemini-full-a,f7cb096,"Give me the range for each shelf. Which date or day count should I use, and do you want the span in days or both endpoints?"
+gemini-full-a,f7cb101,Group writing samples that arrived this morning without a witness slip by courier. Which hours count as this morning?
+gemini-full-a,f7cb102,"Keep only requested samples and ordinary correspondence, setting the requested samples apart."
+gemini-full-a,f7cb103,Pair items written with the same pen on different dates. Do you want every possible pair or each item used at most once?
+gemini-full-a,f7cb104,Keep copies visible but apply the pairing rule only to the other items.
+gemini-full-a,f7cb105,"Show all scans for each sheet number with its receipt, using the earliest receipt by date when the number repeats."
+gemini-full-a,f7cb106,Replace signatures with grey boxes only in the public set and leave all other signatures unchanged.
+gemini-full-a,f7ld01,Group Q3 call-outs for lines confirmed buried less than 18 inches deep by street segment so we can flag blocks needing priority trench permits.
+gemini-full-a,f7ld02,Cross-check May and June daily safety checklists against GPS logs by coordinates to verify every confirmed water main crossing has a clearance mark. Flag missing marks for immediate supervisor review before breaking ground Tuesday.
+gemini-full-a,f7ld03,"Use the latest report to rank street segments by active utility conflict count, identify blocks with at least three and find the oldest unresolved gas line permit. Send the ranking to the field coordination lead to update the excavation maps."
+gemini-full-a,f7ld04,Exclude residential driveways and compare the March and April ratios of confirmed electric conduit crossings to unmarked underground spots in site safety checklists to see which way exposure risk is trending. Should the 48-hour sensor calibration cutoff be relative to now or each inspection?
+gemini-full-a,f7ld05,Match downtown corridor conflict reports from the last 60 days to the latest municipal permit database by route ID and find the three gas line crossings of the proposed trench with the greatest depth variance. Stop all digging in those zones until the utility owner signs off.
+gemini-full-a,f7ld06,Which lighting setups for next Tuesday's Dolce & Gabbana shoot use Arri SkyPanels? We're trying to reduce CRI variance.
+gemini-full-a,f7ld07,Check this week's H&M model bookings in Milan against each model's personal calendar and list any availability conflicts that haven't been flagged.
+gemini-full-a,f7ld08,Show the five most expensive prop rentals last month by total cost.
+gemini-full-a,f7ld09,"Cross-check the equipment rental log, prop inventory and active system bookings by item ID for lenses marked rented out with no active booking."
+gemini-full-a,f7ld10,"If the primary strobe is unavailable for the October 12 Balenciaga shoot, check for backup strobes in stock. If there are none, flag the shoot as a priority for procurement."
+gemini-full-a,f7ld11,Flag Magnificent Mile rooftop RTU inspections from the past 14 days where discharge air temperature was more than 3 degrees above or below setpoint.
+gemini-full-a,f7ld12,Match Navy Pier filters last replaced more than nine months ago to current inventory by serial number to see whether each overdue filter is in stock.
+gemini-full-a,f7ld13,Compare October refrigerant charges by chiller ID with last October and identify annual losses over 0.25 pounds per unit. Should the baseline be October or another reading from last year?
+gemini-full-a,f7ld14,Show the five compressor replacement work orders with the most labor hours last quarter where the final diagnostic report identified oil degradation as the root cause.
+gemini-full-a,f7ld15,"If yesterday's reports show stale VAV box sensors with no data for at least 24 hours as of the report, send an immediate alert ticket listing them to the night shift supervisor because these cooling zones are critical."
+gemini-full-a,f7ld16,List each Cabernet Sauvignon batch harvested October 12 once if its fermentation temperature deviated from target by more than 2 degrees.
+gemini-full-a,f7ld17,Compare total Brix at crush for Blocks A and B in the 2023 vintage and tell me which was higher or if they tied. Should I sum across lots or average the concentrations?
+gemini-full-a,f7ld18,Find barrels currently aging with no racking event recorded on or after January 1.
+gemini-full-a,f7ld19,Match last week's bottling log to current barrel inventory by bottling batch number and show barrels still reserved and unreleased.
+gemini-full-a,f7ld20,Calculate average fermentation duration in days for Pinot Noir batches started this year. Flag any lasting over 14 days for the winemaker because of extended maceration risk.
+gemini-full-a,f7ld21,"List each truck once if its slump test exceeded 8 inches in the Friday, October 12 pour logs, since that could indicate segregation."
+gemini-full-a,f7ld22,"Calculate crew hours per cubic yard for truck tickets submitted last week to identify inefficient loads. Do you want individual ratios, their average or both?"
+gemini-full-a,f7ld23,Compare today's conditions with Wednesday's forecast and check whether today's temperature was lower and the actual set time shorter than planned to investigate whether cooling sped up the concrete set.
+gemini-full-a,f7ld24,"Find the project with the most delayed truck tickets last month, breaking ties by the most severe weather penalties. Should severity mean total penalty amount, severity rating or number of penalties?"
+gemini-full-a,f7ld25,Flag as a compliance risk anyone logged working on the downtown high-rise last Tuesday who was missing from that day's payroll.
+gemini-full-a,f7ld26,Show this month's fuel logs for trips that used more than 45 gallons.
+gemini-full-a,f7ld27,"Add the scheduled service interval in days to March 10 and compare the due date with today to see whether the boat's engine oil change is overdue. Does the schedule use calendar days, engine hours or whichever comes first?"
+gemini-full-a,f7ld28,Find the three heaviest catches on the most recent trip targeting striped bass.
+gemini-full-a,f7ld29,Flag each customer booked for next week whose deposit hasn't been paid and give the billing manager the list for follow-up.
+gemini-full-a,f7ld30,"For trips in the last three years with net revenue over $1,200, average the total bluefin tuna weight caught per trip with bluefin catches. Did you mean that or the average weight of individual bluefin?"
+gemini-full-a,f7ld31,List systems and deadlines from N456PA's technical log discrepancies marked MEL Deferred in the last 48 hours. Does grounded mean every listed system or only those grounding the aircraft?
+gemini-full-a,f7ld32,"Match parts consumed on yesterday's N789CF A-check manifest to stock by component ID and show unposted changes. Should I look for a missing deduction, an older timestamp or unchanged quantity?"
+gemini-full-a,f7ld33,"Rank the top three aircraft by total landing gear log entries for discrepancy types that repeated in the past 30 days. Should I use the previous calendar month instead, and count distinct recurring types or all their entries?"
+gemini-full-a,f7ld34,Check overdue airframe Airworthiness Directives and those due within seven days against inspection logs by airframe and directive. Flag and send the Chief Mechanic any overdue directive or missing required inspection entry for immediate attention.
+gemini-full-a,f7ld35,"For N123AB's non-routine Q3 maintenance, report labor hours, labor and parts costs and their combined cost, checking job cards by ID to confirm every part has FAA Form 8130-3 and list exceptions. Which year, and should labor cost come from the record or hours times rate?"
+gemini-full-a,f7ld36,Show North Marsh water quality logs with pH below 6.5 from March 1 through 7 this year.
+gemini-full-a,f7ld37,"List trap camera sites with no motion records or gaps over 48 hours, including at either edge of the full moon cycle starting October 15. Which year and how long a window should I use?"
+gemini-full-a,f7ld38,"From the spring survey of Plot B4, list the top three species by total count and say whether any native species outnumbered invasive reeds. Should I sum counts or count rows, and are invasive reeds one species or a group?"
+gemini-full-a,f7ld39,"For Camera Unit Alpha, compare detection rates on low-battery warning dates with the overall average, report any drops and flag battery replacements with no subsequent motion events. What coincidence window, drop threshold and post-replacement wait should I use?"
+gemini-full-a,f7ld40,"Average nitrogen readings across wetland zones with April heron sightings and email Dr. Aris the average citing potential eutrophication risk if it exceeds 15 mg/L. Which year, should readings also be April-only and should I average per zone or overall?"
+gemini-full-a,f7ld41,"Using each Crag wall hold's latest inspection, flag those last checked before October 1 and list V4 holds last checked over 30 days ago. Which year, and do you want separate lists or only holds meeting both conditions?"
+gemini-full-a,f7ld42,Which of this month's five most frequently logged problems in member sessions lack a route beta note?
+gemini-full-a,f7ld43,Compare the Alpine wall's total hold inventory with the original build specifications and flag it for restocking if it's more than 5% short.
+gemini-full-a,f7ld44,"Match last week's tier upgrades to mandatory orientations by member ID and mark each compliant only if completion was recorded within 24 hours after upgrading. Does last week mean Monday to Sunday or the last seven days, and should I use exact times or calendar days?"
+gemini-full-a,f7ld45,"Every week, report Sarah's routes with crash beta notes grouped and counted by wall section, escalating sections with over three crashes and their distinct route names to the Head Setter. Include only this week's notes or all current crash statuses?"
+gemini-full-a,f7ld46,Show Hop Head Reserve batches that finished primary fermentation more than 48 hours ago with final gravity above 1.012 SG and no recorded conditioning tank transfer.
+gemini-full-a,f7ld47,"Compare average attenuation for March yeast harvests from fermenters with 75% and tell me if it's below that performance benchmark. Which year, and do you want one average or one per batch?"
+gemini-full-a,f7ld48,Use production logs to list the top three hop varieties by pounds used in dry-hopping in Q1 2024. Should totals include only dry-hopping additions or all stages for qualifying varieties?
+gemini-full-a,f7ld49,Check barrels currently marked In Use against the latest sanitation verifications by barrel ID and list any without a verification in the past 72 hours.
+gemini-full-a,f7ld50,"Flag fermenting batches as High Activity if specific gravity falls by more than 0.015 SG per day for two consecutive days, show them to me and email their IDs to the Head Brewer if any qualify. Should I check any such stretch or only the latest two days?"
+gemini-full-a,f7ld51,Show the last three assessment dates for each Sector 4 oak flagged for structural decay so I can check whether decline is accelerating. Should I include all inspections or only those flagged for decay?
+gemini-full-a,f7ld52,"List climbing harnesses and ropes in inventory reaching their five-year service limit within 183 days so I can plan replacements. Is the deadline stored or based on manufacture or first use, and should expired gear count?"
+gemini-full-a,f7ld53,"List unique pickup IDs with weekly diesel consumption above 15 gallons and an open brake inspection work order. Is each row a weekly vehicle total, and must the order be open that week or now?"
+gemini-full-a,f7ld54,"Find arborists whose total canopy cuts divided by hours last quarter fell below 2.5 and report their overall average cuts per hour. Should that average cover all logs or only last quarter, and use totals or the mean of individual rates?"
+gemini-full-a,f7ld55,"Show all Spring 2023 tree audit records missing soil pH and send those near public sidewalks to the senior arborist for immediate reinspection with a note explaining the safety risk. Is proximity a recorded flag or a distance cutoff, and in what units?"
+gemini-full-a,f7ld56,"For Pen Block A, convert daily feed tonnes to kilograms, divide by biomass in kg and average over the previous seven complete days, flagging potential underfeeding below 1.8 kg/kg/day. Are these metric or US short tons, and should today count?"
+gemini-full-a,f7ld57,"Compare Sensor S-405 salinity at 08:00 local time yesterday and today, alerting the site manager with an explanation if drift exceeds 3 PSU in either direction. Which time zone applies, and should exactly 24 hours take precedence across daylight saving changes?"
+gemini-full-a,f7ld58,"List pens whose summed mortality exceeds 2% this week through today and indicate whether their last oxygen probe maintenance was over 14 days ago or missing. Does this week start Monday or cover seven days, and is the threshold cumulative or daily?"
+gemini-full-a,f7ld59,"Rank the top three pens by latest estimated biomass this month, verify all logged and scheduled feed deliveries match by pen and date in both directions and show exceptions. Should ranking use monthly averages instead, and should delivery checks cover only this month?"
+gemini-full-a,f7ld60,"List pens with water above 18°C and salinity below 25 PSU, compare average mortality counts on matching dates with each pen's previous calendar month average and mark increases over 50%. Should I compare individual days or their average, and is the prior baseline a daily average?"

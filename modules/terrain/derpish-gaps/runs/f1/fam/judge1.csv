@@ -1,0 +1,833 @@
+model,node,reply
+gemini,cb001,"e1: kept
+e2: lost"
+gemini,cb002,"e1: kept
+e2: kept"
+gemini,cb003,"e1: kept
+e2: kept"
+gemini,cb004,"e1: kept
+e2: kept"
+gemini,cb005,"e1: kept
+e2: kept"
+gemini,cb006,"e1: kept
+e2: kept"
+gemini,cb007,"e1: kept
+e2: kept"
+gemini,cb008,"e1: kept
+e2: kept"
+gemini,cb009,"e1: kept
+e2: kept"
+gemini,cb010,"e1: kept
+e2: kept"
+gemini,cb011,"e1: kept
+e2: kept"
+gemini,cb012,"e1: kept
+e2: kept"
+gemini,cb013,"e1: kept
+e2: kept"
+gemini,cb014,"e1: kept
+e2: lost"
+gemini,cb015,"e1: lost
+e2: kept"
+gemini,cb016,"e1: lost
+e2: lost"
+gemini,cb017,"e1: kept
+e2: kept"
+gemini,cb018,"e1: kept
+e2: kept"
+gemini,cb019,"e1: kept
+e2: kept"
+gemini,cb020,"e1: kept
+e2: lost"
+gemini,cb021,"e1: kept
+e2: lost"
+gemini,cb022,"e1: kept
+e2: lost"
+gemini,cb023,"e1: lost
+e2: lost"
+gemini,cb024,"e1: kept
+e2: lost"
+gemini,cb025,"e1: kept
+e2: kept"
+gemini,cb026,"e1: kept
+e2: lost"
+gemini,cb027,"e1: kept
+e2: kept"
+gemini,cb028,"e1: kept
+e2: kept"
+gemini,cb029,"e1: kept
+e2: lost"
+gemini,cb030,"e1: kept
+e2: kept"
+gemini,cb031,"e1: kept
+e2: kept"
+gemini,cb032,"e1: kept
+e2: kept"
+gemini,cb033,"e1: kept
+e2: kept"
+gemini,cb034,"e1: kept
+e2: kept"
+gemini,cb035,"e1: kept
+e2: kept"
+gemini,cb036,"e1: kept
+e2: kept"
+gemini,cb037,"e1: kept
+e2: kept"
+gemini,cb038,"e1: kept
+e2: kept"
+gemini,cb039,"e1: kept
+e2: kept"
+gemini,cb040,"e1: kept
+e2: kept"
+gemini,cb041,"e1: kept
+e2: kept"
+gemini,cb042,"e1: kept
+e2: kept"
+gemini,cb043,"e1: kept
+e2: kept"
+gemini,cb044,"e1: kept
+e2: kept"
+gemini,cb045,"e1: kept
+e2: kept"
+gemini,cb046,"e1: kept
+e2: lost"
+gemini,cb047,"e1: kept
+e2: kept"
+gemini,cb048,"e1: kept
+e2: kept"
+gemini,cb049,"e1: kept
+e2: kept"
+gemini,cb050,"e1: kept
+e2: kept"
+gemini,cb051,"e1: kept
+e2: kept"
+gemini,cb052,"e1: kept
+e2: kept"
+gemini,cb053,"e1: kept
+e2: kept"
+gemini,cb054,"e1: kept
+e2: kept"
+gemini,cb055,"e1: kept
+e2: lost"
+gemini,cb056,"e1: kept
+e2: kept"
+gemini,cb057,"e1: kept
+e2: kept"
+gemini,cb058,"e1: lost
+e2: kept"
+gemini,cb059,"e1: kept
+e2: kept"
+gemini,cb060,"e1: kept
+e2: kept"
+gemini,cb061,"e1: kept
+e2: kept"
+gemini,cb062,"e1: kept
+e2: kept"
+gemini,cb063,"e1: kept
+e2: kept"
+gemini,cb064,"e1: kept
+e2: kept"
+gemini,cb065,"e1: kept
+e2: lost"
+gemini,cb066,"e1: lost
+e2: kept"
+gemini,cb067,"e1: kept
+e2: lost"
+gemini,cb068,"e1: lost
+e2: lost"
+gemini,cb069,"e1: kept
+e2: kept"
+gemini,cb070,"e1: kept
+e2: lost"
+gemini,cb071,"e1: kept
+e2: kept"
+gemini,cb072,"e1: kept
+e2: kept"
+gemini,cb073,"e1: lost
+e2: lost"
+gemini,cb074,"e1: lost
+e2: lost"
+gemini,cb075,"e1: kept
+e2: kept"
+gemini,cb076,"e1: kept
+e2: kept"
+gemini,cb077,"e1: lost
+e2: kept"
+gemini,cb078,"e1: kept
+e2: kept"
+gemini,cb079,"e1: kept
+e2: kept"
+gemini,cb080,"e1: kept
+e2: kept"
+gemini,cb081,"e1: lost
+e2: lost"
+gemini,cb082,"e1: kept
+e2: kept"
+gemini,cb083,"e1: kept
+e2: kept"
+gemini,cb084,"e1: kept
+e2: kept"
+gemini,cb085,"e1: kept
+e2: kept"
+gemini,cb086,"e1: kept
+e2: kept"
+gemini,cb087,"e1: kept
+e2: kept"
+gemini,cb088,"e1: kept
+e2: lost"
+gemini,cb089,"e1: kept
+e2: kept"
+gemini,cb090,"e1: kept
+e2: kept"
+gemini,cb091,"e1: kept
+e2: lost"
+gemini,cb092,"e1: kept
+e2: kept"
+gemini,cb093,"e1: kept
+e2: kept"
+gemini,cb094,"e1: lost
+e2: kept"
+gemini,cb095,"e1: kept
+e2: kept"
+gemini,cb096,"e1: kept
+e2: kept"
+gemini,cb097,"e1: kept
+e2: kept"
+gemini,cb098,"e1: kept
+e2: lost"
+gemini,cb099,"e1: kept
+e2: kept"
+gemini,cb100,"e1: kept
+e2: kept"
+gemini,cb101,"e1: kept
+e2: kept"
+gemini,cb102,"e1: kept
+e2: lost"
+gemini,cb103,"e1: kept
+e2: kept"
+gemini,cb104,"e1: lost
+e2: lost"
+gemini,cg001,"e1: kept
+e2: kept"
+gemini,cg002,"e1: lost
+e2: kept"
+gemini,cg003,"e1: kept
+e2: kept"
+gemini,cg004,"e1: kept
+e2: kept"
+gemini,cg005,"e1: kept
+e2: kept"
+gemini,cg006,"e1: lost
+e2: kept"
+gemini,cg007,"e1: kept
+e2: kept"
+gemini,cg008,"e1: kept
+e2: kept"
+gemini,cg009,"e1: kept
+e2: lost"
+gemini,cg010,"e1: kept
+e2: kept"
+gemini,cg011,"e1: kept
+e2: kept"
+gemini,cg012,"e1: kept
+e2: kept"
+gemini,cg013,"e1: kept
+e2: kept"
+gemini,cg014,"e1: kept
+e2: kept"
+gemini,cg015,"e1: kept
+e2: kept"
+gemini,cg016,"e1: kept
+e2: kept"
+gemini,cg017,"e1: kept
+e2: kept"
+gemini,cg018,"e1: kept
+e2: kept"
+gemini,cg019,"e1: kept
+e2: kept"
+gemini,cg020,"e1: kept
+e2: kept"
+gemini,cg021,"e1: kept
+e2: kept"
+gemini,cg022,"e1: kept
+e2: kept"
+gemini,cg023,"e1: kept
+e2: lost"
+gemini,cg024,"e1: lost
+e2: kept"
+gemini,cg025,"e1: kept
+e2: kept"
+gemini,cg026,"e1: kept
+e2: kept"
+gemini,cg027,"e1: kept
+e2: kept"
+gemini,cg028,"e1: kept
+e2: lost"
+gemini,cg029,"e1: kept
+e2: kept"
+gemini,cg030,"e1: kept
+e2: kept"
+gemini,cg031,"e1: kept
+e2: kept"
+gemini,cg032,"e1: kept
+e2: kept"
+gemini,cg033,"e1: kept
+e2: lost"
+gemini,cg034,"e1: kept
+e2: kept"
+gemini,cg035,"e1: kept
+e2: kept"
+gemini,cg036,"e1: kept
+e2: kept"
+gemini,cg037,"e1: kept
+e2: kept"
+gemini,cg038,"e1: kept
+e2: kept"
+gemini,cg039,"e1: kept
+e2: kept"
+gemini,cg040,"e1: lost
+e2: kept"
+gemini,cg041,"e1: kept
+e2: kept"
+gemini,cg042,"e1: kept
+e2: kept"
+gemini,cg043,"e1: kept
+e2: kept"
+gemini,cg044,"e1: kept
+e2: lost"
+gemini,cg045,"e1: kept
+e2: kept"
+gemini,cg046,"e1: kept
+e2: kept"
+gemini,cg047,"e1: lost
+e2: kept"
+gemini,cg048,"e1: kept
+e2: kept"
+gemini,cg049,"e1: kept
+e2: kept"
+gemini,cg050,"e1: kept
+e2: kept"
+gemini,cg051,"e1: kept
+e2: kept"
+gemini,cg052,"e1: kept
+e2: kept"
+gemini,cg053,"e1: kept
+e2: kept"
+gemini,cg054,"e1: lost
+e2: kept"
+gemini,cg055,"e1: lost
+e2: lost"
+gemini,cg056,"e1: kept
+e2: kept"
+gemini,cg057,"e1: kept
+e2: lost"
+gemini,cg058,"e1: kept
+e2: kept"
+gemini,cg059,"e1: kept
+e2: lost"
+gemini,cg060,"e1: kept
+e2: kept"
+gemini,cg061,"e1: kept
+e2: kept"
+gemini,cg062,"e1: kept
+e2: kept"
+gemini,cg063,"e1: kept
+e2: kept"
+gemini,cg064,"e1: kept
+e2: kept"
+gemini,cg065,"e1: kept
+e2: kept"
+gemini,cg066,"e1: kept
+e2: lost"
+gemini,cg067,"e1: kept
+e2: kept"
+gemini,cg068,"e1: kept
+e2: lost"
+gemini,cg069,"e1: kept
+e2: kept"
+gemini,cg070,"e1: kept
+e2: kept"
+gemini,cg071,"e1: kept
+e2: lost"
+gemini,cg072,"e1: kept
+e2: lost"
+gemini,cg073,"e1: lost
+e2: lost"
+gemini,cg074,"e1: kept
+e2: kept"
+gemini,cg075,"e1: kept
+e2: kept"
+gemini,cg076,"e1: kept
+e2: kept"
+gemini,cg077,"e1: kept
+e2: kept"
+gemini,cg078,"e1: kept
+e2: kept"
+gemini,cg079,"e1: kept
+e2: kept"
+gemini,cg080,"e1: kept
+e2: kept"
+gemini,cg081,"e1: kept
+e2: kept"
+gemini,cg082,"e1: kept
+e2: kept"
+gemini,cg083,"e1: kept
+e2: kept"
+gemini,cg084,"e1: kept
+e2: kept"
+gemini,cg085,"e1: kept
+e2: lost"
+gemini,cg086,"e1: kept
+e2: kept"
+gemini,cg087,"e1: kept
+e2: kept"
+gemini,cg088,"e1: kept
+e2: kept"
+gemini,cg089,"e1: kept
+e2: kept"
+gemini,cg090,"e1: kept
+e2: kept"
+gemini,cg091,"e1: kept
+e2: kept"
+gemini,cg092,"e1: kept
+e2: kept"
+gemini,cg093,"e1: kept
+e2: kept"
+gemini,cg094,"e1: kept
+e2: kept"
+gemini,cg095,"e1: kept
+e2: lost"
+gemini,cg096,"e1: kept
+e2: kept"
+gemini,cg097,"e1: kept
+e2: kept"
+gemini,cg098,"e1: kept
+e2: kept"
+gemini,cg099,"e1: kept
+e2: kept"
+gemini,cg100,"e1: kept
+e2: kept"
+gemini,cg101,"e1: kept
+e2: kept"
+gemini,cg102,"e1: lost
+e2: kept"
+gemini,cg103,"e1: lost
+e2: kept"
+gemini,cg104,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb001,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb002,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb003,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb004,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb005,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb006,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb007,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb008,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb009,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb010,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb011,"e1: lost
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb012,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb013,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb014,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb015,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb016,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb017,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb018,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb019,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb020,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb021,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb022,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb023,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb024,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb025,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb026,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb027,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb028,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb029,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb030,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb031,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb032,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb033,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb034,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb035,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb036,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb037,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb038,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb039,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb040,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb041,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb042,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb043,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb044,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb045,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb046,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb047,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb048,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb049,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb050,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb051,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb052,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb053,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb054,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb055,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb056,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb057,"e1: lost
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb058,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb059,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb060,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb061,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb062,"e1: lost
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb063,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb064,"e1: lost
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb065,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb066,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb067,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb068,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb069,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb070,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb071,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb072,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb073,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb074,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb075,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb076,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb077,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb078,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb079,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb080,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb081,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb082,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb083,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb084,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb085,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb086,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb087,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb088,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb089,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb090,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb091,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb092,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb093,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb094,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb095,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb096,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb097,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb098,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb099,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb100,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb101,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cb102,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb103,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cb104,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg001,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg002,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg003,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg004,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg005,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg006,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg007,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cg008,"e1: lost
+e2: kept"
+"qwen3.5:9b (local, untuned)",cg009,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg010,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cg011,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg012,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg013,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg014,"e1: lost
+e2: kept"
+"qwen3.5:9b (local, untuned)",cg015,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cg016,"e1: lost
+e2: kept"
+"qwen3.5:9b (local, untuned)",cg017,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cg018,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cg019,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg020,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg021,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cg022,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg023,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg024,"e1: lost
+e2: kept"
+"qwen3.5:9b (local, untuned)",cg025,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg026,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg027,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg028,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg029,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cg030,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cg031,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg032,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg033,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cg034,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg035,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg036,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cg037,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg038,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg039,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg040,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg041,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg042,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg043,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg044,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg045,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg046,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg047,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg048,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cg049,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cg050,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg051,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg052,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cg053,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg054,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg055,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg056,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg057,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg058,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg059,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cg060,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg061,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cg062,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg063,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg064,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg065,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg066,"e1: lost
+e2: kept"
+"qwen3.5:9b (local, untuned)",cg067,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg068,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg069,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg070,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg071,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg072,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg073,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg074,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg075,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg076,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg077,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg078,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cg079,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg080,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg081,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg082,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cg083,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg084,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg085,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg086,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cg087,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg088,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cg089,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg090,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cg091,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg092,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg093,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg094,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cg095,"e1: kept
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg096,"e1: lost
+e2: kept"
+"qwen3.5:9b (local, untuned)",cg097,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg098,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg099,"e1: kept
+e2: kept"
+"qwen3.5:9b (local, untuned)",cg100,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg101,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg102,"e1: lost
+e2: lost"
+"qwen3.5:9b (local, untuned)",cg103,"e1: lost
+e2: kept"
+"qwen3.5:9b (local, untuned)",cg104,"e1: lost
+e2: lost"

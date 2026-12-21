@@ -1,0 +1,1927 @@
+model,node,reply
+claude-haiku-a,gm001,"missing: cut off wholesale cafe orders at 5 AM
+#1 = group(wholesale cafe orders; delivery route)
+missing: round sourdough loaves up to full trays of 12
+#3 = message(lead baker; bake sheet; ""text"")
+every(""morning at 5 AM""; then(#1; #3))"
+claude-haiku-a,gm002,"missing: a regular cafe calls in after 5 AM
+#2 = not(is(oven schedule; ""locked""))
+#3 = is(head baker; ""approves"")
+#4 = both(#2; #3)
+missing: add their order to the batch
+missing: bump their order to tomorrow's first truck
+#7 = either(#4; ""add order""; ""bump to tomorrow's first truck"")"
+claude-haiku-a,gm003,"#1 = put together(yesterday's bake counts; today's bake counts)
+#2 = times(usual order; 1.4)
+#3 = more than(today's order; #2)
+#4 = unsure as(readings; #3)"
+claude-haiku-a,gm004,"#1 = undo(late add-on)
+missing: keep the earlier sheet version
+#3 = message(driver; ""quick correction so nothing gets misloaded""; ""text"")
+then(#1; #3)"
+claude-haiku-a,gm005,"every(""end of each month""; #7)
+#1 = keep(lawn and garden items; more than(days on shelf; 60))
+#2 = first n of(in order of(#1; ""slowest moving""); 15)
+#3 = times(price; 0.75)
+missing: round down to the nearest 99 cents
+#5 = each(#2; #3)"
+claude-haiku-a,gm006,"#1 = not in(local nursery supplier items; local nursery supplier)
+#2 = either(is(stock counts; ""agree""); register count; receiving binder count)"
+claude-haiku-a,gm007,"#1 = hand to(floor supervisor; ""look over the clearance list and sign off"")
+#2 = not in(clearance list; special customer holds)
+then(#1; do(print clearance shelf tags))"
+claude-haiku-a,gm008,"#1 = do both and wait(do(order parts); do(reserve lift bay))
+#2 = both(is(parts; ""arrived""); is(mechanic; ""free""))
+#3 = either(#2; do(move car onto active board); ""wait"")
+then(#1; #3)"
+claude-haiku-a,gm009,"#1 = ask(parts supplier; ""confirm shipping"")
+missing: within two hours of asking
+#3 = either(is(shipping; ""confirmed""); ""ok""; do(try backup jobber))
+#4 = any of(parts supplier; backup jobber)
+by(tell(customer; ""it will be an overnight stay""); ""3 PM"")"
+claude-haiku-a,gm010,"#1 = is(authorization number; ""received"")
+#2 = either(#1; ""confirmed""; ""provisional"")
+#3 = up to n tries(ask(warranty company; ""authorization number""); 3)
+every(""morning""; #3)
+missing: escalate to the shop manager if no authorization after three days"
+claude-haiku-a,gm011,"every(""Tuesday afternoon""; #5)
+missing: gather customer special-order slips
+#2 = either(is(main distributor; ""in stock""); ""order from main distributor""; ""order from indie press catalog"")
+#3 = keep(special-order customers; not(is(book arrival; ""within two weeks"")))
+#4 = each(#3; message(customer; ""delay notice""; ""email""))"
+claude-haiku-a,gm012,"missing: hold prepaid orders in the back cabinet under Maya's name
+#2 = more than(days between(pickup date; today); 30)
+#3 = remind(customer; ""book waiting for pickup""; ""twice a week apart"")
+then(#3; ""put back on floor"")"
+claude-haiku-a,gm013,"every(""Friday 4 PM""; #6)
+#1 = add up each(crew groups; hours)
+missing: round each crew's hours to the nearest quarter-hour
+#3 = total of(truck envelope receipts for mulch and sod)
+#4 = in order of(invoices; ""commercial first"")
+then(#4; do(draft invoices))"
+claude-haiku-a,gm014,"#1 = is(property manager; ""disputed a visit last week"")
+held when(#1; invoice batch; ""check before-and-after photos"")"
+claude-haiku-a,gm015,"#1 = minus(average of(cafe pounds for last 3 months); cafe pounds this month)
+#2 = first n of(in order of(#1; ""biggest drop""); 5)
+ask(sales rep; ""check in with these accounts"")"
+claude-haiku-a,gm016,"#1 = not in(cafes; cafes closed for winter break)
+#2 = unsure as(cannot judge; small order)
+missing: treat a small order as a possible switch to another roaster, not a confirmed cancellation"
+claude-haiku-a,gm017,"#1 = message(pet owner; ""confirm appointment and that rabies shot is current""; ""text"")
+#2 = wait for(#1; 1)
+then(#2; do(call pet owner once))
+ahead of(#2; grooming appointment; 2)
+missing: open the slot to the waitlist only after that call"
+claude-haiku-a,gm018,"#1 = is(dog; ""big and nervous"")
+#2 = with(appointment; groomer; ""Carla"")
+either(#1; #2; ""normal assignment"")
+missing: never double-book Carla's afternoon"
+claude-haiku-a,gm019,then(do(check bleed margins); then(client sign-off on proof; do(send to press queue)))
+claude-haiku-a,gm020,"#1 = do(save previous proof as numbered revision)
+#2 = do(recalculate delivery promise from current press availability)
+then(#1; #2)
+missing: drop the old deadline"
+claude-haiku-a,gm021,"missing: track each student's permission slip, medical form, and $15 bus fee separately
+#3 = both(is(permission slip; ""turned in""); both(is(medical form; ""turned in""); is(bus fee; ""paid"")))
+#4 = either(#3; do(mark student cleared for wetlands trip); ""not cleared"")"
+claude-haiku-a,gm022,"#1 = keep(students; is(form status; ""missing a piece""))
+#2 = not in(#1; fee-waiver list from counselor's office)
+ahead of(message(family; ""missing piece for wetlands trip""; ""text""); wetlands trip; 3)"
+claude-haiku-a,gm023,"#1 = keep(tentative bus roster; is(allergy paperwork; ""pending""))"
+claude-haiku-a,gm024,"#1 = put together(attendance absence sheet; clipboard list)
+#2 = count(#1)
+#3 = message(bus driver; #2; ""text"")
+ahead of(#3; ""pulling out""; 0)"
+claude-haiku-a,gm025,"every(""Friday afternoon""; #5)
+#1 = keep(students; at least(unexcused absences in last 4 weeks; 3))
+#2 = in order of(#1; ""most absences first"")
+#3 = first n of(#2; 10)
+hand to(counselors; #3)"
+claude-haiku-a,gm026,"#1 = minus(absences last month; absences this month)
+#2 = not in(absences; excused clinic visits)
+#3 = keep(students; more than(#1; 0))
+missing: praise students who improved, using the excluded-visits count"
+claude-haiku-a,gm027,"#1 = up to n tries(message(parent; ""phone call""; ""phone""); 3)
+#2 = either(is(parent reached; ""yes""); ""done""; message(parent; ""letter home""; ""mail""))"
+claude-haiku-a,gm028,"every(""Monday morning""; #6)
+#1 = group(books more than 14 days overdue; classroom)
+#2 = each(keys of(#1); message(homeroom teacher; ""backpack check slip for kids""; ""paper""))
+#3 = wait for(#2; 7)
+then(#3; message(parent; ""overdue book notice""; ""email""))"
+claude-haiku-a,gm029,"#1 = either(is(book; ""found later in semester""); undo(lost book charge); ""keep charge"")"
+claude-haiku-a,gm030,"#1 = group(damaged books; condition)
+missing: decide during summer inventory which to mend and which to replace"
+claude-haiku-a,gm031,"#1 = keep(struggling math students; is(grade; ""8th""))
+#2 = in order of(struggling math students; ""8th graders first"")
+#3 = pair up(#2; ""volunteer tutor free same afternoon"")"
+claude-haiku-a,gm032,"#1 = either(is(cancel time; ""before noon""); hand to(standby room aide; student); message(parent; ""pick up child early if wanted""; ""text""))"
+claude-haiku-a,gm033,"#1 = is(safety training; ""current"")
+#2 = either(more than(loan hours; 48); is(advisor sign-off; ""yes""); ""no sign-off needed"")
+both(#1; #2)"
+claude-haiku-a,gm034,"missing: log the calibration reading at checkout and at return
+#2 = minus(return reading; checkout reading)
+#3 = rounded to(#2; 1)"
+claude-haiku-a,gm035,"#1 = either(is(studio photo; ""taken""); studio photo; family photo)
+#2 = unsure as(cannot judge; blurry or awkwardly cropped photo)
+message(photo editor; #2; ""text"")"
+claude-haiku-a,gm036,"#1 = both(is(name spelling; ""confirmed by student""); is(graduating list; ""verified by front office""))
+either(#1; do(lock senior page spread); ""hold"")"
+claude-haiku-a,gm037,"#2 = by(do(lunch menu checked against nurse's official allergy list); ""7:30 AM"")
+#3 = keep(students; is(allergy; ""on nurse's list""))
+each(#3; do(labeled alternative tray))"
+claude-haiku-a,gm038,"held when(is(bread brand; ""substitute""); serving bread; ""kitchen lead to check ingredient label"")"
+claude-haiku-a,gm039,"every(""Wednesday and Saturday morning""; then(do(weigh crates in pounds); in order of(crates; ""expiring within 2 days first, then perishables, then shelf-stable"")))"
+claude-haiku-a,gm040,"either(more than(truck delay minutes; 30); message(morning volunteers; ""push setup back""; ""text""); ""no change"")"
+claude-haiku-a,gm041,"#1 = times(last month turnout; 1.15)
+held when(is(check-in; ""open""); #1; ""tentative"")"
+claude-haiku-a,gm042,"#1 = minus(received; left over)
+missing: keep the board treasurer's poundage tally separate from the rough dock count"
+claude-haiku-a,gm043,"#1 = both(is(vet; ""cleared""); is(trainer behavior check; ""passed""))
+either(#1; do(open adoption listing); ""wait"")
+#3 = first n of(approved waitlist applicants; 3)
+each(#3; message(applicant; ""dog available for adoption""; ""email""))"
+claude-haiku-a,gm044,"#1 = wait for(applicant reply; 1)
+#2 = up to n tries(message(applicant; ""reminder to reply""; ""text""); 1)
+#3 = either(is(reply; ""received""); ""schedule meet-and-greet""; next after(waitlist; first applicant))"
+claude-haiku-a,gm045,"either(is(earlier profile; ""exists""); do(reopen earlier dog profile with foster notes); ""start new profile"")"
+claude-haiku-a,gm046,"#1 = lasting(tool loan; 7)
+#2 = less than(tools borrowed; 6)
+#3 = held when(is(cord and blade; ""checked""); return power tool to shelf; ""on inspection bench first"")"
+claude-haiku-a,gm047,"#1 = either(is(late returns; 1); undo(1 dollar daily fee); ""charge fee"")
+every(""3 days""; up to n tries(message(member; ""friendly reminder""; ""text""); 3))
+held when(is(reminders sent; 3); borrowing; ""paused"")"
+claude-haiku-a,gm048,"#1 = keep(tools; is(complaints; ""frequent""))
+#2 = put together(sketchy tool list; #1)
+missing: prefer safety over full shelves"
+claude-haiku-a,gm049,"ahead of(do(pull expenses tagged to program from bookkeeping ledger); grant deadline; 10)
+#2 = rounded to(grant budget total; 0)"
+claude-haiku-a,gm050,"#1 = do both and wait(do(program director reviews narrative); do(finance lead verifies numbers))
+either(is(executive director sign-off on both; ""yes""); do(submit packet); ""hold"")"
+claude-haiku-a,gm051,"every(""February 1""; message(returning gardeners; ""renew plots by March 1""; ""email""))
+held when(less than(volunteer hours last year; 6); renewal; ""board review"")"
+claude-haiku-a,gm052,"#1 = keep(plots; is(claimed; ""no""))
+#2 = in order of(waitlist; ""seniors needing raised accessible beds first, then sign-up order"")"
+claude-haiku-a,gm053,"when(""severe storm watch issued""; message(certified chainsaw and generator volunteers; ""available for 4-hour shifts?""; ""text""))
+#2 = keep(replies; is(shift; ""yes""))
+missing: build a tentative roster as replies come in"
+claude-haiku-a,gm054,"#1 = pair up(drivers; ""has a spotter"")
+missing: shift lead may override a pairing when road conditions change"
+claude-haiku-a,gm055,"every(""Friday""; #5)
+#1 = first n of(in order of(new donations from past week; amount); 10)
+#2 = keep(new donors; is(donor; ""first time""))
+hand to(board members; thank-you cards for put together(#1; #2))"
+claude-haiku-a,gm056,"#1 = minus(giving this year; giving last year)
+either(more than(#1; 0); ""loyal supporter thanks""; ""standard thanks"")"
+claude-haiku-a,gm057,"#1 = in order of(lab results; ""urgent abnormal first"")
+each(#1; message(ordering doctor; result; ""text""))
+held when(is(result; ""routine normal""); lab result; ""afternoon patient calls"")"
+claude-haiku-a,gm058,"#1 = either(both(is(ordering doctor; ""off shift""); not(by(is(urgent result; ""reviewed""); ""2 hours""))); message(on-call physician; urgent result; ""text""); ""wait"")"
+claude-haiku-a,gm059,"lasting(up to n tries(message(patient; ""follow-up instructions""; ""phone""); 3); 2)
+either(is(patient; ""answered""); ""done""; message(patient; ""certified letter; delivery unconfirmed""; ""mail""))"
+claude-haiku-a,gm060,"#1 = put together(original result; amendment)
+message(ordering doctor; what changed; ""text"")"
+claude-haiku-a,gm061,"#1 = days after(visit date; 2)
+#2 = message(patient; ""pain level compared to session baseline and whether stretches are done""; ""text"")"
+claude-haiku-a,gm062,"#1 = either(any of(is(swelling; ""sharp""); more than(pain jump; 3)); message(physician; ""flag before next appointment""; ""text""); ""continue plan"")"
+claude-haiku-a,gm063,"#1 = either(is(physician approval to pause; ""yes""); ""keep reminders""; ""pause"")
+#2 = days after(missed check-in; 1)"
+claude-haiku-a,gm064,"#1 = both(is(insurance coverage; ""clear""); is(shelf stock; ""clear""))
+ahead of(#1; ""refill bundle due""; 5)
+either(#1; do(queue fill); ""hold"")"
+claude-haiku-a,gm065,"held when(is(prescriber; ""not yet confirmed""); discharge list; ""provisional until confirmed"")
+hand to(tech; ""call prescriber to confirm"")"
+claude-haiku-a,gm066,"every(""month""; #5)
+#1 = keep(patients; more than(months since last cleaning; 6))
+#2 = keep(#1; is(contact preference; ""text""))
+#3 = not in(#1; #2)
+in order of(#1; ""insurance resets in December first"")
+each(#2; message(patient; ""cleaning reminder""; ""text""))
+each(#3; message(patient; ""cleaning reminder""; ""postcard""))"
+claude-haiku-a,gm067,"#1 = first n of(keep(waitlist; both(is(flexible; ""yes""); is(lives nearby; ""yes""))); 5)
+until(is(same-day slot; ""taken""); each(#1; message(patient; ""same-day hygiene slot is open""; ""text"")))"
+claude-haiku-a,gm068,"every(""morning visit""; #6)
+#1 = is(pillbox; ""matches care sheet"")
+#2 = rounded to(weight in pounds; 1)
+#3 = keep(evening doses; is(dose; ""missed""))
+missing: record blood pressure and weight
+missing: flag missed evening doses"
+claude-haiku-a,gm069,"#1 = more than(minus(weight today; weight earlier this week); 3)
+either(#1; both(message(family caregiver; ""weight jump""; ""phone""); message(visiting nurse; ""weight jump""; ""phone"")); ""no action"")"
+claude-haiku-a,gm070,"#1 = days after(last donation; 56)
+held when(is(deferral; ""low iron""); invite donor to next neighborhood drive; ""wait until nurse clears"")"
+claude-haiku-a,gm071,"either(is(drive; ""cancelled for snow""); each(confirmed appointments; undo(appointment)); ""keep drive"")
+message(donors; ""drive cancelled; first pick at rescheduled date""; ""text"")"
+claude-haiku-a,gm072,"every(""8 AM and 4 PM""; do(log vaccine fridge temperature in Celsius from digital probe))
+either(any of(less than(temperature; 2); more than(temperature; 8)); message(clinic manager; ""temperature out of range""; ""text""); ""ok"")"
+claude-haiku-a,gm073,"held when(not(is(health department advice; ""given"")); vaccine batch; ""quarantined as uncertain"")"
+claude-haiku-a,gm074,"every(""Tuesday night""; message(group chat; ""who can make Sunday's game?""; ""text""))
+#2 = at least(count(confirmations by Thursday noon); 4)
+either(#2; do(lock in session); do(board game night))"
+claude-haiku-a,gm075,"#1 = share out(gold coins; players)
+missing: put leftover copper into the party fund"
+claude-haiku-a,gm076,"#1 = group(magic items; holder)
+#2 = either(is(character sheets; ""agree""); character sheets; GM notebook)
+unsure as(cannot judge; unappraised items)"
+claude-haiku-a,gm077,"#1 = as it was at(hit points and spell slots; end of previous night)
+each(players; #1)"
+claude-haiku-a,gm078,"ahead of(do(close registration); Round 1; ""15 minutes"")
+#2 = each(four tables; lasting(do(run table); ""45 minutes""))
+then(#2; do(post Round 2 pairings))
+missing: hold Round 2 pairings until every table turns in its signed score slip"
+claude-haiku-a,gm079,"#1 = in order of(players; ""total wins, then point margin"")
+#2 = first n of(#1; 8)
+missing: break a tie for 8th using head-to-head results"
+claude-haiku-a,gm080,"#1 = either(is(report; ""before next round starts""); put together(original score; corrected score); ""no change"")
+do(recalculate standings)"
+claude-haiku-a,gm081,"#1 = times(minus(220; season average); 0.9)
+#2 = rounded down to(#1; 0)
+#3 = minus(average this week; average last week)"
+claude-haiku-a,gm082,"#1 = either(less than(games; 9); first of(scores); average of(scores))
+held when(less than(games; 9); scores; ""tentative until league president checks"")"
+claude-haiku-a,gm083,"every(""Monday""; #6)
+#1 = keep(raiders; is(signup time; ""by Sunday midnight""))
+#2 = in order of(#1; ""benched last week first"")
+#3 = in order of(#2; ""healers before damage dealers"")"
+claude-haiku-a,gm084,"ahead of(#3; raid start; ""30 minutes"")
+#2 = up to n tries(message(player; ""confirm raid""; ""text""); 2)
+#3 = either(is(player; ""confirmed""); ""ok""; hand to(standby player from guild list; ""raid spot""))"
+claude-haiku-a,gm085,"every(""Wednesday""; #5)
+#1 = keep(teen referees; both(not(is(team; ""sibling's team"")); not(is(game level; ""above certification""))))
+each(Saturday matches; hand to(#1; ""center referee and two assistant referees""))"
+claude-haiku-a,gm086,"each(put together(both coaches; three refs); message(recipient; ""field rained out Saturday morning""; ""text""))
+missing: mark those matches as needing makeup dates instead of forfeits"
+claude-haiku-a,gm087,"#1 = first n of(in order of(players; ""points""); 4)
+#2 = keep(players; is(record; ""undefeated""))
+hand to(put together(#1; #2); ""booster pack"")
+missing: round store-credit conversions to the nearest 50 cents"
+claude-haiku-a,gm088,"#1 = pair up(players; ""casual with casual where possible"")
+either(is(drop report; ""before next round pairs""); undo(drop); ""keep drop"")"
+claude-haiku-a,gm089,"#1 = in order of(answer sheets; ""order received"")
+#2 = either(is(team; ""joker round""); times(score; 2); score)
+do(read out top 3 teams)"
+claude-haiku-a,gm090,"held when(is(answer; ""close enough to debate""); point; ""check reference card"")
+missing: answer sheet beats Wikipedia when a table argues"
+claude-haiku-a,gm091,"each(students; do(check out one uniform and one school instrument))
+missing: have a parent co-sign the care agreement
+held when(not(is(sizing; ""verified"")); marching shoes; ""until sizing verified"")"
+claude-haiku-a,gm092,"either(is(horn; ""dented after Friday game""); then(hand to(repair shop; dented horn); hand to(student; ""loaner from backup rack"")); ""no action"")"
+claude-haiku-a,gm093,"group(uniform dry-cleaning batches; garment tag)
+every(""Thursday""; message(section leaders; ""collect missing plumes""; ""text""))"
+claude-haiku-a,gm094,"#1 = not in(August checkout sheet; returned gear)
+#2 = keep(returned gear; is(condition; ""worn out""))
+#3 = put together(#1; #2)
+then(#3; do(release senior clearance forms))"
+claude-haiku-a,gm095,"ahead of(ask(couple; ""processional song choices and outdoor amplification""); wedding; ""6 weeks"")
+either(is(couple reply; ""received within 10 days""); ""done""; every(""week""; message(couple; ""follow-up on song choices""; ""text"")))"
+claude-haiku-a,gm096,"#1 = do both and wait(do(transcribe custom pop song); do(check venue shade and power setup))
+then(#1; do(lock gig sheet))"
+claude-haiku-a,gm097,"#1 = as it was at(setlist; before the change)
+#2 = either(is(new sheet music; ""ready""); aisle song; ""Pachelbel classic arrangement"")"
+claude-haiku-a,gm098,"group(rehearsal attendance; voice part)
+#2 = keep(singers; more than(rehearsals missed; 3))
+ahead of(do(catch-up sessions with section leaders); concert; ""2 weeks"")"
+claude-haiku-a,gm099,"held when(is(singer; ""might travel on concert weekend""); singer; ""tentative"")
+#2 = count(keep(tenors; is(travel; ""yes"")))"
+claude-haiku-a,gm100,"held when(not(is(deposit; ""50 percent within 48 hours"")); studio booking; ""tentative"")
+either(is(deposit; ""received""); ""keep booking""; then(undo(studio booking); message(next artist who asked for that weekend; ""room available""; ""email"")))"
+claude-haiku-a,gm101,"missing: bill studio time rounded up to the nearest half-hour
+each(tweak requests; do(save numbered mix version))"
+claude-haiku-a,gm102,"every(""Sunday evening""; message(parents; ""lesson times for the week""; ""text""))
+either(is(cancellation; ""at least 24 hours ahead""); lasting(makeup credit; 60); ""charge regular lesson"")"
+claude-haiku-a,gm103,"either(is(child; ""sick""); ""skip 24-hour rule""; ""apply 24-hour rule"")
+#2 = minus(practice minutes this week; practice minutes last week)
+missing: pick recital pieces from the comparison"
+claude-haiku-a,gm104,"by(do(load in); ""5 PM"")
+in order of(bands; ""headliner to opener"")
+either(both(is(sound engineer; ""thumbs up""); is(door manager; ""thumbs up"")); do(open front doors); ""wait"")"
+claude-haiku-a,gm105,"by(do(settle band payouts); ""midnight"")
+#2 = either(is(walk-up; ""yes""); cash drawer tally; ""none"")
+rounded to(band split; 0)"
+claude-haiku-a,gm106,"every(""Monday morning""; #5)
+#1 = count by(DJ play logs from past 7 days; album)
+#2 = first n of(in order of(#1; ""play count""); 30)
+minus(#2 this week; #2 last week)"
+claude-haiku-a,gm107,"#1 = keep(tracks; not(both(is(track; ""explicit""); is(play time; ""daytime""))))
+either(is(booth binder entry; ""missing""); streaming log; booth binder)"
+claude-haiku-a,gm108,"every(""morning at 6:30 AM""; either(more than(rain gauge reading last 24 hours; 0.5); ""skip watering""; do(water raised beds for 20 minutes)))"
+claude-haiku-a,gm109,"either(is(temperature; ""super hot""); then(do(evening misting for lettuce seedlings); remind(me; ""pull shade cloth over seedlings""; ""before lunch"")); ""no change"")"
+claude-haiku-a,gm110,"#1 = days after(average last frost date; -42)
+held when(not(is(ten-day forecast; ""safe"")); planting-out date; ""tentative"")"
+claude-haiku-a,gm111,"missing: log weekly harvest weights in ounces
+#2 = minus(this summer tomato yield; last year tomato yield)
+in order of(varieties; ""yield"")"
+claude-haiku-a,gm112,"every(""first of the month""; #4)
+#2 = share out(electric, gas, and internet bills in cents; roommates)
+each(roommates; message(roommate; amount owed to Alex; ""text""))
+missing: round up to the nearest cent"
+claude-haiku-a,gm113,"every(""Sunday""; hand to(next roommate at home; kitchen deep-cleaning))
+#2 = keep(roommates; is(at home that weekend; ""yes""))
+next after(#2; last cleaner)"
+claude-haiku-a,gm114,"until(is(utility share; ""paid""); every(""2 days""; message(roommate; ""gentle nudge about utility share""; ""text"")))
+undo(duplicate grocery receipt)"
+claude-haiku-a,gm115,"every(""Thursday night""; then(do(check what's left in fridge); do(plan five weeknight dinners)))
+ahead of(message(partner; grocery list; ""text""); ""Friday store run""; 1)"
+claude-haiku-a,gm116,"#1 = keep(snack list; is(peanut-free; ""yes""))
+held when(not(is(both agree; ""yes"")); specialty ingredients; ""weekend meal only"")"
+claude-haiku-a,gm117,"at least(count(bids); 3)
+#2 = in order of(bids; ""total cost after checking demolition and haul-away"")
+held when(not(is(references; ""called back"")); hire; ""wait for references"")"
+claude-haiku-a,gm118,"#1 = do both and wait(plumber rough-in inspection; electrician permit sign-off)
+then(#1; do(let drywall crew close the walls))"
+claude-haiku-a,gm119,"every(""April and October""; each(gutter cleaning; furnace filter swap; smoke detector battery check))
+missing: split the visits between me and my brother
+missing: so Dad does not climb any ladders"
+claude-haiku-a,gm120,"#1 = wait for(handyman confirmation; 3)
+then(#1; up to n tries(message(handyman; ""confirm appointment""; ""text""); 1))
+either(is(handyman; ""confirmed""); ""ok""; next after(backup list; handyman))
+ahead of(message(Dad; ""someone coming to the door""; ""text""); handyman appointment; 1)"
+claude-haiku-a,gm121,"ahead of(do(confirm cat sitter's keys and feeding schedule); flight; 7)
+hand to(spouse; ""pause mail and check passports"")
+ahead of(message(us; ""charge travel gear""; ""text""); flight; 2)"
+claude-haiku-a,gm122,"then(do(update airport shuttle pickup); held when(not(is(itinerary; ""confirmed"")); sitter return date; ""tentative""))"
+claude-haiku-a,gm123,"either(any of(more than(miles since last oil change; 5000); more than(days since last oil change; 182)); message(me; ""book an oil change""; ""text""); ""wait"")
+missing: use the car's odometer reading, not the trip-tracking app estimate"
+claude-haiku-a,gm124,"#1 = minus(mpg this month; average of(winter mpg average; summer mpg average))
+#2 = less than(divided by(mpg this month; average of(winter mpg average; summer mpg average)); 0.9)
+either(#2; message(me; ""check tire pressure and air filters before road trip""; ""text""); ""no action"")"
+claude-haiku-b,gm001,"group(""wholesale cafe orders""; ""delivery route"")
+message(""lead baker""; ""bake sheet""; ""text"")
+every(""morning at 5 AM""; #2)
+missing: cut off wholesale cafe orders at 5 AM (no word for cutting off)
+missing: round sourdough loaves up to full trays of 12 (no word for rounding up to a tray count)"
+claude-haiku-b,gm002,"is(""oven schedule""; ""locked"")
+not(#1)
+ask(""head baker""; ""approval of the late order"")
+both(#2; #3)
+either(#4; ""add the order""; ""bump to tomorrow's first truck"")
+missing: the condition 'a regular cafe calls in late after 5 AM' (no word for a time-of-call check)"
+claude-haiku-b,gm003,"put together(""bake counts for yesterday and today"")
+times(""usual order""; 1.4)
+more than(""today's order""; #2)
+keep(""today's orders""; #3)
+do(#4)"
+claude-haiku-b,gm004,"undo(""late add-on"")
+message(""driver""; ""correction: late add-on cancelled""; ""text"")
+missing: keep the earlier sheet version without erasing it (no versioning word)"
+claude-haiku-b,gm005,"keep(""lawn and garden items""; ""sat for over 60 days"")
+times(""item price""; 0.75)
+each(#1; #2)
+missing: pick the 15 slowest-moving items (no ranking word for a count of slowest)
+missing: round down to the nearest 99 cents (rounding to places cannot express 99-cent endings)
+every(""end of each month""; #3)"
+claude-haiku-b,gm006,"is(""supplier""; ""local nursery supplier"")
+not(#1)
+keep(""stock items""; #2)
+is(""register count""; ""binder count"")
+either(#4; ""register count""; ""binder count"")"
+claude-haiku-b,gm007,"ask(""floor supervisor""; ""sign-off on the clearance list"")
+is(#1; ""signed off"")
+not(#2)
+held when(#3; ""print clearance shelf tags""; ""waiting for floor supervisor sign-off"")
+missing: exclude special customer holds from the clearance list (no word for customer holds)"
+claude-haiku-b,gm008,"do both and wait(""order the parts""; ""reserve a lift bay"")
+is(""parts""; ""arrived"")
+is(""mechanic""; ""free"")
+both(#2; #3)
+not(#4)
+held when(#5; ""move car onto active board""; ""waiting for parts and a free mechanic"")"
+claude-haiku-b,gm009,"wait for(""supplier shipping confirmation""; ""2 hours"")
+came in time(#1; ""2 hours"")
+not(#2)
+when(#3; ""try the backup jobber"")
+missing: the condition 'nobody has the part today'
+missing: call the customer before 3 PM (no time-of-day word)"
+claude-haiku-b,gm010,"is(""authorization number""; ""received"")
+not(#1)
+held when(#2; ""warranty job""; ""provisional until authorization number"")
+up to n tries(""check authorization with warranty company""; ""warranty job""; 3)
+then(#4; ""escalate to shop manager"")
+missing: retry every morning (only 'again and again' is available)"
+claude-haiku-b,gm011,"missing: gather customer special-order slips (no word for gathering)
+is(""main distributor stock""; ""available"")
+either(#2; ""order from main distributor""; ""order from indie press catalog"")
+days between(""today""; ""expected arrival"")
+more than(#4; 14)
+keep(""special-order customers""; #5)
+message(""customer""; ""book arriving late notice""; ""email"")
+each(#6; #7)
+every(""Tuesday afternoon""; #8)"
+claude-haiku-b,gm012,"missing: hold prepaid orders in the back cabinet under Maya's name (no storage word)
+days between(""pickup date""; ""today"")
+more than(#2; 30)
+keep(""prepaid orders""; #3)
+message(""customer""; ""pickup reminder""; ""text"")
+each(#4; #5)
+missing: remind twice a week apart and then shelve the book (no shelving word; no spacing rule)"
+claude-haiku-b,gm013,"missing: round each crew's hours to the nearest quarter-hour
+total of(""crew hours"")
+add up(""mulch and sod receipts from truck envelopes"")
+plus(#2; #3)
+in order of(""invoices for commercial properties""; ""commercial first"")
+do(#5)
+every(""Friday at 4 PM""; #6)"
+claude-haiku-b,gm014,"is(""property manager""; ""disputed visit last week"")
+held when(#2; ""send invoice in batch""; ""waiting for owner to check before-and-after photos"")
+ask(""owner""; ""check before-and-after photos"")"
+claude-haiku-b,gm015,"minus(""this month's whole-bean pounds""; ""three-month average"")
+missing: pick the top 5 accounts with the biggest drops (no top-N ranking word)
+ask(""sales rep""; ""check in with the top 5 accounts that dropped the most"")"
+claude-haiku-b,gm016,"is(""cafe""; ""closed for winter break"")
+not(#1)
+keep(""cafe orders""; #2)
+is(""order size""; ""weirdly small"")
+either(#4; ""possible switch to another roaster""; ""normal order"")"
+claude-haiku-b,gm017,"ahead of(""text pet owner to confirm and check rabies shot""; ""grooming appointment""; ""2 days"")
+wait for(""owner reply""; ""24 hours"")
+came in time(#2; ""24 hours"")
+not(#3)
+message(""pet owner""; ""call to confirm appointment""; ""phone"")
+then(#4; #5)
+then(#6; ""open the slot to the waitlist"")"
+claude-haiku-b,gm018,"is(""dog""; ""big and nervous"")
+keep(""grooming bookings""; #1)
+with(#2; ""groomer""; ""Carla"")
+missing: never double-book Carla's afternoon (no booking-conflict word)"
+claude-haiku-b,gm019,"ask(""design""; ""check bleed margins first"")
+ask(""client""; ""sign off on the proof"")
+then(#1; #2)
+then(#3; ""send to press queue"")"
+claude-haiku-b,gm020,"do(""save the previous proof as a numbered revision"")
+ask(""press""; ""current availability"")
+do(""recalculate delivery promise from press availability"")
+missing: replace the old deadline with the new one (no deadline-replacement word)"
+claude-haiku-b,gm021,"is(""permission slip""; ""turned in"")
+is(""medical form""; ""turned in"")
+is(""bus fee""; ""$15 paid"")
+both(#1; #2)
+both(#4; #3)
+not(#5)
+held when(#6; ""mark student cleared for wetlands trip""; ""waiting for all three items"")"
+claude-haiku-b,gm022,"ahead of(""remind families missing a form or fee""; ""trip""; ""3 days"")
+is(""student""; ""on fee-waiver list"")
+not(#2)
+keep(""families missing a piece""; #3)
+message(""families""; ""reminder of missing items""; ""text"")
+each(#4; #5)"
+claude-haiku-b,gm023,"is(""allergy paperwork""; ""pending"")
+either(#1; ""keep on tentative bus roster""; ""drop from bus roster"")"
+claude-haiku-b,gm024,"is(""attendance absence sheet""; ""clipboard"")
+message(""bus driver""; ""final headcount""; ""in person"")
+then(#1; #2)"
+claude-haiku-b,gm025,"keep(""students""; ""3 or more unexcused days in past 4 weeks"")
+in order of(#1; ""most absences first"")
+first n of(#2; 10)
+hand to(""counselors""; #3)
+every(""Friday afternoon""; #4)"
+claude-haiku-b,gm026,"keep(""absences""; ""not an excused clinic visit"")
+minus(""this month's absences""; ""last month's absences"")
+less than(#2; 0)
+your way(""students who improved""; ""praise note"")"
+claude-haiku-b,gm027,"up to n tries(""call parent at a different time of day""; ""parent""; 3)
+then(#1; ""send mailed letter home"")"
+claude-haiku-b,gm028,"keep(""books""; ""more than two weeks overdue"")
+group(#1; ""classroom"")
+do(""give each homeroom teacher a gentle slip for backpack check"")
+wait for(""teacher slip""; ""7 days"")
+message(""parents""; ""overdue book notice""; ""email"")
+then(#4; #5)"
+claude-haiku-b,gm029,"is(""book""; ""marked lost and paid for"")
+undo(""lost-book charge"")
+missing: reverse the charge only if the book turns up later (condition not expressible)"
+claude-haiku-b,gm030,"is(""book condition""; ""beat up"")
+either(#1; ""mend""; ""replace"")
+missing: separate truly ruined books for the summer inventory decision (no separate-list word)"
+claude-haiku-b,gm031,"pair up(""struggling math students""; ""free same afternoon as a high school volunteer tutor"")
+in order of(#1; ""8th graders preparing for placement exams first"")"
+claude-haiku-b,gm032,"is(""tutor cancellation time""; ""before noon"")
+either(#1; ""reassign student to standby room aide""; ""text parent right away"")"
+claude-haiku-b,gm033,"is(""grad student safety training""; ""current"")
+not(#1)
+held when(#2; ""loan of balance or pH meter""; ""safety training expired"")
+is(""loan length""; ""longer than 48 hours"")
+held when(#4; ""loan""; ""needs advisor sign-off"")"
+claude-haiku-b,gm034,"do(""log calibration reading at checkout"")
+do(""log calibration reading at return"")
+missing: round weight checks to the nearest tenth of a milligram (no rounding-to-tenth word for weights)
+missing: spot instrument drift (no comparison-over-time word)"
+claude-haiku-b,gm035,"is(""studio photo""; ""taken"")
+either(#1; ""studio photo""; ""family-submitted photo"")
+keep(""portraits""; ""blurry or awkwardly cropped"")
+message(""photo editor""; ""flagged portraits for review""; ""email"")"
+claude-haiku-b,gm036,"is(""student""; ""confirmed spelling of name"")
+is(""front office""; ""verified on graduating list"")
+both(#1; #2)
+not(#3)
+held when(#4; ""lock senior page spread""; ""waiting for spelling and graduating list checks"")"
+claude-haiku-b,gm037,"keep(""students""; ""on nurse's official allergy list"")
+each(#1; ""labeled alternative tray"")
+every(""morning by 7:30 AM""; #2)
+missing: match the lunch menu against the nurse's list rather than parent portal notes (no compare word)"
+claude-haiku-b,gm038,"is(""bread brand""; ""substitute"")
+held when(#1; ""serving substitute bread""; ""pause until kitchen lead checks label"")
+ask(""kitchen lead""; ""check ingredient label and clear it"")"
+claude-haiku-b,gm039,"missing: weigh incoming grocery rescue crates in pounds (no weighing word)
+keep(""crate contents""; ""expires within 2 days"")
+in order of(""crates""; ""perishables before shelf-stable boxes"")
+every(""Wednesday and Saturday morning""; #3)"
+claude-haiku-b,gm040,"is(""cold-truck driver""; ""more than 30 minutes late"")
+message(""morning volunteers""; ""push setup back""; ""text"")
+when(#1; #2)"
+claude-haiku-b,gm041,"times(""last month's turnout""; 1.15)
+is(""check-in""; ""open"")
+held when(#2; ""household box estimate""; ""tentative until check-in closes at 10 AM"")"
+claude-haiku-b,gm042,"minus(""items received""; ""items left over"")
+keep(""bulk items""; #1)
+message(""buyer""; ""bulk items to trim next week""; ""email"")
+missing: keep the board treasurer's poundage tally separate from the dock count (no separate-ledger word)"
+claude-haiku-b,gm043,"is(""foster dog""; ""medically cleared and passed behavior check"")
+do(""open the adoption listing"")
+message(""top 3 approved waitlist applicants""; ""dog is available""; ""text"")
+when(#1; #3)"
+claude-haiku-b,gm044,"wait for(""first applicant reply""; ""24 hours"")
+came in time(#1; ""24 hours"")
+not(#2)
+up to n tries(""send reminder text""; ""first applicant""; 1)
+when(#4; ""move to next person on the list"")"
+claude-haiku-b,gm045,"is(""adoption""; ""fell through during trial stay"")
+do(""reopen dog's earlier profile with foster notes intact"")
+when(#1; #2)"
+claude-haiku-b,gm046,"do(""put power tool on inspection bench"")
+ask(""shop volunteer""; ""check cord and blade"")
+then(#1; #2)
+then(#2; ""return tool to shelf"")
+missing: lend up to 5 tools for 7 days (no loan-limit word)"
+claude-haiku-b,gm047,"is(""return""; ""late for the first time"")
+when(#1; ""waive the $1-a-day fee"")
+up to n tries(""send friendly reminder every 3 days""; ""late borrower""; 3)
+then(#3; ""pause borrowing privileges"")"
+claude-haiku-b,gm048,"keep(""tools""; ""sketchy or frequent complaints"")
+do(#1)"
+claude-haiku-b,gm049,"ahead of(""pull program expenses from bookkeeping ledger""; ""quarterly grant deadline""; ""10 days"")
+rounded to(""grant budget totals""; 0)"
+claude-haiku-b,gm050,"do both and wait(""program director reviews narrative""; ""finance lead verifies numbers"")
+is(""executive director""; ""signed off on both"")
+not(#2)
+held when(#3; ""submit packet""; ""waiting for executive director sign-off"")"
+claude-haiku-b,gm051,"message(""returning gardeners""; ""renew plots by March 1""; ""email"")
+every(""February 1""; #1)
+is(""gardener""; ""logged 6 volunteer workday hours"")
+not(#3)
+held when(#4; ""renewal""; ""hold for board review"")"
+claude-haiku-b,gm052,"keep(""unclaimed plots""; ""unclaimed after March 1"")
+in order of(#1; ""sign-up order"")
+keep(#2; ""senior who needs raised accessible beds"")
+do(#3)"
+claude-haiku-b,gm053,"message(""certified chainsaw and generator volunteers""; ""who is available for 4-hour shifts""; ""text"")
+when(""severe storm watch issued""; #1)
+do(""build tentative roster as replies come in"")"
+claude-haiku-b,gm054,"is(""driver""; ""paired with a spotter"")
+not(#1)
+held when(#2; ""send driver onto flooded street""; ""needs a spotter"")
+missing: let the shift lead override a pairing if conditions change (no override word)"
+claude-haiku-b,gm055,"keep(""donations""; ""from the past week"")
+in order of(#1; ""largest gift first"")
+first n of(#2; 10)
+keep(#1; ""first-time donor with a generous gift"")
+put together(#3; #4)
+hand to(""board members""; ""handwritten thank-you cards"")"
+claude-haiku-b,gm056,"minus(""this year's giving""; ""last year's giving"")
+more than(#1; 0)
+either(#2; ""thank loyal supporter note""; ""thank donor note"")"
+claude-haiku-b,gm057,"is(""lab result""; ""urgent abnormal"")
+in order of(""lab results""; ""urgent abnormal first"")
+message(""ordering doctor""; ""urgent results""; ""text"")
+missing: hold routine normal labs for afternoon patient calls (no hold-for-later word)"
+claude-haiku-b,gm058,"wait for(""ordering doctor review""; ""2 hours"")
+came in time(#1; ""2 hours"")
+not(#2)
+when(#3; ""escalate to on-call physician"")"
+claude-haiku-b,gm059,"up to n tries(""call patient about follow-up instructions""; ""patient""; 3)
+is(#1; ""answered"")
+not(#2)
+message(""patient""; ""follow-up instructions""; ""certified letter"")
+when(#3; #4)"
+claude-haiku-b,gm060,"do(""keep original result visible with the amendment"")
+message(""ordering doctor""; ""what changed in the corrected report""; ""text"")
+when(""lab issues corrected report""; #2)"
+claude-haiku-b,gm061,"days after(""knee-rehab visit""; 2)
+message(""patient""; ""pain level vs session baseline and stretches done?""; ""text"")
+when(#1; #2)"
+claude-haiku-b,gm062,"is(""patient report""; ""sharp swelling or pain up more than 3 points"")
+held when(#1; ""patient's next appointment""; ""flagged for doctor to adjust plan"")"
+claude-haiku-b,gm063,"is(""owner""; ""approved pause"")
+not(#1)
+held when(#2; ""pause check-in reminders""; ""needs owner approval"")
+do(""nudge patient again the next evening"")"
+claude-haiku-b,gm064,"ahead of(""check insurance coverage and shelf stock""; ""refill bundle due""; ""5 days"")
+is(""insurance coverage""; ""clear"")
+is(""shelf stock""; ""clear"")
+both(#2; #3)
+not(#4)
+held when(#5; ""queue the fill""; ""waiting for coverage and stock to clear"")"
+claude-haiku-b,gm065,"is(""e-prescription""; ""conflicts with hospital discharge list"")
+held when(#1; ""hospital discharge summary""; ""provisional until tech confirms with prescriber"")
+ask(""tech""; ""call the prescriber to confirm"")"
+claude-haiku-b,gm066,"keep(""patients""; ""more than six months since last cleaning"")
+keep(#1; ""prefers texts"")
+message(""text-preferring patients""; ""cleaning reminder""; ""text"")
+keep(#1; ""prefers mail"")
+message(#4; ""cleaning reminder""; ""mail"")
+in order of(#1; ""insurance resets in December first"")"
+claude-haiku-b,gm067,"keep(""flexible waitlist patients""; ""live nearby"")
+first n of(#1; 5)
+each(#2; ""offer same-day hygiene slot"")
+up to n tries(""offer same-day slot""; ""waitlist patient""; 5)"
+claude-haiku-b,gm068,"do(""check pillbox against printed care sheet"")
+rounded to(""blood pressure and weight in pounds""; 1)
+do(""flag any missed evening doses"")"
+claude-haiku-b,gm069,"minus(""today's weight""; ""earlier this week's weight"")
+more than(#1; 3)
+message(""family caregiver""; ""weight jump alert""; ""phone call"")
+message(""visiting nurse""; ""weight jump alert""; ""phone call"")
+then(#3; #4)
+when(#2; #5)"
+claude-haiku-b,gm070,"days after(""last successful donation""; 56)
+is(""donor""; ""deferred for low iron"")
+not(#2)
+message(""donor""; ""invite to next neighborhood drive""; ""text"")
+both(#1; #3)
+when(#5; #4)"
+claude-haiku-b,gm071,"do(""roll back every confirmed appointment"")
+message(""donors""; ""drive cancelled because of snow""; ""text"")
+message(""donors""; ""first pick at rescheduled date""; ""text"")
+then(#2; #3)
+missing: cancel the drive because of snow (no weather-condition word)"
+claude-haiku-b,gm072,"do(""log vaccine fridge temperature in Celsius from digital probe"")
+keep(""fridge readings""; ""outside 2 to 8 degrees"")
+message(""clinic manager""; ""fridge temperature out of range""; ""text"")
+when(#2; #3)
+every(""8 AM and 4 PM""; #4)"
+claude-haiku-b,gm073,"is(""vaccine reading""; ""out of range"")
+held when(#1; ""vaccines""; ""quarantined as uncertain until state health department advises"")
+ask(""state health department""; ""advice on whether batch is still usable"")"
+claude-haiku-b,gm074,"message(""group chat""; ""who can make Sunday's game""; ""text"")
+keep(""players""; ""confirmed by Thursday noon"")
+count(#2)
+at least(#3; 4)
+either(#4; ""lock in session""; ""fall back to board game night"")"
+claude-haiku-b,gm075,"divided by(""gold coins""; ""party size"")
+rounded down to(#1; 0)
+do(""put leftover copper into party fund"")"
+claude-haiku-b,gm076,"do(""track who holds each magic item"")
+is(""character sheets""; ""disagree"")
+either(#2; ""use GM notebook""; ""use character sheets"")
+with(""unappraised item""; ""status""; ""rough guess"")"
+claude-haiku-b,gm077,"undo(""combat ruling from previous session"")
+do(""roll back hit points and spell slots to end of previous night"")"
+claude-haiku-b,gm078,"ahead of(""close registration""; ""Round 1""; ""15 minutes"")
+do(""run all four tables at the same time for 45 minutes"")
+is(""score slips""; ""all turned in"")
+not(#3)
+held when(#4; ""post Round 2 pairings""; ""waiting for signed score slips"")"
+claude-haiku-b,gm079,"in order of(""players""; ""total wins then point margin"")
+first n of(#1; 8)
+is(""tie for 8th""; ""present"")
+either(#3; ""use head-to-head results""; ""advance top 8"")
+do(""advance top 8 to knockout bracket"")"
+claude-haiku-b,gm080,"do(""let head judge fix the slip"")
+do(""recalculate standings"")
+then(#1; #2)
+missing: keep a record of the original score (no record-keeping word)"
+claude-haiku-b,gm081,"minus(220; ""season average"")
+times(#1; 0.9)
+rounded down to(#2; 0)
+minus(""this week's average""; ""last week's average"")
+do(""show each bowler's average movement"")"
+claude-haiku-b,gm082,"is(""bowler""; ""fewer than nine games"")
+do(""use provisional average from first night"")
+held when(#1; #2; ""scores tentative until league president checks"")"
+claude-haiku-b,gm083,"keep(""raiders""; ""signed up by Sunday midnight"")
+in order of(#1; ""last week's bench players first"")
+do(""invite raiders in this order"")
+missing: fill healer spots before damage dealers (no priority-by-role word)
+every(""Monday""; #3)"
+claude-haiku-b,gm084,"up to n tries(""ping player""; ""player""; 2)
+is(""player""; ""confirmed"")
+not(#2)
+when(#3; ""pull in standby player from guild list"")"
+claude-haiku-b,gm085,"do(""assign center referee and two assistant referees to every Saturday match"")
+missing: no teen ref on their sibling's team or above their certification level (no check word)
+every(""Wednesday""; #1)"
+claude-haiku-b,gm086,"is(""field""; ""rained out Saturday morning"")
+message(""both coaches and all three refs""; ""match rained out""; ""text"")
+when(#1; #2)
+do(""mark matches as needing makeup dates"")"
+claude-haiku-b,gm087,"in order of(""players""; ""top 4 finishers and undefeated"")
+first n of(#1; 4)
+do(""award booster packs"")
+missing: round store-credit conversions to nearest 50 cents (no 50-cent rounding word)"
+claude-haiku-b,gm088,"missing: pair casual players gently in the first round (no pairing-preference word)
+undo(""mistaken drop"")"
+claude-haiku-b,gm089,"do(""tally answer sheets in order"")
+times(""team's joker round score""; 2)
+in order of(""team scores""; ""highest first"")
+first n of(#3; 3)
+do(""read out top 3 teams"")"
+claude-haiku-b,gm090,"is(""team answer""; ""close enough to debate"")
+when(#1; ""hold point as provisional"")
+do(""check reference card"")
+either(""table argues""; ""my answer sheet""; ""Wikipedia"")"
+claude-haiku-b,gm091,"do(""check out one uniform and one school instrument per student"")
+do(""get parent co-signed care agreement"")
+is(""student sizing""; ""verified"")
+not(#3)
+held when(#4; ""issue marching shoes""; ""waiting for verified sizing"")"
+claude-haiku-b,gm092,"is(""horn""; ""dented after Friday game"")
+when(#1; ""log horn for repair shop"")
+when(#1; ""issue loaner from backup rack"")"
+claude-haiku-b,gm093,"do(""track uniform dry-cleaning batches by garment tag"")
+message(""section leaders""; ""collect missing plumes""; ""text"")
+every(""Thursday""; #2)"
+claude-haiku-b,gm094,"is(""returned gear""; ""matches August checkout sheet"")
+keep(""gear""; ""worn out or missing"")
+do(#2)
+then(#3; ""release senior clearance forms"")"
+claude-haiku-b,gm095,"ahead of(""ask couple for processional song choices and outdoor amplification""; ""wedding""; ""6 weeks"")
+is(""couple reply""; ""received within 10 days"")
+not(#2)
+message(""couple""; ""follow-up on song choices""; ""text"")
+every(""week""; #4)"
+claude-haiku-b,gm096,"do(""arranger transcribes custom pop song"")
+do(""cellist checks venue shade and power setup"")
+both(#1; #2)
+not(#3)
+held when(#4; ""lock gig sheet""; ""waiting for transcription and venue check"")"
+claude-haiku-b,gm097,"is(""couple aisle song change""; ""final week"")
+undo(""aisle song setlist version"")
+is(""new sheet music""; ""ready"")
+not(#3)
+when(#4; ""use classic Pachelbel arrangement"")"
+claude-haiku-b,gm098,"keep(""rehearsal attendance""; ""missed more than 3 rehearsals"")
+group(#1; ""voice part"")
+ahead of(""catch-up sessions with section leaders""; ""concert""; ""2 weeks"")"
+claude-haiku-b,gm099,"keep(""singers""; ""might travel on concert weekend"")
+with(#1; ""status""; ""tentative"")
+missing: check whether the tenor section is thin before recruiting (no section-count check word)"
+claude-haiku-b,gm100,"is(""deposit""; ""50 percent received within 48 hours"")
+not(#1)
+held when(#2; ""studio booking""; ""tentative until 50% deposit"")
+when(#2; ""release the room"")
+message(""next artist who asked for that weekend""; ""weekend now available""; ""email"")"
+claude-haiku-b,gm101,"missing: bill studio time rounded up to the nearest half-hour (no round-up-to-interval word)
+do(""save numbered mix version for each tweak"")"
+claude-haiku-b,gm102,"message(""parents""; ""week's lesson times""; ""text"")
+every(""Sunday evening""; #1)
+is(""cancellation""; ""at least 24 hours ahead"")
+either(#3; ""grant makeup credit valid 60 days""; ""charge regular lesson"")"
+claude-haiku-b,gm103,"is(""child""; ""woke up sick"")
+either(#1; ""skip strict 24-hour rule""; ""apply 24-hour rule"")
+minus(""this week's practice minutes""; ""last week's practice minutes"")
+missing: compare practice minutes before picking recital pieces (no decision-from-comparison word)"
+claude-haiku-b,gm104,"do(""schedule load-in at 5 PM"")
+in order of(""performers""; ""headliner down to opener"")
+do(#2)
+is(""sound engineer""; ""thumbs up"")
+is(""door manager""; ""thumbs up"")
+both(#4; #5)
+not(#6)
+held when(#7; ""open front doors""; ""waiting for sound engineer and door manager"")"
+claude-haiku-b,gm105,"do(""settle band payouts using ticket scanner count"")
+do(""use cash drawer tally for walk-ups only"")
+rounded to(""band split""; 0)
+every(""midnight""; #3)"
+claude-haiku-b,gm106,"do(""tally DJ play logs from the past 7 days"")
+in order of(""albums""; ""play count"")
+first n of(#2; 30)
+message(""college chart""; ""top 30 albums""; ""email"")
+every(""Monday morning""; #4)
+missing: highlight biggest climbers compared to last week (no comparison-to-highlight word)"
+claude-haiku-b,gm107,"is(""track""; ""explicit"")
+is(""time""; ""daytime"")
+both(#1; #2)
+not(#3)
+keep(""tracks""; #4)
+either(is(""booth binder log""; ""missing""); ""streaming log""; ""booth binder log"")"
+claude-haiku-b,gm108,"is(""rain gauge""; ""more than half an inch in last 24 hours"")
+not(#1)
+when(#2; ""water raised beds for 20 minutes"")
+every(""6:30 AM""; #3)"
+claude-haiku-b,gm109,"is(""temperature""; ""super hot"")
+when(#1; ""add evening misting for lettuce seedlings"")
+when(#1; ""remind me to pull shade cloth over seedlings before lunch"")"
+claude-haiku-b,gm110,"days after(""average last frost date""; -42)
+do(""start tomato seeds indoors on that date"")
+held when(""ten-day forecast not safe""; ""planting-out date""; ""tentative until ten-day forecast looks safe"")"
+claude-haiku-b,gm111,"missing: log weekly harvest weights in ounces (no weighing word)
+minus(""this summer's tomato yield""; ""last year's tomato yield"")
+do(""decide which varieties to plant again"")"
+claude-haiku-b,gm112,"divided by(""electric, gas, and internet bills""; 4)
+rounded up to(#1; 2)
+message(""roommates""; ""amount owed to Alex""; ""text"")
+every(""first of every month""; #3)"
+claude-haiku-b,gm113,"is(""roommate""; ""out of town"")
+either(#1; ""skip them and put first in line next Sunday""; ""deep-clean kitchen"")
+every(""Sunday""; #2)"
+claude-haiku-b,gm114,"days after(""utility share due""; 5)
+message(""roommate""; ""gentle reminder to pay utility share""; ""text"")
+every(""2 days""; #3)
+undo(""duplicate grocery receipt"")"
+claude-haiku-b,gm115,"do(""check what's left in the fridge first"")
+do(""plan five quick weeknight dinners around what needs using up"")
+message(""partner""; ""grocery list before Friday store run""; ""text"")
+every(""Thursday night""; #3)"
+claude-haiku-b,gm116,"with(""school lunch default list""; ""nut status""; ""peanut-free"")
+is(""specialty ingredient""; ""agreed by both for weekend meal"")
+not(#2)
+held when(#3; ""add to grocery list""; ""needs both to agree"")"
+claude-haiku-b,gm117,"do(""collect at least three written bids for kitchen cabinets"")
+in order of(""bids""; ""total cost including demolition and haul-away"")
+held when(""references not called back""; ""hire anyone""; ""waiting for references"")"
+claude-haiku-b,gm118,"is(""plumber rough-in inspection""; ""passed"")
+is(""electrician permit sign-off""; ""signed"")
+both(#1; #2)
+not(#3)
+held when(#4; ""let drywall crew close walls""; ""waiting for inspection and permit sign-off"")"
+claude-haiku-b,gm119,"do(""schedule gutter cleaning, furnace filter swaps, and smoke detector battery checks"")
+every(""April and October""; #1)
+hand to(""me and my brother""; ""split the visits"")
+missing: keep Dad off ladders (no safety-assignment word)"
+claude-haiku-b,gm120,"is(""handyman appointment""; ""confirmed within 3 days"")
+not(#1)
+up to n tries(""retry handyman""; ""appointment""; 1)
+then(#3; ""use neighborhood backup"")
+message(""Dad""; ""someone coming to the door""; ""text"")"
+claude-haiku-b,gm121,"ahead of(""confirm cat sitter's keys and feeding schedule""; ""flight""; ""7 days"")
+do(""pause mail and check everyone's passports"")
+ahead of(""remind to charge travel gear""; ""flight""; ""2 days"")"
+claude-haiku-b,gm122,"is(""flight time""; ""shifted"")
+when(#1; ""update airport shuttle pickup first"")
+is(""airline itinerary""; ""confirmed"")
+not(#3)
+held when(#4; ""sitter return date""; ""tentative until airline sends confirmed itinerary"")"
+claude-haiku-b,gm123,"do(""book oil change"")
+every(""5000 miles or six months""; #1)
+missing: use the car's odometer rather than trip-app estimate (no odometer word)
+missing: whichever comes first (no either-trigger word for mileage or time)"
+claude-haiku-b,gm124,"divided by(""miles driven""; ""gallons used"")
+minus(""this month's mpg""; ""winter and summer averages"")
+times(""season average""; 0.9)
+less than(""this month's mpg""; #3)
+when(#4; ""remind to check tire pressure or air filters before road trip"")"
+claude-haiku-c,gm001,"keep(cafe_orders; is(channel; ""wholesale""))
+group(#1; delivery_route)
+missing: round sourdough loaves up to full trays of 12 (rounded up to only rounds to decimal places, not to multiples)
+message(lead_baker; bake_sheet; ""text"")
+every(""5 AM""; #4)"
+claude-haiku-c,gm002,"not(is(oven_schedule; ""locked""))
+is(head_baker_approves; ""yes"")
+either(both(#1; #2); with(late_order; truck; ""tomorrow's first""); put together(todays_batch; late_order))
+missing: ""after 5 AM"" check on the call time (is before can only compare to a named time, so use not(is before(call_time; ""5 AM"")))"
+claude-haiku-c,gm003,"as it was at(bake_counts; day before(today))
+more than(divided by(order_qty; usual_qty); 1.4)
+keep(orders; #2)
+tell(me; #3)
+missing: keep yesterday's counts beside today's as a standing record (no word stores history alongside)"
+claude-haiku-c,gm004,"undo(late_add_on)
+message(driver; ""correction to loaded sheet""; ""text"")
+missing: keep the earlier sheet version as its own copy (undo keeps the cancelled entry beside the new act, not a sheet version)"
+claude-haiku-c,gm005,"every(""month end""; #4)
+keep(lawn_garden_items; more than(days_unsold; 60))
+first n of(in order of(#2; units_sold); 15)
+each(#3; times(price; 0.75))
+missing: round each markdown down to the nearest 99 cents (rounded down to only takes decimal places)"
+claude-haiku-c,gm006,"keep(stock; not(is(supplier; ""local nursery"")))
+either(is(binder_count; register_count); register_count; binder_count)"
+claude-haiku-c,gm007,"held when(not(is(supervisor_signoff; ""yes"")); do(""print clearance shelf tags""); ""awaiting floor supervisor sign-off"")
+missing: skip special customer holds (no word excludes discounted holds from a list)"
+claude-haiku-c,gm008,"when(is(customer_approval; ""yes""); do both and wait(order_parts; reserve_lift_bay))
+held when(not(both(is(parts_arrived; ""yes""); is(mechanic_free; ""yes""))); do(""move car onto active board""); ""waiting for parts and a free mechanic"")"
+claude-haiku-c,gm009,"wait for(shipping_confirmed; 0.08)
+either(is(shipping_confirmed; ""yes""); ""continue""; try each(backup_jobber; order_part; is(in_stock; ""yes"")))
+by(message(customer; ""overnight stay""; ""phone""); ""3 PM"")
+missing: the two-hour wait is in hours, but wait for counts days only (0.08 days is about two hours)"
+claude-haiku-c,gm010,"held when(not(is(auth_number; ""received"")); do(""extended-warranty job""); ""provisional until authorization number arrives"")
+every(""morning""; up to n tries(check_authorization; warranty_company; 3))
+tell(shop_manager; ""warranty not authorized after three days"")"
+claude-haiku-c,gm011,"every(""Tuesday afternoon""; #4)
+try each(distributor_then_indie_press; find_book; is(in_stock; ""yes""))
+keep(special_order_slips; more than(days_to_arrive; 14))
+each(#2; message(customer; ""book will be late""; ""email""))
+missing: gather the special-order slips (no word collects items)"
+claude-haiku-c,gm012,"held when(is(prepaid; ""yes""); with(prepaid_order; location; ""back cabinet under Maya's name""); ""not held"")
+until(is(picked_up; ""yes""); remind(customer; book; ""twice a week, two days apart""))
+then(wait for(picked_up; 30); do(""put book back on floor""))"
+claude-haiku-c,gm013,"every(""Friday 4 PM""; #4)
+add up each(group(time_entries; crew); hours)
+missing: round each crew's hours to the nearest quarter-hour (rounded to only takes decimal places)
+total of(truck_envelope_receipts)
+in order of(draft_invoices; property_type)"
+claude-haiku-c,gm014,"held when(is(prior_week_dispute; ""yes""); do(""send property manager invoice""); ""waiting for owner to check before-and-after photos"")"
+claude-haiku-c,gm015,"minus(this_month_orders; average of(three_month_orders))
+first n of(in order of(#1; change); 5)
+ask(sales_rep; ""check in with these cafes"")"
+claude-haiku-c,gm016,"keep(cafe_orders; not(is(cafe_status; ""closed for winter break"")))
+held when(is(order_size; ""unusually small""); tell(me; ""possible switch to another roaster""); ""not a confirmed cancellation"")"
+claude-haiku-c,gm017,"ahead of(message(pet_owner; ""confirm appointment and rabies shot is current""; ""text""); appointment; ""2 days"")
+wait for(owner_reply; 1)
+then(message(pet_owner; ""confirm by phone""; ""phone""); held when(is(owner_reply; ""no""); do(""open slot to waitlist""); ""waiting for one call""))
+missing: verify the rabies shot is current (no word checks a record)"
+claude-haiku-c,gm018,"keep(dogs; is(needs_extra_patience; ""yes""))
+each(#1; with(appointment; groomer; ""Carla""))
+missing: never double-book Carla's afternoon (no word checks for an overlap)"
+claude-haiku-c,gm019,"then(do(""check bleed margins""); then(wait for(client_proof_signoff; 3); do(""send to press queue"")))"
+claude-haiku-c,gm020,"missing: save the previous proof as a numbered revision (no word keeps a numbered copy)
+do(""recalculate delivery promise from current press availability"")"
+claude-haiku-c,gm021,"held when(not(both(both(is(permission_slip; ""signed""); is(medical_form; ""turned in"")); is(bus_fee; ""paid""))); do(""mark student cleared for wetlands trip""); ""not all three turned in"")"
+claude-haiku-c,gm022,"ahead of(each(keep(students; not(is(all_turned_in; ""yes""))); message(family; ""missing pieces reminder""; ""text"")); trip; ""3 days"")
+keep(students; not(is(fee_waiver_list; ""yes"")))
+missing: skip only the payment reminder for fee-waiver students (no word limits a reminder to part of a list)"
+claude-haiku-c,gm023,"either(is(allergy_paperwork; ""pending""); with(student; bus_roster; ""tentative""); student)"
+claude-haiku-c,gm024,"not in(clipboard_roster; absence_sheet)
+count(#1)
+then(do(""match absence sheet against clipboard""); hand to(bus_driver; #2))"
+claude-haiku-c,gm025,"keep(students; at least(unexcused_absences_4wk; 3))
+first n of(in order of(#1; unexcused_absences_4wk); 10)
+hand to(counselors; #2)
+every(""Friday afternoon""; #3)
+missing: rank with most absences first (in order of gives no direction)"
+claude-haiku-c,gm026,"minus(absences_this_month; absences_last_month)
+keep(students; less than(#1; 0))
+each(#2; tell(student; ""you improved""))
+missing: do not count excused clinic visits that a teacher has not updated (no word excludes entries)"
+claude-haiku-c,gm027,"up to n tries(call_parent; parent_phone; 3)
+either(is(parent_reached; ""yes""); ""reached""; message(parent; ""letter home""; ""mail""))
+missing: spread the tries across different times of day"
+claude-haiku-c,gm028,"keep(books; more than(days_overdue; 14))
+group(#1; classroom)
+each(#2; tell(homeroom_teacher; ""gentle slip to check backpacks""))
+then(wait for(homeroom_slips; 7); message(parents; ""overdue books""; ""email""))
+every(""Monday morning""; #4)"
+claude-haiku-c,gm029,undo(lost_book_charge)
+claude-haiku-c,gm030,"group(books; condition)
+missing: decide at summer inventory which to mend and which to replace (no word for a later decision)"
+claude-haiku-c,gm031,"pair up(keep(students; is(grade; ""8"")); is(volunteer_free_same_afternoon; ""yes""))
+pair up(students; is(volunteer_free_same_afternoon; ""yes""))
+missing: pair the 8th graders first, then the rest (two passes shown above; no priority word)"
+claude-haiku-c,gm032,"either(is before(cancel_time; ""12 PM""); with(student; room_aide; ""standby room aide""); message(parent; ""tutor canceled, pick up early if needed""; ""text""))"
+claude-haiku-c,gm033,"held when(not(is(safety_training; ""current"")); do(""lend meter""); ""safety training expired"")
+held when(both(more than(loan_hours; 48); not(is(advisor_signoff; ""yes""))); do(""lend meter""); ""needs advisor sign-off"")"
+claude-haiku-c,gm034,"then(do(""log calibration reading at checkout""); do(""log calibration reading at return""))
+each(calibration_checks; rounded to(weight_g; 4))
+missing: spot instrument drift from the logs (no word compares readings over time)"
+claude-haiku-c,gm035,"either(is(studio_photo; ""taken""); studio_photo; family_photo)
+keep(portraits; is(quality; ""blurry or awkwardly cropped""))
+tell(photo_editor; ""review flagged portraits"")"
+claude-haiku-c,gm036,"held when(not(both(is(name_spelling; ""confirmed by student""); is(on_graduating_list; ""yes""))); do(""lock senior page spread""); ""waiting for name check and graduating list"")"
+claude-haiku-c,gm037,"by(do(""match lunch menu against nurse's official allergy list""); ""7:30 AM"")
+keep(students; is(on_allergy_list; ""yes""))
+each(#2; do(""prepare labeled alternative tray""))
+every(""morning""; #3)
+missing: ignore parent portal notes (no word restricts a source)"
+claude-haiku-c,gm038,"held when(is(substitute_bread; ""yes""); do(""serve substitute bread""); ""paused until kitchen lead clears ingredient label"")
+tell(kitchen_lead; ""check substitute bread label"")"
+claude-haiku-c,gm039,"every(""Wednesday and Saturday morning""; #3)
+each(crates; do(""weigh crate""))
+in order of(crates; days_to_expiry)
+missing: weigh in pounds (no word for weighing or units)
+missing: perishables ahead of shelf-stable boxes"
+claude-haiku-c,gm040,"when(more than(truck_delay_minutes; 30); message(morning_volunteers; ""push setup back""; ""text""))"
+claude-haiku-c,gm041,"times(last_month_turnout; 1.15)
+with(#1; status; ""tentative until check-in closes at 10 AM"")"
+claude-haiku-c,gm042,"minus(received_by_item; leftover_by_item)
+tell(buyer; #1)
+missing: keep the treasurer's poundage tally separate from the dock count (no word separates records)"
+claude-haiku-c,gm043,"when(both(is(vet_cleared; ""yes""); is(behavior_check; ""passed"")); do(""open adoption listing""))
+first n of(approved_waitlist; 3)
+when(both(is(vet_cleared; ""yes""); is(behavior_check; ""passed"")); each(#2; message(applicant; ""adoption available""; ""text"")))"
+claude-haiku-c,gm044,"wait for(first_applicant_reply; 1)
+either(is(first_applicant_reply; ""yes""); ""schedule meet-and-greet""; try each(applicants; schedule_meet_and_greet; is(replied; ""yes"")))
+remind(first_applicant; ""meet-and-greet""; ""once"")"
+claude-haiku-c,gm045,"do(""reopen dog's earlier profile with foster notes"")"
+claude-haiku-c,gm046,"lasting(do(""lend tool""); 7)
+held when(more than(tools_borrowed; 5); do(""lend tool""); ""limit is 5 tools"")
+then(do(""check cord and blade on inspection bench""); do(""return tool to shelf""))"
+claude-haiku-c,gm047,"either(is(prior_late_returns; 0); with(late_fee; amount; 0); late_fee)
+up to n tries(remind(member; ""tool overdue""; ""every three days""); 3)
+then(up to n tries(remind(member; ""tool overdue""; ""every three days""); 3); do(""pause borrowing privileges""))
+missing: the $1-a-day fee amount and daily count (no word computes per-day fees)"
+claude-haiku-c,gm048,"keep(tools; any of(is(sketchy; ""yes""); more than(complaint_count; 2)))
+tell(shop_lead; #1)
+missing: prioritize safety over full shelves (no word ranks priorities)"
+claude-haiku-c,gm049,"ahead of(do(""pull program expenses from bookkeeping ledger""); quarterly_grant_deadline; ""10 days"")
+rounded to(grant_budget_total; 0)"
+claude-haiku-c,gm050,"do both and wait(do(""program director reviews narrative""); do(""finance lead verifies numbers""))
+held when(not(both(is(ed_signoff_narrative; ""yes""); is(ed_signoff_numbers; ""yes""))); do(""submit packet""); ""waiting for executive director sign-off on both"")"
+claude-haiku-c,gm051,"every(""February 1""; message(returning_gardeners; ""renew by March 1""; ""email""))
+held when(less than(workday_hours_last_year; 6); do(""renew plot""); ""held for board review"")"
+claude-haiku-c,gm052,"#1 in order of(waitlist; sign_up_date)
+#2 keep(#1; is(senior_needs_raised_bed; ""yes""))
+put together(#2; #1)
+missing: assign each unclaimed plot to the waitlist (hand to gives the list to one person, not each plot)"
+claude-haiku-c,gm053,"when(is(alert; ""severe storm watch""); message(certified_volunteers; ""who can do 4-hour shifts?""; ""text""))
+until(is(roster_complete; ""yes""); ask(volunteers; ""build tentative roster from replies""))"
+claude-haiku-c,gm054,"pair up(drivers; is(spotter_available; ""yes""))
+missing: let the shift lead override a pairing (no word for an override)"
+claude-haiku-c,gm055,"keep(donations; less than(days_since_gift; 8))
+first n of(in order of(#1; amount); 10)
+keep(#1; is(first_time_donor; ""yes""))
+put together(#2; #3)
+hand to(board_members; #4)
+every(""Friday""; #5)
+missing: top 10 by largest amount (in order of gives no direction)"
+claude-haiku-c,gm056,"minus(this_year_giving; last_year_giving)
+either(more than(#1; 0); ""thank for growing support""; ""thank for loyal support"")"
+claude-haiku-c,gm057,"keep(lab_results; is(abnormal; ""yes""))
+in order of(#1; urgency)
+hand to(ordering_doctor; #2)
+held when(is(urgent; ""no""); do(""hold routine normal lab for afternoon patient call""); ""afternoon call"")"
+claude-haiku-c,gm058,"wait for(doctor_review; 0.08)
+when(not(is(reviewed; ""yes"")); hand to(on_call_physician; urgent_result))
+missing: the two-hour window in hours (wait for counts days only)"
+claude-haiku-c,gm059,"up to n tries(call_patient; patient; 3)
+either(is(answered; ""yes""); ""done""; message(patient; ""follow-up instructions""; ""certified letter""))
+missing: spread the three tries over two days (no word spreads attempts over time)
+missing: note that delivery is unconfirmed (no word records a status on a letter)"
+claude-haiku-c,gm060,"put together(chart_entries; corrected_report)
+tell(ordering_doctor; ""what changed in the amendment"")"
+claude-haiku-c,gm061,"#1 days after(visit_date; 2)
+each(#1; message(patient; ""pain level vs session baseline and stretches done?""; ""text""))"
+claude-haiku-c,gm062,"keep(patients; any of(is(symptom; ""sharp swelling""); more than(pain_change; 3)))
+ahead of(tell(me; #1); next_appointment; ""1 day"")"
+claude-haiku-c,gm063,"held when(not(is(owner_approved_pause; ""yes"")); do(""pause check-in reminders""); ""needs owner approval"")
+days after(missed_check_in; 1)"
+claude-haiku-c,gm064,"#1 both(is(insurance_coverage; ""clear""); is(shelf_stock; ""yes""))
+either(#1; do(""queue refill fill""); ""held"")
+ahead of(#2; refill_due; ""5 days"")"
+claude-haiku-c,gm065,"newest of(prescription_records; date)
+held when(not(is(prescriber_confirmed; ""yes"")); do(""use hospital discharge summary""); ""provisional until tech calls prescriber"")"
+claude-haiku-c,gm066,"#1 keep(patients; more than(months_since_cleaning; 6))
+#2 in order of(#1; insurance_reset_month)
+each(keep(#2; is(prefers_text; ""yes"")); message(patient; ""recall reminder""; ""text""))
+each(keep(#2; not(is(prefers_text; ""yes""))); message(patient; ""recall postcard""; ""mail""))
+every(""month""; #4)
+missing: start with December insurance resets (in order of sorts by month name only if the field is a date)"
+claude-haiku-c,gm067,"first n of(keep(waitlist; both(is(flexible; ""yes""); is(lives_nearby; ""yes""))); 5)
+try each(#1; offer_same_day_slot; is(accepted; ""yes""))"
+claude-haiku-c,gm068,"every(""morning visit""; do(""check pillbox against printed care sheet""))
+rounded to(weight_lb; 1)
+keep(doses; is(status; ""missed evening""))
+tell(nurse; #2)
+missing: record blood pressure (no word records a reading)"
+claude-haiku-c,gm069,"when(more than(weight_change_2_days; 3); message(family_caregiver; ""weight jump alert""; ""phone""))
+when(more than(weight_change_2_days; 3); message(visiting_nurse; ""weight jump alert""; ""phone""))"
+claude-haiku-c,gm070,"days after(last_successful_donation; 56)
+either(is(deferred_low_iron; ""yes""); ""wait until nurse clears donor""; message(donor; ""book at next neighborhood drive""; ""text""))"
+claude-haiku-c,gm071,"each(confirmed_appointments; undo(appointment))
+each(donors; message(donor; ""drive cancelled, first pick at rescheduled date""; ""text""))
+missing: give donors first pick at the rescheduled date (no word gives priority)"
+claude-haiku-c,gm072,"every(""8 AM and 4 PM""; do(""log fridge temperature in Celsius from digital probe""))
+when(not(is within(fridge_temp_c; 5; 3)); tell(clinic_manager; ""vaccine fridge out of range""))
+missing: twice a day (every takes one interval, so two times are listed)"
+claude-haiku-c,gm073,"held when(is(temp_out_of_range; ""yes""); do(""quarantine vaccines""); ""uncertain until state health department advises"")"
+claude-haiku-c,gm074,"every(""Tuesday night""; message(group_chat; ""who can make Sunday's game?""; ""group chat""))
+either(at least(count(confirmed_players); 4); do(""lock in Sunday session""); do(""fall back to board game night""))
+missing: the Thursday noon deadline (by only takes a named time, and the day is not a time)"
+claude-haiku-c,gm075,"share out(gold_coins; party_members)
+with(party_fund; copper; leftover_copper)"
+claude-haiku-c,gm076,"either(is(character_sheets_agree; ""yes""); character_sheet_holder; gm_notebook_holder)
+either(is(appraised; ""yes""); item_holder; unsure as(""guess""; item_holder))"
+claude-haiku-c,gm077,"each(players; as it was at(player_state; ""end of previous night""))"
+claude-haiku-c,gm078,"ahead of(do(""close registration""); round_1_start; ""15 minutes"")
+held when(not(is(all_score_slips_signed; ""yes"")); do(""post Round 2 pairings""); ""waiting for every table's signed score slip"")
+missing: run all four tables at the same time (do both and wait only pairs two things)"
+claude-haiku-c,gm079,"first n of(in order of(players; total_wins); 8)
+either(is(tie_for_8th; ""yes""); head_to_head_results; #1)
+missing: rank by point margin as the second key (in order of takes one key)"
+claude-haiku-c,gm080,"hand to(head_judge; fix_score_slip)
+undo(original_score_slip)
+do(""recalculate standings"")"
+claude-haiku-c,gm081,"each(bowlers; rounded down to(times(minus(220; season_average); 0.9); 0))
+each(bowlers; minus(season_average; last_week_average))
+every(""Thursday night""; #1)"
+claude-haiku-c,gm082,"either(less than(games_played; 9); with(bowler; average; first_night_average); season_average)
+held when(less than(games_played; 9); do(""post scores""); ""tentative until league president checks"")"
+claude-haiku-c,gm083,"keep(signups; is before(signup_time; ""Sunday midnight""))
+keep(#1; is(sat_last_week; ""yes""))
+put together(#2; #1)
+each(#3; message(raider; ""raid invite""; ""message""))
+missing: fill healer spots before damage dealers (no word ranks by role)"
+claude-haiku-c,gm084,"up to n tries(message(player; ""confirm raid""; ""text""); player; 2)
+either(is(player_confirmed; ""yes""); ""raid starts""; hand to(first of(guild_list); ""raid slot""))
+missing: five minutes apart between pings (wait for counts days only)"
+claude-haiku-c,gm085,"every(""Wednesday""; each(saturday_matches; with(match; center_referee; first of(keep(referees; not(is(sibling_on_team; ""yes"")))))))
+missing: check the referee's certification level against the match level
+missing: assign two assistant referees to each match"
+claude-haiku-c,gm086,"each(rained_out_matches; with(match; status; ""needs makeup date""))
+each(rained_out_matches; message(coaches_and_refs; ""rained out, not forfeited""; ""text""))"
+claude-haiku-c,gm087,"when(is(swiss_rounds_done; 3); first n of(in order of(players; standing); 4))
+keep(players; is(losses; 0))
+missing: round store credit to the nearest 50 cents (rounded to only takes decimal places)"
+claude-haiku-c,gm088,"pair up(keep(players; is(casual; ""yes"")); is(skill_close; ""yes""))
+when(is(told_before_next_pairing; ""yes""); undo(mistaken_drop))
+missing: pair gently (no word for gentle pairing)"
+claude-haiku-c,gm089,"each(teams; either(is(joker_round_chosen; ""yes""); times(team_score; 2); team_score))
+first n of(in order of(teams; score); 3)
+every(""between rounds""; tell(room; #2))
+missing: tally answer sheets in order (in order of sorts teams, not sheets)"
+claude-haiku-c,gm090,"held when(is(close_enough; ""yes""); do(""award point""); ""provisional while I check my reference card"")
+either(is(table_argues; ""yes""); ""answer sheet""; ""reference card"")"
+claude-haiku-c,gm091,"each(students; do(""check out one uniform and one school-owned instrument""))
+held when(not(is(parent_cosigned; ""yes"")); do(""issue instrument""); ""waiting for parent co-sign"")
+held when(not(is(sizing_verified; ""yes"")); do(""issue marching shoes""); ""sizing not verified"")"
+claude-haiku-c,gm092,"when(is(horn_dented; ""yes""); then(do(""log horn for repair shop""); hand to(student; ""loaner from backup rack"")))"
+claude-haiku-c,gm093,"with(uniform_batch; key; garment_tag)
+every(""Thursday""; remind(section_leaders; ""collect missing plumes""; ""Thursday""))"
+claude-haiku-c,gm094,"not in(returned_gear; august_checkout_sheet)
+held when(more than(count(#1); 0); do(""release senior clearance forms""); ""gear flagged as worn or missing"")
+missing: flag gear as worn out (no word checks condition)"
+claude-haiku-c,gm095,"ahead of(message(couple; ""processional song choices and outdoor amplification""; ""text""); wedding; ""6 weeks"")
+wait for(couple_reply; 10)
+then(remind(couple; ""reply""; ""once a week""); held when(is(couple_reply; ""no""); ""follow up""))"
+claude-haiku-c,gm096,"then(do both and wait(do(""arranger transcribes custom pop song""); do(""cellist checks venue shade and power"")); do(""lock gig sheet""))"
+claude-haiku-c,gm097,"undo(setlist)
+either(is(new_sheet_ready; ""yes""); new_sheet; ""classic Pachelbel arrangement"")"
+claude-haiku-c,gm098,"count by(rehearsal_attendance; voice_part)
+keep(singers; more than(missed_rehearsals; 3))
+ahead of(hand to(section_leaders; #2); concert; ""2 weeks"")"
+claude-haiku-c,gm099,"keep(tenors; is(may_travel; ""yes""))
+each(#1; with(singer; status; ""tentative""))
+count(#1)"
+claude-haiku-c,gm100,"wait for(deposit_50_percent; 2)
+either(is(deposit_received; ""yes""); ""keep booking""; then(do(""release the room""); message(next_artist; ""weekend available""; ""email"")))"
+claude-haiku-c,gm101,"missing: round studio time up to the nearest half-hour (rounded up to only takes decimal places)
+missing: keep numbered mix versions (no word saves a numbered copy)"
+claude-haiku-c,gm102,"every(""Sunday evening""; message(parents; ""this week's lesson times""; ""text""))
+either(at least(hours_notice; 24); lasting(with(family; makeup_credit; ""yes""); 60); do(""charge regular lesson""))"
+claude-haiku-c,gm103,"either(is(child_sick; ""yes""); ""skip 24-hour rule""; ""apply 24-hour rule"")
+each(students; minus(this_week_practice_minutes; last_week_practice_minutes))"
+claude-haiku-c,gm104,"do(""load in at 5 PM"")
+in order of(bands; set_order)
+held when(not(both(is(sound_engineer_ok; ""yes""); is(door_manager_ok; ""yes""))); do(""open front doors""); ""waiting for sound engineer and door manager"")
+missing: soundcheck from headliner down to opener (in order of gives no direction)"
+claude-haiku-c,gm105,"either(is(scanner_count_available; ""yes""); scanner_count; cash_drawer_tally)
+rounded to(each(bands; split); 0)
+missing: cash drawer only for walk-ups (no word restricts a source)"
+claude-haiku-c,gm106,"keep(play_logs; less than(days_ago; 7))
+count by(#1; album)
+first n of(in order of(#2; plays); 30)
+minus(this_week_plays; last_week_plays)
+missing: highlight the biggest climbers (no word ranks differences)"
+claude-haiku-c,gm107,"keep(tracks; not(both(is(explicit; ""yes""); is(time_of_day; ""daytime""))))
+either(is(booth_binder_logged; ""yes""); booth_binder; streaming_log)"
+claude-haiku-c,gm108,"every(""6:30 AM""; either(more than(rain_last_24h_inches; 0.5); ""skip watering""; do(""water raised beds for 20 minutes"")))"
+claude-haiku-c,gm109,"when(is(heat_wave; ""yes""); do(""evening misting for lettuce seedlings""))
+when(is(heat_wave; ""yes""); ahead of(tell(me; ""pull shade cloth over seedlings""); lunch; ""1 hour""))"
+claude-haiku-c,gm110,"ahead of(do(""start tomato seeds indoors""); average_last_frost_date; ""42 days"")
+with(planting_out_date; status; ""tentative until ten-day forecast looks safe"")"
+claude-haiku-c,gm111,"missing: log weights in ounces (no word sets a unit)
+minus(this_summer_yield; last_summer_yield)
+keep(varieties; more than(yield_change; 0))"
+claude-haiku-c,gm112,"every(""first of each month""; #4)
+total of(monthly_bills)
+share out(read cents(#1); roommates)
+each(roommates; message(roommate; ""amount owed to Alex""; ""text""))
+missing: round up to the nearest cent (share out rounds down)"
+claude-haiku-c,gm113,"keep(roommates; is(home_this_weekend; ""yes""))
+in order of(#1; last_cleaned)
+every(""Sunday""; hand to(first of(#2); kitchen_deep_clean))"
+claude-haiku-c,gm114,"when(more than(days_unpaid; 5); every(""2 days""; message(roommate; ""utility share reminder""; ""text"")))
+undo(duplicate_grocery_receipt)"
+claude-haiku-c,gm115,"every(""Thursday night""; do(""check fridge contents first""))
+missing: plan five quick weeknight dinners around what needs to be used up (no word plans meals)
+ahead of(message(partner; grocery_list; ""text""); store_run; ""1 day"")"
+claude-haiku-c,gm116,"keep(default_snack_list; is(peanut_free; ""yes""))
+held when(not(both(is(partner_agrees; ""yes""); is(weekend_meal; ""yes""))); do(""add specialty ingredient""); ""needs both to agree and a weekend meal"")"
+claude-haiku-c,gm117,"held when(not(at least(count(bids); 3)); do(""hire contractor""); ""need three written bids"")
+in order of(bids; total_cost)
+held when(not(is(references_called_back; ""yes"")); do(""hire contractor""); ""waiting for references"")
+missing: check whether demolition and haul-away are included (no word checks a line item)"
+claude-haiku-c,gm118,"held when(not(both(is(plumber_rough_in; ""passed""); is(electrician_permit; ""signed off""))); do(""let drywall crew close walls""); ""waiting for plumber inspection and electrician sign-off"")"
+claude-haiku-c,gm119,"every(""April and October""; each(house_tasks; with(task; assignee; ""me or brother, alternating"")))
+missing: split the visits evenly between two people (share out needs whole units, not tasks)
+missing: keep Dad off the ladders (only a field can be set; no rule can say it)"
+claude-haiku-c,gm120,"wait for(handyman_confirmation; 3)
+up to n tries(request_confirmation; handyman; 2)
+either(is(handyman_confirmed; ""yes""); ""keep handyman""; hand to(backup_handyman; job))
+ahead of(message(dad; ""handyman arrives tomorrow""; ""text""); handyman_visit; ""1 day"")"
+claude-haiku-c,gm121,"ahead of(do(""confirm cat sitter keys and feeding schedule""); flight; ""7 days"")
+ahead of(hand to(spouse; ""pause mail and check passports""); flight; ""7 days"")
+ahead of(remind(us; ""charge travel gear""; ""2 nights before""); flight; ""2 days"")"
+claude-haiku-c,gm122,"then(do(""update airport shuttle pickup""); held when(not(is(confirmed_itinerary; ""yes"")); do(""hold sitter return date""); ""tentative until airline sends confirmed itinerary""))"
+claude-haiku-c,gm123,"when(at least(miles_since_oil_change; 5000); remind(me; ""book oil change""; ""now""))
+when(at least(days_since_oil_change; 182); remind(me; ""book oil change""; ""now""))
+missing: whichever comes first (no word takes the earlier of two triggers; smaller of works only on values)"
+claude-haiku-c,gm124,"divided by(mpg_this_month; winter_average)
+divided by(mpg_this_month; summer_average)
+when(less than(#1; 0.9); tell(me; ""check tire pressure or air filters before road trip""))
+when(less than(#2; 0.9); tell(me; ""check tire pressure or air filters before road trip""))"
+claude-haiku-because,gm001,"group(wholesale cafe orders; delivery route)
+message(lead baker; group(wholesale cafe orders; delivery route); text)
+every(""morning at 5 AM""; #2)
+missing: cut off wholesale cafe orders at 5 AM
+missing: round sourdough loaves up to full trays of 12"
+claude-haiku-because,gm002,"is(oven schedule; locked)
+is(head baker; approved)
+both(not(#1); #2)
+put together(today's orders; late cafe order)
+missing: bump the order to tomorrow's first truck when the oven is locked or the head baker does not approve
+when(""a regular cafe calls in late after 5 AM""; either(#3; #4; bump to tomorrow's first truck))"
+claude-haiku-because,gm003,"put together(yesterday's bake counts; today's bake counts)
+look up(usual orders; cafe)
+times(#2; 1.4)
+more than(today's order; #3)
+keep(today's orders; #4)
+because(#5; cafes sometimes mistype a zero)"
+claude-haiku-because,gm004,"undo(cancel the late add-on)
+as it was at(sheet; time the sheet was printed)
+message(driver; quick correction; text)
+then(#1; #3)
+when(""a late add-on is canceled after the sheet is printed""; #4)
+because(#5; nothing gets misloaded)"
+claude-haiku-because,gm005,"keep(lawn and garden items; more than(days between(last sale; today); 60))
+in order of(#1; sales speed)
+first n of(#2; 15)
+times(price; 0.75)
+with(#3; price; #4)
+every(""end of each month""; #5)
+missing: round the marked-down price down to the nearest 99 cents"
+claude-haiku-because,gm006,"keep(stock; not(is(supplier; local nursery)))
+missing: trust the handwritten receiving binder over the register when stock counts disagree"
+claude-haiku-because,gm007,"held when(not(is(floor supervisor; signed off)); print clearance shelf tags; waiting for floor supervisor sign-off)
+because(#1; special customer holds were discounted by mistake before)"
+claude-haiku-because,gm008,"is(customer; approved estimate)
+do both and wait(order parts; reserve lift bay)
+both(is(parts; arrived); is(mechanic; free))
+held when(not(#3); move car to active board; waiting for parts and a free mechanic)
+then(#2; #4)
+when(#1; #5)"
+claude-haiku-because,gm009,"when(""parts supplier does not confirm shipping within two hours""; message(backup jobber; order for the part; text))
+when(""nobody has the part today""; message(customer; part is an overnight stay; call before 3 PM))"
+claude-haiku-because,gm010,"held when(not(is(warranty company; authorization number received)); mark extended-warranty job; waiting for authorization number)
+up to n tries(check with warranty company; each morning; 3)
+when(""the tries run out""; hand to shop manager)"
+claude-haiku-because,gm011,"every(""Tuesday afternoon""; each(special-order slips; then(check main distributor; ask indie press catalog if out of stock)))
+keep(special-order customers; is(book arrives within two weeks; no))
+message(customers whose books will not arrive; email; email)"
+claude-haiku-because,gm012,"held when(not(is(book; picked up)); hold prepaid order in back cabinet under Maya's name; waiting for pickup)
+when(""a book is not picked up after 30 days""; remind(customer; ""pick up your book""; twice a week apart))
+then(#2; put back on floor)"
+claude-haiku-because,gm013,"every(""Friday at 4 PM""; total of(crew hours rounded to the nearest quarter-hour))
+add up(mulch and sod receipts from truck envelopes)
+do(draft invoices for commercial properties first)
+missing: round each crew's hours to the nearest quarter-hour"
+claude-haiku-because,gm014,"held when(is(property manager; disputed a visit last week); invoice; waiting for owner check of before-and-after photos)
+because(#1; the relationship with the property manager must not sour)"
+claude-haiku-because,gm015,"share where(each cafe; is(whole-bean pounds this month; less than three-month average))
+keep(cafes; more than(drop; 0))
+first n of(in order of(#2; drop size); 5)
+ask(sales rep; check in with top 5 accounts)"
+claude-haiku-because,gm016,"keep(cafe orders; not(is(cafe; closed for winter break)))
+either(is(order; unusually small); held when(true; cancel order; possible switch to another roaster), confirmed cancellation)"
+claude-haiku-because,gm017,"ahead of(message(pet owner; confirm appointment and rabies shot is current; text); appointment; two days)
+when(""no reply within 24 hours""; tell(pet owner; call once))
+held when(no reply; open slot to waitlist; waiting for owner call)"
+claude-haiku-because,gm018,"keep(dogs; is(dog; big and nervous))
+with(each big nervous dog; assigned to; Carla)
+missing: never double-book Carla's afternoon
+because(#2; rushing them stresses out the whole salon)"
+claude-haiku-because,gm019,"do(design checks bleed margins)
+wait for(client; sign-off on proof; days)
+then(#2; do(send to press queue))"
+claude-haiku-because,gm020,"when(""client asks for edits after approving proof""; put together(numbered revisions; previous proof))
+missing: recalculate the delivery promise from current press availability instead of the old deadline"
+claude-haiku-because,gm021,"keep(students; is(permission slip, medical form, and $15 bus fee all turned in; yes))
+held when(not(#1); mark student cleared for wetlands trip; waiting for all three items)"
+claude-haiku-because,gm022,"ahead of(do(send reminder home to families missing any piece); trip; three days)
+keep(families; not(is(student; on fee-waiver list)))
+missing: skip the payment reminder for students on the fee-waiver list"
+claude-haiku-because,gm023,"is(allergy paperwork; pending)
+held when(#1; keep student on tentative bus roster; allergy paperwork pending)
+because(#2; so we do not leave a kid out by mistake)"
+claude-haiku-because,gm024,"on the morning of the trip: do(match attendance office absence sheet against clipboard)
+then(#1; hand to bus driver; final headcount)"
+claude-haiku-because,gm025,"keep(students; at least(unexcused days missed in past four weeks; 3))
+in order of(#2; absences most first)
+first n of(#3; 10)
+hand to(counselors; family outreach)
+every(""Friday afternoon""; #4)"
+claude-haiku-because,gm026,"each(student; more than(absences this month; absences last month))
+missing: do not count excused clinic visits even if a teacher forgot to update the homeroom sheet
+because(#2; so kids who improved can be praised)"
+claude-haiku-because,gm027,"held when(not(is(parent; reached on first call)); mailed letter home; waiting for two more calls at different times of day)
+up to n tries(call parent; at different times of day; 2)"
+claude-haiku-because,gm028,"keep(books; more than(days overdue; 14))
+each(#2; slip for kids to check backpacks; homeroom teacher)
+wait for(one week; days)
+then(#4; message(parents; email; email))
+every(""Monday morning""; #5)"
+claude-haiku-because,gm029,"undo(lost-book charge)
+when(""the book turns up later in the semester""; #1)"
+claude-haiku-because,gm030,"keep(books; is(condition; beat up or truly ruined))
+missing: separate beat-up books from truly ruined books for summer inventory decision"
+claude-haiku-because,gm031,"keep(struggling math students; is(volunteers free on same afternoon; yes))
+in order of(#2; 8th graders preparing for placement exams first)
+pair up(#3; same afternoon)"
+claude-haiku-because,gm032,"when(""tutor cancels before noon""; hand to(standby room aide; student))
+when(""tutor cancels after noon""; message(parent; cancellation; text right away))"
+claude-haiku-because,gm033,"held when(not(is(grad student; safety training current)); borrow calibrated balance or pH meter; safety training expired)
+held when(is(loan; longer than 48 hours); borrow; waiting for advisor sign-off)"
+claude-haiku-because,gm034,"each(loan; log calibration reading; at checkout and at return)
+rounded to(weight checks; 1 decimal place)
+missing: round weight checks to the nearest tenth of a milligram (rounding to places is not in milligrams)
+because(#2; so we can spot instrument drift)"
+claude-haiku-because,gm035,"first of(senior portraits from studio feed; family photos if studio did not photograph)
+keep(portraits; is(photo; blurry or awkwardly cropped))
+message(photo editor; flagged shots; text)"
+claude-haiku-because,gm036,held when(not(is(student spelling confirmed and front office confirmed on graduating list)); lock senior page spread; waiting for student and front office)
+claude-haiku-because,gm037,"by(each morning 7:30 AM; do(match lunch menu against nurse's official allergy list))
+each(affected student; with(tray; label; alternative))
+missing: not the parent portal notes"
+claude-haiku-because,gm038,"when(""supplier swaps in substitute bread brand at delivery""; held when(not(is(kitchen lead; cleared ingredient label)); serve bread; waiting for kitchen lead check))
+because(#2; so nobody has a reaction)"
+claude-haiku-because,gm039,"every(""Wednesday and Saturday morning""; weigh rescue crates in pounds)
+in order of(crates; perishables before shelf-stable)
+keep(crates; is(expiring within two days; yes))
+missing: put expiring items at the front of the line"
+claude-haiku-because,gm040,"when(""cold-truck driver is more than 30 minutes late""; message(morning volunteers; push setup back; text))
+because(#2; so people are not standing around in the cold)"
+claude-haiku-because,gm041,"plus(last month's turnout; times(last month's turnout; 0.15))
+held when(check-in not closed; household boxes estimate; tentative until 10 AM check-in closes)"
+claude-haiku-because,gm042,"minus(received; left over)
+missing: keep the board treasurer's poundage tally separate from the rough dock count"
+claude-haiku-because,gm043,"when(""foster dog is cleared medically and passes behavior check""; do(open adoption listing); message(top 3 approved waitlist applicants; adoption available; text))"
+claude-haiku-because,gm044,"wait for(applicant; reply; 24 hours)
+when(""no answer after one reminder text""; hand to(next person on list; meet-and-greet))
+missing: give the first applicant a reminder text before moving on"
+claude-haiku-because,gm045,"when(""adoption falls through during two-week trial""; as it was at(dog's earlier profile; time of foster notes))
+missing: reopen the earlier profile with its foster notes intact"
+claude-haiku-because,gm046,"keep(tools; at most(5; borrowed; 7 days))
+when(""power tool comes back""; do(inspection bench check of cord and blade))
+held when(not(#2); return tool to shelf; waiting for shop volunteer inspection)"
+claude-haiku-because,gm047,"when(""tool is returned late""; with(late fee; $1 a day; waived the first time))
+up to n tries(message(borrower; friendly reminder; text); every 3 days; 3)
+when(""three reminders are sent""; pause(borrowing privileges))
+missing: pause borrowing privileges after three reminders (no word for pausing privileges)"
+claude-haiku-because,gm048,"keep(tools; is(sketchy or frequent complaints; yes))
+because(#1; keeping neighbors safe matters more than keeping shelves full)"
+claude-haiku-because,gm049,"ahead of(pull expenses tagged to program from bookkeeping ledger; grant deadline; 10 days)
+rounded to(grant budget totals; 0 places)
+missing: use the bookkeeping ledger rather than staff spreadsheets"
+claude-haiku-because,gm050,"do both and wait(program director reviews narrative; finance lead verifies numbers)
+held when(not(is(executive director; signed off on both)); submit packet; waiting for executive director sign-off)"
+claude-haiku-because,gm051,"every(""February 1""; message(returning gardeners; renew plots by March 1; email))
+held when(is(gardener logged 6 volunteer hours last year; no); renew plot; waiting for board review)"
+claude-haiku-because,gm052,"keep(unclaimed plots; after March 1)
+in order of(waitlist; sign-up order)
+missing: priority to seniors who need raised accessible beds"
+claude-haiku-because,gm053,"when(""severe storm watch is issued""; message(certified chainsaw and generator volunteers; who is available for 4-hour shifts; text))
+missing: build a tentative roster as replies come in"
+claude-haiku-because,gm054,"always(pair every driver with a spotter)
+missing: never send a solo volunteer to a flooded street
+missing: let the shift lead override a pairing if road conditions change"
+claude-haiku-because,gm055,"keep(donations; from past week)
+first n of(in order of(donations; gift size); 10)
+each(donor; assign handwritten thank-you card from board members)
+keep(first-time donors; is(gift generous; yes))"
+claude-haiku-because,gm056,"is(this year's giving; more than(last year's giving))
+either(#1; draft thank-you note for loyal supporter; draft thank-you note for donor)
+because(#2; so board members thank loyal supporters appropriately)"
+claude-haiku-because,gm057,"in order of(lab results; urgent abnormal values first)
+then(#1; route to ordering doctor first)
+held when(is(result; routine normal); hold lab for afternoon patient calls; routine normal)"
+claude-haiku-because,gm058,"when(""ordering doctor is off shift and has not reviewed an urgent result within two hours""; message(on-call physician; escalate urgent result; text))
+because(#1; so nothing waits overnight)"
+claude-haiku-because,gm059,"up to n tries(call patient with follow-up instructions; over two days; 3)
+when(""patient still does not answer""; message(patient; follow-up instructions; certified letter))
+missing: note that delivery is unconfirmed"
+claude-haiku-because,gm060,"when(""lab issues corrected report""; keep original result visible in chart alongside amendment)
+then(#1; message(doctor; what changed; alert immediately))"
+claude-haiku-because,gm061,"every(""two days after each knee-rehab visit""; message(patient; ask pain level vs session baseline and stretches; text))"
+claude-haiku-because,gm062,"when(""patient reports sharp swelling or pain jumps by more than 3 points""; message(me; flag before next appointment))
+because(#1; so I can adjust their plan instead of letting them push through)"
+claude-haiku-because,gm063,held when(not(is(I approve pause); pause regular check-in reminders); nudge again the next evening; waiting for my approval)
+claude-haiku-because,gm064,"ahead of(check insurance coverage and shelf stock at same time; monthly refill bundle; 5 days)
+do both and wait(check insurance coverage; check shelf stock)
+held when(not(both(is(insurance; covered); is(shelf stock; available))); queue the fill; waiting for both to clear)"
+claude-haiku-because,gm065,"when(""e-prescription conflicts with hospital discharge list""; treat newer discharge summary as provisional)
+missing: until my tech calls the prescriber to confirm"
+claude-haiku-because,gm066,"every(""month""; keep(patients; more than(months since last cleaning; 6)))
+either(is(patient prefers text); message(patient; text), message(patient; postcard; mail))
+missing: start with patients whose insurance resets in December"
+claude-haiku-because,gm067,"when(""same-day hygiene slot opens""; first n of(in order of(flexible waitlist patients nearby; nearby); 5))
+each(#2; offer slot; one by one)
+missing: stop once someone takes it"
+claude-haiku-because,gm068,"each(morning visit; check pillbox against printed care sheet)
+rounded to(blood pressure and weight in pounds; 1 decimal place)
+keep(evening doses; is(missed; yes))
+missing: flag missed evening doses"
+claude-haiku-because,gm069,"when(""client's weight jumps by more than 3 pounds in two days compared to earlier this week""; message(family caregiver and visiting nurse; call right away))
+because(#1; so we catch fluid buildup early)"
+claude-haiku-because,gm070,"ahead of(message(whole-blood donor; invite to book at neighborhood drive; text); last donation; 8 weeks)
+held when(is(donor; deferred for low iron); invite; waiting for nurse clearance)"
+claude-haiku-because,gm071,"when(""drive is canceled because of snow""; undo(every confirmed appointment))
+message(donors; cancellation; text right away)
+missing: offer donors first pick at the rescheduled date"
+claude-haiku-because,gm072,"every(""8 AM and 4 PM""; log fridge temperature in Celsius from digital probe)
+when(""temperature drifts outside 2 to 8 degrees""; message(clinic manager; alert immediately; text))"
+claude-haiku-because,gm073,"when(""out-of-range reading""; held when(not(is(state health department; batch usable)); quarantine vaccines; waiting for state advice))
+because(#2; rather than throwing them out prematurely)"
+claude-haiku-because,gm074,"every(""Tuesday night""; message(group chat; who can make Sunday's game; text))
+when(""at least 4 of 5 players confirm by Thursday noon""; lock in session)
+either(is(4 of 5 confirmed by Thursday noon; yes); lock in session; fall back to board game night)"
+claude-haiku-because,gm075,"divided by(gold coins; number of party members)
+rounded down to(share; 0 places)
+missing: putting leftover copper into the party fund
+because(#2; so nobody argues over pennies)"
+claude-haiku-because,gm076,"look up(magic item; holder)
+missing: use GM notebook as tiebreaker when character sheets disagree
+held when(not(is(item; appraised by wizard)); mark item as rough guess; waiting for wizard identification)"
+claude-haiku-because,gm077,"when(""bad combat ruling is retconned at start of next session""; as it was at(everyone's hit points and spell slots; end of previous night))
+undo(combat ruling)"
+claude-haiku-because,gm078,"ahead of(close registration; Round 1; 15 minutes)
+do both and wait(run four tables; 45 minutes)
+held when(not(is(every table turned in signed score slip); yes); post Round 2 pairings; waiting for all score slips)"
+claude-haiku-because,gm079,"in order of(players; total wins, then point margin)
+first n of(#1; 8)
+missing: head-to-head results as fallback tiebreak for 8th place
+do(advance top 8 to knockout bracket)"
+claude-haiku-because,gm080,"when(""player reports scoring mistake before next round starts""; do(head judge fixes slip and recalculates standings))
+missing: keep a record of the original score
+because(#1; so the original score is still on record)"
+claude-haiku-because,gm081,"each(bowler; times(difference between 220 and season average; 0.9))
+rounded down to(handicap; 0 places)
+each(bowler; minus(season average now; season average last week))
+every(""Thursday night""; #3)"
+claude-haiku-because,gm082,"keep(new subs; fewer than nine games)
+with(each new sub; provisional average; first night average)
+held when(not(is(league president checked scores); yes); mark scores tentative; waiting for league president)"
+claude-haiku-because,gm083,"every(""Monday""; invite(raiders who signed up by Sunday midnight))
+in order of(raiders; sat on bench last week first)
+missing: fill missing healer spots before extra damage dealers"
+claude-haiku-because,gm084,"when(""someone has not confirmed 30 minutes before raid start""; ahead of(message(person; confirm; ping twice five minutes apart); raid start; 30 minutes))
+when(""still not confirmed""; hand to(standby player from guild list))"
+claude-haiku-because,gm085,"every(""Wednesday""; assign(center referee and two assistant referees; to every Saturday match))
+keep(teen refs; not(is(team; sibling's team)))
+missing: no teen ref may be assigned to a game above certification level"
+claude-haiku-because,gm086,"when(""field is rained out on Saturday morning""; message(both coaches and all three refs; at once; text))
+missing: mark matches as needing makeup dates rather than forfeits"
+claude-haiku-because,gm087,"when(""three swiss rounds are finished""; award booster packs to top 4 finishers and undefeated players)
+missing: round store-credit conversions to the nearest 50 cents"
+claude-haiku-because,gm088,"pair up(casual players; gently in first round)
+missing: let players undo a mistaken drop if they tell me before next round pairs
+because(#1; keeps casual players paired gently)"
+claude-haiku-because,gm089,"between each round: in order of(answer sheets; tally)
+times(team's chosen joker round score; 2)
+first n of(teams; 3)
+do(read out top 3 teams)"
+claude-haiku-because,gm090,"held when(is(answer close enough to debate); hold point; provisional while I check my reference card)
+because(#1; my answer sheet beats Wikipedia if a table argues)"
+claude-haiku-because,gm091,"each(student; check out uniform and school-owned instrument)
+missing: have a parent co-sign the care agreement
+held when(not(is(student sizing verified); yes); issue marching shoes; waiting for sizing check)"
+claude-haiku-because,gm092,"when(""horn comes back dented after Friday game""; do(log for repair shop first))
+when(""horn is logged""; hand to(student; loaner from backup rack))
+because(#2; so student does not miss Monday rehearsal)"
+claude-haiku-because,gm093,"do(track uniform dry-cleaning batches by garment tag)
+every(""Thursday""; remind(section leaders; collect missing plumes))
+because(#1; in case kids swap jackets)"
+claude-haiku-because,gm094,"at the end of the season: compare(returned gear; August checkout sheet)
+keep(gear; is(worn out or missing; yes))
+held when(#2; release senior clearance forms; flagged gear not resolved)"
+claude-haiku-because,gm095,"ahead of(ask couple for processional song choices; wedding; 6 weeks)
+ahead of(confirm outdoor amplification; wedding; 6 weeks)
+when(""no reply in ten days""; every(""week""; message(couple; follow up once; text)))"
+claude-haiku-because,gm096,"do both and wait(arranger transcribes custom pop song; cellist checks venue's shade and power setup)
+held when(not(#1); lock gig sheet; waiting for both to be done)"
+claude-haiku-because,gm097,"when(""couple changes aisle song in final week""; put together(previous setlist version))
+either(is(new sheet music ready; no); Pachelbel classic arrangement; new sheet music)
+because(#2; in case they change their mind back at rehearsal)"
+claude-haiku-because,gm098,"every(""week""; count(rehearsal attendance by voice part))
+ahead of(check who missed more than three rehearsals; concert; 2 weeks)
+missing: run catch-up sessions with section leaders"
+claude-haiku-because,gm099,"keep(singers; is(might travel on concert weekend; yes))
+held when(true; mark singers tentative; waiting to see if tenor section is thin)
+because(#2; so I know whether to recruit a ringer)"
+claude-haiku-because,gm100,"held when(not(is(50% deposit paid within 48 hours; yes)); studio booking; waiting for deposit)
+when(""deposit window missed""; do both and wait(release room; notify next artist who asked for that weekend))"
+claude-haiku-because,gm101,"rounded up to(studio time; half-hour)
+missing: round studio time up to the nearest half-hour (rounding up is only to places)
+each(band tweak request; numbered mix version)
+because(#3; so we can go back to an earlier vocal balance)"
+claude-haiku-because,gm102,"every(""Sunday evening""; message(parents; reminder of week's lesson times; text))
+when(""family cancels at least 24 hours ahead""; with(family; makeup credit; valid for 60 days))
+either(is(cancellation 24 hours ahead; no); charge regular lesson; grant makeup credit)"
+claude-haiku-because,gm103,"missing: skip the strict 24-hour rule when a child wakes up sick
+each(student; compare practice minutes this week against last week)
+because(#2; before picking recital pieces)"
+claude-haiku-because,gm104,"do(schedule load-in at 5 PM)
+in order of(acts; headliner down to opener)
+held when(not(both(is(sound engineer; thumbs-up); is(door manager; thumbs-up))); open front doors; waiting for both thumbs-up)"
+claude-haiku-because,gm105,"at midnight: settle band payouts using ticket scanner count
+either(is(walk-up; yes); use cash drawer tally; ticket scanner count)
+rounded to(each band's split; 0 places)"
+claude-haiku-because,gm106,"every(""Monday morning""; count(DJ play logs from past seven days))
+first n of(in order of(albums; play count); 30)
+do(submit top 30 albums to college chart)
+each(album; minus(this week's rank; last week's rank))"
+claude-haiku-because,gm107,"keep(tracks; not(is(track marked explicit during daytime; yes)))
+either(is(DJ forgot to log set; yes); streaming log; booth binder)"
+claude-haiku-because,gm108,"every(""6:30 AM""; held when(is(backyard rain gauge over half an inch in last 24 hours; yes); water raised beds; rain gauge over half an inch; trust rain gauge over weather app))
+missing: water raised beds for 20 minutes"
+claude-haiku-because,gm109,"when(""heat wave""; do(add evening misting for lettuce seedlings))
+message(me; pull shade cloth over seedlings; text before lunch)"
+claude-haiku-because,gm110,"minus(average last frost date; 6 weeks)
+held when(not(is(ten-day forecast looks safe); yes); planting-out date; tentative until forecast is safe)
+missing: count back six weeks to start tomato seeds indoors"
+claude-haiku-because,gm111,"every(""week""; log harvest weights in ounces)
+minus(this summer's tomato yield; last year's tomato yield)
+because(#2; so I know which varieties are worth planting again)"
+claude-haiku-because,gm112,"every(""first of every month""; divided by(electric, gas, and internet bills; 4 roommates))
+rounded up to(each share; cent)
+message(everyone; what they owe Alex; text)"
+claude-haiku-because,gm113,"every(""Sunday""; each(whoever is home that weekend; kitchen deep-cleaning))
+either(is(roommate out of town; yes); skip them this week; do deep-cleaning)
+missing: put skipped roommate first in line next Sunday"
+claude-haiku-because,gm114,"when(""roommate has not paid utility share after five days""; every(""two days""; message(roommate; gentle nudge; text)))
+missing: let someone undo a doubly logged grocery receipt without changing totals
+undo(double-logged grocery receipt)"
+claude-haiku-because,gm115,"every(""Thursday night""; keep(fridge contents; is(needs to be used up; yes)))
+missing: plan five quick weeknight dinners around what needs to be used up
+message(partner; grocery list; text before Friday's store run)"
+claude-haiku-because,gm116,"keep(default school lunch list; is(peanut-free; yes))
+held when(not(both(is(partner; agrees); is(meal; weekend meal))); add expensive specialty ingredients; waiting for both to agree)"
+claude-haiku-because,gm117,"at least(bids for kitchen cabinets; 3)
+in order of(bids; total cost)
+missing: check whether demolition and haul-away are included
+held when(true; hire anyone; waiting for references to call back)"
+claude-haiku-because,gm118,"do both and wait(plumber's rough-in inspection; electrician's permit sign-off)
+held when(not(#1); drywall crew closes walls; waiting for both inspections)
+because(#2; tearing it back open would cost a fortune)"
+claude-haiku-because,gm119,"every(""April and October""; schedule(gutter cleaning; furnace filter swaps; smoke detector battery checks))
+missing: split visits between me and my brother
+because(#2; so Dad does not climb any ladders)"
+claude-haiku-because,gm120,"when(""handyman does not confirm within three days""; up to n tries(confirm handyman; once; 1))
+when(""still no confirmation""; hand to(neighborhood backup guy))
+ahead of(message(Dad; expect someone at the door; text); appointment; 1 evening)"
+claude-haiku-because,gm121,"ahead of(confirm cat sitter's keys and feeding schedule; flight; 1 week)
+missing: spouse pauses the mail and checks passports
+ahead of(remind to charge travel gear; flight; 2 nights)"
+claude-haiku-because,gm122,"when(""flight time shifts""; do(update airport shuttle pickup))
+held when(not(is(airline sent confirmed itinerary); yes); sitter's return date; tentative until itinerary)"
+claude-haiku-because,gm123,"every(""5,000 miles or every six months, whichever comes first""; remind(me; book oil change; odometer reading))
+missing: use odometer reading rather than trip-tracking app estimate"
+claude-haiku-because,gm124,"every(""week""; divided by(miles; gallons))
+more than(drop vs winter and summer averages; 10%)
+when(""drop of more than 10%""; remind(me; check tire pressure or air filters before road trip; text))"
+control-haiku,gm001,"do(cut off wholesale cafe orders at 5 AM; every morning)
+do(group cafe orders by delivery route)
+do(round sourdough loaves up to full trays of 12)
+do(text the bake sheet to the lead baker)"
+control-haiku,gm002,"do(check whether the oven schedule is locked; for a regular cafe that calls in after 5 AM)
+do(get head baker approval; only if the schedule is not locked)
+do(add the late order; only if both checks pass)
+do(otherwise move the order to tomorrow's first truck)"
+control-haiku,gm003,"do(keep yesterday's bake counts next to today's; for each product)
+do(flag any order more than 40% above that account's usual; possible mistyped zero)"
+control-haiku,gm004,"do(keep the earlier sheet version; when a late add-on is cancelled after printing)
+do(do not erase the cancelled add-on from records)
+do(text the driver a quick correction; so the load is not misloaded)"
+control-haiku,gm005,"do(list lawn and garden items unsold for over 60 days; at month end)
+do(pick the 15 slowest-moving of those)
+do(mark each down 25%; round down to the nearest 99 cents)"
+control-haiku,gm006,"do(exclude items from the local nursery supplier; even if slow)
+do(when stock counts disagree, use the handwritten receiving binder over the register system)"
+control-haiku,gm007,"do(hold clearance shelf tags; do not print them yet)
+do(have floor supervisor review the list and sign off)
+do(check the list for special customer holds before printing)"
+control-haiku,gm008,"do(get customer approval of the repair estimate)
+do(order parts and reserve a lift bay; at the same time, after approval)
+do(move car to active board; only after parts arrive and a mechanic is free)"
+control-haiku,gm009,"do(check whether the parts supplier confirmed shipping; within two hours)
+do(if not confirmed, order from backup jobber)
+do(if nobody has the part today, call customer before 3 PM)
+do(warn customer it will be an overnight stay)"
+control-haiku,gm010,"do(mark extended-warranty job as provisional; until authorization number arrives)
+do(check with warranty company each morning; for three days)
+do(escalate to shop manager; if still no authorization after three days)"
+control-haiku,gm011,"do(gather customer special-order slips; every Tuesday afternoon)
+do(check main distributor first for each book)
+do(if out of stock, check indie press catalog)
+do(email customers whose books will not arrive within two weeks)"
+control-haiku,gm012,"do(hold prepaid orders in back cabinet under Maya's name)
+do(if not picked up after 30 days, remind customer twice, a few days apart each week)
+do(put book back on floor; only after the reminders)"
+control-haiku,gm013,"do(every Friday at 4 PM, total each crew's hours rounded to nearest quarter-hour)
+do(add mulch and sod receipts from truck envelopes)
+do(draft invoices for commercial properties first)"
+control-haiku,gm014,"do(check whether the property manager disputed a visit last week)
+do(hold that invoice out of the batch)
+do(review before-and-after photos before releasing it)"
+control-haiku,gm015,"do(total each cafe's whole-bean pounds ordered this month)
+do(compare each to that cafe's three-month average)
+do(pick top 5 accounts with biggest drop)
+do(ask sales rep to check in with those 5)"
+control-haiku,gm016,"do(skip seasonal drops for cafes that closed for winter break)
+do(treat weirdly small orders as possible switch to another roaster; not a confirmed cancellation)"
+control-haiku,gm017,"do(two days before grooming, text pet owner to confirm appointment)
+do(ask owner to verify dog's rabies shot is current)
+do(if no reply in 24 hours, call once)
+do(if still no answer, open slot to waitlist)"
+control-haiku,gm018,"do(assign big nervous dogs only to Carla)
+do(never double-book Carla's afternoon)"
+control-haiku,gm019,"do(have design check bleed margins on rush flyer)
+do(get client sign-off on proof)
+do(send to press queue; only after sign-off)"
+control-haiku,gm020,"do(save previous proof as a numbered revision; when client asks for edits after approval)
+do(check current press availability)
+do(recalculate delivery promise from that; not the old deadline)"
+control-haiku,gm021,"do(track each student's permission slip, medical form, and $15 bus fee separately)
+do(mark student cleared for wetlands trip; only when all three are turned in)"
+control-haiku,gm022,"do(three days before trip, find families missing any piece)
+do(check counselor's fee-waiver list)
+do(send reminder home; for missing items)
+do(skip payment reminder; for students on fee-waiver list)"
+control-haiku,gm023,"do(check nurse's note that allergy paperwork is pending)
+do(keep student on tentative bus roster; do not drop them)"
+control-haiku,gm024,"do(on trip morning, match attendance office absence sheet against own clipboard)
+do(finalize headcount)
+do(give final headcount to bus driver; before departure)"
+control-haiku,gm025,"do(every Friday afternoon, pull students with 3+ unexcused absences in past four weeks)
+do(rank them by most absences first)
+do(assign top 10 to counselors for family outreach)"
+control-haiku,gm026,"do(compare each student's absences this month against last month)
+do(exclude excused clinic visits; even if teacher did not update homeroom sheet)
+do(list students who improved; for praise)"
+control-haiku,gm027,"do(if counselor can't reach parent on first call, try twice more at different times of day)
+do(if still unreached, mail a letter home)"
+control-haiku,gm028,"do(every Monday morning, list books over two weeks overdue by classroom)
+do(give each homeroom teacher a gentle backpack-check slip for kids)
+do(wait one week)
+do(then email parents)"
+control-haiku,gm029,"do(when a lost book is paid for and later found, let owner reverse the charge cleanly)
+do(only if the book turns up later in the semester)"
+control-haiku,gm030,"do(track books as beat-up versus truly ruined)
+do(present the list at summer inventory; so owner decides mend or replace)"
+control-haiku,gm031,"do(list struggling math students)
+do(match them with high school volunteer tutors free the same afternoon)
+do(prioritize 8th graders preparing for placement exams first)"
+control-haiku,gm032,"do(if tutor cancels before noon, reassign student to standby room aide)
+do(if tutor cancels after noon, text parent right away; in case they want early pickup)"
+control-haiku,gm033,"do(before grad student borrows calibrated balance or pH meter, check safety training is not expired)
+do(require advisor sign-off for any loan longer than 48 hours)"
+control-haiku,gm034,"do(log calibration reading at checkout)
+do(log calibration reading again at return)
+do(round weight checks to nearest tenth of a milligram)
+do(compare readings to spot instrument drift)"
+control-haiku,gm035,"do(collect senior portraits from studio feed first)
+do(fall back to family-submitted photos; if studio did not photograph student)
+do(flag blurry or awkwardly cropped shots for photo editor review)"
+control-haiku,gm036,"do(confirm with student the spelling of their name)
+do(verify with front office that student is on graduating list)
+do(lock senior page spread; only after both checks pass)"
+control-haiku,gm037,"do(by 7:30 AM, match day's lunch menu against nurse's official allergy list; not parent portal notes)
+do(prepare labeled alternative trays for every affected student)"
+control-haiku,gm038,"do(if supplier swaps in substitute bread brand at delivery, pause serving it immediately)
+do(have kitchen lead check ingredient label)
+do(serve only after kitchen lead clears it)"
+control-haiku,gm039,"do(on Wednesday and Saturday mornings, weigh incoming grocery rescue crates in pounds)
+do(sort perishables ahead of shelf-stable boxes)
+do(put anything expiring within two days at front of line)"
+control-haiku,gm040,"do(if cold-truck driver is more than 30 minutes late)
+do(text morning volunteers to push setup back)"
+control-haiku,gm041,"do(estimate household boxes as last month's turnout plus 15%)
+do(mark that number tentative until check-in closes at 10 AM)"
+control-haiku,gm042,"do(after distribution, compare leftovers against what was received)
+do(tell buyer which bulk items to trim next week)
+do(keep board treasurer's poundage tally separate from rough dock count)"
+control-haiku,gm043,"do(when foster dog is medically cleared by vet and passes behavior check with trainer)
+do(open the adoption listing)
+do(notify top 3 approved applicants on waitlist)"
+control-haiku,gm044,"do(give first applicant 24 hours to reply and schedule meet-and-greet)
+do(if no answer after one reminder text, move to next person on list)"
+control-haiku,gm045,"do(if adoption falls through during two-week trial home stay, reopen dog's earlier profile)
+do(keep foster notes intact; do not start from scratch)"
+control-haiku,gm046,"do(let members borrow up to 5 tools for 7 days)
+do(when power tool returns, put it on inspection bench first)
+do(have shop volunteer check cord and blade)
+do(return to shelf only after that check)"
+control-haiku,gm047,"do(if tool returned late, waive $1-a-day fee automatically the first time)
+do(send friendly reminder every three days)
+do(send up to three reminders in total)
+do(pause borrowing privileges after the third reminder)"
+control-haiku,gm048,"do(flag tools that feel sketchy)
+do(flag tools with frequent complaints; even if they pass a quick glance)
+do(put neighbor safety ahead of keeping shelves full)"
+control-haiku,gm049,"do(ten days before each quarterly grant deadline, pull program expenses from bookkeeping ledger; not staff spreadsheets)
+do(round grant budget totals to nearest whole dollar)"
+control-haiku,gm050,"do(have program director review the narrative)
+do(have finance lead verify the numbers; in parallel)
+do(hold packet until executive director signs off on both)
+do(submit only after that sign-off)"
+control-haiku,gm051,"do(every February 1, email returning gardeners to renew plots by March 1)
+do(check each gardener's logged 6 volunteer workday hours from last year)
+do(hold renewal for board review if hours are not logged)"
+control-haiku,gm052,"do(after March 1, offer unclaimed plots to waitlist in sign-up order)
+do(give priority to seniors who need raised accessible beds)"
+control-haiku,gm053,"do(when severe storm watch is issued, text certified chainsaw and generator volunteers)
+do(ask who is available for 4-hour shifts)
+do(build tentative roster as replies come in)"
+control-haiku,gm054,"do(never send a solo volunteer to a flooded street)
+do(pair every driver with a spotter)
+do(let shift lead override a pairing if road conditions change suddenly)"
+control-haiku,gm055,"do(every Friday, find new donations from past week)
+do(pull top 10 gifts and first-time donors who gave generous amounts)
+do(assign handwritten thank-you cards from board members)"
+control-haiku,gm056,"do(check whether donor's total giving this year is higher or lower than last year)
+do(choose note tone to match; before drafting the note)"
+control-haiku,gm057,"do(as reference lab results come in, sort urgent abnormal values to top)
+do(route urgent results straight to ordering doctor first)
+do(hold routine normal labs for afternoon patient calls)"
+control-haiku,gm058,"do(if ordering doctor is off shift and urgent result is unreviewed after two hours)
+do(escalate it to on-call physician)"
+control-haiku,gm059,"do(call patient with follow-up instructions, up to three times over two days)
+do(if still no answer, send certified letter)
+do(note that delivery is unconfirmed)"
+control-haiku,gm060,"do(if lab issues corrected report, keep original result visible in chart with amendment)
+do(alert doctor immediately about what changed)"
+control-haiku,gm061,"do(two days after each knee-rehab visit, text patient)
+do(ask how pain level compares to session baseline)
+do(ask whether they have done their stretches)"
+control-haiku,gm062,"do(if patient reports sharp swelling or pain up by more than 3 points)
+do(flag owner before next appointment)
+do(adjust plan; do not let patient push through)"
+control-haiku,gm063,"do(do not pause regular check-in reminders unless owner approves; even if patient skips once)
+do(nudge again the next evening)"
+control-haiku,gm064,"do(five days before monthly refill bundle is due, check insurance coverage)
+do(check shelf stock at the same time)
+do(queue fill only if both clear)"
+control-haiku,gm065,"do(if e-prescription conflicts with hospital discharge list)
+do(treat newer discharge summary as provisional)
+do(hold until tech calls prescriber to confirm)"
+control-haiku,gm066,"do(every month, find patients more than six months past last cleaning)
+do(text patients who prefer texts)
+do(mail postcards to everyone else)
+do(start with patients whose insurance resets in December)"
+control-haiku,gm067,"do(when same-day hygiene slot opens, pull top 5 flexible nearby waitlist patients)
+do(offer slot one by one)
+do(stop when someone takes it)"
+control-haiku,gm068,"do(at each morning visit, aide checks pillbox against printed care sheet)
+do(record blood pressure and weight in pounds rounded to one decimal place)
+do(flag any missed evening doses)"
+control-haiku,gm069,"do(if client's weight jumps by more than 3 pounds in two days vs earlier this week)
+do(call family caregiver right away)
+do(call visiting nurse right away)"
+control-haiku,gm070,"do(eight weeks after whole-blood donor's last successful donation, invite them to book at next neighborhood drive)
+do(skip if deferred for low iron)
+do(for low-iron deferrals, wait until nurse clears them)"
+control-haiku,gm071,"do(if drive is canceled because of snow, roll back every confirmed appointment)
+do(notify donors right away)
+do(offer donors first pick at rescheduled date)"
+control-haiku,gm072,"do(at 8 AM and 4 PM, log vaccine fridge temperature in Celsius from digital probe; not door dial)
+do(alert clinic manager immediately if it drifts outside 2 to 8 degrees)"
+control-haiku,gm073,"do(if out-of-range reading, quarantine vaccines as uncertain)
+do(wait for state health department advice on whether batch is usable)
+do(do not throw them out prematurely)"
+control-haiku,gm074,"do(every Tuesday night, ping group chat to ask who can make Sunday's game)
+do(if at least 4 of 5 players confirm by Thursday noon, lock in session)
+do(otherwise fall back to board game night)"
+control-haiku,gm075,"do(divide gold coins evenly after dungeon; round down to whole gold pieces)
+do(put leftover copper into party fund)"
+control-haiku,gm076,"do(track who holds each magic item)
+do(use GM notebook as tiebreaker if character sheets disagree)
+do(mark unappraised items as rough guesses until wizard identifies them)"
+control-haiku,gm077,"do(if a bad combat ruling is retconned at start of next session)
+do(roll back everyone's hit points and spell slots to end of previous night)"
+control-haiku,gm078,"do(close registration 15 minutes before Round 1)
+do(run all four tables at the same time for 45 minutes)
+do(do not post Round 2 pairings until every table turns in its signed score slip)"
+control-haiku,gm079,"do(rank players by total wins, then point margin)
+do(advance top 8 to knockout bracket)
+do(if tie for 8th, use head-to-head result)"
+control-haiku,gm080,"do(if player reports scoring mistake before next round starts)
+do(let head judge fix the slip and recalculate standings)
+do(keep a record of the original score)"
+control-haiku,gm081,"do(after Thursday night bowling, compute handicap as 90% of (220 minus season average))
+do(round down to whole pin)
+do(show how much each bowler's average moved since last week)"
+control-haiku,gm082,"do(for brand-new subs with fewer than nine games, use provisional average from first night)
+do(mark their scores tentative until league president checks them)"
+control-haiku,gm083,"do(every Monday, invite raiders who signed up by Sunday midnight)
+do(prioritize people who sat on bench last week)
+do(fill missing healer spots before extra damage dealers)"
+control-haiku,gm084,"do(if someone has not confirmed 30 minutes before raid start)
+do(ping them twice, five minutes apart)
+do(if still no confirmation, pull standby player from guild list)"
+control-haiku,gm085,"do(every Wednesday, assign a center referee and two assistant referees to every Saturday match)
+do(make sure no teen ref is on their sibling's team)
+do(make sure no ref is assigned above their certification level)"
+control-haiku,gm086,"do(if field rained out Saturday morning, notify both coaches and all three refs at once)
+do(mark those matches as needing makeup dates; not forfeits)"
+control-haiku,gm087,"do(after three swiss rounds, award booster packs to top 4 finishers and undefeated players)
+do(round store-credit conversions to nearest 50 cents)"
+control-haiku,gm088,"do(pair casual players gently in first round if possible)
+do(let players undo a mistaken drop if they tell owner before next round pairs)"
+control-haiku,gm089,"do(between rounds, tally answer sheets in order)
+do(double the score on each team's chosen joker round)
+do(read out top 3 teams)"
+control-haiku,gm090,"do(if a team's answer is close enough to debate, mark their point provisional)
+do(check reference card)
+do(answer sheet beats Wikipedia if a table argues)"
+control-haiku,gm091,"do(before band camp, check out one uniform and one school instrument per student)
+do(get parent co-signed care agreement)
+do(withhold marching shoes until student's sizing is verified)"
+control-haiku,gm092,"do(if horn comes back dented after Friday game, log it for repair shop first)
+do(issue loaner from backup rack so student can attend Monday rehearsal)"
+control-haiku,gm093,"do(track uniform dry-cleaning batches by garment tag; not student name)
+do(every Thursday, remind section leaders to collect missing plumes)"
+control-haiku,gm094,"do(at end of season, compare returned gear against August checkout sheet)
+do(flag anything worn out or missing)
+do(do this before releasing senior clearance forms)"
+control-haiku,gm095,"do(six weeks before wedding, ask couple for processional song choices)
+do(confirm whether they want outdoor amplification)
+do(if no reply in ten days, follow up once a week)"
+control-haiku,gm096,"do(have arranger transcribe custom pop song)
+do(have cellist check venue shade and power setup)
+do(lock gig sheet only when both are done)"
+control-haiku,gm097,"do(if couple changes aisle song in final week, keep previous setlist version handy)
+do(if new sheet music is not ready, default to classic Pachelbel arrangement)"
+control-haiku,gm098,"do(track weekly rehearsal attendance by voice part)
+do(two weeks before concert, list who missed more than three rehearsals)
+do(section leaders run catch-up sessions with them)"
+control-haiku,gm099,"do(mark singers who might travel on concert weekend as tentative)
+do(check whether tenor section is actually thin)
+do(recruit a ringer only if needed)"
+control-haiku,gm100,"do(hold studio booking as tentative)
+do(require 50% deposit within 48 hours)
+do(if deposit window is missed, release room)
+do(notify next artist who asked for that weekend)"
+control-haiku,gm101,"do(bill studio time rounded up to nearest half-hour)
+do(keep numbered mix versions every time band requests tweaks)"
+control-haiku,gm102,"do(every Sunday evening, text parents the week's lesson times)
+do(if family cancels at least 24 hours ahead, grant makeup credit valid for 60 days)
+do(otherwise charge the regular lesson)"
+control-haiku,gm103,"do(skip the strict 24-hour rule when a child wakes up sick)
+do(compare each student's practice minutes this week against last week)
+do(use that comparison before picking recital pieces)"
+control-haiku,gm104,"do(schedule load-in at 5 PM)
+do(run soundcheck from headliner down to opener, in reverse order)
+do(do not open front doors until sound engineer and door manager both give thumbs-up)"
+control-haiku,gm105,"do(at midnight, settle band payouts using ticket scanner count first)
+do(use cash drawer tally only for walk-ups)
+do(round each band's split to nearest whole dollar)"
+control-haiku,gm106,"do(every Monday morning, tally DJ play logs from past seven days)
+do(rank top 30 albums to submit to college chart)
+do(highlight biggest climbers compared to last week)"
+control-haiku,gm107,"do(exclude any track marked explicit during daytime hours)
+do(if DJ forgot to log a set in booth binder, use streaming log as fallback)"
+control-haiku,gm108,"do(every morning at 6:30 AM, check backyard rain gauge for rain in last 24 hours)
+do(if gauge shows more than half an inch, skip watering)
+do(otherwise water raised beds for 20 minutes)
+do(trust gauge over weather app)"
+control-haiku,gm109,"do(during heat waves, add evening misting for lettuce seedlings)
+do(remind owner before lunch to pull shade cloth over seedlings)"
+control-haiku,gm110,"do(count back six weeks from average last frost date)
+do(start tomato seeds indoors on that date)
+do(keep planting-out date tentative until ten-day forecast looks safe)"
+control-haiku,gm111,"do(log weekly harvest weights in ounces)
+do(compare this summer's tomato yield against last year's)
+do(identify which varieties are worth planting again)"
+control-haiku,gm112,"do(on the first of every month, split electric, gas, and internet bills evenly across four roommates)
+do(round each share up to nearest cent)
+do(text each roommate what they owe Alex)"
+control-haiku,gm113,"do(rotate kitchen deep-cleaning each Sunday among roommates home that weekend)
+do(if someone is out of town, skip them this week)
+do(put them first in line next Sunday)"
+control-haiku,gm114,"do(if roommate hasn't paid utility share after five days, nudge gently every two days)
+do(if someone logged a grocery receipt twice, let them undo it cleanly)
+do(keep everyone's totals correct after the undo)"
+control-haiku,gm115,"do(every Thursday night, check what's left in fridge first)
+do(plan five quick weeknight dinners around what needs to be used up)
+do(text partner the grocery list before Friday's store run)"
+control-haiku,gm116,"do(keep peanut-free snacks on default school lunch list)
+do(add expensive specialty ingredients only if both agree it is for a weekend meal)"
+control-haiku,gm117,"do(collect at least three written bids for kitchen cabinets)
+do(check whether demolition and haul-away are included)
+do(rank bids by total cost)
+do(hold off hiring anyone until references call back)"
+control-haiku,gm118,"do(wait for plumber's rough-in inspection)
+do(wait for electrician's permit sign-off)
+do(only then let drywall crew close the walls)"
+control-haiku,gm119,"do(twice a year in April and October, schedule gutter cleaning, furnace filter swaps, and smoke detector battery checks)
+do(split the visits between me and my brother)
+do(keep Dad off ladders)"
+control-haiku,gm120,"do(if handyman doesn't confirm within three days, retry once)
+do(if still no confirmation, fall back to neighborhood backup guy)
+do(text Dad the evening before so he expects someone at the door)"
+control-haiku,gm121,"do(one week before flying, confirm cat sitter's keys and feeding schedule)
+do(have spouse pause the mail)
+do(have spouse check everyone's passports)
+do(two nights before, remind everyone to charge travel gear)"
+control-haiku,gm122,"do(if flight time shifts, update airport shuttle pickup first)
+do(hold sitter's return date as tentative)
+do(confirm it once airline sends a confirmed itinerary)"
+control-haiku,gm123,"do(remind owner to book oil change every 5,000 miles or six months, whichever comes first)
+do(use car's odometer reading; not trip-tracking app estimate)"
+control-haiku,gm124,"do(compare fuel efficiency in mpg against winter and summer averages)
+do(flag any drop of more than 10%)
+do(remind owner to check tire pressure or air filters before a road trip)"

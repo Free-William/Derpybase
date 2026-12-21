@@ -1,0 +1,105 @@
+node,parent,hop,persona,ask,p
+cg001,,0,Bakery owner,Can you rank our three busiest pickup slots using last Saturday’s till receipts?,0.85
+cg002,cg001,1,Bakery owner,"If two slots tie, put the earlier one first so I know when to bring Jo in.",0.76
+cg003,cg002,2,Bakery owner,Can Jo count the boxed orders while I check the till?,0.88
+cg004,,0,History teacher,Can you make a source sheet that pairs each quotation with its archive and leaves doubtful dates marked as guesses?,0.82
+cg005,cg004,1,History teacher,"Can pupils compare the quotes before they see my notes, so they form their own views?",0.91
+cg006,,0,Food pantry coordinator,Can you schedule a stock count after Thursday’s delivery and give the freezer section to Mo?,0.93
+cg007,cg006,1,Food pantry coordinator,"If Mo’s away, can the shift lead take over and initial the sheet before it’s filed?",0.83
+cg008,,0,Physio patient,Can you put my therapist’s exercises on a card in the order she showed me?,0.88
+cg009,cg008,1,Physio patient,Can you leave room for her to clarify what “gentle” means at my Tuesday visit?,0.80
+cg010,,0,Board game host,Can you pick the two shortest games we own that seat six without teams?,0.90
+cg011,cg010,1,Board game host,"If a seventh person comes, can we switch to team games and ask the newcomer to pick one?",0.77
+cg012,cg011,2,Board game host,Can you save the six-player list so I can bring it back after someone leaves?,0.78
+cg013,,0,Choir director,Can you mark where the altos breathe while the tenors hold the last note?,0.85
+cg014,cg013,1,Choir director,Can you label those marks as my suggestion so nobody mistakes them for the composer’s?,0.84
+cg015,,0,Renter,Can you make a move-out list that puts wall repairs before painting and gives us two evenings for both?,0.91
+cg016,cg015,1,Renter,Can we skip painting if the landlord accepts the patches and keep that approval with the photos?,0.82
+cg017,,0,Bookshop manager,Can you draft a note offering regulars first pick of the damaged jackets before we list them online?,0.79
+cg018,cg017,1,Bookshop manager,Can you give them until noon Friday and use the shelf price unless a jacket is torn?,0.81
+cg019,,0,Chemistry student,Can you check which readings I rounded to whole grams using the raw numbers in my lab book?,0.89
+cg020,cg019,1,Chemistry student,Can you flag the changed readings and leave my original table recoverable?,0.91
+cg021,,0,Shelter volunteer,Can you pair each new dog walker with a mentor for their first two shifts?,0.88
+cg022,cg021,1,Shelter volunteer,"If a mentor cancels, can the coordinator clear a replacement before the walk starts?",0.84
+cg023,,0,Clinic receptionist,Can you write a reminder that asks patients to bring their referral and arrives two days before the visit?,0.95
+cg024,cg023,1,Clinic receptionist,"If the text bounces, can we try once more and then put the patient on my call list?",0.87
+cg025,cg024,2,Clinic receptionist,Can you keep my call list separate from Ana’s so we don’t both ring the same patient?,0.92
+cg026,,0,Video game designer,Can you make the bridge creak when the player steps on it and shake while the sound plays?,0.82
+cg027,cg026,1,Video game designer,Can it stay quiet on the return trip unless the player brings the cart?,0.72
+cg028,,0,Guitar tutor,Can you make a practice card that has Eli clap the rhythm before playing it and repeat each bar twice?,0.90
+cg029,cg028,1,Guitar tutor,Can you replace “slowly” with 60 beats per minute so his dad can set the metronome?,0.92
+cg030,,0,Housemate,Can you split the water bill by nights stayed and round each share to the nearest cent?,0.87
+cg031,cg030,1,Housemate,Can you show how much my share changed since May using the bill I emailed yesterday?,0.88
+cg032,,0,Florist,Can you draft a wedding quote that uses roses by default and lets the couple approve any substitution?,0.94
+cg033,cg032,1,Florist,Can you hold the price for ten days and call the peony cost an estimate?,0.86
+cg034,,0,School librarian,Can you list the five most borrowed mysteries using this term’s checkout log?,0.93
+cg035,cg034,1,School librarian,"Can you count renewals only when a different pupil takes the book, so one long loan can’t skew the display?",0.70
+cg036,,0,Community gardener,Can you assign the north beds to the Tuesday crew and have them water after the mulch goes down?,0.88
+cg037,cg036,1,Community gardener,"If it rains overnight, can they check the soil at noon before deciding whether to water?",0.87
+cg038,,0,Hearing aid user,Can you help me log when the whistle starts and whether I’m wearing my glasses at the same time?,0.84
+cg039,cg038,1,Hearing aid user,Can you mark the times I only half remember so the audiologist can tell which entries are rough?,0.89
+cg040,,0,Puzzle maker,Can you order the hints from least revealing to most revealing and hide the last one until the solver asks?,0.86
+cg041,cg040,1,Puzzle maker,Can you restore yesterday’s first hint and tell me which word you swapped out?,0.81
+cg042,,0,Band drummer,Can you map the count-in before the bass entrance and show where my fill overlaps the first chord?,0.84
+cg043,cg042,1,Band drummer,Can you take the tempo from our rehearsal tape and call it approximate until Lin checks it?,0.84
+cg044,,0,Parent,Can you make a chore wheel that rotates on Sundays and keeps the bins with me?,0.93
+cg045,cg044,1,Parent,Can you let the kids swap a turn if both agree and switch it back the following week?,0.90
+cg046,cg045,2,Parent,Can you put their names beside the swapped jobs so their granddad knows whom to remind?,0.87
+cg047,,0,Bike shop owner,Can you sort repairs by promised pickup time and flag anything due within two hours?,0.94
+cg048,cg047,1,Bike shop owner,"When a part arrives, can you alert the mechanic handling that bike?",0.95
+cg049,,0,Drama teacher,Can you schedule costume fittings while the chorus rehearses and give each soloist ten minutes?,0.91
+cg050,cg049,1,Drama teacher,Can you put Bea first if her bus is on time and use Max as the backup opener?,0.80
+cg051,,0,Museum fundraiser,Can you draft a thank-you for first-time donors that mentions the ramp their gifts will fund?,0.94
+cg052,cg051,1,Museum fundraiser,Can you hold it until finance confirms the gifts and send it under the director’s name?,0.91
+cg053,,0,Sleep clinic patient,Can you make a diary that records naps in minutes and lets me mark a duration as a guess?,0.88
+cg054,cg053,1,Sleep clinic patient,Can you add a box for what woke me and leave it blank if I slept through?,0.87
+cg055,,0,Chess club captain,Can you pair players by rating for round one and keep siblings apart unless there’s no other pairing?,0.84
+cg056,cg055,1,Chess club captain,Can you save the draw before late entries so we can undo a reshuffle?,0.89
+cg057,,0,Podcast composer,Can you cut the theme to twelve seconds and let the host start speaking over the final chord?,0.91
+cg058,cg057,1,Podcast composer,Can you keep the long mix as a fallback for episodes without a spoken intro?,0.83
+cg059,,0,Home cook,Can you scale this soup to six bowls using the quantities on Gran’s handwritten card?,0.95
+cg060,cg059,1,Home cook,Can you round the onions to whole ones and flag “a knob of butter” for me to ask Gran about?,0.90
+cg061,,0,Warehouse supervisor,Can you put dented cartons on Mei’s inspection list when the delivery scan finishes?,0.91
+cg062,cg061,1,Warehouse supervisor,Can you leave them off the sales floor until she signs and show which cartons she released today?,0.89
+cg063,,0,Math student,Can you show me the fraction step before converting to a decimal and round only the final answer?,0.93
+cg064,cg063,1,Math student,Can I try another one twice before you show the working?,0.88
+cg065,,0,Beach cleanup lead,Can you mark the three fullest bags on the map using the crew’s weigh-in slips?,0.80
+cg066,cg065,1,Beach cleanup lead,Can you round weights to whole kilos for the poster but keep the raw list for next year?,0.88
+cg067,,0,Caregiver,Can you draft a note asking my brother to cover lunch while I take Mum to her appointment?,0.92
+cg068,cg067,1,Caregiver,"If he’s busy, can you draft a separate request for Jo without sharing Mum’s appointment details?",0.90
+cg069,,0,Tabletop player,Can you help me write a spell that fades at sunrise unless the caster dismisses it sooner?,0.82
+cg070,cg069,1,Tabletop player,Can you replace “nearby” with six squares so the referee can judge it on the map?,0.89
+cg071,,0,Piano technician,Can you list the keys that still buzz after tuning and mark the ones I only heard once as uncertain?,0.86
+cg072,cg071,1,Piano technician,Can you have Sam test those keys again while I listen from the back row?,0.88
+cg073,,0,New homeowner,Can you make a paint list from the labels in the shed and put the hallway first?,0.91
+cg074,cg073,1,New homeowner,"Can you mark “warm white” as unclear where the label has no code, so I remember to bring a chip?",0.85
+cg075,,0,Café supervisor,Can you make an opening checklist that has the first barista weigh the beans before filling the hopper?,0.94
+cg076,cg075,1,Café supervisor,Can you use grams throughout and leave space for a second weighing if the scale flickers?,0.87
+cg077,,0,School newspaper editor,Can you cut the match report to 200 words and mark which quotes came from the captain?,0.90
+cg078,cg077,1,School newspaper editor,Can you show the cuts to the reporter before we ask the coach to clear her quote?,0.85
+cg079,,0,Literacy tutor,Can you build a ten-minute reading warm-up that lets the learner choose the passage?,0.92
+cg080,cg079,1,Literacy tutor,"If she stalls on a word, can the prompt offer one retry before I read it aloud?",0.89
+cg081,,0,Hospital visitor,Can you draft a message asking Lee whether he wants company during tomorrow’s infusion?,0.94
+cg082,cg081,1,Hospital visitor,Can you say I’ll stay twenty minutes unless he asks me to leave sooner?,0.90
+cg083,,0,Arcade league organizer,Can you rank players by their best two runs and label scores we only have by word of mouth?,0.85
+cg084,cg083,1,Arcade league organizer,Can you give players until Friday to dispute a score and let the referee approve corrections?,0.90
+cg085,,0,Cellist,Can you mark my entrance after the flute solo and circle the bar where our melodies overlap?,0.90
+cg086,cg085,1,Cellist,Can you pencil in the conductor’s new fingering so I can erase it after rehearsal?,0.85
+cg087,,0,Grandparent,Can you write out my biscuit recipe with oven temperatures in Celsius and cooling before icing?,0.93
+cg088,cg087,1,Grandparent,Can you leave “until golden” in my words and ask my granddaughter what colour she sees on her first batch?,0.82
+cg089,,0,Freelance illustrator,Can you draft an invoice that bills the first sketch at a flat rate and charges by the hour for revisions?,0.94
+cg090,cg089,1,Freelance illustrator,Can you date it when the client accepts the cover and make payment due thirty days later?,0.92
+cg091,,0,School trip leader,Can you sort pupils by coach and assign one adult to count each group before departure?,0.94
+cg092,cg091,1,School trip leader,"If the count is short, can you have the same adult count again before calling the office?",0.92
+cg093,,0,Community theatre treasurer,Can you compare ticket income with last winter using the door sheets for both shows?,0.88
+cg094,cg093,1,Community theatre treasurer,Can you give the increase to the nearest pound and mark it provisional until the refunds clear?,0.89
+cg095,,0,Wheelchair user,Can you draft a call script asking the venue how wide its “accessible entrance” is in centimetres?,0.94
+cg096,cg095,1,Wheelchair user,"If the front desk guesses, can the script ask the building manager to measure it?",0.91
+cg097,,0,Game night volunteer,Can you set up a teaching table where a volunteer explains one round before newcomers play?,0.91
+cg098,cg097,1,Game night volunteer,Can you keep a seat open for late arrivals until eight and then offer it to the waiting list?,0.86
+cg099,,0,Radio producer,Can you pick the three shortest clean edits from the label’s track sheet?,0.89
+cg100,cg099,1,Radio producer,"If two edits run the same length, can the presenter choose and log why for tomorrow’s producer?",0.80
+cg101,,0,Flatmate,Can you make a laundry rota that starts after the cheap rate kicks in and alternates who goes first each week?,0.89
+cg102,cg101,1,Flatmate,"If a wash fails, can that person retry once before the next person’s slot begins?",0.86
+cg103,,0,Market stallholder,Can you list my five best-selling jams by jars sold using the tally cards from Sunday?,0.91
+cg104,cg103,1,Market stallholder,Can you flag flavours that moved up since last week and mark any rank based on a smudged tally as uncertain?,0.83

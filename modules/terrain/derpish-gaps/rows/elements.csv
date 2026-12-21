@@ -1,0 +1,90 @@
+node,e,cat,element,predict
+n01,1,C03,it repeats each month when a new file comes,L
+n01,2,C01,duplicates are dropped before the counting,K
+n01,3,C04,a readmission counts only within 30 days after a discharge,L
+n01,4,C11,the count is per hospital,K
+n02,1,C04,the file is expected by the 5th of the month,L
+n02,2,C06,last month's file is used instead when the new one is missing,K
+n02,3,C07,the dashboard is flagged as stale,K
+n03,1,C02,Priya is the one who checks the totals,L
+n03,2,C09,publishing waits until the check is done,L
+n03,3,C05,the trigger is a difference of more than 1% from finance's totals,K
+n03,4,C08,it goes back to the last published version,L
+n04,1,C02,who approved each publish is recorded,L
+n04,2,C16,when each publish was approved is recorded,L
+n04,3,C14,the purpose is a later audit,L
+n05,1,C11,only the top 10 hospitals are shown,L
+n05,2,C11,hospitals are ranked by readmission rate,K
+n05,3,C05,hospitals with fewer than 50 discharges are left out,K
+n06,1,C03,it happens every Saturday,L
+n06,2,C11,boxes are split in proportion to families served,K
+n06,3,C04,the families counted are from last week,K
+n07,1,C05,a closed site gets no boxes,K
+n07,2,C11,its share goes to the nearest open site,K
+n08,1,C20,each site lead is sent a text,L
+n08,2,C02,each lead gets their own site's number,K
+n08,3,C04,the texts must go out by Friday noon,L
+n09,1,C03,it waits a day for the lead to confirm,L
+n09,2,C20,an unconfirmed lead gets a phone call,L
+n10,1,C11,only the last three quiz scores are used,L
+n10,2,C01,the lowest is dropped before averaging,K
+n10,3,C11,the result is per student,K
+n11,1,C07,a missed quiz is not counted as zero,K
+n11,2,C06,the average uses only the quizzes taken,K
+n12,1,C18,'most' is a vague threshold that needs settling,L
+n12,2,C05,the check is whether students are above 70,K
+n12,3,C20,the person is told when it fails,L
+n13,1,C13,averages are rounded to one decimal,L
+n13,2,C13,they are shown as percents,L
+n14,1,C12,customers who bought last year,K
+n14,2,C12,but did not buy this year,K
+n15,1,C07,the person's estimate is about 200 (approximate),L
+n15,2,C07,the job is to check the person's guess against the real count,L
+n16,1,C20,the chosen customers are emailed a 10% off code,L
+n16,2,C05,only those who spent over $500,K
+n16,3,C05,anyone who unsubscribed is left out,K
+n17,1,C15,two subject lines go out at the same time to half the list each,L
+n17,2,C04,the result is judged after a week,L
+n17,3,C11,the line with more opens is kept,K
+n18,1,C02,Codex builds the fix,L
+n18,2,C02,Gemini reviews it,L
+n18,3,C01,the order is build then review then merge,L
+n18,4,C09,merging waits until both the tests and the review pass,K
+n19,1,C10,a failed review sends it back to Codex,L
+n19,2,C10,at most twice,L
+n19,3,C20,after that Will is asked,L
+n20,1,C15,the tests run on both boxes at the same time,L
+n20,2,C15,it waits for both to finish,L
+n21,1,C03,it reacts to something breaking after the merge,L
+n21,2,C08,the merge is reverted,L
+n21,3,C08,the task is reopened,L
+n22,1,C07,whether the review catches style problems is unknown,K
+n22,2,C07,it is kept as an open question,K
+n23,1,C11,a member needs at least 11 of 12 months,K
+n23,2,C04,the months are last year's,K
+n24,1,C04,a gap of up to 45 days between spans still counts as enrolled,L
+n25,1,C16,the state file wins when the two disagree,K
+n25,2,C07,both values are kept to explain the difference,K
+n26,1,C03,it reruns every quarter,L
+n26,2,C12,it shows how much the count changed since the last run,L
+n27,1,C03,it happens when the party reaches the river bank,L
+n27,2,C05,a danger roll that matches leads to an ambush,K
+n28,1,C02,it tracks whose turn it is,L
+n28,2,C10,turns go round in order,L
+n28,3,C05,knocked-out players are skipped,K
+n29,1,C08,the last roll is undone,L
+n29,2,C14,the reason is that the dice were misread,L
+n30,1,C01,the drums come in after the first 8 bars,L
+n30,2,C04,the bass fades in over 4 bars,L
+n31,1,C10,the chorus loops until the end,L
+n31,2,C10,every fourth time the snare drops out,L
+n32,1,C08,it goes back to an earlier version,L
+n32,2,C12,the version is the one before the tempo change,L
+n33,1,C02,each action item has an owner,L
+n33,2,C04,each action item has a due date,K
+n33,3,C14,the notes are summarized,K
+n34,1,C20,each owner gets a reminder,L
+n34,2,C04,the reminder is two days before the due date,L
+n35,1,C04,overdue means the due date is before today,L
+n35,2,C11,overdue items move to the top,K
+n35,3,C20,they are marked red,L

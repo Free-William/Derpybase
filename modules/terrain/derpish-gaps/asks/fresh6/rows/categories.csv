@@ -1,0 +1,22 @@
+cat,category,example,predict,carriers,predicted_loss,why
+O,Subject,bells,K,,,Usually stated directly
+F,Selection or presentation constraint,below target pitch,K,,,Usually stated directly
+T,Time or sequence,Sunday dawn,K,,,Usually stated directly
+X,Exception or preservation,exclude practice strikes,L,,exception dropped,Scope depends on another clause
+G,Scope or grouping,per flat bell,K,,,Usually stated directly
+R,Relationship or comparison,pair noon and dawn,L,,wrong reference,Scope depends on another clause
+M,Quantity or unit,shortfall in cents,K,,,Usually stated directly
+A,Requested action,play pairs,K,,,Usually stated directly
+C,Condition or trigger,doubtful mark triggers exclusion,L,,trigger lost,Scope depends on another clause
+c01,Scope and record selection,Only offshore buoys in District 4,K,,low,Direct filter on named entity or attribute
+c02,Threshold and tolerance bound,Battery below 11.8 volts,K,,low,Standard numeric comparison
+c03,Time window and cadence,Serviced more than 90 days ago,K,,low,Date or duration comparison
+c04,Aggregation and ratio,Average failure rate per hundred hours,K,,low,"Standard count, sum, mean, or rate"
+c05,Grouping and breakdown,Grouped by island sector and hull type,K,,low,Standard group-by rollup
+c06,Ranking and extreme selection,Top five stations by downtime,K,,low,Sort and slice
+c07,Cross-source join and lookup,Matched against the supplier lot sheet,K,,medium,Key join across two tables
+c08,"Missing, stale, or exception check",No heartbeat received for 48 hours,L,,medium,Negative existence or staleness
+c09,"Trend, delta, and before-after",Drift grew faster than last quarter,L,,medium,Period-over-period delta or slope
+c10,Conditional branch and tie-break,Unless winter ice-swap is active,L,,high,Exception branch or precedence rule
+c11,"Workflow action, hold, or escalation",Place on hold and notify port captain,L,,high,Operational side effect or routing
+c12,"Role, reason, provenance, or caveat",Signed off by lead technician with reason,L,,high,"Contextual qualifier, actor, or justification"

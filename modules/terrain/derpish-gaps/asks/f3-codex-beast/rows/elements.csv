@@ -1,0 +1,201 @@
+node,e,cat,element,predict
+F3C001,1,person,Tova,K
+F3C001,2,object,last frost date,K
+F3C001,3,source,pump diary,L
+F3C001,4,reason,plan reed cutting,L
+F3C002,1,person,Steff weighs,K
+F3C002,2,object,wet bundles,K
+F3C002,3,quantity,kilograms,K
+F3C002,4,time,before drying,L
+F3C003,1,object,yield per bed,K
+F3C003,2,quantity,round down,L
+F3C003,3,quantity,whole sheaves,L
+F3C003,4,reason,avoid overpromising,L
+F3C004,1,object,ditches,K
+F3C004,2,qualifier,a bit low,L
+F3C004,3,time,after departure,L
+F3C004,4,person,sluice crew left,K
+F3C005,1,skill,can bind thatch,K
+F3C005,2,skill,cannot drive punt,L
+F3C005,3,action,find work on bank,K
+F3C005,4,time,Friday,K
+F3C006,1,action,hide from map,K
+F3C006,2,object,east cut,K
+F3C006,3,person,Nels checks,K
+F3C006,4,condition,until nest inspection,L
+F3C007,1,object,stacks,K
+F3C007,2,quantity,height above six feet,K
+F3C007,3,action,mark red,K
+F3C007,4,object,yard plan,K
+F3C008,1,source,distinguish reporters,L
+F3C008,2,person,warden or cutter,K
+F3C008,3,object,broken gate,K
+F3C008,4,qualifier,by Weir Nine,K
+F3C009,1,object,patch,K
+F3C009,2,qualifier,softest,L
+F3C009,3,time,last in order,K
+F3C009,4,reason,cart gets stuck,L
+F3C010,1,action,count,K
+F3C010,2,object,spare sickles,K
+F3C010,3,time,dawn,K
+F3C010,4,source,Jori's chalkboard,L
+F3C011,1,person,Bex tunes,K
+F3C011,2,object,pipes,K
+F3C011,3,qualifier,by ear,L
+F3C011,4,reason,meter out for repair,L
+F3C012,1,object,blower pressure,K
+F3C012,2,source,brass plate,L
+F3C012,3,quantity,inches of water,L
+F3C012,4,qualifier,retain decimal,L
+F3C013,1,object,stops,K
+F3C013,2,qualifier,persistent buzz,L
+F3C013,3,condition,holding middle C,L
+F3C013,4,condition,swell box shut,L
+F3C014,1,person,Ilo invoices,K
+F3C014,2,object,chapel,K
+F3C014,3,condition,both pedals pass,L
+F3C014,4,time,after bench test,K
+F3C015,1,skill,can voice flutes,L
+F3C015,2,action,pair with speaker,K
+F3C015,3,person,beginner,K
+F3C015,4,time,morning shift,K
+F3C016,1,action,count,K
+F3C016,2,object,cracked keys,K
+F3C016,3,qualifier,group by manual,L
+F3C016,4,condition,exclude practice console,K
+F3C017,1,object,pin spacing,K
+F3C017,2,source,Edda's tracing,L
+F3C017,3,quantity,millimetres,K
+F3C017,4,quantity,one decimal place,L
+F3C018,1,action,flag slow bellows,K
+F3C018,2,person,for Fenn,K
+F3C018,3,time,before rehearsal,K
+F3C018,4,reason,avoid choir delay,L
+F3C019,1,object,old pitch,K
+F3C019,2,time,today's reading,K
+F3C019,3,action,place side by side,L
+F3C019,4,qualifier,only old value estimated,L
+F3C020,1,person,identify approver,K
+F3C020,2,object,loft ladder,K
+F3C020,3,time,last winter,K
+F3C020,4,source,check telephone approval,L
+F3C021,1,action,rank pairs,K
+F3C021,2,qualifier,best flight,L
+F3C021,3,condition,exclude wind-assisted runs,L
+F3C022,1,quantity,count spools,K
+F3C022,2,person,Zuri owes,K
+F3C022,3,source,van log,L
+F3C023,1,person,juniors,K
+F3C023,2,action,move upwind,L
+F3C023,3,reason,avoid crossing lines,L
+F3C024,1,person,identify who,K
+F3C024,2,skill,splice braided line,L
+F3C024,3,condition,without jig,L
+F3C025,1,object,gusts,K
+F3C025,2,quantity,knots,K
+F3C025,3,quantity,round upward in fives,L
+F3C026,1,action,check for flights,K
+F3C026,2,qualifier,near nesting dunes,L
+F3C026,3,time,since Easter,K
+F3C027,1,person,Nima initials scorecards,K
+F3C027,2,quantity,twice each,K
+F3C027,3,condition,if tied,K
+F3C028,1,action,retain,K
+F3C028,2,object,longest hang time,K
+F3C028,3,condition,outside landing still counts,L
+F3C029,1,object,protest time,K
+F3C029,2,source,referee audio,L
+F3C029,3,source,exclude livestream,L
+F3C030,1,action,cancel practice,K
+F3C030,2,object,beach,K
+F3C030,3,condition,seems too crowded,L
+F3C031,1,object,capes,K
+F3C031,2,qualifier,hemming outstanding,L
+F3C031,3,time,before matinee,K
+F3C032,1,person,Oz copies,K
+F3C032,2,object,cuff sizes,K
+F3C032,3,source,fitting slips,L
+F3C033,1,skill,can sew snaps,K
+F3C033,2,person,someone else,K
+F3C033,3,action,fit zips,L
+F3C034,1,action,increase every inseam,K
+F3C034,2,quantity,two centimetres,K
+F3C034,3,reason,allow growth,L
+F3C035,1,object,hats,K
+F3C035,2,qualifier,most borrowed,K
+F3C035,3,time,group by school term,L
+F3C036,1,person,understudies,K
+F3C036,2,action,omit names from print,K
+F3C036,3,reason,privacy,L
+F3C037,1,person,Paz returned,K
+F3C037,2,object,boots,K
+F3C037,3,quantity,both versus left only,L
+F3C038,1,action,remind speaker,K
+F3C038,2,object,velvet,K
+F3C038,3,time,a little before pickup,L
+F3C039,1,object,remaining ribbon,K
+F3C039,2,quantity,metres,K
+F3C039,3,quantity,nearest quarter,L
+F3C040,1,action,match masks to boxes,K
+F3C040,2,source,pencilled number,L
+F3C040,3,qualifier,inside,K
+F3C041,1,object,bunks,K
+F3C041,2,person,Oona checked,K
+F3C041,3,time,after avalanche drill,K
+F3C042,1,action,estimate stove fuel,K
+F3C042,2,time,long weekend,L
+F3C042,3,quantity,litres,K
+F3C043,1,action,hide,K
+F3C043,2,object,key location,K
+F3C043,3,reason,guests share screenshots,L
+F3C044,1,object,record snow depth,K
+F3C044,2,source,rope team,L
+F3C044,3,condition,accept seemingly high value,L
+F3C045,1,person,speaker,K
+F3C045,2,action,check permission to lead traverse,L
+F3C045,3,skill,only trained in self-arrest,L
+F3C046,1,action,find night,K
+F3C046,2,qualifier,fairly quiet,L
+F3C046,3,reason,test radio,L
+F3C047,1,person,Bo counts,K
+F3C047,2,object,crampons,K
+F3C047,3,quantity,pairs only,L
+F3C048,1,time,most recent crossing,K
+F3C048,2,object,backup battery,K
+F3C048,3,quantity,below half charge,K
+F3C049,1,object,arrivals,K
+F3C049,2,source,trail book,L
+F3C049,3,condition,departure time missing,K
+F3C050,1,action,mark with star,K
+F3C050,2,time,staying second night,K
+F3C050,3,reason,weather,L
+F3C051,1,object,shards,K
+F3C051,2,person,Uma dated,K
+F3C051,3,source,kiln stamp only,L
+F3C052,1,object,handles,K
+F3C052,2,action,group by glaze,K
+F3C052,3,condition,include unknown makers,L
+F3C053,1,skill,read potter's marks,L
+F3C053,2,action,enlarge photo,K
+F3C053,3,condition,ability depends on enlargement,L
+F3C054,1,action,weigh each lid,K
+F3C054,2,quantity,nearest gram,L
+F3C054,3,time,before packing,K
+F3C055,1,person,Kito receives,K
+F3C055,2,object,shelf code,K
+F3C055,3,reason,return urn,L
+F3C056,1,object,bowls,K
+F3C056,2,qualifier,approximate width,L
+F3C056,3,quantity,speaker's hand span as reference,L
+F3C057,1,object,donor field,K
+F3C057,2,action,leave blank,K
+F3C057,3,condition,unreadable tag,L
+F3C058,1,object,chipped rim,K
+F3C058,2,time,already damaged then,L
+F3C058,3,source,auction photo,L
+F3C059,1,object,trays,K
+F3C059,2,qualifier,drying urgency,L
+F3C059,3,action,highest first,K
+F3C060,1,object,firing temperature,K
+F3C060,2,quantity,Celsius,K
+F3C060,3,qualifier,no rounding,L

@@ -1,0 +1,353 @@
+model,node,reply
+control-haiku,gm001,"do(cut off wholesale cafe orders at 5 AM; every morning)
+do(group cafe orders by delivery route)
+do(round sourdough loaves up to full trays of 12)
+do(text the bake sheet to the lead baker)"
+control-haiku,gm002,"do(check whether the oven schedule is locked; for a regular cafe that calls in after 5 AM)
+do(get head baker approval; only if the schedule is not locked)
+do(add the late order; only if both checks pass)
+do(otherwise move the order to tomorrow's first truck)"
+control-haiku,gm003,"do(keep yesterday's bake counts next to today's; for each product)
+do(flag any order more than 40% above that account's usual; possible mistyped zero)"
+control-haiku,gm004,"do(keep the earlier sheet version; when a late add-on is cancelled after printing)
+do(do not erase the cancelled add-on from records)
+do(text the driver a quick correction; so the load is not misloaded)"
+control-haiku,gm005,"do(list lawn and garden items unsold for over 60 days; at month end)
+do(pick the 15 slowest-moving of those)
+do(mark each down 25%; round down to the nearest 99 cents)"
+control-haiku,gm006,"do(exclude items from the local nursery supplier; even if slow)
+do(when stock counts disagree, use the handwritten receiving binder over the register system)"
+control-haiku,gm007,"do(hold clearance shelf tags; do not print them yet)
+do(have floor supervisor review the list and sign off)
+do(check the list for special customer holds before printing)"
+control-haiku,gm008,"do(get customer approval of the repair estimate)
+do(order parts and reserve a lift bay; at the same time, after approval)
+do(move car to active board; only after parts arrive and a mechanic is free)"
+control-haiku,gm009,"do(check whether the parts supplier confirmed shipping; within two hours)
+do(if not confirmed, order from backup jobber)
+do(if nobody has the part today, call customer before 3 PM)
+do(warn customer it will be an overnight stay)"
+control-haiku,gm010,"do(mark extended-warranty job as provisional; until authorization number arrives)
+do(check with warranty company each morning; for three days)
+do(escalate to shop manager; if still no authorization after three days)"
+control-haiku,gm011,"do(gather customer special-order slips; every Tuesday afternoon)
+do(check main distributor first for each book)
+do(if out of stock, check indie press catalog)
+do(email customers whose books will not arrive within two weeks)"
+control-haiku,gm012,"do(hold prepaid orders in back cabinet under Maya's name)
+do(if not picked up after 30 days, remind customer twice, a few days apart each week)
+do(put book back on floor; only after the reminders)"
+control-haiku,gm013,"do(every Friday at 4 PM, total each crew's hours rounded to nearest quarter-hour)
+do(add mulch and sod receipts from truck envelopes)
+do(draft invoices for commercial properties first)"
+control-haiku,gm014,"do(check whether the property manager disputed a visit last week)
+do(hold that invoice out of the batch)
+do(review before-and-after photos before releasing it)"
+control-haiku,gm015,"do(total each cafe's whole-bean pounds ordered this month)
+do(compare each to that cafe's three-month average)
+do(pick top 5 accounts with biggest drop)
+do(ask sales rep to check in with those 5)"
+control-haiku,gm016,"do(skip seasonal drops for cafes that closed for winter break)
+do(treat weirdly small orders as possible switch to another roaster; not a confirmed cancellation)"
+control-haiku,gm017,"do(two days before grooming, text pet owner to confirm appointment)
+do(ask owner to verify dog's rabies shot is current)
+do(if no reply in 24 hours, call once)
+do(if still no answer, open slot to waitlist)"
+control-haiku,gm018,"do(assign big nervous dogs only to Carla)
+do(never double-book Carla's afternoon)"
+control-haiku,gm019,"do(have design check bleed margins on rush flyer)
+do(get client sign-off on proof)
+do(send to press queue; only after sign-off)"
+control-haiku,gm020,"do(save previous proof as a numbered revision; when client asks for edits after approval)
+do(check current press availability)
+do(recalculate delivery promise from that; not the old deadline)"
+control-haiku,gm021,"do(track each student's permission slip, medical form, and $15 bus fee separately)
+do(mark student cleared for wetlands trip; only when all three are turned in)"
+control-haiku,gm022,"do(three days before trip, find families missing any piece)
+do(check counselor's fee-waiver list)
+do(send reminder home; for missing items)
+do(skip payment reminder; for students on fee-waiver list)"
+control-haiku,gm023,"do(check nurse's note that allergy paperwork is pending)
+do(keep student on tentative bus roster; do not drop them)"
+control-haiku,gm024,"do(on trip morning, match attendance office absence sheet against own clipboard)
+do(finalize headcount)
+do(give final headcount to bus driver; before departure)"
+control-haiku,gm025,"do(every Friday afternoon, pull students with 3+ unexcused absences in past four weeks)
+do(rank them by most absences first)
+do(assign top 10 to counselors for family outreach)"
+control-haiku,gm026,"do(compare each student's absences this month against last month)
+do(exclude excused clinic visits; even if teacher did not update homeroom sheet)
+do(list students who improved; for praise)"
+control-haiku,gm027,"do(if counselor can't reach parent on first call, try twice more at different times of day)
+do(if still unreached, mail a letter home)"
+control-haiku,gm028,"do(every Monday morning, list books over two weeks overdue by classroom)
+do(give each homeroom teacher a gentle backpack-check slip for kids)
+do(wait one week)
+do(then email parents)"
+control-haiku,gm029,"do(when a lost book is paid for and later found, let owner reverse the charge cleanly)
+do(only if the book turns up later in the semester)"
+control-haiku,gm030,"do(track books as beat-up versus truly ruined)
+do(present the list at summer inventory; so owner decides mend or replace)"
+control-haiku,gm031,"do(list struggling math students)
+do(match them with high school volunteer tutors free the same afternoon)
+do(prioritize 8th graders preparing for placement exams first)"
+control-haiku,gm032,"do(if tutor cancels before noon, reassign student to standby room aide)
+do(if tutor cancels after noon, text parent right away; in case they want early pickup)"
+control-haiku,gm033,"do(before grad student borrows calibrated balance or pH meter, check safety training is not expired)
+do(require advisor sign-off for any loan longer than 48 hours)"
+control-haiku,gm034,"do(log calibration reading at checkout)
+do(log calibration reading again at return)
+do(round weight checks to nearest tenth of a milligram)
+do(compare readings to spot instrument drift)"
+control-haiku,gm035,"do(collect senior portraits from studio feed first)
+do(fall back to family-submitted photos; if studio did not photograph student)
+do(flag blurry or awkwardly cropped shots for photo editor review)"
+control-haiku,gm036,"do(confirm with student the spelling of their name)
+do(verify with front office that student is on graduating list)
+do(lock senior page spread; only after both checks pass)"
+control-haiku,gm037,"do(by 7:30 AM, match day's lunch menu against nurse's official allergy list; not parent portal notes)
+do(prepare labeled alternative trays for every affected student)"
+control-haiku,gm038,"do(if supplier swaps in substitute bread brand at delivery, pause serving it immediately)
+do(have kitchen lead check ingredient label)
+do(serve only after kitchen lead clears it)"
+control-haiku,gm039,"do(on Wednesday and Saturday mornings, weigh incoming grocery rescue crates in pounds)
+do(sort perishables ahead of shelf-stable boxes)
+do(put anything expiring within two days at front of line)"
+control-haiku,gm040,"do(if cold-truck driver is more than 30 minutes late)
+do(text morning volunteers to push setup back)"
+control-haiku,gm041,"do(estimate household boxes as last month's turnout plus 15%)
+do(mark that number tentative until check-in closes at 10 AM)"
+control-haiku,gm042,"do(after distribution, compare leftovers against what was received)
+do(tell buyer which bulk items to trim next week)
+do(keep board treasurer's poundage tally separate from rough dock count)"
+control-haiku,gm043,"do(when foster dog is medically cleared by vet and passes behavior check with trainer)
+do(open the adoption listing)
+do(notify top 3 approved applicants on waitlist)"
+control-haiku,gm044,"do(give first applicant 24 hours to reply and schedule meet-and-greet)
+do(if no answer after one reminder text, move to next person on list)"
+control-haiku,gm045,"do(if adoption falls through during two-week trial home stay, reopen dog's earlier profile)
+do(keep foster notes intact; do not start from scratch)"
+control-haiku,gm046,"do(let members borrow up to 5 tools for 7 days)
+do(when power tool returns, put it on inspection bench first)
+do(have shop volunteer check cord and blade)
+do(return to shelf only after that check)"
+control-haiku,gm047,"do(if tool returned late, waive $1-a-day fee automatically the first time)
+do(send friendly reminder every three days)
+do(send up to three reminders in total)
+do(pause borrowing privileges after the third reminder)"
+control-haiku,gm048,"do(flag tools that feel sketchy)
+do(flag tools with frequent complaints; even if they pass a quick glance)
+do(put neighbor safety ahead of keeping shelves full)"
+control-haiku,gm049,"do(ten days before each quarterly grant deadline, pull program expenses from bookkeeping ledger; not staff spreadsheets)
+do(round grant budget totals to nearest whole dollar)"
+control-haiku,gm050,"do(have program director review the narrative)
+do(have finance lead verify the numbers; in parallel)
+do(hold packet until executive director signs off on both)
+do(submit only after that sign-off)"
+control-haiku,gm051,"do(every February 1, email returning gardeners to renew plots by March 1)
+do(check each gardener's logged 6 volunteer workday hours from last year)
+do(hold renewal for board review if hours are not logged)"
+control-haiku,gm052,"do(after March 1, offer unclaimed plots to waitlist in sign-up order)
+do(give priority to seniors who need raised accessible beds)"
+control-haiku,gm053,"do(when severe storm watch is issued, text certified chainsaw and generator volunteers)
+do(ask who is available for 4-hour shifts)
+do(build tentative roster as replies come in)"
+control-haiku,gm054,"do(never send a solo volunteer to a flooded street)
+do(pair every driver with a spotter)
+do(let shift lead override a pairing if road conditions change suddenly)"
+control-haiku,gm055,"do(every Friday, find new donations from past week)
+do(pull top 10 gifts and first-time donors who gave generous amounts)
+do(assign handwritten thank-you cards from board members)"
+control-haiku,gm056,"do(check whether donor's total giving this year is higher or lower than last year)
+do(choose note tone to match; before drafting the note)"
+control-haiku,gm057,"do(as reference lab results come in, sort urgent abnormal values to top)
+do(route urgent results straight to ordering doctor first)
+do(hold routine normal labs for afternoon patient calls)"
+control-haiku,gm058,"do(if ordering doctor is off shift and urgent result is unreviewed after two hours)
+do(escalate it to on-call physician)"
+control-haiku,gm059,"do(call patient with follow-up instructions, up to three times over two days)
+do(if still no answer, send certified letter)
+do(note that delivery is unconfirmed)"
+control-haiku,gm060,"do(if lab issues corrected report, keep original result visible in chart with amendment)
+do(alert doctor immediately about what changed)"
+control-haiku,gm061,"do(two days after each knee-rehab visit, text patient)
+do(ask how pain level compares to session baseline)
+do(ask whether they have done their stretches)"
+control-haiku,gm062,"do(if patient reports sharp swelling or pain up by more than 3 points)
+do(flag owner before next appointment)
+do(adjust plan; do not let patient push through)"
+control-haiku,gm063,"do(do not pause regular check-in reminders unless owner approves; even if patient skips once)
+do(nudge again the next evening)"
+control-haiku,gm064,"do(five days before monthly refill bundle is due, check insurance coverage)
+do(check shelf stock at the same time)
+do(queue fill only if both clear)"
+control-haiku,gm065,"do(if e-prescription conflicts with hospital discharge list)
+do(treat newer discharge summary as provisional)
+do(hold until tech calls prescriber to confirm)"
+control-haiku,gm066,"do(every month, find patients more than six months past last cleaning)
+do(text patients who prefer texts)
+do(mail postcards to everyone else)
+do(start with patients whose insurance resets in December)"
+control-haiku,gm067,"do(when same-day hygiene slot opens, pull top 5 flexible nearby waitlist patients)
+do(offer slot one by one)
+do(stop when someone takes it)"
+control-haiku,gm068,"do(at each morning visit, aide checks pillbox against printed care sheet)
+do(record blood pressure and weight in pounds rounded to one decimal place)
+do(flag any missed evening doses)"
+control-haiku,gm069,"do(if client's weight jumps by more than 3 pounds in two days vs earlier this week)
+do(call family caregiver right away)
+do(call visiting nurse right away)"
+control-haiku,gm070,"do(eight weeks after whole-blood donor's last successful donation, invite them to book at next neighborhood drive)
+do(skip if deferred for low iron)
+do(for low-iron deferrals, wait until nurse clears them)"
+control-haiku,gm071,"do(if drive is canceled because of snow, roll back every confirmed appointment)
+do(notify donors right away)
+do(offer donors first pick at rescheduled date)"
+control-haiku,gm072,"do(at 8 AM and 4 PM, log vaccine fridge temperature in Celsius from digital probe; not door dial)
+do(alert clinic manager immediately if it drifts outside 2 to 8 degrees)"
+control-haiku,gm073,"do(if out-of-range reading, quarantine vaccines as uncertain)
+do(wait for state health department advice on whether batch is usable)
+do(do not throw them out prematurely)"
+control-haiku,gm074,"do(every Tuesday night, ping group chat to ask who can make Sunday's game)
+do(if at least 4 of 5 players confirm by Thursday noon, lock in session)
+do(otherwise fall back to board game night)"
+control-haiku,gm075,"do(divide gold coins evenly after dungeon; round down to whole gold pieces)
+do(put leftover copper into party fund)"
+control-haiku,gm076,"do(track who holds each magic item)
+do(use GM notebook as tiebreaker if character sheets disagree)
+do(mark unappraised items as rough guesses until wizard identifies them)"
+control-haiku,gm077,"do(if a bad combat ruling is retconned at start of next session)
+do(roll back everyone's hit points and spell slots to end of previous night)"
+control-haiku,gm078,"do(close registration 15 minutes before Round 1)
+do(run all four tables at the same time for 45 minutes)
+do(do not post Round 2 pairings until every table turns in its signed score slip)"
+control-haiku,gm079,"do(rank players by total wins, then point margin)
+do(advance top 8 to knockout bracket)
+do(if tie for 8th, use head-to-head result)"
+control-haiku,gm080,"do(if player reports scoring mistake before next round starts)
+do(let head judge fix the slip and recalculate standings)
+do(keep a record of the original score)"
+control-haiku,gm081,"do(after Thursday night bowling, compute handicap as 90% of (220 minus season average))
+do(round down to whole pin)
+do(show how much each bowler's average moved since last week)"
+control-haiku,gm082,"do(for brand-new subs with fewer than nine games, use provisional average from first night)
+do(mark their scores tentative until league president checks them)"
+control-haiku,gm083,"do(every Monday, invite raiders who signed up by Sunday midnight)
+do(prioritize people who sat on bench last week)
+do(fill missing healer spots before extra damage dealers)"
+control-haiku,gm084,"do(if someone has not confirmed 30 minutes before raid start)
+do(ping them twice, five minutes apart)
+do(if still no confirmation, pull standby player from guild list)"
+control-haiku,gm085,"do(every Wednesday, assign a center referee and two assistant referees to every Saturday match)
+do(make sure no teen ref is on their sibling's team)
+do(make sure no ref is assigned above their certification level)"
+control-haiku,gm086,"do(if field rained out Saturday morning, notify both coaches and all three refs at once)
+do(mark those matches as needing makeup dates; not forfeits)"
+control-haiku,gm087,"do(after three swiss rounds, award booster packs to top 4 finishers and undefeated players)
+do(round store-credit conversions to nearest 50 cents)"
+control-haiku,gm088,"do(pair casual players gently in first round if possible)
+do(let players undo a mistaken drop if they tell owner before next round pairs)"
+control-haiku,gm089,"do(between rounds, tally answer sheets in order)
+do(double the score on each team's chosen joker round)
+do(read out top 3 teams)"
+control-haiku,gm090,"do(if a team's answer is close enough to debate, mark their point provisional)
+do(check reference card)
+do(answer sheet beats Wikipedia if a table argues)"
+control-haiku,gm091,"do(before band camp, check out one uniform and one school instrument per student)
+do(get parent co-signed care agreement)
+do(withhold marching shoes until student's sizing is verified)"
+control-haiku,gm092,"do(if horn comes back dented after Friday game, log it for repair shop first)
+do(issue loaner from backup rack so student can attend Monday rehearsal)"
+control-haiku,gm093,"do(track uniform dry-cleaning batches by garment tag; not student name)
+do(every Thursday, remind section leaders to collect missing plumes)"
+control-haiku,gm094,"do(at end of season, compare returned gear against August checkout sheet)
+do(flag anything worn out or missing)
+do(do this before releasing senior clearance forms)"
+control-haiku,gm095,"do(six weeks before wedding, ask couple for processional song choices)
+do(confirm whether they want outdoor amplification)
+do(if no reply in ten days, follow up once a week)"
+control-haiku,gm096,"do(have arranger transcribe custom pop song)
+do(have cellist check venue shade and power setup)
+do(lock gig sheet only when both are done)"
+control-haiku,gm097,"do(if couple changes aisle song in final week, keep previous setlist version handy)
+do(if new sheet music is not ready, default to classic Pachelbel arrangement)"
+control-haiku,gm098,"do(track weekly rehearsal attendance by voice part)
+do(two weeks before concert, list who missed more than three rehearsals)
+do(section leaders run catch-up sessions with them)"
+control-haiku,gm099,"do(mark singers who might travel on concert weekend as tentative)
+do(check whether tenor section is actually thin)
+do(recruit a ringer only if needed)"
+control-haiku,gm100,"do(hold studio booking as tentative)
+do(require 50% deposit within 48 hours)
+do(if deposit window is missed, release room)
+do(notify next artist who asked for that weekend)"
+control-haiku,gm101,"do(bill studio time rounded up to nearest half-hour)
+do(keep numbered mix versions every time band requests tweaks)"
+control-haiku,gm102,"do(every Sunday evening, text parents the week's lesson times)
+do(if family cancels at least 24 hours ahead, grant makeup credit valid for 60 days)
+do(otherwise charge the regular lesson)"
+control-haiku,gm103,"do(skip the strict 24-hour rule when a child wakes up sick)
+do(compare each student's practice minutes this week against last week)
+do(use that comparison before picking recital pieces)"
+control-haiku,gm104,"do(schedule load-in at 5 PM)
+do(run soundcheck from headliner down to opener, in reverse order)
+do(do not open front doors until sound engineer and door manager both give thumbs-up)"
+control-haiku,gm105,"do(at midnight, settle band payouts using ticket scanner count first)
+do(use cash drawer tally only for walk-ups)
+do(round each band's split to nearest whole dollar)"
+control-haiku,gm106,"do(every Monday morning, tally DJ play logs from past seven days)
+do(rank top 30 albums to submit to college chart)
+do(highlight biggest climbers compared to last week)"
+control-haiku,gm107,"do(exclude any track marked explicit during daytime hours)
+do(if DJ forgot to log a set in booth binder, use streaming log as fallback)"
+control-haiku,gm108,"do(every morning at 6:30 AM, check backyard rain gauge for rain in last 24 hours)
+do(if gauge shows more than half an inch, skip watering)
+do(otherwise water raised beds for 20 minutes)
+do(trust gauge over weather app)"
+control-haiku,gm109,"do(during heat waves, add evening misting for lettuce seedlings)
+do(remind owner before lunch to pull shade cloth over seedlings)"
+control-haiku,gm110,"do(count back six weeks from average last frost date)
+do(start tomato seeds indoors on that date)
+do(keep planting-out date tentative until ten-day forecast looks safe)"
+control-haiku,gm111,"do(log weekly harvest weights in ounces)
+do(compare this summer's tomato yield against last year's)
+do(identify which varieties are worth planting again)"
+control-haiku,gm112,"do(on the first of every month, split electric, gas, and internet bills evenly across four roommates)
+do(round each share up to nearest cent)
+do(text each roommate what they owe Alex)"
+control-haiku,gm113,"do(rotate kitchen deep-cleaning each Sunday among roommates home that weekend)
+do(if someone is out of town, skip them this week)
+do(put them first in line next Sunday)"
+control-haiku,gm114,"do(if roommate hasn't paid utility share after five days, nudge gently every two days)
+do(if someone logged a grocery receipt twice, let them undo it cleanly)
+do(keep everyone's totals correct after the undo)"
+control-haiku,gm115,"do(every Thursday night, check what's left in fridge first)
+do(plan five quick weeknight dinners around what needs to be used up)
+do(text partner the grocery list before Friday's store run)"
+control-haiku,gm116,"do(keep peanut-free snacks on default school lunch list)
+do(add expensive specialty ingredients only if both agree it is for a weekend meal)"
+control-haiku,gm117,"do(collect at least three written bids for kitchen cabinets)
+do(check whether demolition and haul-away are included)
+do(rank bids by total cost)
+do(hold off hiring anyone until references call back)"
+control-haiku,gm118,"do(wait for plumber's rough-in inspection)
+do(wait for electrician's permit sign-off)
+do(only then let drywall crew close the walls)"
+control-haiku,gm119,"do(twice a year in April and October, schedule gutter cleaning, furnace filter swaps, and smoke detector battery checks)
+do(split the visits between me and my brother)
+do(keep Dad off ladders)"
+control-haiku,gm120,"do(if handyman doesn't confirm within three days, retry once)
+do(if still no confirmation, fall back to neighborhood backup guy)
+do(text Dad the evening before so he expects someone at the door)"
+control-haiku,gm121,"do(one week before flying, confirm cat sitter's keys and feeding schedule)
+do(have spouse pause the mail)
+do(have spouse check everyone's passports)
+do(two nights before, remind everyone to charge travel gear)"
+control-haiku,gm122,"do(if flight time shifts, update airport shuttle pickup first)
+do(hold sitter's return date as tentative)
+do(confirm it once airline sends a confirmed itinerary)"
+control-haiku,gm123,"do(remind owner to book oil change every 5,000 miles or six months, whichever comes first)
+do(use car's odometer reading; not trip-tracking app estimate)"
+control-haiku,gm124,"do(compare fuel efficiency in mpg against winter and summer averages)
+do(flag any drop of more than 10%)
+do(remind owner to check tire pressure or air filters before a road trip)"

@@ -1,0 +1,10 @@
+cat,category,example,predict,carriers,predicted_loss,why
+O,Subject,bells,K,,,Usually stated directly
+F,Selection or presentation constraint,below target pitch,K,,,Usually stated directly
+T,Time or sequence,Sunday dawn,K,,,Usually stated directly
+X,Exception or preservation,exclude practice strikes,L,,exception dropped,Scope depends on another clause
+G,Scope or grouping,per flat bell,K,,,Usually stated directly
+R,Relationship or comparison,pair noon and dawn,L,,wrong reference,Scope depends on another clause
+M,Quantity or unit,shortfall in cents,K,,,Usually stated directly
+A,Requested action,play pairs,K,,,Usually stated directly
+C,Condition or trigger,doubtful mark triggers exclusion,L,,trigger lost,Scope depends on another clause

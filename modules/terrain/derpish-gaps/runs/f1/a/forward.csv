@@ -1,0 +1,321 @@
+model,node,reply
+claude-haiku-a,cb001,"missing: the weekday of each sale (no word gives a day of the week)
+missing: the moment each loaf sold out (no word gives a sell-out time)
+first n of(in order of(loaves; sell-out moment); 3)"
+claude-haiku-a,cb002,each(loaves; keep(days; at least(bakes of this loaf that day; 20)))
+claude-haiku-a,cb003,"as it was at(list; price rise date)
+missing: showing what changed between the two lists (no word gives a difference)"
+claude-haiku-a,cb004,"when(repair is picked up; message(rider; receipt; ""text""))"
+claude-haiku-a,cb005,"either(is(order; ""gift""); message(payer; order; ""send""); message(recipient; order; ""send""))"
+claude-haiku-a,cb006,each(stalls; minus(total of(take at stall); total of(card fees at stall)))
+claude-haiku-a,cb007,"missing: rounding to the nearest nickel (rounded to takes decimal places, not steps of 5 cents)
+missing: rounding only once at closing (no word for closing)"
+claude-haiku-a,cb008,"do both and wait(do(""print envelopes""); do(""dry invitations""))"
+claude-haiku-a,cb009,"held when(is(sample signed off by Jo; ""no""); do(""the whole order""); ""waiting for Jo's sign-off on a sample"")"
+claude-haiku-a,cb010,"either(is(Jo's answer; ""no""); do(""restore yesterday's design""); ""nothing"")"
+claude-haiku-a,cb011,keep(leases; is within(lease end date; today; 42))
+claude-haiku-a,cb012,"keep(units; is empty(this unit))
+missing: booking cleaners (no word for booking)"
+claude-haiku-a,cb013,keep(orders; is before(order due date; funeral date))
+claude-haiku-a,cb014,either(not(is(chapel time; our ticket time)); chapel time; our ticket time)
+claude-haiku-a,cb015,"times(daily oat milk use; count(days from(today; Friday)))
+missing: placing the order (no word for ordering)"
+claude-haiku-a,cb016,either(is empty(forecast); last Friday's sales; forecast)
+claude-haiku-a,cb017,keep(alterations; more than(count(redos of this alteration); 1))
+claude-haiku-a,cb018,"look up(original fitting record; ""who did the fitting"")"
+claude-haiku-a,cb019,"group(kids; experiment chosen)
+missing: pairing kids from different groups (no word for pairing)"
+claude-haiku-a,cb020,"missing: pairing kids so that siblings are kept apart (no word for pairing)
+missing: allowing one kid to work alone when no other pairing exists"
+claude-haiku-a,cb021,"remind(families; books due; day before(day before(day before(book due date))))
+missing: counting school days only (day before counts calendar days)"
+claude-haiku-a,cb022,"keep(families; not(is(renewal status; ""renewed"")))"
+claude-haiku-a,cb023,"in order of(teams; wins)
+missing: breaking ties on speaker points (in order of takes one key only)"
+claude-haiku-a,cb024,each(sides; keep(speaker scores on side; not(is(this score; smallest of(speaker scores on side)))))
+claude-haiku-a,cb025,"each(classes; divided by(roll length in cm; 30))
+missing: rounding down to whole strips (rounded to goes to the nearest whole number, not down)"
+claude-haiku-a,cb026,"minus(roll length; 100)
+missing: keeping the display back (no word for display)"
+claude-haiku-a,cb027,"keep(students; both(is(form 1; ""missing""); is(form 2; ""missing"")))
+as it was at(student forms; ""noon"")"
+claude-haiku-a,cb028,"keep(issues; is(status; ""cleared""))
+missing: comparing with the last time I checked (no word for changes since a time)"
+claude-haiku-a,cb029,"when(more than(distance a stop moved; ""one block""); tell(drivers; ""the stop moved""))"
+claude-haiku-a,cb030,"wait for(dispatch confirmation of new address; ...)
+missing: a wait with no set limit (wait for needs a number of days at most)"
+claude-haiku-a,cb031,each(fractions I missed; ask(me; this fraction))
+claude-haiku-a,cb032,until(at least(right in a row; 4); ask(me; next fraction))
+claude-haiku-a,cb033,in order of(boxes; expiry date)
+claude-haiku-a,cb034,keep(items; is(date; today))
+claude-haiku-a,cb035,"keep(numbers in draft; is(source; ""interview""))"
+claude-haiku-a,cb036,unsure as(guess; estimates in draft)
+claude-haiku-a,cb037,"keep(volunteers; is(trained; ""yes""))
+missing: filling shifts with them (no word for assigning)"
+claude-haiku-a,cb038,"until(is(answer; ""yes""); ask(next backup; request))"
+claude-haiku-a,cb039,keep(backups; not(is one of(this backup; people already asked)))
+claude-haiku-a,cb040,count(keep(visitors; days after within(return date; first visit date; 30)))
+claude-haiku-a,cb041,"either(is(pass; ""shared""); unsure as(cannot judge; pass); pass)"
+claude-haiku-a,cb042,"each(without repeats(donating households); message(household; ""thank you""; ""text""))"
+claude-haiku-a,cb043,"ask(family; ""may your name go on the wall?"")"
+claude-haiku-a,cb044,each(foster homes; keep(dogs; less than(dog weight; home weight limit)))
+claude-haiku-a,cb045,"times(weight in kilos; 2.20462)
+missing: recording which unit goes on each card (no word for units)"
+claude-haiku-a,cb046,"keep(crew notes sections; is(condition; ""washed out""))
+missing: mapping the sections (no word for drawing a map)"
+claude-haiku-a,cb047,"your way(""the crew""; ""draw the old route beside the detour"")"
+claude-haiku-a,cb048,"each(in order of(waiting patients; date joined waiting); ask(patient; ""cancellation slot""))"
+claude-haiku-a,cb049,"then(wait for(previous person's reply; 15 minutes); ask(next person; ...))
+missing: a wait in minutes (wait for counts days only)"
+claude-haiku-a,cb050,"with(breakfast record; ""time eaten""; time seen)
+missing: tracking this over days (no word for a running log)"
+claude-haiku-a,cb051,"either(is empty(witnesses); ""blank""; witnesses)"
+claude-haiku-a,cb052,each(days from(first day; last day); total of(miles walked that day))
+claude-haiku-a,cb053,keep(days; not(is(phone total; watch total)))
+claude-haiku-a,cb054,group(overnight records; date fell asleep)
+claude-haiku-a,cb055,unsure as(guess; when that was)
+claude-haiku-a,cb056,"each(patients; message(patient; tomorrow's prep notes; ""their preferred language""))
+missing: translating the notes into each language (no word for translating)"
+claude-haiku-a,cb057,"either(is empty(preferred language); ask(patient; ""preferred language""); message(patient; prep notes; preferred language))"
+claude-haiku-a,cb058,"keep(as it was at(rota; alarm time); both(is(covering; ""desk 1""); is(covering; ""desk 2"")))"
+claude-haiku-a,cb059,"as it was at(rota; ""before corrections"")"
+claude-haiku-a,cb060,minus(smallest of(fastest miles before break); smallest of(fastest miles after break))
+claude-haiku-a,cb061,"keep(runs; not(is(downhill; ""yes"")))"
+claude-haiku-a,cb062,"when(is(shield; ""dropped""); both(message(healer 1; ""shield dropped""; ""ping""); message(healer 2; ""shield dropped""; ""ping"")))"
+claude-haiku-a,cb063,"either(is(healer; ""stunned""); message(reserve; ""shield dropped""; ""ping""); message(healer; ""shield dropped""; ""ping""))"
+claude-haiku-a,cb064,missing: saving the board before each hint (no word for saving state)
+claude-haiku-a,cb065,missing: undoing a hint without refund (no word for undo or refund)
+claude-haiku-a,cb066,keep(players; at least(winning streak today; 3))
+claude-haiku-a,cb067,"either(is(round; ""bye""); streak; plus(streak; 1))"
+claude-haiku-a,cb068,"last n of(recording from the other player's view; 10)
+missing: replaying the footage (no word for replay)"
+claude-haiku-a,cb069,"when(is(doors; ""closing""); do(""slow it down""))
+missing: stopping the slowdown once the doors stop closing"
+claude-haiku-a,cb070,"share out(loot; keep(players; is(present at kill; ""yes"")))"
+claude-haiku-a,cb071,"do(""put leftover coins in the guild bank"")"
+claude-haiku-a,cb072,each(completed splits; minus(split; largest of(completed runs)))
+claude-haiku-a,cb073,either(is(new time; old time); old record; new record)
+claude-haiku-a,cb074,"keep(players; is(knows the rules; ""yes""))
+missing: seating newcomers beside them (no word for seating)"
+claude-haiku-a,cb075,"every(2 rounds; hand to(next host; ""host""))"
+claude-haiku-a,cb076,"do both and wait(do(""play the alto part""); do(""sing the melody""))"
+claude-haiku-a,cb077,"until(is(stop tapped; ""yes""); do(""loop the tricky bit""))"
+claude-haiku-a,cb078,first n of(keep(dance tracks; less than(track length; 4 minutes)); 5)
+claude-haiku-a,cb079,keep(tracks; not(is(artist; artist of previous track)))
+claude-haiku-a,cb080,"then(do(""save a copy""); do(""clean up the vocals""))"
+claude-haiku-a,cb081,"keep(track segments; is(segment; ""breath before the chorus""))
+missing: bringing back a removed section (no word for restore)"
+claude-haiku-a,cb082,"do(""start the click"")
+missing: starting two bars before entry (no word for bars or a time offset)"
+claude-haiku-a,cb083,"when(is(bass; ""joined""); do(""fade it out""))"
+claude-haiku-a,cb084,"then(do(""pay the opener""); share out(ticket money; people))"
+claude-haiku-a,cb085,"either(is(scanner; ""offline""); door tally; scanner count)"
+claude-haiku-a,cb086,"remind(me; ""practice""; keep(days; is(weekday; ""yes"")))
+missing: weekdays only (no weekday word)
+missing: after dinner (no word for a time of day)"
+claude-haiku-a,cb087,"either(at least(minutes played today; 20); ""skip""; do(""play it""))"
+claude-haiku-a,cb088,unsure as(guess; group(recordings; show))
+claude-haiku-a,cb089,tell(me; source of this recording)
+claude-haiku-a,cb090,"look up(bins turn rota; ""whose turn"")"
+claude-haiku-a,cb091,"either(is(person; ""away""); do(""swap their turn with mine""); ""keep turns"")"
+claude-haiku-a,cb092,"every(3 days; do(""water the raised beds at sunrise""))"
+claude-haiku-a,cb093,"either(at least(rain overnight; ""0.5 inches""); ""skip this cycle""; do(""water""))"
+claude-haiku-a,cb094,"do(""keep the original schedule"")"
+claude-haiku-a,cb095,keep(photos; is before(photo date; school start date))
+claude-haiku-a,cb096,"keep(photos; not(is(asked not to share; ""yes"")))"
+claude-haiku-a,cb097,each(ingredients; times(amount; divided by(10; 6)))
+claude-haiku-a,cb098,"missing: rounding eggs up (rounded to goes to the nearest whole number, not up)
+rounded to(eggs; 0)
+flour"
+claude-haiku-a,cb099,minus(heating bill after rent rise; heating bill before rent rise)
+claude-haiku-a,cb100,"keep(bills; not(is one of(month of(bill); winter months)))
+missing: limiting to the same months of last year (no word for filtering by year)"
+claude-haiku-a,cb101,"when(is(time; ""dusk""); message(me; ""cat not in yet""; ""text""))"
+claude-haiku-a,cb102,"then(wait for(my answer; 0.007); message(neighbour; ""check in""; ""text""))
+missing: a ten-minute wait (wait for counts days only)"
+claude-haiku-a,cb103,"divided by(smallest of(board lengths); shelf length)
+missing: which shelves to cut (no word for choosing a list of cuts)"
+claude-haiku-a,cb104,minus(board length; times(number of cuts; 3))
+claude-haiku-a,cg001,"first n of(in order of(pickup slots; count each of last Saturday's receipts); 3)
+missing: busiest first (in order of gives earliest first)"
+claude-haiku-a,cg002,"in order of(pickup slots; count of orders)
+missing: breaking a tie in favour of the earlier slot (no word for tie-break)"
+claude-haiku-a,cg003,"do both and wait(hand to(Jo; count the boxed orders); do(""check the till""))"
+claude-haiku-a,cg004,"each(quotations; with(quotation; ""archive""; archive of quotation))
+unsure as(guess; doubtful dates)
+missing: making a sheet (no word for creating a document)"
+claude-haiku-a,cg005,"then(hand to(pupils; compare the quotes); hand to(pupils; read my notes))
+missing: forming their own views (no word for opinion)"
+claude-haiku-a,cg006,"then(Thursday's delivery; hand to(Mo; count the freezer section))
+missing: scheduling the count (no word for scheduling)"
+claude-haiku-a,cg007,"either(is(Mo; ""away""); hand to(shift lead; the shift); hand to(Mo; the shift))
+then(hand to(shift lead; initial the sheet); missing filing)
+missing: filing the sheet (no word for filing)"
+claude-haiku-a,cg008,"in order of(exercises; order shown by therapist)
+missing: putting them on a card (no word for making a card)"
+claude-haiku-a,cg009,"ask(therapist; ""what does 'gentle' mean?"")
+missing: leaving room on the card (no word for layout)"
+claude-haiku-a,cg010,"first n of(in order of(keep(games; both(at least(seats; 6); not(is(team game; ""yes"")))); playing time); 2)"
+claude-haiku-a,cg011,"either(at least(players; 7); keep(games; is(team game; ""yes"")); games)
+ask(newcomer; ""pick one"")"
+claude-haiku-a,cg012,missing: saving the six-player list to reuse later (no word for saving)
+claude-haiku-a,cg013,"do both and wait(do(""mark where the altos breathe""); hold(""tenors' last note""))
+missing: marking the score (no word for marking)"
+claude-haiku-a,cg014,"missing: labelling marks as ""my suggestion"" (unsure as takes only its listed kinds)"
+claude-haiku-a,cg015,"then(do(""wall repairs""); do(""painting""))
+missing: giving two evenings to the two jobs (no word for scheduling)"
+claude-haiku-a,cg016,"either(is(landlord accepts patches; ""yes""); with(photos; ""landlord approval""; ""yes""); do(""painting""))"
+claude-haiku-a,cg017,"your way(regulars; ""draft a note offering first pick of the damaged jackets"")
+missing: listing online (no word for publishing a listing)"
+claude-haiku-a,cg018,"by(message(them; ""deadline: noon Friday""; ""text""); noon Friday)
+either(is(jacket; ""torn""); ""torn price not given""; shelf price)"
+claude-haiku-a,cg019,keep(readings; is(reading; rounded to(raw reading; 0)))
+claude-haiku-a,cg020,"keep(readings; not(is(reading; raw reading)))
+missing: keeping the original table recoverable (no word for saving a copy)"
+claude-haiku-a,cg021,"each(new walkers; with(walker; ""mentor""; mentor))
+missing: pairing for their first two shifts only (no word for limiting pairs to shifts)"
+claude-haiku-a,cg022,"either(is(mentor; ""cancelled""); by(hand to(coordinator; ""clear a replacement""); walk start); mentor)"
+claude-haiku-a,cg023,"remind(patients; ""bring your referral""; day before(day before(visit date)))"
+claude-haiku-a,cg024,"up to n tries(message(patient; reminder; ""text""); patient; 2)
+hand to(my call list; patient)"
+claude-haiku-a,cg025,keep(patients; not(is one of(patient; Ana's list)))
+claude-haiku-a,cg026,"when(player steps on bridge; do(""creak""))
+do both and wait(do(""shake the bridge""); do(""play the sound""))"
+claude-haiku-a,cg027,"when(is(trip; ""return""); either(is(cart; ""brought""); do(""make noise""); ""stay quiet""))"
+claude-haiku-a,cg028,"then(hand to(Eli; clap the rhythm); hand to(Eli; play it))
+each(bars; ""repeat twice"")
+missing: making the practice card (no word for making a card)"
+claude-haiku-a,cg029,"with(practice card; ""tempo""; ""60 beats per minute"")"
+claude-haiku-a,cg030,"share out(read cents(water bill); nights stayed per guest)
+missing: rounding each share to the nearest cent (share out rounds down)"
+claude-haiku-a,cg031,minus(my share from bill emailed yesterday; my share from May bill)
+claude-haiku-a,cg032,"either(is(substitution; ""approved by couple""); substitution; roses)
+your way(""the couple""; ""draft a wedding quote"")"
+claude-haiku-a,cg033,"unsure as(guess; peony cost)
+missing: holding the price for ten days (no word for holding a price)"
+claude-haiku-a,cg034,"first n of(count by(mysteries in this term's checkout log; book); 5)
+missing: most borrowed first (in order of gives earliest first)"
+claude-haiku-a,cg035,count where(renewals; is(borrower; different from last borrower))
+claude-haiku-a,cg036,"hand to(Tuesday crew; north beds)
+then(do(""lay the mulch""); do(""water the north beds""))"
+claude-haiku-a,cg037,"when(is(overnight rain; ""yes""); then(do(""check the soil at noon""); do(""decide whether to water"")))"
+claude-haiku-a,cg038,"with(log entry; ""whistle start time""; whistle start)
+with(log entry; ""glasses worn""; is(glasses; ""worn""))
+missing: logging the two readings at the same time (no word for a log)"
+claude-haiku-a,cg039,unsure as(guess; times I half remember)
+claude-haiku-a,cg040,"in order of(hints; amount revealed)
+held when(is(solver asked; ""no""); last of(hints); ""hidden until asked"")"
+claude-haiku-a,cg041,"first of(as it was at(hints; yesterday))
+tell(me; ""the word swapped out"")
+missing: restoring yesterday's hint (no word for restore)"
+claude-haiku-a,cg042,"your way(""me""; ""map the count-in before the bass entrance"")
+missing: showing where the fill overlaps the first chord (no word for overlap)"
+claude-haiku-a,cg043,"unsure as(guess; tempo from rehearsal tape)
+missing: taking a tempo from a tape (no word for measuring)"
+claude-haiku-a,cg044,"every(week; hand to(next person; chore wheel))
+hand to(me; bins)
+missing: rotating only on Sundays (no weekday word)"
+claude-haiku-a,cg045,"either(both(is(kid 1; ""agree""); is(kid 2; ""agree"")); do(""swap the turn""); ""keep the turn"")
+missing: switching it back the following week (no word for a later swap)"
+claude-haiku-a,cg046,"with(swapped job; ""person""; name)
+remind(granddad; swapped jobs; ""day of job"")"
+claude-haiku-a,cg047,"in order of(repairs; promised pickup time)
+keep(repairs; is within(promised pickup time; now; 120 minutes))"
+claude-haiku-a,cg048,"when(is(part; ""arrived""); message(mechanic on this bike; ""part arrived""; ""alert""))"
+claude-haiku-a,cg049,"do both and wait(do(""costume fittings""); do(""chorus rehearsal""))
+each(soloists; hand to(soloist; ""ten minute fitting""))
+missing: fittings of ten minutes (no word for a set length of time)"
+claude-haiku-a,cg050,"either(is(bus; ""on time""); hand to(Bea; opener); hand to(Max; opener))"
+claude-haiku-a,cg051,"your way(first-time donors; ""write a thank-you that mentions the ramp"")"
+claude-haiku-a,cg052,"held when(is(finance confirmed gifts; ""no""); message(donors; ""thank you""; ""sent under the director's name""); ""waiting for finance"")"
+claude-haiku-a,cg053,"with(nap entry; ""minutes""; duration)
+unsure as(guess; duration)
+missing: making a diary (no word for a record template)"
+claude-haiku-a,cg054,"with(entry; ""what woke me""; either(is(slept through; ""yes""); ""blank""; what woke me))"
+claude-haiku-a,cg055,"in order of(players; rating)
+missing: pairing for round one (no word for pairing)
+missing: keeping siblings apart unless no other pairing exists"
+claude-haiku-a,cg056,"then(do(""save the draw""); do(""add late entries""))"
+claude-haiku-a,cg057,"do(""cut the theme to 12 seconds"")
+do(""host starts speaking over the final chord"")"
+claude-haiku-a,cg058,"either(is(episode; ""has spoken intro""); ""short theme""; long mix)"
+claude-haiku-a,cg059,each(card quantities; times(quantity; divided by(6; card bowls)))
+claude-haiku-a,cg060,"rounded to(onions; 0)
+unsure as(missing; ""a knob of butter"")
+ask(Gran; ""how much is a knob of butter?"")"
+claude-haiku-a,cg061,"when(delivery scan finished; hand to(Mei; keep(cartons; is(dented; ""yes""))))"
+claude-haiku-a,cg062,"held when(is(signed by her; ""no""); cartons; ""off the sales floor until she signs"")
+keep(cartons; is(released; today))"
+claude-haiku-a,cg063,"your way(""me""; ""show the fraction step before converting to a decimal"")
+rounded to(final answer; 2)"
+claude-haiku-a,cg064,"then(up to n tries(another problem; you; 2); your way(""me""; ""show the working""))"
+claude-haiku-a,cg065,"first n of(in order of(bags; weight on slip); 3)
+missing: the fullest first (in order of gives earliest first)
+your way(""the map""; ""mark those bags"")"
+claude-haiku-a,cg066,"each(weights; rounded to(weight; 0))
+missing: keeping the raw list for next year (no word for saving a copy)"
+claude-haiku-a,cg067,"your way(""brother""; ""draft a note asking him to cover lunch while I take Mum to her appointment"")"
+claude-haiku-a,cg068,"either(is(brother; ""busy""); your way(""Jo""; ""draft a request without Mum's appointment details""); ""no request"")"
+claude-haiku-a,cg069,"missing: writing a spell (no word for a spell or magic)
+missing: fading at sunrise unless dismissed sooner"
+claude-haiku-a,cg070,"with(rule; ""nearby""; ""six squares"")"
+claude-haiku-a,cg071,"keep(keys; is(buzz after tuning; ""yes""))
+unsure as(cannot judge; keys heard only once)"
+claude-haiku-a,cg072,"hand to(Sam; test those keys again)
+missing: listening from the back row (no word for location)"
+claude-haiku-a,cg073,"keep(paint labels; is(location; ""in the shed""))
+missing: hallway first (in order of needs a single key; no room-order word)"
+claude-haiku-a,cg074,"unsure as(missing; ""warm white"")
+missing: bringing a colour chip (no word for a reminder item)"
+claude-haiku-a,cg075,"then(hand to(first barista; weigh the beans); do(""fill the hopper""))
+missing: making the checklist (no word for a checklist)"
+claude-haiku-a,cg076,"either(is(scale; ""flickers""); do(""second weighing""); ""single weighing"")
+missing: using grams throughout (no word for units)"
+claude-haiku-a,cg077,"keep(quotes; is(speaker; ""captain""))
+missing: cutting the report to 200 words (no word for shortening)"
+claude-haiku-a,cg078,"then(hand to(reporter; review the cuts); ask(coach; ""clear her quote""))"
+claude-haiku-a,cg079,"your way(""learner""; ""build a ten-minute reading warm-up where the learner chooses the passage"")"
+claude-haiku-a,cg080,"up to n tries(learner; read word; 1)
+missing: reading the word aloud after the retry (no word for reading aloud)"
+claude-haiku-a,cg081,"your way(""Lee""; ""draft a message asking whether he wants company during tomorrow's infusion"")"
+claude-haiku-a,cg082,"message(Lee; ""I'll stay twenty minutes unless you ask me to leave sooner""; ""text"")"
+claude-haiku-a,cg083,"in order of(players; best run)
+missing: ranking by the best two runs (no word for best two)
+unsure as(guess; scores from word of mouth)"
+claude-haiku-a,cg084,"by(hand to(players; ""dispute a score""); Friday)
+hand to(referee; approve corrections)"
+claude-haiku-a,cg085,"then(flute solo; my entrance)
+keep(bars; is(melodies overlap; ""yes""))
+missing: marking the score (no word for marking)"
+claude-haiku-a,cg086,"with(score; ""fingering""; conductor's new fingering)
+then(rehearsal; do(""erase the pencilled fingering""))"
+claude-haiku-a,cg087,"your way(""me""; ""write out the biscuit recipe with oven temperatures in Celsius and cooling before icing"")"
+claude-haiku-a,cg088,"ask(granddaughter; ""what colour do you see on the first batch?"")
+missing: keeping ""until golden"" in your words (no word for keeping text as written)"
+claude-haiku-a,cg089,"your way(""client""; ""draft an invoice billing the first sketch at a flat rate and revisions by the hour"")
+each(revisions; times(hours; hourly rate))"
+claude-haiku-a,cg090,"with(invoice; ""date""; client acceptance date)
+with(invoice; ""payment due""; days after(client acceptance date; 30))"
+claude-haiku-a,cg091,"group(pupils; coach)
+each(groups; hand to(an adult; count this group))
+missing: finishing before departure (no word for a deadline here)"
+claude-haiku-a,cg092,"until(is(count; ""matches""); hand to(same adult; count the group))
+missing: holding the count before calling the office (no word for calling)"
+claude-haiku-a,cg093,minus(total of(door sheets this winter); total of(door sheets last winter))
+claude-haiku-a,cg094,"held when(is(refunds cleared; ""no""); rounded to(increase; 0); ""provisional"")"
+claude-haiku-a,cg095,"ask(venue; ""how wide is the accessible entrance in centimetres?"")
+missing: writing the call script (no word for writing a script)"
+claude-haiku-a,cg096,"either(is(front desk answer; ""guess""); ask(building manager; ""please measure the entrance""); front desk answer)"
+claude-haiku-a,cg097,then(hand to(volunteer; explain one round); hand to(newcomers; play))
+claude-haiku-a,cg098,"held when(is(time; ""before eight""); seat; ""held for late arrivals"")
+when(is(time; ""eight""); ask(waiting list; ""seat available""))"
+claude-haiku-a,cg099,"first n of(in order of(keep(edits; is(clean; ""yes"")); length); 3)"
+claude-haiku-a,cg100,"either(is(length of edit A; length of edit B); hand to(presenter; choose); the shorter edit)
+missing: logging the reason for tomorrow's producer (no word for logging)"
+claude-haiku-a,cg101,"every(week; hand to(next person; go first))
+missing: starting after the cheap rate begins (no word for a rate time)"
+claude-haiku-a,cg102,by(up to n tries(wash; this person; 2); next slot start)
+claude-haiku-a,cg103,"first n of(count by(Sunday tally cards; jam); 5)
+missing: best-selling first (in order of gives earliest first)"
+claude-haiku-a,cg104,"keep(flavours; less than(rank this week; rank last week))
+unsure as(cannot judge; rank from smudged tally)"

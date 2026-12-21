@@ -1,0 +1,111 @@
+model,node,reply
+claude-haiku-c,n01,"missing: the name of the new claims file
+1. rows of file(inputs, ""new claims file"")
+2. without repeats(#1)
+missing: a per-claim test of readmission within 30 days of discharge
+3. group(#2, hospital)
+4. count each(#3)"
+claude-haiku-c,n02,"missing: today's date and the date the file landed
+1. day of month(month of(today's date), 5)
+2. not(is before(file landed date, #1))
+3. either(#2, ""last month file"", ""this month file"")
+4. unsure as(stale, dashboard)"
+claude-haiku-c,n03,"missing: publishing and rolling back are not words in the list
+1. ask(""Priya"", ""check the totals against finance"")
+2. minus(totals, finance)
+3. divided by(#2, finance)
+4. more than(#3, 0.01)
+5. either(#4, ""roll back to last published version"", ""keep current version"")"
+claude-haiku-c,n04,"missing: no word for writing a log entry
+1. new row(""approved by"", approver)
+2. new row(""approved at"", publish time)
+3. together(#1, #2)"
+claude-haiku-c,n05,"missing: per-hospital rates and discharge counts are not named as inputs
+missing: a per-hospital filter for at least 50 discharges is not expressible
+1. divide each(readmissions, discharges)
+2. in order of(#1, rate)
+3. first n of(#2, 10)"
+claude-haiku-c,n06,"missing: the three sites and the families served per site are not named
+1. every(""Saturday"", share out(donated boxes, families last week))"
+claude-haiku-c,n07,"missing: which sites are closed for the holiday is not named
+missing: finding the nearest open site is not expressible (no distance word)
+1. either(site closed, ""nearest open site"", ""its own site"")"
+claude-haiku-c,n08,"missing: no word for sending a text
+missing: a per-lead loop is not expressible (no item reference)
+1. by(tell(""site lead"", their number), ""Friday noon"")"
+claude-haiku-c,n09,"missing: ""call"" is not a word in the list
+1. came in time(wait for(""lead confirmation"", 1), 1)
+2. either(#1, ""no action"", ""call the lead"")"
+claude-haiku-c,n10,"missing: taking the last three scores per student and dropping the lowest is not expressible (no per-student subset or remove-one word)
+1. group(quiz scores, student)
+2. average of(#1)"
+claude-haiku-c,n11,"1. keep(quiz scores, not(is empty))
+2. average of(#1)"
+claude-haiku-c,n12,"missing: a per-student test of above 70 is not expressible
+1. share where(student averages, is above 70)
+2. more than(#1, 0.5)
+3. either(not(#2), tell(""me"", ""most students are not above 70""), ""no action"")"
+claude-haiku-c,n13,"missing: percent display and applying it to each average are not expressible
+1. rounded to(averages, 1)
+2. times(#1, 100)"
+claude-haiku-c,n14,"1. keys of(group(last year purchases, customer))
+2. keys of(group(this year purchases, customer))
+missing: the customers in step 1 but not in step 2 (no set-difference word)"
+claude-haiku-c,n15,"1. count(customers)
+2. is(#1, 200)
+missing: how close counts as about 200 is not given
+3. either(#2, ""you are right"", tell(""me"", #1))"
+claude-haiku-c,n16,"missing: ""email"" and ""10% off code"" are not words
+missing: per-customer spend and unsubscribe filters are not expressible
+1. tell(""customers who spent over 500 and have not unsubscribed"", ""10% off code"")"
+claude-haiku-c,n17,"1. try each([subject A, subject B], half of the list, opens)
+2. wait for(""a week of results"", 7)
+3. then(#2, larger of(opens of subject A, opens of subject B))"
+claude-haiku-c,n18,"1. then(hand to(""Codex"", ""build the fix""), hand to(""Gemini"", ""review the fix""))
+2. either(both(tests pass, review passes), hand to(""Claude"", ""merge the fix""), ""not merged"")
+missing: the review must be blind (no word for a blind review)"
+claude-haiku-c,n19,"1. up to n tries(hand to(""Codex"", ""fix the problem""), review, 2)
+2. either(is empty(#1), ask(""Will"", ""the problem is still open after two tries""), ""fixed"")"
+claude-haiku-c,n20,"1. together(hand to(""box 1"", ""run the tests""), hand to(""box 2"", ""run the tests""))
+2. then(#1, wait for(""both test runs"", ?))
+missing: the time limit for the wait is not given"
+claude-haiku-c,n21,"1. when(""anything breaks after the merge"", ""revert the merge and reopen the task"")
+missing: revert and reopen are not words in the list"
+claude-haiku-c,n22,"1. unsure as(open question, ""whether the blind review catches style problems"")"
+claude-haiku-c,n23,"1. group(enrollment months, member)
+2. count each(#1)
+missing: a per-member test of at least 11 of 12 months is not expressible"
+claude-haiku-c,n24,"1. days between(end of span, start of next span)
+2. not(more than(#1, 45))
+3. either(#2, ""still enrolled"", ""gap"")"
+claude-haiku-c,n25,"1. not(is(state file, our enrollment))
+2. either(#1, state file, our enrollment)
+3. together(state file, our enrollment)
+missing: explaining the difference is not a word"
+claude-haiku-c,n26,"1. every(""quarter"", count(claims))
+2. minus(count(claims), count from last run)
+missing: showing the result is not a word"
+claude-haiku-c,n27,"1. when(""the party reaches the river bank"", ""roll for danger"")
+2. either(match, ""a weasel ambush happens"", ""no ambush"")
+missing: roll and match are not defined in the word list"
+claude-haiku-c,n28,"1. next after(players, current turn)
+missing: skipping knocked-out players needs a per-player test
+missing: keeping track of turns is not a word"
+claude-haiku-c,n29,"1. your way(""undo the last roll"", last roll)
+2. because(#1, ""I misread the dice"")"
+claude-haiku-c,n30,"1. then(your way(""bring the drums in after the first 8 bars"", drums), your way(""fade the bass in over 4 bars"", bass))
+missing: counting bars is not expressible"
+claude-haiku-c,n31,"1. until(""the song ends"", ""loop the chorus"")
+2. every nth(chorus plays, 4)
+missing: dropping the snare is not a word"
+claude-haiku-c,n32,"1. as it was at(settings, ""before the tempo change"")
+missing: going back is not a word in the list"
+claude-haiku-c,n33,"missing: summarizing the notes is not a word in the list
+missing: extracting action items from the notes is not expressible
+1. group(action items, owner)"
+claude-haiku-c,n34,"1. days after(due date, -2)
+2. remind(owner, task, #1)
+missing: repeating the reminder for each owner is not expressible (no per-owner loop)"
+claude-haiku-c,n35,"1. is before(due date, today's date)
+2. either(#1, ""move to top and mark red"", ""no change"")
+missing: moving to top and marking red are not words in the list"

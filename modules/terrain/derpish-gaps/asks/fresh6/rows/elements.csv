@@ -1,0 +1,401 @@
+node,e,cat,element,predict
+D6011,1,O,bells,K
+D6011,2,F,below target pitch,K
+D6011,3,T,Sunday dawn,K
+D6011,4,X,exclude practice strikes,L
+D6012,1,G,per flat bell,K
+D6012,2,T,first eligible strike,K
+D6012,3,M,shortfall in cents,K
+D6013,1,O,pitch returned to target,K
+D6013,2,T,by noon,K
+D6013,3,X,no intervening cut,L
+D6014,1,R,pair noon and dawn,L
+D6014,2,O,recordings,K
+D6014,3,G,match by bell,K
+D6014,4,X,retain unmatched recordings,L
+D6015,1,A,play pairs,K
+D6015,2,F,quieter first,K
+D6015,3,X,preserve playback speed,L
+D6016,1,C,doubtful mark triggers exclusion,L
+D6016,2,O,both takes,K
+D6016,3,A,omit from recital mix,K
+D6021,1,O,cuffs,K
+D6021,2,F,broken picots,K
+D6021,3,F,outer edge only,K
+D6021,4,X,omit replicas,L
+D6022,1,M,break count,K
+D6022,2,M,per 10 cm of surviving edge,K
+D6022,3,G,per cuff,K
+D6023,1,F,highest break density,K
+D6023,2,R,same cuff at intake,L
+D6023,3,A,side by side,K
+D6024,1,F,breaks since intake,K
+D6024,2,A,trace in blue,K
+D6024,3,O,working copy,K
+D6024,4,X,preserve intake image,L
+D6025,1,C,touching breaks,L
+D6025,2,A,request my approval,K
+D6025,3,T,before merging,K
+D6026,1,A,treatment slip,K
+D6026,2,G,per cuff,K
+D6026,3,X,omit lender name,L
+D6031,1,T,yesterday,K
+D6031,2,O,hawks in flight,K
+D6031,3,F,ridge departure,K
+D6031,4,R,departure precedes first lure movement,L
+D6032,1,M,distance from glove,K
+D6032,2,G,per bird,K
+D6032,3,T,at departure,K
+D6033,1,F,fix age over five seconds,K
+D6033,2,A,discard stale fixes,K
+D6033,3,X,no interpolation,L
+D6034,1,T,first return,K
+D6034,2,A,top view replay,K
+D6034,3,M,half speed,K
+D6034,4,F,centre on glove,K
+D6035,1,A,pause replay,K
+D6035,2,T,first entry,K
+D6035,3,M,six metres from glove,K
+D6036,1,A,share only paused frame,K
+D6036,2,O,my apprentice,K
+D6036,3,C,my approval required first,L
+D6041,1,O,boats,K
+D6041,2,F,eastbound below lock seven,K
+D6041,3,T,at dusk,K
+D6041,4,F,descending hull length,K
+D6042,1,G,pairs of boats,K
+D6042,2,R,combined length fits chamber,L
+D6042,3,M,at least one metre clearance,K
+D6043,1,F,fuel cargo,K
+D6043,2,A,assign solo passage,K
+D6043,3,X,overrides fit,L
+D6044,1,A,draw lockings,K
+D6044,2,T,next three in sequence,K
+D6044,3,M,water used per locking,K
+D6044,4,F,place below each,K
+D6045,1,C,upper gate stuck,L
+D6045,2,A,stop queue changes,K
+D6045,3,X,notes remain editable,L
+D6046,1,T,after fault clears,K
+D6046,2,A,resume queue,K
+D6046,3,R,anchor on last confirmed passage,L
+D6051,1,O,sorts,K
+D6051,2,F,lowercase,K
+D6051,3,T,cast today,K
+D6051,4,F,nick on incorrect side,K
+D6052,1,M,count defective sorts,K
+D6052,2,G,by mould,K
+D6052,3,G,by body size,K
+D6053,1,M,defect rate,K
+D6053,2,R,compare with preceding pour,L
+D6053,3,F,twofold increase,K
+D6054,1,A,print proof,K
+D6054,2,G,each suspect letter,K
+D6054,3,M,once per orientation,K
+D6054,4,F,upright and inverted,K
+D6055,1,A,mark with circles,K
+D6055,2,O,proof letters,K
+D6055,3,R,visually unchanged by inversion,L
+D6056,1,O,affected trays,K
+D6056,2,A,hold back,K
+D6056,3,C,until another caster signs,L
+D6061,1,O,core sections,K
+D6061,2,F,borehole K,K
+D6061,3,R,ash intersects saw cut,L
+D6061,4,F,ascending depth,K
+D6062,1,R,compare halves,L
+D6062,2,M,band thickness,K
+D6062,3,F,absolute difference at most 1 mm,K
+D6063,1,C,either half missing,L
+D6063,2,O,comparison,K
+D6063,3,A,mark incomplete,K
+D6064,1,A,plot thickness by depth,K
+D6064,2,F,zero at top,K
+D6064,3,G,every missing section,K
+D6064,4,X,break curve across gaps,L
+D6065,1,A,switch depth to age,K
+D6065,2,O,selected band,K
+D6065,3,X,keep visible,L
+D6066,1,A,export visible interval,K
+D6066,2,O,depth and age,K
+D6066,3,F,separate columns,K
+D6071,1,O,grand pianos,K
+D6071,2,F,black key sticks,K
+D6071,3,T,second repetition,K
+D6071,4,F,soft touch,K
+D6072,1,O,affected keys,K
+D6072,2,R,match same key on same piano,L
+D6072,3,F,occurred on both visits,K
+D6073,1,M,change in return time,K
+D6073,2,R,before versus after bushing work,L
+D6073,3,G,per affected key,K
+D6074,1,A,keyboard map,K
+D6074,2,F,slower is darker,K
+D6074,3,O,untested keys,K
+D6074,4,A,hatch untested keys,K
+D6075,1,C,tap key,L
+D6075,2,A,play both tests,K
+D6075,3,T,earlier visit first,K
+D6076,1,A,mute playback,K
+D6076,2,C,space bar shortcut,L
+D6076,3,X,preserve position,L
+D6081,1,O,survey loops,K
+D6081,2,T,closed last weekend,K
+D6081,3,M,vertical error magnitude,K
+D6081,4,F,strictly over two metres,K
+D6082,1,O,leg,K
+D6082,2,G,per loop,K
+D6082,3,F,steepest descent,K
+D6083,1,C,reverse selected leg hypothetically,L
+D6083,2,X,other legs unchanged,L
+D6083,3,R,smaller closure error,L
+D6084,1,O,trial route,K
+D6084,2,A,dotted overlay,K
+D6084,3,R,over original plan,L
+D6084,4,X,entrance stays fixed,L
+D6085,1,A,hide station names,K
+D6085,2,F,near bat roost,K
+D6085,3,G,public copies only,K
+D6086,1,A,undo redaction,K
+D6086,2,G,single copy only,K
+D6086,3,X,no rebuild,L
+D6091,1,A,lay out panels,K
+D6091,2,F,triangular staysail pieces,K
+D6091,3,O,narrower roll,K
+D6091,4,F,lengthwise grain,K
+D6092,1,M,metres saved,K
+D6092,2,R,compare to original layout,L
+D6092,3,C,rotate every other panel 180 degrees,L
+D6093,1,O,seam allowances,K
+D6093,2,O,chalked flaws,K
+D6093,3,X,forbid any overlap,L
+D6094,1,F,smallest panel,K
+D6094,2,A,move clear of flaw,K
+D6094,3,M,additional waste,K
+D6094,4,M,square centimetres,K
+D6095,1,C,equal smallest areas,L
+D6095,2,F,nearest selvage,K
+D6095,3,A,move that panel,K
+D6096,1,A,save trial,K
+D6096,2,F,include date,K
+D6096,3,X,preserve existing sheet,L
+D6101,1,O,frames,K
+D6101,2,F,take four,K
+D6101,3,F,left eye jumps,K
+D6101,4,C,head stationary,L
+D6102,1,O,pupil,K
+D6102,2,M,displacement in pixels,K
+D6102,3,R,adjacent exposures,L
+D6103,1,A,flag jumps,K
+D6103,2,F,direction reverses,K
+D6103,3,T,immediately following exposure,K
+D6104,1,A,loop playback,K
+D6104,2,G,per flag,K
+D6104,3,M,three frames each side,K
+D6104,4,M,double duration at flag,K
+D6105,1,T,prior pose,K
+D6105,2,A,overlay on current pose,K
+D6105,3,F,low opacity,K
+D6106,1,C,accept correction,L
+D6106,2,A,clear only corresponding flag,K
+D6106,3,X,continue playback,L
+f6g01,1,c01,scope is coastal channel buoys,K
+f6g01,2,c02,solar battery bank dropped below 11.8 volts,K
+f6g01,3,c03,window is the last 14 days,K
+f6g01,4,c06,sorted from lowest voltage up,K
+f6g02,1,c05,count active lightstations grouped by headland district,K
+f6g02,2,c08,foghorn compressor missed its monthly pressure check,L
+f6g02,3,c11,flag districts with two or more overdue stations,L
+f6g03,1,c07,match offshore spar buoys to the chain inspection ledger,K
+f6g03,2,c02,upper mooring shackle lost more than 12 percent of original thickness,K
+f6g03,3,c01,return the qualifying offshore spar buoys,K
+f6g04,1,c04,compute average lantern flash-rhythm drift,K
+f6g04,2,c09,compare before and after winter ice-buoy swaps,L
+f6g04,3,c01,scope is outer harbor approaches,K
+f6g04,4,c10,exclude buoys struck by vessel traffic,L
+f6g05,1,c01,target is unlit reef beacons,K
+f6g05,2,c11,place on urgent dispatch for the tender crew,L
+f6g05,3,c10,skip if a storm deferral is already logged,L
+f6g05,4,c12,deferral must be logged by the district engineer with a weather reason,L
+f6g06,1,c01,scope is broadband seismograph vaults,K
+f6g06,2,c02,GPS clock drift exceeded 5 milliseconds,K
+f6g06,3,c03,occurred on at least three days in the current month,K
+f6g07,1,c01,scope is borehole geophone stations,K
+f6g07,2,c06,top six stations ranked by telemetry packet loss rate,K
+f6g07,3,c03,measured over the past 72 hours,K
+f6g07,4,c07,include each station's last battery swap date,K
+f6g08,1,c05,grouped by mountain seismic subnet,K
+f6g08,2,c04,median nighttime background noise floor,K
+f6g08,3,c08,note stations silent for more than 6 hours,L
+f6g09,1,c09,tilt angle shifted more than 0.4 degrees since spring thaw inspection,L
+f6g09,2,c01,applies to vault sensors,K
+f6g09,3,c11,assign a re-leveling ticket to the regional crew,L
+f6g10,1,c01,applies to newly installed stations,K
+f6g10,2,c11,hold automatic tremor alerts,L
+f6g10,3,c12,until the duty seismologist approves the calibration trace,L
+f6g10,4,c12,record the station serial number,K
+f6g11,1,c01,scope is custom glass sign orders,K
+f6g11,2,c02,vacuum manifold failed to reach 4 torr during bombarding,K
+f6g11,3,c03,within the past two weeks,K
+f6g12,1,c04,sum mercury dose milligrams and count argon fills,K
+f6g12,2,c05,grouped by phosphor coating color,K
+f6g12,3,c01,filtered to cold-weather outdoor tube runs,K
+f6g12,4,c03,window is the current quarter,K
+f6g13,1,c05,evaluated per electrode batch,K
+f6g13,2,c04,more than 8 percent of sealed glass units developed dark spots,K
+f6g13,3,c03,during the 24-hour burn-in rack test,K
+f6g14,1,c04,average transformer draw in milliamps,K
+f6g14,2,c09,compare ruby-red neon tubes against powder-coated green argon tubes,K
+f6g14,3,c05,matched at the same tube diameter,K
+f6g15,1,c01,target is cracked vintage theater letters,K
+f6g15,2,c11,quarantine from re-pumping,L
+f6g15,3,c10,when glass is too brittle for ribbon-burner annealing,L
+f6g15,4,c12,marked by the glassmaker on lead glass,L
+f6g16,1,c01,scope is saturation diving runs,K
+f6g16,2,c02,sodalime scrubber canisters exceeded 18 hours of use,K
+f6g16,3,c08,without a logged changeout,L
+f6g17,1,c04,compute average heliox oxygen fraction,K
+f6g17,2,c04,compute minimum umbilical hot-water temperature,K
+f6g17,3,c05,per diving bell sortie,K
+f6g17,4,c03,over the last 30 days,K
+f6g18,1,c06,rank decompression schedules by total hold duration,K
+f6g18,2,c01,list runs with a medical lock transfer,K
+f6g18,3,c10,where the transfer paused the descent clock,L
+f6g19,1,c07,join diver pressure logs with pre-dive gas cylinder certificates,K
+f6g19,2,c03,heliox quad filled more than 60 days before deployment,K
+f6g19,3,c08,catch non-compliant cylinders,K
+f6g20,1,c11,block chamber blowdown clearance,L
+f6g20,2,c02,when chamber humidity exceeds 75 percent,K
+f6g20,3,c10,unless a written waiver is signed and standby oxygen is ready,L
+f6g20,4,c12,waiver signed by the diving medical officer,L
+f6g21,1,c01,scope is bespoke rabbit-fur felt hats on cedar steam blocks,K
+f6g21,2,c03,waiting longer than 48 hours,K
+f6g21,3,c05,grouped by crown block shape,K
+f6g22,1,c09,brim curl flange changed after final fitting,L
+f6g22,2,c01,scope is custom millinery orders,K
+f6g22,3,c04,count how many required shellac re-stiffening,K
+f6g23,1,c07,match client head-conformateur cards to grosgrain sweatband stock,K
+f6g23,2,c02,fewer than four matching bands remain on the shelf,K
+f6g23,3,c11,flag low-stock sizes,L
+f6g24,1,c04,pouncing rework rate per fur-hood supplier,K
+f6g24,2,c09,compare across the last two seasons,L
+f6g24,3,c10,ignore trial hoods bought for apprentice practice,L
+f6g25,1,c01,target is bridal fascinators,K
+f6g25,2,c08,missing a stitch-inspector stamp,L
+f6g25,3,c11,hold shipment and return to the trimming bench,L
+f6g25,4,c12,highlight the wedding date on the return,L
+f6g26,1,c01,scope is black-pine bonsai specimens,K
+f6g26,2,c03,overdue for root pruning by more than six months,K
+f6g26,3,c06,ordered by tree age from oldest to youngest,K
+f6g27,1,c05,count potted maples by overwintering cold-frame bench,K
+f6g27,2,c02,substrate drainage took longer than 45 seconds,K
+f6g27,3,c01,filtered to coarse akadama mix,K
+f6g28,1,c01,scope is junipers with copper training wire,K
+f6g28,2,c03,wire left on for more than 120 days,K
+f6g28,3,c08,no bark-bite check logged this spring,L
+f6g28,4,c11,flag for immediate inspection,L
+f6g29,1,c04,nebari root-graft survival percentage,K
+f6g29,2,c09,compare heated greenhouse benches against shaded outdoor racks,K
+f6g29,3,c03,over the past three years,K
+f6g30,1,c01,applies to deciduous specimens repotted within the last nine months,K
+f6g30,2,c11,pause exhibition loan requests,L
+f6g30,3,c10,unless approved for a short indoor display,L
+f6g30,4,c12,approval must come from the head curator,L
+f6g31,1,c01,scope is carved wooden carousel horses,K
+f6g31,2,c02,brass jumper-pole crank play above 2 millimeters,K
+f6g31,3,c03,during the spring safety check,K
+f6g32,1,c04,sum restoration labor hours,K
+f6g32,2,c04,sum gold-leaf sheet count,K
+f6g32,3,c05,grouped by figure row across inner standers and outer jumpers,K
+f6g32,4,c03,since January,K
+f6g33,1,c07,match platform decking sections to sweep-arm bearing logs,K
+f6g33,2,c02,needed leveling shims at least twice,K
+f6g33,3,c03,within the same operating season,K
+f6g34,1,c01,scope is painted chariot panels,K
+f6g34,2,c09,gesso cracking worsened since last autumn's condition photos,L
+f6g34,3,c10,exclude panels already stripped for repainting,L
+f6g35,1,c02,grease-cup temperature rises above 65 Celsius,K
+f6g35,2,c11,lock out the center-pole clutch drive,L
+f6g35,3,c11,alert the park mechanic,L
+f6g35,4,c12,include the affected bearing number,K
+f6g36,1,c01,scope is coastal Doppler radar sites,K
+f6g36,2,c02,"klystron tube runtime crossed 18,000 hours",K
+f6g36,3,c08,without a scheduled replacement order,L
+f6g37,1,c06,rank regional weather radar domes by average pedestal azimuth motor current,K
+f6g37,2,c01,filtered to gale-force wind periods,K
+f6g37,3,c03,over the past six months,K
+f6g38,1,c07,cross-check waveguide desiccant dryer logs with humidity alarms,K
+f6g38,2,c02,pressurization line leaked more than 3 psi,K
+f6g38,3,c03,overnight window,K
+f6g39,1,c09,compare clutter-map baseline attenuation before and after applying fresh hydrophobic paint,L
+f6g39,2,c01,applies to fiberglass radome panels,K
+f6g39,3,c01,scoped to highland stations,K
+f6g40,1,c11,defer non-urgent radome caulking,L
+f6g40,2,c10,while a severe thunderstorm watch is active in that radar sector,L
+f6g40,3,c12,record the forecast office watch ID,K
+f6g41,1,c01,scope is inoculated holm-oak orchard blocks,K
+f6g41,2,c02,topsoil pH dipped below 7.6 in autumn lab assays,K
+f6g41,3,c06,sorted from lowest pH upward,K
+f6g42,1,c04,sum harvested winter truffle grams,K
+f6g42,2,c04,calculate extra-grade yield percentage,K
+f6g42,3,c05,grouped by irrigation dripper zone,K
+f6g42,4,c03,across December dog-search transects,K
+f6g43,1,c07,match sapling mycorrhiza certification lots to orchard row maps,K
+f6g43,2,c02,blocks older than six years,K
+f6g43,3,c08,zero fruiting finds recorded so far,L
+f6g44,1,c04,average basket weight per search hour,K
+f6g44,2,c09,compare morning frost runs against afternoon runs,K
+f6g44,3,c10,exclude rookie dogs in their first season,L
+f6g45,1,c01,applies to hillside orchard blocks,K
+f6g45,2,c11,hold limestone spreading,L
+f6g45,3,c12,until the agronomist verifies soil moisture is dry enough to avoid compaction,L
+f6g45,4,c12,log the spreading crew name,K
+f6g46,1,c01,scope is harbor tugs scheduled for graving dock,K
+f6g46,2,c02,zinc hull anodes have less than 25 percent remaining mass,K
+f6g46,3,c03,from the last dive survey,K
+f6g47,1,c05,count towing winches by fleet class,K
+f6g47,2,c02,brake lining thickness fell below spec,K
+f6g47,3,c06,top three tugs by escort hours this year,K
+f6g48,1,c07,join vessel docking plans with timber keel-block inventories,K
+f6g48,2,c08,extra bilge cribbing wedges not currently in the yard,L
+f6g48,3,c11,flag the haul-out,L
+f6g49,1,c09,compare hawser chafing-sleeve replacement frequency before and after synthetic towlines,L
+f6g49,2,c01,scope is escort tugs,K
+f6g49,3,c05,separated by bow and stern winches,K
+f6g50,1,c11,stop drydock flooding immediately,L
+f6g50,2,c10,if any azimuth thruster shaft seal leaks during pressure testing,L
+f6g50,3,c11,page the port engineer,L
+f6g50,4,c12,include the drydock bay number,K
+f6g51,1,c01,scope is seasoned yew bow staves in the drying loft,K
+f6g51,2,c03,stored for at least 36 months,K
+f6g51,3,c02,moisture reading between 9 and 11 percent,K
+f6g52,1,c04,average draw-weight loss in pounds after 500 tiller pulls,K
+f6g52,2,c05,grouped by stave wood species,K
+f6g52,3,c01,filtered to custom longbows finished this year,K
+f6g53,1,c07,match cedar arrow shaft spine readings to customer bow orders,K
+f6g53,2,c02,fewer than twelve shafts within a 2-pound spine band,K
+f6g53,3,c11,flag the incomplete dozen,L
+f6g54,1,c09,string-follow set exceeded 1.5 inches after heat-tempering versus unbraced profile,L
+f6g54,2,c01,applies to bow limbs,K
+f6g54,3,c10,exclude laminated recurves,L
+f6g55,1,c01,target is Flemish-twist bowstrings with frayed serving loops,K
+f6g55,2,c11,reject before dispatch,L
+f6g55,3,c11,send a replacement note to the archer,L
+f6g55,4,c12,include the corrected brace height,K
+f6g56,1,c01,scope is harvested igusa rush bundles,K
+f6g56,2,c02,kiln moisture reading stayed above 13 percent after drying,K
+f6g56,3,c06,ordered by farm lot number,K
+f6g57,1,c05,count finished tatami mats by brocade border pattern,K
+f6g57,2,c01,where warp hemp tension alarms tripped during weaving,K
+f6g57,3,c03,in the last 30 days,K
+f6g58,1,c07,join room layout measurements with compressed straw-core stock,K
+f6g58,2,c01,tea-room orders requiring non-standard mat width,K
+f6g58,3,c08,not cut yet,L
+f6g59,1,c04,stalk breakage rate,K
+f6g59,2,c09,compare first-cut against late-cut rush harvests,K
+f6g59,3,c01,across lowland paddies,K
+f6g59,4,c10,leave out lots damaged by typhoon lodging,L
+f6g60,1,c01,applies to temple-hall tatami mat sets,K
+f6g60,2,c11,hold delivery,L
+f6g60,3,c12,until the master weaver inspects corner miter seams under raking light,L
+f6g60,4,c12,and signs the room-grid card,L

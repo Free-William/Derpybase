@@ -1,0 +1,84 @@
+model,node,reply
+control-haiku,n01,"do(pull the new claims file; each month)
+do(drop duplicate claims; from the new claims file)
+do(count readmissions within 30 days of discharge; for each hospital)"
+control-haiku,n02,"do(check whether the new file has landed; by the 5th)
+do(use last month's file; if the new file has not landed by the 5th)
+do(flag the dashboard as stale; whenever last month's file is used)"
+control-haiku,n03,"do(compare the totals against finance; Priya does this before publishing)
+do(roll back to the last published version; if the totals are off by more than 1%)"
+control-haiku,n04,"do(record who approved each publish; name and approval time)
+do(store the approval log; keep it so it can be audited later)"
+control-haiku,n05,"do(drop hospitals with fewer than 50 discharges; ignore them)
+do(rank the remaining hospitals by readmission rate; highest first)
+do(show the top 10 hospitals; from the ranked list)"
+control-haiku,n06,"do(count the families each site served last week; per site)
+do(split the donated boxes across the three sites; in proportion to families served; every Saturday)"
+control-haiku,n07,"do(check whether each site is closed for the holiday; per site)
+do(give a closed site's share to the nearest open site; only if the site is closed)"
+control-haiku,n08,do(text each site lead their number; by Friday noon)
+control-haiku,n09,"do(check whether each site lead confirmed; within one day)
+do(call the site lead instead; if they have not confirmed within one day)"
+control-haiku,n10,"do(take each student's last three quiz scores; per student)
+do(drop the lowest of the three scores; per student)
+do(average the other two scores; per student)"
+control-haiku,n11,"do(find which quizzes each student took; per student)
+do(leave out missed quizzes; do not count them as zero)
+do(average the quizzes taken; per student)"
+control-haiku,n12,"do(compute each student's average; per student)
+do(count students with an average above 70; across all students)
+do(report whether most students are above 70; say so if they are not)"
+control-haiku,n13,"do(round each average to one decimal place; per student)
+do(show each rounded average as a percent; for display)"
+control-haiku,n14,"do(list customers who bought something last year; from last year's sales)
+do(remove customers who bought something this year; from that list)"
+control-haiku,n15,"do(count the customers who bought last year but not this year; from the list)
+do(compare the count with 200; say whether the guess is right)"
+control-haiku,n16,"do(find customers who spent over $500; from last year's sales)
+do(remove customers who unsubscribed; from that list)
+do(email each remaining customer a 10% off code; for the customers who spent over $500)"
+control-haiku,n17,"do(split the list in half; random halves)
+do(send subject line A to one half and subject line B to the other; same day)
+do(wait one week; then count opens for each subject line)
+do(keep the subject line with more opens; after one week)"
+control-haiku,n18,"do(build the fix; Codex)
+do(review the fix blind; Gemini)
+do(merge the fix; Claude; only if the tests and the review both pass)"
+control-haiku,n19,"do(send the problem back to Codex; if the review finds a problem)
+do(limit returns to Codex; at most two times)
+do(ask Will; if the problem is still found after two returns)"
+control-haiku,n20,"do(run the tests on both boxes; at the same time)
+do(wait for both test runs to finish; before continuing)"
+control-haiku,n21,"do(check whether anything broke after the merge; after merging)
+do(revert the merge; if anything broke)
+do(reopen the task; after the revert)"
+control-haiku,n22,do(note an open question; whether the blind review catches style problems)
+control-haiku,n23,"do(count each member's enrolled months last year; per member)
+do(count members enrolled for at least 11 of the 12 months; from last year's data)"
+control-haiku,n24,"do(find each member's enrollment spans; last year)
+do(join spans separated by a gap of up to 45 days; treat the gap as still enrolled)
+do(count the months covered; per member)"
+control-haiku,n25,"do(compare the state file with our enrollment; find where they disagree)
+do(use the state file's enrollment; where they disagree)
+do(keep both records; so the difference can be explained)"
+control-haiku,n26,"do(rerun the count; every quarter, as late claims come in)
+do(show how much the count moved since the last run; compare the two counts)"
+control-haiku,n27,"do(roll for danger; when the party reaches the river bank)
+do(trigger a weasel ambush; if the roll matches)"
+control-haiku,n28,"do(track whose turn it is; each round)
+do(skip anyone who is knocked out; when it is their turn)"
+control-haiku,n29,do(undo the last dice roll; the player misread it)
+control-haiku,n30,"do(bring the drums in; after the first 8 bars)
+do(fade the bass in; over 4 bars)"
+control-haiku,n31,"do(loop the chorus; until the end)
+do(drop the snare; every fourth time the chorus plays)"
+control-haiku,n32,do(go back to the version before the tempo change; revert to that version)
+control-haiku,n33,"do(summarize the meeting notes; from the notes provided)
+do(list the action items; from the notes)
+do(record the owner of each action item; per item)
+do(record the due date of each action item; per item)"
+control-haiku,n34,"do(find each action item's due date; from the list)
+do(remind each owner; two days before their due date)"
+control-haiku,n35,"do(check whether each item is overdue; compare due dates with today)
+do(move overdue items to the top; for each overdue item)
+do(mark overdue items red; for each overdue item)"

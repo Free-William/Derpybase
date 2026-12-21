@@ -1,0 +1,61 @@
+node,parent,hop,persona,ask,p
+f5g01,,0,Ferry dock clerk,"Board medical transports first, then island-resident decals, and fill remaining deck slots by ticket arrival time.",1.00
+f5g02,f5g01,1,Ferry dock clerk,"Hold any box truck over 4.10 meters tall because the upper car deck clearance is 4.15 meters, and have Raj wave them into Lane 4.",0.50
+f5g03,f5g02,2,Ferry ramp lead,Compare today's commercial hazmat permits against the booked vehicle manifest; only the Coast Guard liaison may clear a mismatched placard.,0.35
+f5g04,f5g03,3,Ferry terminal supervisor,"Close walk-on ticket sales 12 minutes before sailing, chalk the last car's rear tire, and keep an audit line if the captain reopens the gate for an ambulance.",0.15
+f5g05,,0,Choir music librarian,"Match the folders returned after Sunday's concert against the September checkout ledger by singer name and folder number, and list anyone still holding a score.",1.00
+f5g06,f5g05,1,Choir music librarian,"Check each returned Bach cantata copy for ink markings; erase light pencil notes on the bench, but bill $18.50 replacement if pen ink bled through.",0.50
+f5g07,f5g06,2,Choir assistant director,"Only the music librarian or the rehearsal accompanist may unlock the out-of-print choral cabinet, and photocopies must be shredded within 7 days after the performance.",0.35
+f5g08,f5g07,3,Choir music librarian,"If a transposed alto part is missing from a rental set, pull a spare from the archive only after Hannah confirms our publisher license covers the extra copy, and post the shortage without naming who lost it.",0.15
+f5g09,,0,Ski patrol dispatcher,"Flag any ridge-route patrol team that has gone more than 25 minutes without a radio check-in, and show their last logged lift tower.",1.00
+f5g10,f5g09,1,Ski patrol dispatcher,"Before opening North Bowl, verify every transceiver at the morning gate reads at least 65% battery and swap any weak batteries on the spot.",0.50
+f5g11,f5g10,2,Avalanche forecaster,"Only the snow-safety director may lift a storm closure, and every reopen note must state the crown depth in centimeters and why the slope passed.",0.35
+f5g12,f5g11,3,Ski patrol dispatcher,"Never assign the same patroller to back-to-back summit sweep shifts, and if wind gusts look sketchy on the ridge camera, let Devon hold the chair even if the anemometer is still under 45 km/h.",0.15
+f5g13,,0,Makerspace shop steward,"Match RFID door swipes from the woodshop against the certified-tool roster, and send a gentle reminder if someone walked in whose badge expired less than 14 days ago.",1.00
+f5g14,f5g13,1,Makerspace shop steward,Lock out the CO2 laser cutter automatically if a member has an unpaid material tab over $35 or hasn't passed the fire-extinguisher refresher in the last 12 months.,0.50
+f5g15,f5g14,2,Makerspace electronics lead,"Never let bookings for the ceramic kiln and the TIG welder overlap on the East Wall schedule because both pull from breaker panel B, and flip the red lockout tag when the dust collector hits 40 run-hours.",0.35
+f5g16,f5g15,3,Makerspace shop steward,"Only two keyholders signing together may waive a tool-damage fee, and if the table saw fence feels out of square, pull the breaker fuse and leave a note for Priya instead of letting anyone finish their cut.",0.15
+f5g17,,0,Greenhouse coordinator,"Group seed packets by crop family and harvest year, and pull any lot whose latest germination test came back below 72%.",1.00
+f5g18,f5g17,1,Greenhouse coordinator,"Schedule tomato transplants for the two-week window starting 10 days after the county last-frost date, and warn Omar if nighttime bench lows drop below 8.5 °C.",0.50
+f5g19,f5g18,2,Seed-swap volunteer,"Hold any donated heirloom squash seeds in quarantine for 21 days because we had powdery mildew last autumn, and bag them with silica packs on Shelf C.",0.35
+f5g20,f5g19,3,Greenhouse coordinator,"Match Saturday's potting-bench sign-up sheet against the actual watering log so we spot missed benches; if a seedling flat is half-wilted, water it first and log the recovery before moving it to the swap table.",0.15
+f5g21,,0,Copy desk editor,List all county legal notices booked for Thursday's paper that still lack a signed proof by Tuesday at 4:00 PM.,1.00
+f5g22,f5g21,1,Copy desk editor,Compare the layout photo slugs against the freelance invoice sheet so every printed image has a matching credit line and agreed rate.,0.50
+f5g23,f5g22,2,Managing editor,"Hold any story tagged embargoed until the exact release minute on the press wire; only the managing editor may break an embargo, and the override must record why.",0.35
+f5g24,f5g23,3,Managing editor,"When a town-council brief needs a correction, retract the web copy immediately, preserve the original text in the archive, wait for Samira's fact-check sign-off before republishing, and keep confidential source names off the newsroom wall log.",0.15
+f5g25,,0,Master bookbinder,"Rank open repair jobs by promised delivery date, putting library rare-book loans ahead of private collector bindings whenever two jobs fall on the same day.",1.00
+f5g26,f5g25,1,Bookbindery apprentice,"Delay wheat-paste spine lining whenever shop relative humidity sits outside 42% to 52%, because damp boards warp in the nipping press.",0.50
+f5g27,f5g26,2,Master bookbinder,"Match each restoration ticket's leather swatch code against the dyed-goat skin bin; if a hide is too thin for a folio spine, set it aside and measure thickness in tenths of a millimeter.",0.35
+f5g28,f5g27,3,Master bookbinder,"Only the master binder may quote gilding work over $600, and if a client calls to downgrade from full calfskin to half-cloth, revise the quote only after Nadia pulls the reserved hide back into stock.",0.15
+f5g29,,0,Foster coordinator,Match incoming puppies needing quiet homes against approved foster households that have no resident dogs and a fenced yard.,1.00
+f5g30,f5g29,1,Shelter vet tech,"Keep every stray intake on a 72-hour legal stray hold before foster placement, and weigh kittens in grams to one decimal place before dosing dewormer.",0.50
+f5g31,f5g30,2,Foster coordinator,"Only the shelter veterinarian may clear a kennel-cough dog for transfer; pack two weeks of measured kibble, convert any ounce instructions on the vet card to grams, and hand the foster parent a paper dosing chart.",0.35
+f5g32,f5g31,3,Foster coordinator,"If a shy senior cat seems stressed during the meet-and-greet, pause the handoff so Tessa can try a calm room tomorrow, and note the pause reason without blaming the volunteer.",0.15
+f5g33,,0,Sail-loft manager,Count active mainsail repairs by cloth weight in ounces per square yard and total the labor hours promised this week.,1.00
+f5g34,f5g33,1,Sail-loft manager,"Match incoming rigging work orders against the stainless turnbuckle drawer; if we're short on parts, sew the canvas work now and carry the missing hardware onto Monday's chandlery order.",0.50
+f5g35,f5g34,2,Head rigger,"Only a certified crane operator may step a mast over 12 meters, and we bump storm-damaged commercial fishing boats ahead of pleasure yachts because their crew loses daily income.",0.35
+f5g36,f5g35,3,Sail-loft manager,"Spread every genoa out on the loft floor to inspect UV leech stitching every 24 months; if the thread looks chalky when you rub it, tape a repair flag on the clew and ask Mateo to call the skipper.",0.15
+f5g37,,0,Mobile drive supervisor,Check each sealed transport cooler every 30 minutes and flag any unit that drifts outside 2.0 °C to 6.0 °C.,1.00
+f5g38,f5g37,1,Mobile drive supervisor,"Reconcile every whole-blood collection bag barcode against its paired pilot-tube labels before the van departs, and hold the batch if even one tube has no matching bag.",0.50
+f5g39,f5g38,2,Charge phlebotomist,"Defer whole-blood donors for 56 days since their last donation, and only the charge nurse may override a borderline pulse check after a 10-minute seated rest.",0.35
+f5g40,f5g39,3,Mobile drive supervisor,"Log both who packed the cooler at the church hall and who broke the tamper seal at the main lab, zip-tie the replacement seal in red, and keep donor names off the courier clipboard.",0.15
+f5g41,,0,Lead organ voicer,"Wait until the sanctuary furnace has held the room within ±1.0 °C for at least 3 hours before tuning the reed ranks, because metal pipes drift flat as the air cools.",1.00
+f5g42,f5g41,1,Lead organ voicer,"Log every pipe in the Great chorus that measures more than 3.5 cents off A=440 Hz, and sort the worst drift to the top.",0.50
+f5g43,f5g42,2,Organ technician,Compare the ciphered-note report from Sunday's organist against our chest-leather replacement list so we bundle nearby repairs during the same scaffold rental.,0.35
+f5g44,f5g43,3,Lead organ voicer,"Only the church warden may hand out the loft padlock key; if a wooden bourdon pipe sounds breathy, tap the stopper gently with a rawhide mallet and leave a voice memo for Klaus before packing up.",0.15
+f5g45,,0,Head affineur,"Hold every raw-milk tomme wheel for at least 60 days from make date before release, and list batches clearing aging in the next 5 days.",1.00
+f5g46,f5g45,1,Cave assistant,Flip Rack 2 wheels every 48 hours and brush them with 3.2% brine; skip any wheel that was already washed today so we don't over-salt the rind.,0.50
+f5g47,f5g46,2,Head affineur,Match pasteurizer lot codes from Batch 118 against last week's farm-shop invoices so we know every buyer to notify if a culture test comes back off.,0.35
+f5g48,f5g47,3,Head affineur,"If a cave wheel smells sharply ammoniated or feels slippery, pull it onto the oak quarantine board for Elena, and only Elena or the food-safety inspector may clear it back to retail.",0.15
+f5g49,,0,Net control operator,"Match Tuesday evening voice check-ins against the county ARES roster by FCC callsign, and list registered stations that haven't checked in for 3 consecutive weeks.",1.00
+f5g50,f5g49,1,Repeater trustee,"Alert the hilltop crew if the solar battery bank drops below 11.85 volts at dawn, and drop the repeater to low-power 5 watts until recharge.",0.50
+f5g51,f5g50,2,Repeater trustee,"Only the repeater trustee or an Extra-class control operator may enable the cross-band link during a storm net, and every link-up must log the weather warning number.",0.35
+f5g52,f5g51,3,Net control operator,"If the primary net controller goes silent for 4 minutes mid-storm, hand control to the backup station automatically, confirm the handoff on air with your callsign, and ask Yusuf to log the relay shift.",0.15
+f5g53,,0,Herbarium curator,"Keep every newly pressed plant shipment inside the -20 °C blast freezer for 72 continuous hours before filing it in the main cabinets, because beetle larvae ruin dried sheets.",1.00
+f5g54,f5g53,1,Herbarium collections manager,"Cross-check outgoing university loan manifests against returned herbarium sheet barcodes, flagging any borrowed specimen overdue by more than 30 days.",0.50
+f5g55,f5g54,2,Herbarium curator,"Only the senior curator may authorize tissue sampling from a holotype sheet, and if a collector's locality tag is faded or uncertain, keep the original pencil note stapled beside the typed label.",0.35
+f5g56,f5g55,3,Herbarium curator,Never publish exact GPS coordinates for endangered orchids on the public portal—round them to a 10 km grid square instead—and have Beatriz verify the redaction before export.,0.15
+f5g57,,0,Bike co-op head mechanic,"Match open youth-bike build tickets against the donated-parts bins by wheel diameter in inches and brake type, listing builds blocked by missing parts.",1.00
+f5g58,f5g57,1,Bike co-op head mechanic,"Torque carbon stem bolts to 5.0 N·m with a +/-0.2 N·m tolerance, and send any torque wrench for recalibration once it passes 6 months or 500 uses.",0.50
+f5g59,f5g58,2,Bike co-op shift lead,"Only adult shop leads may operate the electric repair-stand lift; warn members who leave a project bike on the storage rack past 14 days, and reclaim parts after 30 days.",0.35
+f5g60,f5g59,3,Bike co-op head mechanic,"Before any rebuilt commuter bike leaves the shop, take it for a block test ride, squeeze both brake levers hard, and get Keiko's signature on the safety hang-tag; if the headset feels gritty, put it straight back on Stand 1.",0.15

@@ -1,0 +1,141 @@
+model,node,reply
+qwen3.5:9b,n01,"field: the rows of file ""new claims file""
+keep: those of field for which is one of month of field in all months
+put together: all of keep put together, each one only once
+group: put together into groups by year of field and month of field
+keys of: the names of the groups in group
+field: the rows of file ""new claims file""
+keep: those of field for which is not one of keys of group
+count where: how many of keep read as a day written discharge date says yes to is before read date plus 30 days and is after read date minus 30 days
+each pile: the count where for each pile of group
+values of: the piles of field, in order"
+qwen3.5:9b,n02,"missing: whether the file has landed
+field: the rows of file #1
+read date: #2 read as a day written #3
+is before: whether #4 is before #5
+not: the opposite of #6
+either: #7 when #8, and if not, #9
+flag the dashboard as stale: yes, whatever #10 is"
+qwen3.5:9b,n03,"Priya read date as a day written #1
+field: the #2 of #1
+total of: all the amounts in #3 added up
+is one of: whether #4 is one of #5
+is before: whether #6 is before #7
+either: #8 when #9, and if not, #10
+missing: finance"
+qwen3.5:9b,n04,"missing: Log who approved each publish and when, so we can audit it later."
+qwen3.5:9b,n05,"missing: Show only the top 10 hospitals by readmission rate, ignoring hospitals with fewer than 50 discharges."
+qwen3.5:9b,n06,"field: the number of families served last week by each site
+days from: every day from this Saturday to next Saturday, both of them counted
+each pile: the donated boxes for each site in days from
+values of: the piles of donated boxes in order
+count where: how many of values of says yes to field says yes to
+share out: values of cents shared out across count where by their sizes"
+qwen3.5:9b,n07,"missing: Unless a site is closed for the holiday
+missing: then its share goes to the nearest open site"
+qwen3.5:9b,n08,missing: Text each site lead their number by Friday noon
+qwen3.5:9b,n09,"missing: whether a lead confirms within a day
+missing: call them instead"
+qwen3.5:9b,n10,"field: the quiz scores of each student
+count where: how many of field is one of the last three quiz scores
+keep: those of field for which count where says yes to
+group: keep put into groups by their sizes
+first group: all quiz scores given to the earliest group of keep
+minus: first group minus the lowest of the last three quiz scores
+add up each: the total of each group in minus
+average of: add up each divided by two"
+qwen3.5:9b,n11,"missing: whether a student missed a quiz
+average of: the ones they took"
+qwen3.5:9b,n12,"missing: Most students
+missing: should be above 70
+missing: Tell me if that's not true"
+qwen3.5:9b,n13,missing: Round the averages to one decimal place and show them as percents
+qwen3.5:9b,n14,"missing: customers, bought, something, last year, nothing, this year"
+qwen3.5:9b,n15,"count: how many there are in #1
+missing: what ""them"" refers to (the input list or set)
+missing: the specific value ""200"" to compare against for verification"
+qwen3.5:9b,n16,"missing: Email the ones who spent over $500 a 10% off code, but not anyone who unsubscribed."
+qwen3.5:9b,n17,"try each: each way in [two subject lines] tried on [half the list], judged by [opens]
+field: the [list] of [all emails]
+count where: how many of [all emails] [opens] says yes to [two subject lines]
+days from: every day from [today] to [a week later]
+keep: those of [all emails] for which [opens] is larger of [two subject lines]"
+qwen3.5:9b,n18,"field: the fix built by Codex
+read date: now read as a day written 0
+day before: the day before now
+later of: the later of the fix built by Codex and the day before now
+days from: every day from the fix built by Codex to the later of the fix built by Codex and the day before now, both of them counted
+month of: the month that the fix built by Codex is in
+week of: the Monday on or before the fix built by Codex
+quarter of: the quarter of the year that the fix built by Codex is in
+year of: the year that the fix built by Codex is in
+day of month: day 0 of the fix built by Codex
+each: the fix built by Codex for each of Gemini reviews it blind
+keep: those of the fix built by Codex for which Gemini reviews it blind says yes to
+put together: all of the fix built by Codex put together, each one only once
+once: the fix built by Codex, each one only once, earliest first
+count: how many there are in the fix built by Codex
+group: the fix built by Codex put into groups by Gemini reviews it blind, earliest group first
+count each: how many there are in each group of the fix built by Codex
+keys of: the names of the groups in the fix built by Codex, earliest first
+is one of: whether the fix built by Codex is one of Gemini reviews it blind
+is empty: whether the fix built by Codex is empty
+is: whether the fix built by Codex is Gemini reviews it blind
+not: the opposite of the fix built by Codex
+either: Gemini reviews it blind when the fix built by Codex, and if not, Claude merges it if the tests and the review both pass
+share out: the fix built by Codex cents shared out across Gemini reviews it blind by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+first group: all the fix built by Codex cents given to the earliest group of Gemini reviews it blind
+last group: all the fix built by Codex cents given to the latest group of Gemini reviews it blind
+always: yes, whatever the fix built by Codex is
+read cents: the fix built by Codex read as money in cents
+is before: whether the fix built by Codex is before Gemini reviews it blind
+held when: Gemini reviews it blind, but held with the note Claude merges it if the tests and the review both pass when the fix built by Codex
+plus: the fix built by Codex plus Gemini reviews it blind
+minus: the fix built by Codex minus Gemini reviews it blind
+times: the fix built by Codex times Gemini reviews it blind
+smaller of: the smaller of the fix built by Codex and Gemini reviews it blind
+at least: whether the fix built by Codex is at least Gemini reviews it blind
+with: the fix built by Codex with its Gemini reviews it blind set to Claude merges it if the tests and the review both pass
+new row: a row with only its the fix built by Codex set to Gemini reviews it blind"
+qwen3.5:9b,n19,"missing: whether the review finds a problem
+missing: send it back to Codex
+missing: ask Will
+missing: at most twice"
+qwen3.5:9b,n20,missing: Run the tests on both boxes at the same time and wait for both to finish.
+qwen3.5:9b,n21,"missing: whether the merge broke anything
+missing: what to do if it broke (revert)
+missing: what to do next (reopen task)"
+qwen3.5:9b,n22,"missing: whether the blind review catches style problems
+unsure as: unsure, the blind review kind: note that as an open question"
+qwen3.5:9b,n23,"count where: how many of rows of file #1 is one of month of day of month #2, at least 11 of the 12 months last year says yes to
+missing: Count members who were enrolled for at least 11 of the 12 months last year."
+qwen3.5:9b,n24,missing: treat a gap of up to 45 days between enrollment spans as still enrolled
+qwen3.5:9b,n25,"missing: state file
+missing: enrollment
+missing: disagree
+missing: use
+missing: keep both
+missing: explain the difference"
+qwen3.5:9b,n26,"missing: Rerun this every quarter as late claims come in, and show how much the count moved since the last run."
+qwen3.5:9b,n27,"missing: When the party reaches the river bank
+missing: roll for danger
+missing: on a match
+missing: a weasel ambush happens"
+qwen3.5:9b,n28,"missing: keep track of whose turn it is
+missing: skip anyone who's knocked out"
+qwen3.5:9b,n29,"missing: undo that last roll
+missing: misread the dice"
+qwen3.5:9b,n30,"missing: Bring the drums in after the first 8 bars
+missing: then fade the bass in over 4 bars"
+qwen3.5:9b,n31,"missing: Loop the chorus until the end
+missing: drop the snare every fourth time"
+qwen3.5:9b,n32,missing: Go back to the version before I changed the tempo
+qwen3.5:9b,n33,"missing: summarize these meeting notes
+missing: list the action items with who owns each one and when it's due"
+qwen3.5:9b,n34,"field: the due date of owner
+day before: the day before field
+days from: every day from day before to field, both of them counted
+each: remind owner for each of days from"
+qwen3.5:9b,n35,"missing: whether something is overdue
+missing: move it to the top
+missing: mark it red"

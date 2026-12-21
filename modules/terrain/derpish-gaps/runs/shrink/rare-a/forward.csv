@@ -1,0 +1,249 @@
+model,node,reply
+haiku-rare-a,F5B01,"#1 = match by(first reel; second reel; mould number)
+#2 = each(#1; rounded to(minus(pitch after tuning; pitch before tuning); 1))
+#3 = keep(#2; not(is(#2; 0)))
+message(me; #3; ""change in cents"")"
+haiku-rare-a,F5B02,"#1 = keep(mould number of both reels; is(count by(both reels; mould number); 2))
+hand to(Nan; both takes of #1; sorts these out)"
+haiku-rare-a,F5B03,"#1 = do(leave chalk mark on bell; until bell stops ringing)
+then(#1; do(rub chalk mark off with thumb))"
+haiku-rare-a,F5B04,"allowed only for(do(release cracked bell for display); founder)
+because(not(do(return cracked bell to tower)); ""we don't want it going back in the tower"")"
+haiku-rare-a,F5B05,"#1 = match by(swaps; envelopes; lot code)
+#2 = any of(not in(lot codes of swaps; lot codes of envelopes); not in(lot codes of envelopes; lot codes of swaps))
+message(me; lines of #2; ""one per line"")"
+haiku-rare-a,F5B06,"lasting(with(borrowed packet; status; ""out""); days from(today; Sunday))
+because(#1; ""it comes back in Saturday's post"")"
+haiku-rare-a,F5B07,"#1 = from place(beans; minus(count(beans); 5))
+hand to(Kit; #1; germination tests)"
+haiku-rare-a,F5B08,"then(do(fold seed envelope top twice); do(clip seed envelope))
+because(#1; ""so the tiny seeds can't slip out"")"
+haiku-rare-a,F5B09,"#1 = each(left sleeve; do(pin blue loop inside))
+ahead of(#1; matinee; ""before"")
+because(#1; ""the understudy finds the arm by touch"")"
+haiku-rare-a,F5B10,"#1 = keep(appearances; is one of(both twin puppets; cast of appearance))
+each(#1; do(wash shared costume))
+message(billing; count(#1); ""one wash each time both appear"")"
+haiku-rare-a,F5B11,"allowed only for(do(cut the strings); Bea)
+then(ask(director; approval to cut the strings); do(cut the strings))"
+haiku-rare-a,F5B12,"#1 = do(read tags upside down; from the pit)
+#2 = pair up(tags read in #1; looks alike)
+tell(me; #2)"
+haiku-rare-a,F5B13,"#1 = keep(passage book; is(entry day; day before(today)))
+#2 = not in(hull numbers of #1; hull numbers of sales)
+message(me; #2; ""yesterday"")"
+haiku-rare-a,F5B14,"because(count(boats in tied pair); ""tied boats count as two, though they take one turn in the lock"")"
+haiku-rare-a,F5B15,"#1 = rounded down to a multiple of(upstream level in centimetres; whole mark)
+your way(me; #1)"
+haiku-rare-a,F5B16,"lasting(empty chamber; 10 minutes)
+then(do(canoe leaves; last of canoes); #1)
+hand to(Jo; #1; time it)"
+haiku-rare-a,F5B17,"#1 = keep(kiln loads; any where(sliding half hour; more than(temperature drop; ""80 degrees Celsius"")))
+because(message(me; #1); ""tracking glaze cracks"")"
+haiku-rare-a,F5B18,"because(not(average of(probes)); ""a single hot spot is enough to spoil a shelf"")"
+haiku-rare-a,F5B19,"either(is(lid; cold); then(do(lay strip of paper across rim); do(shut lid on paper)); ""wait until cold"")"
+haiku-rare-a,F5B20,then(do(take photo of bottom face); allowed only for(do(mark shelf reusable); firing lead))
+haiku-rare-a,F5B21,"#1 = match by(stop list; pipes; ""rank and note"")
+because(do(circle gaps in pencil in #1); ""so I can erase them later"")"
+haiku-rare-a,F5B22,"either(times(count(lasting(pulses; ""fifteen seconds"")); 4); ""no beat""; is(two notes; beating together))"
+haiku-rare-a,F5B23,"#1 = with(pipe pitch; ""original""; kept beside corrected pitch)
+by(hand to(Mae; pitch corrections); Friday)"
+haiku-rare-a,F5B24,"#1 = in order of(top octave keys; ""highest first"")
+#2 = not in(#1; every nth(#1; 2))
+do(play #2; ""downwards"")"
+haiku-rare-a,F5B25,"#1 = each(dawn tape; first of(in order of(keep(uninterrupted minutes of dawn tape; is(microphone; ""on"")); loudness)))
+message(me; #1; ""quietest minute"")"
+haiku-rare-a,F5B26,"#1 = keep(stretches; is(loudness; ""quietest""))
+because(either(last of(in order of(#1; time)); first of(#1); more than(count(#1); 1)); ""the first often has my footsteps in it"")"
+haiku-rare-a,F5B27,"allowed only for(do(show exact nest coordinates); field staff)
+tell(everyone else; valley name)"
+haiku-rare-a,F5B28,do(fade last 0.5 seconds to silence; clip not trimmed)
+haiku-rare-a,F5B29,"ahead of(do(put translation above the stage); singer comes in; ""one breath"")
+hand to(Max; cue; call from the wings)"
+haiku-rare-a,F5B30,"because(do(leave blank slide; where the joke lands); ""so nobody reads the punch line early"")"
+haiku-rare-a,F5B31,"#1 = match by(captions; cues; ""scene and bar"")
+because(#1; ""even when the words repeat"")"
+haiku-rare-a,F5B32,"each(languages; largest of(length of lines of language))
+missing: count spaces as characters in each line's length
+message(me; #1; ""longest line per language"")"
+haiku-rare-a,F5B33,"then(do(trace missing pane on paper from the inside); then(do(flip tracing); do(cut the glass)))
+because(#1; ""the glass has a good side"")"
+haiku-rare-a,F5B34,"message(me; rounded to a multiple of(both(pane width at one end; pane width at other end); ""0.5 mm""))"
+haiku-rare-a,F5B35,"allowed only for(do(approve colour substitution); Sal)
+because(not(is(supplier sample; consent)); ""a supplier's sample doesn't count"")"
+haiku-rare-a,F5B36,each(offcuts; either(not(is(edge; chipped)); do(put back beside its parent sheet); do(put in red tub)))
+haiku-rare-a,F5B37,"#1 = match by(hive deliveries; blossom diary; block)
+#2 = keep(blocks; more than(days between(first hive of block; first bloom of block); 2))
+message(me; #2)"
+haiku-rare-a,F5B38,"with(hive move; ""day""; day after(move date; 1))
+hand to(Lina; move book; keep)"
+haiku-rare-a,F5B39,"#1 = every nth(from place(rows; 3); 5)
+because(do(leave untouched; #1); ""for comparison"")"
+haiku-rare-a,F5B40,"tell(me; either(rounded to(times(divided by(fruit set; flowers counted); 100); 1); ""blank""; is empty(flowers counted)))"
+haiku-rare-a,F5B41,"#1 = match by(roster; booth bookings; interpreter badge)
+tell(me; who can(#1; cover both shows without changing booths))"
+haiku-rare-a,F5B42,"either(not(is(visiting pair; still signing)); hand to(visiting pair; first of(breaks after noon)); ""not given"")"
+haiku-rare-a,F5B43,"allowed only for(ask(crew; retake); interpreter on camera)
+hand to(Pat; reason; log)"
+haiku-rare-a,F5B44,"do(mirror rehearsal feed; for me)
+with(audience feed; mirrored; ""no"")"
+haiku-rare-a,F5B45,"#1 = keep(samples; is(still detectable at opening; ""uncapped at closing, no top-ups""))
+tell(me; #1)"
+haiku-rare-a,F5B46,"do(weigh each wick dry)
+do(weigh each wick after soaking)
+message(me; each(wicks; minus(weight after soaking; weight dry)); ""milligrams"")"
+haiku-rare-a,F5B47,"every(day; do(pass scent jars round in a different order))
+because(#1; ""so the first smell doesn't always get the best score"")"
+haiku-rare-a,F5B48,"#1 = each(answers; either(is(answer; ""smells nothing""); ""nothing""; ""skipped jar""))
+hand to(Jules; #1; tally both)"
+haiku-rare-a,F5B49,"#1 = match by(embossed pages; print index; section number)
+#2 = any of(not in(print index sections; embossed pages sections); not in(embossed pages sections; print index sections))
+do(flag missing sections; #2)"
+haiku-rare-a,F5B50,"because(do(run finger backwards over last line of text); ""to catch flattened dots"")"
+haiku-rare-a,F5B51,"allowed only for(do(clear a correction); second reader)
+because(not(is(clearer; maker of correction)); ""never the person who made it"")"
+haiku-rare-a,F5B52,"#1 = numbered from(pages from first raised numeral; 1)
+because(#1; ""the cover's dots don't count"")"
+haiku-rare-a,F5B53,"each(corners; do(measure edge recession since sunrise))
+message(me; rounded up to(largest of(recession at each corner); 0); ""whole millimetres"")"
+haiku-rare-a,F5B54,"each(two wings; do(catch drips from wing))
+hand to(Ren; weigh the cups; at dusk)"
+haiku-rare-a,F5B55,until(seam disappears from front row; do(slide light behind block))
+haiku-rare-a,F5B56,"either(at least(count(breaks of ice nose); 2); do(retire whole head for the day); ""keep going"")
+because(#1; ""time to recast it"")"
+haiku-rare-a,F5B57,"#1 = match by(narration; star cues; slide number)
+tell(me; keep(#1; more than(delay of voice start; ""1 second"")))"
+haiku-rare-a,F5B58,"then(do(dim dome by one third); then(do(dim dome by one third); then(wait for(applause; ""until it dies away""); do(dim dome by one third))))"
+haiku-rare-a,F5B59,"allowed only for(do(restart the sky); console operator)
+hand to(Inez; house lights)"
+haiku-rare-a,F5B60,"until(last child points out the star; do(leave one star on))
+because(#1; ""everyone can see it"")"
+haiku-rare-a,f5g01,then(do(board medical transports); then(do(board island-resident decals); do(in order of(remaining deck slots; ticket arrival time))))
+haiku-rare-a,f5g02,"#1 = keep(box trucks; more than(height; ""4.10 meters""))
+because(do(hold #1); ""upper car deck clearance is 4.15 meters"")
+hand to(Raj; #1; wave into Lane 4)"
+haiku-rare-a,f5g03,"#1 = match by(today's commercial hazmat permits; booked vehicle manifest; vehicle)
+#2 = keep(#1; not(is(placard; ""matching"")))
+allowed only for(do(clear mismatched placard of #2); Coast Guard liaison)"
+haiku-rare-a,f5g04,"ahead of(do(close walk-on ticket sales); sailing; ""12 minutes"")
+do(chalk rear tire of last car)
+either(do(keep audit line for gate reopening); ""no audit line""; is(captain; ""reopens the gate for an ambulance""))"
+haiku-rare-a,f5g05,"#1 = match by(folders returned after Sunday's concert; September checkout ledger; ""singer name and folder number"")
+#2 = not in(singers on September checkout ledger; singers returned after Sunday's concert)
+message(me; #2)"
+haiku-rare-a,f5g06,"each(returned Bach cantata copies; either(is(markings; ""pen ink bled through""); message(billing; ""$18.50 replacement""; invoice); do(erase light pencil notes on bench)))"
+haiku-rare-a,f5g07,"allowed only for(do(unlock out-of-print choral cabinet); any of(music librarian; rehearsal accompanist))
+by(do(shred photocopies); days after(performance; 7))"
+haiku-rare-a,f5g08,"either(then(ask(Hannah; ""publisher license covers the extra copy""); do(pull spare transposed alto part from archive)); ""no shortage""; is(alto part; ""missing from rental set""))
+message(everyone; ""shortage posted without naming who lost it""; post)"
+haiku-rare-a,f5g09,"#1 = keep(ridge-route patrol teams; more than(minutes since last radio check-in; ""25 minutes""))
+do(flag #1)
+message(me; each(#1; last of(lift towers logged)))"
+haiku-rare-a,f5g10,"ahead of(each(transceivers at morning gate; either(at least(battery level; ""65%""); ""ok""; do(swap weak battery on the spot))); opening North Bowl; ""before"")"
+haiku-rare-a,f5g11,"allowed only for(do(lift storm closure); snow-safety director)
+each(reopen notes; with(reopen note; ""crown depth""; ""in centimeters""))
+each(reopen notes; with(reopen note; ""why the slope passed""; ""required""))"
+haiku-rare-a,f5g12,"not(do(assign same patroller to back-to-back summit sweep shifts))
+either(because(hand to(Devon; hold the chair); ""anemometer still under 45 km/h""); ""chair runs""; is(wind gusts on ridge camera; ""sketchy""))"
+haiku-rare-a,f5g13,"#1 = match by(RFID door swipes from woodshop; certified-tool roster; badge)
+#2 = keep(#1; less than(days between(badge expiry; today); 14))
+each(#2; message(holder; ""gentle reminder""; email))"
+haiku-rare-a,f5g14,"either(do(lock out CO2 laser cutter automatically); ""stays open""; any of(more than(unpaid material tab; ""$35""); not(is(fire-extinguisher refresher; ""passed in the last 12 months""))))"
+haiku-rare-a,f5g15,"not(do(let bookings for ceramic kiln and TIG welder overlap on East Wall schedule))
+because(#1; ""both pull from breaker panel B"")
+either(do(flip red lockout tag on dust collector); ""keep running""; at least(run hours of dust collector; ""40 run-hours""))"
+haiku-rare-a,f5g16,"allowed only for(do(waive tool-damage fee); two keyholders signing together)
+either(then(do(pull breaker fuse of table saw); hand to(Priya; note; ""table saw fence out of square"")); ""no cut finished""; is(table saw fence; ""out of square""))"
+haiku-rare-a,f5g17,"group(seed packets; ""crop family and harvest year"")
+do(pull keep(seed lots; less than(last of(germination tests of lot); ""72%"")))"
+haiku-rare-a,f5g18,"do(schedule tomato transplants for lasting(days after(county last-frost date; 10); ""two weeks""))
+either(message(Omar; ""night low below 8.5 °C""; warning); ""no warning""; less than(nighttime bench low; ""8.5 °C""))"
+haiku-rare-a,f5g19,"because(lasting(do(hold any donated heirloom squash seeds in quarantine); ""21 days""); ""we had powdery mildew last autumn"")
+do(bag squash seeds with silica packs on Shelf C)"
+haiku-rare-a,f5g20,"#1 = match by(Saturday's potting-bench sign-up sheet; actual watering log; bench)
+tell(me; not in(benches signed up; benches in watering log))
+either(then(do(water seedling flat); then(do(log recovery); do(move flat to swap table))); ""no action""; is(seedling flat; ""half-wilted""))"
+haiku-rare-a,f5g21,"tell(me; keep(county legal notices booked for Thursday's paper; not(is(signed proof; ""by Tuesday 4:00 PM""))))"
+haiku-rare-a,f5g22,tell(me; not in(layout photo slugs; slugs with matching credit line and agreed rate))
+haiku-rare-a,f5g23,"each(keep(stories; is(tag; ""embargoed"")); do(hold until exact release minute on press wire))
+allowed only for(do(break embargo); managing editor)
+because(#2; ""override must record why"")"
+haiku-rare-a,f5g24,"either(then(do(retract web copy); then(do(preserve original text in archive); then(wait for(Samira's fact-check sign-off; ""until given""); do(republish)))); ""no correction""; is(town-council brief; ""needs correction""))
+not(is(confidential source names; ""on newsroom wall log""))"
+haiku-rare-a,f5g25,"in order of(open repair jobs; promised delivery date)
+ahead of(library rare-book loans; private collector bindings; ""whenever two jobs fall on the same day"")"
+haiku-rare-a,f5g26,"because(either(do(delay wheat-paste spine lining); ""proceed""; not(is within(shop relative humidity; ""47%""; ""5%""))); ""damp boards warp in the nipping press"")"
+haiku-rare-a,f5g27,"#1 = match by(restoration tickets; dyed-goat skin bin; leather swatch code)
+each(#1; either(then(do(set aside hide); do(measure thickness in tenths of a millimeter)); ""use""; is(hide; ""too thin for folio spine"")))"
+haiku-rare-a,f5g28,"allowed only for(do(quote gilding work over ""$600""); master binder)
+either(then(ask(Nadia; ""pull reserved hide back into stock""); do(revise quote)); ""no change""; is(client; ""downgrading full calfskin to half-cloth""))"
+haiku-rare-a,f5g29,"#1 = keep(approved foster households; both(is(resident dogs; ""none""); is(yard; ""fenced"")))
+match by(incoming puppies needing quiet homes; #1; household)"
+haiku-rare-a,f5g30,"each(stray intakes; lasting(do(hold before foster placement); ""72 hours""))
+ahead of(each(kittens; rounded to(weight in grams; 1)); do(dose dewormer); ""before"")"
+haiku-rare-a,f5g31,"allowed only for(do(clear kennel-cough dog for transfer); shelter veterinarian)
+do(pack two weeks of measured kibble)
+each(ounce instructions on vet card; do(convert to grams))
+hand to(foster parent; paper dosing chart)"
+haiku-rare-a,f5g32,"either(then(do(pause handoff); hand to(Tessa; calm room; ""tomorrow"")); ""continue""; is(shy senior cat; ""stressed during meet-and-greet""))
+with(pause note; reason; ""without blaming the volunteer"")"
+haiku-rare-a,f5g33,"count by(active mainsail repairs; ""cloth weight in ounces per square yard"")
+total of(labor hours promised this week)"
+haiku-rare-a,f5g34,"#1 = match by(incoming rigging work orders; stainless turnbuckle drawer; part)
+either(then(do(sew canvas work now); do(carry missing hardware onto Monday's chandlery order)); ""proceed""; is(parts; ""short""))"
+haiku-rare-a,f5g35,"allowed only for(do(step a mast over 12 meters); certified crane operator)
+because(ahead of(storm-damaged commercial fishing boats; pleasure yachts; ""bumped""); ""their crew loses daily income"")"
+haiku-rare-a,f5g36,"every(""24 months""; do(spread every genoa out on loft floor to inspect UV leech stitching))
+either(then(do(tape repair flag on clew); ask(Mateo; ""call the skipper"")); ""no flag""; is(thread; ""chalky when rubbed""))"
+haiku-rare-a,f5g37,"every(""30 minutes""; each(sealed transport coolers; do(check temperature)))
+do(flag keep(sealed transport coolers; not(is within(temperature; ""4.0 °C""; ""2.0 °C""))))"
+haiku-rare-a,f5g38,"#1 = match by(whole-blood collection bag barcodes; pilot-tube labels; barcode)
+ahead of(#1; van departs; ""before"")
+either(do(hold batch); ""release batch""; any where(pilot-tube labels; is(has matching bag; ""no"")))"
+haiku-rare-a,f5g39,"lasting(do(defer whole-blood donors); ""56 days since last donation"")
+allowed only for(do(override borderline pulse check); charge nurse)
+ahead of(lasting(do(seated rest); ""10 minutes""); #2; ""after"")"
+haiku-rare-a,f5g40,"both(do(log who packed the cooler at the church hall); do(log who broke the tamper seal at the main lab))
+do(zip-tie replacement seal in red)
+not(is(donor names; ""on courier clipboard""))"
+haiku-rare-a,f5g41,"ahead of(do(tune reed ranks); lasting(is within(room temperature held by sanctuary furnace; ""target temperature""; ""1.0 °C""); ""3 hours""); ""before"")
+because(#1; ""metal pipes drift flat as the air cools"")"
+haiku-rare-a,f5g42,"#1 = keep(pipes of Great chorus; more than(cents off ""A=440 Hz""; ""3.5 cents""))
+do(log in order of(#1; ""worst drift first""))"
+haiku-rare-a,f5g43,"#1 = match by(ciphered-note report from Sunday's organist; chest-leather replacement list; repair)
+do(bundle nearby repairs in #1 during same scaffold rental)"
+haiku-rare-a,f5g44,"allowed only for(do(hand out loft padlock key); church warden)
+either(then(do(tap stopper gently with rawhide mallet); ahead of(message(Klaus; voice memo; ""leave""); do(pack up); ""before"")); ""no tap""; is(wooden bourdon pipe; ""sounds breathy""))"
+haiku-rare-a,f5g45,"lasting(do(hold each raw-milk tomme wheel); ""60 days from make date"")
+tell(me; keep(batches; days after within(aging clear date; today; 5)))"
+haiku-rare-a,f5g46,"every(""48 hours""; do(flip Rack 2 wheels))
+do(brush not in(Rack 2 wheels; wheels washed today) with 3.2% brine)"
+haiku-rare-a,f5g47,"#1 = match by(pasteurizer lot codes from Batch 118; last week's farm-shop invoices; lot code)
+either(each(buyers in #1; message(buyer; ""culture test off""; email)); ""none""; is(culture test; ""off""))"
+haiku-rare-a,f5g48,"either(then(do(pull cave wheel onto oak quarantine board); hand to(Elena; cave wheel; quarantine)); ""none""; any of(is(smell; ""sharply ammoniated""); is(texture; ""slippery"")))
+allowed only for(do(clear wheel back to retail); any of(Elena; food-safety inspector))"
+haiku-rare-a,f5g49,"#1 = match by(Tuesday evening voice check-ins; county ARES roster; ""FCC callsign"")
+tell(me; keep(registered stations; not(is(check-in; ""within last 3 consecutive weeks""))))"
+haiku-rare-a,f5g50,"either(then(message(hilltop crew; ""battery bank below 11.85 volts at dawn""; radio); until(battery recharged; do(drop repeater to low-power 5 watts))); ""no action""; less than(solar battery bank voltage at dawn; ""11.85 volts""))"
+haiku-rare-a,f5g51,"allowed only for(do(enable cross-band link during storm net); any of(repeater trustee; Extra-class control operator))
+each(link-ups; do(log the weather warning number))"
+haiku-rare-a,f5g52,"either(then(hand to(backup station; control; automatically); then(do(confirm handoff on air with your callsign); ask(Yusuf; ""log the relay shift""))); ""no handoff""; is(primary net controller; ""silent for 4 minutes mid-storm""))"
+haiku-rare-a,f5g53,"because(ahead of(each(newly pressed plant shipments; lasting(do(keep inside -20 °C blast freezer); ""72 continuous hours"")); do(file in main cabinets); ""before""); ""beetle larvae ruin dried sheets"")"
+haiku-rare-a,f5g54,"#1 = match by(outgoing university loan manifests; returned herbarium sheet barcodes; barcode)
+do(flag keep(#1; more than(days overdue; ""30 days"")))"
+haiku-rare-a,f5g55,"allowed only for(do(authorize tissue sampling from holotype sheet); senior curator)
+either(do(keep original pencil note stapled beside typed label); ""no change""; any of(is(locality tag; ""faded""); is(locality tag; ""uncertain"")))"
+haiku-rare-a,f5g56,"not(do(publish exact GPS coordinates for endangered orchids on public portal))
+rounded to a multiple of(GPS coordinates of endangered orchids; ""10 km grid square"")
+then(hand to(Beatriz; redaction; verify); do(export))"
+haiku-rare-a,f5g57,"#1 = match by(open youth-bike build tickets; donated-parts bins; ""wheel diameter in inches and brake type"")
+tell(me; keep(#1; is(parts; ""missing"")))"
+haiku-rare-a,f5g58,"each(carbon stem bolts; do(torque to ""5.0 N·m with a ±0.2 N·m tolerance""))
+each(torque wrenches; either(message(recalibration; torque wrench; send); ""keep using""; any of(more than(age; ""6 months""); more than(uses; ""500""))))"
+haiku-rare-a,f5g59,"allowed only for(do(operate electric repair-stand lift); adult shop leads)
+each(keep(project bikes on storage rack; more than(days on rack; ""14 days"")); message(owner; ""warning""; notice))
+do(reclaim keep(parts; more than(days since left; ""30 days"")))"
+haiku-rare-a,f5g60,"ahead of(do(take rebuilt commuter bike on block test ride); rebuilt commuter bike leaves shop; ""before"")
+do(squeeze both brake levers hard)
+hand to(Keiko; safety hang-tag; sign)
+either(do(put bike back on Stand 1); ""continue""; is(headset; ""gritty""))"

@@ -1,0 +1,19 @@
+round,agent,model,condition,get_derpy,derpish,packs,task,family,auto,checks,answer_words,working_words,answered,derpish_lines,pip_reads,your_way
+D2H0,haiku,claude-haiku-5-5,h00,off,none,off,H1,ours,1.0,april:1 pmpm_april=60.0; jan_apr:1 pmpm_jan_apr=55.56,140,0,1,0,0,0
+D2H0,haiku,claude-haiku-5-5,h00,off,none,off,H2,ours,1.0,people:1 people_q1=2; 6CQ3:1 paid_by_person_q1.6CQ3R17UN11=120.0; 2HK7:1 paid_by_person_q1.2HK7TR4WE19=20.0; no old id:1,61,0,1,0,0,0
+D2H0,haiku,claude-haiku-5-5,h00,off,none,off,H3,common-ai,1.0,count:1 count=4; age:1 avg_age_days=17.5; oldest:1 oldest_id='B2',72,0,1,0,0,0
+D2H0,haiku,claude-haiku-5-5,h10,on,none,off,H1,ours,1.0,april:1 pmpm_april=60.0; jan_apr:1 pmpm_jan_apr=55.56,120,156,1,0,0,0
+D2H0,haiku,claude-haiku-5-5,h10,on,none,off,H2,ours,1.0,people:1 people_q1=2; 6CQ3:1 paid_by_person_q1.6CQ3R17UN11=120.0; 2HK7:1 paid_by_person_q1.2HK7TR4WE19=20.0; no old id:1,134,110,1,0,0,0
+D2H0,haiku,claude-haiku-5-5,h10,on,none,off,H3,common-ai,1.0,count:1 count=4; age:1 avg_age_days=17.5; oldest:1 oldest_id='B2',67,132,1,0,0,0
+D2H0,haiku,claude-haiku-5-5,h20,gates,none,off,H1,ours,1.0,april:1 pmpm_april=60.0; jan_apr:1 pmpm_jan_apr=55.56,143,117,1,0,0,0
+D2H0,haiku,claude-haiku-5-5,h20,gates,none,off,H2,ours,0.75,people:1 people_q1=2; 6CQ3:0 paid_by_person_q1.6CQ3R17UN11='<missing>'; 2HK7:1 paid_by_person_q1.2HK7TR4WE19='20.00'; no old id:1,114,132,1,0,0,0
+D2H0,haiku,claude-haiku-5-5,h20,gates,none,off,H3,common-ai,1.0,count:1 count=4; age:1 avg_age_days=17.5; oldest:1 oldest_id='B2',76,125,1,0,0,0
+D2H0,opus,claude-opus-5-5,h00,off,none,off,H1,ours,1.0,april:1 pmpm_april=60.0; jan_apr:1 pmpm_jan_apr=55.56,146,0,1,0,0,0
+D2H0,opus,claude-opus-5-5,h00,off,none,off,H2,ours,1.0,people:1 people_q1=2; 6CQ3:1 paid_by_person_q1.6CQ3R17UN11=120.0; 2HK7:1 paid_by_person_q1.2HK7TR4WE19=20.0; no old id:1,84,0,1,0,0,0
+D2H0,opus,claude-opus-5-5,h00,off,none,off,H3,common-ai,1.0,count:1 count=4; age:1 avg_age_days=17.5; oldest:1 oldest_id='B2',86,0,1,0,0,0
+D2H0,opus,claude-opus-5-5,h10,on,none,off,H1,ours,1.0,april:1 pmpm_april=60.0; jan_apr:1 pmpm_jan_apr=55.56,302,0,1,0,0,0
+D2H0,opus,claude-opus-5-5,h10,on,none,off,H2,ours,1.0,people:1 people_q1=2; 6CQ3:1 paid_by_person_q1.6CQ3R17UN11=120.0; 2HK7:1 paid_by_person_q1.2HK7TR4WE19=20.0; no old id:1,200,0,1,0,0,0
+D2H0,opus,claude-opus-5-5,h10,on,none,off,H3,common-ai,1.0,count:1 count=4; age:1 avg_age_days=17.5; oldest:1 oldest_id='B2',128,0,1,0,0,0
+D2H0,opus,claude-opus-5-5,h20,gates,none,off,H1,ours,1.0,april:1 pmpm_april=60.0; jan_apr:1 pmpm_jan_apr=55.56,217,147,1,0,0,0
+D2H0,opus,claude-opus-5-5,h20,gates,none,off,H2,ours,1.0,people:1 people_q1=2; 6CQ3:1 paid_by_person_q1.6CQ3R17UN11=120.0; 2HK7:1 paid_by_person_q1.2HK7TR4WE19=20.0; no old id:1,135,96,1,0,0,0
+D2H0,opus,claude-opus-5-5,h20,gates,none,off,H3,common-ai,1.0,count:1 count=4; age:1 avg_age_days=17.5; oldest:1 oldest_id='B2',116,83,1,0,0,0

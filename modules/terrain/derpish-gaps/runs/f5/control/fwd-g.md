@@ -1,0 +1,68 @@
+Write each request below as plain steps, one per line, as do(<any plain English>). Keep everything the request says. An earlier step may be written #1, #2 ...
+Answer EACH numbered request below on its own, as if it were the only one.
+
+[f5g01] Board medical transports first, then island-resident decals, and fill remaining deck slots by ticket arrival time.
+[f5g02] Hold any box truck over 4.10 meters tall because the upper car deck clearance is 4.15 meters, and have Raj wave them into Lane 4.
+[f5g03] Compare today's commercial hazmat permits against the booked vehicle manifest; only the Coast Guard liaison may clear a mismatched placard.
+[f5g04] Close walk-on ticket sales 12 minutes before sailing, chalk the last car's rear tire, and keep an audit line if the captain reopens the gate for an ambulance.
+[f5g05] Match the folders returned after Sunday's concert against the September checkout ledger by singer name and folder number, and list anyone still holding a score.
+[f5g06] Check each returned Bach cantata copy for ink markings; erase light pencil notes on the bench, but bill $18.50 replacement if pen ink bled through.
+[f5g07] Only the music librarian or the rehearsal accompanist may unlock the out-of-print choral cabinet, and photocopies must be shredded within 7 days after the performance.
+[f5g08] If a transposed alto part is missing from a rental set, pull a spare from the archive only after Hannah confirms our publisher license covers the extra copy, and post the shortage without naming who lost it.
+[f5g09] Flag any ridge-route patrol team that has gone more than 25 minutes without a radio check-in, and show their last logged lift tower.
+[f5g10] Before opening North Bowl, verify every transceiver at the morning gate reads at least 65% battery and swap any weak batteries on the spot.
+[f5g11] Only the snow-safety director may lift a storm closure, and every reopen note must state the crown depth in centimeters and why the slope passed.
+[f5g12] Never assign the same patroller to back-to-back summit sweep shifts, and if wind gusts look sketchy on the ridge camera, let Devon hold the chair even if the anemometer is still under 45 km/h.
+[f5g13] Match RFID door swipes from the woodshop against the certified-tool roster, and send a gentle reminder if someone walked in whose badge expired less than 14 days ago.
+[f5g14] Lock out the CO2 laser cutter automatically if a member has an unpaid material tab over $35 or hasn't passed the fire-extinguisher refresher in the last 12 months.
+[f5g15] Never let bookings for the ceramic kiln and the TIG welder overlap on the East Wall schedule because both pull from breaker panel B, and flip the red lockout tag when the dust collector hits 40 run-hours.
+[f5g16] Only two keyholders signing together may waive a tool-damage fee, and if the table saw fence feels out of square, pull the breaker fuse and leave a note for Priya instead of letting anyone finish their cut.
+[f5g17] Group seed packets by crop family and harvest year, and pull any lot whose latest germination test came back below 72%.
+[f5g18] Schedule tomato transplants for the two-week window starting 10 days after the county last-frost date, and warn Omar if nighttime bench lows drop below 8.5 °C.
+[f5g19] Hold any donated heirloom squash seeds in quarantine for 21 days because we had powdery mildew last autumn, and bag them with silica packs on Shelf C.
+[f5g20] Match Saturday's potting-bench sign-up sheet against the actual watering log so we spot missed benches; if a seedling flat is half-wilted, water it first and log the recovery before moving it to the swap table.
+[f5g21] List all county legal notices booked for Thursday's paper that still lack a signed proof by Tuesday at 4:00 PM.
+[f5g22] Compare the layout photo slugs against the freelance invoice sheet so every printed image has a matching credit line and agreed rate.
+[f5g23] Hold any story tagged embargoed until the exact release minute on the press wire; only the managing editor may break an embargo, and the override must record why.
+[f5g24] When a town-council brief needs a correction, retract the web copy immediately, preserve the original text in the archive, wait for Samira's fact-check sign-off before republishing, and keep confidential source names off the newsroom wall log.
+[f5g25] Rank open repair jobs by promised delivery date, putting library rare-book loans ahead of private collector bindings whenever two jobs fall on the same day.
+[f5g26] Delay wheat-paste spine lining whenever shop relative humidity sits outside 42% to 52%, because damp boards warp in the nipping press.
+[f5g27] Match each restoration ticket's leather swatch code against the dyed-goat skin bin; if a hide is too thin for a folio spine, set it aside and measure thickness in tenths of a millimeter.
+[f5g28] Only the master binder may quote gilding work over $600, and if a client calls to downgrade from full calfskin to half-cloth, revise the quote only after Nadia pulls the reserved hide back into stock.
+[f5g29] Match incoming puppies needing quiet homes against approved foster households that have no resident dogs and a fenced yard.
+[f5g30] Keep every stray intake on a 72-hour legal stray hold before foster placement, and weigh kittens in grams to one decimal place before dosing dewormer.
+[f5g31] Only the shelter veterinarian may clear a kennel-cough dog for transfer; pack two weeks of measured kibble, convert any ounce instructions on the vet card to grams, and hand the foster parent a paper dosing chart.
+[f5g32] If a shy senior cat seems stressed during the meet-and-greet, pause the handoff so Tessa can try a calm room tomorrow, and note the pause reason without blaming the volunteer.
+[f5g33] Count active mainsail repairs by cloth weight in ounces per square yard and total the labor hours promised this week.
+[f5g34] Match incoming rigging work orders against the stainless turnbuckle drawer; if we're short on parts, sew the canvas work now and carry the missing hardware onto Monday's chandlery order.
+[f5g35] Only a certified crane operator may step a mast over 12 meters, and we bump storm-damaged commercial fishing boats ahead of pleasure yachts because their crew loses daily income.
+[f5g36] Spread every genoa out on the loft floor to inspect UV leech stitching every 24 months; if the thread looks chalky when you rub it, tape a repair flag on the clew and ask Mateo to call the skipper.
+[f5g37] Check each sealed transport cooler every 30 minutes and flag any unit that drifts outside 2.0 °C to 6.0 °C.
+[f5g38] Reconcile every whole-blood collection bag barcode against its paired pilot-tube labels before the van departs, and hold the batch if even one tube has no matching bag.
+[f5g39] Defer whole-blood donors for 56 days since their last donation, and only the charge nurse may override a borderline pulse check after a 10-minute seated rest.
+[f5g40] Log both who packed the cooler at the church hall and who broke the tamper seal at the main lab, zip-tie the replacement seal in red, and keep donor names off the courier clipboard.
+[f5g41] Wait until the sanctuary furnace has held the room within ±1.0 °C for at least 3 hours before tuning the reed ranks, because metal pipes drift flat as the air cools.
+[f5g42] Log every pipe in the Great chorus that measures more than 3.5 cents off A=440 Hz, and sort the worst drift to the top.
+[f5g43] Compare the ciphered-note report from Sunday's organist against our chest-leather replacement list so we bundle nearby repairs during the same scaffold rental.
+[f5g44] Only the church warden may hand out the loft padlock key; if a wooden bourdon pipe sounds breathy, tap the stopper gently with a rawhide mallet and leave a voice memo for Klaus before packing up.
+[f5g45] Hold every raw-milk tomme wheel for at least 60 days from make date before release, and list batches clearing aging in the next 5 days.
+[f5g46] Flip Rack 2 wheels every 48 hours and brush them with 3.2% brine; skip any wheel that was already washed today so we don't over-salt the rind.
+[f5g47] Match pasteurizer lot codes from Batch 118 against last week's farm-shop invoices so we know every buyer to notify if a culture test comes back off.
+[f5g48] If a cave wheel smells sharply ammoniated or feels slippery, pull it onto the oak quarantine board for Elena, and only Elena or the food-safety inspector may clear it back to retail.
+[f5g49] Match Tuesday evening voice check-ins against the county ARES roster by FCC callsign, and list registered stations that haven't checked in for 3 consecutive weeks.
+[f5g50] Alert the hilltop crew if the solar battery bank drops below 11.85 volts at dawn, and drop the repeater to low-power 5 watts until recharge.
+[f5g51] Only the repeater trustee or an Extra-class control operator may enable the cross-band link during a storm net, and every link-up must log the weather warning number.
+[f5g52] If the primary net controller goes silent for 4 minutes mid-storm, hand control to the backup station automatically, confirm the handoff on air with your callsign, and ask Yusuf to log the relay shift.
+[f5g53] Keep every newly pressed plant shipment inside the -20 °C blast freezer for 72 continuous hours before filing it in the main cabinets, because beetle larvae ruin dried sheets.
+[f5g54] Cross-check outgoing university loan manifests against returned herbarium sheet barcodes, flagging any borrowed specimen overdue by more than 30 days.
+[f5g55] Only the senior curator may authorize tissue sampling from a holotype sheet, and if a collector's locality tag is faded or uncertain, keep the original pencil note stapled beside the typed label.
+[f5g56] Never publish exact GPS coordinates for endangered orchids on the public portal—round them to a 10 km grid square instead—and have Beatriz verify the redaction before export.
+[f5g57] Match open youth-bike build tickets against the donated-parts bins by wheel diameter in inches and brake type, listing builds blocked by missing parts.
+[f5g58] Torque carbon stem bolts to 5.0 N·m with a +/-0.2 N·m tolerance, and send any torque wrench for recalibration once it passes 6 months or 500 uses.
+[f5g59] Only adult shop leads may operate the electric repair-stand lift; warn members who leave a project bike on the storage rack past 14 days, and reclaim parts after 30 days.
+[f5g60] Before any rebuilt commuter bike leaves the shop, take it for a block test ride, squeeze both brake levers hard, and get Keiko's signature on the safety hang-tag; if the headset feels gritty, put it straight back on Stand 1.
+
+
+WRITE YOUR ANSWERS to the file named in your task, in exactly this shape for every item, nothing else:
+### <id, e.g. F5B01 or f5g01>
+<your lines>

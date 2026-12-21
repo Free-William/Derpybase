@@ -706,7 +706,7 @@ class World:
         base = {"mid": m["mid"], "fac": snf["fac_id"]}
         adl = min(28, max(0, int(rng.gauss(17 + 3 * (m["frail"] > 0), 5))))
         bims = min(15, max(0, int(rng.gauss(6 if "DEM" in m["conds"] else 12, 3))))
-        self.mds.append(dict(base, a0310a="99", a0310b="01", a0310f="99", target=a + dt.timedelta(days=4),
+        self.mds.append(dict(base, a0310a="99", a0310b="01", a0310f="99", target=min(b, a + dt.timedelta(days=4)),
                              adl=adl, bims=bims, phq=rng.randint(0, 18), falls=int(rng.random() < 0.2),
                              ulcer_stage=rng.choice([0, 0, 0, 0, 2, 3, 4]) if "ULCER" in m["conds"] else 0,
                              wt_loss=int("MALN" in m["conds"] and rng.random() < 0.6)))

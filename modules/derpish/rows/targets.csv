@@ -44,11 +44,11 @@ read date,sql,"(CASE WHEN {2} = 'iso' AND TRIM({1}, char(9,10,11,12,13,28,29,30,
 day before,sql,"NULLIF(REPLACE(DATE({1}, '-1 day'), '0300-02-29', '0300-03-01'), '0000-12-31')",,SQL: hold underflow and correct SQLite 3.40.1 rendering March 1 of year 300 as February 29
 later of,sql,"MAX({1}, {2})",,
 earlier of,sql,"MIN({1}, {2})",,
-is one of,sql,"COALESCE(+({1}) COLLATE BINARY IN {2}, 0)",,"SQL: a missing value is not one of them, as in Python (B34 review)"
+is one of,sql,"COALESCE(+({1}) COLLATE BINARY IN {2}, 0)",,"SQL: a plain missing value is not one of them as in Python; a held input stays NULL (B34)"
 is empty,sql,"(TRIM(COALESCE({1}, ''), char(9, 10, 11, 12, 13, 28, 29, 30, 31, 32, 133, 160, 5760, 8192, 8193, 8194, 8195, 8196, 8197, 8198, 8199, 8200, 8201, 8202, 8232, 8233, 8239, 8287, 12288)) = '')",,SQL: trim every whitespace character recognized by Python str.strip (C55)
-is,sql,(+({1}) COLLATE BINARY IS +({2})),,SQL: IS compares missing inputs as values; unary plus removes SQLite column affinity without changing the stored value
-not,sql,(CASE WHEN {1} THEN 0 ELSE 1 END),,"SQL: a missing value counts as no, as in Python, not as unknown (B34 review)"
-either,sql,(CASE WHEN {1} THEN {2} ELSE {3} END),,
+is,sql,(+({1}) COLLATE BINARY IS +({2})),,"SQL: IS compares plain missing inputs (including computed blanks) as values; a held side stays NULL (B34)"
+not,sql,(CASE WHEN {1} THEN 0 ELSE 1 END),,"SQL: a plain missing value counts as no as in Python; a held input stays NULL (B34)"
+either,sql,(CASE WHEN {1} THEN {2} ELSE {3} END),,"SQL: a plain missing condition takes the else branch as in Python; a held condition stays NULL without forcing either branch (B34/CK1)"
 always,sql,1,,
 is before,sql,({1} < {2}),,
 plus,sql,(CASE WHEN typeof({1}) = 'integer' AND typeof({2}) = 'integer' AND abs(CAST({1} AS REAL) + {2}) >= 9.2e18 THEN NULL ELSE ({1} + {2}) END),,"SQL: NULL (held) when whole numbers would pass 64 bits, where SQLite turns them into inexact decimals (C55 numbers, codex/beast)"
@@ -77,9 +77,9 @@ newest of,python,"(held_last({1}, {2})[-1] if ({1}) else Held('nothing to take t
 larger of,python,"___held2(max, 'larger of')(None, {1}, {2})",,Python: preserve the first missing or held side
 larger of,sql,"MAX({1}, {2})",,
 both,python,"__both({1}, {2})",,Python: a known no decides it otherwise keep the first hold
-both,sql,({1} AND {2}),,
+both,sql,({1} AND {2}),,"SQL: plain missing counts as no; a known no decides over a held side while eager parse errors stay held (B34)"
 any of,python,"__any_of({1}, {2})",,Python: a known yes decides it otherwise keep the first hold
-any of,sql,({1} OR {2}),,
+any of,sql,({1} OR {2}),,"SQL: plain missing counts as no; a known yes decides over a held side while eager parse errors stay held (B34)"
 out of,python,"(({1}) if isinstance(({1}), Held) else Held('nothing on one side of out of', 'missing') if ({1}) is None else ({2}) if isinstance(({2}), Held) else Held('nothing on one side of out of', 'missing') if ({2}) is None else Held('out of nothing', 'cannot judge') if ({2}) == 0 else __import__('fractions').Fraction({1}) / __import__('fractions').Fraction({2}))",,Python: keep the first hold or missing side before checking for zero
 look up,python,"({1}[{2}] if {2} in {1} else Held('nothing kept under %r' % ({2},), 'missing'))",,Python: an absent key holds without creating a pile
 oldest of,python,"(held_last({1}, {2})[0] if ({1}) else Held('nothing to take the oldest of'))",,
@@ -128,7 +128,7 @@ days after within,python,"___held3(lambda a, b, n: 0 <= (a - b).days <= n, 'days
 not in,python,[x for x in {1} if x not in {2}],,
 nearest of,python,"(held_last({1}, {2})[0] if ({1}) else Held('nothing to take the nearest of'))",,
 week of,sql,"DATE({1}, '-' || ((CAST(strftime('%w', {1}) AS INTEGER) + 6) % 7) || ' days')",,
-day of month,sql,"(CASE WHEN typeof({1}) = 'text' AND {1} GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]' AND {1} COLLATE BINARY >= '0001-01' AND {2} BETWEEN 1 AND CASE WHEN {1} = '9999-12' THEN 31 ELSE CAST(strftime('%d', date({1} || '-01', '+1 month', '-1 day')) AS INTEGER) END THEN {1} || '-' || printf('%02d', {2}) END)",,
+day of month,sql,"(CASE WHEN typeof({1}) = 'text' AND instr({1}, char(0)) = 0 AND {1} GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]' AND {1} COLLATE BINARY >= '0001-01' AND (typeof({2}) = 'integer' OR (typeof({2}) = 'real' AND {2} > -9e999 AND {2} < 9e999)) AND CAST({2} AS INTEGER) BETWEEN 1 AND CASE WHEN {1} = '9999-12' THEN 31 ELSE CAST(strftime('%d', date({1} || '-01', '+1 month', '-1 day')) AS INTEGER) END THEN {1} || '-' || printf('%02d', CAST({2} AS INTEGER)) END)",,"SQL: accepts finite integer or real days (including divided by) truncated toward zero like int(n); past month-end is a plain blank; blank/malformed month or day < 1 is tracked as held by compile.py (B34)"
 rounded down to places,python,"___held2(lambda x, p: rounded_dir(x, p, 'down'), 'rounded down to places')(None, {1}, {2})",,
 rounded up to places,python,"___held2(lambda x, p: rounded_dir(x, p, 'up'), 'rounded up to places')(None, {1}, {2})",,
 pair up,python,"pair_up({1}, lambda pr: {2}(pr))",,

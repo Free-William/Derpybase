@@ -76,7 +76,7 @@
       h('table', {}, [h('tr', {}, ['cache', 'kept', 'memory', 'hits', 'disk', 'made', 'last'].map(t => h('th', { text: t })))].concat(
         Object.values(CACHE).map(c => h('tr', {}, [c.label, c.m.size + '/' + c.max, c.bytes ? (c.bytes / 1e6).toFixed(1) + ' MB' : '—', fmt(c.hits), c.disk ? (DISK.on() ? fmt(c.disks) : 'off') : '—', fmt(c.miss), c.ms ? c.ms.toFixed(1) + ' ms' : '—'].map(t => h('td', { text: String(t) })))))),
       ...R.tabs.map(t => h('p', { text: t.label + ': ' + t.cache + '. ' + t.why })),
-      h('p', { text: 'The store itself (every claim) lives once in the engine\'s memory and every tab reads it in place: ' + (W.mem.buffer.byteLength / 1e6).toFixed(0) + ' MB right now.' }));
+      h('p', { text: 'The store itself (every claim) lives once in the engine\'s memory and every tab reads it in place: ' + (W.mem.buffer.byteLength / 1e6).toFixed(0) + ' MB right now (' + (W.np ? Math.round((E.wb_heap() >>> 0) / W.np) : 0) + ' B/patient, ' + E.wb_cmode() + ' B/claim).' }));
   }
   let hudT = 0;
   function hud(what, ms, hit) {
@@ -115,8 +115,8 @@
     let lastPaint = 0;
     try {
       await W.generate(robots, seed, async (pass, done, all, lines) => {
-        const f = (pass === 'count' ? 0 : 0.5) + Math.min(1, done / all) * 0.5;
-        if (now() - lastPaint > 40) { lastPaint = now(); $('#lbar').style.width = (f * 100).toFixed(1) + '%'; $('#ln').textContent = (pass === 'count' ? 'Counting: ' : 'Writing: ') + fmt(Math.min(done, all)) + ' patients · ' + fmt(lines) + ' claim lines'; await new Promise(r => setTimeout(r, 0)); }
+        const f = pass === 'count' ? Math.min(1, done / all) * 0.5 : Math.min(1, done / all);
+        if (now() - lastPaint > 40) { lastPaint = now(); $('#lbar').style.width = (f * 100).toFixed(1) + '%'; $('#ln').textContent = (pass === 'count' ? 'Counting: ' : 'Making: ') + fmt(Math.min(done, all)) + ' patients · ' + fmt(lines) + ' claim lines'; await new Promise(r => setTimeout(r, 0)); }
       });
     } catch (e) {
       $('#ln').textContent = e.message + '. Pick a smaller scale.'; play('refuse'); return false;

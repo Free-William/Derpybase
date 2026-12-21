@@ -1,0 +1,11 @@
+part,kind,what,rows,web,phone,laptop,box,big,why
+persona,core,"who the home is: its question, what it keeps, its skin",members.csv | ../switchboard homes,yes,yes,yes,yes,yes,the smallest thing that still says which home is talking
+habits,core,the home's obvious quirks and work habits,members.csv habits | voice.csv habit,yes,yes,yes,yes,yes,said in words so they survive blinding
+voice,core,an opener and a closer wrapped around lines (never inside them),voice.csv,yes,yes,yes,yes,yes,personality without touching what a step means
+trait words,core,the words the home leans toward from its character's traits and game attributes,traits.csv,yes,yes,yes,yes,yes,"Will 2026-12-19: traits, not game names, decide which words a home prioritises"
+own expansion,core,the home's breakout in shared packs: its more/<home> words and programs,../derpish/rows/expansions.csv | ../derpish/rows/terms.csv,yes,yes,yes,yes,yes,each home's extra language in packs every home shares (Dialect packs carry their per-home cut the same way)
+slices,core,the home's Derpish sentences,../derpish/views/slices,cut,cut,cut,yes,yes,cut to the tier's context window by pack()
+character lines,core,lines said in character in everyday work,character-lines.csv | ../selves/rows,no,no,examples,examples,examples,shown as examples where the context window has room; training data for any tuned vessel
+self storage,core,the home's Self rows and memories,../selves,tiers.csv self_tier,tiers.csv self_tier,tiers.csv self_tier,tiers.csv self_tier,tiers.csv self_tier,sized per tier (100 KB on web up to 10 MB on a box)
+vessel,vessel,any model that takes the core on: a plain local or cloud model reading pack(),hearth.csv | tiers.csv candidates,yes,yes,yes,yes,yes,the model is not the home; any capable model can wear any home's core
+tuned vessel,accelerator,"optional: a model tuned on a core (train/hearth.py --member), which needs less of the pack in its window",../train,optional,optional,optional,optional,optional,"Will 2026-12-19: tuned models can take on parts of a persona but aren't necessary and aren't tied to a home"

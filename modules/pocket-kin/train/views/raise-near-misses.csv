@@ -1,0 +1,1141 @@
+high,reason,what broke,count,example plan
+nearest of,args,,78,"1. *sorted entries* is *library fair failed checks* in order of *failure time*.
+2. *selected* is the first of *sorted entries*.
+3. *answer* is *explain how to reproduce the failure* done your way (summarize, explain, write, draw, plot, play...), to *selected*."
+according to,args,,30,"1. *chain* is the *@chain field* of *it*.
+2. *version* is the *@version field* of *it*.
+3. *member* is the *@member field* of *it*.
+4. *month* is the *@month field* of *it*.
+5. *paid* is the *@paid field* of *it*.
+6. *status* is the *@status field* of *it*.
+7. *chain key* is a row with only its ""chain_id"" set to *chain*.
+8. *version key* is *chain key* with its ""version"" set to *version*.
+9. *member key* is *version key* with its ""member_id"" set to *member*.
+10. *month key* is *member key* with its ""month"" set to *month*.
+11. *amount key* is *month key* with its ""paid"" set to *paid*.
+12. *comparison key* is *amount key* with its ""status"" set to *status*.
+13. *groups* is *claims* put into groups by *comparison key*, earliest group first.
+14. *piles* is the piles of *groups*, in order.
+15. *copies* is how many there are in *it*.
+16. *repeated* is whether *copies* is at least *@two*.
+17. *candidates* is those of *piles* for which *repeated*.
+18. *answer* is *candidates* done your way (summarize, explain, write, draw, plot, play...), to *write a read only SQL check and ask which lines are safe to remove*."
+do,args,,30,"1. *chain* is the *@chain field* of *it*.
+2. *version* is the *@version field* of *it*.
+3. *member* is the *@member field* of *it*.
+4. *month* is the *@month field* of *it*.
+5. *paid* is the *@paid field* of *it*.
+6. *status* is the *@status field* of *it*.
+7. *chain key* is a row with only its ""chain_id"" set to *chain*.
+8. *version key* is *chain key* with its ""version"" set to *version*.
+9. *member key* is *version key* with its ""member_id"" set to *member*.
+10. *month key* is *member key* with its ""month"" set to *month*.
+11. *amount key* is *month key* with its ""paid"" set to *paid*.
+12. *comparison key* is *amount key* with its ""status"" set to *status*.
+13. *groups* is *claims* put into groups by *comparison key*, earliest group first.
+14. *piles* is the piles of *groups*, in order.
+15. *copies* is how many there are in *it*.
+16. *repeated* is whether *copies* is at least *@two*.
+17. *candidates* is those of *piles* for which *repeated*.
+18. *answer* is *candidates* done your way (summarize, explain, write, draw, plot, play...), to *write a read only SQL check and ask which lines are safe to remove*."
+undo,args,,30,"1. *chain* is the *@chain field* of *it*.
+2. *version* is the *@version field* of *it*.
+3. *member* is the *@member field* of *it*.
+4. *month* is the *@month field* of *it*.
+5. *paid* is the *@paid field* of *it*.
+6. *status* is the *@status field* of *it*.
+7. *chain key* is a row with only its ""chain_id"" set to *chain*.
+8. *version key* is *chain key* with its ""version"" set to *version*.
+9. *member key* is *version key* with its ""member_id"" set to *member*.
+10. *month key* is *member key* with its ""month"" set to *month*.
+11. *amount key* is *month key* with its ""paid"" set to *paid*.
+12. *comparison key* is *amount key* with its ""status"" set to *status*.
+13. *groups* is *claims* put into groups by *comparison key*, earliest group first.
+14. *piles* is the piles of *groups*, in order.
+15. *copies* is how many there are in *it*.
+16. *repeated* is whether *copies* is at least *@two*.
+17. *candidates* is those of *piles* for which *repeated*.
+18. *answer* is *candidates* done your way (summarize, explain, write, draw, plot, play...), to *write a read only SQL check and ask which lines are safe to remove*."
+ahead of,args,,21,"1. *request* is *booking extraction* done your way (summarize, explain, write, draw, plot, play...), to *dialogue*.
+2. *updated request* is *request* with its ""restaurant"" set to *@new restaurant*.
+3. *answer* is *updated request* with its ""ask_user"" set to *party size question*."
+ask,one word,"row 3 wants with, plan says your way",14,"1. *from* is *first* read as a day written *@date form*.
+2. *to* is *last* read as a day written *@date form*.
+3. *backwards* is whether *to* is before *from*.
+4. *held* is a row with only its ""held"" set to *amount*.
+5. *days* is every day from *from* to *to*, both of them counted.
+6. *total days* is how many there are in *days*.
+7. *month of* is the month that *it* is in.
+8. *days by month* is *days* put into groups by *month of*, earliest group first.
+9. *cents* is *amount* read as money in cents.
+10. *month days* is how many there are in *it*.
+11. *weighted cents* is *cents* times *month days*.
+12. *share* is *weighted cents* divided by *total days*.
+13. *floor cents* is *share* done your way (summarize, explain, write, draw, plot, play...), to *round down to whole cents*.
+14. *floors* is *floor cents* for each pile of *days by month*.
+15. *parts* is the piles of *floors*, in order.
+16. *allocated* is *parts* all added up.
+17. *leftover* is *cents* minus *allocated*.
+18. *allocation* is a row with only its ""months"" set to *floors*.
+19. *remainder* is *allocation* with its ""leftover"" set to *leftover*.
+20. *shared* is *remainder* done your way (summarize, explain, write, draw, plot, play...), to *give one leftover cent per month earliest first and return amounts in original units*.
+21. *result* is *held* when *backwards*, and if not, *shared*.
+22. *answer* is *result* done your way (summarize, explain, write, draw, plot, play...), to *write the corrected money_by_month function in standard Python*."
+every,one word,"row 3 wants with, plan says your way",14,"1. *from* is *first* read as a day written *@date form*.
+2. *to* is *last* read as a day written *@date form*.
+3. *backwards* is whether *to* is before *from*.
+4. *held* is a row with only its ""held"" set to *amount*.
+5. *days* is every day from *from* to *to*, both of them counted.
+6. *total days* is how many there are in *days*.
+7. *month of* is the month that *it* is in.
+8. *days by month* is *days* put into groups by *month of*, earliest group first.
+9. *cents* is *amount* read as money in cents.
+10. *month days* is how many there are in *it*.
+11. *weighted cents* is *cents* times *month days*.
+12. *share* is *weighted cents* divided by *total days*.
+13. *floor cents* is *share* done your way (summarize, explain, write, draw, plot, play...), to *round down to whole cents*.
+14. *floors* is *floor cents* for each pile of *days by month*.
+15. *parts* is the piles of *floors*, in order.
+16. *allocated* is *parts* all added up.
+17. *leftover* is *cents* minus *allocated*.
+18. *allocation* is a row with only its ""months"" set to *floors*.
+19. *remainder* is *allocation* with its ""leftover"" set to *leftover*.
+20. *shared* is *remainder* done your way (summarize, explain, write, draw, plot, play...), to *give one leftover cent per month earliest first and return amounts in original units*.
+21. *result* is *held* when *backwards*, and if not, *shared*.
+22. *answer* is *result* done your way (summarize, explain, write, draw, plot, play...), to *write the corrected money_by_month function in standard Python*."
+hand to,one word,"row 3 wants with, plan says your way",14,"1. *from* is *first* read as a day written *@date form*.
+2. *to* is *last* read as a day written *@date form*.
+3. *backwards* is whether *to* is before *from*.
+4. *held* is a row with only its ""held"" set to *amount*.
+5. *days* is every day from *from* to *to*, both of them counted.
+6. *total days* is how many there are in *days*.
+7. *month of* is the month that *it* is in.
+8. *days by month* is *days* put into groups by *month of*, earliest group first.
+9. *cents* is *amount* read as money in cents.
+10. *month days* is how many there are in *it*.
+11. *weighted cents* is *cents* times *month days*.
+12. *share* is *weighted cents* divided by *total days*.
+13. *floor cents* is *share* done your way (summarize, explain, write, draw, plot, play...), to *round down to whole cents*.
+14. *floors* is *floor cents* for each pile of *days by month*.
+15. *parts* is the piles of *floors*, in order.
+16. *allocated* is *parts* all added up.
+17. *leftover* is *cents* minus *allocated*.
+18. *allocation* is a row with only its ""months"" set to *floors*.
+19. *remainder* is *allocation* with its ""leftover"" set to *leftover*.
+20. *shared* is *remainder* done your way (summarize, explain, write, draw, plot, play...), to *give one leftover cent per month earliest first and return amounts in original units*.
+21. *result* is *held* when *backwards*, and if not, *shared*.
+22. *answer* is *result* done your way (summarize, explain, write, draw, plot, play...), to *write the corrected money_by_month function in standard Python*."
+tell,one word,"row 3 wants with, plan says your way",14,"1. *from* is *first* read as a day written *@date form*.
+2. *to* is *last* read as a day written *@date form*.
+3. *backwards* is whether *to* is before *from*.
+4. *held* is a row with only its ""held"" set to *amount*.
+5. *days* is every day from *from* to *to*, both of them counted.
+6. *total days* is how many there are in *days*.
+7. *month of* is the month that *it* is in.
+8. *days by month* is *days* put into groups by *month of*, earliest group first.
+9. *cents* is *amount* read as money in cents.
+10. *month days* is how many there are in *it*.
+11. *weighted cents* is *cents* times *month days*.
+12. *share* is *weighted cents* divided by *total days*.
+13. *floor cents* is *share* done your way (summarize, explain, write, draw, plot, play...), to *round down to whole cents*.
+14. *floors* is *floor cents* for each pile of *days by month*.
+15. *parts* is the piles of *floors*, in order.
+16. *allocated* is *parts* all added up.
+17. *leftover* is *cents* minus *allocated*.
+18. *allocation* is a row with only its ""months"" set to *floors*.
+19. *remainder* is *allocation* with its ""leftover"" set to *leftover*.
+20. *shared* is *remainder* done your way (summarize, explain, write, draw, plot, play...), to *give one leftover cent per month earliest first and return amounts in original units*.
+21. *result* is *held* when *backwards*, and if not, *shared*.
+22. *answer* is *result* done your way (summarize, explain, write, draw, plot, play...), to *write the corrected money_by_month function in standard Python*."
+until,one word,"row 3 wants with, plan says your way",14,"1. *from* is *first* read as a day written *@date form*.
+2. *to* is *last* read as a day written *@date form*.
+3. *backwards* is whether *to* is before *from*.
+4. *held* is a row with only its ""held"" set to *amount*.
+5. *days* is every day from *from* to *to*, both of them counted.
+6. *total days* is how many there are in *days*.
+7. *month of* is the month that *it* is in.
+8. *days by month* is *days* put into groups by *month of*, earliest group first.
+9. *cents* is *amount* read as money in cents.
+10. *month days* is how many there are in *it*.
+11. *weighted cents* is *cents* times *month days*.
+12. *share* is *weighted cents* divided by *total days*.
+13. *floor cents* is *share* done your way (summarize, explain, write, draw, plot, play...), to *round down to whole cents*.
+14. *floors* is *floor cents* for each pile of *days by month*.
+15. *parts* is the piles of *floors*, in order.
+16. *allocated* is *parts* all added up.
+17. *leftover* is *cents* minus *allocated*.
+18. *allocation* is a row with only its ""months"" set to *floors*.
+19. *remainder* is *allocation* with its ""leftover"" set to *leftover*.
+20. *shared* is *remainder* done your way (summarize, explain, write, draw, plot, play...), to *give one leftover cent per month earliest first and return amounts in original units*.
+21. *result* is *held* when *backwards*, and if not, *shared*.
+22. *answer* is *result* done your way (summarize, explain, write, draw, plot, play...), to *write the corrected money_by_month function in standard Python*."
+wait for,one word,"row 3 wants with, plan says your way",14,"1. *from* is *first* read as a day written *@date form*.
+2. *to* is *last* read as a day written *@date form*.
+3. *backwards* is whether *to* is before *from*.
+4. *held* is a row with only its ""held"" set to *amount*.
+5. *days* is every day from *from* to *to*, both of them counted.
+6. *total days* is how many there are in *days*.
+7. *month of* is the month that *it* is in.
+8. *days by month* is *days* put into groups by *month of*, earliest group first.
+9. *cents* is *amount* read as money in cents.
+10. *month days* is how many there are in *it*.
+11. *weighted cents* is *cents* times *month days*.
+12. *share* is *weighted cents* divided by *total days*.
+13. *floor cents* is *share* done your way (summarize, explain, write, draw, plot, play...), to *round down to whole cents*.
+14. *floors* is *floor cents* for each pile of *days by month*.
+15. *parts* is the piles of *floors*, in order.
+16. *allocated* is *parts* all added up.
+17. *leftover* is *cents* minus *allocated*.
+18. *allocation* is a row with only its ""months"" set to *floors*.
+19. *remainder* is *allocation* with its ""leftover"" set to *leftover*.
+20. *shared* is *remainder* done your way (summarize, explain, write, draw, plot, play...), to *give one leftover cent per month earliest first and return amounts in original units*.
+21. *result* is *held* when *backwards*, and if not, *shared*.
+22. *answer* is *result* done your way (summarize, explain, write, draw, plot, play...), to *write the corrected money_by_month function in standard Python*."
+when,one word,"row 3 wants with, plan says your way",14,"1. *from* is *first* read as a day written *@date form*.
+2. *to* is *last* read as a day written *@date form*.
+3. *backwards* is whether *to* is before *from*.
+4. *held* is a row with only its ""held"" set to *amount*.
+5. *days* is every day from *from* to *to*, both of them counted.
+6. *total days* is how many there are in *days*.
+7. *month of* is the month that *it* is in.
+8. *days by month* is *days* put into groups by *month of*, earliest group first.
+9. *cents* is *amount* read as money in cents.
+10. *month days* is how many there are in *it*.
+11. *weighted cents* is *cents* times *month days*.
+12. *share* is *weighted cents* divided by *total days*.
+13. *floor cents* is *share* done your way (summarize, explain, write, draw, plot, play...), to *round down to whole cents*.
+14. *floors* is *floor cents* for each pile of *days by month*.
+15. *parts* is the piles of *floors*, in order.
+16. *allocated* is *parts* all added up.
+17. *leftover* is *cents* minus *allocated*.
+18. *allocation* is a row with only its ""months"" set to *floors*.
+19. *remainder* is *allocation* with its ""leftover"" set to *leftover*.
+20. *shared* is *remainder* done your way (summarize, explain, write, draw, plot, play...), to *give one leftover cent per month earliest first and return amounts in original units*.
+21. *result* is *held* when *backwards*, and if not, *shared*.
+22. *answer* is *result* done your way (summarize, explain, write, draw, plot, play...), to *write the corrected money_by_month function in standard Python*."
+ask,one word,"row 1 wants new row, plan says with",12,"1. *chain* is the *@chain field* of *it*.
+2. *version* is the *@version field* of *it*.
+3. *member* is the *@member field* of *it*.
+4. *month* is the *@month field* of *it*.
+5. *paid* is the *@paid field* of *it*.
+6. *status* is the *@status field* of *it*.
+7. *chain key* is a row with only its ""chain_id"" set to *chain*.
+8. *version key* is *chain key* with its ""version"" set to *version*.
+9. *member key* is *version key* with its ""member_id"" set to *member*.
+10. *month key* is *member key* with its ""month"" set to *month*.
+11. *amount key* is *month key* with its ""paid"" set to *paid*.
+12. *comparison key* is *amount key* with its ""status"" set to *status*.
+13. *groups* is *claims* put into groups by *comparison key*, earliest group first.
+14. *piles* is the piles of *groups*, in order.
+15. *copies* is how many there are in *it*.
+16. *repeated* is whether *copies* is at least *@two*.
+17. *candidates* is those of *piles* for which *repeated*.
+18. *answer* is *candidates* done your way (summarize, explain, write, draw, plot, play...), to *write a read only SQL check and ask which lines are safe to remove*."
+average of,args,,12,"1. *eligible* is those of *elig* for which *in first quarter*.
+2. *months* is *eligible* with each thing kept just one time, earliest first.
+3. *chains* is *claims* put into groups by *chain id*, earliest group first.
+4. *latest* is *newest version once* for each pile of *chains*.
+5. *included* is those of *latest* for which *active and eligible*.
+6. *payments* is *paid amount* for each of *included*.
+7. *total* is *payments* all added up.
+8. *count* is how many there are in *months*.
+9. *pmpm* is *total* divided by *count*.
+10. *answer* is *SQLite query rounded to cents* done your way (summarize, explain, write, draw, plot, play...), to *pmpm*."
+every,one word,"row 1 wants new row, plan says with",12,"1. *chain* is the *@chain field* of *it*.
+2. *version* is the *@version field* of *it*.
+3. *member* is the *@member field* of *it*.
+4. *month* is the *@month field* of *it*.
+5. *paid* is the *@paid field* of *it*.
+6. *status* is the *@status field* of *it*.
+7. *chain key* is a row with only its ""chain_id"" set to *chain*.
+8. *version key* is *chain key* with its ""version"" set to *version*.
+9. *member key* is *version key* with its ""member_id"" set to *member*.
+10. *month key* is *member key* with its ""month"" set to *month*.
+11. *amount key* is *month key* with its ""paid"" set to *paid*.
+12. *comparison key* is *amount key* with its ""status"" set to *status*.
+13. *groups* is *claims* put into groups by *comparison key*, earliest group first.
+14. *piles* is the piles of *groups*, in order.
+15. *copies* is how many there are in *it*.
+16. *repeated* is whether *copies* is at least *@two*.
+17. *candidates* is those of *piles* for which *repeated*.
+18. *answer* is *candidates* done your way (summarize, explain, write, draw, plot, play...), to *write a read only SQL check and ask which lines are safe to remove*."
+hand to,one word,"row 1 wants new row, plan says with",12,"1. *chain* is the *@chain field* of *it*.
+2. *version* is the *@version field* of *it*.
+3. *member* is the *@member field* of *it*.
+4. *month* is the *@month field* of *it*.
+5. *paid* is the *@paid field* of *it*.
+6. *status* is the *@status field* of *it*.
+7. *chain key* is a row with only its ""chain_id"" set to *chain*.
+8. *version key* is *chain key* with its ""version"" set to *version*.
+9. *member key* is *version key* with its ""member_id"" set to *member*.
+10. *month key* is *member key* with its ""month"" set to *month*.
+11. *amount key* is *month key* with its ""paid"" set to *paid*.
+12. *comparison key* is *amount key* with its ""status"" set to *status*.
+13. *groups* is *claims* put into groups by *comparison key*, earliest group first.
+14. *piles* is the piles of *groups*, in order.
+15. *copies* is how many there are in *it*.
+16. *repeated* is whether *copies* is at least *@two*.
+17. *candidates* is those of *piles* for which *repeated*.
+18. *answer* is *candidates* done your way (summarize, explain, write, draw, plot, play...), to *write a read only SQL check and ask which lines are safe to remove*."
+tell,one word,"row 1 wants new row, plan says with",12,"1. *chain* is the *@chain field* of *it*.
+2. *version* is the *@version field* of *it*.
+3. *member* is the *@member field* of *it*.
+4. *month* is the *@month field* of *it*.
+5. *paid* is the *@paid field* of *it*.
+6. *status* is the *@status field* of *it*.
+7. *chain key* is a row with only its ""chain_id"" set to *chain*.
+8. *version key* is *chain key* with its ""version"" set to *version*.
+9. *member key* is *version key* with its ""member_id"" set to *member*.
+10. *month key* is *member key* with its ""month"" set to *month*.
+11. *amount key* is *month key* with its ""paid"" set to *paid*.
+12. *comparison key* is *amount key* with its ""status"" set to *status*.
+13. *groups* is *claims* put into groups by *comparison key*, earliest group first.
+14. *piles* is the piles of *groups*, in order.
+15. *copies* is how many there are in *it*.
+16. *repeated* is whether *copies* is at least *@two*.
+17. *candidates* is those of *piles* for which *repeated*.
+18. *answer* is *candidates* done your way (summarize, explain, write, draw, plot, play...), to *write a read only SQL check and ask which lines are safe to remove*."
+until,one word,"row 1 wants new row, plan says with",12,"1. *chain* is the *@chain field* of *it*.
+2. *version* is the *@version field* of *it*.
+3. *member* is the *@member field* of *it*.
+4. *month* is the *@month field* of *it*.
+5. *paid* is the *@paid field* of *it*.
+6. *status* is the *@status field* of *it*.
+7. *chain key* is a row with only its ""chain_id"" set to *chain*.
+8. *version key* is *chain key* with its ""version"" set to *version*.
+9. *member key* is *version key* with its ""member_id"" set to *member*.
+10. *month key* is *member key* with its ""month"" set to *month*.
+11. *amount key* is *month key* with its ""paid"" set to *paid*.
+12. *comparison key* is *amount key* with its ""status"" set to *status*.
+13. *groups* is *claims* put into groups by *comparison key*, earliest group first.
+14. *piles* is the piles of *groups*, in order.
+15. *copies* is how many there are in *it*.
+16. *repeated* is whether *copies* is at least *@two*.
+17. *candidates* is those of *piles* for which *repeated*.
+18. *answer* is *candidates* done your way (summarize, explain, write, draw, plot, play...), to *write a read only SQL check and ask which lines are safe to remove*."
+wait for,one word,"row 1 wants new row, plan says with",12,"1. *chain* is the *@chain field* of *it*.
+2. *version* is the *@version field* of *it*.
+3. *member* is the *@member field* of *it*.
+4. *month* is the *@month field* of *it*.
+5. *paid* is the *@paid field* of *it*.
+6. *status* is the *@status field* of *it*.
+7. *chain key* is a row with only its ""chain_id"" set to *chain*.
+8. *version key* is *chain key* with its ""version"" set to *version*.
+9. *member key* is *version key* with its ""member_id"" set to *member*.
+10. *month key* is *member key* with its ""month"" set to *month*.
+11. *amount key* is *month key* with its ""paid"" set to *paid*.
+12. *comparison key* is *amount key* with its ""status"" set to *status*.
+13. *groups* is *claims* put into groups by *comparison key*, earliest group first.
+14. *piles* is the piles of *groups*, in order.
+15. *copies* is how many there are in *it*.
+16. *repeated* is whether *copies* is at least *@two*.
+17. *candidates* is those of *piles* for which *repeated*.
+18. *answer* is *candidates* done your way (summarize, explain, write, draw, plot, play...), to *write a read only SQL check and ask which lines are safe to remove*."
+when,one word,"row 1 wants new row, plan says with",12,"1. *chain* is the *@chain field* of *it*.
+2. *version* is the *@version field* of *it*.
+3. *member* is the *@member field* of *it*.
+4. *month* is the *@month field* of *it*.
+5. *paid* is the *@paid field* of *it*.
+6. *status* is the *@status field* of *it*.
+7. *chain key* is a row with only its ""chain_id"" set to *chain*.
+8. *version key* is *chain key* with its ""version"" set to *version*.
+9. *member key* is *version key* with its ""member_id"" set to *member*.
+10. *month key* is *member key* with its ""month"" set to *month*.
+11. *amount key* is *month key* with its ""paid"" set to *paid*.
+12. *comparison key* is *amount key* with its ""status"" set to *status*.
+13. *groups* is *claims* put into groups by *comparison key*, earliest group first.
+14. *piles* is the piles of *groups*, in order.
+15. *copies* is how many there are in *it*.
+16. *repeated* is whether *copies* is at least *@two*.
+17. *candidates* is those of *piles* for which *repeated*.
+18. *answer* is *candidates* done your way (summarize, explain, write, draw, plot, play...), to *write a read only SQL check and ask which lines are safe to remove*."
+message,one word,"row 1 wants new row, plan says with",8,"1. *chain* is the *@chain field* of *it*.
+2. *version* is the *@version field* of *it*.
+3. *member* is the *@member field* of *it*.
+4. *month* is the *@month field* of *it*.
+5. *paid* is the *@paid field* of *it*.
+6. *status* is the *@status field* of *it*.
+7. *chain key* is a row with only its ""chain_id"" set to *chain*.
+8. *version key* is *chain key* with its ""version"" set to *version*.
+9. *member key* is *version key* with its ""member_id"" set to *member*.
+10. *month key* is *member key* with its ""month"" set to *month*.
+11. *amount key* is *month key* with its ""paid"" set to *paid*.
+12. *comparison key* is *amount key* with its ""status"" set to *status*.
+13. *groups* is *claims* put into groups by *comparison key*, earliest group first.
+14. *piles* is the piles of *groups*, in order.
+15. *copies* is how many there are in *it*.
+16. *repeated* is whether *copies* is at least *@two*.
+17. *candidates* is those of *piles* for which *repeated*.
+18. *answer* is *candidates* done your way (summarize, explain, write, draw, plot, play...), to *write a read only SQL check and ask which lines are safe to remove*."
+remind,one word,"row 1 wants new row, plan says with",8,"1. *chain* is the *@chain field* of *it*.
+2. *version* is the *@version field* of *it*.
+3. *member* is the *@member field* of *it*.
+4. *month* is the *@month field* of *it*.
+5. *paid* is the *@paid field* of *it*.
+6. *status* is the *@status field* of *it*.
+7. *chain key* is a row with only its ""chain_id"" set to *chain*.
+8. *version key* is *chain key* with its ""version"" set to *version*.
+9. *member key* is *version key* with its ""member_id"" set to *member*.
+10. *month key* is *member key* with its ""month"" set to *month*.
+11. *amount key* is *month key* with its ""paid"" set to *paid*.
+12. *comparison key* is *amount key* with its ""status"" set to *status*.
+13. *groups* is *claims* put into groups by *comparison key*, earliest group first.
+14. *piles* is the piles of *groups*, in order.
+15. *copies* is how many there are in *it*.
+16. *repeated* is whether *copies* is at least *@two*.
+17. *candidates* is those of *piles* for which *repeated*.
+18. *answer* is *candidates* done your way (summarize, explain, write, draw, plot, play...), to *write a read only SQL check and ask which lines are safe to remove*."
+count different,args,,5,"1. *back on* is the *@return field* of *it*.
+2. *none* is whether *back on* is empty.
+3. *returned* is the opposite of *none*.
+4. *intake* is the *@intake field* of *it*.
+5. *earlier leg* is the *@earlier field* of *it*.
+6. *direct* is whether *intake* is *@ambulance mark*.
+7. *earlier* is whether *earlier leg* is *@ambulance mark*.
+8. *either leg* is *direct* or *earlier*.
+9. *direct return* is both *returned* and *direct*.
+10. *any return* is both *returned* and *either leg*.
+11. *direct rows* is those of *visits* for which *direct return*.
+12. *all rows* is those of *visits* for which *any return*.
+13. *person of* is the *@person field* of *it*.
+14. *direct people* is *person of* for each of *direct rows*.
+15. *all people* is *person of* for each of *all rows*.
+16. *distinct direct* is *direct people* with each thing kept just one time, earliest first.
+17. *distinct all* is *all people* with each thing kept just one time, earliest first.
+18. *direct count* is how many there are in *distinct direct*.
+19. *inclusive count* is how many there are in *distinct all*.
+20. *counts* is a row with only its ""direct"" set to *direct count*.
+21. *alternatives* is *counts* with its ""inclusive"" set to *inclusive count*.
+22. *answer* is unsure, of the kind *ambulance definition* (missing, cannot judge, disagree, readings, late fix, worked out or guess): *alternatives*."
+ask,args,,4,"1. *chain* is the *@chain field* of *it*.
+2. *version* is the *@version field* of *it*.
+3. *member* is the *@member field* of *it*.
+4. *month* is the *@month field* of *it*.
+5. *paid* is the *@paid field* of *it*.
+6. *status* is the *@status field* of *it*.
+7. *chain key* is a row with only its ""chain_id"" set to *chain*.
+8. *version key* is *chain key* with its ""version"" set to *version*.
+9. *member key* is *version key* with its ""member_id"" set to *member*.
+10. *month key* is *member key* with its ""month"" set to *month*.
+11. *amount key* is *month key* with its ""paid"" set to *paid*.
+12. *comparison key* is *amount key* with its ""status"" set to *status*.
+13. *groups* is *claims* put into groups by *comparison key*, earliest group first.
+14. *piles* is the piles of *groups*, in order.
+15. *copies* is how many there are in *it*.
+16. *repeated* is whether *copies* is at least *@two*.
+17. *candidates* is those of *piles* for which *repeated*.
+18. *answer* is *candidates* done your way (summarize, explain, write, draw, plot, play...), to *write a read only SQL check and ask which lines are safe to remove*."
+ask,one word,"row 1 wants new row, plan says your way",4,"1. *request* is *booking extraction* done your way (summarize, explain, write, draw, plot, play...), to *dialogue*.
+2. *updated request* is *request* with its ""restaurant"" set to *@new restaurant*.
+3. *answer* is *updated request* with its ""ask_user"" set to *party size question*."
+count by,args,,4,"1. *eligible* is those of *elig* for which *in first quarter*.
+2. *months* is *eligible* with each thing kept just one time, earliest first.
+3. *chains* is *claims* put into groups by *chain id*, earliest group first.
+4. *latest* is *newest version once* for each pile of *chains*.
+5. *included* is those of *latest* for which *active and eligible*.
+6. *payments* is *paid amount* for each of *included*.
+7. *total* is *payments* all added up.
+8. *count* is how many there are in *months*.
+9. *pmpm* is *total* divided by *count*.
+10. *answer* is *SQLite query rounded to cents* done your way (summarize, explain, write, draw, plot, play...), to *pmpm*."
+count different,temp reused,an in-between step is used later,4,"1. *month* is the *@month field* of *it*.
+2. *january* is whether *month* is *@first month*.
+3. *february* is whether *month* is *@second month*.
+4. *march* is whether *month* is *@third month*.
+5. *first two* is *january* or *february*.
+6. *in quarter* is *first two* or *march*.
+7. *eligible rows* is those of *elig* for which *in quarter*.
+8. *member* is the *@member field* of *it*.
+9. *member key* is a row with only its ""member_id"" set to *member*.
+10. *member month* is *member key* with its ""month"" set to *month*.
+11. *keys* is *member month* for each of *eligible rows*.
+12. *member months* is *keys* with each thing kept just one time, earliest first.
+13. *denominator* is how many there are in *member months*.
+14. *chain* is the *@chain field* of *it*.
+15. *version* is the *@version field* of *it*.
+16. *chains* is *claims* put into groups by *chain*, earliest group first.
+17. *versions* is *it* in order of *version*.
+18. *newest* is the last of *versions*.
+19. *latest by chain* is *newest* for each pile of *chains*.
+20. *latest rows* is the piles of *latest by chain*, in order.
+21. *status* is the *@status field* of *it*.
+22. *cancelled* is whether *status* is *@cancel mark*.
+23. *live* is the opposite of *cancelled*.
+24. *eligible* is whether *member month* is one of *member months*.
+25. *counts* is both *live* and *eligible*.
+26. *counted claims* is those of *latest rows* for which *counts*.
+27. *paid* is the *@paid field* of *it*.
+28. *amounts* is *paid* for each of *counted claims*.
+29. *total* is *amounts* all added up.
+30. *pmpm* is *total* divided by *denominator*.
+31. *answer* is *pmpm* done your way (summarize, explain, write, draw, plot, play...), to *write one SQLite query for January through March 2026 rounded to cents*."
+every,args,,4,"1. *chain* is the *@chain field* of *it*.
+2. *version* is the *@version field* of *it*.
+3. *member* is the *@member field* of *it*.
+4. *month* is the *@month field* of *it*.
+5. *paid* is the *@paid field* of *it*.
+6. *status* is the *@status field* of *it*.
+7. *chain key* is a row with only its ""chain_id"" set to *chain*.
+8. *version key* is *chain key* with its ""version"" set to *version*.
+9. *member key* is *version key* with its ""member_id"" set to *member*.
+10. *month key* is *member key* with its ""month"" set to *month*.
+11. *amount key* is *month key* with its ""paid"" set to *paid*.
+12. *comparison key* is *amount key* with its ""status"" set to *status*.
+13. *groups* is *claims* put into groups by *comparison key*, earliest group first.
+14. *piles* is the piles of *groups*, in order.
+15. *copies* is how many there are in *it*.
+16. *repeated* is whether *copies* is at least *@two*.
+17. *candidates* is those of *piles* for which *repeated*.
+18. *answer* is *candidates* done your way (summarize, explain, write, draw, plot, play...), to *write a read only SQL check and ask which lines are safe to remove*."
+every,one word,"row 1 wants new row, plan says your way",4,"1. *request* is *booking extraction* done your way (summarize, explain, write, draw, plot, play...), to *dialogue*.
+2. *updated request* is *request* with its ""restaurant"" set to *@new restaurant*.
+3. *answer* is *updated request* with its ""ask_user"" set to *party size question*."
+hand to,args,,4,"1. *chain* is the *@chain field* of *it*.
+2. *version* is the *@version field* of *it*.
+3. *member* is the *@member field* of *it*.
+4. *month* is the *@month field* of *it*.
+5. *paid* is the *@paid field* of *it*.
+6. *status* is the *@status field* of *it*.
+7. *chain key* is a row with only its ""chain_id"" set to *chain*.
+8. *version key* is *chain key* with its ""version"" set to *version*.
+9. *member key* is *version key* with its ""member_id"" set to *member*.
+10. *month key* is *member key* with its ""month"" set to *month*.
+11. *amount key* is *month key* with its ""paid"" set to *paid*.
+12. *comparison key* is *amount key* with its ""status"" set to *status*.
+13. *groups* is *claims* put into groups by *comparison key*, earliest group first.
+14. *piles* is the piles of *groups*, in order.
+15. *copies* is how many there are in *it*.
+16. *repeated* is whether *copies* is at least *@two*.
+17. *candidates* is those of *piles* for which *repeated*.
+18. *answer* is *candidates* done your way (summarize, explain, write, draw, plot, play...), to *write a read only SQL check and ask which lines are safe to remove*."
+hand to,one word,"row 1 wants new row, plan says your way",4,"1. *request* is *booking extraction* done your way (summarize, explain, write, draw, plot, play...), to *dialogue*.
+2. *updated request* is *request* with its ""restaurant"" set to *@new restaurant*.
+3. *answer* is *updated request* with its ""ask_user"" set to *party size question*."
+message,args,,4,"1. *chain* is the *@chain field* of *it*.
+2. *version* is the *@version field* of *it*.
+3. *member* is the *@member field* of *it*.
+4. *month* is the *@month field* of *it*.
+5. *paid* is the *@paid field* of *it*.
+6. *status* is the *@status field* of *it*.
+7. *chain key* is a row with only its ""chain_id"" set to *chain*.
+8. *version key* is *chain key* with its ""version"" set to *version*.
+9. *member key* is *version key* with its ""member_id"" set to *member*.
+10. *month key* is *member key* with its ""month"" set to *month*.
+11. *amount key* is *month key* with its ""paid"" set to *paid*.
+12. *comparison key* is *amount key* with its ""status"" set to *status*.
+13. *groups* is *claims* put into groups by *comparison key*, earliest group first.
+14. *piles* is the piles of *groups*, in order.
+15. *copies* is how many there are in *it*.
+16. *repeated* is whether *copies* is at least *@two*.
+17. *candidates* is those of *piles* for which *repeated*.
+18. *answer* is *candidates* done your way (summarize, explain, write, draw, plot, play...), to *write a read only SQL check and ask which lines are safe to remove*."
+remind,args,,4,"1. *chain* is the *@chain field* of *it*.
+2. *version* is the *@version field* of *it*.
+3. *member* is the *@member field* of *it*.
+4. *month* is the *@month field* of *it*.
+5. *paid* is the *@paid field* of *it*.
+6. *status* is the *@status field* of *it*.
+7. *chain key* is a row with only its ""chain_id"" set to *chain*.
+8. *version key* is *chain key* with its ""version"" set to *version*.
+9. *member key* is *version key* with its ""member_id"" set to *member*.
+10. *month key* is *member key* with its ""month"" set to *month*.
+11. *amount key* is *month key* with its ""paid"" set to *paid*.
+12. *comparison key* is *amount key* with its ""status"" set to *status*.
+13. *groups* is *claims* put into groups by *comparison key*, earliest group first.
+14. *piles* is the piles of *groups*, in order.
+15. *copies* is how many there are in *it*.
+16. *repeated* is whether *copies* is at least *@two*.
+17. *candidates* is those of *piles* for which *repeated*.
+18. *answer* is *candidates* done your way (summarize, explain, write, draw, plot, play...), to *write a read only SQL check and ask which lines are safe to remove*."
+tell,args,,4,"1. *chain* is the *@chain field* of *it*.
+2. *version* is the *@version field* of *it*.
+3. *member* is the *@member field* of *it*.
+4. *month* is the *@month field* of *it*.
+5. *paid* is the *@paid field* of *it*.
+6. *status* is the *@status field* of *it*.
+7. *chain key* is a row with only its ""chain_id"" set to *chain*.
+8. *version key* is *chain key* with its ""version"" set to *version*.
+9. *member key* is *version key* with its ""member_id"" set to *member*.
+10. *month key* is *member key* with its ""month"" set to *month*.
+11. *amount key* is *month key* with its ""paid"" set to *paid*.
+12. *comparison key* is *amount key* with its ""status"" set to *status*.
+13. *groups* is *claims* put into groups by *comparison key*, earliest group first.
+14. *piles* is the piles of *groups*, in order.
+15. *copies* is how many there are in *it*.
+16. *repeated* is whether *copies* is at least *@two*.
+17. *candidates* is those of *piles* for which *repeated*.
+18. *answer* is *candidates* done your way (summarize, explain, write, draw, plot, play...), to *write a read only SQL check and ask which lines are safe to remove*."
+tell,one word,"row 1 wants new row, plan says your way",4,"1. *request* is *booking extraction* done your way (summarize, explain, write, draw, plot, play...), to *dialogue*.
+2. *updated request* is *request* with its ""restaurant"" set to *@new restaurant*.
+3. *answer* is *updated request* with its ""ask_user"" set to *party size question*."
+until,args,,4,"1. *chain* is the *@chain field* of *it*.
+2. *version* is the *@version field* of *it*.
+3. *member* is the *@member field* of *it*.
+4. *month* is the *@month field* of *it*.
+5. *paid* is the *@paid field* of *it*.
+6. *status* is the *@status field* of *it*.
+7. *chain key* is a row with only its ""chain_id"" set to *chain*.
+8. *version key* is *chain key* with its ""version"" set to *version*.
+9. *member key* is *version key* with its ""member_id"" set to *member*.
+10. *month key* is *member key* with its ""month"" set to *month*.
+11. *amount key* is *month key* with its ""paid"" set to *paid*.
+12. *comparison key* is *amount key* with its ""status"" set to *status*.
+13. *groups* is *claims* put into groups by *comparison key*, earliest group first.
+14. *piles* is the piles of *groups*, in order.
+15. *copies* is how many there are in *it*.
+16. *repeated* is whether *copies* is at least *@two*.
+17. *candidates* is those of *piles* for which *repeated*.
+18. *answer* is *candidates* done your way (summarize, explain, write, draw, plot, play...), to *write a read only SQL check and ask which lines are safe to remove*."
+until,one word,"row 1 wants new row, plan says your way",4,"1. *request* is *booking extraction* done your way (summarize, explain, write, draw, plot, play...), to *dialogue*.
+2. *updated request* is *request* with its ""restaurant"" set to *@new restaurant*.
+3. *answer* is *updated request* with its ""ask_user"" set to *party size question*."
+wait for,args,,4,"1. *chain* is the *@chain field* of *it*.
+2. *version* is the *@version field* of *it*.
+3. *member* is the *@member field* of *it*.
+4. *month* is the *@month field* of *it*.
+5. *paid* is the *@paid field* of *it*.
+6. *status* is the *@status field* of *it*.
+7. *chain key* is a row with only its ""chain_id"" set to *chain*.
+8. *version key* is *chain key* with its ""version"" set to *version*.
+9. *member key* is *version key* with its ""member_id"" set to *member*.
+10. *month key* is *member key* with its ""month"" set to *month*.
+11. *amount key* is *month key* with its ""paid"" set to *paid*.
+12. *comparison key* is *amount key* with its ""status"" set to *status*.
+13. *groups* is *claims* put into groups by *comparison key*, earliest group first.
+14. *piles* is the piles of *groups*, in order.
+15. *copies* is how many there are in *it*.
+16. *repeated* is whether *copies* is at least *@two*.
+17. *candidates* is those of *piles* for which *repeated*.
+18. *answer* is *candidates* done your way (summarize, explain, write, draw, plot, play...), to *write a read only SQL check and ask which lines are safe to remove*."
+wait for,one word,"row 1 wants new row, plan says your way",4,"1. *request* is *booking extraction* done your way (summarize, explain, write, draw, plot, play...), to *dialogue*.
+2. *updated request* is *request* with its ""restaurant"" set to *@new restaurant*.
+3. *answer* is *updated request* with its ""ask_user"" set to *party size question*."
+when,args,,4,"1. *chain* is the *@chain field* of *it*.
+2. *version* is the *@version field* of *it*.
+3. *member* is the *@member field* of *it*.
+4. *month* is the *@month field* of *it*.
+5. *paid* is the *@paid field* of *it*.
+6. *status* is the *@status field* of *it*.
+7. *chain key* is a row with only its ""chain_id"" set to *chain*.
+8. *version key* is *chain key* with its ""version"" set to *version*.
+9. *member key* is *version key* with its ""member_id"" set to *member*.
+10. *month key* is *member key* with its ""month"" set to *month*.
+11. *amount key* is *month key* with its ""paid"" set to *paid*.
+12. *comparison key* is *amount key* with its ""status"" set to *status*.
+13. *groups* is *claims* put into groups by *comparison key*, earliest group first.
+14. *piles* is the piles of *groups*, in order.
+15. *copies* is how many there are in *it*.
+16. *repeated* is whether *copies* is at least *@two*.
+17. *candidates* is those of *piles* for which *repeated*.
+18. *answer* is *candidates* done your way (summarize, explain, write, draw, plot, play...), to *write a read only SQL check and ask which lines are safe to remove*."
+when,one word,"row 1 wants new row, plan says your way",4,"1. *request* is *booking extraction* done your way (summarize, explain, write, draw, plot, play...), to *dialogue*.
+2. *updated request* is *request* with its ""restaurant"" set to *@new restaurant*.
+3. *answer* is *updated request* with its ""ask_user"" set to *party size question*."
+ask,one word,"row 3 wants with, plan says unsure as",3,"1. *back on* is the *@return field* of *it*.
+2. *none* is whether *back on* is empty.
+3. *returned* is the opposite of *none*.
+4. *intake* is the *@intake field* of *it*.
+5. *earlier leg* is the *@earlier field* of *it*.
+6. *direct* is whether *intake* is *@ambulance mark*.
+7. *earlier* is whether *earlier leg* is *@ambulance mark*.
+8. *either leg* is *direct* or *earlier*.
+9. *direct return* is both *returned* and *direct*.
+10. *any return* is both *returned* and *either leg*.
+11. *direct rows* is those of *visits* for which *direct return*.
+12. *all rows* is those of *visits* for which *any return*.
+13. *person of* is the *@person field* of *it*.
+14. *direct people* is *person of* for each of *direct rows*.
+15. *all people* is *person of* for each of *all rows*.
+16. *distinct direct* is *direct people* with each thing kept just one time, earliest first.
+17. *distinct all* is *all people* with each thing kept just one time, earliest first.
+18. *direct count* is how many there are in *distinct direct*.
+19. *inclusive count* is how many there are in *distinct all*.
+20. *counts* is a row with only its ""direct"" set to *direct count*.
+21. *alternatives* is *counts* with its ""inclusive"" set to *inclusive count*.
+22. *answer* is unsure, of the kind *ambulance definition* (missing, cannot judge, disagree, readings, late fix, worked out or guess): *alternatives*."
+every,one word,"row 3 wants with, plan says unsure as",3,"1. *back on* is the *@return field* of *it*.
+2. *none* is whether *back on* is empty.
+3. *returned* is the opposite of *none*.
+4. *intake* is the *@intake field* of *it*.
+5. *earlier leg* is the *@earlier field* of *it*.
+6. *direct* is whether *intake* is *@ambulance mark*.
+7. *earlier* is whether *earlier leg* is *@ambulance mark*.
+8. *either leg* is *direct* or *earlier*.
+9. *direct return* is both *returned* and *direct*.
+10. *any return* is both *returned* and *either leg*.
+11. *direct rows* is those of *visits* for which *direct return*.
+12. *all rows* is those of *visits* for which *any return*.
+13. *person of* is the *@person field* of *it*.
+14. *direct people* is *person of* for each of *direct rows*.
+15. *all people* is *person of* for each of *all rows*.
+16. *distinct direct* is *direct people* with each thing kept just one time, earliest first.
+17. *distinct all* is *all people* with each thing kept just one time, earliest first.
+18. *direct count* is how many there are in *distinct direct*.
+19. *inclusive count* is how many there are in *distinct all*.
+20. *counts* is a row with only its ""direct"" set to *direct count*.
+21. *alternatives* is *counts* with its ""inclusive"" set to *inclusive count*.
+22. *answer* is unsure, of the kind *ambulance definition* (missing, cannot judge, disagree, readings, late fix, worked out or guess): *alternatives*."
+hand to,one word,"row 3 wants with, plan says unsure as",3,"1. *back on* is the *@return field* of *it*.
+2. *none* is whether *back on* is empty.
+3. *returned* is the opposite of *none*.
+4. *intake* is the *@intake field* of *it*.
+5. *earlier leg* is the *@earlier field* of *it*.
+6. *direct* is whether *intake* is *@ambulance mark*.
+7. *earlier* is whether *earlier leg* is *@ambulance mark*.
+8. *either leg* is *direct* or *earlier*.
+9. *direct return* is both *returned* and *direct*.
+10. *any return* is both *returned* and *either leg*.
+11. *direct rows* is those of *visits* for which *direct return*.
+12. *all rows* is those of *visits* for which *any return*.
+13. *person of* is the *@person field* of *it*.
+14. *direct people* is *person of* for each of *direct rows*.
+15. *all people* is *person of* for each of *all rows*.
+16. *distinct direct* is *direct people* with each thing kept just one time, earliest first.
+17. *distinct all* is *all people* with each thing kept just one time, earliest first.
+18. *direct count* is how many there are in *distinct direct*.
+19. *inclusive count* is how many there are in *distinct all*.
+20. *counts* is a row with only its ""direct"" set to *direct count*.
+21. *alternatives* is *counts* with its ""inclusive"" set to *inclusive count*.
+22. *answer* is unsure, of the kind *ambulance definition* (missing, cannot judge, disagree, readings, late fix, worked out or guess): *alternatives*."
+tell,one word,"row 3 wants with, plan says unsure as",3,"1. *back on* is the *@return field* of *it*.
+2. *none* is whether *back on* is empty.
+3. *returned* is the opposite of *none*.
+4. *intake* is the *@intake field* of *it*.
+5. *earlier leg* is the *@earlier field* of *it*.
+6. *direct* is whether *intake* is *@ambulance mark*.
+7. *earlier* is whether *earlier leg* is *@ambulance mark*.
+8. *either leg* is *direct* or *earlier*.
+9. *direct return* is both *returned* and *direct*.
+10. *any return* is both *returned* and *either leg*.
+11. *direct rows* is those of *visits* for which *direct return*.
+12. *all rows* is those of *visits* for which *any return*.
+13. *person of* is the *@person field* of *it*.
+14. *direct people* is *person of* for each of *direct rows*.
+15. *all people* is *person of* for each of *all rows*.
+16. *distinct direct* is *direct people* with each thing kept just one time, earliest first.
+17. *distinct all* is *all people* with each thing kept just one time, earliest first.
+18. *direct count* is how many there are in *distinct direct*.
+19. *inclusive count* is how many there are in *distinct all*.
+20. *counts* is a row with only its ""direct"" set to *direct count*.
+21. *alternatives* is *counts* with its ""inclusive"" set to *inclusive count*.
+22. *answer* is unsure, of the kind *ambulance definition* (missing, cannot judge, disagree, readings, late fix, worked out or guess): *alternatives*."
+until,one word,"row 3 wants with, plan says unsure as",3,"1. *back on* is the *@return field* of *it*.
+2. *none* is whether *back on* is empty.
+3. *returned* is the opposite of *none*.
+4. *intake* is the *@intake field* of *it*.
+5. *earlier leg* is the *@earlier field* of *it*.
+6. *direct* is whether *intake* is *@ambulance mark*.
+7. *earlier* is whether *earlier leg* is *@ambulance mark*.
+8. *either leg* is *direct* or *earlier*.
+9. *direct return* is both *returned* and *direct*.
+10. *any return* is both *returned* and *either leg*.
+11. *direct rows* is those of *visits* for which *direct return*.
+12. *all rows* is those of *visits* for which *any return*.
+13. *person of* is the *@person field* of *it*.
+14. *direct people* is *person of* for each of *direct rows*.
+15. *all people* is *person of* for each of *all rows*.
+16. *distinct direct* is *direct people* with each thing kept just one time, earliest first.
+17. *distinct all* is *all people* with each thing kept just one time, earliest first.
+18. *direct count* is how many there are in *distinct direct*.
+19. *inclusive count* is how many there are in *distinct all*.
+20. *counts* is a row with only its ""direct"" set to *direct count*.
+21. *alternatives* is *counts* with its ""inclusive"" set to *inclusive count*.
+22. *answer* is unsure, of the kind *ambulance definition* (missing, cannot judge, disagree, readings, late fix, worked out or guess): *alternatives*."
+wait for,one word,"row 3 wants with, plan says unsure as",3,"1. *back on* is the *@return field* of *it*.
+2. *none* is whether *back on* is empty.
+3. *returned* is the opposite of *none*.
+4. *intake* is the *@intake field* of *it*.
+5. *earlier leg* is the *@earlier field* of *it*.
+6. *direct* is whether *intake* is *@ambulance mark*.
+7. *earlier* is whether *earlier leg* is *@ambulance mark*.
+8. *either leg* is *direct* or *earlier*.
+9. *direct return* is both *returned* and *direct*.
+10. *any return* is both *returned* and *either leg*.
+11. *direct rows* is those of *visits* for which *direct return*.
+12. *all rows* is those of *visits* for which *any return*.
+13. *person of* is the *@person field* of *it*.
+14. *direct people* is *person of* for each of *direct rows*.
+15. *all people* is *person of* for each of *all rows*.
+16. *distinct direct* is *direct people* with each thing kept just one time, earliest first.
+17. *distinct all* is *all people* with each thing kept just one time, earliest first.
+18. *direct count* is how many there are in *distinct direct*.
+19. *inclusive count* is how many there are in *distinct all*.
+20. *counts* is a row with only its ""direct"" set to *direct count*.
+21. *alternatives* is *counts* with its ""inclusive"" set to *inclusive count*.
+22. *answer* is unsure, of the kind *ambulance definition* (missing, cannot judge, disagree, readings, late fix, worked out or guess): *alternatives*."
+when,one word,"row 3 wants with, plan says unsure as",3,"1. *back on* is the *@return field* of *it*.
+2. *none* is whether *back on* is empty.
+3. *returned* is the opposite of *none*.
+4. *intake* is the *@intake field* of *it*.
+5. *earlier leg* is the *@earlier field* of *it*.
+6. *direct* is whether *intake* is *@ambulance mark*.
+7. *earlier* is whether *earlier leg* is *@ambulance mark*.
+8. *either leg* is *direct* or *earlier*.
+9. *direct return* is both *returned* and *direct*.
+10. *any return* is both *returned* and *either leg*.
+11. *direct rows* is those of *visits* for which *direct return*.
+12. *all rows* is those of *visits* for which *any return*.
+13. *person of* is the *@person field* of *it*.
+14. *direct people* is *person of* for each of *direct rows*.
+15. *all people* is *person of* for each of *all rows*.
+16. *distinct direct* is *direct people* with each thing kept just one time, earliest first.
+17. *distinct all* is *all people* with each thing kept just one time, earliest first.
+18. *direct count* is how many there are in *distinct direct*.
+19. *inclusive count* is how many there are in *distinct all*.
+20. *counts* is a row with only its ""direct"" set to *direct count*.
+21. *alternatives* is *counts* with its ""inclusive"" set to *inclusive count*.
+22. *answer* is unsure, of the kind *ambulance definition* (missing, cannot judge, disagree, readings, late fix, worked out or guess): *alternatives*."
+any where,one word,"row 3 wants at least, plan says divided by",2,"1. *unique rows* is *claim rows* with each thing kept just one time, earliest first.
+2. *newest* is those of *unique rows* for which *is newest version of chain*.
+3. *live* is those of *newest* for which *not cancelled*.
+4. *eligible claims* is those of *live* for which *member had eligibility that month*.
+5. *paid list* is *paid* for each of *eligible claims*.
+6. *total paid* is *paid list* all added up.
+7. *window months* is those of *elig rows* for which *month in window*.
+8. *member months* is how many there are in *window months*.
+9. *answer* is *total paid* divided by *member months*."
+average of,one word,"row 1 wants add up, plan says keep",2,"1. *unique rows* is *claim rows* with each thing kept just one time, earliest first.
+2. *newest* is those of *unique rows* for which *is newest version of chain*.
+3. *live* is those of *newest* for which *not cancelled*.
+4. *eligible claims* is those of *live* for which *member had eligibility that month*.
+5. *paid list* is *paid* for each of *eligible claims*.
+6. *total paid* is *paid list* all added up.
+7. *window months* is those of *elig rows* for which *month in window*.
+8. *member months* is how many there are in *window months*.
+9. *answer* is *total paid* divided by *member months*."
+any where,one word,"row 1 wants keep, plan says values of",1,"1. *chain* is the *@chain field* of *it*.
+2. *version* is the *@version field* of *it*.
+3. *member* is the *@member field* of *it*.
+4. *month* is the *@month field* of *it*.
+5. *paid* is the *@paid field* of *it*.
+6. *status* is the *@status field* of *it*.
+7. *chain key* is a row with only its ""chain_id"" set to *chain*.
+8. *version key* is *chain key* with its ""version"" set to *version*.
+9. *member key* is *version key* with its ""member_id"" set to *member*.
+10. *month key* is *member key* with its ""month"" set to *month*.
+11. *amount key* is *month key* with its ""paid"" set to *paid*.
+12. *comparison key* is *amount key* with its ""status"" set to *status*.
+13. *groups* is *claims* put into groups by *comparison key*, earliest group first.
+14. *piles* is the piles of *groups*, in order.
+15. *copies* is how many there are in *it*.
+16. *repeated* is whether *copies* is at least *@two*.
+17. *candidates* is those of *piles* for which *repeated*.
+18. *answer* is *candidates* done your way (summarize, explain, write, draw, plot, play...), to *write a read only SQL check and ask which lines are safe to remove*."
+any where,one word,"row 1 wants keep, plan says your way",1,"1. *draft* is *propose a numbered plan from first file through first report* done your way (summarize, explain, write, draw, plot, play...), to *new hospital monthly claims feed*.
+2. *steps* is how many there are in *draft*.
+3. *too long* is whether *steps* is at least *@first excess step*.
+4. *short plan* is *combine related checks into at most seven steps* done your way (summarize, explain, write, draw, plot, play...), to *draft*.
+5. *answer* is *short plan* when *too long*, and if not, *draft*."
+any where,one word,"row 3 wants at least, plan says count",1,"1. *visits* is the rows in *data*, file *T03-visits.csv*.
+2. *by ambulance* is those of *visits* for which *intake is ambulance*.
+3. *by earlier leg* is those of *visits* for which *earlier leg is ambulance*.
+4. *returned direct* is those of *by ambulance* for which *has back on*.
+5. *returned leg* is those of *by earlier leg* for which *has back on*.
+6. *direct count* is how many there are in *returned direct*.
+7. *leg count* is how many there are in *returned leg*.
+8. *both counts* is *direct count* plus *leg count*.
+9. *answer* is *both counts*, but held with the note ""14 if an earlier ambulance leg does not count"" when *leg meaning unsettled*."
+any where,order,count then at least then keep,1,"1. *chain* is the *@chain field* of *it*.
+2. *version* is the *@version field* of *it*.
+3. *member* is the *@member field* of *it*.
+4. *month* is the *@month field* of *it*.
+5. *paid* is the *@paid field* of *it*.
+6. *status* is the *@status field* of *it*.
+7. *chain key* is a row with only its ""chain_id"" set to *chain*.
+8. *version key* is *chain key* with its ""version"" set to *version*.
+9. *member key* is *version key* with its ""member_id"" set to *member*.
+10. *month key* is *member key* with its ""month"" set to *month*.
+11. *amount key* is *month key* with its ""paid"" set to *paid*.
+12. *comparison key* is *amount key* with its ""status"" set to *status*.
+13. *groups* is *claims* put into groups by *comparison key*, earliest group first.
+14. *piles* is the piles of *groups*, in order.
+15. *copies* is how many there are in *it*.
+16. *repeated* is whether *copies* is at least *@two*.
+17. *candidates* is those of *piles* for which *repeated*.
+18. *answer* is *candidates* done your way (summarize, explain, write, draw, plot, play...), to *write a read only SQL check and ask which lines are safe to remove*."
+ask,one word,"row 1 wants new row, plan says last of",1,"1. *restaurant* is the last of *restaurant mentions*.
+2. *request* is *earlier request* with its ""restaurant"" set to *restaurant*.
+3. *answer* is *request* with its ""ask_user"" set to *party size question*."
+ask,one word,"row 3 wants with, plan says each",1,"1. *month* is the *@month field* of *it*.
+2. *january* is whether *month* is *@first month*.
+3. *february* is whether *month* is *@second month*.
+4. *march* is whether *month* is *@third month*.
+5. *first two* is *january* or *february*.
+6. *in quarter* is *first two* or *march*.
+7. *eligible rows* is those of *elig* for which *in quarter*.
+8. *member* is the *@member field* of *it*.
+9. *member key* is a row with only its ""member_id"" set to *member*.
+10. *member month* is *member key* with its ""month"" set to *month*.
+11. *keys* is *member month* for each of *eligible rows*.
+12. *member months* is *keys* with each thing kept just one time, earliest first.
+13. *denominator* is how many there are in *member months*.
+14. *chain* is the *@chain field* of *it*.
+15. *version* is the *@version field* of *it*.
+16. *chains* is *claims* put into groups by *chain*, earliest group first.
+17. *versions* is *it* in order of *version*.
+18. *newest* is the last of *versions*.
+19. *latest by chain* is *newest* for each pile of *chains*.
+20. *latest rows* is the piles of *latest by chain*, in order.
+21. *status* is the *@status field* of *it*.
+22. *cancelled* is whether *status* is *@cancel mark*.
+23. *live* is the opposite of *cancelled*.
+24. *eligible* is whether *member month* is one of *member months*.
+25. *counts* is both *live* and *eligible*.
+26. *counted claims* is those of *latest rows* for which *counts*.
+27. *paid* is the *@paid field* of *it*.
+28. *amounts* is *paid* for each of *counted claims*.
+29. *total* is *amounts* all added up.
+30. *pmpm* is *total* divided by *denominator*.
+31. *answer* is *pmpm* done your way (summarize, explain, write, draw, plot, play...), to *write one SQLite query for January through March 2026 rounded to cents*."
+count where,args,,1,"1. *visits* is the rows in *data*, file *T03-visits.csv*.
+2. *by ambulance* is those of *visits* for which *intake is ambulance*.
+3. *by earlier leg* is those of *visits* for which *earlier leg is ambulance*.
+4. *returned direct* is those of *by ambulance* for which *has back on*.
+5. *returned leg* is those of *by earlier leg* for which *has back on*.
+6. *direct count* is how many there are in *returned direct*.
+7. *leg count* is how many there are in *returned leg*.
+8. *both counts* is *direct count* plus *leg count*.
+9. *answer* is *both counts*, but held with the note ""14 if an earlier ambulance leg does not count"" when *leg meaning unsettled*."
+every,one word,"row 1 wants new row, plan says last of",1,"1. *restaurant* is the last of *restaurant mentions*.
+2. *request* is *earlier request* with its ""restaurant"" set to *restaurant*.
+3. *answer* is *request* with its ""ask_user"" set to *party size question*."
+every,one word,"row 3 wants with, plan says each",1,"1. *month* is the *@month field* of *it*.
+2. *january* is whether *month* is *@first month*.
+3. *february* is whether *month* is *@second month*.
+4. *march* is whether *month* is *@third month*.
+5. *first two* is *january* or *february*.
+6. *in quarter* is *first two* or *march*.
+7. *eligible rows* is those of *elig* for which *in quarter*.
+8. *member* is the *@member field* of *it*.
+9. *member key* is a row with only its ""member_id"" set to *member*.
+10. *member month* is *member key* with its ""month"" set to *month*.
+11. *keys* is *member month* for each of *eligible rows*.
+12. *member months* is *keys* with each thing kept just one time, earliest first.
+13. *denominator* is how many there are in *member months*.
+14. *chain* is the *@chain field* of *it*.
+15. *version* is the *@version field* of *it*.
+16. *chains* is *claims* put into groups by *chain*, earliest group first.
+17. *versions* is *it* in order of *version*.
+18. *newest* is the last of *versions*.
+19. *latest by chain* is *newest* for each pile of *chains*.
+20. *latest rows* is the piles of *latest by chain*, in order.
+21. *status* is the *@status field* of *it*.
+22. *cancelled* is whether *status* is *@cancel mark*.
+23. *live* is the opposite of *cancelled*.
+24. *eligible* is whether *member month* is one of *member months*.
+25. *counts* is both *live* and *eligible*.
+26. *counted claims* is those of *latest rows* for which *counts*.
+27. *paid* is the *@paid field* of *it*.
+28. *amounts* is *paid* for each of *counted claims*.
+29. *total* is *amounts* all added up.
+30. *pmpm* is *total* divided by *denominator*.
+31. *answer* is *pmpm* done your way (summarize, explain, write, draw, plot, play...), to *write one SQLite query for January through March 2026 rounded to cents*."
+every where,one word,"row 4 wants is, plan says plus",1,"1. *visits* is the rows in *data*, file *T03-visits.csv*.
+2. *by ambulance* is those of *visits* for which *intake is ambulance*.
+3. *by earlier leg* is those of *visits* for which *earlier leg is ambulance*.
+4. *returned direct* is those of *by ambulance* for which *has back on*.
+5. *returned leg* is those of *by earlier leg* for which *has back on*.
+6. *direct count* is how many there are in *returned direct*.
+7. *leg count* is how many there are in *returned leg*.
+8. *both counts* is *direct count* plus *leg count*.
+9. *answer* is *both counts*, but held with the note ""14 if an earlier ambulance leg does not count"" when *leg meaning unsettled*."
+hand to,one word,"row 1 wants new row, plan says last of",1,"1. *restaurant* is the last of *restaurant mentions*.
+2. *request* is *earlier request* with its ""restaurant"" set to *restaurant*.
+3. *answer* is *request* with its ""ask_user"" set to *party size question*."
+hand to,one word,"row 3 wants with, plan says each",1,"1. *month* is the *@month field* of *it*.
+2. *january* is whether *month* is *@first month*.
+3. *february* is whether *month* is *@second month*.
+4. *march* is whether *month* is *@third month*.
+5. *first two* is *january* or *february*.
+6. *in quarter* is *first two* or *march*.
+7. *eligible rows* is those of *elig* for which *in quarter*.
+8. *member* is the *@member field* of *it*.
+9. *member key* is a row with only its ""member_id"" set to *member*.
+10. *member month* is *member key* with its ""month"" set to *month*.
+11. *keys* is *member month* for each of *eligible rows*.
+12. *member months* is *keys* with each thing kept just one time, earliest first.
+13. *denominator* is how many there are in *member months*.
+14. *chain* is the *@chain field* of *it*.
+15. *version* is the *@version field* of *it*.
+16. *chains* is *claims* put into groups by *chain*, earliest group first.
+17. *versions* is *it* in order of *version*.
+18. *newest* is the last of *versions*.
+19. *latest by chain* is *newest* for each pile of *chains*.
+20. *latest rows* is the piles of *latest by chain*, in order.
+21. *status* is the *@status field* of *it*.
+22. *cancelled* is whether *status* is *@cancel mark*.
+23. *live* is the opposite of *cancelled*.
+24. *eligible* is whether *member month* is one of *member months*.
+25. *counts* is both *live* and *eligible*.
+26. *counted claims* is those of *latest rows* for which *counts*.
+27. *paid* is the *@paid field* of *it*.
+28. *amounts* is *paid* for each of *counted claims*.
+29. *total* is *amounts* all added up.
+30. *pmpm* is *total* divided by *denominator*.
+31. *answer* is *pmpm* done your way (summarize, explain, write, draw, plot, play...), to *write one SQLite query for January through March 2026 rounded to cents*."
+newest of,temp reused,an in-between step is used later,1,"1. *turns* is *user turns* in order of *dialogue position*.
+2. *latest request* is the last of *turns*.
+3. *booking* is *extract restaurant, city, date, time and party size with null for missing fields* done your way (summarize, explain, write, draw, plot, play...), to *turns*.
+4. *restaurant* is *extract the replacement restaurant* done your way (summarize, explain, write, draw, plot, play...), to *latest request*.
+5. *current booking* is *booking* with its ""restaurant"" set to *restaurant*.
+6. *question* is *ask for one missing booking detail* done your way (summarize, explain, write, draw, plot, play...), to *current booking*.
+7. *answer* is *current booking* with its ""ask_user"" set to *question*."
+share where,one word,"row 4 wants out of, plan says plus",1,"1. *visits* is the rows in *data*, file *T03-visits.csv*.
+2. *by ambulance* is those of *visits* for which *intake is ambulance*.
+3. *by earlier leg* is those of *visits* for which *earlier leg is ambulance*.
+4. *returned direct* is those of *by ambulance* for which *has back on*.
+5. *returned leg* is those of *by earlier leg* for which *has back on*.
+6. *direct count* is how many there are in *returned direct*.
+7. *leg count* is how many there are in *returned leg*.
+8. *both counts* is *direct count* plus *leg count*.
+9. *answer* is *both counts*, but held with the note ""14 if an earlier ambulance leg does not count"" when *leg meaning unsettled*."
+tell,one word,"row 1 wants new row, plan says last of",1,"1. *restaurant* is the last of *restaurant mentions*.
+2. *request* is *earlier request* with its ""restaurant"" set to *restaurant*.
+3. *answer* is *request* with its ""ask_user"" set to *party size question*."
+tell,one word,"row 3 wants with, plan says each",1,"1. *month* is the *@month field* of *it*.
+2. *january* is whether *month* is *@first month*.
+3. *february* is whether *month* is *@second month*.
+4. *march* is whether *month* is *@third month*.
+5. *first two* is *january* or *february*.
+6. *in quarter* is *first two* or *march*.
+7. *eligible rows* is those of *elig* for which *in quarter*.
+8. *member* is the *@member field* of *it*.
+9. *member key* is a row with only its ""member_id"" set to *member*.
+10. *member month* is *member key* with its ""month"" set to *month*.
+11. *keys* is *member month* for each of *eligible rows*.
+12. *member months* is *keys* with each thing kept just one time, earliest first.
+13. *denominator* is how many there are in *member months*.
+14. *chain* is the *@chain field* of *it*.
+15. *version* is the *@version field* of *it*.
+16. *chains* is *claims* put into groups by *chain*, earliest group first.
+17. *versions* is *it* in order of *version*.
+18. *newest* is the last of *versions*.
+19. *latest by chain* is *newest* for each pile of *chains*.
+20. *latest rows* is the piles of *latest by chain*, in order.
+21. *status* is the *@status field* of *it*.
+22. *cancelled* is whether *status* is *@cancel mark*.
+23. *live* is the opposite of *cancelled*.
+24. *eligible* is whether *member month* is one of *member months*.
+25. *counts* is both *live* and *eligible*.
+26. *counted claims* is those of *latest rows* for which *counts*.
+27. *paid* is the *@paid field* of *it*.
+28. *amounts* is *paid* for each of *counted claims*.
+29. *total* is *amounts* all added up.
+30. *pmpm* is *total* divided by *denominator*.
+31. *answer* is *pmpm* done your way (summarize, explain, write, draw, plot, play...), to *write one SQLite query for January through March 2026 rounded to cents*."
+total of,order,add up then values of,1,"1. *chain* is the rows in *packet*, file *@chain file*.
+2. *received text* is the *@received field* of *it*.
+3. *received* is *received text* read as a day written *@date form*.
+4. *cutoff* is *@as of text* read as a day written *@date form*.
+5. *later* is whether *cutoff* is before *received*.
+6. *known then* is the opposite of *later*.
+7. *chain then* is those of *chain* for which *known then*.
+8. *paid then ~1* is the piles of *chain then*, in order.
+9. *paid then* is *paid then ~1* all added up.
+10. *paid now ~1* is the piles of *chain*, in order.
+11. *paid now* is *paid now ~1* all added up.
+12. *current payment* is a row with only its ""now"" set to *paid now*.
+13. *payments* is *current payment* with its ""2022-08-31"" set to *paid then*.
+14. *answer* is *state both net payments and the replacement dates in plain text* done your way (summarize, explain, write, draw, plot, play...), to *payments*."
+until,one word,"row 1 wants new row, plan says last of",1,"1. *restaurant* is the last of *restaurant mentions*.
+2. *request* is *earlier request* with its ""restaurant"" set to *restaurant*.
+3. *answer* is *request* with its ""ask_user"" set to *party size question*."
+until,one word,"row 3 wants with, plan says each",1,"1. *month* is the *@month field* of *it*.
+2. *january* is whether *month* is *@first month*.
+3. *february* is whether *month* is *@second month*.
+4. *march* is whether *month* is *@third month*.
+5. *first two* is *january* or *february*.
+6. *in quarter* is *first two* or *march*.
+7. *eligible rows* is those of *elig* for which *in quarter*.
+8. *member* is the *@member field* of *it*.
+9. *member key* is a row with only its ""member_id"" set to *member*.
+10. *member month* is *member key* with its ""month"" set to *month*.
+11. *keys* is *member month* for each of *eligible rows*.
+12. *member months* is *keys* with each thing kept just one time, earliest first.
+13. *denominator* is how many there are in *member months*.
+14. *chain* is the *@chain field* of *it*.
+15. *version* is the *@version field* of *it*.
+16. *chains* is *claims* put into groups by *chain*, earliest group first.
+17. *versions* is *it* in order of *version*.
+18. *newest* is the last of *versions*.
+19. *latest by chain* is *newest* for each pile of *chains*.
+20. *latest rows* is the piles of *latest by chain*, in order.
+21. *status* is the *@status field* of *it*.
+22. *cancelled* is whether *status* is *@cancel mark*.
+23. *live* is the opposite of *cancelled*.
+24. *eligible* is whether *member month* is one of *member months*.
+25. *counts* is both *live* and *eligible*.
+26. *counted claims* is those of *latest rows* for which *counts*.
+27. *paid* is the *@paid field* of *it*.
+28. *amounts* is *paid* for each of *counted claims*.
+29. *total* is *amounts* all added up.
+30. *pmpm* is *total* divided by *denominator*.
+31. *answer* is *pmpm* done your way (summarize, explain, write, draw, plot, play...), to *write one SQLite query for January through March 2026 rounded to cents*."
+wait for,one word,"row 1 wants new row, plan says last of",1,"1. *restaurant* is the last of *restaurant mentions*.
+2. *request* is *earlier request* with its ""restaurant"" set to *restaurant*.
+3. *answer* is *request* with its ""ask_user"" set to *party size question*."
+wait for,one word,"row 3 wants with, plan says each",1,"1. *month* is the *@month field* of *it*.
+2. *january* is whether *month* is *@first month*.
+3. *february* is whether *month* is *@second month*.
+4. *march* is whether *month* is *@third month*.
+5. *first two* is *january* or *february*.
+6. *in quarter* is *first two* or *march*.
+7. *eligible rows* is those of *elig* for which *in quarter*.
+8. *member* is the *@member field* of *it*.
+9. *member key* is a row with only its ""member_id"" set to *member*.
+10. *member month* is *member key* with its ""month"" set to *month*.
+11. *keys* is *member month* for each of *eligible rows*.
+12. *member months* is *keys* with each thing kept just one time, earliest first.
+13. *denominator* is how many there are in *member months*.
+14. *chain* is the *@chain field* of *it*.
+15. *version* is the *@version field* of *it*.
+16. *chains* is *claims* put into groups by *chain*, earliest group first.
+17. *versions* is *it* in order of *version*.
+18. *newest* is the last of *versions*.
+19. *latest by chain* is *newest* for each pile of *chains*.
+20. *latest rows* is the piles of *latest by chain*, in order.
+21. *status* is the *@status field* of *it*.
+22. *cancelled* is whether *status* is *@cancel mark*.
+23. *live* is the opposite of *cancelled*.
+24. *eligible* is whether *member month* is one of *member months*.
+25. *counts* is both *live* and *eligible*.
+26. *counted claims* is those of *latest rows* for which *counts*.
+27. *paid* is the *@paid field* of *it*.
+28. *amounts* is *paid* for each of *counted claims*.
+29. *total* is *amounts* all added up.
+30. *pmpm* is *total* divided by *denominator*.
+31. *answer* is *pmpm* done your way (summarize, explain, write, draw, plot, play...), to *write one SQLite query for January through March 2026 rounded to cents*."
+when,one word,"row 1 wants new row, plan says last of",1,"1. *restaurant* is the last of *restaurant mentions*.
+2. *request* is *earlier request* with its ""restaurant"" set to *restaurant*.
+3. *answer* is *request* with its ""ask_user"" set to *party size question*."
+when,one word,"row 3 wants with, plan says each",1,"1. *month* is the *@month field* of *it*.
+2. *january* is whether *month* is *@first month*.
+3. *february* is whether *month* is *@second month*.
+4. *march* is whether *month* is *@third month*.
+5. *first two* is *january* or *february*.
+6. *in quarter* is *first two* or *march*.
+7. *eligible rows* is those of *elig* for which *in quarter*.
+8. *member* is the *@member field* of *it*.
+9. *member key* is a row with only its ""member_id"" set to *member*.
+10. *member month* is *member key* with its ""month"" set to *month*.
+11. *keys* is *member month* for each of *eligible rows*.
+12. *member months* is *keys* with each thing kept just one time, earliest first.
+13. *denominator* is how many there are in *member months*.
+14. *chain* is the *@chain field* of *it*.
+15. *version* is the *@version field* of *it*.
+16. *chains* is *claims* put into groups by *chain*, earliest group first.
+17. *versions* is *it* in order of *version*.
+18. *newest* is the last of *versions*.
+19. *latest by chain* is *newest* for each pile of *chains*.
+20. *latest rows* is the piles of *latest by chain*, in order.
+21. *status* is the *@status field* of *it*.
+22. *cancelled* is whether *status* is *@cancel mark*.
+23. *live* is the opposite of *cancelled*.
+24. *eligible* is whether *member month* is one of *member months*.
+25. *counts* is both *live* and *eligible*.
+26. *counted claims* is those of *latest rows* for which *counts*.
+27. *paid* is the *@paid field* of *it*.
+28. *amounts* is *paid* for each of *counted claims*.
+29. *total* is *amounts* all added up.
+30. *pmpm* is *total* divided by *denominator*.
+31. *answer* is *pmpm* done your way (summarize, explain, write, draw, plot, play...), to *write one SQLite query for January through March 2026 rounded to cents*."

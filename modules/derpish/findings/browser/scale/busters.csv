@@ -1,0 +1,9 @@
+id,buster,share,where,what it breaks,expected
+B01,claims paid long after service,"lag exponential, mean 35 days, some past 200",claims.paid_day,"incurred vs cash months drift apart; a month never looks finished","Q2 shows two ratios that differ, both right"
+B04,county code nobody can map,1% of robots,tall county hold,"a dimension value that must not be guessed","county shows 'held', never dropped or put in a real county"
+B07,county moved mid-enrollment and the move is only proposed,15% move; 20% of moves proposed,tall county approval,"as-of joins that take the newest row whatever its approval","county shows 'not approved yet' for those months"
+B13,voids and replacements,3% of claims,claims.status,"naive sums double count; distinct counts of robots with a claim must skip voids","claims paid nets out; robots with a claim ignores voids"
+B22,retro capitation takebacks,2% of member months,cap paid months later,"cash and accrual capitation disagree for months","Q2 cash ratio jumps where takebacks land"
+B30,checks with no claim id,1% of checks,payments.claim,"a third hop (check to claim to robot) that silently drops rows","those checks show county 'held: no robot'"
+B31,ledger has no robot key,all ledger rows,ledger,"splitting the books by a robot attribute","the layer refuses with a reason (Q4 by county)"
+B33,packed chronic flags,9 flags in one int,tall chronic bits,"tools with no bitwise operators","heart failure is bit 1, tested with &"

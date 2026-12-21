@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Can you visualise the Cholera Outbreak? · DERPYBase Studio</title>
+<style>
+/* Two looks. A "Desk": light, square, calm, right rail. B "Night HUD": dark glass, pills over the viz's top right,
+   radial pocket, drawers slide over with a small 3-D swing. Contrast checked for body text >= 4.5:1 in both. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: inherit; }
+#app { display: flex; flex-direction: column; height: 100vh; }
+#head { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; gap: 2px 16px; padding: 10px 18px 8px; }
+#head .title { grid-column: 1; }
+#head .kicker { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
+#head h1 { margin: 0; font-size: 20px; font-weight: 650; }
+#head .credit { grid-column: 1; font-size: 12px; opacity: .85; }
+#head .credit .note { opacity: .8; }
+#head .tools { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 6px; align-items: center; }
+.tb { font: inherit; font-size: 12px; padding: 5px 10px; border-radius: 6px; cursor: pointer; transition: transform .12s, background .2s, box-shadow .2s; }
+.tb:active { transform: scale(.94); }
+#body { flex: 1; display: flex; min-height: 0; position: relative; }
+#stage { flex: 1; position: relative; min-width: 0; }
+#viz { position: absolute; inset: 0; overflow: auto; }
+#viz svg { display: block; }
+#rail { width: 300px; overflow: auto; padding: 8px 10px 20px; }
+.drawer { margin: 0 0 8px; border-radius: 8px; }
+.drawer summary { cursor: pointer; padding: 8px 10px; font-weight: 600; list-style: none; user-select: none; }
+.drawer summary::before { content: '▸'; display: inline-block; width: 14px; transition: transform .2s; }
+.drawer[open] summary::before { transform: rotate(90deg); }
+.dbody { padding: 0 10px 10px; }
+.blurb { font-size: 12px; opacity: .8; margin: 0 0 8px; }
+.ctl { margin: 0 0 12px; }
+.clab { display: block; font-size: 12px; font-weight: 600; margin: 0 0 4px; }
+.ctl .about { font-size: 11px; opacity: .75; margin: 4px 0 0; }
+.seg { display: inline-flex; border-radius: 7px; overflow: hidden; }
+.seg button { font: inherit; font-size: 12px; padding: 5px 10px; border: 0; cursor: pointer; transition: background .18s, color .18s, transform .1s; }
+.seg button:active { transform: scale(.95); }
+.ctl input[type=range] { width: 150px; vertical-align: middle; }
+.ctl output { font-variant-numeric: tabular-nums; font-size: 12px; margin-left: 6px; }
+.chip { display: grid; grid-template-columns: 1fr auto; gap: 0 6px; padding: 6px 8px; margin: 0 0 5px; border-radius: 6px; font-size: 12px; }
+.chip small { grid-column: 1 / span 2; opacity: .75; }
+.chip .kind { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; opacity: .8; }
+.fix { padding: 8px; border-radius: 7px; margin: 0 0 8px; font-size: 12px; }
+.fix .hk { font-weight: 650; margin-bottom: 4px; }
+.fix .tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-right: 6px; }
+.fix .tb-way, .fix .st-way { margin: 3px 0; }
+.fix .where { font-size: 10px; opacity: .7; margin-top: 4px; font-family: ui-monospace, monospace; }
+#tip { position: fixed; z-index: 30; pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s; max-width: 320px; padding: 8px 10px; border-radius: 8px; font-size: 12px; }
+#tip.on { opacity: 1; transform: none; }
+#tip b { font-weight: 650; }
+#tip .lin { display: block; margin-top: 5px; font-size: 11px; opacity: .8; border-top: 1px solid currentColor; padding-top: 4px; }
+#pills { position: absolute; top: 8px; right: 12px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; max-width: 70%; pointer-events: auto; }
+#pills .ctl { margin: 0; padding: 4px 8px; border-radius: 999px; display: flex; align-items: center; gap: 6px; }
+#pills .clab { margin: 0; display: inline; font-size: 11px; }
+#pocket { position: fixed; z-index: 40; }
+#pocket.list { background: #fff; border: 1px solid #c9ccd2; border-radius: 8px; padding: 4px; box-shadow: 0 6px 20px rgba(0,0,0,.15); }
+#pocket.list .pk { display: block; width: 100%; text-align: left; }
+#pocket .pk { font: inherit; font-size: 12px; padding: 5px 10px; border: 0; border-radius: 6px; cursor: pointer; background: transparent; }
+#pocket.ring .pk { position: absolute; left: -36px; top: -14px; width: 72px; border-radius: 999px; opacity: 0; transition: transform .28s cubic-bezier(.3,1.5,.5,1), opacity .2s; transform: none !important; }
+#pocket.ring.in .pk { opacity: 1; transform: var(--t) !important; }
+.mark { transition: opacity .25s, transform .25s; }
+.panel { cursor: default; }
+.panel:hover .pbg { opacity: 1; }
+.pbg { opacity: 0; transition: opacity .2s; }
+.dimmed { opacity: .18; }
+:focus-visible { outline: 2px solid #2f6fe4; outline-offset: 2px; }
+.calm *, .calm *::before, .calm *::after { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* ---------- Look A: Desk ---------- */
+.look-a { background: #f7f7f5; color: #1d2025; }
+.look-a #head { background: #fff; border-bottom: 1px solid #dfe1e5; }
+.look-a .tb { background: #fff; border: 1px solid #c9ccd2; color: #1d2025; }
+.look-a .tb:hover { background: #f0f2f5; }
+.look-a #rail { background: #fff; border-left: 1px solid #dfe1e5; }
+.look-a .drawer { border: 1px solid #e3e5e8; }
+.look-a .seg { border: 1px solid #c9ccd2; }
+.look-a .seg button { background: #fff; color: #1d2025; }
+.look-a .seg button.on { background: #1d2025; color: #fff; }
+.look-a .chip { background: #f3f4f6; }
+.look-a .chip.measure { background: #eef3fb; }
+.look-a .fix { background: #fafafa; border: 1px solid #e6e7ea; }
+.look-a .fix .tag.t { background: #e8e8e8; color: #333; }
+.look-a .fix .tag.s { background: #1d2025; color: #fff; }
+.look-a #tip { background: #fff; color: #1d2025; border: 1px solid #c9ccd2; box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+.look-a #pills { display: none; }
+.look-a .ink { fill: #1d2025; } .look-a .ink2 { fill: #5b6068; } .look-a .grid { stroke: #e4e6ea; } .look-a .axis { stroke: #9aa0a8; }
+
+/* ---------- Look B: Night HUD ---------- */
+.look-b { background: radial-gradient(1200px 700px at 30% 10%, #1a2340 0%, #0b0f1c 55%, #070910 100%); color: #e8ecf5; }
+.look-b #head { background: rgba(10,14,26,.6); backdrop-filter: blur(6px); border-bottom: 1px solid rgba(120,160,255,.18); }
+.look-b #head h1 { letter-spacing: .02em; text-shadow: 0 0 18px rgba(120,170,255,.35); }
+.look-b .tb { background: rgba(255,255,255,.06); border: 1px solid rgba(140,180,255,.3); color: #e8ecf5; }
+.look-b .tb:hover { background: rgba(140,180,255,.16); box-shadow: 0 0 12px rgba(120,170,255,.35); }
+.look-b #rail { position: absolute; right: 0; top: 0; bottom: 0; width: 320px; background: rgba(12,16,30,.92); border-left: 1px solid rgba(120,160,255,.2);
+  transform: perspective(900px) translateX(calc(100% - 34px)) rotateY(-14deg); transform-origin: right center; transition: transform .45s cubic-bezier(.2,1.2,.4,1); z-index: 20; }
+.look-b #rail:hover, .look-b #rail:focus-within { transform: perspective(900px) translateX(0) rotateY(0); }
+.look-b #rail::before { content: '⟨ layer · controls · how'; position: absolute; left: 8px; top: 50%; writing-mode: vertical-rl; transform: translateY(-50%) rotate(180deg); font-size: 11px; letter-spacing: .12em; color: #9fb6ff; }
+.look-b #rail:hover::before, .look-b #rail:focus-within::before { opacity: 0; }
+.look-b #stage { margin-right: 34px; }
+.look-b .drawer { border: 1px solid rgba(120,160,255,.18); background: rgba(255,255,255,.03); }
+.look-b .seg { border: 1px solid rgba(140,180,255,.35); }
+.look-b .seg button { background: transparent; color: #cfd8ee; }
+.look-b .seg button.on { background: linear-gradient(180deg,#5d8bff,#3a5fd8); color: #fff; box-shadow: 0 0 10px rgba(93,139,255,.6); }
+.look-b .chip { background: rgba(255,255,255,.05); }
+.look-b .chip.measure { background: rgba(93,139,255,.12); }
+.look-b .fix { background: rgba(255,255,255,.04); border: 1px solid rgba(120,160,255,.15); }
+.look-b .fix .tag.t { background: #39404f; color: #dfe4ee; }
+.look-b .fix .tag.s { background: #5d8bff; color: #fff; }
+.look-b #pills .ctl { background: rgba(14,20,38,.82); border: 1px solid rgba(140,180,255,.3); box-shadow: 0 4px 18px rgba(0,0,0,.35); }
+.look-b #tip { background: rgba(14,20,38,.95); color: #e8ecf5; border: 1px solid rgba(140,180,255,.4); box-shadow: 0 0 22px rgba(93,139,255,.3); }
+.look-b #pocket.ring .pk { background: rgba(14,20,38,.95); color: #e8ecf5; border: 1px solid rgba(140,180,255,.45); box-shadow: 0 0 12px rgba(93,139,255,.35); }
+.look-b #pocket.ring .pk.on { background: #5d8bff; color: #fff; }
+.look-b .ink { fill: #e8ecf5; } .look-b .ink2 { fill: #a9b3c8; } .look-b .grid { stroke: rgba(160,180,230,.12); } .look-b .axis { stroke: rgba(160,180,230,.4); }
+.look-b #viz { top: 50px; }
+.look-b #rail > * { opacity: 0; transition: opacity .25s; }
+.look-b #rail:hover > *, .look-b #rail:focus-within > * { opacity: 1; }
+.seg { flex-wrap: wrap; }
+
+</style></head><body>
+<script>
+var WK = {"tables":{"deaths":{"data":{"death_id":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274,275,276,277,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305,306,307,308,309,310,311,312,313,314,315,316,317,318,319,320,321,322,323,324,325,326,327,328,329,330,331,332,333,334,335,336,337,338,339,340,341,342,343,344,345,346,347,348,349,350,351,352,353,354,355,356,357,358,359,360,361,362,363,364,365,366,367,368,369,370,371,372,373,374,375,376,377,378,379,380,381,382,383,384,385,386,387,388,389,390,391,392,393,394,395,396,397,398,399,400,401,402,403,404,405,406,407,408,409,410,411,412,413,414,415,416,417,418,419,420,421,422,423,424,425,426,427,428,429,430,431,432,433,434,435,436,437,438,439,440,441,442,443,444,445,446,447,448,449,450,451,452,453,454,455,456,457,458,459,460,461,462,463,464,465,466,467,468,469,470,471,472,473,474,475,476,477,478,479,480,481,482,483,484,485,486,487,488,489],"lon":[-0.1379138,-0.1379138,-0.1379138,-0.1378743,-0.1378743,-0.1378554,-0.1378032,-0.1377207,-0.1377207,-0.1377207,-0.1377207,-0.1374858,-0.1374858,-0.1381814,-0.1381814,-0.1379671,-0.1379671,-0.1382633,-0.1382633,-0.1382633,-0.1382031,-0.1382031,-0.1383218,-0.1383218,-0.1385481,-0.1384031,-0.1384031,-0.1384031,-0.1383538,-0.138316,-0.138316,-0.138316,-0.138316,-0.1385739,-0.1386277,-0.1377969,-0.1377608,-0.1377608,-0.1377608,-0.1377608,-0.1377098,-0.1377098,-0.1377098,-0.1387056,-0.1387056,-0.1387371,-0.1389961,-0.1389961,-0.1389159,-0.1389159,-0.1388088,-0.1388088,-0.1386695,-0.1386982,-0.138795,-0.138795,-0.138795,-0.1388105,-0.1391073,-0.1392431,-0.1391932,-0.139541,-0.139541,-0.1396797,-0.1396797,-0.1400269,-0.1390666,-0.1396304,-0.139227,-0.1392265,-0.1392265,-0.1390718,-0.1390718,-0.1390718,-0.1390718,-0.1390718,-0.1390718,-0.1390718,-0.1390718,-0.1389216,-0.1389216,-0.1391124,-0.1383527,-0.1386042,-0.1380874,-0.1380273,-0.1379791,-0.1379791,-0.1379791,-0.1379791,-0.1380708,-0.1382031,-0.1377826,-0.1377454,-0.137664,-0.137664,-0.137664,-0.137664,-0.137613,-0.1374256,-0.1373466,-0.137299,-0.136898,-0.1371042,-0.1371042,-0.1369484,-0.1376457,-0.1374875,-0.1373827,-0.1373827,-0.1373277,-0.1372721,-0.1374434,-0.1374434,-0.1375557,-0.1375557,-0.1374755,-0.1374079,-0.1374079,-0.1373489,-0.1373489,-0.1373489,-0.1370584,-0.1369913,-0.1369913,-0.1369913,-0.1369913,-0.1369031,-0.1369031,-0.1369031,-0.1369031,-0.1369031,-0.1369031,-0.1369031,-0.1369031,-0.1369031,-0.1369031,-0.1369031,-0.1369031,-0.1369031,-0.1369031,-0.1369031,-0.1368063,-0.1368063,-0.1368063,-0.1367094,-0.1367094,-0.1367094,-0.1367094,-0.1364614,-0.1364614,-0.1364614,-0.1364614,-0.1364614,-0.136235,-0.136235,-0.136274,-0.1363542,-0.1363542,-0.1364298,-0.1365347,-0.1366785,-0.136859,-0.1362138,-0.1365175,-0.1364871,-0.1363897,-0.1362855,-0.1363049,-0.1362568,-0.1361606,-0.136125,-0.1360855,-0.1360855,-0.1360391,-0.136215,-0.1358632,-0.1358632,-0.1358632,-0.1358632,-0.1358649,-0.1358649,-0.1358002,-0.135728,-0.135728,-0.135728,-0.135728,-0.1350502,-0.1350502,-0.1350502,-0.1350502,-0.1351098,-0.1353023,-0.1353023,-0.1353023,-0.1353023,-0.1352902,-0.1354037,-0.1357715,-0.1357715,-0.135862,-0.135909,-0.135909,-0.1359818,-0.1359818,-0.1359818,-0.1360505,-0.1361187,-0.1361187,-0.1361187,-0.1361187,-0.1360179,-0.1360614,-0.1352856,-0.1352856,-0.1352856,-0.1352856,-0.1352856,-0.1352856,-0.1352856,-0.1351057,-0.1351057,-0.1351057,-0.1346021,-0.1346021,-0.1346021,-0.1346021,-0.1346021,-0.1346021,-0.1346021,-0.1346021,-0.1344583,-0.1349298,-0.1350788,-0.1350788,-0.1350788,-0.1350788,-0.1350788,-0.1343408,-0.1343408,-0.1343408,-0.1343408,-0.1343408,-0.1343408,-0.1343408,-0.1343408,-0.1344692,-0.1344692,-0.1343924,-0.1345167,-0.1345763,-0.1345763,-0.1346319,-0.1347047,-0.1347047,-0.1351728,-0.1351728,-0.134829,-0.134829,-0.134829,-0.1350828,-0.135292,-0.135292,-0.1349768,-0.1349768,-0.1357406,-0.1357406,-0.1357406,-0.1356965,-0.1356902,-0.1356902,-0.1356134,-0.1355905,-0.135508,-0.1357595,-0.1360219,-0.1360219,-0.1360219,-0.1361182,-0.1361182,-0.1361182,-0.1362024,-0.1362024,-0.1362024,-0.1350164,-0.1350164,-0.1350164,-0.1347545,-0.1348897,-0.1348897,-0.1350112,-0.1333175,-0.1331107,-0.1331674,-0.1331674,-0.1327721,-0.1337071,-0.1337243,-0.1338607,-0.1338607,-0.13382,-0.13382,-0.1341277,-0.1339232,-0.1346371,-0.134731,-0.1349579,-0.1348313,-0.1347494,-0.1340366,-0.1340366,-0.1340366,-0.1340366,-0.1340366,-0.1338332,-0.134354,-0.1343844,-0.1343844,-0.1344354,-0.1344354,-0.1346416,-0.1343242,-0.1342131,-0.1341781,-0.1340773,-0.1340773,-0.1341254,-0.1341254,-0.133796,-0.133796,-0.133796,-0.133796,-0.133796,-0.1339048,-0.1338154,-0.133714,-0.1337369,-0.1336407,-0.1336407,-0.1336407,-0.1336407,-0.1335232,-0.1334041,-0.1334041,-0.1332906,-0.1345156,-0.1352782,-0.1353962,-0.1359474,-0.1368871,-0.1368871,-0.1368871,-0.1366848,-0.135614,-0.1355177,-0.1355177,-0.1348662,-0.1347012,-0.1347786,-0.1356203,-0.135512,-0.1356019,-0.1356019,-0.1353195,-0.1355062,-0.1352782,-0.1352782,-0.1353859,-0.1353859,-0.1353859,-0.1360786,-0.1360786,-0.1362133,-0.1362156,-0.1361147,-0.1360018,-0.1362797,-0.1364356,-0.1364356,-0.1369025,-0.1369025,-0.1369025,-0.1368533,-0.1368533,-0.1368533,-0.1367455,-0.1367209,-0.1366544,-0.1366544,-0.1366544,-0.1366539,-0.1360041,-0.1358317,-0.135752,-0.1356712,-0.1356712,-0.1357583,-0.1357583,-0.135893,-0.135893,-0.135893,-0.135893,-0.1359726,-0.1359726,-0.1359726,-0.1359726,-0.1359726,-0.1360483,-0.1360483,-0.1353086,-0.1353086,-0.1353086,-0.1353086,-0.1353086,-0.1353063,-0.1353063,-0.1353063,-0.1353063,-0.1353063,-0.1354186,-0.1354186,-0.1354186,-0.1355148,-0.1355148,-0.1355148,-0.1356581,-0.1357669,-0.1357669,-0.1357669,-0.1357669,-0.1357669,-0.1358471,-0.1358471,-0.1358471,-0.1358471,-0.1361577,-0.1361577,-0.1361577,-0.1361577,-0.1364929,-0.1366143,-0.1366143,-0.1366143,-0.1366143,-0.1367284,-0.1368332,-0.1368332,-0.1368332,-0.1369512,-0.1369512,-0.1371489,-0.1365834,-0.1365834,-0.1364711,-0.1372228,-0.1372709,-0.1372709,-0.1373878,-0.1373878,-0.1373878,-0.1382421,-0.137299,-0.1379648,-0.1379648,-0.1379648,-0.1379648,-0.1380966,-0.1380966,-0.1381957,-0.1381957,-0.1382501,-0.1377992,-0.1377992,-0.1377992,-0.1377992,-0.1377992,-0.137723,-0.137723,-0.137723,-0.1375259,-0.1375259,-0.1370716,-0.1370716,-0.1370716,-0.1371191,-0.1371191,-0.1384352,-0.1381327,-0.1377551],"lat":[51.5134121,51.5134121,51.5134121,51.5133622,51.5133622,51.5133204,51.5132683,51.5131577,51.5131577,51.5131577,51.5131577,51.5131205,51.5131205,51.5133296,51.5133296,51.513333,51.513333,51.5133055,51.5133055,51.5133055,51.5134178,51.5134178,51.5133663,51.5133663,51.5135055,51.5132287,51.5132287,51.5132287,51.5131904,51.5131331,51.5131331,51.5131331,51.5131331,51.5132534,51.5131692,51.5131256,51.5130884,51.5130884,51.5130884,51.5130884,51.5130202,51.5130202,51.5130202,51.5134826,51.5134826,51.5135742,51.5134241,51.5134241,51.5134104,51.5134104,51.5134402,51.5134402,51.513627,51.5136682,51.5137679,51.5137679,51.5137679,51.513639,51.5135427,51.5136831,51.5134178,51.5135588,51.5135588,51.5135043,51.5135043,51.5132958,51.513309,51.5129807,51.5129612,51.5128575,51.5128575,51.5129371,51.5129371,51.5129371,51.5129371,51.5129371,51.5129371,51.5129371,51.5129371,51.5130162,51.5130162,51.5130477,51.512826,51.5128764,51.5125189,51.5124684,51.5124237,51.5124237,51.5124237,51.5124237,51.5124094,51.512528,51.5123584,51.5124535,51.51252,51.51252,51.51252,51.51252,51.512343,51.5123556,51.5123642,51.5122988,51.5125698,51.5126065,51.5126065,51.5126609,51.51296,51.512771,51.5127899,51.5127899,51.5127165,51.5126638,51.5129308,51.5129308,51.5130282,51.5130282,51.5130632,51.5130884,51.5130884,51.5131182,51.5131182,51.5131182,51.513215,51.5132265,51.5132265,51.5132265,51.5132265,51.5132563,51.5132563,51.5132563,51.5132563,51.5132563,51.5132563,51.5132563,51.5132563,51.5132563,51.5132563,51.5132563,51.5132563,51.5132563,51.5132563,51.5132563,51.5132912,51.5132912,51.5132912,51.5133204,51.5133204,51.5133204,51.5133204,51.5131921,51.5131921,51.5131921,51.5131921,51.5131921,51.513046,51.513046,51.5129016,51.5128747,51.5128747,51.5128472,51.5128151,51.5127555,51.5127039,51.5128517,51.512732,51.5126695,51.5127171,51.512622,51.5124541,51.5124146,51.512426,51.5123785,51.5123286,51.5123286,51.5122559,51.5123155,51.5119757,51.5119757,51.5119757,51.5119757,51.5120427,51.5120427,51.5120003,51.5119396,51.5119396,51.5119396,51.5119396,51.5118697,51.5118697,51.5118697,51.5118697,51.5120284,51.5121974,51.5121974,51.5121974,51.5121974,51.5120805,51.5121573,51.5125985,51.5125985,51.512618,51.5126862,51.5126862,51.512744,51.512744,51.512744,51.5127841,51.5128368,51.5128368,51.5128368,51.5128368,51.5128666,51.5129194,51.512803,51.512803,51.512803,51.512803,51.512803,51.512803,51.512803,51.5128472,51.5128472,51.5128472,51.5125618,51.5125618,51.5125618,51.5125618,51.5125618,51.5125618,51.5125618,51.5125618,51.5122203,51.5121682,51.5132012,51.5132012,51.5132012,51.5132012,51.5132012,51.5130729,51.5130729,51.5130729,51.5130729,51.5130729,51.5130729,51.5130729,51.5130729,51.5131841,51.5131841,51.5131285,51.513231,51.5133021,51.5133021,51.513368,51.5134155,51.5134155,51.5134385,51.5134385,51.5134178,51.5134178,51.5134178,51.5135043,51.5134688,51.5134688,51.5135599,51.5135599,51.5132614,51.5132614,51.5132614,51.513219,51.5131749,51.5131749,51.5131245,51.5130695,51.5129595,51.5132975,51.5134809,51.5134809,51.5134809,51.5134591,51.5134591,51.5134591,51.5134367,51.5134367,51.5134367,51.5125916,51.5125916,51.5125916,51.5125928,51.5125458,51.5125458,51.5125085,51.513215,51.5133021,51.5132282,51.5132282,51.5133617,51.5135422,51.5136252,51.5136378,51.5136378,51.5135158,51.5135158,51.513914,51.5137347,51.513741,51.5138796,51.513922,51.5135628,51.5140435,51.5140114,51.5140114,51.5140114,51.5140114,51.5140114,51.5138057,51.5140681,51.5141409,51.5141409,51.5142068,51.5142068,51.5142383,51.5142876,51.5143609,51.5143088,51.5143328,51.5143328,51.5143804,51.5143804,51.5145127,51.5145127,51.5145127,51.5145127,51.5145127,51.5144858,51.5144457,51.5144852,51.5145351,51.5145517,51.5145517,51.5145517,51.5145517,51.5145861,51.514558,51.514558,51.5145924,51.5159073,51.5152249,51.5151883,51.5148032,51.5148749,51.5148749,51.5148749,51.514947,51.5145311,51.5147551,51.5147551,51.5145322,51.5145168,51.5148542,51.5143678,51.5143764,51.5143105,51.5143105,51.5142154,51.514216,51.5141088,51.5141088,51.5141157,51.5141157,51.5141157,51.514334,51.514334,51.5142916,51.5145357,51.5145729,51.514589,51.5145855,51.5145339,51.5145339,51.5144944,51.5144944,51.5144944,51.5142738,51.5142738,51.5142738,51.5142744,51.5140567,51.5141564,51.5141564,51.5141564,51.5139673,51.5140269,51.5140733,51.5140956,51.5141357,51.5141357,51.5140435,51.5140435,51.5139994,51.5139994,51.5139994,51.5139994,51.513977,51.513977,51.513977,51.513977,51.513977,51.5139524,51.5139524,51.5137748,51.5137748,51.5137748,51.5137748,51.5137748,51.5140263,51.5140263,51.5140263,51.5140263,51.5140263,51.5137198,51.5137198,51.5137198,51.513698,51.513698,51.513698,51.5136562,51.5136321,51.5136321,51.5136321,51.5136321,51.5136321,51.513592,51.513592,51.513592,51.513592,51.5135164,51.5135164,51.5135164,51.5135164,51.5134339,51.513415,51.513415,51.513415,51.513415,51.5133703,51.5133433,51.5133433,51.5133433,51.5133009,51.5133009,51.5133325,51.5138705,51.5138705,51.513871,51.5134585,51.5135055,51.5135055,51.5136888,51.5136888,51.5136888,51.5139094,51.5137238,51.5134803,51.5134803,51.5134803,51.5134803,51.5137181,51.5137181,51.5136315,51.5136315,51.5137152,51.5140813,51.5140813,51.5140813,51.5140813,51.5140813,51.5147305,51.5147305,51.5147305,51.5147792,51.5147792,51.5145208,51.5145208,51.5145208,51.5147832,51.5147832,51.5123326,51.5120221,51.5118141]}},"places":{"data":{"loc_id":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250],"deaths":[3,2,1,1,4,2,2,2,3,2,2,1,3,1,4,1,1,1,4,3,2,1,2,2,2,1,1,3,1,1,1,1,2,2,1,1,1,1,2,8,2,1,1,1,1,1,4,1,1,1,1,4,1,1,1,1,1,2,1,1,1,2,1,1,2,2,1,2,3,1,4,15,3,4,5,2,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,4,2,1,4,4,1,4,1,1,2,1,2,3,1,4,1,1,7,3,8,1,1,5,8,2,1,1,2,1,2,2,3,1,2,2,3,1,2,1,1,1,1,3,3,3,3,1,2,1,1,1,2,1,1,1,2,2,1,1,1,1,1,1,1,5,1,1,2,2,1,1,1,1,2,2,5,1,1,1,1,4,1,2,1,1,1,1,1,3,1,1,2,1,1,1,1,1,2,1,1,2,3,2,1,1,1,1,1,2,3,3,1,1,3,1,1,1,1,2,2,4,5,2,5,5,3,3,1,5,4,4,1,4,1,3,2,1,2,1,1,2,3,1,1,4,2,2,1,5,3,2,3,2,1,1,1],"lon":[-0.1379138,-0.1378743,-0.1378554,-0.1378032,-0.1377207,-0.1374858,-0.1381814,-0.1379671,-0.1382633,-0.1382031,-0.1383218,-0.1385481,-0.1384031,-0.1383538,-0.138316,-0.1385739,-0.1386277,-0.1377969,-0.1377608,-0.1377098,-0.1387056,-0.1387371,-0.1389961,-0.1389159,-0.1388088,-0.1386695,-0.1386982,-0.138795,-0.1388105,-0.1391073,-0.1392431,-0.1391932,-0.139541,-0.1396797,-0.1400269,-0.1390666,-0.1396304,-0.139227,-0.1392265,-0.1390718,-0.1389216,-0.1391124,-0.1383527,-0.1386042,-0.1380874,-0.1380273,-0.1379791,-0.1380708,-0.1382031,-0.1377826,-0.1377454,-0.137664,-0.137613,-0.1374256,-0.1373466,-0.137299,-0.136898,-0.1371042,-0.1369484,-0.1376457,-0.1374875,-0.1373827,-0.1373277,-0.1372721,-0.1374434,-0.1375557,-0.1374755,-0.1374079,-0.1373489,-0.1370584,-0.1369913,-0.1369031,-0.1368063,-0.1367094,-0.1364614,-0.136235,-0.136274,-0.1363542,-0.1364298,-0.1365347,-0.1366785,-0.136859,-0.1362138,-0.1365175,-0.1364871,-0.1363897,-0.1362855,-0.1363049,-0.1362568,-0.1361606,-0.136125,-0.1360855,-0.1360391,-0.136215,-0.1358632,-0.1358649,-0.1358002,-0.135728,-0.1350502,-0.1351098,-0.1353023,-0.1352902,-0.1354037,-0.1357715,-0.135862,-0.135909,-0.1359818,-0.1360505,-0.1361187,-0.1360179,-0.1360614,-0.1352856,-0.1351057,-0.1346021,-0.1344583,-0.1349298,-0.1350788,-0.1343408,-0.1344692,-0.1343924,-0.1345167,-0.1345763,-0.1346319,-0.1347047,-0.1351728,-0.134829,-0.1350828,-0.135292,-0.1349768,-0.1357406,-0.1356965,-0.1356902,-0.1356134,-0.1355905,-0.135508,-0.1357595,-0.1360219,-0.1361182,-0.1362024,-0.1350164,-0.1347545,-0.1348897,-0.1350112,-0.1333175,-0.1331107,-0.1331674,-0.1327721,-0.1337071,-0.1337243,-0.1338607,-0.13382,-0.1341277,-0.1339232,-0.1346371,-0.134731,-0.1349579,-0.1348313,-0.1347494,-0.1340366,-0.1338332,-0.134354,-0.1343844,-0.1344354,-0.1346416,-0.1343242,-0.1342131,-0.1341781,-0.1340773,-0.1341254,-0.133796,-0.1339048,-0.1338154,-0.133714,-0.1337369,-0.1336407,-0.1335232,-0.1334041,-0.1332906,-0.1345156,-0.1352782,-0.1353962,-0.1359474,-0.1368871,-0.1366848,-0.135614,-0.1355177,-0.1348662,-0.1347012,-0.1347786,-0.1356203,-0.135512,-0.1356019,-0.1353195,-0.1355062,-0.1352782,-0.1353859,-0.1360786,-0.1362133,-0.1362156,-0.1361147,-0.1360018,-0.1362797,-0.1364356,-0.1369025,-0.1368533,-0.1367455,-0.1367209,-0.1366544,-0.1366539,-0.1360041,-0.1358317,-0.135752,-0.1356712,-0.1357583,-0.135893,-0.1359726,-0.1360483,-0.1353086,-0.1353063,-0.1354186,-0.1355148,-0.1356581,-0.1357669,-0.1358471,-0.1361577,-0.1364929,-0.1366143,-0.1367284,-0.1368332,-0.1369512,-0.1371489,-0.1365834,-0.1364711,-0.1372228,-0.1372709,-0.1373878,-0.1382421,-0.137299,-0.1379648,-0.1380966,-0.1381957,-0.1382501,-0.1377992,-0.137723,-0.1375259,-0.1370716,-0.1371191,-0.1384352,-0.1381327,-0.1377551],"lat":[51.5134121,51.5133622,51.5133204,51.5132683,51.5131577,51.5131205,51.5133296,51.513333,51.5133055,51.5134178,51.5133663,51.5135055,51.5132287,51.5131904,51.5131331,51.5132534,51.5131692,51.5131256,51.5130884,51.5130202,51.5134826,51.5135742,51.5134241,51.5134104,51.5134402,51.513627,51.5136682,51.5137679,51.513639,51.5135427,51.5136831,51.5134178,51.5135588,51.5135043,51.5132958,51.513309,51.5129807,51.5129612,51.5128575,51.5129371,51.5130162,51.5130477,51.512826,51.5128764,51.5125189,51.5124684,51.5124237,51.5124094,51.512528,51.5123584,51.5124535,51.51252,51.512343,51.5123556,51.5123642,51.5122988,51.5125698,51.5126065,51.5126609,51.51296,51.512771,51.5127899,51.5127165,51.5126638,51.5129308,51.5130282,51.5130632,51.5130884,51.5131182,51.513215,51.5132265,51.5132563,51.5132912,51.5133204,51.5131921,51.513046,51.5129016,51.5128747,51.5128472,51.5128151,51.5127555,51.5127039,51.5128517,51.512732,51.5126695,51.5127171,51.512622,51.5124541,51.5124146,51.512426,51.5123785,51.5123286,51.5122559,51.5123155,51.5119757,51.5120427,51.5120003,51.5119396,51.5118697,51.5120284,51.5121974,51.5120805,51.5121573,51.5125985,51.512618,51.5126862,51.512744,51.5127841,51.5128368,51.5128666,51.5129194,51.512803,51.5128472,51.5125618,51.5122203,51.5121682,51.5132012,51.5130729,51.5131841,51.5131285,51.513231,51.5133021,51.513368,51.5134155,51.5134385,51.5134178,51.5135043,51.5134688,51.5135599,51.5132614,51.513219,51.5131749,51.5131245,51.5130695,51.5129595,51.5132975,51.5134809,51.5134591,51.5134367,51.5125916,51.5125928,51.5125458,51.5125085,51.513215,51.5133021,51.5132282,51.5133617,51.5135422,51.5136252,51.5136378,51.5135158,51.513914,51.5137347,51.513741,51.5138796,51.513922,51.5135628,51.5140435,51.5140114,51.5138057,51.5140681,51.5141409,51.5142068,51.5142383,51.5142876,51.5143609,51.5143088,51.5143328,51.5143804,51.5145127,51.5144858,51.5144457,51.5144852,51.5145351,51.5145517,51.5145861,51.514558,51.5145924,51.5159073,51.5152249,51.5151883,51.5148032,51.5148749,51.514947,51.5145311,51.5147551,51.5145322,51.5145168,51.5148542,51.5143678,51.5143764,51.5143105,51.5142154,51.514216,51.5141088,51.5141157,51.514334,51.5142916,51.5145357,51.5145729,51.514589,51.5145855,51.5145339,51.5144944,51.5142738,51.5142744,51.5140567,51.5141564,51.5139673,51.5140269,51.5140733,51.5140956,51.5141357,51.5140435,51.5139994,51.513977,51.5139524,51.5137748,51.5140263,51.5137198,51.513698,51.5136562,51.5136321,51.513592,51.5135164,51.5134339,51.513415,51.5133703,51.5133433,51.5133009,51.5133325,51.5138705,51.513871,51.5134585,51.5135055,51.5136888,51.5139094,51.5137238,51.5134803,51.5137181,51.5136315,51.5137152,51.5140813,51.5147305,51.5147792,51.5145208,51.5147832,51.5123326,51.5120221,51.5118141]}},"pumps":{"data":{"pump":["Broad Street","Carnaby Street","Marlborough Mews","Dean Street","Rupert Street","Bridle Street","Fishborne Street","Warwick Street"],"pump_id":[1,2,3,4,5,6,7,8],"lon":[-0.136647,-0.1395668,-0.1395347,-0.1318359,-0.1335341,-0.1358787,-0.1337495,-0.1381676],"lat":[51.5133645,51.513926,51.5149201,51.5126913,51.5121367,51.5115723,51.5101027,51.5113535]}}},"rows":{"fields":[{"table":"deaths","name":"death_id","label":"Death","kind":"dim","from":"","bin":"","start":"","end":"","step":"","cycle":"","target":"","target_cols":"","target_key":"","edges":"","names":"","fill":"","order":"","source":"DeathID","about":"One recorded death (deaths_individual.csv)"},{"table":"deaths","name":"lon","label":"Longitude","kind":"num","from":"","bin":"","start":"","end":"","step":"","cycle":"","target":"","target_cols":"","target_key":"","edges":"","names":"","fill":"","order":"","source":"DeathLon","about":"Where the death was recorded"},{"table":"deaths","name":"lat","label":"Latitude","kind":"num","from":"","bin":"","start":"","end":"","step":"","cycle":"","target":"","target_cols":"","target_key":"","edges":"","names":"","fill":"","order":"","source":"DeathLat","about":"Where the death was recorded"},{"table":"deaths","name":"nearest_pump","label":"Nearest pump","kind":"nearest","from":"lon|lat","bin":"","start":"","end":"","step":"","cycle":"","target":"pumps","target_cols":"lon|lat","target_key":"pump","edges":"","names":"","fill":"","order":"","source":"DeathLon/DeathLat + water_pumps.csv","about":"The pump closest to the death, straight-line. A field kind, not MAKEPOINT + DISTANCE + a cross join"},{"table":"deaths","name":"dist_m","label":"Distance to nearest pump (m)","kind":"distance","from":"lon|lat","bin":"","start":"","end":"","step":"","cycle":"","target":"pumps","target_cols":"lon|lat","target_key":"pump","edges":"","names":"","fill":"","order":"","source":"DeathLon/DeathLat + water_pumps.csv","about":"Metres to the nearest pump, great-circle"},{"table":"deaths","name":"dist_band","label":"Distance band","kind":"band","from":"dist_m","bin":"","start":"","end":"","step":"","cycle":"","target":"","target_cols":"","target_key":"","edges":"50|100|150|200|300","names":"under 50 m|50-99 m|100-149 m|150-199 m|200-299 m|300 m and over","fill":"","order":"under 50 m|50-99 m|100-149 m|150-199 m|200-299 m|300 m and over","source":"dist_m","about":"Distance to the nearest pump in bands"},{"table":"places","name":"loc_id","label":"Address","kind":"dim","from":"","bin":"","start":"","end":"","step":"","cycle":"","target":"","target_cols":"","target_key":"","edges":"","names":"","fill":"","order":"","source":"LocID","about":"A house on the map (deaths_aggregate.csv)"},{"table":"places","name":"deaths","label":"Deaths at address","kind":"num","from":"","bin":"","start":"","end":"","step":"","cycle":"","target":"","target_cols":"","target_key":"","edges":"","names":"","fill":"","order":"","source":"Deaths","about":"Deaths recorded at the address"},{"table":"pumps","name":"pump","label":"Pump","kind":"dim","from":"","bin":"","start":"","end":"","step":"","cycle":"","target":"","target_cols":"","target_key":"","edges":"","names":"","fill":"","order":"","source":"Location","about":"Street the pump stood on (water_pumps.csv)"}],"measures":[{"name":"deaths_n","label":"Deaths","unit":"deaths","agg":"count","of":"","where":"","adjust":"","then":"","across":"","keep":"","op":"","a":"","b":"","scale":"","format":"count","meaning":"Individual deaths"},{"name":"avg_dist","label":"Average distance to a pump","unit":"m","agg":"avg","of":"dist_m","where":"","adjust":"","then":"","across":"","keep":"","op":"","a":"","b":"","scale":"","format":"m","meaning":"Average straight-line metres from each death to its nearest pump"},{"name":"in_buffer","label":"Deaths inside the buffer","unit":"deaths","agg":"count","of":"","where":"dist_m <= {buffer}","adjust":"","then":"","across":"","keep":"","op":"","a":"","b":"","scale":"","format":"count","meaning":"Deaths no further than the buffer from their nearest pump"},{"name":"share_in_buffer","label":"Share inside the buffer","unit":"","agg":"","of":"","where":"","adjust":"","then":"","across":"","keep":"","op":"ratio","a":"in_buffer","b":"deaths_n","scale":"","format":"pct","meaning":"Share of deaths inside the buffer"}],"controls":[{"id":"buffer","label":"Pump buffer","kind":"number","options":"","default":"100","min":"20","max":"400","step":"5","unit":"m","about":"Radius drawn around every pump. Click a pump's bar to set it to that pump's average distance: a click sets the model value directly"},{"id":"regions","label":"Map","kind":"choice","options":"regions=Nearest-pump areas|plain=Plain","default":"regions","min":"","max":"","step":"","unit":"","about":"Shade the area that is closest to each pump (as Snow did with his line of equal distance), or keep the map plain"},{"id":"density","label":"Density","kind":"choice","options":"on=Heat|off=Off","default":"on","min":"","max":"","step":"","unit":"","about":"Density of deaths as a heat layer"}],"sort":[],"layers":[{"view":"w03","layer":1,"mark":"area","y":"","when":"regions=regions","style":"nearest","about":"Nearest-pump areas (beyond the challenge)"},{"view":"w03","layer":2,"mark":"heat","y":"","when":"density=on","style":"deaths","about":"Density of deaths"},{"view":"w03","layer":3,"mark":"circle","y":"","when":"","style":"buffer","about":"Buffer around each pump"},{"view":"w03","layer":4,"mark":"dot","y":"deaths","when":"","style":"size","about":"Deaths at each address, sized by count"},{"view":"w03","layer":5,"mark":"pump","y":"","when":"","style":"pump","about":"Pump locations"}],"fixes":[{"id":"F08","workout":"W03","hack":"H-SPATIALCALC","studio_fix":"fields.csv rows `nearest_pump` (kind nearest) and `dist_m` (kind distance) with target=pumps: the nearest feature and the metres to it are field kinds the layer works out per row. Average distance is then a plain avg measure","fix_kind":"rows","where":"kit/layer.js col() kinds nearest/distance; entries/claude/W03/rows/fields.csv","evidence":"test_layer.js T-W03-nearest","family":"claude"},{"id":"F09","workout":"W03","hack":"H-MARKLAYERS","studio_fix":"layers.csv: areas, heat, buffers, deaths and pumps are five rows, each with a `when` tied to a control; adding a layer is a row","fix_kind":"rows","where":"entries/claude/W03/rows/layers.csv","evidence":"page","family":"claude"},{"id":"F10","workout":"W03","hack":"H-PARAMACTION","studio_fix":"controls.csv row `buffer`: clicking a pump's bar sets the model value (buffer) directly; the slider is the same row. No parameter action, no helper sheet","fix_kind":"rows","where":"kit/ui.js controls; entries/claude/W03/rows/controls.csv","evidence":"page","family":"claude"}]},"hacks":[{"id":"H-NESTAGG","hack":"Aggregate of an aggregate","in_tableau":"A FIXED LOD or a table calc to average a measure that is already a SUM per mark (AVG(SUM()) is not allowed)","why_it_exists":"Tableau computes one level of aggregation per sheet; a second level needs LOD or table-calc machinery and a guess at the order of operations"},{"id":"H-DUALAXIS","hack":"Dual axis for a second mark","in_tableau":"Duplicate the measure on a second axis, synchronise axes, hide the header, use a calc that is NULL off the flagged points","why_it_exists":"A sheet has one mark type per axis; highlighted points, comets and labels-as-marks all borrow a second axis"},{"id":"H-SORTHACK","hack":"Sort by several keys","in_tableau":"Add a big number (+1000) to urgent rows so a single computed sort key orders by two things","why_it_exists":"Field sort takes one measure; there is no ordered list of sort keys"},{"id":"H-ZEROFILL","hack":"Fill missing periods with zero","in_tableau":"ZN(LOOKUP(...,0)) or Show Missing Values on a continuous date, plus a table calc to force the zero","why_it_exists":"Rows that are not in the data have no marks; densification is implicit and fragile"},{"id":"H-BANDCONT","hack":"Band needs a continuous axis","in_tableau":"Change the date pill from discrete to continuous so a reference band can attach","why_it_exists":"Reference lines and bands only attach to continuous axes"},{"id":"H-DENSIFY","hack":"Dummy table to spread one record over many slots","in_tableau":"Relate a densification table by rounded start and end times so one visit appears in every 30-minute slot it overlaps","why_it_exists":"One row makes one mark; there is no way to say a row covers an interval"},{"id":"H-DTBIN","hack":"Datetime bins by arithmetic","in_tableau":"FLOAT(datetime), FLOOR(x / binsize) * binsize, back to DATETIME","why_it_exists":"Date bins stop at minute/hour parts; custom widths need numeric tricks"},{"id":"H-SPATIALCALC","hack":"Spatial calcs by hand","in_tableau":"MAKEPOINT, DISTANCE, BUFFER, MAKELINE in calculated fields, often with a cross join to pair every death with every pump","why_it_exists":"Nearest-neighbour and distance-to-feature are not field kinds"},{"id":"H-MARKLAYERS","hack":"Layer stacking","in_tableau":"Mark Layers (2020.4+) with one generated latitude/longitude per layer","why_it_exists":"Before 2020.4 only two layers (dual axis); layers are still a per-sheet trick, not a model object"},{"id":"H-PARAMACTION","hack":"Parameter action for a buffer","in_tableau":"A parameter, a parameter action and a helper sheet to change the buffer by clicking","why_it_exists":"Controls are parameters bolted on; a click cannot set a model value directly"},{"id":"H-TOPNWITHIN","hack":"Top N inside each group","in_tableau":"INDEX()/RANK() table calc computed along products, restarted every sub-category, plus a share-of-group calc","why_it_exists":"Top N filters work across the whole view, not per group"},{"id":"H-PARAMSORT","hack":"Sort chosen by the user","in_tableau":"A parameter plus a CASE calc that returns the chosen sort key, placed on a hidden sort pill","why_it_exists":"Sorting is not a control a viewer can change"},{"id":"H-SHEETMODE","hack":"Chart type changes with a choice","in_tableau":"Show/hide via calcs, or sheet swapping in containers, so stacked-percent and totals views share one place","why_it_exists":"A sheet has one chart type; a switch means two sheets or calc tricks"},{"id":"H-TABLECALCONLY","hack":"Table calcs instead of a plain model","in_tableau":"Challenge rule forces the WINDOW_/LOOKUP family because that's how Tableau reaches across marks","why_it_exists":"Cross-mark maths lives in table calcs with compute-using settings that are easy to get wrong"},{"id":"H-SIZEPATH","hack":"A mark with varying width","in_tableau":"A line with size on path, or polygons drawn from densified points","why_it_exists":"There is no comet or tapered mark"},{"id":"H-PARAMSWAP","hack":"Dimension swapped by a parameter","in_tableau":"A parameter and CASE calc that returns DATETRUNC at the chosen level; the default level is chosen from the range by another calc","why_it_exists":"The view's grain can't follow a rule"},{"id":"H-DURFMT","hack":"Minutes shown as h:mm","in_tableau":"Build a string: STR(INT(m/60)) + 'h ' + RIGHT('0'+STR(m%60),2)","why_it_exists":"Number formats can't express durations"},{"id":"H-SETACTION","hack":"Drill with set actions","in_tableau":"A set, a set action on select, a calc that shows children only for members of the set","why_it_exists":"Hierarchies drill all members at once; drilling one branch needs sets"},{"id":"H-RESETTRICK","hack":"Reset a drill","in_tableau":"A second action or a helper calc to clear the lower selection when the upper one changes","why_it_exists":"Actions don't know about each other; dependent selections need tricks"},{"id":"H-GRIDINDEX","hack":"Small-multiple grid from INDEX()","in_tableau":"Row = INT((INDEX()-1)/cols), Col = (INDEX()-1)%cols, computed along a chosen dimension","why_it_exists":"Trellis layout isn't a chart setting"},{"id":"H-CUSTOMDATE","hack":"Custom date to share an axis","in_tableau":"A made-up date in one year so every panel aligns","why_it_exists":"Axis sharing across panels follows the field, not a rule"},{"id":"H-ATTR","hack":"ATTR() to keep a dimension in a table calc","in_tableau":"Wrap dimensions in ATTR() so table calcs see one value per partition","why_it_exists":"Order of operations hides dimensions from table calcs"},{"id":"H-SCAFFOLD","hack":"Scaffold table for cells","in_tableau":"Join or union a 100-row (or 10x10) table to make cells that the data does not have","why_it_exists":"A mark needs a row; part-to-whole as cells needs rows that don't exist"},{"id":"H-PAGES","hack":"Pages shelf for animation","in_tableau":"Put a dimension on Pages and play it; highlight follows the page","why_it_exists":"Animation is a playback of filters, not a mark property"},{"id":"H-RANKCOLOR","hack":"Colour by rank","in_tableau":"RANK() table calc on colour, recomputed per page","why_it_exists":"Palettes map to values, not to order"},{"id":"H-RUNNINGSUM","hack":"Running sums for widths","in_tableau":"RUNNING_SUM of share to place each bar's left edge and width (Marimekko)","why_it_exists":"There is no variable-width bar"}],"credit":{"id":"W03","series":"Workout Wednesday","year":"2021","week":"24","title":"Can you visualise the Cholera Outbreak?","author":"Lorna Brown","challenge_url":"https://workout-wednesday.com/2021w24tab/","data_name":"deaths_aggregate.csv","data_link":"https://github.com/Workout-Wednesday/data/blob/bf19d2906a178c076fd4dcc3c76dd098afbec484/2021/deaths_aggregate.csv","data_commit":"bf19d29","data_note":"John Snow's 1854 map, digitised; 489 deaths, 8 pumps","data_licence":"The cholera data digitises John Snow's 1854 map (public domain), shared by Workout Wednesday."}};
+</script>
+<script>
+/* layer.js: a semantic layer that reads rows, with the row kinds that replace Tableau's workarounds.
+ *
+ * Every rule a page needs is a row (fields.csv, measures.csv, controls.csv, sort.csv, layers.csv). This file only
+ * knows how to read those row kinds:
+ *   fields   kind time + bin        a date cut to a period, no DATETRUNC calc
+ *            kind slot + start/end/step/cycle
+ *                                  one row counts in every slot it overlaps (replaces a densification table)
+ *            kind nearest|distance + target
+ *                                  the nearest row of another table and the distance to it (replaces MAKEPOINT,
+ *                                  DISTANCE and a cross join)
+ *            kind band + of + edges   a number cut into named bands
+ *            fill                  value for slots the data doesn't have (replaces ZN(LOOKUP()) / Show Missing)
+ *   measures agg + of + where      the plain aggregate
+ *            adjust                "lt 5000 * 10": a per-mark rule (the challenge's Sales (Modified))
+ *            then + across (+ keep) a measure of a measure: work it out per `across` too, keep the top N if asked,
+ *                                  then roll it up (replaces FIXED LOD and table calcs, AVG(SUM()) included)
+ *            op + a + b            ratio, compare or subtract two measures at the same grain
+ *            scale                 multiply (the "times 2" of a threshold)
+ *   {name} anywhere in a row is the value of the control `name` (controls.csv), so a control sets a model value
+ *   directly (replaces parameter + parameter action).
+ */
+(function (root) {
+  'use strict';
+  var SEP = '\u0001';
+
+  function Layer(WK) {
+    var R = WK.rows, T = {}, P = {}, memo = {}, derived = {};
+    Object.keys(WK.tables).forEach(function (n) { T[n] = WK.tables[n]; });
+    (R.controls || []).forEach(function (c) { P[c.id] = c.kind === 'number' ? +c.default : c.default; });
+
+    function fieldRow(t, f) { return (R.fields || []).filter(function (r) { return r.table === t && r.name === f; })[0]; }
+    function measureRow(m) { return (R.measures || []).filter(function (r) { return r.name === m; })[0]; }
+    function sub(s) { return String(s == null ? '' : s).replace(/\{(\w+)\}/g, function (_, k) { return P[k] == null ? '' : P[k]; }); }
+    function len(t) { var d = T[t].data, k = Object.keys(d)[0]; return k ? d[k].length : 0; }
+
+    /* ---- per-row field values (raw columns or derived from rows) ---- */
+    function col(t, f) {
+      var key = t + '.' + f;
+      if (derived[key]) return derived[key];
+      var fr = fieldRow(t, f), d = T[t].data, n = len(t), out = new Array(n), i;
+      if (!fr) { if (!d[f]) throw new Error('No field ' + f + ' in ' + t); return d[f]; }
+      var src = fr.from && fr.from.indexOf('|') < 0 ? col(t, fr.from) : d[f];
+      if (fr.kind === 'time' && fr.bin) for (i = 0; i < n; i++) out[i] = cut(src[i], fr.bin);
+      else if (fr.kind === 'slot') {   /* list of slot starts this row covers */
+        var s = col(t, fr.start), e = col(t, fr.end), step = +fr.step * 60000, cyc = fr.cycle === 'day' ? 864e5 : 0;
+        for (i = 0; i < n; i++) {
+          var a = Math.floor(s[i] / step) * step, z = e[i], ks = [];
+          if (!(z > s[i])) z = s[i] + 1;   /* a zero-length wait still counts in its own slot */
+          for (var v = a; v < z; v += step) ks.push(cyc ? ((v % cyc) + cyc) % cyc : v);
+          out[i] = ks;
+        }
+      }
+      else if (fr.kind === 'nearest' || fr.kind === 'distance') {
+        var from = fr.from.split('|'), to = fr.target_cols.split('|'), tg = T[fr.target].data, lon = col(t, from[0]), lat = col(t, from[1]);
+        var tlon = tg[to[0]], tlat = tg[to[1]], tkey = tg[fr.target_key];
+        for (i = 0; i < n; i++) {
+          var best = -1, bd = Infinity;
+          for (var j = 0; j < tlon.length; j++) { var dd = metres(lon[i], lat[i], tlon[j], tlat[j]); if (dd < bd) { bd = dd; best = j; } }
+          out[i] = fr.kind === 'nearest' ? tkey[best] : bd;
+        }
+      }
+      else if (fr.kind === 'band') {
+        var edges = fr.edges.split('|').map(Number), names = fr.names.split('|');
+        for (i = 0; i < n; i++) { var b = 0; while (b < edges.length && src[i] >= edges[b]) b++; out[i] = names[b]; }
+      }
+      else if (fr.kind === 'num' && fr.scale) for (i = 0; i < n; i++) out[i] = src[i] * +fr.scale;
+      else out = src;
+      derived[key] = out;
+      return out;
+    }
+
+    /* ---- filters: [{field, in:[...]}|{field, lo, hi}] plus row `where` text ---- */
+    function keepRows(t, filters, where) {
+      var n = len(t), ok = new Uint8Array(n).fill(1), fs = (filters || []).slice();
+      if (where) sub(where).split(' and ').forEach(function (w) {
+        var m = /^\s*(\w+)\s*(<=|>=|=|<|>|!=| in )\s*(.+?)\s*$/.exec(w); if (!m) throw new Error('Bad where: ' + w);
+        fs.push({ field: m[1], op: m[2].trim(), val: m[3] });
+      });
+      fs.forEach(function (f) {
+        var c = col(t, f.field), i;
+        for (i = 0; i < n; i++) if (ok[i]) {
+          var v = c[i], pass;
+          if (f.in) pass = f.in.indexOf(v) >= 0 || f.in.indexOf(String(v)) >= 0;
+          else if (f.op) {
+            var w = f.op === 'in' ? f.val.split('|') : isNaN(+f.val) ? f.val : +f.val;
+            pass = f.op === '=' ? String(v) === String(w) : f.op === '!=' ? String(v) !== String(w) : f.op === 'in' ? w.indexOf(String(v)) >= 0 :
+              f.op === '<' ? v < w : f.op === '>' ? v > w : f.op === '<=' ? v <= w : v >= w;
+          } else pass = (f.lo == null || v >= f.lo) && (f.hi == null || v <= f.hi);
+          if (!pass) ok[i] = 0;
+        }
+      });
+      return ok;
+    }
+
+    var AGG = {
+      sum: function (a) { var s = 0; a.forEach(function (v) { s += +v || 0; }); return s; },
+      count: function (a) { return a.length; },
+      countd: function (a) { return new Set(a).size; },
+      avg: function (a) { return a.length ? AGG.sum(a) / a.length : null; },
+      min: function (a) { return a.length ? Math.min.apply(null, a) : null; },
+      max: function (a) { return a.length ? Math.max.apply(null, a) : null; },
+      any: function (a) { return a.some(Boolean) ? 1 : 0; }
+    };
+
+    /* ---- a measure at a grain: Map(key -> value) ---- */
+    function at(t, dims, m, filters) {
+      var mk = t + '|' + dims.join(',') + '|' + m + '|' + JSON.stringify(filters || []) + '|' + JSON.stringify(P);
+      if (memo[mk]) return memo[mk];
+      var mr = measureRow(m); if (!mr) throw new Error('No measure ' + m);
+      var out = new Map(), i;
+      if (mr.op) {
+        var A = at(t, dims, mr.a, filters), B = at(t, dims, mr.b, filters);
+        A.forEach(function (va, k) {
+          var vb = B.get(k), v;
+          if (mr.op === 'ratio') v = vb ? va / vb : null;
+          else if (mr.op === 'minus') v = va - (vb || 0);
+          else if (mr.op === 'gt') v = va > vb ? 1 : 0;
+          else if (mr.op === 'ge') v = va >= vb ? 1 : 0;
+          else if (mr.op === 'lt') v = va < vb ? 1 : 0;
+          else if (mr.op === 'and') v = va && vb ? 1 : 0;
+          out.set(k, v);
+        });
+      } else if (mr.then && dims.indexOf(sub(mr.across)) >= 0) {   /* asked at a grain that holds `across`: work it out without it, then hand each mark its group's value */
+        var ax = dims.indexOf(sub(mr.across)), less = dims.filter(function (_, i) { return i !== ax; }), up = at(t, less, m, filters);
+        at(t, dims, mr.of, filters).forEach(function (_, k) { var p = k.split(SEP); p.splice(ax, 1); out.set(k, up.get(p.join(SEP))); });
+        memo[mk] = out; return out;   /* `up` already carries adjust and scale */
+      } else if (mr.then) {   /* the measure of a measure */
+        var across = sub(mr.across), inner = at(t, dims.concat([across]), mr.of, filters), groups = new Map();
+        inner.forEach(function (v, k) {
+          var parts = k.split(SEP), last = parts.pop(), g = parts.join(SEP);
+          if (!groups.has(g)) groups.set(g, []);
+          groups.get(g).push([last, v]);
+        });
+        var keepN = mr.keep ? +sub(mr.keep).replace(/top\s*/, '') : 0;
+        groups.forEach(function (list, g) {
+          if (keepN) list = list.slice().sort(function (x, y) { return y[1] - x[1]; }).slice(0, keepN);
+          var v;
+          if (mr.then === 'last' || mr.then === 'first') {
+            var dom = domain(t, across, filters), want = mr.then === 'last' ? dom[dom.length - 1] : dom[0];
+            var hit = list.filter(function (p) { return String(p[0]) === String(want); })[0];
+            v = hit ? hit[1] : fillOf(t, across, mr.of);
+          } else v = AGG[mr.then](list.map(function (p) { return p[1]; }));
+          out.set(g, v);
+        });
+      } else {   /* plain aggregate, grouped on dims (slot dims fan out) */
+        var ok = keepRows(t, filters, mr.where), cols = dims.map(function (d) { return col(t, d); }), vals = mr.of ? col(t, mr.of) : null;
+        var bag = new Map(), n = len(t);
+        for (i = 0; i < n; i++) if (ok[i]) {
+          var keys = [''];
+          cols.forEach(function (c, di) { var v = c[i], vs = Array.isArray(v) ? v : [v], nk = []; keys.forEach(function (k) { vs.forEach(function (x) { nk.push(di ? k + SEP + x : String(x)); }); }); keys = nk; });
+          keys.forEach(function (k) { if (!bag.has(k)) bag.set(k, []); bag.get(k).push(vals ? vals[i] : 1); });
+        }
+        bag.forEach(function (a, k) { out.set(k, AGG[mr.agg || 'sum'](a)); });
+      }
+      if (mr.adjust) {   /* "lt 5000 * 10" */
+        var q = sub(mr.adjust).split(/\s+/), cmp = q[0], lim = +q[1], op = q[2], by = +q[3];
+        out.forEach(function (v, k) { if (v != null && (cmp === 'lt' ? v < lim : cmp === 'gt' ? v > lim : false)) out.set(k, op === '*' ? v * by : v + by); });
+      }
+      if (mr.scale) { var s = +sub(mr.scale); out.forEach(function (v, k) { if (v != null) out.set(k, v * s); }); }
+      memo[mk] = out;
+      return out;
+    }
+
+    function fillOf(t, d, m) { var fr = fieldRow(t, d); return fr && fr.fill !== undefined && fr.fill !== '' ? +fr.fill : null; }
+
+    function domain(t, f, filters) {
+      var ok = keepRows(t, filters), c = col(t, f), s = new Set(), i;
+      for (i = 0; i < c.length; i++) if (ok[i]) (Array.isArray(c[i]) ? c[i] : [c[i]]).forEach(function (v) { s.add(v); });
+      var fr = fieldRow(t, f), a = Array.from(s);
+      if (fr && fr.order) { var o = fr.order.split('|'); a.sort(function (x, y) { return o.indexOf(String(x)) - o.indexOf(String(y)); }); }
+      else a.sort(function (x, y) { return typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y)); });
+      if (fr && fr.kind === 'slot' && fr.cycle === 'day') { var all = []; for (var v = 0; v < 864e5; v += +fr.step * 60000) all.push(v); return all; }
+      return a;
+    }
+
+    /* ---- cells: one object per mark, with fill for the dims whose field row says so ---- */
+    function cells(t, dims, measures, filters) {
+      var maps = measures.map(function (m) { return at(t, dims, m, filters); });
+      var keys = new Set(); maps[0].forEach(function (_, k) { keys.add(k); });
+      var fillDims = dims.map(function (d) { var fr = fieldRow(t, d); return fr && fr.fill !== undefined && fr.fill !== ''; });
+      if (fillDims.some(Boolean)) {
+        var doms = dims.map(function (d, i) { return fillDims[i] ? domain(t, d, filters) : null; }), seen = new Map();
+        keys.forEach(function (k) { var p = k.split(SEP), g = p.filter(function (_, i) { return !fillDims[i]; }).join(SEP); if (!seen.has(g)) seen.set(g, p); });
+        seen.forEach(function (p) {
+          var combos = [[]];
+          dims.forEach(function (d, i) { var vs = fillDims[i] ? doms[i] : [p[i]], nc = []; combos.forEach(function (c) { vs.forEach(function (v) { nc.push(c.concat([String(v)])); }); }); combos = nc; });
+          combos.forEach(function (c) { keys.add(c.join(SEP)); });
+        });
+      }
+      var out = [];
+      keys.forEach(function (k) {
+        var p = k.split(SEP), o = { _key: k };
+        dims.forEach(function (d, i) { var v = p[i]; o[d] = isNaN(+v) || v === '' ? v : +v; });
+        measures.forEach(function (m, i) {
+          var v = maps[i].get(k);
+          var mr = measureRow(m), ax = mr && mr.then ? dims.indexOf(sub(mr.across)) : -1;
+          if (v == null && ax >= 0) {   /* a filled mark still belongs to its group: hand it the group's value, never the fill */
+            var pp = p.slice(); pp.splice(ax, 1); v = at(t, dims.filter(function (_, i) { return i !== ax; }), m, filters).get(pp.join(SEP));
+          }
+          if (v == null) { var f = dims.map(function (d) { return fillOf(t, d, m); }).filter(function (x) { return x != null; })[0]; v = f == null ? null : f; o['_filled_' + m] = v != null; }
+          o[m] = v;
+        });
+        out.push(o);
+      });
+      return out;
+    }
+
+    /* ---- ordered sort keys (sort.csv) ---- */
+    function order(t, dim, view, filters) {
+      var keys = (R.sort || []).filter(function (s) { return s.view === view && (!s.when || sub(s.when.split('=')[1]) === String(P[s.when.split('=')[0]])); });
+      var dom = domain(t, dim, filters), vals = keys.map(function (k) { return at(t, [dim], k.key, filters); });
+      return dom.slice().sort(function (x, y) {
+        for (var i = 0; i < keys.length; i++) {
+          var a = vals[i].get(String(x)), b = vals[i].get(String(y)); a = a == null ? -Infinity : a; b = b == null ? -Infinity : b;
+          if (a !== b) return keys[i].dir === 'asc' ? a - b : b - a;
+        }
+        return String(x).localeCompare(String(y));
+      });
+    }
+
+    return {
+      P: P, R: R, T: T, SEP: SEP, col: col, at: at, cells: cells, domain: domain, order: order, keepRows: keepRows, sub: sub,
+      set: function (k, v) { P[k] = v; memo = {}; },
+      field: fieldRow, measure: measureRow,
+      rows: function (kind, view) { return (R[kind] || []).filter(function (r) { return !view || r.view === view || r.workout === view; }); }
+    };
+  }
+
+  function cut(ms, bin) {
+    if (ms == null) return null;
+    var d = new Date(ms), y = d.getUTCFullYear(), m = d.getUTCMonth();
+    if (bin === 'quarter') return Date.UTC(y, m - m % 3, 1);
+    if (bin === 'month') return Date.UTC(y, m, 1);
+    if (bin === 'year') return Date.UTC(y, 0, 1);
+    if (bin === 'day') return Date.UTC(y, m, d.getUTCDate());
+    return ms;
+  }
+  function metres(lon1, lat1, lon2, lat2) {
+    var r = Math.PI / 180, a = Math.sin((lat2 - lat1) * r / 2), b = Math.sin((lon2 - lon1) * r / 2);
+    return 2 * 6371008.8 * Math.asin(Math.sqrt(a * a + Math.cos(lat1 * r) * Math.cos(lat2 * r) * b * b));
+  }
+
+  root.Layer = Layer; root.Layer.metres = metres; root.Layer.cut = cut;
+  if (typeof module !== 'undefined') module.exports = Layer;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* ui.js: the page shell every workout shares, built from the same rows the layer reads.
+ * Two looks that differ in layout, not just colour:
+ *   A "Desk":  light, calm, a right rail of drawers (controls, layer, Tableau vs Studio, credit), no bounce.
+ *   B "Night HUD": dark glass, controls as pills floating at the viz's top right, a radial pocket on right-click
+ *                  or Q, drawers slide over from the right edge with a slight 3-D swing, springy easing.
+ * Sound is off until turned on (remembered); reduced motion is honoured from the system or the toggle.
+ */
+(function (root) {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  function h(tag, attrs, kids) {
+    var e = /^(svg|g|path|line|rect|circle|text|polyline|polygon|defs|linearGradient|radialGradient|stop|clipPath|title|tspan|filter|feGaussianBlur|image)$/.test(tag) ? document.createElementNS(NS, tag) : document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      var v = attrs[k]; if (v == null || v === false) return;
+      if (k === 'text') e.textContent = v; else if (k === 'html') e.innerHTML = v;
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+    });
+    (kids || []).forEach(function (c) { if (c != null) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function lin(d0, d1, r0, r1) { var f = function (v) { return d1 === d0 ? (r0 + r1) / 2 : r0 + (v - d0) * (r1 - r0) / (d1 - d0); }; f.inv = function (p) { return d0 + (p - r0) * (d1 - d0) / (r1 - r0); }; return f; }
+  function nice(max) { if (!(max > 0)) return 1; var p = Math.pow(10, Math.floor(Math.log10(max))), m = max / p; return (m <= 1 ? 1 : m <= 1.5 ? 1.5 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 3 ? 3 : m <= 4 ? 4 : m <= 5 ? 5 : m <= 6 ? 6 : m <= 8 ? 8 : 10) * p; }
+  function money(v, dp) { if (v == null) return '–'; var a = Math.abs(v); return (v < 0 ? '-' : '') + '$' + (a >= 1e6 ? (a / 1e6).toFixed(dp == null ? 1 : dp) + 'M' : a >= 1e3 ? (a / 1e3).toFixed(dp == null ? 1 : dp) + 'K' : a.toFixed(0)); }
+  function num(v, dp) { return v == null ? '–' : (+v).toLocaleString('en-US', { maximumFractionDigits: dp == null ? 0 : dp, minimumFractionDigits: dp || 0 }); }
+
+  /* ---- sound: tiny original synth ticks, off by default, one remembered switch ---- */
+  var AC = null, soundOn = localStorage.getItem('workouts.sound') === '1';
+  function tone(f, dur, type, vol) {
+    if (!soundOn) return;
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
+      o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.25, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.05, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) { }
+  }
+  var SND = { tick: function () { tone(880, 0.06, 'triangle', 0.035); }, pick: function () { tone(523, 0.09, 'sine', 0.05); tone(784, 0.12, 'sine', 0.03); }, open: function () { tone(330, 0.12, 'sine', 0.04); }, warn: function () { tone(196, 0.18, 'square', 0.025); } };
+
+  function reduced() { return document.body.classList.contains('calm') || window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
+  /* ---- the shell ---- */
+  function Shell(L, opts) {
+    var WK = opts.WK, cr = WK.credit, look = (/look=(\w)/.exec(location.hash) || [])[1] || localStorage.getItem('workouts.look') || 'a';
+    document.body.className = 'look-' + look + (localStorage.getItem('workouts.calm') === '1' ? ' calm' : '');
+    var app = h('div', { id: 'app' });
+    var head = h('header', { id: 'head' }, [
+      h('div', { class: 'title' }, [h('span', { class: 'kicker', text: cr.series + ' ' + cr.year + ' week ' + cr.week + ' in DERPYBase Studio' }), h('h1', { text: cr.title })]),
+      h('div', { class: 'credit' }, [
+        'Challenge by ', h('a', { href: cr.challenge_url, target: '_blank', rel: 'noopener', text: cr.author }),
+        ' · data: ', h('a', { href: cr.data_link, target: '_blank', rel: 'noopener', text: cr.data_name }),
+        cr.data_note ? h('span', { class: 'note', text: ' (' + cr.data_note + ')' }) : null
+      ]),
+      h('div', { class: 'tools' }, [
+        h('button', { class: 'tb', id: 'lookbtn', title: 'Switch look (L)', 'aria-label': 'Switch look', onclick: function () { setLook(look === 'a' ? 'b' : 'a'); } }, [look === 'a' ? 'Night HUD' : 'Desk']),
+        h('button', { class: 'tb', id: 'sndbtn', 'aria-pressed': String(soundOn), title: 'Sound (S)', onclick: toggleSound }, [soundOn ? 'Sound on' : 'Sound off']),
+        h('button', { class: 'tb', id: 'calmbtn', 'aria-pressed': String(document.body.classList.contains('calm')), title: 'Reduce motion', onclick: toggleCalm }, ['Calm'])
+      ])
+    ]);
+    var stage = h('main', { id: 'stage' }), viz = h('div', { id: 'viz', role: 'img', 'aria-label': cr.title }), pills = h('div', { id: 'pills' });
+    stage.appendChild(viz); stage.appendChild(pills);
+    var rail = h('aside', { id: 'rail' });
+    app.appendChild(head); app.appendChild(h('div', { id: 'body' }, [stage, rail]));
+    var tip = h('div', { id: 'tip', role: 'tooltip' }), pocket = h('div', { id: 'pocket', hidden: '' });
+    document.body.appendChild(app); document.body.appendChild(tip); document.body.appendChild(pocket);
+
+    function setLook(l) { look = l; localStorage.setItem('workouts.look', l); document.body.classList.remove('look-a', 'look-b'); document.body.classList.add('look-' + l); document.getElementById('lookbtn').textContent = l === 'a' ? 'Night HUD' : 'Desk'; SND.pick(); buildControls(); opts.draw(); }
+    function toggleSound() { soundOn = !soundOn; localStorage.setItem('workouts.sound', soundOn ? '1' : '0'); var b = document.getElementById('sndbtn'); b.textContent = soundOn ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', String(soundOn)); SND.pick(); }
+    function toggleCalm() { var on = document.body.classList.toggle('calm'); localStorage.setItem('workouts.calm', on ? '1' : '0'); document.getElementById('calmbtn').setAttribute('aria-pressed', String(on)); }
+
+    /* controls: one widget per controls.csv row; the same rows feed the rail (A), the pills (B) and the pocket */
+    function widget(c, compact) {
+      var wrap = h('div', { class: 'ctl', 'data-ctl': c.id }), lab = h('span', { class: 'clab', text: c.label });
+      wrap.appendChild(lab);
+      if (c.kind === 'choice') {
+        var seg = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': c.label });
+        optsOf(c).forEach(function (o) {
+          var parts = o.split('='), val = parts[0], txt = parts[1] || parts[0];
+          seg.appendChild(h('button', { role: 'radio', 'aria-checked': String(String(L.P[c.id]) === val), class: String(L.P[c.id]) === val ? 'on' : '', text: txt, onclick: function () { change(c, val); } }));
+        });
+        wrap.appendChild(seg);
+      } else if (c.kind === 'number') {
+        var out = h('output', { text: fmtCtl(c, L.P[c.id]) });
+        var r = h('input', { type: 'range', min: c.min, max: c.max, step: c.step || 1, value: L.P[c.id], 'aria-label': c.label, oninput: function () { out.textContent = fmtCtl(c, +r.value); change(c, +r.value, true); } });
+        wrap.appendChild(r); wrap.appendChild(out);
+      }
+      if (!compact && c.about) wrap.appendChild(h('p', { class: 'about', text: c.about }));
+      return wrap;
+    }
+    function optsOf(c) {   /* options listed in the row, or `from:table.field` = every value the data has */
+      var m = /^from:(\w+)\.(\w+)$/.exec(c.options || '');
+      return m ? L.domain(m[1], m[2]).map(String) : String(c.options || '').split('|');
+    }
+    function fmtCtl(c, v) { return (c.unit === '$' ? '$' : '') + num(v) + (c.unit && c.unit !== '$' ? ' ' + c.unit : ''); }
+    function change(c, v, quiet) {
+      L.set(c.id, c.kind === 'number' ? +v : v); quiet ? SND.tick() : SND.pick();
+      if (!quiet) buildControls(); else document.querySelectorAll('[data-ctl="' + c.id + '"] output').forEach(function (o) { o.textContent = fmtCtl(c, v); });
+      opts.draw(true);
+    }
+    function buildControls() {
+      pills.innerHTML = ''; rail.innerHTML = '';
+      var cs = L.R.controls || [];
+      if (look === 'b') cs.forEach(function (c) { pills.appendChild(widget(c, true)); });
+      drawer('Controls', 'Every control is a row in controls.csv and sets a model value directly: no parameter, no parameter action.', function (b) { cs.forEach(function (c) { b.appendChild(widget(c)); }); }, look === 'a');
+      drawer('Layer', 'Fields and measures as rows, with where each came from.', layerList, false);
+      drawer('Tableau vs Studio', 'Why the challenge existed, and what Studio does instead.', fixList, look === 'a');
+      drawer('Credit', '', creditList, false);
+      if (opts.extraDrawer) drawer(opts.extraDrawer.title, opts.extraDrawer.blurb, opts.extraDrawer.fill, false);
+    }
+    function drawer(title, blurb, fill, open) {
+      var d = h('details', { class: 'drawer' }); if (open) d.setAttribute('open', '');
+      d.appendChild(h('summary', { text: title, onclick: function () { SND.open(); } }));
+      var b = h('div', { class: 'dbody' }); if (blurb) b.appendChild(h('p', { class: 'blurb', text: blurb })); fill(b); d.appendChild(b);
+      rail.appendChild(d);
+    }
+    function layerList(b) {
+      (L.R.fields || []).forEach(function (f) {
+        b.appendChild(h('div', { class: 'chip f-' + f.kind, title: f.about || '' }, [h('b', { text: f.label || f.name }), h('span', { class: 'kind', text: f.kind }), h('small', { text: f.source || ('from ' + (f.from || f.name)) })]));
+      });
+      (L.R.measures || []).forEach(function (m) {
+        b.appendChild(h('div', { class: 'chip measure', title: m.meaning || '' }, [h('b', { text: m.label || m.name }), h('span', { class: 'kind', text: m.then ? m.then + ' across ' + m.across : m.op ? m.op : m.agg }), h('small', { text: m.meaning || '' })]));
+      });
+    }
+    function fixList(b) {
+      var hacks = {}; (WK.hacks || []).forEach(function (x) { hacks[x.id] = x; });
+      (L.R.fixes || []).forEach(function (f) {
+        var x = hacks[f.hack] || {};
+        b.appendChild(h('div', { class: 'fix' }, [
+          h('div', { class: 'hk', text: x.hack || f.hack }),
+          h('div', { class: 'tb-way' }, [h('span', { class: 'tag t', text: 'Tableau' }), x.in_tableau || '']),
+          h('div', { class: 'st-way' }, [h('span', { class: 'tag s', text: 'Studio' }), f.studio_fix]),
+          h('div', { class: 'where', text: f.fix_kind + ' · ' + f.where })
+        ]));
+      });
+    }
+    function creditList(b) {
+      b.appendChild(h('p', {}, ['Challenge: ', h('a', { href: cr.challenge_url, target: '_blank', rel: 'noopener', text: cr.title }), ' by ' + cr.author + '.']));
+      b.appendChild(h('p', {}, ['Data: ', h('a', { href: cr.data_link, target: '_blank', rel: 'noopener', text: cr.data_name }), ' from the Workout Wednesday data repository, pinned to commit ' + cr.data_commit + '. ' + (cr.data_licence || '')]));
+      b.appendChild(h('p', { text: 'Built by Claude (Team DERPY) from layer rows; the rows are in this page and in modules/workouts/entries/claude/' + cr.id + '/rows.' }));
+    }
+
+    /* pocket: radial controls on right-click or Q (look B); a list in look A */
+    function openPocket(x, y) {
+      pocket.innerHTML = ''; pocket.hidden = false; pocket.style.left = x + 'px'; pocket.style.top = y + 'px'; SND.open();
+      var cs = (L.R.controls || []).filter(function (c) { return c.kind === 'choice'; }), items = [];
+      cs.forEach(function (c) { optsOf(c).forEach(function (o) { var p = o.split('='); items.push({ c: c, v: p[0], t: p[1] || p[0] }); }); });
+      items.forEach(function (it, i) {
+        var a = (i / items.length) * Math.PI * 2 - Math.PI / 2, R = look === 'b' ? 86 : 0;
+        var btn = h('button', { class: 'pk' + (String(L.P[it.c.id]) === it.v ? ' on' : ''), title: it.c.label, text: it.t, onclick: function () { pocket.hidden = true; change(it.c, it.v); } });
+        if (look === 'b') { btn.style.setProperty('--t', 'translate(' + (Math.cos(a) * R) + 'px,' + (Math.sin(a) * R) + 'px)'); btn.style.transitionDelay = (reduced() ? 0 : i * 18) + 'ms'; }
+        pocket.appendChild(btn);
+      });
+      pocket.className = look === 'b' ? 'ring' : 'list';
+      requestAnimationFrame(function () { pocket.classList.add('in'); });
+    }
+    viz.addEventListener('contextmenu', function (e) { e.preventDefault(); openPocket(e.clientX, e.clientY); });
+    document.addEventListener('click', function (e) { if (!pocket.contains(e.target)) pocket.hidden = true; });
+    document.addEventListener('keydown', function (e) {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.key === 'Escape') { pocket.hidden = true; hideTip(); }
+      if (e.key === 'q' || e.key === 'Q') { var r = viz.getBoundingClientRect(); openPocket(r.left + r.width / 2, r.top + r.height / 2); }
+      if (e.key === 'l' || e.key === 'L') setLook(look === 'a' ? 'b' : 'a');
+      if (e.key === 's' || e.key === 'S') toggleSound();
+    });
+
+    /* tooltip with lineage */
+    function showTip(e, html) { tip.innerHTML = html; tip.classList.add('on'); var w = tip.offsetWidth, hh = tip.offsetHeight, x = e.clientX + 14, y = e.clientY + 14; if (x + w > innerWidth - 8) x = e.clientX - w - 14; if (y + hh > innerHeight - 8) y = e.clientY - hh - 14; tip.style.left = x + 'px'; tip.style.top = y + 'px'; }
+    function hideTip() { tip.classList.remove('on'); }
+
+    buildControls();
+    window.addEventListener('resize', function () { opts.draw(); });
+    return { viz: viz, pills: pills, look: function () { return look; }, tip: showTip, hide: hideTip, snd: SND, reduced: reduced, rebuild: buildControls,
+      set: function (id, v) { var c = (L.R.controls || []).filter(function (r) { return r.id === id; })[0]; if (c) change(c, v); } };
+  }
+
+  root.UI = { h: h, lin: lin, nice: nice, money: money, num: num, Shell: Shell };
+})(window);
+
+</script>
+<script>
+/* W03 view: John Snow's 1854 cholera map. Deaths, pumps, density, nearest-pump areas, a buffer you can click to set,
+   and two bar charts: average distance to each pump and deaths nearest each pump. */
+(function () {
+  'use strict';
+  var h = UI.h, L = Layer(WK), S, bg = { key: '' }, focus = null;
+  var PAL_A = ['#4e79a7', '#f28e2b', '#59a14f', '#e15759', '#76b7b2', '#edc948', '#b07aa1', '#9c755f'];
+  var PAL_B = ['#5d8bff', '#ffb347', '#5be39b', '#ff5f6d', '#4ee6f0', '#ffe066', '#d08cff', '#c8a27a'];
+
+  function on(ly) { if (!ly.when) return true; var p = ly.when.split('='); return String(L.P[p[0]]) === p[1]; }
+
+  function draw() {
+    var viz = S.viz, dark = S.look() === 'b', pal = dark ? PAL_B : PAL_A;
+    var W = Math.max(720, viz.clientWidth - 16), Hh = Math.max(460, viz.clientHeight - 16), mw = Math.round(W * 0.62), bw = W - mw - 24;
+    var P = WK.tables.pumps.data, D = WK.tables.deaths.data, A = WK.tables.places.data;
+    var lons = D.lon.concat(P.lon), lats = D.lat.concat(P.lat);
+    var lo0 = Math.min.apply(null, lons), lo1 = Math.max.apply(null, lons), la0 = Math.min.apply(null, lats), la1 = Math.max.apply(null, lats);
+    var k = Math.cos(51.513 * Math.PI / 180), padM = 0.06, spanX = (lo1 - lo0) * k, spanY = la1 - la0;
+    var sc = Math.min((mw - 40) / (spanX * (1 + padM * 2)), (Hh - 40) / (spanY * (1 + padM * 2)));
+    var cx = (lo0 + lo1) / 2, cy = (la0 + la1) / 2;
+    function X(lon) { return mw / 2 + (lon - cx) * k * sc; }
+    function Y(lat) { return Hh / 2 - (lat - cy) * sc; }
+    var mPerPx = Layer.metres(cx, cy, cx + 1 / (k * sc), cy);
+    viz.innerHTML = '';
+    var wrap = h('div', { style: 'position:relative;display:flex;gap:24px;padding:8px' });
+    var mapBox = h('div', { style: 'position:relative;width:' + mw + 'px;height:' + Hh + 'px;border-radius:10px;overflow:hidden;' + (dark ? 'background:#0a0f1d;box-shadow:inset 0 0 0 1px rgba(120,160,255,.2)' : 'background:#f1efe8;box-shadow:inset 0 0 0 1px #ddd8cc') });
+    var cv = h('canvas', { width: mw, height: Hh, style: 'position:absolute;inset:0' });
+    mapBox.appendChild(cv);
+    var layers = L.rows('layers', 'w03').slice().sort(function (a, b) { return a.layer - b.layer; });
+    paintBackground(cv, layers, X, Y, P, D, pal, dark, mw, Hh);
+    var svg = h('svg', { width: mw, height: Hh, style: 'position:absolute;inset:0' });
+    var near = L.col('deaths', 'nearest_pump'), dist = L.col('deaths', 'dist_m');
+    var ip = {}; P.pump.forEach(function (p, i) { ip[p] = i; });
+    layers.forEach(function (ly) {
+      if (!on(ly)) return;
+      if (ly.mark === 'circle') P.pump.forEach(function (p, i) {
+        var r = L.P.buffer / mPerPx;
+        svg.appendChild(h('circle', { class: 'mark', cx: X(P.lon[i]), cy: Y(P.lat[i]), r: r, fill: dark ? 'rgba(93,139,255,.08)' : 'rgba(47,111,228,.07)', stroke: dark ? '#9fb6ff' : '#2f6fe4', 'stroke-width': focus === p ? 2.2 : 1, 'stroke-dasharray': '5 4' }));
+      });
+      if (ly.mark === 'dot') A.loc_id.forEach(function (id, i) {
+        var n = A.deaths[i], c = h('circle', { cx: X(A.lon[i]), cy: Y(A.lat[i]), r: 2 + Math.sqrt(n) * 2.1, fill: dark ? 'rgba(255,95,109,.75)' : 'rgba(178,34,34,.72)', stroke: dark ? '#0a0f1d' : '#fff', 'stroke-width': .8 });
+        c.addEventListener('pointerenter', function (e) { S.snd.tick(); S.tip(e, '<b>' + n + ' death' + (n > 1 ? 's' : '') + '</b> at address ' + id + '<span class="lin">deaths_aggregate.csv, one circle per address, area by count</span>'); });
+        c.addEventListener('pointerleave', S.hide);
+        svg.appendChild(c);
+      });
+      if (ly.mark === 'pump') P.pump.forEach(function (p, i) {
+        var g = h('g', { transform: 'translate(' + X(P.lon[i]) + ',' + Y(P.lat[i]) + ')', tabindex: '0', style: 'cursor:pointer' });
+        g.appendChild(h('rect', { x: -6, y: -6, width: 12, height: 12, rx: 2, transform: 'rotate(45)', fill: pal[i % pal.length], stroke: dark ? '#fff' : '#1d2025', 'stroke-width': 1.4 }));
+        var east = X(P.lon[i]) > mw - 120;
+        g.appendChild(h('text', { class: 'ink', x: east ? -10 : 10, y: 4, 'text-anchor': east ? 'end' : 'start', 'font-size': 11, 'font-weight': 650, text: p, style: 'paint-order:stroke;stroke:' + (dark ? '#0a0f1d' : '#f1efe8') + ';stroke-width:3px' }));
+        g.addEventListener('pointerenter', function (e) { S.snd.tick(); pumpTip(e, p); });
+        g.addEventListener('pointerleave', S.hide);
+        g.addEventListener('click', function () { setFocus(p); });
+        svg.appendChild(g);
+      });
+    });
+    var inB = L.at('deaths', [], 'in_buffer').get('') || 0, all = L.at('deaths', [], 'deaths_n').get('');
+    svg.appendChild(h('text', { class: 'ink', x: 12, y: Hh - 14, 'font-size': 12, text: inB + ' of ' + all + ' deaths (' + Math.round(100 * inB / all) + '%) are within ' + L.P.buffer + ' m of their nearest pump · ' + Math.round(L.at('deaths', [], 'avg_dist').get('')) + ' m on average' }));
+    var sb = 100 / mPerPx; svg.appendChild(h('line', { x1: mw - 20 - sb, x2: mw - 20, y1: Hh - 18, y2: Hh - 18, stroke: dark ? '#cfd8ee' : '#1d2025', 'stroke-width': 2 })); svg.appendChild(h('text', { class: 'ink2', x: mw - 20 - sb / 2, y: Hh - 24, 'text-anchor': 'middle', 'font-size': 10, text: '100 m' }));
+    mapBox.appendChild(svg);
+    wrap.appendChild(mapBox);
+    var side = h('div', { style: 'width:' + bw + 'px' });
+    side.appendChild(bars('Average distance to a pump', 'avg_dist', function (v) { return Math.round(v) + ' m'; }, bw, pal, dark, true));
+    side.appendChild(bars('Deaths nearest each pump', 'deaths_n', function (v) { return v; }, bw, pal, dark, false));
+    side.appendChild(bands(bw, dark));
+    wrap.appendChild(side);
+    viz.appendChild(wrap);
+  }
+
+  function paintBackground(cv, layers, X, Y, P, D, pal, dark, w, hgt) {
+    var key = [w, hgt, dark, L.P.regions, L.P.density].join('|');
+    var ctx = cv.getContext('2d');
+    if (bg.key === key && bg.img) { ctx.putImageData(bg.img, 0, 0); return; }
+    var img = ctx.createImageData(w, hgt), px = img.data, step = 3, i, j;
+    var pts = P.pump.map(function (_, i) { return [X(P.lon[i]), Y(P.lat[i])]; });
+    var base = dark ? [10, 15, 29] : [241, 239, 232];
+    var regions = layers.some(function (l) { return l.mark === 'area' && on(l); }), heat = layers.some(function (l) { return l.mark === 'heat' && on(l); });
+    var dx = D.lon.map(X), dy = D.lat.map(Y), bwd = 22, H = new Float32Array(Math.ceil(w / step) * Math.ceil(hgt / step)), hmax = 0, cols = Math.ceil(w / step);
+    if (heat) for (j = 0; j < hgt; j += step) for (i = 0; i < w; i += step) {
+      var s = 0; for (var q = 0; q < dx.length; q++) { var ex = (i - dx[q]) / bwd, ey = (j - dy[q]) / bwd, e2 = ex * ex + ey * ey; if (e2 < 9) s += Math.exp(-e2 / 2); }
+      H[(j / step) * cols + i / step] = s; if (s > hmax) hmax = s;
+    }
+    for (j = 0; j < hgt; j++) for (i = 0; i < w; i++) {
+      var o = (j * w + i) * 4, r = base[0], g = base[1], b = base[2];
+      if (regions) {
+        var best = 0, bd = Infinity, sec = Infinity;
+        for (var p = 0; p < pts.length; p++) { var d = (i - pts[p][0]) * (i - pts[p][0]) + (j - pts[p][1]) * (j - pts[p][1]); if (d < bd) { sec = bd; bd = d; best = p; } else if (d < sec) sec = d; }
+        var c = hex(pal[best % pal.length]), a = dark ? .13 : .12, edge = Math.sqrt(sec) - Math.sqrt(bd) < 1.2;
+        r = r + (c[0] - r) * (edge ? a * 3 : a); g = g + (c[1] - g) * (edge ? a * 3 : a); b = b + (c[2] - b) * (edge ? a * 3 : a);
+      }
+      if (heat && hmax) {
+        var t = H[Math.floor(j / step) * cols + Math.floor(i / step)] / hmax;
+        if (t > .04) { var hc = dark ? [255, 95, 109] : [200, 40, 40], al = Math.min(.55, t * .7); r += (hc[0] - r) * al; g += (hc[1] - g) * al; b += (hc[2] - b) * al; }
+      }
+      px[o] = r; px[o + 1] = g; px[o + 2] = b; px[o + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    bg = { key: key, img: img };
+  }
+  function hex(s) { return [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)]; }
+
+  function bars(title, m, fmt, bw, pal, dark, sets) {
+    var vals = L.at('deaths', ['nearest_pump'], m), pumps = WK.tables.pumps.data.pump;
+    var list = pumps.map(function (p, i) { return { p: p, i: i, v: vals.get(p) }; }).sort(function (a, b) { return (b.v || 0) - (a.v || 0); });
+    var max = Math.max.apply(null, list.map(function (d) { return d.v || 0; })) || 1, rh = 22, lw = 118;
+    var svg = h('svg', { width: bw, height: 26 + list.length * rh + 8 });
+    svg.appendChild(h('text', { class: 'ink', x: 0, y: 14, 'font-size': 13, 'font-weight': 650, text: title }));
+    list.forEach(function (d, k) {
+      var y = 24 + k * rh, w = d.v ? (bw - lw - 50) * d.v / max : 0;
+      var g = h('g', { style: 'cursor:' + (sets && d.v ? 'pointer' : 'default'), class: focus && focus !== d.p ? 'dimmed' : '' });
+      g.appendChild(h('text', { class: 'ink2', x: lw - 6, y: y + 14, 'text-anchor': 'end', 'font-size': 11, text: d.p }));
+      g.appendChild(h('rect', { x: lw, y: y + 3, width: Math.max(0, w), height: rh - 7, rx: dark ? 4 : 1, fill: pal[d.i % pal.length] }));
+      g.appendChild(h('text', { class: 'ink2', x: lw + w + 5, y: y + 14, 'font-size': 11, text: d.v == null ? 'no deaths nearest' : fmt(d.v) }));
+      g.addEventListener('pointerenter', function (e) { S.snd.tick(); pumpTip(e, d.p); });
+      g.addEventListener('pointerleave', S.hide);
+      if (sets && d.v) g.addEventListener('click', function () { setFocus(d.p); });
+      svg.appendChild(g);
+    });
+    if (sets) svg.appendChild(h('text', { class: 'ink2', x: bw, y: 14, 'text-anchor': 'end', 'font-size': 10, text: 'click: buffer = that distance' }));
+    return svg;
+  }
+
+  function bands(bw, dark) {   /* how many deaths at each distance from their nearest pump */
+    var names = L.field('deaths', 'dist_band').names.split('|'), v = L.at('deaths', ['dist_band'], 'deaths_n');
+    var max = Math.max.apply(null, names.map(function (n) { return v.get(n) || 0; })) || 1, rh = 20, lw = 118;
+    var svg = h('svg', { width: bw, height: 30 + names.length * rh });
+    svg.appendChild(h('text', { class: 'ink', x: 0, y: 16, 'font-size': 13, 'font-weight': 650, text: 'Deaths by distance to nearest pump' }));
+    names.forEach(function (n, k) {
+      var y = 24 + k * rh, w = (bw - lw - 50) * (v.get(n) || 0) / max, lim = [50, 100, 150, 200, 300, 1e9][k];
+      svg.appendChild(h('text', { class: 'ink2', x: lw - 6, y: y + 13, 'text-anchor': 'end', 'font-size': 11, text: n }));
+      svg.appendChild(h('rect', { x: lw, y: y + 3, width: w, height: rh - 7, fill: lim <= +L.P.buffer + 0.1 ? (dark ? '#9fb6ff' : '#2f6fe4') : (dark ? '#3a4560' : '#c9ccd2') }));
+      svg.appendChild(h('text', { class: 'ink2', x: lw + w + 5, y: y + 13, 'font-size': 11, text: v.get(n) || 0 }));
+    });
+    return svg;
+  }
+
+  function pumpTip(e, p) {
+    var a = L.at('deaths', ['nearest_pump'], 'avg_dist').get(p), n = L.at('deaths', ['nearest_pump'], 'deaths_n').get(p) || 0, ib = L.at('deaths', ['nearest_pump'], 'in_buffer').get(p) || 0;
+    S.tip(e, '<b>' + p + ' pump</b><br>' + n + ' deaths nearest to it' + (a != null ? '<br>Average distance ' + Math.round(a) + ' m' : '') + '<br>' + ib + ' within the ' + L.P.buffer + ' m buffer' +
+      '<span class="lin">Nearest pump and distance are field kinds (fields.csv: nearest, distance; straight-line, great-circle metres)</span>');
+  }
+
+  function setFocus(p) {
+    focus = focus === p ? null : p;
+    var a = focus && L.at('deaths', ['nearest_pump'], 'avg_dist').get(p);
+    if (a) S.set('buffer', Math.round(a / 5) * 5); else draw();
+  }
+
+  S = UI.Shell(L, { WK: WK, draw: draw });
+  draw();
+})();
+
+</script>
+</body></html>

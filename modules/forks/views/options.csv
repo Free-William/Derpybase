@@ -301,11 +301,3 @@ tongue-f7-exceptions,words-and-habit,"Seven words (match all by, compare, split 
 tongue-f7-exceptions,habit-only,"Only the exception habit; before/after and thresholds spelled with minus, keep and both",named,,,,pr:613 f6 replies wrote missing: compare even with minus on the sheet,,2026-12-20T18:13:11Z,claude/derpish-high-faces-people
 workouts-beast,paper,Paper rows,built,chosen,,Aligned labels keep the heatmap and sales comparisons compact.,commit:58834f0c,,2026-12-21T00:25:00Z,codex/workouts
 workouts-beast,night,Night cards and dots,built,saved,A reader prefers area to shade or a dim display.,The dot matrix takes more height but adds area encoding.,commit:b2e7bea1,,2026-12-21T00:25:00Z,codex/workouts
-mistakes-home,view,"One view over the stores that already keep mistakes, filed by map and tag rows",built,chosen,,,branch:claude/mistake-catalogue,,2026-12-21T01:22:47Z,claude/mistake-catalogue
-mistakes-home,new-store,A new mistakes.csv every agent appends to,named,saved,a kind of mistake keeps turning up that no store keeps,,,,2026-12-21T01:22:47Z,claude/mistake-catalogue
-mistakes-home,widen-deadends,Add a kind column to deadends.csv,sketched,data,,"Covers dead-ends only: busters, Derpish gaps, fences and fork options have no branch to hang on",,,2026-12-21T01:22:47Z,claude/mistake-catalogue
-mistakes-unfiled,held,"Held as unsorted, shown on the page; MK3 warns",built,chosen,,,branch:claude/mistake-catalogue,,2026-12-21T01:22:48Z,claude/mistake-catalogue
-mistakes-unfiled,fail,MK3 fails the build,tried,data,,A new dead-end row in another thread would break that thread's build on our check,,,2026-12-21T01:22:48Z,claude/mistake-catalogue
-mistakes-merges,two-family,Merge only where two families asked (K31 into K32),built,chosen,,,modules/mistakes/blind/FOLD.md,,2026-12-21T03:27:08Z,claude/mistake-catalogue
-mistakes-merges,all-gemini,"Also take Gemini's merges: K01+K06, K07+K09, K80+K81",sketched,saved,a second family asks for the same merge,,modules/mistakes/blind/gemini-derpy-kinds.csv,,2026-12-21T03:27:08Z,claude/mistake-catalogue
-mistakes-merges,none,Keep all 43 kinds as written,named,data,,Both Codex runs found K31 and K32 the same mistake,,,2026-12-21T03:27:09Z,claude/mistake-catalogue

@@ -1,0 +1,6 @@
+view,layer,mark,y,when,style,about
+w03,1,area,,regions=regions,nearest,"Nearest-pump areas (beyond the challenge)"
+w03,2,heat,,density=on,deaths,"Density of deaths"
+w03,3,circle,,,buffer,"Buffer around each pump"
+w03,4,dot,deaths,,size,"Deaths at each address, sized by count"
+w03,5,pump,,,pump,"Pump locations"

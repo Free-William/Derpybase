@@ -1,0 +1,194 @@
+from_model,node,prompt
+claude-haiku,n01,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 rows of file(""new claims""; ""claims file"")
+#2 once(#1)
+#3 group(#2; ""hospital"")
+#4 every(""month""; #3)"
+claude-haiku,n02,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 rows of file(""this month""; ""file"")
+#2 is empty(#1)
+#3 rows of file(""last month""; ""file"")
+#4 either(#2; #3; #1)
+#5 either(#2; with(""dashboard""; ""status""; ""stale""); ""no flag"")
+#6 when(day of month(month of(""today""); 5); #5)"
+claude-haiku,n03,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 hand to(""Priya""; ""check the totals against finance"")
+#2 is more than(divided by(minus(""our totals""; ""finance totals""); ""finance totals""); 0.01)
+#3 then(#1; #2)"
+claude-haiku,n04,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 field(""approver""; ""each publish"")
+#2 field(""time""; ""each publish"")
+#3 each(""publish""; with(""log""; ""approver and time""; #1))"
+claude-haiku,n05,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 keep(""hospitals""; at least(count(""discharges""); 50))
+#2 in order of(#1; ""readmission rate"")
+#3 last n of(#2; 10)
+#4 tell(""me""; #3)"
+claude-haiku,n06,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 field(""families served last week""; ""each site"")
+#2 every(""Saturday""; #1)"
+claude-haiku,n07,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 is(""site""; ""closed for the holiday"")
+#2 next after(""sites""; ""closed site"")
+#3 either(#1; #2; ""its share"")"
+claude-haiku,n08,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 field(""number""; ""site lead"")
+#2 each(""site lead""; tell(""site lead""; #1))
+#3 by(#2; ""Friday noon"")"
+claude-haiku,n09,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 wait for(""the lead's confirmation""; 1)"
+claude-haiku,n10,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 last n of(""quiz scores""; 3)
+#2 keep(#1; not(is(""score""; smallest of(#1))))
+#3 average of(#2)
+#4 each(""student""; #3)"
+claude-haiku,n11,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 keep(""quiz scores""; not(is empty(""score"")))
+#2 average of(#1)
+#3 each(""student""; #2)"
+claude-haiku,n12,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 share where(""students""; more than(""score""; 70))
+#2 more than(#1; 0.5)
+#3 either(not(#2); tell(""me""; ""most students are not above 70""); ""nothing"")"
+claude-haiku,n13,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 each(""student""; rounded to(times(average of(""scores""); 100); 1))"
+claude-haiku,n14,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 keep(""customers""; both(not(is empty(""purchases last year"")); is empty(""purchases this year"")))"
+claude-haiku,n15,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 is within(count(""them""); 200; 20)
+#2 tell(""me""; #1)"
+claude-haiku,n16,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 keep(""customers""; more than(total of(""purchases""); read cents(""$500"")))
+#2 keep(#1; not(is one of(""customer""; ""unsubscribed customers"")))
+#3 each(#2; tell(""customer""; ""a 10% off code""))"
+claude-haiku,n17,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 try each(""two subject lines""; ""the list""; ""opens"")
+#2 then(wait for(""a week""; 7); largest of(#1))"
+claude-haiku,n18,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 hand to(""Codex""; ""build the fix"")
+#2 hand to(""Gemini""; ""review the fix blind"")
+#3 then(#1; #2)
+#4 both(is(""tests""; ""pass""); is(""review""; ""pass""))
+#5 either(#4; hand to(""Claude""; ""merge the fix""); ""do not merge"")"
+claude-haiku,n19,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 hand to(""Codex""; ""fix the problem found in review"")
+#2 up to n tries(#1; ""the review""; 2)
+#3 either(is(""review""; ""problem""); ask(""Will""; ""the fix""); ""done"")"
+claude-haiku,n20,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 each(""box""; hand to(""box""; ""run the tests""))"
+claude-haiku,n21,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 is(""the build after the merge""; ""broken"")"
+claude-haiku,n22,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 unsure as(""cannot judge""; ""whether the blind review catches style problems"")"
+claude-haiku,n23,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 count where(""members""; at least(count(""months enrolled last year""); 11))"
+claude-haiku,n24,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 is within(start of next span; end of span; 45)
+#2 either(#1; ""still enrolled""; ""not enrolled"")"
+claude-haiku,n25,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 is(""state file""; ""our enrollment"")
+#2 either(not(#1); ""state file""; ""our enrollment"")
+#3 both(""state file""; ""our enrollment"")"
+claude-haiku,n26,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 count(""claims"")
+#2 as it was at(#1; ""last run"")
+#3 minus(#1; #2)
+#4 every(""quarter""; #3)"
+claude-haiku,n27,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 when(""the party reaches the river bank""; either(is(""danger roll""; ""a match""); ""weasel ambush""; ""nothing""))"
+claude-haiku,n28,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 keep(""players""; not(is(""knocked out""; ""yes"")))
+#2 next after(#1; ""whose turn it is"")
+#3 with(""game""; ""turn""; #2)"
+claude-haiku,n29,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 with(""the last roll""; ""value""; as it was at(""the last roll""; ""before the last roll""))"
+claude-haiku,n30,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 when(""the first 8 bars are done""; hand to(""the drums""; ""come in""))"
+claude-haiku,n31,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 every nth(""the chorus plays""; 4)
+#2 each(#1; with(""the snare""; ""playing""; ""no""))
+#3 until(""the end""; ""the chorus"")"
+claude-haiku,n32,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 as it was at(""the project""; ""the moment before the tempo change"")
+#2 with(""the project""; ""version""; #1)"
+claude-haiku,n33,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 keep(""meeting notes""; is(""this item""; ""action item""))
+#2 field(""owner""; #1)
+#3 field(""due date""; #1)"
+claude-haiku,n34,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 field(""due date""; ""owner"")
+#2 each(""owner""; remind(""owner""; ""their task""; day before(day before(#1))))"
+claude-haiku,n35,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 keep(""items""; is before(field(""due date""; ""item""); ""today""))
+#2 with(#1; ""position""; ""top"")
+#3 with(#1; ""colour""; ""red"")"

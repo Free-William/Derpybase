@@ -1,0 +1,87 @@
+{
+ "take": "B",
+ "calm": false,
+ "cold": false,
+ "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "box": [
+  8,
+  139,
+  1957,
+  1282
+ ],
+ "chrome": "159.0.8154.59",
+ "z2_rows_made_and_in_window": [
+  1887,
+  1887
+ ],
+ "log": [
+  {
+   "step": "Z0",
+   "params": {},
+   "server_ms": 44,
+   "fetch_ms": 59.2,
+   "total_ms": 752.2,
+   "rows": 5400
+  },
+  {
+   "step": "Z1",
+   "params": {
+    "county": "C17"
+   },
+   "server_ms": 93.3,
+   "fetch_ms": 105.4,
+   "total_ms": 701.8,
+   "rows": 12669
+  },
+  {
+   "step": "Z2",
+   "params": {
+    "county": "C17"
+   },
+   "server_ms": 140.6,
+   "fetch_ms": 168.2,
+   "total_ms": 737.1,
+   "rows": 47863
+  },
+  {
+   "step": "Z3",
+   "params": {
+    "robot": 150835
+   },
+   "server_ms": 14.8,
+   "fetch_ms": 18.8,
+   "total_ms": 701.3,
+   "rows": 152
+  },
+  {
+   "step": "Z2",
+   "params": {
+    "county": "C17"
+   },
+   "server_ms": 177.8,
+   "fetch_ms": 209.1,
+   "total_ms": 752.8,
+   "rows": 47863
+  },
+  {
+   "step": "Z1",
+   "params": {
+    "county": "C17"
+   },
+   "server_ms": 106.4,
+   "fetch_ms": 118.7,
+   "total_ms": 709,
+   "rows": 12669
+  },
+  {
+   "step": "Z0",
+   "params": {},
+   "server_ms": 34.5,
+   "fetch_ms": 44.2,
+   "total_ms": 709.4,
+   "rows": 5400
+  }
+ ],
+ "moves": [],
+ "errors": []
+}

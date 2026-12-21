@@ -1,0 +1,85 @@
+tool,timer,step,first_ms,later_median_ms,later_low_ms,later_high_ms,later_runs
+Tableau,seen,Z1,290,173,151,183,4
+Tableau,seen,Z2,439,321,306,331,4
+Tableau,seen,Z3,404,210,203,218,4
+Tableau,seen,Z2 back,190,183,174,190,4
+Tableau,seen,Z1 back,73,77,73,81,4
+Tableau,seen,Z0 back,157,68,68,70,4
+Power BI,seen,Z1,503,386,371,772,4
+Power BI,seen,Z2,568,554,537,588,4
+Power BI,seen,Z3,333,312,303,322,4
+Power BI,seen,Z2 back,403,388,388,404,3
+Power BI,seen,Z1 back,271,237,237,271,3
+Power BI,seen,Z0 back,403,388,386,404,3
+"Studio take A, less motion",seen,Z1,190,149,140,153,4
+"Studio take A, less motion",seen,Z2,259,252,246,260,4
+"Studio take A, less motion",seen,Z3,79,66,61,71,4
+"Studio take A, less motion",seen,Z2 back,257,250,247,257,4
+"Studio take A, less motion",seen,Z1 back,156,152,133,161,4
+"Studio take A, less motion",seen,Z0 back,89,84,80,94,4
+"Studio take A, less motion","page, same clicks",Z1,173,125,120,135,4
+"Studio take A, less motion","page, same clicks",Z2,219,208,206,210,4
+"Studio take A, less motion","page, same clicks",Z3,60,47,36,47,4
+"Studio take A, less motion","page, same clicks",Z2 back,204,209,207,215,4
+"Studio take A, less motion","page, same clicks",Z1 back,134,133,114,142,4
+"Studio take A, less motion","page, same clicks",Z0 back,70,64,62,75,4
+"Studio take A, less motion","page, zoom_bench.js",Z1,183,117,116,138,4
+"Studio take A, less motion","page, zoom_bench.js",Z2,261,210,207,243,4
+"Studio take A, less motion","page, zoom_bench.js",Z3,69,42,38,43,4
+"Studio take A, less motion","page, zoom_bench.js",Z2 back,246,208,203,244,4
+"Studio take A, less motion","page, zoom_bench.js",Z1 back,149,132,116,148,4
+"Studio take A, less motion","page, zoom_bench.js",Z0 back,66,66,66,82,4
+"Studio take A, with zoom animation",seen,Z1,643,652,632,665,4
+"Studio take A, with zoom animation",seen,Z2,689,688,677,705,4
+"Studio take A, with zoom animation",seen,Z3,654,648,629,660,4
+"Studio take A, with zoom animation",seen,Z2 back,695,696,682,701,4
+"Studio take A, with zoom animation",seen,Z1 back,645,655,637,660,4
+"Studio take A, with zoom animation",seen,Z0 back,661,664,661,667,4
+"Studio take A, with zoom animation","page, same clicks",Z1,710,708,702,712,4
+"Studio take A, with zoom animation","page, same clicks",Z2,750,739,737,747,4
+"Studio take A, with zoom animation","page, same clicks",Z3,688,698,692,711,4
+"Studio take A, with zoom animation","page, same clicks",Z2 back,744,746,738,751,4
+"Studio take A, with zoom animation","page, same clicks",Z1 back,712,704,698,709,4
+"Studio take A, with zoom animation","page, same clicks",Z0 back,706,701,698,710,4
+"Studio take A, with zoom animation","page, zoom_bench.js",Z1,697,698,681,714,4
+"Studio take A, with zoom animation","page, zoom_bench.js",Z2,746,729,712,746,4
+"Studio take A, with zoom animation","page, zoom_bench.js",Z3,696,696,695,696,4
+"Studio take A, with zoom animation","page, zoom_bench.js",Z2 back,750,733,730,739,4
+"Studio take A, with zoom animation","page, zoom_bench.js",Z1 back,699,716,699,716,4
+"Studio take A, with zoom animation","page, zoom_bench.js",Z0 back,716,699,699,716,4
+"Studio take B, less motion",seen,Z1,195,163,155,177,4
+"Studio take B, less motion",seen,Z2,259,258,253,288,4
+"Studio take B, less motion",seen,Z3,83,78,74,87,4
+"Studio take B, less motion",seen,Z2 back,257,274,246,318,4
+"Studio take B, less motion",seen,Z1 back,170,180,162,194,4
+"Studio take B, less motion",seen,Z0 back,93,107,101,118,4
+"Studio take B, less motion","page, same clicks",Z1,160,130,121,144,4
+"Studio take B, less motion","page, same clicks",Z2,219,218,205,242,4
+"Studio take B, less motion","page, same clicks",Z3,46,41,38,50,4
+"Studio take B, less motion","page, same clicks",Z2 back,208,225,205,267,4
+"Studio take B, less motion","page, same clicks",Z1 back,128,143,125,156,4
+"Studio take B, less motion","page, same clicks",Z0 back,60,70,64,80,4
+"Studio take B, less motion","page, zoom_bench.js",Z1,164,130,127,130,4
+"Studio take B, less motion","page, zoom_bench.js",Z2,214,213,207,219,4
+"Studio take B, less motion","page, zoom_bench.js",Z3,78,36,32,43,4
+"Studio take B, less motion","page, zoom_bench.js",Z2 back,236,207,202,214,4
+"Studio take B, less motion","page, zoom_bench.js",Z1 back,163,123,115,131,4
+"Studio take B, less motion","page, zoom_bench.js",Z0 back,65,66,65,66,4
+"Studio take B, with zoom animation",seen,Z1,735,736,730,740,4
+"Studio take B, with zoom animation",seen,Z2,783,775,768,786,4
+"Studio take B, with zoom animation",seen,Z3,732,732,723,739,4
+"Studio take B, with zoom animation",seen,Z2 back,766,772,760,787,4
+"Studio take B, with zoom animation",seen,Z1 back,741,738,734,743,4
+"Studio take B, with zoom animation",seen,Z0 back,737,734,723,743,4
+"Studio take B, with zoom animation","page, same clicks",Z1,699,702,701,706,4
+"Studio take B, with zoom animation","page, same clicks",Z2,755,744,733,752,4
+"Studio take B, with zoom animation","page, same clicks",Z3,705,699,690,707,4
+"Studio take B, with zoom animation","page, same clicks",Z2 back,732,746,741,753,4
+"Studio take B, with zoom animation","page, same clicks",Z1 back,712,705,700,709,4
+"Studio take B, with zoom animation","page, same clicks",Z0 back,705,704,697,709,4
+"Studio take B, with zoom animation","page, zoom_bench.js",Z1,698,714,713,714,4
+"Studio take B, with zoom animation","page, zoom_bench.js",Z2,746,729,713,746,4
+"Studio take B, with zoom animation","page, zoom_bench.js",Z3,696,696,696,696,4
+"Studio take B, with zoom animation","page, zoom_bench.js",Z2 back,737,742,737,751,4
+"Studio take B, with zoom animation","page, zoom_bench.js",Z1 back,716,699,699,716,4
+"Studio take B, with zoom animation","page, zoom_bench.js",Z0 back,699,716,716,716,4

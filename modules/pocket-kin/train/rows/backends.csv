@@ -1,0 +1,7 @@
+profile,backend,how,why
+BEAST,ollama,"bench_high.py run --api ollama (Ollama as installed)",The default every candidate starts on
+BEAST,llamacpp-cuda,"llama-server built with CUDA, then bench_high.py run --api llamacpp --url http://localhost:8080",BEAST's RTX 5060: CUDA is the native path
+BEAST,llamacpp-vulkan,"llama-server built with Vulkan, then bench_high.py run --api llamacpp --url http://localhost:8080",Vulkan sometimes writes faster than CUDA on small models
+DERPY,ollama,"bench_high.py run --api ollama (Ollama as installed)",The default every candidate starts on
+DERPY,llamacpp-vulkan,"llama-server built with Vulkan (RADV), then bench_high.py run --api llamacpp --url http://localhost:8080","On this chip, public tests show Vulkan often writes text faster"
+DERPY,llamacpp-rocm,"llama-server built with ROCm/HIP (HIP SDK installed 2026-12-21), then bench_high.py run --api llamacpp --url http://localhost:8080","ROCm often reads long prompts faster; the card is a long prompt"

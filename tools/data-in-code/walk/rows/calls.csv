@@ -7,8 +7,8 @@ py,sorted,in order of,
 py,reversed,need:backwards,
 py,any,any where,
 py,all,every where,
-py,set,once,A set keeps each one once.
-py,frozenset,once,
+py,set,without repeats,A set keeps each one once.
+py,frozenset,without repeats,
 py,list,(structure),
 py,tuple,(structure),
 py,dict,new row,
@@ -169,7 +169,7 @@ js,parseFloat,need:read number,
 js,String,need:as text,
 js,Boolean,(structure),
 js,Map,group,
-js,Set,once,
+js,Set,without repeats,
 js,WeakMap,group,
 js,Error,held when,
 js,TypeError,held when,
@@ -186,7 +186,7 @@ any,.push,new row,Collecting.
 any,.unshift,new row,Collecting.
 any,.extend,put together,
 any,.concat,put together,
-any,.add,once,Adding to a set.
+any,.add,without repeats,Adding to a set.
 any,.update,with,
 any,.setdefault,group,
 any,.get,look up,

@@ -1,6 +1,12 @@
 const $=s=>document.querySelector(s)
-const {facts,fields,measure,rules,mark,controls}=layer
-const val=r=>r[fields.indexOf(measure.sum)]
+const {sockets,measure,rules,mark,controls}=layer
+const fields=[sockets.group,sockets.time,sockets.detail,measure.sum]
+let facts
+try{facts=Series.bind(layer)}catch(error){
+  $('#feedback').textContent=error.message
+  throw error
+}
+const val=r=>r[3]
 const fmt=measure.format==='duration'?Series.duration:n=>'$'+Math.round(n).toLocaleString('en-US')
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const distinct=(rows,i)=>[...new Set(rows.map(r=>r[i]))].sort()

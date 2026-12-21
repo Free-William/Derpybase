@@ -17,6 +17,19 @@ const Series = (() => {
     const ticks = [...new Set(Array.from({length:span+1},(_,i)=>key(iso(Date.parse(start)+day*i))))]
     return {grain,key,ticks}
   }
+  // Resolve roles once. Reject incompatible bindings before any chart is drawn.
+  function bind({fields,sockets,measure,facts}) {
+    const roles={...sockets,value:measure.sum}
+    const indices=Object.entries(roles).map(([role,name])=>{
+      const i=fields.indexOf(name)
+      if(i<0)throw Error('Unknown '+role+' field: '+name)
+      if(facts.some(r=>role==='value'?!Number.isFinite(r[i]):typeof r[i]!=='string'))
+        throw Error(name+' needs '+(role==='value'?'numeric values':'dimension values')+' for '+role)
+      return i
+    })
+    const lookup=Object.fromEntries(Object.keys(roles).map((k,i)=>[k,indices[i]]))
+    return facts.map(r=>[r[lookup.group],r[lookup.time],r[lookup.detail],r[lookup.value]])
+  }
   function sumBy(rows,key,value) {
     const out = new Map()
     for (const row of rows) {
@@ -41,6 +54,6 @@ const Series = (() => {
   function duration(m) {
     return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')
   }
-  return {calendar,sumBy,path,taper,pair,duration}
+  return {bind,calendar,sumBy,path,taper,pair,duration}
 })()
 if(typeof module!=='undefined') module.exports=Series

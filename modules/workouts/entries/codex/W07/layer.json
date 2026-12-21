@@ -1,6 +1,7 @@
 {
  "source":"W07","title":"Sales drilldown","mark":"drill","size":[500,600],
  "fields":["Category","Order month","Sub-Category","Sales"],"measure":{"sum":"Sales","format":"usd"},
+ "sockets":{"group": "Category", "time": "Order month", "detail": "Sub-Category"},
  "rules":{"path":["Category","Sub-Category"]},
  "controls":[["reset","All categories","button",""]],
  "note":"Select a category, then a sub-category. Changing the parent clears the child. Sales use the source’s rounded US dollars."

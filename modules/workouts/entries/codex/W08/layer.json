@@ -1,6 +1,7 @@
 {
  "source":"W08","title":"Sales by sub-category","mark":"trellis","size":[800,800],
  "fields":["Sub-Category","Order month","Sales"],"measure":{"sum":"Sales","format":"usd"},
+ "sockets":{"group": "Sub-Category", "time": "Order month"},
  "rules":{"domain":"shared","partition":"Sub-Category"},
  "controls":[["cols","Columns",["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17"],"5"],["sort","Order",["Sales","Name"],"Sales"]],
  "note":"Every panel shares both axes. Move over a month or use the arrow keys on a panel to compare that month across all 17. Gaps mean no orders."

@@ -1,6 +1,7 @@
 {
  "source":"W06","title":"Time on projects","mark":"heat","size":[1200,800],
  "fields":["Employee Name","Date","Project","Minutes"],"measure":{"sum":"Minutes","format":"duration"},
+ "sockets":{"group": "Employee Name", "time": "Date", "detail": "Project"},
  "rules":{"thresholds":[[28,"Days"],[90,"Weeks"],[null,"Months"]],"weekStart":1},
  "controls":[["project","Project",["All","A","B","C"],"A"],["start","From","date","2022-07-11"],["end","Through","date","2022-07-24"],["grain","Date level",["Default","Days","Weeks","Months"],"Default"]],
  "note":"Default uses the elapsed days between endpoints. Under 28 shows days, under 90 shows weeks, then months. Weeks start Monday. Blank cells have no record."

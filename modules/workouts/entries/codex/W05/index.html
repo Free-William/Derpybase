@@ -105,6 +105,19 @@ const Series = (() => {
     const ticks = [...new Set(Array.from({length:span+1},(_,i)=>key(iso(Date.parse(start)+day*i))))]
     return {grain,key,ticks}
   }
+  // Resolve roles once. Reject incompatible bindings before any chart is drawn.
+  function bind({fields,sockets,measure,facts}) {
+    const roles={...sockets,value:measure.sum}
+    const indices=Object.entries(roles).map(([role,name])=>{
+      const i=fields.indexOf(name)
+      if(i<0)throw Error('Unknown '+role+' field: '+name)
+      if(facts.some(r=>role==='value'?!Number.isFinite(r[i]):typeof r[i]!=='string'))
+        throw Error(name+' needs '+(role==='value'?'numeric values':'dimension values')+' for '+role)
+      return i
+    })
+    const lookup=Object.fromEntries(Object.keys(roles).map((k,i)=>[k,indices[i]]))
+    return facts.map(r=>[r[lookup.group],r[lookup.time],r[lookup.detail],r[lookup.value]])
+  }
   function sumBy(rows,key,value) {
     const out = new Map()
     for (const row of rows) {
@@ -129,14 +142,20 @@ const Series = (() => {
   function duration(m) {
     return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')
   }
-  return {calendar,sumBy,path,taper,pair,duration}
+  return {bind,calendar,sumBy,path,taper,pair,duration}
 })()
 if(typeof module!=='undefined') module.exports=Series
 
-const layer={"source":"W08","title":"Sales in motion","mark":"comet","size":[800,700],"fields":["Sub-Category","Order year","Sales"],"measure":{"sum":"Sales","format":"usd"},"rules":{"head":7,"tail":1,"lag":1},"controls":[["year","End year",["2021","2022","2023"],"2022"],["sort","Order",["Name","Change","Sales"],"Name"]],"note":"The assigned CSV ends in 2019. This view uses the kit\u2019s 2023 workbook and its actual order years. Choose 2023 to compare the last two years in that edition.","id":"W05","author":"Luke Stanke","link":"https://workout-wednesday.com/wow2022w08/","file":"Sample - Superstore.xls","url":"https://raw.githubusercontent.com/Workout-Wednesday/data/bf19d2906a178c076fd4dcc3c76dd098afbec484/2023/Sample%20-%20Superstore.xls","facts":[["Accessories","2020",25014.272],["Accessories","2021",40523.96],["Accessories","2022",41895.854],["Accessories","2023",59946.232],["Appliances","2020",15689.225],["Appliances","2021",23248.569],["Appliances","2022",26164.235],["Appliances","2023",43111.156],["Art","2020",6154.526],["Art","2021",6362.026],["Art","2022",6119.766],["Art","2023",9022.696],["Binders","2020",44460.269],["Binders","2021",37663.21],["Binders","2022",51580.133],["Binders","2023",73651.269],["Bookcases","2020",20036.6776],["Bookcases","2021",38543.5725],["Bookcases","2022",26426.8805],["Bookcases","2023",30354.0737],["Chairs","2020",79982.476],["Chairs","2021",72673.965],["Chairs","2022",85079.431],["Chairs","2023",98032.377],["Copiers","2020",12049.762],["Copiers","2021",26179.45],["Copiers","2022",49599.41],["Copiers","2023",62916.668],["Envelopes","2020",3855.75],["Envelopes","2021",4548.628],["Envelopes","2022",4745.41],["Envelopes","2023",3378.574],["Fasteners","2020",801.168],["Fasteners","2021",567.424],["Fasteners","2022",1001.934],["Fasteners","2023",6161.714],["Furnishings","2020",15090.11],["Furnishings","2021",21942.736],["Furnishings","2022",28638.004],["Furnishings","2023",29927.276],["Labels","2020",2841.394],["Labels","2021",2956.462],["Labels","2022",2910.16],["Labels","2023",3987.026],["Machines","2020",62366.573],["Machines","2021",27763.697],["Machines","2022",55906.886],["Machines","2023",43887.875],["Paper","2020",15321.718],["Paper","2021",15316.486],["Paper","2022",20728.804],["Paper","2023",28173.53],["Phones","2020",78470.826],["Phones","2021",68525.412],["Phones","2022",79178.01],["Phones","2023",105668.392],["Storage","2020",50470.14],["Storage","2021",45054.928],["Storage","2022",58845.676],["Storage","2023",70273.81],["Supplies","2020",14419.78],["Supplies","2021",1952.482],["Supplies","2022",14277.576],["Supplies","2023",16075.66],["Tables","2020",47015.5455],["Tables","2021",39170.0235],["Tables","2022",60835.4105],["Tables","2023",60999.2025]]}
+const layer={"source":"W08","title":"Sales in motion","mark":"comet","size":[800,700],"fields":["Sub-Category","Order year","Sales"],"measure":{"sum":"Sales","format":"usd"},"sockets":{"group":"Sub-Category","time":"Order year"},"rules":{"head":7,"tail":1,"lag":1},"controls":[["year","End year",["2021","2022","2023"],"2022"],["sort","Order",["Name","Change","Sales"],"Name"]],"note":"The assigned CSV ends in 2019. This view uses the kit\u2019s 2023 workbook and its actual order years. Choose 2023 to compare the last two years in that edition.","id":"W05","author":"Luke Stanke","link":"https://workout-wednesday.com/wow2022w08/","file":"Sample - Superstore.xls","url":"https://raw.githubusercontent.com/Workout-Wednesday/data/bf19d2906a178c076fd4dcc3c76dd098afbec484/2023/Sample%20-%20Superstore.xls","facts":[["Accessories","2020",25014.272],["Accessories","2021",40523.96],["Accessories","2022",41895.854],["Accessories","2023",59946.232],["Appliances","2020",15689.225],["Appliances","2021",23248.569],["Appliances","2022",26164.235],["Appliances","2023",43111.156],["Art","2020",6154.526],["Art","2021",6362.026],["Art","2022",6119.766],["Art","2023",9022.696],["Binders","2020",44460.269],["Binders","2021",37663.21],["Binders","2022",51580.133],["Binders","2023",73651.269],["Bookcases","2020",20036.6776],["Bookcases","2021",38543.5725],["Bookcases","2022",26426.8805],["Bookcases","2023",30354.0737],["Chairs","2020",79982.476],["Chairs","2021",72673.965],["Chairs","2022",85079.431],["Chairs","2023",98032.377],["Copiers","2020",12049.762],["Copiers","2021",26179.45],["Copiers","2022",49599.41],["Copiers","2023",62916.668],["Envelopes","2020",3855.75],["Envelopes","2021",4548.628],["Envelopes","2022",4745.41],["Envelopes","2023",3378.574],["Fasteners","2020",801.168],["Fasteners","2021",567.424],["Fasteners","2022",1001.934],["Fasteners","2023",6161.714],["Furnishings","2020",15090.11],["Furnishings","2021",21942.736],["Furnishings","2022",28638.004],["Furnishings","2023",29927.276],["Labels","2020",2841.394],["Labels","2021",2956.462],["Labels","2022",2910.16],["Labels","2023",3987.026],["Machines","2020",62366.573],["Machines","2021",27763.697],["Machines","2022",55906.886],["Machines","2023",43887.875],["Paper","2020",15321.718],["Paper","2021",15316.486],["Paper","2022",20728.804],["Paper","2023",28173.53],["Phones","2020",78470.826],["Phones","2021",68525.412],["Phones","2022",79178.01],["Phones","2023",105668.392],["Storage","2020",50470.14],["Storage","2021",45054.928],["Storage","2022",58845.676],["Storage","2023",70273.81],["Supplies","2020",14419.78],["Supplies","2021",1952.482],["Supplies","2022",14277.576],["Supplies","2023",16075.66],["Tables","2020",47015.5455],["Tables","2021",39170.0235],["Tables","2022",60835.4105],["Tables","2023",60999.2025]]}
 const $=s=>document.querySelector(s)
-const {facts,fields,measure,rules,mark,controls}=layer
-const val=r=>r[fields.indexOf(measure.sum)]
+const {sockets,measure,rules,mark,controls}=layer
+const fields=[sockets.group,sockets.time,sockets.detail,measure.sum]
+let facts
+try{facts=Series.bind(layer)}catch(error){
+  $('#feedback').textContent=error.message
+  throw error
+}
+const val=r=>r[3]
 const fmt=measure.format==='duration'?Series.duration:n=>'$'+Math.round(n).toLocaleString('en-US')
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const distinct=(rows,i)=>[...new Set(rows.map(r=>r[i]))].sort()

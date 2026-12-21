@@ -127,6 +127,35 @@ class Folders(unittest.TestCase):
 
 
 class TypeMaps(unittest.TestCase):
+    def test_yourlayer_covers_every_readable_tmdl_type(self):
+        embedded = rowkit.type_map("tmdl.to.powerquery.yourlayer")
+        direct = rowkit.type_map("interchange.to.powerquery")
+        for spelling, kind in rowkit.type_map("tmdl.to.interchange").items():
+            with self.subTest(spelling=spelling):
+                self.assertEqual(embedded[spelling], direct[kind])
+
+    def test_embedded_powerquery_types(self):
+        import sqlite3
+        sys.path.insert(0, os.path.join(ROOT, "modules", "bi-your-layer"))
+        import your_layer
+
+        with tempfile.TemporaryDirectory() as tmp:
+            db = os.path.join(tmp, "demo.db")
+            con = sqlite3.connect(db)
+            con.execute("CREATE TABLE Events (value, day)")
+            con.execute("INSERT INTO Events VALUES ('2026-12-21 16:45:12', '2026-12-21')")
+            con.commit()
+            con.close()
+            for kind, expected in [("dateTime", "type datetime"), ("datetime", "type datetime"),
+                                   ("boolean", "type logical")]:
+                with self.subTest(kind=kind):
+                    model = (f"table Events\n\tcolumn value\n\t\tdataType: {kind}\n\t\tsourceColumn: value\n"
+                             "\tcolumn day\n\t\tdataType: dateTime\n\t\tsourceColumn: day\n"
+                             "\t\tannotation UnderlyingDateTimeDataType = Date\n"
+                             "\tpartition Events = m\n\t\tsource =\n\t\t\tPostgreSQL.Database()\n")
+                    result = your_layer._embedded(model, {}, db)
+                    self.assertIn('{"value", %s}, {"day", type date}' % expected, result)
+
     def test_every_map_has_rows_and_an_index_row(self):
         idx = {r["map"] for r in rowkit._read("typemap_index.csv")}
         used = {r["map"] for r in rowkit._read("typemaps.csv")}

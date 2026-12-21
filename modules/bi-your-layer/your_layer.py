@@ -198,7 +198,16 @@ def _embedded(text, rows_by_table, db_path):
     rows = [{n: v for n, v in zip(names, r)} for r in con.execute('SELECT %s FROM "%s"' % (", ".join('"%s"' % n for n in names), top["name"]))]
     con.close()
     mtype = type_map("tmdl.to.powerquery.yourlayer")
-    types = ", ".join('{"%s", %s}' % (n, mtype[o["props"]["dataType"][1]]) for n, o in zip(names, cols))
+    # TMDL shares dateTime between dates and timestamps. Only narrow an explicit date.
+    def column_type(col):
+        kind = col["props"]["dataType"][1]
+        if kind in ("dateTime", "datetime") and any(
+                obj["kind"] == "annotation" and obj["name"] == "UnderlyingDateTimeDataType" and obj["expr"] == "Date"
+                for obj in P._children(objs, col)):
+            return type_map("interchange.to.powerquery")["date"]
+        return mtype[kind]
+
+    types = ", ".join('{"%s", %s}' % (n, column_type(o)) for n, o in zip(names, cols))
     m = b._m_embedded({"rows": rows}, [{"name": n} for n in names], types)
     src_at = next(i for i in range(part["decl"], part["end"]) if lines[i].strip() == "source =")
     end = src_at + 1

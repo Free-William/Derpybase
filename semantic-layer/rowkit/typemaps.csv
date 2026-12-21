@@ -72,7 +72,9 @@ tmdl.to.powerquery.yourlayer,string,type text
 tmdl.to.powerquery.yourlayer,int64,Int64.Type
 tmdl.to.powerquery.yourlayer,decimal,Currency.Type
 tmdl.to.powerquery.yourlayer,double,type number
-tmdl.to.powerquery.yourlayer,dateTime,type date
+tmdl.to.powerquery.yourlayer,dateTime,type datetime
+tmdl.to.powerquery.yourlayer,datetime,type datetime
+tmdl.to.powerquery.yourlayer,boolean,type logical
 interchange.to.tableau.improve,int64,integer
 interchange.to.tableau.improve,double,real
 interchange.to.tableau.improve,decimal,real

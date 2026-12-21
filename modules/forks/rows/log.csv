@@ -2523,3 +2523,10 @@ at,by,item,attr,value
 2026-12-21T04:08:13Z,claude/butler-natural,fork:tongue-butler-natural/model-smooth,label,"C: a small local model smooths the A line, kept only if it reads back the same"
 2026-12-21T04:08:13Z,claude/butler-natural,fork:tongue-butler-natural/model-smooth,depth,named
 2026-12-21T04:08:13Z,claude/butler-natural,fork:tongue-butler-natural/model-smooth,evidence,box job HDF-8
+2026-12-21T12:37:09Z,claude/butler-natural,fork:tongue-butler-natural/keep-base,label,Keep today's butler lines; small LLMs smooth them for people when wanted
+2026-12-21T12:37:09Z,claude/butler-natural,fork:tongue-butler-natural/keep-base,depth,built
+2026-12-21T12:37:09Z,claude/butler-natural,fork:tongue-butler-natural/keep-base,evidence,pr:820 re-judge base 92.1% vs A 88.4% vs B 87.6%
+2026-12-21T12:37:10Z,claude/butler-natural,fork:tongue-butler-natural,chose,keep-base
+2026-12-21T12:37:10Z,claude/butler-natural,fork:tongue-butler-natural,why,"Blind re-judge after render fixes (Gemini, PR 820): base 92.1%, A 88.4%, B 87.6% meaning kept; natural wording costs 3-4 points, so the precise lines stay and Will's fallback (small LLMs translate) covers people. A, B saved; C (model smoothing) still to run."
+2026-12-21T12:37:10Z,claude/butler-natural,fork:tongue-butler-natural,status,chosen
+2026-12-21T12:37:10Z,claude/butler-natural,fork:tongue-butler-natural/keep-base,verdict,chosen

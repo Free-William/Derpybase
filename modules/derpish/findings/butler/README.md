@@ -21,3 +21,15 @@ a judge scores meaning kept against the sealed elements (HDF-8). Fork C (a small
 only when its read-back matches) runs on the boxes. Everything said is rows (voices.csv + frames.csv); render.py only walks the plan.
 
     python3 render.py stats | show NODE ... | write   (rendered.csv: every plan in every fork)
+
+## Result (blind re-judge after render fixes, Gemini via Antigravity, PR 820; read-back Codex BEAST, PR 804)
+
+| fork | meaning kept of 1,200 |
+|---|---|
+| base (today's butler lines) | 1,105 (92.1%) |
+| A clause frames | 1,061 (88.4%) |
+| B A + flat sentences | 1,051 (87.6%) |
+
+Natural wording costs 3-4 points of meaning, so the precise butler lines stay (fork choice keep-base). People who want
+smoother English get it from a small LLM over the precise line, which is Will's stated fallback (2026-12-21). A and B
+stay here as saved options; C (a small model smoothing A, kept only when it reads back the same) is still to run.

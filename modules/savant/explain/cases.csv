@@ -17,3 +17,6 @@ c15,cell:T02.02-fetched-2026-12-05.YYYYMM#107,"Row 107 is a scale problem, 98% s
 c16,cell:T02.02-fetched-2026-12-05.YYYYMM#107,"Row 107 is a scale problem: it is about ten times the usual value.",fail,spelled-out number (known blind spot)
 c17,column:fct_claim.paid_amt,"The model is ninety-seven percent sure.",fail,spelled-out percent (known blind spot)
 c18,column:fct_claim.paid_amt,"Paid amount is a dimension (0.99), so count it.",fail,true number in a false statement (known blind spot)
+c19,column:fct_claim.paid_amt,The uniqueness threshold is .98765.,fail,invented leading-dot decimal
+c20,column:fct_claim.paid_amt,The uniqueness threshold is 0.1.,pass,decimal copied from uniq=>.1
+c21,column:fct_claim.paid_amt,The uniqueness threshold is 10%.,pass,percentage equivalent of .1

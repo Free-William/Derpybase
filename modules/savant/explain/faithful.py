@@ -20,7 +20,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-NUM = re.compile(r"(?<![\w.\-#])[-+]?\d[\d,]*(?:\.\d+)?%?")
+# Use the same numeric spelling in notes (e.g. uniq=>.1) and replies.
+NUMBER = r"[-+]?(?:\d[\d,]*(?:\.\d+)?|\.\d+)%?"
+NUM = re.compile(r"(?<![\w.\-#])" + NUMBER)
 CODE = re.compile(r"\b(?=[A-Z0-9_-]*[A-Z])(?=[A-Z0-9_-]*[0-9_-]|[A-Z]{2,})[A-Z0-9][A-Z0-9_-]{1,}\b")
 SNAKE = re.compile(r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b")
 QUOTED = re.compile(r"[\"“']([^\"”']{2,60})[\"”']")
@@ -43,7 +45,7 @@ def facts(rows):
         for k in ("subject", "attr", "value", "note", "origin", "status"):
             v = str(r.get(k, ""))
             text.append(v)
-            for m in re.findall(r"[-+]?\d[\d,]*(?:\.\d+)?%?", v):   # inside ids too: "row 14" may be said
+            for m in re.findall(NUMBER, v):   # inside ids too: "row 14" may be said
                 n = norm_num(m)
                 if n is None:
                     continue

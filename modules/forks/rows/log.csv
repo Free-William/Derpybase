@@ -1945,6 +1945,185 @@ at,by,item,attr,value
 2026-12-19T22:12:47Z,claude/bitflags,fork:bitflag-forms/ops-own-copy,label,ops.csv keeps its own both/any of/not formulas instead of Derpish lowering.csv (dropped: two copies of one rule)
 2026-12-19T22:12:47Z,claude/bitflags,fork:bitflag-forms/ops-own-copy,depth,tried
 2026-12-19T22:12:47Z,claude/bitflags,fork:bitflag-forms/ops-own-copy,evidence,branch:claude/bitflags
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people,ask,"Should High Derpish be the side that faces people and big models (everyday phrasing that opens exactly into plain Derpish), settling uncertainty and laying out the workflow on the way? (Will 2026-12-19)"
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people,where,branch:claude/derpish-high-faces-people
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people,stakes,reversible
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people,status,open
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/phrasings,label,"everyday phrasings per High word (rows/phrasings.csv, meet): 13/83 Spider High asks land vs 0, but 60 wrong readings"
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/phrasings,depth,tried
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/phrasings,evidence,branch:claude/derpish-high-faces-people
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/pathway,label,"phrasings + signals (rows/signals.csv): hidden filters/groupings/second measures become settling questions and stages; wrong 60 -> 22, 46 asked"
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/pathway,depth,tried
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/pathway,evidence,branch:claude/derpish-high-faces-people
+2026-12-19T19:08:38Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/derpish-sentences,label,"High words reached only through their own Derpish sentences (the hand-off today): 0/83 land, 0 wrong"
+2026-12-19T19:08:38Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/derpish-sentences,depth,shipped
+2026-12-19T19:08:38Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/derpish-sentences,evidence,pr:562
+2026-12-20T06:47:54Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,ask,"After word-removal runs (80 words kept meaning within noise), how do rarely used words leave the writer's view?"
+2026-12-20T06:47:54Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,where,pr:611
+2026-12-20T06:47:54Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,area,derpish
+2026-12-20T06:47:54Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,stakes,reversible
+2026-12-20T06:47:54Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,status,open
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/sheet-flag,label,rows/sheet.csv marks words more; writer_sheet() shows the rest; all stay in the language
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/sheet-flag,depth,built
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/sheet-flag,evidence,branch:claude/derpish-high-faces-people
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/third-tier,label,A third tier beside core and High for rare words
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/third-tier,depth,named
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/third-tier,evidence,PR 613 word-removal
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/cut-words,label,Remove the 43 words from the language
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/cut-words,depth,named
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/cut-words,evidence,PR 613 word-removal
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,chose,sheet-flag
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,why,"Meaning held without them on the sheet, but exact programs still need many; a flag is data and keeps the two tiers Will picked"
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,status,chosen
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/sheet-flag,verdict,chosen
+2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/all-by-default,label,Show every word by default; the short sheet is a trial (writer_sheet(short=True))
+2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/all-by-default,depth,built
+2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/all-by-default,evidence,branch:claude/derpish-high-faces-people
+2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,chose,all-by-default
+2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,why,"Strict-judge f6: full 91.5% vs short sheet 84.9%, one sample collapsed on ordering asks; ordering words back on the short sheet"
+2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,status,chosen
+2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/all-by-default,verdict,chosen
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,ask,"Close the strict-judge f6 losses (exceptions and keeping, before/after, thresholds) before the word freeze: new words, or writer habits alone?"
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,where,pr:611
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,stakes,reversible
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,status,open
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/words-and-habit,label,"Seven words (match all by, compare, split at, set aside, first where, is between, distance between) plus an exception habit"
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/words-and-habit,depth,built
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/words-and-habit,evidence,branch:claude/derpish-high-faces-people
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/habit-only,label,"Only the exception habit; before/after and thresholds spelled with minus, keep and both"
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/habit-only,depth,named
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/habit-only,evidence,pr:613 f6 replies wrote missing: compare even with minus on the sheet
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,chose,words-and-habit
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,why,f6 writers had minus and more than yet wrote missing: compare and dropped unmatched rows; f7 measures it blind
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,status,chosen
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/words-and-habit,verdict,chosen
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,ask,Which view should open first across W05–08?
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,where,modules/workouts/entries/codex
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,area,workouts
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,stakes,reversible
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,origin,live
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,status,open
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/paper,label,Paper rows
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/paper,depth,built
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/paper,evidence,commit:58834f0c
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/paper,result,Aligned labels keep the heatmap and sales comparisons compact.
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/paper,verdict,chosen
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/night,label,Night cards and dots
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/night,depth,built
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/night,evidence,commit:b2e7bea1
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/night,result,The dot matrix takes more height but adds area encoding.
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/night,verdict,saved
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/night,revisit_if,A reader prefers area to shade or a dim display.
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,chose,paper
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,why,More people fit at a glance in the timesheet. Night remains selectable.
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,status,chosen
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer,ask,"How do we see our code like a semantic layer, with repeated code as templates plus fill rows?"
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer,where,branch:fork/code-as-layer
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer,area,data-first
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer,stakes,reversible
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer,origin,live
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer,status,open
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer/exact-shapes,label,Whole functions and blocks framed by renaming every word to a numbered blank; exact match = one shape
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer/exact-shapes,depth,built
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer/exact-shapes,evidence,branch:fork/code-as-layer
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer/exact-shapes,result,68 function shapes + 121 phrases; 508/508 members derive back from text + fills
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer/exact-shapes,verdict,chosen
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/idioms,label,"Looser skeleton: keyword args dropped, every word blanked"
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/idioms,depth,built
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/idioms,evidence,branch:fork/code-as-layer
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/idioms,result,"173 ideas in 507 spellings across 1,112 places; coarse, lumps some unrelated one-liners"
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/idioms,verdict,saved
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/idioms,revisit_if,a consolidation pass wants candidates for shared helpers
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/call-communities,label,Cut modules by label propagation on resolved call links
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/call-communities,depth,built
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/call-communities,evidence,branch:fork/code-as-layer
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/call-communities,result,"344 groups, 28% of calls cross, shapes still repeated: calls alone don't find shared ideas"
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/call-communities,verdict,data
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/near-miss-clones,label,Allow one inserted or deleted statement between members (edit-distance clones)
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/near-miss-clones,depth,named
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/near-miss-clones,verdict,saved
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/near-miss-clones,revisit_if,exact shapes run out and the consolidation thread wants more
+2026-12-19T04:43:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,ask,"Does each home get its own tuned core model, or do all homes share one model with per-home prompts?"
+2026-12-19T04:43:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,where,pr:559
+2026-12-19T04:43:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,area,pocket-kin
+2026-12-19T04:43:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,stakes,reversible
+2026-12-19T04:43:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,status,open
+2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/home-core,label,"Each home's own tuned small model is its voice and core: perfect basic Derpish, a bit better than plain Derpish, its personality layer; bigger or specialist models are tools it calls beside its Self rows and context packs"
+2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/home-core,depth,built
+2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/home-core,evidence,pr:559
+2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/shared-model,label,"One model for all seven, each home set apart only by its prompt (persona, Self rows, skin)"
+2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/shared-model,depth,tried
+2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/shared-model,evidence,pr:361
+2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/shared-plus-layers,label,One shared Pip-steps tuning plus a small LoRA per home on its own words and voice (row b7)
+2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/shared-plus-layers,depth,named
+2026-12-19T04:44:02Z,claude/pip-pairing,fork:pocket-kin-model-shape,chose,home-core
+2026-12-19T04:44:02Z,claude/pip-pairing,fork:pocket-kin-model-shape,why,"Will 2026-12-19: each home's own model makes them really distinct, every home speaks basic Derpish perfectly, and other models become tools they choose among. Built as shared-plus-layers (cheapest way to a per-home core); the measured test is Hearth's 4B run on BEAST."
+2026-12-19T04:44:02Z,claude/pip-pairing,fork:pocket-kin-model-shape,status,chosen
+2026-12-19T04:44:02Z,claude/pip-pairing,fork:pocket-kin-model-shape/home-core,verdict,chosen
+2026-12-19T04:44:11Z,claude/pip-pairing,fork:pocket-kin-model-shape/shared-model,revisit_if,the per-home cores don't beat one shared model on pocket kin's tell-apart and the held Derpish checks
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape/pack-core,label,"A home's core is its trait and word pack in sizes per machine, its Self storage and its breakouts in shared packs (Derpish more/<home>, Dialect packs); any model that reads the pack takes the home on, and a tuned model is an optional accelerator, not the identity"
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape/pack-core,depth,built
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape/pack-core,evidence,pr:559
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,chose,pack-core
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,why,"Will 2026-12-19 04:52Z: the trait and word packs, Self storage and pack breakouts are the communities' cores; the models can take on parts of those personas but aren't necessary or attached to the communities. Built as pocket-kin rows/core.csv and kin.pack(member, tier)."
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,status,chosen
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape/pack-core,verdict,chosen
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape/home-core,revisit_if,"a tuned home model beats the same base model wearing the same pack by a wide margin on tell-apart and the held Derpish checks, and the pack alone can't close the gap"
+2026-12-19T04:55:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/home-core,verdict,saved
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs,ask,"How does one translator carry many Dialect packs, including packs that disagree: all trained in with tags, or core in the weights with packs added on top?"
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs,where,pr:559
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs,area,pocket-kin
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs,stakes,reversible
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs,status,open
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/tagged,label,"One model trained on every pack; each example tagged with the packs that are on, so the tag turns the rest off"
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/tagged,depth,built
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/tagged,evidence,pr:559
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/adapter,label,"Core Derpish and High Derpish trained once; each pack is its own small adapter, plugged in and out"
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/adapter,depth,built
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/adapter,evidence,pr:559
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/context,label,"Core trained once to read pack rows put in front of it; a new pack is only rows, no training"
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/context,depth,built
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/context,evidence,pr:559
+2026-12-19T18:59:10Z,claude/pip-pairing,fork:translator-packs,why,"Will 2026-12-19 18:55Z (chat:cmsg_016xNmGAQMb4prbZVRNVYvsL8cc2pBvfuGNsKCoEuThpXc) prefers core in the weights with packs added on top (adapter or context), so new Dialects join without changing the core model. Open until BEAST scores all three shapes on recall where packs disagree, off cases, and a pack none trained on."
+2026-12-19T18:59:11Z,claude/pip-pairing,fork:translator-packs/tagged,revisit_if,"the add-on shapes lose packs that disagree, or turn packs off worse than tags do"
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast,ask,How far can train-only English phrase rows go on BEAST?
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast,area,pocket-kin
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast,where,cloud/289
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast,stakes,reversible
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast,status,open
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/strict,label,Require one expansion per clause
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/strict,depth,built
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/strict,result,218 exact of 218 covered on 346 plans
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/strict,evidence,modules/pocket-kin/train/rules-beast/README.md
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/tail,label,Copy unmatched final action as your way
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/tail,depth,built
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/tail,result,45 extra exact and 10 wrong on PP3
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/tail,verdict,data
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/tail,evidence,modules/pocket-kin/train/rules-beast/README.md
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work,ask,What do we call the part that points the discipline at AI work?
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work,where,pr:543
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work,stakes,reversible
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work,status,open
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work/mind-palace,label,"DERPYBase Mind Palace (tagline: It's more of a Brain Carnival, if we're being honest)"
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work/mind-palace,depth,shipped
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work/mind-palace,evidence,pr:329
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work/brain-carnival,label,"Brain Carnival (tagline: Like a Mind Palace, but for Us)"
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work/brain-carnival,depth,shipped
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work/brain-carnival,evidence,pr:543
+2026-12-21T06:29:00Z,claude/brain-carnival,fork:part-name-ai-work,chose,brain-carnival
+2026-12-21T06:29:00Z,claude/brain-carnival,fork:part-name-ai-work,why,"Will, 2026-12-18 22:25Z: rename the Mind Palace to the Brain Carnival. Display names only; pages/mind-palace.md keeps its path so open branches' links still work"
+2026-12-21T06:29:00Z,claude/brain-carnival,fork:part-name-ai-work,status,chosen
+2026-12-21T06:29:00Z,claude/brain-carnival,fork:part-name-ai-work/brain-carnival,verdict,chosen
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers,ask,"Will 2026-12-19: should Derpish hold everything programs and workflow need (smart alien still learning English) and High Derpish become a verbose butler register that reads back exactly, keeping Derpish words inline where runs say so? Target 99.3% meaning kept."
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers,where,branch:claude/derpish-butler
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers,stakes,reversible
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers,status,open
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/butler,label,"two registers (rows/registers.csv): little = Derpish, core words only; butler = High, any English, every program reads back exactly (t57, 425 checks); model-read prompts in butler English with one worked example"
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/butler,depth,tried
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/butler,evidence,branch:claude/derpish-butler
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/current-split,label,"current split (PR 611): High = shortcut words with everyday phrasings, Derpish = core words; round 3 gap hunt mean 64% kept; HDF-8 0/360 on Derpish says-line prompts"
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/current-split,depth,tried
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/current-split,evidence,branch:claude/derpish-high-faces-people
 2026-12-18T21:22:46Z,claude/derpish-kernel,fork:tongue-kernel,ask,"A Derpish Kernel: is DERPYBase's kernel denser as Derpish rows than as Python, and does lowering it through the primitive ladder gain big speed? (Will 2026-12-18 21:08Z)"
 2026-12-18T21:22:46Z,claude/derpish-kernel,fork:tongue-kernel,where,branch:claude/derpish-kernel
 2026-12-18T21:22:46Z,claude/derpish-kernel,fork:tongue-kernel,stakes,reversible

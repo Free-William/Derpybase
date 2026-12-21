@@ -1,0 +1,4 @@
+key,value,why
+window,6,"Will (2026-12-21): no up-front benchmark; keep checking while the boxes are idle until the data is solid. A default looks at the last 6 models compared on that size."
+wins,4,"A backend takes over only when it was the fastest writer for 4 of those 6, so one lucky run never flips it."
+score_slack,2,"A faster backend counts only if its High score is within 2 answers of the best on the same model: speed never buys worse answers."

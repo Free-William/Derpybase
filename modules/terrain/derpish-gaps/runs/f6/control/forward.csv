@@ -1,0 +1,194 @@
+model,node,reply
+control-haiku,D6011,"do(Find which bells sounded flat at dawn on Sunday, leaving practice strikes out.)"
+control-haiku,D6012,"do(Find which bells sounded flat at dawn on Sunday, leaving practice strikes out.)
+do(For each of those bells, work out how many cents low the first strike was.)"
+control-haiku,D6013,"do(Find which bells sounded flat at dawn on Sunday, leaving practice strikes out.)
+do(Check whether any of those bells recovered by noon without a tuning cut.)"
+control-haiku,D6014,"do(Pair the noon recording with the dawn one for each bell, even if one file is missing.)"
+control-haiku,D6015,"do(Play each pair with the quieter take first, at its original speed.)"
+control-haiku,D6016,"do(If I mark a pair doubtful, keep both takes out of the recital mix.)"
+control-haiku,D6021,"do(Find cuffs with broken picots along the outside edge, skipping replicas.)"
+control-haiku,D6022,"do(Find cuffs with broken picots along the outside edge, skipping replicas.)
+do(For each of those cuffs, count the breaks per ten centimetres of surviving edge.)"
+control-haiku,D6023,"do(Find cuffs with broken picots along the outside edge, skipping replicas.)
+do(Show the worst one beside its intake photo.)"
+control-haiku,D6024,"do(Trace new breaks in blue on a copy.)
+do(Leave the intake image untouched.)"
+control-haiku,D6025,"do(Where two breaks meet, ask me before combining them.)"
+control-haiku,D6026,"do(Make a treatment slip per cuff, leaving out the lender's name.)"
+control-haiku,D6031,"do(On yesterday's flights, find hawks that left the ridge before the lure moved.)"
+control-haiku,D6032,"do(On yesterday's flights, find hawks that left the ridge before the lure moved.)
+do(For each of those birds, work out how far it was from the glove at that instant.)"
+control-haiku,D6033,"do(Ignore fixes more than five seconds old.)
+do(Show gaps as gaps.)"
+control-haiku,D6034,"do(Replay the first return from above at half speed, with the glove in the centre.)"
+control-haiku,D6035,do(Pause when the bird first comes within six metres.)
+control-haiku,D6036,"do(After I approve it, send just that frame to my apprentice.)"
+control-haiku,D6041,"do(List eastbound boats still below lock seven at dusk, longest hull first.)"
+control-haiku,D6042,"do(List eastbound boats still below lock seven at dusk, longest hull first.)
+do(Find which two of those could share a chamber with a metre to spare end to end.)"
+control-haiku,D6043,"do(Keep boats carrying fuel on their own, even if they fit.)"
+control-haiku,D6044,"do(Draw the next three lockings in order, with the water used under each one.)"
+control-haiku,D6045,"do(If the upper gate sticks, freeze the queue but let me edit notes.)"
+control-haiku,D6046,"do(After it clears, resume from the last confirmed passage.)"
+control-haiku,D6051,do(Find which lowercase sorts from today's casting have a nick on the wrong side.)
+control-haiku,D6052,"do(Find which lowercase sorts from today's casting have a nick on the wrong side.)
+do(Break those counts down by mould and body size.)"
+control-haiku,D6053,do(Find where the defect rate doubled relative to the previous pour.)
+control-haiku,D6054,"do(Find which lowercase sorts from today's casting have a nick on the wrong side.)
+do(Print a proof of each suspect letter twice, once upright and once inverted.)"
+control-haiku,D6055,"do(Find which lowercase sorts from today's casting have a nick on the wrong side.)
+do(Circle the ones that look identical both ways.)"
+control-haiku,D6056,"do(Find which lowercase sorts from today's casting have a nick on the wrong side.)
+do(Keep their trays on hold until a second caster signs.)"
+control-haiku,D6061,"do(Show sections from borehole K where the ash band crosses a saw cut, shallowest first.)"
+control-haiku,D6062,"do(Show sections from borehole K where the ash band crosses a saw cut.)
+do(Check whether the two halves agree on band thickness to within a millimetre.)"
+control-haiku,D6063,"do(Show sections from borehole K where the ash band crosses a saw cut.)
+do(If either half is missing, label the comparison incomplete.)"
+control-haiku,D6064,"do(Show sections from borehole K where the ash band crosses a saw cut.)
+do(Plot thickness against depth, with zero at the top and a break at every missing section.)"
+control-haiku,D6065,do(Let me switch to age without moving the selected band off screen.)
+control-haiku,D6066,do(Export the visible interval with both scales in separate columns.)
+control-haiku,D6071,do(Find grand pianos where a black key sticks on the second soft repetition.)
+control-haiku,D6072,"do(Find grand pianos where a black key sticks on the second soft repetition.)
+do(List which keys did that on both visits.)"
+control-haiku,D6073,"do(Find grand pianos where a black key sticks on the second soft repetition.)
+do(Work out how much their return time changed after easing the bushings.)"
+control-haiku,D6074,"do(Make a keyboard map, shading slower returns darker and leaving untested keys hatched.)"
+control-haiku,D6075,do(Let a tap on a key play its two tests in visit order.)
+control-haiku,D6076,do(Let me mute the playback with the space bar without losing my place.)
+control-haiku,D6081,do(Find loops closed last weekend whose vertical error exceeds two metres.)
+control-haiku,D6082,"do(Find loops closed last weekend whose vertical error exceeds two metres.)
+do(For each of those loops, find which leg has the steepest downhill slope.)"
+control-haiku,D6083,"do(Find loops closed last weekend whose vertical error exceeds two metres.)
+do(For each of those loops, check whether reversing the steepest-downhill leg alone would reduce the mismatch.)"
+control-haiku,D6084,"do(Overlay the trial route in dots on the original plan.)
+do(Pin the entrance in place.)"
+control-haiku,D6085,do(Hide station names near the bat roost on public copies.)
+control-haiku,D6086,do(Check whether I can undo that redaction on one copy without rebuilding the survey.)
+control-haiku,D6091,"do(Lay out the triangular panels for the staysail on the narrower roll, grain running lengthwise.)"
+control-haiku,D6092,"do(Lay out the triangular panels for the staysail on the narrower roll, grain running lengthwise.)
+do(Work out how many metres I would save by turning alternate panels end for end.)"
+control-haiku,D6093,"do(Lay out the triangular panels for the staysail on the narrower roll, grain running lengthwise.)
+do(Make sure no seam allowance overlaps a chalked flaw.)"
+control-haiku,D6094,"do(Lay out the triangular panels for the staysail on the narrower roll, grain running lengthwise.)
+do(Move the smallest panel clear of the flaw.)
+do(Show the extra waste in square centimetres.)"
+control-haiku,D6095,"do(Lay out the triangular panels for the staysail on the narrower roll, grain running lengthwise.)
+do(If there's a tie, move the one nearest the selvage.)"
+control-haiku,D6096,"do(Lay out the triangular panels for the staysail on the narrower roll, grain running lengthwise.)
+do(Save this as a dated trial without replacing the cutting sheet.)"
+control-haiku,D6101,do(Find frames in take four where the puppet's left eye jumps while the head stays still.)
+control-haiku,D6102,"do(Find frames in take four where the puppet's left eye jumps while the head stays still.)
+do(Work out how far the pupil moved in pixels between adjacent exposures.)"
+control-haiku,D6103,"do(Find frames in take four where the puppet's left eye jumps while the head stays still.)
+do(Flag only jumps that reverse on the very next exposure.)"
+control-haiku,D6104,"do(Find frames in take four where the puppet's left eye jumps while the head stays still.)
+do(Loop three frames on either side of each flag, with the flagged frame held twice as long.)"
+control-haiku,D6105,do(Show the previous pose faintly over the current one.)
+control-haiku,D6106,"do(Find frames in take four where the puppet's left eye jumps while the head stays still.)
+do(When I accept a fix, clear just that flag and keep the loop running.)"
+control-haiku,f6g01,"do(List every coastal channel buoy whose solar battery bank dropped below 11.8 volts during the last 14 days.)
+do(Sort that list from lowest voltage up.)"
+control-haiku,f6g02,"do(Count active lightstations by headland district where the foghorn compressor missed its monthly pressure check.)
+do(Flag any district with two or more overdue.)"
+control-haiku,f6g03,"do(Match each offshore spar buoy against the chain inspection ledger.)
+do(Show those whose upper mooring shackle lost more than 12 percent of original thickness.)"
+control-haiku,f6g04,"do(Compare average lantern flash-rhythm drift before and after winter ice-buoy swaps across outer harbor approaches.)
+do(Exclude buoys struck by vessel traffic.)"
+control-haiku,f6g05,"do(Check whether the district engineer already logged a storm deferral with a weather reason for each unlit reef beacon.)
+do(Unless that deferral exists, put any unlit reef beacon on urgent dispatch for the tender crew.)"
+control-haiku,f6g06,do(Find all broadband seismograph vaults whose GPS clock drift exceeded 5 milliseconds on at least three days this month.)
+control-haiku,f6g07,"do(Find the top six borehole geophone stations by telemetry packet loss rate over the past 72 hours.)
+do(Show each with its last battery swap date.)"
+control-haiku,f6g08,"do(For each mountain seismic subnet, calculate the median background noise floor at night.)
+do(Note any station that went silent for over 6 hours.)"
+control-haiku,f6g09,"do(Flag vault sensors whose tilt angle shifted by more than 0.4 degrees since the spring thaw inspection.)
+do(Assign a re-leveling ticket to the regional crew for each flagged sensor.)"
+control-haiku,f6g10,"do(Hold automatic tremor alerts from any newly installed station until the duty seismologist approves its calibration trace.)
+do(Note the station serial number.)"
+control-haiku,f6g11,do(List every custom glass sign order whose vacuum manifold failed to reach 4 torr during bombarding in the past two weeks.)
+control-haiku,f6g12,"do(Sum total mercury dose in milligrams by phosphor coating color across all cold-weather outdoor tube runs this quarter.)
+do(Sum argon fill counts by phosphor coating color across all cold-weather outdoor tube runs this quarter.)"
+control-haiku,f6g13,do(Find electrode batches where more than 8 percent of sealed glass units developed dark spots during the 24-hour burn-in rack test.)
+control-haiku,f6g14,do(Compare average transformer draw in milliamps between ruby-red neon tubes and powder-coated green argon tubes of the same diameter.)
+control-haiku,f6g15,do(Quarantine any cracked vintage theater letter from re-pumping if the glassmaker marks its lead glass as too brittle for ribbon-burner annealing.)
+control-haiku,f6g16,do(Show all saturation diving runs where chamber carbon-dioxide scrubber sodalime canisters exceeded 18 hours of use without a logged changeout.)
+control-haiku,f6g17,"do(Compute the average heliox oxygen fraction per bell sortie over the last 30 days.)
+do(Compute the minimum umbilical hot-water temperature per bell sortie over the last 30 days.)"
+control-haiku,f6g18,"do(Rank commercial decompression schedules by total hold duration.)
+do(List any run where a medical lock transfer paused the descent clock.)"
+control-haiku,f6g19,"do(Join diver pressure logs with pre-dive gas cylinder certificates.)
+do(Catch any heliox quad filled more than 60 days before deployment.)"
+control-haiku,f6g20,"do(Block chamber blowdown clearance whenever chamber humidity exceeds 75 percent.)
+do(Unless the diving medical officer signs a written waiver with standby oxygen ready, keep that block in place.)"
+control-haiku,f6g21,"do(List bespoke rabbit-fur felt hats waiting on cedar steam blocks longer than 48 hours.)
+do(Group them by crown block shape.)"
+control-haiku,f6g22,"do(Find all custom millinery orders whose brim curl flange changed after final fitting.)
+do(Count how many of those required re-stiffening with shellac.)"
+control-haiku,f6g23,"do(Match client head-conformateur cards to grosgrain sweatband stock.)
+do(Flag sizes where fewer than four matching bands remain on the shelf.)"
+control-haiku,f6g24,"do(Compare pouncing rework rates across fur-hood suppliers over the last two seasons.)
+do(Ignore trial hoods bought for apprentice practice.)"
+control-haiku,f6g25,"do(Hold shipment of any bridal fascinator missing a stitch-inspector stamp.)
+do(Return it to the trimming bench with the wedding date highlighted.)"
+control-haiku,f6g26,"do(Show every black-pine specimen overdue for root pruning by more than six months.)
+do(Order them by tree age from oldest to youngest.)"
+control-haiku,f6g27,do(Count potted maples by overwintering cold-frame bench where substrate drainage tests took longer than 45 seconds using coarse akadama mix.)
+control-haiku,f6g28,do(Flag any juniper with copper training wire left on for more than 120 days where no bark-bite check was logged this spring.)
+control-haiku,f6g29,do(Compare nebari root-graft survival percentages between heated greenhouse benches and shaded outdoor racks over the past three years.)
+control-haiku,f6g30,"do(Pause exhibition loan requests for any deciduous specimen repotted within the last nine months.)
+do(Unless the head curator approves a short indoor display, keep those loan requests paused.)"
+control-haiku,f6g31,do(List every carved wooden carousel horse whose brass jumper-pole crank showed play above 2 millimeters during the spring safety check.)
+control-haiku,f6g32,"do(Total restoration labor hours by figure row across inner standers and outer jumpers since January.)
+do(Total gold-leaf sheet count by figure row across inner standers and outer jumpers since January.)"
+control-haiku,f6g33,"do(Match platform decking sections to sweep-arm bearing logs.)
+do(Identify any deck bay that needed leveling shims twice in the same season.)"
+control-haiku,f6g34,"do(Find painted chariot panels where gesso cracking worsened compared to last autumn's condition photos.)
+do(Exclude panels already stripped for repainting.)"
+control-haiku,f6g35,"do(Lock out the center-pole clutch drive if grease-cup temperature rises above 65 Celsius.)
+do(Alert the park mechanic with the affected bearing number.)"
+control-haiku,f6g36,"do(List all coastal Doppler radar sites where klystron tube runtime crossed 18,000 hours without a scheduled replacement order.)"
+control-haiku,f6g37,do(Rank regional weather radar domes by average pedestal azimuth motor current during gale-force winds over the past six months.)
+control-haiku,f6g38,"do(Check waveguide desiccant dryer logs against humidity alarms.)
+do(Find towers whose pressurization line leaked more than 3 psi overnight.)"
+control-haiku,f6g39,do(Compare clutter-map baseline attenuation before and after applying fresh hydrophobic paint to fiberglass radome panels across highland stations.)
+control-haiku,f6g40,"do(Defer non-urgent radome caulking whenever a severe thunderstorm watch is active in that radar's sector.)
+do(Note the forecast office watch ID.)"
+control-haiku,f6g41,"do(Show all inoculated holm-oak blocks whose topsoil pH dipped below 7.6 in autumn lab assays.)
+do(Sort them from lowest pH upward.)"
+control-haiku,f6g42,"do(Sum harvested winter truffle grams by irrigation dripper zone across December dog-search transects.)
+do(Calculate extra-grade yield percentage by irrigation dripper zone across December dog-search transects.)"
+control-haiku,f6g43,"do(Match sapling mycorrhiza certification lots to orchard row maps.)
+do(Find blocks older than six years with zero fruiting finds so far.)"
+control-haiku,f6g44,"do(Compare average basket weight per search hour between morning frost runs and afternoon runs.)
+do(Exclude rookie dogs in their first season.)"
+control-haiku,f6g45,"do(Hold limestone spreading on any hillside block until the agronomist verifies soil moisture is dry enough to prevent compaction.)
+do(Log the crew name.)"
+control-haiku,f6g46,do(List all harbor tugs scheduled for graving dock whose zinc hull anodes have less than 25 percent remaining mass at last dive survey.)
+control-haiku,f6g47,"do(Count towing winches by fleet class whose brake lining thickness fell below spec.)
+do(Show the three tugs with the heaviest escort hours this year.)"
+control-haiku,f6g48,"do(Join vessel docking plans with timber keel-block inventories.)
+do(Flag any haul-out needing extra bilge cribbing wedges not currently in the yard.)"
+control-haiku,f6g49,"do(Compare hawser chafing-sleeve replacement frequency before and after switching to synthetic towlines across escort tugs.)
+do(Separate bow and stern winches.)"
+control-haiku,f6g50,"do(Stop drydock flooding immediately if any azimuth thruster shaft seal leaks during pressure testing.)
+do(Page the port engineer with the bay number.)"
+control-haiku,f6g51,do(List seasoned yew bow staves stored in the drying loft for at least 36 months whose moisture reading is between 9 and 11 percent.)
+control-haiku,f6g52,"do(Calculate the average draw-weight loss in pounds after 500 tiller pulls.)
+do(Group the results by stave wood species across custom longbows finished this year.)"
+control-haiku,f6g53,"do(Match cedar arrow shaft spine readings against customer bow orders.)
+do(Flag any dozen lacking at least twelve shafts within a 2-pound spine band.)"
+control-haiku,f6g54,"do(Find bow limbs that kept more than 1.5 inches of string-follow set after heat-tempering compared to their unbraced profile.)
+do(Exclude laminated recurves.)"
+control-haiku,f6g55,"do(Reject any Flemish-twist bowstring showing frayed serving loops before dispatch.)
+do(Send a replacement note to the archer with the corrected brace height.)"
+control-haiku,f6g56,"do(Show all harvested igusa rush bundles whose kiln moisture reading stayed above 13 percent after drying.)
+do(Order them by farm lot number.)"
+control-haiku,f6g57,do(Count finished tatami mats by brocade border pattern where warp hemp tension alarms tripped during loom weaving in the last 30 days.)
+control-haiku,f6g58,"do(Join room layout measurements with compressed straw-core stock.)
+do(Catch any tea-room order requiring non-standard mat width not cut yet.)"
+control-haiku,f6g59,"do(Compare stalk breakage rates between first-cut and late-cut rush harvests across lowland paddies.)
+do(Leave out lots damaged by typhoon lodging.)"
+control-haiku,f6g60,do(Hold delivery of any temple-hall mat set until the master weaver checks corner miter seams under raking light and signs the room-grid card.)

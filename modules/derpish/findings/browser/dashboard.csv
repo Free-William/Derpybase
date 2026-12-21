@@ -1,0 +1,8 @@
+tile,shows,program,measure,interaction,feeds
+months,bills by the month they were paid,pay month,count by on time / late / held,click or drag months to filter the rest,status|whatif|big|scatter
+status,on time / late / held,paid on time,count,click a slice to filter the rest,months|whatif|big|scatter
+whatif,billed per month if each visit cost more,what-if bill,add up (held rows counted apart),the raise slider re-runs the program on every drag,
+big,share of big bills per month,is big,count of yes / known,the big-bill line slider re-runs the rule on every drag,
+scatter,"every bill: due day across, days to pay up",paid on time,one mark a row (held rows on a rug),brush a box to filter the rest,months|status|whatif|big
+notes,on time or has a note,on time or noted,count yes / no / held,none (a held-rule example: any of),
+cost,cost per member,cost per member,known / held (fractions and zero members),none (shows what the lane holds),

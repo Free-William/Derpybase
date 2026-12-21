@@ -33,6 +33,11 @@ jobs:
         run: python modules/derpish/findings/metal/test_metal.py
       - name: Keep and count replay the rows the lanes could not decide (C, Rust, DuckDB)
         run: python modules/derpish/findings/metal/test_keep_count.py
+      - name: WebGPU (WGSL) and NPU (ONNX) rungs still generate from the rows
+        run: python modules/derpish/findings/metal/test_m38.py
+      - name: Scaled WebGPU runs are checked against the 20K base, tile by tile
+        working-directory: modules/derpish/findings/metal
+        run: node test_compare_tiles.cjs
       - name: Derpish Kernel fork (gate as rows vs the reference kernel)
         run: python modules/derpish/findings/kernel/test_dkernel.py 150
       - name: On-the-fly chooser (rungs and rules as rows)

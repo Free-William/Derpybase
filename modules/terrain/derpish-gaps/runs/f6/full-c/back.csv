@@ -1,0 +1,121 @@
+model,node,reply
+haiku-full-c,D6011,"Take the bells from the dawn Sunday strikes, leave out the ones from practice strikes, and show me only the ones that are flat."
+haiku-full-c,D6012,"Find the bells that are flat among the dawn Sunday strikes. For each one, give me how many cents its first strike is off the target pitch."
+haiku-full-c,D6013,Is there any bell that was recovered by noon without a tuning cut?
+haiku-full-c,D6014,"Pair up the recordings for each bell, the noon one with the dawn one, knowing a bell may be missing one of the files."
+haiku-full-c,D6015,"Pair up the recordings by bell, put the quieter take first in each pair, and play each pair at original speed."
+haiku-full-c,D6016,"If a pair is doubtful, use both takes; otherwise, use whatever isn't already in the recital mix. (Either way, both takes are the fallback.)"
+haiku-full-c,D6021,"Show me the cuffs with broken picots on the outside edge, but leave out the replicas."
+haiku-full-c,D6022,"For each cuff, tell me how many breaks there are per surviving edge in centimetres, scaled to 10 cm."
+haiku-full-c,D6023,Take the cuff with the most breaks and show it beside its intake photo.
+haiku-full-c,D6024,Trace the new breaks in blue on a copy of the cuffs.
+haiku-full-c,D6025,Ask me whether to combine breaks where two breaks meet.
+haiku-full-c,D6026,Make a treatment slip for each cuff.
+haiku-full-c,D6031,"Take the day before today, and keep the hawks whose left-ridge time came before the lure was moved."
+haiku-full-c,D6032,"For each hawk, give me its distance from the glove at that instant."
+haiku-full-c,D6033,Keep the fixes that are not older than 5 seconds.
+haiku-full-c,D6034,Replay the first of the returns from above at half speed with the glove in the centre.
+haiku-full-c,D6035,Pause at the first hawk that comes within 6 metres of the glove.
+haiku-full-c,D6036,"Ask me to approve this frame, then message the apprentice with just that frame. I haven't named a sending channel."
+haiku-full-c,D6041,"Find the boats that are eastbound and below lock seven at dusk, and list them with the longest hull first."
+haiku-full-c,D6042,"Of the eastbound boats below lock seven at dusk, give me the first pair that can share a chamber with 1 metre to spare end to end."
+haiku-full-c,D6043,"Pair up the boats so each pair fits with 1 metre spare, and don't pair any boat that carries fuel."
+haiku-full-c,D6044,"Draw the next three lockings in order, with the water used under each, in whatever way you think works best."
+haiku-full-c,D6045,"Hold the queue, frozen, while the upper gate is stuck. Am I allowed to edit notes?"
+haiku-full-c,D6046,"Once the upper gate is cleared, resume the queue from the last of the confirmed passages."
+haiku-full-c,D6051,"Of the lowercase sorts cast today, keep the ones with the nick on the wrong side."
+haiku-full-c,D6052,Group those by mould and body size and count each group.
+haiku-full-c,D6053,Show me the pours whose defect rate doubled relative to the previous pour.
+haiku-full-c,D6054,"For each suspect letter, print a proof once upright and once inverted."
+haiku-full-c,D6055,Keep the suspect letters that look identical both ways and circle them.
+haiku-full-c,D6056,Keep any tray on hold until a second caster signs it.
+haiku-full-c,D6061,"Find the sections where the ash band crosses the saw cut and show them, shallowest first."
+haiku-full-c,D6062,Are the band thicknesses of half A and half B within 1 mm of each other?
+haiku-full-c,D6063,"If either half A or half B is empty, label the comparison incomplete; otherwise leave the comparison as it is."
+haiku-full-c,D6064,"Draw thickness against depth, with zero at the top and a break at every missing section, in whatever way you think works best."
+haiku-full-c,D6065,Can I switch to age while keeping the selected band on screen?
+haiku-full-c,D6066,Export the visible interval with both scales in separate columns.
+haiku-full-c,D6071,Which grand pianos have a black key that sticks on the second soft repetition?
+haiku-full-c,D6072,Keep the keys that stuck on the second soft repetition at every visit.
+haiku-full-c,D6073,"For the keys that stuck on both visits, give me the return time after easing the bushings minus the return time before."
+haiku-full-c,D6074,"Make a keyboard map, shading slower returns darker and leaving untested keys hatched, in whatever way you think works best."
+haiku-full-c,D6075,Take the two tests for each key in visit order and play each one in order.
+haiku-full-c,D6076,Can I mute playback with the space bar without losing my place?
+haiku-full-c,D6081,Take the loops closed last weekend and keep the ones with a vertical error of more than 2 metres.
+haiku-full-c,D6082,"For each loop with a vertical error over 2 metres, find the leg with the largest downhill slope."
+haiku-full-c,D6083,Is the mismatch if that leg alone is reversed less than the mismatch now?
+haiku-full-c,D6084,"Overlay the trial route in dots on the original plan, in whatever way you think works best, and pin the entrance in place."
+haiku-full-c,D6085,Hide the station names near the bat roost on public copies.
+haiku-full-c,D6086,Can I undo the redaction on one copy?
+haiku-full-c,D6091,"Lay out the triangular staysail panels on the narrower roll, with the grain running lengthwise."
+haiku-full-c,D6092,"How many fewer metres would be used if alternate panels were turned end for end, compared with the current layout?"
+haiku-full-c,D6093,The seam allowance isn't allowed to overlap the chalked flaw.
+haiku-full-c,D6094,"Move the smallest panel clear of the flaw, and show the extra waste in square centimetres (waste after the move minus waste now)."
+haiku-full-c,D6095,"If there's a tie, move the panel nearest the selvage; otherwise, make no move."
+haiku-full-c,D6096,Save the layout as a dated trial without replacing the cutting sheet.
+haiku-full-c,D6101,"From take four's frames, keep the ones where the left eye jumps while the head stays still."
+haiku-full-c,D6102,"For each frame, give me the pupil position in pixels at the next exposure minus the pupil position in pixels."
+haiku-full-c,D6103,Keep the jumps that reverse on the very next exposure.
+haiku-full-c,D6104,"For each flagged jump, loop three frames either side, with the flagged frame held twice as long."
+haiku-full-c,D6105,Show the previous pose faintly over the current pose.
+haiku-full-c,D6106,"When a fix is accepted, clear that flag, and keep the loop running."
+haiku-full-c,f6g01,"Show me the coastal channel buoys whose lowest battery voltage in the last 14 days was under 11.8 V, lowest voltage first."
+haiku-full-c,f6g02,"Find the active lightstations that missed the monthly foghorn compressor pressure check, group them by headland district and count each district. Flag every district with 2 or more overdue."
+haiku-full-c,f6g03,"Match the offshore spar buoys to the chain inspection ledger by buoy ID, keep those with upper mooring shackle thickness loss over 12 percent, and show them."
+haiku-full-c,f6g04,Leave out the buoys struck by vessel traffic from the outer harbor approach buoys. Then give me the average lantern flash-rhythm drift after the winter ice-buoy swap minus the average before it.
+haiku-full-c,f6g05,"If the district engineer has logged a storm deferral with a weather reason, don't dispatch; otherwise hand an urgent dispatch for the unlit reef beacon to the tender crew."
+haiku-full-c,f6g06,Show the broadband seismograph vaults where GPS clock drift exceeded 5 milliseconds on at least 3 days this month.
+haiku-full-c,f6g07,"Take the 6 borehole geophone stations with the highest telemetry packet loss rate over the past 72 hours, and give me the last battery swap date for each."
+haiku-full-c,f6g08,"Group the mountain seismic stations by subnet, keep the ones silent for more than 6 hours, and note each of those stations."
+haiku-full-c,f6g09,"Keep the vault sensors whose tilt shift since the spring thaw inspection is over 0.4 degrees, and hand the regional crew a re-leveling ticket for each flagged sensor."
+haiku-full-c,f6g10,"Hold the automatic tremor alerts from the new station, by serial number, until the duty seismologist approves the calibration trace. Ask the duty seismologist to approve the new station's calibration trace."
+haiku-full-c,f6g11,Show the custom glass sign orders that did not reach at least 4 torr as their lowest vacuum during bombarding in the past 2 weeks.
+haiku-full-c,f6g12,"Group this quarter's cold-weather outdoor tube runs by phosphor coating color, and for each group give the total mercury dose in milligrams and the total argon fill count."
+haiku-full-c,f6g13,Show the electrode batches where more than 8 percent of sealed glass units developed dark spots in the 24-hour burn-in rack test.
+haiku-full-c,f6g14,"Match the ruby-red neon tubes with the powder-coated green argon tubes by diameter, and give me the average transformer draw in milliamps for the ruby-red ones minus that of the green ones."
+haiku-full-c,f6g15,"If the glassmaker marked the lead glass too brittle for ribbon-burner annealing, quarantine the cracked vintage theater letter from re-pumping; otherwise, no quarantine."
+haiku-full-c,f6g16,Show the saturation diving runs with more than 18 hours of sodalime canister use without a logged changeout.
+haiku-full-c,f6g17,"Group the bell sorties from the last 30 days by sortie, and for each give the average heliox oxygen fraction and the lowest umbilical hot-water temperature."
+haiku-full-c,f6g18,Put the commercial decompression schedules in order of total hold duration. Also keep the decompression runs where a medical lock transfer paused the descent clock.
+haiku-full-c,f6g19,"Match the diver pressure logs to the pre-dive gas cylinder certificates by cylinder ID, and keep those where more than 60 days passed between fill date and deployment date."
+haiku-full-c,f6g20,Allow chamber blowdown clearance if the diving medical officer has signed a written waiver and the standby oxygen is ready; otherwise hold the clearance while chamber humidity is over 75 percent.
+haiku-full-c,f6g21,"Keep the bespoke rabbit-fur felt hats that waited more than 48 hours on the cedar steam block, and group them by crown block shape."
+haiku-full-c,f6g22,"Take the custom millinery orders whose brim curl flange was changed after the final fitting, and count how many required re-stiffening with shellac."
+haiku-full-c,f6g23,"Match the client head-conformateur cards to the grosgrain sweatband stock by size, count the stock in each size, and keep the sizes where the count is under 4."
+haiku-full-c,f6g24,"Leave out the trial hoods bought for apprentice practice from the fur-hood purchases over the last two seasons, group the rest by supplier, and give each supplier's average pouncing rework rate."
+haiku-full-c,f6g25,"Hold the shipment of the bridal fascinator until a stitch inspector has stamped it, with the reason ""missing stitch-inspector stamp"". Hand the fascinator to the trimming bench with the wedding date highlighted."
+haiku-full-c,f6g26,"Keep the black-pine specimens more than 6 months overdue for root pruning, put them in order of tree age with the oldest first, and show them."
+haiku-full-c,f6g27,"Keep the potted maples using coarse akadama mix whose drainage test took more than 45 seconds, group them by overwintering cold-frame bench, and count each group."
+haiku-full-c,f6g28,Flag the junipers that have had copper training wire on for more than 120 days and have no bark-bite checks logged this spring.
+haiku-full-c,f6g29,Give me the average nebari root-graft survival percentage on the heated greenhouse benches minus the average on the shaded outdoor racks.
+haiku-full-c,f6g30,"If the head curator has approved the exhibition loan request for short indoor display, let it proceed; otherwise hold exhibition loan requests while a deciduous specimen has been repotted within the last 9 months."
+haiku-full-c,f6g31,Show the carved wooden carousel horses with more than 2 millimetres of brass jumper-pole crank play at the spring safety check.
+haiku-full-c,f6g32,"Group the inner standers and outer jumpers since January by figure row, and give the total restoration labor hours and total gold-leaf sheet count for each row."
+haiku-full-c,f6g33,"Match the platform decking sections to the sweep-arm bearing logs by bay, and keep those with at least 2 leveling shim events in the same season."
+haiku-full-c,f6g34,"Leave out the panels already stripped for repainting from the painted chariot panels, and keep those whose gesso cracking now is worse than in last autumn's condition photos."
+haiku-full-c,f6g35,"If the center-pole clutch drive's grease-cup temperature is over 65 Celsius, lock it out and tell the park mechanic the affected bearing number; otherwise, no lockout."
+haiku-full-c,f6g36,Show the coastal Doppler radar sites with more than 18000 klystron tube runtime hours and no scheduled replacement order.
+haiku-full-c,f6g37,Put the regional weather radar domes in order of average pedestal azimuth motor current during gale-force winds over the past six months.
+haiku-full-c,f6g38,"Match the waveguide desiccant dryer logs to the humidity alarms by tower, and keep those with an overnight pressurization line leak over 3 psi."
+haiku-full-c,f6g39,Give me the average clutter-map baseline attenuation after paint minus the average before paint for the highland fiberglass radome stations.
+haiku-full-c,f6g40,"Hold non-urgent radome caulking while a severe thunderstorm watch is active in the radar sector, noting the forecast office watch ID."
+haiku-full-c,f6g41,"Keep the inoculated holm-oak blocks whose autumn lab topsoil pH is under 7.6, order them by pH with the lowest first, and show them."
+haiku-full-c,f6g42,"Group the December dog-search transects by irrigation dripper zone, and for each give the total grams of winter truffle harvested and the share that was extra grade."
+haiku-full-c,f6g43,"Match the sapling mycorrhiza certification lots to the orchard row maps by block, and keep the blocks older than 6 years with zero fruiting finds so far."
+haiku-full-c,f6g44,"Leave out the rookie dogs in their first season from the search runs, then give me the average basket weight per search hour for morning frost runs minus that for afternoon runs."
+haiku-full-c,f6g45,"Hold the limestone spreading on the hillside block unless an agronomist has verified the soil moisture is dry enough to prevent compaction, and show the crew name for the spreading."
+haiku-full-c,f6g46,Show the harbor tugs scheduled for the graving dock whose zinc hull anode mass remaining at the last dive survey is under 25 percent.
+haiku-full-c,f6g47,"Keep the towing winches with brake lining thinner than spec, group them by fleet class and count each group. Then take the 3 tugs with the most escort hours this year, heaviest first, and show them."
+haiku-full-c,f6g48,"Match the vessel docking plans to the timber keel-block inventories by haul-out, and keep those needing more bilge cribbing wedges than are currently in the yard."
+haiku-full-c,f6g49,"Group the chafing-sleeve replacements on escort tugs by bow or stern winch, and for each give the average replacement frequency after the switch to synthetic towlines minus the average before it."
+haiku-full-c,f6g50,"If any azimuth thruster shaft seals leak during pressure testing, stop the drydock flooding and tell the port engineer the bay number; otherwise, no action."
+haiku-full-c,f6g51,Show the seasoned yew bow staves in the drying loft that have been stored at least 36 months and have a moisture reading of at least 9 percent and under 11 percent.
+haiku-full-c,f6g52,"Group the custom longbows finished this year by stave wood species, and give the average draw-weight loss in pounds after 500 tiller pulls for each."
+haiku-full-c,f6g53,"Match the cedar arrow shaft spine readings to the customer bow orders by spine band, keep the dozens of cedar arrow shafts with fewer than 12 shafts within the 2-pound spine band, and flag them."
+haiku-full-c,f6g54,"Leave out the laminated recurves from the bow limbs, and keep those whose string-follow set after heat-tempering, compared to the unbraced profile, is more than 1.5 inches."
+haiku-full-c,f6g55,Reject any Flemish-twist bowstring with frayed serving loops before dispatch. Tell the archer with a replacement note with the corrected brace height.
+haiku-full-c,f6g56,"Keep the harvested igusa rush bundles with kiln moisture after drying over 13 percent, order them by farm lot number, and show them."
+haiku-full-c,f6g57,"Take the finished tatami mats whose warp hemp tension alarm tripped during loom weaving in the last 30 days, group them by brocade border pattern, and count each group."
+haiku-full-c,f6g58,"Match the room layout measurements to the compressed straw-core stock by tea-room order, and keep those that need a non-standard mat width and haven't been cut yet."
+haiku-full-c,f6g59,"Leave out the lots damaged by typhoon lodging from the rush harvest lots in lowland paddies, then give me the average stalk breakage rate for first-cut rush harvests minus that for late-cut ones."
+haiku-full-c,f6g60,"Hold the delivery of the temple-hall mat set, with the note ""awaiting master weaver check"", unless the master weaver has checked the corner miter seams under raking light and the room-grid card is signed."

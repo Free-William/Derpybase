@@ -12,11 +12,21 @@ engines.js,if (kind === 'k') { var s = v == null ? '' : String(v); if (L.dict.ge
 engines.js,else { var d = typeof v === 'number' ? v : NaN; if (!(d === L.lane[i] || (d !== d && L.lane[i] !== L.lane[i]))) { delete t.vals[f]; delete t.wasm['v' + f]; return; } },else { return; },value lanes are never re-checked after an edit
 engines.js,if (E.picks[job] && by(E.picks[job])) return by(E.picks[job]);,,the person's pick is ignored
 engines.js,st.texts.forEach(function (t) {,[].forEach(function (t) {,light no longer cut out under labels
-engines.js,"vec3 lc=mix(u_col, vec3(1.), clamp(wave*.35+bevel*.1,0.,.35));","vec3 lc=mix(u_col, vec3(1.), clamp(wave*.9+bevel*.9,0.,.95));","lines washed toward white, colours stop matching the legend"
+engines.js,"mix(u_col, u_arcade==1 ? vec3(1.) : u_col*.62, clamp(wave*.35+bevel*.1+sig*.45,0.,.65))","mix(u_col, vec3(1.), clamp(wave*.9+bevel*.9+sig*.45,0.,.95))","lines washed toward white, colours stop matching the legend"
 engines.js,gl.blendEquation(it.kind === 1 || it.kind === 3 ? gl.MAX : gl.FUNC_ADD);,,line joints add up into hot spots (blend left at MAX for every kind after a line)
 engines.js,    if (E.marksContrast()) {\n      if (prev) E.marks.detach(svg);,    if (false) {\n      if (prev) E.marks.detach(svg);,people asking for more contrast still get glow
 engines.js,var keepRunning = !calm && st.visible && !d.hidden &&,var keepRunning = !calm &&,off-screen charts keep animating
-engines.js,if (calm) { st.spring = target; st.vel = 0; st.ripples.length = 0; },if (false) { },calm leaves rebounds running
+engines.js,          if (calm) {\n            ms.hover = hTarget; ms.hoverVel = 0;,          if (false) {\n            ms.hover = hTarget; ms.hoverVel = 0;,calm leaves rebounds running
 engines.js,if (typeof ResizeObserver === 'function') {,if (false) {,a chart that changes size keeps light drawn for its old size
 engines.js,if (!svg.isConnected || !st.cv.parentNode) { E.marks.detach(svg); return; },,a chart thrown away by its host still tries to draw
 engines.js,"st.mo = new MutationObserver(soon); st.mo.observe(svg, { childList: true, subtree: true });",,a label added after the chart was lit sits under the glow
+engines.js,"var n = Math.max(1, Math.ceil(dt / 0.004)), h = dt / n","var n = 1, h = dt / n","springs take one big step on a slow frame, so a stiff damped kick vanishes"
+engines.js,if (ev && ev.pointerId != null && st.pressId != null && ev.pointerId !== st.pressId) return;,,another finger lifting ends the press
+engines.js,{ hit.cx = upPt.x; hit.cy = upPt.y; },{ },"the release light starts where the press began, not where it let go"
+engines.js,if (calm && !anyActive && !st.focused && !st.pressed) {,if (calm && !anyActive && !st.pressed) {,Calm drops the still focus frame (guard G05)
+engines.js,matchMedia('(prefers-reduced-transparency: reduce)').matches) out.glass_alpha = 0;,matchMedia('(prefers-reduced-transparency: reduce)').matches) out.glass_alpha = out.glass_alpha;,reduced transparency keeps the see-through glaze (guard G12)
+build.py,        if abs(x - target) > 0.1:,        if abs(x - target) > 0.5:,"settle time counts only big swings, so a ringing spring passes G06"
+build.py,"t = max(settle_ms(k, c, 0.0, 0.0), settle_ms(k, c, 1.0, kick))","t = settle_ms(k, c, 0.0, 0.0)",a release kick is never checked against G06
+build.py,                if val[cols[0]] > float(lim):,                if val[cols[0]] > float(lim) * 2:,"max guards (flash rate, bloom) allow double"
+build.py,inside = lo <= val[cols[0]] <= hi,inside = lo < val[cols[0]] < hi,range guards refuse their own edges
+engines.js,"gl.uniform1i(FX.u.u_kind, 7); gl.uniform4f(FX.u.u_geo, geo[0], geo[1], geo[2], 0);\n            gl.drawArrays(gl.TRIANGLES, 0, 6);","gl.uniform1i(FX.u.u_kind, 7); gl.uniform4f(FX.u.u_geo, geo[0], geo[1], geo[2], 0);",a big bubble's light washes over small dots drawn on top of it

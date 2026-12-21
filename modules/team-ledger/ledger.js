@@ -213,6 +213,8 @@
       .forEach(function (cv) { var w = W * cv[1] / total; lay(cv[0], cx, w, 0); cx += w; });
     if (ownV) svg.appendChild(el('svg:rect', {x: 0.5, y: 1, width: Math.max(0.5, W * ownV / total - 1), height: bandH * bands - 2,
                                               rx: 3, 'class': 'ownshare'}));
+    if (ownV && W * ownV / total > 90) svg.appendChild(el('svg:text', {x: 8, y: bandH * 0.66, 'class': 'seglabel muted',
+      text: clip((focus.task || focus.name) + ' itself: ' + sizeText(ownV), W * ownV / total / 6.3)}));
     host.appendChild(svg);
   }
   var KIND_TINT = {challenge: '#d4c5f9', bounty: '#fde2a7', pr: '#bfdbfe', job: '#c7f0d8', process: '#fbcfe8',

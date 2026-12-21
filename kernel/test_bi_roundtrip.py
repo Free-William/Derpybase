@@ -129,6 +129,23 @@ class RoundTrips(unittest.TestCase):
         ir2 = b.import_tableau(b.to_tds(self.ir))
         self.assertEqual(b.diff(self.c0, b.canonical(ir2)), [])
 
+    def test_tableau_format_edits(self):
+        b.column(self.ir["tables"][1], "cost_cents")["format"] = "decimal:1"
+        original = b.to_tds(self.ir)
+        old = ' default-format="n#,##0.0;-#,##0.0"'
+        self.assertEqual(original.count(old), 2)
+        for native, expected in ((None, None), ("p0.00%", "percent:2"),
+                                 ("n#,##0.0;(#,##0.0)", {"tableau": "n#,##0.0;(#,##0.0)"}),
+                                 ('c"$"#,##0.0;("$"#,##0.0)', {"tableau": 'c"$"#,##0.0;("$"#,##0.0)'})):
+            with self.subTest(native=native):
+                attr = ' default-format="%s"' % native.replace('"', '&quot;') if native else ""
+                back = b.import_tableau(original.replace(old, attr))
+                for trip in (back, b.import_tableau(b.to_tds(back))):
+                    for group, name in (("columns", "cost_cents"), ("measures", "avg_cost")):
+                        field = next(f for t in trip["tables"] for f in t[group] if f["name"] == name)
+                        self.assertEqual(field.get("format"), expected)
+                self.assertEqual(sum("default-format" in r["why"] for r in back["inventory"]["unresolved"]), 2)
+
     def test_second_trip_and_cross_tool(self):
         via_tds = b.import_tableau(b.to_tds(self.ir))
         via_both = b.import_bim(b.to_bim(via_tds))

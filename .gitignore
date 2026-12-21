@@ -28,3 +28,7 @@ modules/groovy/loft/groovy-in-studio.html
 
 # Workout Wednesday data fetched at build time (modules/workouts/build.py)
 modules/workouts/.cache/
+
+# The site build: apps made from rows (site/apps.csv build column) and the staged app folders the site and the Space ship
+_build/
+_apps/

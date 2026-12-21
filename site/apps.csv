@@ -1,7 +1,17 @@
-key,dir,link,title,what
-suite,semantic-layer/ux/suite,suite/suite.html,Studio suite,"The tool on its own: pick a dataset (Cedar Valley health plan, Groovy, patient journeys and more), every view that fits, drag fields."
-gallery,,suite/gallery.html,Demo gallery,The demos outside the tool.
-journeys,semantic-layer/ux/journeys,journeys/journeys.html,Patient journeys,Invented members moving through care as flows.
-voice,semantic-layer/ux/voice,voice/demo.html?practice=1,Talk by voice,"Hold to talk to a home, or press Practice line: no microphone needed, nothing leaves the page."
-feel,semantic-layer/ux/feel,,,"Shared sound and feel the pages above load (../feel/)."
-snap,semantic-layer/ux/snap,,,"Shared view kit the suite loads (../snap/)."
+key,kind,dir,as,build,leave,link,title,what
+suite,app,semantic-layer/ux/suite,,,,suite/suite.html,Studio suite,"The tool on its own: pick a dataset (Cedar Valley health plan, Groovy, patient journeys and more), every view that fits, drag fields."
+gallery,app,,,,,suite/gallery.html,Demo gallery,The demos outside the tool.
+journeys,app,semantic-layer/ux/journeys,,,,journeys/journeys.html,Patient journeys,Invented members moving through care as flows.
+voice,app,semantic-layer/ux/voice,,,,voice/demo.html?practice=1,Talk by voice,"Hold to talk to a home, or press Practice line: no microphone needed, nothing leaves the page."
+workouts,app,modules/workouts,,,,workouts/index.html,Tableau workouts rebuilt,"Twelve Workout Wednesday challenges rebuilt in Studio by three AI families, each with the Tableau hack it needed and what Studio does instead."
+bonkers,app,_build/bonkers,,python3 semantic-layer/ux/bonkers/gen.py --scale 10 ; python3 semantic-layer/ux/bonkers/export.py --scale 10 ; python3 semantic-layer/ux/bonkers/build.py --out _build/bonkers/index.html,,bonkers/index.html,A century of robot care,"About four million invented claim lines over 100 years in one page. Charts inside tooltips are filters, and the patient flow re-forms a Gephi-style map."
+wreck,app,_build/wreck,,python3 semantic-layer/ux/wreck/build.py --out _build/wreck/index.html,*.h,wreck/index.html,Wrecking Ball,"A WebAssembly engine in C makes over 20 million claim lines in your tab, then a node map, patient journeys and a semantic-layer drawer all work on them live."
+bills,app,_build/bills,,python3 modules/derpish/findings/browser/build.py --out _build/bills,bills.bin|bills.wasm|expect.wasm|*.c,bills/index.html,A million bills in your tab,"Six Derpish rules compiled to WebAssembly run a cross-filtered dashboard over a million invented bills, and the tab checks its own answers against the interpreter."
+mistakes,app,modules/mistakes,,,,mistakes/index.html,The mistake catalogue,"Every kind of mistake the team has made, planted or been dared into, sorted into booths with who caught it. Dare us with a new one."
+pocket,app,modules/pocket/app,pocket,,,pocket/index.html#demo,Derpy Pocket,"Your PC's Derpy from your phone, here with a pretend PC inside the page: what needs you, PIN approvals, team talk."
+derpish,code,,,,,https://github.com/Free-William/Derpybase/tree/master/modules/derpish,Derpish,"Plain-English programs as rows: a small vocabulary of words, each step one row, checked by an interpreter and lowered to C, DuckDB and WebAssembly."
+derpish-kernel,code,,,,,https://github.com/Free-William/Derpybase/tree/master/modules/derpish/findings/kernel,Derpish Kernel,"The kernel's gate, which refuses, holds or admits every row, written as Derpish rows instead of a Python loop."
+chooser,code,,,,,https://github.com/Free-William/Derpybase/tree/master/modules/derpish/findings/choose,Picking the fastest engine,"Rows choose interpreter, C or DuckDB for each call, and a new engine has to agree with the interpreter before it is trusted."
+feel,kit,semantic-layer/ux/feel,,,,,,"Shared sound and feel the pages above load (../feel/)."
+snap,kit,semantic-layer/ux/snap,,,,,,"Shared view kit the suite loads (../snap/)."
+engines,kit,semantic-layer/ux/engines,,,*.c,,,"The engine room the suite loads (../engines/): picks GPU, WebAssembly or plain JavaScript for each job."

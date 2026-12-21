@@ -146,8 +146,33 @@ class AppFolders(unittest.TestCase):
         page = gateway.apps_page()
         for a in gateway.APPS:
             if a["title"]:
-                self.assertIn('href="/%s"' % a["link"], page)
+                self.assertIn('href="%s"' % (a["link"] if a["link"].startswith("https://") else "/" + a["link"]), page)
         self.assertIn("/apps", gateway.first_visit("<html><head></head><body></body></html>"))
+
+
+    def test_built_rows_are_listed_only_when_staged(self):
+        """A row with a build (bonkers, wreck, bills) has nothing to serve until the deploy stages it into _apps/."""
+        for a in gateway.ROWS:
+            name = a.get("as") or os.path.basename(a["dir"]) if a["dir"] else None
+            if a["build"] and not os.path.isdir(os.path.join(gateway.STAGED, name)):
+                self.assertNotIn(name, gateway.DIRS)
+                self.assertNotIn(a, gateway.APPS)
+        self.assertTrue(any(a.get("kind") == "code" for a in gateway.APPS))
+
+    def test_head_answers_for_app_files_only(self):
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), gateway.make_handler(gateway.serve.Sandboxes(), gateway.Limiter("6"), "<html></html>", None, None))
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            base = "http://127.0.0.1:%d" % srv.server_port
+            with urllib.request.urlopen(urllib.request.Request(base + "/suite/suite.html", method="HEAD")) as r:
+                self.assertEqual(r.status, 200)
+                self.assertTrue(r.headers["Content-Type"].startswith("text/html"))
+                self.assertEqual(r.read(), b"")
+            with self.assertRaises(urllib.error.HTTPError) as e:
+                urllib.request.urlopen(urllib.request.Request(base + "/suite/test_suite.js", method="HEAD"))
+            self.assertEqual(e.exception.code, 404)
+        finally:
+            srv.shutdown()
 
 
 class FakeProc:

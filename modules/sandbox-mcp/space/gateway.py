@@ -14,6 +14,7 @@ Standard library only. Threaded: a slow model answer never holds up the page or 
 """
 import argparse
 import csv
+import html
 import json
 import os
 import shutil
@@ -37,16 +38,36 @@ with open(os.path.join(HERE, "space.csv"), newline="", encoding="utf-8") as f:
 UX = os.path.join(ROOT, "semantic-layer", "ux")
 STUDIO = os.path.join(UX, "studio.html")
 PAGES = set(filter(None, S.get("pages", "").split("|")))
-# The apps that are folders (site/apps.csv, the same rows the preview site uses): served under /<folder>/ by name only
+# The apps that are folders (site/apps.csv, the same rows the preview site uses): served under /<folder>/ by name only.
+# The deploy stages them into _apps/ first (python3 site/build_site.py --apps-only: builds the rows that need one,
+# drops tests, scripts and each row's `leave` files); the Space serves that staged copy. Without _apps/ (a plain checkout)
+# it serves the rows that need no build straight from their folders. A row whose folder isn't there is not listed.
 APPS_CSV = os.path.join(ROOT, "site", "apps.csv")
-APPS = []
+STAGED = os.path.join(ROOT, "_apps")
+ROWS = []
 if os.path.exists(APPS_CSV):
     with open(APPS_CSV, newline="", encoding="utf-8") as f:
-        APPS = list(csv.DictReader(f))
-DIRS = {os.path.basename(a["dir"]): os.path.join(ROOT, a["dir"]) for a in APPS if a["dir"]}
+        ROWS = list(csv.DictReader(f))
+
+
+def _served(a):
+    name = a.get("as") or os.path.basename(a["dir"])
+    staged = os.path.join(STAGED, name)
+    if os.path.isdir(staged):
+        return name, staged
+    if not a.get("build") and os.path.isdir(os.path.join(ROOT, a["dir"])):
+        return name, os.path.join(ROOT, a["dir"])
+    return name, None
+
+
+DIRS = {n: d for n, d in (_served(a) for a in ROWS if a["dir"]) if d}
+# listed: code rows (links to GitHub), and app rows whose page is really here
+APPS = [a for a in ROWS if a.get("kind") == "code" or (a["link"] and a["link"].split("/")[0] in DIRS)]
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
          ".csv": "text/csv; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png",
-         ".md": "text/plain; charset=utf-8"}
+         ".md": "text/plain; charset=utf-8", ".jpg": "image/jpeg", ".webp": "image/webp", ".wasm": "application/wasm",
+         ".gz": "application/gzip", ".bin": "application/octet-stream", ".webmanifest": "application/manifest+json",
+         ".mjs": "text/javascript; charset=utf-8", ".txt": "text/plain; charset=utf-8"}
 
 
 def app_file(path):
@@ -66,13 +87,19 @@ def app_file(path):
 
 
 def apps_page():
-    rows = "".join('<li><a href="/%s">%s</a>: %s</li>' % (a["link"], a["title"], a["what"]) for a in APPS if a["title"])
+    def li(a):
+        href = a["link"] if a["link"].startswith("https://") else "/" + a["link"]
+        return '<li><a href="%s">%s</a>: %s</li>' % (html.escape(href), html.escape(a["title"]), html.escape(a["what"]))
+    live = "".join(li(a) for a in APPS if a["title"] and a.get("kind", "app") == "app")
+    code = "".join(li(a) for a in APPS if a["title"] and a.get("kind") == "code")
     return ("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
             "<title>DERPYBase sandbox: everything here</title><body style='font:16px/1.5 system-ui;margin:3em;max-width:760px'>"
             "<h1>Everything running in this sandbox</h1><ul><li><a href='/'>DERPYBase Studio</a>: the full Studio, with an AI ask box "
             "on this Space's small model.</li>%s<li><code>/mcp</code>: the sandbox MCP endpoint for your own AI. <code>/v1</code>: the "
-            "small model. <a href='/health'>/health</a>: what the model is doing.</li></ul><p>All data here is invented or openly "
-            "licensed; each dataset shows its licence.</p>" % rows)
+            "small model. <a href='/health'>/health</a>: what the model is doing.</li></ul>%s<p>All data here is invented or openly "
+            "licensed; each dataset shows its licence.</p>" % (live, ("<h2>In the code</h2><ul>%s</ul>" % code) if code else ""))
+
+
 LOST = ("<!doctype html><meta charset=utf-8><title>Not here</title><body style='font:16px system-ui;margin:3em'>"
         "<h1>Nothing at this address</h1><p>This sandbox serves <a href='/'>DERPYBase Studio</a> and its pages, the MCP "
         "endpoint at <code>/mcp</code> for your own AI, and a small model at <code>/v1</code>.</p>")
@@ -241,6 +268,13 @@ def make_handler(boxes, limiter, page, model_url, model=None):
             if p == "/mcp":
                 return Base.do_GET(self)
             return self.html(LOST, 404)
+
+        def do_HEAD(self):   # pages check a file is there before fetching it (the bills page asks for bills.bin.gz)
+            f = app_file(self.path.split("?")[0])
+            self.send_response(200 if f else 404)
+            self.send_header("Content-Type", TYPES[os.path.splitext(f)[1]] if f else "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(os.path.getsize(f)) if f else "0")
+            self.end_headers()
 
         def do_POST(self):
             p = self.path.split("?")[0]

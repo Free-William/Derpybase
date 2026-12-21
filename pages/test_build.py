@@ -21,7 +21,7 @@ class RealTree(unittest.TestCase):
     def test_menu_marks_the_current_page(self):
         pages, _, _ = build.load()
         bar = build.menu(pages, 'pages/mind-palace.md')
-        self.assertIn('**Mind Palace**', bar)
+        self.assertIn('**Brain Carnival**', bar)
         self.assertIn('[Home](../README.md)', bar)
         self.assertNotIn('(mind-palace.md)', bar)
 

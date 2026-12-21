@@ -66,3 +66,4 @@ P56,consult,carry,model|coordinate,,"When a safety check stops a run: note what,
 P57,consult,begin,build|decide|model|idle,run:python modules/deadends/deadends.py reopen,
 P58,spine,carry,any,run:python modules/process-log/gates.py finish --run,The gates carry the begin and finish phases of every other rule; this row only keeps the habit in the spine.
 P59,spine,carry,any,,The step check itself rides on the carry card as gates.csv step rows (G20-G23); this row places the rule.
+P60,consult,begin,model|data,run:python -m unittest discover -s modules/pocket-kin -p test_kin.py,

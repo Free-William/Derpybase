@@ -1,0 +1,27 @@
+{
+ "kit": "translator",
+ "counts": {
+  "english to steps": {
+   "train": 420,
+   "test": 124
+  },
+  "plain": {
+   "train": 556,
+   "test": 151
+  },
+  "home": {
+   "train": 2310,
+   "test": 672
+  },
+  "high": {
+   "train": 18,
+   "test": 8
+  }
+ },
+ "train": 3304,
+ "held": 955,
+ "sha256": {
+  "train": "af8c1ad6b5f47949487ff33f6edb6f8c69f23e71e037bd040286541fdb3c7528",
+  "held": "47be52e1118fcc6517998c50903638c595ce23d2ef493f6166a8f728f2881ab8"
+ }
+}

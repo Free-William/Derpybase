@@ -1,0 +1,10 @@
+Write a Python module with one function `parse_duration(s: str) -> int` that returns a number of seconds.
+Requirements:
+R1. Units d (days), h (hours), m (minutes), s (seconds) can be combined in any order, e.g. "1h30m" -> 5400, "30m1h" -> 5400, "2m5s" -> 125, "1d" -> 86400.
+R2. Whitespace is allowed between and around parts: " 1h 30m " -> 5400.
+R3. Units are case-insensitive: "1H30M" -> 5400.
+R4. Values may be decimals: "1.5h" -> 5400; the total is rounded to the nearest whole second ("0.4s" -> 0, "0.6s" -> 1).
+R5. A bare number with no unit means seconds: "90" -> 90. A bare number may not be mixed with unit parts ("1h30" -> ValueError).
+R6. Each unit may appear at most once; "1h2h" -> ValueError.
+R7. Empty, negative or malformed input raises ValueError: "", "-5s", "abc", "5x", "h", "1..5h".
+R8. The function must not use any third-party library.

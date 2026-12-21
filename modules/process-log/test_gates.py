@@ -89,6 +89,20 @@ class Plans(unittest.TestCase):
 
 
 class Rows(unittest.TestCase):
+    def test_step_rows_ride_on_the_carry_card_only(self):
+        step = {"id": "G4", "gate": "step", "when": "build", "for": "anyone", "kind": "look", "output": "notes",
+                "item": "Check the step before the next.", "check": "", "blocks": "no",
+                "why": "misses closed when each step was checked", "trial": "wc"}
+        carry = gates.plan("carry", ["build", "any"], GROWS + [step], CROWS, TEXT)
+        self.assertEqual([g["id"] for g in carry["items"]], ["G4"])
+        self.assertIn("G4", gates.render(carry))
+        for gate in ("begin", "finish"):
+            items = gates.plan(gate, ["build", "any"], GROWS + [step], CROWS, TEXT)["items"]
+            self.assertNotIn("G4", [g["id"] for g in items])
+        self.assertEqual(gates.plan("carry", ["write", "any"], GROWS + [step], CROWS, TEXT)["items"], [])
+        loud = dict(step, id="G5", output="answer")
+        self.assertIn("G5 is a step check", " | ".join(gates.problems(GROWS + [loud], CROWS, TREE)))
+
     def test_committed_rows_are_clean(self):
         self.assertEqual(gates.problems(), [])
 
@@ -170,6 +184,7 @@ class Packet(unittest.TestCase):
         self.assertIn("=== CORE", text)
         self.assertIn("=== FINISH", text)
         self.assertNotIn("Check at both ends", text)  # the core is the habits, not the gate habit itself
+        self.assertIn("Step check: ", text.split("=== CORE")[1].split("=== FINISH")[0])
 
 
 class ClaudeHooks(unittest.TestCase):

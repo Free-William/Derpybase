@@ -1,0 +1,405 @@
+code,name,city,lat,lon,routes_out
+ATL,Hartsfield Jackson Atlanta International Airport,Atlanta,33.6367,-84.4281,152
+ORD,Chicago O'Hare International Airport,Chicago,41.9786,-87.9048,146
+DEN,Denver International Airport,Denver,39.8617,-104.6730,143
+DFW,Dallas Fort Worth International Airport,Dallas-Fort Worth,32.8968,-97.0380,136
+MSP,Minneapolis-St Paul International/Wold-Chamberlain Airport,Minneapolis,44.8820,-93.2218,115
+DTW,Detroit Metropolitan Wayne County Airport,Detroit,42.2124,-83.3534,114
+LAS,McCarran International Airport,Las Vegas,36.0801,-115.1520,111
+CLT,Charlotte Douglas International Airport,Charlotte,35.2140,-80.9431,110
+IAH,George Bush Intercontinental Houston Airport,Houston,29.9844,-95.3414,100
+PHL,Philadelphia International Airport,Philadelphia,39.8719,-75.2411,87
+DCA,Ronald Reagan Washington National Airport,Washington,38.8521,-77.0377,85
+SLC,Salt Lake City International Airport,Salt Lake City,40.7884,-111.9780,81
+IAD,Washington Dulles International Airport,Washington,38.9445,-77.4558,79
+LAX,Los Angeles International Airport,Los Angeles,33.9425,-118.4080,79
+MCO,Orlando International Airport,Orlando,28.4294,-81.3090,74
+PHX,Phoenix Sky Harbor International Airport,Phoenix,33.4343,-112.0120,72
+EWR,Newark Liberty International Airport,Newark,40.6925,-74.1687,71
+BOS,General Edward Lawrence Logan International Airport,Boston,42.3643,-71.0052,70
+MDW,Chicago Midway International Airport,Chicago,41.7860,-87.7524,66
+SFO,San Francisco International Airport,San Francisco,37.6190,-122.3750,66
+LGA,La Guardia Airport,New York,40.7772,-73.8726,65
+SEA,Seattle Tacoma International Airport,Seattle,47.4490,-122.3090,64
+BWI,Baltimore/Washington International Thurgood Marshall Airport,Baltimore,39.1754,-76.6683,63
+TPA,Tampa International Airport,Tampa,27.9755,-82.5332,62
+FLL,Fort Lauderdale Hollywood International Airport,Fort Lauderdale,26.0726,-80.1527,58
+JFK,John F Kennedy International Airport,New York,40.6398,-73.7789,56
+STL,St Louis Lambert International Airport,St. Louis,38.7487,-90.3700,55
+CLE,Cleveland Hopkins International Airport,Cleveland,41.4117,-81.8498,53
+PDX,Portland International Airport,Portland,45.5887,-122.5980,50
+HOU,William P Hobby Airport,Houston,29.6454,-95.2789,49
+MIA,Miami International Airport,Miami,25.7932,-80.2906,48
+SFB,Orlando Sanford International Airport,Sanford,28.7776,-81.2375,48
+BNA,Nashville International Airport,Nashville,36.1245,-86.6782,46
+SAN,San Diego International Airport,San Diego,32.7336,-117.1900,45
+CVG,Cincinnati Northern Kentucky International Airport,Cincinnati,39.0488,-84.6678,43
+MCI,Kansas City International Airport,Kansas City,39.2976,-94.7139,41
+AUS,Austin Bergstrom International Airport,Austin,30.1945,-97.6699,39
+MSY,Louis Armstrong New Orleans International Airport,New Orleans,29.9934,-90.2580,38
+RDU,Raleigh Durham International Airport,Raleigh-durham,35.8776,-78.7875,36
+PIT,Pittsburgh International Airport,Pittsburgh,40.4915,-80.2329,33
+AZA,Phoenix-Mesa-Gateway Airport,Mesa,33.3078,-111.6550,32
+IND,Indianapolis International Airport,Indianapolis,39.7173,-86.2944,32
+MEM,Memphis International Airport,Memphis,35.0424,-89.9767,32
+PIE,St Petersburg Clearwater International Airport,St. Petersburg,27.9102,-82.6874,31
+RSW,Southwest Florida International Airport,Fort Myers,26.5362,-81.7552,31
+CMH,John Glenn Columbus International Airport,Columbus,39.9980,-82.8919,30
+SAT,San Antonio International Airport,San Antonio,29.5337,-98.4698,30
+MKE,General Mitchell International Airport,Milwaukee,42.9472,-87.8966,28
+OAK,Metropolitan Oakland International Airport,Oakland,37.7213,-122.2210,28
+SMF,Sacramento International Airport,Sacramento,38.6954,-121.5910,25
+DAL,Dallas Love Field,Dallas,32.8471,-96.8518,24
+JAX,Jacksonville International Airport,Jacksonville,30.4941,-81.6879,24
+ABQ,Albuquerque International Sunport,Albuquerque,35.0402,-106.6090,23
+BDL,Bradley International Airport,Windsor Locks,41.9389,-72.6832,23
+SDF,Louisville International Standiford Field,Louisville,38.1744,-85.7360,22
+SJC,Norman Y. Mineta San Jose International Airport,San Jose,37.3626,-121.9290,22
+MYR,Myrtle Beach International Airport,Myrtle Beach,33.6797,-78.9283,21
+BUF,Buffalo Niagara International Airport,Buffalo,42.9405,-78.7322,20
+CHS,Charleston Air Force Base-International Airport,Charleston,32.8986,-80.0405,20
+GRR,Gerald R. Ford International Airport,Grand Rapids,42.8808,-85.5228,20
+GSP,Greenville Spartanburg International Airport,Greenville,34.8957,-82.2189,20
+OKC,Will Rogers World Airport,Oklahoma City,35.3931,-97.6007,20
+ALB,Albany International Airport,Albany,42.7483,-73.8017,19
+BHM,Birmingham-Shuttlesworth International Airport,Birmingham,33.5629,-86.7535,19
+OMA,Eppley Airfield,Omaha,41.3032,-95.8941,19
+PBI,Palm Beach International Airport,West Palm Beach,26.6832,-80.0956,19
+PGD,Charlotte County Airport,Punta Gorda,26.9202,-81.9905,18
+RIC,Richmond International Airport,Richmond,37.5052,-77.3197,18
+TUL,Tulsa International Airport,Tulsa,36.1984,-95.8881,18
+DSM,Des Moines International Airport,Des Moines,41.5340,-93.6631,17
+LIT,Bill & Hillary Clinton National Airport/Adams Field,Little Rock,34.7294,-92.2243,17
+ORF,Norfolk International Airport,Norfolk,36.8946,-76.2012,17
+PVD,Theodore Francis Green State Airport,Providence,41.7326,-71.4204,17
+ROC,Greater Rochester International Airport,Rochester,43.1189,-77.6724,17
+SNA,John Wayne Airport-Orange County Airport,Santa Ana,33.6757,-117.8680,17
+TYS,McGhee Tyson Airport,Knoxville,35.8110,-83.9940,17
+BOI,Boise Air Terminal/Gowen Field,Boise,43.5644,-116.2230,16
+DAY,James M Cox Dayton International Airport,Dayton,39.9024,-84.2194,16
+TUS,Tucson International Airport,Tucson,32.1161,-110.9410,16
+HPN,Westchester County Airport,White Plains,41.0670,-73.7076,15
+SYR,Syracuse Hancock International Airport,Syracuse,43.1112,-76.1063,15
+GSO,Piedmont Triad International Airport,Greensboro,36.0978,-79.9373,14
+PSP,Palm Springs International Airport,Palm Springs,33.8297,-116.5070,14
+TTN,Trenton Mercer Airport,Trenton,40.2767,-74.8135,14
+XNA,Northwest Arkansas Regional Airport,Bentonville,36.2819,-94.3068,14
+ELP,El Paso International Airport,El Paso,31.8072,-106.3780,13
+LEX,Blue Grass Airport,Lexington KY,38.0365,-84.6059,13
+MHT,Manchester-Boston Regional Airport,Manchester NH,42.9326,-71.4357,13
+ONT,Ontario International Airport,Ontario,34.0560,-117.6010,13
+RNO,Reno Tahoe International Airport,Reno,39.4991,-119.7680,13
+SAV,Savannah Hilton Head International Airport,Savannah,32.1276,-81.2021,13
+BIL,Billings Logan International Airport,Billings,45.8077,-108.5430,12
+BUR,Bob Hope Airport,Burbank,34.2007,-118.3590,12
+LGB,Long Beach /Daugherty Field/ Airport,Long Beach,33.8177,-118.1520,12
+CAK,Akron Canton Regional Airport,Akron,40.9161,-81.4422,11
+CID,The Eastern Iowa Airport,Cedar Rapids,41.8847,-91.7108,11
+COS,City of Colorado Springs Municipal Airport,Colorado Springs,38.8058,-104.7010,11
+ICT,Wichita Eisenhower National Airport,Wichita,37.6499,-97.4331,11
+MDT,Harrisburg International Airport,Harrisburg,40.1935,-76.7634,11
+MSN,Dane County Regional Truax Field,Madison,43.1399,-89.3375,11
+PNS,Pensacola Regional Airport,Pensacola,30.4734,-87.1866,11
+BTV,Burlington International Airport,Burlington,44.4719,-73.1533,10
+CAE,Columbia Metropolitan Airport,Columbia,33.9388,-81.1195,10
+FAR,Hector International Airport,Fargo,46.9207,-96.8158,10
+FAT,Fresno Yosemite International Airport,Fresno,36.7762,-119.7180,10
+FWA,Fort Wayne International Airport,Fort Wayne,40.9785,-85.1951,10
+GEG,Spokane International Airport,Spokane,47.6199,-117.5340,10
+ISP,Long Island Mac Arthur Airport,Islip,40.7952,-73.1002,10
+MLI,Quad City International Airport,Moline,41.4485,-90.5075,10
+PIA,General Wayne A. Downing Peoria International Airport,Peoria,40.6642,-89.6933,10
+ABE,Lehigh Valley International Airport,Allentown,40.6521,-75.4408,9
+ACY,Atlantic City International Airport,Atlantic City,39.4576,-74.5772,9
+EUG,Mahlon Sweet Field,Eugene,44.1246,-123.2120,9
+FSD,Joe Foss Field Airport,Sioux Falls,43.5820,-96.7419,9
+HSV,Huntsville International Carl T Jones Field,Huntsville,34.6372,-86.7751,9
+JAN,Jackson-Medgar Wiley Evers International Airport,Jackson,32.3112,-90.0759,9
+ROA,Roanoke–Blacksburg Regional Airport,Roanoke VA,37.3255,-79.9754,9
+SBN,South Bend Regional Airport,South Bend,41.7087,-86.3173,9
+SGF,Springfield Branson National Airport,Springfield,37.2457,-93.3886,9
+AVL,Asheville Regional Airport,Asheville,35.4362,-82.5418,8
+BLI,Bellingham International Airport,Bellingham,48.7928,-122.5380,8
+BMI,Central Illinois Regional Airport at Bloomington-Normal,Bloomington,40.4771,-88.9159,8
+CHA,Lovell Field,Chattanooga,35.0353,-85.2038,8
+EYW,Key West International Airport,Key West,24.5561,-81.7596,8
+FNT,Bishop International Airport,Flint,42.9654,-83.7436,8
+PSC,Tri Cities Airport,Pasco,46.2647,-119.1190,8
+ATW,Appleton International Airport,Appleton,44.2581,-88.5191,7
+BZN,Gallatin Field,Bozeman,45.7775,-111.1530,7
+GTF,Great Falls International Airport,Great Falls,47.4820,-111.3710,7
+LBB,Lubbock Preston Smith International Airport,Lubbock,33.6636,-101.8230,7
+MFR,Rogue Valley International Medford Airport,Medford,42.3742,-122.8730,7
+MSO,Missoula International Airport,Missoula,46.9163,-114.0910,7
+RAP,Rapid City Regional Airport,Rapid City,44.0453,-103.0570,7
+TLH,Tallahassee Regional Airport,Tallahassee,30.3965,-84.3503,7
+ACK,Nantucket Memorial Airport,Nantucket,41.2531,-70.0602,6
+AMA,Rick Husband Amarillo International Airport,Amarillo,35.2194,-101.7060,6
+AVP,Wilkes Barre Scranton International Airport,Scranton,41.3385,-75.7234,6
+BGR,Bangor International Airport,Bangor,44.8074,-68.8281,6
+CHO,Charlottesville Albemarle Airport,Charlottesville VA,38.1386,-78.4529,6
+GJT,Grand Junction Regional Airport,Grand Junction,39.1224,-108.5270,6
+HRL,Valley International Airport,Harlingen,26.2285,-97.6544,6
+ILG,New Castle Airport,Wilmington,39.6787,-75.6065,6
+LAN,Capital City Airport,Lansing,42.7787,-84.5874,6
+MAF,Midland International Airport,Midland,31.9425,-102.2020,6
+MRY,Monterey Peninsula Airport,Monterey,36.5870,-121.8430,6
+RDM,Roberts Field,Redmond-Bend,44.2541,-121.1500,6
+SBA,Santa Barbara Municipal Airport,Santa Barbara,34.4262,-119.8400,6
+SRQ,Sarasota Bradenton International Airport,Sarasota,27.3954,-82.5544,6
+BFL,Meadows Field,Bakersfield,35.4336,-119.0570,5
+BIS,Bismarck Municipal Airport,Bismarck,46.7727,-100.7460,5
+ECP,Northwest Florida Beaches International Airport,Panama City,30.3571,-85.7954,5
+ELM,Elmira Corning Regional Airport,Elmira,42.1599,-76.8916,5
+FCA,Glacier Park International Airport,Kalispell,48.3105,-114.2560,5
+GFK,Grand Forks International Airport,Grand Forks,47.9493,-97.1761,5
+GNV,Gainesville Regional Airport,Gainesville,29.6901,-82.2718,5
+HLN,Helena Regional Airport,Helena,46.6068,-111.9830,5
+IAG,Niagara Falls International Airport,Niagara Falls,43.1073,-78.9462,5
+ILM,Wilmington International Airport,Wilmington,34.2706,-77.9026,5
+MOB,Mobile Regional Airport,Mobile,30.6912,-88.2428,5
+PBG,Plattsburgh International Airport,Plattsburgh,44.6509,-73.4681,5
+PHF,Newport News Williamsburg International Airport,Newport News,37.1319,-76.4930,5
+RFD,Chicago Rockford International Airport,Rockford,42.1954,-89.0972,5
+SHV,Shreveport Regional Airport,Shreveport,32.4466,-93.8256,5
+SWF,Stewart International Airport,Newburgh,41.5041,-74.1048,5
+VPS,Destin-Ft Walton Beach Airport,Valparaiso,30.4832,-86.5254,5
+AZO,Kalamazoo Battle Creek International Airport,Kalamazoo,42.2349,-85.5521,4
+BKG,Branson Airport,Branson,36.5321,-93.2005,4
+BTR,Baton Rouge Metropolitan Airport,Baton Rouge,30.5332,-91.1496,4
+CRP,Corpus Christi International Airport,Corpus Christi,27.7704,-97.5012,4
+DLH,Duluth International Airport,Duluth,46.8421,-92.1936,4
+EVV,Evansville Regional Airport,Evansville,38.0370,-87.5324,4
+FAY,Fayetteville Regional Grannis Field,Fayetteville,34.9912,-78.8803,4
+GPT,Gulfport Biloxi International Airport,Gulfport,30.4073,-89.0701,4
+GRB,Austin Straubel International Airport,Green Bay,44.4851,-88.1296,4
+HTS,Tri-State/Milton J. Ferguson Field,Huntington,38.3667,-82.5580,4
+IDA,Idaho Falls Regional Airport,Idaho Falls,43.5146,-112.0710,4
+LWS,Lewiston Nez Perce County Airport,Lewiston,46.3745,-117.0150,4
+MBS,MBS International Airport,Saginaw,43.5329,-84.0796,4
+MOT,Minot International Airport,Minot,48.2594,-101.2800,4
+MVY,Martha's Vineyard Airport,Vineyard Haven MA,41.3931,-70.6143,4
+SCE,University Park Airport,State College Pennsylvania,40.8493,-77.8487,4
+STS,Charles M. Schulz Sonoma County Airport,Santa Rosa,38.5090,-122.8130,4
+TOL,Toledo Express Airport,Toledo,41.5868,-83.8078,4
+TRI,Tri-Cities Regional TN/VA Airport,BRISTOL,36.4752,-82.4074,4
+YNG,Youngstown Warren Regional Airport,Youngstown,41.2607,-80.6791,4
+ACV,California Redwood Coast-Humboldt County Airport,Arcata CA,40.9781,-124.1090,3
+AEX,Alexandria International Airport,Alexandria,31.3274,-92.5498,3
+AGS,Augusta Regional At Bush Field,Bush Field,33.3699,-81.9645,3
+BGM,Greater Binghamton/Edwin A Link field,Binghamton,42.2087,-75.9798,3
+CKB,North Central West Virginia Airport,Clarksburg,39.2966,-80.2281,3
+CPR,Casper-Natrona County International Airport,Casper,42.9080,-106.4640,3
+CRW,Yeager Airport,Charleston,38.3731,-81.5932,3
+CWA,Central Wisconsin Airport,Wassau,44.7776,-89.6668,3
+DRO,Durango La Plata County Airport,Durango,37.1515,-107.7540,3
+ERI,Erie International Tom Ridge Field,Erie,42.0831,-80.1739,3
+EWB,New Bedford Regional Airport,New Bedford,41.6761,-70.9569,3
+FMN,Four Corners Regional Airport,Farmington,36.7412,-108.2300,3
+GCC,Gillette Campbell County Airport,Gillette,44.3489,-105.5390,3
+GRI,Central Nebraska Regional Airport,Grand Island,40.9675,-98.3096,3
+GRK,Robert Gray  Army Air Field Airport,Killeen,31.0672,-97.8289,3
+ITH,Ithaca Tompkins Regional Airport,Ithaca,42.4910,-76.4584,3
+LBE,Arnold Palmer Regional Airport,Latrobe,40.2759,-79.4048,3
+LFT,Lafayette Regional Airport,Lafayette,30.2053,-91.9876,3
+LNK,Lincoln Airport,Lincoln,40.8510,-96.7592,3
+LRD,Laredo International Airport,Laredo,27.5438,-99.4616,3
+LUK,Cincinnati Municipal Airport Lunken Field,Cincinnati,39.1033,-84.4186,3
+MFE,Mc Allen Miller International Airport,Mcallen,26.1758,-98.2386,3
+MGM,Montgomery Regional (Dannelly Field) Airport,MONTGOMERY,32.3006,-86.3940,3
+MLU,Monroe Regional Airport,Monroe,32.5109,-92.0377,3
+OAJ,Albert J Ellis Airport,Jacksonville NC,34.8292,-77.6121,3
+PGA,Page Municipal Airport,Page,36.9261,-111.4480,3
+PIR,Pierre Regional Airport,Pierre,44.3827,-100.2860,3
+PVU,Provo Municipal Airport,Provo,40.2192,-111.7230,3
+RKS,Southwest Wyoming Regional Airport,Rock Springs,41.5942,-109.0650,3
+RST,Rochester International Airport,Rochester,43.9083,-92.5000,3
+SAF,Santa Fe Municipal Airport,Santa Fe,35.6171,-106.0890,3
+SBP,San Luis County Regional Airport,San Luis Obispo,35.2368,-120.6420,3
+TVC,Cherry Capital Airport,Traverse City,44.7414,-85.5822,3
+ALS,San Luis Valley Regional Bergman Field,Alamosa,37.4349,-105.8670,2
+AOO,Altoona Blair County Airport,Altoona,40.2964,-78.3200,2
+APN,Alpena County Regional Airport,Alpena,45.0781,-83.5603,2
+ART,Watertown International Airport,Watertown,43.9919,-76.0217,2
+ASE,Aspen-Pitkin Co/Sardy Field,Aspen,39.2232,-106.8690,2
+ATY,Watertown Regional Airport,Watertown,44.9140,-97.1547,2
+BFD,Bradford Regional Airport,Bradford,41.8031,-78.6401,2
+BFI,Boeing Field King County International Airport,Seattle,47.5300,-122.3020,2
+BKW,Raleigh County Memorial Airport,Beckley,37.7873,-81.1242,2
+BRD,Brainerd Lakes Regional Airport,Brainerd,46.3983,-94.1381,2
+BRL,Southeast Iowa Regional Airport,Burlington,40.7832,-91.1255,2
+BRO,Brownsville South Padre Island International Airport,Brownsville,25.9068,-97.4259,2
+CEC,Jack Mc Namara Field Airport,Crescent City,41.7802,-124.2370,2
+CLL,Easterwood Field,College Station,30.5886,-96.3638,2
+CMI,University of Illinois Willard Airport,Champaign,40.0392,-88.2781,2
+COD,Yellowstone Regional Airport,Cody,44.5202,-109.0240,2
+COU,Columbia Regional Airport,Columbia,38.8181,-92.2196,2
+CYS,Cheyenne Regional Jerry Olson Field,Cheyenne,41.1557,-104.8120,2
+DAB,Daytona Beach International Airport,Daytona Beach,29.1799,-81.0581,2
+DDC,Dodge City Regional Airport,Dodge City,37.7634,-99.9656,2
+DEC,Decatur Airport,Decatur,39.8346,-88.8657,2
+DIK,Dickinson Theodore Roosevelt Regional Airport,Dickinson,46.7974,-102.8020,2
+DUJ,DuBois Regional Airport,Du Bois,41.1783,-78.8987,2
+ELD,South Arkansas Regional At Goodwin Field,El Dorado,33.2210,-92.8133,2
+EWN,Coastal Carolina Regional Airport,New Bern,35.0730,-77.0429,2
+FKL,Venango Regional Airport,Franklin,41.3779,-79.8604,2
+FSM,Fort Smith Regional Airport,Fort Smith,35.3366,-94.3674,2
+HGR,Hagerstown Regional Richard A Henson Field,Hagerstown,39.7079,-77.7295,2
+HHH,Hilton Head Airport,Hilton Head Island,32.2244,-80.6975,2
+HOT,Memorial Field,Hot Springs,34.4780,-93.0962,2
+HRO,Boone County Airport,Harrison,36.2615,-93.1547,2
+HYA,Barnstable Municipal Boardman Polando Field,Barnstable,41.6693,-70.2804,2
+IMT,Ford Airport,Iron Mountain,45.8184,-88.1145,2
+INL,Falls International Airport,International Falls,48.5662,-93.4031,2
+IPL,Imperial County Airport,Imperial,32.8342,-115.5790,2
+ISN,Sloulin Field International Airport,Williston,48.1779,-103.6420,2
+JAC,Jackson Hole Airport,Jacksn Hole,43.6073,-110.7380,2
+JHW,Chautauqua County-Jamestown Airport,Jamestown,42.1534,-79.2580,2
+JST,John Murtha Johnstown Cambria County Airport,Johnstown,40.3161,-78.8339,2
+LBL,Liberal Mid-America Regional Airport,Liberal,37.0442,-100.9600,2
+LCH,Lake Charles Regional Airport,Lake Charles,30.1261,-93.2233,2
+LCK,Rickenbacker International Airport,Columbus,39.8138,-82.9278,2
+LEB,Lebanon Municipal Airport,Lebanon,43.6261,-72.3042,2
+LMT,Crater Lake-Klamath Regional Airport,Klamath Falls,42.1561,-121.7330,2
+LSE,La Crosse Municipal Airport,La Crosse,43.8790,-91.2567,2
+LWB,Greenbrier Valley Airport,Lewisburg,37.8583,-80.3995,2
+MCN,Middle Georgia Regional Airport,Macon,32.6928,-83.6492,2
+MGW,Morgantown Municipal Walter L. Bill Hart Field,Morgantown,39.6429,-79.9163,2
+MHK,Manhattan Regional Airport,Manhattan,39.1410,-96.6708,2
+MKL,McKellar-Sipes Regional Airport,Jackson,35.5999,-88.9156,2
+MLB,Melbourne International Airport,Melbourne,28.1028,-80.6453,2
+MMU,Morristown Municipal Airport,Morristown,40.7994,-74.4149,2
+MQT,Sawyer International Airport,Gwinn,46.3536,-87.3954,2
+ORH,Worcester Regional Airport,Worcester,42.2673,-71.8757,2
+OTH,Southwest Oregon Regional Airport,North Bend,43.4171,-124.2460,2
+OWB,Owensboro Daviess County Airport,Owensboro,37.7401,-87.1668,2
+PUW,Pullman Moscow Regional Airport,Pullman,46.7439,-117.1100,2
+PWM,Portland International Jetport Airport,Portland,43.6462,-70.3093,2
+RHI,Rhinelander Oneida County Airport,Rhinelander,45.6312,-89.4675,2
+SBY,Salisbury Ocean City Wicomico Regional Airport,Salisbury,38.3405,-75.5103,2
+SGU,St George Municipal Airport,Saint George,37.0364,-113.5103,2
+SMX,Santa Maria Pub/Capt G Allan Hancock Field,Santa Maria,34.8989,-120.4570,2
+SOW,Show Low Regional Airport,Show Low,34.2655,-110.0060,2
+STC,St Cloud Regional Airport,Saint Cloud,45.5466,-94.0599,2
+TUP,Tupelo Regional Airport,Tupelo,34.2681,-88.7699,2
+TYR,Tyler Pounds Regional Airport,Tyler,32.3541,-95.4024,2
+YUM,Yuma MCAS/Yuma International Airport,Yuma,32.6566,-114.6060,2
+ABI,Abilene Regional Airport,Abilene,32.4113,-99.6819,1
+ABR,Aberdeen Regional Airport,Aberdeen,45.4491,-98.4218,1
+ABY,Southwest Georgia Regional Airport,Albany,31.5355,-84.1945,1
+ACT,Waco Regional Airport,Waco,31.6113,-97.2305,1
+AHN,Athens Ben Epps Airport,Athens,33.9486,-83.3263,1
+AIA,Alliance Municipal Airport,Alliance,42.0532,-102.8040,1
+ALO,Waterloo Regional Airport,Waterloo,42.5571,-92.4003,1
+ALW,Walla Walla Regional Airport,Walla Walla,46.0949,-118.2880,1
+APF,Naples Municipal Airport,Naples,26.1526,-81.7753,1
+AUG,Augusta State Airport,Augusta,44.3206,-69.7973,1
+BFF,Western Neb. Rgnl/William B. Heilig Airport,Scottsbluff,41.8740,-103.5960,1
+BHB,Hancock County-Bar Harbor Airport,Bar Harbor,44.4500,-68.3615,1
+BJI,Bemidji Regional Airport,Bemidji,47.5094,-94.9337,1
+BLV,Scott AFB/Midamerica Airport,Belleville,38.5452,-89.8352,1
+BPT,Southeast Texas Regional Airport,Beaumont,29.9508,-94.0207,1
+BQK,Brunswick Golden Isles Airport,Brunswick,31.2588,-81.4665,1
+BTM,Bert Mooney Airport,Butte,45.9548,-112.4970,1
+CDC,Cedar City Regional Airport,Cedar City,37.7010,-113.0990,1
+CDR,Chadron Municipal Airport,Chadron,42.8376,-103.0950,1
+CEZ,Cortez Municipal Airport,Cortez,37.3030,-108.6280,1
+CGI,Cape Girardeau Regional Airport,Cape Girardeau,37.2253,-89.5708,1
+CIC,Chico Municipal Airport,Chico,39.7954,-121.8580,1
+CIU,Chippewa County International Airport,Sault Ste Marie,46.2508,-84.4724,1
+CLD,Mc Clellan-Palomar Airport,Carlsbad,33.1283,-117.2800,1
+CLM,William R Fairchild International Airport,Port Angeles,48.1202,-123.5000,1
+CMX,Houghton County Memorial Airport,Hancock,47.1684,-88.4891,1
+CNM,Cavern City Air Terminal,Carlsbad,32.3375,-104.2630,1
+CNY,Canyonlands Field,Moab,38.7550,-109.7550,1
+CSG,Columbus Metropolitan Airport,Columbus,32.5163,-84.9389,1
+DBQ,Dubuque Regional Airport,Dubuque IA,42.4020,-90.7095,1
+DHN,Dothan Regional Airport,Dothan,31.3213,-85.4496,1
+EAT,Pangborn Memorial Airport,Wenatchee,47.3989,-120.2070,1
+EAU,Chippewa Valley Regional Airport,Eau Claire,44.8658,-91.4843,1
+EGE,Eagle County Regional Airport,Vail,39.6426,-106.9180,1
+EKO,Elko Regional Airport,Elko,40.8249,-115.7920,1
+ESC,Delta County Airport,Escanaba,45.7227,-87.0937,1
+ESD,Orcas Island Airport,Eastsound,48.7082,-122.9100,1
+FLG,Flagstaff Pulliam Airport,Flagstaff,35.1385,-111.6710,1
+FLO,Florence Regional Airport,Florence,34.1854,-79.7239,1
+FOE,Topeka Regional Airport - Forbes Field,Topeka,38.9509,-95.6636,1
+FRD,Friday Harbor Airport,Friday Harbor,48.5220,-123.0240,1
+GCK,Garden City Regional Airport,Garden City,37.9275,-100.7240,1
+GCN,Grand Canyon National Park Airport,Grand Canyon,35.9524,-112.1470,1
+GDV,Dawson Community Airport,Glendive,47.1387,-104.8070,1
+GGG,East Texas Regional Airport,Longview,32.3840,-94.7115,1
+GGW,Wokal Field Glasgow International Airport,Glasgow,48.2125,-106.6150,1
+GLH,Mid Delta Regional Airport,Greenville,33.4829,-90.9856,1
+GTR,Golden Triangle Regional Airport,Columbus Mississippi,33.4503,-88.5914,1
+GUC,Gunnison Crested Butte Regional Airport,Gunnison,38.5339,-106.9330,1
+HDN,Yampa Valley Airport,Hayden,40.4812,-107.2180,1
+HIB,Range Regional Airport,Hibbing,47.3866,-92.8390,1
+HOB,Lea County Regional Airport,Hobbs,32.6875,-103.2170,1
+HON,Huron Regional Airport,Huron,44.3852,-98.2285,1
+HVN,Tweed New Haven Airport,New Haven,41.2637,-72.8868,1
+HVR,Havre City County Airport,Havre,48.5430,-109.7620,1
+IPT,Williamsport Regional Airport,Williamsport,41.2418,-76.9211,1
+IRK,Kirksville Regional Airport,Kirksville,40.0935,-92.5449,1
+JBR,Jonesboro Municipal Airport,Jonesboro,35.8317,-90.6464,1
+JLN,Joplin Regional Airport,Joplin,37.1518,-94.4983,1
+LAM,Los Alamos Airport,Los Alamos,35.8798,-106.2690,1
+LAR,Laramie Regional Airport,Laramie,41.3121,-105.6750,1
+LAW,Lawton Fort Sill Regional Airport,Lawton,34.5677,-98.4166,1
+LBF,North Platte Regional Airport Lee Bird Field,North Platte,41.1262,-100.6840,1
+LNS,Lancaster Airport,Lancaster,40.1217,-76.2961,1
+LYH,Lynchburg Regional Preston Glenn Field,Lynchburg,37.3267,-79.2004,1
+MBL,Manistee Co Blacker Airport,Manistee,44.2724,-86.2469,1
+MCE,Merced Regional Macready Field,Merced,37.2847,-120.5140,1
+MCK,Mc Cook Ben Nelson Regional Airport,McCook,40.2063,-100.5920,1
+MEI,Key Field,Meridian,32.3326,-88.7519,1
+MKG,Muskegon County Airport,Muskegon,43.1695,-86.2382,1
+MMH,Mammoth Yosemite Airport,Mammoth Lakes,37.6241,-118.8380,1
+MOD,Modesto City Co-Harry Sham Field,Modesto,37.6258,-120.9540,1
+MSL,Northwest Alabama Regional Airport,Muscle Shoals,34.7453,-87.6102,1
+MSS,Massena International Richards Field,Massena,44.9358,-74.8456,1
+MTJ,Montrose Regional Airport,Montrose CO,38.5098,-107.8940,1
+MWA,Williamson County Regional Airport,Marion,37.7550,-89.0111,1
+OGD,Ogden Hinckley Airport,Ogden,41.1959,-112.0120,1
+OGS,Ogdensburg International Airport,Ogdensburg,44.6819,-75.4655,1
+OLF,L M Clayton Airport,Wolf Point,48.0945,-105.5750,1
+PAH,Barkley Regional Airport,PADUCAH,37.0608,-88.7738,1
+PDT,Eastern Oregon Regional At Pendleton Airport,Pendleton,45.6951,-118.8410,1
+PGV,Pitt Greenville Airport,Greenville,35.6352,-77.3853,1
+PIB,Hattiesburg Laurel Regional Airport,Hattiesburg/Laurel,31.4671,-89.3371,1
+PIH,Pocatello Regional Airport,Pocatello,42.9098,-112.5960,1
+PKB,Mid Ohio Valley Regional Airport,PARKERSBURG,39.3451,-81.4392,1
+PLN,Pellston Regional Airport of Emmet County Airport,Pellston,45.5709,-84.7967,1
+PQI,Northern Maine Regional Airport at Presque Isle,Presque Isle,46.6890,-68.0448,1
+PRC,Ernest A. Love Field,Prescott,34.6545,-112.4200,1
+PSM,Portsmouth International at Pease Airport,Portsmouth,43.0779,-70.8233,1
+PUB,Pueblo Memorial Airport,Pueblo,38.2891,-104.4970,1
+PVC,Provincetown Municipal Airport,Provincetown,42.0719,-70.2214,1
+RDD,Redding Municipal Airport,Redding,40.5090,-122.2930,1
+RIW,Riverton Regional Airport,Riverton WY,43.0642,-108.4600,1
+RKD,Knox County Regional Airport,Rockland,44.0601,-69.0992,1
+ROW,Roswell International Air Center Airport,Roswell,33.3016,-104.5310,1
+RUT,Rutland - Southern Vermont Regional Airport,Rutland,43.5294,-72.9496,1
+SCK,Stockton Metropolitan Airport,Stockton,37.8942,-121.2380,1
+SDY,Sidney - Richland Regional Airport,Sidney,47.7069,-104.1930,1
+SHD,Shenandoah Valley Regional Airport,Weyers Cave,38.2638,-78.8964,1
+SHR,Sheridan County Airport,Sheridan,44.7692,-106.9800,1
+SJT,San Angelo Regional Mathis Field,San Angelo,31.3577,-100.4960,1
+SLK,Adirondack Regional Airport,Saranac Lake,44.3853,-74.2062,1
+SLN,Salina Municipal Airport,Salina,38.7910,-97.6522,1
+SPS,Sheppard Air Force Base-Wichita Falls Municipal Airport,Wichita Falls,33.9888,-98.4919,1
+SUX,Sioux Gateway Col. Bud Day Field,Sioux City,42.4026,-96.3844,1
+TBN,Waynesville-St. Robert Regional Forney field,Fort Leonardwood,37.7416,-92.1407,1
+TEB,Teterboro Airport,Teterboro,40.8501,-74.0608,1
+TVF,Thief River Falls Regional Airport,Thief River Falls,48.0657,-96.1850,1
+TWF,Joslin Field Magic Valley Regional Airport,Twin Falls,42.4818,-114.4880,1
+TXK,Texarkana Regional Webb Field,Texarkana,33.4537,-93.9910,1
+UIN,Quincy Regional Baldwin Field,Quincy,39.9427,-91.1946,1
+UST,Northeast Florida Regional Airport,St. Augustine Airport,29.9592,-81.3398,1
+VCT,Victoria Regional Airport,Victoria,28.8526,-96.9185,1
+VEL,Vernal Regional Airport,Vernal,40.4409,-109.5100,1
+VIS,Visalia Municipal Airport,Visalia,36.3187,-119.3930,1
+VLD,Valdosta Regional Airport,Valdosta,30.7825,-83.2767,1
+WRL,Worland Municipal Airport,Worland,43.9657,-107.9510,1
+YKM,Yakima Air Terminal McAllister Field,Yakima,46.5682,-120.5440,1
+SPI,Abraham Lincoln Capital Airport,Springfield,39.8441,-89.6779,0

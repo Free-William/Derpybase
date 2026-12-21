@@ -1,0 +1,9 @@
+id,label,kind,target,options,default,about
+dim,Part-to-whole dimension,socket,x,segment|region|category|ship_mode,segment,Dimension split across waffle panels (default: Segment per #WOW2022 W52)
+measure,Measure socket,socket,y,sales|quantity|profit|profit_ratio,sales,Measure encoded as % of total; ratios and negatives refused with reason
+shape,Cell shape,segmented,waffle.shape,square|circle,square,Challenge explicitly allows square or circle waffle marks
+mode,Layout mode,segmented,waffle.mode,multiples|mosaic,multiples,Per-segment 10x10 grids (WOW default) or unified 100-cell Hamilton mosaic
+rounding,Rounding honesty,segmented,waffle.rounding,exact|hamilton|independent,exact,Exact fractional edge (50.56%) vs Hamilton 100-sum vs Tableau independent (sums to 101%)
+year,Order year filter,select,filter.year,All|2018|2019|2020|2021,All,Filter Superstore orders by year without rebuilding any scaffold
+region,Region filter,select,filter.region,All|West|East|Central|South,All,Filter Superstore orders by US region
+tooltips,Hover tooltips,toggle,tooltips,off|on,off,Defaults OFF to honour #WOW2022 W52 'No tooltips'; inspector stays on right

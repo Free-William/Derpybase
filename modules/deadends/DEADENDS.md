@@ -4,7 +4,7 @@
 
 Every way a branch stopped, as rows (rows/deadends.csv), and what agreement across model families says about it. One model once is a witness, not a verdict. Families agreeing on their own is the strong signal.
 
-61 dead-end rows on 29 branches: closed-by-person 1, confirmed-gap 3, dead 6, not-the-branch 4, one-witness 2, parked 1, revived 11, stubborn 1.
+62 dead-end rows on 30 branches: closed-by-person 1, confirmed-gap 3, dead 6, not-the-branch 4, one-witness 3, parked 1, revived 11, stubborn 1.
 
 ## How a branch is called
 
@@ -46,6 +46,7 @@ First row that fits wins (rows/signals.csv).
 | `fork:phone-approvals/tailnet` | closed-by-person | human | 1 | refused | Reopen only if they ask, or the reason they gave has changed. |
 | `fork:rights-columns/always-strict` | dead | anthropic, openai | 2 | wrong-answer | Really dead: fence it (a keep-closed row in modules/pruned) unless the constraint changes. |
 | `task:team-round` | parked | anthropic | 1 | safety-stop | A parked note (P56): move on, never reroute or reword it. Our human decides later if it comes back. |
+| `task:workouts-w05-source` | one-witness | openai | 1 | gap | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
 | `terrain:g.2` | revived |  | 0 | harness, revived | Keep the rows as data. If the cause was ours (setting), say what fixed it. |
 | `terrain:g.2.2` | revived |  | 0 | harness, revived | Keep the rows as data. If the cause was ours (setting), say what fixed it. |
 | `terrain:s.1` | revived |  | 0 | harness, revived | Keep the rows as data. If the cause was ours (setting), say what fixed it. |

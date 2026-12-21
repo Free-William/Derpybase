@@ -1,0 +1,2 @@
+fork_id,question,option_a,option_b,option_c,chosen,why
+W12-F1,"How to label ultra-narrow columns (SVP 2%, C-Suite 1%) & show attrition",Squashed overlapping text inside 1% bar (Tableau default),Staggered leader callouts + optional Pipeline Attrition Slope Lens,Equal-width 100% stacked bar (loses workforce-size context),Leader callouts + optional Attrition Lens,Preserves exact area proportionality while making 1% C-Suite and 2% SVP effortlessly readable

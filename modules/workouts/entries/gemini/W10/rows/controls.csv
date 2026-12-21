@@ -1,0 +1,8 @@
+id,label,kind,target,options,default,about
+playing,Signage playback,toggle,cycle.playing,on|off,on,Auto-cycles highlight focus in descending measure order (auto-pauses on prefers-reduced-motion)
+dwell,Dwell interval (sec),range,cycle.dwell,1.5|8|0.5,3.0,Seconds each ranked category holds the signage spotlight
+order,Cycle order,segmented,cycle.order,desc|asc|natural,desc,Bonus challenge requires descending sales order (Technology -> Furniture -> Office Supplies)
+measure,Measure socket,socket,y,sales|profit|quantity,sales,"Recomputes BANs, sub-category bars, cycle order and rank palette live"
+year,Order year,select,filter.year,2022|2020|2021|2023|All,2022,"Challenge specifies Jan 1 - Dec 31, 2022; other years available to test live rank shifts"
+region,Region filter,select,filter.region,All|West|East|Central|South,All,Slice signage by US region; watch rank order and colours adapt without table calcs
+rank_palette,Rank colour mode,toggle,colorBy,rank|category,rank,Native DViz colorBy:'rank' binds colours to live rank order (replaces H-RANKCOLOR)

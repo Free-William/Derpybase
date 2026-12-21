@@ -1,0 +1,7 @@
+id,label,kind,target,options,default,about
+dataset,Dataset,segmented,dataset,workplace|superstore,workplace,Default: #WOW2022 W36 Women in the Workplace; switch to Superstore to verify raw-sum Marimekko
+measure_test,Measure socket,socket,y,primary|profit_ratio,primary,Drop Profit Ratio to verify semantic refusal on non-additive ratios
+sort,Column order,segmented,sort,hierarchy|desc|asc,hierarchy,Natural corporate pipeline order (Entry -> C-Suite) or sorted by column width
+parity,50% parity line,toggle,marimekko.parityLine,on|off,on,Clean dashed 50% reference line per Emma Whyte / Sean Miller spec
+pipeline_lens,Pipeline attrition lens,toggle,marimekko.pipelineLens,on|off,off,Unconventional fork: traces the 46% -> 19% female representation slope across variable-width columns
+gap,Column gutter (px),range,marimekko.gap,0|6|1,2,White space between variable-width columns

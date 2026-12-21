@@ -1,0 +1,2 @@
+fork_id,question,option_a,option_b,option_c,chosen,why
+W11-F1,Route geometry & buffer interaction,Flat straight lines + parameter dropdown only,True great-circle arcs + spherical geodesic polygon + direct-drag rim handle & click-to-pivot,Static pre-computed shapefile,Geodesic arcs + direct rim drag (straight toggle preserved),Eliminates 6 manual Tableau spatial calcs and parameter-action helper sheets while staying strictly faithful to the 4-layer spec

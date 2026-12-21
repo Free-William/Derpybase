@@ -1,0 +1,6 @@
+id,label,kind,visible,z_order,shape,color,opacity,size,about
+basemap,US States Basemap,basemap,true,1,polygon,#f4f1ea,1.0,1,CONUS Census state boundaries (us-atlas ISC)
+buffer,Dynamic Mile Buffer,buffer,true,2,ring,#2563eb,0.14,1,True spherical geodesic buffer ring (replaces Tableau BUFFER calc)
+route,Flight Route Lines,route,true,3,arc,#2563eb,0.52,1.5,Great-circle geodesic arcs (replaces Tableau MAKELINE calc)
+destination,Destination Airports,destination,true,4,square,#1d4ed8,0.95,7.5,Blue square marks strictly within buffer distance (#WOW2022 W13)
+origin,Origin Airport,origin,true,5,circle,#111111,1.0,8.5,Black circle mark at selected origin hub (#WOW2022 W13)

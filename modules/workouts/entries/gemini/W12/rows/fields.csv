@@ -1,0 +1,7 @@
+id,label,kind,layer,unit,grain,additive,ratio,source,about
+job_type,Job Type,dim,Workforce,level,Job level x Gender,false,false,WOW2022 W36 (MakeoverMonday 2016 W24),Corporate hierarchy from Entry (53%) to C-Suit (1%)
+gender,Gender,dim,Demographics,category,Job level x Gender,false,false,WOW2022 W36 (MakeoverMonday 2016 W24),Female / Male split within each job level (sums to 100% vertically)
+gender_share,Gender Share,measure,Composition,%,Job level x Gender,false,false,WOW2022 W36 (MakeoverMonday 2016 W24),Published part-of-whole gender share within job level (partOfWhole=true)
+workforce_share,Workforce Share,measure,Size,%,Job level,false,false,WOW2022 W36 (MakeoverMonday 2016 W24),Published share of total workforce (Total rows sum to 101% due to source rounding)
+sales,Superstore Sales,measure,Revenue,USD,Region x Category,true,false,Sample - Superstore (2022),Optional second dataset demonstrating automatic 2D additive Marimekko
+profit_ratio,Profit Ratio (refusal test),measure,Margin,%,Ratio of sums,false,true,Derived test socket,Non-additive ratio — refused cleanly by DViz Marimekko socket

@@ -1,0 +1,2 @@
+fork_id,question,option_a,option_b,option_c,chosen,why
+W09-F1,How to handle 50.56% / 30.74% / 18.70% summing to 101% when rounded independently,Independent integer rounding (Tableau 51+31+19=101%),Fractional sub-cell partial fill (exact 50.56%),Hamilton largest-remainder unified 100-cell mosaic (51+31+18=100),exact (with hamilton & independent switchable),Fractional edge is both visually honest and preserves exact 10x10 per-segment comparability; all 3 kept live as data options

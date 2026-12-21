@@ -105,6 +105,12 @@ const M = [
   ['NATIVE: result states claimed native', "states: N('drawn', 'drawn'", "states: N('native', 'native'"],
   ['the map prints its total over hidden areas again (complementary rule)', "if (rdims.length) F = DV.suppress(F, {complementary: false});", "if (rdims.length) F = DV.suppress(F, {complementary: S.mark === 'map'});"],
   ['CSV says every period is complete', "return (F.periodOf && F.periodOf(c, own)) || own; };", "return 'yes'; };"],
+  // workouts fixes (section 17)
+  ['waffle accepts ratios', "if (!additive(F, R.y[0])) return why.ratioStack(F, R.y[0]);\n    if (fld(F, R.y[0]).cumulative) return `${nameOf(F, R.y[0])} is already a running total; waffle", "if (false) return why.ratioStack(F, R.y[0]);\n    if (fld(F, R.y[0]).cumulative) return `${nameOf(F, R.y[0])} is already a running total; waffle"],
+  ['waffle accepts negatives', "if (negIn(F, R.y)) return 'has negative values, and a part-to-whole waffle cannot draw negative proportions. Use bars instead';", ""],
+  ['geo_layers skips buffer filter', "if (dist <= radius + 1e-9) inBuf.push(rec); else outBuf.push(rec);", "inBuf.push(rec);"],
+  ['geo_layers allows negative radius', "if (g.radius != null && (!isFinite(+g.radius) || +g.radius < 0)) return", "if (false) return"],
+  ['marimekko allows negative values', "if (negIn(F, wm === m ? [m] : [m, wm])) return 'has negative values, and variable-width areas cannot be negative. Use bars instead';", ""],
 ];
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'viz-mut-'));
 const {verdict, why, tally} = require('../mut_verdict.js');

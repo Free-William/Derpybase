@@ -1,0 +1,11 @@
+id,workout,hack,studio_fix,fix_kind,where,evidence,family
+CB01,W05,H-DUALAXIS,Draw tip and head on one sales scale,kit,view.js comet,W05 17 single-scale rows,codex
+CB02,W05,H-TABLECALCONLY,Look back one ordered period within each partition,kit,series.js pair,test.cjs missing pair and two end years,codex
+CB03,W05,H-SIZEPATH,Bind head and tail radii directly,rows,W05/layer.json rules,test.cjs reversed taper,codex
+CB04,W06,H-PARAMSWAP,Bind calendar thresholds to elapsed days with explicit override,rows,W06/layer.json thresholds,test.cjs 27/28 and 89/90 days,codex
+CB05,W06,H-DURFMT,Format summed integer minutes once in every view,kit,series.js duration,test.cjs 185 minutes,codex
+CB06,W07,H-SETACTION,Bind an ordered path of dimensions to parent and child bars,rows,W07/layer.json path,test.cjs Office Supplies to Art,codex
+CB07,W07,H-RESETTRICK,Replace the selected path at its level and discard descendants atomically,kit,series.js path,test.cjs direct Technology equals reset then Technology,codex
+CB08,W08,H-GRIDINDEX,Flow panels into the requested number of CSS tracks,kit,view.js trellis,test.cjs columns 1 through 17,codex
+CB09,W08,H-CUSTOMDATE,Use one real order-month domain for all partitions,rows,W08/layer.json domain,test.cjs 17 linked February readouts,codex
+CB10,W08,H-ATTR,Keep the group key alongside the aggregated series,rows,W08/layer.json partition,test.cjs stable panel identity and totals,codex

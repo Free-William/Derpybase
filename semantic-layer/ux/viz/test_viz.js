@@ -300,11 +300,11 @@ for (const mark of ['bar', 'line', 'area']) {
   // claim about the tools, so it has to be made in this table on purpose.
   const PIN = {
     view: 'table:nn line:nn area:nn bar:nn combo:nn point:nn heat:nn kpi:nn box:ne hist:nn treemap:nn span:ne waterfall:en pie:en tree:dd sankey:ee graph:dd ' +
-      'crosstab:nn map:ee belief:ee',
+      'crosstab:nn map:ee waffle:de marimekko:de geo_layers:ne belief:ee',
     calc: 'pct_total:nn running:nn pop:nn pop_pct:nn sply:nn ytd:nn rolling3:nn rolling12:nn rank:nn',
     feature: 'ref_avg:nn ref_median:nn ref_target:nn ref_iqr:nd ghost:dd nest:nn facet:nn top_n:ee labels:nn replay:dd suppress:dd slicer:nn ' +
       'slicer_range:nn cross_filter:nn cross_highlight:nn slicer_reach:dd flow_map:nn flow_bubbles:nn flow_network:dd flow_sankey:ee flow_alluvial:ee ' +
-      'flow_dots:dd flow_journeys:dd flow_nodes:dd flow_hy_payer:dd flow_hy_strip:ne states:dd',
+      'flow_dots:dd flow_journeys:dd flow_nodes:dd flow_hy_payer:dd flow_hy_strip:ne spotlight:dd rank_color:dd spatial_ops:nd direct_bind:dd states:dd',
   };
   const L = {native: 'n', extension: 'e', drawn: 'd'};
   for (const k of ['view', 'calc', 'feature']) {
@@ -523,6 +523,78 @@ check('compact numbers read like a BI axis', DV.compact(1500, '$') === '$1.5K' &
   const spans = DV.render(F, S, {}).marks;
   check('a many-row end locks the whole span and leaves its neighbour editable', !spans[0].edit && spans[1].edit);
   check('editable and mount do nothing, quietly, where there is no page', DV.editable(null, r) === null && DV.mount(null, F, S) === null);
+}
+
+// 17. workouts engine fixes: waffle (H-SCAFFOLD), spotlight & rank color (H-PAGES, H-RANKCOLOR),
+//     layered geo map & spatial primitives (H-MARKLAYERS, H-SPATIALCALC), and Marimekko (H-RUNNINGSUM, H-TABLECALCONLY)
+{
+  // W09 waffle: zero scaffold rows needed, honest rounding diagnostics, semantic refusals
+  const WF = DV.fromRows([
+    {seg: 'Consumer', sales: 1161401.34, ratio: 0.12},
+    {seg: 'Corporate', sales: 706146.37, ratio: 0.13},
+    {seg: 'Home Office', sales: 429653.15, ratio: 0.14},
+  ], {dims: ['seg'], meas: ['sales', 'ratio'], fields: {seg: {name: 'Segment'}, sales: {name: 'Sales', additive: true, fmt: usd}, ratio: {name: 'Profit Ratio', ratio: true, additive: false}}});
+  const wr = DV.render(WF, {mark: 'waffle', x: 'seg', y: ['sales'], waffle: {grid: 10, mode: 'multiples', rounding: 'exact'}, noTooltips: true});
+  check('waffle: draws all 3 segments directly without a 100-row scaffold table', !wr.refused && wr.marks.length === 3 && /dv-waffle-panel/.test(wr.html));
+  check('waffle: exposes independent rounding sum (101%) vs Hamilton 100% diagnostics', wr.waffleDiag && wr.waffleDiag.sumIndependent === 101 && wr.waffleDiag.sumHamilton === 100);
+  check('waffle: fractional sub-cell clipPath rendered for exact 50.56% proportion', /<clipPath id="wf/.test(wr.html));
+  check('waffle: propagates noTooltips flag cleanly', wr.noTooltips === true);
+  check('waffle: refuses a ratio measure with semantic reason', /ratio of sums/.test(DV.render(WF, {mark: 'waffle', x: 'seg', y: ['ratio']}).refused || ''));
+  const WNeg = DV.fromRows([{seg: 'A', sales: 50}, {seg: 'B', sales: -10}], {dims: ['seg'], meas: ['sales']});
+  check('waffle: refuses negative values', /negative/.test(DV.render(WNeg, {mark: 'waffle', x: 'seg', y: ['sales']}).refused || ''));
+  check('waffle: mosaic mode allocates exactly 100 Hamilton cells', (() => { const m = DV.render(WF, {mark: 'waffle', x: 'seg', y: ['sales'], waffle: {grid: 10, mode: 'mosaic', rounding: 'hamilton'}}); return !m.refused && m.waffleDiag.sumHamilton === 100; })());
+
+  // W10 spotlight & colorBy: rank
+  const SF = DV.fromRows([
+    {cat: 'Furniture', sub: 'Chairs', sales: 85079},
+    {cat: 'Technology', sub: 'Phones', sales: 79178},
+    {cat: 'Furniture', sub: 'Tables', sales: 60835},
+    {cat: 'Office Supplies', sub: 'Storage', sales: 58846},
+    {cat: 'Technology', sub: 'Machines', sales: 55907},
+    {cat: 'Technology', sub: 'Copiers', sales: 49599},
+  ], {dims: ['cat', 'sub'], meas: ['sales'], fields: {cat: {name: 'Category'}, sub: {name: 'Sub-Category'}, sales: {name: 'Sales', fmt: usd}}});
+  const cyc = DV.spotlightCycle(SF, {dim: 'cat', measure: 'sales', order: 'desc'});
+  check('spotlightCycle: orders categories descending by total sales (Technology #1, Furniture #2, Office Supplies #3)', cyc.length === 3 && cyc[0].value === 'Technology' && cyc[1].value === 'Furniture' && cyc[2].value === 'Office Supplies');
+  const sp = DV.render(SF, {mark: 'bar', orientation: 'horizontal', x: 'sub', color: 'cat', y: ['sales'], sort: 'desc', colorBy: 'rank', rankPalette: ['#111111', '#222222', '#333333'], spotlight: {dim: 'cat', active: 'Technology', dimOpacity: 0.2}});
+  check('spotlight: keeps all 6 bars intact while marking active vs dimmed classes', !sp.refused && sp.marks.length === 6 && /dv-spot-on/.test(sp.html) && /dv-spot-dim/.test(sp.html) && /fill-opacity="0\.2"/.test(sp.html));
+  check('rank color: assigns rank-1 palette colour to top-ranked category without a RANK() calc', /fill="#111111"/.test(sp.html) && /fill="#222222"/.test(sp.html) && /fill="#333333"/.test(sp.html));
+
+  // W11 spatial primitives & geo_layers
+  const bosLga = DV.spatial.haversine(42.3643, -71.0052, 40.7772, -73.8726, 'mi');
+  check('spatial.haversine: BOS to LGA is ~184.5 miles', Math.abs(bosLga - 184.5) < 1.5);
+  const ring = DV.spatial.bufferRing(33.6407, -84.4277, 500, 'mi', 36);
+  check('spatial.bufferRing: generates closed geodesic ring at ~500 miles', ring.length === 37 && Math.abs(DV.spatial.haversine(33.6407, -84.4277, ring[0][1], ring[0][0], 'mi') - 500) < 0.5);
+  const arc = DV.spatial.greatCircle(42.3643, -71.0052, 33.9425, -118.408, 16);
+  check('spatial.greatCircle: curves northward over mid-continent vs linear midpoint', arc.length === 17 && arc[8][1] > (42.3643 + 33.9425) / 2 + 1.5);
+  const GF = DV.fromRows([
+    {dest: 'LGA', dest_city: 'New York', dest_lat: 40.7772, dest_lon: -73.8726, airlines: 3},
+    {dest: 'LAX', dest_city: 'Los Angeles', dest_lat: 33.9425, dest_lon: -118.408, airlines: 4},
+  ], {dims: ['dest', 'dest_city'], meas: ['dest_lat', 'dest_lon', 'airlines']});
+  const gr = DV.render(GF, {mark: 'geo_layers', geo: {origin: {code: 'BOS', label: 'Boston', lat: 42.3643, lon: -71.0052}, radius: 300, unit: 'mi'}});
+  check('geo_layers: filters destinations strictly within buffer radius (1 in, 1 out)', !gr.refused && gr.geoCounts.inBuffer === 1 && gr.geoCounts.outBuffer === 1);
+  check('geo_layers: draws all four map layers (buffer, route, destination, origin)', /dv-gl-buffer/.test(gr.html) && /dv-gl-routes/.test(gr.html) && /dv-gl-dests/.test(gr.html) && /dv-gl-origin/.test(gr.html));
+  check('geo_layers: refuses negative buffer radius', /non-negative/.test(DV.render(GF, {mark: 'geo_layers', geo: {origin: {code: 'BOS', lat: 42.36, lon: -71.0}, radius: -50}}).refused || ''));
+  check('geo_layers: refuses unknown layer kind', /unknown map layer kind/.test(DV.render(GF, {mark: 'geo_layers', geo: {origin: {code: 'BOS', lat: 42.36, lon: -71.0}, radius: 500}, layers: [{id: 'x', kind: 'heatmap3d'}]}).refused || ''));
+
+  // W12 Marimekko: variable-width stacked bars without RUNNING_SUM / WINDOW_SUM
+  const MF = DV.fromRows([
+    {job: 'Entry', gender: 'Female', pct: 0.46, col_w: 0.53},
+    {job: 'Entry', gender: 'Male', pct: 0.54, col_w: 0.53},
+    {job: 'Manager', gender: 'Female', pct: 0.37, col_w: 0.28},
+    {job: 'Manager', gender: 'Male', pct: 0.63, col_w: 0.28},
+    {job: 'C-Suit', gender: 'Female', pct: 0.19, col_w: 0.01},
+    {job: 'C-Suit', gender: 'Male', pct: 0.81, col_w: 0.01},
+  ], {dims: ['job', 'gender'], meas: ['pct', 'col_w'], fields: {
+    job: {name: 'Job Type', order: ['Entry', 'Manager', 'C-Suit']},
+    gender: {name: 'Gender', order: ['Female', 'Male']},
+    pct: {name: 'Gender Share', partOfWhole: true, additive: false},
+    col_w: {name: 'Workforce Share', partOfWhole: true, additive: false},
+  }});
+  const mr = DV.render(MF, {mark: 'marimekko', x: 'job', color: 'gender', y: ['pct'], widthMeasure: 'col_w', marimekko: {parityLine: 0.5, pipelineLens: true}});
+  check('marimekko: renders all 6 variable-width stacked cells with 50% parity line', !mr.refused && mr.marks.length === 6 && /50% parity/.test(mr.html));
+  check('marimekko: computes normalized column widths summing to 1.0', mr.mekkoCols && Math.abs(mr.mekkoCols.reduce((a, c) => a + c.widthNorm, 0) - 1) < 1e-9);
+  check('marimekko: refuses a plain non-partOfWhole ratio measure', /ratio of sums/.test(DV.render(frame(), {mark: 'marimekko', x: 'month', color: 'payer', y: ['pmpm']}).refused || ''));
+  check('marimekko: refuses negative values', /negative/.test(DV.render(frame(), {mark: 'marimekko', x: 'month', color: 'payer', y: ['paid']}).refused || ''));
 }
 
 console.log(`${n} checks, ${failed.length} failed`);

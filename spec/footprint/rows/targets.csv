@@ -1,0 +1,8 @@
+file,block,form
+DERPYBASE-IN-BRIEF.md,footprint,brief
+spec/DERPYbase-spec-draft-0.1-merge-5.md,footprint,spec
+docs/05-glossary.md,footprint,glossary
+AGENTS.md,footprint,agents
+llms.txt,footprint,llms
+pages/core.md,footprint,brief
+spec/footprint/README.md,footprint,table

@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-21T18:41Z from commit `96ba5def` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-21T19:18Z from commit `7ee72d7` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -26,10 +26,10 @@
 ## Sources (path and SHA-256)
 
 ```
-32ee453c2a1646b42003a1d3a597c7e2f94b97619720791e1f892a2ef45e0947  AGENTS.md
+95b7115bb06c323fd64915d5cd3030737d89794c61bf8eafcc347b6a8021b712  AGENTS.md
 08b6d8ccb5b17749dc67f7bfa280d16ba9658c913f9712a8883d718cdce0dbb0  README.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
-da4f1770b42751a2cb5ee7145c42a58cba7f51062a21cbba2481c50d17148cf3  DERPYBASE-IN-BRIEF.md
+e3f493754b084eea91491bdd770c708e30f6a1923305cbb63c5c57c2116661d4  DERPYBASE-IN-BRIEF.md
 5cf1bfc57fc6c989b8c615f4ce0c2cd1c7e5d55eb9868bf0109b2b6ea10d94c3  STATUS.md
 6b38faae420b0299a3f27827df87cbd135a544459021d1bd856f9f06ea4cee30  docs/07-use-the-ai-workflow-anywhere.md
 651eb602705f47f2a197730c72a2dd740e4e687a1bd040545cd460445ae7e327  docs/06-design-ideas.md
@@ -57,7 +57,7 @@ a8ce0b967199e540388cd3e8106042aad05e8ee9200e3d81d2bf7fd9ea430e51  starters/blind
 addb9cfdcdeaaa5da450ba3d3ff40eb52387379a0793d7566cfc87c7281b8984  starters/report-workshop.md
 1231ff3e52e072db6cbed9293bf591c06c84ea70dfec1422677be576e6f8bca7  starters/invent-your-own.md
 ce6f88d6968f8d0cd1b0085ddcdd035b290b29bc5d4efee799587ad15f244b4c  starters/healthcare-flagship.md
-7fd729deb3d3323f58cba10e2664aa11e15c63a642d87329edbb612b44fdf0ac  docs/05-glossary.md
+cf450973e5131b350b134d32d90ec0e37f45800b2cee4802559edbe78a129c93  docs/05-glossary.md
 155c0be8c5250aaad846f20a1815ae97fd85311d7c49bc7e1ad92cf7cbbddbb0  LICENSE.md
 ```
 
@@ -86,6 +86,11 @@ You are probably helping a person explore DERPYBase, try a starter, invent a new
 ## What DERPYBase is
 
 A Universal Data Curation System for people and AIs: a way of keeping information where every fact carries its origin and approval, links and rules are readable rows, corrections sit beside originals, and unresolved things are held, not guessed. Read [`DERPYBASE-IN-BRIEF.md`](DERPYBASE-IN-BRIEF.md) first; it's one page. The full design is in `spec/`. Its Part 0.1, "Ways in", says which sections a given goal needs. For the reasoning behind each design choice, see [`docs/06-design-ideas.md`](docs/06-design-ideas.md).
+
+<!-- footprint:start -->
+<!-- Drawn from spec/footprint/rows by spec/footprint/build.py. Change the rows and rerun; don't edit this block. -->
+**A DERPYBase means the whole footprint, not only the store.** A DERPYBase is one curated store together with everything it takes in, every step that moves data into it, every semantic layer built over it and everything it sends out, each recorded in rows. Every part, and how far each is built, is in [the footprint](spec/footprint/README.md).
+<!-- footprint:end -->
 
 **What's built on the pattern today** (each with its evidence in [STATUS.md](STATUS.md)):
 
@@ -487,6 +492,30 @@ The healthcare flagship's own diagrams are in [the tour](01-the-tour.md).
 Its core is a shape, a few rules and some habits, described the way the star schema is, that anyone can apply with the tools they already have. It can be as small as one CSV and a script. The full design is [`spec/DERPYbase-spec-draft-0.1-merge-5.md`](spec/DERPYbase-spec-draft-0.1-merge-5.md) (draft, proposed). This page is the short version, for people and for AI assistants.
 
 **Our wording for how it uses AI:** fast proposals, explicit checks, visible uncertainty.
+
+## What a DERPYBase holds
+
+<!-- footprint:start -->
+<!-- Drawn from spec/footprint/rows by spec/footprint/build.py. Change the rows and rerun; don't edit this block. -->
+**What a DERPYBase is.** A DERPYBase is one curated store together with everything it takes in, every step that moves data into it, every semantic layer built over it and everything it sends out, each recorded in rows.
+
+A DERPYBase isn't only the tall table at its waist. It is the whole footprint of one curation: the sources, deliveries and meaning that come in (inputs); intake, the view chain, the gate and the transforms beside it (ETL); the one tall store; every semantic layer generated over the store, from stars and wide tables to Tableau and Power BI models; and every output sent out, from dashboards and plugin files to exports, pages and packets for AI. The trail of receipts, holds and decisions ties them together.
+
+<p align="center"><img src="spec/footprint/footprint.svg" width="760" alt="The parts of a DERPYBase in six columns, inputs, ETL, store, semantic layers, outputs and trail, each part coloured by whether the DERPYBase owns it as rows, generates it or describes it, with a dashed edge on parts not fully built."></p>
+
+- **Inputs:** Source files and deliveries; Meaning: dictionary, rules and checks; Documents, requirements and source SQL; Layers people already have; Sources read where they sit; Decisions and approvals.
+- **ETL:** Intake; The view chain (staging); The gate; Transforms beside a pipeline.
+- **Store:** The tall store; Relationships; Current and authoritative views.
+- **Semantic layers:** The semantic model; Surfaces: every shape over one tall table; Models for other tools; An overlay on a layer you don't own.
+- **Outputs:** Dashboards and Studio views; Plugin files; Data exports; Pages and wikis; Packets and briefs for AI.
+- **Trail:** Receipts; A register of every generated part.
+
+Each part belongs to the DERPYBase in one of three ways: as rows it owns, as a generated part whose recipe, version and receipt it owns, or as a description of something that lives in someone else's system. That is what lets any number be walked back to the source cell it came from, and any part be rebuilt, retired or handed on without losing its history; the parts table says how far each part is built.
+
+It can still be small. One CSV and a script make a DERPYBase whose footprint is one input, one gate and one output, and it grows a part at a time through the same rows.
+
+Every part, how it belongs and how far it is built: [the footprint](spec/footprint/README.md) (24 parts: 19 built with a test, 3 partly built, 2 proposed).
+<!-- footprint:end -->
 
 ## The shape
 
@@ -3491,6 +3520,11 @@ More prompts are in [the NotebookLM guide](../docs/notebooklm/prompts.md). They 
 # Glossary
 
 ## DERPYBase's own words
+
+<!-- footprint:start -->
+<!-- Drawn from spec/footprint/rows by spec/footprint/build.py. Change the rows and rerun; don't edit this block. -->
+**DERPYBase (a DERPYBase).** A DERPYBase is one curated store together with everything it takes in, every step that moves data into it, every semantic layer built over it and everything it sends out, each recorded in rows. Each part belongs to the DERPYBase in one of three ways: as rows it owns, as a generated part whose recipe, version and receipt it owns, or as a description of something that lives in someone else's system. That is what lets any number be walked back to the source cell it came from, and any part be rebuilt, retired or handed on without losing its history; the parts table says how far each part is built. See [the footprint](../spec/footprint/README.md) for every part.
+<!-- footprint:end -->
 
 **Intake.** Where everything lands first, unvalidated. Shape isn't trust: a row in intake is a claim someone made, nothing more.
 

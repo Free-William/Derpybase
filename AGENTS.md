@@ -16,6 +16,11 @@ You are probably helping a person explore DERPYBase, try a starter, invent a new
 
 A Universal Data Curation System for people and AIs: a way of keeping information where every fact carries its origin and approval, links and rules are readable rows, corrections sit beside originals, and unresolved things are held, not guessed. Read [`DERPYBASE-IN-BRIEF.md`](DERPYBASE-IN-BRIEF.md) first; it's one page. The full design is in `spec/`. Its Part 0.1, "Ways in", says which sections a given goal needs. For the reasoning behind each design choice, see [`docs/06-design-ideas.md`](docs/06-design-ideas.md).
 
+<!-- footprint:start -->
+<!-- Drawn from spec/footprint/rows by spec/footprint/build.py. Change the rows and rerun; don't edit this block. -->
+**A DERPYBase means the whole footprint, not only the store.** A DERPYBase is one curated store together with everything it takes in, every step that moves data into it, every semantic layer built over it and everything it sends out, each recorded in rows. Every part, and how far each is built, is in [the footprint](spec/footprint/README.md).
+<!-- footprint:end -->
+
 **What's built on the pattern today** (each with its evidence in [STATUS.md](STATUS.md)):
 
 - the [reference kernel](kernel/README.md), which enforces the gate in code;

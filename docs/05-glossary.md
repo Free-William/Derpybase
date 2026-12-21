@@ -2,6 +2,11 @@
 
 ## DERPYBase's own words
 
+<!-- footprint:start -->
+<!-- Drawn from spec/footprint/rows by spec/footprint/build.py. Change the rows and rerun; don't edit this block. -->
+**DERPYBase (a DERPYBase).** A DERPYBase is one curated store together with everything it takes in, every step that moves data into it, every semantic layer built over it and everything it sends out, each recorded in rows. Each part belongs to the DERPYBase in one of three ways: as rows it owns, as a generated part whose recipe, version and receipt it owns, or as a description of something that lives in someone else's system. That is what lets any number be walked back to the source cell it came from, and any part be rebuilt, retired or handed on without losing its history; the parts table says how far each part is built. See [the footprint](../spec/footprint/README.md) for every part.
+<!-- footprint:end -->
+
 **Intake.** Where everything lands first, unvalidated. Shape isn't trust: a row in intake is a claim someone made, nothing more.
 
 **Gate.** The only way from intake into the store (C1). A value passes only if the dictionary defines its attribute well enough (C3).

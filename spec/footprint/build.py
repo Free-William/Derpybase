@@ -1,0 +1,239 @@
+"""Draw what a DERPYBase is, and everything it holds, from rows.
+
+Will (2026-12-21): define a DERPYBase so the definition includes all the inputs, outputs, ETL
+and semantic layers that get created. The definition and its parts are rows in spec/footprint/rows:
+
+- definition.csv: the sentences (short, long, belongs, small);
+- stages.csv: inputs, ETL, store, semantic layers, outputs, trail;
+- kinds.csv: the three ways a part belongs (owned rows, generated, described);
+- parts.csv: every part, its stage, how it belongs, how far it is built, where it lives and its test;
+- targets.csv: which file shows which form of it.
+
+Writes the text between <!-- footprint:start --> and <!-- footprint:end --> in every target file,
+and spec/footprint/footprint.svg (the parts by stage, coloured by how they belong).
+
+  python spec/footprint/build.py           # rewrite the blocks and the picture
+  python spec/footprint/build.py --check   # exit 1 if a block is stale or a row is wrong
+
+Standard library only. Change the rows, not the pages.
+"""
+import csv
+import os
+import posixpath
+import re
+import sys
+from html import escape
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+HERE = 'spec/footprint'
+SVG = HERE + '/footprint.svg'
+TODAY = ('built', 'partial', 'proposed')
+NOTE = "<!-- Drawn from spec/footprint/rows by spec/footprint/build.py. Change the rows and rerun; don't edit this block. -->"
+
+
+def read(name, root=ROOT):
+    with open(os.path.join(root, HERE, 'rows', name), newline='', encoding='utf-8') as f:
+        return list(csv.DictReader(f))
+
+
+def load(root=ROOT):
+    d = {r['key']: r['text'] for r in read('definition.csv', root)}
+    stages = sorted(read('stages.csv', root), key=lambda r: int(r['order']))
+    kinds = read('kinds.csv', root)
+    parts = sorted(read('parts.csv', root), key=lambda r: int(r['order']))
+    targets = read('targets.csv', root)
+    return d, stages, kinds, parts, targets
+
+
+def rel(src, dst):
+    return posixpath.relpath(dst, posixpath.dirname(src) or '.')
+
+
+def problems(d, stages, kinds, parts, targets, root=ROOT):
+    out = []
+    for k in ('term', 'short', 'long', 'belongs', 'small'):
+        if not d.get(k, '').strip():
+            out.append(f'definition.csv has no {k}')
+    sids = {s['id'] for s in stages}
+    kids = {k['id'] for k in kinds}
+    seen = set()
+    for p in parts:
+        pid = p['id']
+        if pid in seen:
+            out.append(f'parts.csv repeats {pid}')
+        seen.add(pid)
+        if p['stage'] not in sids:
+            out.append(f'{pid}: unknown stage {p["stage"]}')
+        if p['kept_as'] not in kids:
+            out.append(f'{pid}: unknown kept_as {p["kept_as"]}')
+        if p['today'] not in TODAY:
+            out.append(f'{pid}: today must be one of {"|".join(TODAY)}')
+        if not os.path.exists(os.path.join(root, p['where'])):
+            out.append(f'{pid}: where {p["where"]} does not exist')
+        if p['today'] == 'built' and not p['check']:
+            out.append(f'{pid}: built needs a check (the test that shows it)')
+        if p['check'] and not os.path.exists(os.path.join(root, p['check'])):
+            out.append(f'{pid}: check {p["check"]} does not exist')
+    for s in sids:
+        if not any(p['stage'] == s for p in parts):
+            out.append(f'stage {s} has no parts')
+    for k in kids:
+        if not any(p['kept_as'] == k for p in parts):
+            out.append(f'kind {k} has no parts')
+    for t in targets:
+        if not os.path.isfile(os.path.join(root, t['file'])):
+            out.append(f'targets.csv names a missing file {t["file"]}')
+    return out
+
+
+def by_stage(stages, parts):
+    return [(s, [p for p in parts if p['stage'] == s['id']]) for s in stages]
+
+
+def kinds_line(kinds):
+    return '; '.join(f"**{k['label']}**: {k['keeps'][0].lower() + k['keeps'][1:]}" for k in kinds)
+
+
+def stage_lines(stages, parts):
+    lines = []
+    for s, ps in by_stage(stages, parts):
+        names = '; '.join(p['part'] for p in ps)
+        lines.append(f"- **{s['label']}:** {names}.")
+    return '\n'.join(lines)
+
+
+def counts(parts):
+    c = {t: sum(p['today'] == t for p in parts) for t in TODAY}
+    return f"{len(parts)} parts: {c['built']} built with a test, {c['partial']} partly built, {c['proposed']} proposed"
+
+
+def picture(src):
+    return (f'<p align="center"><img src="{rel(src, SVG)}" width="760" alt="The parts of a DERPYBase in six columns, inputs, '
+            'ETL, store, semantic layers, outputs and trail, each part coloured by whether the DERPYBase owns it as rows, '
+            'generates it or describes it, with a dashed edge on parts not fully built."></p>')
+
+
+def table(src, d, stages, kinds, parts):
+    out = [f"**What a DERPYBase is.** {d['short']}", '', d['long'], '', d['belongs'], '', d['small'], '',
+           picture(src), '', f'How each part belongs: {kinds_line(kinds)}.', '',
+           '| Stage | Part | What it is | Belongs as | Today | Where | Spec |', '|---|---|---|---|---|---|---|']
+    labels = {k['id']: k['label'] for k in kinds}
+    for s, ps in by_stage(stages, parts):
+        for p in ps:
+            where = f"[{posixpath.basename(p['where'])}]({rel(src, p['where'])})"
+            if p['check']:
+                where += f" · [test]({rel(src, p['check'])})"
+            out.append(f"| {s['label']} | {p['part']} | {p['what']} | {labels.get(p['kept_as'], p['kept_as'])} | {p['today']} | {where} | {p['spec']} |")
+    out += ['', counts(parts) + '. Every row is checked in CI: its file and test exist, and a part called built names its test.']
+    return '\n'.join(out)
+
+
+def render_form(form, src, d, stages, kinds, parts):
+    more = rel(src, HERE + '/README.md')
+    if form == 'table':
+        return table(src, d, stages, kinds, parts)
+    if form in ('brief', 'spec'):
+        return '\n'.join([f"**What a DERPYBase is.** {d['short']}", '', d['long'], '', picture(src), '', stage_lines(stages, parts), '',
+                          d['belongs'], '', d['small'], '',
+                          f"Every part, how it belongs and how far it is built: [the footprint]({more}) ({counts(parts)})."])
+    if form == 'glossary':
+        return f"**DERPYBase (a DERPYBase).** {d['short']} {d['belongs']} See [the footprint]({more}) for every part."
+    if form == 'agents':
+        return f"**A DERPYBase means the whole footprint, not only the store.** {d['short']} Every part, and how far each is built, is in [the footprint]({more})."
+    if form == 'llms':
+        return f"- [What a DERPYBase holds]({more}): {d['short']} {counts(parts)}."
+    raise ValueError(f'unknown form {form}')
+
+
+def replace_block(text, body):
+    pat = re.compile(r'(<!-- footprint:start -->\n)(.*?)(<!-- footprint:end -->)', re.S)
+    if not pat.search(text):
+        raise ValueError('no footprint block')
+    return pat.sub(lambda m: m.group(1) + NOTE + '\n' + body + '\n' + m.group(3), text, count=1)
+
+
+COLOURS = {'owned': ('#2f6fb3', '#e8f0fa'), 'generated': ('#2e8b57', '#e7f5ec'), 'described': ('#9a5b00', '#fbf0de')}
+
+
+def svg(stages, kinds, parts):
+    cols = by_stage(stages, parts)
+    cw, gap, top, rh = 196, 14, 74, 46
+    w = len(cols) * cw + (len(cols) + 1) * gap
+    rows = max(len(ps) for _, ps in cols)
+    h = top + rows * rh + 70
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-labelledby="t d">',
+         '<title id="t">What a DERPYBase holds</title>',
+         '<desc id="d">Every part of a DERPYBase by stage, coloured by how it belongs. Drawn from spec/footprint/rows.</desc>',
+         '<style>text{font-family:system-ui,Segoe UI,Arial,sans-serif;fill:#1d2733}.h{font-weight:700;font-size:14px}.s{font-size:11px;fill:#4a5665}.p{font-size:12px}</style>',
+         f'<rect width="{w}" height="{h}" fill="#ffffff"/>']
+    for i, (s, ps) in enumerate(cols):
+        x = gap + i * (cw + gap)
+        o.append(f'<rect x="{x}" y="14" width="{cw}" height="{h - 70}" rx="10" fill="#f5f7fa"/>')
+        o.append(f'<text class="h" x="{x + 10}" y="38">{escape(s["label"])}</text>')
+        o.append(f'<text class="s" x="{x + 10}" y="56">{len(ps)} part{"s" if len(ps) != 1 else ""}</text>')
+        if i:
+            o.append(f'<path d="M{x - gap + 2} 32 l{gap - 4} 0" stroke="#8a96a3" stroke-width="2" marker-end="url(#a)"/>')
+        for j, p in enumerate(ps):
+            y = top + j * rh
+            line, fill = COLOURS.get(p['kept_as'], ('#4a5665', '#ffffff'))
+            dash = '' if p['today'] == 'built' else ' stroke-dasharray="5 4"'
+            o.append(f'<rect x="{x + 8}" y="{y}" width="{cw - 16}" height="{rh - 8}" rx="7" fill="{fill}" stroke="{line}" stroke-width="1.6"{dash}/>')
+            words, lines, cur = p['part'].split(), [], ''
+            for wd in words:
+                if len(cur) + len(wd) + 1 > 26 and cur:
+                    lines.append(cur)
+                    cur = wd
+                else:
+                    cur = (cur + ' ' + wd).strip()
+            lines.append(cur)
+            for k, ln in enumerate(lines[:2]):
+                o.append(f'<text class="p" x="{x + 18}" y="{y + (23 if len(lines) == 1 else 16 + k * 14)}">{escape(ln)}</text>')
+    o.insert(4, '<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8a96a3"/></marker></defs>')
+    lx, ly = gap, h - 34
+    for k in kinds:
+        line, fill = COLOURS[k['id']]
+        o.append(f'<rect x="{lx}" y="{ly}" width="16" height="12" rx="3" fill="{fill}" stroke="{line}" stroke-width="1.6"/>')
+        o.append(f'<text class="s" x="{lx + 22}" y="{ly + 10}">{escape(k["label"])}</text>')
+        lx += 130
+    o.append(f'<rect x="{lx}" y="{ly}" width="16" height="12" rx="3" fill="#fff" stroke="#4a5665" stroke-width="1.6" stroke-dasharray="5 4"/>')
+    o.append(f'<text class="s" x="{lx + 22}" y="{ly + 10}">dashed: partly built or proposed</text>')
+    o.append(f'<text class="s" x="{w - gap}" y="{ly + 10}" text-anchor="end">Drawn from spec/footprint/rows by spec/footprint/build.py</text>')
+    o.append('</svg>')
+    return '\n'.join(o) + '\n'
+
+
+def render(root=ROOT):
+    d, stages, kinds, parts, targets = load(root)
+    bad = problems(d, stages, kinds, parts, targets, root)
+    files = {}
+    for t in targets:
+        path = os.path.join(root, t['file'])
+        text = files.get(t['file']) or open(path, encoding='utf-8').read()
+        files[t['file']] = replace_block(text, render_form(t['form'], t['file'], d, stages, kinds, parts))
+    files[SVG] = svg(stages, kinds, parts)
+    return files, bad
+
+
+def main(argv):
+    files, bad = render()
+    for b in bad:
+        print('row problem:', b)
+    stale = []
+    for name, text in files.items():
+        path = os.path.join(ROOT, name)
+        old = open(path, encoding='utf-8').read() if os.path.exists(path) else None
+        if old != text:
+            stale.append(name)
+            if '--check' not in argv:
+                with open(path, 'w', encoding='utf-8', newline='\n') as f:
+                    f.write(text)
+    if '--check' in argv:
+        for s in stale:
+            print('stale:', s, '(run python spec/footprint/build.py)')
+        return 1 if (bad or stale) else 0
+    print(f'wrote {len(stale)} file(s); {len(bad)} row problem(s)')
+    return 1 if bad else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

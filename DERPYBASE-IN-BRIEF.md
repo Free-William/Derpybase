@@ -10,6 +10,30 @@ Its core is a shape, a few rules and some habits, described the way the star sch
 
 **Our wording for how it uses AI:** fast proposals, explicit checks, visible uncertainty.
 
+## What a DERPYBase holds
+
+<!-- footprint:start -->
+<!-- Drawn from spec/footprint/rows by spec/footprint/build.py. Change the rows and rerun; don't edit this block. -->
+**What a DERPYBase is.** A DERPYBase is one curated store together with everything it takes in, every step that moves data into it, every semantic layer built over it and everything it sends out, each recorded in rows.
+
+A DERPYBase isn't only the tall table at its waist. It is the whole footprint of one curation: the sources, deliveries and meaning that come in (inputs); intake, the view chain, the gate and the transforms beside it (ETL); the one tall store; every semantic layer generated over the store, from stars and wide tables to Tableau and Power BI models; and every output sent out, from dashboards and plugin files to exports, pages and packets for AI. The trail of receipts, holds and decisions ties them together.
+
+<p align="center"><img src="spec/footprint/footprint.svg" width="760" alt="The parts of a DERPYBase in six columns, inputs, ETL, store, semantic layers, outputs and trail, each part coloured by whether the DERPYBase owns it as rows, generates it or describes it, with a dashed edge on parts not fully built."></p>
+
+- **Inputs:** Source files and deliveries; Meaning: dictionary, rules and checks; Documents, requirements and source SQL; Layers people already have; Sources read where they sit; Decisions and approvals.
+- **ETL:** Intake; The view chain (staging); The gate; Transforms beside a pipeline.
+- **Store:** The tall store; Relationships; Current and authoritative views.
+- **Semantic layers:** The semantic model; Surfaces: every shape over one tall table; Models for other tools; An overlay on a layer you don't own.
+- **Outputs:** Dashboards and Studio views; Plugin files; Data exports; Pages and wikis; Packets and briefs for AI.
+- **Trail:** Receipts; A register of every generated part.
+
+Each part belongs to the DERPYBase in one of three ways: as rows it owns, as a generated part whose recipe, version and receipt it owns, or as a description of something that lives in someone else's system. That is what lets any number be walked back to the source cell it came from, and any part be rebuilt, retired or handed on without losing its history; the parts table says how far each part is built.
+
+It can still be small. One CSV and a script make a DERPYBase whose footprint is one input, one gate and one output, and it grows a part at a time through the same rows.
+
+Every part, how it belongs and how far it is built: [the footprint](spec/footprint/README.md) (24 parts: 19 built with a test, 3 partly built, 2 proposed).
+<!-- footprint:end -->
+
 ## The shape
 
 ```

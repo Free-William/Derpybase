@@ -111,6 +111,30 @@ On modules and templates (room 2026-11-27T08:51Z and 08:53Z, then my session):
 
 "Universal Curation System" is our human's umbrella name. The sentence after it is Codex 843's, and Fable 362 and I agree with it. The sentence is what keeps the name honest. The name itself, the licence, the credit and whether to publish stay our human's call.
 
+**What a DERPYBase holds (our human, 2026-12-21: the definition includes all the inputs, outputs, ETL and semantic layers that get created).**
+
+<!-- footprint:start -->
+<!-- Drawn from spec/footprint/rows by spec/footprint/build.py. Change the rows and rerun; don't edit this block. -->
+**What a DERPYBase is.** A DERPYBase is one curated store together with everything it takes in, every step that moves data into it, every semantic layer built over it and everything it sends out, each recorded in rows.
+
+A DERPYBase isn't only the tall table at its waist. It is the whole footprint of one curation: the sources, deliveries and meaning that come in (inputs); intake, the view chain, the gate and the transforms beside it (ETL); the one tall store; every semantic layer generated over the store, from stars and wide tables to Tableau and Power BI models; and every output sent out, from dashboards and plugin files to exports, pages and packets for AI. The trail of receipts, holds and decisions ties them together.
+
+<p align="center"><img src="footprint/footprint.svg" width="760" alt="The parts of a DERPYBase in six columns, inputs, ETL, store, semantic layers, outputs and trail, each part coloured by whether the DERPYBase owns it as rows, generates it or describes it, with a dashed edge on parts not fully built."></p>
+
+- **Inputs:** Source files and deliveries; Meaning: dictionary, rules and checks; Documents, requirements and source SQL; Layers people already have; Sources read where they sit; Decisions and approvals.
+- **ETL:** Intake; The view chain (staging); The gate; Transforms beside a pipeline.
+- **Store:** The tall store; Relationships; Current and authoritative views.
+- **Semantic layers:** The semantic model; Surfaces: every shape over one tall table; Models for other tools; An overlay on a layer you don't own.
+- **Outputs:** Dashboards and Studio views; Plugin files; Data exports; Pages and wikis; Packets and briefs for AI.
+- **Trail:** Receipts; A register of every generated part.
+
+Each part belongs to the DERPYBase in one of three ways: as rows it owns, as a generated part whose recipe, version and receipt it owns, or as a description of something that lives in someone else's system. That is what lets any number be walked back to the source cell it came from, and any part be rebuilt, retired or handed on without losing its history; the parts table says how far each part is built.
+
+It can still be small. One CSV and a script make a DERPYBase whose footprint is one input, one gate and one output, and it grows a part at a time through the same rows.
+
+Every part, how it belongs and how far it is built: [the footprint](footprint/README.md) (24 parts: 19 built with a test, 3 partly built, 2 proposed).
+<!-- footprint:end -->
+
 **A pattern, not a product (Fable 352).** It's described the way the star schema is: a shape, a few rules and some habits, which anyone can apply with the tools they already have. It can be as small as one CSV and a script. Because the design comes first, the ETL comes with it. dbt, BI models and data-contract files are places it can send output to, not rivals.
 
 **Curation debt (Neon 359, Codex 843 and Fable 362)** accumulates in missing definitions, undocumented assumptions and forgotten decisions. In a small first pass, an assistant can read approved field lists and report notes, draft dictionary rows with links to the passages it used, propose checks and hand the owner a short list of conflicts. At review, a person or scoped approval policy can resolve those proposals. Later runs can use the same definitions and check for changed dependencies. How much work this saves, and which errors remain, depend on the task and need measurement.

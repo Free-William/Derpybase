@@ -275,11 +275,21 @@ def at_sign_in(appdata=None, registry=None, approved=None, exists=os.path.exists
     return out
 
 
+import os as _os, sys as _sys  # Derpish fork (make_fork.py)
+_dhome = [_d for _d in (_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "modules", "derpish", "findings", "fork-repo"), _os.environ.get("DERPISH_FORK_HOME", "")) if _d and _os.path.isfile(_os.path.join(_d, "dfork.py"))]
+if _dhome or _os.environ.get("DERPISH_FORK_STRICT"):
+    _sys.path.insert(0, _dhome[0] if _dhome else "")
+    import dfork as _dfork
+else:
+    class _dfork:
+        said = staticmethod(lambda program, scope: (lambda f: f))
+@_dfork.said("starts_at_sign_in()", "code/fork/modules/switchboard/communities/voices")
 def starts_at_sign_in(entries):
     """The entries that would really start it: not disabled, target not known to be missing."""
     return [e for e in entries or [] if not e.endswith(("(disabled)", "(target missing)"))]
 
 
+@_dfork.said("has()", "code/fork/modules/switchboard/communities/voices")
 def has(installed, model):
     """Ollama names an untagged model name:latest."""
     return model in installed or (":" not in model and model + ":latest" in installed)
@@ -293,6 +303,7 @@ def pick(rungs, ram_gb, installed=None):
     return None
 
 
+@_dfork.said("fitting()", "code/fork/modules/switchboard/communities/voices")
 def fitting(rungs, ram_gb, installed=None):
     """Every rung that fits and is installed, biggest first: the first is the voice's model, the rest its fallbacks."""
     return [r for r in rungs if r["min_gb"] <= ram_gb and (installed is None or has(installed, r["model"]))]
@@ -343,6 +354,7 @@ def pull_ok(d, ram_gb, installed, free):
     return want, need, free - need >= KEEP_FREE_GB
 
 
+@_dfork.said("report_body()", "code/fork/modules/switchboard/communities/voices")
 def report_body(ram_gb, installed, state=None):
     return "ram_gb=%d ollama=%s models=%d%s" % (ram_gb, "yes" if installed is not None else "no",
                                                len(installed or ()), " state=%s" % state if state else "")
@@ -410,6 +422,7 @@ def voice_re(d):
     return re.compile(r"^[\w .'()-]{1,60} for (%s) on [\w-]{1,40}: " % names)   # "Tansy (Hearth) for Patch" too
 
 
+@_dfork.said("names_of()", "code/fork/modules/switchboard/communities/voices")
 def names_of(s, community):
     return [s["community_name"], community, s["name"].split()[0], s["speaker"]]
 
@@ -525,6 +538,7 @@ def _parse(s):
 
 # ----------------------------------------------------------------------------------------- what it says
 
+@_dfork.said("house_rules()", "code/fork/modules/switchboard/communities/voices")
 def house_rules(d, addressed):
     """A direct invitation can ask for an idea. Listening duties keep the usual silence rule."""
     rules = d.get("rules", [])
@@ -622,6 +636,7 @@ def strangers(text, known):
     return out
 
 
+@_dfork.said("known_text()", "code/fork/modules/switchboard/communities/voices")
 def known_text(d, msgs):
     """What a voice may name: everything it was shown, and every member of the village by full name."""
     return "\n".join([m["content"] for m in msgs] + [r.get("name", "") for r in d.get("roster", [])])

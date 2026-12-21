@@ -58,6 +58,15 @@ def esc(s):
             .replace('"', "&quot;").replace("#", "%23").replace("%", "%25").replace("%2523", "%23"))
 
 
+import os as _os, sys as _sys  # Derpish fork (make_fork.py)
+_dhome = [_d for _d in (_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "modules", "derpish", "findings", "fork-repo"), _os.environ.get("DERPISH_FORK_HOME", "")) if _d and _os.path.isfile(_os.path.join(_d, "dfork.py"))]
+if _dhome or _os.environ.get("DERPISH_FORK_STRICT"):
+    _sys.path.insert(0, _dhome[0] if _dhome else "")
+    import dfork as _dfork
+else:
+    class _dfork:
+        said = staticmethod(lambda program, scope: (lambda f: f))
+@_dfork.said("col()", "code/fork/kernel/bi_flex")
 def col(c):
     return c.replace("#", "%23")
 
@@ -822,6 +831,7 @@ _ZK = {"sheet": 0, "flow": 2, "ring": 3, "node": 4}
 _ZT = {"held": 40, "unknown": 40, "bar": 50, "incomplete": 51, "marker": 52, "legend": 60, "label": 90}
 
 
+@_dfork.said("_z()", "code/fork/kernel/bi_flex")
 def _z(kind, sheet):
     """Draw layer: older sheets first, then the front sheet's parts, then stripes, ruler, legend and labels."""
     return _ZT[kind] if kind in _ZT else (2 - sheet) * 10 + _ZK[kind]
@@ -835,6 +845,7 @@ def _fade(hexcol, age, op):
     return "#%02x%02x%02x" % (mix(r), mix(g), mix(bl))
 
 
+@_dfork.said("_frame()", "code/fork/kernel/bi_flex")
 def _frame(x, y, w, h, t):
     """A rectangular outline as one polygon (outer ring, then the inner ring backwards)."""
     return [(x, y), (x + w, y), (x + w, y + h), (x, y + h), (x, y), (x + t, y + t), (x + t, y + h - t),
@@ -1071,6 +1082,7 @@ def witness(sk, months=None):
     return out
 
 
+@_dfork.said("readable_svg()", "code/fork/kernel/bi_flex")
 def readable_svg(s):
     """The data-URI SVG as a plain .svg file a person can open."""
     return s.replace("%23", "#").replace("%25", "%")

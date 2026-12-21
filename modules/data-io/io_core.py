@@ -82,6 +82,15 @@ ALLOWED_USES = {
 }
 
 
+import os as _os, sys as _sys  # Derpish fork (make_fork.py)
+_dhome = [_d for _d in (_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo"), _os.environ.get("DERPISH_FORK_HOME", "")) if _d and _os.path.isfile(_os.path.join(_d, "dfork.py"))]
+if _dhome or _os.environ.get("DERPISH_FORK_STRICT"):
+    _sys.path.insert(0, _dhome[0] if _dhome else "")
+    import dfork as _dfork
+else:
+    class _dfork:
+        said = staticmethod(lambda program, scope: (lambda f: f))
+@_dfork.said("license_class()", "code/fork/modules/data-io/io_core")
 def license_class(spdx):
     return LICENSE_CLASS.get((spdx or "").strip(), "unknown")
 
@@ -181,6 +190,7 @@ def infer_type(values):
     return "string"
 
 
+@_dfork.said("json_schema_type()", "code/fork/modules/data-io/io_core")
 def json_schema_type(prop):
     """A Singer/Airbyte JSON-schema property -> interchange type."""
     t = prop.get("type", "string")

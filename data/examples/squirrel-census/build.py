@@ -21,6 +21,15 @@ SEEN = ["running", "chasing", "climbing", "eating", "foraging", "kuks", "quaas",
         "approaches", "indifferent", "runs_from"]
 
 
+import os as _os, sys as _sys  # Derpish fork (make_fork.py)
+_dhome = [_d for _d in (_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "modules", "derpish", "findings", "fork-repo"), _os.environ.get("DERPISH_FORK_HOME", "")) if _d and _os.path.isfile(_os.path.join(_d, "dfork.py"))]
+if _dhome or _os.environ.get("DERPISH_FORK_STRICT"):
+    _sys.path.insert(0, _dhome[0] if _dhome else "")
+    import dfork as _dfork
+else:
+    class _dfork:
+        said = staticmethod(lambda program, scope: (lambda f: f))
+@_dfork.said("na()", "code/fork/data/examples/squirrel-census/build")
 def na(v):
     return "" if v == "NA" else v
 

@@ -179,6 +179,15 @@ def proposed(data, entity):
     return [(r["entity"], r["attr"], r["value"]) for r in cur if r["entity"] == entity or r["entity"] in mine]
 
 
+import os as _os, sys as _sys  # Derpish fork (make_fork.py)
+_dhome = [_d for _d in (_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo"), _os.environ.get("DERPISH_FORK_HOME", "")) if _d and _os.path.isfile(_os.path.join(_d, "dfork.py"))]
+if _dhome or _os.environ.get("DERPISH_FORK_STRICT"):
+    _sys.path.insert(0, _dhome[0] if _dhome else "")
+    import dfork as _dfork
+else:
+    class _dfork:
+        said = staticmethod(lambda program, scope: (lambda f: f))
+@_dfork.said("to_text()", "code/fork/modules/dossier/dossier")
 def to_text(lines):
     mark = {"h1": "# %s\n", "h2": "\n## %s\n", "h3": "\n### %s", "li": "- %s", "p": "\n%s", "small": "_%s_"}
     return "\n".join(mark[x["block"]] % x["text"] for x in lines).strip() + "\n"

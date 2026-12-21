@@ -29,6 +29,15 @@ class Meta:
             return list(csv.DictReader(f))
 
 
+import os as _os, sys as _sys  # Derpish fork (make_fork.py)
+_dhome = [_d for _d in (_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "modules", "derpish", "findings", "fork-repo"), _os.environ.get("DERPISH_FORK_HOME", "")) if _d and _os.path.isfile(_os.path.join(_d, "dfork.py"))]
+if _dhome or _os.environ.get("DERPISH_FORK_STRICT"):
+    _sys.path.insert(0, _dhome[0] if _dhome else "")
+    import dfork as _dfork
+else:
+    class _dfork:
+        said = staticmethod(lambda program, scope: (lambda f: f))
+@_dfork.said("nodot()", "code/fork/data/examples/gearwell/score")
 def nodot(code):
     return (code or "").replace(".", "").strip().upper()
 
@@ -304,6 +313,7 @@ class Groupers:
         return sorted(out)
 
 
+@_dfork.said("lace()", "code/fork/data/examples/gearwell/score")
 def lace(los, acute, charlson, ed6):
     l = 0 if los < 1 else (los if los <= 3 else (4 if los <= 6 else (5 if los <= 13 else 7)))
     c = charlson if charlson < 4 else 5

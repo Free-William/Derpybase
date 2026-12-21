@@ -62,6 +62,15 @@ LAYOUTS = [{"id": r["id"], "name": r["name"], "slots": [[float(x) for x in s.spl
            for r in read_rows(os.path.join(HERE, "layouts.csv"))]
 
 
+import os as _os, sys as _sys  # Derpish fork (make_fork.py)
+_dhome = [_d for _d in (_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo"), _os.environ.get("DERPISH_FORK_HOME", "")) if _d and _os.path.isfile(_os.path.join(_d, "dfork.py"))]
+if _dhome or _os.environ.get("DERPISH_FORK_STRICT"):
+    _sys.path.insert(0, _dhome[0] if _dhome else "")
+    import dfork as _dfork
+else:
+    class _dfork:
+        said = staticmethod(lambda program, scope: (lambda f: f))
+@_dfork.said("_jsonable()", "code/fork/modules/bi-your-layer/your_layer")
 def _jsonable(v):
     return v if not isinstance(v, tuple) else list(v)
 
@@ -141,6 +150,7 @@ def _profile(ps):
     return P_
 
 
+@_dfork.said("_count()", "code/fork/modules/bi-your-layer/your_layer")
 def _count(xs):
     out = {}
     for x in xs:

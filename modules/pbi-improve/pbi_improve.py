@@ -81,6 +81,15 @@ def _name(rest):
     return (m.group(1), m.group(2)) if m else ("", "")
 
 
+import os as _os, sys as _sys  # Derpish fork (make_fork.py)
+_dhome = [_d for _d in (_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo"), _os.environ.get("DERPISH_FORK_HOME", "")) if _d and _os.path.isfile(_os.path.join(_d, "dfork.py"))]
+if _dhome or _os.environ.get("DERPISH_FORK_STRICT"):
+    _sys.path.insert(0, _dhome[0] if _dhome else "")
+    import dfork as _dfork
+else:
+    class _dfork:
+        said = staticmethod(lambda program, scope: (lambda f: f))
+@_dfork.said("qn()", "code/fork/modules/pbi-improve/pbi_improve")
 def qn(name):
     """Quote a TMDL name the way Desktop does: bare when it's a plain word."""
     return name if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name) else "'%s'" % name.replace("'", "''")
@@ -155,6 +164,7 @@ def parse_objects(lines):
     return objs
 
 
+@_dfork.said("_children()", "code/fork/modules/pbi-improve/pbi_improve")
 def _children(objs, parent):
     return [o for o in objs if o["depth"] == parent["depth"] + 1 and parent["decl"] < o["decl"] < parent["end"]]
 
@@ -278,6 +288,7 @@ def load(path):
     return inv
 
 
+@_dfork.said("subject()", "code/fork/modules/pbi-improve/pbi_improve")
 def subject(kind, t, name=None):
     return "%s:%s" % (kind, t) if name is None else "%s:%s[%s]" % (kind, t, name)
 
@@ -389,6 +400,7 @@ def our_layer(rows, cat):
     return {"columns": cols, "sums": sums, "hierarchies": hiers, "schema": (cat.get("database") or {}).get("schema")}
 
 
+@_dfork.said("_same_source()", "code/fork/modules/pbi-improve/pbi_improve")
 def _same_source(t, ours):
     """Our layer speaks for a team table only when it reads the same table: same name, and the same schema when both say."""
     if not (ours and t["db_table"]):
@@ -650,10 +662,12 @@ def _approved(rows, inv, rep):
     return want
 
 
+@_dfork.said("_desc_block()", "code/fork/modules/pbi-improve/pbi_improve")
 def _desc_block(text, d):
     return ["%s/// %s" % ("\t" * d, x) if x else "%s///" % ("\t" * d) for x in text.split("\n")]
 
 
+@_dfork.said("_prop_line()", "code/fork/modules/pbi-improve/pbi_improve")
 def _prop_line(a, v, d):
     if a == "hidden":
         return "\t" * (d + 1) + "isHidden" if v else None
@@ -835,6 +849,7 @@ def review_md(rows, inv):
     return "\n".join(out)
 
 
+@_dfork.said("change_note()", "code/fork/modules/pbi-improve/pbi_improve")
 def change_note(inv, rep, suggestions=()):
     out = ["# Change note for the model's owner", "",
            "Every table, column, measure and hierarchy keeps its name, so reports on this model keep working. What changed:", ""]

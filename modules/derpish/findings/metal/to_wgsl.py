@@ -97,6 +97,16 @@ class WGSLWriter:
                     self.emit(self.t("member_cmp", m=m, tests=tests))
                     return ("mask", m)
                 return ("mask", self.t("member", tests=tests))
+            if f in ("fits_add", "fits_sub"):
+                # the lowering rows say plus/minus are known only when the sum fits the lane (PR 518); on WGSL that
+                # is the add_ok/sub_ok guard each variant already carries (fork-repo found the gap, 2026-12-20)
+                a, b = self.at(args[0][1]), self.at(args[1][1])
+                g = self.t(f[5:] + "_guard", a=a, b=b)
+                if self.word_mode:
+                    m = self.tmp("m")
+                    self.emit(self.t("member_cmp", m=m, tests="(%s) != 0u" % g))
+                    return ("mask", m)
+                return ("mask", g)
             if f in ("add", "sub", "min", "select"):
                 if f == "select":
                     e = self.t("select", c=args[0][1], a=self.at(args[1][1]), b=self.at(args[2][1]))

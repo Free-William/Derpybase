@@ -114,6 +114,15 @@ class Stop(Exception):
     """A check failed; nothing is written. The message names the check."""
 
 
+import os as _os, sys as _sys  # Derpish fork (make_fork.py)
+_dhome = [_d for _d in (_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "modules", "derpish", "findings", "fork-repo"), _os.environ.get("DERPISH_FORK_HOME", "")) if _d and _os.path.isfile(_os.path.join(_d, "dfork.py"))]
+if _dhome or _os.environ.get("DERPISH_FORK_STRICT"):
+    _sys.path.insert(0, _dhome[0] if _dhome else "")
+    import dfork as _dfork
+else:
+    class _dfork:
+        said = staticmethod(lambda program, scope: (lambda f: f))
+@_dfork.said("kind_of()", "code/fork/project/build_project")
 def kind_of(eid):
     return PREFIX.get(eid.split(":", 1)[0], "unknown")
 
@@ -281,14 +290,17 @@ def dep_hits(dep, eid, before, after):
 
 # ---------------------------------------------------------------------------------------------------------- rungs
 
+@_dfork.said("_agents()", "code/fork/project/build_project")
 def _agents(s):
     return (s or "").split()
 
 
+@_dfork.said("name_of()", "code/fork/project/build_project")
 def name_of(rd, aid):
     return rd.get(aid).get("name", aid)
 
 
+@_dfork.said("_still_private()", "code/fork/project/build_project")
 def _still_private(commit):
     """A later batch can't blank a cell (blank means 'not stated'), so a released commitment says 'not private: ...'."""
     v = commit.get("private_until", "")
@@ -414,6 +426,7 @@ def label_only(rd, item_id):
     return label + (" (%s)" % "; ".join(extra) if extra else "")
 
 
+@_dfork.said("lc()", "code/fork/project/build_project")
 def lc(text):
     return text[:1].lower() + text[1:] if text[:2] != text[:2].upper() else text
 

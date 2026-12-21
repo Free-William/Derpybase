@@ -18,6 +18,15 @@ sys.path.insert(0, os.path.join(REPO, "modules", "forks"))
 import forks  # noqa: E402
 
 
+import os as _os, sys as _sys  # Derpish fork (make_fork.py)
+_dhome = [_d for _d in (_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "..", "modules", "derpish", "findings", "fork-repo"), _os.environ.get("DERPISH_FORK_HOME", "")) if _d and _os.path.isfile(_os.path.join(_d, "dfork.py"))]
+if _dhome or _os.environ.get("DERPISH_FORK_STRICT"):
+    _sys.path.insert(0, _dhome[0] if _dhome else "")
+    import dfork as _dfork
+else:
+    class _dfork:
+        said = staticmethod(lambda program, scope: (lambda f: f))
+@_dfork.said("row()", "code/fork/modules/deadends/findings/2026-12-19-gemini-derpy/probe_openai_forks")
 def row(item, attr, value, at="2026-12-08T10:00Z", by="gemini/probe"):
     return {"at": at, "by": by, "item": item, "attr": attr, "value": value}
 

@@ -1,0 +1,9 @@
+kind,python,word,arity,why
+binop,Add,plus,2,Adding numbers. Python's + also joins texts and lists; the shadow run catches those.
+binop,Sub,minus,2,Taking one number from another.
+binop,Mult,times,2,Multiplying numbers. Python's * also repeats texts; the shadow run catches those.
+binop,Div,divided by,2,"A rate; dividing by zero holds instead of raising."
+call,len,count,1,How many things are in a list.
+call,sum,add up,1,Adding up a list of numbers.
+call,min,smaller of,2,The smaller of two numbers (min of one list is a different word).
+call,max,larger of,2,The larger of two numbers (max of one list is a different word).

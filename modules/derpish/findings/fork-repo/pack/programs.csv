@@ -1,0 +1,268 @@
+program,scope,takes,gives,says,about,source
+next_number() part 1,code/fork/coordination/ledger,r,test,next_number() part 1,loop body,coordination/ledger.py:206 next_number
+next_number() part 2,code/fork/coordination/ledger,r,nums 2,next_number() part 2,loop body,coordination/ledger.py:206 next_number
+next_number(),code/fork/coordination/ledger,posts|claims|series,v 6,next_number(),next_number,coordination/ledger.py:206 next_number
+nx(),code/fork/data/examples/gearwell/pipeline/run,x,v 4,nx(),nx,data/examples/gearwell/pipeline/run.py:68 nx
+preview() part 1,code/fork/data/examples/gearwell/pipeline/run,d,test,preview() part 1,loop body,data/examples/gearwell/pipeline/run.py:99 preview
+preview(),code/fork/data/examples/gearwell/pipeline/run,done|drops,v 9,preview(),preview,data/examples/gearwell/pipeline/run.py:99 preview
+money(),code/fork/data/examples/gearwell/render,x,v,money(),money,data/examples/gearwell/render.py:31 money
+lace(),code/fork/data/examples/gearwell/score,los|acute|charlson|ed6,v 8,lace(),lace,data/examples/gearwell/score.py:307 lace
+nodot(),code/fork/data/examples/gearwell/score,code,v 4,nodot(),nodot,data/examples/gearwell/score.py:32 nodot
+add_months(),code/fork/data/examples/gearwell/sim,ym|k,v 7,add_months(),add_months,data/examples/gearwell/sim.py:40 add_months
+months_between(),code/fork/data/examples/gearwell/sim,a|b,v 8,months_between(),months_between,data/examples/gearwell/sim.py:59 months_between
+parse_ym(),code/fork/data/examples/gearwell/sim,s,v 3,parse_ym(),parse_ym,data/examples/gearwell/sim.py:54 parse_ym
+ym_str(),code/fork/data/examples/gearwell/sim,ym,v,ym_str(),ym_str,data/examples/gearwell/sim.py:50 ym_str
+desc(),code/fork/data/examples/grand-bend/build,v,v 4,desc(),desc,data/examples/grand-bend/build.py:65 desc
+q(),code/fork/data/examples/oulad/build,v,v 2,q(),q,data/examples/oulad/build.py:30 q
+secs(),code/fork/data/examples/playlist/build,m,answer,secs(),secs,data/examples/playlist/build.py:19 secs
+form_kind(),code/fork/data/examples/pokemon/build,name|is_default,answer 6,form_kind(),form_kind,data/examples/pokemon/build.py:70 form_kind
+na(),code/fork/data/examples/pokemon/build,v,v 6,na(),na,data/examples/pokemon/build.py:66 na
+na(),code/fork/data/examples/squirrel-census/build,v,v 2,na(),na,data/examples/squirrel-census/build.py:24 na
+hkey(),code/fork/data/stage-a/checks/static_checks,src|r,answer 2,hkey(),hkey,data/stage-a/checks/static_checks.py:122 hkey
+lkey(),code/fork/data/stage-a/checks/static_checks,src|r,answer 2,lkey(),lkey,data/stage-a/checks/static_checks.py:131 lkey
+q(),code/fork/docs/cost-estimate/mc/mc,xs|p,v 7,q(),q,docs/cost-estimate/mc/mc.py:63 q
+clip_href(),code/fork/docs/gallery/build_gallery,r,v 7,clip_href(),clip_href,docs/gallery/build_gallery.py:103 clip_href
+slug(),code/fork/docs/gallery/build_gallery,title,v 4,slug(),slug,docs/gallery/build_gallery.py:94 slug
+thumb_rel(),code/fork/docs/gallery/build_gallery,r,v 3,thumb_rel(),thumb_rel,docs/gallery/build_gallery.py:99 thumb_rel
+w(),code/fork/docs/images/src/make_front_figures,text|size|bold,v 4,w(),w,docs/images/src/make_front_figures.py:30 w
+_keeps_here(),code/fork/installer/connect,r|cfg,answer 2,_keeps_here(),_keeps_here,installer/connect.py:686 _keeps_here
+overran(),code/fork/installer/connect,row|st|now,v 9,overran(),overran,installer/connect.py:2112 overran
+own(),code/fork/installer/connect,cfg|app|msg,v 10,own(),own,installer/connect.py:1668 own
+role_of(),code/fork/installer/connect,ents|writer,v 5,role_of(),role_of,installer/connect.py:267 role_of
+_home_url(),code/fork/installer/derpy,cfg,v 8,_home_url(),_home_url,installer/derpy.py:1545 _home_url
+offer_body(),code/fork/installer/share,share|box,v 5,offer_body(),offer_body,installer/share.py:81 offer_body
+url(),code/fork/installer/share,share,v 5,url(),url,installer/share.py:77 url
+_frame(),code/fork/kernel/bi_flex,x|y|w|h|t,v 29,_frame(),_frame,kernel/bi_flex.py:838 _frame
+_z(),code/fork/kernel/bi_flex,kind|sheet,v 6,_z(),_z,kernel/bi_flex.py:825 _z
+col(),code/fork/kernel/bi_flex,c,v,col(),col,kernel/bi_flex.py:61 col
+readable_svg(),code/fork/kernel/bi_flex,s,v 2,readable_svg(),readable_svg,kernel/bi_flex.py:1074 readable_svg
+_data_file(),code/fork/kernel/bi_roundtrip,t,v 6,_data_file(),_data_file,kernel/bi_roundtrip.py:1280 _data_file
+_desc_lines() part 1,code/fork/kernel/bi_roundtrip,line,v 5,_desc_lines() part 1,loop body,kernel/bi_roundtrip.py:647 _desc_lines
+_desc_lines(),code/fork/kernel/bi_roundtrip,text|indent,v 4,_desc_lines(),_desc_lines,kernel/bi_roundtrip.py:647 _desc_lines
+_instance(),code/fork/kernel/bi_roundtrip,col|kind,answer,_instance(),_instance,kernel/bi_roundtrip.py:1821 _instance
+_join(),code/fork/kernel/bi_roundtrip,e,answer,_join(),_join,kernel/bi_roundtrip.py:2257 _join
+_pbi_columns() part 1,code/fork/kernel/bi_roundtrip,step,next,_pbi_columns() part 1,loop body,kernel/bi_roundtrip.py:343 _pbi_columns
+_pbi_columns(),code/fork/kernel/bi_roundtrip,ir|t,out 2,_pbi_columns(),_pbi_columns,kernel/bi_roundtrip.py:343 _pbi_columns
+_q(),code/fork/kernel/bi_roundtrip,name,v 4,_q(),_q,kernel/bi_roundtrip.py:281 _q
+_qt(),code/fork/kernel/bi_roundtrip,name,v 3,_qt(),_qt,kernel/bi_roundtrip.py:286 _qt
+_rel_name(),code/fork/kernel/bi_roundtrip,t,v 8,_rel_name(),_rel_name,kernel/bi_roundtrip.py:1275 _rel_name
+_relation_attrs(),code/fork/kernel/bi_roundtrip,t|cname,answer 2,_relation_attrs(),_relation_attrs,kernel/bi_roundtrip.py:1286 _relation_attrs
+_same_at_grain(),code/fork/kernel/bi_roundtrip,agg|fields|zn,answer,_same_at_grain(),_same_at_grain,kernel/bi_roundtrip.py:1427 _same_at_grain
+_strip_generated(),code/fork/kernel/bi_roundtrip,text|original,v,_strip_generated(),_strip_generated,kernel/bi_roundtrip.py:2275 _strip_generated
+_studio_fmt(),code/fork/kernel/bi_roundtrip,f,answer 4,_studio_fmt(),_studio_fmt,kernel/bi_roundtrip.py:3219 _studio_fmt
+_tag(),code/fork/kernel/bi_roundtrip,name|flavor,v 6,_tag(),_tag,kernel/bi_roundtrip.py:1590 _tag
+_tmdl_prop_value(),code/fork/kernel/bi_roundtrip,v,v 2,_tmdl_prop_value(),_tmdl_prop_value,kernel/bi_roundtrip.py:651 _tmdl_prop_value
+_unbr(),code/fork/kernel/bi_roundtrip,s,v 4,_unbr(),_unbr,kernel/bi_roundtrip.py:2480 _unbr
+_unq(),code/fork/kernel/bi_roundtrip,s,v 3,_unq(),_unq,kernel/bi_roundtrip.py:439 _unq
+caption(),code/fork/kernel/bi_roundtrip,o,v 3,caption(),caption,kernel/bi_roundtrip.py:97 caption
+exportable(),code/fork/kernel/bi_roundtrip,o|dialect,answer 4,exportable(),exportable,kernel/bi_roundtrip.py:132 exportable
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,f,answer 8,fmt_to_pbi(),fmt_to_pbi,kernel/bi_roundtrip.py:153 fmt_to_pbi
+formula_text(),code/fork/kernel/bi_roundtrip,tree,answer 3,formula_text(),formula_text,kernel/bi_roundtrip.py:411 formula_text
+pbi_data_folder(),code/fork/kernel/bi_roundtrip,ir,v,pbi_data_folder(),pbi_data_folder,kernel/bi_roundtrip.py:676 pbi_data_folder
+tableau_folder() part 1,code/fork/kernel/bi_roundtrip,p,answer,tableau_folder() part 1,loop body,kernel/bi_roundtrip.py:1269 tableau_folder
+tableau_folder(),code/fork/kernel/bi_roundtrip,path,v 3,tableau_folder(),tableau_folder,kernel/bi_roundtrip.py:1269 tableau_folder
+tableau_order() part 1 part 2,code/fork/kernel/bi_roundtrip,r,test,tableau_order() part 1 part 2,loop body,kernel/bi_roundtrip.py:1548 tableau_order
+tableau_order() part 1,code/fork/kernel/bi_roundtrip,t,test,tableau_order() part 1,loop body,kernel/bi_roundtrip.py:1548 tableau_order
+tableau_order() part 3,code/fork/kernel/bi_roundtrip,t,test 2,tableau_order() part 3,loop body,kernel/bi_roundtrip.py:1548 tableau_order
+tableau_order() part 4,code/fork/kernel/bi_roundtrip,t,v 8,tableau_order() part 4,loop body,kernel/bi_roundtrip.py:1548 tableau_order
+tableau_order(),code/fork/kernel/bi_roundtrip,ir,v 8,tableau_order(),tableau_order,kernel/bi_roundtrip.py:1548 tableau_order
+visible_columns() part 1,code/fork/kernel/bi_roundtrip,c,test,visible_columns() part 1,loop body,kernel/bi_roundtrip.py:125 visible_columns
+visible_columns(),code/fork/kernel/bi_roundtrip,ir|t,v 3,visible_columns(),visible_columns,kernel/bi_roundtrip.py:125 visible_columns
+visible_measures() part 1,code/fork/kernel/bi_roundtrip,m,test,visible_measures() part 1,loop body,kernel/bi_roundtrip.py:146 visible_measures
+visible_measures(),code/fork/kernel/bi_roundtrip,ir|t,v 4,visible_measures(),visible_measures,kernel/bi_roundtrip.py:146 visible_measures
+_empty_span(),code/fork/kernel/derpybase_mini,vf|vt,v 7,_empty_span(),_empty_span,kernel/derpybase_mini.py:293 _empty_span
+_in_scope(),code/fork/kernel/derpybase_mini,scope|hold_id|attr,v 6,_in_scope(),_in_scope,kernel/derpybase_mini.py:697 _in_scope
+_row(),code/fork/kernel/durability,srow|ent|attr|value|source|origin,v 8,_row(),_row,kernel/durability.py:58 _row
+batch_rows() part 1,code/fork/kernel/durability,step,next,batch_rows() part 1,loop body,kernel/durability.py:70 batch_rows
+batch_rows(),code/fork/kernel/durability,tag|n,rows 2,batch_rows(),batch_rows,kernel/durability.py:70 batch_rows
+_q(),code/fork/kernel/semantic_demo,q,v 6,_q(),_q,kernel/semantic_demo.py:372 _q
+_pivot() part 1,code/fork/kernel/semantic_layer,a,v 2,_pivot() part 1,loop body,kernel/semantic_layer.py:149 _pivot
+_pivot(),code/fork/kernel/semantic_layer,prefix|attrs|extra,v 3,_pivot(),_pivot,kernel/semantic_layer.py:149 _pivot
+_valid_on(),code/fork/kernel/semantic_layer,vf|vt|at,v 14,_valid_on(),_valid_on,kernel/semantic_layer.py:1458 _valid_on
+covers_day(),code/fork/kernel/semantic_layer,alias|day|day2,v 3,covers_day(),covers_day,kernel/semantic_layer.py:216 covers_day
+covers_month(),code/fork/kernel/semantic_layer,alias|month_start,v 2,covers_month(),covers_month,kernel/semantic_layer.py:226 covers_month
+hidden(),code/fork/modules/bi-blend/bi_review,v,answer 2,hidden(),hidden,modules/bi-blend/bi_review.py:28 hidden
+is_held(),code/fork/modules/bi-blend/blend,attrs,v 4,is_held(),is_held,modules/bi-blend/blend.py:107 is_held
+node_is_count(),code/fork/modules/bi-blend/blend,formula,v 3,node_is_count(),node_is_count,modules/bi-blend/blend.py:899 node_is_count
+usable(),code/fork/modules/bi-blend/blend,r|include_proposed,v 6,usable(),usable,modules/bi-blend/blend.py:119 usable
+_guarded(),code/fork/modules/bi-blend/dbconnect,n|small_cell,v 5,_guarded(),_guarded,modules/bi-blend/dbconnect.py:438 _guarded
+lit(),code/fork/modules/bi-blend/dbconnect,s,v 3,lit(),lit,modules/bi-blend/dbconnect.py:106 lit
+_statuses() part 1,code/fork/modules/bi-blend/make_page,step,next,_statuses() part 1,loop body,modules/bi-blend/make_page.py:95 _statuses
+_statuses(),code/fork/modules/bi-blend/make_page,attrs,out 2,_statuses(),_statuses,modules/bi-blend/make_page.py:95 _statuses
+_unbr(),code/fork/modules/bi-improve/improve,s,v 4,_unbr(),_unbr,modules/bi-improve/improve.py:132 _unbr
+change_note() part 1,code/fork/modules/bi-improve/improve,c,test,change_note() part 1,loop body,modules/bi-improve/improve.py:834 change_note
+change_note() part 2,code/fork/modules/bi-improve/improve,c,test,change_note() part 2,loop body,modules/bi-improve/improve.py:834 change_note
+change_note() part 3,code/fork/modules/bi-improve/improve,c,test,change_note() part 3,loop body,modules/bi-improve/improve.py:834 change_note
+change_note() part 4,code/fork/modules/bi-improve/improve,c,v 16,change_note() part 4,loop body,modules/bi-improve/improve.py:834 change_note
+change_note() part 5,code/fork/modules/bi-improve/improve,c,v 21,change_note() part 5,loop body,modules/bi-improve/improve.py:834 change_note
+change_note() part 6,code/fork/modules/bi-improve/improve,w,v 30,change_note() part 6,loop body,modules/bi-improve/improve.py:834 change_note
+change_note(),code/fork/modules/bi-improve/improve,src|rep,v 36,change_note(),change_note,modules/bi-improve/improve.py:834 change_note
+lint_md() part 1 part 2,code/fork/modules/bi-lint/lint,step,next,lint_md() part 1 part 2,loop body,modules/bi-lint/lint.py:290 lint_md
+lint_md() part 1,code/fork/modules/bi-lint/lint,step,next,lint_md() part 1,loop body,modules/bi-lint/lint.py:290 lint_md
+lint_md(),code/fork/modules/bi-lint/lint,results,v 2,lint_md(),lint_md,modules/bi-lint/lint.py:290 lint_md
+q(),code/fork/modules/bi-lint/team_workbook,inst,v 2,q(),q,modules/bi-lint/team_workbook.py:97 q
+state(),code/fork/modules/bi-plugin/fixtures/make_fixture,n|paid|held,answer 2,state(),state,modules/bi-plugin/fixtures/make_fixture.py:33 state
+_count() part 1,code/fork/modules/bi-your-layer/your_layer,step,next,_count() part 1,loop body,modules/bi-your-layer/your_layer.py:144 _count
+_count(),code/fork/modules/bi-your-layer/your_layer,xs,out 2,_count(),_count,modules/bi-your-layer/your_layer.py:144 _count
+_jsonable(),code/fork/modules/bi-your-layer/your_layer,v,v 5,_jsonable(),_jsonable,modules/bi-your-layer/your_layer.py:65 _jsonable
+tag(),code/fork/modules/cloud-trials/trials,suite|level,v 3,tag(),tag,modules/cloud-trials/trials.py:162 tag
+json_schema_type() part 1,code/fork/modules/data-io/io_core,x,test 4,json_schema_type() part 1,loop body,modules/data-io/io_core.py:184 json_schema_type
+json_schema_type(),code/fork/modules/data-io/io_core,prop,answer 5,json_schema_type(),json_schema_type,modules/data-io/io_core.py:184 json_schema_type
+license_class(),code/fork/modules/data-io/io_core,spdx,v 3,license_class(),license_class,modules/data-io/io_core.py:85 license_class
+_pg_value(),code/fork/modules/data-io/readers,v,v 2,_pg_value(),_pg_value,modules/data-io/readers.py:274 _pg_value
+_lit(),code/fork/modules/data-io/send_out,s,v 3,_lit(),_lit,modules/data-io/send_out.py:460 _lit
+label_of(),code/fork/modules/deadends/deadends,ref|data,answer 3,label_of(),label_of,modules/deadends/deadends.py:113 label_of
+row(),code/fork/modules/deadends/findings/2026-12-19-gemini-derpy/probe_openai_forks,item|attr|value|at|by,v 5,row(),row,modules/deadends/findings/2026-12-19-gemini-derpy/probe_openai_forks.py:21 row
+size(),code/fork/modules/desktop/gen,v,v 5,size(),size,modules/desktop/gen.py:40 size
+to_text() part 1,code/fork/modules/dossier/dossier,x,v 4,to_text() part 1,loop body,modules/dossier/dossier.py:182 to_text
+to_text(),code/fork/modules/dossier/dossier,lines,v 4,to_text(),to_text,modules/dossier/dossier.py:182 to_text
+url(),code/fork/modules/fleet/box,s,v 5,url(),url,modules/fleet/box.py:378 url
+ask_rows() part 1,code/fork/modules/fleet/fleet,r,v 18,ask_rows() part 1,loop body,modules/fleet/fleet.py:98 ask_rows
+ask_rows(),code/fork/modules/fleet/fleet,writer|name|host|provider|image|cpus|mem_mb|ttl_hours|purpose,v 17,ask_rows(),ask_rows,modules/fleet/fleet.py:98 ask_rows
+grant_rows() part 1,code/fork/modules/fleet/fleet,r,v 20,grant_rows() part 1,loop body,modules/fleet/fleet.py:87 grant_rows
+grant_rows(),code/fork/modules/fleet/fleet,box|grantee|prefix|max_vms|max_cpus|max_mem_mb|providers|home|expires|budget,v 19,grant_rows(),grant_rows,modules/fleet/fleet.py:87 grant_rows
+explored(),code/fork/modules/forks/forks,depths|o,v 5,explored(),explored,modules/forks/forks.py:330 explored
+n_explored() part 1,code/fork/modules/forks/forks,o,test,n_explored() part 1,loop body,modules/forks/forks.py:334 n_explored
+n_explored() part 2,code/fork/modules/forks/forks,o,answer,n_explored() part 2,loop body,modules/forks/forks.py:334 n_explored
+n_explored(),code/fork/modules/forks/forks,depths|d,v 5,n_explored(),n_explored,modules/forks/forks.py:334 n_explored
+pick_strength(),code/fork/modules/forks/forks,d|receipts,answer,pick_strength(),pick_strength,modules/forks/forks.py:338 pick_strength
+band(),code/fork/modules/get-derpy/get_derpy,h,v 8,band(),band,modules/get-derpy/get_derpy.py:121 band
+link(),code/fork/modules/get-derpy/get_derpy,target,answer 2,link(),link,modules/get-derpy/get_derpy.py:62 link
+split() part 1,code/fork/modules/get-derpy/get_derpy,t,test,split() part 1,loop body,modules/get-derpy/get_derpy.py:126 split
+split() part 2,code/fork/modules/get-derpy/get_derpy,t,v 6,split() part 2,loop body,modules/get-derpy/get_derpy.py:126 split
+split(),code/fork/modules/get-derpy/get_derpy,text,v 4,split(),split,modules/get-derpy/get_derpy.py:126 split
+fmt(),code/fork/modules/green/green,r|unit,v 5,fmt(),fmt,modules/green/green.py:257 fmt
+route(),code/fork/modules/green/green,kind|deferrable|est_wh|task_kind|gate_ok,answer 6,route(),route,modules/green/green.py:184 route
+corr_last() part 1,code/fork/modules/groovy/loft/receipt/minions/run,step,next,corr_last() part 1,loop body,modules/groovy/loft/receipt/minions/run.py:487 corr_last
+corr_last(),code/fork/modules/groovy/loft/receipt/minions/run,log,v 2,corr_last(),corr_last,modules/groovy/loft/receipt/minions/run.py:487 corr_last
+name_of(),code/fork/modules/groovy/loft/songs/from_lmms,m,v 6,name_of(),name_of,modules/groovy/loft/songs/from_lmms.py:40 name_of
+midi(),code/fork/modules/groovy/loft/to_suite,p,answer,midi(),midi,modules/groovy/loft/to_suite.py:21 midi
+open_now() part 1,code/fork/modules/handover/handover,c,v 2,open_now() part 1,loop body,modules/handover/handover.py:558 open_now
+open_now(),code/fork/modules/handover/handover,v|claimable,answer,open_now(),open_now,modules/handover/handover.py:558 open_now
+parse_allowance() part 1,code/fork/modules/handover/handover,step,next,parse_allowance() part 1,loop body,modules/handover/handover.py:156 parse_allowance
+parse_allowance(),code/fork/modules/handover/handover,body,out 2,parse_allowance(),parse_allowance,modules/handover/handover.py:156 parse_allowance
+colour(),code/fork/modules/hojak/hojak,token|theme|pal,answer,colour(),colour,modules/hojak/hojak.py:37 colour
+nums() part 1,code/fork/modules/hojak/hojak,v,v 2,nums() part 1,loop body,modules/hojak/hojak.py:43 nums
+nums(),code/fork/modules/hojak/hojak,geom,v 2,nums(),nums,modules/hojak/hojak.py:43 nums
+holds(),code/fork/modules/homes/studio,cond|ctx,answer,holds(),holds,modules/homes/studio.py:26 holds
+gate_fields() part 1,code/fork/modules/library/library,k,test,gate_fields() part 1,loop body,modules/library/library.py:64 gate_fields
+gate_fields(),code/fork/modules/library/library,lib|r,v 5,gate_fields(),gate_fields,modules/library/library.py:64 gate_fields
+gate_https(),code/fork/modules/library/library,lib|r,v 2,gate_https(),gate_https,modules/library/library.py:69 gate_https
+rnd(),code/fork/modules/library/world,v,v 8,rnd(),rnd,modules/library/world.py:19 rnd
+_cp_next(),code/fork/modules/majordomo/majordomo,d|cmd|ctx,v 5,_cp_next(),_cp_next,modules/majordomo/majordomo.py:64 _cp_next
+_exts() part 1,code/fork/modules/ossie/ossie_bridge,step,next,_exts() part 1,loop body,modules/ossie/ossie_bridge.py:697 _exts
+_exts(),code/fork/modules/ossie/ossie_bridge,obj|vendor,out 2,_exts(),_exts,modules/ossie/ossie_bridge.py:697 _exts
+_field_expr(),code/fork/modules/ossie/ossie_bridge,col|transform,answer,_field_expr(),_field_expr,modules/ossie/ossie_bridge.py:232 _field_expr
+_fold() part 1,code/fork/modules/ossie/ossie_bridge,step,next,_fold() part 1,loop body,modules/ossie/ossie_bridge.py:1277 _fold
+_fold(),code/fork/modules/ossie/ossie_bridge,rows|nd,acc 2,_fold(),_fold,modules/ossie/ossie_bridge.py:1277 _fold
+_norm(),code/fork/modules/ossie/ossie_bridge,v,answer 2,_norm(),_norm,modules/ossie/ossie_bridge.py:1241 _norm
+_ours(),code/fork/modules/ossie/ossie_bridge,obj,v 3,_ours(),_ours,modules/ossie/ossie_bridge.py:705 _ours
+_q(),code/fork/modules/ossie/ossie_bridge,s,v 4,_q(),_q,modules/ossie/ossie_bridge.py:228 _q
+check_doc() part 1,code/fork/modules/ossie/ossie_bridge,step,next,check_doc() part 1,loop body,modules/ossie/ossie_bridge.py:1113 check_doc
+check_doc() part 2,code/fork/modules/ossie/ossie_bridge,d,names,check_doc() part 2,loop body,modules/ossie/ossie_bridge.py:1113 check_doc
+check_doc() part 3 part 4,code/fork/modules/ossie/ossie_bridge,step,next,check_doc() part 3 part 4,loop body,modules/ossie/ossie_bridge.py:1113 check_doc
+check_doc() part 3,code/fork/modules/ossie/ossie_bridge,step,next,check_doc() part 3,loop body,modules/ossie/ossie_bridge.py:1113 check_doc
+check_doc(),code/fork/modules/ossie/ossie_bridge,doc,answer,check_doc(),check_doc,modules/ossie/ossie_bridge.py:1113 check_doc
+description_text(),code/fork/modules/ossie/ossie_bridge,given|audience|known_at,v 2,description_text(),description_text,modules/ossie/ossie_bridge.py:666 description_text
+mode_for(),code/fork/modules/pbi-blend/pbi_blend,dbfacts|mode,answer,mode_for(),mode_for,modules/pbi-blend/pbi_blend.py:90 mode_for
+_children() part 1,code/fork/modules/pbi-improve/pbi_improve,o,test,_children() part 1,loop body,modules/pbi-improve/pbi_improve.py:158 _children
+_children(),code/fork/modules/pbi-improve/pbi_improve,objs|parent,v,_children(),_children,modules/pbi-improve/pbi_improve.py:158 _children
+_desc_block() part 1,code/fork/modules/pbi-improve/pbi_improve,x,v 7,_desc_block() part 1,loop body,modules/pbi-improve/pbi_improve.py:653 _desc_block
+_desc_block(),code/fork/modules/pbi-improve/pbi_improve,text|d,v 2,_desc_block(),_desc_block,modules/pbi-improve/pbi_improve.py:653 _desc_block
+_prop_line(),code/fork/modules/pbi-improve/pbi_improve,a|v|d,answer,_prop_line(),_prop_line,modules/pbi-improve/pbi_improve.py:657 _prop_line
+_same_source(),code/fork/modules/pbi-improve/pbi_improve,t|ours,answer,_same_source(),_same_source,modules/pbi-improve/pbi_improve.py:392 _same_source
+change_note() part 1,code/fork/modules/pbi-improve/pbi_improve,c,v 9,change_note() part 1,loop body,modules/pbi-improve/pbi_improve.py:838 change_note
+change_note() part 2,code/fork/modules/pbi-improve/pbi_improve,h,v 6,change_note() part 2,loop body,modules/pbi-improve/pbi_improve.py:838 change_note
+change_note() part 3,code/fork/modules/pbi-improve/pbi_improve,x,v 16,change_note() part 3,loop body,modules/pbi-improve/pbi_improve.py:838 change_note
+change_note() part 4,code/fork/modules/pbi-improve/pbi_improve,s,v 15,change_note() part 4,loop body,modules/pbi-improve/pbi_improve.py:838 change_note
+change_note(),code/fork/modules/pbi-improve/pbi_improve,inv|rep|suggestions,v 18,change_note(),change_note,modules/pbi-improve/pbi_improve.py:838 change_note
+qn(),code/fork/modules/pbi-improve/pbi_improve,name,v 3,qn(),qn,modules/pbi-improve/pbi_improve.py:84 qn
+subject(),code/fork/modules/pbi-improve/pbi_improve,kind|t|name,v 5,subject(),subject,modules/pbi-improve/pbi_improve.py:281 subject
+_pat(),code/fork/modules/process-log/process,rx,answer,_pat(),_pat,modules/process-log/process.py:351 _pat
+behind_line() part 1,code/fork/modules/process-log/process,r,test 2,behind_line() part 1,loop body,modules/process-log/process.py:130 behind_line
+behind_line() part 2,code/fork/modules/process-log/process,r,late 2,behind_line() part 2,loop body,modules/process-log/process.py:130 behind_line
+behind_line() part 3,code/fork/modules/process-log/process,r,test 2,behind_line() part 3,loop body,modules/process-log/process.py:130 behind_line
+behind_line() part 4,code/fork/modules/process-log/process,r,uns 2,behind_line() part 4,loop body,modules/process-log/process.py:130 behind_line
+behind_line(),code/fork/modules/process-log/process,report,answer 2,behind_line(),behind_line,modules/process-log/process.py:130 behind_line
+norm_token(),code/fork/modules/pruned/tries/reconcile,tok,answer 3,norm_token(),norm_token,modules/pruned/tries/reconcile.py:133 norm_token
+verify_seal() part 1,code/fork/modules/pruned/tries/reconcile,c,test 2,verify_seal() part 1,loop body,modules/pruned/tries/reconcile.py:65 verify_seal
+verify_seal(),code/fork/modules/pruned/tries/reconcile,actual_sha|expected_seal|min_hex,answer 2,verify_seal(),verify_seal,modules/pruned/tries/reconcile.py:65 verify_seal
+short(),code/fork/modules/pruned/tries/rowdiff,v|n,v 8,short(),short,modules/pruned/tries/rowdiff.py:95 short
+_mask(),code/fork/modules/rights/rights,v,v 5,_mask(),_mask,modules/rights/rights.py:271 _mask
+norm(),code/fork/modules/savant/fallback/bench,tag,v 2,norm(),norm,modules/savant/fallback/bench.py:260 norm
+flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,step,next,flatten() part 1 part 2,loop body,modules/savant/fallback/bench_local.py:27 flatten
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,step,next,flatten() part 1,loop body,modules/savant/fallback/bench_local.py:27 flatten
+flatten(),code/fork/modules/savant/fallback/bench_local,model|tier|res,rows 2,flatten(),flatten,modules/savant/fallback/bench_local.py:27 flatten
+type_class(),code/fork/modules/savant/features,t,answer 5,type_class(),type_class,modules/savant/features.py:95 type_class
+uniq_bucket(),code/fork/modules/savant/features,r,v 4,uniq_bucket(),uniq_bucket,modules/savant/features.py:135 uniq_bucket
+bucket() part 1,code/fork/modules/savant/hunches/hunches,step,next 2,bucket() part 1,loop body,modules/savant/hunches/hunches.py:227 bucket
+bucket(),code/fork/modules/savant/hunches/hunches,name|x|cuts,answer,bucket(),bucket,modules/savant/hunches/hunches.py:227 bucket
+fmt_like(),code/fork/modules/savant/hunches/hunches,orig|x,answer,fmt_like(),fmt_like,modules/savant/hunches/hunches.py:339 fmt_like
+mad() part 1,code/fork/modules/savant/hunches/hunches,x,v 2,mad() part 1,loop body,modules/savant/hunches/hunches.py:88 mad
+mad(),code/fork/modules/savant/hunches/hunches,xs|m,v 3,mad(),mad,modules/savant/hunches/hunches.py:88 mad
+median(),code/fork/modules/savant/hunches/hunches,xs,v 11,median(),median,modules/savant/hunches/hunches.py:82 median
+split_words() part 1,code/fork/modules/savant/make_corpus,w,answer,split_words() part 1,loop body,modules/savant/make_corpus.py:48 split_words
+split_words(),code/fork/modules/savant/make_corpus,name,v 2,split_words(),split_words,modules/savant/make_corpus.py:48 split_words
+exact() part 1,code/fork/modules/savant/questions/questions,k,test 2,exact() part 1,loop body,modules/savant/questions/questions.py:320 exact
+exact(),code/fork/modules/savant/questions/questions,got|want,answer,exact(),exact,modules/savant/questions/questions.py:320 exact
+caption() part 1,code/fork/modules/savant/savant,step,next,caption() part 1,loop body,modules/savant/savant.py:203 caption
+caption(),code/fork/modules/savant/savant,toks|words|table_entity,v 6,caption(),caption,modules/savant/savant.py:203 caption
+has(),code/fork/modules/savant/tree/distill,f|feat,v 2,has(),has,modules/savant/tree/distill.py:47 has
+residents() part 1,code/fork/modules/switchboard/communities/communities,r,test,residents() part 1,loop body,modules/switchboard/communities/communities.py:56 residents
+residents(),code/fork/modules/switchboard/communities/communities,d,v 2,residents(),residents,modules/switchboard/communities/communities.py:56 residents
+interpreter(),code/fork/modules/switchboard/communities/interpret,d,v,interpreter(),interpreter,modules/switchboard/communities/interpret.py:47 interpreter
+one(),code/fork/modules/switchboard/communities/interpret,d|kind|default,v 3,one(),one,modules/switchboard/communities/interpret.py:42 one
+rows() part 1,code/fork/modules/switchboard/communities/interpret,r,test,rows() part 1,loop body,modules/switchboard/communities/interpret.py:38 rows
+rows(),code/fork/modules/switchboard/communities/interpret,d|kind,v 3,rows(),rows,modules/switchboard/communities/interpret.py:38 rows
+tell() part 1,code/fork/modules/switchboard/communities/interpret,r,test,tell() part 1,loop body,modules/switchboard/communities/interpret.py:152 tell
+tell(),code/fork/modules/switchboard/communities/interpret,d|kind,v 3,tell(),tell,modules/switchboard/communities/interpret.py:152 tell
+fitting() part 1,code/fork/modules/switchboard/communities/voices,r,test,fitting() part 1,loop body,modules/switchboard/communities/voices.py:296 fitting
+fitting(),code/fork/modules/switchboard/communities/voices,rungs|ram_gb|installed,v,fitting(),fitting,modules/switchboard/communities/voices.py:296 fitting
+has(),code/fork/modules/switchboard/communities/voices,installed|model,v 7,has(),has,modules/switchboard/communities/voices.py:283 has
+house_rules() part 1,code/fork/modules/switchboard/communities/voices,r,v 5,house_rules() part 1,loop body,modules/switchboard/communities/voices.py:528 house_rules
+house_rules() part 2,code/fork/modules/switchboard/communities/voices,r,v 4,house_rules() part 2,loop body,modules/switchboard/communities/voices.py:528 house_rules
+house_rules(),code/fork/modules/switchboard/communities/voices,d|addressed,answer,house_rules(),house_rules,modules/switchboard/communities/voices.py:528 house_rules
+known_text() part 1,code/fork/modules/switchboard/communities/voices,m,v,known_text() part 1,loop body,modules/switchboard/communities/voices.py:625 known_text
+known_text() part 2,code/fork/modules/switchboard/communities/voices,r,v 4,known_text() part 2,loop body,modules/switchboard/communities/voices.py:625 known_text
+known_text(),code/fork/modules/switchboard/communities/voices,d|msgs,v 6,known_text(),known_text,modules/switchboard/communities/voices.py:625 known_text
+names_of(),code/fork/modules/switchboard/communities/voices,s|community,v 6,names_of(),names_of,modules/switchboard/communities/voices.py:413 names_of
+report_body(),code/fork/modules/switchboard/communities/voices,ram_gb|installed|state,v 8,report_body(),report_body,modules/switchboard/communities/voices.py:346 report_body
+starts_at_sign_in() part 1,code/fork/modules/switchboard/communities/voices,e,test,starts_at_sign_in() part 1,loop body,modules/switchboard/communities/voices.py:278 starts_at_sign_in
+starts_at_sign_in(),code/fork/modules/switchboard/communities/voices,entries,v 3,starts_at_sign_in(),starts_at_sign_in,modules/switchboard/communities/voices.py:278 starts_at_sign_in
+is_local(),code/fork/modules/switchboard/switchboard,member,v 2,is_local(),is_local,modules/switchboard/switchboard.py:287 is_local
+rows_message() part 1,code/fork/modules/switchboard/switchboard,step,next,rows_message() part 1,loop body,modules/switchboard/switchboard.py:1222 rows_message
+rows_message(),code/fork/modules/switchboard/switchboard,writer|seq|body|community|to|subject|re_|about|speaks_for,v 12,rows_message(),rows_message,modules/switchboard/switchboard.py:1222 rows_message
+vm_active(),code/fork/modules/switchboard/switchboard,e,v 11,vm_active(),vm_active,modules/switchboard/switchboard.py:556 vm_active
+_house_if_no_ref() part 1,code/fork/modules/tabletop/tabletop,r,test,_house_if_no_ref() part 1,loop body,modules/tabletop/tabletop.py:68 _house_if_no_ref
+_house_if_no_ref() part 2,code/fork/modules/tabletop/tabletop,r,v 6,_house_if_no_ref() part 2,loop body,modules/tabletop/tabletop.py:68 _house_if_no_ref
+_house_if_no_ref(),code/fork/modules/tabletop/tabletop,t|c,v 4,_house_if_no_ref(),_house_if_no_ref,modules/tabletop/tabletop.py:68 _house_if_no_ref
+cell_kind(),code/fork/pages/derpish-viz/draw,pl|name|i,v 8,cell_kind(),cell_kind,pages/derpish-viz/draw.py:205 cell_kind
+_agents(),code/fork/project/build_project,s,v 2,_agents(),_agents,project/build_project.py:284 _agents
+_still_private(),code/fork/project/build_project,commit,v 5,_still_private(),_still_private,project/build_project.py:292 _still_private
+kind_of(),code/fork/project/build_project,eid,v 3,kind_of(),kind_of,project/build_project.py:117 kind_of
+lc(),code/fork/project/build_project,text,v 8,lc(),lc,project/build_project.py:417 lc
+name_of(),code/fork/project/build_project,rd|aid,v 2,name_of(),name_of,project/build_project.py:288 name_of
+option_id(),code/fork/semantic-layer/campaign/campaign,key|sub,v 4,option_id(),option_id,semantic-layer/campaign/campaign.py:81 option_id
+band(),code/fork/semantic-layer/ux/build_store,a,answer 5,band(),band,semantic-layer/ux/build_store.py:161 band
+claim_of(),code/fork/semantic-layer/ux/explain_bridge,entity,v 2,claim_of(),claim_of,semantic-layer/ux/explain_bridge.py:44 claim_of
+_is_colour_prop(),code/fork/semantic-layer/ux/feel/skin,k,v 7,_is_colour_prop(),_is_colour_prop,semantic-layer/ux/feel/skin.py:147 _is_colour_prop
+safe(),code/fork/semantic-layer/ux/journeys/build_journeys,js,v,safe(),safe,semantic-layer/ux/journeys/build_journeys.py:37 safe
+lane(),code/fork/semantic-layer/ux/journeys/make_journeys,p,v 2,lane(),lane,semantic-layer/ux/journeys/make_journeys.py:212 lane
+pct(),code/fork/semantic-layer/ux/journeys/make_journeys,n|d,v 4,pct(),pct,semantic-layer/ux/journeys/make_journeys.py:433 pct
+step_at() part 1,code/fork/semantic-layer/ux/journeys/to_suite,step,next,step_at() part 1,loop body,semantic-layer/ux/journeys/to_suite.py:31 step_at
+step_at(),code/fork/semantic-layer/ux/journeys/to_suite,series|t,v 3,step_at(),step_at,semantic-layer/ux/journeys/to_suite.py:31 step_at
+_safe_json(),code/fork/semantic-layer/ux/pagekit/pagekit,text,v 4,_safe_json(),_safe_json,semantic-layer/ux/pagekit/pagekit.py:33 _safe_json
+claim_entity(),code/fork/semantic-layer/ux/pipeline_bridge,src|r,answer 2,claim_entity(),claim_entity,semantic-layer/ux/pipeline_bridge.py:117 claim_entity
+additivity_code(),code/fork/semantic-layer/ux/studio_bridge,words,answer 3,additivity_code(),additivity_code,semantic-layer/ux/studio_bridge.py:30 additivity_code
+kind_of(),code/fork/semantic-layer/ux/suite/objects_lib,e,v 3,kind_of(),kind_of,semantic-layer/ux/suite/objects_lib.py:41 kind_of
+tpl_vars(),code/fork/semantic-layer/ux/suite/objects_lib,t,v,tpl_vars(),tpl_vars,semantic-layer/ux/suite/objects_lib.py:100 tpl_vars
+figures(),code/fork/site/evidence,tot,v 30,figures(),figures,site/evidence.py:118 figures
+_plain(),code/fork/tools/bi-check/tableau_shape_check,tag,v 5,_plain(),_plain,tools/bi-check/tableau_shape_check.py:37 _plain
+group_of(),code/fork/tools/code-layer/layer,rel,v 7,group_of(),group_of,tools/code-layer/layer.py:178 group_of
+split() part 1,code/fork/tools/core-line/check,x,answer,split() part 1,loop body,tools/core-line/check.py:201 split
+split(),code/fork/tools/core-line/check,v,v 7,split(),split,tools/core-line/check.py:201 split
+is_skipped() part 1,code/fork/tools/data-in-code/survey,s,test,is_skipped() part 1,loop body,tools/data-in-code/survey.py:50 is_skipped
+is_skipped(),code/fork/tools/data-in-code/survey,rel|skips,v,is_skipped(),is_skipped,tools/data-in-code/survey.py:50 is_skipped
+skipped() part 1,code/fork/tools/dup-scan/check,s,test 2,skipped() part 1,loop body,tools/dup-scan/check.py:74 skipped
+skipped(),code/fork/tools/dup-scan/check,path|skips,v,skipped(),skipped,tools/dup-scan/check.py:74 skipped
+part_of(),code/fork/tools/dup-scan/fat,path,answer 3,part_of(),part_of,tools/dup-scan/fat.py:44 part_of

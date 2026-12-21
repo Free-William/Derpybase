@@ -1,0 +1,258 @@
+program,scope,break,python,derpish
+_pivot(),code/fork/kernel/semantic_layer,raised where Python answered,"""SELECT entity,\n    MAX(CASE WHEN attr='local.sem.label' TH",'TypeError'
+preview(),code/fork/data/examples/gearwell/pipeline/run,raised where Python answered,'48 months complete. Latest completed month 2025-12. This ru,'TypeError'
+url(),code/fork/installer/share,raised where Python answered,'http://192.168.1.2:8775/?t=nzS1tL52IUJUmOs0Pc25kGge1X0ai6hj,'TypeError'
+license_class(),code/fork/modules/data-io/io_core,raised where Python answered,'permissive','AttributeError'
+license_class(),code/fork/modules/data-io/io_core,raised where Python answered,'copyleft','AttributeError'
+rows_message(),code/fork/modules/switchboard/switchboard,raised where Python answered,"('msg:box-derpy/2', [('msg:box-derpy/2', 'kind', 'message', ",'TypeError'
+role_of(),code/fork/installer/connect,raised where Python answered,'','TypeError'
+rows_message(),code/fork/modules/switchboard/switchboard,raised where Python answered,"('msg:box-beast/2', [('msg:box-beast/2', 'kind', 'message', ",'TypeError'
+rows_message(),code/fork/modules/switchboard/switchboard,raised where Python answered,"('msg:box-beast/3', [('msg:box-beast/3', 'kind', 'message', ",'TypeError'
+own(),code/fork/installer/connect,raised where Python answered,False,'TypeError'
+report_body(),code/fork/modules/switchboard/communities/voices,raised where Python answered,'ram_gb=16 ollama=no models=0 state=stopped','TypeError'
+role_of(),code/fork/installer/connect,raised where Python answered,'','TypeError'
+report_body(),code/fork/modules/switchboard/communities/voices,raised where Python answered,'ram_gb=16 ollama=no models=0 state=stopped','TypeError'
+report_body(),code/fork/modules/switchboard/communities/voices,raised where Python answered,'ram_gb=30 ollama=yes models=5','TypeError'
+report_body(),code/fork/modules/switchboard/communities/voices,raised where Python answered,'ram_gb=16 ollama=no models=0','TypeError'
+caption(),code/fork/kernel/bi_roundtrip,other value,'Member months (any day)',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Member months (mid-month)',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Member days',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Paid amount (settled)',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Claim chain',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Member',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Payer',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Billing provider',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Service month',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Paid month (key)',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Bill kind',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Claim status',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Settlement rule',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Primary diagnosis',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Plan on service date',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Age band on service date',True
+caption(),code/fork/kernel/bi_roundtrip,other value,"'Paid (row, USD)'",True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Specialty',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Month',True
+visible_columns(),code/fork/kernel/bi_roundtrip,raised where Python answered,"[{'name': 'region', 'caption': 'Region', 'datatype': 'string",'AttributeError'
+caption(),code/fork/kernel/bi_roundtrip,other value,'Payer',True
+visible_columns(),code/fork/kernel/bi_roundtrip,raised where Python answered,"[{'name': 'OrderID', 'source_column': 'OrderID', 'datatype':",'AttributeError'
+_join(),code/fork/kernel/bi_roundtrip,other value,'Sales[Line Amount] > 100',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'OrderID',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Line Amount',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Fruit',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Order Date',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Ship Date',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Big Line',True
+_join(),code/fork/kernel/bi_roundtrip,other value,"'let Source = Sql.Database(""orchard-sql"", ""sales"") in Source",True
+caption(),code/fork/kernel/bi_roundtrip,other value,'FruitCode',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Fruit Name',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Family',True
+_join(),code/fork/kernel/bi_roundtrip,other value,"'CALENDAR(DATE(2024,1,1), DATE(2025,12,31))'",True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Date',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Year',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Month',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Month Number',True
+_join(),code/fork/kernel/bi_roundtrip,other value,'SUM(Sales[Line Amount])',True
+_join(),code/fork/kernel/bi_roundtrip,other value,'DISTINCTCOUNT(Sales[OrderID])',True
+_join(),code/fork/kernel/bi_roundtrip,other value,"'DIVIDE([Total Sales], [Orders])'",True
+_join(),code/fork/kernel/bi_roundtrip,other value,"""TOTALYTD([Total Sales], 'Calendar'[Date])""",True
+_join(),code/fork/kernel/bi_roundtrip,other value,"'DIVIDE(SUM(Sales[Margin]), [Total Sales])'",True
+visible_columns(),code/fork/kernel/bi_roundtrip,raised where Python answered,"[{'name': 'payer', 'datatype': 'string', 'caption': 'Payer',",'AttributeError'
+caption(),code/fork/kernel/bi_roundtrip,other value,'Member',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Plan or aid category',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Age band',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Coverage overlap',True
+caption(),code/fork/kernel/bi_roundtrip,other value,"'Member months, any day (row)'",True
+caption(),code/fork/kernel/bi_roundtrip,other value,"'Member months, mid-month (row)'",True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Member days (row)',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Claim chain',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Billing provider',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Service month',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Paid month (key)',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Bill kind',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Claim status',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Settlement rule',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Primary diagnosis',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Plan on service date',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Age band on service date',True
+caption(),code/fork/kernel/bi_roundtrip,other value,"'Paid (row, USD)'",True
+caption(),code/fork/kernel/bi_roundtrip,other value,"'Allowed (row, USD)'",True
+caption(),code/fork/kernel/bi_roundtrip,other value,"'Billed (row, USD)'",True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Counts as a claim (row)',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Member months (any day)',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Member months (mid-month)',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Member days',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Paid amount (settled)',True
+_rel_name(),code/fork/kernel/bi_roundtrip,raised where Python answered,'payer.csv','AttributeError'
+caption(),code/fork/kernel/bi_roundtrip,other value,'Allowed amount',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Billed amount',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Claims (settled)',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'PMPM (paid per member per month)',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'PMPM contribution (all-member denominator)',True
+caption(),code/fork/kernel/bi_roundtrip,other value,"'Claims per 1,000 member-years'",True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Held claim chains',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Held amount (diagnostic)',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Payer name',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Calendar year',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Month maturity',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Month start',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Sex',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Specialty',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Held chain',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Hold code',True
+caption(),code/fork/kernel/bi_roundtrip,other value,"'Held source amount (row, USD)'",True
+_rel_name(),code/fork/kernel/bi_roundtrip,raised where Python answered,'region.csv','AttributeError'
+caption(),code/fork/kernel/bi_roundtrip,other value,'Approved cost',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Region',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Fact',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'region',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Work date',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Cost (row value)',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Region order',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Approved facts',True
+caption(),code/fork/kernel/bi_roundtrip,other value,'Cost per fact',True
+batch_rows(),code/fork/kernel/durability,raised where Python answered,"[{'source_row': 'r0', 'entity': 'cust:w0-0-0', 'attr': 'cust",'TypeError'
+batch_rows(),code/fork/kernel/durability,raised where Python answered,"[{'source_row': 'r0', 'entity': 'cust:w0-1-0', 'attr': 'cust",'TypeError'
+batch_rows(),code/fork/kernel/durability,raised where Python answered,"[{'source_row': 'r0', 'entity': 'cust:w0-2-0', 'attr': 'cust",'TypeError'
+batch_rows(),code/fork/kernel/durability,raised where Python answered,"[{'source_row': 'r0', 'entity': 'cust:w0-3-0', 'attr': 'cust",'TypeError'
+batch_rows(),code/fork/kernel/durability,raised where Python answered,"[{'source_row': 'r0', 'entity': 'cust:w0-4-0', 'attr': 'cust",'TypeError'
+batch_rows(),code/fork/kernel/durability,raised where Python answered,"[{'source_row': 'r0', 'entity': 'cust:w0-5-0', 'attr': 'cust",'TypeError'
+batch_rows(),code/fork/kernel/durability,raised where Python answered,"[{'source_row': 'r0', 'entity': 'cust:w0-6-0', 'attr': 'cust",'TypeError'
+batch_rows(),code/fork/kernel/durability,raised where Python answered,"[{'source_row': 'r0', 'entity': 'cust:w2-0-0', 'attr': 'cust",'TypeError'
+batch_rows(),code/fork/kernel/durability,raised where Python answered,"[{'source_row': 'r0', 'entity': 'cust:w0-7-0', 'attr': 'cust",'TypeError'
+batch_rows(),code/fork/kernel/durability,raised where Python answered,"[{'source_row': 'r0', 'entity': 'cust:w2-1-0', 'attr': 'cust",'TypeError'
+batch_rows(),code/fork/kernel/durability,raised where Python answered,"[{'source_row': 'r0', 'entity': 'cust:w2-2-0', 'attr': 'cust",'TypeError'
+batch_rows(),code/fork/kernel/durability,raised where Python answered,"[{'source_row': 'r0', 'entity': 'cust:w1-0-0', 'attr': 'cust",'TypeError'
+batch_rows(),code/fork/kernel/durability,raised where Python answered,"[{'source_row': 'r0', 'entity': 'cust:w2-3-0', 'attr': 'cust",'TypeError'
+batch_rows(),code/fork/kernel/durability,raised where Python answered,"[{'source_row': 'r0', 'entity': 'cust:w1-1-0', 'attr': 'cust",'TypeError'
+batch_rows(),code/fork/kernel/durability,raised where Python answered,"[{'source_row': 'r0', 'entity': 'cust:w2-4-0', 'attr': 'cust",'TypeError'
+batch_rows(),code/fork/kernel/durability,raised where Python answered,"[{'source_row': 'r0', 'entity': 'cust:w1-2-0', 'attr': 'cust",'TypeError'
+batch_rows(),code/fork/kernel/durability,raised where Python answered,"[{'source_row': 'r0', 'entity': 'cust:w2-5-0', 'attr': 'cust",'TypeError'
+batch_rows(),code/fork/kernel/durability,raised where Python answered,"[{'source_row': 'r0', 'entity': 'cust:w2-6-0', 'attr': 'cust",'TypeError'
+batch_rows(),code/fork/kernel/durability,raised where Python answered,"[{'source_row': 'r0', 'entity': 'cust:w1-3-0', 'attr': 'cust",'TypeError'
+batch_rows(),code/fork/kernel/durability,raised where Python answered,"[{'source_row': 'r0', 'entity': 'cust:w2-7-0', 'attr': 'cust",'TypeError'
+batch_rows(),code/fork/kernel/durability,raised where Python answered,"[{'source_row': 'r0', 'entity': 'cust:w1-4-0', 'attr': 'cust",'TypeError'
+batch_rows(),code/fork/kernel/durability,raised where Python answered,"[{'source_row': 'r0', 'entity': 'cust:w1-5-0', 'attr': 'cust",'TypeError'
+batch_rows(),code/fork/kernel/durability,raised where Python answered,"[{'source_row': 'r0', 'entity': 'cust:w1-6-0', 'attr': 'cust",'TypeError'
+batch_rows(),code/fork/kernel/durability,raised where Python answered,"[{'source_row': 'r0', 'entity': 'cust:w1-7-0', 'attr': 'cust",'TypeError'
+batch_rows(),code/fork/kernel/durability,raised where Python answered,"[{'source_row': 'r0', 'entity': 'cust:k0-0', 'attr': 'custom",'TypeError'
+batch_rows(),code/fork/kernel/durability,raised where Python answered,"[{'source_row': 'r0', 'entity': 'cust:pc1797805646786911-0',",'TypeError'
+_pivot(),code/fork/kernel/semantic_layer,raised where Python answered,"""SELECT entity,\n    MAX(CASE WHEN attr='local.sem.label' TH",'TypeError'
+is_held(),code/fork/modules/bi-blend/blend,raised where Python answered,False,'TypeError'
+is_held(),code/fork/modules/bi-blend/blend,raised where Python answered,False,'TypeError'
+q(),code/fork/modules/bi-lint/team_workbook,raised where Python answered,'[federated.0hx2kq1].[sum:Calculation_ratio:qk]','TypeError'
+house_rules(),code/fork/modules/switchboard/communities/voices,raised where Python answered,['- Be brief and concrete: five lines at most. Speak as your,'TypeError'
+_pivot(),code/fork/kernel/semantic_layer,raised where Python answered,"""SELECT entity,\n    MAX(CASE WHEN attr='local.sem.label' TH",'TypeError'
+license_class(),code/fork/modules/data-io/io_core,raised where Python answered,'permissive','AttributeError'
+license_class(),code/fork/modules/data-io/io_core,raised where Python answered,'copyleft','AttributeError'
+json_schema_type(),code/fork/modules/data-io/io_core,other value,'datetime','string'
+json_schema_type(),code/fork/modules/data-io/io_core,other value,'date','string'
+label_of(),code/fork/modules/deadends/deadends,other value,'rclone mount of the Drive folder',True
+label_of(),code/fork/modules/deadends/deadends,other value,'How does BEAST (Windows) reach the switchboard bus folder?',True
+label_of(),code/fork/modules/deadends/deadends,other value,'Our own _derpy.yml beside theirs',True
+label_of(),code/fork/modules/deadends/deadends,other value,"""How do we write descriptions, meta and tests back into a te",True
+label_of(),code/fork/modules/deadends/deadends,other value,'Load and dump with PyYAML',True
+label_of(),code/fork/modules/deadends/deadends,other value,"""Keep checking today's state and document it""",True
+label_of(),code/fork/modules/deadends/deadends,other value,'How do the historical checks avoid being rewritten by later,True
+label_of(),code/fork/modules/deadends/deadends,other value,"'Fold the log up to the moment that matters (choice, pick, i",True
+label_of(),code/fork/modules/deadends/deadends,other value,"""Trust the row's writer field (by=will)""",True
+label_of(),code/fork/modules/deadends/deadends,other value,'What makes a recorded human pick trustworthy enough for an ,True
+label_of(),code/fork/modules/deadends/deadends,other value,'Panels 74% opaque over a pale colour field',True
+label_of(),code/fork/modules/deadends/deadends,other value,'How see-through is the glass box form?',True
+label_of(),code/fork/modules/deadends/deadends,other value,'Tailscale or a local-network page per box',True
+label_of(),code/fork/modules/deadends/deadends,other value,"""How do Will's phone approvals reach BEAST?""",True
+label_of(),code/fork/modules/deadends/deadends,other value,'Most restrictive rule wins everywhere',True
+label_of(),code/fork/modules/deadends/deadends,other value,"'When column rules disagree, which wins?'",True
+label_of(),code/fork/modules/deadends/deadends,other value,"""Say random 'rows today' functions in Derpish and run both""",True
+label_of(),code/fork/modules/deadends/deadends,other value,"'How much of our code can be rows, a Mad Libs card, or must ",True
+label_of(),code/fork/modules/deadends/deadends,other value,"""Google Drive desktop app's synced folder as --bus""",True
+label_of(),code/fork/modules/deadends/deadends,other value,'Edit their YAML in place with ruamel.yaml round-trip',True
+label_of(),code/fork/modules/deadends/deadends,other value,'Hand the team a unified diff instead of a written copy',True
+label_of(),code/fork/modules/deadends/deadends,other value,'Write a frozen summary row at each choice',True
+label_of(),code/fork/modules/deadends/deadends,other value,"""The log's append order is the clock; times are for people""",True
+label_of(),code/fork/modules/deadends/deadends,other value,'Receipt kinds as rows with a strength; K7 needs strong and ,True
+label_of(),code/fork/modules/deadends/deadends,other value,'Verify a passkey-signed approval token now (modules/approva,True
+label_of(),code/fork/modules/deadends/deadends,other value,'Check the GitHub author of a linked review or comment',True
+label_of(),code/fork/modules/deadends/deadends,other value,"'Panels 60% opaque over a strong colour field, tree rows cle",True
+label_of(),code/fork/modules/deadends/deadends,other value,'One shared DERPYBase page that only passes signed approvals,True
+label_of(),code/fork/modules/deadends/deadends,other value,'User beats group beats everyone; most restrictive within a ,True
+label_of(),code/fork/modules/deadends/deadends,other value,'Sort each statement; host calls become adapter words (upper,True
+label_of(),code/fork/modules/deadends/deadends,other value,"'A function that touches the host anywhere stays code, as wr",True
+label_of(),code/fork/modules/deadends/deadends,other value,'Add the top missing word (says) for a run and convert looku,True
+label_of(),code/fork/modules/deadends/deadends,other value,'Sort whole files',True
+_pivot(),code/fork/kernel/semantic_layer,raised where Python answered,"""SELECT entity,\n    MAX(CASE WHEN attr='local.sem.label' TH",'TypeError'
+size(),code/fork/modules/desktop/gen,other value,"(1240, 840)","[1240, 840]"
+size(),code/fork/modules/desktop/gen,other value,"(960, 640)","[960, 640]"
+size(),code/fork/modules/desktop/gen,other value,"(1400, 900)","[1400, 900]"
+grant_rows(),code/fork/modules/fleet/fleet,other value,"[('grant:vms/beast', 'kind', 'grant', 'supplied'), ('grant:v","[['grant:vms/beast', 'kind', 'grant', 'supplied'], ['grant:v"
+ask_rows(),code/fork/modules/fleet/fleet,raised where Python answered,"[('vm:codex/a', 'kind', 'vm', 'supplied'), ('vm:codex/a', 'n",'TypeError'
+ask_rows(),code/fork/modules/fleet/fleet,raised where Python answered,"[('vm:codex/big', 'kind', 'vm', 'supplied'), ('vm:codex/big'",'TypeError'
+ask_rows(),code/fork/modules/fleet/fleet,raised where Python answered,"[('vm:codex/box1', 'kind', 'vm', 'supplied'), ('vm:codex/box",'TypeError'
+ask_rows(),code/fork/modules/fleet/fleet,raised where Python answered,"[('vm:codex/hv', 'kind', 'vm', 'supplied'), ('vm:codex/hv', ",'TypeError'
+rows_message(),code/fork/modules/switchboard/switchboard,raised where Python answered,"('msg:will/2', [('msg:will/2', 'kind', 'message', 'supplied'",'TypeError'
+ask_rows(),code/fork/modules/fleet/fleet,raised where Python answered,"[('vm:argon/x', 'kind', 'vm', 'supplied'), ('vm:argon/x', 'n",'TypeError'
+pick_strength(),code/fork/modules/forks/forks,other value,"{'strength': 2, 'verifiable': False, 'kind': 'approval'}","{'strength': 1, 'verifiable': False, 'kind': 'approval'}"
+pick_strength(),code/fork/modules/forks/forks,other value,"{'strength': 0, 'verifiable': False, 'kind': 'note'}","{'strength': 1, 'verifiable': False, 'kind': 'note'}"
+pick_strength(),code/fork/modules/forks/forks,other value,"{'strength': 2, 'verifiable': True, 'kind': 'approval'}","{'strength': 1, 'verifiable': True, 'kind': 'approval'}"
+split(),code/fork/modules/get-derpy/get_derpy,raised where Python answered,"['O5', 'O6', 'O9']",'AttributeError'
+split(),code/fork/modules/get-derpy/get_derpy,raised where Python answered,"['O1', 'O2', 'O4', 'O5', 'O6']",'AttributeError'
+split(),code/fork/modules/get-derpy/get_derpy,raised where Python answered,"['O4', 'O5', 'O6']",'AttributeError'
+route(),code/fork/modules/green/green,other value,"(None, 'refused: training needs a passed gate (M1-M8)')","[None, 'refused: training needs a passed gate (M1-M8)']"
+route(),code/fork/modules/green/green,other value,"('clean', 'deferrable and heavy (400 Wh mid): wait for a cle","['clean', 'deferrable and heavy (400 Wh mid): wait for a cle"
+route(),code/fork/modules/green/green,other value,"('clean', 'deferrable and heavy (50 Wh mid): wait for a clea","['clean', 'deferrable and heavy (50 Wh mid): wait for a clea"
+route(),code/fork/modules/green/green,other value,"('premium', 'asked for premium: allowed after local-first es","['premium', 'asked for premium: allowed after local-first es"
+route(),code/fork/modules/green/green,other value,"('local', 'deferrable and heavy (400 Wh mid) on our own box:","['local', 'deferrable and heavy (400 Wh mid) on our own box:"
+route(),code/fork/modules/green/green,other value,"('clean', 'asked for a clean site')","['clean', 'asked for a clean site']"
+route(),code/fork/modules/green/green,other value,"('local', 'local first: our boxes are already on')","['local', 'local first: our boxes are already on']"
+route(),code/fork/modules/green/green,other value,"(None, 'refused: training needs a passed gate (M1-M8)')","[None, 'refused: training needs a passed gate (M1-M8)']"
+route(),code/fork/modules/green/green,other value,"('clean', 'training runs only at a clean site, under its kWh","['clean', 'training runs only at a clean site, under its kWh"
+rows_message(),code/fork/modules/switchboard/switchboard,raised where Python answered,"('msg:gemini/1', [('msg:gemini/1', 'kind', 'message', 'suppl",'TypeError'
+gate_fields(),code/fork/modules/library/library,raised where Python answered,'','AttributeError'
+gate_fields(),code/fork/modules/library/library,raised where Python answered,'missing credit','AttributeError'
+gate_fields(),code/fork/modules/library/library,raised where Python answered,'missing found_by','AttributeError'
+_cp_next(),code/fork/modules/majordomo/majordomo,other value,False,True
+own(),code/fork/installer/connect,raised where Python answered,False,'TypeError'
+_pivot(),code/fork/kernel/semantic_layer,raised where Python answered,"""SELECT entity,\n    MAX(CASE WHEN attr='local.sem.label' TH",'TypeError'
+is_held(),code/fork/modules/bi-blend/blend,raised where Python answered,False,'TypeError'
+subject(),code/fork/modules/pbi-improve/pbi_improve,raised where Python answered,'table:dim_member','TypeError'
+is_held(),code/fork/modules/bi-blend/blend,raised where Python answered,False,'TypeError'
+_prop_line(),code/fork/modules/pbi-improve/pbi_improve,raised where Python answered,'\t\tdisplayFolder: F','TypeError'
+behind_line(),code/fork/modules/process-log/process,raised where Python answered,'Process log at #51; behind: gemini (#1); not signed yet: sk,'TypeError'
+norm(),code/fork/modules/savant/fallback/bench,raised where Python answered,'phi4:latest','TypeError'
+mad(),code/fork/modules/savant/hunches/hunches,other value,0.060460829193429655,True
+mad(),code/fork/modules/savant/hunches/hunches,other value,0.03818581703465318,True
+mad(),code/fork/modules/savant/hunches/hunches,other value,0.04399463822437988,True
+mad(),code/fork/modules/savant/hunches/hunches,other value,0.038431764703292126,True
+mad(),code/fork/modules/savant/hunches/hunches,other value,0.04299127431752314,True
+bucket(),code/fork/modules/savant/hunches/hunches,raised where Python answered,"{'gd>0.2': 1.0, 'gd>0.5': 1.0}",'TypeError'
+mad(),code/fork/modules/savant/hunches/hunches,other value,0.058905562870203654,True
+mad(),code/fork/modules/savant/hunches/hunches,other value,0.07465245763094175,True
+mad(),code/fork/modules/savant/hunches/hunches,other value,0.0382912240546609,True
+mad(),code/fork/modules/savant/hunches/hunches,other value,0.044716653222430125,True
+mad(),code/fork/modules/savant/hunches/hunches,other value,0.02912493237586755,True
+mad(),code/fork/modules/savant/hunches/hunches,other value,0.05115252244738144,True
+is_held(),code/fork/modules/bi-blend/blend,raised where Python answered,False,'TypeError'
+type_class(),code/fork/modules/savant/features,raised where Python answered,'text','AttributeError'
+type_class(),code/fork/modules/savant/features,raised where Python answered,'int','AttributeError'
+type_class(),code/fork/modules/savant/features,raised where Python answered,'date','AttributeError'
+house_rules(),code/fork/modules/switchboard/communities/voices,raised where Python answered,['- Be brief and concrete: five lines at most. Speak as your,'TypeError'
+fitting(),code/fork/modules/switchboard/communities/voices,raised where Python answered,"[{'community': 'hearth', 'community_name': 'Ember', 'speaker",'TypeError'
+report_body(),code/fork/modules/switchboard/communities/voices,raised where Python answered,'ram_gb=120 ollama=no models=0 state=warming','TypeError'
+report_body(),code/fork/modules/switchboard/communities/voices,raised where Python answered,'ram_gb=128 ollama=yes models=2','TypeError'
+starts_at_sign_in(),code/fork/modules/switchboard/communities/voices,raised where Python answered,"['Startup\\Ollama.lnk (target unchecked)', 'Run\\OllamaServe",'TypeError'
+fitting(),code/fork/modules/switchboard/communities/voices,raised where Python answered,"[{'community': 'hearth', 'community_name': 'Ember', 'speaker",'TypeError'
+rows_message(),code/fork/modules/switchboard/switchboard,raised where Python answered,"('msg:codex/1', [('msg:codex/1', 'kind', 'message', 'supplie",'TypeError'
+rows_message(),code/fork/modules/switchboard/switchboard,raised where Python answered,"('msg:codex/3', [('msg:codex/3', 'kind', 'message', 'supplie",'TypeError'
+rows_message(),code/fork/modules/switchboard/switchboard,raised where Python answered,"('msg:will/2', [('msg:will/2', 'kind', 'message', 'supplied'",'TypeError'
+rows_message(),code/fork/modules/switchboard/switchboard,raised where Python answered,"('msg:argon/2', [('msg:argon/2', 'kind', 'message', 'supplie",'TypeError'
+rows_message(),code/fork/modules/switchboard/switchboard,raised where Python answered,"('msg:beast-claude/2', [('msg:beast-claude/2', 'kind', 'mess",'TypeError'
+rows_message(),code/fork/modules/switchboard/switchboard,raised where Python answered,"('msg:codex/2', [('msg:codex/2', 'kind', 'message', 'supplie",'TypeError'
+rows_message(),code/fork/modules/switchboard/switchboard,raised where Python answered,"('msg:cloud/2', [('msg:cloud/2', 'kind', 'message', 'supplie",'TypeError'
+rows_message(),code/fork/modules/switchboard/switchboard,raised where Python answered,"('msg:will/4', [('msg:will/4', 'kind', 'message', 'supplied'",'TypeError'
+_agents(),code/fork/project/build_project,raised where Python answered,[],'AttributeError'
+_agents(),code/fork/project/build_project,raised where Python answered,['agent:steward'],'AttributeError'
+_agents(),code/fork/project/build_project,raised where Python answered,['agent:argon'],'AttributeError'
+_pivot(),code/fork/kernel/semantic_layer,raised where Python answered,"""SELECT entity,\n    MAX(CASE WHEN attr='local.sem.label' TH",'TypeError'
+claim_entity(),code/fork/semantic-layer/ux/pipeline_bridge,raised where Python answered,'clm:BB:BB002401761#v1','TypeError'
+claim_entity(),code/fork/semantic-layer/ux/pipeline_bridge,raised where Python answered,'clm:BB:BB002401761#v1','TypeError'
+_pivot(),code/fork/kernel/semantic_layer,raised where Python answered,"""SELECT entity,\n    MAX(CASE WHEN attr='local.sem.label' TH",'TypeError'

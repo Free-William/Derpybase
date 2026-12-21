@@ -153,6 +153,15 @@ def allowance_body(**kw):
     return "; ".join("%s=%s" % (k, kw[k]) for k in ALLOW_KEYS if kw.get(k) not in (None, ""))
 
 
+import os as _os, sys as _sys  # Derpish fork (make_fork.py)
+_dhome = [_d for _d in (_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo"), _os.environ.get("DERPISH_FORK_HOME", "")) if _d and _os.path.isfile(_os.path.join(_d, "dfork.py"))]
+if _dhome or _os.environ.get("DERPISH_FORK_STRICT"):
+    _sys.path.insert(0, _dhome[0] if _dhome else "")
+    import dfork as _dfork
+else:
+    class _dfork:
+        said = staticmethod(lambda program, scope: (lambda f: f))
+@_dfork.said("parse_allowance()", "code/fork/modules/handover/handover")
 def parse_allowance(body):
     out = {}
     for part in body.split(";"):
@@ -555,6 +564,7 @@ def start_here(agents, plan, v, stamp):
     return "\n".join(lines)
 
 
+@_dfork.said("open_now()", "code/fork/modules/handover/handover")
 def open_now(v, claimable):
     if v.get("unread"):
         return ("Work status unavailable: this copy was built without the switchboard bus. Read the bus yourself "

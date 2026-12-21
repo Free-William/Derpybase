@@ -35,15 +35,26 @@ NEEDED_RULES = ("for-not-as", "grounded", "no-invent", "no-relay")
 CLOUD = "Your cloud agent"
 
 
+import os as _os, sys as _sys  # Derpish fork (make_fork.py)
+_dhome = [_d for _d in (_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "modules", "derpish", "findings", "fork-repo"), _os.environ.get("DERPISH_FORK_HOME", "")) if _d and _os.path.isfile(_os.path.join(_d, "dfork.py"))]
+if _dhome or _os.environ.get("DERPISH_FORK_STRICT"):
+    _sys.path.insert(0, _dhome[0] if _dhome else "")
+    import dfork as _dfork
+else:
+    class _dfork:
+        said = staticmethod(lambda program, scope: (lambda f: f))
+@_dfork.said("rows()", "code/fork/modules/switchboard/communities/interpret")
 def rows(d, kind):
     return [r for r in d.get("interpreting", []) if r["kind"] == kind]
 
 
+@_dfork.said("one()", "code/fork/modules/switchboard/communities/interpret")
 def one(d, kind, default=""):
     r = rows(d, kind)
     return r[0]["text"] if r else default
 
 
+@_dfork.said("interpreter()", "code/fork/modules/switchboard/communities/interpret")
 def interpreter(d):
     return one(d, "who", "hearth")
 
@@ -149,6 +160,7 @@ def packet(d, home, play_sources=()):
     return "\n".join(lines)
 
 
+@_dfork.said("tell()", "code/fork/modules/switchboard/communities/interpret")
 def tell(d, kind):
     return [r for r in d.get("tellapart", []) if r["kind"] == kind]
 

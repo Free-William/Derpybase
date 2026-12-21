@@ -74,10 +74,20 @@ def plan(front_ip, bind=None, port=None):
     return {"for": front_ip, "bind": bind, "port": int(port or setting("port")), "token": secrets.token_urlsafe(24)}
 
 
+import os as _os, sys as _sys  # Derpish fork (make_fork.py)
+_dhome = [_d for _d in (_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "modules", "derpish", "findings", "fork-repo"), _os.environ.get("DERPISH_FORK_HOME", "")) if _d and _os.path.isfile(_os.path.join(_d, "dfork.py"))]
+if _dhome or _os.environ.get("DERPISH_FORK_STRICT"):
+    _sys.path.insert(0, _dhome[0] if _dhome else "")
+    import dfork as _dfork
+else:
+    class _dfork:
+        said = staticmethod(lambda program, scope: (lambda f: f))
+@_dfork.said("url()", "code/fork/installer/share")
 def url(share):
     return "http://%s:%d/?t=%s" % (share["bind"], share["port"], share["token"])
 
 
+@_dfork.said("offer_body()", "code/fork/installer/share")
 def offer_body(share, box):
     """What goes on the link for the front PC: where to look, for whom. 'off' retires it."""
     return "off" if not share else "url=%s for=%s box=%s" % (url(share), share["for"], box)

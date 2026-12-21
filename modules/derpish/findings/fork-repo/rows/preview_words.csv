@@ -1,0 +1,59 @@
+word,op,takes,gives,family,python_kind,python,arity,says
+says,says,text|thing,text,says,special,f-string,2,{1} with its blanks filled from {2}
+as text,as_text,thing,text,as text,call,str,1,{1} written as text
+trimmed,trimmed,text,text,text,method,strip,0,{1} without spaces at the ends
+trimmed left,trimmed_left,text,text,text,method,lstrip,0,{1} without spaces at the start
+trimmed right,trimmed_right,text,text,text,method,rstrip,0,{1} without spaces at the end
+lower case,lower_case,text,text,text,method,lower,0,{1} in small letters
+upper case,upper_case,text,text,text,method,upper,0,{1} in capitals
+split up,split_up,text,list,text,method,split,0,{1} cut into words
+split by,split_by,text|text,list,text,method,split,1,{1} cut at each {2}
+joined by,joined_by,text|list,text,text,special,join,1,{2} joined with {1} between
+swapped,swapped,text|text|text,text,text,method,replace,2,{1} with each {2} made {3}
+starts with,starts_with,text|text,yes or no,text,method,startswith,1,whether {1} starts with {2}
+ends with,ends_with,text|text,yes or no,text,method,endswith,1,whether {1} ends with {2}
+is missing,is_missing,thing,yes or no,is missing,special,is None,1,whether {1} is missing
+nothing,nothing,,thing,is missing,special,None,0,nothing (Python's None)
+is of kind,is_of_kind,thing|list,yes or no,kind of,call,isinstance,2,whether {1} is one of the kinds {2}
+item at,item_at,thing|thing,thing,part of,special,subscript,2,the item of {1} at {2}
+part of,part_of,thing|thing|thing,thing,part of,special,slice,3,{1} from {2} up to {3}
+count from,count_from,number|number,list,count from,call,range,2,the whole numbers from {1} up to {2}
+remainder of,remainder_of,number|number,number,remainder of,binop,Mod,2,what is left of {1} after dividing by {2}
+whole part of,whole_part_of,number|number,number,whole part of,binop,FloorDiv,2,the whole times {2} goes into {1}
+list of,list_of,thing|thing|thing|thing|thing|thing|thing|thing|thing|thing|thing|thing,list,list of,special,list,12,a list of the things given
+in order,in_order,list,list,in order,call,sorted,1,{1} sorted
+in order by,in_order_by,list|program,list,in order,special,sorted key,2,{1} sorted by {2}
+field or nothing,field_or_nothing,thing|text,thing,is missing,special,get,1,the {2} of {1} or nothing
+keys in order,keys_in_order,thing,list,keys of,method,keys,0,the keys of {1} in the order they were put in
+values in order,values_in_order,thing,list,keys of,method,values,0,the values of {1} in the order they were put in
+as whole number,as_whole_number,thing,number,read number,call,int,1,{1} read as a whole number
+as number,as_number,thing,number,read number,call,float,1,{1} read as a number
+as list,as_list,thing,list,list of,call,list,1,{1} as a list
+size of,size_of,number,number,size of,call,abs,1,how big {1} is ignoring its sign
+smallest of,smallest_of,list,thing,smaller of,special,min list,1,the smallest of {1}
+largest of,largest_of,list,thing,larger of,special,max list,1,the largest of {1}
+rounded to places,rounded_to_places,number|number,number,round,call,round,2,{1} rounded to {2} places
+rounded,rounded,number,number,round,call,round,1,{1} rounded to a whole number
+fold,fold,list|thing|program,thing,fold,special,for,3,start from {2} and work through {1} with {3}
+added to,added_to,list|thing,list,take out,special,append,2,{1} with {2} added at the end
+with item,with_item,thing|thing|thing,thing,part of,special,item assign,3,{1} with {3} put at {2}
+numbered,numbered,list,list,count from,call,enumerate,1,each of {1} with its number from 0
+pairs of,pairs_of,thing,list,pair up,method,items,0,each key of {1} with its value
+empty row,empty_row,,thing,list of,special,{},0,a row with nothing in it yet
+field or,field_or,thing|thing|thing,thing,is missing,special,get default,2,the {2} of {1} or {3}
+as set,as_set,thing,list,list of,call,set,1,the different things in {1}
+as yes or no,as_yes_or_no,thing,yes or no,kind of,call,bool,1,whether {1} counts as yes
+count up to,count_up_to,number,list,count from,call,range,1,the whole numbers from 0 up to {1}
+pattern swapped,pattern_swapped,text|text|text,text,text pattern,call,re.sub,3,{3} with each match of {1} made {2}
+pattern finds,pattern_finds,text|text,list,text pattern,call,re.findall,2,every match of {1} in {2}
+pattern escaped,pattern_escaped,text,text,text pattern,call,re.escape,1,{1} with pattern marks made plain
+pattern matches,pattern_matches,text|text,thing,text pattern,call,re.match,2,whether {2} starts with a match of {1}
+pattern found,pattern_found,text|text,thing,text pattern,call,re.search,2,whether {1} matches somewhere in {2}
+pattern fits,pattern_fits,text|text,thing,text pattern,call,re.fullmatch,2,whether all of {2} matches {1}
+split by at most,split_by_at_most,text|text|number,list,text,method,split,2,{1} cut at each {2} at most {3} times
+cut at,cut_at,text|text,list,text,method,partition,1,{1} cut in three at the first {2}
+filled in,filled_in,text|thing,text,says,special,% text,2,{1} with its blanks filled in from {2}
+fixed list of,fixed_list_of,thing|thing|thing|thing|thing|thing|thing|thing|thing|thing|thing|thing,list,list of,special,tuple,12,a fixed list (a tuple) of the things given
+exactly this many,exactly_this_many,list|number,list,list of,special,a, b = x,2,{1} checked to have exactly {2} parts (Python's unpacking)
+any one where,any_one_where,list|program,yes/no,keep,call,any,2,yes when one of {1} passes {2} (stops at the first yes)
+every one where,every_one_where,list|program,yes/no,keep,call,all,2,yes when every one of {1} passes {2} (stops at the first no)

@@ -284,6 +284,15 @@ def _ents(conn):
 
 
 
+import os as _os, sys as _sys  # Derpish fork (make_fork.py)
+_dhome = [_d for _d in (_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo"), _os.environ.get("DERPISH_FORK_HOME", "")) if _d and _os.path.isfile(_os.path.join(_d, "dfork.py"))]
+if _dhome or _os.environ.get("DERPISH_FORK_STRICT"):
+    _sys.path.insert(0, _dhome[0] if _dhome else "")
+    import dfork as _dfork
+else:
+    class _dfork:
+        said = staticmethod(lambda program, scope: (lambda f: f))
+@_dfork.said("is_local()", "code/fork/modules/switchboard/switchboard")
 def is_local(member):
     """A local model, running on the box itself: no premium tokens spent."""
     return member.get("family") == "open-models"
@@ -553,6 +562,7 @@ def minted_by(ent, writer, ents, at):
     return None
 
 
+@_dfork.said("vm_active()", "code/fork/modules/switchboard/switchboard")
 def vm_active(e):
     return e.get("kind") == "vm" and e.get("want") != "gone" and e.get("state") not in ("gone", "failed")
 
@@ -1219,6 +1229,7 @@ def _publish(bus, writer, rows, beat=True, written_at=None, state_path=None, not
     return name, seq + 1
 
 
+@_dfork.said("rows_message()", "code/fork/modules/switchboard/switchboard")
 def rows_message(writer, seq, body, community="", to="", subject="", re_="", about="", speaks_for=""):
     mid = "msg:%s/%d" % (writer, seq)
     rows = [(mid, "kind", "message", "supplied"), (mid, "author", "member:" + writer, "supplied"),

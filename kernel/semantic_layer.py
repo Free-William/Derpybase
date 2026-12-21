@@ -146,6 +146,15 @@ def install(conn, learned_at):
     conn.execute("CREATE TABLE IF NOT EXISTS sem_usage (run_id TEXT NOT NULL, field TEXT NOT NULL)")
 
 
+import os as _os, sys as _sys  # Derpish fork (make_fork.py)
+_dhome = [_d for _d in (_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "modules", "derpish", "findings", "fork-repo"), _os.environ.get("DERPISH_FORK_HOME", "")) if _d and _os.path.isfile(_os.path.join(_d, "dfork.py"))]
+if _dhome or _os.environ.get("DERPISH_FORK_STRICT"):
+    _sys.path.insert(0, _dhome[0] if _dhome else "")
+    import dfork as _dfork
+else:
+    class _dfork:
+        said = staticmethod(lambda program, scope: (lambda f: f))
+@_dfork.said("_pivot()", "code/fork/kernel/semantic_layer")
 def _pivot(prefix, attrs, extra=""):
     cols = ",\n    ".join("MAX(CASE WHEN attr='%s%s' THEN value END) AS %s" % (P, a, a) for a in attrs)
     return ("SELECT entity,\n    %s,\n    CASE WHEN SUM(approval <> 'approved') = 0 THEN 'approved' ELSE 'proposed' END AS approval%s\n"
@@ -213,6 +222,7 @@ def _rows(conn, sql, args=()):
     return [dict(zip(names, r)) for r in cur.fetchall()]
 
 
+@_dfork.said("covers_day()", "code/fork/kernel/semantic_layer")
 def covers_day(alias, day, day2=None):
     """SQL: the span on `alias` covers calendar day `day`. One interval contract everywhere (spec 18.6, 19.1; Will,
     2026-12-13): valid_from and valid_to are calendar days and both are included, so a span is read against calendar
@@ -223,6 +233,7 @@ def covers_day(alias, day, day2=None):
             " <= %svalid_to)" % (alias, alias, day, alias, day2 or day, alias))
 
 
+@_dfork.said("covers_month()", "code/fork/kernel/semantic_layer")
 def covers_month(alias, month_start):
     """SQL: the span on `alias` covers at least one day of the calendar month starting on `month_start` (a month
     dimension row): it starts on or before the month's last day and ends on or after its first day."""
@@ -1455,6 +1466,7 @@ def _approved(conn, kind):
     return out
 
 
+@_dfork.said("_valid_on()", "code/fork/kernel/semantic_layer")
 def _valid_on(vf, vt, at):
     """The tall hop's test, in Python (covers_day): valid_from <= at <= valid_to, open ends allowed; no date means
     only undated rows."""

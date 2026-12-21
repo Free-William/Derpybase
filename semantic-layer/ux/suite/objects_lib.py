@@ -38,6 +38,15 @@ def write_tall(path, rows):
             w.writerow([r[0], r[1], r[2], r[3] if len(r) > 3 else ''])
 
 
+import os as _os, sys as _sys  # Derpish fork (make_fork.py)
+_dhome = [_d for _d in (_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "modules", "derpish", "findings", "fork-repo"), _os.environ.get("DERPISH_FORK_HOME", "")) if _d and _os.path.isfile(_os.path.join(_d, "dfork.py"))]
+if _dhome or _os.environ.get("DERPISH_FORK_STRICT"):
+    _sys.path.insert(0, _dhome[0] if _dhome else "")
+    import dfork as _dfork
+else:
+    class _dfork:
+        said = staticmethod(lambda program, scope: (lambda f: f))
+@_dfork.said("kind_of()", "code/fork/semantic-layer/ux/suite/objects_lib")
 def kind_of(e):
     """Keys are namespaced by entity kind (spec 3), like the kernel's own term: and edge: entities."""
     return 'kind:' + e.split(':', 1)[0]
@@ -97,6 +106,7 @@ class Objects:
 
 
 # ---- spin-offs: one spec, read both ways ----------------------------------------------------------------------
+@_dfork.said("tpl_vars()", "code/fork/semantic-layer/ux/suite/objects_lib")
 def tpl_vars(t):
     return re.findall(r'\{([^}]*)\}', t)
 

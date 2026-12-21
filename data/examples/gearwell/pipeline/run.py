@@ -65,6 +65,15 @@ def nd(x):
     return d
 
 
+import os as _os, sys as _sys  # Derpish fork (make_fork.py)
+_dhome = [_d for _d in (_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "..", "modules", "derpish", "findings", "fork-repo"), _os.environ.get("DERPISH_FORK_HOME", "")) if _d and _os.path.isfile(_os.path.join(_d, "dfork.py"))]
+if _dhome or _os.environ.get("DERPISH_FORK_STRICT"):
+    _sys.path.insert(0, _dhome[0] if _dhome else "")
+    import dfork as _dfork
+else:
+    class _dfork:
+        said = staticmethod(lambda program, scope: (lambda f: f))
+@_dfork.said("nx()", "code/fork/data/examples/gearwell/pipeline/run")
 def nx(x):
     return (x or "").replace(".", "").strip().upper()
 
@@ -96,6 +105,7 @@ def npi_ok(npi):
     return int((10 - total % 10) % 10 == int(s[9]))
 
 
+@_dfork.said("preview()", "code/fork/data/examples/gearwell/pipeline/run")
 def preview(done, drops):
     """What a resumed run will do, said before it writes. `done` holds the layer markers already timed, which
     include the dictionary's 'start'; only dated months count. A gap (February missing between January and March)

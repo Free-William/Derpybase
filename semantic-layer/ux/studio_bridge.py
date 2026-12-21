@@ -27,6 +27,15 @@ import semantic_layer as sl  # noqa: E402
 AT = "2025-10-06T00:00:00Z"
 TYPES = type_map("studio.to.kernel")
 CARD = {"1:N": "one_to_many", "N:1": "many_to_one", "1:1": "one_to_one", "N:N": "many_to_many"}
+import os as _os, sys as _sys  # Derpish fork (make_fork.py)
+_dhome = [_d for _d in (_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo"), _os.environ.get("DERPISH_FORK_HOME", "")) if _d and _os.path.isfile(_os.path.join(_d, "dfork.py"))]
+if _dhome or _os.environ.get("DERPISH_FORK_STRICT"):
+    _sys.path.insert(0, _dhome[0] if _dhome else "")
+    import dfork as _dfork
+else:
+    class _dfork:
+        said = staticmethod(lambda program, scope: (lambda f: f))
+@_dfork.said("additivity_code()", "code/fork/semantic-layer/ux/studio_bridge")
 def additivity_code(words):
     """The planner needs a code; the draft wrote words. Keep both: the code for checks, the words for people."""
     w = (words or "").lower()

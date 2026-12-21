@@ -92,6 +92,15 @@ def entity(table_name, known=()):
     return t
 
 
+import os as _os, sys as _sys  # Derpish fork (make_fork.py)
+_dhome = [_d for _d in (_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo"), _os.environ.get("DERPISH_FORK_HOME", "")) if _d and _os.path.isfile(_os.path.join(_d, "dfork.py"))]
+if _dhome or _os.environ.get("DERPISH_FORK_STRICT"):
+    _sys.path.insert(0, _dhome[0] if _dhome else "")
+    import dfork as _dfork
+else:
+    class _dfork:
+        said = staticmethod(lambda program, scope: (lambda f: f))
+@_dfork.said("type_class()", "code/fork/modules/savant/features")
 def type_class(t):
     t = (t or "").lower()
     if t.startswith(("int", "bigint", "smallint")):
@@ -132,6 +141,7 @@ def value_profile(vals):
     return p
 
 
+@_dfork.said("uniq_bucket()", "code/fork/modules/savant/features")
 def uniq_bucket(r):
     return "1" if r >= 0.999 else ">.9" if r > 0.9 else ">.5" if r > 0.5 else ">.1" if r > 0.1 else "low"
 

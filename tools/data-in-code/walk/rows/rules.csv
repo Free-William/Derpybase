@@ -1,0 +1,11 @@
+order,rule,bucket,applies_to,says,why
+1,docstring,prose,py,"A string that is the first statement of a module, class or function.",Prose travels as its own fill (code-layer slot doc).
+2,wiring,wiring,py|js,"import/require/export lines, if __name__ guards, class headers, pass, 'use strict'.",Rows need no imports.
+3,shape,card:proven,py,"The line is inside a member of an exact code-layer shape (T### whole function or P### block) that rebuilt from its rows.","Measured by rebuild, not guessed."
+4,long-text,card:template,py|js,"The statement holds a string or template literal of 3+ lines, or SQL of any length.",A text with blanks is a card.
+5,cli,rows:data,py,"argparse add_argument / ArgumentParser calls with only plain values.",Command-line options are a table of name/default/help.
+6,literal,rows:data,py|js,"The value is a literal map/list/table whose leaves are 80% or more plain values (at least 3 leaves), or a call whose arguments are all plain values and at least 3.",Same threshold as tools/data-in-code/rules.csv min_scalar_share.
+7,decision-table,rows:data,py|js,"An if/elif (or switch) chain of 3+ arms where each test compares one name to a plain value and each arm returns or sets a plain value.",That is a two-column lookup table written as code.
+8,host,host,py|js,"Any call, name or property that matches markers.csv (files, db, net, process, clock, random, DOM, canvas, sound, libraries), or try/with/await/global.",Something outside the program has to do it.
+9,words,rows:logic,py|js,"Every construct in the statement maps to a Derpish word in modules/derpish/rows/words.csv (constructs.csv says which), or is structure (naming, returning, calling our own programs).",Checked against the live word list on every run.
+10,missing-word,rows:needs-word,py|js,"Some construct maps to a word Derpish doesn't have yet, or to an unmapped call; gaps.csv counts the lines each missing word would free.",Measured gap list for the Derpish thread.

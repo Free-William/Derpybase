@@ -1,0 +1,6 @@
+key,value
+name,fork-repo
+version,1
+scope,code/fork
+needs,
+says,"The Derpish fork of our repo (Will, 2026-12-20): every plain function make_fork.py could say in Derpish."

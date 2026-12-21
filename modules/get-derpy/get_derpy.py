@@ -59,6 +59,15 @@ def table(head, body):
     return "\n".join(out)
 
 
+import os as _os, sys as _sys  # Derpish fork (make_fork.py)
+_dhome = [_d for _d in (_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "modules", "derpish", "findings", "fork-repo"), _os.environ.get("DERPISH_FORK_HOME", "")) if _d and _os.path.isfile(_os.path.join(_d, "dfork.py"))]
+if _dhome or _os.environ.get("DERPISH_FORK_STRICT"):
+    _sys.path.insert(0, _dhome[0] if _dhome else "")
+    import dfork as _dfork
+else:
+    class _dfork:
+        said = staticmethod(lambda program, scope: (lambda f: f))
+@_dfork.said("link()", "code/fork/modules/get-derpy/get_derpy")
 def link(target):
     if not target:
         return ""
@@ -118,11 +127,13 @@ def render(folder=None):
     return "\n".join(out).rstrip() + "\n"
 
 
+@_dfork.said("band()", "code/fork/modules/get-derpy/get_derpy")
 def band(h):
     a, b = h["memory_gb_from"], h["memory_gb_to"]
     return "%s GB or more" % a if not b else ("under %s GB" % b if a == "0" else "%s to %s GB" % (a, b))
 
 
+@_dfork.said("split()", "code/fork/modules/get-derpy/get_derpy")
 def split(text):
     return [t.strip().split(" ")[0] for t in (text or "").split(",") if t.strip()]
 

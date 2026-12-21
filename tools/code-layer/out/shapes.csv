@@ -1,0 +1,549 @@
+shape,key,lang,text,slot_kinds,members,tested
+T001,py-6dc328ce7ee8,python,"def {1}({2}):
+    with open(os.path.join({3}, {4}), {6}={5}, {8}={7}) as f:
+        return list(csv.DictReader(f))",def;arg;name;name;const;kw;const;kw,10,rebuilt 10/10; derived from text 10/10
+T002,py-b3459fbeef73,python,"def {1}(self):
+    d = copy.deepcopy(self.d)
+    d[{2}][0][{3}] = {4}
+    self.assertTrue(any(({5} in b for b in green.check(d))))",def;const;const;const;const,5,rebuilt 5/5; derived from text 5/5
+T003,py-207ba8880c54,python,"def {1}(self):
+    self.edit({2}, {3}, {4}, {5})
+    self.assertTrue(any(({6} in e for e in g.problems(self.tmp))))",def;const;const;const;const;const,6,rebuilt 6/6; derived from text 6/6
+T004,py-19d3861de26b,python,"def edge({1}, at, eid, frm, kind, to, source):
+    for a, v in (('from', frm), ('kind', kind), ('to', to), ('rule', 'set by ' + source)):
+        add({2}, at, eid, a, v, source)",arg;name,6,rebuilt 6/6; derived from text 6/6
+T005,py-49fca1f6798d,python,"def {1}({2}):
+    h = hashlib.sha256()
+    with open({3}, 'rb') as {4}:
+        for chunk in iter(lambda: {4}.read(1 << {5}), b''):
+            h.update(chunk)
+    return h.hexdigest()",def;arg;name;name;const,3,rebuilt 3/3; derived from text 3/3
+T006,py-fc8be68ab9fe,python,"def {1}(name):
+    with open(os.path.join({2}, name), {4}={3}) as f:
+        return list(csv.DictReader(f))",def;name;const;kw,5,rebuilt 5/5; derived from text 5/5
+T007,py-892bbdc73568,python,"def {1}(self):
+    self.append({2}, {3})
+    self.assertTrue(any(({4} in p for p in self.problems())))",def;const;const;const,5,rebuilt 5/5; derived from text 5/5
+T008,py-12f36d485e05,python,"def run_js(self, name):
+    r = subprocess.run([NODE, os.path.join({1}, name), self.page], capture_output=True, text=True, timeout={2})
+    if 'SKIP' in r.stdout:
+        self.skipTest(r.stdout.strip())
+    self.assertEqual(r.returncode, 0, r.stdout[-3000:] + r.stderr[-2000:])",name;const,3,rebuilt 3/3; derived from text 3/3
+T009,py-62899b1196d6,python,"def add({1}, at, ent, attr, value, source, origin='observed'):
+    rows.append([{2}, at, ent, attr, value, source, origin, ''])",arg;name,6,rebuilt 6/6; derived from text 6/6
+T010,py-a71dd6397676,python,"def {1}():
+    return {2}.datetime.now({2}.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')",def;name,6,rebuilt 6/6; derived from text 6/6
+T011,py-f4d80324cb07,python,"def {1}(path):
+    if not os.path.exists(path):
+        return []
+    with open(path, newline='', encoding='utf-8') as f:
+        return list(csv.DictReader(f))",def,3,rebuilt 3/3; derived from text 3/3
+T012,py-09b2dbc6f880,python,"def {1}(name):
+    with open(os.path.join({2}, name + '.csv'), newline='', encoding='utf-8') as f:
+        return list(csv.DictReader(f))",def;name,4,rebuilt 4/4; derived from text 4/4
+T013,py-8b3e58c96c83,python,"def {1}(name, {2}={3}):
+    with open(os.path.join({4}, name), newline='', encoding='utf-8') as {5}:
+        return list(csv.DictReader({5}))",def;arg;name;name;name,4,rebuilt 4/4; derived from text 4/4
+T014,py-96dad51bf551,python,"def {1}({2}, what):
+    print(({4} if {3} else 'FAIL ') + what)
+    if not {3}:
+        {5}.append(what)",def;arg;name;const;name,3,rebuilt 3/3; derived from text 3/3
+T015,py-7c4aad62aa48,python,"def skipped(root):
+    out = set()
+    for name, col in (('skip.csv', 'path'), ('generated.csv', 'output')):
+        p = os.path.join(root, 'tools', 'dup-scan', name)
+        if os.path.exists(p):
+            with open(p, encoding='utf-8') as f:
+                out |= {r[col] for r in csv.DictReader(f) if r.get(col)}
+    return {s for s in out if not s.startswith('kernel')}",,2,rebuilt 2/2; derived from text 2/2
+T016,py-5ceda419eb91,python,"def edit(fn):
+    d = copy.deepcopy(D)
+    fn(d)
+    return d",,3,rebuilt 3/3; derived from text 3/3
+T017,py-d6a0885ccd19,python,"def {1}(self):
+    self.t.put({2}, '')
+    self.t.put({3}, {4})
+    self.assertIn({5}, self.t.rules())",def;const;const;const;const,3,rebuilt 3/3; derived from text 3/3
+T018,py-ae3a7c10fe40,python,"def {1}(src, r):
+    if src == 'BB':
+        return (r['claim_id'], r['version_no'])
+    if src == 'HW':
+        return (r['hw_claim_id'], r['adj_seq'])
+    return (r['batch_id'], r['source_seq'], r['icn'])",def,2,rebuilt 2/2; derived from text 2/2
+T019,py-192cf511c57a,python,"def {1}(path):
+    with open(path, encoding='utf-8') as f:
+        return f.read()",def,3,rebuilt 3/3; derived from text 3/3
+T020,py-81ab0eb0cb03,python,"def {1}(name, {2}=None):
+    with open(os.path.join({3} or ROWS, name + '.csv'), {5}={4}, {7}={6}) as {8}:
+        return list(csv.DictReader({8}))",def;arg;name;const;kw;const;kw;name,3,rebuilt 3/3; derived from text 3/3
+T021,py-9c905bca568e,python,"def {1}(self):
+    with self.assertRaises(SystemExit):
+        P.build(os.path.join(self.d, 't.html'), self.slots({2}))",def;const,3,rebuilt 3/3; derived from text 3/3
+T022,py-49d20951a9c2,python,"def {1}(self):
+    d = edit(lambda d: next((r for r in d['roster'] if r['id'] == {2})).update({4}={3}))
+    self.assertIn({5}, rules(d))",def;const;const;kw;const,3,rebuilt 3/3; derived from text 3/3
+T023,py-f7f8c42e2b2f,python,"def {1}(self):
+    self.opened()
+    self.option('a')
+    self.option('b')
+    self.assertNotIn('K9', {f['check'] for f in self.flags({2})[1]})
+    self.assertIn(('K9', 'fork:x'), self.ids(self.flags({3})[1]))",def;const;const,2,rebuilt 2/2; derived from text 2/2
+T024,py-b923d00cb8b6,python,"def var(self, step):
+    return 's%d' % [s['name'] for s in self.p.steps].index(step)",,4,rebuilt 4/4; derived from text 4/4
+T025,py-8b874ab6de19,python,"def {1}(self):
+    self.t.manifest({2}, {3}, {4})
+    self.assertIn('R5', self.t.rules())",def;const;const;const,3,rebuilt 3/3; derived from text 3/3
+T026,py-ff0d15d7b373,python,"def {1}(self):
+    d = self._copy()
+    {2} = d / 'trials' / 't1' / {3}
+    {2}.write_text({2}.read_text() + {4})
+    self.assertIn({5}, [{6}[0] for {6} in carry.check(d / 'trials', d / 'rows')])",def;name;const;const;const;name,2,rebuilt 2/2; derived from text 2/2
+T027,py-d7b5bc375344,python,"def {1}(self):
+    db = dbc.connect(self.{2})
+    cat = dbc.catalog(db)
+    ir, _ = blend.build_ir(blend.read_rows(self.{3}), cat)
+    self._match(blend.db_witness(db, ir, WITNESS))",def;attr;attr,2,rebuilt 2/2; derived from text 2/2
+T028,py-0d9bfecbfcd3,python,"def {1}(self):
+    bus, c = new_bus()
+    self.mint(bus, c, {3}={2})
+    f, e = fold(bus)
+    self.assertNotIn({4}, e)",def;const;kw;const,2,rebuilt 2/2; derived from text 2/2
+T029,py-dcfcba8c14d1,python,"def {1}(self, {2}, scope):
+    for s in self.chain(scope):
+        if (s, {3}) in self.{4}:
+            return self.{4}[s, {3}]
+    return None",def;arg;name;attr,2,rebuilt 2/2; derived from text 2/2
+T030,py-f4e212d118e4,python,"def check(name, cond):
+    CHECKS['n'] += 1
+    if not cond:
+        CHECKS['failed'].append(name)
+        print('FAIL', name)",,2,rebuilt 2/2; derived from text 2/2
+T031,py-ea7f9cf59f46,python,"def {1}(self, n):
+    self.generic_visit(n)
+    if n.{2}:
+        n.{2} = self.slot({3}, n.{2})
+    return n",def;attr;const,2,rebuilt 2/2; derived from text 2/2
+T032,py-65e9139b4dd7,python,"def {1}(xs, key):
+    out = {}
+    for x in xs:
+        out.setdefault(key(x), []).append(x)
+    return {k: out[k] for k in held_last(out)}",def,2,rebuilt 2/2; derived from text 2/2
+T033,py-fb945a504008,python,"def tearDown(self):
+    self.C.say = self._say
+    self.C._send = self._send
+    Base.tearDown(self)",,2,rebuilt 2/2; derived from text 2/2
+T034,py-8eadf8904aec,python,"def query(self, sql):
+    cur = self.con.execute(guard(sql))
+    cols = [d[0] for d in cur.description]
+    return [dict(zip(cols, r)) for r in cur.fetchall()]",,2,rebuilt 2/2; derived from text 2/2
+T035,py-dbf40521b0de,python,"def {1}(self):
+    r = node({2})
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+    self.assertRegex(r.stdout, {3})",def;const;const,2,rebuilt 2/2; derived from text 2/2
+T036,py-68d0f1546719,python,"def {1}(self):
+    self.assertEqual({2}.check(self.{3}), [])",def;name;attr,3,rebuilt 3/3; derived from text 3/3
+T037,py-46f95540f63a,python,"def {1}():
+    with open(HERE / {2}, {4}={3}, {6}={5}) as fh:
+        return list(csv.DictReader(fh))",def;const;const;kw;const;kw,2,rebuilt 2/2; derived from text 2/2
+T038,py-33029d7e2eb0,python,"def check(name, ok, detail=''):
+    RESULTS.append((name, bool(ok), detail))",,3,rebuilt 3/3; derived from text 3/3
+T039,py-90eb524a2e0b,python,"@classmethod
+def setUpClass(cls):
+    cls.tmp = tempfile.mkdtemp(prefix={1})
+    cls.url = dw.build_sqlite(os.path.join(cls.tmp, 'sq'))
+    cls.meta = os.path.join(cls.tmp, 'sq', 'metadata.csv')",const,2,rebuilt 2/2; derived from text 2/2
+T040,py-bf7417cfd232,python,"def {1}(self):
+    self.opened()
+    self.option('a', {2}, {3})
+    self.assertIn(({4}, 'fork:x/a'), self.ids(self.flags()[1]))",def;const;const;const,2,rebuilt 2/2; derived from text 2/2
+T041,py-77f6f4440a3d,python,"def {1}(self):
+    self.assertIn({2}, trip(lambda r, d: r.update({4}={3}), {5}))",def;const;const;kw;const,3,rebuilt 3/3; derived from text 3/3
+T042,py-ac30bfcf437d,python,"def setUp(self):
+    self.tmp = tempfile.mkdtemp()
+    for f in os.listdir({1}.ROWS):
+        shutil.copy(os.path.join({1}.ROWS, f), self.tmp)",name,2,rebuilt 2/2; derived from text 2/2
+T043,py-c7ec817d4ca2,python,"def {1}(self):
+    self.t.put('tools/core-line/parts.csv', PARTS.replace({2}, {3}))
+    self.t.put({4}, '')
+    self.assertIn('R4', self.t.rules())",def;const;const;const,2,rebuilt 2/2; derived from text 2/2
+T044,py-ccdf7df5a8af,python,"def {1}(self):
+    self.assertEqual(call(row(cause={2}), row(cause={2}, family={3}, run='r2')), {4})",def;const;const;const,3,rebuilt 3/3; derived from text 3/3
+T045,py-8b4556942cae,python,"def {1}(self):
+    h.append([{'at': h.now(), 'by': {2}, 'item': {3}, 'attr': {4}, 'value': {5}}], self.d)
+    self.assertIn({6}, [c for c, _ in h.run_checks(self.d)])",def;const;const;const;const;const,2,rebuilt 2/2; derived from text 2/2
+T046,py-d6d3debd1109,python,"def {1}(self):
+    self.good('irreversible')
+    forks.append([*pick({2}, '2026-12-08T12:00Z')], self.tmp)
+    self.assertIn(('K7', 'fork:x'), self.ids(self.flags()[1]))",def;const,2,rebuilt 2/2; derived from text 2/2
+T047,py-079ed4e88743,python,"def {1}(self):
+    self.assertIn({2}, trip(lambda r, d: r.update({4}={3})))",def;const;const;kw,3,rebuilt 3/3; derived from text 3/3
+T048,py-b9bc38ae5e39,python,"def {1}(self):
+    self.{2}(ho.advise(self.a(window_used={3}, window_resets=sb.utc(T0 + {4} * {5})), T0)[0], {6})",def;attr;const;const;const;const,3,rebuilt 3/3; derived from text 3/3
+T049,py-4db09b99c8f1,python,"def {1}(self):
+    result = compare(self.first, self.view({2}))
+    self.assertEqual(result['origins.csv'], dict(added={3}, removed={3}, changed={4}, schema=False))",def;const;const;const,2,rebuilt 2/2; derived from text 2/2
+T050,py-5ac656a159cf,python,"def ok(good, what):
+    RESULTS.append((good, what))
+    print(('ok   ' if good else 'FAIL ') + what)",,2,rebuilt 2/2; derived from text 2/2
+T051,py-bc268bd351fb,python,"def {1}(rows=ROWS):
+    p = os.path.join(rows, {2})
+    return read_csv(p) if os.path.exists(p) else []",def;const,2,rebuilt 2/2; derived from text 2/2
+T052,py-fd8407dd7228,python,"def emit(self, s, depth={1}):
+    for ln in s.split('\n'):
+        self.lines.append('    ' * depth + ln)",const,2,rebuilt 2/2; derived from text 2/2
+T053,py-fedb0c2ead79,python,"def {1}(self):
+    d = edit(lambda d: d[{2}][0].update({4}={3}))
+    self.assertIn({5}, rules(d))",def;const;const;kw;const,2,rebuilt 2/2; derived from text 2/2
+T054,py-c3301fb352b6,python,"def {1}(self):
+    r = self._csv({2})
+    return bool(r) and r[-1]['on'] == 'yes'",def;const,2,rebuilt 2/2; derived from text 2/2
+T055,py-5c0517a267f0,python,"def {1}(path, {2}):
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        f.write({3})",def;arg;name,2,rebuilt 2/2; derived from text 2/2
+T056,py-f4df8886a00f,python,"def rows(name):
+    with open(os.path.join(HERE, 'rows', name), {2}={1}, {4}={3}) as f:
+        return list(csv.DictReader(f))",const;kw;const;kw,2,rebuilt 2/2; derived from text 2/2
+T057,py-a8014ae7ceb9,python,"def {1}(self):
+    self.assertIn({2}, rules(edit(lambda d: [{3}.update({5}={4}) for {3} in d[{6}] if {3}[{7}] == {8}])))",def;const;name;const;kw;const;const;const,2,rebuilt 2/2; derived from text 2/2
+T058,py-e1b8924bb7e9,python,"def {1}(name):
+    with open({2} / name, newline='', encoding='utf-8') as fh:
+        return list(csv.DictReader(fh))",def;name,2,rebuilt 2/2; derived from text 2/2
+T059,py-636e72e5e648,python,"def {1}(self):
+    rows = [self.row(id=str(i), p='0.9', outcome={2}) for i in range(20)]
+    self.{3}(almanac.score(rows)['beats_baseline'])",def;const;attr,2,rebuilt 2/2; derived from text 2/2
+T060,py-2b183afcdcf9,python,"def {1}(T):
+    return {r['word']: r for r in csv.DictReader(open(os.path.join(T.rows, 'lowering.csv'), encoding='utf-8'))}",def,2,rebuilt 2/2; derived from text 2/2
+T061,py-9a0102bdbe81,python,"def at(self, minutes):
+    self.t = T0 + minutes * 60
+    return sb.utc(self.t)",,2,rebuilt 2/2; derived from text 2/2
+T062,py-dbc9220bc5b7,python,"def {1}(self):
+    self.rewrite({2}, lambda rows: rows + [dict(rows[0])])
+    self.assertRaises(forks.Refused, forks.load_rules, self.tmp)",def;const,2,rebuilt 2/2; derived from text 2/2
+T063,py-a3f2ea5d691b,python,"def {1}(self):
+    self.assertEqual(self.a.ask(self.LAYER, {2})[{3}], {4})",def;const;const;const,2,rebuilt 2/2; derived from text 2/2
+T064,py-528bdb82f50d,python,"def {1}({2}):
+    return ({3} or '').replace('.', '').strip().upper()",def;arg;name,2,rebuilt 2/2; derived from text 2/2
+T065,py-1f01c0a7f82d,python,"def {1}({2}):
+    return re.sub('[^a-z0-9]+', '-', {3}.lower()).strip('-')",def;arg;name,2,rebuilt 2/2; derived from text 2/2
+T066,py-31040c495b30,python,"def _depth(line):
+    return len(line) - len(line.lstrip('\t'))",,2,rebuilt 2/2; derived from text 2/2
+T067,py-7e40a039d2cf,python,"def {1}(self):
+    self.refuse([row('fork:x', 'why', 'w', {3}={2})], {4})",def;const;kw;const,2,rebuilt 2/2; derived from text 2/2
+T068,py-9e4faf234ae6,python,"def {1}(self):
+    self.assertEqual((self.out[{2}]['status'], self.out[{2}]['taxon']), ({3}, {4}))",def;const;const;const,2,rebuilt 2/2; derived from text 2/2
+T069,py-9d0378a680e1,python,"def {1}(rows=ROWS):
+    return {r[{2}]: r for r in read_csv(os.path.join(rows, {3}))}",def;const;const,2,rebuilt 2/2; derived from text 2/2
+T070,py-087f96710077,python,"def load(rows=None):
+    return {{1}: {2}({1}, rows) for {1} in {3}}",name;name;name,2,rebuilt 2/2; derived from text 2/2
+T071,py-a09db973dddd,python,"def {1}(d, kind):
+    return [r for r in d.get({2}, []) if r['kind'] == kind]",def;const,2,rebuilt 2/2; derived from text 2/2
+T072,py-d5b37bc00e83,python,"def accept(fill_path, rows_path, who='fill'):
+    return bi_review.accept(fill_path, rows_path, who, WRITABLE, check_value)",,2,rebuilt 2/2; derived from text 2/2
+T073,py-5232a6c0fccd,python,"def rules(d):
+    return {f[0] + ' ' + f[1] for f in {1}.check(d)}",name,2,rebuilt 2/2; derived from text 2/2
+T074,py-691f925f181a,python,"def approve_all(rows_path, origin=None, who='person', kinds=DEFAULT_KINDS):
+    return bi_review.approve_all(rows_path, origin, who, kinds, KINDS)",,2,rebuilt 2/2; derived from text 2/2
+T075,py-0556f0d9dc61,python,"def {1}(name, key):
+    return {r[key]: r for r in rows(name)}",def,2,rebuilt 2/2; derived from text 2/2
+T076,py-80ebb680c515,python,"def t(self, piece, **kw):
+    return Template(self.T[piece]).substitute(**kw)",,2,rebuilt 2/2; derived from text 2/2
+T077,py-f969387a56b5,python,"def scalar(n):
+    return isinstance(n, ast.Constant) or (isinstance(n, ast.UnaryOp) and isinstance(n.operand, ast.Constant))",,2,rebuilt 2/2; derived from text 2/2
+T078,py-574305a17311,python,"def {1}(f, code=None):
+    return [h for h in f.data['holds'] if code is None or h['code'] == code]",def,2,rebuilt 2/2; derived from text 2/2
+T079,py-ef76a8698717,python,"def {1}(self):
+    return [dict(r) for r in self.db.execute({2})]",def;const,2,rebuilt 2/2; derived from text 2/2
+T080,py-8a2f7ced8493,python,"def {1}():
+    return {r[{2}]: r for r in read_csv(os.path.join({3}, {4}))}",def;const;name;const,2,rebuilt 2/2; derived from text 2/2
+T081,py-34f23f7013e6,python,"def fill({1}, parts):
+    return re.sub('\\{(\\d)\\}', lambda m: parts[int(m.group(1)) - 1], {2})",arg;name,2,rebuilt 2/2; derived from text 2/2
+T082,py-c367d84a2fdf,python,"def {1}(name):
+    return name if re.{2}({3}, name) else {4} % name.replace({5}, {6})",def;attr;const;const;const;const,2,rebuilt 2/2; derived from text 2/2
+T083,py-c491b3408c54,python,"def {1}(self):
+    self.roundtrip({2} + os.path.join(self.tmp, {3}))",def;const;const,2,rebuilt 2/2; derived from text 2/2
+T084,py-65af2a7432fc,python,"def slug(s):
+    return ''.join((c if c.isalnum() else '-' for c in s.lower())).strip('-')",,2,rebuilt 2/2; derived from text 2/2
+T085,py-a977726c13f1,python,"def _unbr(s):
+    return s[1:-1] if s and s.startswith('[') and s.endswith(']') else s",,2,rebuilt 2/2; derived from text 2/2
+P001,py-367fa9b38584,python,"with open(os.path.join({1}, {2}), {4}={3}, {6}={5}) as {7}:
+    return list(csv.DictReader({7}))",name;name;const;kw;const;kw;name,14,rebuilt 14/14; derived from text 14/14
+P002,py-3cda7bb5d3d6,python,"self.assertIn({1}, rules(edit(lambda d: [{2}.update({4}={3}) for {2} in d[{5}] if {2}[{6}] == {7}])))",const;name;const;kw;const;const;const,13,rebuilt 13/13; derived from text 13/13
+P003,py-292b84f4b889,python,"with open(os.path.join({1}, {2}), 'w', newline='', encoding='utf-8') as f:
+    w = csv.DictWriter(f, list({3}[0]), lineterminator='\n')
+    w.writeheader()
+    w.writerows({3})",name;const;name,5,rebuilt 5/5; derived from text 5/5
+P004,py-a718868b25c6,python,"while todo:
+    n = todo.pop()
+    for r in {1}['relationships']:
+        if r['from_table'] == n and r.get('active', True) and (r['to_table'] not in {2}):
+            {2}.add(r['to_table'])
+            todo.append(r['to_table'])",name;name,3,rebuilt 3/3; derived from text 3/3
+P005,py-8f791f5f0c0b,python,"self.assertIn({1}, rules(edit(lambda d: d.update({6}=[{2} for {2} in d[{3}] if {2}[{4}] != {5}]))))",const;name;const;const;const;kw,6,rebuilt 6/6; derived from text 6/6
+P006,py-e232a391a9e3,python,"if bad:
+    print({1} % len(bad))
+    for b in bad:
+        print('  - ' + b)
+    sys.exit(1)",const,3,rebuilt 3/3; derived from text 3/3
+P007,py-c61e6f45509d,python,"for a, v in (('from', frm), ('kind', kind), ('to', to), ('rule', 'set by ' + source)):
+    add({1}, at, eid, a, v, source)",name,6,rebuilt 6/6; derived from text 6/6
+P008,py-ae22d7278264,python,"for name, col in (('skip.csv', 'path'), ('generated.csv', 'output')):
+    p = os.path.join(root, 'tools', 'dup-scan', name)
+    if os.path.exists(p):
+        with open(p, encoding='utf-8') as f:
+            out |= {r[col] for r in csv.DictReader(f) if r.get(col)}",,3,rebuilt 3/3; derived from text 3/3
+P009,py-fa719525cbd5,python,"for w in vals:
+    for k in vals:
+        want = ho.headroom({'window_used': w, 'week_used': k}, None)
+        got = run_d(T, {1}, **{'window used': ho.pct(w), 'week used': ho.pct(k)})
+        n += 1
+        if not same(want, got):
+            bad += 1
+            first = first or 'window %r week %r: python %r, rows %r' % (w, k, want, got)",const,2,rebuilt 2/2; derived from text 2/2
+P010,py-50453183267a,python,"if {1} in {2}:
+    i = {2}.index({1})
+    {3} = {2}[i + 1]
+    del {2}[i:i + 2]",const;name;name,3,rebuilt 3/3; derived from text 3/3
+P011,py-d98fc7a86296,python,kind = [s for s in prog.steps if s['name'] == prog.answer][0]['kind'],,9,rebuilt 9/9; derived from text 9/9
+P012,py-839c6c93b8ae,python,"with open({1}, 'w', {3}={2}, {5}={4}) as {6}:
+    w = csv.DictWriter({6}, fieldnames={7}, lineterminator='\n')
+    w.writeheader()
+    w.writerows({8})",name;const;kw;const;kw;name;name;name,3,rebuilt 3/3; derived from text 3/3
+P013,py-f1991149ecc7,python,"with open(os.path.join({1}, name), {3}={2}) as f:
+    return list(csv.DictReader(f))",name;const;kw,5,rebuilt 5/5; derived from text 5/5
+P014,py-088b3664acae,python,"sb.change(self.bus, {1}, self.any, [({2}, {3}), ({4}, {5})], written_at=self.c.at({6}))",const;const;const;const;const;const,8,rebuilt 8/8; derived from text 8/8
+P015,py-205a9cefde1e,python,"t.programs[key] = dict(program=key[0], scope=key[1], takes={1}, gives={2}, says={3}, about={4}, source='C55')",const;const;const;const,4,rebuilt 4/4; derived from text 4/4
+P016,py-d1374d4e943e,python,"sb.publish(self.bus, 'codex', [({1}, {2}, {3}, 'supplied'), ({1}, {4}, {5}, 'supplied'), ({1}, {6}, {7}, 'supplied')], written_at=self.c.at({8}))",const;const;const;const;const;const;const;const,4,rebuilt 4/4; derived from text 4/4
+P017,py-11c700047be7,python,"S.publish(S.FolderBus(a['link_path']), w, [({1} % w, 'mem_type', 'reference', 'supplied'), ({1} % w, 'body', {2}, 'supplied')], state_path=str(self.d / 'a' / 'link-state.json'))",const;const,3,rebuilt 3/3; derived from text 3/3
+P018,py-18d641093f01,python,"if isinstance({1}, (ast.List, ast.Tuple, ast.Set)):
+    {2} = t = 0
+    for e in {1}.elts:
+        a, b = leaves(e)
+        {2}, t = ({2} + a, t + b)
+    return ({2}, t)",name;name,2,rebuilt 2/2; derived from text 2/2
+P019,py-d8fbdf0b80bb,python,"with open(os.path.join({1}, {2}), {3}, {5}={4}) as f:
+    f.write('\n'.join({6}) + '\n')",name;const;const;const;kw;name,4,rebuilt 4/4; derived from text 4/4
+P020,py-3a3c91c63244,python,"exlib.write(os.path.join(T, {1}), [{2}, {3}, {4}, {5}, {6}, {7}, {8}], sorted({9}.values(), key=lambda {10}: {11}[{2}]))",const;const;const;const;const;const;const;const;name;arg;name,4,rebuilt 4/4; derived from text 4/4
+P021,py-343a771f13c0,python,"for word in {1}.split():
+    if cur and len(cur) + 1 + len(word) > width:
+        out.append(cur)
+        cur = word
+    else:
+        cur = (cur + ' ' + word).strip()",name,2,rebuilt 2/2; derived from text 2/2
+P022,py-347e8f68a3c2,python,"with open(os.path.join({1}, name + '.csv'), newline='', encoding='utf-8') as f:
+    return list(csv.DictReader(f))",name,4,rebuilt 4/4; derived from text 4/4
+P023,py-ec2c270740b3,python,"f = self.c.connect({}, self.d / 'b', name={1}, folder=str(self.d / 'drive'), join=True, wait=0, schedule_it=False, say=lambda m: None, role='front')",const,4,rebuilt 4/4; derived from text 4/4
+P024,py-f10909253e6b,python,"sb.change(self.bus, {1}, self.{2}, [({3}, {4})], written_at=self.c.at({5}))",const;attr;const;const;const,7,rebuilt 7/7; derived from text 7/7
+P025,py-9cf9bfeaa58a,python,"for {1} in rep[{2}]:
+    items.append({'item': {1}['subject'], 'status': 'blocked', 'why': {3} + {1}['why']})",name;const;const,4,rebuilt 4/4; derived from text 4/4
+P026,py-cec5436bc206,python,"with open({1}, 'rb') as {2}:
+    for chunk in iter(lambda: {2}.read(1 << {3}), b''):
+        h.update(chunk)",name;name;const,3,rebuilt 3/3; derived from text 3/3
+P027,py-121f9fad3219,python,"self.assertTrue(any((e.startswith({1}) for e in S.checks(self.c, s)[0])))",const,6,rebuilt 6/6; derived from text 6/6
+P028,py-ccafc9c10c90,python,"with open(p, 'a', newline='', encoding='utf-8') as fh:
+    w = csv.DictWriter(fh, fieldnames={1}, lineterminator='\n')
+    if new:
+        w.writeheader()
+    w.writerow({k: row.get(k, '') for k in {1}})",name,2,rebuilt 2/2; derived from text 2/2
+P029,py-03cae9055a6c,python,"with open({1}, 'a', {3}={2}, {5}={4}) as {6}:
+    w = csv.DictWriter({6}, {7}, lineterminator='\n')
+    if {8}:
+        w.writeheader()
+    w.writerows({9})",name;const;kw;const;kw;name;name;name;name,2,rebuilt 2/2; derived from text 2/2
+P030,py-05041f10a803,python,"db.stage(conn, {1}, [{'source_row': '%s.%s' % (a, k), 'entity': 'term:' + a, 'attr': k, 'value': v, 'source': {2}, 'origin': 'supplied'} for a, meaning, typ, allowed in {3} for k, v in (('meaning', meaning), ('type', typ), ('allowed', allowed)) if v])",const;const;name,2,rebuilt 2/2; derived from text 2/2
+P031,py-9da89c7679c0,python,"if write:
+    with open(os.path.join(HERE, 'workbench', {1}), 'w', newline='', encoding='utf-8') as f:
+        w = csv.DictWriter(f, list(out[0]), lineterminator='\n')
+        w.writeheader()
+        w.writerows(out)",const,2,rebuilt 2/2; derived from text 2/2
+P032,py-51dbfadce884,python,"with open(path, 'w', newline='', encoding='utf-8') as f:
+    w = csv.DictWriter(f, {1}, lineterminator='\n', extrasaction='ignore')
+    w.writeheader()
+    w.writerows(rows)",name,2,rebuilt 2/2; derived from text 2/2
+P033,py-dd1daa7a95d3,python,"with self.assertRaises(SystemExit):
+    P.build(os.path.join(self.d, 't.html'), self.slots({1}))",const,3,rebuilt 3/3; derived from text 3/3
+P034,py-9c26480df0d5,python,"for c in b.creators:
+    if c['creator'] == {1}:
+        c[{2}] = {3}
+        c[{4}] = {5}",const;const;const;const;const,3,rebuilt 3/3; derived from text 3/3
+P035,py-5095f134af7b,python,"{1} = subprocess.run(['git', '-C', str({2}), 'rev-parse', {3}], capture_output=True, text=True, check=True).stdout.strip()",name;name;const,3,rebuilt 3/3; derived from text 3/3
+P036,py-e65833dd5601,python,"with open(os.path.join({1} or ROWS, name + '.csv'), {3}={2}, {5}={4}) as {6}:
+    return list(csv.DictReader({6}))",name;const;kw;const;kw;name,3,rebuilt 3/3; derived from text 3/3
+P037,py-6b9a5a3a5fe0,python,"with self.assertRaises(ioc.IORefused):
+    send_out.send(self.store_path, {1}, out=os.path.join(self.tmp, {2}))",const;const,3,rebuilt 3/3; derived from text 3/3
+P038,py-fe46c259bea6,python,"for {1} in sorted(os.listdir({2})):
+    if {1}.endswith('.csv'):
+        with open(os.path.join({2}, {1}), newline='', encoding='utf-8') as {3}:
+            {4}[{1}[:-4]] = list(csv.DictReader({3}))",name;name;name;name,2,rebuilt 2/2; derived from text 2/2
+P039,py-05256518c3fa,python,"self.assertEqual(r.returncode, 0, r.stdout[-3000:] + r.stderr[-2000:])",,5,rebuilt 5/5; derived from text 5/5
+P040,py-16c2289f9b15,python,"return ({'rows': rows, 'codes': {v: list(k) for k, v in ENC.items() if v}, 'receipt': {'dictionary': '%d admitted, %d held' % (rec['dictionary']['admitted'], rec['dictionary']['held']), 'objects': '%d admitted, %d held' % (rec['objects']['admitted'], rec['objects']['held']), 'gate': [], 'readback': 'equal', 'rows': len(rows), 'objects_n': len(O.order)}}, [])",,2,rebuilt 2/2; derived from text 2/2
+P041,py-b3910d077bb8,python,"exlib.write(os.path.join(T, {1}), [{2}, {3}, {4}, {5}, {6}, {7}], sorted({8}.values(), key=lambda {9}: {10}[{2}]))",const;const;const;const;const;const;const;name;arg;name,3,rebuilt 3/3; derived from text 3/3
+P042,py-29b9272458b4,python,"for r in rows:
+    {1}.setdefault(r[0], {})[r[1].replace(sl.P, '')] = r[2]",name,3,rebuilt 3/3; derived from text 3/3
+P043,py-85c9be765432,python,"with open(os.path.join({1}, 'receipt.json'), 'w') as f:
+    json.dump(rec, f, indent=1)",name,3,rebuilt 3/3; derived from text 3/3
+P044,py-0d7b9c758c4b,python,"for t, s in sp.items():
+    got = s.project(O)
+    if got != {1}[t]:
+        bad.append('%s does not come back the same: %d rows vs %d; first difference %r' % (t, len(got), len({1}[t]), next(((a, b) for a, b in zip(got, {1}[t]) if a != b), None)))",name,2,rebuilt 2/2; derived from text 2/2
+P045,py-3c40742ea38f,python,"for {1} in prof:
+    {2}.setdefault(({1}['tbl'], {1}['col']), []).append({1})",name;name,3,rebuilt 3/3; derived from text 3/3
+P046,py-aeb080bfaa03,python,"check({1}, sl.plan(conn, {'measures': ['paid_amount'], 'dimensions': [{2}, {3}], 'shape': 'tree'})['status'] == {4})",const;const;const;const,3,rebuilt 3/3; derived from text 3/3
+P047,py-dbd1f4d3dfb5,python,"with open(os.path.join({1}, {2}), 'w', encoding='utf-8') as f:
+    f.write({3}({4}, {5}))",name;const;name;name;name,3,rebuilt 3/3; derived from text 3/3
+P048,py-38b53b6766b5,python,"sb.publish({1}, {2}, [({3}, 'kind', {4}, 'supplied'), ({3}, {5}, {6}, 'supplied')], written_at={7}.at({8}))",name;const;const;const;const;const;name;const,3,rebuilt 3/3; derived from text 3/3
+P049,py-da02598dc8b0,python,"with tempfile.TemporaryDirectory() as tmp:
+    out = green.build(green.load(), os.path.join(tmp, 'l.html'))
+    with open(out, encoding='utf-8') as fh:
+        {1} = fh.read()",name,2,rebuilt 2/2; derived from text 2/2
+P050,py-fb4a5954bb96,python,"for t in ir['tables']:
+    for c in t['columns']:
+        col_of[t['source']['tableau_relation'], (c.get('source_column') or c['name']).strip('[]')] = (t['name'], c['name'])",,2,rebuilt 2/2; derived from text 2/2
+P051,py-a44d9a7446e1,python,"return pagekit.fill(tpl, {'<!--STAMP-->': f'<!-- {STAMP} -->', '/*FEEL_CSS*/': read('feel.css'), '/*FEEL_JS*/': pagekit.script(read('feel.js')), '/*ROWS*/null': pagekit.js(rows, ensure_ascii=False)}, {1})",const,2,rebuilt 2/2; derived from text 2/2
+P052,py-0a75354c43b5,python,"rows = [{'app': a, 'find': sys.executable, 'also_look': '', 'app_here': '', 'args': '-c|pass|{prompt}', 'install_windows': 'x', 'install_unix': 'x', 'sign_in': 's', 'signed_in_when': '', 'sign_in_cmd': '{exe}', 'who': a} for a in ('claude', 'codex')]",,2,rebuilt 2/2; derived from text 2/2
+P053,py-14f840fb6b55,python,"for s in self.chain(scope):
+    if (s, {1}) in self.{2}:
+        return self.{2}[s, {1}]",name;attr,2,rebuilt 2/2; derived from text 2/2
+P054,py-f8de183d7e0f,python,"for f in {1}[{2}]:
+    if f[{3}]:
+        {4}.setdefault(f[{3}], []).append(f)",name;const;const;name,2,rebuilt 2/2; derived from text 2/2
+P055,py-28f010568064,python,"self.assertEqual({v['state'] for v in b.evaluate(self.ir, {1}, {2}).values()}, {'refused'})",const;const,4,rebuilt 4/4; derived from text 4/4
+P056,py-327c291fd029,python,"if self.{1}.startswith('*:'):
+    ds, _, key = tpl_fill(self.{1}[2:], w).partition('/')
+    return resolve(ds, key)",attr,2,rebuilt 2/2; derived from text 2/2
+P057,py-c10c19dde7b2,python,"if wit:
+    with open(os.path.join(out, 'witness.json'), 'w') as f:
+        json.dump(wit, f, indent=1, default=str)",,2,rebuilt 2/2; derived from text 2/2
+P058,py-6101f50fd5cc,python,"for name, rows in (({1}, ds), ({2}, fl)):
+    with open(os.path.join(SUITE, 'rows', name), 'w', newline='', encoding='utf-8') as f:
+        w = csv.DictWriter(f, list(rows[0].keys()), lineterminator='\n')
+        w.writeheader()
+        w.writerows(rows)",const;const,2,rebuilt 2/2; derived from text 2/2
+P059,py-9983a00ed304,python,"with open(self.d / 'a' / 'wake-log.csv', newline='', encoding='utf-8') as fh:
+    done = [r for r in csv.DictReader(fh) if r['event'] == 'done']",,2,rebuilt 2/2; derived from text 2/2
+P060,py-cfb5470c249a,python,"for f in os.listdir({1}.ROWS):
+    shutil.copy(os.path.join({1}.ROWS, f), self.tmp)",name,2,rebuilt 2/2; derived from text 2/2
+P061,py-74648f84d4b0,python,"self.assertEqual(self.c.wake(a, self.d / 'a', work, REPO, rows=rows, launch=False, now=later), ['codex'])",,3,rebuilt 3/3; derived from text 3/3
+P062,py-dd36ae51ec76,python,"with open(os.path.join({1}, {2}), {4}={3}, {6}={5}) as f:
+    {7} = list(csv.DictReader(f))",name;const;const;kw;const;kw;name,2,rebuilt 2/2; derived from text 2/2
+P063,py-024ed3c30adc,python,"pagekit.write_data(os.path.join(HERE, {1}), os.path.join(HERE, {2}), data, ensure_ascii=False)",const;const,2,rebuilt 2/2; derived from text 2/2
+P064,py-b31d9c6dffda,python,"self.{1}(ho.advise(self.a(window_used={2}, window_resets=sb.utc(T0 + {3} * {4})), T0)[0], {5})",attr;const;const;const;const,3,rebuilt 3/3; derived from text 3/3
+P065,py-79b5aa9a4f44,python,"{1} = argv[argv.index({2}) + 1] if {2} in argv else os.path.join({3}, {4})",name;const;name;const,3,rebuilt 3/3; derived from text 3/3
+P066,py-2ad2a65b413f,python,d = edit(lambda d: next((r for r in d['roster'] if r['id'] == {1})).update({3}={2})),const;const;kw,3,rebuilt 3/3; derived from text 3/3
+P067,py-4071609d884c,python,"for a, me in TERMS.items():
+    H += [['term:' + a, 'meaning', me, 'inferred'], ['term:' + a, 'type', 'text', 'inferred']]",,2,rebuilt 2/2; derived from text 2/2
+P068,py-51ef8aff1aac,python,"for name in ({1}, {2}, {3}):
+    shutil.copy(os.path.join(HERE, {4}, 'tableau', name), os.path.join(out, name))",const;const;const;const,2,rebuilt 2/2; derived from text 2/2
+P069,py-79fa8d1af54d,python,"self.assertIn({1}, [{2}[0] for {2} in carry.check(d / 'trials', d / 'rows')])",const;name,3,rebuilt 3/3; derived from text 3/3
+P070,py-2d42b15b9e5b,python,"with open(os.path.join(work, 'heronwood', 'heronwood.json'), encoding='utf-8') as f:
+    hw = json.load(f)",,2,rebuilt 2/2; derived from text 2/2
+P071,py-7c55a0e487d3,python,"dest, rep = I.publish({1}, os.path.join(d, 'rows.csv'), os.path.join(d, 'out'))",name,3,rebuilt 3/3; derived from text 3/3
+P072,py-3f4a30abd217,python,"return [{'action die': rnd.randint(0, 7), 'stat': rnd.randint(top - 8, top), 'adds': rnd.randint(0, 3), 'challenge one': rnd.randint(0, 11), 'challenge two': rnd.randint(0, 11)} for _ in range(n)]",,2,rebuilt 2/2; derived from text 2/2
+P073,py-99197ab9a1e5,python,"for name, text in {1}.items():
+    with open(os.path.join({2}, name), 'w', encoding='utf-8', newline='\n') as f:
+        f.write(text)",name;name,2,rebuilt 2/2; derived from text 2/2
+P074,py-dd7427cafedb,python,"forks.append([row('fork:y/a', 'label', 'A'), row('fork:y/a', 'depth', 'built'), row('fork:y/a', 'evidence', 'e'), row('fork:y/b', 'label', 'B'), row('fork:y/b', 'depth', 'built'), row('fork:y/b', 'evidence', 'e')], self.tmp)",,2,rebuilt 2/2; derived from text 2/2
+P075,py-80fa72542b0e,python,"with open(os.path.join(out, {1}), 'w', encoding='utf-8', newline='\n') as f:
+    f.write({2})",const;name,2,rebuilt 2/2; derived from text 2/2
+P076,py-acb2b6c047b5,python,"for f in os.listdir({1}.ROWS):
+    shutil.copy(os.path.join({1}.ROWS, f), d)",name,2,rebuilt 2/2; derived from text 2/2
+P077,py-5de4d06219e6,python,"with open(os.path.join({1}, {2}), 'w', encoding='utf-8') as {3}:
+    json.dump({4}, {3}, indent=1)",name;const;name;name,2,rebuilt 2/2; derived from text 2/2
+P078,py-c6d3e9f8be2b,python,"self.assertIn(({1}, {2}), [(i['item'], i['status']) for i in rec['items']])",const;const,3,rebuilt 3/3; derived from text 3/3
+P079,py-29dac858c1a5,python,"for k, lab, g, isa, ab in KINDS:
+    H += [['kind:' + k, 'label', lab, ''], ['kind:' + k, 'glyph', g, ''], ['kind:' + k, 'about', ab, '']] + ([['kind:' + k, 'isa', 'kind:' + isa, '']] if isa else [])",,2,rebuilt 2/2; derived from text 2/2
+P080,py-a04be4f27705,python,"sb.change(self.bus, 'argon', self.any, sb.ACTIONS['check']('member:argon', demo.Args(verdict='agrees')), written_at=self.c.at({1}))",const,2,rebuilt 2/2; derived from text 2/2
+P081,py-6376e571429c,python,"if lam > 30:
+    return max(0, int(round(rng.gauss(lam, math.sqrt(lam)))))",,2,rebuilt 2/2; derived from text 2/2
+P082,py-e12a1f6119e1,python,"if diff or held or len(back) != len(O.rows):
+    return (None, ['the kernel does not hold what was admitted (%d held): %r' % (held, diff[:3])])",,2,rebuilt 2/2; derived from text 2/2
+P083,py-2e672e6d81ba,python,"with open(os.path.join(out_dir, {1}), 'w', encoding='utf-8') as f:
+    json.dump(receipt, f, indent=1, sort_keys=True)",const,2,rebuilt 2/2; derived from text 2/2
+P084,py-b503bb01623f,python,"sb.publish(bus, {1}, [({2}, 'kind', {3}, 'supplied'), ({2}, {4}, {5}, 'supplied'), ({2}, {6}, {7}, 'supplied')], written_at=c.at({8}))",const;const;const;const;const;const;const;const,2,rebuilt 2/2; derived from text 2/2
+P085,py-973c90216e21,python,"with open(p, 'w') as fh:
+    json.dump([{'name': e['name'], 'id': e['id'], 'createdTime': sb.utc(e['at'])} for e in es], fh)",,2,rebuilt 2/2; derived from text 2/2
+P086,py-b8307c463804,python,"{1} = {tuple(k): i for i, k in enumerate(ir['origin'].get('field_order', []))}",name,3,rebuilt 3/3; derived from text 3/3
+P087,py-011114d6d35d,python,"with open(os.path.join(HERE, 'rows', name), {2}={1}, {4}={3}) as f:
+    return list(csv.DictReader(f))",const;kw;const;kw,2,rebuilt 2/2; derived from text 2/2
+P088,py-10f59482af58,python,"with open(self.d / 'a' / 'wake-log.csv', newline='', encoding='utf-8') as fh:
+    skips = [r['reason'] for r in csv.DictReader(fh) if r['event'] == 'skip']",,2,rebuilt 2/2; derived from text 2/2
+P089,py-bdea9ce9f082,python,"v = ho.advise(self.a(window_used='10', window_resets=sb.utc(T0 + {1} * 3600), week_used={2}, week_resets=sb.utc(T0 + 86400)), T0)",const;const,2,rebuilt 2/2; derived from text 2/2
+P090,py-d516392cda5a,python,"with open(os.path.join(SUITE, 'data', {1}), 'w', newline='', encoding='utf-8') as f:
+    w = csv.DictWriter(f, cols, lineterminator='\n')
+    w.writeheader()
+    w.writerows(out)",const,2,rebuilt 2/2; derived from text 2/2
+P091,py-309fb6125512,python,"for n, tg, many, inv, me in RELS:
+    H += [['rel:' + n, 'meaning', me, 'inferred'], ['rel:' + n, 'target', tg, '']] + ([['rel:' + n, 'many', many, '']] if many else []) + [['rel:' + n, 'inverse', inv, '']]",,2,rebuilt 2/2; derived from text 2/2
+P092,py-1c00fc9fce0f,python,"sb.change(self.bus, {1}, self.any, [('checker', {2}), ('verdict', {3}), ('status', 'checked')], written_at=self.c.at({4}))",const;const;const;const,2,rebuilt 2/2; derived from text 2/2
+P093,py-90e888a9fd8c,python,"with open(os.path.join(HERE, 'rows', {1}), newline='', encoding='utf-8') as {2}:
+    {3} = list(csv.DictReader({2}))",const;name;name,2,rebuilt 2/2; derived from text 2/2
+P094,py-7becd994362e,python,"r = subprocess.run([NODE, os.path.join({1}, name), self.page], capture_output=True, text=True, timeout={2})",name;const,3,rebuilt 3/3; derived from text 3/3
+P095,py-b046645a8ec1,python,"with open(os.path.join(out, 'review.md'), 'w') as f:
+    f.write(review_md(rows, rep, cat))",,2,rebuilt 2/2; derived from text 2/2
+P096,py-9377c20acd16,python,"with self.assertRaises(ioc.IORefused):
+    send_out.send(self.store_path, self.url('derpy_io_foreign'), out=os.path.join(self.tmp, 'r'))",,2,rebuilt 2/2; derived from text 2/2
+P097,py-2e6969a6a8ff,python,"{1} = {k: v['value'] for k, v in b.evaluate(self.ir, {2}, {3}).items()}",name;const;const,3,rebuilt 3/3; derived from text 3/3
+P098,py-35b5d1bfea16,python,"t.steps[key] = [dict(program=key[0], scope=key[1], step='1', name='result', word={1}, args={2})]",const;const,3,rebuilt 3/3; derived from text 3/3
+P099,py-aa1a7ae371b6,python,"{1} = {r[{2}]: r for r in csv.DictReader(open(os.path.join({3}, {4}, {5}), encoding='utf-8'))}",name;const;name;const;const,3,rebuilt 3/3; derived from text 3/3
+P100,py-8f224dfe6a88,python,"body = json.dumps({'model': model, 'temperature': 0, 'max_tokens': {1}, 'messages': [{'role': 'user', 'content': prompt + ' /no_think'}]}).encode()",const,2,rebuilt 2/2; derived from text 2/2
+P101,py-c1670d8b8055,python,"strip = lambda res: {k: {a: v for a, v in x.items() if a != 'label'} for k, x in res.items()}",,2,rebuilt 2/2; derived from text 2/2
+P102,py-2400fcc5090b,python,use = {l['licence']: l['use'] for l in book.lib.t['licences']}.get({1}['licence']),name,2,rebuilt 2/2; derived from text 2/2
+P103,py-b2f6c70a6702,python,"roles = {r['subject'].split(':', 1)[1]: r['value'] for r in rows if r['attr'] == 'role'}",,2,rebuilt 2/2; derived from text 2/2
+P104,py-d8cdfb2ff9c6,python,use = {l['licence']: l['use'] for l in lib.t['licences']}.get({1}['licence']),name,2,rebuilt 2/2; derived from text 2/2
+P105,py-16128e614148,python,"self.assertEqual(self.c.team_sync(a, work, derpy_home=self.d / 'a')[{1}], [])",const,2,rebuilt 2/2; derived from text 2/2
+P106,py-9de49b837b47,python,"self.assertEqual({b: s for b, s, _ in self.c.mirror_list(work)}, shas)",,2,rebuilt 2/2; derived from text 2/2
+P107,py-71807f448f24,python,t['columns'][1]['values'][10] = '%.2f' % (float(t['columns'][1]['values'][10]) * 1000),,2,rebuilt 2/2; derived from text 2/2
+P108,py-53b4c1f8c2ab,python,"env = {k: v for k, v in os.environ.items() if not k.startswith('PYTHON')}",,2,rebuilt 2/2; derived from text 2/2
+P109,py-8ae516d732a7,python,"r['counts'] = {k: sum((1 for i in items if i['status'] == k)) for k in ('native', 'fallback', 'blocked')}",,2,rebuilt 2/2; derived from text 2/2
+P110,py-eeb4b6bc3ae1,python,shown = [c for c in ds.findall('column') if c.get('hidden') != 'true' and c.get('datatype') != 'table'],,2,rebuilt 2/2; derived from text 2/2
+P111,py-c2c28ffbb434,python,"keep = set().union(*({1}(part, f) for f in facts)) if facts else set()",name,2,rebuilt 2/2; derived from text 2/2
+P112,py-378722f2dbd8,python,caps = {x['name']: x['caption'] for x in I.inventory(self.ds(dest))['fields']},,2,rebuilt 2/2; derived from text 2/2
+P113,py-1fe805ec6ea2,python,"beaten = {o for h in hits for o in tree[h].get('instead_of', '').split('|') if o}",,2,rebuilt 2/2; derived from text 2/2
+P114,py-e7e9cfea4150,python,"rows = [r[:3] + ([ENC[r[3], r[4]]] if ENC.get((r[3], r[4])) else []) for r in back]",,2,rebuilt 2/2; derived from text 2/2
+P115,py-908623fb1865,python,self.assertTrue(any((i[{1}] == {2} and i[{3}] == {4} for i in rec['items']))),const;const;const;const,2,rebuilt 2/2; derived from text 2/2
+P116,py-4148b4c597f8,python,{1} = [f for f in p['files'] if f.get('batch') in set(p['intake_batches'])],name,2,rebuilt 2/2; derived from text 2/2
+P117,py-72fbd1a6dbbc,python,"self._close({1}, {k: v['value'] for k, v in b.evaluate(self.ir, {2}, {3}).items()})",name;const;const,2,rebuilt 2/2; derived from text 2/2
+P118,py-89801201db07,python,"diff = [(a, b) for a, b in zip(O.rows, back) if [a[0], a[1], a[2], a[3] or 'supplied'] != b[:4]]",,2,rebuilt 2/2; derived from text 2/2
+P119,py-712ab48b7a53,python,"{1} = self.c.mirror_refs({}, self.d / 'home', work, now=now_ts, url_for=lambda _r: str(upstream))",name,2,rebuilt 2/2; derived from text 2/2
+P120,py-bf368eb73333,python,"p = subprocess.run(['dotnet', exe, {1}] if exe.endswith('.dll') else [exe, {1}], capture_output=True, text=True)",name,2,rebuilt 2/2; derived from text 2/2
+P121,py-bd6675a55194,python,{1} = sorted((p for p in set({2}) | set({3}) if {2}.get(p) != {3}.get(p))),name;name;name,2,rebuilt 2/2; derived from text 2/2
+P122,py-2c68e8e949d1,python,"j = next((j for j in V.due(D, news, {}, NOW) if j['duty'] == 'daily-status' and j['community'] == 'hearth'))",,2,rebuilt 2/2; derived from text 2/2
+P123,py-7b1ce9eb5450,python,"rows = {r['column']: r for r in bring_in.plan(streams, ioc.open_store(self.store_path))}",,2,rebuilt 2/2; derived from text 2/2
+P124,py-47f6e8a46d83,python,"conn.executemany('INSERT INTO %s VALUES (%s)' % ({1}, ','.join('?' * (len({2}) + {3}))), out)",name;name;const,2,rebuilt 2/2; derived from text 2/2
+P125,py-3d21b015ba6f,python,"_s.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'findings'))",,2,rebuilt 2/2; derived from text 2/2
+P126,py-fbcd2eacd27d,python,return [h for h in f.data['holds'] if code is None or h['code'] == code],,2,rebuilt 2/2; derived from text 2/2
+P127,py-05fffdd4d386,python,"{1} = {r[{2}]: r[{3}] for r in {4}(os.path.join({5}, {6}))}",name;const;const;name;name;const,2,rebuilt 2/2; derived from text 2/2
+P128,py-f9dabfb3a957,python,"dest, rep = I.publish(self.tds, os.path.join(d, 'rows.csv'), os.path.join(d, 'out'))",,2,rebuilt 2/2; derived from text 2/2
+P129,py-816732df5567,python,"return [dict(zip([d[0] for d in cur.description], r)) for r in cur.fetchall()]",,2,rebuilt 2/2; derived from text 2/2
+P130,py-8646e28e0171,python,"self.assertEqual((self.out[{1}]['status'], self.out[{1}]['taxon']), ({2}, {3}))",const;const;const,2,rebuilt 2/2; derived from text 2/2
+P131,py-003254db213f,python,"fl = [{'dataset': {1}, 'field': f, 'kind': k, 'label': l, 'unit': u, 'about': {2}, 'source_field': s, 'synthetic': {3}, 'agg': g} for f, k, l, u, {2}, s, g in {4}]",const;name;const;name,2,rebuilt 2/2; derived from text 2/2
+P132,py-eed776054162,python,"self.assertIn(open(os.path.join({1}, {2})).read().replace('</script', '<\\/script'), page, 'studio.html is stale: run embed.py')",name;const,2,rebuilt 2/2; derived from text 2/2
+P133,py-17c2c515ca36,python,"out = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else '[""no output: %s""]' % r.stderr[:200]",,2,rebuilt 2/2; derived from text 2/2
+P134,py-8037f2160f09,python,where = {i.get('name'): f.get('name') for f in fc for i in f if i.get('type') == 'drillpath'},,2,rebuilt 2/2; derived from text 2/2
+P135,py-95e137a590c0,python,"m = next((x for x in self.ds({1}, {2})['metrics'] if x['name'] == {3}))",name;const;const,2,rebuilt 2/2; derived from text 2/2
+P136,py-04666838eebf,python,"print('%d mutations, %d killed, %d problems' % (len(MUTATIONS), sum((1 for r in rows if r[1] > 0)), len(problems)))",,2,rebuilt 2/2; derived from text 2/2
+P137,py-ff2f3153494f,python,next(({1} for {1} in self.lib.t[{2}] if {1}['dataset'] == 'taxo' and {1}[{3}] == {4}))[{5}] = {6},name;const;const;const;const;const,2,rebuilt 2/2; derived from text 2/2
+P138,py-3d0fa34fc0ea,python,"mounts = [head[j + 1] for j, a in enumerate(head) if a == '-v']",,2,rebuilt 2/2; derived from text 2/2
+P139,py-3e621a692810,python,"if {1}['creator'] not in {c['creator'] for c in book.creators}:
+    return f""no creator {{1}['creator']!r}""",name,2,rebuilt 2/2; derived from text 2/2
+P140,py-237942569aac,python,{1} = [c for c in cols if kinds[c['name']] == 'category' and 2 <= len(set(c['values'])) <= 40],name,2,rebuilt 2/2; derived from text 2/2
+P141,py-7fe1bb2ed49d,python,"{1} = [{'item': i['item'], 'why': i['why']} for i in rec['items'] if i['status'] == 'blocked']",name,2,rebuilt 2/2; derived from text 2/2
+P142,py-23a5e1a93145,python,"return isinstance(n, ast.Constant) or (isinstance(n, ast.UnaryOp) and isinstance(n.operand, ast.Constant))",,2,rebuilt 2/2; derived from text 2/2
+P143,py-224bb7fa1f2e,python,"return json.loads(subprocess.run(['node', '-e', js, HERE, prelude()], check=True, capture_output=True, text=True).stdout)",,2,rebuilt 2/2; derived from text 2/2
+P144,py-f67caeb142ab,python,"self.assertIn(('fct_claim', 'provider_name'), {(r['from_table'], r['from_column']) for r in ir['relationships']})",,2,rebuilt 2/2; derived from text 2/2
+P145,py-236073e68d83,python,"fams.sort(key=lambda f: (-(len(f['members']) - 1) * f['members'][0]['lines'], f['key']))",,2,rebuilt 2/2; derived from text 2/2
+P146,py-a5cf466da0b5,python,"attrs = sorted({a for row in snap.data.get(kind, {}).values() for a in row if not a.startswith('_')})",,2,rebuilt 2/2; derived from text 2/2
+P147,py-88fc046ed521,python,"self.assertEqual({c: lv for _s, c, lv in bring_in.column_levels(mpath, self.store_path)}['days_supply'], {1})",const,2,rebuilt 2/2; derived from text 2/2
+P148,py-ed79080c155a,python,"ir, {1} = blend.build_ir(blend.facts_rows(cat) + blend.propose(cat), cat)",name,2,rebuilt 2/2; derived from text 2/2
+P149,py-86065f376f6f,python,"rec = L.propose(self.lib, dict(self.ROW), [{'dataset': 'newset', 'column': {1}, 'kind': 'taxon_name', 'level': '', 'about': ''}])",const,2,rebuilt 2/2; derived from text 2/2
+P150,py-6ab69f30780b,python,"sb.change(self.bus, {1}, self.any, sb.ACTIONS[{2}]({3}, demo.Args({4})), written_at=self.c.at({5}))",const;const;const;const;const,2,rebuilt 2/2; derived from text 2/2
+P151,py-2e1c66c221ed,python,"return tuple((int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)))",,2,rebuilt 2/2; derived from text 2/2
+P152,py-4e3e5bea6a6d,python,"start, end = (dt.date.fromisoformat(S['start']), dt.date.fromisoformat(S['end']))",,2,rebuilt 2/2; derived from text 2/2
+P153,py-1e8fb30e5ec2,python,"sb.change(self.bus, {1}, {2}, [({3}, {4}), ('status', {5})], written_at=self.c.at({6}))",const;name;const;const;const;const,2,rebuilt 2/2; derived from text 2/2
+P154,py-d36d4811ac17,python,"blend.write_rows(pi.their_rows(pi.load(p)) + [blend.row({1}, 'folder', {2}, 'person')], rp)",const;const,2,rebuilt 2/2; derived from text 2/2
+P155,py-f1f32f5529d0,python,"return {r['word']: r for r in csv.DictReader(open(os.path.join(T.rows, 'lowering.csv'), encoding='utf-8'))}",,2,rebuilt 2/2; derived from text 2/2
+P156,py-3078f78e6d49,python,"{1} = stopped(bp.build, None, with_batch([({2}, {3}, {4}), ({2}, {5}, {6}), ({2}, 'sensitivity', 'team')]))",name;const;const;const;const;const,2,rebuilt 2/2; derived from text 2/2
+P157,py-3ee101c9a40e,python,"return {1} + js(rows, ensure_ascii=False) + ';\n' + script(read(os.path.join({2}, {3})))",const;const;const,2,rebuilt 2/2; derived from text 2/2
+P158,py-ed0c2094d07f,python,t['columns'][1]['values'][{1}] = '-%s' % t['columns'][1]['values'][{1}],const,2,rebuilt 2/2; derived from text 2/2
+P159,py-85a4e61e9642,python,"ENC = {('supplied', 'approved'): None, ('inherited', 'approved'): 'ia', ('observed', 'approved'): 'oa', ('inferred', 'approved'): 'na', ('inferred', 'proposed'): 'np', ('supplied', 'proposed'): 'sp'}",,2,rebuilt 2/2; derived from text 2/2
+P160,py-5e42e974cc73,python,"tests = [v for k, v in sorted(globals().items()) if k.startswith('test_') and callable(v)]",,2,rebuilt 2/2; derived from text 2/2
+P161,py-03b7c3e1828d,python,"self.assertTrue(any((h[{1}] == {2} and h[{3}] == {4} for h in holds(f, {5}))))",const;const;const;const;const,2,rebuilt 2/2; derived from text 2/2

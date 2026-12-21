@@ -317,6 +317,15 @@ def train(corpus, out=HERE, seed=0):
             "held_back_exact": best_d[0] / min(1500, len(val))}
 
 
+import os as _os, sys as _sys  # Derpish fork (make_fork.py)
+_dhome = [_d for _d in (_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "modules", "derpish", "findings", "fork-repo"), _os.environ.get("DERPISH_FORK_HOME", "")) if _d and _os.path.isfile(_os.path.join(_d, "dfork.py"))]
+if _dhome or _os.environ.get("DERPISH_FORK_STRICT"):
+    _sys.path.insert(0, _dhome[0] if _dhome else "")
+    import dfork as _dfork
+else:
+    class _dfork:
+        said = staticmethod(lambda program, scope: (lambda f: f))
+@_dfork.said("exact()", "code/fork/modules/savant/questions/questions")
 def exact(got, want):
     if want["measure"] == "refuse":
         return got["measure"] == "refuse"

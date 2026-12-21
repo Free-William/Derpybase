@@ -38,7 +38,10 @@ $RootfsSha = "8251e27ffff381a4af5f41dcb94d867de3e0d9774a9241908ab34555d99315ea" 
 $Repo = "Free-William/Derpybase"
 
 function Wsl([string[]]$a, [switch]$Quiet) {
-  $out = & wsl.exe @a 2>&1 | Out-String
+  # Windows PowerShell turns a native command's stderr into an error record under 2>&1, and with
+  # ErrorActionPreference Stop that throws (e.g. a missing config.json while Home isn't up yet), so judge by exit code only
+  $eap = $ErrorActionPreference; $ErrorActionPreference = "Continue"
+  try { $out = & wsl.exe @a 2>&1 | ForEach-Object { "$_" } | Out-String } finally { $ErrorActionPreference = $eap }
   $out = $out -replace "`0", ""
   if ($LASTEXITCODE -ne 0 -and -not $Quiet) { throw "wsl $($a -join ' '): $out" }
   return $out
@@ -137,7 +140,11 @@ if (-not (Has-Box)) {
   Say "running DERPYBase's installer inside the box (a few minutes)"
   $inst = Sh ("cd; timeout 1200 sh /opt/derpybase-src/derpybase/installer/install.sh --source /opt/derpybase-src/derpybase " +
               "--yes --no-open > /home/derpy/install.log 2>&1; echo `$?") "derpy"
-  if ($inst.Trim().EndsWith("0")) { Say "installed" } else { Say "the installer couldn't finish (its log: /home/derpy/install.log in the box), so Home runs on the box's own Python" }
+  if ($inst.Trim().EndsWith("0")) { Say "installed" } else {
+    Say "the installer couldn't finish (its log: /home/derpy/install.log in the box), so Home runs on the box's own Python"
+    Say "the last lines of its log:"
+    Write-Host (Wsl @("-d", $Name, "-u", "derpy", "--", "tail", "-n", "40", "/home/derpy/install.log") -Quiet)
+  }
 }
 
 $u = Home-Url

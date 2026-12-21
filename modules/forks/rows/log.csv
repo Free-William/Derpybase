@@ -2153,3 +2153,31 @@ at,by,item,attr,value
 2026-12-18T21:43:05Z,claude/derpish-kernel,fork:tongue-kernel/gate-in-the-tab,depth,tried
 2026-12-18T21:43:05Z,claude/derpish-kernel,fork:tongue-kernel/gate-in-the-tab,evidence,branch:claude/derpish-kernel
 2026-12-19T00:32:17Z,claude/derpish-kernel,fork:tongue-kernel,note,"Corrected 12-19 after blind checks: K3 (Codex x2) counts the decision ~1.9x smaller, not 4x, and the gate ~15% larger overall with fact prep. K1 (Antigravity) agreed on all 8,192 fact combinations; its two extra rows (link escape, declared blank) are now rows. K2 (Codex) found a NUL-key alias and a read-before-lock race; both fixed and tested."
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun,ask,"Which whole categories of meaning does Derpish lose, beyond workflow? Predict asks a few hops out, seal, test across model families (Will 2026-12-19)"
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun,where,branch:claude/derpish-gap-speedrun
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun,stakes,reversible
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun,status,open
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/claude-leg,label,"Claude leg (Haiku forward, Sonnet back, Haiku judge): 60/89 meaning points lost, 11 silently; 31 mismatches vs sealed predictions"
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/claude-leg,depth,tried
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/claude-leg,evidence,branch:claude/derpish-gap-speedrun
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/acts-as-rows,label,"Acts with doer and receiver as rows (hand to/ask/tell/remind/then/wait for), provenance free (G1,G4,G13)"
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/acts-as-rows,depth,named
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/acts-as-rows,evidence,branch:claude/derpish-gap-speedrun
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/now-and-days-after,label,Core today / days after / days between (G2)
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/now-and-days-after,depth,named
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/now-and-days-after,evidence,branch:claude/derpish-gap-speedrun
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/strict-compare,label,Core more than / less than (G5)
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/strict-compare,depth,named
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/strict-compare,evidence,branch:claude/derpish-gap-speedrun
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/list-blocks,label,Core first n of / last n of / smallest in / largest in (G6)
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/list-blocks,depth,named
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/list-blocks,evidence,branch:claude/derpish-gap-speedrun
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/undo-as-read,label,Undo = as it was at (a read on the append-only store) + new row (G7)
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/undo-as-read,depth,named
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/undo-as-read,evidence,branch:claude/derpish-gap-speedrun
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/findability-phrasings,label,"Phrasing rows for words models didn't find (in order of, your way, unsure as, once) (G12)"
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/findability-phrasings,depth,named
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/findability-phrasings,evidence,branch:claude/derpish-gap-speedrun
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/other-families,label,Codex/Gemini/ChatGPT/BEAST locals run the same blind legs (bus cloud.000214)
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/other-families,depth,named
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/other-families,evidence,branch:claude/derpish-gap-speedrun

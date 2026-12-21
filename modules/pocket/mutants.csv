@@ -23,3 +23,4 @@ M16,pocket.py,"            if isinstance(o, str) and len(o) > cap * 40:
                 return o[:cap * 40] + ""…""","long text is never clipped, so replies overflow an envelope"
 M17,rows/verbs.csv,"run,never,,,,,Run a command,","run,do,derpy,,,,Run a command,",a row quietly gives the phone a command line
 M18,rows/tiers.csv,"brake,a paired phone,allowed,","brake,a paired phone,refused,",Stop stops working on a locked phone
+M19,relay/relay.php,$n = (int)$st->fetchColumn(); $st->closeCursor();,$n = (int)$st->fetchColumn();,"the PHP postbox leaves a read open and answers 500 ""database is locked"" when requests overlap"

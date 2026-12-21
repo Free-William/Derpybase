@@ -78,7 +78,7 @@ The app is the static folder [`app/`](app/). Serve it over HTTPS (or `localhost`
 
 ## Checks
 
-- `python test_pocket.py` runs 21 checks: the seal and its vectors, bit flipping, the postbox's refusals, caps and expiry, every tier, PIN lockout, replay and the clock window, argv slots (never a shell), field picking, the PC's yes at pairing, and stale rows. It then runs the 18 deliberate breaks in [`mutants.csv`](mutants.csv), all caught.
+- `python test_pocket.py` runs 22 checks: the seal and its vectors, bit flipping, the postbox's refusals, caps and expiry, the PHP postbox under 180 requests at once, every tier, PIN lockout, replay and the clock window, argv slots (never a shell), field picking, the PC's yes at pairing, and stale rows. It then runs the 19 deliberate breaks in [`mutants.csv`](mutants.csv), all caught.
 - `node test_seal.mjs` checks that the phone's WebCrypto seal matches the PC's, byte for byte.
 - `node e2e.mjs [--php] [--shots DIR]` runs a real Derpy Home in temporary folders, with one planned file and the little door installed on an empty test folder, plus a postbox, the bridge and the app in a phone-sized Chromium. It pairs from the link, then: Glance, a wrong PIN and then the right one (the approval lands in `mapping.csv` with the meaning typed on the phone), Talk, a note, a small file, Stop, Orbit, and a locked phone. It also checks that the postbox's database never holds a readable word. Results: 19 of 19 with the Python postbox and 18 of 18 with the PHP one (the plaintext check needs the Python postbox's file).
 - `node e2e-demo.mjs` walks the demo PC.

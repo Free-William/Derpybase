@@ -153,6 +153,48 @@ class Postbox(unittest.TestCase):
         srv.shutdown()
 
 
+    @unittest.skipUnless(shutil.which("php"), "no php here")
+    def test_php_postbox_under_many_at_once(self):
+        """Hosting runs many requests at once. Each one writes (the flood brake, seen stamps), so a read left
+        open used to turn a neighbour's write into a 500 "database is locked" (PHP end-to-end, 2026-12-21)."""
+        import socket
+        import urllib.request
+        for f in ("relay.php",):
+            shutil.copy(HERE / "relay" / f, self.tmp)
+        s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
+        php = subprocess.Popen(["php", "-S", "127.0.0.1:%d" % port, "relay.php"], cwd=self.tmp,
+                               env={**__import__("os").environ, "PHP_CLI_SERVER_WORKERS": "8"},
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            base, mb = "http://127.0.0.1:%d" % port, "d" * 32
+            op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            for _ in range(50):
+                try:
+                    op.open(base + "/", timeout=2).read(); break
+                except OSError:
+                    time.sleep(0.1)
+            codes = []
+
+            def hit(url, body=None):
+                try:
+                    codes.append(op.open(urllib.request.Request(url, data=body), timeout=20).status)
+                except urllib.error.HTTPError as e:
+                    codes.append(e.code)
+            jobs = []
+            for _ in range(60):
+                jobs += [threading.Thread(target=hit, args=(base + "/m/" + mb, self.env)),
+                         threading.Thread(target=hit, args=(base + "/seen/" + mb,)),
+                         threading.Thread(target=hit, args=(base + "/m/" + mb + "?after=0&wait=0",))]
+            for j in jobs:
+                j.start()
+            for j in jobs:
+                j.join()
+            self.assertEqual(sorted(set(codes)), [200], "every request answered, none locked out")
+            self.assertEqual(len(codes), 180)
+        finally:
+            php.kill(); php.wait()
+
+
 class Bridge(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
@@ -305,7 +347,7 @@ def mutants():
     for m in csv.DictReader(open(HERE / "mutants.csv", newline="", encoding="utf-8")):
         tmp = Path(tempfile.mkdtemp(prefix="pocket-mut-"))
         try:
-            for name in ("rows", "app"):
+            for name in ("rows", "app", "relay"):
                 shutil.copytree(HERE / name, tmp / name)
             for name in ("pocket.py", "test_pocket.py"):
                 shutil.copy(HERE / name, tmp)

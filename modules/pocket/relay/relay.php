@@ -24,8 +24,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') out(204, new stdClass());
 
 $dir = __DIR__ . '/postbox-data';
 if (!is_dir($dir)) { mkdir($dir, 0700, true); file_put_contents("$dir/.htaccess", "Require all denied\nDeny from all\n"); }
-$db = new PDO('sqlite:' . $dir . '/postbox.sqlite');
+// Several requests write at once (the phone's send, the PC's ack, every long poll's seen stamp):
+// wait for the lock instead of failing with "database is locked".
+$db = new PDO('sqlite:' . $dir . '/postbox.sqlite', null, null, [PDO::ATTR_TIMEOUT => 10]);
 $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$db->exec('pragma busy_timeout=10000');
 $db->exec('pragma journal_mode=wal');
 $db->exec('create table if not exists env(id integer primary key autoincrement, mb text, at real, e text)');
 $db->exec('create table if not exists seen(mb text primary key, at real)');
@@ -37,7 +40,10 @@ $db->exec('delete from rate where rowid in (select rowid from rate order by rowi
 $st = $db->prepare('insert into rate(k, n) values(?, 1) on conflict(k) do update set n = n + 1');
 $st->execute([$k]);
 $st = $db->prepare('select n from rate where k = ?'); $st->execute([$k]);
-if ((int)$st->fetchColumn() > PER_MINUTE) out(429, ['error' => 'slow down']);
+// Close the read at once: a statement left open holds an old snapshot, and SQLite refuses this
+// connection's next write with "database is locked" without waiting (seen in the PHP end-to-end run).
+$n = (int)$st->fetchColumn(); $st->closeCursor();
+if ($n > PER_MINUTE) out(429, ['error' => 'slow down']);
 
 $path = $_SERVER['PATH_INFO'] ?? ($_GET['p'] ?? parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
 $parts = array_values(array_filter(explode('/', $path), 'strlen'));

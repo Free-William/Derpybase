@@ -1,0 +1,31 @@
+PASS
+
+Scope: R3 only (blank-line collapsing and trimming outside fences), plus how R1, R2, R4-R12 must leave it alone. Checked by hand-tracing /tmp/wc/runs/D4.py tidy() and _clean_line(). Nothing was run.
+
+How R3 is implemented:
+- Blank lines outside fences are detected in _clean_line: a line that is empty or only spaces/tabs (after R2 stripping) yields no pieces and returns None.
+- tidy() appends a single ("blank",) item only when items is non-empty and items[-1] is not already "blank" (collapses runs, drops leading blanks).
+- Trailing ("blank",) items are popped at the end (drops trailing blanks).
+- Fence lines are appended as ("raw", line), so they are not "blank" and block collapsing on both sides; lines inside a fence are raw and never collapsed.
+
+R3 examples traced:
+1. "\n\na\n\n\nb\n\n" -> split gives ["", "", "a", "", "", "b", "", ""]. Leading blanks skipped (items empty), "a", one blank, second blank skipped, "b", one blank, final blank skipped, trailing blank popped. Output "a\n\nb". Matches R3.
+2. "a\n \n\t\n\nb" (whitespace-only lines) -> "a", blank (" " -> None), "\t" -> None but previous item is blank so skipped, "" skipped, "b". Output "a\n\nb". Matches R3.
+3. "" -> [""] -> blank skipped, nothing left. Output "". "\n\n" and "   " also give "". Matches R3 (no trailing newline).
+4. "```\n\n\n```\nx" -> all of "```", "", "", "```" are raw (inside fence), then "x". Output "```\n\n\n```\nx". Fence contents preserved exactly, as R1 requires, and fence lines count as non-blank.
+5. "```\n\n\nx" -> "```" raw, first blank after the fence is added (prev is raw, not blank), second blank skipped, "x". Output "```\n\nx". Matches R3.
+6. "```\nx\n```\n\n" -> closing fence then a blank, which is then popped as trailing. Output "```\nx\n```". Matches R3.
+
+Two tricky inputs of my own:
+A. "x\n```\n\n" (unclosed fence whose body ends in blank lines). Items: "x", raw "```", raw "", raw "". Output "x\n```\n\n". Trailing blanks are inside the fence, so R3 (which is scoped to "blank lines outside fences") does not apply, and R1 says the unclosed fence runs to the end of the text and is copied exactly. The code's output is consistent with that reading. A stricter reading of "very end of the output" would strip them, which would contradict R1 "copied exactly"; I judge the code's reading to be the intended one. Not counted as a failure, but the spec is ambiguous here.
+B. "`a`\n\n  \t \n`b`" -> "`a`", blank, blank skipped, "`b`". Output "`a`\n\n`b`". Code-span-only lines are non-blank (pieces non-empty and not stripped), so they are not confused with blanks. Matches R3.
+
+Interaction with other rules (they leave R3 alone):
+- R2 strips a line to empty only when it is spaces/tabs; the blank decision is made after stripping, so whitespace-only lines are blank. Correct.
+- R5-R12 never turn a non-blank line into an empty one: R5 removes only spaces before punctuation (the punctuation stays), R7/R8 do not remove everything, R10 keeps one copy of a word, and R12 changes only quotes. So no new blank lines are created after the blank-decision step.
+- R11 uses the previous item: a blank item is not "text", so the first line after a blank starts a paragraph and is capitalized. The blank itself is output as "" with no change. Correct.
+- The output join ("\n".join) produces exactly one empty line for each blank item, so run collapsing is preserved in the final string.
+
+Non-R3 observation (out of scope, not a failure): lstrip/rstrip in R2 use Python's Unicode whitespace, so a line containing only U+00A0 (or a line with leading U+00A0) is treated as blank or stripped. R2 only names spaces and tabs. Not part of R3; mention only for R2's owner.
+
+Smallest change needed: none for R3.

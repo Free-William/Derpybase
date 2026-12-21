@@ -1,0 +1,31 @@
+PASS
+
+R2 check of /tmp/wc/runs/D4.py (hand trace only; no code run, no other files read).
+
+Scope: R2 (trim leading/trailing whitespace on non-fence lines; collapse each run of spaces/tabs to one space), and whether R5-R12 leave that output alone.
+
+Traces:
+1. "  a \t b  " -> no backticks, one non-code piece. _SPACE_RUN gives " a b ". lstrip/rstrip give "a b". Matches R2 example.
+2. "  `x`  " -> pieces: ws, code "`x`", ws. Both ws pieces collapse to " " and are stripped to "" and dropped. Result "`x`". Correct.
+3. "   " (blank) -> single piece collapses to " ", lstrip gives "", piece dropped, _clean_line returns None, so R3 treats it as blank. Correct.
+4. "a `b `  " -> pieces "a ", code "`b `", trailing "  " collapses and is rstripped to "". Result "a `b `". The space inside the code span is kept, as R4 requires. Correct.
+5. "`a\tb`   c" -> code span keeps its tab; the text run "   " before "c" becomes one space. Result "`a\tb` c". Correct under R4 (code copied unchanged).
+6. "x ` y  z" (one unpaired backtick) -> odd count, last backtick dropped from pairing, whole line is text. Result "x ` y z". Correct.
+7. "x ``` y" (three backticks mid-line, not a fence line) -> marks popped to one pair "``" plus text "` y". Result "x `` ` y". Spacing is correct.
+
+R5-R12 interaction (could they reintroduce runs of spaces or leading/trailing spaces?):
+- R5 removes spaces before , . ; : ! ? and cannot create a double space.
+- R6 adds one space only where a letter follows immediately, so no double space.
+- R7 runs after R5, so "wait ..." -> "wait…" with no leftover space.
+- R8 emits " — " with a non-space character on the left, so no double space; "a -- b", "a--b", "a --b" all give "a — b".
+- R9 and R10 only replace words; R10 removes a repeat and keeps the single space before the survivor.
+- R12 only swaps quote characters.
+None of these reintroduce a space run or an edge space in a line that R2 has already cleaned. Piece boundaries are handled because the R2 pass runs first on the whole line.
+
+Ambiguity (not a failure, noted for the reader):
+- R2 literally says "each run of spaces or tabs inside it" (the line), and R4 says code spans are "copied unchanged" with R5-R12 not touching them, but R2 is not in that exclusion list. The code follows "copied unchanged": tabs and multiple spaces inside a code span survive. If the author meant R2 to apply inside code spans too, _clean_line line 63 would need to collapse code pieces too. I did not treat this as a FAIL because R4's explicit "copied unchanged" is the more specific rule.
+
+Other possible issues I noticed but which are outside R2 (not judged here):
+- R8 and R5 work per piece (per R4), so "`x`--y" keeps "--" because the lookbehind cannot see the code span. This matches the per-piece wording of R4.
+
+No R2 failing input found.

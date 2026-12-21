@@ -1,0 +1,10 @@
+Write a Python module with one function `format_table(headers: list, rows: list) -> str` that renders a plain-text table.
+Requirements:
+R1. Cells in a line are separated by " | ".
+R2. The header line is followed by a separator line made of "-" characters, one run per column as wide as that column, joined by "-+-".
+R3. Each column is as wide as its longest cell (header or value, as displayed).
+R4. Numbers (int or float, but not bool) are right-aligned; everything else is left-aligned. Headers are always left-aligned.
+R5. Floats are shown with exactly 2 decimals; ints as-is; bools as "yes"/"no".
+R6. None is shown as an empty cell.
+R7. No line has trailing whitespace; lines are joined with "\n" and there is no trailing newline.
+R8. A row shorter than the headers is padded with empty cells; a row longer than the headers raises ValueError.

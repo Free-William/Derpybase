@@ -1,0 +1,28 @@
+PASS
+
+Scope: R12 only (straight double quotes become curly), plus whether R5-R11 leave quotes alone. Traced by hand from D4.py; no code was run and D4.py was not edited.
+
+R12 rule: a " at the start of its text piece, or right after a space, (, or [, becomes U+201C; every other " becomes U+201D.
+
+Code path: _rewrite_piece() runs R5, R6, R7, R8, R9, R10 and then _curl_quotes() on each non-code piece. _curl_quotes() uses k == 0 for piece start and piece[k-1] in " ([" for the other cases. That matches R12 as written.
+
+Note: task4.txt gives R12 no worked examples of its own, so the checks below use the rule's wording and the examples in the other rules.
+
+Traces (R12 cases):
+1. '"hi"' (line start, one piece): k=0 gives U+201C; the closing quote follows 'i', so U+201D. Result: “hi”. Correct.
+2. 'say "hi" , "bye"': R5 gives 'say "hi", "bye"'. Each opening quote follows a space, giving U+201C; each closing quote follows a letter or comma, giving U+201D. Result: say “hi”, “bye”. Correct.
+3. '(x) [ "y" ]': R5 changes nothing. Opening quote after '[ ' gives U+201C; closing quote after 'y' gives U+201D. Result: (x) [ “y” ]. Correct.
+4. '`a` "b"' (quote after a code span and a space): the piece is ' "b"'. Its leading space is kept, so the quote follows a space and gives U+201C. Result: `a` “b”. Correct.
+5. '`a`"b"' (no space after the code span): the piece is '"b"' with k=0, so U+201C. Matches the literal "start of its text piece" wording. Result: `a`“b”.
+6. '"a--"b' (R8 adds spaces): R8 gives '"a — "b'. The second quote follows the added space, so U+201C. Result: “a — “b. Correct: R12 runs after R8 on the rewritten text.
+
+Other rules leaving quotes alone (traced):
+7. '"the the"': R10 lookbehind excludes only letters and apostrophe, so the repeat is removed: '"the"'. Quotes then give “the”. Correct.
+8. '"i"': R9 boundary set includes '"', so it becomes '"I"'. Quotes then give “I”. Correct.
+9. '"a,"b': R6 adds no space (the quote is not a letter). The quote after ',' gives U+201D: “a,”b. Correct.
+10. 'Wow! "no"': R11 does not touch the quote; quote after '! ' gives U+201C. Correct.
+11. '"`x`"' (quotes around a code span): piece '"' at start gives U+201C; the trailing piece '"' has k=0 and also gives U+201C, per the literal wording. Result: “`x`“. This is literal R12 behaviour, not a bug. Note the trailing quote follows a code span, not a space, and "at the start of its text piece" applies to it.
+
+Ambiguous, not a FAIL: ' ."y"' after a code span. R5 removes the space before '.', so the quote ends up after '.' and gets U+201D. This follows R5 running before R12, which the R11 wording implies. The spec does not state this case, so it is noted only.
+
+No input found where the code returns a quote character that R12 does not allow.

@@ -1,0 +1,40 @@
+FAIL
+
+R6 scope: A , ; or : directly followed by a letter gets one space after it. Digits, spaces, backticks, and end-of-piece must leave the character alone.
+
+Code under test: D4.py line 9, _SPACE_AFTER_PUNCT = re.compile(r"([,;:])(?=[^\W\d_])"), applied as sub(r"\1 ", p) in _rewrite_piece (line 35), after R5 (line 34) and before R7 to R12.
+
+Traced by hand, all PASS:
+- "a,b" -> "a, b" (letter b follows; pattern matches, space inserted).
+- "3:30" -> "3:30" (digit follows; no match).
+- "1,000" -> "1,000" (digit follows; no match).
+- "a ,b" -> "a, b" (R5 removes the space first, then R6 applies).
+- "a,  b" and "a,\tb" -> "a, b" (R2 collapses the run first; R6 sees a space and does nothing more).
+- "a," at end of piece or text -> "a," (no following char; no match).
+- ",,a" -> ",, a" (only the second comma is followed by a letter).
+- "a,`c`" -> "a,`c`" (the comma is followed by a backtick, not a letter; the code span is outside the piece, so R6 does not look at it).
+- "`x`,y" -> "`x`, y" (the piece ",y" begins with the comma; lookahead sees y).
+- "i,i" -> "I, I" (R6 then R9; R9 treats each i as lone next to punctuation or a space).
+- "a,_b" -> "a,_b" (underscore is excluded by [^\W\d_]; correct if "letter" excludes it).
+- ";" and ":" follow the same path as ",".
+- Interaction with R8: "a,--b" -> "a, — b" (R8 applies after R6; R6 does not fire here because the next character is a hyphen).
+
+FAILING input (tricky, found by hand):
+- Input: "a,²" (also "a,½", or any character with Unicode category No or similar).
+- Code returns: "a, ²". "²".isalnum() is True, so it matches [^\W\d_]; "²" is not \d (it is category No, not Nd), so the lookahead passes.
+- R6 requires: "a,²" unchanged. "²" is not a letter, so the comma is not followed by a letter. (The R6 examples only cover digits, so this case is not covered by them; the failure appears under the strict reading "letter = Unicode letter".)
+
+Note on the letter definition: the code also accepts accented letters such as "é" ("a,é" -> "a, é"). That is correct under a Unicode-letter reading. Under an ASCII-only reading (the reading R9 and R10 use), "a,é" would also be wrong. The spec does not settle this; the fix below assumes Unicode letters.
+
+Smallest fix (replace line 9 and the sub call on line 35):
+- Keep the pattern as is, but make the replacement check the next character with str.isalpha():
+
+  def _space_after_punct(m):
+      nxt = m.string[m.end()]
+      return m.group(1) + " " if nxt.isalpha() else m.group(1)
+
+  and on line 35 change  p = _SPACE_AFTER_PUNCT.sub(r"\1 ", p)  to  p = _SPACE_AFTER_PUNCT.sub(_space_after_punct, p)
+
+  (The lookahead guarantees m.end() is a valid index, so m.string[m.end()] is safe. "²".isalpha() is False, so no space is added; "é".isalpha() is True, so "a,é" still gets a space.)
+
+Summary: all R6 examples in the spec pass. R6 is left alone correctly by R5 (runs first), R2 (collapses before), R4 (per-piece segmentation), R7, R8, R9 and R10 (no conflicts found in traces). The one failure is "a,²"-style input, where a non-letter symbol that Python counts as alphanumeric gets a space.

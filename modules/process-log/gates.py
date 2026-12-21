@@ -7,7 +7,8 @@ before starting, can hold the whole validation workflow (trees included) without
 process in the middle just does its job.
 
 The rows (all in rows/):
-  gates.csv       an item for one gate (begin or finish): when (situations), kind (look, run, tree, ask),
+  gates.csv       an item for one gate (begin, step or finish; step items ride on the carry card and are checked
+                  after each step): when (situations), kind (look, run, tree, ask),
                   the item in plain words, its check, whether a failed run blocks, why it exists, and the trial
                   that showed it doesn't make work worse (or pending:<round>); slower is fine, worse is not
   consult.csv     each playbook rule's phase: carry (held during the work), begin, finish, or several
@@ -108,7 +109,9 @@ def plan(gate, live, grows=None, crows=None, rule_text=None):
     crows = crows if crows is not None else pl.consult_rows()
     rule_text = rule_text if rule_text is not None else pl.rules()
     live = set(live) | {"any"}
-    items = [g for g in grows if g["gate"] == gate and set(g["when"].split("|")) & live]
+    # Step rows ride on the carry card: the one check done in the middle, after each step, before the next.
+    want = ("carry", "step") if gate == "carry" else (gate,)
+    items = [g for g in grows if g["gate"] in want and set(g["when"].split("|")) & live]
     rules, checks = [], []
     for c in crows:
         phases = set(c.get("phase", "carry").split("|"))
@@ -311,7 +314,8 @@ def packet(task="", team=False):
         rows = [g for g in gate_rows() if g.get("for") == "anyone"]
         now = pl.read_csv(os.path.join(REPO, "modules", "get-derpy", "rows", "now.csv"))
         parts = ["\n".join("- " + g["item"] for g in rows if g["gate"] == "begin") + "\n",
-                 "\n".join("- %s: %s" % (n["habit"], n["what_you_do"]) for n in now if n["id"] != "N10") + "\n",
+                 "\n".join(["- %s: %s" % (n["habit"], n["what_you_do"]) for n in now if n["id"] != "N10"]
+                           + ["- Step check: %s" % g["item"] for g in rows if g["gate"] == "step"]) + "\n",
                  "\n".join("- [%s] %s" % (g["output"], g["item"]) for g in rows if g["gate"] == "finish") + "\n"]
     heads = ("=== BEGIN: do this before you start (skip for a one-step answer; when the ask is explicit and has one "
              "reading, BEGIN is one line: your reading) ===",
@@ -344,8 +348,10 @@ def problems(grows=None, crows=None, tree=None):
     bad, ids = [], [g["id"] for g in grows]
     bad += ["gate id %s repeats" % i for i in sorted(set(ids)) if ids.count(i) > 1]
     for g in grows:
-        if g["gate"] not in ("begin", "finish"):
-            bad.append("%s gate %r is not begin or finish" % (g["id"], g["gate"]))
+        if g["gate"] not in ("begin", "step", "finish"):
+            bad.append("%s gate %r is not begin, step or finish" % (g["id"], g["gate"]))
+        if g["gate"] == "step" and g.get("output") == "answer":
+            bad.append("%s is a step check, so it stays in the notes, never the answer" % g["id"])
         if g["kind"] not in ("look", "run", "tree", "ask"):
             bad.append("%s kind %r is not look, run, tree or ask" % (g["id"], g["kind"]))
         bad += ["%s names unknown situation %r" % (g["id"], w) for w in g["when"].split("|") if w not in tree]

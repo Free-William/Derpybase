@@ -1,0 +1,38 @@
+FAIL
+
+Scope: R5 only (spaces directly before , . ; : ! ? are removed), plus whether the other rules leave R5's result alone. Traced by hand; nothing was run. D4.py was not edited.
+
+R5 examples, traced:
+- "wait , what ?" -> R2 gives "wait , what ?"; _SPACE_BEFORE_PUNCT removes both spaces before "," and "?"; R6/R7/R8/R9/R10/R12 change nothing; result "wait, what?". PASS. (tidy() as a whole then gives "Wait, what?" because R11 capitalises the first character of the paragraph. That is R11, not R5.)
+
+Other traces that pass:
+- "wait ... ." -> R5 removes the spaces before each dot, giving "wait...." (four dots); R7 does not match a run of four, so it stays "wait....". PASS.
+- "a . . ." -> R5 gives "a..."; R7 gives "a…". PASS.
+- "`x` ." -> pieces "`x`" and " ."; R5 on the text piece gives "`x`.". PASS.
+- "`x` , y" -> R5 on the piece " , y" gives "`x`, y". PASS.
+- "a ` ,`" and "a `,`" -> the space is before a backtick, not before the punctuation, and the code span is untouched. PASS.
+- "a\t,b" -> R2 turns the tab into a space, R5 removes it, R6 gives "a, b". PASS.
+- "what ?!" -> "what?!". PASS.
+
+FAILING INPUTS (R8 puts a space back in front of punctuation, which R5 forbids):
+
+1. Input: "a -- ."
+   Trace: R5 first removes the space before "." giving "a --."; then R8 (_DOUBLE_HYPHEN) matches " --" with the lookahead "." and replaces it with " — ", giving "a — .".
+   Code returns: "a — ." (a space directly before ".").
+   R5 requires: the space before "." is removed, so "a —.".
+   Smallest fix: in _rewrite_piece, run R5 again after R8. Change line 37-38 to:
+       p = _DOUBLE_HYPHEN.sub(" \u2014 ", p)
+       p = _SPACE_BEFORE_PUNCT.sub("", p)
+   (Put this directly after the existing line 37.)
+
+2. Input: "a --, b"
+   Trace: R5 has nothing to do (the space is before "-", not before ","). R8 matches " --" with lookahead "," and gives "a — , b".
+   Code returns: "a — , b".
+   R5 requires: no space directly before ",", so "a —, b".
+   Fix: the same one-line change as in input 1 fixes this too.
+
+Root cause: R5 runs before R8, and R8 writes " — " with a space on its right side. When the character after the "--" is one of , . ; : ! ?, R5 is no longer satisfied. The re-run of _SPACE_BEFORE_PUNCT after R8 does not touch the spaces around the em dash, because the em dash is not in the punctuation set.
+
+Spec note: R8 and R5 are both literal here, and for "a -- ." they point in different directions (R8 says the em dash gets a space on each side; R5 says no space before "."). This report takes R5 as the winner, since the task asks how the other rules must leave R5 alone. If the intended reading is that R8 wins, the spec should say so.
+
+Outside R5 (noticed, not checked): R8 runs per text piece, so "`x` -- b" is not converted, because the piece " -- b" has no character before the spaces for the lookbehind. Rule R8 says "between two characters", and the closing backtick of a code span is one of them. This is a question for the R8 check, not for R5.

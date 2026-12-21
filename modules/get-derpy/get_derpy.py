@@ -76,6 +76,8 @@ def render(folder=None):
     parts = {
         "gates": "\n".join(
             ["**Before you begin:**"] + ["- %s" % g["item"] for g in gates if g["gate"] == "begin"]
+            + ["", "**After each step, before the next** (in your own notes):"]
+            + ["- %s" % g["item"] for g in gates if g["gate"] == "step"]
             + ["", "**Before you call it done** (in your own notes; only the result and anything skipped, changed or held go in your reply):"]
             + ["- %s" % g["item"] for g in gates if g["gate"] == "finish"]),
         "now": table(["", "Habit", "What you do", "What your person gets"],

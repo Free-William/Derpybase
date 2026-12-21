@@ -30,7 +30,8 @@ FIELDS = ['at', 'machine', 'scale', 'workload', 'engine', 'threads', 'load_ms', 
 
 
 def rows(name):
-    return list(csv.DictReader(open(os.path.join(ROWS, name), newline='')))
+    with open(os.path.join(ROWS, name), newline='') as source:
+        return list(csv.DictReader(source))
 
 
 def canon(rs):
@@ -97,6 +98,7 @@ def try_run(data, w, reps, cmd):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument('--dataset', choices=['gearwell', 'nyc-311'], default='gearwell')
     ap.add_argument('--data', required=True)
     ap.add_argument('--only', nargs='*')
     ap.add_argument('--tries', nargs='*', help='try ids (default: every try with a command)')
@@ -106,11 +108,20 @@ def main():
     ap.add_argument('--no-save', action='store_true')
     a = ap.parse_args()
     man = json.load(open(os.path.join(a.data, 'manifest.json')))
+    if a.dataset != man.get('dataset', 'gearwell'):
+        ap.error('dataset does not match manifest')
+    if a.dataset == 'nyc-311':
+        import bench_311
+        for result in bench_311.run(a, man, rows('workloads.csv')):
+            if not a.no_save:
+                with open(os.path.join(ROWS, 'results.csv'), 'a', newline='') as f:
+                    csv.DictWriter(f, fieldnames=FIELDS, lineterminator='\n').writerow(result)
+        return
     cores = os.cpu_count() or 1
     tries = [t for t in rows('tries.csv') if t['command'] and (a.tries is None or t['id'] in a.tries)]
     out = []
     for w in rows('workloads.csv'):
-        if a.only and w['id'] not in a.only:
+        if not w['id'].startswith('W') or a.only and w['id'] not in a.only:
             continue
         ref = None
         runs = []

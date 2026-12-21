@@ -1,0 +1,18 @@
+option,family_of_idea,what,where,cost,why_it_might_close_the_gap,seeded_by
+g01,tune,LoRA both Derpishes into a bigger base (gpt-oss:20b or qwen3.5:9b),BEAST 8 GB (4-bit),free,"Will 2026-12-19: take an existing model and teach it both Derpishes; the 9B and 20B already score about 0.57 untuned",Will
+g02,tune,LoRA a 70B to 120B base,DERPY box (CPU or ROCm),free but slow,the cloud models that score 0.95 are big; a big local base tuned may come closest,coordinator
+g03,distill,train on Codex and ChatGPT Derpish answers to held-out asks (judged blind first),any,free,"PR 613: Codex keeps 91.6% of meaning, ChatGPT 90.9%; their good answers are teacher examples",coordinator
+g04,adapter,one small adapter per Dialect pack on a shared core,BEAST,free,new packs join without retraining the core (fork translator-packs),coordinator
+g05,route,cascade: a small model first; escalate to a bigger one when Pip asks or the checks fail,BEAST + DERPY + cloud,cheap,most asks are easy; pay for size only where it's needed,coordinator
+g06,decode,speculative decoding: a small model drafts and a bigger one verifies,DERPY,free,same answers as the big model at a fraction of its time,coordinator
+g07,merge,merge weights of a Derpish-tuned model with a strong general one,BEAST,free,keep general skill and add Derpish without full retraining,coordinator
+g08,constrain,grammar-constrained decoding to Derpish step lines (GBNF or JSON schema from the word rows),any,free,"D2 showed a schema fixes the shape (not-JSON 34 to 0); a grammar from the rows could fix the words too",coordinator
+g09,retrieve,retrieve the Derpish rows (words and packs) that fit the ask into context,any,free,small models pick unrelated words when shown the whole list (round D2),coordinator
+g10,tool,Pip as a checker tool the model calls while writing,any,free,the model gets told which line Pip can't read before it answers,coordinator
+g11,pair,a small model on one box with a big one on the other (planner and writer split),BEAST + DERPY,free,each box does what it's good at,coordinator
+g12,translate,English answer from any model plus the Derpish translator (PR 559) plus Pip,BEAST,free,"the model never has to write Derpish; the translator and Pip do",this thread
+g13a,route,"Pure-local structural & cross-family cascade across 3B-8B replies + 6-model local oracle ceiling",CPU replay,free,"Measures how much pure local routing rescues vs the hard ceiling of small models",Gemini
+g13b,route,"Blind uncertainty-gated hybrid escalation (qwen3.5-4b primary; escalate to haiku on blind structural/Pip/cross-family disagreement signals)",Local + cloud,cheap,"Tests whether blind local uncertainty signals beat random cloud escalation at matched budget",Gemini
+g14,tool,"Code-first verified scratchpad: emit Derpish/Python calculation block executed in sandbox before schema-locked JSON",DERPY + sandbox,free,"Removes mental arithmetic/join/date errors on dev and ours tasks",Gemini
+g15,retrieve,"Top-K task-retrieved Derpish word rows + Pip enum picker (g08+g09+g10)",BEAST/DERPY,free,"Trims word-list bloat ~65% so small models stop picking unrelated words",Gemini
+g16,pair,"Two-tier DERPY MoE solver (qwen3.6:35b-a3b) + adversarial cross-family trap-auditor (gpt-oss:120b)",DERPY 128GB,free,"Second model specifically hunts silent guesses, holds and date/filter traps",Gemini

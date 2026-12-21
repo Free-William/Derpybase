@@ -1,0 +1,6 @@
+pairing,shape,steps,pip_tries,model_note,why
+p0,free,free,1,as given,"Round D1 as run: free text, one Pip try. The baseline the forks are measured against."
+p1,schema,free,1,as given,"Only the reply's shape is fixed (the endpoint holds the model to the reply's JSON schema). A fifth of D1's small-model answers failed on packaging; this says how much of the score was format."
+p2,schema,free,3,as given,"p1 plus what the packet already promised: up to 3 Pip tries, each with Pip's asks fed back. D1's local runner gave one try, and Pip read every line for no small model."
+p3,schema,picked,3,as given,"Pip-shaped output: the model picks each step's word from Derpish's own word list and fills its slots, and Pip writes the line. Pip reads by construction (13 of 13 cloud step sets round-trip), so what's left to measure is whether the plan helps the answer."
+p4,schema,picked,3,Pip-tuned LoRA of the same base,"p3 on a model tuned on Derpish's slices and the cloud agents' Pip-read steps (tasks held out by family). Box-made: needs a GPU."

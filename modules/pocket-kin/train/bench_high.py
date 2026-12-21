@@ -1,0 +1,289 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""English to High Derpish bench for free local models, as they come (no tuning).
+
+Will (2026-12-21): find the best free local models for English to High Derpish at each video-memory size: BEAST
+(the everyday PC: 4 and 8 GB) and DERPY (the enthusiast box, unified memory: 8, 16, 32, 64, 96 GB and max). Then
+refine High Derpish so it lines up with what those models already do well, and so it reads well to people.
+
+Every model gets the same card in front of the task (the word card: every word's example line, High words marked,
+plus a few worked pathways from the translator kit's train side) and answers held pathways it never saw. Pip scores:
+
+  shape        the answer has Unclear, High and Derpish parts
+  steps        the Derpish part is the same steps as the gold
+  high opens   the High part opens back to the model's own Derpish part
+  high raised  the High part uses a High word wherever one fits (it equals raise_steps of the model's Derpish)
+  high right   all four: the whole pathway is right
+
+The models list is rows (rows/local-models.csv): profile, memory size, Ollama tag, licence, why it is a candidate.
+A model that keeps getting worse while others improve is swapped out (Will 2026-12-21): that is a row edit.
+
+    python bench_high.py build --out bench                       # prompts.jsonl, card.md, receipt.json
+    python bench_high.py run --prompts bench/prompts.jsonl --model qwen3.5:4b --out bench/answers/qwen3.5_4b.jsonl
+    python bench_high.py check --prompts bench/prompts.jsonl --answers bench/answers/qwen3.5_4b.jsonl
+"""
+import argparse
+import hashlib
+import json
+import os
+import random
+import re
+import sys
+import time
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import translator as TR  # noqa: E402
+
+H = TR.H
+kin = H.kin
+MODELS = os.path.join(HERE, "rows", "local-models.csv")
+N_RAISED, N_PLAIN, N_LONG, N_SHOWN = 100, 30, 30, 4
+
+
+def high_words():
+    return [r["word"] for r in kin.rows(os.path.join(H.MODS, "derpish", "rows", "tiers.csv")) if r["tier"] == "high"]
+
+
+def card(shown):
+    """What every model reads first: the words by example (High words marked), then worked pathways."""
+    import conditions as C
+    hw = set(high_words())
+    lines = C.example_lines()
+    out = ["Derpish words, each shown in one step line. Words marked HIGH are High Derpish: one word for what plain "
+           "Derpish says in several steps. Use a HIGH word in the High part wherever it fits; the Derpish part says "
+           "the same steps with plain words only.", ""]
+    for w in sorted(lines):
+        out.append("%s%s: %s" % (w, " (HIGH)" if w in hw else "", lines[w]))
+    out += ["", "Worked examples:"]
+    for e in shown:
+        out += ["", "Task: " + e["messages"][1]["content"][len(TR.PATH_ASK):], e["messages"][-1]["content"]]
+    return "\n".join(out)
+
+
+def build(out_dir):
+    """A fixed draw from the translator kit's pathways: held ones the gold raises (High differs from plain), held
+    ones it doesn't, and long plans; worked examples come from the train side only."""
+    os.makedirs(out_dir, exist_ok=True)
+    H.MID = "ember-pocket"
+    pw = TR.pathway_examples()
+    rnd = random.Random("bench-high|1")
+
+    def raised(e):
+        p = TR.parts_of(e["messages"][-1]["content"])
+        return p and p[1] != p[2]
+    held = sorted(pw["test"], key=lambda e: e["messages"][1]["content"])
+    up = [e for e in held if raised(e)]
+    flat = [e for e in held if not raised(e)]
+    longs = [e for e in up + flat if len(TR.parts_of(e["messages"][-1]["content"])[2]) >= 6]
+    pick = rnd.sample(up, min(N_RAISED, len(up))) + rnd.sample(flat, min(N_PLAIN, len(flat)))
+    seen = {e["messages"][1]["content"] for e in pick}
+    pick += [e for e in rnd.sample(longs, len(longs)) if e["messages"][1]["content"] not in seen][:N_LONG]
+    shown = rnd.sample([e for e in pw["train"] if raised(e) and len(e["messages"][-1]["content"]) < 900], N_SHOWN)
+    c = card(shown)
+    with open(os.path.join(out_dir, "card.md"), "w", encoding="utf-8") as f:
+        f.write(TR.SYSTEM + "\n\n" + c)   # the whole system prompt, read once by run
+    rows_ = []
+    for i, e in enumerate(pick):
+        gold = e["messages"][-1]["content"]
+        kind = "raised" if raised(e) else "plain"
+        if len(TR.parts_of(gold)[2]) >= 6:
+            kind += " long"
+        rows_.append({"id": "bh%03d" % i, "kind": kind, "user": e["messages"][1]["content"], "gold": gold})
+    p = os.path.join(out_dir, "prompts.jsonl")
+    with open(p, "w", encoding="utf-8") as f:
+        f.writelines(json.dumps(r) + "\n" for r in rows_)
+    receipt = {"words": H.words_pin(), "prompts": len(rows_), "by kind": {}, "card_chars": len(c),
+               "sha256": hashlib.sha256(open(p, "rb").read()).hexdigest()}
+    for r in rows_:
+        receipt["by kind"][r["kind"]] = receipt["by kind"].get(r["kind"], 0) + 1
+    with open(os.path.join(out_dir, "receipt.json"), "w") as f:
+        json.dump(receipt, f, indent=1)
+    return receipt
+
+
+def _post(opener, url, body, timeout=900):
+    req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
+    return json.loads(opener.open(req, timeout=timeout).read())
+
+
+def run(prompts, model, out_path, url="http://localhost:11434", think=None, ctx=16384, max_new=1200, api="ollama"):
+    """One model, temperature 0, resumable (ids already answered stay). api "ollama" is Ollama's chat API (the model is
+    unloaded at the end); "llamacpp" is llama.cpp's llama-server (OpenAI-style chat; start it with the backend under
+    test: Vulkan, ROCm/HIP or CUDA). Each answer keeps its reading and writing speed, so speed runs are the same runs."""
+    done = set()
+    if os.path.exists(out_path):
+        done = {json.loads(l)["id"] for l in open(out_path, encoding="utf-8")}
+    system = open(os.path.join(os.path.dirname(os.path.abspath(prompts)), "card.md"), encoding="utf-8").read()
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+    msgs = lambda r: [{"role": "system", "content": system}, {"role": "user", "content": r["user"]}]
+    with open(out_path, "a", encoding="utf-8") as f:
+        for line in open(prompts, encoding="utf-8"):
+            r = json.loads(line)
+            if r["id"] in done:
+                continue
+            t = time.time()
+            if api == "ollama":
+                body = {"model": model, "stream": False, "keep_alive": "5m", "messages": msgs(r),
+                        "options": {"temperature": 0, "num_ctx": ctx, "num_predict": max_new}}
+                if think is not None:
+                    body["think"] = think
+                got = _post(opener, url + "/api/chat", body)
+                answer = got["message"]["content"]
+                ns = lambda k: (got.get(k) or 0) / 1e9
+                read = (got.get("prompt_eval_count") or 0) / ns("prompt_eval_duration") if ns("prompt_eval_duration") else None
+                write = (got.get("eval_count") or 0) / ns("eval_duration") if ns("eval_duration") else None
+                n = got.get("eval_count")
+            else:
+                got = _post(opener, url + "/v1/chat/completions",
+                            {"model": model, "messages": msgs(r), "temperature": 0, "max_tokens": max_new})
+                answer = got["choices"][0]["message"]["content"]
+                tm = got.get("timings", {})
+                read, write, n = tm.get("prompt_per_second"), tm.get("predicted_per_second"), tm.get("predicted_n")
+            f.write(json.dumps({"id": r["id"], "answer": answer, "seconds": round(time.time() - t, 2), "eval_count": n,
+                                "read_tps": read and round(read, 1), "write_tps": write and round(write, 1)}) + "\n")
+            f.flush()
+    if api == "ollama":
+        _post(opener, url + "/api/generate", {"model": model, "keep_alive": 0}, 120)
+
+
+RUNS = os.path.join(HERE, "rows", "backend-runs.csv")
+RULE = os.path.join(HERE, "rows", "backend-rule.csv")
+DEFAULTS = os.path.join(HERE, "rows", "backend-defaults.csv")
+
+
+def _median(xs):
+    xs = sorted(x for x in xs if x)
+    return round(xs[len(xs) // 2], 1) if xs else ""
+
+
+def receipt(prompts, answers, profile, memory_gb, model, backend, gpu_gb="", notes=""):
+    """One speed run as a row in rows/backend-runs.csv (append-only): median reading and writing tokens a second, plus
+    the run's High score, so a faster backend that answers worse never wins."""
+    import csv
+    rows_ = [json.loads(l) for l in open(answers, encoding="utf-8")]
+    sc = check(prompts, answers)
+    row = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "profile": profile, "memory_gb": memory_gb,
+           "model": model, "backend": backend, "answers": len(rows_),
+           "read_tps": _median(r.get("read_tps") for r in rows_), "write_tps": _median(r.get("write_tps") for r in rows_),
+           "high_right": sc["all | high right"]["right"], "gpu_gb": gpu_gb,
+           "answers_sha256": hashlib.sha256(open(answers, "rb").read()).hexdigest()[:16], "notes": notes}
+    new = not os.path.exists(RUNS) or os.path.getsize(RUNS) == 0
+    with open(RUNS, "a", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(row))
+        if new:
+            w.writeheader()
+        w.writerow(row)
+    return row
+
+
+def defaults():
+    """Each (profile, memory size) keeps a default backend, a row in rows/backend-defaults.csv. A backend takes the
+    default when, in the last `window` runs of that size that compare backends on the same model, it was fastest at
+    writing `wins` times and never scored more than `score_slack` High answers below the best. Rule values are rows
+    (rows/backend-rule.csv). Writes the file and returns what changed, with how many runs it took."""
+    import csv
+    rule = {r["key"]: r["value"] for r in kin.rows(RULE)}
+    window, wins, slack = int(rule["window"]), int(rule["wins"]), int(rule["score_slack"])
+    runs = kin.rows(RUNS) if os.path.exists(RUNS) else []
+    cur = {(r["profile"], r["memory_gb"]): r for r in kin.rows(DEFAULTS)}
+    rounds = {}   # (profile, size) -> [(at, {backend: run})] one round per model, in time order
+    for r in runs:
+        k = (r["profile"], r["memory_gb"])
+        rounds.setdefault(k, {}).setdefault(r["model"], []).append(r)
+    changed = []
+    for k, by_model in rounds.items():
+        results = []
+        for model, rs in by_model.items():
+            last = {}
+            for r in sorted(rs, key=lambda r: r["at"]):
+                last[r["backend"]] = r
+            if len(last) < 2:
+                continue
+            best = max(int(r["high_right"]) for r in last.values())
+            ok = [r for r in last.values() if int(r["high_right"]) >= best - slack and r["write_tps"]]
+            if ok:
+                results.append((max(r["at"] for r in last.values()), max(ok, key=lambda r: float(r["write_tps"]))["backend"]))
+        recent = [b for _, b in sorted(results)][-window:]
+        if not recent:
+            continue
+        top = max(set(recent), key=recent.count)
+        row = cur.get(k, {"profile": k[0], "memory_gb": k[1], "backend": "ollama", "runs": "0", "why": "starting default"})
+        if top != row["backend"] and recent.count(top) >= wins:
+            changed.append({"profile": k[0], "memory_gb": k[1], "from": row["backend"], "to": top, "runs": len(recent)})
+            row = {"profile": k[0], "memory_gb": k[1], "backend": top, "runs": str(len(recent)),
+                   "why": "fastest writer in %d of the last %d compared models, answers no worse" % (recent.count(top), len(recent))}
+        cur[k] = row
+    with open(DEFAULTS, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["profile", "memory_gb", "backend", "runs", "why"])
+        w.writeheader()
+        w.writerows(sorted(cur.values(), key=lambda r: (r["profile"], r["memory_gb"])))
+    return changed
+
+
+def score(answer, gold):
+    import derpish as dl
+    T = dl.Language()
+    s = TR.check_pathway(answer, gold)
+    got = TR.parts_of(answer)
+    s["pathway high raised"] = False
+    if got and s["pathway high opens"]:
+        pg, ph = TR._steps(got[2]), TR._steps(got[1], TR.REGISTER)
+        s["pathway high raised"] = TR.steps_key(ph) == TR.steps_key(dl.raise_steps(T, dl.open_steps(T, pg)))
+    s["pathway high right"] = all(s.values())
+    return s
+
+
+def check(prompts, answers):
+    ps = {json.loads(l)["id"]: json.loads(l) for l in open(prompts, encoding="utf-8")}
+    by = {}
+    secs = []
+    for line in open(answers, encoding="utf-8"):
+        a = json.loads(line)
+        p = ps[a["id"]]
+        secs.append(a.get("seconds") or 0)
+        for k, ok in score(re.sub(r"<think>.*?</think>", "", a["answer"], flags=re.S), p["gold"]).items():
+            for kind in ("all", p["kind"]):
+                n, r = by.get((kind, k), (0, 0))
+                by[(kind, k)] = (n + 1, r + int(ok))
+    out = {"%s | %s" % (kind, k.replace("pathway ", "")): {"of": n, "right": r} for (kind, k), (n, r) in sorted(by.items())}
+    out["seconds per answer"] = round(sum(secs) / max(1, len(secs)), 2)
+    return out
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    b = sub.add_parser("build")
+    b.add_argument("--out", required=True)
+    r = sub.add_parser("run")
+    r.add_argument("--prompts", required=True)
+    r.add_argument("--model", required=True)
+    r.add_argument("--out", required=True)
+    r.add_argument("--url", default="http://localhost:11434")
+    r.add_argument("--think", choices=("off", "on", "low", "medium", "high"))
+    r.add_argument("--ctx", type=int, default=16384)
+    r.add_argument("--api", choices=("ollama", "llamacpp"), default="ollama")
+    rc = sub.add_parser("receipt")
+    for k in ("prompts", "answers", "profile", "memory-gb", "model", "backend"):
+        rc.add_argument("--" + k, required=True)
+    rc.add_argument("--gpu-gb", default="")
+    rc.add_argument("--notes", default="")
+    sub.add_parser("defaults")
+    c = sub.add_parser("check")
+    c.add_argument("--prompts", required=True)
+    c.add_argument("--answers", required=True)
+    a = ap.parse_args()
+    if a.cmd == "build":
+        print(json.dumps(build(a.out), indent=1))
+    elif a.cmd == "run":
+        th = {"off": False, "on": True}.get(a.think, a.think)
+        run(a.prompts, a.model, a.out, a.url, th, a.ctx, api=a.api)
+    elif a.cmd == "receipt":
+        print(json.dumps(receipt(a.prompts, a.answers, a.profile, a.memory_gb, a.model, a.backend, a.gpu_gb, a.notes)))
+    elif a.cmd == "defaults":
+        print(json.dumps(defaults(), indent=1))
+    else:
+        print(json.dumps(check(a.prompts, a.answers), indent=1))

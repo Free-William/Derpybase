@@ -1,0 +1,119 @@
+does,steps,candidate,example
+write,64,yes,write member months in standard library python with iso year and month strings
+explain,31,yes,explain the counting rule to a nonprogrammer in at most two sentences
+extract,15,yes,extract cause scope recovery impact and follow up
+summarize,14,yes,summarize for the team in at most two sentences
+suggest,14,yes,suggest three distinct alert names
+report,13,yes,report plan
+plan,12,yes,plan secure receipt validation mapping loading reconciliation and reporting
+translate,10,yes,translate into spanish
+draw,10,yes,draw a watercolor poster based on it
+make,10,yes,make a collage
+describe,10,yes,describe the trend and axes
+compare,10,yes,compare the cheapest two
+identify,8,,identify feed structure business rules privacy requirements and reporting needs
+note,8,,note
+round,7,,round to cents
+flag,7,,"flag matching claim contents apart from line id, keeping the original ids for review"
+two,6,,two sentence team summary
+three,6,,three alert names
+new,6,,new hospital monthly claims feed
+alert,6,,alert names
+incident,5,,incident extraction
+rewrite,5,,rewrite in everyday words
+check,5,,check for unclear pronouns
+teach,5,,teach the missed concepts
+prepare,5,,prepare a practice exercise
+brainstorm,5,,brainstorm five workshop ideas
+imagine,5,,imagine two unusual variations
+assemble,5,,assemble a soundtrack
+generate,5,,generate captions
+find,5,,find the opening time
+recommend,5,,recommend a durable option
+adapt,5,,adapt the quickest recipe for six
+transcribe,5,,transcribe and translate into french
+count,4,,count
+column,4,,column rename alert
+pmpm,3,,pmpm
+feed,3,,feed column rename alert
+latest,3,,latest booking details keeping unchanged preferences and setting missing fields to null
+add,3,,add a short reason
+give,3,,give read only sql for repeated signatures and ask for the duplicate key before deletion
+link,3,,link old and new identifiers to one person using effective dates
+booking,2,,booking extraction
+sqlite,2,,sqlite query rounded to cents
+plain,2,,plain language explanation
+first,2,,first file through first report planning
+seven,2,,seven step numbered plan
+months,2,,months
+share,2,,share
+result,2,,result
+convert,2,,convert cents to original money units
+omit,2,,omit delivery line id
+select,2,,select three clear names
+facts,2,,facts
+draft,2,,draft
+checked,2,,checked plan
+take,2,,take all claim fields except line_id
+propose,2,,propose a numbered plan from first file through first report
+the,2,,"the latest booking preferences, retaining unchanged details and using null for missing fields"
+preview,2,,preview sql and confirmation question
+numbered,2,,numbered first report plan
+read,2,,read only sql and request for confirmation
+duplicate,2,,duplicate review
+cent,2,,cent allocation
+code,2,,code
+state,2,,state both net payments and the replacement dates in plain text
+index,2,,index old and new identifiers under one person across the effective date
+python,1,,python function
+claims,1,,claims feed requirements
+t01-note.txt,1,,t01-note.txt
+t02-dialogue.txt,1,,t02-dialogue.txt
+candidates,1,,candidates
+remainder,1,,remainder
+it,1,,it
+team,1,,team summary in at most two sentences covering cause impact recovery and follow up
+one,1,,one question about the missing party size
+member,1,,member and month pair
+design,1,,design intake validation mapping testing reconciliation and reporting steps
+short,1,,short numbered plan of at most seven steps from first file to first report
+name,1,,name followed by a short reason
+put,1,,put each suggestion on its own line
+ask,1,,ask for one missing booking detail
+preserve,1,,"preserve the source, profile it and confirm field meanings and claim rules"
+finish,1,,finish with report review and release in at most seven numbered steps overall
+pair,1,,pair the name with a short reason
+requests,1,,requests
+current,1,,current
+balance,1,,balance
+monthly,1,,monthly hospital claims feed
+lines,1,,lines
+build,1,,build one booking object with null for missing values and one question about party size
+express,1,,express monthly cents in the original money units
+combine,1,,combine related checks into at most seven steps
+keep,1,,keep january through march 2026 inclusive
+project,1,,project member_id and month
+floor,1,,floor proportional cents and distribute remainder earliest first
+fixed,1,,fixed python function
+apply,1,,apply changes in order
+merge,1,,merge stated booking details in order
+review,1,,review repeated versions and compare all fields except line id
+secure,1,,secure receipt profiling and mapping
+version,1,,version identity eligibility and reconciliation checks
+field,1,,field review
+validation,1,,validation
+goal,1,,goal
+"""incident",1,,"""incident note"""
+function,1,,function
+mapped,1,,mapped
+ideas,1,,ideas
+context,1,,context
+flagged,1,,flagged
+both,1,,both counts
+amounts,1,,amounts
+dollar,1,,dollar amounts with replacement dates explained
+briefly,1,,briefly compare the two counts for a manager
+comparison,1,,comparison
+totals,1,,totals
+links,1,,links
+ids,1,,ids and map

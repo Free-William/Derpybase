@@ -157,6 +157,37 @@ class Packs(unittest.TestCase):
                 self.assertLessEqual(len(p), int(t["context_tokens"]) * 7 // 4 + 400)
                 self.assertIn(m["speaks_for"], p)
 
+    def test_character_lines_name_a_known_source_and_copy_nothing(self):
+        """Will 2026-12-19: mine the game systems and public archetype references for how characters talk, as
+        patterns. Every written line names the source it was patterned on, and that source says patterns only."""
+        srcs = {r["source"]: r for r in kin.R("character-sources")}
+        self.assertTrue(all("patterns only" in r["use"] for r in srcs.values()))
+        for r in kin.R("character-lines"):
+            for s in r["source"].split("|"):
+                self.assertIn(s, set(srcs) | {"selves", "traits", "ours"}, r)
+
+    def test_the_core_is_the_home_and_the_model_is_a_vessel(self):
+        """Will 2026-12-19: a home's core is its words, Self storage and breakouts, sized per tier; models take a
+        persona on but aren't the home. So every tier's pack carries the trait words and names no model."""
+        core = kin.R("core")
+        tiers = [t["tier"] for t in kin.R("tiers")]
+        self.assertTrue(set(tiers) <= set(core[0]), "core.csv needs a column per tier")
+        self.assertEqual({r["kind"] for r in core}, {"core", "vessel", "accelerator"})
+        for r in core:
+            for f in r["rows"].split(" | "):
+                if not f.startswith(".."):
+                    self.assertTrue(os.path.exists(os.path.join(kin.ROWS, f.split()[0])), f)
+            if r["kind"] == "core":
+                self.assertNotIn("optional", [r[t] for t in tiers], r["part"])
+        tuned = next(r for r in core if r["kind"] == "accelerator")
+        self.assertEqual({tuned[t] for t in tiers}, {"optional"})
+        models = {c.strip() for t in kin.R("tiers") for c in t["candidates"].split("|")}
+        for m in kin.R("members"):
+            for t in tiers:
+                p = kin.pack(m["member"], t)
+                self.assertIn("Words you lean on: ", p, (m["member"], t))
+                self.assertFalse([x for x in models if x in p], (m["member"], t))
+
     def test_sft_is_chat_jsonl(self):
         rs = kin.sft("patch-pocket")
         self.assertGreater(len(rs), 20)
@@ -208,6 +239,26 @@ class Scorer(unittest.TestCase):
         self.assertIn("Your habit:", kin.persona(hearth))
         carried = "Pip waits. Okay okay! Go go! Who else can it help?"
         self.assertEqual(kin.attribute(carried, prof), "ember-pocket")
+
+    def test_voice_never_changes_what_a_step_means(self):
+        # Will 2026-12-19: each home leans into its own words; the Derpish meaning stays exact under the flavour
+        for m in kin.R("members"):
+            for r in kin.voice_rows(m["member"]):
+                self.assertNotRegex(r["text"], r"[*\"\d]", r)   # no names, quoted text or numbers: it can't say a value
+            for p in [x for x in kin.tongue_pairs(m["member"]) if x["task"] == "say little"][:40]:
+                self.assertEqual(kin.unflavored(m["member"], kin.flavored(m["member"], p["output"])), p["output"])
+        hearth = kin.flavored("ember-pocket", '1. *money*: *state*, its "money".')
+        self.assertRegex(hearth, r"^(Okay okay!|Go go!) .*\(snug\) Who else can it help\?$")
+
+    def test_every_home_has_its_own_trait_words(self):
+        # Will 2026-12-19: traits and RPG attributes drive the words each home's model leans toward
+        ws = {m["member"]: set(kin.trait_words(m["member"])) for m in kin.R("members")}
+        for mid, w in ws.items():
+            self.assertGreaterEqual(len(w), 15, mid)
+            others = set().union(*[v for k, v in ws.items() if k != mid])
+            self.assertGreaterEqual(len(w - others), 10, mid)   # mostly its own, so they can tell homes apart
+        self.assertGreater(kin.trait_rate("wick-pocket", "Show me the ledger; check it again."),
+                           kin.trait_rate("ember-pocket", "Show me the ledger; check it again."))
 
     def test_shared_words_name_nobody(self):
         # known-bad: the scorer once named Ember for every core-only answer (a tie went to the first member)

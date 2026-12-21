@@ -1,0 +1,17 @@
+{
+ "words": {
+  "commit": "659ea3bceda3bb19f9ed5dc348eae60bd9f26471",
+  "derpish_rows_sha256": "beced02303fa9bf4f3ea6354ae09262440250e9cc6f318b92526c58100bee136",
+  "core_words": 132,
+  "high_words": 35
+ },
+ "prompts": 153,
+ "by kind": {
+  "raised": 52,
+  "raised long": 48,
+  "plain": 27,
+  "plain long": 26
+ },
+ "card_chars": 11360,
+ "sha256": "daa7ac15eee40ff03baa2250694a83d9a6155d77e5e49994a5d488bdf2cb58ff"
+}

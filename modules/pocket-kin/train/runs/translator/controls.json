@@ -1,0 +1,199 @@
+{
+  "shared_prompts": 0,
+  "train": {
+    "rows": 3304,
+    "distinct_prompts": 3066,
+    "multiple_raw_targets": 39
+  },
+  "held": {
+    "rows": 955,
+    "distinct_prompts": 887,
+    "multiple_raw_targets": 11
+  },
+  "english_to_steps": {
+    "prompts": 68,
+    "conflicting_prompts": 3,
+    "greedy_ceiling": 69,
+    "rows": 124
+  },
+  "gold": {
+    "core to high": {
+      "of": 4,
+      "right": 4
+    },
+    "english to steps": {
+      "of": 124,
+      "right": 124
+    },
+    "english to steps, Pip reads it": {
+      "of": 124,
+      "right": 124
+    },
+    "from Green": {
+      "of": 48,
+      "right": 48
+    },
+    "from Hearth": {
+      "of": 48,
+      "right": 48
+    },
+    "from Kite": {
+      "of": 48,
+      "right": 48
+    },
+    "from Lantern": {
+      "of": 48,
+      "right": 48
+    },
+    "from Mend": {
+      "of": 48,
+      "right": 48
+    },
+    "from Orchard": {
+      "of": 48,
+      "right": 48
+    },
+    "from Workshop": {
+      "of": 48,
+      "right": 48
+    },
+    "high to core": {
+      "of": 4,
+      "right": 4
+    },
+    "slice read": {
+      "of": 41,
+      "right": 41
+    },
+    "slice say little": {
+      "of": 48,
+      "right": 48
+    },
+    "slice word": {
+      "of": 14,
+      "right": 14
+    },
+    "slice write": {
+      "of": 48,
+      "right": 48
+    },
+    "to Green": {
+      "of": 48,
+      "right": 48
+    },
+    "to Hearth": {
+      "of": 48,
+      "right": 48
+    },
+    "to Kite": {
+      "of": 48,
+      "right": 48
+    },
+    "to Lantern": {
+      "of": 48,
+      "right": 48
+    },
+    "to Mend": {
+      "of": 48,
+      "right": 48
+    },
+    "to Orchard": {
+      "of": 48,
+      "right": 48
+    },
+    "to Workshop": {
+      "of": 48,
+      "right": 48
+    }
+  },
+  "blank": {
+    "core to high": {
+      "of": 4,
+      "right": 0
+    },
+    "english to steps": {
+      "of": 124,
+      "right": 0
+    },
+    "english to steps, Pip reads it": {
+      "of": 124,
+      "right": 0
+    },
+    "from Green": {
+      "of": 48,
+      "right": 0
+    },
+    "from Hearth": {
+      "of": 48,
+      "right": 0
+    },
+    "from Kite": {
+      "of": 48,
+      "right": 0
+    },
+    "from Lantern": {
+      "of": 48,
+      "right": 0
+    },
+    "from Mend": {
+      "of": 48,
+      "right": 0
+    },
+    "from Orchard": {
+      "of": 48,
+      "right": 0
+    },
+    "from Workshop": {
+      "of": 48,
+      "right": 0
+    },
+    "high to core": {
+      "of": 4,
+      "right": 0
+    },
+    "slice read": {
+      "of": 41,
+      "right": 0
+    },
+    "slice say little": {
+      "of": 48,
+      "right": 0
+    },
+    "slice word": {
+      "of": 14,
+      "right": 0
+    },
+    "slice write": {
+      "of": 48,
+      "right": 0
+    },
+    "to Green": {
+      "of": 48,
+      "right": 0
+    },
+    "to Hearth": {
+      "of": 48,
+      "right": 0
+    },
+    "to Kite": {
+      "of": 48,
+      "right": 0
+    },
+    "to Lantern": {
+      "of": 48,
+      "right": 0
+    },
+    "to Mend": {
+      "of": 48,
+      "right": 0
+    },
+    "to Orchard": {
+      "of": 48,
+      "right": 0
+    },
+    "to Workshop": {
+      "of": 48,
+      "right": 0
+    }
+  }
+}

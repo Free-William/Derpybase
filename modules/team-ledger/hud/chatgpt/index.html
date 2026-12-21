@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team ledger: who did what</title>
+<link rel="stylesheet" href="../../ledger.css">
+<link rel="stylesheet" href="hud.css">
+</head>
+<body>
+<header class="top">
+  <h1>Team ledger</h1><nav id="looks" aria-label="HUD style"></nav><button id="fold" aria-controls="side" aria-expanded="true">Hide panel</button>
+  <button id="sound" aria-pressed="false">Sound off</button><p class="sub" id="sub"></p>
+</header><div class="info"><label class="find">Find <input id="q" type="search" placeholder="task, member or words" autocomplete="off"></label>
+  <span id="synthetic" class="tag" hidden><a href="../../../../docs/33-how-we-make-synthetic-data.md">synthetic sample: how we make it</a></span>
+</div>
+<main>
+  <section class="viz" aria-label="Usage and who did what">
+    <div id="usage" class="usage"></div>
+    <div class="legend" id="legend"></div>
+    <div class="count" aria-live="polite"></div><div id="grid" class="grid" role="region" aria-label="Tasks by member"></div>
+  </section>
+  <aside id="side" class="side" aria-live="polite">
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="members" aria-selected="true">Members</button>
+      <button role="tab" data-tab="detail" aria-selected="false">Detail</button>
+      <button role="tab" data-tab="about" aria-selected="false">About</button>
+    </nav>
+    <div id="pane"></div>
+  </aside>
+</main>
+<script src="../../../../semantic-layer/ux/feel/instruments.js"></script>
+<script src="hud.js"></script>
+<script src="../../ledger.js"></script>
+</body>
+</html>

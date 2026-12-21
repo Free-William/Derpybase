@@ -2634,13 +2634,22 @@ def import_tableau(path_or_text, path=None):
             al = col.find("aliases")
             if al is not None:
                 c["value_labels"] = {a.get("key").strip('"').replace('""', '"'): a.get("value") for a in al.findall("alias")}
-            # Tableau distinguishes date from datetime. Never let a stale hint undo a known local type.
+            # Desktop can override the source metadata on the field itself.
             native = local_types[nm]
+            declared = col.get("datatype")
+            if declared in _FROM_TAB:
+                if native in _FROM_TAB and native != declared:
+                    ir["inventory"]["unresolved"].append({
+                        "item": "column %s.%s" % (t["name"], c["name"]),
+                        "why": "Tableau column datatype %s conflicts with local-type %s, kept column datatype"
+                               % (declared, native)})
+                native = declared
+                c["datatype"] = _FROM_TAB[native]
             if pay and pay.get("datatype") == "date" and native in _FROM_TAB and c["datatype"] != "date":
                 pay.pop("datatype")
                 ir["inventory"]["unresolved"].append({
                     "item": "column %s.%s" % (t["name"], c["name"]),
-                    "why": "DERPY date hint conflicts with Tableau local-type %s, kept native type" % native})
+                    "why": "DERPY date hint conflicts with Tableau type %s, kept native type" % native})
             _restore(c, pay, desc)
             if not c.get("caption") or c["caption"] == c["name"]:
                 c.pop("caption", None)

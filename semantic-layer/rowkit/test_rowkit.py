@@ -56,6 +56,16 @@ class Cast(unittest.TestCase):
 
 
 class Folders(unittest.TestCase):
+    def test_schema_keys_must_be_unambiguous(self):
+        for field, first in (("type", "text"), ("table", "b"), ("column", "other")):
+            d = folder({"columns.csv": f"{field},table,column,type,meaning\n{first},a,id,int,key\n",
+                        "a.csv": "id\n007\n"})
+            self.addCleanup(shutil.rmtree, d)
+            for strict in (False, True):
+                with self.subTest(field=field, strict=strict):
+                    with self.assertRaisesRegex(ValueError, f"columns.csv.*duplicate.*{field}"):
+                        rowkit.Rows(d, strict=strict)
+
     def test_conflicting_column_types(self):
         header = "table,column,type,meaning\n"
         for first, second in (("text", "int"), ("int", "text")):

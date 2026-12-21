@@ -391,9 +391,13 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, source_column, layers):
         # B35 input gate: only a stored whole number passes; SQL sees what the table stored (an INTEGER column has
         # already turned '01' into 1), so keep typed inputs in an untyped or STRICT ANY table.
         c = _column(col)
-        within = "typeof(%s) = 'integer'" % c
-        reason = ("(CASE WHEN %s IS NULL THEN %s WHEN NOT %s THEN %s || quote(%s) || ' is not a whole number' END)"
-                  % (c, _sql_lit("%s is blank" % col), within, _sql_lit(col + " "), c))
+        # whole_field requires abs(v) < 2**63. SQLite abs(INT64_MIN) overflows.
+        within = f"(typeof({c}) = 'integer' AND {c} > -9223372036854775808)"
+        # quote() drops everything after a text NUL, making distinct rejects look identical.
+        shown = (f"(CASE WHEN typeof({c}) = 'text' AND instr({c}, char(0)) > 0 "
+                 f"THEN 'text hex ' || hex({c}) ELSE quote({c}) END)")
+        reason = ("(CASE WHEN %s IS NULL THEN %s WHEN NOT %s THEN %s || %s || ' is not a whole number' END)"
+                  % (c, _sql_lit("%s is blank" % col), within, _sql_lit(col + " "), shown))
         return _layer(layers, "(CASE WHEN %s THEN %s END)" % (within, c), reason)
     parts, notes = [], []
     for a, sl in zip(args, slots):

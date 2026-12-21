@@ -8,8 +8,14 @@
 //   POST /ack/<mailbox> {upto:N} forget envelopes up to N
 //   GET  /seen/<mb>[,<mb>...]    seconds since each mailbox was last checked
 // Upload this file and the .htaccess beside it; the database goes in ./postbox-data (refused to the web).
+// Postbox key: set POSTBOX_KEY below to a long random string before uploading. The postbox then answers only
+// under https://HOST/relay.php/<key>/..., so it serves the phones you pair (the key rides in the pairing QR as
+// part of the postbox address) and nobody else who finds the URL. Leave it '' only for a private test server.
+// The caps bound what a stranger could store even so: MAX_MAILBOXES live mailboxes and MAX_BYTES in all.
 
 const ENVELOPE_BYTES = 65536, TTL = 86400, MAILBOX_ITEMS = 200, MAX_WAIT = 10, PER_MINUTE = 240;
+const MAX_MAILBOXES = 64, MAX_BYTES = 33554432;
+const POSTBOX_KEY = '';
 
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
@@ -48,6 +54,11 @@ if ($n > PER_MINUTE) out(429, ['error' => 'slow down']);
 $path = $_SERVER['PATH_INFO'] ?? ($_GET['p'] ?? parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
 $parts = array_values(array_filter(explode('/', $path), 'strlen'));
 if ($parts && substr($parts[0], -4) === '.php') array_shift($parts);
+// Without the key a request looks exactly like a missing page, so the postbox doesn't reveal itself.
+if (POSTBOX_KEY !== '') {
+  if (!$parts || !hash_equals(POSTBOX_KEY, $parts[0])) out(404, ['error' => 'not found']);
+  array_shift($parts);
+}
 $now = microtime(true);
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -92,6 +103,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && count($parts) === 2) {
     if (!is_array($j) || count($j) !== 4 || array_diff(['v', 'n', 'c', 't'], array_keys($j)))
       out(400, ['error' => 'not an envelope']);
     $db->prepare('delete from env where at < ?')->execute([$now - TTL]);
+    $st = $db->query('select count(distinct mb), coalesce(sum(length(e)), 0) from env');
+    [$boxes, $bytes] = $st->fetch(PDO::FETCH_NUM); $st->closeCursor();
+    $known = $db->prepare('select 1 from env where mb = ? limit 1'); $known->execute([$mb]);
+    $isNew = $known->fetchColumn() === false; $known->closeCursor();
+    if (($isNew && (int)$boxes >= MAX_MAILBOXES) || (int)$bytes + strlen($body) > MAX_BYTES)
+      out(507, ['error' => 'postbox full']);
     $db->prepare('insert into env(mb, at, e) values(?, ?, ?)')->execute([$mb, $now, json_encode($j)]);
     $id = (int)$db->lastInsertId();
     $db->prepare('delete from env where mb = ? and id not in (select id from env where mb = ? order by id desc limit ' . MAILBOX_ITEMS . ')')->execute([$mb, $mb]);

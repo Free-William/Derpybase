@@ -198,7 +198,7 @@ def fmt_to_tableau(f):
     return None   # dates: Tableau formats dates with a different attribute; see the receipt
 
 
-_PBI_FMT = [(re.compile(r"^\\?\$#,0(\.(0+))?;"), lambda m: "currency:USD:%d" % len(m.group(2) or "")),
+_PBI_FMT = [(re.compile(r"^\\?\$(#,0(?:\.(0+))?);-\\?\$\1;\\?\$\1\Z"), lambda m: "currency:USD:%d" % len(m.group(2) or "")),
             (re.compile(r"^#,0$"), lambda m: "integer"),
             (re.compile(r"^#,0\.(0+)$"), lambda m: "decimal:%d" % len(m.group(1))),
             (re.compile(r"^0(\.(0+))?%$"), lambda m: "percent:%d" % len(m.group(2) or "")),
@@ -2145,16 +2145,14 @@ def _tom_format(ir, field, pay, item):
     parsed = fmt_from("pbi", native)
     if pay and "format" in pay:
         try:
-            rendered = fmt_to_pbi(pay["format"])
-        except (AttributeError, ValueError):
+            # Compare complete parsed formats so Desktop spelling changes are harmless.
+            rendered = fmt_from("pbi", fmt_to_pbi(pay["format"]))
+        except (AttributeError, TypeError, ValueError):
             rendered = object()  # malformed hint cannot establish a match
-        if rendered != native:
+        if rendered != parsed:
             pay.pop("format")
             ir["inventory"]["unresolved"].append({
                 "item": item, "why": "DERPY format conflicts with Power BI formatString, kept native format"})
-            # A prefix match (e.g. currency) can miss custom negative/zero sections.
-            if native and fmt_to_pbi(parsed) != native:
-                return {"pbi": native}
     return parsed
 
 

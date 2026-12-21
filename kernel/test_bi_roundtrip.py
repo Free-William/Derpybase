@@ -114,6 +114,24 @@ class RoundTrips(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmp)
 
+    def test_equivalent_desktop_formats(self):
+        for token, native in (("date", "YYYY-MM-DD"),
+                              ("currency:USD:2", "$#,0.00;-$#,0.00;$#,0.00")):
+            with self.subTest(native=native):
+                self.ir["tables"][1]["measures"][0]["format"] = token
+                model = b.to_bim(self.ir)
+                model["model"]["tables"][1]["measures"][0]["formatString"] = native
+                result = b.import_bim(model)
+                self.assertFalse(result["inventory"]["unresolved"])
+                self.assertEqual(result["tables"][1]["measures"][0]["format"], token)
+                self.assertEqual(b.fmt_from("pbi", native), token)
+
+    def test_currency_sections_must_agree(self):
+        for native in ("$#,0.00;-$#,0.00;-", "$#,0.00;-$#,0;$#,0.00",
+                       "$#,0.00;-$#,0.00;$#,0.00;@", "$#,0.00;"):
+            self.assertEqual(b.fmt_from("pbi", native), {"pbi": native})
+        self.assertEqual(b.fmt_from("pbi", r"\$#,0;-$#,0;\$#,0"), "currency:USD:0")
+
     def test_native_format_edits(self):
         for kind in ("bim", "tmdl"):
             custom = "$#,0.00;($#,0.00);-"
@@ -191,7 +209,12 @@ class Imports(unittest.TestCase):
         self.assertEqual(len(rec), 3)
         self.assertIn("ratio([Total Sales], [Orders])", " ".join(rec))
         sales = b.table(ir, "Sales")
-        self.assertEqual(b.column(sales, "Amount")["format"], "currency:USD:2")
+        custom = r"\$#,0.00;(\$#,0.00);\$#,0.00"
+        self.assertEqual(b.column(sales, "Amount")["format"], {"pbi": custom})
+        exported = next(t for t in b.to_bim(ir)["model"]["tables"] if t["name"] == "Sales")
+        for key, name in (("columns", "Line Amount"), ("measures", "Total Sales")):
+            field = next(x for x in exported[key] if x["name"] == name)
+            self.assertEqual(field["formatString"], custom)
         self.assertEqual(b.column(sales, "Amount")["folder"], "Money/Raw")
         self.assertFalse([r for r in ir["relationships"] if r["from_column"] == "ShipDate"][0]["active"])
         self.assertIn("CALCULATE(", [m for m in sales["measures"] if m["name"] == "Big Sales"][0]["expression"]["dax"])   # verbatim

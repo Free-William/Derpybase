@@ -1,0 +1,102 @@
+pattern,word,args,support
+Adapt the quickest recipe for six,your way,$prev|adapt the quickest recipe for six,5
+Arrange remaining rows in ascending order of $slot,in order of,$prev|$slot,4
+Arrange the entries in ascending order of $slot,in order of,$prev|$slot,20
+Assemble a soundtrack,your way,$prev|assemble a soundtrack,5
+Brainstorm five workshop ideas,your way,$prev|brainstorm five workshop ideas,5
+Calculate the total,add up,$prev,5
+Check for unclear pronouns,your way,$prev|check for unclear pronouns,5
+Compare the cheapest two,your way,$prev|compare the cheapest two,5
+Compare warranty terms,your way,$prev|compare warranty terms,5
+Count how many entries remain,count,$prev,7
+Count how many of those match '$slot',count where,$prev|$slot,2
+Count late deliveries,count,$prev,5
+Count overdue invoices in the ledger,count,$prev,5
+Count the different entries,count different,$prev,20
+Count the different items,count different,$prev,20
+Count the qualifying items,count,$prev,7
+Count the remaining entries,count,$prev,26
+Count the remaining items,count,$prev,28
+Count the remaining rows where '$slot' holds,count where,$prev|$slot,7
+Deduplicate the list while keeping earliest entries first,without repeats,$prev,20
+Describe the trend and axes,your way,$prev|describe the trend and axes,5
+Describe visible activity,your way,$prev|describe visible activity,5
+Draw a watercolor poster based on it,your way,$prev|draw a watercolor poster based on it,5
+"Drop duplicate rows, preserving earliest appearance",without repeats,$prev,8
+Drop repeat entries in earliest first order,without repeats,$prev,25
+Eliminate repeated records while keeping first order,without repeats,$prev,16
+Explain each term with an example,your way,$prev|explain each term with an example,5
+Explain how to build a display,your way,$prev|explain how to build a display,5
+Explain how to reproduce the failure,your way,$prev|explain how to reproduce the failure,5
+Explain possible reasons for the latest total,your way,$prev|explain possible reasons for the latest total,5
+Explain what changes between frames,your way,$prev|explain what changes between frames,5
+Extract the $slot from each application,each,$prev|$slot,5
+Extract the $slot from each entry,each,$prev|$slot,9
+Extract the $slot from each surviving item,each,$prev|$slot,16
+Extract the start and end dates,your way,$prev|extract the start and end dates,5
+Filter down to records passing '$slot',keep,$prev|$slot,147
+Filter to rows matching '$slot',keep,$prev|$slot,131
+Find how many remaining entries satisfy '$slot',count where,$prev|$slot,16
+Find the opening time,your way,$prev|find the opening time,5
+Find the total number of remaining rows,count,$prev,12
+Flag contradictions,your way,$prev|flag contradictions,5
+Generate captions,your way,$prev|generate captions,5
+Identify the contact person,your way,$prev|identify the contact person,5
+Imagine two unusual variations,your way,$prev|imagine two unusual variations,5
+Include only entries where '$slot' is true,keep,$prev|$slot,144
+Keep each distinct entry once in first seen order,without repeats,$prev,18
+Keep entries matching '$slot',keep,$prev|$slot,1979
+Keep only entries matching '$slot',keep,$prev|$slot,138
+Keep only the first copy of each repeating row,without repeats,$prev,5
+Keep rows satisfying '$slot',keep,$prev|$slot,148
+Make a collage,your way,$prev|make a collage,5
+Make a quiet playlist,your way,$prev|make a quiet playlist,5
+Narrow down to rows that pass '$slot',keep,$prev|$slot,144
+Order the rows by $slot from lowest to highest,in order of,$prev|$slot,31
+Pick the earliest item in the list,first of,$prev,1
+Pick the final item in the list,last of,$prev,4
+Pick the final value in the list,last of,$prev,3
+Pick the first value in the list,first of,$prev,2
+Plan a vegetarian lunch,your way,$prev|plan a vegetarian lunch,5
+Prepare a practice exercise,your way,$prev|prepare a practice exercise,5
+Pull out the $slot of each item,each,$prev|$slot,18
+Pull out the $slot of each surviving row,each,$prev|$slot,10
+Put the remaining items in order by $slot,in order of,$prev|$slot,13
+Read the $slot field for every remaining record,each,$prev|$slot,9
+Read the $slot field for every remaining row,each,$prev|$slot,11
+Read the $slot of each entry,each,$prev|$slot,135
+Recommend a durable option,your way,$prev|recommend a durable option,5
+Remove duplicate records in first-seen order,without repeats,$prev,7
+Remove duplicates in first occurrence order,without repeats,$prev,219
+Report how many items are left,count,$prev,7
+Report the busiest date from the table,your way,$prev|report the busiest date from the table,5
+Report the venue,your way,$prev|report the venue,5
+Retain records where '$slot' holds,keep,$prev|$slot,143
+Return the first remaining value,first of,$prev,4
+Return the last remaining result,last of,$prev,7
+Return the last remaining value,last of,$prev,2
+Return the very first result,first of,$prev,5
+Rewrite in everyday words,your way,$prev|rewrite in everyday words,5
+Select only items flagged '$slot',keep,$prev|$slot,134
+Select the bottom entry,last of,$prev,7
+Select the top entry,first of,$prev,8
+Sort by $slot ascending,in order of,$prev|$slot,326
+Suggest a soup using this item,your way,$prev|suggest a soup using this item,5
+Summarize the timeline in three bullets,your way,$prev|summarize the timeline in three bullets,5
+Take the $slot value from every record,each,$prev|$slot,14
+Take the $slot value from every remaining record,each,$prev|$slot,13
+Take the closing extracted result,last of,$prev,1
+Take the first entry,first of,$prev,74
+Take the first item,first of,$prev,36
+Take the last entry,last of,$prev,70
+Take the last item,last of,$prev,37
+Take the opening extracted result,first of,$prev,2
+Teach the missed concepts,your way,$prev|teach the missed concepts,5
+Total the listed receipt amounts,add up,$prev,5
+Translate into Japanese,your way,$prev|translate into Japanese,5
+Translate into Spanish,your way,$prev|translate into Spanish,5
+Write Python to reproduce this ordering,your way,$prev|write Python to reproduce this ordering,5
+Write a SQL query to reproduce this filter,your way,$prev|write a SQL query to reproduce this filter,5
+Write a beginner walkthrough,your way,$prev|write a beginner walkthrough,5
+Write a polite follow up,your way,$prev|write a polite follow up,5
+Write a stable deduplication function,your way,$prev|write a stable deduplication function,5

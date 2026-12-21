@@ -268,8 +268,17 @@ def record(suite, level, sets, items, run, agent, model, family, mode, note, out
     return new
 
 
+def current_results(records):
+    """A rescore replaces earlier rows for that set only. Keep the ledger intact."""
+    def key(r):
+        return tuple(r[k] for k in ("round", "agent", "suite", "level", "set"))
+
+    latest = {key(r): i for i, r in enumerate(records) if r["mode"] == "rescore"}
+    return [r for i, r in enumerate(records) if i >= latest.get(key(r), 0)]
+
+
 def table(path=RESULTS):
-    rs = read_csv(path)
+    rs = current_results(read_csv(path))
     if not rs:
         return "no results yet"
     agg = {}

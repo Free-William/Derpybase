@@ -778,6 +778,26 @@ def t21_sql_keeps_the_callers_column():
         else:
             missing = False
         ok(missing, "SQL rejects an absent input for " + name)
+    # SQLite keeps the first of two same-named columns, even across case changes.
+    db.execute('CREATE TABLE wide(day, "DERPISH V0", "derpish r0")')
+    db.executemany("INSERT INTO wide VALUES (?, ?, ?)", [
+        ("2024-02-29", "1999-01-01", None), ("2024-02-30", None, None)])
+    for table in ("wide", "Derpish L1"):
+        if table != "wide":
+            db.execute('ALTER TABLE wide RENAME TO "Derpish L1"')
+        query = cc.to_sql(t, "day of row", "tables", table)
+        ok(db.execute(query + " ORDER BY rowid").fetchall() == [
+            ("2024-02-29", None), (None, "'2024-02-30' is not a day written iso")],
+            "SQL protects computed dates and hold reasons from source names in " + table)
+    key = "increment input", "tables"
+    t.programs[key] = dict(program=key[0], scope="tables", takes="derpish v0", gives="answer",
+                           says="increment input {1}", about="test", source="C55")
+    t.steps[key] = [dict(program=key[0], scope="tables", step="1", name="answer",
+                         word="plus", args="derpish v0|1")]
+    db.execute('CREATE TABLE numbers("derpish v0")')
+    db.execute("INSERT INTO numbers VALUES (4)")
+    ok(db.execute(cc.to_sql(t, *key, "numbers")).fetchone()[0] == 5,
+       "SQL can read a source field that shares a generated step name")
     db.close()
 
 

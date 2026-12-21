@@ -1,6 +1,6 @@
 # Length test: plain, nested, or task rows?
 
-**Status:** run on BEAST, 2026-12-20. The questions, arms and expectations below were committed first (9a73b52c). A confirming test of the fix found afterwards is sealed and waiting to run.
+**Status:** run on BEAST, 2026-12-20. The questions, arms and expectations below were committed first (9a73b52c). A sealed test of the fix found afterwards has run too: it passed with round 1's translator and failed with round 2's.
 
 ## What came out
 Right result, of 10 at each length (trained translator, round 1). The untrained model got 0 of 85 in every arm.
@@ -25,6 +25,19 @@ Right result, of 10 at each length (trained translator, round 1). The untrained 
 
 ## The confirming test, sealed before it runs
 80 fresh questions ([`confirm-asks.csv`](confirm-asks.csv)), the rule written in `confirm.py`, round 1 and round 2 adapters. I expect 30 of 40 or better at 6 to 12 steps with the rule, against 8 or fewer flat. The fix fails if it gets under 24 of 40.
+
+## How the confirming test came out
+Right result of 40 at 6 to 12 steps, from [`confirm-summary.csv`](confirm-summary.csv):
+
+| translator | flat | cut in twos | cut in twos, made-up jobs dropped (the sealed rule) |
+|---|---|---|---|
+| round 1 | 0 | 5 | **37** |
+| round 2 | 16 | 2 | **2** |
+
+- **Round 1 passes** the bar of 30. The habit it fixes was there again: 73 of 160 middle groups had a job made up.
+- **Round 2 fails** it. It seldom makes jobs up (12 of 160), but calls an earlier group *group 2* where the ask says *group 2 result*, so the pieces don't join.
+- **After the fact** ([`confirm_after.py`](confirm_after.py)): reading the short name as the full one gives round 1 39 and round 2 16 of 40, so for round 2 that isn't the whole story.
+- **So the rule suits one trained model, not the method in general.** The kind of slip changes with each training. A name check before joining would catch round 2's.
 
 # The sealed plan
 

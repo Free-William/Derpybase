@@ -1,0 +1,49 @@
+who,way,steps,asks,right_result
+round1,flat,2,10,10
+round1,flat,3,10,7
+round1,flat,4,10,7
+round1,flat,5,10,1
+round1,flat,6,10,0
+round1,flat,8,10,0
+round1,flat,10,10,0
+round1,flat,12,10,0
+round1,pairs,2,10,10
+round1,"pairs, tidied",2,10,10
+round1,pairs,3,10,7
+round1,"pairs, tidied",3,10,7
+round1,pairs,4,10,2
+round1,"pairs, tidied",4,10,5
+round1,pairs,5,10,4
+round1,"pairs, tidied",5,10,8
+round1,pairs,6,10,4
+round1,"pairs, tidied",6,10,7
+round1,pairs,8,10,0
+round1,"pairs, tidied",8,10,10
+round1,pairs,10,10,1
+round1,"pairs, tidied",10,10,10
+round1,pairs,12,10,0
+round1,"pairs, tidied",12,10,10
+round2,flat,2,10,10
+round2,flat,3,10,8
+round2,flat,4,10,7
+round2,flat,5,10,5
+round2,flat,6,10,7
+round2,flat,8,10,3
+round2,flat,10,10,3
+round2,flat,12,10,3
+round2,pairs,2,10,10
+round2,"pairs, tidied",2,10,10
+round2,pairs,3,10,8
+round2,"pairs, tidied",3,10,8
+round2,pairs,4,10,2
+round2,"pairs, tidied",4,10,2
+round2,pairs,5,10,6
+round2,"pairs, tidied",5,10,7
+round2,pairs,6,10,1
+round2,"pairs, tidied",6,10,1
+round2,pairs,8,10,0
+round2,"pairs, tidied",8,10,0
+round2,pairs,10,10,0
+round2,"pairs, tidied",10,10,0
+round2,pairs,12,10,1
+round2,"pairs, tidied",12,10,1

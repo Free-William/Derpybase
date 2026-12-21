@@ -716,7 +716,7 @@ def t21_sql_affinity():
         for affinity in ("INTEGER", "TEXT", "BLOB"):
             with contextlib.closing(sqlite3.connect(":memory:")) as db:
                 db.execute(f"CREATE TABLE cases (item {affinity})")
-                for supplied in (1, "1", "01", "other"):
+                for supplied in (None, 1, "1", "01", "other"):
                     db.execute("DELETE FROM cases")
                     db.execute("INSERT INTO cases VALUES (?)", (supplied,))
                     value = db.execute("SELECT item FROM cases").fetchone()[0]
@@ -724,6 +724,38 @@ def t21_sql_affinity():
                     actual = db.execute(sql).fetchone()[0]
                     ok(actual == fn(value) == expected,
                        f"{name} on {affinity} stored {value!r} from {supplied!r} expects {expected!r}, got {actual!r}")
+
+
+def t21_sql_missing_equality():
+    """Plain missing compares like Python None. Two rejected sums must never become a match."""
+    import compile as cc
+    t = lang.Language()
+    with contextlib.closing(sqlite3.connect(":memory:")) as db:
+        db.execute("CREATE TABLE cases(tally, recount)")
+        pairs = [(None, None), (None, 1), (1, None), (1, 1), (1, 2)]
+        db.executemany("INSERT INTO cases VALUES (?, ?)", pairs)
+        key = "wrong number", "more/lantern"
+        fn = cc.load_python(t, *key)
+        take = t.program(*key)["takes"]
+        sql = cc.to_sql(t, *key, "cases")
+        answers = db.execute(sql + " ORDER BY rowid").fetchall()
+        ok(len(answers) == len(pairs), "SQL equality returns one answer per row")
+        for (a, b), (answer,) in zip(pairs, answers):
+            row = dict(tally=a, recount=b)
+            ok(answer == fn(row) == lang.run(t, *key, {take: row}) == (a == b),
+               f"SQL compares missing fields in {row}")
+        db.execute("CREATE TABLE numbers(item)")
+        db.executemany("INSERT INTO numbers VALUES (?)", [(0,), (2**63 - 1,)])
+        key = "compare sums", "tables"
+        t.programs[key] = dict(program=key[0], scope=key[1], takes="item", gives="answer",
+                               says="compare sums {1}", about="test", source="C55")
+        t.steps[key] = [dict(program=key[0], scope=key[1], step=str(i), name=n, word=w, args=a)
+                        for i, (n, w, a) in enumerate([("first", "plus", "item|1"),
+                                                       ("second", "plus", "item|2"),
+                                                       ("answer", "is", "first|second")], 1)]
+        query = cc.to_sql(t, *key, "numbers")
+        ok(db.execute(query + " ORDER BY rowid").fetchall() == [(0,), (None,)],
+           "SQL equality leaves overflowing sums held")
 
 
 def t21_sql_text_comparisons():
@@ -2321,7 +2353,7 @@ if __name__ == "__main__":
               t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean,
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t53_compiled_lookup, t_b35_held_groups,
-              t21_sql_nul_text, t21_sql_affinity, t21_sql_text_comparisons, t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
+              t21_sql_nul_text, t21_sql_affinity, t21_sql_missing_equality, t21_sql_text_comparisons, t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
               t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t_b35_membership, t59_python_works_out_both_sides, t_b35_reporting, t52_high_faces_people, t53_open_and_raise, t54_gap_speedrun_words, t55_workflow_as_rows, t56_acts_open_into_plain, t57_two_registers, t40_derpish_as_bits, t62_f7_round_words, t60_sql_grows_with_the_program, t61_whole_number_inputs, t_b35_date_parts):
         t()

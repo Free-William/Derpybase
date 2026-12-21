@@ -1,0 +1,10 @@
+cat,category,example,predict,carriers,predicted_loss,why
+O,Subject,goalballs,K,,,Usually directly stated
+F,Selection or presentation,failed rattle check,K,,,Usually directly stated
+T,Timing or order,before warmup,K,,,Usually directly stated
+X,Exception,include replaced balls,L,,,Links and exceptions may be omitted
+G,Grouping or scope,either court end,K,,,Usually directly stated
+R,Relationship,original court,L,,,Links and exceptions may be omitted
+M,Quantity or unit,within two minutes,K,,,Usually directly stated
+A,Action,show pairs,K,,,Usually directly stated
+C,Condition,two whistles,K,,,Usually directly stated

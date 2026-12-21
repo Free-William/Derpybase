@@ -1,0 +1,3 @@
+take,name,feel,panels,controls,marks,motion,sound
+A,Night cockpit,"dense, dark, instrument panel",right rail that pops out; the viz keeps 70% of the width,"sliders with tick detents, keyboard steps",WebGL points with additive glow; held as hatched amber,"short eased pulses on change, a sweep line on recalculation",soft ticks on detents (muted by default)
+B,Paper garden,"light, roomy, tactile cards",floating cards at the bottom right that fold to chips; the viz is full width,"big round knobs you drag in a circle, plus arrow keys",canvas density raster; held as grey dots in a gutter,"spring-y card lift, a ripple from the changed tile",wooden clicks (muted by default)

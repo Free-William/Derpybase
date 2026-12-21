@@ -1,8 +1,8 @@
 member,kind,family,name,line,tasks,roles,boxes,last
 our-human,human,,Our human,"Asks, decides and signs off. Every task starts from an ask somewhere.",0,,,
-chatgpt,cloud-ai,chatgpt,ChatGPT,"One ChatGPT, whatever box or surface: Codex on BEAST or DERPY, the desktop and web chats, Astra.",34,built:8|claimed:4|handed off:1|judged:4|published:3|reviewed:19|tested:8,beast:23|derpy:22,2026-12-20T12:00:00Z
-claude,cloud-ai,claude,Claude,"One Claude, whatever box or surface it runs on: cloud project threads, Claude Code on BEAST or DERPY, Fable.",28,built:6|handed off:17|reviewed:5,beast:3|cloud:22,2026-12-20T09:00:00Z
-gemini,cloud-ai,gemini,Gemini,"One Gemini, whatever box or surface: Antigravity on DERPY or BEAST, the web and mobile chats.",18,built:7|challenged:4|claimed:2|published:1|received:1|reviewed:7|tested:2,derpy:18,2026-12-20T15:00:00Z
+chatgpt,cloud-ai,chatgpt,ChatGPT,"One ChatGPT, whatever box or surface: Codex on BEAST or DERPY, the desktop and web chats, Astra.",32,built:8|claimed:7|handed off:1|judged:4|published:1|reviewed:13|tested:8,beast:24|derpy:17,2026-12-20T12:00:00Z
+claude,cloud-ai,claude,Claude,"One Claude, whatever box or surface it runs on: cloud project threads, Claude Code on BEAST or DERPY, Fable.",26,built:5|handed off:20|reviewed:1,beast:2|cloud:23,2026-12-20T09:00:00Z
+gemini,cloud-ai,gemini,Gemini,"One Gemini, whatever box or surface: Antigravity on DERPY or BEAST, the web and mobile chats.",24,built:11|challenged:4|claimed:1|received:1|reviewed:7|tested:2,derpy:21,2026-12-20T15:00:00Z
 bramble,community,,Bramble,"Mulch, the Guide. Its derp: plants more than it can water. Symbol: an apple, rose.",2,reported:2,,
 chorus,community,,Chorus,"Huddles, the Storyteller. Its derp: tries to include every view, so never finishes a sentence. Symbol: three linked circles, gold.",0,,,
 ember,community,,Ember,"Toasty, the Encourager. Its derp: one reminder too many. Symbol: a hearth, warm orange.",1,reported:1,,
@@ -77,6 +77,6 @@ rummage,tool,,Rummage,library ferret (growing): Fetches the passages that share 
 smudge,tool,,Smudge,painting magpie (growing): Paints simple pictures and remembers exactly what it painted.,0,,,
 tally,tool,,Tally,"counting hedgehog (a calculator): Keeps the counts: exact sums, counts and 'which row has the most', and the play share for everyone.",0,,,
 thimble,tool,,Thimble,"syllable-counting cricket (growing): Checks a poem's form: lines, syllables and rhymes.",0,,,
-ci,code,,CI checks,GitHub Actions running every module's tests on every pull request. Plain code.,14,tested:14,github:14,2026-12-20T22:00:00Z
+ci,code,,CI checks,GitHub Actions running every module's tests on every pull request. Plain code.,8,tested:8,github:8,2026-12-20T22:00:00Z
 publish,code,,Publish queue,The box script that pushes an agent's branch and opens its pull request (installer/publish.sh). Plain code.,0,,,
 team-sync,code,,Team sync,"The box script that mirrors the team folder, posts what's new to the bus and builds TEAM-TALK (installer/connect.py). Plain code: no model, no tokens.",1,reported:1,derpy:1,2026-12-19T04:00:00Z

@@ -309,11 +309,74 @@ def usage_from_wakes(wake_rows, members):
              "seconds": a["seconds"], "bytes": 0} for (d, m, b, app), a in sorted(agg.items())]
 
 
+def spend_by_task(wake_rows, contribs):
+    """Each box run's tokens and seconds, shared out over the tasks that member touched on that box during the run.
+    A run ends at its done row and began `seconds` earlier; work it posted up to WINDOW_AFTER seconds later (a publish,
+    a synced post) still counts. A run that touched no task stays as spend with no task, never guessed onto one."""
+    import datetime
+    meters = {m["app"]: m for m in rows("meters.csv")}
+    win = {r["key"]: int(r["value"]) for r in rows("spend.csv")}
+
+    def ts(at):
+        try:
+            return datetime.datetime.strptime(at[:19], "%Y-%m-%dT%H:%M:%S").timestamp()
+        except ValueError:
+            return None
+    mine = defaultdict(list)
+    for c in contribs:
+        t = ts(c["at"]) if c.get("at") else None
+        if t is not None and c["source"] in ("pulls", "files", "bus") and c["role"] != "received":
+            mine[(c["member"], c["box"])].append((t, c["task"]))
+    agg = defaultdict(lambda: {"runs": 0.0, "tokens": 0.0, "seconds": 0.0})
+    for r in wake_rows:
+        if r.get("event") != "done" or r.get("app") not in meters:
+            continue
+        end = ts(r["at"])
+        if end is None:
+            continue
+        sec = int(r["seconds"]) if (r.get("seconds") or "").isdigit() else 0
+        tok = int(r["usage"]) if r.get("usage_unit") == "tokens" and (r.get("usage") or "").isdigit() else 0
+        member, box = meters[r["app"]]["member"], r.get("box", "")
+        lo, hi = end - sec - win["before_start"], end + win["after_done"]
+        tasks = sorted({t for at, t in mine.get((member, box), []) if lo <= at <= hi})
+        for t in tasks or [""]:
+            a = agg[(t, member, box)]
+            a["runs"] += 1.0 / max(1, len(tasks))
+            a["tokens"] += tok / max(1, len(tasks))
+            a["seconds"] += sec / max(1, len(tasks))
+    return [{"task": t, "member": m, "box": b, "runs": round(a["runs"], 2), "tokens": int(round(a["tokens"])),
+             "seconds": int(round(a["seconds"]))} for (t, m, b), a in sorted(agg.items())]
+
+
+def nest(contribs, titles, links):
+    """Which big task each little one sits under, from rows/nesting.csv: when a text names a task and a task of a kind
+    that holds it (a pull request titled "B90: ...", a bus line "C70 lands as PR 912"), the little one gets a vote for that
+    parent. Its own title votes three times; each contribution's words once. The earliest nesting row wins between kinds,
+    then the most votes. Kinds only nest one way, so a parent is never inside its own child."""
+    order = [(r["parent_kind"], r["child_kind"]) for r in rows("nesting.csv")]
+    votes = defaultdict(Counter)
+    texts = [(k, v, 3) for k, v in titles.items()] + [(c["task"], c.get("what", ""), 1) for c in contribs]
+    for task, text, w in texts:
+        ck = task_kind(task)
+        for t in tasks_in(text):
+            if t != task and (task_kind(t), ck) in order:
+                votes[task][t] += w
+    for l in links:
+        if (task_kind(l["part_of"]), task_kind(l["task"])) in order:
+            votes[l["task"]][l["part_of"]] += 3
+    out = []
+    for task, v in sorted(votes.items()):
+        ck = task_kind(task)
+        best = min(v, key=lambda t: (order.index((task_kind(t), ck)), -v[t], t))
+        out.append({"task": task, "part_of": best, "source": "nesting"})
+    return out
+
+
 # ---------------------------------------------------------------- views
 CONTRIB_COLS = ["at", "member", "box", "surface", "task", "role", "what", "source", "ref", "bytes", "state"]
 
 
-def views(members, contribs, titles, links, usage):
+def views(members, contribs, titles, links, usage, spend=()):
     known = set(members)
     for c in contribs:
         if c["member"] not in known:
@@ -344,18 +407,46 @@ def views(members, contribs, titles, links, usage):
             t["last"] = max(t["last"], c["at"])
     first_what = {}
     for c in contribs:
-        if c["source"] != "bus":
+        if c["source"] not in ("bus", "status"):
             first_what.setdefault(c["task"], c["what"])
     task_rows = [{"task": k, "title": titles.get(k) or first_what.get(k, ""), "part_of": parent.get(k, ""), "kind": task_kind(k),
                   "members": "|".join(sorted(v["members"])), "n_members": len(v["members"]), "contributions": v["n"],
                   "roles": "|".join("%s:%d" % kv for kv in sorted(v["roles"].items())),
                   "first": v["first"], "last": v["last"]} for k, v in sorted(tasks.items())]
+    sp = defaultdict(lambda: [0, 0])
+    for x in spend:
+        sp[x["task"]][0] += x["tokens"]
+        sp[x["task"]][1] += x["seconds"]
+    for r in task_rows:
+        r["tokens"], r["seconds"] = sp[r["task"]] if r["task"] in sp else (0, 0)
     kids = defaultdict(set)
     for k, p in parent.items():
         kids[p].add(k)
-    for r in task_rows:  # who was involved, counting the task's parts (a bounty's pull requests, reviews and reruns)
+
+    def below(t, seen=()):
+        for k in kids.get(t, ()):
+            if k not in seen:
+                yield k
+                yield from below(k, seen + (k,))
+    by = {r["task"]: r for r in task_rows}
+    for p in kids:  # a big task named only by its parts still gets a row, so its parts have somewhere to sit
+        if p not in by:
+            by[p] = {"task": p, "title": titles.get(p, ""), "part_of": parent.get(p, ""), "kind": task_kind(p),
+                     "members": "", "n_members": 0, "contributions": 0, "roles": "", "first": "", "last": "",
+                     "tokens": 0, "seconds": 0}
+            task_rows.append(by[p])
+    task_rows.sort(key=lambda r: r["task"])
+    for r in task_rows:  # who was involved and what it cost, counting the task's parts all the way down
+        sub = list(below(r["task"]))
         r["with_parts"] = "|".join(sorted(tasks[r["task"]]["members"].union(
-            *[tasks[k]["members"] for k in kids.get(r["task"], ()) if k in tasks])))
+            *[tasks[k]["members"] for k in sub if k in tasks])))
+        r["parts"] = len(kids.get(r["task"], ()))
+        r["tokens_all"] = r["tokens"] + sum(by[k]["tokens"] for k in sub if k in by)
+        r["seconds_all"] = r["seconds"] + sum(by[k]["seconds"] for k in sub if k in by)
+        d, x = 0, r["task"]
+        while parent.get(x) and d < 9:
+            d, x = d + 1, parent[x]
+        r["depth"] = d
     mem = defaultdict(lambda: {"tasks": set(), "roles": Counter(), "boxes": Counter(), "last": ""})
     for c in contribs:
         x = mem[c["member"]]
@@ -382,19 +473,20 @@ def task_kind(t):
     return "post" if t.startswith("post: ") else "other"
 
 
-def write_views(out, member_rows, contribs, task_rows, usage, aliases, meta):
+def write_views(out, member_rows, contribs, task_rows, usage, aliases, meta, spend=()):
     os.makedirs(out, exist_ok=True)
     write_csv(os.path.join(out, "members.csv"), member_rows,
               ["member", "kind", "family", "name", "line", "tasks", "roles", "boxes", "last"])
     write_csv(os.path.join(out, "contributions.csv"), contribs, CONTRIB_COLS + ["held"])
     write_csv(os.path.join(out, "tasks.csv"), task_rows,
               ["task", "title", "part_of", "kind", "members", "n_members", "with_parts", "contributions", "roles", "first",
-               "last"])
+               "last", "tokens", "seconds", "parts", "depth", "tokens_all", "seconds_all"])
     write_csv(os.path.join(out, "usage.csv"), usage, ["day", "member", "box", "surface", "runs", "tokens", "seconds", "bytes"])
+    write_csv(os.path.join(out, "spend.csv"), spend, ["task", "member", "box", "runs", "tokens", "seconds"])
     al = sorted(aliases.values(), key=lambda a: (a["member"], a["alias"]))
     write_csv(os.path.join(out, "aliases.csv"), al, ["alias", "member", "box", "surface"])
     data = {"meta": meta, "members": member_rows, "contributions": contribs, "tasks": task_rows, "usage": usage,
-            "aliases": al, "families": rows("families.csv"), "roles": rows("roles.csv")}
+            "aliases": al, "families": rows("families.csv"), "roles": rows("roles.csv"), "spend": list(spend)}
     with open(os.path.join(out, "ledger_data.js"), "w", encoding="utf-8") as f:
         f.write("// Built by modules/team-ledger/ledger.py from rows. Don't edit by hand.\n")
         f.write("window.LEDGER = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n")
@@ -438,6 +530,20 @@ def check(out):
             break
     if any(not c["role"] for c in contribs):
         fails.append("L9 every contribution says what was done (role)")
+    pairs = {(r["parent_kind"], r["child_kind"]) for r in rows("nesting.csv")}
+    kind_of = {t["task"]: t["kind"] for t in tasks.values()}
+    for t in tasks.values():
+        if t["part_of"] and (kind_of.get(t["part_of"]), t["kind"]) not in pairs:
+            fails.append("L11 %s sits under %s, which rows/nesting.csv doesn't allow" % (t["task"], t["part_of"]))
+            break
+    sp_path = os.path.join(out, "spend.csv")
+    if os.path.exists(sp_path):
+        spend = read_csv(sp_path)
+        for unit in ("tokens", "seconds"):
+            a = sum(int(x[unit]) for x in spend)
+            b = sum(int(u[unit]) for u in usage)
+            if abs(a - b) > max(2, len(spend)):
+                fails.append("L10 spend by task adds back up to usage (%s %d vs %d)" % (unit, a, b))
     return fails
 
 
@@ -498,9 +604,12 @@ def build(team=None, pulls=None, listing=None, bus=None, challenges=None, wakes=
         c, t = from_challenges(challenges, who)
         contribs += c; titles.update(t)
     contribs += from_status(status, who)
-    usage = usage_from_wakes(list(wakes), members)
-    member_rows, contribs, task_rows, usage = views(members, contribs, titles, links, usage)
-    write_views(out, member_rows, contribs, task_rows, usage, aliases, meta or {})
+    wakes = list(wakes)
+    usage = usage_from_wakes(wakes, members)
+    spend = spend_by_task(wakes, contribs)
+    links = nest(contribs, titles, links)
+    member_rows, contribs, task_rows, usage = views(members, contribs, titles, links, usage, spend)
+    write_views(out, member_rows, contribs, task_rows, usage, aliases, meta or {}, spend)
     return member_rows, contribs, task_rows, usage
 
 
@@ -536,14 +645,14 @@ def main(argv=None):
                             status)
         print("%d members, %d contributions, %d tasks, %d usage rows -> %s" % (len(m), len(c_), len(t), len(u), a.out))
         fails = check(a.out)
-        print("\n".join(fails) or "L1-L9 pass")
+        print("\n".join(fails) or "L1-L11 pass")
     elif a.cmd == "sample":
         sys.path.insert(0, HERE)
         import make_sample
         make_sample.main()
     elif a.cmd == "check":
         fails = check(a.dir)
-        print("\n".join(fails) or "L1-L9 pass")
+        print("\n".join(fails) or "L1-L11 pass")
         sys.exit(1 if fails else 0)
 
 

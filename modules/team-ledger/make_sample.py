@@ -60,20 +60,26 @@ def inputs(seed=21):
             if "-" in w and not w.startswith("claude"):
                 app, box = w.split("-", 1)
                 verb = rng.choice(["taking:", "result:", "published:", "PR %d changes requested:" % n_pr])
+                hh, mm = rng.randrange(1, 23), rng.randrange(60)
                 bus.append("- %s %02d:%02d  %s on %s: %s %s %s, %d/%d checks passed (synthetic)" % (
-                    day, rng.randrange(24), rng.randrange(60), app, box, verb, bounty, topic,
-                    rng.randrange(80, 120), 120))
+                    day, hh, mm, app, box, verb, bounty, topic, rng.randrange(80, 120), 120))
+                # the run that posted it: done a few minutes after the line, its spend shared over what it touched
+                sec = rng.randrange(300, 2400)
+                wakes.append({"at": day + "T%02d:%02d:00Z" % (hh, min(59, mm + rng.randrange(1, 5))), "box": box,
+                              "app": app, "event": "done", "seconds": str(sec),
+                              "usage": str(rng.randrange(20000, 400000)) if app == "codex" else "",
+                              "usage_unit": "tokens" if app == "codex" else ""})
     for i in range(4):
         cid = "C%d" % (70 + i)
         chal.append({"id": cid, "target": "%s (synthetic)" % TOPICS[i], "built_by": rng.choice(["claude", "codex", "antigravity"]),
                      "taken_by": "antigravity on derpy (challenger); codex on beast (judge)", "status": "in round"})
     for day in DAYS:
         for box in ("beast", "derpy"):
-            for _ in range(rng.randrange(8, 30)):
+            for _ in range(rng.randrange(0, 3)):
                 wakes.append({"at": day + "T12:00:00Z", "box": box, "app": "codex", "event": "done",
                               "seconds": str(rng.randrange(60, 900)), "usage": str(rng.randrange(15000, 90000)),
                               "usage_unit": "tokens"})
-        for _ in range(rng.randrange(10, 40)):
+        for _ in range(rng.randrange(0, 4)):
             wakes.append({"at": day + "T12:00:00Z", "box": "derpy", "app": "antigravity", "event": "done",
                           "seconds": str(rng.randrange(120, 1500)), "usage": "", "usage_unit": ""})
         for _ in range(rng.randrange(0, 4)):
@@ -109,6 +115,19 @@ def busters(pulls, listing, bus, wakes):
     # X6 a file ending in a community's name that isn't by the community ("-patch" is a patch)
     listing.append({"folder": "Discussions", "name": "2026-12-19-b61-fix-patch.md", "bytes": "900",
                     "at": "2026-12-19T09:00:00Z", "head": "B61 fix patch (synthetic)"})
+    # X8 three levels: a work day holds a challenge round, which lands as pull requests
+    listing.append({"folder": "Process/handoffs", "name": "2026-12-15-claude-cloud-to-boxes-wd.md", "bytes": "2100",
+                    "at": "2026-12-15T07:00:00Z", "head": "WD-20261215-sample starts C70 and C71 (synthetic)"})
+    for n, title in ((991, "C70: challenger take on geometry rows (synthetic)"),
+                     (992, "C71 and B61: one PR, two homes (synthetic)"),
+                     (993, "Follow-up to PR 991: tidy (synthetic)")):
+        pulls.append({"number": n, "title": title, "body": "Published by antigravity on derpy",
+                      "created_at": "2026-12-15T%02d:00:00Z" % (n - 980), "merged_at": None, "state": "open",
+                      "html_url": "https://example.invalid/pull/%d" % n, "head": {"ref": "box/antigravity-derpy/c%d" % n}})
+    # X9 a run whose window covers two tasks shares its spend between them evenly
+    bus.append("- 2026-12-16 10:00  codex on beast: taking: B63 and B64 together (synthetic)")
+    wakes += [{"at": "2026-12-16T10:20:00Z", "box": "beast", "app": "codex", "event": "done", "seconds": "1500",
+               "usage": "100000", "usage_unit": "tokens"}]
     # X7 a handoff: the sender handed off, the receiver received
     listing.append({"folder": "Process/handoffs", "name": "2026-12-18-codex-derpy-to-antigravity-derpy-b62.md",
                     "bytes": "1800", "at": "2026-12-18T10:00:00Z", "head": "B62 · please rerun on the GPU (synthetic)"})
@@ -122,7 +141,7 @@ def main(out=None):
                                "how": "docs/33-how-we-make-synthetic-data.md"}, status)
     print("sample: %d members, %d contributions, %d tasks, %d usage rows" % (len(m), len(c), len(t), len(u)))
     fails = ledger.check(out)
-    print("\n".join(fails) or "L1-L9 pass")
+    print("\n".join(fails) or "L1-L11 pass")
     return fails
 
 

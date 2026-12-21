@@ -1,0 +1,3 @@
+key,value,why
+before_start,120,"seconds before a run's start that still count: a claim posted just before the run began"
+after_done,600,"seconds after a run's done row that still count: the publish queue and the folder sync post a run's work a few minutes later"

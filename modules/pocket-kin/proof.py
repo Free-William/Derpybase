@@ -60,7 +60,10 @@ def main():
             pool = (kin.own_lines(mid) + [p["input"] for p in kin.tongue_pairs(mid) if p["task"] != "word"]
                     + kin.expansion_words(mid)) or [kin.persona(kin.member(mid))]
             for p in probes:
-                text = " ".join(rnd.sample(pool, min(3, len(pool))))
+                # the same draw in both arms, so the only difference is what the member is taught (a paired test);
+                # separate draws let every change to core Derpish reshuffle the comparison
+                pick = random.Random("speaks|%s|%s" % (mid, p["id"]))
+                text = " ".join(pick.sample(pool, min(3, len(pool))))
                 bad = set(kin.outside(mid, text, expanded=(stand_in == "expanded")))
                 kept = [w for w in text.split() if w.strip(".,:;*'\"()").lower() not in {b.lower() for b in bad}]
                 ans.append({"model": "stand-in", "mode": "speaks " + stand_in, "member": mid, "probe": p["id"],

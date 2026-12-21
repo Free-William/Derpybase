@@ -1034,10 +1034,15 @@ def t25_electronic_music_pack():
     if shutil.which("node"):
         js = os.path.join(HERE, "views", "derpish-learn.js")
         out = subprocess.run(["node", "-e", "const D=require(%r);const u=D.understand('put four on the floor on the kick');"
-                              "const p=D.understand('where should cat.png go');console.log(JSON.stringify([u.packs,p.packs,D.learn(u.packs[0]).kits.map(k=>k.id)]))" % js],
-                             capture_output=True, text=True).stdout
-        ok(json.loads(out or "null") == [["electronic-music"], [], ["kit:piano-keyboard", "kit:step-grid", "kit:mixer"]],
-           "the browser file gives the Groovy studio the same answer: understand() names the pack, learn() hands over its kits (%s)" % out.strip())
+                              "const p=D.understand('where should cat.png go');const music=D.learn(u.packs[0]);"
+                              "console.log(JSON.stringify([u.packs,p.packs,music.kits.map(k=>k.id),"
+                              "music.rows.filter(r=>r.table==='steps').map(r=>r.row)]))" % js],
+                             capture_output=True, text=True, check=True).stdout
+        packs, plain, kits, steps = json.loads(out)
+        ok([packs, plain, kits] == [["electronic-music"], [], ["kit:piano-keyboard", "kit:step-grid", "kit:mixer"]],
+           "the browser file gives the Groovy studio the same answer: understand() names the pack, learn() hands over its kits")
+        with open(os.path.join(HERE, "packs", "electronic-music", "steps.csv"), newline="", encoding="utf-8") as f:
+            ok(steps == list(csv.DictReader(f)), "learn() gives Groovy every music step in source order")
 
 
 def t27_real_runs_feed_back():

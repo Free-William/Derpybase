@@ -61,8 +61,11 @@ Every run scored 12/12 on task 4's hidden tests and 8/8 on task 3, except one H 
 Most misses trace to one R11 wording (does a dot before an abbreviation count as a word boundary), so the families
 split on the spec more than on the variant. Two lessons joined the step rows. First, Codex on DERPY found 28 misses
 that all four of its variants shared, so a vote can't catch them: spot-check some unanimous answers too (G22).
-Second, Codex on BEAST says to check the merge itself when parts are built apart (H). No small-model run (G) yet,
-because the box containers don't see a GPU.
+Second, Codex on BEAST says to check the merge itself when parts are built apart (H). Small local models (variant G) ran later the same night through each host's Ollama (PRs 771, 775). qwen3.6 35b-a3b
+scored 7/8 one pass, 8/8 one at a time and 6/8 in G on task 3. On task 4 every variant scored 0/12, because the code
+crashed on a Python 3.13 regex error that only running it shows. C reached 4/12 and G 6/12 before a later step broke
+them. 4B models scored 0 to 3. For small models, then, the step check has to run the code: reading it is not enough
+(G21).
 
 ## Next: challenge round for the whole team
 

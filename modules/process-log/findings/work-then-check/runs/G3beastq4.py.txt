@@ -1,0 +1,164 @@
+"""
+Semantic Versioning 2.0.0 Comparison Module
+
+R1. A version is MAJOR.MINOR.PATCH, three non-negative integers compared numerically in that order: "1.10.0" > "1.9.0".
+R2. An optional pre-release follows a hyphen, made of dot-separated identifiers: "1.0.0-alpha.1". A version with a pre-release is lower than the same version without one: "1.0.0-alpha" < "1.0.0".
+R3. Pre-release identifiers are compared one by one from left to right; identifiers made only of digits are compared numerically: "1.0.0-alpha.2" < "1.0.0-alpha.10".
+R4. Identifiers with letters or hyphens are compared lexically in ASCII order, and a numeric identifier always has lower precedence than an alphanumeric one: "1.0.0-1" < "1.0.0-alpha", "1.0.0-alpha.1" < "1.0.0-alpha.beta".
+R5. If all shared identifiers are equal, the version with more pre-release identifiers is greater: "1.0.0-alpha" < "1.0.0-alpha.1".
+R6. Optional build metadata follows a plus sign ("1.0.0+build.5", "1.0.0-rc.1+exp.sha.5114f85") and is ignored for precedence: "1.0.0+a" and "1.0.0+b" compare equal (0).
+R7. Invalid versions raise ValueError: missing parts ("1.0"), leading zeros in MAJOR/MINOR/PATCH or in numeric pre-release identifiers ("01.0.0", "1.0.0-01"), empty identifiers ("1.0.0-alpha..1", "1.0.0-", "1.0.0+"), characters other than ASCII letters, digits and hyphen in identifiers ("1.0.0-al_pha"), surrounding whitespace (" 1.0.0").
+R8. Hyphens are allowed inside pre-release and build identifiers: "1.0.0-x-y-z.--" is valid, and "1.0.0-x-y" > "1.0.0-x".
+
+import re
+
+
+def compare_versions(a: str, b: str) -> int:
+    """
+    Compares two Semantic Versioning 2.0.0 version strings.
+
+    Args:
+        a (str): First version string (e.g., "1.10.0")
+        b (str): Second version string (e.g., "1.9.0")
+
+    Returns:
+        int: -1 if a < b, 0 if equal, 1 if a > b
+
+    Raises:
+        ValueError: If input strings do not match the Semantic Versioning format
+    """
+    # Regex pattern for MAJOR.MINOR.PATCH with optional pre-release suffix and build metadata.
+    # Build metadata is ignored during comparison as per R6.
+    # The pattern ensures no leading zeros in numeric parts (except "0" itself) and validates identifier characters.
+    # Note: Hyphens are allowed within identifiers, so the regex captures them as part of the identifier string.
+    pattern = r'^(\d+)\.(\d+)\.(\d+)(?:-(.+))?(?:\+.*)?$'
+
+    match_a = re.match(pattern, a)
+    match_b = re.match(pattern, b)
+
+    if not match_a or not match_b:
+        raise ValueError(f"Invalid version strings: '{a}' and/or '{b}'. Expected MAJOR.MINOR.PATCH format with optional pre-release.")
+
+    # Extract numeric parts
+    major_a, minor_a, patch_a = map(int, match_a.groups()[:3])
+    prerelease_a = match_a.group(4) if match_a.group(4) else None
+
+    major_b, minor_b, patch_b = map(int, match_b.groups()[:3])
+    prerelease_b = match_b.group(4) if match_b.group(4) else None
+
+    # Validate no leading zeros in MAJOR, MINOR, PATCH (R7)
+    # Since we extracted as int, we need to check the string representation again or validate during regex.
+    # The regex allows '0', but not '01'. We can re-check the captured strings.
+    if str(major_a).lstrip('0') != major_a or str(minor_a).lstrip('0') != minor_a or str(patch_a).lstrip('0') != patch_a:
+        raise ValueError(f"Leading zeros detected in MAJOR/MINOR/PATCH of '{a}'")
+    if str(major_b).lstrip('0') != major_b or str(minor_b).lstrip('0') != minor_b or str(patch_b).lstrip('0') != patch_b:
+        raise ValueError(f"Leading zeros detected in MAJOR/MINOR/PATCH of '{b}'")
+
+    # Validate pre-release identifiers for leading zeros and empty parts (R7)
+    if prerelease_a:
+        parts_a = prerelease_a.split('.')
+        for i, part in enumerate(parts_a):
+            if not part:  # Empty identifier
+                raise ValueError(f"Empty identifier found in pre-release of '{a}'")
+            if part.isdigit():
+                if len(part) > 1 and part[0] == '0':
+                    raise ValueError(f"Leading zero detected in numeric pre-release identifier '{part}' of '{a}'")
+    else:
+        # Check for trailing hyphen which implies empty identifier before it (e.g., "1.0.0-")
+        if prerelease_a is None and a.endswith('-'):
+            raise ValueError(f"Empty identifier detected in pre-release of '{a}'")
+
+    if prerelease_b:
+        parts_b = prerelease_b.split('.')
+        for i, part in enumerate(parts_b):
+            if not part:  # Empty identifier
+                raise ValueError(f"Empty identifier found in pre-release of '{b}'")
+            if part.isdigit():
+                if len(part) > 1 and part[0] == '0':
+                    raise ValueError(f"Leading zero detected in numeric pre-release identifier '{part}' of '{b}'")
+    else:
+        # Check for trailing hyphen which implies empty identifier before it (e.g., "1.0.0-")
+        if prerelease_b is None and b.endswith('-'):
+            raise ValueError(f"Empty identifier detected in pre-release of '{b}'")
+
+    # Validate identifier characters (R7): only ASCII letters, digits, and hyphens allowed
+    def validate_identifier(s: str) -> bool:
+        for char in s:
+            if not (char.isalnum() or char == '-'):
+                return False
+        return True
+
+    if prerelease_a and not all(validate_identifier(p) for p in prerelease_a.split('.')):
+        raise ValueError(f"Invalid characters found in pre-release identifier of '{a}'")
+    if prerelease_b and not all(validate_identifier(p) for p in prerelease_b.split('.')):
+        raise ValueError(f"Invalid characters found in pre-release identifier of '{b}'")
+
+    # Compare numerically in order: MAJOR, then MINOR, then PATCH
+    if major_a > major_b:
+        return 1
+    elif major_a < major_b:
+        return -1
+
+    if minor_a > minor_b:
+        return 1
+    elif minor_a < minor_b:
+        return -1
+
+    if patch_a > patch_b:
+        return 1
+    elif patch_a < patch_b:
+        return -1
+
+    # R2: If both versions are equal, check for pre-release identifiers.
+    # A version with a pre-release is lower than the same version without one.
+    if prerelease_a and not prerelease_b:
+        return -1  # a has prerelease, b does not -> a < b
+    elif prerelease_b and not prerelease_a:
+        return 1   # b has prerelease, a does not -> a > b
+
+    # R3 & R4: Compare pre-release identifiers one by one from left to right.
+    # Identifiers made only of digits are compared numerically; otherwise lexically in ASCII order.
+    # A numeric identifier always has lower precedence than an alphanumeric one (e.g., "1" < "alpha").
+    if prerelease_a and prerelease_b:
+        def compare_identifiers(id1: str, id2: str) -> int:
+            # Split into parts for comparison
+            parts1 = id1.split('.')
+            parts2 = id2.split('.')
+
+            min_len = min(len(parts1), len(parts2))
+
+            for i in range(min_len):
+                val1 = parts1[i]
+                val2 = parts2[i]
+
+                # Check if both are numeric
+                if val1.isdigit() and val2.isdigit():
+                    num1 = int(val1)
+                    num2 = int(val2)
+                    if num1 > num2:
+                        return 1
+                    elif num1 < num2:
+                        return -1
+                else:
+                    # Lexicographical comparison for non-numeric or mixed types.
+                    # In ASCII, digits (48-57) come before letters ('a'-'z', 'A'-'Z'),
+                    # so "1" < "alpha" naturally holds with standard string comparison.
+                    if val1 > val2:
+                        return 1
+                    elif val1 < val2:
+                        return -1
+
+            # R5: If all shared identifiers are equal, the version with more pre-release identifiers is greater.
+            # This means the shorter one is considered smaller (lower precedence).
+            if len(parts1) < len(parts2):
+                return -1
+            elif len(parts1) > len(parts2):
+                return 1
+
+            return 0
+
+        result = compare_identifiers(prerelease_a, prerelease_b)
+        if result != 0:
+            return result
+
+    return 0

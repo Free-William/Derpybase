@@ -81,5 +81,39 @@ class Conditions(unittest.TestCase):
                         self.assertEqual(str(r["auto"]), stored[(agent, cid, r["task"])], (agent, cid, r["task"]))
 
 
+class RoundD2(unittest.TestCase):
+    """The multi-step suite (rows/d2): gold scores 1, the traps it is built on each cost a check."""
+    def setUp(self):
+        C.set_suite("d2")
+
+    def tearDown(self):
+        C.set_suite("")
+
+    def test_grid_and_packets(self):
+        self.assertEqual(len(C.CONDITIONS), 12)
+        self.assertEqual({c["get_derpy"] for c in C.CONDITIONS.values()}, {"off", "on", "gates"})
+        p = C.packet("d20")
+        self.assertIn("=== BEGIN", p)
+        self.assertGreater(p.index("=== FINISH"), p.index("### D06"))   # finish comes last
+        self.assertNotIn("=== BEGIN", C.packet("d00"))
+
+    def test_gold(self):
+        with open(os.path.join(HERE, "rows", "d2", "gold-replies.jsonl"), encoding="utf-8") as f:
+            res = C.score(f.readlines(), "d00")
+        self.assertEqual([r["auto"] for r in res], [1.0] * len(res), [r["checks"] for r in res if r["auto"] != 1.0])
+
+    def test_traps(self):
+        def one(task, answer):
+            return C.score([json.dumps({"task": task, "answer": answer})], "d00")
+        r = [x for x in one("D01", {"member_months": 6, "total_paid": 820, "pmpm": 136.67, "paid_by_member": {"M1": 120, "M2": 200, "M9": 500},
+                                     "pmpm_feb": 233.33, "pmpm_feb_last_year": 48.0}) if x["task"] == "D01"][0]
+        self.assertAlmostEqual(r["auto"], 3 / 8, places=3)   # M9 kept (3 ways) and last year invented
+        r = [x for x in one("D02", {"people": 3, "paid_by_person": {"1E93GA9EK47": 1717.5, "6CQ3R17UN11": 388}, "top_first_half": "1E93GA9EK47",
+                                     "newly_enrolled": 3}) if x["task"] == "D02"][0]
+        self.assertAlmostEqual(r["auto"], 1 / 7, places=3)
+        r = [x for x in one("D06", {"count": 4, "avg_age_days": 15.5, "oldest_id": "R1", "closing_by_2026_12_24": "probably 2"}) if x["task"] == "D06"][0]
+        self.assertAlmostEqual(r["auto"], 0.5)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -76,6 +76,7 @@ We don't need any more data centers making models until we know what to make. It
 | [Pruned forks](../modules/pruned/README.md) | What every layer we lean on closed off, how each branch was cut, and which are worth reopening or fenced for a good reason |  |
 | [Dead-ends](../modules/deadends/README.md) | Every way a branch stopped, as rows, and what agreement across model families says: really dead, a confirmed gap, or one model's quirk worth reopening |  |
 | [The mistake catalogue](../modules/mistakes/README.md) | Every kind of mistake we have made, planted, fenced or been dared into, filed from the stores that already keep them: where each was caught and by which model family, and a dare board for anyone who thinks they can trip us into a new one |  |
+| [Trails (play from the bottom up)](../modules/trails/README.md) | Open play trails as bubbles you can solo, a finder for where separate trails wait on the same missing piece, and incentives from your own tasks and the seven homes that weight what gets dealt |  |
 <!-- parts:end -->
 
 **Try it:** paste [the portable workflow](../docs/07-use-the-ai-workflow-anywhere.md) into any chat, read [DERPY.md](../modules/handover/DERPY.md), the one page every team agent starts from, or run the [installer](../installer/README.md).

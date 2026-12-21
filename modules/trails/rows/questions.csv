@@ -1,0 +1,4 @@
+id,question,why,source
+CQ1,"Which two apparently unrelated things we've already tried were waiting on the same missing piece?","When separate paths converge on one missing piece, building that piece reopens both at once; the first thing Astra wanted someone to find",Astra 12-21 bottom-up play
+CQ2,"Which dormant branch did a capability that just landed unblock?","A new capability removes an old obstacle; the bubbles should light up what it reopens",Astra 12-21 'show dormant branches when a new capability removes an old obstacle'
+CQ3,"Which shared operation would help three different askers who each want the smallest observation that separates two explanations?","Musician soloing, dispatcher tracing a parcel, Pip choosing one lookup: one operation, three homes",Astra 12-21 bottom-up play

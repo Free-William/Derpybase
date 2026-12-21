@@ -1,0 +1,16 @@
+key,value
+id,trails
+version,0.1.0
+kind,pack
+title,Trails
+for,"Brain Carnival ride for play from the bottom up: open trails as bubbles you can solo, a convergence finder over forks, prunings, dead-ends and mistakes, prioritisation signals and incentives (human tasks + home archetypes) as rows, and the useful-surprise pilot"
+needs,
+python,
+depends,forks pruned deadends mistakes
+core_contract,merge-5
+licence,Apache-2.0
+command,python modules/trails/pilot/oracle.py --help
+tests,
+status_design,proposed
+status_source,rows only (first build goes to Codex/Antigravity)
+status_run,"pilot worlds built and sealed; no sessions run yet"

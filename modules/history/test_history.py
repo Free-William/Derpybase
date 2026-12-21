@@ -119,6 +119,78 @@ class Rules(unittest.TestCase):
         self.assertIn('H6', [c for c, _ in h.run_checks(self.d)])
 
 
+class Leaks(unittest.TestCase):
+    """H9: leaks the C32 audit found, each planted again and caught."""
+    def setUp(self):
+        self.d = rows_copy()
+
+    def tearDown(self):
+        shutil.rmtree(self.d)
+
+    def add(self, name, row):
+        with open(os.path.join(self.d, name + '.csv'), 'a', newline='', encoding='utf-8') as f:
+            csv.writer(f, lineterminator='\n').writerow(row)
+
+    def h9(self):
+        return [w for c, w in h.run_checks(self.d) if c == 'H9']
+
+    def test_a_name_in_any_column_of_any_file_is_caught(self):
+        self.add('refs', ['2026-12-01', 'KI-001', 'x', 'Claude', 'borrowed'])  # a column H8 never listed
+        self.assertTrue(any('refs.csv' in w for w in self.h9()))
+
+    def test_a_screened_branch_is_caught(self):
+        rows = h.rd('prs', self.d)
+        rows[0]['branch'] = 'fix-cold-audit-findings'
+        h.wr(os.path.join(self.d, 'prs.csv'), h.PR_HEAD, rows)
+        self.assertTrue(any('prs.csv' in w and 'S2' in w for w in self.h9()))
+
+    def test_a_held_record_is_caught_wherever_it_appears(self):
+        held = next(k.split(':', 1)[1] for k, d in h.fold(h.rd('log', self.d)).items() if d.get('state') == 'held')
+        self.add('links', [held, 'KI-001', 'Related', 'a held record must not show up here'])
+        self.assertTrue(any(held in w for w in self.h9()))
+
+    def test_provenance_columns_are_the_only_exemptions(self):
+        self.assertEqual({(r['file'], r['column']) for r in h.rd('public')} - {('names.csv', '*'), ('screen.csv', '*')},
+                         {('log.csv', 'by'), ('sources.csv', 'proposer'), ('sources.csv', 'family')})
+
+    def test_branches_lose_the_segments_that_say_who(self):
+        self.assertEqual(h.clean_branch('claude/history'), 'history')
+        self.assertEqual(h.clean_branch('box/codex-beast/c30-dates'), 'c30-dates')
+        self.assertEqual(h.clean_branch('fix-cold-audit-findings'), '(held)')
+
+    def test_origins_carry_no_by_field(self):
+        self.assertTrue(all(set(o) == {'at', 'kind', 'ref', 'title'} for o in h.origin_rows()))
+
+    def test_held_records_leave_register_tables(self):
+        t = [{'from': 'KI-030', 'to': 'KI-031'}, {'from': 'KI-1', 'to': 'KI-2'}, {'rank': '1', 'records': 'KI-030, KI-5'},
+             {'item': 'KI-030', 'idea': 'x'}]
+        self.assertEqual(h.drop_held(t, {'reg:KI-030'}), [{'from': 'KI-1', 'to': 'KI-2'}, {'rank': '1', 'records': 'KI-5'}])
+
+    def test_corrections_and_notes_refuse_names(self):
+        with self.assertRaises(h.Refused):
+            h.correct('reg:KI-001', 'x', 'Will', '2026-12-01', 'Claude proposed it', 'origin', rows=self.d)
+        with self.assertRaises(h.Refused):
+            h.add_check('reg:KI-001', 'x', 'google', 'ok', 'Gemini says fine', rows=self.d)
+        with self.assertRaises(h.Refused):
+            h.add_check('reg:KI-001', 'x', '  ', 'ok', 'fine', rows=self.d)
+
+    def test_family_names_compare_without_case_or_spaces(self):
+        with self.assertRaises(h.Refused):
+            h.add_check('reg:KI-001', 'x', ' OpenAI ', 'ok', 'fine', rows=self.d)
+
+    def test_shipped_views_and_readme_are_clean(self):
+        rules, names = h.rd('screen'), h.rd('names')
+        held = {k.split(':', 1)[1] for k, d in h.fold(h.rd('log')).items() if d.get('state') == 'held'}
+        for f in ('views/HISTORY.md', 'views/ideas.csv', 'views/action.csv', 'views/origins.csv', 'README.md'):
+            with open(os.path.join(HERE, f), encoding='utf-8') as fh:
+                self.assertEqual(h.leaks_in(f, fh.read().split('\n'), rules, names, held), [], f)
+
+    def test_fork_verdicts_count_once_per_option(self):
+        log = [{'item': 'option:a/1', 'attr': 'verdict', 'value': 'saved'},
+               {'item': 'option:a/1', 'attr': 'verdict', 'value': 'chosen'}]
+        self.assertEqual(h.latest_verdicts(log), {'option:a/1': 'chosen'})
+
+
 class Views(unittest.TestCase):
     def test_speed_always_sits_beside_rigor(self):
         for a in h.action_rows():
@@ -161,6 +233,8 @@ class Views(unittest.TestCase):
             data = json.loads(re.search(r'const D=(\{.*?\});\n', page, re.S).group(1).replace('<\\/', '</'))
             self.assertEqual(len(data['ideas']), len(h.idea_rows(h.fold(h.rd('log')))))
             self.assertTrue(all(a['rigor'] for a in data['actions']))
+            held = {k.split(':', 1)[1] for k, d in h.fold(h.rd('log')).items() if d.get('state') == 'held'}
+            self.assertEqual(h.leaks_in('page data', list(h.strings(data)), h.rd('screen'), h.rd('names'), held), [])
         finally:
             shutil.rmtree(out)
 

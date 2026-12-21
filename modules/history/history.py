@@ -185,19 +185,42 @@ def import_register(xlsx, private=None, rows=ROWS, at=None):
     ok = lambda d: not screen(list(d.values()), rules)
     wr(os.path.join(rows, 'families.csv'), ['rank', 'family', 'value', 'distinct', 'appeal', 'evidence', 'why',
                                            'next_demo', 'records'],
-       [neutral(f, names) for f in reg['families'] if ok(f)])
+       [neutral(f, names) for f in drop_held(reg['families'], held) if ok(f)])
     wr(os.path.join(rows, 'links.csv'), ['from', 'to', 'relationship', 'what'],
-       [neutral(l, names) for l in reg['links'] if ok(l)])
+       [neutral(l, names) for l in drop_held(reg['links'], held) if ok(l)])
     wr(os.path.join(rows, 'guide.csv'), ['key', 'text'],
        [g for g in reg['guide'] if ok(g) and not named([g['key'], g['text']], names)
         and g['key'] not in ('Whose idea?', 'Prompt status')])  # attribution caveats go with the attribution
     wr(os.path.join(rows, 'refs.csv'), ['date', 'item', 'idea', 'reference', 'borrow'],
-       [neutral(r, names, keep=('reference',)) for r in reg['refs'] if ok(r)])
+       [neutral(r, names, keep=('reference',)) for r in drop_held(reg['refs'], held) if ok(r)])
     if private:
         wr(private, LOG_HEAD, private_rows)
     print(f'{len(reg["records"])} register records: {len(held)} held by the screen, '
           f'{len(new)} rows appended. Private copy: {private or "not written"}')
     return held
+
+
+def drop_held(table, held):
+    """Rows of a register table with every held record taken out: a link that touches one goes, and a family
+    keeps its other records. A held record carries no text anywhere public, not even its id."""
+    held = {h.split(':', 1)[-1] for h in held}
+    out = []
+    for r in table:
+        if r.get('from') in held or r.get('to') in held or r.get('item') in held:
+            continue
+        if 'records' in r:
+            r = dict(r, records=', '.join(x for x in re.split(r',\s*', r['records'] or '') if x and x not in held))
+        out.append(r)
+    return out
+
+
+def clean_branch(branch, rules=None, names=None):
+    """A branch name with the segments that say who made it taken off (claude/, box/codex-beast/...);
+    '(held)' if what is left still matches the screen or names someone."""
+    names = names if names is not None else rd('names')
+    parts = [p for p in (branch or '').split('/') if p and p != 'box' and not named([p], names)]
+    out = '/'.join(parts)
+    return '(held)' if not out or screen([out], rules) or named([out], names) else out
 
 
 def import_asks(path, rows=ROWS):
@@ -207,6 +230,9 @@ def import_asks(path, rows=ROWS):
     keep = [dict(r, title=WITHHELD if named([r['title']], names) else r['title'])
             for r in got if not screen([r['title']], rules)]
     old = {r['thread']: r for r in rd('asks', rows)}
+    for r in got:
+        if screen([r['title']], rules):
+            old.pop(r['thread'], None)  # a thread whose new title hits the screen leaves the public rows
     for r in keep:
         old[r['thread']] = r
     wr(os.path.join(rows, 'asks.csv'), ['thread', 'asked_at', 'title'], sorted(old.values(), key=lambda r: r['asked_at']))
@@ -252,7 +278,7 @@ def pr_row(p, rules, names=None, ci=(0, 0), rev=(0, 0)):
     if named([title], names):
         title = WITHHELD
     return {'pr': p['number'], 'title': title, 'opened': p['created_at'], 'merged': p.get('merged_at') or '',
-            'closed': p.get('closed_at') or '', 'branch': p['head']['ref'], 'thread': m.group(1) if m else '',
+            'closed': p.get('closed_at') or '', 'branch': clean_branch(p['head']['ref'], rules, names), 'thread': m.group(1) if m else '',
             'tests_cited': t, 'breaks_caught': bc, 'breaks_planted': bp, 'ci_passed': ci[0], 'ci_failed': ci[1],
             'reviews': rev[0], 'commits_after_review': rev[1]}
 
@@ -288,6 +314,11 @@ def known(item, rows=ROWS):
 
 def add_check(item, by, family, verdict, note, rows=ROWS):
     d = known(item, rows)
+    family = (family or '').strip().lower()
+    if not family:
+        raise Refused('a check names the reviewer\'s model family')
+    if screen([note], rd('screen', rows)) or named([note], rd('names', rows)):
+        raise Refused('the note matches the screen or names someone; keep it to what was checked')
     proposer = family_of(d['_hist'].get('title', [('', 'chatgpt/astra', '')])[0][1], rd('sources', rows))
     if family == proposer:
         raise Refused(f'{by} is in the proposer\'s family ({family}); a check needs another family')
@@ -296,7 +327,7 @@ def add_check(item, by, family, verdict, note, rows=ROWS):
     at = now()
     v = json.dumps({'by': by, 'family': family, 'verdict': verdict, 'note': note}, ensure_ascii=False)
     state = d.get('state')
-    fams = {c['family'] for c in d['checks'] if c['verdict'] == 'ok'} | ({family} if verdict == 'ok' else set())
+    fams = {c['family'].strip().lower() for c in d['checks'] if c['verdict'] == 'ok'} | ({family} if verdict == 'ok' else set())
     nxt = 'disputed' if verdict == 'differs' else ('approved' if len(fams) >= 2 else 'checked')
     if state == 'approved' and verdict == 'ok':
         nxt = 'approved'
@@ -321,8 +352,10 @@ def correct(item, by, source, date, claim, changes, rows=ROWS, attr=None, to=Non
     d = known(item, rows)
     if changes not in ('origin', 'trigger', 'outcome', 'none'):
         raise Refused('changes is origin, trigger, outcome or none')
-    if screen([source, claim]):
+    if screen([source, claim, to or ''], rd('screen', rows)):
         raise Refused('the correction matches the public-safety screen; record it in the private copy')
+    if named([source, claim, to or ''], rd('names', rows)):
+        raise Refused('the correction says who an idea came from; describe what it is, and keep names in the private copy')
     if (attr is None) != (to is None) or (attr and attr not in d['_hist']):
         raise Refused('--attr and --to go together, and attr must be one the item already has')
     at = now()
@@ -343,6 +376,15 @@ def hours(a, b):
     return round((f(b) - f(a)).total_seconds() / 3600, 2)
 
 
+def latest_verdicts(log):
+    """The forks log folded: each option's latest verdict (a later verdict replaces an earlier one)."""
+    out = {}
+    for r in log:
+        if r['attr'] == 'verdict':
+            out[r['item']] = r['value']
+    return out
+
+
 def forks_by_pr():
     """pr number -> (decisions, options) from the decision-forks log."""
     p = os.path.join(REPO, 'modules', 'forks', 'rows', 'log.csv')
@@ -350,13 +392,14 @@ def forks_by_pr():
         return {}, {}
     with open(p, newline='', encoding='utf-8') as f:
         log = list(csv.DictReader(f))
-    where, opts, saved = {}, {}, set()
+    where, opts = {}, {}
+    saved = {it for it, v in latest_verdicts(log).items() if v == 'saved'}
+    names = rd('names')
     for r in log:
         it = r['item']
-        if r['attr'] == 'verdict' and r['value'] == 'saved':
-            saved.add(it)
         if r['attr'] == 'where' and it.startswith('fork:') and r['value'].startswith(('pr:', 'branch:')):
-            where.setdefault(r['value'], set()).add(it)
+            ref = r['value'] if r['value'].startswith('pr:') else 'branch:' + clean_branch(r['value'][7:], names=names)
+            where.setdefault(ref, set()).add(it)
         if it.startswith('option:') or (it.count('/') == 1 and r['attr'] == 'depth'):
             opts.setdefault(it.split('/')[0].replace('option:', 'fork:'), set()).add(it)
     return {ref: ds for ref, ds in where.items()}, {d: {o for o in os_ if o in saved} | ({'n:%d' % len(os_)}) for d, os_ in opts.items()}
@@ -421,8 +464,7 @@ def origin_rows(rows=ROWS):
     terrain tree, derived from rows that exist anyway."""
     out = []
     for a in rd('asks', rows):
-        out.append({'at': a['asked_at'], 'kind': 'ask', 'ref': 'thread:' + a['thread'], 'title': a['title'],
-                    'by': 'will (thread opened)'})
+        out.append({'at': a['asked_at'], 'kind': 'ask', 'ref': 'thread:' + a['thread'], 'title': a['title']})
     for p in rd('prs', rows):
         out.append({'at': p['opened'], 'kind': 'pr', 'ref': 'pr:' + p['pr'], 'title': p['title']})
         if p['merged']:
@@ -449,7 +491,7 @@ def origin_rows(rows=ROWS):
             out.append({'at': '2026-12-12', 'kind': 'terrain', 'ref': 'terrain:' + t,
                         'title': f'{n} next asks named in the {t} tree'})
     rules, names = rd('screen', rows), rd('names', rows)
-    return sorted((o for o in out if not screen([o['title']], rules) and not named([o['title']], names)),
+    return sorted((o for o in out if not screen([o['title'], o['ref']], rules) and not named([o['title'], o['ref']], names)),
                   key=lambda o: o['at'])
 
 
@@ -532,10 +574,58 @@ def run_checks(rows=ROWS, base_log=None):
     for a in action_rows(rows):
         if (a['hours_to_first_pr'] != '' or a['hours_to_first_merge'] != '') and not a['rigor']:
             bad.append(('H3', f'{a["thread"]} shows speed with no rigor column'))
+    bad += public_leaks(rows, items)
     for item, d in items.items():
         for c in d['corrections']:
             if not (c.get('source') and c.get('date') and c.get('changes')):
                 bad.append(('H7', f'{item} has a correction without source, date or changes'))
+    return bad
+
+
+def strings(x):
+    """Every string inside a value built of dicts and lists."""
+    if isinstance(x, str):
+        yield x
+    elif isinstance(x, dict):
+        for v in x.values():
+            yield from strings(v)
+    elif isinstance(x, (list, tuple)):
+        for v in x:
+            yield from strings(v)
+
+
+def leaks_in(where, texts, rules, names, held):
+    """(H9, problem) for each text that matches the screen, names someone, or mentions a held record."""
+    bad = []
+    for t in texts:
+        hit = screen([t], rules) + named([t], names) + [h for h in held if re.search(r'\b' + re.escape(h) + r'\b', t)]
+        if hit:
+            bad.append(('H9', f'{where}: {" ".join(hit)} in "{t[:70]}"'))
+    return bad
+
+
+def public_leaks(rows=ROWS, items=None):
+    """H9: every public row file, cell by cell, carries nothing screened, no names and no held record. Only the
+    provenance columns rows/public.csv lists (which tool wrote a row; the family a check came from) are exempt,
+    and the screen and names files themselves."""
+    rules, names = rd('screen', rows), rd('names', rows)
+    items = items if items is not None else fold(rd('log', rows))
+    held = {k.split(':', 1)[1] for k, d in items.items() if d.get('state') == 'held'}
+    exempt = {(r['file'], r['column']) for r in rd('public', rows)}
+    bad = []
+    for fn in sorted(os.listdir(rows)):
+        if not fn.endswith('.csv') or (fn, '*') in exempt:
+            continue
+        for i, r in enumerate(rd(fn[:-4], rows), 2):
+            if fn == 'log.csv' and r['item'].split(':', 1)[-1] in held:
+                continue  # a held item's own stub rows (state, held_by) carry no text; H2 checks that
+            for k, v in r.items():
+                if (fn, k) in exempt or not v:
+                    continue
+                texts = [v]
+                if fn == 'log.csv' and k == 'value' and r['attr'] in ('check', 'correction'):
+                    texts = [x for kk, x in json.loads(v).items() if kk not in ('by', 'family') and isinstance(x, str)]
+                bad += leaks_in(f'rows/{fn} line {i} {k}', texts, rules, names, held)
     return bad
 
 
@@ -577,9 +667,8 @@ def friction_rows(rows=ROWS):
     verdicts = {}
     if os.path.exists(p):
         with open(p, newline='', encoding='utf-8') as f:
-            for r in csv.DictReader(f):
-                if r['attr'] == 'verdict':
-                    verdicts[r['value']] = verdicts.get(r['value'], 0) + 1
+            for v in latest_verdicts(list(csv.DictReader(f))).values():
+                verdicts[v] = verdicts.get(v, 0) + 1
     reviewed = [x for x in prs if int(x.get('reviews') or 0)]
     return [
         {'n': sum(verdicts.values()), 'what': 'fork options weighed',
@@ -634,10 +723,19 @@ def build(rows=ROWS, views=VIEWS):
     data = {'ideas': ideas, 'actions': acts, 'links': links, 'families': rd('families', rows),
             'guide': rd('guide', rows), 'visits': rd('visits', rows), 'rules': rd('rules', rows),
             'origins': origins, 'recover': recover_rows(rows, acts), 'example': rd('example', rows), 'nope': rd('nope', rows), 'friction': friction_rows(rows), 'summary': s, 'held': held, 'states': states, 'checks': rd('checks', rows)}
+    items_held = {k.split(':', 1)[1] for k, d in items.items() if d.get('state') == 'held'}
     with open(os.path.join(HERE, 'page.html'), encoding='utf-8') as f:
         page = f.read()
+    leaks = leaks_in('page data', list(strings(data)), rd('screen', rows), rd('names', rows), items_held) + \
+        leaks_in('page.html', page.split('\n'), rd('screen', rows), rd('names', rows), items_held)
+    for cid, why in leaks:
+        print(f'{cid}: {why}', file=sys.stderr)
+    if leaks:
+        raise Refused(f'{len(leaks)} public-page leaks; nothing written')
     feel = os.path.join(REPO, 'semantic-layer', 'ux', 'feel')
-    read = lambda n: open(os.path.join(feel, n), encoding='utf-8').read()
+    def read(n):
+        with open(os.path.join(feel, n), encoding='utf-8') as fh:
+            return fh.read()
     page = pagekit.fill(page, {'/*FEEL_CSS*/': read('feel.css'), '/*DATA*/null': pagekit.js(data, ensure_ascii=False, separators=(',', ':')),
                                '/*FEEL_JS*/': pagekit.script(read('feel.js'))}, 'history.html')
     with open(os.path.join(views, 'history.html'), 'w', encoding='utf-8') as f:

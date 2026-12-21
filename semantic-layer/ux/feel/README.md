@@ -109,6 +109,10 @@ edited, so a module's own tests still find its CSS in the page byte for byte.
 
 Chart marks keep their data colours in every theme. A theme changes the room, not the data.
 
+## Feel library (effects as rows from UX and game-feel sources)
+
+[`library/`](library/README.md) holds 39 hover, press, focus, pulse, swell, rebound, translucency and depth patterns mined from Material 3 motion, Apple's HIG, Penner's easings, Rive, Motion, GSAP, Juice It or Lose It, The Art of Screenshake and game-feel research, each credited with its licence. Any element that says what it is (`data-fx="bubble"`) takes every pattern for its kind, and 16 guards (WCAG flashes and Calm, Apple's 0.2 Hz sway, reduced motion, labels never touched) check every row in both looks. The tricks above appear there as `existing` rows.
+
 ## Work styles
 
 A work style is one row in `work_styles.csv` that names a theme, an Adapt workspace (`adapt/workspaces.csv`), the two Adapt presentations (tool buttons and the Tools bar) and a spacing. People pick how they like to work rather than a colour alone, and the adaptive layer starts from that style. `styles.js` only reads the rows and hands each value to the piece that owns it; the Feel menu lists the styles above the themes, and `studio.html?style=<id>` opens one without saving it (for recorders and gallery clips).

@@ -10,7 +10,7 @@ name: web-deploy
 on:
   push:
     branches: [master]
-    paths: ["site/**", "semantic-layer/**", "kernel/**", "docs/images/**", "modules/groovy/**", "modules/library/**", "pages/diagrams/**", ".github/workflows/web-deploy.yml"]
+    paths: ["site/**", "semantic-layer/**", "kernel/**", "docs/images/**", "modules/groovy/**", "modules/library/**", "pages/diagrams/**", "modules/workouts/**", "modules/mistakes/**", "modules/pocket/app/**", "modules/derpish/**", ".github/workflows/web-deploy.yml"]
   workflow_dispatch:
 
 permissions:
@@ -23,7 +23,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       WEB_DEPLOY_TOKEN: ${{ secrets.WEB_DEPLOY_TOKEN }}
     steps:
@@ -44,6 +44,15 @@ jobs:
         if: steps.key.outputs.ok == 'yes'
         with:
           node-version: "22"
+      - uses: actions/setup-python@v5
+        if: steps.key.outputs.ok == 'yes'
+        with:
+          python-version: "3.12"
+      - name: Tools the app builds need (clang + wasm-ld for the WebAssembly pages, DuckDB + numpy for the data)
+        if: steps.key.outputs.ok == 'yes'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q clang lld
+          python3 -m pip install -q duckdb numpy
       - name: Build the site
         if: steps.key.outputs.ok == 'yes'
         run: |

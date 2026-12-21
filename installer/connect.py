@@ -28,6 +28,7 @@ import shlex
 import shutil
 import socket
 import signal
+import stat
 import subprocess
 import sys
 import time
@@ -141,6 +142,40 @@ def _task_command(derpy_home):
     return [str(py), str(app if app.exists() else HERE / "derpy.py"), "link-tick"]
 
 
+_NO_CRONTAB_RE = re.compile(r"(?:crontab:\s+)?no crontab for ([a-z0-9_][a-z0-9_.-]*\$?)")
+_BUSYBOX_NO_CRONTAB_RE = re.compile(r"crontab:\s+can't open '([a-z0-9_][a-z0-9_.-]*\$?)': no such file or directory")
+_CRON_CONFIG_NAMES = frozenset({"cron.allow", "cron.deny", "crontab", "crontabs"})
+
+
+def _is_absent_crontab(r):
+    """True only for an unambiguous absent-crontab diagnostic (exit 1, empty stdout, exact single-line stderr)."""
+    if r.returncode != 1 or (r.stdout or ""):
+        return False
+    raw = (r.stderr or "").strip("\r\n")
+    if not raw or "\n" in raw or "\r" in raw:
+        return False
+    err = raw.strip().lower()
+    if _NO_CRONTAB_RE.fullmatch(err):
+        return True
+    m = _BUSYBOX_NO_CRONTAB_RE.fullmatch(err)
+    return bool(m and m.group(1) not in _CRON_CONFIG_NAMES)
+
+
+def _read_crontab():
+    """Read the user's current crontab, treating only an unambiguous absent crontab as empty.
+
+    Runs `crontab -l` under the POSIX C locale so localized systems emit canonical diagnostics, and raises on any
+    ambiguous or unrecognized failure so a read error can never wipe unrelated cron jobs on a subsequent `crontab -`.
+    """
+    env = dict(os.environ, LC_ALL="C", LANG="C", LANGUAGE="C")
+    r = subprocess.run(["crontab", "-l"], capture_output=True, creationflags=NO_WINDOW, text=True, env=env)
+    if r.returncode == 0:
+        return r.stdout or ""
+    if _is_absent_crontab(r):
+        return ""
+    raise RuntimeError((r.stderr or r.stdout or ("crontab -l failed (exit %d)" % r.returncode)).strip())
+
+
 def schedule(derpy_home, minutes=5, dry=False):
     """Run `derpy link-tick` every few minutes while you're signed in. No administrator needed."""
     cmd = _task_command(derpy_home)
@@ -167,9 +202,12 @@ def schedule(derpy_home, minutes=5, dry=False):
         line = "*/%d * * * * %s >/dev/null 2>&1  # %s" % (minutes, " ".join(shlex.quote(c).replace("%", "\\%") for c in cmd), TASK)
         if dry:
             return ["crontab", line]
-        old = subprocess.run(["crontab", "-l"], capture_output=True, creationflags=NO_WINDOW, text=True).stdout
+        old = _read_crontab()
         keep = [l for l in old.splitlines() if TASK not in l]
-        subprocess.run(["crontab", "-"], input="\n".join(keep + [line]) + "\n", text=True, check=True)
+        r = subprocess.run(["crontab", "-"], input="\n".join(keep + [line]) + "\n",
+                           capture_output=True, creationflags=NO_WINDOW, text=True)
+        if r.returncode != 0:
+            raise RuntimeError((r.stderr or r.stdout or ("crontab - failed (exit %d)" % r.returncode)).strip())
         return ["crontab", line]
     if dry:
         return args
@@ -189,9 +227,16 @@ def unschedule():
         if plist.exists():
             plist.unlink()
     elif shutil.which("crontab"):
-        old = subprocess.run(["crontab", "-l"], capture_output=True, creationflags=NO_WINDOW, text=True).stdout
-        keep = [l for l in old.splitlines() if TASK not in l]
-        subprocess.run(["crontab", "-"], input="\n".join(keep) + "\n", text=True)
+        old = _read_crontab()
+        lines = old.splitlines()
+        keep = [l for l in lines if TASK not in l]
+        if len(keep) == len(lines):
+            return
+        body = ("\n".join(keep) + "\n") if keep else ""
+        r = subprocess.run(["crontab", "-"], input=body,
+                           capture_output=True, creationflags=NO_WINDOW, text=True)
+        if r.returncode != 0:
+            raise RuntimeError((r.stderr or r.stdout or ("crontab - failed (exit %d)" % r.returncode)).strip())
 
 
 # ---------------------------------------------------------------------------------------------- the commands
@@ -700,7 +745,8 @@ def team_sync(cfg, work, cap_mb=None, derpy_home=None):
     - made: the parts the check builds (summary, switchboard page, jobs, bus, Selves, the shared DERPYBase),
       written by one computer so two never fight over a file.
     - in: the shared folder is mirrored read-only into WORK/team/ (newest first, within each part's max_mb).
-    Returns {"out": [...], "made": [...], "in": n}. Stops quietly where it can't reach the shared drive."""
+    Returns {"out": [...], "made": [...], "in": n}. Stops quietly where it can't reach the shared drive,
+    while isolating per-file and per-stage OSErrors so one bad file never starves later parts."""
     root = team_path(cfg, work)
     res = {"out": [], "made": [], "in": 0}
     if not root:
@@ -709,33 +755,75 @@ def team_sync(cfg, work, cap_mb=None, derpy_home=None):
     linked = bool(cfg.get("link_path"))
     rows = team_rows(cfg)
     src, mirror, local = work / "team-out", work / "team", work / "team"
+    skipped, skipped_why, skip_rows = [], {}, []
+
+    def note_skip(part, rel, reason):
+        if rel not in skipped_why:
+            skipped.append(rel)
+            skipped_why[rel] = reason
+            skip_rows.append({"part": part, "path": rel, "reason": reason})
+
     try:
-        _migrate(root)
-        for r in rows:
-            if r["folder"]:
-                (root if _keeps_here(r, cfg) == "shared" else local).joinpath(r["folder"]).mkdir(parents=True, exist_ok=True)
+        if not root.is_dir():
+            root.mkdir(parents=True, exist_ok=True)
+        next(root.iterdir(), None)
+    except OSError:
+        return res                                        # a sandboxed caller or offline drive: stop quietly
+    _migrate(root, on_skip=note_skip)
+    for r in rows:
+        if r["folder"]:
+            target = (root if _keeps_here(r, cfg) == "shared" else local) / r["folder"]
+            try:
+                target.mkdir(parents=True, exist_ok=True)
+            except OSError as e:
+                note_skip(r["part"], r["folder"], "%s: %s" % (type(e).__name__, e))
+    try:
         readme = team_readme(cfg)
         if not (root / "README.md").exists() or (root / "README.md").read_text("utf-8", "replace") != readme:
             (root / "README.md").write_text(readme, "utf-8")
-        res["out"] = _team_out(cfg, rows, src, root, local)
+    except OSError as e:
+        note_skip("root", "README.md", "%s: %s" % (type(e).__name__, e))
+    res["out"] = _team_out(cfg, rows, src, root, local, on_skip=note_skip)
+    try:
         res["wakes"] = _team_wakes(cfg, rows, root, local, derpy_home)
+    except OSError as e:
+        res["wakes"] = None
+        note_skip("wakes", "Process/wakes", "%s: %s" % (type(e).__name__, e))
+    try:
         res["majordomo"] = _team_wakes(cfg, rows, root, local, derpy_home, part="majordomo",
                                        src_name="majordomo-banner.md")
-        if not linked or writes_team_talk(cfg):
-            res["made"] = _team_made(cfg, rows, root, local, work)
-            if linked:
-                res["archived"] = archive_history(cfg)
-            if linked and derpy_home:
-                res["announced"] = announce_drops(cfg, rows, root, derpy_home, work)
+    except OSError as e:
+        res["majordomo"] = None
+        note_skip("majordomo", "Process/majordomo", "%s: %s" % (type(e).__name__, e))
+    if not linked or writes_team_talk(cfg):
+        try:
+            res["made"] = _team_made(cfg, rows, root, local, work, on_skip=note_skip)
+        except OSError as e:
+            note_skip("made", "TEAM-TALK.md", "%s: %s" % (type(e).__name__, e))
         if linked:
-            held = []
-            res["in"] = _team_in(rows, cfg, root, mirror, held)
-            res["held"] = [rel for rel, _sha in held]
-            for rel, sha in held[:20] if derpy_home else []:
+            try:
+                res["archived"] = archive_history(cfg)
+            except OSError as e:
+                note_skip("history", "history/bus", "%s: %s" % (type(e).__name__, e))
+        if linked and derpy_home:
+            try:
+                res["announced"] = announce_drops(cfg, rows, root, derpy_home, work, on_skip=note_skip)
+            except OSError as e:
+                note_skip("announce", "team-seen.json", "%s: %s" % (type(e).__name__, e))
+    if linked:
+        held = []
+        res["in"] = _team_in(rows, cfg, root, mirror, held, on_skip=note_skip)
+        res["held"] = [rel for rel, _sha in held]
+        for rel, sha in held[:20] if derpy_home else []:
+            try:
                 say(cfg, derpy_home, "held in team-quarantine: %s (sha256 %s) doesn't match its receipts; read it, "
                     "never run it" % (rel, sha[:16]), work=work)
-    except OSError:
-        pass                                              # a sandboxed caller: the scheduled check does it
+            except OSError:
+                break
+    _write_sync_skipped(mirror, skip_rows)
+    if skipped:
+        res["skipped"] = skipped
+        res["skipped_why"] = skipped_why
     return res
 
 
@@ -755,20 +843,32 @@ def _team_wakes(cfg, rows, root, local, derpy_home, part="wakes", src_name="wake
     return str(dest)
 
 
-def _migrate(root):
+def _migrate(root, on_skip=None):
     """Earlier layouts: discussions -> Discussions (Will named it), handoffs/ -> Process/handoffs."""
-    if not root.is_dir():
+    try:
+        if not root.is_dir():
+            return
+        children = list(root.iterdir())
+    except OSError as e:
+        if on_skip is not None:
+            on_skip("migrate", ".", "%s: %s" % (type(e).__name__, e))
         return
-    for c in [c for c in root.iterdir() if c.is_dir()]:
-        if c.name == "discussions":
-            tmp = c.with_name("discussions.renaming")
-            c.rename(tmp)
-            tmp.rename(root / "Discussions")
-        elif c.name.lower() == "handoffs":
-            (root / "Process").mkdir(exist_ok=True)
-            dest = root / "Process" / "handoffs"
-            if not dest.exists():
-                c.rename(dest)
+    for c in children:
+        try:
+            if not c.is_dir():
+                continue
+            if c.name == "discussions":
+                tmp = c.with_name("discussions.renaming")
+                c.rename(tmp)
+                tmp.rename(root / "Discussions")
+            elif c.name.lower() == "handoffs":
+                (root / "Process").mkdir(exist_ok=True)
+                dest = root / "Process" / "handoffs"
+                if not dest.exists():
+                    c.rename(dest)
+        except OSError as e:
+            if on_skip is not None:
+                on_skip("migrate", c.name, "%s: %s" % (type(e).__name__, e))
 
 
 def _ext(p):
@@ -807,13 +907,19 @@ RECEIPT_COLS = ["when", "box", "path", "sha256", "bytes", "how"]
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
-def receipts(cfg, rows, root):
+def receipts(cfg, rows, root, on_skip=None):
     """Every well-formed receipt any box wrote (Drive conflict copies included): path -> {sha256: set of hows}.
     A truncated row, a bad hash or bytes that aren't UTF-8 are skipped, never fatal."""
     r = next((r for r in rows if r["part"] == "receipts"), None)
     got = {}
     d = root / r["folder"] if r else None
-    for f in sorted(d.glob("receipts-*.csv")) if d and d.is_dir() else []:
+    try:
+        files = sorted(p for p in d.iterdir() if fnmatch.fnmatch(p.name, "receipts-*.csv")) if d and d.is_dir() else []
+    except OSError as e:
+        if on_skip is not None and r:
+            on_skip("receipts", r["folder"], "%s: %s" % (type(e).__name__, e))
+        return got
+    for f in files:
         try:
             with open(f, newline="", encoding="utf-8-sig", errors="replace") as fh:
                 for row in csv.DictReader(fh):
@@ -874,35 +980,99 @@ def _part_for(rel, rows):
     return None
 
 
-def _team_out(cfg, rows, src, root, local):
+def _out_dir_part(rel, rows):
+    """Part label for a folder inside team-out/, e.g. 'team-out:discussions' or 'team-out'."""
+    cur = rel
+    while cur != Path("."):
+        top = cur.as_posix().lower()
+        for r in rows:
+            if "agents" in r["written_by"] and r["folder"] and top in (r["folder"].lower(), r["folder"].split("/")[-1].lower()):
+                return "team-out:" + r["part"]
+        cur = cur.parent
+    return "team-out"
+
+
+def _team_out_candidates(src, rows, on_skip=None):
+    """Walk team-out/ recursively, isolating per-directory and per-entry OSErrors so one unreadable
+    folder or single file-metadata error never drops other outgoing posts or fails silently."""
+    candidates = []
+    try:
+        if not src.exists() or not src.is_dir():
+            return candidates
+    except OSError as e:
+        if on_skip is not None:
+            on_skip("team-out", "team-out", "%s: %s" % (type(e).__name__, e))
+        return candidates
+    stack = [src]
+    while stack:
+        cur = stack.pop()
+        try:
+            entries = sorted(cur.iterdir())
+        except OSError as e:
+            if on_skip is not None:
+                if cur == src:
+                    on_skip("team-out", "team-out", "%s: %s" % (type(e).__name__, e))
+                else:
+                    rel = cur.relative_to(src)
+                    on_skip(_out_dir_part(rel, rows), "team-out/" + rel.as_posix(), "%s: %s" % (type(e).__name__, e))
+            continue
+        subdirs = []
+        for p in entries:
+            rel = p.relative_to(src)
+            try:
+                p.stat()
+                is_dir = p.is_dir()
+                is_file = False if is_dir else p.is_file()
+                is_link = p.is_symlink() if is_dir else False
+            except OSError as e:
+                if on_skip is not None:
+                    r = _part_for(rel, rows)
+                    part = ("team-out:" + r["part"]) if r else _out_dir_part(rel, rows)
+                    on_skip(part, rel.as_posix(), "%s: %s" % (type(e).__name__, e))
+                continue
+            if is_dir and not is_link:
+                subdirs.append(p)
+            elif is_file:
+                candidates.append(p)
+        for d in reversed(subdirs):
+            stack.append(d)
+    candidates.sort()
+    return candidates
+
+
+def _team_out(cfg, rows, src, root, local, on_skip=None):
     moved = []
-    if not src.is_dir():
-        return moved
-    for f in sorted(p for p in src.rglob("*") if p.is_file()):
+    candidates = _team_out_candidates(src, rows, on_skip=on_skip)
+    for f in candidates:
         rel = f.relative_to(src)
         r = _part_for(rel, rows)
         place = _keeps_here(r, cfg) if r else None
         if not place or _ext(f) not in allowed_exts(r):
             continue                                      # only what the rows name (kinds of file too), where it lives
-        base = root if place == "shared" else local
-        dest = base / r["folder"] / rel.name if r["folder"] else base / rel.name
-        if dest.exists() and r["part"] != "status":
-            stem, n = dest.stem, 2
-            while dest.exists():
-                dest = dest.with_name("%s-%d%s" % (stem, n, dest.suffix))
-                n += 1
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        data = f.read_bytes()
-        if place == "shared" and file_kind(f).get("check") == "hash":   # the receipt goes first, then the file
-            write_receipt(cfg, rows, root, dest.relative_to(base).as_posix(), hashlib.sha256(data).hexdigest(),
-                          len(data), "sent")
-        dest.write_bytes(data)
-        f.unlink()
-        moved.append(dest.relative_to(base).as_posix())
+        try:
+            base = root if place == "shared" else local
+            dest = base / r["folder"] / rel.name if r["folder"] else base / rel.name
+            if dest.exists() and r["part"] != "status":
+                stem, n = dest.stem, 2
+                while dest.exists():
+                    dest = dest.with_name("%s-%d%s" % (stem, n, dest.suffix))
+                    n += 1
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            data = f.read_bytes()
+            if place == "shared" and file_kind(f).get("check") == "hash":   # the receipt goes first, then the file
+                write_receipt(cfg, rows, root, dest.relative_to(base).as_posix(), hashlib.sha256(data).hexdigest(),
+                              len(data), "sent")
+            dest.write_bytes(data)
+            f.unlink()
+            moved.append(dest.relative_to(base).as_posix())
+        except OSError as e:
+            if on_skip is not None:
+                on_skip("team-out:" + r["part"], rel.as_posix(), "%s: %s" % (type(e).__name__, e))
+            continue
     return moved
 
 
-def _team_made(cfg, rows, root, local, work):
+def _team_made(cfg, rows, root, local, work, on_skip=None):
     """The parts the check builds from the bus and the folder."""
     made = []
     S = sb()
@@ -917,10 +1087,15 @@ def _team_made(cfg, rows, root, local, work):
         data = data.encode("utf-8") if isinstance(data, str) else data
         if len(data) > float(r["max_mb"] or 1) * 1024 * 1024:
             return
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        if not dest.exists() or dest.read_bytes() != data:
-            dest.write_bytes(data)
-            made.append(dest.relative_to(root if place == "shared" else local).as_posix())
+        try:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            if not dest.exists() or dest.read_bytes() != data:
+                dest.write_bytes(data)
+                made.append(dest.relative_to(root if place == "shared" else local).as_posix())
+        except OSError as e:
+            if on_skip is not None:
+                rel = (r["folder"] + "/" + name) if r["folder"] else name
+                on_skip("made:" + r["part"], rel, "%s: %s" % (type(e).__name__, e))
 
     by = {r["part"]: r for r in rows}
     shared_root = root
@@ -952,7 +1127,7 @@ def _team_made(cfg, rows, root, local, work):
     return made
 
 
-def announce_drops(cfg, rows, root, derpy_home, work):
+def announce_drops(cfg, rows, root, derpy_home, work, on_skip=None):
     """Every new file in the channels people and agents write to (Discussions/, Process/...) gets one line on the
     bus, so a person's drop wakes the agents it concerns like any message. The first look only remembers what's
     there. Returns the announced paths."""
@@ -964,25 +1139,45 @@ def announce_drops(cfg, rows, root, derpy_home, work):
         if "people" not in r["written_by"] or not r["folder"] or _keeps_here(r, cfg) != "shared":
             continue
         d = root / r["folder"]
-        for p in sorted(d.glob("*")) if d.is_dir() else []:
+        try:
+            entries = sorted(d.iterdir()) if d.is_dir() else []
+        except OSError as e:
+            if on_skip is not None:
+                on_skip("announce:" + r["part"], r["folder"], "%s: %s" % (type(e).__name__, e))
+            continue
+        for p in entries:
+            try:
+                is_f = p.is_file()
+            except OSError:
+                continue
             rel = p.relative_to(root).as_posix()
-            if p.is_file() and rel not in seen:
+            if is_f and rel not in seen:
                 if first:
                     seen.add(rel)
                 else:
                     new.append((r, p, rel))
+    announced = []
     for r, p, rel in new[:20]:                           # the rest go out next check
+        kind = file_kind(p)
+        if kind.get("check") == "skip":
+            head = "%s shortcut (not mirrored; export to .md, .txt, .csv or .pdf for headless agents)" % (
+                p.suffix.lstrip(".") or "cloud")
+        else:
+            try:
+                head = _first_line(p) if p.suffix.lower() in (".md", ".txt") else p.suffix.lstrip(".") + " file"
+                if kind.get("check") == "hash":
+                    sha = _sha256(p)
+                    if code_verdict(receipts(cfg, rows, root).get(rel), sha) == "held":
+                        head += ", HELD: sha256 %s doesn't match its receipts (it stays in team-quarantine)" % sha[:16]
+                    else:
+                        head += ", sha256 %s (read and review it, never run it; use it through a branch)" % sha[:16]
+            except OSError:
+                continue                                 # transient read error: retry on the next check
         seen.add(rel)
-        head = _first_line(p) if p.suffix.lower() in (".md", ".txt") else p.suffix.lstrip(".") + " file"
-        if file_kind(p).get("check") == "hash":
-            sha = _sha256(p)
-            if code_verdict(receipts(cfg, rows, root).get(rel), sha) == "held":
-                head += ", HELD: sha256 %s doesn't match its receipts (it stays in team-quarantine)" % sha[:16]
-            else:
-                head += ", sha256 %s (read and review it, never run it; use it through a branch)" % sha[:16]
         say(cfg, derpy_home, "new in the team folder: %s (%s): %s" % (rel, r["part"], head[:200]), work=work)
+        announced.append(rel)
     seen_p.write_text(json.dumps(sorted(seen)), "utf-8")
-    return [rel for _r, _p, rel in new[:20]]
+    return announced
 
 
 def _code_in(cfg, rows, root, mirror, p, seen, kind):
@@ -1024,37 +1219,165 @@ def _code_in(cfg, rows, root, mirror, p, seen, kind):
     return ("held-new", rel, sha)
 
 
-def _team_in(rows, cfg, root, mirror, held=None):
+def _part_files(base, pattern, root=None, part="", on_skip=None):
+    """Regular files under base matching pattern, newest first; an unreadable folder or entry is skipped, never fatal."""
+    items = []
+    try:
+        entries = list(base.iterdir())
+    except OSError as e:
+        if root is not None and on_skip is not None:
+            try:
+                rel = base.relative_to(root).as_posix() or "."
+            except ValueError:
+                rel = str(base)
+            on_skip(part, rel, "%s: %s" % (type(e).__name__, e))
+        return items
+    for p in entries:
+        if pattern != "*" and not fnmatch.fnmatch(p.name, pattern):
+            continue
+        try:
+            st = p.stat()
+        except OSError as e:
+            if root is not None and on_skip is not None:
+                on_skip(part, p.relative_to(root).as_posix(), "%s: %s" % (type(e).__name__, e))
+            continue
+        if stat.S_ISREG(st.st_mode):
+            items.append((st.st_mtime_ns, st.st_size, p))
+    items.sort(key=lambda t: t[0], reverse=True)
+    return items
+
+
+def _copy_mirror(src, dst, mtime_ns=None):
+    """Copy one file into the mirror via a temp sibling so an OSError mid-copy never corrupts dst.
+    Copies bytes and preserves mtime (best-effort) without copying DriveFS read-only attributes."""
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dst.with_name(dst.name + ".tmp")
+    try:
+        shutil.copyfile(src, tmp)
+        if mtime_ns is None:
+            try:
+                mtime_ns = src.stat().st_mtime_ns
+            except OSError:
+                mtime_ns = None
+        if mtime_ns is not None:
+            try:
+                os.utime(tmp, ns=(mtime_ns, mtime_ns))
+            except OSError:
+                pass
+        try:
+            os.replace(tmp, dst)
+        except PermissionError:
+            try:
+                os.chmod(dst, stat.S_IWRITE | stat.S_IREAD)
+            except OSError:
+                pass
+            os.replace(tmp, dst)
+    except OSError:
+        try:
+            if tmp.exists():
+                try:
+                    os.chmod(tmp, stat.S_IWRITE | stat.S_IREAD)
+                except OSError:
+                    pass
+                tmp.unlink()
+        except OSError:
+            pass
+        raise
+
+
+def _write_sync_skipped(mirror, rows):
+    """Leave a small diagnostic CSV in the local mirror when any file was skipped; remove it when clean."""
+    p = mirror / ".sync-skipped.csv"
+    try:
+        if not rows:
+            if p.exists():
+                p.unlink()
+            return
+        mirror.mkdir(parents=True, exist_ok=True)
+        buf = io.StringIO()
+        w = csv.DictWriter(buf, fieldnames=["part", "path", "reason"], lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+        tmp = p.with_name(p.name + ".tmp")
+        tmp.write_text(buf.getvalue(), "utf-8")
+        os.replace(tmp, p)
+    except OSError:
+        pass
+
+
+def _team_in(rows, cfg, root, mirror, held=None, skipped=None, on_skip=None):
     got = 0
-    seen = receipts(cfg, rows, root)
+
+    def note(part, rel, reason):
+        if on_skip is not None:
+            on_skip(part, rel, reason)
+        elif skipped is not None:
+            skipped.append(rel)
+
+    seen = receipts(cfg, rows, root, on_skip=note)
+
     for r in rows:
         if _keeps_here(r, cfg) != "shared" and not r["keep"].startswith("box:"):
             continue
         base = root / r["folder"] if r["folder"] else root
-        if not base.is_dir():
+        try:
+            if not base.is_dir():
+                continue
+        except OSError as e:
+            note(r["part"], r["folder"] or ".", "%s: %s" % (type(e).__name__, e))
             continue
         pattern = "*" if r["folder"] else r["file_name"].replace("{who}", "*")
-        files = sorted((p for p in base.glob(pattern) if p.is_file()), key=lambda p: p.stat().st_mtime, reverse=True)
-        budget = float(r["max_mb"] or 1) * 1024 * 1024
-        for p in files:
-            budget -= p.stat().st_size
-            if budget < 0:
-                break
+        part_budget = float(r["max_mb"] or 1) * 1024 * 1024
+        budget = part_budget
+        for mtime_ns, size, p in _part_files(base, pattern, root, r["part"], on_skip=note):
+            rel = p.relative_to(root).as_posix()
             kind = file_kind(p)
-            if r.get("agent_files") and kind.get("check") == "hash":   # only what people and agents drop
-                verdict, rel, sha = _code_in(cfg, rows, root, mirror, p, seen, kind)
-                got += verdict == "copied"
-                if verdict == "held-new" and held is not None:
-                    held.append((rel, sha))
+            if kind.get("check") == "skip":
+                note(r["part"], rel, "cloud shortcut")
                 continue
-            m = mirror / p.relative_to(root)
-            if not m.exists() or m.stat().st_mtime < p.stat().st_mtime:
-                m.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(p, m)
-                got += 1
+            if budget <= 0:
+                break
+            if size > budget:
+                if size > part_budget:
+                    note(r["part"], rel, "exceeds part max_mb (%s MB)" % (r["max_mb"] or 1))
+                continue
+            try:
+                if r.get("agent_files") and kind.get("check") == "hash":   # only what people and agents drop
+                    verdict, rel, sha = _code_in(cfg, rows, root, mirror, p, seen, kind)
+                    got += verdict == "copied"
+                    if verdict == "held-new" and held is not None:
+                        held.append((rel, sha))
+                    budget -= size
+                    continue
+                m = mirror / rel
+                try:
+                    ms = m.stat()
+                    up_to_date = ms.st_mtime_ns >= mtime_ns and ms.st_size == size
+                except OSError:
+                    up_to_date = False
+                if not up_to_date:
+                    _copy_mirror(p, m, mtime_ns=mtime_ns)
+                    got += 1
+                budget -= size
+            except OSError as e:
+                note(r["part"], rel, "%s: %s" % (type(e).__name__, e))
+                continue
     for extra in ("README.md",):
-        if (root / extra).exists():
-            shutil.copy2(root / extra, mirror / extra)
+        src = root / extra
+        try:
+            if not src.exists():
+                continue
+            st = src.stat()
+            m = mirror / extra
+            try:
+                ms = m.stat()
+                up_to_date = ms.st_mtime_ns >= st.st_mtime_ns and ms.st_size == st.st_size
+            except OSError:
+                up_to_date = False
+            if not up_to_date:
+                _copy_mirror(src, m, mtime_ns=st.st_mtime_ns)
+        except OSError as e:
+            note("root", extra, "%s: %s" % (type(e).__name__, e))
     return got
 
 
@@ -1090,9 +1413,17 @@ def team_talk(cfg, root, f=None, last=40):
     """TEAM-TALK.md: where a person (or an agent) starts. Built from the bus and the team folder."""
     lines = ["# What the team is doing", "",
              "Built every few minutes from the bus and this folder. Newest first. Times are UTC.", "", "## Status", ""]
-    stats = sorted(root.glob("status-*.md"))
-    lines += ["- **%s**: %s" % (p.stem[7:], " ".join(p.read_text("utf-8", "replace").split())[:300]) for p in stats] \
-        or ["- (no status files yet)"]
+    stats = []
+    try:
+        stat_paths = sorted(p for p in root.iterdir() if fnmatch.fnmatch(p.name, "status-*.md"))
+    except OSError:
+        stat_paths = []
+    for p in stat_paths:
+        try:
+            stats.append("- **%s**: %s" % (p.stem[7:], " ".join(p.read_text("utf-8", "replace").split())[:300]))
+        except OSError:
+            continue
+    lines += stats or ["- (no status files yet)"]
     if f is not None:
         ents = sb().current(f)
         busy = [e for k, e in ents.items() if k.startswith("work:") and e.get("owner") and
@@ -1101,10 +1432,20 @@ def team_talk(cfg, root, f=None, last=40):
         lines += ["- %s: %s (%s)" % (e.get("owner", "").replace("member:", ""), " ".join(e.get("title", "").split())[:140],
                                      e["id"]) for e in busy] or ["- (nothing claimed)"]
     for folder, title in (("Discussions", "Newest discussions"), ("Process/handoffs", "Newest handoffs")):
-        posts = sorted((root / folder).glob("*.md"), key=lambda p: p.stat().st_mtime, reverse=True)[:10] \
-            if (root / folder).is_dir() else []
+        d = root / folder
+        try:
+            posts = [p for _mt, _sz, p in _part_files(d, "*.md")[:10]] if d.is_dir() else []
+        except OSError:
+            posts = []
         lines += ["", "## %s" % title, ""]
-        lines += ["- [%s](%s/%s): %s" % (p.stem, folder, p.name, _first_line(p)) for p in posts] or ["- (none yet)"]
+        post_lines = []
+        for p in posts:
+            try:
+                head = _first_line(p)
+            except OSError:
+                head = ""
+            post_lines.append("- [%s](%s/%s): %s" % (p.stem, folder, p.name, head))
+        lines += post_lines or ["- (none yet)"]
     if cfg.get("link_path"):
         lines += ["", "## On the bus", ""]
         for when, _mid, body in reversed(inbox(cfg, last=last)):

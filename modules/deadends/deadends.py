@@ -45,7 +45,7 @@ COLUMNS = {
     "families": ["family", "who", "counts_for_agreement", "says"],
     "refs": ["prefix", "source", "parent", "says"],
     "signals": ["order", "call", "cause", "fault", "family", "families_at_least", "runs_at_least", "revived", "all_rows",
-                "means", "next"],
+                "same", "rows", "color", "mark", "means", "next"],
     "checks": ["id", "severity", "says", "why"],
     "seals": ["rows", "sha256", "sealed_at", "note"],
 }
@@ -131,31 +131,55 @@ def fits(want, got):
     return want == "any" or got in want.split("|")
 
 
+def ordered(rows):
+    """Rows in the order they happened: by run time (ISO text sorts), ties in the log's order."""
+    return [r for _, r in sorted(enumerate(rows), key=lambda x: (x[1]["at"], x[0]))]
+
+
 def call_for(rows, data):
-    """The signal row that fits a branch's dead-end rows (rows in log order), with the counts it used."""
+    """The signal row that fits a branch's dead-end rows, with the counts it used.
+
+    Rows count in the order they happened, not the order they were written down (C61): a late report of an old
+    failure is history behind a newer pass. Only what happened since the last independent pass counts, except a
+    safety stop, which stays until a person revives the branch (P56). A dependent row (it saw another model's answer
+    first) never counts as a witness: signals read independent rows only, unless their `rows` column says otherwise
+    (parked reads any row; dependent-only fires only when no independent row is left)."""
     fault = {r["cause"]: r["fault"] for r in data["causes"]}
     counts = {r["family"]: r["counts_for_agreement"] == "yes" for r in data["families"]}
-    # Only what happened since the last independent pass counts: a failure fixed since is history, not evidence
-    # (Codex on BEAST, C61), and a dependent pass (a trace that saw another model's answer) resets nothing, so a late
-    # one can't hide the failures before it (Codex on DERPY, C61).
+    rows = [dict(r, run=r["run"].strip()) for r in ordered(rows)]  # "r1" and " r1 " are one run (C61)
     passes = [i for i, r in enumerate(rows) if r["cause"] == "revived" and r["independent"] == "yes"]
-    since = rows[passes[-1] + 1:] if passes else rows
-    live = [r for r in since if r["cause"] != "revived"]
-    # A branch may start with traces of an external pass. Let the dependent-only
-    # signal count those reports when there is no local outcome to annotate.
+    human = [i for i, r in enumerate(rows)
+             if r["cause"] == "revived" and r["family"] == "human" and r["independent"] == "yes"]  # C61: a relayed pass clears nothing
+    cut = passes[-1] + 1 if passes else 0
+    since = rows[cut:]
+    stops = [r for i, r in enumerate(rows[:cut]) if r["cause"] == "safety-stop" and (not human or i > human[-1])]
+    live = stops + [r for r in since if r["cause"] != "revived"]
     if not passes and not live:
-        live = rows
+        live = rows  # only dependent traces of a pass: let dependent-only name it
     revived = bool(passes) and not live
+    indep = [r for r in live if r["independent"] == "yes"]
+    pick = {"independent": indep, "any": live, "dependent": [] if indep else live}
     for s in sorted(data["signals"], key=lambda s: int(s["order"])):
         if s["revived"] != ("yes" if revived else "no"):
             continue
-        hit = [r for r in live
+        if revived:
+            return s, [], 0
+        pool = pick[s["rows"] or "independent"]
+        hit = [r for r in pool
                if fits(s["cause"], r["cause"]) and fits(s["fault"], fault.get(r["cause"])) and fits(s["family"], r["family"])]
-        if s["all_rows"] == "yes" and len(hit) < len(live):
+        if s["all_rows"] == "yes" and len(hit) < len(pool):
             continue  # e.g. not-the-branch: one harness row must not outvote a witness against the branch itself
-        fams = {r["family"] for r in hit if r["independent"] == "yes" and counts.get(r["family"])}
+        if s["same"]:
+            # e.g. stubborn: several runs must be the same failure (one family, one cause), not different ones lumped
+            # together (C61). Take the group with the most runs.
+            keys = s["same"].split("+")
+            groups = {}
+            for r in hit:
+                groups.setdefault(tuple(r[k] for k in keys), []).append(r)
+            hit = max(groups.values(), key=lambda g: len({r["run"] for r in g}), default=[])
+        fams = {r["family"] for r in hit if (r["independent"] == "yes" or s["rows"] == "any") and counts.get(r["family"])}
         runs = {r["run"] for r in hit}
-        if revived or (hit and len(fams) >= int(s["families_at_least"]) and len(runs) >= int(s["runs_at_least"])):
+        if hit and len(fams) >= int(s["families_at_least"]) and len(runs) >= int(s["runs_at_least"]):
             return s, sorted(fams), len(runs)
     return None, [], 0
 
@@ -168,7 +192,7 @@ def calls(data):
     for ref, rows in by.items():
         s, fams, runs = call_for(rows, data)
         out.append({"branch": ref, "call": s["call"] if s else "", "families": "|".join(fams), "runs": runs,
-                    "causes": "|".join(sorted({r["cause"] for r in rows})), "last": rows[-1]["at"],
+                    "causes": "|".join(sorted({r["cause"] for r in rows})), "last": max(r["at"] for r in rows),
                     "means": s["means"] if s else "", "next": s["next"] if s else ""})
     return sorted(out, key=lambda c: c["branch"])
 
@@ -198,27 +222,41 @@ def check(data, today=None):
             flag("DE2", f"{where}: family '{r['family']}' is not in families.csv")
         if not resolves(r["branch"], data):
             flag("DE3", f"{where}: the branch does not resolve")
-        if not r["says"].strip() or not r["evidence"].strip():
-            flag("DE4", f"{where}: needs words and evidence")
-        if r["independent"] != "yes" and not r["source"].strip():
+        if not r["says"].strip() or not r["evidence"].strip() or not r["run"].strip():
+            flag("DE4", f"{where}: needs words, evidence and a run id")
+        if r["independent"] not in ("yes", "no"):
+            flag("DE6", f"{where}: independent must be yes or no, not '{r['independent']}'")
+        elif r["independent"] == "no" and not r["source"].strip():
             flag("DE6", f"{where}: not independent, so name the run it came from")
+        elif r["independent"] == "yes" and r["source"].strip():
+            flag("DE6", f"{where}: independent rows have no source; if it saw another run, it is not independent")
     path = os.path.join(data["_rows"], "deadends.csv")
     for s in data["seals"]:
         n = int(s["rows"])
         if n > len(data["deadends"]) or prefix_sha(path, n) != s["sha256"]:
             flag("DE5", f"the first {n} rows of deadends.csv no longer match their seal ({s['sealed_at']})")
     today = today or datetime.date.today()
-    # Keep the latest report date in calls.csv, but a delayed pass trace
-    # cannot refresh the retry clock for an unresolved failure.
-    last_failure = {r["branch"]: r["at"] for r in data["deadends"] if r["cause"] != "revived"}
+    # The retry clock runs from the latest independent failure by run date: a backfilled old row or a fresh dependent
+    # trace does not restart it (C61).
+    last_failure = {}
+    for r in data["deadends"]:
+        if r["cause"] != "revived" and r["independent"] == "yes":
+            last_failure[r["branch"]] = max(last_failure.get(r["branch"], r["at"]), r["at"])
     for c in calls(data):
         if c["call"] == "to-human":
             flag("DE7", f"{c['branch']}: families {c['families']} stopped it on their own; tell our human (P56)")
-        if c["call"] in ("not-the-branch", "one-witness"):
+        if c["call"] in REOPEN and c["branch"] in last_failure:
             last = last_failure[c["branch"]]
             if (today - _days(last)).days <= STALE_DAYS:
                 continue
             flag("DE8", f"{c['branch']}: a reopen candidate ({c['call']}) last failed on {last}")
+    latest = {}
+    for i, r in enumerate(data["deadends"], 2):
+        b, day = r["branch"], r["at"]
+        if b in latest and day < latest[b]:
+            flag("DE9", f"deadends.csv line {i} ({b}): dated {day}, written after a row dated {latest[b]}; "
+                        "calls go by date, so say in the row why it came late")
+        latest[b] = max(latest.get(b, day), day)
     return bad
 
 
@@ -277,11 +315,11 @@ def draw_doc(data):
            f"{len(data['deadends'])} dead-end rows on {len(cs)} branches: "
            + ", ".join(f"{k} {v}" for k, v in sorted(n.items())) + ".", "",
            "## How a branch is called", "", "First row that fits wins (rows/signals.csv).", "",
-           "| # | call | cause | fault | family | families | runs | means | next |",
-           "|---|---|---|---|---|---|---|---|---|"]
+           "| # | call | cause | fault | family | families | runs | same | rows | means | next |",
+           "|---|---|---|---|---|---|---|---|---|---|---|"]
     for s in sorted(data["signals"], key=lambda s: int(s["order"])):
         out.append(f"| {s['order']} | {s['call']} | {s['cause']} | {s['fault']} | {s['family']} | "
-                   f"{s['families_at_least']}+ | {s['runs_at_least']}+ | {s['means']} | {s['next']} |")
+                   f"{s['families_at_least']}+ | {s['runs_at_least']}+ | {s['same'] or '-'} | {s['rows']} | {s['means']} | {s['next']} |")
     out += ["", "## Branches", "", "| branch | call | families | runs | causes | next |", "|---|---|---|---|---|---|"]
     for c in cs:
         out.append(f"| `{c['branch']}` | {c['call']} | {c['families'].replace('|', ', ')} | {c['runs']} | "

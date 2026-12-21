@@ -70,10 +70,21 @@ class Rows:
         self.strict = strict
         self.columns = {}
         with open(os.path.join(folder, "columns.csv"), encoding="utf-8", newline="") as f:
-            for n, r in enumerate(csv.DictReader(f), 2):
+            reader = csv.DictReader(f)
+            # DictReader keeps only the last value for a repeated header.
+            header = reader.fieldnames or []
+            for field in ("table", "column", "type"):
+                if header.count(field) > 1:
+                    raise ValueError(f"{folder}/columns.csv line 1: duplicate header {field!r}")
+            for n, r in enumerate(reader, 2):
                 if r["type"] not in TYPES:
                     raise ValueError("%s/columns.csv line %d: unknown type %r" % (folder, n, r["type"]))
-                self.columns.setdefault(r["table"], {})[r["column"]] = r["type"]
+                table, column, typ = r["table"], r["column"], r["type"]
+                columns = self.columns.setdefault(table, {})
+                if column in columns and columns[column] != typ:
+                    raise ValueError(f"{folder}/columns.csv line {n}: conflicting types for "
+                                     f"{table}.{column}: {columns[column]!r} and {typ!r}")
+                columns[column] = typ
         self._cache = {}
 
     def table(self, name):

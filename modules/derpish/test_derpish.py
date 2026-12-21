@@ -820,6 +820,16 @@ def t21_sql_keeps_the_callers_column():
             ok(missing, "SQL rejects hidden aliases for " + label)
             got = db.execute(cc.to_sql(t, *key, "declared")).fetchall()
             ok(got == [(value if direct else value + 1,)], "SQL reads declared columns for " + label)
+    # Declaring rowid alongside its synonyms masks ambiguity in ORDER BY.
+    for field in ("oid", "_rowid_"):
+        db.execute(f"CREATE TABLE single_alias({field})")
+        db.execute("INSERT INTO single_alias(rowid, " + field + ") VALUES (9, 20), (3, NULL), (6, 40)")
+        key = "read day", "tables"
+        t.steps[key][0]["args"] = 'record|"%s"' % field.upper()
+        query = cc.to_sql(t, *key, "single_alias")
+        ok(db.execute(query + " ORDER BY rowid DESC").fetchall() == [(20,), (40,), (None,)],
+           "SQL preserves source rowid ordering for declared " + field)
+        db.execute("DROP TABLE single_alias")
     db.close()
 
 

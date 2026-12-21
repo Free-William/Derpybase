@@ -287,11 +287,13 @@ def to_sql(T, program, scope, table):
     expr, reason = _sql_value(T, templates(T, "sql"), templates(T, "sql reason"),
                               program, scope, p["gives"], takes[0], layers)
     source = _q(table) + " AS src"
-    # USING requires a declared column, unlike src.oid (and its two synonyms).
-    # An empty LEFT JOIN checks the name without changing any rows or values.
-    for name in layers.inputs:
-        if name.lower() in ("oid", "rowid", "_rowid_"):
-            source += " LEFT JOIN (SELECT NULL AS %s WHERE 0) USING (%s)" % (_q(name), _q(name))
+    # USING requires declared columns, unlike src.oid and its synonyms. Keep the
+    # check in an empty subquery so ORDER BY rowid sees only the source table.
+    aliases = sorted({name.lower() for name in layers.inputs} & {"oid", "rowid", "_rowid_"})
+    if aliases:
+        check = ", ".join("NULL AS " + name for name in aliases)
+        source += " WHERE NOT EXISTS (SELECT 1 FROM %s JOIN (SELECT %s) USING (%s) WHERE 0)" % (
+            _q(table), check, ", ".join(aliases))
     if not layers and layers.inputs:
         # A direct field read has no intermediate SELECT to bind an input alias.
         expr, reason = _sql_value(T, templates(T, "sql"), templates(T, "sql reason"),

@@ -14,3 +14,5 @@ jobs:
         with: {python-version: '3.12'}
       - run: pip install duckdb numpy
       - run: python modules/timelines/test_timelines.py
+      - run: python modules/timelines/test_codex_plans.py
+      - run: python modules/timelines/test_nyc_311.py

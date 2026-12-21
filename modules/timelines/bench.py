@@ -4,6 +4,8 @@
 command (rows/tries.csv), on the same data from make.py. DuckDB's answer is the reference: a try that disagrees is
 reported as disagreeing, never timed as a win. Appends to rows/results.csv.
 
+A try whose needs column names hardware this machine lacks (--have gpu) is skipped and said so.
+
 A try's command gets {data} {workload} {reps}; it prints its answer as CSV lines (integers only) on stdout and one JSON
 line on stderr: {"load_ms": .., "query_ms": [..]}. load_ms is reading the shared columns into its own form (once);
 query_ms is each hot rep. For W4 a rep is: take the append batch, bring the W1 answer up to date.
@@ -106,6 +108,8 @@ def main():
     ap.add_argument('--machine', default=platform.node() or 'unknown')
     ap.add_argument('--reps', type=int, default=5)
     ap.add_argument('--no-save', action='store_true')
+    ap.add_argument('--have', nargs='*', default=os.environ.get('TIMELINES_HAVE', '').split(),
+                    help="hardware this machine offers (e.g. gpu); a try whose needs column isn't covered is skipped, not failed")
     a = ap.parse_args()
     man = json.load(open(os.path.join(a.data, 'manifest.json')))
     if a.dataset != man.get('dataset', 'gearwell'):
@@ -119,6 +123,10 @@ def main():
         return
     cores = os.cpu_count() or 1
     tries = [t for t in rows('tries.csv') if t['command'] and (a.tries is None or t['id'] in a.tries)]
+    skipped = [t['id'] for t in tries if t.get('needs') and t['needs'] not in a.have]
+    tries = [t for t in tries if t['id'] not in skipped]
+    if skipped:
+        print('skipped (needs ' + ', '.join(sorted({t['needs'] for t in rows('tries.csv') if t['id'] in skipped})) + '; pass --have): ' + ' '.join(skipped))
     out = []
     for w in rows('workloads.csv'):
         if not w['id'].startswith('W') or a.only and w['id'] not in a.only:

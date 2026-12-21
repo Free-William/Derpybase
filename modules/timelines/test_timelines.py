@@ -49,7 +49,7 @@ def test_bench_agrees():
     subprocess.run([sys.executable, 'make.py', '--scale', '1', '--out', d], cwd=HERE, check=True, capture_output=True)
     p = subprocess.run([sys.executable, 'bench.py', '--data', d, '--reps', '1', '--no-save'], cwd=HERE, check=True,
                        capture_output=True, text=True)
-    lines = [ln for ln in p.stdout.splitlines() if ln.strip()]
+    lines = [ln for ln in p.stdout.splitlines() if ln.strip() and not ln.startswith('skipped')]
     assert lines and all('agree yes' in ln for ln in lines), p.stdout
     assert any(' example ' in ln for ln in lines), p.stdout
 

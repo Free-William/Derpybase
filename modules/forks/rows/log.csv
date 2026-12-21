@@ -2213,3 +2213,57 @@ at,by,item,attr,value
 2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows,status,chosen
 2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows/statement-level,verdict,chosen
 2026-12-20T21:53:17Z,claude/rows-vs-code,fork:walk-to-rows/sampled-conversion,result,4 of 6 agree as-is (613 cases); headroom agrees on 81 once 'is missing' exists; bi_flex look needs a fold word; blend needs a field default (corrects the earlier count)
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home,ask,Where does the catalogue of mistake kinds live?
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home,where,branch:claude/mistake-catalogue
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home,stakes,reversible
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home,status,open
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/view,label,"One view over the stores that already keep mistakes, filed by map and tag rows"
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/view,depth,built
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/view,evidence,branch:claude/mistake-catalogue
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/new-store,label,A new mistakes.csv every agent appends to
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/new-store,depth,named
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/widen-deadends,label,Add a kind column to deadends.csv
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/widen-deadends,depth,sketched
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/widen-deadends,result,"Covers dead-ends only: busters, Derpish gaps, fences and fork options have no branch to hang on"
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/widen-deadends,verdict,data
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home,chose,view
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home,why,"Will asked for a view over the sources, not a new store; every mistake already has a home, so filing beats copying (P23)"
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home,status,chosen
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/view,verdict,chosen
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/new-store,verdict,saved
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-home/new-store,revisit_if,a kind of mistake keeps turning up that no store keeps
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled,ask,What happens to a source row nobody has filed under a kind?
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled,where,branch:claude/mistake-catalogue
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled,stakes,reversible
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled,status,open
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled/held,label,"Held as unsorted, shown on the page; MK3 warns"
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled/held,depth,built
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled/held,evidence,branch:claude/mistake-catalogue
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled/fail,label,MK3 fails the build
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled/fail,depth,tried
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled/fail,result,A new dead-end row in another thread would break that thread's build on our check
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled/fail,verdict,data
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled,chose,held
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled,why,"Held, not guessed; visible without blocking other work"
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled,status,chosen
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled/held,verdict,chosen
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges,ask,Which kinds does the blind round merge?
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges,where,branch:claude/mistake-catalogue
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges,stakes,reversible
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges,status,open
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges/two-family,label,Merge only where two families asked (K31 into K32)
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges/two-family,depth,built
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges/two-family,evidence,modules/mistakes/blind/FOLD.md
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges/all-gemini,label,"Also take Gemini's merges: K01+K06, K07+K09, K80+K81"
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges/all-gemini,depth,sketched
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges/all-gemini,evidence,modules/mistakes/blind/gemini-derpy-kinds.csv
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges/none,label,Keep all 43 kinds as written
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges/none,depth,named
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges/none,result,Both Codex runs found K31 and K32 the same mistake
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges/none,verdict,data
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges,chose,two-family
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges,why,One family's habit is not a finding (P39); two independent families agreeing is
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges,status,chosen
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges/two-family,verdict,chosen
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges/all-gemini,verdict,saved
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges/all-gemini,revisit_if,a second family asks for the same merge

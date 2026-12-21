@@ -1,0 +1,294 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DERPYBase Studio · Workout Wednesday</title><style>*{box-sizing:border-box}
+body{--bg:#edece5;--card:#fffef9;--ink:#152f30;--soft:#526565;--line:#dce2db;--accent:#006e62;--down:#ba3937;--shade:#e4f1ea;--heat:#514495;margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui;font-variant-numeric:tabular-nums}
+main{margin:3vh auto;padding:0 14px}
+header,footer,#sub,.row,figcaption,.axis{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{border-top:4px solid var(--ink);padding:14px 0;letter-spacing:1.5px;font-size:11px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 194px;gap:16px}
+article,aside{min-width:0;background:var(--card);padding:20px}
+aside{align-self:start;border-top:4px solid var(--accent)}
+h1{font:normal 36px/1.12 Georgia;margin:0 0 8px;letter-spacing:-1px}
+#sub{color:var(--accent);font-weight:650;margin-bottom:16px;flex-wrap:wrap}
+#plot{overflow:auto}
+footer,p,.axis,#feedback{font-size:12px;color:var(--soft)}
+footer{padding:15px 0;flex-wrap:wrap}
+a{color:var(--accent)}
+label,select,input,button{display:block;width:100%;font:inherit;color:inherit}
+label{font-size:13px;font-weight:600}
+form{display:grid;gap:13px}
+select,input,button{background:var(--card);border:1px solid var(--soft);padding:7px;border-radius:4px;cursor:pointer;min-width:0}
+select,input{margin-top:4px}
+button:hover,select:hover,input:hover,.row:hover,figure:hover,.picked{background:var(--shade)}
+button:active{transform:translateY(2px)}
+:focus-visible{outline:3px solid #d78519;outline-offset:-3px}
+#feedback{margin-top:15px;font-weight:600;color:var(--accent)}
+.row{border-top:1px solid var(--line);min-height:32px;font-size:13px}
+.row>span:first-child{width:105px}
+.row>strong{width:83px;text-align:right}
+.row>small{width:64px;text-align:right;font-size:12px}
+.row svg{flex:1;min-width:0}
+svg{display:block;width:100%;overflow:hidden}
+.axis{padding:6px 0}
+table{border-spacing:2px;font-size:11px;white-space:nowrap;width:100%}
+th{text-align:left;font-weight:550}
+td,th{padding:5px}
+thead th{text-align:center;position:sticky;top:0;background:var(--card)}
+tbody th{position:sticky;left:0;background:var(--card)}
+td{text-align:center;min-width:47px}
+td:last-child{min-width:108px;text-align:left;font-weight:bold}
+td:hover{outline:2px solid var(--ink)}
+.bar{display:grid;grid-template-columns:32% 1fr 25%;gap:5px;align-items:center;text-align:left;border:0;border-radius:0;margin:2px 0;font-size:13px}
+.bar i{height:20px;background:var(--accent)}
+.bar strong{text-align:right}
+.child{font-size:12px;padding:3px 7px 3px 18px}
+.child i{height:9px}
+h2{font-size:16px;border-top:1px solid var(--line);padding-top:14px;margin:12px 0 4px}
+.grid{display:grid;gap:1px;background:var(--line)}
+figure{margin:0;padding:8px;min-width:0;background:var(--card);cursor:crosshair}
+figcaption{font-size:12px;flex-wrap:wrap;gap:2px}
+output{display:block;color:var(--accent);font-size:12px;min-height:19px}
+.night{--bg:#0f1423;--card:#192338;--ink:#f0f5ff;--line:#344359;--accent:#75e6cf;--down:#ff9085;--soft:#b9c8dc;--shade:#293c55;--heat:#9f8aff;color-scheme:dark}
+.night h1{font:bold 28px system-ui;letter-spacing:-.6px}
+.night article{background:var(--bg);padding:12px 0}
+.night .grid{gap:9px;background:none}
+.night figure,.night .row,.night .bar{border-radius:8px;background-color:var(--card);margin-bottom:4px;padding:6px}
+.night .picked,.night button:hover,.night figure:hover,.night .row:hover{background:var(--shade)}
+.night .bar i{border-radius:20px}
+.night td{border-radius:6px}
+.night aside{border-radius:12px}
+@media(prefers-reduced-motion:no-preference){button,figure,.row{transition:background .15s,transform .12s}}
+@media(max-width:760px){main{margin:0 auto;padding:8px}.layout{display:flex;flex-direction:column}aside{order:-1;width:100%;padding:10px}form{grid-template-columns:repeat(auto-fit,minmax(128px,1fr));align-items:end}article{padding:10px;width:100%}p,#feedback{margin:5px 0}h1{font-size:27px}.row{gap:3px;font-size:11px}.row>span:first-child{width:76px}.row>strong{width:59px}.row>small{width:46px;font-size:10px}header{letter-spacing:.4px}}
+</style>
+<main><header><b>DERPYBASE &nbsp; / &nbsp; STUDIO</b><span id="edition"></span></header>
+<div class="layout"><article><h1></h1><div id="sub"></div><div id="plot"></div></article>
+<aside><form id="controls"></form><div id="feedback" role="status"></div><p id="note"></p></aside></div>
+<footer></footer></main>
+<script>// SPDX-License-Identifier: Apache-2.0
+// Pure operators for ordered Studio dashboard series. Dates are ISO civil dates.
+const Series = (() => {
+  const day = 86400000
+  const iso = n => new Date(n).toISOString().slice(0,10)
+  function period(date, grain, weekStart=1) {
+    const t = Date.parse(date)
+    if (grain === 'Months') return date.slice(0,7)
+    if (grain === 'Weeks') return iso(t - ((new Date(t).getUTCDay()-weekStart+7)%7)*day)
+    return date
+  }
+  function calendar(start,end,{thresholds,weekStart},choice) {
+    const span = (Date.parse(end)-Date.parse(start))/day
+    if (!(span >= 0)) throw RangeError('End date must be on or after start date.')
+    const grain = choice === 'Default' ? thresholds.find(([n])=>n===null || span<n)[1] : choice
+    const key = d => period(d,grain,weekStart)
+    const ticks = [...new Set(Array.from({length:span+1},(_,i)=>key(iso(Date.parse(start)+day*i))))]
+    return {grain,key,ticks}
+  }
+  function sumBy(rows,key,value) {
+    const out = new Map()
+    for (const row of rows) {
+      const k=key(row), v=value(row)
+      if (k==null || !Number.isFinite(v)) throw Error('Missing grouping key or numeric measure.')
+      out.set(k,(out.get(k)??0)+v)
+    }
+    return out
+  }
+  function path(current,level,key) {
+    if (level<0 || level>current.length) throw Error('Select a parent first.')
+    return [...current.slice(0,level),key]
+  }
+  function taper(a,b,y,tail,head) {
+    return [[a,y-tail],[b,y-head],[b,y+head],[a,y+tail]].map(p=>p.join(',')).join(' ')
+  }
+  function pair(series,domain,end,lag) {
+    const i=domain.indexOf(end)
+    if(i<lag || !series.has(end) || !series.has(domain[i-lag])) return null
+    return [series.get(domain[i-lag]),series.get(end)]
+  }
+  function duration(m) {
+    return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')
+  }
+  return {calendar,sumBy,path,taper,pair,duration}
+})()
+if(typeof module!=='undefined') module.exports=Series
+
+const layer={"source":"W08","title":"Sales by sub-category","mark":"trellis","size":[800,800],"fields":["Sub-Category","Order month","Sales"],"measure":{"sum":"Sales","format":"usd"},"rules":{"domain":"shared","partition":"Sub-Category"},"controls":[["cols","Columns",["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17"],"5"],["sort","Order",["Sales","Name"],"Sales"]],"note":"Every panel shares both axes. Move over a month or use the arrow keys on a panel to compare that month across all 17. Gaps mean no orders.","id":"W08","author":"Lorna Brown","link":"https://workout-wednesday.com/2023w43tab/","file":"Sample - Superstore.xls","url":"https://raw.githubusercontent.com/Workout-Wednesday/data/bf19d2906a178c076fd4dcc3c76dd098afbec484/2023/Sample%20-%20Superstore.xls","facts":[["Accessories","2020-01",827.89],["Accessories","2020-02",1120.99],["Accessories","2020-03",1108.934],["Accessories","2020-04",2545.99],["Accessories","2020-05",695.49],["Accessories","2020-06",667.04],["Accessories","2020-07",3308.692],["Accessories","2020-08",1937.734],["Accessories","2020-09",2459.558],["Accessories","2020-10",1767.51],["Accessories","2020-11",3228.314],["Accessories","2020-12",5346.13],["Accessories","2021-01",498.368],["Accessories","2021-02",1450.086],["Accessories","2021-03",1201.274],["Accessories","2021-04",1647.03],["Accessories","2021-05",1198.056],["Accessories","2021-06",1755.162],["Accessories","2021-07",5025],["Accessories","2021-08",1372.454],["Accessories","2021-09",5576.43],["Accessories","2021-10",2624.458],["Accessories","2021-11",6256.722],["Accessories","2021-12",11918.92],["Accessories","2022-01",2025.738],["Accessories","2022-02",361.03],["Accessories","2022-03",2504.158],["Accessories","2022-04",1616.456],["Accessories","2022-05",3968.754],["Accessories","2022-06",1637.348],["Accessories","2022-07",1203.966],["Accessories","2022-08",4104.318],["Accessories","2022-09",7137.128],["Accessories","2022-10",3503.112],["Accessories","2022-11",8081.376],["Accessories","2022-12",5752.47],["Accessories","2023-01",2125.91],["Accessories","2023-02",2437.17],["Accessories","2023-03",3952.272],["Accessories","2023-04",2142.232],["Accessories","2023-05",3750.8],["Accessories","2023-06",4848.834],["Accessories","2023-07",7588.76],["Accessories","2023-08",4961.638],["Accessories","2023-09",9727.238],["Accessories","2023-10",5032.062],["Accessories","2023-11",8390.32],["Accessories","2023-12",4988.996],["Appliances","2020-01",312.58],["Appliances","2020-02",89.92],["Appliances","2020-03",502.962],["Appliances","2020-04",532.58],["Appliances","2020-05",1164.476],["Appliances","2020-06",2275.246],["Appliances","2020-07",81.74],["Appliances","2020-08",2210.673],["Appliances","2020-09",2413.264],["Appliances","2020-10",446.592],["Appliances","2020-11",2633.832],["Appliances","2020-12",3025.36],["Appliances","2021-01",250.8],["Appliances","2021-02",568.32],["Appliances","2021-03",1300.684],["Appliances","2021-04",4355.624],["Appliances","2021-05",2111.974],["Appliances","2021-06",143.128],["Appliances","2021-07",150.356],["Appliances","2021-08",1012.78],["Appliances","2021-09",2165.732],["Appliances","2021-10",2428.807],["Appliances","2021-11",6611.966],["Appliances","2021-12",2148.398],["Appliances","2022-01",64.864],["Appliances","2022-02",753.264],["Appliances","2022-03",2456.368],["Appliances","2022-04",508.416],["Appliances","2022-05",1917.668],["Appliances","2022-06",1901.362],["Appliances","2022-07",2380.596],["Appliances","2022-08",2968.7],["Appliances","2022-09",2526.412],["Appliances","2022-10",2956.47],["Appliances","2022-11",2978.064],["Appliances","2022-12",4752.051],["Appliances","2023-01",2548],["Appliances","2023-02",3521.482],["Appliances","2023-03",2473.614],["Appliances","2023-04",645.166],["Appliances","2023-05",2584.192],["Appliances","2023-06",3159.724],["Appliances","2023-07",1210.562],["Appliances","2023-08",7218.546],["Appliances","2023-09",3087.62],["Appliances","2023-10",3399.352],["Appliances","2023-11",6746.07],["Appliances","2023-12",6516.828],["Art","2020-01",176.99],["Art","2020-02",73.664],["Art","2020-03",413.268],["Art","2020-04",567.916],["Art","2020-05",296.86],["Art","2020-06",686.112],["Art","2020-07",256.04],["Art","2020-08",243.322],["Art","2020-09",774.74],["Art","2020-10",553.526],["Art","2020-11",613.616],["Art","2020-12",1498.472],["Art","2021-01",156.024],["Art","2021-02",413.254],["Art","2021-03",137.596],["Art","2021-04",477.234],["Art","2021-05",736.28],["Art","2021-06",394.318],["Art","2021-07",234.112],["Art","2021-08",408.746],["Art","2021-09",1120.568],["Art","2021-10",273.25],["Art","2021-11",1026.654],["Art","2021-12",983.99],["Art","2022-01",160.386],["Art","2022-02",383.264],["Art","2022-03",309.026],["Art","2022-04",743.716],["Art","2022-05",612.772],["Art","2022-06",188.63],["Art","2022-07",708.95],["Art","2022-08",391.134],["Art","2022-09",809.268],["Art","2022-10",454.042],["Art","2022-11",926.722],["Art","2022-12",431.856],["Art","2023-01",441.01],["Art","2023-02",247.332],["Art","2023-03",512.548],["Art","2023-04",618.294],["Art","2023-05",639.998],["Art","2023-06",1019.1],["Art","2023-07",866.838],["Art","2023-08",772.52],["Art","2023-09",973.454],["Art","2023-10",642.238],["Art","2023-11",1393.722],["Art","2023-12",895.642],["Binders","2020-01",814.508],["Binders","2020-02",339.262],["Binders","2020-03",1525.675],["Binders","2020-04",985.752],["Binders","2020-05",4836.304],["Binders","2020-06",4275.793],["Binders","2020-07",2934.492],["Binders","2020-08",4718.687],["Binders","2020-09",12781.296],["Binders","2020-10",480.156],["Binders","2020-11",6342.268],["Binders","2020-12",4426.076],["Binders","2021-01",206.574],["Binders","2021-02",2669.275],["Binders","2021-03",8403.077],["Binders","2021-04",4720.428],["Binders","2021-05",723.836],["Binders","2021-06",5805.269],["Binders","2021-07",1195.295],["Binders","2021-08",2382.106],["Binders","2021-09",2887.445],["Binders","2021-10",762.279],["Binders","2021-11",3095.42],["Binders","2021-12",4812.206],["Binders","2022-01",1756.296],["Binders","2022-02",601.722],["Binders","2022-03",1183.975],["Binders","2022-04",2743.159],["Binders","2022-05",1174.82],["Binders","2022-06",1088.778],["Binders","2022-07",2927.598],["Binders","2022-08",1515.94],["Binders","2022-09",9617.54],["Binders","2022-10",6815.66],["Binders","2022-11",4929.398],["Binders","2022-12",17225.247],["Binders","2023-01",9436.823],["Binders","2023-02",626.722],["Binders","2023-03",3095.608],["Binders","2023-04",4915.515],["Binders","2023-05",2928.624],["Binders","2023-06",2427.041],["Binders","2023-07",2500.298],["Binders","2023-08",13340.524],["Binders","2023-09",12194.715],["Binders","2023-10",10155.708],["Binders","2023-11",6490.565],["Binders","2023-12",5539.126],["Bookcases","2020-01",1010.055],["Bookcases","2020-03",1706.446],["Bookcases","2020-04",308.499],["Bookcases","2020-05",640.631],["Bookcases","2020-06",759.5736],["Bookcases","2020-07",1487.673],["Bookcases","2020-08",794.276],["Bookcases","2020-09",2394.4698],["Bookcases","2020-10",616.998],["Bookcases","2020-11",7263.7137],["Bookcases","2020-12",3054.3425],["Bookcases","2021-01",1804.8476],["Bookcases","2021-02",283.92],["Bookcases","2021-03",2625.422],["Bookcases","2021-04",875.71],["Bookcases","2021-05",1916.8175],["Bookcases","2021-06",482.94],["Bookcases","2021-07",2860.384],["Bookcases","2021-08",3804.9642],["Bookcases","2021-09",10685.209],["Bookcases","2021-10",2173.771],["Bookcases","2021-11",8377.345],["Bookcases","2021-12",2652.2422],["Bookcases","2022-01",2239.536],["Bookcases","2022-02",239.98],["Bookcases","2022-03",1164.149],["Bookcases","2022-04",1636.888],["Bookcases","2022-06",2596.043],["Bookcases","2022-07",2540.651],["Bookcases","2022-08",562.2128],["Bookcases","2022-09",6656.9959],["Bookcases","2022-10",1376.448],["Bookcases","2022-11",5797.2748],["Bookcases","2022-12",1616.702],["Bookcases","2023-01",297.92],["Bookcases","2023-02",1125.7234],["Bookcases","2023-03",2000.4868],["Bookcases","2023-04",2236.0036],["Bookcases","2023-05",3732.1332],["Bookcases","2023-06",5309.0727],["Bookcases","2023-07",1700.275],["Bookcases","2023-08",460.092],["Bookcases","2023-09",3635.856],["Bookcases","2023-10",4079.7262],["Bookcases","2023-11",2122.687],["Bookcases","2023-12",3654.0978],["Chairs","2020-01",4187.7],["Chairs","2020-02",190.458],["Chairs","2020-03",6628.282],["Chairs","2020-04",3210.666],["Chairs","2020-05",5065.699],["Chairs","2020-06",6456.001],["Chairs","2020-07",6364.94],["Chairs","2020-08",2590.242],["Chairs","2020-09",13849.185],["Chairs","2020-10",6921.775],["Chairs","2020-11",7282.554],["Chairs","2020-12",17234.974],["Chairs","2021-01",3246.794],["Chairs","2021-02",2114.886],["Chairs","2021-03",5000.369],["Chairs","2021-04",4271.621],["Chairs","2021-05",5706.233],["Chairs","2021-06",3937.888],["Chairs","2021-07",7313.561],["Chairs","2021-08",1439.014],["Chairs","2021-09",9519.924],["Chairs","2021-10",7103.532],["Chairs","2021-11",12743.158],["Chairs","2021-12",10276.985],["Chairs","2022-01",1602.224],["Chairs","2022-02",1725.464],["Chairs","2022-03",6936.178],["Chairs","2022-04",8945.012],["Chairs","2022-05",7437.157],["Chairs","2022-06",2795.11],["Chairs","2022-07",5415.718],["Chairs","2022-08",4891.534],["Chairs","2022-09",11296.44],["Chairs","2022-10",5910.879],["Chairs","2022-11",13173.083],["Chairs","2022-12",14950.632],["Chairs","2023-01",2248.451],["Chairs","2023-02",3552.132],["Chairs","2023-03",6600.404],["Chairs","2023-04",2099.286],["Chairs","2023-05",9655.583],["Chairs","2023-06",8494.718],["Chairs","2023-07",4632.628],["Chairs","2023-08",9419.014],["Chairs","2023-09",16911.669],["Chairs","2023-10",4890.816],["Chairs","2023-11",14561.218],["Chairs","2023-12",14966.458],["Copiers","2020-05",2999.93],["Copiers","2020-07",559.992],["Copiers","2020-08",1749.966],["Copiers","2020-09",1799.97],["Copiers","2020-10",1999.96],["Copiers","2020-12",2939.944],["Copiers","2021-03",4269.914],["Copiers","2021-04",2679.916],["Copiers","2021-05",2799.944],["Copiers","2021-06",899.97],["Copiers","2021-08",2799.96],["Copiers","2021-09",2319.952],["Copiers","2021-10",919.968],["Copiers","2021-11",1589.972],["Copiers","2021-12",7899.854],["Copiers","2022-01",959.968],["Copiers","2022-04",1199.976],["Copiers","2022-05",9239.964],["Copiers","2022-07",5739.886],["Copiers","2022-09",5879.836],["Copiers","2022-10",22899.86],["Copiers","2022-11",1199.976],["Copiers","2022-12",2479.944],["Copiers","2023-01",2999.95],["Copiers","2023-03",21319.822],["Copiers","2023-05",3359.952],["Copiers","2023-07",3479.914],["Copiers","2023-08",1179.974],["Copiers","2023-09",319.984],["Copiers","2023-10",11199.968],["Copiers","2023-11",12359.936],["Copiers","2023-12",6697.168],["Envelopes","2020-01",194.36],["Envelopes","2020-03",353.2],["Envelopes","2020-04",408.352],["Envelopes","2020-05",214.194],["Envelopes","2020-06",95.56],["Envelopes","2020-07",136.864],["Envelopes","2020-08",203.332],["Envelopes","2020-09",381.372],["Envelopes","2020-10",340.512],["Envelopes","2020-11",1062.82],["Envelopes","2020-12",465.184],["Envelopes","2021-01",17.48],["Envelopes","2021-02",385.67],["Envelopes","2021-03",194.198],["Envelopes","2021-04",202.3],["Envelopes","2021-05",417.838],["Envelopes","2021-06",221.65],["Envelopes","2021-07",510.32],["Envelopes","2021-09",670.42],["Envelopes","2021-10",455.844],["Envelopes","2021-11",518.116],["Envelopes","2021-12",954.792],["Envelopes","2022-01",217.58],["Envelopes","2022-02",272.256],["Envelopes","2022-03",592.104],["Envelopes","2022-04",177.042],["Envelopes","2022-05",124.746],["Envelopes","2022-06",115.02],["Envelopes","2022-07",494.996],["Envelopes","2022-08",362.588],["Envelopes","2022-09",729.118],["Envelopes","2022-10",176.948],["Envelopes","2022-11",807.56],["Envelopes","2022-12",675.452],["Envelopes","2023-01",320.476],["Envelopes","2023-02",10.64],["Envelopes","2023-03",517.016],["Envelopes","2023-04",157.588],["Envelopes","2023-05",339.282],["Envelopes","2023-06",81.528],["Envelopes","2023-07",57.9],["Envelopes","2023-08",135.16],["Envelopes","2023-09",395.64],["Envelopes","2023-10",429.852],["Envelopes","2023-11",518.632],["Envelopes","2023-12",414.86],["Fasteners","2020-01",37.06],["Fasteners","2020-02",12.35],["Fasteners","2020-03",48.24],["Fasteners","2020-04",101.684],["Fasteners","2020-05",12.576],["Fasteners","2020-06",45.292],["Fasteners","2020-07",24.348],["Fasteners","2020-08",85.87],["Fasteners","2020-09",95.478],["Fasteners","2020-10",66.888],["Fasteners","2020-11",68.6],["Fasteners","2020-12",202.782],["Fasteners","2021-02",5.81],["Fasteners","2021-03",68.428],["Fasteners","2021-04",30.28],["Fasteners","2021-05",31.6],["Fasteners","2021-06",10.39],["Fasteners","2021-07",51.172],["Fasteners","2021-08",22.682],["Fasteners","2021-09",62.572],["Fasteners","2021-10",17.45],["Fasteners","2021-11",150.788],["Fasteners","2021-12",116.252],["Fasteners","2022-01",7.56],["Fasteners","2022-02",72.276],["Fasteners","2022-03",8.288],["Fasteners","2022-04",98.65],["Fasteners","2022-05",21.052],["Fasteners","2022-06",31.508],["Fasteners","2022-07",92.192],["Fasteners","2022-08",67.002],["Fasteners","2022-09",88.916],["Fasteners","2022-10",183.968],["Fasteners","2022-11",192.408],["Fasteners","2022-12",138.114],["Fasteners","2023-01",43.04],["Fasteners","2023-02",68.876],["Fasteners","2023-03",24.68],["Fasteners","2023-04",27.79],["Fasteners","2023-05",44.074],["Fasteners","2023-06",28.314],["Fasteners","2023-07",13.796],["Fasteners","2023-08",67.696],["Fasteners","2023-09",158.728],["Fasteners","2023-10",5272.316],["Fasteners","2023-11",138.212],["Fasteners","2023-12",274.192],["Furnishings","2020-01",776.95],["Furnishings","2020-02",392.98],["Furnishings","2020-03",807.888],["Furnishings","2020-04",984.046],["Furnishings","2020-05",787.146],["Furnishings","2020-06",432.75],["Furnishings","2020-07",902.622],["Furnishings","2020-08",997.758],["Furnishings","2020-09",2960.956],["Furnishings","2020-10",812.288],["Furnishings","2020-11",2682.002],["Furnishings","2020-12",2552.724],["Furnishings","2021-01",1335.294],["Furnishings","2021-02",206.104],["Furnishings","2021-03",1763.718],["Furnishings","2021-04",2993.188],["Furnishings","2021-05",1532.194],["Furnishings","2021-06",2496.926],["Furnishings","2021-07",1458.112],["Furnishings","2021-08",800.252],["Furnishings","2021-09",2199.624],["Furnishings","2021-10",616.76],["Furnishings","2021-11",3549.878],["Furnishings","2021-12",2990.686],["Furnishings","2022-01",1131.694],["Furnishings","2022-02",851.948],["Furnishings","2022-03",2607.486],["Furnishings","2022-04",887.584],["Furnishings","2022-05",2844.208],["Furnishings","2022-06",1537.424],["Furnishings","2022-07",1866.558],["Furnishings","2022-08",810.554],["Furnishings","2022-09",3725.794],["Furnishings","2022-10",2500.474],["Furnishings","2022-11",4034.778],["Furnishings","2022-12",5839.502],["Furnishings","2023-01",996.404],["Furnishings","2023-02",864.642],["Furnishings","2023-03",1290.994],["Furnishings","2023-04",2673.544],["Furnishings","2023-05",1743.84],["Furnishings","2023-06",1456.374],["Furnishings","2023-07",3381.76],["Furnishings","2023-08",1425.03],["Furnishings","2023-09",3050.934],["Furnishings","2023-10",1802.42],["Furnishings","2023-11",6714.122],["Furnishings","2023-12",4527.212],["Labels","2020-01",44.746],["Labels","2020-02",36.876],["Labels","2020-03",173.59],["Labels","2020-04",78.992],["Labels","2020-05",57.44],["Labels","2020-06",607.726],["Labels","2020-07",194.79],["Labels","2020-08",41.376],["Labels","2020-09",381.536],["Labels","2020-10",99.102],["Labels","2020-11",609.482],["Labels","2020-12",515.738],["Labels","2021-01",48.12],["Labels","2021-02",201.256],["Labels","2021-03",532.338],["Labels","2021-04",121.014],["Labels","2021-05",240.766],["Labels","2021-06",61.706],["Labels","2021-07",325.368],["Labels","2021-08",134.01],["Labels","2021-09",217.224],["Labels","2021-10",610.774],["Labels","2021-11",122.1],["Labels","2021-12",341.786],["Labels","2022-01",91.06],["Labels","2022-02",31.23],["Labels","2022-03",10.08],["Labels","2022-04",36.412],["Labels","2022-05",178.594],["Labels","2022-06",357.286],["Labels","2022-07",187.894],["Labels","2022-08",302.162],["Labels","2022-09",336.286],["Labels","2022-10",145.752],["Labels","2022-11",910.692],["Labels","2022-12",322.712],["Labels","2023-01",22.74],["Labels","2023-02",30.52],["Labels","2023-03",224.1],["Labels","2023-04",193.614],["Labels","2023-05",386.318],["Labels","2023-06",180.292],["Labels","2023-07",983.964],["Labels","2023-08",398.924],["Labels","2023-09",561.25],["Labels","2023-10",392.85],["Labels","2023-11",207.928],["Labels","2023-12",404.526],["Machines","2020-03",25314.658],["Machines","2020-04",287.968],["Machines","2020-05",343.2],["Machines","2020-06",691.761],["Machines","2020-09",22420.282],["Machines","2020-10",101.994],["Machines","2020-11",5438.798],["Machines","2020-12",7767.912],["Machines","2021-01",3107.976],["Machines","2021-04",1451.896],["Machines","2021-05",3372.86],["Machines","2021-07",464.97],["Machines","2021-08",3878.376],["Machines","2021-09",629.93],["Machines","2021-10",1095.794],["Machines","2021-11",7850.483],["Machines","2021-12",5911.412],["Machines","2022-02",8749.95],["Machines","2022-03",8994.54],["Machines","2022-04",9099.93],["Machines","2022-05",7551.663],["Machines","2022-06",7621.804],["Machines","2022-07",607.466],["Machines","2022-08",943.152],["Machines","2022-09",1758.9],["Machines","2022-10",1541.31],["Machines","2022-11",8756.641],["Machines","2022-12",281.53],["Machines","2023-01",4106.655],["Machines","2023-02",239.984],["Machines","2023-03",742.706],["Machines","2023-04",7349.969],["Machines","2023-05",686.4],["Machines","2023-06",3868.96],["Machines","2023-07",2992.332],["Machines","2023-08",1439.982],["Machines","2023-09",1576.545],["Machines","2023-10",7873.995],["Machines","2023-11",11761.377],["Machines","2023-12",1248.97],["Paper","2020-01",248.5],["Paper","2020-02",138.488],["Paper","2020-03",1200.322],["Paper","2020-04",625.432],["Paper","2020-05",497.052],["Paper","2020-06",1164.542],["Paper","2020-07",796.332],["Paper","2020-08",2405.374],["Paper","2020-09",1445.358],["Paper","2020-10",990.846],["Paper","2020-11",3743.76],["Paper","2020-12",2065.712],["Paper","2021-01",503.282],["Paper","2021-02",229.76],["Paper","2021-03",1590.27],["Paper","2021-04",454.856],["Paper","2021-05",1297.708],["Paper","2021-06",680.2],["Paper","2021-07",447.098],["Paper","2021-08",1404.728],["Paper","2021-09",2176.338],["Paper","2021-10",658.218],["Paper","2021-11",2884.77],["Paper","2021-12",2989.258],["Paper","2022-01",602.656],["Paper","2022-02",1194.202],["Paper","2022-03",943.84],["Paper","2022-04",1291.32],["Paper","2022-05",2671.61],["Paper","2022-06",2761.13],["Paper","2022-07",1473.19],["Paper","2022-08",1111.094],["Paper","2022-09",2486.546],["Paper","2022-10",1501.19],["Paper","2022-11",2328.776],["Paper","2022-12",2363.25],["Paper","2023-01",935.104],["Paper","2023-02",1250.208],["Paper","2023-03",2551.1],["Paper","2023-04",1592.536],["Paper","2023-05",1764.78],["Paper","2023-06",2279.026],["Paper","2023-07",1463.58],["Paper","2023-08",2377.948],["Paper","2023-09",4601.294],["Paper","2023-10",1846.63],["Paper","2023-11",3620.614],["Paper","2023-12",3890.71],["Phones","2020-01",2524.9],["Phones","2020-02",487.52],["Phones","2020-03",6087.582],["Phones","2020-04",6361.476],["Phones","2020-05",5904.456],["Phones","2020-06",7077.164],["Phones","2020-07",4135.45],["Phones","2020-08",5521.96],["Phones","2020-09",4687.592],["Phones","2020-10",8109.244],["Phones","2020-11",21534.296],["Phones","2020-12",6039.186],["Phones","2021-01",1228.51],["Phones","2021-02",1998.884],["Phones","2021-03",4872.734],["Phones","2021-04",5382.11],["Phones","2021-05",4272.14],["Phones","2021-06",3780.234],["Phones","2021-07",4880.996],["Phones","2021-08",7473.842],["Phones","2021-09",10490.816],["Phones","2021-10",6066.88],["Phones","2021-11",8176.424],["Phones","2021-12",9901.842],["Phones","2022-01",2843.86],["Phones","2022-02",3147.934],["Phones","2022-03",10069.154],["Phones","2022-04",2974.14],["Phones","2022-05",8072.31],["Phones","2022-06",7113],["Phones","2022-07",5717.682],["Phones","2022-08",4624.932],["Phones","2022-09",8107.542],["Phones","2022-10",3595.572],["Phones","2022-11",9103.066],["Phones","2022-12",13808.818],["Phones","2023-01",7710.038],["Phones","2023-02",3349.87],["Phones","2023-03",7413.822],["Phones","2023-04",2891.186],["Phones","2023-05",6112.636],["Phones","2023-06",8343.306],["Phones","2023-07",9148.92],["Phones","2023-08",10037.568],["Phones","2023-09",15397.836],["Phones","2023-10",8789.014],["Phones","2023-11",17407.14],["Phones","2023-12",9067.056],["Storage","2020-01",3028.816],["Storage","2020-02",142.544],["Storage","2020-03",4370.002],["Storage","2020-04",3680.012],["Storage","2020-05",712.902],["Storage","2020-06",3849.514],["Storage","2020-07",2452.732],["Storage","2020-08",2322.73],["Storage","2020-09",8820.912],["Storage","2020-10",3796.146],["Storage","2020-11",11338.644],["Storage","2020-12",5955.186],["Storage","2021-01",550.7],["Storage","2021-02",894.722],["Storage","2021-03",3632.076],["Storage","2021-04",2178.102],["Storage","2021-05",3112.76],["Storage","2021-06",3331.086],["Storage","2021-07",1753.628],["Storage","2021-08",6437.58],["Storage","2021-09",9122.718],["Storage","2021-10",3356.024],["Storage","2021-11",6715.596],["Storage","2021-12",3969.936],["Storage","2022-01",2412.44],["Storage","2022-02",3460.426],["Storage","2022-03",2975.238],["Storage","2022-04",3921.082],["Storage","2022-05",6159.59],["Storage","2022-06",3762.09],["Storage","2022-07",5409.148],["Storage","2022-08",2443.578],["Storage","2022-09",6613.862],["Storage","2022-10",4039.972],["Storage","2022-11",7057.632],["Storage","2022-12",10590.618],["Storage","2023-01",3225.846],["Storage","2023-02",1626.972],["Storage","2023-03",3815.452],["Storage","2023-04",6026.468],["Storage","2023-05",4704.164],["Storage","2023-06",7700.652],["Storage","2023-07",2928.074],["Storage","2023-08",6538.934],["Storage","2023-09",4947.344],["Storage","2023-10",6120.968],["Storage","2023-11",11911.276],["Storage","2023-12",10727.66],["Supplies","2020-02",238.62],["Supplies","2020-03",18.62],["Supplies","2020-04",4174.354],["Supplies","2020-05",80.28],["Supplies","2020-06",27.604],["Supplies","2020-07",8243.87],["Supplies","2020-08",156.968],["Supplies","2020-09",392.59],["Supplies","2020-10",524.62],["Supplies","2020-11",449.414],["Supplies","2020-12",112.84],["Supplies","2021-01",88.96],["Supplies","2021-03",33.36],["Supplies","2021-04",18.72],["Supplies","2021-05",512.334],["Supplies","2021-07",52.59],["Supplies","2021-08",91.148],["Supplies","2021-09",913.878],["Supplies","2021-10",110.764],["Supplies","2021-11",92.72],["Supplies","2021-12",38.008],["Supplies","2022-02",25.71],["Supplies","2022-03",8868.012],["Supplies","2022-04",1127.65],["Supplies","2022-05",189.57],["Supplies","2022-06",1128.27],["Supplies","2022-07",240.8],["Supplies","2022-08",398.982],["Supplies","2022-09",103.46],["Supplies","2022-10",128.576],["Supplies","2022-11",356.026],["Supplies","2022-12",1710.52],["Supplies","2023-01",4314.41],["Supplies","2023-02",25.02],["Supplies","2023-03",1716.752],["Supplies","2023-04",895.22],["Supplies","2023-05",371.452],["Supplies","2023-06",110.714],["Supplies","2023-07",278.656],["Supplies","2023-08",218.47],["Supplies","2023-09",5026.248],["Supplies","2023-10",74.132],["Supplies","2023-11",451.998],["Supplies","2023-12",2592.588],["Tables","2020-01",333],["Tables","2020-02",1256.22],["Tables","2020-03",6674.24],["Tables","2020-04",3441.626],["Tables","2020-05",2011.131],["Tables","2020-06",5557.801],["Tables","2020-07",2065.816],["Tables","2020-08",2938.0705],["Tables","2020-09",4611.87],["Tables","2020-10",4785.182],["Tables","2020-11",4534.843],["Tables","2020-12",8805.746],["Tables","2021-01",5418.186],["Tables","2021-02",529.464],["Tables","2021-03",4353.17],["Tables","2021-04",2335.1795],["Tables","2021-05",263.606],["Tables","2021-06",796.425],["Tables","2021-07",2042.363],["Tables","2021-08",3594.362],["Tables","2021-09",3868.266],["Tables","2021-10",2132.5605],["Tables","2021-11",6210.4515],["Tables","2021-12",7625.99],["Tables","2022-01",2714.469],["Tables","2022-02",1108.159],["Tables","2022-03",3408.473],["Tables","2022-04",1821.726],["Tables","2022-05",4878.36],["Tables","2022-06",6302.345],["Tables","2022-07",3293.208],["Tables","2022-08",6218.9315],["Tables","2022-09",5647.619],["Tables","2022-10",2100.768],["Tables","2022-11",8778.493],["Tables","2022-12",14562.859],["Tables","2023-01",2486.437],["Tables","2023-02",1323.84],["Tables","2023-03",2477.104],["Tables","2023-04",2314.6245],["Tables","2023-05",2351.254],["Tables","2023-06",3748.422],["Tables","2023-07",2761.239],["Tables","2023-08",4137.738],["Tables","2023-09",5498.177],["Tables","2023-10",11472.736],["Tables","2023-11",13658.688],["Tables","2023-12",8768.943]]}
+const $=s=>document.querySelector(s)
+const {facts,fields,measure,rules,mark,controls}=layer
+const val=r=>r[fields.indexOf(measure.sum)]
+const fmt=measure.format==='duration'?Series.duration:n=>'$'+Math.round(n).toLocaleString('en-US')
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const distinct=(rows,i)=>[...new Set(rows.map(r=>r[i]))].sort()
+const dates=distinct(facts,1)
+const total=rows=>rows.reduce((n,r)=>n+val(r),0)
+const sum=(rows,key)=>Series.sumBy(rows,key,val)
+const ranked=m=>[...m].sort(([a,x],[b,y])=>y-x||a.localeCompare(b))
+const state={}, plot=$('#plot'), feedback=$('#feedback')
+let selection=[],audio,night=false
+function remember(key,fallback){
+  try{return localStorage.getItem('studio-'+key)||fallback}catch{return fallback}
+}
+function tone(){
+  if(state.sound!=='On'||!window.AudioContext)return
+  audio??=new AudioContext()
+  const osc=audio.createOscillator(), gain=audio.createGain()
+  osc.frequency.value=520
+  gain.gain.setValueAtTime(.03,audio.currentTime)
+  gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.09)
+  osc.connect(gain).connect(audio.destination)
+  osc.start();osc.stop(audio.currentTime+.1)
+}
+document.title=layer.title+' · Studio'
+$('main').style.maxWidth=(layer.size[0]+238)+'px'
+$('h1').textContent=layer.title
+$('#edition').textContent='WORKOUT WEDNESDAY  /  '+layer.id
+$('#note').textContent=layer.note
+$('footer').innerHTML='<a href="'+layer.link+'">'+esc(layer.author)+' · Original challenge ↗</a><a href="'+layer.url+'">'+esc(layer.file)+' ↗</a>'
+controls.push(['look','Display',['Paper','Night'],'Paper'],['sound','Sound',['Off','On'],remember('sound','Off')])
+for(const [key,label,type,initial] of controls){
+  state[key]=initial
+  const el=document.createElement(Array.isArray(type)?'select':type==='button'?'button':'input')
+  el.id=key
+  if(Array.isArray(type)) for(const option of type) el.add(new Option(option,option))
+  else if(type==='date'){el.type='date';el.min=dates[0];el.max=dates.at(-1)}
+  else {el.type='button';el.textContent=label;el.onclick=()=>{selection=[];draw();tone()}}
+  if(type!=='button'){
+    const wrap=document.createElement('label')
+    wrap.textContent=label;wrap.append(el);$('#controls').append(wrap)
+    el.value=initial
+    el.onchange=()=>{
+      const next={...state,[key]:el.value}
+      if(!el.value||!el.validity.valid||next.start>next.end){
+        feedback.textContent='Choose dates within '+dates[0]+' – '+dates.at(-1)+', start first.'
+        el.value=state[key];return
+      }
+      state[key]=el.value
+      if(key==='sound')try{localStorage.setItem('studio-sound',el.value)}catch{}
+      draw();tone()
+    }
+  }else $('#controls').append(el)
+}
+function heading(a,b){
+  $('#sub').innerHTML='<span>'+esc(a)+'</span><span>'+esc(b)+'</span>'
+}
+function comet(){
+  const before=dates[dates.indexOf(state.year)-rules.lag]
+  const pairs=distinct(facts,0).map(name=>{
+    const series=sum(facts.filter(r=>r[0]===name),r=>r[1])
+    const [a,b]=Series.pair(series,dates,state.year,rules.lag)
+    return {name,a,b,d:b-a}
+  })
+  if(state.sort!=='Name')pairs.sort((x,y)=>state.sort==='Change'?y.d-x.d:y.b-x.b)
+  const max=Math.ceil(Math.max(...pairs.flatMap(p=>[p.a,p.b]))/20000)*20000
+  const x=n=>10+480*n/max
+  heading(before+' → '+state.year+'  ·  Sales',pairs.filter(p=>p.d>0).length+' of '+pairs.length+' grew')
+  plot.innerHTML='<div class="axis"><span>Sub-category</span><span>$0 – '+fmt(max)+'  ·  Dot marks '+state.year+'</span><span>Sales  /  Change</span></div>'+pairs.map(({name,a,b,d})=>{
+    const c=d<0?'var(--down)':'var(--accent)', A=x(a), B=x(b)
+    const info=name+' · '+before+' '+fmt(a)+' → '+state.year+' '+fmt(b)+' ('+(d>=0?'+':'−')+fmt(Math.abs(d))+')'
+    return '<div class="row" tabindex="0" data-info="'+esc(info)+'"><span>'+esc(name)+'</span><svg aria-hidden="true" viewBox="0 0 500 28" height="28" preserveAspectRatio="none"><path d="M10 14H490" stroke="var(--line)"/><g fill="'+c+'">'+
+      (night?'<line x1="'+A+'" x2="'+B+'" y1="14" y2="14" stroke="'+c+'" stroke-width="4" stroke-dasharray="3 2"/>':'')+
+      '<polygon points="'+Series.taper(A,B,14,rules.tail,rules.head)+'" opacity="'+(night?.65:1)+'"/><circle cx="'+B+'" cy="14" r="'+rules.head+'"/><circle cx="'+A+'" cy="14" r="2" fill="var(--card)" stroke="'+c+'"/></g></svg><strong>'+fmt(b)+'</strong><small style="color:'+c+'">'+(d>0?'+':'')+(100*d/a).toFixed(1)+'%</small></div>'
+  }).join('')
+}
+function heat(){
+  const {start,end,grain,project}=state
+  const cal=Series.calendar(start,end,rules,grain)
+  const rows=facts.filter(([n,d,p])=>d>=start&&d<=end&&(project==='All'||project===p))
+  const people=ranked(sum(rows,r=>r[0]))
+  const cells=sum(rows,r=>r[0]+'|'+cal.key(r[1]))
+  const max=Math.max(...cells.values())
+  heading(cal.grain+' · '+people.length+' people',fmt(total(rows))+' total')
+  if(!people.length){plot.textContent='No entries for this project and range.';return}
+  const label=d=>new Date(d).toLocaleDateString('en-GB',{timeZone:'UTC',month:'short',...(d.length===7?{year:'numeric'}:{day:'numeric',...(cal.grain==='Days'?{weekday:'short'}:{})})})
+  plot.innerHTML='<table><thead><tr><th>Team</th>'+cal.ticks.map(d=>'<th>'+label(d).replace(' ','<br>')+'</th>').join('')+'<th>Total ↓</th></tr></thead><tbody>'+people.map(([name,n])=>{
+    return '<tr><th>'+esc(name)+'</th>'+cal.ticks.map(d=>{
+      const v=cells.get(name+'|'+d)
+      if(v===undefined)return '<td aria-label="No record"></td>'
+      const t=Math.round(10+90*v/max)
+      const info=esc(name+' · '+(cal.grain==='Weeks'?'Week of ':'')+d+' · '+fmt(v))
+      return '<td tabindex="0" data-info="'+info+'" style="background:color-mix(in srgb,var(--heat) '+t+'%,var(--card));color:'+(night?(t>73?'#101529':'white'):(t>58?'white':'#101529'))+'">'+fmt(v)+'</td>'
+    }).join('')+'<td style="background:linear-gradient(to right,var(--shade) '+n/people[0][1]*100+'%,transparent 0);border-left:3px solid var(--accent)">'+fmt(n)+'</td></tr>'
+  }).join('')+'</tbody></table>'
+}
+function line(name,series,max,large=false){
+  const h=large?140:90, w=large?440:180, x=i=>4+(w-8)*i/(dates.length-1)
+  let path='',prev=false,top=-1,peak=0
+  dates.forEach((date,i)=>{
+    const v=series.get(date)
+    if(v!=null){
+      if(v>top){top=v;peak=i}
+      path+=(prev?'L':'M')+x(i).toFixed(1)+' '+(h-5-v/max*(h-12)).toFixed(1)
+    }
+    prev=v!=null
+  })
+  const id=panels.push({name,series})-1
+  return '<figure tabindex="0" data-panel="'+id+'" aria-label="'+esc(name)+' monthly sales. Use arrow keys."><figcaption><b>'+esc(name)+'</b><span>'+fmt([...series.values()].reduce((a,b)=>a+b,0))+'</span></figcaption>'+
+    '<svg viewBox="0 0 '+w+' '+h+'" height="'+h+'" preserveAspectRatio="none"><path d="M4 7H'+(w-4)+'M4 '+h/2+'H'+(w-4)+'M4 '+(h-5)+'H'+(w-4)+'" stroke="var(--line)"/>'+
+    '<path d="'+path+'" stroke="var(--accent)" stroke-width="'+(night?2.2:1.6)+'" vector-effect="non-scaling-stroke" fill="none"/>'+
+    '<circle cx="'+x(peak)+'" cy="'+(h-5-top/max*(h-12))+'" r="3" fill="var(--accent)"/><line class="cursor" y2="100%" stroke="var(--ink)" opacity="0"/></svg>'+
+    '<output>Peak '+dates[peak]+' · '+fmt(top)+'</output></figure>'
+}
+let panels=[],cursor=0
+function trace(i){
+  cursor=Math.max(0,Math.min(dates.length-1,i))
+  const d=dates[cursor]
+  plot.querySelectorAll('figure').forEach((el,j)=>{
+    const v=panels[j].series.get(d), line=el.querySelector('line')
+    const w=el.querySelector('svg').viewBox.baseVal.width
+    for(const k of ['x1','x2'])line.setAttribute(k,4+(w-8)*cursor/(dates.length-1))
+    line.setAttribute('opacity','.7')
+    el.querySelector('output').textContent=d+' · '+(v==null?'No orders':fmt(v))
+  })
+}
+function trellis(){
+  const field=fields.indexOf(rules.partition)
+  const groups=ranked(sum(facts,r=>r[field]))
+  if(state.sort==='Name')groups.sort(([a],[b])=>a.localeCompare(b))
+  const series=groups.map(([name])=>[name,sum(facts.filter(r=>r[field]===name),r=>r[1])])
+  const max=Math.ceil(Math.max(...series.flatMap(([,m])=>[...m.values()]))/5000)*5000
+  heading(dates[0]+' → '+dates.at(-1),'Monthly sales · $0 – '+fmt(max))
+  plot.innerHTML='<div class="grid" style="grid-template-columns:repeat('+state.cols+',minmax(133px,1fr))">'+series.map(([n,m])=>line(n,m,max)).join('')+'</div>'
+}
+function drill(){
+  const fieldsInPath=rules.path.map(k=>fields.indexOf(k))
+  const visible=facts.filter(r=>selection.every((key,i)=>r[fieldsInPath[i]]===key))
+  const groups=(rows,i)=>ranked(sum(rows,r=>r[fieldsInPath[i]]))
+  const parents=groups(facts,0)
+  function bar([key,v],i,max){
+    return '<button class="bar '+(i?'child ':'')+(selection[i]===key?'picked':'')+'" aria-pressed="'+(selection[i]===key)+'" data-level="'+i+'" data-key="'+esc(key)+'"><span>'+esc(key)+'</span><i style="width:'+100*v/max+'%"></i><strong>'+fmt(v)+'</strong></button>'
+  }
+  const title=selection.join(' → ')||'All categories'
+  heading(title,fmt(total(visible)))
+  const m=sum(visible,r=>r[1]), max=Math.ceil(Math.max(...m.values())/1000)*1000
+  plot.innerHTML=parents.map(p=>bar(p,0,parents[0][1])).join('')+
+    (selection.length?groups(facts.filter(r=>r[0]===selection[0]),1).map(p=>bar(p,1,parents[0][1])).join(''):'')+
+    '<h2>Monthly sales</h2><div class="axis"><span>'+dates[0]+' → '+dates.at(-1)+'</span><span>$0 – '+fmt(max)+'</span></div>'+line(selection.at(-1)||'All categories',m,max,true)
+  plot.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    selection=Series.path(selection,+b.dataset.level,b.dataset.key)
+    draw();tone()
+    Array.from(plot.querySelectorAll('button')).find(el=>el.dataset.key===b.dataset.key).focus({preventScroll:true})
+  })
+}
+function draw(){
+  night=state.look==='Night'
+  document.body.classList.toggle('night',night)
+  panels=[];cursor=0
+  ;({comet,heat,drill,trellis})[mark]()
+  feedback.textContent=$('#sub').innerText.replace(/\s*\n/g,' · ')
+  for(const el of plot.querySelectorAll('[data-info]')){
+    el.setAttribute('aria-label',el.dataset.info)
+    el.onfocus=el.onmouseenter=()=>feedback.textContent=el.dataset.info
+  }
+  for(const el of plot.querySelectorAll('figure')){
+    el.onpointermove=e=>{
+      const rect=el.querySelector('svg').getBoundingClientRect()
+      trace(Math.round((e.clientX-rect.left)/rect.width*(dates.length-1)))
+    }
+    el.onkeydown=e=>{
+      if(['ArrowLeft','ArrowRight'].includes(e.key)){
+        e.preventDefault();trace(cursor+(e.key==='ArrowLeft'?-1:1))
+      }
+    }
+  }
+}
+draw()
+</script></html>

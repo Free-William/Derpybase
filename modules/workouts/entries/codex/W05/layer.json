@@ -1,0 +1,7 @@
+{
+ "source":"W08","title":"Sales in motion","mark":"comet","size":[800,700],
+ "fields":["Sub-Category","Order year","Sales"],"measure":{"sum":"Sales","format":"usd"},
+ "rules":{"head":7,"tail":1,"lag":1},
+ "controls":[["year","End year",["2021","2022","2023"],"2022"],["sort","Order",["Name","Change","Sales"],"Name"]],
+ "note":"The assigned CSV ends in 2019. This view uses the kit’s 2023 workbook and its actual order years. Choose 2023 to compare the last two years in that edition."
+}

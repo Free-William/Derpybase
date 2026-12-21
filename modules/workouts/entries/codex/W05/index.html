@@ -1,0 +1,294 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DERPYBase Studio · Workout Wednesday</title><style>*{box-sizing:border-box}
+body{--bg:#edece5;--card:#fffef9;--ink:#152f30;--soft:#526565;--line:#dce2db;--accent:#006e62;--down:#ba3937;--shade:#e4f1ea;--heat:#514495;margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui;font-variant-numeric:tabular-nums}
+main{margin:3vh auto;padding:0 14px}
+header,footer,#sub,.row,figcaption,.axis{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{border-top:4px solid var(--ink);padding:14px 0;letter-spacing:1.5px;font-size:11px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 194px;gap:16px}
+article,aside{min-width:0;background:var(--card);padding:20px}
+aside{align-self:start;border-top:4px solid var(--accent)}
+h1{font:normal 36px/1.12 Georgia;margin:0 0 8px;letter-spacing:-1px}
+#sub{color:var(--accent);font-weight:650;margin-bottom:16px;flex-wrap:wrap}
+#plot{overflow:auto}
+footer,p,.axis,#feedback{font-size:12px;color:var(--soft)}
+footer{padding:15px 0;flex-wrap:wrap}
+a{color:var(--accent)}
+label,select,input,button{display:block;width:100%;font:inherit;color:inherit}
+label{font-size:13px;font-weight:600}
+form{display:grid;gap:13px}
+select,input,button{background:var(--card);border:1px solid var(--soft);padding:7px;border-radius:4px;cursor:pointer;min-width:0}
+select,input{margin-top:4px}
+button:hover,select:hover,input:hover,.row:hover,figure:hover,.picked{background:var(--shade)}
+button:active{transform:translateY(2px)}
+:focus-visible{outline:3px solid #d78519;outline-offset:-3px}
+#feedback{margin-top:15px;font-weight:600;color:var(--accent)}
+.row{border-top:1px solid var(--line);min-height:32px;font-size:13px}
+.row>span:first-child{width:105px}
+.row>strong{width:83px;text-align:right}
+.row>small{width:64px;text-align:right;font-size:12px}
+.row svg{flex:1;min-width:0}
+svg{display:block;width:100%;overflow:hidden}
+.axis{padding:6px 0}
+table{border-spacing:2px;font-size:11px;white-space:nowrap;width:100%}
+th{text-align:left;font-weight:550}
+td,th{padding:5px}
+thead th{text-align:center;position:sticky;top:0;background:var(--card)}
+tbody th{position:sticky;left:0;background:var(--card)}
+td{text-align:center;min-width:47px}
+td:last-child{min-width:108px;text-align:left;font-weight:bold}
+td:hover{outline:2px solid var(--ink)}
+.bar{display:grid;grid-template-columns:32% 1fr 25%;gap:5px;align-items:center;text-align:left;border:0;border-radius:0;margin:2px 0;font-size:13px}
+.bar i{height:20px;background:var(--accent)}
+.bar strong{text-align:right}
+.child{font-size:12px;padding:3px 7px 3px 18px}
+.child i{height:9px}
+h2{font-size:16px;border-top:1px solid var(--line);padding-top:14px;margin:12px 0 4px}
+.grid{display:grid;gap:1px;background:var(--line)}
+figure{margin:0;padding:8px;min-width:0;background:var(--card);cursor:crosshair}
+figcaption{font-size:12px;flex-wrap:wrap;gap:2px}
+output{display:block;color:var(--accent);font-size:12px;min-height:19px}
+.night{--bg:#0f1423;--card:#192338;--ink:#f0f5ff;--line:#344359;--accent:#75e6cf;--down:#ff9085;--soft:#b9c8dc;--shade:#293c55;--heat:#9f8aff;color-scheme:dark}
+.night h1{font:bold 28px system-ui;letter-spacing:-.6px}
+.night article{background:var(--bg);padding:12px 0}
+.night .grid{gap:9px;background:none}
+.night figure,.night .row,.night .bar{border-radius:8px;background-color:var(--card);margin-bottom:4px;padding:6px}
+.night .picked,.night button:hover,.night figure:hover,.night .row:hover{background:var(--shade)}
+.night .bar i{border-radius:20px}
+.night td{border-radius:6px}
+.night aside{border-radius:12px}
+@media(prefers-reduced-motion:no-preference){button,figure,.row{transition:background .15s,transform .12s}}
+@media(max-width:760px){main{margin:0 auto;padding:8px}.layout{display:flex;flex-direction:column}aside{order:-1;width:100%;padding:10px}form{grid-template-columns:repeat(auto-fit,minmax(128px,1fr));align-items:end}article{padding:10px;width:100%}p,#feedback{margin:5px 0}h1{font-size:27px}.row{gap:3px;font-size:11px}.row>span:first-child{width:76px}.row>strong{width:59px}.row>small{width:46px;font-size:10px}header{letter-spacing:.4px}}
+</style>
+<main><header><b>DERPYBASE &nbsp; / &nbsp; STUDIO</b><span id="edition"></span></header>
+<div class="layout"><article><h1></h1><div id="sub"></div><div id="plot"></div></article>
+<aside><form id="controls"></form><div id="feedback" role="status"></div><p id="note"></p></aside></div>
+<footer></footer></main>
+<script>// SPDX-License-Identifier: Apache-2.0
+// Pure operators for ordered Studio dashboard series. Dates are ISO civil dates.
+const Series = (() => {
+  const day = 86400000
+  const iso = n => new Date(n).toISOString().slice(0,10)
+  function period(date, grain, weekStart=1) {
+    const t = Date.parse(date)
+    if (grain === 'Months') return date.slice(0,7)
+    if (grain === 'Weeks') return iso(t - ((new Date(t).getUTCDay()-weekStart+7)%7)*day)
+    return date
+  }
+  function calendar(start,end,{thresholds,weekStart},choice) {
+    const span = (Date.parse(end)-Date.parse(start))/day
+    if (!(span >= 0)) throw RangeError('End date must be on or after start date.')
+    const grain = choice === 'Default' ? thresholds.find(([n])=>n===null || span<n)[1] : choice
+    const key = d => period(d,grain,weekStart)
+    const ticks = [...new Set(Array.from({length:span+1},(_,i)=>key(iso(Date.parse(start)+day*i))))]
+    return {grain,key,ticks}
+  }
+  function sumBy(rows,key,value) {
+    const out = new Map()
+    for (const row of rows) {
+      const k=key(row), v=value(row)
+      if (k==null || !Number.isFinite(v)) throw Error('Missing grouping key or numeric measure.')
+      out.set(k,(out.get(k)??0)+v)
+    }
+    return out
+  }
+  function path(current,level,key) {
+    if (level<0 || level>current.length) throw Error('Select a parent first.')
+    return [...current.slice(0,level),key]
+  }
+  function taper(a,b,y,tail,head) {
+    return [[a,y-tail],[b,y-head],[b,y+head],[a,y+tail]].map(p=>p.join(',')).join(' ')
+  }
+  function pair(series,domain,end,lag) {
+    const i=domain.indexOf(end)
+    if(i<lag || !series.has(end) || !series.has(domain[i-lag])) return null
+    return [series.get(domain[i-lag]),series.get(end)]
+  }
+  function duration(m) {
+    return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')
+  }
+  return {calendar,sumBy,path,taper,pair,duration}
+})()
+if(typeof module!=='undefined') module.exports=Series
+
+const layer={"source":"W08","title":"Sales in motion","mark":"comet","size":[800,700],"fields":["Sub-Category","Order year","Sales"],"measure":{"sum":"Sales","format":"usd"},"rules":{"head":7,"tail":1,"lag":1},"controls":[["year","End year",["2021","2022","2023"],"2022"],["sort","Order",["Name","Change","Sales"],"Name"]],"note":"The assigned CSV ends in 2019. This view uses the kit\u2019s 2023 workbook and its actual order years. Choose 2023 to compare the last two years in that edition.","id":"W05","author":"Luke Stanke","link":"https://workout-wednesday.com/wow2022w08/","file":"Sample - Superstore.xls","url":"https://raw.githubusercontent.com/Workout-Wednesday/data/bf19d2906a178c076fd4dcc3c76dd098afbec484/2023/Sample%20-%20Superstore.xls","facts":[["Accessories","2020",25014.272],["Accessories","2021",40523.96],["Accessories","2022",41895.854],["Accessories","2023",59946.232],["Appliances","2020",15689.225],["Appliances","2021",23248.569],["Appliances","2022",26164.235],["Appliances","2023",43111.156],["Art","2020",6154.526],["Art","2021",6362.026],["Art","2022",6119.766],["Art","2023",9022.696],["Binders","2020",44460.269],["Binders","2021",37663.21],["Binders","2022",51580.133],["Binders","2023",73651.269],["Bookcases","2020",20036.6776],["Bookcases","2021",38543.5725],["Bookcases","2022",26426.8805],["Bookcases","2023",30354.0737],["Chairs","2020",79982.476],["Chairs","2021",72673.965],["Chairs","2022",85079.431],["Chairs","2023",98032.377],["Copiers","2020",12049.762],["Copiers","2021",26179.45],["Copiers","2022",49599.41],["Copiers","2023",62916.668],["Envelopes","2020",3855.75],["Envelopes","2021",4548.628],["Envelopes","2022",4745.41],["Envelopes","2023",3378.574],["Fasteners","2020",801.168],["Fasteners","2021",567.424],["Fasteners","2022",1001.934],["Fasteners","2023",6161.714],["Furnishings","2020",15090.11],["Furnishings","2021",21942.736],["Furnishings","2022",28638.004],["Furnishings","2023",29927.276],["Labels","2020",2841.394],["Labels","2021",2956.462],["Labels","2022",2910.16],["Labels","2023",3987.026],["Machines","2020",62366.573],["Machines","2021",27763.697],["Machines","2022",55906.886],["Machines","2023",43887.875],["Paper","2020",15321.718],["Paper","2021",15316.486],["Paper","2022",20728.804],["Paper","2023",28173.53],["Phones","2020",78470.826],["Phones","2021",68525.412],["Phones","2022",79178.01],["Phones","2023",105668.392],["Storage","2020",50470.14],["Storage","2021",45054.928],["Storage","2022",58845.676],["Storage","2023",70273.81],["Supplies","2020",14419.78],["Supplies","2021",1952.482],["Supplies","2022",14277.576],["Supplies","2023",16075.66],["Tables","2020",47015.5455],["Tables","2021",39170.0235],["Tables","2022",60835.4105],["Tables","2023",60999.2025]]}
+const $=s=>document.querySelector(s)
+const {facts,fields,measure,rules,mark,controls}=layer
+const val=r=>r[fields.indexOf(measure.sum)]
+const fmt=measure.format==='duration'?Series.duration:n=>'$'+Math.round(n).toLocaleString('en-US')
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const distinct=(rows,i)=>[...new Set(rows.map(r=>r[i]))].sort()
+const dates=distinct(facts,1)
+const total=rows=>rows.reduce((n,r)=>n+val(r),0)
+const sum=(rows,key)=>Series.sumBy(rows,key,val)
+const ranked=m=>[...m].sort(([a,x],[b,y])=>y-x||a.localeCompare(b))
+const state={}, plot=$('#plot'), feedback=$('#feedback')
+let selection=[],audio,night=false
+function remember(key,fallback){
+  try{return localStorage.getItem('studio-'+key)||fallback}catch{return fallback}
+}
+function tone(){
+  if(state.sound!=='On'||!window.AudioContext)return
+  audio??=new AudioContext()
+  const osc=audio.createOscillator(), gain=audio.createGain()
+  osc.frequency.value=520
+  gain.gain.setValueAtTime(.03,audio.currentTime)
+  gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.09)
+  osc.connect(gain).connect(audio.destination)
+  osc.start();osc.stop(audio.currentTime+.1)
+}
+document.title=layer.title+' · Studio'
+$('main').style.maxWidth=(layer.size[0]+238)+'px'
+$('h1').textContent=layer.title
+$('#edition').textContent='WORKOUT WEDNESDAY  /  '+layer.id
+$('#note').textContent=layer.note
+$('footer').innerHTML='<a href="'+layer.link+'">'+esc(layer.author)+' · Original challenge ↗</a><a href="'+layer.url+'">'+esc(layer.file)+' ↗</a>'
+controls.push(['look','Display',['Paper','Night'],'Paper'],['sound','Sound',['Off','On'],remember('sound','Off')])
+for(const [key,label,type,initial] of controls){
+  state[key]=initial
+  const el=document.createElement(Array.isArray(type)?'select':type==='button'?'button':'input')
+  el.id=key
+  if(Array.isArray(type)) for(const option of type) el.add(new Option(option,option))
+  else if(type==='date'){el.type='date';el.min=dates[0];el.max=dates.at(-1)}
+  else {el.type='button';el.textContent=label;el.onclick=()=>{selection=[];draw();tone()}}
+  if(type!=='button'){
+    const wrap=document.createElement('label')
+    wrap.textContent=label;wrap.append(el);$('#controls').append(wrap)
+    el.value=initial
+    el.onchange=()=>{
+      const next={...state,[key]:el.value}
+      if(!el.value||!el.validity.valid||next.start>next.end){
+        feedback.textContent='Choose dates within '+dates[0]+' – '+dates.at(-1)+', start first.'
+        el.value=state[key];return
+      }
+      state[key]=el.value
+      if(key==='sound')try{localStorage.setItem('studio-sound',el.value)}catch{}
+      draw();tone()
+    }
+  }else $('#controls').append(el)
+}
+function heading(a,b){
+  $('#sub').innerHTML='<span>'+esc(a)+'</span><span>'+esc(b)+'</span>'
+}
+function comet(){
+  const before=dates[dates.indexOf(state.year)-rules.lag]
+  const pairs=distinct(facts,0).map(name=>{
+    const series=sum(facts.filter(r=>r[0]===name),r=>r[1])
+    const [a,b]=Series.pair(series,dates,state.year,rules.lag)
+    return {name,a,b,d:b-a}
+  })
+  if(state.sort!=='Name')pairs.sort((x,y)=>state.sort==='Change'?y.d-x.d:y.b-x.b)
+  const max=Math.ceil(Math.max(...pairs.flatMap(p=>[p.a,p.b]))/20000)*20000
+  const x=n=>10+480*n/max
+  heading(before+' → '+state.year+'  ·  Sales',pairs.filter(p=>p.d>0).length+' of '+pairs.length+' grew')
+  plot.innerHTML='<div class="axis"><span>Sub-category</span><span>$0 – '+fmt(max)+'  ·  Dot marks '+state.year+'</span><span>Sales  /  Change</span></div>'+pairs.map(({name,a,b,d})=>{
+    const c=d<0?'var(--down)':'var(--accent)', A=x(a), B=x(b)
+    const info=name+' · '+before+' '+fmt(a)+' → '+state.year+' '+fmt(b)+' ('+(d>=0?'+':'−')+fmt(Math.abs(d))+')'
+    return '<div class="row" tabindex="0" data-info="'+esc(info)+'"><span>'+esc(name)+'</span><svg aria-hidden="true" viewBox="0 0 500 28" height="28" preserveAspectRatio="none"><path d="M10 14H490" stroke="var(--line)"/><g fill="'+c+'">'+
+      (night?'<line x1="'+A+'" x2="'+B+'" y1="14" y2="14" stroke="'+c+'" stroke-width="4" stroke-dasharray="3 2"/>':'')+
+      '<polygon points="'+Series.taper(A,B,14,rules.tail,rules.head)+'" opacity="'+(night?.65:1)+'"/><circle cx="'+B+'" cy="14" r="'+rules.head+'"/><circle cx="'+A+'" cy="14" r="2" fill="var(--card)" stroke="'+c+'"/></g></svg><strong>'+fmt(b)+'</strong><small style="color:'+c+'">'+(d>0?'+':'')+(100*d/a).toFixed(1)+'%</small></div>'
+  }).join('')
+}
+function heat(){
+  const {start,end,grain,project}=state
+  const cal=Series.calendar(start,end,rules,grain)
+  const rows=facts.filter(([n,d,p])=>d>=start&&d<=end&&(project==='All'||project===p))
+  const people=ranked(sum(rows,r=>r[0]))
+  const cells=sum(rows,r=>r[0]+'|'+cal.key(r[1]))
+  const max=Math.max(...cells.values())
+  heading(cal.grain+' · '+people.length+' people',fmt(total(rows))+' total')
+  if(!people.length){plot.textContent='No entries for this project and range.';return}
+  const label=d=>new Date(d).toLocaleDateString('en-GB',{timeZone:'UTC',month:'short',...(d.length===7?{year:'numeric'}:{day:'numeric',...(cal.grain==='Days'?{weekday:'short'}:{})})})
+  plot.innerHTML='<table><thead><tr><th>Team</th>'+cal.ticks.map(d=>'<th>'+label(d).replace(' ','<br>')+'</th>').join('')+'<th>Total ↓</th></tr></thead><tbody>'+people.map(([name,n])=>{
+    return '<tr><th>'+esc(name)+'</th>'+cal.ticks.map(d=>{
+      const v=cells.get(name+'|'+d)
+      if(v===undefined)return '<td aria-label="No record"></td>'
+      const t=Math.round(10+90*v/max)
+      const info=esc(name+' · '+(cal.grain==='Weeks'?'Week of ':'')+d+' · '+fmt(v))
+      return '<td tabindex="0" data-info="'+info+'" style="background:color-mix(in srgb,var(--heat) '+t+'%,var(--card));color:'+(night?(t>73?'#101529':'white'):(t>58?'white':'#101529'))+'">'+fmt(v)+'</td>'
+    }).join('')+'<td style="background:linear-gradient(to right,var(--shade) '+n/people[0][1]*100+'%,transparent 0);border-left:3px solid var(--accent)">'+fmt(n)+'</td></tr>'
+  }).join('')+'</tbody></table>'
+}
+function line(name,series,max,large=false){
+  const h=large?140:90, w=large?440:180, x=i=>4+(w-8)*i/(dates.length-1)
+  let path='',prev=false,top=-1,peak=0
+  dates.forEach((date,i)=>{
+    const v=series.get(date)
+    if(v!=null){
+      if(v>top){top=v;peak=i}
+      path+=(prev?'L':'M')+x(i).toFixed(1)+' '+(h-5-v/max*(h-12)).toFixed(1)
+    }
+    prev=v!=null
+  })
+  const id=panels.push({name,series})-1
+  return '<figure tabindex="0" data-panel="'+id+'" aria-label="'+esc(name)+' monthly sales. Use arrow keys."><figcaption><b>'+esc(name)+'</b><span>'+fmt([...series.values()].reduce((a,b)=>a+b,0))+'</span></figcaption>'+
+    '<svg viewBox="0 0 '+w+' '+h+'" height="'+h+'" preserveAspectRatio="none"><path d="M4 7H'+(w-4)+'M4 '+h/2+'H'+(w-4)+'M4 '+(h-5)+'H'+(w-4)+'" stroke="var(--line)"/>'+
+    '<path d="'+path+'" stroke="var(--accent)" stroke-width="'+(night?2.2:1.6)+'" vector-effect="non-scaling-stroke" fill="none"/>'+
+    '<circle cx="'+x(peak)+'" cy="'+(h-5-top/max*(h-12))+'" r="3" fill="var(--accent)"/><line class="cursor" y2="100%" stroke="var(--ink)" opacity="0"/></svg>'+
+    '<output>Peak '+dates[peak]+' · '+fmt(top)+'</output></figure>'
+}
+let panels=[],cursor=0
+function trace(i){
+  cursor=Math.max(0,Math.min(dates.length-1,i))
+  const d=dates[cursor]
+  plot.querySelectorAll('figure').forEach((el,j)=>{
+    const v=panels[j].series.get(d), line=el.querySelector('line')
+    const w=el.querySelector('svg').viewBox.baseVal.width
+    for(const k of ['x1','x2'])line.setAttribute(k,4+(w-8)*cursor/(dates.length-1))
+    line.setAttribute('opacity','.7')
+    el.querySelector('output').textContent=d+' · '+(v==null?'No orders':fmt(v))
+  })
+}
+function trellis(){
+  const field=fields.indexOf(rules.partition)
+  const groups=ranked(sum(facts,r=>r[field]))
+  if(state.sort==='Name')groups.sort(([a],[b])=>a.localeCompare(b))
+  const series=groups.map(([name])=>[name,sum(facts.filter(r=>r[field]===name),r=>r[1])])
+  const max=Math.ceil(Math.max(...series.flatMap(([,m])=>[...m.values()]))/5000)*5000
+  heading(dates[0]+' → '+dates.at(-1),'Monthly sales · $0 – '+fmt(max))
+  plot.innerHTML='<div class="grid" style="grid-template-columns:repeat('+state.cols+',minmax(133px,1fr))">'+series.map(([n,m])=>line(n,m,max)).join('')+'</div>'
+}
+function drill(){
+  const fieldsInPath=rules.path.map(k=>fields.indexOf(k))
+  const visible=facts.filter(r=>selection.every((key,i)=>r[fieldsInPath[i]]===key))
+  const groups=(rows,i)=>ranked(sum(rows,r=>r[fieldsInPath[i]]))
+  const parents=groups(facts,0)
+  function bar([key,v],i,max){
+    return '<button class="bar '+(i?'child ':'')+(selection[i]===key?'picked':'')+'" aria-pressed="'+(selection[i]===key)+'" data-level="'+i+'" data-key="'+esc(key)+'"><span>'+esc(key)+'</span><i style="width:'+100*v/max+'%"></i><strong>'+fmt(v)+'</strong></button>'
+  }
+  const title=selection.join(' → ')||'All categories'
+  heading(title,fmt(total(visible)))
+  const m=sum(visible,r=>r[1]), max=Math.ceil(Math.max(...m.values())/1000)*1000
+  plot.innerHTML=parents.map(p=>bar(p,0,parents[0][1])).join('')+
+    (selection.length?groups(facts.filter(r=>r[0]===selection[0]),1).map(p=>bar(p,1,parents[0][1])).join(''):'')+
+    '<h2>Monthly sales</h2><div class="axis"><span>'+dates[0]+' → '+dates.at(-1)+'</span><span>$0 – '+fmt(max)+'</span></div>'+line(selection.at(-1)||'All categories',m,max,true)
+  plot.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    selection=Series.path(selection,+b.dataset.level,b.dataset.key)
+    draw();tone()
+    Array.from(plot.querySelectorAll('button')).find(el=>el.dataset.key===b.dataset.key).focus({preventScroll:true})
+  })
+}
+function draw(){
+  night=state.look==='Night'
+  document.body.classList.toggle('night',night)
+  panels=[];cursor=0
+  ;({comet,heat,drill,trellis})[mark]()
+  feedback.textContent=$('#sub').innerText.replace(/\s*\n/g,' · ')
+  for(const el of plot.querySelectorAll('[data-info]')){
+    el.setAttribute('aria-label',el.dataset.info)
+    el.onfocus=el.onmouseenter=()=>feedback.textContent=el.dataset.info
+  }
+  for(const el of plot.querySelectorAll('figure')){
+    el.onpointermove=e=>{
+      const rect=el.querySelector('svg').getBoundingClientRect()
+      trace(Math.round((e.clientX-rect.left)/rect.width*(dates.length-1)))
+    }
+    el.onkeydown=e=>{
+      if(['ArrowLeft','ArrowRight'].includes(e.key)){
+        e.preventDefault();trace(cursor+(e.key==='ArrowLeft'?-1:1))
+      }
+    }
+  }
+}
+draw()
+</script></html>

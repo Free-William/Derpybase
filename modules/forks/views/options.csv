@@ -274,3 +274,6 @@ tongue-writer-sheet,cut-words,Remove the 43 words from the language,named,,,,PR 
 tongue-writer-sheet,all-by-default,Show every word by default; the short sheet is a trial (writer_sheet(short=True)),built,chosen,,,branch:claude/derpish-high-faces-people,,2026-12-20T12:30:47Z,claude/derpish-high-faces-people
 tongue-f7-exceptions,words-and-habit,"Seven words (match all by, compare, split at, set aside, first where, is between, distance between) plus an exception habit",built,chosen,,,branch:claude/derpish-high-faces-people,,2026-12-20T18:13:11Z,claude/derpish-high-faces-people
 tongue-f7-exceptions,habit-only,"Only the exception habit; before/after and thresholds spelled with minus, keep and both",named,,,,pr:613 f6 replies wrote missing: compare even with minus on the sheet,,2026-12-20T18:13:11Z,claude/derpish-high-faces-people
+tongue-butler-natural,clause-frames,A: tests said as clauses inside keep/either/both (frames.csv),built,,,,branch:claude/butler-natural,,2026-12-21T04:08:13Z,claude/butler-natural
+tongue-butler-natural,flat-sentences,B: A plus inner values lifted into their own sentences,built,,,,branch:claude/butler-natural,,2026-12-21T04:08:13Z,claude/butler-natural
+tongue-butler-natural,model-smooth,"C: a small local model smooths the A line, kept only if it reads back the same",named,,,,box job HDF-8,,2026-12-21T04:08:13Z,claude/butler-natural

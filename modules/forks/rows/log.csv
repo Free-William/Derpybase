@@ -1911,3 +1911,16 @@ at,by,item,attr,value
 2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/current-split,label,"current split (PR 611): High = shortcut words with everyday phrasings, Derpish = core words; round 3 gap hunt mean 64% kept; HDF-8 0/360 on Derpish says-line prompts"
 2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/current-split,depth,tried
 2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/current-split,evidence,branch:claude/derpish-high-faces-people
+2026-12-21T04:08:13Z,claude/butler-natural,fork:tongue-butler-natural,ask,Nested High Derpish (butler) lines read clunky; make them natural without changing words (frozen at 611 f0b15816)
+2026-12-21T04:08:13Z,claude/butler-natural,fork:tongue-butler-natural,where,branch:claude/butler-natural
+2026-12-21T04:08:13Z,claude/butler-natural,fork:tongue-butler-natural,stakes,reversible
+2026-12-21T04:08:13Z,claude/butler-natural,fork:tongue-butler-natural,status,open
+2026-12-21T04:08:13Z,claude/butler-natural,fork:tongue-butler-natural/clause-frames,label,A: tests said as clauses inside keep/either/both (frames.csv)
+2026-12-21T04:08:13Z,claude/butler-natural,fork:tongue-butler-natural/clause-frames,depth,built
+2026-12-21T04:08:13Z,claude/butler-natural,fork:tongue-butler-natural/clause-frames,evidence,branch:claude/butler-natural
+2026-12-21T04:08:13Z,claude/butler-natural,fork:tongue-butler-natural/flat-sentences,label,B: A plus inner values lifted into their own sentences
+2026-12-21T04:08:13Z,claude/butler-natural,fork:tongue-butler-natural/flat-sentences,depth,built
+2026-12-21T04:08:13Z,claude/butler-natural,fork:tongue-butler-natural/flat-sentences,evidence,branch:claude/butler-natural
+2026-12-21T04:08:13Z,claude/butler-natural,fork:tongue-butler-natural/model-smooth,label,"C: a small local model smooths the A line, kept only if it reads back the same"
+2026-12-21T04:08:13Z,claude/butler-natural,fork:tongue-butler-natural/model-smooth,depth,named
+2026-12-21T04:08:13Z,claude/butler-natural,fork:tongue-butler-natural/model-smooth,evidence,box job HDF-8

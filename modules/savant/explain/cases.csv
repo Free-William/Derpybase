@@ -29,3 +29,5 @@ c27,column:fct.2026_amt,The rate is 20.26%.,fail,dotted identifier is not a frac
 c28,column:fct.2026_amt,Row 2026.,pass,integer in identifier remains available
 c29,column:fct.2026_amt,The rate is 30%.,fail,version suffix is not a fraction
 c30,column:fct_claim.paid_amt,Confidence -0.1.,fail,negative confidence
+c31,column:fct_claim.paid_amt,Confidence of 90%.,fail,0.9 is a cue weight and not a confidence
+c32,column:fct_claim.paid_amt,Confidence of 99%.,pass,reported confidence with connector

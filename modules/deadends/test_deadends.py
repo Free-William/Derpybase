@@ -75,6 +75,14 @@ class Calls(unittest.TestCase):
         fails = [row(family=f, run=f) for f in ("anthropic", "openai")]
         self.assertEqual(call(*fails, row(cause="revived", run="t", independent="no", source="g")), "dead")
 
+    def test_only_traces_of_an_external_pass(self):
+        traces = [row(cause="revived", run=run, independent="no", source="external") for run in ("a", "b")]
+        for count in (1, 2):
+            signal, families, runs = deadends.call_for(traces[:count], DATA)
+            self.assertEqual((signal["call"], families, runs), ("dependent-only", [], count))
+        self.assertEqual(call(*traces, row()), "one-witness")
+        self.assertEqual(call(*traces, row(cause="revived")), "revived")
+
     def test_dependent_rows_alone_are_no_witness(self):
         self.assertEqual(call(row(independent="no", source="g")), "dependent-only")
 

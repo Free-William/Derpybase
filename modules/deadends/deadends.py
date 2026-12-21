@@ -141,6 +141,10 @@ def call_for(rows, data):
     passes = [i for i, r in enumerate(rows) if r["cause"] == "revived" and r["independent"] == "yes"]
     since = rows[passes[-1] + 1:] if passes else rows
     live = [r for r in since if r["cause"] != "revived"]
+    # A branch may start with traces of an external pass. Let the dependent-only
+    # signal count those reports when there is no local outcome to annotate.
+    if not passes and not live:
+        live = rows
     revived = bool(passes) and not live
     for s in sorted(data["signals"], key=lambda s: int(s["order"])):
         if s["revived"] != ("yes" if revived else "no"):

@@ -66,49 +66,49 @@
 <text x="68" y="110" font-size="13" fill="#fff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="start">BIT PLANES</text>
 <text x="480" y="178" font-size="20" fill="#f1f3ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes = (die &gt;= 1) &amp; known(die)  ·  known = known(die)</text>
 <text x="480" y="214" font-size="15" fill="#c3c9e6" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">A missing die stays held: a known plane rides beside the yes plane</text>
-<text x="480" y="240" font-size="12" fill="#7b84a8" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="middle">draft PR 511 (lowering.csv)</text>
+<text x="480" y="240" font-size="12" fill="#7b84a8" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="middle">PR 511 (lowering.csv)</text>
 </g>
 <g class="card c6">
 <rect x="60" y="92" width="22" height="26" rx="13" fill="#555b6e"/>
 <text x="68" y="110" font-size="13" fill="#fff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="start">C</text>
 <text x="480" y="178" font-size="26" fill="#f1f3ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">m1 |= (u64)(s0_v[i] &gt;= 1) &lt;&lt; i;</text>
 <text x="480" y="214" font-size="15" fill="#c3c9e6" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">64 rolls checked into one 64-bit word</text>
-<text x="480" y="240" font-size="12" fill="#7b84a8" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="middle">draft PR 514 (backends.csv)</text>
+<text x="480" y="240" font-size="12" fill="#7b84a8" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="middle">PR 514 (backends.csv)</text>
 </g>
 <g class="card c7">
 <rect x="60" y="92" width="46" height="26" rx="13" fill="#555b6e"/>
 <text x="68" y="110" font-size="13" fill="#fff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="start">RUST</text>
 <text x="480" y="178" font-size="26" fill="#f1f3ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">m1 |= ((s0_v[i] &gt;= 1) as u64) &lt;&lt; i;</text>
 <text x="480" y="214" font-size="15" fill="#c3c9e6" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">The same rows through Rust&#x27;s template</text>
-<text x="480" y="240" font-size="12" fill="#7b84a8" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="middle">draft PR 514 (backends.csv)</text>
+<text x="480" y="240" font-size="12" fill="#7b84a8" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="middle">PR 514 (backends.csv)</text>
 </g>
 <g class="card c8">
 <rect x="60" y="92" width="104" height="26" rx="13" fill="#555b6e"/>
 <text x="68" y="110" font-size="13" fill="#fff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="start">WEBASSEMBLY</text>
 <text x="480" y="178" font-size="26" fill="#f1f3ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">i32x4.gt_s</text>
 <text x="480" y="214" font-size="15" fill="#c3c9e6" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">Four rolls at once in the browser (more than 0 is the same as 1 or more)</text>
-<text x="480" y="240" font-size="12" fill="#7b84a8" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="middle">draft PR 514</text>
+<text x="480" y="240" font-size="12" fill="#7b84a8" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="middle">PR 514</text>
 </g>
 <g class="card c9">
 <rect x="60" y="92" width="79" height="26" rx="13" fill="#555b6e"/>
 <text x="68" y="110" font-size="13" fill="#fff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="start">ARM NEON</text>
 <text x="480" y="178" font-size="26" fill="#f1f3ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">cmgt v3.4s, v6.4s, #0</text>
 <text x="480" y="214" font-size="15" fill="#c3c9e6" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">Four lanes compared against 0 in one instruction (Snapdragon)</text>
-<text x="480" y="240" font-size="12" fill="#7b84a8" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="middle">draft PR 514</text>
+<text x="480" y="240" font-size="12" fill="#7b84a8" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="middle">PR 514</text>
 </g>
 <g class="card c10">
 <rect x="60" y="92" width="79" height="26" rx="13" fill="#555b6e"/>
 <text x="68" y="110" font-size="13" fill="#fff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="start">ARM SVE2</text>
 <text x="480" y="178" font-size="26" fill="#f1f3ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">cmpgt p1.d, p0/z, z5.d, #0</text>
 <text x="480" y="214" font-size="15" fill="#c3c9e6" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">Straight into a predicate register: the chip&#x27;s own yes plane (Snapdragon)</text>
-<text x="480" y="240" font-size="12" fill="#7b84a8" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="middle">draft PR 514</text>
+<text x="480" y="240" font-size="12" fill="#7b84a8" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="middle">PR 514</text>
 </g>
 <g class="card c11">
 <rect x="60" y="92" width="96" height="26" rx="13" fill="#555b6e"/>
 <text x="68" y="110" font-size="13" fill="#fff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="start">C64 (6502)</text>
 <text x="480" y="178" font-size="26" fill="#f1f3ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">CMP #$01  then  ROL $10</text>
 <text x="480" y="214" font-size="15" fill="#c3c9e6" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">The carry flag says 1 or more and rolls into a bit: the teaching rung</text>
-<text x="480" y="240" font-size="12" fill="#7b84a8" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="middle">draft PR 514</text>
+<text x="480" y="240" font-size="12" fill="#7b84a8" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="middle">PR 514</text>
 </g>
 <circle class="dot d0" cx="73.0" cy="292" r="7"/>
 <text x="73.0" y="318" font-size="11" fill="#7b84a8" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">Pip</text>

@@ -20,6 +20,10 @@ if len(sys.argv) > 1:
 
 with (here.parents[1]/'rows/workouts.csv').open(encoding='utf8') as f:
     kit = {r['id']:r for r in csv.DictReader(f)}
+sys.path.insert(0, str(ux / 'feel'))
+import feel_rows   # Studio's shared sound cues and engine, so these pages keep the one remembered switch
+feel = ('window.FEEL_ROWS=' + json.dumps(feel_rows.tables(('themes', 'sound_packs', 'motion_sets', 'tricks', 'cues')), separators=(',', ':'), ensure_ascii=False) + ';\n'
+        + pagekit.read(ux / 'feel' / 'feel.js') + '\n')
 for folder in sorted(here.glob('W0?')):
     layer = json.loads((folder/'layer.json').read_text(encoding='utf8'))
     source = kit[layer['source']]['data_files']
@@ -29,7 +33,7 @@ for folder in sorted(here.glob('W0?')):
                  facts=json.loads((folder/'facts.json').read_text(encoding='utf8')))
     page = pagekit.fill(pagekit.read(here/'page.html'), {
         '@STYLE@':pagekit.read(here/'style.css'),
-        '@KIT@':pagekit.script(pagekit.read(ux/'dash/series.js')),
+        '@KIT@':pagekit.script(feel + pagekit.read(ux/'dash/series.js')),
         '@DATA@':pagekit.js(layer, separators=(',',':')),
         '@VIEW@':pagekit.script(pagekit.read(here/'view.js'))})
     (folder/'index.html').write_text(page,encoding='utf8')

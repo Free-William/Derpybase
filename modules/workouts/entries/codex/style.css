@@ -79,3 +79,5 @@ tbody td:last-child,thead th:last-child{position:sticky;right:0;background-color
 thead th{z-index:1}
 @media(max-width:550px){tbody td:last-child,thead th:last-child{position:static}}
 @media(prefers-reduced-motion:reduce){button:active{transform:none;background:var(--shade)}}
+
+#feelctl,#feelmenu{display:none!important}

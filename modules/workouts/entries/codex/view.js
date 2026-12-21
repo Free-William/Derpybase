@@ -15,19 +15,14 @@ const total=rows=>rows.reduce((n,r)=>n+val(r),0)
 const sum=(rows,key)=>Series.sumBy(rows,key,val)
 const ranked=m=>[...m].sort(([a,x],[b,y])=>y-x||a.localeCompare(b))
 const state={}, plot=$('#plot'), feedback=$('#feedback')
-let selection=[],audio,night=false
+let selection=[],night=false
 function remember(key,fallback){
   try{return localStorage.getItem('studio-'+key)||fallback}catch{return fallback}
 }
-function tone(){
-  if(state.sound!=='On'||!window.AudioContext)return
-  audio??=new AudioContext()
-  const osc=audio.createOscillator(), gain=audio.createGain()
-  osc.frequency.value=520
-  gain.gain.setValueAtTime(.03,audio.currentTime)
-  gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.09)
-  osc.connect(gain).connect(audio.destination)
-  osc.start();osc.stop(audio.currentTime+.1)
+function tone(){   /* Studio's one sound engine (feel.js) under its one remembered switch */
+  if(!window.FEEL)return
+  if(FEEL.sound!==(state.sound==='On'))FEEL.setSound(state.sound==='On')
+  else FEEL.play('tick')
 }
 document.title=layer.title+' · Studio'
 $('main').style.maxWidth=(layer.size[0]+238)+'px'
@@ -35,7 +30,7 @@ $('h1').textContent=layer.title
 $('#edition').textContent='WORKOUT WEDNESDAY  /  '+layer.id
 $('#note').textContent=layer.note
 $('footer').innerHTML='<a href="'+layer.link+'">'+esc(layer.author)+' · Original challenge ↗</a><a href="'+layer.url+'">'+esc(layer.file)+' ↗</a>'
-controls.push(['look','Display',['Paper','Night'],'Paper'],['sound','Sound',['Off','On'],remember('sound','Off')])
+controls.push(['look','Display',['Paper','Night'],'Paper'],['sound','Sound',['Off','On'],(window.FEEL&&FEEL.sound?'On':remember('sound','Off'))])
 for(const [key,label,type,initial] of controls){
   state[key]=initial
   const el=document.createElement(Array.isArray(type)?'select':type==='button'?'button':'input')

@@ -283,6 +283,31 @@ function journeyItems(V, payerName){
 }
 
 // ------------------------------------------------------------------ node edits (each returns new rows; the old rows are kept by the caller for undo)
+// Project only the node column. A hidden visit breaks adjacency even when both
+// neighbours would have the same node. Never return member or claim identifiers.
+// Both IDs must refer to visible nodes in the map used to build V.
+function mergePreview(V, from, into){
+  if (!V || !V.byMember || from === into) return null;
+  const examples = new Map(), positions = new Map();
+  let common = null;
+  let lost = 0;
+  for (const visits of Object.values(V.byMember)){
+    let previous;
+    for (const v of visits){
+      if (v.node === from || v.node === into){
+        const ordinal = v.i + 1;
+        if (!examples.has(v.node)) examples.set(v.node, {original: v.node, projected: into, ordinal});
+        // Prefer the earliest shared position so visit number cannot give away the answer.
+        if (positions.has(ordinal) && positions.get(ordinal) !== v.node) common = Math.min(common ?? Infinity, ordinal);
+        positions.set(ordinal, v.node);
+        if (!v.cut && previous !== v.node && (previous === from || previous === into)) lost++;
+      }
+      previous = v.node;
+    }
+  }
+  if (common != null) examples.forEach(v => v.ordinal = common);
+  return {lost, pair: examples.size === 2 ? [examples.get(from), examples.get(into)] : []};
+}
 function merge(nodes, fromId, intoId){
   if (fromId === intoId) return nodes;
   const a = nodes.find(n => n.id === fromId), b = nodes.find(n => n.id === intoId); if (!a || !b) return nodes;
@@ -430,7 +455,7 @@ function recipeFromWords(text){
   if (mode === 'journeys') r.draw = Object.assign({mark: 'journey'}, r.draw);
   return r;
 }
-const FlowCore = {wordsFor, recipeFromWords, JOURNEY, journeySource, journeyItems, toRecipe, fromRecipe, RECIPE_NEEDS, HYBRID_NAME, hybridOK, hybrid, breakdown, stripOrder, RANK, membersAtStep, membersOnStep, PRESETS, preset, MODES, MODE_NAME, fields, mode, recipe, visits, graph, steps, membersAt, membersOn, whereAt, span, merge, split, moveValue, toCSV, valueOf, prettify, DAY, t};
+const FlowCore = {wordsFor, recipeFromWords, JOURNEY, journeySource, journeyItems, toRecipe, fromRecipe, RECIPE_NEEDS, HYBRID_NAME, hybridOK, hybrid, breakdown, stripOrder, RANK, membersAtStep, membersOnStep, PRESETS, preset, MODES, MODE_NAME, fields, mode, recipe, visits, graph, steps, membersAt, membersOn, whereAt, span, mergePreview, merge, split, moveValue, toCSV, valueOf, prettify, DAY, t};
 if (typeof module !== 'undefined' && module.exports) module.exports = FlowCore;
 root.FlowCore = FlowCore;
 })(typeof window !== 'undefined' ? window : globalThis);

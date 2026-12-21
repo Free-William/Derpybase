@@ -1849,3 +1849,20 @@ at,by,item,attr,value
 2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks,why,"Richest data-first rows and the only take run on a real GPU; synthesis adds the Codex guards (labels, contrast, one context, limits) and fixes colour drift"
 2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks,status,chosen
 2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks/gemini-rows,verdict,chosen
+2026-12-20T19:06:26Z,codex-beast,fork:b19-visit-pair,ask,Which visit detail distinguishes nodes after grouping?
+2026-12-20T19:06:26Z,codex-beast,fork:b19-visit-pair,where,B19
+2026-12-20T19:06:26Z,codex-beast,fork:b19-visit-pair,stakes,reversible
+2026-12-20T19:06:26Z,codex-beast,fork:b19-visit-pair,status,open
+2026-12-20T19:06:27Z,codex-beast,fork:b19-visit-pair/ordinal,label,Visit order
+2026-12-20T19:06:27Z,codex-beast,fork:b19-visit-pair/ordinal,depth,tried
+2026-12-20T19:06:27Z,codex-beast,fork:b19-visit-pair/ordinal,evidence,branch:fork/b19/ordinal
+2026-12-20T19:06:27Z,codex-beast,fork:b19-visit-pair/ordinal,result,"CUT-2025-H1 has multiple care settings at 5 of 6 visit positions, including four at position one."
+2026-12-20T19:06:27Z,codex-beast,fork:b19-visit-pair/ordinal,verdict,data
+2026-12-20T19:06:27Z,codex-beast,fork:b19-visit-pair/original,label,Original node before regrouping
+2026-12-20T19:06:27Z,codex-beast,fork:b19-visit-pair/original,depth,built
+2026-12-20T19:06:27Z,codex-beast,fork:b19-visit-pair/original,evidence,semantic-layer/ux/flow/test_pair.js
+2026-12-20T19:06:27Z,codex-beast,fork:b19-visit-pair/original,result,625 held-out sequences matched fresh grouping.
+2026-12-20T19:06:27Z,codex-beast,fork:b19-visit-pair,chose,original
+2026-12-20T19:06:27Z,codex-beast,fork:b19-visit-pair,why,Original node answers the setting question even for two first visits.
+2026-12-20T19:06:27Z,codex-beast,fork:b19-visit-pair,status,chosen
+2026-12-20T19:06:27Z,codex-beast,fork:b19-visit-pair/original,verdict,chosen

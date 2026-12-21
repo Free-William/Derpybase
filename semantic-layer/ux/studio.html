@@ -1574,6 +1574,10 @@ body.snap .skit .chip.skit-nofit .skit-lab::after{content:" 🔒";font-size:11px
 .fl-wrap.fl-isj[data-jsrc="triage"] .fl-rows{display:none}
 .fl-none{margin:0;padding:18px;border:1px dashed var(--line);border-radius:12px;background:#fff;color:var(--ink2);font-size:13px}
 @media (prefers-reduced-motion:reduce){.fl-journeys *{transition:none !important;animation:none !important}}
+.fl-pair{min-width:0;margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}
+.fl-pair label{display:block;margin-bottom:6px}
+.fl-pair select{max-width:100%;font:inherit}
+.fl-pair ul{padding-left:18px}
 /* SPDX-License-Identifier: Apache-2.0
    Layered flows (layers.js): one Sankey per year, the front one in full, the rest as cues. Uses Studio's --ink/--line
    variables when it is inside Studio and falls back to its own values elsewhere (the BI plugins, the clip page). */
@@ -12591,6 +12595,31 @@ function journeyItems(V, payerName){
 }
 
 // ------------------------------------------------------------------ node edits (each returns new rows; the old rows are kept by the caller for undo)
+// Project only the node column. A hidden visit breaks adjacency even when both
+// neighbours would have the same node. Never return member or claim identifiers.
+// Both IDs must refer to visible nodes in the map used to build V.
+function mergePreview(V, from, into){
+  if (!V || !V.byMember || from === into) return null;
+  const examples = new Map(), positions = new Map();
+  let common = null;
+  let lost = 0;
+  for (const visits of Object.values(V.byMember)){
+    let previous;
+    for (const v of visits){
+      if (v.node === from || v.node === into){
+        const ordinal = v.i + 1;
+        if (!examples.has(v.node)) examples.set(v.node, {original: v.node, projected: into, ordinal});
+        // Prefer the earliest shared position so visit number cannot give away the answer.
+        if (positions.has(ordinal) && positions.get(ordinal) !== v.node) common = Math.min(common ?? Infinity, ordinal);
+        positions.set(ordinal, v.node);
+        if (!v.cut && previous !== v.node && (previous === from || previous === into)) lost++;
+      }
+      previous = v.node;
+    }
+  }
+  if (common != null) examples.forEach(v => v.ordinal = common);
+  return {lost, pair: examples.size === 2 ? [examples.get(from), examples.get(into)] : []};
+}
 function merge(nodes, fromId, intoId){
   if (fromId === intoId) return nodes;
   const a = nodes.find(n => n.id === fromId), b = nodes.find(n => n.id === intoId); if (!a || !b) return nodes;
@@ -12738,7 +12767,7 @@ function recipeFromWords(text){
   if (mode === 'journeys') r.draw = Object.assign({mark: 'journey'}, r.draw);
   return r;
 }
-const FlowCore = {wordsFor, recipeFromWords, JOURNEY, journeySource, journeyItems, toRecipe, fromRecipe, RECIPE_NEEDS, HYBRID_NAME, hybridOK, hybrid, breakdown, stripOrder, RANK, membersAtStep, membersOnStep, PRESETS, preset, MODES, MODE_NAME, fields, mode, recipe, visits, graph, steps, membersAt, membersOn, whereAt, span, merge, split, moveValue, toCSV, valueOf, prettify, DAY, t};
+const FlowCore = {wordsFor, recipeFromWords, JOURNEY, journeySource, journeyItems, toRecipe, fromRecipe, RECIPE_NEEDS, HYBRID_NAME, hybridOK, hybrid, breakdown, stripOrder, RANK, membersAtStep, membersOnStep, PRESETS, preset, MODES, MODE_NAME, fields, mode, recipe, visits, graph, steps, membersAt, membersOn, whereAt, span, mergePreview, merge, split, moveValue, toCSV, valueOf, prettify, DAY, t};
 if (typeof module !== 'undefined' && module.exports) module.exports = FlowCore;
 root.FlowCore = FlowCore;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -13427,7 +13456,7 @@ function mount(){
   VIEW.host = host;
   host.innerHTML = `<div class="fl-wrap">
     <div class="fl-top"><div><h2>Flows <span class="fl-tag">from nodes</span></h2><p class="fl-lede">Where members go between care settings. <b>Add a field and the chart changes</b>: nodes are a map, links make a network, a weight turns links into Sankey bands, members make dots. Edit the nodes and every view follows.</p></div>
-      <div class="fl-acts"><button class="chipbtn" data-flpin title="Add this flow to the Dashboard, where it cross-filters the other tiles">📌 Pin to dashboard</button></div></div>
+      <div class="fl-acts"><button type="button" class="chipbtn" data-flpreview>Preview a merge ↓</button><button class="chipbtn" data-flpin title="Add this flow to the Dashboard, where it cross-filters the other tiles">📌 Pin to dashboard</button></div></div>
     <div class="fl-main"><div class="fl-side"><div class="fl-board"></div><aside class="fl-rows" aria-label="Node rows"></aside></div>
       <div class="fl-stagecol"><div class="fl-modes" role="group" aria-label="What the fields draw"></div><div class="fl-note" aria-live="polite"></div>
       <div class="fl-journeys" hidden></div><div class="fl-canvas"><svg class="fl-svg" role="img"></svg><div class="fl-time" hidden></div><div class="fl-legend"></div></div><div class="fl-strip" hidden></div>
@@ -13565,6 +13594,8 @@ function drawJourneys(animate){
     sig = ['triage', F.kpis, F.finale].join('|');
   }
   VIEW.ctx = ctx; VIEW.L = {nodes: [], links: []};
+  if (src === 'claims') rowsUI(ctx);
+  else host.querySelector('[data-flpreview]').hidden = true;
   host.querySelector('.fl-modes').innerHTML = modesHTML(ctx) + `<p class="fl-sent">${esc(SENT.journeys())}</p>`;
   VIEW.svg.setAttribute('class', 'fl-svg fl-journeys-off');
   const data = src === 'triage' ? journeyData() : null;
@@ -13675,20 +13706,115 @@ function timeSync(){
 function timeButton(){ const b = VIEW.host && VIEW.host.querySelector('.fl-play'); if (b){ b.textContent = FL.playing ? '❚❚' : '▶'; b.setAttribute('aria-label', FL.playing ? 'Pause' : 'Play'); } }
 
 // ------------------------------------------------------------------ node rows: the map is rows a person edits
+function pairLabel(nodes, n){
+  return esc(n.label) + (nodes.some(x => x !== n && x.label === n.label) ? ' (' + esc(n.values.join(', ')) + ')' : '');
+}
+function pairControls(nodes){
+  const visible = nodes.filter(n => !n.hidden);
+  if (visible.length < 2) return '';
+  const choices = selected => visible.map((n, i) =>
+    `<option value="${esc(n.id)}" ${i === selected ? 'selected' : ''}>${pairLabel(visible, n)}</option>`).join('');
+  return `<fieldset class="fl-pair"><legend>Preview a merge</legend>
+    <label>Move <select data-flfrom>${choices(0)}</select></label>
+    <label>Into <select data-flinto>${choices(1)}</select></label>
+    <button type="button" class="chipbtn" data-flpair>Show me a pair</button>
+    <div role="status"></div>
+    <div data-fldecision hidden>
+      <button type="button" class="chipbtn" data-flkeep>Keep separate</button>
+      <button type="button" class="chipbtn" data-flmerge>Merge nodes</button>
+    </div></fieldset>`;
+}
+// A selection made here highlights this flow but filters the linked charts.
+// Count the shared filter before each chart applies its own slicers.
+function linkedMembers(focus){
+  if (!focus) return new Set(factRows('claim_event').filter(r => r.status !== 'void' && r.member_key).map(r => r.member_key));
+  const keys = new Set();
+  for (const value of focus.values || [focus.value])
+    atomSet({attr: focus.attr, value}).forEach(k => keys.add(k));
+  return keys;
+}
+// Evaluate the same slicers, picks and movers rule as a real edit, without
+// drawing or touching history. Restore the original references even on error.
+function mergeImpact(ctx, from, into){
+  const focus = state.dashFocus, attr = ctx.attr, nodes = FL.nodes[attr];
+  const before = Object.keys(ctx.V.byMember);
+  if (!ctx.movers && !focus?.attr?.startsWith('care_')) return '';
+  const linked = focus?.src === 'flows' && focus.attr?.startsWith('care_') ? linkedMembers(focus) : null;
+  try {
+    FL.nodes[attr] = C.merge(nodes, from, into);
+    if (focus?.attr?.startsWith('care_')) pruneFocus();
+    const after = compute(FL.board, 'flows', {movers: ctx.movers}).V;
+    const removed = before.filter(k => !after.byMember[k]).length;
+    const count = Object.keys(after.byMember).length;
+    const parts = [];
+    if (focus && !state.dashFocus) parts.push('Merging clears the flow filter.');
+    else if (focus?.attr?.startsWith('care_') && (removed || count !== before.length || focus.values?.length !== state.dashFocus.values?.length))
+      parts.push('The flow filter or its results change.');
+    if (ctx.movers && removed) parts.push('Only members who moved stays on.');
+    if (linked){
+      const next = linkedMembers(state.dashFocus);
+      const left = [...linked].filter(k => !next.has(k)).length;
+      if (left || linked.size !== next.size || !state.dashFocus)
+        parts.push(`Linked chart filter before slicers: ${linked.size} → ${next.size} members (${left} leave, ${next.size - linked.size + left} join).`);
+    }
+    if ((!linked && parts.length) || removed || count !== before.length)
+      parts.push(`Visible members: ${before.length} → ${count} (${removed} leave, ${count - before.length + removed} join). After merging: ${plural(after.nMoves, 'move')}.`);
+    return parts.length ? '<p><strong>' + parts.join(' ') + '</strong></p>' : '';
+  } finally { FL.nodes[attr] = nodes; state.dashFocus = focus; }
+}
+function previewPair(box, ctx){
+  const from = box.querySelector('[data-flfrom]').value, into = box.querySelector('[data-flinto]').value;
+  const result = C.mergePreview(ctx.V, from, into), out = box.querySelector('[role=status]');
+  box.querySelector('[data-fldecision]').hidden = !result?.pair.length;
+  if (!result){ out.textContent = 'Choose two different nodes.'; return; }
+  const visible = ctx.nodes.filter(n => !n.hidden);
+  const name = id => pairLabel(visible, nodeRow(ctx.attr, id));
+  const rows = result.pair.map((v, i) =>
+    `<li>${i ? 'B' : 'A'} · Visit #${v.ordinal} at ${name(v.original)} → ${name(into)} + ${name(from)}</li>`).join('');
+  out.innerHTML = rows ? `<p>Was the visit at ${name(from)}? A says yes, B says no. The merged node alone cannot tell. Visit numbers are per member. A and B may be different people.</p>
+    <ul>${rows}</ul><p>Keep the original node to answer for each visit. In this selection the merge removes ${plural(result.lost, 'move')}.</p>
+    ${mergeImpact(ctx, from, into)}`
+    : 'No pair in this selection. Both nodes need a visible visit.';
+}
 function rowsUI(ctx){
   const el = VIEW.host.querySelector('.fl-rows'), attr = ctx.attr, G = ctx.G;
+  const prior = el.dataset.attr === attr ? [...el.querySelectorAll('.fl-pair select')].map(x => x.value) : [];
+  el.dataset.attr = attr;
   el.innerHTML = `<h4>Node rows <span class="small">${esc(ATTR_NAME[attr])}, from ${esc(attr === 'bill_kind' ? 'Bill kind' : 'Specialty')}</span></h4>
     <p class="small fl-how">Drag a node to move it (left to right is the Sankey’s column order). Drop one node on another to merge them. Rename a node here; move a source value with its chip.</p>
+    ${pairControls(ctx.nodes)}
     <ol class="fl-rowlist">${ctx.nodes.map(n => { const g = G.nodes[n.id];
       return `<li data-row="${esc(n.id)}" class="${n.hidden ? 'hid' : ''}"><span class="sw" style="background:${n.color}"></span><input class="fl-name" value="${esc(n.label)}" aria-label="Name of node ${esc(n.label)}"><label class="fl-show" title="Show or hide this node"><input type="checkbox" ${n.hidden ? '' : 'checked'} data-flhide="${esc(n.id)}"> show</label>
         <div class="fl-vals">${n.values.map(v => `<button type="button" class="fl-val" data-flval="${esc(v)}" title="Move ${esc(v)} to another node">${esc(v)} ▾</button>`).join('')}${n.values.length > 1 ? `<button type="button" class="fl-split" data-flsplit="${esc(n.id)}">Split</button>` : ''}</div>
         <div class="small fl-cnt">${n.hidden ? 'hidden: its claims are left out' : g ? `${plural(g.members, 'member')} · ${plural(g.visits, 'visit')} · ${fmt('paid', g.paid)}` : 'no visits'}</div></li>`; }).join('')}</ol>
     <div class="fl-rowacts"><button type="button" class="chipbtn" data-flundo ${FL.hist.length ? '' : 'disabled'}>Undo node edit</button><button type="button" class="chipbtn" data-flreset>Reset nodes</button><button type="button" class="chipbtn" data-flcsv>⇩ Node rows (CSV)</button></div>
     <div class="fl-menu" hidden></div>`;
+  const selects = [...el.querySelectorAll('.fl-pair select')];
+  VIEW.host.querySelector('[data-flpreview]').hidden = !selects.length;
+  if (selects.length && prior.length && prior.every(id => ctx.nodes.some(n => n.id === id && !n.hidden)))
+    selects.forEach((x, i) => x.value = prior[i]);
 }
-function editNodes(attr, next, msg){ FL.hist.push({attr, nodes: JSON.parse(JSON.stringify(FL.nodes[attr]))}); if (FL.hist.length > 50) FL.hist.shift(); setNodes(attr, next, msg); }
-function setNodes(attr, next, msg){ FL.nodes[attr] = next; if (state.dashFocus && /^(care_)/.test(state.dashFocus.attr)) pruneFocus(); draw(true); if (msg) say(msg); }
-FL.undoNodes = () => { const h = FL.hist.pop(); if (h) setNodes(h.attr, h.nodes, 'Node edit undone.'); return !!h; };
+function editNodes(attr, next, msg){
+  const h = {attr, nodes: JSON.parse(JSON.stringify(FL.nodes[attr])), focus: state.dashFocus?.attr?.startsWith('care_') ? state.dashFocus : null};
+  FL.hist.push(h);
+  if (FL.hist.length > 50) FL.hist.shift();
+  setNodes(attr, next, msg);
+  if (h.focus) h.after = JSON.stringify(state.dashFocus);
+}
+function setNodes(attr, next, msg, restore = false){
+  FL.nodes[attr] = next;
+  if (!restore && state.dashFocus?.attr?.startsWith('care_')) pruneFocus();
+  draw(true);
+  if (msg) say(msg);
+}
+FL.undoNodes = () => {
+  const h = FL.hist.pop();
+  if (!h) return false;
+  const restore = h.focus && JSON.stringify(state.dashFocus) === h.after;
+  if (restore) state.dashFocus = h.focus;
+  setNodes(h.attr, h.nodes, 'Node edit undone.', restore);
+  return true;
+};
 function pruneFocus(){ const F = state.dashFocus, ok = (F.values || [F.value]).filter(v => { const P = parsePick(v); return nodeRow(P.attr, P.a) && (!P.b || nodeRow(P.attr, P.b)); }); state.dashFocus = ok.length ? (F.kind === 'members' ? memberFocus(F.attr, ok, F.src) : Object.assign({}, F, {value: ok[0], values: ok})) : null; }
 
 // ------------------------------------------------------------------ the note above the canvas: cross-filter and slicers, said the same way the dashboard says them
@@ -13824,7 +13950,29 @@ function wire(host){
     if (e.target.closest('[data-flgo]')){ const id = VIEW.pinned; VIEW.pinned = null; switchTab('dash'); const i = state.dash.findIndex(t => t.id === id), el = document.querySelector(`#tiles .tile[data-ti="${i}"]`); if (el){ el.scrollIntoView({block: 'center', behavior: reduced() ? 'auto' : 'smooth'}); el.classList.add('fl-flash'); setTimeout(() => el.classList.remove('fl-flash'), 1600); } return; }
     if (e.target.closest('.fl-play')){ const sp = VIEW.sp; if (!FL.playing && sp && FL.T >= sp.t1) FL.T = sp.t0; FL.playing = !FL.playing; timeButton(); kick(); return; }
     const attr = VIEW.ctx.attr;
-    if (e.target.closest('[data-flundo]')){ FL.undoNodes(); return; }
+    if (e.target.closest('[data-flpreview]')){ host.querySelector('[data-flfrom]').focus(); return; }
+    const box = e.target.closest('.fl-pair');
+    if (box){
+      if (e.target.closest('[data-flpair]')) previewPair(box, VIEW.ctx);
+      if (e.target.closest('[data-flkeep]')){
+        box.querySelector('[data-fldecision]').hidden = true;
+        box.querySelector('[role=status]').textContent = 'Original nodes kept.';
+        box.querySelector('[data-flpair]').focus();
+      }
+      if (e.target.closest('[data-flmerge]')){
+        const from = box.querySelector('[data-flfrom]').value, into = box.querySelector('[data-flinto]').value;
+        editNodes(attr, C.merge(FL.nodes[attr], from, into), 'Nodes merged. Undo node edit restores both.');
+        host.querySelector('[data-flundo]').focus();
+      }
+      return;
+    }
+    if (e.target.closest('[data-flundo]')){
+      const legend = e.target.closest('.fl-legend');
+      FL.undoNodes();
+      if (legend) host.querySelector('.fl-legend [data-flundo], .fl-legend [data-flmovers][aria-pressed="true"]')?.focus({preventScroll: true});
+      else (host.querySelector('[data-flpair]') || host.querySelector('[data-flreset]')).focus();
+      return;
+    }
     if (e.target.closest('[data-flreset]')){ editNodes(attr, C.preset(attr), 'Nodes reset to the starting set.'); return; }
     if (e.target.closest('[data-flcsv]')){ download(`flow-nodes-${attr}.csv`, C.toCSV(FL.nodes[attr], attr), 'text/csv'); return; }
     const sp = e.target.closest('[data-flsplit]'); if (sp){ const n = nodeRow(attr, sp.dataset.flsplit); editNodes(attr, C.split(FL.nodes[attr], sp.dataset.flsplit, attr), `Split ${n.label} into ${n.values.length} nodes.`); return; }
@@ -13838,13 +13986,25 @@ function wire(host){
   });
   host.addEventListener('change', e => {
     const attr = VIEW.ctx.attr;
+    if (e.target.matches('[data-flfrom],[data-flinto]')){
+      const box = e.target.closest('.fl-pair');
+      box.querySelector('[role=status]').textContent = '';
+      box.querySelector('[data-fldecision]').hidden = true;
+    }
     if (e.target.matches('.fl-name')){ const id = e.target.closest('li').dataset.row, v = e.target.value.trim() || nodeRow(attr, id).label; editNodes(attr, FL.nodes[attr].map(n => n.id === id ? Object.assign({}, n, {label: v}) : n), `Renamed to ${v}.`); }
     if (e.target.matches('[data-flhide]')){ const id = e.target.dataset.flhide; editNodes(attr, FL.nodes[attr].map(n => n.id === id ? Object.assign({}, n, {hidden: !e.target.checked}) : n), `${nodeRow(attr, id).label} ${e.target.checked ? 'shown' : 'hidden; its claims are left out'}.`); }
     if (e.target.matches('.fl-speed')) FL.speed = +e.target.value;
   });
   host.addEventListener('input', e => { if (e.target.matches('.fl-scrub')){ FL.T = VIEW.sp.t0 + (+e.target.value) * C.DAY; FL.playing = false; timeButton(); timeSync(); kick(); } });
-  host.addEventListener('keydown', e => { if (e.key === 'Escape'){ const m = host.querySelector('.fl-menu'); if (m && !m.hidden){ m.hidden = true; return; } if (FL.clear()) e.stopPropagation(); } });
-  document.addEventListener('keydown', e => { if (e.key !== 'Escape' || state.tab !== 'flows' || host.contains(e.target)) return; if (document.querySelector('.snappop')) return; FL.clear(); });
+  function cancelDecision(e){
+    const keep = host.querySelector('[data-fldecision]:not([hidden]) [data-flkeep]');
+    if (!keep) return false;
+    e.stopPropagation(); keep.click(); return true;
+  }
+  host.addEventListener('keydown', e => { if (e.key === 'Escape'){
+    if (cancelDecision(e)) return;
+    const m = host.querySelector('.fl-menu'); if (m && !m.hidden){ m.hidden = true; return; } if (FL.clear()) e.stopPropagation(); } });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape' || state.tab !== 'flows' || host.contains(e.target)) return; if (document.querySelector('.snappop') || cancelDecision(e)) return; FL.clear(); });
   window.addEventListener('resize', () => { if (state.tab === 'flows') { clearTimeout(VIEW.rt); VIEW.rt = setTimeout(() => draw(false), 120); } });
 }
 

@@ -33,7 +33,7 @@ These are DERPYBase's working habits. Use them from your next reply on; they nee
 **After each step, before the next** (in your own notes):
 - Check the step before the next: re-read the requirements it touched and the ones already done, try their examples (run them if you can), and fix what fails.
 - With many requirements, a short context or a small model, take them one at a time: add one, re-check all done so far, then the next.
-- Where nothing can be run to check a step, let two or three agents (or orders) do it blind, look only where they differ, and let the majority settle it.
+- Where nothing can be run to check a step, let two or three agents (or orders) do it blind, look where they differ and let the majority settle it, and spot-check a few where they all agree (blind tries can share a miss).
 - A checker that sees only one requirement, or picks between two readings at a check, reports its doubt; it never fixes on its own. A wording that reads two ways is named, not silently chosen.
 
 **Before you call it done** (in your own notes; only the result and anything skipped, changed or held go in your reply):

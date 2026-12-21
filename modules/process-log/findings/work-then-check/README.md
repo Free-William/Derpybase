@@ -47,6 +47,23 @@ What it says, with n of one or two per variant on one model, so read it as direc
 5. **A tree at the check picks readings.** E's branches settled an ambiguous wording the other way from everyone
    else. At a check, a wording that reads two ways gets named, not silently chosen.
 
+## Round 2: Codex and Gemini (2026-12-21, PRs 753 and 757, Codex DERPY c42125a4)
+
+Every run scored 12/12 on task 4's hidden tests and 8/8 on task 3, except one H merge that dropped a helper (1/8,
+8/8 once restored). On 9,000 random inputs for task 4, variants A, B, C and H scored:
+
+| Family | A | B | C | H |
+|---|---|---|---|---|
+| Codex on BEAST | 8741 | 8960 | 8960 | 8972 |
+| Codex on DERPY | 8972 | 8956 | 8709 | 8709 |
+| Gemini | 8883 | 8883 | 8864 | 8883 |
+
+Most misses trace to one R11 wording (does a dot before an abbreviation count as a word boundary), so the families
+split on the spec more than on the variant. Two lessons joined the step rows. First, Codex on DERPY found 28 misses
+that all four of its variants shared, so a vote can't catch them: spot-check some unanimous answers too (G22).
+Second, Codex on BEAST says to check the merge itself when parts are built apart (H). No small-model run (G) yet,
+because the box containers don't see a GPU.
+
 ## Next: challenge round for the whole team
 
 Codex, Gemini and small local models run the same tasks with the prompts in `variants.csv` (G and H are not run yet),

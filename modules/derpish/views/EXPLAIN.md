@@ -363,7 +363,9 @@ It takes *pair* and gives *answer*.
 4. *second day* is *second text* read as a day written *date form* [here: iso].
 5. *days between* is every day from *first day* to *second day*, both of them counted.
 6. *how many days* is how many there are in *days between*.
-7. *answer* is whether *days allowed* [here: 31] is at least *how many days*.
+7. *in time* is whether *days allowed* [here: 31] is at least *how many days*.
+8. *backwards* is whether *second day* is before *first day*.
+9. *answer* is *in time*, but held with the note "second day before first day" when *backwards*.
 
 **Set higher up:**
 

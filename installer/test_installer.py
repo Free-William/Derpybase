@@ -352,6 +352,42 @@ class Link(unittest.TestCase):
         self.assertEqual(list((work / "link-outbox").glob("*.json")), [])
         self.assertEqual([m[2] for m in self.c.inbox(a)], ["antigravity on derpy: hello", "antigravity on derpy: second"])
 
+    def test_two_flushes_at_once_send_each_file_once(self):
+        from unittest import mock
+        a = self.join("a", "derpy")
+        a["mirror_enabled"] = False
+        work = self.d / "wa"
+        with mock.patch.object(self.c.sb().FolderBus, "write", side_effect=PermissionError("sandbox")):
+            self.c.say(a, self.d / "a", "only once", sender="claude", work=work)
+        box = work / "link-outbox"
+        real_send, inner = self.c._send, []
+
+        def send_while_another_flush_runs(*args, **kw):
+            if not inner:                         # the scheduled check starts while derpy say is mid-send
+                inner.append(self.c.flush(a, self.d / "a", work))
+            return real_send(*args, **kw)
+
+        with mock.patch.object(self.c, "_send", side_effect=send_while_another_flush_runs):
+            outer = self.c.flush(a, self.d / "a", work)
+        self.assertEqual(len(outer), 1)
+        self.assertEqual(inner, [{}])             # the second flush skipped the claimed file, no crash
+        self.assertEqual(list(box.iterdir()), [])
+        self.assertEqual([m[2] for m in self.c.inbox(a)], ["claude on derpy: only once"])
+
+    def test_a_dead_flush_claim_is_handed_back(self):
+        a = self.join("a", "derpy")
+        work = self.d / "wa"
+        box = work / "link-outbox"
+        box.mkdir(parents=True)
+        claim = box / "0001.json.99999.sending"
+        claim.write_text(json.dumps({"sender": "codex", "text": "left behind"}), "utf-8")
+        os.utime(claim, (time.time() - 3600, time.time() - 3600))
+        fresh = box / "0002.json.99998.sending"
+        fresh.write_text(json.dumps({"sender": "codex", "text": "still sending"}), "utf-8")
+        self.c.flush(a, self.d / "a", work)
+        self.assertEqual(sorted(p.name for p in box.iterdir()), ["0002.json.99998.sending"])
+        self.assertEqual([m[2] for m in self.c.inbox(a)], ["codex on derpy: left behind"])
+
     def test_agents_wake_on_news_not_on_history_or_their_own_words(self):
         a = self.join("a", "beast")
         a["wake_apps"] = ["codex", "claude"]
@@ -968,6 +1004,32 @@ class Link(unittest.TestCase):
             plan = self.c.wake_plan(a, self.d / "a", now=later, rows=rows)
         self.assertEqual([(r["app"], [m[2] for m in new]) for r, _exe, new in plan],
                          [("codex", ["cloud on beast: codex, please check the file"])])   # nothing was lost
+
+    def test_a_hung_run_is_ended_after_its_limit_so_the_agent_wakes_again(self):
+        # 12-18: one antigravity run never ended, and "still running" silenced it for a day until a person
+        # was asked to restart DERPY. A run past max_run_minutes is ended, logged, and the news is woken fresh.
+        from unittest import mock
+        a = self.join("a", "beast")
+        a["wake_apps"] = ["codex"]
+        rows = [{"app": "codex", "find": sys.executable, "args": "-c|pass|{prompt}", "max_wakes_per_hour": "4",
+                 "max_run_minutes": "30"}]
+        start = time.time()
+        (self.d / "a" / "agent-wake.json").write_text(json.dumps(
+            {"codex": {"seen": [], "woke": [], "pid": 424242, "open": True, "started": start}}), "utf-8")
+        work = self.d / "wh"
+        work.mkdir()
+        self.c.say(a, self.d / "a", "codex, please check the file", sender="cloud", work=work)
+        with mock.patch.object(self.c, "_alive", return_value=True), \
+                mock.patch.object(self.c, "_end_tree") as end:
+            self.assertEqual(self.c.wake_plan(a, self.d / "a", now=start + 20 * 60, rows=rows), [])   # busy
+            end.assert_not_called()
+            plan = self.c.wake_plan(a, self.d / "a", now=start + 31 * 60, rows=rows)                  # hung
+            end.assert_called_once_with(424242)
+        self.assertEqual([r["app"] for r, _exe, _new in plan], ["codex"])
+        with open(self.d / "a" / "wake-log.csv", newline="", encoding="utf-8") as fh:
+            skips = [r["reason"] for r in csv.DictReader(fh) if r["event"] == "skip"]
+        self.assertEqual(skips, ["ended a run past 30 min (hung)"])
+        self.assertTrue(all(r.get("max_run_minutes") for r in self.c.runners()))   # every real runner has a limit
 
     def _idle_setup(self, tier=None):
         a = self.join("a", "beast")

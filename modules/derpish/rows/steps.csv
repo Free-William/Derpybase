@@ -202,7 +202,9 @@ within days,calendar,3,first day,read date,first text|@date form
 within days,calendar,4,second day,read date,second text|@date form
 within days,calendar,5,days between,days from,first day|second day
 within days,calendar,6,how many days,count,days between
-within days,calendar,7,answer,at least,@days allowed|how many days
+within days,calendar,7,in time,at least,@days allowed|how many days
+within days,calendar,8,backwards,is before,second day|first day
+within days,calendar,9,answer,held when,"backwards|in time|""second day before first day"""
 member months,healthcare,1,answer,months covered,rows
 stay money by month,healthcare,1,answer,amount by month by its days,line
 stay money to first month,healthcare,1,answer,amount all in its first month,line

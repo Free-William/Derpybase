@@ -1,0 +1,109 @@
+segment,kind,key,key2,coefficient,label
+aged,demo,Female,0-34,0,Female 0-34
+aged,demo,Female,35-44,0,Female 35-44
+aged,demo,Female,45-54,0,Female 45-54
+aged,demo,Female,55-59,0,Female 55-59
+aged,demo,Female,60-64,0,Female 60-64
+aged,demo,Female,65-69,0.33,Female 65-69
+aged,demo,Female,70-74,0.395,Female 70-74
+aged,demo,Female,75-79,0.465,Female 75-79
+aged,demo,Female,80-84,0.524,Female 80-84
+aged,demo,Female,85-89,0.624,Female 85-89
+aged,demo,Female,90-94,0.737,Female 90-94
+aged,demo,Female,>=95,0.742,Female >=95
+aged,demo,Male,0-34,0,Male 0-34
+aged,demo,Male,35-44,0,Male 35-44
+aged,demo,Male,45-54,0,Male 45-54
+aged,demo,Male,55-59,0,Male 55-59
+aged,demo,Male,60-64,0,Male 60-64
+aged,demo,Male,65-69,0.332,Male 65-69
+aged,demo,Male,70-74,0.396,Male 70-74
+aged,demo,Male,75-79,0.502,Male 75-79
+aged,demo,Male,80-84,0.571,Male 80-84
+aged,demo,Male,85-89,0.664,Male 85-89
+aged,demo,Male,90-94,0.8,Male 90-94
+aged,demo,Male,>=95,0.896,Male >=95
+aged,disease,1,,0.301,HIV/AIDS
+aged,disease,2,,0.5,"Septicemia, Sepsis, Systemic Inflammatory Response Syndrome/Shock"
+aged,disease,20,,1.136,Lung and Other Severe Cancers
+aged,disease,22,,0.363,"Bladder, Colorectal, and Other Cancers"
+aged,disease,23,,0.186,"Prostate, Breast, and Other Cancers and Tumors"
+aged,disease,38,,0.166,"Diabetes with Glycemic, Unspecified, or No Complications"
+aged,disease,127,,0.341,"Dementia, Mild or Unspecified"
+aged,disease,137,,0.424,"Drug Use Disorder, Moderate/Severe, or Drug Use with Non-Psychotic Complications"
+aged,disease,151,,0.511,Schizophrenia
+aged,disease,155,,0.299,"Major Depression, Moderate or Severe, without Psychosis"
+aged,disease,226,,0.36,"Heart Failure, Except End-Stage and Acute"
+aged,disease,228,,0.252,Acute Myocardial Infarction
+aged,disease,238,,0.299,Specified Heart Arrhythmias
+aged,disease,249,,0.239,Ischemic or Unspecified Stroke
+aged,disease,280,,0.319,"Chronic Obstructive Pulmonary Disease, Interstitial Lung Disorders, and Other Chronic Lung Disorders"
+aged,disease,326,,0.815,"Chronic Kidney Disease, Stage 5"
+aged,disease,329,,0.127,"Chronic Kidney Disease, Moderate (Stage 3, Except 3B)"
+aged,disease,402,,0.467,Hip Fracture/Dislocation
+aged,inter,38,226,0.112,DIABETES_HF: Diabetes (HCCs 35-38) & Heart Failure (HCCs 221-226)
+aged,inter,226,280,0.078,HF_CHR_LUNG: Heart Failure (HCCs 221-226) & Chronic Lung Disorder (HCCs 276-280)
+aged,inter,226,326,0.176,HF_KIDNEY: Heart Failure (HCCs 221-226) & Kidney (HCCs 326-329)
+aged,inter,226,329,0.176,HF_KIDNEY: Heart Failure (HCCs 221-226) & Kidney (HCCs 326-329)
+aged,inter,226,238,0.077,HF_HCC238: Heart Failure (HCCs 221-226) & Specified Heart Arrhythmias (HCC 238)
+aged,count,5,,0.05,5 payment HCCs
+aged,count,6,,0.102,6 payment HCCs
+aged,count,7,,0.188,7 payment HCCs
+aged,count,8,,0.316,8 payment HCCs
+aged,count,9,,0.444,9 payment HCCs
+aged,count,>=10,,0.728,10 or more payment HCCs
+disabled,demo,Female,0-34,0.238,Female 0-34
+disabled,demo,Female,35-44,0.288,Female 35-44
+disabled,demo,Female,45-54,0.34,Female 45-54
+disabled,demo,Female,55-59,0.385,Female 55-59
+disabled,demo,Female,60-64,0.436,Female 60-64
+disabled,demo,Female,65-69,0,Female 65-69
+disabled,demo,Female,70-74,0,Female 70-74
+disabled,demo,Female,75-79,0,Female 75-79
+disabled,demo,Female,80-84,0,Female 80-84
+disabled,demo,Female,85-89,0,Female 85-89
+disabled,demo,Female,90-94,0,Female 90-94
+disabled,demo,Female,>=95,0,Female >=95
+disabled,demo,Male,0-34,0.106,Male 0-34
+disabled,demo,Male,35-44,0.154,Male 35-44
+disabled,demo,Male,45-54,0.215,Male 45-54
+disabled,demo,Male,55-59,0.283,Male 55-59
+disabled,demo,Male,60-64,0.345,Male 60-64
+disabled,demo,Male,65-69,0,Male 65-69
+disabled,demo,Male,70-74,0,Male 70-74
+disabled,demo,Male,75-79,0,Male 75-79
+disabled,demo,Male,80-84,0,Male 80-84
+disabled,demo,Male,85-89,0,Male 85-89
+disabled,demo,Male,90-94,0,Male 90-94
+disabled,demo,Male,>=95,0,Male >=95
+disabled,disease,1,,0.213,HIV/AIDS
+disabled,disease,2,,0.598,"Septicemia, Sepsis, Systemic Inflammatory Response Syndrome/Shock"
+disabled,disease,20,,0.978,Lung and Other Severe Cancers
+disabled,disease,22,,0.366,"Bladder, Colorectal, and Other Cancers"
+disabled,disease,23,,0.233,"Prostate, Breast, and Other Cancers and Tumors"
+disabled,disease,38,,0.191,"Diabetes with Glycemic, Unspecified, or No Complications"
+disabled,disease,127,,0.296,"Dementia, Mild or Unspecified"
+disabled,disease,137,,0.365,"Drug Use Disorder, Moderate/Severe, or Drug Use with Non-Psychotic Complications"
+disabled,disease,151,,0.38,Schizophrenia
+disabled,disease,155,,0.166,"Major Depression, Moderate or Severe, without Psychosis"
+disabled,disease,226,,0.442,"Heart Failure, Except End-Stage and Acute"
+disabled,disease,228,,0.254,Acute Myocardial Infarction
+disabled,disease,238,,0.296,Specified Heart Arrhythmias
+disabled,disease,249,,0.18,Ischemic or Unspecified Stroke
+disabled,disease,280,,0.209,"Chronic Obstructive Pulmonary Disease, Interstitial Lung Disorders, and Other Chronic Lung Disorders"
+disabled,disease,326,,0.927,"Chronic Kidney Disease, Stage 5"
+disabled,disease,329,,0.179,"Chronic Kidney Disease, Moderate (Stage 3, Except 3B)"
+disabled,disease,402,,0.561,Hip Fracture/Dislocation
+disabled,inter,38,226,0.023,DIABETES_HF: Diabetes (HCCs 35-38) & Heart Failure (HCCs 221-226)
+disabled,inter,226,280,0.062,HF_CHR_LUNG: Heart Failure (HCCs 221-226) & Chronic Lung Disorder (HCCs 276-280)
+disabled,inter,226,326,0.314,HF_KIDNEY: Heart Failure (HCCs 221-226) & Kidney (HCCs 326-329)
+disabled,inter,226,329,0.314,HF_KIDNEY: Heart Failure (HCCs 221-226) & Kidney (HCCs 326-329)
+disabled,inter,226,238,0.257,HF_HCC238: Heart Failure (HCCs 221-226) & Specified Heart Arrhythmias (HCC 238)
+disabled,inter,137,151,0.087,gSubUseDisorder_gPsych: Substance Use Disorder (HCCs 135-139) & Psychiatric (HCCs 151-155)
+disabled,inter,137,155,0.087,gSubUseDisorder_gPsych: Substance Use Disorder (HCCs 135-139) & Psychiatric (HCCs 151-155)
+disabled,count,5,,0.088,5 payment HCCs
+disabled,count,6,,0.223,6 payment HCCs
+disabled,count,7,,0.38,7 payment HCCs
+disabled,count,8,,0.44,8 payment HCCs
+disabled,count,9,,0.75,9 payment HCCs
+disabled,count,>=10,,1.431,10 or more payment HCCs

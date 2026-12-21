@@ -31,6 +31,8 @@ jobs:
           node --version
       - name: Metal checks
         run: python modules/derpish/findings/metal/test_metal.py
+      - name: Keep and count replay the rows the lanes could not decide (C, Rust, DuckDB)
+        run: python modules/derpish/findings/metal/test_keep_count.py
       - name: Derpish Kernel fork (gate as rows vs the reference kernel)
         run: python modules/derpish/findings/kernel/test_dkernel.py 150
 

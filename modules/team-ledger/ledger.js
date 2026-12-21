@@ -157,6 +157,11 @@
   // A zoomable icicle: the focus spans the full width, each band down is one level of parts, widths = the chosen size.
   function icicle() {
     var host = document.getElementById('icicle');
+    if (!host) {  // a page that predates the tree (a HUD look's own page) gets the strip just above the legend
+      var lg = document.getElementById('legend') || document.getElementById('grid');
+      host = el('div', {id: 'icicle', 'class': 'icicle'});
+      lg.parentNode.insertBefore(host, lg);
+    }
     host.textContent = '';
     var T = tree(), focus = T.byId[state.focus] || T.top;
     var crumbs = el('nav', {'class': 'crumbs', 'aria-label': 'Where you are in the tree of work'});

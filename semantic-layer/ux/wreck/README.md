@@ -39,7 +39,7 @@ primary diagnosis. "Who uses what" lists each tab's objects and cache.
 
 **Map + journeys.** Left: the patient's card above a network of the conditions that patients with the chosen primary
 diagnosis also carry (size = share, ring = *don't know* and *held* share, arrows = which condition came next), laid
-out by a force simulation in C. Right: up to 40,000 patients as dots on the care map (Community, Ways in, ER, Hospital,
+out by a force simulation in C. Right: up to two million patients as dots on the care map (Community, Ways in, ER, Hospital,
 Lower care), drawn by the engine straight into RGBA memory the page hands to `putImageData` with no copy. It moves like
 Patient Flows ([../journeys/dotflow.js](../journeys/dotflow.js)): every patient keeps a seat in its place, each place is a
 bubble that grows and shrinks with its crowd, a move flies along a curve (over the top going right, underneath coming
@@ -47,6 +47,18 @@ back), holes close one at a time, and desire lines thicken with every trip so fa
 ([rows/clock.csv](rows/clock.csv)): **calendar** (the default; all ten years, every patient on the same day, so winters
 show) and **each patient's own** (a month before its first claim to three years after, log-stretched so the first days
 get room).
+
+**Dots on the graphics card.** The engine keeps one 24-byte record per dot (where its last move started, when, its seat
+and place, its colour) and only looks at a dot again on its next event day (a claim, the end of a stay, death, leaving
+the plan). Every frame the whole array goes to WebGL2 as is, and a vertex shader works out each dot's position: the
+spiral seat in its bubble, or partway along its curved flight. `dotpos()` in engine.c, `dotPos()` in wb.js and the
+shader are the same maths; the engine test checks the C against the JavaScript and the page test checks that every
+sampled dot is inked where the engine says. Dots are small lit spheres with a halo that thins as the crowd grows;
+dots in flight swell, glow and leave a short comet tail (none with reduced motion). Draw on → engine (CPU) keeps the
+old path, also the fallback without WebGL2. Who → everyone shows the whole selection, not just one diagnosis; the Dots
+menu ([rows/clock.csv](rows/clock.csv) `dot_choices`) goes to two million. Engine work per frame (node, 4-core
+container, calendar clock at 1x): 0.4 ms for 90,000 dots, 5.6 ms for 900,000, 15 ms for 1.8 million; the engine
+drawing 90,000 dots itself took 22 ms. The graphics card's share is not timed here (no real GPU in the container).
 
 **The full patient dashboard.** Click a dot (or focus it and press the arrows): the patient's card goes above the map
 with a portrait, the attributed doctor, conditions, the latest risk score and a timeline of every line. **Full patient
@@ -152,8 +164,8 @@ Not measured yet: a real GPU for canvas draw, BEAST, phones.
 
 ```
 python build.py                 # ops_gen.h from lowering.csv, engine.c -> out/engine.wasm, out/wreck.html
-node test_engine.js 60000       # engine vs plain-JS references: planes, gate, 40 random filters, map, brush, links, busters, providers, attribution, sheet stats, HCC risk scores, twins, journey seats and trips on both clocks (46 checks)
-node test_page.js               # the page in Chromium: layer, three tabs, cache hit, four-way filter, full patient dashboard in both looks, risk score and ICD-10 codes, calendar clock, reduced motion (44 checks)
+node test_engine.js 60000       # engine vs plain-JS references: planes, gate, 40 random filters, map, brush, links, busters, providers, attribution, sheet stats, HCC risk scores, twins, journey seats and trips on both clocks, event-only frames, dot positions = shader maths (49 checks)
+node test_page.js               # the page in Chromium: layer, three tabs, cache hit, four-way filter, full patient dashboard in both looks, risk score and ICD-10 codes, calendar clock, dots on the graphics card where the engine puts them, CPU path, everyone at a million dots, reduced motion (48 checks)
 python hcc_rows.py               # re-fetch the CMS-HCC tables (sha-checked) and rewrite rows/hcc_*.csv
 node bench_page.js s400k s1m --out runs/chrome-sheet.json   # browser timings
 ```

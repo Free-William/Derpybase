@@ -11,10 +11,13 @@
 // Postbox key: set POSTBOX_KEY below to a long random string before uploading. The postbox then answers only
 // under https://HOST/relay.php/<key>/..., so it serves the phones you pair (the key rides in the pairing QR as
 // part of the postbox address) and nobody else who finds the URL. Leave it '' only for a private test server.
-// The caps bound what a stranger could store even so: MAX_MAILBOXES live mailboxes and MAX_BYTES in all.
+// The caps bound what one sender can store: MAILBOX_BYTES per mailbox, NEW_MAILBOXES_PER_HOUR new mailboxes
+// per sender address, and MAX_BYTES in all.
 
 const ENVELOPE_BYTES = 65536, TTL = 86400, MAILBOX_ITEMS = 200, MAX_WAIT = 10, PER_MINUTE = 240;
-const MAX_MAILBOXES = 64, MAX_BYTES = 33554432;
+// Shared-postbox caps: per mailbox, per sender address (hashed) and a high total ceiling, so one sender
+// can't lock everyone else out. Self-hosters can lower MAX_BYTES.
+const MAILBOX_BYTES = 1048576, NEW_MAILBOXES_PER_HOUR = 20, MAX_BYTES = 1073741824;
 const POSTBOX_KEY = '';
 
 header('Access-Control-Allow-Origin: *');
@@ -103,12 +106,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && count($parts) === 2) {
     if (!is_array($j) || count($j) !== 4 || array_diff(['v', 'n', 'c', 't'], array_keys($j)))
       out(400, ['error' => 'not an envelope']);
     $db->prepare('delete from env where at < ?')->execute([$now - TTL]);
-    $st = $db->query('select count(distinct mb), coalesce(sum(length(e)), 0) from env');
-    [$boxes, $bytes] = $st->fetch(PDO::FETCH_NUM); $st->closeCursor();
-    $known = $db->prepare('select 1 from env where mb = ? limit 1'); $known->execute([$mb]);
-    $isNew = $known->fetchColumn() === false; $known->closeCursor();
-    if (($isNew && (int)$boxes >= MAX_MAILBOXES) || (int)$bytes + strlen($body) > MAX_BYTES)
-      out(507, ['error' => 'postbox full']);
+    $st = $db->prepare('select count(*), coalesce(sum(length(e)), 0) from env where mb = ?'); $st->execute([$mb]);
+    [$have, $mbBytes] = $st->fetch(PDO::FETCH_NUM); $st->closeCursor();
+    if ((int)$mbBytes + strlen($body) > MAILBOX_BYTES) out(507, ['error' => 'mailbox full']);
+    if ((int)$have === 0) {
+      $nk = 'new|' . hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . '|' . floor(time() / 3600));
+      $db->prepare('insert into rate(k, n) values(?, 1) on conflict(k) do update set n = n + 1')->execute([$nk]);
+      $st = $db->prepare('select n from rate where k = ?'); $st->execute([$nk]);
+      $made = (int)$st->fetchColumn(); $st->closeCursor();
+      if ($made > NEW_MAILBOXES_PER_HOUR) out(429, ['error' => 'too many new mailboxes']);
+    }
+    $st = $db->query('select coalesce(sum(length(e)), 0) from env');
+    $all = (int)$st->fetchColumn(); $st->closeCursor();
+    if ($all + strlen($body) > MAX_BYTES) out(507, ['error' => 'postbox full']);
     $db->prepare('insert into env(mb, at, e) values(?, ?, ?)')->execute([$mb, $now, json_encode($j)]);
     $id = (int)$db->lastInsertId();
     $db->prepare('delete from env where mb = ? and id not in (select id from env where mb = ? order by id desc limit ' . MAILBOX_ITEMS . ')')->execute([$mb, $mb]);

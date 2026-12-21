@@ -798,6 +798,28 @@ def t21_sql_keeps_the_callers_column():
     db.execute("INSERT INTO numbers VALUES (4)")
     ok(db.execute(cc.to_sql(t, *key, "numbers")).fetchone()[0] == 5,
        "SQL can read a source field that shares a generated step name")
+    # SQLite exposes three hidden aliases even when the source has no such field.
+    db.execute("CREATE TABLE declared(oid, rowid, _rowid_)")
+    db.execute("INSERT INTO declared VALUES (40, 50, 60)")
+    for field, value in (("oid", 40), ("rowid", 50), ("_rowid_", 60)):
+        for direct in (True, False):
+            if direct:
+                key = "read day", "tables"
+                t.steps[key][0]["args"] = 'record|"%s"' % field
+            else:
+                key = "increment input", "tables"
+                t.programs[key]["takes"] = field.upper()
+                t.steps[key][0]["args"] = field.upper() + "|1"
+            label = key[0] + " with " + field
+            try:
+                db.execute(cc.to_sql(t, *key, "dates")).fetchall()
+            except sqlite3.OperationalError as error:
+                missing = field in str(error).lower() and "column" in str(error).lower()
+            else:
+                missing = False
+            ok(missing, "SQL rejects hidden aliases for " + label)
+            got = db.execute(cc.to_sql(t, *key, "declared")).fetchall()
+            ok(got == [(value if direct else value + 1,)], "SQL reads declared columns for " + label)
     db.close()
 
 

@@ -280,6 +280,12 @@ def to_sql(T, program, scope, table):
     layers = _Layers()
     expr, reason = _sql_value(T, templates(T, "sql"), templates(T, "sql reason"),
                               program, scope, p["gives"], takes[0], layers)
+    source = _q(table) + " AS src"
+    # USING requires a declared column, unlike src.oid (and its two synonyms).
+    # An empty LEFT JOIN checks the name without changing any rows or values.
+    for name in layers.inputs:
+        if name.lower() in ("oid", "rowid", "_rowid_"):
+            source += " LEFT JOIN (SELECT NULL AS %s WHERE 0) USING (%s)" % (_q(name), _q(name))
     if not layers and layers.inputs:
         # A direct field read has no intermediate SELECT to bind an input alias.
         expr, reason = _sql_value(T, templates(T, "sql"), templates(T, "sql reason"),
@@ -294,7 +300,7 @@ def to_sql(T, program, scope, table):
     # repeats its inputs (the overflow guards) repeats a column name, not the whole expression under it. Inlining
     # grew the SQL about 6x per doubling of a program (B35 BP1: 871 bytes to 2.5 MB at k=16).
     if not layers:
-        return "SELECT %s FROM %s AS src" % (columns, _q(table))
+        return "SELECT %s FROM %s" % (columns, source)
     # MATERIALIZED keeps SQLite from folding the layers back into one expression, which would work each step out
     # again wherever it is read (the same exponential cost, moved from the text to the run).
     # SQLite silently renames duplicate output columns. Project only the inputs we read,
@@ -305,7 +311,7 @@ def to_sql(T, program, scope, table):
     def layer(i):
         return _q(prefix + str(i))
 
-    ctes = ['%s AS MATERIALIZED (SELECT %s FROM %s AS src)' % (layer(0), ", ".join(inputs), _q(table))]
+    ctes = ['%s AS MATERIALIZED (SELECT %s FROM %s)' % (layer(0), ", ".join(inputs), source)]
     for i, (value, why) in enumerate(layers):
         extra = ", %s AS %s" % (why, _q(_STEP % ("r", i))) if why else ""
         ctes.append('%s AS MATERIALIZED (SELECT src.*, %s AS %s%s FROM %s AS src)'

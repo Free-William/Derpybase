@@ -1,0 +1,8 @@
+relay,kind,where,signup,cost,status,notes
+local,python,modules/pocket/pocket.py relay,none,free,built,"The reference postbox: stdlib Python + SQLite. For tests, a home server, or a box on the same network."
+hostinger,php,modules/pocket/relay/relay.php,none (Will's existing hosting),included,built,"One PHP file + SQLite on shared hosting, e.g. pocket.derpybase.org. Same API as the Python postbox; tested with php -S."
+hf-space,docker,"a Hugging Face Docker Space of its own (not the public sandbox Space) running pocket.py relay --host 0.0.0.0 --port 7860",HF account (PRO for Docker),$9/mo PRO,fork,Ready when the hosting thread's Space lands; the relay is one command.
+repo,git,a private GitHub repo or private Hugging Face dataset (HF PRO: 1 TB private),GitHub or HF account,free,planned,"Slow lane: the box pushes its small signed switchboard row batches outbound over HTTPS; cloud agents read them. History and 'see everything', not live taps."
+ntfy,push,"ntfy.sh, a random topic derived from the pairing",none,free,planned,"Pings only: a hash and a one-line status ('your PC has news'), never content, because ntfy can read what it carries."
+syncthing,mirror,Syncthing between your own boxes,none,free,optional,"Box-to-box mirror of the workspace, end-to-end encrypted through relays, no port forwarding. An option beside Drive or Proton, never required."
+public-address,tunnel,"quick tunnels, ngrok, open ports",varies,varies,refused,Never: anything that publishes a box at a public address. The PC only makes outbound requests.

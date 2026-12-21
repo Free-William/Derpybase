@@ -1997,31 +1997,23 @@ at,by,item,attr,value
 2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,why,f6 writers had minus and more than yet wrote missing: compare and dropped unmatched rows; f7 measures it blind
 2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,status,chosen
 2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/words-and-habit,verdict,chosen
-2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun,ask,"Which whole categories of meaning does Derpish lose, beyond workflow? Predict asks a few hops out, seal, test across model families (Will 2026-12-19)"
-2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun,where,branch:claude/derpish-gap-speedrun
-2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun,stakes,reversible
-2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun,status,open
-2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/claude-leg,label,"Claude leg (Haiku forward, Sonnet back, Haiku judge): 60/89 meaning points lost, 11 silently; 31 mismatches vs sealed predictions"
-2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/claude-leg,depth,tried
-2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/claude-leg,evidence,branch:claude/derpish-gap-speedrun
-2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/acts-as-rows,label,"Acts with doer and receiver as rows (hand to/ask/tell/remind/then/wait for), provenance free (G1,G4,G13)"
-2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/acts-as-rows,depth,named
-2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/acts-as-rows,evidence,branch:claude/derpish-gap-speedrun
-2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/now-and-days-after,label,Core today / days after / days between (G2)
-2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/now-and-days-after,depth,named
-2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/now-and-days-after,evidence,branch:claude/derpish-gap-speedrun
-2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/strict-compare,label,Core more than / less than (G5)
-2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/strict-compare,depth,named
-2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/strict-compare,evidence,branch:claude/derpish-gap-speedrun
-2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/list-blocks,label,Core first n of / last n of / smallest in / largest in (G6)
-2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/list-blocks,depth,named
-2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/list-blocks,evidence,branch:claude/derpish-gap-speedrun
-2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/undo-as-read,label,Undo = as it was at (a read on the append-only store) + new row (G7)
-2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/undo-as-read,depth,named
-2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/undo-as-read,evidence,branch:claude/derpish-gap-speedrun
-2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/findability-phrasings,label,"Phrasing rows for words models didn't find (in order of, your way, unsure as, once) (G12)"
-2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/findability-phrasings,depth,named
-2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/findability-phrasings,evidence,branch:claude/derpish-gap-speedrun
-2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/other-families,label,Codex/Gemini/ChatGPT/BEAST locals run the same blind legs (bus cloud.000214)
-2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/other-families,depth,named
-2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/other-families,evidence,branch:claude/derpish-gap-speedrun
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,ask,Which view should open first across W05–08?
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,where,modules/workouts/entries/codex
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,area,workouts
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,stakes,reversible
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,origin,live
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,status,open
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/paper,label,Paper rows
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/paper,depth,built
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/paper,evidence,commit:58834f0c
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/paper,result,Aligned labels keep the heatmap and sales comparisons compact.
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/paper,verdict,chosen
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/night,label,Night cards and dots
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/night,depth,built
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/night,evidence,commit:b2e7bea1
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/night,result,The dot matrix takes more height but adds area encoding.
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/night,verdict,saved
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/night,revisit_if,A reader prefers area to shade or a dim display.
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,chose,paper
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,why,More people fit at a glance in the timesheet. Night remains selectable.
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,status,chosen

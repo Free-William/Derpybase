@@ -598,18 +598,20 @@ def t_month_boundaries():
     import compile as cc
     program = ("day of row", "tables/months written")
     compiled = cc.load_python(T, *program)
-    for month in ("0000-01", "10000-01", "9999-12"):
-        row = {"month": month}
-        expected = (D(9999, 12, 1) if month == "9999-12" else
-                    lang.Held("no day 1 of %r" % month, "cannot judge"))
-        ok(lang.run(T, *program, {"row": row}) == compiled(row) == expected,
-           "day of row in interpreted and generated Python for " + month)
-
+    cases = (("-0001-01", None), ("0000-01", None), ("0000-02", None), ("0000-12", None),
+             ("10000-01", None), ("0001-01", D(1, 1, 1)), ("9999-12", D(9999, 12, 1)))
     with contextlib.closing(sqlite3.connect(":memory:")) as db:
         db.execute("CREATE TABLE cases(month TEXT)")
-        db.execute("INSERT INTO cases VALUES ('9999-12')")
-        ok(db.execute(cc.to_sql(T, *program, "cases")).fetchone() == ("9999-12-01",),
-           "SQL names the last representable month by its first day")
+        sql = cc.to_sql(T, *program, "cases")
+        for month, day in cases:
+            row = {"month": month}
+            expected = day or lang.Held("no day 1 of %r" % month, "cannot judge")
+            ok(lang.run(T, *program, {"row": row}) == compiled(row) == expected,
+               "day of row in interpreted and generated Python for " + month)
+            db.execute("DELETE FROM cases")
+            db.execute("INSERT INTO cases VALUES (?)", (month,))
+            ok(db.execute(sql).fetchall() == [(day.isoformat() if day else None,)],
+               "SQL day of row for " + month)
 
 
 def t28_rates_over_time():

@@ -7,7 +7,7 @@ Reads rows/workouts.csv, rows/hacks.csv and every fixes.csv under entries/. Writ
 import csv, glob, html, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FAMILY = {'claude': 'Claude', 'chatgpt': 'ChatGPT / Codex', 'gemini': 'Gemini / Antigravity'}
+FAMILY = {'claude': 'Claude', 'chatgpt': 'ChatGPT / Codex', 'codex': 'ChatGPT / Codex', 'gemini': 'Gemini / Antigravity'}
 
 
 def rows(p):
@@ -29,7 +29,7 @@ def main():
             p = os.path.join('entries', fam, w['id'], 'index.html')
             if os.path.exists(os.path.join(HERE, p)):
                 page = p
-        thumb = os.path.join('entries', w['family'], w['id'], 'thumb-a.jpg')
+        thumb = os.path.join(os.path.dirname(page), 'thumb-a.jpg') if page else ''
         mine = [f for f in fixes if f['workout'] == w['id']]
         hk = ''.join('<li><b>%s</b> %s</li>' % (e(hacks[h]['hack']), '<span class="ok">fixed as %s</span>' % e(f[0]['fix_kind']) if (f := [x for x in mine if x['hack'] == h]) else '<span class="open">open</span>') for h in w['tableau_hacks'].split('|') if h in hacks)
         cards.append(

@@ -2017,6 +2017,32 @@ at,by,item,attr,value
 2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,chose,paper
 2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,why,More people fit at a glance in the timesheet. Night remains selectable.
 2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,status,chosen
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer,ask,"How do we see our code like a semantic layer, with repeated code as templates plus fill rows?"
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer,where,branch:fork/code-as-layer
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer,area,data-first
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer,stakes,reversible
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer,origin,live
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer,status,open
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer/exact-shapes,label,Whole functions and blocks framed by renaming every word to a numbered blank; exact match = one shape
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer/exact-shapes,depth,built
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer/exact-shapes,evidence,branch:fork/code-as-layer
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer/exact-shapes,result,68 function shapes + 121 phrases; 508/508 members derive back from text + fills
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer/exact-shapes,verdict,chosen
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/idioms,label,"Looser skeleton: keyword args dropped, every word blanked"
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/idioms,depth,built
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/idioms,evidence,branch:fork/code-as-layer
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/idioms,result,"173 ideas in 507 spellings across 1,112 places; coarse, lumps some unrelated one-liners"
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/idioms,verdict,saved
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/idioms,revisit_if,a consolidation pass wants candidates for shared helpers
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/call-communities,label,Cut modules by label propagation on resolved call links
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/call-communities,depth,built
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/call-communities,evidence,branch:fork/code-as-layer
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/call-communities,result,"344 groups, 28% of calls cross, shapes still repeated: calls alone don't find shared ideas"
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/call-communities,verdict,data
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/near-miss-clones,label,Allow one inserted or deleted statement between members (edit-distance clones)
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/near-miss-clones,depth,named
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/near-miss-clones,verdict,saved
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/near-miss-clones,revisit_if,exact shapes run out and the consolidation thread wants more
 2026-12-18T21:22:46Z,claude/derpish-kernel,fork:tongue-kernel,ask,"A Derpish Kernel: is DERPYBase's kernel denser as Derpish rows than as Python, and does lowering it through the primitive ladder gain big speed? (Will 2026-12-18 21:08Z)"
 2026-12-18T21:22:46Z,claude/derpish-kernel,fork:tongue-kernel,where,branch:claude/derpish-kernel
 2026-12-18T21:22:46Z,claude/derpish-kernel,fork:tongue-kernel,stakes,reversible

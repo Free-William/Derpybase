@@ -1,0 +1,6 @@
+name,label,unit,agg,of,where,adjust,then,across,keep,op,a,b,scale,format,meaning
+sales,Sales,$,sum,sales,,,,,,,,,,money,"SUM(Sales)"
+topn_sales,Top N sales,$,,sales,,,sum,product,top {n},,,,,money,"Sales of the N best-selling products in the sub-category: sales per product, keep the top N, add them up. No INDEX(), no compute-using"
+rest_sales,Other products,$,,,,,,,,minus,sales,topn_sales,,money,"Sales of every other product in the sub-category"
+topn_share,Top N share,,,,,,,,,ratio,topn_sales,sales,,pct,"Top N sales as a share of the sub-category"
+products,Products,products,countd,product,,,,,,,,,,count,"Distinct products sold"

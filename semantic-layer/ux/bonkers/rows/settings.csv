@@ -1,0 +1,14 @@
+setting,label,band,generic_px,from_year,to_year,cost,hue,note
+home,Home,0,,1900,2100,0,210,Where every episode starts and most end
+clinic,Clinic visit,1,office_visit,1900,2100,140,150,Doctor's office or clinic
+ed,Emergency dept,1,ed_visit,1900,2100,900,10,Emergency department
+sanatorium,Sanatorium,2,sanatorium_stay,1900,1965,4200,45,TB sanatoria emptied after streptomycin and isoniazid; gone here by 1965
+inpatient,Hospital stay,2,hospital_day,1900,2100,9800,215,Acute inpatient stay
+icu,Intensive care,3,icu_day,1958,2100,21000,340,ICUs spread in US hospitals from the late 1950s (shape only)
+surgery,Surgery,3,anesthesia,1900,2100,14000,270,Operating room or ambulatory surgery centre
+dialysis,Dialysis unit,2,dialysis_session,1966,2100,3300,190,Chronic outpatient dialysis spread from the 1960s; Medicare ESRD coverage 1973
+snf,Nursing facility,4,snf_day,1966,2100,8800,30,Skilled nursing; grew with Medicare and Medicaid from 1966
+rehab,Rehab,4,rehab_day,1950,2100,7600,95,Inpatient rehabilitation
+homehealth,Home health,4,home_visit,1966,2100,2100,170,Home health visits
+hospice,Hospice,5,hospice_day,1974,2100,5400,290,First US hospice 1974; Medicare hospice benefit 1982
+death,Died,6,,1900,2100,0,0,End of the robot's line

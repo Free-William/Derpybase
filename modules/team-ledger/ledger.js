@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var qs = new URLSearchParams(location.search);
-  var src = qs.get('data') || 'sample/ledger_data.js';
+  var src = qs.get('data') || window.LEDGER_SRC || 'sample/ledger_data.js';
   if (!/^[\w./-]+\.js$/.test(src)) src = 'sample/ledger_data.js';  // a relative file path only, never a URL
   var s = document.createElement('script');
   s.src = src;
@@ -124,13 +124,13 @@
       .slice(0, 400);
     var cw = 30, rh = 22, lw = 260, top = 96;
     var svg = el('svg:svg', {width: lw + cs.length * cw + 60, height: top + ts.length * rh + 10, 'class': 'gridsvg'});
-    var kindAt = null;
+    var kindAt = null, nk = 0;
     cs.forEach(function (m, i) {
       var x = lw + i * cw + cw / 2;
       if (m.kind !== kindAt) {
         kindAt = m.kind;
         svg.appendChild(el('svg:line', {x1: lw + i * cw, x2: lw + i * cw, y1: 4, y2: top + ts.length * rh, 'class': 'kindline'}));
-        svg.appendChild(el('svg:text', {x: lw + i * cw + 3, y: 12, 'class': 'kindlabel', text: KIND_NAME[m.kind]}));
+        svg.appendChild(el('svg:text', {x: lw + i * cw + 3, y: 12 + 12 * (nk++ % 2), 'class': 'kindlabel', text: KIND_NAME[m.kind]}));
       }
       var t = el('svg:text', {x: x, y: top - 6, transform: 'rotate(-55 ' + x + ' ' + (top - 6) + ')', 'class': 'collabel',
                               fill: FAM_COLOR[m.member] || 'currentColor', tabindex: '0', text: m.name});

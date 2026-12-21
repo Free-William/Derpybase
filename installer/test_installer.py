@@ -2225,5 +2225,118 @@ class QuietChildren(unittest.TestCase):
         self.assertEqual(missing, [], "add creationflags=NO_WINDOW")
 
 
+class SubprocessSafety(unittest.TestCase):
+    """Confirmed Morning Terrain subprocess guards: crontab read errors never wipe existing jobs,
+    and failed `ollama pull` exits non-zero instead of returning success."""
+
+    def test_crontab_read_error_never_wipes_existing_jobs(self):
+        from unittest import mock
+        import connect as C
+        calls = []
+
+        def fake_run(cmd, **kw):
+            calls.append((list(cmd), kw))
+            return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="You (alice) are not allowed to use this program (crontab)\n")
+
+        with mock.patch.object(C, "system", return_value="linux"), \
+             mock.patch.object(C.shutil, "which", return_value="/usr/bin/crontab"), \
+             mock.patch.object(C.subprocess, "run", side_effect=fake_run):
+            with self.assertRaises(RuntimeError) as ctx:
+                C.schedule(Path("/tmp/derpy-home"))
+            self.assertIn("not allowed", str(ctx.exception))
+            with self.assertRaises(RuntimeError):
+                C.unschedule()
+        # crontab - must never be invoked when crontab -l failed
+        self.assertEqual([c[0] for c in calls], [["crontab", "-l"], ["crontab", "-l"]])
+
+    def test_crontab_no_existing_table_and_preserve_other_jobs(self):
+        from unittest import mock
+        import connect as C
+        written = []
+
+        def fake_empty(cmd, **kw):
+            if cmd == ["crontab", "-l"]:
+                return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="no crontab for alice\n")
+            written.append(kw.get("input", ""))
+            return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+        with mock.patch.object(C, "system", return_value="linux"), \
+             mock.patch.object(C.shutil, "which", return_value="/usr/bin/crontab"), \
+             mock.patch.object(C.subprocess, "run", side_effect=fake_empty):
+            # unschedule on absent crontab does nothing and never writes
+            C.unschedule()
+            self.assertEqual(written, [])
+            # schedule on absent crontab installs cleanly
+            res = C.schedule(Path("/tmp/derpy-home"))
+            self.assertEqual(res[0], "crontab")
+            self.assertEqual(len(written), 1)
+            self.assertIn(C.TASK, written[0])
+
+        # schedule and unschedule preserve unrelated cron entries, and unschedule fails if crontab - fails
+        existing = "0 2 * * * /usr/local/bin/backup.sh\n*/5 * * * * old-derpy  # %s\n" % C.TASK
+        written.clear()
+
+        def fake_existing(cmd, **kw):
+            if cmd == ["crontab", "-l"]:
+                return subprocess.CompletedProcess(cmd, 0, stdout=existing, stderr="")
+            written.append(kw.get("input", ""))
+            return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+        with mock.patch.object(C, "system", return_value="linux"), \
+             mock.patch.object(C.shutil, "which", return_value="/usr/bin/crontab"), \
+             mock.patch.object(C.subprocess, "run", side_effect=fake_existing):
+            C.schedule(Path("/tmp/derpy-home"))
+            self.assertIn("/usr/local/bin/backup.sh", written[-1])
+            self.assertNotIn("old-derpy", written[-1])
+            C.unschedule()
+            self.assertEqual(written[-1], "0 2 * * * /usr/local/bin/backup.sh\n")
+
+        def fake_write_fail(cmd, **kw):
+            if cmd == ["crontab", "-l"]:
+                return subprocess.CompletedProcess(cmd, 0, stdout=existing, stderr="")
+            return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="crontab: disk full\n")
+
+        with mock.patch.object(C, "system", return_value="linux"), \
+             mock.patch.object(C.shutil, "which", return_value="/usr/bin/crontab"), \
+             mock.patch.object(C.subprocess, "run", side_effect=fake_write_fail):
+            with self.assertRaises(RuntimeError) as ctx:
+                C.unschedule()
+            self.assertIn("disk full", str(ctx.exception))
+
+    def test_voices_pull_propagates_ollama_failure(self):
+        from types import SimpleNamespace
+        from unittest import mock
+
+        class FakeVoices:
+            KEEP_FREE_GB = 10
+            @staticmethod
+            def load():
+                return {}
+            @staticmethod
+            def memory_gb():
+                return 64
+            @staticmethod
+            def ollama_probe():
+                return ("ready", set(), "")
+            @staticmethod
+            def free_gb():
+                return 100.0
+            @staticmethod
+            def pull_ok(d, ram, installed, free):
+                return (["missing-model:latest"], 4.0, True)
+
+        fake_link = SimpleNamespace(voices_mod=lambda: FakeVoices)
+        with mock.patch.object(derpy.subprocess, "run",
+                               return_value=subprocess.CompletedProcess(["ollama", "pull", "missing-model:latest"], 1)):
+            with self.assertRaises(SystemExit) as ctx:
+                derpy.voices_cli(fake_link, {}, ["--pull"])
+            self.assertIn("missing-model:latest", str(ctx.exception))
+            self.assertIn("exit 1", str(ctx.exception))
+
+        with mock.patch.object(derpy.subprocess, "run",
+                               return_value=subprocess.CompletedProcess(["ollama", "pull", "missing-model:latest"], 0)):
+            self.assertEqual(derpy.voices_cli(fake_link, {}, ["--pull"]), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

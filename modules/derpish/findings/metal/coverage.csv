@@ -1,0 +1,14 @@
+check,covers,back ends,rows per run,gap
+m1 c agrees,3 game programs vs the interpreter,C (clang),"60,000",
+m2 6502 agrees,3 game programs on the C64 rung,6502 (py65),"12,000",teaching rung only: no new primitives
+m3 rows drive the metal,changing a lowering row changes C and 6502,C; 6502,,
+m5 today's targets,3 programs,Rust; WASM (V8); ARM64 NEON and SVE2 (qemu); DuckDB,"20,000 each",ARM under emulation here; native ARM is the CI job native
+m6 never wraps,plus/minus/times at the 32-bit edge hold instead of wrapping,all of m5,,
+m7 primitives,every lane primitive has a row per language; workbench programs zero wrong; dropping fits_mul is caught,C; Rust; WASM; ARM; DuckDB,"4,000 per program",fractions are held until a fraction lane exists
+m8 piles,keep/each/group/count/add up/count each,C; Rust; DuckDB,"1,000 piles",no WASM/ARM pile runner yet
+m9 fuzz,random programs over every lowered word on edge values,C; Rust; WASM; ARM; DuckDB,"~6,000",notes only until PR 525's interpreter lands; text words limited to the fuzz signatures
+m10 contract,hash bits and sort order (contracts.csv),Python; C; Rust; DuckDB,"~1,600",WASM/ARM/WebGPU hash not checked (same C rows); index layout itself not checked
+native (CI),the C kernels built and timed natively,x86-64 and ARM64 GitHub runners,"20,000 each",windows-11-arm not wired; Snapdragon untested
+test_m38,WGSL and ONNX/WebNN kernels (Antigravity),WebGPU; ONNX; WebNN,"20,000 each",PR 540; real phone GPU only via the tablet page
+tablet page,WASM SIMD + 3 WebGPU variants vs interpreter answers,browser on the device,"20,000 + timing at 1M and 4M",run on one real phone (Imagination GPU) inside the artifact viewer: 12/12 agree; tablet and Snapdragon not yet
+m11 break-it,the blind break-it findings as rows (breakit/cases.csv),C; Rust; WASM; ARM; DuckDB,14 cases,"open: piles of text keys come back in code order, not code point order; keep holds a pile on a held row (waits on PR 525); 'is one of' with a context list not covered"

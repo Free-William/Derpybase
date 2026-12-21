@@ -27,7 +27,7 @@ PIN_DECISIONS = ("scenario/freeze-decisions-stage-a.md",
 PIN_SUMS = ("data/stage-a/SHA256SUMS", "e09e4beab595e32690523eacab5a9e8c7e30efa22ef5dc76d4810efca623d52c")
 NEVER_IN_PACKET = ("planted/", "planted_cases", "answer", "key")  # path fragments the packet must never carry
 
-# The comparison form (scenario/reconciliation-stage-a-format.md, section 3): key columns and compared values.
+# The comparison form (bench/CONTRACT.md): key columns and compared values.
 GRAINS = {
     "G1": (("file", "source_row_id"), ()),
     "G2": (("payer", "ref", "code"), ()),

@@ -1,7 +1,8 @@
 /* The gallery: gallery.csv rows (paired looks) plus one card for every dataset x fitting view, all drawn live. */
 (function () {
   'use strict';
-  var S = window.SUITE, R = S.R, root = document.getElementById('shelvesG'), look = (window.localStorage && localStorage.getItem('suite.galleryLook')) || 'desk';
+  var S = window.SUITE, R = S.R, root = document.getElementById('shelvesG'), look = 'desk';
+  try { look = (window.localStorage && localStorage.getItem('suite.galleryLook')) || 'desk'; } catch (e) {}
   function h(tag, cls, text, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
   function svg(parent) { var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); parent.appendChild(s); return s; }
   function bg(l) { var L = S.byId('looks', l); var m = /--bg:([^;]+)/.exec(L.vars); return m ? m[1] : '#fff'; }
@@ -29,7 +30,7 @@
       var sec = h('section', 'gshelf', null, root); h('h2', null, name, sec); var grid = h('div', 'grow-cards', null, sec);
       R.gallery.filter(function (g) { return g.shelf === name; }).forEach(function (g) {
         var card = h('article', 'gcard' + (g.dataset ? '' : ' link'), null, grid); h('h3', null, g.title, card); h('p', null, g.about, card);
-        if (!g.dataset) { var a = h('a', 'go', 'Open ▸', card); a.href = g.href; return; }
+        if (!g.dataset) { var a = h('a', 'go', 'Open ▸', card); a.href = (g.hosted && location.protocol !== 'file:') ? g.hosted : g.href; return; }   /* hosted: where the card points when this page is served from a site (Pages, preview, Space) that doesn't carry the repo path in href */
         var pair = h('div', 'pair', null, card);
         [g.look_a, g.look_b].forEach(function (l) {
           var a = h('a', null, null, pair); a.href = 'suite.html?ds=' + g.dataset + '&viz=' + g.viz + '&look=' + l + (g.enc ? '&enc=' + encodeURIComponent(g.enc) : '');
@@ -66,6 +67,6 @@
       }
     }
   }
-  document.getElementById('glook').onclick = function () { var i = R.looks.map(function (l) { return l.id; }).indexOf(look); look = R.looks[(i + 1) % R.looks.length].id; window.localStorage && localStorage.setItem('suite.galleryLook', look); applyLook(); build(); };
+  document.getElementById('glook').onclick = function () { var i = R.looks.map(function (l) { return l.id; }).indexOf(look); look = R.looks[(i + 1) % R.looks.length].id; try { window.localStorage && localStorage.setItem('suite.galleryLook', look); } catch (e) {} applyLook(); build(); };
   applyLook(); build();
 })();

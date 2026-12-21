@@ -54,12 +54,13 @@ NPIs, name-variant twins, one month of amounts in cents, a byte-order mark, and 
 `answer_key/busters_planted.csv` says where each one was planted.
 
 **Blind busters.** Two Codex agents (one on BEAST, one on DERPY) each read the spec without `busters.csv` and wrote
-their own: 44 rows in [`spec/busters-blind.csv`](spec/busters-blind.csv), with where they came from, the nearest of
-ours (`ours`) and whether to plant them next. They fall into 25 themes. Both agents found 17 of the 25 on their own.
-Seven have no match in B01 to B45: a capitation payment moved between rate cells that nets to zero, a risk adjustment
+their own: 45 rows in [`spec/busters-blind.csv`](spec/busters-blind.csv), with where they came from, the nearest of
+ours (`ours`) and whether to plant them next. They fall into 26 themes. Both agents found 17 of the 25 in the first round on their own.
+Eight have no match in B01 to B45: a capitation payment moved between rate cells that nets to zero, a risk adjustment
 spanning prior months, one assessment carrying two people's ids, a doctor changing groups with a late posting, the
-ordering doctor versus the paid supplier, header, line and diagnosis rows fanning out in a join, and claims paid versus
-cash settled. Nine themes are marked to plant next. Both agents are the same model family, so a third family's round
+ordering doctor versus the paid supplier, header, line and diagnosis rows fanning out in a join, claims paid versus
+cash settled, and an aged rate cell on a robot who is still 64 (row D21, which our own simulator had made by
+accident: it drew the birth month after the birth year, so 289 aged entrants are 64 in their first month). Nine themes are marked to plant next. Both agents are the same model family, so a third family's round
 is still owed.
 
 The last six months (June to November 2026) are meant to be loaded one at a time, in order: each changes the past
@@ -94,12 +95,12 @@ because the drug plan pays it and CCLF7 carries no paid amount.
 ## Derpish
 
 Three Derpish packs speak this data, over core Derpish's universal table moves (a range, piles by month or by a
-field, counts, amounts and rates): [`healthcare`](../../modules/derpish/packs/healthcare/pack.csv) (the roster, the
+field, counts, amounts and rates): [`healthcare`](../../../modules/derpish/packs/healthcare/pack.csv) (the roster, the
 Medicare stay file, and PMPM as a word for the core *amount per row by month*),
-[`population-health`](../../modules/derpish/packs/population-health/pack.csv) and
-[`bi`](../../modules/derpish/packs/bi/pack.csv) (Tableau's and Power BI's words, no logic of its own). What came
+[`population-health`](../../../modules/derpish/packs/population-health/pack.csv) and
+[`bi`](../../../modules/derpish/packs/bi/pack.csv) (Tableau's and Power BI's words, standings and rate comparisons). What came
 up while getting PMPM right is in
-[`modules/derpish/findings/rates-and-pmpm.md`](../../modules/derpish/findings/rates-and-pmpm.md).
+[`modules/derpish/findings/rates-and-pmpm.md`](../../../modules/derpish/findings/rates-and-pmpm.md).
 
 ## Files here
 

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Derpish speed check</title>
+<meta name="claude:search" content="A one-button speed and correctness check for phones and tablets. Tap Run and the page works through three small Derpish programs on the device's processor (WebAssembly with SIMD) and graphics chip (WebGPU), checks every answer against the reference interpreter, and times a million rows. Results show as bars and copy as text to share. Like a browser benchmark, but every answer is checked.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1513);--ink:light-dark(#10201c,#e8efe9);--mute:light-dark(#4b5d58,#a3b5ae);--line:light-dark(#d9e3df,#25332f);--deep:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--bar:light-dark(#00463c,#9fdc6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--deep);color:#fff;padding:28px 20px 30px}
+.w{max-width:860px;margin:0 auto}
+h1{font:700 clamp(32px,7vw,48px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 10px}
+header p{margin:0 0 20px;color:var(--lime);max-width:60ch}
+#run{font:600 20px Inter,sans-serif;background:var(--lime);color:var(--deep);border:0;border-radius:14px;padding:18px 34px;min-height:64px;cursor:pointer;transition:transform .12s}
+#run:active{transform:scale(.97)}#run:disabled{opacity:.6;cursor:wait}
+#run:focus-visible,#copy:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+#status{margin-top:14px;color:#fff;min-height:1.5em}
+main{padding:22px 20px 40px}
+h2{font:700 22px/1.2 "Inter Tight",Inter,sans-serif;margin:26px 0 8px}
+.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 7.5em;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.track{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.fill{height:100%;background:var(--bar);border-radius:7px;width:0;transition:width .6s ease-out}
+.num{text-align:end;font-variant-numeric:tabular-nums}
+.ok{color:light-dark(#1a7f37,#7ee08f);font-weight:600}.bad{color:var(--coral);font-weight:600}
+.note{color:var(--mute);font-size:14px}
+#copy{font:600 17px Inter,sans-serif;background:var(--deep);color:#fff;border:0;border-radius:12px;padding:14px 26px;min-height:48px;cursor:pointer;margin:18px 0 10px}
+textarea{width:100%;height:9em;font:13px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px}
+ol{padding-left:1.3em}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr) 6.5em}.track{grid-column:1/-1;order:3}}
+@media(prefers-reduced-motion:reduce){.fill,#run{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>How fast does this device run Derpish?</h1>
+<p>Tap Run, wait about a minute, then tap Copy result and paste it into the project chat. Everything runs here on the device; nothing is sent anywhere.</p>
+<button id="run">Run</button>
+<div id="status" role="status" aria-live="polite">Ready.</div>
+</div></header>
+<main class="w">
+<div id="out"><p class="note">Three small Derpish programs (is a fair roll, action roll, is risky) on two engines: the processor through WebAssembly with SIMD, and the graphics chip through WebGPU. Each first answers 20,000 rows that the reference interpreter already answered, and every answer must match, held ones included. Then it times a million and four million rows.</p></div>
+<div id="share" hidden>
+<button id="copy">Copy result</button>
+<textarea id="text" readonly aria-label="Result as text"></textarea>
+</div>
+<details class="note"><summary>What the numbers mean</summary>
+<ol><li><b>Agrees</b>: of the 20,000 check rows, how many gave the interpreter's exact answer. Anything below 20,000 is a finding, not a failure of the device.</li>
+<li><b>M rows/s</b>: millions of rows answered per second, the middle of five timed runs. On the graphics chip this includes sending the work and waiting for it.</li>
+<li>The programs and kernels are generated from Derpish rows (Derpybase, modules/derpish/findings/metal). The graphics kernels are Antigravity's (M3).</li></ol></details>
+</main>
+<script>
+{
+const DATA = /*DATA*/null;
+const $ = id => document.getElementById(id);
+const say = t => { $("status").textContent = t; };
+const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const SIZES = [1048576, 4194304];
+const TILE = 19968;               // check rows used as the repeating tile (312 words of 64 rows)
+const tick = () => new Promise(r => setTimeout(r, 0));
+const med = a => a.slice().sort((x, y) => x - y)[a.length >> 1];
+let lines = [], results = [];
+
+function prep(p) {
+  const n = p.n, nw = Math.ceil(n / 64), stride = nw * 64;
+  const v8 = new Int8Array(bytes(p.vals).buffer);
+  return { n, nw, stride, k: p.k, vals: Int32Array.from(v8), valid: new Uint32Array(bytes(p.valid).buffer),
+    yes: new Uint32Array(bytes(p.yes).buffer), known: new Uint32Array(bytes(p.known).buffer),
+    val: new Int32Array(bytes(p.val).buffer) };
+}
+// rows: n rows made by repeating the first TILE check rows; stride and wstride in rows / 32-row words
+function tiled(d, n) {
+  const stride = Math.ceil(n / 64) * 64, ws = stride / 32, tw = TILE / 32;
+  const vals = new Int32Array(d.k * stride), valid = new Uint32Array(d.k * ws);
+  for (let c = 0; c < d.k; c++) {
+    const sv = d.vals.subarray(c * d.stride, c * d.stride + TILE), sm = d.valid.subarray(c * d.nw * 2, c * d.nw * 2 + tw);
+    for (let at = 0; at < n; at += TILE) {
+      vals.set(sv.subarray(0, Math.min(TILE, n - at)), c * stride + at);
+      valid.set(sm.subarray(0, Math.min(tw, (n - at) / 32)), c * ws + at / 32);
+    }
+  }
+  return { n, stride, ws, vals, valid };
+}
+function agree(d, bits, yesW, knownW, val) {   // yesW/knownW: Uint32 words, bit i = row i
+  let ok = 0;
+  for (let i = 0; i < d.n; i++) {
+    const w = i >> 5, b = 1 << (i & 31);
+    const k = (knownW[w] & b) !== 0, rk = (d.known[w] & b) !== 0;
+    if (k !== rk) continue;
+    if (!k) { ok++; continue; }
+    if (bits ? ((yesW[w] & b) !== 0) === ((d.yes[w] & b) !== 0) : val[i] === d.val[i]) ok++;
+  }
+  return ok;
+}
+
+async function wasmRung(p, d) {
+  const { instance } = await WebAssembly.instantiate(bytes(p.wasm));
+  const ex = instance.exports, mem = ex.memory;
+  const call = async (vals, valid, n, stride, ws, reps) => {
+    const nw = stride / 64;
+    let at = (ex.__heap_base.value + 15) & ~15;
+    const need = at + p.k * (stride * 4 + nw * 8) + nw * 16 + stride * 4 + 1024;
+    if (need > mem.buffer.byteLength) mem.grow(Math.ceil((need - mem.buffer.byteLength) / 65536));
+    const args = [];
+    for (let c = 0; c < p.k; c++) {
+      new Int32Array(mem.buffer, at, stride).set(vals.subarray(c * stride, (c + 1) * stride)); args.push(at); at += stride * 4;
+      new Uint32Array(mem.buffer, at, ws).set(valid.subarray(c * ws, (c + 1) * ws)); args.push(at); at += nw * 8;
+    }
+    const yes = at, known = at + nw * 8, val = at + nw * 16;
+    const times = [];
+    for (let r = 0; r < reps; r++) { const t = performance.now(); ex.derpish(...args, n, yes, known, val); times.push(performance.now() - t); await tick(); }
+    return { ms: med(times.slice(reps > 2 ? 2 : 0)), yes: new Uint32Array(mem.buffer.slice(yes, yes + nw * 8)),
+      known: new Uint32Array(mem.buffer.slice(known, known + nw * 8)), val: new Int32Array(mem.buffer.slice(val, val + stride * 4)) };
+  };
+  const c = await call(d.vals, d.valid, d.n, d.stride, d.nw * 2, 1);
+  const out = { agree: agree(d, p.bits, c.yes, c.known, c.val), speed: [] };
+  for (const n of SIZES) { const t = tiled(d, n); const r = await call(t.vals, t.valid, n, t.stride, t.ws, 7); out.speed.push([n, r.ms]); }
+  return out;
+}
+
+let gpu = null;
+async function gpuInit() {
+  if (gpu !== null) return gpu;
+  gpu = false;
+  if (!navigator.gpu) return gpu;
+  const adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
+  if (!adapter) return gpu;
+  const device = await adapter.requestDevice({ requiredLimits: { maxStorageBufferBindingSize: Math.min(adapter.limits.maxStorageBufferBindingSize, 1 << 28), maxBufferSize: Math.min(adapter.limits.maxBufferSize, 1 << 28) } });
+  const info = adapter.info || {};
+  const E = (b, type) => ({ binding: b, visibility: GPUShaderStage.COMPUTE, buffer: { type } });
+  const bgl = device.createBindGroupLayout({ entries: [E(0, "uniform"), E(1, "read-only-storage"), E(2, "read-only-storage"), E(3, "storage"), E(4, "storage"), E(5, "storage")] });
+  gpu = { device, bgl, layout: device.createPipelineLayout({ bindGroupLayouts: [bgl] }), name: [info.vendor, info.architecture, info.device, info.description].filter(Boolean).join(" ") || "unnamed GPU" };
+  return gpu;
+}
+async function gpuRun(g, pipe, variant, t, reps, read) {
+  const dev = g.device, U = GPUBufferUsage;
+  const per = variant === "wgsl-1row" ? t.stride : t.ws;
+  const mk = (size, usage) => dev.createBuffer({ size: Math.max(16, size), usage });
+  const bufs = [mk(16, U.UNIFORM | U.COPY_DST), mk(t.vals.byteLength, U.STORAGE | U.COPY_DST), mk(t.valid.byteLength, U.STORAGE | U.COPY_DST),
+    mk(per * 4, U.STORAGE | U.COPY_SRC), mk(per * 4, U.STORAGE | U.COPY_SRC), mk(t.stride * 4, U.STORAGE | U.COPY_SRC)];
+  const bg = dev.createBindGroup({ layout: g.bgl, entries: bufs.map((b, i) => ({ binding: i, resource: { buffer: b } })) });
+  dev.queue.writeBuffer(bufs[0], 0, new Uint32Array([t.n, t.stride, t.ws, 0]));
+  dev.queue.writeBuffer(bufs[1], 0, t.vals); dev.queue.writeBuffer(bufs[2], 0, t.valid);
+  await dev.queue.onSubmittedWorkDone();
+  const wg = Math.ceil((variant === "wgsl-word32" ? t.ws : t.n) / 64), x = Math.min(wg, 65535), y = Math.ceil(wg / x);
+  const times = [];
+  for (let r = 0; r < reps; r++) {
+    const t0 = performance.now(), enc = dev.createCommandEncoder(), pass = enc.beginComputePass();
+    pass.setPipeline(pipe); pass.setBindGroup(0, bg); pass.dispatchWorkgroups(x, y, 1); pass.end();
+    dev.queue.submit([enc.finish()]); await dev.queue.onSubmittedWorkDone(); times.push(performance.now() - t0);
+  }
+  let got = null;
+  if (read) {
+    const back = async (b, size) => { const s = mk(size, U.MAP_READ | U.COPY_DST), e = dev.createCommandEncoder(); e.copyBufferToBuffer(b, 0, s, 0, size); dev.queue.submit([e.finish()]); await s.mapAsync(GPUMapMode.READ); const a = s.getMappedRange().slice(0); s.destroy(); return a; };
+    got = { yes: new Uint32Array(await back(bufs[3], per * 4)), known: new Uint32Array(await back(bufs[4], per * 4)), val: new Int32Array(await back(bufs[5], t.stride * 4)) };
+    if (variant === "wgsl-1row") {   // one u32 per row: pack to words
+      const pk = a => { const w = new Uint32Array(t.ws); for (let i = 0; i < t.n; i++) if (a[i] & 1) w[i >> 5] |= 1 << (i & 31); return w; };
+      got.yes = pk(got.yes); got.known = pk(got.known);
+    }
+  }
+  bufs.forEach(b => b.destroy());
+  return { ms: med(times.slice(reps > 2 ? 2 : 0)), got };
+}
+async function gpuRung(p, d, variant) {
+  const g = await gpuInit();
+  const pipe = await g.device.createComputePipelineAsync({ layout: g.layout, compute: { module: g.device.createShaderModule({ code: p.wgsl[variant] }), entryPoint: "main" } });
+  const c = await gpuRun(g, pipe, variant, { n: d.n, stride: d.stride, ws: d.nw * 2, vals: d.vals, valid: d.valid }, 1, true);
+  const out = { agree: agree(d, p.bits, c.got.yes, c.got.known, c.got.val), speed: [] };
+  for (const n of SIZES) { const r = await gpuRun(g, pipe, variant, tiled(d, n), 7, false); out.speed.push([n, r.ms]); }
+  return out;
+}
+
+function draw() {   // built with textContent: values never become markup
+  const top = Math.max(1, ...results.filter(r => r.mrs).map(r => r.mrs));
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const out = $("out"); out.replaceChildren();
+  let last = "";
+  for (const r of results) {
+    if (r.program !== last) { out.append(el("h2", "", r.program)); last = r.program; }
+    const row = el("div", "row"), name = el("div", "", r.rung), fill = el("div", "fill"), track = el("div", "track");
+    name.append(el("br"), el("span", r.agree === r.n ? "ok" : "bad", r.err || `agrees ${r.agree.toLocaleString()}/${r.n.toLocaleString()}`));
+    fill.style.width = (r.mrs ? Math.max(1, 100 * Math.sqrt(r.mrs / top)) : 0) + "%";
+    track.append(fill);
+    row.append(name, track, el("div", "num", r.mrs ? r.mrs.toFixed(0) + " M rows/s" : "–"));
+    out.append(row);
+  }
+  out.append(el("p", "note", `Bars use a square-root scale so slow rungs stay visible. Speed is at ${SIZES[1] / 1048576}M rows.`));
+}
+
+async function run() {
+  $("run").disabled = true; results = [];
+  lines = ["Derpish speed check", "when: " + new Date().toString(), "browser: " + navigator.userAgent, "cores: " + (navigator.hardwareConcurrency || "?")];
+  try {
+    const g = await gpuInit().catch(e => (lines.push("webgpu: " + e.message), false));
+    lines.push("gpu: " + (g ? g.name : "WebGPU not available here"));
+    for (const p of DATA) {
+      const d = prep(p);
+      const rungs = [["CPU · WebAssembly SIMD", () => wasmRung(p, d)]];
+      if (g) for (const v of ["wgsl-word32", "wgsl-coop32", "wgsl-1row"]) if (p.wgsl[v]) rungs.push(["GPU · WebGPU " + v.slice(5), () => gpuRung(p, d, v)]);
+      for (const [rung, go] of rungs) {
+        say(`Running ${p.program} on ${rung}…`); await tick();
+        const r = { program: p.program, rung, n: d.n };
+        try {
+          const o = await go(); r.agree = o.agree;
+          const [n, ms] = o.speed[o.speed.length - 1]; r.mrs = n / ms / 1000;
+          lines.push(`${p.program} | ${rung} | agrees ${o.agree}/${d.n} | ` + o.speed.map(([n, ms]) => `${(n / 1048576)}M rows ${ms.toFixed(2)} ms = ${(n / ms / 1000).toFixed(0)} M rows/s`).join(" | "));
+        } catch (e) { r.err = e.message || String(e); r.agree = -1; lines.push(`${p.program} | ${rung} | error: ${r.err}`); }
+        results.push(r); draw();
+      }
+    }
+    const bad = results.filter(r => r.agree !== r.n).length;
+    say(bad ? `Done. ${bad} result(s) to look at; please share them.` : "Done. Every answer matched the interpreter.");
+  } catch (e) { say("Stopped: " + (e.message || e)); lines.push("stopped: " + (e.message || e)); }
+  $("text").value = lines.join("\n"); $("share").hidden = false; $("run").disabled = false;
+}
+$("run").addEventListener("click", run);
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("text").value); $("copy").textContent = "Copied"; }
+  catch { $("text").select(); $("copy").textContent = "Selected: tap and hold to copy"; }
+});
+}
+</script>
+</body>
+</html>

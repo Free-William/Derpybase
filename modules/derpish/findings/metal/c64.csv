@@ -1,0 +1,4 @@
+program,rows,agree,held,code bytes,instructions run,cycles,cycles per row,rows per second (PAL C64)
+is a fair roll,4000,4000,443,838,202512,660810,165.2,5964
+action roll,4000,4000,845,1548,332975,1120109,280.0,3518
+is risky,4000,4000,0,264,59012,183660,45.9,21458

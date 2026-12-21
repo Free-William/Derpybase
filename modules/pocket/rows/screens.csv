@@ -1,0 +1,7 @@
+screen,order,label,icon,shows,empty
+home,1,Glance,◉,"The PC's pulse (last check-in), what needs you, agents and recent work",Nothing waiting. Your PC is calm.
+needs,2,Needs you,!,"Plans waiting for approval; each column with its proposed meaning; approve with PIN",Nothing needs you right now.
+talk,3,Talk,✎,"Team talk on the link, newest last; say something (dictation where the phone has it)",No messages on the link yet.
+drop,4,Drop,⇣,"Leave a note or send a small file; both only land in the workspace",Drop a note or a small file for your PC.
+door,5,Door,▣,"The little door: on or off, stopped or not, live passes; the Stop button",The little door isn't installed on this PC.
+me,6,This phone,☺,"Paired phones, this phone's lock, PIN tries left, look and sound settings",

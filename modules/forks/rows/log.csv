@@ -2510,3 +2510,23 @@ at,by,item,attr,value
 2026-12-19T19:18:48Z,claude/studio-million-rows,fork:studio-fractal-zoom/prefetch-next,verdict,saved
 2026-12-19T19:18:55Z,claude/studio-million-rows,fork:studio-fractal-zoom/all-in-tab,revisit_if,the browser can hold a whole county's raw rows (WASM memory64 or a smaller scale)
 2026-12-19T19:18:55Z,claude/studio-million-rows,fork:studio-fractal-zoom/prefetch-next,revisit_if,a level takes over 300 ms on a person's machine
+2026-12-21T19:37:58Z,antigravity/derpy,fork:geometry-reactive-ink,ask,"Should geometry layers.csv support a conditional when-guard on deco layers, or keep state/conditional visuals centralized in states.csv and channel formulas?"
+2026-12-21T19:37:58Z,antigravity/derpy,fork:geometry-reactive-ink,where,branch:box/antigravity-derpy/c37-geometry-rows
+2026-12-21T19:37:58Z,antigravity/derpy,fork:geometry-reactive-ink,stakes,reversible
+2026-12-21T19:37:58Z,antigravity/derpy,fork:geometry-reactive-ink,status,open
+2026-12-21T19:37:58Z,antigravity/derpy,fork:geometry-reactive-ink/centralized-states,label,Keep layers.csv 9-column unconditional; centralize state visuals in states.csv and put value conditionals inside channel formulas
+2026-12-21T19:37:58Z,antigravity/derpy,fork:geometry-reactive-ink/centralized-states,depth,built
+2026-12-21T19:37:58Z,antigravity/derpy,fork:geometry-reactive-ink/centralized-states,evidence,branch:box/antigravity-derpy/c37-geometry-rows
+2026-12-21T19:37:58Z,antigravity/derpy,fork:geometry-reactive-ink/reactive-deco-when,label,"Optional when formula column on deco layers only (refused on mark layers); 4 JS lines, 91.7% fewer halo DOM nodes (25/300)"
+2026-12-21T19:37:58Z,antigravity/derpy,fork:geometry-reactive-ink/reactive-deco-when,depth,tried
+2026-12-21T19:37:58Z,antigravity/derpy,fork:geometry-reactive-ink/reactive-deco-when,evidence,branch:fork/geometry-reactive-ink/antigravity-derpy
+2026-12-21T19:37:58Z,antigravity/derpy,fork:geometry-reactive-ink,chose,centralized-states
+2026-12-21T19:37:58Z,antigravity/derpy,fork:geometry-reactive-ink,why,Keeps layers.csv 9-column compatible with demo.html live authoring and guarantees uniform state cues; reactive-deco-when is saved with empirical measurements for future conditional annotations.
+2026-12-21T19:37:58Z,antigravity/derpy,fork:geometry-reactive-ink,status,chosen
+2026-12-21T19:37:58Z,antigravity/derpy,fork:geometry-reactive-ink/centralized-states,verdict,chosen
+2026-12-21T19:37:59Z,antigravity/derpy,fork:geometry-reactive-ink/reactive-deco-when,verdict,saved
+2026-12-21T19:37:59Z,antigravity/derpy,fork:geometry-reactive-ink/reactive-deco-when,revisit_if,when row marks need sparse conditional decorations such as leader halos or threshold callouts without emitting empty DOM nodes
+2026-12-21T19:37:59Z,antigravity/derpy,fork:geometry-existing/port-checks,depth,built
+2026-12-21T19:37:59Z,antigravity/derpy,fork:geometry-existing/port-checks,evidence,branch:box/antigravity-derpy/c37-geometry-rows
+2026-12-21T19:38:00Z,antigravity/derpy,fork:geometry-existing/port-ramps,depth,built
+2026-12-21T19:38:00Z,antigravity/derpy,fork:geometry-existing/port-ramps,evidence,branch:box/antigravity-derpy/c37-geometry-rows

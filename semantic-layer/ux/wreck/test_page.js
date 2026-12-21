@@ -34,7 +34,7 @@ const inked = (p, sel) => p.evaluate(s => { const c = document.querySelector(s),
   ok(await p.locator('#lsvg path.ln.on').count() >= 3, 'hovering dim_condition lights its lines');
 
   // tab 1: map + journey + card
-  ok(await inked(p, '#jdots') > 50, 'journey dots are drawn by the engine');
+  ok(await p.evaluate(() => { const gl = document.querySelector('#jgl'), c = document.createElement('canvas'); c.width = gl.width; c.height = gl.height; const g = c.getContext('2d'); g.drawImage(gl, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 16) if (d[i]) n++; return n; }) > 50, 'journey dots are drawn (graphics card)');
   ok(/patients had/.test(await p.textContent('#mapcap')), 'map caption names the cohort');
   ok(await p.evaluate(() => WRECK.J.cal === 1 && /20[12][0-9]/.test(document.querySelector('#daylbl').textContent)), 'the journey opens on the calendar clock (a date, not a day count)');
   await p.selectOption('#jclock', '0'); await p.waitForTimeout(150);
@@ -81,6 +81,25 @@ const inked = (p, sel) => p.evaluate(s => { const c = document.querySelector(s),
   await p.waitForTimeout(300);
   ok(/cache/.test(await p.textContent('#hud')), 'coming back to a condition answers from the map cache');
 
+  // the dots on the graphics card: WebGL2 draws them, every dot lands where the engine says, the CPU path is one pick
+  // away, and "everyone" with a million-dot pick holds the whole cohort
+  { await p.evaluate(() => { WRECK.J.playing = false; });
+    ok(await p.evaluate(() => WRECK.J.draw === 'gpu' && /graphics card/.test(document.querySelector('#daylbl').textContent)), 'the journey draws on the graphics card (WebGL2)');
+    const hit = await p.evaluate(() => new Promise(res => requestAnimationFrame(() => requestAnimationFrame(() => {
+      const w = WRECK.W, n = WRECK.J.sample; w.E.wb_jpos(WRECK.J.u);
+      const x = new Float32Array(w.mem.buffer, w.E.wb_jx() >>> 0, n), y = new Float32Array(w.mem.buffer, w.E.wb_jy() >>> 0, n), gl = document.querySelector('#jgl');
+      const c = document.createElement('canvas'); c.width = gl.width; c.height = gl.height; const g = c.getContext('2d'); g.drawImage(gl, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height).data; let on = 0, tried = 0;
+      for (let i = 0; i < n; i += Math.max(1, Math.floor(n / 400))) { const px = Math.round(x[i] - 0.5), py = Math.round(y[i] - 0.5); if (px < 0 || py < 0 || px >= c.width || py >= c.height) continue; tried++; if (d[(py * c.width + px) * 4 + 3] > 20) on++; }
+      res({ on, tried });
+    }))));
+    ok(hit.tried > 50 && hit.on === hit.tried, 'every sampled dot is inked on the graphics card where the engine puts it (' + hit.on + ' of ' + hit.tried + ')');
+    await p.selectOption('#jdraw', 'cpu'); await p.waitForTimeout(300);
+    ok(await inked(p, '#jdots') > 100 && /engine/.test(await p.textContent('#daylbl')), 'the CPU path draws the same dots when picked');
+    await p.selectOption('#jdraw', 'gpu'); await p.selectOption('#jwho', '1'); await p.selectOption('#jn', '1000000'); await p.waitForTimeout(1500);
+    const big = await p.evaluate(() => [WRECK.J.sample, WRECK.W.np]);
+    ok(big[0] > big[1] * 0.5 && /everyone|patients, every/.test(await p.textContent('#jcap')), 'everyone: ' + big[0] + ' dots of ' + big[1] + ' patients in one frame');
+    await p.selectOption('#jwho', '0'); await p.selectOption('#jn', '20000'); await p.waitForTimeout(600); }
   // the planes: adding a condition splits robots four ways, and "don't know" is its own button
   await p.selectOption('#addterm', String(await p.evaluate(() => WRECK.W.dIdx.copd)));
   const sides = await p.locator('#sides button').allTextContents();

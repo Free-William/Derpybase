@@ -1,0 +1,10 @@
+id,check,says,why
+G1,decoded,"Every set bit has a flags.csv row with a label, meaning and source; every known coded field holds a code with a values.csv row; values rows belong to a coded field, use codes 0..k-1 with no gaps inside the field's width, and never list one value twice.",A bit with no decoding row can't explain itself.
+G2,unique,"Every flags.csv span is valid (bit >= 0, width >= 1, a flag is one bit), spans never overlap, every one ends inside lane_bits, and flag names are unique across all sets.","Two meanings for one bit, or a bit past the lane, silently corrupts every reader."
+G3,sealed,"Sealed meanings never change: every (set, bit, width, kind, flag) in seal.csv and every (set, flag, code, value) in seal-values.csv is still there. Labels may be reworded; retired bits and codes stay reserved.",Packed values written last year must decode the same way next year; retired bits stay retired.
+G4,yes_in_known,"Every yes bit, and every nonzero coded field, sits under a known bit.",A yes without known is a quiet guess.
+G5,approved_in_known,Every approved bit is also a known bit.,"Approval is of an answer, so there must be one."
+G6,held_outside_known,"No bit is both held and known, and every held bit has a holds row with a reason.","Held means not answered yet, with a reason someone can act on."
+G7,round_trip,"Unpacking the planes gives back exactly the tall rows (value, approval, held) they were packed from.","The packed form is a view of the rows, never a second truth."
+G8,versioned,"Every packed row names the set version it was packed with, and a reader with another version refuses it.",A new decoding row must not be read against old bits.
+G9,targets_fit,The set's lane_bits is no wider than the smallest max_bits of its targets in bi.csv.,A Tableau test on bit 40 would round through a float and give wrong answers.

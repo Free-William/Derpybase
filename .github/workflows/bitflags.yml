@@ -1,0 +1,36 @@
+# Bit flags (modules/bitflags): the gate's tests and mutants on synthetic Gearwell robots, the kernels lowered to C and
+# WebAssembly from Derpish's lowering rows, and the views must be current.
+name: bitflags
+
+on:
+  pull_request:
+    paths: ["modules/bitflags/**", "data/examples/gearwell/sim.py", "data/examples/gearwell/spec/**", "modules/derpish/rows/lowering.csv", ".github/workflows/bitflags.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/bitflags/**", "modules/derpish/rows/lowering.csv"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bitflags:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Optional engines
+        run: |
+          pip install duckdb numpy
+          sudo apt-get install -y lld  # wasm-ld, for the WebAssembly rung of machine.py (clang and node are on the runner)
+      - name: Tests
+        run: python modules/bitflags/test_bitflags.py
+      - name: Gate
+        run: python modules/bitflags/bitflags.py gate
+      - name: Views are current
+        run: |
+          python modules/bitflags/bitflags.py build
+          git diff --exit-code modules/bitflags/views

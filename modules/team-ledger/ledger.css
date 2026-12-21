@@ -57,6 +57,7 @@ details summary { cursor:pointer; font-weight:600; margin:10px 0 4px; }
 .seg:hover rect, .seg:focus-visible rect { filter:brightness(.88); stroke:var(--ink); }
 .seg.here { cursor:default; }
 .seglabel { font-size:11px; fill:#1c1c21; pointer-events:none; }
+.seglabel.muted { fill:var(--muted); }
 .ownshare { fill:none; stroke:var(--muted); stroke-dasharray:3 3; }
 .guide { stroke:var(--line); }
 .caret { fill:none; stroke:var(--muted); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }

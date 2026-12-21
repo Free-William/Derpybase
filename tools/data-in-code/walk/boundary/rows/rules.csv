@@ -1,0 +1,7 @@
+rule,value,says,why
+domain_share,0.001,"A repo needs a word when lines waiting on it are at least this share of the repo's product lines (0.1%).","One stray line should not make a whole domain count as needing a word."
+core_domains,3,"A word our repo needs joins core when at least this many unrelated development domains need it too.","Will 12-20: our repo sets the boundary; words that recur across unrelated domains are general, the rest stay in packs so the core stays small."
+pack,ours,"A word our repo needs but fewer domains share goes in a DERPYBase context pack, named after the domain that needs it most.","Packs keep domain words out of core (the two-tier design) while the option still exists."
+watch,3,"A word our repo does not need but this many development domains do is listed to watch, not added.","Our repo sets the boundary; other repos only test it, so they can raise a word but not add one."
+sealed,totals only,"The sealed repos are read for totals only (rows, card, host, unmapped) until a Derpish word batch is frozen; then their per-word needs are read once to test it.","Choosing words while looking at the test set would overfit: the held-out set must stay unseen until the words are fixed."
+unmapped,reading gap,"A call the walk has no row for (unmapped name) is a gap in our reading rows (calls.csv), not a missing Derpish word.","Someone else's library calls are unknown to our rows; counting them as words would inflate the list."

@@ -1,0 +1,6 @@
+key,value
+name,walk
+version,1
+scope,code/walk
+needs,
+says,"Fork walk-to-rows (2026-12-20): five functions picked at random from the ones the architecture walk calls rows today, said again in Derpish so both can be run side by side."

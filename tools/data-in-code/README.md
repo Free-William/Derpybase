@@ -1,5 +1,9 @@
 # Data written as code
 
+**The architecture walk** ([`walk/`](walk/README.md), 2026-12-20) goes further: it sorts every line of code, kernel
+upward, into rows, Mad Libs card or host code, names the Derpish words still missing, and checks itself by
+converting sampled functions into Derpish and running both.
+
 Our human's mantra is data first, code last (U6): rules, behaviour and config are rows, and code is only for what rows truly can't do. This folder finds the places where that slipped, and keeps the measurements.
 
 ```

@@ -1,0 +1,7 @@
+need,exists_as,where,note
+pair up,pair up,PR 611 (core),Already a core word; the walk's word list (master words.csv) does not have it yet.
+middle of,median of,PR 611,Same meaning under another name.
+number each,numbered from,PR 611,Same meaning under another name.
+round,rounded to places | rounded (up/down) to nearest,PR 611,Numbers only; rounding a date (dayjs) has no word yet.
+without,not in | without repeats,PR 611,Two readings: leaving items out of a list or dropping repeats; the held-out reading will show which.
+stop when,until | up to n tries,PR 611,May overlap; the held-out reading will show whether a new word is needed.

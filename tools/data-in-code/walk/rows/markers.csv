@@ -1,0 +1,502 @@
+lang,match,pattern,kind,why
+py,prefix,sqlite3,db,A database engine does the storing.
+py,prefix,duckdb,db,A database engine does the storing.
+py,prefix,psycopg,db,A database engine does the storing.
+py,prefix,psycopg2,db,A database engine does the storing.
+py,prefix,pyodbc,db,A database engine does the storing.
+py,prefix,sqlalchemy,db,A database engine does the storing.
+py,prefix,subprocess,process,Processes and threads are the machine.
+py,prefix,multiprocessing,process,Processes and threads are the machine.
+py,prefix,threading,process,Processes and threads are the machine.
+py,prefix,asyncio,process,Processes and threads are the machine.
+py,prefix,signal,process,Processes and threads are the machine.
+py,prefix,concurrent,process,Processes and threads are the machine.
+py,prefix,os.fork,process,Processes and threads are the machine.
+py,prefix,os.kill,process,Processes and threads are the machine.
+py,prefix,os.system,process,Processes and threads are the machine.
+py,prefix,os.popen,process,Processes and threads are the machine.
+py,prefix,os.getpid,process,Processes and threads are the machine.
+py,prefix,socket,net,The network is outside the program.
+py,prefix,http,net,The network is outside the program.
+py,prefix,urllib,net,The network is outside the program.
+py,prefix,requests,net,The network is outside the program.
+py,prefix,ssl,net,The network is outside the program.
+py,prefix,smtplib,net,The network is outside the program.
+py,prefix,email,net,The network is outside the program.
+py,prefix,ftplib,net,The network is outside the program.
+py,prefix,websocket,net,The network is outside the program.
+py,prefix,webbrowser,net,The network is outside the program.
+py,prefix,os,io,Files and folders.
+py,prefix,shutil,io,Files and folders.
+py,prefix,tempfile,io,Files and folders.
+py,prefix,glob,io,Files and folders.
+py,prefix,pathlib,io,Files and folders.
+py,prefix,zipfile,io,Files and folders.
+py,prefix,tarfile,io,Files and folders.
+py,prefix,gzip,io,Files and folders.
+py,prefix,bz2,io,Files and folders.
+py,prefix,lzma,io,Files and folders.
+py,prefix,io,io,Files and folders.
+py,prefix,fnmatch,io,Files and folders.
+py,prefix,fcntl,io,Files and folders.
+py,prefix,stat,io,Files and folders.
+py,prefix,filecmp,io,Files and folders.
+py,name,open,io,Files and the console.
+py,name,print,io,Files and the console.
+py,name,input,io,Files and the console.
+py,prefix,sys,io,Interpreter and console.
+py,prefix,json,format,Reading or writing a file format (a reads-as row could name it; a host parser does it).
+py,prefix,pickle,format,Reading or writing a file format (a reads-as row could name it; a host parser does it).
+py,prefix,marshal,format,Reading or writing a file format (a reads-as row could name it; a host parser does it).
+py,prefix,base64,format,Reading or writing a file format (a reads-as row could name it; a host parser does it).
+py,prefix,binascii,format,Reading or writing a file format (a reads-as row could name it; a host parser does it).
+py,prefix,xml,format,Reading or writing a file format (a reads-as row could name it; a host parser does it).
+py,prefix,html.parser,format,Reading or writing a file format (a reads-as row could name it; a host parser does it).
+py,prefix,tomllib,format,Reading or writing a file format (a reads-as row could name it; a host parser does it).
+py,prefix,yaml,format,Reading or writing a file format (a reads-as row could name it; a host parser does it).
+py,prefix,configparser,format,Reading or writing a file format (a reads-as row could name it; a host parser does it).
+py,prefix,csv.writer,format,Reading or writing a file format (a reads-as row could name it; a host parser does it).
+py,prefix,csv.DictWriter,format,Reading or writing a file format (a reads-as row could name it; a host parser does it).
+py,prefix,hashlib,bits,"Hashes, codes and checksums are bit-level host functions."
+py,prefix,hmac,bits,"Hashes, codes and checksums are bit-level host functions."
+py,prefix,secrets,bits,"Hashes, codes and checksums are bit-level host functions."
+py,prefix,uuid,bits,"Hashes, codes and checksums are bit-level host functions."
+py,prefix,zlib,bits,"Hashes, codes and checksums are bit-level host functions."
+py,prefix,crypt,bits,"Hashes, codes and checksums are bit-level host functions."
+py,prefix,random,random,Randomness comes from the host.
+py,prefix,time,clock,"The clock is a context row, filled by the host (T010 now kept out of core on purpose)."
+py,prefix,datetime.datetime.now,clock,"The clock is a context row, filled by the host (T010 now kept out of core on purpose)."
+py,prefix,datetime.datetime.utcnow,clock,"The clock is a context row, filled by the host (T010 now kept out of core on purpose)."
+py,prefix,datetime.date.today,clock,"The clock is a context row, filled by the host (T010 now kept out of core on purpose)."
+py,prefix,datetime.now,clock,"The clock is a context row, filled by the host (T010 now kept out of core on purpose)."
+py,prefix,date.today,clock,"The clock is a context row, filled by the host (T010 now kept out of core on purpose)."
+py,prefix,datetime.utcnow,clock,"The clock is a context row, filled by the host (T010 now kept out of core on purpose)."
+py,prefix,struct,bits,Raw memory layout.
+py,prefix,ctypes,bits,Raw memory layout.
+py,prefix,mmap,bits,Raw memory layout.
+py,prefix,array,bits,Raw memory layout.
+py,prefix,cffi,bits,Raw memory layout.
+py,prefix,numpy,lib,An outside library does the work.
+py,prefix,pandas,lib,An outside library does the work.
+py,prefix,scipy,lib,An outside library does the work.
+py,prefix,torch,lib,An outside library does the work.
+py,prefix,sklearn,lib,An outside library does the work.
+py,prefix,PIL,lib,An outside library does the work.
+py,prefix,matplotlib,lib,An outside library does the work.
+py,prefix,playwright,lib,An outside library does the work.
+py,prefix,pyarrow,lib,An outside library does the work.
+py,prefix,polars,lib,An outside library does the work.
+py,prefix,onnxruntime,lib,An outside library does the work.
+py,prefix,llama_cpp,lib,An outside library does the work.
+py,prefix,ollama,lib,An outside library does the work.
+py,prefix,unittest,test,Test harness.
+py,prefix,pytest,test,Test harness.
+py,prefix,doctest,test,Test harness.
+py,prefix,logging,sys,Interpreter internals.
+py,prefix,warnings,sys,Interpreter internals.
+py,prefix,traceback,sys,Interpreter internals.
+py,prefix,inspect,sys,Interpreter internals.
+py,prefix,importlib,sys,Interpreter internals.
+py,prefix,platform,sys,Interpreter internals.
+py,prefix,getpass,sys,Interpreter internals.
+py,prefix,locale,sys,Interpreter internals.
+py,prefix,atexit,sys,Interpreter internals.
+py,prefix,gc,sys,Interpreter internals.
+py,prefix,ctypes.util,sys,Interpreter internals.
+py,prefix,argparse.ArgumentParser.parse_args,io,Reading the command line.
+py,method,write,io,"A method that reads, writes or runs something outside the program."
+py,method,read,io,"A method that reads, writes or runs something outside the program."
+py,method,readline,io,"A method that reads, writes or runs something outside the program."
+py,method,readlines,io,"A method that reads, writes or runs something outside the program."
+py,method,close,io,"A method that reads, writes or runs something outside the program."
+py,method,flush,io,"A method that reads, writes or runs something outside the program."
+py,method,seek,io,"A method that reads, writes or runs something outside the program."
+py,method,communicate,io,"A method that reads, writes or runs something outside the program."
+py,method,wait,io,"A method that reads, writes or runs something outside the program."
+py,method,kill,io,"A method that reads, writes or runs something outside the program."
+py,method,terminate,io,"A method that reads, writes or runs something outside the program."
+py,method,execute,io,"A method that reads, writes or runs something outside the program."
+py,method,executemany,io,"A method that reads, writes or runs something outside the program."
+py,method,executescript,io,"A method that reads, writes or runs something outside the program."
+py,method,fetchone,io,"A method that reads, writes or runs something outside the program."
+py,method,fetchall,io,"A method that reads, writes or runs something outside the program."
+py,method,fetchmany,io,"A method that reads, writes or runs something outside the program."
+py,method,commit,io,"A method that reads, writes or runs something outside the program."
+py,method,rollback,io,"A method that reads, writes or runs something outside the program."
+py,method,cursor,io,"A method that reads, writes or runs something outside the program."
+py,method,connect,io,"A method that reads, writes or runs something outside the program."
+py,method,sendall,io,"A method that reads, writes or runs something outside the program."
+py,method,recv,io,"A method that reads, writes or runs something outside the program."
+py,method,send,io,"A method that reads, writes or runs something outside the program."
+py,method,listen,io,"A method that reads, writes or runs something outside the program."
+py,method,accept,io,"A method that reads, writes or runs something outside the program."
+py,method,bind_socket,io,"A method that reads, writes or runs something outside the program."
+py,method,mkdir,io,"A method that reads, writes or runs something outside the program."
+py,method,makedirs,io,"A method that reads, writes or runs something outside the program."
+py,method,unlink,io,"A method that reads, writes or runs something outside the program."
+py,method,rename,io,"A method that reads, writes or runs something outside the program."
+py,method,exists,io,"A method that reads, writes or runs something outside the program."
+py,method,is_file,io,"A method that reads, writes or runs something outside the program."
+py,method,is_dir,io,"A method that reads, writes or runs something outside the program."
+py,method,iterdir,io,"A method that reads, writes or runs something outside the program."
+py,method,read_text,io,"A method that reads, writes or runs something outside the program."
+py,method,write_text,io,"A method that reads, writes or runs something outside the program."
+py,method,read_bytes,io,"A method that reads, writes or runs something outside the program."
+py,method,write_bytes,io,"A method that reads, writes or runs something outside the program."
+py,method,resolve,io,"A method that reads, writes or runs something outside the program."
+py,method,glob,io,"A method that reads, writes or runs something outside the program."
+py,method,rglob,io,"A method that reads, writes or runs something outside the program."
+py,method,stat,io,"A method that reads, writes or runs something outside the program."
+py,method,chmod,io,"A method that reads, writes or runs something outside the program."
+py,stmt,try,io,"Handling outside failures, resources or shared state."
+py,stmt,with,io,"Handling outside failures, resources or shared state."
+py,stmt,asyncwith,io,"Handling outside failures, resources or shared state."
+py,stmt,asyncfor,io,"Handling outside failures, resources or shared state."
+py,stmt,global,io,"Handling outside failures, resources or shared state."
+py,stmt,nonlocal,io,"Handling outside failures, resources or shared state."
+py,stmt,await,io,"Handling outside failures, resources or shared state."
+js,prefix,document,dom,The page and the browser.
+js,prefix,window,dom,The page and the browser.
+js,prefix,navigator,dom,The page and the browser.
+js,prefix,location,dom,The page and the browser.
+js,prefix,history,dom,The page and the browser.
+js,prefix,localStorage,dom,The page and the browser.
+js,prefix,sessionStorage,dom,The page and the browser.
+js,prefix,indexedDB,dom,The page and the browser.
+js,prefix,customElements,dom,The page and the browser.
+js,prefix,getComputedStyle,dom,The page and the browser.
+js,prefix,matchMedia,dom,The page and the browser.
+js,prefix,alert,dom,The page and the browser.
+js,prefix,confirm,dom,The page and the browser.
+js,prefix,prompt,dom,The page and the browser.
+js,prefix,fetch,net,Network and workers.
+js,prefix,XMLHttpRequest,net,Network and workers.
+js,prefix,WebSocket,net,Network and workers.
+js,prefix,EventSource,net,Network and workers.
+js,prefix,navigator.sendBeacon,net,Network and workers.
+js,prefix,Worker,net,Network and workers.
+js,prefix,SharedWorker,net,Network and workers.
+js,prefix,BroadcastChannel,net,Network and workers.
+js,prefix,postMessage,net,Network and workers.
+js,prefix,importScripts,net,Network and workers.
+js,prefix,console,io,Console output.
+js,prefix,setTimeout,clock,Time and animation frames come from the host.
+js,prefix,setInterval,clock,Time and animation frames come from the host.
+js,prefix,clearTimeout,clock,Time and animation frames come from the host.
+js,prefix,clearInterval,clock,Time and animation frames come from the host.
+js,prefix,requestAnimationFrame,clock,Time and animation frames come from the host.
+js,prefix,cancelAnimationFrame,clock,Time and animation frames come from the host.
+js,prefix,performance,clock,Time and animation frames come from the host.
+js,prefix,Date.now,clock,Time and animation frames come from the host.
+js,prefix,queueMicrotask,clock,Time and animation frames come from the host.
+js,prefix,requestIdleCallback,clock,Time and animation frames come from the host.
+js,prefix,Math.random,random,Randomness comes from the host.
+js,prefix,crypto,random,Randomness comes from the host.
+js,prefix,JSON,format,Reading or writing a format via the host.
+js,prefix,TextEncoder,format,Reading or writing a format via the host.
+js,prefix,TextDecoder,format,Reading or writing a format via the host.
+js,prefix,atob,format,Reading or writing a format via the host.
+js,prefix,btoa,format,Reading or writing a format via the host.
+js,prefix,Blob,format,Reading or writing a format via the host.
+js,prefix,File,format,Reading or writing a format via the host.
+js,prefix,FileReader,format,Reading or writing a format via the host.
+js,prefix,URL,format,Reading or writing a format via the host.
+js,prefix,URLSearchParams,format,Reading or writing a format via the host.
+js,prefix,DOMParser,format,Reading or writing a format via the host.
+js,prefix,XMLSerializer,format,Reading or writing a format via the host.
+js,prefix,Response,format,Reading or writing a format via the host.
+js,prefix,Request,format,Reading or writing a format via the host.
+js,prefix,FormData,format,Reading or writing a format via the host.
+js,prefix,structuredClone.bad,format,Reading or writing a format via the host.
+js,prefix,WebAssembly,bits,Raw memory.
+js,prefix,SharedArrayBuffer,bits,Raw memory.
+js,prefix,Atomics,bits,Raw memory.
+js,prefix,ArrayBuffer,bits,Raw memory.
+js,prefix,DataView,bits,Raw memory.
+js,prefix,Uint8Array,bits,Raw memory.
+js,prefix,Int8Array,bits,Raw memory.
+js,prefix,Uint16Array,bits,Raw memory.
+js,prefix,Int16Array,bits,Raw memory.
+js,prefix,Uint32Array,bits,Raw memory.
+js,prefix,Int32Array,bits,Raw memory.
+js,prefix,Float32Array,bits,Raw memory.
+js,prefix,Float64Array,bits,Raw memory.
+js,prefix,BigInt64Array,bits,Raw memory.
+js,prefix,BigUint64Array,bits,Raw memory.
+js,prefix,Uint8ClampedArray,bits,Raw memory.
+js,prefix,BigInt,bits,Raw memory.
+js,prefix,AudioContext,sound,Sound comes from the host.
+js,prefix,OfflineAudioContext,sound,Sound comes from the host.
+js,prefix,Audio,sound,Sound comes from the host.
+js,prefix,speechSynthesis,sound,Sound comes from the host.
+js,prefix,SpeechSynthesisUtterance,sound,Sound comes from the host.
+js,prefix,MediaRecorder,sound,Sound comes from the host.
+js,prefix,Image,draw,Drawing surfaces.
+js,prefix,OffscreenCanvas,draw,Drawing surfaces.
+js,prefix,Path2D,draw,Drawing surfaces.
+js,prefix,createImageBitmap,draw,Drawing surfaces.
+js,prefix,ImageData,draw,Drawing surfaces.
+js,prefix,require,io,Node host APIs.
+js,prefix,process,io,Node host APIs.
+js,prefix,fs,io,Node host APIs.
+js,prefix,path,io,Node host APIs.
+js,prefix,child_process,io,Node host APIs.
+js,prefix,http,io,Node host APIs.
+js,prefix,https,io,Node host APIs.
+js,prefix,os,io,Node host APIs.
+js,prefix,module,io,Node host APIs.
+js,prefix,__dirname,io,Node host APIs.
+js,prefix,Buffer,io,Node host APIs.
+js,prefix,d3,lib,An outside library does the work.
+js,prefix,Chart,lib,An outside library does the work.
+js,prefix,cytoscape,lib,An outside library does the work.
+js,prefix,acorn,lib,An outside library does the work.
+js,prefix,esbuild,lib,An outside library does the work.
+js,prefix,puppeteer,lib,An outside library does the work.
+js,prefix,playwright,lib,An outside library does the work.
+js,prefix,tableau,lib,An outside library does the work.
+js,prefix,powerbi,lib,An outside library does the work.
+js,prefix,IntersectionObserver,dom,Browser events.
+js,prefix,ResizeObserver,dom,Browser events.
+js,prefix,MutationObserver,dom,Browser events.
+js,prefix,Event,dom,Browser events.
+js,prefix,CustomEvent,dom,Browser events.
+js,prefix,KeyboardEvent,dom,Browser events.
+js,prefix,MouseEvent,dom,Browser events.
+js,prefix,PointerEvent,dom,Browser events.
+js,method,getContext,draw,Canvas drawing calls.
+js,method,fillRect,draw,Canvas drawing calls.
+js,method,strokeRect,draw,Canvas drawing calls.
+js,method,clearRect,draw,Canvas drawing calls.
+js,method,beginPath,draw,Canvas drawing calls.
+js,method,closePath,draw,Canvas drawing calls.
+js,method,moveTo,draw,Canvas drawing calls.
+js,method,lineTo,draw,Canvas drawing calls.
+js,method,arc,draw,Canvas drawing calls.
+js,method,arcTo,draw,Canvas drawing calls.
+js,method,bezierCurveTo,draw,Canvas drawing calls.
+js,method,quadraticCurveTo,draw,Canvas drawing calls.
+js,method,ellipse,draw,Canvas drawing calls.
+js,method,rect,draw,Canvas drawing calls.
+js,method,fill,draw,Canvas drawing calls.
+js,method,stroke,draw,Canvas drawing calls.
+js,method,fillText,draw,Canvas drawing calls.
+js,method,strokeText,draw,Canvas drawing calls.
+js,method,measureText,draw,Canvas drawing calls.
+js,method,save,draw,Canvas drawing calls.
+js,method,restore,draw,Canvas drawing calls.
+js,method,translate,draw,Canvas drawing calls.
+js,method,rotate,draw,Canvas drawing calls.
+js,method,scale,draw,Canvas drawing calls.
+js,method,setTransform,draw,Canvas drawing calls.
+js,method,resetTransform,draw,Canvas drawing calls.
+js,method,drawImage,draw,Canvas drawing calls.
+js,method,createLinearGradient,draw,Canvas drawing calls.
+js,method,createRadialGradient,draw,Canvas drawing calls.
+js,method,addColorStop,draw,Canvas drawing calls.
+js,method,setLineDash,draw,Canvas drawing calls.
+js,method,clip,draw,Canvas drawing calls.
+js,method,getImageData,draw,Canvas drawing calls.
+js,method,putImageData,draw,Canvas drawing calls.
+js,method,createPattern,draw,Canvas drawing calls.
+js,method,roundRect,draw,Canvas drawing calls.
+js,method,isPointInPath,draw,Canvas drawing calls.
+js,method,querySelector,dom,Page element calls.
+js,method,querySelectorAll,dom,Page element calls.
+js,method,getElementById,dom,Page element calls.
+js,method,getElementsByClassName,dom,Page element calls.
+js,method,getElementsByTagName,dom,Page element calls.
+js,method,createElement,dom,Page element calls.
+js,method,createElementNS,dom,Page element calls.
+js,method,createTextNode,dom,Page element calls.
+js,method,appendChild,dom,Page element calls.
+js,method,append,dom,Page element calls.
+js,method,prepend,dom,Page element calls.
+js,method,removeChild,dom,Page element calls.
+js,method,remove,dom,Page element calls.
+js,method,replaceChildren,dom,Page element calls.
+js,method,replaceWith,dom,Page element calls.
+js,method,insertBefore,dom,Page element calls.
+js,method,insertAdjacentHTML,dom,Page element calls.
+js,method,insertAdjacentElement,dom,Page element calls.
+js,method,cloneNode,dom,Page element calls.
+js,method,setAttribute,dom,Page element calls.
+js,method,setAttributeNS,dom,Page element calls.
+js,method,getAttribute,dom,Page element calls.
+js,method,removeAttribute,dom,Page element calls.
+js,method,toggleAttribute,dom,Page element calls.
+js,method,hasAttribute,dom,Page element calls.
+js,method,addEventListener,dom,Page element calls.
+js,method,removeEventListener,dom,Page element calls.
+js,method,dispatchEvent,dom,Page element calls.
+js,method,preventDefault,dom,Page element calls.
+js,method,stopPropagation,dom,Page element calls.
+js,method,focus,dom,Page element calls.
+js,method,blur,dom,Page element calls.
+js,method,click,dom,Page element calls.
+js,method,scrollIntoView,dom,Page element calls.
+js,method,scrollTo,dom,Page element calls.
+js,method,getBoundingClientRect,dom,Page element calls.
+js,method,closest,dom,Page element calls.
+js,method,contains,dom,Page element calls.
+js,method,matches,dom,Page element calls.
+js,method,requestFullscreen,dom,Page element calls.
+js,method,setPointerCapture,dom,Page element calls.
+js,method,releasePointerCapture,dom,Page element calls.
+js,method,showModal,dom,Page element calls.
+js,method,attachShadow,dom,Page element calls.
+js,method,animate,dom,Page element calls.
+js,method,toggle,dom,Page element calls.
+js,method,connect,sound,Web Audio calls.
+js,method,disconnect,sound,Web Audio calls.
+js,method,start,sound,Web Audio calls.
+js,method,stop,sound,Web Audio calls.
+js,method,createOscillator,sound,Web Audio calls.
+js,method,createGain,sound,Web Audio calls.
+js,method,createBiquadFilter,sound,Web Audio calls.
+js,method,createBufferSource,sound,Web Audio calls.
+js,method,createBuffer,sound,Web Audio calls.
+js,method,decodeAudioData,sound,Web Audio calls.
+js,method,setValueAtTime,sound,Web Audio calls.
+js,method,linearRampToValueAtTime,sound,Web Audio calls.
+js,method,exponentialRampToValueAtTime,sound,Web Audio calls.
+js,method,setTargetAtTime,sound,Web Audio calls.
+js,method,createAnalyser,sound,Web Audio calls.
+js,method,createStereoPanner,sound,Web Audio calls.
+js,method,createDynamicsCompressor,sound,Web Audio calls.
+js,method,createConvolver,sound,Web Audio calls.
+js,method,then,io,Promises and host reads.
+js,method,catch,io,Promises and host reads.
+js,method,finally,io,Promises and host reads.
+js,method,json,io,Promises and host reads.
+js,method,text,io,Promises and host reads.
+js,method,arrayBuffer,io,Promises and host reads.
+js,method,blob,io,Promises and host reads.
+js,method,readAsText,io,Promises and host reads.
+js,method,readAsDataURL,io,Promises and host reads.
+js,method,toDataURL,io,Promises and host reads.
+js,method,toBlob,io,Promises and host reads.
+js,method,writeText,io,Promises and host reads.
+js,method,readText,io,Promises and host reads.
+js,method,play,io,Promises and host reads.
+js,method,pause,io,Promises and host reads.
+js,prop,innerHTML,dom,"Writing a page, canvas or audio property."
+js,readprop,innerHTML,dom,Reading a page-only property.
+js,prop,outerHTML,dom,"Writing a page, canvas or audio property."
+js,readprop,outerHTML,dom,Reading a page-only property.
+js,prop,textContent,dom,"Writing a page, canvas or audio property."
+js,readprop,textContent,dom,Reading a page-only property.
+js,prop,innerText,dom,"Writing a page, canvas or audio property."
+js,readprop,innerText,dom,Reading a page-only property.
+js,prop,className,dom,"Writing a page, canvas or audio property."
+js,prop,classList,dom,"Writing a page, canvas or audio property."
+js,readprop,classList,dom,Reading a page-only property.
+js,prop,style,dom,"Writing a page, canvas or audio property."
+js,readprop,style,dom,Reading a page-only property.
+js,prop,value,dom,"Writing a page, canvas or audio property."
+js,prop,checked,dom,"Writing a page, canvas or audio property."
+js,prop,disabled,dom,"Writing a page, canvas or audio property."
+js,prop,hidden,dom,"Writing a page, canvas or audio property."
+js,prop,src,dom,"Writing a page, canvas or audio property."
+js,prop,href,dom,"Writing a page, canvas or audio property."
+js,prop,dataset,dom,"Writing a page, canvas or audio property."
+js,readprop,dataset,dom,Reading a page-only property.
+js,prop,onclick,dom,"Writing a page, canvas or audio property."
+js,prop,oninput,dom,"Writing a page, canvas or audio property."
+js,prop,onchange,dom,"Writing a page, canvas or audio property."
+js,prop,onkeydown,dom,"Writing a page, canvas or audio property."
+js,prop,onpointerdown,dom,"Writing a page, canvas or audio property."
+js,prop,onpointermove,dom,"Writing a page, canvas or audio property."
+js,prop,onpointerup,dom,"Writing a page, canvas or audio property."
+js,prop,onload,dom,"Writing a page, canvas or audio property."
+js,prop,width,dom,"Writing a page, canvas or audio property."
+js,prop,height,dom,"Writing a page, canvas or audio property."
+js,prop,scrollTop,dom,"Writing a page, canvas or audio property."
+js,readprop,scrollTop,dom,Reading a page-only property.
+js,prop,scrollLeft,dom,"Writing a page, canvas or audio property."
+js,readprop,scrollLeft,dom,Reading a page-only property.
+js,prop,clientWidth,dom,"Writing a page, canvas or audio property."
+js,readprop,clientWidth,dom,Reading a page-only property.
+js,prop,clientHeight,dom,"Writing a page, canvas or audio property."
+js,readprop,clientHeight,dom,Reading a page-only property.
+js,prop,offsetWidth,dom,"Writing a page, canvas or audio property."
+js,readprop,offsetWidth,dom,Reading a page-only property.
+js,prop,offsetHeight,dom,"Writing a page, canvas or audio property."
+js,readprop,offsetHeight,dom,Reading a page-only property.
+js,prop,lineWidth,dom,"Writing a page, canvas or audio property."
+js,prop,fillStyle,dom,"Writing a page, canvas or audio property."
+js,prop,strokeStyle,dom,"Writing a page, canvas or audio property."
+js,prop,font,dom,"Writing a page, canvas or audio property."
+js,prop,textAlign,dom,"Writing a page, canvas or audio property."
+js,prop,textBaseline,dom,"Writing a page, canvas or audio property."
+js,prop,globalAlpha,dom,"Writing a page, canvas or audio property."
+js,prop,lineCap,dom,"Writing a page, canvas or audio property."
+js,prop,lineJoin,dom,"Writing a page, canvas or audio property."
+js,prop,shadowBlur,dom,"Writing a page, canvas or audio property."
+js,prop,shadowColor,dom,"Writing a page, canvas or audio property."
+js,prop,globalCompositeOperation,dom,"Writing a page, canvas or audio property."
+js,prop,currentTime,dom,"Writing a page, canvas or audio property."
+js,prop,gain,dom,"Writing a page, canvas or audio property."
+js,prop,frequency,dom,"Writing a page, canvas or audio property."
+js,stmt,try,io,Handling outside failures or waiting on the host.
+js,stmt,await,io,Handling outside failures or waiting on the host.
+js,stmt,asyncfn,io,Handling outside failures or waiting on the host.
+py,cli,ArgumentParser,cli,"Command-line options are a table (rule cli, rows:data)."
+py,cli,add_argument,cli,Command-line options are a table.
+py,cli,add_parser,cli,Command-line options are a table.
+py,cli,add_subparsers,cli,Command-line options are a table.
+py,cli,add_argument_group,cli,Command-line options are a table.
+py,cli,add_mutually_exclusive_group,cli,Command-line options are a table.
+py,cli,set_defaults,cli,Command-line options are a table.
+py,method,parse_args,io,Reading the command line.
+py,method,choice,random,Randomness comes from the host.
+py,method,choices,random,Randomness comes from the host.
+py,method,shuffle,random,Randomness comes from the host.
+py,method,randint,random,Randomness comes from the host.
+py,method,uniform,random,Randomness comes from the host.
+py,method,gauss,random,Randomness comes from the host.
+py,method,sample,random,Randomness comes from the host.
+py,method,randrange,random,Randomness comes from the host.
+py,method,random,random,Randomness comes from the host.
+py,method,writerow,io,Writing a file.
+py,method,writerows,io,Writing a file.
+py,method,writeheader,io,Writing a file.
+py,method,send_header,net,An HTTP server answers.
+py,method,send_response,net,An HTTP server answers.
+py,method,end_headers,net,An HTTP server answers.
+py,method,getvalue,io,A string buffer.
+py,prefix,ast,lib,Parsing Python is the host's own parser (the code-layer and lowering tools read code).
+py,prefix,xml,format,Parsing XML.
+js,method,setUint32,bits,Raw memory.
+js,method,setUint8,bits,Raw memory.
+js,method,setInt32,bits,Raw memory.
+js,method,setFloat32,bits,Raw memory.
+js,method,setFloat64,bits,Raw memory.
+js,method,getUint32,bits,Raw memory.
+js,method,getUint8,bits,Raw memory.
+js,method,getFloat32,bits,Raw memory.
+js,method,getFloat64,bits,Raw memory.
+js,method,setSelectionRange,dom,Page element calls.
+js,method,setData,dom,Drag and drop.
+js,method,getData,dom,Drag and drop.
+js,method,uniform4f,draw,GPU drawing.
+js,method,createBindGroupLayout,draw,GPU drawing.
+js,method,createBuffer,draw,GPU drawing.
+js,method,createShaderModule,draw,GPU drawing.
+js,method,createRenderPipeline,draw,GPU drawing.
+js,method,createComputePipeline,draw,GPU drawing.
+js,method,createBindGroup,draw,GPU drawing.
+js,method,writeBuffer,draw,GPU drawing.
+js,method,beginRenderPass,draw,GPU drawing.
+js,method,beginComputePass,draw,GPU drawing.
+js,method,dispatchWorkgroups,draw,GPU drawing.
+js,method,submit,draw,GPU drawing.
+js,method,createCommandEncoder,draw,GPU drawing.
+js,method,bufferData,draw,GPU drawing.
+js,method,drawArrays,draw,GPU drawing.
+js,method,drawElements,draw,GPU drawing.
+js,method,uniform1f,draw,GPU drawing.
+js,method,uniform2f,draw,GPU drawing.
+js,method,useProgram,draw,GPU drawing.
+js,method,shaderSource,draw,GPU drawing.
+js,method,compileShader,draw,GPU drawing.

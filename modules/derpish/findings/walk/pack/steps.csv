@@ -1,0 +1,95 @@
+program,scope,step,name,word,args
+may see,code/walk,1,answer,keep,problems|seen by
+seen by,code/walk,1,scope,field,"it|""scope"""
+seen by,code/walk,2,status,field,"it|""status"""
+seen by,code/walk,3,is master,is,"viewer|""gm"""
+seen by,code/walk,4,party,is,"scope|""party"""
+seen by,code/walk,5,their own,is,scope|viewer
+seen by,code/walk,6,in reach,any of,party|their own
+seen by,code/walk,7,scope ok,any of,is master|in reach
+seen by,code/walk,8,rumour,is,"status|""rumour"""
+seen by,code/walk,9,plain,not,rumour
+seen by,code/walk,10,status ok,any of,plain|with rumours
+seen by,code/walk,11,answer,both,scope ok|status ok
+headroom,code/walk,1,no window,is empty,window used
+headroom,code/walk,2,no week,is empty,week used
+headroom,code/walk,3,week left,minus,100|week used
+headroom,code/walk,4,half week,divided by,week left|2
+headroom,code/walk,5,weekly only,either,no week|-1|half week
+headroom,code/walk,6,window left,minus,100|window used
+headroom,code/walk,7,week share,divided by,week left|100
+headroom,code/walk,8,week factor,either,no week|1|week share
+headroom,code/walk,9,both seen,times,window left|week factor
+headroom,code/walk,10,answer,either,no window|weekly only|both seen
+ink for,code/walk,1,dark line,out of,22|100
+ink for,code/walk,2,dim line,out of,42|100
+ink for,code/walk,3,mid line,out of,72|100
+ink for,code/walk,4,light line,out of,90|100
+ink for,code/walk,5,past dark,at least,lightness|dark line
+ink for,code/walk,6,past dim,at least,lightness|dim line
+ink for,code/walk,7,past mid,at least,lightness|mid line
+ink for,code/walk,8,past light,at least,lightness|light line
+ink for,code/walk,9,top,either,"past light|""var(--f-hink)""|""var(--f-hmut)"""
+ink for,code/walk,10,upper,either,"past mid|top|""var(--f-muted)"""
+ink for,code/walk,11,middle,either,"past dim|upper|""var(--f-ink2)"""
+ink for,code/walk,12,answer,either,"past dark|middle|""var(--f-ink)"""
+find measure,code/walk,1,found,each,tables|measures named
+find measure,code/walk,2,some,keep,found|has any
+find measure,code/walk,3,first list,first of,some
+find measure,code/walk,4,answer,first of,first list
+measures named,code/walk,1,measures,field,"table|""measures"""
+measures named,code/walk,2,pairs,each,measures|pair up
+measures named,code/walk,3,answer,keep,pairs|named
+pair up,code/walk,1,with table,new row,"""table""|table"
+pair up,code/walk,2,answer,with,"with table|""measure""|it"
+named,code/walk,1,measure,field,"it|""measure"""
+named,code/walk,2,its name,field,"measure|""name"""
+named,code/walk,3,by name,is,its name|name
+named,code/walk,4,caption,look up,"measure|""caption"""
+named,code/walk,5,by caption,is,caption|name
+named,code/walk,6,answer,any of,by name|by caption
+has any,code/walk,1,how many,count,it
+has any,code/walk,2,answer,at least,how many|1
+helper row,code/walk,1,matches,keep,runners|for app
+helper row,code/walk,2,answer,first of,matches
+for app,code/walk,1,its app,field,"it|""app"""
+for app,code/walk,2,answer,is,its app|app
+headroom with is missing,code/walk,1,no window,is missing,window used
+headroom with is missing,code/walk,2,no week,is missing,week used
+headroom with is missing,code/walk,3,week left,minus,100|week used
+headroom with is missing,code/walk,4,half week,divided by,week left|2
+headroom with is missing,code/walk,5,weekly only,either,no week|-1|half week
+headroom with is missing,code/walk,6,window left,minus,100|window used
+headroom with is missing,code/walk,7,week share,divided by,week left|100
+headroom with is missing,code/walk,8,week factor,either,no week|1|week share
+headroom with is missing,code/walk,9,both seen,times,window left|week factor
+headroom with is missing,code/walk,10,answer,either,no window|weekly only|both seen
+find table,code/walk,1,tables,field,"ir|""tables"""
+find table,code/walk,2,matches,keep,tables|has name
+find table,code/walk,3,how many,count,matches
+find table,code/walk,4,none,is,how many|0
+find table,code/walk,5,found,first of,matches
+find table,code/walk,6,asked,new row,"""name""|name"
+find table,code/walk,7,note,says,"""no table '{name}'""|asked"
+find table,code/walk,8,answer,held when,none|found|note
+find column,code/walk,1,columns,field,"table|""columns"""
+find column,code/walk,2,matches,keep,columns|has name
+find column,code/walk,3,how many,count,matches
+find column,code/walk,4,none,is,how many|0
+find column,code/walk,5,found,first of,matches
+find column,code/walk,6,table name,field,"table|""name"""
+find column,code/walk,7,asked,new row,"""name""|name"
+find column,code/walk,8,where,with,"asked|""table""|table name"
+find column,code/walk,9,note,says,"""no column '{name}' in '{table}'""|where"
+find column,code/walk,10,answer,held when,none|found|note
+has name,code/walk,1,its name,field,"it|""name"""
+has name,code/walk,2,answer,is,its name|name
+find suite,code/walk,1,matches,keep,suites|has suite
+find suite,code/walk,2,how many,count,matches
+find suite,code/walk,3,none,is,how many|0
+find suite,code/walk,4,found,first of,matches
+find suite,code/walk,5,asked,new row,"""suite""|suite"
+find suite,code/walk,6,note,says,"""no suite '{suite}' in rows/suites.csv""|asked"
+find suite,code/walk,7,answer,held when,none|found|note
+has suite,code/walk,1,its suite,field,"it|""suite"""
+has suite,code/walk,2,answer,is,its suite|suite

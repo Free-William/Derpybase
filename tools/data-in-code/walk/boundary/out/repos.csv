@@ -1,0 +1,17 @@
+set,repo,domain,lines,rows,needs word,card,host,wiring,unread calls
+ours,Free-William/Derpybase,data curation (ours),136416,56.8,17.9,6.4,16.4,2.5,0.3
+dev,pallets/click,command-line tools,6831,50.8,23.2,8.7,10.1,7.2,3.9
+dev,psf/requests,http client,3588,51.0,22.5,4.1,9.2,13.2,2.1
+dev,Textualize/rich,terminal display,31442,81.0,9.3,3.7,2.3,3.8,0.5
+dev,networkx/networkx,graph science,41520,68.1,18.1,4.7,4.9,4.2,2.2
+dev,beetbox/beets,music library,42448,59.8,20.4,4.5,8.6,6.7,5.7
+dev,expressjs/express,web server,1141,66.6,22.3,0.0,8.9,2.2,4.7
+dev,iamkun/dayjs,dates,8045,35.3,61.5,0.0,0.1,3.0,1.1
+dev,d3/d3-shape,charts,1876,67.8,10.2,0.0,8.7,13.2,0.0
+sealed,pallets/flask,web apps,4292,42.9,19.7,15.4,11.7,10.3,4.9
+sealed,scrapy/scrapy,web scraping,26887,48.5,17.6,5.9,15.7,12.2,3.9
+sealed,jazzband/tablib,tabular data,2541,51.7,19.2,10.4,12.6,6.3,2.2
+sealed,pyglet/pyglet,games and graphics,80342,72.3,7.1,4.6,10.7,5.2,1.4
+sealed,commonmark/commonmark.js,text parsing,2669,76.5,18.9,0.0,1.8,2.8,0.1
+sealed,jashkenas/underscore,utility functions,1823,57.4,9.5,0.3,1.8,31.0,0.1
+sealed,Leaflet/Leaflet,maps,8587,71.0,6.9,0.1,7.4,14.6,0.3

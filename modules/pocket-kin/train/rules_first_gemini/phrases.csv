@@ -1,0 +1,94 @@
+id,scope,tier,pattern,emit,note
+L01,lead,strict,Use the {arg}.,SET_PREV:{arg},Lead sentence naming starting input table/list or prior group result
+P01,pair,strict,Subtract {arg}. || Calculate the remaining {noun}.,minus:{prev}|{arg},Two-sentence subtraction pattern from train
+S01,step,strict,Keep entries matching '{arg}'.,keep:{prev}|{arg},Filter predicate (keep)
+S02,step,strict,Keep rows satisfying '{arg}'.,keep:{prev}|{arg},Filter predicate (keep)
+S03,step,strict,Filter down to records passing '{arg}'.,keep:{prev}|{arg},Filter predicate (keep)
+S04,step,strict,Include only entries where '{arg}' is true.,keep:{prev}|{arg},Filter predicate (keep)
+S05,step,strict,Narrow down to rows that pass '{arg}'.,keep:{prev}|{arg},Filter predicate (keep)
+S06,step,strict,Retain records where '{arg}' holds.,keep:{prev}|{arg},Filter predicate (keep)
+S07,step,strict,Keep only entries matching '{arg}'.,keep:{prev}|{arg},Filter predicate (keep)
+S08,step,strict,Select only items flagged '{arg}'.,keep:{prev}|{arg},Filter predicate (keep)
+S09,step,strict,Filter to rows matching '{arg}'.,keep:{prev}|{arg},Filter predicate (keep)
+S10,step,strict,Sort by {arg} ascending.,in order of:{prev}|{arg},Sort ascending (in order of)
+S11,step,strict,Order the rows by {arg} from lowest to highest.,in order of:{prev}|{arg},Sort ascending (in order of)
+S12,step,strict,Arrange the entries in ascending order of {arg}.,in order of:{prev}|{arg},Sort ascending (in order of)
+S13,step,strict,Put the remaining items in order by {arg}.,in order of:{prev}|{arg},Sort ascending (in order of)
+S14,step,strict,Arrange remaining rows in ascending order of {arg}.,in order of:{prev}|{arg},Sort ascending (in order of)
+S15,step,strict,Remove duplicates in first occurrence order.,without repeats:{prev},Deduplicate preserving first occurrence
+S16,step,strict,Drop repeat entries in earliest first order.,without repeats:{prev},Deduplicate preserving first occurrence
+S17,step,strict,Deduplicate the list while keeping earliest entries first.,without repeats:{prev},Deduplicate preserving first occurrence
+S18,step,strict,Keep each distinct entry once in first seen order.,without repeats:{prev},Deduplicate preserving first occurrence
+S19,step,strict,Eliminate repeated records while keeping first order.,without repeats:{prev},Deduplicate preserving first occurrence
+S20,step,strict,"Drop duplicate rows, preserving earliest appearance.",without repeats:{prev},Deduplicate preserving first occurrence
+S21,step,strict,Remove duplicate records in first-seen order.,without repeats:{prev},Deduplicate preserving first occurrence
+S22,step,strict,Keep only the first copy of each repeating row.,without repeats:{prev},Deduplicate preserving first occurrence
+S23,step,strict,Read the {arg} of each entry.,each:{prev}|{arg},Project field per item (each)
+S24,step,strict,Pull out the {arg} of each item.,each:{prev}|{arg},Project field per item (each)
+S25,step,strict,Extract the {arg} from each surviving item.,each:{prev}|{arg},Project field per item (each)
+S26,step,strict,Take the {arg} value from every remaining record.,each:{prev}|{arg},Project field per item (each)
+S27,step,strict,Take the {arg} value from every record.,each:{prev}|{arg},Project field per item (each)
+S28,step,strict,Read the {arg} field for every remaining row.,each:{prev}|{arg},Project field per item (each)
+S29,step,strict,Read the {arg} field for every remaining record.,each:{prev}|{arg},Project field per item (each)
+S30,step,strict,Pull out the {arg} of each surviving row.,each:{prev}|{arg},Project field per item (each)
+S31,step,strict,Extract the {arg} from each entry.,each:{prev}|{arg},Project field per item (each)
+S32,step,strict,Extract the {arg} from each application.,each:{prev}|{arg},Project field per item (each)
+S33,step,strict,Take the first entry.,first of:{prev},First element
+S34,step,strict,Take the first item.,first of:{prev},First element
+S35,step,strict,Select the top entry.,first of:{prev},First element
+S36,step,strict,Return the very first result.,first of:{prev},First element
+S37,step,strict,Return the first remaining value.,first of:{prev},First element
+S38,step,strict,Take the opening extracted result.,first of:{prev},First element
+S39,step,strict,Pick the first value in the list.,first of:{prev},First element
+S40,step,strict,Pick the earliest item in the list.,first of:{prev},First element
+S41,step,strict,Take the last entry.,last of:{prev},Last element
+S42,step,strict,Take the last item.,last of:{prev},Last element
+S43,step,strict,Select the bottom entry.,last of:{prev},Last element
+S44,step,strict,Return the last remaining result.,last of:{prev},Last element
+S45,step,strict,Pick the final item in the list.,last of:{prev},Last element
+S46,step,strict,Pick the final value in the list.,last of:{prev},Last element
+S47,step,strict,Return the last remaining value.,last of:{prev},Last element
+S48,step,strict,Take the closing extracted result.,last of:{prev},Last element
+S49,step,strict,Find how many remaining entries satisfy '{arg}'.,count where:{prev}|{arg},Conditional count (count where)
+S50,step,strict,Count the remaining rows where '{arg}' holds.,count where:{prev}|{arg},Conditional count (count where)
+S51,step,strict,Count how many of those match '{arg}'.,count where:{prev}|{arg},Conditional count (count where)
+S52,step,strict,Count the different entries.,count different:{prev},Distinct count (count different)
+S53,step,strict,Count the different items.,count different:{prev},Distinct count (count different)
+S54,step,strict,Count the remaining items.,count:{prev},Plain count
+S55,step,strict,Count the remaining entries.,count:{prev},Plain count
+S56,step,strict,Find the total number of remaining rows.,count:{prev},Plain count
+S57,step,strict,Report how many items are left.,count:{prev},Plain count
+S58,step,strict,Count the qualifying items.,count:{prev},Plain count
+S59,step,strict,Count how many entries remain.,count:{prev},Plain count
+S60,step,strict,Count late deliveries.,count:{prev},Domain-phrased count seen in train
+S61,step,strict,Count overdue invoices in the ledger.,count:{prev},Domain-phrased count seen in train
+S62,step,strict,Count {noun} by {arg}.,group:{prev}|{arg};count each:{prev},Grouped count (group then count each)
+S63,step,strict,Calculate the total.,add up:{prev},Sum list (add up)
+S64,step,strict,Total the listed receipt amounts.,add up:{prev},Sum list (add up)
+F01,step,fork_open_verb,Extract the {arg} from each {noun}.,each:{prev}|{arg},Fork: generalize entity noun in Extract...from each
+F02,step,fork_open_verb,Rewrite {rest}.,your way:{prev}|{lower_sentence},Fork: imperative your-way verb observed 100% as your way in train
+F03,step,fork_open_verb,Translate {rest}.,your way:{prev}|{lower_sentence},Fork: imperative your-way verb observed 100% as your way in train
+F04,step,fork_open_verb,Summarize {rest}.,your way:{prev}|{lower_sentence},Fork: imperative your-way verb observed 100% as your way in train
+F05,step,fork_open_verb,Explain {rest}.,your way:{prev}|{lower_sentence},Fork: imperative your-way verb observed 100% as your way in train
+F06,step,fork_open_verb,Write {rest}.,your way:{prev}|{lower_sentence},Fork: imperative your-way verb observed 100% as your way in train
+F07,step,fork_open_verb,Draw {rest}.,your way:{prev}|{lower_sentence},Fork: imperative your-way verb observed 100% as your way in train
+F08,step,fork_open_verb,Describe {rest}.,your way:{prev}|{lower_sentence},Fork: imperative your-way verb observed 100% as your way in train
+F09,step,fork_open_verb,Brainstorm {rest}.,your way:{prev}|{lower_sentence},Fork: imperative your-way verb observed 100% as your way in train
+F10,step,fork_open_verb,Imagine {rest}.,your way:{prev}|{lower_sentence},Fork: imperative your-way verb observed 100% as your way in train
+F11,step,fork_open_verb,Teach {rest}.,your way:{prev}|{lower_sentence},Fork: imperative your-way verb observed 100% as your way in train
+F12,step,fork_open_verb,Prepare {rest}.,your way:{prev}|{lower_sentence},Fork: imperative your-way verb observed 100% as your way in train
+F13,step,fork_open_verb,Plan {rest}.,your way:{prev}|{lower_sentence},Fork: imperative your-way verb observed 100% as your way in train
+F14,step,fork_open_verb,Suggest {rest}.,your way:{prev}|{lower_sentence},Fork: imperative your-way verb observed 100% as your way in train
+F15,step,fork_open_verb,Adapt {rest}.,your way:{prev}|{lower_sentence},Fork: imperative your-way verb observed 100% as your way in train
+F16,step,fork_open_verb,Recommend {rest}.,your way:{prev}|{lower_sentence},Fork: imperative your-way verb observed 100% as your way in train
+F17,step,fork_open_verb,Flag {rest}.,your way:{prev}|{lower_sentence},Fork: imperative your-way verb observed 100% as your way in train
+F18,step,fork_open_verb,Compare {rest}.,your way:{prev}|{lower_sentence},Fork: imperative your-way verb observed 100% as your way in train
+F19,step,fork_open_verb,Generate {rest}.,your way:{prev}|{lower_sentence},Fork: imperative your-way verb observed 100% as your way in train
+F20,step,fork_open_verb,Assemble {rest}.,your way:{prev}|{lower_sentence},Fork: imperative your-way verb observed 100% as your way in train
+F21,step,fork_open_verb,Check for {rest}.,your way:{prev}|{lower_sentence},Fork: imperative your-way verb observed 100% as your way in train
+F22,step,fork_open_verb,Make a {rest}.,your way:{prev}|{lower_sentence},Fork: imperative your-way verb observed 100% as your way in train
+F23,step,fork_open_verb,Identify the {rest}.,your way:{prev}|{lower_sentence},Fork: imperative your-way verb observed 100% as your way in train
+F24,step,fork_open_verb,Report the {rest}.,your way:{prev}|{lower_sentence},Fork: imperative your-way verb observed 100% as your way in train
+F25,step,fork_open_verb,Find the {rest}.,your way:{prev}|{lower_sentence},Fork: imperative your-way verb (ordered after S56 Find the total number...)
+F26,step,fork_open_verb,Extract the {rest}.,your way:{prev}|{lower_sentence},Fork: imperative your-way verb (ordered after S25/S31/S32/F01 Extract...from each)
+F27,step,fork_open_verb,Count {noun}.,count:{prev},Fork: generalized plain count (ordered after S49-S62 specific count rules)

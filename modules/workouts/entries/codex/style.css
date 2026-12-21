@@ -57,3 +57,25 @@ output{display:block;color:var(--accent);font-size:12px;min-height:19px}
 .night aside{border-radius:12px}
 @media(prefers-reduced-motion:no-preference){button,figure,.row{transition:background .15s,transform .12s}}
 @media(max-width:760px){main{margin:0 auto;padding:8px}.layout{display:flex;flex-direction:column}aside{order:-1;width:100%;padding:10px}form{grid-template-columns:repeat(auto-fit,minmax(128px,1fr));align-items:end}article{padding:10px;width:100%}p,#feedback{margin:5px 0}h1{font-size:27px}.row{gap:3px;font-size:11px}.row>span:first-child{width:76px}.row>strong{width:59px}.row>small{width:46px;font-size:10px}header{letter-spacing:.4px}}
+.grid{background:transparent}
+figure{border:1px solid var(--line)}
+.night .grid{gap:5px}
+.night figure{border:0}
+.night .row{display:grid;grid-template-columns:1fr auto auto;gap:1px 8px;padding:8px 12px}
+.night .row svg{grid-row:2;grid-column:1/-1;height:26px}
+.night .row>span:first-child{width:auto}
+.night .row>small{width:auto}
+.night .axis.comet{grid-column:1/-1}
+.night #plot.comets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:4px 9px}
+.night .bar{grid-template-columns:1fr auto;gap:3px}
+.night .bar i{grid-row:2;grid-column:1/-1;height:7px}
+.night .child{margin-left:6%;width:94%}
+.night td{padding:3px}
+.night .bubble{display:block;width:var(--diameter);height:var(--diameter);margin:0 auto 2px;border-radius:50%;background:var(--accent)}
+.night tbody tr:hover{background:var(--shade)}
+aside{position:sticky;top:10px}
+@media(max-width:760px){aside{position:static}}
+tbody td:last-child,thead th:last-child{position:sticky;right:0;background-color:var(--card)!important}
+thead th{z-index:1}
+@media(max-width:550px){tbody td:last-child,thead th:last-child{position:static}}
+@media(prefers-reduced-motion:reduce){button:active{transform:none;background:var(--shade)}}

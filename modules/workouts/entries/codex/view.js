@@ -67,7 +67,8 @@ function comet(){
   const max=Math.ceil(Math.max(...pairs.flatMap(p=>[p.a,p.b]))/20000)*20000
   const x=n=>10+480*n/max
   heading(before+' → '+state.year+'  ·  Sales',pairs.filter(p=>p.d>0).length+' of '+pairs.length+' grew')
-  plot.innerHTML='<div class="axis"><span>Sub-category</span><span>$0 – '+fmt(max)+'  ·  Dot marks '+state.year+'</span><span>Sales  /  Change</span></div>'+pairs.map(({name,a,b,d})=>{
+  plot.className='comets'
+  plot.innerHTML='<div class="axis comet"><span>Sub-category</span><span>$0 – '+fmt(max)+'  ·  Dot marks '+state.year+'</span><span>Sales  /  Change</span></div>'+pairs.map(({name,a,b,d})=>{
     const c=d<0?'var(--down)':'var(--accent)', A=x(a), B=x(b)
     const info=name+' · '+before+' '+fmt(a)+' → '+state.year+' '+fmt(b)+' ('+(d>=0?'+':'−')+fmt(Math.abs(d))+')'
     return '<div class="row" tabindex="0" data-info="'+esc(info)+'"><span>'+esc(name)+'</span><svg aria-hidden="true" viewBox="0 0 500 28" height="28" preserveAspectRatio="none"><path d="M10 14H490" stroke="var(--line)"/><g fill="'+c+'">'+
@@ -91,26 +92,31 @@ function heat(){
       if(v===undefined)return '<td aria-label="No record"></td>'
       const t=Math.round(10+90*v/max)
       const info=esc(name+' · '+(cal.grain==='Weeks'?'Week of ':'')+d+' · '+fmt(v))
-      return '<td tabindex="0" data-info="'+info+'" style="background:color-mix(in srgb,var(--heat) '+t+'%,var(--card));color:'+(night?(t>73?'#101529':'white'):(t>58?'white':'#101529'))+'">'+fmt(v)+'</td>'
-    }).join('')+'<td style="background:linear-gradient(to right,var(--shade) '+n/people[0][1]*100+'%,transparent 0);border-left:3px solid var(--accent)">'+fmt(n)+'</td></tr>'
+      if(night)return '<td tabindex="0" data-info="'+info+'"><i class="bubble" style="--diameter:'+Math.round(21*Math.sqrt(v/max))+'px"></i>'+fmt(v)+'</td>'
+      return '<td tabindex="0" data-info="'+info+'" style="background:color-mix(in srgb,var(--heat) '+(t>58?Math.max(t,72):Math.min(t,50))+'%,var(--card));color:'+(t>58?'white':'#101529')+'">'+fmt(v)+'</td>'
+    }).join('')+'<td style="background-image:linear-gradient(to right,var(--shade) '+n/people[0][1]*100+'%,transparent 0);border-left:3px solid var(--accent)">'+fmt(n)+'</td></tr>'
   }).join('')+'</tbody></table>'
 }
 function line(name,series,max,large=false){
   const h=large?140:90, w=large?440:180, x=i=>4+(w-8)*i/(dates.length-1)
-  let path='',prev=false,top=-1,peak=0
+  let path='',stems='',isolated='',prev=false,top=-1,peak=0
   dates.forEach((date,i)=>{
     const v=series.get(date)
     if(v!=null){
       if(v>top){top=v;peak=i}
-      path+=(prev?'L':'M')+x(i).toFixed(1)+' '+(h-5-v/max*(h-12)).toFixed(1)
+      const a=x(i).toFixed(1),b=(h-5-v/max*(h-12)).toFixed(1)
+      if(!prev&&!series.has(dates[i+1]))isolated+='<circle cx="'+a+'" cy="'+b+'" r="1.6" fill="var(--accent)"/>'
+      stems+='M'+a+' '+(h-5)+'V'+b
+      path+=night && large && prev?'H'+a+'V'+b:(prev?'L':'M')+a+' '+b
     }
     prev=v!=null
   })
   const id=panels.push({name,series})-1
   return '<figure tabindex="0" data-panel="'+id+'" aria-label="'+esc(name)+' monthly sales. Use arrow keys."><figcaption><b>'+esc(name)+'</b><span>'+fmt([...series.values()].reduce((a,b)=>a+b,0))+'</span></figcaption>'+
     '<svg viewBox="0 0 '+w+' '+h+'" height="'+h+'" preserveAspectRatio="none"><path d="M4 7H'+(w-4)+'M4 '+h/2+'H'+(w-4)+'M4 '+(h-5)+'H'+(w-4)+'" stroke="var(--line)"/>'+
+    (night?'<path d="'+stems+'" stroke="var(--accent)" opacity=".33" stroke-width="2"/>':'')+
     '<path d="'+path+'" stroke="var(--accent)" stroke-width="'+(night?2.2:1.6)+'" vector-effect="non-scaling-stroke" fill="none"/>'+
-    '<circle cx="'+x(peak)+'" cy="'+(h-5-top/max*(h-12))+'" r="3" fill="var(--accent)"/><line class="cursor" y2="100%" stroke="var(--ink)" opacity="0"/></svg>'+
+    isolated+'<circle cx="'+x(peak)+'" cy="'+(h-5-top/max*(h-12))+'" r="3" fill="var(--accent)"/><line class="cursor" y2="100%" stroke="var(--ink)" opacity="0"/></svg>'+
     '<output>Peak '+dates[peak]+' · '+fmt(top)+'</output></figure>'
 }
 let panels=[],cursor=0
@@ -126,6 +132,7 @@ function trace(i){
   })
 }
 function trellis(){
+  if(rules.domain!=='shared')throw Error('Select a shared calendar domain for linked inspection.')
   const field=fields.indexOf(rules.partition)
   const groups=ranked(sum(facts,r=>r[field]))
   if(state.sort==='Name')groups.sort(([a],[b])=>a.localeCompare(b))
@@ -154,11 +161,23 @@ function drill(){
     Array.from(plot.querySelectorAll('button')).find(el=>el.dataset.key===b.dataset.key).focus({preventScroll:true})
   })
 }
+// Keep comet heads round when the chart column reflows.
+const resize=new ResizeObserver(entries=>{
+  for(const {target,contentRect} of entries){
+    if(!contentRect.width)continue
+    for(const c of target.querySelectorAll('circle')){
+      const cx=c.getAttribute('cx')
+      c.setAttribute('transform','translate('+cx+' 0) scale('+(500/contentRect.width)+' 1) translate(-'+cx+' 0)')
+    }
+  }
+})
 function draw(){
+  resize.disconnect()
   night=state.look==='Night'
   document.body.classList.toggle('night',night)
   panels=[];cursor=0
   ;({comet,heat,drill,trellis})[mark]()
+  plot.querySelectorAll('.row svg').forEach(svg=>resize.observe(svg))
   feedback.textContent=$('#sub').innerText.replace(/\s*\n/g,' · ')
   for(const el of plot.querySelectorAll('[data-info]')){
     el.setAttribute('aria-label',el.dataset.info)
@@ -167,7 +186,8 @@ function draw(){
   for(const el of plot.querySelectorAll('figure')){
     el.onpointermove=e=>{
       const rect=el.querySelector('svg').getBoundingClientRect()
-      trace(Math.round((e.clientX-rect.left)/rect.width*(dates.length-1)))
+      const w=el.querySelector('svg').viewBox.baseVal.width
+      trace(Math.round(((e.clientX-rect.left)*w/rect.width-4)/(w-8)*(dates.length-1)))
     }
     el.onkeydown=e=>{
       if(['ArrowLeft','ArrowRight'].includes(e.key)){

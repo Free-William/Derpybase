@@ -1,0 +1,7 @@
+id,label,kind,layer,unit,grain,additive,ratio,source,about
+origin,Origin Airport,dim,Geography,IATA code,Flight route,false,false,US Flight Routes (WOW2022 W13),Originating US airport (403 hubs); click any destination to pivot origin
+dest,Destination Airport,dim,Geography,IATA code,Flight route,false,false,US Flight Routes (WOW2022 W13),Destination airport filtered strictly within geodesic buffer distance
+dest_lat,Destination Latitude,measure,Spatial,degrees,Airport,false,false,US Flight Routes (WOW2022 W13),WGS84 latitude read natively by DViz.spatial
+dest_lon,Destination Longitude,measure,Spatial,degrees,Airport,false,false,US Flight Routes (WOW2022 W13),WGS84 longitude read natively by DViz.spatial
+distance,Geodesic Distance,measure,Spatial,miles,Flight route,false,false,Computed by DViz.spatial.haversine,Great-circle distance in miles (replaces Tableau DISTANCE calc)
+airlines,Airlines on Route,measure,Capacity,carriers,Flight route,true,false,US Flight Routes (WOW2022 W13),Number of distinct airlines serving this origin-destination pair

@@ -140,13 +140,15 @@ echo "DERPYBase home: derpy uninstall may delete this folder" > "$DHOME/.derpyba
 
 # ---------------------------------------------------------------------------------- 1. uv
 step "1." "uv, the Python manager (check: it runs)"
+UV_PIN="0.13.17"   # also in install.ps1
 export UV_CACHE_DIR="$DHOME/cache" UV_PYTHON_INSTALL_DIR="$DHOME/python" UV_NO_CONFIG=1
 UV=""
 if command -v uv >/dev/null 2>&1; then UV="$(command -v uv)"; ok "using your uv: $("$UV" --version)"
 elif [ -x "$DHOME/bin/uv" ]; then UV="$DHOME/bin/uv"; ok "using DERPYBase's uv: $("$UV" --version)"
 else
   note "downloading uv from astral.sh (MIT or Apache-2.0)"
-  tmp="$(mktemp)"; fetch https://astral.sh/uv/install.sh "$tmp" || die "couldn't download uv (are you online?)"
+  # pinned: uv 0.14.0 (12-17) can't rename into its cache on WSL 1 (os error 13), which stopped every box install
+  tmp="$(mktemp)"; fetch "https://astral.sh/uv/$UV_PIN/install.sh" "$tmp" || die "couldn't download uv (are you online?)"
   env UV_INSTALL_DIR="$DHOME/bin" UV_NO_MODIFY_PATH=1 INSTALLER_NO_MODIFY_PATH=1 sh "$tmp" >/dev/null 2>&1 \
     || die "uv's installer failed"
   rm -f "$tmp"; UV="$DHOME/bin/uv"

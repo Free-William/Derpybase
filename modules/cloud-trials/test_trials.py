@@ -79,10 +79,17 @@ class Trials(unittest.TestCase):
         os.unlink(f.name)
         self.assertEqual(got, {"a": "one", "b": {"tiles": []}})
 
+    def test_c51_rescore_preserves_original_and_counts_once(self):
+        rows = [r for r in T.rows("results.csv") if
+                (r["round"], r["agent"], r["suite"]) == ("R1", "codex", "savant-explain")]
+        self.assertEqual([r["right"] for r in rows[:2]], ["30", "29"])
+        self.assertEqual(T.current_results(rows[:2]), [rows[1]])
+        self.assertIn("| R1 | codex | savant-explain |  | 29/30 |", T.table())
+
     def test_recorded_rounds_rescore(self):
         """Every stored reply file of a packet suite scores to the totals recorded in results.csv."""
         rec = {}
-        for r in T.rows("results.csv"):
+        for r in T.current_results(T.rows("results.csv")):
             if r["suite"] in ("savant-tiles", "savant-explain"):
                 k = (r["round"], r["agent"], r["suite"], r["level"])
                 rec[k] = rec.get(k, 0) + int(r["right"])

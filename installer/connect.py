@@ -720,12 +720,19 @@ def team_sync(cfg, work, cap_mb=None, derpy_home=None):
             skip_rows.append({"part": part, "path": rel, "reason": reason})
 
     try:
-        _migrate(root)
-        for r in rows:
-            if r["folder"]:
-                (root if _keeps_here(r, cfg) == "shared" else local).joinpath(r["folder"]).mkdir(parents=True, exist_ok=True)
+        if not root.is_dir():
+            root.mkdir(parents=True, exist_ok=True)
+        next(root.iterdir(), None)
     except OSError:
         return res                                        # a sandboxed caller or offline drive: stop quietly
+    _migrate(root, on_skip=note_skip)
+    for r in rows:
+        if r["folder"]:
+            target = (root if _keeps_here(r, cfg) == "shared" else local) / r["folder"]
+            try:
+                target.mkdir(parents=True, exist_ok=True)
+            except OSError as e:
+                note_skip(r["part"], r["folder"], "%s: %s" % (type(e).__name__, e))
     try:
         readme = team_readme(cfg)
         if not (root / "README.md").exists() or (root / "README.md").read_text("utf-8", "replace") != readme:
@@ -746,7 +753,7 @@ def team_sync(cfg, work, cap_mb=None, derpy_home=None):
         note_skip("majordomo", "Process/majordomo", "%s: %s" % (type(e).__name__, e))
     if not linked or writes_team_talk(cfg):
         try:
-            res["made"] = _team_made(cfg, rows, root, local, work)
+            res["made"] = _team_made(cfg, rows, root, local, work, on_skip=note_skip)
         except OSError as e:
             note_skip("made", "TEAM-TALK.md", "%s: %s" % (type(e).__name__, e))
         if linked:
@@ -756,7 +763,7 @@ def team_sync(cfg, work, cap_mb=None, derpy_home=None):
                 note_skip("history", "history/bus", "%s: %s" % (type(e).__name__, e))
         if linked and derpy_home:
             try:
-                res["announced"] = announce_drops(cfg, rows, root, derpy_home, work)
+                res["announced"] = announce_drops(cfg, rows, root, derpy_home, work, on_skip=note_skip)
             except OSError as e:
                 note_skip("announce", "team-seen.json", "%s: %s" % (type(e).__name__, e))
     if linked:
@@ -769,7 +776,7 @@ def team_sync(cfg, work, cap_mb=None, derpy_home=None):
                     "never run it" % (rel, sha[:16]), work=work)
             except OSError:
                 break
-        _write_sync_skipped(mirror, skip_rows)
+    _write_sync_skipped(mirror, skip_rows)
     if skipped:
         res["skipped"] = skipped
         res["skipped_why"] = skipped_why
@@ -792,20 +799,32 @@ def _team_wakes(cfg, rows, root, local, derpy_home, part="wakes", src_name="wake
     return str(dest)
 
 
-def _migrate(root):
+def _migrate(root, on_skip=None):
     """Earlier layouts: discussions -> Discussions (Will named it), handoffs/ -> Process/handoffs."""
-    if not root.is_dir():
+    try:
+        if not root.is_dir():
+            return
+        children = list(root.iterdir())
+    except OSError as e:
+        if on_skip is not None:
+            on_skip("migrate", ".", "%s: %s" % (type(e).__name__, e))
         return
-    for c in [c for c in root.iterdir() if c.is_dir()]:
-        if c.name == "discussions":
-            tmp = c.with_name("discussions.renaming")
-            c.rename(tmp)
-            tmp.rename(root / "Discussions")
-        elif c.name.lower() == "handoffs":
-            (root / "Process").mkdir(exist_ok=True)
-            dest = root / "Process" / "handoffs"
-            if not dest.exists():
-                c.rename(dest)
+    for c in children:
+        try:
+            if not c.is_dir():
+                continue
+            if c.name == "discussions":
+                tmp = c.with_name("discussions.renaming")
+                c.rename(tmp)
+                tmp.rename(root / "Discussions")
+            elif c.name.lower() == "handoffs":
+                (root / "Process").mkdir(exist_ok=True)
+                dest = root / "Process" / "handoffs"
+                if not dest.exists():
+                    c.rename(dest)
+        except OSError as e:
+            if on_skip is not None:
+                on_skip("migrate", c.name, "%s: %s" % (type(e).__name__, e))
 
 
 def _ext(p):
@@ -844,13 +863,19 @@ RECEIPT_COLS = ["when", "box", "path", "sha256", "bytes", "how"]
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
-def receipts(cfg, rows, root):
+def receipts(cfg, rows, root, on_skip=None):
     """Every well-formed receipt any box wrote (Drive conflict copies included): path -> {sha256: set of hows}.
     A truncated row, a bad hash or bytes that aren't UTF-8 are skipped, never fatal."""
     r = next((r for r in rows if r["part"] == "receipts"), None)
     got = {}
     d = root / r["folder"] if r else None
-    for f in sorted(d.glob("receipts-*.csv")) if d and d.is_dir() else []:
+    try:
+        files = sorted(p for p in d.iterdir() if fnmatch.fnmatch(p.name, "receipts-*.csv")) if d and d.is_dir() else []
+    except OSError as e:
+        if on_skip is not None and r:
+            on_skip("receipts", r["folder"], "%s: %s" % (type(e).__name__, e))
+        return got
+    for f in files:
         try:
             with open(f, newline="", encoding="utf-8-sig", errors="replace") as fh:
                 for row in csv.DictReader(fh):
@@ -911,14 +936,69 @@ def _part_for(rel, rows):
     return None
 
 
+def _out_dir_part(rel, rows):
+    """Part label for a folder inside team-out/, e.g. 'team-out:discussions' or 'team-out'."""
+    cur = rel
+    while cur != Path("."):
+        top = cur.as_posix().lower()
+        for r in rows:
+            if "agents" in r["written_by"] and r["folder"] and top in (r["folder"].lower(), r["folder"].split("/")[-1].lower()):
+                return "team-out:" + r["part"]
+        cur = cur.parent
+    return "team-out"
+
+
+def _team_out_candidates(src, rows, on_skip=None):
+    """Walk team-out/ recursively, isolating per-directory and per-entry OSErrors so one unreadable
+    folder or single file-metadata error never drops other outgoing posts or fails silently."""
+    candidates = []
+    try:
+        if not src.exists() or not src.is_dir():
+            return candidates
+    except OSError as e:
+        if on_skip is not None:
+            on_skip("team-out", "team-out", "%s: %s" % (type(e).__name__, e))
+        return candidates
+    stack = [src]
+    while stack:
+        cur = stack.pop()
+        try:
+            entries = sorted(cur.iterdir())
+        except OSError as e:
+            if on_skip is not None:
+                if cur == src:
+                    on_skip("team-out", "team-out", "%s: %s" % (type(e).__name__, e))
+                else:
+                    rel = cur.relative_to(src)
+                    on_skip(_out_dir_part(rel, rows), "team-out/" + rel.as_posix(), "%s: %s" % (type(e).__name__, e))
+            continue
+        subdirs = []
+        for p in entries:
+            rel = p.relative_to(src)
+            try:
+                p.stat()
+                is_dir = p.is_dir()
+                is_file = False if is_dir else p.is_file()
+                is_link = p.is_symlink() if is_dir else False
+            except OSError as e:
+                if on_skip is not None:
+                    r = _part_for(rel, rows)
+                    part = ("team-out:" + r["part"]) if r else _out_dir_part(rel, rows)
+                    on_skip(part, rel.as_posix(), "%s: %s" % (type(e).__name__, e))
+                continue
+            if is_dir and not is_link:
+                subdirs.append(p)
+            elif is_file:
+                candidates.append(p)
+        for d in reversed(subdirs):
+            stack.append(d)
+    candidates.sort()
+    return candidates
+
+
 def _team_out(cfg, rows, src, root, local, on_skip=None):
     moved = []
-    if not src.is_dir():
-        return moved
-    try:
-        candidates = sorted(p for p in src.rglob("*") if p.is_file())
-    except OSError:
-        return moved
+    candidates = _team_out_candidates(src, rows, on_skip=on_skip)
     for f in candidates:
         rel = f.relative_to(src)
         r = _part_for(rel, rows)
@@ -948,7 +1028,7 @@ def _team_out(cfg, rows, src, root, local, on_skip=None):
     return moved
 
 
-def _team_made(cfg, rows, root, local, work):
+def _team_made(cfg, rows, root, local, work, on_skip=None):
     """The parts the check builds from the bus and the folder."""
     made = []
     S = sb()
@@ -963,10 +1043,15 @@ def _team_made(cfg, rows, root, local, work):
         data = data.encode("utf-8") if isinstance(data, str) else data
         if len(data) > float(r["max_mb"] or 1) * 1024 * 1024:
             return
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        if not dest.exists() or dest.read_bytes() != data:
-            dest.write_bytes(data)
-            made.append(dest.relative_to(root if place == "shared" else local).as_posix())
+        try:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            if not dest.exists() or dest.read_bytes() != data:
+                dest.write_bytes(data)
+                made.append(dest.relative_to(root if place == "shared" else local).as_posix())
+        except OSError as e:
+            if on_skip is not None:
+                rel = (r["folder"] + "/" + name) if r["folder"] else name
+                on_skip("made:" + r["part"], rel, "%s: %s" % (type(e).__name__, e))
 
     by = {r["part"]: r for r in rows}
     shared_root = root
@@ -998,7 +1083,7 @@ def _team_made(cfg, rows, root, local, work):
     return made
 
 
-def announce_drops(cfg, rows, root, derpy_home, work):
+def announce_drops(cfg, rows, root, derpy_home, work, on_skip=None):
     """Every new file in the channels people and agents write to (Discussions/, Process/...) gets one line on the
     bus, so a person's drop wakes the agents it concerns like any message. The first look only remembers what's
     there. Returns the announced paths."""
@@ -1011,8 +1096,10 @@ def announce_drops(cfg, rows, root, derpy_home, work):
             continue
         d = root / r["folder"]
         try:
-            entries = sorted(d.glob("*")) if d.is_dir() else []
-        except OSError:
+            entries = sorted(d.iterdir()) if d.is_dir() else []
+        except OSError as e:
+            if on_skip is not None:
+                on_skip("announce:" + r["part"], r["folder"], "%s: %s" % (type(e).__name__, e))
             continue
         for p in entries:
             try:
@@ -1089,10 +1176,10 @@ def _code_in(cfg, rows, root, mirror, p, seen, kind):
 
 
 def _part_files(base, pattern, root=None, part="", on_skip=None):
-    """Regular files under base matching pattern, newest first; an unreadable entry is skipped, never fatal."""
+    """Regular files under base matching pattern, newest first; an unreadable folder or entry is skipped, never fatal."""
     items = []
     try:
-        entries = list(base.glob(pattern))
+        entries = list(base.iterdir())
     except OSError as e:
         if root is not None and on_skip is not None:
             try:
@@ -1102,6 +1189,8 @@ def _part_files(base, pattern, root=None, part="", on_skip=None):
             on_skip(part, rel, "%s: %s" % (type(e).__name__, e))
         return items
     for p in entries:
+        if pattern != "*" and not fnmatch.fnmatch(p.name, pattern):
+            continue
         try:
             st = p.stat()
         except OSError as e:
@@ -1174,13 +1263,14 @@ def _write_sync_skipped(mirror, rows):
 
 def _team_in(rows, cfg, root, mirror, held=None, skipped=None, on_skip=None):
     got = 0
-    seen = receipts(cfg, rows, root)
 
     def note(part, rel, reason):
         if on_skip is not None:
             on_skip(part, rel, reason)
         elif skipped is not None:
             skipped.append(rel)
+
+    seen = receipts(cfg, rows, root, on_skip=note)
 
     for r in rows:
         if _keeps_here(r, cfg) != "shared" and not r["keep"].startswith("box:"):
@@ -1281,7 +1371,7 @@ def team_talk(cfg, root, f=None, last=40):
              "Built every few minutes from the bus and this folder. Newest first. Times are UTC.", "", "## Status", ""]
     stats = []
     try:
-        stat_paths = sorted(root.glob("status-*.md"))
+        stat_paths = sorted(p for p in root.iterdir() if fnmatch.fnmatch(p.name, "status-*.md"))
     except OSError:
         stat_paths = []
     for p in stat_paths:

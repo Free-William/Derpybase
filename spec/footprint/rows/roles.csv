@@ -1,0 +1,4 @@
+id,label,means,from_scratch
+core,Core,"Needs only the rows, the spec, a standard library and a browser; kept small and tight","Open: inside the minimum boundary, so it can be rebuilt from scratch and tried several ways"
+module,Module,"Ours and swappable: added, replaced or improved without touching the rest","Open: part of the suite, so any module can be rebuilt from scratch or replaced by a better try"
+adapter,Adapter,"Talks to an outside tool's formats or engine, which we don't control; kept thin","Open for the adapter itself; the outside tool behind it is a plugin slot, not ours to rebuild"

@@ -1,0 +1,4 @@
+id,label,means,keeps
+owned,Owned rows,The DERPYBase holds the thing itself as rows,"The rows themselves, never edited in place; corrections sit beside the originals"
+generated,Generated,"Built from the rows, so it can be thrown away and rebuilt","Its recipe rows, the data revision it was built from, its receipt and where it went; marked diverged if someone edits it outside"
+described,Described,Lives in someone else's system and is read where it sits or worked alongside,"Its description (fields, grain, keys, contract), checks of how it behaves, and request rows to its owner; never patched locally"

@@ -29,3 +29,7 @@ jobs:
         run: python pages/build.py --check
       - name: The pages' own tests
         run: python -W ignore pages/test_build.py
+      - name: What a DERPYBase holds is fresh and every part names a real file and test (spec/footprint/rows)
+        run: python spec/footprint/build.py --check
+      - name: The footprint's own tests
+        run: python -W ignore spec/footprint/test_build.py

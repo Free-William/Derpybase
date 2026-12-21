@@ -1,10 +1,10 @@
 program,target,rows,agree with Derpish,agree with Python,Derpish agrees with Python,held where Python answered,ms,note
-lace row,c,20000,20000,19931,19931,69,0.052,2.8 ms per million rows
+lace row,c,20000,20000,19931,19931,69,0.048,2.7 ms per million rows
 lace row,rust,20000,20000,19931,19931,69,0.047,
-lace row,wasm,20000,20000,19931,19931,69,0.853,
+lace row,wasm,20000,20000,19931,19931,69,0.525,
 lace row,arm64-neon,20000,20000,19931,19931,69,,
 lace row,arm64-sve2,20000,20000,19931,19931,69,,
-lace row,duckdb,20000,20000,19931,19931,69,315.867,
+lace row,duckdb,20000,20000,19931,19931,69,281.861,
 lace row,cuda device (cpu run of the file),20000,20000,19931,19931,69,,gpu/lace-row.cu compiled as C and run serially on the CPU; the GPU run is the box's
 lace row,cuda unified (cpu run of the file),20000,20000,19931,19931,69,,gpu/lace-row.unified.cu compiled as C and run serially on the CPU; the GPU run is the box's
 lace row,hip device (cpu run of the file),20000,20000,19931,19931,69,,gpu/lace-row.hip.cpp compiled as C and run serially on the CPU; the GPU run is the box's

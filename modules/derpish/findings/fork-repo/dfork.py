@@ -36,14 +36,14 @@ _CAUGHT = {}
 def capture(program, scope, inputs, answer):
     """Keep a few real calls per program (inputs and Python's answer) for the chip runs: inputs the repo's own tests
     gave, not made-up ones."""
-    n = _CAUGHT.get(program, 0)
+    n = _CAUGHT.get((program, scope), 0)
     if n >= 50:
         return
     try:
         line = json.dumps({"program": program, "scope": scope, "inputs": inputs, "answer": answer}, sort_keys=True)
     except (TypeError, ValueError):
         return
-    _CAUGHT[program] = n + 1
+    _CAUGHT[(program, scope)] = n + 1
     with open(CAPTURE, "a", encoding="utf-8") as f:
         f.write(line + "\n")
 
@@ -63,10 +63,19 @@ def _outcome(f):
         return "raised", "%s: %s" % (type(e).__name__, str(e)[:120])
 
 
-def same(a, b):
-    (ka, va), (kb, vb) = a, b
-    if ka == "raised" or kb == "raised":
-        return ka == kb and va.split(":")[0] == vb.split(":")[0]
+def has_held(v):
+    """A hold anywhere inside an answer: in a list, a tuple, a row's keys or values (blind round: holds leaked into
+    TMDL text and polygon tuples)."""
+    if isinstance(v, derpish.Held):
+        return True
+    if isinstance(v, (list, tuple, set, frozenset)):
+        return any(has_held(x) for x in v)
+    if isinstance(v, dict):
+        return any(has_held(k) or has_held(x) for k, x in v.items())
+    return False
+
+
+def _same_value(va, vb):
     if isinstance(vb, derpish.Held):
         return False
     if isinstance(va, float) or isinstance(vb, float):
@@ -74,12 +83,23 @@ def same(a, b):
             return math.isclose(float(va), float(vb), rel_tol=1e-9, abs_tol=1e-12) or (va != va and vb != vb)
         except (TypeError, ValueError):
             return False
+    if isinstance(va, (list, tuple)) and type(va) is type(vb):  # nested NaN counts as the same NaN (blind round)
+        return len(va) == len(vb) and all(_same_value(x, y) for x, y in zip(va, vb))
+    if isinstance(va, dict) and isinstance(vb, dict):
+        return va.keys() == vb.keys() and all(_same_value(va[k], vb[k]) for k in va)
     return type(va) is type(vb) and va == vb or (isinstance(va, bool) is isinstance(vb, bool) and va == vb)
+
+
+def same(a, b):
+    (ka, va), (kb, vb) = a, b
+    if ka == "raised" or kb == "raised":
+        return ka == kb and va.split(":")[0] == vb.split(":")[0]
+    return _same_value(va, vb)
 
 
 def kind_of_break(py, dp):
     (kp, vp), (kd, vd) = py, dp
-    if kd == "value" and isinstance(vd, derpish.Held):
+    if kd == "value" and has_held(vd):
         return "held where Python %s" % ("raised" if kp == "raised" else "answered")
     if kp == "raised" and kd == "value":
         return "answered where Python raised"
@@ -94,7 +114,7 @@ def kind_of_break(py, dp):
 
 def log(program, scope, py, dp):
     """One row per program and kind of break (the first example kept), so a hot function doesn't flood the log."""
-    key = (program, kind_of_break(py, dp))
+    key = (program, scope, kind_of_break(py, dp))  # programs share names across files (blind round)
     if key in _SEEN:
         return
     _SEEN.add(key)
@@ -103,7 +123,7 @@ def log(program, scope, py, dp):
         w = csv.writer(f)
         if new:
             w.writerow(["program", "scope", "break", "python", "derpish", "detail"])
-        w.writerow([program, scope, key[1], repr(py[1])[:80], repr(dp[1])[:80], dp[1] if dp[0] == "raised" else ""])
+        w.writerow([program, scope, key[2], repr(py[1])[:80], repr(dp[1])[:80], dp[1] if dp[0] == "raised" else ""])
 
 
 def said(program, scope):
@@ -122,6 +142,12 @@ def said(program, scope):
             if not same(py, dp):
                 log(program, scope, py, dp)
             kind, v = py if MODE == "python" else dp
+            if kind == "value" and has_held(v):
+                # A hold never leaves the switch into Python code, which has no word for it: the caller gets Python's
+                # own answer or error (breaks.csv rows 13 and 15; a Derpish caller would see the hold).
+                if py[0] == "raised":
+                    return fn(*args, **kwargs)
+                return py[1]
             if kind == "raised":
                 if py[0] == "raised":
                     return fn(*args, **kwargs)   # both refused: let the caller see Python's own error

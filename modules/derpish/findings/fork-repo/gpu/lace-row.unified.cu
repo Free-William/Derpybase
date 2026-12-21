@@ -9,8 +9,10 @@
 #ifndef DERPISH_CPU_SHIM
 #include <cuda_runtime.h>
 #define ALLOC(p, n) cudaMallocManaged((void **)(p), n)
-#define COPY_IN(d, s, n) memcpy(d, s, n)
-#define HOST_VIEW(d, n) (d)
+#define COPY_IN(d, s, n) (memcpy(d, s, n), 0)
+#define READ_BACK(h, d, n) (memcpy(h, d, n), 0)
+#define ZERO(d, n) (memset(d, 0, n), 0)
+#define CHECK(x) do { int e_ = (int)(x); if (e_) { fprintf(stderr, "GPU call failed (error %d): %s\n", e_, #x); exit(3); } } while (0)
 #define SYNC() cudaDeviceSynchronize()
 #define LAUNCH(k, g, b, ...) k<<<g, b>>>(__VA_ARGS__)
 #endif
@@ -30,9 +32,9 @@ __device__ static inline i32 civil_ym(i32 z) {   /* days since 1970-01-01 -> yea
     i32 mp = (5 * doy + 2) / 153; i32 m = mp < 10 ? mp + 3 : mp - 9; return (yoe + era * 400 + (m <= 2)) * 12 + m - 1;
 }
 
-__global__ void derpish(const i32 *in_0, const u64 *valid_0, const i32 *in_1, const u64 *valid_1, const i32 *in_2, const u64 *valid_2, const i32 *in_3, const u64 *valid_3, long n, u64 *out_yes, u64 *out_known, i32 *out_val) {
-    { long w = (long)blockIdx.x * blockDim.x + threadIdx.x; if (w * LANES >= n) return;
-        long base = w * LANES; u64 ALL = n - base >= LANES ? ~0ULL : (1ULL << (n - base)) - 1;
+__global__ void derpish(const i32 *in_0, const u64 *valid_0, const i32 *in_1, const u64 *valid_1, const i32 *in_2, const u64 *valid_2, const i32 *in_3, const u64 *valid_3, long long n, u64 *out_yes, u64 *out_known, i32 *out_val) {
+    { long long w = (long long)blockIdx.x * blockDim.x + threadIdx.x; if (w * LANES >= n) return;
+        long long base = w * LANES; u64 ALL = n - base >= LANES ? ~0ULL : (1ULL << (n - base)) - 1;
         /* los: field */
         u64 s0_k = valid_0[w] & ALL; const i32 *s0_v = in_0 + base;
         /* acute value: field */
@@ -128,7 +130,7 @@ __global__ void derpish(const i32 *in_0, const u64 *valid_0, const i32 *in_1, co
 }
 int main(int argc, char **argv) {
  FILE *f = fopen(argv[1], "rb"); long long n; int k;
- if (fread(&n, 8, 1, f) != 1 || fread(&k, 4, 1, f) != 1) return 2; long nw = (n + 63) / 64; void *p[8];
+ if (!f || fread(&n, 8, 1, f) != 1 || fread(&k, 4, 1, f) != 1) return 2; long long nw = (n + 63) / 64; void *p[8];
  p[0] = malloc(nw * 256); if (fread(p[0], 4, nw * 64, f)) {}; p[1] = malloc(nw * 8); if (fread(p[1], 8, nw, f)) {};
  p[2] = malloc(nw * 256); if (fread(p[2], 4, nw * 64, f)) {}; p[3] = malloc(nw * 8); if (fread(p[3], 8, nw, f)) {};
  p[4] = malloc(nw * 256); if (fread(p[4], 4, nw * 64, f)) {}; p[5] = malloc(nw * 8); if (fread(p[5], 8, nw, f)) {};
@@ -137,14 +139,21 @@ int main(int argc, char **argv) {
  i32 *d1; u64 *dv1;
  i32 *d2; u64 *dv2;
  i32 *d3; u64 *dv3;
- ALLOC(&d0, nw * 256); COPY_IN(d0, p[0], nw * 256); ALLOC(&dv0, nw * 8); COPY_IN(dv0, p[1], nw * 8);
- ALLOC(&d1, nw * 256); COPY_IN(d1, p[2], nw * 256); ALLOC(&dv1, nw * 8); COPY_IN(dv1, p[3], nw * 8);
- ALLOC(&d2, nw * 256); COPY_IN(d2, p[4], nw * 256); ALLOC(&dv2, nw * 8); COPY_IN(dv2, p[5], nw * 8);
- ALLOC(&d3, nw * 256); COPY_IN(d3, p[6], nw * 256); ALLOC(&dv3, nw * 8); COPY_IN(dv3, p[7], nw * 8);
- u64 *yes, *known; i32 *val; ALLOC(&yes, nw * 8); ALLOC(&known, nw * 8); ALLOC(&val, nw * 256);
+ CHECK(ALLOC(&d0, nw * 256)); CHECK(ALLOC(&dv0, nw * 8));
+ CHECK(ALLOC(&d1, nw * 256)); CHECK(ALLOC(&dv1, nw * 8));
+ CHECK(ALLOC(&d2, nw * 256)); CHECK(ALLOC(&dv2, nw * 8));
+ CHECK(ALLOC(&d3, nw * 256)); CHECK(ALLOC(&dv3, nw * 8));
+ u64 *yes, *known; i32 *val; CHECK(ALLOC(&yes, nw * 8)); CHECK(ALLOC(&known, nw * 8)); CHECK(ALLOC(&val, nw * 256));
+ CHECK(ZERO(yes, nw * 8)); CHECK(ZERO(known, nw * 8)); CHECK(ZERO(val, nw * 256));
+ u64 *hy = (u64 *)malloc(nw * 8), *hk = (u64 *)malloc(nw * 8); i32 *hv = (i32 *)malloc(nw * 256);
  int threads = 128; int blocks = (int)((nw + threads - 1) / threads);
- LAUNCH(derpish, blocks, threads, d0, dv0, d1, dv1, d2, dv2, d3, dv3, n, yes, known, val); SYNC();
- int reps = argc > 3 ? atoi(argv[3]) : 0; if (reps > 0) { double t0 = now_ms(); for (int r = 0; r < reps; r++) { LAUNCH(derpish, blocks, threads, d0, dv0, d1, dv1, d2, dv2, d3, dv3, n, yes, known, val); SYNC(); } fprintf(stderr, "%.4f ms per run\n", (now_ms() - t0) / reps); }
- FILE *o = fopen(argv[2], "wb"); fwrite(HOST_VIEW(yes, nw * 8), 8, nw, o); fwrite(HOST_VIEW(known, nw * 8), 8, nw, o); fwrite(HOST_VIEW(val, nw * 256), 4, nw * 64, o); fclose(o);
+ CHECK(COPY_IN(d0, p[0], nw * 256)); CHECK(COPY_IN(dv0, p[1], nw * 8)); CHECK(COPY_IN(d1, p[2], nw * 256)); CHECK(COPY_IN(dv1, p[3], nw * 8)); CHECK(COPY_IN(d2, p[4], nw * 256)); CHECK(COPY_IN(dv2, p[5], nw * 8)); CHECK(COPY_IN(d3, p[6], nw * 256)); CHECK(COPY_IN(dv3, p[7], nw * 8));
+ LAUNCH(derpish, blocks, threads, d0, dv0, d1, dv1, d2, dv2, d3, dv3, n, yes, known, val); CHECK(SYNC());
+ CHECK(READ_BACK(hy, yes, nw * 8)); CHECK(READ_BACK(hk, known, nw * 8)); CHECK(READ_BACK(hv, val, nw * 256));
+ int reps = argc > 3 ? atoi(argv[3]) : 0; if (reps > 0) {
+  double t0 = now_ms(); for (int r = 0; r < reps; r++) { LAUNCH(derpish, blocks, threads, d0, dv0, d1, dv1, d2, dv2, d3, dv3, n, yes, known, val); CHECK(SYNC()); }
+  double t1 = now_ms(); for (int r = 0; r < reps; r++) { CHECK(COPY_IN(d0, p[0], nw * 256)); CHECK(COPY_IN(dv0, p[1], nw * 8)); CHECK(COPY_IN(d1, p[2], nw * 256)); CHECK(COPY_IN(dv1, p[3], nw * 8)); CHECK(COPY_IN(d2, p[4], nw * 256)); CHECK(COPY_IN(dv2, p[5], nw * 8)); CHECK(COPY_IN(d3, p[6], nw * 256)); CHECK(COPY_IN(dv3, p[7], nw * 8)); LAUNCH(derpish, blocks, threads, d0, dv0, d1, dv1, d2, dv2, d3, dv3, n, yes, known, val); CHECK(SYNC()); CHECK(READ_BACK(hy, yes, nw * 8)); CHECK(READ_BACK(hk, known, nw * 8)); CHECK(READ_BACK(hv, val, nw * 256)); }
+  double t2 = now_ms(); fprintf(stderr, "%.4f ms kernel only, %.4f ms whole trip (in, kernel, back), per run of %lld rows\n", (t1 - t0) / reps, (t2 - t1) / reps, n); }
+ FILE *o = fopen(argv[2], "wb"); fwrite(hy, 8, nw, o); fwrite(hk, 8, nw, o); fwrite(hv, 4, nw * 64, o); fclose(o);
  return 0;
 }

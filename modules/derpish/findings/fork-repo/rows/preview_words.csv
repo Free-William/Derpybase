@@ -54,3 +54,6 @@ split by at most,split_by_at_most,text|text|number,list,text,method,split,2,{1} 
 cut at,cut_at,text|text,list,text,method,partition,1,{1} cut in three at the first {2}
 filled in,filled_in,text|thing,text,says,special,% text,2,{1} with its blanks filled in from {2}
 fixed list of,fixed_list_of,thing|thing|thing|thing|thing|thing|thing|thing|thing|thing|thing|thing,list,list of,special,tuple,12,a fixed list (a tuple) of the things given
+exactly this many,exactly_this_many,list|number,list,list of,special,a, b = x,2,{1} checked to have exactly {2} parts (Python's unpacking)
+any one where,any_one_where,list|program,yes/no,keep,call,any,2,yes when one of {1} passes {2} (stops at the first yes)
+every one where,every_one_where,list|program,yes/no,keep,call,all,2,yes when every one of {1} passes {2} (stops at the first no)

@@ -29,37 +29,36 @@ preview(),code/fork/data/examples/gearwell/pipeline/run,10,v 7,either,"drops|v 6
 preview(),code/fork/data/examples/gearwell/pipeline/run,11,v 8,fixed list of,have|v 7
 preview(),code/fork/data/examples/gearwell/pipeline/run,12,v 9,filled in,"""%s This run loads %s.""|v 8"
 money(),code/fork/data/examples/gearwell/render,1,v,filled in,"""%.2f""|x"
-lace(),code/fork/data/examples/gearwell/score,1,test,at least,los|1
-lace(),code/fork/data/examples/gearwell/score,2,test 2,not,test
-lace(),code/fork/data/examples/gearwell/score,3,test 3,at least,3|los
-lace(),code/fork/data/examples/gearwell/score,4,test 4,at least,6|los
-lace(),code/fork/data/examples/gearwell/score,5,test 5,at least,13|los
-lace(),code/fork/data/examples/gearwell/score,6,v,either,test 5|5|7
-lace(),code/fork/data/examples/gearwell/score,7,v 2,either,test 4|4|v
-lace(),code/fork/data/examples/gearwell/score,8,v 3,either,test 3|los|v 2
-lace(),code/fork/data/examples/gearwell/score,9,l,either,test 2|0|v 3
-lace(),code/fork/data/examples/gearwell/score,10,test 6,at least,charlson|4
-lace(),code/fork/data/examples/gearwell/score,11,test 7,not,test 6
-lace(),code/fork/data/examples/gearwell/score,12,c,either,test 7|charlson|5
-lace(),code/fork/data/examples/gearwell/score,13,v 4,either,acute|3|0
-lace(),code/fork/data/examples/gearwell/score,14,v 5,plus,l|v 4
-lace(),code/fork/data/examples/gearwell/score,15,v 6,plus,v 5|c
-lace(),code/fork/data/examples/gearwell/score,16,v 7,smaller of,ed6|4
-lace(),code/fork/data/examples/gearwell/score,17,v 8,plus,v 6|v 7
+lace(),code/fork/data/examples/gearwell/score,1,test,is before,los|1
+lace(),code/fork/data/examples/gearwell/score,2,test 2,at least,3|los
+lace(),code/fork/data/examples/gearwell/score,3,test 3,at least,6|los
+lace(),code/fork/data/examples/gearwell/score,4,test 4,at least,13|los
+lace(),code/fork/data/examples/gearwell/score,5,v,either,test 4|5|7
+lace(),code/fork/data/examples/gearwell/score,6,v 2,either,test 3|4|v
+lace(),code/fork/data/examples/gearwell/score,7,v 3,either,test 2|los|v 2
+lace(),code/fork/data/examples/gearwell/score,8,l,either,test|0|v 3
+lace(),code/fork/data/examples/gearwell/score,9,test 5,is before,charlson|4
+lace(),code/fork/data/examples/gearwell/score,10,c,either,test 5|charlson|5
+lace(),code/fork/data/examples/gearwell/score,11,v 4,either,acute|3|0
+lace(),code/fork/data/examples/gearwell/score,12,v 5,plus,l|v 4
+lace(),code/fork/data/examples/gearwell/score,13,v 6,plus,v 5|c
+lace(),code/fork/data/examples/gearwell/score,14,v 7,smaller of,ed6|4
+lace(),code/fork/data/examples/gearwell/score,15,v 8,plus,v 6|v 7
 nodot(),code/fork/data/examples/gearwell/score,1,v,either,"code|code|"""""
 nodot(),code/fork/data/examples/gearwell/score,2,v 2,swapped,"v|"".""|"""""
 nodot(),code/fork/data/examples/gearwell/score,3,v 3,trimmed,v 2
 nodot(),code/fork/data/examples/gearwell/score,4,v 4,upper case,v 3
-add_months(),code/fork/data/examples/gearwell/sim,1,y,item at,ym|0
-add_months(),code/fork/data/examples/gearwell/sim,2,m,item at,ym|1
-add_months(),code/fork/data/examples/gearwell/sim,3,v,times,y|12
-add_months(),code/fork/data/examples/gearwell/sim,4,v 2,minus,m|1
-add_months(),code/fork/data/examples/gearwell/sim,5,v 3,plus,v|v 2
-add_months(),code/fork/data/examples/gearwell/sim,6,n,plus,v 3|k
-add_months(),code/fork/data/examples/gearwell/sim,7,v 4,whole part of,n|12
-add_months(),code/fork/data/examples/gearwell/sim,8,v 5,remainder of,n|12
-add_months(),code/fork/data/examples/gearwell/sim,9,v 6,plus,v 5|1
-add_months(),code/fork/data/examples/gearwell/sim,10,v 7,fixed list of,v 4|v 6
+add_months(),code/fork/data/examples/gearwell/sim,1,parts,exactly this many,ym|2
+add_months(),code/fork/data/examples/gearwell/sim,2,y,item at,parts|0
+add_months(),code/fork/data/examples/gearwell/sim,3,m,item at,parts|1
+add_months(),code/fork/data/examples/gearwell/sim,4,v,times,y|12
+add_months(),code/fork/data/examples/gearwell/sim,5,v 2,minus,m|1
+add_months(),code/fork/data/examples/gearwell/sim,6,v 3,plus,v|v 2
+add_months(),code/fork/data/examples/gearwell/sim,7,n,plus,v 3|k
+add_months(),code/fork/data/examples/gearwell/sim,8,v 4,whole part of,n|12
+add_months(),code/fork/data/examples/gearwell/sim,9,v 5,remainder of,n|12
+add_months(),code/fork/data/examples/gearwell/sim,10,v 6,plus,v 5|1
+add_months(),code/fork/data/examples/gearwell/sim,11,v 7,fixed list of,v 4|v 6
 months_between(),code/fork/data/examples/gearwell/sim,1,v,item at,b|0
 months_between(),code/fork/data/examples/gearwell/sim,2,v 2,item at,a|0
 months_between(),code/fork/data/examples/gearwell/sim,3,v 3,minus,v|v 2
@@ -69,11 +68,12 @@ months_between(),code/fork/data/examples/gearwell/sim,6,v 6,item at,a|1
 months_between(),code/fork/data/examples/gearwell/sim,7,v 7,minus,v 5|v 6
 months_between(),code/fork/data/examples/gearwell/sim,8,v 8,plus,v 4|v 7
 parse_ym(),code/fork/data/examples/gearwell/sim,1,parts,split by,"s|""-"""
-parse_ym(),code/fork/data/examples/gearwell/sim,2,y,item at,parts|0
-parse_ym(),code/fork/data/examples/gearwell/sim,3,m,item at,parts|1
-parse_ym(),code/fork/data/examples/gearwell/sim,4,v,as whole number,y
-parse_ym(),code/fork/data/examples/gearwell/sim,5,v 2,as whole number,m
-parse_ym(),code/fork/data/examples/gearwell/sim,6,v 3,fixed list of,v|v 2
+parse_ym(),code/fork/data/examples/gearwell/sim,2,parts 2,exactly this many,parts|2
+parse_ym(),code/fork/data/examples/gearwell/sim,3,y,item at,parts 2|0
+parse_ym(),code/fork/data/examples/gearwell/sim,4,m,item at,parts 2|1
+parse_ym(),code/fork/data/examples/gearwell/sim,5,v,as whole number,y
+parse_ym(),code/fork/data/examples/gearwell/sim,6,v 2,as whole number,m
+parse_ym(),code/fork/data/examples/gearwell/sim,7,v 3,fixed list of,v|v 2
 ym_str(),code/fork/data/examples/gearwell/sim,1,v,filled in,"""%04d-%02d""|ym"
 desc(),code/fork/data/examples/grand-bend/build,1,test,is one of,"""#""|v"
 desc(),code/fork/data/examples/grand-bend/build,2,v 2,split by at most,"v|""#""|1"
@@ -83,14 +83,15 @@ q(),code/fork/data/examples/oulad/build,1,test,is,"v|""?"""
 q(),code/fork/data/examples/oulad/build,2,v 2,either,"test|""""|v"
 secs(),code/fork/data/examples/playlist/build,1,test,not,m
 secs(),code/fork/data/examples/playlist/build,2,parts,split by,"m|"":"""
-secs(),code/fork/data/examples/playlist/build,3,a,item at,parts|0
-secs(),code/fork/data/examples/playlist/build,4,b,item at,parts|1
-secs(),code/fork/data/examples/playlist/build,5,v,as whole number,a
-secs(),code/fork/data/examples/playlist/build,6,v 2,times,v|60
-secs(),code/fork/data/examples/playlist/build,7,v 3,as whole number,b
-secs(),code/fork/data/examples/playlist/build,8,v 4,plus,v 2|v 3
-secs(),code/fork/data/examples/playlist/build,9,v 5,as text,v 4
-secs(),code/fork/data/examples/playlist/build,10,answer,either,"test|""""|v 5"
+secs(),code/fork/data/examples/playlist/build,3,parts 2,exactly this many,parts|2
+secs(),code/fork/data/examples/playlist/build,4,a,item at,parts 2|0
+secs(),code/fork/data/examples/playlist/build,5,b,item at,parts 2|1
+secs(),code/fork/data/examples/playlist/build,6,v,as whole number,a
+secs(),code/fork/data/examples/playlist/build,7,v 2,times,v|60
+secs(),code/fork/data/examples/playlist/build,8,v 3,as whole number,b
+secs(),code/fork/data/examples/playlist/build,9,v 4,plus,v 2|v 3
+secs(),code/fork/data/examples/playlist/build,10,v 5,as text,v 4
+secs(),code/fork/data/examples/playlist/build,11,answer,either,"test|""""|v 5"
 form_kind(),code/fork/data/examples/pokemon/build,1,parts,split by,"name|""-"""
 form_kind(),code/fork/data/examples/pokemon/build,2,test,starts with,"name|""pikachu-"""
 form_kind(),code/fork/data/examples/pokemon/build,3,test 2,is one of,"""mega""|parts"
@@ -175,19 +176,16 @@ _keeps_here(),code/fork/installer/connect,1,k,field,"r|""keep"""
 _keeps_here(),code/fork/installer/connect,2,test,is,"k|""off"""
 _keeps_here(),code/fork/installer/connect,3,nothing 2,nothing,
 _keeps_here(),code/fork/installer/connect,4,test 2,starts with,"k|""box:"""
-_keeps_here(),code/fork/installer/connect,5,v,keys of,cfg
-_keeps_here(),code/fork/installer/connect,6,v 2,is one of,"""link_name""|v"
-_keeps_here(),code/fork/installer/connect,7,v 3,field,"cfg|""link_name"""
-_keeps_here(),code/fork/installer/connect,8,v 4,either,"v 2|v 3|"""""
-_keeps_here(),code/fork/installer/connect,9,v 5,plus,"""box:""|v 4"
-_keeps_here(),code/fork/installer/connect,10,test 3,is,k|v 5
-_keeps_here(),code/fork/installer/connect,11,nothing 3,nothing,
-_keeps_here(),code/fork/installer/connect,12,v 6,either,"test 3|""shared""|nothing 3"
-_keeps_here(),code/fork/installer/connect,13,KEEPS,fixed list of,"""shared""|""local""|""off"""
-_keeps_here(),code/fork/installer/connect,14,test 4,is one of,k|KEEPS
-_keeps_here(),code/fork/installer/connect,15,v 7,either,"test 4|k|""shared"""
-_keeps_here(),code/fork/installer/connect,16,answer,either,test 2|v 6|v 7
-_keeps_here(),code/fork/installer/connect,17,answer 2,either,test|nothing 2|answer
+_keeps_here(),code/fork/installer/connect,5,v,field or,"cfg|""link_name""|"""""
+_keeps_here(),code/fork/installer/connect,6,v 2,plus,"""box:""|v"
+_keeps_here(),code/fork/installer/connect,7,test 3,is,k|v 2
+_keeps_here(),code/fork/installer/connect,8,nothing 3,nothing,
+_keeps_here(),code/fork/installer/connect,9,v 3,either,"test 3|""shared""|nothing 3"
+_keeps_here(),code/fork/installer/connect,10,KEEPS,fixed list of,"""shared""|""local""|""off"""
+_keeps_here(),code/fork/installer/connect,11,test 4,is one of,k|KEEPS
+_keeps_here(),code/fork/installer/connect,12,v 4,either,"test 4|k|""shared"""
+_keeps_here(),code/fork/installer/connect,13,answer,either,test 2|v 3|v 4
+_keeps_here(),code/fork/installer/connect,14,answer 2,either,test|nothing 2|answer
 overran(),code/fork/installer/connect,1,v,field or nothing,"st|""started"""
 overran(),code/fork/installer/connect,2,v 2,field or nothing,"st|""reply_of"""
 overran(),code/fork/installer/connect,3,v 3,either,v|v|v 2
@@ -198,35 +196,26 @@ overran(),code/fork/installer/connect,7,v 6,either,v 5|v 5|180
 overran(),code/fork/installer/connect,8,v 7,as number,v 6
 overran(),code/fork/installer/connect,9,limit,times,v 7|60
 overran(),code/fork/installer/connect,10,v 8,minus,now|started
-overran(),code/fork/installer/connect,11,v 9,at least,limit|v 8
-overran(),code/fork/installer/connect,12,v 10,not,v 9
-own(),code/fork/installer/connect,1,when,item at,msg|0
-own(),code/fork/installer/connect,2,mid,item at,msg|1
-own(),code/fork/installer/connect,3,body,item at,msg|2
-own(),code/fork/installer/connect,4,v,keys of,cfg
-own(),code/fork/installer/connect,5,v 2,is one of,"""link_writer""|v"
-own(),code/fork/installer/connect,6,v 3,field,"cfg|""link_writer"""
-own(),code/fork/installer/connect,7,v 4,either,"v 2|v 3|"""""
-own(),code/fork/installer/connect,8,v 5,filled in,"""msg:%s/""|v 4"
-own(),code/fork/installer/connect,9,v 6,starts with,mid|v 5
-own(),code/fork/installer/connect,10,v 7,lower case,body
-own(),code/fork/installer/connect,11,v 8,keys of,cfg
-own(),code/fork/installer/connect,12,v 9,is one of,"""link_name""|v 8"
-own(),code/fork/installer/connect,13,v 10,field,"cfg|""link_name"""
-own(),code/fork/installer/connect,14,v 11,either,"v 9|v 10|"""""
-own(),code/fork/installer/connect,15,v 12,fixed list of,app|v 11
-own(),code/fork/installer/connect,16,v 13,filled in,"""%s on %s:""|v 12"
-own(),code/fork/installer/connect,17,v 14,lower case,v 13
-own(),code/fork/installer/connect,18,v 15,starts with,v 7|v 14
-own(),code/fork/installer/connect,19,v 16,either,v 6|v 15|v 6
+overran(),code/fork/installer/connect,11,v 9,is before,limit|v 8
+own(),code/fork/installer/connect,1,parts,exactly this many,msg|3
+own(),code/fork/installer/connect,2,when,item at,parts|0
+own(),code/fork/installer/connect,3,mid,item at,parts|1
+own(),code/fork/installer/connect,4,body,item at,parts|2
+own(),code/fork/installer/connect,5,v,field or,"cfg|""link_writer""|"""""
+own(),code/fork/installer/connect,6,v 2,filled in,"""msg:%s/""|v"
+own(),code/fork/installer/connect,7,v 3,starts with,mid|v 2
+own(),code/fork/installer/connect,8,v 4,lower case,body
+own(),code/fork/installer/connect,9,v 5,field or,"cfg|""link_name""|"""""
+own(),code/fork/installer/connect,10,v 6,fixed list of,app|v 5
+own(),code/fork/installer/connect,11,v 7,filled in,"""%s on %s:""|v 6"
+own(),code/fork/installer/connect,12,v 8,lower case,v 7
+own(),code/fork/installer/connect,13,v 9,starts with,v 4|v 8
+own(),code/fork/installer/connect,14,v 10,either,v 3|v 9|v 3
 role_of(),code/fork/installer/connect,1,v,plus,"""member:""|writer"
 role_of(),code/fork/installer/connect,2,v 2,field or nothing,ents|v
 role_of(),code/fork/installer/connect,3,v 3,empty row,
 role_of(),code/fork/installer/connect,4,v 4,either,v 2|v 2|v 3
-role_of(),code/fork/installer/connect,5,v 5,keys of,v 4
-role_of(),code/fork/installer/connect,6,v 6,is one of,"""role""|v 5"
-role_of(),code/fork/installer/connect,7,v 7,field,"v 4|""role"""
-role_of(),code/fork/installer/connect,8,v 8,either,"v 6|v 7|"""""
+role_of(),code/fork/installer/connect,5,v 5,field or,"v 4|""role""|"""""
 _home_url(),code/fork/installer/derpy,1,v,field or nothing,"cfg|""home_live_port"""
 _home_url(),code/fork/installer/derpy,2,v 2,field or nothing,"cfg|""home_port"""
 _home_url(),code/fork/installer/derpy,3,port,either,v|v|v 2
@@ -503,53 +492,54 @@ fmt_to_pbi(),code/fork/kernel/bi_roundtrip,3,test 2,list of,"""dict"""
 fmt_to_pbi(),code/fork/kernel/bi_roundtrip,4,test 3,is of kind,f|test 2
 fmt_to_pbi(),code/fork/kernel/bi_roundtrip,5,v,field or nothing,"f|""pbi"""
 fmt_to_pbi(),code/fork/kernel/bi_roundtrip,6,parts,cut at,"f|"":"""
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,7,kind,item at,parts|0
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,8,v 2,item at,parts|1
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,9,rest,item at,parts|2
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,10,test 4,is,"kind|""currency"""
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,11,v 3,new row,"""USD""|""\$"""
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,12,v 4,with,"v 3|""EUR""|""€"""
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,13,v 5,with,"v 4|""GBP""|""£"""
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,14,v 6,split by,"rest|"":"""
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,15,v 7,item at,v 6|0
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,16,sym,field or,"v 5|v 7|""\$"""
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,17,v 8,split by,"rest|"":"""
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,18,v 9,list of,"""2"""
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,19,v 10,plus,v 8|v 9
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,20,v 11,item at,v 10|1
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,21,v 12,either,v 11|v 11|2
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,22,dp,as whole number,v 12
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,23,v 13,times,"""0""|dp"
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,24,v 14,plus,""".""|v 13"
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,25,v 15,either,"dp|v 14|"""""
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,26,body,plus,"""#,0""|v 15"
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,27,v 16,fixed list of,sym|body|sym|body|sym|body
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,28,v 17,filled in,"""%s%s;-%s%s;%s%s""|v 16"
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,29,test 5,is,"kind|""integer"""
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,30,test 6,is,"kind|""decimal"""
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,31,v 18,either,rest|rest|2
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,32,dp 2,as whole number,v 18
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,33,v 19,times,"""0""|dp 2"
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,34,v 20,plus,"""#,0.""|v 19"
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,35,test 7,is,"kind|""percent"""
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,36,v 21,either,rest|rest|1
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,37,dp 3,as whole number,v 21
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,38,v 22,times,"""0""|dp 3"
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,39,v 23,plus,""".""|v 22"
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,40,v 24,either,"dp 3|v 23|"""""
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,41,v 25,plus,"""0""|v 24"
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,42,v 26,plus,"v 25|""%"""
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,43,test 8,is,"kind|""date"""
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,44,test 9,is,"kind|""month"""
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,45,nothing 3,nothing,
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,46,answer,either,"test 9|""yyyy-mm""|nothing 3"
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,47,answer 2,either,"test 8|""yyyy-mm-dd""|answer"
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,48,answer 3,either,test 7|v 26|answer 2
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,49,answer 4,either,test 6|v 20|answer 3
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,50,answer 5,either,"test 5|""#,0""|answer 4"
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,51,answer 6,either,test 4|v 17|answer 5
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,52,answer 7,either,test 3|v|answer 6
-fmt_to_pbi(),code/fork/kernel/bi_roundtrip,53,answer 8,either,test|nothing 2|answer 7
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,7,parts 2,exactly this many,parts|3
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,8,kind,item at,parts 2|0
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,9,v 2,item at,parts 2|1
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,10,rest,item at,parts 2|2
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,11,test 4,is,"kind|""currency"""
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,12,v 3,new row,"""USD""|""\$"""
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,13,v 4,with,"v 3|""EUR""|""€"""
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,14,v 5,with,"v 4|""GBP""|""£"""
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,15,v 6,split by,"rest|"":"""
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,16,v 7,item at,v 6|0
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,17,sym,field or,"v 5|v 7|""\$"""
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,18,v 8,split by,"rest|"":"""
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,19,v 9,list of,"""2"""
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,20,v 10,plus,v 8|v 9
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,21,v 11,item at,v 10|1
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,22,v 12,either,v 11|v 11|2
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,23,dp,as whole number,v 12
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,24,v 13,times,"""0""|dp"
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,25,v 14,plus,""".""|v 13"
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,26,v 15,either,"dp|v 14|"""""
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,27,body,plus,"""#,0""|v 15"
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,28,v 16,fixed list of,sym|body|sym|body|sym|body
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,29,v 17,filled in,"""%s%s;-%s%s;%s%s""|v 16"
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,30,test 5,is,"kind|""integer"""
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,31,test 6,is,"kind|""decimal"""
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,32,v 18,either,rest|rest|2
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,33,dp 2,as whole number,v 18
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,34,v 19,times,"""0""|dp 2"
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,35,v 20,plus,"""#,0.""|v 19"
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,36,test 7,is,"kind|""percent"""
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,37,v 21,either,rest|rest|1
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,38,dp 3,as whole number,v 21
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,39,v 22,times,"""0""|dp 3"
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,40,v 23,plus,""".""|v 22"
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,41,v 24,either,"dp 3|v 23|"""""
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,42,v 25,plus,"""0""|v 24"
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,43,v 26,plus,"v 25|""%"""
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,44,test 8,is,"kind|""date"""
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,45,test 9,is,"kind|""month"""
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,46,nothing 3,nothing,
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,47,answer,either,"test 9|""yyyy-mm""|nothing 3"
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,48,answer 2,either,"test 8|""yyyy-mm-dd""|answer"
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,49,answer 3,either,test 7|v 26|answer 2
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,50,answer 4,either,test 6|v 20|answer 3
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,51,answer 5,either,"test 5|""#,0""|answer 4"
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,52,answer 6,either,test 4|v 17|answer 5
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,53,answer 7,either,test 3|v|answer 6
+fmt_to_pbi(),code/fork/kernel/bi_roundtrip,54,answer 8,either,test|nothing 2|answer 7
 formula_text(),code/fork/kernel/bi_roundtrip,1,op,field,"tree|""op"""
 formula_text(),code/fork/kernel/bi_roundtrip,2,test,is,"op|""measure"""
 formula_text(),code/fork/kernel/bi_roundtrip,3,v,field,"tree|""measure"""
@@ -583,7 +573,7 @@ tableau_order() part 1 part 2,code/fork/kernel/bi_roundtrip,1,v 3,field,"r|""fro
 tableau_order() part 1 part 2,code/fork/kernel/bi_roundtrip,2,v 4,field,"t|""name"""
 tableau_order() part 1 part 2,code/fork/kernel/bi_roundtrip,3,test,is,v 3|v 4
 tableau_order() part 1,code/fork/kernel/bi_roundtrip,1,v 2,field,"ir|""relationships"""
-tableau_order() part 1,code/fork/kernel/bi_roundtrip,2,test,any where,v 2|tableau_order() part 1 part 2
+tableau_order() part 1,code/fork/kernel/bi_roundtrip,2,test,any one where,v 2|tableau_order() part 1 part 2
 tableau_order() part 3,code/fork/kernel/bi_roundtrip,1,test,is one of,t|root
 tableau_order() part 3,code/fork/kernel/bi_roundtrip,2,test 2,not,test
 tableau_order() part 4,code/fork/kernel/bi_roundtrip,1,v 7,_rel_name(),t
@@ -603,55 +593,45 @@ tableau_order(),code/fork/kernel/bi_roundtrip,12,v 8,plus,root|v 7
 visible_columns() part 1,code/fork/kernel/bi_roundtrip,1,AUDIENCE 4,new row,"""public""|0"
 visible_columns() part 1,code/fork/kernel/bi_roundtrip,2,AUDIENCE 5,with,"AUDIENCE 4|""internal""|1"
 visible_columns() part 1,code/fork/kernel/bi_roundtrip,3,AUDIENCE 6,with,"AUDIENCE 5|""restricted""|2"
-visible_columns() part 1,code/fork/kernel/bi_roundtrip,4,v 6,field or nothing,"c|""derpy"""
-visible_columns() part 1,code/fork/kernel/bi_roundtrip,5,v 7,empty row,
-visible_columns() part 1,code/fork/kernel/bi_roundtrip,6,v 8,either,v 6|v 6|v 7
-visible_columns() part 1,code/fork/kernel/bi_roundtrip,7,v 9,field or nothing,"v 8|""sensitivity"""
-visible_columns() part 1,code/fork/kernel/bi_roundtrip,8,v 10,either,"v 9|v 9|""internal"""
-visible_columns() part 1,code/fork/kernel/bi_roundtrip,9,v 11,field or,AUDIENCE 6|v 10|1
-visible_columns() part 1,code/fork/kernel/bi_roundtrip,10,test,at least,lvl|v 11
+visible_columns() part 1,code/fork/kernel/bi_roundtrip,4,v 3,field or nothing,"c|""derpy"""
+visible_columns() part 1,code/fork/kernel/bi_roundtrip,5,v 4,empty row,
+visible_columns() part 1,code/fork/kernel/bi_roundtrip,6,v 5,either,v 3|v 3|v 4
+visible_columns() part 1,code/fork/kernel/bi_roundtrip,7,v 6,field or nothing,"v 5|""sensitivity"""
+visible_columns() part 1,code/fork/kernel/bi_roundtrip,8,v 7,either,"v 6|v 6|""internal"""
+visible_columns() part 1,code/fork/kernel/bi_roundtrip,9,v 8,field or,AUDIENCE 6|v 7|1
+visible_columns() part 1,code/fork/kernel/bi_roundtrip,10,test,at least,lvl|v 8
 visible_columns(),code/fork/kernel/bi_roundtrip,1,AUDIENCE,new row,"""public""|0"
 visible_columns(),code/fork/kernel/bi_roundtrip,2,AUDIENCE 2,with,"AUDIENCE|""internal""|1"
 visible_columns(),code/fork/kernel/bi_roundtrip,3,AUDIENCE 3,with,"AUDIENCE 2|""restricted""|2"
-visible_columns(),code/fork/kernel/bi_roundtrip,4,v,keys of,ir
-visible_columns(),code/fork/kernel/bi_roundtrip,5,v 2,is one of,"""audience""|v"
-visible_columns(),code/fork/kernel/bi_roundtrip,6,v 3,field,"ir|""audience"""
-visible_columns(),code/fork/kernel/bi_roundtrip,7,v 4,either,"v 2|v 3|""internal"""
-visible_columns(),code/fork/kernel/bi_roundtrip,8,lvl,item at,AUDIENCE 3|v 4
-visible_columns(),code/fork/kernel/bi_roundtrip,9,v 5,field,"t|""columns"""
-visible_columns(),code/fork/kernel/bi_roundtrip,10,v 6,keep,v 5|visible_columns() part 1
+visible_columns(),code/fork/kernel/bi_roundtrip,4,v,field or,"ir|""audience""|""internal"""
+visible_columns(),code/fork/kernel/bi_roundtrip,5,lvl,item at,AUDIENCE 3|v
+visible_columns(),code/fork/kernel/bi_roundtrip,6,v 2,field,"t|""columns"""
+visible_columns(),code/fork/kernel/bi_roundtrip,7,v 3,keep,v 2|visible_columns() part 1
 visible_measures() part 1,code/fork/kernel/bi_roundtrip,1,AUDIENCE 4,new row,"""public""|0"
 visible_measures() part 1,code/fork/kernel/bi_roundtrip,2,AUDIENCE 5,with,"AUDIENCE 4|""internal""|1"
 visible_measures() part 1,code/fork/kernel/bi_roundtrip,3,AUDIENCE 6,with,"AUDIENCE 5|""restricted""|2"
-visible_measures() part 1,code/fork/kernel/bi_roundtrip,4,v 10,field or nothing,"m|""derpy"""
-visible_measures() part 1,code/fork/kernel/bi_roundtrip,5,v 11,empty row,
-visible_measures() part 1,code/fork/kernel/bi_roundtrip,6,v 12,either,v 10|v 10|v 11
-visible_measures() part 1,code/fork/kernel/bi_roundtrip,7,v 13,field or nothing,"v 12|""sensitivity"""
-visible_measures() part 1,code/fork/kernel/bi_roundtrip,8,v 14,either,"v 13|v 13|""internal"""
-visible_measures() part 1,code/fork/kernel/bi_roundtrip,9,v 15,field or,AUDIENCE 6|v 14|1
-visible_measures() part 1,code/fork/kernel/bi_roundtrip,10,test,at least,lvl|v 15
+visible_measures() part 1,code/fork/kernel/bi_roundtrip,4,v 4,field or nothing,"m|""derpy"""
+visible_measures() part 1,code/fork/kernel/bi_roundtrip,5,v 5,empty row,
+visible_measures() part 1,code/fork/kernel/bi_roundtrip,6,v 6,either,v 4|v 4|v 5
+visible_measures() part 1,code/fork/kernel/bi_roundtrip,7,v 7,field or nothing,"v 6|""sensitivity"""
+visible_measures() part 1,code/fork/kernel/bi_roundtrip,8,v 8,either,"v 7|v 7|""internal"""
+visible_measures() part 1,code/fork/kernel/bi_roundtrip,9,v 9,field or,AUDIENCE 6|v 8|1
+visible_measures() part 1,code/fork/kernel/bi_roundtrip,10,test,at least,lvl|v 9
 visible_measures(),code/fork/kernel/bi_roundtrip,1,AUDIENCE,new row,"""public""|0"
 visible_measures(),code/fork/kernel/bi_roundtrip,2,AUDIENCE 2,with,"AUDIENCE|""internal""|1"
 visible_measures(),code/fork/kernel/bi_roundtrip,3,AUDIENCE 3,with,"AUDIENCE 2|""restricted""|2"
-visible_measures(),code/fork/kernel/bi_roundtrip,4,v,keys of,ir
-visible_measures(),code/fork/kernel/bi_roundtrip,5,v 2,is one of,"""audience""|v"
-visible_measures(),code/fork/kernel/bi_roundtrip,6,v 3,field,"ir|""audience"""
-visible_measures(),code/fork/kernel/bi_roundtrip,7,v 4,either,"v 2|v 3|""internal"""
-visible_measures(),code/fork/kernel/bi_roundtrip,8,lvl,item at,AUDIENCE 3|v 4
-visible_measures(),code/fork/kernel/bi_roundtrip,9,v 5,keys of,t
-visible_measures(),code/fork/kernel/bi_roundtrip,10,v 6,is one of,"""measures""|v 5"
-visible_measures(),code/fork/kernel/bi_roundtrip,11,v 7,field,"t|""measures"""
-visible_measures(),code/fork/kernel/bi_roundtrip,12,v 8,list of,
-visible_measures(),code/fork/kernel/bi_roundtrip,13,v 9,either,v 6|v 7|v 8
-visible_measures(),code/fork/kernel/bi_roundtrip,14,v 10,keep,v 9|visible_measures() part 1
+visible_measures(),code/fork/kernel/bi_roundtrip,4,v,field or,"ir|""audience""|""internal"""
+visible_measures(),code/fork/kernel/bi_roundtrip,5,lvl,item at,AUDIENCE 3|v
+visible_measures(),code/fork/kernel/bi_roundtrip,6,v 2,list of,
+visible_measures(),code/fork/kernel/bi_roundtrip,7,v 3,field or,"t|""measures""|v 2"
+visible_measures(),code/fork/kernel/bi_roundtrip,8,v 4,keep,v 3|visible_measures() part 1
 _empty_span(),code/fork/kernel/derpybase_mini,1,v,is missing,vf
 _empty_span(),code/fork/kernel/derpybase_mini,2,v 2,not,v
 _empty_span(),code/fork/kernel/derpybase_mini,3,v 3,is missing,vt
 _empty_span(),code/fork/kernel/derpybase_mini,4,v 4,not,v 3
 _empty_span(),code/fork/kernel/derpybase_mini,5,v 5,either,v 2|v 4|v 2
-_empty_span(),code/fork/kernel/derpybase_mini,6,v 6,at least,vt|vf
-_empty_span(),code/fork/kernel/derpybase_mini,7,v 7,not,v 6
-_empty_span(),code/fork/kernel/derpybase_mini,8,v 8,either,v 5|v 7|v 5
+_empty_span(),code/fork/kernel/derpybase_mini,6,v 6,is before,vt|vf
+_empty_span(),code/fork/kernel/derpybase_mini,7,v 7,either,v 5|v 6|v 5
 _in_scope(),code/fork/kernel/derpybase_mini,1,v,item at,scope|0
 _in_scope(),code/fork/kernel/derpybase_mini,2,test,is,"v|""attr"""
 _in_scope(),code/fork/kernel/derpybase_mini,3,v 2,item at,scope|1
@@ -785,22 +765,23 @@ lit(),code/fork/modules/bi-blend/dbconnect,3,v 3,filled in,"""'%s'""|v 2"
 _statuses() part 1,code/fork/modules/bi-blend/make_page,1,so far,field,"step|""acc"""
 _statuses() part 1,code/fork/modules/bi-blend/make_page,2,out 2,field,"so far|""s1"""
 _statuses() part 1,code/fork/modules/bi-blend/make_page,3,item,field,"step|""it"""
-_statuses() part 1,code/fork/modules/bi-blend/make_page,4,a,item at,item|0
-_statuses() part 1,code/fork/modules/bi-blend/make_page,5,r,item at,item|1
-_statuses() part 1,code/fork/modules/bi-blend/make_page,6,v,field,"r|""status"""
-_statuses() part 1,code/fork/modules/bi-blend/make_page,7,v 2,new row,"""status""|v"
-_statuses() part 1,code/fork/modules/bi-blend/make_page,8,v 3,field,"r|""origin"""
-_statuses() part 1,code/fork/modules/bi-blend/make_page,9,v 4,with,"v 2|""origin""|v 3"
-_statuses() part 1,code/fork/modules/bi-blend/make_page,10,nothing 2,nothing,
-_statuses() part 1,code/fork/modules/bi-blend/make_page,11,v 5,field,"r|""value"""
-_statuses() part 1,code/fork/modules/bi-blend/make_page,12,v 6,part of,v 5|nothing 2|160
-_statuses() part 1,code/fork/modules/bi-blend/make_page,13,v 7,with,"v 4|""value""|v 6"
-_statuses() part 1,code/fork/modules/bi-blend/make_page,14,nothing 3,nothing,
-_statuses() part 1,code/fork/modules/bi-blend/make_page,15,v 8,field,"r|""note"""
-_statuses() part 1,code/fork/modules/bi-blend/make_page,16,v 9,part of,v 8|nothing 3|160
-_statuses() part 1,code/fork/modules/bi-blend/make_page,17,v 10,with,"v 7|""note""|v 9"
-_statuses() part 1,code/fork/modules/bi-blend/make_page,18,out 3,with item,out 2|a|v 10
-_statuses() part 1,code/fork/modules/bi-blend/make_page,19,next,new row,"""s1""|out 3"
+_statuses() part 1,code/fork/modules/bi-blend/make_page,4,parts,exactly this many,item|2
+_statuses() part 1,code/fork/modules/bi-blend/make_page,5,a,item at,parts|0
+_statuses() part 1,code/fork/modules/bi-blend/make_page,6,r,item at,parts|1
+_statuses() part 1,code/fork/modules/bi-blend/make_page,7,v,field,"r|""status"""
+_statuses() part 1,code/fork/modules/bi-blend/make_page,8,v 2,new row,"""status""|v"
+_statuses() part 1,code/fork/modules/bi-blend/make_page,9,v 3,field,"r|""origin"""
+_statuses() part 1,code/fork/modules/bi-blend/make_page,10,v 4,with,"v 2|""origin""|v 3"
+_statuses() part 1,code/fork/modules/bi-blend/make_page,11,nothing 2,nothing,
+_statuses() part 1,code/fork/modules/bi-blend/make_page,12,v 5,field,"r|""value"""
+_statuses() part 1,code/fork/modules/bi-blend/make_page,13,v 6,part of,v 5|nothing 2|160
+_statuses() part 1,code/fork/modules/bi-blend/make_page,14,v 7,with,"v 4|""value""|v 6"
+_statuses() part 1,code/fork/modules/bi-blend/make_page,15,nothing 3,nothing,
+_statuses() part 1,code/fork/modules/bi-blend/make_page,16,v 8,field,"r|""note"""
+_statuses() part 1,code/fork/modules/bi-blend/make_page,17,v 9,part of,v 8|nothing 3|160
+_statuses() part 1,code/fork/modules/bi-blend/make_page,18,v 10,with,"v 7|""note""|v 9"
+_statuses() part 1,code/fork/modules/bi-blend/make_page,19,out 3,with item,out 2|a|v 10
+_statuses() part 1,code/fork/modules/bi-blend/make_page,20,next,new row,"""s1""|out 3"
 _statuses(),code/fork/modules/bi-blend/make_page,1,out,empty row,
 _statuses(),code/fork/modules/bi-blend/make_page,2,list,pairs of,attrs
 _statuses(),code/fork/modules/bi-blend/make_page,3,start,new row,"""s1""|out"
@@ -964,35 +945,32 @@ tag(),code/fork/modules/cloud-trials/trials,2,v 2,either,"level|v|"""""
 tag(),code/fork/modules/cloud-trials/trials,3,v 3,plus,suite|v 2
 json_schema_type() part 1,code/fork/modules/data-io/io_core,1,test 3,is,"x|""null"""
 json_schema_type() part 1,code/fork/modules/data-io/io_core,2,test 4,not,test 3
-json_schema_type(),code/fork/modules/data-io/io_core,1,t,keys of,prop
-json_schema_type(),code/fork/modules/data-io/io_core,2,t 2,is one of,"""type""|t"
-json_schema_type(),code/fork/modules/data-io/io_core,3,t 3,field,"prop|""type"""
-json_schema_type(),code/fork/modules/data-io/io_core,4,t 4,either,"t 2|t 3|""string"""
-json_schema_type(),code/fork/modules/data-io/io_core,5,test,list of,"""list"""
-json_schema_type(),code/fork/modules/data-io/io_core,6,test 2,is of kind,t 4|test
-json_schema_type(),code/fork/modules/data-io/io_core,7,v,list of,t 4
-json_schema_type(),code/fork/modules/data-io/io_core,8,v 2,either,test 2|t 4|v
-json_schema_type(),code/fork/modules/data-io/io_core,9,ts,keep,v 2|json_schema_type() part 1
-json_schema_type(),code/fork/modules/data-io/io_core,10,v 3,item at,ts|0
-json_schema_type(),code/fork/modules/data-io/io_core,11,t 5,either,"ts|v 3|""string"""
-json_schema_type(),code/fork/modules/data-io/io_core,12,v 4,field or nothing,"prop|""format"""
-json_schema_type(),code/fork/modules/data-io/io_core,13,v 5,field or nothing,"prop|""airbyte_type"""
-json_schema_type(),code/fork/modules/data-io/io_core,14,fmt,either,v 4|v 4|v 5
-json_schema_type(),code/fork/modules/data-io/io_core,15,test 3,is,"t 5|""integer"""
-json_schema_type(),code/fork/modules/data-io/io_core,16,test 4,is,"t 5|""number"""
-json_schema_type(),code/fork/modules/data-io/io_core,17,test 5,is,"t 5|""boolean"""
-json_schema_type(),code/fork/modules/data-io/io_core,18,v 6,is,"t 5|""string"""
-json_schema_type(),code/fork/modules/data-io/io_core,19,v 7,is,"fmt|""date"""
-json_schema_type(),code/fork/modules/data-io/io_core,20,test 6,either,v 6|v 7|v 6
-json_schema_type(),code/fork/modules/data-io/io_core,21,v 8,is,"t 5|""string"""
-json_schema_type(),code/fork/modules/data-io/io_core,22,v 9,fixed list of,"""date-time""|""timestamp_with_timezone""|""timestamp_without_timezone"""
-json_schema_type(),code/fork/modules/data-io/io_core,23,v 10,is one of,fmt|v 9
-json_schema_type(),code/fork/modules/data-io/io_core,24,test 7,either,v 8|v 10|v 8
-json_schema_type(),code/fork/modules/data-io/io_core,25,answer,either,"test 7|""datetime""|""string"""
-json_schema_type(),code/fork/modules/data-io/io_core,26,answer 2,either,"test 6|""date""|answer"
-json_schema_type(),code/fork/modules/data-io/io_core,27,answer 3,either,"test 5|""boolean""|answer 2"
-json_schema_type(),code/fork/modules/data-io/io_core,28,answer 4,either,"test 4|""decimal""|answer 3"
-json_schema_type(),code/fork/modules/data-io/io_core,29,answer 5,either,"test 3|""int64""|answer 4"
+json_schema_type(),code/fork/modules/data-io/io_core,1,t,field or,"prop|""type""|""string"""
+json_schema_type(),code/fork/modules/data-io/io_core,2,test,list of,"""list"""
+json_schema_type(),code/fork/modules/data-io/io_core,3,test 2,is of kind,t|test
+json_schema_type(),code/fork/modules/data-io/io_core,4,v,list of,t
+json_schema_type(),code/fork/modules/data-io/io_core,5,v 2,either,test 2|t|v
+json_schema_type(),code/fork/modules/data-io/io_core,6,ts,keep,v 2|json_schema_type() part 1
+json_schema_type(),code/fork/modules/data-io/io_core,7,v 3,item at,ts|0
+json_schema_type(),code/fork/modules/data-io/io_core,8,t 2,either,"ts|v 3|""string"""
+json_schema_type(),code/fork/modules/data-io/io_core,9,v 4,field or nothing,"prop|""format"""
+json_schema_type(),code/fork/modules/data-io/io_core,10,v 5,field or nothing,"prop|""airbyte_type"""
+json_schema_type(),code/fork/modules/data-io/io_core,11,fmt,either,v 4|v 4|v 5
+json_schema_type(),code/fork/modules/data-io/io_core,12,test 3,is,"t 2|""integer"""
+json_schema_type(),code/fork/modules/data-io/io_core,13,test 4,is,"t 2|""number"""
+json_schema_type(),code/fork/modules/data-io/io_core,14,test 5,is,"t 2|""boolean"""
+json_schema_type(),code/fork/modules/data-io/io_core,15,v 6,is,"t 2|""string"""
+json_schema_type(),code/fork/modules/data-io/io_core,16,v 7,is,"fmt|""date"""
+json_schema_type(),code/fork/modules/data-io/io_core,17,test 6,either,v 6|v 7|v 6
+json_schema_type(),code/fork/modules/data-io/io_core,18,v 8,is,"t 2|""string"""
+json_schema_type(),code/fork/modules/data-io/io_core,19,v 9,fixed list of,"""date-time""|""timestamp_with_timezone""|""timestamp_without_timezone"""
+json_schema_type(),code/fork/modules/data-io/io_core,20,v 10,is one of,fmt|v 9
+json_schema_type(),code/fork/modules/data-io/io_core,21,test 7,either,v 8|v 10|v 8
+json_schema_type(),code/fork/modules/data-io/io_core,22,answer,either,"test 7|""datetime""|""string"""
+json_schema_type(),code/fork/modules/data-io/io_core,23,answer 2,either,"test 6|""date""|answer"
+json_schema_type(),code/fork/modules/data-io/io_core,24,answer 3,either,"test 5|""boolean""|answer 2"
+json_schema_type(),code/fork/modules/data-io/io_core,25,answer 4,either,"test 4|""decimal""|answer 3"
+json_schema_type(),code/fork/modules/data-io/io_core,26,answer 5,either,"test 3|""int64""|answer 4"
 license_class(),code/fork/modules/data-io/io_core,1,LICENSE CLASS,new row,"""Apache-2.0""|""permissive"""
 license_class(),code/fork/modules/data-io/io_core,2,LICENSE CLASS 2,with,"LICENSE CLASS|""MIT""|""permissive"""
 license_class(),code/fork/modules/data-io/io_core,3,LICENSE CLASS 3,with,"LICENSE CLASS 2|""BSD-2-Clause""|""permissive"""
@@ -1070,11 +1048,12 @@ row(),code/fork/modules/deadends/findings/2026-12-19-gemini-derpy/probe_openai_f
 row(),code/fork/modules/deadends/findings/2026-12-19-gemini-derpy/probe_openai_forks,5,v 5,with,"v 4|""value""|value"
 size(),code/fork/modules/desktop/gen,1,v 2,lower case,v
 size(),code/fork/modules/desktop/gen,2,parts,split by,"v 2|""x"""
-size(),code/fork/modules/desktop/gen,3,w,item at,parts|0
-size(),code/fork/modules/desktop/gen,4,h,item at,parts|1
-size(),code/fork/modules/desktop/gen,5,v 3,as whole number,w
-size(),code/fork/modules/desktop/gen,6,v 4,as whole number,h
-size(),code/fork/modules/desktop/gen,7,v 5,fixed list of,v 3|v 4
+size(),code/fork/modules/desktop/gen,3,parts 2,exactly this many,parts|2
+size(),code/fork/modules/desktop/gen,4,w,item at,parts 2|0
+size(),code/fork/modules/desktop/gen,5,h,item at,parts 2|1
+size(),code/fork/modules/desktop/gen,6,v 3,as whole number,w
+size(),code/fork/modules/desktop/gen,7,v 4,as whole number,h
+size(),code/fork/modules/desktop/gen,8,v 5,fixed list of,v 3|v 4
 to_text() part 1,code/fork/modules/dossier/dossier,1,v,field,"x|""block"""
 to_text() part 1,code/fork/modules/dossier/dossier,2,v 2,item at,mark 6|v
 to_text() part 1,code/fork/modules/dossier/dossier,3,v 3,field,"x|""text"""
@@ -1152,14 +1131,11 @@ grant_rows(),code/fork/modules/fleet/fleet,20,v 18,fixed list of,"g|""expires""|
 grant_rows(),code/fork/modules/fleet/fleet,21,rows 2,added to,rows|v 18
 grant_rows(),code/fork/modules/fleet/fleet,22,rows 3,either,expires|rows 2|rows
 grant_rows(),code/fork/modules/fleet/fleet,23,v 19,each,rows 3|grant_rows() part 1
-explored(),code/fork/modules/forks/forks,1,v,keys of,o
-explored(),code/fork/modules/forks/forks,2,v 2,is one of,"""depth""|v"
-explored(),code/fork/modules/forks/forks,3,v 3,field,"o|""depth"""
-explored(),code/fork/modules/forks/forks,4,v 4,either,"v 2|v 3|""named"""
-explored(),code/fork/modules/forks/forks,5,v 5,empty row,
-explored(),code/fork/modules/forks/forks,6,v 6,field or,depths|v 4|v 5
-explored(),code/fork/modules/forks/forks,7,v 7,field or nothing,"v 6|""counts_as_explored"""
-explored(),code/fork/modules/forks/forks,8,v 8,is,"v 7|""yes"""
+explored(),code/fork/modules/forks/forks,1,v,field or,"o|""depth""|""named"""
+explored(),code/fork/modules/forks/forks,2,v 2,empty row,
+explored(),code/fork/modules/forks/forks,3,v 3,field or,depths|v|v 2
+explored(),code/fork/modules/forks/forks,4,v 4,field or nothing,"v 3|""counts_as_explored"""
+explored(),code/fork/modules/forks/forks,5,v 5,is,"v 4|""yes"""
 n_explored() part 1,code/fork/modules/forks/forks,1,test,explored(),depths|o
 n_explored() part 2,code/fork/modules/forks/forks,1,yes,is,1|1
 n_explored() part 2,code/fork/modules/forks/forks,2,answer,either,yes|1|1
@@ -1171,45 +1147,37 @@ n_explored(),code/fork/modules/forks/forks,5,v 5,add up,v 4
 pick_strength(),code/fork/modules/forks/forks,1,v,field or nothing,"d|""human_pick"""
 pick_strength(),code/fork/modules/forks/forks,2,test,not,v
 pick_strength(),code/fork/modules/forks/forks,3,nothing 2,nothing,
-pick_strength(),code/fork/modules/forks/forks,4,v 2,keys of,d
-pick_strength(),code/fork/modules/forks/forks,5,v 3,is one of,"""pick_receipt""|v 2"
-pick_strength(),code/fork/modules/forks/forks,6,v 4,field,"d|""pick_receipt"""
-pick_strength(),code/fork/modules/forks/forks,7,v 5,either,"v 3|v 4|"""""
-pick_strength(),code/fork/modules/forks/forks,8,v 6,split by at most,"v 5|"":""|1"
-pick_strength(),code/fork/modules/forks/forks,9,v 7,item at,v 6|0
-pick_strength(),code/fork/modules/forks/forks,10,v 8,empty row,
-pick_strength(),code/fork/modules/forks/forks,11,r,field or,receipts|v 7|v 8
-pick_strength(),code/fork/modules/forks/forks,12,v 9,keys of,r
-pick_strength(),code/fork/modules/forks/forks,13,v 10,is one of,"""strength""|v 9"
-pick_strength(),code/fork/modules/forks/forks,14,v 11,field,"r|""strength"""
-pick_strength(),code/fork/modules/forks/forks,15,v 12,either,v 10|v 11|0
-pick_strength(),code/fork/modules/forks/forks,16,v 13,either,v 12|v 12|0
-pick_strength(),code/fork/modules/forks/forks,17,v 14,as whole number,v 13
-pick_strength(),code/fork/modules/forks/forks,18,v 15,new row,"""strength""|v 14"
-pick_strength(),code/fork/modules/forks/forks,19,v 16,field or nothing,"r|""verifiable"""
-pick_strength(),code/fork/modules/forks/forks,20,v 17,is,"v 16|""yes"""
-pick_strength(),code/fork/modules/forks/forks,21,v 18,with,"v 15|""verifiable""|v 17"
-pick_strength(),code/fork/modules/forks/forks,22,v 19,keys of,d
-pick_strength(),code/fork/modules/forks/forks,23,v 20,is one of,"""pick_receipt""|v 19"
-pick_strength(),code/fork/modules/forks/forks,24,v 21,field,"d|""pick_receipt"""
-pick_strength(),code/fork/modules/forks/forks,25,v 22,either,"v 20|v 21|"""""
-pick_strength(),code/fork/modules/forks/forks,26,v 23,split by at most,"v 22|"":""|1"
-pick_strength(),code/fork/modules/forks/forks,27,v 24,item at,v 23|0
-pick_strength(),code/fork/modules/forks/forks,28,v 25,with,"v 18|""kind""|v 24"
-pick_strength(),code/fork/modules/forks/forks,29,answer,either,test|nothing 2|v 25
+pick_strength(),code/fork/modules/forks/forks,4,v 2,field or,"d|""pick_receipt""|"""""
+pick_strength(),code/fork/modules/forks/forks,5,v 3,split by at most,"v 2|"":""|1"
+pick_strength(),code/fork/modules/forks/forks,6,v 4,item at,v 3|0
+pick_strength(),code/fork/modules/forks/forks,7,v 5,empty row,
+pick_strength(),code/fork/modules/forks/forks,8,r,field or,receipts|v 4|v 5
+pick_strength(),code/fork/modules/forks/forks,9,v 6,field or,"r|""strength""|0"
+pick_strength(),code/fork/modules/forks/forks,10,v 7,either,v 6|v 6|0
+pick_strength(),code/fork/modules/forks/forks,11,v 8,as whole number,v 7
+pick_strength(),code/fork/modules/forks/forks,12,v 9,new row,"""strength""|v 8"
+pick_strength(),code/fork/modules/forks/forks,13,v 10,field or nothing,"r|""verifiable"""
+pick_strength(),code/fork/modules/forks/forks,14,v 11,is,"v 10|""yes"""
+pick_strength(),code/fork/modules/forks/forks,15,v 12,with,"v 9|""verifiable""|v 11"
+pick_strength(),code/fork/modules/forks/forks,16,v 13,field or,"d|""pick_receipt""|"""""
+pick_strength(),code/fork/modules/forks/forks,17,v 14,split by at most,"v 13|"":""|1"
+pick_strength(),code/fork/modules/forks/forks,18,v 15,item at,v 14|0
+pick_strength(),code/fork/modules/forks/forks,19,v 16,with,"v 12|""kind""|v 15"
+pick_strength(),code/fork/modules/forks/forks,20,answer,either,test|nothing 2|v 16
 band(),code/fork/modules/get-derpy/get_derpy,1,v,field,"h|""memory_gb_from"""
 band(),code/fork/modules/get-derpy/get_derpy,2,v 2,field,"h|""memory_gb_to"""
 band(),code/fork/modules/get-derpy/get_derpy,3,parts,fixed list of,v|v 2
-band(),code/fork/modules/get-derpy/get_derpy,4,a,item at,parts|0
-band(),code/fork/modules/get-derpy/get_derpy,5,b,item at,parts|1
-band(),code/fork/modules/get-derpy/get_derpy,6,test,not,b
-band(),code/fork/modules/get-derpy/get_derpy,7,v 3,filled in,"""%s GB or more""|a"
-band(),code/fork/modules/get-derpy/get_derpy,8,test 2,is,"a|""0"""
-band(),code/fork/modules/get-derpy/get_derpy,9,v 4,filled in,"""under %s GB""|b"
-band(),code/fork/modules/get-derpy/get_derpy,10,v 5,fixed list of,a|b
-band(),code/fork/modules/get-derpy/get_derpy,11,v 6,filled in,"""%s to %s GB""|v 5"
-band(),code/fork/modules/get-derpy/get_derpy,12,v 7,either,test 2|v 4|v 6
-band(),code/fork/modules/get-derpy/get_derpy,13,v 8,either,test|v 3|v 7
+band(),code/fork/modules/get-derpy/get_derpy,4,parts 2,exactly this many,parts|2
+band(),code/fork/modules/get-derpy/get_derpy,5,a,item at,parts 2|0
+band(),code/fork/modules/get-derpy/get_derpy,6,b,item at,parts 2|1
+band(),code/fork/modules/get-derpy/get_derpy,7,test,not,b
+band(),code/fork/modules/get-derpy/get_derpy,8,v 3,filled in,"""%s GB or more""|a"
+band(),code/fork/modules/get-derpy/get_derpy,9,test 2,is,"a|""0"""
+band(),code/fork/modules/get-derpy/get_derpy,10,v 4,filled in,"""under %s GB""|b"
+band(),code/fork/modules/get-derpy/get_derpy,11,v 5,fixed list of,a|b
+band(),code/fork/modules/get-derpy/get_derpy,12,v 6,filled in,"""%s to %s GB""|v 5"
+band(),code/fork/modules/get-derpy/get_derpy,13,v 7,either,test 2|v 4|v 6
+band(),code/fork/modules/get-derpy/get_derpy,14,v 8,either,test|v 3|v 7
 link(),code/fork/modules/get-derpy/get_derpy,1,test,not,target
 link(),code/fork/modules/get-derpy/get_derpy,2,test 2,starts with,"target|""http"""
 link(),code/fork/modules/get-derpy/get_derpy,3,v,filled in,"""<%s>""|target"
@@ -1291,39 +1259,37 @@ midi(),code/fork/modules/groovy/loft/to_suite,10,v 3,is one of,v 2|SEMI 7
 midi(),code/fork/modules/groovy/loft/to_suite,11,v 4,not,v 3
 midi(),code/fork/modules/groovy/loft/to_suite,12,test,either,v|v|v 4
 midi(),code/fork/modules/groovy/loft/to_suite,13,v 5,count,p
-midi(),code/fork/modules/groovy/loft/to_suite,14,v 6,at least,2|v 5
-midi(),code/fork/modules/groovy/loft/to_suite,15,v 7,not,v 6
-midi(),code/fork/modules/groovy/loft/to_suite,16,v 8,item at,p|1
-midi(),code/fork/modules/groovy/loft/to_suite,17,v 9,is,"v 8|""#"""
-midi(),code/fork/modules/groovy/loft/to_suite,18,test 2,either,v 7|v 9|v 7
-midi(),code/fork/modules/groovy/loft/to_suite,19,v 10,count,p
-midi(),code/fork/modules/groovy/loft/to_suite,20,v 11,at least,2|v 10
-midi(),code/fork/modules/groovy/loft/to_suite,21,v 12,not,v 11
-midi(),code/fork/modules/groovy/loft/to_suite,22,v 13,item at,p|1
-midi(),code/fork/modules/groovy/loft/to_suite,23,v 14,is,"v 13|""b"""
-midi(),code/fork/modules/groovy/loft/to_suite,24,test 3,either,v 12|v 14|v 12
-midi(),code/fork/modules/groovy/loft/to_suite,25,v 15,either,test 3|-1|0
-midi(),code/fork/modules/groovy/loft/to_suite,26,acc,either,test 2|1|v 15
-midi(),code/fork/modules/groovy/loft/to_suite,27,v 16,is,acc|0
-midi(),code/fork/modules/groovy/loft/to_suite,28,v 17,not,v 16
-midi(),code/fork/modules/groovy/loft/to_suite,29,v 18,plus,1|v 17
-midi(),code/fork/modules/groovy/loft/to_suite,30,nothing 2,nothing,
-midi(),code/fork/modules/groovy/loft/to_suite,31,v 19,part of,p|v 18|nothing 2
-midi(),code/fork/modules/groovy/loft/to_suite,32,v 20,as whole number,v 19
-midi(),code/fork/modules/groovy/loft/to_suite,33,v 21,plus,v 20|1
-midi(),code/fork/modules/groovy/loft/to_suite,34,v 22,times,12|v 21
-midi(),code/fork/modules/groovy/loft/to_suite,35,SEMI 8,new row,"""C""|0"
-midi(),code/fork/modules/groovy/loft/to_suite,36,SEMI 9,with,"SEMI 8|""D""|2"
-midi(),code/fork/modules/groovy/loft/to_suite,37,SEMI 10,with,"SEMI 9|""E""|4"
-midi(),code/fork/modules/groovy/loft/to_suite,38,SEMI 11,with,"SEMI 10|""F""|5"
-midi(),code/fork/modules/groovy/loft/to_suite,39,SEMI 12,with,"SEMI 11|""G""|7"
-midi(),code/fork/modules/groovy/loft/to_suite,40,SEMI 13,with,"SEMI 12|""A""|9"
-midi(),code/fork/modules/groovy/loft/to_suite,41,SEMI 14,with,"SEMI 13|""B""|11"
-midi(),code/fork/modules/groovy/loft/to_suite,42,v 23,item at,p|0
-midi(),code/fork/modules/groovy/loft/to_suite,43,v 24,item at,SEMI 14|v 23
-midi(),code/fork/modules/groovy/loft/to_suite,44,v 25,plus,v 22|v 24
-midi(),code/fork/modules/groovy/loft/to_suite,45,v 26,plus,v 25|acc
-midi(),code/fork/modules/groovy/loft/to_suite,46,answer,either,"test|""""|v 26"
+midi(),code/fork/modules/groovy/loft/to_suite,14,v 6,is before,2|v 5
+midi(),code/fork/modules/groovy/loft/to_suite,15,v 7,item at,p|1
+midi(),code/fork/modules/groovy/loft/to_suite,16,v 8,is,"v 7|""#"""
+midi(),code/fork/modules/groovy/loft/to_suite,17,test 2,either,v 6|v 8|v 6
+midi(),code/fork/modules/groovy/loft/to_suite,18,v 9,count,p
+midi(),code/fork/modules/groovy/loft/to_suite,19,v 10,is before,2|v 9
+midi(),code/fork/modules/groovy/loft/to_suite,20,v 11,item at,p|1
+midi(),code/fork/modules/groovy/loft/to_suite,21,v 12,is,"v 11|""b"""
+midi(),code/fork/modules/groovy/loft/to_suite,22,test 3,either,v 10|v 12|v 10
+midi(),code/fork/modules/groovy/loft/to_suite,23,v 13,either,test 3|-1|0
+midi(),code/fork/modules/groovy/loft/to_suite,24,acc,either,test 2|1|v 13
+midi(),code/fork/modules/groovy/loft/to_suite,25,v 14,is,acc|0
+midi(),code/fork/modules/groovy/loft/to_suite,26,v 15,not,v 14
+midi(),code/fork/modules/groovy/loft/to_suite,27,v 16,plus,1|v 15
+midi(),code/fork/modules/groovy/loft/to_suite,28,nothing 2,nothing,
+midi(),code/fork/modules/groovy/loft/to_suite,29,v 17,part of,p|v 16|nothing 2
+midi(),code/fork/modules/groovy/loft/to_suite,30,v 18,as whole number,v 17
+midi(),code/fork/modules/groovy/loft/to_suite,31,v 19,plus,v 18|1
+midi(),code/fork/modules/groovy/loft/to_suite,32,v 20,times,12|v 19
+midi(),code/fork/modules/groovy/loft/to_suite,33,SEMI 8,new row,"""C""|0"
+midi(),code/fork/modules/groovy/loft/to_suite,34,SEMI 9,with,"SEMI 8|""D""|2"
+midi(),code/fork/modules/groovy/loft/to_suite,35,SEMI 10,with,"SEMI 9|""E""|4"
+midi(),code/fork/modules/groovy/loft/to_suite,36,SEMI 11,with,"SEMI 10|""F""|5"
+midi(),code/fork/modules/groovy/loft/to_suite,37,SEMI 12,with,"SEMI 11|""G""|7"
+midi(),code/fork/modules/groovy/loft/to_suite,38,SEMI 13,with,"SEMI 12|""A""|9"
+midi(),code/fork/modules/groovy/loft/to_suite,39,SEMI 14,with,"SEMI 13|""B""|11"
+midi(),code/fork/modules/groovy/loft/to_suite,40,v 21,item at,p|0
+midi(),code/fork/modules/groovy/loft/to_suite,41,v 22,item at,SEMI 14|v 21
+midi(),code/fork/modules/groovy/loft/to_suite,42,v 23,plus,v 20|v 22
+midi(),code/fork/modules/groovy/loft/to_suite,43,v 24,plus,v 23|acc
+midi(),code/fork/modules/groovy/loft/to_suite,44,answer,either,"test|""""|v 24"
 open_now() part 1,code/fork/modules/handover/handover,1,v 2,filled in,"""`%s`""|c"
 open_now(),code/fork/modules/handover/handover,1,test,field or nothing,"v|""unread"""
 open_now(),code/fork/modules/handover/handover,2,v 2,each,claimable|open_now() part 1
@@ -1335,15 +1301,16 @@ parse_allowance() part 1,code/fork/modules/handover/handover,2,out 2,field,"so f
 parse_allowance() part 1,code/fork/modules/handover/handover,3,item,field,"step|""it"""
 parse_allowance() part 1,code/fork/modules/handover/handover,4,v,trimmed,item
 parse_allowance() part 1,code/fork/modules/handover/handover,5,parts,cut at,"v|""="""
-parse_allowance() part 1,code/fork/modules/handover/handover,6,k,item at,parts|0
-parse_allowance() part 1,code/fork/modules/handover/handover,7,v 2,item at,parts|1
-parse_allowance() part 1,code/fork/modules/handover/handover,8,v 3,item at,parts|2
-parse_allowance() part 1,code/fork/modules/handover/handover,9,ALLOW KEYS,fixed list of,"""plan""|""window_hours""|""window_used""|""window_resets""|""week_used""|""week_resets""|""check_with""|""reported_at"""
-parse_allowance() part 1,code/fork/modules/handover/handover,10,test,is one of,k|ALLOW KEYS
-parse_allowance() part 1,code/fork/modules/handover/handover,11,v 4,trimmed,v 3
-parse_allowance() part 1,code/fork/modules/handover/handover,12,out 3,with item,out 2|k|v 4
-parse_allowance() part 1,code/fork/modules/handover/handover,13,out 4,either,test|out 3|out 2
-parse_allowance() part 1,code/fork/modules/handover/handover,14,next,new row,"""s1""|out 4"
+parse_allowance() part 1,code/fork/modules/handover/handover,6,parts 2,exactly this many,parts|3
+parse_allowance() part 1,code/fork/modules/handover/handover,7,k,item at,parts 2|0
+parse_allowance() part 1,code/fork/modules/handover/handover,8,v 2,item at,parts 2|1
+parse_allowance() part 1,code/fork/modules/handover/handover,9,v 3,item at,parts 2|2
+parse_allowance() part 1,code/fork/modules/handover/handover,10,ALLOW KEYS,fixed list of,"""plan""|""window_hours""|""window_used""|""window_resets""|""week_used""|""week_resets""|""check_with""|""reported_at"""
+parse_allowance() part 1,code/fork/modules/handover/handover,11,test,is one of,k|ALLOW KEYS
+parse_allowance() part 1,code/fork/modules/handover/handover,12,v 4,trimmed,v 3
+parse_allowance() part 1,code/fork/modules/handover/handover,13,out 3,with item,out 2|k|v 4
+parse_allowance() part 1,code/fork/modules/handover/handover,14,out 4,either,test|out 3|out 2
+parse_allowance() part 1,code/fork/modules/handover/handover,15,next,new row,"""s1""|out 4"
 parse_allowance(),code/fork/modules/handover/handover,1,out,empty row,
 parse_allowance(),code/fork/modules/handover/handover,2,list,split by,"body|"";"""
 parse_allowance(),code/fork/modules/handover/handover,3,start,new row,"""s1""|out"
@@ -1363,12 +1330,13 @@ nums(),code/fork/modules/hojak/hojak,2,v 2,each,v|nums() part 1
 holds(),code/fork/modules/homes/studio,1,test,is,"cond|""*"""
 holds(),code/fork/modules/homes/studio,2,yes,is,1|1
 holds(),code/fork/modules/homes/studio,3,parts,cut at,"cond|""="""
-holds(),code/fork/modules/homes/studio,4,k,item at,parts|0
-holds(),code/fork/modules/homes/studio,5,v,item at,parts|1
-holds(),code/fork/modules/homes/studio,6,v 2,item at,parts|2
-holds(),code/fork/modules/homes/studio,7,v 3,field or nothing,ctx|k
-holds(),code/fork/modules/homes/studio,8,v 4,is,v 3|v 2
-holds(),code/fork/modules/homes/studio,9,answer,either,test|yes|v 4
+holds(),code/fork/modules/homes/studio,4,parts 2,exactly this many,parts|3
+holds(),code/fork/modules/homes/studio,5,k,item at,parts 2|0
+holds(),code/fork/modules/homes/studio,6,v,item at,parts 2|1
+holds(),code/fork/modules/homes/studio,7,v 2,item at,parts 2|2
+holds(),code/fork/modules/homes/studio,8,v 3,field or nothing,ctx|k
+holds(),code/fork/modules/homes/studio,9,v 4,is,v 3|v 2
+holds(),code/fork/modules/homes/studio,10,answer,either,test|yes|v 4
 gate_fields() part 1,code/fork/modules/library/library,1,v 2,field or nothing,r|k
 gate_fields() part 1,code/fork/modules/library/library,2,v 3,either,"v 2|v 2|"""""
 gate_fields() part 1,code/fork/modules/library/library,3,v 4,trimmed,v 3
@@ -1393,15 +1361,11 @@ rnd(),code/fork/modules/library/world,8,v 5,rounded to places,v|3
 rnd(),code/fork/modules/library/world,9,v 6,either,test 3|v 4|v 5
 rnd(),code/fork/modules/library/world,10,v 7,either,test 2|v 3|v 6
 rnd(),code/fork/modules/library/world,11,v 8,either,test|v 2|v 7
-_cp_next(),code/fork/modules/majordomo/majordomo,1,v,keys of,cmd
-_cp_next(),code/fork/modules/majordomo/majordomo,2,v 2,is one of,"""cp""|v"
-_cp_next(),code/fork/modules/majordomo/majordomo,3,v 3,field,"cmd|""cp"""
-_cp_next(),code/fork/modules/majordomo/majordomo,4,v 4,either,v 2|v 3|-1
-_cp_next(),code/fork/modules/majordomo/majordomo,5,v 5,as whole number,v 4
-_cp_next(),code/fork/modules/majordomo/majordomo,6,v 6,field,"d|""cp"""
-_cp_next(),code/fork/modules/majordomo/majordomo,7,v 7,either,v 6|v 6|0
-_cp_next(),code/fork/modules/majordomo/majordomo,8,v 8,at least,v 7|v 5
-_cp_next(),code/fork/modules/majordomo/majordomo,9,v 9,not,v 8
+_cp_next(),code/fork/modules/majordomo/majordomo,1,v,field or,"cmd|""cp""|-1"
+_cp_next(),code/fork/modules/majordomo/majordomo,2,v 2,as whole number,v
+_cp_next(),code/fork/modules/majordomo/majordomo,3,v 3,field,"d|""cp"""
+_cp_next(),code/fork/modules/majordomo/majordomo,4,v 4,either,v 3|v 3|0
+_cp_next(),code/fork/modules/majordomo/majordomo,5,v 5,is before,v 4|v 2
 _exts() part 1,code/fork/modules/ossie/ossie_bridge,1,so far,field,"step|""acc"""
 _exts() part 1,code/fork/modules/ossie/ossie_bridge,2,out 2,field,"so far|""s1"""
 _exts() part 1,code/fork/modules/ossie/ossie_bridge,3,item,field,"step|""it"""
@@ -1439,23 +1403,24 @@ _fold() part 1,code/fork/modules/ossie/ossie_bridge,4,nothing 2,nothing,
 _fold() part 1,code/fork/modules/ossie/ossie_bridge,5,v,part of,item|nothing 2|nd
 _fold() part 1,code/fork/modules/ossie/ossie_bridge,6,v 2,item at,item|nd
 _fold() part 1,code/fork/modules/ossie/ossie_bridge,7,parts,fixed list of,v|v 2
-_fold() part 1,code/fork/modules/ossie/ossie_bridge,8,key,item at,parts|0
-_fold() part 1,code/fork/modules/ossie/ossie_bridge,9,v 3,item at,parts|1
-_fold() part 1,code/fork/modules/ossie/ossie_bridge,10,test,is one of,key|acc 2
-_fold() part 1,code/fork/modules/ossie/ossie_bridge,11,v 4,item at,acc 2|key
-_fold() part 1,code/fork/modules/ossie/ossie_bridge,12,v 5,is missing,v 4
-_fold() part 1,code/fork/modules/ossie/ossie_bridge,13,v 6,is missing,v 3
-_fold() part 1,code/fork/modules/ossie/ossie_bridge,14,test 2,either,v 5|v 6|v 5
-_fold() part 1,code/fork/modules/ossie/ossie_bridge,15,nothing 3,nothing,
-_fold() part 1,code/fork/modules/ossie/ossie_bridge,16,v 7,item at,acc 2|key
-_fold() part 1,code/fork/modules/ossie/ossie_bridge,17,v 8,either,v 7|v 7|0
-_fold() part 1,code/fork/modules/ossie/ossie_bridge,18,v 9,either,v 3|v 3|0
-_fold() part 1,code/fork/modules/ossie/ossie_bridge,19,v 10,plus,v 8|v 9
-_fold() part 1,code/fork/modules/ossie/ossie_bridge,20,v 11,either,test 2|nothing 3|v 10
-_fold() part 1,code/fork/modules/ossie/ossie_bridge,21,acc 3,with item,acc 2|key|v 11
-_fold() part 1,code/fork/modules/ossie/ossie_bridge,22,acc 4,with item,acc 2|key|v 3
-_fold() part 1,code/fork/modules/ossie/ossie_bridge,23,acc 5,either,test|acc 3|acc 4
-_fold() part 1,code/fork/modules/ossie/ossie_bridge,24,next,new row,"""s1""|acc 5"
+_fold() part 1,code/fork/modules/ossie/ossie_bridge,8,parts 2,exactly this many,parts|2
+_fold() part 1,code/fork/modules/ossie/ossie_bridge,9,key,item at,parts 2|0
+_fold() part 1,code/fork/modules/ossie/ossie_bridge,10,v 3,item at,parts 2|1
+_fold() part 1,code/fork/modules/ossie/ossie_bridge,11,test,is one of,key|acc 2
+_fold() part 1,code/fork/modules/ossie/ossie_bridge,12,v 4,item at,acc 2|key
+_fold() part 1,code/fork/modules/ossie/ossie_bridge,13,v 5,is missing,v 4
+_fold() part 1,code/fork/modules/ossie/ossie_bridge,14,v 6,is missing,v 3
+_fold() part 1,code/fork/modules/ossie/ossie_bridge,15,test 2,either,v 5|v 6|v 5
+_fold() part 1,code/fork/modules/ossie/ossie_bridge,16,nothing 3,nothing,
+_fold() part 1,code/fork/modules/ossie/ossie_bridge,17,v 7,item at,acc 2|key
+_fold() part 1,code/fork/modules/ossie/ossie_bridge,18,v 8,either,v 7|v 7|0
+_fold() part 1,code/fork/modules/ossie/ossie_bridge,19,v 9,either,v 3|v 3|0
+_fold() part 1,code/fork/modules/ossie/ossie_bridge,20,v 10,plus,v 8|v 9
+_fold() part 1,code/fork/modules/ossie/ossie_bridge,21,v 11,either,test 2|nothing 3|v 10
+_fold() part 1,code/fork/modules/ossie/ossie_bridge,22,acc 3,with item,acc 2|key|v 11
+_fold() part 1,code/fork/modules/ossie/ossie_bridge,23,acc 4,with item,acc 2|key|v 3
+_fold() part 1,code/fork/modules/ossie/ossie_bridge,24,acc 5,either,test|acc 3|acc 4
+_fold() part 1,code/fork/modules/ossie/ossie_bridge,25,next,new row,"""s1""|acc 5"
 _fold(),code/fork/modules/ossie/ossie_bridge,1,acc,empty row,
 _fold(),code/fork/modules/ossie/ossie_bridge,2,start,new row,"""s1""|acc"
 _fold(),code/fork/modules/ossie/ossie_bridge,3,done,fold,rows|start|_fold() part 1
@@ -1573,13 +1538,11 @@ _children() part 1,code/fork/modules/pbi-improve/pbi_improve,3,v 3,plus,v 2|1
 _children() part 1,code/fork/modules/pbi-improve/pbi_improve,4,v 4,is,v|v 3
 _children() part 1,code/fork/modules/pbi-improve/pbi_improve,5,v 5,field,"parent|""decl"""
 _children() part 1,code/fork/modules/pbi-improve/pbi_improve,6,v 6,field,"o|""decl"""
-_children() part 1,code/fork/modules/pbi-improve/pbi_improve,7,v 7,at least,v 5|v 6
-_children() part 1,code/fork/modules/pbi-improve/pbi_improve,8,v 8,not,v 7
-_children() part 1,code/fork/modules/pbi-improve/pbi_improve,9,v 9,field,"parent|""end"""
-_children() part 1,code/fork/modules/pbi-improve/pbi_improve,10,v 10,at least,v 6|v 9
-_children() part 1,code/fork/modules/pbi-improve/pbi_improve,11,v 11,not,v 10
-_children() part 1,code/fork/modules/pbi-improve/pbi_improve,12,v 12,both,v 8|v 11
-_children() part 1,code/fork/modules/pbi-improve/pbi_improve,13,test,either,v 4|v 12|v 4
+_children() part 1,code/fork/modules/pbi-improve/pbi_improve,7,v 7,is before,v 5|v 6
+_children() part 1,code/fork/modules/pbi-improve/pbi_improve,8,v 8,field,"parent|""end"""
+_children() part 1,code/fork/modules/pbi-improve/pbi_improve,9,v 9,is before,v 6|v 8
+_children() part 1,code/fork/modules/pbi-improve/pbi_improve,10,v 10,either,v 7|v 9|v 7
+_children() part 1,code/fork/modules/pbi-improve/pbi_improve,11,test,either,v 4|v 10|v 4
 _children(),code/fork/modules/pbi-improve/pbi_improve,1,v,keep,objs|_children() part 1
 _desc_block() part 1,code/fork/modules/pbi-improve/pbi_improve,1,v 2,times,"""	""|d"
 _desc_block() part 1,code/fork/modules/pbi-improve/pbi_improve,2,v 3,fixed list of,v 2|x
@@ -1621,14 +1584,15 @@ _same_source(),code/fork/modules/pbi-improve/pbi_improve,8,v 6,field or nothing,
 _same_source(),code/fork/modules/pbi-improve/pbi_improve,9,v 7,either,"v 6|v 6|"""""
 _same_source(),code/fork/modules/pbi-improve/pbi_improve,10,v 8,lower case,v 7
 _same_source(),code/fork/modules/pbi-improve/pbi_improve,11,parts,fixed list of,v 5|v 8
-_same_source(),code/fork/modules/pbi-improve/pbi_improve,12,a,item at,parts|0
-_same_source(),code/fork/modules/pbi-improve/pbi_improve,13,b,item at,parts|1
-_same_source(),code/fork/modules/pbi-improve/pbi_improve,14,v 9,either,a|b|a
-_same_source(),code/fork/modules/pbi-improve/pbi_improve,15,v 10,is,a|b
-_same_source(),code/fork/modules/pbi-improve/pbi_improve,16,v 11,not,v 10
-_same_source(),code/fork/modules/pbi-improve/pbi_improve,17,v 12,either,v 9|v 11|v 9
-_same_source(),code/fork/modules/pbi-improve/pbi_improve,18,v 13,not,v 12
-_same_source(),code/fork/modules/pbi-improve/pbi_improve,19,answer,either,test|no|v 13
+_same_source(),code/fork/modules/pbi-improve/pbi_improve,12,parts 2,exactly this many,parts|2
+_same_source(),code/fork/modules/pbi-improve/pbi_improve,13,a,item at,parts 2|0
+_same_source(),code/fork/modules/pbi-improve/pbi_improve,14,b,item at,parts 2|1
+_same_source(),code/fork/modules/pbi-improve/pbi_improve,15,v 9,either,a|b|a
+_same_source(),code/fork/modules/pbi-improve/pbi_improve,16,v 10,is,a|b
+_same_source(),code/fork/modules/pbi-improve/pbi_improve,17,v 11,not,v 10
+_same_source(),code/fork/modules/pbi-improve/pbi_improve,18,v 12,either,v 9|v 11|v 9
+_same_source(),code/fork/modules/pbi-improve/pbi_improve,19,v 13,not,v 12
+_same_source(),code/fork/modules/pbi-improve/pbi_improve,20,answer,either,test|no|v 13
 change_note() part 1,code/fork/modules/pbi-improve/pbi_improve,1,v 2,field,"c|""subject"""
 change_note() part 1,code/fork/modules/pbi-improve/pbi_improve,2,v 3,field,"c|""attr"""
 change_note() part 1,code/fork/modules/pbi-improve/pbi_improve,3,nothing 2,nothing,
@@ -1759,16 +1723,15 @@ verify_seal(),code/fork/modules/pruned/tries/reconcile,1,test,not,expected_seal
 verify_seal(),code/fork/modules/pruned/tries/reconcile,2,v,trimmed,expected_seal
 verify_seal(),code/fork/modules/pruned/tries/reconcile,3,exp,lower case,v
 verify_seal(),code/fork/modules/pruned/tries/reconcile,4,v 2,count,exp
-verify_seal(),code/fork/modules/pruned/tries/reconcile,5,v 3,at least,v 2|min_hex
-verify_seal(),code/fork/modules/pruned/tries/reconcile,6,v 4,not,v 3
-verify_seal(),code/fork/modules/pruned/tries/reconcile,7,v 5,every where,exp|verify_seal() part 1
-verify_seal(),code/fork/modules/pruned/tries/reconcile,8,v 6,not,v 5
-verify_seal(),code/fork/modules/pruned/tries/reconcile,9,test 2,either,v 4|v 4|v 6
-verify_seal(),code/fork/modules/pruned/tries/reconcile,10,v 7,lower case,actual_sha
-verify_seal(),code/fork/modules/pruned/tries/reconcile,11,test 3,starts with,v 7|exp
-verify_seal(),code/fork/modules/pruned/tries/reconcile,12,v 8,either,"test 3|""match""|""mismatch"""
-verify_seal(),code/fork/modules/pruned/tries/reconcile,13,answer,either,"test 2|""invalid-seal""|v 8"
-verify_seal(),code/fork/modules/pruned/tries/reconcile,14,answer 2,either,"test|""unverified""|answer"
+verify_seal(),code/fork/modules/pruned/tries/reconcile,5,v 3,is before,v 2|min_hex
+verify_seal(),code/fork/modules/pruned/tries/reconcile,6,v 4,every one where,exp|verify_seal() part 1
+verify_seal(),code/fork/modules/pruned/tries/reconcile,7,v 5,not,v 4
+verify_seal(),code/fork/modules/pruned/tries/reconcile,8,test 2,either,v 3|v 3|v 5
+verify_seal(),code/fork/modules/pruned/tries/reconcile,9,v 6,lower case,actual_sha
+verify_seal(),code/fork/modules/pruned/tries/reconcile,10,test 3,starts with,v 6|exp
+verify_seal(),code/fork/modules/pruned/tries/reconcile,11,v 7,either,"test 3|""match""|""mismatch"""
+verify_seal(),code/fork/modules/pruned/tries/reconcile,12,answer,either,"test 2|""invalid-seal""|v 7"
+verify_seal(),code/fork/modules/pruned/tries/reconcile,13,answer 2,either,"test|""unverified""|answer"
 short(),code/fork/modules/pruned/tries/rowdiff,1,v 2,either,"v|v|"""""
 short(),code/fork/modules/pruned/tries/rowdiff,2,v 3,swapped,"v 2|""
 ""|"" """
@@ -1793,85 +1756,72 @@ norm(),code/fork/modules/savant/fallback/bench,4,v 2,either,test|tag 2|v
 flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,1,so far 2,field,"step|""acc"""
 flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,2,r 7,field,"so far 2|""s1"""
 flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,3,item 2,field,"step|""it"""
-flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,4,s,item at,item 2|0
-flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,5,v 10,item at,item 2|1
-flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,6,test,list of,"""dict"""
-flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,7,test 2,is of kind,v 10|test
-flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,8,v 11,plus,"s|""_right"""
-flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,9,v 12,field,"v 10|""right"""
-flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,10,v 13,field,"v 10|""of"""
-flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,11,v 14,fixed list of,v 12|v 13
-flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,12,v 15,filled in,"""%d/%d""|v 14"
-flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,13,r 8,with item,r 7|v 11|v 15
-flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,14,v 16,plus,"s|""_not_json"""
-flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,15,v 17,field,"v 10|""not JSON"""
-flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,16,r 9,with item,r 8|v 16|v 17
-flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,17,v 18,plus,"s|""_invented"""
-flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,18,v 19,field,"v 10|""invented fields"""
-flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,19,r 10,with item,r 9|v 18|v 19
-flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,20,v 20,plus,"s|""_warm_s"""
-flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,21,v 21,field,"v 10|""warm seconds per answer"""
-flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,22,r 11,with item,r 10|v 20|v 21
-flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,23,r 12,either,test 2|r 11|r 7
-flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,24,next,new row,"""s1""|r 12"
+flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,4,parts 2,exactly this many,item 2|2
+flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,5,s,item at,parts 2|0
+flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,6,v 7,item at,parts 2|1
+flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,7,test,list of,"""dict"""
+flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,8,test 2,is of kind,v 7|test
+flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,9,v 8,plus,"s|""_right"""
+flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,10,v 9,field,"v 7|""right"""
+flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,11,v 10,field,"v 7|""of"""
+flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,12,v 11,fixed list of,v 9|v 10
+flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,13,v 12,filled in,"""%d/%d""|v 11"
+flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,14,r 8,with item,r 7|v 8|v 12
+flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,15,v 13,plus,"s|""_not_json"""
+flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,16,v 14,field,"v 7|""not JSON"""
+flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,17,r 9,with item,r 8|v 13|v 14
+flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,18,v 15,plus,"s|""_invented"""
+flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,19,v 16,field,"v 7|""invented fields"""
+flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,20,r 10,with item,r 9|v 15|v 16
+flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,21,v 17,plus,"s|""_warm_s"""
+flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,22,v 18,field,"v 7|""warm seconds per answer"""
+flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,23,r 11,with item,r 10|v 17|v 18
+flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,24,r 12,either,test 2|r 11|r 7
+flatten() part 1 part 2,code/fork/modules/savant/fallback/bench_local,25,next,new row,"""s1""|r 12"
 flatten() part 1,code/fork/modules/savant/fallback/bench_local,1,so far,field,"step|""acc"""
 flatten() part 1,code/fork/modules/savant/fallback/bench_local,2,rows 2,field,"so far|""s1"""
 flatten() part 1,code/fork/modules/savant/fallback/bench_local,3,item,field,"step|""it"""
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,4,lv,item at,item|0
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,5,sets,item at,item|1
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,6,r,new row,"""model""|model"
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,7,r 2,with,"r|""tier""|tier"
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,8,r 3,with,"r 2|""support""|lv"
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,9,v 6,field or nothing,"res|""schema"""
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,10,r 4,with,"r 3|""schema""|v 6"
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,11,v 7,field or nothing,"res|""reasoning_effort"""
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,12,v 8,either,"v 7|v 7|"""""
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,13,r 5,with,"r 4|""reasoning_effort""|v 8"
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,14,v 9,field or nothing,"sets|""cold first answer seconds"""
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,15,r 6,with,"r 5|""cold_s""|v 9"
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,16,list 2,pairs of,sets
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,17,start 2,new row,"""s1""|r 6"
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,18,done,fold,list 2|start 2|flatten() part 1 part 2
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,19,r 7,field,"done|""s1"""
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,20,v 10,field or nothing,"res|""explain"""
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,21,v 11,empty row,
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,22,ex,either,v 10|v 10|v 11
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,23,v 12,keys of,ex
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,24,v 13,is one of,"""faithful""|v 12"
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,25,v 14,field,"ex|""faithful"""
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,26,v 15,either,"v 13|v 14|"""""
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,27,v 16,keys of,ex
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,28,v 17,is one of,"""of""|v 16"
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,29,v 18,field,"ex|""of"""
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,30,v 19,either,"v 17|v 18|"""""
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,31,v 20,fixed list of,v 15|v 19
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,32,v 21,filled in,"""%s/%s""|v 20"
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,33,v 22,either,"ex|v 21|"""""
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,34,r 8,with item,"r 7|""explain_faithful""|v 22"
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,35,nothing 2,nothing,
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,36,v 23,keys of,res
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,37,v 24,is one of,"""receipt""|v 23"
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,38,v 25,field,"res|""receipt"""
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,39,v 26,empty row,
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,40,v 27,either,v 24|v 25|v 26
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,41,v 28,keys of,v 27
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,42,v 29,is one of,"""model_digest""|v 28"
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,43,v 30,field,"v 27|""model_digest"""
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,44,v 31,either,"v 29|v 30|"""""
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,45,v 32,part of,v 31|nothing 2|19
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,46,r 9,with item,"r 8|""digest""|v 32"
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,47,rows 3,added to,rows 2|r 9
-flatten() part 1,code/fork/modules/savant/fallback/bench_local,48,next,new row,"""s1""|rows 3"
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,4,parts,exactly this many,item|2
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,5,lv,item at,parts|0
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,6,sets,item at,parts|1
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,7,r,new row,"""model""|model"
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,8,r 2,with,"r|""tier""|tier"
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,9,r 3,with,"r 2|""support""|lv"
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,10,v 3,field or nothing,"res|""schema"""
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,11,r 4,with,"r 3|""schema""|v 3"
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,12,v 4,field or nothing,"res|""reasoning_effort"""
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,13,v 5,either,"v 4|v 4|"""""
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,14,r 5,with,"r 4|""reasoning_effort""|v 5"
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,15,v 6,field or nothing,"sets|""cold first answer seconds"""
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,16,r 6,with,"r 5|""cold_s""|v 6"
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,17,list 2,pairs of,sets
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,18,start 2,new row,"""s1""|r 6"
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,19,done,fold,list 2|start 2|flatten() part 1 part 2
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,20,r 7,field,"done|""s1"""
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,21,v 7,field or nothing,"res|""explain"""
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,22,v 8,empty row,
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,23,ex,either,v 7|v 7|v 8
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,24,v 9,field or,"ex|""faithful""|"""""
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,25,v 10,field or,"ex|""of""|"""""
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,26,v 11,fixed list of,v 9|v 10
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,27,v 12,filled in,"""%s/%s""|v 11"
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,28,v 13,either,"ex|v 12|"""""
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,29,r 8,with item,"r 7|""explain_faithful""|v 13"
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,30,nothing 2,nothing,
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,31,v 14,empty row,
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,32,v 15,field or,"res|""receipt""|v 14"
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,33,v 16,field or,"v 15|""model_digest""|"""""
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,34,v 17,part of,v 16|nothing 2|19
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,35,r 9,with item,"r 8|""digest""|v 17"
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,36,rows 3,added to,rows 2|r 9
+flatten() part 1,code/fork/modules/savant/fallback/bench_local,37,next,new row,"""s1""|rows 3"
 flatten(),code/fork/modules/savant/fallback/bench_local,1,rows,list of,
-flatten(),code/fork/modules/savant/fallback/bench_local,2,v,keys of,res
-flatten(),code/fork/modules/savant/fallback/bench_local,3,v 2,is one of,"""tiles""|v"
-flatten(),code/fork/modules/savant/fallback/bench_local,4,v 3,field,"res|""tiles"""
-flatten(),code/fork/modules/savant/fallback/bench_local,5,v 4,empty row,
-flatten(),code/fork/modules/savant/fallback/bench_local,6,v 5,either,v 2|v 3|v 4
-flatten(),code/fork/modules/savant/fallback/bench_local,7,list,pairs of,v 5
-flatten(),code/fork/modules/savant/fallback/bench_local,8,start,new row,"""s1""|rows"
-flatten(),code/fork/modules/savant/fallback/bench_local,9,done,fold,list|start|flatten() part 1
-flatten(),code/fork/modules/savant/fallback/bench_local,10,rows 2,field,"done|""s1"""
+flatten(),code/fork/modules/savant/fallback/bench_local,2,v,empty row,
+flatten(),code/fork/modules/savant/fallback/bench_local,3,v 2,field or,"res|""tiles""|v"
+flatten(),code/fork/modules/savant/fallback/bench_local,4,list,pairs of,v 2
+flatten(),code/fork/modules/savant/fallback/bench_local,5,start,new row,"""s1""|rows"
+flatten(),code/fork/modules/savant/fallback/bench_local,6,done,fold,list|start|flatten() part 1
+flatten(),code/fork/modules/savant/fallback/bench_local,7,rows 2,field,"done|""s1"""
 type_class(),code/fork/modules/savant/features,1,v,either,"t|t|"""""
 type_class(),code/fork/modules/savant/features,2,t 2,lower case,v
 type_class(),code/fork/modules/savant/features,3,v 2,fixed list of,"""int""|""bigint""|""smallint"""
@@ -1891,31 +1841,27 @@ type_class(),code/fork/modules/savant/features,16,answer 5,either,"test|""int""|
 uniq_bucket(),code/fork/modules/savant/features,1,number,as number,"""0.999"""
 uniq_bucket(),code/fork/modules/savant/features,2,test,at least,r|number
 uniq_bucket(),code/fork/modules/savant/features,3,number 2,as number,"""0.9"""
-uniq_bucket(),code/fork/modules/savant/features,4,test 2,at least,number 2|r
-uniq_bucket(),code/fork/modules/savant/features,5,test 3,not,test 2
-uniq_bucket(),code/fork/modules/savant/features,6,number 3,as number,"""0.5"""
-uniq_bucket(),code/fork/modules/savant/features,7,test 4,at least,number 3|r
-uniq_bucket(),code/fork/modules/savant/features,8,test 5,not,test 4
-uniq_bucket(),code/fork/modules/savant/features,9,number 4,as number,"""0.1"""
-uniq_bucket(),code/fork/modules/savant/features,10,test 6,at least,number 4|r
-uniq_bucket(),code/fork/modules/savant/features,11,test 7,not,test 6
-uniq_bucket(),code/fork/modules/savant/features,12,v,either,"test 7|"">.1""|""low"""
-uniq_bucket(),code/fork/modules/savant/features,13,v 2,either,"test 5|"">.5""|v"
-uniq_bucket(),code/fork/modules/savant/features,14,v 3,either,"test 3|"">.9""|v 2"
-uniq_bucket(),code/fork/modules/savant/features,15,v 4,either,"test|""1""|v 3"
+uniq_bucket(),code/fork/modules/savant/features,4,test 2,is before,number 2|r
+uniq_bucket(),code/fork/modules/savant/features,5,number 3,as number,"""0.5"""
+uniq_bucket(),code/fork/modules/savant/features,6,test 3,is before,number 3|r
+uniq_bucket(),code/fork/modules/savant/features,7,number 4,as number,"""0.1"""
+uniq_bucket(),code/fork/modules/savant/features,8,test 4,is before,number 4|r
+uniq_bucket(),code/fork/modules/savant/features,9,v,either,"test 4|"">.1""|""low"""
+uniq_bucket(),code/fork/modules/savant/features,10,v 2,either,"test 3|"">.5""|v"
+uniq_bucket(),code/fork/modules/savant/features,11,v 3,either,"test 2|"">.9""|v 2"
+uniq_bucket(),code/fork/modules/savant/features,12,v 4,either,"test|""1""|v 3"
 bucket() part 1,code/fork/modules/savant/hunches/hunches,1,so far,field,"step|""acc"""
 bucket() part 1,code/fork/modules/savant/hunches/hunches,2,f 2,field,"so far|""s1"""
 bucket() part 1,code/fork/modules/savant/hunches/hunches,3,name 2,field,"so far|""s2"""
 bucket() part 1,code/fork/modules/savant/hunches/hunches,4,item,field,"step|""it"""
-bucket() part 1,code/fork/modules/savant/hunches/hunches,5,test,at least,item|x
-bucket() part 1,code/fork/modules/savant/hunches/hunches,6,test 2,not,test
-bucket() part 1,code/fork/modules/savant/hunches/hunches,7,v,fixed list of,name 2|item
-bucket() part 1,code/fork/modules/savant/hunches/hunches,8,v 2,filled in,"""%s>%g""|v"
-bucket() part 1,code/fork/modules/savant/hunches/hunches,9,number,as number,"""1.0"""
-bucket() part 1,code/fork/modules/savant/hunches/hunches,10,f 3,with item,f 2|v 2|number
-bucket() part 1,code/fork/modules/savant/hunches/hunches,11,f 4,either,test 2|f 3|f 2
-bucket() part 1,code/fork/modules/savant/hunches/hunches,12,next,new row,"""s1""|f 4"
-bucket() part 1,code/fork/modules/savant/hunches/hunches,13,next 2,with,"next|""s2""|name 2"
+bucket() part 1,code/fork/modules/savant/hunches/hunches,5,test,is before,item|x
+bucket() part 1,code/fork/modules/savant/hunches/hunches,6,v,fixed list of,name 2|item
+bucket() part 1,code/fork/modules/savant/hunches/hunches,7,v 2,filled in,"""%s>%g""|v"
+bucket() part 1,code/fork/modules/savant/hunches/hunches,8,number,as number,"""1.0"""
+bucket() part 1,code/fork/modules/savant/hunches/hunches,9,f 3,with item,f 2|v 2|number
+bucket() part 1,code/fork/modules/savant/hunches/hunches,10,f 4,either,test|f 3|f 2
+bucket() part 1,code/fork/modules/savant/hunches/hunches,11,next,new row,"""s1""|f 4"
+bucket() part 1,code/fork/modules/savant/hunches/hunches,12,next 2,with,"next|""s2""|name 2"
 bucket(),code/fork/modules/savant/hunches/hunches,1,f,empty row,
 bucket(),code/fork/modules/savant/hunches/hunches,2,start,new row,"""s1""|f"
 bucket(),code/fork/modules/savant/hunches/hunches,3,start 2,with,"start|""s2""|name"
@@ -1970,30 +1916,31 @@ exact(),code/fork/modules/savant/questions/questions,2,test,is,"v|""refuse"""
 exact(),code/fork/modules/savant/questions/questions,3,v 2,field,"got|""measure"""
 exact(),code/fork/modules/savant/questions/questions,4,v 3,is,"v 2|""refuse"""
 exact(),code/fork/modules/savant/questions/questions,5,v 4,fixed list of,"""measure""|""by""|""filter""|""top"""
-exact(),code/fork/modules/savant/questions/questions,6,v 5,every where,v 4|exact() part 1
+exact(),code/fork/modules/savant/questions/questions,6,v 5,every one where,v 4|exact() part 1
 exact(),code/fork/modules/savant/questions/questions,7,answer,either,test|v 3|v 5
 caption() part 1,code/fork/modules/savant/savant,1,so far,field,"step|""acc"""
 caption() part 1,code/fork/modules/savant/savant,2,out 2,field,"so far|""s1"""
 caption() part 1,code/fork/modules/savant/savant,3,item,field,"step|""it"""
-caption() part 1,code/fork/modules/savant/savant,4,i,item at,item|0
-caption() part 1,code/fork/modules/savant/savant,5,t,item at,item|1
-caption() part 1,code/fork/modules/savant/savant,6,nothing 2,nothing,
-caption() part 1,code/fork/modules/savant/savant,7,v,fixed list of,nothing 2|0|0
-caption() part 1,code/fork/modules/savant/savant,8,parts,field or,words|t|v
-caption() part 1,code/fork/modules/savant/savant,9,w,item at,parts|0
-caption() part 1,code/fork/modules/savant/savant,10,n,item at,parts|1
-caption() part 1,code/fork/modules/savant/savant,11,p,item at,parts|2
-caption() part 1,code/fork/modules/savant/savant,12,v 2,is missing,w
-caption() part 1,code/fork/modules/savant/savant,13,v 3,at least,n|2
-caption() part 1,code/fork/modules/savant/savant,14,v 4,not,v 3
-caption() part 1,code/fork/modules/savant/savant,15,test,either,v 2|v 2|v 4
-caption() part 1,code/fork/modules/savant/savant,16,w 2,either,test|t|w
-caption() part 1,code/fork/modules/savant/savant,17,v 5,is one of,w 2|out 2
-caption() part 1,code/fork/modules/savant/savant,18,v 6,not,v 5
-caption() part 1,code/fork/modules/savant/savant,19,test 2,either,w 2|v 6|w 2
-caption() part 1,code/fork/modules/savant/savant,20,out 3,added to,out 2|w 2
-caption() part 1,code/fork/modules/savant/savant,21,out 4,either,test 2|out 3|out 2
-caption() part 1,code/fork/modules/savant/savant,22,next,new row,"""s1""|out 4"
+caption() part 1,code/fork/modules/savant/savant,4,parts,exactly this many,item|2
+caption() part 1,code/fork/modules/savant/savant,5,i,item at,parts|0
+caption() part 1,code/fork/modules/savant/savant,6,t,item at,parts|1
+caption() part 1,code/fork/modules/savant/savant,7,nothing 2,nothing,
+caption() part 1,code/fork/modules/savant/savant,8,v,fixed list of,nothing 2|0|0
+caption() part 1,code/fork/modules/savant/savant,9,parts 2,field or,words|t|v
+caption() part 1,code/fork/modules/savant/savant,10,parts 3,exactly this many,parts 2|3
+caption() part 1,code/fork/modules/savant/savant,11,w,item at,parts 3|0
+caption() part 1,code/fork/modules/savant/savant,12,n,item at,parts 3|1
+caption() part 1,code/fork/modules/savant/savant,13,p,item at,parts 3|2
+caption() part 1,code/fork/modules/savant/savant,14,v 2,is missing,w
+caption() part 1,code/fork/modules/savant/savant,15,v 3,is before,n|2
+caption() part 1,code/fork/modules/savant/savant,16,test,either,v 2|v 2|v 3
+caption() part 1,code/fork/modules/savant/savant,17,w 2,either,test|t|w
+caption() part 1,code/fork/modules/savant/savant,18,v 4,is one of,w 2|out 2
+caption() part 1,code/fork/modules/savant/savant,19,v 5,not,v 4
+caption() part 1,code/fork/modules/savant/savant,20,test 2,either,w 2|v 5|w 2
+caption() part 1,code/fork/modules/savant/savant,21,out 3,added to,out 2|w 2
+caption() part 1,code/fork/modules/savant/savant,22,out 4,either,test 2|out 3|out 2
+caption() part 1,code/fork/modules/savant/savant,23,next,new row,"""s1""|out 4"
 caption(),code/fork/modules/savant/savant,1,out,list of,
 caption(),code/fork/modules/savant/savant,2,list,numbered,toks
 caption(),code/fork/modules/savant/savant,3,start,new row,"""s1""|out"
@@ -2013,8 +1960,7 @@ caption(),code/fork/modules/savant/savant,16,nothing 4,nothing,
 caption(),code/fork/modules/savant/savant,17,v 5,part of,s|1|nothing 4
 caption(),code/fork/modules/savant/savant,18,v 6,plus,v 4|v 5
 has(),code/fork/modules/savant/tree/distill,1,v,field or,f|feat|0
-has(),code/fork/modules/savant/tree/distill,2,v 2,at least,0|v
-has(),code/fork/modules/savant/tree/distill,3,v 3,not,v 2
+has(),code/fork/modules/savant/tree/distill,2,v 2,is before,0|v
 residents() part 1,code/fork/modules/switchboard/communities/communities,1,v 2,field,"r|""kind"""
 residents() part 1,code/fork/modules/switchboard/communities/communities,2,test,is,"v 2|""resident"""
 residents(),code/fork/modules/switchboard/communities/communities,1,v,field,"d|""roster"""
@@ -2024,22 +1970,16 @@ one(),code/fork/modules/switchboard/communities/interpret,1,r,rows(),d|kind
 one(),code/fork/modules/switchboard/communities/interpret,2,v,item at,r|0
 one(),code/fork/modules/switchboard/communities/interpret,3,v 2,field,"v|""text"""
 one(),code/fork/modules/switchboard/communities/interpret,4,v 3,either,r|v 2|default
-rows() part 1,code/fork/modules/switchboard/communities/interpret,1,v 6,field,"r|""kind"""
-rows() part 1,code/fork/modules/switchboard/communities/interpret,2,test,is,v 6|kind
-rows(),code/fork/modules/switchboard/communities/interpret,1,v,keys of,d
-rows(),code/fork/modules/switchboard/communities/interpret,2,v 2,is one of,"""interpreting""|v"
-rows(),code/fork/modules/switchboard/communities/interpret,3,v 3,field,"d|""interpreting"""
-rows(),code/fork/modules/switchboard/communities/interpret,4,v 4,list of,
-rows(),code/fork/modules/switchboard/communities/interpret,5,v 5,either,v 2|v 3|v 4
-rows(),code/fork/modules/switchboard/communities/interpret,6,v 6,keep,v 5|rows() part 1
-tell() part 1,code/fork/modules/switchboard/communities/interpret,1,v 6,field,"r|""kind"""
-tell() part 1,code/fork/modules/switchboard/communities/interpret,2,test,is,v 6|kind
-tell(),code/fork/modules/switchboard/communities/interpret,1,v,keys of,d
-tell(),code/fork/modules/switchboard/communities/interpret,2,v 2,is one of,"""tellapart""|v"
-tell(),code/fork/modules/switchboard/communities/interpret,3,v 3,field,"d|""tellapart"""
-tell(),code/fork/modules/switchboard/communities/interpret,4,v 4,list of,
-tell(),code/fork/modules/switchboard/communities/interpret,5,v 5,either,v 2|v 3|v 4
-tell(),code/fork/modules/switchboard/communities/interpret,6,v 6,keep,v 5|tell() part 1
+rows() part 1,code/fork/modules/switchboard/communities/interpret,1,v 3,field,"r|""kind"""
+rows() part 1,code/fork/modules/switchboard/communities/interpret,2,test,is,v 3|kind
+rows(),code/fork/modules/switchboard/communities/interpret,1,v,list of,
+rows(),code/fork/modules/switchboard/communities/interpret,2,v 2,field or,"d|""interpreting""|v"
+rows(),code/fork/modules/switchboard/communities/interpret,3,v 3,keep,v 2|rows() part 1
+tell() part 1,code/fork/modules/switchboard/communities/interpret,1,v 3,field,"r|""kind"""
+tell() part 1,code/fork/modules/switchboard/communities/interpret,2,test,is,v 3|kind
+tell(),code/fork/modules/switchboard/communities/interpret,1,v,list of,
+tell(),code/fork/modules/switchboard/communities/interpret,2,v 2,field or,"d|""tellapart""|v"
+tell(),code/fork/modules/switchboard/communities/interpret,3,v 3,keep,v 2|tell() part 1
 fitting() part 1,code/fork/modules/switchboard/communities/voices,1,v,field,"r|""min_gb"""
 fitting() part 1,code/fork/modules/switchboard/communities/voices,2,v 2,at least,ram_gb|v
 fitting() part 1,code/fork/modules/switchboard/communities/voices,3,v 3,is missing,installed
@@ -2061,29 +2001,20 @@ house_rules() part 1,code/fork/modules/switchboard/communities/voices,3,v 4,eith
 house_rules() part 1,code/fork/modules/switchboard/communities/voices,4,v 5,plus,"""- ""|v 4"
 house_rules() part 2,code/fork/modules/switchboard/communities/voices,1,v 3,field,"r|""rule"""
 house_rules() part 2,code/fork/modules/switchboard/communities/voices,2,v 4,plus,"""- ""|v 3"
-house_rules(),code/fork/modules/switchboard/communities/voices,1,rules,keys of,d
-house_rules(),code/fork/modules/switchboard/communities/voices,2,rules 2,is one of,"""rules""|rules"
-house_rules(),code/fork/modules/switchboard/communities/voices,3,rules 3,field,"d|""rules"""
-house_rules(),code/fork/modules/switchboard/communities/voices,4,v,list of,
-house_rules(),code/fork/modules/switchboard/communities/voices,5,rules 4,either,rules 2|rules 3|v
-house_rules(),code/fork/modules/switchboard/communities/voices,6,v 2,each,rules 4|house_rules() part 1
-house_rules(),code/fork/modules/switchboard/communities/voices,7,v 3,each,rules 4|house_rules() part 2
-house_rules(),code/fork/modules/switchboard/communities/voices,8,answer,either,addressed|v 2|v 3
+house_rules(),code/fork/modules/switchboard/communities/voices,1,v,list of,
+house_rules(),code/fork/modules/switchboard/communities/voices,2,rules,field or,"d|""rules""|v"
+house_rules(),code/fork/modules/switchboard/communities/voices,3,v 2,each,rules|house_rules() part 1
+house_rules(),code/fork/modules/switchboard/communities/voices,4,v 3,each,rules|house_rules() part 2
+house_rules(),code/fork/modules/switchboard/communities/voices,5,answer,either,addressed|v 2|v 3
 known_text() part 1,code/fork/modules/switchboard/communities/voices,1,v,field,"m|""content"""
-known_text() part 2,code/fork/modules/switchboard/communities/voices,1,v 7,keys of,r
-known_text() part 2,code/fork/modules/switchboard/communities/voices,2,v 8,is one of,"""name""|v 7"
-known_text() part 2,code/fork/modules/switchboard/communities/voices,3,v 9,field,"r|""name"""
-known_text() part 2,code/fork/modules/switchboard/communities/voices,4,v 10,either,"v 8|v 9|"""""
+known_text() part 2,code/fork/modules/switchboard/communities/voices,1,v 4,field or,"r|""name""|"""""
 known_text(),code/fork/modules/switchboard/communities/voices,1,v,each,msgs|known_text() part 1
-known_text(),code/fork/modules/switchboard/communities/voices,2,v 2,keys of,d
-known_text(),code/fork/modules/switchboard/communities/voices,3,v 3,is one of,"""roster""|v 2"
-known_text(),code/fork/modules/switchboard/communities/voices,4,v 4,field,"d|""roster"""
-known_text(),code/fork/modules/switchboard/communities/voices,5,v 5,list of,
-known_text(),code/fork/modules/switchboard/communities/voices,6,v 6,either,v 3|v 4|v 5
-known_text(),code/fork/modules/switchboard/communities/voices,7,v 7,each,v 6|known_text() part 2
-known_text(),code/fork/modules/switchboard/communities/voices,8,v 8,plus,v|v 7
-known_text(),code/fork/modules/switchboard/communities/voices,9,v 9,joined by,"""
-""|v 8"
+known_text(),code/fork/modules/switchboard/communities/voices,2,v 2,list of,
+known_text(),code/fork/modules/switchboard/communities/voices,3,v 3,field or,"d|""roster""|v 2"
+known_text(),code/fork/modules/switchboard/communities/voices,4,v 4,each,v 3|known_text() part 2
+known_text(),code/fork/modules/switchboard/communities/voices,5,v 5,plus,v|v 4
+known_text(),code/fork/modules/switchboard/communities/voices,6,v 6,joined by,"""
+""|v 5"
 names_of(),code/fork/modules/switchboard/communities/voices,1,v,field,"s|""community_name"""
 names_of(),code/fork/modules/switchboard/communities/voices,2,v 2,field,"s|""name"""
 names_of(),code/fork/modules/switchboard/communities/voices,3,v 3,split up,v 2
@@ -2111,12 +2042,13 @@ is_local(),code/fork/modules/switchboard/switchboard,2,v 2,is,"v|""open-models""
 rows_message() part 1,code/fork/modules/switchboard/switchboard,1,so far,field,"step|""acc"""
 rows_message() part 1,code/fork/modules/switchboard/switchboard,2,rows 2,field,"so far|""s1"""
 rows_message() part 1,code/fork/modules/switchboard/switchboard,3,item,field,"step|""it"""
-rows_message() part 1,code/fork/modules/switchboard/switchboard,4,a,item at,item|0
-rows_message() part 1,code/fork/modules/switchboard/switchboard,5,v 12,item at,item|1
-rows_message() part 1,code/fork/modules/switchboard/switchboard,6,v 13,fixed list of,"mid|a|v 12|""supplied"""
-rows_message() part 1,code/fork/modules/switchboard/switchboard,7,rows 3,added to,rows 2|v 13
-rows_message() part 1,code/fork/modules/switchboard/switchboard,8,rows 4,either,v 12|rows 3|rows 2
-rows_message() part 1,code/fork/modules/switchboard/switchboard,9,next,new row,"""s1""|rows 4"
+rows_message() part 1,code/fork/modules/switchboard/switchboard,4,parts,exactly this many,item|2
+rows_message() part 1,code/fork/modules/switchboard/switchboard,5,a,item at,parts|0
+rows_message() part 1,code/fork/modules/switchboard/switchboard,6,v 12,item at,parts|1
+rows_message() part 1,code/fork/modules/switchboard/switchboard,7,v 13,fixed list of,"mid|a|v 12|""supplied"""
+rows_message() part 1,code/fork/modules/switchboard/switchboard,8,rows 3,added to,rows 2|v 13
+rows_message() part 1,code/fork/modules/switchboard/switchboard,9,rows 4,either,v 12|rows 3|rows 2
+rows_message() part 1,code/fork/modules/switchboard/switchboard,10,next,new row,"""s1""|rows 4"
 rows_message(),code/fork/modules/switchboard/switchboard,1,v,fixed list of,writer|seq
 rows_message(),code/fork/modules/switchboard/switchboard,2,mid,filled in,"""msg:%s/%d""|v"
 rows_message(),code/fork/modules/switchboard/switchboard,3,v 2,fixed list of,"mid|""kind""|""message""|""supplied"""
@@ -2170,21 +2102,19 @@ cell_kind(),code/fork/pages/derpish-viz/draw,4,v 4,item at,pl|name
 cell_kind(),code/fork/pages/derpish-viz/draw,5,v 5,item at,v 4|1
 cell_kind(),code/fork/pages/derpish-viz/draw,6,v 6,item at,v 5|i
 cell_kind(),code/fork/pages/derpish-viz/draw,7,parts,fixed list of,v 3|v 6
-cell_kind(),code/fork/pages/derpish-viz/draw,8,y,item at,parts|0
-cell_kind(),code/fork/pages/derpish-viz/draw,9,k,item at,parts|1
-cell_kind(),code/fork/pages/derpish-viz/draw,10,test,not,k
-cell_kind(),code/fork/pages/derpish-viz/draw,11,v 7,either,"y|""yes""|""no"""
-cell_kind(),code/fork/pages/derpish-viz/draw,12,v 8,either,"test|""held""|v 7"
+cell_kind(),code/fork/pages/derpish-viz/draw,8,parts 2,exactly this many,parts|2
+cell_kind(),code/fork/pages/derpish-viz/draw,9,y,item at,parts 2|0
+cell_kind(),code/fork/pages/derpish-viz/draw,10,k,item at,parts 2|1
+cell_kind(),code/fork/pages/derpish-viz/draw,11,test,not,k
+cell_kind(),code/fork/pages/derpish-viz/draw,12,v 7,either,"y|""yes""|""no"""
+cell_kind(),code/fork/pages/derpish-viz/draw,13,v 8,either,"test|""held""|v 7"
 _agents(),code/fork/project/build_project,1,v,either,"s|s|"""""
 _agents(),code/fork/project/build_project,2,v 2,split up,v
-_still_private(),code/fork/project/build_project,1,v,keys of,commit
-_still_private(),code/fork/project/build_project,2,v 2,is one of,"""private_until""|v"
-_still_private(),code/fork/project/build_project,3,v 3,field,"commit|""private_until"""
-_still_private(),code/fork/project/build_project,4,v 4,either,"v 2|v 3|"""""
-_still_private(),code/fork/project/build_project,5,v 5,as yes or no,v 4
-_still_private(),code/fork/project/build_project,6,v 6,starts with,"v 4|""not private"""
-_still_private(),code/fork/project/build_project,7,v 7,not,v 6
-_still_private(),code/fork/project/build_project,8,v 8,either,v 5|v 7|v 5
+_still_private(),code/fork/project/build_project,1,v,field or,"commit|""private_until""|"""""
+_still_private(),code/fork/project/build_project,2,v 2,as yes or no,v
+_still_private(),code/fork/project/build_project,3,v 3,starts with,"v|""not private"""
+_still_private(),code/fork/project/build_project,4,v 4,not,v 3
+_still_private(),code/fork/project/build_project,5,v 5,either,v 2|v 4|v 2
 kind_of(),code/fork/project/build_project,1,PREFIX,new row,"""item""|""item"""
 kind_of(),code/fork/project/build_project,2,PREFIX 2,with,"PREFIX|""ev""|""evidence"""
 kind_of(),code/fork/project/build_project,3,PREFIX 3,with,"PREFIX 2|""action""|""action"""
@@ -2215,28 +2145,21 @@ lc(),code/fork/project/build_project,12,v 6,part of,text|1|nothing 5
 lc(),code/fork/project/build_project,13,v 7,plus,v 5|v 6
 lc(),code/fork/project/build_project,14,v 8,either,test 2|v 7|text
 name_of(),code/fork/project/build_project,1,v,field or nothing,rd|aid
-name_of(),code/fork/project/build_project,2,v 2,keys of,v
-name_of(),code/fork/project/build_project,3,v 3,is one of,"""name""|v 2"
-name_of(),code/fork/project/build_project,4,v 4,field,"v|""name"""
-name_of(),code/fork/project/build_project,5,v 5,either,v 3|v 4|aid
+name_of(),code/fork/project/build_project,2,v 2,field or,"v|""name""|aid"
 option_id(),code/fork/semantic-layer/campaign/campaign,1,v,plus,"""feat:""|key"
 option_id(),code/fork/semantic-layer/campaign/campaign,2,v 2,plus,""":""|sub"
 option_id(),code/fork/semantic-layer/campaign/campaign,3,v 3,either,"sub|v 2|"""""
 option_id(),code/fork/semantic-layer/campaign/campaign,4,v 4,plus,v|v 3
 band(),code/fork/semantic-layer/ux/build_store,1,test,is missing,a
-band(),code/fork/semantic-layer/ux/build_store,2,test 2,at least,a|1
-band(),code/fork/semantic-layer/ux/build_store,3,test 3,not,test 2
-band(),code/fork/semantic-layer/ux/build_store,4,test 4,at least,a|18
-band(),code/fork/semantic-layer/ux/build_store,5,test 5,not,test 4
-band(),code/fork/semantic-layer/ux/build_store,6,test 6,at least,a|45
-band(),code/fork/semantic-layer/ux/build_store,7,test 7,not,test 6
-band(),code/fork/semantic-layer/ux/build_store,8,test 8,at least,a|65
-band(),code/fork/semantic-layer/ux/build_store,9,test 9,not,test 8
-band(),code/fork/semantic-layer/ux/build_store,10,answer,either,"test 9|""45-64""|""65+"""
-band(),code/fork/semantic-layer/ux/build_store,11,answer 2,either,"test 7|""18-44""|answer"
-band(),code/fork/semantic-layer/ux/build_store,12,answer 3,either,"test 5|""1-17""|answer 2"
-band(),code/fork/semantic-layer/ux/build_store,13,answer 4,either,"test 3|""0""|answer 3"
-band(),code/fork/semantic-layer/ux/build_store,14,answer 5,either,"test|""(held: DOB conflict)""|answer 4"
+band(),code/fork/semantic-layer/ux/build_store,2,test 2,is before,a|1
+band(),code/fork/semantic-layer/ux/build_store,3,test 3,is before,a|18
+band(),code/fork/semantic-layer/ux/build_store,4,test 4,is before,a|45
+band(),code/fork/semantic-layer/ux/build_store,5,test 5,is before,a|65
+band(),code/fork/semantic-layer/ux/build_store,6,answer,either,"test 5|""45-64""|""65+"""
+band(),code/fork/semantic-layer/ux/build_store,7,answer 2,either,"test 4|""18-44""|answer"
+band(),code/fork/semantic-layer/ux/build_store,8,answer 3,either,"test 3|""1-17""|answer 2"
+band(),code/fork/semantic-layer/ux/build_store,9,answer 4,either,"test 2|""0""|answer 3"
+band(),code/fork/semantic-layer/ux/build_store,10,answer 5,either,"test|""(held: DOB conflict)""|answer 4"
 claim_of(),code/fork/semantic-layer/ux/explain_bridge,1,v,split by,"entity|""#"""
 claim_of(),code/fork/semantic-layer/ux/explain_bridge,2,v 2,item at,v|0
 _is_colour_prop(),code/fork/semantic-layer/ux/feel/skin,1,COLOUR PROPS,fixed list of,"""background""|""background-color""|""color""|""fill""|""stroke"""
@@ -2258,11 +2181,12 @@ pct(),code/fork/semantic-layer/ux/journeys/make_journeys,4,v 4,either,d|v 3|0
 step_at() part 1,code/fork/semantic-layer/ux/journeys/to_suite,1,so far,field,"step|""acc"""
 step_at() part 1,code/fork/semantic-layer/ux/journeys/to_suite,2,v 3,field,"so far|""s1"""
 step_at() part 1,code/fork/semantic-layer/ux/journeys/to_suite,3,item,field,"step|""it"""
-step_at() part 1,code/fork/semantic-layer/ux/journeys/to_suite,4,ta,item at,item|0
-step_at() part 1,code/fork/semantic-layer/ux/journeys/to_suite,5,va,item at,item|1
-step_at() part 1,code/fork/semantic-layer/ux/journeys/to_suite,6,test,at least,t|ta
-step_at() part 1,code/fork/semantic-layer/ux/journeys/to_suite,7,v 4,either,test|va|v 3
-step_at() part 1,code/fork/semantic-layer/ux/journeys/to_suite,8,next,new row,"""s1""|v 4"
+step_at() part 1,code/fork/semantic-layer/ux/journeys/to_suite,4,parts,exactly this many,item|2
+step_at() part 1,code/fork/semantic-layer/ux/journeys/to_suite,5,ta,item at,parts|0
+step_at() part 1,code/fork/semantic-layer/ux/journeys/to_suite,6,va,item at,parts|1
+step_at() part 1,code/fork/semantic-layer/ux/journeys/to_suite,7,test,at least,t|ta
+step_at() part 1,code/fork/semantic-layer/ux/journeys/to_suite,8,v 4,either,test|va|v 3
+step_at() part 1,code/fork/semantic-layer/ux/journeys/to_suite,9,next,new row,"""s1""|v 4"
 step_at(),code/fork/semantic-layer/ux/journeys/to_suite,1,v,item at,series|0
 step_at(),code/fork/semantic-layer/ux/journeys/to_suite,2,v 2,item at,v|1
 step_at(),code/fork/semantic-layer/ux/journeys/to_suite,3,start,new row,"""s1""|v 2"
@@ -2344,17 +2268,15 @@ _plain(),code/fork/tools/bi-check/tableau_shape_check,5,v 4,item at,v 3|1
 _plain(),code/fork/tools/bi-check/tableau_shape_check,6,v 5,either,test|v 4|tag
 group_of(),code/fork/tools/code-layer/layer,1,parts,split by,"rel|""/"""
 group_of(),code/fork/tools/code-layer/layer,2,v,count,parts
-group_of(),code/fork/tools/code-layer/layer,3,test,at least,2|v
-group_of(),code/fork/tools/code-layer/layer,4,test 2,not,test
-group_of(),code/fork/tools/code-layer/layer,5,nothing 2,nothing,
-group_of(),code/fork/tools/code-layer/layer,6,v 2,part of,parts|nothing 2|2
-group_of(),code/fork/tools/code-layer/layer,7,v 3,joined by,"""/""|v 2"
-group_of(),code/fork/tools/code-layer/layer,8,v 4,count,parts
-group_of(),code/fork/tools/code-layer/layer,9,test 3,at least,1|v 4
-group_of(),code/fork/tools/code-layer/layer,10,test 4,not,test 3
-group_of(),code/fork/tools/code-layer/layer,11,v 5,item at,parts|0
-group_of(),code/fork/tools/code-layer/layer,12,v 6,either,"test 4|v 5|""(root)"""
-group_of(),code/fork/tools/code-layer/layer,13,v 7,either,test 2|v 3|v 6
+group_of(),code/fork/tools/code-layer/layer,3,test,is before,2|v
+group_of(),code/fork/tools/code-layer/layer,4,nothing 2,nothing,
+group_of(),code/fork/tools/code-layer/layer,5,v 2,part of,parts|nothing 2|2
+group_of(),code/fork/tools/code-layer/layer,6,v 3,joined by,"""/""|v 2"
+group_of(),code/fork/tools/code-layer/layer,7,v 4,count,parts
+group_of(),code/fork/tools/code-layer/layer,8,test 2,is before,1|v 4
+group_of(),code/fork/tools/code-layer/layer,9,v 5,item at,parts|0
+group_of(),code/fork/tools/code-layer/layer,10,v 6,either,"test 2|v 5|""(root)"""
+group_of(),code/fork/tools/code-layer/layer,11,v 7,either,test|v 3|v 6
 split() part 1,code/fork/tools/core-line/check,1,yes,is,1|1
 split() part 1,code/fork/tools/core-line/check,2,answer,either,yes|x|x
 split(),code/fork/tools/core-line/check,1,test,list of,"""list"""
@@ -2370,48 +2292,45 @@ is_skipped() part 1,code/fork/tools/data-in-code/survey,2,v 2,ends with,"s|""/""
 is_skipped() part 1,code/fork/tools/data-in-code/survey,3,v 3,starts with,rel|s
 is_skipped() part 1,code/fork/tools/data-in-code/survey,4,v 4,either,v 2|v 3|v 2
 is_skipped() part 1,code/fork/tools/data-in-code/survey,5,test,either,v|v|v 4
-is_skipped(),code/fork/tools/data-in-code/survey,1,v,any where,skips|is_skipped() part 1
+is_skipped(),code/fork/tools/data-in-code/survey,1,v,any one where,skips|is_skipped() part 1
 skipped() part 1,code/fork/tools/dup-scan/check,1,v,is,path|s
 skipped() part 1,code/fork/tools/dup-scan/check,2,test,ends with,"s|""/"""
 skipped() part 1,code/fork/tools/dup-scan/check,3,v 2,plus,"s|""/"""
 skipped() part 1,code/fork/tools/dup-scan/check,4,v 3,either,test|s|v 2
 skipped() part 1,code/fork/tools/dup-scan/check,5,v 4,starts with,path|v 3
 skipped() part 1,code/fork/tools/dup-scan/check,6,test 2,either,v|v|v 4
-skipped(),code/fork/tools/dup-scan/check,1,v,any where,skips|skipped() part 1
+skipped(),code/fork/tools/dup-scan/check,1,v,any one where,skips|skipped() part 1
 part_of(),code/fork/tools/dup-scan/fat,1,p,split by,"path|""/"""
 part_of(),code/fork/tools/dup-scan/fat,2,v,item at,p|0
 part_of(),code/fork/tools/dup-scan/fat,3,v 2,fixed list of,"""modules""|""apps"""
 part_of(),code/fork/tools/dup-scan/fat,4,v 3,is one of,v|v 2
 part_of(),code/fork/tools/dup-scan/fat,5,v 4,count,p
-part_of(),code/fork/tools/dup-scan/fat,6,v 5,at least,2|v 4
-part_of(),code/fork/tools/dup-scan/fat,7,v 6,not,v 5
-part_of(),code/fork/tools/dup-scan/fat,8,test,either,v 3|v 6|v 3
-part_of(),code/fork/tools/dup-scan/fat,9,nothing 2,nothing,
-part_of(),code/fork/tools/dup-scan/fat,10,v 7,part of,p|nothing 2|2
-part_of(),code/fork/tools/dup-scan/fat,11,v 8,joined by,"""/""|v 7"
-part_of(),code/fork/tools/dup-scan/fat,12,nothing 3,nothing,
-part_of(),code/fork/tools/dup-scan/fat,13,v 9,part of,p|nothing 3|2
-part_of(),code/fork/tools/dup-scan/fat,14,v 10,list of,"""semantic-layer""|""ux"""
-part_of(),code/fork/tools/dup-scan/fat,15,v 11,is,v 9|v 10
-part_of(),code/fork/tools/dup-scan/fat,16,v 12,count,p
-part_of(),code/fork/tools/dup-scan/fat,17,v 13,at least,3|v 12
-part_of(),code/fork/tools/dup-scan/fat,18,v 14,not,v 13
-part_of(),code/fork/tools/dup-scan/fat,19,test 2,either,v 11|v 14|v 11
-part_of(),code/fork/tools/dup-scan/fat,20,nothing 4,nothing,
-part_of(),code/fork/tools/dup-scan/fat,21,v 15,part of,p|nothing 4|3
-part_of(),code/fork/tools/dup-scan/fat,22,v 16,joined by,"""/""|v 15"
-part_of(),code/fork/tools/dup-scan/fat,23,v 17,count,p
-part_of(),code/fork/tools/dup-scan/fat,24,test 3,at least,1|v 17
-part_of(),code/fork/tools/dup-scan/fat,25,test 4,not,test 3
-part_of(),code/fork/tools/dup-scan/fat,26,v 18,item at,p|0
-part_of(),code/fork/tools/dup-scan/fat,27,test 5,is,"v 18|""semantic-layer"""
-part_of(),code/fork/tools/dup-scan/fat,28,test 6,not,test 5
-part_of(),code/fork/tools/dup-scan/fat,29,v 19,item at,p|0
-part_of(),code/fork/tools/dup-scan/fat,30,nothing 5,nothing,
-part_of(),code/fork/tools/dup-scan/fat,31,v 20,part of,p|nothing 5|2
-part_of(),code/fork/tools/dup-scan/fat,32,v 21,joined by,"""/""|v 20"
-part_of(),code/fork/tools/dup-scan/fat,33,v 22,either,test 6|v 19|v 21
-part_of(),code/fork/tools/dup-scan/fat,34,nothing 6,nothing,
-part_of(),code/fork/tools/dup-scan/fat,35,answer,either,test 4|v 22|nothing 6
-part_of(),code/fork/tools/dup-scan/fat,36,answer 2,either,test 2|v 16|answer
-part_of(),code/fork/tools/dup-scan/fat,37,answer 3,either,test|v 8|answer 2
+part_of(),code/fork/tools/dup-scan/fat,6,v 5,is before,2|v 4
+part_of(),code/fork/tools/dup-scan/fat,7,test,either,v 3|v 5|v 3
+part_of(),code/fork/tools/dup-scan/fat,8,nothing 2,nothing,
+part_of(),code/fork/tools/dup-scan/fat,9,v 6,part of,p|nothing 2|2
+part_of(),code/fork/tools/dup-scan/fat,10,v 7,joined by,"""/""|v 6"
+part_of(),code/fork/tools/dup-scan/fat,11,nothing 3,nothing,
+part_of(),code/fork/tools/dup-scan/fat,12,v 8,part of,p|nothing 3|2
+part_of(),code/fork/tools/dup-scan/fat,13,v 9,list of,"""semantic-layer""|""ux"""
+part_of(),code/fork/tools/dup-scan/fat,14,v 10,is,v 8|v 9
+part_of(),code/fork/tools/dup-scan/fat,15,v 11,count,p
+part_of(),code/fork/tools/dup-scan/fat,16,v 12,is before,3|v 11
+part_of(),code/fork/tools/dup-scan/fat,17,test 2,either,v 10|v 12|v 10
+part_of(),code/fork/tools/dup-scan/fat,18,nothing 4,nothing,
+part_of(),code/fork/tools/dup-scan/fat,19,v 13,part of,p|nothing 4|3
+part_of(),code/fork/tools/dup-scan/fat,20,v 14,joined by,"""/""|v 13"
+part_of(),code/fork/tools/dup-scan/fat,21,v 15,count,p
+part_of(),code/fork/tools/dup-scan/fat,22,test 3,is before,1|v 15
+part_of(),code/fork/tools/dup-scan/fat,23,v 16,item at,p|0
+part_of(),code/fork/tools/dup-scan/fat,24,test 4,is,"v 16|""semantic-layer"""
+part_of(),code/fork/tools/dup-scan/fat,25,test 5,not,test 4
+part_of(),code/fork/tools/dup-scan/fat,26,v 17,item at,p|0
+part_of(),code/fork/tools/dup-scan/fat,27,nothing 5,nothing,
+part_of(),code/fork/tools/dup-scan/fat,28,v 18,part of,p|nothing 5|2
+part_of(),code/fork/tools/dup-scan/fat,29,v 19,joined by,"""/""|v 18"
+part_of(),code/fork/tools/dup-scan/fat,30,v 20,either,test 5|v 17|v 19
+part_of(),code/fork/tools/dup-scan/fat,31,nothing 6,nothing,
+part_of(),code/fork/tools/dup-scan/fat,32,answer,either,test 3|v 20|nothing 6
+part_of(),code/fork/tools/dup-scan/fat,33,answer 2,either,test 2|v 14|answer
+part_of(),code/fork/tools/dup-scan/fat,34,answer 3,either,test|v 7|answer 2

@@ -47,7 +47,7 @@ def main(label="after"):
         w.writerows(out)
     vc = Counter(v["verdict"] for v in verdict)
     print("tests:", ", ".join("%s %d" % kv for kv in vc.most_common()))
-    print("shadow breaks: %d in %d programs" % (len(breaks), len({b["program"] for b in breaks})))
+    print("shadow breaks: %d in %d programs" % (len(breaks), len({(b["program"], b["scope"]) for b in breaks})))
     for c, n in Counter(o["cause"] for o in out).most_common():
         print("  %4d  %s" % (n, c))
 

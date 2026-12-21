@@ -123,6 +123,7 @@ class Translator:
             if isinstance(s, ast.Assign) and len(s.targets) == 1 and isinstance(s.targets[0], ast.Tuple) \
                     and all(isinstance(e, ast.Name) for e in s.targets[0].elts) and self.preview:
                 v = self.expr(p, s.value, "parts")
+                v = p.emit("parts", "exactly this many", [v, str(len(s.targets[0].elts))])  # a, b = x needs exactly 2
                 for i, e in enumerate(s.targets[0].elts):
                     p.now[e.id] = p.emit(e.id, "item at", [v, str(i)])
                     p.made.discard(e.id)
@@ -228,6 +229,7 @@ class Translator:
         if isinstance(s.target, ast.Name):
             sp.now[s.target.id] = it
         else:
+            it = sp.emit("parts", "exactly this many", [it, str(len(s.target.elts))])
             for i, e in enumerate(s.target.elts):
                 sp.now[e.id] = sp.emit(e.id, "item at", [it, str(i)])
         if self.block(sp, s.body) is not None:
@@ -346,7 +348,7 @@ class Translator:
                 left = right
             acc = parts[0]
             for x in parts[1:]:
-                acc = p.emit(base, "both", [acc, x])
+                acc = p.emit(base, "either", [acc, x, acc])  # a < b < c stops at the first no, as Python does
             return acc
         if isinstance(n, ast.IfExp):
             t = self.expr(p, n.test, "test")
@@ -398,10 +400,11 @@ class Translator:
             return p.emit(base, "at least", [a, b])
         if k == "LtE":
             return p.emit(base, "at least", [b, a])
+        # < and > are "is before", not "not at least": with NaN both questions are no in Python (blind round, 12-20)
         if k == "Lt":
-            return p.emit(base, "not", [p.emit(base, "at least", [a, b])])
+            return p.emit(base, "is before", [a, b])
         if k == "Gt":
-            return p.emit(base, "not", [p.emit(base, "at least", [b, a])])
+            return p.emit(base, "is before", [b, a])
         if k == "In":
             return p.emit(base, "is one of", [a, b])
         if k == "NotIn":
@@ -448,7 +451,8 @@ class Translator:
             return p.emit(base, self.pw("in order by", "sorted with a key"), [xs, self.sub(p, lam.args.args[0].arg, lam.body, base)])
         if n.keywords:
             raise NoWord("a call with named inputs")
-        if isinstance(f, ast.Attribute) and f.attr == "get" and len(n.args) == 2 and isinstance(n.args[0], ast.Constant) and isinstance(n.args[0].value, str):
+        if isinstance(f, ast.Attribute) and f.attr == "get" and len(n.args) == 2 and isinstance(n.args[0], ast.Constant) \
+                and isinstance(n.args[0].value, str) and not self.preview:
             row = self.expr(p, f.value)
             key = self.lit(p, n.args[0].value)
             has = p.emit(base, "is one of", [key, p.emit(base, "keys of", [row])])
@@ -463,6 +467,8 @@ class Translator:
             if f.id in ("any", "all") and len(g.generators) == 1 and not g.generators[0].ifs:
                 xs, var = self.source(p, g.generators[0])
                 test = self.sub(p, var, g.elt, "test")
+                if self.preview:  # stops at the first answer, as Python does (core any where checks every item)
+                    return p.emit(base, self.pw("any one where" if f.id == "any" else "every one where", "any/all"), [xs, test])
                 return p.emit(base, "any where" if f.id == "any" else "every where", [xs, test])
         if any(isinstance(x, ast.Starred) for x in n.args):
             raise NoWord("a call with *spread inputs")

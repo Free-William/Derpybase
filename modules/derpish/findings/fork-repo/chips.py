@@ -86,7 +86,9 @@ def wrapper(program, scope):
     out, i = [], 0
     for t in prog["takes"].split("|"):
         if t in tests:
-            # 'plus 0' first, so a missing value holds instead of reading as a value that isn't 0 (round 1 chip break)
+            # 'plus 0' first, so a missing value holds instead of reading as a value that isn't 0 (round 1 chip break).
+            # Python and the fork's own lace() read a missing flag as no; saying that here needs "is missing" lowered
+            # (a core word still to come), since "is empty" is a text word: so the 69 are this wrapper's (breaks.csv 8).
             out += [(t + " value", "field", 'it|"%s"' % t), (t + " number", "plus", t + " value|0"),
                     (t + " zero", "is", t + " number|0"), (t, "not", t + " zero")]
         else:
@@ -126,9 +128,11 @@ struct dim3_ { unsigned x; }; static struct dim3_ blockIdx, threadIdx, blockDim,
 #define __global__
 #define __device__
 #define ALLOC(p, n) (*(p) = malloc(n), 0)
-#define COPY_IN(d, s, n) memcpy(d, s, n)
-#define HOST_VIEW(d, n) (d)
+#define COPY_IN(d, s, n) (memcpy(d, s, n), 0)
+#define READ_BACK(h, d, n) (memcpy(h, d, n), 0)
+#define ZERO(d, n) (memset(d, 0, n), 0)
 #define SYNC() 0
+#define CHECK(x) do { if ((int)(x)) { fprintf(stderr, "failed: %s\n", #x); exit(3); } } while (0)
 #define LAUNCH(k, g, b, ...) do { gridDim.x = g; blockDim.x = b; for (unsigned bi = 0; bi < (g); bi++) for (unsigned ti = 0; ti < (b); ti++) { blockIdx.x = bi; threadIdx.x = ti; k(__VA_ARGS__); } } while (0)
 """
 
@@ -148,25 +152,35 @@ def to_gpu(c_src, k):
     s = re.sub(r"static inline int fits_mul\(i32 a, i32 b\) \{[^}]*\}",
                "static inline int fits_mul(i32 a, i32 b) { long long o = (long long)a * b; return o >= -2147483648LL && o <= 2147483647LL; }", s)
     s = s.replace("void derpish(", "__global__ void derpish(")
-    s = re.sub(r"for \(long w = 0; w \* LANES < n; w\+\+\) \{",
-               "{ long w = (long)blockIdx.x * blockDim.x + threadIdx.x; if (w * LANES >= n) return;", s, count=1)
+    s = re.sub(r"(?<!long )\blong\b(?! long)", "long long", s)  # Windows keeps long at 32 bits (blind round)
+    s = re.sub(r"for \(long long w = 0; w \* LANES < n; w\+\+\) \{",
+               "{ long long w = (long long)blockIdx.x * blockDim.x + threadIdx.x; if (w * LANES >= n) return;", s, count=1)
     ins = "".join(" i32 *d%d; u64 *dv%d;\n" % (j, j) for j in range(k))
-    alloc = "".join(" ALLOC(&d%d, nw * 256); COPY_IN(d%d, p[%d], nw * 256); ALLOC(&dv%d, nw * 8); COPY_IN(dv%d, p[%d], nw * 8);\n"
-                    % (j, j, 2 * j, j, j, 2 * j + 1) for j in range(k))
+    alloc = "".join(" CHECK(ALLOC(&d%d, nw * 256)); CHECK(ALLOC(&dv%d, nw * 8));\n" % (j, j) for j in range(k))
+    copy = "".join(" CHECK(COPY_IN(d%d, p[%d], nw * 256)); CHECK(COPY_IN(dv%d, p[%d], nw * 8));" % (j, 2 * j, j, 2 * j + 1) for j in range(k))
     call = ", ".join("d%d, dv%d" % (j, j) for j in range(k))
     reads = "".join(" p[%d] = malloc(nw * 256); if (fread(p[%d], 4, nw * 64, f)) {}; p[%d] = malloc(nw * 8); if (fread(p[%d], 8, nw, f)) {};\n"
                     % (2 * j, 2 * j, 2 * j + 1, 2 * j + 1) for j in range(k))
+    # Two timings (blind round, Gemini on DERPY): the kernel alone, and the whole trip a caller pays (inputs in, kernel,
+    # answers back where the CPU reads them), which is where device, unified and pinned memory differ.
     main = ("int main(int argc, char **argv) {\n FILE *f = fopen(argv[1], \"rb\"); long long n; int k;\n"
-            " if (fread(&n, 8, 1, f) != 1 || fread(&k, 4, 1, f) != 1) return 2; long nw = (n + 63) / 64; void *p[%d];\n"
+            " if (!f || fread(&n, 8, 1, f) != 1 || fread(&k, 4, 1, f) != 1) return 2; long long nw = (n + 63) / 64; void *p[%d];\n"
             "%s%s%s"
-            " u64 *yes, *known; i32 *val; ALLOC(&yes, nw * 8); ALLOC(&known, nw * 8); ALLOC(&val, nw * 256);\n"
+            " u64 *yes, *known; i32 *val; CHECK(ALLOC(&yes, nw * 8)); CHECK(ALLOC(&known, nw * 8)); CHECK(ALLOC(&val, nw * 256));\n"
+            " CHECK(ZERO(yes, nw * 8)); CHECK(ZERO(known, nw * 8)); CHECK(ZERO(val, nw * 256));\n"
+            " u64 *hy = (u64 *)malloc(nw * 8), *hk = (u64 *)malloc(nw * 8); i32 *hv = (i32 *)malloc(nw * 256);\n"
             " int threads = 128; int blocks = (int)((nw + threads - 1) / threads);\n"
-            " LAUNCH(derpish, blocks, threads, %s, n, yes, known, val); SYNC();\n"
-            " int reps = argc > 3 ? atoi(argv[3]) : 0; if (reps > 0) { double t0 = now_ms(); for (int r = 0; r < reps; r++) {"
-            " LAUNCH(derpish, blocks, threads, %s, n, yes, known, val); SYNC(); } fprintf(stderr, \"%%.4f ms per run\\n\", (now_ms() - t0) / reps); }\n"
-            " FILE *o = fopen(argv[2], \"wb\"); fwrite(HOST_VIEW(yes, nw * 8), 8, nw, o); fwrite(HOST_VIEW(known, nw * 8), 8, nw, o);"
-            " fwrite(HOST_VIEW(val, nw * 256), 4, nw * 64, o); fclose(o);\n"
-            " return 0;\n}\n") % (2 * k, reads, ins, alloc, call, call)
+            "%s\n"
+            " LAUNCH(derpish, blocks, threads, %s, n, yes, known, val); CHECK(SYNC());\n"
+            " CHECK(READ_BACK(hy, yes, nw * 8)); CHECK(READ_BACK(hk, known, nw * 8)); CHECK(READ_BACK(hv, val, nw * 256));\n"
+            " int reps = argc > 3 ? atoi(argv[3]) : 0; if (reps > 0) {\n"
+            "  double t0 = now_ms(); for (int r = 0; r < reps; r++) { LAUNCH(derpish, blocks, threads, %s, n, yes, known, val); CHECK(SYNC()); }\n"
+            "  double t1 = now_ms(); for (int r = 0; r < reps; r++) {%s LAUNCH(derpish, blocks, threads, %s, n, yes, known, val); CHECK(SYNC());"
+            " CHECK(READ_BACK(hy, yes, nw * 8)); CHECK(READ_BACK(hk, known, nw * 8)); CHECK(READ_BACK(hv, val, nw * 256)); }\n"
+            "  double t2 = now_ms(); fprintf(stderr, \"%%.4f ms kernel only, %%.4f ms whole trip (in, kernel, back), per run of %%lld rows\\n\","
+            " (t1 - t0) / reps, (t2 - t1) / reps, n); }\n"
+            " FILE *o = fopen(argv[2], \"wb\"); fwrite(hy, 8, nw, o); fwrite(hk, 8, nw, o); fwrite(hv, 4, nw * 64, o); fclose(o);\n"
+            " return 0;\n}\n") % (2 * k, reads, ins, alloc, copy, call, call, copy, call)
     return s, main
 
 
@@ -174,11 +188,11 @@ def gpu_file(c_src, k, row):
     """The source a box compiles: CUDA (nvcc, BEAST) or HIP (hipcc, DERPY), in one memory mode, all from one row."""
     kern, main = to_gpu(c_src, k)
     pre = row["host_view"].replace("hostview_", "")
-    if row["host_view"] == "same":
-        view = "#define HOST_VIEW(d, n) (d)\n"
+    if row["host_view"] == "same":  # one set of buffers: reading back is the CPU reading the shared memory
+        view = "#define READ_BACK(h, d, n) (memcpy(h, d, n), 0)\n#define ZERO(d, n) (memset(d, 0, n), 0)\n"
     else:
-        view = ("static void *host_view(void *d, size_t n) { void *h = malloc(n); %sMemcpy(h, d, n, %sMemcpyDeviceToHost); return h; }\n"
-                "#define HOST_VIEW(d, n) host_view(d, n)\n") % (pre, pre)
+        view = ("#define READ_BACK(h, d, n) %sMemcpy(h, d, n, %sMemcpyDeviceToHost)\n#define ZERO(d, n) %sMemset(d, 0, n)\n" % (pre, pre, pre))
+    view += '#define CHECK(x) do { int e_ = (int)(x); if (e_) { fprintf(stderr, "GPU call failed (error %d): %s\\n", e_, #x); exit(3); } } while (0)\n'
     head = ("/* Generated by findings/fork-repo/chips.py from Derpish rows (via the C rung), row %s/%s of rows/gpu_dialects.csv.\n"
             "   %s\n   For: %s.  Build: %s\n   Run: ./%s lace-row.in.bin out.bin 200   (the last number = timed repeats) */\n"
             "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <time.h>\n"

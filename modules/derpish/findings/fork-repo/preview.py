@@ -17,13 +17,30 @@ import derpish  # noqa: E402
 KINDS = {"text": str, "number": (int, float), "whole number": int, "list": list, "row": dict, "yes or no": bool}
 
 
+def _held_or(make, *xs):
+    """The first hold among xs (a hold is falsy, so no `or` here), else make()."""
+    h = next((x for x in xs if isinstance(x, derpish.Held)), None)
+    return h if h is not None else make()
+
+
+def _exactly(x, n):
+    """Python's a, b = x: exactly n parts, with Python's own words when not."""
+    xs = tuple(x)
+    if len(xs) > n:
+        raise ValueError("too many values to unpack (expected %d)" % n)
+    if len(xs) < n:
+        raise ValueError("not enough values to unpack (expected %d, got %d)" % (n, len(xs)))
+    return xs
+
+
 def _kind(name):
     return KINDS.get(name) or getattr(builtins, name)
 
 
 OPS = {
-    "says": lambda r, pat, row: row if isinstance(row, derpish.Held) else pat.format_map(row),
-    "as_text": lambda r, x: str(x),
+    # A hold is never written into text: the text holds instead (blind round, held notes inside TMDL lines)
+    "says": lambda r, pat, row: _held_or(lambda: pat.format_map(row), row, *(row.values() if isinstance(row, dict) else ())),
+    "as_text": lambda r, x: x if isinstance(x, derpish.Held) else str(x),
     "trimmed": lambda r, t: t.strip(),
     "trimmed_left": lambda r, t: t.lstrip(),
     "trimmed_right": lambda r, t: t.rstrip(),
@@ -31,7 +48,7 @@ OPS = {
     "upper_case": lambda r, t: t.upper(),
     "split_up": lambda r, t: t.split(),
     "split_by": lambda r, t, s: t.split(s),
-    "joined_by": lambda r, s, xs: s.join(xs),
+    "joined_by": lambda r, s, xs: _held_or(lambda: s.join(xs), s, xs, *(xs if isinstance(xs, (list, tuple)) else ())),
     "swapped": lambda r, t, a, b: t.replace(a, b),
     "starts_with": lambda r, t, s: t.startswith(s),
     "ends_with": lambda r, t, s: t.endswith(s),
@@ -60,7 +77,10 @@ OPS = {
     "rounded": lambda r, x: round(x),
     "fold": lambda r, xs, start, p: _fold(r, xs, start, p),
     "empty_row": lambda r: {},
-    "filled_in": lambda r, pat, v: pat % (tuple(v) if isinstance(v, list) else v),
+    "filled_in": lambda r, pat, v: _held_or(lambda: pat % v, pat, v, *(v if isinstance(v, tuple) else ())),  # a list stays one blank; a tuple (fixed list of) fills several (blind round)
+    "exactly_this_many": lambda r, x, n: _exactly(x, n),
+    "any_one_where": lambda r, xs, p: any(r.one(p, x) for x in xs),
+    "every_one_where": lambda r, xs, p: all(r.one(p, x) for x in xs),
     "field_or": lambda r, x, k, d: x.get(k, d),
     "as_set": lambda r, x: set(x),
     "as_yes_or_no": lambda r, x: bool(x),

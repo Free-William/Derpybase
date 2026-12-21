@@ -26,9 +26,9 @@ slug(),code/fork/docs/gallery/build_gallery,title,v 4,slug(),slug,docs/gallery/b
 thumb_rel(),code/fork/docs/gallery/build_gallery,r,v 3,thumb_rel(),thumb_rel,docs/gallery/build_gallery.py:99 thumb_rel
 w(),code/fork/docs/images/src/make_front_figures,text|size|bold,v 4,w(),w,docs/images/src/make_front_figures.py:30 w
 _keeps_here(),code/fork/installer/connect,r|cfg,answer 2,_keeps_here(),_keeps_here,installer/connect.py:686 _keeps_here
-overran(),code/fork/installer/connect,row|st|now,v 10,overran(),overran,installer/connect.py:2112 overran
-own(),code/fork/installer/connect,cfg|app|msg,v 16,own(),own,installer/connect.py:1668 own
-role_of(),code/fork/installer/connect,ents|writer,v 8,role_of(),role_of,installer/connect.py:267 role_of
+overran(),code/fork/installer/connect,row|st|now,v 9,overran(),overran,installer/connect.py:2112 overran
+own(),code/fork/installer/connect,cfg|app|msg,v 10,own(),own,installer/connect.py:1668 own
+role_of(),code/fork/installer/connect,ents|writer,v 5,role_of(),role_of,installer/connect.py:267 role_of
 _home_url(),code/fork/installer/derpy,cfg,v 8,_home_url(),_home_url,installer/derpy.py:1545 _home_url
 offer_body(),code/fork/installer/share,share|box,v 5,offer_body(),offer_body,installer/share.py:81 offer_body
 url(),code/fork/installer/share,share,v 5,url(),url,installer/share.py:77 url
@@ -67,10 +67,10 @@ tableau_order() part 3,code/fork/kernel/bi_roundtrip,t,test 2,tableau_order() pa
 tableau_order() part 4,code/fork/kernel/bi_roundtrip,t,v 8,tableau_order() part 4,loop body,kernel/bi_roundtrip.py:1548 tableau_order
 tableau_order(),code/fork/kernel/bi_roundtrip,ir,v 8,tableau_order(),tableau_order,kernel/bi_roundtrip.py:1548 tableau_order
 visible_columns() part 1,code/fork/kernel/bi_roundtrip,c,test,visible_columns() part 1,loop body,kernel/bi_roundtrip.py:125 visible_columns
-visible_columns(),code/fork/kernel/bi_roundtrip,ir|t,v 6,visible_columns(),visible_columns,kernel/bi_roundtrip.py:125 visible_columns
+visible_columns(),code/fork/kernel/bi_roundtrip,ir|t,v 3,visible_columns(),visible_columns,kernel/bi_roundtrip.py:125 visible_columns
 visible_measures() part 1,code/fork/kernel/bi_roundtrip,m,test,visible_measures() part 1,loop body,kernel/bi_roundtrip.py:146 visible_measures
-visible_measures(),code/fork/kernel/bi_roundtrip,ir|t,v 10,visible_measures(),visible_measures,kernel/bi_roundtrip.py:146 visible_measures
-_empty_span(),code/fork/kernel/derpybase_mini,vf|vt,v 8,_empty_span(),_empty_span,kernel/derpybase_mini.py:293 _empty_span
+visible_measures(),code/fork/kernel/bi_roundtrip,ir|t,v 4,visible_measures(),visible_measures,kernel/bi_roundtrip.py:146 visible_measures
+_empty_span(),code/fork/kernel/derpybase_mini,vf|vt,v 7,_empty_span(),_empty_span,kernel/derpybase_mini.py:293 _empty_span
 _in_scope(),code/fork/kernel/derpybase_mini,scope|hold_id|attr,v 6,_in_scope(),_in_scope,kernel/derpybase_mini.py:697 _in_scope
 _row(),code/fork/kernel/durability,srow|ent|attr|value|source|origin,v 8,_row(),_row,kernel/durability.py:58 _row
 batch_rows() part 1,code/fork/kernel/durability,step,next,batch_rows() part 1,loop body,kernel/durability.py:70 batch_rows
@@ -121,7 +121,7 @@ ask_rows() part 1,code/fork/modules/fleet/fleet,r,v 18,ask_rows() part 1,loop bo
 ask_rows(),code/fork/modules/fleet/fleet,writer|name|host|provider|image|cpus|mem_mb|ttl_hours|purpose,v 17,ask_rows(),ask_rows,modules/fleet/fleet.py:98 ask_rows
 grant_rows() part 1,code/fork/modules/fleet/fleet,r,v 20,grant_rows() part 1,loop body,modules/fleet/fleet.py:87 grant_rows
 grant_rows(),code/fork/modules/fleet/fleet,box|grantee|prefix|max_vms|max_cpus|max_mem_mb|providers|home|expires|budget,v 19,grant_rows(),grant_rows,modules/fleet/fleet.py:87 grant_rows
-explored(),code/fork/modules/forks/forks,depths|o,v 8,explored(),explored,modules/forks/forks.py:330 explored
+explored(),code/fork/modules/forks/forks,depths|o,v 5,explored(),explored,modules/forks/forks.py:330 explored
 n_explored() part 1,code/fork/modules/forks/forks,o,test,n_explored() part 1,loop body,modules/forks/forks.py:334 n_explored
 n_explored() part 2,code/fork/modules/forks/forks,o,answer,n_explored() part 2,loop body,modules/forks/forks.py:334 n_explored
 n_explored(),code/fork/modules/forks/forks,depths|d,v 5,n_explored(),n_explored,modules/forks/forks.py:334 n_explored
@@ -149,7 +149,7 @@ gate_fields() part 1,code/fork/modules/library/library,k,test,gate_fields() part
 gate_fields(),code/fork/modules/library/library,lib|r,v 5,gate_fields(),gate_fields,modules/library/library.py:64 gate_fields
 gate_https(),code/fork/modules/library/library,lib|r,v 2,gate_https(),gate_https,modules/library/library.py:69 gate_https
 rnd(),code/fork/modules/library/world,v,v 8,rnd(),rnd,modules/library/world.py:19 rnd
-_cp_next(),code/fork/modules/majordomo/majordomo,d|cmd|ctx,v 9,_cp_next(),_cp_next,modules/majordomo/majordomo.py:64 _cp_next
+_cp_next(),code/fork/modules/majordomo/majordomo,d|cmd|ctx,v 5,_cp_next(),_cp_next,modules/majordomo/majordomo.py:64 _cp_next
 _exts() part 1,code/fork/modules/ossie/ossie_bridge,step,next,_exts() part 1,loop body,modules/ossie/ossie_bridge.py:697 _exts
 _exts(),code/fork/modules/ossie/ossie_bridge,obj|vendor,out 2,_exts(),_exts,modules/ossie/ossie_bridge.py:697 _exts
 _field_expr(),code/fork/modules/ossie/ossie_bridge,col|transform,answer,_field_expr(),_field_expr,modules/ossie/ossie_bridge.py:232 _field_expr
@@ -207,15 +207,15 @@ exact() part 1,code/fork/modules/savant/questions/questions,k,test 2,exact() par
 exact(),code/fork/modules/savant/questions/questions,got|want,answer,exact(),exact,modules/savant/questions/questions.py:320 exact
 caption() part 1,code/fork/modules/savant/savant,step,next,caption() part 1,loop body,modules/savant/savant.py:203 caption
 caption(),code/fork/modules/savant/savant,toks|words|table_entity,v 6,caption(),caption,modules/savant/savant.py:203 caption
-has(),code/fork/modules/savant/tree/distill,f|feat,v 3,has(),has,modules/savant/tree/distill.py:47 has
+has(),code/fork/modules/savant/tree/distill,f|feat,v 2,has(),has,modules/savant/tree/distill.py:47 has
 residents() part 1,code/fork/modules/switchboard/communities/communities,r,test,residents() part 1,loop body,modules/switchboard/communities/communities.py:56 residents
 residents(),code/fork/modules/switchboard/communities/communities,d,v 2,residents(),residents,modules/switchboard/communities/communities.py:56 residents
 interpreter(),code/fork/modules/switchboard/communities/interpret,d,v,interpreter(),interpreter,modules/switchboard/communities/interpret.py:47 interpreter
 one(),code/fork/modules/switchboard/communities/interpret,d|kind|default,v 3,one(),one,modules/switchboard/communities/interpret.py:42 one
 rows() part 1,code/fork/modules/switchboard/communities/interpret,r,test,rows() part 1,loop body,modules/switchboard/communities/interpret.py:38 rows
-rows(),code/fork/modules/switchboard/communities/interpret,d|kind,v 6,rows(),rows,modules/switchboard/communities/interpret.py:38 rows
+rows(),code/fork/modules/switchboard/communities/interpret,d|kind,v 3,rows(),rows,modules/switchboard/communities/interpret.py:38 rows
 tell() part 1,code/fork/modules/switchboard/communities/interpret,r,test,tell() part 1,loop body,modules/switchboard/communities/interpret.py:152 tell
-tell(),code/fork/modules/switchboard/communities/interpret,d|kind,v 6,tell(),tell,modules/switchboard/communities/interpret.py:152 tell
+tell(),code/fork/modules/switchboard/communities/interpret,d|kind,v 3,tell(),tell,modules/switchboard/communities/interpret.py:152 tell
 fitting() part 1,code/fork/modules/switchboard/communities/voices,r,test,fitting() part 1,loop body,modules/switchboard/communities/voices.py:296 fitting
 fitting(),code/fork/modules/switchboard/communities/voices,rungs|ram_gb|installed,v,fitting(),fitting,modules/switchboard/communities/voices.py:296 fitting
 has(),code/fork/modules/switchboard/communities/voices,installed|model,v 7,has(),has,modules/switchboard/communities/voices.py:283 has
@@ -223,8 +223,8 @@ house_rules() part 1,code/fork/modules/switchboard/communities/voices,r,v 5,hous
 house_rules() part 2,code/fork/modules/switchboard/communities/voices,r,v 4,house_rules() part 2,loop body,modules/switchboard/communities/voices.py:528 house_rules
 house_rules(),code/fork/modules/switchboard/communities/voices,d|addressed,answer,house_rules(),house_rules,modules/switchboard/communities/voices.py:528 house_rules
 known_text() part 1,code/fork/modules/switchboard/communities/voices,m,v,known_text() part 1,loop body,modules/switchboard/communities/voices.py:625 known_text
-known_text() part 2,code/fork/modules/switchboard/communities/voices,r,v 10,known_text() part 2,loop body,modules/switchboard/communities/voices.py:625 known_text
-known_text(),code/fork/modules/switchboard/communities/voices,d|msgs,v 9,known_text(),known_text,modules/switchboard/communities/voices.py:625 known_text
+known_text() part 2,code/fork/modules/switchboard/communities/voices,r,v 4,known_text() part 2,loop body,modules/switchboard/communities/voices.py:625 known_text
+known_text(),code/fork/modules/switchboard/communities/voices,d|msgs,v 6,known_text(),known_text,modules/switchboard/communities/voices.py:625 known_text
 names_of(),code/fork/modules/switchboard/communities/voices,s|community,v 6,names_of(),names_of,modules/switchboard/communities/voices.py:413 names_of
 report_body(),code/fork/modules/switchboard/communities/voices,ram_gb|installed|state,v 8,report_body(),report_body,modules/switchboard/communities/voices.py:346 report_body
 starts_at_sign_in() part 1,code/fork/modules/switchboard/communities/voices,e,test,starts_at_sign_in() part 1,loop body,modules/switchboard/communities/voices.py:278 starts_at_sign_in
@@ -238,10 +238,10 @@ _house_if_no_ref() part 2,code/fork/modules/tabletop/tabletop,r,v 6,_house_if_no
 _house_if_no_ref(),code/fork/modules/tabletop/tabletop,t|c,v 4,_house_if_no_ref(),_house_if_no_ref,modules/tabletop/tabletop.py:68 _house_if_no_ref
 cell_kind(),code/fork/pages/derpish-viz/draw,pl|name|i,v 8,cell_kind(),cell_kind,pages/derpish-viz/draw.py:205 cell_kind
 _agents(),code/fork/project/build_project,s,v 2,_agents(),_agents,project/build_project.py:284 _agents
-_still_private(),code/fork/project/build_project,commit,v 8,_still_private(),_still_private,project/build_project.py:292 _still_private
+_still_private(),code/fork/project/build_project,commit,v 5,_still_private(),_still_private,project/build_project.py:292 _still_private
 kind_of(),code/fork/project/build_project,eid,v 3,kind_of(),kind_of,project/build_project.py:117 kind_of
 lc(),code/fork/project/build_project,text,v 8,lc(),lc,project/build_project.py:417 lc
-name_of(),code/fork/project/build_project,rd|aid,v 5,name_of(),name_of,project/build_project.py:288 name_of
+name_of(),code/fork/project/build_project,rd|aid,v 2,name_of(),name_of,project/build_project.py:288 name_of
 option_id(),code/fork/semantic-layer/campaign/campaign,key|sub,v 4,option_id(),option_id,semantic-layer/campaign/campaign.py:81 option_id
 band(),code/fork/semantic-layer/ux/build_store,a,answer 5,band(),band,semantic-layer/ux/build_store.py:161 band
 claim_of(),code/fork/semantic-layer/ux/explain_bridge,entity,v 2,claim_of(),claim_of,semantic-layer/ux/explain_bridge.py:44 claim_of

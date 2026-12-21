@@ -20,3 +20,9 @@ c18,column:fct_claim.paid_amt,"Paid amount is a dimension (0.99), so count it.",
 c19,column:fct_claim.paid_amt,The uniqueness threshold is .98765.,fail,invented leading-dot decimal
 c20,column:fct_claim.paid_amt,The uniqueness threshold is 0.1.,pass,decimal copied from uniq=>.1
 c21,column:fct_claim.paid_amt,The uniqueness threshold is 10%.,pass,percentage equivalent of .1
+c22,column:fct_claim.paid_amt,Confidence .99.,pass,true confidence with terminal punctuation
+c23,column:fct_claim.paid_amt,Confidence .1,fail,threshold is not confidence
+c24,column:fct_claim.paid_amt,Confidence 0.1.,fail,terminal punctuation cannot hide wrong confidence
+c25,column:fct_claim.paid_amt,10 percent sure,fail,word percent with wrong confidence
+c26,column:fct_claim.paid_amt,The measure 0.1 is present.,pass,sure inside measure is not a label
+c27,column:fct_claim.paid_amt,Confidence: 10%,fail,threshold mislabeled after colon

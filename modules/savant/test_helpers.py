@@ -50,6 +50,13 @@ class Explain(unittest.TestCase):
         for v in ("measure", "0.99", "Paid amount", "Claims"):
             self.assertIn(v, t)
 
+    def test_dotted_identifiers_do_not_supply_fractions(self):
+        rows = [{"subject": "column:fct.2026_amt", "origin": "v1.2.3", "value": ""}]
+        for number in ("2026", "3"):
+            self.assertTrue(F.check(number, rows)[0])
+        for number in ("20.26%", "30%"):
+            self.assertFalse(F.check(number, rows)[0])
+
     def test_hand_cases(self):
         for rows, cases in (("explain/case_rows.csv", "explain/cases.csv"),):
             rs = read(rows)

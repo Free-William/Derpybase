@@ -1,0 +1,2 @@
+fork_id,question,option_a,option_b,option_c,chosen,why
+W10-F1,How to highlight active category without losing context,Tableau Pages shelf + 1=1 self-join duplication,"Native DViz spotlight property (dim non-active bars in place, zero self-join)",Filter to active category only (loses comparative scale),Native DViz spotlight + GPU dwell halo,"Zero data duplication, zero axis jump, honours BONUS descending rank automatically"

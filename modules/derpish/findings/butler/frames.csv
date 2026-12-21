@@ -14,9 +14,9 @@ at least,not,{1} is under {2},
 is before,test,{1} comes before {2},
 is before,not,{1} does not come before {2},
 is within,test,{1} is within {3} of {2},
-is within,not,{1} is more than {3} away from {2},
+is within,not,{1} is not within {3} of {2},"Said as the plain negation: more than 72 hours away read as a future time (box read-back R4)."
 is between,test,{1} is between {2} and {3},
-is between,not,{1} is outside {2} to {3},
+is between,not,{1} is not between {2} and {3},
 both,test,{1} and {2},
 any of,test,{1} or {2},
 any where,test,any of {1} have {2},
@@ -32,4 +32,3 @@ first where,value,the first of {1} where {2},
 set aside,value,"those of {1} where {2}, put to one side first, and the rest",
 either,value,"{2} if {1}, otherwise {3}",
 field,value,the {2} of {1},"'the status of the routes' reads better than 'the status recorded for the routes', and in a clause the row is dropped (see role row)."
-field,test,its {2},"In a clause about one row, the field is just its name."

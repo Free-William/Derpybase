@@ -107,9 +107,13 @@ def say(e, fork, role="value", lifted=None):
     if fork != "base":
         if role in ("test", "clause") and word in FIRST_IS_FIELD and args and args[0][0] == "str" and _namelike(args[0][1]):
             parts[0] = "the " + args[0][1]
+        if word == "field" and len(args) == 2 and all(a[0] == "str" for a in args):
+            return "the %s of %s" % (args[0][1], args[1][1])   # both named: keep both (box read-back R2); writers put the field first
         if word == "field" and role in ("test", "clause"):
             names = [a[1] for a in args if a[0] == "str"]
-            return "the " + (names[0] if names else parts[-1])
+            owner = [a for a in args if not (a[0] == "str" and names and a[1] == names[0])]
+            if len(names) == 1 and (not owner or owner[0][0] == "ref"):
+                return "the " + names[0]   # the row in hand, as in: where the status is crash
         if word == "field":   # writers often swap the order; the name is the quoted one
             names = [a for a in args if a[0] == "str"]
             other = [a for a in args if a[0] != "str"]
@@ -131,7 +135,8 @@ def render(steps, fork):
             e = _lift(e, out, lifted, n, names, top=True)
         f = "A" if fork == "B" else fork
         top = ALIASES.get(e[0], e[0])
-        if f == "A" and ((top, "test") in FRAMES or (top == "not" and e[1] and (ALIASES.get(e[1][0][0], e[1][0][0]), "not") in FRAMES)) and top not in ("both", "any of", "always"):
+        gives = WORDS.get(top, {}).get("gives")
+        if f == "A" and gives == "yes or no" and top not in ("both", "any of", "always"):
             line = "whether " + say(e, f, "test", lifted if fork == "B" else None)   # a yes-or-no step on its own is a question
         else:
             line = say(e, f, "value", lifted if fork == "B" else None)

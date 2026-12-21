@@ -15,7 +15,7 @@ permissions:
 jobs:
   pocket-kin:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,6 +26,7 @@ jobs:
           python modules/pocket-kin/test_kin.py
           python modules/pocket-kin/train/test_hearth.py
           python modules/pocket-kin/train/test_translator.py
+          python modules/pocket-kin/train/test_bench_high.py
       - name: Proof is current
         run: |
           python modules/pocket-kin/proof.py > /dev/null

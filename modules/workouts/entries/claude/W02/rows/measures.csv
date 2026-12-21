@@ -1,0 +1,4 @@
+name,label,unit,agg,of,where,adjust,then,across,keep,op,a,b,scale,format,meaning
+waiting,Patients waiting,patients,count,,quarter = {quarter},,,,,,,,,count,"Visits whose wait overlaps the slot, in the chosen quarter"
+avg_wait,Average wait,min,avg,wait,quarter = {quarter},,,,,,,,,min,"Average wait of the visits in the slot"
+busiest,Busiest slot,patients,,waiting,,,max,slot,,,,,,count,"The most patients waiting in any one slot: a measure of a measure across slots"

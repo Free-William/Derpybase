@@ -1,0 +1,4 @@
+id,label,kind,options,default,min,max,step,unit,about
+show,States,choice,urgent=Urgent only|all=All states,urgent,,,,,"Urgent only by default, as the challenge asks; one press shows every state"
+cols,Columns,number,,3,1,8,1,,"The challenge fixes 3 columns; here it's a control, and the grid reflows"
+axis,Value axis,choice,own=Each state's own|shared=Shared,own,,,,,"Own scale reads each state's shape; shared compares sizes across states"

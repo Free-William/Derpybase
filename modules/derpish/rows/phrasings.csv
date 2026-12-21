@@ -1,0 +1,133 @@
+word,phrasing,register,why
+count where,how many {1} are {2},person,"The everyday question form (Will, 2026-12-19: High Derpish is the side that faces people and big models)."
+count where,how many of the {1} are {2},person,The same with 'of the'.
+count where,count the {1} that are {2},model,How a big model restates an ask as an instruction.
+count where,number of {1} that are {2},model,Report-style noun phrase.
+any where,are any {1} {2},person,Yes/no question.
+any where,are any of the {1} {2},person,The same with 'of the'.
+any where,is there any {1} that is {2},person,Singular form.
+any where,check whether any {1} are {2},model,Instruction form.
+every where,are all {1} {2},person,Yes/no question.
+every where,are all of the {1} {2},person,The same with 'of the'.
+every where,is every {1} {2},person,Singular form.
+every where,check that every {1} is {2},model,Instruction form.
+share where,what share of {1} are {2},person,Share question.
+share where,what fraction of the {1} are {2},person,Fraction question.
+share where,what percent of {1} are {2},person,"Percent is how people ask; Derpish keeps the exact share, and showing it as a percent is a view."
+share where,the share of {1} that are {2},model,Report-style noun phrase.
+average of,what is the average {1},person,Question form.
+average of,the average of {1},model,Noun phrase.
+average of,average {1},model,Short label form.
+average of,the mean of {1},model,Statistics wording; same steps.
+count by,how many {1} are there per {2},person,Per form.
+count by,how many {1} for each {2},person,For-each form.
+count by,count {1} by {2},model,Instruction form.
+count by,number of {1} by {2},model,Report-style noun phrase.
+count each,how many are in each group of {1},person,When the groups are already made.
+count each,the size of each group in {1},model,Noun phrase.
+total of,what do all of {1} add up to,person,Question form.
+total of,the grand total of {1},model,Noun phrase.
+add up each,the total {2} for each group of {1},model,Noun phrase.
+add up each,add up {2} for each group of {1},model,Instruction form.
+newest of,the latest {1} by {2},person,Latest is the everyday word for newest.
+newest of,the most recent {1} by {2},person,Most-recent form.
+newest of,the newest {1} by {2},model,The word itself.
+oldest of,the earliest {1} by {2},person,Earliest is the everyday word for oldest.
+oldest of,the first {1} by {2},person,First-by form; 'by' keeps it apart from plain first of.
+oldest of,the oldest {1} by {2},model,The word itself.
+first group,put all of {2} into the first group of {1},model,Instruction form.
+first group,give all of {2} to the earliest group of {1},person,Plain form.
+last group,put all of {2} into the last group of {1},model,Instruction form.
+last group,give all of {2} to the latest group of {1},person,Plain form.
+share out,split {1} across {2} by their sizes,person,Plain form.
+share out,divide {1} among {2} in proportion to their size,model,Instruction form.
+divide each,divide each group of {1} by the same group of {2},model,Instruction form.
+divide each,{1} per {2} for each group,person,Rate-by-group form.
+count different,how many different {1} are there,person,The everyday question form for a distinct count.
+count different,how many different {1},person,Short question form.
+count different,number of distinct {1},model,Report-style noun phrase; distinct is the database word.
+count different,count the distinct {1},model,How a big model restates it as an instruction.
+without repeats,{1} with no duplicates,model,The data word.
+in order of,sort {1} by {2},model,Haiku said 'no word for sort' though in order of exists (G12).
+in order of,rank {1} by {2},person,Ranking is ordering.
+your way,summarize {2} for {1},model,Summarizing is the agent's own skill: your way (G12).
+your way,explain {2} to {1},model,Explaining too.
+your way,write {2} for {1},model,Writing too.
+unsure as,note {1} as an open question,person,An open question is a held answer with its kind (G12).
+more than,{1} is over {2},person,Over is strict (G5).
+more than,{1} is above {2},person,Above is strict.
+less than,{1} is under {2},person,Under is strict.
+less than,{1} is below {2},person,Below is strict.
+is within,"{1} is about {2}, give or take {3}",person,About is a test with room (G8).
+first n of,the top {2} of {1},person,Top N (G6).
+smallest of,the lowest of {1},person,Drop the lowest needs the lowest (G6).
+largest of,the highest of {1},person,The other end.
+rounded to places,round {1} to {2} places,model,G10.
+days between,how many days from {1} to {2},person,G2.
+days after,{2} days after {1},person,Due dates (G2).
+hand to,hand {2} to {1},person,G1.
+remind,remind {1} about {2} on {3},person,G1.
+wait for,wait up to {2} days for {1},person,G4.
+every,"every {1}, run {2}",person,G3.
+up to n tries,try {1} on {2} at most {3} times,person,At most twice (G9).
+by,{1} no later than {2},person,R1.
+because,{1} because {2},person,R2.
+because,{1} so that {2},person,Purpose said forward (R2).
+until,{2} until {1},person,R6.
+until,keep doing {2} until {1},person,R6.
+hand to,give {1} the task {2},person,A task given (R3).
+hand to,have {1} {2},person,R3.
+then,"{1}, then {2}",person,A chain (R3).
+then,{2} after {1},person,R3.
+then,{2} waits for {1},person,R3: one act waits on another.
+without repeats,the different {1},person,"Different things, each one time (R7)."
+without repeats,{1} with duplicates dropped,model,R7.
+because,{1} since {2},person,A reason said in passing (R10).
+because,{1} so we can {2},person,R10.
+do both and wait,{1} and {2} at the same time,person,R9.
+do both and wait,{1} while {2},person,R9.
+do,"{1}, whoever runs this",person,R13.
+message,text {2} to {1} by {3},person,R13.
+message,send {1} {2} by {3},person,R13.
+your way,summarize {2} so that {1},person,Summarize is your way (R13).
+days after within,{1} is within {3} days after {2},person,R14.
+not in,{1} but not in {2},person,R16.
+not in,{1} except those in {2},person,R16.
+do both and wait,split {1} and {2} at once,person,R15.
+nearest of,the nearest {1} by {2},person,R17.
+nearest of,the closest {1} by {2},person,R17.
+rounded down to places,{1} rounded down to {2} places,person,R20.
+rounded up to places,{1} rounded up to {2} places,person,R20.
+lasting,{1} for {2},person,R21: hold the price for ten days.
+ahead of,{1} {3} before {2},person,R21.
+undo,undo {1},person,R22.
+undo,take back {1},person,R22.
+pair up,put {1} in twos so that {2},person,R23.
+pair up,put {1} in pairs where {2},person,R23.
+according to,{1} according to {2},person,R27.
+according to,{1} per {2},person,R27.
+rounded up to nearest,"{1} in {2}s, rounded up",person,R26: trays of 12.
+rounded down to nearest,{1} in full {2}s,person,R26.
+who can,{1} who can {2},person,R31.
+who can,{1} able to {2},person,R31.
+rounded to nearest,{1} to the nearest {2},person,R32: nearest five minutes.
+rounded to places,{1} to {2} decimal places,person,R32: one decimal place.
+allowed only for,only {2} may {1},person,R35.
+match by,{1} checked with {2} by {3},person,R36.
+match by,{1} against {2} by {3},person,R36.
+days after within,{1} within {3} days of {2},person,R37: deposit due within 10 days.
+hours between,hours from {1} to {2},person,R37.
+numbered from,number {1} starting at {2},person,R41.
+from place,{1} starting at row {2},person,R41: start at row three.
+length of,the characters in {1},person,R41.
+every nth,every {2}th of {1},person,R41: every fifth row.
+lines of,{1} one per line,person,R41.
+median of,the median of {1},person,f6.
+match all by,"{1} against {2} by {3}, keeping the ones with no partner",person,f7 round.
+compare,compare {1} with {2},person,f7 round.
+compare,{1} versus {2},person,f7 round.
+split at,{1} before and after {3} by {2},person,f7 round.
+set aside,"{1} that are {2} on their own, even if",person,f7 round.
+first where,the first time {1} is {2},person,f7 round.
+is between,{1} between {2} and {3},person,f7 round.
+distance between,how much {1} moved from {2},person,f7 round.

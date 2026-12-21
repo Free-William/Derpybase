@@ -198,7 +198,7 @@ def fmt_to_tableau(f):
     return None   # dates: Tableau formats dates with a different attribute; see the receipt
 
 
-_PBI_FMT = [(re.compile(r"^\\?\$#,0(\.(0+))?;"), lambda m: "currency:USD:%d" % len(m.group(2) or "")),
+_PBI_FMT = [(re.compile(r"^\\?\$(#,0(?:\.(0+))?);-\\?\$\1;\\?\$\1\Z"), lambda m: "currency:USD:%d" % len(m.group(2) or "")),
             (re.compile(r"^#,0$"), lambda m: "integer"),
             (re.compile(r"^#,0\.(0+)$"), lambda m: "decimal:%d" % len(m.group(1))),
             (re.compile(r"^0(\.(0+))?%$"), lambda m: "percent:%d" % len(m.group(2) or "")),
@@ -2139,6 +2139,23 @@ def _annot(o):
     return {x["name"]: x.get("value") for x in a}
 
 
+def _tom_format(ir, field, pay, item):
+    """Keep the richer token only while its native rendering still matches."""
+    native = field.get("formatString") or None
+    parsed = fmt_from("pbi", native)
+    if pay and "format" in pay:
+        try:
+            # Compare complete parsed formats so Desktop spelling changes are harmless.
+            rendered = fmt_from("pbi", fmt_to_pbi(pay["format"]))
+        except (AttributeError, TypeError, ValueError):
+            rendered = object()  # malformed hint cannot establish a match
+        if rendered != parsed:
+            pay.pop("format")
+            ir["inventory"]["unresolved"].append({
+                "item": item, "why": "DERPY format conflicts with Power BI formatString, kept native format"})
+    return parsed
+
+
 def _import_tom_like(ir, m):
     """Shared by .bim and TMDL (TMDL is parsed into the same dict shape first)."""
     for tj in m.get("tables", []):
@@ -2164,12 +2181,18 @@ def _import_tom_like(ir, m):
                  "caption": cj["name"], "source_column": cj.get("sourceColumn"),
                  "datatype": _FROM_TOM_TYPE.get(cj.get("dataType", "string"), "string"),
                  "folder": (cj.get("displayFolder") or "").replace("\\", "/") or None,
-                 "format": fmt_from("pbi", cj.get("formatString")), "hidden": bool(cj.get("isHidden")),
+                 "format": _tom_format(ir, cj, pay, "column %s.%s" % (t["name"], cj["name"])), "hidden": bool(cj.get("isHidden")),
                  "summarize": {v: k for k, v in _SUMMARIZE.items()}.get(cj.get("summarizeBy") or "default", None),
                  "sort_by": cj.get("sortByColumn"), "data_category": cj.get("dataCategory")}
             if cj.get("type") == "calculated" or cj.get("expression"):
                 c["calc"] = {"dialect": "dax", "text": _join(cj.get("expression"))}
                 c.pop("source_column")
+            # A date hint disambiguates Power BI dateTime only. A later native type edit wins.
+            if pay and pay.get("datatype") == "date" and cj.get("dataType") in _FROM_TOM_TYPE and c["datatype"] != "datetime":
+                pay.pop("datatype")
+                ir["inventory"]["unresolved"].append({
+                    "item": "column %s.%s" % (t["name"], c["name"]),
+                    "why": "DERPY date hint conflicts with Power BI type %s, kept native type" % cj["dataType"]})
             _restore(c, pay, cj.get("description"))
             if c["caption"] == c["name"]:
                 c.pop("caption")
@@ -2193,7 +2216,7 @@ def _import_tom_like(ir, m):
                 continue
             expr = _join(mj.get("expression"))
             ms = {"name": mj["name"], "folder": (mj.get("displayFolder") or "").replace("\\", "/") or None,
-                  "format": fmt_from("pbi", mj.get("formatString")), "hidden": bool(mj.get("isHidden")),
+                  "format": _tom_format(ir, mj, pay, "measure %s.%s" % (t["name"], mj["name"])), "hidden": bool(mj.get("isHidden")),
                   "expression": {"dax": expr}}
             _restore(ms, pay, mj.get("description"))
             t["measures"].append(ms)
@@ -2546,6 +2569,7 @@ def import_tableau(path_or_text, path=None):
         tables[oid] = t
         ir["tables"].append(t)
     names = {}
+    local_types = {}
     mr = conn.findall("metadata-records/metadata-record") if conn is not None else []
     for rec in mr:
         if rec.get("class") != "column":
@@ -2562,8 +2586,9 @@ def import_tableau(path_or_text, path=None):
                 ir["tables"].append(t)
                 tables[tname] = t
         local = _unbr(g("local-name"))
+        local_types[local] = g("local-type")
         c = {"name": g("remote-name") or local, "source_column": g("remote-name"),
-             "datatype": _FROM_TAB.get(g("local-type") or "string", "string")}
+             "datatype": _FROM_TAB.get(local_types[local], "string")}
         t["columns"].append(c)
         names[local] = (t["name"], c["name"])
         ir["inventory"]["recognized"].append("column %s.%s" % (t["name"], c["name"]))
@@ -2593,6 +2618,13 @@ def import_tableau(path_or_text, path=None):
             al = col.find("aliases")
             if al is not None:
                 c["value_labels"] = {a.get("key").strip('"').replace('""', '"'): a.get("value") for a in al.findall("alias")}
+            # Tableau distinguishes date from datetime. Never let a stale hint undo a known local type.
+            native = local_types[nm]
+            if pay and pay.get("datatype") == "date" and native in _FROM_TAB and c["datatype"] != "date":
+                pay.pop("datatype")
+                ir["inventory"]["unresolved"].append({
+                    "item": "column %s.%s" % (t["name"], c["name"]),
+                    "why": "DERPY date hint conflicts with Tableau local-type %s, kept native type" % native})
             _restore(c, pay, desc)
             if not c.get("caption") or c["caption"] == c["name"]:
                 c.pop("caption", None)

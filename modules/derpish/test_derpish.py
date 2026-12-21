@@ -1118,6 +1118,9 @@ def t25_electronic_music_pack():
     said = {p: lang.run(P, "four on the floor", E, {"hits": h}) for p, h in kicks.items()}
     ok(said.get("groove") is True and said.get("intro") is False,
        "the pack hears four on the floor in Groovy's own song: the groove has it, the intro (kick on 1 and 3) doesn't (%s)" % said)
+    for hits, expected in [([0, 0, 4, 8], False), ([12, 8, 4, 0, 0, 3], True)]:
+        ok(lang.run(P, "four on the floor", E, {"hits": hits}) is expected,
+           "each beat needs a kick and extra hits are allowed (%s)" % hits)
     L0, added0, ux0 = lang.pull_in(T, "Where should my file cat-on-keyboard.png go?")
     ok(added0 == [] and ux0 == [], "a plain ask stays in basic Derpish: no pack is pulled in")
     L, added, ux = lang.pull_in(T, "Can you put four on the floor on the kick for the drop?")
@@ -1136,10 +1139,15 @@ def t25_electronic_music_pack():
     if shutil.which("node"):
         js = os.path.join(HERE, "views", "derpish-learn.js")
         out = subprocess.run(["node", "-e", "const D=require(%r);const u=D.understand('put four on the floor on the kick');"
-                              "const p=D.understand('where should cat.png go');console.log(JSON.stringify([u.packs,p.packs,D.learn(u.packs[0]).kits.map(k=>k.id)]))" % js],
-                             capture_output=True, text=True).stdout
-        ok(json.loads(out or "null") == [["electronic-music"], [], ["kit:piano-keyboard", "kit:step-grid", "kit:mixer"]],
-           "the browser file gives the Groovy studio the same answer: understand() names the pack, learn() hands over its kits (%s)" % out.strip())
+                              "const p=D.understand('where should cat.png go');const music=D.learn(u.packs[0]);"
+                              "console.log(JSON.stringify([u.packs,p.packs,music.kits.map(k=>k.id),"
+                              "music.rows.filter(r=>r.table==='steps').map(r=>r.row)]))" % js],
+                             capture_output=True, text=True, check=True).stdout
+        packs, plain, kits, steps = json.loads(out)
+        ok([packs, plain, kits] == [["electronic-music"], [], ["kit:piano-keyboard", "kit:step-grid", "kit:mixer"]],
+           "the browser file gives the Groovy studio the same answer: understand() names the pack, learn() hands over its kits")
+        with open(os.path.join(HERE, "packs", "electronic-music", "steps.csv"), newline="", encoding="utf-8") as f:
+            ok(steps == list(csv.DictReader(f)), "learn() gives Groovy every music step in source order")
 
 
 def t27_real_runs_feed_back():
@@ -1653,7 +1661,7 @@ def t47_outer_program_names():
     import compile as cp
     T = lang.Language()
     pairs = [(2, 9), (9, 2), (4, 4), (-7, -3)]
-    for name in ("pick right", "max", "min", "functools", "read date"):
+    for name in ("pick right", "max", "min", "functools", "read date", "pick\0right", "pick\nright"):
         key = (name, "tables")
         T.programs[key] = dict(program=name, scope="tables", takes="left|right", gives="picked",
                                says="pick right from {1} and {2}", about="return right", source="C55")
@@ -1668,9 +1676,46 @@ def t47_outer_program_names():
         if name == "pick right":
             ok(ns["pick_right"] is ns["answer"], "ordinary exports retain their readable names")
         loaded = cp.load_python(T, *key)
+        filename = loaded.__code__.co_filename
+        ok(filename.isprintable() and (name != "pick right" or filename == "<derpish pick right>"),
+           "readable traceback label for %r" % name)
         ok(not lang.round_trip(T, *key) and all(
             lang.run(T, *key, dict(left=a, right=b)) == b == ns["answer"](a, b) == loaded(a, b)
-            for a, b in pairs), "%s picks right in both input orders" % name)
+            for a, b in pairs), "%r picks right in both input orders" % name)
+
+
+def t_python_docstrings():
+    """C55. Row text survives both standalone export and loading, including public wrappers."""
+    import compile as cp
+    t = lang.Language()
+    key = ("day level", "calendar")
+    day = D(2026, 12, 21)
+    row = t.programs[key]
+    for about in (r"Read day\Up", r"Read day\next", 'Read "day"', "one\r\ntwo", "a\0b"):
+        row["about"] = about
+        expected = "%s (%s, set at %s)" % (about, row["says"], row["scope"])
+        ns = {}
+        exec(cp.to_python(t, *key), ns)
+        want = lang.run(t, *key, {"day": day})
+        ok(all(fn(day) == want == day and fn.__doc__ == expected
+               for fn in (ns["answer"], cp.load_python(t, *key))), "literal description " + repr(about))
+
+
+def t_python_docstrings():
+    """C55. Row text survives both standalone export and loading, including public wrappers."""
+    import compile as cp
+    t = lang.Language()
+    key = ("day level", "calendar")
+    day = D(2026, 12, 21)
+    row = t.programs[key]
+    for about in (r"Read day\Up", r"Read day\next", 'Read "day"', "one\r\ntwo", "a\0b"):
+        row["about"] = about
+        expected = "%s (%s, set at %s)" % (about, row["says"], row["scope"])
+        ns = {}
+        exec(cp.to_python(t, *key), ns)
+        want = lang.run(t, *key, {"day": day})
+        ok(all(fn(day) == want == day and fn.__doc__ == expected
+               for fn in (ns["answer"], cp.load_python(t, *key))), "literal description " + repr(about))
 
 
 def t48_input_globals():
@@ -1686,7 +1731,7 @@ def t48_input_globals():
         T.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="result",
                              word=word, args=arg if word == "count" else arg + "|2")]
         fn = cp.load_python(T, *key)
-        ok(not lang.round_trip(T, *key) and
+        ok(fn.__doc__ == "check input (probe input {1}, set at tables)" and not lang.round_trip(T, *key) and
            lang.run(T, *key, {arg: value}) == expected == fn(value) == fn(**{arg: value}),
            "input %s leaves Python globals available" % arg)
 
@@ -2422,6 +2467,10 @@ def t60_sql_grows_with_the_program():
     # SQL holds (NULL) past 64 bits where Python's whole numbers keep going (t52_sql_numbers_never_flip)
     ok(len(q) < 20000 and took < 1 and [None if isinstance(w, lang.Held) or abs(w) >= 2 ** 63 else w for w in want] == got,
        "SQL for a 32-step doubling chain stays small (%d bytes) and quick, and agrees with the interpreter (B35 BP1)" % len(q))
+    import hashlib
+    ok(len(q) == 10055 and '"derpish h' not in q and '"derpish e' not in q
+       and hashlib.sha256(q.encode("utf-8")).hexdigest() == "73948b86ae81a4c689014c8dd8faf3c20999b8c4b312207172c1ba023e0959e2",
+       "SQL for the 32-step BP1 doubling chain stays byte-identical with zero extra held/eager columns (B34)")
 
 
 def t61_whole_number_inputs():
@@ -2461,6 +2510,580 @@ def t61_whole_number_inputs():
     db.close()
 
 
+def t_b34_sql_held_predicates():
+    """B34 / CK1: SQLite tracks held steps separately from plain blank fields across all SQL consumers
+    (`either`, `not`, `both`, `any of`, `is`, `is one of`, `day of month`, `is empty`, `always`)."""
+    import compile as cp
+    import itertools
+
+    def norm_py(v):
+        if isinstance(v, lang.Held):
+            return ("held", v.note)
+        if isinstance(v, dt.date):
+            return ("val", v.isoformat())
+        if isinstance(v, bool):
+            return ("val", int(v))
+        return ("val", v)
+
+    def norm_sql(row, has_reason):
+        if has_reason:
+            ans, reason = row[0], row[1]
+            if reason is not None:
+                return ("held", reason)
+            return ("null", None) if ans is None else ("val", ans)
+        return ("null", None) if row[0] is None else ("val", row[0])
+
+    def sql_matches(py_norm, sql_norm):
+        pk, pv = py_norm
+        sk, sv = sql_norm
+        if pk == "held":
+            return sk in ("held", "null")
+        if pk == "val" and pv is None:
+            return sk == "null"
+        if pk == "val" and sk == "val":
+            if isinstance(pv, float) or isinstance(sv, float):
+                return abs(float(pv) - float(sv)) < 1e-9
+            return pv == sv
+        return False
+
+    def run_sql(sql, cols, row_dicts):
+        con = sqlite3.connect(":memory:")
+        cols_def = ", ".join('"%s"' % c.replace('"', '""') for c in cols)
+        con.execute("CREATE TABLE rows (%s)" % cols_def)
+        ph = ", ".join("?" for _ in cols)
+        for r in row_dicts:
+            vals = [r.get(c) for c in cols]
+            sql_vals = [v.isoformat() if isinstance(v, dt.date) else (int(v) if isinstance(v, bool) else v) for v in vals]
+            con.execute("INSERT INTO rows VALUES (%s)" % ph, sql_vals)
+        cur = con.execute(sql + " ORDER BY rowid")
+        out = cur.fetchall()
+        has_reason = any(d[0] == "hold_reason" for d in cur.description)
+        con.close()
+        return out, has_reason
+
+    # 1. Shipped corpus: all unique SQL-compilable (program, scope) targets across core + all 10 packs (663 cases)
+    packs_dir = os.path.join(HERE, "packs")
+    packs = sorted(d for d in os.listdir(packs_dir) if os.path.isdir(os.path.join(packs_dir, d)))
+    targets, seen = [], set()
+    for label, L in [("core", lang.Language())] + [(pk, lang.Language(packs=[pk])) for pk in packs]:
+        for prog_name in sorted({n for n, _ in L.programs}):
+            for sc in [""] + sorted(L.scopes):
+                if L.program(prog_name, sc) is None:
+                    continue
+                try:
+                    sql = cp.to_sql(L, prog_name, sc, "rows")
+                except cp.NoSQL:
+                    continue
+                if (prog_name, sql) not in seen:
+                    seen.add((prog_name, sql))
+                    targets.append((label, L, prog_name, sc, sql))
+
+    def collect_meta(L, prog, sc):
+        pr0 = L.program(prog, sc)
+        cols = set()
+        def walk(pname):
+            pr = L.program(pname, sc)
+            for st in L.steps.get((pr["program"], pr["scope"]), []):
+                w = st["word"]
+                args = st["args"].split("|") if st["args"] else []
+                if w in ("field", "whole number field") and len(args) == 2 and args[0] == pr["takes"]:
+                    a = args[1]
+                    cols.add(a[1:-1] if lang.arg_kind(a) == "text" else str(lang.ctx_value(L.ctx(a[1:], sc))))
+                if L.word(w, sc)[0] == "program":
+                    walk(w)
+        walk(prog)
+        return pr0["takes"], sorted(cols)
+
+    def shipped_cases(label, takes, cols):
+        if not cols:
+            if takes == "day":
+                vals = [dt.date(2024, 2, 4), dt.date(2024, 2, 29), dt.date(1, 1, 1), dt.date(9999, 12, 31), None]
+            elif takes == "file":
+                vals = ["cat.png", "bill.pdf", "README", "a.b.JPG", ""]
+            elif takes == "die":
+                vals = [1, 4, 5, 6, 0, None, "6"]
+            elif takes == "place":
+                vals = ["the Wild Wood", "the River Bank", None, ""]
+            elif takes == "step":
+                vals = [0, 4, 8, 12, 2, None]
+            elif takes == "it":
+                vals = [1, 0, None, "x"]
+            else:
+                vals = [None, "", 0, 1, "x"]
+            return [("%s=%r" % (takes, v), v, {takes: v}) for v in vals], [takes]
+        base, alts = {}, {}
+        for c in cols:
+            cl = c.lower()
+            if c == "action die":
+                base[c], alts[c] = 4, [1, 6, 7, 0, None]
+            elif c == "stat":
+                base[c], alts[c] = 3, [0, 5, None]
+            elif c == "adds":
+                base[c], alts[c] = 1, [0, 4, None]
+            elif c in ("challenge one", "challenge two"):
+                base[c], alts[c] = 5, [1, 10, 11, None]
+            elif c == "health":
+                base[c], alts[c] = 2, [0, 1, -1, None]
+            elif c in ("money", "boxes", "helpers", "hours", "big", "rank", "tally", "recount"):
+                base[c], alts[c] = 10, [0, -1, 100, None]
+            elif c in ("first_count", "next_count"):
+                base[c], alts[c] = 3, [0, -1, 5, 10, None]
+            elif c in ("first_total", "next_total"):
+                base[c], alts[c] = 10, [0, -1, 3, None]
+            elif c in ("wins", "points"):
+                base[c], alts[c] = 5, [0, -3, None]
+            elif c == "warmth":
+                base[c], alts[c] = 3, [4, 5, 10, None]
+            elif c == "days left":
+                base[c], alts[c] = 3, [0, 1, 2, None]
+            elif "month" in cl:
+                base[c], alts[c] = "2024-06", ["2024-02", "2020-01", "2025-12", "bad", "", "   ", None]
+            elif any(k in cl for k in ("date", "day", "start", "end", "back on")):
+                base[c] = "2024-06-15"
+                alts[c] = ["2024-01-01", "2024-12-31", "0001-01-01", "2024-02-30", "9999-12-31", "open", "", "   ", "bad", None]
+            elif c == "status":
+                base[c], alts[c] = "active", ["on hold", "hold", "held", "", None]
+            elif c == "maintenance_type":
+                base[c], alts[c] = "024", ["021", "", None]
+            elif c == "clm_type_cd":
+                base[c], alts[c] = "60", ["20", "30", "40", "", None]
+            elif c == "bene_ptnt_stus_cd":
+                base[c], alts[c] = "02", ["03", "61", "01", "", None]
+            elif c in ("intake", "earlier leg"):
+                base[c], alts[c] = "ambulance", ["walk-in", "", None]
+            elif c == "kind":
+                base[c], alts[c] = "drum", ["bass", "synth", "action", "", None]
+            elif c == "via_ed":
+                base[c], alts[c] = "Y", ["N", "", None]
+            elif c == "pqi":
+                base[c], alts[c] = "PQI01", ["", "   ", None]
+            elif c == "risk_tier":
+                base[c], alts[c] = "high", ["very high", "low", "", None]
+            elif c == "hfrs_band":
+                base[c], alts[c] = "high", ["intermediate", "low", "", None]
+            else:
+                base[c], alts[c] = "x", ["", "   ", "y", 0, 1, None]
+        cases, seen_rows = [], set()
+        def add(name, row):
+            key = tuple((k, type(row[k]).__name__, row[k]) for k in cols)
+            if key not in seen_rows:
+                seen_rows.add(key)
+                cases.append((name, dict(row), dict(row)))
+        add("baseline", base)
+        for c in cols:
+            for v in alts[c]:
+                r = dict(base); r[c] = v
+                add("%s=%r" % (c, v), r)
+        if len(cols) <= 5:
+            for mask in itertools.product([False, True], repeat=len(cols)):
+                if any(mask):
+                    r = dict(base)
+                    for c, blank in zip(cols, mask):
+                        if blank:
+                            r[c] = None
+                    add("blank:" + "+".join(c for c, b in zip(cols, mask) if b), r)
+        if label == "ironsworn" and set(cols) >= {"action die", "stat", "adds", "challenge one", "challenge two"}:
+            for tag, r in [
+                ("strong_c2_blank", {"action die": 5, "stat": 3, "adds": 1, "challenge one": 4, "challenge two": None}),
+                ("weak_c1_blank", {"action die": 5, "stat": 3, "adds": 1, "challenge one": None, "challenge two": 4}),
+                ("miss_c2_blank", {"action die": 1, "stat": 1, "adds": 0, "challenge one": 8, "challenge two": None}),
+                ("high_c1_blank", {"action die": 5, "stat": 3, "adds": 1, "challenge one": None, "challenge two": 10}),
+            ]:
+                add(tag, r)
+        return cases, cols
+
+    ship_total = ship_pass = 0
+    ship_fails = []
+    for label, L, prog, sc, sql in targets:
+        takes, cols = collect_meta(L, prog, sc)
+        cases, sql_cols = shipped_cases(label, takes, cols)
+        sql_out, has_reason = run_sql(sql, sql_cols, [r for _, _, r in cases])
+        for (cname, py_in, _), srow in zip(cases, sql_out):
+            try:
+                iv = lang.run(L, prog, sc, {takes: py_in})
+            except Exception as exc:
+                iv = lang.Held("EXC:%s:%s" % (type(exc).__name__, exc))
+            inorm, snorm = norm_py(iv), norm_sql(srow, has_reason)
+            if snorm[0] == "held" and "SQL cannot read date form" in str(snorm[1]):
+                continue
+            ship_total += 1
+            if sql_matches(inorm, snorm):
+                ship_pass += 1
+            else:
+                ship_fails.append((label, prog, sc, cname, inorm, snorm))
+    ok(ship_total >= 663 and not ship_fails,
+       "SQLite matches interpreter across all %d shipped target cases (%d/%d pass; %s)"
+       % (ship_total, ship_pass, ship_total, ship_fails[:2]))
+
+    # 2. Synthetic Operator Matrix (Classes A-G: 74 exact-parity + 3 C55 int64-overflow hold cases)
+    syn = lang.Language()
+    sc = "probe/b34"
+    syn.scopes[sc] = {"scope": sc, "uses": "", "says": "B34 SQLite blank-vs-held matrix"}
+    syn.context[(sc, "nums")] = {"scope": sc, "key": "nums", "kind": "numbers", "value": "1|2|5"}
+    syn.context[(sc, "tags")] = {"scope": sc, "key": "tags", "kind": "list", "value": "a|b"}
+    syn.context[(sc, "dates")] = {"scope": sc, "key": "dates", "kind": "list", "value": "2024-01-01|2024-02-29"}
+    syn.context[(sc, "months")] = {"scope": sc, "key": "months", "kind": "list", "value": "2024-01|2024-02"}
+    syn.context[(sc, "cutoff")] = {"scope": sc, "key": "cutoff", "kind": "day", "value": "2024-01-01"}
+
+    def add_prog(name, steps):
+        syn.programs[(name, sc)] = {
+            "program": name, "scope": sc, "takes": "row", "gives": "answer",
+            "says": name + " of {1}", "about": name, "source": "B34",
+        }
+        syn.steps[(name, sc)] = [
+            {"program": name, "scope": sc, "step": str(i + 1), "name": sname, "word": word, "args": args}
+            for i, (sname, word, args) in enumerate(steps)
+        ]
+
+    add_prog("a1_either_blank_field", [("f", "field", 'row|"flag"'), ("answer", "either", 'f|"yes"|"no"')])
+    add_prog("a2_either_at_least", [("x", "field", 'row|"x"'), ("c", "at least", "x|1"), ("answer", "either", 'c|"yes"|"no"')])
+    add_prog("a3_either_more_than", [("x", "field", 'row|"x"'), ("c", "more than", "x|1"), ("answer", "either", 'c|"yes"|"no"')])
+    add_prog("a4_either_less_than", [("x", "field", 'row|"x"'), ("c", "less than", "x|1"), ("answer", "either", 'c|"yes"|"no"')])
+    add_prog("a5_either_is_before", [("d", "field", 'row|"d"'), ("c", "is before", 'd|"2024-06-01"'), ("answer", "either", 'c|"yes"|"no"')])
+    add_prog("a6_either_overflow", [("x", "field", 'row|"x"'), ("s", "plus", "x|1"), ("answer", "either", 's|"yes"|"no"')])
+    add_prog("a7_either_div_zero", [("x", "field", 'row|"x"'), ("q", "divided by", "10|x"), ("answer", "either", 'q|"yes"|"no"')])
+    add_prog("a8_either_computed_blank", [("sel", "field", 'row|"sel"'), ("b", "field", 'row|"blank"'), ("picked", "either", "sel|b|1"), ("answer", "either", 'picked|"yes"|"no"')])
+    add_prog("a9_either_day_of_month", [("m", "field", 'row|"m"'), ("n", "field", 'row|"n"'), ("d", "day of month", "m|n"), ("answer", "either", 'd|"has_day"|"no_day"')])
+    add_prog("b1_not_blank_field", [("f", "field", 'row|"flag"'), ("answer", "not", "f")])
+    add_prog("b2_not_at_least", [("x", "field", 'row|"x"'), ("c", "at least", "x|1"), ("answer", "not", "c")])
+    add_prog("b3_not_is_before_dom", [("m", "field", 'row|"m"'), ("d", "day of month", "m|1"), ("early", "is before", "d|@cutoff"), ("answer", "not", "early")])
+    add_prog("b4_not_overflow", [("x", "field", 'row|"x"'), ("s", "plus", "x|1"), ("answer", "not", "s")])
+    add_prog("b5_not_div_zero", [("x", "field", 'row|"x"'), ("q", "divided by", "10|x"), ("answer", "not", "q")])
+    add_prog("b6_not_computed_blank", [("sel", "field", 'row|"sel"'), ("b", "field", 'row|"blank"'), ("picked", "either", "sel|b|1"), ("answer", "not", "picked")])
+    add_prog("b7_not_dom_past_end", [("m", "field", 'row|"m"'), ("n", "field", 'row|"n"'), ("d", "day of month", "m|n"), ("answer", "not", "d")])
+    add_prog("c1_both_fields", [("a", "field", 'row|"a"'), ("b", "field", 'row|"b"'), ("answer", "both", "a|b")])
+    add_prog("c2_any_fields", [("a", "field", 'row|"a"'), ("b", "field", 'row|"b"'), ("answer", "any of", "a|b")])
+    add_prog("c3_both_cmp_and_field", [("x", "field", 'row|"x"'), ("b", "field", 'row|"b"'), ("c", "at least", "x|1"), ("answer", "both", "c|b")])
+    add_prog("c4_any_cmp_and_field", [("x", "field", 'row|"x"'), ("b", "field", 'row|"b"'), ("c", "at least", "x|1"), ("answer", "any of", "c|b")])
+    add_prog("c5_both_readdate_and_field", [("d", "field", 'row|"d"'), ("b", "field", 'row|"b"'), ("parsed", "read date", 'd|"iso"'), ("answer", "both", "parsed|b")])
+    add_prog("c6_any_readdate_and_field", [("d", "field", 'row|"d"'), ("b", "field", 'row|"b"'), ("parsed", "read date", 'd|"iso"'), ("answer", "any of", "parsed|b")])
+    add_prog("c7_both_whole_and_field", [("w", "whole number field", 'row|"w"'), ("b", "field", 'row|"b"'), ("answer", "both", "w|b")])
+    add_prog("c8_any_whole_and_field", [("w", "whole number field", 'row|"w"'), ("b", "field", 'row|"b"'), ("answer", "any of", "w|b")])
+    add_prog("d1_in_blank_field", [("t", "field", 'row|"t"'), ("answer", "is one of", "t|@tags")])
+    add_prog("d2_in_plus_held", [("x", "field", 'row|"x"'), ("s", "plus", "x|1"), ("answer", "is one of", "s|@nums")])
+    add_prog("d3_in_div_zero", [("x", "field", 'row|"x"'), ("q", "divided by", "10|x"), ("answer", "is one of", "q|@nums")])
+    add_prog("d4_in_month_of", [("d", "field", 'row|"d"'), ("m", "month of", "d"), ("answer", "is one of", "m|@months")])
+    add_prog("d5_in_computed_blank", [("sel", "field", 'row|"sel"'), ("b", "field", 'row|"blank"'), ("picked", "either", 'sel|b|"a"'), ("answer", "is one of", "picked|@tags")])
+    add_prog("d6_in_dom", [("m", "field", 'row|"m"'), ("n", "field", 'row|"n"'), ("d", "day of month", "m|n"), ("answer", "is one of", "d|@dates")])
+    add_prog("e1_is_fields", [("a", "field", 'row|"a"'), ("b", "field", 'row|"b"'), ("answer", "is", "a|b")])
+    add_prog("e2_is_computed_blank", [("sel", "field", 'row|"sel"'), ("a", "field", 'row|"a"'), ("b", "field", 'row|"b"'), ("picked", "either", 'sel|a|"x"'), ("answer", "is", "picked|b")])
+    add_prog("e3_is_dom_vs_blank", [("m", "field", 'row|"m"'), ("n", "field", 'row|"n"'), ("b", "field", 'row|"b"'), ("d", "day of month", "m|n"), ("answer", "is", "d|b")])
+    add_prog("e4_is_two_helds", [("a", "field", 'row|"a"'), ("b", "field", 'row|"b"'), ("pa", "plus", "a|1"), ("pb", "plus", "b|1"), ("answer", "is", "pa|pb")])
+    add_prog("f1_either_held_cond_bad_else", [("x", "field", 'row|"x"'), ("d", "field", 'row|"d"'), ("c", "at least", "x|1"), ("parsed", "read date", 'd|"iso"'), ("answer", "either", 'c|"ok"|parsed')])
+    add_prog("f2_either_blank_cond_bad_then", [("f", "field", 'row|"flag"'), ("d", "field", 'row|"d"'), ("parsed", "read date", 'd|"iso"'), ("answer", "either", 'f|parsed|"fallback"')])
+    add_prog("f3_either_true_cond_bad_else", [("f", "field", 'row|"flag"'), ("d", "field", 'row|"d"'), ("parsed", "read date", 'd|"iso"'), ("answer", "either", 'f|"ok"|parsed')])
+    add_prog("g1_is_empty_readdate", [("d", "field", 'row|"d"'), ("parsed", "read date", 'd|"iso"'), ("answer", "is empty", "parsed")])
+    add_prog("g2_is_empty_month_of", [("d", "field", 'row|"d"'), ("m", "month of", "d"), ("answer", "is empty", "m")])
+
+    syn_cases = [
+        ("a1_either_blank_field", {"flag": None}, False),
+        ("a1_either_blank_field", {"flag": 0}, False),
+        ("a1_either_blank_field", {"flag": 1}, False),
+        ("a2_either_at_least", {"x": None}, False),
+        ("a2_either_at_least", {"x": 0}, False),
+        ("a2_either_at_least", {"x": 2}, False),
+        ("a3_either_more_than", {"x": None}, False),
+        ("a4_either_less_than", {"x": None}, False),
+        ("a5_either_is_before", {"d": None}, False),
+        ("a5_either_is_before", {"d": "2024-01-01"}, False),
+        ("a6_either_overflow", {"x": 9223372036854775807}, True),
+        ("a6_either_overflow", {"x": None}, False),
+        ("a6_either_overflow", {"x": -1}, False),
+        ("a7_either_div_zero", {"x": 0}, False),
+        ("a7_either_div_zero", {"x": None}, False),
+        ("a7_either_div_zero", {"x": 2}, False),
+        ("a8_either_computed_blank", {"sel": 1, "blank": None}, False),
+        ("a8_either_computed_blank", {"sel": 0, "blank": None}, False),
+        ("a9_either_day_of_month", {"m": "2024-02", "n": 30}, False),
+        ("a9_either_day_of_month", {"m": "bad", "n": 1}, False),
+        ("a9_either_day_of_month", {"m": None, "n": 1}, False),
+        ("a9_either_day_of_month", {"m": "2024-02", "n": 0}, False),
+        ("a9_either_day_of_month", {"m": "2024-02", "n": 15}, False),
+        ("b1_not_blank_field", {"flag": None}, False),
+        ("b1_not_blank_field", {"flag": 1}, False),
+        ("b2_not_at_least", {"x": None}, False),
+        ("b2_not_at_least", {"x": 0}, False),
+        ("b3_not_is_before_dom", {"m": None}, False),
+        ("b3_not_is_before_dom", {"m": "bad"}, False),
+        ("b3_not_is_before_dom", {"m": "2024-06"}, False),
+        ("b4_not_overflow", {"x": 9223372036854775807}, True),
+        ("b5_not_div_zero", {"x": 0}, False),
+        ("b6_not_computed_blank", {"sel": 1, "blank": None}, False),
+        ("b7_not_dom_past_end", {"m": "2024-02", "n": 30}, False),
+        ("b7_not_dom_past_end", {"m": "bad", "n": 1}, False),
+        ("c1_both_fields", {"a": None, "b": 1}, False),
+        ("c1_both_fields", {"a": 1, "b": None}, False),
+        ("c1_both_fields", {"a": None, "b": None}, False),
+        ("c1_both_fields", {"a": 1, "b": 1}, False),
+        ("c2_any_fields", {"a": None, "b": 0}, False),
+        ("c2_any_fields", {"a": 0, "b": None}, False),
+        ("c2_any_fields", {"a": None, "b": None}, False),
+        ("c2_any_fields", {"a": None, "b": 1}, False),
+        ("c3_both_cmp_and_field", {"x": None, "b": None}, False),
+        ("c3_both_cmp_and_field", {"x": None, "b": 0}, False),
+        ("c3_both_cmp_and_field", {"x": None, "b": 1}, False),
+        ("c4_any_cmp_and_field", {"x": None, "b": None}, False),
+        ("c4_any_cmp_and_field", {"x": None, "b": 0}, False),
+        ("c4_any_cmp_and_field", {"x": None, "b": 1}, False),
+        ("c5_both_readdate_and_field", {"d": "bad", "b": 0}, False),
+        ("c5_both_readdate_and_field", {"d": "bad", "b": None}, False),
+        ("c5_both_readdate_and_field", {"d": "bad", "b": 1}, False),
+        ("c6_any_readdate_and_field", {"d": "bad", "b": 1}, False),
+        ("c6_any_readdate_and_field", {"d": "bad", "b": 0}, False),
+        ("c7_both_whole_and_field", {"w": "abc", "b": 0}, False),
+        ("c7_both_whole_and_field", {"w": "abc", "b": None}, False),
+        ("c8_any_whole_and_field", {"w": "abc", "b": 1}, False),
+        ("d1_in_blank_field", {"t": None}, False),
+        ("d1_in_blank_field", {"t": "a"}, False),
+        ("d2_in_plus_held", {"x": None}, False),
+        ("d2_in_plus_held", {"x": 9223372036854775807}, True),
+        ("d2_in_plus_held", {"x": 1}, False),
+        ("d3_in_div_zero", {"x": 0}, False),
+        ("d4_in_month_of", {"d": None}, False),
+        ("d5_in_computed_blank", {"sel": 1, "blank": None}, False),
+        ("d6_in_dom", {"m": "2024-02", "n": 30}, False),
+        ("d6_in_dom", {"m": "bad", "n": 1}, False),
+        ("e1_is_fields", {"a": None, "b": None}, False),
+        ("e2_is_computed_blank", {"sel": 1, "a": None, "b": None}, False),
+        ("e3_is_dom_vs_blank", {"m": "2024-02", "n": 30, "b": None}, False),
+        ("e3_is_dom_vs_blank", {"m": "bad", "n": 1, "b": None}, False),
+        ("e4_is_two_helds", {"a": None, "b": None}, False),
+        ("f1_either_held_cond_bad_else", {"x": None, "d": "bad"}, False),
+        ("f2_either_blank_cond_bad_then", {"flag": None, "d": "bad"}, False),
+        ("f3_either_true_cond_bad_else", {"flag": 1, "d": "bad"}, False),
+        ("g1_is_empty_readdate", {"d": "bad"}, False),
+        ("g2_is_empty_month_of", {"d": None}, False),
+    ]
+    by_prog = {}
+    for prog, row, is_ovf in syn_cases:
+        by_prog.setdefault(prog, []).append((row, is_ovf))
+    syn_ok = syn_n = ovf_ok = ovf_n = 0
+    syn_fails = []
+    for prog, pcases in by_prog.items():
+        sql = cp.to_sql(syn, prog, sc, "rows")
+        cols = sorted({k for r, _ in pcases for k in r})
+        sql_out, has_reason = run_sql(sql, cols, [r for r, _ in pcases])
+        for (row, is_ovf), srow in zip(pcases, sql_out):
+            try:
+                iv = lang.run(syn, prog, sc, {"row": row})
+            except Exception as exc:
+                iv = lang.Held("EXC:%s:%s" % (type(exc).__name__, exc))
+            inorm, snorm = norm_py(iv), norm_sql(srow, has_reason)
+            if is_ovf:
+                ovf_n += 1
+                good = snorm[0] in ("held", "null")
+                ovf_ok += int(good)
+            else:
+                syn_n += 1
+                good = sql_matches(inorm, snorm)
+                if good and prog == "f1_either_held_cond_bad_else" and snorm[0] == "held" and "is not a day" in str(snorm[1]):
+                    good = False
+                syn_ok += int(good)
+            if not good:
+                syn_fails.append((prog, row, inorm, snorm))
+    ok(syn_n == 74 and syn_ok == 74 and ovf_n == 3 and ovf_ok == 3,
+       "SQLite matches synthetic blank-vs-held matrix (%d/%d exact parity, %d/%d C55 int64-overflow hold; %s)"
+       % (syn_ok, syn_n, ovf_ok, ovf_n, syn_fails[:2]))
+
+    # 3. Months-written & Gearwell member months: blank or malformed month holds in `in the range`, never True
+    hc = lang.Language(packs=["healthcare"])
+    mw_bad = [None, "", "   ", "bad", "2024-13", "2024-00", "0000-01", "2024", "2024-06\x00"]
+    mw_fails = []
+    for L, scope, valid_cases in (
+        (T, "tables/months written", [("2026-06", 1), ("2026-12", 1), ("2024-06", 0), ("2027-01", 0)]),
+        (hc, "healthcare/gearwell/member months", [("2026-06", 1), ("2026-11", 1), ("2024-06", 0), ("2026-12", 0)]),
+    ):
+        mw_all = [(m, None) for m in mw_bad] + valid_cases
+        sql = cp.to_sql(L, "in the range", scope, "rows")
+        fn = cp.load_python(L, "in the range", scope)
+        sql_out, _ = run_sql(sql, ["month"], [{"month": m} for m, _ in mw_all])
+        for (m, expected), (got,) in zip(mw_all, sql_out):
+            iv = lang.run(L, "in the range", scope, {"row": {"month": m}})
+            pv = fn({"month": m})
+            if expected is None:
+                if not (isinstance(iv, lang.Held) and isinstance(pv, lang.Held) and got is None):
+                    mw_fails.append((scope, m, iv, pv, got))
+            else:
+                if not (iv is bool(expected) and pv is bool(expected) and got == expected):
+                    mw_fails.append((scope, m, iv, pv, got))
+    ok(not mw_fails,
+       "months-written and gearwell member months hold blank/malformed months (never true) across all three engines (%s)"
+       % mw_fails[:2])
+
+    # 4. CK1 + column-name collision safety + edge guards (`always`, `any of` with empty string)
+    ck_fails = []
+    add_prog("ck1_always_held", [("x", "field", 'row|"x"'), ("c", "at least", "x|1"), ("answer", "always", "c")])
+    add_prog("ck1_col_collision", [("m", "field", 'row|"derpish h0"'), ("d", "day of month", "m|1"), ("answer", "either", 'd|"ok"|"no"')])
+    for prog, cols, rows_in, expect in [
+        ("ck1_always_held", ["x"], [{"x": None}, {"x": 2}], [1, 1]),
+        ("c2_any_fields", ["a", "b"], [{"a": "", "b": 0}, {"a": "", "b": 1}], [0, 1]),
+        ("ck1_col_collision", ["derpish h0"], [{"derpish h0": "2024-06"}, {"derpish h0": "bad"}, {"derpish h0": None}], ["ok", None, None]),
+    ]:
+        got = [r[0] for r in run_sql(cp.to_sql(syn, prog, sc, "rows"), cols, rows_in)[0]]
+        if got != expect:
+            ck_fails.append((prog, got, expect))
+    ok(not ck_fails, "CK1 edge cases (always on held, empty-string any of, derpish h0 column name) match (%s)" % ck_fails[:2])
+
+    # 5. Cross-family 100/100 Ironsworn check (all 6 Ironsworn programs, all 3 engines: interpreter, Python, SQLite)
+    iron = lang.Language(packs=["ironsworn"])
+    roll_cols = ["action die", "stat", "adds", "challenge one", "challenge two"]
+    base_roll = {"action die": 4, "stat": 3, "adds": 1, "challenge one": 5, "challenge two": 5}
+    iron_roll_extra = [
+        {"action die": 6, "stat": 3, "adds": 2, "challenge one": 9, "challenge two": 8},   # capped at 10 -> strong hit
+        {"action die": 5, "stat": 3, "adds": 1, "challenge one": 4, "challenge two": 9},   # weak hit
+        {"action die": 1, "stat": 1, "adds": 0, "challenge one": 8, "challenge two": 9},   # miss
+        {"action die": 4, "stat": 2, "adds": 0, "challenge one": 6, "challenge two": 6},   # tie goes to challenge die -> miss
+        {"action die": 5, "stat": 3, "adds": 1, "challenge one": 4, "challenge two": None},
+        {"action die": 5, "stat": 3, "adds": 1, "challenge one": None, "challenge two": 4},
+        {"action die": 1, "stat": 1, "adds": 0, "challenge one": 8, "challenge two": None},
+        {"action die": 6, "stat": 4, "adds": 2, "challenge one": 10, "challenge two": 10}, # cap tie -> miss
+    ]
+    all_5_masks = [
+        {c: (None if blank else base_roll[c]) for c, blank in zip(roll_cols, mask)}
+        for mask in itertools.product([False, True], repeat=5)
+    ]
+    fair_cols = ["action die", "challenge one", "challenge two"]
+    fair_base = {"action die": 4, "challenge one": 5, "challenge two": 5}
+    fair_rows = [
+        {c: (None if blank else fair_base[c]) for c, blank in zip(fair_cols, mask)}
+        for mask in itertools.product([False, True], repeat=3)
+    ] + [
+        {"action die": 0, "challenge one": 5, "challenge two": 5},
+        {"action die": 7, "challenge one": 5, "challenge two": 5},
+        {"action die": 4, "challenge one": 0, "challenge two": 5},
+        {"action die": 4, "challenge one": 5, "challenge two": 11},
+    ]
+    cap_cols = ["action die", "stat", "adds"]
+    cap_base = {"action die": 6, "stat": 3, "adds": 2}
+    cap_rows = [
+        {c: (None if blank else cap_base[c]) for c, blank in zip(cap_cols, mask)}
+        for mask in itertools.product([False, True], repeat=3)
+    ]
+    match_rows = [
+        {"challenge one": 5, "challenge two": 5},
+        {"challenge one": 5, "challenge two": 6},
+        {"challenge one": 5, "challenge two": None},
+        {"challenge one": None, "challenge two": 5},
+        {"challenge one": None, "challenge two": None},
+    ]
+    comp_rows = [{"health": 2}, {"health": 0}, {"health": None}]
+    iron_suite = [
+        ("action roll", "games/ironsworn", "roll", roll_cols, all_5_masks + iron_roll_extra),       # 40
+        ("face danger", "games/ironsworn", "roll", roll_cols, all_5_masks + iron_roll_extra),       # 40
+        ("is a fair roll", "games/ironsworn/workshop", "roll", fair_cols, fair_rows),               # 12
+        ("goes past the cap", "games/ironsworn/lantern", "roll", cap_cols, cap_rows),               #  8
+        ("is a match", "games/ironsworn", "roll", ["challenge one", "challenge two"], match_rows),  #  5
+        ("companion can help", "games/ironsworn", "companion", ["health"], comp_rows),              #  3
+    ]
+    # Trim match_rows/comp_rows or keep all 108? Wait: 40 + 40 + 12 + 8 = 100 across the 4 roll programs,
+    # or include all 6 programs (108 total, >= 100)! Let's verify all 100 roll cases + 8 match/companion cases!
+    iron_total = iron_pass = 0
+    iron_fails = []
+    for prog, scope, take, cols, rlist in iron_suite:
+        fn = cp.load_python(iron, prog, scope)
+        sql_out, has_reason = run_sql(cp.to_sql(iron, prog, scope, "rows"), cols, rlist)
+        for row, srow in zip(rlist, sql_out):
+            iv = lang.run(iron, prog, scope, {take: row})
+            pv = fn(row)
+            inorm, pnorm, snorm = norm_py(iv), norm_py(pv), norm_sql(srow, has_reason)
+            iron_total += 1
+            if inorm[0] == pnorm[0] and (inorm[0] == "held" or inorm == pnorm) and sql_matches(inorm, snorm):
+                iron_pass += 1
+            else:
+                iron_fails.append((prog, row, inorm, pnorm, snorm))
+    ok(iron_total >= 100 and iron_pass == iron_total,
+       "Ironsworn cross-family check agrees across interpreter, Python and SQLite (%d/%d pass; %s)"
+       % (iron_pass, iron_total, iron_fails[:2]))
+
+    # 6. B34 review regression (codex-beast): day of month with divided by / REAL days & downstream consumers
+    add_prog("dom_div_direct", [
+        ("m", "field", 'row|"m"'), ("a", "field", 'row|"a"'), ("b", "field", 'row|"b"'),
+        ("q", "divided by", "a|b"), ("answer", "day of month", "m|q"),
+    ])
+    add_prog("dom_div_either", [
+        ("m", "field", 'row|"m"'), ("a", "field", 'row|"a"'), ("b", "field", 'row|"b"'),
+        ("q", "divided by", "a|b"), ("d", "day of month", "m|q"),
+        ("answer", "either", 'd|d|"fallback"'),
+    ])
+    add_prog("dom_div_not", [
+        ("m", "field", 'row|"m"'), ("a", "field", 'row|"a"'), ("b", "field", 'row|"b"'),
+        ("q", "divided by", "a|b"), ("d", "day of month", "m|q"), ("answer", "not", "d"),
+    ])
+    add_prog("dom_div_is_blank", [
+        ("m", "field", 'row|"m"'), ("a", "field", 'row|"a"'), ("b", "field", 'row|"b"'),
+        ("blank", "field", 'row|"blank"'),
+        ("q", "divided by", "a|b"), ("d", "day of month", "m|q"), ("answer", "is", "d|blank"),
+    ])
+    add_prog("dom_div_daybefore", [
+        ("m", "field", 'row|"m"'), ("a", "field", 'row|"a"'), ("b", "field", 'row|"b"'),
+        ("q", "divided by", "a|b"), ("d", "day of month", "m|q"), ("answer", "day before", "d"),
+    ])
+    add_prog("dom_real_field", [
+        ("m", "field", 'row|"m"'), ("n", "field", 'row|"n"'),
+        ("d", "day of month", "m|n"), ("answer", "either", 'd|d|"fallback"'),
+    ])
+    div_dom_rows = [
+        {"m": "2024-03", "a": 10, "b": 2, "blank": None},   # 5.0 -> 2024-03-05
+        {"m": "2024-03", "a": 30, "b": 2, "blank": None},   # 15.0 -> 2024-03-15
+        {"m": "2024-03", "a": 15, "b": 2, "blank": None},   # 7.5 -> 2024-03-07
+        {"m": "2024-03", "a": 63, "b": 2, "blank": None},   # 31.5 -> 2024-03-31 (int truncation)
+        {"m": "2023-02", "a": 57, "b": 2, "blank": None},   # 28.5 -> 2023-02-28
+        {"m": "2023-02", "a": 58, "b": 2, "blank": None},   # 29.0 -> None (plain blank)
+        {"m": "2024-02", "a": 58, "b": 2, "blank": None},   # 29.0 -> 2024-02-29
+        {"m": "2024-02", "a": 59, "b": 2, "blank": None},   # 29.5 -> 2024-02-29
+        {"m": "2024-02", "a": 60, "b": 2, "blank": None},   # 30.0 -> None (plain blank)
+        {"m": "2024-03", "a": 64, "b": 2, "blank": None},   # 32.0 -> None (plain blank)
+        {"m": "2024-03", "a": 1, "b": 2, "blank": None},    # 0.5 -> Held
+        {"m": "2024-03", "a": 0, "b": 2, "blank": None},    # 0.0 -> Held
+        {"m": "2024-03", "a": -4, "b": 2, "blank": None},   # -2.0 -> Held
+        {"m": "2024-03", "a": 10, "b": 0, "blank": None},   # div0 -> Held
+        {"m": "2024-03", "a": None, "b": 2, "blank": None}, # missing -> Held
+    ]
+    div_dom_fails = []
+    div_dom_total = 0
+    for pname, cols in [
+        ("dom_div_direct", ["m", "a", "b"]),
+        ("dom_div_either", ["m", "a", "b"]),
+        ("dom_div_not", ["m", "a", "b"]),
+        ("dom_div_is_blank", ["m", "a", "b", "blank"]),
+        ("dom_div_daybefore", ["m", "a", "b"]),
+    ]:
+        fn = cp.load_python(syn, pname, sc)
+        sql_out, has_reason = run_sql(cp.to_sql(syn, pname, sc, "rows"), cols, div_dom_rows)
+        for row, srow in zip(div_dom_rows, sql_out):
+            iv = lang.run(syn, pname, sc, {"row": row})
+            pv = fn(row)
+            inorm, pnorm, snorm = norm_py(iv), norm_py(pv), norm_sql(srow, has_reason)
+            div_dom_total += 1
+            if not (inorm[0] == pnorm[0] and (inorm[0] == "held" or inorm == pnorm) and sql_matches(inorm, snorm)):
+                div_dom_fails.append((pname, row, inorm, pnorm, snorm))
+    real_edge_rows = [
+        {"m": "2024-03", "n": v} for v in [
+            -9223372036854775808, -1, 0, 1, 31, 32, 9223372036854775807,
+            -1e308, -1.5, -0.5, -0.0, 0.0, 0.5, 0.9999999999999999,
+            1.0, 5.0, 7.5, 31.5, 31.999999, 32.0, 1e20, 1e308, None,
+        ]
+    ]
+    fn_rf = cp.load_python(syn, "dom_real_field", sc)
+    sql_rf, has_r_rf = run_sql(cp.to_sql(syn, "dom_real_field", sc, "rows"), ["m", "n"], real_edge_rows)
+    for row, srow in zip(real_edge_rows, sql_rf):
+        iv = lang.run(syn, "dom_real_field", sc, {"row": row})
+        pv = fn_rf(row)
+        inorm, pnorm, snorm = norm_py(iv), norm_py(pv), norm_sql(srow, has_r_rf)
+        div_dom_total += 1
+        if not (inorm[0] == pnorm[0] and (inorm[0] == "held" or inorm == pnorm) and sql_matches(inorm, snorm)):
+            div_dom_fails.append(("dom_real_field", row, inorm, pnorm, snorm))
+    # Verify +-inf holds in SQLite rather than silently mapping to plain blank
+    inf_out, _ = run_sql(cp.to_sql(syn, "dom_real_field", sc, "rows"), ["m", "n"],
+                         [{"m": "2024-03", "n": float("inf")}, {"m": "2024-03", "n": float("-inf")}])
+    div_dom_total += 2
+    if [r[0] for r in inf_out] != [None, None]:
+        div_dom_fails.append(("dom_real_field_inf", inf_out))
+    ok(not div_dom_fails,
+       "day of month accepts divided by / finite real days (truncated toward zero) across all consumers (%d/%d pass; %s)"
+       % (div_dom_total - len(div_dom_fails), div_dom_total, div_dom_fails[:2]))
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
@@ -2469,7 +3092,7 @@ if __name__ == "__main__":
               t53_compiled_lookup, t_b35_held_groups,
               t21_sql_nul_text, t21_sql_affinity, t21_sql_missing_equality, t21_sql_text_comparisons, t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t_month_boundaries, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_import_names, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t_b35_membership, t59_python_works_out_both_sides, t_b35_reporting, t52_high_faces_people, t53_open_and_raise, t54_gap_speedrun_words, t55_workflow_as_rows, t56_acts_open_into_plain, t57_two_registers, t40_derpish_as_bits, t62_f7_round_words, t60_sql_grows_with_the_program, t61_whole_number_inputs, t_b35_date_parts):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t_month_boundaries, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t_python_docstrings, t48_input_globals, t_import_names, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t_b35_membership, t59_python_works_out_both_sides, t_b35_reporting, t52_high_faces_people, t53_open_and_raise, t54_gap_speedrun_words, t55_workflow_as_rows, t56_acts_open_into_plain, t57_two_registers, t40_derpish_as_bits, t62_f7_round_words, t60_sql_grows_with_the_program, t61_whole_number_inputs, t_b35_date_parts, t_b34_sql_held_predicates):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

@@ -15,3 +15,7 @@ For training only, align one sentence per step after “Use the …”. Replace 
 Natural has only three distinct asks with multiple reference plans. Synthetic has 286 distinct asks, 217 covered. The 76.0% synthetic rate is driven by regular long-plan phrasing. Restricting to D1 and PP3 alone gives zero of 124. The grammar requires a source introduction and cannot handle free-form requests.
 
 For hybrid evaluation, filter held.jsonl to empty steps and deduplicate by ask before inference (72 distinct misses). Retain the original plan order for scoring. Only send ask to the model. These rules are a benchmark and do not validate names against a live schema.
+
+## Exploratory fork
+
+After scoring the baseline, I tested copying a single unmatched final sentence as a lowercased “your way” action when the preceding steps resolve. Run `python tail_probe.py` after the benchmark. This added 55 PP3 predictions, 45 exact and 10 wrong. I kept the experiment as data because the rule can turn an unsupported instruction into a plausible action. The hybrid file uses the strict baseline only.

@@ -108,3 +108,12 @@ tree-of-life,families,Families,dim_family,count(uid),,,families,Families in the 
 tree-of-life,species,Species named,dim_family,sum(species),,,species,Species named in the Open Tree Taxonomy,1
 tree-of-life,extinct,Extinct species,dim_family,sum(extinct_species),,,species,Species flagged extinct,1
 tree-of-life,estimated,Estimated living species,dim_family,sum(estimated_living),,,species,Catalogue of Life estimates (families that have one),1
+room-swap,bookings,Bookings,fact_booking,count(booking_id),,,bookings,Every booking including canceled ones,1
+room-swap,cancellations,Cancellations,fact_booking,sum(is_canceled),,,bookings,Bookings canceled before arrival,1
+room-swap,cancel_rate,Cancellation rate,fact_booking,sum(is_canceled) / count(booking_id),,,share,Share of bookings canceled,1
+room-swap,room_nights,Room nights stayed,fact_booking,sum(nights) where is_canceled = 0,,,nights,Nights on bookings that were not canceled,1
+room-swap,revenue_est,Lodging revenue (estimated),fact_booking,sum(adr_eur * nights) where is_canceled = 0,,,EUR,ADR times nights on kept bookings; held ADRs leave their bookings out,1
+room-swap,adr_weighted,ADR (weighted by nights),fact_booking,sum(adr_eur * nights) / sum(nights) where is_canceled = 0 and adr_eur != '',,,EUR,Revenue over the nights it covers,1
+room-swap,lead_time_avg,Average lead time,fact_booking,avg(lead_time_days),,,days,Days from booking to arrival,1
+room-swap,guests,Guests,fact_booking,sum(adults + children + babies) where is_canceled = 0,,,people,People on kept bookings,1
+room-swap,room_change_rate,Room changed,fact_booking,sum(room_changed) / count(booking_id) where is_canceled = 0,,,share,Kept bookings given a different room type,1

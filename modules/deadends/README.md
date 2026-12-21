@@ -13,6 +13,10 @@ missing feature is a confirmed gap (build it), or, for safety stops, a bigger ru
 human hears about with the rows as evidence ([P56](../handover/rows/playbook.csv)). A cause that is ours (harness,
 setting, flaky) says the branch may be fine. A run handed to another model after a stop is never a second witness.
 
+For DE8, give each retry a new run ID. On each branch since its last independent pass, the first failure
+report for each run starts the retry clock. Later notes on the same run update the report date in
+`views/calls.csv` without postponing the warning. A new run can count as a retry even if it used a prior answer.
+
 The calls are rows too: [rows/signals.csv](rows/signals.csv), first row that fits wins. Branches hang on the trees we
 already keep: `fork:<decision>/<option>` in the [forks log](../forks/README.md), `terrain:<node>` in
 [terrain](../terrain/README.md), and `ci:` or `task:` paths ([rows/refs.csv](rows/refs.csv)).

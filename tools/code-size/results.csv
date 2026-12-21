@@ -12,14 +12,14 @@ equipment loans,rowapp equipment-loans pack,derpybase rows,51,CSV app definition
 data catalogue,rowapp data-catalog pack,derpybase rows,43,CSV app definition,apps/rowapp/packs/data-catalog
 data catalogue,plain-prompt build,plain prompt,1415,as reported,PR 37
 data catalogue,DataHub,open source,1358826,whole repository,datahub-project/datahub@fdb9f4f4
-shared,rowapp engine (rowapp.py + shell.html),derpybase engine,1061,shared by all six packs (499 Python + 562 page); was 597 before it learned to draw rules and history (PR 42),apps/rowapp@f82a9f5f
-shared,reference kernel,derpybase engine,771,kernel/derpybase_mini.py v0.3.6 (was 494 at v0.3.2; 579 at v0.3.4),kernel@f82a9f5f
-bi and semantic layer,"DERPYBase Studio: every tab, whole road, semantic layer, kernel, Power BI/Tableau export",derpybase,42977,"semantic-layer/ux product code (generated *.html copies and record/ tooling excluded) + kernel/ product code; was 12074 for the 10-file set on 2026-12-03",this repo@f82a9f5f
+shared,rowapp engine (rowapp.py + shell.html),derpybase engine,1061,shared by all six packs (499 Python + 562 page); was 597 before it learned to draw rules and history (PR 42),apps/rowapp@c7e77ea0
+shared,reference kernel,derpybase engine,776,kernel/derpybase_mini.py v0.3.6 (was 494 at v0.3.2; 579 at v0.3.4),kernel@c7e77ea0
+bi and semantic layer,"DERPYBase Studio: every tab, whole road, semantic layer, kernel, Power BI/Tableau export",derpybase,52553,"semantic-layer/ux product code (generated *.html copies and record/ tooling excluded) + kernel/ product code; was 12074 for the 10-file set on 2026-12-03",this repo@c7e77ea0
 bi and semantic layer,Superset,open source,784068,"superset/, superset-frontend/src, packages, plugins",apache/superset@67bdc92
 bi and semantic layer,Metabase,open source,1116833,"src, frontend/src, enterprise, modules",metabase/metabase@17c8d46b
-semantic layer engine,kernel/semantic_layer.py,derpybase,1957,one file,this repo@f82a9f5f
+semantic layer engine,kernel/semantic_layer.py,derpybase,1958,one file,this repo@c7e77ea0
 semantic layer engine,Cube core,open source,59606,"api-gateway, schema-compiler, query-orchestrator, server-core",cube-js/cube@026dfa2
-data in and out,modules/data-io,derpybase,1812,"bring_in, dlt_bridge, io_core, readers, send_out",this repo@f82a9f5f
+data in and out,modules/data-io,derpybase,2009,"bring_in, dlt_bridge, io_core, readers, send_out",this repo@c7e77ea0
 data in and out,Meltano,open source,32569,src/,meltano/meltano@a34dd65
-tableau modules,"T1, T1b, T1c",derpybase,2279,"blend.py, dbconnect.py, improve.py",this repo@f82a9f5f
+tableau modules,"T1, T1b, T1c",derpybase,2279,"blend.py, dbconnect.py, improve.py",this repo@c7e77ea0
 work tracking,Jira front-end repository (vendor statement; not measured),commercial (stated),1000000,"front end only; a 2018 talk by an Atlassian engineer says one million lines, its summary says more than 700k",https://conffab.com/presentation/world-class-frontend-engineering-at-scale/

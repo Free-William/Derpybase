@@ -188,3 +188,4 @@ H1,2026-12-18T12:22:54Z,chatgpt,OpenAI,ChatGPT (whatever the box's plan serves),
 H1,2026-12-18T12:22:54Z,chatgpt,OpenAI,ChatGPT (whatever the box's plan serves),packet,homes-tellapart,talk,kin:mend,4,4,0,0,"F1 0.87, bleed 0.01, handed off 0 of 0; rescored with PR 469's kin.attribute (Jelinek-Mercer)"
 H1,2026-12-18T12:22:54Z,chatgpt,OpenAI,ChatGPT (whatever the box's plan serves),packet,homes-tellapart,talk,kin:orchard,2,4,0,0,"F1 0.734, bleed 0.028, handed off 0 of 0; rescored with PR 469's kin.attribute (Jelinek-Mercer)"
 H1,2026-12-18T12:22:54Z,chatgpt,OpenAI,ChatGPT (whatever the box's plan serves),packet,homes-tellapart,talk,kin:workshop,2,3,0,0,"F1 0.843, bleed 0.0, handed off 0 of 1; rescored with PR 469's kin.attribute (Jelinek-Mercer)"
+R1,2026-12-21T06:42:25Z,codex,OpenAI,GPT-6 (Codex),rescore,savant-explain,,sample_proposals,29,30,0,0,29 words per explanation; C51 rescore on DERPY; e26 link confidence; see runs/R1/RESCORE-C51.md

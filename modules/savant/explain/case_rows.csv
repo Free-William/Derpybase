@@ -14,3 +14,4 @@ cell:T02.04-fetched-2026-12-05.YYYYMM#107,hunch,scale,hunches,proposed,"p 0.98; 
 cell:T02.05-fetched-2026-12-05.YYYYMM#107,hunch,scale,hunches,proposed,"p 0.98; rule:spike (+1.3), zglob>8 (+0.7), zglob>4 (+0.6)",
 cell:T02.06-fetched-2026-12-05.MSN#14,hunch,drift,hunches,proposed,"p 0.83; seen_once (+1.2), rule:drift (+1.1), rarer_twin (+1.1)",
 cell:T02.06-fetched-2026-12-05.YYYYMM#107,hunch,scale,hunches,proposed,"p 0.98; rule:spike (+1.3), zglob>8 (+0.7), zglob>4 (+0.6)",
+column:fct.2026_amt,caption,Amount,savant,proposed,v1.2.3,2026-12-06T06:42:41Z

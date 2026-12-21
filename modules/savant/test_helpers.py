@@ -50,6 +50,13 @@ class Explain(unittest.TestCase):
         for v in ("measure", "0.99", "Paid amount", "Claims"):
             self.assertIn(v, t)
 
+    def test_dotted_identifiers_do_not_supply_fractions(self):
+        rows = [{"subject": "column:fct.2026_amt", "origin": "v1.2.3", "value": ""}]
+        for number in ("2026", "3"):
+            self.assertTrue(F.check(number, rows)[0])
+        for number in ("20.26%", "30%"):
+            self.assertFalse(F.check(number, rows)[0])
+
     def test_hand_cases(self):
         for rows, cases in (("explain/case_rows.csv", "explain/cases.csv"),):
             rs = read(rows)
@@ -371,6 +378,13 @@ paid_only | filter | Paid only | | approved | a saved filter
         self.assertIn("not in the list", why)
         refuse = {"measure": "refuse", "by": "", "top": ""}
         self.assertTrue(bench.score_tile({"tiles": []}, refuse, set())[0])
+        for missing in ({}, {"tiles": None}):
+            self.assertFalse(bench.score_tile(missing, refuse, set())[0])
+        primary = {"vals": ["sales"], "rows": ["region"]}
+        for tiles in ([dict(primary, vals=["sales", "made_up"])], [primary, {"vals": ["made_up"]}]):
+            ok, why = bench.score_tile({"tiles": tiles}, want, {"sales", "region"})
+            self.assertFalse(ok)
+            self.assertEqual(why, "field not in the list: made_up")
         self.assertFalse(bench.score_tile({"tiles": [{"vals": ["sales"], "rows": []}]}, refuse, {"sales"})[0])
         # replies of the wrong shape are misses, not crashes (BEAST, Habitat 596)
         for odd in ({"tiles": [[1]]}, {"tiles": [{"rows": [{"id": "region"}], "vals": ["sales"]}]}, {"tiles": [{"rows": [19], "vals": [2]}]}, [1, 2], {"tiles": "x"}):

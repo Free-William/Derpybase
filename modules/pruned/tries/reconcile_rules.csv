@@ -1,0 +1,73 @@
+kind,key,value,note
+target,min_rows,15,Minimum pruning rows required in a blind hunt
+target,min_realms,3,Minimum distinct realms covered in a blind hunt
+target,min_fences,3,Minimum keep-closed fences with what-breaks and revisit_if
+target,min_ours,2,Minimum rows hunting DERPYBase's own rules (realm=ours)
+target,min_seal_hex,12,Minimum hex characters accepted when matching a prefix seal
+threshold,overlap_jaccard,0.12,Minimum token Jaccard overlap within the same realm to flag a candidate pair
+threshold,overlap_min_shared,2,Minimum shared informative tokens required alongside Jaccard threshold
+threshold,revisit_min_shared,2,Minimum shared informative tokens to flag a revisit_if trigger against a new fact
+stopword,the,,Common article excluded from overlap tokens
+stopword,and,,Common conjunction excluded from overlap tokens
+stopword,for,,Common preposition excluded from overlap tokens
+stopword,with,,Common preposition excluded from overlap tokens
+stopword,that,,Common determiner excluded from overlap tokens
+stopword,this,,Common determiner excluded from overlap tokens
+stopword,from,,Common preposition excluded from overlap tokens
+stopword,into,,Common preposition excluded from overlap tokens
+stopword,only,,Common qualifier excluded from overlap tokens
+stopword,when,,Common conjunction excluded from overlap tokens
+stopword,where,,Common conjunction excluded from overlap tokens
+stopword,what,,Common pronoun excluded from overlap tokens
+stopword,which,,Common pronoun excluded from overlap tokens
+stopword,each,,Common determiner excluded from overlap tokens
+stopword,every,,Common determiner excluded from overlap tokens
+stopword,over,,Common preposition excluded from overlap tokens
+stopword,than,,Common conjunction excluded from overlap tokens
+stopword,same,,Common modifier excluded from overlap tokens
+stopword,more,,Common modifier excluded from overlap tokens
+stopword,less,,Common modifier excluded from overlap tokens
+stopword,not,,Common negation excluded from overlap tokens
+stopword,all,,Common quantifier excluded from overlap tokens
+stopword,one,,Common numeral excluded from overlap tokens
+stopword,two,,Common numeral excluded from overlap tokens
+stopword,use,,Common verb excluded from overlap tokens
+stopword,used,,Common verb excluded from overlap tokens
+stopword,using,,Common verb excluded from overlap tokens
+stopword,make,,Common verb excluded from overlap tokens
+stopword,keep,,Common verb excluded from overlap tokens
+stopword,stay,,Common verb excluded from overlap tokens
+stopword,can,,Common modal excluded from overlap tokens
+stopword,must,,Common modal excluded from overlap tokens
+stopword,should,,Common modal excluded from overlap tokens
+stopword,without,,Common preposition excluded from overlap tokens
+stopword,before,,Common preposition excluded from overlap tokens
+stopword,after,,Common preposition excluded from overlap tokens
+stopword,instead,,Common adverb excluded from overlap tokens
+stopword,default,,Over-common layer term excluded from pair noise
+stopword,single,,Over-common layer term excluded from pair noise
+stopword,rules,,Over-common realm term excluded from pair noise
+stopword,rule,,Over-common realm term excluded from pair noise
+stopword,data,,Over-common realm term excluded from pair noise
+stopword,rows,,Over-common house term excluded from pair noise
+stopword,code,,Over-common layer term excluded from pair noise
+stopword,file,,Over-common layer term excluded from pair noise
+stopword,files,,Over-common layer term excluded from pair noise
+stopword,system,,Over-common generic term excluded from pair noise
+stopword,tool,,Over-common generic term excluded from pair noise
+stopword,tools,,Over-common generic term excluded from pair noise
+stopword,work,,Over-common realm term excluded from pair noise
+stopword,layer,,Over-common module term excluded from pair noise
+stopword,layers,,Over-common module term excluded from pair noise
+stopword,human,,Over-common module term excluded from pair noise
+stopword,people,,Over-common module term excluded from pair noise
+stopword,user,,Over-common generic term excluded from pair noise
+stopword,users,,Over-common generic term excluded from pair noise
+stopword,model,,Over-common generic term excluded from pair noise
+stopword,models,,Over-common generic term excluded from pair noise
+stopword,agent,,Over-common house term excluded from pair noise
+stopword,agents,,Over-common house term excluded from pair noise
+stopword,change,,Over-common generic term excluded from pair noise
+stopword,changes,,Over-common generic term excluded from pair noise
+stopword,check,,Over-common generic term excluded from pair noise
+stopword,checks,,Over-common generic term excluded from pair noise

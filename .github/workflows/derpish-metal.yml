@@ -1,0 +1,60 @@
+# Derpish down to the metal (modules/derpish/findings/metal): every rung (C, Rust, WebAssembly, ARM64 NEON/SVE2,
+# DuckDB, and the 6502 teaching rung) must agree with the interpreter,
+# held rows included, and must follow the lowering rows.
+name: derpish-metal
+
+on:
+  pull_request:
+    paths: ["modules/derpish/**", ".github/workflows/derpish-metal.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  metal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q lld qemu-user gcc-aarch64-linux-gnu libc6-dev-arm64-cross
+          pip install numpy==2.* py65==1.* duckdb==2.* pandas
+          gcc --version | head -1
+          clang --version | head -1
+          rustc --version
+          node --version
+      - name: Metal checks
+        run: python modules/derpish/findings/metal/test_metal.py
+      - name: Keep and count replay the rows the lanes could not decide (C, Rust, DuckDB)
+        run: python modules/derpish/findings/metal/test_keep_count.py
+
+  # Measured natively, no emulation: x86 and GitHub's real ARM64 runner (Will, 2026-12-18: real targets, today's
+  # chips). Results are rows (native-<machine>.csv, uploaded) for devices.csv; Snapdragon stays an untested row.
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q clang
+          pip install numpy==2.*
+      - name: Native check and timing
+        run: python modules/derpish/findings/metal/native.py "GitHub ${{ matrix.os }}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-${{ matrix.os }}
+          path: modules/derpish/findings/metal/native-*.csv

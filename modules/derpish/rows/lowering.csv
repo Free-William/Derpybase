@@ -1,10 +1,36 @@
-word,lanes,yes,known,value,why
-field,load|present,,present(load(x1; x2)),load(x1; x2),"Reading a column: its values, and which rows have one (Will, 2026-12-18: a ladder from Derpish down to machine-level code)."
-plus,add,,k1 & k2,add(x1; x2),Adds lane by lane; a row is known only when both sides are.
-minus,sub,,k1 & k2,sub(x1; x2),Takes away lane by lane; a row is known only when both sides are.
-smaller of,min,,k1 & k2,min(x1; x2),The smaller lane by lane; a row is known only when both sides are.
-at least,cmp_ge,cmp_ge(x1; x2) & k1 & k2,k1 & k2,,Compares lane by lane into a yes mask; a missing side leaves the row held.
-is,cmp_eq,cmp_eq(x1; x2) & k1 & k2,k1 & k2,,Compares lane by lane into a yes mask; a missing side leaves the row held.
-is one of,member,member(x1; x2) & k1,all,,"A missing value is not one of them (policy, PR 493), so the row is known; the planes still keep which no came from a missing value."
-not,invert,~y1 & k1 & all,k1,,Flips the yes mask where the row is known.
-either,select,(y1 & y2) | (~y1 & k1 & all & y3),(y1 & k2) | (~y1 & k1 & all & k3),"select(y1; x2; x3)","Lazy: only the branch chosen has to be known, as in the interpreter."
+word,lanes,yes,known,value,gives,why
+field,load|present,,present(load(x1; x2)),load(x1; x2),data,"Reading a column: its values, and which rows have one (Will, 2026-12-18: a ladder from Derpish down to machine-level code)."
+plus,add,,k1 & k2 & fits_add(x1; x2),add(x1; x2),x1,"Adds lane by lane; a row is known only when both sides are and the sum fits the lane (a chip wraps silently, so a sum too big for the lane is held: fork tongue-bottom-up, 2026-12-18)."
+minus,sub,,k1 & k2 & fits_sub(x1; x2),sub(x1; x2),x1,"Takes away lane by lane; a row is known only when both sides are and the difference fits the lane (held, never wrapped: fork tongue-bottom-up)."
+smaller of,min,,k1 & k2,min(x1; x2),x1,The smaller lane by lane; a row is known only when both sides are.
+at least,cmp_ge,cmp_ge(x1; x2) & k1 & k2,k1 & k2,,yes,Compares lane by lane into a yes mask; a missing side leaves the row held.
+is,cmp_eq,(cmp_eq(x1; x2) & k1 & k2) | (m1 & m2 & all),(k1 & k2) | ((m1 | k1) & (m2 | k2)),,yes,"Compares lane by lane into a yes mask. A plain missing value (an input with none) is a value here, as in the interpreter: missing is missing, and missing is not 7. A held answer is different: it travels (m1/m2 are the missing planes of raw inputs; fuzz findings 2 and 5, 2026-12-18)."
+is one of,member,member(x1; x2) & k1,k1 | m1,,yes,"A missing value is not one of them (policy, PR 493), so that row is known; a held value stays held (C53: a lane that held a fraction or an overflow was called not one of them)."
+not,invert,~y1 & k1 & all,k1,,yes,Flips the yes mask where the row is known.
+either,select,(y1 & y2) | (~y1 & k1 & all & y3),(y1 & k2) | (~y1 & k1 & all & k3),select(y1; x2; x3),x2,"Lazy: only the branch chosen has to be known, as in the interpreter."
+times,mul,,k1 & k2 & fits_mul(x1; x2),mul(x1; x2),number,"Multiplies lane by lane; a product too big for the lane is held, never wrapped (primitives as Derpish's own foundation (Will 2026-12-18 19:32Z))."
+divided by,div,,k1 & k2 & fits_div(x1; x2),div(x1; x2),number,"A rate. Divided by zero is held as in the interpreter; a fraction is held too until Derpish has a fraction lane, so no chip ever cuts 2.5 down to 2."
+later of,max,,k1 & k2,max(x1; x2),x1,The later of two days is the larger day number.
+earlier of,min,,k1 & k2,min(x1; x2),x1,The earlier of two days is the smaller day number.
+is before,cmp_lt,cmp_lt(x1; x2) & k1 & k2,k1 & k2,,yes,Compares day numbers into a yes mask; a missing side leaves the row held.
+day before,sub,,k1 & fits_sub(x1; 1) & cmp_lt(-719162; x1),sub(x1; 1),x1,"A day is a whole number, so the day before is one less. The first day there is, 0001-01-01 (day -719162), has no day before it (break-it D06: it came back as year 0000)."
+is empty,blank|present,m1 | (blank(x1) & k1),k1 | m1,,yes,"A missing text counts as empty, as in the interpreter, but a held value stays held (C53: held rows were called empty); a blank text is one code, so this is one compare."
+month of,day_month,,k1,day_month(x1),month,"Months are whole numbers (year * 12 + month - 1), so they group and compare like any number; they read back as 2026-03."
+quarter of,day_quarter,,k1,day_quarter(x1),quarter,Reads back as 2026-Q1.
+year of,day_year,,k1,day_year(x1),year,Reads back as 2026.
+week of,day_week,,k1,day_week(x1),week,"The Monday that starts the week, read back as its date, as in the interpreter."
+always,,all,all,,yes,"Yes for every row, known for every row."
+keep,compress,,all,compress(rows; y_p & k_p),pile,"The rows a program says yes to: its yes plane. A row the program holds is not kept (held counts as no in the interpreter since PR 525), so keep itself never holds; rows the lanes could not decide (a fraction or an overflow on the way) go back to the interpreter before counting (PR 638, C53); the pile primitives (Will 2026-12-18 19:32Z)."
+each,load,,every(k_p),x_p,pile,"A program's value lane, one per row."
+group,group_count,,every(k_p),keys(x_p),piles,A program's value lane used as a key: the piles are the distinct keys.
+count,popcount,,k1,popcount(m1),number,How many rows the pile has: a tally of its mask.
+add up,sum,,k1 & fits_sum(x1),sum(x1),number,A wide (64-bit) total that still holds when it would not fit.
+count each,group_count,,k1,group_count(key1),piles,A tally per pile and key.
+larger of,max,,k1 & k2,max(x1; x2),x1,The larger lane by lane (PR 524 word from the chip level).
+both,and,y1 & k1 & y2 & k2,(k1 & k2) | (k1 & ~y1 & all) | (k2 & ~y2 & all),,yes,"Both must be yes: AND on clean blocks. A known no decides it even when the other side is held (the word's own rule, PR 524); otherwise the hold travels."
+any of,or,(y1 & k1) | (y2 & k2),(k1 & k2) | (k1 & y1) | (k2 & y2),,yes,Either is enough: OR on clean blocks. A known yes decides it even when the other side is held; otherwise the hold travels.
+out of,div,,k1 & k2 & fits_div(x1; x2),div(x1; x2),number,"An exact share. Whole shares run on every chip now; a share like 3/4 is held at the lane edge until the fraction lane, and out of nothing is held as in the interpreter."
+in order of,sort_perm|gather,,k1,gather(x1; sort_perm(x_p)),pile,"The pile read back in the order of a program's value lane. Rows whose key is held sort after every other row, in input order (held_last, PR 554), so the order itself never holds (Gearwell playback P04/P08 via the robot-plan thread, 2026-12-19; P54 a lowering row for every new core word)."
+first of,first_index|gather,,k1 & nonempty(m1),gather(x1; first_index(m1)),x1,The first row of a pile: the lowest set bit of its mask. An empty pile is held (nothing to take the first of).
+last of,last_index|gather,,k1 & nonempty(m1),gather(x1; last_index(m1)),x1,The last row of a pile: the highest set bit of its mask. An empty pile is held (nothing to take the last of).
+newest of,sort_perm|last_index|gather,,k1 & nonempty(m1),gather(x1; last_index(sort_perm(x_p))),x1,"High: the last of the pile in order of a program (a date or a version), one sort and one index. As in the interpreter, a row with a held key sorts last, so it is the one taken; an empty pile is held."

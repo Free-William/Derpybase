@@ -336,7 +336,7 @@ spinoff:number_formats,columns,id|label|decimals|prefix|suffix|scale=scale_by|co
 spinoff:aggregations,id,aggregation:{id},
 spinoff:aggregations,columns,id|label|about,
 spinoff:gallery,id,demo:{id},
-spinoff:gallery,columns,id|shelf|title=label|about|href|dataset=>shows=dataset:{}|viz=>shows_view=viz:{}|enc|look_a|look_b,
+spinoff:gallery,columns,id|shelf|title=label|about|href|hosted|dataset=>shows=dataset:{}|viz=>shows_view=viz:{}|enc|look_a|look_b,
 recipe:datasets,file,rows/datasets.csv,
 recipe:datasets,through,spinoff:datasets,
 recipe:datasets,kept_as,convert,
@@ -4395,6 +4395,8 @@ term:shelf,meaning,the gallery shelf a demo is on,inferred
 term:shelf,type,text,inferred
 term:href,meaning,the page a demo opens,inferred
 term:href,type,text,inferred
+term:hosted,meaning,"where a demo card points when the page is served from a site that doesn't carry the repository path in href (Pages, preview, Space); blank uses href",supplied
+term:hosted,type,text,supplied
 term:enc,meaning,"the shelves a demo or sheet fills, slot=field;slot=field",inferred
 term:enc,type,text,inferred
 term:look_a,meaning,the first look a demo is shown in,inferred

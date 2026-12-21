@@ -169,7 +169,27 @@
     if (res.refused) { P.mount(el, note + box(DV, 'dp-refused', [res.refused])); return {frame, notes, res, spec: S}; }
     P.mount(el, note + res.html);
     DV.wire(el, res, opts.onDrill ? {onDrill: opts.onDrill} : {});
+    P.engineChip(el);
     return {frame, notes, res, spec: S};
+  };
+
+  // The engine room (semantic-layer/ux/engines), the same one Studio uses: a small chip in the corner says which engine
+  // draws and adds up here, and opens a panel on the right with what this host allows (Tableau's and Power BI's
+  // embedded browsers differ: a host that refuses WebAssembly or a GPU falls back, and the panel says why).
+  P.engineChip = function (el) {
+    const root = typeof window !== 'undefined' ? window : null;
+    if (!root || !root.DERPY_ENGINES || !root.DERPY_ENGINE_PANEL || !el || !el.ownerDocument) return;
+    const host = el.parentElement || el;
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    let side = host.querySelector(':scope > .dp-eng');
+    const open = () => {
+      if (side) { side.remove(); side = null; return; }
+      side = el.ownerDocument.createElement('aside'); side.className = 'dp-eng'; side.setAttribute('aria-label', 'Engines');
+      const x = el.ownerDocument.createElement('button'); x.className = 'dp-eng-x'; x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Close'); x.onclick = open;
+      side.appendChild(x); const body = el.ownerDocument.createElement('div'); side.appendChild(body); host.appendChild(side);
+      root.DERPY_ENGINE_PANEL.render(body, {look: 'desk'});
+    };
+    if (!host.querySelector(':scope > .eng-chip')) root.DERPY_ENGINE_PANEL.chip(host, open);
   };
 
   // what the plugin is for, per tool: everything Studio's native-support table (DViz.NATIVE) marks as drawn or

@@ -2267,3 +2267,20 @@ at,by,item,attr,value
 2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges/two-family,verdict,chosen
 2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges/all-gemini,verdict,saved
 2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges/all-gemini,revisit_if,a second family asks for the same merge
+2026-12-19T03:18:24Z,claude/derpish-chooser,fork:tongue-chooser,ask,"Can Derpish pick the fastest place to run a program on the fly (interpreter, C, DuckDB, later Rust/WASM/WebGPU) instead of us choosing one by hand? (Will 2026-12-19 03:10Z)"
+2026-12-19T03:18:24Z,claude/derpish-chooser,fork:tongue-chooser,where,branch:claude/derpish-chooser
+2026-12-19T03:18:24Z,claude/derpish-chooser,fork:tongue-chooser,stakes,reversible
+2026-12-19T03:18:24Z,claude/derpish-chooser,fork:tongue-chooser,status,open
+2026-12-19T03:18:24Z,claude/derpish-chooser,fork:tongue-chooser/rows-and-receipts,label,"Rungs and rules as rows (rungs.csv, rules.csv); per-machine receipts in the shared measurement shape; a 2,000-row shadow run before a rung is trusted; kept builds per program and machine. Gate: cold machine stays on the interpreter below ~2,000 rows, warm machine picks C from row 1, 6-15 ms chooser overhead"
+2026-12-19T03:18:24Z,claude/derpish-chooser,fork:tongue-chooser/rows-and-receipts,depth,tried
+2026-12-19T03:18:24Z,claude/derpish-chooser,fork:tongue-chooser/rows-and-receipts,evidence,branch:claude/derpish-chooser
+2026-12-19T03:18:24Z,claude/derpish-chooser,fork:tongue-chooser/static-rank,label,"A fixed order (C if clang, else DuckDB, else interpreter), no receipts"
+2026-12-19T03:18:24Z,claude/derpish-chooser,fork:tongue-chooser/static-rank,depth,named
+2026-12-19T03:18:24Z,claude/derpish-chooser,fork:tongue-chooser/amortize-build,label,"Pay a build when the calls still to come will repay it (predict from this machine's call history), not only within one call"
+2026-12-19T03:18:24Z,claude/derpish-chooser,fork:tongue-chooser/amortize-build,depth,named
+2026-12-19T03:18:25Z,claude/derpish-chooser,fork:tongue-chooser/switch-margin,label,"Switch away from the current rung only when the new one is at least 10% faster (indexing thread's finding: at small sizes measured choices differ from the static rank but save ~3%, mostly noise)"
+2026-12-19T03:18:25Z,claude/derpish-chooser,fork:tongue-chooser/switch-margin,depth,named
+2026-12-19T03:18:25Z,claude/derpish-chooser,fork:tongue-chooser,chose,rows-and-receipts
+2026-12-19T03:18:25Z,claude/derpish-chooser,fork:tongue-chooser,why,"Agrees with the interpreter by check, moves when the rows or receipts move (checks c5-c7), never crosses machines (c8); static rank picks DuckDB or a cold C build where the interpreter is faster"
+2026-12-19T03:18:25Z,claude/derpish-chooser,fork:tongue-chooser,status,chosen
+2026-12-19T03:18:25Z,claude/derpish-chooser,fork:tongue-chooser/rows-and-receipts,verdict,chosen

@@ -175,6 +175,8 @@ def decide(T, cols, rung="interpret", built=None):
     C gate from build_c(), so a caller that admits many batches compiles once."""
     if rung == "interpret":
         return interpret(T, as_rows(cols))
+    if rung == "auto":
+        return choose(T, cols)[0]
     import ctypes
     import numpy as np
     fn, prog, _d = built or (build_c(T) if rung == "c" else (None, program(T), None))
@@ -198,12 +200,69 @@ def decide(T, cols, rung="interpret", built=None):
     raise ValueError(rung)
 
 
-def build_c(T):
-    """The gate compiled by the metal ladder's C back end (clang -O3 -march=native). Returns (function, program, dir)."""
+_BUILT = {}   # C builds in this process, by the sha-256 of their source: a program is compiled once
+
+
+def _c_cache(T):
+    """Where the compiled gate for this program on this machine lives between processes: ~/.cache/derpish/built
+    (DERPISH_BUILT to move it). The key is the C source plus the machine, since -march=native ties it to the CPU."""
+    import hashlib
     import metal
+    sys.path.insert(0, os.path.join(HERE, "..", "choose"))
+    import choose as C
     prog = program(T)
-    lib, d = metal.build(metal.to_c.CWriter(prog, "derpish").source(), "gate")
-    return lib.derpish, prog, d
+    src = metal.to_c.CWriter(prog, "derpish").source()
+    key = hashlib.sha256((src + C.machine()).encode()).hexdigest()[:16]
+    d = os.environ.get("DERPISH_BUILT") or os.path.expanduser("~/.cache/derpish/built")
+    return prog, src, key, os.path.join(d, "gate-%s.so" % key)
+
+
+def build_c(T):
+    """The gate compiled by the metal ladder's C back end (clang -O3 -march=native). Returns (function, program, dir).
+    Built once per program and machine: later processes load the kept library instead of compiling again."""
+    import ctypes
+    import shutil
+    import metal
+    prog, src, key, so = _c_cache(T)
+    if key not in _BUILT:
+        if not os.path.exists(so):
+            lib, d = metal.build(src, "gate")
+            os.makedirs(os.path.dirname(so), exist_ok=True)
+            shutil.copy(os.path.join(d, "gate.so"), so + ".tmp")
+            os.replace(so + ".tmp", so)
+        _BUILT[key] = (ctypes.CDLL(so).derpish, prog, os.path.dirname(so))
+    return _BUILT[key]
+
+
+_CHOOSERS = {}
+
+
+def chooser(T, receipts=None):
+    """The rung chooser for the gate (findings/choose: rungs.csv + rules.csv), one per language and receipts file."""
+    key = (id(T), receipts)
+    if key not in _CHOOSERS:
+        sys.path.insert(0, os.path.join(HERE, "..", "choose"))
+        import choose as C
+
+        def can_lower(rung):
+            if rung == "interpret":
+                return True
+            try:
+                program(T)
+                return True
+            except NotImplementedError as e:
+                return str(e)
+        _CHOOSERS[key] = C.Chooser({"interpret": lambda cols: interpret(T, as_rows(cols)),
+                                    "c": lambda cols: decide(T, cols, "c", build_c(T)),
+                                    "duckdb": lambda cols: decide(T, cols, "duckdb")}, can_lower, receipts)
+        if os.path.exists(_c_cache(T)[3]):
+            _CHOOSERS[key].built.add("c")   # kept from an earlier process: no build to pay
+    return _CHOOSERS[key]
+
+
+def choose(T, cols, receipts=None):
+    """The gate on the rung the chooser picks for this many rows on this machine: (answers, rung, reasons)."""
+    return chooser(T, receipts).run(PROGRAM, cols, lambda c: interpret(T, as_rows(c)))
 
 
 # ---------------------------------------------------------------- admission: the kernel's unit, gate from rows

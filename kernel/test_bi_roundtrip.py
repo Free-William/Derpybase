@@ -129,6 +129,30 @@ class RoundTrips(unittest.TestCase):
         ir2 = b.import_tableau(b.to_tds(self.ir))
         self.assertEqual(b.diff(self.c0, b.canonical(ir2)), [])
 
+    def test_tableau_native_type_overrides_old_date_hint(self):
+        for native, expected in (("string", "string"), ("integer", "int64"), ("real", "double"),
+                                 ("datetime", "datetime"), ("boolean", "boolean"), ("date", "date"),
+                                 (None, "date"), ("unknown", "date")):
+            with self.subTest(native=native):
+                ds = ET.fromstring(b.to_tds(self.ir))
+                rec = ds.find(".//metadata-record[remote-name='work_date']")
+                col = ds.find("./column[@name='[work_date]']")
+                if native is None:
+                    rec.remove(rec.find("local-type"))
+                    del col.attrib["datatype"]
+                else:
+                    rec.find("local-type").text = native
+                    col.set("datatype", native)
+                ir = b.import_tableau(ET.tostring(ds, encoding="unicode"))
+                field = b.column(b.table(ir, "Repair cost"), "work_date")
+                self.assertEqual(field["datatype"], expected)
+                self.assertEqual(field["description"], b.column(b.table(self.ir, "Repair cost"), "work_date")["description"])
+                conflicts = [u for u in ir["inventory"]["unresolved"] if "date hint" in u["why"]]
+                self.assertEqual(len(conflicts), int(expected != "date"))
+                again = b.import_tableau(b.to_tds(ir))
+                self.assertEqual(b.column(b.table(again, "Repair cost"), "work_date")["datatype"], expected)
+                self.assertFalse(any("date hint" in u["why"] for u in again["inventory"]["unresolved"]))
+
     def test_second_trip_and_cross_tool(self):
         via_tds = b.import_tableau(b.to_tds(self.ir))
         via_both = b.import_bim(b.to_bim(via_tds))

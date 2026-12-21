@@ -13,6 +13,8 @@ import unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+PHP_SQLITE = bool(shutil.which("php")) and subprocess.run(
+    ["php", "-r", "exit(extension_loaded('pdo_sqlite') ? 0 : 1);"], capture_output=True).returncode == 0
 sys.path.insert(0, str(HERE))
 import pocket as P  # noqa: E402
 
@@ -153,9 +155,7 @@ class Postbox(unittest.TestCase):
         srv.shutdown()
 
 
-    @unittest.skipUnless(shutil.which("php") and subprocess.run(
-        ["php", "-r", "exit(extension_loaded('pdo_sqlite') ? 0 : 1);"], capture_output=True).returncode == 0,
-        "no php with SQLite here (the Windows runner's php has pdo_sqlite off)")
+    @unittest.skipUnless(PHP_SQLITE, "no php with SQLite here (the Windows runner's php has pdo_sqlite off)")
     def test_php_postbox_under_many_at_once(self):
         """Hosting runs many requests at once. Each one writes (the flood brake, seen stamps), so a read left
         open used to turn a neighbour's write into a 500 "database is locked" (PHP end-to-end, 2026-12-21)."""
@@ -347,6 +347,9 @@ class Rows(unittest.TestCase):
 def mutants():
     caught = missed = 0
     for m in csv.DictReader(open(HERE / "mutants.csv", newline="", encoding="utf-8")):
+        if m["file"].startswith("relay/") and not PHP_SQLITE:
+            print("%s: skipped here (no php with SQLite) - %s" % (m["id"], m["what_breaks"]))
+            continue
         tmp = Path(tempfile.mkdtemp(prefix="pocket-mut-"))
         try:
             for name in ("rows", "app", "relay"):

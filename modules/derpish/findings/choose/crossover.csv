@@ -1,0 +1,11 @@
+machine state,rows,interpret ms,c ms,duckdb ms,fastest once built,chose,chooser ms (incl. any build and shadow run),regret ms
+cold,10,1.98,0.46,397.61,c,interpret,8.87,8.42
+cold,100,12.99,0.56,400.88,c,interpret,15.74,15.18
+cold,1000,126.10,1.41,391.76,c,interpret,128.03,126.62
+cold,10000,1270.87,10.30,447.97,c,c,432.53,422.23
+cold,50000,6514.13,49.32,651.48,c,c,66.82,17.50
+warm,10,1.98,0.46,397.61,c,c,15.10,14.64
+warm,100,12.99,0.56,400.88,c,c,6.37,5.81
+warm,1000,126.10,1.41,391.76,c,c,8.28,6.86
+warm,10000,1270.87,10.30,447.97,c,c,18.11,7.80
+warm,50000,6514.13,49.32,651.48,c,c,64.37,15.06

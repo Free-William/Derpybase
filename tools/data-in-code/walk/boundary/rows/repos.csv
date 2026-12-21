@@ -1,0 +1,16 @@
+set,repo,sha,paths,domain,lang,why
+dev,pallets/click,656c391b60c93f2cb052967f7e9c66a8d678900d,src/,command-line tools,py,"The most used Python library for command-line programs; options, prompts and help text."
+dev,psf/requests,76dfda3dbbe33933fa68700320ad889a3b97aa6a,src/,http client,py,Talking to web servers from a program; the classic outside-world code.
+dev,Textualize/rich,7d1483398facc2a90e7dd247cf5a355980fb2d97,rich/,terminal display,py,"Pretty text, tables and progress bars in a terminal; layout and styling without a browser."
+dev,networkx/networkx,d95fe96a2a3b2122622e8938631e79afc705577b,networkx/,graph science,py,Graph algorithms for science; maths-heavy code far from business data.
+dev,beetbox/beets,c7422d1933b294f9d39ebd19ed47cc201473be1d,beets/|beetsplug/,music library,py,Organises a music collection with tags and plugins; a hobby app with its own database.
+dev,expressjs/express,43fca52d28a422c8be48fd489cbd4f2d6152bab6,lib/|index.js,web server,js,The most used Node web server; routing and request handling in JavaScript.
+dev,iamkun/dayjs,eafca5bdac745f320844a546011db445d2458af8,src/,dates,js,"Dates, time zones and calendar text in many languages."
+dev,d3/d3-shape,48978638595cf677f6e6c0bdf195e132568fca58,src/,charts,js,"Lines, areas and pies for charts; geometry for data pictures."
+sealed,pallets/flask,49943b5a94413a530761350f04e896f76e8d620e,src/,web apps,py,A small web framework; held back to test whether words chosen elsewhere cover it.
+sealed,scrapy/scrapy,585bfeca02fe6a089d431439958ff8b7c7ac610c,scrapy/,web scraping,py,Crawls and extracts web pages; pipelines of items.
+sealed,jazzband/tablib,b5181e1f0932b1ef7d424a9a91de2af896162047,src/,tabular data,py,Reads and writes tables in many formats; closest to our own work.
+sealed,pyglet/pyglet,6d50eba0ffe4a2661bb9ba6a0ea41ca5e0bf0c1f,pyglet/,games and graphics,py,"Windows, sound and OpenGL for games; heavy on the machine."
+sealed,commonmark/commonmark.js,5698703660e3b56e568687a260529abcdaf6731c,lib/,text parsing,js,"The reference Markdown parser in JavaScript; rules and token streams."
+sealed,jashkenas/underscore,5c1e5f686f8500af9c9d15614ed60289d6d35d6b,modules/,utility functions,js,General helpers for lists and objects; the everyday JavaScript toolbox.
+sealed,Leaflet/Leaflet,e4384a0715715a35b7f0f501b8e81903348d67fd,src/,maps,js,"Interactive maps in the browser; tiles, layers and pointer handling."

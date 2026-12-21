@@ -1,0 +1,4 @@
+Route,Walks,Finds,Late,Crossings
+Single asks,3,9,6,0
+Scripted,3,6,3,0
+Branching,3,6,4,1

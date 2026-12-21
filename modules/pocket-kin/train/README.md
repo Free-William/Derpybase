@@ -70,7 +70,7 @@ Round D2 showed that pairing Pip with a small model at answer time doesn't help:
 | home | the little voice in each home's Derpish, and back to plain | 2,310 / 672 |
 | high | core lines and High Derpish, both ways | 18 / 8 |
 
-The translator has no persona, because a model is a vessel (P55). A home's voice is laid on from its core pack. `translator.py check` scores step lines by what Pip reads: the same steps and slots as the gold, with step names free. Everything else must match exactly. Each home's cut of the Dialect packs joins as a part when those packs land. It trains with the same command as Hearth's kit (row b8 in train-options.csv).
+The translator has no persona, because a model is a vessel (P60). A home's voice is laid on from its core pack. `translator.py check` scores step lines by what Pip reads: the same steps and slots as the gold, with step names free. Everything else must match exactly. Each home's cut of the Dialect packs joins as a part when those packs land. It trains with the same command as Hearth's kit (row b8 in train-options.csv).
 
 ### Pathways: English to High Derpish to plain Derpish
 

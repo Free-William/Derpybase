@@ -180,7 +180,24 @@ def days_from(a, b):
 
 
 def month_of(d):
-    return "%04d-%02d" % (d.year, d.month)
+    d = _day(d, "month")
+    return d if isinstance(d, Held) else "%04d-%02d" % (d.year, d.month)
+
+
+def week_of(d):
+    """The Monday on or before a day, as a day (B35 weekly probe 2026-12-19: text failed 2,667 checks against a day)."""
+    d = _day(d, "week")
+    return d if isinstance(d, Held) else d - dt.timedelta(days=d.weekday())
+
+
+def quarter_of(d):
+    d = _day(d, "quarter")
+    return d if isinstance(d, Held) else "%04d-Q%d" % (d.year, (d.month + 2) // 3)
+
+
+def year_of(d):
+    d = _day(d, "year")
+    return d if isinstance(d, Held) else "%04d" % d.year
 
 
 def day_of_month(month, n):
@@ -188,6 +205,8 @@ def day_of_month(month, n):
     day number that can't be read holds instead of raising (B35 month-end probe, 2026-12-19: 6 inputs raised)."""
     if isinstance(month, Held) or isinstance(n, Held):
         return month if isinstance(month, Held) else n
+    if month is None or n is None:
+        return Held("no month supplied" if month is None else "no day number supplied", "missing")
     try:
         y, m = (int(x) for x in str(month).split("-"))
         n = int(n)
@@ -200,7 +219,7 @@ def day_of_month(month, n):
 
 
 def share_out(amount, groups):
-    keys = sorted(groups)
+    keys = held_last(groups)
     total = sum(groups[k] for k in keys)
     if not keys or total == 0:
         return {}
@@ -668,7 +687,7 @@ def _groups(xs, key):
     out = {}
     for x in xs:
         out.setdefault(key(x), []).append(x)
-    return {k: out[k] for k in sorted(out)}
+    return {k: out[k] for k in held_last(out)}
 
 
 def held_last(xs, key=None):
@@ -702,11 +721,10 @@ OPS = {
     "later_of": _held2(lambda a, b: max(a, b), "later of"),
     "earlier_of": _held2(lambda a, b: min(a, b), "earlier of"),
     "days_from": _held2(days_from, "days from"),
-    "month_of": lambda r, d: (lambda d: d if isinstance(d, Held) else month_of(d))(_day(d, "month")),
-    # a day, as declared (B35 weekly probe 2026-12-19: it returned text, so 2,667 direct checks against a day failed)
-    "week_of": lambda r, d: (lambda d: d if isinstance(d, Held) else d - dt.timedelta(days=d.weekday()))(_day(d, "week")),
-    "quarter_of": lambda r, d: (lambda d: d if isinstance(d, Held) else "%04d-Q%d" % (d.year, (d.month + 2) // 3))(_day(d, "quarter")),
-    "year_of": lambda r, d: (lambda d: d if isinstance(d, Held) else "%04d" % d.year)(_day(d, "year")),
+    "month_of": lambda r, d: month_of(d),
+    "week_of": lambda r, d: week_of(d),
+    "quarter_of": lambda r, d: quarter_of(d),
+    "year_of": lambda r, d: year_of(d),
     "day_of_month": lambda r, m, n: day_of_month(m, n),
     "each": lambda r, xs, p: [r.one(p, x) for x in xs],
     "keep": lambda r, xs, p: [x for x in xs if r.one(p, x)],
@@ -715,10 +733,10 @@ OPS = {
     "count": lambda r, xs: len(xs),
     "group": lambda r, xs, p: _groups(xs, lambda x: r.one(p, x)),
     "count_each": lambda r, g: {k: len(v) for k, v in g.items()},
-    "keys_of": lambda r, g: sorted(g),
+    "keys_of": lambda r, g: held_last(g),
     # core building blocks (Will, 2026-12-17: core is feature complete; High only makes it shorter)
     "each_pile": lambda r, g, p: {k: r.one(p, v) for k, v in g.items()},
-    "values_of": lambda r, g: [g[k] for k in sorted(g)],
+    "values_of": lambda r, g: [g[k] for k in held_last(g)],
     "add_up": lambda r, xs: sum(xs),
     "in_order_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x)),
     "first_of": lambda r, xs: xs[0] if xs else Held("nothing to take the first of"),
@@ -829,8 +847,8 @@ OPS = {
     "rows_of_file": lambda r, d, n: list(csv.DictReader(open(os.path.join(d, n), newline="", encoding="utf-8"))),
     "is_before": _held2(lambda a, b: a < b, "is before"),
     "share_out": lambda r, a, g: share_out(a, g),
-    "first_group": lambda r, g, a: {min(g): a} if g else {},
-    "last_group": lambda r, g, a: {max(g): a} if g else {},
+    "first_group": lambda r, g, a: {held_last(g)[0]: a} if g else {},
+    "last_group": lambda r, g, a: {held_last(g)[-1]: a} if g else {},
 }
 LAZY = {"either", "held_when"}   # only the branch chosen is worked out
 
@@ -957,7 +975,9 @@ def show(v):
 
 
 TINY_WORDS = 20   # the tiny kaiju barometer: no line a tiny agent says is longer than this
-CORE_MARKS = {"@line": "{n}. *{name}* is {body}.", "@here": "[here: {v}]", "@lower": "[set lower down]"}
+CORE_MARKS = {"@line": "{n}. *{name}* is {body}.", "@here": "[here: {v}]", "@lower": "[set lower down]",
+              "@pack": "*{w}* is in the {p} pack.",
+              "@readings": "There are two answers: {a} going by {ra}, and {b} going by {rb}. {n} {about} differ, such as {w}. Which one is meant?"}
 
 
 def mark(T, voice, m):

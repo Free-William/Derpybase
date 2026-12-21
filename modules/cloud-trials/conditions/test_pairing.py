@@ -18,6 +18,13 @@ CLOUD = ("opus", "fable", "codex", "chatgpt")
 _SETS = []
 
 
+def refreshed(lines):
+    """D1's lines in today's Derpish words: pocket-kin's renamed.csv says how each renamed word was said before."""
+    sys.path.insert(0, os.path.join(HERE, "..", "..", "pocket-kin", "train"))
+    import hearth
+    return hearth.refreshed(lines)
+
+
 def cloud_step_sets(at_most=60):
     """Step sets cloud agents wrote in D1 that Pip read whole, as picked steps (the first 60, to keep CI quick)."""
     if _SETS:
@@ -32,7 +39,7 @@ def cloud_step_sets(at_most=60):
                 lines = [x for x in str(r.get("derpish", "")).splitlines() if re.match(r"^\s*\d+\.", x)]
                 if not lines or len(out) >= at_most:
                     continue
-                got, asks, _ = unsure.understand(T, P.SCOPE, lines, voice=None)
+                got, asks, _ = unsure.understand(T, P.SCOPE, refreshed(lines), voice=None)
                 if got and not asks:
                     out.append([{"name": n, "word": w, "args": a.split("|") if a else []} for n, w, a in got])
     _SETS[:] = out

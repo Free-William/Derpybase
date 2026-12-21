@@ -30,7 +30,7 @@ class Conditions(unittest.TestCase):
             self.assertEqual("## Consulting Pip" in p, c["derpish"] == "pip", cid)
             self.assertEqual(p.count("\n### T"), len(C.TASKS))
             small = C.packet(cid, [C.TASKS[0]], small=True)
-            self.assertLess(len(small), 20000, cid)   # fits an 8k-token local model with room to answer
+            self.assertLess(len(small), 26000, cid)   # about 6.5k tokens, so an 8k-token local model keeps 1.5k to answer. PR 611 grew Derpish to 132 core words; a per-tier sheet (kin.pack sizes) is the next cut
 
     def test_sheet_lines_read(self):
         ex = C.example_lines()

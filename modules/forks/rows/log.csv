@@ -1800,6 +1800,55 @@ at,by,item,attr,value
 2026-12-18T19:55:00Z,claude/derpish-primitives,fork:tongue-metal/fraction-lane,label,"Divided by holds a fraction (2.5) instead of cutting it to 2; a fraction lane (f64 or a numerator/denominator pair) would answer the 1,043 of 4,000 rate rows held today"
 2026-12-18T19:55:00Z,claude/derpish-primitives,fork:tongue-metal/fraction-lane,depth,named
 2026-12-18T19:55:00Z,claude/derpish-primitives,fork:tongue-metal/fraction-lane,evidence,branch:claude/derpish-primitives
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store,ask,"Where do dead-ends on a branch live as rows, so agreement across families can be counted?"
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store,where,branch:claude/dead-ends
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store,area,process
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store,stakes,reversible
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store,status,open
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/own-pack,label,Own append-only log (modules/deadends) whose branch refs point into the forks log and terrain
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/own-pack,depth,built
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/own-pack,evidence,branch:claude/dead-ends
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/forks-attrs,label,Items dead:<id> with new attrs in the forks log
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/forks-attrs,depth,sketched
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/forks-attrs,verdict,saved
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/forks-attrs,revisit_if,The forks gate should refuse a choice whose option is called dead across families
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/terrain-finds,label,Widen terrain finds.csv (kind failure) with cause and family columns
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/terrain-finds,depth,sketched
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/terrain-finds,result,"Only covers terrain nodes; fork options, CI jobs and safety stops would have no home"
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/terrain-finds,verdict,data
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store,chose,own-pack
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store,why,"Dead-ends hang on several trees (forks, terrain, CI, kinds of task) and need cause, family and run columns the forks gate does not know; refs keep them attached to the trees without changing either gate"
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store,status,chosen
+2026-12-19T22:34:34Z,claude/dead-ends,fork:deadends-store/own-pack,verdict,chosen
+2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks,ask,"How should ordinary Studio and plugin marks use the video card for light and motion (Will 12-20 01:56Z, 02:12Z)?"
+2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks,where,pr:673
+2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks,where,pr:666
+2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks,where,pr:670
+2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks,area,ux
+2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks,stakes,reversible
+2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks,origin,live
+2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks,status,open
+2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks/gemini-rows,label,"Gemini DERPY: rows/effects.csv per look x mark, one shader, spring swell, rebound, trails"
+2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks/gemini-rows,depth,shipped
+2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks/gemini-rows,evidence,pr:673
+2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks/gemini-rows,result,388/388 on DERPY's Radeon 8060S; washed line colours and glow over labels seen in synthesis
+2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks/gemini-rows,verdict,chosen
+2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks/codex-beast-relief,label,"Codex BEAST: lighting pass over a 2D coverage mask, desk relief and arcade bloom (plus a ChatGPT-family contour/comet take)"
+2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks/codex-beast-relief,depth,built
+2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks/codex-beast-relief,evidence,pr:666
+2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks/codex-beast-relief,result,"300 checks on software GL; shared context, forced-colours and context-loss guards folded in"
+2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks/codex-beast-relief,verdict,saved
+2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks/codex-beast-relief,revisit_if,dense plots where a flat relief reads better than per-mark light
+2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks/codex-derpy-porcelain,label,Codex DERPY: porcelain/etch desk and aurora/pulse arcade with label cutouts and live Calm cancel
+2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks/codex-derpy-porcelain,depth,built
+2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks/codex-derpy-porcelain,evidence,pr:670
+2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks/codex-derpy-porcelain,result,"282 checks on SwiftShader; label cutouts, size limits and the comparison page folded in"
+2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks/codex-derpy-porcelain,verdict,saved
+2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks/codex-derpy-porcelain,revisit_if,people want a selectable second take per look
+2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks,chose,gemini-rows
+2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks,why,"Richest data-first rows and the only take run on a real GPU; synthesis adds the Codex guards (labels, contrast, one context, limits) and fixes colour drift"
+2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks,status,chosen
+2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks/gemini-rows,verdict,chosen
 2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people,ask,"Should High Derpish be the side that faces people and big models (everyday phrasing that opens exactly into plain Derpish), settling uncertainty and laying out the workflow on the way? (Will 2026-12-19)"
 2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people,where,branch:claude/derpish-high-faces-people
 2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people,stakes,reversible
@@ -1813,6 +1862,45 @@ at,by,item,attr,value
 2026-12-19T19:08:38Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/derpish-sentences,label,"High words reached only through their own Derpish sentences (the hand-off today): 0/83 land, 0 wrong"
 2026-12-19T19:08:38Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/derpish-sentences,depth,shipped
 2026-12-19T19:08:38Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/derpish-sentences,evidence,pr:562
+2026-12-20T06:47:54Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,ask,"After word-removal runs (80 words kept meaning within noise), how do rarely used words leave the writer's view?"
+2026-12-20T06:47:54Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,where,pr:611
+2026-12-20T06:47:54Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,area,derpish
+2026-12-20T06:47:54Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,stakes,reversible
+2026-12-20T06:47:54Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,status,open
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/sheet-flag,label,rows/sheet.csv marks words more; writer_sheet() shows the rest; all stay in the language
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/sheet-flag,depth,built
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/sheet-flag,evidence,branch:claude/derpish-high-faces-people
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/third-tier,label,A third tier beside core and High for rare words
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/third-tier,depth,named
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/third-tier,evidence,PR 613 word-removal
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/cut-words,label,Remove the 43 words from the language
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/cut-words,depth,named
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/cut-words,evidence,PR 613 word-removal
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,chose,sheet-flag
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,why,"Meaning held without them on the sheet, but exact programs still need many; a flag is data and keeps the two tiers Will picked"
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,status,chosen
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/sheet-flag,verdict,chosen
+2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/all-by-default,label,Show every word by default; the short sheet is a trial (writer_sheet(short=True))
+2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/all-by-default,depth,built
+2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/all-by-default,evidence,branch:claude/derpish-high-faces-people
+2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,chose,all-by-default
+2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,why,"Strict-judge f6: full 91.5% vs short sheet 84.9%, one sample collapsed on ordering asks; ordering words back on the short sheet"
+2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,status,chosen
+2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/all-by-default,verdict,chosen
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,ask,"Close the strict-judge f6 losses (exceptions and keeping, before/after, thresholds) before the word freeze: new words, or writer habits alone?"
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,where,pr:611
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,stakes,reversible
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,status,open
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/words-and-habit,label,"Seven words (match all by, compare, split at, set aside, first where, is between, distance between) plus an exception habit"
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/words-and-habit,depth,built
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/words-and-habit,evidence,branch:claude/derpish-high-faces-people
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/habit-only,label,"Only the exception habit; before/after and thresholds spelled with minus, keep and both"
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/habit-only,depth,named
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/habit-only,evidence,pr:613 f6 replies wrote missing: compare even with minus on the sheet
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,chose,words-and-habit
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,why,f6 writers had minus and more than yet wrote missing: compare and dropped unmatched rows; f7 measures it blind
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,status,chosen
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/words-and-habit,verdict,chosen
 2026-12-19T04:43:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,ask,"Does each home get its own tuned core model, or do all homes share one model with per-home prompts?"
 2026-12-19T04:43:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,where,pr:559
 2026-12-19T04:43:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,area,pocket-kin
@@ -1861,7 +1949,6 @@ at,by,item,attr,value
 2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast,where,cloud/289
 2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast,stakes,reversible
 2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast,status,open
-2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast,evidence,modules/pocket-kin/train/rules-beast/README.md
 2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/strict,label,Require one expansion per clause
 2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/strict,depth,built
 2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/strict,result,218 exact of 218 covered on 346 plans

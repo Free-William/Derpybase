@@ -14,7 +14,7 @@ model's data from rows that already check themselves:
 
 Every answer is checked by rows: Pip parses step lines and they must be the same steps as the gold (names may
 differ, words and slots may not); every other answer must match exactly. No persona: a translator is a vessel too
-(process rule P55), and a home's voice is laid over its output from that home's core pack.
+(process rule P60), and a home's voice is laid over its output from that home's core pack.
 
     python translator.py build --out /tmp/tr       # train.jsonl, held.jsonl, receipt.json
     python hearth.py answer --held /tmp/tr/held.jsonl --adapter <lora> --out answers.jsonl   (BEAST)

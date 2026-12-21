@@ -141,6 +141,50 @@ class Checks(unittest.TestCase):
                 history.append(row(cause=cause, run="retry"))
                 self.assertFalse(any(code == "DE8" for code, _, _ in deadends.check(data, TODAY)))
 
+    def test_de8_repeat_reports_do_not_count_as_retries(self):
+        for cause in ("wrong-answer", "gap", "timeout", "cant-do", "test-fail",
+                      "harness", "blocked", "flaky", "abandoned"):
+            with self.subTest(cause=cause):
+                history = [row(at="2026-12-04", cause=cause),
+                           row(cause=cause, independent="no", source="r1", says="more detail")]
+                data = dict(DATA, deadends=history, seals=[])
+                self.assertEqual(deadends.calls(data)[0]["last"], "2026-12-19")
+                self.assertEqual([code for code, _, _ in deadends.check(data, TODAY)], ["DE8"])
+
+    def test_de8_backfilled_reports_use_failure_dates(self):
+        for cause in ("wrong-answer", "gap", "timeout", "cant-do", "test-fail",
+                      "harness", "blocked", "flaky", "abandoned"):
+            old = row(at="2026-12-04", cause=cause)
+            with self.subTest(cause=cause, backfill="distinct retry"):
+                data = dict(DATA, deadends=[row(run="retry", cause="harness"), old], seals=[])
+                self.assertIn(deadends.calls(data)[0]["call"], ("one-witness", "not-the-branch"))
+                self.assertFalse(deadends.check(data, TODAY))
+            with self.subTest(cause=cause, backfill="original failure"):
+                note = row(cause=cause, independent="no", source="r1")
+                data = dict(DATA, deadends=[note, old], seals=[])
+                warnings = [msg for code, _, msg in deadends.check(data, TODAY) if code == "DE8"]
+                self.assertEqual(len(warnings), 1)
+                self.assertIn(old["at"], warnings[0])
+
+    def test_de8_tracks_distinct_attempts_per_branch_since_pass(self):
+        history = [row(at="2026-11-01", cause="harness"),
+                   row(at="2026-11-03", cause="revived", run="pass"),
+                   row(at="2026-12-01", cause="harness"),
+                   row(at="2026-12-04", cause="blocked", run="r2", independent="no", source="r1"),
+                   row(cause="harness"), row(branch="task:other", cause="blocked", run="r2")]
+        data = dict(DATA, deadends=history, seals=[])
+        warnings = [msg for code, _, msg in deadends.check(data, TODAY) if code == "DE8"]
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("task:demo", warnings[0])
+        self.assertIn("2026-12-04", warnings[0])
+        self.assertFalse(deadends.check(data, TODAY - datetime.timedelta(days=1)))
+        history.append(row(cause="revived", run="fixed"))
+        history.append(row(cause="harness", run="r1"))
+        self.assertFalse(deadends.check(data, TODAY))
+        del history[-2:]
+        history.append(row(cause="harness", run="r3"))
+        self.assertFalse(deadends.check(data, TODAY))
+
 
 class Views(unittest.TestCase):
     def test_tree_hangs_every_branch_on_a_root(self):

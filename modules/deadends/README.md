@@ -13,6 +13,12 @@ missing feature is a confirmed gap (build it), or, for safety stops, a bigger ru
 human hears about with the rows as evidence ([P56](../handover/rows/playbook.csv)). A cause that is ours (harness,
 setting, flaky) says the branch may be fine. A run handed to another model after a stop is never a second witness.
 
+For DE8, reuse the original run ID when adding a note or tracing an existing failure. Give each actual
+retry a new run ID, even if it used a prior answer. The last independent pass in log order resets the
+clock for that branch. Among subsequent failures, DE8 takes the earliest date for each run and uses
+the most recent of those dates. This works even when reports arrive out of order. The `last` column
+in `views/calls.csv` still shows the date on the last row in log order.
+
 The calls are rows too: [rows/signals.csv](rows/signals.csv), first row that fits wins. Branches hang on the trees we
 already keep: `fork:<decision>/<option>` in the [forks log](../forks/README.md), `terrain:<node>` in
 [terrain](../terrain/README.md), and `ci:` or `task:` paths ([rows/refs.csv](rows/refs.csv)).

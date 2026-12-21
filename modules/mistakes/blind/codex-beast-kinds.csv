@@ -1,0 +1,17 @@
+group,kind_id,kind,says,example,catch,instead
+Identity,I,Wrong referent,A reused or changed label stands for a person or thing.,MRN reused across hospitals,Try a split and a chain,Scope keys by issuer and retain lineage
+Identity,G,Wrong grain,Counting changes when facts are joined or collapsed.,Header times diagnoses,Compare counts and signed sums per original key,Declare unit and reconcile each side
+Identity,R,Replay confusion,A replacement counts again or a real twin vanishes.,Two equal lines and a replay,Replay in reverse order,Record event and supersession IDs
+Time,T,Wrong clock,Arrival or current state substitutes for effective state.,Late posting after a PCP move,Backdate and rerun an old cutoff,Keep effective and observed dates
+Time,O,Wrong sequence,Order or overlap changes which work runs.,Chained comparison runs too far,Make the last step fail,Encode dependencies and stop conditions
+Meaning,F,Shape loss,Encoding or transport discards structure.,Leading zero stripped,Round trip hostile records,Preserve raw shape and validate decoding
+Meaning,M,State collapse,An unknown or exception becomes an ordinary answer.,NaN compares true,"Test absent, invalid and zero separately",Carry a reason with the value
+Meaning,S,Wrong interpretation,A familiar sign or default hides another meaning.,Percent formats text,Vary type and policy context,Select an explicit rule by context
+Meaning,N,Scale loss,Units or precision change the answer.,Cents for one month,Check extremes and dimensions,Bind unit and precision before arithmetic
+Trust,A,False authority,A claim substitutes for permission.,Agent writes by=will,Try a different actor with identical text,Bind scope and actor to consent
+Trust,V,Weak witness,Evidence misses a failure or depends on the answer.,GPU test checks endpoints only,Plant a middle fault,Check independently across boundaries
+Delivery,P,Unmet precondition,A required runtime or resource is absent or exhausted.,rclone missing on BEAST,Run on target at scale,Probe capability and budget first
+Delivery,U,Hidden action or state,People cannot find a move or see its effect.,Chart cannot open a ticket,Complete the task by keyboard,Expose controls and persistent feedback
+Delivery,D,Lost context,The next reader cannot recover the rule or rationale.,YAML rewrite drops comments,Reconstruct from delivered artifact,Ship reasons and provenance alongside data
+Trust,X,Consent after withdrawal,A delayed copy reactivates a withdrawn grant.,"Hypothesis, offline grant sync",Reconnect a stale replica,Retain revocations and recheck on use
+Delivery,Y,Feedback loop,A suggestion trains its own future ranking.,"Hypothesis, suggested chart clicks",Hide suggestions for a control group,Separate exposed from independent demand

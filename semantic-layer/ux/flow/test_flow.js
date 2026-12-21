@@ -255,7 +255,12 @@ const check = (name, cond, extra) => { n++; if (!cond){ failed.push(name); conso
   check('each card’s bars sum to the node’s paid', hy2.sums.every(g => Math.abs(g.bars.reduce((s, b) => s + b.paid, 0) - hy2.node[g.id]) < .01), hy2);
   const bars = hy2.sums.flatMap(g => g.bars).filter(b => b.paid > 0), big = bars.reduce((a, b) => b.paid > a.paid ? b : a), small = bars.find(b => b.paid > big.paid * .05 && b !== big);
   check('one scale for every card: bar heights are proportional to paid across nodes', Math.abs(small.h / big.h - small.paid / big.paid) < .02, {big, small});
-  const fitIn = await p.evaluate(() => [...document.querySelectorAll('.fl-canvas .fl-glyph')].every(g => { const card = document.querySelector(`.fl-canvas rect.card[data-node="${CSS.escape(g.dataset.for)}"]`), cb = card.getBBox(); return [...g.querySelectorAll('.fl-gbar')].every(b => { const bb = b.getBBox(); return bb.y >= cb.y - .5 && bb.y + bb.height <= cb.y + cb.height + .5; }); }));
+  const fitIn = await p.evaluate(() => [...document.querySelectorAll('.fl-canvas .fl-glyph')].every(g => { const card = document.querySelector(`.fl-canvas rect.card[data-node="${CSS.escape(g.dataset.for)}"]`), cb = card.getBBox(); return [...g.querySelectorAll('.fl-gbar')].every(b => {
+    // Chromium can give an empty SVG rect a bounding box at the origin.
+    // Still check its baseline, and never accept a collapsed positive payment.
+    const bb = b.getBBox(), empty = b.height.baseVal.value === 0;
+    const y = empty ? b.y.baseVal.value : bb.y;
+    return (!empty || Number(b.dataset.paidCents) <= 0) && y >= cb.y - .5 && y + bb.height <= cb.y + cb.height + .5; }); }));
   check('every bar fits inside its card', fitIn);
   // a payer bar is a picked mark, row-level as on the dashboard: every card is redrawn from that payer's claims only
   const hy3 = await p.evaluate(() => { const tot = () => [...document.querySelectorAll('.fl-canvas .fl-gbar')].reduce((s, b) => s + +b.dataset.paidCents, 0), all = tot();

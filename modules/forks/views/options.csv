@@ -385,3 +385,9 @@ timelines-engine,t2011-compiled,"2011 Compile the question: The question rows lo
 timelines-engine,t2016-gpu,2016 Ask the video card: Columns live in GPU memory; group-bys are atomic adds in a compute shader,named,,,,,,2026-12-21T20:23:09Z,claude/timelines
 timelines-engine,t2019-incremental,"2019 Keep the answer warm: Each surface keeps its answer and folds in each admitted batch as a delta, so a refresh costs the batch, not the store",named,,,,,,2026-12-21T20:23:09Z,claude/timelines
 timelines-engine,t2026-rows,"2026 The plan is rows: Which timeline runs which question is itself a row chosen from column metadata; the engine is the pick, explained",named,,,,,,2026-12-21T20:23:10Z,claude/timelines
+timelines-engine,k-original,k-original (see modules/timelines/rows/tries.csv),named,,,,,,2026-12-21T21:03:47Z,claude/timelines
+timelines-engine,k-derpish,k-derpish (see modules/timelines/rows/tries.csv),named,,,,,,2026-12-21T21:03:47Z,claude/timelines
+timelines-engine,b-lace-c,b-lace-c (see modules/timelines/rows/tries.csv),named,,,,,,2026-12-21T21:03:47Z,claude/timelines
+timelines-engine,b-cuda,b-cuda (see modules/timelines/rows/tries.csv),named,,,,,,2026-12-21T21:03:48Z,claude/timelines
+timelines-engine,b-hip-vulkan,b-hip-vulkan (see modules/timelines/rows/tries.csv),named,,,,,,2026-12-21T21:03:48Z,claude/timelines
+timelines-engine,b-webgpu,b-webgpu (see modules/timelines/rows/tries.csv),named,,,,,,2026-12-21T21:03:48Z,claude/timelines

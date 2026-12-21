@@ -2540,3 +2540,15 @@ at,by,item,attr,value
 2026-12-21T20:23:09Z,claude/timelines,fork:timelines-engine/t2019-incremental,depth,named
 2026-12-21T20:23:10Z,claude/timelines,fork:timelines-engine/t2026-rows,label,"2026 The plan is rows: Which timeline runs which question is itself a row chosen from column metadata; the engine is the pick, explained"
 2026-12-21T20:23:10Z,claude/timelines,fork:timelines-engine/t2026-rows,depth,named
+2026-12-21T21:03:47Z,claude/timelines,fork:timelines-engine/k-original,label,k-original (see modules/timelines/rows/tries.csv)
+2026-12-21T21:03:47Z,claude/timelines,fork:timelines-engine/k-original,depth,named
+2026-12-21T21:03:47Z,claude/timelines,fork:timelines-engine/k-derpish,label,k-derpish (see modules/timelines/rows/tries.csv)
+2026-12-21T21:03:47Z,claude/timelines,fork:timelines-engine/k-derpish,depth,named
+2026-12-21T21:03:47Z,claude/timelines,fork:timelines-engine/b-lace-c,label,b-lace-c (see modules/timelines/rows/tries.csv)
+2026-12-21T21:03:47Z,claude/timelines,fork:timelines-engine/b-lace-c,depth,named
+2026-12-21T21:03:48Z,claude/timelines,fork:timelines-engine/b-cuda,label,b-cuda (see modules/timelines/rows/tries.csv)
+2026-12-21T21:03:48Z,claude/timelines,fork:timelines-engine/b-cuda,depth,named
+2026-12-21T21:03:48Z,claude/timelines,fork:timelines-engine/b-hip-vulkan,label,b-hip-vulkan (see modules/timelines/rows/tries.csv)
+2026-12-21T21:03:48Z,claude/timelines,fork:timelines-engine/b-hip-vulkan,depth,named
+2026-12-21T21:03:48Z,claude/timelines,fork:timelines-engine/b-webgpu,label,b-webgpu (see modules/timelines/rows/tries.csv)
+2026-12-21T21:03:48Z,claude/timelines,fork:timelines-engine/b-webgpu,depth,named

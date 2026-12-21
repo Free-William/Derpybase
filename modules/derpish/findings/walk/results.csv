@@ -7,5 +7,5 @@ find measure,modules/bi-blend/blend.py _measure,200,0,agree,agree,
 "find measure, no measures key",modules/bi-blend/blend.py _measure,1,1,part,part,"a table with no measures key: python ({'name': 't1', 'measures': [{'name': 'm1'}]}, {'name': 'm1'}), rows 'raised KeyError: ""no \'measures\' in this row""'"
 helper row,installer/connect.py helper_row,5,0,agree,agree,
 find table/column + 'says',"kernel/bi_roundtrip.py table, column",401,0,agree,agree,
-find suite + 'says',modules/cloud-trials/trials.py suite_row,6,0,agree,agree,
+find suite + 'says',modules/cloud-trials/trials.py suite_row,7,0,agree,agree,
 look (bi_flex),kernel/bi_flex.py look,0,0,not said,not said,"A loop that carries its answer from one step to the next (follow a path of lookups, stop at the first gap) is a fold, not 'each'. Derpish has no fold or 'follow' word, so the walk's map of for-loops to 'each' over-counts here. Proposed word: follow (a list of steps, a start, a program)."

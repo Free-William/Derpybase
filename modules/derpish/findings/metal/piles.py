@@ -5,7 +5,7 @@
 A pile program is a pile maker (keep, each, group) over a per-row program, then a reducer (count, add up, count
 each). The per-row program is lowered as before (lower.py) and runs as one kernel. The reducer is the pile
 primitives in rows/primitives.csv (popcount, sum, group_count), done as one tally per pile and key: r_tally in
-backends.csv, once per language. A row the per-row program holds holds its whole pile (keep just drops it, as the interpreter does), and a total that leaves
+backends.csv, once per language. Group counts replay unknown keys to keep their reasons. Keep drops held answers and a total that leaves
 64 bits is held, never wrapped. Which plane feeds the tally comes from the lowering rows' lanes column:
 compress -> the yes plane, load -> the values, group_count -> the values as keys; popcount -> a count,
 sum -> a total.
@@ -30,7 +30,6 @@ import lower  # noqa: E402
 import metal  # noqa: E402
 import to_lang  # noqa: E402
 import to_sql  # noqa: E402
-import workbench  # noqa: E402
 
 dl = lower.dl
 MAKERS = {"compress": "mask", "load": "values", "group_count": "keys"}
@@ -47,12 +46,41 @@ class Pile:
         mk, rd = steps
         self.feed = MAKERS[low[mk["word"]]["lanes"]]
         # A maker whose known is "all" (keep) never holds: a row its program holds is just not kept, as in the
-        # interpreter, where a held answer counts as no. Other makers hold the pile.
+        # interpreter, where a held answer counts as no. Group counts recover held keys after the tally.
         self.skips_held = low[mk["word"]]["known"].strip() == "all"
         self.reduce = REDUCERS[low[rd["word"]]["lanes"]]
         inner = mk["args"].split("|")[1]
         self.inner = lower.Program(T, inner, scope, T.program(inner, scope)["takes"])
         self.program, self.scope = program, scope
+
+    def lane_rows(self, rows):
+        """Explicit holds have no lane encoding. Mask their results and replay the original rows."""
+        if self.feed != "keys":
+            return rows, []
+        inputs, masked = list(rows), []
+        for i, row in enumerate(rows):
+            if isinstance(row, dl.Held) or (isinstance(row, dict) and
+                    any(isinstance(row.get(c), dl.Held) for c in self.inner.inputs)):
+                inputs[i] = {}
+                masked.append(i)
+        return inputs, masked
+
+    def group_answers(self, piles, counts, unknown):
+        """The tally skips unknown keys. Recover just those rows, in input order, including each hold's kind."""
+        offset = 0
+        answers = []
+        for pile, by in zip(piles, counts):
+            pending = [row for i, row in enumerate(pile, offset) if i in unknown]
+            offset += len(pile)
+            if pending:
+                extra = interpreter(self.inner.T, self.program, self.scope, pending)
+                if extra == "held":
+                    answers.append("held")
+                    continue
+                for key, count in extra.items():
+                    by[key] = by.get(key, 0) + count
+            answers.append({k: by[k] for k in dl.held_last(by)})
+        return answers
 
     def planes_args(self, piles, yes, known, val):
         """pile ids, dense keys (and their values), and which planes the tally reads."""
@@ -67,15 +95,18 @@ class Pile:
             K = max(len(keys), 1)
         return n, pile, key, K, keys
 
-    def answers(self, piles, out, held, K, keys):
+    def answers(self, piles, out, held, K, keys, known):
         res = []
         for p in range(len(piles)):
-            if held[p]:
+            if held[p] and self.feed != "keys":
                 res.append("held")
             elif self.reduce == "count each":
                 res.append({self.inner.decode("col", 0, 1, int(keys[j])): int(out[p * K + j]) for j in range(K) if out[p * K + j]})
             else:
                 res.append(int(out[p]))
+        if self.feed == "keys":
+            unknown = {i for i in range(sum(map(len, piles))) if not metal.bit(known, i)}
+            return self.group_answers(piles, res, unknown)
         return res
 
 
@@ -94,9 +125,10 @@ def native(pile_prog, piles, lang):
             open(rs, "w").write(src)
             subprocess.run(["rustc", "-O", "--crate-type", "cdylib", "-C", "target-cpu=native", "-o", so, rs], check=True, capture_output=True)
             lib = ctypes.CDLL(so)
-        yes, known, val, _ = metal.run_c(lib.derpish, prog, rows)
-        if pile_prog.skips_held:
-            yes, known = yes & known, np.full_like(known, np.iinfo(known.dtype).max)
+        inputs, masked = pile_prog.lane_rows(rows)
+        yes, known, val, _ = metal.run_c(lib.derpish, prog, inputs)
+        for i in masked:
+            known[i >> 6] &= ~(np.uint64(1) << np.uint64(i & 63))
         n, pile, key, K, keys = pile_prog.planes_args(piles, yes, known, val)
         out = np.zeros(len(piles) * K, np.int64)
         held = np.zeros(len(piles), np.uint8)
@@ -104,7 +136,20 @@ def native(pile_prog, piles, lang):
         lib.derpish_tally(ctypes.c_long(n), P(pile), P(key), ctypes.c_long(K),
                           P(yes) if pile_prog.feed == "mask" else None, P(known),
                           P(val) if pile_prog.reduce == "sum" else None, P(out), P(held))
-        return pile_prog.answers(piles, out, held, K, keys)
+        if pile_prog.skips_held and pile_prog.reduce == "count" and held.any():
+            # Tally already counted every known yes. A lane can hold a fraction
+            # or overflow even when the interpreter keeps the row. Recount only
+            # the unknown rows, preserving pile boundaries and the original data.
+            valid = np.unpackbits(known.astype("<u8", copy=False).view(np.uint8), bitorder="little", count=n)
+            pending = {}
+            for i in np.flatnonzero(valid == 0):
+                pending.setdefault(pile[i], []).append(rows[i])
+            for p, subset in pending.items():
+                extra = interpreter(prog.T, pile_prog.program, pile_prog.scope, subset)
+                if extra != "held":
+                    out[p] += extra
+                    held[p] = 0
+        return pile_prog.answers(piles, out, held, K, keys, known)
     finally:
         shutil.rmtree(d, ignore_errors=True)
 
@@ -116,15 +161,18 @@ def duck(pile_prog, piles):
     from string import Template
     prog = pile_prog.inner
     rows = [r for p in piles for r in p]
-    enc = prog.encode(rows)
-    df = pd.DataFrame({"c%d" % j: pd.array([v if ok else None for v, ok in zip(*enc[c])], dtype="Int32")
-                       for j, c in enumerate(prog.inputs)})
+    inputs, masked = pile_prog.lane_rows(rows)
+    df = prog.frame(inputs)
     df.insert(0, "rid", np.arange(len(rows)))
     con = duckdb.connect()
     con.register("t", df)
     per = con.execute(to_sql.duckdb_sql(prog, keep="rid")).df()
     per.columns = ["rid", "k", "y", "v"]
-    if pile_prog.skips_held:
+    if masked:
+        per.loc[per["rid"].isin(masked), "k"] = False
+    replay = pile_prog.skips_held and pile_prog.reduce == "count"
+    unknown = per["rid"][~per["k"].fillna(False).astype(bool)].tolist() if replay or pile_prog.feed == "keys" else []
+    if pile_prog.skips_held and not replay:
         per["y"], per["k"] = per["y"].fillna(False) & per["k"].fillna(False), True
     con.register("r", per)
     con.register("piles", pd.DataFrame({"rid": np.arange(len(rows)),
@@ -143,13 +191,27 @@ def duck(pile_prog, piles):
                 cur["by"][prog.decode("col", 0, 1, int(rec[1]))] = int(rec[2])
         else:
             cur["total"] = int(rec[1])
+    if pile_prog.feed == "keys":
+        counts = [res[p]["by"] if p in res else {} for p in range(len(piles))]
+        return pile_prog.group_answers(piles, counts, set(unknown))
+    if unknown:   # as in native(): only the rows the lanes couldn't decide go back to the interpreter (PR 638)
+        pile_of = np.repeat(np.arange(len(piles)), [len(p) for p in piles])
+        pending = {}
+        for i in unknown:
+            pending.setdefault(int(pile_of[i]), []).append(rows[i])
+        for p, subset in pending.items():
+            extra = interpreter(prog.T, pile_prog.program, pile_prog.scope, subset)
+            if extra != "held":
+                cur = res.setdefault(p, {"held": False, "by": {}, "total": 0})
+                cur["total"] += extra
+                cur["held"] = False
     out = []
     for p in range(len(piles)):
         c = res.get(p, {"held": False, "by": {}, "total": 0})
         if c["held"] or (pile_prog.reduce == "sum" and not -2**63 <= c["total"] < 2**63):
             out.append("held")
         else:
-            out.append(c["by"] if pile_prog.feed == "keys" else c["total"])
+            out.append(c["total"])
     return out
 
 
@@ -165,6 +227,7 @@ PROGRAMS = ["count on time", "add up members", "count by month"]
 
 
 def main(n=4000, size=10, write=True):
+    import workbench
     T = workbench.language()
     rows = workbench.bills(n, seed=9)
     piles = [rows[i:i + size] for i in range(0, n, size)]

@@ -10,7 +10,7 @@ const LANES: usize = 64;
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn derpish(in_0p: *const i32, valid_0p: *const u64, n: i64, out_yes: *mut u64, out_known: *mut u64, out_val: *mut i32) {
+pub unsafe extern "C" fn derpish(in_0p: *const i32, valid_0p: *const u64, n: std::os::raw::c_long, out_yes: *mut u64, out_known: *mut u64, out_val: *mut i32) {
     let n = n as usize; let nw = (n + LANES - 1) / LANES;
     let in_0 = std::slice::from_raw_parts(in_0p, nw * LANES); let valid_0 = std::slice::from_raw_parts(valid_0p, nw);
     let out_yes = std::slice::from_raw_parts_mut(out_yes, nw); let out_known = std::slice::from_raw_parts_mut(out_known, nw); let out_val = std::slice::from_raw_parts_mut(out_val, nw * LANES);
@@ -19,9 +19,11 @@ pub unsafe extern "C" fn derpish(in_0p: *const i32, valid_0p: *const u64, n: i64
         // note: field
         let s0_k: u64 = valid_0[w] & ALL; let s0_v: &[i32] = &in_0[base..base + LANES];
         // empty: is empty
-        let s1_k: u64 = ALL & ALL;
-        let mut m1: u64 = 0; for i in 0..LANES { m1 |= ((s0_v[i] == 1) as u64) << i; }
-        let s1_y: u64 = (((!s0_k) & ALL) | (m1 & s0_k)) & ALL;
+        let mut m1: u64 = 0; for i in 0..LANES { m1 |= ((in_0[base + i] == (0_i32)) as u64) << i; }
+        let s1_k: u64 = (s0_k | ((!valid_0[w]) & m1)) & ALL;
+        let mut m2: u64 = 0; for i in 0..LANES { m2 |= ((in_0[base + i] == (0_i32)) as u64) << i; }
+        let mut m3: u64 = 0; for i in 0..LANES { m3 |= ((s0_v[i] <= 1) as u64) << i; }
+        let s1_y: u64 = (((!valid_0[w]) & m2) | (m3 & s0_k)) & ALL;
         out_known[w] = s1_k;
         out_yes[w] = s1_y;
     }

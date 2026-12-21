@@ -1,0 +1,26 @@
+idx,name,value,why
+0,days,3650,Ten years of claims from 2016-01-01; days are stored as a 16-bit day number
+1,routine_per_condition_year,1.6,Clinic visits a year for a condition whose chronic factor is 1 (dx.csv chronic scales it)
+2,episodes_base_year,0.25,Acute episodes a year for a patient with no conditions
+3,episodes_per_condition_year,0.18,Each condition adds this many episodes a year
+4,episodes_per_decade_over_50,0.15,Older patients have more episodes
+5,extra_conditions_mean,1.4,Mean extra conditions beyond the first (geometric; at most six in all)
+6,full_span_share,0.35,Share of patients enrolled for all ten years; the rest join and leave at random
+7,out_of_county_share,0.04,Share of other claims at a provider in a neighbouring county (big care goes to the hub city: settings.csv regional + counties.csv hub)
+8,death_multiplier,1,Scales every setting's death chance (settings.csv death)
+9,dup_rate,0.004,Buster B01: a claim line sent twice
+10,reversal_rate,0.006,Buster B02: a claim reversed by a negative line days later
+11,late_bill_after_death,0.25,Buster B03: share of patients who died that get one more bill after death
+12,impossible_rate,0.04,Buster B05: share of patients aged 12 or under who get a dementia line
+13,zero_los_inpatient,0.003,Buster B06: an inpatient line with no days
+14,impossible_dx,dx:dementia,The condition the impossible-age buster uses (B05)
+15,impossible_age,12,Age at or under which dementia is held as impossible
+16,known_no_after_days,183,Planes (PR 541 derive.csv): a 'no' is known after six months enrolled
+17,approve_after_claims,2,Planes (PR 541 derive.csv): two kept claims approve a yes; one proposes it
+18,approve_no_after_days,365,Planes (PR 541 derive.csv): a 'no' is approved after twelve months enrolled
+19,inpatient_setting,setting:inpatient,The setting in settings.csv that is the hospital stay (for B06)
+20,usual_provider_share,0.8,Share of claims at the patient's usual provider for that setting; makes the referral network real
+21,links_skip_clinic_to_clinic,1,"The referral web leaves out clinic-to-clinic hops (routine visits at another office), so the lines are referrals and transfers"
+22,price_rise_per_year,0.035,Paid amounts rise this much a year from 2016 (simple; no compounding)
+23,winter_amplitude,0.3,Episodes are this much more common at the January peak than on average (and less in July); dx.csv winter adds per condition
+24,attribution_lookback_days,730,Attribution (rows/attribution.csv) counts clinic visits in the last two years of a patient's time in the plan

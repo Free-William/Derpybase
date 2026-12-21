@@ -12,7 +12,7 @@
   function el(n, a, p) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
 
   /* ---- nubs ---- */
-  function scheme() { var s = localStorage.getItem('suite.nubs'); return R.nubs.filter(function (r) { return r.scheme === s; })[0] || R.nubs.filter(function (r) { return r.default === '1'; })[0]; }
+  function scheme() { var s = null; try { s = localStorage.getItem('suite.nubs'); } catch (e) {} return R.nubs.filter(function (r) { return r.scheme === s; })[0] || R.nubs.filter(function (r) { return r.default === '1'; })[0]; }
   function mark(by, v) { return R.nub_marks.filter(function (m) { return m.by === by && m.value === v; })[0] || R.nub_marks.filter(function (m) { return m.by === 'none'; })[0]; }
   function nubLook(f) {
     var sc = scheme(), val = function (by) { return by === 'kind' ? f.kind : by === 'origin' ? (f.synthetic === '1' ? 'synthetic' : 'observed') : ''; };
@@ -145,5 +145,5 @@
     [].slice.call(sv.querySelectorAll('.mk')).forEach(function (n) { n.addEventListener('contextmenu', function (e) { e.preventDefault(); var x = n.__info.filt, l = x && L.filter(function (q) { return S.fieldOf(ds, q.a).label === x[1] || S.fieldOf(ds, q.b).label === x[1]; })[0]; SUITE_ACTIONS.open('link', { data: l ? [l.a, l.b] : [], link: l }, e.clientX, e.clientY); }); });
   }
   window.SUITE_FIELDS = { chip: chip, links: links, connections: connections, decorate: decorate, sockets: sockets, nub: nub, nubLook: nubLook, mini: mini, scheme: scheme, groups: groups, custom: custom, save: save, label: label,
-    setScheme: function (s) { localStorage.setItem('suite.nubs', s); } };
+    setScheme: function (s) { try { localStorage.setItem('suite.nubs', s); } catch (e) {} } };
 })();

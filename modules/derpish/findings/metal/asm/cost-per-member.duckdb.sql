@@ -9,9 +9,9 @@ SELECT s4_k, FALSE, s4_v FROM (
     c2 AS s2_v,
     -- total: times
     ((s0_k AND s1_k) AND coalesce((CAST(s0_v AS BIGINT) * s1_v) BETWEEN -2147483648 AND 2147483647, FALSE)) AS s3_k,
-    (CAST(s0_v AS BIGINT) * s1_v) AS s3_v,
+    CASE WHEN s3_k THEN (CAST(s0_v AS BIGINT) * s1_v) END AS s3_v,
     -- per member: divided by
     ((s3_k AND s2_k) AND coalesce(CASE WHEN s2_v = 0 THEN FALSE ELSE s3_v % s2_v = 0 AND (CAST(s3_v AS BIGINT) // s2_v) BETWEEN -2147483648 AND 2147483647 END, FALSE)) AS s4_k,
-    CASE WHEN s2_v <> 0 THEN CAST(s3_v AS BIGINT) // s2_v END AS s4_v
+    CASE WHEN s4_k THEN CASE WHEN s2_v <> 0 THEN CAST(s3_v AS BIGINT) // s2_v END END AS s4_v
   FROM t
 )

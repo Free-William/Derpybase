@@ -129,6 +129,22 @@ class RoundTrips(unittest.TestCase):
         ir2 = b.import_tableau(b.to_tds(self.ir))
         self.assertEqual(b.diff(self.c0, b.canonical(ir2)), [])
 
+    def test_second_trip_and_cross_tool(self):
+        via_tds = b.import_tableau(b.to_tds(self.ir))
+        via_both = b.import_bim(b.to_bim(via_tds))
+        self.assertEqual(b.diff(self.c0, b.canonical(via_both)), [])
+
+    def test_tableau_without_derpy_attribute(self):
+        """If Tableau drops the user:derpy attribute on re-save (untested), what survives is the native part."""
+        tds = re.sub(r' user:derpy="[^"]*"', "", b.to_tds(self.ir))
+        lost = b.diff(self.c0, b.canonical(b.import_tableau(tds)))
+        self.assertTrue(lost)   # descriptions come back with the caveats folded in, folders flattened, etc.
+        self.assertFalse([d for d in lost if "/relationships" in d or "/datatype" in d])
+
+    def test_measure_ids_survive(self):
+        ir2 = b.import_bim(b.to_bim(self.ir))
+        b.tmdl_files(ir2)   # formulas still resolve after the trip (measure ids travel in the DERPY annotation)
+
     def test_tableau_format_edits(self):
         b.column(self.ir["tables"][1], "cost_cents")["format"] = "decimal:1"
         original = b.to_tds(self.ir)
@@ -145,22 +161,6 @@ class RoundTrips(unittest.TestCase):
                         field = next(f for t in trip["tables"] for f in t[group] if f["name"] == name)
                         self.assertEqual(field.get("format"), expected)
                 self.assertEqual(sum("default-format" in r["why"] for r in back["inventory"]["unresolved"]), 2)
-
-    def test_second_trip_and_cross_tool(self):
-        via_tds = b.import_tableau(b.to_tds(self.ir))
-        via_both = b.import_bim(b.to_bim(via_tds))
-        self.assertEqual(b.diff(self.c0, b.canonical(via_both)), [])
-
-    def test_tableau_without_derpy_attribute(self):
-        """If Tableau drops the user:derpy attribute on re-save (untested), what survives is the native part."""
-        tds = re.sub(r' user:derpy="[^"]*"', "", b.to_tds(self.ir))
-        lost = b.diff(self.c0, b.canonical(b.import_tableau(tds)))
-        self.assertTrue(lost)   # descriptions come back with the caveats folded in, folders flattened, etc.
-        self.assertFalse([d for d in lost if "/relationships" in d or "/datatype" in d])
-
-    def test_measure_ids_survive(self):
-        ir2 = b.import_bim(b.to_bim(self.ir))
-        b.tmdl_files(ir2)   # formulas still resolve after the trip (measure ids travel in the DERPY annotation)
 
 
 class Imports(unittest.TestCase):

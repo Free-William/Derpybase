@@ -22,6 +22,12 @@ The four play-starter moves, pass, "put a belief at risk" and "name the operatio
 
 Credit a trail for transfer (another application can use the finding) or a reproducible limit. Never for the surprise count, and a pass is never a failure.
 
-## Not built yet
+## Find and deal trails
 
-`trails.py` (the convergence finder and an incentive-weighted deal) and the bubbles page go to Codex and Antigravity first (playbook P61); the brief is `PACKET.md`.
+Run `python modules/trails/trails.py check`, then `converge` to refresh `views/converge.csv`. Run `python modules/trails/trails.py deal --person will --home workshop --size 4` for three ranked leads and one wildcard. Run `python modules/trails/test_trails.py` for the checks.
+
+Both commands read the source rows afresh. If Deck is absent, the two-column snapshot from claude/deck at 28a2f3e2 supplies the card names and revisit conditions. Every revisit field in that snapshot was empty. No pilot answers are inputs.
+
+The first pass found 150 phrase matches, including boilerplate such as “wrong answer”. The saved filter takes two to six consecutive words, requires four distinct content words for an unfamiliar phrase, and admits short phrases with an explicit test proposal in pieces.csv. The rows in that file were selected after inspecting the first pass. Row order sets display priority. Each candidate keeps both source excerpts. Identical word sequences count once. Shared branch, decision, evidence, or brief identifiers suppress a match. briefs.csv also groups suspected echoes conservatively. Unrecorded common origins can still slip through, so check the underlying rows before claiming independence.
+
+ratings.csv records provisional judgments, with a reason and a suggested card. Multiply by signed signal weights, then add matching home nudges at archetype_share. The remaining share funds human incentives. Direct requests use the learned share. Goals require two matching content words and use the strongest applicable learned or guided share. Unknown people use default guidance without borrowing Will's goals. The wildcard goes to a low-ranked item, preferring one far from the person's goals. The wildcard preference never changes a ranked score. The bubbles page remains a separate build.

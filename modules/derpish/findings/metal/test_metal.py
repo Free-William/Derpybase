@@ -299,6 +299,32 @@ def m12_batches_and_groups():
     ok(refused, "a group key that may be a month or a text is refused, not split")
 
 
+def m13_booking_minutes():
+    """B35: a minute inherited through arithmetic and min/max must never decode as a text code."""
+    import fuzz
+    T = lower.dl.Language()
+    steps = [dict(name=n, word=w, args=a) for n, w, a in [
+        ("finish", "field", 'row|"finish"'), ("low", "plus", "finish|1"),
+        ("room", "at least", "60|low"), ("start", "larger of", "low|1"),
+        ("minute", "smaller of", "start|60"), ("answer", "either", 'room|minute|"full"')]]
+    fuzz.install(T, "booking", steps, "answer")
+    p = lower.Program(T, "booking", fuzz.SCOPE, "row")
+    p.encode([{"finish": None}])
+    ok(p.static_unit("minute", p.kinds) is None, "no minute type inferred from a missing input")
+    rows = [{"finish": n} for n in (0, 1, 2, 60)]
+    try:
+        p.encode(rows)
+        refused = False
+    except NotImplementedError as e:
+        refused = "can't be read back" in str(e)
+    ok(refused, "refuse minutes 1, 2, 3 sharing an answer with the text full")
+    steps[-1]["args"] = "room|minute|0"
+    fuzz.install(T, "booking", steps, "answer")
+    p = lower.Program(T, "booking", fuzz.SCOPE, "row")
+    p.encode(rows)
+    ok(p.static_unit("minute", p.kinds) == "number", "a numeric alternative keeps the minute lane numeric")
+
+
 if __name__ == "__main__":
     T = lower.dl.Language(packs=bits.PACKS)
     m1_c_agrees(T)
@@ -313,6 +339,7 @@ if __name__ == "__main__":
     m10_contract()
     m11_breakit()
     m12_batches_and_groups()
+    m13_booking_minutes()
     bad = sum(1 for g, _ in RESULTS if not g)
     print("%d/%d metal checks pass" % (len(RESULTS) - bad, len(RESULTS)))
     sys.exit(1 if bad else 0)

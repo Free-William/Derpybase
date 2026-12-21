@@ -2,6 +2,7 @@ kind,key,value,note
 mode,strict,fail-closed,Do not write merged output when holds exist; emit conflict report and exit 1
 mode,superposition,valid-base-plus-holds,Write valid CSV with clean merges applied and disputed cells held in companion holds CSV; still exit 1
 conflict,duplicate-header,hold,Refuse silent DictReader column overwrite (CXB07/CXD09)
+conflict,row-width-mismatch,hold,Refuse silent truncation or padding when a CSV record has more or fewer cells than the header
 conflict,duplicate-key,hold,Refuse ambiguous row merge when key values repeat within one input
 conflict,no-unique-key,hold,Refuse 3-way row merge when no explicit or unique first-column key exists
 conflict,column-modify-delete,hold,One branch dropped a column that the other branch edited

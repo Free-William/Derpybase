@@ -70,11 +70,28 @@ def read_positional(text):
 
 def read_table(text):
     """Parse CSV into (cols, dict_rows, dup_headers). Returns empty rows if duplicate headers exist."""
-    cols, records, dups = read_positional(text)
-    if dups:
-        return cols, [], dups
-    rows = [{name: val for _, name, val in rec if name in cols} for rec in records]
-    return cols, rows, []
+    cols, rows, dups, _ = read_table_checked(text)
+    return cols, rows, dups
+
+
+def read_table_checked(text):
+    """Parse CSV into (cols, dict_rows, dup_headers, width_issues) without silent overflow/short normalization."""
+    if not text or not text.strip():
+        return [], [], [], []
+    reader = csv.reader(io.StringIO(text, newline=""))
+    cols = next(reader, [])
+    dups = sorted(c for c, n in Counter(cols).items() if n > 1)
+    width_issues = []
+    rows = []
+    for rec_num, raw in enumerate(reader, start=1):
+        if len(raw) != len(cols):
+            width_issues.append((rec_num, len(raw), len(cols), list(raw)))
+            continue
+        if not dups:
+            rows.append(dict(zip(cols, raw)))
+    if dups or width_issues:
+        return cols, [], dups, width_issues
+    return cols, rows, [], []
 
 
 def _hash_records(cols, records, sort_rows=False):
@@ -186,15 +203,24 @@ def merge_tables(base_text, ours_text, theirs_text, key=None, rules=None):
             "reason": note,
         })
 
-    base_c, base_r, base_dups = read_table(base_text)
-    ours_c, ours_r, ours_dups = read_table(ours_text)
-    theirs_c, theirs_r, theirs_dups = read_table(theirs_text)
+    base_c, base_r, base_dups, base_widths = read_table_checked(base_text)
+    ours_c, ours_r, ours_dups, ours_widths = read_table_checked(ours_text)
+    theirs_c, theirs_r, theirs_dups, theirs_widths = read_table_checked(theirs_text)
 
     for side, dups in (("base", base_dups), ("ours", ours_dups), ("theirs", theirs_dups)):
         for d in dups:
             add_hold("duplicate-header", "", d, side if side == "base" else "",
                      side if side == "ours" else "", side if side == "theirs" else "",
                      f"duplicate column header {d!r} in {side}; DictReader would silently drop one column")
+
+    for side, widths in (("base", base_widths), ("ours", ours_widths), ("theirs", theirs_widths)):
+        for rec_num, actual, expected, raw in widths:
+            raw_repr = ",".join(raw)
+            add_hold("row-width-mismatch", f"{side}:record#{rec_num}", f"width:{actual}!=header:{expected}",
+                     raw_repr if side == "base" else "",
+                     raw_repr if side == "ours" else "",
+                     raw_repr if side == "theirs" else "",
+                     f"{side} record {rec_num} has {actual} cell(s) vs {expected} header column(s); refusing silent drop or padding")
 
     if holds:
         return {"ok": False, "key": None, "cols": ours_c or base_c, "rows": [], "holds": holds,
@@ -475,7 +501,9 @@ def main(argv):
         res = merge_tables(_read_file(base_p), _read_file(ours_p), _read_file(theirs_p), key=key)
         if holds_path and res["holds"]:
             write_holds(holds_path, res["holds"])
-        if res["ok"] or mode == "superposition":
+        structural = {"duplicate-header", "row-width-mismatch", "no-unique-key", "duplicate-key"}
+        has_structural = any(h["kind"] in structural for h in res["holds"])
+        if res["ok"] or (mode == "superposition" and not has_structural):
             if out_path and res["cols"]:
                 with open(out_path, "w", encoding="utf-8", newline="") as fh:
                     fh.write(format_csv(res["cols"], res["rows"]))

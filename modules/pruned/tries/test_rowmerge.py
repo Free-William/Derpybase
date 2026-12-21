@@ -287,6 +287,48 @@ class RowMergeUnitTests(unittest.TestCase):
             self.assertEqual(rowmerge.main(["compare-digest", pa, pb]), 0)
             self.assertEqual(rowmerge.main(["compare-digest", pa, pc]), 1)
 
+    def test_overflow_and_short_rows_held_without_silent_loss(self):
+        base = "id,x\n1,a\n"
+        # Two-sided conflicting overflow cells (Codex PR 851 finding)
+        res_both = rowmerge.merge_tables(base, "id,x\n1,a,LEFT\n", "id,x\n1,a,RIGHT\n", key="id")
+        self.assertFalse(res_both["ok"])
+        self.assertEqual(len(res_both["holds"]), 2)
+        self.assertTrue(all(h["kind"] == "row-width-mismatch" for h in res_both["holds"]))
+        self.assertEqual({h["row_key"] for h in res_both["holds"]}, {"ours:record#1", "theirs:record#1"})
+        self.assertEqual(res_both["holds"][0]["ours_value"], "1,a,LEFT")
+        self.assertEqual(res_both["holds"][1]["theirs_value"], "1,a,RIGHT")
+
+        # One-sided overflow cell
+        res_one = rowmerge.merge_tables(base, "id,x\n1,a,EXTRA\n", base, key="id")
+        self.assertFalse(res_one["ok"])
+        self.assertEqual(len(res_one["holds"]), 1)
+        self.assertEqual(res_one["holds"][0]["kind"], "row-width-mismatch")
+        self.assertEqual(res_one["holds"][0]["row_key"], "ours:record#1")
+
+        # Short row (fewer cells than header)
+        res_short = rowmerge.merge_tables(base, base, "id,x\n1\n", key="id")
+        self.assertFalse(res_short["ok"])
+        self.assertEqual(len(res_short["holds"]), 1)
+        self.assertEqual(res_short["holds"][0]["kind"], "row-width-mismatch")
+        self.assertEqual(res_short["holds"][0]["row_key"], "theirs:record#1")
+
+    def test_strict_git_driver_failure_on_overflow_leaves_ours_intact(self):
+        with tempfile.TemporaryDirectory() as td:
+            pb = os.path.join(td, "base.csv")
+            po = os.path.join(td, "ours.csv")
+            pt = os.path.join(td, "theirs.csv")
+            ours_bytes = b"id,x\n1,a,LEFT\n"
+            with open(pb, "wb") as fh:
+                fh.write(b"id,x\n1,a\n")
+            with open(po, "wb") as fh:
+                fh.write(ours_bytes)
+            with open(pt, "wb") as fh:
+                fh.write(b"id,x\n1,a,RIGHT\n")
+            rc = rowmerge.main(["--git-driver", pb, po, pt, "--key", "id"])
+            self.assertEqual(rc, 1)
+            with open(po, "rb") as fh:
+                self.assertEqual(fh.read(), ours_bytes)
+
 
 if __name__ == "__main__":
     unittest.main()

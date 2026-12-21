@@ -86,9 +86,8 @@ aside td{border-top:1px solid var(--line);padding:5px 4px;vertical-align:top}
 <script>/*FEEL_JS*/</script>
 <script>
 const D = /*ROWS*/null;
-const COLOR = {'dead':'var(--dead)','confirmed-gap':'var(--gap)','to-human':'var(--human)','closed-by-person':'var(--human)',
-  'one-witness':'var(--quirk)','stubborn':'var(--quirk)','not-the-branch':'var(--ours)','revived':'var(--alive)','parked':'var(--park)'};
-const SHAPE = {'dead':'✕','confirmed-gap':'▲','to-human':'!','closed-by-person':'✋','one-witness':'?','stubborn':'??','not-the-branch':'⚙','revived':'↺','parked':'⏸'};
+const COLOR = {}, SHAPE = {};
+D.signals.forEach(s => { COLOR[s.call] = s.color || '#6d6d6d'; SHAPE[s.call] = s.mark || '•'; });
 const play = (c, p) => window.FEEL && FEEL.play(c, p);
 const byId = {}, kids = {};
 D.nodes.forEach(n => { byId[n.id] = n; });

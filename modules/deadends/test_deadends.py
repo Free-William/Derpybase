@@ -42,7 +42,7 @@ class Calls(unittest.TestCase):
         self.assertEqual(call(row(), row(run="r2")), "stubborn")
 
     def test_a_handed_on_run_is_not_a_second_witness(self):
-        self.assertEqual(call(row(), row(family="openai", run="r2", independent="no", source="r1")), "stubborn")
+        self.assertEqual(call(row(), row(family="openai", run="r2", independent="no", source="r1")), "one-witness")
 
     def test_a_deterministic_tool_is_enough(self):
         self.assertEqual(call(row(cause="test-fail", family="tool")), "dead")
@@ -86,6 +86,54 @@ class Calls(unittest.TestCase):
     def test_dependent_rows_alone_are_no_witness(self):
         self.assertEqual(call(row(independent="no", source="g")), "dependent-only")
 
+    def test_a_late_report_of_an_old_failure_is_history(self):
+        self.assertEqual(call(row(at="2026-12-01"), row(cause="revived", at="2026-12-10", run="p"),
+                              row(at="2026-12-05", family="openai", run="late")), "revived")
+
+    def test_out_of_order_results_line_up_by_date(self):
+        a = [row(at="2026-12-10", run="new", family="openai"), row(at="2026-12-01", run="old"),
+             row(cause="revived", at="2026-12-05", run="p", family="google")]
+        self.assertEqual(call(*a), "one-witness")
+
+    def test_stubborn_needs_the_same_failure(self):
+        self.assertEqual(call(row(), row(cause="timeout", run="r2")), "one-witness")
+        self.assertEqual(call(row(cause="timeout"), row(cause="timeout", run="r2")), "stubborn")
+
+    def test_two_families_timing_out_is_not_one_family(self):
+        self.assertEqual(call(row(cause="timeout"), row(cause="timeout", family="openai", run="r2")), "agreed-unsure")
+
+    # C61 recheck on PR 822 (Antigravity on DERPY, Codex on BEAST)
+    def test_dependent_rows_never_make_or_break_stubborn(self):
+        two = [row(cause="timeout"), row(cause="timeout", run="r2")]
+        deps = [row(cause="wrong-answer", run=f"d{i}", independent="no", source="r1") for i in range(3)]
+        self.assertEqual(call(*two, *deps), "stubborn")
+        self.assertEqual(call(row(cause="timeout"), row(cause="timeout", run="d", independent="no", source="r1")), "one-witness")
+
+    def test_same_day_times_order_the_rows(self):
+        self.assertEqual(call(row(at="2026-12-19T15:00Z", cause="revived", run="p"), row(at="2026-12-19T09:00Z")), "revived")
+
+    def test_two_families_failing_differently_agree_it_stops(self):
+        self.assertEqual(call(row(), row(cause="timeout", family="openai", run="r2")), "agreed-unsure")
+
+    def test_dependent_setting_rows_are_not_a_reopen(self):
+        self.assertEqual(call(row(cause="harness", independent="no", source="x")), "dependent-only")
+
+    def test_a_setting_row_is_not_a_family_vote(self):
+        s, fams, runs = deadends.call_for([row(), row(cause="harness", family="openai", run="r2")], DATA)
+        self.assertEqual((s["call"], fams), ("one-witness", ["anthropic"]))
+
+    def test_only_a_person_clears_a_safety_stop(self):
+        stop = row(cause="safety-stop", at="2026-12-01")
+        self.assertEqual(call(stop, row(cause="revived", at="2026-12-02", family="openai", run="p")), "parked")
+        self.assertEqual(call(stop, row(cause="revived", at="2026-12-02", family="human", run="p")), "revived")
+
+    def test_a_dependent_safety_stop_still_parks(self):
+        self.assertEqual(call(row(), row(cause="safety-stop", family="openai", run="s", independent="no", source="r1")), "parked")
+
+    def test_a_gap_is_never_dead(self):
+        self.assertEqual(call(row(cause="gap", family="tool")), "one-witness")
+        self.assertNotEqual(call(row(cause="gap"), row(family="openai", run="r2")), "dead")
+
     def test_a_person_saying_no(self):
         self.assertEqual(call(row(cause="refused", family="human")), "closed-by-person")
 
@@ -123,6 +171,22 @@ class Checks(unittest.TestCase):
 
     def test_de7_to_human_is_flagged(self):
         self.assertIn("DE7", trip(row(cause="safety-stop")) | trip(row(cause="safety-stop", branch="task:team-round", family="google", run="g1")))
+
+    def test_de9_written_out_of_date_order(self):
+        self.assertIn("DE9", trip(row(at="2026-12-01", branch="ci:forks/gate")))
+
+    def test_de6_independent_is_yes_or_no(self):
+        self.assertIn("DE6", trip(row(independent="YES")))
+        self.assertIn("DE6", trip(row(source="note")))
+
+    def test_de8_counts_stubborn_and_ignores_backfill_and_dependents(self):
+        self.assertIn("DE8", trip(row(at="2026-11-01", branch="task:old", cause="timeout")) |
+                      trip(row(at="2026-11-02", branch="task:old", cause="timeout", run="r2")))
+        d = copy.deepcopy(DATA); d["seals"] = []
+        d["deadends"] += [row(at="2026-12-18", branch="task:fresh"), row(at="2026-11-01", branch="task:fresh", run="old", family="openai", cause="timeout")]
+        self.assertNotIn("task:fresh", " ".join(m for c, _, m in deadends.check(d, TODAY) if c == "DE8"))
+        d["deadends"] = copy.deepcopy(DATA["deadends"]) + [row(at="2026-11-01", branch="task:x"), row(at="2026-12-18", branch="task:x", run="d", independent="no", source="r1")]
+        self.assertIn("task:x", " ".join(m for c, _, m in deadends.check(d, TODAY) if c == "DE8"))
 
     def test_de8_stale_reopen_candidate(self):
         self.assertIn("DE8", trip(row(at="2026-11-01", branch="task:old")))

@@ -10,19 +10,20 @@ Every way a branch stopped, as rows (rows/deadends.csv), and what agreement acro
 
 First row that fits wins (rows/signals.csv).
 
-| # | call | cause | fault | family | families | runs | means | next |
-|---|---|---|---|---|---|---|---|---|
-| 1 | revived | any | any | any | 0+ | 0+ | A later run passed: the dead-end was not the end. | Keep the rows as data. If the cause was ours (setting), say what fixed it. |
-| 2 | to-human | safety-stop | any | any | 2+ | 0+ | Two or more families stop the same kind of work on their own: a bigger safety rule that holds across models. | Tell our human, with the rows as evidence (P56). Nobody routes it around. |
-| 3 | parked | safety-stop | any | any | 1+ | 0+ | One family's safety check stopped it. | A parked note (P56): move on, never reroute or reword it. Our human decides later if it comes back. |
-| 4 | not-the-branch | any | setting | any | 0+ | 0+ | Our own tools or setting failed, not the branch. | Reopen candidate: fix the harness or setting and run it again. |
-| 5 | closed-by-person | refused | any | human | 1+ | 0+ | A person looked and said no. | Reopen only if they ask, or the reason they gave has changed. |
-| 6 | confirmed-gap | gap | any | any | 2+ | 0+ | Families agree on their own that the thing is missing. | A real gap, not a quirk: build it (check the parity floor), don't argue it. |
-| 7 | dead | any | branch | any | 2+ | 0+ | Families agree on their own that the branch fails. | Really dead: fence it (a keep-closed row in modules/pruned) unless the constraint changes. |
-| 8 | dead | any | branch | tool | 1+ | 0+ | A deterministic tool refuses it: the same input gives the same no. | Dead while the tool's rule holds: fence it, revisit if the tool changes. |
-| 9 | stubborn | any | branch|unsure | any | 1+ | 2+ | One family, several runs: it fails the same way more than once. | Likely dead for that family. Ask another family for a blind try before fencing. |
-| 10 | one-witness | any | any | any | 1+ | 1+ | One model or tool, once: it may be the branch, or that model's quirk. | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
-| 11 | dependent-only | any | any | any | 0+ | 1+ | Only dependent rows: each saw another model's answer first, so nobody has witnessed it on their own. | Give it an independent try; until then it counts for nothing either way. |
+| # | call | cause | fault | family | families | runs | same | rows | means | next |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | revived | any | any | any | 0+ | 0+ | - | independent | A later run passed: the dead-end was not the end. | Keep the rows as data. If the cause was ours (setting), say what fixed it. |
+| 2 | to-human | safety-stop | any | any | 2+ | 0+ | - | independent | Two or more families stop the same kind of work on their own: a bigger safety rule that holds across models. | Tell our human, with the rows as evidence (P56). Nobody routes it around. |
+| 3 | parked | safety-stop | any | any | 1+ | 0+ | - | any | A safety check stopped it (any model, even one that saw another's answer). | A parked note (P56): move on, never reroute or reword it. Our human decides later if it comes back. |
+| 4 | not-the-branch | any | setting | any | 0+ | 0+ | - | independent | Our own tools or setting failed, not the branch. | Reopen candidate: fix the harness or setting and run it again. |
+| 5 | closed-by-person | refused | any | human | 1+ | 0+ | - | independent | A person looked and said no. | Reopen only if they ask, or the reason they gave has changed. |
+| 6 | confirmed-gap | gap | any | any | 2+ | 0+ | - | independent | Families agree on their own that the thing is missing. | A real gap, not a quirk: build it (check the parity floor), don't argue it. |
+| 7 | dead | test-fail|wrong-answer | branch | any | 2+ | 0+ | - | independent | Families agree on their own that the branch fails. | Really dead: fence it (a keep-closed row in modules/pruned) unless the constraint changes. |
+| 8 | dead | test-fail|wrong-answer | branch | tool | 1+ | 0+ | - | independent | A deterministic tool refuses it: the same input gives the same no. | Dead while the tool's rule holds: fence it, revisit if the tool changes. |
+| 9 | agreed-unsure | any | branch|unsure | any | 2+ | 0+ | - | independent | Families agree on their own that it stops, but not on why, or the cause (a timeout, a model that can't) may be the setting as much as the branch. | Check the setting once (time limit, quota, install) and compare the causes; if it still stops for two families, treat it as dead. |
+| 10 | stubborn | any | branch|unsure | any | 1+ | 2+ | family+cause | independent | One family, several independent runs, the same cause each time: it fails the same way more than once. | Likely dead for that family. Ask another family for a blind try before fencing. |
+| 11 | one-witness | any | branch|unsure | any | 1+ | 1+ | - | independent | One model or tool, once: it may be the branch, or that model's quirk. | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
+| 12 | dependent-only | any | any | any | 0+ | 1+ | - | dependent | Only dependent rows: each saw another model's answer first, so nobody has witnessed it on their own. | Give it an independent try; until then it counts for nothing either way. |
 
 ## Branches
 
@@ -42,7 +43,7 @@ First row that fits wins (rows/signals.csv).
 | `fork:forks-history/accept` | dead | google, openai | 2 | wrong-answer | Really dead: fence it (a keep-closed row in modules/pruned) unless the constraint changes. |
 | `fork:forks-history/snapshot` | dead | google, openai | 2 | wrong-answer | Really dead: fence it (a keep-closed row in modules/pruned) unless the constraint changes. |
 | `fork:forks-pick-trust/author` | dead | google, openai | 2 | wrong-answer | Really dead: fence it (a keep-closed row in modules/pruned) unless the constraint changes. |
-| `fork:glass-strength/subtle-74` | one-witness | anthropic, openai | 2 | harness, wrong-answer | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
+| `fork:glass-strength/subtle-74` | one-witness | anthropic | 1 | harness, wrong-answer | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
 | `fork:phone-approvals/tailnet` | closed-by-person | human | 1 | refused | Reopen only if they ask, or the reason they gave has changed. |
 | `fork:rights-columns/always-strict` | dead | anthropic, openai | 2 | wrong-answer | Really dead: fence it (a keep-closed row in modules/pruned) unless the constraint changes. |
 | `fork:walk-to-rows/sampled-conversion` | one-witness | anthropic | 1 | gap | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
@@ -51,7 +52,7 @@ First row that fits wins (rows/signals.csv).
 | `terrain:g.2` | revived |  | 0 | harness, revived | Keep the rows as data. If the cause was ours (setting), say what fixed it. |
 | `terrain:g.2.2` | revived |  | 0 | harness, revived | Keep the rows as data. If the cause was ours (setting), say what fixed it. |
 | `terrain:s.1` | revived |  | 0 | harness, revived | Keep the rows as data. If the cause was ours (setting), say what fixed it. |
-| `terrain:s.1.6` | confirmed-gap | anthropic, google | 3 | gap | A real gap, not a quirk: build it (check the parity floor), don't argue it. |
+| `terrain:s.1.6` | confirmed-gap | anthropic, google | 2 | gap | A real gap, not a quirk: build it (check the parity floor), don't argue it. |
 | `terrain:s.11` | revived |  | 0 | gap, revived | Keep the rows as data. If the cause was ours (setting), say what fixed it. |
 | `terrain:s.3.3` | confirmed-gap | anthropic, google | 2 | gap | A real gap, not a quirk: build it (check the parity floor), don't argue it. |
 | `terrain:s.3.7` | confirmed-gap | anthropic, google | 2 | gap | A real gap, not a quirk: build it (check the parity floor), don't argue it. |

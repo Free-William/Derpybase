@@ -98,7 +98,7 @@ remembered (the shared feel layer), and less motion stops the bobbing and the bu
 
 Sorting mistakes into kinds is exactly where one family's habits show, so Codex (on BEAST and on DERPY) and Gemini
 sorted the same stores blind ([blind/PACKET.md](blind/PACKET.md)). The fold is in [blind/FOLD.md](blind/FOLD.md):
-seven new kinds named by them (each credited in `named_by`), one merge two families asked for, three merges saved
+eight new kinds named by them (each credited in `named_by`), one merge two families asked for, three merges saved
 until a second family agrees, fifteen dares on the board, and the gamer-check fixes.
 
 ## Principles it leans on (P51)

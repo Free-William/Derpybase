@@ -73,7 +73,12 @@ class Rows:
             for n, r in enumerate(csv.DictReader(f), 2):
                 if r["type"] not in TYPES:
                     raise ValueError("%s/columns.csv line %d: unknown type %r" % (folder, n, r["type"]))
-                self.columns.setdefault(r["table"], {})[r["column"]] = r["type"]
+                table, column, typ = r["table"], r["column"], r["type"]
+                columns = self.columns.setdefault(table, {})
+                if column in columns and columns[column] != typ:
+                    raise ValueError(f"{folder}/columns.csv line {n}: conflicting types for "
+                                     f"{table}.{column}: {columns[column]!r} and {typ!r}")
+                columns[column] = typ
         self._cache = {}
 
     def table(self, name):

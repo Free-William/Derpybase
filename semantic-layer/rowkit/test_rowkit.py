@@ -56,6 +56,25 @@ class Cast(unittest.TestCase):
 
 
 class Folders(unittest.TestCase):
+    def test_conflicting_column_types(self):
+        header = "table,column,type,meaning\n"
+        for first, second in (("text", "int"), ("int", "text")):
+            d = folder({"columns.csv": header + f"a,id,{first},key\na,id,{second},key\n",
+                        "a.csv": "id\n007\n"})
+            self.addCleanup(shutil.rmtree, d)
+            for strict in (False, True):
+                with self.subTest(first=first, strict=strict):
+                    with self.assertRaisesRegex(ValueError, f"columns.csv line 3: .*a.id.*{first}.*{second}"):
+                        rowkit.Rows(d, strict=strict).table("a")
+
+    def test_column_types_are_local_to_each_table(self):
+        d = folder({"columns.csv": "table,column,type,meaning\na,id,text,key\nb,id,int,key\na,id,text,key\n",
+                    "a.csv": "id\n007\n", "b.csv": "id\n007\n"})
+        self.addCleanup(shutil.rmtree, d)
+        rows = rowkit.Rows(d, strict=True)
+        self.assertEqual(rows.tuples("a"), [("007",)])
+        self.assertEqual(rows.tuples("b"), [(7,)])
+
     def test_load_names_the_bad_cell(self):
         d = folder({"columns.csv": "table,column,type,meaning\nt,a,int,\nt,b,text,\n", "t.csv": "a,b\n1,x\nzz,y\n"})
         try:

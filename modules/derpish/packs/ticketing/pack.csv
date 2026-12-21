@@ -1,0 +1,6 @@
+key,value
+name,ticketing
+version,1
+scope,business/ticketing
+needs,business
+says,Offer reopened seats in rank order and skip groups that do not fit.

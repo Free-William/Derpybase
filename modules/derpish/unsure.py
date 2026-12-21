@@ -96,7 +96,7 @@ def instruct(T, scope, lines, voice="little", skin_name=None, takes=()):
         shelf = dl.find_packs(T, dl.words_in(line)) if not got else {}
         if shelf:   # a word a Dialect pack has: say which pack and ask for it, in voice
             w = sorted(shelf, key=lambda x: (-len(x), x))[0]
-            asks.append(T.voices[(voice if (voice, "@pack") in T.voices else "little", "@pack")]["says"].replace("{w}", w).replace("{p}", shelf[w][0]))
+            asks.append(T.voices.get((voice, "@pack"), {"says": "*{w}* is in the {p} pack."})["says"].replace("{w}", w).replace("{p}", shelf[w][0]))
         else:
             asks.append("I don't get %r. Big one, say it the Derpish way?" % line if not got else
                         "%r could mean %d things. Big one, which one?" % (line, len(got)))

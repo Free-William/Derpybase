@@ -1,5 +1,5 @@
 word,lang,template,shape,note
-field,python,{1}[{2}],,
+field,python,"({1} if isinstance({1}, Held) else {1}[{2}])",,Python: a held row passes through as the interpreter does (B35)
 read date,python,"read_date({1}, {2})",,
 day before,python,day_before({1}),,Python: a missing day or the first day holds
 later of,python,"___held2(max, 'later of')(None, {1}, {2})",,Python: preserve the first missing or held side
@@ -18,9 +18,9 @@ count,python,len({1}),,
 group,python,"groups_by({1}, {2})",,
 count each,python,"{k: len(v) for k, v in {1}.items()}",,
 keys of,python,sorted({1}),,
-is one of,python,({1} in {2}),,
+is one of,python,"(lambda x, xs: x if isinstance(x, Held) else xs if isinstance(xs, Held) else x in xs)({1}, {2})",,Python: preserve a held value or list after evaluating both inputs (C53)
 is empty,python,"(not ({1} or """").strip())",,
-is,python,"(({1}) if isinstance(({1}), Held) else ({2}) if isinstance(({2}), Held) else (({1}) == ({2})))",,Python: a held side travels; plain missing is a value
+is,python,"(lambda a, b: a if isinstance(a, Held) else b if isinstance(b, Held) else a == b)({1}, {2})",,"Python: both sides are worked out first, as the interpreter does, so a bad input still raises; a held side travels; plain missing is a value (C55 eager is, Codex on BEAST)"
 not,python,"(({1}) if isinstance(({1}), Held) else (not ({1})))",,Python: a held answer travels on as the interpreter does
 either,python,"(({1}) if isinstance(({1}), Held) else ({2}) if ({1}) else ({3}))",,Python: a held test travels on as the interpreter does
 share out,python,"share_out({1}, {2})",,
@@ -44,16 +44,16 @@ read date,sql,"(CASE WHEN {2} = 'iso' AND TRIM({1}, char(9,10,11,12,13,28,29,30,
 day before,sql,"NULLIF(REPLACE(DATE({1}, '-1 day'), '0300-02-29', '0300-03-01'), '0000-12-31')",,SQL: hold underflow and correct SQLite 3.40.1 rendering March 1 of year 300 as February 29
 later of,sql,"MAX({1}, {2})",,
 earlier of,sql,"MIN({1}, {2})",,
-is one of,sql,"COALESCE({1} IN {2}, 0)",,"SQL: a missing value is not one of them, as in Python (B34 review)"
+is one of,sql,"COALESCE(+({1}) COLLATE BINARY IN {2}, 0)",,"SQL: a missing value is not one of them, as in Python (B34 review)"
 is empty,sql,"(TRIM(COALESCE({1}, ''), char(9, 10, 11, 12, 13, 28, 29, 30, 31, 32, 133, 160, 5760, 8192, 8193, 8194, 8195, 8196, 8197, 8198, 8199, 8200, 8201, 8202, 8232, 8233, 8239, 8287, 12288)) = '')",,SQL: trim every whitespace character recognized by Python str.strip (C55)
-is,sql,({1} = {2}),,
+is,sql,(+({1}) COLLATE BINARY = +({2})),,SQL: unary plus removes SQLite column affinity without changing the stored value
 not,sql,(CASE WHEN {1} THEN 0 ELSE 1 END),,"SQL: a missing value counts as no, as in Python, not as unknown (B34 review)"
 either,sql,(CASE WHEN {1} THEN {2} ELSE {3} END),,
 always,sql,1,,
 is before,sql,({1} < {2}),,
-plus,sql,({1} + {2}),,
-minus,sql,({1} - {2}),,
-times,sql,({1} * {2}),,
+plus,sql,(CASE WHEN typeof({1}) = 'integer' AND typeof({2}) = 'integer' AND abs(CAST({1} AS REAL) + {2}) >= 9.2e18 THEN NULL ELSE ({1} + {2}) END),,"SQL: NULL (held) when whole numbers would pass 64 bits, where SQLite turns them into inexact decimals (C55 numbers, codex/beast)"
+minus,sql,(CASE WHEN typeof({1}) = 'integer' AND typeof({2}) = 'integer' AND abs(CAST({1} AS REAL) - {2}) >= 9.2e18 THEN NULL ELSE ({1} - {2}) END),,"SQL: NULL (held) when whole numbers would pass 64 bits, where SQLite turns them into inexact decimals (C55 numbers, codex/beast)"
+times,sql,(CASE WHEN typeof({1}) = 'integer' AND typeof({2}) = 'integer' AND abs(CAST({1} AS REAL) * {2}) >= 9.2e18 THEN NULL ELSE ({1} * {2}) END),,"SQL: NULL (held) when whole numbers would pass 64 bits, where SQLite turns them into inexact decimals (C55 numbers, codex/beast)"
 smaller of,sql,"MIN({1}, {2})",,
 at least,sql,({1} >= {2}),,
 ending of,sql,"(CASE WHEN INSTR({1}, '.') = 0 THEN '' ELSE LOWER(REPLACE({1}, RTRIM({1}, REPLACE({1}, '.', '')), '')) END)",,
@@ -61,7 +61,7 @@ month of,sql,"SUBSTR({1}, 1, 7)",,
 year of,sql,"SUBSTR({1}, 1, 4)",,
 rows of file,python,"list(csv.DictReader(open(os.path.join({1}, {2}), newline="""", encoding=""utf-8"")))",py-367fa9b38584,code-as-layer P002 (PR 408): the same read; its encoding and newline are slots there
 divided by,python,"divided_by({1}, {2})",,
-divided by,sql,(CASE WHEN {2} = 0 THEN NULL ELSE CAST({1} AS REAL) / {2} END),,SQL: NULL stands for held (divided by zero)
+divided by,sql,(CASE WHEN {2} = 0 THEN NULL WHEN (typeof({1}) = 'integer' AND ({1} > 9007199254740992 OR {1} < -9007199254740992)) OR (typeof({2}) = 'integer' AND ({2} > 9007199254740992 OR {2} < -9007199254740992)) THEN NULL ELSE CAST({1} AS REAL) / {2} END),,"SQL: NULL stands for held (divided by zero, or a whole number past 2^53 that SQLite would round before dividing; C55 numbers)"
 add up each,python,"{k: sum({2}(x) for x in v) for k, v in {1}.items()}",,
 divide each,python,"{___key: (divided_by(___amount, {2}[___key]) if ___key in {2} else Held('no %s to divide by' % ___key)) for ___key, ___amount in {1}.items()}",,
 each pile,python,"{k: {2}(v) for k, v in {1}.items()}",,
@@ -69,7 +69,7 @@ values of,python,[{1}[___key] for ___key in sorted({1})],,
 add up,python,sum({1}),,
 try each,python,"{___option: (lambda ___result: {'result': ___result, 'how it went': ___result if isinstance(___result, Held) else {3}(___result)})((___apply(___option, {2}) if isinstance(___option, str) else ___option({2}))) for ___option in {1}}",,"Python: runs each way and judges it, as the interpreter does (B34 review)"
 unsure as,python,"Held({2}, {1})",,
-your way,python,"Held('your way: %s' % {1}, 'cannot judge')",,
+your way,python,"(lambda intent, item: Held('your way: %s' % intent, 'cannot judge'))({1}, {2})",,"Python: the thing handed over is worked out too, as the interpreter does (C55 eager is)"
 in order of,python,"held_last({1}, {2})",,Python: held keys sort after every value in input order
 first of,python,(({1})[0] if ({1}) else Held('nothing to take the first of')),,Python: an empty list holds as the interpreter does (B35 diaries)
 last of,python,(({1})[-1] if ({1}) else Held('nothing to take the last of')),,Python: an empty list holds as the interpreter does
@@ -103,7 +103,7 @@ smallest of,python,smallest_of({1}),,
 largest of,python,largest_of({1}),,
 first n of,python,"first_n_of({1}, {2})",,
 last n of,python,"last_n_of({1}, {2})",,
-rounded to,python,"___held2(rounded_to, 'rounded to')(None, {1}, {2})",,
+rounded to places,python,"___held2(rounded_to, 'rounded to places')(None, {1}, {2})",,
 is within,python,"___held3(lambda a, b, t: abs(a - b) <= t, 'is within')({1}, {2}, {3})",,
 next after,python,"next_after({1}, {2})",,
 every nth,python,"every_nth({1}, {2})",,
@@ -129,12 +129,37 @@ not in,python,[x for x in {1} if x not in {2}],,
 nearest of,python,"(held_last({1}, {2})[0] if ({1}) else Held('nothing to take the nearest of'))",,
 week of,sql,"DATE({1}, '-' || ((CAST(strftime('%w', {1}) AS INTEGER) + 6) % 7) || ' days')",,
 day of month,sql,"(CASE WHEN {2} BETWEEN 1 AND CAST(strftime('%d', date({1} || '-01', '+1 month', '-1 day')) AS INTEGER) THEN {1} || '-' || printf('%02d', {2}) END)",,
-rounded down to,python,"___held2(lambda x, p: rounded_dir(x, p, 'down'), 'rounded down to')(None, {1}, {2})",,
-rounded up to,python,"___held2(lambda x, p: rounded_dir(x, p, 'up'), 'rounded up to')(None, {1}, {2})",,
+rounded down to places,python,"___held2(lambda x, p: rounded_dir(x, p, 'down'), 'rounded down to places')(None, {1}, {2})",,
+rounded up to places,python,"___held2(lambda x, p: rounded_dir(x, p, 'up'), 'rounded up to places')(None, {1}, {2})",,
 pair up,python,"pair_up({1}, lambda pr: {2}(pr))",,
 lasting,python,"dict({1}, lasts={2})",,
 ahead of,python,"dict({1}, before={2}, lead={3})",,
 undo,python,"dict(act='undo', what={1})",,
-rounded up to a multiple of,python,"___held2(lambda x, n: multiple(x, n, 'up'), 'rounded up to a multiple of')(None, {1}, {2})",,
-rounded down to a multiple of,python,"___held2(lambda x, n: multiple(x, n, 'down'), 'rounded down to a multiple of')(None, {1}, {2})",,
+rounded up to nearest,python,"___held2(lambda x, n: multiple(x, n, 'up'), 'rounded up to nearest')(None, {1}, {2})",,
+rounded down to nearest,python,"___held2(lambda x, n: multiple(x, n, 'down'), 'rounded down to nearest')(None, {1}, {2})",,
 according to,python,"dict(value={1}, source={2})",,
+can,python,"dict(who={1}, can={2})",,
+who can,python,"who_can({1}, {2})",,
+rounded to nearest,python,"___held2(lambda x, n: multiple(x, n, 'nearest'), 'rounded to nearest')(None, {1}, {2})",,
+local time,python,"local_time({1}, {2}, {3}, {4})",,
+every day at,python,"every_day_at({1}, {2}, {3}, {4})",,
+day each month,python,"day_each_month({1}, {2}, {3})",,
+is whole number,python,(type({1}) is int),,
+allowed only for,python,"dict({1}, only={2})",,
+is allowed,python,"is_allowed({1}, {2})",,
+match by,python,"match_by({1}, {2}, {3})",,
+hours between,python,"___held2(lambda a, b: fractions.Fraction(int((b - a).total_seconds()), 3600), 'hours between')(None, {1}, {2})",,
+numbered from,python,"[{'n': int({2}) + i, 'item': x} for i, x in enumerate({1})]",,
+from place,python,"(list({1})[int({2}) - 1:] if int({2}) >= 1 else Held('place before the first', 'cannot judge'))",,
+length of,python,"({1} if isinstance({1}, Held) else len(str({1})))",,
+lines of,python,"({1} if isinstance({1}, Held) else str({1}).splitlines())",,
+median of,python,median_of({1}),,
+match all by,python,"match_all_by({1}, {2}, {3})",,
+compare,python,"compare({1}, {2})",,
+split at,python,"split_at({1}, {2}, {3})",,
+set aside,python,"set_aside({1}, {2})",,
+first where,python,"first_where({1}, {2})",,
+is between,python,"___held3(lambda x, lo, hi: lo <= x <= hi, 'is between')({1}, {2}, {3})",,
+distance between,python,"___held2(lambda a, b: abs(a - b), 'distance between')(None, {1}, {2})",,
+whole number field,python,"whole_field({1}, {2})",,
+whole number field,sql,@whole column,,"SQL: only a stored integer passes; the reason names a blank or a wrong value (keep typed inputs in an untyped or STRICT ANY table: INTEGER affinity turns '01' into 1)"

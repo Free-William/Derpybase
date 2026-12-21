@@ -33,3 +33,4 @@ lasting,high,A state that lasts (hold the price for ten days) had no word.,{1} w
 ahead of,high,An offset before an event (start the click two bars before I come in); units such as bars stay in packs.,{1} with its before set to {2} and its lead set to {3},with
 undo,high,Undo is a new row pointing at the act it reverses; keep and not leave out what must stay (the refund).,"a row with its act set to ""undo"" and its what set to {1}",new row|with
 according to,high,Where a fact came from was lost: the source stays beside the value as a field the reader sees.,a row with its value set to {1} and its source set to {2},new row|with
+allowed only for,high,Who is allowed (only the duty manager may change it) was the biggest loss.,{1} with its only set to {2},with

@@ -216,6 +216,8 @@ def divided_by(a, b):
     """A rate. Dividing by zero can't be worked out, so it is held, never guessed; a held side stays held."""
     if isinstance(a, Held) or isinstance(b, Held):
         return a if isinstance(a, Held) else b
+    if a is None or b is None:  # B35 null cents (Codex on BEAST): a missing side holds, as plus and minus do
+        return Held("nothing on one side of divided by", "missing")
     return Held("divided by zero") if b == 0 else a / b
 
 
@@ -368,10 +370,28 @@ def multiple(x, n, way):
     """x rounded up or down to a whole number of n (R26: trays of 12); a step of 0 or less can't be judged."""
     if n <= 0:
         return Held("no step of %s to round to" % n, "cannot judge")
-    k = fractions.Fraction(x) / fractions.Fraction(n)
-    whole = -((-k.numerator) // k.denominator) if way == "up" else k.numerator // k.denominator
-    out = whole * fractions.Fraction(n)
+    k = fractions.Fraction(str(x)) / fractions.Fraction(str(n))
+    if way == "nearest":  # R32: nearest five minutes, nearest quarter; a half goes away from zero, as people round by hand
+        whole = int((decimal.Decimal(k.numerator) / decimal.Decimal(k.denominator)).quantize(1, rounding=decimal.ROUND_HALF_UP))
+    else:
+        whole = -((-k.numerator) // k.denominator) if way == "up" else k.numerator // k.denominator
+    out = whole * fractions.Fraction(str(n))
     return int(out) if out.denominator == 1 else float(out)
+
+
+def writer_sheet(short=False):
+    """The words a writer is shown: all of them by default; with short=True, those rows/sheet.csv doesn't mark "more".
+    Every word stays in the language and in programs. The short sheet is a trial (PR 613): cutting rare words held
+    meaning under a lenient judge, but one strict-judge f6 sample collapsed on ordering asks, so it isn't the default."""
+    more = {r["word"] for r in more_words()} if short else set()
+    with open(os.path.join(HERE, "rows", "words.csv"), newline="") as f:
+        return [r["word"] for r in csv.DictReader(f) if r["word"] not in more]
+
+
+def more_words():
+    """The words kept off the default writer sheet, with why (rows/sheet.csv)."""
+    with open(os.path.join(HERE, "rows", "sheet.csv"), newline="") as f:
+        return [r for r in csv.DictReader(f) if r["sheet"] == "more"]
 
 
 def habits():
@@ -379,6 +399,176 @@ def habits():
     guidance beat a new word for purpose; habits are tested the same way as words."""
     with open(os.path.join(HERE, "rows", "habits.csv"), newline="") as f:
         return list(csv.DictReader(f))
+
+
+def who_can(rows, what):
+    """Those of the rows who can do what (R31, held-out f3: skill was the worst-kept meaning). A row says what someone
+    can do in its can field: one skill, a list, or skills split by ';' (a can() row is the plain way to write one).
+    A row with no can field holds: nobody said, so leaving them out would be a guess."""
+    out = []
+    for row in rows:
+        if isinstance(row, Held):
+            return row
+        has = row.get("can") if isinstance(row, dict) else None
+        if has is None:
+            return Held("who can: nobody said what %s can do" % (row.get("who", row) if isinstance(row, dict) else row), "missing")
+        skills = has if isinstance(has, (list, tuple, set)) else [x.strip() for x in str(has).split(";")]
+        if what in skills:
+            out.append(row)
+    return out
+
+
+def local_time(day, clock, zone, offset=None):
+    """The one instant a wall clock names (B35 fold, Codex on BEAST): day, clock "HH:MM" and zone give a UTC time.
+    A time the clocks skip holds; when the clocks fall back and two instants fit, the offset (minutes east of UTC)
+    picks one, and without it the ask holds with both readings; an offset that fits neither holds as a disagreement."""
+    import zoneinfo
+    try:
+        tz = zoneinfo.ZoneInfo(str(zone))
+    except (zoneinfo.ZoneInfoNotFoundError, ValueError):
+        return Held("no time zone called %s" % (zone,), "cannot judge")
+    try:
+        h, m = (int(x) for x in str(clock).split(":"))
+        wall = dt.datetime(day.year, day.month, day.day, h, m)
+    except (ValueError, TypeError, AttributeError):
+        return Held("%s on %s is not a clock time" % (clock, day), "cannot judge")
+    fits = {}
+    for fold in (0, 1):
+        at = wall.replace(tzinfo=tz, fold=fold)
+        utc = at.astimezone(dt.timezone.utc)
+        if utc.astimezone(tz).replace(tzinfo=None) == wall:
+            fits[int(at.utcoffset().total_seconds() // 60)] = utc
+    where = "%s %s in %s" % (day, clock, zone)
+    if not fits:
+        return Held("%s never happens: the clocks skip it" % where, "missing")
+    if offset not in (None, ""):
+        return fits.get(int(offset), Held("%s is not at %s minutes from UTC" % (where, offset), "disagree"))
+    if len(fits) > 1:
+        return Held("%s happens twice (%s minutes from UTC): say which" % (where, " or ".join(str(k) for k in sorted(fits))), "readings")
+    return next(iter(fits.values()))
+
+
+def every_day_at(first, days, clock, zone):
+    """The same wall-clock time on each of so many days (B35 recur): step the date, then read the clock in its zone each
+    day, so a clock change never moves the booking. A day whose time is skipped or doubled holds, naming its date."""
+    return [local_time(first + dt.timedelta(days=i), clock, zone) for i in range(int(days))]
+
+
+def day_each_month(n, first, last):
+    """Day n of every month that touches first..last, the last day of a short month standing in (B35 anchor: whole
+    months are worked out before the window is applied, so a one-day view of a booked day still shows it)."""
+    if not 1 <= int(n) <= 31:
+        return Held("there is no day %s of a month" % n, "cannot judge")
+    out, y, m = [], first.year, first.month
+    while (y, m) <= (last.year, last.month):
+        d = dt.date(y, m, min(int(n), calendar.monthrange(y, m)[1]))
+        if first <= d <= last:
+            out.append(d)
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    return out
+
+
+def median_of(xs):
+    """The middle value (f6: median per supplier was lost); holds on an empty list or a hold inside, like smallest of."""
+    xs = list(xs)
+    if not xs:
+        return Held("no middle of nothing", "missing")
+    bad = next((x for x in xs if isinstance(x, Held) or x is None), False)
+    if bad is not False:
+        return bad if isinstance(bad, Held) else Held("a missing value in the list", "missing")
+    xs, k = sorted(xs), len(xs) // 2
+    return xs[k] if len(xs) % 2 else divided_by(xs[k - 1] + xs[k], 2)
+
+
+def is_allowed(who, act):
+    """Whether who may do act (R35, held-out f4: "only the duty manager may change it" was the biggest loss). An act
+    with no only field is anyone's; one with only names who may (one or a list)."""
+    if isinstance(act, Held):
+        return act
+    only = act.get("only") if isinstance(act, dict) else None
+    if only is None:
+        return True
+    return who in (only if isinstance(only, (list, tuple, set)) else [only])
+
+
+def match_by(xs, ys, key):
+    """Each row of xs beside the row of ys with the same key (R36: gate tickets against the release list by bill of
+    lading). No partner holds as missing and two partners hold as readings, in place, so nothing drops silently."""
+    out = []
+    for x in xs:
+        if isinstance(x, Held):
+            out.append(x)
+            continue
+        k = x.get(key)
+        same = [y for y in ys if isinstance(y, dict) and y.get(key) == k]
+        right = same[0] if len(same) == 1 else Held("nothing in the other list with %s %s" % (key, k), "missing") \
+            if not same else Held("%d in the other list with %s %s" % (len(same), key, k), "readings")
+        out.append({"key": k, "this": x, "that": right})
+    return out
+
+
+def match_all_by(xs, ys, key):
+    """match by that keeps every row of both lists (f6: "retain unmatched recordings", "even if one file is missing"):
+    a row with no partner gets None beside it, which the ask said is fine. Two partners still hold as readings."""
+    out, used = [], set()
+    for x in xs:
+        if isinstance(x, Held):
+            out.append(x)
+            continue
+        k = x.get(key)
+        same = [i for i, y in enumerate(ys) if isinstance(y, dict) and y.get(key) == k]
+        used.update(same)
+        right = ys[same[0]] if len(same) == 1 else None if not same else Held("%d in the other list with %s %s" % (len(same), key, k), "readings")
+        out.append({"key": k, "this": x, "that": right})
+    for i, y in enumerate(ys):
+        if i not in used and isinstance(y, dict):
+            out.append({"key": y.get(key), "this": None, "that": y})
+    return out
+
+
+def compare(a, b):
+    """Two values side by side with the change from the first to the second (f6: before/after and A-versus-B asks were
+    written as two numbers and a missing: line). Change holds when a side is held, blank or not a number."""
+    if isinstance(a, Held) or isinstance(b, Held):
+        change = a if isinstance(a, Held) else b
+    elif a is None or b is None:
+        change = Held("nothing on one side to compare", "missing")
+    elif isinstance(a, bool) or isinstance(b, bool) or not all(isinstance(v, __import__('numbers').Number) for v in (a, b)):
+        change = Held("these are not numbers, so only side by side", "cannot judge")
+    else:
+        change = b - a
+    return {"this": a, "that": b, "change": change}
+
+
+def split_at(xs, moment, at):
+    """Rows put into two piles, before a moment and from it on (f6: "before and after switching to synthetic towlines").
+    A row whose own moment is held or blank holds in place, in a pile of its own, so nothing drops silently."""
+    out = {"before": [], "from then on": []}
+    for x in xs:
+        m = moment(x)
+        if isinstance(m, Held) or m is None or isinstance(at, Held) or at is None:
+            out.setdefault("held", []).append(m if isinstance(m, Held) else at if isinstance(at, Held) else Held("no moment for this row", "missing"))
+        else:
+            out["before" if m < at else "from then on"].append(x)
+    return out
+
+
+def set_aside(xs, test):
+    """Rows the test picks are set apart from the rest, before any other rule sees them (f6: "keep fuel boats on their
+    own even if they fit"). The exception is a step of its own, so it wins over what comes after."""
+    out = {"set aside": [], "rest": []}
+    for x in xs:
+        out["set aside" if test(x) is True else "rest"].append(x)
+    return out
+
+
+def first_where(xs, test):
+    """The first row in order that the test says yes to (f6: "the first time the bird comes within six metres"); held as
+    missing when none does."""
+    for x in xs:
+        if test(x) is True:
+            return x
+    return Held("nothing passes the test", "missing")
 
 
 def pair_up(xs, ok, limit=20000):
@@ -453,9 +643,25 @@ def your_way(intent, x):
 
 
 def _field(x, name):
+    if isinstance(x, Held):  # B35 parcel: a held row passes through with its own reason and kind, as other words do
+        return x
     if name not in x:
         raise KeyError("no %r in this row" % name)
     return x[name]
+
+
+def whole_field(x, name):
+    """A field that must be a whole number (B35 input gate, Codex on BEAST): blank or absent holds as missing, and
+    anything else that isn't an exact whole number (text '01', 1.0, yes/no) holds, naming the field and the value,
+    before any sum can quietly use it."""
+    if isinstance(x, Held):
+        return x
+    if not isinstance(x, dict) or name not in x or x[name] is None:
+        return Held("%s is blank" % name, "missing")
+    v = x[name]
+    if type(v) is not int or abs(v) >= 2 ** 63:
+        return Held("%s %r is not a whole number" % (name, v), "cannot judge")
+    return v
 
 
 def _groups(xs, key):
@@ -489,6 +695,7 @@ def _sort(xs):
 
 OPS = {
     "field": lambda r, x, n: _field(x, n),
+    "whole_field": lambda r, x, n: whole_field(x, n),
     "read_date": lambda r, t, f: read_date(t, f),
     "read_cents": lambda r, t: read_cents(t),
     "day_before": lambda r, d: day_before(d),
@@ -534,7 +741,7 @@ OPS = {
     "largest_of": lambda r, xs: largest_of(xs),
     "first_n_of": lambda r, xs, n: first_n_of(xs, n),
     "last_n_of": lambda r, xs, n: last_n_of(xs, n),
-    "rounded_to": _held2(rounded_to, "rounded to"),
+    "rounded_to": _held2(rounded_to, "rounded to places"),
     "is_within": lambda r, a, b, t: _held3(lambda a, b, t: abs(a - b) <= t, "is within")(a, b, t),
     "next_after": lambda r, xs, x: next_after(xs, x),
     "every_nth": lambda r, xs, n: every_nth(xs, n),
@@ -553,11 +760,34 @@ OPS = {
     "message": lambda r, who, what, how: {"act": "message", "who": who, "what": what, "how": how},
     "days_after_within": lambda r, a, b, n: _held3(lambda a, b, n: 0 <= (a - b).days <= n, "days after within")(a, b, n),
     "not_in": lambda r, xs, ys: [x for x in xs if x not in ys],
-    "rounded_down_to": _held2(lambda x, p: rounded_dir(x, p, "down"), "rounded down to"),
-    "rounded_up_to": _held2(lambda x, p: rounded_dir(x, p, "up"), "rounded up to"),
-    "rounded_up_to_multiple": _held2(lambda x, n: multiple(x, n, "up"), "rounded up to a multiple of"),
-    "rounded_down_to_multiple": _held2(lambda x, n: multiple(x, n, "down"), "rounded down to a multiple of"),
+    "rounded_down_to": _held2(lambda x, p: rounded_dir(x, p, "down"), "rounded down to places"),
+    "rounded_up_to": _held2(lambda x, p: rounded_dir(x, p, "up"), "rounded up to places"),
+    "rounded_up_to_multiple": _held2(lambda x, n: multiple(x, n, "up"), "rounded up to nearest"),
+    "rounded_down_to_multiple": _held2(lambda x, n: multiple(x, n, "down"), "rounded down to nearest"),
+    "rounded_to_multiple": _held2(lambda x, n: multiple(x, n, "nearest"), "rounded to nearest"),
     "according_to": lambda r, v, src: {"value": v, "source": src},
+    "can": lambda r, who, what: {"who": who, "can": what},
+    "who_can": lambda r, xs, what: who_can(xs, what),
+    "local_time": lambda r, day, clock, zone, off: local_time(day, clock, zone, off),
+    "every_day_at": lambda r, first, n, clock, zone: every_day_at(first, n, clock, zone),
+    "day_each_month": lambda r, n, first, last: day_each_month(n, first, last),
+    "is_whole_number": lambda r, x: type(x) is int,
+    "allowed_only_for": lambda r, act, who: dict(act, only=who),
+    "is_allowed": lambda r, who, act: is_allowed(who, act),
+    "match_by": lambda r, xs, ys, key: match_by(xs, ys, key),
+    "numbered_from": lambda r, xs, n: n if isinstance(n, Held) else [{"n": int(n) + i, "item": x} for i, x in enumerate(xs)],
+    "from_place": lambda r, xs, n: n if isinstance(n, Held) else list(xs)[int(n) - 1:] if int(n) >= 1 else Held("place %s is before the first" % n, "cannot judge"),
+    "length_of": lambda r, t: t if isinstance(t, Held) else Held("no text to measure", "missing") if t is None else len(str(t)),
+    "lines_of": lambda r, t: t if isinstance(t, Held) else Held("no text to split", "missing") if t is None else str(t).splitlines(),
+    "median_of": lambda r, xs: median_of(xs),
+    "match_all_by": lambda r, xs, ys, key: match_all_by(xs, ys, key),
+    "compare": lambda r, a, b: compare(a, b),
+    "split_at": lambda r, xs, p, at: split_at(xs, lambda x: r.one(p, x), at),
+    "set_aside": lambda r, xs, p: set_aside(xs, lambda x: r.one(p, x)),
+    "first_where": lambda r, xs, p: first_where(xs, lambda x: r.one(p, x)),
+    "is_between": lambda r, x, lo, hi: _held3(lambda x, lo, hi: lo <= x <= hi, "is between")(x, lo, hi),
+    "distance_between": _held2(lambda a, b: abs(a - b), "distance between"),
+    "hours_between": _held2(lambda a, b: fractions.Fraction(int((b - a).total_seconds()), 3600), "hours between"),
     "pair_up": lambda r, xs, p: pair_up(xs, lambda pr: r.one(p, pr)),
     "lasting": lambda r, act, how: dict(act, lasts=how),
     "ahead_of": lambda r, act, ev, lead: dict(act, before=ev, lead=lead),
@@ -573,7 +803,7 @@ OPS = {
     "try_each": lambda r, options, x, judge: {o: (lambda got: {"result": got, "how it went": got if isinstance(got, Held) else r.one(judge, got)})(r.one(o, x)) for o in options},
     "unsure_as": lambda r, kind, note: unsure_as(kind, note),
     "your_way": lambda r, intent, x: your_way(intent, x),
-    "is_one_of": lambda r, x, xs: x in xs,
+    "is_one_of": lambda r, x, xs: x if isinstance(x, Held) else xs if isinstance(xs, Held) else x in xs,
     "is_empty": lambda r, t: not (t or "").strip(),
     "is_same": lambda r, a, b: a if isinstance(a, Held) else b if isinstance(b, Held) else a == b,   # a hold travels; plain missing is a value (missing is missing)
     "not_": lambda r, a: a if isinstance(a, Held) else not a,   # a held answer travels; plain missing still counts as no

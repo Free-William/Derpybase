@@ -46,7 +46,7 @@ later of,sql,"MAX({1}, {2})",,
 earlier of,sql,"MIN({1}, {2})",,
 is one of,sql,"COALESCE(+({1}) COLLATE BINARY IN {2}, 0)",,"SQL: a missing value is not one of them, as in Python (B34 review)"
 is empty,sql,"(TRIM(COALESCE({1}, ''), char(9, 10, 11, 12, 13, 28, 29, 30, 31, 32, 133, 160, 5760, 8192, 8193, 8194, 8195, 8196, 8197, 8198, 8199, 8200, 8201, 8202, 8232, 8233, 8239, 8287, 12288)) = '')",,SQL: trim every whitespace character recognized by Python str.strip (C55)
-is,sql,(+({1}) COLLATE BINARY = +({2})),,SQL: unary plus removes SQLite column affinity without changing the stored value
+is,sql,(+({1}) COLLATE BINARY IS +({2})),,SQL: IS compares missing inputs as values; unary plus removes SQLite column affinity without changing the stored value
 not,sql,(CASE WHEN {1} THEN 0 ELSE 1 END),,"SQL: a missing value counts as no, as in Python, not as unknown (B34 review)"
 either,sql,(CASE WHEN {1} THEN {2} ELSE {3} END),,
 always,sql,1,,
@@ -128,7 +128,7 @@ days after within,python,"___held3(lambda a, b, n: 0 <= (a - b).days <= n, 'days
 not in,python,[x for x in {1} if x not in {2}],,
 nearest of,python,"(held_last({1}, {2})[0] if ({1}) else Held('nothing to take the nearest of'))",,
 week of,sql,"DATE({1}, '-' || ((CAST(strftime('%w', {1}) AS INTEGER) + 6) % 7) || ' days')",,
-day of month,sql,"(CASE WHEN {2} BETWEEN 1 AND CAST(strftime('%d', date({1} || '-01', '+1 month', '-1 day')) AS INTEGER) THEN {1} || '-' || printf('%02d', {2}) END)",,
+day of month,sql,"(CASE WHEN typeof({1}) = 'text' AND {1} GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]' AND {1} COLLATE BINARY >= '0001-01' AND {2} BETWEEN 1 AND CASE WHEN {1} = '9999-12' THEN 31 ELSE CAST(strftime('%d', date({1} || '-01', '+1 month', '-1 day')) AS INTEGER) END THEN {1} || '-' || printf('%02d', {2}) END)",,
 rounded down to places,python,"___held2(lambda x, p: rounded_dir(x, p, 'down'), 'rounded down to places')(None, {1}, {2})",,
 rounded up to places,python,"___held2(lambda x, p: rounded_dir(x, p, 'up'), 'rounded up to places')(None, {1}, {2})",,
 pair up,python,"pair_up({1}, lambda pr: {2}(pr))",,
@@ -162,4 +162,4 @@ first where,python,"first_where({1}, {2})",,
 is between,python,"___held3(lambda x, lo, hi: lo <= x <= hi, 'is between')({1}, {2}, {3})",,
 distance between,python,"___held2(lambda a, b: abs(a - b), 'distance between')(None, {1}, {2})",,
 whole number field,python,"whole_field({1}, {2})",,
-whole number field,sql,@whole column,,"SQL: only a stored integer passes; the reason names a blank or a wrong value (keep typed inputs in an untyped or STRICT ANY table: INTEGER affinity turns '01' into 1)"
+whole number field,sql,@whole column,,"SQL: only stored integers strictly between -2^63 and 2^63 pass; rejected text containing NUL is shown in hex (keep typed inputs in an untyped or STRICT ANY table: INTEGER affinity turns '01' into 1)"

@@ -1,0 +1,21 @@
+look,name,tooltip,edges,flow,var,value,why
+night,Night lab,float,curve,curve,,,"Gephi at 2 a.m.: dark, glowing clusters, tooltips float by the pointer"
+night,,,,,bg,#0d1017,
+night,,,,,panel,#161b26,
+night,,,,,panel2,#1e2533,
+night,,,,,ink,#e7ecf5,
+night,,,,,muted,#8d97ab,
+night,,,,,line,#2b3344,
+night,,,,,accent,#7dd3fc,
+night,,,,,warn,#fb7185,
+night,,,,,font,"Inter, system-ui, sans-serif",
+notebook,Field notebook,dock,straight,square,,,"A paper notebook: light, ruled, tooltips dock on the right with a leader line to what you hovered"
+notebook,,,,,bg,#f5f1e8,
+notebook,,,,,panel,#fffdf7,
+notebook,,,,,panel2,#efe9db,
+notebook,,,,,ink,#2a2620,
+notebook,,,,,muted,#6f675a,
+notebook,,,,,line,#d8cfbd,
+notebook,,,,,accent,#b45309,
+notebook,,,,,warn,#b91c1c,
+notebook,,,,,font,"Georgia, 'Iowan Old Style', serif",

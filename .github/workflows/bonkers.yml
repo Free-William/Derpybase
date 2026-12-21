@@ -1,0 +1,25 @@
+name: bonkers (a century of robot care)
+on:
+  pull_request:
+    paths: ["semantic-layer/ux/bonkers/**", "semantic-layer/ux/feel/**", "semantic-layer/ux/pagekit/**", ".github/workflows/bonkers.yml"]
+  push:
+    branches: [master]
+    paths: ["semantic-layer/ux/bonkers/**", ".github/workflows/bonkers.yml"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Install DuckDB and Playwright
+        run: |
+          pip install duckdb
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: Rows, generator, rolls, busters, page in a browser
+        run: python semantic-layer/ux/bonkers/test_bonkers.py
+      - name: Bench at scale 1 (every page question, live vs rolled)
+        run: python semantic-layer/ux/bonkers/bench.py --scale 1 --box ci

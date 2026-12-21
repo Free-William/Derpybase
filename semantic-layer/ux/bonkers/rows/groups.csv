@@ -1,0 +1,12 @@
+group,label,night,notebook
+heart,Heart,#f87171,#b91c1c
+brain,Brain,#c084fc,#7e22ce
+mind,Mind,#f0abfc,#a21caf
+lungs,Lungs,#67e8f9,#0e7490
+infection,Infection,#fbbf24,#a16207
+bones,Bones,#a3e635,#4d7c0f
+kidney,Kidney,#60a5fa,#1d4ed8
+metabolic,Metabolic,#fb923c,#c2410c
+cancer,Cancer,#f472b6,#be185d
+eyes,Eyes,#5eead4,#0f766e
+gut,Gut,#d6d3a1,#78716c

@@ -1,0 +1,71 @@
+{
+ "box": "container",
+ "scale": 1.0,
+ "years": 100,
+ "robots": 10000,
+ "lines": 392901,
+ "gen_s": 1.65,
+ "roll_s": 0.71,
+ "lines_per_s": 238817,
+ "rolls": {
+  "r_steps": 99717,
+  "r_procs": 127100,
+  "r_years": 100,
+  "r_holds": 190
+ },
+ "cpu": "x86_64",
+ "cores": 4,
+ "threads": 4,
+ "memory_limit": "10.6 GiB",
+ "db_mb": 28,
+ "questions": [
+  {
+   "id": "Q1",
+   "asks": "the flow for 1966-2025 (every link, steps)",
+   "live_ms": 11.6,
+   "rolled_ms": 2.3,
+   "match": true
+  },
+  {
+   "id": "Q2",
+   "asks": "the condition x procedure map for robots who went ED -> hospital (lines)",
+   "live_ms": 2.4,
+   "rolled_ms": 2.1,
+   "match": true
+  },
+  {
+   "id": "Q3",
+   "asks": "a tooltip sparkline: heart attack + stent lines by year",
+   "live_ms": 1.5,
+   "rolled_ms": 1.5,
+   "match": true
+  },
+  {
+   "id": "Q4",
+   "asks": "a tooltip bar chart: COPD's procedures 1990-2010, paid",
+   "live_ms": 2.0,
+   "rolled_ms": 1.7,
+   "match": true
+  },
+  {
+   "id": "Q5",
+   "asks": "where robots go after a nursing facility, 85+, by decade",
+   "live_ms": 2.8,
+   "rolled_ms": 1.6,
+   "match": true
+  },
+  {
+   "id": "Q6",
+   "asks": "distinct robots with a heart condition by decade (not additive: live only)",
+   "live_ms": 3.8
+  },
+  {
+   "id": "Q7",
+   "asks": "the whole century's paid by year, read from raw lines through the crosswalk (no staging table)",
+   "live_ms": 33.5,
+   "rolled_ms": 1.6,
+   "match": true
+  }
+ ],
+ "peak_rss_mb": 391
+}

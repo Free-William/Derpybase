@@ -1,0 +1,7 @@
+marker,kind,sources,join,why
+/*FEELCSS*/,text,../feel/feel.css,,The shared feel layer's styles (feel.js draws its cues with them)
+/*CSS*/,text,bonkers.css,,This page's styles; colours come from rows/looks.csv at run time
+/*ROWS*/,fn,rows,,Every rows/*.csv the page reads, plus the price index per year from rows/trends.csv
+/*DATA*/,fn,data,,The rolls from export.py (out/data.js)
+/*FEELJS*/,fn,feel,,The shared sound cues (feel.js and its rows): one remembered sound switch across Studio
+/*JS*/,script,bonkers.js,,The page

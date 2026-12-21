@@ -1,0 +1,9 @@
+id,buster,share,what it breaks,how the rolls handle it
+B01,diagnoses written as words before 1979,all lines before 1979; 2% misspelled,"code joins that expect ICD codes; a fuzzy match that guesses","words map through terms rows; misspelled words are held, never guessed"
+B02,a lost quarter (synthetic system conversion),every line with service July-September 1987,"trend lines that read the gap as a real fall","the quarter is marked missing on the timeline; rolls keep zero, not an estimate"
+B03,claims after the robot died,0.5% of robots that died keep one later episode,"counting care that cannot have happened","lines after the death day are held"
+B04,resent lines (same line id twice),1% of lines,"naive sums double count","rolls keep one row per line id"
+B05,back pain M54.5 split into M54.50-M54.59 in October 2021,lines from 2021-10-01; 2% still sent as M54.5,"crosswalks without dates","M54.5 maps only before 2021-10-01; after it the line is held as an invalid code"
+B06,one month of one year sent in cents,all lines paid in March 1974,"sums that trust the unit","the unit column is read: cents are divided by 100"
+B07,ICD-9 to ICD-10 switch on 2015-10-01,every line,"a year split across two code systems","the crosswalk is dated: each system maps only inside its era"
+B08,care settings and procedures that come and go,sanatorium to 1965; hospice from 1974; TAVR from 2012...,"a fixed list of categories across a century","settings and procedures carry from/to years as rows; the page greys what didn't exist yet"

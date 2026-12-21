@@ -1,0 +1,20 @@
+target,order,viz,measure,by,top,click,title
+dx,1,spark,lines,year,,years,Lines by year (drag to pick years)
+dx,2,bars,lines,px,5,px,Its procedures
+dx,3,bars,steps,band,,band,By age
+px,1,spark,lines,year,,years,Lines by year (drag to pick years)
+px,2,bars,lines,dx,5,dx,For which conditions
+px,3,bars,paid,setting,4,setting,Where it's paid
+edge,1,spark,lines,year,,years,This pairing by year
+edge,2,bars,lines,setting,4,setting,Where it happens
+edge,3,bars,lines,band,,band,By age
+setting,1,spark,steps,year,,years,Robots passing through by year
+setting,2,bars,steps,nxt,5,next,Where they go next
+setting,3,bars,steps,dx,5,dx,Top conditions
+link,1,spark,steps,year,,years,This move by year
+link,2,bars,steps,dx,5,dx,Top conditions
+link,3,bars,steps,band,,band,By age
+year,1,bars,lines,setting,6,setting,Where care happened
+year,2,bars,lines,dx,5,dx,Top conditions
+cluster,1,bars,lines,dx,6,dx,Conditions in this cluster
+cluster,2,spark,lines,year,,years,The cluster by year

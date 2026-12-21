@@ -1,0 +1,12 @@
+id,source,home,when,nudges,weight,why,from
+H1,human,,"A trail branches from a task the person asked for (or a branch of one)",signal:reach,0.5,"Play that grows out of real asks comes back useful to the person; Will 12-21: incentives tied to tasks from the human and branches from the same",Will 2026-12-21 21:50Z
+H2,human,,"A trail answers a goal in human-goals.csv",card:play-sore-spot,0.4,"Start from where the person's work hurt or got easy",Will 2026-12-21 21:50Z
+H3,human,,"A capability the person asked for just landed",card:cheaper-op,0.5,"The person's own asks are where cheaper operations show up first",Will 2026-12-21 21:50Z + Astra Q1-Q5
+H4,human,,"A trail runs far from every human goal",signal:wildcard,0.2,"Keep room to wander; low-ranked hunches still get a slot",Astra 12-21 bottom-up play
+A1,archetype,hearth,"Ember: carries word between people",card:play-borrow,0.3,"Ember's play: whose trick could pass on to someone waiting? Rewards trails whose finding another home can use (transfer)",modules/pocket-kin/rows/traits.csv (ember-pocket)
+A2,archetype,mend,"Patch: meaning comes back whole, never erases",signal:challenges_assumption,0.3,"Patch's play: swap a link, keep the totals, see what is lost (Astra's review-link swap is a Patch trail)",modules/pocket-kin/rows/traits.csv (patch-pocket)
+A3,archetype,workshop,"Rivet: tests before trusting, finds the failure first",card:play-risk-belief,0.4,"Rivet's play: put a belief at risk on purpose; credit the reproducible limit",modules/pocket-kin/rows/traits.csv (rivet-pocket)
+A4,archetype,orchard,"Bramble: walks one more path, keeps the losing ideas",card:play-follow,0.4,"Bramble's play: follow the unexpected result one more step; revive a saved fork",modules/pocket-kin/rows/traits.csv (bramble-pocket)
+A5,archetype,kite,"Skye: makes it read at a glance",card:play-smallest,0.3,"Skye's play: the smallest example drawn so the difference shows at a glance (the solo, the six-cell strip)",modules/pocket-kin/rows/traits.csv (skye-pocket)
+A6,archetype,lantern,"Wick: checks every figure",signal:independent_evidence,0.4,"Wick's play: reproduce someone else's surprise from fresh examples before it counts",modules/pocket-kin/rows/traits.csv (wick-pocket)
+A7,archetype,green,"Chorus: the square everyone meets in",signal:reach,0.3,"Chorus's play: where do two homes' trails meet? (the convergence question CQ1)",MEMORY seven homes 12-11 (Green·Chorus)

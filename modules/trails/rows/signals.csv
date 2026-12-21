@@ -1,0 +1,9 @@
+signal,direction,weight,asks,source
+reach,up,1,"How many unrelated applications could use what this trail finds?",Astra 12-21 bottom-up play
+cheaper_next,up,1,"What operation gets cheaper if this works, and who else does that operation?",Astra 12-21 bottom-up play; Will Q1
+novelty,up,1,"Is this a road nobody in the logs has walked (forks, prunings, dead-ends)?",Astra 12-21 bottom-up play
+independent_evidence,up,1,"How many independent paths (different original question, family or exposure) point here? Three agents on one brief count as one",Astra 12-21 bottom-up play
+challenges_assumption,up,1,"Would a result overturn something we lean on?",Astra 12-21 bottom-up play
+neglected_domain,up,1,"Does it reach people or fields that rarely get tools like ours (e.g. Deaf analysts and musicians inventing the representation)?",Astra 12-21; Will Q3
+cost_to_learn,down,1,"How much does the smallest test cost (minutes, tokens, a human's time)?",Astra 12-21 bottom-up play
+wildcard,up,0,"Not scored: one slot per deal goes to a low-ranked hunch someone wants to chase",Astra 12-21 'keep room for someone to chase a low-ranked hunch'

@@ -1,0 +1,4 @@
+mode,says
+learned,"Human goals are generalised from the person's actual interactions (asks, follow-ups, branches they took); each learned goal cites the asks it came from"
+guided,"The person sets the goals directly; nothing is learned"
+mix,"Both; learned_share says how much weight learned goals carry against the ones the person set"

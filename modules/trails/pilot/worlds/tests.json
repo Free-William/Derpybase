@@ -1,0 +1,62 @@
+{
+ "WA": [
+  {
+   "express": 1,
+   "weight_kg": 12,
+   "zone": 6
+  },
+  {
+   "express": 1,
+   "weight_kg": 40,
+   "zone": 5
+  },
+  {
+   "express": 1,
+   "weight_kg": 70,
+   "zone": 7
+  },
+  {
+   "express": 0,
+   "weight_kg": 65,
+   "zone": 1
+  }
+ ],
+ "WB": [
+  {
+   "hour": 22,
+   "stall": 7
+  },
+  {
+   "hour": 3,
+   "stall": 19
+  },
+  {
+   "hour": 12,
+   "stall": 45
+  },
+  {
+   "hour": 40,
+   "stall": 33
+  }
+ ],
+ "WC": [
+  {
+   "room_a_c": 30,
+   "room_b_c": 31
+  },
+  {
+   "room_a_c": 12,
+   "room_b_c": 19
+  },
+  {
+   "line_a_people": 9,
+   "line_b_people": 2,
+   "setting": "a shop with two checkout lines: does the manager open a third lane?"
+  },
+  {
+   "line_a_people": 14,
+   "line_b_people": 12,
+   "setting": "a shop with two checkout lines: does the manager open a third lane?"
+  }
+ ]
+}

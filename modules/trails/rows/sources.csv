@@ -1,0 +1,7 @@
+source,path,key,missing_piece_field,says
+forks,modules/forks/views/options.csv,decision+id,revisit_if,"Options weighed and saved; revisit_if names what would bring one back"
+pruned,modules/pruned/rows/prunings.csv,id,revisit_if|constraint_now,"Paths every layer closed off; what changed and what reopening needs"
+deadends,modules/deadends/rows/deadends.csv,branch+at,says|cause,"Where branches stopped and why"
+mistakes,modules/mistakes/rows/kinds.csv,id,catch|lesson,"Ways we've found to make mistakes"
+deck,modules/deck/rows/cards.csv,card,revisit_if,"Shelved ways of working and what would bring them back (PR 310, not yet on master)"
+trails,modules/trails/rows/trails.csv,trail,waiting_on,"Open play trails and what each waits on"

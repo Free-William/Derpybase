@@ -2,9 +2,14 @@ fork,option,status,why
 journey-draw,C rasterizer into wasm memory + putImageData,chosen,No copies: the frame is already in the tab's memory; 40k dots draw in a few ms on one core
 journey-draw,Canvas 2D arc per dot,saved,Simple but 40k arc() calls a frame were the slow part in the million-row fork
 journey-draw,WebGL points,saved,Fastest on a real GPU; SwiftShader in CI can't stand in for one (PR 539 finding)
-cohorts,Flag-major bit planes (PR 541) with Kleene both(),chosen,A cohort is AND/OR over 64-bit words and a distinct count is a popcount; don't-know stays its own answer
+cohorts,Flag-major bit planes (PR 541) with Kleene both() + WASM SIMD v128 + derived F_k,chosen,A cohort is AND/OR over 128-bit SIMD words with F_k = F_y | (P_LONG & ~F_h) (40x less memory for known planes) and fused popcount; don't-know stays its own answer
 cohorts,Hash set of robot ids,saved,Exact but allocates per query; the slow step (s.7) in PR 539
 cohorts,Yes-only bitmask,refused,PR 541 measured it wrong for 151k-187k of 400k robots: it calls don't-know a no
-data,Generate in the tab from rows (two passes; exact allocation),chosen,No download: 10 million claims cost ~42 KB of wasm plus the rows; any robot can be re-made alone from its id
+data,Single-pass hash generation into pre-sized 65536-claim SoA blocks,chosen,No download and no separate count pass: cuts generation time ~2x-3.5x while trimming unused tail blocks back to the bump heap
+data,Two-pass generation (count then fill),saved,Baseline exact allocation; still exported via wb_count for single-patient verification
 data,Ship pre-made columns,saved,Artifacts don't serve .bin; PR 539 had to wrap data in .wasm modules
 data,Cache columns in IndexedDB,saved,Writing hundreds of MB took longer than making them again; per-tab answers are cached instead
+store,Chunked SoA 12-byte claims (u32 lo + u32 hi + exact float32 paid) + compact patients,chosen,Bit-exact float32 paid (0 diffs across all 3584 popstats bins and 1857 dxmap counts vs baseline); cuts store from 547 B/pat to 305 B/pat; fits 13M patients (282M lines) in 4.01 GB with all views live and beats baseline across scans
+store,Chunked SoA 10-byte claims (split fp23 paid across hi top 7 bits + u16 plo),saved,Pushes ceiling to 15M patients (325M lines) in 3.96 GB with <3.8e-6 paid error (passes all 46 engine + 44 page checks; shifts 14-33/3584 popstats bins by +-1 on bin edges); revisit_if 15M raw lines in one 4 GB wasm heap outweighs bit-exact float32 (-DCOMPACT_10B=1)
+store,Flat 20-byte claims + 10 plane arrays (baseline),saved,Simple direct TypedArray views; capped at 7M patients (152M lines) in 3.82 GB
+sheet-stats,Single-pass fused rstat + CMS-HCC V28 + O(1) generation-stamped provider set,chosen,Replaces two per-patient claim passes and O(n^2) provider scan with one meta-only pass (never touches paid); 1.3x-1.6x faster popstats with bit-exact results

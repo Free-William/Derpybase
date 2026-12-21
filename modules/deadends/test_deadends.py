@@ -127,6 +127,20 @@ class Checks(unittest.TestCase):
     def test_de8_stale_reopen_candidate(self):
         self.assertIn("DE8", trip(row(at="2026-11-01", branch="task:old")))
 
+    def test_de8_delayed_pass_trace_is_not_a_retry(self):
+        for cause in ("wrong-answer", "harness"):
+            with self.subTest(cause=cause):
+                history = [row(at="2026-12-01", cause="revived", run="pass"),
+                           row(at="2026-12-04", cause=cause),
+                           row(cause="revived", independent="no", source="pass", run="trace")]
+                data = dict(DATA, deadends=history, seals=[])
+                self.assertEqual(deadends.calls(data)[0]["last"], "2026-12-19")
+                warnings = [msg for code, _, msg in deadends.check(data, TODAY) if code == "DE8"]
+                self.assertEqual(len(warnings), 1)
+                self.assertIn("2026-12-04", warnings[0])
+                history.append(row(cause=cause, run="retry"))
+                self.assertFalse(any(code == "DE8" for code, _, _ in deadends.check(data, TODAY)))
+
 
 class Views(unittest.TestCase):
     def test_tree_hangs_every_branch_on_a_root(self):

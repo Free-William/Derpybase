@@ -1,7 +1,9 @@
 scale,patients,label,default,note
-s100k,100000,100 thousand patients,0,About 2.2 million claim lines; under a second to make; any laptop
-s400k,400000,400 thousand patients,0,About 8.9 million claim lines; ~3.5 s to make; ~225 MB in the tab
-s1m,1000000,1 million patients,1,About 22 million claim lines; ~9 s to make; ~550 MB in the tab (the default: Will 12-19 asked for more patients)
-s2m,2000000,2 million patients,0,About 44.5 million claim lines; ~15 s to make; ~1.1 GB in the tab (a 64-bit browser with memory to spare)
-s4m,4000000,4 million patients,0,About 87 million claim lines; ~30 s to make; ~2.2 GB in the tab (a desktop browser with memory to spare)
-s7m,7000000,7 million patients (the ceiling),0,About 152 million claim lines; ~55 s to make; ~3.8 GB: the 4 GB limit of a WebAssembly memory (measured 12-19: 7.7M patients just fit the store; the views need the rest)
+s100k,100000,100 thousand patients,0,About 2.2 million claim lines; under a second to make; ~45 MB in the tab; any laptop
+s400k,400000,400 thousand patients,0,About 8.7 million claim lines; ~1.0 s to make; ~140 MB in the tab
+s1m,1000000,1 million patients,1,About 21.7 million claim lines; ~2.6 s to make; ~330 MB in the tab (the default: Will 12-19 asked for more patients)
+s2m,2000000,2 million patients,0,About 43.4 million claim lines; ~5 s to make; ~630 MB in the tab (any 64-bit browser)
+s4m,4000000,4 million patients,0,About 86.8 million claim lines; ~10 s to make; ~1.25 GB in the tab
+s7m,7000000,7 million patients,0,About 152 million claim lines; ~16 s to make; ~2.16 GB in the tab (previous 4 GB ceiling now fits comfortably with 1.8 GB to spare)
+s10m,10000000,10 million patients,0,About 217 million claim lines; ~24 s to make; ~3.08 GB in the tab (desktop browser with 4 GB wasm heap)
+s13m,13000000,13 million patients (the ceiling),0,About 282 million claim lines; ~41 s to make; ~4.01 GB: single 4 GB WebAssembly memory ceiling with 100% bit-exact float32 paid and all views live

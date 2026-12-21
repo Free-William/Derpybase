@@ -4,7 +4,7 @@
 
 *A Brain Carnival ride: every kind of mistake we have made, planted, fenced or been dared into.*
 
-301 sightings from 9 sources, filed under 50 kinds in 9 booths; 308 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 146, openai 112, google 53, human 24, tool 4.
+304 sightings from 9 sources, filed under 50 kinds in 9 booths; 328 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 149, openai 112, google 53, human 24, tool 4.
 
 Open the ride: [index.html](index.html) (two looks: the Midway and the Ledger). Dare the team: see [README.md](README.md#dare-the-team).
 
@@ -160,7 +160,7 @@ Passes on paper and fails in the room: invisible at full screen, fights the pers
 |---|--:|--:|--:|--:|--:|---|---|
 | K70 Invisible in the room | 5 | 5 | 0 | 0 | 0 | anthropic:5 | deadends, forks |
 | K71 Fights the person | 3 | 3 | 0 | 0 | 0 | anthropic:3 | deadends, forks |
-| K72 A missing piece | 15 | 15 | 0 | 0 | 0 | anthropic:10, google:4, openai:3 | breaks, deadends, gaps |
+| K72 A missing piece | 18 | 18 | 0 | 0 | 0 | anthropic:13, google:4, openai:3 | breaks, deadends, gaps |
 
 - **K70 Invisible in the room.** Fine in a test or a screenshot, invisible or useless where it is actually used. *Example:* 74% opaque panels read as plain white at full screen. *Caught by:* A walk at real size by another family. *Instead:* Judge at the size and place it will be used.
 - **K71 Fights the person.** It overrides the person's own layout, keys or needs. *Example:* Alt+Left is the browser's Back; new tiles first reordered the person's layout. *Caught by:* Real tasks at realistic scale (the usability floor). *Instead:* The person's layout and habits win.
@@ -185,6 +185,9 @@ The setting stopped it: a missing install, a tool's own rule nobody knew, a limi
 Source rows nobody has filed yet (check MK3). Tag each in rows/tags.csv or set it aside in rows/skips.csv.
 
 - blind D22
+- forks walk-to-rows/function-level
+- forks walk-to-rows/sampled-conversion
+- forks walk-to-rows/says-word
 - forks english-rules-beast/strict
 - forks english-rules-beast/tail
 

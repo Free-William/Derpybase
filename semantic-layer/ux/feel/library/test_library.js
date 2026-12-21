@@ -34,7 +34,7 @@ check('G03 a loop that keeps going under Calm is refused', refuses('G03', R => {
 check('G04 a reduced form that moves is refused', refuses('G04', R => { pat(R, 'hover_lift').reduced = 'lift=2'; }));
 check('G05 a refusal with no reduced form is refused', refuses('G05', R => { pat(R, 'refuse_nod').reduced = ''; }));
 check('G06 a hover that takes 400 ms is refused', refuses('G06', R => { pat(R, 'hover_lift').duration = 'medium4'; }));
-check('G06 Arcade\'s bouncy spring on every press is refused at its true length', refuses('G06', R => { const p = pat(R, 'press_dot_rebound'); p.duration = 'rebound_desk'; p.curve = 'rebound_desk'; }));
+check('G06 a spring stretched to 800 ms on every press is refused at its true length', refuses('G06', R => { const p = pat(R, 'press_dot_rebound'); p.duration = 'extra_long2'; p.curve = 'rebound_desk'; }));
 check('G07 a bar scaled about its centre is refused', refuses('G07', R => { pat(R, 'hover_rim').does = 'scale=1.05'; }));
 check('G07 a channel an element doesn\'t take is refused', refuses('G07', R => { pat(R, 'hover_rim').applies_to = 'bar tab'; }));
 check('G07 an element that both accepts and forbids a channel is refused', refuses('G07', R => { const e = R.elements.find(x => x.element === 'bar'); e.never += ' glow'; }));

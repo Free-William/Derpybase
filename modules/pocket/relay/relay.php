@@ -42,6 +42,8 @@ $db->exec('pragma journal_mode=wal');
 $db->exec('create table if not exists env(id integer primary key autoincrement, mb text, at real, e text)');
 $db->exec('create table if not exists seen(mb text primary key, at real)');
 $db->exec('create table if not exists rate(k text primary key, n integer)');
+// Mailboxes that have taken a post in the last day: a mailbox emptied by an ack is not new again.
+$db->exec('create table if not exists boxes(mb text primary key, at real)');
 
 // A light brake on floods: per address, per minute. The address is hashed, never stored.
 $k = hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . '|' . floor(time() / 60));
@@ -106,16 +108,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && count($parts) === 2) {
     if (!is_array($j) || count($j) !== 4 || array_diff(['v', 'n', 'c', 't'], array_keys($j)))
       out(400, ['error' => 'not an envelope']);
     $db->prepare('delete from env where at < ?')->execute([$now - TTL]);
-    $st = $db->prepare('select count(*), coalesce(sum(length(e)), 0) from env where mb = ?'); $st->execute([$mb]);
-    [$have, $mbBytes] = $st->fetch(PDO::FETCH_NUM); $st->closeCursor();
-    if ((int)$mbBytes + strlen($body) > MAILBOX_BYTES) out(507, ['error' => 'mailbox full']);
-    if ((int)$have === 0) {
+    $st = $db->prepare('select coalesce(sum(length(e)), 0) from env where mb = ?'); $st->execute([$mb]);
+    $mbBytes = (int)$st->fetchColumn(); $st->closeCursor();
+    if ($mbBytes + strlen($body) > MAILBOX_BYTES) out(507, ['error' => 'mailbox full']);
+    $db->prepare('delete from boxes where at < ?')->execute([$now - TTL]);
+    $st = $db->prepare('select 1 from boxes where mb = ?'); $st->execute([$mb]);
+    $isNew = $st->fetchColumn() === false; $st->closeCursor();
+    if ($isNew) {
       $nk = 'new|' . hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . '|' . floor(time() / 3600));
       $db->prepare('insert into rate(k, n) values(?, 1) on conflict(k) do update set n = n + 1')->execute([$nk]);
       $st = $db->prepare('select n from rate where k = ?'); $st->execute([$nk]);
       $made = (int)$st->fetchColumn(); $st->closeCursor();
       if ($made > NEW_MAILBOXES_PER_HOUR) out(429, ['error' => 'too many new mailboxes']);
     }
+    $db->prepare('insert into boxes(mb, at) values(?, ?) on conflict(mb) do update set at = excluded.at')->execute([$mb, $now]);
     $st = $db->query('select coalesce(sum(length(e)), 0) from env');
     $all = (int)$st->fetchColumn(); $st->closeCursor();
     if ($all + strlen($body) > MAX_BYTES) out(507, ['error' => 'postbox full']);

@@ -860,6 +860,229 @@ class Link(unittest.TestCase):
         self.assertIn("Process/requests/", readme)
         self.assertTrue((work / "team" / "Process" / "requests" / "2026-12-08-new-chart-will.md").exists())
 
+    def test_one_failing_file_never_stops_later_handoffs_bus_or_discussions(self):
+        from unittest import mock
+        a = self.join("a", "beast")
+        work = self.d / "wfail"
+        self.c.team_sync(a, work, derpy_home=self.d / "a")
+        root = self.c.team_path(a)
+        bad = root / "Process" / "handoffs" / "2026-12-21-bad-file.md"
+        good_h = root / "Process" / "handoffs" / "2026-12-21-good-handoff.md"
+        good_d = root / "Discussions" / "2026-12-21-good-discussion.md"
+        bad.write_text("# fails to copy\n")
+        good_h.write_text("# valid handoff\n")
+        good_d.write_text("# valid discussion\n")
+        now = time.time()
+        os.utime(bad, (now + 20, now + 20))               # newest in handoffs: visited first
+        os.utime(good_h, (now + 10, now + 10))
+        os.utime(good_d, (now + 10, now + 10))
+        self.c.say(a, self.d / "a", "new bus line after failure", sender="codex", work=work)
+        real_copy = self.c.shutil.copyfile
+
+        def flaky_copy(src, dst, *args, **kwargs):
+            if Path(src).name == bad.name:
+                raise PermissionError("WinError 5: simulated DriveFS read failure")
+            return real_copy(src, dst, *args, **kwargs)
+
+        with mock.patch.object(self.c.shutil, "copyfile", side_effect=flaky_copy):
+            r = self.c.team_sync(a, work, derpy_home=self.d / "a")
+        self.assertTrue((work / "team" / "Process" / "handoffs" / good_h.name).exists())
+        self.assertTrue((work / "team" / "Discussions" / good_d.name).exists())
+        self.assertIn("new bus line after failure", (work / "team" / "Process" / "BUS.md").read_text("utf-8"))
+        self.assertFalse((work / "team" / "Process" / "handoffs" / bad.name).exists())
+        self.assertFalse(list((work / "team").rglob("*.tmp")))
+        self.assertEqual(r.get("skipped"), ["Process/handoffs/2026-12-21-bad-file.md"])
+        self.assertIn("PermissionError", r["skipped_why"]["Process/handoffs/2026-12-21-bad-file.md"])
+        diag = work / "team" / ".sync-skipped.csv"
+        self.assertTrue(diag.exists())
+        with open(diag, newline="", encoding="utf-8") as fh:
+            rows = list(csv.DictReader(fh))
+        self.assertEqual([(x["part"], x["path"]) for x in rows],
+                         [("handoffs", "Process/handoffs/2026-12-21-bad-file.md")])
+        # Once the transient error clears, the file mirrors and the diagnostic CSV disappears
+        r2 = self.c.team_sync(a, work, derpy_home=self.d / "a")
+        self.assertTrue((work / "team" / "Process" / "handoffs" / bad.name).exists())
+        self.assertNotIn("skipped", r2)
+        self.assertFalse(diag.exists())
+
+    def test_cloud_shortcuts_are_skipped_by_row_and_announced_without_reading(self):
+        from unittest import mock
+        a = self.join("a", "beast")
+        work = self.d / "wcloud"
+        self.c.team_sync(a, work, derpy_home=self.d / "a")
+        root = self.c.team_path(a)
+        gdoc = root / "Process" / "handoffs" / "notes.gdoc"
+        gsheet = root / "Discussions" / "table.gsheet"
+        md = root / "Process" / "handoffs" / "real-handoff.md"
+        gdoc.write_text("{}")
+        gsheet.write_text("{}")
+        md.write_text("# real handoff\n")
+        self.assertEqual(self.c.file_kind(gdoc).get("check"), "skip")
+        self.assertEqual(self.c.file_kind(gsheet).get("check"), "skip")
+        real_copy = self.c.shutil.copyfile
+
+        def forbid_cloud_copy(src, dst, *args, **kwargs):
+            if Path(src).suffix in (".gdoc", ".gsheet"):
+                raise AssertionError("must not copy cloud shortcut %s" % src)
+            return real_copy(src, dst, *args, **kwargs)
+
+        with mock.patch.object(self.c.shutil, "copyfile", side_effect=forbid_cloud_copy):
+            r = self.c.team_sync(a, work, derpy_home=self.d / "a")
+        self.assertTrue((work / "team" / "Process" / "handoffs" / md.name).exists())
+        self.assertFalse((work / "team" / "Process" / "handoffs" / gdoc.name).exists())
+        self.assertFalse((work / "team" / "Discussions" / gsheet.name).exists())
+        self.assertIn("Process/handoffs/notes.gdoc", r.get("skipped", []))
+        self.assertIn("Discussions/table.gsheet", r.get("skipped", []))
+        bodies = [m[2] for m in self.c.inbox(a)]
+        self.assertTrue(any("notes.gdoc" in b and "shortcut" in b for b in bodies))
+
+    def test_oversized_file_does_not_starve_smaller_files_in_the_same_part(self):
+        from unittest import mock
+        a = self.join("a", "beast")
+        work = self.d / "wsize"
+        self.c.team_sync(a, work)
+        root = self.c.team_path(a)
+        big = root / "Process" / "handoffs" / "huge.csv"
+        s1 = root / "Process" / "handoffs" / "small-1.md"
+        s2 = root / "Process" / "handoffs" / "small-2.md"
+        big.write_bytes(b"x" * 4096)
+        s1.write_text("# small one\n")
+        s2.write_text("# small two\n")
+        now = time.time()
+        os.utime(big, (now + 30, now + 30))               # newest: exceeds 0.001 MB budget
+        os.utime(s1, (now + 20, now + 20))
+        os.utime(s2, (now + 10, now + 10))
+        real_rows = self.c.team_rows(a)
+        tight = [dict(row, max_mb="0.001") if row["part"] == "handoffs" else row for row in real_rows]
+        with mock.patch.object(self.c, "team_rows", return_value=tight):
+            r = self.c.team_sync(a, work)
+        self.assertFalse((work / "team" / "Process" / "handoffs" / "huge.csv").exists())
+        self.assertTrue((work / "team" / "Process" / "handoffs" / "small-1.md").exists())
+        self.assertTrue((work / "team" / "Process" / "handoffs" / "small-2.md").exists())
+        self.assertIn("Process/handoffs/huge.csv", r.get("skipped", []))
+        self.assertIn("max_mb", r["skipped_why"]["Process/handoffs/huge.csv"])
+
+    def test_readonly_mirror_target_is_healed_on_update(self):
+        import stat as S_mod
+        a = self.join("a", "beast")
+        work = self.d / "wro"
+        self.c.team_sync(a, work)
+        root = self.c.team_path(a)
+        f = root / "Discussions" / "note.md"
+        f.write_text("version 1\n")
+        self.c.team_sync(a, work)
+        m = work / "team" / "Discussions" / "note.md"
+        self.assertEqual(m.read_text("utf-8"), "version 1\n")
+        os.chmod(m, S_mod.S_IREAD)
+        try:
+            f.write_text("version 2 updated\n")
+            later = time.time() + 10
+            os.utime(f, (later, later))
+            r = self.c.team_sync(a, work)
+            self.assertEqual(m.read_text("utf-8"), "version 2 updated\n")
+            self.assertNotIn("skipped", r)
+            self.assertFalse(list((work / "team").rglob("*.tmp")))
+        finally:
+            if m.exists():
+                os.chmod(m, S_mod.S_IWRITE | S_mod.S_IREAD)
+
+    def test_team_out_and_announce_drops_isolate_single_file_oserrors(self):
+        from unittest import mock
+        a = self.join("a", "beast")
+        work = self.d / "wiso"
+        self.c.team_sync(a, work, derpy_home=self.d / "a")
+        root = self.c.team_path(a)
+        out = work / "team-out" / "Discussions"
+        out.mkdir(parents=True, exist_ok=True)
+        bad_out = out / "2026-12-21-a-locked.md"
+        ok_out = out / "2026-12-21-b-ok.md"
+        bad_out.write_text("locked")
+        ok_out.write_text("goes through")
+        real_read = Path.read_bytes
+
+        def flaky_read(self_p):
+            if self_p == bad_out:
+                raise PermissionError("simulated locked outbox file")
+            return real_read(self_p)
+
+        with mock.patch.object(Path, "read_bytes", autospec=True, side_effect=flaky_read):
+            r = self.c.team_sync(a, work, derpy_home=self.d / "a")
+        self.assertIn("Discussions/2026-12-21-b-ok.md", r["out"])
+        self.assertTrue((work / "team" / "Discussions" / "2026-12-21-b-ok.md").exists())
+        self.assertTrue(bad_out.exists())
+        self.assertIn("Discussions/2026-12-21-a-locked.md", r.get("skipped", []))
+        # Transient OSError in announce_drops skips only the unreadable file and retries it next check
+        bad_drop = root / "Process" / "requests" / "2026-12-21-a-flaky.md"
+        ok_drop = root / "Process" / "requests" / "2026-12-21-b-good.md"
+        bad_drop.write_text("# flaky request\n")
+        ok_drop.write_text("# good request\n")
+        real_first = self.c._first_line
+
+        def flaky_first(p):
+            if Path(p) == bad_drop:
+                raise OSError("simulated transient read error")
+            return real_first(p)
+
+        with mock.patch.object(self.c, "_first_line", side_effect=flaky_first):
+            ann1 = self.c.announce_drops(a, self.c.team_rows(a), root, self.d / "a", work)
+        self.assertIn("Process/requests/2026-12-21-b-good.md", ann1)
+        self.assertNotIn("Process/requests/2026-12-21-a-flaky.md", ann1)
+        ann2 = self.c.announce_drops(a, self.c.team_rows(a), root, self.d / "a", work)
+        self.assertEqual(ann2, ["Process/requests/2026-12-21-a-flaky.md"])
+
+    def test_stat_code_in_and_team_talk_errors_isolate_and_offline_root_stops_quietly(self):
+        from unittest import mock
+        a = self.join("a", "beast")
+        work = self.d / "wadv"
+        self.c.team_sync(a, work, derpy_home=self.d / "a")
+        root = self.c.team_path(a)
+        bad_py = root / "Process" / "handoffs" / "2026-12-21-a-bad.py"
+        good_md = root / "Discussions" / "2026-12-21-survives.md"
+        bad_stat = root / "Process" / "handoffs" / "2026-12-21-ghost.md"
+        bad_py.write_text("print(1)\n")
+        good_md.write_text("# survives\n")
+        bad_stat.write_text("# stat fails\n")
+        self._old(bad_py)
+        real_stat = Path.stat
+        real_code_in = self.c._code_in
+
+        def flaky_stat(self_p, *args, **kwargs):
+            if self_p == bad_stat:
+                raise OSError("simulated DriveFS stat failure")
+            return real_stat(self_p, *args, **kwargs)
+
+        def flaky_code_in(cfg, rows, rt, mirror, p, seen, kind):
+            if p == bad_py:
+                raise PermissionError("simulated locked code file")
+            return real_code_in(cfg, rows, rt, mirror, p, seen, kind)
+
+        with mock.patch.object(Path, "stat", autospec=True, side_effect=flaky_stat), \
+             mock.patch.object(self.c, "_code_in", side_effect=flaky_code_in):
+            r = self.c.team_sync(a, work, derpy_home=self.d / "a")
+        self.assertTrue((work / "team" / "Discussions" / good_md.name).exists())
+        self.assertIn("Process/handoffs/2026-12-21-ghost.md", r.get("skipped", []))
+        self.assertIn("Process/handoffs/2026-12-21-a-bad.py", r.get("skipped", []))
+        # team_talk tolerates an unreadable status file
+        bad_status = root / "status-broken.md"
+        bad_status.write_text("ok")
+        real_read_text = Path.read_text
+
+        def flaky_read_text(self_p, *args, **kwargs):
+            if self_p == bad_status:
+                raise PermissionError("locked status")
+            return real_read_text(self_p, *args, **kwargs)
+
+        with mock.patch.object(Path, "read_text", autospec=True, side_effect=flaky_read_text):
+            talk = self.c.team_talk(a, root)
+        self.assertIn("# What the team is doing", talk)
+        # Unreachable/sandboxed shared root still stops quietly with no skipped file
+        offline = dict(a, team_path=str(self.d / "offline-root"))
+        work_off = self.d / "woff"
+        with mock.patch.object(Path, "mkdir", side_effect=PermissionError("sandbox blocked")):
+            ro = self.c.team_sync(offline, work_off)
+        self.assertEqual(ro, {"out": [], "made": [], "in": 0})
+        self.assertFalse((work_off / "team" / ".sync-skipped.csv").exists())
+
     def test_where_each_part_lives_is_a_row(self):
         a = self.join("a", "beast")
         a["team_keep"] = {"selves": "box:derpy", "ux": "off", "jobs": "local"}

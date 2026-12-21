@@ -37,7 +37,7 @@ B06,arm64-sve2,agree,agree,True,
 B06,duckdb,agree,agree,True,
 B07,all,refused,refused,True,'is' between a month and a year isn't lowered yet
 B08,all,refused,refused,True,'is' between a text and a number isn't lowered yet
-B09,all,refused,refused,True,'is empty' of a year isn't lowered (it is never a text)
+B09,all,refused,refused,True,"'is empty' requires text, got year"
 B10,all,refused,refused,True,the number 3000000000 doesn't fit a 32-bit lane
 B11,all,refused,refused,True,'is' on two yes/no answers isn't lowered yet
 B12,c,agree,agree,True,
@@ -109,7 +109,7 @@ B27,all,refused,refused,True,'is' on a value that may be a text or a number isn'
 B28,all,refused,refused,True,'is' on a value that may be a text or a number isn't lowered
 B29,all,refused,refused,True,'is' between a number and a text isn't lowered yet
 B30,all,refused,refused,True,input 'x' holds both a number and a text
-B31,all,refused,refused,True,'at least' on a text isn't lowered (text codes aren't in text order)
+B31,all,refused,refused,True,'at least' cannot order text lanes
 B32,all,refused,refused,True,"input 'x' holds a float, which no lane holds yet"
 B33,c,agree,agree,True,
 B33,rust,agree,agree,True,
@@ -133,3 +133,33 @@ B36,duckdb,agree,agree,True,
 B37,all,refused,refused,True,"the answer may be a text or a number, so it can't be read back"
 B38,all,refused,refused,True,a written day met an input whose kind is only known from the data
 B39,all,refused,refused,True,'either' picks with a yes/no; 'f_c' isn't one on the chips
+B40,c,agree,agree,True,
+B40,rust,agree,agree,True,
+B40,wasm,agree,agree,True,
+B40,arm64-neon,agree,agree,True,
+B40,arm64-sve2,agree,agree,True,
+B40,duckdb,agree,agree,True,
+B41,c,agree,agree,True,
+B41,rust,agree,agree,True,
+B41,wasm,agree,agree,True,
+B41,arm64-neon,agree,agree,True,
+B41,arm64-sve2,agree,agree,True,
+B41,duckdb,agree,agree,True,
+B42,c,agree,agree,True,
+B42,rust,agree,agree,True,
+B42,wasm,agree,agree,True,
+B42,arm64-neon,agree,agree,True,
+B42,arm64-sve2,agree,agree,True,
+B42,duckdb,agree,agree,True,
+B43,c,agree,agree,True,
+B43,rust,agree,agree,True,
+B43,wasm,agree,agree,True,
+B43,arm64-neon,agree,agree,True,
+B43,arm64-sve2,agree,agree,True,
+B43,duckdb,agree,agree,True,
+B44,c,agree,agree,True,
+B44,rust,agree,agree,True,
+B44,wasm,agree,agree,True,
+B44,arm64-neon,agree,agree,True,
+B44,arm64-sve2,agree,agree,True,
+B44,duckdb,agree,agree,True,

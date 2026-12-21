@@ -1728,7 +1728,7 @@ at,by,item,attr,value
 2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/intrinsics-rows,label,"A row per (primitive, instruction family) with its intrinsic, so the vector form does not depend on the compiler"
 2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/intrinsics-rows,depth,named
 2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/intrinsics-rows,evidence,branch:claude/derpish-metal
-2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/circuit,label,Verilog from the same lowering rows: a Derpish program as a circuit (FPGA)
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/circuit,label,"Verilog from the same lowering rows: a Derpish program as a circuit (FPGA)"
 2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/circuit,depth,named
 2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/circuit,evidence,branch:claude/derpish-metal
 2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/gpu,label,"WebGPU compute rung: Derpish on the GPU in a browser, no install"

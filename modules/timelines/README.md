@@ -25,6 +25,10 @@ So each **timeline** is one road database history took (or could have), rebuilt 
 | W3 | Claims by category and year | The plain column-store home game, where DuckDB should shine; kept so we also see where we lose |
 | W4 | W1 again after a 1% append | Stores grow in batches; a timeline may keep the answer warm instead of recomputing |
 
+## Bonkers and messy datasets (Will, 12-21)
+
+Beyond the robots, [`rows/datasets.csv`](rows/datasets.csv) names big, messy, real public sets every timeline also runs on, on both DERPY and BEAST: NYC taxi trips (about 3 billion rows with 15 years of schema drift) and NYC 311 requests (about 40 million rows of free text and changing status), plus the robots at bonkers scale. Each brings its own workloads (T1-T3, S1-S3) with DuckDB SQL as the reference. Their messy rows must be held with a reason, never silently dropped.
+
 ## The incumbents (cloud box, 4 cores, scale 20, 2026-12-21)
 
 | | DuckDB 1 thread | DuckDB 4 threads | SQLite |

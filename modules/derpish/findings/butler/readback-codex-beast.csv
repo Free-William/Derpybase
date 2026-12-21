@@ -1,0 +1,1081 @@
+source,node,fork,readback
+f7-full-a,f7cb011,base,Read the ball log in the rattle check file and return ball IDs for checks failed before warmup began.
+f7-full-a,f7cb011,A,Read the rattle check file’s ball log and check IDs for balls failing checks before warmup began.
+f7-full-a,f7cb011,B,Read the ball log in the rattle check file and find failed checks before warmup. A ball ID check is mentioned without a criterion.
+f7-full-a,f7cb012,base,Yes regardless of court or replacement. Read the ball log in the court origin file and set each ball's court to the court it came off.
+f7-full-a,f7cb012,A,"Yes for every court, even after ball replacement. Read the court origin file’s ball log and set each record’s court to the court the ball came off."
+f7-full-a,f7cb012,B,"Yes, include balls from any court even if replaced. Read the ball log from the court origin file and set each ball’s court to the court it came off."
+f7-full-a,f7cb013,base,Is spare time within two minutes of corresponding court time at either the north or south end of that court?
+f7-full-a,f7cb013,A,Check whether spare time is within two minutes of court time. Both alternatives state the same test.
+f7-full-a,f7cb013,B,Check if the spare time is within two minutes of court time. Both alternatives say the same thing.
+f7-full-a,f7cb014,base,"Start timing at the recorded whistle time, not the complaint."
+f7-full-a,f7cb014,A,"Check the time and start the clock at that time, excluding the complaint as the starting point."
+f7-full-a,f7cb014,B,"Start the clock at an unspecified time, not at the complaint."
+f7-full-a,f7cb015,base,For reasons other than timeout take the earlier of the first and last logged whistles. For timeout use the whistle as logged.
+f7-full-a,f7cb015,A,"For reasons other than timeout, use the earlier of the first and last logged whistles. For timeout use the whistle as recorded."
+f7-full-a,f7cb015,B,"For reasons other than timeout, use the earlier of the first and last logged whistles. For timeout use the whistle as logged."
+f7-full-a,f7cb016,base,Give the referee whistle log entries with positive delays in seconds.
+f7-full-a,f7cb016,A,Give the referee whistle log entries with a delay greater than zero seconds.
+f7-full-a,f7cb016,B,Send the referee whistle log entries with a positive delay in seconds.
+f7-full-a,f7cb021,base,Read spring count from the stags file and group two-antler stags by enclosure.
+f7-full-a,f7cb021,A,Read spring count rows from the stags file and group stags with two antlers by enclosure.
+f7-full-a,f7cb021,B,Read spring count rows from the stags file and group stags with two antlers by enclosure.
+f7-full-a,f7cb022,base,Return the stag ID from the first left antler loss sorted by loss date.
+f7-full-a,f7cb022,A,Sort left antler losses by date and check the stag ID for the first entry.
+f7-full-a,f7cb022,B,Sort left antler losses by loss date and take the first. The stag ID check is incomplete.
+f7-full-a,f7cb023,base,Match sheds to camera sightings by animal ID and find the nearest matching sighting for each shed.
+f7-full-a,f7cb023,A,Match sheds to camera sightings by animal ID and find each shed’s nearest sighting by distance. The first reference spells sheds as ssheds.
+f7-full-a,f7cb023,B,"Match “ssheds” to camera sightings by animal ID. For each shed, take the nearest sighting matched by animal ID."
+f7-full-a,f7cb024,base,"If the head turns away, hold the side judgment as cannot judge. Otherwise use the shed's recorded side."
+f7-full-a,f7cb024,A,"If the head faces away, withhold the side judgment and mark cannot judge. Otherwise give the side shed, though that wording is unclear."
+f7-full-a,f7cb024,B,If the head is turned away withhold the side determination and mark “cannot judge.” Otherwise give the shed’s side.
+f7-full-a,f7cb025,base,Pair left and right antlers if their locations are within 50 metres. Otherwise don't pair them.
+f7-full-a,f7cb025,A,Treat left and right antlers as a pair only when their locations are within 50 metres.
+f7-full-a,f7cb025,B,Pair left and right antlers only if their locations are within 50 metres of each other.
+f7-full-a,f7cb026,base,"Map unmatched finds by slope with north up, using discretion to meet the requester's aim."
+f7-full-a,f7cb026,A,"Map finds missing from matched finds by slope, north up. Use discretion to meet the requester’s aim."
+f7-full-a,f7cb026,B,"Map unmatched finds by slope with north up, choosing details to suit the requester."
+f7-full-a,f7cb031,base,"Retrieve lap bar readings for the first blank train entry. If the spare ran, test both sets of readings together, otherwise use only the first."
+f7-full-a,f7cb031,A,"Take the first train entry with a blank train field. Check lap bar readings. If the status is ran, require both that check and the readings, otherwise use the original check."
+f7-full-a,f7cb031,B,Take the first train with a blank train field. Check lap bar readings and repeat the same combined check if status says ran. Details of the check are missing.
+f7-full-a,f7cb032,base,Retrieve seat IDs for seats requiring more than one push to latch.
+f7-full-a,f7cb032,A,Find seat log entries requiring more than one push to latch and check the seat ID.
+f7-full-a,f7cb032,B,Find seats requiring more than one push to latch. No seat ID condition is specified.
+f7-full-a,f7cb033,base,For each row compare left and right outside seats and show the change from left to right.
+f7-full-a,f7cb033,A,Show both outside seats in each row and the change from left to right.
+f7-full-a,f7cb033,B,For each row show the left and right outside seats together and the change from left to right.
+f7-full-a,f7cb034,base,Remove test dummy runs from an unclear set that refers back to itself.
+f7-full-a,f7cb034,A,"Remove test dummy runs from step 1. The step refers to itself, so the starting set is unclear."
+f7-full-a,f7cb034,B,Exclude test dummy runs from an input that refers to itself.
+f7-full-a,f7cb035,base,"Whenever consecutive bar failures reach exactly two, mark the whole car for rechecking."
+f7-full-a,f7cb035,A,"Whenever there are exactly two consecutive bar failures, mark the entire car for another check."
+f7-full-a,f7cb035,B,"Whenever exactly two consecutive bar failures occur, mark the entire car for rechecking."
+f7-full-a,f7cb036,base,"Number cars from the nose, sort by track position and print the numbers."
+f7-full-a,f7cb036,A,"Number cars starting at the nose, sort by track position and print the resulting car numbers."
+f7-full-a,f7cb036,B,"Number cars from the nose, sort by track position and print the numbers in that order."
+f7-full-a,f7cb041,base,Read the iris sample log from the file for last week's north-light matches and show approved rows.
+f7-full-a,f7cb041,A,Show approved rows from the iris sample log in the file for samples matched under north light last week.
+f7-full-a,f7cb041,B,Read the iris sample log from the file of last week’s north light matches and display approved records.
+f7-full-a,f7cb042,base,Hold the question of which looked greener under fitting room lamps as cannot judge.
+f7-full-a,f7cb042,A,Withhold judgment on which looked greener under fitting room lamps and mark cannot judge.
+f7-full-a,f7cb042,B,Withhold judgment on which looked greener under the fitting room lamps and mark it “cannot judge.”
+f7-full-a,f7cb043,base,"Group by pigment lot and display each backing shade. The first step refers to itself, leaving the input unclear."
+f7-full-a,f7cb043,A,"Group by pigment lot and show the backing shade for each group. The first step references itself, leaving the input unspecified."
+f7-full-a,f7cb043,B,Group by pigment lot and display each group’s backing shade. The input references itself.
+f7-full-a,f7cb044,base,Keep all trials if exactly one trial matches. Otherwise remove clear-backed trials.
+f7-full-a,f7cb044,A,Keep all trials if exactly one matches. Otherwise remove trials with clear backing.
+f7-full-a,f7cb044,B,Keep all trials if exactly one trial matches. Otherwise remove trials with clear backing.
+f7-full-a,f7cb045,base,For each remaining lot take the last trial sorted by lightness and pair it with its pigment lot's daylight reference.
+f7-full-a,f7cb045,A,"For each remaining lot, sort its trials by lightness and take the last. Pair it with the daylight reference by pigment lot."
+f7-full-a,f7cb045,B,"For each remaining lot sort its trials by lightness, take the last trial and match it to the daylight reference by pigment lot."
+f7-full-a,f7cb046,base,Replace patient names with case numbers on the sheet. The requester can obtain that version.
+f7-full-a,f7cb046,A,Replace patient names with case numbers on the sheet. The requester can receive that version.
+f7-full-a,f7cb046,B,Replace patient names with case numbers on the sheet. The requester can receive this version.
+f7-full-a,f7cb051,base,Sort midnight shift carrier logs marked empty by return time.
+f7-full-a,f7cb051,A,Sort empty-load midnight shift carrier log entries by return time.
+f7-full-a,f7cb051,B,Sort empty midnight-shift carrier log entries by return time.
+f7-full-a,f7cb052,base,Group return passes by carrier and diverter and list combinations apparently occurring more than once.
+f7-full-a,f7cb052,A,Group return passes by carrier and diverter and give the group names for counts above one.
+f7-full-a,f7cb052,B,Identify carrier and diverter combinations with more than one return pass.
+f7-full-a,f7cb053,base,Measure minutes from the second pass to arrival.
+f7-full-a,f7cb053,A,Measure the time from the second pass to arrival in minutes.
+f7-full-a,f7cb053,B,Measure the minutes between the second pass and arrival.
+f7-full-a,f7cb054,base,Separate workshop loop passes from other passes and display the workshop loop separately.
+f7-full-a,f7cb054,A,Identify passes outside the workshop loop and show workshop loop passes separately.
+f7-full-a,f7cb054,B,Separate workshop loop passes from all other passes and show the workshop loop separately.
+f7-full-a,f7cb055,base,"If the destination changed mid-trip, assign the entire delay in cents to the trip's last station group. Otherwise use the recorded delay."
+f7-full-a,f7cb055,A,"If the destination changed mid-trip, assign the full delay in cents to the trip’s latest station group. Otherwise keep the recorded delay."
+f7-full-a,f7cb055,B,If the destination changed during the trip assign the entire delay in cents to the latest station group. Otherwise leave the recorded delay unchanged.
+f7-full-a,f7cb056,base,Take the first three stations sorted by median delay.
+f7-full-a,f7cb056,A,Sort stations by median delay and take the first three.
+f7-full-a,f7cb056,B,Sort stations by median delay and take the first three. Direction unspecified.
+f7-full-a,f7cb061,base,Show the joint result for second-quarter exclusions and second-quarter referee signals. How they relate is unclear.
+f7-full-a,f7cb061,A,Find exclusions timed in the second quarter. Check for both these exclusions and second-quarter referee signals and display the result.
+f7-full-a,f7cb061,B,Select exclusions occurring in the second calendar quarter and show whether those and second-quarter referee signals both occur. Their exact relationship is unclear.
+f7-full-a,f7cb062,base,Count early-ending games with possession changes.
+f7-full-a,f7cb062,A,Count games that ended early and had a change of possession.
+f7-full-a,f7cb062,B,Count games ending early with a possession change.
+f7-full-a,f7cb063,base,Group by cap number and opposing team. The input refers to itself.
+f7-full-a,f7cb063,A,Group step 1 by cap number and opposing team. The step refers to itself without identifying the input.
+f7-full-a,f7cb063,B,Group an unspecified self-referenced input by cap number and opposing team.
+f7-full-a,f7cb064,base,Did any reentry occur before the flag went up?
+f7-full-a,f7cb064,A,Check whether anyone reentered before the flag went up.
+f7-full-a,f7cb064,B,Check if any reentry occurred before the flag went up.
+f7-full-a,f7cb065,base,"Use bench video when bench and scoreboard clocks differ by over one second, otherwise the scoreboard clock."
+f7-full-a,f7cb065,A,Use bench video when bench and scoreboard clocks differ by over a second. Otherwise use the scoreboard clock.
+f7-full-a,f7cb065,B,"Use bench video when bench and scoreboard clocks differ by more than one second, otherwise use the scoreboard clock."
+f7-full-a,f7cb066,base,Mark uncertain calls in pencil on the review copy.
+f7-full-a,f7cb066,A,Pencil uncertain calls onto the review copy.
+f7-full-a,f7cb066,B,Mark uncertain calls in pencil on the review copy.
+f7-full-a,f7cb071,base,Show loose pearls sorted on Monday that aren't in auction lots.
+f7-full-a,f7cb071,A,Show loose pearls sorted Monday that are absent from auction lots.
+f7-full-a,f7cb071,B,Display Monday’s loose pearl sorts that aren’t in auction lots.
+f7-full-a,f7cb072,base,Show first and second lamp lustre grades together with the change from first to second.
+f7-full-a,f7cb072,A,Show lustre under both lamps and the grade change from the first to the second.
+f7-full-a,f7cb072,B,Show lustre grades under both lamps and the change from first to second.
+f7-full-a,f7cb073,base,Display surface marks separately from colour notes.
+f7-full-a,f7cb073,A,Show surface marks separately from colour notes.
+f7-full-a,f7cb073,B,Display surface marks separately from colour notes.
+f7-full-a,f7cb074,base,Express drilled pearls as a share of the matching pool and keep them on the sheet.
+f7-full-a,f7cb074,A,Calculate drilled pearls as a proportion of the matching pool and retain them on the sheet.
+f7-full-a,f7cb074,B,Calculate drilled pearls as a proportion of the matching pool and keep them on the sheet.
+f7-full-a,f7cb075,base,For equal-size pearls choose the lesser pink overtone of A and B. Otherwise either pearl is acceptable.
+f7-full-a,f7cb075,A,"If pearls A and B are the same size, take the smaller pink overtone value. Otherwise either pearl will do."
+f7-full-a,f7cb075,B,If pearls A and B are identical in size return the lower pink overtone. Otherwise either pearl is acceptable.
+f7-full-a,f7cb076,base,Sort matched pairs by size.
+f7-full-a,f7cb076,A,Sort matched pairs by size.
+f7-full-a,f7cb076,B,Sort matched pairs by size.
+f7-full-a,f7cb081,base,Keep original audio for overnight cast iron main recordings.
+f7-full-a,f7cb081,A,Keep the original audio of overnight recordings of the cast iron main.
+f7-full-a,f7cb081,B,Preserve the original audio of overnight cast iron main recordings.
+f7-full-a,f7cb082,base,"Pair sensors sharing a hiss signature, leaving one alone if odd."
+f7-full-a,f7cb082,A,"Pair sensors with identical hiss signatures, leaving one unpaired if odd."
+f7-full-a,f7cb082,B,"Pair sensors with identical hiss signatures, leaving one unpaired if odd."
+f7-full-a,f7cb083,base,Measure how much later it reached the east probe.
+f7-full-a,f7cb083,A,Measure the additional time taken to reach the east probe.
+f7-full-a,f7cb083,B,Measure the delay in reaching the east probe.
+f7-full-a,f7cb084,base,Remove pump startup stretches.
+f7-full-a,f7cb084,A,Identify pump startup stretches and exclude them from all stretches.
+f7-full-a,f7cb084,B,Exclude stretches during pump startup.
+f7-full-a,f7cb085,base,"Use both leak locations A and B for split peaks, otherwise use the single location. Retain this result for the next listening round."
+f7-full-a,f7cb085,A,"If the peak is split, check both leak locations A and B. Otherwise use the single location. Keep that choice for the next listening round."
+f7-full-a,f7cb085,B,"If the peak splits retain both leak locations A and B, otherwise retain the single location. Keep the result effective for the next listening round."
+f7-full-a,f7cb086,base,Mark each spot in metres from the upstream valve.
+f7-full-a,f7cb086,A,Mark each spot with its distance in metres from the upstream valve.
+f7-full-a,f7cb086,B,Mark each spot’s distance from the upstream valve in metres.
+f7-full-a,f7cb091,base,"Show upper cabinet clutches hatched last calendar month, including dam IDs."
+f7-full-a,f7cb091,A,"Show upper cabinet clutches whose hatch month matches last month’s calendar month, including dam ID."
+f7-full-a,f7cb091,B,Show clutches from the upper cabinet whose hatch month matches last month’s calendar month and include dam IDs.
+f7-full-a,f7cb092,base,Count unopened eggs by clutch.
+f7-full-a,f7cb092,A,Count unopened eggs by clutch.
+f7-full-a,f7cb092,B,Count unopened eggs per clutch.
+f7-full-a,f7cb093,base,"Group sibling eggs by shelf and compare the groups with hatch time, showing a change. The comparison is unclear."
+f7-full-a,f7cb093,A,Group sibling eggs by shelf and show the groups alongside hatch time with the change between them. The comparison is unclear.
+f7-full-a,f7cb093,B,Group sibling eggs by shelf and show a comparison with hatch time including the change. It’s unclear what hatch time is compared against.
+f7-full-a,f7cb094,base,Exclude eggs moved between shelves after the first week.
+f7-full-a,f7cb094,A,Exclude eggs moved between shelves after week one.
+f7-full-a,f7cb094,B,Exclude eggs moved between shelves after week one.
+f7-full-a,f7cb095,base,"If spotted at dawn, count days from the last check to dawn. Otherwise use hatch time."
+f7-full-a,f7cb095,A,"If spotted at dawn, count days from the last check to dawn. Otherwise use hatch time."
+f7-full-a,f7cb095,B,"If spotted at dawn give days from the last check to dawn, otherwise give hatch time."
+f7-full-a,f7cb096,base,Tell the requester each shelf's maximum hatch days minus its minimum.
+f7-full-a,f7cb096,A,Tell the requester the difference between the highest and lowest hatch days for each shelf.
+f7-full-a,f7cb096,B,"Report the range of hatch days on each shelf to the requester, subtracting the minimum from the maximum."
+f7-full-a,f7cb101,base,Group this morning's writing samples with absent witness slips by courier.
+f7-full-a,f7cb101,A,Group writing samples that arrived this morning without a witness slip by courier.
+f7-full-a,f7cb101,B,Group this morning’s writing samples lacking witness slips by courier.
+f7-full-a,f7cb102,base,Before anything else separate samples marked requested from the rest.
+f7-full-a,f7cb102,A,Put requested samples into the first group and all others into the second.
+f7-full-a,f7cb102,B,Separate requested samples first and keep the rest apart.
+f7-full-a,f7cb103,base,"Pair writing samples from the same pen on different days, leaving one unpaired if odd."
+f7-full-a,f7cb103,A,"Pair writing samples from the same pen on different days, leaving one single if odd."
+f7-full-a,f7cb103,B,"Pair writing samples from the same pen on different days, leaving one unpaired if odd."
+f7-full-a,f7cb104,base,"Set copies aside first but leave them visible. Pair samples by same pen and different days, leaving one alone if odd. Whether copies participate is unclear."
+f7-full-a,f7cb104,A,"Separate copies first and keep them visible. Pair samples from the same pen on different days, leaving one single if odd."
+f7-full-a,f7cb104,B,"Separate copies but leave them visible. Pair samples from the same pen on different days, leaving one unpaired for an odd count. Whether to pair copies is unclear."
+f7-full-a,f7cb105,base,If any sheet number is shared show both scans under the earlier receipt. Otherwise leave things unchanged.
+f7-full-a,f7cb105,A,"If any sheets share a number, show both scans under the earlier receipt. Otherwise leave things unchanged."
+f7-full-a,f7cb105,B,If any sheets share a number show both scans under the earlier receipt. Otherwise leave them unchanged.
+f7-full-a,f7cb106,base,Replace signatures with grey boxes only in the public set.
+f7-full-a,f7cb106,A,Replace signatures with grey boxes only in the public set.
+f7-full-a,f7cb106,B,In the public set only replace signatures with grey boxes.
+f7-full-a,f7ld01,base,Group Q3 utility line call-outs with confirmed burial depths under 18 inches by street segment. Flag blocks needing priority trench permits so the team can apply.
+f7-full-a,f7ld01,A,Group Q3 utility line call-outs with confirmed burial depth below 18 inches by street segment. Flag blocks needing priority trench permits so the team can apply.
+f7-full-a,f7ld01,B,Group Q3 utility line call-outs with confirmed depths below 18 inches by street segment. Flag blocks requiring priority trench permits so the team can apply.
+f7-full-a,f7ld02,base,"Match May 1–June 30 inclusive daily safety checklists to GPS logs by water main crossing retaining unmatched entries on both sides. As written, send missing-clearance results to the supervisor by Tuesday groundbreaking only if empty, otherwise do nothing."
+f7-full-a,f7ld02,A,"Match May 1–June 30 daily safety checklists with GPS logs by water main crossing, retaining unmatched records from both sides. Find missing clearance marks. Only if that result is empty, give it to the supervisor by Tuesday’s groundbreaking. Otherwise take no action."
+f7-full-a,f7ld02,B,"Match May 1 through June 30 inclusive daily safety checklists with GPS logs by water main crossing retaining unmatched rows on each side. Locate missing clearance marks. As written send the result to the supervisor by Tuesday groundbreaking only if empty, otherwise take no action."
+f7-full-a,f7ld03,base,"Sort street segments by latest active utility conflict count. If blocks A and B tie at three or more, use the earliest unresolved gas line permit among tied blocks instead. Send the result to the field coordination lead for excavation map updates."
+f7-full-a,f7ld03,A,"Sort street segments by active utility conflict count in the latest report. If blocks A and B tie with at least three conflicts each, use the earliest unresolved gas line permit by date among tied blocks. Otherwise use the sorted segments. Send the result to the field coordination lead for excavation map updates."
+f7-full-a,f7ld03,B,"Sort street segments by active utility conflicts in the latest report. If blocks A and B tie at three or more conflicts select the earliest dated unresolved gas line permit among tied blocks, otherwise retain the sorted segments. Send the result to the field coordination lead for excavation map updates."
+f7-full-a,f7ld04,base,Exclude residential driveways from April site safety checklists and keep calibration timestamps within 48 hours of now. Divide confirmed electric conduit crossings by unmarked underground spots. Compare April's ratio to March's and show the change from April to March.
+f7-full-a,f7ld04,A,Exclude residential driveways from April site safety checklists. Keep calibrations within 48 hours of now. Divide confirmed electric conduit crossings by unmarked underground spots. Show April and March ratios and the change from April to March.
+f7-full-a,f7ld04,B,Exclude residential driveways from April site safety checklists and keep calibrations within 48 hours of now. Divide confirmed electric conduit crossings by unmarked underground spots. Show April and March ratios with the change from April to March.
+f7-full-a,f7ld05,base,Combine downtown corridor conflict reports from 60 days ago through today. For gas lines touching the proposed trench path take the first three sorted by depth variance. Stop all digging in those zones until the utility owner signs off.
+f7-full-a,f7ld05,A,"Combine downtown corridor conflict reports from the past 60 days. Find gas lines zero metres from the proposed trench path, sort by depth variance and take the first three. Halt all digging in those zones until the utility owner signs off."
+f7-full-a,f7ld05,B,Combine the downtown corridor conflict reports from the 60-day window starting 60 days ago. Find gas lines zero metres from the proposed trench path and take the first three sorted by depth variance. Stop all digging in those zones until the utility owner signs off.
+f7-full-a,f7ld06,base,Give the requester the Arri SkyPanel lighting setups for next Tuesday's Dolce & Gabbana shoot to reduce CRI variance.
+f7-full-a,f7ld06,A,Give the requester Arri SkyPanel lighting setups for next Tuesday’s Dolce & Gabbana shoot to reduce CRI variance.
+f7-full-a,f7ld06,B,Send the requester Arri SkyPanel lighting setups for next Tuesday’s Dolce & Gabbana shoot to reduce CRI variance.
+f7-full-a,f7ld07,base,Check this week's H&M Milan models for personal calendar conflicts among bookings without an affirmative conflict flag.
+f7-full-a,f7ld07,A,Check whether any models booked for this week’s H&M Milan campaign have a personal calendar conflict without a confirmed existing flag.
+f7-full-a,f7ld07,B,Check whether any model booked for this week’s H&M Milan campaign has a personal calendar conflict without a positive conflict flag.
+f7-full-a,f7ld08,base,"Take last calendar month's five most expensive prop rentals by total cost, highest first."
+f7-full-a,f7ld08,A,Select prop rentals whose rental month matches last month’s calendar month and return the five highest total costs in descending order.
+f7-full-a,f7ld08,B,Select the five highest total cost prop rentals whose rental month matches last month’s calendar month.
+f7-full-a,f7ld09,base,Match equipment rental logs and prop inventory by item ID retaining unmatched rows from both sides. Select rented-out lenses lacking an active booking record.
+f7-full-a,f7ld09,A,"Match equipment rentals to prop inventory by item ID, retaining unmatched records on either side. Identify rented-out lenses without an active booking."
+f7-full-a,f7ld09,B,Match rental logs to prop inventory by item ID retaining all unmatched records. Select rented-out lenses without active booking records.
+f7-full-a,f7ld10,base,"If the October 12 Balenciaga primary strobe is unavailable, check backup strobes. Send procurement a priority flag if the primary is unavailable and no backups are in stock."
+f7-full-a,f7ld10,A,"If the primary strobe for the October 12 Balenciaga shoot is unavailable, check backup strobe inventory. If no backup is in stock either, send a priority flag to procurement."
+f7-full-a,f7ld10,B,If the primary strobe for Balenciaga on October 12 is unavailable check backup strobe inventory. If also no backups are in stock send the procurement team a priority flag.
+f7-full-a,f7ld11,base,Flag Magnificent Mile rooftop RTU inspection logs within 14 days of now where discharge air temperature differs from setpoint by over three degrees.
+f7-full-a,f7ld11,A,Flag Magnificent Mile rooftop RTU inspections within 14 days of now where discharge air temperature differs from the setpoint by more than 3 degrees in either direction.
+f7-full-a,f7ld11,B,Flag each Magnificent Mile rooftop RTU inspection within 14 days of now where discharge air temperature differs from setpoint by over 3 degrees.
+f7-full-a,f7ld12,base,"Match Navy Pier filters over nine months since replacement to current inventory by serial number, retaining unmatched entries on both sides. Check stock for each result."
+f7-full-a,f7ld12,A,"Match Navy Pier filters last replaced more than nine months ago to current inventory by serial number, retaining all records on either side. Check stock for each result."
+f7-full-a,f7ld12,B,Match Navy Pier filters replaced more than nine months ago with current inventory by serial number keeping unmatched records from either side. Check stock for each result.
+f7-full-a,f7ld13,base,Match this and last October's refrigerant charges by chiller ID and keep absolute differences above 0.25 pounds per unit annually.
+f7-full-a,f7ld13,A,Pair this October’s refrigerant charges with last October’s by chiller ID. Find absolute differences above 0.25 pounds per unit annually.
+f7-full-a,f7ld13,B,Match October refrigerant charges this year and last by chiller ID. Select units whose charge changed by more than 0.25 pounds in either direction over the year.
+f7-full-a,f7ld14,base,"Take the five most labor-intensive compressor replacement orders last quarter with oil degradation as final diagnosed cause, highest hours first."
+f7-full-a,f7ld14,A,"List the five compressor replacement work orders from last quarter with the most labor hours among those finally diagnosed as oil degradation, highest first."
+f7-full-a,f7ld14,B,Take the five highest labor-hour compressor replacements from last quarter whose final diagnosis was oil degradation.
+f7-full-a,f7ld15,base,Ask the night shift supervisor to generate an immediate alert ticket for yesterday's VAV box reports showing no data for 24 hours because these are critical cooling zones.
+f7-full-a,f7ld15,A,Have the night shift supervisor handle an immediate alert ticket for yesterday’s VAV box reports showing 24 hours without data because these are critical cooling zones.
+f7-full-a,f7ld15,B,Have the night shift supervisor generate an immediate alert ticket for yesterday’s VAV box reports showing 24 hours without data because these are critical cooling zones.
+f7-full-a,f7ld16,base,Select October 12 harvest Cabernet Sauvignon fermentation logs more than two degrees off target in either direction.
+f7-full-a,f7ld16,A,Find Cabernet Sauvignon fermentation logs for the October 12 harvest with temperatures more than 2 degrees above or below target.
+f7-full-a,f7ld16,B,Find October 12 Cabernet Sauvignon fermentation records more than 2 degrees above or below target.
+f7-full-a,f7ld17,base,Compare 2023 crush sugar Brix for Blocks A and B and show B minus A. Tell the requester the higher initial ripeness.
+f7-full-a,f7ld17,A,Show 2023 total sugar Brix at crush for blocks A and B and the difference from A to B. Tell the requester the higher initial ripeness.
+f7-full-a,f7ld17,B,Show 2023 crush sugar in Brix for Blocks A and B and the change from A to B. Tell the requester the greater initial ripeness.
+f7-full-a,f7ld18,base,Find aging barrels without a confirmed racking event logged since January 1.
+f7-full-a,f7ld18,A,Find aging barrels without an affirmative record of racking since January 1.
+f7-full-a,f7ld18,B,Find aging barrels lacking a confirmed racking event logged since January 1.
+f7-full-a,f7ld19,base,"Match last week's bottling batch numbers to current barrels by barrel number, keeping unmatched entries from both lists, then select reserved barrels."
+f7-full-a,f7ld19,A,"Match last week’s bottling batch numbers with current barrel inventory by barrel number, retaining unmatched entries on both sides. Select reserved barrels."
+f7-full-a,f7ld19,B,Match last week’s bottling batch numbers to current barrel inventory by barrel number including unmatched entries on both sides. Keep reserved barrel records.
+f7-full-a,f7ld20,base,"Calculate an unspecified mean for this year's Pinot Noir batches. Send any fermenting over 14 days to the winemaker for extended maceration risk, otherwise don't escalate."
+f7-full-a,f7ld20,A,Calculate an unspecified average for this year’s Pinot Noir batches. Send any fermenting longer than 14 days to the winemaker because of extended maceration risk. Otherwise do not escalate.
+f7-full-a,f7ld20,B,Calculate an unspecified average for this year’s Pinot Noir batches. Send batches fermenting over 14 days to the winemaker for extended maceration risk only if any qualify.
+f7-full-a,f7ld21,base,Find Friday October 12 pours with slump tests above eight inches because that indicates possible segregation.
+f7-full-a,f7ld21,A,"Find Friday, October 12 pours with slump tests above 8 inches because that can indicate segregation."
+f7-full-a,f7ld21,B,Find Friday October 12 pours with slump tests above 8 inches because that may indicate segregation.
+f7-full-a,f7ld22,base,Calculate crew hours per cubic yard for each truck ticket submitted last week and identify inefficient loads.
+f7-full-a,f7ld22,A,"For each truck ticket submitted last week, divide crew hours by cubic yards and identify inefficient loads using those values."
+f7-full-a,f7ld22,B,Compute crew hours per cubic yard for every truck ticket submitted last week and use those values to identify inefficient loads.
+f7-full-a,f7ld23,base,"Compare today's weather with Wednesday's forecast and show the change. Check whether concrete set earlier than planned, citing temperature drops as the reason."
+f7-full-a,f7ld23,A,"Compare today’s conditions with Wednesday’s forecast, showing the changes. Check whether concrete will set earlier than planned because temperatures drop."
+f7-full-a,f7ld23,B,"Show the change from today’s weather to Wednesday’s forecast and check whether concrete set earlier than planned, attributing that to temperature drops."
+f7-full-a,f7ld24,base,"Count last month's delayed truck tickets per project. If highest and lowest counts match, return the largest weather penalty among tied projects. Otherwise return the highest-count entry."
+f7-full-a,f7ld24,A,"Count last month’s delayed truck tickets by project. If the highest and lowest counts are equal, take the largest weather penalty among tied projects. Otherwise take the first project in descending count order."
+f7-full-a,f7ld24,B,"Count last month’s delayed truck tickets by project. If the highest and lowest counts coincide return the maximum weather penalty among tied projects, otherwise return the leading project entry."
+f7-full-a,f7ld25,base,Flag downtown high-rise crew members missing from last Tuesday's payroll log as compliance risks.
+f7-full-a,f7ld25,A,Flag downtown high-rise crew absent from last Tuesday’s payroll log as a compliance risk.
+f7-full-a,f7ld25,B,Flag as a compliance risk downtown high-rise crew members missing from last Tuesday’s payroll log.
+f7-full-a,f7ld26,base,Find fuel logs for this month's trips consuming over 45 gallons.
+f7-full-a,f7ld26,A,Find trips this month with logged fuel consumption above 45 gallons.
+f7-full-a,f7ld26,B,Find this month’s trip fuel logs exceeding 45 gallons of consumption.
+f7-full-a,f7ld27,base,Compare the last engine oil service date with March 10 and show the difference. Check if the boat engine's next oil change was due before today.
+f7-full-a,f7ld27,A,Show last engine oil service alongside March 10 and the interval from service to March 10. Check whether the next oil change was due before today.
+f7-full-a,f7ld27,B,Show the last engine oil service date alongside March 10 with the difference. Check whether the next oil change was due before today.
+f7-full-a,f7ld28,base,"Take the last trip's three heaviest catches targeting striped bass, heaviest first."
+f7-full-a,f7ld28,A,"List the last trip’s three heaviest catches targeting striped bass, highest weight first."
+f7-full-a,f7ld28,B,Take the three heaviest catch records targeting striped bass on the last trip.
+f7-full-a,f7ld29,base,Assign the billing manager follow-up for customers booked next week without a confirmed paid deposit.
+f7-full-a,f7ld29,A,Ask the billing manager to follow up with customers booked next week whose deposit is not confirmed paid.
+f7-full-a,f7ld29,B,Assign the billing manager follow-up on next week’s customers without confirmed deposit payment.
+f7-full-a,f7ld30,base,"Average recorded bluefin tuna weight per trip over the last three years for trips with net revenue above $1,200."
+f7-full-a,f7ld30,A,"Average bluefin tuna weight per trip over the last three years for trips with net revenue above $1,200."
+f7-full-a,f7ld30,B,"Average bluefin tuna weight per trip for trips in the last three years with net revenue over $1,200."
+f7-full-a,f7ld31,base,"For N456PA technical log discrepancies within 48 hours marked MEL Deferred, tell the requester about the grounded system and deadline. It's unclear whether to report values or test both."
+f7-full-a,f7ld31,A,Find MEL Deferred discrepancies in the N456PA technical log reported within 48 hours of now. Tell the requester about the grounded system and the deadline.
+f7-full-a,f7ld31,B,"For N456PA technical log discrepancies reported within 48 hours of now with MEL Deferred status, tell the requester whether both grounded system and deadline are present. Exact criteria are unclear."
+f7-full-a,f7ld32,base,"Match yesterday's N789CF A-check manifest to inventory by part number, retaining unmatched entries on both sides. Select consumed parts without a yes for stock system update."
+f7-full-a,f7ld32,A,"Match yesterday’s N789CF A-check manifest to current inventory by part number, keeping unmatched entries from both sides. Find consumed parts without a confirmed stock system update."
+f7-full-a,f7ld32,B,Match yesterday’s N789CF A-check parts manifest with current inventory by part number including unmatched records from either side. Find consumed parts with no confirmed stock system update.
+f7-full-a,f7ld33,base,"Tell the requester the three aircraft with most landing gear discrepancies in the past month, ranked highest first by count."
+f7-full-a,f7ld33,A,"Count last month’s landing gear discrepancy logs by aircraft and tell the requester the three highest counts, largest first, with their aircraft."
+f7-full-a,f7ld33,B,Count landing gear discrepancies by aircraft for the past month and report the three highest counts with aircraft to the requester.
+f7-full-a,f7ld34,base,Check inspection logs for all airframes whose AD compliance deadline is within seven days of now. Refer those with a missing entry or overdue deadline to the Chief Mechanic for immediate attention.
+f7-full-a,f7ld34,A,Check inspection entries for every airframe with AD compliance due within seven days of now. Refer missing entries or past due cases to the Chief Mechanic for immediate attention.
+f7-full-a,f7ld34,B,Check inspection logs for every airframe with AD compliance due within seven days of now. Refer missing entries and already past due cases to the Chief Mechanic immediately.
+f7-full-a,f7ld35,base,"For N123AB nonroutine Q3 maintenance, total costs overall and by labor hours or parts. Verify an FAA Form 8130-3 is attached to the job card for every part number."
+f7-full-a,f7ld35,A,Total Q3 non-routine maintenance costs for N123AB overall and separately by labor hours or parts. Verify that every part number has FAA Form 8130-3 attached to the job card.
+f7-full-a,f7ld35,B,For N123AB non-routine maintenance dated in Q3 total costs overall and by labor hours versus parts. Verify every part number has FAA Form 8130-3 attached to its job card.
+f7-full-a,f7ld36,base,Find North Marsh water quality logs with pH below 6.5 from March 1 through March 7 this year inclusive.
+f7-full-a,f7ld36,A,Find North Marsh water quality records between March 1 and March 7 this year with pH below 6.5.
+f7-full-a,f7ld36,B,Find North Marsh water quality logs below pH 6.5 between March 1 and 7 this year.
+f7-full-a,f7ld37,base,Find trap camera sites with longest motion data gaps over 48 hours. The full moon cycle beginning October 15 appears to define the applicable period.
+f7-full-a,f7ld37,A,"Within the full moon cycle starting October 15, find trap camera sites whose longest gap without motion data exceeds 48 hours."
+f7-full-a,f7ld37,B,"Find trap camera sites whose longest absence of motion data exceeded 48 hours, applying the full moon cycle beginning October 15."
+f7-full-a,f7ld38,base,Find the top three species by count in plot B4's spring survey. Tell the requester whether native records outnumber invasive reed records.
+f7-full-a,f7ld38,A,Show the three most frequent species in plot B4’s spring survey by descending count. Tell the requester whether native records outnumber invasive reed records.
+f7-full-a,f7ld38,B,List the three most frequently recorded species in plot B4’s spring survey. Tell the requester whether native records outnumber invasive reed records.
+f7-full-a,f7ld39,base,"Match battery replacements with Camera Unit Alpha sighting counts by date, keeping unmatched dates on both sides. Check whether low-battery warnings coincided with detection drops and flag replacements lacking confirmed subsequent motion events."
+f7-full-a,f7ld39,A,"Match battery replacements with Camera Unit Alpha sighting counts by date, retaining unmatched entries from both. Check whether low-battery warnings coincided with detection rate drops. Flag replacements without confirmed new motion events afterward as discrepancies."
+f7-full-a,f7ld39,B,Match battery replacement logs to Camera Unit Alpha sighting counts by date retaining unmatched rows on both sides. Check whether low battery warnings coincided with declining detection rates. Flag each replacement without confirmed new motion events afterward.
+f7-full-a,f7ld40,base,Average nitrogen levels in wetland zones with April heron sightings. Whenever the mean exceeds 15 mg/L email it to Dr. Aris for potential eutrophication risk.
+f7-full-a,f7ld40,A,Average nitrogen levels in wetland zones with April heron sightings. Email the average to Dr. Aris if above 15 mg/L because of possible eutrophication.
+f7-full-a,f7ld40,B,Average nitrogen levels in wetland zones with April heron sightings and email the mean to Dr. Aris whenever above 15 mg/L due to possible eutrophication.
+f7-full-a,f7ld41,base,Flag each Crag hold last inspected before October 1. Separately find Crag V4 routes last inspected over 30 days ago.
+f7-full-a,f7ld41,A,Flag all Crag wall holds inspected before October 1. Separately find Crag V4 inspection logs older than 30 days.
+f7-full-a,f7ld41,B,Flag each Crag wall hold last inspected before October 1. Separately identify Crag V4 records with inspections older than 30 days.
+f7-full-a,f7ld42,base,Take the first five of this month's problems sorted by member session count and tell the requester which are missing from the route beta notes log.
+f7-full-a,f7ld42,A,Tell the requester which of the first five problems sorted by member session count this month are missing from the route beta notes log.
+f7-full-a,f7ld42,B,"Sort this month’s problems by member session count, take the first five and report to the requester those absent from the route beta notes log."
+f7-full-a,f7ld43,base,Compare new Alpine wall hold inventory with original build specification and show the difference from inventory to specification. Flag restocking whenever inventory falls below 95% of specification.
+f7-full-a,f7ld43,A,Show the new Alpine wall’s hold inventory and original specified count with the change from inventory to specification. Flag for restocking whenever inventory falls below 95% of specification.
+f7-full-a,f7ld43,B,Show the new Alpine wall hold inventory and original specified count with their difference. Whenever inventory is below 95% of specification flag the wall for restocking.
+f7-full-a,f7ld44,base,"For last week's upgrades using Monday-start weeks, mark members compliant if orientation was within 24 hours of upgrade and non-compliant otherwise."
+f7-full-a,f7ld44,A,"For upgrades last week using Monday as the week’s start, mark members compliant if orientation was within 24 hours of upgrading and non-compliant otherwise."
+f7-full-a,f7ld44,B,"For members upgraded last week using a Monday start, mark compliant if orientation was within 24 hours of upgrade and non-compliant otherwise."
+f7-full-a,f7ld45,base,"Prepare a weekly report as appropriate on Sarah's routes marked crash in beta notes. Group by wall section and identify sections with over three. If any qualify, send grouped route names to the Head Setter, otherwise don't escalate."
+f7-full-a,f7ld45,A,"Prepare a weekly report as appropriate on Sarah’s routes with crash beta notes. Count by wall section and identify sections above three. If any qualify, send route names from the grouped results to the Head Setter. Otherwise do not escalate."
+f7-full-a,f7ld45,B,"Make a weekly report of Sarah’s routes with beta note status “crash,” using judgment to meet the requester’s goal. Group by wall section and identify sections with more than three. If any qualify, send route names to Head Setter, otherwise do nothing."
+f7-full-a,f7ld46,base,"Select Hop Head Reserve batches whose primary fermentation ended over 48 hours ago, final gravity exceeds 1.012 and conditioning tank transfer isn't marked yes."
+f7-full-a,f7ld46,A,"Find Hop Head Reserve batches that finished primary fermentation more than 48 hours ago, have final gravity above 1.012 and lack a confirmed transfer to a conditioning tank."
+f7-full-a,f7ld46,B,"Find Hop Head Reserve batches that completed primary fermentation more than 48 hours ago, have final gravity above 1.012 and lack a confirmed transfer to conditioning."
+f7-full-a,f7ld47,base,Average attenuation percentage of March fermenter yeast harvest batches. Show the mean alongside the historical 75% baseline and the change from mean to baseline.
+f7-full-a,f7ld47,A,Average attenuation percentages for yeast harvest batches collected from the fermenter in March. Show the average alongside the 75% historical baseline and the change from the average to that baseline.
+f7-full-a,f7ld47,B,Average attenuation percentages for yeast harvested from the fermenter in March. Show that mean alongside the historical 75% baseline and the change from mean to baseline.
+f7-full-a,f7ld48,base,Sum Q1 2024 dry hopping pounds by hop variety and take the three largest totals highest first.
+f7-full-a,f7ld48,A,"Total Q1 2024 dry hopping pounds by variety from production logs and show the top three, highest first."
+f7-full-a,f7ld48,B,Sum Q1 2024 dry hopping pounds per hop variety from production logs and take the three largest totals.
+f7-full-a,f7ld49,base,Match barrel inventory and sanitation verification logs by barrel number keeping unmatched entries from both sides. Select In Use barrels whose last sanitation isn't within 72 hours of now.
+f7-full-a,f7ld49,A,"Match current inventory to sanitation verification logs by barrel number, retaining unmatched records from both. Find In Use barrels whose last sanitization is more than 72 hours from now."
+f7-full-a,f7ld49,B,Match current barrel inventory to sanitation verification logs by barrel number retaining unmatched entries on either side. Keep In Use barrels whose last sanitization is more than 72 hours from now.
+f7-full-a,f7ld50,base,Flag currently fermenting batches as High Activity when specific gravity falls by more than 0.015 per day on both day one and day two. Email batch IDs to the Head Brewer.
+f7-full-a,f7ld50,A,Flag currently fermenting batches as High Activity when specific gravity fell by more than 0.015 per day on both day one and day two. Email the Head Brewer their batch IDs.
+f7-full-a,f7ld50,B,Flag currently fermenting batches with specific gravity dropping more than 0.015 per day on both day one and day two as High Activity. Email their IDs to the Head Brewer.
+f7-full-a,f7ld51,base,For Sector 4 oaks flagged for structural decay give the requester the last three assessment dates per entry and explain whether the decline is accelerating.
+f7-full-a,f7ld51,A,"For each Sector 4 oak inspection flagged for structural decay, give the requester the final three assessment dates and explain whether the decline is accelerating."
+f7-full-a,f7ld51,B,"For each Sector 4 oak inspection flagged for structural decay, report the last three assessment dates and explain whether decline is accelerating using your judgment."
+f7-full-a,f7ld52,base,Tell the requester which climbing harnesses and ropes in inventory have service deadlines within six months of now so they can schedule replacement procurement.
+f7-full-a,f7ld52,A,Tell the requester which climbing harnesses and ropes in inventory have service deadlines within six months of now so they can schedule replacement purchases.
+f7-full-a,f7ld52,B,Tell the requester which climbing harnesses and ropes in inventory have service deadlines within six months of now so replacement procurement can be scheduled.
+f7-full-a,f7ld53,base,"Match weekly fuel logs and vehicle maintenance schedules by vehicle ID, keeping unmatched rows on both sides. Select diesel pickups consuming over 15 gallons weekly with open brake inspection orders."
+f7-full-a,f7ld53,A,"Match weekly fuel logs to vehicle maintenance schedules by vehicle ID, keeping unmatched records from both. Find diesel pickups using more than 15 gallons per week with an open brake inspection work order."
+f7-full-a,f7ld53,B,"Match weekly fuel logs and vehicle maintenance schedules by vehicle ID, retaining unmatched rows on either side. Select diesel pickups using over 15 gallons weekly with an open brake inspection order."
+f7-full-a,f7ld54,base,Report mean cuts per hour for arborists averaging under 2.5 in canopy treatment logs.
+f7-full-a,f7ld54,A,Group canopy treatments by arborist and return average cuts per hour for those averaging below 2.5.
+f7-full-a,f7ld54,B,Group canopy treatment records by arborist and report average cuts per hour for those averaging below 2.5.
+f7-full-a,f7ld55,base,"If any Spring 2023 audit trees near public sidewalks lack soil pH, assign immediate reinspection to the senior arborist for sidewalk safety. Otherwise raise no flag."
+f7-full-a,f7ld55,A,"If any Spring 2023 tree audit records near public sidewalks lack soil pH, assign immediate reinspection to the senior arborist because of sidewalk safety risk. Otherwise leave unflagged."
+f7-full-a,f7ld55,B,"If Spring 2023 tree audit records have blank soil pH near a public sidewalk, assign immediate reinspection to the senior arborist due to sidewalk safety risk. Otherwise don’t flag."
+f7-full-a,f7ld56,base,"For Pen Block A daily feed records within seven days of now, average feed consumption divided by biomass. Flag potential under-feeding below 1.8 kg/kg/day."
+f7-full-a,f7ld56,A,"For Pen Block A’s daily feed tonnage within seven days of now, divide average feed consumption by biomass. Flag potential under-feeding below 1.8 kg/kg/day."
+f7-full-a,f7ld56,B,"For Pen Block A daily feed tonnage within seven days of now, average the individual consumption-to-biomass ratios. Flag possible underfeeding whenever the mean is below 1.8 kg/kg/day."
+f7-full-a,f7ld57,base,Show S-405 salinity at 08:00 today and exactly 24 hours ago with the change from the first reading to the second. Alert the site manager explaining drift if the absolute gap exceeds 3 PSU.
+f7-full-a,f7ld57,A,"Show Sensor S-405 salinity at 08:00 today and exactly 24 hours ago with the change from the first reading to the second. If the absolute difference exceeds 3 PSU, alert the site manager with an explanation."
+f7-full-a,f7ld57,B,Show Sensor S-405 salinity at 08:00 today alongside the reading exactly 24 hours ago and the change from the first to the second. Whenever the absolute difference exceeds 3 PSU alert the site manager explaining the drift.
+f7-full-a,f7ld58,base,For pens above 2% mortality this week check if the last oxygen probe maintenance log predates 14 days ago.
+f7-full-a,f7ld58,A,"For pens exceeding 2% mortality this week, check that each latest oxygen probe maintenance log is older than 14 days."
+f7-full-a,f7ld58,B,For each pen with mortality over 2% this week check if the latest oxygen probe maintenance log is older than 14 days.
+f7-full-a,f7ld59,base,"For the three pens with highest estimated biomass this month, verify feed delivery logs match scheduled dates exactly."
+f7-full-a,f7ld59,A,Take the three pens with the highest estimated biomass this month and verify that logged feed deliveries match scheduled dates exactly.
+f7-full-a,f7ld59,B,Take the three pens with the highest estimated biomass this month and verify their feed logs match scheduled delivery dates exactly.
+f7-full-a,f7ld60,base,Find pens above 18 °C and below 25 PSU where this month's mortality count differs by more than 50% from that pen's prior month average.
+f7-full-a,f7ld60,A,Find pens warmer than 18 °C with salinity below 25 PSU where this month’s mortality differs by over 50% in either direction from that pen’s prior month average.
+f7-full-a,f7ld60,B,Find pens above 18 °C and below 25 PSU whose mortality count this month differs by more than 50% from that pen’s previous monthly average.
+f7-full-b,f7cb011,base,Return ball IDs for failed pre-warmup rattle checks.
+f7-full-b,f7cb011,A,Find balls that failed the pre-warmup rattle check and check their IDs.
+f7-full-b,f7cb011,B,Find balls that failed their pre-warmup rattle check. The ball ID question is incomplete.
+f7-full-b,f7cb012,base,Yes regardless of original court or replacement. Retrieve each ball's original court and match balls to courts by court.
+f7-full-b,f7cb012,A,The answer is yes regardless of the original court or replacement. Check the balls and match each to its court using the court field.
+f7-full-b,f7cb012,B,"Yes, include balls regardless of originating court or replacement. Match balls to courts by court. An intermediate ball check is unspecified."
+f7-full-b,f7cb013,base,Does any court end have a recorded spare time within two minutes of court time?
+f7-full-b,f7cb013,A,Check whether any court end is within two minutes of court time.
+f7-full-b,f7cb013,B,Check whether any court end is within two minutes of court time. The court end value is unclear.
+f7-full-b,f7cb014,base,Use recorded whistle times and start timing at the whistle rather than the complaint.
+f7-full-b,f7cb014,A,Check the whistles. Start timing at the whistle and disregard the complaint time.
+f7-full-b,f7cb014,B,"The whistle check is incomplete. Start timing at the whistle, not the complaint."
+f7-full-b,f7cb015,base,"Check for a timeout whistle and count whistles. If at least two, use the earlier of the first two, otherwise the sole whistle."
+f7-full-b,f7cb015,A,Check whether the whistle was a timeout. Count whistles and use the earlier of the first two if there are at least two. Otherwise use the sole whistle.
+f7-full-b,f7cb015,B,"Check whether the whistle indicates timeout and count whistles. With two or more use the earlier of the first two, otherwise use the lone whistle."
+f7-full-b,f7cb016,base,Send positive delays in seconds to the referee through the usual channel.
+f7-full-b,f7cb016,A,"For positive delays, check the seconds and send that information to the referee through the usual channel."
+f7-full-b,f7cb016,B,Select positive delays and send the referee the delay information in seconds via the usual channel. The exact check is unclear.
+f7-full-b,f7cb021,base,Group stags with both antlers at spring count by enclosure.
+f7-full-b,f7cb021,A,Group stags that had both antlers at spring count by enclosure.
+f7-full-b,f7cb021,B,Group stags with both antlers at spring count by enclosure.
+f7-full-b,f7cb022,base,Take the first left antler sorted by loss date.
+f7-full-b,f7cb022,A,Select left antlers and take the first after sorting by loss date.
+f7-full-b,f7cb022,B,Sort left antlers by loss date and take the first.
+f7-full-b,f7cb023,base,For each shed find the closest camera sighting of that animal by distance.
+f7-full-b,f7cb023,A,Find the closest camera sighting of the same animal to each shed.
+f7-full-b,f7cb023,B,For each shed find the closest camera sighting of the same animal by distance.
+f7-full-b,f7cb024,base,"If the head is turned away, hold the antler side answer as cannot judge. Otherwise use the recorded side."
+f7-full-b,f7cb024,A,"If the head faces away, withhold judgment on antler side and mark it cannot judge. Otherwise give the antler side."
+f7-full-b,f7cb024,B,If the head is turned away mark the antler side “cannot judge” and withhold the answer. Otherwise give the antlers’ side.
+f7-full-b,f7cb025,base,"Pair antlers found within 50 metres of each other, leaving one unpaired if odd."
+f7-full-b,f7cb025,A,"Pair antlers found within 50 metres of one another, leaving one single if odd."
+f7-full-b,f7cb025,B,"Pair antlers found within 50 metres of each other, leaving one alone if the number is odd."
+f7-full-b,f7cb026,base,Map unmatched finds by slope with north up using judgment to address the request.
+f7-full-b,f7cb026,A,"Draw unmatched finds by slope, north up, using judgment to serve the requester’s goal."
+f7-full-b,f7cb026,B,Map unmatched finds by slope with north up using your judgment to meet the requester’s needs.
+f7-full-b,f7cb031,base,Take lap bar readings for the first blank train and flatten their lists if the spare ran. Otherwise keep them unchanged.
+f7-full-b,f7cb031,A,"Take the first entry with a blank train field and check lap bar readings. If the spare train ran, combine the reading lists into one. Otherwise keep them unchanged."
+f7-full-b,f7cb031,B,"Take the first train with a blank train field. A lap bar reading check is unspecified. Combine its lists if the spare train ran, otherwise keep the original check result."
+f7-full-b,f7cb032,base,Select seats requiring at least two pushes to latch.
+f7-full-b,f7cb032,A,Check seats and select those with a checked value of at least two. The measure is unspecified.
+f7-full-b,f7cb032,B,Select seats where an unspecified seat measure is at least two.
+f7-full-b,f7cb033,base,For each row compare the outside seats side by side and show the change from left to right.
+f7-full-b,f7cb033,A,Check the rows and show each row’s left and right outside seats together with the change from left to right.
+f7-full-b,f7cb033,B,For each row compare the left and right outside seats and show the difference from left to right. The initial row check is unclear.
+f7-full-b,f7cb034,base,"Exclude test dummy runs and compare left and right outside seats for each remaining run, showing the change from left to right."
+f7-full-b,f7cb034,A,"Exclude test dummy runs. For each remaining run, show left and right outside seats and the difference from left to right."
+f7-full-b,f7cb034,B,Exclude test dummy runs and compare each remaining run’s outside seats showing the change from left to right.
+f7-full-b,f7cb035,base,Whenever at least two bar failures occur consecutively mark the entire car for another check.
+f7-full-b,f7cb035,A,"Whenever there are at least two consecutive bar failures, mark the entire car for another check."
+f7-full-b,f7cb035,B,Whenever at least two bar failures occur consecutively mark the entire car for rechecking.
+f7-full-b,f7cb036,base,Print car numbers in track order from the nose.
+f7-full-b,f7cb036,A,Print car numbers in track order starting at the nose.
+f7-full-b,f7cb036,B,Print car numbers in track order starting at the nose.
+f7-full-b,f7cb041,base,Show approved iris samples matched last week under north light.
+f7-full-b,f7cb041,A,Show approved iris samples matched last week in north light.
+f7-full-b,f7cb041,B,Show approved iris samples matched under north light last week.
+f7-full-b,f7cb042,base,Ask the colour checker which trial looked greener under fitting room lamps.
+f7-full-b,f7cb042,A,Ask the colour checker to judge which trial looked greener under fitting room lamps.
+f7-full-b,f7cb042,B,Ask the colour checker to judge which trial looked greener under the fitting room lamps.
+f7-full-b,f7cb043,base,Group trials by pigment lot and show each lot's recorded backing shade.
+f7-full-b,f7cb043,A,"Group trials by pigment lot, check backing shade and show it for each lot."
+f7-full-b,f7cb043,B,Group trials by pigment lot and show each lot’s backing shade.
+f7-full-b,f7cb044,base,Keep trials unchanged if the match count is one. Otherwise exclude clear-backed trials.
+f7-full-b,f7cb044,A,"If there is exactly one match, use all trials. Otherwise exclude clear backings."
+f7-full-b,f7cb044,B,"If there’s exactly one match return all trials, otherwise keep only those whose backing isn’t clear."
+f7-full-b,f7cb045,base,Match each lot's palest trial to its daylight reference by lot.
+f7-full-b,f7cb045,A,Choose the palest trial in each lot and place it next to the daylight reference for that lot.
+f7-full-b,f7cb045,B,For each lot choose the palest trial and match it to its daylight reference by lot.
+f7-full-b,f7cb046,base,Ask the data owner whether the requester may get the sheet with case numbers replacing patient names and determine authorization.
+f7-full-b,f7cb046,A,Ask the data owner whether the requester can receive the sheet with case numbers replacing patient names. Check whether that is allowed.
+f7-full-b,f7cb046,B,Ask the data owner whether the requester is permitted to receive the sheet with case numbers replacing patient names and determine permission.
+f7-full-b,f7cb051,base,Sort empty midnight shift carriers by return time.
+f7-full-b,f7cb051,A,Sort empty midnight shift carriers by return time.
+f7-full-b,f7cb051,B,Sort empty midnight-shift carriers by return time.
+f7-full-b,f7cb052,base,Count carrier passes per diverter and select carriers associated with counts of at least two.
+f7-full-b,f7cb052,A,Count carrier passes by diverter and select carriers associated with counts of at least two.
+f7-full-b,f7cb052,B,Count carrier passes by diverter and select carriers associated with counts of at least two. The carrier mapping is unclear.
+f7-full-b,f7cb053,base,Subtract recorded second pass time from arrival time.
+f7-full-b,f7cb053,A,Check the passes and subtract that result from arrival time. Which pass value to use is unclear.
+f7-full-b,f7cb053,B,Subtract an unspecified pass-related value from arrival time.
+f7-full-b,f7cb054,base,Exclude workshop loop traffic from the main set and show it separately.
+f7-full-b,f7cb054,A,Remove workshop loop traffic from the main traffic list and show it separately.
+f7-full-b,f7cb054,B,Separate workshop loop traffic from other traffic and display it on its own.
+f7-full-b,f7cb055,base,"If the destination changed mid-trip, reassign delay to the last station. Otherwise assign it to all stations."
+f7-full-b,f7cb055,A,"If the destination changed mid-trip, use the last station. Otherwise use all stations. Set the delay’s station to that result."
+f7-full-b,f7cb055,B,"Assign the delay to the last station if the destination changed mid-trip, otherwise to all stations."
+f7-full-b,f7cb056,base,"Calculate each station's median delay, averaging the middle two if needed. Take the first three stations sorted by median."
+f7-full-b,f7cb056,A,"Calculate each station’s median delay, averaging the middle two values if needed. Sort by median and take the first three stations."
+f7-full-b,f7cb056,B,"Calculate each station’s median delay, averaging the middle two for even counts. Sort on that median and take the first three."
+f7-full-b,f7cb061,base,Select second-quarter exclusions and second-quarter referee signals separately. Combine the exclusion lists.
+f7-full-b,f7cb061,A,Select second-quarter exclusions and referee signals separately. Combine the exclusions into one list.
+f7-full-b,f7cb061,B,Select second-quarter exclusions and second-quarter referee signals. Combine the exclusion lists into one. Inclusion of the signals in that list is unclear.
+f7-full-b,f7cb062,base,Count games that ended early and had a possession change.
+f7-full-b,f7cb062,A,Count games where possession changed and the game ended early.
+f7-full-b,f7cb062,B,Count games with possession changes that ended early.
+f7-full-b,f7cb063,base,Group results separately by cap number and by opposing team.
+f7-full-b,f7cb063,A,Group results separately by cap number and by opposing team.
+f7-full-b,f7cb063,B,Group results by cap number and separately by opposing team.
+f7-full-b,f7cb064,base,Check whether any reentry happened before the flag time.
+f7-full-b,f7cb064,A,Check whether any reentry preceded flag time by reversing the test for an empty list of early reentries.
+f7-full-b,f7cb064,B,Check whether there are any reentries before flag time.
+f7-full-b,f7cb065,base,"Use bench video time if the clocks differ by more than one second, otherwise game time."
+f7-full-b,f7cb065,A,Use bench video time if bench and game clocks differ by more than one second. Otherwise use the game clock.
+f7-full-b,f7cb065,B,"Use bench video time when bench and game clocks differ by more than one second, otherwise use game clock time."
+f7-full-b,f7cb066,base,Mark uncertain calls in pencil on the review copy.
+f7-full-b,f7cb066,A,Pencil uncertain calls onto the review copy.
+f7-full-b,f7cb066,B,Mark uncertain calls in pencil on the review copy.
+f7-full-b,f7cb071,base,Show loose pearls sorted Monday that aren't in auction lots.
+f7-full-b,f7cb071,A,Show loose pearls sorted on Monday that are absent from auction lots.
+f7-full-b,f7cb071,B,Bring up loose pearls sorted Monday that are absent from auction lots.
+f7-full-b,f7cb072,base,Find pearls graded lower for lustre under the second lamp than under the other lamp.
+f7-full-b,f7cb072,A,Check the pearls and find those where the checked value is below the lustre grade under the other lamp. The first value is unspecified.
+f7-full-b,f7cb072,B,Find pearls with a value below their lustre grade under the other lamp. The first value is unspecified.
+f7-full-b,f7cb073,base,Show pearl surface marks separately from colour notes.
+f7-full-b,f7cb073,A,"Check the pearls twice, with no specific checks given. Display surface marks separately from colour notes."
+f7-full-b,f7cb073,B,Two pearl checks are unspecified. Show surface marks separately from colour notes.
+f7-full-b,f7cb074,base,Separate drilled pearls from the remaining pearls and keep them on the sheet.
+f7-full-b,f7cb074,A,Identify drilled pearls and separately find the remaining pearls. Keep drilled pearls on the sheet.
+f7-full-b,f7cb074,B,Separate drilled pearls from the rest and keep drilled ones on the sheet.
+f7-full-b,f7cb075,base,"If candidates tie on size distance, choose the pearl with least pink overtone. Otherwise choose the closest size."
+f7-full-b,f7cb075,A,"When size distances tie, take the lowest pink overtone among candidate pearls. Otherwise choose the closest size."
+f7-full-b,f7cb075,B,"If candidates are equally close in size choose the lowest pink overtone, otherwise choose the closest size."
+f7-full-b,f7cb076,base,Sort matched pairs by recorded size.
+f7-full-b,f7cb076,A,Check the matched pairs and sort them by that result. The sort criterion is unclear.
+f7-full-b,f7cb076,B,Sort matched pairs by an unspecified check on those pairs.
+f7-full-b,f7cb081,base,Select original overnight audio recordings of the cast iron main.
+f7-full-b,f7cb081,A,Select original audio from overnight cast iron main recordings.
+f7-full-b,f7cb081,B,Select original overnight audio recordings of the cast iron main.
+f7-full-b,f7cb082,base,"Pair sensors with the same hiss, leaving one unpaired if odd."
+f7-full-b,f7cb082,A,"Pair sensors that heard the same hiss, leaving one single if odd."
+f7-full-b,f7cb082,B,"Pair sensors sharing the same hiss, leaving one alone if the count is odd."
+f7-full-b,f7cb083,base,Subtract reference probe arrival time from east probe arrival time.
+f7-full-b,f7cb083,A,Subtract the reference probe’s arrival time from the east probe’s arrival time.
+f7-full-b,f7cb083,B,Subtract arrival time at the reference probe from arrival time at the east probe.
+f7-full-b,f7cb084,base,Exclude stretches where the pump is starting up.
+f7-full-b,f7cb084,A,Exclude stretches when the pump is starting up.
+f7-full-b,f7cb084,B,Remove stretches when the pump is starting up.
+f7-full-b,f7cb085,base,"For a split peak consider both leak locations A and B, otherwise use the single location. Keep this result through the next listening round."
+f7-full-b,f7cb085,A,"If the peak is split, check both possible leak locations A and B. Otherwise use the single location. Keep that result until the next listening round."
+f7-full-b,f7cb085,B,"Keep both leak locations A and B if the peak splits, otherwise keep the single location. Maintain this until the next listening round."
+f7-full-b,f7cb086,base,Mark each spot with its absolute distance from the upstream valve in metres.
+f7-full-b,f7cb086,A,Calculate the absolute distance from each spot to the upstream valve and mark the spots at those distances in metres.
+f7-full-b,f7cb086,B,Mark spots with their distance in metres from the upstream valve.
+f7-full-b,f7cb091,base,Retrieve dam IDs for upper cabinet clutches hatched last month.
+f7-full-b,f7cb091,A,Find clutches hatched last month on the upper cabinet shelf and check dam ID.
+f7-full-b,f7cb091,B,Find clutches hatched last month on the upper cabinet shelf. The dam ID check lacks a condition.
+f7-full-b,f7cb092,base,Count unopened eggs per clutch.
+f7-full-b,f7cb092,A,Count unopened eggs in each clutch.
+f7-full-b,f7cb092,B,Count unopened eggs by clutch.
+f7-full-b,f7cb093,base,Compare siblings on different shelves using both hatch times and the change from one shelf to the other.
+f7-full-b,f7cb093,A,"Find siblings on different shelves. Check hatch time and compare it with the other shelf’s hatch time, showing both and the difference."
+f7-full-b,f7cb093,B,Select siblings on different shelves. Compare hatch times with the other shelf and show the change. The first hatch time check is incomplete.
+f7-full-b,f7cb094,base,Exclude eggs moved between shelves after week one.
+f7-full-b,f7cb094,A,Exclude eggs moved between shelves after the first week.
+f7-full-b,f7cb094,B,Exclude eggs moved between shelves after the first week.
+f7-full-b,f7cb095,base,"If hatch was noticed at dawn, count days from the last check to hatch. Otherwise use hatch date."
+f7-full-b,f7cb095,A,"If hatching was spotted at dawn, give the days from the last check to hatch. Otherwise use the hatch date."
+f7-full-b,f7cb095,B,"If the hatch was spotted at dawn return days since the last check until hatch, otherwise return the hatch date."
+f7-full-b,f7cb096,base,Group clutches by shelf and calculate maximum minus minimum hatch days per shelf.
+f7-full-b,f7cb096,A,Group clutches by shelf and subtract the earliest hatch day from the latest for each shelf.
+f7-full-b,f7cb096,B,Group clutches by shelf and calculate the longest minus shortest hatch duration in days for each shelf.
+f7-full-b,f7cb101,base,Group this morning's writing samples missing witness slips by courier.
+f7-full-b,f7cb101,A,Group writing samples received this morning without a witness slip by courier.
+f7-full-b,f7cb101,B,Group this morning’s writing samples missing witness slips by courier.
+f7-full-b,f7cb102,base,Set requested samples apart from the rest before doing anything else.
+f7-full-b,f7cb102,A,Separate requested samples first and keep the remainder as a second group.
+f7-full-b,f7cb102,B,Separate requested samples first and keep the remaining samples as another group.
+f7-full-b,f7cb103,base,"Pair samples by pen, leaving one alone if odd. Keep only different-day pairs."
+f7-full-b,f7cb103,A,"Pair samples from the same pen, leaving one single if odd. Then keep pairs from different days."
+f7-full-b,f7cb103,B,"Pair samples from the same pen leaving one alone if odd, then keep pairs from different days."
+f7-full-b,f7cb104,base,"Identify copies and pair the remaining samples by pen, leaving one unpaired if odd."
+f7-full-b,f7cb104,A,"Exclude copies and pair remaining samples from the same pen, leaving one single if odd."
+f7-full-b,f7cb104,B,"Exclude copies and pair remaining samples by same pen, leaving one alone for an odd count."
+f7-full-b,f7cb105,base,Count sheets by number and display both scans under the earlier receipt.
+f7-full-b,f7cb105,A,"Group sheets by number, count each group and display both scans under the earlier receipt."
+f7-full-b,f7cb105,B,"Group sheets by number, count each group and show both scans under the earlier receipt."
+f7-full-b,f7cb106,base,Only the public set should have signatures replaced by grey boxes.
+f7-full-b,f7cb106,A,Replace signatures with grey boxes only for the public set.
+f7-full-b,f7cb106,B,Replace signatures with grey boxes only in the public set.
+f7-full-b,f7ld01,base,Group Q3 utility line call-outs with confirmed burial depths below 18 inches by street segment and flag blocks needing priority trench permits.
+f7-full-b,f7ld01,A,Group Q3 utility line call-outs with confirmed burial depths below 18 inches by street segment and flag blocks needing priority trench permits.
+f7-full-b,f7ld01,B,Group Q3 utility line call-outs with confirmed burial depths under 18 inches by street segment and flag blocks requiring priority trench permits.
+f7-full-b,f7ld02,base,Match GPS water main crossings to May 1–June 30 inclusive safety checklists by crossing. Give those without confirmed clearance marks to the supervisor by Tuesday.
+f7-full-b,f7ld02,A,Match GPS water main crossings with May 1 through June 30 inclusive safety checklists by crossing. Give missing clearance mark cases to the supervisor by Tuesday.
+f7-full-b,f7ld02,B,Match GPS water main crossings to May 1 through June 30 inclusive safety checklists by crossing. Send missing clearance marks to the supervisor by Tuesday.
+f7-full-b,f7ld03,base,"Count active utility conflicts by street segment and identify counts of at least three. Give the field coordination lead segments ranked by active conflicts, breaking ties by oldest unresolved gas line permit date."
+f7-full-b,f7ld03,A,"Count active utility conflicts by street segment and identify counts of at least three. Rank segments by total conflicts, resolving ties using the oldest unresolved gas line permit date, and send the ranking to the field coordination lead."
+f7-full-b,f7ld03,B,Count active utility conflicts by street segment and identify those with at least three. Rank segments by active conflicts breaking ties by oldest unresolved gas line permit and send the ranking to the field coordination lead.
+f7-full-b,f7ld04,base,"Use safety checklists calibrated less than 48 hours ago outside residential driveways. For April and March calculate confirmed electric conduit crossings divided by unmarked underground spots. Compare the ratios, show the change and explain the exposure risk trend."
+f7-full-b,f7ld04,A,"Use safety checklists calibrated less than 48 hours ago, excluding residential driveways. Separate April and March. Calculate confirmed electric conduit crossings divided by unmarked underground spots twice, apparently once per month. Compare the ratios and explain whether exposure risk is rising or falling."
+f7-full-b,f7ld04,B,"Select safety checklists with calibration less than 48 hours old and exclude residential driveways. Separate April and March, compare confirmed electric conduit crossings divided by unmarked underground spots and explain the risk trend. The repeated formula doesn’t explicitly assign months."
+f7-full-b,f7ld05,base,Combine downtown corridor reports from 60 days ago through today inclusive. Take the first three gas line crossings of the trench path sorted by depth variance. Stop digging in those zones until utility owner sign-off.
+f7-full-b,f7ld05,A,Combine downtown corridor conflict reports dated from 60 days ago through today inclusive. Find gas lines crossing the trench path. Sort by depth variance and take the first three. Keep digging stopped in those zones until utility owner approval.
+f7-full-b,f7ld05,B,"Combine downtown corridor conflict reports from 60 days ago through today inclusive. Select gas lines crossing the trench path, sort by depth variance and take the first three. Halt digging in those zones until utility owner approval."
+f7-full-b,f7ld06,base,Select Arri SkyPanel setups for next Tuesday's Dolce & Gabbana shoot to reduce CRI variance.
+f7-full-b,f7ld06,A,Select Arri SkyPanel fixtures for next Tuesday’s Dolce & Gabbana shoot to reduce CRI variation.
+f7-full-b,f7ld06,B,Select Arri SkyPanel setups for next Tuesday’s Dolce & Gabbana shoot to reduce CRI variance.
+f7-full-b,f7ld07,base,Check requester permission to inspect personal calendars of this week's H&M Milan models. Use personal calendars as authority for conflicts that aren't already flagged.
+f7-full-b,f7ld07,A,"Find models booked for this week’s H&M Milan campaign. Check the requester’s permission to view personal calendars and identify calendar conflicts that are not already flagged, using personal calendars as the source."
+f7-full-b,f7ld07,B,Check permission to consult personal calendars for models booked for this week’s H&M Milan campaign. Use those calendars to identify conflicts that haven’t been flagged.
+f7-full-b,f7ld08,base,"List last month's five most expensive prop rentals by total cost, highest first."
+f7-full-b,f7ld08,A,"List last month’s five most expensive prop rentals, highest total cost first."
+f7-full-b,f7ld08,B,Take last month’s five most expensive prop rentals by total cost.
+f7-full-b,f7ld09,base,Match rented-out lenses to prop inventory by serial number and find those missing from active bookings.
+f7-full-b,f7ld09,A,Match rented-out lenses to prop inventory by serial number and find those missing from active bookings.
+f7-full-b,f7ld09,B,Match rented-out lenses in equipment rental logs to prop inventory by serial number and keep those absent from active booking records.
+f7-full-b,f7ld10,base,Check whether the shoot is October 12. If the primary strobe is unavailable use an in-stock backup or escalate lack of stock to procurement with priority. Otherwise use the primary. The date's effect is unclear.
+f7-full-b,f7ld10,A,"Check the October 12 shoot date, primary strobe availability and backup stock. Use a stocked backup if the primary is unavailable, escalating a priority flag to procurement if none is in stock. Otherwise use the primary."
+f7-full-b,f7ld10,B,"Check whether the shoot is October 12. Use the primary strobe if available, otherwise use an in-stock backup or escalate a priority no-backup notice to procurement. The date’s effect is unclear."
+f7-full-b,f7ld11,base,Flag Magnificent Mile RTUs inspected in the 14 days starting two weeks ago whose discharge air temperature is outside three degrees of setpoint.
+f7-full-b,f7ld11,A,Flag Magnificent Mile RTUs inspected within the past 14 days whose discharge air temperature differs from setpoint by more than 3 degrees in either direction.
+f7-full-b,f7ld11,B,"For Magnificent Mile RTU inspections over the 14 days starting two weeks ago, flag units whose discharge air temperature differs from setpoint by more than 3 degrees."
+f7-full-b,f7ld12,base,Match Navy Pier filters last replaced over nine months ago with current inventory by serial number.
+f7-full-b,f7ld12,A,Match Navy Pier filters last replaced more than nine months ago to inventory by serial number.
+f7-full-b,f7ld12,B,Match Navy Pier filters last replaced more than nine months ago to current inventory by serial number.
+f7-full-b,f7ld13,base,Match October refrigerant records to chillers and keep units where this year's charge exceeds last year's by over 0.25 lb.
+f7-full-b,f7ld13,A,Match October refrigerant records to chillers. Subtract last year’s charge from this year’s and keep increases above 0.25 lb per unit.
+f7-full-b,f7ld13,B,Match October refrigerant records to chillers. Subtract last year’s charge from this year’s and keep increases above 0.25 lb per unit.
+f7-full-b,f7ld14,base,"Take last quarter's five compressor replacement orders with most labor hours among those caused by oil degradation, highest first."
+f7-full-b,f7ld14,A,"List the five compressor replacement orders from last quarter attributed to oil degradation with the most labor hours, highest first."
+f7-full-b,f7ld14,B,Return the five compressor replacement orders last quarter with the most labor hours among those attributed to oil degradation.
+f7-full-b,f7ld15,base,Immediately alert the night shift supervisor by ticket about stale VAV box sensors with 24 hours of missing data.
+f7-full-b,f7ld15,A,Immediately send the night shift supervisor an alert ticket for stale VAV box sensors with 24 hours of missing data.
+f7-full-b,f7ld15,B,Immediately send the night shift supervisor an alert ticket for stale VAV box sensors with 24 hours of missing data.
+f7-full-b,f7ld16,base,Select October 12 Cabernet Sauvignon harvest fermentation logs with temperature deviation over two degrees from target.
+f7-full-b,f7ld16,A,Select October 12 Cabernet Sauvignon harvest fermentation logs with temperature deviation above 2 degrees from target.
+f7-full-b,f7ld16,B,Find October 12 Cabernet Sauvignon harvest fermentation entries with temperature deviation over 2 degrees from target.
+f7-full-b,f7ld17,base,"Compare Blocks A and B's 2023 crush Brix side by side, calculate B minus A and explain which block began riper."
+f7-full-b,f7ld17,A,"Compare blocks A and B at crush for the 2023 vintage, showing both and the change from A to B. Explain which had greater initial ripeness."
+f7-full-b,f7ld17,B,"Compare Blocks A and B at crush for the 2023 vintage, showing the change from A to B and which had greater initial ripeness. Choose an appropriate measure."
+f7-full-b,f7ld18,base,Select aging barrels last racked before January 1.
+f7-full-b,f7ld18,A,Select aging barrels last racked before January 1.
+f7-full-b,f7ld18,B,Find aging barrels with their last racking event before January 1.
+f7-full-b,f7ld19,base,Match last week's bottling batches to reserved barrels by barrel number.
+f7-full-b,f7ld19,A,Pair last week’s bottling batches with reserved barrels by barrel number.
+f7-full-b,f7ld19,B,Match last week’s bottling batches to reserved barrels by barrel number.
+f7-full-b,f7ld20,base,Average fermentation duration for this year's Pinot Noir batches. Escalate batches over 14 days to the winemaker for extended maceration risk only if any exist.
+f7-full-b,f7ld20,A,Calculate mean fermentation time for this year’s Pinot Noir batches. Escalate any lasting over 14 days to the winemaker because of extended maceration risk. Otherwise do not escalate.
+f7-full-b,f7ld20,B,Average fermentation duration for this year’s Pinot Noir batches. If any exceed 14 days escalate those to the winemaker for extended maceration risk.
+f7-full-b,f7ld21,base,Select Friday October 12 pours with slump above eight inches due to possible segregation.
+f7-full-b,f7ld21,A,"Find Friday, October 12 pours with slump above 8 inches because of possible segregation."
+f7-full-b,f7ld21,B,Select Friday October 12 pours with slump above 8 inches for possible segregation issues.
+f7-full-b,f7ld22,base,"Rank last week's truck tickets by crew hours per cubic yard, highest first."
+f7-full-b,f7ld22,A,Calculate crew hours per cubic yard for each of last week’s truck tickets and sort from highest to lowest.
+f7-full-b,f7ld22,B,Compute crew hours per cubic yard for each of last week’s truck tickets and rank highest first.
+f7-full-b,f7ld23,base,Compare Wednesday's forecast temperature to today's temperature and show the change. Ask the field engineer whether the drop made concrete set faster than planned.
+f7-full-b,f7ld23,A,"Check today’s weather and Wednesday’s forecast, comparing the forecast to today with the change shown. Ask the field engineer whether the temperature drop made concrete set faster than planned."
+f7-full-b,f7ld23,B,Compare Wednesday’s forecast with today’s weather and show the change. Ask the field engineer whether the temperature drop caused concrete to set faster than planned.
+f7-full-b,f7ld24,base,"Count delayed truck tickets per project last month and find the maximum. If tied use the highest value among tied projects, with the tie criterion unspecified."
+f7-full-b,f7ld24,A,"Count last month’s delayed truck tickets by project and find the maximum count. For a tie return the highest value among tied projects, with the tie measure unspecified. Otherwise return the maximum count."
+f7-full-b,f7ld24,B,"Count last month’s delayed truck tickets by project and return the maximum. If tied return the highest value among tied projects, with no tie-breaking measure specified."
+f7-full-b,f7ld25,base,Flag downtown high-rise crew missing from last Tuesday's payroll log as compliance risks.
+f7-full-b,f7ld25,A,Flag downtown high-rise crew missing from last Tuesday’s payroll records as a compliance risk.
+f7-full-b,f7ld25,B,Flag downtown high-rise project crew absent from last Tuesday’s payroll log as a compliance risk.
+f7-full-b,f7ld26,base,Select this month's fuel logs with consumption over 45 gallons.
+f7-full-b,f7ld26,A,Find this month’s fuel log entries above 45 gallons of consumption.
+f7-full-b,f7ld26,B,Select this month’s fuel logs showing over 45 gallons consumed.
+f7-full-b,f7ld27,base,"Count days since March 10, check whether the scheduled engine oil change is overdue and whether elapsed days exceed the interval. Use the maintenance schedule as authority for the interval test."
+f7-full-b,f7ld27,A,Count days since March 10. Check the maintenance schedule for a date before today and use the schedule to determine whether elapsed days exceed the oil change interval.
+f7-full-b,f7ld27,B,"Count days since March 10. Check the maintenance schedule and whether it predates today, then use it to determine whether elapsed days exceed the oil change interval. The schedule date is unclear."
+f7-full-b,f7ld28,base,"Take the three heaviest striped bass targeted on the last trip, heaviest first."
+f7-full-b,f7ld28,A,"Show the three heaviest catches targeting striped bass on the last trip, heaviest first."
+f7-full-b,f7ld28,B,Show the three heaviest catches targeting striped bass on the last trip.
+f7-full-b,f7ld29,base,Give the billing manager next week's booked customers whose deposits aren't marked paid.
+f7-full-b,f7ld29,A,Send the billing manager customers booked next week who have not paid the deposit.
+f7-full-b,f7ld29,B,Send the billing manager customers booked next week with unpaid deposits.
+f7-full-b,f7ld30,base,"Average weight per trip for bluefin tuna trips from three years ago through today inclusive earning over $1,200 net."
+f7-full-b,f7ld30,A,"Average weight per trip for bluefin tuna trips from three years ago through today inclusive with net revenue above $1,200."
+f7-full-b,f7ld30,B,"Average weight per trip for bluefin tuna trips earning over $1,200 net from three years ago through today inclusive."
+f7-full-b,f7ld31,base,Retrieve grounded systems and MEL deadlines for N456PA MEL Deferred reports less than 48 hours old.
+f7-full-b,f7ld31,A,Find N456PA discrepancy reports less than 48 hours old marked MEL Deferred. Check the grounded system and MEL deadline.
+f7-full-b,f7ld31,B,Find MEL Deferred discrepancy reports for N456PA made less than 48 hours ago. The grounded system and MEL deadline checks are unspecified.
+f7-full-b,f7ld32,base,Match yesterday's N789CF A-check manifest to current inventory by part number keeping unmatched entries on both sides. Find consumed parts where the stock system isn't marked updated.
+f7-full-b,f7ld32,A,"Match yesterday’s N789CF A-check manifest to current inventory by part number, retaining unmatched entries on both sides. Find consumed parts whose stock records have not been updated."
+f7-full-b,f7ld32,B,Match yesterday’s N789CF A-check manifest to current inventory by part number retaining unmatched records on both sides. Find consumed parts whose stock system wasn’t updated.
+f7-full-b,f7ld33,base,Count landing gear discrepancies by aircraft from 30 days ago through today inclusive. Take the first three aircraft sorted by count.
+f7-full-b,f7ld33,A,Count landing gear discrepancies from 30 days ago through today inclusive by aircraft. Sort aircraft by count and take the first three.
+f7-full-b,f7ld33,B,"Count landing gear discrepancies per aircraft from 30 days ago through today inclusive. Sort aircraft by count and take the first three, direction unspecified."
+f7-full-b,f7ld34,base,Find airframe AD deadlines within seven days of today. Separately identify missing inspection entries and past dates. Combine the missing-entry lists and give them to the Chief Mechanic.
+f7-full-b,f7ld34,A,Find airframe AD compliance dates within seven days of today. Identify those missing inspection entries and separately those already past due. Combine the missing-entry lists and send them to the Chief Mechanic.
+f7-full-b,f7ld34,B,Among airframe ADs due within seven days of today identify missing inspection logs and separately overdue dates. Combine missing-log lists and send to the Chief Mechanic. Inclusion of overdue cases is unclear.
+f7-full-b,f7ld35,base,Total labor and parts costs separately for Q3 non-routine maintenance on N123AB. Check for an attached FAA Form 8130-3 for every part number.
+f7-full-b,f7ld35,A,Total labor and parts costs separately for Q3 non-routine maintenance on N123AB. Check that every part number has FAA Form 8130-3 attached.
+f7-full-b,f7ld35,B,Total labor and parts costs separately for N123AB’s non-routine Q3 maintenance. Check that each part number has FAA Form 8130-3 attached.
+f7-full-b,f7ld36,base,Find North Marsh water quality logs March 1–7 inclusive with pH below 6.5.
+f7-full-b,f7ld36,A,Find North Marsh water quality records from March 1 through March 7 inclusive with pH below 6.5.
+f7-full-b,f7ld36,B,Find North Marsh water quality records with pH below 6.5 from March 1 to 7 inclusive.
+f7-full-b,f7ld37,base,Determine when the last full moon cycle beginning October 15 ended. Find trap camera sites missing motion data for at least 48 consecutive hours.
+f7-full-b,f7ld37,A,Determine when the last full moon cycle starting October 15 ended. Identify trap camera sites missing motion data for at least 48 consecutive hours.
+f7-full-b,f7ld37,B,Determine when the last full moon cycle starting October 15 ended. Find trap camera sites missing motion data for at least 48 consecutive hours.
+f7-full-b,f7ld38,base,For B4's spring survey list the three most counted species highest first. Compare native species and invasive reed counts and show the difference from native to invasive.
+f7-full-b,f7ld38,A,"Count spring survey records in plot B4 by species and list the top three counts, highest first. Show native and invasive reed counts together with the difference from native to invasive."
+f7-full-b,f7ld38,B,Count spring survey records in B4 by species and show the three most common. Show native species and invasive reed counts together with the difference from native to invasive.
+f7-full-b,f7ld39,base,Match Camera Unit Alpha battery logs to sightings by date. Check if low-battery warnings coincided with detection rate drops and flag replacements with blank subsequent motion events.
+f7-full-b,f7ld39,A,Match sighting counts by date to Camera Unit Alpha’s battery log. Check whether low-battery warnings coincided with a detection rate drop. Flag replacements with no new motion events recorded afterward.
+f7-full-b,f7ld39,B,Match Camera Unit Alpha battery logs to sighting counts by date. Check whether low battery warnings coincided with decreased detection rate and flag discrepancies including replacements with no recorded new motion events.
+f7-full-b,f7ld40,base,Average nitrogen levels in wetlands with April heron sightings. Email the mean to Dr. Aris for possible eutrophication only if it exceeds 15 mg/L.
+f7-full-b,f7ld40,A,Average nitrogen levels for wetland zones with April heron sightings. Email the average to Dr. Aris only above 15 mg/L because of possible eutrophication.
+f7-full-b,f7ld40,B,Average nitrogen levels in wetlands with April heron sightings. Email Dr. Aris the mean for potential eutrophication risk only if above 15 mg/L.
+f7-full-b,f7ld41,base,Flag Crag holds last checked before October 1 and Crag V4 holds last inspected over 30 days ago.
+f7-full-b,f7ld41,A,"Flag Crag wall holds from both lists, those checked before October 1 and those on V4 routes inspected more than 30 days ago."
+f7-full-b,f7ld41,B,On the Crag wall find checks before October 1 and separately V4 routes last inspected more than 30 days ago. Flag holds from the lists.
+f7-full-b,f7ld42,base,Take the first five of this month's problems sorted by member session count and exclude those with beta notes.
+f7-full-b,f7ld42,A,Take the first five problems after sorting this month’s problems by member session count. Keep those without a beta note.
+f7-full-b,f7ld42,B,"Sort this month’s problems by member session count, take the first five, then remove any with beta notes. Sort direction is unclear."
+f7-full-b,f7ld43,base,Divide Alpine's actual hold count by the original specification count and flag restocking only below 0.95.
+f7-full-b,f7ld43,A,Divide the Alpine wall value by the original build specification value. Flag for restocking only if the ratio is below 0.95. The values are not further defined.
+f7-full-b,f7ld43,B,Divide the Alpine wall measure by the original build specification and flag for restocking only if below 0.95. The measures aren’t named.
+f7-full-b,f7ld44,base,Mark members upgraded last week non-compliant if orientation wasn't within 24 hours of upgrade.
+f7-full-b,f7ld44,A,Mark members upgraded last week as non-compliant if their orientation session is more than 24 hours apart from their upgrade date.
+f7-full-b,f7ld44,B,Mark members upgraded last week non-compliant if orientation was more than 24 hours from the upgrade date.
+f7-full-b,f7ld45,base,Count Sarah's crash beta notes by wall section. Every week escalate route names from sections with over three to the Head Setter.
+f7-full-b,f7ld45,A,Count crash beta notes for Sarah’s routes by wall section. Every week escalate route names in sections with more than three to the Head Setter.
+f7-full-b,f7ld45,B,Each week escalate to Head Setter the route names from wall sections with more than three crash beta notes for Sarah’s routes.
+f7-full-b,f7ld46,base,Find Hop Head Reserve batches over 48 hours past primary fermentation with final gravity above 1.012 and no affirmative conditioning transfer.
+f7-full-b,f7ld46,A,Find Hop Head Reserve batches more than 48 hours past primary fermentation with final gravity above 1.012 and no confirmed transfer to conditioning.
+f7-full-b,f7ld46,B,"Find Hop Head Reserve batches whose primary fermentation ended over 48 hours ago, final gravity exceeds 1.012 and transfer to conditioning isn’t confirmed."
+f7-full-b,f7ld47,base,"Average attenuation percentage of yeast harvested from fermenters in March. Compare the average with 75%, show the change to that reference and assess whether performance is declining."
+f7-full-b,f7ld47,A,"Average attenuation percentages for yeast batches harvested from the fermenter in March. Compare the average with 75%, showing the change from average to 75%. Explain whether performance is declining using your judgment."
+f7-full-b,f7ld47,B,"Average attenuation percentages for March yeast harvests from the fermenter. Compare with 75%, show the difference and explain whether performance is declining."
+f7-full-b,f7ld48,base,Total Q1 2024 dry hopping pounds by hop variety and list the top three in descending order.
+f7-full-b,f7ld48,A,"From Q1 2024 dry hopping logs, total pounds by hop variety and list the top three by weight in descending order."
+f7-full-b,f7ld48,B,Total Q1 2024 dry hopping pounds by hop variety and show the three largest totals.
+f7-full-b,f7ld49,base,Select In Use barrels without a sanitization record within 72 hours of now.
+f7-full-b,f7ld49,A,Find In Use barrels with a sanitization record more than 72 hours from now.
+f7-full-b,f7ld49,B,Find In Use barrels whose sanitization record is more than 72 hours from now.
+f7-full-b,f7ld50,base,Flag fermenting batches with daily specific gravity drops above 0.015 for at least two consecutive days as High Activity. Email them with batch IDs to the Head Brewer.
+f7-full-b,f7ld50,A,Flag fermenting batches with a daily specific gravity drop above 0.015 for at least two consecutive days as High Activity. Email the Head Brewer the qualifying batches with their IDs.
+f7-full-b,f7ld50,B,Flag fermenting batches as High Activity when specific gravity drops over 0.015 daily for at least two consecutive days. Email the Head Brewer the qualifying batches with IDs.
+f7-full-b,f7ld51,base,Take the last three Sector 4 oak structural decay inspections sorted by assessment date and explain whether decline is accelerating using your judgment.
+f7-full-b,f7ld51,A,Sort Sector 4 oak inspections flagged for structural decay by assessment date and take the last three. Use judgment to explain whether decline is accelerating.
+f7-full-b,f7ld51,B,Select Sector 4 oak inspections flagged for structural decay and take the last three sorted by assessment date. Explain whether decline is accelerating using judgment.
+f7-full-b,f7ld52,base,Give procurement climbing harnesses and ropes with five-year service deadlines within six months of today.
+f7-full-b,f7ld52,A,Send procurement the climbing harnesses and ropes whose five-year service deadline is within six months of today.
+f7-full-b,f7ld52,B,Send procurement climbing harnesses and ropes whose five-year service deadline is within six months of today.
+f7-full-b,f7ld53,base,Match diesel pickups consuming over 15 gallons in one week to maintenance schedules by vehicle and select open brake inspection orders.
+f7-full-b,f7ld53,A,Match diesel pickup logs exceeding 15 gallons in a week to vehicle maintenance schedules by vehicle and select open brake inspection work orders.
+f7-full-b,f7ld53,B,"Find diesel pickups using over 15 gallons in one week, match vehicles to their maintenance schedules and keep open brake inspection orders."
+f7-full-b,f7ld54,base,"For last quarter's canopy treatments, find arborists averaging below 2.5 cuts per hour."
+f7-full-b,f7ld54,A,Calculate each arborist’s average cuts per hour from last quarter’s canopy treatments and find averages below 2.5.
+f7-full-b,f7ld54,B,Average last quarter’s canopy treatment cuts per hour by arborist and keep averages below 2.5.
+f7-full-b,f7ld55,base,Send the senior arborist Spring 2023 audit tree records near public sidewalks where soil pH isn't marked recorded.
+f7-full-b,f7ld55,A,Send the senior arborist Spring 2023 audit records for trees near a public sidewalk with no soil pH recorded.
+f7-full-b,f7ld55,B,Send the senior arborist Spring 2023 audit tree inspection records missing soil pH near public sidewalks.
+f7-full-b,f7ld56,base,From seven days ago through today inclusive average Pen Block A daily feed tonnage divided by biomass in kg. Flag potential under-feeding only below 1.8 kg/kg/day. Units appear inconsistent.
+f7-full-b,f7ld56,A,"From seven days ago through today inclusive, divide each Pen Block A feed tonnage by biomass in kilograms and average the ratios. Flag potential under-feeding only below 1.8 kg/kg/day."
+f7-full-b,f7ld56,B,"For Pen Block A from seven days ago through today inclusive, average daily feed tonnage divided by biomass in kg. Flag potential underfeeding only below 1.8 kg/kg/day. No unit conversion is specified."
+f7-full-b,f7ld57,base,"Compare S-405 salinity at 08:00 today and 24 hours earlier. If the absolute difference exceeds 3 PSU, alert the site manager with the drift explanation and magnitude in PSU. Otherwise send nothing."
+f7-full-b,f7ld57,A,"Compare Sensor S-405 readings at 08:00 today and 24 hours earlier. Only if the absolute difference exceeds 3 PSU, alert the site manager with the magnitude in PSU and an explanation of salinity drift."
+f7-full-b,f7ld57,B,"Compare Sensor S-405 at 08:00 today and 08:00 a day earlier. If the absolute salinity change exceeds 3 PSU alert the site manager explaining the drift and its magnitude in PSU, otherwise don’t alert."
+f7-full-b,f7ld58,base,"For pens above 2% mortality this week, check whether the last oxygen probe maintenance log is over 14 days old."
+f7-full-b,f7ld58,A,"For pens with mortality above 2% this week, check that each latest oxygen probe maintenance log predates 14 days ago."
+f7-full-b,f7ld58,B,For each pen above 2% mortality this week check whether its most recent oxygen probe maintenance log predates 14 days ago.
+f7-full-b,f7ld59,base,"For the three pens with highest estimated biomass this month, highest first, check whether actual feed dates matched scheduled dates."
+f7-full-b,f7ld59,A,Take the three pens with the highest estimated biomass this month and check each pen’s feed delivery dates against scheduled dates for equality.
+f7-full-b,f7ld59,B,For the three pens with greatest estimated biomass this month check each pen’s feed delivery dates against scheduled dates.
+f7-full-b,f7ld60,base,For pens both above 18 °C and below 25 PSU check whether mortality change exceeds 50% versus last month's average.
+f7-full-b,f7ld60,A,Find pens with both water above 18 °C and salinity below 25 PSU. Check each for a mortality change over 50% relative to the previous month’s average.
+f7-full-b,f7ld60,B,For pens with water temperature above 18 °C and salinity below 25 PSU check whether mortality change exceeds 50% compared with the previous month’s average.
+f7-full-c,f7cb011,base,Return ball IDs for failed rattle checks before warmup.
+f7-full-c,f7cb011,A,Find failed rattle checks performed before warmup and check the ball ID.
+f7-full-c,f7cb011,B,Find failed rattle checks before warmup. The ball ID question is incomplete.
+f7-full-c,f7cb012,base,"Yes, including replaced balls. Match balls to courts by originating court and keep unmatched entries on both sides."
+f7-full-c,f7cb012,A,"Yes, including replaced balls. Match balls to their original courts, keeping every ball and court even if unmatched."
+f7-full-c,f7cb012,B,"Yes, include replaced balls too. Match balls to the courts they came off and retain unmatched records from both lists."
+f7-full-c,f7cb013,base,Check both ends of the court for any spare timed within two minutes of court end time.
+f7-full-c,f7cb013,A,Check for any spare at each court end timed within two minutes of court end time.
+f7-full-c,f7cb013,B,Check at each end of the court whether any spare time is within two minutes of court end time.
+f7-full-c,f7cb014,base,"Start timing at the whistle, not the complaint."
+f7-full-c,f7cb014,A,Start timing at the whistle and disregard the complaint time.
+f7-full-c,f7cb014,B,"Begin timing at the whistle, not the complaint."
+f7-full-c,f7cb015,base,"Exclude timeout whistles. If exactly two remain return the earlier one, otherwise return all remaining whistles."
+f7-full-c,f7cb015,A,"Exclude timeout whistles. If exactly two whistles remain, take the earlier one. Otherwise keep the filtered list."
+f7-full-c,f7cb015,B,"Exclude timeout whistles. If exactly two remain choose the earlier one, otherwise return all remaining whistles."
+f7-full-c,f7cb016,base,The late threshold is questioned. Give the referee all positive whistle delays in seconds.
+f7-full-c,f7cb016,A,Determine what delay counts as late. Give the referee whistle delays above zero seconds.
+f7-full-c,f7cb016,B,The threshold for lateness is questioned. Send the referee whistle delays exceeding zero seconds.
+f7-full-c,f7cb021,base,Group stags with two antlers at spring count by enclosure.
+f7-full-c,f7cb021,A,Group stags with two antlers at the spring count by enclosure.
+f7-full-c,f7cb021,B,Group spring-count stags with two antlers by enclosure.
+f7-full-c,f7cb022,base,Return the stag ID for the earliest recorded left antler loss.
+f7-full-c,f7cb022,A,Find left antler losses and check the stag ID.
+f7-full-c,f7cb022,B,Find left antler losses. The stag ID check is unspecified.
+f7-full-c,f7cb023,base,For each shed find the nearest camera sighting of the same animal by distance.
+f7-full-c,f7cb023,A,Find each shed’s nearest camera sighting with the same animal ID.
+f7-full-c,f7cb023,B,For each shed take the nearest camera sighting by distance among those with the same animal ID.
+f7-full-c,f7cb024,base,"If the head faces away, hold the answer as cannot judge and note the side. Otherwise return the side."
+f7-full-c,f7cb024,A,"If the head is turned away, withhold the side judgment and mark cannot judge. Otherwise give the side."
+f7-full-c,f7cb024,B,"If the head is turned away withhold the side judgment and mark “cannot judge,” otherwise give the side."
+f7-full-c,f7cb025,base,"Pair antler finds zero to 50 metres apart inclusive, leaving one unpaired if the count is odd."
+f7-full-c,f7cb025,A,"Pair antler finds between zero and 50 metres apart, leaving one unpaired if odd."
+f7-full-c,f7cb025,B,"Pair antler finds zero to 50 metres apart, leaving one unpaired for an odd total."
+f7-full-c,f7cb026,base,"Pair antler finds zero to 50 metres apart inclusive, leaving one if odd. Map the remaining unmatched finds by slope with north up."
+f7-full-c,f7cb026,A,"Pair antler finds zero to 50 metres apart, leaving one single if odd. Map unmatched finds by slope with north up, using judgment to meet the user’s goal."
+f7-full-c,f7cb026,B,"Pair antler finds zero to 50 metres apart leaving one unpaired for an odd total. Map unmatched finds by slope with north up, choosing details to meet the user’s goal."
+f7-full-c,f7cb031,base,"Take the first train with blank load. If the spare ran, flatten the lists in that result. Otherwise keep it unchanged. Retrieve lap bar readings."
+f7-full-c,f7cb031,A,"Take the first train with a blank load. If the spare train ran, combine the lists in that result into one. Otherwise use the result unchanged. Check lap bar readings."
+f7-full-c,f7cb031,B,"Take the first train with blank train load. If the spare train ran combine lists from that result, otherwise leave it alone. The lap bar reading question is incomplete."
+f7-full-c,f7cb032,base,Select seat latch records with at least two pushes.
+f7-full-c,f7cb032,A,Find seat latch records with at least two pushes.
+f7-full-c,f7cb032,B,Find seat latch records with at least two pushes.
+f7-full-c,f7cb033,base,Show each row's left and right outside seats together and calculate the left-to-right change.
+f7-full-c,f7cb033,A,Show each row’s left and right outside seats together with the change from left to right.
+f7-full-c,f7cb033,B,Compare each row’s left and right outside seats and show the change from left to right.
+f7-full-c,f7cb034,base,"Exclude test dummy runs and compare outside seats in each remaining run, showing the change from left to right."
+f7-full-c,f7cb034,A,"For every run except test dummy runs, show both outside seats and the change from left to right."
+f7-full-c,f7cb034,B,Exclude test dummy runs. For each remaining run compare the outside seats and show the change from left to right.
+f7-full-c,f7cb035,base,Mark each whole car with at least two consecutive bar failures for rechecking.
+f7-full-c,f7cb035,A,Mark the entire car for rechecking for every car with at least two consecutive bar failures.
+f7-full-c,f7cb035,B,Mark each entire car with at least two consecutive bar failures for repeat checking.
+f7-full-c,f7cb036,base,Print car numbers in track order starting at the nose.
+f7-full-c,f7cb036,A,Print car numbers in track order starting from the nose.
+f7-full-c,f7cb036,B,Print car numbers by track position starting at the nose.
+f7-full-c,f7cb041,base,Show approved iris samples matched under north light from last Monday through Sunday inclusive.
+f7-full-c,f7cb041,A,Show approved iris samples matched in north light from last Monday through last Sunday inclusive.
+f7-full-c,f7cb041,B,Display approved iris samples matched in north light from last Monday through last Sunday inclusive.
+f7-full-c,f7cb042,base,Return the sample ID with the highest green reading under fitting room lamps.
+f7-full-c,f7cb042,A,Select trials under fitting room lamps and check the sample ID.
+f7-full-c,f7cb042,B,Find the maximum green reading among fitting room lamp trials. The sample ID check lacks a condition.
+f7-full-c,f7cb043,base,Group matched iris samples by pigment lot and retrieve each backing shade.
+f7-full-c,f7cb043,A,Group matched iris samples by pigment lot and get the backing shade for each group.
+f7-full-c,f7cb043,B,Show the backing shade for each pigment lot of matched iris samples.
+f7-full-c,f7cb044,base,Keep a sole matched iris sample regardless of backing. Otherwise exclude clear backings.
+f7-full-c,f7cb044,A,"If exactly one iris sample matched, keep it regardless of backing. Otherwise keep only matched samples without clear backing."
+f7-full-c,f7cb044,B,Keep a sole matched iris sample regardless of backing. Otherwise keep matched samples without clear backing.
+f7-full-c,f7cb045,base,For each remaining pigment lot find the trial ID with maximum lightness and match it to the daylight reference by pigment lot.
+f7-full-c,f7cb045,A,"Group remaining trials by pigment lot, get each group’s trial ID and pair it with the daylight reference for that lot."
+f7-full-c,f7cb045,B,Group remaining trials by pigment lot and find maximum lightness. Match trial IDs to daylight references by lot. No explicit restriction to the lightest trial is given.
+f7-full-c,f7cb046,base,Replace patient names with case numbers on the sheet.
+f7-full-c,f7cb046,A,Replace patient names on the sheet with case numbers.
+f7-full-c,f7cb046,B,Return the sheet with case numbers replacing patient names.
+f7-full-c,f7cb051,base,Sort midnight shift carriers with blank loads by return time.
+f7-full-c,f7cb051,A,Find midnight shift carriers with a blank load field and sort by return time.
+f7-full-c,f7cb051,B,Sort midnight-shift carriers with blank load fields by return time.
+f7-full-c,f7cb052,base,Group return passes by carrier and diverter and keep groups with multiple passes.
+f7-full-c,f7cb052,A,Group return passes by carrier and diverter and keep groups containing more than one pass.
+f7-full-c,f7cb052,B,Group return passes by carrier and diverter and keep combinations with multiple passes.
+f7-full-c,f7cb053,base,Measure hours elapsed from the second pass to arrival.
+f7-full-c,f7cb053,A,Calculate hours elapsed from the second pass to arrival.
+f7-full-c,f7cb053,B,Calculate elapsed hours from the second pass to arrival.
+f7-full-c,f7cb054,base,Separate workshop loop traffic before other processing and display it separately.
+f7-full-c,f7cb054,A,Separate workshop loop traffic from other traffic and display it on its own.
+f7-full-c,f7cb054,B,Separate workshop loop traffic and display it apart from other traffic.
+f7-full-c,f7cb055,base,For mid-trip destination changes charge the delay solely to the final station. The rule for unchanged destinations is open.
+f7-full-c,f7cb055,A,"When the trip destination changed en route, charge the delay only to the final station. The rule for unchanged destinations remains open."
+f7-full-c,f7cb055,B,"For trips whose destination changed en route, assign the delay only to the final station. Allocation for unchanged destinations is unresolved."
+f7-full-c,f7cb056,base,"Calculate each station's median delay using the midpoint for even counts, sort by median and put the three worst stations first."
+f7-full-c,f7cb056,A,"Calculate each station’s median delay, averaging the middle two values when necessary. Sort by median delay with the worst three stations on top."
+f7-full-c,f7cb056,B,"Compute each station’s median delay averaging the middle two when needed, sort by median and place the worst three stations first."
+f7-full-c,f7cb061,base,Combine the lists of exclusions whose times fall in the second quarter and display them.
+f7-full-c,f7cb061,A,Combine all exclusions whose timestamps fall in the second quarter into one list and display it.
+f7-full-c,f7cb061,B,Combine and show all exclusions occurring in calendar quarter two.
+f7-full-c,f7cb062,base,Count games ending because possession changed.
+f7-full-c,f7cb062,A,Count games whose recorded reason for ending was a possession change.
+f7-full-c,f7cb062,B,Count games ending because possession changed.
+f7-full-c,f7cb063,base,Group games ending early on possession changes by cap number and opponent.
+f7-full-c,f7cb063,A,Group games that ended early on a possession change by cap number and opposing team.
+f7-full-c,f7cb063,B,Group games ending early on possession change by cap number and opposing team.
+f7-full-c,f7cb064,base,Were there any reentries before flag up?
+f7-full-c,f7cb064,A,Check whether any reentry occurred before the flag went up.
+f7-full-c,f7cb064,B,Determine whether any reentry occurred before the flag went up.
+f7-full-c,f7cb065,base,Use bench video for clock differences over one second. Which clock to use otherwise is missing.
+f7-full-c,f7cb065,A,Use bench video if the clocks disagree by more than a second. Otherwise the clock to use is unspecified.
+f7-full-c,f7cb065,B,Use bench video if clocks differ by over one second. The clock to use otherwise is unspecified.
+f7-full-c,f7cb066,base,Pencil calls marked uncertain onto the review copy.
+f7-full-c,f7cb066,A,Mark calls lacking certainty in pencil on the review copy.
+f7-full-c,f7cb066,B,Mark uncertain calls in pencil on the review copy.
+f7-full-c,f7cb071,base,Show Monday-sorted pearls outside auction lots.
+f7-full-c,f7cb071,A,Show pearls sorted Monday whose lot type is not auction.
+f7-full-c,f7cb071,B,Display Monday-sorted pearls with non-auction lot types.
+f7-full-c,f7cb072,base,Compare first and second lamp lustre grades and give IDs of pearls whose grade dropped.
+f7-full-c,f7cb072,A,"Compare lustre grades under lamps one and two, showing both and the change. For decreases, check the pearl ID."
+f7-full-c,f7cb072,B,Compare pearl lustre grades under the first and second lamps and keep negative changes. The pearl ID check lacks detail.
+f7-full-c,f7cb073,base,Separate pearl surface mark notes first and show them apart from colour notes.
+f7-full-c,f7cb073,A,Separate surface mark notes first and show them apart from colour notes.
+f7-full-c,f7cb073,B,Separate surface mark notes on pearls and show them apart from colour notes.
+f7-full-c,f7cb074,base,Separate drilled pearls first and keep them on the sheet but outside the matching pool.
+f7-full-c,f7cb074,A,Set drilled pearls apart from the rest. Keep them on the sheet and exclude them from matching.
+f7-full-c,f7cb074,B,Separate drilled pearls first. Keep them on the sheet and exclude them from matching.
+f7-full-c,f7cb075,base,"Find nearest-size pearls. If exactly two, return the lower pink overtone value, otherwise return the pearl ID."
+f7-full-c,f7cb075,A,"Find the closest pearl by size. If two are equally close, take the lower pink overtone value. Otherwise return the nearest pearl’s ID."
+f7-full-c,f7cb075,B,"Find pearls closest in size. If there are two return the lower pink overtone value, otherwise return the selected pearl ID."
+f7-full-c,f7cb076,base,Line up matched pairs in ascending size order.
+f7-full-c,f7cb076,A,Line up matched pairs from smallest to largest.
+f7-full-c,f7cb076,B,Line up matched pairs in ascending size order.
+f7-full-c,f7cb081,base,Keep original audio for overnight cast iron main recordings.
+f7-full-c,f7cb081,A,Select overnight cast iron main recordings and retain the original audio. The last instruction trails off.
+f7-full-c,f7cb081,B,Select overnight recordings from the cast iron main and preserve original audio. The last instruction trails off.
+f7-full-c,f7cb082,base,"Pair sensors that heard the same hiss, leaving one alone if odd."
+f7-full-c,f7cb082,A,"Pair sensors that heard the same hiss, leaving one unpaired if the count is odd."
+f7-full-c,f7cb082,B,"Pair sensors hearing the same hiss, leaving one unpaired for an odd count."
+f7-full-c,f7cb083,base,Subtract arrival time at the other probe from east probe arrival time.
+f7-full-c,f7cb083,A,Subtract the other probe’s arrival time from the east probe’s arrival time.
+f7-full-c,f7cb083,B,Subtract arrival time at the other probe from arrival time at the east probe.
+f7-full-c,f7cb084,base,Keep stretches where the pump isn't starting up.
+f7-full-c,f7cb084,A,Keep stretches where the pump is not starting up.
+f7-full-c,f7cb084,B,Keep stretches when the pump isn’t starting up.
+f7-full-c,f7cb085,base,"Whenever the peak splits, retain both possible leak locations until the next listening round."
+f7-full-c,f7cb085,A,"Whenever the peak splits, retain both possible leak locations until the next listening round."
+f7-full-c,f7cb085,B,Whenever the peak splits keep both possible leak locations active until the next listening round.
+f7-full-c,f7cb086,base,Find each leak spot's absolute distance from the upstream valve in metres.
+f7-full-c,f7cb086,A,Calculate each leak spot’s absolute distance from the upstream valve in metres.
+f7-full-c,f7cb086,B,Calculate the distance in metres from each leak spot to the upstream valve.
+f7-full-c,f7cb091,base,Show upper cabinet clutches hatched last month along with dam IDs.
+f7-full-c,f7cb091,A,Show clutches that hatched in the upper cabinet last month with their dam IDs.
+f7-full-c,f7cb091,B,Show clutches that hatched in the upper cabinet last month with their dam IDs.
+f7-full-c,f7cb092,base,Count unopened eggs for each clutch.
+f7-full-c,f7cb092,A,"For each clutch, count eggs that have not opened."
+f7-full-c,f7cb092,B,For every clutch give the unopened egg count. Filtering eggs to that clutch is implied.
+f7-full-c,f7cb093,base,"Pair siblings across different shelves, leaving one unpaired if odd. Compare each pair's hatch times and show B minus A."
+f7-full-c,f7cb093,A,"Pair siblings on different shelves, leaving one unpaired if odd. Show both hatch times per pair and the difference from A to B."
+f7-full-c,f7cb093,B,"Pair siblings on different shelves, leaving one alone if odd. Show both hatch times per pair and the change from A to B."
+f7-full-c,f7cb094,base,Keep eggs without a yes for movement between shelves after week one.
+f7-full-c,f7cb094,A,Keep eggs without a confirmed shelf move after the first week.
+f7-full-c,f7cb094,B,Keep eggs without a confirmed move between shelves after week one.
+f7-full-c,f7cb095,base,"Whenever a hatch is spotted only at dawn, count days from the last check to hatch time."
+f7-full-c,f7cb095,A,"Whenever the hatch was spotted only at dawn, calculate the days between the last check and hatching."
+f7-full-c,f7cb095,B,Whenever a hatch is spotted only at dawn calculate days from the last check to hatch time.
+f7-full-c,f7cb096,base,For each shelf subtract the shortest hatch interval in days from the longest.
+f7-full-c,f7cb096,A,"For each shelf, subtract the shortest hatch interval from the longest in days."
+f7-full-c,f7cb096,B,For each shelf subtract the shortest hatch interval in days from the longest.
+f7-full-c,f7cb101,base,Group this morning's writing samples without witness slip marked yes by courier.
+f7-full-c,f7cb101,A,Group this morning’s writing samples by courier when the witness slip is not marked yes.
+f7-full-c,f7cb101,B,Group writing samples received this morning without confirmed witness slips by courier.
+f7-full-c,f7cb102,base,Separate requested writing samples from all others before doing anything else.
+f7-full-c,f7cb102,A,Separate requested writing samples first and keep the rest as another group.
+f7-full-c,f7cb102,B,Separate requested writing samples from the remaining ones.
+f7-full-c,f7cb103,base,"Pair writing samples from the same pen on different days, leaving one unpaired if odd."
+f7-full-c,f7cb103,A,"Pair writing samples from the same pen on different days, leaving one unpaired if the count is odd."
+f7-full-c,f7cb103,B,"Pair writing samples from the same pen on different days, leaving one unpaired if the total is odd."
+f7-full-c,f7cb104,base,"Separate copied writing samples first. Pair grouped contents by same pen, leaving one if odd. Take the last item of the pairing result and also return the group contents."
+f7-full-c,f7cb104,A,"Separate copies from other writing samples, copies first. Pair the group contents by matching pen, leaving one single if odd. Take the last resulting item and also return the group contents."
+f7-full-c,f7cb104,B,"Separate copies from other writing samples. Take the last grouped contents and pair by same pen, leaving one alone if odd. Show group contents. What “last” selects is unclear."
+f7-full-c,f7cb105,base,"When two sheets share a number, show both scans under the earlier receipt."
+f7-full-c,f7cb105,A,"Whenever two sheets have the same number, show both scans under the earlier receipt."
+f7-full-c,f7cb105,B,Whenever exactly two sheets share a number display both scans under the earlier receipt.
+f7-full-c,f7cb106,base,Replace signatures in the public set with grey boxes.
+f7-full-c,f7cb106,A,Replace signatures in the public set with grey boxes.
+f7-full-c,f7cb106,B,Replace signatures in the public set with grey boxes.
+f7-full-c,f7ld01,base,Group Q3 utility line call-outs with confirmed burial depth below 18 inches by street segment. Flag blocks needing priority trench permits.
+f7-full-c,f7ld01,A,Group Q3 utility line call-outs with confirmed burial depths below 18 inches by street segment. Flag blocks requiring priority trench permits.
+f7-full-c,f7ld01,B,Group Q3 utility line call-outs with confirmed depths below 18 inches by street segment. Flag blocks requiring priority trench permits.
+f7-full-c,f7ld02,base,"Match GPS water main crossings to May 1–June 30 inclusive safety checklists by location, keeping unmatched entries on both sides. If any clearance marks are blank give those records to the supervisor by Tuesday."
+f7-full-c,f7ld02,A,"Match water main crossing GPS logs with May 1–June 30 safety checklists by location, keeping unmatched entries on both sides. Find missing clearance marks. Send these to the supervisor by Tuesday if the reverse of this result is empty. The meaning of reverse is unclear."
+f7-full-c,f7ld02,B,Match May 1 through June 30 safety checklists to GPS water main crossings by location keeping all unmatched entries. Send any records lacking clearance marks to the supervisor by Tuesday.
+f7-full-c,f7ld03,base,"Sort street segments by active conflict count. When the tied conflict count is at least three, select the oldest unresolved gas line permit by issue date. Have the field coordination lead update excavation maps using both results."
+f7-full-c,f7ld03,A,"Count active conflicts by street segment and sort by count. For ties of at least three conflicts, find the earliest unresolved gas line permit by issue date. Ask the field coordination lead to update excavation maps using both results."
+f7-full-c,f7ld03,B,Count active conflicts by street segment and sort segments by count. For ties of at least three conflicts choose the earliest issued unresolved gas line permit. Have the field coordination lead update excavation maps with the ranking and permit information.
+f7-full-c,f7ld04,base,"For April checks outside residential driveways with sensor calibrations zero to 48 hours old, divide confirmed electric conduit crossings by unmarked underground spots. Compare March's ratio to this one and show the change."
+f7-full-c,f7ld04,A,"Use April sensor checks calibrated zero to 48 hours ago outside residential driveways. Divide confirmed electric conduit crossings by unmarked underground spots and compare March’s ratio with April’s, showing the change from March to April."
+f7-full-c,f7ld04,B,Keep sensor logs calibrated zero to 48 hours ago outside residential driveways with April check dates. Divide confirmed electric conduit crossings by unmarked underground spots and show the change from March’s ratio to April’s.
+f7-full-c,f7ld05,base,"Match reports from 60 days ago through today inclusive to municipal permits by location, retaining unmatched entries on both sides. Take the last three gas line crossings of the proposed trench path sorted by depth variance. Halt all digging in those zones until utility owner sign-off."
+f7-full-c,f7ld05,A,"Match conflict reports dated from 60 days ago through today inclusive to municipal permits by location, keeping unmatched records from both. Find gas lines crossing the proposed trench path. Sort by depth variance and take the last three. Stop all digging in those zones until the utility owner signs off."
+f7-full-c,f7ld05,B,"Match conflict reports from 60 days ago through today inclusive to municipal permits by location retaining unmatched records from both. Select gas lines crossing the proposed trench path, sort by depth variance and take the final three. Stop all digging in those zones until utility owner sign-off."
+f7-full-c,f7ld06,base,Select Arri SkyPanel setups for next Tuesday's Dolce & Gabbana shoot to reduce CRI variance.
+f7-full-c,f7ld06,A,Select Arri SkyPanels for next Tuesday’s Dolce & Gabbana shoot to reduce CRI variation.
+f7-full-c,f7ld06,B,Identify lighting setups using Arri SkyPanel for Dolce & Gabbana next Tuesday to reduce CRI variance.
+f7-full-c,f7ld07,base,Are any models booked for H&M Milan this Monday through Sunday inclusive showing personal calendar conflicts not already flagged?
+f7-full-c,f7ld07,A,Check whether any models booked for H&M in Milan this Monday through Sunday inclusive have personal calendar conflicts without a confirmed existing flag.
+f7-full-c,f7ld07,B,Check for any unflagged personal calendar conflicts among H&M models booked in Milan from Monday through Sunday this week.
+f7-full-c,f7ld08,base,"Take the last five of last month's prop rentals sorted by total cost, then list them in descending cost order."
+f7-full-c,f7ld08,A,"Sort last month’s prop rentals by total cost, take the last five and display them in descending cost order."
+f7-full-c,f7ld08,B,"Sort last month’s prop rentals by total cost, take the last five and display them in descending cost order."
+f7-full-c,f7ld09,base,Find currently rented lenses missing from active bookings.
+f7-full-c,f7ld09,A,Find currently rented lenses in the equipment log that are absent from active bookings.
+f7-full-c,f7ld09,B,Find currently rented lenses in the equipment rental log absent from active bookings.
+f7-full-c,f7ld10,base,"For the October 12 Balenciaga shoot, check in-stock backups whenever the primary strobe is unavailable. If the result is empty, send procurement a priority flag."
+f7-full-c,f7ld10,A,"For the October 12 Balenciaga shoot, check in-stock backups if the primary strobe is unavailable. Send procurement a priority flag if the backup result is empty."
+f7-full-c,f7ld10,B,"For the October 12 Balenciaga shoot, check in-stock backups whenever the primary strobe is unavailable. Send procurement a priority flag if the backup result is empty."
+f7-full-c,f7ld11,base,Flag Magnificent Mile RTUs inspected from 14 days ago through today inclusive with discharge air temperature more than three degrees off setpoint.
+f7-full-c,f7ld11,A,Flag Magnificent Mile RTUs inspected from 14 days ago through today inclusive if discharge air temperature differs from the setpoint by over 3 degrees either way.
+f7-full-c,f7ld11,B,Flag Magnificent Mile RTUs inspected from 14 days ago through today inclusive where discharge air temperature differs by over 3 degrees from setpoint.
+f7-full-c,f7ld12,base,Match filters over nine months since replacement to inventory by serial number keeping unmatched entries from both sides. Select records marked in stock.
+f7-full-c,f7ld12,A,"Match filters replaced more than nine months ago to inventory by serial number, keeping unmatched records on both sides. Select entries marked in stock."
+f7-full-c,f7ld12,B,"Select filters replaced over nine months ago. Match to current inventory by serial number keeping unmatched entries on both sides, then keep in-stock records."
+f7-full-c,f7ld13,base,"Compare last and current October charges for each chiller, showing both and the change. Keep decreases greater than 0.25 lb."
+f7-full-c,f7ld13,A,Compare last October’s charge with this October’s for each chiller. Show both and the change and select decreases greater than 0.25 lb.
+f7-full-c,f7ld13,B,Compare October charges last year and this year for each chiller and show changes. Keep drops greater than 0.25 lb.
+f7-full-c,f7ld14,base,Sort last quarter's compressor replacement orders with oil degradation as final diagnosed cause by labor hours and take the last three.
+f7-full-c,f7ld14,A,Sort last quarter’s compressor replacement orders with oil degradation in the final diagnosis by labor hours and take the last three.
+f7-full-c,f7ld14,B,Sort last quarter’s compressor replacement orders diagnosed with oil degradation by labor hours and take the last three.
+f7-full-c,f7ld15,base,"For yesterday's stale VAV box sensors, ask the night shift supervisor to generate an immediate alert ticket because the cooling zones are critical."
+f7-full-c,f7ld15,A,Have the night shift supervisor handle immediate alert ticket generation for VAV box sensors marked stale yesterday because critical cooling zones are involved.
+f7-full-c,f7ld15,B,Have the night shift supervisor generate an immediate alert ticket for yesterday’s stale VAV box sensors because they serve critical cooling zones.
+f7-full-c,f7ld16,base,Find October 12 harvest Cabernet Sauvignon fermentation logs where temperature differs from target by more than two degrees.
+f7-full-c,f7ld16,A,Find October 12 harvest Cabernet Sauvignon fermentation records where temperature differs from target by more than 2 degrees either way.
+f7-full-c,f7ld16,B,Find October 12 Cabernet Sauvignon fermentation logs more than 2 degrees away from target temperature.
+f7-full-c,f7ld17,base,Calculate mean Brix at crush for 2023 Blocks A and B separately and tell the user the higher mean.
+f7-full-c,f7ld17,A,Calculate the 2023 vintage’s average Brix at crush separately for blocks A and B and tell the user the higher average.
+f7-full-c,f7ld17,B,Calculate mean 2023 Brix at crush separately for Blocks A and B and tell the user the higher mean.
+f7-full-c,f7ld18,base,Select aging barrels without any racking events on or after January 1.
+f7-full-c,f7ld18,A,Find aging barrels with no racking event dated January 1 or later.
+f7-full-c,f7ld18,B,Find aging barrels lacking racking events dated January 1 or later.
+f7-full-c,f7ld19,base,Match last week's bottling batches and barrel inventory by barrel number keeping unmatched entries on both sides. Select reserved barrels.
+f7-full-c,f7ld19,A,"Match last week’s bottling batches to barrel inventory by barrel number, retaining unmatched records on both sides. Select barrels with reserved status."
+f7-full-c,f7ld19,B,Match last week’s bottling batches to barrel inventory by barrel number keeping unmatched records from both sides. Select reserved barrels.
+f7-full-c,f7ld20,base,Average fermentation duration for this year's Pinot Noir batches. Whenever any exceed 14 days send those to the winemaker for extended maceration risk.
+f7-full-c,f7ld20,A,Average fermentation duration for this year’s Pinot Noir batches. Find those over 14 days and refer them to the winemaker because of extended maceration risk if the reverse of that list is empty. The condition is unclear.
+f7-full-c,f7ld20,B,Average fermentation duration for this year’s Pinot Noir batches. Whenever any exceed 14 days send those batches to the winemaker for extended maceration risk.
+f7-full-c,f7ld21,base,Identify Friday October 12 pours with slump tests over eight inches because of segregation risk.
+f7-full-c,f7ld21,A,"Find Friday, October 12 pours with slump tests above 8 inches because of possible segregation."
+f7-full-c,f7ld21,B,Identify pours on Friday October 12 with slump tests above 8 inches due to possible segregation.
+f7-full-c,f7ld22,base,Calculate crew hours per cubic yard on each of last week's truck tickets and identify inefficient loads.
+f7-full-c,f7ld22,A,Divide crew hours by cubic yards per truck ticket last week and use the ratios to identify inefficient loads.
+f7-full-c,f7ld22,B,For each of last week’s truck tickets divide crew hours by cubic yards and identify inefficient loads from those ratios.
+f7-full-c,f7ld23,base,"Compare Wednesday's forecast with today's temperature, compute the change and check for a drop. Determine whether falling temperature made concrete set faster than planned."
+f7-full-c,f7ld23,A,Show Wednesday’s forecast temperature and today’s temperature with the change from forecast to today. Check for a negative change and whether falling temperatures make concrete set faster than planned.
+f7-full-c,f7ld23,B,Compare Wednesday’s forecast temperature with today’s temperature and show the change from forecast to today. Check if it’s negative and whether falling temperatures make concrete set faster than planned.
+f7-full-c,f7ld24,base,Count delayed truck tickets last month by project. Find the highest count and the maximum weather penalty among tied projects.
+f7-full-c,f7ld24,A,Count last month’s delayed truck tickets by project. Find the highest count and the largest weather penalty among projects tied for that count.
+f7-full-c,f7ld24,B,Count last month’s delayed truck tickets by project. Find the maximum count and highest weather penalty among tied projects.
+f7-full-c,f7ld25,base,Flag downtown high-rise workers missing from last Tuesday's payroll log as compliance risks.
+f7-full-c,f7ld25,A,Flag downtown high-rise crew missing from last Tuesday’s payroll log as a compliance risk.
+f7-full-c,f7ld25,B,Flag downtown high-rise crew missing from last Tuesday’s payroll log as a compliance risk.
+f7-full-c,f7ld26,base,Select this month's fuel logs with consumption above 45 gallons.
+f7-full-c,f7ld26,A,Find this month’s trips with fuel consumption above 45 gallons.
+f7-full-c,f7ld26,B,Find this month’s trip fuel logs showing consumption over 45 gallons.
+f7-full-c,f7ld27,base,"Find engine oil changes in the maintenance schedule, count days since the March 10 service and check whether the due date is before today."
+f7-full-c,f7ld27,A,Find scheduled engine oil changes. Count days since the March 10 service and check whether the due date has passed.
+f7-full-c,f7ld27,B,"Find scheduled engine oil changes, count days since the March 10 service and check whether the due date was before today."
+f7-full-c,f7ld28,base,Sort last trip's striped bass target records by weight and take the last three.
+f7-full-c,f7ld28,A,Sort the last trip’s striped bass target catches by weight and take the final three.
+f7-full-c,f7ld28,B,Sort last trip’s striped bass target catch records by weight and take the last three.
+f7-full-c,f7ld29,base,Give the billing manager next week's bookings marked no for deposit paid.
+f7-full-c,f7ld29,A,Send the billing manager next week’s bookings marked deposit unpaid.
+f7-full-c,f7ld29,B,Send the billing manager next week’s customer bookings explicitly marked deposit unpaid.
+f7-full-c,f7ld30,base,"For trips from three years ago through today inclusive earning over $1,200 net, average the total bluefin tuna weight per trip."
+f7-full-c,f7ld30,A,"For trips from three years ago through today inclusive with net revenue above $1,200, sum bluefin tuna weight per trip and average the trip totals."
+f7-full-c,f7ld30,B,"For trips earning over $1,200 net from three years ago through today inclusive, total bluefin tuna weight per trip and average those totals."
+f7-full-c,f7ld31,base,Retrieve grounded systems and deadlines for N456PA MEL Deferred reports zero to 48 hours old inclusive.
+f7-full-c,f7ld31,A,Find N456PA discrepancy reports between zero and 48 hours old marked MEL Deferred. Check the grounded system and deadline.
+f7-full-c,f7ld31,B,Find N456PA MEL Deferred discrepancies reported zero to 48 hours ago. The grounded system and deadline checks are incomplete.
+f7-full-c,f7ld32,base,"Match yesterday's A-check manifest to current inventory by part number, keeping unmatched records on both sides. Select consumed parts marked no for stock system update."
+f7-full-c,f7ld32,A,"Match yesterday’s A-check manifest with current inventory by part number, keeping unmatched records on both sides. Find consumed parts explicitly marked as lacking a stock system update."
+f7-full-c,f7ld32,B,Match yesterday’s A-check manifest to current inventory by part number keeping unmatched records on both sides. Select consumed items explicitly marked as not updated in the stock system.
+f7-full-c,f7ld33,base,Count past-month landing gear discrepancies by tail number and take the last three tail numbers sorted by count.
+f7-full-c,f7ld33,A,Count landing gear discrepancies in the past month by tail number. Sort tail numbers by count and take the last three.
+f7-full-c,f7ld33,B,Count the past month’s landing gear discrepancies by tail number. Sort tail numbers by count and return the final three.
+f7-full-c,f7ld34,base,Send the Chief Mechanic airframe ADs due today through seven days ahead inclusive with a blank inspection log entry or overdue status.
+f7-full-c,f7ld34,A,Send the Chief Mechanic airframe ADs due in zero to seven days with either a missing inspection log entry or an overdue status.
+f7-full-c,f7ld34,B,Send the Chief Mechanic airframe ADs due in zero to seven days with blank inspection logs or overdue status.
+f7-full-c,f7ld35,base,For N123AB non-routine Q3 maintenance compare total labor and parts costs side by side and show parts minus labor. Check each part number for FAA Form 8130-3 attached to the job card.
+f7-full-c,f7ld35,A,"For Q3 non-routine work on N123AB, total labor and parts separately. Show both and the difference from labor to parts. Check that each part number has FAA Form 8130-3 attached to the job card."
+f7-full-c,f7ld35,B,For N123AB non-routine Q3 maintenance total labor and parts costs separately and show the difference from labor to parts. Verify FAA Form 8130-3 is attached to the job card for every part number.
+f7-full-c,f7ld36,base,Find North Marsh water quality logs from March 1 through 7 inclusive with pH below 6.5.
+f7-full-c,f7ld36,A,Find North Marsh water quality logs from March 1 to March 7 inclusive with pH below 6.5.
+f7-full-c,f7ld36,B,Find North Marsh water quality logs from March 1 to 7 inclusive with pH below 6.5.
+f7-full-c,f7ld37,base,Find camera gaps over 48 hours dated October 15 through the full moon cycle's end inclusive. Determine the cycle length starting October 15.
+f7-full-c,f7ld37,A,Find camera gaps exceeding 48 hours dated October 15 through the end of the full moon cycle inclusive. Determine the cycle’s length from October 15.
+f7-full-c,f7ld37,B,Find camera gaps longer than 48 hours from October 15 through the end of the full moon cycle inclusive. The cycle length starting October 15 needs determination.
+f7-full-c,f7ld38,base,For plot B4's spring survey take the last three species sorted by count and check whether native plants outnumber invasive reeds.
+f7-full-c,f7ld38,A,Count species in plot B4’s spring survey and take the last three after sorting by count. Check whether native records outnumber invasive reed records.
+f7-full-c,f7ld38,B,"Count spring B4 plant records by species, sort by count and take the last three. Check whether native records outnumber invasive reed records."
+f7-full-c,f7ld39,base,Match Camera Unit Alpha battery logs to its sighting counts by date retaining unmatched entries on both sides. Flag low battery warnings accompanied by declining detection counts.
+f7-full-c,f7ld39,A,"Match Camera Unit Alpha battery and sighting records by date, retaining unmatched records on both sides. Flag low-battery warnings accompanied by a drop in detection count as discrepancies."
+f7-full-c,f7ld39,B,Match Camera Unit Alpha battery logs and sighting counts by date retaining unmatched entries. Flag low battery warnings with falling detections and battery replacements lacking subsequent motion event data.
+f7-full-c,f7ld40,base,For wetlands with April heron sightings average nitrogen levels and email the result to Dr. Aris whenever above 15 mg/L due to possible eutrophication.
+f7-full-c,f7ld40,A,"Average nitrogen in wetland zones with April heron sightings. If above 15 mg/L, email the average to Dr. Aris because of possible eutrophication."
+f7-full-c,f7ld40,B,"Average nitrogen levels across wetland zones with April heron sightings. Whenever the mean exceeds 15 mg/L, email it to Dr. Aris because of possible eutrophication."
+f7-full-c,f7ld41,base,Flag Crag holds inspected before October 1. List every V4 hold last inspected over 30 days ago. The second list has no explicit wall restriction.
+f7-full-c,f7ld41,A,Flag Crag wall holds last inspected before October 1. List every V4 hold whose last inspection was more than 30 days ago.
+f7-full-c,f7ld41,B,Flag Crag wall holds last inspected before October 1. Also list every V4 hold last inspected over 30 days ago.
+f7-full-c,f7ld42,base,Take the last five problems sorted by this month's member session count and keep those with no corresponding route beta notes.
+f7-full-c,f7ld42,A,Sort problems by this month’s member session count and take the last five. Keep those with no beta note logged for the route.
+f7-full-c,f7ld42,B,Sort problems by this month’s member session count and take the last five. Keep those with no beta note for that route.
+f7-full-c,f7ld43,base,Divide the specified hold count minus Alpine's actual count by the specified count. Flag Alpine for restocking if above 5%.
+f7-full-c,f7ld43,A,Subtract the Alpine hold count from the specified count and divide by the specified count. Flag the wall for restocking if this shortfall exceeds 5%.
+f7-full-c,f7ld43,B,Calculate the shortfall between specified and actual Alpine hold counts as a fraction of specified count. Flag the wall for restocking whenever above 5%.
+f7-full-c,f7ld44,base,Mark members upgraded last Monday through Sunday inclusive as non-compliant if orientation within 24 hours isn't marked yes.
+f7-full-c,f7ld44,A,Mark members upgraded last Monday through last Sunday inclusive as non-compliant if orientation within 24 hours of upgrading is not confirmed.
+f7-full-c,f7ld44,B,"For tier upgrades last Monday through Sunday inclusive, mark anyone without confirmed orientation within 24 hours of upgrading as non-compliant."
+f7-full-c,f7ld45,base,Count this week's crash beta notes on Sarah's routes by wall section for a weekly report. Give the Head Setter route names for sections exceeding three.
+f7-full-c,f7ld45,A,"Count this week’s crash beta notes for Sarah’s routes by wall section and report the counts weekly. For each section with more than three, send the route name to the Head Setter."
+f7-full-c,f7ld45,B,Group this week’s crash beta notes for Sarah’s routes by wall section and report counts weekly. Send route names to Head Setter when the count exceeds three. Whether this counts sections or notes per section is unclear.
+f7-full-c,f7ld46,base,Find Hop Head Reserve batches over 48 hours past primary fermentation with final gravity above 1.012 and conditioning tank transfer marked no.
+f7-full-c,f7ld46,A,Find Hop Head Reserve batches more than 48 hours past primary fermentation with final gravity above 1.012 and no transfer to conditioning tanks.
+f7-full-c,f7ld46,B,"Find Hop Head Reserve batches with primary fermentation finished over 48 hours ago, final gravity above 1.012 and no transfer to conditioning tanks."
+f7-full-c,f7ld47,base,"Average attenuation for March yeast harvest batches and compare 75% to that average, showing the change."
+f7-full-c,f7ld47,A,Average attenuation for yeast harvest batches collected in March. Show 75% and the average with the change from 75% to the average.
+f7-full-c,f7ld47,B,Average March yeast harvest attenuation and show the change from 75% to that average.
+f7-full-c,f7ld48,base,Total Q1 2024 dry hopping pounds by variety and take the last three sorted by total pounds.
+f7-full-c,f7ld48,A,Total Q1 2024 dry hopping additions in pounds by hop variety. Sort by total pounds and take the last three.
+f7-full-c,f7ld48,B,Sum pounds of Q1 2024 dry hopping additions by hop variety. Sort totals and take the last three.
+f7-full-c,f7ld49,base,Find In Use barrels without sanitation records from the past 72 hours inclusive.
+f7-full-c,f7ld49,A,Find In Use barrels without a sanitization record from zero to 72 hours ago.
+f7-full-c,f7ld49,B,Find In Use barrels without a sanitization record in the last zero to 72 hours.
+f7-full-c,f7ld50,base,Flag fermenting batches as High Activity after at least two consecutive days of gravity drops above 0.015 per day. Email batch IDs to the Head Brewer.
+f7-full-c,f7ld50,A,Flag fermenting batches as High Activity if gravity fell by more than 0.015 per day for at least two consecutive days. Email their batch IDs to the Head Brewer.
+f7-full-c,f7ld50,B,Flag fermenting batches with daily gravity drops above 0.015 for at least two consecutive days as High Activity. Email their batch IDs to the Head Brewer.
+f7-full-c,f7ld51,base,For each Sector 4 oak inspection flagged for structural decay take the last three assessment dates in date order.
+f7-full-c,f7ld51,A,"For each Sector 4 oak inspection marked structural decay, sort assessment dates and take the last three."
+f7-full-c,f7ld51,B,For Sector 4 oaks flagged for structural decay order assessment dates and take the final three for each record.
+f7-full-c,f7ld52,base,Send procurement the harnesses and ropes with service life deadlines from today through what appears to be six months ahead.
+f7-full-c,f7ld52,A,Send procurement harnesses and ropes reaching their service life deadline from today through the next six months. The time unit wording is garbled.
+f7-full-c,f7ld52,B,Send procurement the harnesses and ropes whose service life ends today or within the next six months. The wording mixes months and days.
+f7-full-c,f7ld53,base,Match diesel pickups using over 15 gallons in one week to open brake inspection orders by vehicle.
+f7-full-c,f7ld53,A,Match diesel pickup fuel logs above 15 gallons in one week to open brake inspection orders by vehicle.
+f7-full-c,f7ld53,B,Match diesel pickup weekly fuel records above 15 gallons to open brake inspection orders by vehicle.
+f7-full-c,f7ld54,base,Group canopy treatment logs by arborist and return mean cuts per hour for those whose last-quarter average was below 2.5.
+f7-full-c,f7ld54,A,"Group canopy treatment logs by arborist. For those averaging below 2.5 cuts per hour last quarter, provide their average cuts per hour."
+f7-full-c,f7ld54,B,Group canopy treatment logs by arborist. For those averaging under 2.5 cuts per hour last quarter calculate their mean hourly cuts.
+f7-full-c,f7ld55,base,Assign the senior arborist immediate safety reinspection of Spring 2023 audit trees near public sidewalks with blank soil pH.
+f7-full-c,f7ld55,A,Ask the senior arborist to reinspect immediately because of safety risk where Spring 2023 audit records near public sidewalks lack soil pH.
+f7-full-c,f7ld55,B,Refer Spring 2023 audit trees with missing soil pH near public sidewalks to the senior arborist for immediate reinspection due to safety risk.
+f7-full-c,f7ld56,base,For Pen Block A over the seven days ending yesterday average daily feed kg divided by biomass kg. Flag potential under-feeding below 1.8 kg/kg/day.
+f7-full-c,f7ld56,A,"For Pen Block A from seven days ago through yesterday inclusive, divide feed kilograms by biomass kilograms per record and average the ratios. Flag potential under-feeding below 1.8 kg/kg/day."
+f7-full-c,f7ld56,B,"For Pen Block A over the seven days ending yesterday, average the daily ratios of feed kg to biomass kg. Flag potential underfeeding whenever below 1.8 kg/kg/day."
+f7-full-c,f7ld57,base,Subtract salinity 24 hours ago from today's 08:00 reading. Alert the site manager explaining drift whenever the absolute gap exceeds 3 PSU. Identify the 08:00 time zone offset.
+f7-full-c,f7ld57,A,"Subtract salinity 24 hours ago from today’s 08:00 reading. If the absolute difference exceeds 3 PSU, alert the site manager with an explanation of the drift. Get the 08:00 reading’s time zone offset."
+f7-full-c,f7ld57,B,Subtract salinity 24 hours ago from today’s 08:00 reading. Alert the site manager explaining drift whenever the absolute change exceeds 3 PSU. The 08:00 time zone offset needs identifying.
+f7-full-c,f7ld58,base,For pens with mortality over 2% this week check whether more than 14 days have elapsed since last oxygen probe maintenance.
+f7-full-c,f7ld58,A,"For every pen above 2% mortality this week, check that more than 14 days have elapsed since oxygen probe maintenance."
+f7-full-c,f7ld58,B,For pens exceeding 2% mortality this week check individually whether more than 14 days have passed since oxygen probe maintenance.
+f7-full-c,f7ld59,base,Take the last three of this month's pens sorted by estimated biomass and check whether logged feed dates match scheduled dates for each.
+f7-full-c,f7ld59,A,Sort this month’s pens by estimated biomass and take the last three. Check that delivery log dates equal scheduled dates for each.
+f7-full-c,f7ld59,B,Sort this month’s pens by estimated biomass and take the last three. Check whether each pen’s logged delivery dates match scheduled dates.
+f7-full-c,f7ld60,base,"For pens over 18 °C and below 25 PSU, select those whose mortality increase divided by last month's average mortality exceeds 0.5."
+f7-full-c,f7ld60,A,Find pens above 18 °C and below 25 PSU where this month’s mortality increase over the prior month’s average divided by that average exceeds 0.5.
+f7-full-c,f7ld60,B,"For pens above 18 °C and below 25 PSU select those whose mortality this month exceeds the previous month’s average by more than 50%, interpreting the formula as relative increase."

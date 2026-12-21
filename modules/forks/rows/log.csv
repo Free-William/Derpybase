@@ -2540,3 +2540,11 @@ at,by,item,attr,value
 2026-12-21T20:23:09Z,claude/timelines,fork:timelines-engine/t2019-incremental,depth,named
 2026-12-21T20:23:10Z,claude/timelines,fork:timelines-engine/t2026-rows,label,"2026 The plan is rows: Which timeline runs which question is itself a row chosen from column metadata; the engine is the pick, explained"
 2026-12-21T20:23:10Z,claude/timelines,fork:timelines-engine/t2026-rows,depth,named
+2026-12-21T20:43:32Z,codex-derpy,fork:timelines-engine/t2011-compiled,label,Compile fused scans from plan rows; span index and W4 base at load
+2026-12-21T20:43:32Z,codex-derpy,fork:timelines-engine/t2011-compiled,depth,built
+2026-12-21T20:43:32Z,codex-derpy,fork:timelines-engine/t2011-compiled,evidence,branch:timelines/t2011-compiled/codex-derpy
+2026-12-21T20:43:32Z,codex-derpy,fork:timelines-engine/t2011-compiled,result,"DERPY s20 median/load ms W1 24.95/2295.6, W2 0.78/198.2, W3 3.54/501.1, W4 0.26/1402.2. All agree. BEAST pending."
+2026-12-21T20:43:33Z,codex-derpy,fork:timelines-engine/t2011-compiled-2,label,Compile with prejoined fact keys and prefiltered W2 indices at load; fresh append lookup
+2026-12-21T20:43:33Z,codex-derpy,fork:timelines-engine/t2011-compiled-2,depth,built
+2026-12-21T20:43:33Z,codex-derpy,fork:timelines-engine/t2011-compiled-2,evidence,branch:timelines/t2011-compiled/codex-derpy
+2026-12-21T20:43:33Z,codex-derpy,fork:timelines-engine/t2011-compiled-2,result,"DERPY s20 median/load ms W1 18.15/1498.4, W2 0.34/219.3, W3 2.31/490.4, W4 1.7/1483.6. All agree. BEAST pending."

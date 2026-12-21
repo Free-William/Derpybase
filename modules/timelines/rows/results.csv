@@ -12,3 +12,7 @@ at,machine,scale,workload,engine,threads,load_ms,best_ms,median_ms,agree,answer_
 2026-12-21T20:21Z,cloud-4core,20,W4,duckdb,1,0.0,234.33,235.84,yes,5340,
 2026-12-21T20:22Z,cloud-4core,20,W4,duckdb,4,0.0,78.23,78.97,yes,5340,
 2026-12-21T20:22Z,cloud-4core,20,W4,sqlite,1,0.0,6942.65,6942.65,yes,5340,
+2026-12-21T21:00Z,derpy,20,W2,duckdb,1,0.0,13.64,17.0,yes,171,
+2026-12-21T21:00Z,derpy,20,W2,duckdb,32,0.0,17.57,18.55,yes,171,
+2026-12-21T21:00Z,derpy,20,W2,sqlite,1,0.0,61.9,61.9,yes,171,
+2026-12-21T21:00Z,derpy,20,W2,t1978-dataflow,1,9.4,1.59,1.86,yes,171,

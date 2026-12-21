@@ -51,9 +51,18 @@ body[data-pin="1"] #stage{top:38px}
 
 /* marks */
 .ax text,text.ax{fill:var(--sub);font-size:11.5px}
-.grid{stroke:var(--line);stroke-width:1}
+.grid{stroke:var(--line);stroke-width:1;pointer-events:none}   /* a gridline across a bar never steals its hover (CI found one on the pointer) */
 .axl{fill:var(--sub);font-size:12px;font-weight:600}
 .endl,.tml{font-size:12px;font-weight:600}.tml{fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:2px}
+/* Flow labels cross ribbons. Use the look's ink and a backdrop on both banks. */
+text.endl:not([fill]){fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3.5px;stroke-linejoin:round}
+@media (forced-colors: active){
+  svg text{fill:CanvasText!important;paint-order:stroke;stroke:Canvas!important;stroke-width:3px;stroke-linejoin:round}
+  svg rect.mk,svg circle.mk,svg .legit circle{stroke:CanvasText;stroke-width:1.5px}
+  svg path.flowcase{stroke:Canvas!important;stroke-opacity:1}
+  svg path.mk[fill="none"]{stroke:CanvasText;stroke-opacity:1}
+  svg path.mk:not([fill="none"]){stroke:CanvasText;stroke-width:1.5px;stroke-opacity:1}
+}
 .tmh{fill:var(--ink);font-size:11px;font-weight:700}
 .sbl{fill:var(--ink);font-size:12px;font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:3.5px;stroke-linejoin:round}   /* r6: sunburst names: dark with a light halo, readable on any ring */
 .legend text{fill:var(--ink);font-size:12px}
@@ -65,7 +74,11 @@ body[data-pin="1"] #stage{top:38px}
 .mk{cursor:pointer;transition:opacity var(--ms),filter var(--ms),stroke-width var(--ms)}
 .mk:hover,.mk.lit,.mk:focus{filter:brightness(1.15) drop-shadow(0 0 4px var(--acc));outline:none}
 .plot:hover .mk:not(:hover):not(.flowband){opacity:.55}
-.flowband:hover{stroke-opacity:.8}
+/* flow ribbons: solid enough to read against the card, with a contrasting casing where ribbons cross (--flow-a and --seam per look) */
+.flowcase{stroke:var(--seam,var(--bg));stroke-opacity:1;stroke-linecap:butt;pointer-events:none}
+.flowband{stroke-opacity:var(--flow-a,.8)}.flowband:hover{stroke-opacity:.95}
+/* stacked area keyline: separates adjacent light/dark bands at >=3:1 without washing out in lit mode */
+.areaband{stroke:var(--seam,var(--bg));stroke-width:2.2px;stroke-linejoin:round;stroke-opacity:1}
 .grow{transform-box:fill-box;transform-origin:bottom;animation:grow var(--ms) var(--ease) both;animation-delay:calc(var(--i)*12ms)}
 .growx{transform-box:fill-box;transform-origin:left;animation:growx var(--ms) var(--ease) both;animation-delay:calc(var(--i)*14ms)}
 .pop{transform-box:fill-box;transform-origin:center;animation:pop var(--ms) var(--ease) both}

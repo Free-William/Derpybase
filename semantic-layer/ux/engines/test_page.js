@@ -111,7 +111,7 @@ async function gpuFails(b) {
   await paint(p, 'scatter', { x: 'age', y: 'cost', color: 'kind', detail: '-' });
   await p.waitForFunction(() => { const i = document.querySelector('#view image.bigdots'); return i && i.getAttribute('href'); }, null, { timeout: 20000 });
   const r = await p.evaluate(() => ({ held: DERPY_ENGINES.held['draw:webgpu'] || '', cap: [...document.querySelectorAll('#view text.axl')].map(t => t.textContent).find(t => /dots/.test(t)) || '', next: DERPY_ENGINES.choose('draw', 50000).engine }));
-  ok(/readback refused/.test(r.held) && /WebGL 2 dots \(the GPU path failed/.test(r.cap) && r.next === 'webgl2', `GPU fails: WebGPU held ("${r.held}"), WebGL 2 drew instead ("${r.cap}")`);
+  ok(/readback refused/.test(r.held) && /WebGL 2 dots.*\(the GPU path failed, so it (stood|stands) in\)/.test(r.cap) && r.next === 'webgl2', `GPU fails: WebGPU held ("${r.held}"), WebGL 2 drew instead ("${r.cap}")`);
   ok(!errs.length, 'GPU fails: no page errors ' + errs.join(' | '));
   results.gpu_fails = r;
   await ctx.close();

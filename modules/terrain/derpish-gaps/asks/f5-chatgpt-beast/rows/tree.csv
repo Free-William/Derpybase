@@ -1,0 +1,61 @@
+node,parent,hop,persona,ask,p
+F5B01,,0,bell founder,Which bells drifted after tuning? Pair the two recordings by mould number and give me the change in cents to one decimal.,1
+F5B02,F5B01,1,bell founder,"If a bell mould number turns up twice on either recording reel, put both takes aside for Nan, who sorts these out.",0.5
+F5B03,F5B02,2,bell founder,"Leave the chalk mark until the bell stops ringing, then rub it off with your thumb.",0.3
+F5B04,F5B03,3,bell founder,Only the founder can release a cracked bell for display. We don't want it going back in the tower.,0.2
+F5B05,,0,seed librarian,"Can you line up the swaps with the envelopes by lot code? I'd like the codes missing on either side, one per line.",1
+F5B06,F5B05,1,seed librarian,"Count a borrowed packet as out through Sunday, even if it comes back in Saturday's post.",0.5
+F5B07,F5B06,2,seed librarian,Keep the last six beans for germination tests. Kit takes care of those.,0.3
+F5B08,F5B07,3,seed librarian,Fold the seed envelope top twice before you clip it so the tiny seeds can't slip out.,0.2
+F5B09,,0,puppet dresser,"Before the matinee, pin a blue loop inside each left sleeve. The understudy finds the arm by touch.",1
+F5B10,F5B09,1,puppet dresser,"The twin puppets share a costume. Bill us for one wash each time they both appear, please.",0.5
+F5B11,F5B10,2,puppet dresser,"No one but Bea may cut the strings, and even she needs the director's nod first.",0.3
+F5B12,F5B11,3,puppet dresser,Read the tags upside down from the pit and tell me which pairs look alike.,0.2
+F5B13,,0,canal lock keeper,"Find the boats we waved through without a ticket. Use the painted number on the hull to check the passage book against sales, just for yesterday.",1
+F5B14,F5B13,1,canal lock keeper,"Two boats tied together still count as two, though they take one turn in the lock.",0.5
+F5B15,F5B14,2,canal lock keeper,"Write the upstream level in centimetres, rounded down to the next lower whole mark if it falls between ticks.",0.3
+F5B16,F5B15,3,canal lock keeper,Hold the empty chamber for ten minutes after the last canoe leaves. Jo times it.,0.2
+F5B17,,0,ceramics studio steward,Show me kiln loads that cooled by more than 80 degrees Celsius in any sliding half hour. We're tracking glaze cracks.,1
+F5B18,F5B17,1,ceramics studio steward,Don't average the probes. A single hot spot is enough to spoil a shelf.,0.5
+F5B19,F5B18,2,ceramics studio steward,"With the lid cold, lay a strip of paper across the rim and shut the lid on it.",0.3
+F5B20,F5B19,3,ceramics studio steward,"Only the firing lead may mark a shelf reusable, and the bottom face needs a photo first.",0.2
+F5B21,,0,organ tuner,Match the stop list to the pipes by rank and note. Circle gaps in pencil so I can erase them later.,1
+F5B22,F5B21,1,organ tuner,"When two notes beat together, count the pulses for fifteen seconds and multiply by four.",0.5
+F5B23,F5B22,2,organ tuner,Keep the original pipe pitch beside the corrected one. Mae does the corrections on Fridays.,0.3
+F5B24,F5B23,3,organ tuner,"Play the top octave downwards, skipping every other key starting with the one just below the highest.",0.2
+F5B25,,0,wildlife sound archivist,"Give me the quietest uninterrupted minute from each dawn tape, excluding stretches where the microphone was off.",1
+F5B26,F5B25,1,wildlife sound archivist,"If two stretches of tape tie for quietest, take the later one. The first often has my footsteps in it.",0.5
+F5B27,F5B26,2,wildlife sound archivist,Only field staff get the exact nest coordinates. Show everyone else the valley name.,0.3
+F5B28,F5B27,3,wildlife sound archivist,Could you fade the last half second to silence without trimming the clip?,0.2
+F5B29,,0,theatre surtitler,Put the translation above the stage one breath before the singer comes in. Max calls the cue from the wings.,1
+F5B30,F5B29,1,theatre surtitler,Leave a blank slide where the joke lands so nobody reads the punch line early.,0.5
+F5B31,F5B30,2,theatre surtitler,"Pair each caption with its cue by scene and bar, even when the words repeat.",0.3
+F5B32,F5B31,3,theatre surtitler,"I need the longest line in characters, spaces included, for each language separately.",0.2
+F5B33,,0,stained glass restorer,"Trace the missing pane on paper from the inside, then flip the tracing before you cut. The glass has a good side.",1
+F5B34,F5B33,1,stained glass restorer,Give me the pane width at both ends to the nearest half millimetre.,0.5
+F5B35,F5B34,2,stained glass restorer,Only Sal can approve a colour substitution. A supplier's sample doesn't count as consent.,0.3
+F5B36,F5B35,3,stained glass restorer,Put each offcut back beside its parent sheet unless the edge is chipped. Those go in the red tub.,0.2
+F5B37,,0,orchard pollination coordinator,Check the hive deliveries against the blossom diary by block. Which blocks got their first hive more than two days before first bloom?,1
+F5B38,F5B37,1,orchard pollination coordinator,Count a hive moved at midnight against the new day. Lina keeps the move book.,0.5
+F5B39,F5B38,2,orchard pollination coordinator,"Leave one row in five untouched, starting with row three, for comparison.",0.3
+F5B40,F5B39,3,orchard pollination coordinator,Show the fruit set as a percentage to one decimal. Leave it blank if we counted no flowers.,0.2
+F5B41,,0,marionette festival interpreter,Who can cover both shows without changing booths? Cross the roster with the booth bookings by interpreter badge.,1
+F5B42,F5B41,1,marionette festival interpreter,"Give the visiting pair the first break after noon, unless they're still signing.",0.5
+F5B43,F5B42,2,marionette festival interpreter,Only the interpreter on camera may ask for a retake. Pat logs the reason.,0.3
+F5B44,F5B43,3,marionette festival interpreter,"Mirror the rehearsal feed for me, but keep the audience feed the right way round.",0.2
+F5B45,,0,museum scent curator,"Which samples lasted all night? I mean still detectable at opening after being uncapped at closing, with no top-ups.",1
+F5B46,F5B45,1,museum scent curator,Weigh each wick dry and again after soaking. Report the gain in milligrams.,0.5
+F5B47,F5B46,2,museum scent curator,Pass the scent jars round in a different order each day so the first smell doesn't always get the best score.,0.3
+F5B48,F5B47,3,museum scent curator,"If someone says they smell nothing, keep that answer separate from a skipped jar. Jules tallies both.",0.2
+F5B49,,0,braille proofreader,"Compare the embossed pages with the print index by section number. Flag missing sections in either copy, including the appendix.",1
+F5B50,F5B49,1,braille proofreader,Run a finger backwards over the last line to catch flattened dots.,0.5
+F5B51,F5B50,2,braille proofreader,"Only a second reader may clear a correction, never the person who made it.",0.3
+F5B52,F5B51,3,braille proofreader,"Count pages from the first raised numeral, calling that page one even if the cover has dots.",0.2
+F5B53,,0,ice sculptor,"At each corner, measure how far the edge has receded since sunrise. Give me the worst loss in whole millimetres, rounded up.",1
+F5B54,F5B53,1,ice sculptor,Catch the drips from the two wings separately. Ren weighs the cups at dusk.,0.5
+F5B55,F5B54,2,ice sculptor,Slide the light behind the block until the seam disappears from the front row.,0.3
+F5B56,F5B55,3,ice sculptor,"If the ice nose breaks twice, retire the whole head for the day so we have time to recast it.",0.2
+F5B57,,0,planetarium presenter,Line up the narration with the star cues by slide number. Tell me where the voice starts over a second late.,1
+F5B58,F5B57,1,planetarium presenter,"Dim the dome in three equal steps, waiting for applause to die away before the last one.",0.5
+F5B59,F5B58,2,planetarium presenter,Only the console operator may restart the sky. Inez handles the house lights.,0.3
+F5B60,F5B59,3,planetarium presenter,"At the end, leave one star on until the last child points it out. That's how we know everyone can see it.",0.2

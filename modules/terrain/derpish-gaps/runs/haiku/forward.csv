@@ -1,0 +1,143 @@
+model,node,reply
+claude-haiku,n01,"missing: run this every month (no schedule word)
+rows of file(""claims""; ""new"")
+once(#2)
+group(#3; ""hospital"")
+count each(#4)
+missing: count readmissions within 30 days of discharge (no word for a day-gap test; count each counts all claims)"
+claude-haiku,n02,"rows of file(""this month""; ""claims"")
+is empty(#1)
+rows of file(""last month""; ""claims"")
+either(#2; #3; #1)
+missing: ""hasn't landed by the 5th"" (no word for today's date or a day-of-month test)
+missing: flag the dashboard as stale (no word for a dashboard or a status flag)"
+claude-haiku,n03,"missing: Priya checks the totals against finance by hand (no word for a person's review)
+total of(""our totals"")
+total of(""finance totals"")
+minus(#1; #2)
+divided by(#3; #2)
+at least(#4; 0.01)
+missing: ""more than"" 1% is strict; at least also counts exactly 1%
+missing: roll back to the last published version when #5 is true (no word for rollback or versions)"
+claude-haiku,n04,"missing: who approved each publish (no word for an approver)
+missing: when each publish happened (no word for a time of an event)
+missing: keep that record so it can be audited later (no word for saving a log)"
+claude-haiku,n05,"count by(""readmissions""; ""hospital"")
+count by(""discharges""; ""hospital"")
+divide each(#1; #2)
+keep(#3; at least(#2; 50))
+missing: only the top 10 by rate (no word for top or sort)"
+claude-haiku,n06,"missing: every Saturday (no schedule word)
+count by(""families served last week""; ""site"")
+share out(""donated boxes""; #1)
+missing: ""last week"" (no word for a past week)
+missing: boxes are counts, but share out only shares cents"
+claude-haiku,n07,"keep(""sites""; not(is(""site""; ""closed"")))
+missing: which site is closed for the holiday (no word for a holiday or a closure)
+missing: give that site's share to the nearest open site (no word for nearest or reassigning a share)"
+claude-haiku,n08,"missing: text each site lead (no word for sending a text)
+each(""site leads""; field(""site lead""; ""number""))
+missing: by Friday noon (no word for a deadline or a time of day)"
+claude-haiku,n09,"is(""lead""; ""confirmed"")
+not(#1)
+missing: ""within a day"" (no word for a time limit after a message)
+missing: call the lead when #2 is true (no word for calling)"
+claude-haiku,n10,"group(""quiz scores""; ""student"")
+missing: last three quiz scores of each student (no word for taking only the latest three)
+missing: drop the lowest of those three (smaller of takes only two)
+each(""students""; average of(""the two remaining scores""))"
+claude-haiku,n11,"group(""quiz scores""; ""student"")
+keep(#1; not(is empty(""score"")))
+each(""students""; average of(#2))"
+claude-haiku,n12,"share where(""students""; at least(""score""; 70))
+at least(#1; 0.5)
+not(#2)
+missing: ""most"" and ""above 70"" are approximated: at least is "">= half"" and "">= 70""
+missing: tell me the result (no word for reporting to a person)"
+claude-haiku,n13,"each(""students""; average of(""scores""))
+missing: round #1 to one decimal place (no word for rounding)
+missing: show #1 as percents (no word for percent formatting)"
+claude-haiku,n14,"keep(""purchases""; is(year of(""purchase date""); ""last year""))
+keep(""purchases""; is(year of(""purchase date""); ""this year""))
+group(#1; ""customer"")
+group(#2; ""customer"")
+keys of(#3)
+keys of(#4)
+keep(#5; not(is one of(""customer""; #6)))
+missing: ""last year"" and ""this year"" relative to today (no word for the current date)"
+claude-haiku,n15,"missing: what ""them"" refers to (no earlier list is named)
+count(""them"")
+is(#1; 200)
+missing: ""about 200"" (is only tests an exact match)"
+claude-haiku,n16,"keep(""customers""; at least(field(""customer""; ""spend""); read cents(""$500"")))
+keep(#1; not(is(""customer""; ""unsubscribed"")))
+missing: email each of #2 a 10% off code (no word for sending email or making a discount code)
+missing: ""over $500"" is strict; at least also includes exactly $500"
+claude-haiku,n17,"missing: split the list into two halves (no word for splitting a list in half)
+count where(""half A""; ""opened"")
+count where(""half B""; ""opened"")
+either(at least(#1; #2); ""subject line A""; ""subject line B"")
+missing: after a week (no word for waiting or a time)"
+claude-haiku,n18,"missing: Codex builds the fix (no word for handing work to another tool)
+missing: Gemini reviews it blind (no word for a review by another model)
+missing: run the tests (no word for running tests)
+both(is(""tests""; ""pass""); is(""review""; ""pass""))
+missing: Claude merges the fix when #1 is true (no word for merging)"
+claude-haiku,n19,"is(""review""; ""a problem"")
+count(""sends back to Codex"")
+not(at least(#2; 3))
+both(#1; #3)
+missing: send it back to Codex when #4 is true (no word for sending work back)
+missing: ask Will when #4 is false after two sends (no word for asking a person)"
+claude-haiku,n20,"both(""test on box A""; ""test on box B"")
+missing: run the tests on box A (no word for running tests on a machine)
+missing: run the tests on box B
+missing: run both at the same time (no word for parallel work)
+missing: wait for both to finish (no word for waiting)"
+claude-haiku,n21,"is(""merge""; ""broken"")
+missing: revert the merge when #1 is true (no word for undo or revert)
+missing: reopen the task (no word for reopening a task)"
+claude-haiku,n22,"unsure as(""blind review""; ""catches style problems"")
+missing: note it as an open question (no word for writing a note)"
+claude-haiku,n23,"group(""enrollment months""; ""member"")
+count each(#1)
+keep(#2; at least(""months enrolled""; 11))
+count(#3)
+missing: ""last year"" and ""12 months"" (no word for last year or a count of months)"
+claude-haiku,n24,"count(days from(""end of span""; ""start of next span""))
+not(at least(#1; 46))
+either(#2; ""still enrolled""; ""not enrolled"")"
+claude-haiku,n25,"not(is(""state file""; ""our enrollment""))
+either(#1; ""state file""; ""our enrollment"")
+both(""state file""; ""our enrollment"")
+missing: explain the difference (no word for explaining or reporting)"
+claude-haiku,n26,"count(""claims"")
+minus(#1; ""count from the last run"")
+missing: rerun every quarter (no schedule word)
+missing: keep the count from the last run for comparison (no word for saving a previous result)"
+claude-haiku,n27,"missing: roll for danger when the party reaches the river bank (no word for dice or random chance)
+missing: check whether the roll is a match (no word for matching)
+missing: a weasel ambush happens (no word for a game event)"
+claude-haiku,n28,"keep(""players""; not(is(""player""; ""knocked out"")))
+in order of(#1; ""turn order"")
+look up(""game state""; ""whose turn"")
+missing: keep track of whose turn it is (no word for updating state)
+missing: move whose turn to the next player in #2 (no word for advancing a turn)"
+claude-haiku,n29,missing: undo the last roll (no word for undo or reverting a step)
+claude-haiku,n30,"missing: bring the drums in after the first 8 bars (no word for starting a track or counting bars)
+missing: fade the bass in over 4 bars (no word for fade or volume over time)"
+claude-haiku,n31,"missing: loop the chorus until the end (no word for looping or playing)
+missing: drop the snare every fourth time (no word for every-nth or instruments)"
+claude-haiku,n32,"keep(""versions""; is before(""version date""; ""tempo change date""))
+newest of(#1; ""version date"")
+missing: go back to #2 (no word for reverting to a version)"
+claude-haiku,n33,"missing: summarize these meeting notes (no word for summarizing)
+keep(""meeting notes""; is(""item""; ""action item""))
+each(#1; field(""action item""; ""owner""))
+each(#1; field(""action item""; ""due date""))"
+claude-haiku,n34,"each(""action items""; day before(day before(field(""action item""; ""due date""))))
+missing: remind each owner (no word for sending a reminder)"
+claude-haiku,n35,"keep(""items""; is before(field(""item""; ""due date""); ""today""))
+with(#1; ""colour""; ""red"")
+missing: today's date (no word for the current date)
+missing: move the overdue items to the top (no word for moving to the top; in order of sorts by due date, not overdue first)"

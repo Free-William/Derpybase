@@ -31,6 +31,7 @@ import calendar
 import csv
 import fractions
 import datetime as dt
+import decimal
 import json
 import os
 import re
@@ -184,8 +185,9 @@ def month_of(d):
 
 
 def week_of(d):
+    """The Monday on or before a day, as a day (B35 weekly probe 2026-12-19: text failed 2,667 checks against a day)."""
     d = _day(d, "week")
-    return d if isinstance(d, Held) else (d - dt.timedelta(days=d.weekday())).isoformat()
+    return d if isinstance(d, Held) else d - dt.timedelta(days=d.weekday())
 
 
 def quarter_of(d):
@@ -199,12 +201,24 @@ def year_of(d):
 
 
 def day_of_month(month, n):
+    """Day n of a month written year-month. Past the month's end there is no such day (None, as before); a month or a
+    day number that can't be read holds instead of raising (B35 month-end probe, 2026-12-19: 6 inputs raised)."""
     if isinstance(month, Held) or isinstance(n, Held):
         return month if isinstance(month, Held) else n
     if month is None or n is None:
         return Held("no month supplied" if month is None else "no day number supplied", "missing")
-    y, m = (int(x) for x in month.split("-"))
-    return D(y, m, n) if n <= calendar.monthrange(y, m)[1] else None
+    try:
+        y, m = (int(x) for x in str(month).split("-"))
+        n = int(n)
+        # monthrange accepts years outside the range of datetime.date.
+        if not dt.MINYEAR <= y <= dt.MAXYEAR:
+            return Held("no day %r of %r" % (n, month), "cannot judge")
+        last = calendar.monthrange(y, m)[1]
+    except (TypeError, ValueError, OverflowError, calendar.IllegalMonthError):
+        return Held("no day %r of %r" % (n, month), "cannot judge")
+    if n < 1:
+        return Held("day %d of a month is not a day" % n, "cannot judge")
+    return D(y, m, n) if n <= last else None
 
 
 def share_out(amount, groups):
@@ -256,6 +270,382 @@ def _day(d, what):
         return d if isinstance(d, Held) else Held("no day to take the %s of" % what, "missing")
     return d
 
+
+
+def days_after(d, n):
+    """The day n days after d (gap speedrun G2, 2026-12-19); past the last day there is, it holds."""
+    try:
+        return d + dt.timedelta(days=int(n))
+    except (OverflowError, ValueError):
+        return Held("no day %s days after %s" % (n, d), "cannot judge")
+
+
+def _ends(xs, what, pick):
+    if not xs:
+        return Held("nothing to take the %s of" % what)
+    for x in xs:
+        if x is None:
+            return Held("a missing one, so the %s is not known" % what, "missing")
+        if isinstance(x, Held):
+            return x
+    return pick(xs)
+
+
+def smallest_of(xs):
+    """The smallest in a list (G6). A hold or a missing one travels: then nobody knows which is smallest."""
+    return _ends(list(xs), "smallest", min)
+
+
+def largest_of(xs):
+    """The largest in a list (G6), holding as smallest of does."""
+    return _ends(list(xs), "largest", max)
+
+
+def _count(n, word):
+    """Keep int's truncation for finite counts and carry an unusable count as a hold."""
+    if isinstance(n, Held):
+        return n
+    if n is None:
+        return Held("no count for %s" % word, "missing")
+    try:
+        return int(n)
+    except (TypeError, ValueError, OverflowError):
+        return Held("%s cannot use %s as a count" % (word, n), "cannot judge")
+
+
+def first_n_of(xs, n):
+    """The first n of a list (G6); a held count travels, and fewer than n gives what there is."""
+    n = _count(n, "first n of")
+    if isinstance(n, Held):
+        return n
+    return list(xs)[:max(0, n)]
+
+
+def last_n_of(xs, n):
+    """The last n of a list (G6)."""
+    n = _count(n, "last n of")
+    if isinstance(n, Held):
+        return n
+    return list(xs)[-n:] if n > 0 else []
+
+
+def rounded_to(x, places):
+    """x rounded to so many places, halves away from zero as people round by hand (G10), not banker's rounding."""
+    places = _count(places, "rounded to places")
+    if isinstance(places, Held):
+        return places
+    q = decimal.Decimal(1).scaleb(-places)
+    return type(x)(decimal.Decimal(str(x)).quantize(q, rounding=decimal.ROUND_HALF_UP)) if not isinstance(x, fractions.Fraction) \
+        else fractions.Fraction(decimal.Decimal(x.numerator) / decimal.Decimal(x.denominator)).limit_denominator(10 ** places)
+
+
+def next_after(xs, x):
+    """The one after x, going round (G9: taking turns). Not in the list: held, since nobody knows whose turn it is."""
+    xs = list(xs)
+    return xs[(xs.index(x) + 1) % len(xs)] if x in xs else Held("%s is not in the turn order" % (x,), "missing")
+
+
+def every_nth(xs, n):
+    """Every nth one (G9: every fourth time); places count from 1."""
+    n = _count(n, "every nth")
+    if isinstance(n, Held):
+        return n
+    return list(xs)[n - 1::n] if n > 0 else Held("every 0th is not a place", "cannot judge")
+
+
+def as_it_was_at(versions, at):
+    """What a thing held at a version or time (G7): the latest key not after it. Nothing is deleted, so undo is a read."""
+    keys = held_last([k for k in versions if not isinstance(k, Held) and k <= at]) if not isinstance(at, Held) else []
+    return versions[keys[-1]] if keys else (at if isinstance(at, Held) else Held("nothing as early as %s" % (at,), "missing"))
+
+
+def up_to_n_tries(f, x, n):
+    """f on x, again while held, at most n times (G9): the bound is said out loud, so it cannot loop."""
+    out = Held("tried 0 times", "cannot judge")
+    for _ in range(max(0, int(n))):
+        out = f(x)
+        if not isinstance(out, Held):
+            return out
+    return out
+
+
+def _held3(f, what):
+    """A three-sided word that holds on a missing or held side, as _held2 does."""
+    def g(a, b, c):
+        for v in (a, b, c):
+            if isinstance(v, Held):
+                return v
+            if v is None:
+                return Held("nothing on one side of %s" % what, "missing")
+        return f(a, b, c)
+    return g
+
+
+def then_(a, b):
+    """Two acts in order (G4/R3): the second carries an after field naming the first, so the order is in the data and
+    not only in list position, which models lost silently."""
+    if isinstance(b, dict) and "act" in b:
+        b = dict(b, after=a.get("what", a.get("act")) if isinstance(a, dict) else a)
+    return [a, b]
+
+
+def came_in_time(wait, days):
+    """What a wait for row waited for, or held when it took longer than the wait allows (R3): a wait that runs out
+    holds, never guesses. The host says how many days it took."""
+    if isinstance(days, Held) or days is None:
+        return days if isinstance(days, Held) else Held("no time given for %s" % wait.get("what"), "missing")
+    if days <= wait.get("within", 0):
+        return wait.get("what")
+    return Held("%s did not come within %s days" % (wait.get("what"), wait.get("within")), "missing")
+
+
+def rounded_dir(x, places, way):
+    """x rounded down (toward the smaller number) or up, to so many places (R20: how many full strips; boxes needed)."""
+    places = _count(places, "rounded %s to places" % way)
+    if isinstance(places, Held):
+        return places
+    q = decimal.Decimal(1).scaleb(-places)
+    out = decimal.Decimal(str(x)).quantize(q, rounding=decimal.ROUND_FLOOR if way == "down" else decimal.ROUND_CEILING)
+    return int(out) if places <= 0 else type(x)(out) if isinstance(x, float) else float(out)
+
+
+def multiple(x, n, way):
+    """x rounded up or down to a whole number of n (R26: trays of 12); a step of 0 or less can't be judged."""
+    if n <= 0:
+        return Held("no step of %s to round to" % n, "cannot judge")
+    k = fractions.Fraction(str(x)) / fractions.Fraction(str(n))
+    if way == "nearest":  # R32: nearest five minutes, nearest quarter; a half goes away from zero, as people round by hand
+        whole = int((decimal.Decimal(k.numerator) / decimal.Decimal(k.denominator)).quantize(1, rounding=decimal.ROUND_HALF_UP))
+    else:
+        whole = -((-k.numerator) // k.denominator) if way == "up" else k.numerator // k.denominator
+    out = whole * fractions.Fraction(str(n))
+    return int(out) if out.denominator == 1 else float(out)
+
+
+def writer_sheet(short=False):
+    """The words a writer is shown: all of them by default; with short=True, those rows/sheet.csv doesn't mark "more".
+    Every word stays in the language and in programs. The short sheet is a trial (PR 613): cutting rare words held
+    meaning under a lenient judge, but one strict-judge f6 sample collapsed on ordering asks, so it isn't the default."""
+    more = {r["word"] for r in more_words()} if short else set()
+    with open(os.path.join(HERE, "rows", "words.csv"), newline="") as f:
+        return [r["word"] for r in csv.DictReader(f) if r["word"] not in more]
+
+
+def more_words():
+    """The words kept off the default writer sheet, with why (rows/sheet.csv)."""
+    with open(os.path.join(HERE, "rows", "sheet.csv"), newline="") as f:
+        return [r for r in csv.DictReader(f) if r["sheet"] == "more"]
+
+
+def habits():
+    """How to write Derpish, one line per habit (rows/habits.csv). Held-out asks, 2026-12-19: one sentence of writer
+    guidance beat a new word for purpose; habits are tested the same way as words."""
+    with open(os.path.join(HERE, "rows", "habits.csv"), newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def who_can(rows, what):
+    """Those of the rows who can do what (R31, held-out f3: skill was the worst-kept meaning). A row says what someone
+    can do in its can field: one skill, a list, or skills split by ';' (a can() row is the plain way to write one).
+    A row with no can field holds: nobody said, so leaving them out would be a guess."""
+    out = []
+    for row in rows:
+        if isinstance(row, Held):
+            return row
+        has = row.get("can") if isinstance(row, dict) else None
+        if has is None:
+            return Held("who can: nobody said what %s can do" % (row.get("who", row) if isinstance(row, dict) else row), "missing")
+        skills = has if isinstance(has, (list, tuple, set)) else [x.strip() for x in str(has).split(";")]
+        if what in skills:
+            out.append(row)
+    return out
+
+
+def local_time(day, clock, zone, offset=None):
+    """The one instant a wall clock names (B35 fold, Codex on BEAST): day, clock "HH:MM" and zone give a UTC time.
+    A time the clocks skip holds; when the clocks fall back and two instants fit, the offset (minutes east of UTC)
+    picks one, and without it the ask holds with both readings; an offset that fits neither holds as a disagreement."""
+    import zoneinfo
+    try:
+        tz = zoneinfo.ZoneInfo(str(zone))
+    except (zoneinfo.ZoneInfoNotFoundError, ValueError):
+        return Held("no time zone called %s" % (zone,), "cannot judge")
+    try:
+        h, m = (int(x) for x in str(clock).split(":"))
+        wall = dt.datetime(day.year, day.month, day.day, h, m)
+    except (ValueError, TypeError, AttributeError):
+        return Held("%s on %s is not a clock time" % (clock, day), "cannot judge")
+    fits = {}
+    for fold in (0, 1):
+        at = wall.replace(tzinfo=tz, fold=fold)
+        utc = at.astimezone(dt.timezone.utc)
+        if utc.astimezone(tz).replace(tzinfo=None) == wall:
+            fits[int(at.utcoffset().total_seconds() // 60)] = utc
+    where = "%s %s in %s" % (day, clock, zone)
+    if not fits:
+        return Held("%s never happens: the clocks skip it" % where, "missing")
+    if offset not in (None, ""):
+        return fits.get(int(offset), Held("%s is not at %s minutes from UTC" % (where, offset), "disagree"))
+    if len(fits) > 1:
+        return Held("%s happens twice (%s minutes from UTC): say which" % (where, " or ".join(str(k) for k in sorted(fits))), "readings")
+    return next(iter(fits.values()))
+
+
+def every_day_at(first, days, clock, zone):
+    """The same wall-clock time on each of so many days (B35 recur): step the date, then read the clock in its zone each
+    day, so a clock change never moves the booking. A day whose time is skipped or doubled holds, naming its date."""
+    days = _count(days, "every day at")
+    if isinstance(days, Held):
+        return days
+    return [local_time(first + dt.timedelta(days=i), clock, zone) for i in range(days)]
+
+
+def day_each_month(n, first, last):
+    """Day n of every month that touches first..last, the last day of a short month standing in (B35 anchor: whole
+    months are worked out before the window is applied, so a one-day view of a booked day still shows it)."""
+    day = _count(n, "day each month")
+    if isinstance(day, Held):
+        return day
+    if not 1 <= day <= 31:
+        return Held("there is no day %s of a month" % n, "cannot judge")
+    out, y, m = [], first.year, first.month
+    while (y, m) <= (last.year, last.month):
+        d = dt.date(y, m, min(day, calendar.monthrange(y, m)[1]))
+        if first <= d <= last:
+            out.append(d)
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    return out
+
+
+def median_of(xs):
+    """The middle value (f6: median per supplier was lost); holds on an empty list or a hold inside, like smallest of."""
+    xs = list(xs)
+    if not xs:
+        return Held("no middle of nothing", "missing")
+    bad = next((x for x in xs if isinstance(x, Held) or x is None), False)
+    if bad is not False:
+        return bad if isinstance(bad, Held) else Held("a missing value in the list", "missing")
+    xs, k = sorted(xs), len(xs) // 2
+    return xs[k] if len(xs) % 2 else divided_by(xs[k - 1] + xs[k], 2)
+
+
+def is_allowed(who, act):
+    """Whether who may do act (R35, held-out f4: "only the duty manager may change it" was the biggest loss). An act
+    with no only field is anyone's; one with only names who may (one or a list)."""
+    if isinstance(act, Held):
+        return act
+    only = act.get("only") if isinstance(act, dict) else None
+    if only is None:
+        return True
+    return who in (only if isinstance(only, (list, tuple, set)) else [only])
+
+
+def match_by(xs, ys, key):
+    """Each row of xs beside the row of ys with the same key (R36: gate tickets against the release list by bill of
+    lading). No partner holds as missing and two partners hold as readings, in place, so nothing drops silently."""
+    out = []
+    for x in xs:
+        if isinstance(x, Held):
+            out.append(x)
+            continue
+        k = x.get(key)
+        same = [y for y in ys if isinstance(y, dict) and y.get(key) == k]
+        right = same[0] if len(same) == 1 else Held("nothing in the other list with %s %s" % (key, k), "missing") \
+            if not same else Held("%d in the other list with %s %s" % (len(same), key, k), "readings")
+        out.append({"key": k, "this": x, "that": right})
+    return out
+
+
+def match_all_by(xs, ys, key):
+    """match by that keeps every row of both lists (f6: "retain unmatched recordings", "even if one file is missing"):
+    a row with no partner gets None beside it, which the ask said is fine. Two partners still hold as readings."""
+    out, used = [], set()
+    for x in xs:
+        if isinstance(x, Held):
+            out.append(x)
+            continue
+        k = x.get(key)
+        same = [i for i, y in enumerate(ys) if isinstance(y, dict) and y.get(key) == k]
+        used.update(same)
+        right = ys[same[0]] if len(same) == 1 else None if not same else Held("%d in the other list with %s %s" % (len(same), key, k), "readings")
+        out.append({"key": k, "this": x, "that": right})
+    for i, y in enumerate(ys):
+        if i not in used and isinstance(y, dict):
+            out.append({"key": y.get(key), "this": None, "that": y})
+    return out
+
+
+def compare(a, b):
+    """Two values side by side with the change from the first to the second (f6: before/after and A-versus-B asks were
+    written as two numbers and a missing: line). Change holds when a side is held, blank or not a number."""
+    if isinstance(a, Held) or isinstance(b, Held):
+        change = a if isinstance(a, Held) else b
+    elif a is None or b is None:
+        change = Held("nothing on one side to compare", "missing")
+    elif isinstance(a, bool) or isinstance(b, bool) or not all(isinstance(v, __import__('numbers').Number) for v in (a, b)):
+        change = Held("these are not numbers, so only side by side", "cannot judge")
+    else:
+        change = b - a
+    return {"this": a, "that": b, "change": change}
+
+
+def split_at(xs, moment, at):
+    """Rows put into two piles, before a moment and from it on (f6: "before and after switching to synthetic towlines").
+    A row whose own moment is held or blank holds in place, in a pile of its own, so nothing drops silently."""
+    out = {"before": [], "from then on": []}
+    for x in xs:
+        m = moment(x)
+        if isinstance(m, Held) or m is None or isinstance(at, Held) or at is None:
+            out.setdefault("held", []).append(m if isinstance(m, Held) else at if isinstance(at, Held) else Held("no moment for this row", "missing"))
+        else:
+            out["before" if m < at else "from then on"].append(x)
+    return out
+
+
+def set_aside(xs, test):
+    """Rows the test picks are set apart from the rest, before any other rule sees them (f6: "keep fuel boats on their
+    own even if they fit"). The exception is a step of its own, so it wins over what comes after."""
+    out = {"set aside": [], "rest": []}
+    for x in xs:
+        out["set aside" if test(x) is True else "rest"].append(x)
+    return out
+
+
+def first_where(xs, test):
+    """The first row in order that the test says yes to (f6: "the first time the bird comes within six metres"); held as
+    missing when none does."""
+    for x in xs:
+        if test(x) is True:
+            return x
+    return Held("nothing passes the test", "missing")
+
+
+def pair_up(xs, ok, limit=20000):
+    """Pairs, in input order where it can, that ok says yes to (ok sees the pair as a two-item list); one left alone
+    when the count is odd. Held when no pairing fits, or when the search passes its bound (R23: never force one)."""
+    xs, tries = list(xs), [0]
+    def go(rest):
+        tries[0] += 1
+        if tries[0] > limit:
+            raise OverflowError
+        if len(rest) <= 1:
+            return [rest] if rest else []
+        a = rest[0]
+        for j in range(1, len(rest)):
+            if ok([a, rest[j]]) is True:
+                tail = go(rest[1:j] + rest[j + 1:])
+                if tail is not None:
+                    return [[a, rest[j]]] + tail
+        if len(rest) % 2 == 1:  # a works alone, once, only when the count is odd
+            tail = go(rest[1:]) if len(rest) > 1 else []
+            if tail is not None and all(len(p) == 2 for p in tail):
+                return [[a]] + tail
+        return None
+    try:
+        got = go(xs)
+    except OverflowError:
+        return Held("too many ways to pair %d to try them all" % len(xs), "cannot judge")
+    return got if got is not None else Held("no pairing fits the rule", "cannot judge")
 
 def _held2(f, what):
     """A two-sided word that holds when a side is missing or held, instead of raising (so both / any of can follow
@@ -382,12 +772,79 @@ OPS = {
     "first_of": lambda r, xs: xs[0] if xs else Held("nothing to take the first of"),
     "last_of": lambda r, xs: xs[-1] if xs else Held("nothing to take the last of"),
     # High shortcuts for the Hearth model (2026-12-19): each is a run of core words, said shorter (tiers.csv "said in core")
+    "nearest_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x))[0] if xs else Held("nothing to take the nearest of"),
     "oldest_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x))[0] if xs else Held("nothing to take the oldest of"),
     "count_where": lambda r, xs, p: len([x for x in xs if r.one(p, x)]),
     "any_where": lambda r, xs, p: len([x for x in xs if r.one(p, x)]) >= 1,
     "every_where": lambda r, xs, p: len([x for x in xs if r.one(p, x)]) == len(xs),
     "share_where": lambda r, xs, p: Held("out of nothing", "cannot judge") if not xs else fractions.Fraction(len([x for x in xs if r.one(p, x)]), len(xs)),
     "average_of": lambda r, xs: divided_by(sum(xs), len(xs)),
+    "count_different": lambda r, xs: len(set(xs)),
+    # Gap speedrun core words (PR 613, 2026-12-19)
+    "more_than": _held2(lambda a, b: a > b, "more than"),
+    "less_than": _held2(lambda a, b: a < b, "less than"),
+    "days_between": _held2(lambda a, b: (b - a).days, "days between"),
+    "days_after": _held2(days_after, "days after"),
+    "smallest_of": lambda r, xs: smallest_of(xs),
+    "largest_of": lambda r, xs: largest_of(xs),
+    "first_n_of": lambda r, xs, n: first_n_of(xs, n),
+    "last_n_of": lambda r, xs, n: last_n_of(xs, n),
+    "rounded_to": _held2(rounded_to, "rounded to places"),
+    "is_within": lambda r, a, b, t: _held3(lambda a, b, t: abs(a - b) <= t, "is within")(a, b, t),
+    "next_after": lambda r, xs, x: next_after(xs, x),
+    "every_nth": lambda r, xs, n: every_nth(xs, n),
+    "as_it_was_at": lambda r, v, at: as_it_was_at(v, at),
+    "up_to_n_tries": lambda r, p, x, n: up_to_n_tries(lambda v: r.one(p, v), x, n),
+    # Acts are rows (G1/G3/G4/G13): saying what to do is data; doing it, and stamping who and when, is the host's job
+    "hand_to": lambda r, who, what: {"act": "hand to", "who": who, "what": what},
+    "ask": lambda r, who, what: {"act": "ask", "who": who, "what": what},
+    "tell": lambda r, who, what: {"act": "tell", "who": who, "what": what},
+    "remind": lambda r, who, what, when: {"act": "remind", "who": who, "what": what, "when": when},
+    "wait_for": lambda r, what, days: {"act": "wait for", "what": what, "within": days},
+    "then": lambda r, a, b: then_(a, b),
+    "by": lambda r, act, t: dict(act, by=t),
+    "because": lambda r, act, why: dict(act, why=why),
+    "do_": lambda r, what: {"act": "do", "what": what},
+    "message": lambda r, who, what, how: {"act": "message", "who": who, "what": what, "how": how},
+    "days_after_within": lambda r, a, b, n: _held3(lambda a, b, n: 0 <= (a - b).days <= n, "days after within")(a, b, n),
+    "not_in": lambda r, xs, ys: [x for x in xs if x not in ys],
+    "rounded_down_to": _held2(lambda x, p: rounded_dir(x, p, "down"), "rounded down to places"),
+    "rounded_up_to": _held2(lambda x, p: rounded_dir(x, p, "up"), "rounded up to places"),
+    "rounded_up_to_multiple": _held2(lambda x, n: multiple(x, n, "up"), "rounded up to nearest"),
+    "rounded_down_to_multiple": _held2(lambda x, n: multiple(x, n, "down"), "rounded down to nearest"),
+    "rounded_to_multiple": _held2(lambda x, n: multiple(x, n, "nearest"), "rounded to nearest"),
+    "according_to": lambda r, v, src: {"value": v, "source": src},
+    "can": lambda r, who, what: {"who": who, "can": what},
+    "who_can": lambda r, xs, what: who_can(xs, what),
+    "local_time": lambda r, day, clock, zone, off: local_time(day, clock, zone, off),
+    "every_day_at": lambda r, first, n, clock, zone: every_day_at(first, n, clock, zone),
+    "day_each_month": lambda r, n, first, last: day_each_month(n, first, last),
+    "is_whole_number": lambda r, x: type(x) is int,
+    "allowed_only_for": lambda r, act, who: dict(act, only=who),
+    "is_allowed": lambda r, who, act: is_allowed(who, act),
+    "match_by": lambda r, xs, ys, key: match_by(xs, ys, key),
+    "numbered_from": lambda r, xs, n: n if isinstance(n, Held) else [{"n": int(n) + i, "item": x} for i, x in enumerate(xs)],
+    "from_place": lambda r, xs, n: n if isinstance(n, Held) else list(xs)[int(n) - 1:] if int(n) >= 1 else Held("place %s is before the first" % n, "cannot judge"),
+    "length_of": lambda r, t: t if isinstance(t, Held) else Held("no text to measure", "missing") if t is None else len(str(t)),
+    "lines_of": lambda r, t: t if isinstance(t, Held) else Held("no text to split", "missing") if t is None else str(t).splitlines(),
+    "median_of": lambda r, xs: median_of(xs),
+    "match_all_by": lambda r, xs, ys, key: match_all_by(xs, ys, key),
+    "compare": lambda r, a, b: compare(a, b),
+    "split_at": lambda r, xs, p, at: split_at(xs, lambda x: r.one(p, x), at),
+    "set_aside": lambda r, xs, p: set_aside(xs, lambda x: r.one(p, x)),
+    "first_where": lambda r, xs, p: first_where(xs, lambda x: r.one(p, x)),
+    "is_between": lambda r, x, lo, hi: _held3(lambda x, lo, hi: lo <= x <= hi, "is between")(x, lo, hi),
+    "distance_between": _held2(lambda a, b: abs(a - b), "distance between"),
+    "hours_between": _held2(lambda a, b: fractions.Fraction(int((b - a).total_seconds()), 3600), "hours between"),
+    "pair_up": lambda r, xs, p: pair_up(xs, lambda pr: r.one(p, pr)),
+    "lasting": lambda r, act, how: dict(act, lasts=how),
+    "ahead_of": lambda r, act, ev, lead: dict(act, before=ev, lead=lead),
+    "undo": lambda r, act: {"act": "undo", "what": act},
+    "together": lambda r, a, b: {"act": "together", "what": [a, b]},
+    "until": lambda r, when, what: {"act": "until", "when": when, "what": what},
+    "came_in_time": lambda r, w, d: came_in_time(w, d),
+    "every": lambda r, when, what: {"act": "every", "when": when, "what": what},
+    "when": lambda r, when, what: {"act": "when", "when": when, "what": what},
     "count_by": lambda r, xs, p: {k: len(v) for k, v in _groups(xs, lambda x: r.one(p, x)).items()},
     "newest_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x))[-1] if xs else Held("nothing to take the newest of"),
     # trying things is a branch point said exactly: what is tried, on what, and what counts as how it went
@@ -548,7 +1005,9 @@ def show(v):
 
 
 TINY_WORDS = 20   # the tiny kaiju barometer: no line a tiny agent says is longer than this
-CORE_MARKS = {"@line": "{n}. *{name}* is {body}.", "@here": "[here: {v}]", "@lower": "[set lower down]"}
+CORE_MARKS = {"@line": "{n}. *{name}* is {body}.", "@here": "[here: {v}]", "@lower": "[set lower down]",
+              "@pack": "*{w}* is in the {p} pack.",
+              "@readings": "There are two answers: {a} going by {ra}, and {b} going by {rb}. {n} {about} differ, such as {w}. Which one is meant?"}
 
 
 def mark(T, voice, m):
@@ -645,6 +1104,164 @@ def dialect_packs():
     """{name: scope} for every Dialect pack on the shelf: a field's, context's or person's words (Will, 2026-12-18)."""
     return {n: pack_info(n)["scope"] for n in sorted(os.listdir(PACKS))
             if os.path.isdir(os.path.join(PACKS, n)) and not n.startswith("_")}
+
+
+def phrasings(T):
+    """[row] from rows/phrasings.csv: the everyday ways people and big models say each High word (Will, 2026-12-19:
+    High Derpish is the side that faces people and big models, so the hand-off from a big model to a middleman to plain
+    Derpish flows). Two guardrails, both checked: every phrasing opens into exactly one High word, and so exactly one
+    set of core steps; and no phrasing carries a field word, which stays in its Dialect pack."""
+    return _csv("phrasings.csv", T.rows)
+
+
+def _phrase_re(phrasing):
+    lit = re.escape(phrasing.lower())
+    return re.compile("^" + re.sub(r"\\\{(\d)\\\}", lambda m: "(?P<s%s>.+?)" % m.group(1), lit) + "$")
+
+
+def meet(T, text):
+    """The middleman's first step: an everyday sentence to the High word it says, with what fills each slot.
+    [(word, {slot: text}, phrasing)] for the most specific phrasings that fit (the most fixed words), so 'how many of
+    the orders are late' reads as 'how many of the {1} are {2}', not 'how many {1} are {2}' with {1} = 'of the orders'.
+    More than one word in the answer means the sentence is ambiguous: ask, don't guess."""
+    said = re.sub(r"\s+", " ", text.strip().lower()).rstrip("?.! ")
+    found = []
+    for r in phrasings(T):
+        m = _phrase_re(r["phrasing"]).match(said)
+        if m:
+            fixed = len(re.sub(r"\{\d\}", "", r["phrasing"]))
+            found.append((fixed, r["word"], {int(k[1:]): v for k, v in m.groupdict().items()}, r["phrasing"]))
+    if not found:
+        return []
+    top = max(f[0] for f in found)
+    return [(w, slots, ph) for fixed, w, slots, ph in found if fixed == top]
+
+
+def open_up(T, word, slots):
+    """A High word with its slots filled, opened into the core words it stands for (tiers.csv 'said in core')."""
+    row = {r["word"]: r for r in _csv("tiers.csv", T.rows)}[word]
+    core = row["said in core"]
+    if core.startswith("gap:"):
+        return Held("%s has no core spelling yet (%s)" % (word, core), "cannot judge")
+    return re.sub(r"\{(\d)\}", lambda m: slots.get(int(m.group(1)), m.group(0)), core)
+
+
+def signals(T):
+    """[row] from rows/signals.csv: words inside a slot that show the ask holds more than one High word can say: a
+    filter (keep first), a grouping, a second measure, or a field to read. Each has its settling question."""
+    return _csv("signals.csv", T.rows)
+
+
+def _signal_in(T, text):
+    """The first signal in a slot's text: (row, before, after), or None."""
+    best = None
+    for r in signals(T):
+        m = re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(r["signal"]), text)
+        if m and (m.start() > 0 or r["kind"] == "two") and (best is None or m.start() < best[1].start()):
+            best = (r, m)
+    if not best:
+        return None
+    r, m = best
+    return r, text[:m.start()].strip(), text[m.end():].strip()
+
+
+def pathway(T, text):
+    """English to High Derpish to plain Derpish, settling what is unclear on the way (Will, 2026-12-19: High Derpish is
+    the language of process and workflow: it organizes the work into stages and clears up uncertainty before the
+    plain steps). Returns {"reading", "unclear", "high", "plain"}:
+      reading  the High word and slots the sentence says (meet); several means ask which
+      unclear  the settling questions (rows/signals.csv), each a 'readings' unsure row until a person answers
+      high     High step rows in order: a filter or field the slot hid becomes its own stage before the High word
+      plain    the same steps opened into plain Derpish (rows/opens.csv)"""
+    found = meet(T, text)
+    if len(found) != 1:
+        kind = "nothing fits" if not found else "fits %s" % " and ".join(sorted({w for w, _, _ in found}))
+        return {"reading": found, "unclear": ["Which do you mean? (%s)" % kind], "high": [], "plain": []}
+    word, slots, _ = found[0]
+    unclear, high, slots = [], [], dict(slots)
+    for k in sorted(slots):
+        hit = _signal_in(T, slots[k])
+        if not hit:
+            continue
+        r, before, after = hit
+        unclear.append(r["question"].format(before=before or word, after=after))
+        if r["kind"] == "filter" and k == 1:
+            high.append(dict(name="%s kept" % before, word="keep", args="%s|%s %s" % (before, r["signal"], after)))
+            slots[k] = "%s kept" % before
+        elif r["kind"] == "field" and k == 1:
+            lst = after
+            inner = _signal_in(T, after)
+            if inner and inner[0]["kind"] == "filter":   # 'the weight of cars before 1980': keep first, then read
+                ir, ib, ia = inner
+                unclear.append(ir["question"].format(before=ib, after=ia))
+                high.append(dict(name="%s kept" % ib, word="keep", args="%s|%s %s" % (ib, ir["signal"], ia)))
+                lst = "%s kept" % ib
+            high.append(dict(name="%s of each" % before, word="each", args="%s|%s" % (lst, before)))
+            slots[k] = "%s of each" % before
+    high.append(dict(name="answer", word=word, args="|".join(slots[k] for k in sorted(slots))))
+    return {"reading": found, "unclear": unclear, "high": high, "plain": open_steps(T, high)}
+
+
+def opens(T):
+    """{high word: [row]} from rows/opens.csv: each High word as the plain step rows it stands for, in order."""
+    out = {}
+    for r in _csv("opens.csv", T.rows):
+        out.setdefault(r["high"], []).append(r)
+    return out
+
+
+def open_steps(T, steps):
+    """A step set with High words, opened into plain Derpish step rows (same names for every step that was already
+    plain, and for the last step of each High word). Words with no opens.csv rows yet stay as they are."""
+    ops, out = opens(T), []
+    for st in steps:
+        rows = ops.get(st["word"])
+        if not rows:
+            out.append(dict(st))
+            continue
+        a = st["args"].split("|") if st["args"] else []
+        def fill(x):
+            x = x.replace("{out}", st["name"])
+            return re.sub(r"\{(\d)\}", lambda m: a[int(m.group(1)) - 1], x)
+        for r in rows:
+            out.append(dict(st, name=fill(r["name"]), word=r["word"], args="|".join(fill(x) for x in r["args"].split("|"))))
+    return out
+
+
+def raise_steps(T, steps):
+    """The other way: a plain step set with every run that one High word stands for put back as that word. Longest
+    shapes first; a temporary step used anywhere else stays plain, since raising it would lose a name."""
+    ops = sorted(opens(T).items(), key=lambda kv: -len(kv[1]))
+    out, i = [], 0
+    uses = lambda n, rest: any(n in s["args"].split("|") for s in rest)
+    while i < len(steps):
+        for high, rows in ops:
+            run = steps[i:i + len(rows)]
+            if len(run) < len(rows) or any(s["word"] != r["word"] for s, r in zip(run, rows)):
+                continue
+            last, slots, ok = run[-1]["name"], {}, True
+            names = {r["name"].replace("{out}", last): s["name"] for s, r in zip(run, rows)}
+            for s, r in zip(run, rows):
+                for pat, got in zip(r["args"].split("|"), s["args"].split("|") if s["args"] else []):
+                    pat = pat.replace("{out}", last)
+                    m = re.fullmatch(r"\{(\d)\}", pat)
+                    if m:
+                        ok &= slots.setdefault(int(m.group(1)), got) == got
+                    else:
+                        ok &= names.get(pat, pat) == got
+            temps = [s["name"] for s in run[:-1]]
+            if ok and len(rows) > 1 and not any(uses(t, steps[i + len(rows):]) for t in temps):
+                out.append(dict(run[-1], word=high, args="|".join(slots[k] for k in sorted(slots))))
+                i += len(rows)
+                break
+            if ok and len(rows) == 1:
+                out.append(dict(run[-1], word=high, args="|".join(slots[k] for k in sorted(slots))))
+                i += 1
+                break
+        else:
+            out.append(dict(steps[i]))
+            i += 1
+    return out
 
 
 def high_shelf(T):
@@ -1274,6 +1891,13 @@ def nests(T, start=D(2020, 1, 1), end=D(2030, 12, 31)):
 
 
 # ---------------------------------------------------------------------------------------------------- checks
+def registers():
+    """The two registers (rows/registers.csv, Will 2026-12-19): Derpish in the little voice (a smart alien still
+    learning English, core words only) and High Derpish in the butler voice (verbose English that reads back exactly)."""
+    with open(os.path.join(HERE, "rows", "registers.csv"), newline="") as f:
+        return list(csv.DictReader(f))
+
+
 def check(T):
     """[(id, ok, detail)] for every row in rows/checks.csv."""
     res = []
@@ -1346,7 +1970,10 @@ def check(T):
                     bad.append("%r and %r say the same thing" % (w, pats[key]))
                 pats[key] = w
         elif kind == "voices":
+            open_words = {r["voice"] for r in registers() if r["words"] == "open"}
             for (v, w), r in T.voices.items():
+                if v in open_words:
+                    continue  # the butler register may use any English word; it must still read back (below)
                 bad += ["voice %s, %s: %s" % (v, w, x) for x in outside_core(T, re.sub(r"\{\w+\}", " ", r["says"]))]
             for r in T.skins:
                 bad += ["skin %s: %s" % (r["skin"], x) for x in outside_core(T, r["to"])]

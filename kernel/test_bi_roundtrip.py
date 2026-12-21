@@ -114,6 +114,58 @@ class RoundTrips(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmp)
 
+    def test_equivalent_desktop_formats(self):
+        for token, native in (("date", "YYYY-MM-DD"),
+                              ("currency:USD:2", "$#,0.00;-$#,0.00;$#,0.00")):
+            with self.subTest(native=native):
+                self.ir["tables"][1]["measures"][0]["format"] = token
+                model = b.to_bim(self.ir)
+                model["model"]["tables"][1]["measures"][0]["formatString"] = native
+                result = b.import_bim(model)
+                self.assertFalse(result["inventory"]["unresolved"])
+                self.assertEqual(result["tables"][1]["measures"][0]["format"], token)
+                self.assertEqual(b.fmt_from("pbi", native), token)
+
+    def test_currency_sections_must_agree(self):
+        for native in ("$#,0.00;-$#,0.00;-", "$#,0.00;-$#,0;$#,0.00",
+                       "$#,0.00;-$#,0.00;$#,0.00;@", "$#,0.00;"):
+            self.assertEqual(b.fmt_from("pbi", native), {"pbi": native})
+        self.assertEqual(b.fmt_from("pbi", r"\$#,0;-$#,0;\$#,0"), "currency:USD:0")
+
+    def test_native_format_edits(self):
+        for kind in ("bim", "tmdl"):
+            custom = "$#,0.00;($#,0.00);-"
+            for new, expected in (("0.00%", "percent:2"), (custom, {"pbi": custom}), (None, None)):
+                with self.subTest(kind=kind, new=new):
+                    if kind == "bim":
+                        model = b.to_bim(self.ir)
+                        table = model["model"]["tables"][1]
+                        for key, name in (("columns", "Work date"), ("measures", "Cost per fact")):
+                            field = next(x for x in table[key] if x["name"] == name)
+                            if new is None:
+                                del field["formatString"]
+                            else:
+                                field["formatString"] = new
+                        result = b.import_bim(model)
+                    else:
+                        b.write_tmdl(self.ir, self.tmp)
+                        path = os.path.join(self.tmp, "tables", "Repair cost.tmdl")
+                        with open(path, encoding="utf-8") as f:
+                            text = f.read()
+                        for old in ("yyyy-mm-dd", "#,0.0"):
+                            line = "\t\tformatString: %s\n"
+                            text = text.replace(line % old, line % new if new else "")
+                        with open(path, "w", encoding="utf-8") as f:
+                            f.write(text)
+                        result = b.import_tmdl(self.tmp)
+                    self.assertEqual(len(result["inventory"]["unresolved"]), 2)
+                    for hop in (result, b.import_bim(b.to_bim(result))):
+                        table = next(t for t in hop["tables"] if t["name"] == "Repair cost")
+                        for key, name in (("columns", "Work date"), ("measures", "Cost per fact")):
+                            field = next(x for x in table[key] if b.caption(x) == name)
+                            self.assertEqual(field.get("format"), expected)
+                    self.assertFalse(hop["inventory"]["unresolved"])
+
     def test_bim(self):
         ir2 = b.import_bim(json.dumps(b.to_bim(self.ir)))
         self.assertEqual(b.diff(self.c0, b.canonical(ir2)), [])
@@ -125,9 +177,110 @@ class RoundTrips(unittest.TestCase):
         self.assertEqual(b.diff(self.c0, b.canonical(ir2)), [])
         self.assertEqual(ir2["holds"], self.ir["holds"])
 
+    def test_powerbi_date_hint_after_type_edit(self):
+        table = self.ir["tables"][0]
+        table["columns"].append({"name": "service_day", "datatype": "date", "description": "Visit day"})
+        bim = b.to_bim(self.ir)
+        col = next(c for c in bim["model"]["tables"][0]["columns"] if c["name"] == "service_day")
+        folder = os.path.join(self.tmp, "date-model")
+        b.write_tmdl(self.ir, folder)
+        path = os.path.join(folder, "tables", table["name"] + ".tmdl")
+        with open(path, encoding="utf-8") as f:
+            original = f.read()
+        prefix, tail = original.split("column service_day", 1)
+        for native, expected in (("dateTime", "date"), ("string", "string"), ("int64", "int64")):
+            col["dataType"] = native
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(prefix + "column service_day" + tail.replace("dataType: dateTime", "dataType: " + native, 1))
+            for fmt, restored in (("bim", b.import_bim(json.dumps(bim))), ("tmdl", b.import_tmdl(folder))):
+                with self.subTest(fmt=fmt, native=native):
+                    field = next(c for c in b.table(restored, table["name"])["columns"] if c["name"] == "service_day")
+                    self.assertEqual(field["datatype"], expected)
+                    self.assertEqual(field["description"], "Visit day")
+                    issues = [r for r in restored["inventory"]["unresolved"] if "service_day" in r["item"]]
+                    self.assertEqual(len(issues), int(native != "dateTime"))
+
     def test_tds(self):
         ir2 = b.import_tableau(b.to_tds(self.ir))
         self.assertEqual(b.diff(self.c0, b.canonical(ir2)), [])
+
+    def test_tableau_native_type_overrides_old_date_hint(self):
+        for native, expected in (("string", "string"), ("integer", "int64"), ("real", "double"),
+                                 ("datetime", "datetime"), ("boolean", "boolean"), ("date", "date"),
+                                 (None, "date"), ("unknown", "date")):
+            with self.subTest(native=native):
+                ds = ET.fromstring(b.to_tds(self.ir))
+                rec = ds.find(".//metadata-record[remote-name='work_date']")
+                col = ds.find("./column[@name='[work_date]']")
+                if native is None:
+                    rec.remove(rec.find("local-type"))
+                    del col.attrib["datatype"]
+                else:
+                    rec.find("local-type").text = native
+                    col.set("datatype", native)
+                ir = b.import_tableau(ET.tostring(ds, encoding="unicode"))
+                field = b.column(b.table(ir, "Repair cost"), "work_date")
+                self.assertEqual(field["datatype"], expected)
+                self.assertEqual(field["description"], b.column(b.table(self.ir, "Repair cost"), "work_date")["description"])
+                conflicts = [u for u in ir["inventory"]["unresolved"] if "date hint" in u["why"]]
+                self.assertEqual(len(conflicts), int(expected != "date"))
+                again = b.import_tableau(b.to_tds(ir))
+                self.assertEqual(b.column(b.table(again, "Repair cost"), "work_date")["datatype"], expected)
+                self.assertFalse(any("date hint" in u["why"] for u in again["inventory"]["unresolved"]))
+
+    def test_tableau_column_type_fallback_and_disagreement(self):
+        for local, declared, expected, conflict in (
+                (None, "integer", "int64", False), ("unknown", "real", "double", False),
+                ("", "boolean", "boolean", False), ("integer", "real", "double", True),
+                ("integer", "unknown", "int64", False), ("integer", None, "int64", False),
+                (None, None, "string", False)):
+            with self.subTest(local=local, declared=declared):
+                ds = ET.fromstring(b.to_tds(self.ir))
+                rec = ds.find(".//metadata-record[remote-name='cost_cents']")
+                col = ds.find("./column[@name='[cost_cents]']")
+                if local is None:
+                    rec.remove(rec.find("local-type"))
+                else:
+                    rec.find("local-type").text = local
+                if declared is None:
+                    del col.attrib["datatype"]
+                else:
+                    col.set("datatype", declared)
+                ir = b.import_tableau(ET.tostring(ds, encoding="unicode"))
+                field = b.column(b.table(ir, "Repair cost"), "cost_cents")
+                self.assertEqual(field["datatype"], expected)
+                issues = [u for u in ir["inventory"]["unresolved"] if "column datatype" in u["why"]]
+                self.assertEqual(len(issues), int(conflict))
+                if conflict:
+                    self.assertEqual(issues[0]["item"], "column Repair cost.cost_cents")
+                    self.assertIn("integer", issues[0]["why"])
+                    self.assertIn("real", issues[0]["why"])
+                    self.assertIn("kept column datatype", issues[0]["why"])
+
+    def test_tableau_column_only_edit_survives_stale_metadata_and_date_hint(self):
+        for declared, expected in (("datetime", "datetime"), ("integer", "int64"), ("string", "string")):
+            with self.subTest(declared=declared):
+                ds = ET.fromstring(b.to_tds(self.ir))
+                ds.find("./column[@name='[work_date]']").set("datatype", declared)
+                ir = b.import_tableau(ET.tostring(ds, encoding="unicode"))
+                for count in (1, 0):
+                    self.assertEqual(b.column(b.table(ir, "Repair cost"), "work_date")["datatype"], expected)
+                    reasons = [u["why"] for u in ir["inventory"]["unresolved"]
+                               if u["item"] == "column Repair cost.work_date"]
+                    for issue in ("column datatype", "date hint"):
+                        self.assertEqual(sum(issue in why for why in reasons), count)
+                    ir = b.import_tableau(b.to_tds(ir))
+
+    def test_tableau_declared_type_beats_stale_date_when_local_missing(self):
+        ds = ET.fromstring(b.to_tds(self.ir))
+        rec = ds.find(".//metadata-record[remote-name='work_date']")
+        rec.remove(rec.find("local-type"))
+        ds.find("./column[@name='[work_date]']").set("datatype", "datetime")
+        ir = b.import_tableau(ET.tostring(ds, encoding="unicode"))
+        for conflicts in (1, 0):
+            self.assertEqual(b.column(b.table(ir, "Repair cost"), "work_date")["datatype"], "datetime")
+            self.assertEqual(sum("date hint" in u["why"] for u in ir["inventory"]["unresolved"]), conflicts)
+            ir = b.import_tableau(b.to_tds(ir))
 
     def test_second_trip_and_cross_tool(self):
         via_tds = b.import_tableau(b.to_tds(self.ir))
@@ -145,6 +298,23 @@ class RoundTrips(unittest.TestCase):
         ir2 = b.import_bim(b.to_bim(self.ir))
         b.tmdl_files(ir2)   # formulas still resolve after the trip (measure ids travel in the DERPY annotation)
 
+    def test_tableau_format_edits(self):
+        b.column(self.ir["tables"][1], "cost_cents")["format"] = "decimal:1"
+        original = b.to_tds(self.ir)
+        old = ' default-format="n#,##0.0;-#,##0.0"'
+        self.assertEqual(original.count(old), 2)
+        for native, expected in ((None, None), ("p0.00%", "percent:2"),
+                                 ("n#,##0.0;(#,##0.0)", {"tableau": "n#,##0.0;(#,##0.0)"}),
+                                 ('c"$"#,##0.0;("$"#,##0.0)', {"tableau": 'c"$"#,##0.0;("$"#,##0.0)'})):
+            with self.subTest(native=native):
+                attr = ' default-format="%s"' % native.replace('"', '&quot;') if native else ""
+                back = b.import_tableau(original.replace(old, attr))
+                for trip in (back, b.import_tableau(b.to_tds(back))):
+                    for group, name in (("columns", "cost_cents"), ("measures", "avg_cost")):
+                        field = next(f for t in trip["tables"] for f in t[group] if f["name"] == name)
+                        self.assertEqual(field.get("format"), expected)
+                self.assertEqual(sum("default-format" in r["why"] for r in back["inventory"]["unresolved"]), 2)
+
 
 class Imports(unittest.TestCase):
     def test_power_bi_inventory(self):
@@ -157,7 +327,12 @@ class Imports(unittest.TestCase):
         self.assertEqual(len(rec), 3)
         self.assertIn("ratio([Total Sales], [Orders])", " ".join(rec))
         sales = b.table(ir, "Sales")
-        self.assertEqual(b.column(sales, "Amount")["format"], "currency:USD:2")
+        custom = r"\$#,0.00;(\$#,0.00);\$#,0.00"
+        self.assertEqual(b.column(sales, "Amount")["format"], {"pbi": custom})
+        exported = next(t for t in b.to_bim(ir)["model"]["tables"] if t["name"] == "Sales")
+        for key, name in (("columns", "Line Amount"), ("measures", "Total Sales")):
+            field = next(x for x in exported[key] if x["name"] == name)
+            self.assertEqual(field["formatString"], custom)
         self.assertEqual(b.column(sales, "Amount")["folder"], "Money/Raw")
         self.assertFalse([r for r in ir["relationships"] if r["from_column"] == "ShipDate"][0]["active"])
         self.assertIn("CALCULATE(", [m for m in sales["measures"] if m["name"] == "Big Sales"][0]["expression"]["dax"])   # verbatim

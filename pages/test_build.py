@@ -21,7 +21,7 @@ class RealTree(unittest.TestCase):
     def test_menu_marks_the_current_page(self):
         pages, _, _ = build.load()
         bar = build.menu(pages, 'pages/mind-palace.md')
-        self.assertIn('**Mind Palace**', bar)
+        self.assertIn('**Brain Carnival**', bar)
         self.assertIn('[Home](../README.md)', bar)
         self.assertNotIn('(mind-palace.md)', bar)
 
@@ -115,9 +115,32 @@ class Diagrams(unittest.TestCase):
         self.assertGreaterEqual(svg.count('<a href="https://github.com/Free-William/Derpybase/'), 15)
         _, html = build.diagrams.tiles(build.ROOT)
         hrefs = [h for h in html.split('href="')[1:]]
-        self.assertGreaterEqual(len(hrefs), 15)
+        paths = {t['id']: t['path'] for t in build.read('things.csv')}
+        nodes = build.diagrams.load(build.ROOT)['nodes']
+        expected = [paths[n['link']] for n in nodes if n['diagram'] == 'map' and n.get('link')]
+        self.assertCountEqual([h.split('"')[0] for h in hrefs], expected)
         for h in hrefs:
             self.assertTrue(os.path.exists(os.path.join(build.ROOT, h.split('"')[0])), h.split('"')[0])
+
+    def test_tile_placements(self):
+        rows = build.diagrams.load(build.ROOT)
+        first, second = rows['tiles'][:2]
+        for change, message in [
+            (dict(line=first['line'], slot=first['slot']), 'shares'),
+            (dict(node=first['node']), 'repeats'),
+            (dict(node='nowhere'), 'unknown node'),
+            (dict(slot='-1'), 'nonnegative'),
+            (dict(line=''), 'nonnegative'),
+        ]:
+            with self.subTest(change=change):
+                trial = [first, {**second, **change}, *rows['tiles'][2:]]
+                errors = build.diagrams.problems(dict(rows, tiles=trial))
+                self.assertTrue(any(message in e for e in errors), errors)
+        for trial in (rows['tiles'][1:], []):
+            errors = build.diagrams.problems(dict(rows, tiles=trial))
+            self.assertIn('tiles.csv: missing placement for map/' + first['node'], errors)
+        rows['tiles'].reverse()
+        self.assertEqual(build.diagrams.problems(rows), [])
 
     def test_a_bad_row_is_named(self):
         rows = build.diagrams.load(build.ROOT)

@@ -1,0 +1,11 @@
+bucket,group,says,why
+rows:data,rows,"Plain values written as code: tables, maps, lists, settings, command-line options, decision tables (if x is A give 1, if B give 2).","These are rows already in all but storage; moving them costs nothing but a reader (U6, PR 300)."
+rows:style,rows,"Styles (CSS declarations): selector, property, value.","A stylesheet is already a table of triples; a theme row set says the same thing (Studio themes are rows)."
+rows:logic,rows,"Plain logic where every piece has a Derpish word today: compare, add, keep, each, group, look up, count, either.","A Derpish program is rows (steps.csv), so this logic can be stored and run as rows now, and lowered to C/Rust/WASM/SQL (P54)."
+rows:needs-word,rows,"Plain logic that would be rows once Derpish has the missing word(s) named in gaps.csv (text, rounding, while-loops, geometry...).","Not host code: nothing outside the program is touched. It waits on the word list, which the Derpish thread owns."
+card:proven,card,"Code that repeats with only the blanks changed and rebuilds exactly from one card plus fill rows (tools/code-layer exact shapes).","Measured: each member is rebuilt from its rows and must give the same syntax tree."
+card:template,card,"Text that writes text: multi-line strings and template literals that produce HTML, SQL, C, Markdown or prompts.","A text with blanks is a Mad Libs card by definition; the blanks become fill rows."
+card:markup,card,"HTML markup outside scripts and styles.","Markup is a tree of elements with attributes: a card per page shape plus rows of fills."
+host,host,"Code that touches something outside the program: files, databases, network, processes, the clock, randomness, the screen (DOM, canvas), sound, libraries.","Rows can name what to do, but a host engine has to do it. This is the floor Derpish stands on; it can shrink to a small set of shared adapters."
+wiring,wiring,"Imports, module guards, class headers, pass.","Disappears when the code is rows: a row set has no imports. Counted apart so it doesn't flatter either side."
+prose,prose,"Docstrings.","Documentation, not behaviour. Left out of the shares."

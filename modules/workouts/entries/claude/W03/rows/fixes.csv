@@ -1,0 +1,4 @@
+id,workout,hack,studio_fix,fix_kind,where,evidence,family
+F08,W03,H-SPATIALCALC,"fields.csv rows `nearest_pump` (kind nearest) and `dist_m` (kind distance) with target=pumps: the nearest feature and the metres to it are field kinds the layer works out per row. Average distance is then a plain avg measure",rows,kit/layer.js col() kinds nearest/distance; entries/claude/W03/rows/fields.csv,test_layer.js T-W03-nearest,claude
+F09,W03,H-MARKLAYERS,"layers.csv: areas, heat, buffers, deaths and pumps are five rows, each with a `when` tied to a control; adding a layer is a row",rows,entries/claude/W03/rows/layers.csv,page,claude
+F10,W03,H-PARAMACTION,"controls.csv row `buffer`: clicking a pump's bar sets the model value (buffer) directly; the slider is the same row. No parameter action, no helper sheet",rows,kit/ui.js controls; entries/claude/W03/rows/controls.csv,page,claude

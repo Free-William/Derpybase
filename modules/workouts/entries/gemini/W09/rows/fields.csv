@@ -1,0 +1,10 @@
+id,label,kind,layer,unit,grain,additive,ratio,source,about
+segment,Segment,dim,Customer,category,Order line,false,false,Sample - Superstore (2022),"Customer market segment: Consumer, Corporate, Home Office"
+region,Region,dim,Geography,category,Order line,false,false,Sample - Superstore (2022),"US sales region: West, East, Central, South"
+category,Category,dim,Product,category,Order line,false,false,Sample - Superstore (2022),"Top-level product line: Technology, Furniture, Office Supplies"
+ship_mode,Ship Mode,dim,Fulfilment,category,Order line,false,false,Sample - Superstore (2022),"Delivery tier: Standard, Second, First, Same Day"
+year,Order Year,dim,Time,year,Order line,false,false,Sample - Superstore (2022),Calendar year of Order Date (2018-2021)
+sales,Sales,measure,Revenue,USD,Order line,true,false,Sample - Superstore (2022),Gross line-item sales in USD; additive part-to-whole measure
+quantity,Quantity,measure,Volume,units,Order line,true,false,Sample - Superstore (2022),Total item units ordered; additive part-to-whole measure
+profit,Profit,measure,Margin,USD,Order line,true,false,Sample - Superstore (2022),Net profit in USD; may turn negative when sliced (refused by waffle if negative)
+profit_ratio,Profit Ratio,measure,Margin,%,Ratio of sums,false,true,Derived (SUM Profit / SUM Sales),Ratio of sums; semantically refused by part-to-whole waffle charts

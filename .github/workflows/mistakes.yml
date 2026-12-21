@@ -1,0 +1,29 @@
+# The mistake catalogue (modules/mistakes): tests, checks, and the views must match the rows and the sources.
+name: mistakes
+
+on:
+  pull_request:
+    paths: ["modules/mistakes/**", "modules/deadends/rows/**", "modules/forks/views/**", "modules/pruned/rows/**",
+            "data/examples/gearwell/spec/busters*.csv", ".github/workflows/mistakes.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/mistakes/**", "modules/deadends/rows/**", "modules/forks/views/**", "modules/pruned/rows/**",
+            "data/examples/gearwell/spec/busters*.csv"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mistakes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests (a planted bad row for every check; filing follows the rows; the views are fresh)
+        run: python -m unittest modules/mistakes/test_mistakes.py
+      - name: MK1-MK9 (every source row filed or set aside with a reason)
+        run: python modules/mistakes/mistakes.py check

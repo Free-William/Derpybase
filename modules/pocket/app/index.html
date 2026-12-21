@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1220">
+<meta name="color-scheme" content="dark light">
+<title>Derpy Pocket</title>
+<meta name="claude:search" content="A phone app for checking on a computer's Derpy: see what needs you, approve data columns with a PIN, talk with the team, drop notes and small files, and stop the little door. It runs here on a demo PC with invented data. Two looks: a calm dark dock with bottom tabs, and a warm paper look with a one-thumb wheel.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src *; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; manifest-src 'self'; worker-src 'self'">
+<link rel="stylesheet" href="pocket.css">
+</head>
+<body data-look="dock">
+<a class="skip" href="#panel">Skip to the screen</a>
+
+<!-- The flow strip: always on screen. Phone, postbox, PC; envelopes travel along the line. -->
+<header id="strip" aria-label="Connection to your PC">
+  <button id="boxname" class="boxname" aria-haspopup="true" title="Switch PC">
+    <span class="who">No PC yet</span><span class="caret" aria-hidden="true">▾</span>
+  </button>
+  <div class="flow" aria-hidden="true">
+    <svg viewBox="0 0 320 64" preserveAspectRatio="xMidYMid meet">
+      <path id="wire" d="M28 34 C 100 4, 120 4, 160 34 S 240 64, 292 34" fill="none"/>
+      <g class="node phone" transform="translate(28 34)"><rect x="-9" y="-15" width="18" height="30" rx="4"/><circle cy="10" r="1.8"/></g>
+      <g class="node postbox" transform="translate(160 34)"><rect x="-13" y="-10" width="26" height="20" rx="3"/><path d="M-13 -6 L0 3 L13 -6"/></g>
+      <g class="node pc" transform="translate(292 34)"><circle class="pulse" r="20"/><rect x="-14" y="-11" width="28" height="18" rx="2"/><path d="M-6 11 H6"/></g>
+      <g id="envs"></g>
+    </svg>
+  </div>
+  <div class="labels"><span>this phone</span><span>postbox <small>(can't read it)</small></span><span id="seen">—</span></div>
+  <div id="flight" class="flight" role="status" aria-live="polite"></div>
+</header>
+
+<main id="panel" tabindex="-1"></main>
+
+<nav id="dock" aria-label="Screens"></nav>
+<div id="orbit" aria-label="Screens">
+  <button id="wheel" aria-expanded="false" aria-label="Screens"><span class="hub"></span></button>
+  <div id="fan"></div>
+</div>
+
+<div id="sheet" class="sheet" role="dialog" aria-modal="true" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="rows.js"></script>
+<script src="seal.js"></script>
+<script src="fakebox.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+key,attr,value,why
+py-367fa9b38584,meaning,"Read every row of a CSV file in a folder, as a list of dicts keyed by the header","written by hand when the shape became a Derpish word (PR 407)"
+py-367fa9b38584,derpish_word,rows of file,"Derpish PR 407 links its Python template to this key"
+py-367fa9b38584,refuses,"A missing file stops with the path named; nothing is guessed","what every member does today (open raises)"
+py-367fa9b38584,should_be,"encoding utf-8 and newline '' on every member","blank 3/5 vary today; the drift is the robustness gap a shared row closes"
+py-6dc328ce7ee8,meaning,"A named helper that reads one CSV beside its module into a list of dicts","written by hand"
+py-6dc328ce7ee8,same_idea_as,py-367fa9b38584,"the whole-function form of the rows-of-file phrase"

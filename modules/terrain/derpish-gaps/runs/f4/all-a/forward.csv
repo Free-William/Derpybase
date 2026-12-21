@@ -1,0 +1,236 @@
+model,node,reply
+haiku-all-a,f4cd010,"keep(according to(""wheelchairs"", ""lobby sign-out book""); is(""out"", field(#1, ""status"")))
+do(""show the list of wheelchairs still out"")"
+haiku-all-a,f4cd011,"because(hand to(""the evening porter"", ""fetch those wheelchairs""), ""tomorrow's clinic"")"
+haiku-all-a,f4cd012,"do(""leave one wheelchair by each lift"")
+can(""the duty manager"", ""change that"")"
+haiku-all-a,f4cd020,"keep(""clean linen records"", is(""Monday"", field(""record"", ""day"")))
+group(#1, ""wing"")
+add up each(#2, ""weight"")"
+haiku-all-a,f4cd021,"according to(""weight in kilos"", ""the laundry's scale slips"")
+rounded to(#1, 1)
+tell(""the user"", #2)"
+haiku-all-a,f4cd022,"because(hand to(""the laundry lead"", ""weigh that bag again""), ""payroll"")
+either(is(""wet and hard to read"", ""scale slip""), #1, ""carry on"")"
+haiku-all-a,f4cd030,"keep(""hospital visitor badges"", is(""came back late last week"", field(""badge"", ""return"")))"
+haiku-all-a,f4cd031,"each(""late visitor badges"", minus(field(""badge"", ""return time""), field(""badge"", ""due time"")))
+because(do(""show how late each badge was in minutes""), ""the security review"")"
+haiku-all-a,f4cd032,"can(""the volunteers"", ""see the times"")
+not(can(""the volunteers"", ""see the visitors' names""))
+can(""security"", ""see the visitors' names"")"
+haiku-all-a,f4cd040,"keep(""trailers at the dock"", is before(field(""trailer"", ""arrival time""), ""dawn""))"
+haiku-all-a,f4cd041,"according to(""arrival times"", ""the gate camera clock"")
+because(#1, ""the dispatch clock runs fast"")"
+haiku-all-a,f4cd042,"oldest of(""trailers at the dock"", ""arrival time"")
+either(is(""still hooked up"", #1), ""leave it"", hand to(""the yard driver"", ""move it to bay six""))"
+haiku-all-a,f4cd050,"count each(group(keep(""cartons damaged today"", is(""damaged"", ""carton"")), ""vessel""))
+because(#1, ""the insurer"")"
+haiku-all-a,f4cd051,"always(is(""a crushed corner"", ""damage""))"
+haiku-all-a,f4cd052,"hand to(""the tally clerk"", ""flag a carton"")
+held when(""the foreman's initials are missing"", total of(""flagged cartons""), ""the foreman's initials are missing"")"
+haiku-all-a,f4cd060,"unsure as(""guess"", ""the loose freight on pier four, in pounds"")"
+haiku-all-a,f4cd061,"each(""loads"", rounded up to a multiple of(""load"", 50))
+because(#1, ""the hoist"")"
+haiku-all-a,f4cd062,"either(""the tag is gone"", ask(""the crane operator"", ""weigh it""), ""use the tag weight"")"
+haiku-all-a,f4cd070,"count(keep(""seats in the stalls for Saturday's matinee"", is(""unsold"", field(""seat"", ""status""))))"
+haiku-all-a,f4cd071,"do(""keep the back row off sale"")
+because(#1, ""the school party"")"
+haiku-all-a,f4cd072,"when(""ten past two"", hand to(""the box office lead"", ""release those seats the school has not paid for""))"
+haiku-all-a,f4cd080,"each(""nights of the run"", minus(""walk-up takings"", ""online sales""))"
+haiku-all-a,f4cd081,"according to(""walk-up takings"", ""the till roll"")
+minus(#1, ""booking fees"")
+minus(""online sales"", ""booking fees"")"
+haiku-all-a,f4cd082,"rounded to(times(divided by(""the gap"", ""online sales""), 100), 2)
+either(is(""zero"", ""online sales""), ""blank"", #1)
+do(""show the gap as a percentage of online sales"")"
+haiku-all-a,f4cd090,"keep(""tickets reprinted this weekend"", at least(field(""ticket"", ""reprint count""), 2))
+do(""pull up that list"")"
+haiku-all-a,f4cd091,"ask(""the usher"", ""tear up the old copies at the door"")"
+haiku-all-a,f4cd092,"can(""a supervisor"", ""waive that for souvenir tickets"")
+your way(""the shift log"", ""the reason for the waiver"")"
+haiku-all-a,f4cd100,"keep(according to(""garden plots"", ""the stewards' notes""); is(""neglected"", field(""plot"", ""condition"")))"
+haiku-all-a,f4cd101,"wait for(""new growers' listing"", 14)"
+haiku-all-a,f4cd102,"because(hand to(""our coordinator"", ""peg a yellow ribbon on each listed gate""), ""the work day"")"
+haiku-all-a,f4cd110,"keep(""rain readings at the allotments"", is(""June"", month of(field(""reading"", ""date""))))
+group(#1, week of(field(""reading"", ""date"")))
+add up each(#2, ""rain"")"
+haiku-all-a,f4cd111,"do(""read the shed gauge in millimetres"")
+rounded to a multiple of(#1, 0.5)"
+haiku-all-a,f4cd112,"either(is(""overflowed"", ""shed gauge""), with(""reading"", ""kind"", ""minimum""), ""reading"")
+because(#2, ""nobody mistakes it for an exact amount"")"
+haiku-all-a,f4cd120,"keep(""households"", more than(field(""household"", ""compost taken this spring""), field(""household"", ""fair share"")))"
+haiku-all-a,f4cd121,"according to(""compost taken per household"", ""the wheelbarrow tally"")
+times(""each household"", 2)"
+haiku-all-a,f4cd122,"either(is(""plenty left"", ""compost""), hand to(""the shed steward"", ""allow an extra barrow for raised beds""), ""no extra barrow"")"
+haiku-all-a,f4cd130,"keep(""deeds received by mail"", is(""not indexed"", field(""deed"", ""index status"")))
+do(""list those deeds"")"
+haiku-all-a,f4cd131,"in order of(""deeds received by mail and not indexed"", field(""envelope"", ""stamp""))
+because(#2, ""the backlog meeting"")"
+haiku-all-a,f4cd132,"when(""the stamp is smudged"", hand to(""intake"", ""pencil the arrival date inside the flap""))"
+haiku-all-a,f4cd140,"add up each(group(keep(""copy fees collected"", is(""last quarter"", quarter of(field(""fee"", ""date"")))), ""branch""), ""fee"")"
+haiku-all-a,f4cd141,"minus(""copy fees"", ""refunds, taken off on the day they were paid"")"
+haiku-all-a,f4cd142,"tell(""the auditors"", ""the figures in cents"")
+rounded to a multiple of(""public figures"", 10)
+because(#2, ""the newsletter"")"
+haiku-all-a,f4cd150,"keep(""marriage registers in the basement archive"", is(""with a gap"", field(""register"", ""page numbers"")))"
+haiku-all-a,f4cd151,"according to(""page numbers"", ""the handwritten numbers"")
+because(#1, ""the scanner counted the covers"")"
+haiku-all-a,f4cd152,"then(hand to(""two clerks"", ""check the book number""), can(""the records deputy"", ""put a loose page back""))"
+haiku-all-a,f4cd160,"keep(""under-twelves teams"", is(""still needs a referee for Sunday"", field(""team"", ""referee"")))"
+haiku-all-a,f4cd161,"not(can(""a parent"", ""referee their own kid's game""))"
+haiku-all-a,f4cd162,"either(""we are short"", hand to(""the league chair"", ""combine the two early games for a friendly""), ""keep the games as scheduled"")"
+haiku-all-a,f4cd170,"each(""junior relay teams"", total of(field(""team"", ""distance run at yesterday's practice"")))"
+haiku-all-a,f4cd171,"according to(""distance run"", ""the coach's lap sheet"")
+with(""short loop"", ""length"", ""180 metres"")"
+haiku-all-a,f4cd172,"because(rounded to(total of(""relay legs""), 1), ""the team posters"")"
+haiku-all-a,f4cd180,"not in(""loaner jerseys"", ""the youth league kit bags"")"
+haiku-all-a,f4cd181,"hand to(""each captain"", ""shake out the bags before reporting a loss"")"
+haiku-all-a,f4cd182,"tell(""parents"", ""the missing sizes for replacements"")
+do(""keep player names between the coaches"")"
+haiku-all-a,f4cd190,"group(""repair cafe items"", ""serial number"")
+keep(#1, more than(count(#1), 1))"
+haiku-all-a,f4cd191,"group(""repair cafe items"", ""serial number from the bench card"")"
+haiku-all-a,f4cd192,"either(""the number is worn off"", hand to(""the greeter"", ""tie a fresh tag to the handle for next time""), ""keep the current tag"")"
+haiku-all-a,f4cd200,"average of(keep(""sewing repair waits"", is(""busy Saturday"", field(""wait"", ""day""))))"
+haiku-all-a,f4cd201,"minus(""time seated"", ""time the ticket was taken, in minutes"")"
+haiku-all-a,f4cd202,"each(""waits"", rounded up to a multiple of(""wait"", 5))
+because(#1, ""the rota"")
+tell(""volunteers"", ""the raw times"")"
+haiku-all-a,fg01,"according to(""isolation-room turnover tickets from yesterday"", ""the pager dispatch log"")
+because(count(keep(#1, more than(minus(field(""ticket"", ""done time""), field(""ticket"", ""opened time"")), ""45 minutes""))), ""the monthly infection-control huddle"")"
+haiku-all-a,fg02,"keep(group(""slow turnovers"", ""wing""), at least(count(""slow turnovers""), 3))
+by(hand to(""the night porter lead"", ""walk the supply closet and restock mop heads""), ""6 a.m."")"
+haiku-all-a,fg03,"can(""the EVS supervisor or charge housekeeper"", ""close a biohazard-spill work order"")
+can(""trainees"", ""flag a room ready"")
+not(can(""trainees"", ""sign off a room""))"
+haiku-all-a,fg04,"according to(""soiled linen weight by ward for the week"", ""the scale tickets in the basement chute room"")
+add up each(group(keep(#1, is(""this week"", week of(field(""ticket"", ""date"")))), ""ward""), ""weight"")
+because(rounded up to a multiple of(#2, 5), ""vendor billing"")"
+haiku-all-a,fg05,"either(""a ward's cart feels unusually damp or smells sour"", do(""wheel the cart straight to the quarantine bay and clip a red tag onto the handle""), ""carry on"")"
+haiku-all-a,fg06,"according to(""meal trays delivered late to the fourth floor today"", ""the kitchen conveyor scan sheet"")
+add up each(group(#1, ""shift""), ""tray"")"
+haiku-all-a,fg07,"rounded to(times(""bulk broth stock in quarts"", 0.946353), 2)
+because(hand to(""the food-safety inspector"", ""look at the cloudy stock""), ""the cloudy stock"")"
+haiku-all-a,fg08,"average of(keep(""shuttle loop times between the employee garage and East Entrance"", is(""during heavy rain"", field(""loop"", ""weather""))))
+because(rounded to a multiple of(#1, 0.5), ""HR can adjust shift grace periods"")"
+haiku-all-a,fg09,"when(""the ticket arm jams during shift change"", do(""lift the gate manually with the override key""))
+message(""the security desk"", ""the gate was lifted manually"", ""channel 2"")"
+haiku-all-a,fg10,"according to(""incoming container vessels"", ""the harbor master's morning tide PDF"")
+keep(#1, is(""crane gangs already assigned"", field(""vessel"", ""crane gangs"")))
+in order of(#2, ""overdue berth hours"")"
+haiku-all-a,fg11,"ahead of(hand to(""the hatch clerk"", ""inspect the twist-lock pins by hand""), ""starting a lift on an older hull"", ""done"")
+held when(is(""bent"", ""twist-lock pins""), ""the lift"", ""a twist-lock pin looks bent"")"
+haiku-all-a,fg12,"can(""a certified crane superintendent"", ""authorize a tandem lift over 40 metric tons"")
+can(""shift planners"", ""draft the sequence"")
+not(can(""shift planners"", ""clear the hoist""))"
+haiku-all-a,fg13,"according to(""refrigerated boxes"", ""the handheld wand export from the 4 a.m. round"")
+keep(#1, more than(minus(field(""box"", ""plug-in temperature""), field(""box"", ""manifest setpoint"")), 1.5))"
+haiku-all-a,fg14,"when(""a cold-chain box trips its breaker twice in one night"", hand to(""the reefer mechanic"", ""reset the relay on the catwalk and hang a yellow repair tag for customs""))"
+haiku-all-a,fg15,"according to(""bonded release list"", ""the EDI customs feed"")
+not in(""outbound drayage gate tickets"", #1)
+do(""list the trucks missing a release stamp"")
+because(#3, ""the shift hold board"")"
+haiku-all-a,fg16,"rounded to(divided by(""gross chassis weights in pounds"", 2000), 2)
+held when(is(""near the bridge limit"", ""rig""), ""the rig"", ""waiting for the yard boss to check the axle spacing"")"
+haiku-all-a,fg17,"count(keep(""chassis in overflow lot C"", more than(field(""chassis"", ""hours parked""), 72)))
+because(#1, ""demurrage waivers"")"
+haiku-all-a,fg18,"either(""the license-plate camera fogs over"", hand to(""the gatehouse clerk"", ""step outside with a flashlight, write the plate on the paper clipboard, and radio lane 3""), ""carry on"")"
+haiku-all-a,fg19,"each(""performances this week"", total of(""comp and rush tickets issued from the will-call ledger""))
+because(#1, ""the producer can compare walk-up demand against advance sales"")"
+haiku-all-a,fg20,"can(""the box office manager or season-desk lead"", ""waive the exchange fee"")
+can(""part-time sellers"", ""hold seats for 24 hours"")
+not(can(""part-time sellers"", ""zero out the charge""))"
+haiku-all-a,fg21,"when(""a really busy matinee"", ahead of(hand to(""two ushers"", ""open the side lobby doors""), ""the matinee"", ""ten minutes""))
+hand to(""two ushers"", ""stack extra playbills on the brass rail"")"
+haiku-all-a,fg22,"according to(""aisle transfer or captioning requests for Friday's show"", ""the web form"")
+according to(""aisle transfer or captioning requests for Friday's show"", ""the phone-message notebook"")
+do(""list the patrons who requested them"")"
+haiku-all-a,fg23,"ahead of(hand to(""the front-of-house captain"", ""wipe every captioning headset lens with a dry cloth, test the battery light, and tuck a spare pair behind row G for late arrivals""), ""doors open"", ""done"")"
+haiku-all-a,fg24,"keep(""school groups"", is within(field(""group"", ""deposit due date""), ""today"", ""10 days""))
+each(#1, rounded up to(field(""group"", ""balance""), 0))
+because(#2, ""the mailed invoice"")"
+haiku-all-a,fg25,"keep(""nightly variances between cash-drawer slips and card terminal batches"", more than(""variance"", ""$2.00""))
+because(do(""flag each one""), ""the morning deposit bag"")"
+haiku-all-a,fg26,"either(""the thermal ticket printer runs out of stock mid-line"", then(hand to(""the senior clerk"", ""hand-number pink voucher stubs""), message(""the lobby door checker"", ""the printer is out of stock"", ""a call"")), ""carry on"")"
+haiku-all-a,fg27,"according to(""unclaimed artist-pass envelopes left after curtain"", ""the clipboard by the stage door"")
+count(keep(#1, is(""unfamiliar"", field(""name"", ""look""))))
+because(#2, ""security"")"
+haiku-all-a,fg28,"according to(keep(""assigned plots"", is(""zero"", total of(field(""plot"", ""volunteer work-day hours logged in the last 30 days"")))), ""the waterproof binder in the shed"")
+because(#1, ""the monthly stewardship check"")"
+haiku-all-a,fg29,"keep(""plots"", not(is(""actively tended"", ""plot"")))
+message(""the member"", ""a polite reminder for spring renewal"", ""a card in the member's cubby"")"
+haiku-all-a,fg30,"can(""the plot steward or board chair"", ""reassign an abandoned bed"")
+can(""section captains"", ""post a two-week notice"")
+not(can(""section captains"", ""hand out keys""))"
+haiku-all-a,fg31,"according to(""rain-barrel capture in gallons"", ""the chalk marks on the cistern wall"")
+add up each(group(#1, week of(field(""reading"", ""date""))), ""gallons"")
+rounded to a multiple of(times(total of(""monthly rain-barrel capture""), 3.78541), 10)
+because(#3, ""the city grant report"")"
+haiku-all-a,fg32,"when(is(""mostly cool in the middle"", ""bin 2""), hand to(""two weekend volunteers"", ""fork it over into bin 3 and soak any dry pockets with the hose""))"
+haiku-all-a,fg33,"according to(""borrowed wheelbarrows and broadforks"", ""the checkout board"")
+not in(#1, ""what is hanging on the hooks Sunday night"")
+do(""list the missing tools"")"
+haiku-all-a,fg34,"do(""tighten any loose spade bolts with the wrench on the pegboard"")
+either(""a handle feels splintered"", do(""hang a bright tape flag on it""), ""carry on"")
+because(#2, ""nobody gets hurt"")"
+haiku-all-a,fg35,"add up each(group(""seed-packet donations"", ""crop family""), ""donation"")
+rounded to a multiple of(""cash jar receipts"", 0.25)
+group(""seed-packet donations"", ""heirloom varieties"")
+because(#3, ""the autumn catalog"")"
+haiku-all-a,fg36,"either(""a jar of bean seeds looks damp or slightly moldy"", then(do(""set it aside in the quarantine crate""), message(""the seed-swap treasurer"", ""the bean seeds are set aside"", ""a text"")), ""carry on"")"
+haiku-all-a,fg37,"according to(""marriage licenses issued this month"", ""the counter register"")
+count(keep(#1, is within(field(""license"", ""ceremony window closes""), ""today"", ""7 days"")))
+because(#2, ""courtesy reminders"")"
+haiku-all-a,fg38,"can(""a sworn deputy clerk"", ""witness the oath and affix the raised seal"")
+can(""seasonal interns"", ""verify photo IDs and print the draft form"")
+not(can(""seasonal interns"", ""sign the certificate""))"
+haiku-all-a,fg39,"each(""parcel deeds"", times(rounded up to(field(""deed"", ""page count""), 0), ""the fee per page""))
+rounded to(total of(""acreage""), 3)
+because(#2, ""the assessor feed"")"
+haiku-all-a,fg40,"either(""the scanned 1920s deed looks too faint to read the lot bounds"", hand to(""the archivist"", ""pull the leather liber book from vault B and photograph the page under natural light""), ""carry on"")"
+haiku-all-a,fg41,"keep(group(""returned absentee ballot envelopes"", ""voter""), more than(count(""returned absentee ballot envelopes""), 1))
+ahead of(do(""flag the duplicates""), ""the canvass board meets"", ""done"")"
+haiku-all-a,fg42,"when(""a pollbook tablet loses Wi-Fi on election morning"", then(do(""switch to the printed paper binder in the blue tote""), hand to(""two bipartisan judges"", ""initial every manual lookup"")))"
+haiku-all-a,fg43,"in order of(""mail-in birth-certificate requests"", ""business days waiting"")
+do(""separate the rush passport requests for the morning desk tray"")"
+haiku-all-a,fg44,"by(do(""reconcile money orders and check stubs against the fee ledger""), ""4:30 p.m."")
+rounded to(field(""reimbursement"", ""postage""), 2)
+do(""lock the pouch in safe 2"")"
+haiku-all-a,fg45,"keep(""Saturday fields"", more than(according to(field(""field"", ""rain since midnight""), ""the park gauge SMS""), 0.75))
+because(#1, ""coaches can shift U10 games to turf"")"
+haiku-all-a,fg46,"do(""walk the infield of any borderline diamond in cleats"")
+either(""the pitcher's mound squelches"", then(do(""cancel the morning slot""), do(""tape a rainout sheet to the dugout fence"")), ""keep the morning slot"")"
+haiku-all-a,fg47,"according to(""missing jerseys and shin guards by division"", ""the coach sign-out clipboard"")
+add up each(group(#1, ""division""), ""count"")
+rounded up to a multiple of(#2, 6)
+because(#3, ""the screen printer"")"
+haiku-all-a,fg48,"do(""check every catcher's helmet strap by hand"")
+do(""toss cracked masks into the scrap bin"")
+because(do(""leave usable spares on the top rack""), ""playoffs"")"
+haiku-all-a,fg49,"according to(""weekend matches still lacking a center referee within 48 hours of kickoff"", ""the assignor spreadsheet"")
+keep(""certified refs"", less than(count(""games worked""), 2))"
+haiku-all-a,fg50,"can(""the head referee assigner"", ""approve a junior ref for U14 games"")
+can(""team coaches"", ""suggest substitutes during a no-show"")
+not(can(""team coaches"", ""finalize the assignment""))"
+haiku-all-a,fg51,"group(""snack-stand sales"", ""item"")
+rounded to a multiple of(""net fundraiser profit"", 5)
+because(#2, ""the parents' newsletter"")"
+haiku-all-a,fg52,"when(""the portable freezer hums loudly or feels lukewarm inside"", then(do(""move the popsicles into the ice chest""), message(""the league treasurer"", ""the freezer problem"", ""a call"")))"
+haiku-all-a,fg53,"count each(group(""items checked in today from the numbered paper tickets"", ""repair station""))
+group(""items checked in today"", ""outcome: fixed, needs-part, or unfixable"")
+because(#2, ""our city waste-diversion log"")"
+haiku-all-a,fg54,"rounded to(total of(""items diverted from landfill, in kilograms""), 1)
+keep(""items"", not(is(""too heavy to lift safely alone"", ""item"")))"
+haiku-all-a,fg55,"can(""a qualified electrical fixer"", ""open a microwave or mains-powered heater"")
+can(""apprentice volunteers"", ""tighten knobs and clean vents"")
+not(can(""apprentice volunteers"", ""touch live wiring""))"
+haiku-all-a,fg56,"ahead of(hand to(""the electrical fixer"", ""unplug the test strip, inspect the cord for frayed fabric, and check continuity with the multimeter""), ""plugging a toaster back in"", ""done"")
+because(#1, ""nobody trips the hall breaker"")"
+haiku-all-a,fg57,"according to(""garments waiting on zipper pulls or darning yarn"", ""the chalk queue board"")
+keep(#1, more than(field(""garment"", ""waiting time""), ""20 minutes""))
+because(do(""list those garments""), ""the host can check whether the owner is still in the hall"")"
+haiku-all-a,fg58,"either(""a wool sweater looks moth-eaten in several spots"", then(hand to(""the mending coach"", ""pin a paper note with yarn weight in grams to the sleeve""), your way(""the owner"", ""a simple visible-mend stitch"")), ""carry on"")"
+haiku-all-a,fg59,"according to(""fuses and thermal cutoffs"", ""the parts caddy"")
+keep(""bins"", less than(count(field(""bin"", ""pieces"")), 5))
+because(do(""flag those bins""), ""next month's order"")"
+haiku-all-a,fg60,"when(""the community hall runs low on extension cords during a crowded afternoon"", then(do(""borrow two reels from the caretaker's closet""), do(""tape down every cable across the walkway"")))"

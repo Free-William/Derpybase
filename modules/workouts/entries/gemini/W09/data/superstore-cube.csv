@@ -1,0 +1,535 @@
+year,region,category,segment,ship_mode,sales,profit,quantity,orders
+2018,Central,Furniture,Consumer,First Class,5013.5130,330.2014,47,7
+2018,Central,Furniture,Consumer,Same Day,25.1600,-11.3220,5,1
+2018,Central,Furniture,Consumer,Second Class,3532.6600,-269.9734,47,11
+2018,Central,Furniture,Consumer,Standard Class,11551.9826,-1108.9080,123,29
+2018,Central,Furniture,Corporate,First Class,141.9600,39.7488,2,1
+2018,Central,Furniture,Corporate,Second Class,849.7220,-67.4363,13,4
+2018,Central,Furniture,Corporate,Standard Class,4682.4962,-428.8514,52,11
+2018,Central,Furniture,Home Office,First Class,336.6410,-39.5170,10,3
+2018,Central,Furniture,Home Office,Second Class,2602.4180,571.9600,10,2
+2018,Central,Furniture,Home Office,Standard Class,4173.1108,-121.1262,50,11
+2018,Central,Office Supplies,Consumer,First Class,2519.2600,375.6405,71,15
+2018,Central,Office Supplies,Consumer,Same Day,629.8400,-48.3252,28,5
+2018,Central,Office Supplies,Consumer,Second Class,1722.0920,40.3950,101,19
+2018,Central,Office Supplies,Consumer,Standard Class,22056.3880,-1051.8655,469,59
+2018,Central,Office Supplies,Corporate,First Class,945.6400,88.7793,36,8
+2018,Central,Office Supplies,Corporate,Same Day,211.2680,-338.0288,3,2
+2018,Central,Office Supplies,Corporate,Second Class,751.3040,237.4494,42,9
+2018,Central,Office Supplies,Corporate,Standard Class,2119.7300,148.5507,157,32
+2018,Central,Office Supplies,Home Office,First Class,398.1920,113.5092,24,5
+2018,Central,Office Supplies,Home Office,Second Class,2391.0920,623.3026,30,5
+2018,Central,Office Supplies,Home Office,Standard Class,3256.8850,432.9004,130,18
+2018,Central,Technology,Consumer,First Class,3832.6200,585.8296,21,5
+2018,Central,Technology,Consumer,Second Class,920.4000,207.1742,24,6
+2018,Central,Technology,Consumer,Standard Class,15512.5520,-467.6679,103,23
+2018,Central,Technology,Corporate,Second Class,6603.8120,-626.7888,26,4
+2018,Central,Technology,Corporate,Standard Class,3596.0100,325.6454,57,13
+2018,Central,Technology,Home Office,First Class,1070.3180,256.0676,16,3
+2018,Central,Technology,Home Office,Second Class,1150.2960,348.4128,13,3
+2018,Central,Technology,Home Office,Standard Class,1240.8020,393.7970,16,5
+2018,East,Furniture,Consumer,First Class,5613.9140,265.9156,47,12
+2018,East,Furniture,Consumer,Same Day,491.7520,-98.4492,11,2
+2018,East,Furniture,Consumer,Second Class,7730.9210,663.8771,58,11
+2018,East,Furniture,Consumer,Standard Class,12842.7610,-216.6019,113,25
+2018,East,Furniture,Corporate,First Class,143.9440,-30.5940,8,3
+2018,East,Furniture,Corporate,Same Day,1498.1610,142.5030,10,2
+2018,East,Furniture,Corporate,Second Class,7007.9020,-450.5466,54,10
+2018,East,Furniture,Corporate,Standard Class,8059.8360,-1078.2329,78,16
+2018,East,Furniture,Home Office,First Class,278.6360,0.1652,14,3
+2018,East,Furniture,Home Office,Second Class,275.9520,-37.9434,3,1
+2018,East,Furniture,Home Office,Standard Class,3288.9600,340.2490,54,10
+2018,East,Office Supplies,Consumer,First Class,823.4320,260.2102,77,18
+2018,East,Office Supplies,Consumer,Same Day,1104.5500,323.7602,68,9
+2018,East,Office Supplies,Consumer,Second Class,2951.5560,730.3900,153,21
+2018,East,Office Supplies,Consumer,Standard Class,11232.3170,1770.3905,334,66
+2018,East,Office Supplies,Corporate,First Class,1061.6400,223.9320,51,10
+2018,East,Office Supplies,Corporate,Same Day,795.4080,59.6556,6,1
+2018,East,Office Supplies,Corporate,Second Class,3161.8860,214.1641,94,12
+2018,East,Office Supplies,Corporate,Standard Class,10930.4420,2068.2234,285,34
+2018,East,Office Supplies,Home Office,First Class,128.7600,38.2750,23,4
+2018,East,Office Supplies,Home Office,Second Class,1162.1520,76.1274,9,4
+2018,East,Office Supplies,Home Office,Standard Class,2616.8460,960.1979,136,24
+2018,East,Technology,Consumer,First Class,6090.9780,1664.5000,43,11
+2018,East,Technology,Consumer,Same Day,4844.2120,1812.7667,20,5
+2018,East,Technology,Consumer,Second Class,2306.8960,451.2067,24,6
+2018,East,Technology,Consumer,Standard Class,20470.2750,3792.9473,101,26
+2018,East,Technology,Corporate,First Class,498.7700,146.0341,8,2
+2018,East,Technology,Corporate,Same Day,1049.9700,-209.9940,5,1
+2018,East,Technology,Corporate,Second Class,323.8920,-42.0012,18,2
+2018,East,Technology,Corporate,Standard Class,3108.2200,131.7301,50,12
+2018,East,Technology,Home Office,First Class,300.7440,79.3455,6,3
+2018,East,Technology,Home Office,Standard Class,6484.7720,3007.4061,25,6
+2018,South,Furniture,Consumer,First Class,40.9440,4.7766,4,2
+2018,South,Furniture,Consumer,Same Day,1405.2760,151.9420,18,3
+2018,South,Furniture,Consumer,Second Class,4425.2045,429.2502,50,11
+2018,South,Furniture,Consumer,Standard Class,6199.8180,355.1265,69,14
+2018,South,Furniture,Corporate,First Class,1818.3940,193.6275,21,4
+2018,South,Furniture,Corporate,Second Class,1957.3120,216.0836,20,3
+2018,South,Furniture,Corporate,Standard Class,4368.2240,916.9480,53,12
+2018,South,Furniture,Home Office,First Class,2699.5800,593.9076,9,1
+2018,South,Furniture,Home Office,Standard Class,4053.2500,1138.9174,29,5
+2018,South,Office Supplies,Consumer,First Class,1408.5780,339.2284,49,9
+2018,South,Office Supplies,Consumer,Same Day,757.3790,142.9298,34,5
+2018,South,Office Supplies,Consumer,Second Class,1590.1140,-118.7009,75,14
+2018,South,Office Supplies,Consumer,Standard Class,4567.2590,1392.5011,183,32
+2018,South,Office Supplies,Corporate,First Class,264.7600,-11.9218,32,7
+2018,South,Office Supplies,Corporate,Same Day,158.7100,50.7928,18,1
+2018,South,Office Supplies,Corporate,Second Class,5560.2220,316.8869,77,10
+2018,South,Office Supplies,Corporate,Standard Class,8890.8220,3020.3522,222,36
+2018,South,Office Supplies,Home Office,First Class,957.0260,-269.3661,27,3
+2018,South,Office Supplies,Home Office,Same Day,58.3200,27.9936,9,1
+2018,South,Office Supplies,Home Office,Standard Class,1745.6880,380.6189,74,10
+2018,South,Technology,Consumer,First Class,902.5300,327.3074,21,3
+2018,South,Technology,Consumer,Same Day,23.4720,4.9878,3,1
+2018,South,Technology,Consumer,Second Class,1695.4040,334.5327,21,6
+2018,South,Technology,Consumer,Standard Class,9294.8330,-164.2090,67,16
+2018,South,Technology,Corporate,First Class,1497.5760,376.8426,23,4
+2018,South,Technology,Corporate,Second Class,2691.6100,808.5945,17,4
+2018,South,Technology,Corporate,Standard Class,7477.0900,1813.9476,42,12
+2018,South,Technology,Home Office,First Class,22.9600,4.3624,2,1
+2018,South,Technology,Home Office,Same Day,200.9700,50.2425,3,1
+2018,South,Technology,Home Office,Second Class,1154.8300,209.7606,13,2
+2018,South,Technology,Home Office,Standard Class,25957.6880,-1159.1434,51,6
+2018,West,Furniture,Consumer,First Class,3956.2460,-257.0425,39,11
+2018,West,Furniture,Consumer,Same Day,14.1900,5.5341,3,1
+2018,West,Furniture,Consumer,Second Class,8820.5465,404.9580,75,16
+2018,West,Furniture,Consumer,Standard Class,14396.0850,986.5326,153,39
+2018,West,Furniture,Corporate,First Class,2173.9925,90.5931,41,6
+2018,West,Furniture,Corporate,Same Day,567.1200,-28.3560,10,1
+2018,West,Furniture,Corporate,Second Class,616.3040,68.1012,16,4
+2018,West,Furniture,Corporate,Standard Class,11214.9070,777.7120,109,25
+2018,West,Furniture,Home Office,First Class,886.1400,111.5162,9,3
+2018,West,Furniture,Home Office,Same Day,980.5800,59.9934,15,4
+2018,West,Furniture,Home Office,Second Class,3629.4500,499.3952,24,3
+2018,West,Furniture,Home Office,Standard Class,2826.8870,343.0910,47,10
+2018,West,Office Supplies,Consumer,First Class,1592.3900,423.0082,85,16
+2018,West,Office Supplies,Consumer,Same Day,156.8700,19.7520,28,5
+2018,West,Office Supplies,Consumer,Second Class,13058.0940,1712.3536,151,23
+2018,West,Office Supplies,Consumer,Standard Class,18256.6250,3282.8405,511,77
+2018,West,Office Supplies,Corporate,First Class,6402.5380,1858.6986,94,14
+2018,West,Office Supplies,Corporate,Same Day,746.7380,182.7276,17,4
+2018,West,Office Supplies,Corporate,Second Class,1576.6560,435.2619,101,16
+2018,West,Office Supplies,Corporate,Standard Class,5360.5010,462.5685,224,38
+2018,West,Office Supplies,Home Office,First Class,232.7200,113.3544,11,3
+2018,West,Office Supplies,Home Office,Same Day,183.3900,61.9982,17,5
+2018,West,Office Supplies,Home Office,Second Class,581.2820,241.1361,24,7
+2018,West,Office Supplies,Home Office,Standard Class,4699.0500,1180.7677,179,30
+2018,West,Technology,Consumer,First Class,3016.8380,429.7767,29,8
+2018,West,Technology,Consumer,Same Day,1090.8540,332.9100,18,3
+2018,West,Technology,Consumer,Second Class,7130.2640,1280.0653,56,11
+2018,West,Technology,Consumer,Standard Class,18476.9670,2497.3974,223,38
+2018,West,Technology,Corporate,First Class,1674.9220,236.7645,30,6
+2018,West,Technology,Corporate,Second Class,805.0220,186.1375,16,5
+2018,West,Technology,Corporate,Standard Class,5069.4400,986.9722,93,14
+2018,West,Technology,Home Office,First Class,1022.1680,110.0564,9,1
+2018,West,Technology,Home Office,Same Day,475.9440,59.4930,7,1
+2018,West,Technology,Home Office,Second Class,649.5120,65.8710,11,2
+2018,West,Technology,Home Office,Standard Class,5541.8000,843.7516,58,10
+2019,Central,Furniture,Consumer,First Class,341.0120,11.6646,17,4
+2019,Central,Furniture,Consumer,Same Day,3858.2040,-233.1199,50,7
+2019,Central,Furniture,Consumer,Second Class,2785.1556,-639.4118,41,7
+2019,Central,Furniture,Consumer,Standard Class,15321.5442,1101.7071,125,26
+2019,Central,Furniture,Corporate,First Class,1255.2144,-46.5112,17,3
+2019,Central,Furniture,Corporate,Second Class,395.1628,-188.7166,7,4
+2019,Central,Furniture,Corporate,Standard Class,4574.7992,311.1493,65,18
+2019,Central,Furniture,Home Office,First Class,1694.8286,-590.2467,20,4
+2019,Central,Furniture,Home Office,Second Class,1867.7260,257.6524,29,4
+2019,Central,Furniture,Home Office,Standard Class,3498.4002,-215.2045,40,8
+2019,Central,Office Supplies,Consumer,First Class,426.8860,120.5347,37,9
+2019,Central,Office Supplies,Consumer,Same Day,862.5460,45.3096,42,9
+2019,Central,Office Supplies,Consumer,Second Class,1059.0240,-274.2798,88,15
+2019,Central,Office Supplies,Consumer,Standard Class,8708.3740,-1793.6667,358,57
+2019,Central,Office Supplies,Corporate,First Class,223.1400,71.0542,25,5
+2019,Central,Office Supplies,Corporate,Same Day,542.1780,163.9204,9,1
+2019,Central,Office Supplies,Corporate,Second Class,1759.2030,443.8098,92,11
+2019,Central,Office Supplies,Corporate,Standard Class,3187.9980,445.7016,197,33
+2019,Central,Office Supplies,Home Office,First Class,4259.6540,1981.6464,17,4
+2019,Central,Office Supplies,Home Office,Same Day,118.4940,-182.7854,10,2
+2019,Central,Office Supplies,Home Office,Second Class,1725.2780,576.5147,48,9
+2019,Central,Office Supplies,Home Office,Standard Class,2588.6160,182.2831,118,19
+2019,Central,Technology,Consumer,First Class,862.9540,230.5577,22,5
+2019,Central,Technology,Consumer,Same Day,1034.7940,289.3079,8,3
+2019,Central,Technology,Consumer,Second Class,5604.1800,1023.7831,53,9
+2019,Central,Technology,Consumer,Standard Class,8797.5840,1879.9369,100,26
+2019,Central,Technology,Corporate,First Class,1874.7680,273.8537,24,4
+2019,Central,Technology,Corporate,Second Class,1670.3380,345.9468,24,6
+2019,Central,Technology,Corporate,Standard Class,13596.9220,4170.9674,63,14
+2019,Central,Technology,Home Office,First Class,922.7400,235.1244,8,2
+2019,Central,Technology,Home Office,Second Class,5598.5540,1206.7116,31,7
+2019,Central,Technology,Home Office,Standard Class,1857.9500,511.6072,30,8
+2019,East,Furniture,Consumer,First Class,1546.0880,-75.8898,47,5
+2019,East,Furniture,Consumer,Same Day,1675.0710,-258.5010,19,5
+2019,East,Furniture,Consumer,Second Class,4368.8620,476.3993,41,11
+2019,East,Furniture,Consumer,Standard Class,19788.6160,-1349.0775,124,25
+2019,East,Furniture,Corporate,First Class,2881.2590,109.0426,39,5
+2019,East,Furniture,Corporate,Same Day,589.5840,120.2808,5,1
+2019,East,Furniture,Corporate,Second Class,908.0240,-321.6784,17,6
+2019,East,Furniture,Corporate,Standard Class,12539.5140,593.6940,96,22
+2019,East,Furniture,Home Office,First Class,4146.8100,712.7586,18,2
+2019,East,Furniture,Home Office,Same Day,85.3000,14.5010,2,1
+2019,East,Furniture,Home Office,Second Class,1855.4420,-40.6214,16,4
+2019,East,Furniture,Home Office,Standard Class,3432.8620,-28.3214,51,14
+2019,East,Office Supplies,Consumer,First Class,6169.9920,1960.2416,101,17
+2019,East,Office Supplies,Consumer,Same Day,805.9060,124.4595,46,9
+2019,East,Office Supplies,Consumer,Second Class,5608.0540,1430.1441,144,24
+2019,East,Office Supplies,Consumer,Standard Class,12217.2290,3210.5792,413,63
+2019,East,Office Supplies,Corporate,First Class,2279.7290,798.9262,94,13
+2019,East,Office Supplies,Corporate,Same Day,156.9700,41.9371,11,2
+2019,East,Office Supplies,Corporate,Second Class,2863.0500,697.6842,63,13
+2019,East,Office Supplies,Corporate,Standard Class,5337.3210,1159.5006,264,44
+2019,East,Office Supplies,Home Office,First Class,914.1240,239.2186,62,9
+2019,East,Office Supplies,Home Office,Same Day,259.8900,116.6183,20,3
+2019,East,Office Supplies,Home Office,Second Class,658.7620,295.4792,59,12
+2019,East,Office Supplies,Home Office,Standard Class,5384.2180,965.8538,175,27
+2019,East,Technology,Consumer,First Class,7890.8160,-1783.1423,45,8
+2019,East,Technology,Consumer,Same Day,2961.8300,698.0315,10,3
+2019,East,Technology,Consumer,Second Class,6553.7020,902.6571,64,17
+2019,East,Technology,Consumer,Standard Class,15447.0920,4705.3155,114,27
+2019,East,Technology,Corporate,First Class,2705.2200,891.2250,30,6
+2019,East,Technology,Corporate,Same Day,6229.5800,2641.3268,10,2
+2019,East,Technology,Corporate,Second Class,859.9800,223.9924,5,3
+2019,East,Technology,Corporate,Standard Class,7366.8160,-940.8534,97,20
+2019,East,Technology,Home Office,First Class,814.9400,240.2441,14,3
+2019,East,Technology,Home Office,Same Day,799.9840,249.9950,2,1
+2019,East,Technology,Home Office,Second Class,3639.6240,951.6366,26,6
+2019,East,Technology,Home Office,Standard Class,4589.7960,1317.3555,38,10
+2019,South,Furniture,Consumer,First Class,2074.0400,275.2204,19,3
+2019,South,Furniture,Consumer,Second Class,4846.0440,-1752.0192,23,4
+2019,South,Furniture,Consumer,Standard Class,9727.3505,835.5013,104,23
+2019,South,Furniture,Corporate,First Class,2090.0800,-61.0796,26,5
+2019,South,Furniture,Corporate,Same Day,71.6800,0.4544,5,1
+2019,South,Furniture,Corporate,Second Class,629.7880,49.7606,10,3
+2019,South,Furniture,Corporate,Standard Class,3259.1120,681.4264,87,16
+2019,South,Furniture,Home Office,Second Class,1276.8600,146.6511,9,3
+2019,South,Furniture,Home Office,Standard Class,128.8600,32.6910,9,3
+2019,South,Office Supplies,Consumer,First Class,944.5900,286.0341,32,7
+2019,South,Office Supplies,Consumer,Same Day,171.3680,-30.4150,14,3
+2019,South,Office Supplies,Consumer,Second Class,2978.3680,-592.9869,50,9
+2019,South,Office Supplies,Consumer,Standard Class,17393.6730,3372.0731,328,51
+2019,South,Office Supplies,Corporate,First Class,2884.0970,381.9241,46,6
+2019,South,Office Supplies,Corporate,Same Day,40.2240,7.6020,5,1
+2019,South,Office Supplies,Corporate,Second Class,839.9060,330.7584,48,8
+2019,South,Office Supplies,Corporate,Standard Class,4216.0970,-480.3510,212,29
+2019,South,Office Supplies,Home Office,Second Class,309.4280,117.7624,17,4
+2019,South,Office Supplies,Home Office,Standard Class,1475.5440,217.7008,58,9
+2019,South,Technology,Consumer,First Class,768.7730,191.7304,15,5
+2019,South,Technology,Consumer,Same Day,515.7120,77.3367,16,2
+2019,South,Technology,Consumer,Second Class,400.1400,109.2546,11,2
+2019,South,Technology,Consumer,Standard Class,9386.1680,2952.5182,114,22
+2019,South,Technology,Corporate,First Class,323.8240,39.5500,3,2
+2019,South,Technology,Corporate,Second Class,1679.1300,359.2590,16,3
+2019,South,Technology,Corporate,Standard Class,2073.3920,587.0193,38,9
+2019,South,Technology,Home Office,Same Day,255.9680,31.9960,4,1
+2019,South,Technology,Home Office,Second Class,167.9440,50.3832,7,1
+2019,South,Technology,Home Office,Standard Class,431.8200,100.8382,18,2
+2019,West,Furniture,Consumer,First Class,3355.3570,-159.3400,14,5
+2019,West,Furniture,Consumer,Same Day,1129.9130,114.7048,11,4
+2019,West,Furniture,Consumer,Second Class,5940.6240,283.7008,62,11
+2019,West,Furniture,Consumer,Standard Class,17652.0470,46.3457,246,49
+2019,West,Furniture,Corporate,First Class,3178.1470,355.8187,36,5
+2019,West,Furniture,Corporate,Same Day,2631.1920,-169.5141,17,2
+2019,West,Furniture,Corporate,Second Class,1005.4680,132.5162,26,7
+2019,West,Furniture,Corporate,Standard Class,9952.0615,1399.6648,80,20
+2019,West,Furniture,Home Office,First Class,1599.8160,-33.0186,15,3
+2019,West,Furniture,Home Office,Second Class,5508.8740,766.1563,38,5
+2019,West,Furniture,Home Office,Standard Class,5051.4440,348.0124,52,13
+2019,West,Office Supplies,Consumer,First Class,1071.9400,187.2574,80,19
+2019,West,Office Supplies,Consumer,Same Day,814.1280,234.7524,45,8
+2019,West,Office Supplies,Consumer,Second Class,2767.3580,705.1917,177,25
+2019,West,Office Supplies,Consumer,Standard Class,17736.3720,3807.2762,522,78
+2019,West,Office Supplies,Corporate,First Class,2641.6180,943.2929,83,14
+2019,West,Office Supplies,Corporate,Same Day,12.9600,6.2208,2,1
+2019,West,Office Supplies,Corporate,Second Class,1547.7300,541.7918,76,12
+2019,West,Office Supplies,Corporate,Standard Class,6368.9420,1010.6763,228,43
+2019,West,Office Supplies,Home Office,First Class,252.1080,94.0052,24,5
+2019,West,Office Supplies,Home Office,Same Day,4.3040,1.5602,1,1
+2019,West,Office Supplies,Home Office,Second Class,1849.0780,293.8261,53,8
+2019,West,Office Supplies,Home Office,Standard Class,2796.9940,842.8958,121,27
+2019,West,Technology,Consumer,First Class,2901.0240,548.5777,45,9
+2019,West,Technology,Consumer,Same Day,1983.7100,221.4477,19,3
+2019,West,Technology,Consumer,Second Class,6158.0680,1571.3227,61,17
+2019,West,Technology,Consumer,Standard Class,21123.6500,3371.1411,155,34
+2019,West,Technology,Corporate,First Class,3963.8500,1716.1651,25,5
+2019,West,Technology,Corporate,Second Class,1045.8260,203.1652,30,7
+2019,West,Technology,Corporate,Standard Class,4505.4120,645.9502,60,16
+2019,West,Technology,Home Office,Second Class,371.9700,66.9546,3,1
+2019,West,Technology,Home Office,Standard Class,3044.2640,393.6766,31,7
+2020,Central,Furniture,Consumer,First Class,885.1228,14.1942,26,7
+2020,Central,Furniture,Consumer,Same Day,1813.3300,267.4410,10,2
+2020,Central,Furniture,Consumer,Second Class,4405.6166,-867.9164,45,9
+2020,Central,Furniture,Consumer,Standard Class,12270.1568,-1209.1377,154,31
+2020,Central,Furniture,Corporate,First Class,2492.8240,-267.9150,32,7
+2020,Central,Furniture,Corporate,Second Class,6807.9240,1043.7510,46,8
+2020,Central,Furniture,Corporate,Standard Class,16945.3758,1408.5767,163,31
+2020,Central,Furniture,Home Office,First Class,679.6120,46.9912,10,3
+2020,Central,Furniture,Home Office,Same Day,701.3720,-50.0980,2,1
+2020,Central,Furniture,Home Office,Second Class,1502.5520,-480.6320,25,5
+2020,Central,Furniture,Home Office,Standard Class,2269.2960,-158.7622,43,10
+2020,Central,Office Supplies,Consumer,First Class,785.8660,133.1065,71,12
+2020,Central,Office Supplies,Consumer,Same Day,170.0640,64.3288,23,7
+2020,Central,Office Supplies,Consumer,Second Class,1319.4120,297.8387,95,15
+2020,Central,Office Supplies,Consumer,Standard Class,24415.7810,3289.1891,424,66
+2020,Central,Office Supplies,Corporate,First Class,1181.0800,-544.0613,64,13
+2020,Central,Office Supplies,Corporate,Second Class,1372.1960,480.9856,104,16
+2020,Central,Office Supplies,Corporate,Standard Class,7272.4260,696.5344,275,49
+2020,Central,Office Supplies,Home Office,First Class,40.8800,10.6288,7,1
+2020,Central,Office Supplies,Home Office,Same Day,560.5500,228.7537,19,3
+2020,Central,Office Supplies,Home Office,Second Class,2686.3860,755.9007,65,10
+2020,Central,Office Supplies,Home Office,Standard Class,5988.1480,978.9470,191,23
+2020,Central,Technology,Consumer,First Class,977.3420,242.9246,23,6
+2020,Central,Technology,Consumer,Same Day,1734.8740,277.4823,19,4
+2020,Central,Technology,Consumer,Second Class,3711.6580,262.4720,50,11
+2020,Central,Technology,Consumer,Standard Class,14217.8100,2467.8870,153,33
+2020,Central,Technology,Corporate,First Class,1777.9640,244.8953,26,6
+2020,Central,Technology,Corporate,Second Class,2818.5220,476.7353,50,8
+2020,Central,Technology,Corporate,Standard Class,20045.8020,8902.8517,76,15
+2020,Central,Technology,Home Office,First Class,14.7800,3.9906,2,1
+2020,Central,Technology,Home Office,Second Class,3648.5470,655.3143,36,9
+2020,Central,Technology,Home Office,Standard Class,1916.1060,225.9650,30,9
+2020,East,Furniture,Consumer,First Class,4332.7070,-188.4504,54,14
+2020,East,Furniture,Consumer,Same Day,1430.5850,292.6866,12,4
+2020,East,Furniture,Consumer,Second Class,3975.4900,-13.3119,46,12
+2020,East,Furniture,Consumer,Standard Class,19750.0510,1300.5112,229,43
+2020,East,Furniture,Corporate,First Class,217.7400,87.0270,8,2
+2020,East,Furniture,Corporate,Same Day,2672.5560,77.9843,26,4
+2020,East,Furniture,Corporate,Second Class,2756.3780,-41.1851,29,11
+2020,East,Furniture,Corporate,Standard Class,7114.2240,-134.8991,103,28
+2020,East,Furniture,Home Office,First Class,897.9520,248.0944,7,2
+2020,East,Furniture,Home Office,Same Day,143.9040,22.2564,6,2
+2020,East,Furniture,Home Office,Second Class,1012.9020,-373.2706,18,4
+2020,East,Furniture,Home Office,Standard Class,2082.6830,135.6699,54,10
+2020,East,Office Supplies,Consumer,First Class,6849.1370,605.0188,238,32
+2020,East,Office Supplies,Consumer,Same Day,2359.3980,565.4416,39,6
+2020,East,Office Supplies,Consumer,Second Class,4983.5930,1104.9491,147,23
+2020,East,Office Supplies,Consumer,Standard Class,15029.0320,2680.0646,461,81
+2020,East,Office Supplies,Corporate,First Class,509.2820,130.7299,48,13
+2020,East,Office Supplies,Corporate,Same Day,1010.1990,110.0313,54,7
+2020,East,Office Supplies,Corporate,Second Class,2576.7020,183.4809,101,14
+2020,East,Office Supplies,Corporate,Standard Class,13858.4090,3327.9140,365,53
+2020,East,Office Supplies,Home Office,First Class,7772.5900,1388.2910,58,11
+2020,East,Office Supplies,Home Office,Same Day,105.5900,47.8208,10,1
+2020,East,Office Supplies,Home Office,Second Class,1347.5610,234.2551,73,12
+2020,East,Office Supplies,Home Office,Standard Class,5399.7150,1121.0930,195,28
+2020,East,Technology,Consumer,First Class,3506.9870,169.1439,45,9
+2020,East,Technology,Consumer,Same Day,1537.9420,434.1139,7,3
+2020,East,Technology,Consumer,Second Class,2230.3520,300.2589,33,10
+2020,East,Technology,Consumer,Standard Class,27932.6920,-1142.3153,136,27
+2020,East,Technology,Corporate,First Class,883.5880,82.2070,6,2
+2020,East,Technology,Corporate,Same Day,725.9430,-242.4012,9,2
+2020,East,Technology,Corporate,Second Class,4295.8460,82.3001,27,4
+2020,East,Technology,Corporate,Standard Class,16674.4220,4185.7218,96,24
+2020,East,Technology,Home Office,First Class,487.5020,-52.2394,12,4
+2020,East,Technology,Home Office,Same Day,30.8400,6.1680,3,1
+2020,East,Technology,Home Office,Second Class,1105.5300,-41.6864,9,4
+2020,East,Technology,Home Office,Standard Class,13085.7980,3448.1220,75,15
+2020,South,Furniture,Consumer,First Class,3044.8800,338.0800,29,6
+2020,South,Furniture,Consumer,Same Day,276.9680,55.0482,8,1
+2020,South,Furniture,Consumer,Second Class,5080.7580,1062.8596,45,9
+2020,South,Furniture,Consumer,Standard Class,10455.0930,1514.6958,111,23
+2020,South,Furniture,Corporate,First Class,243.5520,-22.8180,4,1
+2020,South,Furniture,Corporate,Same Day,630.0240,-199.5076,4,1
+2020,South,Furniture,Corporate,Second Class,1225.3940,-230.4115,23,4
+2020,South,Furniture,Corporate,Standard Class,5580.2405,321.6236,65,14
+2020,South,Furniture,Home Office,First Class,121.7800,30.4450,2,1
+2020,South,Furniture,Home Office,Same Day,258.8200,59.9548,5,1
+2020,South,Furniture,Home Office,Second Class,25.6640,9.3832,12,2
+2020,South,Furniture,Home Office,Standard Class,978.2680,207.0632,41,10
+2020,South,Office Supplies,Consumer,First Class,2658.0160,472.2755,80,15
+2020,South,Office Supplies,Consumer,Same Day,274.7730,44.0320,27,8
+2020,South,Office Supplies,Consumer,Second Class,2653.8240,350.4126,137,20
+2020,South,Office Supplies,Consumer,Standard Class,5659.9120,1054.0321,261,45
+2020,South,Office Supplies,Corporate,First Class,766.6800,285.4332,42,8
+2020,South,Office Supplies,Corporate,Second Class,6532.7980,783.3332,81,10
+2020,South,Office Supplies,Corporate,Standard Class,1517.5390,177.5098,156,23
+2020,South,Office Supplies,Home Office,First Class,41.9940,15.2523,8,3
+2020,South,Office Supplies,Home Office,Same Day,1488.1100,586.5180,39,2
+2020,South,Office Supplies,Home Office,Second Class,698.2420,-37.2928,22,3
+2020,South,Office Supplies,Home Office,Standard Class,6374.7400,1593.0549,142,23
+2020,South,Technology,Consumer,First Class,1559.0340,207.8740,26,7
+2020,South,Technology,Consumer,Same Day,3289.0200,269.2180,28,7
+2020,South,Technology,Consumer,Second Class,11038.6440,3392.1588,16,5
+2020,South,Technology,Consumer,Standard Class,7113.2840,1914.1081,73,19
+2020,South,Technology,Corporate,First Class,3823.9600,1537.5960,13,2
+2020,South,Technology,Corporate,Second Class,1796.2160,610.1676,22,5
+2020,South,Technology,Corporate,Standard Class,4578.4870,834.5789,47,11
+2020,South,Technology,Home Office,First Class,149.9700,5.9988,3,1
+2020,South,Technology,Home Office,Same Day,589.6800,154.3653,6,1
+2020,South,Technology,Home Office,Second Class,1511.9230,205.9109,13,4
+2020,South,Technology,Home Office,Standard Class,1571.9360,99.8549,23,5
+2020,West,Furniture,Consumer,First Class,3511.0370,302.6531,46,10
+2020,West,Furniture,Consumer,Same Day,2629.7300,225.9277,30,6
+2020,West,Furniture,Consumer,Second Class,4705.9940,196.5782,63,15
+2020,West,Furniture,Consumer,Standard Class,21793.3630,1313.1977,234,44
+2020,West,Furniture,Corporate,First Class,5769.8680,392.8428,26,8
+2020,West,Furniture,Corporate,Same Day,1391.9680,116.2222,15,3
+2020,West,Furniture,Corporate,Second Class,2678.3200,105.0882,28,9
+2020,West,Furniture,Corporate,Standard Class,20734.9525,513.2244,160,31
+2020,West,Furniture,Home Office,First Class,1562.7800,-233.4635,19,5
+2020,West,Furniture,Home Office,Same Day,739.6610,50.6750,16,4
+2020,West,Furniture,Home Office,Second Class,319.9840,17.0814,5,1
+2020,West,Furniture,Home Office,Standard Class,7981.9830,-346.0959,54,17
+2020,West,Office Supplies,Consumer,First Class,4118.3420,1358.6370,147,25
+2020,West,Office Supplies,Consumer,Same Day,1070.0660,320.5083,65,8
+2020,West,Office Supplies,Consumer,Second Class,4560.6760,1397.4259,143,27
+2020,West,Office Supplies,Consumer,Standard Class,9361.4370,2612.5947,584,87
+2020,West,Office Supplies,Corporate,First Class,1764.0440,550.8524,91,16
+2020,West,Office Supplies,Corporate,Same Day,374.7300,62.1039,19,4
+2020,West,Office Supplies,Corporate,Second Class,7397.0200,641.1562,104,18
+2020,West,Office Supplies,Corporate,Standard Class,8098.1440,1851.1877,317,48
+2020,West,Office Supplies,Home Office,First Class,593.1090,43.8882,81,12
+2020,West,Office Supplies,Home Office,Same Day,1753.4900,359.3748,27,4
+2020,West,Office Supplies,Home Office,Second Class,5015.2680,1826.5239,32,6
+2020,West,Office Supplies,Home Office,Standard Class,3573.0310,821.1733,214,35
+2020,West,Technology,Consumer,First Class,2034.3270,451.7771,18,4
+2020,West,Technology,Consumer,Same Day,3119.9100,1056.1738,10,3
+2020,West,Technology,Consumer,Second Class,9769.7460,1744.9378,47,11
+2020,West,Technology,Consumer,Standard Class,16460.0660,2767.8261,146,36
+2020,West,Technology,Corporate,First Class,5390.1720,832.7958,38,7
+2020,West,Technology,Corporate,Same Day,1225.2560,139.6773,9,2
+2020,West,Technology,Corporate,Second Class,2423.2420,207.4475,27,7
+2020,West,Technology,Corporate,Standard Class,9154.3520,1193.8008,107,23
+2020,West,Technology,Home Office,First Class,10818.8420,431.1519,47,9
+2020,West,Technology,Home Office,Same Day,396.4080,38.1480,9,2
+2020,West,Technology,Home Office,Second Class,11.5600,3.7570,1,1
+2020,West,Technology,Home Office,Standard Class,5177.2980,684.7562,46,10
+2021,Central,Furniture,Consumer,First Class,5166.2962,186.6284,39,10
+2021,Central,Furniture,Consumer,Same Day,2070.6020,-250.1166,30,6
+2021,Central,Furniture,Consumer,Second Class,2552.7654,-758.1363,43,12
+2021,Central,Furniture,Consumer,Standard Class,14636.0978,-558.2288,150,40
+2021,Central,Furniture,Corporate,First Class,2173.3170,-237.4967,29,7
+2021,Central,Furniture,Corporate,Same Day,5.8200,2.7354,2,1
+2021,Central,Furniture,Corporate,Second Class,2616.0490,147.1001,19,5
+2021,Central,Furniture,Corporate,Standard Class,9144.9374,605.8598,95,18
+2021,Central,Furniture,Home Office,First Class,857.4844,-108.6280,14,3
+2021,Central,Furniture,Home Office,Same Day,367.7980,67.3464,4,3
+2021,Central,Furniture,Home Office,Second Class,1269.3720,-329.0690,18,5
+2021,Central,Furniture,Home Office,Standard Class,3661.7320,-49.2755,58,14
+2021,Central,Office Supplies,Consumer,First Class,4815.2000,-1497.1210,104,22
+2021,Central,Office Supplies,Consumer,Same Day,1582.4360,378.1544,54,10
+2021,Central,Office Supplies,Consumer,Second Class,9269.4680,1457.8482,216,29
+2021,Central,Office Supplies,Consumer,Standard Class,12768.8420,1046.0559,596,98
+2021,Central,Office Supplies,Corporate,First Class,2299.6980,-187.1593,134,16
+2021,Central,Office Supplies,Corporate,Same Day,976.2340,104.3722,17,6
+2021,Central,Office Supplies,Corporate,Second Class,8251.6060,1025.1829,112,14
+2021,Central,Office Supplies,Corporate,Standard Class,10044.0000,-2737.7963,338,54
+2021,Central,Office Supplies,Home Office,First Class,1494.5080,263.4903,75,13
+2021,Central,Office Supplies,Home Office,Same Day,165.1080,-9.2516,30,3
+2021,Central,Office Supplies,Home Office,Second Class,2000.1920,435.2354,70,13
+2021,Central,Office Supplies,Home Office,Standard Class,5103.2520,-193.5334,193,36
+2021,Central,Technology,Consumer,First Class,1585.9060,253.9397,35,10
+2021,Central,Technology,Consumer,Same Day,340.4880,53.7036,14,5
+2021,Central,Technology,Consumer,Second Class,1943.7160,298.7694,42,7
+2021,Central,Technology,Consumer,Standard Class,11613.8580,2369.2390,123,38
+2021,Central,Technology,Corporate,First Class,3969.5040,912.6289,32,9
+2021,Central,Technology,Corporate,Second Class,1826.1280,178.9285,25,7
+2021,Central,Technology,Corporate,Standard Class,6992.7400,1076.9491,54,12
+2021,Central,Technology,Home Office,First Class,1430.1900,198.2928,19,4
+2021,Central,Technology,Home Office,Same Day,2644.2500,712.0715,13,2
+2021,Central,Technology,Home Office,Second Class,2559.4780,218.0208,15,4
+2021,Central,Technology,Home Office,Standard Class,8899.0550,2474.1040,68,10
+2021,East,Furniture,Consumer,First Class,3634.8100,188.9191,64,15
+2021,East,Furniture,Consumer,Same Day,1788.0780,-359.2137,17,4
+2021,East,Furniture,Consumer,Second Class,8899.1030,-176.6435,84,19
+2021,East,Furniture,Consumer,Standard Class,16342.9930,1585.9422,148,40
+2021,East,Furniture,Corporate,First Class,3419.5860,448.2227,56,9
+2021,East,Furniture,Corporate,Same Day,1968.4520,371.0854,12,2
+2021,East,Furniture,Corporate,Second Class,3140.8460,178.5266,42,9
+2021,East,Furniture,Corporate,Standard Class,9291.0400,270.8954,140,30
+2021,East,Furniture,Home Office,First Class,2297.1980,-199.6414,21,4
+2021,East,Furniture,Home Office,Same Day,509.1280,-226.6746,10,2
+2021,East,Furniture,Home Office,Second Class,2104.1150,207.1218,25,7
+2021,East,Furniture,Home Office,Standard Class,7458.5120,-108.4156,78,15
+2021,East,Office Supplies,Consumer,First Class,5448.5260,619.6404,163,31
+2021,East,Office Supplies,Consumer,Same Day,1447.5190,456.8360,36,8
+2021,East,Office Supplies,Consumer,Second Class,8714.9590,-185.2490,250,36
+2021,East,Office Supplies,Consumer,Standard Class,15509.9360,3565.8159,575,103
+2021,East,Office Supplies,Corporate,First Class,2246.5010,530.4021,113,19
+2021,East,Office Supplies,Corporate,Same Day,303.6300,82.7076,18,4
+2021,East,Office Supplies,Corporate,Second Class,7494.8720,911.7957,105,22
+2021,East,Office Supplies,Corporate,Standard Class,11888.6940,2916.5803,363,67
+2021,East,Office Supplies,Home Office,First Class,2279.3830,132.4884,77,11
+2021,East,Office Supplies,Home Office,Same Day,775.7360,117.9678,24,5
+2021,East,Office Supplies,Home Office,Second Class,1681.9500,639.6748,51,9
+2021,East,Office Supplies,Home Office,Standard Class,7298.9070,1960.8603,210,39
+2021,East,Technology,Consumer,First Class,5354.5650,647.7626,44,11
+2021,East,Technology,Consumer,Same Day,444.3000,55.7966,18,3
+2021,East,Technology,Consumer,Second Class,4848.1180,805.2548,85,17
+2021,East,Technology,Consumer,Standard Class,23020.4720,6415.8815,199,46
+2021,East,Technology,Corporate,First Class,2033.7190,-614.9475,27,6
+2021,East,Technology,Corporate,Same Day,2484.8880,322.7755,24,4
+2021,East,Technology,Corporate,Second Class,1998.2500,691.0403,31,8
+2021,East,Technology,Corporate,Standard Class,18486.4620,2474.6324,157,32
+2021,East,Technology,Home Office,First Class,17125.4840,5768.9373,37,7
+2021,East,Technology,Home Office,Same Day,239.9760,65.9934,3,1
+2021,East,Technology,Home Office,Second Class,1142.3000,59.0120,22,4
+2021,East,Technology,Home Office,Standard Class,9959.8960,2608.7778,82,19
+2021,South,Furniture,Consumer,First Class,3294.3000,646.8979,29,9
+2021,South,Furniture,Consumer,Same Day,283.1760,29.9652,5,2
+2021,South,Furniture,Consumer,Second Class,4409.3080,1033.4423,52,13
+2021,South,Furniture,Consumer,Standard Class,15237.0440,-364.0542,129,27
+2021,South,Furniture,Corporate,First Class,2034.5940,88.4439,15,5
+2021,South,Furniture,Corporate,Second Class,2249.0560,413.0779,20,7
+2021,South,Furniture,Corporate,Standard Class,3487.5810,-1415.5989,62,12
+2021,South,Furniture,Home Office,First Class,2801.0800,-914.7883,15,3
+2021,South,Furniture,Home Office,Second Class,784.9200,213.8392,9,2
+2021,South,Furniture,Home Office,Standard Class,3724.3665,-315.6210,41,9
+2021,South,Office Supplies,Consumer,First Class,3600.6580,733.0059,82,18
+2021,South,Office Supplies,Consumer,Same Day,508.0970,79.0889,36,5
+2021,South,Office Supplies,Consumer,Second Class,3831.0760,445.5874,143,23
+2021,South,Office Supplies,Consumer,Standard Class,10506.8960,1221.0191,368,63
+2021,South,Office Supplies,Corporate,First Class,2872.7200,469.7654,62,12
+2021,South,Office Supplies,Corporate,Same Day,706.7200,225.4486,14,2
+2021,South,Office Supplies,Corporate,Second Class,4233.8930,907.7266,111,13
+2021,South,Office Supplies,Corporate,Standard Class,6444.9820,1677.3992,155,29
+2021,South,Office Supplies,Home Office,First Class,425.0200,5.7242,47,4
+2021,South,Office Supplies,Home Office,Same Day,125.5880,61.1176,12,2
+2021,South,Office Supplies,Home Office,Second Class,1369.9900,633.2292,37,5
+2021,South,Office Supplies,Home Office,Standard Class,5146.8720,-678.6970,128,28
+2021,South,Technology,Consumer,First Class,505.8300,53.5585,21,5
+2021,South,Technology,Consumer,Same Day,627.1680,70.5564,4,1
+2021,South,Technology,Consumer,Second Class,6775.3700,1236.0212,46,10
+2021,South,Technology,Consumer,Standard Class,11380.8040,2129.7692,102,24
+2021,South,Technology,Corporate,First Class,2172.3700,124.0392,16,4
+2021,South,Technology,Corporate,Same Day,8299.9500,-3714.0030,7,2
+2021,South,Technology,Corporate,Second Class,5847.9060,2139.8020,22,5
+2021,South,Technology,Corporate,Standard Class,4049.2200,603.1396,54,11
+2021,South,Technology,Home Office,First Class,518.3760,143.4579,7,2
+2021,South,Technology,Home Office,Second Class,1491.3260,482.6687,19,5
+2021,South,Technology,Home Office,Standard Class,3159.6000,383.8791,45,14
+2021,West,Furniture,Consumer,First Class,4068.7530,194.3104,73,19
+2021,West,Furniture,Consumer,Same Day,863.1760,105.9960,22,5
+2021,West,Furniture,Consumer,Second Class,10320.1650,690.1638,93,20
+2021,West,Furniture,Consumer,Standard Class,16650.8605,-123.5524,241,56
+2021,West,Furniture,Corporate,First Class,5043.1200,-209.0265,55,13
+2021,West,Furniture,Corporate,Same Day,1082.7440,68.6119,21,4
+2021,West,Furniture,Corporate,Second Class,6559.6650,542.5732,45,11
+2021,West,Furniture,Corporate,Standard Class,8480.2770,-187.4062,130,25
+2021,West,Furniture,Home Office,First Class,4913.5730,433.7076,46,11
+2021,West,Furniture,Home Office,Same Day,2497.7040,258.3711,15,3
+2021,West,Furniture,Home Office,Second Class,4050.2610,438.1363,45,10
+2021,West,Furniture,Home Office,Standard Class,7175.4130,492.0585,76,18
+2021,West,Office Supplies,Consumer,First Class,4967.6980,1357.8370,224,30
+2021,West,Office Supplies,Consumer,Same Day,2861.3120,852.4243,79,14
+2021,West,Office Supplies,Consumer,Second Class,4689.4600,1251.5982,238,42
+2021,West,Office Supplies,Consumer,Standard Class,22998.1720,5810.9105,758,117
+2021,West,Office Supplies,Corporate,First Class,3236.0480,708.6642,95,15
+2021,West,Office Supplies,Corporate,Same Day,1640.5300,562.7863,44,5
+2021,West,Office Supplies,Corporate,Second Class,6891.1180,1657.6546,173,30
+2021,West,Office Supplies,Corporate,Standard Class,23074.5390,7052.0571,429,72
+2021,West,Office Supplies,Home Office,First Class,1762.5150,196.0559,80,16
+2021,West,Office Supplies,Home Office,Same Day,239.1600,110.5182,28,4
+2021,West,Office Supplies,Home Office,Second Class,2639.0520,794.4527,98,10
+2021,West,Office Supplies,Home Office,Standard Class,7463.9020,1766.2496,311,45
+2021,West,Technology,Consumer,First Class,19298.9100,7338.6318,77,18
+2021,West,Technology,Consumer,Same Day,1716.6100,608.8117,22,4
+2021,West,Technology,Consumer,Second Class,1855.9460,510.3072,64,12
+2021,West,Technology,Consumer,Standard Class,16854.8560,3054.4640,245,43
+2021,West,Technology,Corporate,First Class,6611.4560,435.5845,35,9
+2021,West,Technology,Corporate,Same Day,4319.9360,1055.9833,8,2
+2021,West,Technology,Corporate,Second Class,5226.8420,975.2601,62,15
+2021,West,Technology,Corporate,Standard Class,14225.5840,3125.3592,178,34
+2021,West,Technology,Home Office,First Class,4375.4800,1281.7895,35,11
+2021,West,Technology,Home Office,Same Day,4889.4260,1046.4093,22,3
+2021,West,Technology,Home Office,Second Class,3162.9820,419.3154,40,7
+2021,West,Technology,Home Office,Standard Class,13421.1200,-868.1122,63,19

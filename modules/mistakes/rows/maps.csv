@@ -1,0 +1,43 @@
+source,column,value,kind,why
+deadends,cause,harness,K30,Our own harness or driver was wrong.
+deadends,cause,gap,K72,What the branch needed was not there.
+deadends,cause,flaky,K35,Passes sometimes and fails sometimes on the same code.
+deadends,cause,blocked,K80,The setting lacked an install or a runner.
+deadends,cause,timeout,K82,The one timeout so far was quadratic work that only showed at scale.
+gaps,cat,C01,K02,Order of actions
+gaps,cat,C02,K01,Who owns or does a step
+gaps,cat,C03,K02,Triggers and schedules
+gaps,cat,C04,K02,Time spans and deadlines
+gaps,cat,C05,K07,The scope of an exception
+gaps,cat,C07,K05,Degrees of sureness settled silently
+gaps,cat,C08,K72,No word for undo or the version before
+gaps,cat,C09,K06,Who releases a hold
+gaps,cat,C10,K02,Repeats and retries
+gaps,cat,C11,K07,Top N trimmed to top one
+gaps,cat,C12,K07,Change against an earlier run
+gaps,cat,C13,K07,Rounding and units
+gaps,cat,C14,K06,Purpose
+gaps,cat,C15,K02,At the same time
+gaps,cat,C16,K06,Where a fact came from
+gaps,cat,C18,K05,Vague words
+gaps,cat,C20,K01,Acts toward people
+busters,family,timing,K23,
+busters,family,adjustment,K11,
+busters,family,duplicate,K10,
+busters,family,stay,K15,
+busters,family,payer,K10,
+busters,family,identity,K14,
+busters,family,eligibility,K23,
+busters,family,code,K24,
+busters,family,format,K24,
+busters,family,delivery,K10,
+busters,family,value,K21,
+busters,family,provider,K14,
+busters,family,model,K23,
+busters,family,events,K15,
+busters,family,pharmacy,K11,
+pruned,verdict,reopened,K60,
+pruned,verdict,try,K60,
+pruned,verdict,partly,K60,
+pruned,verdict,hunt,K60,
+pruned,verdict,keep-closed,K61,

@@ -1849,3 +1849,37 @@ at,by,item,attr,value
 2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks,why,"Richest data-first rows and the only take run on a real GPU; synthesis adds the Codex guards (labels, contrast, one context, limits) and fixes colour drift"
 2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks,status,chosen
 2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks/gemini-rows,verdict,chosen
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home,ask,Where does the catalogue of mistake kinds live?
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home,where,branch:claude/mistake-catalogue
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home,stakes,reversible
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home,status,open
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/view,label,"One view over the stores that already keep mistakes, filed by map and tag rows"
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/view,depth,built
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/view,evidence,branch:claude/mistake-catalogue
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/new-store,label,A new mistakes.csv every agent appends to
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/new-store,depth,named
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/widen-deadends,label,Add a kind column to deadends.csv
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/widen-deadends,depth,sketched
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/widen-deadends,result,"Covers dead-ends only: busters, Derpish gaps, fences and fork options have no branch to hang on"
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/widen-deadends,verdict,data
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home,chose,view
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home,why,"Will asked for a view over the sources, not a new store; every mistake already has a home, so filing beats copying (P23)"
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home,status,chosen
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/view,verdict,chosen
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/new-store,verdict,saved
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-home/new-store,revisit_if,a kind of mistake keeps turning up that no store keeps
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled,ask,What happens to a source row nobody has filed under a kind?
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled,where,branch:claude/mistake-catalogue
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled,stakes,reversible
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled,status,open
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled/held,label,"Held as unsorted, shown on the page; MK3 warns"
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled/held,depth,built
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled/held,evidence,branch:claude/mistake-catalogue
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled/fail,label,MK3 fails the build
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled/fail,depth,tried
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled/fail,result,A new dead-end row in another thread would break that thread's build on our check
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled/fail,verdict,data
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled,chose,held
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled,why,"Held, not guessed; visible without blocking other work"
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled,status,chosen
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled/held,verdict,chosen

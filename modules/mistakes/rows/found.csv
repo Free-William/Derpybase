@@ -1,0 +1,7 @@
+id,at,family,model,how,kind,says,evidence
+F1,2026-12-20,google,gemini,a blind judge from another family,K33,"A Haiku judge scored Derpish 92-93% on fresh sets where a blind Gemini judge scored 82-87%; both agreed on plain English, so the gap was the judge being kind to its own family's writing.",PR 718 (merged into PR 613)
+F2,2026-12-19,openai,codex,fresh sealed asks from another family,K34,"On fresh asks written by Codex and ChatGPT the gap to plain English was 16 points, against 10 on the 35 asks we had tuned on: about 6 points of overfit.",PR 613 asks/fresh1
+F3,2026-12-20,openai,codex,a blind review of the dead-end counts,K41,"A dependent revived row reset the count of a branch's failures, so an echo could make a dead branch look alive; now only an independent revived counts.",PR 742
+F4,2026-12-19,anthropic,claude,folding a blind round,K41,"Codex on BEAST had read Gemini's summary before its own run, so its rows are marked not independent and don't count as a second family.",modules/deadends/README.md (first blind reopen round)
+F5,2026-12-20,google,gemini,a blind judge from another family,K03,"'rounded to' meant both decimal places and a step size; the strict judge's losses led to the split into rounded to places and rounded to nearest.",PR 718; Derpish words f6b6ed2b
+F6,2026-12-20,anthropic,claude,counting silent losses,K09,"On the third fresh set, the swing came from whole asks written as 'missing' (hands-on steps like measure, move, play), not from missing words.",PR 613 runs/f3

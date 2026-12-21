@@ -114,6 +114,58 @@ class RoundTrips(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmp)
 
+    def test_equivalent_desktop_formats(self):
+        for token, native in (("date", "YYYY-MM-DD"),
+                              ("currency:USD:2", "$#,0.00;-$#,0.00;$#,0.00")):
+            with self.subTest(native=native):
+                self.ir["tables"][1]["measures"][0]["format"] = token
+                model = b.to_bim(self.ir)
+                model["model"]["tables"][1]["measures"][0]["formatString"] = native
+                result = b.import_bim(model)
+                self.assertFalse(result["inventory"]["unresolved"])
+                self.assertEqual(result["tables"][1]["measures"][0]["format"], token)
+                self.assertEqual(b.fmt_from("pbi", native), token)
+
+    def test_currency_sections_must_agree(self):
+        for native in ("$#,0.00;-$#,0.00;-", "$#,0.00;-$#,0;$#,0.00",
+                       "$#,0.00;-$#,0.00;$#,0.00;@", "$#,0.00;"):
+            self.assertEqual(b.fmt_from("pbi", native), {"pbi": native})
+        self.assertEqual(b.fmt_from("pbi", r"\$#,0;-$#,0;\$#,0"), "currency:USD:0")
+
+    def test_native_format_edits(self):
+        for kind in ("bim", "tmdl"):
+            custom = "$#,0.00;($#,0.00);-"
+            for new, expected in (("0.00%", "percent:2"), (custom, {"pbi": custom}), (None, None)):
+                with self.subTest(kind=kind, new=new):
+                    if kind == "bim":
+                        model = b.to_bim(self.ir)
+                        table = model["model"]["tables"][1]
+                        for key, name in (("columns", "Work date"), ("measures", "Cost per fact")):
+                            field = next(x for x in table[key] if x["name"] == name)
+                            if new is None:
+                                del field["formatString"]
+                            else:
+                                field["formatString"] = new
+                        result = b.import_bim(model)
+                    else:
+                        b.write_tmdl(self.ir, self.tmp)
+                        path = os.path.join(self.tmp, "tables", "Repair cost.tmdl")
+                        with open(path, encoding="utf-8") as f:
+                            text = f.read()
+                        for old in ("yyyy-mm-dd", "#,0.0"):
+                            line = "\t\tformatString: %s\n"
+                            text = text.replace(line % old, line % new if new else "")
+                        with open(path, "w", encoding="utf-8") as f:
+                            f.write(text)
+                        result = b.import_tmdl(self.tmp)
+                    self.assertEqual(len(result["inventory"]["unresolved"]), 2)
+                    for hop in (result, b.import_bim(b.to_bim(result))):
+                        table = next(t for t in hop["tables"] if t["name"] == "Repair cost")
+                        for key, name in (("columns", "Work date"), ("measures", "Cost per fact")):
+                            field = next(x for x in table[key] if b.caption(x) == name)
+                            self.assertEqual(field.get("format"), expected)
+                    self.assertFalse(hop["inventory"]["unresolved"])
+
     def test_bim(self):
         ir2 = b.import_bim(json.dumps(b.to_bim(self.ir)))
         self.assertEqual(b.diff(self.c0, b.canonical(ir2)), [])
@@ -180,7 +232,12 @@ class Imports(unittest.TestCase):
         self.assertEqual(len(rec), 3)
         self.assertIn("ratio([Total Sales], [Orders])", " ".join(rec))
         sales = b.table(ir, "Sales")
-        self.assertEqual(b.column(sales, "Amount")["format"], "currency:USD:2")
+        custom = r"\$#,0.00;(\$#,0.00);\$#,0.00"
+        self.assertEqual(b.column(sales, "Amount")["format"], {"pbi": custom})
+        exported = next(t for t in b.to_bim(ir)["model"]["tables"] if t["name"] == "Sales")
+        for key, name in (("columns", "Line Amount"), ("measures", "Total Sales")):
+            field = next(x for x in exported[key] if x["name"] == name)
+            self.assertEqual(field["formatString"], custom)
         self.assertEqual(b.column(sales, "Amount")["folder"], "Money/Raw")
         self.assertFalse([r for r in ir["relationships"] if r["from_column"] == "ShipDate"][0]["active"])
         self.assertIn("CALCULATE(", [m for m in sales["measures"] if m["name"] == "Big Sales"][0]["expression"]["dax"])   # verbatim

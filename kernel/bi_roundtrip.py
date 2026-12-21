@@ -198,7 +198,7 @@ def fmt_to_tableau(f):
     return None   # dates: Tableau formats dates with a different attribute; see the receipt
 
 
-_PBI_FMT = [(re.compile(r"^\\?\$#,0(\.(0+))?;"), lambda m: "currency:USD:%d" % len(m.group(2) or "")),
+_PBI_FMT = [(re.compile(r"^\\?\$(#,0(?:\.(0+))?);-\\?\$\1;\\?\$\1\Z"), lambda m: "currency:USD:%d" % len(m.group(2) or "")),
             (re.compile(r"^#,0$"), lambda m: "integer"),
             (re.compile(r"^#,0\.(0+)$"), lambda m: "decimal:%d" % len(m.group(1))),
             (re.compile(r"^0(\.(0+))?%$"), lambda m: "percent:%d" % len(m.group(2) or "")),
@@ -2139,6 +2139,23 @@ def _annot(o):
     return {x["name"]: x.get("value") for x in a}
 
 
+def _tom_format(ir, field, pay, item):
+    """Keep the richer token only while its native rendering still matches."""
+    native = field.get("formatString") or None
+    parsed = fmt_from("pbi", native)
+    if pay and "format" in pay:
+        try:
+            # Compare complete parsed formats so Desktop spelling changes are harmless.
+            rendered = fmt_from("pbi", fmt_to_pbi(pay["format"]))
+        except (AttributeError, TypeError, ValueError):
+            rendered = object()  # malformed hint cannot establish a match
+        if rendered != parsed:
+            pay.pop("format")
+            ir["inventory"]["unresolved"].append({
+                "item": item, "why": "DERPY format conflicts with Power BI formatString, kept native format"})
+    return parsed
+
+
 def _import_tom_like(ir, m):
     """Shared by .bim and TMDL (TMDL is parsed into the same dict shape first)."""
     for tj in m.get("tables", []):
@@ -2164,7 +2181,7 @@ def _import_tom_like(ir, m):
                  "caption": cj["name"], "source_column": cj.get("sourceColumn"),
                  "datatype": _FROM_TOM_TYPE.get(cj.get("dataType", "string"), "string"),
                  "folder": (cj.get("displayFolder") or "").replace("\\", "/") or None,
-                 "format": fmt_from("pbi", cj.get("formatString")), "hidden": bool(cj.get("isHidden")),
+                 "format": _tom_format(ir, cj, pay, "column %s.%s" % (t["name"], cj["name"])), "hidden": bool(cj.get("isHidden")),
                  "summarize": {v: k for k, v in _SUMMARIZE.items()}.get(cj.get("summarizeBy") or "default", None),
                  "sort_by": cj.get("sortByColumn"), "data_category": cj.get("dataCategory")}
             if cj.get("type") == "calculated" or cj.get("expression"):
@@ -2199,7 +2216,7 @@ def _import_tom_like(ir, m):
                 continue
             expr = _join(mj.get("expression"))
             ms = {"name": mj["name"], "folder": (mj.get("displayFolder") or "").replace("\\", "/") or None,
-                  "format": fmt_from("pbi", mj.get("formatString")), "hidden": bool(mj.get("isHidden")),
+                  "format": _tom_format(ir, mj, pay, "measure %s.%s" % (t["name"], mj["name"])), "hidden": bool(mj.get("isHidden")),
                   "expression": {"dax": expr}}
             _restore(ms, pay, mj.get("description"))
             t["measures"].append(ms)

@@ -120,21 +120,6 @@ for w in $WITH; do case "$w" in postgres|everything) ;; *) die "unknown --with $
   case " $EXTRAS " in *" $w "*) ;; *) EXTRAS="$EXTRAS $w" ;; esac; done
 EXTRAS="$(echo $EXTRAS)"
 
-# Nothing runs on its own unless the person says yes. A fresh install defaults to no; a reinstall keeps what this
-# computer already does (a copy from before this question had both on). DERPY_AUTO_UPDATE / DERPY_WAKE answer
-# for an install with nobody at the keyboard.
-CUR_UPD=n; CUR_WAKE=n
-if [ -f "$DHOME/config.json" ]; then
-  grep -q '"auto_update": false' "$DHOME/config.json" || CUR_UPD=y
-  grep -q '"wake_by_timer": false' "$DHOME/config.json" || CUR_WAKE=y
-fi
-case "${DERPY_AUTO_UPDATE:-}" in 1|y|yes|true) UPD=y ;; 0|n|no|false) UPD=n ;; *)
-  if ask "Keep DERPYBase up to date by itself? (a check every five minutes; it updates from GitHub every six hours)" "$CUR_UPD"; then UPD=y; else UPD=n; fi ;;
-esac
-case "${DERPY_WAKE:-}" in 1|y|yes|true) WAKE=y ;; 0|n|no|false) WAKE=n ;; *)
-  if ask "Let that check wake your AI helpers' command lines (Claude Code, Codex and others) when there's work for them?" "$CUR_WAKE"; then WAKE=y; else WAKE=n; fi ;;
-esac
-
 mkdir -p "$DHOME" "$BIN" || die "can't create $DHOME or $BIN"
 echo "DERPYBase home: derpy uninstall may delete this folder" > "$DHOME/.derpybase-home"
 
@@ -164,6 +149,29 @@ fi
 PY="$VENV/bin/python"
 "$PY" -c "import sqlite3, sys; assert sys.version_info >= (3, 9)" || die "the Python in $VENV is broken; delete $DHOME and run me again"
 ok "Python $("$PY" -c 'import platform; print(platform.python_version())')"
+
+# Nothing runs on its own unless the person says yes. A fresh install defaults to no; a reinstall keeps what this
+# computer already does (a copy from before this question had both on). DERPY_AUTO_UPDATE / DERPY_WAKE answer
+# for an install with nobody at the keyboard.
+CUR_UPD=n; CUR_WAKE=n
+if [ -f "$DHOME/config.json" ]; then
+  defaults=$("$PY" - "$DHOME/config.json" <<'EOF'
+import json, pathlib, sys
+cfg = json.loads(pathlib.Path(sys.argv[1]).read_text("utf-8-sig"))
+def choice(key):
+    # Missing keys predate the prompts. Only a boolean true opts an existing key in.
+    return "y" if cfg.get(key, True) is True else "n"
+print(choice("auto_update") + choice("wake_by_timer"))
+EOF
+  ) || die "cannot read the existing choices in config.json"
+  CUR_UPD=${defaults%?}; CUR_WAKE=${defaults#?}
+fi
+case "${DERPY_AUTO_UPDATE:-}" in 1|y|yes|true) UPD=y ;; 0|n|no|false) UPD=n ;; *)
+  if ask "Keep DERPYBase up to date by itself? (a check every five minutes; it updates from GitHub every six hours)" "$CUR_UPD"; then UPD=y; else UPD=n; fi ;;
+esac
+case "${DERPY_WAKE:-}" in 1|y|yes|true) WAKE=y ;; 0|n|no|false) WAKE=n ;; *)
+  if ask "Let that check wake your AI helpers' command lines (Claude Code, Codex and others) when there's work for them?" "$CUR_WAKE"; then WAKE=y; else WAKE=n; fi ;;
+esac
 
 # ---------------------------------------------------------------------------------- 3. files
 step "3." "DERPYBase's files (check: the kernel and the launcher are there)"

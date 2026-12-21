@@ -40,6 +40,51 @@ import derpy  # noqa: E402
 import extras  # noqa: E402
 
 
+@unittest.skipUnless(shutil.which("sh") and os.name == "posix", "POSIX shell needed")
+class ShellReinstall(unittest.TestCase):
+    def reinstall(self, raw, **answers):
+        # Exercise the real prompts and config writer without downloads or setup.
+        src = (HERE / "install.sh").read_text(encoding="utf-8")
+
+        def section(start, end):
+            pos = src.index(start)
+            return src[pos:src.index(end, pos)]
+
+        choices = section("# Nothing runs on its own", "\n\n")
+        script = (section("ask() {", "fetch() {") + choices + "\n" +
+                  section('DERPY_HOME="$DHOME" "$PY" - "$REF"', "\nEOF\n") + "\nEOF\n")
+        with tempfile.TemporaryDirectory() as home:
+            config = Path(home) / "config.json"
+            if raw is not None:
+                config.write_text(raw, encoding="utf-8")
+            env = dict(PATH=os.environ["PATH"], DHOME=home, YES="1", PY=sys.executable,
+                       REF="master", COMMIT="test", EXTRAS_JSON="[]", WORK=home, **answers)
+            subprocess.run(["sh", "-eu"], input=script, text=True, check=True, env=env,
+                           capture_output=True)
+            saved = json.loads(config.read_text(encoding="utf-8"))
+            return saved["auto_update"], saved["wake_by_timer"]
+
+    def test_json_layouts(self):
+        for sep in (": ", ":", ":\n", "\n: "):
+            for update in (False, True):
+                for wake in (False, True):
+                    with self.subTest(separator=sep, update=update, wake=wake):
+                        raw = json.dumps(dict(auto_update=update, wake_by_timer=wake),
+                                         separators=(",", sep))
+                        self.assertEqual(self.reinstall(raw), (update, wake))
+
+    def test_defaults_and_explicit_answers(self):
+        self.assertEqual(self.reinstall(None), (False, False))
+        self.assertEqual(self.reinstall('{}'), (True, True))
+        self.assertEqual(self.reinstall('\ufeff{"auto_update":false}'), (False, True))
+        self.assertEqual(self.reinstall('{"wake_by_timer":false}', DERPY_WAKE="yes",
+                                        DERPY_AUTO_UPDATE="0"), (False, True))
+        self.assertEqual(self.reinstall('{"auto_update":true,"other":{"auto_update": false}}'),
+                         (True, True))
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.reinstall('{')
+
+
 class Licences(unittest.TestCase):
     def test_every_package_is_cleared(self):
         self.assertEqual(extras.check(), [])

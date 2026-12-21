@@ -799,6 +799,58 @@ def t21_sql_keeps_the_callers_column():
         else:
             missing = False
         ok(missing, "SQL rejects an absent input for " + name)
+    # SQLite keeps the first of two same-named columns, even across case changes.
+    db.execute('CREATE TABLE wide(day, "DERPISH V0", "derpish r0")')
+    db.executemany("INSERT INTO wide VALUES (?, ?, ?)", [
+        ("2024-02-29", "1999-01-01", None), ("2024-02-30", None, None)])
+    for table in ("wide", "Derpish L1"):
+        if table != "wide":
+            db.execute('ALTER TABLE wide RENAME TO "Derpish L1"')
+        query = cc.to_sql(t, "day of row", "tables", table)
+        ok(db.execute(query + " ORDER BY rowid").fetchall() == [
+            ("2024-02-29", None), (None, "'2024-02-30' is not a day written iso")],
+            "SQL protects computed dates and hold reasons from source names in " + table)
+    key = "increment input", "tables"
+    t.programs[key] = dict(program=key[0], scope="tables", takes="derpish v0", gives="answer",
+                           says="increment input {1}", about="test", source="C55")
+    t.steps[key] = [dict(program=key[0], scope="tables", step="1", name="answer",
+                         word="plus", args="derpish v0|1")]
+    db.execute('CREATE TABLE numbers("derpish v0")')
+    db.execute("INSERT INTO numbers VALUES (4)")
+    ok(db.execute(cc.to_sql(t, *key, "numbers")).fetchone()[0] == 5,
+       "SQL can read a source field that shares a generated step name")
+    # SQLite exposes three hidden aliases even when the source has no such field.
+    db.execute("CREATE TABLE declared(oid, rowid, _rowid_)")
+    db.execute("INSERT INTO declared VALUES (40, 50, 60)")
+    for field, value in (("oid", 40), ("rowid", 50), ("_rowid_", 60)):
+        for direct in (True, False):
+            if direct:
+                key = "read day", "tables"
+                t.steps[key][0]["args"] = 'record|"%s"' % field
+            else:
+                key = "increment input", "tables"
+                t.programs[key]["takes"] = field.upper()
+                t.steps[key][0]["args"] = field.upper() + "|1"
+            label = key[0] + " with " + field
+            try:
+                db.execute(cc.to_sql(t, *key, "dates")).fetchall()
+            except sqlite3.OperationalError as error:
+                missing = field in str(error).lower() and "column" in str(error).lower()
+            else:
+                missing = False
+            ok(missing, "SQL rejects hidden aliases for " + label)
+            got = db.execute(cc.to_sql(t, *key, "declared")).fetchall()
+            ok(got == [(value if direct else value + 1,)], "SQL reads declared columns for " + label)
+    # Declaring rowid alongside its synonyms masks ambiguity in ORDER BY.
+    for field in ("oid", "_rowid_"):
+        db.execute(f"CREATE TABLE single_alias({field})")
+        db.execute("INSERT INTO single_alias(rowid, " + field + ") VALUES (9, 20), (3, NULL), (6, 40)")
+        key = "read day", "tables"
+        t.steps[key][0]["args"] = 'record|"%s"' % field.upper()
+        query = cc.to_sql(t, *key, "single_alias")
+        ok(db.execute(query + " ORDER BY rowid DESC").fetchall() == [(20,), (40,), (None,)],
+           "SQL preserves source rowid ordering for declared " + field)
+        db.execute("DROP TABLE single_alias")
     db.close()
 
 

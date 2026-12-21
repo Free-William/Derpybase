@@ -5,7 +5,7 @@ name: space-deploy
 on:
   push:
     branches: [master]
-    paths: ["modules/sandbox-mcp/**", "kernel/derpybase_mini.py", "kernel/examples/**", "semantic-layer/ux/studio.html", "semantic-layer/ux/pipeline.html", "semantic-layer/ux/explain.html", "semantic-layer/ux/architecture.html", "semantic-layer/ux/tall_table.html", "semantic-layer/ux/suite/**", "semantic-layer/ux/journeys/**", "semantic-layer/ux/voice/**", "semantic-layer/ux/feel/**", "semantic-layer/ux/snap/**", "site/apps.csv", ".github/workflows/space-deploy.yml"]
+    paths: ["modules/sandbox-mcp/**", "kernel/derpybase_mini.py", "kernel/examples/**", "semantic-layer/ux/studio.html", "semantic-layer/ux/pipeline.html", "semantic-layer/ux/explain.html", "semantic-layer/ux/architecture.html", "semantic-layer/ux/tall_table.html", "semantic-layer/ux/suite/**", "semantic-layer/ux/journeys/**", "semantic-layer/ux/voice/**", "semantic-layer/ux/feel/**", "semantic-layer/ux/snap/**", "semantic-layer/ux/engines/**", "semantic-layer/ux/bonkers/**", "semantic-layer/ux/wreck/**", "semantic-layer/ux/pagekit/**", "modules/workouts/**", "modules/mistakes/**", "modules/pocket/app/**", "modules/derpish/**", "site/apps.csv", "site/build_site.py", ".github/workflows/space-deploy.yml"]
   workflow_dispatch:
 concurrency: space-deploy
 jobs:
@@ -20,6 +20,12 @@ jobs:
           python-version: "3.12"
       - name: checks first
         run: python -m unittest modules/sandbox-mcp/test_serve.py modules/sandbox-mcp/space/test_gateway.py
+      - name: build and stage the apps (site/apps.csv) into _apps/
+        if: env.HF_TOKEN != ''
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q clang lld
+          pip install -q duckdb numpy
+          python site/build_site.py --apps-only
       - name: push to the Space
         run: |
           if [ -z "$HF_TOKEN" ]; then echo "No HF_SPACE_TOKEN secret yet: skipping the Space push."; exit 0; fi

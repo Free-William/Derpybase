@@ -1,0 +1,6 @@
+id,title,order,width_vw,about,day_tint,night_tint
+attic,The attic,1,60,"Under a folded paper roof: the mistake shelf, the fork trunk and a round window on the sky (weather = CI state).",#f3e3c2,#2a2440
+study,The study,2,80,"The little computer, the flowchart paintings and a desk lamp. Where Derpy builds things.",#efe2c4,#1e1a2e
+lounge,The lounge,3,90,"The TV, a rug, an armchair and the mail slot. Where Derpy watches what the team is doing and collects the post.",#f6ecd6,#231d2b
+kitchen,The kitchen,4,60,"A kettle, a pinboard of tasks and a fridge with magnets. Where Derpy refuels (idle routines, budget meter).",#eadcbc,#1b2026
+garden,The garden,5,70,"Outside the back door: a paper pine (the hojak pine), the magpie's branch and a vegetable patch of merged PRs that grows over time.",#dfe8c9,#14201a

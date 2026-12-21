@@ -1,0 +1,9 @@
+id,set,synth,gain,about
+paper_slip,paper,"noise burst bandpass 2.4k, 80ms",0.15,"Original, WebAudio-synthesised; no samples."
+key_tap,paper,"noise click hp 3k, 20ms",0.08,
+tv_hum,paper,"sine 60Hz + 120Hz, 0.02 gain loop",0.02,
+footstep,paper,"lowpass noise 400Hz, 40ms",0.06,
+page_turn,paper,"noise sweep 1k->4k, 160ms",0.1,
+magpie_chirp,lantern,"two sine chirps 2.8k->3.6k",0.12,
+kettle,lantern,"filtered noise swell + 1.8k whistle",0.08,
+soft_snore,lantern,"lowpass noise swell 0.6Hz",0.04,

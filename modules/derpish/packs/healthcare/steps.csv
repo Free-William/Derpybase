@@ -20,3 +20,13 @@ last covered day,healthcare/gearwell/roster,6,no death,is empty,death text
 last covered day,healthcare/gearwell/roster,7,death day,read date,death text|@date form
 last covered day,healthcare/gearwell/roster,8,end at death,earlier of,cover end|death day
 last covered day,healthcare/gearwell/roster,9,answer,either,no death|cover end|end at death
+missing stay kind,healthcare/gearwell/stays,1,fields,keys of,stay
+missing stay kind,healthcare/gearwell/stays,2,has kind,is one of,@kind field|fields
+missing stay kind,healthcare/gearwell/stays,3,answer,not,has kind
+rejected stay,healthcare/gearwell/stays,1,note a,new row,"""stay""|stay"
+rejected stay,healthcare/gearwell/stays,2,answer,with,"note a|""reason""|""missing clm_type_cd"""
+checked hospital stays,healthcare/gearwell/stays,1,split,set aside,stays|missing stay kind
+checked hospital stays,healthcare/gearwell/stays,2,incomplete,field,"split|""set aside"""
+checked hospital stays,healthcare/gearwell/stays,3,usable,field,"split|""rest"""
+checked hospital stays,healthcare/gearwell/stays,4,kept,hospital stays,usable
+checked hospital stays,healthcare/gearwell/stays,5,rejected,each,incomplete|rejected stay

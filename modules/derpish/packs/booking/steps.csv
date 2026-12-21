@@ -1,0 +1,55 @@
+program,scope,step,name,word,args
+overlap window,calendar/booking,1,first start,field,"pair|""first start"""
+overlap window,calendar/booking,2,first end,field,"pair|""first end"""
+overlap window,calendar/booking,3,second start,field,"pair|""second start"""
+overlap window,calendar/booking,4,second end,field,"pair|""second end"""
+overlap window,calendar/booking,5,start,larger of,first start|second start
+overlap window,calendar/booking,6,end,smaller of,first end|second end
+overlap window,calendar/booking,7,raw,minus,end|start
+overlap window,calendar/booking,8,open,at least,raw|0
+overlap window,calendar/booking,9,length,either,open|raw|0
+pair start,calendar/booking,1,first start,field,"pair|""first start"""
+pair start,calendar/booking,2,second start,field,"pair|""second start"""
+pair start,calendar/booking,3,answer,larger of,first start|second start
+pair fits,calendar/booking,1,first start,field,"pair|""first start"""
+pair fits,calendar/booking,2,first end,field,"pair|""first end"""
+pair fits,calendar/booking,3,second start,field,"pair|""second start"""
+pair fits,calendar/booking,4,second end,field,"pair|""second end"""
+pair fits,calendar/booking,5,duration,field,"pair|""duration"""
+pair fits,calendar/booking,6,first ok,at least,first end|first start
+pair fits,calendar/booking,7,second ok,at least,second end|second start
+pair fits,calendar/booking,8,ends ok,both,first ok|second ok
+pair fits,calendar/booking,9,dur whole,is whole number,duration
+pair fits,calendar/booking,10,dur positive,at least,duration|1
+pair fits,calendar/booking,11,dur ok,both,dur whole|dur positive
+pair fits,calendar/booking,12,valid,both,ends ok|dur ok
+pair fits,calendar/booking,13,window,overlap window,pair
+pair fits,calendar/booking,14,length,field,"window|""length"""
+pair fits,calendar/booking,15,long enough,at least,length|duration
+pair fits,calendar/booking,16,answer,both,valid|long enough
+pair slot,calendar/booking,1,window,overlap window,pair
+pair slot,calendar/booking,2,start,field,"window|""start"""
+pair slot,calendar/booking,3,duration,field,"pair|""duration"""
+pair slot,calendar/booking,4,slot end,plus,start|duration
+pair slot,calendar/booking,5,slot a,new row,"""start""|start"
+pair slot,calendar/booking,6,slot,with,"slot a|""end""|slot end"
+pair slot,calendar/booking,7,ok,pair fits,pair
+pair slot,calendar/booking,8,bad,not,ok
+pair slot,calendar/booking,9,answer,held when,"bad|slot|""no shared slot long enough"""
+overlap slot,calendar/booking,1,first start,field,"first|""start"""
+overlap slot,calendar/booking,2,first end,field,"first|""end"""
+overlap slot,calendar/booking,3,second start,field,"second|""start"""
+overlap slot,calendar/booking,4,second end,field,"second|""end"""
+overlap slot,calendar/booking,5,pair one,new row,"""first start""|first start"
+overlap slot,calendar/booking,6,pair two,with,"pair one|""first end""|first end"
+overlap slot,calendar/booking,7,pair three,with,"pair two|""second start""|second start"
+overlap slot,calendar/booking,8,pair four,with,"pair three|""second end""|second end"
+overlap slot,calendar/booking,9,pair,with,"pair four|""duration""|duration"
+overlap slot,calendar/booking,10,answer,pair slot,pair
+common free slot,calendar/booking,1,good pairs,keep,pairs|pair fits
+common free slot,calendar/booking,2,ordered,in order of,good pairs|pair start
+common free slot,calendar/booking,3,found,count,ordered
+common free slot,calendar/booking,4,none,is,found|0
+common free slot,calendar/booking,5,chosen,first of,ordered
+common free slot,calendar/booking,6,slot,pair slot,chosen
+common free slot,calendar/booking,7,answer,held when,"none|slot|""no shared slot long enough"""

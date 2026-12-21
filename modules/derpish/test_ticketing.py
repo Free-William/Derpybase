@@ -44,7 +44,7 @@ class Ticketing(unittest.TestCase):
         for booked, cancelled in [(6, 0), (2, 4), (2, -1), (None, 0)]:
             for answer in results("seats free", size=5, booked=booked, cancelled=cancelled):
                 self.assertIsInstance(answer, derpish.Held)
-        for free, size in [(5, -2), (5, 0), (-1, 2), (5, None)]:
+        for free, size in [(5, -2), (5, 0), (-1, 2), (5, None), (2, 1.5), (2.5, 1), (2, True)]:
             for offer in results("offer seats", free=free, it=dict(rank=1, size=size)):
                 self.assertIsInstance(offer["fits"], derpish.Held)
                 self.assertIsInstance(offer["left"], derpish.Held)

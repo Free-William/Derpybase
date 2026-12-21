@@ -3,4 +3,13 @@ on the beat,music/electronic,1,answer,is one of,step|@beat steps
 four on the floor,music/electronic,1,on beats,keep,hits|on the beat
 four on the floor,music/electronic,2,different beats,without repeats,on beats
 four on the floor,music/electronic,3,beat count,count,different beats
-four on the floor,music/electronic,4,answer,at least,beat count|@beats in a bar
+four on the floor,music/electronic,4,has beats,at least,beat count|@beats in a bar
+four on the floor,music/electronic,5,bar ok,valid bar hits,hits
+four on the floor,music/electronic,6,answer,both,bar ok|has beats
+in bar,music/electronic,1,whole,is whole number,step
+in bar,music/electronic,2,in range,is between,step|@first step|@last step
+in bar,music/electronic,3,answer,both,whole|in range
+valid bar hits,music/electronic,1,valid hits,keep,hits|in bar
+valid bar hits,music/electronic,2,valid count,count,valid hits
+valid bar hits,music/electronic,3,hit count,count,hits
+valid bar hits,music/electronic,4,answer,is,valid count|hit count

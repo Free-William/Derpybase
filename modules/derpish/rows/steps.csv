@@ -126,7 +126,7 @@ came by ambulance,healthcare/returns/any leg,5,answer,either,at desk|at desk|bef
 back after ambulance,healthcare/returns,1,back,keep,visits|came back
 back after ambulance,healthcare/returns,2,by ambulance,keep,back|came by ambulance
 back after ambulance,healthcare/returns,3,people,each,by ambulance|person of
-back after ambulance,healthcare/returns,4,each person,once,people
+back after ambulance,healthcare/returns,4,each person,without repeats,people
 back after ambulance,healthcare/returns,5,answer,count,each person
 goes to,music/groovy,1,kind,field,"channel|""kind"""
 goes to,music/groovy,2,drum,is,"kind|""drum"""

@@ -69,3 +69,8 @@ at,machine,scale,workload,engine,threads,load_ms,best_ms,median_ms,agree,answer_
 2026-12-21T20:55Z,derpy,20,W3,sqlite,1,0.0,2975.31,2975.31,yes,20,
 2026-12-21T20:55Z,derpy,20,W3,t1999-vectors,16,121.4,3.51,4.12,yes,20,
 2026-12-21T20:55Z,derpy,20,W3,t1999-vectors-2,16,114.0,2.35,3.36,yes,20,
+2026-12-21T20:48Z,derpy,20,W4,duckdb,1,0.0,203.25,208.43,yes,5340,
+2026-12-21T20:48Z,derpy,20,W4,duckdb,32,0.0,89.19,92.05,yes,5340,
+2026-12-21T20:49Z,derpy,20,W4,sqlite,1,0.0,14244.84,14244.84,yes,5340,
+2026-12-21T20:49Z,derpy,20,W4,t2019-incremental,1,318.9,0.59,0.72,yes,5340,
+2026-12-21T20:49Z,derpy,20,W4,t2019-incremental-2,1,267.5,0.6,0.87,yes,5340,

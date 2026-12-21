@@ -299,6 +299,8 @@ Gemini primary judge, blind and arm-shuffled (PR 756); Codex DERPY slice (PR 751
 
 Strict-judge gap to plain English by fresh set: f4 16.8, f5 12.2, f6 8.5, f7 9.2. The last fix round held the line but did not move it, so per Will's pick (one more round, then freeze) the words freeze at 611 f0b15816.
 
+Cross-family check at the freeze (PRs 765, 768): Gemini wrote the f7 steps on the same words, Codex back-read them blind and Gemini judged: 383/400 = 95.8%, against 90.8% for the Claude Haiku writer. So the words carry most asks when the writer is stronger; much of the remaining gap is the writer, which supports resuming training on the frozen words.
+
 Known gaps at freeze (f7, share of points lost): ranking and top-n with direction ("sort by descending conflicts", "top three high-risk") 35%; conditional tie-breaks 29%; exceptions ("exclude the timeout whistle", "omit patient names") 23%; relations like "descending median delay" 20%. Nearly all losses are silent: the writer drops a detail without flagging it, which is writer behaviour for training to teach.
 
 Driver: runs/drive.py (one shared copy; GAPS_PAIR names the two sealed halves and their id prefixes). Pairs used: f3 asks/f3-codex-beast/rows,asks/f3-chatgpt-beast/rows,F3C,F3G; f4 f4-codex-derpy,f4-gemini-derpy,f4cd,fg; f5 and shrink f5-chatgpt-beast,f5-gemini-derpy,F5B,f5g; f6 f6-codex-derpy,f6-gemini-derpy,D6,f6g; f7 f7-codex-beast,f7-local-derpy,f7cb,f7ld.

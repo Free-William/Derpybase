@@ -20,9 +20,10 @@ First row that fits wins (rows/signals.csv).
 | 6 | confirmed-gap | gap | any | any | 2+ | 0+ | Families agree on their own that the thing is missing. | A real gap, not a quirk: build it (check the parity floor), don't argue it. |
 | 7 | dead | any | branch | any | 2+ | 0+ | Families agree on their own that the branch fails. | Really dead: fence it (a keep-closed row in modules/pruned) unless the constraint changes. |
 | 8 | dead | any | branch | tool | 1+ | 0+ | A deterministic tool refuses it: the same input gives the same no. | Dead while the tool's rule holds: fence it, revisit if the tool changes. |
-| 9 | stubborn | any | branch|unsure | any | 1+ | 2+ | One family, several runs: it fails the same way more than once. | Likely dead for that family. Ask another family for a blind try before fencing. |
-| 10 | one-witness | any | any | any | 1+ | 1+ | One model or tool, once: it may be the branch, or that model's quirk. | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
-| 11 | dependent-only | any | any | any | 0+ | 1+ | Only dependent rows: each saw another model's answer first, so nobody has witnessed it on their own. | Give it an independent try; until then it counts for nothing either way. |
+| 9 | agreed-unsure | any | unsure | any | 2+ | 0+ | Families agree on their own that it stops, but the cause (a timeout, a model that can't) may be the setting as much as the branch. | Check the setting once (time limit, quota, install); if it still stops for two families, treat it as dead. |
+| 10 | stubborn | any | branch|unsure | any | 1+ | 2+ | One family, several runs, the same cause each time: it fails the same way more than once. | Likely dead for that family. Ask another family for a blind try before fencing. |
+| 11 | one-witness | any | any | any | 1+ | 1+ | One model or tool, once: it may be the branch, or that model's quirk. | A reopen candidate: give another family a blind try (the hunt in modules/pruned). |
+| 12 | dependent-only | any | any | any | 0+ | 1+ | Only dependent rows: each saw another model's answer first, so nobody has witnessed it on their own. | Give it an independent try; until then it counts for nothing either way. |
 
 ## Branches
 

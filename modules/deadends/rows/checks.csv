@@ -7,3 +7,4 @@ DE5,error,"A sealed prefix of deadends.csv was changed.","The log is append-only
 DE6,error,"A row is not independent but names no source run.","A run handed on after another model stopped (or copied from another model's answer) is not a second witness; say where it came from."
 DE7,warn,"A branch is called to-human.","Several families stop the same work on their own: our human hears about it with the rows (P56)."
 DE8,warn,"A branch is called not-the-branch or one-witness and has not been tried again for 14 days.","Reopen candidates go stale quietly; this keeps them on the hunt."
+DE9,warn,"A row on a branch is dated before a row written ahead of it.","Calls go by when a run happened, not when it was written down, so a late report of an old failure stays history; the warning keeps a person looking until run dates mean the same thing to every writer."

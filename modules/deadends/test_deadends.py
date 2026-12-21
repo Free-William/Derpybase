@@ -42,7 +42,7 @@ class Calls(unittest.TestCase):
         self.assertEqual(call(row(), row(run="r2")), "stubborn")
 
     def test_a_handed_on_run_is_not_a_second_witness(self):
-        self.assertEqual(call(row(), row(family="openai", run="r2", independent="no", source="r1")), "stubborn")
+        self.assertEqual(call(row(), row(family="openai", run="r2", independent="no", source="r1")), "one-witness")
 
     def test_a_deterministic_tool_is_enough(self):
         self.assertEqual(call(row(cause="test-fail", family="tool")), "dead")
@@ -86,6 +86,22 @@ class Calls(unittest.TestCase):
     def test_dependent_rows_alone_are_no_witness(self):
         self.assertEqual(call(row(independent="no", source="g")), "dependent-only")
 
+    def test_a_late_report_of_an_old_failure_is_history(self):
+        self.assertEqual(call(row(at="2026-12-01"), row(cause="revived", at="2026-12-10", run="p"),
+                              row(at="2026-12-05", family="openai", run="late")), "revived")
+
+    def test_out_of_order_results_line_up_by_date(self):
+        a = [row(at="2026-12-10", run="new", family="openai"), row(at="2026-12-01", run="old"),
+             row(cause="revived", at="2026-12-05", run="p", family="google")]
+        self.assertEqual(call(*a), "one-witness")
+
+    def test_stubborn_needs_the_same_failure(self):
+        self.assertEqual(call(row(), row(cause="timeout", run="r2")), "one-witness")
+        self.assertEqual(call(row(cause="timeout"), row(cause="timeout", run="r2")), "stubborn")
+
+    def test_two_families_timing_out_is_not_one_family(self):
+        self.assertEqual(call(row(cause="timeout"), row(cause="timeout", family="openai", run="r2")), "agreed-unsure")
+
     def test_a_person_saying_no(self):
         self.assertEqual(call(row(cause="refused", family="human")), "closed-by-person")
 
@@ -123,6 +139,9 @@ class Checks(unittest.TestCase):
 
     def test_de7_to_human_is_flagged(self):
         self.assertIn("DE7", trip(row(cause="safety-stop")) | trip(row(cause="safety-stop", branch="task:team-round", family="google", run="g1")))
+
+    def test_de9_written_out_of_date_order(self):
+        self.assertIn("DE9", trip(row(at="2026-12-01", branch="ci:forks/gate")))
 
     def test_de8_stale_reopen_candidate(self):
         self.assertIn("DE8", trip(row(at="2026-11-01", branch="task:old")))

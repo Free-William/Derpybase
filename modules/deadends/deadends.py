@@ -45,7 +45,7 @@ COLUMNS = {
     "families": ["family", "who", "counts_for_agreement", "says"],
     "refs": ["prefix", "source", "parent", "says"],
     "signals": ["order", "call", "cause", "fault", "family", "families_at_least", "runs_at_least", "revived", "all_rows",
-                "means", "next"],
+                "same", "means", "next"],
     "checks": ["id", "severity", "says", "why"],
     "seals": ["rows", "sha256", "sealed_at", "note"],
 }
@@ -138,6 +138,10 @@ def call_for(rows, data):
     # Only what happened since the last independent pass counts: a failure fixed since is history, not evidence
     # (Codex on BEAST, C61), and a dependent pass (a trace that saw another model's answer) resets nothing, so a late
     # one can't hide the failures before it (Codex on DERPY, C61).
+    # Rows count in the order they happened (their date), not the order they were written down: a late report of an
+    # old failure is history behind a newer pass, and independent results that arrive out of order still line up
+    # (Codex on BEAST and DERPY, C61). Same-day rows keep the log's order; DE9 flags a log written out of order.
+    rows = [r for _, r in sorted(enumerate(rows), key=lambda x: (x[1]["at"][:10], x[0]))]
     passes = [i for i, r in enumerate(rows) if r["cause"] == "revived" and r["independent"] == "yes"]
     since = rows[passes[-1] + 1:] if passes else rows
     live = [r for r in since if r["cause"] != "revived"]
@@ -153,6 +157,14 @@ def call_for(rows, data):
                if fits(s["cause"], r["cause"]) and fits(s["fault"], fault.get(r["cause"])) and fits(s["family"], r["family"])]
         if s["all_rows"] == "yes" and len(hit) < len(live):
             continue  # e.g. not-the-branch: one harness row must not outvote a witness against the branch itself
+        if s["same"]:
+            # e.g. stubborn: several runs must be the same failure (one family, one cause), not different ones lumped
+            # together (Codex on BEAST, Antigravity on DERPY, C61). Take the largest such group.
+            keys = s["same"].split("+")
+            groups = {}
+            for r in hit:
+                groups.setdefault(tuple(r[k] for k in keys), []).append(r)
+            hit = max(groups.values(), key=lambda g: len({r["run"] for r in g}), default=[])
         fams = {r["family"] for r in hit if r["independent"] == "yes" and counts.get(r["family"])}
         runs = {r["run"] for r in hit}
         if revived or (hit and len(fams) >= int(s["families_at_least"]) and len(runs) >= int(s["runs_at_least"])):
@@ -219,6 +231,13 @@ def check(data, today=None):
             if (today - _days(last)).days <= STALE_DAYS:
                 continue
             flag("DE8", f"{c['branch']}: a reopen candidate ({c['call']}) last failed on {last}")
+    latest = {}
+    for i, r in enumerate(data["deadends"], 2):
+        b, day = r["branch"], r["at"][:10]
+        if b in latest and day < latest[b]:
+            flag("DE9", f"deadends.csv line {i} ({b}): dated {day}, written after a row dated {latest[b]}; "
+                        "calls go by date, so say in the row why it came late")
+        latest[b] = max(latest.get(b, day), day)
     return bad
 
 

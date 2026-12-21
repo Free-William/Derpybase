@@ -1,0 +1,36 @@
+PASS
+
+Scope: R9 only (lone "i" -> "I"), plus how R5-R8, R10, R11, R12 and the fence/code handling interact with it. Hand trace of D4.py; nothing was run.
+
+Mechanism: _LONE_I = (?:^|(?<=[ ,;:!?'"]))i(?=\Z|[ ,;:!?'"]) is applied in _rewrite_piece after R5-R8, once per text piece outside code spans. ^ and \Z are the piece's start and end, which matches R9's "start or end of the text piece". The lookbehind and lookahead sets are exactly the spec's set: space, , ; : ! ? ' ". Period is not in the set, so "i." and "i.e." do not match.
+
+R9 examples:
+- "i" -> "I". Match at ^ and \Z. PASS.
+- "i'm" -> "I'm". Match at ^, lookahead "'". PASS.
+- "i.e." -> unchanged. Lookahead sees "." which is not in the set. PASS.
+- "pi" -> unchanged. No ^, and the lookbehind sees "p". PASS.
+
+Tricky inputs I traced by hand:
+1. "i i" -> "I I". The first match consumes index 0. The second "i" has a space lookbehind (the lookbehind reads the original string) and \Z lookahead. Result "I I". Then R10's case-insensitive repeat rule sees "I I" and reduces it to "I". Spec says R9 then R10 gives "I", and the code agrees. PASS.
+2. "i,i" -> R6 first gives "i, i" (comma followed by letter gets a space). R9 then gives "I, I". Spec-consistent. PASS.
+3. "`x`i" -> piece "i" starts at ^ so it becomes "I", giving "`x`I". The spec says start of text piece counts and R4 says rules work per piece, so this is the literal reading. PASS (flagged as a reading, not a defect).
+4. "i (x)" -> "(" is not in the set, so the "i" before it is lookahead-unmatched only if followed by "(". Here it is followed by a space, so it becomes "I (x)". Correct.
+5. "(i)" -> unchanged. "(" is not in the R9 lookbehind set, and ")" is not in the lookahead set. Spec-literal. PASS.
+6. "i-" and "i--x": "-" is not in the set, so "i-" is unchanged. For "i--x", R8 runs first and gives "i — x" (space each side), then R9 gives "I — x". PASS.
+7. "wait i ," -> R5 gives "wait i," and R9 then sees a space before and "," after, giving "wait I,". PASS.
+8. "i;x" -> R6 gives "i; x", R9 gives "I; x". PASS.
+9. "\"i\"" -> R9 lookbehind and lookahead both accept the straight quote in the raw text, giving "\"I\"", then R12 curls it. PASS.
+10. "don'i" -> "don'I". The apostrophe is in the spec's set, so spec-literal. Noted as odd-looking but correct.
+11. Fenced lines such as "i" inside a ``` block are copied raw and never reach _rewrite_piece. PASS.
+
+Other rules leaving R9 alone:
+- R10 is case-insensitive, so R9's change from "i" to "I" does not break repeat detection, and R10 does not change "I" back. PASS.
+- R11 only lowercases ASCII a-z, so "I" is never changed again. A sentence-initial "i" becomes "I" through R9 first, so R11 has nothing to do. PASS.
+- R12 only changes quotes. R9 reads the raw straight quote before R12 runs, which matches the spec's order. PASS.
+- R5-R8 cannot create or remove a lone-i context except as the spec describes (R5 removing a space before punctuation, R6 adding a space after a comma, colon, or semicolon). Both traces above agree with the spec. PASS.
+
+Observations, not failures:
+- The spec's set does not include "." on the right side, so "i." at the end of a sentence stays lowercase. That follows the literal R9 text. If the author intended "i." to count as a lone word, the set would need ".". This is a spec question, not a code defect.
+- The spec's set also does not include "-" or brackets, so "(i)" and "i-" stay lowercase, again per the literal text.
+
+Smallest code change needed: none.

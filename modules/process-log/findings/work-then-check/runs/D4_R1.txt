@@ -1,0 +1,20 @@
+PASS
+
+R1 (fenced blocks) traced by hand against /tmp/wc/runs/D4.py, tidy() lines 112-152.
+
+Logic checked:
+- Fence test is line.strip().startswith("```") (line 116). Matches "content after stripping whitespace starts with ```".
+- Outside a fence, a fence line sets in_fence and is appended raw (lines 122-125).
+- Inside a fence, every line is appended raw; a fence line clears in_fence (lines 117-121). Any fence line closes, including one with extra text such as "``` foo", which matches "the next such line closes it".
+- Raw items skip _clean_line, the R3 blank collapse, and the R11 pass, so fence contents are copied exactly.
+- Raw items are not "blank", so fence lines and blank lines inside fences are never collapsed or dropped. The trailing-blank pop (lines 133-134) stops at a raw item.
+- An unclosed fence stays in_fence to the end of the input, so every later line is raw (runs to end of text).
+
+Traces:
+1. Input "a\n```\n  x  --  y\n```\nb  i" -> output "A\n```\n  x  --  y\n```\nB I". Fence and interior copied exactly. "a" and "b" are capitalized by R11 only, which is correct.
+2. Input "```\ncode\n\n" (unclosed, trailing blank lines) -> output "```\ncode\n\n". Copied exactly.
+3. Input "```py\nx=1\n   ```  \nafter" -> output "```py\nx=1\n   ```  \nAfter". The indented closing fence with trailing spaces closes the block; "after" is processed normally by R11.
+
+Other rules: none of R2-R12 touch raw lines. The only interaction is R11, which correctly treats the first text line after a fence line as a paragraph start.
+
+No failing input found. No code change needed for R1.

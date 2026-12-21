@@ -1,0 +1,5 @@
+table,name,label,kind,from,bin,start,end,step,cycle,target,target_cols,target_key,edges,names,fill,order,source,about
+orders,state,State,dim,,,,,,,,,,,,,,State,"The customer's state"
+orders,order_date,Order date,datetime,,,,,,,,,,,,,,Order Date,"Day the order was placed (the file writes it day/month/year)"
+orders,quarter,Quarter,time,order_date,quarter,,,,,,,,,,0,,Order Date,"Order date cut to its quarter. fill 0: a quarter with no orders is a zero, so every line runs unbroken (the challenge's advanced ask, with no ZN(LOOKUP()))"
+orders,sales,Sales,num,,,,,,,,,,,,,,Sales,"Sale amount on the order line, in US dollars"

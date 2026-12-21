@@ -1,0 +1,5 @@
+view,layer,mark,y,when,style,about
+w04,1,bar,sales,sort=total,stack topn_sales rest_sales,"Bars sized by sales, the top N part lit"
+w04,2,text,sales,sort=total,end,"Total at the end of each bar"
+w04,3,bar,topn_share,sort=share,percent topn_sales rest_sales,"100% bars, top N share lit"
+w04,4,text,topn_share,sort=share,end,"Top N % at the end"

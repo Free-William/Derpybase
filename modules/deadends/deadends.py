@@ -141,6 +141,10 @@ def call_for(rows, data):
     passes = [i for i, r in enumerate(rows) if r["cause"] == "revived" and r["independent"] == "yes"]
     since = rows[passes[-1] + 1:] if passes else rows
     live = [r for r in since if r["cause"] != "revived"]
+    # A branch may start with traces of an external pass. Let the dependent-only
+    # signal count those reports when there is no local outcome to annotate.
+    if not passes and not live:
+        live = rows
     revived = bool(passes) and not live
     for s in sorted(data["signals"], key=lambda s: int(s["order"])):
         if s["revived"] != ("yes" if revived else "no"):
@@ -204,11 +208,17 @@ def check(data, today=None):
         if n > len(data["deadends"]) or prefix_sha(path, n) != s["sha256"]:
             flag("DE5", f"the first {n} rows of deadends.csv no longer match their seal ({s['sealed_at']})")
     today = today or datetime.date.today()
+    # Keep the latest report date in calls.csv, but a delayed pass trace
+    # cannot refresh the retry clock for an unresolved failure.
+    last_failure = {r["branch"]: r["at"] for r in data["deadends"] if r["cause"] != "revived"}
     for c in calls(data):
         if c["call"] == "to-human":
             flag("DE7", f"{c['branch']}: families {c['families']} stopped it on their own; tell our human (P56)")
-        if c["call"] in ("not-the-branch", "one-witness") and (today - _days(c["last"])).days > STALE_DAYS:
-            flag("DE8", f"{c['branch']}: a reopen candidate ({c['call']}) untouched since {c['last']}")
+        if c["call"] in ("not-the-branch", "one-witness"):
+            last = last_failure[c["branch"]]
+            if (today - _days(last)).days <= STALE_DAYS:
+                continue
+            flag("DE8", f"{c['branch']}: a reopen candidate ({c['call']}) last failed on {last}")
     return bad
 
 

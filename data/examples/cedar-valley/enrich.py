@@ -144,7 +144,10 @@ def main(argv):
         cost_index = float(county["cost_index"]) * float(prod["cost_index"])
         mine = set(conds[mid])
 
+        prov_of = {}
+
         def claim(service, day, dx1, dx2="", los=0, status=None, paid_on=None, adjusts=""):
+            # a reprocessed claim keeps the provider of the claim it adjusts; the draw still happens so later rows stay the same
             s = svc[service]
             n["claims"] += 1
             cid = "CLX%09d" % n["claims"]
@@ -162,6 +165,9 @@ def main(argv):
                                               "ip": "hospital", "urgent": "urgent", "lab": "lab", "lab_a1c": "lab",
                                               "lab_kidney": "lab"}.get(service, "specialist")
             prov = mem["pcp_id"] if service in ("pcp", "wellness", "tele") else provider_for(mem["county"], kind)
+            if adjusts:
+                prov = prov_of[adjusts]
+            prov_of[cid] = prov
             CW.writerow([{"claim_id": cid, "member_id": mid, "provider_id": prov, "claim_type": s["claim_type"], "service": service,
                           "pos": s["pos"], "rev_code": s["rev_code"], "service_month": day.isoformat()[:7], "from_date": day.isoformat(),
                           "thru_date": (day + dt.timedelta(los)).isoformat(), "paid_date": paid_date.isoformat(),

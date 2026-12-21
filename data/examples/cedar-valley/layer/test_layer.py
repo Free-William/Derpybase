@@ -113,6 +113,8 @@ def t_generator(base, full):
     re = [c for c in claims if c["adjusts_claim_id"] and by.get(c["adjusts_claim_id"], {}).get("status") == "denied"]
     check("retro claims: denied first, then paid after the plan learned", re and all(
         by[c["adjusts_claim_id"]]["paid_date"] < c["paid_date"] and c["status"] == "paid" for c in re))
+    check("a reprocessed claim keeps the provider of the claim it pays", all(
+        by[c["adjusts_claim_id"]]["provider_id"] == c["provider_id"] for c in re))
     rare = {r["condition"] for r in rows(os.path.join("..", "spec", "rare_conditions.csv"))}
     check("rare conditions appear in the sample", any(cond.get(m, set()) & rare for m in members))
 

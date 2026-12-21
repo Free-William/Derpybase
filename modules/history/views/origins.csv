@@ -643,6 +643,7 @@ at,kind,ref,title
 2026-12-16T02:24:08Z,fork,fork:tongue-voice-marks,How does the little voice mark where a value comes from: (here it is 15) or [here: 15]?
 2026-12-16T07:50:48Z,fork,fork:studio-example-data,What replaces the Bluebonnet health plan as Studio's example data?
 2026-12-16T21:03:13Z,fork,fork:tongue-code,How does Derpish become Python and SQL (and later other languages)?
+2026-12-16T21:06:24Z,fork,fork:code-as-layer,"How do we see our code like a semantic layer, with repeated code as templates plus fill rows?"
 2026-12-16T23:38:26Z,fork,fork:tongue-tiers-two,"How many tiers does Derpish have, and where does a field's vocabulary live?"
 2026-12-17,rule,process:40 U10,"New universal rule: politically charged topics, datasets and creators are fine when they pass the Mister Rogers test; we don't protect powerful people while the"
 2026-12-17,rule,process:41 P49,"New rule: the Carlin rule for satire, Carlin's methods for Rogers' aims. Punch up, never down: aim at power and harmful acts, never at the misled or the people "
@@ -650,5 +651,32 @@ at,kind,ref,title
 2026-12-18,rule,process:43 P51,"New rule: enthusiastically apply established, human-tested usability principles (Nielsen's heuristics, Fitts's and Hick's laws, Gestalt grouping, WCAG, plain la"
 2026-12-18,rule,process:44 P52,New rule: carry the always-on spine and consult the rest. Each task runs process.py brief (by situation or task words) and works by the spine plus only the rule
 2026-12-18,rule,process:45 P53,"New rule: hunt pruned forks. For any layer we lean on (ways of managing work, rules and laws, methods, languages, standards, interfaces, our own rules), list wh"
+2026-12-18T21:38:14Z,fork,fork:studio-wasm-million,"Where does Studio's compute for a million-row dashboard run: in the tab on Derpish WebAssembly, on a server, or in plain JavaScript?"
+2026-12-18T21:38:16Z,fork,fork:studio-million-marks,How does Studio draw a mark per row at a million rows?
+2026-12-18T21:38:17Z,fork,fork:studio-million-tally,How do cross-filter counts get tallied per tile?
+2026-12-18T23:14:16Z,fork,fork:studio-scale-layer,How does the cross-source semantic layer reach time-valid tall attributes for member-month questions?
+2026-12-19,rule,process:48 P56,"New rule: when a model's safety check stops a run (a refusal or a policy flag), the agent notes what was stopped, the flag text, the model and where the packet "
+2026-12-19,rule,process:49 P56,"P56 amended: safety stops are kept as comparable rows in modules/process-log/rows/safety-stops.csv (date, model, family, setting, kind of task, flag text, where"
+2026-12-19,rule,process:50 P57,"New rule: every dead-end on a branch (test fail, wrong answer, missing feature, timeout, can't-do, safety stop, cut scope, our own harness or setting) is a row "
+2026-12-19,rule,process:51 P58,"New rule: gate both ends, carry little in between. A begin gate (gates.py begin) and a finish gate (gates.py finish --run) pull situational validation, trees an"
+2026-12-19,rule,process:53 P60,"New rule: a community is its core, not a model. Its core is its trait and word pack in sizes per machine, its Self storage and its breakouts in shared packs (De"
+2026-12-19T00:06:02Z,fork,fork:studio-data-games,"Can a game be mostly the live dashboard itself, at in-tab speed?"
 2026-12-19T01:08:34Z,fork,fork:pruned-store,Where do pruned forks live as rows?
 2026-12-19T01:08:34Z,fork,fork:g3-rowdiff,How far to take diff-by-meaning for rows (pruning G3)?
+2026-12-19T04:43:54Z,fork,fork:pocket-kin-model-shape,"Does each home get its own tuned core model, or do all homes share one model with per-home prompts?"
+2026-12-19T18:58:48Z,fork,fork:translator-packs,"How does one translator carry many Dialect packs, including packs that disagree: all trained in with tags, or core in the weights with packs added on top?"
+2026-12-19T19:18:34Z,fork,fork:studio-fractal-zoom,"Where does each level of the patient zoom get its rows: in the tab, or one query per level?"
+2026-12-19T22:34:34Z,fork,fork:deadends-store,"Where do dead-ends on a branch live as rows, so agreement across families can be counted?"
+2026-12-20,rule,process:52 P59,"New rule: do the work, then make sure you did it right. After each step of multi-step work, check that step against the requirements it touched and the ones alr"
+2026-12-20T05:26:09Z,fork,fork:feel-library-guidb,"How do we learn from Game UI Database's 55,000 game screenshots?"
+2026-12-20T06:47:54Z,fork,fork:tongue-writer-sheet,"After word-removal runs (80 words kept meaning within noise), how do rarely used words leave the writer's view?"
+2026-12-20T08:42:12Z,fork,fork:b21-kick,How can a listener inspect clip overlap?
+2026-12-20T09:28:00Z,fork,fork:b29-revival-matcher,How should dormant decision forks be matched to changed assumptions for revival triage?
+2026-12-20T18:13:11Z,fork,fork:tongue-f7-exceptions,"Close the strict-judge f6 losses (exceptions and keeping, before/after, thresholds) before the word freeze: new words, or writer habits alone?"
+2026-12-20T21:52:13Z,fork,fork:walk-to-rows,"How much of our code can be rows, a Mad Libs card, or must stay host code, measured from the kernel up?"
+2026-12-21T00:25:00Z,fork,fork:workouts-beast,Which view should open first across W05–08?
+2026-12-21T01:22:47Z,fork,fork:mistakes-home,Where does the catalogue of mistake kinds live?
+2026-12-21T01:22:48Z,fork,fork:mistakes-unfiled,What happens to a source row nobody has filed under a kind?
+2026-12-21T01:47:06Z,fork,fork:english-rules-beast,How far can train-only English phrase rows go on BEAST?
+2026-12-21T03:27:08Z,fork,fork:mistakes-merges,Which kinds does the blind round merge?
+2026-12-21T06:28:59Z,fork,fork:part-name-ai-work,What do we call the part that points the discipline at AI work?

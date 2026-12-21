@@ -125,6 +125,29 @@ class RoundTrips(unittest.TestCase):
         self.assertEqual(b.diff(self.c0, b.canonical(ir2)), [])
         self.assertEqual(ir2["holds"], self.ir["holds"])
 
+    def test_powerbi_date_hint_after_type_edit(self):
+        table = self.ir["tables"][0]
+        table["columns"].append({"name": "service_day", "datatype": "date", "description": "Visit day"})
+        bim = b.to_bim(self.ir)
+        col = next(c for c in bim["model"]["tables"][0]["columns"] if c["name"] == "service_day")
+        folder = os.path.join(self.tmp, "date-model")
+        b.write_tmdl(self.ir, folder)
+        path = os.path.join(folder, "tables", table["name"] + ".tmdl")
+        with open(path, encoding="utf-8") as f:
+            original = f.read()
+        prefix, tail = original.split("column service_day", 1)
+        for native, expected in (("dateTime", "date"), ("string", "string"), ("int64", "int64")):
+            col["dataType"] = native
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(prefix + "column service_day" + tail.replace("dataType: dateTime", "dataType: " + native, 1))
+            for fmt, restored in (("bim", b.import_bim(json.dumps(bim))), ("tmdl", b.import_tmdl(folder))):
+                with self.subTest(fmt=fmt, native=native):
+                    field = next(c for c in b.table(restored, table["name"])["columns"] if c["name"] == "service_day")
+                    self.assertEqual(field["datatype"], expected)
+                    self.assertEqual(field["description"], "Visit day")
+                    issues = [r for r in restored["inventory"]["unresolved"] if "service_day" in r["item"]]
+                    self.assertEqual(len(issues), int(native != "dateTime"))
+
     def test_tds(self):
         ir2 = b.import_tableau(b.to_tds(self.ir))
         self.assertEqual(b.diff(self.c0, b.canonical(ir2)), [])

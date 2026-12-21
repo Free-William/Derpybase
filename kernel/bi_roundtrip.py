@@ -203,9 +203,9 @@ _PBI_FMT = [(re.compile(r"^\\?\$(#,0(?:\.(0+))?);-\\?\$\1;\\?\$\1\Z"), lambda m:
             (re.compile(r"^#,0\.(0+)$"), lambda m: "decimal:%d" % len(m.group(1))),
             (re.compile(r"^0(\.(0+))?%$"), lambda m: "percent:%d" % len(m.group(2) or "")),
             (re.compile(r"^yyyy-mm-dd$", re.I), lambda m: "date")]
-_TAB_FMT = [(re.compile(r'^c"\$"#,##0(\.(0+))?;'), lambda m: "currency:USD:%d" % len(m.group(2) or "")),
+_TAB_FMT = [(re.compile(r'^c"\$"(#,##0(?:\.(0+))?);-"\$"\1\Z'), lambda m: "currency:USD:%d" % len(m.group(2) or "")),
             (re.compile(r"^n#,##0;-#,##0$"), lambda m: "integer"),
-            (re.compile(r"^n#,##0\.(0+);"), lambda m: "decimal:%d" % len(m.group(1))),
+            (re.compile(r"^n#,##0\.(0+);-#,##0\.\1\Z"), lambda m: "decimal:%d" % len(m.group(1))),
             (re.compile(r"^p0(\.(0+))?%$"), lambda m: "percent:%d" % len(m.group(2) or ""))]
 
 
@@ -2517,6 +2517,22 @@ def _unflag(root):
     return root
 
 
+def _tableau_format(ir, col, pay, name):
+    native = col.get("default-format") or None
+    if pay and "format" in pay:
+        try:
+            rendered = fmt_to_tableau(pay["format"])
+        except (AttributeError, TypeError, ValueError):
+            rendered = object()
+        # A date hint has no Tableau rendering. Keep it when the attribute is absent.
+        if rendered != native:
+            pay.pop("format")
+            ir["inventory"]["unresolved"].append({
+                "item": "column [%s]" % name,
+                "why": "DERPY format conflicts with Tableau default-format, kept native format"})
+    return fmt_from("tableau", native)
+
+
 def import_tableau(path_or_text, path=None):
     """Read a .tds, .twb or .tdsx. A workbook may hold several data sources: each is imported; the first that isn't
     Parameters is the model (others go into the inventory)."""
@@ -2613,18 +2629,27 @@ def import_tableau(path_or_text, path=None):
                 c["summarize"] = {v.lower(): k for k, v in _TAB_AGG_OUT.items()}.get((col.get("aggregation") or "sum").lower(), "sum")
             else:
                 c["summarize"] = "none"
-            c["format"] = fmt_from("tableau", col.get("default-format"))
+            c["format"] = _tableau_format(ir, col, pay, nm)
             c["hidden"] = col.get("hidden") == "true"
             al = col.find("aliases")
             if al is not None:
                 c["value_labels"] = {a.get("key").strip('"').replace('""', '"'): a.get("value") for a in al.findall("alias")}
-            # Tableau distinguishes date from datetime. Never let a stale hint undo a known local type.
+            # Desktop can override the source metadata on the field itself.
             native = local_types[nm]
+            declared = col.get("datatype")
+            if declared in _FROM_TAB:
+                if native in _FROM_TAB and native != declared:
+                    ir["inventory"]["unresolved"].append({
+                        "item": "column %s.%s" % (t["name"], c["name"]),
+                        "why": "Tableau column datatype %s conflicts with local-type %s, kept column datatype"
+                               % (declared, native)})
+                native = declared
+                c["datatype"] = _FROM_TAB[native]
             if pay and pay.get("datatype") == "date" and native in _FROM_TAB and c["datatype"] != "date":
                 pay.pop("datatype")
                 ir["inventory"]["unresolved"].append({
                     "item": "column %s.%s" % (t["name"], c["name"]),
-                    "why": "DERPY date hint conflicts with Tableau local-type %s, kept native type" % native})
+                    "why": "DERPY date hint conflicts with Tableau type %s, kept native type" % native})
             _restore(c, pay, desc)
             if not c.get("caption") or c["caption"] == c["name"]:
                 c.pop("caption", None)
@@ -2637,7 +2662,7 @@ def import_tableau(path_or_text, path=None):
     home = ir["tables"][0]
     for col, nm, pay, desc, formula in calcs:
         ms = {"name": col.get("caption") or nm, "expression": {"tableau": formula},
-              "format": fmt_from("tableau", col.get("default-format")), "hidden": col.get("hidden") == "true"}
+              "format": _tableau_format(ir, col, pay, nm), "hidden": col.get("hidden") == "true"}
         _restore(ms, pay, desc)
         names[nm] = ("measure", ms["name"])
         if col.get("role") == "measure":

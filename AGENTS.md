@@ -18,7 +18,7 @@ A Universal Data Curation System for people and AIs: a way of keeping informatio
 
 <!-- footprint:start -->
 <!-- Drawn from spec/footprint/rows by spec/footprint/build.py. Change the rows and rerun; don't edit this block. -->
-**A DERPYBase means the whole footprint, not only the store.** A DERPYBase is everything one curation takes in, moves, builds and sends out: its inputs, its ETL, the store at its waist, the semantic layers built over it and its outputs, each recorded in rows. Every part, and how far each is built, is in [the footprint](spec/footprint/README.md).
+**A DERPYBase means the whole footprint, not only the store.** A DERPYBase is everything one curation takes in, moves, builds and sends out: its inputs, its ETL in both directions, the store at its waist, the semantic layers built over it, its outputs and drafts, and the trail that ties them together, each recorded in rows. Every part, and how far each is built, is in [the footprint](spec/footprint/README.md).
 <!-- footprint:end -->
 
 **What's built on the pattern today** (each with its evidence in [STATUS.md](STATUS.md)):

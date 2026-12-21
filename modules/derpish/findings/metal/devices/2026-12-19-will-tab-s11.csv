@@ -1,0 +1,13 @@
+device,program,rung,check rows,agree,ms at 1M rows,M rows/s at 1M,ms at 4M rows,M rows/s at 4M
+Samsung Galaxy Tab S11,is a fair roll,CPU WebAssembly SIMD,20000,20000,8.30,126,32.90,127
+Samsung Galaxy Tab S11,is a fair roll,GPU WebGPU word32,20000,20000,6.20,169,11.90,352
+Samsung Galaxy Tab S11,is a fair roll,GPU WebGPU coop32,20000,20000,4.40,238,13.70,306
+Samsung Galaxy Tab S11,is a fair roll,GPU WebGPU 1row,20000,20000,4.70,223,8.70,482
+Samsung Galaxy Tab S11,action roll,CPU WebAssembly SIMD,20000,20000,6.80,154,28.00,150
+Samsung Galaxy Tab S11,action roll,GPU WebGPU word32,20000,20000,12.00,87,26.80,157
+Samsung Galaxy Tab S11,action roll,GPU WebGPU coop32,20000,20000,4.90,214,9.60,437
+Samsung Galaxy Tab S11,action roll,GPU WebGPU 1row,20000,20000,5.10,206,8.30,505
+Samsung Galaxy Tab S11,is risky,CPU WebAssembly SIMD,20000,20000,2.50,419,7.10,591
+Samsung Galaxy Tab S11,is risky,GPU WebGPU word32,20000,20000,4.60,228,7.80,538
+Samsung Galaxy Tab S11,is risky,GPU WebGPU coop32,20000,20000,4.60,228,11.20,374
+Samsung Galaxy Tab S11,is risky,GPU WebGPU 1row,20000,20000,5.40,194,6.80,617

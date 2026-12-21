@@ -1,0 +1,24 @@
+PASS
+
+Scope: R4 only (inline code spans), and whether R5-R12 leave code spans alone. Checked by hand-tracing /tmp/wc/runs/D4.py (_clean_line, _rewrite_piece, _capitalize_sentence_starts, _ends_sentence, _is_abbreviation_period). No code was run and D4.py was not edited.
+
+R4 has no worked examples of its own, so the traces below cover its stated behaviour.
+
+Checked and correct:
+1. Pairing. _clean_line takes all backtick positions and drops the last one when the count is odd, then pairs the rest left to right. "a `b `c` d" -> pair (2,5) is code, the final "`" is ordinary text. "`a`b`" -> code "`a`", then "b`" as text. "`hello world" -> no pair, whole line is text.
+2. Code pieces are untouched. Code pieces skip R2 (_SPACE_RUN is applied only to non-code), skip _rewrite_piece, and get mask True. "x `a  ,  b` y" -> "x `a  ,  b` y". "  ` x  ` " -> "` x  `".
+3. Piece isolation. "wait `x` ..." -> "wait `x`…" (space before "..." removed by R5 in the trailing piece, then R7). "a,`b`" stays unchanged (no letter follows the comma inside its piece). "`x`,b" -> "`x`, b". "Use `a``b` now" -> code "`a`" and "`b`" preserved.
+4. R10 and R9 across code. "`x` the the" -> "`x` the". "`x` i think" -> "`x` I think". "`a` a a" -> "`a` a". "`the` the" is not changed (the code word is not a repeat source).
+5. R11 with code. "`x`. the end" -> "`x`. The end". "Done. `x` is ok." -> the "`" start is skipped. "a `b. c` d" -> the period inside code is ignored. A previous line ending in "`x.`" does not end a sentence. A previous line ending in "`x`." does.
+6. Line-level helpers. Whitespace-only line -> None (blank). Leading/trailing whitespace pieces are stripped and then dropped when empty.
+
+Tricky inputs traced by me:
+A. "Note: `x` ; y, and `z` ...": code kept, "; y" becomes "`x`; y", "`z`…" is not touched inside code. Result "Note: `x`; y, and `z`…"? Trace: piece " ; y, and " -> R5 "; y, and " then R6 ", and" stays; piece " ..." -> "…". Output "Note: `x`; y, and `z`…". Code content is unchanged.
+B. "`a`i`b`" -> "`a`I`b`". The lone "i" is a separate piece, and R9 treats the piece start as a word boundary, as the R9 text says ("start or end of the text piece"). This is a literal reading of R9, not a bug.
+C. "i think `x" (unpaired trailing backtick) -> "I think `x". The unpaired backtick stays as text.
+
+Notes (not failures of R4; they follow the literal wording of other rules):
+- R8 across a code boundary: "a -- `x`" stays unchanged, and "a `x`--b" stays unchanged. R4 says R8 works on each piece on its own, so it cannot see the backtick. A reader expecting the em dash there would need R4 to say otherwise.
+- R12 at a piece start: "`x`\"quoted\"" -> "`x`“quoted”", but a closing quote that directly follows a code span would also become “, because R12 says a " at the start of its text piece becomes “. This is the literal R12 rule, but it gives wrong typography in that case.
+
+No change required for R4. Smallest change: none.

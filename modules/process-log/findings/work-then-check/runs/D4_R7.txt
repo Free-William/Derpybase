@@ -1,0 +1,32 @@
+PASS
+
+R7 hand trace of D4.py (tidy), checked against R7 and the rules that must leave it alone.
+
+Relevant code:
+- _ELLIPSIS = (?<!\.)\.\.\.(?!\.)  applied in _rewrite_piece after R5 (space-before-punct removal) and R6, once per non-code piece.
+- Pieces are split on code spans in _clean_line, so R7 never looks across a code span (as R4 requires).
+
+Spec examples:
+1. "wait ..." -> R2 leaves "wait ..."; R5 removes the space before "." -> "wait..."; R7 matches the 3-dot run (no dot before, none after) -> "wait…". PASS.
+2. "a...." (four dots) -> at each start index the lookbehind or lookahead rejects the match -> unchanged. PASS.
+3. "a.." (two dots) -> no 3-dot match -> unchanged. PASS.
+
+Tricky inputs I traced:
+4. "a . . ." -> R5 removes all three spaces (each is followed by "."), giving "a..." -> R7 -> "a…". Follows the R5-before-R7 order the spec implies. PASS.
+5. "`x`..." -> pieces are "`x`" (code, untouched) and "..." (text). The piece "..." has no dot before it inside the piece, so -> "`x`…". PASS.
+
+Other checks:
+- "....." (five dots) -> unchanged, since every candidate start is blocked by the lookbehind or lookahead. PASS.
+- "1...2" -> "1…2"; "x...y" -> "x…y". PASS.
+- "..`c`." -> pieces "..", "`c`", "." are separate, so no run of three is formed. Matches R4 (per-piece rules). PASS.
+- A line consisting only of "..." -> "…", and it is not treated as blank. PASS.
+
+Interaction with other rules (none disturbed by R7):
+- "…" is not touched by R6 (only , ; : are), R8 (hyphens), R9 (the set after "i" does not include "…", so "i ..." -> "i…" stays lowercase), R10, R12 (no quote characters), or _SPACE_RUN.
+- R11 sentence-start rules only test . ! ? as terminators, so "…" is not a terminator. Literal reading of R11 is followed.
+
+Notes (ambiguities, not failures):
+- "Done. ... Next": R5 removes the space between "Done." and "...", so the run becomes four dots and R7 leaves it as "Done.... Next". This follows the stated order (R5 before R7). If the spec intended the original three-dot run to be converted, this would differ. Flagging for the author; no change made.
+- Because R7 turns "..." into "…" before R11 runs, a sentence ending in "..." no longer counts as ending a sentence for R11 (the spec's R11 lists only . ! ?). Literal reading followed; no change made.
+
+No code change needed for R7. D4.py was not edited.

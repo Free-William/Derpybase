@@ -52,7 +52,7 @@ def read_back(unit, v):
     if unit == "day":
         return EPOCH + dt.timedelta(days=v)
     if unit == "week":
-        return (EPOCH + dt.timedelta(days=v)).isoformat()
+        return EPOCH + dt.timedelta(days=v)  # week of gives the Monday as a day (B35 weekly probe, 2026-12-19)
     if unit == "month":
         return "%04d-%02d" % (v // 12, v % 12 + 1)
     if unit == "quarter":
@@ -181,7 +181,7 @@ class Program:
         return self.unit(a, unknown_input=None, kinds=kinds)
 
     CAL = {"month": lambda t: int(t[:4]) * 12 + int(t[5:7]) - 1, "quarter": lambda t: int(t[:4]) * 4 + int(t[6]) - 1,
-           "year": lambda t: int(t), "week": lambda t: day_number(dt.date.fromisoformat(t)),
+           "year": lambda t: int(t), "week": lambda t: day_number(t if isinstance(t, dt.date) else dt.date.fromisoformat(t)),
            "day": lambda t: day_number(dt.date.fromisoformat(t))}
 
     def same_kind(self, word, args, leaves, kinds, convert=True):

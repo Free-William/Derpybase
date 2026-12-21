@@ -7,6 +7,8 @@ and semantic layers that get created. The definition and its parts are rows in s
 - stages.csv: inputs, ETL, store, semantic layers, outputs, trail;
 - kinds.csv: the three ways a part belongs (owned rows, generated, described);
 - roles.csv: core (tight), module (swappable) or adapter (talks to an outside tool, kept thin);
+- ground.csv + sides.csv: what the parts stand on, each a foundation (open to rebuilding from scratch)
+  or a plugin slot (an outside tool we speak to through an adapter), with our tries so far;
 - parts.csv: every part, its stage, how it belongs, its role, how far it is built, where it lives, its test,
   and how it goes beyond the usual version of it;
 - targets.csv: which file shows which form of it.
@@ -45,6 +47,8 @@ def load(root=ROOT):
     parts = sorted(read('parts.csv', root), key=lambda r: int(r['order']))
     targets = read('targets.csv', root)
     d['_roles'] = read('roles.csv', root)
+    d['_ground'] = read('ground.csv', root)
+    d['_sides'] = read('sides.csv', root)
     return d, stages, kinds, parts, targets
 
 
@@ -54,7 +58,7 @@ def rel(src, dst):
 
 def problems(d, stages, kinds, parts, targets, root=ROOT):
     out = []
-    for k in ('term', 'short', 'long', 'belongs', 'modular', 'small'):
+    for k in ('term', 'short', 'long', 'belongs', 'modular', 'boundary', 'small'):
         if not d.get(k, '').strip():
             out.append(f'definition.csv has no {k}')
     sids = {s['id'] for s in stages}
@@ -81,6 +85,18 @@ def problems(d, stages, kinds, parts, targets, root=ROOT):
             out.append(f'{pid}: built needs a check (the test that shows it)')
         if p['check'] and not os.path.exists(os.path.join(root, p['check'])):
             out.append(f'{pid}: check {p["check"]} does not exist')
+    sides = {s['id'] for s in d['_sides']}
+    for g in d['_ground']:
+        if g['side'] not in sides:
+            out.append(f'ground {g["id"]}: unknown side {g["side"]}')
+        for u in g['used_by'].split('|'):
+            if u not in seen:
+                out.append(f'ground {g["id"]}: used_by names an unknown part {u}')
+        if g['tries'] and not os.path.exists(os.path.join(root, g['tries'])):
+            out.append(f'ground {g["id"]}: tries {g["tries"]} does not exist')
+    for r in d['_roles']:
+        if not r.get('from_scratch', '').strip():
+            out.append(f'role {r["id"]} must say whether it is open to rebuilding from scratch')
     for s in sids:
         if not any(p['stage'] == s for p in parts):
             out.append(f'stage {s} has no parts')
@@ -129,6 +145,8 @@ def table(src, d, stages, kinds, parts):
     out = [f"**What a DERPYBase is.** {d['short']}", '', d['long'], '', d['belongs'], '', d['modular'], '', d['small'], '',
            picture(src), '', f'How each part belongs: {kinds_line(kinds)}.', '',
            'Its role: ' + '; '.join(f"**{r['label']}**: {r['means'][0].lower() + r['means'][1:]}" for r in d['_roles']) + f' ({role_counts(d, parts)}).', '',
+           d['boundary'], '',
+           '| Role | From scratch? |', '|---|---|'] + [f"| {r['label']} | {r['from_scratch']} |" for r in d['_roles']] + ['',
            '| Stage | Part | What it is | Beyond the usual | Belongs as | Role | Today | Where | Spec |', '|---|---|---|---|---|---|---|---|---|']
     labels = {k['id']: k['label'] for k in kinds}
     for s, ps in by_stage(stages, parts):
@@ -139,6 +157,14 @@ def table(src, d, stages, kinds, parts):
             role = roles.get(p['role'], {'label': p['role']})['label']
             out.append(f"| {s['label']} | {p['part']} | {p['what']} | {p['beyond']} | {labels.get(p['kept_as'], p['kept_as'])} | {role} | {p['today']} | {where} | {p['spec']} |")
     out += ['', counts(parts) + '. Every row is checked in CI: its file and test exist, and a part called built names its test.']
+    names = {p['id']: p['part'] for p in parts}
+    sides = {s['id']: s for s in d['_sides']}
+    out += ['', '**What it stands on.** ' + ' '.join(f"**{s['label']}**: {s['means']}." for s in d['_sides']), '',
+            '| Stands on | Kind | Side | Used by | Our tries so far | Note |', '|---|---|---|---|---|---|']
+    for g in d['_ground']:
+        tries = f"[{posixpath.basename(g['tries'])}]({rel(src, g['tries'])})" if g['tries'] else 'none yet'
+        used = ', '.join(names.get(u, u) for u in g['used_by'].split('|'))
+        out.append(f"| {g['thing']} | {g['kind']} | {sides.get(g['side'], {'label': g['side']})['label']} | {used} | {tries} | {g['note']} |")
     return '\n'.join(out)
 
 
@@ -148,10 +174,10 @@ def render_form(form, src, d, stages, kinds, parts):
         return table(src, d, stages, kinds, parts)
     if form in ('brief', 'spec'):
         return '\n'.join([f"**What a DERPYBase is.** {d['short']}", '', d['long'], '', picture(src), '', stage_lines(stages, parts), '',
-                          d['belongs'], '', d['modular'], '', d['small'], '',
+                          d['belongs'], '', d['modular'], '', d['boundary'], '', d['small'], '',
                           f"Every part, how it belongs, its role, how it goes beyond the usual and how far it is built: [the footprint]({more}) ({counts(parts)}; {role_counts(d, parts)})."])
     if form == 'glossary':
-        return f"**DERPYBase (a DERPYBase).** {d['short']} {d['belongs']} {d['modular']} See [the footprint]({more}) for every part."
+        return f"**DERPYBase (a DERPYBase).** {d['short']} {d['belongs']} {d['modular']} {d['boundary']} See [the footprint]({more}) for every part."
     if form == 'agents':
         return f"**A DERPYBase means the whole footprint, not only the store.** {d['short']} Every part, and how far each is built, is in [the footprint]({more})."
     if form == 'llms':

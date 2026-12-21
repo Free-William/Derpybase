@@ -79,6 +79,19 @@ class Footprint(unittest.TestCase):
         self.assertFalse(d['short'].startswith('A DERPYBase is one curated store'))
         self.assertIn('not the whole of it', d['long'])
 
+    def test_ground_names_real_parts_sides_and_tries(self):
+        root = copy_root()
+        edit(root, 'ground.csv', 'foundation,deliveries|dashboards', 'bedrock,deliveries|dashboardz')
+        bad = build.render(root)[1]
+        self.assertTrue(any('unknown side bedrock' in b for b in bad), bad)
+        self.assertTrue(any('unknown part dashboardz' in b for b in bad), bad)
+
+    def test_every_role_says_if_open_from_scratch(self):
+        d, *_ = build.load()
+        for r in d['_roles']:
+            self.assertTrue(r['from_scratch'].startswith('Open'), r)
+        self.assertTrue(any(g['side'] == 'foundation' for g in d['_ground']))
+
     def test_a_hand_edit_inside_a_block_is_stale(self):
         root = copy_root()
         p = os.path.join(root, 'llms.txt')

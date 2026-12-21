@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-21T20:14Z from commit `e9b0425` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-21T20:18Z from commit `86c2c8c` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -29,7 +29,7 @@
 01f1a29cc1677e3aae0f722275a2e3241e7c24dcaab9acc6f6bbf7ce7f84b528  AGENTS.md
 08b6d8ccb5b17749dc67f7bfa280d16ba9658c913f9712a8883d718cdce0dbb0  README.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
-03fd52089a8fda8803d0237bb7c6e860ddf3cb8a599ac3fb14fcbd0da5ce47a5  DERPYBASE-IN-BRIEF.md
+a12bdc46a7ac3affc718c2422ea5722fc052b161c151c4974a7a4e644e76d9b7  DERPYBASE-IN-BRIEF.md
 5cf1bfc57fc6c989b8c615f4ce0c2cd1c7e5d55eb9868bf0109b2b6ea10d94c3  STATUS.md
 6b38faae420b0299a3f27827df87cbd135a544459021d1bd856f9f06ea4cee30  docs/07-use-the-ai-workflow-anywhere.md
 651eb602705f47f2a197730c72a2dd740e4e687a1bd040545cd460445ae7e327  docs/06-design-ideas.md
@@ -57,7 +57,7 @@ a8ce0b967199e540388cd3e8106042aad05e8ee9200e3d81d2bf7fd9ea430e51  starters/blind
 addb9cfdcdeaaa5da450ba3d3ff40eb52387379a0793d7566cfc87c7281b8984  starters/report-workshop.md
 1231ff3e52e072db6cbed9293bf591c06c84ea70dfec1422677be576e6f8bca7  starters/invent-your-own.md
 ce6f88d6968f8d0cd1b0085ddcdd035b290b29bc5d4efee799587ad15f244b4c  starters/healthcare-flagship.md
-84438746cb1adebd8779ccd0395844954e4aae5bb5d79377f2773499d1638265  docs/05-glossary.md
+ae36c881d3de7f34c807ff9480fc547895e92e0f14290dec85a00910c29382ab  docs/05-glossary.md
 155c0be8c5250aaad846f20a1815ae97fd85311d7c49bc7e1ad92cf7cbbddbb0  LICENSE.md
 ```
 
@@ -513,6 +513,8 @@ The tall table is the waist that makes the rest possible, not the whole of it. A
 Each part belongs to the DERPYBase in one of three ways: as rows it owns, as a generated part whose recipe, version and receipt it owns, or as a description of something that lives in someone else's system. That is what lets any number be walked back to the source cell it came from, and any part be rebuilt, retired or handed on without losing its history; the parts table says how far each part is built.
 
 Apart from the adapters, which talk to outside tools we don't control and stay thin, every part is either a tight core piece or a module that can be swapped or improved on its own, and each one aims past what the usual version of it does. So making any one part better pays off everywhere it is used.
+
+That makes a DERPYBase a suite that takes plugins. The core and the modules are the suite, the minimum a DERPYBase does itself; the adapters are its plugin slots. Everything inside that line, and the engines it currently stands on, is open to being rebuilt from scratch and tried more than one way.
 
 It can still be small. One CSV and a script make a DERPYBase whose footprint is one input, one gate and one output, and it grows a part at a time through the same rows.
 
@@ -3525,7 +3527,7 @@ More prompts are in [the NotebookLM guide](../docs/notebooklm/prompts.md). They 
 
 <!-- footprint:start -->
 <!-- Drawn from spec/footprint/rows by spec/footprint/build.py. Change the rows and rerun; don't edit this block. -->
-**DERPYBase (a DERPYBase).** A DERPYBase is everything one curation takes in, moves, builds and sends out: its inputs, its ETL, the store at its waist, the semantic layers built over it and its outputs, each recorded in rows. Each part belongs to the DERPYBase in one of three ways: as rows it owns, as a generated part whose recipe, version and receipt it owns, or as a description of something that lives in someone else's system. That is what lets any number be walked back to the source cell it came from, and any part be rebuilt, retired or handed on without losing its history; the parts table says how far each part is built. Apart from the adapters, which talk to outside tools we don't control and stay thin, every part is either a tight core piece or a module that can be swapped or improved on its own, and each one aims past what the usual version of it does. So making any one part better pays off everywhere it is used. See [the footprint](../spec/footprint/README.md) for every part.
+**DERPYBase (a DERPYBase).** A DERPYBase is everything one curation takes in, moves, builds and sends out: its inputs, its ETL, the store at its waist, the semantic layers built over it and its outputs, each recorded in rows. Each part belongs to the DERPYBase in one of three ways: as rows it owns, as a generated part whose recipe, version and receipt it owns, or as a description of something that lives in someone else's system. That is what lets any number be walked back to the source cell it came from, and any part be rebuilt, retired or handed on without losing its history; the parts table says how far each part is built. Apart from the adapters, which talk to outside tools we don't control and stay thin, every part is either a tight core piece or a module that can be swapped or improved on its own, and each one aims past what the usual version of it does. So making any one part better pays off everywhere it is used. That makes a DERPYBase a suite that takes plugins. The core and the modules are the suite, the minimum a DERPYBase does itself; the adapters are its plugin slots. Everything inside that line, and the engines it currently stands on, is open to being rebuilt from scratch and tried more than one way. See [the footprint](../spec/footprint/README.md) for every part.
 <!-- footprint:end -->
 
 **Intake.** Where everything lands first, unvalidated. Shape isn't trust: a row in intake is a claim someone made, nothing more.

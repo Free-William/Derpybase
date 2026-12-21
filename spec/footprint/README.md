@@ -20,6 +20,14 @@ How each part belongs: **Owned rows**: the rows themselves, never edited in plac
 
 Its role: **Core**: needs only the rows, the spec, a standard library and a browser; kept small and tight; **Module**: ours and swappable: added, replaced or improved without touching the rest; **Adapter**: talks to an outside tool's formats or engine, which we don't control; kept thin (13 core, 6 module, 5 adapter).
 
+That makes a DERPYBase a suite that takes plugins. The core and the modules are the suite, the minimum a DERPYBase does itself; the adapters are its plugin slots. Everything inside that line, and the engines it currently stands on, is open to being rebuilt from scratch and tried more than one way.
+
+| Role | From scratch? |
+|---|---|
+| Core | Open: inside the minimum boundary, so it can be rebuilt from scratch and tried several ways |
+| Module | Open: part of the suite, so any module can be rebuilt from scratch or replaced by a better try |
+| Adapter | Open for the adapter itself; the outside tool behind it is a plugin slot, not ours to rebuild |
+
 | Stage | Part | What it is | Beyond the usual | Belongs as | Role | Today | Where | Spec |
 |---|---|---|---|---|---|---|---|---|
 | Inputs | Source files and deliveries | Each delivery as it arrived, with its source, digest, columns and batch | Typical loads take a whole file or nothing; here a column nobody approved stays readable in the recorded delivery and is promoted later by one approval, with no reload | Owned rows | Module | built | [bring_in.py](../../modules/data-io/bring_in.py) · [test](../../modules/data-io/test_data_io.py) | 10 |
@@ -48,6 +56,22 @@ Its role: **Core**: needs only the rows, the spec, a standard library and a brow
 | Trail | A register of every generated part | One row per generated part (recipe, data revision, receipt, where it went, diverged or not), the way surfaces are already registered; today only surfaces carry it, so outputs outside the store aren't registered yet | Every generated part traceable to the data revision it was built from | Owned rows | Core | proposed | [semantic_layer.py](../../kernel/semantic_layer.py) | C4; 8.6 |
 
 24 parts: 19 built with a test, 3 partly built, 2 proposed. Every row is checked in CI: its file and test exist, and a part called built names its test.
+
+**What it stands on.** **Foundation**: An engine or runtime the suite currently stands on; open to being rebuilt from scratch, tried more than once, and kept only where it keeps winning. **Plugin slot**: An outside tool, format or system people already run; we speak to it through a thin adapter and don't try to replace it.
+
+| Stands on | Kind | Side | Used by | Our tries so far | Note |
+|---|---|---|---|---|---|
+| SQLite (Python's sqlite3) | engine | Foundation | Intake, The gate, The tall store, Relationships, Current and authoritative views, Decisions and approvals, Meaning: dictionary, rules and checks, The semantic model, Surfaces: every shape over one tall table, Pages and wikis, Receipts | [README.md](../../modules/derpish/findings/kernel/README.md) | The kernel's gate and store; one try so far is the kernel's gate rewritten as Derpish rows, run beside derpybase_mini |
+| DuckDB (native and in the browser) | engine | Foundation | Source files and deliveries, Dashboards and Studio views | [wreck.html](../../semantic-layer/ux/wreck/wreck.html) | Reads Parquet and backs Studio's big tables; one try so far is a compact WebAssembly and C store for a dashboard |
+| The browser's DOM, canvas and WebGPU | runtime | Foundation | Dashboards and Studio views, Pages and wikis | [README.md](../../semantic-layer/ux/engines/README.md) | Where every chart is drawn; the engine room tries GPU first with exact fallbacks |
+| Python's standard library (csv, json) | runtime | Foundation | Source files and deliveries, Data exports, Meaning: dictionary, rules and checks | none yet | Loaders the core needs and nothing more |
+| Apache Arrow and Parquet (pyarrow) | format | Plugin slot | Source files and deliveries, Data exports | none yet | A format we must read and write as others do; the library behind it is replaceable |
+| Excel files (openpyxl) | format | Plugin slot | Source files and deliveries, Data exports | none yet | A format we must speak; the library is replaceable |
+| dlt, Singer and Airbyte protocols | protocol | Plugin slot | Source files and deliveries, Sources read where they sit | none yet | Other people's connectors; we read and write their messages |
+| Postgres, Snowflake and other warehouses | engine | Plugin slot | Data exports, Sources read where they sit, An overlay on a layer you don't own | none yet | Someone else's system: read under a contract or written into a schema we own |
+| Tableau | tool | Plugin slot | Layers people already have, Models for other tools, Plugin files, An overlay on a layer you don't own | none yet | Their app and formats; only the adapter is ours |
+| Power BI | tool | Plugin slot | Layers people already have, Models for other tools, Plugin files | none yet | Their app and formats; only the adapter is ours |
+| dbt | tool | Plugin slot | Transforms beside a pipeline | none yet | Their project; we read it as rows and write checks back |
 <!-- footprint:end -->
 
 ## The rows
@@ -57,10 +81,14 @@ Its role: **Core**: needs only the rows, the spec, a standard library and a brow
 | [definition.csv](rows/definition.csv) | The sentences: short, long, how parts belong, how small it can be |
 | [stages.csv](rows/stages.csv) | Inputs, ETL, store, semantic layers, outputs, trail |
 | [kinds.csv](rows/kinds.csv) | The three ways a part belongs: owned rows, generated, described |
-| [roles.csv](rows/roles.csv) | Core (tight), module (swappable) or adapter (talks to an outside tool, kept thin) |
+| [roles.csv](rows/roles.csv) | Core (tight), module (swappable) or adapter (talks to an outside tool, kept thin), and whether each is open to rebuilding from scratch |
+| [ground.csv](rows/ground.csv) | What the parts stand on (SQLite, DuckDB, the browser, Tableau, dbt...), which parts use it, and our tries at rebuilding it so far |
+| [sides.csv](rows/sides.csv) | Foundation (open to rebuilding from scratch) or plugin slot (an outside tool we speak to through an adapter) |
 | [parts.csv](rows/parts.csv) | Every part: stage, what it is, how it belongs, its role, how far it's built (built, partial, proposed), where it lives, its test, its spec section, and how it goes beyond the usual version of it |
 | [targets.csv](rows/targets.csv) | Which file shows which form of the definition |
 
 **Adding a part.** Add a row to `parts.csv`, including how it goes beyond the usual version (the build refuses a part without one). A part called `built` must name a test that exists; `partial` and `proposed` parts name where the design or the nearest work lives. The build refuses an unknown stage or kind, a missing file, and a stage or kind with no parts.
+
+**This is the map for from-scratch work.** Everything inside the core and module line, and every foundation in `ground.csv`, is open to being rebuilt from scratch and tried more than one way. A new try adds or updates its `tries` path, so this stays the single list of parts and what they stand on.
 
 **What's open.** The register of generated parts is proposed: surfaces in the semantic layer are already registered as rows with the data revision they were built from, but dashboards, plugin files, exports and pages are not, so a dashboard can't yet be walked back through a register row to the revision it was drawn from. Extending the surface register to every generated output is the next step that makes the definition fully true in code.

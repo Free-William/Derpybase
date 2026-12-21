@@ -17,3 +17,4 @@ jobs:
           persist-credentials: false
       - run: python3 site/test_evidence_scope.py
       - run: python3 site/test_evidence_panel.py
+      - run: python3 site/test_apps.py

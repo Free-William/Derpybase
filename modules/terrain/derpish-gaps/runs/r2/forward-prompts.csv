@@ -1,0 +1,3291 @@
+node,prompt
+n01,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: Each month, pull the new claims file, drop duplicate claims, then count readmissions within 30 days of discharge for each hospital."
+n02,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: If the file hasn't landed by the 5th, use last month's file and flag the dashboard as stale."
+n03,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: Before publishing, Priya checks the totals against finance; if they're off by more than 1%, roll back to the last published version."
+n04,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: Log who approved each publish and when, so we can audit it later."
+n05,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: Show only the top 10 hospitals by readmission rate, ignoring hospitals with fewer than 50 discharges."
+n06,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: Every Saturday, split the donated boxes across our three sites by how many families each site served last week."
+n07,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: Unless a site is closed for the holiday; then its share goes to the nearest open site."
+n08,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: Text each site lead their number by Friday noon."
+n09,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: If a lead doesn't confirm within a day, call them instead."
+n10,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: For each student, drop their lowest of the last three quiz scores, then average the other two."
+n11,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: If a student missed a quiz, don't count it as zero; just average the ones they took."
+n12,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: Most students should be above 70. Tell me if that's not true."
+n13,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: Round the averages to one decimal place and show them as percents."
+n14,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: Which customers bought something last year but nothing this year?"
+n15,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: I think it's probably about 200 of them. Check if I'm right."
+n16,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: Email the ones who spent over $500 a 10% off code, but not anyone who unsubscribed."
+n17,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: Try two subject lines on half the list each, and after a week keep whichever got more opens."
+n18,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: Codex builds the fix, Gemini reviews it blind, then Claude merges it if the tests and the review both pass."
+n19,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: If the review finds a problem, send it back to Codex, at most twice; after that, ask Will."
+n20,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: Run the tests on both boxes at the same time and wait for both to finish."
+n21,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: If anything breaks after the merge, revert it and reopen the task."
+n22,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: We're not sure the blind review catches style problems; note that as an open question."
+n23,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: Count members who were enrolled for at least 11 of the 12 months last year."
+n24,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: Treat a gap of up to 45 days between enrollment spans as still enrolled."
+n25,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: When the state file disagrees with our enrollment, use the state file, but keep both so we can explain the difference."
+n26,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: Rerun this every quarter as late claims come in, and show how much the count moved since the last run."
+n27,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: When the party reaches the river bank, roll for danger; on a match, a weasel ambush happens."
+n28,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: Keep track of whose turn it is and skip anyone who's knocked out."
+n29,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: Undo that last roll, I misread the dice."
+n30,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: Bring the drums in after the first 8 bars, then fade the bass in over 4 bars."
+n31,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: Loop the chorus until the end, but drop the snare every fourth time."
+n32,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: Go back to the version before I changed the tempo."
+n33,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: Summarize these meeting notes and list the action items with who owns each one and when it's due."
+n34,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: Remind each owner two days before their due date."
+n35,"You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be said with these words, add a line `missing: <that part, in plain English>` for it.
+
+Words:
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- count each: how many there are in each group of {1}
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+- first group: all {2} cents given to the earliest group of {1}
+- last group: all {2} cents given to the latest group of {1}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- total of: all the amounts in {1} added up
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- add up each: the {2} of each group in {1}, added up
+- divide each: each group of {1} divided by the same group of {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- newest of: the newest of {1} by {2}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- oldest of: the oldest of {1} by {2}
+- count where: how many of {1} {2} says yes to
+- any where: whether any of {1} gets a yes from {2}
+- every where: whether every one of {1} gets a yes from {2}
+- share where: the share of {1} that {2} says yes to
+- average of: the average of {1}
+- count by: how many of {1} there are by {2}
+- count different: how many different things there are in {1}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- hand to: {2} handed to {1}
+- ask: {2} asked of {1}
+- tell: {1} told {2}
+- remind: {1} reminded of {2} on {3}
+- wait for: a wait for {1}, at most {2} days, held if it does not come
+- then: {1}, and after it, {2}
+- every: {2} run every {1}
+- when: {2} run when {1} happens
+
+Request: If something is overdue, move it to the top and mark it red."

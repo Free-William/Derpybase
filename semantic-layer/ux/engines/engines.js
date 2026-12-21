@@ -354,14 +354,24 @@
     try { var d = root.document; if (d && d.body && d.body.dataset && d.body.dataset.look) return d.body.dataset.look; } catch (e) { /* node */ }
     return 'desk';
   };
-  var FX_NUMS = ['bloom', 'depth', 'bevel', 'glass_alpha', 'pulse_hz', 'pulse_amp', 'trail_speed', 'trail_len', 'hover_swell', 'rebound_stiff', 'rebound_damp'];
+  /* One spring step, cut into 4 ms pieces: a slow (software) frame then feels the same as a fast one, and a
+     stiff, well-damped spring cannot lose its whole kick in a single 50 ms step. Same maths as build.py settle_ms. */
+  function springStep(o, xk, vk, target, k, c, dt, lo, hi) {
+    var n = Math.max(1, Math.ceil(dt / 0.004)), h = dt / n, x = o[xk], v = o[vk];
+    for (var i = 0; i < n; i++) { v += (-k * (x - target) - c * v) * h; x += v * h; }
+    o[xk] = Math.max(lo, Math.min(hi, x)); o[vk] = v;
+  }
+  var FX_NUMS = ['bloom', 'depth', 'bevel', 'glass_alpha', 'pulse_hz', 'pulse_amp', 'trail_speed', 'trail_len', 'hover_swell', 'rebound_stiff', 'rebound_damp', 'press_dip', 'rebound_kick', 'wake_decay', 'cursor_sheen', 'focus_ring', 'series_sympathy', 'neighbor_kick', 'align_guide', 'pulse_stagger'];
   E.effect = function (look, mark) {
     var lk = look || E.look(), mk = mark || 'bar', list = ROWS.effects || [];
     var row = list.filter(function (r) { return r.look === lk && r.mark === mk; })[0] ||
       list.filter(function (r) { return r.look === 'desk' && r.mark === mk; })[0] || list[0];
-    var out = row ? Object.assign({}, row) : { look: lk, mark: mk, treatment: 'plain', bloom: 0, depth: 0, bevel: 0, glass_alpha: 0, pulse_hz: 0, pulse_amp: 0, trail_speed: 0, trail_len: 0, hover_swell: 1, rebound_stiff: 200, rebound_damp: 22, calm_mode: 'off' };
+    var out = row ? Object.assign({}, row) : { look: lk, mark: mk, treatment: 'plain', bloom: 0, depth: 0, bevel: 0, glass_alpha: 0, pulse_hz: 0, pulse_amp: 0, trail_speed: 0, trail_len: 0, hover_swell: 1, rebound_stiff: 200, rebound_damp: 22, calm_mode: 'off', press_dip: 0.96, rebound_kick: 3, wake_decay: 5, cursor_sheen: 0.3, focus_ring: 0.6, series_sympathy: 0.18, neighbor_kick: 0.15, align_guide: 0.18, pulse_stagger: 0 };
     FX_NUMS.forEach(function (k) { out[k] = +out[k] || 0; });
     if (out.hover_swell < 1) out.hover_swell = 1;
+    /* People who ask for less transparency get solid light: no see-through glaze (guard G12) */
+    try { if (root.matchMedia && root.matchMedia('(prefers-reduced-transparency: reduce)').matches) out.glass_alpha = 0; } catch (e) { /* node */ }
+    if (out.press_dip < 0.85 || out.press_dip > 1) out.press_dip = 0.96;
     return out;
   };
   function parseColor(str) {
@@ -440,14 +450,17 @@
   var MARKS_FS = '#version 300 es\n' +
     'precision highp float;\n' +
     'in vec2 v_px;\n' +
-    'uniform int u_kind;\n' +        /* 0=bar, 1=seg(line/flow), 2=bubble, 3=area, 4=ripple */
+    'uniform int u_kind;\n' +        /* 0=bar, 1=seg(line/flow), 2=bubble, 3=area, 4=ripple, 5=focus frame, 6=alignment sightline */
     'uniform int u_arcade;\n' +
-    'uniform vec4 u_geo;\n' +        /* bar:(x,y,w,h) seg:(x1,y1,x2,y2) bubble:(cx,cy,r,0) area:(x1,y1,x2,y2) ripple:(cx,cy,r0,r1) */
-    'uniform vec4 u_extra;\n' +      /* seg:(width,u0,u1,flowFlag) area:(baseY,0,0,0) bar:(rx,0,0,0) */
+    'uniform vec4 u_geo;\n' +
+    'uniform vec4 u_extra;\n' +
     'uniform vec3 u_col;\n' +
     'uniform vec4 u_fx;\n' +         /* (bloom, depth, bevel, glass_alpha) */
     'uniform vec4 u_anim;\n' +       /* (time, pulse_hz, pulse_amp, trail_speed) */
-    'uniform vec4 u_inter;\n' +      /* (trail_len, swell, focus, ripple_prog) */
+    'uniform vec4 u_inter;\n' +      /* (trail_len, swell, foc, rprog) */
+    'uniform vec4 u_inter2;\n' +     /* (press, wake, sympathy, phaseOffset) */
+    'uniform vec4 u_cursor;\n' +     /* (cursorX, cursorY, cursorSheen, cursorU) */
+    'uniform vec4 u_impulse;\n' +    /* (impU0, impDist, impAmp, pressDip) */
     'out vec4 o;\n' +
     'float sdBox(vec2 p, vec2 b, float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}\n' +
     'vec2 sdSeg(vec2 p, vec2 a, vec2 b){vec2 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/max(1e-4,dot(ba,ba)),0.,1.);return vec2(length(pa-ba*h),h);}\n' +
@@ -455,28 +468,42 @@
     '  float bloom=u_fx.x, depth=u_fx.y, bevel=u_fx.z, glass=u_fx.w;\n' +
     '  float t=u_anim.x, phz=u_anim.y, pamp=u_anim.z, tspd=u_anim.w;\n' +
     '  float tlen=max(.04,u_inter.x), swell=u_inter.y, foc=u_inter.z, rprog=u_inter.w;\n' +
-    '  float pulse=1.+sin(t*6.28318*phz)*pamp;\n' +
+    '  float press=clamp(u_inter2.x,0.,1.), wake=clamp(u_inter2.y,0.,1.), symp=clamp(u_inter2.z,0.,.6), phOff=u_inter2.w;\n' +
+    '  float cSheen=clamp(u_cursor.z,0.,1.), cU=u_cursor.w;\n' +
+    '  float impU0=u_impulse.x, impDist=u_impulse.y, impAmp=clamp(u_impulse.z,0.,1.), pressDip=max(.85,u_impulse.w);\n' +
+    '  float pulse=1.+sin(t*6.28318*phz+phOff)*pamp;\n' +
+    '  float energy=max(max(0.,foc), wake*.65);\n' +
+    '  float scaleEff=clamp(mix(1.,swell,clamp(foc,-.25,1.45))*mix(1.,pressDip,press),.85,1.25);\n' +
     '  vec3 outC=vec3(0.); float outA=0.;\n' +
     '  if(u_kind==0){\n' +
-    '    vec2 cen=u_geo.xy+u_geo.zw*.5; vec2 halfS=u_geo.zw*.5*mix(1.,swell,foc);\n' +
+    '    vec2 cen=u_geo.xy+u_geo.zw*.5; vec2 halfS=vec2(u_geo.z*.5*scaleEff, u_geo.w*.5);\n' +   /* a bar's length is its value: swell and dip act across it only */
     '    float d=sdBox(v_px-cen, halfS, min(u_extra.x+1.5, min(halfS.x,halfS.y)));\n' +
-    '    if(u_arcade==0 && depth>0. && d>0.){\n' +
-    '      float ds=sdBox(v_px-(cen+vec2(depth*.45,depth*.65)), halfS, 2.);\n' +
-    '      float sh=exp(-max(ds,0.)/max(1.5,depth*.65))*smoothstep(depth*3.6,0.,max(ds,0.))*.20*(1.+foc*.5);\n' +
+    '    float dEff=depth*(1.-press*.55)*(1.+energy*.35);\n' +
+    '    if(u_arcade==0 && dEff>0. && d>0.){\n' +
+    '      float ds=sdBox(v_px-(cen+vec2(dEff*.45,dEff*.65)), halfS, 2.);\n' +
+    '      float sh=exp(-max(ds,0.)/max(1.5,dEff*.65))*smoothstep(dEff*3.6,0.,max(ds,0.))*.20*(1.+energy*.45-press*.25);\n' +
     '      outC=vec3(.07,.10,.16)*sh; outA=sh;\n' +
     '    }\n' +
-    '    if(d>0. && (bloom>0. || foc>0.01)){\n' +
-    '      float spread=max(3., (bloom*15.+foc*10.)*pulse);\n' +
-    '      float g=exp(-d/spread)*smoothstep(spread*2.6,0.,d)*(bloom*.38+foc*.34)*pulse;\n' +
-    '      vec3 gc=u_arcade==1 ? mix(u_col,vec3(1.),.22) : u_col;\n' +
+    '    float outerF=energy+symp*.75+press*.35;\n' +
+    '    if(d>0. && (bloom>0. || outerF>0.01)){\n' +
+    '      float spread=max(3., (bloom*15.+energy*10.5+symp*6.-press*2.5)*pulse);\n' +
+    '      float g=exp(-d/spread)*smoothstep(spread*2.6,0.,d)*(bloom*.38+energy*.34+symp*.26+press*.18)*pulse;\n' +
+    '      vec3 gc=u_arcade==1 ? mix(u_col,vec3(1.),.22+press*.18) : u_col;\n' +
     '      outC+=gc*g; outA=max(outA,g);\n' +
     '    }\n' +
     '    if(d<=0.){\n' +
     '      float topN=clamp((v_px.y-(cen.y-halfS.y))/max(1.,halfS.y*2.),0.,1.);\n' +
-    '      float rim=smoothstep(-3.5,0.,d)*bevel*(u_arcade==1?.42:.28)*(1.-topN*.65);\n' +
-    '      float topBar=exp(-max(0.,v_px.y-(cen.y-halfS.y))/2.2)*bevel*(u_arcade==1?.68:.44);\n' +
+    '      float rim=smoothstep(-3.5,0.,d)*(bevel*(u_arcade==1?.42:.28)*(1.-topN*.65)+symp*(u_arcade==1?.42:.30)+press*(u_arcade==1?.44:.30));\n' +
+    '      float topBar=exp(-max(0.,v_px.y-(cen.y-halfS.y))/2.2)*bevel*(u_arcade==1?.68:.44)*(1.+energy*.28-press*.20);\n' +
     '      float glz=(1.-topN)*glass*(u_arcade==1?.32:.18)*pulse;\n' +
-    '      float hi=clamp(rim+topBar+glz+foc*.14,0.,.72);\n' +
+    '      float cGlint=0.;\n' +
+    '      if(cSheen>0.005){\n' +
+    '        float cRad=max(18.,min(halfS.x,halfS.y)*1.45);\n' +
+    '        vec2 cd=v_px-u_cursor.xy;\n' +
+    '        cGlint=exp(-dot(cd,cd)/(cRad*cRad))*cSheen*(u_arcade==1?.38:.26);\n' +
+    '        cGlint+=exp(-pow((v_px.x-u_cursor.x)/max(14.,halfS.x*.7),2.))*topBar*cSheen*.55;\n' +
+    '      }\n' +
+    '      float hi=clamp(rim+topBar+glz+energy*.15+wake*.10+cGlint,0.,.78);\n' +
     '      vec3 hc=mix(u_col, vec3(1.), u_arcade==1?.62:.82);\n' +
     '      outC+=hc*hi; outA=max(outA,hi);\n' +
     '    }\n' +
@@ -487,43 +514,61 @@
     '    if(isFlow>0.5 && (proj<-0.5 || proj>len+0.5)) discard;\n' +
     '    float dist=isFlow>0.5 ? abs(pa.x*dir.y-pa.y*dir.x) : length(pa-ba*h);\n' +
     '    float u=mix(u_extra.y,u_extra.z,h);\n' +
-    '    float hw=max(1.2, u_extra.x*.5)*mix(1.,swell,foc);\n' +
+    '    float hw=max(1.2, u_extra.x*.5)*scaleEff;\n' +
     '    float edge=max(0., dist-hw);\n' +
-    '    if(u_arcade==0 && depth>0. && edge>0. && isFlow<0.5){\n' +
-    '      vec2 sh2=sdSeg(v_px-vec2(0.,depth*.85), u_geo.xy, u_geo.zw);\n' +
-    '      float sd=exp(-max(0.,sh2.x-hw)/max(1.4,depth*.7))*.15;\n' +
+    '    float dEff=depth*(1.-press*.5);\n' +
+    '    if(u_arcade==0 && dEff>0. && edge>0. && isFlow<0.5){\n' +
+    '      vec2 sh2=sdSeg(v_px-vec2(0.,dEff*.85), u_geo.xy, u_geo.zw);\n' +
+    '      float sd=exp(-max(0.,sh2.x-hw)/max(1.4,dEff*.7))*.15;\n' +
     '      outC=vec3(.07,.10,.16)*sd; outA=sd;\n' +
     '    }\n' +
-    '    float spread=max(2.5, (bloom*(isFlow>0.5?9.:14.)+foc*8.)*pulse);\n' +
-    '    float glow=exp(-edge/spread)*(bloom*(isFlow>0.5?.20:.44)+foc*.30)*pulse;\n' +
-    '    float core=smoothstep(hw+1.0, max(0.,hw-1.0), dist);\n' +
+    '    float bead=(cU>=0. && cSheen>0.005) ? exp(-pow((u-cU)/(isFlow>0.5?.055:.038),2.))*cSheen*(u_arcade==1?.72:.46) : 0.;\n' +
+    '    float dImp=abs(abs(u-impU0)-impDist);\n' +
+    '    float impWave=impAmp>0.005 ? exp(-pow(dImp/.055,2.))*impAmp*(u_arcade==1?.82:.52) : 0.;\n' +
+    '    float sig=max(bead, impWave);\n' +
+    '    float spread=max(2.5, (bloom*(isFlow>0.5?9.:14.)+energy*8.+symp*5.+sig*6.)*pulse);\n' +
+    '    float caseMask=isFlow>0.5 ? smoothstep(hw+2.1, hw+3.5, dist) : 1.;\n' +
+    '    float glow=exp(-edge/spread)*(bloom*(isFlow>0.5?.20:.44)+energy*.30+symp*.22+press*.18+sig*.32)*pulse*caseMask;\n' +
+    '    float core=isFlow>0.5 ? smoothstep(hw+.2, max(0.,hw-1.2), dist) : smoothstep(hw+1.0, max(0.,hw-1.0), dist);\n' +
     '    float phase=fract(u-t*tspd);\n' +
     '    float wave=tspd>0. ? exp(-pow(min(phase,1.-phase)/tlen,2.)) : 0.;\n' +
-    '    float edgeRim=isFlow>0.5 ? exp(-abs(dist-hw*.88)/1.8)*bevel*.36 : 0.;\n' +
-    '    float sheen=core*(bevel*(isFlow>0.5?.12:.2) + glass*.18 + wave*(u_arcade==1?(isFlow>0.5?.48:.5):(isFlow>0.5?.26:.34)) + foc*.22) + edgeRim;\n' +
-    '    float a=clamp(glow+sheen,0.,isFlow>0.5?.52:.78);\n' +
-    '    vec3 lc=mix(u_col, vec3(1.), clamp(wave*.35+bevel*.1,0.,.35));\n' +
+    '    float edgeRim=isFlow>0.5 ? exp(-abs(dist-hw*.88)/1.8)*(bevel*.36+energy*.24+symp*.18+press*.22) : 0.;\n' +
+    '    float sheen=core*(bevel*(isFlow>0.5?.12:.2) + glass*.18 + wave*(u_arcade==1?(isFlow>0.5?.48:.5):(isFlow>0.5?.26:.34)) + energy*.22 + wake*.12 + symp*.16 + press*.20 + sig*.65 + edgeRim);\n' +
+    '    float a=clamp(glow+sheen,0.,isFlow>0.5?(.52+sig*.26):(.78+sig*.16));\n' +
+    /* Light lifts a line toward white on Arcade's night card, toward deeper ink on Desk's light one: never toward the card (the contrast test) */
+    '    vec3 lc=mix(u_col, u_arcade==1 ? vec3(1.) : u_col*.62, clamp(wave*.35+bevel*.1+sig*.45,0.,.65));\n' +
     '    outC+=lc*a; outA=max(outA,a);\n' +
     '  } else if(u_kind==2){\n' +
-    '    vec2 cen=u_geo.xy; float r=max(2.5,u_geo.z)*mix(1.,swell,foc);\n' +
+    '    vec2 cen=u_geo.xy; float r=max(2.5,u_geo.z)*scaleEff;\n' +
     '    float d=length(v_px-cen)-r;\n' +
-    '    if(u_arcade==0 && depth>0. && d>0.){\n' +
-    '      float ds=length(v_px-(cen+vec2(depth*.35,depth*.6)))-r;\n' +
-    '      float sh=exp(-max(ds,0.)/max(1.4,depth*.55))*smoothstep(depth*3.6,0.,max(ds,0.))*.22*(1.+foc*.4);\n' +
+    '    float dEff=depth*(1.-press*.55)*(1.+energy*.35);\n' +
+    '    if(u_arcade==0 && dEff>0. && d>0.){\n' +
+    '      float ds=length(v_px-(cen+vec2(dEff*.35,dEff*.6)))-r;\n' +
+    '      float sh=exp(-max(ds,0.)/max(1.4,dEff*.55))*smoothstep(dEff*3.6,0.,max(ds,0.))*.22*(1.+energy*.4-press*.25);\n' +
     '      outC=vec3(.07,.10,.16)*sh; outA=sh;\n' +
     '    }\n' +
     '    if(d>0.){\n' +
-    '      float maxR=max(10.,(bloom*22.+foc*12.)*pulse);\n' +
-    '      float halo=exp(-d/(maxR*.38))*smoothstep(maxR,0.,d)*(bloom*.46+foc*.36)*pulse;\n' +
-    '      float ring=foc>0.02 ? exp(-pow((d-3.5)/1.4,2.))*foc*.65 : 0.;\n' +
-    '      vec3 hc=mix(u_col,vec3(1.),.28);\n' +
-    '      outC+=hc*(halo+ring); outA=max(outA,halo+ring);\n' +
+    '      float maxR=max(10.,(bloom*22.+energy*12.+symp*8.-press*3.)*pulse);\n' +
+    '      float halo=exp(-d/(maxR*.38))*smoothstep(maxR,0.,d)*(bloom*.46+energy*.36+symp*.28+press*.22)*pulse;\n' +
+    '      float ring=energy>0.02 ? exp(-pow((d-3.5)/1.4,2.))*energy*.65 : 0.;\n' +
+    '      float sRing=symp>0.02 ? exp(-pow((d-2.4)/1.2,2.))*symp*.48 : 0.;\n' +
+    '      vec3 hc=mix(u_col,vec3(1.),.28+press*.18);\n' +
+    '      outC+=hc*(halo+ring+sRing); outA=max(outA,halo+ring+sRing);\n' +
     '    } else {\n' +
     '      vec2 n=(v_px-cen)/r;\n' +
-    '      float spec=exp(-dot(n+vec2(.32,.34),n+vec2(.32,.34))*5.5)*bevel*(u_arcade==1?.72:.54);\n' +
-    '      float rim=smoothstep(-.32,0.,d/r)*glass*(u_arcade==1?.42:.24);\n' +
-    '      float hi=clamp(spec+rim+foc*.18,0.,.76);\n' +
-    '      outC+=mix(u_col,vec3(1.),.78)*hi; outA=max(outA,hi);\n' +
+    '      vec2 spBase=vec2(.32,.34);\n' +
+    '      if(cSheen>0.005){\n' +
+    '        vec2 toCur=clamp((u_cursor.xy-cen)/max(1.,r),-.65,.65);\n' +
+    '        spBase=mix(spBase,-toCur*.55,clamp(cSheen*.9,0.,.85));\n' +
+    '      }\n' +
+    '      float spec=exp(-dot(n+spBase,n+spBase)*5.5)*bevel*(u_arcade==1?.72:.54)*(1.+cSheen*.35);\n' +
+    '      float rim=smoothstep(-.32,0.,d/r)*(glass*(u_arcade==1?.42:.24)+symp*.38+press*.44);\n' +
+    '      float hi=clamp(spec+rim+energy*.18+wake*.10,0.,.80);\n' +
+    '      if(u_arcade==1){ outC+=mix(u_col,vec3(1.),.78)*hi; outA=max(outA,hi); }\n' +
+    /* Desk sits on a light card: white light over a whole small lens took it under 3:1 (the contrast test). So Desk
+       keeps the highlight a small spot, fading out on small dots. (Deepening the lens with its own colour was tried:
+       it tinted overlapping bubbles with their neighbour's hue, which test_gpu_marks refuses.) */
+    '      else { float h2=min(hi,.42)*smoothstep(3.,10.,r); outC+=mix(u_col,vec3(1.),.7)*h2; outA=max(outA,h2); }\n' +
     '    }\n' +
     '  } else if(u_kind==3){\n' +
     '    float x0=min(u_geo.x,u_geo.z), x1=max(u_geo.x,u_geo.z);\n' +
@@ -532,17 +577,73 @@
     '    float topY=mix(u_geo.y,u_geo.w,frac), baseY=u_extra.x;\n' +
     '    float h=max(1., baseY-topY);\n' +
     '    vec2 sh=sdSeg(v_px, u_geo.xy, u_geo.zw);\n' +
-    '    float crest=exp(-sh.x/max(2.2,(bloom*10.+3.)*pulse))*(bevel*.42+bloom*.30+foc*.25);\n' +
+    '    float cCrest=cSheen>0.005 ? exp(-pow((v_px.x-u_cursor.x)/36.,2.))*exp(-sh.x/6.)*cSheen*(u_arcade==1?.52:.32) : 0.;\n' +
+    '    float crest=exp(-sh.x/max(2.2,(bloom*10.+3.+energy*4.)*pulse))*(bevel*.42+bloom*.30+energy*.26+symp*.18+press*.22)+cCrest;\n' +
     '    float inside=(v_px.y>=topY && v_px.y<=baseY) ? 1. : 0.;\n' +
-    '    float grad=inside * pow(1.-clamp((v_px.y-topY)/h,0.,1.), 1.5) * glass * (u_arcade==1?.45:.24) * pulse;\n' +
-    '    float a=clamp(crest+grad,0.,.62);\n' +
+    '    float grad=inside * pow(1.-clamp((v_px.y-topY)/h,0.,1.), 1.5) * (glass + energy*.12 + wake*.08) * (u_arcade==1?.45:.24) * pulse;\n' +
+    '    float a=clamp(crest+grad,0.,.68);\n' +
     '    vec3 ac=mix(u_col, vec3(1.), crest>grad ? .42 : .12);\n' +
     '    outC+=ac*a; outA=a;\n' +
     '  } else if(u_kind==4){\n' +
-    '    float r=mix(u_geo.z, u_geo.w, rprog);\n' +
+    '    float mode=u_extra.x;\n' +
+    '    float r=mode>1.5 ? mix(u_geo.w, u_geo.z, rprog) : mix(u_geo.z, u_geo.w, rprog);\n' +
     '    float d=abs(length(v_px-u_geo.xy)-r);\n' +
-    '    float ring=exp(-d*d/3.5)*(1.-rprog)*(u_arcade==1?.78:.48);\n' +
-    '    outC=mix(u_col,vec3(1.),.45)*ring; outA=ring;\n' +
+    '    float w2=mode>0.5 && mode<1.5 ? 6.5 : 3.2;\n' +
+    '    float amp=mode>1.5 ? (1.-rprog)*(u_arcade==1?.55:.36) : (mode>0.5 ? (1.-rprog)*(u_arcade==1?.44:.24) : (1.-rprog)*(u_arcade==1?.82:.52));\n' +
+    '    float ring=exp(-d*d/w2)*amp;\n' +
+    '    vec3 rc=u_arcade==1 ? mix(u_col,vec3(1.),.48) : mix(u_col,vec3(.08,.14,.24),.28);\n' +
+    '    outC=rc*ring; outA=ring;\n' +
+    '  } else if(u_kind==5){\n' +
+    '    float sub=u_extra.x, fStr=u_extra.y, calmF=u_extra.z, dpr=max(1.,u_extra.w);\n' +
+    '    if(sub<0.5){\n' +
+    '      vec2 cen=u_geo.xy+u_geo.zw*.5; vec2 halfS=u_geo.zw*.5+vec2(4.5*dpr);\n' +
+    '      vec2 p=v_px-cen; vec2 ap=abs(p);\n' +
+    '      float d=sdBox(p, halfS, 3.*dpr);\n' +
+    '      float arm=min(13.*dpr, min(halfS.x,halfS.y)*.55);\n' +
+    '      float corner=(ap.x>halfS.x-arm || ap.y>halfS.y-arm) ? 1. : 0.;\n' +
+    '      float stroke=exp(-d*d/(1.9*dpr*dpr));\n' +
+    '      float sweep=calmF<0.5 ? (.68+.32*sin(atan(p.y,p.x)-t*2.8)) : 1.;\n' +
+    '      float a=u_arcade==1 ? (stroke*(.42+.58*corner)*sweep + exp(-abs(d)/(6.*dpr))*.24)*fStr : stroke*corner*fStr;\n' +
+    '      vec3 fc=u_arcade==1 ? mix(u_col,vec3(1.),.68) : mix(u_col,vec3(.08,.14,.24),.48);\n' +
+    '      outC=fc*a; outA=clamp(a,0.,.92);\n' +
+    '    } else if(sub<1.5){\n' +
+    '      vec2 p=v_px-u_geo.xy; float dist=length(p); float ang=atan(p.y,p.x);\n' +
+    '      float r1=max(4.,u_geo.z)+4.5*dpr, r2=r1+4.*dpr;\n' +
+    '      float ring1=exp(-pow((dist-r1)/(1.35*dpr),2.));\n' +
+    '      float ring2=exp(-pow((dist-r2)/(1.1*dpr),2.));\n' +
+    '      float ticks=pow(max(abs(cos(ang)),abs(sin(ang))),16.);\n' +
+    '      float orb=calmF<0.5 ? (.55+.45*cos(ang-t*3.0)) : 1.;\n' +
+    '      float a=u_arcade==1 ? (ring1*(.65+.35*orb) + ring2*.42*orb)*fStr : (ring1*.92 + ring2*(.28+.55*ticks))*fStr;\n' +
+    '      vec3 fc=u_arcade==1 ? mix(u_col,vec3(1.),.72) : mix(u_col,vec3(.08,.14,.24),.48);\n' +
+    '      outC=fc*a; outA=clamp(a,0.,.92);\n' +
+    '    } else {\n' +
+    '      vec2 p=v_px-u_geo.xy; float dist=length(p); float r1=6.5*dpr;\n' +
+    '      float ring=exp(-pow((dist-r1)/(1.4*dpr),2.)) + exp(-dist*dist/(10.*dpr*dpr))*.45;\n' +
+    '      float a=ring*fStr*(u_arcade==1?1.:.85);\n' +
+    '      vec3 fc=u_arcade==1 ? mix(u_col,vec3(1.),.72) : mix(u_col,vec3(.08,.14,.24),.45);\n' +
+    '      outC=fc*a; outA=clamp(a,0.,.9);\n' +
+    '    }\n' +
+    '  } else if(u_kind==6){\n' +
+    '    vec2 sg=sdSeg(v_px, u_geo.xy, u_geo.zw);\n' +
+    '    float gAlpha=u_extra.z, dpr=max(1.,u_extra.w);\n' +
+    '    float ends=smoothstep(0.,.07,sg.y)*smoothstep(1.,.93,sg.y);\n' +
+    '    float nearA=.42+.58*exp(-length(v_px-u_extra.xy)/(260.*dpr));\n' +
+    '    float dash=u_arcade==1 ? 1. : (.30+.70*smoothstep(-.2,.2,sin(length(v_px-u_geo.xy)/(3.4*dpr))));\n' +
+    '    float line=exp(-sg.x*sg.x/(1.15*dpr*dpr));\n' +
+    '    float a=line*ends*nearA*dash*gAlpha;\n' +
+    '    vec3 gc=u_arcade==1 ? mix(u_col,vec3(1.),.52) : mix(u_col,vec3(.12,.18,.28),.52);\n' +
+    '    outC=gc*a; outA=clamp(a,0.,.65);\n' +
+    '  } else if(u_kind==7){\n' +   /* knockout: a bubble drawn on top of another clears the light beneath its own disc */
+    '    float a=1.-smoothstep(-.8,.8,length(v_px-u_geo.xy)-u_geo.z);\n' +
+    '    outC=vec3(a); outA=a;\n' +
+    '  } else if(u_kind==8){\n' +   /* knockout: an upper flow ribbon clears lower ribbons light across its core + casing */
+    '    vec2 ba=u_geo.zw-u_geo.xy; float len=max(1e-4,length(ba)); vec2 dir=ba/len; vec2 pa=v_px-u_geo.xy;\n' +
+    '    float proj=dot(pa,dir); if(proj<-1.5 || proj>len+1.5) discard;\n' +
+    '    float dist=abs(pa.x*dir.y-pa.y*dir.x);\n' +
+    '    float hw=u_extra.x*.5;\n' +
+    '    float a=1.-smoothstep(hw-.6, hw+.6, dist);\n' +
+    '    if(a<0.004) discard;\n' +
+    '    outC=vec3(a); outA=a;\n' +
     '  }\n' +
     '  if(outA<0.004) discard;\n' +
     '  o=vec4(min(vec3(1.),outC), clamp(outA,0.,1.));\n' +
@@ -648,7 +749,7 @@
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr) || 'program link');
     var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1]), gl.STATIC_DRAW);
-    var u = {}; ['u_res', 'u_box', 'u_kind', 'u_arcade', 'u_geo', 'u_extra', 'u_col', 'u_fx', 'u_anim', 'u_inter'].forEach(function (n) { u[n] = gl.getUniformLocation(pr, n); });
+    var u = {}; ['u_res', 'u_box', 'u_kind', 'u_arcade', 'u_geo', 'u_extra', 'u_col', 'u_fx', 'u_anim', 'u_inter', 'u_inter2', 'u_cursor', 'u_impulse'].forEach(function (n) { u[n] = gl.getUniformLocation(pr, n); });
     cv.addEventListener('webglcontextlost', function (ev) {
       ev.preventDefault(); E.hold('marks', 'webgl2', 'webgl context lost'); FX = null;
       FX_LIVE.slice().forEach(function (svg) { E.marks.detach(svg); svg.dataset.gpuMarks = 'fallback'; });
@@ -696,8 +797,110 @@
         parent.appendChild(cv);
         var F = fxGL();
         if (!F) { cv.remove(); E.hold('marks', 'webgl2', 'webgl2 context unavailable'); svg.dataset.gpuMarks = 'fallback'; return { ok: false, fallback: true, reason: 'webgl2 context unavailable' }; }
-        st = { svg: svg, cv: cv, ctx: cv.getContext('2d'), items: [], look: 'desk', raf: 0, animating: false, hovered: null, spring: 0, vel: 0, ripples: [], t0: now(), lastT: now(), frames: 0, obs: null, mq: null, listeners: [], visible: true };
+        st = {
+          svg: svg, cv: cv, ctx: cv.getContext('2d'), items: [], byEl: new Map(), mstate: new Map(),
+          look: 'desk', raf: 0, animating: false, hovered: null, focused: null, pressed: null, pressHit: null,
+          legendCat: null, spring: 0, vel: 0, ripples: [], impulses: [], nudges: [], fired: { releases: 0, ripples: 0, impulses: 0 }, distinctColors: 1,
+          plot: { x0: 0, y0: 0, x1: 800, y1: 500 }, t0: now(), lastT: now(), frames: 0,
+          obs: null, mq: null, listeners: [], visible: true
+        };
         FX_LIVE.push(svg);
+        function getMS(el) {
+          var m = st.mstate.get(el);
+          if (!m) {
+            m = { hover: 0, hoverVel: 0, press: 0, pressVel: 0, nudge: 0, nudgeVel: 0, wake: 0, sympathy: 0, focus: 0, cursorX: -1e4, cursorY: -1e4, cursorU: -1, hasCursor: false };
+            st.mstate.set(el, m);
+          }
+          return m;
+        }
+        function svgCoords(ev) {
+          if (!ev || typeof ev.clientX !== 'number' || !st.map) return null;
+          var sr = svg.getBoundingClientRect();
+          if (!(sr.width > 0 && sr.height > 0)) return null;
+          var M = st.map;
+          var fx = (ev.clientX - sr.left) * M.dpr, fy = (ev.clientY - sr.top) * M.dpr;
+          return { x: (fx - M.ox) / M.sc + M.vx, y: (fy - M.oy) / M.sc + M.vy };
+        }
+        function projectCurveU(el, px, py) {
+          var segs = st.byEl.get(el);
+          if (!segs || !segs.length) return 0.5;
+          var bestD = Infinity, bestU = 0.5;
+          for (var i = 0; i < segs.length; i++) {
+            var it = segs[i];
+            if (it.kind !== 1) continue;
+            var ax = it.geo[0], ay = it.geo[1], bx = it.geo[2], by = it.geo[3];
+            var dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+            var h = l2 > 1e-4 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l2)) : 0;
+            var qx = ax + dx * h - px, qy = ay + dy * h - py, d2 = qx * qx + qy * qy;
+            if (d2 < bestD) { bestD = d2; bestU = it.extra[1] + (it.extra[2] - it.extra[1]) * h; }
+          }
+          return bestU;
+        }
+        function seriesKey(el, it) {
+          if (el && el.__info && el.__info.cat !== undefined && el.__info.cat !== null) return 'cat:' + String(el.__info.cat);
+          var ds = el && el.getAttribute && el.getAttribute('data-series');
+          if (ds) return 'ser:' + ds;
+          if (st.distinctColors >= 2 && it && it.col) return 'col:' + Math.round(it.col[0] * 255) + ',' + Math.round(it.col[1] * 255) + ',' + Math.round(it.col[2] * 255);
+          return null;
+        }
+        function firstItemOf(el) { var arr = st.byEl.get(el); return arr && arr[0] ? arr[0] : null; }
+        function startPress(t, ev) {
+          if (!t || !svg.contains(t)) return;
+          var found = firstItemOf(t);
+          if (!found) return;
+          st.pressed = t;
+          st.pressId = ev && ev.pointerId != null ? ev.pointerId : null;
+          var pt = svgCoords(ev);
+          var cx = pt ? pt.x : found.cx, cy = pt ? pt.y : found.cy;
+          var u = found.kind === 1 ? (pt ? projectCurveU(t, pt.x, pt.y) : 0.5) : 0.5;
+          st.pressHit = { cx: cx, cy: cy, u: u, item: found };
+          if (!E.isCalm()) {
+            var ms = getMS(t);
+            ms.pressVel += 14;
+            if (pt) { ms.cursorX = pt.x; ms.cursorY = pt.y; ms.hasCursor = true; if (found.kind === 1) ms.cursorU = u; }
+          }
+          st.wake();
+        }
+        function endPress(cancel, ev) {
+          var t = st.pressed;
+          if (!t) return;
+          if (ev && ev.pointerId != null && st.pressId != null && ev.pointerId !== st.pressId) return;   /* another finger or pen lifting */
+          var hit = st.pressHit, upPt = svgCoords(ev);
+          if (hit && upPt && ev && ev.target && ev.target.closest && ev.target.closest('.mk, [data-dv]') === t) { hit.cx = upPt.x; hit.cy = upPt.y; }   /* the light returns where the press let go */
+          st.pressed = null;
+          st.pressHit = null; st.pressId = null;
+          if (!cancel && !E.isCalm() && hit && hit.item) {
+            var found = hit.item, fx = E.effect(st.look, found.mark), arcade = st.look === 'arcade';
+            var ms = getMS(t), tNow = now();
+            ms.hoverVel += fx.rebound_kick;
+            ms.wake = Math.max(ms.wake, 1.0);
+            st.fired.releases++; st.fired.ripples++;   /* counted, so a test on a slow machine can see a release whose light has already faded */
+            st.ripples.push({ cx: hit.cx, cy: hit.cy, r0: Math.max(4, found.rad * 0.4), r1: Math.max(30, found.rad * 2.1), col: found.col, start: tNow, dur: arcade ? 480 : 340, mode: 0 });
+            if (arcade) {
+              st.fired.ripples++; st.ripples.push({ cx: hit.cx, cy: hit.cy, r0: Math.max(6, found.rad * 0.55), r1: Math.max(42, found.rad * 2.75), col: found.col, start: tNow + 85, dur: 540, mode: 1 });
+            }
+            if (found.kind === 1) {
+              st.fired.impulses++; st.impulses.push({ el: t, u0: hit.u, start: tNow, dur: arcade ? 620 : 420 });
+            }
+            if (fx.neighbor_kick > 0.005) {
+              var cands = [];
+              st.byEl.forEach(function (arr, otherEl) {
+                if (otherEl === t || !arr.length) return;
+                var o = arr[0];
+                if (o.mark !== found.mark) return;
+                var dx = o.cx - found.cx, dy = o.cy - found.cy, dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist > 1 && dist < 260) cands.push({ el: otherEl, dist: dist });
+              });
+              cands.sort(function (a, b) { return a.dist - b.dist; });
+              cands.slice(0, 2).forEach(function (nb) {
+                var delay = 22 + Math.min(36, nb.dist * 0.16);
+                var falloff = 1 / (1 + nb.dist / 150);
+                st.nudges.push({ el: nb.el, at: tNow + delay, kick: (fx.rebound_kick + 3.0) * fx.neighbor_kick * 1.8 * falloff });
+              });
+            }
+          }
+          st.wake();
+        }
         if (typeof IntersectionObserver === 'function') {
           st.io = new IntersectionObserver(function (es) { var v = es[es.length - 1].isIntersecting; if (v !== st.visible) { st.visible = v; if (v) st.wake(); } });
           st.io.observe(svg);
@@ -712,18 +915,83 @@
         if (typeof MutationObserver === 'function') { st.mo = new MutationObserver(soon); st.mo.observe(svg, { childList: true, subtree: true }); }
         var onVis = function () { if (!d.hidden) st.wake(); };
         d.addEventListener('visibilitychange', onVis); st.listeners.push([d, 'visibilitychange', onVis]);
-        function onEnter(ev) { var t = ev.target && ev.target.closest && ev.target.closest('.mk, [data-dv]'); if (t && svg.contains(t)) { st.hovered = t; st.wake(); } }
-        function onLeave(ev) { var t = ev.target && ev.target.closest && ev.target.closest('.mk, [data-dv]'); if (t && st.hovered === t) { st.hovered = null; st.wake(); } }
+        function onEnter(ev) {
+          var leg = ev.target && ev.target.closest && ev.target.closest('.legit');
+          if (leg && svg.contains(leg)) { st.legendCat = leg.getAttribute('data-cat'); st.wake(); return; }
+          var t = ev.target && ev.target.closest && ev.target.closest('.mk, [data-dv]');
+          if (t && svg.contains(t)) {
+            st.hovered = t;
+            var ms = getMS(t), pt = svgCoords(ev), found = firstItemOf(t);
+            if (!E.isCalm()) ms.wake = Math.max(ms.wake, 0.85);
+            if (pt) { ms.cursorX = pt.x; ms.cursorY = pt.y; ms.hasCursor = true; if (found && found.kind === 1) ms.cursorU = projectCurveU(t, pt.x, pt.y); }
+            st.wake();
+          }
+        }
+        function onMove(ev) {
+          if (!st.hovered) return;
+          var pt = svgCoords(ev); if (!pt) return;
+          var ms = getMS(st.hovered), found = firstItemOf(st.hovered);
+          ms.cursorX = pt.x; ms.cursorY = pt.y; ms.hasCursor = true;
+          if (found && found.kind === 1) ms.cursorU = projectCurveU(st.hovered, pt.x, pt.y);
+          if (!st.animating) st.wake();
+        }
+        function onLeave(ev) {
+          var leg = ev.target && ev.target.closest && ev.target.closest('.legit');
+          if (leg && st.legendCat === leg.getAttribute('data-cat')) { st.legendCat = null; st.wake(); return; }
+          var t = ev.target && ev.target.closest && ev.target.closest('.mk, [data-dv]');
+          if (t && st.hovered === t) {
+            var ms = getMS(t);
+            ms.hasCursor = false;
+            if (!E.isCalm()) ms.wake = Math.max(ms.wake, Math.min(1, Math.max(ms.hover, 0.72)));
+            st.hovered = null;
+            st.wake();
+          }
+        }
+        function onSvgLeave() {
+          if (st.hovered) { var ms = getMS(st.hovered); ms.hasCursor = false; if (!E.isCalm()) ms.wake = Math.max(ms.wake, Math.min(1, Math.max(ms.hover, 0.72))); st.hovered = null; }
+          st.legendCat = null;
+          st.wake();
+        }
+        function onFocusIn(ev) {
+          var leg = ev.target && ev.target.closest && ev.target.closest('.legit');
+          if (leg && svg.contains(leg)) { st.legendCat = leg.getAttribute('data-cat'); st.wake(); return; }
+          var t = ev.target && ev.target.closest && ev.target.closest('.mk, [data-dv]');
+          if (t && svg.contains(t)) { st.focused = t; st.wake(); }
+        }
+        function onFocusOut(ev) {
+          var leg = ev.target && ev.target.closest && ev.target.closest('.legit');
+          if (leg && st.legendCat === leg.getAttribute('data-cat')) { st.legendCat = null; st.wake(); return; }
+          var t = ev.target && ev.target.closest && ev.target.closest('.mk, [data-dv]');
+          if (t && st.focused === t) { st.focused = null; st.wake(); }
+        }
         function onDown(ev) {
           var t = ev.target && ev.target.closest && ev.target.closest('.mk, [data-dv]');
-          if (!t || !svg.contains(t) || E.isCalm()) return;
-          var found = st.items.filter(function (it) { return it.el === t; })[0];
-          if (found) { st.ripples.push({ cx: found.cx, cy: found.cy, r0: Math.max(4, found.rad * 0.45), r1: Math.max(26, found.rad * 1.9), col: found.col, start: now(), dur: 460 }); st.vel += 6.5; st.wake(); }
+          if (t && svg.contains(t)) startPress(t, ev);
         }
-        svg.addEventListener('pointerover', onEnter, true); svg.addEventListener('pointerout', onLeave, true);
-        svg.addEventListener('focusin', onEnter, true); svg.addEventListener('focusout', onLeave, true);
+        function onUp(ev) { endPress(false, ev); }
+        function onCancel(ev) { endPress(true, ev); }
+        function onKeyDown(ev) {
+          if (ev.repeat || (ev.key !== 'Enter' && ev.key !== ' ')) return;
+          var t = ev.target && ev.target.closest && ev.target.closest('.mk, [data-dv]');
+          if (t && svg.contains(t)) startPress(t, null);
+        }
+        function onKeyUp(ev) {
+          if (ev.key !== 'Enter' && ev.key !== ' ') return;
+          if (st.pressed) endPress(false);
+        }
+        svg.addEventListener('pointerover', onEnter, true); svg.addEventListener('pointermove', onMove, true);
+        svg.addEventListener('pointerout', onLeave, true); svg.addEventListener('pointerleave', onSvgLeave);
+        svg.addEventListener('focusin', onFocusIn, true); svg.addEventListener('focusout', onFocusOut, true);
         svg.addEventListener('pointerdown', onDown, true);
-        st.listeners.push([svg, 'pointerover', onEnter], [svg, 'pointerout', onLeave], [svg, 'focusin', onEnter], [svg, 'focusout', onLeave], [svg, 'pointerdown', onDown]);
+        svg.addEventListener('keydown', onKeyDown, true);
+        root.addEventListener('keyup', onKeyUp, true);
+        root.addEventListener('pointerup', onUp, true); root.addEventListener('pointercancel', onCancel, true);
+        st.listeners.push(
+          [svg, 'pointerover', onEnter], [svg, 'pointermove', onMove], [svg, 'pointerout', onLeave], [svg, 'pointerleave', onSvgLeave],
+          [svg, 'focusin', onFocusIn], [svg, 'focusout', onFocusOut], [svg, 'pointerdown', onDown],
+          [svg, 'keydown', onKeyDown], [root, 'keyup', onKeyUp],
+          [root, 'pointerup', onUp], [root, 'pointercancel', onCancel]
+        );
         if (typeof MutationObserver === 'function' && d.body) {
           st.obs = new MutationObserver(function () { if (!st.pin) st.look = E.look(); st.syncMode(); });
           st.obs.observe(d.body, { attributes: true, attributeFilter: ['data-calm', 'data-look'] });
@@ -740,6 +1008,31 @@
         svg.__derpyGpuMarks = st;
       }
       st.items = items;
+      st.byEl = new Map();
+      var colSet = {}, px0 = Infinity, py0 = Infinity, px1 = -Infinity, py1 = -Infinity;
+      items.forEach(function (it, idx) {
+        it.idx = idx;
+        var arr = st.byEl.get(it.el);
+        if (!arr) { arr = []; st.byEl.set(it.el, arr); }
+        arr.push(it);
+        if (it.col) colSet[Math.round(it.col[0] * 255) + ',' + Math.round(it.col[1] * 255) + ',' + Math.round(it.col[2] * 255)] = 1;
+        if (it.kind === 0) {
+          px0 = Math.min(px0, it.geo[0]); py0 = Math.min(py0, it.geo[1]);
+          px1 = Math.max(px1, it.geo[0] + it.geo[2]); py1 = Math.max(py1, it.geo[1] + it.geo[3]);
+        } else if (it.kind === 2) {
+          px0 = Math.min(px0, it.geo[0] - it.geo[2]); py0 = Math.min(py0, it.geo[1] - it.geo[2]);
+          px1 = Math.max(px1, it.geo[0] + it.geo[2]); py1 = Math.max(py1, it.geo[1] + it.geo[2]);
+        } else {
+          px0 = Math.min(px0, it.geo[0], it.geo[2]); py0 = Math.min(py0, it.geo[1], it.geo[3]);
+          px1 = Math.max(px1, it.geo[0], it.geo[2]); py1 = Math.max(py1, it.geo[1], it.geo[3]);
+        }
+      });
+      st.distinctColors = Math.max(1, Object.keys(colSet).length);
+      if (st.hovered && !st.byEl.has(st.hovered)) st.hovered = null;
+      if (st.focused && !st.byEl.has(st.focused)) st.focused = null;
+      if (st.pressed && !st.byEl.has(st.pressed)) { st.pressed = null; st.pressHit = null; }
+      st.mstate.forEach(function (_, k) { if (!st.byEl.has(k)) st.mstate.delete(k); });
+      st.plot = isFinite(px0) ? { x0: px0 - 16, y0: py0 - 12, x1: px1 + 16, y1: py1 + 12 } : { x0: 40, y0: 40, x1: 760, y1: 440 };
       st.look = opts.look || E.look();
       st.pin = !!opts.pin;   /* a card that shows one look whatever the page's look is (mark-lights.html) */
       st.host = opts.host || 'suite';
@@ -782,21 +1075,123 @@
         gl.viewport(0, 0, M.W, M.H);
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT);
-        if (calm && !anyActive) {
+        if (calm && !anyActive && !st.focused && !st.pressed) {
           st.animating = false;
+          st.vel = 0; st.spring = 0; st.ripples.length = 0; st.impulses.length = 0; st.nudges.length = 0;
+          st.mstate.forEach(function (m) { m.hover = 0; m.hoverVel = 0; m.press = 0; m.pressVel = 0; m.nudge = 0; m.nudgeVel = 0; m.wake = 0; m.sympathy = 0; m.focus = 0; });
           svg.dataset.gpuMarks = 'calm-off';
           st.cv.dataset.look = st.look;
           st.cv.dataset.mode = 'calm-off';
           st.ctx.clearRect(0, 0, M.W, M.H);
           return;
         }
-        var target = st.hovered ? 1 : 0;
-        if (calm) { st.spring = target; st.vel = 0; st.ripples.length = 0; }
-        else {
-          var refFx = fxByMark[st.items[0].mark];
-          var acc = -refFx.rebound_stiff * (st.spring - target) - refFx.rebound_damp * st.vel;
-          st.vel += acc * dt; st.spring = Math.max(0, Math.min(1.35, st.spring + st.vel * dt));
+
+        /* Deliver scheduled neighbour sympathetic micro-rebounds */
+        if (calm) {
+          st.ripples.length = 0; st.impulses.length = 0; st.nudges.length = 0;
+        } else if (st.nudges.length) {
+          var keepN = [];
+          for (var ni = 0; ni < st.nudges.length; ni++) {
+            var nd = st.nudges[ni];
+            if (ts >= nd.at) {
+              var nms = st.mstate.get(nd.el);
+              if (!nms) { nms = { hover: 0, hoverVel: 0, press: 0, pressVel: 0, nudge: 0, nudgeVel: 0, wake: 0, sympathy: 0, focus: 0, cursorX: -1e4, cursorY: -1e4, cursorU: -1, hasCursor: false }; st.mstate.set(nd.el, nms); }
+              nms.nudgeVel += nd.kick;
+            } else keepN.push(nd);
+          }
+          st.nudges = keepN;
         }
+
+        /* Determine active series sympathy key (from hovered mark or hovered/focused legend item) */
+        var symKey = null;
+        if (st.legendCat !== null && st.legendCat !== undefined) symKey = 'cat:' + String(st.legendCat);
+        else if (st.hovered) {
+          var hArr = st.byEl.get(st.hovered);
+          if (hArr && hArr[0]) symKey = (function (el, it) {
+            if (el.__info && el.__info.cat !== undefined && el.__info.cat !== null) return 'cat:' + String(el.__info.cat);
+            var ds = el.getAttribute && el.getAttribute('data-series');
+            if (ds) return 'ser:' + ds;
+            if (st.distinctColors >= 2 && it.col) return 'col:' + Math.round(it.col[0] * 255) + ',' + Math.round(it.col[1] * 255) + ',' + Math.round(it.col[2] * 255);
+            return null;
+          })(st.hovered, hArr[0]);
+        }
+
+        /* Step independent per-mark springs (hover, wake, press detent, sympathetic nudge, series whisper, focus) */
+        var springMoving = false, maxVel = 0, activeSpring = 0, maxPress = 0, maxWake = 0, maxSymp = 0, maxNudge = 0;
+        st.byEl.forEach(function (arr, el) {
+          var it0 = arr[0], f = fxByMark[it0.mark];
+          var isH = st.hovered === el, isF = st.focused === el, isP = st.pressed === el;
+          var elSymKey = null;
+          if (symKey) {
+            if (el.__info && el.__info.cat !== undefined && el.__info.cat !== null) elSymKey = 'cat:' + String(el.__info.cat);
+            else if (el.getAttribute && el.getAttribute('data-series')) elSymKey = 'ser:' + el.getAttribute('data-series');
+            else if (st.distinctColors >= 2 && it0.col) elSymKey = 'col:' + Math.round(it0.col[0] * 255) + ',' + Math.round(it0.col[1] * 255) + ',' + Math.round(it0.col[2] * 255);
+          }
+          var isSym = !isH && !!symKey && elSymKey === symKey;
+          var ms = st.mstate.get(el);
+          if (!ms && !isH && !isF && !isP && !isSym) return;
+          if (!ms) {
+            ms = { hover: 0, hoverVel: 0, press: 0, pressVel: 0, nudge: 0, nudgeVel: 0, wake: 0, sympathy: 0, focus: 0, cursorX: -1e4, cursorY: -1e4, cursorU: -1, hasCursor: false };
+            st.mstate.set(el, ms);
+          }
+          var hTarget = isH ? 1 : 0, fTarget = isF ? 1 : 0, pTarget = isP ? 1 : 0, sTarget = isSym ? f.series_sympathy : 0;
+          if (calm) {
+            ms.hover = hTarget; ms.hoverVel = 0;
+            ms.press = pTarget; ms.pressVel = 0;
+            ms.nudge = 0; ms.nudgeVel = 0;
+            ms.wake = 0;
+            ms.sympathy = sTarget;
+            ms.focus = fTarget;
+          } else {
+            springStep(ms, 'hover', 'hoverVel', hTarget, f.rebound_stiff, f.rebound_damp, dt, -0.12, 1.45);
+            if (Math.abs(ms.hover - hTarget) < 0.002 && Math.abs(ms.hoverVel) < 0.015) { ms.hover = hTarget; ms.hoverVel = 0; }
+
+            springStep(ms, 'press', 'pressVel', pTarget, 340, 28, dt, 0, 1.15);
+            if (Math.abs(ms.press - pTarget) < 0.002 && Math.abs(ms.pressVel) < 0.015) { ms.press = pTarget; ms.pressVel = 0; }
+
+            springStep(ms, 'nudge', 'nudgeVel', 0, f.rebound_stiff * 0.85, f.rebound_damp * 0.85, dt, -0.35, 0.65);
+            if (Math.abs(ms.nudge) < 0.002 && Math.abs(ms.nudgeVel) < 0.015) { ms.nudge = 0; ms.nudgeVel = 0; }
+
+            if (isH) ms.wake = Math.max(ms.wake, Math.min(1, ms.hover));
+            else if (ms.wake > 0.004) ms.wake *= Math.exp(-Math.max(0.5, f.wake_decay) * dt);
+            else ms.wake = 0;
+
+            ms.sympathy += (sTarget - ms.sympathy) * Math.min(1, dt * 14);
+            if (Math.abs(ms.sympathy - sTarget) < 0.002) ms.sympathy = sTarget;
+
+            ms.focus += (fTarget - ms.focus) * Math.min(1, dt * 16);
+            if (Math.abs(ms.focus - fTarget) < 0.002) ms.focus = fTarget;
+
+            if (Math.abs(ms.hover - hTarget) > 0.004 || Math.abs(ms.hoverVel) > 0.02 ||
+                Math.abs(ms.press - pTarget) > 0.004 || Math.abs(ms.pressVel) > 0.02 ||
+                Math.abs(ms.nudge) > 0.004 || Math.abs(ms.nudgeVel) > 0.02 ||
+                ms.wake > 0.008 || Math.abs(ms.sympathy - sTarget) > 0.004 || Math.abs(ms.focus - fTarget) > 0.004) {
+              springMoving = true;
+            }
+          }
+          maxVel = Math.max(maxVel, Math.abs(ms.hoverVel), Math.abs(ms.pressVel), Math.abs(ms.nudgeVel));
+          if (isH || isF) activeSpring = Math.max(activeSpring, ms.hover, ms.focus);
+          maxPress = Math.max(maxPress, ms.press);
+          maxWake = Math.max(maxWake, ms.wake);
+          maxSymp = Math.max(maxSymp, ms.sympathy);
+          maxNudge = Math.max(maxNudge, Math.abs(ms.nudge));
+        });
+        st.vel = calm ? 0 : maxVel;
+        st.spring = activeSpring;
+
+        /* Collect active curve impulse packets (line & flow bidirectional light packets) */
+        var impByEl = new Map();
+        if (!calm && st.impulses.length) {
+          var liveImp = [];
+          for (var ii = 0; ii < st.impulses.length; ii++) {
+            var im = st.impulses[ii], ip = (ts - im.start) / im.dur;
+            if (ip >= 1) continue;
+            liveImp.push(im);
+            impByEl.set(im.el, { u0: im.u0, dist: ip * 1.15, amp: Math.max(0, 1 - ip) });
+          }
+          st.impulses = liveImp;
+        }
+
         gl.useProgram(FX.pr);
         gl.bindBuffer(gl.ARRAY_BUFFER, FX.buf);
         gl.enableVertexAttribArray(FX.loc);
@@ -808,11 +1203,59 @@
         var elapsed = calm ? 0 : (ts - st.t0) / 1000;
         var mx = function (x) { return (x - M.vx) * M.sc + M.ox; }, my = function (y) { return (y - M.vy) * M.sc + M.oy; };
 
+        /* Pass 0: Optional optical alignment sightline behind marks & labels (when hovering or focusing in live mode) */
+        var guideEl = !calm ? (st.hovered || st.focused) : null, guideAlphaOut = 0;
+        if (guideEl) {
+          var gArr = st.byEl.get(guideEl), gMs = st.mstate.get(guideEl);
+          if (gArr && gArr[0] && gMs) {
+            var gIt = gArr[0], gFx = fxByMark[gIt.mark];
+            var gVis = Math.max(Math.min(1, Math.max(0, gMs.hover)), gMs.focus * 0.9);
+            if (gFx.align_guide > 0.005 && gVis > 0.02 && gIt.mark !== 'flow') {
+              guideAlphaOut = gFx.align_guide * gVis;
+              var gxL = mx(st.plot.x0), gxR = mx(st.plot.x1), gyT = my(st.plot.y0), gyB = my(st.plot.y1);
+              var ancX = mx(gIt.cx), ancY = my(gIt.kind === 0 ? gIt.geo[1] : (gMs.hasCursor && gIt.kind !== 2 ? gMs.cursorY : gIt.cy));
+              gl.blendEquation(gl.FUNC_ADD);
+              gl.uniform1i(FX.u.u_kind, 6);
+              gl.uniform3f(FX.u.u_col, gIt.col[0], gIt.col[1], gIt.col[2]);
+              gl.uniform4f(FX.u.u_fx, 0, 0, 0, 0);
+              gl.uniform4f(FX.u.u_anim, elapsed, 0, 0, 0);
+              gl.uniform4f(FX.u.u_inter, 0, 1, 0, 0);
+              gl.uniform4f(FX.u.u_inter2, 0, 0, 0, 0);
+              gl.uniform4f(FX.u.u_cursor, -1e4, -1e4, 0, -1);
+              gl.uniform4f(FX.u.u_impulse, 0, 0, 0, 1);
+              /* Horizontal sightline across plot */
+              gl.uniform4f(FX.u.u_box, gxL, ancY - 5 * M.dpr, Math.max(4, gxR - gxL), 10 * M.dpr);
+              gl.uniform4f(FX.u.u_geo, gxL, ancY, gxR, ancY);
+              gl.uniform4f(FX.u.u_extra, ancX, ancY, guideAlphaOut, M.dpr);
+              gl.drawArrays(gl.TRIANGLES, 0, 6);
+              /* Bubbles also get a faint vertical crosshair rule */
+              if (gIt.kind === 2) {
+                gl.uniform4f(FX.u.u_box, ancX - 5 * M.dpr, gyT, 10 * M.dpr, Math.max(4, gyB - gyT));
+                gl.uniform4f(FX.u.u_geo, ancX, gyT, ancX, gyB);
+                gl.uniform4f(FX.u.u_extra, ancX, ancY, guideAlphaOut * 0.85, M.dpr);
+                gl.drawArrays(gl.TRIANGLES, 0, 6);
+              }
+            }
+          }
+        }
+
+        /* Pass 1: Marks (bars, lines/flows, bubbles, areas) with per-mark springs, wake, press detent, cursor sheen, sympathy, impulses */
         for (var i = 0; i < st.items.length; i++) {
           var it = st.items[i], f = fxByMark[it.mark];
-          if (calm && f.calm_mode === 'off') continue;
-          var isH = st.hovered && it.el === st.hovered, foc = isH ? st.spring : 0;
-          var pad = Math.max(24, (f.bloom * 44 + f.depth * 4.5 + (isH ? 18 : 0)) * M.dpr);
+          /* Keep a stationary pressed rim even when decorative light is off. */
+          if (calm && f.calm_mode === 'off' && it.el !== st.pressed) continue;
+          var ms = st.mstate.get(it.el);
+          var foc = ms ? (ms.hover + ms.nudge) : 0;
+          var press = ms ? ms.press : 0;
+          var wake = ms ? ms.wake : 0;
+          var symp = ms ? (ms.sympathy + Math.abs(ms.nudge) * 0.45) : 0;
+          var phOff = calm ? 0 : (it.idx * f.pulse_stagger);
+          var hasCur = !calm && ms && ms.hasCursor && (ms.hover > 0.05 || press > 0.05);
+          var curX = hasCur ? mx(ms.cursorX) : -1e4, curY = hasCur ? my(ms.cursorY) : -1e4;
+          var curSheen = hasCur ? f.cursor_sheen * Math.min(1, Math.max(ms.hover, press)) : 0;
+          var curU = (hasCur && it.kind === 1) ? ms.cursorU : -1;
+          var imp = impByEl.get(it.el);
+          var pad = Math.max(24, (f.bloom * 44 + f.depth * 4.5 + (foc > 0.02 || wake > 0.02 || symp > 0.02 ? 20 : 0)) * M.dpr);
           var gx0, gy0, gw, gh, geo, extra;
           if (it.kind === 0) {
             gx0 = mx(it.geo[0]); gy0 = my(it.geo[1]); gw = it.geo[2] * M.sc; gh = it.geo[3] * M.sc;
@@ -833,6 +1276,31 @@
             var abx = Math.min(ax1, ax2) - 4, aby = Math.min(ay1, ay2) - pad;
             gl.uniform4f(FX.u.u_box, abx, aby, Math.abs(ax2 - ax1) + 8, Math.max(10, ab - aby + 4));
           }
+          if (it.kind === 1 && it.mark === 'flow' && (i === 0 || st.items[i - 1].el !== it.el)) {
+            /* An upper flow ribbon clears lower ribbons' light beneath its core + casing before lighting itself so crossings stay >=3:1. */
+            var casePad = fxPolicy('marks_flow_case', 4.2);
+            gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA);
+            gl.uniform1i(FX.u.u_kind, 8);
+            for (var fi = i; fi < st.items.length && st.items[fi].el === it.el; fi++) {
+              var fit = st.items[fi];
+              var fx1 = mx(fit.geo[0]), fy1 = my(fit.geo[1]), fx2 = mx(fit.geo[2]), fy2 = my(fit.geo[3]);
+              var fcw = (fit.extra[0] + casePad) * M.sc, fpad = fcw + 4 * M.dpr;
+              gl.uniform4f(FX.u.u_box, Math.min(fx1, fx2) - fpad, Math.min(fy1, fy2) - fpad, Math.abs(fx2 - fx1) + fpad * 2, Math.abs(fy2 - fy1) + fpad * 2);
+              gl.uniform4f(FX.u.u_geo, fx1, fy1, fx2, fy2);
+              gl.uniform4f(FX.u.u_extra, fcw, 0, 0, 0);
+              gl.drawArrays(gl.TRIANGLES, 0, 6);
+            }
+            gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+            gl.uniform4f(FX.u.u_box, bx, by, Math.abs(x2 - x1) + (sw + pad) * 2, Math.abs(y2 - y1) + (sw + pad) * 2);
+          }
+          if (it.kind === 2) {
+            /* A bubble the SVG draws on top of another must not sit under that one's light (the contrast test found
+               small dots washed out inside big bubbles): clear the light under its own disc, then light it. */
+            gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA);
+            gl.uniform1i(FX.u.u_kind, 7); gl.uniform4f(FX.u.u_geo, geo[0], geo[1], geo[2], 0);
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+            gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+          }
           gl.blendEquation(it.kind === 1 || it.kind === 3 ? gl.MAX : gl.FUNC_ADD);
           gl.uniform1i(FX.u.u_kind, it.kind);
           gl.uniform4f(FX.u.u_geo, geo[0], geo[1], geo[2], geo[3]);
@@ -840,25 +1308,76 @@
           gl.uniform3f(FX.u.u_col, it.col[0], it.col[1], it.col[2]);
           gl.uniform4f(FX.u.u_fx, f.bloom, f.depth * M.dpr, f.bevel, f.glass_alpha);
           gl.uniform4f(FX.u.u_anim, elapsed, calm ? 0 : f.pulse_hz, calm ? 0 : f.pulse_amp, calm ? 0 : f.trail_speed);
-          gl.uniform4f(FX.u.u_inter, f.trail_len, f.hover_swell, foc, 0);
+          gl.uniform4f(FX.u.u_inter, f.trail_len, calm ? 1 : f.hover_swell, foc, 0);
+          gl.uniform4f(FX.u.u_inter2, press, wake, symp, phOff);
+          gl.uniform4f(FX.u.u_cursor, curX, curY, curSheen, curU);
+          gl.uniform4f(FX.u.u_impulse, imp ? imp.u0 : 0, imp ? imp.dist : 0, imp ? imp.amp : 0, calm ? 1 : f.press_dip);
           gl.drawArrays(gl.TRIANGLES, 0, 6);
         }
+
+        /* Pass 2: Dedicated Keyboard Focus Frame (distinct from mouse hover, works even while hovering another mark) */
+        if (st.focused) {
+          var fArr = st.byEl.get(st.focused), fMs = st.mstate.get(st.focused);
+          if (fArr && fArr[0] && fMs && fMs.focus > 0.02) {
+            var fIt = fArr[0], fFx = fxByMark[fIt.mark];
+            if (fFx.focus_ring > 0.01) {   /* under Calm too, drawn still: focus is a meaning, not decoration (guard G05) */
+              var fStr = fFx.focus_ring * fMs.focus;
+              gl.blendEquation(gl.FUNC_ADD);
+              gl.uniform1i(FX.u.u_kind, 5);
+              gl.uniform3f(FX.u.u_col, fIt.col[0], fIt.col[1], fIt.col[2]);
+              gl.uniform4f(FX.u.u_fx, 0, 0, 0, 0);
+              gl.uniform4f(FX.u.u_anim, elapsed, 0, 0, 0);
+              gl.uniform4f(FX.u.u_inter, 0, 1, 0, 0);
+              gl.uniform4f(FX.u.u_inter2, 0, 0, 0, 0);
+              gl.uniform4f(FX.u.u_cursor, -1e4, -1e4, 0, -1);
+              gl.uniform4f(FX.u.u_impulse, 0, 0, 0, 1);
+              if (fIt.kind === 0) {
+                var fx0 = mx(fIt.geo[0]), fy0 = my(fIt.geo[1]), fw = fIt.geo[2] * M.sc, fh = fIt.geo[3] * M.sc, fp = 16 * M.dpr;
+                gl.uniform4f(FX.u.u_box, fx0 - fp, fy0 - fp, fw + fp * 2, fh + fp * 2);
+                gl.uniform4f(FX.u.u_geo, fx0, fy0, fw, fh);
+                gl.uniform4f(FX.u.u_extra, 0, fStr, calm ? 1 : 0, M.dpr);
+                gl.drawArrays(gl.TRIANGLES, 0, 6);
+              } else if (fIt.kind === 2) {
+                var fcx = mx(fIt.geo[0]), fcy = my(fIt.geo[1]), fr = fIt.geo[2] * M.sc, fcp = 18 * M.dpr;
+                gl.uniform4f(FX.u.u_box, fcx - fr - fcp, fcy - fr - fcp, (fr + fcp) * 2, (fr + fcp) * 2);
+                gl.uniform4f(FX.u.u_geo, fcx, fcy, fr, 0);
+                gl.uniform4f(FX.u.u_extra, 1, fStr, calm ? 1 : 0, M.dpr);
+                gl.drawArrays(gl.TRIANGLES, 0, 6);
+              } else {
+                var firstSeg = fArr[0], lastSeg = fArr[fArr.length - 1], bp = 16 * M.dpr;
+                [[mx(firstSeg.geo[0]), my(firstSeg.geo[1])], [mx(lastSeg.geo[2]), my(lastSeg.geo[3])]].forEach(function (pt) {
+                  gl.uniform4f(FX.u.u_box, pt[0] - bp, pt[1] - bp, bp * 2, bp * 2);
+                  gl.uniform4f(FX.u.u_geo, pt[0], pt[1], 0, 0);
+                  gl.uniform4f(FX.u.u_extra, 2, fStr, calm ? 1 : 0, M.dpr);
+                  gl.drawArrays(gl.TRIANGLES, 0, 6);
+                });
+              }
+            }
+          }
+        }
+
+        /* Pass 3: Pointer-originated primary, harmonic-echo, and press-charge ripples */
         if (!calm && st.ripples.length) {
           var liveR = [];
           for (i = 0; i < st.ripples.length; i++) {
             var rp = st.ripples[i], prog = (ts - rp.start) / rp.dur;
             if (prog >= 1) continue;
             liveR.push(rp);
-            var rcx = mx(rp.cx), rcy = my(rp.cy), r0 = rp.r0 * M.sc, r1 = rp.r1 * M.sc, rpad = r1 + 12;
+            if (prog < 0) continue;   /* delayed harmonic echo not started yet */
+            var rcx = mx(rp.cx), rcy = my(rp.cy), r0 = rp.r0 * M.sc, r1 = Math.min(rp.r1 * M.sc, r0 + 40 * M.dpr); // G09 limits travel in CSS pixels after viewBox scaling
+            var rpad = r1 + 14 * M.dpr;
             gl.blendEquation(gl.FUNC_ADD);
             gl.uniform1i(FX.u.u_kind, 4);
             gl.uniform4f(FX.u.u_box, rcx - rpad, rcy - rpad, rpad * 2, rpad * 2);
             gl.uniform4f(FX.u.u_geo, rcx, rcy, r0, r1);
-            gl.uniform4f(FX.u.u_extra, 0, 0, 0, 0);
+            gl.uniform4f(FX.u.u_extra, rp.mode || 0, 0, 0, 0);
             gl.uniform3f(FX.u.u_col, rp.col[0], rp.col[1], rp.col[2]);
             gl.uniform4f(FX.u.u_fx, 0, 0, 0, 0);
             gl.uniform4f(FX.u.u_anim, elapsed, 0, 0, 0);
             gl.uniform4f(FX.u.u_inter, 0, 1, 0, prog);
+            gl.uniform4f(FX.u.u_inter2, 0, 0, 0, 0);
+            gl.uniform4f(FX.u.u_cursor, -1e4, -1e4, 0, -1);
+            gl.uniform4f(FX.u.u_impulse, 0, 0, 0, 1);
             gl.drawArrays(gl.TRIANGLES, 0, 6);
           }
           st.ripples = liveR;
@@ -878,15 +1397,29 @@
           c2.beginPath(); if (c2.roundRect) c2.roundRect(rx, ry, rw, rh, Math.min(rh / 2, 4 * M.dpr)); else c2.rect(rx, ry, rw, rh); c2.fill();
         });
         c2.shadowBlur = 0;
+        var seamCut = fxPolicy('marks_seam_cut', 2.6);
+        if (seamCut > 0) {
+          c2.beginPath();
+          for (i = 0; i < st.items.length; i++) {
+            var ait = st.items[i];
+            if (ait.kind !== 3) continue;
+            c2.moveTo(mx(ait.geo[0]), my(ait.geo[1]));
+            c2.lineTo(mx(ait.geo[2]), my(ait.geo[3]));
+          }
+          c2.lineWidth = seamCut * M.dpr; c2.lineCap = 'round'; c2.lineJoin = 'round';
+          c2.stroke();
+        }
         c2.globalCompositeOperation = 'source-over';
         st.frames++;
+        st.lastGuideAlpha = guideAlphaOut;
+        st.lastMetrics = { maxPress: maxPress, maxWake: maxWake, maxSymp: maxSymp, maxNudge: maxNudge };
         svg.dataset.gpuMarks = calm ? 'calm-static' : (st.look + '-webgl2');
         st.cv.dataset.look = st.look;
         st.cv.dataset.mode = calm ? 'calm-static' : 'live';
-        var springMoving = Math.abs(st.spring - target) > 0.005 || Math.abs(st.vel) > 0.02;
         var vr = svg.getBoundingClientRect(), vw = root.innerWidth || 1e9, vh = root.innerHeight || 1e9;
         st.visible = vr.bottom > 0 && vr.right > 0 && vr.top < vh && vr.left < vw;   /* asked every frame; the observer only wakes a chart that comes back */
-        var keepRunning = !calm && st.visible && !d.hidden && (anyMotion || springMoving || st.ripples.length > 0);
+        var focusOrb = !calm && arcade && !!st.focused;
+        var keepRunning = !calm && st.visible && !d.hidden && (anyMotion || springMoving || focusOrb || st.ripples.length > 0 || st.impulses.length > 0 || st.nudges.length > 0);
         if (keepRunning && typeof root.requestAnimationFrame === 'function') {
           st.animating = true;
           st.raf = root.requestAnimationFrame(drawFrame);
@@ -904,6 +1437,28 @@
         if (st.raf) { root.cancelAnimationFrame(st.raf); st.raf = 0; }
         st.animating = false;
         drawFrame(now());
+      };
+      st.inspect = function () {
+        var wakes = 0, symps = 0, nudged = 0, maxH = 0, maxP = 0, maxW = 0, maxS = 0, maxN = 0;
+        st.mstate.forEach(function (m) {
+          if (m.wake > 0.02) wakes++;
+          if (m.sympathy > 0.02) symps++;
+          if (Math.abs(m.nudge) > 0.01) nudged++;
+          if (m.hover > maxH) maxH = m.hover;
+          if (m.press > maxP) maxP = m.press;
+          if (m.wake > maxW) maxW = m.wake;
+          if (m.sympathy > maxS) maxS = m.sympathy;
+          if (Math.abs(m.nudge) > maxN) maxN = Math.abs(m.nudge);
+        });
+        return {
+          look: st.look, calm: E.isCalm(), animating: st.animating, mode: svg.dataset.gpuMarks || '',
+          hovered: !!st.hovered, focused: !!st.focused, pressed: !!st.pressed, legendCat: st.legendCat,
+          ripples: st.ripples.length, impulses: st.impulses.length, pendingNudges: st.nudges.length, firedReleases: st.fired.releases, firedRipples: st.fired.ripples, firedImpulses: st.fired.impulses,
+          wakes: wakes, symps: symps, nudged: nudged,
+          maxHover: +maxH.toFixed(3), maxPress: +maxP.toFixed(3), maxWake: +maxW.toFixed(3),
+          maxSympathy: +maxS.toFixed(3), maxNudge: +maxN.toFixed(3),
+          guideAlpha: +(st.lastGuideAlpha || 0).toFixed(3)
+        };
       };
       st.syncMode();
       return { ok: true, count: items.length, look: st.look, canvas: st.cv, state: st };

@@ -1,0 +1,294 @@
+model,node,reply
+haiku-rare-b,F5B01,"match by(""bell tuning recordings, before""; ""bell tuning recordings, after""; ""mould number"")
+each(#1; minus(field(""cents""; ""after""); field(""cents""; ""before"")))
+rounded to(#2; 1)"
+haiku-rare-b,F5B02,"count by(""takes on either recording reel""; ""mould number"")
+keep(""takes on either recording reel""; more than(#1; 1))
+hand to(""Nan""; ""both takes of each mould number in #1 counted more than once, put aside"")"
+haiku-rare-b,F5B03,"until(""the bell stops ringing""; do(""leave the chalk mark""))
+then(#1; do(""rub off the chalk mark with the thumb""))"
+haiku-rare-b,F5B04,"allowed only for(""releasing a cracked bell for display""; ""the founder"")
+because(#1; ""the cracked bell must not go back in the tower"")"
+haiku-rare-b,F5B05,"match by(""swaps""; ""envelopes""; ""lot code"")
+not in(""lot codes of swaps""; ""lot codes of envelopes"")
+not in(""lot codes of envelopes""; ""lot codes of swaps"")
+tell(""the user""; put together(#2; #3))"
+haiku-rare-b,F5B06,"with(""borrowed packet""; ""status""; ""out through Sunday, even if returned in Saturday's post"")"
+haiku-rare-b,F5B07,"hand to(""Kit""; ""keep the last 6 beans for germination tests"")"
+haiku-rare-b,F5B08,"do(""fold the top of the seed envelope twice, before clipping"")
+because(#1; ""the tiny seeds must not slip out"")"
+haiku-rare-b,F5B09,"each(""left sleeves""; do(""pin a blue loop inside""))
+ahead of(#1; ""the matinee""; ""before"")
+because(#2; ""the understudy finds the arm by touch"")"
+haiku-rare-b,F5B10,"both(""puppet A appears""; ""puppet B appears"")
+tell(""billing""; ""one wash charged each time #1 is true"")"
+haiku-rare-b,F5B11,"allowed only for(""cutting the strings""; ""Bea"")
+ask(""the director""; ""a nod before Bea cuts the strings"")"
+haiku-rare-b,F5B12,"do(""read the tags upside down from the pit"")
+pair up(#1; ""look alike"")
+tell(""you""; #2)"
+haiku-rare-b,F5B13,"day before(""today"")
+not in(""boats in the passage book for #1""; ""sales for #1, matched by painted hull number"")
+tell(""the user""; #2)"
+haiku-rare-b,F5B14,"with(""tied pair""; ""count""; ""2"")
+because(#1; ""the pair takes one turn in the lock"")"
+haiku-rare-b,F5B15,"rounded down to a multiple of(""upstream level in centimetres""; ""tick mark spacing"")
+your way(""the user""; #1)"
+haiku-rare-b,F5B16,"then(do(""last canoe leaves""); lasting(""hold the empty chamber""; ""10 minutes""))
+hand to(""Jo""; ""time the hold"")"
+haiku-rare-b,F5B17,"keep(""kiln loads""; any where(""temperature drops in any sliding 30 minutes""; more than(#1; ""80 °C"")))
+tell(""the user""; #1)
+because(#2; ""tracking glaze cracks"")"
+haiku-rare-b,F5B18,"not(average of(""probes""))
+because(#1; ""a single hot spot spoils a shelf"")"
+haiku-rare-b,F5B19,"when(""the lid is cold""; do(""lay a strip of paper across the rim and shut the lid on it""))"
+haiku-rare-b,F5B20,"allowed only for(""marking a shelf reusable""; ""the firing lead"")
+then(do(""take a photo of the bottom face""); do(""mark the shelf reusable""))"
+haiku-rare-b,F5B21,"match by(""stop list""; ""pipes""; ""rank and note"")
+do(""circle gaps in pencil"")
+because(#2; ""they can be erased later"")"
+haiku-rare-b,F5B22,"do(""count the pulses for 15 seconds"")
+when(""two notes beat together""; times(#1; 4))"
+haiku-rare-b,F5B23,"with(""pipe pitch record""; ""original pitch""; ""kept beside the corrected one"")
+hand to(""Mae""; ""the corrections, on Fridays"")"
+haiku-rare-b,F5B24,"every nth(""keys of the top octave, counted down from the one below the highest""; 2)
+not in(""keys of the top octave""; #1)
+do(""play the keys in #2, downwards"")"
+haiku-rare-b,F5B25,"not in(""uninterrupted minutes of each dawn tape""; ""minutes where the microphone was off"")
+each(""dawn tapes""; first of(in order of(#1; ""loudness"")))
+tell(""the user""; #2)"
+haiku-rare-b,F5B26,"either(""tied for quietest""; last of(""the tied stretches""); ""the quietest stretch"")
+because(#1; ""the first often has footsteps in it"")"
+haiku-rare-b,F5B27,"allowed only for(""exact nest coordinates""; ""field staff"")
+either(is(""viewer""; ""field staff""); ""the exact nest coordinates""; ""the valley name"")"
+haiku-rare-b,F5B28,"do(""fade the last 0.5 seconds of the clip to silence, without trimming"")"
+haiku-rare-b,F5B29,"ahead of(""show the translation above the stage""; ""the singer comes in""; ""one breath"")
+hand to(""Max""; ""call the cue from the wings"")"
+haiku-rare-b,F5B30,"do(""leave a blank slide where the joke lands"")
+because(#1; ""nobody reads the punch line early"")"
+haiku-rare-b,F5B31,"match by(""captions""; ""cues""; ""scene and bar"")
+because(#1; ""the words repeat"")"
+haiku-rare-b,F5B32,"each(""languages""; largest of(length of(""lines of this language"")))
+tell(""the user""; #1)"
+haiku-rare-b,F5B33,"do(""trace the missing pane on paper from the inside"")
+then(#1; do(""flip the tracing before cutting""))
+because(#2; ""the glass has a good side"")"
+haiku-rare-b,F5B34,"rounded to a multiple of(both(""pane width at the top""; ""pane width at the bottom""); ""0.5 mm"")
+tell(""the user""; #1)"
+haiku-rare-b,F5B35,"allowed only for(""approving a colour substitution""; ""Sal"")
+because(#1; ""a supplier's sample is not consent"")"
+haiku-rare-b,F5B36,"each(""offcuts""; either(is(""the edge of the offcut""; ""chipped""); ""put in the red tub""; ""put back beside its parent sheet""))"
+haiku-rare-b,F5B37,"match by(""hive deliveries""; ""blossom diary""; ""block"")
+keep(""blocks in #1""; more than(days between(""first hive delivery""; ""first bloom""); ""2 days""))
+tell(""the user""; #2)"
+haiku-rare-b,F5B38,"with(""hive move at midnight""; ""day""; ""the new day"")
+hand to(""Lina""; ""keep the move book"")"
+haiku-rare-b,F5B39,"numbered from(""rows""; 1)
+every nth(""rows from row three on""; 5)
+do(""leave the rows in #2 untouched, for comparison"")"
+haiku-rare-b,F5B40,"either(is empty(""flowers counted""); ""blank""; rounded to(times(divided by(""fruit set""; ""flowers counted""); 100); 1))"
+haiku-rare-b,F5B41,"match by(""roster""; ""booth bookings""; ""interpreter badge"")
+who can(#1; ""cover both shows without changing booths"")
+tell(""the user""; #2)"
+haiku-rare-b,F5B42,"first of(""breaks after noon"")
+held when(hand to(""the visiting pair""; ""the first break after noon""); is(""the visiting pair""; ""still signing""); ""they are still signing"")"
+haiku-rare-b,F5B43,"allowed only for(""asking for a retake""; ""the interpreter on camera"")
+hand to(""Pat""; ""log the reason"")"
+haiku-rare-b,F5B44,"do(""mirror the rehearsal feed"")
+with(""audience feed""; ""mirrored""; ""no"")"
+haiku-rare-b,F5B45,"keep(""samples""; lasting(""detectable at opening after uncapping at closing, with no top-ups""; ""all night""))
+tell(""the user""; #1)"
+haiku-rare-b,F5B46,"do(""weigh each wick dry, and again after soaking, in mg"")
+each(""wicks""; minus(""weight after soaking, in mg""; ""weight dry, in mg""))
+tell(""the user""; #2)"
+haiku-rare-b,F5B47,"every(""day""; do(""pass the scent jars round in a different order""))
+because(#1; ""the first smell does not always get the best score"")"
+haiku-rare-b,F5B48,"with(""answer""; ""record""; ""smells nothing, kept separate from a skipped jar"")
+hand to(""Jules""; ""tally both"")"
+haiku-rare-b,F5B49,"match by(""embossed pages""; ""print index""; ""section number"")
+put together(not in(""sections of the embossed copy, appendix included""; ""sections of the print copy""); not in(""sections of the print copy""; ""sections of the embossed copy, appendix included""))
+tell(""the user""; #2)"
+haiku-rare-b,F5B50,"do(""run a finger backwards over the last line to catch flattened dots"")"
+haiku-rare-b,F5B51,"allowed only for(""clearing a correction""; ""a second reader"")
+not(is(""the clearer""; ""the person who made the correction""))"
+haiku-rare-b,F5B52,"numbered from(""pages, from the first raised numeral""; 1)
+because(#1; ""the cover may have dots, and page one is the first raised numeral"")"
+haiku-rare-b,F5B53,"do(""measure at each corner how far the edge has receded since sunrise, in mm"")
+rounded up to(largest of(#1); 0)
+tell(""the user""; #2)"
+haiku-rare-b,F5B54,"each(""two wings""; do(""catch the drips separately""))
+hand to(""Ren""; ""weigh the cups at dusk"")"
+haiku-rare-b,F5B55,"until(""the seam disappears from the front row""; do(""slide the light behind the block""))"
+haiku-rare-b,F5B56,"at least(count(""breaks of the ice nose""); 2)
+either(#1; do(""retire the whole head for the day""); ""no change"")
+because(#2; ""we have time to recast it"")"
+haiku-rare-b,F5B57,"match by(""narration""; ""star cues""; ""slide number"")
+keep(#1; more than(minus(""voice start time""; ""cue time""); ""1 second""))
+tell(""the user""; #2)"
+haiku-rare-b,F5B58,"do(""dim the dome to one-third brightness, in three equal steps"")
+until(""applause has died away""; do(""hold the dome at two-thirds brightness""))
+then(#2; do(""dim the dome to zero, the last step""))"
+haiku-rare-b,F5B59,"allowed only for(""restarting the sky""; ""the console operator"")
+hand to(""Inez""; ""the house lights"")"
+haiku-rare-b,F5B60,"until(""the last child points out the star""; do(""leave one star on""))
+because(#1; ""it shows everyone can see it"")"
+haiku-rare-b,f5g01,"do(""board medical transports"")
+then(#1; do(""board island-resident decals""))
+then(#2; do(""fill remaining deck slots in order of ticket arrival time""))"
+haiku-rare-b,f5g02,"keep(""box trucks""; more than(""height"", ""4.10 meters""))
+hand to(""Raj""; ""wave the trucks in #1 into Lane 4"")
+because(#2; ""the upper car deck clearance is 4.15 meters"")"
+haiku-rare-b,f5g03,"match by(""today's commercial hazmat permits""; ""booked vehicle manifest""; ""vehicle"")
+keep(#1; not(is(""placard""; ""matching"")))
+allowed only for(""clearing a mismatched placard""; ""the Coast Guard liaison"")"
+haiku-rare-b,f5g04,"ahead of(""close walk-on ticket sales""; ""sailing""; ""12 minutes"")
+do(""chalk the last car's rear tire"")
+when(""the captain reopens the gate for an ambulance""; do(""keep an audit line""))"
+haiku-rare-b,f5g05,"match by(""folders returned after Sunday's concert""; ""September checkout ledger""; ""singer name and folder number"")
+tell(""the user""; keep(""singers in #1""; is(""holding a score""; ""yes"")))"
+haiku-rare-b,f5g06,"each(""returned Bach cantata copies""; do(""check for ink markings""))
+do(""erase light pencil notes on the bench"")
+either(is(""pen ink bled through""; ""yes""); ""bill $18.50 replacement""; ""no bill"")"
+haiku-rare-b,f5g07,"allowed only for(""unlocking the out-of-print choral cabinet""; any of(""the music librarian""; ""the rehearsal accompanist""))
+by(do(""shred photocopies""); ""7 days after the performance"")"
+haiku-rare-b,f5g08,"then(ask(""Hannah""; ""confirm our publisher license covers the extra copy""); do(""pull a spare alto part from the archive""))
+either(is(""alto part missing from rental set""; ""yes""); #2; ""no action"")
+message(""the team""; ""the shortage, without naming who lost it""; ""a post"")"
+haiku-rare-b,f5g09,"keep(""ridge-route patrol teams""; more than(""minutes since last radio check-in""; ""25 minutes""))
+tell(""the user""; field(""last logged lift tower""; #1))"
+haiku-rare-b,f5g10,"ahead of(do(""verify every transceiver at the morning gate reads at least 65% battery""); ""opening North Bowl""; ""the check"")
+keep(""transceivers at the morning gate""; less than(""battery level""; ""65%""))
+each(#2; do(""swap the weak battery on the spot""))"
+haiku-rare-b,f5g11,"allowed only for(""lifting a storm closure""; ""the snow-safety director"")
+with(""every reopen note""; ""crown depth""; ""stated in centimeters, with why the slope passed"")"
+haiku-rare-b,f5g12,"not(is(""the same patroller on back-to-back summit sweep shifts""; ""yes""))
+either(is(""wind gusts look sketchy on the ridge camera""; ""yes""); hand to(""Devon""; ""hold the chair""); ""normal operation"")
+with(#2; ""anemometer reading""; ""under 45 km/h allowed"")"
+haiku-rare-b,f5g13,"match by(""RFID door swipes from the woodshop""; ""certified-tool roster""; ""badge"")
+keep(#1; less than(days between(""badge expiry""; ""today""); ""14 days""))
+remind(""people in #2""; ""badge renewal""; ""today"")"
+haiku-rare-b,f5g14,"when(any of(more than(""unpaid material tab""; ""$35""); not(is(""fire-extinguisher refresher passed in last 12 months""; ""yes""))); do(""lock out the CO2 laser cutter""))"
+haiku-rare-b,f5g15,"not(is(""bookings for the ceramic kiln and the TIG welder overlap on the East Wall schedule""; ""yes""))
+because(#1; ""both pull from breaker panel B"")
+when(""the dust collector hits 40 run-hours""; do(""flip the red lockout tag""))"
+haiku-rare-b,f5g16,"allowed only for(""waiving a tool-damage fee""; ""two keyholders signing together"")
+either(is(""table saw fence feels out of square""; ""yes""); do(""pull the breaker fuse and leave a note for Priya""); ""carry on"")
+because(#2; ""nobody finishes a cut on an out-of-square fence"")"
+haiku-rare-b,f5g17,"group(""seed packets""; ""crop family and harvest year"")
+keep(""lots""; less than(""latest germination test"", ""72%""))
+do(""pull the lots in #2"")"
+haiku-rare-b,f5g18,"days after(""county last-frost date""; 10)
+lasting(do(""schedule tomato transplants from #1""); ""two weeks"")
+when(less than(""nighttime bench lows""; ""8.5 °C""); tell(""Omar""; ""a warning""))"
+haiku-rare-b,f5g19,"lasting(do(""hold donated heirloom squash seeds in quarantine""); ""21 days"")
+because(#1; ""we had powdery mildew last autumn"")
+do(""bag them with silica packs on Shelf C"")"
+haiku-rare-b,f5g20,"match by(""Saturday's potting-bench sign-up sheet""; ""actual watering log""; ""bench"")
+because(#1; ""we spot missed benches"")
+either(is(""seedling flat is half-wilted""; ""yes""); then(do(""water it first""); do(""log the recovery before moving it to the swap table"")); ""move it to the swap table"")"
+haiku-rare-b,f5g21,"keep(""county legal notices booked for Thursday's paper""; not(is(""signed proof received by Tuesday 4:00 PM""; ""yes"")))
+tell(""the user""; #1)"
+haiku-rare-b,f5g22,"match by(""layout photo slugs""; ""freelance invoice sheet""; ""slug"")
+not in(""printed images""; ""images with a matching credit line and agreed rate"")
+tell(""the user""; #2)"
+haiku-rare-b,f5g23,"keep(""stories""; is(""tagged embargoed""; ""yes""))
+until(""the exact release minute on the press wire""; do(""hold the embargoed stories in #1""))
+allowed only for(""breaking an embargo""; ""the managing editor"")
+with(""override""; ""reason""; ""recorded"")"
+haiku-rare-b,f5g24,"when(""a town-council brief needs a correction""; do(""retract the web copy immediately""))
+then(#1; do(""preserve the original text in the archive""))
+then(#2; ask(""Samira""; ""fact-check sign-off before republishing""))
+do(""keep confidential source names off the newsroom wall log"")"
+haiku-rare-b,f5g25,"in order of(""open repair jobs""; ""promised delivery date"")
+when(is(""two jobs fall on the same day""; ""yes""); ahead of(""library rare-book loans""; ""private collector bindings""; ""in the ranking""))"
+haiku-rare-b,f5g26,"when(any of(less than(""shop relative humidity""; ""42%""); more than(""shop relative humidity""; ""52%"")); do(""delay wheat-paste spine lining""))
+because(#1; ""damp boards warp in the nipping press"")"
+haiku-rare-b,f5g27,"match by(""restoration tickets' leather swatch codes""; ""dyed-goat skin bin""; ""swatch code"")
+either(is(""a hide too thin for a folio spine""; ""yes""); then(do(""set the hide aside""); do(""measure thickness in tenths of a millimeter"")); ""no action"")"
+haiku-rare-b,f5g28,"allowed only for(""quoting gilding work over $600""; ""the master binder"")
+either(is(""a client calls to downgrade from full calfskin to half-cloth""; ""yes""); then(do(""Nadia pulls the reserved hide back into stock""); do(""revise the quote"")); ""no change"")"
+haiku-rare-b,f5g29,"keep(""approved foster households""; is(""no resident dogs and a fenced yard""; ""yes""))
+match by(""incoming puppies needing quiet homes""; ""approved foster households with no resident dogs and a fenced yard""; ""quiet home need"")"
+haiku-rare-b,f5g30,"lasting(do(""keep every stray intake on a legal stray hold""); ""72 hours"")
+ahead of(rounded to(do(""weigh kittens in grams""); 1); ""dosing dewormer""; ""before"")
+ahead of(#2; ""foster placement""; ""the 72-hour hold"")"
+haiku-rare-b,f5g31,"allowed only for(""clearing a kennel-cough dog for transfer""; ""the shelter veterinarian"")
+do(""pack two weeks of measured kibble"")
+do(""convert any ounce instructions on the vet card to grams"")
+hand to(""the foster parent""; ""a paper dosing chart"")"
+haiku-rare-b,f5g32,"either(is(""a shy senior cat seems stressed during the meet-and-greet""; ""yes""); do(""pause the handoff""); ""continue"")
+hand to(""Tessa""; ""try a calm room tomorrow"")
+with(""pause note""; ""reason""; ""without blaming the volunteer"")"
+haiku-rare-b,f5g33,"count by(""active mainsail repairs""; ""cloth weight in ounces per square yard"")
+tell(""the user""; #1)
+total of(""labor hours promised this week"")"
+haiku-rare-b,f5g34,"match by(""incoming rigging work orders""; ""stainless turnbuckle drawer""; ""part"")
+either(is(""short on parts""; ""yes""); then(do(""sew the canvas work now""); do(""carry the missing hardware onto Monday's chandlery order"")); ""no change"")"
+haiku-rare-b,f5g35,"allowed only for(""stepping a mast over 12 meters""; ""a certified crane operator"")
+ahead of(""storm-damaged commercial fishing boats""; ""pleasure yachts""; ""bumped"")
+because(#2; ""their crew loses daily income"")"
+haiku-rare-b,f5g36,"every(""24 months""; do(""spread every genoa out on the loft floor to inspect UV leech stitching""))
+either(is(""thread looks chalky when rubbed""; ""yes""); then(do(""tape a repair flag on the clew""); ask(""Mateo""; ""call the skipper"")); ""no action"")"
+haiku-rare-b,f5g37,"every(""30 minutes""; do(""check each sealed transport cooler""))
+keep(""coolers""; not(is(""temperature between 2.0 °C and 6.0 °C""; ""yes"")))
+tell(""the user""; #2)"
+haiku-rare-b,f5g38,"ahead of(do(""reconcile every whole-blood collection bag barcode against its paired pilot-tube labels""); ""the van departs""; ""before"")
+when(is(""any tube has no matching bag""; ""yes""); do(""hold the batch""))"
+haiku-rare-b,f5g39,"lasting(""deferral of whole-blood donors""; ""56 days since their last donation"")
+allowed only for(""overriding a borderline pulse check after a 10-minute seated rest""; ""the charge nurse"")"
+haiku-rare-b,f5g40,"do(""log both who packed the cooler at the church hall and who broke the tamper seal at the main lab"")
+do(""zip-tie the replacement seal in red"")
+not(is(""donor names on the courier clipboard""; ""yes""))"
+haiku-rare-b,f5g41,"is within(""room temperature held for at least 3 hours""; ""the set point""; ""1.0 °C"")
+when(#1; do(""tune the reed ranks""))
+because(#2; ""metal pipes drift flat as the air cools"")"
+haiku-rare-b,f5g42,"keep(""pipes in the Great chorus""; more than(""cents off A=440 Hz""; ""3.5 cents""))
+in order of(#1; ""drift in cents, largest first"")
+do(""log the pipes in #2"")"
+haiku-rare-b,f5g43,"match by(""ciphered-note report from Sunday's organist""; ""chest-leather replacement list""; ""location"")
+because(#1; ""we bundle nearby repairs during the same scaffold rental"")"
+haiku-rare-b,f5g44,"allowed only for(""handing out the loft padlock key""; ""the church warden"")
+either(is(""a wooden bourdon pipe sounds breathy""; ""yes""); then(do(""tap the stopper gently with a rawhide mallet""); message(""Klaus""; ""the breathy-pipe note""; ""a voice memo"")); ""no action"")"
+haiku-rare-b,f5g45,"lasting(""hold every raw-milk tomme wheel before release, from make date""; ""at least 60 days"")
+tell(""the user""; keep(""batches""; is(""clearing aging in the next 5 days""; ""yes"")))"
+haiku-rare-b,f5g46,"every(""48 hours""; do(""flip Rack 2 wheels and brush them with 3.2% brine""))
+not in(""Rack 2 wheels""; ""wheels already washed today"")
+because(#2; ""we do not over-salt the rind"")"
+haiku-rare-b,f5g47,"match by(""pasteurizer lot codes from Batch 118""; ""last week's farm-shop invoices""; ""lot code"")
+when(is(""culture test comes back off""; ""yes""); tell(""buyers in #1""; ""a notice""))"
+haiku-rare-b,f5g48,"when(any of(is(""cave wheel smells sharply ammoniated""; ""yes""); is(""cave wheel feels slippery""; ""yes"")); do(""pull the wheel onto the oak quarantine board""))
+hand to(""Elena""; ""the wheel on the oak quarantine board"")
+allowed only for(""clearing the wheel back to retail""; any of(""Elena""; ""the food-safety inspector""))"
+haiku-rare-b,f5g49,"match by(""Tuesday evening voice check-ins""; ""county ARES roster""; ""FCC callsign"")
+keep(""registered stations""; not(is(""checked in during the last 3 consecutive weeks""; ""yes"")))
+tell(""the user""; #2)"
+haiku-rare-b,f5g50,"when(less than(""solar battery bank voltage at dawn""; ""11.85 volts""); tell(""hilltop crew""; ""an alert""))
+when(less than(""solar battery bank voltage at dawn""; ""11.85 volts""); until(""recharge""; do(""drop the repeater to low-power 5 watts"")))"
+haiku-rare-b,f5g51,"allowed only for(""enabling the cross-band link during a storm net""; any of(""the repeater trustee""; ""an Extra-class control operator""))
+with(""every link-up log""; ""weather warning number""; ""logged"")"
+haiku-rare-b,f5g52,"when(lasting(""primary net controller silent mid-storm""; ""4 minutes""); hand to(""backup station""; ""control""))
+then(#1; do(""confirm the handoff on air with your callsign""))
+ask(""Yusuf""; ""log the relay shift"")"
+haiku-rare-b,f5g53,"lasting(do(""keep every newly pressed plant shipment inside the -20 °C blast freezer""); ""72 continuous hours"")
+ahead of(#1; ""filing it in the main cabinets""; ""before"")
+because(#2; ""beetle larvae ruin dried sheets"")"
+haiku-rare-b,f5g54,"match by(""outgoing university loan manifests""; ""returned herbarium sheet barcodes""; ""barcode"")
+keep(#1; more than(days between(""due date""; ""today""); ""30 days""))
+tell(""the user""; #2)"
+haiku-rare-b,f5g55,"allowed only for(""authorizing tissue sampling from a holotype sheet""; ""the senior curator"")
+either(any of(is(""collector's locality tag faded""; ""yes""); is(""collector's locality tag uncertain""; ""yes"")); with(""original pencil note""; ""placement""; ""stapled beside the typed label""); ""no action"")"
+haiku-rare-b,f5g56,"not(do(""publish exact GPS coordinates for endangered orchids on the public portal""))
+rounded to a multiple of(""GPS coordinates for endangered orchids""; ""10 km grid square"")
+hand to(""Beatriz""; ""verify the redaction before export"")"
+haiku-rare-b,f5g57,"match by(""open youth-bike build tickets""; ""donated-parts bins""; ""wheel diameter in inches and brake type"")
+keep(""builds""; is(""blocked by missing parts""; ""yes""))
+tell(""the user""; #2)"
+haiku-rare-b,f5g58,"do(""torque carbon stem bolts to 5.0 N·m, tolerance ±0.2 N·m"")
+when(any of(more than(""months since last calibration""; ""6 months""); more than(""uses since last calibration""; ""500 uses"")); do(""send the torque wrench for recalibration""))"
+haiku-rare-b,f5g59,"allowed only for(""operating the electric repair-stand lift""; ""adult shop leads"")
+keep(""members""; more than(""days a project bike is on the storage rack""; ""14 days""))
+tell(""members in #2""; ""a warning"")
+when(more than(""days on the storage rack""; ""30 days""); do(""reclaim parts""))"
+haiku-rare-b,f5g60,"ahead of(do(""take the rebuilt commuter bike for a block test ride, squeeze both brake levers hard""); ""the bike leaves the shop""; ""before"")
+ask(""Keiko""; ""her signature on the safety hang-tag"")
+either(is(""headset feels gritty""; ""yes""); do(""put it straight back on Stand 1""); ""no action"")"

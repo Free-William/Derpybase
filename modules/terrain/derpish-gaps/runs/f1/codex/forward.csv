@@ -1,0 +1,649 @@
+model,node,reply
+codex,cb001,"keep(sellouts; saturday)
+in order of(#1; selloutTime)
+each(#2; loaf)
+without repeats(#3)
+first n of(#4; 3)"
+codex,cb002,"at least(bakedOfLoaf; 20)
+count where(days; #1)"
+codex,cb003,"as it was at(list; priceRise)
+not in(list; #1)
+not in(#1; list)
+missing: show changes in position"
+codex,cb004,"message(rider; receipt; ""text"")
+when(repairPickedUp; #1)"
+codex,cb005,"either(gift; payer; rider)
+message(#1; receipt; ""text"")"
+codex,cb006,"minus(take; cardFees)
+with(sale; ""net""; #1)
+each(sales; #2)
+group(#3; stall)
+add up each(#4; net)"
+codex,cb007,"divided by(totalCents; 5)
+rounded to(#1; 0)
+times(#2; 5)
+when(closing; #3)"
+codex,cb008,"do(printEnvelopes)
+do(dryInvitations)
+do both and wait(#1; #2)
+missing: ensure printing occurs during drying"
+codex,cb009,"not(joApprovedSample)
+held when(#1; wholeOrder; ""Await Jo's sample approval"")"
+codex,cb010,"as it was at(design; yesterday)
+when(sheSaysNo; restoreYesterdayDesign)
+missing: restore the saved design from #1"
+codex,cb011,"days after within(endDate; today; 42)
+keep(leases; #1)"
+codex,cb012,"keep(units; vacant)
+because(#1; ""book cleaners"")"
+codex,cb013,"more than(expectedArrival; funeralTime)
+with(order; ""at risk""; #1)
+each(orders; #2)
+missing: allow for uncertain delays"
+codex,cb014,"is(chapelTime; ticketTime)
+either(#1; ticketTime; chapelTime)"
+codex,cb015,"days from(today; friday)
+each(#1; oatMilkDemand)
+add up(#2)
+minus(#3; stock)
+larger of(0; #4)
+hand to(supplier; #5)"
+codex,cb016,"is empty(forecast)
+either(#1; lastFridaySales; forecast)"
+codex,cb017,"more than(redoCount; 1)
+keep(alterations; #1)"
+codex,cb018,"oldest of(fittings; date)
+field(#1; ""fitter"")
+each(alterations; #2)"
+codex,cb019,"is(experimentA; experimentB)
+not(#1)
+keep(possiblePairs; #2)
+missing: choose disjoint pairs"
+codex,cb020,"not(siblings)
+keep(possiblePairs; #1)
+missing: assign pairs allowing a solo child"
+codex,cb021,"is before(day; dueDate)
+keep(schoolDays; #1)
+last n of(#2; 3)
+first of(#3)
+remind(families; ""Books due""; #4)"
+codex,cb022,not in(families; renewedFamilies)
+codex,cb023,"group(teams; wins)
+in order of(#1; wins)
+each pile(#2; speakerPoints)
+missing: sort wins descending then speaker points descending within ties"
+codex,cb024,"smallest of(sideScores)
+minus(sideTotal; #1)
+each(sides; #2)"
+codex,cb025,"divided by(rollCm; 30)
+each(classes; #1)
+missing: round down to whole strips"
+codex,cb026,minus(rollCm; 100)
+codex,cb027,"as it was at(students; noon)
+is empty(formA)
+is empty(formB)
+both(#2; #3)
+keep(#1; #4)"
+codex,cb028,"as it was at(unresolved; lastCheck)
+not in(#1; unresolved)"
+codex,cb029,"more than(blocksMoved; 1)
+tell(drivers; movedStop)
+when(#1; #2)"
+codex,cb030,"do(continueRoute)
+when(dispatchConfirmsAddress; #1)"
+codex,cb031,"keep(fractions; missed)
+ask(me; #1)"
+codex,cb032,"last n of(answers; 4)
+count(#1)
+is(#2; 4)
+every where(#1; correct)
+both(#3; #4)
+until(#5; quiz)"
+codex,cb033,"in order of(boxes; expiry)
+each(#1; pack)"
+codex,cb034,"is(expiry; today)
+keep(boxes; #1)
+hand to(walkIns; #2)"
+codex,cb035,"is(source; ""interview"")
+keep(draftNumbers; #1)"
+codex,cb036,"unsure as(""guess""; amount)
+either(roughEstimate; #1; amount)
+each(draftNumbers; #2)"
+codex,cb037,"keep(volunteers; trained)
+keep(tonightShifts; empty)
+missing: match available volunteers to open shifts"
+codex,cb038,"next after(backups; lastAsked)
+ask(#1; coverShift)
+until(somebodyAgrees; #2)"
+codex,cb039,"without repeats(people)
+not in(#1; alreadyAsked)"
+codex,cb040,"group(visits; visitor)
+count where(#1; returnedWithinMonth)
+missing: compute a calendar month from each visit"
+codex,cb041,"unsure as(""cannot judge""; returnVisit)
+either(sharedPass; #1; returnVisit)"
+codex,cb042,"each(gifts; household)
+without repeats(#1)
+tell(household; ""Thank you"")
+each(#2; #3)"
+codex,cb043,"ask(family; ""May we put your name on the wall?"")"
+codex,cb044,"less than(dogWeight; homeLimit)
+keep(homeDogPairs; #1)
+missing: allocate each dog to one home"
+codex,cb045,"times(kilos; 2.20462262)
+with(card; ""pounds""; #1)
+with(fileRow; ""kilos""; kilos)"
+codex,cb046,"your way(saturdayCrewNotes; ""map washed-out sections"")"
+codex,cb047,"your way(routes; ""show old route beside detour"")"
+codex,cb048,"oldest of(waitlist; joinedAt)
+ask(#1; cancellation)"
+codex,cb049,"next after(waitlist; patient)
+ask(#1; cancellation)
+missing: wait fifteen minutes for a reply before offering to the next person"
+codex,cb050,"new row(""breakfast time""; now)
+when(dadEatsBreakfast; #1)"
+codex,cb051,"either(witnessed; eatingTime; """")"
+codex,cb052,"group(walks; day)
+add up each(#1; miles)"
+codex,cb053,"is(phoneDistance; watchDistance)
+not(#1)
+with(day; ""disagree""; #2)
+each(days; #3)"
+codex,cb054,group(overnightRecords; fellAsleepDate)
+codex,cb055,"unsure as(""guess""; sleepTime)"
+codex,cb056,"your way(tomorrowPrepNotes; preferredLanguage)
+message(patient; #1; preferredChannel)
+each(patients; #2)"
+codex,cb057,"is empty(preferredLanguage)
+ask(patient; ""Which language?"")
+then(#2; sendNotes)
+either(#1; #3; sendNotes)"
+codex,cb058,"as it was at(coverage; alarmTime)
+both(coversDeskA; coversDeskB)
+keep(#1; #2)"
+codex,cb059,as it was at(rota; alarmTime)
+codex,cb060,"is before(runDate; breakStart)
+keep(miles; #1)
+is before(breakEnd; runDate)
+keep(miles; #3)
+each(#2; duration)
+each(#4; duration)
+smallest of(#5)
+smallest of(#6)
+minus(#8; #7)"
+codex,cb061,"not(downhill)
+keep(runs; #1)"
+codex,cb062,"tell(healerA; ""Shield down"")
+tell(healerB; ""Shield down"")
+do both and wait(#1; #2)
+when(shieldDrops; #3)"
+codex,cb063,"either(stunned; reserve; healer)
+tell(#1; ""Shield down"")
+each(healers; #2)"
+codex,cb064,"then(saveBoard; giveHint)
+each(hints; #1)"
+codex,cb065,"as it was at(board; beforeHint)
+with(game; ""board""; #1)
+missing: apply rollback to board alone while keeping the spent coin"
+codex,cb066,"group(todayGames; player)
+missing: find a run of three wins anywhere in each player's results"
+codex,cb067,"not(bye)
+keep(games; #1)"
+codex,cb068,"your way(replay; ""show the last ten seconds from the other player's view"")"
+codex,cb069,"either(doorsClosing; slowSpeed; normalSpeed)
+with(replay; ""speed""; #1)"
+codex,cb070,"as it was at(presentPlayers; killTime)
+count(#1)
+divided by(loot; #2)
+missing: give each player an equal whole share"
+codex,cb071,"plus(bankCoins; leftoverCoins)
+with(guildBank; ""coins""; #1)"
+codex,cb072,"keep(runs; completed)
+in order of(#1; duration)
+first of(#2)
+field(#3; ""splits"")
+look up(#4; splitName)
+minus(splitTime; #5)
+each(splits; #6)"
+codex,cb073,"less than(newTime; oldTime)
+either(#1; newRecord; oldRecord)"
+codex,cb074,"keep(players; knowsRules)
+missing: seat each newcomer beside an experienced player"
+codex,cb075,"every nth(rounds; 2)
+next after(hosts; currentHost)
+each(#1; #2)"
+codex,cb076,"do(playAlto)
+hand to(me; singMelody)
+do both and wait(#1; #2)"
+codex,cb077,until(stopTapped; playTrickyBit)
+codex,cb078,"less than(minutes; 4)
+keep(danceTracks; #1)
+first n of(#2; 5)
+hand to(queue; #3)"
+codex,cb079,"is(artist; lastArtist)
+not(#1)
+keep(tracks; #2)
+missing: order the entire queue without adjacent repeats"
+codex,cb080,then(saveCopy; cleanVocals)
+codex,cb081,"as it was at(vocals; beforeCleanup)
+field(#1; ""breath before chorus"")
+with(vocals; ""breath before chorus""; #2)"
+codex,cb082,"minus(entranceBar; 2)
+is(bar; #1)
+when(#2; startClick)"
+codex,cb083,when(bassJoins; fadeOutClick)
+codex,cb084,"minus(ticketMoney; openerFee)
+then(payOpener; divideRemainder)"
+codex,cb085,either(scannerOffline; doorTally; scannerTally)
+codex,cb086,"is one of(today; weekdays)
+both(#1; dinnerFinished)
+remind(me; ""Practice""; today)
+when(#2; #3)"
+codex,cb087,"at least(minutesPlayedToday; 20)
+not(#1)
+when(#2; practiceReminder)"
+codex,cb088,"your way(recordings; ""find likely same-show matches"")
+unsure as(""worked out""; #1)"
+codex,cb089,"field(match; ""evidence"")
+tell(me; #1)
+missing: infer label versus audio if evidence was not recorded"
+codex,cb090,next after(binRota; lastPerson)
+codex,cb091,"with(rota; theirTurn; me)
+with(#1; myTurn; them)
+either(away; #2; rota)"
+codex,cb092,"every nth(days; 3)
+is one of(today; #1)
+both(#2; sunrise)
+when(#3; waterRaisedBeds)"
+codex,cb093,"at least(overnightRainInches; 0.5)
+not(#1)
+both(cycleDue; #2)
+when(#3; waterBeds)"
+codex,cb094,"every(originalInterval; scheduledCycle)
+missing: anchor future cycles to the original start"
+codex,cb095,"is before(takenAt; schoolStart)
+keep(photos; #1)"
+codex,cb096,not in(photos; kidsDoNotShare)
+codex,cb097,"times(quantity; 10)
+divided by(#1; 6)
+each(ingredients; #2)"
+codex,cb098,"rounded to(eggs; 0)
+less than(#1; eggs)
+plus(#1; 1)
+either(#2; #3; #1)
+with(recipe; ""eggs""; #4)"
+codex,cb099,"day before(rentRise)
+as it was at(heatingBill; #1)
+minus(currentHeatingBill; #2)"
+codex,cb100,"minus(thisYear; 1)
+is(year; #1)
+is one of(month; comparisonMonths)
+both(#2; #3)
+keep(bills; #4)
+minus(currentTotal; priorYearTotal)"
+codex,cb101,"not(catCameIn)
+both(dusk; #1)
+tell(me; ""Cat still out"")
+when(#2; #3)"
+codex,cb102,"ask(neighbour; checkCat)
+missing: trigger after ten minutes without my answer"
+codex,cb103,"in order of(boards; length)
+first of(#1)
+field(#2; ""length"")
+at least(#3; shelfLength)
+keep(shelves; #4)
+missing: find combinations fitting together"
+codex,cb104,"times(cutCount; 3)
+minus(boardMm; #1)"
+codex,cg001,"count by(lastSaturdayTillReceipts; pickupSlot)
+times(slotCount; -1)
+in order of(#1; #2)
+first n of(#3; 3)"
+codex,cg002,"in order of(tiedSlots; startTime)
+because(#1; ""plan Jo's shift"")"
+codex,cg003,"hand to(Jo; countBoxedOrders)
+hand to(me; checkTill)
+do both and wait(#1; #2)"
+codex,cg004,"look up(archives; quoteId)
+with(quote; ""archive""; #1)
+unsure as(""guess""; date)
+either(doubtful; #3; date)
+with(#2; ""date""; #4)
+each(quotations; #5)"
+codex,cg005,"hand to(pupils; compareQuotes)
+tell(pupils; myNotes)
+then(#1; #2)
+because(#3; ""let pupils form their own views"")"
+codex,cg006,"hand to(Mo; freezerCount)
+do both and wait(#1; otherStockCount)
+when(thursdayDeliveryArrives; #2)"
+codex,cg007,"then(freezerCount; initialSheet)
+hand to(shiftLead; #1)
+then(#2; fileSheet)
+when(moAway; #3)"
+codex,cg008,"in order of(therapistExercises; demonstrationOrder)
+your way(#1; ""make a card"")"
+codex,cg009,"with(card; ""gentle clarification""; """")
+remind(me; ""Ask therapist what gentle means""; tuesdayVisit)"
+codex,cg010,"at least(capacity; 6)
+not(teamsRequired)
+both(#1; #2)
+keep(ownedGames; #3)
+in order of(#4; duration)
+first n of(#5; 2)"
+codex,cg011,"keep(games; teamGame)
+ask(newcomer; #1)
+when(seventhArrives; #2)"
+codex,cg012,"with(savedLists; ""six players""; sixPlayerList)
+look up(#1; ""six players"")
+when(someoneLeaves; showSavedList)"
+codex,cg013,"your way(score; ""mark alto breaths during the tenors' sustained last note"")"
+codex,cg014,"with(mark; ""source""; ""my suggestion"")
+each(breathMarks; #1)"
+codex,cg015,"then(repairWalls; paint)
+by(#1; endOfSecondEvening)
+your way(#2; ""make a move-out list"")"
+codex,cg016,"with(photos; ""approval""; landlordApproval)
+either(patchesAccepted; #1; paint)"
+codex,cg017,"your way(damagedJackets; ""draft a note offering regulars first pick before online listing"")"
+codex,cg018,"by(regularsChoice; ""Friday noon"")
+held when(torn; shelfPrice; ""torn jacket needs a price"")
+each(jackets; #2)"
+codex,cg019,"look up(labBook; readingId)
+rounded to(#1; 0)
+is(recordedGrams; #2)
+is(#1; recordedGrams)
+not(#4)
+both(#3; #5)
+keep(readings; #6)"
+codex,cg020,"with(savedTables; ""original""; table)
+is(raw; recorded)
+not(#2)
+with(reading; ""changed""; #3)
+each(table; #4)"
+codex,cg021,"first n of(shifts; 2)
+hand to(mentor; #1)
+each(newWalkers; #2)
+missing: select an available mentor for each walker"
+codex,cg022,"hand to(coordinator; approveReplacement)
+by(#1; walkStart)
+when(mentorCancels; #2)"
+codex,cg023,"days after(visitDate; -2)
+remind(patient; ""Please bring your referral""; #1)
+each(patients; #2)
+missing: guarantee delivery on that date"
+codex,cg024,"message(patient; reminder; ""text"")
+with(callListEntry; ""patient""; patient)
+when(retryBounced; addToCallList)
+then(#1; #3)
+when(initialTextBounced; #4)"
+codex,cg025,"not in(myCallList; anaCallList)
+without repeats(#1)"
+codex,cg026,"do both and wait(creak; shakeBridge)
+when(playerStepsOnBridge; #1)
+missing: stop shaking precisely when the sound ends"
+codex,cg027,"not(hasCart)
+both(returnTrip; #1)
+either(#2; quiet; creak)"
+codex,cg028,"then(clapRhythm; playRhythm)
+then(#1; #1)
+each(bars; #2)
+hand to(Eli; #3)
+your way(#4; ""make a practice card"")"
+codex,cg029,"with(card; ""tempo""; ""60 beats per minute"")
+because(#1; ""Dad can set the metronome"")"
+codex,cg030,"times(waterBill; nightsStayed)
+add up(nightsByPerson)
+divided by(#1; #2)
+rounded to(#3; 2)
+each(residents; #4)"
+codex,cg031,"field(billEmailedYesterday; ""my share"")
+minus(#1; mayShare)"
+codex,cg032,"either(substitution; askCoupleForApproval; roses)
+your way(#1; ""draft a wedding quote"")"
+codex,cg033,"days after(today; 10)
+with(quote; ""price valid through""; #1)
+unsure as(""guess""; peonyCost)
+with(#2; ""peonies""; #3)"
+codex,cg034,"keep(thisTermCheckouts; mystery)
+count by(#1; book)
+times(borrowCount; -1)
+in order of(#2; #3)
+first n of(#4; 5)"
+codex,cg035,"is(pupil; previousPupil)
+not(#1)
+not(renewal)
+any of(#2; #3)
+count where(checkouts; #4)"
+codex,cg036,"hand to(tuesdayCrew; northBeds)
+hand to(tuesdayCrew; waterNorthBeds)
+when(mulchDown; #2)"
+codex,cg037,"then(checkSoil; decideWatering)
+hand to(crew; #1)
+both(rainedOvernight; noon)
+when(#3; #2)"
+codex,cg038,"new row(""start""; now)
+with(#1; ""glasses""; wearingGlasses)
+when(whistleStarts; #2)"
+codex,cg039,"unsure as(""guess""; time)
+either(halfRemembered; #1; time)
+each(entries; #2)"
+codex,cg040,"in order of(hints; revealingness)
+last of(#1)
+is(hint; #2)
+not(solverAsked)
+both(#3; #4)
+held when(#5; hint; ""wait for solver"")
+each(#1; #6)"
+codex,cg041,"as it was at(hints; yesterday)
+first of(#1)
+first of(hints)
+your way(#3; ""identify word replaced against yesterday's hint"")
+tell(me; #4)
+with(hints; ""first""; #2)"
+codex,cg042,"your way(score; ""map count-in before bass entry and mark fill overlap with first chord"")"
+codex,cg043,"your way(rehearsalTape; ""estimate tempo"")
+unsure as(""worked out""; #1)
+either(linChecked; checkedTempo; #2)"
+codex,cg044,"next after(people; currentPerson)
+with(rotatedWheel; ""bins""; me)
+every(""Sunday""; #2)
+missing: apply rotation to the remaining chores"
+codex,cg045,"both(firstAgrees; secondAgrees)
+days after(today; 7)
+when(nextWeekStarts; restoreTurns)
+then(swapTurns; #3)
+when(#1; #4)"
+codex,cg046,"with(job; ""name""; newAssignee)
+each(swappedJobs; #1)
+because(#2; ""Granddad knows whom to remind"")"
+codex,cg047,"in order of(repairs; promisedPickup)
+at least(hoursUntilPickup; 0)
+more than(hoursUntilPickup; 2)
+not(#3)
+both(#2; #4)
+with(repair; ""due soon""; #5)
+each(#1; #6)
+missing: derive hours until pickup from timestamps"
+codex,cg048,"look up(mechanics; bikeId)
+tell(#1; part)
+when(partArrives; #2)"
+codex,cg049,"with(fitting; ""minutes""; 10)
+each(soloists; #1)
+do both and wait(#2; chorusRehearsal)
+missing: fit all appointments inside rehearsal"
+codex,cg050,"either(beaBusOnTime; Bea; Max)
+with(schedule; ""opener""; #1)"
+codex,cg051,"your way(firstTimeDonors; ""draft a thank-you mentioning the ramp their gifts will fund"")"
+codex,cg052,"with(note; ""sender""; director)
+message(donors; #1; mail)
+when(financeConfirmsGifts; #2)"
+codex,cg053,"unsure as(""guess""; minutes)
+either(markedGuess; #1; minutes)
+new row(""nap minutes""; #2)
+each(naps; #3)"
+codex,cg054,"either(sleptThrough; """"; wakeCause)
+with(entry; ""what woke me""; #1)"
+codex,cg055,"in order of(players; rating)
+not(siblings)
+keep(roundOnePairings; #2)
+is empty(#3)
+either(#4; roundOnePairings; #3)
+missing: find a complete rating-based draw with the sibling rule relaxed only if necessary"
+codex,cg056,"with(savedDraws; ""before late entries""; draw)
+then(saveDraw; acceptLateEntries)
+missing: undo reshuffle from saved draw"
+codex,cg057,"your way(theme; ""cut to twelve seconds"")
+hand to(host; startSpeaking)
+when(finalChordStarts; #2)"
+codex,cg058,"with(mixes; ""fallback""; longMix)
+either(spokenIntro; shortMix; longMix)"
+codex,cg059,"your way(granCard; ""transcribe quantities and bowl count"")
+times(quantity; 6)
+divided by(#2; originalBowls)
+each(ingredients; #3)"
+codex,cg060,"rounded to(onions; 0)
+unsure as(""cannot judge""; ""a knob of butter"")
+tell(me; ""Ask Gran about a knob of butter"")"
+codex,cg061,"keep(cartons; dented)
+hand to(Mei; #1)
+when(deliveryScanFinished; #2)"
+codex,cg062,"not(meiSigned)
+held when(#1; carton; ""keep off sales floor"")
+is(releaseDate; today)
+both(meiReleased; #3)
+keep(cartons; #4)"
+codex,cg063,"out of(numerator; denominator)
+tell(me; #1)
+divided by(numerator; denominator)
+then(#2; #3)
+rounded to(#3; finalPlaces)"
+codex,cg064,"hand to(me; anotherProblem)
+then(#1; #1)
+then(#2; showWorking)"
+codex,cg065,"in order of(crewWeighInSlips; weight)
+last n of(#1; 3)
+your way(#2; ""mark these bags on the map"")"
+codex,cg066,"rounded to(kilos; 0)
+each(rawList; #1)
+with(poster; ""weights""; #2)
+with(archive; nextYear; rawList)"
+codex,cg067,"your way(brother; ""draft a note asking him to cover lunch while I take Mum to her appointment"")"
+codex,cg068,"your way(Jo; ""draft a separate lunch cover request without Mum's appointment details"")
+when(brotherBusy; #1)"
+codex,cg069,"earlier of(sunrise; dismissalTime)
+your way(#1; ""write a spell fading at this time or sunrise if never dismissed"")"
+codex,cg070,"with(spell; ""range""; ""six squares"")
+because(#1; ""referee can judge on map"")"
+codex,cg071,"keep(keys; buzzAfterTuning)
+is(timesHeard; 1)
+unsure as(""cannot judge""; buzz)
+either(#2; #3; buzz)
+each(#1; #4)"
+codex,cg072,"hand to(Sam; retestKeys)
+hand to(me; listenFromBackRow)
+do both and wait(#1; #2)"
+codex,cg073,"your way(shedLabels; ""make a paint list with hallway first"")"
+codex,cg074,"is(colour; ""warm white"")
+is empty(code)
+both(#1; #2)
+unsure as(""missing""; colour)
+either(#3; #4; colour)
+when(#3; bringChipReminder)"
+codex,cg075,"then(weighBeans; fillHopper)
+hand to(firstBarista; #1)
+your way(#2; ""make opening checklist"")"
+codex,cg076,"with(checklist; ""units""; ""grams"")
+with(#1; ""second weighing in grams""; """")
+either(scaleFlickers; #2; #1)"
+codex,cg077,"your way(matchReport; ""cut to 200 words and mark captain quotations"")"
+codex,cg078,"tell(reporter; cuts)
+ask(coach; ""Approve your quote?"")
+then(#1; #2)"
+codex,cg079,"ask(learner; ""Which passage?"")
+your way(chosenPassage; ""make a ten-minute reading warm-up"")
+then(#1; #2)"
+codex,cg080,"ask(learner; ""Try the word once more"")
+then(#1; readWordAloud)
+when(stalled; #2)"
+codex,cg081,"your way(Lee; ""draft a message asking if he wants company during tomorrow's infusion"")"
+codex,cg082,"tell(Lee; ""I'll stay twenty minutes unless you ask me to leave sooner"")"
+codex,cg083,"in order of(runs; score)
+last n of(#1; 2)
+add up each(bestTwoByPlayer; score)
+in order of(#3; descendingTotal)
+unsure as(""readings""; reportedScore)
+either(hearsay; #5; score)
+missing: build each player's best-two group and confirm how to combine the runs"
+codex,cg084,"by(disputeScore; friday)
+hand to(referee; approveCorrections)"
+codex,cg085,"your way(score; ""mark my entrance after the flute solo and circle the bar where our melodies overlap"")"
+codex,cg086,"your way(score; ""pencil in conductor's new fingering so I can erase it after rehearsal"")"
+codex,cg087,"your way(biscuitRecipe; ""write with Celsius oven temperatures and cooling before icing"")"
+codex,cg088,"with(recipe; ""doneness""; ""until golden"")
+ask(granddaughter; ""What colour do you see?"")
+when(firstBatch; #2)"
+codex,cg089,"times(revisionHours; hourlyRate)
+plus(flatFirstSketchFee; #1)
+your way(#2; ""draft itemized invoice"")"
+codex,cg090,"days after(acceptanceDate; 30)
+with(invoice; ""date""; acceptanceDate)
+with(#2; ""due""; #1)
+when(clientAcceptsCover; #3)"
+codex,cg091,"group(pupils; coach)
+hand to(assignedAdult; countGroup)
+by(#2; departure)
+each pile(#1; #3)
+missing: select an adult for each group"
+codex,cg092,"less than(counted; expected)
+hand to(sameAdult; recount)
+then(#2; callOffice)
+when(#1; #3)"
+codex,cg093,"group(doorSheets; show)
+add up each(#1; ticketIncome)
+look up(#2; thisWinter)
+look up(#2; lastWinter)
+minus(#3; #4)"
+codex,cg094,"rounded to(increasePounds; 0)
+unsure as(""worked out""; #1)
+either(refundsCleared; #1; #2)"
+codex,cg095,"your way(venue; ""draft a call script asking the width of its accessible entrance in centimetres"")"
+codex,cg096,"ask(buildingManager; ""Please measure the entrance width"")
+when(frontDeskGuesses; #1)
+your way(#2; ""add to call script"")"
+codex,cg097,"hand to(volunteer; explainOneRound)
+hand to(newcomers; play)
+then(#1; #2)
+with(teachingTable; ""plan""; #3)"
+codex,cg098,"held when(beforeEight; seat; ""reserved for late arrivals"")
+ask(waitingList; seat)
+both(eight; seatEmpty)
+when(#3; #2)"
+codex,cg099,"keep(labelTrackSheet; cleanEdit)
+in order of(#1; duration)
+first n of(#2; 3)"
+codex,cg100,"is(lengthA; lengthB)
+ask(presenter; ""Which edit and why?"")
+new row(""reason""; answer)
+with(#3; ""for""; tomorrowProducer)
+then(#2; #4)
+when(#1; #5)"
+codex,cg101,"next after(people; lastFirst)
+with(laundryRota; ""first""; #1)
+every(""week""; #2)
+when(cheapRateStarts; startLaundry)"
+codex,cg102,"hand to(samePerson; retryWash)
+by(#1; nextSlotStart)
+when(firstWashFailed; #2)"
+codex,cg103,"group(sundayTallyCards; flavour)
+add up each(#1; jarsSold)
+times(jars; -1)
+in order of(#2; #3)
+first n of(#4; 5)"
+codex,cg104,"look up(lastWeekRanks; flavour)
+less than(rank; #1)
+unsure as(""readings""; rank)
+either(smudged; #3; rank)
+new row(""rank""; #4)
+with(#5; ""moved up""; #2)
+each(flavours; #6)"

@@ -1,0 +1,1003 @@
+from_model,node,prompt
+claude-haiku-a,n01,"Original request: Each month, pull the new claims file, drop duplicate claims, then count readmissions within 30 days of discharge for each hospital.
+
+A reader saw only a rewritten version and restated it as:
+Every month, for each hospital, count the new claims (ignoring repeats) whose admission date falls within 30 days of the discharge date.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: it repeats each month when a new file comes
+e2: duplicates are dropped before the counting
+e3: a readmission counts only within 30 days after a discharge
+e4: the count is per hospital"
+claude-haiku-a,n02,"Original request: If the file hasn't landed by the 5th, use last month's file and flag the dashboard as stale.
+
+A reader saw only a rewritten version and restated it as:
+If this month's file arrives after the 5th, use last month's file, otherwise use this month's file, and mark the dashboard status as stale when that happens.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: the file is expected by the 5th of the month
+e2: last month's file is used instead when the new one is missing
+e3: the dashboard is flagged as stale"
+claude-haiku-a,n03,"Original request: Before publishing, Priya checks the totals against finance; if they're off by more than 1%, roll back to the last published version.
+
+A reader saw only a rewritten version and restated it as:
+Have Priya check the totals against finance, and if this release's totals are off from finance's by more than 1%, set the live release to the newest published version by publish date.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: Priya is the one who checks the totals
+e2: publishing waits until the check is done
+e3: the trigger is a difference of more than 1% from finance's totals
+e4: it goes back to the last published version"
+claude-haiku-a,n04,"Original request: Log who approved each publish and when, so we can audit it later.
+
+A reader saw only a rewritten version and restated it as:
+Show me who approved each publish and the date it was approved.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: who approved each publish is recorded
+e2: when each publish was approved is recorded
+e3: the purpose is a later audit"
+claude-haiku-a,n05,"Original request: Show only the top 10 hospitals by readmission rate, ignoring hospitals with fewer than 50 discharges.
+
+A reader saw only a rewritten version and restated it as:
+Take all the claims, group them by hospital, keep hospitals with at least 50, and give me the top 10 ranked by readmission rate.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: only the top 10 hospitals are shown
+e2: hospitals are ranked by readmission rate
+e3: hospitals with fewer than 50 discharges are left out"
+claude-haiku-a,n06,"Original request: Every Saturday, split the donated boxes across our three sites by how many families each site served last week.
+
+A reader saw only a rewritten version and restated it as:
+Every Saturday, split the total donated boxes among the sites based on the families each served last week.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: it happens every Saturday
+e2: boxes are split in proportion to families served
+e3: the families counted are from last week"
+claude-haiku-a,n07,"Original request: Unless a site is closed for the holiday; then its share goes to the nearest open site.
+
+A reader saw only a rewritten version and restated it as:
+When a site is closed for the holiday, give its share to the next site after it.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: a closed site gets no boxes
+e2: its share goes to the nearest open site"
+claude-haiku-a,n08,"Original request: Text each site lead their number by Friday noon.
+
+A reader saw only a rewritten version and restated it as:
+Tell each site lead their number by Friday noon.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: each site lead is sent a text
+e2: each lead gets their own site's number
+e3: the texts must go out by Friday noon"
+claude-haiku-a,n09,"Original request: If a lead doesn't confirm within a day, call them instead.
+
+A reader saw only a rewritten version and restated it as:
+If a site lead's confirmation didn't come in time, call the lead.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: it waits a day for the lead to confirm
+e2: an unconfirmed lead gets a phone call"
+claude-haiku-a,n10,"Original request: For each student, drop their lowest of the last three quiz scores, then average the other two.
+
+A reader saw only a rewritten version and restated it as:
+For each student, take their last 3 quiz scores, drop the smallest, and average the rest.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: only the last three quiz scores are used
+e2: the lowest is dropped before averaging
+e3: the result is per student"
+claude-haiku-a,n11,"Original request: If a student missed a quiz, don't count it as zero; just average the ones they took.
+
+A reader saw only a rewritten version and restated it as:
+For each student, average their quiz scores, leaving out any that are empty.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: a missed quiz is not counted as zero
+e2: the average uses only the quizzes taken"
+claude-haiku-a,n12,"Original request: Most students should be above 70. Tell me if that's not true.
+
+A reader saw only a rewritten version and restated it as:
+If it's not true that more than half the students have an average above 70, tell me that most students are not above 70.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: 'most' is a vague threshold that needs settling
+e2: the check is whether students are above 70
+e3: the person is told when it fails"
+claude-haiku-a,n13,"Original request: Round the averages to one decimal place and show them as percents.
+
+A reader saw only a rewritten version and restated it as:
+Take the students' average, round it to 1 place, and multiply by 100.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: averages are rounded to one decimal
+e2: they are shown as percents"
+claude-haiku-a,n14,"Original request: Which customers bought something last year but nothing this year?
+
+A reader saw only a rewritten version and restated it as:
+Find customers who made purchases last year but have none this year.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: customers who bought last year
+e2: but did not buy this year"
+claude-haiku-a,n15,"Original request: I think it's probably about 200 of them. Check if I'm right.
+
+A reader saw only a rewritten version and restated it as:
+Count the customers who bought last year but not this year and check whether it's within 200, with the allowed margin left unknown.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: the person's estimate is about 200 (approximate)
+e2: the job is to check the person's guess against the real count"
+claude-haiku-a,n16,"Original request: Email the ones who spent over $500 a 10% off code, but not anyone who unsubscribed.
+
+A reader saw only a rewritten version and restated it as:
+Send a 10% off code to customers who spent more than $500 total and haven't unsubscribed.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: the chosen customers are emailed a 10% off code
+e2: only those who spent over $500
+e3: anyone who unsubscribed is left out"
+claude-haiku-a,n17,"Original request: Try two subject lines on half the list each, and after a week keep whichever got more opens.
+
+A reader saw only a rewritten version and restated it as:
+Try each subject line on half the list, wait 7 days, rank by opens, and take the last one.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: two subject lines go out at the same time to half the list each
+e2: the result is judged after a week
+e3: the line with more opens is kept"
+claude-haiku-a,n18,"Original request: Codex builds the fix, Gemini reviews it blind, then Claude merges it if the tests and the review both pass.
+
+A reader saw only a rewritten version and restated it as:
+Have Codex build the fix, then Gemini review it blind; when both the tests and the review passed, have Claude merge the fix.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: Codex builds the fix
+e2: Gemini reviews it
+e3: the order is build then review then merge
+e4: merging waits until both the tests and the review pass"
+claude-haiku-a,n19,"Original request: If the review finds a problem, send it back to Codex, at most twice; after that, ask Will.
+
+A reader saw only a rewritten version and restated it as:
+Have Codex fix the problem, with up to 2 review tries, then ask Will about the problem.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: a failed review sends it back to Codex
+e2: at most twice
+e3: after that Will is asked"
+claude-haiku-a,n20,"Original request: Run the tests on both boxes at the same time and wait for both to finish.
+
+A reader saw only a rewritten version and restated it as:
+Run the tests on box A and box B together.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: the tests run on both boxes at the same time
+e2: it waits for both to finish"
+claude-haiku-a,n21,"Original request: If anything breaks after the merge, revert it and reopen the task.
+
+A reader saw only a rewritten version and restated it as:
+When the code is broken, look at it as it was before the merge, and also set the task to open.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: it reacts to something breaking after the merge
+e2: the merge is reverted
+e3: the task is reopened"
+claude-haiku-a,n22,"Original request: We're not sure the blind review catches style problems; note that as an open question.
+
+A reader saw only a rewritten version and restated it as:
+I'm unsure and can't judge whether the blind review catches style problems.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: whether the review catches style problems is unknown
+e2: it is kept as an open question"
+claude-haiku-a,n23,"Original request: Count members who were enrolled for at least 11 of the 12 months last year.
+
+A reader saw only a rewritten version and restated it as:
+Count the members who were enrolled at least 11 months last year.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: a member needs at least 11 of 12 months
+e2: the months are last year's"
+claude-haiku-a,n24,"Original request: Treat a gap of up to 45 days between enrollment spans as still enrolled.
+
+A reader saw only a rewritten version and restated it as:
+If the gap between an enrollment span's end date and start date is at most 45 days, call them still enrolled, otherwise not enrolled.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: a gap of up to 45 days between spans still counts as enrolled"
+claude-haiku-a,n25,"Original request: When the state file disagrees with our enrollment, use the state file, but keep both so we can explain the difference.
+
+A reader saw only a rewritten version and restated it as:
+Compare the state file's status to our enrollment's status, and where they don't match, put the two together.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: the state file wins when the two disagree
+e2: both values are kept to explain the difference"
+claude-haiku-a,n26,"Original request: Rerun this every quarter as late claims come in, and show how much the count moved since the last run.
+
+A reader saw only a rewritten version and restated it as:
+Every quarter, and whenever late claims come in, give the claim count minus the count at the last run.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: it reruns every quarter
+e2: it shows how much the count changed since the last run"
+claude-haiku-a,n27,"Original request: When the party reaches the river bank, roll for danger; on a match, a weasel ambush happens.
+
+A reader saw only a rewritten version and restated it as:
+When the party reaches the river bank, roll for danger, and if the danger roll is a match, a weasel ambush happens.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: it happens when the party reaches the river bank
+e2: a danger roll that matches leads to an ambush"
+claude-haiku-a,n28,"Original request: Keep track of whose turn it is and skip anyone who's knocked out.
+
+A reader saw only a rewritten version and restated it as:
+Skip knocked-out players and give the game's turn to the next player after the current one.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: it tracks whose turn it is
+e2: turns go round in order
+e3: knocked-out players are skipped"
+claude-haiku-a,n29,"Original request: Undo that last roll, I misread the dice.
+
+A reader saw only a rewritten version and restated it as:
+Set the game's last roll to the dice as they were the day before the last roll.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: the last roll is undone
+e2: the reason is that the dice were misread"
+claude-haiku-a,n30,"Original request: Bring the drums in after the first 8 bars, then fade the bass in over 4 bars.
+
+A reader saw only a rewritten version and restated it as:
+Start the drums on the first 8 bars, then fade the bass in over the first 4 bars.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: the drums come in after the first 8 bars
+e2: the bass fades in over 4 bars"
+claude-haiku-a,n31,"Original request: Loop the chorus until the end, but drop the snare every fourth time.
+
+A reader saw only a rewritten version and restated it as:
+Play the chorus until the end, and turn the snare off every 4th time.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: the chorus loops until the end
+e2: every fourth time the snare drops out"
+claude-haiku-a,n32,"Original request: Go back to the version before I changed the tempo.
+
+A reader saw only a rewritten version and restated it as:
+Set the song's version to what it was the day before the last tempo change.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: it goes back to an earlier version
+e2: the version is the one before the tempo change"
+claude-haiku-a,n33,"Original request: Summarize these meeting notes and list the action items with who owns each one and when it's due.
+
+A reader saw only a rewritten version and restated it as:
+Get the action items from the meeting notes, with each one's owner and due date.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: each action item has an owner
+e2: each action item has a due date
+e3: the notes are summarized"
+claude-haiku-a,n34,"Original request: Remind each owner two days before their due date.
+
+A reader saw only a rewritten version and restated it as:
+Remind the owners of each action item 2 days before its due date.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: each owner gets a reminder
+e2: the reminder is two days before the due date"
+claude-haiku-a,n35,"Original request: If something is overdue, move it to the top and mark it red.
+
+A reader saw only a rewritten version and restated it as:
+Mark items whose due date is before today red, and order the items by that.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: overdue means the due date is before today
+e2: overdue items move to the top
+e3: they are marked red"
+claude-haiku-b,n01,"Original request: Each month, pull the new claims file, drop duplicate claims, then count readmissions within 30 days of discharge for each hospital.
+
+A reader saw only a rewritten version and restated it as:
+Every month, count by hospital the new claims (no repeats) where the readmission came within 30 days of discharge.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: it repeats each month when a new file comes
+e2: duplicates are dropped before the counting
+e3: a readmission counts only within 30 days after a discharge
+e4: the count is per hospital"
+claude-haiku-b,n02,"Original request: If the file hasn't landed by the 5th, use last month's file and flag the dashboard as stale.
+
+A reader saw only a rewritten version and restated it as:
+If this month's claims file is empty, use last month's; and mark the dashboard status stale in that case, otherwise leave it unchanged.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: the file is expected by the 5th of the month
+e2: last month's file is used instead when the new one is missing
+e3: the dashboard is flagged as stale"
+claude-haiku-b,n03,"Original request: Before publishing, Priya checks the totals against finance; if they're off by more than 1%, roll back to the last published version.
+
+A reader saw only a rewritten version and restated it as:
+Have Priya check the totals against finance, and if our totals differ from finance's by more than 1%, have her roll back to the last published version, otherwise keep as is.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: Priya is the one who checks the totals
+e2: publishing waits until the check is done
+e3: the trigger is a difference of more than 1% from finance's totals
+e4: it goes back to the last published version"
+claude-haiku-b,n04,"Original request: Log who approved each publish and when, so we can audit it later.
+
+A reader saw only a rewritten version and restated it as:
+(No steps were given, so no request can be restated.)
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: who approved each publish is recorded
+e2: when each publish was approved is recorded
+e3: the purpose is a later audit"
+claude-haiku-b,n05,"Original request: Show only the top 10 hospitals by readmission rate, ignoring hospitals with fewer than 50 discharges.
+
+A reader saw only a rewritten version and restated it as:
+For the new claims, group by hospital, keep those with at least 50, work out each one's readmitted share, and tell me the top 10 by that.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: only the top 10 hospitals are shown
+e2: hospitals are ranked by readmission rate
+e3: hospitals with fewer than 50 discharges are left out"
+claude-haiku-b,n06,"Original request: Every Saturday, split the donated boxes across our three sites by how many families each site served last week.
+
+A reader saw only a rewritten version and restated it as:
+Every Saturday, share out the donated boxes across sites by how many families each served last week.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: it happens every Saturday
+e2: boxes are split in proportion to families served
+e3: the families counted are from last week"
+claude-haiku-b,n07,"Original request: Unless a site is closed for the holiday; then its share goes to the nearest open site.
+
+A reader saw only a rewritten version and restated it as:
+Keep the sites that aren't closed for the holiday and give the closed site's share to the next one after it.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: a closed site gets no boxes
+e2: its share goes to the nearest open site"
+claude-haiku-b,n08,"Original request: Text each site lead their number by Friday noon.
+
+A reader saw only a rewritten version and restated it as:
+Tell each site lead their number by Friday noon.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: each site lead is sent a text
+e2: each lead gets their own site's number
+e3: the texts must go out by Friday noon"
+claude-haiku-b,n09,"Original request: If a lead doesn't confirm within a day, call them instead.
+
+A reader saw only a rewritten version and restated it as:
+Wait for the lead's confirmation; if it came in time, record the lead as confirmed, otherwise ask them to call instead.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: it waits a day for the lead to confirm
+e2: an unconfirmed lead gets a phone call"
+claude-haiku-b,n10,"Original request: For each student, drop their lowest of the last three quiz scores, then average the other two.
+
+A reader saw only a rewritten version and restated it as:
+For each student, take their last 3 quiz scores, drop the smallest, and average the rest.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: only the last three quiz scores are used
+e2: the lowest is dropped before averaging
+e3: the result is per student"
+claude-haiku-b,n11,"Original request: If a student missed a quiz, don't count it as zero; just average the ones they took.
+
+A reader saw only a rewritten version and restated it as:
+For each student, average their quiz scores, leaving out empty ones.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: a missed quiz is not counted as zero
+e2: the average uses only the quizzes taken"
+claude-haiku-b,n12,"Original request: Most students should be above 70. Tell me if that's not true.
+
+A reader saw only a rewritten version and restated it as:
+If more than half the students have an average above 70, say nothing; otherwise tell me that most students are not above 70.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: 'most' is a vague threshold that needs settling
+e2: the check is whether students are above 70
+e3: the person is told when it fails"
+claude-haiku-b,n13,"Original request: Round the averages to one decimal place and show them as percents.
+
+A reader saw only a rewritten version and restated it as:
+Round each student's average score to 1 place, multiply by 100, and tell me.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: averages are rounded to one decimal
+e2: they are shown as percents"
+claude-haiku-b,n14,"Original request: Which customers bought something last year but nothing this year?
+
+A reader saw only a rewritten version and restated it as:
+Give me the customers who bought last year but didn't buy this year.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: customers who bought last year
+e2: but did not buy this year"
+claude-haiku-b,n15,"Original request: I think it's probably about 200 of them. Check if I'm right.
+
+A reader saw only a rewritten version and restated it as:
+Count the customers who bought last year but not this year, and tell me whether it's within 20 of 200.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: the person's estimate is about 200 (approximate)
+e2: the job is to check the person's guess against the real count"
+claude-haiku-b,n16,"Original request: Email the ones who spent over $500 a 10% off code, but not anyone who unsubscribed.
+
+A reader saw only a rewritten version and restated it as:
+Send a 10% off code to customers who spent over $500 and haven't unsubscribed.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: the chosen customers are emailed a 10% off code
+e2: only those who spent over $500
+e3: anyone who unsubscribed is left out"
+claude-haiku-b,n17,"Original request: Try two subject lines on half the list each, and after a week keep whichever got more opens.
+
+A reader saw only a rewritten version and restated it as:
+Send subject line A to the first half of the list and B to the second half, wait 7 days for opens, and pick whichever got more opens.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: two subject lines go out at the same time to half the list each
+e2: the result is judged after a week
+e3: the line with more opens is kept"
+claude-haiku-b,n18,"Original request: Codex builds the fix, Gemini reviews it blind, then Claude merges it if the tests and the review both pass.
+
+A reader saw only a rewritten version and restated it as:
+Have Codex build the fix, then Gemini review it blind; if the tests and review both pass, have Claude merge it, otherwise don't merge.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: Codex builds the fix
+e2: Gemini reviews it
+e3: the order is build then review then merge
+e4: merging waits until both the tests and the review pass"
+claude-haiku-b,n19,"Original request: If the review finds a problem, send it back to Codex, at most twice; after that, ask Will.
+
+A reader saw only a rewritten version and restated it as:
+Have Codex fix the problem, trying up to 2 times against the review's complaints, then ask Will if the problem is still there.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: a failed review sends it back to Codex
+e2: at most twice
+e3: after that Will is asked"
+claude-haiku-b,n20,"Original request: Run the tests on both boxes at the same time and wait for both to finish.
+
+A reader saw only a rewritten version and restated it as:
+Run the tests on box 1 and box 2 together.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: the tests run on both boxes at the same time
+e2: it waits for both to finish"
+claude-haiku-b,n21,"Original request: If anything breaks after the merge, revert it and reopen the task.
+
+A reader saw only a rewritten version and restated it as:
+Have Claude merge, and if anything after the merge is broken, have Claude revert it and reopen the task.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: it reacts to something breaking after the merge
+e2: the merge is reverted
+e3: the task is reopened"
+claude-haiku-b,n22,"Original request: We're not sure the blind review catches style problems; note that as an open question.
+
+A reader saw only a rewritten version and restated it as:
+I'm unsure and can't judge whether the blind review catches style problems.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: whether the review catches style problems is unknown
+e2: it is kept as an open question"
+claude-haiku-b,n23,"Original request: Count members who were enrolled for at least 11 of the 12 months last year.
+
+A reader saw only a rewritten version and restated it as:
+Count the members who were enrolled at least 11 months last year.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: a member needs at least 11 of 12 months
+e2: the months are last year's"
+claude-haiku-b,n24,"Original request: Treat a gap of up to 45 days between enrollment spans as still enrolled.
+
+A reader saw only a rewritten version and restated it as:
+If the next start date comes within 45 days of the span's end date, call them still enrolled, otherwise not enrolled.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: a gap of up to 45 days between spans still counts as enrolled"
+claude-haiku-b,n25,"Original request: When the state file disagrees with our enrollment, use the state file, but keep both so we can explain the difference.
+
+A reader saw only a rewritten version and restated it as:
+If the state file and our enrollment differ, pick one; combine the two, then subtract our enrollment from the state file.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: the state file wins when the two disagree
+e2: both values are kept to explain the difference"
+claude-haiku-b,n26,"Original request: Rerun this every quarter as late claims come in, and show how much the count moved since the last run.
+
+A reader saw only a rewritten version and restated it as:
+Tell me the claim count minus the count at the last run, every quarter and whenever late claims come in.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: it reruns every quarter
+e2: it shows how much the count changed since the last run"
+claude-haiku-b,n27,"Original request: When the party reaches the river bank, roll for danger; on a match, a weasel ambush happens.
+
+A reader saw only a rewritten version and restated it as:
+When the party reaches the river bank, if the danger roll is a match a weasel ambush happens, otherwise nothing.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: it happens when the party reaches the river bank
+e2: a danger roll that matches leads to an ambush"
+claude-haiku-b,n28,"Original request: Keep track of whose turn it is and skip anyone who's knocked out.
+
+A reader saw only a rewritten version and restated it as:
+Skip knocked-out players, give the turn to the next after the current one, and keep going until the game ends.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: it tracks whose turn it is
+e2: turns go round in order
+e3: knocked-out players are skipped"
+claude-haiku-b,n29,"Original request: Undo that last roll, I misread the dice.
+
+A reader saw only a rewritten version and restated it as:
+Set the game's last roll to the roll as it was before the last roll.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: the last roll is undone
+e2: the reason is that the dice were misread"
+claude-haiku-b,n30,"Original request: Bring the drums in after the first 8 bars, then fade the bass in over 4 bars.
+
+A reader saw only a rewritten version and restated it as:
+After the first 8 bars, have the drums come in, then have the bass fade in over 4 bars.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: the drums come in after the first 8 bars
+e2: the bass fades in over 4 bars"
+claude-haiku-b,n31,"Original request: Loop the chorus until the end, but drop the snare every fourth time.
+
+A reader saw only a rewritten version and restated it as:
+Until the end, have the drums play the chorus, and every 4th time have the snare stop.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: the chorus loops until the end
+e2: every fourth time the snare drops out"
+claude-haiku-b,n32,"Original request: Go back to the version before I changed the tempo.
+
+A reader saw only a rewritten version and restated it as:
+Set the song's tempo back to what it was before I changed it.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: it goes back to an earlier version
+e2: the version is the one before the tempo change"
+claude-haiku-b,n33,"Original request: Summarize these meeting notes and list the action items with who owns each one and when it's due.
+
+A reader saw only a rewritten version and restated it as:
+From the meeting notes, keep the action items and give each one's owner and due date.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: each action item has an owner
+e2: each action item has a due date
+e3: the notes are summarized"
+claude-haiku-b,n34,"Original request: Remind each owner two days before their due date.
+
+A reader saw only a rewritten version and restated it as:
+Remind each owner that their task is due soon, 2 days before the due date.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: each owner gets a reminder
+e2: the reminder is two days before the due date"
+claude-haiku-b,n35,"Original request: If something is overdue, move it to the top and mark it red.
+
+A reader saw only a rewritten version and restated it as:
+For items due before today, put them at the top and colour them red.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: overdue means the due date is before today
+e2: overdue items move to the top
+e3: they are marked red"
+claude-haiku-c,n01,"Original request: Each month, pull the new claims file, drop duplicate claims, then count readmissions within 30 days of discharge for each hospital.
+
+A reader saw only a rewritten version and restated it as:
+Every month, count by hospital the new claims (no repeats) where the readmit date is within 30 days of the discharge date.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: it repeats each month when a new file comes
+e2: duplicates are dropped before the counting
+e3: a readmission counts only within 30 days after a discharge
+e4: the count is per hospital"
+claude-haiku-c,n02,"Original request: If the file hasn't landed by the 5th, use last month's file and flag the dashboard as stale.
+
+A reader saw only a rewritten version and restated it as:
+If the file landed before the 5th, don't use it; use last month's file instead of this month's, and otherwise tell the dashboard it's stale, else nothing.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: the file is expected by the 5th of the month
+e2: last month's file is used instead when the new one is missing
+e3: the dashboard is flagged as stale"
+claude-haiku-c,n03,"Original request: Before publishing, Priya checks the totals against finance; if they're off by more than 1%, roll back to the last published version.
+
+A reader saw only a rewritten version and restated it as:
+Ask Priya to check the totals against finance, and see whether our totals are more than 1% off finance's.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: Priya is the one who checks the totals
+e2: publishing waits until the check is done
+e3: the trigger is a difference of more than 1% from finance's totals
+e4: it goes back to the last published version"
+claude-haiku-c,n04,"Original request: Log who approved each publish and when, so we can audit it later.
+
+A reader saw only a rewritten version and restated it as:
+For each publish, get who approved it and the time.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: who approved each publish is recorded
+e2: when each publish was approved is recorded
+e3: the purpose is a later audit"
+claude-haiku-c,n05,"Original request: Show only the top 10 hospitals by readmission rate, ignoring hospitals with fewer than 50 discharges.
+
+A reader saw only a rewritten version and restated it as:
+Count discharges by hospital, keep hospitals with at least 50, rank them by readmissions divided by discharges, and tell me the top 10.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: only the top 10 hospitals are shown
+e2: hospitals are ranked by readmission rate
+e3: hospitals with fewer than 50 discharges are left out"
+claude-haiku-c,n06,"Original request: Every Saturday, split the donated boxes across our three sites by how many families each site served last week.
+
+A reader saw only a rewritten version and restated it as:
+Every Saturday, count the families served in the last 7 days by site and share out the boxes accordingly.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: it happens every Saturday
+e2: boxes are split in proportion to families served
+e3: the families counted are from last week"
+claude-haiku-c,n07,"Original request: Unless a site is closed for the holiday; then its share goes to the nearest open site.
+
+A reader saw only a rewritten version and restated it as:
+If a site is closed for the holiday, use the next site after it instead, otherwise keep the site.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: a closed site gets no boxes
+e2: its share goes to the nearest open site"
+claude-haiku-c,n08,"Original request: Text each site lead their number by Friday noon.
+
+A reader saw only a rewritten version and restated it as:
+Tell each site lead their number by Friday noon.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: each site lead is sent a text
+e2: each lead gets their own site's number
+e3: the texts must go out by Friday noon"
+claude-haiku-c,n09,"Original request: If a lead doesn't confirm within a day, call them instead.
+
+A reader saw only a rewritten version and restated it as:
+If the lead's confirmation came in time, do nothing; otherwise call the lead, which the steps have no way to express.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: it waits a day for the lead to confirm
+e2: an unconfirmed lead gets a phone call"
+claude-haiku-c,n10,"Original request: For each student, drop their lowest of the last three quiz scores, then average the other two.
+
+A reader saw only a rewritten version and restated it as:
+For each student, take the last 3 quiz scores, drop the smallest, and average the rest.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: only the last three quiz scores are used
+e2: the lowest is dropped before averaging
+e3: the result is per student"
+claude-haiku-c,n11,"Original request: If a student missed a quiz, don't count it as zero; just average the ones they took.
+
+A reader saw only a rewritten version and restated it as:
+For each student, average their quiz scores, leaving out empty ones.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: a missed quiz is not counted as zero
+e2: the average uses only the quizzes taken"
+claude-haiku-c,n12,"Original request: Most students should be above 70. Tell me if that's not true.
+
+A reader saw only a rewritten version and restated it as:
+Average each student's quiz scores, and if more than half are above 70 do nothing, otherwise tell me that most students are not above 70.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: 'most' is a vague threshold that needs settling
+e2: the check is whether students are above 70
+e3: the person is told when it fails"
+claude-haiku-c,n13,"Original request: Round the averages to one decimal place and show them as percents.
+
+A reader saw only a rewritten version and restated it as:
+For each student, multiply their average quiz score by 100 and round to 1 place.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: averages are rounded to one decimal
+e2: they are shown as percents"
+claude-haiku-c,n14,"Original request: Which customers bought something last year but nothing this year?
+
+A reader saw only a rewritten version and restated it as:
+Find customers who bought last year but made no purchase this year.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: customers who bought last year
+e2: but did not buy this year"
+claude-haiku-c,n15,"Original request: I think it's probably about 200 of them. Check if I'm right.
+
+A reader saw only a rewritten version and restated it as:
+Count them and tell me ""right"" if it's within 20 of 200, otherwise ""wrong"".
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: the person's estimate is about 200 (approximate)
+e2: the job is to check the person's guess against the real count"
+claude-haiku-c,n16,"Original request: Email the ones who spent over $500 a 10% off code, but not anyone who unsubscribed.
+
+A reader saw only a rewritten version and restated it as:
+Send a 10% off code to customers whose purchases total more than 500 and who haven't unsubscribed.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: the chosen customers are emailed a 10% off code
+e2: only those who spent over $500
+e3: anyone who unsubscribed is left out"
+claude-haiku-c,n17,"Original request: Try two subject lines on half the list each, and after a week keep whichever got more opens.
+
+A reader saw only a rewritten version and restated it as:
+Try every other subject line on each half of the list, wait 7 days for opens, and pick the line with more opens.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: two subject lines go out at the same time to half the list each
+e2: the result is judged after a week
+e3: the line with more opens is kept"
+claude-haiku-c,n18,"Original request: Codex builds the fix, Gemini reviews it blind, then Claude merges it if the tests and the review both pass.
+
+A reader saw only a rewritten version and restated it as:
+Have Codex build the fix and Gemini review it blind; merge if the tests and review both pass, otherwise do nothing.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: Codex builds the fix
+e2: Gemini reviews it
+e3: the order is build then review then merge
+e4: merging waits until both the tests and the review pass"
+claude-haiku-c,n19,"Original request: If the review finds a problem, send it back to Codex, at most twice; after that, ask Will.
+
+A reader saw only a rewritten version and restated it as:
+Have Codex fix the problem, trying up to 2 times while the review finds a problem, and ask Will if the review still finds one.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: a failed review sends it back to Codex
+e2: at most twice
+e3: after that Will is asked"
+claude-haiku-c,n20,"Original request: Run the tests on both boxes at the same time and wait for both to finish.
+
+A reader saw only a rewritten version and restated it as:
+Run the tests on box A and box B together.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: the tests run on both boxes at the same time
+e2: it waits for both to finish"
+claude-haiku-c,n21,"Original request: If anything breaks after the merge, revert it and reopen the task.
+
+A reader saw only a rewritten version and restated it as:
+Check whether anything is broken after the merge.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: it reacts to something breaking after the merge
+e2: the merge is reverted
+e3: the task is reopened"
+claude-haiku-c,n22,"Original request: We're not sure the blind review catches style problems; note that as an open question.
+
+A reader saw only a rewritten version and restated it as:
+I can't judge whether the blind review catches style problems, so tell me that.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: whether the review catches style problems is unknown
+e2: it is kept as an open question"
+claude-haiku-c,n23,"Original request: Count members who were enrolled for at least 11 of the 12 months last year.
+
+A reader saw only a rewritten version and restated it as:
+Count the members who were enrolled at least 11 months last year.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: a member needs at least 11 of 12 months
+e2: the months are last year's"
+claude-haiku-c,n24,"Original request: Treat a gap of up to 45 days between enrollment spans as still enrolled.
+
+A reader saw only a rewritten version and restated it as:
+If the days between the enrollment end and the next start is not more than 45, call them still enrolled, otherwise not enrolled.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: a gap of up to 45 days between spans still counts as enrolled"
+claude-haiku-c,n25,"Original request: When the state file disagrees with our enrollment, use the state file, but keep both so we can explain the difference.
+
+A reader saw only a rewritten version and restated it as:
+If the state file differs from our enrollment, use the state file, otherwise our enrollment.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: the state file wins when the two disagree
+e2: both values are kept to explain the difference"
+claude-haiku-c,n26,"Original request: Rerun this every quarter as late claims come in, and show how much the count moved since the last run.
+
+A reader saw only a rewritten version and restated it as:
+Every quarter, when late claims come in, give the claim count minus the count at the last run.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: it reruns every quarter
+e2: it shows how much the count changed since the last run"
+claude-haiku-c,n27,"Original request: When the party reaches the river bank, roll for danger; on a match, a weasel ambush happens.
+
+A reader saw only a rewritten version and restated it as:
+When the party reaches the river bank, if the danger roll is a match a weasel ambush happens, otherwise nothing.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: it happens when the party reaches the river bank
+e2: a danger roll that matches leads to an ambush"
+claude-haiku-c,n28,"Original request: Keep track of whose turn it is and skip anyone who's knocked out.
+
+A reader saw only a rewritten version and restated it as:
+Keep only the players who aren't knocked out.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: it tracks whose turn it is
+e2: turns go round in order
+e3: knocked-out players are skipped"
+claude-haiku-c,n29,"Original request: Undo that last roll, I misread the dice.
+
+A reader saw only a rewritten version and restated it as:
+Put the game state's roll back to what it was before the last roll.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: the last roll is undone
+e2: the reason is that the dice were misread"
+claude-haiku-c,n30,"Original request: Bring the drums in after the first 8 bars, then fade the bass in over 4 bars.
+
+A reader saw only a rewritten version and restated it as:
+Take the first 8 bars.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: the drums come in after the first 8 bars
+e2: the bass fades in over 4 bars"
+claude-haiku-c,n31,"Original request: Loop the chorus until the end, but drop the snare every fourth time.
+
+A reader saw only a rewritten version and restated it as:
+Do something until the end of the song, every 4th time the chorus plays.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: the chorus loops until the end
+e2: every fourth time the snare drops out"
+claude-haiku-c,n32,"Original request: Go back to the version before I changed the tempo.
+
+A reader saw only a rewritten version and restated it as:
+Show the project as it was before the tempo change.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: it goes back to an earlier version
+e2: the version is the one before the tempo change"
+claude-haiku-c,n33,"Original request: Summarize these meeting notes and list the action items with who owns each one and when it's due.
+
+A reader saw only a rewritten version and restated it as:
+From the meeting notes, keep the action items and give each one's owner and due date.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: each action item has an owner
+e2: each action item has a due date
+e3: the notes are summarized"
+claude-haiku-c,n34,"Original request: Remind each owner two days before their due date.
+
+A reader saw only a rewritten version and restated it as:
+Remind each task's owner of the task two days before its due date.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: each owner gets a reminder
+e2: the reminder is two days before the due date"
+claude-haiku-c,n35,"Original request: If something is overdue, move it to the top and mark it red.
+
+A reader saw only a rewritten version and restated it as:
+Find items whose due date is before today and keep them.
+
+For each point of the original below, answer kept if the restatement carries that point (same meaning, any wording) or lost if it is missing or changed. One line each, as e1: kept
+
+e1: overdue means the due date is before today
+e2: overdue items move to the top
+e3: they are marked red"

@@ -1997,6 +1997,123 @@ at,by,item,attr,value
 2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,why,f6 writers had minus and more than yet wrote missing: compare and dropped unmatched rows; f7 measures it blind
 2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,status,chosen
 2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/words-and-habit,verdict,chosen
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,ask,Which view should open first across W05–08?
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,where,modules/workouts/entries/codex
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,area,workouts
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,stakes,reversible
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,origin,live
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,status,open
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/paper,label,Paper rows
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/paper,depth,built
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/paper,evidence,commit:58834f0c
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/paper,result,Aligned labels keep the heatmap and sales comparisons compact.
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/paper,verdict,chosen
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/night,label,Night cards and dots
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/night,depth,built
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/night,evidence,commit:b2e7bea1
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/night,result,The dot matrix takes more height but adds area encoding.
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/night,verdict,saved
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/night,revisit_if,A reader prefers area to shade or a dim display.
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,chose,paper
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,why,More people fit at a glance in the timesheet. Night remains selectable.
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,status,chosen
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer,ask,"How do we see our code like a semantic layer, with repeated code as templates plus fill rows?"
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer,where,branch:fork/code-as-layer
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer,area,data-first
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer,stakes,reversible
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer,origin,live
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer,status,open
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer/exact-shapes,label,Whole functions and blocks framed by renaming every word to a numbered blank; exact match = one shape
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer/exact-shapes,depth,built
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer/exact-shapes,evidence,branch:fork/code-as-layer
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer/exact-shapes,result,68 function shapes + 121 phrases; 508/508 members derive back from text + fills
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer/exact-shapes,verdict,chosen
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/idioms,label,"Looser skeleton: keyword args dropped, every word blanked"
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/idioms,depth,built
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/idioms,evidence,branch:fork/code-as-layer
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/idioms,result,"173 ideas in 507 spellings across 1,112 places; coarse, lumps some unrelated one-liners"
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/idioms,verdict,saved
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/idioms,revisit_if,a consolidation pass wants candidates for shared helpers
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/call-communities,label,Cut modules by label propagation on resolved call links
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/call-communities,depth,built
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/call-communities,evidence,branch:fork/code-as-layer
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/call-communities,result,"344 groups, 28% of calls cross, shapes still repeated: calls alone don't find shared ideas"
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/call-communities,verdict,data
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/near-miss-clones,label,Allow one inserted or deleted statement between members (edit-distance clones)
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/near-miss-clones,depth,named
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/near-miss-clones,verdict,saved
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/near-miss-clones,revisit_if,exact shapes run out and the consolidation thread wants more
+2026-12-19T04:43:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,ask,"Does each home get its own tuned core model, or do all homes share one model with per-home prompts?"
+2026-12-19T04:43:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,where,pr:559
+2026-12-19T04:43:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,area,pocket-kin
+2026-12-19T04:43:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,stakes,reversible
+2026-12-19T04:43:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,status,open
+2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/home-core,label,"Each home's own tuned small model is its voice and core: perfect basic Derpish, a bit better than plain Derpish, its personality layer; bigger or specialist models are tools it calls beside its Self rows and context packs"
+2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/home-core,depth,built
+2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/home-core,evidence,pr:559
+2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/shared-model,label,"One model for all seven, each home set apart only by its prompt (persona, Self rows, skin)"
+2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/shared-model,depth,tried
+2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/shared-model,evidence,pr:361
+2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/shared-plus-layers,label,One shared Pip-steps tuning plus a small LoRA per home on its own words and voice (row b7)
+2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/shared-plus-layers,depth,named
+2026-12-19T04:44:02Z,claude/pip-pairing,fork:pocket-kin-model-shape,chose,home-core
+2026-12-19T04:44:02Z,claude/pip-pairing,fork:pocket-kin-model-shape,why,"Will 2026-12-19: each home's own model makes them really distinct, every home speaks basic Derpish perfectly, and other models become tools they choose among. Built as shared-plus-layers (cheapest way to a per-home core); the measured test is Hearth's 4B run on BEAST."
+2026-12-19T04:44:02Z,claude/pip-pairing,fork:pocket-kin-model-shape,status,chosen
+2026-12-19T04:44:02Z,claude/pip-pairing,fork:pocket-kin-model-shape/home-core,verdict,chosen
+2026-12-19T04:44:11Z,claude/pip-pairing,fork:pocket-kin-model-shape/shared-model,revisit_if,the per-home cores don't beat one shared model on pocket kin's tell-apart and the held Derpish checks
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape/pack-core,label,"A home's core is its trait and word pack in sizes per machine, its Self storage and its breakouts in shared packs (Derpish more/<home>, Dialect packs); any model that reads the pack takes the home on, and a tuned model is an optional accelerator, not the identity"
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape/pack-core,depth,built
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape/pack-core,evidence,pr:559
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,chose,pack-core
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,why,"Will 2026-12-19 04:52Z: the trait and word packs, Self storage and pack breakouts are the communities' cores; the models can take on parts of those personas but aren't necessary or attached to the communities. Built as pocket-kin rows/core.csv and kin.pack(member, tier)."
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,status,chosen
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape/pack-core,verdict,chosen
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape/home-core,revisit_if,"a tuned home model beats the same base model wearing the same pack by a wide margin on tell-apart and the held Derpish checks, and the pack alone can't close the gap"
+2026-12-19T04:55:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/home-core,verdict,saved
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs,ask,"How does one translator carry many Dialect packs, including packs that disagree: all trained in with tags, or core in the weights with packs added on top?"
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs,where,pr:559
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs,area,pocket-kin
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs,stakes,reversible
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs,status,open
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/tagged,label,"One model trained on every pack; each example tagged with the packs that are on, so the tag turns the rest off"
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/tagged,depth,built
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/tagged,evidence,pr:559
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/adapter,label,"Core Derpish and High Derpish trained once; each pack is its own small adapter, plugged in and out"
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/adapter,depth,built
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/adapter,evidence,pr:559
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/context,label,"Core trained once to read pack rows put in front of it; a new pack is only rows, no training"
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/context,depth,built
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/context,evidence,pr:559
+2026-12-19T18:59:10Z,claude/pip-pairing,fork:translator-packs,why,"Will 2026-12-19 18:55Z (chat:cmsg_016xNmGAQMb4prbZVRNVYvsL8cc2pBvfuGNsKCoEuThpXc) prefers core in the weights with packs added on top (adapter or context), so new Dialects join without changing the core model. Open until BEAST scores all three shapes on recall where packs disagree, off cases, and a pack none trained on."
+2026-12-19T18:59:11Z,claude/pip-pairing,fork:translator-packs/tagged,revisit_if,"the add-on shapes lose packs that disagree, or turn packs off worse than tags do"
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast,ask,How far can train-only English phrase rows go on BEAST?
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast,area,pocket-kin
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast,where,cloud/289
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast,stakes,reversible
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast,status,open
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/strict,label,Require one expansion per clause
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/strict,depth,built
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/strict,result,218 exact of 218 covered on 346 plans
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/strict,evidence,modules/pocket-kin/train/rules-beast/README.md
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/tail,label,Copy unmatched final action as your way
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/tail,depth,built
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/tail,result,45 extra exact and 10 wrong on PP3
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/tail,verdict,data
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/tail,evidence,modules/pocket-kin/train/rules-beast/README.md
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work,ask,What do we call the part that points the discipline at AI work?
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work,where,pr:543
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work,stakes,reversible
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work,status,open
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work/mind-palace,label,"DERPYBase Mind Palace (tagline: It's more of a Brain Carnival, if we're being honest)"
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work/mind-palace,depth,shipped
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work/mind-palace,evidence,pr:329
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work/brain-carnival,label,"Brain Carnival (tagline: Like a Mind Palace, but for Us)"
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work/brain-carnival,depth,shipped
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work/brain-carnival,evidence,pr:543
+2026-12-21T06:29:00Z,claude/brain-carnival,fork:part-name-ai-work,chose,brain-carnival
+2026-12-21T06:29:00Z,claude/brain-carnival,fork:part-name-ai-work,why,"Will, 2026-12-18 22:25Z: rename the Mind Palace to the Brain Carnival. Display names only; pages/mind-palace.md keeps its path so open branches' links still work"
+2026-12-21T06:29:00Z,claude/brain-carnival,fork:part-name-ai-work,status,chosen
+2026-12-21T06:29:00Z,claude/brain-carnival,fork:part-name-ai-work/brain-carnival,verdict,chosen
 2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers,ask,"Will 2026-12-19: should Derpish hold everything programs and workflow need (smart alien still learning English) and High Derpish become a verbose butler register that reads back exactly, keeping Derpish words inline where runs say so? Target 99.3% meaning kept."
 2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers,where,branch:claude/derpish-butler
 2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers,stakes,reversible
@@ -2007,6 +2124,392 @@ at,by,item,attr,value
 2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/current-split,label,"current split (PR 611): High = shortcut words with everyday phrasings, Derpish = core words; round 3 gap hunt mean 64% kept; HDF-8 0/360 on Derpish says-line prompts"
 2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/current-split,depth,tried
 2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/current-split,evidence,branch:claude/derpish-high-faces-people
+2026-12-18T21:22:46Z,claude/derpish-kernel,fork:tongue-kernel,ask,"A Derpish Kernel: is DERPYBase's kernel denser as Derpish rows than as Python, and does lowering it through the primitive ladder gain big speed? (Will 2026-12-18 21:08Z)"
+2026-12-18T21:22:46Z,claude/derpish-kernel,fork:tongue-kernel,where,branch:claude/derpish-kernel
+2026-12-18T21:22:46Z,claude/derpish-kernel,fork:tongue-kernel,stakes,reversible
+2026-12-18T21:22:46Z,claude/derpish-kernel,fork:tongue-kernel,status,open
+2026-12-18T21:22:47Z,claude/derpish-kernel,fork:tongue-kernel/gate-as-rows,label,"The data gate (refuse/hold/admit per row) as a decision table (gate.csv, 11 rows) + facts.csv + a 39-step Derpish program; interpreter is the spec, C and DuckDB rungs; store step stays the kernel's _write for existing keys, bulk INSERT..SELECT for fresh keys. Same tables and receipts as derpybase_mini on 150+150 messy batches; 6/6 gate mutants caught"
+2026-12-18T21:22:47Z,claude/derpish-kernel,fork:tongue-kernel/gate-as-rows,depth,built
+2026-12-18T21:22:47Z,claude/derpish-kernel,fork:tongue-kernel/gate-as-rows,evidence,branch:claude/derpish-kernel
+2026-12-18T21:22:47Z,claude/derpish-kernel,fork:tongue-kernel/keep-python,label,Leave the reference kernel as Python only (status quo; it stays the reviewed reference either way)
+2026-12-18T21:22:47Z,claude/derpish-kernel,fork:tongue-kernel/keep-python,depth,named
+2026-12-18T21:22:47Z,claude/derpish-kernel,fork:tongue-kernel/keep-python,evidence,branch:master
+2026-12-18T21:22:47Z,claude/derpish-kernel,fork:tongue-kernel/facts-as-words,label,"Make the facts (term join, type parse, versions group, domain) Derpish words too (look up, count each, a parse-as row per type), so the whole gate is rows; the gap that keeps total size even today"
+2026-12-18T21:22:47Z,claude/derpish-kernel,fork:tongue-kernel/facts-as-words,depth,sketched
+2026-12-18T21:22:47Z,claude/derpish-kernel,fork:tongue-kernel/facts-as-words,evidence,branch:claude/derpish-kernel
+2026-12-18T21:22:47Z,claude/derpish-kernel,fork:tongue-kernel/store-step-as-rows,label,"The C6 store step (_write: corroborate, unchanged, replace and archive, proposals beside approvals) as a second decision table over per-key facts"
+2026-12-18T21:22:47Z,claude/derpish-kernel,fork:tongue-kernel/store-step-as-rows,depth,named
+2026-12-18T21:22:47Z,claude/derpish-kernel,fork:tongue-kernel/store-step-as-rows,evidence,branch:claude/derpish-kernel
+2026-12-18T21:22:48Z,claude/derpish-kernel,fork:tongue-kernel/columnar-admit,label,"Whole admission set-wise in one columnar engine (DuckDB or Arrow lanes end to end, no Python row lists), so SQLite row writes and Python list building stop being the floor; ties to moving between storage forms on the fly"
+2026-12-18T21:22:48Z,claude/derpish-kernel,fork:tongue-kernel/columnar-admit,depth,sketched
+2026-12-18T21:22:48Z,claude/derpish-kernel,fork:tongue-kernel/columnar-admit,evidence,branch:claude/derpish-kernel
+2026-12-18T21:22:48Z,claude/derpish-kernel,fork:tongue-kernel,chose,gate-as-rows
+2026-12-18T21:22:48Z,claude/derpish-kernel,fork:tongue-kernel,why,"Built and checked identical to the kernel. Density: the decision is 4x smaller as rows (252 words vs 1,044 Python tokens; 50 rows vs 101 lines) but the facts code (1,090 tokens) is still Python, so the total is not smaller yet. Speed: the gate itself runs 363M rows/s in C once lanes are ready vs 8.3k/s interpreted; end-to-end admit 1.9-2.3x on first loads, 1.4-1.6x on restatements, because SQLite writes and Python lane building now take 90%+ of the time. Next: facts-as-words (density), columnar-admit (speed)."
+2026-12-18T21:22:48Z,claude/derpish-kernel,fork:tongue-kernel,status,chosen
+2026-12-18T21:22:48Z,claude/derpish-kernel,fork:tongue-kernel/gate-as-rows,verdict,chosen
+2026-12-18T21:22:48Z,claude/derpish-kernel,fork:tongue-kernel/keep-python,verdict,saved
+2026-12-18T21:22:48Z,claude/derpish-kernel,fork:tongue-kernel/keep-python,revisit_if,"the Derpish gate fails a blind review, or reviewers find the rows harder to check than the Python"
+2026-12-18T21:43:05Z,claude/derpish-kernel,fork:tongue-kernel/gate-in-the-tab,label,"Run the gate in a person's browser (one WebAssembly module, as the in-browser fork PR 539 builds) so a batch's holds show before upload; the gate already agrees in WASM/V8 on 3,413/3,413 rows at 37M rows/s"
+2026-12-18T21:43:05Z,claude/derpish-kernel,fork:tongue-kernel/gate-in-the-tab,depth,tried
+2026-12-18T21:43:05Z,claude/derpish-kernel,fork:tongue-kernel/gate-in-the-tab,evidence,branch:claude/derpish-kernel
+2026-12-19T00:32:17Z,claude/derpish-kernel,fork:tongue-kernel,note,"Corrected 12-19 after blind checks: K3 (Codex x2) counts the decision ~1.9x smaller, not 4x, and the gate ~15% larger overall with fact prep. K1 (Antigravity) agreed on all 8,192 fact combinations; its two extra rows (link escape, declared blank) are now rows. K2 (Codex) found a NUL-key alias and a read-before-lock race; both fixed and tested."
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun,ask,"Which whole categories of meaning does Derpish lose, beyond workflow? Predict asks a few hops out, seal, test across model families (Will 2026-12-19)"
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun,where,branch:claude/derpish-gap-speedrun
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun,stakes,reversible
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun,status,open
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/claude-leg,label,"Claude leg (Haiku forward, Sonnet back, Haiku judge): 60/89 meaning points lost, 11 silently; 31 mismatches vs sealed predictions"
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/claude-leg,depth,tried
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/claude-leg,evidence,branch:claude/derpish-gap-speedrun
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/acts-as-rows,label,"Acts with doer and receiver as rows (hand to/ask/tell/remind/then/wait for), provenance free (G1,G4,G13)"
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/acts-as-rows,depth,named
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/acts-as-rows,evidence,branch:claude/derpish-gap-speedrun
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/now-and-days-after,label,Core today / days after / days between (G2)
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/now-and-days-after,depth,named
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/now-and-days-after,evidence,branch:claude/derpish-gap-speedrun
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/strict-compare,label,Core more than / less than (G5)
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/strict-compare,depth,named
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/strict-compare,evidence,branch:claude/derpish-gap-speedrun
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/list-blocks,label,Core first n of / last n of / smallest in / largest in (G6)
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/list-blocks,depth,named
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/list-blocks,evidence,branch:claude/derpish-gap-speedrun
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/undo-as-read,label,Undo = as it was at (a read on the append-only store) + new row (G7)
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/undo-as-read,depth,named
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/undo-as-read,evidence,branch:claude/derpish-gap-speedrun
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/findability-phrasings,label,"Phrasing rows for words models didn't find (in order of, your way, unsure as, once) (G12)"
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/findability-phrasings,depth,named
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/findability-phrasings,evidence,branch:claude/derpish-gap-speedrun
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/other-families,label,Codex/Gemini/ChatGPT/BEAST locals run the same blind legs (bus cloud.000214)
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/other-families,depth,named
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/other-families,evidence,branch:claude/derpish-gap-speedrun
+2026-12-20T21:52:13Z,claude/rows-vs-code,fork:walk-to-rows,ask,"How much of our code can be rows, a Mad Libs card, or must stay host code, measured from the kernel up?"
+2026-12-20T21:52:13Z,claude/rows-vs-code,fork:walk-to-rows,where,branch:claude/rows-vs-code
+2026-12-20T21:52:13Z,claude/rows-vs-code,fork:walk-to-rows,area,architecture
+2026-12-20T21:52:13Z,claude/rows-vs-code,fork:walk-to-rows,stakes,reversible
+2026-12-20T21:52:13Z,claude/rows-vs-code,fork:walk-to-rows,origin,live
+2026-12-20T21:52:13Z,claude/rows-vs-code,fork:walk-to-rows,status,open
+2026-12-20T21:52:13Z,claude/rows-vs-code,fork:walk-to-rows/statement-level,label,Sort each statement; host calls become adapter words (upper bound)
+2026-12-20T21:52:13Z,claude/rows-vs-code,fork:walk-to-rows/statement-level,depth,built
+2026-12-20T21:52:13Z,claude/rows-vs-code,fork:walk-to-rows/statement-level,evidence,tools/data-in-code/walk/out/layers.csv
+2026-12-20T21:52:13Z,claude/rows-vs-code,fork:walk-to-rows/statement-level,result,"rows 56.7%, +17.9% with ~15 words, card 6.5%, host 16.4%"
+2026-12-20T21:52:13Z,claude/rows-vs-code,fork:walk-to-rows/function-level,label,"A function that touches the host anywhere stays code, as written today (lower bound)"
+2026-12-20T21:52:13Z,claude/rows-vs-code,fork:walk-to-rows/function-level,depth,built
+2026-12-20T21:52:13Z,claude/rows-vs-code,fork:walk-to-rows/function-level,evidence,tools/data-in-code/walk/out/files.csv
+2026-12-20T21:52:13Z,claude/rows-vs-code,fork:walk-to-rows/function-level,result,"rows 34.1%, +10.7% with words, card 5.0%, host 47.8%"
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows/sampled-conversion,label,Say random 'rows today' functions in Derpish and run both
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows/sampled-conversion,depth,tried
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows/sampled-conversion,evidence,modules/derpish/findings/walk/results.csv
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows/sampled-conversion,result,"4 of 6 agree as-is (1,014 cases); headroom agrees once 'is missing' exists; bi_flex look needs a fold word; blend needs a field default"
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows/says-word,label,Add the top missing word (says) for a run and convert lookups that hold with a note
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows/says-word,depth,tried
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows/says-word,evidence,modules/derpish/findings/walk/results.csv
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows/says-word,result,"kernel table/column and trials suite_row agree on 407 cases; says alone frees 8,736 product lines"
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows/file-level,label,Sort whole files
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows/file-level,depth,named
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows/file-level,result,"not built: every big file mixes buckets, so a file label hides the split"
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows/file-level,verdict,saved
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows/file-level,revisit_if,someone wants a per-file migration plan
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows,chose,statement-level
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows,why,Report both bounds: statement-level says what rows can do once host calls sit behind adapter words; function-level says what moves without touching a function's shape. The sample check calibrates the first.
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows,status,chosen
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows/statement-level,verdict,chosen
+2026-12-20T21:53:17Z,claude/rows-vs-code,fork:walk-to-rows/sampled-conversion,result,4 of 6 agree as-is (613 cases); headroom agrees on 81 once 'is missing' exists; bi_flex look needs a fold word; blend needs a field default (corrects the earlier count)
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home,ask,Where does the catalogue of mistake kinds live?
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home,where,branch:claude/mistake-catalogue
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home,stakes,reversible
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home,status,open
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/view,label,"One view over the stores that already keep mistakes, filed by map and tag rows"
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/view,depth,built
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/view,evidence,branch:claude/mistake-catalogue
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/new-store,label,A new mistakes.csv every agent appends to
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/new-store,depth,named
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/widen-deadends,label,Add a kind column to deadends.csv
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/widen-deadends,depth,sketched
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/widen-deadends,result,"Covers dead-ends only: busters, Derpish gaps, fences and fork options have no branch to hang on"
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/widen-deadends,verdict,data
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home,chose,view
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home,why,"Will asked for a view over the sources, not a new store; every mistake already has a home, so filing beats copying (P23)"
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home,status,chosen
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/view,verdict,chosen
+2026-12-21T01:22:47Z,claude/mistake-catalogue,fork:mistakes-home/new-store,verdict,saved
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-home/new-store,revisit_if,a kind of mistake keeps turning up that no store keeps
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled,ask,What happens to a source row nobody has filed under a kind?
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled,where,branch:claude/mistake-catalogue
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled,stakes,reversible
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled,status,open
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled/held,label,"Held as unsorted, shown on the page; MK3 warns"
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled/held,depth,built
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled/held,evidence,branch:claude/mistake-catalogue
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled/fail,label,MK3 fails the build
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled/fail,depth,tried
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled/fail,result,A new dead-end row in another thread would break that thread's build on our check
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled/fail,verdict,data
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled,chose,held
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled,why,"Held, not guessed; visible without blocking other work"
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled,status,chosen
+2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled/held,verdict,chosen
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges,ask,Which kinds does the blind round merge?
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges,where,branch:claude/mistake-catalogue
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges,stakes,reversible
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges,status,open
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges/two-family,label,Merge only where two families asked (K31 into K32)
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges/two-family,depth,built
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges/two-family,evidence,modules/mistakes/blind/FOLD.md
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges/all-gemini,label,"Also take Gemini's merges: K01+K06, K07+K09, K80+K81"
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges/all-gemini,depth,sketched
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges/all-gemini,evidence,modules/mistakes/blind/gemini-derpy-kinds.csv
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges/none,label,Keep all 43 kinds as written
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges/none,depth,named
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges/none,result,Both Codex runs found K31 and K32 the same mistake
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges/none,verdict,data
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges,chose,two-family
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges,why,One family's habit is not a finding (P39); two independent families agreeing is
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges,status,chosen
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges/two-family,verdict,chosen
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges/all-gemini,verdict,saved
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges/all-gemini,revisit_if,a second family asks for the same merge
+2026-12-19T03:18:24Z,claude/derpish-chooser,fork:tongue-chooser,ask,"Can Derpish pick the fastest place to run a program on the fly (interpreter, C, DuckDB, later Rust/WASM/WebGPU) instead of us choosing one by hand? (Will 2026-12-19 03:10Z)"
+2026-12-19T03:18:24Z,claude/derpish-chooser,fork:tongue-chooser,where,branch:claude/derpish-chooser
+2026-12-19T03:18:24Z,claude/derpish-chooser,fork:tongue-chooser,stakes,reversible
+2026-12-19T03:18:24Z,claude/derpish-chooser,fork:tongue-chooser,status,open
+2026-12-19T03:18:24Z,claude/derpish-chooser,fork:tongue-chooser/rows-and-receipts,label,"Rungs and rules as rows (rungs.csv, rules.csv); per-machine receipts in the shared measurement shape; a 2,000-row shadow run before a rung is trusted; kept builds per program and machine. Gate: cold machine stays on the interpreter below ~2,000 rows, warm machine picks C from row 1, 6-15 ms chooser overhead"
+2026-12-19T03:18:24Z,claude/derpish-chooser,fork:tongue-chooser/rows-and-receipts,depth,tried
+2026-12-19T03:18:24Z,claude/derpish-chooser,fork:tongue-chooser/rows-and-receipts,evidence,branch:claude/derpish-chooser
+2026-12-19T03:18:24Z,claude/derpish-chooser,fork:tongue-chooser/static-rank,label,"A fixed order (C if clang, else DuckDB, else interpreter), no receipts"
+2026-12-19T03:18:24Z,claude/derpish-chooser,fork:tongue-chooser/static-rank,depth,named
+2026-12-19T03:18:24Z,claude/derpish-chooser,fork:tongue-chooser/amortize-build,label,"Pay a build when the calls still to come will repay it (predict from this machine's call history), not only within one call"
+2026-12-19T03:18:24Z,claude/derpish-chooser,fork:tongue-chooser/amortize-build,depth,named
+2026-12-19T03:18:25Z,claude/derpish-chooser,fork:tongue-chooser/switch-margin,label,"Switch away from the current rung only when the new one is at least 10% faster (indexing thread's finding: at small sizes measured choices differ from the static rank but save ~3%, mostly noise)"
+2026-12-19T03:18:25Z,claude/derpish-chooser,fork:tongue-chooser/switch-margin,depth,named
+2026-12-19T03:18:25Z,claude/derpish-chooser,fork:tongue-chooser,chose,rows-and-receipts
+2026-12-19T03:18:25Z,claude/derpish-chooser,fork:tongue-chooser,why,"Agrees with the interpreter by check, moves when the rows or receipts move (checks c5-c7), never crosses machines (c8); static rank picks DuckDB or a cold C build where the interpreter is faster"
+2026-12-19T03:18:25Z,claude/derpish-chooser,fork:tongue-chooser,status,chosen
+2026-12-19T03:18:25Z,claude/derpish-chooser,fork:tongue-chooser/rows-and-receipts,verdict,chosen
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick,ask,How can a listener inspect clip overlap?
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick,where,branch:fork/b21/codex-derpy
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick,stakes,reversible
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick,status,open
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick/overlap,label,overlap bars
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick/overlap,depth,tried
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick/overlap,evidence,modules/terrain/b21/replay.html
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick/overlap,result,kick overlap view across 26 bars
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick/dropout,label,dropout bars
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick/dropout,depth,tried
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick/dropout,evidence,modules/terrain/b21/replay.html
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick/dropout,result,kick dropout view across 26 bars
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick,chose,overlap
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick,why,Direct answer to g.13 with dropout retained as an optional inverse view
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick,status,chosen
+2026-12-20T08:42:12Z,codex/derpy,fork:b21-kick/overlap,verdict,chosen
+2026-12-20T09:28:00Z,antigravity-derpy,fork:b29-revival-matcher,ask,How should dormant decision forks be matched to changed assumptions for revival triage?
+2026-12-20T09:28:00Z,antigravity-derpy,fork:b29-revival-matcher,where,bounty:B29
+2026-12-20T09:28:00Z,antigravity-derpy,fork:b29-revival-matcher,where,branch:box/antigravity-derpy/b29-fork-revival
+2026-12-20T09:28:00Z,antigravity-derpy,fork:b29-revival-matcher,area,forks
+2026-12-20T09:28:00Z,antigravity-derpy,fork:b29-revival-matcher,stakes,reversible
+2026-12-20T09:28:00Z,antigravity-derpy,fork:b29-revival-matcher,origin,live
+2026-12-20T09:28:00Z,antigravity-derpy,fork:b29-revival-matcher,status,open
+2026-12-20T09:28:01Z,antigravity-derpy,fork:b29-revival-matcher/text-match,label,Conventional lexical IDF matcher over free-text revisit_if rows (rows/match_rules.csv)
+2026-12-20T09:28:01Z,antigravity-derpy,fork:b29-revival-matcher/text-match,depth,built
+2026-12-20T09:28:01Z,antigravity-derpy,fork:b29-revival-matcher/text-match,evidence,modules/forks/revival/revival.py
+2026-12-20T09:28:01Z,antigravity-derpy,fork:b29-revival-matcher/text-match,evidence,modules/forks/revival/rows/match_rules.csv
+2026-12-20T09:28:01Z,antigravity-derpy,fork:b29-revival-matcher/text-match,result,"5/5 recall at top-16 (16/64 forks, 31.3% shortlist precision); 3.01x calibrated human rate (22.65 vs 7.52/hr) and 1.42x high-effort agent rate (389.5 vs 274.3/hr); blind to negation on near-misses"
+2026-12-20T09:28:01Z,antigravity-derpy,fork:b29-revival-matcher/text-match,minutes,15
+2026-12-20T09:28:01Z,antigravity-derpy,fork:b29-revival-matcher/text-match,verdict,saved
+2026-12-20T09:28:01Z,antigravity-derpy,fork:b29-revival-matcher/text-match,revisit_if,Backlogs without authored blocker predicates need zero-setup revival triage across free-text revisit_if rows
+2026-12-20T09:28:02Z,antigravity-derpy,fork:b29-revival-matcher/blocker-cost-graph,label,Unconventional structured precondition graph + cheap-replay value/hr triage (rows/blockers.csv)
+2026-12-20T09:28:02Z,antigravity-derpy,fork:b29-revival-matcher/blocker-cost-graph,depth,built
+2026-12-20T09:28:02Z,antigravity-derpy,fork:b29-revival-matcher/blocker-cost-graph,evidence,modules/forks/revival/revival.py
+2026-12-20T09:28:02Z,antigravity-derpy,fork:b29-revival-matcher/blocker-cost-graph,evidence,modules/forks/revival/rows/blockers.csv
+2026-12-20T09:28:02Z,antigravity-derpy,fork:b29-revival-matcher/blocker-cost-graph,result,"5/5 recall and 5/5 precision (100% shortlist precision, 0 near-miss distractors); ranks by value/replay-hr (15.0 down to 4.0); 8.32x calibrated human rate (62.54 vs 7.52/hr); rescued small-model precision to 100% (BS1 0 FP vs MS1 1 FP)"
+2026-12-20T09:28:02Z,antigravity-derpy,fork:b29-revival-matcher/blocker-cost-graph,minutes,20
+2026-12-20T09:28:03Z,antigravity-derpy,fork:b29-revival-matcher/small-model-draft,label,Fast small-model candidate drafter scanning unguided 64-fork backlog (flash-lite)
+2026-12-20T09:28:03Z,antigravity-derpy,fork:b29-revival-matcher/small-model-draft,depth,tried
+2026-12-20T09:28:03Z,antigravity-derpy,fork:b29-revival-matcher/small-model-draft,evidence,modules/forks/revival/rows/trials.csv
+2026-12-20T09:28:03Z,antigravity-derpy,fork:b29-revival-matcher/small-model-draft,result,"Unstable unguided on 64 forks (S1 0/5 TP + 1 FP; S2 4/5 TP + 0 FP in 5s); improves to 4/5 TP + 0 FP in 2s when paired with blocker shortlist (BS1), still tripped by anaphoric 'after this lands' wording"
+2026-12-20T09:28:03Z,antigravity-derpy,fork:b29-revival-matcher/small-model-draft,minutes,10
+2026-12-20T09:28:03Z,antigravity-derpy,fork:b29-revival-matcher/small-model-draft,verdict,saved
+2026-12-20T09:28:03Z,antigravity-derpy,fork:b29-revival-matcher/small-model-draft,revisit_if,Small models draft structured blocker rows at fork-save time or revisit_if rows ban bare anaphora
+2026-12-20T09:28:04Z,antigravity-derpy,fork:b29-revival-matcher,chose,blocker-cost-graph
+2026-12-20T09:28:04Z,antigravity-derpy,fork:b29-revival-matcher,why,"100% shortlist precision (5/5 vs 5/16 lexical), 8.32x calibrated human revivals/hr vs unguided browsing, 0 near-miss false positives on small models, and cheap-replay ordering; text-match and small-model-draft kept saved as zero-setup fallbacks."
+2026-12-20T09:28:04Z,antigravity-derpy,fork:b29-revival-matcher,status,chosen
+2026-12-20T09:28:04Z,antigravity-derpy,fork:b29-revival-matcher/blocker-cost-graph,verdict,chosen
+2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch,ask,"How should marks answer hover, press, release and focus on the GPU, gently, in both looks (Will 12-20 02:12Z, 04:35Z)?"
+2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch,where,pr:695
+2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch,where,pr:692
+2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch,where,pr:693
+2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch,area,ux
+2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch,stakes,reversible
+2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch,origin,live
+2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch,status,open
+2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/gemini-springs,label,"Gemini DERPY: nine new effects.csv columns; per-mark springs, press detent, release rebound, neighbour nudge, series sympathy, cursor sheen, focus frame, sightline"
+2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/gemini-springs,depth,shipped
+2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/gemini-springs,evidence,pr:695
+2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/gemini-springs,result,"436/436 on DERPY's real GPU; 5 feel-library guards failed in Codex audits, fixed in synthesis"
+2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/gemini-springs,verdict,chosen
+2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/codex-beast-contact,label,"Codex BEAST: steady geometry (no swell), light-only hover/focus/press, press dims, one release ring"
+2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/codex-beast-contact,depth,built
+2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/codex-beast-contact,evidence,pr:692
+2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/codex-beast-contact,result,64/64 in software; test_mark_contact ideas ported to test_mark_input.js
+2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/codex-beast-contact,verdict,saved
+2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/codex-beast-contact,revisit_if,people find any swell distracting in dense dashboards
+2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/codex-derpy-input,label,"Codex DERPY: corner press tick, focus survives hover, one release pulse, foreign pointer and cancel guards"
+2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/codex-derpy-input,depth,built
+2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/codex-derpy-input,evidence,pr:693
+2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/codex-derpy-input,result,"input guards ported (focus over hover, foreign release, cancel, release at pointer, keyboard, calm); corner tick not taken"
+2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/codex-derpy-input,verdict,saved
+2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/codex-derpy-input,revisit_if,a mark needs a press cue that does not touch its colour
+2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch,chose,gemini-springs
+2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch,why,"Most complete rows and real-GPU proof; synthesis adds guards as rows (G01 G02 G06 G09 at build, G05 G12 in code), both Codex input guards, frame-rate-proof springs and a measured contrast test"
+2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch,status,chosen
+2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/gemini-springs,verdict,chosen
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million,ask,"Where does Studio's compute for a million-row dashboard run: in the tab on Derpish WebAssembly, on a server, or in plain JavaScript?"
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million,where,thread:explore-in-browser-speed
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million,area,studio
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million,stakes,reversible
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million,status,open
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million/wasm-in-tab,label,Derpish rows compiled to one WebAssembly module; lanes and bit planes in its memory; every interaction re-runs the rules in the tab
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million/wasm-in-tab,depth,built
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million/wasm-in-tab,evidence,branch:claude/studio-million-rows
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million/server-roundtrip,label,Keep rows on a server (DuckDB) and send tallies to the page per interaction
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million/server-roundtrip,depth,named
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million/server-roundtrip,evidence,branch:claude/studio-million-rows
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million/plain-js,label,The same rules hand-written as JavaScript loops over typed arrays
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million/plain-js,depth,named
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million/plain-js,evidence,branch:claude/studio-million-rows
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million/webgpu,label,Tallies and marks as WebGPU compute (bounty M3)
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million/webgpu,depth,named
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million/webgpu,evidence,branch:claude/studio-million-rows
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million,chose,wasm-in-tab
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million,why,"Built and measured: 1M rows first paint 0.4-0.6 s, a rule re-run 3-4 ms, a cross-filtered refresh 20-30 ms of compute, 0 wrong answers. Exploratory only: not wired into Studio until the translation layer is hardened."
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million,status,chosen
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million/wasm-in-tab,verdict,chosen
+2026-12-18T21:38:15Z,claude/studio-million-rows,fork:studio-wasm-million/server-roundtrip,verdict,saved
+2026-12-18T21:38:15Z,claude/studio-million-rows,fork:studio-wasm-million/server-roundtrip,revisit_if,extracts pass the tab's memory ceiling (~50M rows) or rights must cut rows before they leave
+2026-12-18T21:38:15Z,claude/studio-million-rows,fork:studio-wasm-million/plain-js,verdict,saved
+2026-12-18T21:38:15Z,claude/studio-million-rows,fork:studio-wasm-million/plain-js,revisit_if,"a host refuses WebAssembly; the brush filter (a JS loop, 14 ms/1M) is the first data point"
+2026-12-18T21:38:15Z,claude/studio-million-rows,fork:studio-wasm-million/webgpu,verdict,saved
+2026-12-18T21:38:15Z,claude/studio-million-rows,fork:studio-wasm-million/webgpu,revisit_if,"M3 lands, or tallies stay the largest compute cost"
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks,ask,How does Studio draw a mark per row at a million rows?
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks,where,thread:explore-in-browser-speed
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks,area,studio
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks,stakes,reversible
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks,status,open
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks/webgl,label,"WebGL points, one state byte a row uploaded per change"
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks/webgl,depth,tried
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks/webgl,evidence,branch:claude/studio-million-rows
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks/canvas-raster,label,CPU raster into ImageData (counts per pixel and state)
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks/canvas-raster,depth,tried
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks/canvas-raster,evidence,branch:claude/studio-million-rows
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks/svg,label,"SVG circles (capped at 20,000)"
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks/svg,depth,tried
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks/svg,evidence,branch:claude/studio-million-rows
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks,chose,webgl
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks,why,"Only GPU drawing can keep up past 1M marks; on a CPU-only box (SwiftShader) it was 140-270 ms vs canvas 50-80 ms, so real-GPU numbers decide; take B defaults to canvas so both stay exercised"
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks,status,chosen
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks/webgl,verdict,chosen
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks/canvas-raster,verdict,saved
+2026-12-18T21:38:17Z,claude/studio-million-rows,fork:studio-million-marks/canvas-raster,revisit_if,"no WebGL, or real-GPU runs show WebGL no faster"
+2026-12-18T21:38:17Z,claude/studio-million-rows,fork:studio-million-marks/svg,verdict,saved
+2026-12-18T21:38:17Z,claude/studio-million-rows,fork:studio-million-marks/svg,revisit_if,"under ~20k marks, where SVG keeps hover and accessibility for free"
+2026-12-18T21:38:17Z,claude/studio-million-rows,fork:studio-million-tally,ask,How do cross-filter counts get tallied per tile?
+2026-12-18T21:38:17Z,claude/studio-million-rows,fork:studio-million-tally,where,thread:explore-in-browser-speed
+2026-12-18T21:38:17Z,claude/studio-million-rows,fork:studio-million-tally,area,derpish
+2026-12-18T21:38:17Z,claude/studio-million-rows,fork:studio-million-tally,stakes,reversible
+2026-12-18T21:38:17Z,claude/studio-million-rows,fork:studio-million-tally,status,open
+2026-12-18T21:38:17Z,claude/studio-million-rows,fork:studio-million-tally/plane-tallies,label,One plane AND and one r_tally pass per state
+2026-12-18T21:38:17Z,claude/studio-million-rows,fork:studio-million-tally/plane-tallies,depth,tried
+2026-12-18T21:38:17Z,claude/studio-million-rows,fork:studio-million-tally/plane-tallies,evidence,branch:claude/studio-million-rows
+2026-12-18T21:38:17Z,claude/studio-million-rows,fork:studio-million-tally/keyed-tally,label,"A state lane, then one r_tally pass with key = state (same backends.csv row)"
+2026-12-18T21:38:17Z,claude/studio-million-rows,fork:studio-million-tally/keyed-tally,depth,tried
+2026-12-18T21:38:17Z,claude/studio-million-rows,fork:studio-million-tally/keyed-tally,evidence,branch:claude/studio-million-rows
+2026-12-18T21:38:18Z,claude/studio-million-rows,fork:studio-million-tally,chose,keyed-tally
+2026-12-18T21:38:18Z,claude/studio-million-rows,fork:studio-million-tally,why,30 -> 24 ms at 1M with the unchanged tally row; next step is one pass for all tiles
+2026-12-18T21:38:18Z,claude/studio-million-rows,fork:studio-million-tally,status,chosen
+2026-12-18T21:38:18Z,claude/studio-million-rows,fork:studio-million-tally/keyed-tally,verdict,chosen
+2026-12-18T21:38:18Z,claude/studio-million-rows,fork:studio-million-tally/plane-tallies,verdict,saved
+2026-12-18T21:38:18Z,claude/studio-million-rows,fork:studio-million-tally/plane-tallies,revisit_if,a tile needs a plane no state lane can hold
+2026-12-18T23:14:16Z,claude/studio-million-rows,fork:studio-scale-layer,ask,How does the cross-source semantic layer reach time-valid tall attributes for member-month questions?
+2026-12-18T23:14:16Z,claude/studio-million-rows,fork:studio-scale-layer,where,thread:explore-in-browser-speed
+2026-12-18T23:14:16Z,claude/studio-million-rows,fork:studio-scale-layer,stakes,reversible
+2026-12-18T23:14:16Z,claude/studio-million-rows,fork:studio-scale-layer,status,open
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer,area,derpish
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/asof,label,Range join to the tall table inside every query
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/asof,depth,tried
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/asof,evidence,branch:claude/studio-million-rows
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/asof,result,"S=10 4 threads: slowest 190 ms; always current, no build"
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/asof,verdict,saved
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/asof,revisit_if,attributes change faster than a fold can rebuild
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/snapshot,label,"Member-month attribute table built once, measures join to it"
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/snapshot,depth,tried
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/snapshot,evidence,branch:claude/studio-million-rows
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/snapshot,result,slower than asof (272 vs 190 ms at S=10); ENUM packing only 15% better
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/snapshot,verdict,saved
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/snapshot,revisit_if,a question needs attributes for months with no events
+2026-12-18T23:14:18Z,claude/studio-million-rows,fork:studio-scale-layer/folded,label,"Claims folded to robot x service month beside the attributes, at their shared grain"
+2026-12-18T23:14:18Z,claude/studio-million-rows,fork:studio-scale-layer/folded,depth,tried
+2026-12-18T23:14:18Z,claude/studio-million-rows,fork:studio-scale-layer/folded,evidence,branch:claude/studio-million-rows
+2026-12-18T23:14:18Z,claude/studio-million-rows,fork:studio-scale-layer/folded,result,"5x faster on member-month questions (37 ms at S=10, 4 threads); answers only Q1/Q5 so far"
+2026-12-18T23:14:18Z,claude/studio-million-rows,fork:studio-scale-layer,chose,folded
+2026-12-18T23:14:18Z,claude/studio-million-rows,fork:studio-scale-layer,why,Same answers as asof at every scale; the only strategy under 100 ms at S=10 in a browser tab; others kept as the fallback the layer picks when the fold lacks a measure
+2026-12-18T23:14:18Z,claude/studio-million-rows,fork:studio-scale-layer,status,chosen
+2026-12-18T23:14:18Z,claude/studio-million-rows,fork:studio-scale-layer/folded,verdict,chosen
+2026-12-18T23:14:18Z,claude/studio-million-rows,fork:studio-scale-layer/folded,verdict,chosen
+2026-12-18T23:44:14Z,claude/studio-million-rows,fork:studio-scale-layer/rolled,label,Each additive measure summed once per roll in rolls.csv; questions sum small tables
+2026-12-18T23:44:14Z,claude/studio-million-rows,fork:studio-scale-layer/rolled,depth,tried
+2026-12-18T23:44:14Z,claude/studio-million-rows,fork:studio-scale-layer/rolled,evidence,branch:claude/studio-million-rows
+2026-12-18T23:44:14Z,claude/studio-million-rows,fork:studio-scale-layer/rolled,result,5 of 6 questions 7-30 ms at a million robots (asof 0.4-3.9 s); 3.84M roll rows; 38 s build
+2026-12-18T23:44:14Z,claude/studio-million-rows,fork:studio-scale-layer/rolled,verdict,saved
+2026-12-18T23:44:14Z,claude/studio-million-rows,fork:studio-scale-layer/rolled,revisit_if,a dimension no roll holds
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer/best,label,"Rolls when every measure is additive, the fold when a distinct count needs robots"
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer/best,depth,tried
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer/best,evidence,branch:claude/studio-million-rows
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer/best,result,0 differences from asof in 788 native runs and in the tab; Q3 0.6 s at a million robots is the one slow spot
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer,chose,best
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer,why,Fastest that answers every question with the asof answer; rolls also fit a browser tab (265 MB for a million robots)
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer,status,chosen
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer/best,verdict,chosen
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer/best,verdict,chosen
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer/folded,verdict,saved
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games,ask,"Can a game be mostly the live dashboard itself, at in-tab speed?"
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games,where,thread:explore-in-browser-speed
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games,stakes,reversible
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games,status,open
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games/play-mode,label,Play button turns the dashboard into timed rounds from rounds.csv with a hot-cold meter
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games/play-mode,depth,tried
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games/play-mode,evidence,branch:claude/studio-million-rows
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games/play-mode,result,"5 rounds, a scripted player wins all in both takes; no new engine"
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games/separate-game,label,A separate game page with its own board and rules
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games/separate-game,depth,named
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games/separate-game,evidence,thread:explore-in-browser-speed
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games/separate-game,verdict,saved
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games/separate-game,revisit_if,a game needs a board that isn't a chart
+2026-12-19T00:06:03Z,claude/studio-million-rows,fork:studio-data-games,chose,play-mode
+2026-12-19T00:06:03Z,claude/studio-million-rows,fork:studio-data-games,why,"The viz stays the board, rounds are rows, and every move costs the same few ms on a million rows"
+2026-12-19T00:06:03Z,claude/studio-million-rows,fork:studio-data-games,status,chosen
+2026-12-19T00:06:03Z,claude/studio-million-rows,fork:studio-data-games/play-mode,verdict,chosen
+2026-12-19T00:06:03Z,claude/studio-million-rows,fork:studio-data-games/play-mode,verdict,chosen
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom,ask,"Where does each level of the patient zoom get its rows: in the tab, or one query per level?"
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom,where,thread:explore-in-browser-speed
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom,stakes,reversible
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom,status,open
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom/query-per-level,label,"Local DuckDB answers each level from the cheapest shape: rolls, fold, then raw rows"
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom/query-per-level,depth,tried
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom/query-per-level,evidence,branch:claude/studio-million-rows
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom/all-in-tab,label,Every level from rows held in the browser tab (DuckDB-WASM)
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom/all-in-tab,depth,named
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom/all-in-tab,evidence,thread:explore-in-browser-speed
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom/prefetch-next,label,Query per level plus prefetching the likeliest next level on hover
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom/prefetch-next,depth,named
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom/prefetch-next,evidence,thread:explore-in-browser-speed
+2026-12-19T19:18:44Z,claude/studio-million-rows,fork:studio-fractal-zoom,chose,query-per-level
+2026-12-19T19:18:44Z,claude/studio-million-rows,fork:studio-fractal-zoom,why,only shape that reaches one patient's raw rows at 1M patients today
+2026-12-19T19:18:44Z,claude/studio-million-rows,fork:studio-fractal-zoom,status,chosen
+2026-12-19T19:18:44Z,claude/studio-million-rows,fork:studio-fractal-zoom/query-per-level,verdict,chosen
+2026-12-19T19:18:48Z,claude/studio-million-rows,fork:studio-fractal-zoom/query-per-level,result,"1M patients: every level 200-285 ms click to painted warm (reduced motion), all match the answer key"
+2026-12-19T19:18:48Z,claude/studio-million-rows,fork:studio-fractal-zoom/all-in-tab,verdict,saved
+2026-12-19T19:18:48Z,claude/studio-million-rows,fork:studio-fractal-zoom/all-in-tab,result,raw rows top out at scale 10-50 in a 3 GB WASM heap; fine for Z0 from rolls only
+2026-12-19T19:18:48Z,claude/studio-million-rows,fork:studio-fractal-zoom/prefetch-next,verdict,saved
+2026-12-19T19:18:55Z,claude/studio-million-rows,fork:studio-fractal-zoom/all-in-tab,revisit_if,the browser can hold a whole county's raw rows (WASM memory64 or a smaller scale)
+2026-12-19T19:18:55Z,claude/studio-million-rows,fork:studio-fractal-zoom/prefetch-next,revisit_if,a level takes over 300 ms on a person's machine
 2026-12-21T04:08:13Z,claude/butler-natural,fork:tongue-butler-natural,ask,Nested High Derpish (butler) lines read clunky; make them natural without changing words (frozen at 611 f0b15816)
 2026-12-21T04:08:13Z,claude/butler-natural,fork:tongue-butler-natural,where,branch:claude/butler-natural
 2026-12-21T04:08:13Z,claude/butler-natural,fork:tongue-butler-natural,stakes,reversible

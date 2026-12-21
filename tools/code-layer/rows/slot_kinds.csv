@@ -1,0 +1,7 @@
+kind,meaning,example
+name,"A variable or function name used in the body","rows, path"
+attr,"An attribute or method name after a dot",".DictReader, .append"
+arg,"A parameter name","root, out"
+kw,"A keyword argument name at a call","encoding=, newline="
+def,"The name the function is defined under","load_rows"
+const,"A literal string or number","'utf-8', 40"

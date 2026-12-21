@@ -33,6 +33,31 @@ def m1_c_agrees(T):
         ok(r["agree"] == r["rows"], "C: %s agrees on %d/%d rows, %d held" % (program, r["agree"], r["rows"], r["held"]))
 
 
+def wgsl_missing(T):
+    import struct
+    import webgpu_bench as bench
+    import to_wgsl
+
+    risk = lower.Program(T, "is risky", "games/river bank", "place")
+    for variant in to_wgsl.VARIANTS:
+        writer = to_wgsl.WGSLWriter(risk, variant)
+        src = writer.source()
+        ok("in_valid[" in src and "== (0i)" in src, variant + ": is risky tests invalid lanes for zero")
+        leaves = {"y1": ("all",), "k1": ("all",), "m2": ("missing", "place"), "m3": None}
+        tree = ("tree", lower.parse(lower.Program.EITHER_MISSING), leaves)
+        mask = writer.expr(lower.parse("m1"), {"m1": tree}, [])
+        ok(mask[0] == "mask" and "in_valid[" in mask[1], variant + ": missing through either")
+
+    roll = lower.Program(T, "action roll", "games/ironsworn", "roll")
+    values = [None, 0, 2**31, -2**31 - 1, -2**31, 2**31 - 1]
+    buf, _, stride, words = bench.pack_u32_input(roll, [{"stat": v} for v in values])
+    j = roll.inputs.index("stat")
+    lanes = struct.unpack_from("<6i", buf, 16 + 4 * j * stride)
+    valid, = struct.unpack_from("<I", buf, 16 + 4 * (len(roll.inputs) * stride + j * words))
+    ok(lanes == (0, 0, 1, 1, -2**31, 2**31 - 1) and valid == 0b110010,
+       "WebGPU input keeps missing, valid zero and both overflow holds distinct")
+
+
 def m2_6502_agrees(T):
     for program, scope, arg, mk in metal.CASES:
         rows = mk()[:400]
@@ -325,9 +350,34 @@ def m13_booking_minutes():
     ok(p.static_unit("minute", p.kinds) == "number", "a numeric alternative keeps the minute lane numeric")
 
 
+def m14_month_boundaries(T):
+    """Exercise the SQL target at both edges of every month, including December 9999."""
+    import calendar
+    import compile as cc
+    import contextlib
+    import datetime as dt
+    import sqlite3
+
+    with contextlib.closing(sqlite3.connect(":memory:")) as db:
+        # Bind both slots directly so each month can supply its own last day.
+        target = cc.fill(cc.templates(T, "sql")["day of month"], ["?1", "?2"])
+        query = "SELECT " + target
+        for year in range(1, 10000):
+            for month in range(1, 13):
+                ym = "%04d-%02d" % (year, month)
+                last = calendar.monthrange(year, month)[1]
+                for day, expected in ((last, dt.date(year, month, last).isoformat()), (last + 1, None)):
+                    actual = db.execute(query, (ym, day)).fetchone()[0]
+                    if actual != expected:
+                        ok(False, "SQL day %d of %s gave %r, expected %r" % (day, ym, actual, expected))
+                        return
+        ok(True, "SQL accepts every month end and rejects the following day (239,976 checks)")
+
+
 if __name__ == "__main__":
     T = lower.dl.Language(packs=bits.PACKS)
     m1_c_agrees(T)
+    wgsl_missing(T)
     m2_6502_agrees(T)
     m3_rows_drive_the_metal()
     m4_glossary()
@@ -340,6 +390,7 @@ if __name__ == "__main__":
     m11_breakit()
     m12_batches_and_groups()
     m13_booking_minutes()
+    m14_month_boundaries(T)
     bad = sum(1 for g, _ in RESULTS if not g)
     print("%d/%d metal checks pass" % (len(RESULTS) - bad, len(RESULTS)))
     sys.exit(1 if bad else 0)

@@ -1,0 +1,36 @@
+model,node,reply
+claude-haiku,n01,"Take the new claims, group them by hospital, and count how many are in each hospital."
+claude-haiku,n02,"Check whether this month's claims are empty; if they are, use last month's claims, otherwise use this month's."
+claude-haiku,n03,"Is our total different from the finance total by at least 1% (the difference divided by the finance total, at least 0.01)?"
+claude-haiku,n04,"There are no steps, so I can't tell what was asked."
+claude-haiku,n05,"For each hospital, divide readmissions by discharges, and keep only hospitals with at least 50 discharges."
+claude-haiku,n06,"Count families served last week by site, then share out the donated boxes according to those counts."
+claude-haiku,n07,Show the sites that aren't closed.
+claude-haiku,n08,"For each site lead, get their number."
+claude-haiku,n09,Is the lead not confirmed?
+claude-haiku,n10,"Group quiz scores by student, then give each student the average of their two remaining scores."
+claude-haiku,n11,"Group quiz scores by student, drop the empty scores, and give each student the average of what's left."
+claude-haiku,n12,Is it not true that at least half the students scored 70 or more?
+claude-haiku,n13,Give each student the average of their scores.
+claude-haiku,n14,"Find the customers who bought last year but not this year, using purchase date to split the purchases by year."
+claude-haiku,n15,Are there exactly 200 of them?
+claude-haiku,n16,Show customers whose spend is at least $500 and who aren't unsubscribed.
+claude-haiku,n17,"Count how many opened in half A and in half B, and pick subject line A if A's count is at least B's, otherwise subject line B."
+claude-haiku,n18,Do both the tests and the review pass?
+claude-haiku,n19,"Is the review flagging a problem, and have there been fewer than 3 sends back to Codex?"
+claude-haiku,n20,Did the test pass on both box A and box B?
+claude-haiku,n21,Is the merge broken?
+claude-haiku,n22,I'm not sure whether a blind review catches style problems.
+claude-haiku,n23,"Group enrollment months by member, count each member's months, keep those enrolled at least 11 months, and count how many members that is."
+claude-haiku,n24,"Count the days from the end of one span to the start of the next; if that is under 46, they're still enrolled, otherwise not enrolled."
+claude-haiku,n25,"Check whether the state file differs from our enrollment; if so say state file, otherwise our enrollment; also check both the state file and our enrollment together."
+claude-haiku,n26,How many claims are there now compared with the count from the last run (the difference)?
+claude-haiku,n27,"There are no steps, so I can't tell what was asked."
+claude-haiku,n28,"Take the players who aren't knocked out, put them in turn order, and look up whose turn it is in the game state."
+claude-haiku,n29,"There are no steps, so I can't tell what was asked."
+claude-haiku,n30,"There are no steps, so I can't tell what was asked."
+claude-haiku,n31,"There are no steps, so I can't tell what was asked."
+claude-haiku,n32,Find the newest version dated before the tempo change date.
+claude-haiku,n33,"From the meeting notes, keep the action items and list each one's owner and due date."
+claude-haiku,n34,"For each action item, give the date two days before its due date."
+claude-haiku,n35,Find the items whose due date is before today and mark them red.

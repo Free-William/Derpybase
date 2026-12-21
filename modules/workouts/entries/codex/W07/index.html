@@ -1,0 +1,355 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DERPYBase Studio · Workout Wednesday</title><style>*{box-sizing:border-box}
+body{--bg:#edece5;--card:#fffef9;--ink:#152f30;--soft:#526565;--line:#dce2db;--accent:#006e62;--down:#ba3937;--shade:#e4f1ea;--heat:#514495;margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui;font-variant-numeric:tabular-nums}
+main{margin:3vh auto;padding:0 14px}
+header,footer,#sub,.row,figcaption,.axis{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{border-top:4px solid var(--ink);padding:14px 0;letter-spacing:1.5px;font-size:11px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 194px;gap:16px}
+article,aside{min-width:0;background:var(--card);padding:20px}
+aside{align-self:start;border-top:4px solid var(--accent)}
+h1{font:normal 36px/1.12 Georgia;margin:0 0 8px;letter-spacing:-1px}
+#sub{color:var(--accent);font-weight:650;margin-bottom:16px;flex-wrap:wrap}
+#plot{overflow:auto}
+footer,p,.axis,#feedback{font-size:12px;color:var(--soft)}
+footer{padding:15px 0;flex-wrap:wrap}
+a{color:var(--accent)}
+label,select,input,button{display:block;width:100%;font:inherit;color:inherit}
+label{font-size:13px;font-weight:600}
+form{display:grid;gap:13px}
+select,input,button{background:var(--card);border:1px solid var(--soft);padding:7px;border-radius:4px;cursor:pointer;min-width:0}
+select,input{margin-top:4px}
+button:hover,select:hover,input:hover,.row:hover,figure:hover,.picked{background:var(--shade)}
+button:active{transform:translateY(2px)}
+:focus-visible{outline:3px solid #d78519;outline-offset:-3px}
+#feedback{margin-top:15px;font-weight:600;color:var(--accent)}
+.row{border-top:1px solid var(--line);min-height:32px;font-size:13px}
+.row>span:first-child{width:105px}
+.row>strong{width:83px;text-align:right}
+.row>small{width:64px;text-align:right;font-size:12px}
+.row svg{flex:1;min-width:0}
+svg{display:block;width:100%;overflow:hidden}
+.axis{padding:6px 0}
+table{border-spacing:2px;font-size:11px;white-space:nowrap;width:100%}
+th{text-align:left;font-weight:550}
+td,th{padding:5px}
+thead th{text-align:center;position:sticky;top:0;background:var(--card)}
+tbody th{position:sticky;left:0;background:var(--card)}
+td{text-align:center;min-width:47px}
+td:last-child{min-width:108px;text-align:left;font-weight:bold}
+td:hover{outline:2px solid var(--ink)}
+.bar{display:grid;grid-template-columns:32% 1fr 25%;gap:5px;align-items:center;text-align:left;border:0;border-radius:0;margin:2px 0;font-size:13px}
+.bar i{height:20px;background:var(--accent)}
+.bar strong{text-align:right}
+.child{font-size:12px;padding:3px 7px 3px 18px}
+.child i{height:9px}
+h2{font-size:16px;border-top:1px solid var(--line);padding-top:14px;margin:12px 0 4px}
+.grid{display:grid;gap:1px;background:var(--line)}
+figure{margin:0;padding:8px;min-width:0;background:var(--card);cursor:crosshair}
+figcaption{font-size:12px;flex-wrap:wrap;gap:2px}
+output{display:block;color:var(--accent);font-size:12px;min-height:19px}
+.night{--bg:#0f1423;--card:#192338;--ink:#f0f5ff;--line:#344359;--accent:#75e6cf;--down:#ff9085;--soft:#b9c8dc;--shade:#293c55;--heat:#9f8aff;color-scheme:dark}
+.night h1{font:bold 28px system-ui;letter-spacing:-.6px}
+.night article{background:var(--bg);padding:12px 0}
+.night .grid{gap:9px;background:none}
+.night figure,.night .row,.night .bar{border-radius:8px;background-color:var(--card);margin-bottom:4px;padding:6px}
+.night .picked,.night button:hover,.night figure:hover,.night .row:hover{background:var(--shade)}
+.night .bar i{border-radius:20px}
+.night td{border-radius:6px}
+.night aside{border-radius:12px}
+@media(prefers-reduced-motion:no-preference){button,figure,.row{transition:background .15s,transform .12s}}
+@media(max-width:760px){main{margin:0 auto;padding:8px}.layout{display:flex;flex-direction:column}aside{order:-1;width:100%;padding:10px}form{grid-template-columns:repeat(auto-fit,minmax(128px,1fr));align-items:end}article{padding:10px;width:100%}p,#feedback{margin:5px 0}h1{font-size:27px}.row{gap:3px;font-size:11px}.row>span:first-child{width:76px}.row>strong{width:59px}.row>small{width:46px;font-size:10px}header{letter-spacing:.4px}}
+.grid{background:transparent}
+figure{border:1px solid var(--line)}
+.night .grid{gap:5px}
+.night figure{border:0}
+.night .row{display:grid;grid-template-columns:1fr auto auto;gap:1px 8px;padding:8px 12px}
+.night .row svg{grid-row:2;grid-column:1/-1;height:26px}
+.night .row>span:first-child{width:auto}
+.night .row>small{width:auto}
+.night .axis.comet{grid-column:1/-1}
+.night #plot.comets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:4px 9px}
+.night .bar{grid-template-columns:1fr auto;gap:3px}
+.night .bar i{grid-row:2;grid-column:1/-1;height:7px}
+.night .child{margin-left:6%;width:94%}
+.night td{padding:3px}
+.night .bubble{display:block;width:var(--diameter);height:var(--diameter);margin:0 auto 2px;border-radius:50%;background:var(--accent)}
+.night tbody tr:hover{background:var(--shade)}
+aside{position:sticky;top:10px}
+@media(max-width:760px){aside{position:static}}
+tbody td:last-child,thead th:last-child{position:sticky;right:0;background-color:var(--card)!important}
+thead th{z-index:1}
+@media(max-width:550px){tbody td:last-child,thead th:last-child{position:static}}
+@media(prefers-reduced-motion:reduce){button:active{transform:none;background:var(--shade)}}
+</style>
+<main><header><b>DERPYBASE &nbsp; / &nbsp; STUDIO</b><span id="edition"></span></header>
+<div class="layout"><article><h1></h1><div id="sub"></div><div id="plot"></div></article>
+<aside><form id="controls"></form><div id="feedback" role="status"></div><p id="note"></p></aside></div>
+<footer></footer></main>
+<script>// SPDX-License-Identifier: Apache-2.0
+// Pure operators for ordered Studio dashboard series. Dates are ISO civil dates.
+const Series = (() => {
+  const day = 86400000
+  const iso = n => new Date(n).toISOString().slice(0,10)
+  function period(date, grain, weekStart=1) {
+    const t = Date.parse(date)
+    if (grain === 'Months') return date.slice(0,7)
+    if (grain === 'Weeks') return iso(t - ((new Date(t).getUTCDay()-weekStart+7)%7)*day)
+    return date
+  }
+  function calendar(start,end,{thresholds,weekStart},choice) {
+    const span = (Date.parse(end)-Date.parse(start))/day
+    if (!(span >= 0)) throw RangeError('End date must be on or after start date.')
+    const grain = choice === 'Default' ? thresholds.find(([n])=>n===null || span<n)[1] : choice
+    const key = d => period(d,grain,weekStart)
+    const ticks = [...new Set(Array.from({length:span+1},(_,i)=>key(iso(Date.parse(start)+day*i))))]
+    return {grain,key,ticks}
+  }
+  // Resolve roles once. Reject incompatible bindings before any chart is drawn.
+  function bind({fields,sockets,measure,facts}) {
+    const roles={...sockets,value:measure.sum}
+    const indices=Object.entries(roles).map(([role,name])=>{
+      const i=fields.indexOf(name)
+      if(i<0)throw Error('Unknown '+role+' field: '+name)
+      if(facts.some(r=>role==='value'?!Number.isFinite(r[i]):typeof r[i]!=='string'))
+        throw Error(name+' needs '+(role==='value'?'numeric values':'dimension values')+' for '+role)
+      return i
+    })
+    const lookup=Object.fromEntries(Object.keys(roles).map((k,i)=>[k,indices[i]]))
+    return facts.map(r=>[r[lookup.group],r[lookup.time],r[lookup.detail],r[lookup.value]])
+  }
+  function sumBy(rows,key,value) {
+    const out = new Map()
+    for (const row of rows) {
+      const k=key(row), v=value(row)
+      if (k==null || !Number.isFinite(v)) throw Error('Missing grouping key or numeric measure.')
+      out.set(k,(out.get(k)??0)+v)
+    }
+    return out
+  }
+  function path(current,level,key) {
+    if (level<0 || level>current.length) throw Error('Select a parent first.')
+    return [...current.slice(0,level),key]
+  }
+  function taper(a,b,y,tail,head) {
+    return [[a,y-tail],[b,y-head],[b,y+head],[a,y+tail]].map(p=>p.join(',')).join(' ')
+  }
+  function pair(series,domain,end,lag) {
+    const i=domain.indexOf(end)
+    if(i<lag || !series.has(end) || !series.has(domain[i-lag])) return null
+    return [series.get(domain[i-lag]),series.get(end)]
+  }
+  function duration(m) {
+    return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')
+  }
+  return {bind,calendar,sumBy,path,taper,pair,duration}
+})()
+if(typeof module!=='undefined') module.exports=Series
+
+const layer={"source":"W07","title":"Sales drilldown","mark":"drill","size":[500,600],"fields":["Category","Order month","Sub-Category","Sales"],"measure":{"sum":"Sales","format":"usd"},"sockets":{"group":"Category","time":"Order month","detail":"Sub-Category"},"rules":{"path":["Category","Sub-Category"]},"controls":[["reset","All categories","button",""]],"note":"Select a category, then a sub-category. Changing the parent clears the child. Sales use the source\u2019s rounded US dollars.","id":"W07","author":"Data School consultants Theo and Chris","link":"https://workout-wednesday.com/2021tabw50/","file":"Sample - Superstore 2019.4.csv","url":"https://raw.githubusercontent.com/Workout-Wednesday/data/bf19d2906a178c076fd4dcc3c76dd098afbec484/2021/Sample%20-%20Superstore%202019.4.csv","facts":[["Furniture","2016-01","Bookcases",1010],["Furniture","2016-01","Chairs",4188],["Furniture","2016-01","Furnishings",712],["Furniture","2016-01","Tables",333],["Furniture","2016-02","Chairs",191],["Furniture","2016-02","Furnishings",393],["Furniture","2016-02","Tables",1256],["Furniture","2016-03","Bookcases",1706],["Furniture","2016-03","Chairs",5713],["Furniture","2016-03","Furnishings",480],["Furniture","2016-03","Tables",6676],["Furniture","2016-04","Bookcases",308],["Furniture","2016-04","Chairs",3210],["Furniture","2016-04","Furnishings",983],["Furniture","2016-04","Tables",3443],["Furniture","2016-05","Bookcases",641],["Furniture","2016-05","Chairs",3675],["Furniture","2016-05","Furnishings",779],["Furniture","2016-05","Tables",1816],["Furniture","2016-06","Bookcases",760],["Furniture","2016-06","Chairs",6456],["Furniture","2016-06","Furnishings",432],["Furniture","2016-06","Tables",5558],["Furniture","2016-07","Bookcases",1488],["Furniture","2016-07","Chairs",6364],["Furniture","2016-07","Furnishings",903],["Furniture","2016-07","Tables",2065],["Furniture","2016-08","Bookcases",794],["Furniture","2016-08","Chairs",2589],["Furniture","2016-08","Furnishings",996],["Furniture","2016-08","Tables",2938],["Furniture","2016-09","Bookcases",2395],["Furniture","2016-09","Chairs",13851],["Furniture","2016-09","Furnishings",2961],["Furniture","2016-09","Tables",4612],["Furniture","2016-10","Bookcases",617],["Furniture","2016-10","Chairs",6485],["Furniture","2016-10","Furnishings",622],["Furniture","2016-10","Tables",4580],["Furniture","2016-11","Bookcases",7264],["Furniture","2016-11","Chairs",7282],["Furniture","2016-11","Furnishings",2484],["Furniture","2016-11","Tables",4535],["Furniture","2016-12","Bookcases",3054],["Furniture","2016-12","Chairs",17235],["Furniture","2016-12","Furnishings",2076],["Furniture","2016-12","Tables",8279],["Furniture","2017-01","Bookcases",1804],["Furniture","2017-01","Chairs",3247],["Furniture","2017-01","Furnishings",1270],["Furniture","2017-01","Tables",5418],["Furniture","2017-02","Bookcases",284],["Furniture","2017-02","Chairs",2116],["Furniture","2017-02","Furnishings",206],["Furniture","2017-02","Tables",530],["Furniture","2017-03","Bookcases",2625],["Furniture","2017-03","Chairs",4086],["Furniture","2017-03","Furnishings",1436],["Furniture","2017-03","Tables",4354],["Furniture","2017-04","Bookcases",875],["Furniture","2017-04","Chairs",4272],["Furniture","2017-04","Furnishings",2992],["Furniture","2017-04","Tables",2336],["Furniture","2017-05","Bookcases",1917],["Furniture","2017-05","Chairs",5683],["Furniture","2017-05","Furnishings",1532],["Furniture","2017-05","Tables",244],["Furniture","2017-06","Bookcases",483],["Furniture","2017-06","Chairs",3938],["Furniture","2017-06","Furnishings",2496],["Furniture","2017-06","Tables",796],["Furniture","2017-07","Bookcases",2860],["Furniture","2017-07","Chairs",7313],["Furniture","2017-07","Furnishings",1458],["Furniture","2017-07","Tables",2043],["Furniture","2017-08","Bookcases",3804],["Furniture","2017-08","Chairs",1439],["Furniture","2017-08","Furnishings",800],["Furniture","2017-08","Tables",3594],["Furniture","2017-09","Bookcases",10684],["Furniture","2017-09","Chairs",9523],["Furniture","2017-09","Furnishings",2200],["Furniture","2017-09","Tables",3868],["Furniture","2017-10","Bookcases",2173],["Furniture","2017-10","Chairs",7102],["Furniture","2017-10","Furnishings",616],["Furniture","2017-10","Tables",2133],["Furniture","2017-11","Bookcases",8376],["Furniture","2017-11","Chairs",12744],["Furniture","2017-11","Furnishings",3552],["Furniture","2017-11","Tables",6210],["Furniture","2017-12","Bookcases",2652],["Furniture","2017-12","Chairs",10278],["Furniture","2017-12","Furnishings",2530],["Furniture","2017-12","Tables",7626],["Furniture","2018-01","Bookcases",2240],["Furniture","2018-01","Chairs",1602],["Furniture","2018-01","Furnishings",1067],["Furniture","2018-01","Tables",2715],["Furniture","2018-02","Bookcases",240],["Furniture","2018-02","Chairs",1726],["Furniture","2018-02","Furnishings",852],["Furniture","2018-02","Tables",1108],["Furniture","2018-03","Bookcases",1091],["Furniture","2018-03","Chairs",6020],["Furniture","2018-03","Furnishings",2279],["Furniture","2018-03","Tables",3409],["Furniture","2018-04","Bookcases",1558],["Furniture","2018-04","Chairs",8946],["Furniture","2018-04","Furnishings",890],["Furniture","2018-04","Tables",1822],["Furniture","2018-05","Chairs",7400],["Furniture","2018-05","Furnishings",2846],["Furniture","2018-05","Tables",4877],["Furniture","2018-06","Bookcases",2597],["Furniture","2018-06","Chairs",2634],["Furniture","2018-06","Furnishings",1539],["Furniture","2018-06","Tables",6302],["Furniture","2018-07","Bookcases",2540],["Furniture","2018-07","Chairs",5368],["Furniture","2018-07","Furnishings",1867],["Furniture","2018-07","Tables",3293],["Furniture","2018-08","Bookcases",562],["Furniture","2018-08","Chairs",4892],["Furniture","2018-08","Furnishings",811],["Furniture","2018-08","Tables",6218],["Furniture","2018-09","Bookcases",6658],["Furniture","2018-09","Chairs",11296],["Furniture","2018-09","Furnishings",3660],["Furniture","2018-09","Tables",5647],["Furniture","2018-10","Bookcases",1377],["Furniture","2018-10","Chairs",5912],["Furniture","2018-10","Furnishings",2486],["Furniture","2018-10","Tables",2100],["Furniture","2018-11","Bookcases",5799],["Furniture","2018-11","Chairs",13173],["Furniture","2018-11","Furnishings",4033],["Furniture","2018-11","Tables",8778],["Furniture","2018-12","Bookcases",1617],["Furniture","2018-12","Chairs",14950],["Furniture","2018-12","Furnishings",5550],["Furniture","2018-12","Tables",14563],["Furniture","2019-01","Bookcases",298],["Furniture","2019-01","Chairs",2249],["Furniture","2019-01","Furnishings",932],["Furniture","2019-01","Tables",2486],["Furniture","2019-02","Bookcases",1126],["Furniture","2019-02","Chairs",3552],["Furniture","2019-02","Furnishings",866],["Furniture","2019-02","Tables",1324],["Furniture","2019-03","Bookcases",1928],["Furniture","2019-03","Chairs",5526],["Furniture","2019-03","Furnishings",965],["Furniture","2019-03","Tables",2477],["Furniture","2019-04","Bookcases",1978],["Furniture","2019-04","Chairs",2099],["Furniture","2019-04","Furnishings",2672],["Furniture","2019-04","Tables",2315],["Furniture","2019-05","Bookcases",3732],["Furniture","2019-05","Chairs",9137],["Furniture","2019-05","Furnishings",1736],["Furniture","2019-05","Tables",2350],["Furniture","2019-06","Bookcases",5310],["Furniture","2019-06","Chairs",8495],["Furniture","2019-06","Furnishings",1455],["Furniture","2019-06","Tables",3748],["Furniture","2019-07","Bookcases",1700],["Furniture","2019-07","Chairs",3969],["Furniture","2019-07","Furnishings",3382],["Furniture","2019-07","Tables",2761],["Furniture","2019-08","Bookcases",460],["Furniture","2019-08","Chairs",9420],["Furniture","2019-08","Furnishings",1425],["Furniture","2019-08","Tables",4138],["Furniture","2019-09","Bookcases",3637],["Furniture","2019-09","Chairs",16910],["Furniture","2019-09","Furnishings",2982],["Furniture","2019-09","Tables",5499],["Furniture","2019-10","Bookcases",4080],["Furniture","2019-10","Chairs",4669],["Furniture","2019-10","Furnishings",1725],["Furniture","2019-10","Tables",11409],["Furniture","2019-11","Bookcases",2123],["Furniture","2019-11","Chairs",14560],["Furniture","2019-11","Furnishings",6714],["Furniture","2019-11","Tables",13659],["Furniture","2019-12","Bookcases",3654],["Furniture","2019-12","Chairs",14969],["Furniture","2019-12","Furnishings",4062],["Furniture","2019-12","Tables",8727],["Office Supplies","2016-01","Appliances",313],["Office Supplies","2016-01","Art",177],["Office Supplies","2016-01","Binders",815],["Office Supplies","2016-01","Envelopes",194],["Office Supplies","2016-01","Fasteners",37],["Office Supplies","2016-01","Labels",45],["Office Supplies","2016-01","Paper",241],["Office Supplies","2016-01","Storage",3030],["Office Supplies","2016-02","Appliances",90],["Office Supplies","2016-02","Art",73],["Office Supplies","2016-02","Binders",338],["Office Supplies","2016-02","Fasteners",12],["Office Supplies","2016-02","Labels",37],["Office Supplies","2016-02","Paper",138],["Office Supplies","2016-02","Storage",143],["Office Supplies","2016-02","Supplies",239],["Office Supplies","2016-03","Appliances",504],["Office Supplies","2016-03","Art",413],["Office Supplies","2016-03","Binders",1526],["Office Supplies","2016-03","Envelopes",353],["Office Supplies","2016-03","Fasteners",48],["Office Supplies","2016-03","Labels",173],["Office Supplies","2016-03","Paper",1199],["Office Supplies","2016-03","Storage",4369],["Office Supplies","2016-03","Supplies",19],["Office Supplies","2016-04","Appliances",533],["Office Supplies","2016-04","Art",568],["Office Supplies","2016-04","Binders",986],["Office Supplies","2016-04","Envelopes",408],["Office Supplies","2016-04","Fasteners",102],["Office Supplies","2016-04","Labels",80],["Office Supplies","2016-04","Paper",622],["Office Supplies","2016-04","Storage",3682],["Office Supplies","2016-04","Supplies",4174],["Office Supplies","2016-05","Appliances",919],["Office Supplies","2016-05","Art",289],["Office Supplies","2016-05","Binders",4372],["Office Supplies","2016-05","Envelopes",214],["Office Supplies","2016-05","Fasteners",12],["Office Supplies","2016-05","Labels",58],["Office Supplies","2016-05","Paper",478],["Office Supplies","2016-05","Storage",713],["Office Supplies","2016-05","Supplies",80],["Office Supplies","2016-06","Appliances",2276],["Office Supplies","2016-06","Art",686],["Office Supplies","2016-06","Binders",4276],["Office Supplies","2016-06","Envelopes",95],["Office Supplies","2016-06","Fasteners",45],["Office Supplies","2016-06","Labels",608],["Office Supplies","2016-06","Paper",1092],["Office Supplies","2016-06","Storage",3850],["Office Supplies","2016-06","Supplies",27],["Office Supplies","2016-07","Appliances",81],["Office Supplies","2016-07","Art",257],["Office Supplies","2016-07","Binders",2936],["Office Supplies","2016-07","Envelopes",137],["Office Supplies","2016-07","Fasteners",24],["Office Supplies","2016-07","Labels",195],["Office Supplies","2016-07","Paper",795],["Office Supplies","2016-07","Storage",2454],["Office Supplies","2016-07","Supplies",8245],["Office Supplies","2016-08","Appliances",2097],["Office Supplies","2016-08","Art",205],["Office Supplies","2016-08","Binders",4252],["Office Supplies","2016-08","Envelopes",203],["Office Supplies","2016-08","Fasteners",86],["Office Supplies","2016-08","Labels",42],["Office Supplies","2016-08","Paper",2017],["Office Supplies","2016-08","Storage",2322],["Office Supplies","2016-08","Supplies",158],["Office Supplies","2016-09","Appliances",2413],["Office Supplies","2016-09","Art",761],["Office Supplies","2016-09","Binders",12747],["Office Supplies","2016-09","Envelopes",381],["Office Supplies","2016-09","Fasteners",96],["Office Supplies","2016-09","Labels",381],["Office Supplies","2016-09","Paper",1447],["Office Supplies","2016-09","Storage",8811],["Office Supplies","2016-09","Supplies",392],["Office Supplies","2016-10","Appliances",431],["Office Supplies","2016-10","Art",554],["Office Supplies","2016-10","Binders",479],["Office Supplies","2016-10","Envelopes",340],["Office Supplies","2016-10","Fasteners",52],["Office Supplies","2016-10","Labels",98],["Office Supplies","2016-10","Paper",990],["Office Supplies","2016-10","Storage",3738],["Office Supplies","2016-10","Supplies",524],["Office Supplies","2016-11","Appliances",2634],["Office Supplies","2016-11","Art",614],["Office Supplies","2016-11","Binders",6342],["Office Supplies","2016-11","Envelopes",1062],["Office Supplies","2016-11","Fasteners",69],["Office Supplies","2016-11","Labels",611],["Office Supplies","2016-11","Paper",3744],["Office Supplies","2016-11","Storage",11341],["Office Supplies","2016-11","Supplies",449],["Office Supplies","2016-12","Appliances",3025],["Office Supplies","2016-12","Art",1465],["Office Supplies","2016-12","Binders",4421],["Office Supplies","2016-12","Envelopes",465],["Office Supplies","2016-12","Fasteners",79],["Office Supplies","2016-12","Labels",518],["Office Supplies","2016-12","Paper",2065],["Office Supplies","2016-12","Storage",5879],["Office Supplies","2016-12","Supplies",87],["Office Supplies","2017-01","Appliances",250],["Office Supplies","2017-01","Art",150],["Office Supplies","2017-01","Binders",206],["Office Supplies","2017-01","Envelopes",17],["Office Supplies","2017-01","Labels",49],["Office Supplies","2017-01","Paper",497],["Office Supplies","2017-01","Storage",551],["Office Supplies","2017-01","Supplies",89],["Office Supplies","2017-02","Appliances",568],["Office Supplies","2017-02","Art",413],["Office Supplies","2017-02","Binders",2669],["Office Supplies","2017-02","Envelopes",386],["Office Supplies","2017-02","Fasteners",6],["Office Supplies","2017-02","Labels",201],["Office Supplies","2017-02","Paper",230],["Office Supplies","2017-02","Storage",895],["Office Supplies","2017-03","Appliances",1301],["Office Supplies","2017-03","Art",138],["Office Supplies","2017-03","Binders",8395],["Office Supplies","2017-03","Envelopes",194],["Office Supplies","2017-03","Fasteners",69],["Office Supplies","2017-03","Labels",534],["Office Supplies","2017-03","Paper",1590],["Office Supplies","2017-03","Storage",3632],["Office Supplies","2017-03","Supplies",33],["Office Supplies","2017-04","Appliances",4356],["Office Supplies","2017-04","Art",480],["Office Supplies","2017-04","Binders",4717],["Office Supplies","2017-04","Envelopes",202],["Office Supplies","2017-04","Fasteners",30],["Office Supplies","2017-04","Labels",121],["Office Supplies","2017-04","Paper",455],["Office Supplies","2017-04","Storage",2179],["Office Supplies","2017-04","Supplies",19],["Office Supplies","2017-05","Appliances",2113],["Office Supplies","2017-05","Art",697],["Office Supplies","2017-05","Binders",694],["Office Supplies","2017-05","Envelopes",418],["Office Supplies","2017-05","Fasteners",32],["Office Supplies","2017-05","Labels",241],["Office Supplies","2017-05","Paper",1297],["Office Supplies","2017-05","Storage",3113],["Office Supplies","2017-05","Supplies",512],["Office Supplies","2017-06","Appliances",143],["Office Supplies","2017-06","Art",394],["Office Supplies","2017-06","Binders",5808],["Office Supplies","2017-06","Envelopes",222],["Office Supplies","2017-06","Fasteners",10],["Office Supplies","2017-06","Labels",62],["Office Supplies","2017-06","Paper",679],["Office Supplies","2017-06","Storage",3331],["Office Supplies","2017-07","Appliances",151],["Office Supplies","2017-07","Art",233],["Office Supplies","2017-07","Binders",1195],["Office Supplies","2017-07","Envelopes",510],["Office Supplies","2017-07","Fasteners",51],["Office Supplies","2017-07","Labels",325],["Office Supplies","2017-07","Paper",446],["Office Supplies","2017-07","Storage",1755],["Office Supplies","2017-07","Supplies",53],["Office Supplies","2017-08","Appliances",1006],["Office Supplies","2017-08","Art",404],["Office Supplies","2017-08","Binders",2237],["Office Supplies","2017-08","Fasteners",23],["Office Supplies","2017-08","Labels",135],["Office Supplies","2017-08","Paper",1403],["Office Supplies","2017-08","Storage",6437],["Office Supplies","2017-08","Supplies",91],["Office Supplies","2017-09","Appliances",2166],["Office Supplies","2017-09","Art",1120],["Office Supplies","2017-09","Binders",2865],["Office Supplies","2017-09","Envelopes",670],["Office Supplies","2017-09","Fasteners",62],["Office Supplies","2017-09","Labels",219],["Office Supplies","2017-09","Paper",2177],["Office Supplies","2017-09","Storage",9117],["Office Supplies","2017-09","Supplies",914],["Office Supplies","2017-10","Appliances",2429],["Office Supplies","2017-10","Art",272],["Office Supplies","2017-10","Binders",763],["Office Supplies","2017-10","Envelopes",456],["Office Supplies","2017-10","Fasteners",17],["Office Supplies","2017-10","Labels",611],["Office Supplies","2017-10","Paper",658],["Office Supplies","2017-10","Storage",3357],["Office Supplies","2017-10","Supplies",111],["Office Supplies","2017-11","Appliances",6612],["Office Supplies","2017-11","Art",1027],["Office Supplies","2017-11","Binders",3094],["Office Supplies","2017-11","Envelopes",518],["Office Supplies","2017-11","Fasteners",151],["Office Supplies","2017-11","Labels",123],["Office Supplies","2017-11","Paper",2887],["Office Supplies","2017-11","Storage",6716],["Office Supplies","2017-11","Supplies",93],["Office Supplies","2017-12","Appliances",2148],["Office Supplies","2017-12","Art",909],["Office Supplies","2017-12","Binders",4812],["Office Supplies","2017-12","Envelopes",917],["Office Supplies","2017-12","Fasteners",94],["Office Supplies","2017-12","Labels",344],["Office Supplies","2017-12","Paper",2966],["Office Supplies","2017-12","Storage",3972],["Office Supplies","2017-12","Supplies",38],["Office Supplies","2018-01","Appliances",65],["Office Supplies","2018-01","Art",155],["Office Supplies","2018-01","Binders",1757],["Office Supplies","2018-01","Envelopes",217],["Office Supplies","2018-01","Fasteners",8],["Office Supplies","2018-01","Labels",91],["Office Supplies","2018-01","Paper",598],["Office Supplies","2018-01","Storage",2412],["Office Supplies","2018-02","Appliances",753],["Office Supplies","2018-02","Art",383],["Office Supplies","2018-02","Binders",602],["Office Supplies","2018-02","Envelopes",273],["Office Supplies","2018-02","Fasteners",72],["Office Supplies","2018-02","Labels",32],["Office Supplies","2018-02","Paper",1194],["Office Supplies","2018-02","Storage",3459],["Office Supplies","2018-02","Supplies",26],["Office Supplies","2018-03","Appliances",2456],["Office Supplies","2018-03","Art",310],["Office Supplies","2018-03","Binders",1184],["Office Supplies","2018-03","Envelopes",592],["Office Supplies","2018-03","Fasteners",8],["Office Supplies","2018-03","Labels",10],["Office Supplies","2018-03","Paper",943],["Office Supplies","2018-03","Storage",2976],["Office Supplies","2018-03","Supplies",8868],["Office Supplies","2018-04","Appliances",509],["Office Supplies","2018-04","Art",743],["Office Supplies","2018-04","Binders",2743],["Office Supplies","2018-04","Envelopes",177],["Office Supplies","2018-04","Fasteners",99],["Office Supplies","2018-04","Labels",37],["Office Supplies","2018-04","Paper",1290],["Office Supplies","2018-04","Storage",3922],["Office Supplies","2018-04","Supplies",1128],["Office Supplies","2018-05","Appliances",1918],["Office Supplies","2018-05","Art",606],["Office Supplies","2018-05","Binders",1168],["Office Supplies","2018-05","Envelopes",125],["Office Supplies","2018-05","Fasteners",21],["Office Supplies","2018-05","Labels",179],["Office Supplies","2018-05","Paper",2669],["Office Supplies","2018-05","Storage",6161],["Office Supplies","2018-05","Supplies",190],["Office Supplies","2018-06","Appliances",1902],["Office Supplies","2018-06","Art",118],["Office Supplies","2018-06","Binders",782],["Office Supplies","2018-06","Envelopes",115],["Office Supplies","2018-06","Fasteners",32],["Office Supplies","2018-06","Labels",359],["Office Supplies","2018-06","Paper",2747],["Office Supplies","2018-06","Storage",3726],["Office Supplies","2018-06","Supplies",1128],["Office Supplies","2018-07","Appliances",2382],["Office Supplies","2018-07","Art",708],["Office Supplies","2018-07","Binders",1954],["Office Supplies","2018-07","Envelopes",495],["Office Supplies","2018-07","Fasteners",92],["Office Supplies","2018-07","Labels",188],["Office Supplies","2018-07","Paper",1474],["Office Supplies","2018-07","Storage",5391],["Office Supplies","2018-07","Supplies",241],["Office Supplies","2018-08","Appliances",2855],["Office Supplies","2018-08","Art",350],["Office Supplies","2018-08","Binders",1068],["Office Supplies","2018-08","Envelopes",363],["Office Supplies","2018-08","Fasteners",67],["Office Supplies","2018-08","Labels",302],["Office Supplies","2018-08","Paper",1114],["Office Supplies","2018-08","Storage",2443],["Office Supplies","2018-08","Supplies",399],["Office Supplies","2018-09","Appliances",2525],["Office Supplies","2018-09","Art",809],["Office Supplies","2018-09","Binders",9582],["Office Supplies","2018-09","Envelopes",730],["Office Supplies","2018-09","Fasteners",88],["Office Supplies","2018-09","Labels",336],["Office Supplies","2018-09","Paper",2478],["Office Supplies","2018-09","Storage",6614],["Office Supplies","2018-09","Supplies",104],["Office Supplies","2018-10","Appliances",2957],["Office Supplies","2018-10","Art",453],["Office Supplies","2018-10","Binders",6694],["Office Supplies","2018-10","Envelopes",178],["Office Supplies","2018-10","Fasteners",184],["Office Supplies","2018-10","Labels",145],["Office Supplies","2018-10","Paper",1502],["Office Supplies","2018-10","Storage",4039],["Office Supplies","2018-10","Supplies",129],["Office Supplies","2018-11","Appliances",2978],["Office Supplies","2018-11","Art",929],["Office Supplies","2018-11","Binders",4927],["Office Supplies","2018-11","Envelopes",808],["Office Supplies","2018-11","Fasteners",192],["Office Supplies","2018-11","Labels",911],["Office Supplies","2018-11","Paper",2327],["Office Supplies","2018-11","Storage",7060],["Office Supplies","2018-11","Supplies",356],["Office Supplies","2018-12","Appliances",4753],["Office Supplies","2018-12","Art",399],["Office Supplies","2018-12","Binders",17225],["Office Supplies","2018-12","Envelopes",661],["Office Supplies","2018-12","Fasteners",96],["Office Supplies","2018-12","Labels",240],["Office Supplies","2018-12","Paper",2325],["Office Supplies","2018-12","Storage",10591],["Office Supplies","2018-12","Supplies",1712],["Office Supplies","2019-01","Appliances",2547],["Office Supplies","2019-01","Art",434],["Office Supplies","2019-01","Binders",9439],["Office Supplies","2019-01","Envelopes",321],["Office Supplies","2019-01","Fasteners",44],["Office Supplies","2019-01","Labels",23],["Office Supplies","2019-01","Paper",928],["Office Supplies","2019-01","Storage",3225],["Office Supplies","2019-01","Supplies",4315],["Office Supplies","2019-02","Appliances",3523],["Office Supplies","2019-02","Art",248],["Office Supplies","2019-02","Binders",627],["Office Supplies","2019-02","Envelopes",11],["Office Supplies","2019-02","Fasteners",67],["Office Supplies","2019-02","Labels",31],["Office Supplies","2019-02","Paper",1250],["Office Supplies","2019-02","Storage",1627],["Office Supplies","2019-02","Supplies",25],["Office Supplies","2019-03","Appliances",2474],["Office Supplies","2019-03","Art",441],["Office Supplies","2019-03","Binders",2787],["Office Supplies","2019-03","Envelopes",517],["Office Supplies","2019-03","Fasteners",25],["Office Supplies","2019-03","Labels",225],["Office Supplies","2019-03","Paper",2552],["Office Supplies","2019-03","Storage",3815],["Office Supplies","2019-03","Supplies",1717],["Office Supplies","2019-04","Appliances",645],["Office Supplies","2019-04","Art",620],["Office Supplies","2019-04","Binders",4917],["Office Supplies","2019-04","Envelopes",158],["Office Supplies","2019-04","Fasteners",28],["Office Supplies","2019-04","Labels",194],["Office Supplies","2019-04","Paper",1594],["Office Supplies","2019-04","Storage",6028],["Office Supplies","2019-04","Supplies",895],["Office Supplies","2019-05","Appliances",2576],["Office Supplies","2019-05","Art",642],["Office Supplies","2019-05","Binders",2928],["Office Supplies","2019-05","Envelopes",339],["Office Supplies","2019-05","Fasteners",44],["Office Supplies","2019-05","Labels",386],["Office Supplies","2019-05","Paper",1767],["Office Supplies","2019-05","Storage",4684],["Office Supplies","2019-05","Supplies",371],["Office Supplies","2019-06","Appliances",3158],["Office Supplies","2019-06","Art",1020],["Office Supplies","2019-06","Binders",2426],["Office Supplies","2019-06","Envelopes",82],["Office Supplies","2019-06","Fasteners",28],["Office Supplies","2019-06","Labels",181],["Office Supplies","2019-06","Paper",2203],["Office Supplies","2019-06","Storage",7702],["Office Supplies","2019-06","Supplies",111],["Office Supplies","2019-07","Appliances",1210],["Office Supplies","2019-07","Art",869],["Office Supplies","2019-07","Binders",2470],["Office Supplies","2019-07","Envelopes",58],["Office Supplies","2019-07","Fasteners",14],["Office Supplies","2019-07","Labels",983],["Office Supplies","2019-07","Paper",1465],["Office Supplies","2019-07","Storage",2894],["Office Supplies","2019-07","Supplies",279],["Office Supplies","2019-08","Appliances",7105],["Office Supplies","2019-08","Art",735],["Office Supplies","2019-08","Binders",12876],["Office Supplies","2019-08","Envelopes",135],["Office Supplies","2019-08","Fasteners",67],["Office Supplies","2019-08","Labels",400],["Office Supplies","2019-08","Paper",1991],["Office Supplies","2019-08","Storage",6541],["Office Supplies","2019-08","Supplies",218],["Office Supplies","2019-09","Appliances",3090],["Office Supplies","2019-09","Art",972],["Office Supplies","2019-09","Binders",12161],["Office Supplies","2019-09","Envelopes",394],["Office Supplies","2019-09","Fasteners",159],["Office Supplies","2019-09","Labels",563],["Office Supplies","2019-09","Paper",4595],["Office Supplies","2019-09","Storage",4948],["Office Supplies","2019-09","Supplies",5026],["Office Supplies","2019-10","Appliances",3336],["Office Supplies","2019-10","Art",642],["Office Supplies","2019-10","Binders",10140],["Office Supplies","2019-10","Envelopes",431],["Office Supplies","2019-10","Fasteners",73],["Office Supplies","2019-10","Labels",395],["Office Supplies","2019-10","Paper",1847],["Office Supplies","2019-10","Storage",6106],["Office Supplies","2019-10","Supplies",74],["Office Supplies","2019-11","Appliances",6747],["Office Supplies","2019-11","Art",1389],["Office Supplies","2019-11","Binders",6489],["Office Supplies","2019-11","Envelopes",519],["Office Supplies","2019-11","Fasteners",138],["Office Supplies","2019-11","Labels",208],["Office Supplies","2019-11","Paper",3622],["Office Supplies","2019-11","Storage",11910],["Office Supplies","2019-11","Supplies",453],["Office Supplies","2019-12","Appliances",6515],["Office Supplies","2019-12","Art",863],["Office Supplies","2019-12","Binders",5537],["Office Supplies","2019-12","Envelopes",416],["Office Supplies","2019-12","Fasteners",171],["Office Supplies","2019-12","Labels",277],["Office Supplies","2019-12","Paper",3887],["Office Supplies","2019-12","Storage",10201],["Office Supplies","2019-12","Supplies",2567],["Technology","2016-01","Accessories",828],["Technology","2016-01","Phones",2315],["Technology","2016-02","Accessories",1120],["Technology","2016-02","Phones",488],["Technology","2016-03","Accessories",1108],["Technology","2016-03","Machines",25314],["Technology","2016-03","Phones",6088],["Technology","2016-04","Accessories",2546],["Technology","2016-04","Machines",288],["Technology","2016-04","Phones",6361],["Technology","2016-05","Accessories",696],["Technology","2016-05","Copiers",3000],["Technology","2016-05","Phones",5906],["Technology","2016-06","Accessories",667],["Technology","2016-06","Machines",692],["Technology","2016-06","Phones",7078],["Technology","2016-07","Accessories",3309],["Technology","2016-07","Copiers",560],["Technology","2016-07","Phones",4135],["Technology","2016-08","Accessories",1938],["Technology","2016-08","Copiers",1750],["Technology","2016-08","Phones",5521],["Technology","2016-09","Accessories",2460],["Technology","2016-09","Copiers",1800],["Technology","2016-09","Machines",22421],["Technology","2016-09","Phones",3858],["Technology","2016-10","Accessories",1767],["Technology","2016-10","Copiers",2000],["Technology","2016-10","Machines",102],["Technology","2016-10","Phones",8069],["Technology","2016-11","Accessories",3229],["Technology","2016-11","Machines",5439],["Technology","2016-11","Phones",21535],["Technology","2016-12","Accessories",5348],["Technology","2016-12","Copiers",1740],["Technology","2016-12","Machines",7768],["Technology","2016-12","Phones",6041],["Technology","2017-01","Accessories",498],["Technology","2017-01","Machines",3108],["Technology","2017-01","Phones",1018],["Technology","2017-02","Accessories",1451],["Technology","2017-02","Phones",1999],["Technology","2017-03","Accessories",1201],["Technology","2017-03","Copiers",4270],["Technology","2017-03","Phones",4874],["Technology","2017-04","Accessories",1647],["Technology","2017-04","Copiers",2680],["Technology","2017-04","Machines",1452],["Technology","2017-04","Phones",5385],["Technology","2017-05","Accessories",1199],["Technology","2017-05","Copiers",2800],["Technology","2017-05","Machines",3373],["Technology","2017-05","Phones",4272],["Technology","2017-06","Accessories",1756],["Technology","2017-06","Copiers",900],["Technology","2017-06","Phones",3782],["Technology","2017-07","Accessories",5026],["Technology","2017-07","Machines",465],["Technology","2017-07","Phones",4881],["Technology","2017-08","Accessories",1374],["Technology","2017-08","Copiers",2800],["Technology","2017-08","Machines",3878],["Technology","2017-08","Phones",7474],["Technology","2017-09","Accessories",5575],["Technology","2017-09","Copiers",2320],["Technology","2017-09","Machines",630],["Technology","2017-09","Phones",10491],["Technology","2017-10","Accessories",2625],["Technology","2017-10","Copiers",920],["Technology","2017-10","Machines",1096],["Technology","2017-10","Phones",6067],["Technology","2017-11","Accessories",6257],["Technology","2017-11","Copiers",1590],["Technology","2017-11","Machines",7851],["Technology","2017-11","Phones",8178],["Technology","2017-12","Accessories",11918],["Technology","2017-12","Copiers",7900],["Technology","2017-12","Machines",5912],["Technology","2017-12","Phones",9901],["Technology","2018-01","Accessories",2026],["Technology","2018-01","Copiers",960],["Technology","2018-01","Phones",2635],["Technology","2018-02","Accessories",361],["Technology","2018-02","Machines",8750],["Technology","2018-02","Phones",3148],["Technology","2018-03","Accessories",2505],["Technology","2018-03","Machines",8995],["Technology","2018-03","Phones",10070],["Technology","2018-04","Accessories",1617],["Technology","2018-04","Copiers",1200],["Technology","2018-04","Machines",9100],["Technology","2018-04","Phones",2976],["Technology","2018-05","Accessories",3970],["Technology","2018-05","Copiers",9240],["Technology","2018-05","Machines",7551],["Technology","2018-05","Phones",8071],["Technology","2018-06","Accessories",1637],["Technology","2018-06","Machines",7622],["Technology","2018-06","Phones",7113],["Technology","2018-07","Accessories",1204],["Technology","2018-07","Copiers",5740],["Technology","2018-07","Machines",607],["Technology","2018-07","Phones",5718],["Technology","2018-08","Accessories",4104],["Technology","2018-08","Machines",944],["Technology","2018-08","Phones",4627],["Technology","2018-09","Accessories",7138],["Technology","2018-09","Copiers",5880],["Technology","2018-09","Machines",1759],["Technology","2018-09","Phones",8111],["Technology","2018-10","Accessories",3504],["Technology","2018-10","Copiers",22900],["Technology","2018-10","Machines",1542],["Technology","2018-10","Phones",3590],["Technology","2018-11","Accessories",8082],["Technology","2018-11","Copiers",1200],["Technology","2018-11","Machines",8756],["Technology","2018-11","Phones",9104],["Technology","2018-12","Accessories",5754],["Technology","2018-12","Copiers",2480],["Technology","2018-12","Machines",282],["Technology","2018-12","Phones",13811],["Technology","2019-01","Accessories",2127],["Technology","2019-01","Copiers",3000],["Technology","2019-01","Machines",4107],["Technology","2019-01","Phones",7501],["Technology","2019-02","Accessories",2438],["Technology","2019-02","Machines",240],["Technology","2019-02","Phones",3351],["Technology","2019-03","Accessories",3953],["Technology","2019-03","Copiers",21320],["Technology","2019-03","Machines",743],["Technology","2019-03","Phones",7415],["Technology","2019-04","Accessories",2142],["Technology","2019-04","Machines",7350],["Technology","2019-04","Phones",2891],["Technology","2019-05","Accessories",3750],["Technology","2019-05","Copiers",3360],["Technology","2019-05","Machines",343],["Technology","2019-05","Phones",6113],["Technology","2019-06","Accessories",4849],["Technology","2019-06","Machines",3870],["Technology","2019-06","Phones",8344],["Technology","2019-07","Accessories",7590],["Technology","2019-07","Copiers",3480],["Technology","2019-07","Machines",2992],["Technology","2019-07","Phones",9151],["Technology","2019-08","Accessories",4962],["Technology","2019-08","Copiers",1180],["Technology","2019-08","Machines",1440],["Technology","2019-08","Phones",10038],["Technology","2019-09","Accessories",9730],["Technology","2019-09","Copiers",320],["Technology","2019-09","Machines",1577],["Technology","2019-09","Phones",15323],["Technology","2019-10","Accessories",5032],["Technology","2019-10","Copiers",11200],["Technology","2019-10","Machines",7874],["Technology","2019-10","Phones",8753],["Technology","2019-11","Accessories",8395],["Technology","2019-11","Copiers",12360],["Technology","2019-11","Machines",11761],["Technology","2019-11","Phones",17409],["Technology","2019-12","Accessories",4988],["Technology","2019-12","Copiers",6680],["Technology","2019-12","Machines",1249],["Technology","2019-12","Phones",9067]]}
+const $=s=>document.querySelector(s)
+const {sockets,measure,rules,mark,controls}=layer
+const fields=[sockets.group,sockets.time,sockets.detail,measure.sum]
+let facts
+try{facts=Series.bind(layer)}catch(error){
+  $('#feedback').textContent=error.message
+  throw error
+}
+const val=r=>r[3]
+const fmt=measure.format==='duration'?Series.duration:n=>'$'+Math.round(n).toLocaleString('en-US')
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const distinct=(rows,i)=>[...new Set(rows.map(r=>r[i]))].sort()
+const dates=distinct(facts,1)
+const total=rows=>rows.reduce((n,r)=>n+val(r),0)
+const sum=(rows,key)=>Series.sumBy(rows,key,val)
+const ranked=m=>[...m].sort(([a,x],[b,y])=>y-x||a.localeCompare(b))
+const state={}, plot=$('#plot'), feedback=$('#feedback')
+let selection=[],audio,night=false
+function remember(key,fallback){
+  try{return localStorage.getItem('studio-'+key)||fallback}catch{return fallback}
+}
+function tone(){
+  if(state.sound!=='On'||!window.AudioContext)return
+  audio??=new AudioContext()
+  const osc=audio.createOscillator(), gain=audio.createGain()
+  osc.frequency.value=520
+  gain.gain.setValueAtTime(.03,audio.currentTime)
+  gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.09)
+  osc.connect(gain).connect(audio.destination)
+  osc.start();osc.stop(audio.currentTime+.1)
+}
+document.title=layer.title+' · Studio'
+$('main').style.maxWidth=(layer.size[0]+238)+'px'
+$('h1').textContent=layer.title
+$('#edition').textContent='WORKOUT WEDNESDAY  /  '+layer.id
+$('#note').textContent=layer.note
+$('footer').innerHTML='<a href="'+layer.link+'">'+esc(layer.author)+' · Original challenge ↗</a><a href="'+layer.url+'">'+esc(layer.file)+' ↗</a>'
+controls.push(['look','Display',['Paper','Night'],'Paper'],['sound','Sound',['Off','On'],remember('sound','Off')])
+for(const [key,label,type,initial] of controls){
+  state[key]=initial
+  const el=document.createElement(Array.isArray(type)?'select':type==='button'?'button':'input')
+  el.id=key
+  if(Array.isArray(type)) for(const option of type) el.add(new Option(option,option))
+  else if(type==='date'){el.type='date';el.min=dates[0];el.max=dates.at(-1)}
+  else {el.type='button';el.textContent=label;el.onclick=()=>{selection=[];draw();tone()}}
+  if(type!=='button'){
+    const wrap=document.createElement('label')
+    wrap.textContent=label;wrap.append(el);$('#controls').append(wrap)
+    el.value=initial
+    el.onchange=()=>{
+      const next={...state,[key]:el.value}
+      if(!el.value||!el.validity.valid||next.start>next.end){
+        feedback.textContent='Choose dates within '+dates[0]+' – '+dates.at(-1)+', start first.'
+        el.value=state[key];return
+      }
+      state[key]=el.value
+      if(key==='sound')try{localStorage.setItem('studio-sound',el.value)}catch{}
+      draw();tone()
+    }
+  }else $('#controls').append(el)
+}
+function heading(a,b){
+  $('#sub').innerHTML='<span>'+esc(a)+'</span><span>'+esc(b)+'</span>'
+}
+function comet(){
+  const before=dates[dates.indexOf(state.year)-rules.lag]
+  const pairs=distinct(facts,0).map(name=>{
+    const series=sum(facts.filter(r=>r[0]===name),r=>r[1])
+    const [a,b]=Series.pair(series,dates,state.year,rules.lag)
+    return {name,a,b,d:b-a}
+  })
+  if(state.sort!=='Name')pairs.sort((x,y)=>state.sort==='Change'?y.d-x.d:y.b-x.b)
+  const max=Math.ceil(Math.max(...pairs.flatMap(p=>[p.a,p.b]))/20000)*20000
+  const x=n=>10+480*n/max
+  heading(before+' → '+state.year+'  ·  Sales',pairs.filter(p=>p.d>0).length+' of '+pairs.length+' grew')
+  plot.className='comets'
+  plot.innerHTML='<div class="axis comet"><span>Sub-category</span><span>$0 – '+fmt(max)+'  ·  Dot marks '+state.year+'</span><span>Sales  /  Change</span></div>'+pairs.map(({name,a,b,d})=>{
+    const c=d<0?'var(--down)':'var(--accent)', A=x(a), B=x(b)
+    const info=name+' · '+before+' '+fmt(a)+' → '+state.year+' '+fmt(b)+' ('+(d>=0?'+':'−')+fmt(Math.abs(d))+')'
+    return '<div class="row" tabindex="0" data-info="'+esc(info)+'"><span>'+esc(name)+'</span><svg aria-hidden="true" viewBox="0 0 500 28" height="28" preserveAspectRatio="none"><path d="M10 14H490" stroke="var(--line)"/><g fill="'+c+'">'+
+      (night?'<line x1="'+A+'" x2="'+B+'" y1="14" y2="14" stroke="'+c+'" stroke-width="4" stroke-dasharray="3 2"/>':'')+
+      '<polygon points="'+Series.taper(A,B,14,rules.tail,rules.head)+'" opacity="'+(night?.65:1)+'"/><circle cx="'+B+'" cy="14" r="'+rules.head+'"/><circle cx="'+A+'" cy="14" r="2" fill="var(--card)" stroke="'+c+'"/></g></svg><strong>'+fmt(b)+'</strong><small style="color:'+c+'">'+(d>0?'+':'')+(100*d/a).toFixed(1)+'%</small></div>'
+  }).join('')
+}
+function heat(){
+  const {start,end,grain,project}=state
+  const cal=Series.calendar(start,end,rules,grain)
+  const rows=facts.filter(([n,d,p])=>d>=start&&d<=end&&(project==='All'||project===p))
+  const people=ranked(sum(rows,r=>r[0]))
+  const cells=sum(rows,r=>r[0]+'|'+cal.key(r[1]))
+  const max=Math.max(...cells.values())
+  heading(cal.grain+' · '+people.length+' people',fmt(total(rows))+' total')
+  if(!people.length){plot.textContent='No entries for this project and range.';return}
+  const label=d=>new Date(d).toLocaleDateString('en-GB',{timeZone:'UTC',month:'short',...(d.length===7?{year:'numeric'}:{day:'numeric',...(cal.grain==='Days'?{weekday:'short'}:{})})})
+  plot.innerHTML='<table><thead><tr><th>Team</th>'+cal.ticks.map(d=>'<th>'+label(d).replace(' ','<br>')+'</th>').join('')+'<th>Total ↓</th></tr></thead><tbody>'+people.map(([name,n])=>{
+    return '<tr><th>'+esc(name)+'</th>'+cal.ticks.map(d=>{
+      const v=cells.get(name+'|'+d)
+      if(v===undefined)return '<td aria-label="No record"></td>'
+      const t=Math.round(10+90*v/max)
+      const info=esc(name+' · '+(cal.grain==='Weeks'?'Week of ':'')+d+' · '+fmt(v))
+      if(night)return '<td tabindex="0" data-info="'+info+'"><i class="bubble" style="--diameter:'+Math.round(21*Math.sqrt(v/max))+'px"></i>'+fmt(v)+'</td>'
+      return '<td tabindex="0" data-info="'+info+'" style="background:color-mix(in srgb,var(--heat) '+(t>58?Math.max(t,72):Math.min(t,50))+'%,var(--card));color:'+(t>58?'white':'#101529')+'">'+fmt(v)+'</td>'
+    }).join('')+'<td style="background-image:linear-gradient(to right,var(--shade) '+n/people[0][1]*100+'%,transparent 0);border-left:3px solid var(--accent)">'+fmt(n)+'</td></tr>'
+  }).join('')+'</tbody></table>'
+}
+function line(name,series,max,large=false){
+  const h=large?140:90, w=large?440:180, x=i=>4+(w-8)*i/(dates.length-1)
+  let path='',stems='',isolated='',prev=false,top=-1,peak=0
+  dates.forEach((date,i)=>{
+    const v=series.get(date)
+    if(v!=null){
+      if(v>top){top=v;peak=i}
+      const a=x(i).toFixed(1),b=(h-5-v/max*(h-12)).toFixed(1)
+      if(!prev&&!series.has(dates[i+1]))isolated+='<circle cx="'+a+'" cy="'+b+'" r="1.6" fill="var(--accent)"/>'
+      stems+='M'+a+' '+(h-5)+'V'+b
+      path+=night && large && prev?'H'+a+'V'+b:(prev?'L':'M')+a+' '+b
+    }
+    prev=v!=null
+  })
+  const id=panels.push({name,series})-1
+  return '<figure tabindex="0" data-panel="'+id+'" aria-label="'+esc(name)+' monthly sales. Use arrow keys."><figcaption><b>'+esc(name)+'</b><span>'+fmt([...series.values()].reduce((a,b)=>a+b,0))+'</span></figcaption>'+
+    '<svg viewBox="0 0 '+w+' '+h+'" height="'+h+'" preserveAspectRatio="none"><path d="M4 7H'+(w-4)+'M4 '+h/2+'H'+(w-4)+'M4 '+(h-5)+'H'+(w-4)+'" stroke="var(--line)"/>'+
+    (night?'<path d="'+stems+'" stroke="var(--accent)" opacity=".33" stroke-width="2"/>':'')+
+    '<path d="'+path+'" stroke="var(--accent)" stroke-width="'+(night?2.2:1.6)+'" vector-effect="non-scaling-stroke" fill="none"/>'+
+    isolated+'<circle cx="'+x(peak)+'" cy="'+(h-5-top/max*(h-12))+'" r="3" fill="var(--accent)"/><line class="cursor" y2="100%" stroke="var(--ink)" opacity="0"/></svg>'+
+    '<output>Peak '+dates[peak]+' · '+fmt(top)+'</output></figure>'
+}
+let panels=[],cursor=0
+function trace(i){
+  cursor=Math.max(0,Math.min(dates.length-1,i))
+  const d=dates[cursor]
+  plot.querySelectorAll('figure').forEach((el,j)=>{
+    const v=panels[j].series.get(d), line=el.querySelector('line')
+    const w=el.querySelector('svg').viewBox.baseVal.width
+    for(const k of ['x1','x2'])line.setAttribute(k,4+(w-8)*cursor/(dates.length-1))
+    line.setAttribute('opacity','.7')
+    el.querySelector('output').textContent=d+' · '+(v==null?'No orders':fmt(v))
+  })
+}
+function trellis(){
+  if(rules.domain!=='shared')throw Error('Select a shared calendar domain for linked inspection.')
+  const field=fields.indexOf(rules.partition)
+  const groups=ranked(sum(facts,r=>r[field]))
+  if(state.sort==='Name')groups.sort(([a],[b])=>a.localeCompare(b))
+  const series=groups.map(([name])=>[name,sum(facts.filter(r=>r[field]===name),r=>r[1])])
+  const max=Math.ceil(Math.max(...series.flatMap(([,m])=>[...m.values()]))/5000)*5000
+  heading(dates[0]+' → '+dates.at(-1),'Monthly sales · $0 – '+fmt(max))
+  plot.innerHTML='<div class="grid" style="grid-template-columns:repeat('+state.cols+',minmax(133px,1fr))">'+series.map(([n,m])=>line(n,m,max)).join('')+'</div>'
+}
+function drill(){
+  const fieldsInPath=rules.path.map(k=>fields.indexOf(k))
+  const visible=facts.filter(r=>selection.every((key,i)=>r[fieldsInPath[i]]===key))
+  const groups=(rows,i)=>ranked(sum(rows,r=>r[fieldsInPath[i]]))
+  const parents=groups(facts,0)
+  function bar([key,v],i,max){
+    return '<button class="bar '+(i?'child ':'')+(selection[i]===key?'picked':'')+'" aria-pressed="'+(selection[i]===key)+'" data-level="'+i+'" data-key="'+esc(key)+'"><span>'+esc(key)+'</span><i style="width:'+100*v/max+'%"></i><strong>'+fmt(v)+'</strong></button>'
+  }
+  const title=selection.join(' → ')||'All categories'
+  heading(title,fmt(total(visible)))
+  const m=sum(visible,r=>r[1]), max=Math.ceil(Math.max(...m.values())/1000)*1000
+  plot.innerHTML=parents.map(p=>bar(p,0,parents[0][1])).join('')+
+    (selection.length?groups(facts.filter(r=>r[0]===selection[0]),1).map(p=>bar(p,1,parents[0][1])).join(''):'')+
+    '<h2>Monthly sales</h2><div class="axis"><span>'+dates[0]+' → '+dates.at(-1)+'</span><span>$0 – '+fmt(max)+'</span></div>'+line(selection.at(-1)||'All categories',m,max,true)
+  plot.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    selection=Series.path(selection,+b.dataset.level,b.dataset.key)
+    draw();tone()
+    Array.from(plot.querySelectorAll('button')).find(el=>el.dataset.key===b.dataset.key).focus({preventScroll:true})
+  })
+}
+// Keep comet heads round when the chart column reflows.
+const resize=new ResizeObserver(entries=>{
+  for(const {target,contentRect} of entries){
+    if(!contentRect.width)continue
+    for(const c of target.querySelectorAll('circle')){
+      const cx=c.getAttribute('cx')
+      c.setAttribute('transform','translate('+cx+' 0) scale('+(500/contentRect.width)+' 1) translate(-'+cx+' 0)')
+    }
+  }
+})
+function draw(){
+  resize.disconnect()
+  night=state.look==='Night'
+  document.body.classList.toggle('night',night)
+  panels=[];cursor=0
+  ;({comet,heat,drill,trellis})[mark]()
+  plot.querySelectorAll('.row svg').forEach(svg=>resize.observe(svg))
+  feedback.textContent=$('#sub').innerText.replace(/\s*\n/g,' · ')
+  for(const el of plot.querySelectorAll('[data-info]')){
+    el.setAttribute('aria-label',el.dataset.info)
+    el.onfocus=el.onmouseenter=()=>feedback.textContent=el.dataset.info
+  }
+  for(const el of plot.querySelectorAll('figure')){
+    el.onpointermove=e=>{
+      const rect=el.querySelector('svg').getBoundingClientRect()
+      const w=el.querySelector('svg').viewBox.baseVal.width
+      trace(Math.round(((e.clientX-rect.left)*w/rect.width-4)/(w-8)*(dates.length-1)))
+    }
+    el.onkeydown=e=>{
+      if(['ArrowLeft','ArrowRight'].includes(e.key)){
+        e.preventDefault();trace(cursor+(e.key==='ArrowLeft'?-1:1))
+      }
+    }
+  }
+}
+draw()
+</script></html>

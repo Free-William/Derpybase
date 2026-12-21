@@ -258,9 +258,13 @@ const MEASURE = async ({ png, hidePng, mode }) => {
         if (mode === 'plain') await p.evaluate(() => { const c = document.getElementById('plain'); if (!c.checked) c.click(); });
         await p.waitForTimeout(900);
         const cards = await p.$('#cards');
-        const png = (await cards.screenshot()).toString('base64');
+        /* a page shot clipped to the cards: an element shot waits for the cards to hold still, and the live HUD line under
+           each chart never does on a slow runner (CI timed out) */
+        await p.evaluate(() => window.scrollTo(0, 0));
+        const snap = async () => (await p.screenshot({ clip: await cards.boundingBox(), fullPage: true })).toString('base64');
+        const png = await snap();
         await p.addStyleTag({ content: '#cards svg text{visibility:hidden!important}' }).then(h => h.evaluate(e => e.id = 'hide-text'));
-        const hidePng = (await cards.screenshot()).toString('base64');
+        const hidePng = await snap();
         await p.evaluate(() => document.getElementById('hide-text').remove());
         if (captures) {
           const stem = path.join(captures, mode + '-' + kind);

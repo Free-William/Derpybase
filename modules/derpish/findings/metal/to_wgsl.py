@@ -69,8 +69,24 @@ class WGSLWriter:
 
     leaf = to_lang.Writer.leaf   # the same leaves as every other language: one copy
 
-    def expr(self, node, L, guards):
-        """Returns ('mask', wgsl_expr) or ('lane', lane_leaf). Appends any overflow-guard mask exprs to guards."""
+    def prim(self, f, args):
+        """The one primitive the shared leaves ask for (the missing plane: stored as 0), worked out like cmp_eq."""
+        if f != "cmp_eq":
+            raise NotImplementedError(f)
+        return self.cmp("==", self.at(args[0][1]), self.at(args[1][1]))
+
+    def cmp(self, op, a, b):
+        if self.word_mode:
+            m = self.tmp("m")
+            self.emit(self.t("cmp", m=m, a=a, op=op, b=b))
+            return ("mask", m)
+        return ("mask", self.t("cmp", a=a, op=op, b=b))
+
+    def expr(self, node, L, guards=None):
+        """Returns ('mask', wgsl_expr) or ('lane', lane_leaf). Appends any overflow-guard mask exprs to guards
+        (the step's own list when the shared leaves call back in for a plane worked out from other planes)."""
+        if guards is None:
+            guards = self.guards
         if isinstance(node, ast.Name):
             return self.leaf(node, L)
         if isinstance(node, ast.BinOp):
@@ -82,13 +98,7 @@ class WGSLWriter:
             f = node.func.id
             args = [self.expr(a, L, guards) for a in node.args]
             if f in ("cmp_ge", "cmp_eq"):
-                op = ">=" if f == "cmp_ge" else "=="
-                a, b = self.at(args[0][1]), self.at(args[1][1])
-                if self.word_mode:
-                    m = self.tmp("m")
-                    self.emit(self.t("cmp", m=m, a=a, op=op, b=b))
-                    return ("mask", m)
-                return ("mask", self.t("cmp", a=a, op=op, b=b))
+                return self.cmp(">=" if f == "cmp_ge" else "==", self.at(args[0][1]), self.at(args[1][1]))
             if f == "member":
                 a = self.at(args[0][1])
                 tests = self.T["or_join"].join(self.t("eq_part", a=a, c=self.t("const_i32", c=c)) for c in args[1][1][1])
@@ -97,6 +107,16 @@ class WGSLWriter:
                     self.emit(self.t("member_cmp", m=m, tests=tests))
                     return ("mask", m)
                 return ("mask", self.t("member", tests=tests))
+            if f in ("fits_add", "fits_sub"):
+                # the lowering rows say plus/minus are known only when the sum fits the lane (PR 518); on WGSL that
+                # is the add_ok/sub_ok guard each variant already carries (fork-repo found the gap, 2026-12-20)
+                a, b = self.at(args[0][1]), self.at(args[1][1])
+                g = self.t(f[5:] + "_guard", a=a, b=b)
+                if self.word_mode:
+                    m = self.tmp("m")
+                    self.emit(self.t("member_cmp", m=m, tests="(%s) != 0u" % g))
+                    return ("mask", m)
+                return ("mask", g)
             if f in ("add", "sub", "min", "select"):
                 if f == "select":
                     e = self.t("select", c=args[0][1], a=self.at(args[1][1]), b=self.at(args[2][1]))
@@ -129,7 +149,7 @@ class WGSLWriter:
                 self.emit(self.t("field", v=v, j=p.inputs.index(st["col"])))
                 continue
             L = st["leaves"]
-            guards = []
+            guards = self.guards = []
             if st["kind"] == "bits":
                 k_expr = self.expr(st["known"], L, guards)[1]
                 y_expr = self.expr(st["yes"], L, guards)[1]

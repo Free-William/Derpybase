@@ -33,6 +33,8 @@ jobs:
         run: python modules/derpish/findings/metal/test_metal.py
       - name: Keep and count replay the rows the lanes could not decide (C, Rust, DuckDB)
         run: python modules/derpish/findings/metal/test_keep_count.py
+      - name: WebGPU (WGSL) and NPU (ONNX) rungs still generate from the rows
+        run: python modules/derpish/findings/metal/test_m38.py
 
   # Measured natively, no emulation: x86 and GitHub's real ARM64 runner (Will, 2026-12-18: real targets, today's
   # chips). Results are rows (native-<machine>.csv, uploaded) for devices.csv; Snapdragon stays an untested row.

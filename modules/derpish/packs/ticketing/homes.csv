@@ -1,0 +1,8 @@
+home,role,takes,source
+hearth,Explain the entire queue.,seats free|waiting rank|waiting line|offer seats,B35
+mend,Resolve disputes about admission.,waiting rank|offer seats,B35
+workshop,Reconcile seat totals.,seats free|offer seats,B35
+orchard,Prepare the queue.,waiting line,B35
+kite,Announce a place in line.,waiting rank,B35
+lantern,Check remaining capacity.,seats free,B35
+green,Offer a whole group seats.,offer seats,B35

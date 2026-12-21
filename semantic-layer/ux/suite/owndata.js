@@ -68,7 +68,7 @@
   function aggOf(name, unit) { var r = (R.agg_rules || []).filter(function (x) { return name.indexOf(x.pattern) >= 0; })[0]; return r ? r.agg : unit === '%' ? 'mean' : 'sum'; }
 
   function build(grid, title) {
-    var head = grid[0].map(function (x) { return String(x == null ? '' : x).trim(); }), body = grid.slice(1), cap = +rule('own_rows_max', 100000), cut = 0;
+    var head = grid[0].map(function (x) { return String(x == null ? '' : x).trim(); }), body = grid.slice(1), cap = Math.max(+rule('own_rows_max', 100000), window.DERPY_ENGINES ? DERPY_ENGINES.maxRows() : 0), cut = 0;
     if (!body.length) throw new Error('there is a header but no rows');
     if (body.length > cap) { cut = body.length - cap; body = body.slice(0, cap); }
     var used = {}, cols = head.map(function (h, i) {
@@ -77,7 +77,7 @@
       var hn = hint(name), kind, vals, distinct = {}; have.forEach(function (v) { distinct[v] = 1; }); var dn = Object.keys(distinct).length;
       var unit = '', c = { header: h || 'column ' + (i + 1), field: name, raw: raw };
       if (isNum) {
-        var ns = nums.filter(function (x) { return x !== null; }), ints = ns.every(function (x) { return Math.floor(x) === x; }), lo = Math.min.apply(null, ns), hi = Math.max.apply(null, ns);
+        var ns = nums.filter(function (x) { return x !== null; }), ints = ns.every(function (x) { return Math.floor(x) === x; }), mm = S.kit.minmax(ns), lo = mm[0], hi = mm[1];
         if (hn === 'time' && ints && lo >= 1000 && hi <= 2999) kind = 'time';
         else if (hn === 'geo' && /lat/i.test(name) && lo >= -90 && hi <= 90) kind = 'geo';
         else if (hn === 'geo' && !/lat/i.test(name) && lo >= -180 && hi <= 180) kind = 'geo';

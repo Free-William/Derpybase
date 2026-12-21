@@ -1,0 +1,400 @@
+{
+  "task": "butler-natural-rejudge (PR 804, box/codex-beast/butler-rejudge @ fe8dffc1)",
+  "judge_family": "Gemini (Antigravity on DERPY, profile: enthusiast-unified (DERPY), same HDF-8 rubric as PR 786/787)",
+  "blind_csv_sha256": "d769ac24d3aecef5fad904aae5e80dede68365ce3569804e39a40703eae552eb",
+  "judge_csv": "modules/derpish/findings/butler/rejudge/judge-gemini-rejudge.csv",
+  "judge_csv_sha256": "df4be618c2ecafc7fbed299fef62e1919cd1c9af7e78add3ec35f0669428bb8d",
+  "verdicts_csv": "modules/derpish/findings/butler/rejudge/verdicts-gemini-rejudge.csv",
+  "verdicts_csv_sha256": "9d2070b45a6886871566d7c178798fca4af1d73fa27d12b194049dbd4671b277",
+  "seed": "butler-rejudge-pr804-gemini-blind-24b-20261221",
+  "n_batches": 24,
+  "collision_free": true,
+  "exact_duplicate_consistency": true,
+  "readings": 720,
+  "unique_pairs": 696,
+  "duplicate_rows_collapsed": 24,
+  "elements_total": 2400,
+  "elements_kept": 2112,
+  "elements_lost": 288,
+  "kept_pct": 88.0,
+  "perfect_readings": 466,
+  "perfect_readings_pct": 64.72,
+  "underspecified_readings": 9,
+  "lost_per_reading_hist": {
+    "0": 466,
+    "1": 222,
+    "2": 30,
+    "3": 2
+  },
+  "per_element_position": {
+    "e1": {
+      "kept": 626,
+      "total": 720,
+      "lost": 94,
+      "kept_pct": 86.94
+    },
+    "e2": {
+      "kept": 659,
+      "total": 720,
+      "lost": 61,
+      "kept_pct": 91.53
+    },
+    "e3": {
+      "kept": 632,
+      "total": 720,
+      "lost": 88,
+      "kept_pct": 87.78
+    },
+    "e4": {
+      "kept": 195,
+      "total": 240,
+      "lost": 45,
+      "kept_pct": 81.25
+    }
+  },
+  "top_recurring_lost_elements": [
+    {
+      "count_of_6": 6,
+      "e": "2",
+      "element": "Filter for primary fermentation duration exceeding 48 hours."
+    },
+    {
+      "count_of_6": 6,
+      "e": "1",
+      "element": "spare ball delivery"
+    },
+    {
+      "count_of_6": 6,
+      "e": "1",
+      "element": "player reentry"
+    },
+    {
+      "count_of_6": 6,
+      "e": "3",
+      "element": "ordinary correspondence"
+    },
+    {
+      "count_of_6": 6,
+      "e": "4",
+      "element": "Flag entries where a bottling event occurred against a barrel that should not have been released (exception/anomaly detection)."
+    },
+    {
+      "count_of_6": 6,
+      "e": "1",
+      "element": "those samples"
+    },
+    {
+      "count_of_6": 6,
+      "e": "1",
+      "element": "Rank problems by popularity and select the top five for the current month."
+    },
+    {
+      "count_of_6": 6,
+      "e": "1",
+      "element": "those stags"
+    },
+    {
+      "count_of_6": 6,
+      "e": "1",
+      "element": "comparison sheet"
+    },
+    {
+      "count_of_6": 6,
+      "e": "1",
+      "element": "gecko clutches"
+    },
+    {
+      "count_of_6": 6,
+      "e": "2",
+      "element": "our side"
+    },
+    {
+      "count_of_6": 6,
+      "e": "1",
+      "element": "sort street segments by descending total active utility conflicts from the latest report"
+    },
+    {
+      "count_of_6": 6,
+      "e": "3",
+      "element": "Apply a conditional check: did any native species count exceed the invasive reed count?"
+    },
+    {
+      "count_of_6": 6,
+      "e": "2",
+      "element": "Join lighting setup records with equipment inventory to identify Arri SkyPanels"
+    },
+    {
+      "count_of_6": 6,
+      "e": "3",
+      "element": "Restrict the time window to March 1\u20137, 2024."
+    },
+    {
+      "count_of_6": 6,
+      "e": "1",
+      "element": "mark candidate spots"
+    },
+    {
+      "count_of_6": 6,
+      "e": "4",
+      "element": "Flag these specific discrepancies for manual review by the field tech."
+    },
+    {
+      "count_of_6": 6,
+      "e": "1",
+      "element": "goalballs"
+    },
+    {
+      "count_of_6": 5,
+      "e": "3",
+      "element": "Context/Provenance: Based on the manufacturer's stated 5-year service life limit."
+    },
+    {
+      "count_of_6": 5,
+      "e": "3",
+      "element": "Identify items present in usage but missing in inventory"
+    },
+    {
+      "count_of_6": 5,
+      "e": "3",
+      "element": "empty"
+    },
+    {
+      "count_of_6": 5,
+      "e": "4",
+      "element": "include spare if used"
+    },
+    {
+      "count_of_6": 4,
+      "e": "4",
+      "element": "Calculate 50% increase in mortality relative to prior month's average for those pens"
+    },
+    {
+      "count_of_6": 4,
+      "e": "3",
+      "element": "exclude from matching"
+    },
+    {
+      "count_of_6": 4,
+      "e": "3",
+      "element": "descending median delay"
+    }
+  ],
+  "batches": [
+    {
+      "batch": "00",
+      "items": 29,
+      "elements": 92,
+      "kept": 78,
+      "lost": 14,
+      "kept_pct": 84.78,
+      "underspecified": 0
+    },
+    {
+      "batch": "01",
+      "items": 29,
+      "elements": 98,
+      "kept": 88,
+      "lost": 10,
+      "kept_pct": 89.8,
+      "underspecified": 0
+    },
+    {
+      "batch": "02",
+      "items": 29,
+      "elements": 98,
+      "kept": 91,
+      "lost": 7,
+      "kept_pct": 92.86,
+      "underspecified": 0
+    },
+    {
+      "batch": "03",
+      "items": 29,
+      "elements": 97,
+      "kept": 82,
+      "lost": 15,
+      "kept_pct": 84.54,
+      "underspecified": 0
+    },
+    {
+      "batch": "04",
+      "items": 29,
+      "elements": 93,
+      "kept": 83,
+      "lost": 10,
+      "kept_pct": 89.25,
+      "underspecified": 0
+    },
+    {
+      "batch": "05",
+      "items": 29,
+      "elements": 100,
+      "kept": 89,
+      "lost": 11,
+      "kept_pct": 89.0,
+      "underspecified": 1
+    },
+    {
+      "batch": "06",
+      "items": 29,
+      "elements": 97,
+      "kept": 83,
+      "lost": 14,
+      "kept_pct": 85.57,
+      "underspecified": 0
+    },
+    {
+      "batch": "07",
+      "items": 29,
+      "elements": 101,
+      "kept": 84,
+      "lost": 17,
+      "kept_pct": 83.17,
+      "underspecified": 0
+    },
+    {
+      "batch": "08",
+      "items": 29,
+      "elements": 97,
+      "kept": 84,
+      "lost": 13,
+      "kept_pct": 86.6,
+      "underspecified": 0
+    },
+    {
+      "batch": "09",
+      "items": 29,
+      "elements": 97,
+      "kept": 91,
+      "lost": 6,
+      "kept_pct": 93.81,
+      "underspecified": 0
+    },
+    {
+      "batch": "10",
+      "items": 29,
+      "elements": 99,
+      "kept": 88,
+      "lost": 11,
+      "kept_pct": 88.89,
+      "underspecified": 1
+    },
+    {
+      "batch": "11",
+      "items": 29,
+      "elements": 95,
+      "kept": 78,
+      "lost": 17,
+      "kept_pct": 82.11,
+      "underspecified": 0
+    },
+    {
+      "batch": "12",
+      "items": 29,
+      "elements": 100,
+      "kept": 92,
+      "lost": 8,
+      "kept_pct": 92.0,
+      "underspecified": 1
+    },
+    {
+      "batch": "13",
+      "items": 29,
+      "elements": 96,
+      "kept": 88,
+      "lost": 8,
+      "kept_pct": 91.67,
+      "underspecified": 0
+    },
+    {
+      "batch": "14",
+      "items": 29,
+      "elements": 95,
+      "kept": 81,
+      "lost": 14,
+      "kept_pct": 85.26,
+      "underspecified": 1
+    },
+    {
+      "batch": "15",
+      "items": 29,
+      "elements": 98,
+      "kept": 93,
+      "lost": 5,
+      "kept_pct": 94.9,
+      "underspecified": 1
+    },
+    {
+      "batch": "16",
+      "items": 29,
+      "elements": 97,
+      "kept": 83,
+      "lost": 14,
+      "kept_pct": 85.57,
+      "underspecified": 0
+    },
+    {
+      "batch": "17",
+      "items": 29,
+      "elements": 98,
+      "kept": 85,
+      "lost": 13,
+      "kept_pct": 86.73,
+      "underspecified": 2
+    },
+    {
+      "batch": "18",
+      "items": 29,
+      "elements": 96,
+      "kept": 79,
+      "lost": 17,
+      "kept_pct": 82.29,
+      "underspecified": 1
+    },
+    {
+      "batch": "19",
+      "items": 29,
+      "elements": 97,
+      "kept": 83,
+      "lost": 14,
+      "kept_pct": 85.57,
+      "underspecified": 0
+    },
+    {
+      "batch": "20",
+      "items": 29,
+      "elements": 96,
+      "kept": 85,
+      "lost": 11,
+      "kept_pct": 88.54,
+      "underspecified": 0
+    },
+    {
+      "batch": "21",
+      "items": 29,
+      "elements": 95,
+      "kept": 86,
+      "lost": 9,
+      "kept_pct": 90.53,
+      "underspecified": 0
+    },
+    {
+      "batch": "22",
+      "items": 29,
+      "elements": 99,
+      "kept": 89,
+      "lost": 10,
+      "kept_pct": 89.9,
+      "underspecified": 0
+    },
+    {
+      "batch": "23",
+      "items": 29,
+      "elements": 94,
+      "kept": 84,
+      "lost": 10,
+      "kept_pct": 89.36,
+      "underspecified": 0
+    }
+  ]
+}

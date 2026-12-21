@@ -68,3 +68,4 @@ P58,spine,carry,any,run:python modules/process-log/gates.py finish --run,The gat
 P59,spine,carry,any,,The step check itself rides on the carry card as gates.csv step rows (G20-G23); this row places the rule.
 P60,consult,begin,model|data,run:python -m unittest discover -s modules/pocket-kin -p test_kin.py,
 P61,consult,begin,coordinate|build,,Pulled when a Claude thread is about to do a first run or first stab: hand it to Codex or Antigravity over the bus instead.
+P62,consult,finish,build|coordinate,,"Pulled when a capability lands: name the operation that just got cheaper and who outside our field would push it differently, predict, then try the smallest example and log a trail."

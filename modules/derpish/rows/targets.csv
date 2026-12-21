@@ -128,7 +128,7 @@ days after within,python,"___held3(lambda a, b, n: 0 <= (a - b).days <= n, 'days
 not in,python,[x for x in {1} if x not in {2}],,
 nearest of,python,"(held_last({1}, {2})[0] if ({1}) else Held('nothing to take the nearest of'))",,
 week of,sql,"DATE({1}, '-' || ((CAST(strftime('%w', {1}) AS INTEGER) + 6) % 7) || ' days')",,
-day of month,sql,"(CASE WHEN typeof({1}) = 'text' AND instr({1}, char(0)) = 0 AND {1} GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]' AND {1} COLLATE BINARY >= '0001-01' AND {2} BETWEEN 1 AND CASE WHEN {1} = '9999-12' THEN 31 ELSE CAST(strftime('%d', date({1} || '-01', '+1 month', '-1 day')) AS INTEGER) END THEN {1} || '-' || printf('%02d', {2}) END)",,"SQL: past month-end is a plain blank; blank or malformed month or day < 1 is tracked as held by compile.py (B34)"
+day of month,sql,"(CASE WHEN typeof({1}) = 'text' AND instr({1}, char(0)) = 0 AND {1} GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]' AND {1} COLLATE BINARY >= '0001-01' AND (typeof({2}) = 'integer' OR (typeof({2}) = 'real' AND {2} > -9e999 AND {2} < 9e999)) AND CAST({2} AS INTEGER) BETWEEN 1 AND CASE WHEN {1} = '9999-12' THEN 31 ELSE CAST(strftime('%d', date({1} || '-01', '+1 month', '-1 day')) AS INTEGER) END THEN {1} || '-' || printf('%02d', CAST({2} AS INTEGER)) END)",,"SQL: accepts finite integer or real days (including divided by) truncated toward zero like int(n); past month-end is a plain blank; blank/malformed month or day < 1 is tracked as held by compile.py (B34)"
 rounded down to places,python,"___held2(lambda x, p: rounded_dir(x, p, 'down'), 'rounded down to places')(None, {1}, {2})",,
 rounded up to places,python,"___held2(lambda x, p: rounded_dir(x, p, 'up'), 'rounded up to places')(None, {1}, {2})",,
 pair up,python,"pair_up({1}, lambda pr: {2}(pr))",,

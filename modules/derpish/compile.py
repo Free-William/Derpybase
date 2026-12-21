@@ -594,7 +594,8 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, source_column, layers):
         valid_m = ("(typeof(%s) = 'text' AND instr(%s, char(0)) = 0 AND %s GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]' "
                    "AND CAST(SUBSTR(%s, 1, 4) AS INTEGER) BETWEEN 1 AND 9999 "
                    "AND CAST(SUBSTR(%s, 6, 2) AS INTEGER) BETWEEN 1 AND 12)") % (mv, mv, mv, mv, mv)
-        valid_n = "(typeof(%s) = 'integer' AND %s >= 1)" % (nv, nv)
+        valid_n = ("((typeof(%s) = 'integer' OR (typeof(%s) = 'real' AND %s > -9e999 AND %s < 9e999)) "
+                   "AND CAST(%s AS INTEGER) >= 1)") % (nv, nv, nv, nv, nv)
         bad = _sql_any_pred(hpreds + ["NOT (%s AND %s)" % (valid_m, valid_n)])
         h_col = "(CASE WHEN %s THEN 1 END)" % bad
         r_col = _sql_coalesce(notes)

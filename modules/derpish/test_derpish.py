@@ -2975,6 +2975,94 @@ def t_b34_sql_held_predicates():
        "Ironsworn cross-family check agrees across interpreter, Python and SQLite (%d/%d pass; %s)"
        % (iron_pass, iron_total, iron_fails[:2]))
 
+    # 6. B34 review regression (codex-beast): day of month with divided by / REAL days & downstream consumers
+    add_prog("dom_div_direct", [
+        ("m", "field", 'row|"m"'), ("a", "field", 'row|"a"'), ("b", "field", 'row|"b"'),
+        ("q", "divided by", "a|b"), ("answer", "day of month", "m|q"),
+    ])
+    add_prog("dom_div_either", [
+        ("m", "field", 'row|"m"'), ("a", "field", 'row|"a"'), ("b", "field", 'row|"b"'),
+        ("q", "divided by", "a|b"), ("d", "day of month", "m|q"),
+        ("answer", "either", 'd|d|"fallback"'),
+    ])
+    add_prog("dom_div_not", [
+        ("m", "field", 'row|"m"'), ("a", "field", 'row|"a"'), ("b", "field", 'row|"b"'),
+        ("q", "divided by", "a|b"), ("d", "day of month", "m|q"), ("answer", "not", "d"),
+    ])
+    add_prog("dom_div_is_blank", [
+        ("m", "field", 'row|"m"'), ("a", "field", 'row|"a"'), ("b", "field", 'row|"b"'),
+        ("blank", "field", 'row|"blank"'),
+        ("q", "divided by", "a|b"), ("d", "day of month", "m|q"), ("answer", "is", "d|blank"),
+    ])
+    add_prog("dom_div_daybefore", [
+        ("m", "field", 'row|"m"'), ("a", "field", 'row|"a"'), ("b", "field", 'row|"b"'),
+        ("q", "divided by", "a|b"), ("d", "day of month", "m|q"), ("answer", "day before", "d"),
+    ])
+    add_prog("dom_real_field", [
+        ("m", "field", 'row|"m"'), ("n", "field", 'row|"n"'),
+        ("d", "day of month", "m|n"), ("answer", "either", 'd|d|"fallback"'),
+    ])
+    div_dom_rows = [
+        {"m": "2024-03", "a": 10, "b": 2, "blank": None},   # 5.0 -> 2024-03-05
+        {"m": "2024-03", "a": 30, "b": 2, "blank": None},   # 15.0 -> 2024-03-15
+        {"m": "2024-03", "a": 15, "b": 2, "blank": None},   # 7.5 -> 2024-03-07
+        {"m": "2024-03", "a": 63, "b": 2, "blank": None},   # 31.5 -> 2024-03-31 (int truncation)
+        {"m": "2023-02", "a": 57, "b": 2, "blank": None},   # 28.5 -> 2023-02-28
+        {"m": "2023-02", "a": 58, "b": 2, "blank": None},   # 29.0 -> None (plain blank)
+        {"m": "2024-02", "a": 58, "b": 2, "blank": None},   # 29.0 -> 2024-02-29
+        {"m": "2024-02", "a": 59, "b": 2, "blank": None},   # 29.5 -> 2024-02-29
+        {"m": "2024-02", "a": 60, "b": 2, "blank": None},   # 30.0 -> None (plain blank)
+        {"m": "2024-03", "a": 64, "b": 2, "blank": None},   # 32.0 -> None (plain blank)
+        {"m": "2024-03", "a": 1, "b": 2, "blank": None},    # 0.5 -> Held
+        {"m": "2024-03", "a": 0, "b": 2, "blank": None},    # 0.0 -> Held
+        {"m": "2024-03", "a": -4, "b": 2, "blank": None},   # -2.0 -> Held
+        {"m": "2024-03", "a": 10, "b": 0, "blank": None},   # div0 -> Held
+        {"m": "2024-03", "a": None, "b": 2, "blank": None}, # missing -> Held
+    ]
+    div_dom_fails = []
+    div_dom_total = 0
+    for pname, cols in [
+        ("dom_div_direct", ["m", "a", "b"]),
+        ("dom_div_either", ["m", "a", "b"]),
+        ("dom_div_not", ["m", "a", "b"]),
+        ("dom_div_is_blank", ["m", "a", "b", "blank"]),
+        ("dom_div_daybefore", ["m", "a", "b"]),
+    ]:
+        fn = cp.load_python(syn, pname, sc)
+        sql_out, has_reason = run_sql(cp.to_sql(syn, pname, sc, "rows"), cols, div_dom_rows)
+        for row, srow in zip(div_dom_rows, sql_out):
+            iv = lang.run(syn, pname, sc, {"row": row})
+            pv = fn(row)
+            inorm, pnorm, snorm = norm_py(iv), norm_py(pv), norm_sql(srow, has_reason)
+            div_dom_total += 1
+            if not (inorm[0] == pnorm[0] and (inorm[0] == "held" or inorm == pnorm) and sql_matches(inorm, snorm)):
+                div_dom_fails.append((pname, row, inorm, pnorm, snorm))
+    real_edge_rows = [
+        {"m": "2024-03", "n": v} for v in [
+            -9223372036854775808, -1, 0, 1, 31, 32, 9223372036854775807,
+            -1e308, -1.5, -0.5, -0.0, 0.0, 0.5, 0.9999999999999999,
+            1.0, 5.0, 7.5, 31.5, 31.999999, 32.0, 1e20, 1e308, None,
+        ]
+    ]
+    fn_rf = cp.load_python(syn, "dom_real_field", sc)
+    sql_rf, has_r_rf = run_sql(cp.to_sql(syn, "dom_real_field", sc, "rows"), ["m", "n"], real_edge_rows)
+    for row, srow in zip(real_edge_rows, sql_rf):
+        iv = lang.run(syn, "dom_real_field", sc, {"row": row})
+        pv = fn_rf(row)
+        inorm, pnorm, snorm = norm_py(iv), norm_py(pv), norm_sql(srow, has_r_rf)
+        div_dom_total += 1
+        if not (inorm[0] == pnorm[0] and (inorm[0] == "held" or inorm == pnorm) and sql_matches(inorm, snorm)):
+            div_dom_fails.append(("dom_real_field", row, inorm, pnorm, snorm))
+    # Verify +-inf holds in SQLite rather than silently mapping to plain blank
+    inf_out, _ = run_sql(cp.to_sql(syn, "dom_real_field", sc, "rows"), ["m", "n"],
+                         [{"m": "2024-03", "n": float("inf")}, {"m": "2024-03", "n": float("-inf")}])
+    div_dom_total += 2
+    if [r[0] for r in inf_out] != [None, None]:
+        div_dom_fails.append(("dom_real_field_inf", inf_out))
+    ok(not div_dom_fails,
+       "day of month accepts divided by / finite real days (truncated toward zero) across all consumers (%d/%d pass; %s)"
+       % (div_dom_total - len(div_dom_fails), div_dom_total, div_dom_fails[:2]))
+
 
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,

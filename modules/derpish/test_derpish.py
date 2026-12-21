@@ -1013,6 +1013,9 @@ def t25_electronic_music_pack():
     said = {p: lang.run(P, "four on the floor", E, {"hits": h}) for p, h in kicks.items()}
     ok(said.get("groove") is True and said.get("intro") is False,
        "the pack hears four on the floor in Groovy's own song: the groove has it, the intro (kick on 1 and 3) doesn't (%s)" % said)
+    for hits, expected in [([0, 0, 4, 8], False), ([12, 8, 4, 0, 0, 3], True)]:
+        ok(lang.run(P, "four on the floor", E, {"hits": hits}) is expected,
+           "each beat needs a kick and extra hits are allowed (%s)" % hits)
     L0, added0, ux0 = lang.pull_in(T, "Where should my file cat-on-keyboard.png go?")
     ok(added0 == [] and ux0 == [], "a plain ask stays in basic Derpish: no pack is pulled in")
     L, added, ux = lang.pull_in(T, "Can you put four on the floor on the kick for the drop?")

@@ -277,6 +277,10 @@ def load_python(T, program, scope):
 
 
 # ---------------------------------------------------------------------------------------------------- SQL
+class _Computed(str):
+    """A SQL step reference. Its NULL can mean a rejected computation, unlike a raw input."""
+
+
 def to_sql(T, program, scope, table):
     """One SELECT that works out `program` for every row of `table`, or NoSQL saying why not."""
     p = T.program(program, scope)
@@ -344,7 +348,7 @@ def _layer(layers, value, reason):
         return value, reason
     i = len(layers)
     layers.append((value, reason))
-    return "src." + _q(_STEP % ("v", i)), ("src." + _q(_STEP % ("r", i)) if reason else None)
+    return _Computed("src." + _q(_STEP % ("v", i))), ("src." + _q(_STEP % ("r", i)) if reason else None)
 
 
 def _ctx(T, key, scope):
@@ -441,6 +445,12 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, source_column, layers):
         notes.append(note)
     word = s["word"]
     value = fill(tpl[word], parts)
+    if word == "is":
+        # IS compares plain missing fields. Keep a computed NULL (e.g. overflow)
+        # undecided even when both sides failed and neither has a reason column.
+        guards = [part + " IS NOT NULL" for part in parts if isinstance(part, _Computed)]
+        if guards:
+            value = "(CASE WHEN %s THEN %s END)" % (" AND ".join(guards), value)
     # Mirror lazy evaluation. A rejected date in an unused branch never ran.
     if word == "either" and any(notes[1:]):
         notes = [notes[0], fill(tpl[word], [parts[0], notes[1] or "NULL", notes[2] or "NULL"])]

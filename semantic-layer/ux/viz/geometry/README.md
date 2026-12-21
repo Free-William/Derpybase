@@ -13,7 +13,7 @@ Open `demo.html` in a browser (after `node rowmarks.js --bundle`, which writes `
 | `rows/marks.csv` | a mark: label, layout, needs, score, interactions, native support in Tableau and Power BI | `rose,Rose,Part to whole,radial,,measures:1 additive not_cumulative no_negative no_multivalued dims:1,...` |
 | `rows/layers.csv` | one thing the mark draws: a primitive, per cell or per neighbouring pair, its channels as formulas | `bump,1,ribbon,pair,deco,sigmoid,"x0=xa+rr; y0=ya; x1=xb-rr; y1=yb; w0=7; w1=7",fill=color; opacity=0.82` |
 | `rows/needs.csv` | a semantic need: which test, and the refusal it says | `additive,additive,"{m} is a ratio of sums, so its parts don't add up to the whole..."` |
-| `rows/curves.csv` | a parametric curve: a family and its numbers, or any formula in `t` | `sigmoid,sigmoid,10` · `spring,bezier,0.34,1.56,0.64,1` · `wave,expr,"t - sin(2*PI*t)/(2*PI)"` |
+| `rows/curves.csv` | a parametric curve: a family and its numbers, or any formula in `t`. Also the motion curves the feel library plays (Material 3 easings and springs, Penner's eases, the GPU marks' rebound springs as formulas) | `sigmoid,sigmoid,10` · `spring,bezier,0.34,1.56,0.64,1` · `wave,expr,"t - sin(2*PI*t)/(2*PI)"` · `m3_standard,bezier,0.2,0,0,1` |
 | `rows/ramps.csv` | a colour ramp: two stops and a curve | `heat_red,#fff5f0,#a50f15,ramp_55,0` |
 | `rows/primitives.csv` | a shape primitive and its channels | `ribbon,path,x0 y0 x1 y1 w0 w1` · `arc,path,cx cy r0 r1 a0 a1` |
 | `rows/layouts.csv` | a coordinate frame | `xy` (band × linear) · `rank` (point × rank within each point) · `radial` (band around × square-root radius) |

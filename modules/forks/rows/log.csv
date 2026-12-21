@@ -1849,6 +1849,40 @@ at,by,item,attr,value
 2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks,why,"Richest data-first rows and the only take run on a real GPU; synthesis adds the Codex guards (labels, contrast, one context, limits) and fixes colour drift"
 2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks,status,chosen
 2026-12-20T03:58:54Z,claude/gpu-marks-synth,fork:studio-gpu-marks/gemini-rows,verdict,chosen
+2026-12-20T05:26:07Z,claude/feel-library,fork:feel-library-home,ask,Where do game-feel and UX effect patterns live so any similar element can take them (Will 12-20 05:03Z)?
+2026-12-20T05:26:07Z,claude/feel-library,fork:feel-library-home,where,thread:mine-ux-game-feel
+2026-12-20T05:26:07Z,claude/feel-library,fork:feel-library-home,stakes,reversible
+2026-12-20T05:26:07Z,claude/feel-library,fork:feel-library-home,status,open
+2026-12-20T05:26:08Z,claude/feel-library,fork:feel-library-home/rows-plus-applier,label,"Rows in feel/library (patterns, elements, channels, triggers, looks, guards) + curves in viz/geometry/rows/curves.csv + a channel-only applier"
+2026-12-20T05:26:08Z,claude/feel-library,fork:feel-library-home/rows-plus-applier,depth,shipped
+2026-12-20T05:26:08Z,claude/feel-library,fork:feel-library-home/rows-plus-applier,evidence,branch:claude/feel-library
+2026-12-20T05:26:08Z,claude/feel-library,fork:feel-library-home/effects-columns,label,More columns on engines/rows/effects.csv
+2026-12-20T05:26:08Z,claude/feel-library,fork:feel-library-home/effects-columns,depth,sketched
+2026-12-20T05:26:08Z,claude/feel-library,fork:feel-library-home/effects-columns,evidence,semantic-layer/ux/engines/rows/effects.csv
+2026-12-20T05:26:08Z,claude/feel-library,fork:feel-library-home/effects-columns,result,"Keyed look x GPU mark, so DOM tiles, buttons, chips and panels can't take it; and the fast-engines round owns those rows. Patterns name the effects.csv columns they drive instead (gpu column, checked by G16)."
+2026-12-20T05:26:08Z,claude/feel-library,fork:feel-library-home/vendor-runtime,label,"Vendor GSAP, Motion or a Rive runtime and write effects as code"
+2026-12-20T05:26:08Z,claude/feel-library,fork:feel-library-home/vendor-runtime,depth,sketched
+2026-12-20T05:26:08Z,claude/feel-library,fork:feel-library-home/vendor-runtime,evidence,semantic-layer/ux/feel/library/rows/sources.csv
+2026-12-20T05:26:08Z,claude/feel-library,fork:feel-library-home/vendor-runtime,result,"Effects would be code, not rows (U6); GSAP's licence isn't open source; WAAPI plus CSS linear() already plays any curve row, springs included."
+2026-12-20T05:26:09Z,claude/feel-library,fork:feel-library-home,chose,rows-plus-applier
+2026-12-20T05:26:09Z,claude/feel-library,fork:feel-library-home,why,One row applies to any element of a kind (Will 05:03Z); one curve row serves charts and motion; 16 guards check every row in both looks.
+2026-12-20T05:26:09Z,claude/feel-library,fork:feel-library-home,status,chosen
+2026-12-20T05:26:09Z,claude/feel-library,fork:feel-library-home/rows-plus-applier,verdict,chosen
+2026-12-20T05:26:09Z,claude/feel-library,fork:feel-library-guidb,ask,"How do we learn from Game UI Database's 55,000 game screenshots?"
+2026-12-20T05:26:09Z,claude/feel-library,fork:feel-library-guidb,where,thread:mine-ux-game-feel
+2026-12-20T05:26:09Z,claude/feel-library,fork:feel-library-guidb,stakes,reversible
+2026-12-20T05:26:09Z,claude/feel-library,fork:feel-library-guidb,status,open
+2026-12-20T05:26:09Z,claude/feel-library,fork:feel-library-guidb/mine-screens,label,Scrape and mine the screenshots for patterns
+2026-12-20T05:26:09Z,claude/feel-library,fork:feel-library-guidb/mine-screens,depth,named
+2026-12-20T05:26:09Z,claude/feel-library,fork:feel-library-guidb/mine-screens,evidence,https://www.creativebloq.com/3d/video-game-design/game-ui-database-20-is-the-ultimate-free-reference-tool-for-game-designers
+2026-12-20T05:26:09Z,claude/feel-library,fork:feel-library-guidb/mine-screens,result,"Refused: its maker asks that the content not be used for machine learning, and the screenshots belong to each game's makers."
+2026-12-20T05:26:09Z,claude/feel-library,fork:feel-library-guidb/human-hints,label,A guidb_hint per pattern: a search a person can run there
+2026-12-20T05:26:09Z,claude/feel-library,fork:feel-library-guidb/human-hints,depth,shipped
+2026-12-20T05:26:09Z,claude/feel-library,fork:feel-library-guidb/human-hints,evidence,semantic-layer/ux/feel/library/rows/patterns.csv
+2026-12-20T05:26:09Z,claude/feel-library,fork:feel-library-guidb,chose,human-hints
+2026-12-20T05:26:09Z,claude/feel-library,fork:feel-library-guidb,why,"Respects the site's terms; patterns come from sources we may use, and the gallery stays a place a person looks."
+2026-12-20T05:26:09Z,claude/feel-library,fork:feel-library-guidb,status,chosen
+2026-12-20T05:26:09Z,claude/feel-library,fork:feel-library-guidb/human-hints,verdict,chosen
 2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch,ask,"How should marks answer hover, press, release and focus on the GPU, gently, in both looks (Will 12-20 02:12Z, 04:35Z)?"
 2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch,where,pr:695
 2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch,where,pr:692

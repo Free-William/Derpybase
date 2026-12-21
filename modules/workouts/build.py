@@ -94,6 +94,10 @@ def prep_W04(wow):
     return {'orders': columnar(out, ['category', 'sub_category', 'product', 'sales'])}, rel
 
 
+def html_attr(s):
+    return s.replace('&', '&amp;').replace('"', '&quot;').replace('<', '&lt;')
+
+
 def read_rows_bom(p):
     with open(p, newline='', encoding='utf-8-sig') as f:
         return list(csv.DictReader(f))
@@ -125,7 +129,8 @@ def build(wid, wow, family='claude'):
     html = (
         '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        '<title>' + w['title'] + ' · DERPYBase Studio</title>\n<style>\n' + kit('kit.css') + '\n</style></head><body>\n'
+        '<title>' + w['title'] + ' · DERPYBase Studio</title>\n'
+        '<meta name="claude:search" content="' + html_attr('A DERPYBase Studio version of the Workout Wednesday Tableau challenge ' + w['title'] + ', by ' + w['author'] + ', built from the challenge data with controls, a layer drawer and a Tableau-vs-Studio drawer. Two looks: a light desk with a right rail and a dark HUD with pills and a radial menu.') + '">\n<style>\n' + kit('kit.css') + '\n</style></head><body>\n'
         '<script>\nvar WK = ' + json.dumps(WK, separators=(',', ':')) + ';\n</script>\n'
         '<script>\n' + kit('layer.js') + '\n</script>\n<script>\n' + kit('ui.js') + '\n</script>\n' + extra +
         '<script>\n' + open(os.path.join(edir, 'view.js'), encoding='utf-8').read() + '\n</script>\n</body></html>\n')

@@ -82,6 +82,11 @@ finish the process while not forcing every language's specific way of handling t
   row per language: C, Rust and DuckDB. Each lowering row's lanes column decides which plane feeds the tally.
   - **Results:** 400 piles of 10 invented bills, checked on C, Rust and DuckDB. Every pile agrees with the
     interpreter, held piles included. Check m8 changes keep's lanes row and C counts something else.
+  - **Held group keys (PR 738).** C, Rust and DuckDB count known keys in the tally. The host sends only
+    undecided rows back through the original group program, merges equal keys and puts holds last in input order.
+    On the 4,000 bills above, 224 rows needed replay across 173 piles. Replaying those piles in full would
+    have sent 1,730 rows through the interpreter. Treating every unknown as one missing key would lose separate
+    reasons. Check m8 covers both repeated and distinct holds across a 64-row mask boundary.
   - **Limits:** group keys get dense codes on the host, the way a column store's dictionary works. The WASM and
     ARM runners don't pass piles yet.
 - **Interpreter changes coming in PR 524**, from the Derpish thread's adoption of words proposed here: larger of,

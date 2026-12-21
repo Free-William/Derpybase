@@ -1,0 +1,3 @@
+out/
+runs/*.duckdb
+__pycache__/

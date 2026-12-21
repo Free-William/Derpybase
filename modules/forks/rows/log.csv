@@ -2510,3 +2510,33 @@ at,by,item,attr,value
 2026-12-19T19:18:48Z,claude/studio-million-rows,fork:studio-fractal-zoom/prefetch-next,verdict,saved
 2026-12-19T19:18:55Z,claude/studio-million-rows,fork:studio-fractal-zoom/all-in-tab,revisit_if,the browser can hold a whole county's raw rows (WASM memory64 or a smaller scale)
 2026-12-19T19:18:55Z,claude/studio-million-rows,fork:studio-fractal-zoom/prefetch-next,revisit_if,a level takes over 300 ms on a person's machine
+2026-12-21T20:23:06Z,claude/timelines,fork:timelines-engine,ask,"Which road (or roads) should DERPYBase's own query engine take, rebuilt from scratch?"
+2026-12-21T20:23:06Z,claude/timelines,fork:timelines-engine,where,pr:timelines
+2026-12-21T20:23:06Z,claude/timelines,fork:timelines-engine,stakes,costly
+2026-12-21T20:23:06Z,claude/timelines,fork:timelines-engine,status,open
+2026-12-21T20:23:06Z,claude/timelines,fork:timelines-engine/t1951-tape,label,"1951 Unit records and tape: Keep every table sorted on the entity key; every question is one merge pass over sorted runs, no indexes at all"
+2026-12-21T20:23:06Z,claude/timelines,fork:timelines-engine/t1951-tape,depth,named
+2026-12-21T20:23:06Z,claude/timelines,fork:timelines-engine/t1956-address,label,"1956 Key is the address: Dense entity ids are array positions: a robot x month plane of the as-of county is a surface built once, so the as-of join becomes one lookup"
+2026-12-21T20:23:06Z,claude/timelines,fork:timelines-engine/t1956-address,depth,named
+2026-12-21T20:23:07Z,claude/timelines,fork:timelines-engine/t1962-array,label,"1962 Whole-array thinking: Every step is a whole-column operation (grade, search, bincount); no loops, no rows"
+2026-12-21T20:23:07Z,claude/timelines,fork:timelines-engine/t1962-array,depth,named
+2026-12-21T20:23:07Z,claude/timelines,fork:timelines-engine/t1966-hierarchy,label,"1966 Records with children: Each robot owns its child segments (county spans, claims) stored together; a question walks parents to children"
+2026-12-21T20:23:07Z,claude/timelines,fork:timelines-engine/t1966-hierarchy,depth,named
+2026-12-21T20:23:07Z,claude/timelines,fork:timelines-engine/t1972-bitmaps,label,"1972 Bitmap planes: Each value is a bit plane over entities; filters are AND/OR of planes, counts are popcounts"
+2026-12-21T20:23:07Z,claude/timelines,fork:timelines-engine/t1972-bitmaps,depth,named
+2026-12-21T20:23:08Z,claude/timelines,fork:timelines-engine/t1974-relational,label,"1974 Rows, B-trees and a planner: A small row store of our own with a B-tree on (entity, attr, valid_from) and a rule-based planner read from rows"
+2026-12-21T20:23:08Z,claude/timelines,fork:timelines-engine/t1974-relational,depth,named
+2026-12-21T20:23:08Z,claude/timelines,fork:timelines-engine/t1978-dataflow,label,1978 Dataflow and deduction: Questions as rules that fire as facts arrive; good for links and hierarchies
+2026-12-21T20:23:08Z,claude/timelines,fork:timelines-engine/t1978-dataflow,depth,named
+2026-12-21T20:23:08Z,claude/timelines,fork:timelines-engine/t1985-columns,label,"1985 Columns, decomposed: Each attribute its own column, positionally aligned; the tall table split by attr into narrow columns"
+2026-12-21T20:23:08Z,claude/timelines,fork:timelines-engine/t1985-columns,depth,named
+2026-12-21T20:23:09Z,claude/timelines,fork:timelines-engine/t1999-vectors,label,"1999 Vectors of a thousand: Process 1,024-value vectors through tight loops so the CPU cache and SIMD stay busy"
+2026-12-21T20:23:09Z,claude/timelines,fork:timelines-engine/t1999-vectors,depth,named
+2026-12-21T20:23:09Z,claude/timelines,fork:timelines-engine/t2011-compiled,label,"2011 Compile the question: The question rows lower to one fused C loop per question, built on the spot"
+2026-12-21T20:23:09Z,claude/timelines,fork:timelines-engine/t2011-compiled,depth,named
+2026-12-21T20:23:09Z,claude/timelines,fork:timelines-engine/t2016-gpu,label,2016 Ask the video card: Columns live in GPU memory; group-bys are atomic adds in a compute shader
+2026-12-21T20:23:09Z,claude/timelines,fork:timelines-engine/t2016-gpu,depth,named
+2026-12-21T20:23:09Z,claude/timelines,fork:timelines-engine/t2019-incremental,label,"2019 Keep the answer warm: Each surface keeps its answer and folds in each admitted batch as a delta, so a refresh costs the batch, not the store"
+2026-12-21T20:23:09Z,claude/timelines,fork:timelines-engine/t2019-incremental,depth,named
+2026-12-21T20:23:10Z,claude/timelines,fork:timelines-engine/t2026-rows,label,"2026 The plan is rows: Which timeline runs which question is itself a row chosen from column metadata; the engine is the pick, explained"
+2026-12-21T20:23:10Z,claude/timelines,fork:timelines-engine/t2026-rows,depth,named

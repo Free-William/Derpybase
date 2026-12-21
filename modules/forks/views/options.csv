@@ -372,3 +372,16 @@ mistakes-merges,all-gemini,"Also take Gemini's merges: K01+K06, K07+K09, K80+K81
 mistakes-merges,none,Keep all 43 kinds as written,named,data,,Both Codex runs found K31 and K32 the same mistake,,,2026-12-21T03:27:09Z,claude/mistake-catalogue
 part-name-ai-work,mind-palace,"DERPYBase Mind Palace (tagline: It's more of a Brain Carnival, if we're being honest)",shipped,,,,pr:329,,2026-12-21T06:28:59Z,claude/brain-carnival
 part-name-ai-work,brain-carnival,"Brain Carnival (tagline: Like a Mind Palace, but for Us)",shipped,chosen,,,pr:543,,2026-12-21T06:28:59Z,claude/brain-carnival
+timelines-engine,t1951-tape,"1951 Unit records and tape: Keep every table sorted on the entity key; every question is one merge pass over sorted runs, no indexes at all",named,,,,,,2026-12-21T20:23:06Z,claude/timelines
+timelines-engine,t1956-address,"1956 Key is the address: Dense entity ids are array positions: a robot x month plane of the as-of county is a surface built once, so the as-of join becomes one lookup",named,,,,,,2026-12-21T20:23:06Z,claude/timelines
+timelines-engine,t1962-array,"1962 Whole-array thinking: Every step is a whole-column operation (grade, search, bincount); no loops, no rows",named,,,,,,2026-12-21T20:23:07Z,claude/timelines
+timelines-engine,t1966-hierarchy,"1966 Records with children: Each robot owns its child segments (county spans, claims) stored together; a question walks parents to children",named,,,,,,2026-12-21T20:23:07Z,claude/timelines
+timelines-engine,t1972-bitmaps,"1972 Bitmap planes: Each value is a bit plane over entities; filters are AND/OR of planes, counts are popcounts",named,,,,,,2026-12-21T20:23:07Z,claude/timelines
+timelines-engine,t1974-relational,"1974 Rows, B-trees and a planner: A small row store of our own with a B-tree on (entity, attr, valid_from) and a rule-based planner read from rows",named,,,,,,2026-12-21T20:23:08Z,claude/timelines
+timelines-engine,t1978-dataflow,1978 Dataflow and deduction: Questions as rules that fire as facts arrive; good for links and hierarchies,named,,,,,,2026-12-21T20:23:08Z,claude/timelines
+timelines-engine,t1985-columns,"1985 Columns, decomposed: Each attribute its own column, positionally aligned; the tall table split by attr into narrow columns",named,,,,,,2026-12-21T20:23:08Z,claude/timelines
+timelines-engine,t1999-vectors,"1999 Vectors of a thousand: Process 1,024-value vectors through tight loops so the CPU cache and SIMD stay busy",named,,,,,,2026-12-21T20:23:09Z,claude/timelines
+timelines-engine,t2011-compiled,"2011 Compile the question: The question rows lower to one fused C loop per question, built on the spot",named,,,,,,2026-12-21T20:23:09Z,claude/timelines
+timelines-engine,t2016-gpu,2016 Ask the video card: Columns live in GPU memory; group-bys are atomic adds in a compute shader,named,,,,,,2026-12-21T20:23:09Z,claude/timelines
+timelines-engine,t2019-incremental,"2019 Keep the answer warm: Each surface keeps its answer and folds in each admitted batch as a delta, so a refresh costs the batch, not the store",named,,,,,,2026-12-21T20:23:09Z,claude/timelines
+timelines-engine,t2026-rows,"2026 The plan is rows: Which timeline runs which question is itself a row chosen from column metadata; the engine is the pick, explained",named,,,,,,2026-12-21T20:23:10Z,claude/timelines

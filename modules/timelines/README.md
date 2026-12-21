@@ -1,0 +1,47 @@
+# Timelines: the engine under DERPYBase, rebuilt from scratch, many ways
+
+Will, 2026-12-21: everything inside the DERPYBase footprint (core and modules, [spec/footprint](../../spec/footprint/README.md)) is open to rebuilding from scratch, the way Studio was, and that includes the query engines we stand on today (SQLite in the kernel, DuckDB for big tables). Don't assume we'll beat DuckDB, but really try, more than one stab: "start from scratch from the 50s and try all the timelines."
+
+So each **timeline** is one road database history took (or could have), rebuilt by us for our own workloads and measured on the same data against the incumbents. Wins get folded in only with Will's go; losses are kept as data.
+
+## The pieces (rows first)
+
+| File | What it is |
+|---|---|
+| [`rows/tries.csv`](rows/tries.csv) | One row per timeline: era, year, the real systems it descends from, the idea, which foundation it would replace ([ground.csv](../../spec/footprint/rows/ground.csv)), which footprint parts it serves, who runs it, how deep it got (forks depths: named .. shipped), its command and its result. |
+| [`rows/workloads.csv`](rows/workloads.csv) | The shared questions, each with the incumbent SQL for DuckDB and SQLite and the footprint parts it stands for. |
+| [`rows/columns.csv`](rows/columns.csv) | The shared data as plain integer columns, so any engine in any language reads the same bytes. |
+| [`rows/results.csv`](rows/results.csv) | Every measured run: machine, scale, workload, engine, threads, load and query time, and whether it agreed with DuckDB. |
+| `make.py` | Makes the data: Gearwell-at-scale robots (synthetic, made by the scale kit's own generator; [how we make synthetic data](../../docs/33-how-we-make-synthetic-data.md)), coded to integer columns, plus the same tables in DuckDB and SQLite. Scale 20 = 3.7M claims, 2.9M member-months, 315k tall rows, in 10 s. |
+| `bench.py` | Runs every workload on DuckDB (1 thread and all), SQLite and every try with a command. DuckDB's answer is the reference: a try that disagrees is never timed as a win. |
+| [`tries/example/run.py`](tries/example/run.py) | The try contract in 30 lines. Copy it. |
+
+## The workloads
+
+| | Question | Stands for |
+|---|---|---|
+| W1 | Paid per member-month by county, county taken **as of each fact's own day** from the tall table | The signature tall-table question (store, current views, surfaces, the semantic model) |
+| W2 | The authoritative county on one day: approved beats proposed, then later valid_from, then later row | The kernel's authoritative view at scale |
+| W3 | Claims by category and year | The plain column-store home game, where DuckDB should shine; kept so we also see where we lose |
+| W4 | W1 again after a 1% append | Stores grow in batches; a timeline may keep the answer warm instead of recomputing |
+
+## The incumbents (cloud box, 4 cores, scale 20, 2026-12-21)
+
+| | DuckDB 1 thread | DuckDB 4 threads | SQLite |
+|---|---|---|---|
+| W1 | 262 ms | 82 ms | 6,750 ms |
+| W2 | 8.8 ms | 8.6 ms | 72 ms |
+| W3 | 49 ms | 14 ms | 1,991 ms |
+| W4 | 234 ms | 78 ms | 6,943 ms |
+
+W1 is where the kernel's own engine (SQLite) hurts most: 80x behind DuckDB. That gap, and W4's "recompute everything for a 1% batch", are the openings.
+
+## How to add a try
+
+1. Copy `tries/example/` to `tries/<try id>/` on a branch `timelines/<try id>/<who>` off this one. Any language; read the column files named in `manifest.json`.
+2. Print the answer as integer CSV on stdout, and one JSON line on stderr: `{"load_ms": .., "query_ms": [..]}`. `load_ms` is turning the shared columns into your own form, once; `query_ms` is each hot rep. For W4 a rep is taking `claims_append` and bringing the W1 answer up to date.
+3. Fill your row in `rows/tries.csv` (command, path, status), then `python make.py --scale 20` and `python bench.py --data /tmp/timelines-20 --tries <id> --machine <box>`. Results append to `rows/results.csv`.
+4. Go a level or two deeper on what looks promising (a second row `t1956-address-2` etc.), and record the roads in modules/forks (`fork:timelines-<try id>`).
+5. Fair play: report load time beside query time; a try that needs a prepared surface says so in `idea`; no try may skip the held or proposed rows the incumbent SQL handles.
+
+Nothing here replaces SQLite or DuckDB on master without Will's go.

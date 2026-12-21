@@ -92,8 +92,9 @@ def problems(d, stages, kinds, parts, targets, root=ROOT):
         for u in g['used_by'].split('|'):
             if u not in seen:
                 out.append(f'ground {g["id"]}: used_by names an unknown part {u}')
-        if g['tries'] and not os.path.exists(os.path.join(root, g['tries'])):
-            out.append(f'ground {g["id"]}: tries {g["tries"]} does not exist')
+        for t in filter(None, g['tries'].split('|')):
+            if not os.path.exists(os.path.join(root, t)):
+                out.append(f'ground {g["id"]}: tries {t} does not exist')
     for r in d['_roles']:
         if not r.get('from_scratch', '').strip():
             out.append(f'role {r["id"]} must say whether it is open to rebuilding from scratch')
@@ -162,7 +163,7 @@ def table(src, d, stages, kinds, parts):
     out += ['', '**What it stands on.** ' + ' '.join(f"**{s['label']}**: {s['means']}." for s in d['_sides']), '',
             '| Stands on | Kind | Side | Used by | Our tries so far | Note |', '|---|---|---|---|---|---|']
     for g in d['_ground']:
-        tries = f"[{posixpath.basename(g['tries'])}]({rel(src, g['tries'])})" if g['tries'] else 'none yet'
+        tries = ', '.join(f"[{posixpath.basename(t)}]({rel(src, t)})" for t in g['tries'].split('|') if t) or 'none yet'
         used = ', '.join(names.get(u, u) for u in g['used_by'].split('|'))
         out.append(f"| {g['thing']} | {g['kind']} | {sides.get(g['side'], {'label': g['side']})['label']} | {used} | {tries} | {g['note']} |")
     return '\n'.join(out)

@@ -1,0 +1,914 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DERPYBase Studio · Workout Wednesday</title><style>*{box-sizing:border-box}
+body{--bg:#edece5;--card:#fffef9;--ink:#152f30;--soft:#526565;--line:#dce2db;--accent:#006e62;--down:#ba3937;--shade:#e4f1ea;--heat:#514495;margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui;font-variant-numeric:tabular-nums}
+main{margin:3vh auto;padding:0 14px}
+header,footer,#sub,.row,figcaption,.axis{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{border-top:4px solid var(--ink);padding:14px 0;letter-spacing:1.5px;font-size:11px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 194px;gap:16px}
+article,aside{min-width:0;background:var(--card);padding:20px}
+aside{align-self:start;border-top:4px solid var(--accent)}
+h1{font:normal 36px/1.12 Georgia;margin:0 0 8px;letter-spacing:-1px}
+#sub{color:var(--accent);font-weight:650;margin-bottom:16px;flex-wrap:wrap}
+#plot{overflow:auto}
+footer,p,.axis,#feedback{font-size:12px;color:var(--soft)}
+footer{padding:15px 0;flex-wrap:wrap}
+a{color:var(--accent)}
+label,select,input,button{display:block;width:100%;font:inherit;color:inherit}
+label{font-size:13px;font-weight:600}
+form{display:grid;gap:13px}
+select,input,button{background:var(--card);border:1px solid var(--soft);padding:7px;border-radius:4px;cursor:pointer;min-width:0}
+select,input{margin-top:4px}
+button:hover,select:hover,input:hover,.row:hover,figure:hover,.picked{background:var(--shade)}
+button:active{transform:translateY(2px)}
+:focus-visible{outline:3px solid #d78519;outline-offset:-3px}
+#feedback{margin-top:15px;font-weight:600;color:var(--accent)}
+.row{border-top:1px solid var(--line);min-height:32px;font-size:13px}
+.row>span:first-child{width:105px}
+.row>strong{width:83px;text-align:right}
+.row>small{width:64px;text-align:right;font-size:12px}
+.row svg{flex:1;min-width:0}
+svg{display:block;width:100%;overflow:hidden}
+.axis{padding:6px 0}
+table{border-spacing:2px;font-size:11px;white-space:nowrap;width:100%}
+th{text-align:left;font-weight:550}
+td,th{padding:5px}
+thead th{text-align:center;position:sticky;top:0;background:var(--card)}
+tbody th{position:sticky;left:0;background:var(--card)}
+td{text-align:center;min-width:47px}
+td:last-child{min-width:108px;text-align:left;font-weight:bold}
+td:hover{outline:2px solid var(--ink)}
+.bar{display:grid;grid-template-columns:32% 1fr 25%;gap:5px;align-items:center;text-align:left;border:0;border-radius:0;margin:2px 0;font-size:13px}
+.bar i{height:20px;background:var(--accent)}
+.bar strong{text-align:right}
+.child{font-size:12px;padding:3px 7px 3px 18px}
+.child i{height:9px}
+h2{font-size:16px;border-top:1px solid var(--line);padding-top:14px;margin:12px 0 4px}
+.grid{display:grid;gap:1px;background:var(--line)}
+figure{margin:0;padding:8px;min-width:0;background:var(--card);cursor:crosshair}
+figcaption{font-size:12px;flex-wrap:wrap;gap:2px}
+output{display:block;color:var(--accent);font-size:12px;min-height:19px}
+.night{--bg:#0f1423;--card:#192338;--ink:#f0f5ff;--line:#344359;--accent:#75e6cf;--down:#ff9085;--soft:#b9c8dc;--shade:#293c55;--heat:#9f8aff;color-scheme:dark}
+.night h1{font:bold 28px system-ui;letter-spacing:-.6px}
+.night article{background:var(--bg);padding:12px 0}
+.night .grid{gap:9px;background:none}
+.night figure,.night .row,.night .bar{border-radius:8px;background-color:var(--card);margin-bottom:4px;padding:6px}
+.night .picked,.night button:hover,.night figure:hover,.night .row:hover{background:var(--shade)}
+.night .bar i{border-radius:20px}
+.night td{border-radius:6px}
+.night aside{border-radius:12px}
+@media(prefers-reduced-motion:no-preference){button,figure,.row{transition:background .15s,transform .12s}}
+@media(max-width:760px){main{margin:0 auto;padding:8px}.layout{display:flex;flex-direction:column}aside{order:-1;width:100%;padding:10px}form{grid-template-columns:repeat(auto-fit,minmax(128px,1fr));align-items:end}article{padding:10px;width:100%}p,#feedback{margin:5px 0}h1{font-size:27px}.row{gap:3px;font-size:11px}.row>span:first-child{width:76px}.row>strong{width:59px}.row>small{width:46px;font-size:10px}header{letter-spacing:.4px}}
+.grid{background:transparent}
+figure{border:1px solid var(--line)}
+.night .grid{gap:5px}
+.night figure{border:0}
+.night .row{display:grid;grid-template-columns:1fr auto auto;gap:1px 8px;padding:8px 12px}
+.night .row svg{grid-row:2;grid-column:1/-1;height:26px}
+.night .row>span:first-child{width:auto}
+.night .row>small{width:auto}
+.night .axis.comet{grid-column:1/-1}
+.night #plot.comets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:4px 9px}
+.night .bar{grid-template-columns:1fr auto;gap:3px}
+.night .bar i{grid-row:2;grid-column:1/-1;height:7px}
+.night .child{margin-left:6%;width:94%}
+.night td{padding:3px}
+.night .bubble{display:block;width:var(--diameter);height:var(--diameter);margin:0 auto 2px;border-radius:50%;background:var(--accent)}
+.night tbody tr:hover{background:var(--shade)}
+aside{position:sticky;top:10px}
+@media(max-width:760px){aside{position:static}}
+tbody td:last-child,thead th:last-child{position:sticky;right:0;background-color:var(--card)!important}
+thead th{z-index:1}
+@media(max-width:550px){tbody td:last-child,thead th:last-child{position:static}}
+@media(prefers-reduced-motion:reduce){button:active{transform:none;background:var(--shade)}}
+
+#feelctl,#feelmenu{display:none!important}
+</style>
+<main><header><b>DERPYBASE &nbsp; / &nbsp; STUDIO</b><span id="edition"></span></header>
+<div class="layout"><article><h1></h1><div id="sub"></div><div id="plot"></div></article>
+<aside><form id="controls"></form><div id="feedback" role="status"></div><p id="note"></p></aside></div>
+<footer></footer></main>
+<script>window.FEEL_ROWS={"themes":[{"theme":"studio","name":"Studio","look":"","sound_pack":"mallets","motion_set":"calm","kind":"pro","description":"Soft round notes and clear lines. The default."},{"theme":"boardroom","name":"Boardroom","look":"boardroom","sound_pack":"clicks","motion_set":"subtle","kind":"pro","description":"Navy and square. Clicks only and no travelling lines."},{"theme":"paper","name":"Paper","look":"paper","sound_pack":"wood","motion_set":"subtle","kind":"pro","description":"Warm paper and a serif face. Short woody knocks."},{"theme":"night","name":"Night shift","look":"night","sound_pack":"low","motion_set":"calm","kind":"pro","description":"The default look in the dark with a lower and softer sound."},{"theme":"contrast","name":"High contrast","look":"contrast","sound_pack":"clicks","motion_set":"subtle","kind":"pro","description":"Black and white with yellow marks and thick outlines. Clicks only."},{"theme":"amber","name":"Amber","look":"amber","sound_pack":"relay","motion_set":"full","kind":"fun","description":"Amber phosphor on black and all rectangles like an old radio. Relay clicks."},{"theme":"eightbit","name":"8-bit","look":"eightbit","sound_pack":"mouth","motion_set":"full","kind":"fun","description":"A dark console where a small synthesised voice does every noise itself. Pew. Zoooom. Whee!"},{"theme":"mycelium","name":"Mycelium","look":"mycelium","sound_pack":"squish","motion_set":"full","kind":"fun","description":"Fungus: soft uneven shapes and damp little sounds."},{"theme":"greenhouse","name":"Greenhouse","look":"greenhouse","sound_pack":"rustle","motion_set":"full","kind":"fun","description":"Plants: leaf corners and a rustle of leaves."},{"theme":"meat","name":"Meat","look":"meat","sound_pack":"heart","motion_set":"full","kind":"fun","description":"Marbled pinks and a heartbeat under everything."},{"theme":"fuzzy","name":"Fuzzy","look":"fuzzy","sound_pack":"boop","motion_set":"full","kind":"fun","description":"Felt and round corners. Everything boops."},{"theme":"arcade","name":"Arcade","look":"arcade","sound_pack":"chips","motion_set":"full","kind":"fun","description":"Neon pixels with hard shadows and square-wave chips."},{"theme":"blueprint","name":"Blueprint","look":"blueprint","sound_pack":"pencil","motion_set":"subtle","kind":"fun","description":"White lines on drafting blue. Pencil ticks."},{"theme":"musictoy","name":"Music toy","look":"musictoy","sound_pack":"toy","motion_set":"toy","kind":"fun","description":"A step mixer whose beats are rows of notes. Each player is a dot that moves from pad to pad as a flow. Always in key."},{"theme":"quiet","name":"Quiet","look":"","sound_pack":"silent","motion_set":"still","kind":"pro","description":"No sound and nothing moves. Changes are still marked by colour and badges."},{"theme":"ink","name":"Ink","look":"ink","sound_pack":"clicks","motion_set":"subtle","kind":"pro","description":"Off-white, one red-ink accent and thin rules. Nothing extra on screen."},{"theme":"terminal","name":"Terminal","look":"terminal","sound_pack":"clicks","motion_set":"subtle","kind":"pro","description":"A dark monospaced cockpit with green marks, dense and quiet."},{"theme":"stage","name":"Stage","look":"stage","sound_pack":"mallets","motion_set":"calm","kind":"pro","description":"Big type and projector-safe contrast, for building in front of a room."},{"theme":"chalkboard","name":"Chalkboard","look":"chalkboard","sound_pack":"wood","motion_set":"calm","kind":"pro","description":"A green board, chalk-yellow marks and a face made to be easy to read."},{"theme":"ledger","name":"Ledger","look":"ledger","sound_pack":"pencil","motion_set":"subtle","kind":"pro","description":"Square corners, grid lines and green-bar rows, for people who think in spreadsheets."},{"theme":"trattoria","name":"Trattoria","look":"trattoria","sound_pack":"mallets","motion_set":"calm","kind":"fun","description":"Fresh dough, tomato red and a menu in serif. The pasta room's own page."}],"sound_packs":[{"pack":"mallets","cue":"*","voice":"=","transpose":"0","gain":"1","decay":"1","wave":""},{"pack":"mallets","cue":"tap","voice":"=","transpose":"0","gain":"2.2","decay":"1","wave":""},{"pack":"mallets","cue":"mark","voice":"note","transpose":"0","gain":"0.45","decay":"0.6","wave":""},{"pack":"chips","cue":"*","voice":"=","transpose":"0","gain":"0.8","decay":"0.7","wave":"square"},{"pack":"chips","cue":"tap","voice":"tap","transpose":"12","gain":"1.8","decay":"0.7","wave":"square"},{"pack":"chips","cue":"note","voice":"blip","transpose":"0","gain":"1.5","decay":"1.4","wave":"square"},{"pack":"chips","cue":"mark","voice":"blip","transpose":"12","gain":"0.7","decay":"0.6","wave":"square"},{"pack":"chips","cue":"done","voice":"done","transpose":"12","gain":"0.7","decay":"0.6","wave":"square"},{"pack":"chips","cue":"refuse","voice":"refuse","transpose":"-12","gain":"0.9","decay":"1","wave":"square"},{"pack":"chips","cue":"bonk","voice":"bonk","transpose":"-12","gain":"0.9","decay":"1","wave":"square"},{"pack":"wood","cue":"*","voice":"=","transpose":"-5","gain":"1","decay":"0.55","wave":"triangle"},{"pack":"wood","cue":"tap","voice":"=","transpose":"-5","gain":"2","decay":"0.6","wave":"triangle"},{"pack":"wood","cue":"mark","voice":"note","transpose":"-5","gain":"0.5","decay":"0.4","wave":"triangle"},{"pack":"wood","cue":"wave","voice":"wave","transpose":"-5","gain":"1.2","decay":"0.8","wave":"triangle"},{"pack":"wood","cue":"refuse","voice":"refuse","transpose":"0","gain":"1","decay":"1","wave":"triangle"},{"pack":"wood","cue":"bonk","voice":"bonk","transpose":"0","gain":"1","decay":"1","wave":"triangle"},{"pack":"relay","cue":"*","voice":"=","transpose":"-12","gain":"0.8","decay":"0.5","wave":"square"},{"pack":"relay","cue":"tap","voice":"tap","transpose":"-12","gain":"2","decay":"0.6","wave":"square"},{"pack":"relay","cue":"snap","voice":"drop","transpose":"-5","gain":"1.4","decay":"0.7","wave":"square"},{"pack":"relay","cue":"note","voice":"blip","transpose":"-12","gain":"1.5","decay":"0.9","wave":"square"},{"pack":"relay","cue":"mark","voice":"blip","transpose":"0","gain":"0.35","decay":"0.4","wave":"square"},{"pack":"relay","cue":"wave","voice":"morph","transpose":"-12","gain":"0.8","decay":"0.5","wave":"square"},{"pack":"relay","cue":"morph","voice":"blip","transpose":"-12","gain":"1.3","decay":"1.5","wave":"square"},{"pack":"relay","cue":"done","voice":"done","transpose":"-12","gain":"0.9","decay":"0.5","wave":"square"},{"pack":"relay","cue":"refuse","voice":"refuse","transpose":"-5","gain":"1","decay":"1","wave":"square"},{"pack":"relay","cue":"bonk","voice":"bonk","transpose":"-5","gain":"1.2","decay":"1.3","wave":"square"},{"pack":"squish","cue":"*","voice":"squelch","transpose":"0","gain":"1","decay":"1","wave":""},{"pack":"squish","cue":"tap","voice":"squelch","transpose":"7","gain":"0.6","decay":"0.5","wave":""},{"pack":"squish","cue":"tick","voice":"tick","transpose":"0","gain":"1.2","decay":"1","wave":""},{"pack":"squish","cue":"tab","voice":"boop","transpose":"-7","gain":"0.7","decay":"0.7","wave":""},{"pack":"squish","cue":"snap","voice":"squelch","transpose":"-5","gain":"1.1","decay":"1.2","wave":""},{"pack":"squish","cue":"unsnap","voice":"drop","transpose":"0","gain":"1","decay":"1","wave":""},{"pack":"squish","cue":"pin","voice":"ping","transpose":"-12","gain":"0.8","decay":"0.6","wave":"sine"},{"pack":"squish","cue":"note","voice":"squelch","transpose":"0","gain":"1","decay":"1","wave":""},{"pack":"squish","cue":"mark","voice":"squelch","transpose":"5","gain":"0.5","decay":"0.6","wave":""},{"pack":"squish","cue":"refuse","voice":"refuse","transpose":"-7","gain":"1","decay":"1.5","wave":""},{"pack":"squish","cue":"bonk","voice":"bonk","transpose":"-7","gain":"1","decay":"1.4","wave":""},{"pack":"squish","cue":"done","voice":"done","transpose":"-12","gain":"0.9","decay":"1.4","wave":""},{"pack":"squish","cue":"wave","voice":"morph","transpose":"-12","gain":"0.8","decay":"1","wave":""},{"pack":"heart","cue":"*","voice":"=","transpose":"-12","gain":"1","decay":"1.2","wave":""},{"pack":"heart","cue":"tap","voice":"drop","transpose":"-5","gain":"0.6","decay":"0.8","wave":""},{"pack":"heart","cue":"snap","voice":"drop","transpose":"0","gain":"1.1","decay":"1","wave":""},{"pack":"heart","cue":"note","voice":"boop","transpose":"-12","gain":"1.1","decay":"1","wave":""},{"pack":"heart","cue":"mark","voice":"boop","transpose":"-12","gain":"0.5","decay":"0.6","wave":""},{"pack":"heart","cue":"wave","voice":"wave","transpose":"-12","gain":"1.2","decay":"1.2","wave":""},{"pack":"heart","cue":"refuse","voice":"refuse","transpose":"-7","gain":"1.2","decay":"1.6","wave":""},{"pack":"heart","cue":"bonk","voice":"bonk","transpose":"-7","gain":"1.2","decay":"1.4","wave":""},{"pack":"boop","cue":"*","voice":"boop","transpose":"0","gain":"0.8","decay":"1","wave":""},{"pack":"boop","cue":"tap","voice":"boop","transpose":"12","gain":"0.4","decay":"0.4","wave":""},{"pack":"boop","cue":"tick","voice":"tick","transpose":"0","gain":"1","decay":"1","wave":""},{"pack":"boop","cue":"tab","voice":"tab","transpose":"-12","gain":"0.9","decay":"1.2","wave":"sine"},{"pack":"boop","cue":"snap","voice":"snap","transpose":"-12","gain":"0.9","decay":"1.3","wave":"sine"},{"pack":"boop","cue":"unsnap","voice":"boop","transpose":"-5","gain":"0.7","decay":"1","wave":""},{"pack":"boop","cue":"pin","voice":"pin","transpose":"-12","gain":"0.9","decay":"0.8","wave":"sine"},{"pack":"boop","cue":"mark","voice":"boop","transpose":"5","gain":"0.4","decay":"0.6","wave":""},{"pack":"boop","cue":"refuse","voice":"refuse","transpose":"5","gain":"0.8","decay":"1.3","wave":""},{"pack":"boop","cue":"bonk","voice":"bonk","transpose":"5","gain":"0.9","decay":"1.2","wave":""},{"pack":"boop","cue":"done","voice":"done","transpose":"0","gain":"0.8","decay":"1.3","wave":""},{"pack":"boop","cue":"wave","voice":"morph","transpose":"5","gain":"0.7","decay":"0.8","wave":""},{"pack":"pencil","cue":"*","voice":"tap","transpose":"7","gain":"1.8","decay":"0.7","wave":""},{"pack":"pencil","cue":"tab","voice":"tap","transpose":"-5","gain":"1.8","decay":"1","wave":""},{"pack":"pencil","cue":"snap","voice":"snap","transpose":"0","gain":"0.7","decay":"0.5","wave":"triangle"},{"pack":"pencil","cue":"note","voice":"note","transpose":"12","gain":"0.5","decay":"0.25","wave":"triangle"},{"pack":"pencil","cue":"mark","voice":"note","transpose":"12","gain":"0.3","decay":"0.2","wave":"triangle"},{"pack":"pencil","cue":"pin","voice":"tap","transpose":"5","gain":"2","decay":"1","wave":""},{"pack":"pencil","cue":"refuse","voice":"refuse","transpose":"5","gain":"0.9","decay":"0.8","wave":""},{"pack":"pencil","cue":"bonk","voice":"bonk","transpose":"0","gain":"1","decay":"1","wave":""},{"pack":"pencil","cue":"done","voice":"done","transpose":"12","gain":"0.6","decay":"0.3","wave":"triangle"},{"pack":"pencil","cue":"wave","voice":"wave","transpose":"0","gain":"0.8","decay":"0.6","wave":""},{"pack":"pencil","cue":"morph","voice":"wave","transpose":"0","gain":"0.6","decay":"0.7","wave":""},{"pack":"derp","cue":"*","voice":"doo","transpose":"0","gain":"1","decay":"1","wave":""},{"pack":"derp","cue":"tap","voice":"bip","transpose":"0","gain":"1","decay":"1","wave":""},{"pack":"derp","cue":"tick","voice":"bip","transpose":"7","gain":"0.5","decay":"0.5","wave":""},{"pack":"derp","cue":"tab","voice":"bip","transpose":"-5","gain":"1","decay":"1.4","wave":""},{"pack":"derp","cue":"mark","voice":"bip","transpose":"12","gain":"0.35","decay":"0.5","wave":""},{"pack":"derp","cue":"note","voice":"doo","transpose":"0","gain":"0.9","decay":"0.8","wave":""},{"pack":"derp","cue":"snap","voice":"doobly","transpose":"0","gain":"1","decay":"0.8","wave":""},{"pack":"derp","cue":"unsnap","voice":"doo","transpose":"-5","gain":"0.8","decay":"1","wave":""},{"pack":"derp","cue":"pin","voice":"doobly","transpose":"5","gain":"1","decay":"0.9","wave":""},{"pack":"derp","cue":"wave","voice":"woo","transpose":"0","gain":"1","decay":"0.4","wave":""},{"pack":"derp","cue":"morph","voice":"woo","transpose":"0","gain":"1","decay":"0.8","wave":""},{"pack":"derp","cue":"start","voice":"woo","transpose":"-5","gain":"1","decay":"0.55","wave":""},{"pack":"derp","cue":"done","voice":"doobly","transpose":"7","gain":"1","decay":"1","wave":""},{"pack":"derp","cue":"clear","voice":"woo","transpose":"-3","gain":"0.8","decay":"0.4","wave":""},{"pack":"derp","cue":"refuse","voice":"nuhuh","transpose":"0","gain":"1","decay":"1","wave":""},{"pack":"derp","cue":"bonk","voice":"nuhuh","transpose":"-4","gain":"0.8","decay":"0.6","wave":""},{"pack":"derp","cue":"drop","voice":"doo","transpose":"-7","gain":"1","decay":"0.8","wave":""},{"pack":"low","cue":"*","voice":"=","transpose":"-17","gain":"1","decay":"1.2","wave":"sine"},{"pack":"low","cue":"tap","voice":"=","transpose":"-17","gain":"2","decay":"1","wave":""},{"pack":"low","cue":"mark","voice":"note","transpose":"-17","gain":"0.4","decay":"0.7","wave":"sine"},{"pack":"low","cue":"refuse","voice":"=","transpose":"-9","gain":"1","decay":"1.2","wave":""},{"pack":"low","cue":"bonk","voice":"=","transpose":"-9","gain":"1","decay":"1.2","wave":""},{"pack":"clicks","cue":"*","voice":"clk","transpose":"0","gain":"1","decay":"1","wave":""},{"pack":"clicks","cue":"tap","voice":"clk","transpose":"0","gain":"0.8","decay":"0.8","wave":""},{"pack":"clicks","cue":"tab","voice":"clk","transpose":"5","gain":"1","decay":"1","wave":""},{"pack":"clicks","cue":"snap","voice":"clk","transpose":"-5","gain":"1.5","decay":"1.2","wave":""},{"pack":"clicks","cue":"unsnap","voice":"clk","transpose":"-7","gain":"1","decay":"1","wave":""},{"pack":"clicks","cue":"pin","voice":"clk","transpose":"12","gain":"1.2","decay":"1","wave":""},{"pack":"clicks","cue":"note","voice":"clk","transpose":"0","gain":"1.1","decay":"1","wave":""},{"pack":"clicks","cue":"mark","voice":"clk","transpose":"12","gain":"0.4","decay":"0.6","wave":""},{"pack":"clicks","cue":"wave","voice":"clack","transpose":"0","gain":"0.8","decay":"0.7","wave":""},{"pack":"clicks","cue":"morph","voice":"clk","transpose":"7","gain":"1","decay":"1.4","wave":""},{"pack":"clicks","cue":"refuse","voice":"clack","transpose":"-7","gain":"1.2","decay":"1.2","wave":""},{"pack":"clicks","cue":"bonk","voice":"clk","transpose":"-12","gain":"1.3","decay":"1.6","wave":""},{"pack":"clicks","cue":"done","voice":"clack","transpose":"12","gain":"1","decay":"1.3","wave":""},{"pack":"clicks","cue":"clear","voice":"clack","transpose":"5","gain":"0.9","decay":"0.8","wave":""},{"pack":"rustle","cue":"*","voice":"swish","transpose":"0","gain":"1","decay":"1","wave":""},{"pack":"rustle","cue":"tap","voice":"swish","transpose":"0","gain":"0.5","decay":"0.4","wave":""},{"pack":"rustle","cue":"tab","voice":"swish","transpose":"-7","gain":"0.9","decay":"1.4","wave":""},{"pack":"rustle","cue":"snap","voice":"drop","transpose":"5","gain":"1","decay":"1","wave":""},{"pack":"rustle","cue":"unsnap","voice":"swish","transpose":"-12","gain":"0.8","decay":"1","wave":""},{"pack":"rustle","cue":"pin","voice":"swish","transpose":"12","gain":"1","decay":"1.8","wave":""},{"pack":"rustle","cue":"note","voice":"swish","transpose":"0","gain":"1","decay":"0.9","wave":""},{"pack":"rustle","cue":"mark","voice":"swish","transpose":"5","gain":"0.4","decay":"0.5","wave":""},{"pack":"rustle","cue":"wave","voice":"morph","transpose":"-5","gain":"0.8","decay":"0.8","wave":""},{"pack":"rustle","cue":"refuse","voice":"refuse","transpose":"0","gain":"1","decay":"1","wave":"triangle"},{"pack":"rustle","cue":"bonk","voice":"bonk","transpose":"0","gain":"1","decay":"1","wave":"triangle"},{"pack":"rustle","cue":"done","voice":"swish","transpose":"5","gain":"1","decay":"2.2","wave":""},{"pack":"mouth","cue":"*","voice":"pip","transpose":"0","gain":"1","decay":"1","wave":""},{"pack":"mouth","cue":"tap","voice":"pip","transpose":"0","gain":"0.8","decay":"1","wave":""},{"pack":"mouth","cue":"tick","voice":"pip","transpose":"7","gain":"0.5","decay":"0.8","wave":""},{"pack":"mouth","cue":"tab","voice":"vwoo","transpose":"0","gain":"0.9","decay":"0.55","wave":""},{"pack":"mouth","cue":"mark","voice":"pip","transpose":"12","gain":"0.35","decay":"0.8","wave":""},{"pack":"mouth","cue":"note","voice":"la","transpose":"0","gain":"0.9","decay":"1","wave":""},{"pack":"mouth","cue":"snap","voice":"pew","transpose":"0","gain":"1","decay":"1","wave":""},{"pack":"mouth","cue":"unsnap","voice":"boing","transpose":"0","gain":"0.9","decay":"1","wave":""},{"pack":"mouth","cue":"pin","voice":"bing","transpose":"0","gain":"1","decay":"1","wave":""},{"pack":"mouth","cue":"wave","voice":"zoom","transpose":"0","gain":"1","decay":"1","wave":""},{"pack":"mouth","cue":"morph","voice":"whee","transpose":"0","gain":"1","decay":"1","wave":""},{"pack":"mouth","cue":"start","voice":"yay","transpose":"0","gain":"1","decay":"1","wave":""},{"pack":"mouth","cue":"done","voice":"tada","transpose":"0","gain":"1","decay":"1","wave":""},{"pack":"mouth","cue":"clear","voice":"hehe","transpose":"0","gain":"1","decay":"1","wave":""},{"pack":"mouth","cue":"refuse","voice":"uhoh","transpose":"0","gain":"1","decay":"1","wave":""},{"pack":"mouth","cue":"bonk","voice":"nope","transpose":"0","gain":"0.9","decay":"1","wave":""},{"pack":"mouth","cue":"drop","voice":"boing","transpose":"-5","gain":"0.9","decay":"0.8","wave":""},{"pack":"toy","cue":"*","voice":"bell","transpose":"0","gain":"1","decay":"1","wave":""},{"pack":"toy","cue":"tap","voice":"bell","transpose":"12","gain":"0.4","decay":"0.3","wave":""},{"pack":"toy","cue":"tick","voice":"bell","transpose":"12","gain":"0.3","decay":"0.2","wave":""},{"pack":"toy","cue":"tab","voice":"bell","transpose":"-5","gain":"0.7","decay":"0.6","wave":""},{"pack":"toy","cue":"snap","voice":"bell","transpose":"0","gain":"1","decay":"0.8","wave":""},{"pack":"toy","cue":"unsnap","voice":"bell","transpose":"-7","gain":"0.8","decay":"0.6","wave":""},{"pack":"toy","cue":"pin","voice":"jingle","transpose":"0","gain":"1","decay":"1","wave":""},{"pack":"toy","cue":"note","voice":"bell","transpose":"0","gain":"1","decay":"1","wave":""},{"pack":"toy","cue":"mark","voice":"bell","transpose":"12","gain":"0.35","decay":"0.3","wave":""},{"pack":"toy","cue":"wave","voice":"jingle","transpose":"-5","gain":"0.8","decay":"0.8","wave":""},{"pack":"toy","cue":"morph","voice":"jingle","transpose":"5","gain":"0.8","decay":"1","wave":""},{"pack":"toy","cue":"done","voice":"jingle","transpose":"7","gain":"1","decay":"1.3","wave":""},{"pack":"toy","cue":"clear","voice":"bell","transpose":"-12","gain":"0.9","decay":"1.2","wave":""},{"pack":"toy","cue":"refuse","voice":"refuse","transpose":"12","gain":"0.9","decay":"1","wave":"triangle"},{"pack":"toy","cue":"bonk","voice":"bonk","transpose":"12","gain":"0.9","decay":"1","wave":"triangle"},{"pack":"silent","cue":"*","voice":"none","transpose":"0","gain":"0","decay":"0","wave":""}],"motion_sets":[{"set":"full","trick":"press_ripple","on":"1"},{"set":"full","trick":"origin_ring","on":"1"},{"set":"full","trick":"wave_lines","on":"1"},{"set":"full","trick":"tile_pulse","on":"1"},{"set":"full","trick":"cell_flash","on":"1"},{"set":"full","trick":"refusal_nod","on":"1"},{"set":"full","trick":"flow_streams","on":"1"},{"set":"full","trick":"snap_ring","on":"1"},{"set":"full","trick":"tab_slide","on":"1"},{"set":"full","trick":"view_fade","on":"1"},{"set":"full","trick":"pop_in","on":"1"},{"set":"full","trick":"mark_tones","on":"0"},{"set":"subtle","trick":"press_ripple","on":"0"},{"set":"subtle","trick":"origin_ring","on":"0"},{"set":"subtle","trick":"wave_lines","on":"0"},{"set":"subtle","trick":"tile_pulse","on":"1"},{"set":"subtle","trick":"cell_flash","on":"1"},{"set":"subtle","trick":"refusal_nod","on":"1"},{"set":"subtle","trick":"flow_streams","on":"1"},{"set":"subtle","trick":"snap_ring","on":"0"},{"set":"subtle","trick":"tab_slide","on":"1"},{"set":"subtle","trick":"view_fade","on":"1"},{"set":"subtle","trick":"pop_in","on":"1"},{"set":"subtle","trick":"mark_tones","on":"0"},{"set":"still","trick":"press_ripple","on":"0"},{"set":"still","trick":"origin_ring","on":"0"},{"set":"still","trick":"wave_lines","on":"0"},{"set":"still","trick":"tile_pulse","on":"0"},{"set":"still","trick":"cell_flash","on":"0"},{"set":"still","trick":"refusal_nod","on":"0"},{"set":"still","trick":"flow_streams","on":"0"},{"set":"still","trick":"snap_ring","on":"0"},{"set":"still","trick":"tab_slide","on":"0"},{"set":"still","trick":"view_fade","on":"0"},{"set":"still","trick":"pop_in","on":"0"},{"set":"still","trick":"mark_tones","on":"0"},{"set":"full","trick":"stream_auto","on":"1"},{"set":"full","trick":"ui_sounds","on":"0"},{"set":"full","trick":"tile_notes","on":"1"},{"set":"subtle","trick":"stream_auto","on":"0"},{"set":"subtle","trick":"ui_sounds","on":"0"},{"set":"subtle","trick":"tile_notes","on":"0"},{"set":"still","trick":"stream_auto","on":"0"},{"set":"still","trick":"ui_sounds","on":"0"},{"set":"still","trick":"tile_notes","on":"0"},{"set":"calm","trick":"press_ripple","on":"0"},{"set":"calm","trick":"origin_ring","on":"0"},{"set":"calm","trick":"wave_lines","on":"1"},{"set":"calm","trick":"tile_pulse","on":"1"},{"set":"calm","trick":"cell_flash","on":"1"},{"set":"calm","trick":"refusal_nod","on":"1"},{"set":"calm","trick":"flow_streams","on":"1"},{"set":"calm","trick":"snap_ring","on":"0"},{"set":"calm","trick":"tab_slide","on":"1"},{"set":"calm","trick":"view_fade","on":"1"},{"set":"calm","trick":"pop_in","on":"1"},{"set":"calm","trick":"mark_tones","on":"0"},{"set":"calm","trick":"stream_auto","on":"0"},{"set":"calm","trick":"ui_sounds","on":"0"},{"set":"calm","trick":"tile_notes","on":"0"},{"set":"toy","trick":"press_ripple","on":"1"},{"set":"toy","trick":"origin_ring","on":"1"},{"set":"toy","trick":"wave_lines","on":"1"},{"set":"toy","trick":"tile_pulse","on":"1"},{"set":"toy","trick":"cell_flash","on":"1"},{"set":"toy","trick":"refusal_nod","on":"1"},{"set":"toy","trick":"flow_streams","on":"1"},{"set":"toy","trick":"snap_ring","on":"1"},{"set":"toy","trick":"tab_slide","on":"1"},{"set":"toy","trick":"view_fade","on":"1"},{"set":"toy","trick":"pop_in","on":"1"},{"set":"toy","trick":"mark_tones","on":"1"},{"set":"toy","trick":"stream_auto","on":"1"},{"set":"toy","trick":"ui_sounds","on":"1"},{"set":"toy","trick":"tile_notes","on":"1"}],"tricks":[{"trick":"press_ripple","label":"Press ripple","what":"A ring where you press"},{"trick":"origin_ring","label":"Filter ring","what":"A ring opens where a filter starts"},{"trick":"wave_lines","label":"Wave lines","what":"A line runs from the click to every tile the filter reaches"},{"trick":"tile_pulse","label":"Tile pulse","what":"A tile glows as the filter lands on it"},{"trick":"cell_flash","label":"Changed cells","what":"Cells whose text changed flash once"},{"trick":"refusal_nod","label":"Refusal nod","what":"A tile the filter can't reach nods its badge"},{"trick":"flow_streams","label":"Flow streams","what":"Dashes run along a flow band the way members move"},{"trick":"snap_ring","label":"Snap ring","what":"A ring around a piece that snaps in"},{"trick":"tab_slide","label":"Sliding tab marker","what":"The tab marker slides to the tab you open"},{"trick":"view_fade","label":"View fade","what":"A tab's view fades in"},{"trick":"pop_in","label":"Pop-in","what":"Menus and toasts pop in"},{"trick":"mark_tones","label":"Mark tones","what":"With sound on a mark plays a note as high as its value when you point at it"},{"trick":"stream_auto","label":"Streams after a redraw","what":"Flow bands stream once every time the chart redraws (they always stream under the pointer and on a pick)"},{"trick":"ui_sounds","label":"Button and menu sounds","what":"With sound on presses and tabs and menus and switches each make a small sound"},{"trick":"tile_notes","label":"A note per tile","what":"With sound on each tile a filter reaches plays its own rising note"}],"cues":[{"cue":"tap","caption":"","when":"A plain press"},{"cue":"tick","caption":"","when":"A slider step"},{"cue":"tab","caption":"tab opens","when":"A tab opens"},{"cue":"open","caption":"menu opens","when":"A menu or panel opens"},{"cue":"close","caption":"menu closes","when":"A menu or panel closes"},{"cue":"toggle","caption":"switch","when":"A setting is switched"},{"cue":"snap","caption":"piece snaps in","when":"A piece fits and snaps into the sentence"},{"cue":"unsnap","caption":"piece comes out","when":"A piece leaves the sentence"},{"cue":"refuse","caption":"won't fit","when":"A piece or an action is refused"},{"cue":"bonk","caption":"tile can't use that filter","when":"A filter reaches a tile that can't use it"},{"cue":"wave","caption":"filter spreads","when":"A slicer or cross-filter changes"},{"cue":"note","caption":"tile updated","when":"A tile takes the filter (one note per tile and rising)"},{"cue":"clear","caption":"filter cleared","when":"Every filter is cleared"},{"cue":"pin","caption":"pinned to the dashboard","when":"A view is pinned"},{"cue":"start","caption":"build starts","when":"The AI build or a replay starts"},{"cue":"done","caption":"done","when":"The AI build or a replay finishes or a theme is applied"},{"cue":"morph","caption":"chart changes shape","when":"The flow chart changes mode"},{"cue":"drop","caption":"node dropped","when":"A node is dropped"},{"cue":"mark","caption":"","when":"A mark under the pointer (higher for a bigger value)"}]};
+// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// Feel: the game-feel layer for DERPYBase Studio. It adds what a player expects from a good game and changes no number:
+//  - sound: a small set of cues, every one synthesised here with the Web Audio API (no samples, no files, nothing
+//    borrowed). Off by default; one button in the header turns it on, and the choice is remembered;
+//  - a wave on the Dashboard: when a slicer or a cross-filter changes, a line runs from where you clicked to every tile
+//    it reaches, the tile pulses as it lands, and the cells whose text changed flash. A tile the filter can't reach gets
+//    a grey line that stops short and its "not filtered" badge nods, so the refusal is felt as well as read;
+//  - streams on the Flows tab: light dashes run along a band in the direction members move (on hover, on a pick, and
+//    once after each redraw), so a flow chart shows which way it flows;
+//  - press, hover, pop-in and focus feedback, a sliding tab marker, a progress strip while the AI builds or a replay
+//    runs, and a pulse where a piece snaps in.
+// It is an observer: it wraps renderDash, switchTab, pin, runAgent and toast, and reads DASH.plan for what each tile
+// did with a filter. Everything it draws is pointer-events:none and aria-hidden. "Less motion" (the header button, or
+// the system's reduced-motion setting) removes every moving thing and keeps the still cues.
+// Runs after the other modules. On a page without Studio's globals it still gives sound, ripples and the two buttons.
+'use strict';
+(function(){
+if (window.FEEL) return;
+const store = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }};
+const mm = window.matchMedia ? window.matchMedia.bind(window) : null;
+const osCalm = () => !!(mm && mm('(prefers-reduced-motion: reduce)').matches);
+const FEEL = window.FEEL = {sound: store.get('derpy-sound') === 'on', less: store.get('derpy-motion') === 'less', log: [], t0: performance.now(), busy: 0, volume: (v => v == null || isNaN(+v) ? .12 : Math.max(0, Math.min(1, +v)))(store.get('derpy-volume'))};
+FEEL.calm = () => FEEL.less || osCalm();
+// ------------------------------------------------------------------ themes are rows
+// feel/themes.csv, sound_packs.csv, motion_sets.csv and tricks.csv, embedded by embed.py as window.FEEL_ROWS. A theme
+// names a sound pack and a motion set. A sound pack row says which voice a cue plays and how (transpose in semitones,
+// gain, decay, wave shape); a motion set row turns one trick on or off. The dashboard has one theme; a tile, or any
+// element with data-feel="theme", can have its own. Menu choices over the theme (another pack, a trick on or off) are
+// kept beside it and saved in the browser.
+const ROWS = window.FEEL_ROWS || {themes: [{theme: 'studio', name: 'Studio', sound_pack: 'mallets', motion_set: 'full', description: ''}], sound_packs: [{pack: 'mallets', cue: '*', voice: '=', transpose: 0, gain: 1, decay: 1, wave: ''}], motion_sets: [], tricks: []};
+FEEL.rows = ROWS;
+const THEME = {}, PACK = {}, SET = {}; ROWS.themes.forEach(t => { THEME[t.theme] = t; });
+ROWS.sound_packs.forEach(r => { (PACK[r.pack] = PACK[r.pack] || {})[r.cue] = {voice: r.voice, k: Math.pow(2, (+r.transpose || 0) / 12), g: r.gain === '' ? 1 : +r.gain, d: r.decay === '' ? 1 : +r.decay, wave: r.wave || ''}; });
+ROWS.motion_sets.forEach(r => { (SET[r.set] = SET[r.set] || {})[r.trick] = String(r.on) === '1'; });
+const saved = (() => { try { return JSON.parse(store.get('derpy-feel') || '{}') || {}; } catch (e) { return {}; } })();
+const ASK = (() => { try { return new URLSearchParams(location.search).get('feel'); } catch (e) { return null; } })();
+FEEL.theme = THEME[ASK] ? ASK : THEME[saved.theme] ? saved.theme : ROWS.themes[0].theme; FEEL.pack = PACK[saved.pack] ? saved.pack : null; FEEL.tricks = saved.tricks && typeof saved.tricks === 'object' ? saved.tricks : {};
+const save = () => store.set('derpy-feel', JSON.stringify({theme: FEEL.theme, pack: FEEL.pack, tricks: FEEL.tricks}));
+// the theme in force at an element: its own or its nearest ancestor's data-feel, else the dashboard's
+const host = el => el && el.closest ? el.closest('[data-feel]') : null; // the nearest element that carries its own theme
+FEEL.themeAt = el => { const h = host(el), id = h && h.dataset.feel; return THEME[id] ? id : FEEL.theme; };
+const own = el => { const h = host(el); return !!(h && THEME[h.dataset.feel]); };
+FEEL.packAt = el => own(el) ? THEME[FEEL.themeAt(el)].sound_pack : FEEL.pack || THEME[FEEL.theme].sound_pack;
+// whether a trick runs at an element. Less motion wins over everything (mark tones are sound, not motion).
+const SOUND_TRICK = {mark_tones: 1, ui_sounds: 1, tile_notes: 1}; // these are sound, not motion
+FEEL.on = (trick, el) => { if (!SOUND_TRICK[trick] && FEEL.calm()) return false; const s = SET[THEME[FEEL.themeAt(el)].motion_set] || {};
+  if (!own(el) && trick in FEEL.tricks) return !!FEEL.tricks[trick]; return trick in s ? s[trick] : true; };
+// a look is dark when its panel is: dark looks get lightened status colours and dark tints (feel/skin.py)
+function isDark(look){ const p = ((window.FEEL_ROWS && window.FEEL_ROWS.looks) || []).find(r => r.look === look && r.var === 'f-panel'); if (!p) return false; const h = p.value.replace('#', ''), v = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2] < .4; }
+FEEL.isDark = isDark;
+// Varied colours: when the theme has no look of its own (Studio, Quiet), each area of Studio and each chart on a
+// dashboard takes a look from surfaces.csv, so the product isn't one off-white everywhere. A theme with a look wins.
+const SURF = {}; (ROWS.surfaces || []).forEach(r => { SURF[r.surface] = r.look; });
+const TILE_LOOKS = Object.keys(SURF).filter(k => k.startsWith('tile:')).length;
+FEEL.varied = store.get('derpy-varied') !== 'off';
+const variedNow = () => FEEL.varied && !THEME[FEEL.theme].look;
+function surfaceLook(){ if (!variedNow()) return ''; const tab = typeof state !== 'undefined' && state.tab; return SURF['tab:' + tab] || SURF['tab:*'] || ''; }
+FEEL.setVaried = function(on){ FEEL.varied = !!on; store.set('derpy-varied', on ? 'on' : 'off'); paintBody(); if (typeof renderDash === 'function') renderDash(); paintCtl(); announce(on ? 'Varied colours on: each area and each chart has its own.' : 'Varied colours off.'); };
+function paintBody(){ const b = document.body; if (!b) return; b.classList.toggle('feel-calm', FEEL.calm()); b.dataset.feelTheme = FEEL.theme; const lk = THEME[FEEL.theme].look || surfaceLook(); if (lk) b.dataset.feelLook = lk; else delete b.dataset.feelLook; if (isDark(lk)) b.dataset.feelDark = '1'; else delete b.dataset.feelDark;
+  ['tab_slide', 'view_fade', 'pop_in', 'tile_pulse'].forEach(t => b.classList.toggle('feel-no-' + t, !FEEL.on(t, null))); }
+FEEL.setTheme = function(id){ if (!THEME[id]) return false; FEEL.theme = id; FEEL.pack = null; FEEL.tricks = {}; save(); clearFx(); paintBody(); tileButtons(); movePill(true); paintCtl(); FEEL.play('done'); announce(`Theme: ${THEME[id].name}. ${THEME[id].description}`); if (FEEL.toyOpen) id === 'musictoy' ? FEEL.toyOpen() : FEEL.toyClose(); return true; };
+FEEL.setPack = function(p){ FEEL.pack = PACK[p] && p !== THEME[FEEL.theme].sound_pack ? p : null; save(); paintCtl(); FEEL.play('snap'); };
+FEEL.setTrick = function(t, on){ const s = SET[THEME[FEEL.theme].motion_set] || {}; if ((t in s ? s[t] : true) === !!on) delete FEEL.tricks[t]; else FEEL.tricks[t] = !!on; save(); paintBody(); movePill(true); paintCtl(); };
+// Every module asks matchMedia whether to animate. With "Less motion" on, that question gets a yes from here too.
+if (mm) window.matchMedia = function(q){ const r = mm(q); if (!FEEL.less || !/prefers-reduced-motion:\s*reduce/.test(String(q))) return r;
+  return {matches: true, media: r.media, onchange: null, addEventListener(){}, removeEventListener(){}, addListener(){}, removeListener(){}, dispatchEvent(){ return false; }}; };
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const NS = 'http://www.w3.org/2000/svg';
+const svgEl = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+
+// ------------------------------------------------------------------ sound: every cue is built from oscillators and noise
+// A voice is (C, out, t, p): it schedules its nodes on context C into node out at time t. The same voices play live and
+// render offline (FEEL.wav), so a recording carries exactly the sounds the page made.
+const noiseOf = new WeakMap();
+function noise(C){ let b = noiseOf.get(C); if (b) return b; b = C.createBuffer(1, C.sampleRate, C.sampleRate); const d = b.getChannelData(0); let s = 22222;
+  for (let i = 0; i < d.length; i++){ s = (s * 16807) % 2147483647; d[i] = s / 1073741823.5 - 1; } noiseOf.set(C, b); return b; }
+let MOD = {k: 1, g: 1, d: 1, wave: ''};
+function tone(C, out, t, {f, f2, type = 'sine', g = .1, a = .004, d = .12}){
+  f *= MOD.k; if (f2) f2 *= MOD.k; g *= MOD.g; d *= MOD.d; type = MOD.wave || type;
+  const o = C.createOscillator(), v = C.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(g, t + a); v.gain.exponentialRampToValueAtTime(.0001, t + a + d);
+  o.connect(v); v.connect(out); o.start(t); o.stop(t + a + d + .03); }
+function hiss(C, out, t, {f = 2000, f2, q = 1.2, g = .05, a = .003, d = .05, kind = 'bandpass'}){
+  g *= Math.min(1, MOD.g * 1.6); d *= MOD.d;
+  const s = C.createBufferSource(), fl = C.createBiquadFilter(), v = C.createGain(); s.buffer = noise(C); s.loop = true; fl.type = kind; fl.Q.value = q;
+  fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + a + d);
+  v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(g, t + a); v.gain.exponentialRampToValueAtTime(.0001, t + a + d);
+  s.connect(fl); fl.connect(v); v.connect(out); s.start(t, (t * 7.3) % .9); s.stop(t + a + d + .03); }
+// a soft mallet note: the fundamental, a quiet fourth partial that dies fast, and a felt tap
+function mallet(C, out, t, f, g = .09, d = .32){ tone(C, out, t, {f, g, a: .014, d}); tone(C, out, t, {f: f * 2, g: g * .07, a: .014, d: d * .4}); }
+// A mouth: a buzzy source through two or three vowel formants, with vibrato and a wobble in pitch, so it sounds like
+// someone doing the noise themselves. syl = [{v: vowel, f: start pitch, f2: end pitch, d: seconds, c: 1 for a "d/b" onset}].
+const VOW = {oo: [310, 870, 2250], ee: [280, 2250, 2900], oh: [500, 900, 2500], ah: [730, 1150, 2500], uh: [600, 1050, 2400], ih: [400, 1900, 2550]};
+function vox(C, out, t, syl, g = .2){
+  let at = t; g *= MOD.g;
+  syl.forEach((s, n) => { const d = s.d * MOD.d, f = s.f * MOD.k, f2 = (s.f2 || s.f) * MOD.k, o = C.createOscillator(), lfo = C.createOscillator(), lg = C.createGain(), env = C.createGain(), K = s.s || 1, V = VOW[s.v].map(x => x * K), V2 = VOW[s.v2 || s.v].map(x => x * K);
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(f * (1 + ((n * 37) % 7 - 3) * .006), at); o.frequency.exponentialRampToValueAtTime(f2, at + d * (s.v2 ? .55 : 1)); if (s.f3) o.frequency.exponentialRampToValueAtTime(s.f3 * MOD.k, at + d);
+    lfo.frequency.value = 5.5 + n; lg.gain.value = f * .018; lfo.connect(lg); lg.connect(o.frequency);
+    env.gain.setValueAtTime(.0001, at); env.gain.exponentialRampToValueAtTime(g, at + (s.c ? .012 : .05)); env.gain.setValueAtTime(g, at + d * .7); env.gain.exponentialRampToValueAtTime(.0001, at + d);
+    V.forEach((fq, i) => { const b = C.createBiquadFilter(), bg = C.createGain(); b.type = 'bandpass'; b.Q.value = i ? 9 : 5; b.frequency.setValueAtTime(fq, at);
+      if (s.v2){ b.frequency.linearRampToValueAtTime(V2[i], at + d * .45); if (s.v3) b.frequency.linearRampToValueAtTime(VOW[s.v3][i] * K, at + d * .95); }
+      bg.gain.value = [1, .55, .22][i]; o.connect(b); b.connect(bg); bg.connect(env); });
+    env.connect(out); o.start(at); lfo.start(at); o.stop(at + d + .03); lfo.stop(at + d + .03);
+    if (s.c){ const k = MOD; MOD = {k: 1, g: 1, d: 1, wave: ''}; hiss(C, out, at, {f: s.c === 'b' ? 500 : 2400, g: .05 * k.g, d: .012, kind: s.c === 'b' ? 'lowpass' : 'bandpass'}); MOD = k; }
+    if (s.n){ const k = MOD; MOD = {k: 1, g: 1, d: 1, wave: ''}; hiss(C, out, at, {f: s.n[0], g: s.n[2] * k.g, d: s.n[1], q: 1.4}); MOD = k; } // p, z, h, wh: breath or buzz at the start
+    at += d + (s.gap || 0); });
+}
+const G = 1.32;
+const SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51]; // C major pentatonic from C5: any two of them sit well together
+const VOICES = {
+  tap:    (C, o, t) => { hiss(C, o, t, {f: 3200, g: .035, d: .014}); tone(C, o, t, {f: 1500, f2: 1100, g: .03, d: .03}); },
+  tick:   (C, o, t) => { hiss(C, o, t, {f: 4200, g: .02, d: .008}); },
+  tab:    (C, o, t) => { tone(C, o, t, {f: 587.33, g: .05, d: .07}); tone(C, o, t + .055, {f: 880, g: .05, d: .1}); },
+  open:   (C, o, t) => { tone(C, o, t, {f: 520, f2: 780, g: .04, d: .06}); },
+  close:  (C, o, t) => { tone(C, o, t, {f: 740, f2: 500, g: .032, d: .06}); },
+  toggle: (C, o, t, p) => { tone(C, o, t, {f: p && p.on === false ? 660 : 880, type: 'triangle', g: .05, d: .06}); hiss(C, o, t, {f: 3000, g: .02, d: .01}); },
+  snap:   (C, o, t) => { hiss(C, o, t, {f: 2600, q: 2, g: .07, d: .016}); tone(C, o, t + .004, {f: 1318.5, f2: 659.25, type: 'triangle', g: .085, d: .09}); tone(C, o, t + .004, {f: 329.63, g: .05, d: .07}); },
+  unsnap: (C, o, t) => { tone(C, o, t, {f: 659.25, f2: 392, type: 'triangle', g: .05, d: .09}); hiss(C, o, t, {f: 1800, g: .025, d: .02}); },
+  refuse: (C, o, t) => { for (const k of [0, .085]){ tone(C, o, t + k, {f: 185, f2: 120, g: .11, d: .09}); hiss(C, o, t + k, {f: 420, q: .8, g: .04, d: .03, kind: 'lowpass'}); } },
+  bonk:   (C, o, t) => { tone(C, o, t, {f: 220, f2: 150, g: .07, d: .08}); hiss(C, o, t, {f: 500, g: .025, d: .02, kind: 'lowpass'}); },
+  wave:   (C, o, t) => { hiss(C, o, t, {f: 500, f2: 2600, q: 1.6, g: .035, a: .05, d: .24}); tone(C, o, t, {f: 392, g: .05, d: .12}); },
+  mark:   (C, o, t, p) => mallet(C, o, t, SCALE[Math.max(0, Math.min(SCALE.length - 1, (p && p.i) || 0))], .05, .16),
+  // more recipes for the packs (sound_packs.csv picks which cue uses which)
+  blip:   (C, o, t, p) => { const f = p && p.i != null ? SCALE[Math.max(0, Math.min(7, p.i))] : 660; tone(C, o, t, {f, f2: f * 1.5, type: 'square', g: .05, d: .07}); },
+  ping:   (C, o, t, p) => { const f = p && p.i != null ? SCALE[Math.max(0, Math.min(7, p.i))] : 880; tone(C, o, t, {f, g: .07, a: .002, d: .5}); tone(C, o, t, {f: f * 1.006, g: .05, a: .002, d: .6}); tone(C, o, t, {f: f * 2.76, g: .012, d: .15}); },
+  boop:   (C, o, t, p) => { const f = (p && p.i != null ? SCALE[Math.max(0, Math.min(7, p.i))] : 523.25) * .75; tone(C, o, t, {f: f * 1.25, f2: f, g: .13, a: .012, d: .16}); },
+  squelch:(C, o, t, p) => { const f = (p && p.i != null ? SCALE[Math.max(0, Math.min(7, p.i))] : 440) * .5; tone(C, o, t, {f: f * .8, f2: f * 1.3, g: .1, a: .02, d: .09}); tone(C, o, t + .07, {f: f * 1.3, f2: f * .9, g: .07, a: .01, d: .1}); hiss(C, o, t, {f: 700, f2: 300, q: 3, g: .05, a: .02, d: .12}); },
+  // the mouth pack: an AI derpily doing console noises itself
+  bip:    (C, o, t) => vox(C, o, t, [{v: 'ih', f: 420, f2: 470, d: .07, c: 'b'}], .16),
+  doo:    (C, o, t, p) => { const f = (p && p.i != null ? SCALE[Math.max(0, Math.min(7, p.i))] : 587.33) * .5; vox(C, o, t, [{v: 'oo', f, f2: f * 1.04, d: .16, c: 'd'}], .2); },
+  doobly: (C, o, t) => vox(C, o, t, [{v: 'oo', f: 262, d: .11, c: 'd'}, {v: 'uh', v2: 'ee', f: 330, f2: 392, d: .12, c: 'b'}, {v: 'oo', f: 311, f2: 250, d: .2, c: 'd'}], .2),
+  woo:    (C, o, t) => vox(C, o, t, [{v: 'oo', v2: 'ee', v3: 'oo', f: 196, f2: 590, f3: 240, d: .85}], .19),
+  nuhuh:  (C, o, t) => vox(C, o, t, [{v: 'uh', f: 185, f2: 175, d: .13, c: 'd', gap: .05}, {v: 'uh', f: 150, f2: 120, d: .2, c: 'd'}], .2),
+  // 8-bit: a small voice doing every noise itself, like a child playing spaceships. G is her formant scale; all of it is synthesis.
+  pew:    (C, o, t) => vox(C, o, t, [{v: 'ee', v2: 'oo', f: 980, f2: 420, d: .17, s: G, n: [3500, .02, .07]}], .17),
+  zoom:   (C, o, t) => vox(C, o, t, [{v: 'oo', f: 330, f2: 700, d: .3, s: G, n: [5200, .12, .045]}, {v: 'oo', f: 700, f2: 650, d: .09, s: 1}], .17),
+  vwoo:   (C, o, t) => vox(C, o, t, [{v: 'oo', v2: 'oh', v3: 'oo', f: 300, f2: 620, f3: 340, d: .32, s: G}], .17),
+  whee:   (C, o, t) => vox(C, o, t, [{v: 'ee', f: 520, f2: 1050, d: .3, s: G, n: [2200, .07, .05]}], .36),
+  yay:    (C, o, t) => vox(C, o, t, [{v: 'ee', v2: 'ah', f: 620, f2: 760, d: .2, s: G}, {v: 'ah', v2: 'ee', f: 760, f2: 600, d: .16, s: G}], .16),
+  uhoh:   (C, o, t) => vox(C, o, t, [{v: 'uh', f: 560, d: .12, s: G, gap: .06}, {v: 'oh', f: 420, f2: 400, d: .2, s: G}], .3),
+  nope:   (C, o, t) => vox(C, o, t, [{v: 'oh', f: 520, f2: 360, d: .15, s: G, c: 'd'}], .3),
+  tada:   (C, o, t) => vox(C, o, t, [{v: 'ah', f: 560, d: .07, s: G, c: 'd', gap: .02}, {v: 'ah', f: 840, f2: 860, d: .24, s: G, c: 'd'}], .17),
+  bing:   (C, o, t) => vox(C, o, t, [{v: 'ih', f: 880, f2: 900, d: .14, s: G, c: 'b'}], .34),
+  pip:    (C, o, t) => vox(C, o, t, [{v: 'ih', f: 760, f2: 820, d: .05, s: G, c: 'b'}], .24),
+  boing:  (C, o, t) => vox(C, o, t, [{v: 'oh', v2: 'ih', f: 300, f2: 700, d: .2, s: G, c: 'b'}], .16),
+  hehe:   (C, o, t) => vox(C, o, t, [820, 740, 660].map((f, i) => ({v: 'ih', f, d: i === 2 ? .08 : .06, s: G, n: [2200, .03, .035], gap: .03})), .3),
+  la:     (C, o, t, p) => { const f = SCALE[Math.max(0, Math.min(7, (p && p.i) || 0))] * .75; vox(C, o, t, [{v: 'ah', f, f2: f * 1.02, d: .13, s: G, c: 'd'}], .22); },
+  // clicks only, a rustle of leaves, and the music toy's bells
+  clk:    (C, o, t, p) => { const f = 900 + ((p && p.i) || 0) * 140; hiss(C, o, t, {f: 3000, g: .09, d: .014}); tone(C, o, t, {f, f2: f * .7, g: .08, d: .03}); },
+  clack:  (C, o, t) => { for (const [k, f] of [[0, 760], [.075, 560]]){ hiss(C, o, t + k, {f: 2200, g: .09, d: .016}); tone(C, o, t + k, {f, f2: f * .7, g: .09, d: .035}); } },
+  swish:  (C, o, t, p) => hiss(C, o, t, {f: 600, f2: 1800 + ((p && p.i) || 0) * 320, q: 1.1, g: .2, a: .03, d: .16}),
+  bell:   (C, o, t, p) => { const f = SCALE[Math.max(0, Math.min(7, (p && p.i) || 0))]; tone(C, o, t, {f, g: .075, a: .006, d: .5}); tone(C, o, t, {f: f * 2, g: .028, a: .006, d: .3}); tone(C, o, t, {f: f * 3.01, g: .012, a: .004, d: .15}); },
+  jingle: (C, o, t, p) => { const n = Math.max(2, Math.min(7, (p && p.n) || 3)); for (let k = 0; k < n; k++) VOICES.bell(C, o, t + k * .075, {i: (k * 2 + ((p && p.i) || 0)) % 8}); hiss(C, o, t, {f: 7000, g: .012, d: .05 + n * .03}); },
+  // the music toy's pads: a drum kit, a plucked bass and a chime, each at the pitch its pad row gives
+  kick:   (C, o, t, p) => { const f = (p && p.f) || 52; tone(C, o, t, {f: f * 2.6, f2: f, g: .5, a: .003, d: .2}); },
+  snare:  (C, o, t, p) => { const f = (p && p.f) || 190; hiss(C, o, t, {f: 1700, q: .7, g: .22, a: .002, d: .11}); tone(C, o, t, {f, f2: f * .75, g: .14, a: .002, d: .08}); },
+  clap:   (C, o, t, p) => { for (const k of [0, .012, .026]) hiss(C, o, t + k, {f: (p && p.f) || 1100, q: 1.4, g: .2, a: .001, d: k === .026 ? .09 : .012}); },
+  hat:    (C, o, t, p) => hiss(C, o, t, {f: (p && p.f) || 3200, q: 1.1, g: .3, a: .001, d: .03}),
+  ohat:   (C, o, t, p) => hiss(C, o, t, {f: (p && p.f) || 3000, q: .9, g: .26, a: .002, d: .2}),
+  shake:  (C, o, t, p) => hiss(C, o, t, {f: (p && p.f) || 2400, q: 1.2, g: .2, a: .012, d: .05}),
+  pluck:  (C, o, t, p) => { const f = (p && p.f) || 110; tone(C, o, t, {f, type: 'triangle', g: .3, a: .006, d: .26}); tone(C, o, t, {f: f * 2, g: .06, a: .006, d: .12}); },
+  chime:  (C, o, t, p) => { const f = (p && p.f) || 523.25; tone(C, o, t, {f, g: .2, a: .008, d: .5}); tone(C, o, t, {f: f * 2, g: .05, a: .008, d: .28}); },
+  note:   (C, o, t, p) => mallet(C, o, t, SCALE[Math.max(0, Math.min(SCALE.length - 1, (p && p.i) || 0))]),
+  clear:  (C, o, t) => { mallet(C, o, t, 880, .06, .22); mallet(C, o, t + .08, 659.25, .06, .26); },
+  pin:    (C, o, t) => { tone(C, o, t, {f: 1318.5, g: .06, d: .5}); tone(C, o, t + .03, {f: 1975.5, g: .035, d: .6}); hiss(C, o, t, {f: 5000, g: .02, d: .02}); },
+  done:   (C, o, t) => { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => mallet(C, o, t + i * .07, f, .07, .34)); },
+  start:  (C, o, t) => { mallet(C, o, t, 392, .06, .2); mallet(C, o, t + .09, 523.25, .06, .26); },
+  morph:  (C, o, t) => { hiss(C, o, t, {f: 300, f2: 1800, q: 1.2, g: .03, a: .08, d: .34}); mallet(C, o, t + .3, 783.99, .06, .3); },
+  drop:   (C, o, t) => { tone(C, o, t, {f: 300, f2: 190, g: .09, d: .07}); hiss(C, o, t, {f: 900, g: .03, d: .02, kind: 'lowpass'}); },
+};
+FEEL.voices = Object.keys(VOICES);
+// Every sound goes through one soft low-pass (the mute felt on a piano), then the volume, then a limiter.
+const MUTE_HZ = 1900;
+function master(C){ const g = C.createGain(), c = C.createDynamicsCompressor(), lp = C.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = MUTE_HZ; lp.Q.value = .5; g.gain.value = FEEL.volume * 2.2; c.threshold.value = -16; c.ratio.value = 4; c.attack.value = .003; c.release.value = .12; lp.connect(g); g.connect(c); c.connect(C.destination); g.input = lp; return g; }
+let AC = null, OUT = null, lastAt = 0;
+// What a cue plays in a pack: its own row, else the pack's * row. voice "=" is the cue's own voice, "none" is silence.
+function cueOf(pack, name){ const P = PACK[pack] || {}, r = P[name] || P['*'] || {voice: '=', k: 1, g: 1, d: 1, wave: ''}; const v = r.voice === '=' ? name : r.voice, lv = P.level ? P.level.g : 1; return VOICES[v] ? {v, m: lv === 1 ? r : Object.assign({}, r, {g: r.g * lv})} : null; }
+FEEL.cueOf = cueOf;
+function voice(C, out, t, e){ MOD = e.m; try { VOICES[e.v](C, out, t, e.p || {}); } finally { MOD = {k: 1, g: 1, d: 1, wave: ''}; } }
+// p.el (optional) is the element the cue is about: its theme decides the pack. p.delay is seconds from now.
+// A caption per sound, as games do: a short line at the bottom left says what the cue was (cues.csv). Captions have
+// their own switch, so they also work with the sound off.
+const CAP = {}; (ROWS.cues || []).forEach(r => { CAP[r.cue] = r.caption; });
+FEEL.captions = store.get('derpy-captions') === 'on';
+let capT = 0;
+function caption(name){ const t = CAP[name]; if (!FEEL.captions || !t) return; let c = document.getElementById('feelcap'); if (!c){ c = document.createElement('div'); c.id = 'feelcap'; c.setAttribute('aria-hidden', 'true'); document.body.appendChild(c); }
+  c.textContent = '♪ ' + t; c.classList.add('on'); clearTimeout(capT); capT = setTimeout(() => c.classList.remove('on'), 1500); FEEL.lastCaption = t; }
+const UI_CUE = {tap: 1, tick: 1, tab: 1, open: 1, close: 1, toggle: 1};
+FEEL.play = function(name, p){
+  if (UI_CUE[name] && !(p && p.force) && !FEEL.on('ui_sounds', p && p.el)) return false;
+  const late = p && p.delay; if (!late) caption(name); else if (FEEL.captions && CAP[name] && name !== 'note') setTimeout(() => caption(name), late * 1000);
+  if (!FEEL.sound) return false;
+  const c = cueOf(FEEL.packAt(p && p.el), name); lastAt = performance.now(); if (!c) return false;
+  const at = (p && p.delay) || 0, q = Object.assign({}, p); delete q.el; delete q.delay;
+  const e = {t: (lastAt - FEEL.t0) / 1000 + at, name, v: c.v, m: {k: c.m.k, g: c.m.g, d: c.m.d, wave: c.m.wave}, p: q};
+  FEEL.log.push(e); if (FEEL.log.length > 5000) FEEL.log.shift();
+  try { if (!AC){ AC = new (window.AudioContext || window.webkitAudioContext)(); OUT = master(AC); }
+    if (AC.state === 'suspended') AC.resume();
+    voice(AC, OUT.input, AC.currentTime + .005 + at, e); } catch (err) {}
+  return true;
+};
+// One note of an instrument, outside the cue packs (the music toy's pads). v is a voice, p.f its pitch in Hz, g its level.
+FEEL.note = function(v, p, g, delay){
+  if (!FEEL.sound || !VOICES[v]) return false;
+  const e = {t: FEEL.now() + (delay || 0), name: 'pad', v, m: {k: 1, g: g == null ? 1 : g, d: 1, wave: ''}, p: p || {}};
+  FEEL.log.push(e); if (FEEL.log.length > 5000) FEEL.log.shift();
+  try { if (!AC){ AC = new (window.AudioContext || window.webkitAudioContext)(); OUT = master(AC); }
+    if (AC.state === 'suspended') AC.resume();
+    voice(AC, OUT.input, AC.currentTime + .005 + (delay || 0), e); } catch (err) {}
+  return true;
+};
+// The log as a WAV file (16-bit stereo, 48 kHz), rendered offline with the voices above. from/to are seconds on the log's clock.
+FEEL.wav = async function(from, to){
+  const sr = 48000, len = Math.max(1, Math.ceil((to - from) * sr)), C = new OfflineAudioContext(2, len, sr), out = master(C);
+  FEEL.log.filter(e => e.t >= from - .01 && e.t < to).forEach(e => voice(C, out.input, Math.max(0, e.t - from), e));
+  const buf = await C.startRendering(), L = buf.getChannelData(0), R = buf.getChannelData(1), dv = new DataView(new ArrayBuffer(44 + len * 4));
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); dv.setUint32(4, 36 + len * 4, true); w(8, 'WAVEfmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 2, true); dv.setUint32(24, sr, true); dv.setUint32(28, sr * 4, true); dv.setUint16(32, 4, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, len * 4, true);
+  for (let i = 0; i < len; i++){ dv.setInt16(44 + i * 4, Math.max(-1, Math.min(1, L[i])) * 32767, true); dv.setInt16(46 + i * 4, Math.max(-1, Math.min(1, R[i])) * 32767, true); }
+  let s = ''; const u = new Uint8Array(dv.buffer); for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s);
+};
+FEEL.now = () => (performance.now() - FEEL.t0) / 1000;
+
+// ------------------------------------------------------------------ the header: a sound button and the Feel menu
+const escH = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+function setSound(on){ FEEL.sound = !!on; store.set('derpy-sound', on ? 'on' : 'off'); store.set('derpy-snap-sound', on ? 'on' : 'off'); if (window.SNAP) window.SNAP.sound = !!on; paintCtl(); if (on) FEEL.play('toggle', {on: true, force: true}); announce(on ? 'Sound on.' : 'Sound off.'); }
+function setLess(on){ FEEL.less = !!on; store.set('derpy-motion', on ? 'less' : 'full'); paintBody(); paintCtl(); movePill(true); if (on) clearFx(); FEEL.play('toggle', {on: !on}); announce(on ? 'Less motion: lines, pulses and slides are off.' : 'Full motion.'); }
+FEEL.setSound = setSound; FEEL.setLess = setLess;
+const LOOK = {}; (ROWS.looks || []).forEach(r => { (LOOK[r.look] = LOOK[r.look] || {})[r.var] = r.value; });
+FEEL.looks = LOOK;
+function swatch(t){ const l = LOOK[t.look] || {'f-bg': '#f6f5f2', 'f-panel': '#ffffff', 'f-accent': '#4b3fd1', 'f-ink': '#1c1c21'}; return `<span class="feel-sw" aria-hidden="true">${['f-bg', 'f-panel', 'f-accent', 'f-ink'].map(k => `<i style="background:${escH(l[k])}"></i>`).join('')}</span>`; }
+function menuHTML(){
+  const T = THEME[FEEL.theme], pack = FEEL.pack || T.sound_pack, os = osCalm(), set = SET[T.motion_set] || {};
+  const th = t => `<label class="feel-th${t.theme === FEEL.theme ? ' on' : ''}"><input type="radio" name="feeltheme" value="${escH(t.theme)}"${t.theme === FEEL.theme ? ' checked' : ''}><span><b>${swatch(t)}${escH(t.name)}</b><small>${escH(t.description)}</small></span></label>`;
+  const fun = ROWS.themes.filter(t => t.kind === 'fun'); // the professional themes lead; the fun ones are one line until asked for
+  const funHTML = fun.length ? `<details class="feel-fun"${FEEL.funOpen || T.kind === 'fun' ? ' open' : ''}><summary>Fun themes <small>${fun.length} more, from ${escH(fun[0].name)} to ${escH(fun[fun.length - 1].name)}</small></summary>${fun.map(th).join('')}</details>` : '';
+  const themes = `<div class="feel-kind">Professional</div>${ROWS.themes.filter(t => t.kind !== 'fun').map(th).join('')}${funHTML}`;
+  const packs = Object.keys(PACK).map(k => `<option value="${escH(k)}"${k === pack ? ' selected' : ''}>${escH(k[0].toUpperCase() + k.slice(1))}${k === T.sound_pack ? ' (theme)' : ''}</option>`).join('');
+  const tricks = ROWS.tricks.map(t => { const on = t.trick in FEEL.tricks ? FEEL.tricks[t.trick] : (t.trick in set ? set[t.trick] : true), dis = !SOUND_TRICK[t.trick] && FEEL.calm();
+    return `<label class="feel-tr" title="${escH(t.what)}"><input type="checkbox" data-feeltrick="${escH(t.trick)}"${on ? ' checked' : ''}${dis ? ' disabled' : ''}><span>${escH(t.label)}</span></label>`; }).join('');
+  const changed = FEEL.pack || Object.keys(FEEL.tricks).length;
+  return `<h4>Theme <small>for the whole of Studio; a tile can take its own from its ♪ menu</small></h4><div class="feel-ths" role="radiogroup" aria-label="Theme">${themes}</div>
+    <div class="feel-row"><label class="feel-tr" title="Build, Dashboard, Flows and Hybrids each get their own colour, and so does each chart on a dashboard. Applies to themes that have no colours of their own (Studio and Quiet)."><input type="checkbox" data-feelvaried${FEEL.varied ? ' checked' : ''}${THEME[FEEL.theme].look ? ' disabled' : ''}><span>Varied colours <small>each area and each chart gets its own</small></span></label></div>
+    <h4>Sounds <small>all made in the page, no files</small></h4><div class="feel-row"><label class="feel-tr"><input type="checkbox" data-feelsound${FEEL.sound ? ' checked' : ''}><span>Sound on</span></label><label class="feel-tr" title="A short line at the bottom left names each sound, with the sound on or off"><input type="checkbox" data-feelcap${FEEL.captions ? ' checked' : ''}><span>Captions</span></label><label>Pack <select data-feelpack aria-label="Sound pack">${packs}</select></label><label>Volume <input type="range" data-feelvol min="0" max="100" step="5" value="${Math.round(FEEL.volume * 100)}" aria-label="Volume"></label><button type="button" class="feel-lnk" data-feeltry>▶ Try it</button></div>
+    <div class="feel-row"><label class="feel-tr"><input type="checkbox" data-feelless${FEEL.calm() ? ' checked' : ''}${os && !FEEL.less ? ' disabled' : ''}><span>Less motion (turns off everything that moves)</span></label>${changed ? '<button type="button" class="feel-lnk" data-feelreset>Back to the theme’s own</button>' : ''}</div>
+    <details class="feel-more"${FEEL.moreOpen ? ' open' : ''}><summary>Choose each interaction <small>${os && !FEEL.less ? 'your system asks for reduced motion, so the moving ones are off' : ROWS.tricks.length + ' effects you can switch on or off'}</small></summary><div class="feel-trs">${tricks}</div></details>`;
+}
+function paintCtl(){
+  const s = $('#feelsound'), m = $('#feelopen'); if (!s) return;
+  s.setAttribute('aria-pressed', FEEL.sound); s.setAttribute('aria-label', 'Sound'); s.innerHTML = `<span aria-hidden="true">${FEEL.sound ? '\u{1F50A}' : '\u{1F507}'}</span><span class="lb">Sound ${FEEL.sound ? 'on' : 'off'}</span>`;
+  s.title = FEEL.sound ? 'Sound is on: snaps, filters and refusals each have a cue. Click to mute.' : 'Sound is off. Click for soft cues on snaps, filters and refusals (all made in the page, no files).';
+  m.innerHTML = `<span aria-hidden="true">✦</span><span class="lb">Feel: ${escH(THEME[FEEL.theme].name)}${FEEL.calm() ? ' · less motion' : ''}</span><span aria-hidden="true">▾</span>`;
+  const pop = $('#feelmenu'); if (pop && !pop.hidden){ const f = document.activeElement, inside = !!(f && pop.contains(f)), key = inside ? (f.dataset.feeltrick ? `[data-feeltrick="${f.dataset.feeltrick}"]` : f.name === 'feeltheme' ? `input[name=feeltheme][value="${f.value}"]` : f.matches('[data-feelpack]') ? '[data-feelpack]' : f.matches('[data-feelsound]') ? '[data-feelsound]' : f.matches('[data-feelcap]') ? '[data-feelcap]' : f.matches('[data-feelvol]') ? '[data-feelvol]' : f.matches('[data-feelless]') ? '[data-feelless]' : f.matches('[data-feelvaried]') ? '[data-feelvaried]' : null) : null;
+    pop.innerHTML = menuHTML(); const again = (key && $(key, pop)) || (inside && ($('input[name=feeltheme]:checked', pop) || $('input', pop))); again && again.focus(); }
+}
+function liveEl(){ let l = $('#feellive'); if (!l){ l = document.createElement('div'); l.id = 'feellive'; l.className = 'feel-sr'; l.setAttribute('aria-live', 'polite'); l.setAttribute('role', 'status'); document.body.appendChild(l); } return l; }
+FEEL.announce = say => announce(say);
+function announce(say){ const l = liveEl(); l.textContent = ''; setTimeout(() => { l.textContent = say; }, 40); }
+function openMenu(on){
+  const pop = $('#feelmenu'), b = $('#feelopen'); if (!pop) return; on = on == null ? pop.hidden : on; pop.hidden = !on; b.setAttribute('aria-expanded', on);
+  if (on){ pop.innerHTML = menuHTML(); const r = b.getBoundingClientRect(); pop.style.top = (r.bottom + 6) + 'px'; pop.style.right = Math.max(8, innerWidth - r.right) + 'px'; const f = $('input:checked', pop) || $('input', pop); f && f.focus(); FEEL.play('open'); } else FEEL.play('close');
+}
+FEEL.openMenu = openMenu;
+function mountCtl(){
+  if ($('#feelctl')) return;
+  const g = document.createElement('span'); g.id = 'feelctl'; g.className = 'feel-ctl'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Sound and feel');
+  g.innerHTML = '<button type="button" id="feelsound" class="feel-btn"></button><button type="button" id="feelopen" class="feel-btn" aria-haspopup="dialog" aria-expanded="false" title="Themes, sound packs and which interactions run"></button>';
+  const h = $('header'), before = h && ($('#cmdbtn', h) || null);
+  if (h) h.insertBefore(g, before); else { g.classList.add('float'); document.body.appendChild(g); }
+  const pop = document.createElement('div'); pop.id = 'feelmenu'; pop.className = 'feel-menu'; pop.hidden = true; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Feel: theme, sounds and interactions'); document.body.appendChild(pop);
+  $('#feelsound').addEventListener('click', () => setSound(!FEEL.sound)); $('#feelopen').addEventListener('click', () => openMenu());
+  pop.addEventListener('change', e => { const t = e.target;
+    if (t.name === 'feeltheme') FEEL.setTheme(t.value); else if (t.matches('[data-feelpack]')) FEEL.setPack(t.value); else if (t.dataset.feeltrick) FEEL.setTrick(t.dataset.feeltrick, t.checked);
+    else if (t.matches('[data-feelvaried]')) FEEL.setVaried(t.checked); else if (t.matches('[data-feelsound]')) setSound(t.checked); else if (t.matches('[data-feelless]')) setLess(t.checked);
+    else if (t.matches('[data-feelcap]')){ FEEL.captions = t.checked; store.set('derpy-captions', t.checked ? 'on' : 'off'); if (t.checked) caption('toggle'); announce(t.checked ? 'Sound captions on.' : 'Sound captions off.'); } });
+  pop.addEventListener('input', e => { if (e.target.matches('[data-feelvol]')){ FEEL.volume = +e.target.value / 100; store.set('derpy-volume', String(FEEL.volume)); if (OUT) OUT.gain.value = FEEL.volume * 2.2; } });
+  pop.addEventListener('click', e => { if (e.target.closest('[data-feelreset]')){ FEEL.pack = null; FEEL.tricks = {}; save(); paintBody(); paintCtl(); }
+    if (e.target.closest('[data-feeltry]')){ const was = FEEL.sound; FEEL.sound = true; FEEL.play('snap'); [0, 1, 2, 3].forEach(i => FEEL.play('note', {i, delay: .25 + i * .11})); FEEL.play('refuse', {delay: .9}); FEEL.play('done', {delay: 1.35}); FEEL.sound = was; } });
+  document.addEventListener('pointerdown', e => { if (!pop.hidden && !e.target.closest('#feelmenu,#feelopen')) openMenu(false); if (!e.target.closest('#feeltile,[data-feeltile]')) closeTileMenu(); });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!pop.hidden){ e.stopPropagation(); openMenu(false); $('#feelopen').focus(); } else if ($('#feeltile')){ e.stopPropagation(); const b = closeTileMenu(); b && b.focus(); } }, true);
+  // the menu is a dialog: Tab stays inside it until it is closed
+  pop.addEventListener('keydown', e => { if (e.key !== 'Tab') return; const fs = $$('input,select,button,summary', pop).filter(x => !x.disabled && x.offsetParent && (x.type !== 'radio' || x.checked)); if (!fs.length) return;
+    const k = fs.indexOf(document.activeElement); if (e.shiftKey ? k <= 0 : k === fs.length - 1){ e.preventDefault(); fs[e.shiftKey ? fs.length - 1 : 0].focus(); } });
+  pop.addEventListener('toggle', e => { if (e.target.matches('details.feel-fun')) FEEL.funOpen = e.target.open; else if (e.target.matches('details')) FEEL.moreOpen = e.target.open; }, true);
+  liveEl(); paintCtl();
+}
+// ------------------------------------------------------------------ a tile's own theme, and "hear this chart"
+function closeTileMenu(){ const m = $('#feeltile'); if (!m) return null; const i = m.dataset.ti; m.remove(); const b = $(`#tiles .tile[data-ti="${i}"] [data-feeltile]`); b && b.setAttribute('aria-expanded', 'false'); return b; }
+function tileMenu(btn){
+  const had = $('#feeltile'), i = +btn.dataset.feeltile; if (had){ const same = +had.dataset.ti === i; closeTileMenu(); if (same) return; }
+  const t = state.dash[i]; if (!t) return; const m = document.createElement('div'); m.id = 'feeltile'; m.className = 'feel-menu tile'; m.dataset.ti = i; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', 'Feel for this tile');
+  const item = (id, name, note) => `<button type="button" role="menuitemradio" aria-checked="${(t.feelTheme || '') === id}" data-feelpick="${escH(id)}"><b>${escH(name)}</b><small>${escH(note)}</small></button>`;
+  const pick = x => `<button type="button" role="menuitemradio" aria-checked="${(t.feelTheme || '') === x.theme}" data-feelpick="${escH(x.theme)}" title="${escH(x.description)}">${swatch(x)}<b>${escH(x.name)}</b></button>`;
+  m.innerHTML = `<h4>This tile’s feel</h4>${item('', 'Same as the dashboard', 'Now: ' + THEME[FEEL.theme].name)}<div class="feel-grid">${ROWS.themes.map(pick).join('')}</div><h4>Listen</h4><button type="button" role="menuitem" data-feelhear><b>▶ Hear this chart</b><small>Plays its marks left to right, higher for bigger. Turns sound on for the run.</small></button>`;
+  document.body.appendChild(m); const r = btn.getBoundingClientRect(); m.style.top = Math.max(8, Math.min(r.bottom + 4, innerHeight - m.offsetHeight - 8)) + 'px'; m.style.left = Math.max(8, Math.min(innerWidth - 290, r.right - 280)) + 'px'; btn.setAttribute('aria-expanded', 'true'); FEEL.play('open');
+  m.addEventListener('click', e => { const p = e.target.closest('[data-feelpick]');
+    if (p){ if (p.dataset.feelpick) t.feelTheme = p.dataset.feelpick; else delete t.feelTheme; closeTileMenu(); renderDash(); const b = $(`#tiles .tile[data-ti="${i}"] [data-feeltile]`); b && b.focus(); FEEL.play('done', {el: b}); announce(`${t.title}: ${t.feelTheme ? THEME[t.feelTheme].name + ' theme' : 'the dashboard’s theme'}.`); }
+    else if (e.target.closest('[data-feelhear]')){ closeTileMenu(); FEEL.hear($(`#tiles .tile[data-ti="${i}"]`)); } });
+  m.addEventListener('keydown', e => { const bs = $$('button', m), k = bs.indexOf(document.activeElement); if (['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft'].includes(e.key)){ e.preventDefault(); bs[(k + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1) + bs.length) % bs.length].focus(); } });
+  ($('[aria-checked=true]', m) || $('button', m)).focus();
+}
+function tileButtons(){ $$('#tiles .tile').forEach(el => { const i = +el.dataset.ti, t = state.dash[i] || {}; if (t.feelTheme && THEME[t.feelTheme]){ el.dataset.feel = t.feelTheme; const lk = THEME[t.feelTheme].look || 'studio'; el.dataset.feelLook = lk; if (isDark(lk)){ el.dataset.feelDark = '1'; delete el.dataset.feelLight; } else { el.dataset.feelLight = '1'; delete el.dataset.feelDark; } } else { delete el.dataset.feel; delete el.dataset.feelDark; const sl = variedNow() && TILE_LOOKS ? SURF['tile:' + (i % TILE_LOOKS)] : ''; if (sl){ el.dataset.feelLook = sl; el.dataset.feelLight = '1'; } else { delete el.dataset.feelLook; delete el.dataset.feelLight; } }
+  const tb = $('.tb', el); if (!tb || $('[data-feeltile]', tb)) return; const b = document.createElement('button'); b.type = 'button'; b.dataset.feeltile = i; b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', 'Feel and sound for ' + (t.title || 'this tile')); b.title = 'This tile’s theme, and hear the chart'; b.textContent = '♪'; if (t.feelTheme) b.classList.add('own');
+  tb.insertBefore(b, $('[data-tedit]', tb) || tb.firstChild); }); }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-feeltile]'); if (b){ e.stopPropagation(); tileMenu(b); } }, true);
+// A mark's height on the page stands for its value: 0 (lowest) to 7 (highest) on the pack's scale.
+function markLevel(m){ const svg = m.ownerSVGElement; if (!svg) return 3; const r = m.getBoundingClientRect(), s = svg.getBoundingClientRect(); if (!s.height) return 3;
+  const tall = m.tagName === 'rect' && r.height > r.width * .6 ? r.height / s.height : m.tagName === 'rect' ? r.width / s.width : 1 - (r.top + r.height / 2 - s.top) / s.height; return Math.max(0, Math.min(7, Math.round(tall * 8.5))); }
+let lastMark = null, lastMarkAt = 0;
+document.addEventListener('pointerover', e => { const m = e.target.closest && e.target.closest('svg [data-dv], svg .fl-node, svg .fl-link'); if (!m || m === lastMark || !FEEL.sound) return; lastMark = m;
+  const n = performance.now(); if (n - lastMarkAt < 70 || !FEEL.on('mark_tones', m)) return; lastMarkAt = n; FEEL.play('mark', {el: m, i: markLevel(m)}); const keep = lastAt; later(0, () => { lastAt = keep; }); }, true);
+// Play a chart: its marks from left to right, each lit as it sounds.
+FEEL.hear = async function(host){
+  if (!host) return 0; const marks = $$('svg [data-dv]', host).filter(m => { const r = m.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !m.classList.contains('dv-hit'); }).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+  if (!marks.length){ announce('This tile has no chart marks to play.'); return 0; }
+  const was = FEEL.sound, gap = Math.max(45, Math.min(160, 3200 / marks.length)); FEEL.sound = true; FEEL.hearing = true; announce(`Playing ${marks.length} marks, left to right.`);
+  for (const m of marks){ if (!m.isConnected || !FEEL.hearing) break; FEEL.play('note', {el: m, i: markLevel(m)}); m.classList.add('feel-play'); later(gap * 1.6, () => m.classList.remove('feel-play')); await new Promise(r => later(gap, r)); }
+  FEEL.hearing = false; FEEL.sound = was; return marks.length;
+};
+
+// ------------------------------------------------------------------ the overlay everything is drawn on
+let FX = null;
+function fx(){ if (FX && document.body.contains(FX)) return FX; FX = svgEl('svg', {id: 'feelfx', 'aria-hidden': 'true', focusable: 'false'}); document.body.appendChild(FX); return FX; }
+function clearFx(){ if (FX) FX.innerHTML = ''; $$('.feel-rip').forEach(x => x.remove()); }
+const later = (ms, fn) => setTimeout(fn, ms);
+function anim(el, frames, o){ try { const a = el.animate(frames, Object.assign({easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both'}, o)); return a; } catch (e) { return null; } }
+// a ring that opens from a point
+function ring(x, y, o){ o = o || {}; if (FEEL.calm()) return;
+  const c = svgEl('circle', {cx: x, cy: y, r: o.r || 26, fill: 'none', stroke: o.col || 'var(--accent,#4b3fd1)', 'stroke-width': o.w || 2, class: 'feel-ring'}); c.style.transformOrigin = `${x}px ${y}px`; fx().appendChild(c);
+  const a = anim(c, [{transform: 'scale(.15)', opacity: .9}, {transform: 'scale(1)', opacity: 0}], {duration: o.ms || 520, delay: o.delay || 0}); if (a) a.onfinish = () => c.remove(); else c.remove(); }
+FEEL.ring = ring;
+// press ripple on anything you can press
+const PRESSABLE = 'button,[role=button],[role=option],.chip,.vcard,.uchip,[data-cfd],summary,.obj,.fl-mode,select,input[type=range],input[type=checkbox],a[href]';
+let PTR = {x: 0, y: 0, t: 0};
+document.addEventListener('pointerdown', e => { PTR = {x: e.clientX, y: e.clientY, t: performance.now()};
+  const t = e.target.closest && e.target.closest(PRESSABLE); if (!t || t.disabled || !FEEL.on('press_ripple', t)) return;
+  const r = document.createElement('i'); r.className = 'feel-rip'; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px'; document.body.appendChild(r);
+  const a = anim(r, [{transform: 'translate(-50%,-50%) scale(.2)', opacity: .5}, {transform: 'translate(-50%,-50%) scale(1)', opacity: 0}], {duration: 420}); if (a) a.onfinish = () => r.remove(); else r.remove();
+}, true);
+
+// ------------------------------------------------------------------ plain presses: a soft tap unless the action made its own sound
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('button,[role=button],[role=option],.chip,.vcard,summary,a[href],input[type=checkbox]'); if (!t || t.closest('#feelctl')) return;
+  const before = lastAt, tab = t.closest('header nav') && t.dataset.tab;
+  later(0, () => { if (lastAt !== before) return; FEEL.play(tab ? 'tab' : 'tap'); });
+}, true);
+document.addEventListener('change', e => { if (e.target.matches && e.target.matches('select')) FEEL.play('tap'); }, true);
+let lastTick = 0;
+document.addEventListener('input', e => { if (e.target.matches && e.target.matches('input[type=range]')){ const n = performance.now(); if (n - lastTick > 55){ lastTick = n; FEEL.play('tick'); } } }, true);
+
+// ------------------------------------------------------------------ the tab marker slides
+let PILL = null;
+function movePill(now){
+  const nav = $('#tabs'); if (!nav) return; const on = $('button.on', nav);
+  if (!PILL){ PILL = document.createElement('i'); PILL.className = 'feel-pill'; PILL.setAttribute('aria-hidden', 'true'); nav.insertBefore(PILL, nav.firstChild); now = true; }
+  if (!on){ PILL.style.opacity = 0; return; }
+  if (now || !FEEL.on('tab_slide', null)){ PILL.style.transition = 'none'; later(60, () => { PILL.style.transition = ''; }); }
+  PILL.style.opacity = 1; PILL.style.width = on.offsetWidth + 'px'; PILL.style.height = on.offsetHeight + 'px'; PILL.style.transform = `translate(${on.offsetLeft}px,${on.offsetTop}px)`;
+}
+window.addEventListener('resize', () => movePill(true));
+
+// ------------------------------------------------------------------ progress strip: shown while something is really running
+function busy(d){ FEEL.busy = Math.max(0, FEEL.busy + d); let b = $('#feelbar'); if (!b){ b = document.createElement('div'); b.id = 'feelbar'; b.setAttribute('role', 'progressbar'); b.setAttribute('aria-label', 'Working'); b.innerHTML = '<i></i>'; document.body.appendChild(b); }
+  b.classList.toggle('on', FEEL.busy > 0); b.setAttribute('aria-hidden', FEEL.busy > 0 ? 'false' : 'true'); }
+FEEL.track = async function(promise){ busy(1); try { return await promise; } finally { busy(-1); } };
+
+// ------------------------------------------------------------------ Dashboard: the wave
+// What each tile did with the dashboard's filters, and what it showed. Compared before and after a redraw.
+const hasDash = typeof window.renderDash === 'function' && window.DASH && typeof state !== 'undefined';
+function hash(s){ let h = 2166136261; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h; }
+function filterSig(){ return JSON.stringify([state.slicers, state.dashFocus]); }
+function tileSnap(){ return $$('#tiles .tile').map(el => { const t = state.dash[+el.dataset.ti] || {}, body = [...el.children].filter(c => !c.matches('.tb,h5,.uses,.meta,.dsl-badges'));
+  const cells = new Map(); $$('td,.dv-kpi b,.dv-kpi .v', el).forEach(td => { const tr = td.closest('tr'); const k = (tr ? tr.children[0].textContent + '|' + [...tr.children].indexOf(td) : td.className + [...td.parentNode.children].indexOf(td)); cells.set(k, td.textContent); });
+  return {title: t.title, body: hash(body.map(c => c.outerHTML.replace(/ class="[^"]*"/g, '')).join('')), cells}; }); }
+function edgePoint(r, x, y){ // the point on a box's edge nearest to (x, y), a little inside it
+  const cx = Math.max(r.left + 16, Math.min(r.right - 16, x)), cy = Math.max(r.top + 14, Math.min(r.bottom - 14, y));
+  if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return null; return {x: cx, y: cy}; }
+function line(a, b, o){
+  const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, k = Math.min(60, d * .18), mx = (a.x + b.x) / 2 - dy / d * k, my = (a.y + b.y) / 2 + dx / d * k;
+  const end = o.short ? {x: a.x + (b.x - a.x) * .86, y: a.y + (b.y - a.y) * .86} : b;
+  const p = svgEl('path', {d: `M${a.x.toFixed(1)},${a.y.toFixed(1)}Q${mx.toFixed(1)},${my.toFixed(1)} ${end.x.toFixed(1)},${end.y.toFixed(1)}`, fill: 'none', stroke: o.col, 'stroke-width': o.short ? 1.6 : 2.2, 'stroke-linecap': 'round', class: 'feel-line' + (o.short ? ' no' : '')});
+  fx().appendChild(p); const L = p.getTotalLength();
+  if (o.short) p.setAttribute('stroke-dasharray', '5 5'); else { p.setAttribute('stroke-dasharray', L); }
+  const a1 = o.short ? anim(p, [{opacity: 0}, {opacity: .8, offset: .3}, {opacity: .8, offset: .7}, {opacity: 0}], {duration: o.ms + 520, delay: o.delay, easing: 'linear'})
+    : anim(p, [{strokeDashoffset: L, opacity: .95}, {strokeDashoffset: 0, opacity: .95, offset: .55}, {strokeDashoffset: 0, opacity: 0}], {duration: o.ms + 420, delay: o.delay, easing: 'cubic-bezier(.3,.6,.3,1)'});
+  if (a1) a1.onfinish = () => p.remove(); else p.remove();
+  // the head of the line: a dot that rides it
+  const dot = svgEl('circle', {r: o.short ? 3 : 4.2, fill: o.col, class: 'feel-dot'}); fx().appendChild(dot); const t0 = performance.now() + o.delay;
+  const step = now => { const u = (now - t0) / (o.ms * .58); if (u < 0){ dot.setAttribute('opacity', 0); return requestAnimationFrame(step); } if (u >= 1 || !dot.isConnected){ dot.remove(); return; }
+    const e = 1 - Math.pow(1 - u, 2.2), q = p.isConnected ? p.getPointAtLength(L * e) : end; dot.setAttribute('cx', q.x); dot.setAttribute('cy', q.y); dot.setAttribute('opacity', 1); requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+  return end;
+}
+// One-shot effects run through the Web Animations API, so no class or attribute of the page's own elements changes
+// (other modules and their tests read those).
+const FRAMES = {
+  'feel-hit': a => [[{boxShadow: `0 0 0 0 color-mix(in srgb,${a} 70%,transparent)`}, {boxShadow: `0 0 0 4px color-mix(in srgb,${a} 55%,transparent),0 8px 26px rgba(40,30,120,.16)`, offset: .35}, {boxShadow: '0 0 0 12px transparent'}], {duration: 900}],
+  'feel-chg': a => [[{backgroundColor: 'transparent'}, {backgroundColor: `color-mix(in srgb,${a} 28%,transparent)`, offset: .18}, {backgroundColor: 'transparent'}], {duration: 1100, easing: 'ease-out'}],
+  'feel-nod': () => [[{transform: 'none'}, {transform: 'translateX(-4px)', offset: .2}, {transform: 'translateX(4px)', offset: .45}, {transform: 'translateX(-2px)', offset: .7}, {transform: 'none'}], {duration: 500, easing: 'ease-in-out'}],
+  'feel-pop': () => [[{transform: 'scale(.7)', opacity: .2}, {transform: 'none', opacity: 1}], {duration: 320, easing: 'cubic-bezier(.34,1.56,.64,1)'}],
+  'feel-bump': () => [[{transform: 'scale(1)'}, {transform: 'scale(1.6)', offset: .4}, {transform: 'scale(1)'}], {duration: 450, easing: 'cubic-bezier(.34,1.56,.64,1)'}],
+  'feel-in': () => [[{opacity: .25, transform: 'translateY(4px)'}, {opacity: 1, transform: 'none'}], {duration: 200}],
+  'feel-toast': () => [[{marginBottom: '-14px', opacity: 0}, {marginBottom: '0', opacity: 1}], {duration: 300, easing: 'cubic-bezier(.34,1.56,.64,1)'}],
+};
+const RUN = new WeakMap();
+function restart(el, name, delay){
+  if (FEEL.calm() || !el.animate) return null; const k = RUN.get(el) || {}; if (k[name]) try { k[name].cancel(); } catch (e) {}
+  const accent = getComputedStyle(el).getPropertyValue('--accent').trim() || '#4b3fd1', [frames, o] = FRAMES[name](accent);
+  if (name === 'feel-bump' && getComputedStyle(el).display === 'inline') el.style.display = 'inline-block';
+  const a = anim(el, frames, Object.assign({delay: delay || 0, fill: 'none'}, o)); k[name] = a; RUN.set(el, k); FEEL.ran = (FEEL.ran || 0) + 1; (FEEL.last = FEEL.last || {})[name] = el; return a;
+}
+function wave(before, sigBefore, why){
+  const tiles = $$('#tiles .tile'), after = tileSnap(), sigNow = filterSig(), filterChanged = sigNow !== sigBefore;
+  if (!before || before.length !== after.length || !tiles.length) return;
+  const plans = state.dash.map(window.DASH.plan), F = state.dashFocus;
+  // where it starts: the mark just clicked, or the slicer chip that changed, or the source tile
+  let o = null; const fresh = performance.now() - PTR.t < 700;
+  const chip = why.dim && $(`#dashslicers [data-dslwrap="${why.dim}"]`);
+  if (chip){ const r = chip.getBoundingClientRect(); o = {x: r.left + r.width / 2, y: r.top + r.height / 2}; }
+  else if (fresh && document.elementFromPoint(PTR.x, PTR.y) && $('#v-dash') && $('#v-dash').contains(document.elementFromPoint(PTR.x, PTR.y))) o = {x: PTR.x, y: PTR.y};
+  else { const si = plans.findIndex(p => p.src), el = si >= 0 ? tiles[si] : $('#dashslicers'); if (el){ const r = el.getBoundingClientRect(); o = {x: r.left + r.width / 2, y: r.top + Math.min(r.height / 2, 120)}; } }
+  let hits = 0, cant = 0, drawn = 0; const order = [];
+  tiles.forEach((el, i) => { const P = plans[i] || {};
+    // a tile the change can't reach: the slicer that changed misses one of its facts, or the pick does
+    const refused = filterChanged && !P.src && !!(why.dim ? (P.notOn || []).some(x => x.dim === why.dim) : P.cfNot);
+    const changed = !refused && !P.src && before[i].body !== after[i].body;
+    if (!changed && !refused) return;
+    const r = el.getBoundingClientRect(), d = o ? Math.hypot(r.left + r.width / 2 - o.x, r.top + r.height / 2 - o.y) : 0;
+    order.push({el, i, changed, refused, r, d}); });
+  order.sort((a, b) => a.d - b.d);
+  if (filterChanged && o && order.length && FEEL.on('origin_ring', $('#tiles'))) ring(o.x, o.y, {r: 34});
+  order.forEach(w => { const delay = filterChanged && o ? Math.round(60 + Math.min(520, w.d * .42)) : 0, ms = 380 + Math.min(260, w.d * .25);
+    const end = filterChanged && o && FEEL.on('wave_lines', w.el) ? edgePoint(w.r, o.x, o.y) : null;
+    if (end){ drawn++; line(o, end, {col: w.refused ? '#9a9aa3' : 'var(--accent,#4b3fd1)', delay, ms, short: w.refused}); }
+    const land = delay + (end ? ms * .58 : 0);
+    if (w.refused){ cant++; const b = $('.dsl-badge.no', w.el); if (b && FEEL.on('refusal_nod', w.el)) restart(b, 'feel-nod', land); if (filterChanged) FEEL.play('bonk', {delay: land / 1000, el: w.el}); return; }
+    if (FEEL.on('tile_pulse', w.el)) restart(w.el, 'feel-hit', land); const flash = FEEL.on('cell_flash', w.el);
+    // the cells whose text changed
+    $$('td,.dv-kpi b,.dv-kpi .v', w.el).forEach(td => { const tr = td.closest('tr'); const k = (tr ? tr.children[0].textContent + '|' + [...tr.children].indexOf(td) : td.className + [...td.parentNode.children].indexOf(td)); const old = before[w.i].cells.get(k);
+      if (flash && old != null && old !== td.textContent && !td.querySelector('table')) restart(td, 'feel-chg', land); });
+    if (filterChanged && FEEL.on('tile_notes', w.el)) FEEL.play('note', {i: hits, delay: land / 1000, el: w.el}); hits++; });
+  if (!filterChanged) return;
+  const cleared = !F && !state.slicers.some(s => window.DASH.active(s));
+  if (cleared && sigBefore !== sigNow) FEEL.play('clear'); else if (order.length) FEEL.play('wave');
+  // a slicer chip that just arrived pops in
+  if (why.added){ const c = $(`#dashslicers [data-dslwrap="${why.added}"]`); c && restart(c, 'feel-pop', 0); }
+  FEEL.lastWave = {hits, cant, lines: drawn, at: FEEL.now()};
+}
+if (hasDash){
+  const baseDash = renderDash; let lastTab = state.tab;
+  renderDash = function(){
+    const visible = state.tab === 'dash' && lastTab === 'dash', before = visible ? tileSnap() : null;
+    // which slicer the change is about: the one whose values differ from what the last redraw saw
+    const prev = renderDash.seen || {}, now = {}; state.slicers.forEach(s => { now[s.dim] = JSON.stringify(s); });
+    const out = baseDash.apply(this, arguments); closeTileMenu(); tileButtons();
+    lastTab = state.tab;
+    const dim = Object.keys(now).find(d => prev[d] !== now[d]) || null, added = Object.keys(now).find(d => !(d in prev)) || null, removed = Object.keys(prev).some(d => !(d in now));
+    const sigWas = renderDash.sig; renderDash.seen = now; renderDash.sig = filterSig();
+    if (visible && before) try { wave(before, sigWas, {dim, added, kind: dim || removed ? 'slicer' : 'pick'}); } catch (e) { FEEL.err = e; }
+    return out;
+  };
+  renderDash.sig = filterSig(); renderDash.seen = {}; state.slicers.forEach(s => { renderDash.seen[s.dim] = JSON.stringify(s); });
+}
+
+// ------------------------------------------------------------------ Flows: streams along the bands, in the direction of travel
+// A band's path is its top edge out and its bottom edge back; the centre line is the mean of the two.
+function centre(d){
+  const n = (d.match(/-?\d+(?:\.\d+)?/g) || []).map(Number); if (n.length !== 16 || !/^M[^C]+C[^L]+L[^C]+C[^Z]+Z$/.test(d)) return null;
+  const P = [[n[0], n[1]], [n[2], n[3]], [n[4], n[5]], [n[6], n[7]]], Q = [[n[14], n[15]], [n[12], n[13]], [n[10], n[11]], [n[8], n[9]]];
+  const m = P.map((p, i) => [(p[0] + Q[i][0]) / 2, (p[1] + Q[i][1]) / 2]), w = Math.min(Math.hypot(P[0][0] - Q[0][0], P[0][1] - Q[0][1]), Math.hypot(P[3][0] - Q[3][0], P[3][1] - Q[3][1]));
+  return {d: `M${m[0][0].toFixed(1)},${m[0][1].toFixed(1)}C${m[1][0].toFixed(1)},${m[1][1].toFixed(1)} ${m[2][0].toFixed(1)},${m[2][1].toFixed(1)} ${m[3][0].toFixed(1)},${m[3][1].toFixed(1)}`, w};
+}
+FEEL.centre = centre;
+function streams(svg, links, cls, ms){
+  let g = $('g.feel-streams', svg); if (!g){ g = svgEl('g', {class: 'feel-streams', 'aria-hidden': 'true'}); const after = $('g.fl-links', svg); after ? after.after(g) : svg.appendChild(g); }
+  $$('path.' + cls, g).forEach(p => p.remove());
+  if (!FEEL.on('flow_streams', svg)) return 0; let n = 0;
+  links.forEach(l => { const c = centre(l.getAttribute('d') || ''); if (!c || c.w < .6) return;
+    const p = svgEl('path', {d: c.d, class: 'feel-stream ' + cls, 'stroke-width': Math.max(1.4, Math.min(5, c.w * .5)).toFixed(1)}); p.dataset.for = l.dataset.key || ''; g.appendChild(p); n++; });
+  if (ms) later(ms, () => $$('path.' + cls, g).forEach(p => { const a = anim(p, [{opacity: .75}, {opacity: 0}], {duration: 500}); if (a) a.onfinish = () => p.remove(); else p.remove(); }));
+  return n;
+}
+function flowsWire(){
+  const host = $('#v-flows') || $('.fl-wrap'); if (!host) return;
+  let timer = 0, lastMode = null, hov = null;
+  const svgOf = () => $('.fl-canvas svg.fl-svg', host);
+  const refresh = () => { const svg = svgOf(); if (!svg || !svg.isConnected) return; const all = $$('g.fl-links > path.fl-link', svg).filter(p => !p.style.pointerEvents);
+    FEEL.lastStreams = FEEL.on('stream_auto', svg) ? streams(svg, all.filter(p => !p.classList.contains('fl-dim')), 'once', 2200) : 0; streams(svg, all.filter(p => p.classList.contains('fl-lit')), 'lit', 0); };
+  const mo = new MutationObserver(ms => {
+    if (ms.every(m => m.target.closest && m.target.closest('.feel-streams'))) return;
+    const svg = svgOf(); if (!svg) return; const mode = (svg.getAttribute('class') || '').replace(/\s*fl-svg\s*/, '').trim();
+    if (lastMode != null && mode !== lastMode && state.tab === 'flows') FEEL.play('morph'); lastMode = mode;
+    clearTimeout(timer); timer = later(820, refresh); });
+  const arm = () => { const svg = svgOf(); if (!svg || svg.__feel) return; svg.__feel = true; mo.observe(svg, {subtree: true, attributes: true, attributeFilter: ['d', 'class'], childList: true});
+    svg.addEventListener('pointerover', e => { const l = e.target.closest('path.fl-link'); if (l === hov) return; hov = l; streams(svg, l ? [l] : [], 'hov', 0); });
+    svg.addEventListener('pointerleave', () => { hov = null; streams(svg, [], 'hov', 0); });
+    svg.addEventListener('focusin', e => { const l = e.target.closest && e.target.closest('path.fl-link'); streams(svg, l ? [l] : [], 'hov', 0); });
+    timer = later(300, refresh); };
+  FEEL.flowsArm = arm; arm();
+}
+// picks on the Flows tab and its linked charts
+if (window.FLOWS){
+  const F = window.FLOWS, basePick = F.pick, baseClear = F.clear;
+  if (basePick) F.pick = function(){ const had = !!state.dashFocus, r = basePick.apply(this, arguments); FEEL.play(state.dashFocus ? 'wave' : had ? 'clear' : 'tap'); if (state.dashFocus && FEEL.on('origin_ring', $('.fl-wrap')) && performance.now() - PTR.t < 700) ring(PTR.x, PTR.y, {r: 30}); later(60, () => { $$('.fl-ltile').forEach((t, i) => { if (FEEL.on('tile_pulse', t)) restart(t, 'feel-hit', 120 + i * 90); if (state.dashFocus) FEEL.play('note', {i, delay: (120 + i * 90) / 1000}); }); }); return r; };
+  if (baseClear) F.clear = function(){ const r = baseClear.apply(this, arguments); if (r) FEEL.play('clear'); return r; };
+}
+
+// ------------------------------------------------------------------ Studio hooks: tabs, pins, the AI build, toasts, snaps
+if (typeof window.switchTab === 'function'){ const base = switchTab; switchTab = function(t){ const was = state.tab, r = base.apply(this, arguments); paintBody(); movePill(); if (was !== t){ const v = $('#v-' + t); if (v && FEEL.on('view_fade', null)) restart(v, 'feel-in', 0); } if (t === 'flows') later(50, () => FEEL.flowsArm && FEEL.flowsArm()); return r; }; }
+if (typeof window.pin === 'function'){ const base = pin; pin = function(){ const r = base.apply(this, arguments); if (r){ FEEL.play('pin'); const n = $('#dashn'); if (n){ restart(n, 'feel-bump', 0); const b = n.getBoundingClientRect(); ring(b.left + b.width / 2, b.top + b.height / 2, {r: 22, col: '#fff'}); } } else FEEL.play('refuse'); return r; }; }
+if (typeof window.runAgent === 'function'){ const base = runAgent; runAgent = function(){ const was = typeof AG !== 'undefined' && AG.running; if (was) return base.apply(this, arguments); FEEL.play('start'); return FEEL.track(base.apply(this, arguments)).then(r => { FEEL.play('done'); return r; }); }; }
+if (typeof window.aiPoint === 'function'){ const base = aiPoint; aiPoint = async function(){ const r = await base.apply(this, arguments); FEEL.play('tap'); return r; }; }
+if (typeof window.toast === 'function'){ const base = toast; toast = function(t){ const el = $('#toast'), was = el && el.classList.contains('on'); const r = base.apply(this, arguments); if (el && !was && FEEL.on('pop_in', null)) restart(el, 'feel-toast', 0); return r; }; }
+// A piece that snaps in (Build shelves, the Flows board, any SnapKit board) gets a ring; a refusal gets a low double knock.
+// snap.js and kit.js call FEEL.snapped(ok) from their tick() when this module is on the page.
+FEEL.snapped = function(ok){
+  FEEL.play(ok ? 'snap' : 'refuse');
+  later(30, () => { const c = $('.chip.snapin') || $('.ppiece.snapin'); if (ok && c && FEEL.on('snap_ring', c)){ const r = c.getBoundingClientRect(); if (r.width) ring(r.left + r.width / 2, r.top + r.height / 2, {r: Math.max(30, r.width * .6), ms: 460, w: 1.6}); } });
+};
+const popSeen = new WeakSet();
+new MutationObserver(ms => { for (const m of ms){ const el = m.target; if (!(el instanceof Element)) continue;
+  if (el.matches('#dslpop,#rpop,#cmdk,#agentlog')){ const on = el.classList.contains('on'); if (on && !popSeen.has(el)){ popSeen.add(el); FEEL.play('open'); } else if (!on && popSeen.has(el)){ popSeen.delete(el); FEEL.play('close'); } } } })
+  .observe(document.body, {subtree: true, attributes: true, attributeFilter: ['class']});
+
+// ------------------------------------------------------------------ contrast audit (tests and the theme check use it)
+// Every visible piece of HTML text in the open view: its colour against the first solid background behind it.
+// Returns the ones under WCAG AA (4.5:1, or 3:1 for text of 18.66px bold / 24px and up).
+FEEL.audit = function(root){
+  const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+  const parse = s => { const m = /rgba?\(([^)]+)\)/.exec(s); if (!m) return null; const v = m[1].split(/[, /]+/).map(Number); return [v[0], v[1], v[2], v[3] == null || isNaN(v[3]) ? 1 : v[3]]; };
+  const over = (a, b) => [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])).concat(1);
+  // what is behind a piece of text: the nearest solid colour, or, where a solid gradient is nearer, each of its colours (the text must clear the worst one).
+  // A see-through gradient is a texture over the colour beneath it and is looked through.
+  const bgOf = el => { let c = [0, 0, 0, 0]; for (let e = el; e && e.nodeType === 1; e = e.parentElement){ const cs = getComputedStyle(e), b = parse(cs.backgroundColor);
+      if (/gradient/.test(cs.backgroundImage)){ const stops = (cs.backgroundImage.match(/rgba?\([^)]+\)/g) || []).map(parse); if (stops.length && stops.every(x => x[3] >= .9)) return stops.map(x => c[3] ? over(c, x) : x); }
+      if (b && b[3] > 0){ c = c[3] ? over(c, b) : b; if (c[3] >= .999 || b[3] >= .999){ c = c[3] >= .999 ? c : over(c, b); break; } } } if (c[3] < .999) c = over(c, [255, 255, 255, 1]); return [c]; };
+  const ratioOf = (fg0, bg) => { const fg = over(fg0, bg), L1 = lum(fg), L2 = lum(bg); return (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05); };
+  const out = [], dimmed = [], seen = new Set(), w = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()){ const t = n.nodeValue.trim(), el = n.parentElement; if (t.length < 2 || !el || seen.has(el) || el.closest('svg,script,style,[aria-hidden=true],.feel-sr,.dsl-sr,.snapsr,option')) continue; seen.add(el);
+    const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
+    const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || +cs.opacity < .05) continue; let op = 1; for (let e = el; e; e = e.parentElement) op *= +getComputedStyle(e).opacity; if (el.closest(':disabled,[aria-disabled=true]')) continue; // only a disabled control is exempt
+    const dim = op < .6; // dimmed on purpose (a faded field, a tile that stepped back): counted apart, as FEEL.audit.dimmed
+    const fg0 = parse(cs.color); if (!fg0) continue; fg0[3] *= op; const B = bgOf(el).map(c => ({c, r: ratioOf(fg0, c)})).sort((x, y) => x.r - y.r)[0], ratio = B.r;
+    const big = parseFloat(cs.fontSize) >= 24 || (parseFloat(cs.fontSize) >= 18.66 && +cs.fontWeight >= 700);
+    if (ratio < (big ? 3 : 4.49)) (dim ? dimmed : out).push({r: ratio.toFixed(2), fg: cs.color, bg: `rgb(${B.c.slice(0, 3).map(Math.round)})`, sel: (el.id ? '#' + el.id : el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : '')) + ' < ' + (el.parentElement.className || el.parentElement.id || el.parentElement.tagName), text: t.slice(0, 28)}); }
+  FEEL.audit.dimmed = dimmed; return out;
+};
+
+// ------------------------------------------------------------------ start
+function start(){
+  document.body.classList.add('feel'); paintBody();
+  if (window.SNAP) window.SNAP.sound = FEEL.sound;
+  mountCtl(); movePill(true); flowsWire(); if (hasDash && state.tab === 'dash') tileButtons(); later(400, () => movePill(true));
+  const sb = $('#snapsound'); if (sb){ sb.hidden = true; sb.classList.add('feel-gone'); } // one sound button, in the header (the piece board still owns this one, so it stays in the page, hidden)
+  if (mm){ const q = mm('(prefers-reduced-motion: reduce)'); const on = () => { paintBody(); paintCtl(); }; q.addEventListener ? q.addEventListener('change', on) : q.addListener && q.addListener(on); }
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+
+// SPDX-License-Identifier: Apache-2.0
+// Pure operators for ordered Studio dashboard series. Dates are ISO civil dates.
+const Series = (() => {
+  const day = 86400000
+  const iso = n => new Date(n).toISOString().slice(0,10)
+  function period(date, grain, weekStart=1) {
+    const t = Date.parse(date)
+    if (grain === 'Months') return date.slice(0,7)
+    if (grain === 'Weeks') return iso(t - ((new Date(t).getUTCDay()-weekStart+7)%7)*day)
+    return date
+  }
+  function calendar(start,end,{thresholds,weekStart},choice) {
+    const span = (Date.parse(end)-Date.parse(start))/day
+    if (!(span >= 0)) throw RangeError('End date must be on or after start date.')
+    const grain = choice === 'Default' ? thresholds.find(([n])=>n===null || span<n)[1] : choice
+    const key = d => period(d,grain,weekStart)
+    const ticks = [...new Set(Array.from({length:span+1},(_,i)=>key(iso(Date.parse(start)+day*i))))]
+    return {grain,key,ticks}
+  }
+  // Resolve roles once. Reject incompatible bindings before any chart is drawn.
+  function bind({fields,sockets,measure,facts}) {
+    const roles={...sockets,value:measure.sum}
+    const indices=Object.entries(roles).map(([role,name])=>{
+      const i=fields.indexOf(name)
+      if(i<0)throw Error('Unknown '+role+' field: '+name)
+      if(facts.some(r=>role==='value'?!Number.isFinite(r[i]):typeof r[i]!=='string'))
+        throw Error(name+' needs '+(role==='value'?'numeric values':'dimension values')+' for '+role)
+      return i
+    })
+    const lookup=Object.fromEntries(Object.keys(roles).map((k,i)=>[k,indices[i]]))
+    return facts.map(r=>[r[lookup.group],r[lookup.time],r[lookup.detail],r[lookup.value]])
+  }
+  function sumBy(rows,key,value) {
+    const out = new Map()
+    for (const row of rows) {
+      const k=key(row), v=value(row)
+      if (k==null || !Number.isFinite(v)) throw Error('Missing grouping key or numeric measure.')
+      out.set(k,(out.get(k)??0)+v)
+    }
+    return out
+  }
+  function path(current,level,key) {
+    if (level<0 || level>current.length) throw Error('Select a parent first.')
+    return [...current.slice(0,level),key]
+  }
+  function taper(a,b,y,tail,head) {
+    return [[a,y-tail],[b,y-head],[b,y+head],[a,y+tail]].map(p=>p.join(',')).join(' ')
+  }
+  function pair(series,domain,end,lag) {
+    const i=domain.indexOf(end)
+    if(i<lag || !series.has(end) || !series.has(domain[i-lag])) return null
+    return [series.get(domain[i-lag]),series.get(end)]
+  }
+  function duration(m) {
+    return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')
+  }
+  return {bind,calendar,sumBy,path,taper,pair,duration}
+})()
+if(typeof module!=='undefined') module.exports=Series
+
+const layer={"source":"W08","title":"Sales by sub-category","mark":"trellis","size":[800,800],"fields":["Sub-Category","Order month","Sales"],"measure":{"sum":"Sales","format":"usd"},"sockets":{"group":"Sub-Category","time":"Order month"},"rules":{"domain":"shared","partition":"Sub-Category"},"controls":[["cols","Columns",["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17"],"5"],["sort","Order",["Sales","Name"],"Sales"]],"note":"Every panel shares both axes. Move over a month or use the arrow keys on a panel to compare that month across all 17. Gaps mean no orders.","id":"W08","author":"Lorna Brown","link":"https://workout-wednesday.com/2023w43tab/","file":"Sample - Superstore.xls","url":"https://raw.githubusercontent.com/Workout-Wednesday/data/bf19d2906a178c076fd4dcc3c76dd098afbec484/2023/Sample%20-%20Superstore.xls","facts":[["Accessories","2020-01",827.89],["Accessories","2020-02",1120.99],["Accessories","2020-03",1108.934],["Accessories","2020-04",2545.99],["Accessories","2020-05",695.49],["Accessories","2020-06",667.04],["Accessories","2020-07",3308.692],["Accessories","2020-08",1937.734],["Accessories","2020-09",2459.558],["Accessories","2020-10",1767.51],["Accessories","2020-11",3228.314],["Accessories","2020-12",5346.13],["Accessories","2021-01",498.368],["Accessories","2021-02",1450.086],["Accessories","2021-03",1201.274],["Accessories","2021-04",1647.03],["Accessories","2021-05",1198.056],["Accessories","2021-06",1755.162],["Accessories","2021-07",5025],["Accessories","2021-08",1372.454],["Accessories","2021-09",5576.43],["Accessories","2021-10",2624.458],["Accessories","2021-11",6256.722],["Accessories","2021-12",11918.92],["Accessories","2022-01",2025.738],["Accessories","2022-02",361.03],["Accessories","2022-03",2504.158],["Accessories","2022-04",1616.456],["Accessories","2022-05",3968.754],["Accessories","2022-06",1637.348],["Accessories","2022-07",1203.966],["Accessories","2022-08",4104.318],["Accessories","2022-09",7137.128],["Accessories","2022-10",3503.112],["Accessories","2022-11",8081.376],["Accessories","2022-12",5752.47],["Accessories","2023-01",2125.91],["Accessories","2023-02",2437.17],["Accessories","2023-03",3952.272],["Accessories","2023-04",2142.232],["Accessories","2023-05",3750.8],["Accessories","2023-06",4848.834],["Accessories","2023-07",7588.76],["Accessories","2023-08",4961.638],["Accessories","2023-09",9727.238],["Accessories","2023-10",5032.062],["Accessories","2023-11",8390.32],["Accessories","2023-12",4988.996],["Appliances","2020-01",312.58],["Appliances","2020-02",89.92],["Appliances","2020-03",502.962],["Appliances","2020-04",532.58],["Appliances","2020-05",1164.476],["Appliances","2020-06",2275.246],["Appliances","2020-07",81.74],["Appliances","2020-08",2210.673],["Appliances","2020-09",2413.264],["Appliances","2020-10",446.592],["Appliances","2020-11",2633.832],["Appliances","2020-12",3025.36],["Appliances","2021-01",250.8],["Appliances","2021-02",568.32],["Appliances","2021-03",1300.684],["Appliances","2021-04",4355.624],["Appliances","2021-05",2111.974],["Appliances","2021-06",143.128],["Appliances","2021-07",150.356],["Appliances","2021-08",1012.78],["Appliances","2021-09",2165.732],["Appliances","2021-10",2428.807],["Appliances","2021-11",6611.966],["Appliances","2021-12",2148.398],["Appliances","2022-01",64.864],["Appliances","2022-02",753.264],["Appliances","2022-03",2456.368],["Appliances","2022-04",508.416],["Appliances","2022-05",1917.668],["Appliances","2022-06",1901.362],["Appliances","2022-07",2380.596],["Appliances","2022-08",2968.7],["Appliances","2022-09",2526.412],["Appliances","2022-10",2956.47],["Appliances","2022-11",2978.064],["Appliances","2022-12",4752.051],["Appliances","2023-01",2548],["Appliances","2023-02",3521.482],["Appliances","2023-03",2473.614],["Appliances","2023-04",645.166],["Appliances","2023-05",2584.192],["Appliances","2023-06",3159.724],["Appliances","2023-07",1210.562],["Appliances","2023-08",7218.546],["Appliances","2023-09",3087.62],["Appliances","2023-10",3399.352],["Appliances","2023-11",6746.07],["Appliances","2023-12",6516.828],["Art","2020-01",176.99],["Art","2020-02",73.664],["Art","2020-03",413.268],["Art","2020-04",567.916],["Art","2020-05",296.86],["Art","2020-06",686.112],["Art","2020-07",256.04],["Art","2020-08",243.322],["Art","2020-09",774.74],["Art","2020-10",553.526],["Art","2020-11",613.616],["Art","2020-12",1498.472],["Art","2021-01",156.024],["Art","2021-02",413.254],["Art","2021-03",137.596],["Art","2021-04",477.234],["Art","2021-05",736.28],["Art","2021-06",394.318],["Art","2021-07",234.112],["Art","2021-08",408.746],["Art","2021-09",1120.568],["Art","2021-10",273.25],["Art","2021-11",1026.654],["Art","2021-12",983.99],["Art","2022-01",160.386],["Art","2022-02",383.264],["Art","2022-03",309.026],["Art","2022-04",743.716],["Art","2022-05",612.772],["Art","2022-06",188.63],["Art","2022-07",708.95],["Art","2022-08",391.134],["Art","2022-09",809.268],["Art","2022-10",454.042],["Art","2022-11",926.722],["Art","2022-12",431.856],["Art","2023-01",441.01],["Art","2023-02",247.332],["Art","2023-03",512.548],["Art","2023-04",618.294],["Art","2023-05",639.998],["Art","2023-06",1019.1],["Art","2023-07",866.838],["Art","2023-08",772.52],["Art","2023-09",973.454],["Art","2023-10",642.238],["Art","2023-11",1393.722],["Art","2023-12",895.642],["Binders","2020-01",814.508],["Binders","2020-02",339.262],["Binders","2020-03",1525.675],["Binders","2020-04",985.752],["Binders","2020-05",4836.304],["Binders","2020-06",4275.793],["Binders","2020-07",2934.492],["Binders","2020-08",4718.687],["Binders","2020-09",12781.296],["Binders","2020-10",480.156],["Binders","2020-11",6342.268],["Binders","2020-12",4426.076],["Binders","2021-01",206.574],["Binders","2021-02",2669.275],["Binders","2021-03",8403.077],["Binders","2021-04",4720.428],["Binders","2021-05",723.836],["Binders","2021-06",5805.269],["Binders","2021-07",1195.295],["Binders","2021-08",2382.106],["Binders","2021-09",2887.445],["Binders","2021-10",762.279],["Binders","2021-11",3095.42],["Binders","2021-12",4812.206],["Binders","2022-01",1756.296],["Binders","2022-02",601.722],["Binders","2022-03",1183.975],["Binders","2022-04",2743.159],["Binders","2022-05",1174.82],["Binders","2022-06",1088.778],["Binders","2022-07",2927.598],["Binders","2022-08",1515.94],["Binders","2022-09",9617.54],["Binders","2022-10",6815.66],["Binders","2022-11",4929.398],["Binders","2022-12",17225.247],["Binders","2023-01",9436.823],["Binders","2023-02",626.722],["Binders","2023-03",3095.608],["Binders","2023-04",4915.515],["Binders","2023-05",2928.624],["Binders","2023-06",2427.041],["Binders","2023-07",2500.298],["Binders","2023-08",13340.524],["Binders","2023-09",12194.715],["Binders","2023-10",10155.708],["Binders","2023-11",6490.565],["Binders","2023-12",5539.126],["Bookcases","2020-01",1010.055],["Bookcases","2020-03",1706.446],["Bookcases","2020-04",308.499],["Bookcases","2020-05",640.631],["Bookcases","2020-06",759.5736],["Bookcases","2020-07",1487.673],["Bookcases","2020-08",794.276],["Bookcases","2020-09",2394.4698],["Bookcases","2020-10",616.998],["Bookcases","2020-11",7263.7137],["Bookcases","2020-12",3054.3425],["Bookcases","2021-01",1804.8476],["Bookcases","2021-02",283.92],["Bookcases","2021-03",2625.422],["Bookcases","2021-04",875.71],["Bookcases","2021-05",1916.8175],["Bookcases","2021-06",482.94],["Bookcases","2021-07",2860.384],["Bookcases","2021-08",3804.9642],["Bookcases","2021-09",10685.209],["Bookcases","2021-10",2173.771],["Bookcases","2021-11",8377.345],["Bookcases","2021-12",2652.2422],["Bookcases","2022-01",2239.536],["Bookcases","2022-02",239.98],["Bookcases","2022-03",1164.149],["Bookcases","2022-04",1636.888],["Bookcases","2022-06",2596.043],["Bookcases","2022-07",2540.651],["Bookcases","2022-08",562.2128],["Bookcases","2022-09",6656.9959],["Bookcases","2022-10",1376.448],["Bookcases","2022-11",5797.2748],["Bookcases","2022-12",1616.702],["Bookcases","2023-01",297.92],["Bookcases","2023-02",1125.7234],["Bookcases","2023-03",2000.4868],["Bookcases","2023-04",2236.0036],["Bookcases","2023-05",3732.1332],["Bookcases","2023-06",5309.0727],["Bookcases","2023-07",1700.275],["Bookcases","2023-08",460.092],["Bookcases","2023-09",3635.856],["Bookcases","2023-10",4079.7262],["Bookcases","2023-11",2122.687],["Bookcases","2023-12",3654.0978],["Chairs","2020-01",4187.7],["Chairs","2020-02",190.458],["Chairs","2020-03",6628.282],["Chairs","2020-04",3210.666],["Chairs","2020-05",5065.699],["Chairs","2020-06",6456.001],["Chairs","2020-07",6364.94],["Chairs","2020-08",2590.242],["Chairs","2020-09",13849.185],["Chairs","2020-10",6921.775],["Chairs","2020-11",7282.554],["Chairs","2020-12",17234.974],["Chairs","2021-01",3246.794],["Chairs","2021-02",2114.886],["Chairs","2021-03",5000.369],["Chairs","2021-04",4271.621],["Chairs","2021-05",5706.233],["Chairs","2021-06",3937.888],["Chairs","2021-07",7313.561],["Chairs","2021-08",1439.014],["Chairs","2021-09",9519.924],["Chairs","2021-10",7103.532],["Chairs","2021-11",12743.158],["Chairs","2021-12",10276.985],["Chairs","2022-01",1602.224],["Chairs","2022-02",1725.464],["Chairs","2022-03",6936.178],["Chairs","2022-04",8945.012],["Chairs","2022-05",7437.157],["Chairs","2022-06",2795.11],["Chairs","2022-07",5415.718],["Chairs","2022-08",4891.534],["Chairs","2022-09",11296.44],["Chairs","2022-10",5910.879],["Chairs","2022-11",13173.083],["Chairs","2022-12",14950.632],["Chairs","2023-01",2248.451],["Chairs","2023-02",3552.132],["Chairs","2023-03",6600.404],["Chairs","2023-04",2099.286],["Chairs","2023-05",9655.583],["Chairs","2023-06",8494.718],["Chairs","2023-07",4632.628],["Chairs","2023-08",9419.014],["Chairs","2023-09",16911.669],["Chairs","2023-10",4890.816],["Chairs","2023-11",14561.218],["Chairs","2023-12",14966.458],["Copiers","2020-05",2999.93],["Copiers","2020-07",559.992],["Copiers","2020-08",1749.966],["Copiers","2020-09",1799.97],["Copiers","2020-10",1999.96],["Copiers","2020-12",2939.944],["Copiers","2021-03",4269.914],["Copiers","2021-04",2679.916],["Copiers","2021-05",2799.944],["Copiers","2021-06",899.97],["Copiers","2021-08",2799.96],["Copiers","2021-09",2319.952],["Copiers","2021-10",919.968],["Copiers","2021-11",1589.972],["Copiers","2021-12",7899.854],["Copiers","2022-01",959.968],["Copiers","2022-04",1199.976],["Copiers","2022-05",9239.964],["Copiers","2022-07",5739.886],["Copiers","2022-09",5879.836],["Copiers","2022-10",22899.86],["Copiers","2022-11",1199.976],["Copiers","2022-12",2479.944],["Copiers","2023-01",2999.95],["Copiers","2023-03",21319.822],["Copiers","2023-05",3359.952],["Copiers","2023-07",3479.914],["Copiers","2023-08",1179.974],["Copiers","2023-09",319.984],["Copiers","2023-10",11199.968],["Copiers","2023-11",12359.936],["Copiers","2023-12",6697.168],["Envelopes","2020-01",194.36],["Envelopes","2020-03",353.2],["Envelopes","2020-04",408.352],["Envelopes","2020-05",214.194],["Envelopes","2020-06",95.56],["Envelopes","2020-07",136.864],["Envelopes","2020-08",203.332],["Envelopes","2020-09",381.372],["Envelopes","2020-10",340.512],["Envelopes","2020-11",1062.82],["Envelopes","2020-12",465.184],["Envelopes","2021-01",17.48],["Envelopes","2021-02",385.67],["Envelopes","2021-03",194.198],["Envelopes","2021-04",202.3],["Envelopes","2021-05",417.838],["Envelopes","2021-06",221.65],["Envelopes","2021-07",510.32],["Envelopes","2021-09",670.42],["Envelopes","2021-10",455.844],["Envelopes","2021-11",518.116],["Envelopes","2021-12",954.792],["Envelopes","2022-01",217.58],["Envelopes","2022-02",272.256],["Envelopes","2022-03",592.104],["Envelopes","2022-04",177.042],["Envelopes","2022-05",124.746],["Envelopes","2022-06",115.02],["Envelopes","2022-07",494.996],["Envelopes","2022-08",362.588],["Envelopes","2022-09",729.118],["Envelopes","2022-10",176.948],["Envelopes","2022-11",807.56],["Envelopes","2022-12",675.452],["Envelopes","2023-01",320.476],["Envelopes","2023-02",10.64],["Envelopes","2023-03",517.016],["Envelopes","2023-04",157.588],["Envelopes","2023-05",339.282],["Envelopes","2023-06",81.528],["Envelopes","2023-07",57.9],["Envelopes","2023-08",135.16],["Envelopes","2023-09",395.64],["Envelopes","2023-10",429.852],["Envelopes","2023-11",518.632],["Envelopes","2023-12",414.86],["Fasteners","2020-01",37.06],["Fasteners","2020-02",12.35],["Fasteners","2020-03",48.24],["Fasteners","2020-04",101.684],["Fasteners","2020-05",12.576],["Fasteners","2020-06",45.292],["Fasteners","2020-07",24.348],["Fasteners","2020-08",85.87],["Fasteners","2020-09",95.478],["Fasteners","2020-10",66.888],["Fasteners","2020-11",68.6],["Fasteners","2020-12",202.782],["Fasteners","2021-02",5.81],["Fasteners","2021-03",68.428],["Fasteners","2021-04",30.28],["Fasteners","2021-05",31.6],["Fasteners","2021-06",10.39],["Fasteners","2021-07",51.172],["Fasteners","2021-08",22.682],["Fasteners","2021-09",62.572],["Fasteners","2021-10",17.45],["Fasteners","2021-11",150.788],["Fasteners","2021-12",116.252],["Fasteners","2022-01",7.56],["Fasteners","2022-02",72.276],["Fasteners","2022-03",8.288],["Fasteners","2022-04",98.65],["Fasteners","2022-05",21.052],["Fasteners","2022-06",31.508],["Fasteners","2022-07",92.192],["Fasteners","2022-08",67.002],["Fasteners","2022-09",88.916],["Fasteners","2022-10",183.968],["Fasteners","2022-11",192.408],["Fasteners","2022-12",138.114],["Fasteners","2023-01",43.04],["Fasteners","2023-02",68.876],["Fasteners","2023-03",24.68],["Fasteners","2023-04",27.79],["Fasteners","2023-05",44.074],["Fasteners","2023-06",28.314],["Fasteners","2023-07",13.796],["Fasteners","2023-08",67.696],["Fasteners","2023-09",158.728],["Fasteners","2023-10",5272.316],["Fasteners","2023-11",138.212],["Fasteners","2023-12",274.192],["Furnishings","2020-01",776.95],["Furnishings","2020-02",392.98],["Furnishings","2020-03",807.888],["Furnishings","2020-04",984.046],["Furnishings","2020-05",787.146],["Furnishings","2020-06",432.75],["Furnishings","2020-07",902.622],["Furnishings","2020-08",997.758],["Furnishings","2020-09",2960.956],["Furnishings","2020-10",812.288],["Furnishings","2020-11",2682.002],["Furnishings","2020-12",2552.724],["Furnishings","2021-01",1335.294],["Furnishings","2021-02",206.104],["Furnishings","2021-03",1763.718],["Furnishings","2021-04",2993.188],["Furnishings","2021-05",1532.194],["Furnishings","2021-06",2496.926],["Furnishings","2021-07",1458.112],["Furnishings","2021-08",800.252],["Furnishings","2021-09",2199.624],["Furnishings","2021-10",616.76],["Furnishings","2021-11",3549.878],["Furnishings","2021-12",2990.686],["Furnishings","2022-01",1131.694],["Furnishings","2022-02",851.948],["Furnishings","2022-03",2607.486],["Furnishings","2022-04",887.584],["Furnishings","2022-05",2844.208],["Furnishings","2022-06",1537.424],["Furnishings","2022-07",1866.558],["Furnishings","2022-08",810.554],["Furnishings","2022-09",3725.794],["Furnishings","2022-10",2500.474],["Furnishings","2022-11",4034.778],["Furnishings","2022-12",5839.502],["Furnishings","2023-01",996.404],["Furnishings","2023-02",864.642],["Furnishings","2023-03",1290.994],["Furnishings","2023-04",2673.544],["Furnishings","2023-05",1743.84],["Furnishings","2023-06",1456.374],["Furnishings","2023-07",3381.76],["Furnishings","2023-08",1425.03],["Furnishings","2023-09",3050.934],["Furnishings","2023-10",1802.42],["Furnishings","2023-11",6714.122],["Furnishings","2023-12",4527.212],["Labels","2020-01",44.746],["Labels","2020-02",36.876],["Labels","2020-03",173.59],["Labels","2020-04",78.992],["Labels","2020-05",57.44],["Labels","2020-06",607.726],["Labels","2020-07",194.79],["Labels","2020-08",41.376],["Labels","2020-09",381.536],["Labels","2020-10",99.102],["Labels","2020-11",609.482],["Labels","2020-12",515.738],["Labels","2021-01",48.12],["Labels","2021-02",201.256],["Labels","2021-03",532.338],["Labels","2021-04",121.014],["Labels","2021-05",240.766],["Labels","2021-06",61.706],["Labels","2021-07",325.368],["Labels","2021-08",134.01],["Labels","2021-09",217.224],["Labels","2021-10",610.774],["Labels","2021-11",122.1],["Labels","2021-12",341.786],["Labels","2022-01",91.06],["Labels","2022-02",31.23],["Labels","2022-03",10.08],["Labels","2022-04",36.412],["Labels","2022-05",178.594],["Labels","2022-06",357.286],["Labels","2022-07",187.894],["Labels","2022-08",302.162],["Labels","2022-09",336.286],["Labels","2022-10",145.752],["Labels","2022-11",910.692],["Labels","2022-12",322.712],["Labels","2023-01",22.74],["Labels","2023-02",30.52],["Labels","2023-03",224.1],["Labels","2023-04",193.614],["Labels","2023-05",386.318],["Labels","2023-06",180.292],["Labels","2023-07",983.964],["Labels","2023-08",398.924],["Labels","2023-09",561.25],["Labels","2023-10",392.85],["Labels","2023-11",207.928],["Labels","2023-12",404.526],["Machines","2020-03",25314.658],["Machines","2020-04",287.968],["Machines","2020-05",343.2],["Machines","2020-06",691.761],["Machines","2020-09",22420.282],["Machines","2020-10",101.994],["Machines","2020-11",5438.798],["Machines","2020-12",7767.912],["Machines","2021-01",3107.976],["Machines","2021-04",1451.896],["Machines","2021-05",3372.86],["Machines","2021-07",464.97],["Machines","2021-08",3878.376],["Machines","2021-09",629.93],["Machines","2021-10",1095.794],["Machines","2021-11",7850.483],["Machines","2021-12",5911.412],["Machines","2022-02",8749.95],["Machines","2022-03",8994.54],["Machines","2022-04",9099.93],["Machines","2022-05",7551.663],["Machines","2022-06",7621.804],["Machines","2022-07",607.466],["Machines","2022-08",943.152],["Machines","2022-09",1758.9],["Machines","2022-10",1541.31],["Machines","2022-11",8756.641],["Machines","2022-12",281.53],["Machines","2023-01",4106.655],["Machines","2023-02",239.984],["Machines","2023-03",742.706],["Machines","2023-04",7349.969],["Machines","2023-05",686.4],["Machines","2023-06",3868.96],["Machines","2023-07",2992.332],["Machines","2023-08",1439.982],["Machines","2023-09",1576.545],["Machines","2023-10",7873.995],["Machines","2023-11",11761.377],["Machines","2023-12",1248.97],["Paper","2020-01",248.5],["Paper","2020-02",138.488],["Paper","2020-03",1200.322],["Paper","2020-04",625.432],["Paper","2020-05",497.052],["Paper","2020-06",1164.542],["Paper","2020-07",796.332],["Paper","2020-08",2405.374],["Paper","2020-09",1445.358],["Paper","2020-10",990.846],["Paper","2020-11",3743.76],["Paper","2020-12",2065.712],["Paper","2021-01",503.282],["Paper","2021-02",229.76],["Paper","2021-03",1590.27],["Paper","2021-04",454.856],["Paper","2021-05",1297.708],["Paper","2021-06",680.2],["Paper","2021-07",447.098],["Paper","2021-08",1404.728],["Paper","2021-09",2176.338],["Paper","2021-10",658.218],["Paper","2021-11",2884.77],["Paper","2021-12",2989.258],["Paper","2022-01",602.656],["Paper","2022-02",1194.202],["Paper","2022-03",943.84],["Paper","2022-04",1291.32],["Paper","2022-05",2671.61],["Paper","2022-06",2761.13],["Paper","2022-07",1473.19],["Paper","2022-08",1111.094],["Paper","2022-09",2486.546],["Paper","2022-10",1501.19],["Paper","2022-11",2328.776],["Paper","2022-12",2363.25],["Paper","2023-01",935.104],["Paper","2023-02",1250.208],["Paper","2023-03",2551.1],["Paper","2023-04",1592.536],["Paper","2023-05",1764.78],["Paper","2023-06",2279.026],["Paper","2023-07",1463.58],["Paper","2023-08",2377.948],["Paper","2023-09",4601.294],["Paper","2023-10",1846.63],["Paper","2023-11",3620.614],["Paper","2023-12",3890.71],["Phones","2020-01",2524.9],["Phones","2020-02",487.52],["Phones","2020-03",6087.582],["Phones","2020-04",6361.476],["Phones","2020-05",5904.456],["Phones","2020-06",7077.164],["Phones","2020-07",4135.45],["Phones","2020-08",5521.96],["Phones","2020-09",4687.592],["Phones","2020-10",8109.244],["Phones","2020-11",21534.296],["Phones","2020-12",6039.186],["Phones","2021-01",1228.51],["Phones","2021-02",1998.884],["Phones","2021-03",4872.734],["Phones","2021-04",5382.11],["Phones","2021-05",4272.14],["Phones","2021-06",3780.234],["Phones","2021-07",4880.996],["Phones","2021-08",7473.842],["Phones","2021-09",10490.816],["Phones","2021-10",6066.88],["Phones","2021-11",8176.424],["Phones","2021-12",9901.842],["Phones","2022-01",2843.86],["Phones","2022-02",3147.934],["Phones","2022-03",10069.154],["Phones","2022-04",2974.14],["Phones","2022-05",8072.31],["Phones","2022-06",7113],["Phones","2022-07",5717.682],["Phones","2022-08",4624.932],["Phones","2022-09",8107.542],["Phones","2022-10",3595.572],["Phones","2022-11",9103.066],["Phones","2022-12",13808.818],["Phones","2023-01",7710.038],["Phones","2023-02",3349.87],["Phones","2023-03",7413.822],["Phones","2023-04",2891.186],["Phones","2023-05",6112.636],["Phones","2023-06",8343.306],["Phones","2023-07",9148.92],["Phones","2023-08",10037.568],["Phones","2023-09",15397.836],["Phones","2023-10",8789.014],["Phones","2023-11",17407.14],["Phones","2023-12",9067.056],["Storage","2020-01",3028.816],["Storage","2020-02",142.544],["Storage","2020-03",4370.002],["Storage","2020-04",3680.012],["Storage","2020-05",712.902],["Storage","2020-06",3849.514],["Storage","2020-07",2452.732],["Storage","2020-08",2322.73],["Storage","2020-09",8820.912],["Storage","2020-10",3796.146],["Storage","2020-11",11338.644],["Storage","2020-12",5955.186],["Storage","2021-01",550.7],["Storage","2021-02",894.722],["Storage","2021-03",3632.076],["Storage","2021-04",2178.102],["Storage","2021-05",3112.76],["Storage","2021-06",3331.086],["Storage","2021-07",1753.628],["Storage","2021-08",6437.58],["Storage","2021-09",9122.718],["Storage","2021-10",3356.024],["Storage","2021-11",6715.596],["Storage","2021-12",3969.936],["Storage","2022-01",2412.44],["Storage","2022-02",3460.426],["Storage","2022-03",2975.238],["Storage","2022-04",3921.082],["Storage","2022-05",6159.59],["Storage","2022-06",3762.09],["Storage","2022-07",5409.148],["Storage","2022-08",2443.578],["Storage","2022-09",6613.862],["Storage","2022-10",4039.972],["Storage","2022-11",7057.632],["Storage","2022-12",10590.618],["Storage","2023-01",3225.846],["Storage","2023-02",1626.972],["Storage","2023-03",3815.452],["Storage","2023-04",6026.468],["Storage","2023-05",4704.164],["Storage","2023-06",7700.652],["Storage","2023-07",2928.074],["Storage","2023-08",6538.934],["Storage","2023-09",4947.344],["Storage","2023-10",6120.968],["Storage","2023-11",11911.276],["Storage","2023-12",10727.66],["Supplies","2020-02",238.62],["Supplies","2020-03",18.62],["Supplies","2020-04",4174.354],["Supplies","2020-05",80.28],["Supplies","2020-06",27.604],["Supplies","2020-07",8243.87],["Supplies","2020-08",156.968],["Supplies","2020-09",392.59],["Supplies","2020-10",524.62],["Supplies","2020-11",449.414],["Supplies","2020-12",112.84],["Supplies","2021-01",88.96],["Supplies","2021-03",33.36],["Supplies","2021-04",18.72],["Supplies","2021-05",512.334],["Supplies","2021-07",52.59],["Supplies","2021-08",91.148],["Supplies","2021-09",913.878],["Supplies","2021-10",110.764],["Supplies","2021-11",92.72],["Supplies","2021-12",38.008],["Supplies","2022-02",25.71],["Supplies","2022-03",8868.012],["Supplies","2022-04",1127.65],["Supplies","2022-05",189.57],["Supplies","2022-06",1128.27],["Supplies","2022-07",240.8],["Supplies","2022-08",398.982],["Supplies","2022-09",103.46],["Supplies","2022-10",128.576],["Supplies","2022-11",356.026],["Supplies","2022-12",1710.52],["Supplies","2023-01",4314.41],["Supplies","2023-02",25.02],["Supplies","2023-03",1716.752],["Supplies","2023-04",895.22],["Supplies","2023-05",371.452],["Supplies","2023-06",110.714],["Supplies","2023-07",278.656],["Supplies","2023-08",218.47],["Supplies","2023-09",5026.248],["Supplies","2023-10",74.132],["Supplies","2023-11",451.998],["Supplies","2023-12",2592.588],["Tables","2020-01",333],["Tables","2020-02",1256.22],["Tables","2020-03",6674.24],["Tables","2020-04",3441.626],["Tables","2020-05",2011.131],["Tables","2020-06",5557.801],["Tables","2020-07",2065.816],["Tables","2020-08",2938.0705],["Tables","2020-09",4611.87],["Tables","2020-10",4785.182],["Tables","2020-11",4534.843],["Tables","2020-12",8805.746],["Tables","2021-01",5418.186],["Tables","2021-02",529.464],["Tables","2021-03",4353.17],["Tables","2021-04",2335.1795],["Tables","2021-05",263.606],["Tables","2021-06",796.425],["Tables","2021-07",2042.363],["Tables","2021-08",3594.362],["Tables","2021-09",3868.266],["Tables","2021-10",2132.5605],["Tables","2021-11",6210.4515],["Tables","2021-12",7625.99],["Tables","2022-01",2714.469],["Tables","2022-02",1108.159],["Tables","2022-03",3408.473],["Tables","2022-04",1821.726],["Tables","2022-05",4878.36],["Tables","2022-06",6302.345],["Tables","2022-07",3293.208],["Tables","2022-08",6218.9315],["Tables","2022-09",5647.619],["Tables","2022-10",2100.768],["Tables","2022-11",8778.493],["Tables","2022-12",14562.859],["Tables","2023-01",2486.437],["Tables","2023-02",1323.84],["Tables","2023-03",2477.104],["Tables","2023-04",2314.6245],["Tables","2023-05",2351.254],["Tables","2023-06",3748.422],["Tables","2023-07",2761.239],["Tables","2023-08",4137.738],["Tables","2023-09",5498.177],["Tables","2023-10",11472.736],["Tables","2023-11",13658.688],["Tables","2023-12",8768.943]]}
+const $=s=>document.querySelector(s)
+const {sockets,measure,rules,mark,controls}=layer
+const fields=[sockets.group,sockets.time,sockets.detail,measure.sum]
+let facts
+try{facts=Series.bind(layer)}catch(error){
+  $('#feedback').textContent=error.message
+  throw error
+}
+const val=r=>r[3]
+const fmt=measure.format==='duration'?Series.duration:n=>'$'+Math.round(n).toLocaleString('en-US')
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const distinct=(rows,i)=>[...new Set(rows.map(r=>r[i]))].sort()
+const dates=distinct(facts,1)
+const total=rows=>rows.reduce((n,r)=>n+val(r),0)
+const sum=(rows,key)=>Series.sumBy(rows,key,val)
+const ranked=m=>[...m].sort(([a,x],[b,y])=>y-x||a.localeCompare(b))
+const state={}, plot=$('#plot'), feedback=$('#feedback')
+let selection=[],night=false
+function remember(key,fallback){
+  try{return localStorage.getItem('studio-'+key)||fallback}catch{return fallback}
+}
+function tone(){   /* Studio's one sound engine (feel.js) under its one remembered switch */
+  if(!window.FEEL)return
+  if(FEEL.sound!==(state.sound==='On'))FEEL.setSound(state.sound==='On')
+  else FEEL.play('tick')
+}
+document.title=layer.title+' · Studio'
+$('main').style.maxWidth=(layer.size[0]+238)+'px'
+$('h1').textContent=layer.title
+$('#edition').textContent='WORKOUT WEDNESDAY  /  '+layer.id
+$('#note').textContent=layer.note
+$('footer').innerHTML='<a href="'+layer.link+'">'+esc(layer.author)+' · Original challenge ↗</a><a href="'+layer.url+'">'+esc(layer.file)+' ↗</a>'
+controls.push(['look','Display',['Paper','Night'],'Paper'],['sound','Sound',['Off','On'],(window.FEEL&&FEEL.sound?'On':remember('sound','Off'))])
+for(const [key,label,type,initial] of controls){
+  state[key]=initial
+  const el=document.createElement(Array.isArray(type)?'select':type==='button'?'button':'input')
+  el.id=key
+  if(Array.isArray(type)) for(const option of type) el.add(new Option(option,option))
+  else if(type==='date'){el.type='date';el.min=dates[0];el.max=dates.at(-1)}
+  else {el.type='button';el.textContent=label;el.onclick=()=>{selection=[];draw();tone()}}
+  if(type!=='button'){
+    const wrap=document.createElement('label')
+    wrap.textContent=label;wrap.append(el);$('#controls').append(wrap)
+    el.value=initial
+    el.onchange=()=>{
+      const next={...state,[key]:el.value}
+      if(!el.value||!el.validity.valid||next.start>next.end){
+        feedback.textContent='Choose dates within '+dates[0]+' – '+dates.at(-1)+', start first.'
+        el.value=state[key];return
+      }
+      state[key]=el.value
+      if(key==='sound')try{localStorage.setItem('studio-sound',el.value)}catch{}
+      draw();tone()
+    }
+  }else $('#controls').append(el)
+}
+function heading(a,b){
+  $('#sub').innerHTML='<span>'+esc(a)+'</span><span>'+esc(b)+'</span>'
+}
+function comet(){
+  const before=dates[dates.indexOf(state.year)-rules.lag]
+  const pairs=distinct(facts,0).map(name=>{
+    const series=sum(facts.filter(r=>r[0]===name),r=>r[1])
+    const [a,b]=Series.pair(series,dates,state.year,rules.lag)
+    return {name,a,b,d:b-a}
+  })
+  if(state.sort!=='Name')pairs.sort((x,y)=>state.sort==='Change'?y.d-x.d:y.b-x.b)
+  const max=Math.ceil(Math.max(...pairs.flatMap(p=>[p.a,p.b]))/20000)*20000
+  const x=n=>10+480*n/max
+  heading(before+' → '+state.year+'  ·  Sales',pairs.filter(p=>p.d>0).length+' of '+pairs.length+' grew')
+  plot.className='comets'
+  plot.innerHTML='<div class="axis comet"><span>Sub-category</span><span>$0 – '+fmt(max)+'  ·  Dot marks '+state.year+'</span><span>Sales  /  Change</span></div>'+pairs.map(({name,a,b,d})=>{
+    const c=d<0?'var(--down)':'var(--accent)', A=x(a), B=x(b)
+    const info=name+' · '+before+' '+fmt(a)+' → '+state.year+' '+fmt(b)+' ('+(d>=0?'+':'−')+fmt(Math.abs(d))+')'
+    return '<div class="row" tabindex="0" data-info="'+esc(info)+'"><span>'+esc(name)+'</span><svg aria-hidden="true" viewBox="0 0 500 28" height="28" preserveAspectRatio="none"><path d="M10 14H490" stroke="var(--line)"/><g fill="'+c+'">'+
+      (night?'<line x1="'+A+'" x2="'+B+'" y1="14" y2="14" stroke="'+c+'" stroke-width="4" stroke-dasharray="3 2"/>':'')+
+      '<polygon points="'+Series.taper(A,B,14,rules.tail,rules.head)+'" opacity="'+(night?.65:1)+'"/><circle cx="'+B+'" cy="14" r="'+rules.head+'"/><circle cx="'+A+'" cy="14" r="2" fill="var(--card)" stroke="'+c+'"/></g></svg><strong>'+fmt(b)+'</strong><small style="color:'+c+'">'+(d>0?'+':'')+(100*d/a).toFixed(1)+'%</small></div>'
+  }).join('')
+}
+function heat(){
+  const {start,end,grain,project}=state
+  const cal=Series.calendar(start,end,rules,grain)
+  const rows=facts.filter(([n,d,p])=>d>=start&&d<=end&&(project==='All'||project===p))
+  const people=ranked(sum(rows,r=>r[0]))
+  const cells=sum(rows,r=>r[0]+'|'+cal.key(r[1]))
+  const max=Math.max(...cells.values())
+  heading(cal.grain+' · '+people.length+' people',fmt(total(rows))+' total')
+  if(!people.length){plot.textContent='No entries for this project and range.';return}
+  const label=d=>new Date(d).toLocaleDateString('en-GB',{timeZone:'UTC',month:'short',...(d.length===7?{year:'numeric'}:{day:'numeric',...(cal.grain==='Days'?{weekday:'short'}:{})})})
+  plot.innerHTML='<table><thead><tr><th>Team</th>'+cal.ticks.map(d=>'<th>'+label(d).replace(' ','<br>')+'</th>').join('')+'<th>Total ↓</th></tr></thead><tbody>'+people.map(([name,n])=>{
+    return '<tr><th>'+esc(name)+'</th>'+cal.ticks.map(d=>{
+      const v=cells.get(name+'|'+d)
+      if(v===undefined)return '<td aria-label="No record"></td>'
+      const t=Math.round(10+90*v/max)
+      const info=esc(name+' · '+(cal.grain==='Weeks'?'Week of ':'')+d+' · '+fmt(v))
+      if(night)return '<td tabindex="0" data-info="'+info+'"><i class="bubble" style="--diameter:'+Math.round(21*Math.sqrt(v/max))+'px"></i>'+fmt(v)+'</td>'
+      return '<td tabindex="0" data-info="'+info+'" style="background:color-mix(in srgb,var(--heat) '+(t>58?Math.max(t,72):Math.min(t,50))+'%,var(--card));color:'+(t>58?'white':'#101529')+'">'+fmt(v)+'</td>'
+    }).join('')+'<td style="background-image:linear-gradient(to right,var(--shade) '+n/people[0][1]*100+'%,transparent 0);border-left:3px solid var(--accent)">'+fmt(n)+'</td></tr>'
+  }).join('')+'</tbody></table>'
+}
+function line(name,series,max,large=false){
+  const h=large?140:90, w=large?440:180, x=i=>4+(w-8)*i/(dates.length-1)
+  let path='',stems='',isolated='',prev=false,top=-1,peak=0
+  dates.forEach((date,i)=>{
+    const v=series.get(date)
+    if(v!=null){
+      if(v>top){top=v;peak=i}
+      const a=x(i).toFixed(1),b=(h-5-v/max*(h-12)).toFixed(1)
+      if(!prev&&!series.has(dates[i+1]))isolated+='<circle cx="'+a+'" cy="'+b+'" r="1.6" fill="var(--accent)"/>'
+      stems+='M'+a+' '+(h-5)+'V'+b
+      path+=night && large && prev?'H'+a+'V'+b:(prev?'L':'M')+a+' '+b
+    }
+    prev=v!=null
+  })
+  const id=panels.push({name,series})-1
+  return '<figure tabindex="0" data-panel="'+id+'" aria-label="'+esc(name)+' monthly sales. Use arrow keys."><figcaption><b>'+esc(name)+'</b><span>'+fmt([...series.values()].reduce((a,b)=>a+b,0))+'</span></figcaption>'+
+    '<svg viewBox="0 0 '+w+' '+h+'" height="'+h+'" preserveAspectRatio="none"><path d="M4 7H'+(w-4)+'M4 '+h/2+'H'+(w-4)+'M4 '+(h-5)+'H'+(w-4)+'" stroke="var(--line)"/>'+
+    (night?'<path d="'+stems+'" stroke="var(--accent)" opacity=".33" stroke-width="2"/>':'')+
+    '<path d="'+path+'" stroke="var(--accent)" stroke-width="'+(night?2.2:1.6)+'" vector-effect="non-scaling-stroke" fill="none"/>'+
+    isolated+'<circle cx="'+x(peak)+'" cy="'+(h-5-top/max*(h-12))+'" r="3" fill="var(--accent)"/><line class="cursor" y2="100%" stroke="var(--ink)" opacity="0"/></svg>'+
+    '<output>Peak '+dates[peak]+' · '+fmt(top)+'</output></figure>'
+}
+let panels=[],cursor=0
+function trace(i){
+  cursor=Math.max(0,Math.min(dates.length-1,i))
+  const d=dates[cursor]
+  plot.querySelectorAll('figure').forEach((el,j)=>{
+    const v=panels[j].series.get(d), line=el.querySelector('line')
+    const w=el.querySelector('svg').viewBox.baseVal.width
+    for(const k of ['x1','x2'])line.setAttribute(k,4+(w-8)*cursor/(dates.length-1))
+    line.setAttribute('opacity','.7')
+    el.querySelector('output').textContent=d+' · '+(v==null?'No orders':fmt(v))
+  })
+}
+function trellis(){
+  if(rules.domain!=='shared')throw Error('Select a shared calendar domain for linked inspection.')
+  const field=fields.indexOf(rules.partition)
+  const groups=ranked(sum(facts,r=>r[field]))
+  if(state.sort==='Name')groups.sort(([a],[b])=>a.localeCompare(b))
+  const series=groups.map(([name])=>[name,sum(facts.filter(r=>r[field]===name),r=>r[1])])
+  const max=Math.ceil(Math.max(...series.flatMap(([,m])=>[...m.values()]))/5000)*5000
+  heading(dates[0]+' → '+dates.at(-1),'Monthly sales · $0 – '+fmt(max))
+  plot.innerHTML='<div class="grid" style="grid-template-columns:repeat('+state.cols+',minmax(133px,1fr))">'+series.map(([n,m])=>line(n,m,max)).join('')+'</div>'
+}
+function drill(){
+  const fieldsInPath=rules.path.map(k=>fields.indexOf(k))
+  const visible=facts.filter(r=>selection.every((key,i)=>r[fieldsInPath[i]]===key))
+  const groups=(rows,i)=>ranked(sum(rows,r=>r[fieldsInPath[i]]))
+  const parents=groups(facts,0)
+  function bar([key,v],i,max){
+    return '<button class="bar '+(i?'child ':'')+(selection[i]===key?'picked':'')+'" aria-pressed="'+(selection[i]===key)+'" data-level="'+i+'" data-key="'+esc(key)+'"><span>'+esc(key)+'</span><i style="width:'+100*v/max+'%"></i><strong>'+fmt(v)+'</strong></button>'
+  }
+  const title=selection.join(' → ')||'All categories'
+  heading(title,fmt(total(visible)))
+  const m=sum(visible,r=>r[1]), max=Math.ceil(Math.max(...m.values())/1000)*1000
+  plot.innerHTML=parents.map(p=>bar(p,0,parents[0][1])).join('')+
+    (selection.length?groups(facts.filter(r=>r[0]===selection[0]),1).map(p=>bar(p,1,parents[0][1])).join(''):'')+
+    '<h2>Monthly sales</h2><div class="axis"><span>'+dates[0]+' → '+dates.at(-1)+'</span><span>$0 – '+fmt(max)+'</span></div>'+line(selection.at(-1)||'All categories',m,max,true)
+  plot.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    selection=Series.path(selection,+b.dataset.level,b.dataset.key)
+    draw();tone()
+    Array.from(plot.querySelectorAll('button')).find(el=>el.dataset.key===b.dataset.key).focus({preventScroll:true})
+  })
+}
+// Keep comet heads round when the chart column reflows.
+const resize=new ResizeObserver(entries=>{
+  for(const {target,contentRect} of entries){
+    if(!contentRect.width)continue
+    for(const c of target.querySelectorAll('circle')){
+      const cx=c.getAttribute('cx')
+      c.setAttribute('transform','translate('+cx+' 0) scale('+(500/contentRect.width)+' 1) translate(-'+cx+' 0)')
+    }
+  }
+})
+function draw(){
+  resize.disconnect()
+  night=state.look==='Night'
+  document.body.classList.toggle('night',night)
+  panels=[];cursor=0
+  ;({comet,heat,drill,trellis})[mark]()
+  plot.querySelectorAll('.row svg').forEach(svg=>resize.observe(svg))
+  feedback.textContent=$('#sub').innerText.replace(/\s*\n/g,' · ')
+  for(const el of plot.querySelectorAll('[data-info]')){
+    el.setAttribute('aria-label',el.dataset.info)
+    el.onfocus=el.onmouseenter=()=>feedback.textContent=el.dataset.info
+  }
+  for(const el of plot.querySelectorAll('figure')){
+    el.onpointermove=e=>{
+      const rect=el.querySelector('svg').getBoundingClientRect()
+      const w=el.querySelector('svg').viewBox.baseVal.width
+      trace(Math.round(((e.clientX-rect.left)*w/rect.width-4)/(w-8)*(dates.length-1)))
+    }
+    el.onkeydown=e=>{
+      if(['ArrowLeft','ArrowRight'].includes(e.key)){
+        e.preventDefault();trace(cursor+(e.key==='ArrowLeft'?-1:1))
+      }
+    }
+  }
+}
+draw()
+</script></html>

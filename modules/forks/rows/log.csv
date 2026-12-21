@@ -1997,6 +1997,26 @@ at,by,item,attr,value
 2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,why,f6 writers had minus and more than yet wrote missing: compare and dropped unmatched rows; f7 measures it blind
 2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,status,chosen
 2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/words-and-habit,verdict,chosen
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,ask,Which view should open first across W05–08?
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,where,modules/workouts/entries/codex
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,area,workouts
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,stakes,reversible
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,origin,live
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,status,open
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/paper,label,Paper rows
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/paper,depth,built
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/paper,evidence,commit:58834f0c
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/paper,result,Aligned labels keep the heatmap and sales comparisons compact.
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/paper,verdict,chosen
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/night,label,Night cards and dots
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/night,depth,built
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/night,evidence,commit:b2e7bea1
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/night,result,The dot matrix takes more height but adds area encoding.
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/night,verdict,saved
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast/night,revisit_if,A reader prefers area to shade or a dim display.
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,chose,paper
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,why,More people fit at a glance in the timesheet. Night remains selectable.
+2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,status,chosen
 2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch,ask,"How should marks answer hover, press, release and focus on the GPU, gently, in both looks (Will 12-20 02:12Z, 04:35Z)?"
 2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch,where,pr:695
 2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch,where,pr:692

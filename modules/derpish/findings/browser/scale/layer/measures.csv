@@ -1,0 +1,11 @@
+measure,source,agg,value,anchor,filter,additive,says,fold
+member months,mm,count,*,s.month,,yes,Robots enrolled in a month: the member-month denominator,sum(f.enrolled)
+robots enrolled,mm,countd,s.robot,s.month,,no,Distinct robots enrolled (not additive across months),count(DISTINCT CASE WHEN f.enrolled = 1 THEN f.robot END)
+claims paid,claims,sum,s.paid,s.service_day,,yes,"Paid by service day (incurred), voids and replacements netted",sum(f.paid)
+claims paid by paid day,claims,sum,s.paid,s.paid_day,,yes,The same money by the day it was paid (cash timing),
+robots with a claim,claims,countd,s.robot,s.service_day,s.status <> 'void',no,Distinct robots with any claim,count(DISTINCT CASE WHEN f.claimed THEN f.robot END)
+capitation earned,cap,sum,s.amount,s.coverage_month,,yes,Capitation by the month it covers (accrual),
+capitation received,cap,sum,s.amount,s.paid_month,,yes,Capitation by the month it arrived (cash),
+cash out,payments,sum,s.amount,s.check_day,,yes,Checks written (cash basis); no robot on a check,
+ledger capitation,ledger,sum,s.amount,s.period,s.account = 'capitation revenue',yes,What the books say capitation revenue was,
+ledger claims,ledger,sum,s.amount,s.period,s.account IN ('claims expense'),yes,What the books say claims expense was,

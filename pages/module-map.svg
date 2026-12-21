@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 734 1624" width="734" height="1624" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
-<title id="t">DERPYBase: the core, Mind Palace, Derpish, Studio and Enterprise, drawn from rows</title>
+<title id="t">DERPYBase: the core, Brain Carnival, Derpish, Studio and Enterprise, drawn from rows</title>
 <desc id="d">68 parts as rows, 5 columns. 10 parts sit in more than one column; a line joins their dots. Drawn from pages/rows by pages/build.py.</desc>
 <style>
 :root{--bg:#ffffff;--ink:#191919;--ink2:#666666;--grid:#e6e6e6;--dot:#191919;--shared:#257de0}
@@ -16,7 +16,7 @@
 <text class="ink2" x="16" y="48" font-size="12">Each part lives once. Blue: a part that sits in more than one part (10 of 68).</text>
 <text class="ink" x="296.0" y="78" font-size="12" font-weight="600" text-anchor="middle">Core</text>
 <line class="grid" x1="296.0" y1="86" x2="296.0" y2="1582"/>
-<text class="ink" x="388.0" y="78" font-size="12" font-weight="600" text-anchor="middle">Mind Palace</text>
+<text class="ink" x="388.0" y="78" font-size="12" font-weight="600" text-anchor="middle">Brain Carnival</text>
 <line class="grid" x1="388.0" y1="86" x2="388.0" y2="1582"/>
 <text class="ink" x="480.0" y="78" font-size="12" font-weight="600" text-anchor="middle">Derpish</text>
 <line class="grid" x1="480.0" y1="86" x2="480.0" y2="1582"/>
@@ -57,93 +57,93 @@
 <line class="grid" x1="16" y1="263" x2="718" y2="263"/>
 <text class="ink" x="16" y="256" font-size="12">Derpy Desktop</text>
 <line class="link" x1="388.0" y1="252" x2="572.0" y2="252" style="animation-delay:1.61s"/>
-<circle class="col sh" cx="388.0" cy="252" r="5" style="animation-delay:0.30s"><title>Derpy Desktop: Mind Palace, Studio</title></circle>
-<circle class="col sh" cx="572.0" cy="252" r="5" style="animation-delay:0.71s"><title>Derpy Desktop: Mind Palace, Studio</title></circle>
+<circle class="col sh" cx="388.0" cy="252" r="5" style="animation-delay:0.30s"><title>Derpy Desktop: Brain Carnival, Studio</title></circle>
+<circle class="col sh" cx="572.0" cy="252" r="5" style="animation-delay:0.71s"><title>Derpy Desktop: Brain Carnival, Studio</title></circle>
 <line class="grid" x1="16" y1="285" x2="718" y2="285"/>
 <text class="ink" x="16" y="278" font-size="12">Derpish</text>
 <line class="link" x1="388.0" y1="274" x2="480.0" y2="274" style="animation-delay:1.64s"/>
-<circle class="col sh" cx="388.0" cy="274" r="5" style="animation-delay:0.32s"><title>Derpish: Mind Palace, Derpish</title></circle>
-<circle class="col sh" cx="480.0" cy="274" r="5" style="animation-delay:0.52s"><title>Derpish: Mind Palace, Derpish</title></circle>
+<circle class="col sh" cx="388.0" cy="274" r="5" style="animation-delay:0.32s"><title>Derpish: Brain Carnival, Derpish</title></circle>
+<circle class="col sh" cx="480.0" cy="274" r="5" style="animation-delay:0.52s"><title>Derpish: Brain Carnival, Derpish</title></circle>
 <line class="grid" x1="16" y1="307" x2="718" y2="307"/>
 <text class="ink" x="16" y="300" font-size="12">Pocket kin</text>
 <line class="link" x1="388.0" y1="296" x2="480.0" y2="296" style="animation-delay:1.67s"/>
-<circle class="col sh" cx="388.0" cy="296" r="5" style="animation-delay:0.34s"><title>Pocket kin: Mind Palace, Derpish</title></circle>
-<circle class="col sh" cx="480.0" cy="296" r="5" style="animation-delay:0.54s"><title>Pocket kin: Mind Palace, Derpish</title></circle>
+<circle class="col sh" cx="388.0" cy="296" r="5" style="animation-delay:0.34s"><title>Pocket kin: Brain Carnival, Derpish</title></circle>
+<circle class="col sh" cx="480.0" cy="296" r="5" style="animation-delay:0.54s"><title>Pocket kin: Brain Carnival, Derpish</title></circle>
 <line class="grid" x1="16" y1="329" x2="718" y2="329"/>
 <text class="ink" x="16" y="322" font-size="12">The portable workflow</text>
-<circle class="col dot" cx="388.0" cy="318" r="5" style="animation-delay:0.35s"><title>The portable workflow: Mind Palace</title></circle>
+<circle class="col dot" cx="388.0" cy="318" r="5" style="animation-delay:0.35s"><title>The portable workflow: Brain Carnival</title></circle>
 <line class="grid" x1="16" y1="351" x2="718" y2="351"/>
 <text class="ink" x="16" y="344" font-size="12">Handover</text>
-<circle class="col dot" cx="388.0" cy="340" r="5" style="animation-delay:0.36s"><title>Handover: Mind Palace</title></circle>
+<circle class="col dot" cx="388.0" cy="340" r="5" style="animation-delay:0.36s"><title>Handover: Brain Carnival</title></circle>
 <line class="grid" x1="16" y1="373" x2="718" y2="373"/>
 <text class="ink" x="16" y="366" font-size="12">Decision forks</text>
-<circle class="col dot" cx="388.0" cy="362" r="5" style="animation-delay:0.38s"><title>Decision forks: Mind Palace</title></circle>
+<circle class="col dot" cx="388.0" cy="362" r="5" style="animation-delay:0.38s"><title>Decision forks: Brain Carnival</title></circle>
 <line class="grid" x1="16" y1="395" x2="718" y2="395"/>
 <text class="ink" x="16" y="388" font-size="12">Terrain</text>
-<circle class="col dot" cx="388.0" cy="384" r="5" style="animation-delay:0.40s"><title>Terrain: Mind Palace</title></circle>
+<circle class="col dot" cx="388.0" cy="384" r="5" style="animation-delay:0.40s"><title>Terrain: Brain Carnival</title></circle>
 <line class="grid" x1="16" y1="417" x2="718" y2="417"/>
 <text class="ink" x="16" y="410" font-size="12">Switchboard</text>
-<circle class="col dot" cx="388.0" cy="406" r="5" style="animation-delay:0.41s"><title>Switchboard: Mind Palace</title></circle>
+<circle class="col dot" cx="388.0" cy="406" r="5" style="animation-delay:0.41s"><title>Switchboard: Brain Carnival</title></circle>
 <line class="grid" x1="16" y1="439" x2="718" y2="439"/>
 <text class="ink" x="16" y="432" font-size="12">Coordination as rows</text>
-<circle class="col dot" cx="388.0" cy="428" r="5" style="animation-delay:0.42s"><title>Coordination as rows: Mind Palace</title></circle>
+<circle class="col dot" cx="388.0" cy="428" r="5" style="animation-delay:0.42s"><title>Coordination as rows: Brain Carnival</title></circle>
 <line class="grid" x1="16" y1="461" x2="718" y2="461"/>
 <text class="ink" x="16" y="454" font-size="12">Status as rows</text>
-<circle class="col dot" cx="388.0" cy="450" r="5" style="animation-delay:0.44s"><title>Status as rows: Mind Palace</title></circle>
+<circle class="col dot" cx="388.0" cy="450" r="5" style="animation-delay:0.44s"><title>Status as rows: Brain Carnival</title></circle>
 <line class="grid" x1="16" y1="483" x2="718" y2="483"/>
 <text class="ink" x="16" y="476" font-size="12">Field notes</text>
-<circle class="col dot" cx="388.0" cy="472" r="5" style="animation-delay:0.46s"><title>Field notes: Mind Palace</title></circle>
+<circle class="col dot" cx="388.0" cy="472" r="5" style="animation-delay:0.46s"><title>Field notes: Brain Carnival</title></circle>
 <line class="grid" x1="16" y1="505" x2="718" y2="505"/>
 <text class="ink" x="16" y="498" font-size="12">Decision trail</text>
-<circle class="col dot" cx="388.0" cy="494" r="5" style="animation-delay:0.47s"><title>Decision trail: Mind Palace</title></circle>
+<circle class="col dot" cx="388.0" cy="494" r="5" style="animation-delay:0.47s"><title>Decision trail: Brain Carnival</title></circle>
 <line class="grid" x1="16" y1="527" x2="718" y2="527"/>
 <text class="ink" x="16" y="520" font-size="12">Green Derpy</text>
-<circle class="col dot" cx="388.0" cy="516" r="5" style="animation-delay:0.48s"><title>Green Derpy: Mind Palace</title></circle>
+<circle class="col dot" cx="388.0" cy="516" r="5" style="animation-delay:0.48s"><title>Green Derpy: Brain Carnival</title></circle>
 <line class="grid" x1="16" y1="549" x2="718" y2="549"/>
 <text class="ink" x="16" y="542" font-size="12">Almanac</text>
-<circle class="col dot" cx="388.0" cy="538" r="5" style="animation-delay:0.50s"><title>Almanac: Mind Palace</title></circle>
+<circle class="col dot" cx="388.0" cy="538" r="5" style="animation-delay:0.50s"><title>Almanac: Brain Carnival</title></circle>
 <line class="grid" x1="16" y1="571" x2="718" y2="571"/>
 <text class="ink" x="16" y="564" font-size="12">Installer and Derpy Home</text>
-<circle class="col dot" cx="388.0" cy="560" r="5" style="animation-delay:0.52s"><title>Installer and Derpy Home: Mind Palace</title></circle>
+<circle class="col dot" cx="388.0" cy="560" r="5" style="animation-delay:0.52s"><title>Installer and Derpy Home: Brain Carnival</title></circle>
 <line class="grid" x1="16" y1="593" x2="718" y2="593"/>
 <text class="ink" x="16" y="586" font-size="12">Fleet</text>
-<circle class="col dot" cx="388.0" cy="582" r="5" style="animation-delay:0.53s"><title>Fleet: Mind Palace</title></circle>
+<circle class="col dot" cx="388.0" cy="582" r="5" style="animation-delay:0.53s"><title>Fleet: Brain Carnival</title></circle>
 <line class="grid" x1="16" y1="615" x2="718" y2="615"/>
 <text class="ink" x="16" y="608" font-size="12">The little door</text>
-<circle class="col dot" cx="388.0" cy="604" r="5" style="animation-delay:0.54s"><title>The little door: Mind Palace</title></circle>
+<circle class="col dot" cx="388.0" cy="604" r="5" style="animation-delay:0.54s"><title>The little door: Brain Carnival</title></circle>
 <line class="grid" x1="16" y1="637" x2="718" y2="637"/>
 <text class="ink" x="16" y="630" font-size="12">Tasks</text>
-<circle class="col dot" cx="388.0" cy="626" r="5" style="animation-delay:0.56s"><title>Tasks: Mind Palace</title></circle>
+<circle class="col dot" cx="388.0" cy="626" r="5" style="animation-delay:0.56s"><title>Tasks: Brain Carnival</title></circle>
 <line class="grid" x1="16" y1="659" x2="718" y2="659"/>
 <text class="ink" x="16" y="652" font-size="12">Majordomo</text>
-<circle class="col dot" cx="388.0" cy="648" r="5" style="animation-delay:0.57s"><title>Majordomo: Mind Palace</title></circle>
+<circle class="col dot" cx="388.0" cy="648" r="5" style="animation-delay:0.57s"><title>Majordomo: Brain Carnival</title></circle>
 <line class="grid" x1="16" y1="681" x2="718" y2="681"/>
 <text class="ink" x="16" y="674" font-size="12">Process log</text>
-<circle class="col dot" cx="388.0" cy="670" r="5" style="animation-delay:0.59s"><title>Process log: Mind Palace</title></circle>
+<circle class="col dot" cx="388.0" cy="670" r="5" style="animation-delay:0.59s"><title>Process log: Brain Carnival</title></circle>
 <line class="grid" x1="16" y1="703" x2="718" y2="703"/>
 <text class="ink" x="16" y="696" font-size="12">History</text>
-<circle class="col dot" cx="388.0" cy="692" r="5" style="animation-delay:0.60s"><title>History: Mind Palace</title></circle>
+<circle class="col dot" cx="388.0" cy="692" r="5" style="animation-delay:0.60s"><title>History: Brain Carnival</title></circle>
 <line class="grid" x1="16" y1="725" x2="718" y2="725"/>
 <text class="ink" x="16" y="718" font-size="12">Get Derpy</text>
-<circle class="col dot" cx="388.0" cy="714" r="5" style="animation-delay:0.62s"><title>Get Derpy: Mind Palace</title></circle>
+<circle class="col dot" cx="388.0" cy="714" r="5" style="animation-delay:0.62s"><title>Get Derpy: Brain Carnival</title></circle>
 <line class="grid" x1="16" y1="747" x2="718" y2="747"/>
 <text class="ink" x="16" y="740" font-size="12">Cloud trials</text>
-<circle class="col dot" cx="388.0" cy="736" r="5" style="animation-delay:0.64s"><title>Cloud trials: Mind Palace</title></circle>
+<circle class="col dot" cx="388.0" cy="736" r="5" style="animation-delay:0.64s"><title>Cloud trials: Brain Carnival</title></circle>
 <line class="grid" x1="16" y1="769" x2="718" y2="769"/>
 <text class="ink" x="16" y="762" font-size="12">Ask it anyway</text>
-<circle class="col dot" cx="388.0" cy="758" r="5" style="animation-delay:0.65s"><title>Ask it anyway: Mind Palace</title></circle>
+<circle class="col dot" cx="388.0" cy="758" r="5" style="animation-delay:0.65s"><title>Ask it anyway: Brain Carnival</title></circle>
 <line class="grid" x1="16" y1="791" x2="718" y2="791"/>
 <text class="ink" x="16" y="784" font-size="12">Carry</text>
-<circle class="col dot" cx="388.0" cy="780" r="5" style="animation-delay:0.67s"><title>Carry: Mind Palace</title></circle>
+<circle class="col dot" cx="388.0" cy="780" r="5" style="animation-delay:0.67s"><title>Carry: Brain Carnival</title></circle>
 <line class="grid" x1="16" y1="813" x2="718" y2="813"/>
 <text class="ink" x="16" y="806" font-size="12">Derpy Pocket</text>
-<circle class="col dot" cx="388.0" cy="802" r="5" style="animation-delay:0.68s"><title>Derpy Pocket: Mind Palace</title></circle>
+<circle class="col dot" cx="388.0" cy="802" r="5" style="animation-delay:0.68s"><title>Derpy Pocket: Brain Carnival</title></circle>
 <line class="grid" x1="16" y1="835" x2="718" y2="835"/>
 <text class="ink" x="16" y="828" font-size="12">Pruned forks</text>
-<circle class="col dot" cx="388.0" cy="824" r="5" style="animation-delay:0.70s"><title>Pruned forks: Mind Palace</title></circle>
+<circle class="col dot" cx="388.0" cy="824" r="5" style="animation-delay:0.70s"><title>Pruned forks: Brain Carnival</title></circle>
 <line class="grid" x1="16" y1="857" x2="718" y2="857"/>
 <text class="ink" x="16" y="850" font-size="12">Dead-ends</text>
-<circle class="col dot" cx="388.0" cy="846" r="5" style="animation-delay:0.71s"><title>Dead-ends: Mind Palace</title></circle>
+<circle class="col dot" cx="388.0" cy="846" r="5" style="animation-delay:0.71s"><title>Dead-ends: Brain Carnival</title></circle>
 <line class="grid" x1="16" y1="879" x2="718" y2="879"/>
 <text class="ink" x="16" y="872" font-size="12">Patient journeys</text>
 <line class="link" x1="572.0" y1="868" x2="664.0" y2="868" style="animation-delay:2.45s"/>

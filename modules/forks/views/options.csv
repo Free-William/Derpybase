@@ -370,5 +370,9 @@ english-rules-beast,tail,Copy unmatched final action as your way,built,data,,45 
 mistakes-merges,two-family,Merge only where two families asked (K31 into K32),built,chosen,,,modules/mistakes/blind/FOLD.md,,2026-12-21T03:27:08Z,claude/mistake-catalogue
 mistakes-merges,all-gemini,"Also take Gemini's merges: K01+K06, K07+K09, K80+K81",sketched,saved,a second family asks for the same merge,,modules/mistakes/blind/gemini-derpy-kinds.csv,,2026-12-21T03:27:08Z,claude/mistake-catalogue
 mistakes-merges,none,Keep all 43 kinds as written,named,data,,Both Codex runs found K31 and K32 the same mistake,,,2026-12-21T03:27:09Z,claude/mistake-catalogue
+tongue-butler-natural,clause-frames,A: tests said as clauses inside keep/either/both (frames.csv),built,,,,branch:claude/butler-natural,,2026-12-21T04:08:13Z,claude/butler-natural
+tongue-butler-natural,flat-sentences,B: A plus inner values lifted into their own sentences,built,,,,branch:claude/butler-natural,,2026-12-21T04:08:13Z,claude/butler-natural
+tongue-butler-natural,model-smooth,"C: a small local model smooths the A line, kept only if it reads back the same",named,,,,box job HDF-8,,2026-12-21T04:08:13Z,claude/butler-natural
+tongue-butler-natural,keep-base,Keep today's butler lines; small LLMs smooth them for people when wanted,built,chosen,,,pr:820 re-judge base 92.1% vs A 88.4% vs B 87.6%,,2026-12-21T12:37:09Z,claude/butler-natural
 part-name-ai-work,mind-palace,"DERPYBase Mind Palace (tagline: It's more of a Brain Carnival, if we're being honest)",shipped,,,,pr:329,,2026-12-21T06:28:59Z,claude/brain-carnival
 part-name-ai-work,brain-carnival,"Brain Carnival (tagline: Like a Mind Palace, but for Us)",shipped,chosen,,,pr:543,,2026-12-21T06:28:59Z,claude/brain-carnival

@@ -1,0 +1,5 @@
+name,label,unit,agg,of,where,adjust,then,across,keep,op,a,b,scale,format,meaning
+deaths_n,Deaths,deaths,count,,,,,,,,,,,count,"Individual deaths"
+avg_dist,Average distance to a pump,m,avg,dist_m,,,,,,,,,,m,"Average straight-line metres from each death to its nearest pump"
+in_buffer,Deaths inside the buffer,deaths,count,,dist_m <= {buffer},,,,,,,,,count,"Deaths no further than the buffer from their nearest pump"
+share_in_buffer,Share inside the buffer,,,,,,,,,ratio,in_buffer,deaths_n,,pct,"Share of deaths inside the buffer"

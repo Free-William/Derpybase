@@ -1,0 +1,3 @@
+id,label,kind,options,default,min,max,step,unit,about
+quarter,Quarter,choice,from:visits.quarter,2020 Q4,,,,,"Single-select quarter, as the challenge asks. The options are the quarters the data has (from:visits.quarter)"
+split,Bars,choice,total=Total|referral=By referral,total,,,,,"Total bars as the challenge asks, or split by department referral: a choice, not a second sheet"

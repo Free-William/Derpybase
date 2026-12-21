@@ -1,0 +1,487 @@
+{
+ "W01": {
+  "filled": 186,
+  "order": [
+   "Colorado",
+   "Minnesota",
+   "New Jersey",
+   "Maryland",
+   "Nebraska",
+   "New Mexico",
+   "Rhode Island",
+   "Louisiana",
+   "New York",
+   "Pennsylvania",
+   "Illinois",
+   "Indiana",
+   "Massachusetts",
+   "Missouri",
+   "Ohio",
+   "Oregon",
+   "Tennessee",
+   "Utah",
+   "Alabama",
+   "Arkansas",
+   "Delaware",
+   "Georgia",
+   "Idaho",
+   "Iowa",
+   "Kentucky",
+   "Michigan",
+   "Nevada",
+   "North Carolina",
+   "Texas",
+   "Virginia",
+   "Arizona",
+   "Connecticut",
+   "District of Columbia",
+   "Florida",
+   "Kansas",
+   "Mississippi",
+   "Montana",
+   "New Hampshire",
+   "Oklahoma",
+   "South Carolina",
+   "South Dakota",
+   "Washington",
+   "Wisconsin",
+   "California",
+   "Maine",
+   "North Dakota",
+   "Vermont",
+   "West Virginia",
+   "Wyoming"
+  ],
+  "states": {
+   "Alabama": {
+    "above_count": 2,
+    "threshold": 35473.89,
+    "urgent": 0
+   },
+   "Arizona": {
+    "above_count": 1,
+    "threshold": 27536.47,
+    "urgent": 0
+   },
+   "Arkansas": {
+    "above_count": 2,
+    "threshold": 17966.35,
+    "urgent": 0
+   },
+   "California": {
+    "above_count": 0,
+    "threshold": 57210.95,
+    "urgent": 0
+   },
+   "Colorado": {
+    "above_count": 3,
+    "threshold": 40135.15,
+    "urgent": 1
+   },
+   "Connecticut": {
+    "above_count": 1,
+    "threshold": 19120.51,
+    "urgent": 0
+   },
+   "Delaware": {
+    "above_count": 2,
+    "threshold": 23693.21,
+    "urgent": 0
+   },
+   "District of Columbia": {
+    "above_count": 1,
+    "threshold": 14325.1,
+    "urgent": 0
+   },
+   "Florida": {
+    "above_count": 1,
+    "threshold": 33712.98,
+    "urgent": 0
+   },
+   "Georgia": {
+    "above_count": 2,
+    "threshold": 29502.65,
+    "urgent": 0
+   },
+   "Idaho": {
+    "above_count": 2,
+    "threshold": 8764.97,
+    "urgent": 0
+   },
+   "Illinois": {
+    "above_count": 3,
+    "threshold": 38806.73,
+    "urgent": 0
+   },
+   "Indiana": {
+    "above_count": 3,
+    "threshold": 26051.42,
+    "urgent": 0
+   },
+   "Iowa": {
+    "above_count": 2,
+    "threshold": 10177.24,
+    "urgent": 0
+   },
+   "Kansas": {
+    "above_count": 1,
+    "threshold": 5828.62,
+    "urgent": 0
+   },
+   "Kentucky": {
+    "above_count": 2,
+    "threshold": 27410.23,
+    "urgent": 0
+   },
+   "Louisiana": {
+    "above_count": 1,
+    "threshold": 16758.24,
+    "urgent": 1
+   },
+   "Maine": {
+    "above_count": 0,
+    "threshold": 8470.2,
+    "urgent": 0
+   },
+   "Maryland": {
+    "above_count": 2,
+    "threshold": 33865.03,
+    "urgent": 1
+   },
+   "Massachusetts": {
+    "above_count": 3,
+    "threshold": 38179.25,
+    "urgent": 0
+   },
+   "Michigan": {
+    "above_count": 2,
+    "threshold": 28182.84,
+    "urgent": 0
+   },
+   "Minnesota": {
+    "above_count": 3,
+    "threshold": 26191.22,
+    "urgent": 1
+   },
+   "Mississippi": {
+    "above_count": 1,
+    "threshold": 16571.29,
+    "urgent": 0
+   },
+   "Missouri": {
+    "above_count": 3,
+    "threshold": 23132.15,
+    "urgent": 0
+   },
+   "Montana": {
+    "above_count": 1,
+    "threshold": 18631.17,
+    "urgent": 0
+   },
+   "Nebraska": {
+    "above_count": 2,
+    "threshold": 13572.6,
+    "urgent": 1
+   },
+   "Nevada": {
+    "above_count": 2,
+    "threshold": 27881.84,
+    "urgent": 0
+   },
+   "New Hampshire": {
+    "above_count": 1,
+    "threshold": 14585.05,
+    "urgent": 0
+   },
+   "New Jersey": {
+    "above_count": 3,
+    "threshold": 26398.45,
+    "urgent": 1
+   },
+   "New Mexico": {
+    "above_count": 2,
+    "threshold": 7972.54,
+    "urgent": 1
+   },
+   "New York": {
+    "above_count": 1,
+    "threshold": 38859.53,
+    "urgent": 1
+   },
+   "North Carolina": {
+    "above_count": 2,
+    "threshold": 43969.3,
+    "urgent": 0
+   },
+   "North Dakota": {
+    "above_count": 0,
+    "threshold": 9199.1,
+    "urgent": 0
+   },
+   "Ohio": {
+    "above_count": 3,
+    "threshold": 43848.16,
+    "urgent": 0
+   },
+   "Oklahoma": {
+    "above_count": 1,
+    "threshold": 30282.14,
+    "urgent": 0
+   },
+   "Oregon": {
+    "above_count": 3,
+    "threshold": 24901.64,
+    "urgent": 0
+   },
+   "Pennsylvania": {
+    "above_count": 4,
+    "threshold": 35587.18,
+    "urgent": 0
+   },
+   "Rhode Island": {
+    "above_count": 2,
+    "threshold": 17631.63,
+    "urgent": 1
+   },
+   "South Carolina": {
+    "above_count": 1,
+    "threshold": 14136.18,
+    "urgent": 0
+   },
+   "South Dakota": {
+    "above_count": 1,
+    "threshold": 6577.8,
+    "urgent": 0
+   },
+   "Tennessee": {
+    "above_count": 3,
+    "threshold": 28979.91,
+    "urgent": 0
+   },
+   "Texas": {
+    "above_count": 2,
+    "threshold": 24777.13,
+    "urgent": 0
+   },
+   "Utah": {
+    "above_count": 3,
+    "threshold": 18700.09,
+    "urgent": 0
+   },
+   "Vermont": {
+    "above_count": 0,
+    "threshold": 17285.12,
+    "urgent": 0
+   },
+   "Virginia": {
+    "above_count": 2,
+    "threshold": 43820.53,
+    "urgent": 0
+   },
+   "Washington": {
+    "above_count": 1,
+    "threshold": 29284.6,
+    "urgent": 0
+   },
+   "West Virginia": {
+    "above_count": 0,
+    "threshold": 12098.24,
+    "urgent": 0
+   },
+   "Wisconsin": {
+    "above_count": 1,
+    "threshold": 37973.6,
+    "urgent": 0
+   },
+   "Wyoming": {
+    "above_count": 0,
+    "threshold": 32062.72,
+    "urgent": 0
+   }
+  }
+ },
+ "W02": {
+  "busiest": 33,
+  "by_slot_minutes": {
+   "0": 29,
+   "1020": 21,
+   "1050": 18,
+   "1080": 22,
+   "1110": 23,
+   "1140": 23,
+   "1170": 28,
+   "120": 23,
+   "1200": 19,
+   "1230": 21,
+   "1260": 20,
+   "1290": 23,
+   "1320": 23,
+   "1350": 18,
+   "1380": 28,
+   "1410": 33,
+   "150": 21,
+   "180": 19,
+   "210": 17,
+   "240": 17,
+   "270": 17,
+   "30": 19,
+   "300": 20,
+   "330": 23,
+   "360": 22,
+   "390": 15,
+   "420": 17,
+   "450": 26,
+   "480": 27,
+   "510": 23,
+   "540": 19,
+   "570": 20,
+   "60": 23,
+   "600": 18,
+   "630": 19,
+   "660": 23,
+   "690": 22,
+   "720": 20,
+   "750": 20,
+   "780": 17,
+   "810": 18,
+   "840": 22,
+   "870": 17,
+   "90": 23,
+   "900": 17,
+   "930": 23,
+   "960": 22,
+   "990": 17
+  },
+  "quarter": "2020 Q4"
+ },
+ "W03": {
+  "avg_all": 98.81,
+  "avg_dist": {
+   "Bridle Street": 68.27,
+   "Broad Street": 95.74,
+   "Carnaby Street": 89.0,
+   "Dean Street": 192.09,
+   "Marlborough Mews": 132.23,
+   "Rupert Street": 118.62,
+   "Warwick Street": 114.1
+  },
+  "deaths_nearest": {
+   "Bridle Street": 31,
+   "Broad Street": 332,
+   "Carnaby Street": 55,
+   "Dean Street": 15,
+   "Marlborough Mews": 5,
+   "Rupert Street": 35,
+   "Warwick Street": 16
+  },
+  "within_100": 259
+ },
+ "W04": {
+  "order_share": [
+   "Supplies",
+   "Fasteners",
+   "Copiers",
+   "Labels",
+   "Binders",
+   "Machines",
+   "Envelopes",
+   "Bookcases",
+   "Appliances",
+   "Accessories",
+   "Tables",
+   "Art",
+   "Chairs",
+   "Storage",
+   "Furnishings",
+   "Phones",
+   "Paper"
+  ],
+  "subs": {
+   "Accessories": {
+    "sales": 167380.32,
+    "share5": 0.259265,
+    "top5": 43395.79
+   },
+   "Appliances": {
+    "sales": 108213.18,
+    "share5": 0.309854,
+    "top5": 33530.31
+   },
+   "Art": {
+    "sales": 27659.01,
+    "share5": 0.211293,
+    "top5": 5844.16
+   },
+   "Binders": {
+    "sales": 207354.88,
+    "share5": 0.482951,
+    "top5": 100142.35
+   },
+   "Bookcases": {
+    "sales": 115361.2,
+    "share5": 0.388989,
+    "top5": 44874.25
+   },
+   "Chairs": {
+    "sales": 335768.25,
+    "share5": 0.208753,
+    "top5": 70092.51
+   },
+   "Copiers": {
+    "sales": 150745.29,
+    "share5": 0.729171,
+    "top5": 109919.04
+   },
+   "Envelopes": {
+    "sales": 16528.36,
+    "share5": 0.437395,
+    "top5": 7229.42
+   },
+   "Fasteners": {
+    "sales": 8532.24,
+    "share5": 0.810993,
+    "top5": 6919.59
+   },
+   "Furnishings": {
+    "sales": 95598.13,
+    "share5": 0.162137,
+    "top5": 15499.98
+   },
+   "Labels": {
+    "sales": 12695.04,
+    "share5": 0.505107,
+    "top5": 6412.35
+   },
+   "Machines": {
+    "sales": 189925.03,
+    "share5": 0.438295,
+    "top5": 83243.13
+   },
+   "Paper": {
+    "sales": 79540.54,
+    "share5": 0.134566,
+    "top5": 10703.46
+   },
+   "Phones": {
+    "sales": 331842.64,
+    "share5": 0.152657,
+    "top5": 50658.18
+   },
+   "Storage": {
+    "sales": 224644.55,
+    "share5": 0.20291,
+    "top5": 45582.58
+   },
+   "Supplies": {
+    "sales": 46725.5,
+    "share5": 0.902018,
+    "top5": 42147.24
+   },
+   "Tables": {
+    "sales": 208020.18,
+    "share5": 0.233831,
+    "top5": 48641.5
+   }
+  }
+ }
+}

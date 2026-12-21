@@ -1,0 +1,10 @@
+table,name,label,kind,from,bin,start,end,step,cycle,target,target_cols,target_key,edges,names,fill,order,source,about
+deaths,death_id,Death,dim,,,,,,,,,,,,,,DeathID,"One recorded death (deaths_individual.csv)"
+deaths,lon,Longitude,num,,,,,,,,,,,,,,DeathLon,"Where the death was recorded"
+deaths,lat,Latitude,num,,,,,,,,,,,,,,DeathLat,"Where the death was recorded"
+deaths,nearest_pump,Nearest pump,nearest,lon|lat,,,,,,pumps,lon|lat,pump,,,,,DeathLon/DeathLat + water_pumps.csv,"The pump closest to the death, straight-line. A field kind, not MAKEPOINT + DISTANCE + a cross join"
+deaths,dist_m,Distance to nearest pump (m),distance,lon|lat,,,,,,pumps,lon|lat,pump,,,,,DeathLon/DeathLat + water_pumps.csv,"Metres to the nearest pump, great-circle"
+deaths,dist_band,Distance band,band,dist_m,,,,,,,,,50|100|150|200|300,under 50 m|50-99 m|100-149 m|150-199 m|200-299 m|300 m and over,,under 50 m|50-99 m|100-149 m|150-199 m|200-299 m|300 m and over,dist_m,"Distance to the nearest pump in bands"
+places,loc_id,Address,dim,,,,,,,,,,,,,,LocID,"A house on the map (deaths_aggregate.csv)"
+places,deaths,Deaths at address,num,,,,,,,,,,,,,,Deaths,"Deaths recorded at the address"
+pumps,pump,Pump,dim,,,,,,,,,,,,,,Location,"Street the pump stood on (water_pumps.csv)"

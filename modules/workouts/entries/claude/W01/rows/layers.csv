@@ -1,0 +1,5 @@
+view,layer,mark,y,when,style,about
+w01,1,band,,urgent,last,"Pale red band around the final point, only when the state is urgent"
+w01,2,ref,threshold,,dashed,"Threshold line per state"
+w01,3,line,sales_mod,,grey,"Sales (Modified) by quarter, zero-filled"
+w01,4,dot,sales_mod,above,red,"Red circle on quarters above the threshold"

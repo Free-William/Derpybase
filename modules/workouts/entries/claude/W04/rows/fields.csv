@@ -1,0 +1,5 @@
+table,name,label,kind,from,bin,start,end,step,cycle,target,target_cols,target_key,edges,names,fill,order,source,about
+orders,category,Category,dim,,,,,,,,,,,,,,Category,"Product category"
+orders,sub_category,Sub-Category,dim,,,,,,,,,,,,,,Sub-Category,"Product sub-category"
+orders,product,Product,dim,,,,,,,,,,,,,,Product Name,"Product name"
+orders,sales,Sales,num,,,,,,,,,,,,,,Sales,"Sale amount on the order line, US dollars"

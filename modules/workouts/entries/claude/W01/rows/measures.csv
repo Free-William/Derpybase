@@ -1,0 +1,7 @@
+name,label,unit,agg,of,where,adjust,then,across,keep,op,a,b,scale,format,meaning
+sales_mod,Sales (Modified),$,sum,sales,,lt 5000 * 10,,,,,,,,money,"SUM(Sales) for the mark; under $5,000 it is multiplied by 10. The challenge's own rule, written as a row (adjust)"
+threshold,Threshold,$,,sales_mod,,,avg,quarter,,,,,2,money,"Two times the state's average quarterly Sales (Modified). A measure of a measure: worked out per quarter, averaged across quarters, doubled. No FIXED LOD, no table calc"
+above,Above threshold,,,,,,,,,gt,sales_mod,threshold,,flag,"1 when the quarter's Sales (Modified) is above the state's threshold"
+above_count,Quarters above,quarters,,above,,,sum,quarter,,,,,,count,"How many quarters were above the threshold"
+urgent,Urgent,,,above,,,last,quarter,,,,,,flag,"1 when the state's last quarter is above its threshold"
+sales_raw,Sales,$,sum,sales,,,,,,,,,,money,"Plain SUM(Sales) for the mark, shown in the tooltip beside the modified value"

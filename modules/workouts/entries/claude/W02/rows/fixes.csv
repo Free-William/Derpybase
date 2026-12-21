@@ -1,0 +1,3 @@
+id,workout,hack,studio_fix,fix_kind,where,evidence,family
+F06,W02,H-DENSIFY,"fields.csv row `slot`: kind=slot, start=start, end=end, step=30, cycle=day. One visit counts in every slot its wait overlaps, so the challenge's Densification Dummy table and its rounded-time relationship aren't needed",rows,kit/layer.js col() kind slot; entries/claude/W02/rows/fields.csv,test_layer.js T-W02-slots,claude
+F07,W02,H-DTBIN,"The slot step is a number of minutes in the row (step=30); the layer floors on it. No FLOAT/FLOOR/DATETIME round trip",rows,entries/claude/W02/rows/fields.csv,test_layer.js T-W02-slots,claude

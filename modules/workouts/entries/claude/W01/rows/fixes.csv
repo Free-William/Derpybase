@@ -1,0 +1,6 @@
+id,workout,hack,studio_fix,fix_kind,where,evidence,family
+F01,W01,H-NESTAGG,"measures.csv row `threshold`: of=sales_mod, then=avg, across=quarter, scale=2. The layer works the inner measure out per quarter and rolls it up; asked at state x quarter it hands every mark its state's value",rows,kit/layer.js then+across; entries/claude/W01/rows/measures.csv,test_layer.js T-W01-threshold,claude
+F02,W01,H-DUALAXIS,"layers.csv: one row per mark layer (band, ref, line, dot), each with its own `when`. No second axis, no NULL-returning calc",rows,entries/claude/W01/rows/layers.csv,page,claude
+F03,W01,H-SORTHACK,"sort.csv: an ordered list of keys (urgent desc, then quarters above desc). No +1000",rows,kit/layer.js order(); entries/claude/W01/rows/sort.csv,test_layer.js T-W01-sort,claude
+F04,W01,H-ZEROFILL,"fields.csv `fill` column on quarter = 0: every state gets every quarter; filled marks are flagged so the tooltip says 'no orders'",rows,kit/layer.js cells(),test_layer.js T-W01-fill,claude
+F05,W01,H-BANDCONT,"Bands and refs attach to any axis, ordered or continuous; the band row says `last` and the view places it",rows,entries/claude/W01/rows/layers.csv,page,claude

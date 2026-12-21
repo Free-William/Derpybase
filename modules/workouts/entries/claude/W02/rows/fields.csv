@@ -1,0 +1,9 @@
+table,name,label,kind,from,bin,start,end,step,cycle,target,target_cols,target_key,edges,names,fill,order,source,about
+visits,patient_id,Patient,dim,,,,,,,,,,,,,,patient_id,"Patient ID (synthetic)"
+visits,start,Arrived,datetime,,,,,,,,,,,,,,date,"When the patient arrived"
+visits,end,Seen,datetime,,,,,,,,,,,,,,date + patient_waittime,"Arrival plus the wait in minutes: the moment the wait ended"
+visits,wait,Wait (minutes),num,,,,,,,,,,,,,,patient_waittime,"Minutes waited"
+visits,referral,Department referral,dim,,,,,,,,,,,,,,department_referral,"Where the patient was referred; None if not referred"
+visits,quarter,Quarter,dim,,,,,,,,,,,,,,date,"Arrival quarter"
+visits,slot,30-minute slot,slot,,,start,end,30,day,,,,,,0,,date + patient_waittime,"Every 30-minute slot of the day the wait overlaps. One visit counts in each slot it touches (0:00-0:45 counts in 0:00 and 0:30): no densification table, no rounded join"
+visits,wait_band,Wait band,band,wait,,,,,,,,,20|30|40|50,under 20 min|20-29|30-39|40-49|50-60,,,patient_waittime,"Wait in 10-minute bands, for colour"

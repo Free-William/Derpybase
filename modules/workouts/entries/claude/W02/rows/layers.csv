@@ -1,0 +1,5 @@
+view,layer,mark,y,when,style,about
+w02,1,band,,,every 120,"Background band for each two-hour block"
+w02,2,bar,waiting,,left 30,"Bar per 30-minute slot, 30 minutes wide, aligned left"
+w02,3,text,waiting,,above,"Count label on each bar"
+w02,4,ref,busiest,,dashed,"Busiest slot line (beyond the challenge)"

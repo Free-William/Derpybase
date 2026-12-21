@@ -1,0 +1,4 @@
+id,label,kind,options,default,min,max,step,unit,about
+buffer,Pump buffer,number,,100,20,400,5,m,"Radius drawn around every pump. Click a pump's bar to set it to that pump's average distance: a click sets the model value directly"
+regions,Map,choice,regions=Nearest-pump areas|plain=Plain,regions,,,,,"Shade the area that is closest to each pump (as Snow did with his line of equal distance), or keep the map plain"
+density,Density,choice,on=Heat|off=Off,on,,,,,"Density of deaths as a heat layer"

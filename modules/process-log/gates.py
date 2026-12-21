@@ -43,6 +43,7 @@ import fnmatch
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -177,8 +178,29 @@ def test_commands(files):
     for d in dirs:
         for n in sorted(_ls(os.path.join(REPO, d))):
             if n.startswith("test_") and n.endswith(".py"):
-                cmds.append("python -m unittest %s/%s" % (d, n))
+                cmds.append(test_command("%s/%s" % (d, n)))
     return cmds
+
+
+def test_style(path):
+    """unittest (has a TestCase); script (checks in a __main__ block or at top level, ending in sys.exit, so the
+    exit code says pass or fail); or none (nothing would run)."""
+    try:
+        with open(os.path.join(REPO, path), encoding="utf-8") as fh:
+            text = fh.read()
+    except OSError:
+        return "none"
+    if re.search(r"\bunittest\b", text) and "TestCase" in text:
+        return "unittest"
+    if re.search(r"""__name__\s*==\s*["']__main__["']""", text) or re.search(r"^sys\.exit\(", text, re.M):
+        return "script"
+    return "none"
+
+
+def test_command(path):
+    # A script-style check under `python -m unittest` collects zero tests and, before Python 3.12, still exits 0:
+    # the box agents found test_m38 and test_metal passing that way without running a single check.
+    return {"unittest": "python -m unittest %s", "script": "python %s"}.get(test_style(path), "none %s") % path
 
 
 def _ls(d):
@@ -186,6 +208,9 @@ def _ls(d):
         return os.listdir(d)
     except OSError:
         return []
+
+
+ZERO_TESTS = re.compile(r"^Ran 0 tests\b|^NO TESTS RAN", re.M)
 
 
 def run_check(chk, files):
@@ -196,6 +221,8 @@ def run_check(chk, files):
     if not cmds:
         return "ok", "no tests near the changed files"
     for cmd in cmds:
+        if cmd.startswith("none "):
+            return "fail", "%s has no TestCase and no __main__ block, so it runs nothing" % cmd[5:]
         parts = cmd.split()
         if parts and parts[0] == "python":
             parts[0] = sys.executable
@@ -203,6 +230,8 @@ def run_check(chk, files):
             r = subprocess.run(parts, cwd=REPO, capture_output=True, text=True, timeout=600)
         except (OSError, subprocess.SubprocessError) as e:
             return "fail", "%s: %s" % (cmd, e)
+        if " -m unittest" in " " + cmd and ZERO_TESTS.search(r.stdout + r.stderr):
+            return "fail", "%s collected zero tests: a suite that runs nothing is not a pass" % cmd
         if r.returncode != 0:
             tail = (r.stdout + r.stderr).strip().splitlines()[-3:]
             return "fail", "%s -> %s" % (cmd, " / ".join(tail))

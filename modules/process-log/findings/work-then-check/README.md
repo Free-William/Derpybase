@@ -12,7 +12,7 @@ The rule is P59 (process log #52); the step checks are rows G20-G23 in `../../ro
 | Path | What |
 |---|---|
 | `tasks/task1-4.txt` | Four coding tasks with numbered requirements: durations, tables, semver, and an invented 12-rule text tidier (task 4, the hard one) |
-| `tests/test_task1-4.py` | Hidden tests, one per requirement, so a score says which rules were missed |
+| `tests/hidden_task1-4.py` | Hidden tests, one per requirement, so a score says which rules were missed |
 | `ref/` | Reference answers. `t4_r2_in_code.py` is the other reading of task 4's R2/R4 (spaces collapsed inside code too) |
 | `score.py` | `python score.py FILE TASK [--fuzz 3000 --seed 2]`: hidden tests, plus for task 4 a diff against the reference on random inputs |
 | `variants.csv` | Every variant: its shape, the prompt, status and result |

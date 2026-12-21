@@ -1,0 +1,22 @@
+cat,category,example,predict,carriers,predicted_loss,why
+O,Subject,goalballs,K,,,Usually directly stated
+F,Selection or presentation,failed rattle check,K,,,Usually directly stated
+T,Timing or order,before warmup,K,,,Usually directly stated
+X,Exception,include replaced balls,L,,,Links and exceptions may be omitted
+G,Grouping or scope,either court end,K,,,Usually directly stated
+R,Relationship,original court,L,,,Links and exceptions may be omitted
+M,Quantity or unit,within two minutes,K,,,Usually directly stated
+A,Action,show pairs,K,,,Usually directly stated
+C,Condition,two whistles,K,,,Usually directly stated
+c01,Scope and record selection,users in California,K,,low,Linear steps naturally filter data at each stage.
+c02,Threshold and tolerance bound,error rate under 5 percent,L,,exact numeric boundaries,Plain-English verbs often approximate precise numerical limits rather than preserving strict bounds.
+c03,Time window and cadence,last 24 hours,L,,precise temporal alignment,Step-by-step execution struggles to preserve exact rolling timeframes without explicit scheduling syntax.
+c04,Aggregation and ratio,average order value,K,,low,Core data operations map directly to simple aggregation verbs in procedural formats.
+c05,Grouping and breakdown,by department,K,,low,Grouping is a standard structural operation easily expressed as an explicit step.
+c06,Ranking and extreme selection,top 10 sellers,L,,exact rank order,Sorting and ranking require state management that linear steps typically discard after processing.
+c07,Cross-source join and lookup,match with inventory table,K,,low,Data linkage is fundamental to workflow languages and usually remains explicit.
+c08,"Missing, stale, or exception check",if no recent update,L,,null or stale detection nuance,Exception checks are often flattened into simple success or failure paths during translation.
+c09,"Trend, delta, and before-after",compare to last quarter,L,,historical baseline context,Comparing to prior states requires memory retention that sequential steps do not preserve.
+c10,Conditional branch and tie-break,"if tied, pick oldest",K,,low,Branching logic is core to workflow control and maps cleanly to conditional steps.
+c11,"Workflow action, hold, or escalation",notify manager if overdue,K,,low,Execution triggers and state changes are the primary output of this language type.
+c12,"Role, reason, provenance, or caveat",for compliance review,L,,contextual metadata,"Procedural steps focus on actions over data, stripping away explanatory or provenance tags."

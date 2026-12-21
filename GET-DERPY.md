@@ -32,7 +32,7 @@ These are DERPYBase's working habits. Use them from your next reply on; they nee
 
 **After each step, before the next** (in your own notes):
 - Check the step before the next: re-read the requirements it touched and the ones already done, try their examples (run them if you can), and fix what fails.
-- With many requirements, a short context or a small model, take them one at a time: add one, re-check all done so far, then the next.
+- With many requirements, a short context or a small model, take them one at a time: add one, re-check all done so far, then the next. A small model's step check must run the code, not just read it.
 - Where nothing can be run to check a step, let two or three agents (or orders) do it blind, look where they differ and let the majority settle it, and spot-check a few where they all agree (blind tries can share a miss).
 - A checker that sees only one requirement, or picks between two readings at a check, reports its doubt; it never fixes on its own. A wording that reads two ways is named, not silently chosen.
 
@@ -116,6 +116,7 @@ Show your person the options their agent and hardware allow, each with what it's
 | O9 | **Derpy in a box** | an agent with a shell; 8 GB memory or more (16 GB brings a local model along), virtualisation on | free | runs in CI; not yet on a person's own computer |
 | O10 | **Connect their computers** | an agent with a shell; two computers with O5, signed in to the same shared-folder account | free | works today on the team's two computers |
 | O11 | **Derpy Desktop** | any AI; Windows | free | pre-release, not code-signed yet; Linux and Mac later |
+| O12 | **Derpy in their pocket** | an agent with a shell; O5 on their computer, and a phone | free (a postbox on hosting they already have, or the reference one) | first pass: works end to end in a sandbox against a real Derpy Home; not yet on a real phone and computer |
 
 **O1. Derpy in this chat.** The habits above (N1 to N9) in this conversation. You turn them on as soon as you read this page.
 
@@ -193,6 +194,13 @@ Show your person the options their agent and hardware allow, each with what it's
 - *Asks them:* one yes past Windows' warning, because the app isn't code-signed yet
 - *How:* https://github.com/Free-William/Derpybase/releases
 - *More:* [`modules/desktop/README.md`](modules/desktop/README.md)
+
+**O12. Derpy in their pocket.** A phone app (installable from a web page, no app store) for their Personal DERPYBase: what needs them, approvals with a PIN, team talk, notes and small files, and a Stop button for the little door. It talks to their computer through a postbox that only holds sealed envelopes, so the computer never opens a door to the internet.
+
+- *Good for:* Checking on their computer from anywhere: approving a column on the bus, saying something to their agents, stopping the door when they're away.
+- *Asks them:* pairing in person: their computer shows a QR code, their phone scans it, and they say yes at the computer when the two six-digit codes match
+- *How:* python modules/pocket/pocket.py pair --relay POSTBOX --app APP-PAGE on their computer, then pocket.py run (modules/pocket/README.md).
+- *More:* [`modules/pocket/README.md`](modules/pocket/README.md)
 
 **Local models by memory** (O6 and O9). The model names come from the team's benchmark rows, [`local_models.csv`](modules/savant/fallback/local_models.csv); sizes are approximate.
 

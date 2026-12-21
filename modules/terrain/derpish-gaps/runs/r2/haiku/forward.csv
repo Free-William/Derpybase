@@ -1,0 +1,90 @@
+model,node,reply
+claude-haiku,n01,"rows of file(""claims""; ""new"")
+put together(#1)
+keep(#2; is within(field(#2; ""readmit date""); field(#2; ""discharge date""); 30))
+group(#3; ""hospital"")
+count each(#4)
+every(""month""; #5)"
+claude-haiku,n02,"missing: the current month, since no word gives today's date
+either(is before(field(""this month's file""; ""landed date""); day of month(""this month""; 6)); ""this month's file""; ""last month's file"")
+held when(not(is before(field(""this month's file""; ""landed date""); day of month(""this month""; 6))); ""dashboard""; ""stale"")"
+claude-haiku,n03,"ask(""Priya""; ""check the totals against finance"")
+held when(more than(divided by(minus(""totals""; ""finance""); ""finance""); 0.01); ""publish""; ""totals off by more than 1%"")
+missing: rolling back to the last published version (no word for reverting)"
+claude-haiku,n04,"missing: appending who approved each publish, and when, to an audit log (no word for writing to a log)
+field(""publish""; ""approved by"")
+field(""publish""; ""approved when"")"
+claude-haiku,n05,"keep(""hospitals""; not(less than(field(""hospital""; ""discharges""); 50)))
+each(#1; divided by(field(""hospital""; ""readmissions""); field(""hospital""; ""discharges"")))
+first n of(in order of(#2; ""readmission rate""); 10)
+missing: highest rate first (no word sets the sort direction)"
+claude-haiku,n06,"field(""sites""; ""families served last week"")
+share out(""donated boxes""; #1)
+every(""Saturday""; #2)
+missing: splitting whole boxes; share out only splits cents, not counted items"
+claude-haiku,n07,"is(""site""; ""closed for the holiday"")
+either(#1; next after(""open sites""; ""this site""); ""this site"")
+missing: nearest open site by distance (next after only goes round in list order)"
+claude-haiku,n08,"when(""Friday noon""; each(""site leads""; tell(""site lead""; field(""site lead""; ""number""))))"
+claude-haiku,n09,"wait for(""the lead's confirmation""; 1)
+missing: calling the lead when they do not confirm (no word for a phone call)"
+claude-haiku,n10,"each(""students""; divided by(minus(total of(last n of(""quiz scores""; 3)); smallest of(last n of(""quiz scores""; 3))); 2))"
+claude-haiku,n11,"each(""students""; average of(keep(""quiz scores""; not(is(""score""; ""missed"")))))"
+claude-haiku,n12,"share where(""students""; more than(""average score""; 70))
+either(more than(#1; 0.5); ""no message""; tell(""me""; ""most students are not above 70""))"
+claude-haiku,n13,"each(""students""; rounded to(average of(""quiz scores""); 1))
+missing: showing values as percents (no percent word)"
+claude-haiku,n14,"keep(""customers""; both(is(""bought last year""; ""yes""); not(is(""bought this year""; ""yes""))))"
+claude-haiku,n15,"keep(""customers""; both(is(""bought last year""; ""yes""); not(is(""bought this year""; ""yes""))))
+count(#1)
+is(#2; 200)
+missing: ""about 200"" is a range, and no tolerance was given"
+claude-haiku,n16,"keep(""customers""; both(more than(""total spent""; read cents(""500 dollars"")); not(is(""unsubscribed""; ""yes""))))
+missing: creating a 10% off code (no word for a discount code)
+each(#1; tell(""customer""; ""10% off code""))
+missing: sending an email (no email word; tell is the closest)"
+claude-haiku,n17,"try each(""subject lines""; ""half the list each""; ""opens"")
+then(wait for(""one week""; 7); largest of(#1))
+missing: largest by number of opens (largest of takes one list with no key)"
+claude-haiku,n18,"missing: Codex building the fix (no build word)
+hand to(""Gemini""; ""the fix"")
+missing: blind review (no word for blind)
+either(both(is(""tests""; ""pass""); is(""review""; ""pass"")); ""merge the fix""; ""do not merge"")
+missing: merging the fix (no merge word)"
+claude-haiku,n19,"up to n tries(""the fix""; hand to(""Codex""; ""the review problem""); 2)
+then(#1; ask(""Will""; ""the fix""))"
+claude-haiku,n20,"missing: running the tests on both boxes at the same time (no parallel word)
+both(""box 1 tests finished""; ""box 2 tests finished"")
+missing: no time limit for waiting, and wait for needs a day count"
+claude-haiku,n21,"is(""after the merge""; ""broken"")
+missing: reverting the merge and reopening the task (no word for revert or reopen)"
+claude-haiku,n22,"unsure as(""blind review""; ""does the review catch style problems"")"
+claude-haiku,n23,"keep(""members""; at least(count where(""months last year""; is(""enrolled""; ""yes"")); 11))
+count(#1)"
+claude-haiku,n24,"either(not(more than(days between(""one span's end""; ""next span's start""); 45)); ""still enrolled""; ""not enrolled"")"
+claude-haiku,n25,"is(""state file""; ""our enrollment"")
+either(not(#1); ""state file""; ""our enrollment"")
+both(""state file""; ""our enrollment"")"
+claude-haiku,n26,"count(""claims"")
+minus(#1; as it was at(#1; ""last run""))
+every(""quarter""; #2)"
+claude-haiku,n27,"missing: rolling for danger (no roll word)
+either(is(""danger roll""; ""match""); ""weasel ambush""; ""nothing"")
+when(""the party reaches the river bank""; #2)"
+claude-haiku,n28,"keep(""players""; not(is(""knocked out""; ""yes"")))
+with(""game""; ""turn""; next after(#1; ""current player""))"
+claude-haiku,n29,"as it was at(""dice roll""; ""before the last roll"")"
+claude-haiku,n30,"then(""the first 8 bars""; ""bring the drums in"")
+missing: bars, drums, bass and fading in (no music words)"
+claude-haiku,n31,"every nth(""chorus""; 4)
+missing: looping the chorus until the end, and dropping the snare (no music words)"
+claude-haiku,n32,"as it was at(""the version""; ""before the tempo change"")"
+claude-haiku,n33,"missing: summarizing the meeting notes (no summarize word)
+keep(""meeting notes""; is(""kind""; ""action item""))
+each(#1; field(#1; ""owner""))
+each(#1; field(#1; ""due date""))"
+claude-haiku,n34,"each(""action items""; remind(field(""action item""; ""owner""); ""action item""; day before(day before(field(""action item""; ""due date"")))))"
+claude-haiku,n35,"missing: today's date to compare due dates against
+keep(""action items""; is before(field(""action item""; ""due date""); ""today""))
+with(#1; ""colour""; ""red"")
+missing: moving overdue items to the top (no reorder word)"

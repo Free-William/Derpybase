@@ -1,0 +1,424 @@
+node,e,cat,element,predict
+gm001,1,C03,"Cut off wholesale cafe orders every morning at 5 AM",K
+gm001,2,C13,"Round sourdough loaf quantities up to full trays of 12",K
+gm001,3,C20,"Text the finished bake sheet to the lead baker",K
+gm002,1,C05,"Allow late orders after 5 AM only for regular cafes when the oven schedule is still unlocked",K
+gm002,2,C09,"Require head baker approval before adding a late order",L
+gm002,3,C06,"Fall back to bumping unapproved or too-late orders onto tomorrow's first truck",K
+gm003,1,C12,"Display yesterday's bake counts alongside today's to spot sudden jumps",K
+gm003,2,C05,"Flag any order exceeding 40% above the cafe's usual volume",K
+gm003,3,C14,"Flag anomalies specifically to catch mistyped zeros before baking",L
+gm004,1,C08,"Keep the previously printed bake sheet version intact instead of erasing canceled add-ons",L
+gm004,2,C20,"Send the delivery driver a quick correction text for the cancellation",K
+gm004,3,C14,"Send the correction so the driver does not misload the truck",L
+gm005,1,C03,"Run the clearance check at the end of every month",K
+gm005,2,C11,"Select the 15 slowest-moving lawn and garden items",K
+gm005,3,C04,"Restrict selection to items that have sat unsold for over 60 days",K
+gm005,4,C13,"Mark prices down 25% and round down to the nearest 99 cents",L
+gm006,1,C05,"Exclude items from the local nursery supplier even when slow-moving",K
+gm006,2,C16,"Trust the handwritten receiving binder over the register system when stock counts conflict",L
+gm007,1,C09,"Gate clearance shelf-tag printing on sign-off from the floor supervisor",K
+gm007,2,C02,"Assign review ownership of the clearance list to the floor supervisor",K
+gm007,3,C14,"Require review to prevent accidentally discounting special customer holds",L
+gm008,1,C09,"Wait for customer approval of the repair estimate before starting fulfillment",K
+gm008,2,C15,"Order parts and reserve a lift bay in parallel, joining only when both parts arrive and a mechanic is free",L
+gm008,3,C01,"Move the car onto the active board only after the parts and bay-mechanic readiness stage completes",K
+gm009,1,C04,"Wait up to two hours for the primary supplier to confirm shipping",K
+gm009,2,C06,"Fall back to calling the backup jobber if the primary supplier does not confirm in time",K
+gm009,3,C20,"Call the customer before 3 PM if no supplier has the part today to warn of an overnight stay",L
+gm010,1,C07,"Mark extended-warranty jobs as provisional until an authorization number arrives",L
+gm010,2,C10,"Retry checking the warranty company every morning for up to three days",K
+gm010,3,C02,"Escalate unresolved warranty authorizations to the shop manager after three days",K
+gm011,1,C03,"Gather customer special-order slips every Tuesday afternoon",K
+gm011,2,C06,"Check the main distributor first and fall back to the indie press catalog when out of stock",K
+gm011,3,C04,"Identify books that will not arrive within two weeks",K
+gm011,4,C20,"Email customers whose special orders exceed the two-week arrival window",K
+gm012,1,C02,"Assign holding of prepaid special orders in the back cabinet to Maya",K
+gm012,2,C04,"Wait 30 days without pickup before starting overdue reminders",K
+gm012,3,C10,"Send two pickup reminders spaced one week apart",K
+gm012,4,C20,"Remind customers before returning unclaimed books to the sales floor",K
+gm013,1,C03,"Run weekly crew invoicing every Friday at 4 PM",K
+gm013,2,C13,"Round each crew's worked hours to the nearest quarter-hour",K
+gm013,3,C01,"Draft invoices for commercial properties before drafting residential ones",K
+gm014,1,C05,"Exclude from the Friday batch any property manager who disputed a visit last week",K
+gm014,2,C09,"Hold disputed invoices until the owner reviews before-and-after photos",L
+gm014,3,C14,"Hold disputed billing specifically to avoid souring the client relationship",L
+gm015,1,C12,"Compare each cafe's current-month whole-bean pounds against its three-month average",K
+gm015,2,C11,"Pick the top 5 accounts with the largest downward drop",K
+gm015,3,C02,"Assign follow-up outreach on the top 5 dropped accounts to the sales rep",K
+gm015,4,C20,"Ask the sales rep to check in personally with those cafe accounts",L
+gm016,1,C05,"Ignore seasonal order drops for cafes known to close for winter break",K
+gm016,2,C18,"Settle what counts as a weirdly small order before flagging it",L
+gm016,3,C07,"Treat flagged small orders as a possible switch to another roaster rather than a confirmed cancellation",L
+gm017,1,C03,"Trigger appointment confirmation outreach two days before each grooming slot",K
+gm017,2,C20,"Text the pet owner to confirm attendance and current rabies vaccination",K
+gm017,3,C04,"Wait 24 hours for a text reply before escalating",K
+gm017,4,C10,"Follow up with one phone call before releasing an unconfirmed slot to the waitlist",K
+gm018,1,C18,"Define which dogs count as big nervous dogs needing extra patience",L
+gm018,2,C02,"Assign big nervous dogs exclusively to Carla",K
+gm018,3,C05,"Prevent double-booking Carla's afternoon when she has one of these dogs",K
+gm018,4,C14,"Avoid double-booking so rushing anxious dogs does not stress the whole salon",L
+gm019,1,C01,"Run design bleed-margin check first, then client proof sign-off, then press queue",K
+gm019,2,C02,"Have the design team own the bleed-margin check",K
+gm019,3,C09,"Block press queueing until the client signs off on the proof",K
+gm020,1,C08,"Save the previously approved proof as a numbered revision when post-approval edits arrive",L
+gm020,2,C05,"Trigger revision handling whenever a client requests changes after proof approval",K
+gm020,3,C04,"Recalculate the delivery deadline from current press availability instead of keeping the original promise",L
+gm021,1,C15,"Track permission slip, medical form, and $15 bus fee independently and join all three before clearing a student",L
+gm021,2,C09,"Gate wetlands trip clearance until every required item is turned in",K
+gm022,1,C04,"Send missing-item reminders three days before the trip",K
+gm022,2,C20,"Send reminders home to families with any incomplete requirement",K
+gm022,3,C05,"Skip the payment reminder for students on the fee-waiver list",K
+gm022,4,C16,"Source fee-waiver eligibility specifically from the counselor's office list",L
+gm023,1,C07,"Keep students with pending allergy paperwork on a tentative bus roster instead of dropping them",L
+gm023,2,C02,"Rely on the school nurse as the owner of allergy paperwork status",K
+gm023,3,C14,"Keep them tentative specifically to avoid mistakenly leaving a student behind",L
+gm024,1,C16,"Cross-check the attendance office's official absence sheet against the teacher's clipboard",L
+gm024,2,C01,"Complete the absence-sheet check first, then hand the final headcount to the bus driver before departure",K
+gm024,3,C02,"Deliver the final verified headcount to the bus driver",K
+gm025,1,C03,"Run the truancy report every Friday afternoon",K
+gm025,2,C04,"Count unexcused absences occurring within the past four weeks",K
+gm025,3,C11,"Rank students by highest absence count and select the top 10",K
+gm025,4,C02,"Assign the top 10 students to school counselors for family outreach",K
+gm026,1,C12,"Compare each student's absences this month against last month",K
+gm026,2,C14,"Track monthly improvement so staff can praise students who improved",L
+gm026,3,C05,"Exclude excused clinic visits from unexcused absence totals",K
+gm026,4,C16,"Honor clinic records over an un-updated teacher homeroom sheet",L
+gm027,1,C10,"Retry reaching a parent by phone two more times at different times of day after a failed first call",L
+gm027,2,C06,"Fall back to mailing a letter home if all phone attempts fail",K
+gm027,3,C20,"Attempt personal phone outreach to parents before switching to mailed notices",K
+gm028,1,C03,"Generate the overdue classroom list every Monday morning",K
+gm028,2,C04,"Select books more than two weeks overdue and wait an additional week before parent emails",K
+gm028,3,C01,"Give homeroom teachers backpack-check slips first, then email parents a week later",K
+gm028,4,C20,"Use a gentle classroom reminder slip before escalating to parent emails",L
+gm029,1,C05,"Trigger refund handling if a paid lost book turns up later in the semester",K
+gm029,2,C08,"Reverse the lost-book charge cleanly when the book is returned",L
+gm030,1,C18,"Clarify the boundary between kind of beat up books and truly ruined ones",L
+gm030,2,C03,"Use the condition log during summer inventory review",K
+gm030,3,C14,"Distinguish wear levels to decide which books to mend versus replace",L
+gm031,1,C18,"Define what qualifies a student as struggling in math",L
+gm031,2,C15,"Match student availability and high school tutor availability on the same afternoon",K
+gm031,3,C11,"Prioritize 8th graders preparing for placement exams ahead of other students",K
+gm032,1,C05,"Branch cancellation handling depending on whether the tutor cancels before or after noon",K
+gm032,2,C06,"Reassign the student to the standby room aide as fallback for before-noon cancellations",K
+gm032,3,C20,"Text the parent immediately for after-noon cancellations to offer early pickup",K
+gm033,1,C01,"Verify active safety training before allowing equipment checkout",K
+gm033,2,C09,"Require faculty advisor sign-off for any loan exceeding 48 hours",K
+gm033,3,C04,"Use 48 hours as the loan-duration threshold requiring advisor approval",K
+gm034,1,C12,"Compare the return calibration reading against the checkout reading to detect drift",K
+gm034,2,C14,"Capture both readings specifically to catch instrument calibration drift",L
+gm034,3,C13,"Round weight calibration checks to the nearest tenth of a milligram",K
+gm035,1,C16,"Prefer the official studio photo feed as the primary portrait source",K
+gm035,2,C06,"Fall back to family-submitted photos only when no studio portrait exists",K
+gm035,3,C18,"Settle criteria for blurry or awkwardly cropped photos",L
+gm035,4,C02,"Route flagged portraits to the photo editor for review",K
+gm036,1,C09,"Gate locking the senior page spread on dual confirmation",K
+gm036,2,C15,"Require both student name-spelling confirmation and front-office graduation verification before locking",L
+gm036,3,C02,"Split verification ownership between the student and the front office",K
+gm037,1,C03,"Run the daily lunch-menu allergy check every morning by 7:30 AM",K
+gm037,2,C16,"Use the school nurse's official allergy list rather than parent portal notes",L
+gm037,3,C01,"Match the menu against the allergy list first, then prepare labeled alternative trays",K
+gm038,1,C05,"Trigger an immediate serving pause if a supplier delivers a substitute bread brand",K
+gm038,2,C09,"Require kitchen lead label check and clearance before serving the substitute",K
+gm038,3,C02,"Assign ingredient-label clearance to the kitchen lead",K
+gm038,4,C14,"Pause serving specifically to prevent student allergic reactions",L
+gm039,1,C03,"Run rescue-crate intake every Wednesday and Saturday morning",K
+gm039,2,C13,"Weigh incoming grocery rescue crates in pounds",K
+gm039,3,C01,"Sort perishable crates ahead of shelf-stable boxes",K
+gm039,4,C04,"Prioritize items expiring within two days at the front of the distribution line",K
+gm040,1,C05,"Trigger volunteer notice when the cold-truck driver is more than 30 minutes late",K
+gm040,2,C04,"Use 30 minutes of delay as the threshold for pushing setup back",K
+gm040,3,C20,"Text morning volunteers to delay arrival for setup",K
+gm040,4,C14,"Delay setup so volunteers are not waiting outside in the cold",L
+gm041,1,C12,"Base household box estimates on last month's turnout plus a 15% cushion",K
+gm041,2,C07,"Mark the box estimate as tentative until final check-in closes",L
+gm041,3,C04,"Lock final turnout count when check-in closes at 10 AM",K
+gm042,1,C12,"Compare leftover stock against received quantities after distribution",K
+gm042,2,C14,"Track leftover deltas so the buyer knows which bulk items to trim next week",L
+gm042,3,C16,"Keep the board treasurer's official poundage tally separate from rough dock estimates",L
+gm043,1,C15,"Wait for both vet medical clearance and trainer behavior sign-off before opening adoption",L
+gm043,2,C09,"Gate publishing the adoption listing on dual clearance",K
+gm043,3,C11,"Select the top 3 approved applicants from the waitlist",K
+gm043,4,C20,"Notify the top 3 approved waitlist applicants once listed",K
+gm044,1,C04,"Give the first applicant 24 hours to reply and book a meet-and-greet",K
+gm044,2,C10,"Send one reminder text before treating the applicant as unresponsive",K
+gm044,3,C06,"Fall back to the next applicant on the waitlist if no response arrives",K
+gm044,4,C20,"Reach out via reminder text before advancing the waitlist",K
+gm045,1,C05,"Handle failed adoptions occurring during the trial home stay",K
+gm045,2,C04,"Define the trial home stay window as two weeks",K
+gm045,3,C08,"Reopen the dog's prior profile version with foster notes intact rather than creating a blank profile",L
+gm046,1,C04,"Cap member loans at 5 tools for a 7-day borrowing window",K
+gm046,2,C01,"Route returned power tools to the inspection bench before returning them to the shelf",K
+gm046,3,C09,"Block re-shelving until cord and blade inspection passes",K
+gm046,4,C02,"Assign power-tool safety inspection to a shop volunteer",K
+gm047,1,C05,"Waive late fees only for a member's first late return",K
+gm047,2,C06,"Apply the $1-a-day late fee by default on subsequent late returns",K
+gm047,3,C10,"Repeat reminders every three days up to three attempts before pausing borrowing",K
+gm047,4,C20,"Send friendly late reminders before suspending privileges",L
+gm048,1,C18,"Settle what makes a tool feel sketchy or receive frequent complaints",L
+gm048,2,C05,"Flag questionable tools for withdrawal even when they pass a visual check",K
+gm048,3,C14,"Prioritize neighbor safety over keeping tool shelves fully stocked",L
+gm049,1,C04,"Start pulling quarterly grant expenses ten days before each grant deadline",K
+gm049,2,C16,"Source program expenses from the bookkeeping ledger rather than staff spreadsheets",L
+gm049,3,C13,"Round grant budget totals to the nearest whole dollar",K
+gm050,1,C15,"Run program-director narrative review and finance-lead number verification in parallel",L
+gm050,2,C02,"Assign narrative review, number verification, and final sign-off to three distinct leaders",K
+gm050,3,C09,"Block grant packet submission until the executive director signs off on both parallel reviews",L
+gm051,1,C03,"Send returning-gardener renewal emails every February 1",K
+gm051,2,C04,"Require plot renewals to be submitted by March 1",K
+gm051,3,C05,"Identify returning gardeners who logged fewer than 6 volunteer workday hours last year",K
+gm051,4,C09,"Hold renewals missing workday hours for board review instead of auto-approving",K
+gm052,1,C04,"Release unclaimed plots immediately after the March 1 cutoff",K
+gm052,2,C06,"Assign unclaimed plots in waitlist sign-up order by default",K
+gm052,3,C11,"Prioritize seniors needing raised accessible beds ahead of general waitlist order",K
+gm053,1,C03,"Trigger volunteer outreach whenever a severe storm watch is issued",K
+gm053,2,C20,"Text certified chainsaw and generator volunteers to ask for shift availability",K
+gm053,3,C04,"Organize volunteer availability into 4-hour shifts",K
+gm053,4,C07,"Maintain the shift roster as tentative while replies are still arriving",L
+gm054,1,C05,"Prohibit dispatching any solo volunteer to a flooded street",K
+gm054,2,C02,"Pair every dispatched driver with a designated spotter",K
+gm054,3,C09,"Allow the shift lead to override pairings if road conditions shift suddenly",L
+gm055,1,C03,"Review newly received donations every Friday for the past week",K
+gm055,2,C11,"Pull the top 10 donations by gift size",K
+gm055,3,C18,"Define what threshold counts as a generous first-time gift",L
+gm055,4,C02,"Assign handwritten thank-you cards to board members",K
+gm056,1,C12,"Compare each donor's year-to-date giving against their prior-year total",K
+gm056,2,C01,"Check the year-over-year giving comparison before drafting the thank-you note",K
+gm056,3,C14,"Check giving history so board members recognize loyal supporters appropriately",L
+gm057,1,C03,"Process lab results as they arrive from the reference lab",K
+gm057,2,C11,"Sort urgent abnormal results to the top of the queue",K
+gm057,3,C01,"Route urgent abnormal results to the doctor first and hold normal labs for afternoon calls",K
+gm057,4,C02,"Route urgent labs to the ordering doctor",K
+gm058,1,C05,"Detect when the ordering doctor is off shift and has not reviewed an urgent lab",K
+gm058,2,C04,"Escalate if review has not happened within two hours",K
+gm058,3,C06,"Escalate to the on-call physician as the fallback reviewer",K
+gm058,4,C14,"Escalate promptly so urgent abnormal labs never wait overnight",L
+gm059,1,C10,"Attempt phone contact up to three times before changing channels",K
+gm059,2,C04,"Spread the three call attempts across two days",K
+gm059,3,C20,"Send a certified letter when phone outreach fails",K
+gm059,4,C07,"Record delivery status as unconfirmed until certified mail receipt is verified",L
+gm060,1,C08,"Keep the original lab result visible alongside any later corrected report",L
+gm060,2,C12,"Highlight specifically what values changed in the amended report",K
+gm060,3,C20,"Alert the doctor immediately when a corrected lab report arrives",K
+gm061,1,C03,"Trigger a patient check-in text two days after each knee-rehab visit",K
+gm061,2,C20,"Text the patient asking about current pain and stretch completion",K
+gm061,3,C12,"Compare reported pain level against the patient's session baseline",K
+gm062,1,C05,"Flag patients reporting sharp swelling or a pain jump of more than 3 points",K
+gm062,2,C18,"Clarify what wording from patients counts as sharp swelling",L
+gm062,3,C02,"Route pain-spike flags directly to the physical therapist before the next visit",K
+gm062,4,C14,"Review spikes early so the therapist can adjust the plan instead of letting the patient push through",L
+gm063,1,C09,"Require therapist approval before pausing a patient's regular check-in reminders",K
+gm063,2,C06,"Default to keeping check-in reminders active even after one skipped reply",K
+gm063,3,C10,"Re-nudge a non-responding patient the next evening",K
+gm064,1,C04,"Begin monthly refill-bundle checks five days before the due date",K
+gm064,2,C15,"Check insurance coverage and shelf stock in parallel and join before queueing",L
+gm064,3,C09,"Only queue the refill fill once both insurance and stock checks clear",K
+gm065,1,C16,"Recognize conflicts between the doctor's e-prescription and the hospital discharge list",L
+gm065,2,C07,"Treat the newer hospital discharge summary as provisional rather than final",L
+gm065,3,C02,"Assign verification calling to the pharmacy technician",K
+gm065,4,C20,"Have the technician call the prescriber to confirm the right medication list",K
+gm066,1,C03,"Run the hygiene recall outreach every month",K
+gm066,2,C04,"Select patients more than six months past their last cleaning",K
+gm066,3,C20,"Text patients who prefer texts and mail postcards to everyone else",K
+gm066,4,C06,"Default to mailed postcards when text preference is not set, starting with December insurance resets",L
+gm067,1,C03,"Trigger waitlist filling whenever a same-day hygiene slot opens up",K
+gm067,2,C11,"Pull the top 5 flexible waitlist patients",K
+gm067,3,C18,"Define what counts as flexible and living nearby",L
+gm067,4,C10,"Offer the slot sequentially one by one until someone accepts",K
+gm068,1,C02,"Have the home health aide perform the morning pillbox and vitals check",K
+gm068,2,C01,"Check the pillbox against the printed care sheet before logging vitals and missed doses",K
+gm068,3,C13,"Record client weight in pounds rounded to one decimal place",K
+gm068,4,C05,"Flag any missed evening medication doses",K
+gm069,1,C12,"Detect a client weight increase of more than 3 pounds compared to earlier in the week",K
+gm069,2,C04,"Evaluate the weight jump specifically across a two-day span",K
+gm069,3,C20,"Call both the family caregiver and the visiting nurse right away",K
+gm069,4,C14,"Alert immediately so the team catches fluid buildup early",L
+gm070,1,C04,"Wait eight weeks after a donor's last successful whole-blood donation before inviting them",K
+gm070,2,C20,"Invite eligible donors to book at the next neighborhood blood drive",K
+gm070,3,C05,"Exclude donors deferred for low iron from automatic invitations",K
+gm070,4,C09,"Gate re-inviting deferred donors on clearance from a nurse",K
+gm071,1,C05,"Trigger snow-cancellation handling when a blood drive must be called off",K
+gm071,2,C08,"Roll back every confirmed appointment cleanly without leaving stale bookings",L
+gm071,3,C20,"Notify affected donors right away and offer first pick at the rescheduled drive",L
+gm072,1,C03,"Log vaccine fridge temperature twice daily at 8 AM and 4 PM",K
+gm072,2,C13,"Record temperature specifically in degrees Celsius",K
+gm072,3,C16,"Use the digital probe reading rather than the door dial as the authoritative source",L
+gm072,4,C20,"Alert the clinic manager immediately if temperature drifts outside 2 to 8 degrees",K
+gm073,1,C05,"Quarantine vaccines whenever an out-of-range temperature reading occurs",K
+gm073,2,C07,"Mark quarantined vaccine batches as uncertain usability rather than spoiled",L
+gm073,3,C09,"Wait for state health department guidance before deciding disposal or use",L
+gm073,4,C14,"Quarantine instead of discarding so usable vaccines are not thrown out prematurely",L
+gm074,1,C03,"Ping the tabletop group chat every Tuesday night for Sunday attendance",K
+gm074,2,C20,"Ask players in the group chat to confirm attendance",K
+gm074,3,C04,"Require at least 4 of 5 player confirmations by Thursday noon",K
+gm074,4,C06,"Fall back to a board game night if quorum is not met",K
+gm075,1,C13,"Divide gold evenly and round each player's share down to whole gold pieces",K
+gm075,2,C06,"Route leftover copper change into the shared party fund by default",K
+gm075,3,C14,"Put remainder into the party fund so players do not argue over pennies",L
+gm076,1,C16,"Use the GM notebook as the tiebreaker when player character sheets disagree on item ownership",L
+gm076,2,C07,"Mark unappraised magic items as rough guesses until identified",L
+gm076,3,C02,"Wait for the party wizard to identify unappraised items",K
+gm077,1,C05,"Allow rollback when the group agrees to retcon a bad combat ruling at the next session",K
+gm077,2,C08,"Restore every character's hit points and spell slots cleanly to the end of the prior session",L
+gm078,1,C04,"Close registration 15 minutes before Round 1 and cap round play at 45 minutes",K
+gm078,2,C15,"Run all four tournament tables in parallel and join when every table finishes",L
+gm078,3,C09,"Require a signed score slip from every table before advancing",K
+gm078,4,C01,"Post Round 2 pairings only after all Round 1 signed slips are collected",K
+gm079,1,C11,"Rank players by total wins first, point margin second, and advance the top 8",K
+gm079,2,C06,"Use head-to-head results as the tiebreaker fallback for 8th place",K
+gm080,1,C05,"Allow score corrections only if reported before the next round starts",K
+gm080,2,C02,"Restrict score-slip fixes to the head judge",K
+gm080,3,C08,"Recalculate standings after a fix while preserving a record of the original score",L
+gm081,1,C03,"Recompute bowling handicaps after Thursday night league play",K
+gm081,2,C13,"Calculate handicap as 90% of (220 minus season average) rounded down to a whole pin",K
+gm081,3,C12,"Display how much each bowler's average changed since the previous week",K
+gm082,1,C05,"Apply provisional rules to brand-new substitutes with fewer than nine games bowled",K
+gm082,2,C07,"Assign a provisional first-night average and mark scores tentative",L
+gm082,3,C09,"Keep substitute scores tentative until checked by the league president",K
+gm083,1,C03,"Send raid invitations every Monday",K
+gm083,2,C04,"Include only raiders who signed up by Sunday midnight",K
+gm083,3,C11,"Prioritize previously benched players and fill healer slots before extra damage dealers",K
+gm083,4,C14,"Rotate benched players in first so everyone gets fair playtime",L
+gm084,1,C04,"Check confirmation status 30 minutes before raid start",K
+gm084,2,C10,"Ping unconfirmed players twice, five minutes apart",K
+gm084,3,C20,"Send direct pings to unconfirmed raiders",K
+gm084,4,C06,"Pull a standby player from the guild list as fallback if pings go unanswered",K
+gm085,1,C03,"Assign Saturday match referees every Wednesday",K
+gm085,2,C02,"Assign one center referee and two assistant referees per match",K
+gm085,3,C05,"Prevent assigning teen refs to a sibling's team or a match above their certification level",K
+gm086,1,C05,"Trigger rainout handling if a field closes on Saturday morning",K
+gm086,2,C20,"Notify both coaches and all three referees simultaneously on a rainout",K
+gm086,3,C07,"Mark rained-out matches as needing makeup dates rather than finalized forfeits",L
+gm087,1,C01,"Award prizes only after all three swiss rounds finish",K
+gm087,2,C11,"Award booster packs to the top 4 finishers plus any undefeated player",K
+gm087,3,C13,"Round store-credit conversions to the nearest 50 cents",K
+gm088,1,C18,"Settle what counts as a casual player and a gentle first-round pairing",L
+gm088,2,C05,"Allow undoing a drop only if the player asks before the next round pairs",K
+gm088,3,C08,"Reverse a mistaken player drop cleanly so they re-enter pairings",L
+gm089,1,C01,"Tally trivia answer sheets in round order between rounds",K
+gm089,2,C05,"Double the points on each team's selected joker round",K
+gm089,3,C11,"Announce the top 3 teams on the leaderboard",K
+gm089,4,C14,"Read out the top 3 teams specifically to keep the room competitive",L
+gm090,1,C18,"Judge whether a team's answer is close enough to debate",L
+gm090,2,C07,"Hold debated points as provisional while verifying",L
+gm090,3,C16,"Treat the host's reference answer sheet as authoritative over Wikipedia",L
+gm091,1,C01,"Complete uniform and instrument checkout before band camp starts",K
+gm091,2,C09,"Require a parent co-signature on the care agreement and verified sizing before issuing shoes",K
+gm091,3,C02,"Assign care-agreement co-signing to a parent",K
+gm092,1,C05,"Trigger repair-and-loaner handling if a horn returns dented after a Friday game",K
+gm092,2,C01,"Log the damaged horn for the repair shop before issuing a replacement",K
+gm092,3,C06,"Issue a loaner instrument from the backup rack as the fallback",K
+gm092,4,C14,"Provide a loaner promptly so the student does not miss Monday rehearsal",L
+gm093,1,C16,"Track dry-cleaning batches by garment tag ID rather than student name",K
+gm093,2,C03,"Send plume-collection reminders every Thursday",K
+gm093,3,C02,"Assign missing-plume collection to section leaders",K
+gm093,4,C20,"Remind section leaders weekly to gather missing plumes",K
+gm094,1,C12,"Compare end-of-season returned gear against the August checkout sheet",K
+gm094,2,C18,"Define what degree of wear counts as worn out versus normal use",L
+gm094,3,C09,"Hold senior clearance forms until missing or worn-out gear is resolved",K
+gm095,1,C04,"Send song and amplification questions six weeks before each wedding, waiting ten days for a reply",K
+gm095,2,C20,"Ask the couple for processional songs and outdoor amplification preference",K
+gm095,3,C10,"Follow up once a week if the couple has not replied after ten days",K
+gm096,1,C15,"Run custom song transcription and venue shade-and-power checks in parallel, joining when both finish",L
+gm096,2,C02,"Assign transcription to the arranger and venue logistics checks to the cellist",K
+gm096,3,C09,"Lock the gig sheet only after both parallel tasks are complete",K
+gm097,1,C04,"Apply late-change handling during the final week before the wedding",K
+gm097,2,C08,"Retain the previous setlist version in case the couple reverts at rehearsal",L
+gm097,3,C06,"Default to the classic Pachelbel arrangement if custom sheet music is not ready",K
+gm098,1,C03,"Track choir rehearsal attendance weekly by voice part",K
+gm098,2,C04,"Run the missed-rehearsal check two weeks before the concert",K
+gm098,3,C05,"Identify singers who missed more than three rehearsals",K
+gm098,4,C02,"Assign catch-up rehearsal sessions to section leaders",K
+gm099,1,C07,"Mark singers who might travel on concert weekend as tentative",L
+gm099,2,C18,"Define how few singers make the tenor section actually thin",L
+gm099,3,C14,"Track tentative attendance specifically to decide whether to recruit a ringer",L
+gm100,1,C07,"Hold new studio bookings as tentative until deposit payment",L
+gm100,2,C04,"Require the 50% deposit within 48 hours",K
+gm100,3,C09,"Confirm the studio booking only once the 50% deposit clears",K
+gm100,4,C20,"Notify the next inquiring artist if the room is released for non-payment",K
+gm101,1,C13,"Bill studio session time rounded up to the nearest half-hour",K
+gm101,2,C08,"Save numbered mix versions for every round of band tweak requests",L
+gm101,3,C14,"Preserve mix versions so the engineer can revert to an earlier vocal balance",L
+gm102,1,C03,"Send weekly lesson reminders every Sunday evening",K
+gm102,2,C20,"Text parents the upcoming week's lesson times",K
+gm102,3,C04,"Require 24-hour advance cancellation notice and expire makeup credits after 60 days",K
+gm102,4,C05,"Grant a makeup credit for timely cancellations and charge the regular fee otherwise",K
+gm103,1,C05,"Waive the strict 24-hour cancellation rule when a child wakes up sick",K
+gm103,2,C12,"Compare each student's practice minutes this week against last week",K
+gm103,3,C01,"Review weekly practice progress before selecting recital pieces",K
+gm104,1,C03,"Schedule band load-in at 5 PM",K
+gm104,2,C01,"Run soundcheck in reverse bill order from headliner down to opener",K
+gm104,3,C15,"Wait for both the sound engineer and the door manager in parallel",L
+gm104,4,C09,"Gate opening front doors on thumbs-up from both leads",K
+gm105,1,C03,"Settle band payouts at midnight",K
+gm105,2,C16,"Use the ticket scanner count as primary and the cash drawer tally only for walk-ups",L
+gm105,3,C13,"Round each band's payout split to the nearest whole dollar",K
+gm106,1,C03,"Tally DJ play logs every Monday morning",K
+gm106,2,C04,"Aggregate play logs covering the past seven days",K
+gm106,3,C11,"Rank the top 30 albums for college chart submission",K
+gm106,4,C12,"Highlight the biggest chart climbers compared to the previous week",K
+gm107,1,C05,"Exclude tracks marked explicit during daytime broadcast hours",K
+gm107,2,C06,"Fall back to the streaming log when a DJ forgets to log a set in the booth binder",K
+gm107,3,C16,"Prefer the booth binder over the streaming log when both exist",L
+gm108,1,C03,"Run the raised-bed watering routine every morning at 6:30 AM",K
+gm108,2,C04,"Water for 20 minutes and check rainfall over the previous 24 hours",K
+gm108,3,C05,"Skip watering if measured rainfall exceeded half an inch",K
+gm108,4,C16,"Trust the backyard rain gauge over the weather app for rainfall totals",L
+gm109,1,C18,"Settle what temperature threshold counts as super hot during a heat wave",L
+gm109,2,C05,"Add an evening misting for lettuce seedlings only during heat waves",K
+gm109,3,C20,"Remind the gardener to pull shade cloth over seedlings",K
+gm109,4,C04,"Deliver the shade-cloth reminder before lunch",K
+gm110,1,C04,"Count backward six weeks from the average last frost date to schedule indoor seed starting",K
+gm110,2,C07,"Keep the outdoor planting date tentative until the ten-day forecast looks safe",L
+gm110,3,C01,"Start tomato seeds indoors first before moving to outdoor planting",K
+gm111,1,C13,"Log weekly harvest weights in ounces",K
+gm111,2,C12,"Compare this summer's tomato yield against last year's yield",K
+gm111,3,C14,"Track year-over-year yield to decide which varieties are worth planting again",L
+gm112,1,C03,"Run the shared utility bill split on the first of every month",K
+gm112,2,C13,"Split electric, gas, and internet bills evenly across four roommates rounded up to the nearest cent",K
+gm112,3,C20,"Text every roommate their calculated share",K
+gm112,4,C02,"Name Alex as the payee everyone owes",K
+gm113,1,C03,"Rotate kitchen deep-cleaning duty every Sunday",K
+gm113,2,C05,"Skip any roommate who is out of town that weekend",K
+gm113,3,C01,"Place a skipped roommate first in line for the following Sunday's rotation",L
+gm114,1,C04,"Wait five days before nudging an unpaid utility share",K
+gm114,2,C10,"Repeat payment nudges every two days until paid",K
+gm114,3,C20,"Keep utility payment reminders gentle in tone",L
+gm114,4,C08,"Allow undoing a duplicate grocery receipt entry cleanly without corrupting shared totals",L
+gm115,1,C01,"Check leftover fridge ingredients first before planning weeknight dinners",K
+gm115,2,C18,"Clarify what counts as a quick weeknight dinner",L
+gm115,3,C20,"Text the finished grocery list to the partner",K
+gm115,4,C04,"Send the grocery list before Friday's store run",K
+gm116,1,C06,"Include peanut-free school-lunch snacks on the grocery list by default",K
+gm116,2,C05,"Allow expensive specialty ingredients only for weekend meals",K
+gm116,3,C09,"Require mutual agreement from both partners before adding specialty ingredients",L
+gm117,1,C11,"Collect at least three written bids and rank them by total cost",K
+gm117,2,C05,"Verify whether demolition and haul-away are included before comparing totals",K
+gm117,3,C09,"Hold off hiring any contractor until references call back",K
+gm117,4,C01,"Rank complete bids first and complete reference checks before signing",K
+gm118,1,C15,"Wait for both the plumber's rough-in inspection and the electrician's permit sign-off in parallel",L
+gm118,2,C09,"Block drywall wall-closing until both trade sign-offs pass",K
+gm118,3,C02,"Track separate inspection ownership for the plumber, electrician, and drywall crew",K
+gm118,4,C14,"Gate drywall closure because reopening finished walls would cost a fortune",L
+gm119,1,C03,"Schedule seasonal home maintenance twice a year in April and October",K
+gm119,2,C02,"Split maintenance visits between the adult child and brother",K
+gm119,3,C14,"Coordinate family visits specifically so Dad never climbs a ladder",L
+gm120,1,C04,"Wait up to three days for the primary handyman to confirm",K
+gm120,2,C10,"Retry contacting the handyman once before switching",K
+gm120,3,C06,"Fall back to the neighborhood backup handyman if unconfirmed",K
+gm120,4,C20,"Text Dad the evening before the visit so he expects someone at the door",K
+gm121,1,C04,"Trigger trip prep one week before departure and gear-charging reminder two nights before",K
+gm121,2,C15,"Confirm cat sitter logistics in parallel with spouse pausing mail and checking passports",L
+gm121,3,C02,"Assign mail pause and passport checks to the spouse",K
+gm121,4,C20,"Send a reminder two nights before to charge travel gear",K
+gm122,1,C05,"Trigger itinerary updates whenever the flight time shifts",K
+gm122,2,C01,"Update airport shuttle pickup first before finalizing sitter return dates",K
+gm122,3,C07,"Hold the cat sitter's return date as tentative until the airline confirms the itinerary",L
+gm123,1,C03,"Trigger an oil-change reminder at 5,000 miles or six months, whichever comes first",K
+gm123,2,C04,"Use six months as the maximum calendar interval between oil changes",K
+gm123,3,C16,"Use the car's odometer reading rather than the trip-tracking app estimate",L
+gm123,4,C20,"Remind the driver to book the oil change",K
+gm124,1,C13,"Measure fuel efficiency in miles per gallon",K
+gm124,2,C12,"Compare current mpg against seasonal winter and summer averages",K
+gm124,3,C05,"Flag any efficiency drop exceeding 10%",K
+gm124,4,C14,"Flag drops so the driver checks tire pressure or air filters before a road trip",L

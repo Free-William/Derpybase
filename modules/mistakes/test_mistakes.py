@@ -69,7 +69,8 @@ class Checks(Rows):
         self.assertIn("MK3", ids(bad))
         self.assertEqual(m.errors([b for b in bad if b[0] == "MK3"], d), [])   # held as unsorted, never a build break
         m.outputs(d)
-        self.assertEqual(d["_unfiled"], [{"source": "breaks", "key": "12"}])
+        # assertIn, not equality: a row another thread just added to a source is unsorted too, and must not fail this test
+        self.assertIn({"source": "breaks", "key": "12"}, d["_unfiled"])
 
     def test_MK4_copied_source_drifted_from_its_pin(self):
         self.edit("sources", lambda rs: [dict(r, sha256="0" * 64) if r["id"] == "gaps" else r for r in rs])

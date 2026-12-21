@@ -87,7 +87,7 @@ def _groups_by(xs, key):
 
 
 def _uses_global(symbol):
-    return (hasattr(builtins, symbol) or symbol in {"calendar", "csv", "dt", "functools", "os", "re", "groups_by"}
+    return (hasattr(builtins, symbol) or symbol in {"calendar", "csv", "dt", "decimal", "fractions", "functools", "os", "re", "groups_by"}
             or any(symbol == h.__name__ for h in HELPERS))
 
 

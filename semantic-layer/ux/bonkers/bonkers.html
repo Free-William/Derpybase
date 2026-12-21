@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A century of robot care · DERPYBase Studio</title>
+<meta name="claude:search" content="An interactive dashboard over a century of invented health-care claims for robots: a timeline, a patient flow between care settings and a Gephi-style network of conditions and procedures. Hovering shows small charts that can be clicked to filter; picking a flow link re-clusters the network. Dark lab and paper notebook looks.">
+<style>/*FEELCSS*/</style>
+<style>/*CSS*/</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>A century of robot care</b><span id="facts">loading…</span></div>
+  <div id="chips" class="chips" aria-live="polite"></div>
+  <div class="ctl">
+    <label class="sel">Measure <select id="measure" aria-label="Measure">
+      <option value="lines">Count</option><option value="paid">Paid (dollars of the day)</option><option value="real">Paid (2025 dollars)</option></select></label>
+    <label class="tick" title="Divide by robots enrolled that year: the plan grew twentyfold"><input type="checkbox" id="per"> per 1,000 enrolled</label>
+    <label class="tick" title="Show hospital days, office visits and other lines every stay has"><input type="checkbox" id="generic"> everyday lines</label>
+  </div>
+</header>
+<main>
+  <section class="tlwrap"><div class="caprow"><div class="cap" id="tlcap"></div><div id="hud" class="hud" title="How long the last redraw took: adding up the rolls, then drawing"></div></div><svg id="tl" tabindex="0" role="group" aria-roledescription="year picker" aria-describedby="tlkeys" aria-label="A century of care by setting. Arrow keys move a year, Shift with arrows stretches a range, Page Up and Page Down jump ten years, Enter picks, Escape cancels."></svg><div id="tlkeys" class="tlkeys" aria-live="polite"></div></section>
+  <section class="views">
+    <figure class="flowwrap"><figcaption id="flowcap"></figcaption><svg id="flow" aria-label="Patient flow between care settings"></svg></figure>
+    <figure class="netwrap"><figcaption id="netcap"></figcaption><svg id="net" aria-label="Conditions and procedures map"></svg></figure>
+  </section>
+</main>
+<nav class="rail" aria-label="Panels">
+  <button type="button" data-panel="about" aria-expanded="false" title="Where this data comes from">ⓘ</button>
+  <button type="button" data-panel="held" aria-expanded="false" title="Lines held, not guessed">⚑</button>
+  <button type="button" data-panel="exp" aria-expanded="false" title="Download the map for Gephi">⇩</button>
+  <button type="button" data-panel="look" aria-expanded="false" title="Two looks">◐</button>
+  <button type="button" id="sound" aria-pressed="false" title="Sound (off until you press it)">🔇</button>
+</nav>
+<aside id="panel" class="panel" aria-label="Details"></aside>
+<div id="tip" class="tip" role="dialog" aria-label="Details you can click"></div>
+<svg class="leaderlayer" aria-hidden="true"><path id="leader"/></svg>
+<div id="loading" class="loading">Unpacking a century…</div>
+<script>/*ROWS*/</script>
+<script>/*DATA*/</script>
+<script>/*FEELJS*/</script>
+<script>/*JS*/</script>
+</body>
+</html>

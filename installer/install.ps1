@@ -105,6 +105,7 @@ Set-Content -LiteralPath (Join-Path $DHome ".derpybase-home") -Value "DERPYBase 
 
 # ---------------------------------------------------------------------------------- 1. uv
 Step "1." "uv, the Python manager (check: it runs)"
+$UvPin = "0.13.17"   # also in install.sh: uv 0.14.0 (12-17) cannot rename into its cache on WSL 1
 $env:UV_CACHE_DIR = Join-Path $DHome "cache"
 $env:UV_PYTHON_INSTALL_DIR = Join-Path $DHome "python"
 $env:UV_NO_CONFIG = "1"
@@ -114,7 +115,7 @@ if ($Uv) { Arm; $uvv = & $Uv --version; if (-not (Ran)) { Die "Windows couldn't 
 else {
   Note "downloading uv from astral.sh (MIT or Apache-2.0)"
   $env:UV_INSTALL_DIR = $Bin; $env:UV_NO_MODIFY_PATH = "1"; $env:INSTALLER_NO_MODIFY_PATH = "1"
-  try { $script = Invoke-RestMethod https://astral.sh/uv/install.ps1 -ErrorAction Stop } catch { Die "couldn't download uv (are you online?)" }
+  try { $script = Invoke-RestMethod "https://astral.sh/uv/$UvPin/install.ps1" -ErrorAction Stop } catch { Die "couldn't download uv (are you online?)" }
   # uv's installer refuses to run under Windows' default Restricted policy. Allow scripts for this PowerShell window
   # only (Scope Process): nothing on the computer changes, and it ends when the window closes.
   $policy = Get-ExecutionPolicy

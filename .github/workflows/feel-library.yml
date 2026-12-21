@@ -1,0 +1,31 @@
+name: feel-library (game feel and UX effects as rows)
+on:
+  pull_request:
+    paths: ["semantic-layer/ux/feel/library/**", "semantic-layer/ux/viz/geometry/rows/curves.csv", "semantic-layer/ux/feel/cues.csv", "semantic-layer/ux/feel/tricks.csv", "semantic-layer/ux/engines/rows/effects.csv", ".github/workflows/feel-library.yml"]
+  push:
+    branches: [master]
+    paths: ["semantic-layer/ux/feel/library/**", "semantic-layer/ux/viz/geometry/rows/curves.csv", "semantic-layer/ux/engines/rows/effects.csv", ".github/workflows/feel-library.yml"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Playwright
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: Every guard holds, generated files current
+        run: node semantic-layer/ux/feel/library/build.js --check
+      - name: Rows, one known-bad row per guard, springs match the GPU
+        run: node semantic-layer/ux/feel/library/test_library.js
+      - name: Geometry curves still load and draw
+        run: node semantic-layer/ux/viz/geometry/test_geometry.js
+      - name: In a browser, both looks, Calm, reduced motion, solid panels
+        run: node semantic-layer/ux/feel/library/test_fx.js
+      - name: Deliberate breaks (tools/mutate)
+        run: python tools/mutate/run.py semantic-layer/ux/feel/library

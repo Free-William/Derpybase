@@ -1,0 +1,1842 @@
+from_model,node,prompt
+chatgpt-family via codex exec gpt-6.2-astra,n01,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+rows of file(claimFiles; newClaimsFile)
+once(#1)
+field(claim; ""patient"")
+field(priorClaim; ""patient"")
+is(#3; #4)
+field(claim; ""admissionDate"")
+field(priorClaim; ""dischargeDate"")
+is before(#6; #7)
+not(#8)
+days from(#7; #6)
+count(#10)
+at least(31; #11)
+is(claim; priorClaim)
+not(#13)
+both(#5; #9)
+both(#15; #12)
+both(#16; #14)
+any where(#2; #17)
+keep(#2; #18)
+field(claim; ""hospital"")
+count by(#19; #20)"
+chatgpt-family via codex exec gpt-6.2-astra,n02,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+month of(today)
+day of month(#1; 5)
+is empty(fileArrivalDates)
+is before(#2; arrivalDate)
+not(#4)
+any where(fileArrivalDates; #5)
+not(#6)
+either(#7; lastMonthFile; currentMonthFile)
+with(dashboard; ""stale""; #7)"
+chatgpt-family via codex exec gpt-6.2-astra,n03,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+minus(reportTotal; financeTotal)
+minus(financeTotal; reportTotal)
+larger of(#1; #2)
+minus(0; financeTotal)
+larger of(financeTotal; #4)
+times(#3; 100)
+at least(#5; #6)
+not(#7)
+newest of(publishedVersions; publishedAt)"
+chatgpt-family via codex exec gpt-6.2-astra,n04,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(publish; ""id"")
+field(publish; ""approvedBy"")
+field(publish; ""approvedAt"")
+new row(""publish""; #1)
+with(#4; ""approvedBy""; #2)
+with(#5; ""approvedAt""; #3)
+each(publishes; #6)"
+chatgpt-family via codex exec gpt-6.2-astra,n05,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(hospital; ""discharges"")
+at least(#1; 50)
+keep(hospitals; #2)
+field(hospital; ""readmissionRate"")
+minus(0; #4)
+in order of(#3; #5)"
+chatgpt-family via codex exec gpt-6.2-astra,n06,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+week of(saturday)
+day before(#1)
+week of(#2)
+days from(#3; #2)
+field(visit; ""date"")
+is one of(#5; #4)
+keep(visits; #6)
+field(visit; ""site"")
+is(#8; site)
+keep(#7; #9)
+field(visit; ""family"")
+each(#10; #11)
+once(#12)
+count(#13)
+each(threeSites; #14)
+add up(#15)
+times(donatedBoxCount; #14)
+divided by(#17; #16)
+each(threeSites; #18)"
+chatgpt-family via codex exec gpt-6.2-astra,n07,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(candidate; ""open"")
+keep(sites; #1)
+look up(distances; site)
+look up(#3; candidate)
+in order of(#2; #4)
+first of(#5)
+field(site; ""closedForHoliday"")
+either(#7; #6; site)
+new row(""destination""; #8)
+field(site; ""share"")
+with(#9; ""share""; #10)
+each(sites; #11)
+group(#12; destination)
+add up each(#13; share)"
+chatgpt-family via codex exec gpt-6.2-astra,n08,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(site; ""lead"")
+field(site; ""number"")
+new row(""recipient""; #1)
+with(#3; ""number""; #2)
+each(sites; #4)"
+chatgpt-family via codex exec gpt-6.2-astra,n09,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+is empty(confirmationsWithinOneDay)"
+chatgpt-family via codex exec gpt-6.2-astra,n10,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+group(quizResults; student)
+newest of(pile; quizOrder)
+is(quiz; #2)
+not(#3)
+keep(pile; #4)
+newest of(#5; quizOrder)
+is(quiz; #6)
+not(#7)
+keep(#5; #8)
+newest of(#9; quizOrder)
+field(#2; ""score"")
+field(#6; ""score"")
+field(#10; ""score"")
+smaller of(#11; #12)
+smaller of(#14; #13)
+plus(#11; #12)
+plus(#16; #13)
+minus(#17; #15)
+divided by(#18; 2)
+each pile(#1; #19)"
+chatgpt-family via codex exec gpt-6.2-astra,n11,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+group(quizResults; student)
+field(quiz; ""taken"")
+keep(pile; #2)
+field(quiz; ""score"")
+each(#3; #4)
+average of(#5)
+each pile(#1; #6)"
+chatgpt-family via codex exec gpt-6.2-astra,n12,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(student; ""score"")
+at least(70; #1)
+not(#2)
+count where(students; #3)
+times(#4; 2)
+count(students)
+at least(#6; #5)
+either(#7; ""Half or fewer of the students scored above 70.""; """")"
+chatgpt-family via codex exec gpt-6.2-astra,n13,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+chatgpt-family via codex exec gpt-6.2-astra,n14,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+year of(today)
+minus(#1; 1)
+field(purchase; ""date"")
+year of(#3)
+is(#4; #2)
+is(#4; #1)
+keep(purchases; #5)
+keep(purchases; #6)
+field(purchase; ""customer"")
+each(#7; #9)
+each(#8; #9)
+once(#10)
+is one of(customer; #11)
+not(#13)
+keep(#12; #14)"
+chatgpt-family via codex exec gpt-6.2-astra,n15,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+count(them)
+minus(#1; 200)
+minus(200; #1)
+larger of(#2; #3)
+at least(tolerance; #4)"
+chatgpt-family via codex exec gpt-6.2-astra,n16,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(customer; ""totalSpent"")
+read cents(#1)
+at least(#2; 50001)
+field(customer; ""unsubscribed"")
+not(#4)
+both(#3; #5)
+keep(customers; #6)"
+chatgpt-family via codex exec gpt-6.2-astra,n17,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+count(recipients)
+divided by(#1; 2)
+try each(subjectLines; recipients; openCount)
+field(result; ""openCount"")
+in order of(#3; #4)
+last of(#5)
+field(#6; ""subjectLine"")"
+chatgpt-family via codex exec gpt-6.2-astra,n18,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+both(testsPassed; reviewPassed)"
+chatgpt-family via codex exec gpt-6.2-astra,n19,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+count(priorReturnsToCodex)
+at least(#1; 2)
+either(#2; ""Will""; ""Codex"")
+either(reviewFoundProblem; #3; """")"
+chatgpt-family via codex exec gpt-6.2-astra,n20,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+chatgpt-family via codex exec gpt-6.2-astra,n21,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+any where(postMergeChecks; failed)"
+chatgpt-family via codex exec gpt-6.2-astra,n22,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+unsure as(""open question""; ""Does the blind review catch style problems?"")"
+chatgpt-family via codex exec gpt-6.2-astra,n23,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+year of(today)
+minus(#1; 1)
+field(span; ""start"")
+field(span; ""end"")
+days from(#3; #4)
+field(member; ""enrollmentSpans"")
+each(#6; #5)
+put together(#7)
+year of(day)
+is(#9; #2)
+keep(#8; #10)
+month of(day)
+each(#11; #12)
+once(#13)
+count(#14)
+at least(#15; 11)
+count where(members; #16)"
+chatgpt-family via codex exec gpt-6.2-astra,n24,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(span; ""start"")
+field(span; ""end"")
+days from(#1; #2)
+each(memberSpans; #3)
+put together(#4)
+once(#5)
+first of(#6)
+last of(#6)
+days from(#7; #8)
+is before(enrolledDay; day)
+keep(#6; #10)
+last of(#11)
+is before(day; enrolledDay)
+keep(#6; #13)
+first of(#14)
+days from(#12; #15)
+count(#16)
+minus(#17; 2)
+at least(45; #18)
+is one of(day; #6)
+either(#20; #20; #19)
+keep(#9; #21)"
+chatgpt-family via codex exec gpt-6.2-astra,n25,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+look up(stateEnrollment; member)
+look up(ourEnrollment; member)
+is(#1; #2)
+either(#3; #2; #1)
+new row(""member""; member)
+with(#5; ""stateEnrollment""; #1)
+with(#6; ""ourEnrollment""; #2)
+with(#7; ""enrollmentUsed""; #4)
+each(members; #8)"
+chatgpt-family via codex exec gpt-6.2-astra,n26,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+newest of(previousRuns; runTime)
+field(#1; ""count"")
+minus(currentCount; #2)
+new row(""changeSinceLastRun""; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,n27,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+is(dangerRoll; dangerTarget)
+either(#1; ""weasel ambush""; ""no ambush"")"
+chatgpt-family via codex exec gpt-6.2-astra,n28,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(player; ""knockedOut"")
+not(#1)
+keep(turnOrder; #2)"
+chatgpt-family via codex exec gpt-6.2-astra,n29,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+last of(rollHistory)"
+chatgpt-family via codex exec gpt-6.2-astra,n30,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+chatgpt-family via codex exec gpt-6.2-astra,n31,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+chatgpt-family via codex exec gpt-6.2-astra,n32,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(version; ""savedAt"")
+is before(#1; tempoChangeTime)
+keep(versions; #2)
+newest of(#3; savedAt)"
+chatgpt-family via codex exec gpt-6.2-astra,n33,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+new row(""action""; action)
+with(#1; ""owner""; owner)
+with(#2; ""dueDate""; dueDate)
+each(actionItems; #3)"
+chatgpt-family via codex exec gpt-6.2-astra,n34,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(item; ""dueDate"")
+day before(#1)
+day before(#2)
+with(item; ""reminderDate""; #3)
+each(actionItems; #4)"
+chatgpt-family via codex exec gpt-6.2-astra,n35,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(item; ""dueDate"")
+is before(#1; today)
+field(item; ""completed"")
+not(#3)
+both(#2; #4)
+with(item; ""color""; ""red"")
+either(#5; #6; item)
+either(#5; 0; 1)
+with(#7; ""sortPriority""; #8)
+each(items; #9)
+in order of(#10; sortPriority)"
+codex,n01,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+rows of file(inbox; new_claims_file)
+once(#1)
+days from(day_after_discharge; day_30_after_discharge)
+is one of(readmission_date; #3)
+keep(#2; #4)
+count by(#5; hospital)"
+codex,n02,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+day of month(current_month; 5)
+is before(today; #1)
+not(#2)
+is empty(file_arrivals)
+both(#3; #4)
+either(#5; last_month_file; current_file)
+with(dashboard; ""stale""; ""yes"")
+either(#5; #7; dashboard)"
+codex,n03,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+minus(totals; finance_totals)
+minus(finance_totals; totals)
+larger of(#1; #2)
+times(finance_totals; 0.01)
+at least(#4; #3)
+not(#5)
+either(#6; last_published_version; candidate)"
+codex,n04,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+new row(""publish""; publish_id)
+with(#1; ""approved by""; approver)
+with(#2; ""approved at""; approval_time)
+each(publishes; #3)"
+codex,n05,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+at least(discharges; 50)
+keep(hospitals; #1)
+minus(0; readmission_rate)
+in order of(#2; #3)"
+codex,n06,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+group(last_week_families_served; site)
+count each(#1)
+share out(box_count; #2)"
+codex,n07,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+not(closed_for_holiday)
+keep(sites; #1)
+in order of(#2; distance_from_closed_site)
+first of(#3)
+either(closed_for_holiday; #4; site)"
+codex,n08,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+look up(allocations; site)
+new row(""lead""; site_lead)
+with(#2; ""number""; #1)
+each(sites; #3)"
+codex,n09,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+is empty(confirmation)
+at least(elapsed_days; 1)
+both(#1; #2)"
+codex,n10,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+in order of(quizzes; quiz_date)
+in order of(last_three_scores; score)
+first of(#2)
+add up(last_three_scores)
+minus(#4; #3)
+divided by(#5; 2)
+each(students; #6)"
+codex,n11,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+is empty(score)
+not(#1)
+keep(quizzes; #2)
+each(#3; score)
+average of(#4)
+each(students; #5)"
+codex,n12,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+at least(70; score)
+not(#1)
+share where(students; #2)
+at least(0.5; #3)"
+codex,n13,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+times(average_fraction; 100)
+each(averages; #1)"
+codex,n14,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+is(year; last_year)
+keep(purchases; #1)
+each(#2; customer)
+once(#3)
+is(year; this_year)
+keep(purchases; #5)
+each(#6; customer)
+is one of(customer; #7)
+not(#8)
+keep(#4; #9)"
+codex,n15,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+count(customers)
+minus(#1; 200)
+minus(200; #1)
+larger of(#2; #3)
+unsure as(""estimate""; ""about 200 customers"")"
+codex,n16,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+read cents(""$500"")
+at least(#1; spent_cents)
+not(#2)
+not(unsubscribed)
+both(#3; #4)
+keep(customers; #5)"
+codex,n17,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+count(recipients)
+divided by(#1; 2)
+at least(opens_a; opens_b)
+either(#3; subject_a; subject_b)
+is(opens_a; opens_b)
+held when(#5; #4; ""tie"")"
+codex,n18,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+both(tests_pass; review_passes)"
+codex,n19,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+at least(returns_to_codex; 2)
+either(#1; ""Will""; ""Codex"")
+either(problem_found; #2; ""no return"")"
+codex,n20,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+both(box_a_finished; box_b_finished)"
+codex,n21,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+any where(post_merge_checks; failed)
+with(task; ""status""; ""open"")
+either(#1; #2; task)"
+codex,n22,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+unsure as(""open question""; ""Does blind review catch style problems?"")"
+codex,n23,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+days from(span_start; span_end)
+each(enrollment_spans; #1)
+put together(#2)
+year of(day)
+is(#4; last_year)
+keep(#3; #5)
+month of(day)
+each(#6; #7)
+once(#8)
+count(#9)
+at least(#10; 11)
+count where(members; #11)"
+codex,n24,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+days from(previous_end; next_start)
+count(#1)
+minus(#2; 2)
+at least(45; #3)
+either(#4; #1; empty_days)"
+codex,n25,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+is(state_enrollment; our_enrollment)
+either(#1; our_enrollment; state_enrollment)
+new row(""state""; state_enrollment)
+with(#3; ""ours""; our_enrollment)
+with(#4; ""selected""; #2)
+with(#5; ""agrees""; #1)"
+codex,n26,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+minus(current_count; previous_count)"
+codex,n27,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+is(location; ""river bank"")
+is(roll; danger_target)
+both(#1; #2)
+either(#3; ""weasel ambush""; ""no ambush"")"
+codex,n28,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+not(knocked_out)
+keep(turn_order; #1)
+first of(#2)
+with(game; ""current player""; #3)"
+codex,n29,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+last of(rolls)"
+codex,n30,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+at least(completed_bars; 8)
+minus(completed_bars; 8)
+larger of(0; #2)
+smaller of(4; #3)
+divided by(#4; 4)"
+codex,n31,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+is(position_in_four_repeat_cycle; 4)"
+codex,n32,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+is before(version_time; tempo_change_time)
+keep(versions; #1)
+newest of(#2; version_time)"
+codex,n33,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+new row(""action""; action)
+with(#1; ""owner""; owner)
+with(#2; ""due""; due_date)
+each(action_items; #3)"
+codex,n34,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+day before(due_date)
+day before(#1)
+new row(""owner""; owner)
+with(#3; ""remind on""; #2)
+each(action_items; #4)"
+codex,n35,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+is before(due_date; today)
+either(#1; 0; 1)
+with(item; ""priority""; #2)
+with(#3; ""color""; ""red"")
+either(#1; #4; #3)
+each(items; #5)
+in order of(#6; priority)"
+chatgpt,n01,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+rows of file(claim_files; new_claims_file)
+once(#1)
+field(claim; ""patient_id"")
+field(prior_claim; ""patient_id"")
+is(#3; #4)
+field(claim; ""claim_id"")
+field(prior_claim; ""claim_id"")
+is(#6; #7)
+not(#8)
+field(prior_claim; ""discharge_date"")
+field(claim; ""admission_date"")
+is before(#11; #10)
+not(#12)
+later of(#10; #11)
+days from(#10; #14)
+count(#15)
+minus(#16; 1)
+at least(30; #17)
+both(#5; #9)
+both(#13; #18)
+both(#19; #20)
+any where(all_claims; #21)
+field(claim; ""hospital_id"")
+group(#2; #23)
+count where(pile; #22)
+each pile(#24; #25)"
+chatgpt,n02,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+month of(today)
+day of month(#1; 5)
+is before(today; #2)
+not(#3)
+is one of(this_month_file; arrived_files)
+not(#5)
+both(#4; #6)
+with(dashboard; ""file""; last_month_file)
+always(dashboard)
+with(#8; ""stale""; #9)
+either(#7; #10; dashboard)"
+chatgpt,n03,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(total; ""reported"")
+field(total; ""finance"")
+minus(#1; #2)
+minus(#2; #1)
+larger of(#3; #4)
+minus(0; #2)
+larger of(#2; #6)
+times(#7; 0.01)
+at least(#8; #5)
+not(#9)
+any where(totals; #10)
+field(version; ""published_at"")
+newest of(published_versions; #12)
+either(#11; #13; proposed_version)
+not(priya_checked)
+held when(#15; #14; ""Await Priya's check against finance"")"
+chatgpt,n04,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+new row(""publish_id""; publish_id)
+with(#1; ""approved_by""; approver)
+with(#2; ""approved_at""; approval_time)"
+chatgpt,n05,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(hospital; ""discharge_count"")
+at least(#1; 50)
+keep(hospitals; #2)
+field(hospital; ""readmission_rate"")
+minus(0; #4)
+in order of(#3; #5)
+count(#6)
+at least(10; #7)
+first of(#6)
+is(hospital; #9)
+not(#10)
+keep(#6; #11)
+first of(#12)
+is(hospital; #13)
+not(#14)
+keep(#12; #15)
+first of(#16)
+is(hospital; #17)
+not(#18)
+keep(#16; #19)
+first of(#20)
+is(hospital; #21)
+not(#22)
+keep(#20; #23)
+first of(#24)
+is(hospital; #25)
+not(#26)
+keep(#24; #27)
+first of(#28)
+is(hospital; #29)
+not(#30)
+keep(#28; #31)
+first of(#32)
+is(hospital; #33)
+not(#34)
+keep(#32; #35)
+first of(#36)
+is(hospital; #37)
+not(#38)
+keep(#36; #39)
+first of(#40)
+is(hospital; #41)
+not(#42)
+keep(#40; #43)
+first of(#44)
+is(hospital; #45)
+not(#46)
+keep(#44; #47)
+is one of(hospital; #48)
+not(#49)
+keep(#6; #50)
+either(#8; #6; #51)"
+chatgpt,n06,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+week of(today)
+day before(#1)
+week of(#2)
+field(service; ""served_on"")
+is before(#4; #3)
+not(#5)
+is before(#2; #4)
+not(#7)
+both(#6; #8)
+keep(family_services; #9)
+field(site; ""id"")
+field(service; ""site_id"")
+is(#11; #12)
+keep(#10; #13)
+field(service; ""family_id"")
+each(#14; #15)
+once(#16)
+count(#17)
+with(site; ""families_last_week""; #18)
+each(sites; #19)
+field(site; ""families_last_week"")
+each(#20; #21)
+add up(#22)
+larger of(#23; 1)
+times(donated_boxes; #21)
+divided by(#25; #24)
+with(site; ""box_quota""; #26)
+each(#20; #27)
+is(#23; 0)
+unsure as(""allocation""; ""No families were served last week"")
+either(#29; #30; #28)"
+chatgpt,n07,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(candidate_site; ""open"")
+keep(sites; #1)
+field(site; ""id"")
+look up(site_distances; #3)
+field(candidate_site; ""id"")
+look up(#4; #5)
+in order of(#2; #6)
+first of(#7)
+field(#8; ""id"")
+field(site; ""closed_for_holiday"")
+either(#10; #9; #3)
+group(sites; #11)
+field(site; ""share"")
+add up each(#12; #13)
+is empty(#2)
+unsure as(""allocation""; ""No site is open"")
+either(#15; #16; #14)"
+chatgpt,n08,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(site; ""lead"")
+field(site; ""number"")
+new row(""recipient""; #1)
+with(#3; ""number""; #2)
+each(sites; #4)"
+chatgpt,n09,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(lead; ""confirmed"")
+not(#1)
+field(lead; ""confirmation_requested_at_seconds"")
+plus(#3; 86400)
+at least(now_seconds; #4)
+both(#2; #5)
+keep(leads; #6)"
+chatgpt,n10,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(student; ""quiz_scores"")
+field(quiz; ""taken_at"")
+newest of(#1; #2)
+is(quiz; #3)
+not(#4)
+keep(#1; #5)
+newest of(#6; #2)
+is(quiz; #7)
+not(#8)
+keep(#6; #9)
+newest of(#10; #2)
+field(#3; ""score"")
+field(#7; ""score"")
+field(#11; ""score"")
+smaller of(#12; #13)
+smaller of(#15; #14)
+plus(#12; #13)
+plus(#17; #14)
+minus(#18; #16)
+divided by(#19; 2)
+with(student; ""quiz_average""; #20)
+each(students; #21)"
+chatgpt,n11,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(student; ""quizzes"")
+field(quiz; ""taken"")
+keep(#1; #2)
+field(quiz; ""score"")
+each(#3; #4)
+is empty(#5)
+average of(#5)
+unsure as(""average""; ""No quizzes were taken"")
+either(#6; #8; #7)
+with(student; ""average""; #9)
+each(students; #10)"
+chatgpt,n12,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(student; ""score"")
+at least(70; #1)
+not(#2)
+count where(students; #3)
+times(#4; 2)
+count(students)
+at least(#6; #5)"
+chatgpt,n13,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+chatgpt,n14,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+year of(today)
+minus(#1; 1)
+field(customer; ""purchases"")
+field(purchase; ""date"")
+year of(#4)
+is(#5; #2)
+any where(#3; #6)
+is(#5; #1)
+any where(#3; #8)
+not(#9)
+both(#7; #10)
+keep(customers; #11)"
+chatgpt,n15,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+count(customers)
+minus(#1; 200)
+is(#1; 200)
+always(customers)
+unsure as(""approximation""; ""No tolerance is specified for about 200"")
+either(#3; #4; #5)
+new row(""actual_count""; #1)
+with(#7; ""estimate""; 200)
+with(#8; ""difference""; #2)
+with(#9; ""estimate_is_right""; #6)"
+chatgpt,n16,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(customer; ""spent"")
+read cents(#1)
+read cents(""$500"")
+at least(#3; #2)
+not(#4)
+field(customer; ""unsubscribed"")
+not(#6)
+both(#5; #7)
+keep(customers; #8)"
+chatgpt,n17,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(result; ""opens"")
+in order of(subject_line_results; #1)
+first of(#2)
+last of(#2)
+field(#3; ""opens"")
+field(#4; ""opens"")
+is(#5; #6)
+field(#4; ""subject_line"")
+with(campaign; ""subject_line""; #8)
+unsure as(""A/B result""; ""The two subject lines tied on opens"")
+either(#7; #10; #9)"
+chatgpt,n18,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(tests; ""passed"")
+field(review; ""passed"")
+both(#1; #2)
+not(#3)
+held when(#4; fix; ""Tests and review must both pass before merging"")"
+chatgpt,n19,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(review; ""has_problem"")
+at least(returns_to_Codex; 2)
+either(#2; ""Will""; ""Codex"")
+with(task; ""next_recipient""; #3)
+either(#1; #4; task)"
+chatgpt,n20,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(box_1_test_run; ""finished"")
+field(box_2_test_run; ""finished"")
+both(#1; #2)
+not(#3)
+new row(""box_1""; box_1_test_run)
+with(#5; ""box_2""; box_2_test_run)
+held when(#4; #6; ""Wait for both test runs to finish"")"
+chatgpt,n21,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+is empty(post_merge_failures)
+not(#1)
+with(task; ""status""; ""open"")
+either(#2; #3; task)
+either(#2; pre_merge_version; merged_version)
+new row(""task""; #4)
+with(#6; ""version""; #5)"
+chatgpt,n22,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+unsure as(""open question""; ""Does blind review catch style problems?"")"
+chatgpt,n23,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+year of(today)
+minus(#1; 1)
+field(member; ""enrolled_months"")
+once(#3)
+year of(month)
+is(#5; #2)
+keep(#4; #6)
+count(#7)
+at least(#8; 11)
+count where(members; #9)"
+chatgpt,n24,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(member; ""enrollment_spans"")
+field(span; ""start"")
+field(span; ""end"")
+field(next_span; ""start"")
+is before(#3; #4)
+later of(#3; #4)
+days from(#3; #6)
+count(#7)
+minus(#8; 2)
+at least(45; #9)
+both(#5; #10)
+is(next_span; span)
+any of(#11; #12)
+keep(#1; #13)
+newest of(#14; #4)
+field(#15; ""start"")
+later of(#3; #16)
+days from(#2; #17)
+each(#1; #18)
+put together(#19)
+once(#20)
+with(member; ""enrolled_days""; #21)
+each(members; #22)"
+chatgpt,n25,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+rows of file(enrollment_files; state_file)
+is(#1; our_enrollment)
+not(#2)
+either(#3; #1; our_enrollment)
+new row(""effective_enrollment""; #4)
+with(#5; ""state_enrollment""; #1)
+with(#6; ""our_enrollment""; our_enrollment)
+with(#7; ""disagrees""; #3)"
+chatgpt,n26,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(run; ""finished_at"")
+newest of(previous_runs; #1)
+field(#2; ""count"")
+minus(current_count; #3)
+quarter of(today)
+new row(""quarter""; #5)
+with(#6; ""count""; current_count)
+with(#7; ""change_since_last_run""; #4)"
+chatgpt,n27,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(party; ""location"")
+is(#1; ""river bank"")
+is(danger_roll; danger_match)
+both(#2; #3)"
+chatgpt,n28,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(turn_state; ""participants"")
+field(participant; ""knocked_out"")
+not(#2)
+keep(#1; #3)
+field(participant; ""turn_order"")
+in order of(#4; #5)
+field(turn_state; ""current_order"")
+at least(#7; #5)
+not(#8)
+keep(#6; #9)
+is empty(#10)
+either(#11; #6; #10)
+first of(#12)
+field(#13; ""turn_order"")
+with(turn_state; ""current_participant""; #13)
+with(#15; ""current_order""; #14)
+is empty(#6)
+unsure as(""turn""; ""No participants are able to take a turn"")
+either(#17; #18; #16)"
+chatgpt,n29,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(roll; ""rolled_at"")
+newest of(roll_history; #1)"
+chatgpt,n30,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+chatgpt,n31,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+chatgpt,n32,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(version; ""saved_at"")
+is before(#1; tempo_change_time)
+keep(versions; #2)
+newest of(#3; #1)"
+chatgpt,n33,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+chatgpt,n34,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(action_item; ""due_date"")
+day before(#1)
+day before(#2)
+field(action_item; ""owner"")
+new row(""owner""; #4)
+with(#5; ""remind_on""; #3)
+with(#6; ""action_item""; action_item)
+each(action_items; #7)"
+chatgpt,n35,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field(item; ""due_date"")
+is before(#1; now)
+field(item; ""completed"")
+not(#3)
+both(#2; #4)
+with(item; ""color""; ""red"")
+either(#5; #6; item)
+each(items; #7)
+either(#5; 0; 1)
+in order of(#8; #9)"
+gpt-oss:20b,n01,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n02,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n03,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n04,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n05,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n06,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n07,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n08,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n09,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n10,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+each student for each of students"
+gpt-oss:20b,n11,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n12,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n13,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n14,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n15,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+count: how many there are in {1}
+is: whether #1 is 200"
+gpt-oss:20b,n16,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n17,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n18,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n19,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n20,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n21,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n22,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n23,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n24,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n25,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n26,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n27,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n28,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+keep: the current player for each of turns, not is one of knocked out"
+gpt-oss:20b,n29,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n30,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n31,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n32,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+earlier of: the earlier of ""the version before I changed the tempo"" and ""the version after I changed the tempo"""
+gpt-oss:20b,n33,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n34,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+gpt-oss:20b,n35,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+is: something is overdue
+first of: something"
+qwen3.5:4b,n01,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 rows of file: ""new claims file""; file ""claims""
+#2 keep: those of {1} that are not duplicates
+#3 read date: {2} read as a day written {3}
+#4 days from: every day from {3} to {3} plus 30 days, both of them counted
+#5 count where: how many of {4} says yes to ""is before"" the discharge date
+#6 group: {5} put into groups by hospital name, earliest group first
+#7 keys of: the names of the groups in {6}, earliest first"
+qwen3.5:4b,n02,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+Since the request relies on concepts (""landed"", ""flag"", ""dashboard"", ""last month's file"") that cannot be expressed using ONLY the provided words and inputs, the entire request must be marked as missing."
+qwen3.5:4b,n03,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+Derpish Steps:
+1. read date: {Priya} read as a day written {today}
+2. read date: {finance} read as a day written {last published}
+3. days from: every day from {today} to {last published}, both of them counted
+4. count where: how many of {days from} {off by more than 1%} says yes to
+5. if (count where) is one of {yes}:
+6. read date: {finance} read as a day written {today}
+7. read date: {finance} read as a day written {last published}
+8. earlier of: the earlier of {read date: finance read as a day written today} and {read date: finance read as a day written last published}
+9. put together: all of {earlier of} put together, each one only once
+10. missing: roll back to (action not in word list)
+11. missing: last published version (object not in word list)
+Note: The request contains several phrases (""off by more than 1%"", ""roll back to"", ""last published version"") that cannot be formed using ONLY the provided words without inventing new terms or omitting parts of the meaning. Therefore, missing: lines were added for these unrepresentable concepts. The steps above attempt to represent the logical flow as closely as possible with the available vocabulary, but the specific conditions and actions requested are not fully expressible in Derpish."
+qwen3.5:4b,n04,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 = rows of file ""publish_log""
+#2 = the row where ""status"" is ""approved""
+#3 = the value of ""approver"" from #2
+#4 = the value of ""date"" from #2
+#5 = all {3} for each of {1} that matches {2}
+#6 = all {4} for each of {1} that matches {2}
+#7 = put together {5} and {6}
+#8 = once {7}, each one only once, earliest first
+#9 = count where {8} says yes to ""is not empty"""
+qwen3.5:4b,n05,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+Derpish steps:
+#1 rows of file; hospitals.csv
+#2 read date; #1
+#3 count where; #2 is one of; 50 or more discharges
+#4 keep; #3 for which; yes
+#5 group; #4 by; readmission rate
+#6 keys of; #5
+#7 put together; #6 each one only once earliest first
+#8 top 10 of; #7
+#9 show; #8"
+qwen3.5:4b,n06,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+Note: The request contains several concepts (""Saturday"", ""donated boxes"", ""sites"", ""families"", ""served"", ""last week"") that do not exist in the provided word list. Therefore, every part of the request must be marked as missing.*"
+qwen3.5:4b,n07,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+is (as in ""whether {1} is {2}"")
+either (as in ""either {2} when {1}, and if not, {3}"")
+is (in ""whether {1} is {2}"")
+either (in ""either {2} when {1}, and if not, {3}"")"
+qwen3.5:4b,n08,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field: the text of the request
+read date: the date written in the text read as a day written Friday
+day before: the day before Friday
+is one of: whether the number in the text is one of the numbers that lead their site by the day before Friday noon
+is before: whether the number in the text is before Friday noon
+count where: how many of the numbers in the text say yes to being before Friday noon"
+qwen3.5:4b,n09,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1: missing: ""lead""
+#2: missing: ""doesn't confirm within a day""
+#3: missing: ""call them instead"""
+qwen3.5:4b,n10,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+For each student in the input data, do the following steps:
+#1 read date: {1} read as a day written {2}
+#2 day before: the day before {1}
+#3 later of: the later of {1} and {2}
+#4 earlier of: the earlier of {1} and {2}
+#5 days from: every day from {1} to {2}, both of them counted
+#6 month of: the month that {1} is in
+#7 week of: the Monday on or before {1}
+#8 quarter of: the quarter of the year that {1} is in
+#9 year of: the year that {1} is in
+#10 day of month: day {2} of {1}
+#11 each: {2} for each of {1}
+#12 keep: those of {1} for which {2}
+#13 put together: all of {1} put together, each one only once
+#14 once: {1}, each one only once, earliest first
+#15 count: how many there are in {1}
+#16 group: {1} put into groups by {2}, earliest group first
+#17 count each: how many there are in each group of {1}
+#18 keys of: the names of the groups in {1}, earliest first
+#19 is one of: whether {1} is one of {2}
+#20 is empty: whether {1} is empty
+#21 is: whether {1} is {2}
+#22 not: the opposite of {1}
+#23 either: {2} when {1}, and if not, {3}
+#24 share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+#25 first group: all {2} cents given to the earliest group of {1}
+#26 last group: all {2} cents given to the latest group of {1}
+#27 always: yes, whatever {1} is
+#28 read cents: {1} read as money in cents
+#29 is before: whether {1} is before {2}
+#30 held when: {2}, but held with the note {3} when {1}
+#31 plus: {1} plus {2}
+#32 minus: {1} minus {2}
+#33 times: {1} times {2}
+#34 smaller of: the smaller of {1} and {2}
+#35 at least: whether {1} is at least {2}
+#36 with: {1} with its {2} set to {3}
+#37 new row: a row with only its {1} set to {2}
+#38 ending of: the ending of {1} after its last dot
+#39 total of: all the"
+qwen3.5:4b,n11,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field: student; input
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: all of {1} put together, each one only once
+once: {1}, each one only once, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+count each: how many there are in each group of {1}
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+share out: {1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+first group: all {2} cents given to the earliest group of {1}
+last group: all {2} cents given to the latest group of {1}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+total of: all the amounts in {1} added up
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided by {2}
+add up each: the {2} of each group in {1}, added up
+divide each: each group of {1} divided by the same group of {2}
+each pile: {2} for each pile of {1}"
+qwen3.5:4b,n12,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+Since the request contains multiple phrases (""Most students"", ""should be"", ""above 70"", ""Tell me if"") that cannot be constructed using ONLY the provided template words, and no input data is given to apply these templates to, I cannot generate a valid Derpish sequence for this specific request. The list of words does not include quantifiers like ""most"" or modals like ""should"", nor does it have a direct template for ""tell me if [condition]""."
+qwen3.5:4b,n13,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 read as money in cents
+#2 round to one decimal place
+#3 write with percent sign"
+qwen3.5:4b,n14,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1: rows of file customers; input=customers
+#2: year of #1; input=year of #1
+#3: read date #2; input=read date #2
+#4: day before #3; input=day before #3
+#5: read date #4; input=read date #4
+#6: year of #5; input=year of #5
+#7: is one of #2 and #6; input=is one of #2 and #6
+#8: keep #1 for which #7; input=keep #1 for which #7
+#9: count where #8 says yes to #7; input=count where #8 says yes to #7"
+qwen3.5:4b,n15,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+count where rows of file the input is one of 200; yes to is empty"
+qwen3.5:4b,n16,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+Since the request contains multiple complex conditions (""spent over $500"", ""10% off code"", ""not anyone who unsubscribed"") and actions (""Email"") that cannot be expressed using ONLY the provided words list, every part of the request fails to map to a valid word."
+qwen3.5:4b,n17,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1: read date; input; input
+#2: later of; input; #1
+#3: days from; #2; #1
+#4: rows of file; input; input
+#5: group; #4; #3
+#6: count where; #5; opens
+#7: keys of; #5
+#8: try each; #7; subject lines; #6
+#9: keep; #8; #6 is larger than the other
+#10: missing: ""half the list"" (the word ""half"" and its specific application to splitting the list are not in the provided vocabulary)"
+qwen3.5:4b,n18,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1: Codex builds the fix
+#2: Gemini reviews it blind
+#3: Claude merges it if the tests and the review both pass"
+qwen3.5:4b,n19,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+Note: The provided word list does not contain specific verbs like ""send"", ""ask"", or names like ""Codex"" or ""Will"". It also lacks logical connectors for ""at most twice"" or ""after that"". Therefore, the request cannot be fully translated into Derpish steps using ONLY the allowed words without adding missing parts.
+Derpish:"
+qwen3.5:4b,n20,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+Derpish steps:
+#1: both box and box
+#2: test on #1
+#3: run #2 and #2 at the same time
+#4: wait for #3 to finish"
+qwen3.5:4b,n21,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+Derpish steps:
+#1: missing: ""anything"" (no word for abstract objects like ""anything"")
+#2: missing: ""breaks"" (no word for ""breaks"" in this context)
+#3: missing: ""after"" (no standalone word for ""after"", only ""day before"" or ""is before"")
+#4: missing: ""the"" (no standalone word for ""the"", must use possessive structure like ""{1} of {2}"")
+#5: missing: ""merge"" (no word for ""merge"")
+#6: missing: ""revert"" (no word for ""revert"")
+#7: missing: ""it"" (no word for ""it"")
+#8: missing: ""and"" (no standalone word for ""and"", only in phrases like ""either... and if not"")
+#9: missing: ""reopen"" (no word for ""reopen"")
+#10: missing: ""the task"" (no word for ""task"")"
+qwen3.5:4b,n22,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1: unsure as blind review kind: style problems"
+qwen3.5:4b,n23,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 missing: the list of people to count
+#2 missing: the list of months in last year
+#3 missing: the definition of ""last year"" (e.g., 2023 or 2024)
+#4 missing: the enrollment data for each person and month
+Let's try to construct the closest possible logic using available words, acknowledging the missing concepts.
+#1 read date: {2} read as a day written {3} #2 is 2023-01-01
+#2 read date: {4} read as a day written {5} #4 is 2023-12-31
+#3 days from: every day from {6} to {7}, both of them counted #6 is 2023-01-01 #7 is 2023-12-31
+#8 missing: a list of people (e.g., Alice, Bob)
+#9 missing: a list of months for each person (e.g., Jan, Feb... Dec)
+#1 read date: {2} read as a day written {3} #2 is 2023-01-01
+#4 read date: {5} read as a day written {6} #5 is 2023-12-31
+#7 days from: every day from {8} to {9}, both of them counted #8 is 2023-01-01 #9 is 2023-12-31
+#10 missing: a list of people (e.g., Alice, Bob)
+#11 missing: a list of months for each person (e.g., Jan, Feb... Dec)"
+qwen3.5:4b,n24,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+Let's try to construct the closest possible meaning using available words, acknowledging significant gaps.
+1. read date: {1} read as a day written {2}
+2. days from: every day from {1} to {2}, both of them counted
+3. keep: those of {1} for which {2}
+4. missing: ""enrollment spans"" - need to define what constitutes the span
+5. missing: ""gap"" - cannot express ""gap"" directly, must use ""days from"" logic
+6. missing: ""up to 45 days"" - cannot specify exact number in current list without inventing
+Revised attempt focusing on the core logic of checking a duration:
+1. read date: {1} read as a day written {2}
+2. days from: every day from {1} to {2}, both of them counted
+3. count where: how many of {1} {2} says yes to
+4. missing: ""enrollment spans"" - cannot define this entity
+5. missing: ""gap"" - cannot define this concept
+6. missing: ""up to 45 days"" - cannot specify the limit
+Since the request contains specific terms (""enrollment spans"", ""gap"", ""up to"", ""45 days"") that are not in the provided word list, and no words exist to define these concepts directly, we must add lines for them.
+However, if we interpret ""Treat a gap... as still enrolled"" as a conditional check:
+1. read date: {1} read as a day written {2}
+2. days from: every day from {1} to {2}, both of them counted
+3. count where: how many of {1} {2} says yes to
+4. missing: enrollment spans - cannot be said with these words
+5. missing: gap - cannot be said with these words
+6. missing: up to 45 days - cannot be said with these words
+Final output adhering strictly to the rules:"
+qwen3.5:4b,n25,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field: rows of file; state file
+keep: both; rows of file; enrollment
+put together: all of keep; put together; each one only once
+is before: rows of file; state file; is before; rows of file; enrollment
+either: rows of file; state file; is before; rows of file; enrollment; and if not, rows of file; enrollment"
+qwen3.5:4b,n26,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+Derpish steps:
+quarter of: the quarter of the year that {1} is in
+every where: whether every one of {1} gets a yes from {2}
+count by: how many of {1} there are by {2}"
+qwen3.5:4b,n27,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+Note: The request describes a game mechanic involving randomness and conditional logic (""roll"", ""match"", ""happens"") which cannot be accurately translated into the provided Derpish vocabulary list without inventing words or omitting critical meaning. The available words focus on data manipulation, grouping, arithmetic, and simple comparisons, but lack verbs for action initiation (like ""roll""), condition evaluation based on random matches, and event declaration."
+qwen3.5:4b,n28,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+keep: those of {1} for which {2} says yes to
+{1}: the people in the game
+{2}: who are not knocked out"
+qwen3.5:4b,n29,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1: undo that last roll"
+qwen3.5:4b,n30,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+Derpish steps:
+#1 missing: ""drums""
+#2 missing: ""bass""
+#3 missing: ""first 8 bars""
+#4 missing: ""fade the bass in over 4 bars"""
+qwen3.5:4b,n31,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+Derpish steps:
+#1: read date; {1} read as a day written {2}
+#2: keep; those of {1} for which {2} is one of {3}
+#3: count where; how many of {1} {2} says yes to
+#4: every where; whether every one of {1} gets a yes from {2}
+#5: read date; {1} read as a day written {2}
+#6: keep; those of {1} for which {2} is one of {3}
+#7: count where; how many of {1} {2} says yes to
+#8: every where; whether every one of {1} gets a yes from {2}
+#9: read date; {1} read as a day written {2}
+#10: keep; those of {1} for which {2} is one of {3}
+#11: count where; how many of {1} {2} says yes to
+#12: every where; whether every one of {1} gets a yes from {2}
+#13: read date; {1} read as a day written {2}
+#14: keep; those of {1} for which {2} is one of {3}
+#15: count where; how many of {1} {2} says yes to
+#16: every where; whether every one of {1} gets a yes from {2}"
+qwen3.5:4b,n32,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+Derpish steps:"
+qwen3.5:4b,n33,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+qwen3.5:4b,n34,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+#1 read date as a day written {2} for each owner in {3}
+#2 day before for each owner in {3}
+#3 put together all of {1} for which {2} is one of {4}
+#4 missing: the list of due dates (input)
+#5 read date as a day written {6} for each due date in {7}
+#6 day before for each due date in {7}
+#7 put together all of {5} for which {6} is one of {8}
+#8 missing: the list of owners (input)
+#9 read cents as money in cents for each owner in {10}
+#10 missing: the amount to remind (input)
+#11 add up each for each group in {9} by their sizes
+#12 share out {11} cents shared out across {8} by their sizes"
+qwen3.5:4b,n35,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field: the list of items to check
+keep: those of field for which they are overdue
+new row: a row with only its is one of set to red
+put together: all of new row put together, each one only once
+in order of: put together in order of being overdue earliest first
+move it to the top: first of put together"
+qwen3.5:9b,n01,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field: the rows of file ""new claims file""
+keep: those of field for which is one of month of field in all months
+put together: all of keep put together, each one only once
+group: put together into groups by year of field and month of field
+keys of: the names of the groups in group
+field: the rows of file ""new claims file""
+keep: those of field for which is not one of keys of group
+count where: how many of keep read as a day written discharge date says yes to is before read date plus 30 days and is after read date minus 30 days
+each pile: the count where for each pile of group
+values of: the piles of field, in order"
+qwen3.5:9b,n02,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field: the rows of file #1
+read date: #2 read as a day written #3
+is before: whether #4 is before #5
+not: the opposite of #6
+either: #7 when #8, and if not, #9
+flag the dashboard as stale: yes, whatever #10 is"
+qwen3.5:9b,n03,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+Priya read date as a day written #1
+field: the #2 of #1
+total of: all the amounts in #3 added up
+is one of: whether #4 is one of #5
+is before: whether #6 is before #7
+either: #8 when #9, and if not, #10"
+qwen3.5:9b,n04,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+qwen3.5:9b,n05,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+qwen3.5:9b,n06,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field: the number of families served last week by each site
+days from: every day from this Saturday to next Saturday, both of them counted
+each pile: the donated boxes for each site in days from
+values of: the piles of donated boxes in order
+count where: how many of values of says yes to field says yes to
+share out: values of cents shared out across count where by their sizes"
+qwen3.5:9b,n07,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+qwen3.5:9b,n08,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+qwen3.5:9b,n09,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+qwen3.5:9b,n10,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field: the quiz scores of each student
+count where: how many of field is one of the last three quiz scores
+keep: those of field for which count where says yes to
+group: keep put into groups by their sizes
+first group: all quiz scores given to the earliest group of keep
+minus: first group minus the lowest of the last three quiz scores
+add up each: the total of each group in minus
+average of: add up each divided by two"
+qwen3.5:9b,n11,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+average of: the ones they took"
+qwen3.5:9b,n12,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+qwen3.5:9b,n13,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+qwen3.5:9b,n14,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+qwen3.5:9b,n15,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+count: how many there are in #1"
+qwen3.5:9b,n16,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+qwen3.5:9b,n17,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+try each: each way in [two subject lines] tried on [half the list], judged by [opens]
+field: the [list] of [all emails]
+count where: how many of [all emails] [opens] says yes to [two subject lines]
+days from: every day from [today] to [a week later]
+keep: those of [all emails] for which [opens] is larger of [two subject lines]"
+qwen3.5:9b,n18,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field: the fix built by Codex
+read date: now read as a day written 0
+day before: the day before now
+later of: the later of the fix built by Codex and the day before now
+days from: every day from the fix built by Codex to the later of the fix built by Codex and the day before now, both of them counted
+month of: the month that the fix built by Codex is in
+week of: the Monday on or before the fix built by Codex
+quarter of: the quarter of the year that the fix built by Codex is in
+year of: the year that the fix built by Codex is in
+day of month: day 0 of the fix built by Codex
+each: the fix built by Codex for each of Gemini reviews it blind
+keep: those of the fix built by Codex for which Gemini reviews it blind says yes to
+put together: all of the fix built by Codex put together, each one only once
+once: the fix built by Codex, each one only once, earliest first
+count: how many there are in the fix built by Codex
+group: the fix built by Codex put into groups by Gemini reviews it blind, earliest group first
+count each: how many there are in each group of the fix built by Codex
+keys of: the names of the groups in the fix built by Codex, earliest first
+is one of: whether the fix built by Codex is one of Gemini reviews it blind
+is empty: whether the fix built by Codex is empty
+is: whether the fix built by Codex is Gemini reviews it blind
+not: the opposite of the fix built by Codex
+either: Gemini reviews it blind when the fix built by Codex, and if not, Claude merges it if the tests and the review both pass
+share out: the fix built by Codex cents shared out across Gemini reviews it blind by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again
+first group: all the fix built by Codex cents given to the earliest group of Gemini reviews it blind
+last group: all the fix built by Codex cents given to the latest group of Gemini reviews it blind
+always: yes, whatever the fix built by Codex is
+read cents: the fix built by Codex read as money in cents
+is before: whether the fix built by Codex is before Gemini reviews it blind
+held when: Gemini reviews it blind, but held with the note Claude merges it if the tests and the review both pass when the fix built by Codex
+plus: the fix built by Codex plus Gemini reviews it blind
+minus: the fix built by Codex minus Gemini reviews it blind
+times: the fix built by Codex times Gemini reviews it blind
+smaller of: the smaller of the fix built by Codex and Gemini reviews it blind
+at least: whether the fix built by Codex is at least Gemini reviews it blind
+with: the fix built by Codex with its Gemini reviews it blind set to Claude merges it if the tests and the review both pass
+new row: a row with only its the fix built by Codex set to Gemini reviews it blind"
+qwen3.5:9b,n19,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+qwen3.5:9b,n20,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+qwen3.5:9b,n21,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+qwen3.5:9b,n22,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+unsure as: unsure, the blind review kind: note that as an open question"
+qwen3.5:9b,n23,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+count where: how many of rows of file #1 is one of month of day of month #2, at least 11 of the 12 months last year says yes to"
+qwen3.5:9b,n24,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+qwen3.5:9b,n25,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+qwen3.5:9b,n26,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+qwen3.5:9b,n27,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+qwen3.5:9b,n28,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+qwen3.5:9b,n29,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+qwen3.5:9b,n30,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+qwen3.5:9b,n31,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+qwen3.5:9b,n32,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+qwen3.5:9b,n33,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"
+qwen3.5:9b,n34,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+field: the due date of owner
+day before: the day before field
+days from: every day from day before to field, both of them counted
+each: remind owner for each of days from"
+qwen3.5:9b,n35,"Someone wrote a request as these steps. Using ONLY what the steps say, write the request back as one or two plain English sentences, the way the person probably said it. Don't add anything the steps don't say.
+
+Steps:
+(no steps)"

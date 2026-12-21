@@ -1,0 +1,238 @@
+model,node,reply
+haiku-none-a,F3C001,"look up(""pump diary""; ""last frost date"")
+tell(""Tova""; #1)
+missing: so she can plan the reed cut"
+haiku-none-a,F3C002,"hand to(""Steff""; ""weigh the wet bundles in kilos"")
+missing: before they dry out"
+haiku-none-a,F3C003,"rounded down to(""the yield""; 0)
+each(""beds""; #1)
+missing: so we don't promise too many"
+haiku-none-a,F3C004,missing: which ditches ran a bit low after the sluice crew left
+haiku-none-a,F3C005,missing: find a bank job for Friday that needs thatch binding and not punt driving
+haiku-none-a,F3C006,"with(""the east cut""; ""on the map""; ""off"")
+until(""Nels checks for nests""; #1)"
+haiku-none-a,F3C007,"more than(""stack height in feet""; 6)
+keep(""stacks""; #1)
+with(#2; ""yard plan mark""; ""red"")"
+haiku-none-a,F3C008,"any of(""the marsh warden""; ""a cutter"")
+any where(#1; ""reported the broken gate by Weir Nine"")"
+haiku-none-a,F3C009,"do(""leave the softest patch till last"")
+because(#1; ""the cart gets stuck"")"
+haiku-none-a,F3C010,"as it was at(""spare sickles""; ""dawn"")
+according to(#1; ""Jori's chalkboard"")
+count(#2)"
+haiku-none-a,F3C011,"ask(""Bex""; ""tune the pipes by ear"")
+because(#1; ""the meter is away for repair"")"
+haiku-none-a,F3C012,"look up(""brass plate""; ""blower pressure"")
+missing: in inches of water, with the decimal kept"
+haiku-none-a,F3C013,missing: which stops still buzz when middle C is held with the swell box shut
+haiku-none-a,F3C014,"do both and wait(""the first pedal's bench test""; ""the second pedal's bench test"")
+hand to(""Ilo""; ""invoice the chapel"")
+then(#1; #2)"
+haiku-none-a,F3C015,missing: pair the speaker with a beginner for the morning shift
+haiku-none-a,F3C016,"not in(""cracked keys""; ""the practice console"")
+group(#1; ""manual"")
+count each(#2)"
+haiku-none-a,F3C017,"look up(""Edda's tracing""; ""distance between the pins"")
+rounded to(#1; 1)
+missing: in millimetres"
+haiku-none-a,F3C018,"tell(""Fenn""; ""the slow bellows"")
+by(#1; ""rehearsal"")
+missing: which bellows are slow (cannot judge)
+missing: so the choir won't lose time"
+haiku-none-a,F3C019,"with(""old pitch""; ""label""; ""estimate"")
+put together(#1; ""today's reading"")"
+haiku-none-a,F3C020,"look up(""loft ladder""; ""sign-off last winter"")
+field(""signer""; #1)
+field(""method""; #1)
+is(#3; ""over the phone"")"
+haiku-none-a,F3C021,"in order of(""the pairs""; ""best flight"")
+missing: ignoring wind-assisted runs (cannot judge wind assistance)"
+haiku-none-a,F3C022,"look up(""van log""; ""spools Zuri owes us"")
+count(#1)"
+haiku-none-a,F3C023,"do(""move the juniors upwind"")
+because(#1; ""their lines won't cross ours"")"
+haiku-none-a,F3C024,"look up(""skills register""; ""braided line splicing without a jig"")"
+haiku-none-a,F3C025,"rounded up to a multiple of(""the gusts in knots""; 5)"
+haiku-none-a,F3C026,"any where(""the flight log""; ""flown near the nesting dunes since Easter"")"
+haiku-none-a,F3C027,"hand to(""Nima""; ""initial each scorecard twice"")
+either(""there is a tie""; #1; ""nothing"")"
+haiku-none-a,F3C028,"largest of(""hang times"")
+missing: even if the kite landed outside the circle"
+haiku-none-a,F3C029,"look up(""referee's audio""; ""protest time"")"
+haiku-none-a,F3C030,"do(""call off practice"")
+either(""the beach looks too crowded""; #1; ""keep practice"")"
+haiku-none-a,F3C031,"keep(""capes""; ""still need hems before the matinee"")"
+haiku-none-a,F3C032,"hand to(""Oz""; ""copy cuff sizes from the fitting slips"")"
+haiku-none-a,F3C033,"hand to(""someone else""; ""fit the zips"")"
+haiku-none-a,F3C034,"plus(""inseam""; 2)
+each(""inseams""; #1)
+missing: in centimetres, for growth"
+haiku-none-a,F3C035,"count by(""borrowed hats""; ""school term"")
+largest of(#1)
+missing: which hat is the most borrowed"
+haiku-none-a,F3C036,"not in(""understudies' names""; ""the printed list"")
+missing: for privacy"
+haiku-none-a,F3C037,"look up(""returns log""; ""Paz's boots"")
+count(#1)"
+haiku-none-a,F3C038,"remind(""me""; ""the velvet""; ""a little before pickup"")
+missing: a little before pickup is not a clock time"
+haiku-none-a,F3C039,"look up(""ribbon stock""; ""metres left"")
+missing: to the nearest quarter metre"
+haiku-none-a,F3C040,"look up(""boxes""; ""pencilled number inside"")
+each(""masks""; #1)"
+haiku-none-a,F3C041,"keep(""bunks""; ""Oona checked them after the avalanche drill"")"
+haiku-none-a,F3C042,missing: estimate stove fuel for a long weekend in litres
+haiku-none-a,F3C043,"do(""hide the key location"")
+because(#1; ""guests share screenshots"")"
+haiku-none-a,F3C044,"according to(""snow depth""; ""the rope team"")
+do(#1)
+missing: even if it sounds high"
+haiku-none-a,F3C045,missing: whether a traverse may be led with only self-arrest training
+haiku-none-a,F3C046,missing: find a fairly quiet night for the radio test (quietness cannot be judged)
+haiku-none-a,F3C047,"pair up(""crampons""; ""they match"")
+count(#1)
+hand to(""Bo""; #2)"
+haiku-none-a,F3C048,"less than(""charge level""; ""half charge"")
+keep(""battery log""; #1)
+last of(#2)
+field(""date""; #3)"
+haiku-none-a,F3C049,"is empty(""departure time"")
+keep(""trail book arrivals""; #1)"
+haiku-none-a,F3C050,"keep(""guests""; ""stayed a second night for weather reasons"")
+with(#1; ""mark""; ""star"")"
+haiku-none-a,F3C051,missing: which shards were dated from the kiln stamp alone
+haiku-none-a,F3C052,"group(""handles""; ""glaze"")
+missing: even when the maker is unknown"
+haiku-none-a,F3C053,"do(""enlarge the photo"")
+missing: I can read the potter's marks"
+haiku-none-a,F3C054,"rounded to(""lid weight in grams""; 0)
+each(""lids""; #1)
+missing: weigh each lid, before packing"
+haiku-none-a,F3C055,"message(""Kito""; ""the shelf code""; ""the usual way"")
+missing: so he can put the urn back"
+haiku-none-a,F3C056,missing: find bowls about as wide as a hand
+haiku-none-a,F3C057,"do(""leave the donor field blank"")
+do(""read the donor field"")
+either(""the tag is unreadable""; #1; #2)"
+haiku-none-a,F3C058,"look up(""auction photo""; ""rim"")
+is(#1; ""chipped"")"
+haiku-none-a,F3C059,"in order of(""trays""; ""drying urgency, worst first"")"
+haiku-none-a,F3C060,"look up(""firing log""; ""firing temperature in Celsius"")"
+haiku-none-a,F3G001,"look up(""intake cards""; ""Saffron's intake card"")
+do(#1)
+missing: two copies"
+haiku-none-a,F3G002,"ask(""Dr Noura""; ""when Juno can move back to the flight pen"")"
+haiku-none-a,F3G003,"look up(""perch scale log""; ""Tavi's weight"")
+rounded to(#1; 0)"
+haiku-none-a,F3G004,"do(""move the spare hood somewhere reachable from a stool"")"
+haiku-none-a,F3G005,"look up(""Zephyr's record""; ""ring number"")
+tell(""me""; #1)
+missing: read aloud, slowly"
+haiku-none-a,F3G006,"do(""put the feather envelopes in the blue tray"")
+by(#1; ""the courier arrives"")"
+haiku-none-a,F3G007,"hand to(""Ilyas""; ""take a picture of Bracken's left foot"")"
+haiku-none-a,F3G008,"do(""jot down roughly where the sound comes from"")
+when(""the carrier rattles again""; #1)"
+haiku-none-a,F3G009,"look up(""Kite's passport""; ""hatch date"")
+because(#1; ""the transfer form can be finished"")"
+haiku-none-a,F3G010,"do(""leave clear counter beside the incubator for the morning weigh-in"")
+missing: about an arm's length of space"
+haiku-none-a,F3G011,"ask(""Fen""; ""chalk the mould number on the cope"")
+by(#1; ""lunch"")"
+haiku-none-a,F3G012,"look up(""offcuts""; ""weight in kilograms"")
+rounded to(#1; 0)
+missing: weigh the offcuts"
+haiku-none-a,F3G013,"look up(""Ada Pike's folder""; ""peal sheet"")
+field(""tenor's name""; #1)
+tell(""me""; #2)"
+haiku-none-a,F3G014,"do(""mark the wax where the inscription starts"")
+because(#1; ""close vision is poor"")"
+haiku-none-a,F3G015,"do(""save a palm-sized piece of the broken core for tomorrow's apprentice class"")
+missing: palm-sized"
+haiku-none-a,F3G016,"look up(""St Osyth's recordings""; ""the recording"")
+do(#1)
+missing: play twice; so I can listen for the hum note"
+haiku-none-a,F3G017,"do(""wrap the bronze sample in felt"")
+hand to(""Laleh""; ""the bronze sample"")
+then(#1; #2)"
+haiku-none-a,F3G018,"last of(""the lettering words"")
+do(#1)
+when(""the lettering looks cramped""; #2)"
+haiku-none-a,F3G019,"do(""put Moss End's clapper on the low shelf"")
+missing: I can lift it from there on my own"
+haiku-none-a,F3G020,"look up(""Oriel's sketch""; ""diameter"")
+with(""job card""; ""diameter""; #1)"
+haiku-none-a,F3G021,"do(""book the end piste for Mina's first foil lesson"")"
+haiku-none-a,F3G022,"do(""measure the gap between the frames in centimetres"")"
+haiku-none-a,F3G023,"do(""turn the scoring box a little toward me"")
+missing: so I can see the lights past my glove"
+haiku-none-a,F3G024,"ask(""Joël""; ""check whether the spare mask has a conductive bib"")"
+haiku-none-a,F3G025,"look up(""kit cupboard sheet""; ""pool order"")
+tell(""me""; #1)"
+haiku-none-a,F3G026,"do(""leave the bag unzipped"")
+missing: I can pull the foils out one-handed"
+haiku-none-a,F3G027,"keep(""épées""; ""left-handed"")
+count(#1)
+by(#2; ""the visitors get here"")"
+haiku-none-a,F3G028,"do(""call Coach Bex over to my frame"")
+when(""the red strap slips again""; #1)"
+haiku-none-a,F3G029,"message(""Ravi""; ""my bout time""; ""a voice note"")"
+haiku-none-a,F3G030,"rounded to(""practice attendance""; -1)
+missing: for the newsletter"
+haiku-none-a,F3G031,"look up(""Edda's boarding tally""; ""bicycle count"")
+is(""bicycle count""; #1)"
+haiku-none-a,F3G032,"do(""put a fresh sick bag at this seat"")
+keep(""seats in the aft lounge""; ""is a window seat"")
+each(#2; #1)"
+haiku-none-a,F3G033,"do(""hold the announcement"")
+until(""the engine noise dies down a bit""; #1)"
+haiku-none-a,F3G034,"do(""write down the lost scarf's colour"")
+missing: I have trouble telling blue from green"
+haiku-none-a,F3G035,"ask(""Tomas""; ""how many foot passengers are waiting at Gull Steps"")"
+haiku-none-a,F3G036,"look up(""crossing times""; ""crossing time"")
+missing: to the nearest five minutes"
+haiku-none-a,F3G037,"do(""clip the café receipt behind the fuel slip"")
+missing: so I can find it at cash-up"
+haiku-none-a,F3G038,"do(""page the owner of the greyhound"")
+by(#1; ""before we dock"")"
+haiku-none-a,F3G039,"look up(""harbourmaster's text""; ""new berth number"")
+tell(""me""; #1)"
+haiku-none-a,F3G040,"do(""leave a metre or so clear by the gangway for the pram"")"
+haiku-none-a,F3G041,"look up(""Auntie Vee's bean envelope""; ""sowing month"")"
+haiku-none-a,F3G042,"do(""set aside six empty packets for the school swap"")"
+haiku-none-a,F3G043,"ask(""Idris""; ""whether his speckled peas have a local name"")"
+haiku-none-a,F3G044,"do(""write the tray labels in block capitals"")
+missing: I can read those without my glasses"
+haiku-none-a,F3G045,"look up(""runner beans""; ""weight in ounces"")
+missing: to the nearest half ounce"
+haiku-none-a,F3G046,"with(""the harvest field""; ""value""; ""?"")
+is empty(""the donor's year"")
+either(#2; #1; ""the harvest field unchanged"")"
+haiku-none-a,F3G047,"do(""move the sunflower jar down a shelf"")
+missing: so the younger visitors can reach it"
+haiku-none-a,F3G048,"look up(""Nell's margin notes""; ""the bit about saving dill"")
+tell(""me""; #1)"
+haiku-none-a,F3G049,"do(""put the two lots of Moonbeam corn in separate drawers"")"
+haiku-none-a,F3G050,"do(""turn the seed display around"")
+when(""the afternoon sun hits it""; #1)"
+haiku-none-a,F3G051,"do(""move the lantern a little left"")
+missing: so Kit's signing hand stays lit"
+haiku-none-a,F3G052,"ask(""Soraya""; ""which sign she uses for the ferryman's name"")"
+haiku-none-a,F3G053,"look up(""signed rehearsal video""; ""blackout cue"")"
+haiku-none-a,F3G054,"do(""leave two beats between the kiss and the caption change"")"
+haiku-none-a,F3G055,"look up(""entrance cue""; ""face-on view"")
+tell(""me""; #1)
+missing: I miss it in profile"
+haiku-none-a,F3G056,"do(""shift the spotlight with Anouk"")
+when(""Anouk switches signing hands""; #1)"
+haiku-none-a,F3G057,"do(""mark where the balcony rail cuts off the audience's view of wrists"")
+missing: roughly"
+haiku-none-a,F3G058,"message(""the understudy""; ""the mirrored clip""; ""the usual way"")
+by(#1; ""fight call"")"
+haiku-none-a,F3G059,"look up(""scene list""; ""scene length in minutes"")
+rounded to(#1; 0)"
+haiku-none-a,F3G060,"keep(""captions""; ""gives away the joke"")
+do(""flag this caption"")
+each(#1; #2)
+by(#3; ""before Niko signs it"")"

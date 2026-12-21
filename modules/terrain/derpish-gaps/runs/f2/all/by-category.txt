@@ -1,0 +1,19 @@
+cat  category                         n  lost silent mismatch
+C01  order of actions (stages)        120   25     15       24
+C02  who owns or does a step          155   41     31       41
+C03  triggers and schedules           165   22     12       22
+C04  time spans and deadlines         220   29     21       32
+C05  conditions and exceptions        215   40     24       40
+C06  defaults and fallbacks           105   12      5        9
+C07  how sure we are                   80   12      5       68
+C08  undo and versions                 60   12      5       48
+C09  sign-offs and gates on actions   140   15      8       37
+C10  repeats and retries               65   10      6       11
+C11  ranking and top N                 75    7      1        7
+C12  what changed                      80    6      5        6
+C13  rounding and units                80   29      4       26
+C14  purpose (why)                    140   73     61       67
+C15  at the same time                  60    9      6       46
+C16  where a fact came from            85   28     15       47
+C18  vague words that need settling    75   64     56       11
+C20  acts toward people               195    9      6       33

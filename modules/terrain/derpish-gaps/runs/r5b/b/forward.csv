@@ -1,0 +1,130 @@
+model,node,reply
+claude-haiku-b,n01,"rows of file(claims; ""new claims file"")
+without repeats(#1)
+missing: group the claims by hospital (no word takes a hospital key)
+missing: check each claim's readmission within 30 days of its discharge (no word compares two dates within one claim)
+missing: count the readmissions per hospital
+every(""month""; #2)"
+claude-haiku-b,n02,"day of month(this_month; 5)
+is before(landed_file; #1)
+not(#2)
+either(#3; last_month_file; landed_file)
+held when(#3; dashboard; ""stale: file has not landed by the 5th"")"
+claude-haiku-b,n03,"minus(totals; finance_total)
+divided by(#1; finance_total)
+times(#2; 100)
+more than(#3; 1)
+held when(#4; totals; ""totals off by more than 1%"")
+ask(""Priya""; ""check the totals against finance"")
+missing: roll back to the last published version (no word reverts a publish)
+missing: ordering of the check before publishing (no word sequences it before publish)"
+claude-haiku-b,n04,"missing: record who approved each publish and when (no word writes an approval log)
+missing: keep the log for later audit (no word stores a record)"
+claude-haiku-b,n05,"missing: keep only hospitals with at least 50 discharges (no one-argument predicate for a threshold)
+in order of(hospitals; readmission_rate)
+first n of(#2; 10)"
+claude-haiku-b,n06,"share out(donated_boxes; {site_a: families_a, site_b: families_b, site_c: families_c})
+every(""Saturday""; #1)"
+claude-haiku-b,n07,"not(site_closed)
+either(#1; site_share; next_site)
+next after(site_order; closed_site)
+missing: nearest open site by distance (no word gives distance; next after gives the next site in order only)"
+claude-haiku-b,n08,"each(site_leads; tell)
+by(#1; ""Friday noon"")
+missing: the number each lead is to be texted (no word sends a text message)"
+claude-haiku-b,n09,"wait for(lead_confirmation; 1)
+came in time(#1; 1)
+held when(not(#2); lead; ""no confirmation within a day"")
+missing: call the lead instead (no word for a phone call)"
+claude-haiku-b,n10,"last n of(quiz_scores; 3)
+smallest of(#1)
+missing: drop the lowest score from the three (no word removes one item from a list)
+average of(remaining_scores)
+missing: repeat for each student (wrap with each(students; ...); no per-item step is shown)"
+claude-haiku-b,n11,"keep(student_scores; is empty)
+missing: keep only the quizzes actually taken (no predicate for 'not empty')
+average of(taken_scores)"
+claude-haiku-b,n12,"missing: 'above 70' as a test on each student (no one-argument threshold predicate)
+share where(student_averages; more than)
+at least(#2; 0.5)
+not(#3)
+held when(#4; ""most students above 70""; ""not true"")"
+claude-haiku-b,n13,"rounded to(averages; 1)
+times(#1; 100)
+missing: show the result with a percent sign (no word formats as a percent)"
+claude-haiku-b,n14,"group(purchases; year of)
+missing: customers who bought last year but not this year (no word takes the set difference of two groups)"
+claude-haiku-b,n15,"count(them)
+is within(#1; 200; 20)
+tell(""me""; #2)
+missing: which customers 'them' refers to (not defined in this request)
+missing: the tolerance for 'about' (20 assumed)"
+claude-haiku-b,n16,"read cents(500)
+missing: customers who spent over $500 (no threshold predicate to keep them)
+missing: customers who unsubscribed (no word tests subscription status)
+missing: exclude the unsubscribed customers (no set-difference word)
+each(eligible_customers; tell)
+missing: email with a 10% off code (no email word; tell carries the text only)"
+claude-haiku-b,n17,"share out(list_size; {subject_a: 1, subject_b: 1})
+missing: send each subject line to its half (no send word)
+wait for(opens; 7)
+larger of(opens_a; opens_b)
+missing: keep the subject line that got more opens (no word returns the key of the larger item)"
+claude-haiku-b,n18,"hand to(""Codex""; ""build the fix"")
+hand to(""Gemini""; ""review the fix blind"")
+both(tests_pass; review_pass)
+held when(not(#3); fix; ""tests or review did not both pass"")
+hand to(""Claude""; ""merge the fix"")
+missing: keep the review blind to the author (no word enforces a blind review)"
+claude-haiku-b,n19,"up to n tries(hand to(""Codex""; ""fix the problem found in review""); review_problem; 2)
+either(is empty(#1); ask(""Will""; ""the review problem is still not fixed""); #1)
+missing: send back to Codex only when the review finds a problem (condition not expressed)"
+claude-haiku-b,n20,"together(hand to(""box_1""; ""run the tests""); hand to(""box_2""; ""run the tests""))
+missing: wait for both to finish with a time limit (wait for needs a number of days)
+wait for(#1; 1)"
+claude-haiku-b,n21,"when(""the merge breaks""; ""revert the merge"")
+missing: reopen the task (no word reopens work)"
+claude-haiku-b,n22,"unsure as(open question; ""whether the blind review catches style problems"")"
+claude-haiku-b,n23,"group(enrollments; year of)
+count each(#1)
+missing: count members enrolled for at least 11 of 12 months (no word counts months per member at a threshold)"
+claude-haiku-b,n24,"days between(span_end; next_span_start)
+at least(45; #1)
+either(#2; still_enrolled; gap_ends)
+missing: apply this to each gap between spans (no repeat over gaps is shown)"
+claude-haiku-b,n25,"is(state_file; our_enrollment)
+either(#1; our_enrollment; state_file)
+put together([state_file, our_enrollment])
+missing: explain the difference between the two (no word explains)"
+claude-haiku-b,n26,"count(claims)
+minus(#1; previous_count)
+every(""quarter""; tell(""me""; #2))
+missing: rerun as late claims come in (every covers the quarterly schedule only)"
+claude-haiku-b,n27,"missing: roll for danger (no word rolls dice)
+is(danger_roll; match)
+either(#2; weasel_ambush; nothing)
+when(""the party reaches the river bank""; #3)"
+claude-haiku-b,n28,"next after(party_order; current_player)
+until(""the game ends""; #1)
+missing: skip anyone knocked out (no predicate for knocked out)"
+claude-haiku-b,n29,"because(tell(""me""; ""undo the last roll""); ""I misread the dice"")
+missing: undo the last roll (no word reverts a roll)"
+claude-haiku-b,n30,"wait for(first 8 bars; 8)
+then(hand to(""drums""; ""come in""); hand to(""bass""; ""fade in over 4 bars""))
+missing: count bars (wait for counts days only)"
+claude-haiku-b,n31,"until(""the end""; ""loop the chorus"")
+every nth(passes; 4)
+missing: drop the snare on each of those passes (no word removes an instrument)"
+claude-haiku-b,n32,as it was at(song; version_before_tempo_change)
+claude-haiku-b,n33,"missing: summarize the meeting notes (no word summarizes)
+field(action_item; ""owner"")
+field(action_item; ""due date"")"
+claude-haiku-b,n34,"day before(due_date)
+day before(#1)
+remind(owner; action_item; #2)
+missing: remind each owner (repeat over owners not shown)
+missing: two days before the due date (day before gives one day; no word subtracts days from a date)"
+claude-haiku-b,n35,"is before(due_date; today)
+in order of(items; #1)
+missing: today's date (no word gives it)
+missing: mark it red (no word sets a colour or mark)"

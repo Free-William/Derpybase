@@ -285,8 +285,27 @@ def load_python(T, program, scope):
 
 
 # ---------------------------------------------------------------------------------------------------- SQL
-class _Computed(str):
-    """A SQL step reference. Its NULL can mean a rejected computation, unlike a raw input."""
+_SQL_HELD2_WORDS = {
+    "plus", "minus", "times", "divided by",
+    "at least", "more than", "less than", "is before",
+    "smaller of", "larger of", "earlier of", "later of",
+    "days between",
+}
+_SQL_HELD1_DATE_WORDS = {"month of", "week of", "year of"}
+
+
+def _sql_coalesce(xs):
+    xs = [x for x in xs if x]
+    if not xs:
+        return None
+    return xs[0] if len(xs) == 1 else "COALESCE(%s)" % ", ".join(xs)
+
+
+def _sql_any_pred(ps):
+    ps = [x for x in ps if x]
+    if not ps:
+        return None
+    return ps[0] if len(ps) == 1 else "(%s)" % " OR ".join(ps)
 
 
 def to_sql(T, program, scope, table):
@@ -295,9 +314,10 @@ def to_sql(T, program, scope, table):
     takes = p["takes"].split("|")
     if len(takes) != 1 or "|" in p["gives"]:
         raise NoSQL("%s takes %d things and gives %s; SQL here reads one row and gives one value" % (program, len(takes), p["gives"]))
+    tpl = templates(T, "sql")
+    reasons = templates(T, "sql reason")
     layers = _Layers()
-    expr, reason = _sql_value(T, templates(T, "sql"), templates(T, "sql reason"),
-                              program, scope, p["gives"], takes[0], layers)
+    expr, _held, reason, _eager = _sql_value(T, tpl, reasons, program, scope, p["gives"], takes[0], layers)
     source = _q(table) + " AS src"
     # USING requires declared columns, unlike src.oid and its synonyms. Keep the
     # check in an empty subquery so ORDER BY rowid sees only the source table.
@@ -308,8 +328,7 @@ def to_sql(T, program, scope, table):
             _q(table), check, ", ".join(aliases))
     if not layers and layers.inputs:
         # A direct field read has no intermediate SELECT to bind an input alias.
-        expr, reason = _sql_value(T, templates(T, "sql"), templates(T, "sql reason"),
-                                  program, scope, p["gives"], takes[0])
+        expr, _held, reason, _eager = _sql_value(T, tpl, reasons, program, scope, p["gives"], takes[0])
     # A consumer such as NOT can turn a rejected date into a real answer.
     if reason:
         expr = "(CASE WHEN %s IS NULL THEN %s END)" % (reason, expr)
@@ -332,8 +351,14 @@ def to_sql(T, program, scope, table):
         return _q(prefix + str(i))
 
     ctes = ['%s AS MATERIALIZED (SELECT %s FROM %s)' % (layer(0), ", ".join(inputs), source)]
-    for i, (value, why) in enumerate(layers):
-        extra = ", %s AS %s" % (why, _q(_STEP % ("r", i))) if why else ""
+    for i, (value, held_col, why, eager) in enumerate(layers):
+        extra = ""
+        if held_col is not None:
+            extra += ", %s AS %s" % (held_col, _q(_STEP % ("h", i)))
+        if why is not None:
+            extra += ", %s AS %s" % (why, _q(_STEP % ("r", i)))
+        if eager is not None:
+            extra += ", %s AS %s" % (eager, _q(_STEP % ("e", i)))
         ctes.append('%s AS MATERIALIZED (SELECT src.*, %s AS %s%s FROM %s AS src)'
                     % (layer(i + 1), value, _q(_STEP % ("v", i)), extra, layer(i)))
     return 'WITH %s SELECT %s FROM %s AS src' % (", ".join(ctes), columns, layer(len(layers)))
@@ -350,13 +375,27 @@ class _Layers(list):
         self.inputs = {}
 
 
-def _layer(layers, value, reason):
-    """Put a worked-out step in its own layer and hand back the names that read it."""
-    if layers is None or value.startswith("src.") and reason is None:
-        return value, reason
+def _layer(layers, value, held_col=None, reason=None, eager=None, null_means_held=False):
+    """Put a worked-out step in its own layer and hand back (value, held_pred, reason, eager).
+
+    Steps that never produce a plain blank (all SQL arithmetic, comparison and date-part words) reuse
+    `(v IS NULL)` as their held predicate, emitting zero extra CTE columns so pure chains stay compact (BP1).
+    Only words that can yield both a plain blank and a hold (`day of month`, `either`) emit a separate `h` column.
+    """
+    if layers is None or (value.startswith("src.") and held_col is None and reason is None and eager is None):
+        return value, None, None, None
     i = len(layers)
-    layers.append((value, reason))
-    return _Computed("src." + _q(_STEP % ("v", i))), ("src." + _q(_STEP % ("r", i)) if reason else None)
+    layers.append((value, held_col, reason, eager))
+    v_ref = "src." + _q(_STEP % ("v", i))
+    if held_col is not None:
+        h_pred = "(src.%s IS NOT NULL)" % _q(_STEP % ("h", i))
+    elif null_means_held:
+        h_pred = "(%s IS NULL)" % v_ref
+    else:
+        h_pred = None
+    r_ref = ("src." + _q(_STEP % ("r", i))) if reason is not None else None
+    e_ref = ("src." + _q(_STEP % ("e", i))) if eager is not None else None
+    return v_ref, h_pred, r_ref, e_ref
 
 
 def _ctx(T, key, scope):
@@ -394,7 +433,7 @@ def _sql_value(T, tpl, reasons, program, scope, name, source_column, layers=None
     p = T.program(program, scope)
     steps = {s["name"]: s for s in T.steps.get((p["program"], p["scope"]), [])}
     if name == p["takes"]:
-        return _column(source_column, layers), None
+        return _column(source_column, layers), None, None, None
     s = steps.get(name)
     if s is None:
         raise NoSQL("%s needs %r from the program that calls it" % (program, name))
@@ -410,19 +449,20 @@ def _sql_value(T, tpl, reasons, program, scope, name, source_column, layers=None
 def _sql_step(T, tpl, reasons, program, scope, p, s, source_column, layers):
     slots, _ = T.slots(s["word"], scope)
     args = s["args"].split("|") if s["args"] else []
-    if T.word(s["word"], scope)[0] == "program":
-        q = T.program(s["word"], scope)
+    word = s["word"]
+    if T.word(word, scope)[0] == "program":
+        q = T.program(word, scope)
         if args != [p["takes"]]:
-            raise NoSQL("%s hands %s something other than its row" % (program, s["word"]))
-        return _sql_value(T, tpl, reasons, s["word"], scope, q["gives"], source_column, layers)
-    if s["word"] not in tpl:
-        raise NoSQL("the word %r has no SQL yet (step %r of %s)" % (s["word"], s["name"], program))
-    if tpl[s["word"]] in ("@column", "@whole column"):
+            raise NoSQL("%s hands %s something other than its row" % (program, word))
+        return _sql_value(T, tpl, reasons, word, scope, q["gives"], source_column, layers)
+    if word not in tpl:
+        raise NoSQL("the word %r has no SQL yet (step %r of %s)" % (word, s["name"], program))
+    if tpl[word] in ("@column", "@whole column"):
         if args[0] != p["takes"] or dl.arg_kind(args[1]) not in ("text", "ctx"):
             raise NoSQL("%s takes a field of something other than its row" % program)
         col = args[1][1:-1] if dl.arg_kind(args[1]) == "text" else str(dl.ctx_value(_ctx(T, args[1][1:], scope)))
-        if tpl[s["word"]] == "@column":
-            return _column(col, layers), None
+        if tpl[word] == "@column":
+            return _column(col, layers), None, None, None
         # B35 input gate: only a stored whole number passes; SQL sees what the table stored (an INTEGER column has
         # already turned '01' into 1), so keep typed inputs in an untyped or STRICT ANY table.
         c = _column(col, layers)
@@ -434,13 +474,14 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, source_column, layers):
                  f"THEN 'text hex ' || hex({c}) ELSE quote({c}) END)")
         reason = ("(CASE WHEN %s IS NULL THEN %s WHEN NOT %s THEN %s || %s || ' is not a whole number' END)"
                   % (c, _sql_lit("%s is blank" % col), within, _sql_lit(col + " "), shown))
-        return _layer(layers, "(CASE WHEN %s THEN %s END)" % (within, c), reason)
-    parts, notes = [], []
+        return _layer(layers, "(CASE WHEN %s THEN %s END)" % (within, c), reason=reason, null_means_held=True)
+
+    parts, hpreds, notes, eagers = [], [], [], []
     for a, sl in zip(args, slots):
-        note = None
+        hp, note, egr = None, None, None
         k = dl.arg_kind(a)
         if sl == "program":
-            raise NoSQL("%s hands a program to %r; SQL here has no lists" % (program, s["word"]))
+            raise NoSQL("%s hands a program to %r; SQL here has no lists" % (program, word))
         if k == "ctx":
             parts.append(_sql_lit(dl.ctx_value(_ctx(T, a[1:], scope))))
         elif k == "text":
@@ -448,28 +489,160 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, source_column, layers):
         elif k == "number":
             parts.append(number(a))
         else:
-            value, note = _sql_value(T, tpl, reasons, program, scope, a, source_column, layers)
+            value, hp, note, egr = _sql_value(T, tpl, reasons, program, scope, a, source_column, layers)
             parts.append(value)
+        hpreds.append(hp)
         notes.append(note)
-    word = s["word"]
-    value = fill(tpl[word], parts)
+        eagers.append(egr)
+
+    # Exact blank-vs-held semantics (B34 / CK1): plain missing fields remain falsy/comparable values as in Python,
+    # while held steps stay NULL through consumers (`either`, `not`, `is`, `is one of`, `both`, `any of`).
+    if word == "either":
+        cv, tv, ev = parts
+        ch, th, eh = hpreds
+        cr, tr, er = notes
+        ce, te, ee = eagers
+        # Mirror lazy evaluation: only the chosen branch's value, held state, reason, and eager error apply.
+        if ch:
+            val = "(CASE WHEN %s THEN NULL WHEN %s THEN %s ELSE %s END)" % (ch, cv, tv, ev)
+            h_col = "(CASE WHEN %s THEN 1 WHEN %s THEN %s ELSE %s END)" % (
+                ch, cv, ("(CASE WHEN %s THEN 1 END)" % th) if th else "NULL",
+                ("(CASE WHEN %s THEN 1 END)" % eh) if eh else "NULL")
+            r_col = ("(CASE WHEN %s THEN %s WHEN %s THEN %s ELSE %s END)" % (
+                ch, cr or "NULL", cv, tr or "NULL", er or "NULL")) if (cr or tr or er) else None
+            e_col = ("(CASE WHEN %s THEN %s WHEN %s THEN %s ELSE %s END)" % (
+                ch, ce or "NULL", cv, te or "NULL", ee or "NULL")) if (ce or te or ee) else None
+        else:
+            val = fill(tpl[word], parts)
+            h_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (
+                cv, ("(CASE WHEN %s THEN 1 END)" % th) if th else "NULL",
+                ("(CASE WHEN %s THEN 1 END)" % eh) if eh else "NULL")) if (th or eh) else None
+            r_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (cv, tr or "NULL", er or "NULL")) if (tr or er) else None
+            e_col = ("(CASE WHEN %s THEN %s ELSE %s END)" % (cv, te or "NULL", ee or "NULL")) if (te or ee) else None
+        return _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col)
+
+    if word == "not":
+        v, hp, r, e = parts[0], hpreds[0], notes[0], eagers[0]
+        val = "(CASE WHEN %s THEN NULL WHEN %s THEN 0 ELSE 1 END)" % (hp, v) if hp else fill(tpl[word], parts)
+        return _layer(layers, val, reason=r, eager=e, null_means_held=(hp is not None))
+
     if word == "is":
-        # IS compares plain missing fields. Keep a computed NULL (e.g. overflow)
-        # undecided even when both sides failed and neither has a reason column.
-        guards = [part + " IS NOT NULL" for part in parts if isinstance(part, _Computed)]
-        if guards:
-            value = "(CASE WHEN %s THEN %s END)" % (" AND ".join(guards), value)
-    # Mirror lazy evaluation. A rejected date in an unused branch never ran.
-    if word == "either" and any(notes[1:]):
-        notes = [notes[0], fill(tpl[word], [parts[0], notes[1] or "NULL", notes[2] or "NULL"])]
-    causes = [note for note in notes if note]
+        hp = _sql_any_pred(hpreds)
+        r = _sql_coalesce(notes)
+        e = _sql_coalesce(eagers)
+        val = fill(tpl[word], parts)
+        if hp:
+            val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (hp, val)
+        return _layer(layers, val, reason=r, eager=e, null_means_held=(hp is not None))
+
+    if word == "is one of":
+        hp, r, e = hpreds[0], notes[0], eagers[0]
+        val = fill(tpl[word], parts)
+        if hp:
+            val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (hp, val)
+        return _layer(layers, val, reason=r, eager=e, null_means_held=(hp is not None))
+
+    if word == "both":
+        av, bv = parts
+        ah, bh = hpreds
+        ar, br = notes
+        ae, be = eagers
+        any_e = _sql_coalesce([ae, be])
+        af = ("(NOT %s AND (CASE WHEN %s THEN 0 ELSE 1 END))" % (ah, av)) if ah else ("(CASE WHEN %s THEN 0 ELSE 1 END)" % av)
+        bf = ("(NOT %s AND (CASE WHEN %s THEN 0 ELSE 1 END))" % (bh, bv)) if bh else ("(CASE WHEN %s THEN 0 ELSE 1 END)" % bv)
+        any_h = _sql_any_pred([ah, bh])
+        any_r = _sql_coalesce([ar, br])
+        if any_e:
+            val = "(CASE WHEN %s IS NOT NULL THEN NULL WHEN %s OR %s THEN 0 WHEN %s THEN NULL ELSE 1 END)" % (
+                any_e, af, bf, any_h or "0")
+            r_col = "(CASE WHEN %s IS NOT NULL THEN %s WHEN %s OR %s THEN NULL ELSE %s END)" % (
+                any_e, any_e, af, bf, any_r or "NULL")
+            return _layer(layers, val, reason=r_col, eager=any_e, null_means_held=True)
+        if any_h:
+            val = "(CASE WHEN %s OR %s THEN 0 WHEN %s THEN NULL ELSE 1 END)" % (af, bf, any_h)
+            r_col = ("(CASE WHEN %s OR %s THEN NULL ELSE %s END)" % (af, bf, any_r)) if any_r else None
+            return _layer(layers, val, reason=r_col, null_means_held=True)
+        val = "(CASE WHEN %s OR %s THEN 0 ELSE 1 END)" % (af, bf)
+        return _layer(layers, val)
+
+    if word == "any of":
+        av, bv = parts
+        ah, bh = hpreds
+        ar, br = notes
+        ae, be = eagers
+        any_e = _sql_coalesce([ae, be])
+        at = ("(NOT %s AND (CASE WHEN %s THEN 1 ELSE 0 END))" % (ah, av)) if ah else ("(CASE WHEN %s THEN 1 ELSE 0 END)" % av)
+        bt = ("(NOT %s AND (CASE WHEN %s THEN 1 ELSE 0 END))" % (bh, bv)) if bh else ("(CASE WHEN %s THEN 1 ELSE 0 END)" % bv)
+        any_h = _sql_any_pred([ah, bh])
+        any_r = _sql_coalesce([ar, br])
+        if any_e:
+            val = "(CASE WHEN %s IS NOT NULL THEN NULL WHEN %s OR %s THEN 1 WHEN %s THEN NULL ELSE 0 END)" % (
+                any_e, at, bt, any_h or "0")
+            r_col = "(CASE WHEN %s IS NOT NULL THEN %s WHEN %s OR %s THEN NULL ELSE %s END)" % (
+                any_e, any_e, at, bt, any_r or "NULL")
+            return _layer(layers, val, reason=r_col, eager=any_e, null_means_held=True)
+        if any_h:
+            val = "(CASE WHEN %s OR %s THEN 1 WHEN %s THEN NULL ELSE 0 END)" % (at, bt, any_h)
+            r_col = ("(CASE WHEN %s OR %s THEN NULL ELSE %s END)" % (at, bt, any_r)) if any_r else None
+            return _layer(layers, val, reason=r_col, null_means_held=True)
+        val = "(CASE WHEN %s OR %s THEN 1 ELSE 0 END)" % (at, bt)
+        return _layer(layers, val)
+
+    if word == "day of month":
+        mv, nv = parts
+        val = fill(tpl[word], parts)
+        valid_m = ("(typeof(%s) = 'text' AND instr(%s, char(0)) = 0 AND %s GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]' "
+                   "AND CAST(SUBSTR(%s, 1, 4) AS INTEGER) BETWEEN 1 AND 9999 "
+                   "AND CAST(SUBSTR(%s, 6, 2) AS INTEGER) BETWEEN 1 AND 12)") % (mv, mv, mv, mv, mv)
+        valid_n = ("((typeof(%s) = 'integer' OR (typeof(%s) = 'real' AND %s > -9e999 AND %s < 9e999)) "
+                   "AND CAST(%s AS INTEGER) >= 1)") % (nv, nv, nv, nv, nv)
+        bad = _sql_any_pred(hpreds + ["NOT (%s AND %s)" % (valid_m, valid_n)])
+        h_col = "(CASE WHEN %s THEN 1 END)" % bad
+        r_col = _sql_coalesce(notes)
+        e_col = _sql_coalesce(eagers)
+        val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (bad, val)
+        return _layer(layers, val, held_col=h_col, reason=r_col, eager=e_col)
+
+    if word == "is empty":
+        # Python `not (t or "").strip()` treats Held as falsy (empty), while an eager read date error raises.
+        val = fill(tpl[word], parts)
+        e_col = eagers[0]
+        if e_col:
+            val = "(CASE WHEN %s IS NULL THEN %s END)" % (e_col, val)
+            return _layer(layers, val, reason=e_col, eager=e_col, null_means_held=True)
+        return _layer(layers, val)
+
+    if word == "always":
+        val = fill(tpl[word], parts)
+        e_col = _sql_coalesce(eagers)
+        if e_col:
+            val = "(CASE WHEN %s IS NULL THEN %s END)" % (e_col, val)
+            return _layer(layers, val, reason=e_col, eager=e_col, null_means_held=True)
+        return _layer(layers, val)
+
+    if word in _SQL_HELD2_WORDS or word in _SQL_HELD1_DATE_WORDS:
+        val = fill(tpl[word], parts)
+        r_col = _sql_coalesce(notes)
+        e_col = _sql_coalesce(eagers)
+        # Zero extra h column: all these words yield SQL NULL iff held (or overflow / div-by-zero).
+        return _layer(layers, val, reason=r_col, eager=e_col, null_means_held=True)
+
+    # Default (`read date`, `day before`, `ending of`, etc.)
+    val = fill(tpl[word], parts)
+    causes_r = [note for note in notes if note]
+    causes_e = [egr for egr in eagers if egr]
     if word in reasons:
         # The last slot is the computed value. Reuse its calendar check.
-        causes.append(fill(reasons[word], parts + [value]))
-    if not causes:
-        return _layer(layers, value, None)
-    reason = causes[0] if len(causes) == 1 else "COALESCE(%s)" % ", ".join(causes)
-    return _layer(layers, value, reason)
+        r_expr = fill(reasons[word], parts + [val])
+        causes_r.append(r_expr)
+        if word == "read date":
+            causes_e.append(r_expr)
+    r_col = _sql_coalesce(causes_r)
+    e_col = _sql_coalesce(causes_e)
+    hp = _sql_any_pred(hpreds)
+    if hp:
+        val = "(CASE WHEN %s THEN NULL ELSE %s END)" % (hp, val)
+    return _layer(layers, val, reason=r_col, eager=e_col, null_means_held=(word in reasons or hp is not None))
 
 
 def coverage(T):

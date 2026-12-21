@@ -153,7 +153,9 @@ class Postbox(unittest.TestCase):
         srv.shutdown()
 
 
-    @unittest.skipUnless(shutil.which("php"), "no php here")
+    @unittest.skipUnless(shutil.which("php") and subprocess.run(
+        ["php", "-r", "exit(extension_loaded('pdo_sqlite') ? 0 : 1);"], capture_output=True).returncode == 0,
+        "no php with SQLite here (the Windows runner's php has pdo_sqlite off)")
     def test_php_postbox_under_many_at_once(self):
         """Hosting runs many requests at once. Each one writes (the flood brake, seen stamps), so a read left
         open used to turn a neighbour's write into a 500 "database is locked" (PHP end-to-end, 2026-12-21)."""

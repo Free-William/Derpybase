@@ -1,0 +1,5 @@
+work,op,table,day,filter_value,refresh
+W1,join,claims,service_day,0,0
+W2,winner,tall,valid_from,19523,0
+W3,group,claims,service_day,1,0
+W4,join,claims,service_day,0,1

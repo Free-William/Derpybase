@@ -33,7 +33,9 @@ def smoke_model(pairs, out_dir):
     tok = Tokenizer(models.BPE(unk_token="<unk>"))
     tok.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)
     tok.decoder = decoders.ByteLevel()
-    tok.train_from_iterator([p["prompt"] + p["completion"] for p in pairs],
+    texts = [" ".join(m["content"] for m in p["messages"]) if "messages" in p else p["prompt"] + p["completion"]
+             for p in pairs]
+    tok.train_from_iterator(texts,
                             trainers.BpeTrainer(vocab_size=2000, special_tokens=["<unk>", "<pad>", "<eos>"]))
     hf = PreTrainedTokenizerFast(tokenizer_object=tok, unk_token="<unk>", pad_token="<pad>", eos_token="<eos>")
     cfg = LlamaConfig(vocab_size=hf.vocab_size, hidden_size=64, intermediate_size=128, num_hidden_layers=2,
@@ -48,6 +50,13 @@ def smoke_model(pairs, out_dir):
 
 
 def encode(tok, p, max_len):
+    if "messages" in p:   # chat examples (pocket kin): the model's own chat template, loss on the last turn only
+        if getattr(tok, "chat_template", None):
+            prompt = tok.apply_chat_template(p["messages"][:-1], add_generation_prompt=True, tokenize=False,
+                                             enable_thinking=False)
+        else:   # the offline smoke tokenizer has no template
+            prompt = "".join("%s: %s\n" % (m["role"], m["content"]) for m in p["messages"][:-1]) + "assistant: "
+        p = {"prompt": prompt, "completion": p["messages"][-1]["content"]}
     a = tok(p["prompt"], add_special_tokens=False)["input_ids"]
     b = tok(p["completion"], add_special_tokens=False)["input_ids"] + [tok.eos_token_id]
     ids = (a + b)[:max_len]
@@ -66,6 +75,9 @@ def main(argv=None):
     ap.add_argument("--max-len", type=int, default=384)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--bits", type=int, default=0, help="4: load the base in 4 bits (QLoRA, needs bitsandbytes)")
+    ap.add_argument("--dtype", default="fp32", choices=["fp32", "bf16"])
+    ap.add_argument("--targets", default="attention", choices=["attention", "all-linear"])
     x = ap.parse_args(argv)
     from peft import LoraConfig, get_peft_model
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -78,8 +90,16 @@ def main(argv=None):
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
     dev = "cuda" if torch.cuda.is_available() else "cpu"
-    model = AutoModelForCausalLM.from_pretrained(base, torch_dtype=torch.float32).to(dev)
-    targets = ["q_proj", "k_proj", "v_proj", "o_proj"]
+    dtype = torch.bfloat16 if x.dtype == "bf16" else torch.float32
+    if x.bits == 4 and not x.smoke:
+        from peft import prepare_model_for_kbit_training
+        from transformers import BitsAndBytesConfig
+        q = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=dtype)
+        model = AutoModelForCausalLM.from_pretrained(base, quantization_config=q, torch_dtype=dtype, device_map={"": 0})
+        model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
+    else:
+        model = AutoModelForCausalLM.from_pretrained(base, torch_dtype=dtype).to(dev)
+    targets = ["q_proj", "k_proj", "v_proj", "o_proj"] if x.targets == "attention" else "all-linear"
     model = get_peft_model(model, LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05, target_modules=targets,
                                              task_type="CAUSAL_LM"))
     data = [encode(tok, p, x.max_len) for p in pairs]
@@ -92,7 +112,13 @@ def main(argv=None):
         ids = torch.tensor([i + [tok.pad_token_id] * (n - len(i)) for i, _ in batch], device=dev)
         lab = torch.tensor([l + [-100] * (n - len(l)) for _, l in batch], device=dev)
         att = (torch.arange(n, device=dev)[None, :] < torch.tensor([len(i) for i, _ in batch], device=dev)[:, None])
-        loss = model(input_ids=ids, attention_mask=att.long(), labels=lab).loss
+        # Score only the positions the loss uses: the same loss, without vocabulary-wide scores for every prompt
+        # token (about 3 GB at batch 4 x 768 on a 248k vocabulary).
+        want = lab[:, 1:]
+        keep = (want != -100).any(0).nonzero().squeeze(1)
+        logits = model(input_ids=ids, attention_mask=att.long(), logits_to_keep=keep).logits
+        loss = torch.nn.functional.cross_entropy(logits.float().flatten(0, 1), want[:, keep].flatten(),
+                                                 ignore_index=-100)
         loss.backward()
         opt.step()
         opt.zero_grad()
@@ -108,7 +134,7 @@ def main(argv=None):
     digest = hashlib.sha256(open(x.train, "rb").read()).hexdigest()
     rev = getattr(getattr(model, "config", None), "_commit_hash", None)
     json.dump({"base": base, "base_revision": rev, "smoke": x.smoke, "steps": x.steps, "batch": x.batch, "lr": x.lr,
-               "seed": x.seed, "device": dev, "train_sha256": digest, "pairs": len(pairs),
+               "seed": x.seed, "device": dev, "bits": x.bits, "dtype": x.dtype, "targets": x.targets, "train_sha256": digest, "pairs": len(pairs),
                "seconds": round(time.time() - t0, 1)}, open(os.path.join(x.out, "run.json"), "w"), indent=1)
 
 

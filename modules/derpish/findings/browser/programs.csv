@@ -1,0 +1,7 @@
+program,scope,takes,gives,says,about,source
+paid on time,metal/browser,bill,on time,whether {1} was paid on time,"Is before and not on days (same steps as the workbench row).",Will 2026-12-18 21:10Z: one Studio dashboard on the WebAssembly back end
+pay month,metal/browser,bill,month,the month {1} was paid,Month of a day; the dashboard's key lane.,Will 2026-12-18 21:10Z
+cost per member,metal/browser,bill,per member,the cost per member of {1},"Times and divided by. Fractions, zero members and products too big for the lane are held (fork option fraction-lane is still open).",Will 2026-12-18 21:10Z
+on time or noted,metal/browser,bill,ok,whether {1} was paid on time or has a note,"Any of: held only when no known yes decides it.",Will 2026-12-18 21:10Z
+what-if bill,metal/browser,bill,billed,the bill for {1} if each visit cost more,"Plus then times. The raise comes from the what-if slider as a scenario lane, so every drag re-runs the whole program over every row.",Will 2026-12-18 21:10Z: what-if sliders over millions of rows
+is big,metal/browser,bill,big,whether {1} is at least the big-bill line,"Times then at least. The line comes from the measure slider: changing a rule's number re-runs the rule over every row. (A grace-days rule was the first pick, but Derpish has no word for a day plus some days yet: see findings.)",Will 2026-12-18 21:10Z: recalculated measures on every drag

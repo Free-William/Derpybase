@@ -1,0 +1,417 @@
+model,node,reply
+codex,cb001,"Of the Saturday sellouts, which three loaves sold out earliest? List each loaf once."
+codex,cb002,Which days did we bake at least 20 of a loaf?
+codex,cb003,"Show what's on the list that wasn't there before the price rise, and what's dropped off it."
+codex,cb004,"When the repair has been picked up, send the rider the receipt."
+codex,cb005,"Send the receipt to whoever is paying, or the rider if it's a gift."
+codex,cb006,"Take the card fees off each sale to get the net, then total the net for each stall."
+codex,cb007,"Divide the total in cents by 5, round it, and multiply back by 5 when closing."
+codex,cb008,"Print the envelopes and dry the invitations at the same time, and wait until both are done."
+codex,cb009,Hold the whole order until Jo has approved the sample.
+codex,cb010,"If she says no, go back to yesterday's design."
+codex,cb011,Which leases end within 42 days from today?
+codex,cb012,Which units are vacant? Book the cleaners for them.
+codex,cb013,Flag any orders where the expected arrival is later than the funeral time as at risk.
+codex,cb014,"If the chapel time matches the ticket time, use the ticket time, otherwise the chapel time."
+codex,cb015,"Work out the oat milk demand from today until Friday, subtract what's in stock, and order that much (not below zero) from the supplier."
+codex,cb016,"If there's no forecast, use last Friday's sales instead."
+codex,cb017,Which alterations have been redone more than once?
+codex,cb018,"For each alteration, find the fitter from the oldest fitting."
+codex,cb019,"Which pairs of experiments could be run, leaving out pairing an experiment with itself?"
+codex,cb020,"From the possible pairs, drop the ones that are siblings."
+codex,cb021,"Take the school days before the due date, pick the third-last one, and remind the families that books are due then."
+codex,cb022,Leave out the families who have already renewed.
+codex,cb023,"Group the teams by wins, order them by wins, and add up speaker points within each group."
+codex,cb024,Drop each side's lowest score from its total.
+codex,cb025,Divide the roll length by 30 for each class.
+codex,cb026,Take 100 off the roll length.
+codex,cb027,"Of the students as they were at noon, keep those with both forms empty."
+codex,cb028,Show what's now no longer unresolved compared with the last check.
+codex,cb029,"If a stop moves more than one block, tell the drivers about the moved stop."
+codex,cb030,Continue the route once dispatch confirms the address.
+codex,cb031,Ask me the fraction questions I got wrong.
+codex,cb032,Keep going with the quiz until my last four answers are all correct.
+codex,cb033,Pack the boxes in order of expiry date.
+codex,cb034,Hand the boxes that expire today to the walk-ins.
+codex,cb035,Which draft numbers came from interviews?
+codex,cb036,"Treat rough estimates as guesses for the amount, and do that for each draft number."
+codex,cb037,"Which of tonight's shifts are empty, and which volunteers are trained?"
+codex,cb038,"Ask the next backup to cover the shift, and keep asking until somebody agrees."
+codex,cb039,"From the people, drop repeats and anyone already asked."
+codex,cb040,Group visits by visitor and count how many returned within a month.
+codex,cb041,"If the pass was shared, mark the return visit as ""cannot judge""."
+codex,cb042,Thank each household once for their gifts.
+codex,cb043,Ask the family if we can put their name on the wall.
+codex,cb044,"Which dog and home pairs work, where the dog weighs less than the home's limit?"
+codex,cb045,"Convert the kilos to pounds for the card, and keep the kilos on the file row."
+codex,cb046,"Using Saturday's crew notes, map the washed-out sections."
+codex,cb047,Show the old route beside the detour.
+codex,cb048,Offer the cancellation to whoever has been on the waitlist longest.
+codex,cb049,Offer the cancellation to the next patient on the waitlist after the current one.
+codex,cb050,"When Dad eats breakfast, log a breakfast time of now."
+codex,cb051,"If it was witnessed, record the eating time, otherwise leave it blank."
+codex,cb052,Total the miles walked each day.
+codex,cb053,Mark the days where the phone and the watch distances disagree.
+codex,cb054,Group the overnight sleep records by the date he fell asleep.
+codex,cb055,Treat the sleep time as a guess.
+codex,cb056,Write tomorrow's prep notes in each patient's preferred language and send them by their preferred channel.
+codex,cb057,"If there's no preferred language, ask the patient which language, then send the notes."
+codex,cb058,"As of when the alarm went off, who was covering both desk A and desk B?"
+codex,cb059,What did the rota look like at the time of the alarm?
+codex,cb060,"Compare my mile times before and after the break: find my fastest mile before the break and my fastest after, and give the difference."
+codex,cb061,Show only the runs that weren't downhill.
+codex,cb062,"When the shield drops, tell both healers ""Shield down"" at the same time."
+codex,cb063,"Tell each healer ""Shield down"", using the reserve if the healer is stunned."
+codex,cb064,"For each hint, save the board and then give the hint."
+codex,cb065,Show the game as the board was before the hint.
+codex,cb066,Which of today's games should I look at?
+codex,cb067,Leave out the byes from the games.
+codex,cb068,Show the last ten seconds of the replay from the other player's view.
+codex,cb069,"When the doors are closing use slow speed, otherwise normal speed, for the replay."
+codex,cb070,Split the loot among the players present at the time of the kill.
+codex,cb071,Add the leftover coins to the bank coins in the guild bank.
+codex,cb072,Take the fastest completed run and compare each of its splits against the matching split times.
+codex,cb073,"If the new time is less than the old time, call it a new record, otherwise keep the old record."
+codex,cb074,Which players know the rules?
+codex,cb075,"Every second round, move to the next host after the current one."
+codex,cb076,"Play the alto part while I sing the melody, both at once."
+codex,cb077,Keep playing the tricky bit until I tap stop.
+codex,cb078,Queue the first five dance tracks under four minutes.
+codex,cb079,Pick tracks that are not by the same artist as the last one.
+codex,cb080,"Save a copy, then clean up the vocals."
+codex,cb081,"Show the vocals as they were before cleanup, and note the breath before the chorus."
+codex,cb082,Start the click two bars before the entrance.
+codex,cb083,"When the bass joins, fade out the click."
+codex,cb084,"Take the opener's fee out of the ticket money, pay the opener, then divide the rest."
+codex,cb085,"If the scanner went offline, use the door tally, otherwise the scanner tally."
+codex,cb086,"On weekdays when dinner is finished, remind me to practise."
+codex,cb087,"If I haven't played at least 20 minutes today, send the practice reminder."
+codex,cb088,"Find recordings that likely come from the same show, and mark how sure you are."
+codex,cb089,Tell me the evidence for the match.
+codex,cb090,Who's next on the bin rota after the last person?
+codex,cb091,"Swap our turns on the rota, and use the away version if I'm away."
+codex,cb092,"Every third day at sunrise, water the raised beds."
+codex,cb093,"Water the beds when a cycle is due, unless there was at least half an inch of rain overnight."
+codex,cb094,Keep the original watering interval for the scheduled cycle.
+codex,cb095,Which photos were taken before school started?
+codex,cb096,Show the photos excluding the ones the kids don't want shared.
+codex,cb097,Scale the ingredient quantities by 10 over 6.
+codex,cb098,"Round the eggs, and round up if rounding made it smaller."
+codex,cb099,How much more is the heating bill now compared with the day before the rent rise?
+codex,cb100,"Compare this year's heating bills for the comparison months against last year's, and give the difference in total."
+codex,cb101,"At dusk, if the cat hasn't come in, tell me ""Cat still out""."
+codex,cb102,Ask the neighbour to check on the cat.
+codex,cb103,Which shelves can be cut from the longest board?
+codex,cb104,Allow for 3 saw cuts when working out the board length.
+codex,cg001,"Of last Saturday's receipts, which three pickup slots were busiest?"
+codex,cg002,"Order the tied slots by start time, to plan Jo's shift."
+codex,cg003,Jo counts the boxed orders while I check the till.
+codex,cg004,"Look up each quotation's archive, and flag the date as doubtful if it's a guess."
+codex,cg005,"Have the pupils compare the quotes, then tell them my notes, so they form their own views."
+codex,cg006,"When the Thursday delivery arrives, Mo counts the freezer while the other stock is counted too."
+codex,cg007,"Do the freezer count and initial sheet, hand it to the shift lead, then file the sheet, if Mo is away."
+codex,cg008,Make a card of the therapist's exercises in the order they were demonstrated.
+codex,cg009,"Leave ""gentle"" unclear on the card and remind me Tuesday to ask the therapist what it means."
+codex,cg010,Which owned games take at least 6 players without needing teams? Give me the two shortest.
+codex,cg011,"When a seventh person arrives, ask the newcomer about the team games."
+codex,cg012,"Save the six-player list, and show it again when someone leaves."
+codex,cg013,Mark the alto breaths during the tenors' sustained last note on the score.
+codex,cg014,Mark each breath mark as my suggestion.
+codex,cg015,"Repair the walls, then paint, by the end of the second evening, and make a move-out list."
+codex,cg016,"Add the landlord's approval to the photos, and if the patches are accepted use them, otherwise paint."
+codex,cg017,Draft a note offering regulars first pick of the damaged jackets before they go online.
+codex,cg018,Regulars choose by Friday noon; hold torn jackets until they have a price.
+codex,cg019,Which readings don't match the lab book once rounded?
+codex,cg020,Flag the readings that were changed from the original table.
+codex,cg021,Give each new walker's first two shifts to a mentor.
+codex,cg022,"If the mentor cancels, get the coordinator to approve a replacement before the walk starts."
+codex,cg023,"Two days before each visit, remind the patient to bring their referral."
+codex,cg024,"Text patients a reminder; if it bounces, retry, and if that bounces too, add them to the call list."
+codex,cg025,"Take my call list without anyone already on Ana's list, no duplicates."
+codex,cg026,"When the player steps on the bridge, play the creak and shake the bridge together."
+codex,cg027,Play the quiet or creak sound depending on whether it's the return trip without a cart.
+codex,cg028,"Clap the rhythm then play it, for each bar, hand it to Eli, and make a practice card."
+codex,cg029,Put the tempo on the card as 60 beats per minute so Dad can set the metronome.
+codex,cg030,"Split the water bill according to nights each resident stayed, rounded to two places."
+codex,cg031,Take the share from yesterday's emailed bill and subtract May's share.
+codex,cg032,"Draft a wedding quote, with the couple's approval needed for any substitution of roses."
+codex,cg033,Make the quote valid for 10 days and guess the peony cost.
+codex,cg034,Which five mystery books were checked out most this term?
+codex,cg035,Count checkouts where it's a different pupil from the last one or it's not a renewal.
+codex,cg036,"Once the mulch is down, the Tuesday crew waters the north beds."
+codex,cg037,Have the crew check the soil and decide on watering when it rained overnight at noon.
+codex,cg038,"When the whistle starts, log a start time and whether I'm wearing glasses."
+codex,cg039,Mark any half-remembered times as guesses in each entry.
+codex,cg040,Hold back the most revealing hint until the solver asks for it.
+codex,cg041,"Compare yesterday's first hint with today's, and tell me which word was replaced."
+codex,cg042,Map the count-in before the bass entrance and mark where my fill overlaps the first chord.
+codex,cg043,"Estimate the tempo of the rehearsal tape, and use Lin's tempo if Lin has checked it."
+codex,cg044,"Rotate the chore wheel to the next person every Sunday, with me taking the bins."
+codex,cg045,"If both agree, swap this week's turns and restore them next week."
+codex,cg046,Put the new assignee's name on each swapped job so Granddad knows whom to remind.
+codex,cg047,Flag repairs due to be picked up within two hours.
+codex,cg048,Tell the mechanic when the part for their bike arrives.
+codex,cg049,Give each soloist a ten-minute fitting during the chorus rehearsal.
+codex,cg050,"If Bea's bus is on time, Bea opens, otherwise Max."
+codex,cg051,Draft a thank-you to first-time donors mentioning the ramp their gifts will fund.
+codex,cg052,Sign the note from the director and send it to the donors by mail once finance confirms the gifts.
+codex,cg053,"Record each nap with its minutes, marking guesses as guesses."
+codex,cg054,"If he slept through, leave ""what woke me"" blank, otherwise note the cause."
+codex,cg055,"Pair players by rating for round one, avoiding siblings, and fall back if that leaves none."
+codex,cg056,Save the draw as it is before late entries are accepted.
+codex,cg057,Cut the theme to twelve seconds and have the host start speaking at the final chord.
+codex,cg058,"Use the short mix if there's a spoken intro, otherwise the long mix."
+codex,cg059,Scale Gran's card quantities to 6 bowls.
+codex,cg060,"Round the onions, and ask Gran about ""a knob of butter"" since I can't judge it."
+codex,cg061,"When the delivery scan finishes, give the dented cartons to Mei."
+codex,cg062,"Keep cartons off the sales floor until Mei signs, and release those whose date is today."
+codex,cg063,"Show the score as numerator out of denominator, then as a decimal rounded to the places asked."
+codex,cg064,"Give me another problem, then another, then show the working."
+codex,cg065,Mark the three heaviest crew bags on the map.
+codex,cg066,"Round the weights to whole kilos for the poster, and archive the raw list for next year."
+codex,cg067,Draft a note to my brother asking him to cover lunch while I take Mum to her appointment.
+codex,cg068,"If my brother's busy, draft a separate lunch cover request to Jo without Mum's appointment details."
+codex,cg069,"Write a spell that fades at sunrise or when dismissed, whichever is earlier."
+codex,cg070,Give the spell a range of six squares so the referee can judge it on the map.
+codex,cg071,"For keys that still buzz after tuning, note how many times it was heard, marking uncertain ones."
+codex,cg072,Sam retests the keys while I listen from the back row.
+codex,cg073,"Make a paint list from the shed labels, hallway first."
+codex,cg074,"For warm white labels with no code, remind me to bring a colour chip."
+codex,cg075,"Weigh the beans, then fill the hopper, for the first barista, as an opening checklist."
+codex,cg076,"Weigh in grams, and add a second weighing in grams if the scale flickers."
+codex,cg077,Cut the match report to 200 words and mark the captain's quotations.
+codex,cg078,Tell the reporter about the cuts and ask the coach to approve their quote.
+codex,cg079,"Ask the learner which passage, then make a ten-minute reading warm-up from it."
+codex,cg080,"Ask the learner to try the word once more, and if they stall, read it aloud."
+codex,cg081,Draft a message to Lee asking if he wants company during tomorrow's infusion.
+codex,cg082,Tell Lee I'll stay twenty minutes unless he asks me to leave sooner.
+codex,cg083,"Rank players by their best two scores, treating hearsay scores as uncertain."
+codex,cg084,"Score disputes are due by Friday, and the referee approves corrections."
+codex,cg085,Mark my entrance after the flute solo and circle the bar where our melodies overlap.
+codex,cg086,Pencil in the conductor's new fingering so I can erase it after rehearsal.
+codex,cg087,Write the biscuit recipe with Celsius oven temperatures and cooling before icing.
+codex,cg088,"Add ""until golden"" doneness and ask my granddaughter what colour she sees when the first batch is done."
+codex,cg089,Draft an itemized invoice with the flat first sketch fee plus revision hours at the hourly rate.
+codex,cg090,"Once the client accepts the cover, set the invoice due 30 days after acceptance."
+codex,cg091,"Group the pupils by coach, have each coach's adult count the group before departure."
+codex,cg092,"If the count is lower than expected, the same adult recounts, then call the office."
+codex,cg093,Compare this winter's door sheet ticket income per show with last winter's.
+codex,cg094,"Round the increase in pounds, and mark it uncertain until refunds have cleared."
+codex,cg095,Draft a call script asking the venue the width of its accessible entrance in centimetres.
+codex,cg096,"If the front desk is only guessing, ask the building manager to measure the entrance width and add it to the script."
+codex,cg097,"Have a volunteer explain one round, then the newcomers play, and plan the teaching table."
+codex,cg098,"Hold the seat until eight o'clock for late arrivals, then offer it to the waiting list if still empty."
+codex,cg099,Which three clean-edit tracks on the label sheet are shortest?
+codex,cg100,"If the lengths tie, ask the presenter which edit and why, and note it for tomorrow's producer."
+codex,cg101,"Each week the laundry rota's first person is the next after last time, starting when the cheap rate begins."
+codex,cg102,"If the first wash fails, the same person retries before the next slot starts."
+codex,cg103,Which five jam flavours sold the most jars on Sunday's tally cards?
+codex,cg104,"Which flavours moved up in rank since last week, treating smudged tallies as uncertain?"
+chatgpt-family via codex exec gpt-6.2-astra,cb001,Which three loaves sold out earliest on Saturdays?
+chatgpt-family via codex exec gpt-6.2-astra,cb002,Which loaf days had at least 20 baked?
+chatgpt-family via codex exec gpt-6.2-astra,cb003,"Show how the loaf list changed since just before the price increase: which entered, left or moved."
+chatgpt-family via codex exec gpt-6.2-astra,cb004,"When the repair is picked up, send the rider their receipt."
+chatgpt-family via codex exec gpt-6.2-astra,cb005,"Send the receipt to the payer, or to the rider if it's a gift."
+chatgpt-family via codex exec gpt-6.2-astra,cb006,"Take card fees off each sale to get net, then total net per stall."
+chatgpt-family via codex exec gpt-6.2-astra,cb007,"Total the unrounded amounts, divide by 5, round, multiply by 5, when closing."
+chatgpt-family via codex exec gpt-6.2-astra,cb008,"Print the envelopes and dry the invitations at the same time, and wait for both."
+chatgpt-family via codex exec gpt-6.2-astra,cb009,Hold the whole order until Jo signs off on the sample.
+chatgpt-family via codex exec gpt-6.2-astra,cb010,"If Jo declines, put the order's design back to yesterday's."
+chatgpt-family via codex exec gpt-6.2-astra,cb011,Which leases end within 42 days of today?
+chatgpt-family via codex exec gpt-6.2-astra,cb012,List the empty units.
+chatgpt-family via codex exec gpt-6.2-astra,cb013,Mark orders that might miss the funeral if the funeral is before the latest plausible arrival.
+chatgpt-family via codex exec gpt-6.2-astra,cb014,"If the chapel time matches the ticket time, use it, otherwise take the chapel time."
+chatgpt-family via codex exec gpt-6.2-astra,cb015,"Order oat milk for the supplier: expected use through Friday minus what's usable on hand, not below zero."
+chatgpt-family via codex exec gpt-6.2-astra,cb016,"If there's no forecast, use last Friday's sales."
+chatgpt-family via codex exec gpt-6.2-astra,cb017,Which alterations were redone more than once?
+chatgpt-family via codex exec gpt-6.2-astra,cb018,"Record the original fitter on each alteration, from the oldest fitting."
+chatgpt-family via codex exec gpt-6.2-astra,cb019,Which candidate pairs have two different experiments?
+chatgpt-family via codex exec gpt-6.2-astra,cb020,Which candidate pairs are not siblings?
+chatgpt-family via codex exec gpt-6.2-astra,cb021,"Remind the family on the third-last school day before the due date that the books are due, for each book loan."
+chatgpt-family via codex exec gpt-6.2-astra,cb022,Who still needs a reminder? Skip those who already renewed.
+chatgpt-family via codex exec gpt-6.2-astra,cb023,"Order the teams by wins, then by speaker points."
+chatgpt-family via codex exec gpt-6.2-astra,cb024,Drop the top score from each side's scores.
+chatgpt-family via codex exec gpt-6.2-astra,cb025,"Work out how many 30 cm lengths each class gets from the roll, rounding sensibly."
+chatgpt-family via codex exec gpt-6.2-astra,cb026,How much roll is left after taking off 100 centimetres?
+chatgpt-family via codex exec gpt-6.2-astra,cb027,Which students had neither form filled in at noon?
+chatgpt-family via codex exec gpt-6.2-astra,cb028,Which items are no longer on the outstanding list since the last check?
+chatgpt-family via codex exec gpt-6.2-astra,cb029,"When a stop moves more than one block, tell the affected drivers the new location."
+chatgpt-family via codex exec gpt-6.2-astra,cb030,"When dispatch confirms the new address, do the next step."
+chatgpt-family via codex exec gpt-6.2-astra,cb031,Ask me each fraction question I answered incorrectly.
+chatgpt-family via codex exec gpt-6.2-astra,cb032,Keep asking questions until my last four answers are all correct.
+chatgpt-family via codex exec gpt-6.2-astra,cb033,Pack the boxes in order of expiration date.
+chatgpt-family via codex exec gpt-6.2-astra,cb034,Set aside the items dated today for walk-ins.
+chatgpt-family via codex exec gpt-6.2-astra,cb035,Which draft numbers came from interviews?
+chatgpt-family via codex exec gpt-6.2-astra,cb036,Treat rough estimates as guesses for each entry's amount.
+chatgpt-family via codex exec gpt-6.2-astra,cb037,"Which of tonight's shifts are empty, and which volunteers are trained?"
+chatgpt-family via codex exec gpt-6.2-astra,cb038,"Ask the next backup if they can cover the shift, until somebody agrees."
+chatgpt-family via codex exec gpt-6.2-astra,cb039,Remove duplicates from the candidates and anyone already asked.
+chatgpt-family via codex exec gpt-6.2-astra,cb040,Count the distinct visitors who came back within the allowed days.
+chatgpt-family via codex exec gpt-6.2-astra,cb041,"If the pass was shared, mark the visit classification as ""cannot judge""."
+chatgpt-family via codex exec gpt-6.2-astra,cb042,"Send each household one ""Thank you for your gift."""
+chatgpt-family via codex exec gpt-6.2-astra,cb043,"Ask the family if they'd like their name on the wall, and display it if they agree."
+chatgpt-family via codex exec gpt-6.2-astra,cb044,"For each dog, list foster homes whose weight limit is above the dog's weight."
+chatgpt-family via codex exec gpt-6.2-astra,cb045,"Convert weight in kilograms to pounds for the card, and keep kilograms on the file record."
+chatgpt-family via codex exec gpt-6.2-astra,cb046,Draw a map from Saturday's crew notes marking each washed-out section.
+chatgpt-family via codex exec gpt-6.2-astra,cb047,Draw the old route beside the detour at the same scale.
+chatgpt-family via codex exec gpt-6.2-astra,cb048,Offer a cancellation to the patient who has waited longest.
+chatgpt-family via codex exec gpt-6.2-astra,cb049,There are no steps.
+chatgpt-family via codex exec gpt-6.2-astra,cb050,"For each breakfast observation, record the date and when he ate."
+chatgpt-family via codex exec gpt-6.2-astra,cb051,"If anyone saw him eat, record the time; otherwise leave it blank."
+chatgpt-family via codex exec gpt-6.2-astra,cb052,Total the miles walked each day.
+chatgpt-family via codex exec gpt-6.2-astra,cb053,Flag days where the phone and watch distances disagree.
+chatgpt-family via codex exec gpt-6.2-astra,cb054,Group the overnight records by the date he fell asleep.
+chatgpt-family via codex exec gpt-6.2-astra,cb055,"If sleep onset is only roughly known, mark it as a guess."
+chatgpt-family via codex exec gpt-6.2-astra,cb056,Translate tomorrow's prep notes into each patient's preferred language and send them.
+chatgpt-family via codex exec gpt-6.2-astra,cb057,"If there's no preferred language, ask the patient which they prefer, then send the notes in it."
+chatgpt-family via codex exec gpt-6.2-astra,cb058,Who was covering both desks when the alarm sounded?
+chatgpt-family via codex exec gpt-6.2-astra,cb059,Show the rota revision history at the alarm time.
+chatgpt-family via codex exec gpt-6.2-astra,cb060,Compare my fastest mile before the break with my fastest after.
+chatgpt-family via codex exec gpt-6.2-astra,cb061,Show runs that weren't downhill.
+chatgpt-family via codex exec gpt-6.2-astra,cb062,"When the shield drops, ping both healers ""shield down""."
+chatgpt-family via codex exec gpt-6.2-astra,cb063,"Ping each healer ""shield down"", using the reserve if the healer is stunned."
+chatgpt-family via codex exec gpt-6.2-astra,cb064,"For each hint request, save the board and then give the hint."
+chatgpt-family via codex exec gpt-6.2-astra,cb065,"When an undo-hint is requested, restore the board saved before the hint."
+chatgpt-family via codex exec gpt-6.2-astra,cb066,Which players have won their last three games today?
+chatgpt-family via codex exec gpt-6.2-astra,cb067,"Show the games in order, leaving out byes."
+chatgpt-family via codex exec gpt-6.2-astra,cb068,There are no steps.
+chatgpt-family via codex exec gpt-6.2-astra,cb069,"Slow the replay when the doors are closing, otherwise normal speed."
+chatgpt-family via codex exec gpt-6.2-astra,cb070,Share the loot among the players present at the kill.
+chatgpt-family via codex exec gpt-6.2-astra,cb071,Give each player an equal whole share of coins and put the remainder in the guild bank.
+chatgpt-family via codex exec gpt-6.2-astra,cb072,Compare each split of the current run with the record run's splits.
+chatgpt-family via codex exec gpt-6.2-astra,cb073,"If the new time beats the record, call it the new run, otherwise keep the old record."
+chatgpt-family via codex exec gpt-6.2-astra,cb074,There are no steps.
+chatgpt-family via codex exec gpt-6.2-astra,cb075,"Every second round, assign the next host in the order."
+chatgpt-family via codex exec gpt-6.2-astra,cb076,Play the alto part and sing the melody at the same time.
+chatgpt-family via codex exec gpt-6.2-astra,cb077,Keep playing the tricky passage until I tap stop.
+chatgpt-family via codex exec gpt-6.2-astra,cb078,Queue the first five dance tracks under four minutes.
+chatgpt-family via codex exec gpt-6.2-astra,cb079,Pick next tracks by a different artist than the previous one.
+chatgpt-family via codex exec gpt-6.2-astra,cb080,"Save a copy of the vocals, then clean them up."
+chatgpt-family via codex exec gpt-6.2-astra,cb081,There are no steps.
+chatgpt-family via codex exec gpt-6.2-astra,cb082,Start the click two bars before the entrance bar.
+chatgpt-family via codex exec gpt-6.2-astra,cb083,Fade out the click when the bass joins.
+chatgpt-family via codex exec gpt-6.2-astra,cb084,"Pay the opener from the ticket money, then divide what remains."
+chatgpt-family via codex exec gpt-6.2-astra,cb085,"If the scanner went offline use the door tally, otherwise the scanner tally."
+chatgpt-family via codex exec gpt-6.2-astra,cb086,"On weekdays when dinner ends, tell me ""Time to practise."""
+chatgpt-family via codex exec gpt-6.2-astra,cb087,Remind me to practise if I've played under 20 minutes today.
+chatgpt-family via codex exec gpt-6.2-astra,cb088,Group recordings that are likely the same show and show the evidence for each match.
+chatgpt-family via codex exec gpt-6.2-astra,cb089,Tell me the source of the match evidence.
+chatgpt-family via codex exec gpt-6.2-astra,cb090,Who is assigned to bins on today's rota?
+chatgpt-family via codex exec gpt-6.2-astra,cb091,Swap the bin turns with me when the original assignee is away.
+chatgpt-family via codex exec gpt-6.2-astra,cb092,Water the raised beds every third sunrise.
+chatgpt-family via codex exec gpt-6.2-astra,cb093,Run scheduled watering unless overnight rain was at least half an inch.
+chatgpt-family via codex exec gpt-6.2-astra,cb094,Water every third sunrise from the original start; the cycle goes ahead.
+chatgpt-family via codex exec gpt-6.2-astra,cb095,Which photos were taken before the kids' school started?
+chatgpt-family via codex exec gpt-6.2-astra,cb096,Show the visible items except those the kids asked me not to share.
+chatgpt-family via codex exec gpt-6.2-astra,cb097,Scale each recipe ingredient by 10 over 6.
+chatgpt-family via codex exec gpt-6.2-astra,cb098,"Round the quantity, round up if it went down, but use the exact amount for eggs."
+chatgpt-family via codex exec gpt-6.2-astra,cb099,How much more is the current heating bill than before the rent increase?
+chatgpt-family via codex exec gpt-6.2-astra,cb100,Compare this month's total heating bills against the same months last year.
+chatgpt-family via codex exec gpt-6.2-astra,cb101,"At dusk, if the cat hasn't come in today, tell me."
+chatgpt-family via codex exec gpt-6.2-astra,cb102,There are no steps.
+chatgpt-family via codex exec gpt-6.2-astra,cb103,Which shelves fit the shortest board?
+chatgpt-family via codex exec gpt-6.2-astra,cb104,Add 3 saw cuts of allowance to the shelf length in millimetres.
+chatgpt-family via codex exec gpt-6.2-astra,cg001,"From last Saturday's till receipts, which three pickup slots had the most?"
+chatgpt-family via codex exec gpt-6.2-astra,cg002,"Order pickup slots by count, then by pickup time."
+chatgpt-family via codex exec gpt-6.2-astra,cg003,Jo counts boxed orders while I check the till.
+chatgpt-family via codex exec gpt-6.2-astra,cg004,"For each quotation, note its archive and its date, marking doubtful dates as guesses."
+chatgpt-family via codex exec gpt-6.2-astra,cg005,"Have the pupils compare quotations, then show them the teacher notes."
+chatgpt-family via codex exec gpt-6.2-astra,cg006,"When the Thursday delivery is complete, Mo counts the freezer section while the other stock is counted."
+chatgpt-family via codex exec gpt-6.2-astra,cg007,"If Mo's away, the shift lead counts the freezer and fills the initial sheet, then files it."
+chatgpt-family via codex exec gpt-6.2-astra,cg008,Write an exercise card in the therapist's demonstration order.
+chatgpt-family via codex exec gpt-6.2-astra,cg009,"Leave the therapist's clarification of ""gentle"" blank until the Tuesday visit."
+chatgpt-family via codex exec gpt-6.2-astra,cg010,"Which owned games take 6 players, no teams needed? Show the two shortest."
+chatgpt-family via codex exec gpt-6.2-astra,cg011,"When a seventh person arrives, ask the newcomer about team games."
+chatgpt-family via codex exec gpt-6.2-astra,cg012,Save the six-player list and restore it when someone leaves.
+chatgpt-family via codex exec gpt-6.2-astra,cg013,Mark the alto breaths that fall during the tenors' held final note.
+chatgpt-family via codex exec gpt-6.2-astra,cg014,Mark every breath mark as my suggestion.
+chatgpt-family via codex exec gpt-6.2-astra,cg015,"Repair the walls then paint by the end of the second evening, and write a move-out list."
+chatgpt-family via codex exec gpt-6.2-astra,cg016,"Add landlord approval to patch photos, and use patches if accepted, otherwise paint."
+chatgpt-family via codex exec gpt-6.2-astra,cg017,Draft a note offering regulars first pick of damaged jackets before they go online.
+chatgpt-family via codex exec gpt-6.2-astra,cg018,"Price jackets at shelf price, or the torn jacket price if torn, with regulars' deadline Friday noon."
+chatgpt-family via codex exec gpt-6.2-astra,cg019,Which reported readings don't match the rounded lab book readings?
+chatgpt-family via codex exec gpt-6.2-astra,cg020,"Flag readings whose reported value differs from the raw, and keep a flagged copy of the original table."
+chatgpt-family via codex exec gpt-6.2-astra,cg021,Assign each new dog walker's first two shifts a mentor.
+chatgpt-family via codex exec gpt-6.2-astra,cg022,"If the mentor cancels, ask the coordinator to approve a replacement before the walk starts."
+chatgpt-family via codex exec gpt-6.2-astra,cg023,Remind patients two days before their visit to bring their referral.
+chatgpt-family via codex exec gpt-6.2-astra,cg024,"Text patients; if it bounces, retry once, and if that bounces add them to my call list."
+chatgpt-family via codex exec gpt-6.2-astra,cg025,Make my call list from my patients without repeats and without Ana's.
+chatgpt-family via codex exec gpt-6.2-astra,cg026,"When the player steps on the bridge, play the creak and shake the bridge for its duration."
+chatgpt-family via codex exec gpt-6.2-astra,cg027,"Play the creak if the player brings a cart or it's not the return trip, otherwise silence."
+chatgpt-family via codex exec gpt-6.2-astra,cg028,"Clap then play each bar's rhythm, give it to Eli, and write a practice card."
+chatgpt-family via codex exec gpt-6.2-astra,cg029,Put a tempo of 60 beats per minute on the practice card.
+chatgpt-family via codex exec gpt-6.2-astra,cg030,Split the bill by person-nights and give each person their share in whole cents.
+chatgpt-family via codex exec gpt-6.2-astra,cg031,Take my share from yesterday's emailed bill and subtract my May share.
+chatgpt-family via codex exec gpt-6.2-astra,cg032,"Default the wedding flowers to roses, ask the couple about substitutions, and draft a quote needing their approval."
+chatgpt-family via codex exec gpt-6.2-astra,cg033,"Hold the quote price for 10 days, with a guessed peony cost."
+chatgpt-family via codex exec gpt-6.2-astra,cg034,Which five mystery titles were checked out most this term?
+chatgpt-family via codex exec gpt-6.2-astra,cg035,Which checkouts were by a different pupil or weren't renewals?
+chatgpt-family via codex exec gpt-6.2-astra,cg036,"When the north beds are mulched, the Tuesday crew waters them."
+chatgpt-family via codex exec gpt-6.2-astra,cg037,"If it rained overnight, the Tuesday crew checks soil at noon and decides whether to water."
+chatgpt-family via codex exec gpt-6.2-astra,cg038,"When the whistle starts, record the start time and whether I was wearing glasses."
+chatgpt-family via codex exec gpt-6.2-astra,cg039,"If I only half remember the time, mark it as a guess in the diary entry."
+chatgpt-family via codex exec gpt-6.2-astra,cg040,"Hold the final, most revealing hint until the solver asks."
+chatgpt-family via codex exec gpt-6.2-astra,cg041,"Show what word gets displaced if we restore yesterday's first hint, then restore it."
+chatgpt-family via codex exec gpt-6.2-astra,cg042,Map the count-in before the bass entrance and mark where my fill overlaps the first chord.
+chatgpt-family via codex exec gpt-6.2-astra,cg043,"Estimate the tape's tempo in BPM, using Lin's checked tempo if Lin has checked."
+chatgpt-family via codex exec gpt-6.2-astra,cg044,"Every Sunday, move the chore wheel on, but I always take bins."
+chatgpt-family via codex exec gpt-6.2-astra,cg045,"If both kids agree, swap this week's turns and restore them when next week starts."
+chatgpt-family via codex exec gpt-6.2-astra,cg046,Show the new assignee on each swapped job.
+chatgpt-family via codex exec gpt-6.2-astra,cg047,Flag repairs due for pickup within two hours.
+chatgpt-family via codex exec gpt-6.2-astra,cg048,"When the part arrives, tell the mechanic assigned to that bike."
+chatgpt-family via codex exec gpt-6.2-astra,cg049,Schedule one ten-minute costume fitting per soloist during chorus rehearsal.
+chatgpt-family via codex exec gpt-6.2-astra,cg050,"If Bea's bus is on time Bea goes first, otherwise Max."
+chatgpt-family via codex exec gpt-6.2-astra,cg051,Draft a thank-you to first-time donors mentioning the ramp.
+chatgpt-family via codex exec gpt-6.2-astra,cg052,Sign the thank-you from the director and send it to donors once finance confirms gifts.
+chatgpt-family via codex exec gpt-6.2-astra,cg053,"Record each nap's date and minutes, marking estimated durations as guesses."
+chatgpt-family via codex exec gpt-6.2-astra,cg054,"If he slept through, leave ""what woke me"" blank, otherwise give the waking cause."
+chatgpt-family via codex exec gpt-6.2-astra,cg055,"Pick round-one draws with no sibling pairs, falling back to any draw, nearest in rating."
+chatgpt-family via codex exec gpt-6.2-astra,cg056,"Save the current draw before processing late entries, and restore it if I undo the reshuffle."
+chatgpt-family via codex exec gpt-6.2-astra,cg057,"When the final chord begins, the host starts speaking."
+chatgpt-family via codex exec gpt-6.2-astra,cg058,"Use the short theme if the episode has a spoken intro, otherwise the long mix."
+chatgpt-family via codex exec gpt-6.2-astra,cg059,Scale Gran's card quantities from its yield to 6 bowls.
+chatgpt-family via codex exec gpt-6.2-astra,cg060,"Round the onions to whole ones, and note to ask Gran about ""a knob of butter""."
+chatgpt-family via codex exec gpt-6.2-astra,cg061,"When the delivery scan finishes, give the dented cartons to Mei."
+chatgpt-family via codex exec gpt-6.2-astra,cg062,Hold cartons from the sales floor until Mei signs; release today's cartons.
+chatgpt-family via codex exec gpt-6.2-astra,cg063,"Give the score out of the total, then as a rounded decimal."
+chatgpt-family via codex exec gpt-6.2-astra,cg064,"Let me try another question up to twice, then show the working."
+chatgpt-family via codex exec gpt-6.2-astra,cg065,Mark the three heaviest crew bags on the map.
+chatgpt-family via codex exec gpt-6.2-astra,cg066,Round weights to whole kilos for the poster and keep the raw list for next year.
+chatgpt-family via codex exec gpt-6.2-astra,cg067,Draft a note asking my brother to cover lunch while I take Mum to her appointment.
+chatgpt-family via codex exec gpt-6.2-astra,cg068,"If my brother is busy, draft a separate lunch request to Jo without mentioning Mum's appointment."
+chatgpt-family via codex exec gpt-6.2-astra,cg069,Write that the spell fades at sunrise unless the caster dismisses it earlier.
+chatgpt-family via codex exec gpt-6.2-astra,cg070,The spell has a range of six squares.
+chatgpt-family via codex exec gpt-6.2-astra,cg071,"For keys still buzzing after tuning, record whether it was heard once, marking uncertain ones."
+chatgpt-family via codex exec gpt-6.2-astra,cg072,Sam retests the ringing keys while I listen from the back row.
+chatgpt-family via codex exec gpt-6.2-astra,cg073,Group shed paint labels by room and write the paint list with the hallway first.
+chatgpt-family via codex exec gpt-6.2-astra,cg074,"For warm white labels with no code, add a note to bring a colour chip."
+chatgpt-family via codex exec gpt-6.2-astra,cg075,"Weigh the beans then fill the hopper for the first barista, and write an opening checklist."
+chatgpt-family via codex exec gpt-6.2-astra,cg076,"Weigh everything in grams, with a second weighing if the scale flickers."
+chatgpt-family via codex exec gpt-6.2-astra,cg077,"Mark which quotations are from the captain, and edit the match report to 200 words keeping them."
+chatgpt-family via codex exec gpt-6.2-astra,cg078,"Tell the reporter the proposed cuts, then ask the coach whether they clear their quote."
+chatgpt-family via codex exec gpt-6.2-astra,cg079,Write a ten-minute reading warm-up where the learner picks a passage first.
+chatgpt-family via codex exec gpt-6.2-astra,cg080,"Ask the learner to try the word once more, and if they stall, read it aloud."
+chatgpt-family via codex exec gpt-6.2-astra,cg081,Draft a message asking Lee whether he'd like company during tomorrow's infusion.
+chatgpt-family via codex exec gpt-6.2-astra,cg082,Say I'll stay twenty minutes unless he asks me to leave sooner.
+chatgpt-family via codex exec gpt-6.2-astra,cg083,"Rank players by their best two scores, marking word-of-mouth scores as guesses."
+chatgpt-family via codex exec gpt-6.2-astra,cg084,"Score disputes must be in by Friday, and the referee approves corrections."
+chatgpt-family via codex exec gpt-6.2-astra,cg085,Mark my entrance after the flute solo and circle the bar where our melodies overlap.
+chatgpt-family via codex exec gpt-6.2-astra,cg086,Pencil in the conductor's new fingering as an erasable annotation.
+chatgpt-family via codex exec gpt-6.2-astra,cg087,Write the biscuit recipe with Celsius temperatures and a cooling step before icing.
+chatgpt-family via codex exec gpt-6.2-astra,cg088,"Add ""until golden"" and ask my granddaughter what colour she sees when she checks the first batch."
+chatgpt-family via codex exec gpt-6.2-astra,cg089,Draft an itemised invoice: first sketch flat rate plus revision hours at the hourly rate.
+chatgpt-family via codex exec gpt-6.2-astra,cg090,"When the client accepts the cover, date the invoice then and make payment due 30 days later."
+chatgpt-family via codex exec gpt-6.2-astra,cg091,Group pupils by coach and have the assigned adult count each group before departure.
+chatgpt-family via codex exec gpt-6.2-astra,cg092,"If the count is under expected, the original adult recounts, then call the office."
+chatgpt-family via codex exec gpt-6.2-astra,cg093,Compare this show's door sheet ticket income with last winter's and give the change.
+chatgpt-family via codex exec gpt-6.2-astra,cg094,"Give the increase in pounds rounded, marked provisional until refunds clear."
+chatgpt-family via codex exec gpt-6.2-astra,cg095,Draft a call script asking the venue for the measured width of its accessible entrance in centimetres.
+chatgpt-family via codex exec gpt-6.2-astra,cg096,"If the front desk only guesses, ask the building manager to measure the entrance in centimetres."
+chatgpt-family via codex exec gpt-6.2-astra,cg097,"Have a volunteer explain one round, then newcomers play, as the teaching table plan."
+chatgpt-family via codex exec gpt-6.2-astra,cg098,"Reserve the seat for late arrivals, and when eight arrives offer it to the waiting list if available."
+chatgpt-family via codex exec gpt-6.2-astra,cg099,Which three clean edits on the label track sheet are shortest?
+chatgpt-family via codex exec gpt-6.2-astra,cg100,"If edit durations tie, ask the presenter which and why, and note it for tomorrow's producer."
+chatgpt-family via codex exec gpt-6.2-astra,cg101,"Each week the next person starts the laundry rota, beginning when the cheap rate starts."
+chatgpt-family via codex exec gpt-6.2-astra,cg102,"If a wash fails, that person retries once before the next person's slot."
+chatgpt-family via codex exec gpt-6.2-astra,cg103,Which five jam flavours sold the most jars on Sunday's tally cards?
+chatgpt-family via codex exec gpt-6.2-astra,cg104,"Show each flavour's rank and whether it moved up since last week, marking smudged tallies as guesses."

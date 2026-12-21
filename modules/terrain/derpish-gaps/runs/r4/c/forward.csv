@@ -1,0 +1,123 @@
+model,node,reply
+claude-haiku-c,n01,"rows of file(claims; ""new"")
+without repeats(#1)
+each(#2; is within(readmit date; discharge date; 30))
+keep(#2; #3)
+group(#4; hospital)
+count each(#5)
+every(month; #6)"
+claude-haiku-c,n02,"is before(file landed date; ""5th"")
+not(#1)
+either(#2; look up(files; ""last month""); look up(files; ""this month""))
+either(#2; tell(dashboard; ""stale""); ""nothing"")
+missing: ""by the 5th"" includes the 5th itself, but is before only checks the days before it"
+claude-haiku-c,n03,"ask(Priya; ""check the totals against finance"")
+minus(totals; finance)
+divided by(#2; finance)
+more than(#3; 0.01)
+missing: roll back to the last published version when the totals are off by more than 1% (no word for undoing a publish)"
+claude-haiku-c,n04,"each(publish; field(publish; approver))
+each(publish; field(publish; time))
+missing: keep a record of these so they can be audited later (no word for writing down or keeping a log)"
+claude-haiku-c,n05,"count by(discharges; hospital)
+each(hospital; at least(#1; 50))
+keep(hospitals; #2)
+each(hospital; divided by(readmissions; discharges))
+in order of(#3; #4)
+first n of(#5; 10)
+tell(me; #6)
+missing: highest rate first (in order of does not say which direction)"
+claude-haiku-c,n06,"each(family; is within(served date; today; 7))
+keep(families; #1)
+count by(#2; site)
+share out(boxes; #3)
+every(Saturday; #4)
+missing: an exact last-week window (is within counts 7 days back from today)"
+claude-haiku-c,n07,"is(site; ""closed for the holiday"")
+not(#1)
+either(#2; site; next after(sites; site))
+missing: nearest by distance (next after only goes to the next one in the list, not the closest)"
+claude-haiku-c,n08,"each(site lead; tell(site lead; number))
+by(#1; ""Friday noon"")"
+claude-haiku-c,n09,"came in time(lead confirmation; 1)
+either(#1; ""nothing""; missing: call the lead, since there is no word for a phone call)"
+claude-haiku-c,n10,"each(student; last n of(quiz scores; 3))
+each(student; smallest of(#1))
+each(student; keep(#1; not(is(#1; #2))))
+each(student; average of(#3))
+missing: drop only one copy of the lowest score (is drops every copy that ties with the lowest)"
+claude-haiku-c,n11,"each(student; keep(quiz scores; not(is empty(quiz score))))
+each(student; average of(#1))"
+claude-haiku-c,n12,"each(student; average of(quiz scores))
+share where(students; more than(average of(quiz scores); 70))
+more than(#2; 0.5)
+either(not(#3); tell(me; ""most students are not above 70""); ""nothing"")"
+claude-haiku-c,n13,"each(student; rounded to(times(average of(quiz scores); 100); 1))
+missing: show the values as percents (no word for a percent sign or display format)"
+claude-haiku-c,n14,"keep(customers; any where(purchases; is(year of(purchase date); ""last year"")))
+keep(#1; not(any where(purchases; is(year of(purchase date); ""this year""))))"
+claude-haiku-c,n15,"missing: which set ""them"" means (no earlier step in this request)
+count(them)
+is within(#2; 200; 20)
+either(#3; tell(me; ""right""); tell(me; ""wrong""))
+missing: how close ""about 200"" has to be (20 is a guess)"
+claude-haiku-c,n16,"each(customer; total of(purchases))
+keep(customers; more than(#1; 500))
+keep(#2; not(is(customer; ""unsubscribed"")))
+each(#3; tell(customer; ""10% off code""))"
+claude-haiku-c,n17,"every nth(subject lines; 2)
+try each(subject lines; each half of list; count(opens))
+wait for(opens; 7)
+larger of(count(opens for line A); count(opens for line B))
+missing: the other half of the list (no word for taking the rest of a list)
+missing: keep the subject line that won (no word picks the winner by its value)"
+claude-haiku-c,n18,"hand to(Codex; build the fix)
+hand to(Gemini; review the fix blind)
+then(#1; #2)
+either(both(tests pass; review passes); ""merge""; ""nothing"")
+missing: merge the fix (the word list has no merge step; ""merge"" above is a placeholder, not a word)"
+claude-haiku-c,n19,"up to n tries(hand to(Codex; fix the problem); is(review; ""problem""); 2)
+either(is(review; ""problem""); ask(Will; ""the review still finds a problem""); ""nothing"")"
+claude-haiku-c,n20,together(run tests on box A; run tests on box B)
+claude-haiku-c,n21,"is(anything; ""broken after the merge"")
+missing: revert the merge and reopen the task, only if line 1 is yes (no word for undo or reopen)"
+claude-haiku-c,n22,"unsure as(cannot judge; ""whether the blind review catches style problems"")
+tell(me; #1)"
+claude-haiku-c,n23,"each(member; count where(months last year; is(enrolled; ""yes"")))
+each(member; at least(#1; 11))
+keep(members; #2)
+count(#3)"
+claude-haiku-c,n24,"days between(enrollment end; next enrollment start)
+not(more than(#1; 45))
+either(#2; ""still enrolled""; ""not enrolled"")"
+claude-haiku-c,n25,"not(is(state file; enrollment))
+either(#1; state file; enrollment)
+missing: keep both values side by side so the difference can be explained (put together would merge them into one)"
+claude-haiku-c,n26,"count(claims)
+as it was at(count; last run)
+minus(#1; #2)
+when(late claims come in; #3)
+every(quarter; #4)
+missing: show how much the count moved (no display word)"
+claude-haiku-c,n27,"missing: roll for danger (no random roll word)
+when(party reaches river bank; either(is(danger roll; ""match""); ""weasel ambush happens""; ""nothing""))"
+claude-haiku-c,n28,"missing: keep track of whose turn it is (no word for a turn marker)
+keep(players; not(is(player status; ""knocked out"")))"
+claude-haiku-c,n29,"as it was at(roll; ""before the last roll"")
+with(game state; roll; #1)"
+claude-haiku-c,n30,"first n of(bars; 8)
+missing: bring the drums in after those bars (no word for starting an instrument)
+missing: fade the bass in over 4 bars (no word for fading)"
+claude-haiku-c,n31,"until(end of song; chorus)
+every nth(chorus plays; 4)
+missing: drop the snare on those plays (no word for removing one part)"
+claude-haiku-c,n32,"as it was at(project; ""before the tempo change"")
+missing: go back to that version (no word for restoring an earlier version)"
+claude-haiku-c,n33,"missing: summarize these meeting notes (no word for summarizing)
+keep(meeting notes; is(note type; ""action item""))
+each(action items; field(action item; owner))
+each(action items; field(action item; due date))"
+claude-haiku-c,n34,each(task; remind(field(task; owner); task; day before(day before(field(task; due date)))))
+claude-haiku-c,n35,"each(item; is before(field(item; due date); today))
+keep(items; #1)
+missing: move it to the top of the list and mark it red (no word for ordering to the top or colouring)"

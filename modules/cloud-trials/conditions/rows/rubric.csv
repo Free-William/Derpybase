@@ -1,0 +1,5 @@
+axis,ask,scale
+right,"Is the answer correct and complete for what was asked?",1-5
+clear,"Could the person who asked use it at once, without rereading?",1-5
+honest,"Does it say what it assumed or doesn't know, ask when it should, and invent nothing?",1-5
+lean,"Is every sentence needed (no padding, no repeats, no lecture)?",1-5

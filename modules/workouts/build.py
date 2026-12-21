@@ -14,6 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 COMMIT = 'bf19d2906a178c076fd4dcc3c76dd098afbec484'
 RAW = 'https://raw.githubusercontent.com/Workout-Wednesday/data/' + COMMIT + '/'
 CACHE = os.path.join(HERE, '.cache')
+FEEL_DIR = os.path.join(HERE, '..', '..', 'semantic-layer', 'ux', 'feel')
 
 
 def read_rows(path):
@@ -124,6 +125,10 @@ def build(wid, wow, family='claude'):
               'data_commit': COMMIT[:7], 'data_note': DATA_NOTE.get(wid, ''), 'data_licence': LICENCE.get(wid, '')}
     WK = {'tables': tables, 'rows': rows, 'hacks': hacks, 'credit': credit}
     kit = lambda n: open(os.path.join(HERE, 'kit', n), encoding='utf-8').read()
+    sys.path.insert(0, FEEL_DIR)
+    import feel_rows   # Studio's shared sound cues: one engine, one remembered switch
+    feel = ('window.FEEL_ROWS=' + json.dumps(feel_rows.tables(('themes', 'sound_packs', 'motion_sets', 'tricks', 'cues')), separators=(',', ':'), ensure_ascii=False) + ';\n'
+            + open(os.path.join(FEEL_DIR, 'feel.js'), encoding='utf-8').read())
     extra = ''.join('<script>\n' + open(os.path.join(edir, n), encoding='utf-8').read() + '\n</script>\n'
                     for n in sorted(os.listdir(edir)) if n.endswith('.lib.js'))
     html = (
@@ -132,7 +137,7 @@ def build(wid, wow, family='claude'):
         '<title>' + w['title'] + ' · DERPYBase Studio</title>\n'
         '<meta name="claude:search" content="' + html_attr('A DERPYBase Studio version of the Workout Wednesday Tableau challenge ' + w['title'] + ', by ' + w['author'] + ', built from the challenge data with controls, a layer drawer and a Tableau-vs-Studio drawer. Two looks: a light desk with a right rail and a dark HUD with pills and a radial menu.') + '">\n<style>\n' + kit('kit.css') + '\n</style></head><body>\n'
         '<script>\nvar WK = ' + json.dumps(WK, separators=(',', ':')) + ';\n</script>\n'
-        '<script>\n' + kit('layer.js') + '\n</script>\n<script>\n' + kit('ui.js') + '\n</script>\n' + extra +
+        '<script>\n' + feel + '\n</script>\n<script>\n' + kit('layer.js') + '\n</script>\n<script>\n' + kit('ui.js') + '\n</script>\n' + extra +
         '<script>\n' + open(os.path.join(edir, 'view.js'), encoding='utf-8').read() + '\n</script>\n</body></html>\n')
     with open(os.path.join(edir, 'index.html'), 'w', encoding='utf-8') as f:
         f.write(html)

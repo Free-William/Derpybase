@@ -23,19 +23,10 @@
   function money(v, dp) { if (v == null) return '–'; var a = Math.abs(v); return (v < 0 ? '-' : '') + '$' + (a >= 1e6 ? (a / 1e6).toFixed(dp == null ? 1 : dp) + 'M' : a >= 1e3 ? (a / 1e3).toFixed(dp == null ? 1 : dp) + 'K' : a.toFixed(0)); }
   function num(v, dp) { return v == null ? '–' : (+v).toLocaleString('en-US', { maximumFractionDigits: dp == null ? 0 : dp, minimumFractionDigits: dp || 0 }); }
 
-  /* ---- sound: tiny original synth ticks, off by default, one remembered switch ---- */
-  var AC = null, soundOn = localStorage.getItem('workouts.sound') === '1';
-  function tone(f, dur, type, vol) {
-    if (!soundOn) return;
-    try {
-      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-      var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
-      o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.25, t + dur);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.05, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur + 0.02);
-    } catch (e) { }
-  }
-  var SND = { tick: function () { tone(880, 0.06, 'triangle', 0.035); }, pick: function () { tone(523, 0.09, 'sine', 0.05); tone(784, 0.12, 'sine', 0.03); }, open: function () { tone(330, 0.12, 'sine', 0.04); }, warn: function () { tone(196, 0.18, 'square', 0.025); } };
+  /* ---- sound: Studio's one engine (semantic-layer/ux/feel/feel.js) and its one remembered switch, off until turned on ---- */
+  function cue(n) { return function () { if (window.FEEL) FEEL.play(n); }; }
+  var SND = { tick: cue('tick'), pick: cue('snap'), open: cue('open'), warn: cue('refuse') };
+  function soundIsOn() { return !!(window.FEEL && FEEL.sound); }
 
   function reduced() { return document.body.classList.contains('calm') || window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
@@ -53,7 +44,7 @@
       ]),
       h('div', { class: 'tools' }, [
         h('button', { class: 'tb', id: 'lookbtn', title: 'Switch look (L)', 'aria-label': 'Switch look', onclick: function () { setLook(look === 'a' ? 'b' : 'a'); } }, [look === 'a' ? 'Night HUD' : 'Desk']),
-        h('button', { class: 'tb', id: 'sndbtn', 'aria-pressed': String(soundOn), title: 'Sound (S)', onclick: toggleSound }, [soundOn ? 'Sound on' : 'Sound off']),
+        h('button', { class: 'tb', id: 'sndbtn', 'aria-pressed': String(soundIsOn()), title: 'Sound (S)', onclick: toggleSound }, [soundIsOn() ? 'Sound on' : 'Sound off']),
         h('button', { class: 'tb', id: 'calmbtn', 'aria-pressed': String(document.body.classList.contains('calm')), title: 'Reduce motion', onclick: toggleCalm }, ['Calm'])
       ])
     ]);
@@ -65,8 +56,8 @@
     document.body.appendChild(app); document.body.appendChild(tip); document.body.appendChild(pocket);
 
     function setLook(l) { look = l; localStorage.setItem('workouts.look', l); document.body.classList.remove('look-a', 'look-b'); document.body.classList.add('look-' + l); document.getElementById('lookbtn').textContent = l === 'a' ? 'Night HUD' : 'Desk'; SND.pick(); buildControls(); opts.draw(); }
-    function toggleSound() { soundOn = !soundOn; localStorage.setItem('workouts.sound', soundOn ? '1' : '0'); var b = document.getElementById('sndbtn'); b.textContent = soundOn ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', String(soundOn)); SND.pick(); }
-    function toggleCalm() { var on = document.body.classList.toggle('calm'); localStorage.setItem('workouts.calm', on ? '1' : '0'); document.getElementById('calmbtn').setAttribute('aria-pressed', String(on)); }
+    function toggleSound() { if (window.FEEL) FEEL.setSound(!FEEL.sound); var on = soundIsOn(), b = document.getElementById('sndbtn'); b.textContent = on ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', String(on)); }
+    function toggleCalm() { var on = document.body.classList.toggle('calm'); if (window.FEEL && FEEL.setLess) FEEL.setLess(on); localStorage.setItem('workouts.calm', on ? '1' : '0'); document.getElementById('calmbtn').setAttribute('aria-pressed', String(on)); }
 
     /* controls: one widget per controls.csv row; the same rows feed the rail (A), the pills (B) and the pocket */
     function widget(c, compact) {

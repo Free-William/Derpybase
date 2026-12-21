@@ -112,3 +112,6 @@ a { color: inherit; }
 .look-b #rail > * { opacity: 0; transition: opacity .25s; }
 .look-b #rail:hover > *, .look-b #rail:focus-within > * { opacity: 1; }
 .seg { flex-wrap: wrap; }
+
+/* feel.js mounts its own sound controls; the page's Sound button is the one switch here */
+#feelctl, #feelmenu { display: none !important; }

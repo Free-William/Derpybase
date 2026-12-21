@@ -86,7 +86,7 @@ class WGSLWriter:
         """Returns ('mask', wgsl_expr) or ('lane', lane_leaf). Appends any overflow-guard mask exprs to guards
         (the step's own list when the shared leaves call back in for a plane worked out from other planes)."""
         if guards is None:
-            guards = self.guards
+            guards = getattr(self, "guards", [])
         if isinstance(node, ast.Name):
             return self.leaf(node, L)
         if isinstance(node, ast.BinOp):

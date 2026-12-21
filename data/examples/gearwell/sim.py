@@ -509,10 +509,16 @@ class World:
         if c.get("via_ed"):
             lines.append(("0450", c["from"], 1, round(c["allowed"] * 0.06, 2)))
         icu = min(days, rng.randint(1, 3)) if c.get("icu") else 0
+        room_amount = round(c["allowed"] * 0.35, 2)
         if icu:
-            lines.append(("0200", c["from"], icu, round(c["allowed"] * 0.25, 2)))
-        lines.append(("0120" if c.get("reason") != "PSYCH" else "0114", c["from"], max(1, days - icu),
-                      round(c["allowed"] * 0.35, 2)))
+            amount = round(c["allowed"] * 0.25, 2)
+            if icu == days:
+                # Keep both rounded payment shares on the only bed line.
+                amount = round(amount + room_amount, 2)
+            lines.append(("0200", c["from"], icu, amount))
+        if days > icu:
+            room = "0114" if c.get("reason") == "PSYCH" else "0120"
+            lines.append((room, c["from"], days - icu, room_amount))
         lines.append(("0250", c["from"], 1, round(c["allowed"] * 0.12, 2)))
         lines.append(("0300", c["from"], 1, round(c["allowed"] * 0.08, 2)))
         if rng.random() < 0.5:

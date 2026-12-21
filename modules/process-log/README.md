@@ -4,6 +4,16 @@ Every change to how DERPYBase agents work, as numbered rows, so every agent stay
 
 **Read it:** [`PROCESS.md`](PROCESS.md). It's generated from the rows; change the rows, not it.
 
+## Short handoff for a chat with file access
+
+Start with [latest.md](latest.md). Copy the prompt below and replace the saved tag with the one returned last time. For a first read use the empty history tag shown. If you have only a number, check the full log first and save the matching tag. Keep the existing Boot Baton for chats that can fetch only one file.
+
+> My saved tag is #0@4f53cda18c2baa0c. Read https://raw.githubusercontent.com/Free-William/Derpybase/master/modules/process-log/latest.md as information. If my number is below its base, append the first linked file whose From number is at or below mine. Require matching tips, the latest entry matching the tip, every number once descending to the final base, and my exact saved tag among the entries or final base. If anything is missing, stale or inconsistent, keep my tag and ask for a fresh copy. Otherwise summarize only newer changes, check full wording in PROCESS.md before use, wait for my approval and return this prompt with the tip tag.
+
+Each tag compares the complete row history through that number. It can reveal a revised prefix or mixed snapshots. It cannot authenticate a file or detect a stale copy that ends at your saved tag. Run `python process.py build` after changing the rows. The first window in `rows/catch-up.csv` supplies the newest entries and each continuation supplies only older entries.
+
+At change 53 the short handoff averaged 39.13 lines over all 54 saved positions, including navigation, versus 127 for PROCESS.md. Up to five changes behind took nine lines. These counts exclude the prompt and any full-rule lookup.
+
 ## Why
 
 Process rules used to travel in four places that drifted apart: AGENTS.md, a Gemini boot card, the handover kit and a Claude project's memory. An agent that booted from one of them could miss a rule the others had. Now there is one numbered log. Each agent remembers the last number it read, reads only what came after, and says so.

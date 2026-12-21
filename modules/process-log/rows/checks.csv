@@ -7,3 +7,4 @@ C05,fresh,modules/process-log/PROCESS.md,,"The committed digest matches the rows
 C06,contains,llms.txt,modules/process-log/PROCESS.md,"llms.txt, the front door for any model reading the site, points at the process log."
 C07,has_why,modules/handover/rows/playbook.csv,6,"Every rule says why we have it, in at least a sentence, not just where it came from."
 C08,consult,modules/process-log/rows/consult.csv,5000,"Every rule says when it is pulled (spine or a situation) and which tool or agent checks it, and the always-on spine stays under its budget."
+C09,catch_up,modules/process-log,,"The chat handoff pages match the change rows."

@@ -1,0 +1,7 @@
+value,approval,yes,known,held,approved,reads
+yes,approved,1,1,0,1,has it (approved)
+yes,proposed,1,1,0,0,has it (proposed)
+no,approved,0,1,0,1,does not have it (approved)
+no,proposed,0,1,0,0,does not have it (proposed)
+held,,0,0,1,0,held: see the hold's reason
+,,0,0,0,0,not recorded

@@ -1,0 +1,1945 @@
+id,high,line,prompt,want
+any-where-0,any where,whether any of orders gets a yes from is late,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: whether any of orders gets a yes from is late",keep(orders; is late) / count(#1) / at least(#2; 1)
+any-where-1,any where,whether any of visits gets a yes from is checked,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: whether any of visits gets a yes from is checked",keep(visits; is checked) / count(#1) / at least(#2; 1)
+any-where-2,any where,whether any of files gets a yes from date,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: whether any of files gets a yes from date",keep(files; date) / count(#1) / at least(#2; 1)
+average-of-0,average of,the average of orders,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: the average of orders",add up(orders) / count(orders) / divided by(#1; #2)
+average-of-1,average of,the average of visits,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: the average of visits",add up(visits) / count(visits) / divided by(#1; #2)
+average-of-2,average of,the average of files,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: the average of files",add up(files) / count(files) / divided by(#1; #2)
+count-by-0,count by,how many of orders there are by is late,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: how many of orders there are by is late",group(orders; is late) / each pile(#1; count)
+count-by-1,count by,how many of visits there are by is checked,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: how many of visits there are by is checked",group(visits; is checked) / each pile(#1; count)
+count-by-2,count by,how many of files there are by date,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: how many of files there are by date",group(files; date) / each pile(#1; count)
+count-each-0,count each,how many there are in each group of visits by month,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: how many there are in each group of visits by month",each pile(visits by month; count)
+count-each-1,count each,how many there are in each group of orders by day,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: how many there are in each group of orders by day",each pile(orders by day; count)
+count-each-2,count each,how many there are in each group of files by sender,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: how many there are in each group of files by sender",each pile(files by sender; count)
+count-where-0,count where,how many of orders is late says yes to,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: how many of orders is late says yes to",keep(orders; is late) / count(#1)
+count-where-1,count where,how many of visits is checked says yes to,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: how many of visits is checked says yes to",keep(visits; is checked) / count(#1)
+count-where-2,count where,how many of files date says yes to,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: how many of files date says yes to",keep(files; date) / count(#1)
+every-where-0,every where,whether every one of orders gets a yes from is late,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: whether every one of orders gets a yes from is late",keep(orders; is late) / count(#1) / count(orders) / is(#2; #3)
+every-where-1,every where,whether every one of visits gets a yes from is checked,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: whether every one of visits gets a yes from is checked",keep(visits; is checked) / count(#1) / count(visits) / is(#2; #3)
+every-where-2,every where,whether every one of files gets a yes from date,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: whether every one of files gets a yes from date",keep(files; date) / count(#1) / count(files) / is(#2; #3)
+first-group-0,first group,all 100 cents given to the earliest group of visits by month,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: all 100 cents given to the earliest group of visits by month",keys of(visits by month) / first of(#1) / new row(#2; 100)
+first-group-1,first group,all 250 cents given to the earliest group of orders by day,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: all 250 cents given to the earliest group of orders by day",keys of(orders by day) / first of(#1) / new row(#2; 250)
+first-group-2,first group,all 40 cents given to the earliest group of files by sender,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: all 40 cents given to the earliest group of files by sender",keys of(files by sender) / first of(#1) / new row(#2; 40)
+last-group-0,last group,all 100 cents given to the latest group of visits by month,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: all 100 cents given to the latest group of visits by month",keys of(visits by month) / last of(#1) / new row(#2; 100)
+last-group-1,last group,all 250 cents given to the latest group of orders by day,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: all 250 cents given to the latest group of orders by day",keys of(orders by day) / last of(#1) / new row(#2; 250)
+last-group-2,last group,all 40 cents given to the latest group of files by sender,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: all 40 cents given to the latest group of files by sender",keys of(files by sender) / last of(#1) / new row(#2; 40)
+newest-of-0,newest of,the newest of orders by is late,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: the newest of orders by is late",in order of(orders; is late) / last of(#1)
+newest-of-1,newest of,the newest of visits by is checked,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: the newest of visits by is checked",in order of(visits; is checked) / last of(#1)
+newest-of-2,newest of,the newest of files by date,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: the newest of files by date",in order of(files; date) / last of(#1)
+oldest-of-0,oldest of,the oldest of orders by is late,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: the oldest of orders by is late",in order of(orders; is late) / first of(#1)
+oldest-of-1,oldest of,the oldest of visits by is checked,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: the oldest of visits by is checked",in order of(visits; is checked) / first of(#1)
+oldest-of-2,oldest of,the oldest of files by date,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: the oldest of files by date",in order of(files; date) / first of(#1)
+share-where-0,share where,the share of orders that is late says yes to,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: the share of orders that is late says yes to",keep(orders; is late) / count(#1) / count(orders) / out of(#2; #3)
+share-where-1,share where,the share of visits that is checked says yes to,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: the share of visits that is checked says yes to",keep(visits; is checked) / count(#1) / count(visits) / out of(#2; #3)
+share-where-2,share where,the share of files that date says yes to,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: the share of files that date says yes to",keep(files; date) / count(#1) / count(files) / out of(#2; #3)
+total-of-0,total of,all the amounts in visits by month added up,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: all the amounts in visits by month added up",values of(visits by month) / add up(#1)
+total-of-1,total of,all the amounts in orders by day added up,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: all the amounts in orders by day added up",values of(orders by day) / add up(#1)
+total-of-2,total of,all the amounts in files by sender added up,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+
+Line: all the amounts in files by sender added up",values of(files by sender) / add up(#1)

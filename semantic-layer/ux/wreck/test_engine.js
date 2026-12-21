@@ -213,6 +213,7 @@ const eq = (a, b, msg) => ok(a === b, msg + ': ' + a + ' vs ' + b);
   { const pp2 = E.wb_alloc(8192) >>> 0, F = new Float32Array(W.mem.buffer, (pp2) >>> 0, 2048);
     for (let n = 0; n < NS + 2; n++) { F[n * 2] = 100 + 60 * n; F[n * 2 + 1] = 300; F[256 + n] = 90; }
     const MN = 18, before = 30;
+    const jnodes = n => { const b = new Uint8Array(W.mem.buffer, E.wb_jdots() >>> 0, n * 24); return Array.from({ length: n }, (_, i) => b[i * 24 + 16]); };
     const JNn = E.wb_jsample(D, 6000, 1); E.wb_fb(1200, 600);
     let bad = 0, flown = 0;
     const conserve = (t) => {
@@ -225,7 +226,7 @@ const eq = (a, b, msg) => ok(a === b, msg + ': ' + a + ' vs ' + b);
     };
     E.wb_jframe(0.3, 40, 1, before, pp2, pp2 + 1024, pp2 + 2048, pp2 + 2560, pp2 + 3072, 0, 1.5, 4, 0xFFFFFFFF, 0.02, 10);
     const s0 = conserve(40);
-    const nodes = new Uint8Array(W.mem.buffer, (E.wb_jnode()) >>> 0, JNn), xs0 = Array.from(new Float32Array(W.mem.buffer, (E.wb_jx()) >>> 0, JNn));
+    const nodes = jnodes(JNn), xs0 = Array.from(new Float32Array(W.mem.buffer, (E.wb_jx()) >>> 0, JNn));
     const seen = new Set(); for (let i = 0; i < JNn; i++) { const k = nodes[i] + ':' + xs0[i].toFixed(2) + ':' + new Float32Array(W.mem.buffer, (E.wb_jy()) >>> 0, JNn)[i].toFixed(2); if (seen.has(k)) bad++; seen.add(k); }
     for (let f = 1; f <= 60; f++) E.wb_jframe(0.3 + f * 0.001, 40 + f * 2, 0, before, pp2, pp2 + 1024, pp2 + 2048, pp2 + 2560, pp2 + 3072, 0, 1.5, 4, 0xFFFFFFFF, 0.02, 10);
     const s1 = conserve(160);
@@ -237,13 +238,41 @@ const eq = (a, b, msg) => ok(a === b, msg + ': ' + a + ' vs ' + b);
     // the calendar clock: every robot on the same day; trips from before they joined still add up
     E.wb_jcal(1); bad = 0;
     E.wb_jframe(0.2, 700, 1, before, pp2, pp2 + 1024, pp2 + 2048, pp2 + 2560, pp2 + 3072, 0, 1.5, 4, 0xFFFFFFFF, 0.02, 10);
-    const ids2 = new Uint32Array(W.mem.buffer, (E.wb_jsample_ptr()) >>> 0, JNn), nd2 = new Uint8Array(W.mem.buffer, (E.wb_jnode()) >>> 0, JNn);
+    const ids2 = new Uint32Array(W.mem.buffer, (E.wb_jsample_ptr()) >>> 0, JNn), nd2 = jnodes(JNn);
     let whereBad = 0; for (let i = 0; i < JNn; i += 7) { const p = ids2[i]; if (C.dead[p] !== 0xFFFF && 700 >= C.dead[p]) { if (nd2[i] !== NS) whereBad++; } else if (700 < C.start[p] || 700 > C.end[p]) { if (nd2[i] !== NS + 1) whereBad++; } }
     const c0 = conserve(700);
     for (let f = 1; f <= 40; f++) E.wb_jframe(0.2 + f * 0.001, 700 + f * 3, 0, before, pp2, pp2 + 1024, pp2 + 2048, pp2 + 2560, pp2 + 3072, 0, 1.5, 4, 0xFFFFFFFF, 0.02, 10);
     const c1 = conserve(820); for (let n = 0; n < MN; n++) if (c0[n] !== c1[n]) bad++;
-    E.wb_jcal(0);
-    eq(bad + whereBad, 0, 'calendar clock: robots sit where the calendar day says, and trips still add up'); }
+    eq(bad + whereBad, 0, 'calendar clock: patients sit where the calendar day says, and trips still add up');
+    // the engine only looks at a dot again on its next event day: after a long run of event-only frames (the graphics-card
+    // path) every dot still sits where a plain scan of its claims says it is, and the CPU path agrees record for record
+    const whereRef = (p, day) => {
+      if (C.dead[p] !== 0xFFFF && day >= C.dead[p]) return NS; if (day < C.start[p] || day > C.end[p]) return NS + 1;
+      let at = W.sIdx.home, back = 0;
+      for (let c = C.first[p + 1] - 1; c >= C.first[p] && back < 6; c--) { if (C.day[c] > day) continue; back++; if (C.flag[c] & HELD) continue; if (day < C.day[c] + (C.los[c] || 1) && at === W.sIdx.home) at = C.set[c]; if (day - C.day[c] > 90) break; }
+      return at;
+    };
+    const run = gpu => { E.wb_jsample(D, 6000, 1); E.wb_jframe(0.1, 400, 1, before, pp2, pp2 + 1024, pp2 + 2048, pp2 + 2560, pp2 + 3072, 1, 1.5, 4, 0xFFFFFFFF, 0.02, 10, gpu);
+      for (let f = 1; f <= 300; f++) E.wb_jframe(0.1 + f * 0.001, 400 + f * 4, 0, before, pp2, pp2 + 1024, pp2 + 2048, pp2 + 2560, pp2 + 3072, 1, 1.5, 4, 0xFFFFFFFF, 0.02, 10, gpu);
+      return Array.from(new Uint8Array(W.mem.buffer, E.wb_jdots() >>> 0, JNn * 24)); };
+    const g1 = run(1), g0 = run(0); let recBad = 0; for (let i = 0; i < g1.length; i++) if (g1[i] !== g0[i]) { recBad++; }
+    const ndF = jnodes(JNn), ids3 = new Uint32Array(W.mem.buffer, (E.wb_jsample_ptr()) >>> 0, JNn); let evBad = 0;
+    for (let i = 0; i < JNn; i++) if (ndF[i] !== whereRef(ids3[i], 1600)) evBad++;
+    eq(evBad + recBad, 0, 'event-only frames: every dot where its claims say after 300 frames (1,200 days), and the graphics-card and CPU paths hold the same records');
+    // positions: the C function the CPU path draws with = a plain JavaScript copy of the vertex shader's maths
+    { E.wb_jpos(0.3005); const jx = new Float32Array(W.mem.buffer, E.wb_jx() >>> 0, JNn), jy = new Float32Array(W.mem.buffer, E.wb_jy() >>> 0, JNn);
+      const sp = new Float32Array(W.mem.buffer, E.wb_jsp() >>> 0, MN), cen = new Float32Array(W.mem.buffer, E.wb_jcen() >>> 0, MN * 2);
+      const dv = new DataView(W.mem.buffer, E.wb_jdots() >>> 0, JNn * 24); let posBad = 0, moving = 0;
+      for (let i = 0; i < JNn; i++) {
+        const fx = dv.getFloat32(i * 24, true), fy = dv.getFloat32(i * 24 + 4, true), fu = dv.getFloat32(i * 24 + 8, true), seat = dv.getFloat32(i * 24 + 12, true), nd = dv.getUint8(i * 24 + 16), fr = dv.getUint8(i * 24 + 17);
+        const shaderPos = WB.dotPos(0.3005, 0.02, fx, fy, fu, seat, nd, fr, sp, cen); if (fu > -1 && 0.3005 - fu < 0.02) moving++;
+        { const e = Math.max(Math.abs(shaderPos[0] - jx[i]), Math.abs(shaderPos[1] - jy[i])); if (e > 0.05) { posBad++; if (posBad < 4) console.log(' pos', i, seat, fu, fr, e); } }
+      }
+      eq(posBad, 0, 'dot positions: engine = the shader\'s maths (' + moving + ' dots mid-move)'); }
+    E.wb_jcal(0); }
+  // everyone, and a big sample: the cap is the cohort, not a fixed 40,000
+  W.filter([]); E.wb_selmode(4);
+  { const n = E.wb_jsample(255, 5000000, 0); ok(n > NP * 0.9 && n <= NP, 'everyone as dots: ' + n + ' of ' + NP + ' (those with a kept claim)'); }
 
   // timings
   const time = (fn, reps) => { fn(); const t = performance.now(); for (let i = 0; i < reps; i++) fn(); return (performance.now() - t) / reps; };

@@ -4,10 +4,10 @@ order,rung,short,tier,text,what_it_says,source
 3,The row,Row,rows,"is a fair roll, workshop, 4, die up, at least, die|1",What is actually stored: one step as one row,modules/derpish/packs/ironsworn/steps.csv
 4,Python,Python,code,return (_die() >= 1),compile.py fills one template row per word,modules/derpish/compile.py
 5,SQL,SQL,code,"(""action die"" >= 1)",The same template idea for SQL,modules/derpish/compile.py
-6,Bit planes,Bits,planes,yes = (die >= 1) & known(die)  ·  known = known(die),A missing die stays held: a known plane rides beside the yes plane,draft PR 511 (lowering.csv)
-7,C,C,chips,m1 |= (u64)(s0_v[i] >= 1) << i;,64 rolls checked into one 64-bit word,draft PR 514 (backends.csv)
-8,Rust,Rust,chips,m1 |= ((s0_v[i] >= 1) as u64) << i;,The same rows through Rust's template,draft PR 514 (backends.csv)
-9,WebAssembly,WASM,chips,i32x4.gt_s,Four rolls at once in the browser (more than 0 is the same as 1 or more),draft PR 514
-10,ARM NEON,NEON,chips,"cmgt v3.4s, v6.4s, #0",Four lanes compared against 0 in one instruction (Snapdragon),draft PR 514
-11,ARM SVE2,SVE2,chips,"cmpgt p1.d, p0/z, z5.d, #0",Straight into a predicate register: the chip's own yes plane (Snapdragon),draft PR 514
-12,C64 (6502),6502,chips,CMP #$01  then  ROL $10,The carry flag says 1 or more and rolls into a bit: the teaching rung,draft PR 514
+6,Bit planes,Bits,planes,yes = (die >= 1) & known(die)  ·  known = known(die),A missing die stays held: a known plane rides beside the yes plane,PR 511 (lowering.csv)
+7,C,C,chips,m1 |= (u64)(s0_v[i] >= 1) << i;,64 rolls checked into one 64-bit word,PR 514 (backends.csv)
+8,Rust,Rust,chips,m1 |= ((s0_v[i] >= 1) as u64) << i;,The same rows through Rust's template,PR 514 (backends.csv)
+9,WebAssembly,WASM,chips,i32x4.gt_s,Four rolls at once in the browser (more than 0 is the same as 1 or more),PR 514
+10,ARM NEON,NEON,chips,"cmgt v3.4s, v6.4s, #0",Four lanes compared against 0 in one instruction (Snapdragon),PR 514
+11,ARM SVE2,SVE2,chips,"cmpgt p1.d, p0/z, z5.d, #0",Straight into a predicate register: the chip's own yes plane (Snapdragon),PR 514
+12,C64 (6502),6502,chips,CMP #$01  then  ROL $10,The carry flag says 1 or more and rolls into a bit: the teaching rung,PR 514

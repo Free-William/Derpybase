@@ -134,6 +134,15 @@ class Calls(unittest.TestCase):
         self.assertEqual(call(row(cause="gap", family="tool")), "one-witness")
         self.assertNotEqual(call(row(cause="gap"), row(family="openai", run="r2")), "dead")
 
+    def test_a_relayed_human_pass_does_not_clear_a_safety_stop(self):
+        stop = row(cause="safety-stop", at="2026-12-01")
+        relay = row(cause="revived", at="2026-12-02", family="human", run="h", independent="no", source="x")
+        model = row(cause="revived", at="2026-12-03", family="openai", run="p")
+        self.assertEqual(call(stop, relay, model), "parked")
+
+    def test_padded_run_ids_are_one_run(self):
+        self.assertEqual(call(row(cause="timeout", run="r1"), row(cause="timeout", run=" r1 ")), "one-witness")
+
     def test_a_person_saying_no(self):
         self.assertEqual(call(row(cause="refused", family="human")), "closed-by-person")
 
@@ -160,6 +169,7 @@ class Checks(unittest.TestCase):
 
     def test_de4_no_evidence(self):
         self.assertIn("DE4", trip(row(evidence="")))
+        self.assertIn("DE4", trip(row(run="  ")))
 
     def test_de5_sealed_rows_changed(self):
         d = copy.deepcopy(DATA)

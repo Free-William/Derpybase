@@ -1,0 +1,9 @@
+id,kind,columns,limit,source,why
+G01,max,pulse_hz,3,feel/library G01 (WCAG 2.3.1),"No light that repeats faster than three times a second."
+G02,not_between,pulse_hz,0.15-0.3,feel/library G02 (Apple HIG motion),"No sustained sway near 0.2 Hz, where people feel it most."
+G01trail,max,trail_speed,3,feel/library G01 (WCAG 2.3.1),"No light that repeats faster than three times a second."
+G02trail,not_between,trail_speed,0.15-0.3,feel/library G02 (Apple HIG motion),"No sustained sway near 0.2 Hz, where people feel it most."
+G06,settle_ms,rebound_stiff|rebound_damp|rebound_kick,250,feel/library G06 (Apple HIG motion; Material 3),"Hover, focus and release are felt within 250 ms: the spring stops swinging more than 10% of the way by then, after a hover and after a release kick."
+G09a,max,bloom,0.6,feel/library G09 (Kao: moderate juice),"Glow stays moderate in both looks."
+G09b,between,hover_swell,1-1.25,feel/library G09,"A mark swells by a quarter at most."
+G09c,between,press_dip,0.85-1,feel/library G09,"A press dips by 15% at most."

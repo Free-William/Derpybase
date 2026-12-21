@@ -1,0 +1,103 @@
+kind,key,value,note
+param,min_text_score,0.08,"Minimum weighted overlap score to include a (fork, event) pair in the conventional text-match shortlist"
+param,top_k_shortlist,16,"Maximum candidate pairs surfaced to the reviewer in conventional text-match mode"
+param,revisit_weight,2.5,"Weight multiplier for tokens appearing in revisit_if vs ask/label"
+param,area_weight,1.4,"Weight multiplier for tokens matching decision area or decision id"
+param,human_wpm,200,"Calibrated human reading speed (words per minute) for sensitivity comparison"
+param,human_decide_sec,20,"Calibrated human decision overhead (seconds) per evaluated fork option"
+alias,powerpoint,pptx,"Map PowerPoint to pptx"
+alias,chart,charts,"Singular/plural stem"
+alias,mark,marks,"Singular/plural stem"
+alias,row,rows,"Singular/plural stem"
+alias,check,checks,"Singular/plural stem"
+alias,log,logs,"Singular/plural stem"
+alias,model,models,"Singular/plural stem"
+alias,word,words,"Singular/plural stem"
+alias,wording,words,"Align wording with words"
+alias,language,derpish,"Connect plain-English language to Derpish"
+alias,vocabulary,vocab,"Align vocabulary and vocab"
+alias,million,millions,"Singular/plural stem"
+alias,filter,filters,"Singular/plural stem"
+alias,passkey,approvals,"Connect passkey verifier to approvals"
+alias,signature,signed,"Connect signature and signed"
+alias,paraphrase,paraphrases,"Singular/plural stem"
+alias,folding,fold,"Align folding and fold"
+alias,ramp,ramps,"Singular/plural stem"
+alias,bundle,embed,"Connect bundle loading to embed"
+alias,dag,dags,"Singular/plural stem"
+stopword,the,1,Common English stopword
+stopword,and,1,Common English stopword
+stopword,for,1,Common English stopword
+stopword,that,1,Common English stopword
+stopword,with,1,Common English stopword
+stopword,from,1,Common English stopword
+stopword,this,1,Common English stopword
+stopword,when,1,Common English stopword
+stopword,what,1,Common English stopword
+stopword,into,1,Common English stopword
+stopword,than,1,Common English stopword
+stopword,more,1,Common English stopword
+stopword,each,1,Common English stopword
+stopword,only,1,Common English stopword
+stopword,not,1,Common English stopword
+stopword,are,1,Common English stopword
+stopword,can,1,Common English stopword
+stopword,its,1,Common English stopword
+stopword,own,1,Common English stopword
+stopword,one,1,Common English stopword
+stopword,per,1,Common English stopword
+stopword,all,1,Common English stopword
+stopword,has,1,Common English stopword
+stopword,still,1,Common English stopword
+stopword,instead,1,Common English stopword
+stopword,their,1,Common English stopword
+stopword,they,1,Common English stopword
+stopword,will,1,Common English stopword
+stopword,been,1,Common English stopword
+stopword,have,1,Common English stopword
+stopword,were,1,Common English stopword
+stopword,but,1,Common English stopword
+stopword,now,1,Common English stopword
+stopword,may,1,Common English stopword
+stopword,any,1,Common English stopword
+stopword,our,1,Common English stopword
+stopword,also,1,Common English stopword
+stopword,rather,1,Common English stopword
+stopword,then,1,Common English stopword
+stopword,where,1,Common English stopword
+stopword,which,1,Common English stopword
+stopword,does,1,Common English stopword
+stopword,did,1,Common English stopword
+stopword,yet,1,Common English stopword
+stopword,who,1,Common English stopword
+stopword,how,1,Common English stopword
+stopword,needs,1,Common English stopword
+stopword,need,1,Common English stopword
+stopword,want,1,Common English stopword
+stopword,wants,1,Common English stopword
+stopword,same,1,Common English stopword
+stopword,new,1,Common English stopword
+stopword,use,1,Common English stopword
+stopword,used,1,Common English stopword
+stopword,uses,1,Common English stopword
+stopword,other,1,Common English stopword
+stopword,make,1,Common English stopword
+stopword,keep,1,Common English stopword
+stopword,kept,1,Common English stopword
+stopword,show,1,Common English stopword
+stopword,shows,1,Common English stopword
+stopword,run,1,Common English stopword
+stopword,runs,1,Common English stopword
+stopword,data,1,Too generic across DERPYBase
+stopword,master,1,Too generic across git events
+stopword,file,1,Too generic across DERPYBase
+stopword,files,1,Too generic across DERPYBase
+stopword,code,1,Too generic across DERPYBase
+stopword,module,1,Too generic across DERPYBase
+stopword,modules,1,Too generic across DERPYBase
+stopword,option,1,Too generic across forks
+stopword,options,1,Too generic across forks
+stopword,fork,1,Too generic across forks
+stopword,forks,1,Too generic across forks
+stopword,studio,1,Too generic across Studio forks
+stopword,plain,1,Too generic across DERPYBase

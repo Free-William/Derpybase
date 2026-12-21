@@ -41,5 +41,32 @@ class BenchHigh(unittest.TestCase):
             self.assertTrue(r["why"])
 
 
+    def test_backend_flips_only_on_repeated_wins_with_no_worse_answers(self):
+        runs, defs = tempfile.mktemp(), tempfile.mktemp()
+        old = B.RUNS, B.DEFAULTS
+        B.RUNS, B.DEFAULTS = runs, defs
+        try:
+            with open(defs, "w") as f:
+                f.write("profile,memory_gb,backend,runs,why\n")
+            with open(runs, "w", newline="") as f:
+                w = csv.writer(f)
+                w.writerow(["at", "profile", "memory_gb", "model", "backend", "answers", "read_tps", "write_tps",
+                            "high_right", "gpu_gb", "answers_sha256", "notes"])
+                for i in range(3):   # vulkan writes faster on 3 models but answers worse on one: 2 clean wins
+                    w.writerow(["2026-12-2%dT00:00:00Z" % i, "DERPY", "32", "m%d" % i, "ollama", 153, 100, 50, 40, "", "", ""])
+                    w.writerow(["2026-12-2%dT00:00:01Z" % i, "DERPY", "32", "m%d" % i, "llamacpp-vulkan", 153, 90, 70,
+                                30 if i == 0 else 40, "", "", ""])
+            self.assertEqual(B.defaults(), [])   # 2 wins of 3: under the 4 the rule asks for
+            with open(runs, "a", newline="") as f:
+                w = csv.writer(f)
+                for i in range(3, 6):
+                    w.writerow(["2026-12-2%dT00:00:00Z" % i, "DERPY", "32", "m%d" % i, "ollama", 153, 100, 50, 40, "", "", ""])
+                    w.writerow(["2026-12-2%dT00:00:01Z" % i, "DERPY", "32", "m%d" % i, "llamacpp-vulkan", 153, 90, 70, 40, "", "", ""])
+            got = B.defaults()
+            self.assertEqual([(c["to"], c["runs"]) for c in got], [("llamacpp-vulkan", 6)])
+        finally:
+            B.RUNS, B.DEFAULTS = old
+
+
 if __name__ == "__main__":
     unittest.main()

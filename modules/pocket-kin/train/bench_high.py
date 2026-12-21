@@ -103,33 +103,124 @@ def build(out_dir):
     return receipt
 
 
-def run(prompts, model, out_path, url="http://localhost:11434", think=None, ctx=16384, max_new=1200):
-    """One model through Ollama's chat API, temperature 0, unloaded at the end. Resumes: ids already answered stay."""
+def _post(opener, url, body, timeout=900):
+    req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
+    return json.loads(opener.open(req, timeout=timeout).read())
+
+
+def run(prompts, model, out_path, url="http://localhost:11434", think=None, ctx=16384, max_new=1200, api="ollama"):
+    """One model, temperature 0, resumable (ids already answered stay). api "ollama" is Ollama's chat API (the model is
+    unloaded at the end); "llamacpp" is llama.cpp's llama-server (OpenAI-style chat; start it with the backend under
+    test: Vulkan, ROCm/HIP or CUDA). Each answer keeps its reading and writing speed, so speed runs are the same runs."""
     done = set()
     if os.path.exists(out_path):
         done = {json.loads(l)["id"] for l in open(out_path, encoding="utf-8")}
     system = open(os.path.join(os.path.dirname(os.path.abspath(prompts)), "card.md"), encoding="utf-8").read()
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+    msgs = lambda r: [{"role": "system", "content": system}, {"role": "user", "content": r["user"]}]
     with open(out_path, "a", encoding="utf-8") as f:
         for line in open(prompts, encoding="utf-8"):
             r = json.loads(line)
             if r["id"] in done:
                 continue
-            body = {"model": model, "stream": False, "keep_alive": "5m",
-                    "messages": [{"role": "system", "content": system}, {"role": "user", "content": r["user"]}],
-                    "options": {"temperature": 0, "num_ctx": ctx, "num_predict": max_new}}
-            if think is not None:
-                body["think"] = think
             t = time.time()
-            req = urllib.request.Request(url + "/api/chat", json.dumps(body).encode(), {"Content-Type": "application/json"})
-            got = json.loads(opener.open(req, timeout=900).read())
-            f.write(json.dumps({"id": r["id"], "answer": got["message"]["content"], "seconds": round(time.time() - t, 2),
-                                "eval_count": got.get("eval_count")}) + "\n")
+            if api == "ollama":
+                body = {"model": model, "stream": False, "keep_alive": "5m", "messages": msgs(r),
+                        "options": {"temperature": 0, "num_ctx": ctx, "num_predict": max_new}}
+                if think is not None:
+                    body["think"] = think
+                got = _post(opener, url + "/api/chat", body)
+                answer = got["message"]["content"]
+                ns = lambda k: (got.get(k) or 0) / 1e9
+                read = (got.get("prompt_eval_count") or 0) / ns("prompt_eval_duration") if ns("prompt_eval_duration") else None
+                write = (got.get("eval_count") or 0) / ns("eval_duration") if ns("eval_duration") else None
+                n = got.get("eval_count")
+            else:
+                got = _post(opener, url + "/v1/chat/completions",
+                            {"model": model, "messages": msgs(r), "temperature": 0, "max_tokens": max_new})
+                answer = got["choices"][0]["message"]["content"]
+                tm = got.get("timings", {})
+                read, write, n = tm.get("prompt_per_second"), tm.get("predicted_per_second"), tm.get("predicted_n")
+            f.write(json.dumps({"id": r["id"], "answer": answer, "seconds": round(time.time() - t, 2), "eval_count": n,
+                                "read_tps": read and round(read, 1), "write_tps": write and round(write, 1)}) + "\n")
             f.flush()
-    req = urllib.request.Request(url + "/api/generate", json.dumps({"model": model, "keep_alive": 0}).encode(),
-                                 {"Content-Type": "application/json"})
-    opener.open(req, timeout=120).read()
+    if api == "ollama":
+        _post(opener, url + "/api/generate", {"model": model, "keep_alive": 0}, 120)
+
+
+RUNS = os.path.join(HERE, "rows", "backend-runs.csv")
+RULE = os.path.join(HERE, "rows", "backend-rule.csv")
+DEFAULTS = os.path.join(HERE, "rows", "backend-defaults.csv")
+
+
+def _median(xs):
+    xs = sorted(x for x in xs if x)
+    return round(xs[len(xs) // 2], 1) if xs else ""
+
+
+def receipt(prompts, answers, profile, memory_gb, model, backend, gpu_gb="", notes=""):
+    """One speed run as a row in rows/backend-runs.csv (append-only): median reading and writing tokens a second, plus
+    the run's High score, so a faster backend that answers worse never wins."""
+    import csv
+    rows_ = [json.loads(l) for l in open(answers, encoding="utf-8")]
+    sc = check(prompts, answers)
+    row = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "profile": profile, "memory_gb": memory_gb,
+           "model": model, "backend": backend, "answers": len(rows_),
+           "read_tps": _median(r.get("read_tps") for r in rows_), "write_tps": _median(r.get("write_tps") for r in rows_),
+           "high_right": sc["all | high right"]["right"], "gpu_gb": gpu_gb,
+           "answers_sha256": hashlib.sha256(open(answers, "rb").read()).hexdigest()[:16], "notes": notes}
+    new = not os.path.exists(RUNS) or os.path.getsize(RUNS) == 0
+    with open(RUNS, "a", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(row))
+        if new:
+            w.writeheader()
+        w.writerow(row)
+    return row
+
+
+def defaults():
+    """Each (profile, memory size) keeps a default backend, a row in rows/backend-defaults.csv. A backend takes the
+    default when, in the last `window` runs of that size that compare backends on the same model, it was fastest at
+    writing `wins` times and never scored more than `score_slack` High answers below the best. Rule values are rows
+    (rows/backend-rule.csv). Writes the file and returns what changed, with how many runs it took."""
+    import csv
+    rule = {r["key"]: r["value"] for r in kin.rows(RULE)}
+    window, wins, slack = int(rule["window"]), int(rule["wins"]), int(rule["score_slack"])
+    runs = kin.rows(RUNS) if os.path.exists(RUNS) else []
+    cur = {(r["profile"], r["memory_gb"]): r for r in kin.rows(DEFAULTS)}
+    rounds = {}   # (profile, size) -> [(at, {backend: run})] one round per model, in time order
+    for r in runs:
+        k = (r["profile"], r["memory_gb"])
+        rounds.setdefault(k, {}).setdefault(r["model"], []).append(r)
+    changed = []
+    for k, by_model in rounds.items():
+        results = []
+        for model, rs in by_model.items():
+            last = {}
+            for r in sorted(rs, key=lambda r: r["at"]):
+                last[r["backend"]] = r
+            if len(last) < 2:
+                continue
+            best = max(int(r["high_right"]) for r in last.values())
+            ok = [r for r in last.values() if int(r["high_right"]) >= best - slack and r["write_tps"]]
+            if ok:
+                results.append((max(r["at"] for r in last.values()), max(ok, key=lambda r: float(r["write_tps"]))["backend"]))
+        recent = [b for _, b in sorted(results)][-window:]
+        if not recent:
+            continue
+        top = max(set(recent), key=recent.count)
+        row = cur.get(k, {"profile": k[0], "memory_gb": k[1], "backend": "ollama", "runs": "0", "why": "starting default"})
+        if top != row["backend"] and recent.count(top) >= wins:
+            changed.append({"profile": k[0], "memory_gb": k[1], "from": row["backend"], "to": top, "runs": len(recent)})
+            row = {"profile": k[0], "memory_gb": k[1], "backend": top, "runs": str(len(recent)),
+                   "why": "fastest writer in %d of the last %d compared models, answers no worse" % (recent.count(top), len(recent))}
+        cur[k] = row
+    with open(DEFAULTS, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["profile", "memory_gb", "backend", "runs", "why"])
+        w.writeheader()
+        w.writerows(sorted(cur.values(), key=lambda r: (r["profile"], r["memory_gb"])))
+    return changed
 
 
 def score(answer, gold):
@@ -174,6 +265,13 @@ if __name__ == "__main__":
     r.add_argument("--url", default="http://localhost:11434")
     r.add_argument("--think", choices=("off", "on", "low", "medium", "high"))
     r.add_argument("--ctx", type=int, default=16384)
+    r.add_argument("--api", choices=("ollama", "llamacpp"), default="ollama")
+    rc = sub.add_parser("receipt")
+    for k in ("prompts", "answers", "profile", "memory-gb", "model", "backend"):
+        rc.add_argument("--" + k, required=True)
+    rc.add_argument("--gpu-gb", default="")
+    rc.add_argument("--notes", default="")
+    sub.add_parser("defaults")
     c = sub.add_parser("check")
     c.add_argument("--prompts", required=True)
     c.add_argument("--answers", required=True)
@@ -182,6 +280,10 @@ if __name__ == "__main__":
         print(json.dumps(build(a.out), indent=1))
     elif a.cmd == "run":
         th = {"off": False, "on": True}.get(a.think, a.think)
-        run(a.prompts, a.model, a.out, a.url, th, a.ctx)
+        run(a.prompts, a.model, a.out, a.url, th, a.ctx, api=a.api)
+    elif a.cmd == "receipt":
+        print(json.dumps(receipt(a.prompts, a.answers, a.profile, a.memory_gb, a.model, a.backend, a.gpu_gb, a.notes)))
+    elif a.cmd == "defaults":
+        print(json.dumps(defaults(), indent=1))
     else:
         print(json.dumps(check(a.prompts, a.answers), indent=1))

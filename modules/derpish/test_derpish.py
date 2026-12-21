@@ -3018,6 +3018,9 @@ def t_b34_sql_held_predicates():
         {"m": "2024-03", "a": -4, "b": 2, "blank": None},   # -2.0 -> Held
         {"m": "2024-03", "a": 10, "b": 0, "blank": None},   # div0 -> Held
         {"m": "2024-03", "a": None, "b": 2, "blank": None}, # missing -> Held
+        {"m": "2024-03", "a": 1e308, "b": 0.5, "blank": None},   # +inf -> Held
+        {"m": "2024-03", "a": -1e308, "b": 0.5, "blank": None},  # -inf -> Held
+        {"m": "2024-03", "a": 1e308, "b": 1, "blank": None},     # finite -> plain blank
     ]
     div_dom_fails = []
     div_dom_total = 0
@@ -3041,7 +3044,7 @@ def t_b34_sql_held_predicates():
         {"m": "2024-03", "n": v} for v in [
             -9223372036854775808, -1, 0, 1, 31, 32, 9223372036854775807,
             -1e308, -1.5, -0.5, -0.0, 0.0, 0.5, 0.9999999999999999,
-            1.0, 5.0, 7.5, 31.5, 31.999999, 32.0, 1e20, 1e308, None,
+            1.0, 5.0, 7.5, 31.5, 31.999999, 32.0, 1e20, 1e308, float("inf"), float("-inf"), None,
         ]
     ]
     fn_rf = cp.load_python(syn, "dom_real_field", sc)

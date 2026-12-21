@@ -214,7 +214,7 @@ def day_of_month(month, n):
         if not dt.MINYEAR <= y <= dt.MAXYEAR:
             return Held("no day %r of %r" % (n, month), "cannot judge")
         last = calendar.monthrange(y, m)[1]
-    except (TypeError, ValueError, calendar.IllegalMonthError):
+    except (TypeError, ValueError, OverflowError, calendar.IllegalMonthError):
         return Held("no day %r of %r" % (n, month), "cannot judge")
     if n < 1:
         return Held("day %d of a month is not a day" % n, "cannot judge")

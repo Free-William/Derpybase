@@ -12,3 +12,5 @@ naming-vocab,any,Words that mean two things,"One word, two definitions; planners
 voice-persona,any,Giving an agent or home a voice,"A community, Self or character must speak and be told apart",reversible
 long-run,any,Keeping long work on course,"Many threads, many days, many agents; drift and stale memory",reversible
 budget-tight,any,Scarce frontier tokens,"Weekly Claude balance low; routine work piling up",reversible
+play-turn,any,A play turn (LLM),Brain Carnival offers a play turn; idle time with no assigned task; the agent does not know where to start,reversible
+capability-landed,next-steps,A capability just landed,"A PR merged that makes some operation cheaper, faster or possible for the first time",reversible

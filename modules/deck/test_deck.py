@@ -65,6 +65,11 @@ class Deal(unittest.TestCase):
     def test_same_rows_same_hand(self):
         self.assertEqual(deck.deal(self.d, "build-ux"), deck.deal(self.d, "build-ux"))
 
+    def test_pass_is_always_dealt_on_a_play_turn(self):
+        h = deck.deal(self.d, "play-turn")
+        self.assertIn("play-pass", [x["card"] for x in h["always"]])
+        self.assertEqual(deck.deal(self.d, "build-ux")["always"], [])
+
     def test_joker_is_outside_the_hand(self):
         for s in self.d["situations"]:
             h = deck.deal(self.d, s["situation"])

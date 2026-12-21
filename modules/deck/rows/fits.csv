@@ -40,3 +40,11 @@ rowkit-typecheck,correctness,some,observed,"A lossy round trip now fails CI",PR 
 async-tasks,long-run,strong,proposed,"Box jobs ran overnight over the bus with no one waiting",file:modules/tasks/README.md
 async-tasks,budget-tight,some,proposed,"Hands work to whichever box or family has budget",playbook P34
 async-tasks,next-steps,joker,proposed,"Terrain walks as claimable tasks: why not both?",Will 2026-12-14 05:55Z
+play-sore-spot,play-turn,some,proposed,"Will 12-21 Q9: 'not sure how to play? Do this!'; the starter is for LLMs (Q10), which need a cue they can recognise and a first move",Drive 17jMq57D7a4aJaMfPpU9oNur2JRBHq2FZjNuKMeDAKF4
+play-borrow,play-turn,some,proposed,"Will 12-21 Q9: 'not sure how to play? Do this!'; the starter is for LLMs (Q10), which need a cue they can recognise and a first move",Drive 17jMq57D7a4aJaMfPpU9oNur2JRBHq2FZjNuKMeDAKF4
+play-smallest,play-turn,some,proposed,"Will 12-21 Q9: 'not sure how to play? Do this!'; the starter is for LLMs (Q10), which need a cue they can recognise and a first move",Drive 17jMq57D7a4aJaMfPpU9oNur2JRBHq2FZjNuKMeDAKF4
+play-follow,play-turn,some,proposed,"Will 12-21 Q9: 'not sure how to play? Do this!'; the starter is for LLMs (Q10), which need a cue they can recognise and a first move",Drive 17jMq57D7a4aJaMfPpU9oNur2JRBHq2FZjNuKMeDAKF4
+play-pass,play-turn,some,proposed,"Will 12-21 Q9: 'not sure how to play? Do this!'; the starter is for LLMs (Q10), which need a cue they can recognise and a first move",Drive 17jMq57D7a4aJaMfPpU9oNur2JRBHq2FZjNuKMeDAKF4
+play-risk-belief,play-turn,joker,proposed,Useful-surprise pilot arm; unproven until the pilot reports (rows/pilots.csv in modules/trails),Drive 1mbqJZHQeMf5hI_wbRYXb1ej2C5LbcnhsS51A_9OCcpk
+cheaper-op,capability-landed,some,proposed,Will 12-21 Q1-Q5: tangents exist to find who stresses a shared foundation differently; agents should spot the next connection without him,Drive 1iqQl-mI4aNAyRmxmp6HHzRJ7FA-NP_CTtLpD5FC8WEA
+play-borrow,capability-landed,some,proposed,"Same move, pointed at a fresh capability instead of a sore spot",Drive 1iqQl-mI4aNAyRmxmp6HHzRJ7FA-NP_CTtLpD5FC8WEA

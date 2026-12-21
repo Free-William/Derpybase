@@ -1,0 +1,2 @@
+situation,card,why,source
+play-turn,play-pass,"Play is only play if the agent would choose it (Will 12-16 play definition), so passing is always on the table; it is dealt beside the hand, never instead of it","Astra (ChatGPT) with Will 2026-12-21, WD-20261221-TANGENTS"

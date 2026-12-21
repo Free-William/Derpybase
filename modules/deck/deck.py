@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "semantic-layer", "ux", "pagek
 import pagekit  # noqa: E402  the one way to fill a page
 ROWS = os.path.join(HERE, "rows")
 VIEWS = os.path.join(HERE, "views")
-TABLES = ["families", "situations", "cards", "fits", "trials", "outcomes",
+TABLES = ["families", "situations", "cards", "fits", "trials", "outcomes", "always",
           "claims", "origins", "evidence", "settings", "checks"]
 
 
@@ -121,12 +121,14 @@ def deal(d, sit, seed=None, setup=None):
     active = [c for c in cards if cards[c]["status"] == "active"]
     shelved = [c for c in cards if cards[c]["status"] == "shelved"]
     scored = {c: score(d, c, sit, setup) for c in active + shelved}
-    pool = [c for c in active if related(d, c, sit)]
+    up = lineage(d, sit)
+    beside = {r["card"] for r in d["always"] if r["situation"] in up}
+    pool = [c for c in active if related(d, c, sit) and c not in beside]
     pool.sort(key=lambda c: (-scored[c]["mean"], -scored[c]["evidence"], tie(seed, c)))
     hand = pool[: int(s["hand_size"])]
     total = len(d["trials"])
     jokers = []
-    rest = [c for c in active + shelved if c not in hand]
+    rest = [c for c in active + shelved if c not in hand and c not in beside]
     for c in rest:
         n = trials_of(d, c)
         rookie = n < s["rookie_trials"]
@@ -139,7 +141,7 @@ def deal(d, sit, seed=None, setup=None):
     jokers.sort(key=lambda j: (-j["joker_score"], tie(seed, j["card"])))
     jokers = jokers[: int(s["joker_slots"])]
     # Combos: a hand card plus one it has never been played with ("why not both?"), so the pairs get data too.
-    taken = set(hand) | {j["card"] for j in jokers}
+    taken = set(hand) | {j["card"] for j in jokers} | beside
     pairs = []
     for h in hand:
         for c in active:
@@ -162,7 +164,9 @@ def deal(d, sit, seed=None, setup=None):
         both = sorted(played & set(hand + [j["card"] for j in jokers]))
         if len(both) >= 2:
             together.append({"cards": both, "outcome": t["outcome"], "evidence": t["evidence"]})
-    return {"situation": sit, "seed": seed, "setup": setup or "",
+    # Always rows: cards dealt beside the hand in a situation (or below it), e.g. pass on a play turn.
+    always = [{"card": r["card"], "why": r["why"]} for r in d["always"] if r["situation"] in up]
+    return {"situation": sit, "seed": seed, "setup": setup or "", "always": always,
             "hand": [scored[c] for c in hand], "jokers": jokers, "combos": combos, "together": together}
 
 
@@ -204,6 +208,9 @@ def run_checks(d, base_trials=None, today=None):
         for r in d["fits"]:
             if r["card"] not in cards or r["situation"] not in sits or r["claim"] not in claims:
                 flag(c, f"fit {r['card']}/{r['situation']}", "unknown card, situation or claim")
+        for r in d["always"]:
+            if r["card"] not in cards or r["situation"] not in sits:
+                flag(c, f"always {r['card']}/{r['situation']}", "unknown card or situation")
         for i, r in enumerate(d["trials"], 2):
             bad = [x for x in [r["card"], *[w for w in r["with"].split("+") if w]] if x not in cards]
             if bad or r["situation"] not in sits or r["outcome"] not in outs or r["origin"] not in origins:
@@ -377,6 +384,8 @@ def main(argv=None, rows=ROWS):
         for j in h["jokers"]:
             tag = " (shelved: revisit if " + j["revisit_if"] + ")" if j["shelved"] else " (rookie)" if j["rookie"] else ""
             print(f"  JOKER {names[j['card']]}{tag}: play it alongside and log what happened")
+        for x in h["always"]:
+            print(f"  ALWAYS {names[x['card']]}: {x['why']}")
         for c in h["combos"]:
             print(f"  COMBO {names[c['cards'][0]]} + {names[c['cards'][1]]}: never played together; try both, log with --with")
         for t in h["together"]:

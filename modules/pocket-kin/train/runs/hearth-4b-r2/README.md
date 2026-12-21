@@ -12,6 +12,6 @@ Fresh from the base model, round 1 settings, 760 steps, 2,519 seconds. Kit pip-p
 | Read a line back | 43 | 0 | 33 | 35 |
 | **Character, on its own** | 103 | **81** | 42 | 53 |
 
-- The checker's "plan steps 124" means the plan can be read. The steps match a reference in 60, the same as round 1. The other 64 are in groups of repeated questions.
+- The checker's "plan steps 124" means the plan can be read. The steps match a reference in 60, the same as round 1. Of the 64 misses, 59 are three questions repeated and 5 are single ones.
 - Round 1's zeros come partly from strictness: with line numbers and sample values ignored, it gets 37 at writing and 36 at the little voice, so round 2 is no better there.
 - **Training still costs character:** the untrained model says more of what each character should. There are only 19 different character questions, so read that line loosely. The check looks for trait words, not whether a reply is good.

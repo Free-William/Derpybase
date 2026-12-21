@@ -1,0 +1,30 @@
+== Q1 effort (person-months) ==
+conventional team                              P10        269  P50        329  P90        402 PM
+AI-assisted team (headline)                    P10        193  P50        248  P90        318 PM
+calendar months (plan)                         P10       17.8  P50       19.2  P90       20.7 mo
+peak team                                      P10         15  P50         18  P90         22 people
+quote US boutique                              P10       5.67  P50       7.48  P90       9.87 $M
+quote offshore                                 P10       1.85  P50       2.69  P90       3.86 $M
+quote large SI                                 P10      12.62  P50      17.16  P90      23.24 $M
+mean cost overrun factor 1.27; P(full scope, on time, on budget) = 16.5%
+boutique outturn after overrun                 P10       4.68  P50       7.26  P90      18.93 $M
+calendar months outturn                        P10       15.8  P50       21.1  P90       31.2 mo
+== Q3 persona annual saving / switching cost ==
+district (500 students) saving/yr              P10      1,785  P50      3,222  P90      4,954 $
+district (500 students) switching              P10      3,768  P50      7,256  P90     12,145 $
+university IR team saving/yr                   P10     24,063  P50     35,573  P90     48,655 $
+university IR team switching                   P10     26,197  P50     46,955  P90     75,466 $
+nonprofit (40 staff) saving/yr                 P10      3,083  P50      4,943  P90      7,233 $
+nonprofit (40 staff) switching                 P10      3,382  P50      6,534  P90     11,337 $
+small business (25) saving/yr                  P10      3,859  P50      6,302  P90      9,336 $
+small business (25) switching                  P10      3,067  P50      6,469  P90     11,460 $
+Medicaid analytics unit saving/yr              P10    234,449  P50    416,161  P90    683,309 $
+Medicaid analytics unit switching              P10    263,010  P50    505,873  P90    869,248 $
+== national ==
+adopting organisations, year 10 (if traction)  P10      5,466  P50      8,911  P90     13,158 
+US gross saving/yr at year 10 (if traction)    P10       33.9  P50       56.4  P90       91.2 $M
+10-yr net NPV @7% (if traction)                P10       54.7  P50      105.7  P90      188.5 $M
+expected 10-yr net NPV with P(traction)=15%: $19.1M
+100%-adoption ceiling at likely values: $3.71B/yr
+Q2c price today                                P10       0.01  P50       0.07  P90       1.90 $M
+Q2c mean $0.96M

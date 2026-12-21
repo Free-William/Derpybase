@@ -1,5 +1,7 @@
 # What it would cost to have DERPYBase built
 
+*Round 2 (19 December 2026), which also asks what it's worth and what it could save, is [doc 34](34-cost-worth-savings.md).*
+
 DERPYBase is free. This page answers a different question: if a company were asked to build what is here, at the maturity it really has, what would they quote, how long would it take, and how would that project usually go? The work behind it is in [`cost-estimate/`](cost-estimate/), and the visual version is [`cost-estimate/report.html`](cost-estimate/report.html).
 
 ## The answer

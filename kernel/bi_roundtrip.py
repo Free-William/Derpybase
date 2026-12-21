@@ -2569,6 +2569,7 @@ def import_tableau(path_or_text, path=None):
         tables[oid] = t
         ir["tables"].append(t)
     names = {}
+    local_types = {}
     mr = conn.findall("metadata-records/metadata-record") if conn is not None else []
     for rec in mr:
         if rec.get("class") != "column":
@@ -2585,8 +2586,9 @@ def import_tableau(path_or_text, path=None):
                 ir["tables"].append(t)
                 tables[tname] = t
         local = _unbr(g("local-name"))
+        local_types[local] = g("local-type")
         c = {"name": g("remote-name") or local, "source_column": g("remote-name"),
-             "datatype": _FROM_TAB.get(g("local-type") or "string", "string")}
+             "datatype": _FROM_TAB.get(local_types[local], "string")}
         t["columns"].append(c)
         names[local] = (t["name"], c["name"])
         ir["inventory"]["recognized"].append("column %s.%s" % (t["name"], c["name"]))
@@ -2616,6 +2618,13 @@ def import_tableau(path_or_text, path=None):
             al = col.find("aliases")
             if al is not None:
                 c["value_labels"] = {a.get("key").strip('"').replace('""', '"'): a.get("value") for a in al.findall("alias")}
+            # Tableau distinguishes date from datetime. Never let a stale hint undo a known local type.
+            native = local_types[nm]
+            if pay and pay.get("datatype") == "date" and native in _FROM_TAB and c["datatype"] != "date":
+                pay.pop("datatype")
+                ir["inventory"]["unresolved"].append({
+                    "item": "column %s.%s" % (t["name"], c["name"]),
+                    "why": "DERPY date hint conflicts with Tableau local-type %s, kept native type" % native})
             _restore(c, pay, desc)
             if not c.get("caption") or c["caption"] == c["name"]:
                 c.pop("caption", None)

@@ -301,25 +301,42 @@ def largest_of(xs):
     return _ends(list(xs), "largest", max)
 
 
+def _count(n, word):
+    """Keep int's truncation for finite counts and carry an unusable count as a hold."""
+    if isinstance(n, Held):
+        return n
+    if n is None:
+        return Held("no count for %s" % word, "missing")
+    try:
+        return int(n)
+    except (TypeError, ValueError, OverflowError):
+        return Held("%s cannot use %s as a count" % (word, n), "cannot judge")
+
+
 def first_n_of(xs, n):
     """The first n of a list (G6); a held count travels, and fewer than n gives what there is."""
-    if isinstance(n, Held) or n is None:
-        return n if isinstance(n, Held) else Held("no count for first n of", "missing")
-    return list(xs)[:max(0, int(n))]
+    n = _count(n, "first n of")
+    if isinstance(n, Held):
+        return n
+    return list(xs)[:max(0, n)]
 
 
 def last_n_of(xs, n):
     """The last n of a list (G6)."""
-    if isinstance(n, Held) or n is None:
-        return n if isinstance(n, Held) else Held("no count for last n of", "missing")
-    return list(xs)[-int(n):] if int(n) > 0 else []
+    n = _count(n, "last n of")
+    if isinstance(n, Held):
+        return n
+    return list(xs)[-n:] if n > 0 else []
 
 
 def rounded_to(x, places):
     """x rounded to so many places, halves away from zero as people round by hand (G10), not banker's rounding."""
-    q = decimal.Decimal(1).scaleb(-int(places))
+    places = _count(places, "rounded to places")
+    if isinstance(places, Held):
+        return places
+    q = decimal.Decimal(1).scaleb(-places)
     return type(x)(decimal.Decimal(str(x)).quantize(q, rounding=decimal.ROUND_HALF_UP)) if not isinstance(x, fractions.Fraction) \
-        else fractions.Fraction(decimal.Decimal(x.numerator) / decimal.Decimal(x.denominator)).limit_denominator(10 ** int(places))
+        else fractions.Fraction(decimal.Decimal(x.numerator) / decimal.Decimal(x.denominator)).limit_denominator(10 ** places)
 
 
 def next_after(xs, x):
@@ -330,9 +347,10 @@ def next_after(xs, x):
 
 def every_nth(xs, n):
     """Every nth one (G9: every fourth time); places count from 1."""
-    if isinstance(n, Held) or n is None:
-        return n if isinstance(n, Held) else Held("no count for every nth", "missing")
-    return list(xs)[int(n) - 1::int(n)] if int(n) > 0 else Held("every 0th is not a place", "cannot judge")
+    n = _count(n, "every nth")
+    if isinstance(n, Held):
+        return n
+    return list(xs)[n - 1::n] if n > 0 else Held("every 0th is not a place", "cannot judge")
 
 
 def as_it_was_at(versions, at):
@@ -383,9 +401,12 @@ def came_in_time(wait, days):
 
 def rounded_dir(x, places, way):
     """x rounded down (toward the smaller number) or up, to so many places (R20: how many full strips; boxes needed)."""
-    q = decimal.Decimal(1).scaleb(-int(places))
+    places = _count(places, "rounded %s to places" % way)
+    if isinstance(places, Held):
+        return places
+    q = decimal.Decimal(1).scaleb(-places)
     out = decimal.Decimal(str(x)).quantize(q, rounding=decimal.ROUND_FLOOR if way == "down" else decimal.ROUND_CEILING)
-    return int(out) if int(places) <= 0 else type(x)(out) if isinstance(x, float) else float(out)
+    return int(out) if places <= 0 else type(x)(out) if isinstance(x, float) else float(out)
 
 
 def multiple(x, n, way):
@@ -473,17 +494,23 @@ def local_time(day, clock, zone, offset=None):
 def every_day_at(first, days, clock, zone):
     """The same wall-clock time on each of so many days (B35 recur): step the date, then read the clock in its zone each
     day, so a clock change never moves the booking. A day whose time is skipped or doubled holds, naming its date."""
-    return [local_time(first + dt.timedelta(days=i), clock, zone) for i in range(int(days))]
+    days = _count(days, "every day at")
+    if isinstance(days, Held):
+        return days
+    return [local_time(first + dt.timedelta(days=i), clock, zone) for i in range(days)]
 
 
 def day_each_month(n, first, last):
     """Day n of every month that touches first..last, the last day of a short month standing in (B35 anchor: whole
     months are worked out before the window is applied, so a one-day view of a booked day still shows it)."""
-    if not 1 <= int(n) <= 31:
+    day = _count(n, "day each month")
+    if isinstance(day, Held):
+        return day
+    if not 1 <= day <= 31:
         return Held("there is no day %s of a month" % n, "cannot judge")
     out, y, m = [], first.year, first.month
     while (y, m) <= (last.year, last.month):
-        d = dt.date(y, m, min(int(n), calendar.monthrange(y, m)[1]))
+        d = dt.date(y, m, min(day, calendar.monthrange(y, m)[1]))
         if first <= d <= last:
             out.append(d)
         y, m = (y + 1, 1) if m == 12 else (y, m + 1)

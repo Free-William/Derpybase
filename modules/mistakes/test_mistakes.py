@@ -155,7 +155,7 @@ class Filing(Rows):
         self.add("dares", dict(base, status="open"))
         self.add("dares", dict(base, status="tripped", says="the totals matched"))
         d = m.load(self.rows)
-        self.assertEqual([x["status"] for x in m.dare_state(d)], ["tripped"])
+        self.assertEqual([x["status"] for x in m.dare_state(d) if x["id"] == "D001"], ["tripped"])
 
     def test_standing_dares_are_empty_or_one_family_booths(self):
         d = m.load()

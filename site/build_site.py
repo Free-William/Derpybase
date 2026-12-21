@@ -16,7 +16,7 @@ The Studio pages themselves are copied as committed (they are rebuilt from the s
 The other apps (site/apps.csv) are built where a row says how (clang + wasm-ld, DuckDB, numpy) and staged in _apps/.
 
 Run from the repository root:   python3 site/build_site.py [out_dir]     (needs node on PATH)
-                                python3 site/build_site.py --apps-only   (stage _apps/ only, for the Space)
+                                python3 site/build_site.py --apps-only [--no-build]   (stage _apps/ only, for the Space)
 Pages passes --allow-stale to publish a status message without figures when verification fails.
 """
 import csv
@@ -315,7 +315,8 @@ def main(out):
 
 if __name__ == "__main__":
     if "--apps-only" in sys.argv:   # the Space deploy: build and stage _apps/ only (the Dockerfile copies it)
-        print("staged in _apps/:", ", ".join(a["key"] for a in stage_apps() if a["dir"]))
+        # --no-build stages only the rows that need no build (the sandbox check of what the Space upload holds)
+        print("staged in _apps/:", ", ".join(a["key"] for a in stage_apps(build="--no-build" not in sys.argv) if a["dir"]))
         sys.exit(0)
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     main(args[0] if args else os.path.join(ROOT, "_site"))

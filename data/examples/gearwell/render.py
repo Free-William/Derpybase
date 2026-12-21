@@ -468,21 +468,22 @@ class Render:
             if r.random() < float(self.bust["B30"]["rate"]):
                 m["not_in_cclf8"] = True
 
-    def roster_dm(self, m, dm):
-        """What the state's 834 says about this member in delivery month dm: (active, start, end, reason)."""
+    def roster_dm(self, m, dm, as_of=None):
+        """Roster for month dm using reports received through as_of (default dm)."""
+        as_of = as_of or dm
         w = self.w
         cur = None
         for a, b in m["spans"]:
             if a <= dm and (b is None or dm <= b):
                 cur = (a, b)
-        if m.get("retro_add") and m["spans"][0][0] <= dm < m["retro_add"][1]:
+        if m.get("retro_add") and m["spans"][0][0] <= dm <= as_of < m["retro_add"][1]:
             return None
         if cur is None:
             # late death report: still shows active until reported
-            if m["death"] and sim.ym_of(m["death"]) < dm < m["death_reported"]:
+            if m["death"] and sim.ym_of(m["death"]) < dm <= as_of < m["death_reported"]:
                 return ("active", m["spans"][-1][0], None, "")
             lt = m.get("late_term")
-            if lt and lt[0] <= dm < lt[1]:
+            if lt and lt[0] <= dm <= as_of < lt[1]:
                 return ("active", m["spans"][-1][0], None, "")
             return None
         return ("active", cur[0], cur[1], "")
@@ -608,7 +609,6 @@ class Render:
             paid = {}
             for dm in self.dms:
                 ym = min(dm, w.last)
-                truth_active = w.active(m, ym)
                 shown = self.roster_dm(m, dm)
                 if shown and dm <= w.last:
                     paid[dm] = self.rate(m, dm)
@@ -622,12 +622,16 @@ class Render:
                 if m.get("retro_add") and dm == m["retro_add"][1]:
                     for k in range(sim.months_between(m["retro_add"][0], dm)):
                         cm = sim.add_months(m["retro_add"][0], k)
+                        # Honor known gaps and ends. Later reports must reverse retro pay too.
+                        if cm > w.last or not self.roster_dm(m, cm, as_of=dm):
+                            continue
+                        paid[cm] = self.rate(m, cm)
                         n += 1
                         self.put(dm, "CAP_820", {"remittance_id": "R%09d" % n, "transaction_date": iso(
                             sim.month_start(dm) + dt.timedelta(days=4)), "payment_month": sim.ym_str(dm),
                             "coverage_month": sim.ym_str(cm), "medicaid_id": m["medicaid_id"],
                             "rate_cell": w.segments[w.seg_at(m, cm)]["medicaid_rate_cell"],
-                            "capitation_amount": money(self.rate(m, cm)), "adjustment_reason": "RETRO ENROLLMENT"})
+                            "capitation_amount": money(paid[cm]), "adjustment_reason": "RETRO ENROLLMENT"})
                 recoup_from = None
                 if m["death"] and dm == m["death_reported"] and dm > sim.ym_of(m["death"]):
                     recoup_from, why = sim.add_months(sim.ym_of(m["death"]), 1), "DEATH"

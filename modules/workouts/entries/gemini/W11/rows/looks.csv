@@ -1,0 +1,3 @@
+id,label,theme,font,chrome,about
+atlas,Cartographic Atlas (Daylight),light,serif+sans,right-rail,Sunlit vellum map preserving classic Black-circle origin & Blue-square destinations
+radar,Radar ATC Scope (Night Ops),dark,mono+sans,right-rail,Midnight air-traffic control scope with phosphor-cyan arcs and live GPU flight traffic

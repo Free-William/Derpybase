@@ -1,0 +1,5 @@
+id,label,kind,target,options,default,about
+origin,Origin airport,select,geo.origin,ATL|ORD|DEN|DFW|BOS|JFK|LAX|SFO|SEA|MIA|MSP|DTW|LAS|CLT|IAH|PHL|PHX|MCO|DCA|SLC,ATL,Selected origin hub (also set directly by clicking any airport on the map)
+radius,Buffer radius (miles),range,geo.radius,50|2800|25,750,Adjustable mile buffer (also adjusted by dragging the glowing rim handle directly on the map)
+geodesic,Route geometry,segmented,route.geodesic,arc|straight,arc,"True spherical great-circle arcs (default, beats Tableau) vs straight chord comparison"
+pulses,GPU flight pulses,toggle,gpu.pulses,on|off,on,Live 60fps canvas flight pulses travelling along active routes (auto-off on reduced motion)

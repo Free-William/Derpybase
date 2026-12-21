@@ -213,6 +213,37 @@
     if (fld(F, d).restricted && !kOf(F, d)) return `${nameOf(F, d)} is restricted and has no small-cell rule, so no view reads it`;
     if (fld(F, d).restricted && F.cells.some(c => R.y.some(m => hasVal(c.st[m])) && c.pop == null)) return `${nameOf(F, d)} is restricted, and this source gives no member count per area, so small cells can't be suppressed`;
     return null; }, score() { return 12; }});
+  mk('waffle', {label: 'Waffle', group: 'Part to whole', check(F, R) {
+    if (R.y.length !== 1) return 'needs exactly one measure';
+    if (!additive(F, R.y[0])) return why.ratioStack(F, R.y[0]);
+    if (fld(F, R.y[0]).cumulative) return `${nameOf(F, R.y[0])} is already a running total; waffle cells of running totals double count`;
+    if (F.dims.length !== 1) return 'needs exactly one dimension (the parts of the whole)';
+    const mv = F.dims.find(d => fld(F, d).multivalued); if (mv) return why.multi(F, mv);
+    if (negIn(F, R.y)) return 'has negative values, and a part-to-whole waffle cannot draw negative proportions. Use bars instead';
+    return null; }, score(F) { return F.dims.length === 1 ? 3 : 0; }});
+  mk('marimekko', {label: 'Marimekko', group: 'Part to whole', check(F, R) {
+    if (!R.y.length) return 'needs a measure';
+    const m = R.y[0], wm = R.widthMeasure || m;
+    if (!additive(F, m) && !fld(F, m).partOfWhole) return why.ratioStack(F, m);
+    if (wm !== m && !additive(F, wm) && !fld(F, wm).partOfWhole) return why.ratioStack(F, wm);
+    if (fld(F, m).cumulative) return `${nameOf(F, m)} is already a running total; a Marimekko of running totals double counts`;
+    if (F.dims.length !== 2) return 'needs exactly two dimensions (column widths and stacked segments)';
+    const mv = F.dims.find(d => fld(F, d).multivalued); if (mv) return why.multi(F, mv);
+    if (negIn(F, wm === m ? [m] : [m, wm])) return 'has negative values, and variable-width areas cannot be negative. Use bars instead';
+    return null; }, score(F) { return F.dims.length === 2 ? 4 : 0; }});
+  const GEO_LAYER_KINDS = new Set(['basemap', 'buffer', 'route', 'destination', 'origin']);
+  mk('geo_layers', {label: 'Layered map', group: 'Geography', check(F, R) {
+    const g = R.geo || {};
+    if (g.radius != null && (!isFinite(+g.radius) || +g.radius < 0)) return `buffer radius must be a non-negative number (got ${g.radius})`;
+    if (Array.isArray(R.layers)) {
+      const bad = R.layers.find(l => !GEO_LAYER_KINDS.has(l.kind));
+      if (bad) return `unknown map layer kind "${bad.kind}" (expected basemap, buffer, route, destination or origin)`;
+    }
+    const latF = g.destLat || 'dest_lat', lonF = g.destLon || 'dest_lon';
+    if (!g.origin || !isFinite(+g.origin.lat) || !isFinite(+g.origin.lon)) return 'needs an origin point with numeric latitude and longitude';
+    const hasCoords = F.cells.some(c => isFinite(+(c.v[latF] ?? c.kv[latF])) && isFinite(+(c.v[lonF] ?? c.kv[lonF])));
+    if (F.cells.length && !hasCoords && !g.allowEmpty) return `needs numeric destination coordinates (${latF}, ${lonF}) on the frame`;
+    return null; }, score() { return 0; }});
 
   // ------------------------------------------------------------------ what each tool can render natively
   // One table for Studio's target setting (Advanced, Tableau native, Power BI native), the exporters and the in-tool
@@ -244,6 +275,9 @@
       graph: N('drawn', 'drawn', ['rows'], {tableau: 'no node-link layout', powerbi: 'no built-in network visual'}),
       crosstab: N('native', 'native', ['rows'], {tableau: 'text table (crosstab) with Analysis > Totals; a ratio total is recomputed only when the measure is an aggregate calculation such as SUM([Paid]) / SUM([Member months]); refused totals and suppressed cells are drawn by DERPYBase', powerbi: 'matrix visual with row and column subtotals; a DIVIDE(SUM(...), SUM(...)) measure is recomputed at each total; refused totals and suppressed cells are drawn by DERPYBase'}),
       map: N('extension', 'extension', ['rows', 'geometry'], {tableau: 'filled map; ZIP3 is not a built-in geographic role, so it needs a spatial file of ZIP3 shapes joined to the data', powerbi: 'filled map (Bing; Microsoft lists the Bing map visuals as scheduled for deprecation, replaced by Azure Maps) cannot geocode ZIP3; the shape map takes a custom TopoJSON but is still a preview feature (checked 2026-12-04)'}),
+      waffle: N('drawn', 'extension', ['rows'], {tableau: 'no waffle mark: requires joining or unioning a 100-row scaffold template table', powerbi: 'no built-in waffle visual; requires AppSource custom visual or SVG DAX measure'}),
+      marimekko: N('drawn', 'extension', ['rows'], {tableau: 'no variable-width bar mark: requires RUNNING_SUM/WINDOW_SUM table calcs on a bar chart', powerbi: 'no built-in Marimekko visual; requires AppSource Mekko custom visual'}),
+      geo_layers: N('native', 'extension', ['rows', 'geometry'], {tableau: 'Mark Layers (2020.4+) plus manual MAKEPOINT/DISTANCE/BUFFER/MAKELINE calculated fields and a parameter action', powerbi: 'Azure Maps reference layers; no built-in geodesic buffer-filter interaction without DAX'}),
       belief: N('extension', 'extension', ['rows', 'cutoffs'], {tableau: 'the line coloured by cutoff is built in, but the value at every cutoff has to come from an extra file DERPYBase computes', powerbi: 'the line with the cutoff as its legend is built in, but the value at every cutoff has to come from an extra file DERPYBase computes'}),
     },
     calc: {
@@ -286,6 +320,10 @@
       flow_nodes: N('drawn', 'drawn', ['rows'], {tableau: 'groups can merge values, but not by dragging one node onto another on the chart', powerbi: 'groups can merge values in the field list, not on the chart'}),
       flow_hy_payer: N('drawn', 'drawn', ['rows'], {tableau: 'Viz in Tooltip shows a chart on hover, but a chart cannot be drawn inside a mark on the canvas', powerbi: 'no visual draws a chart inside each node of a network or map'}),
       flow_hy_strip: N('native', 'extension', ['row_level'], {tableau: 'the strip alone is a Gantt bar chart; linking its rows to travelling dots is drawn', powerbi: 'a Gantt-style strip needs an AppSource custom visual; linking it to travelling dots is drawn'}),
+      spotlight: N('drawn', 'drawn', ['rows'], {tableau: 'Pages shelf filters out non-active members unless paired with a 1=1 self-join workaround', powerbi: 'Play axis filters scatter charts only; no cross-visual spotlight cycle'}),
+      rank_color: N('drawn', 'drawn', ['rows'], {tableau: 'requires a RANK() table calculation on colour with manual compute-using partitioning', powerbi: 'requires a RANKX() DAX measure wired to conditional formatting rules'}),
+      spatial_ops: N('native', 'drawn', ['rows'], {tableau: 'MAKEPOINT, DISTANCE, BUFFER and MAKELINE calculated fields', powerbi: 'no built-in geodesic buffer or great-circle route primitive'}),
+      direct_bind: N('drawn', 'drawn', ['rows'], {tableau: 'requires a parameter, a parameter action and often a helper sheet', powerbi: 'no click-to-parameter write-back on marks'}),
       states: N('drawn', 'drawn', ['rows', 'holds'], {tableau: 'can colour or shape by a state field; the badge, the off-axis ring and the held count are drawn', powerbi: 'can colour by a state field; the badge, the off-axis ring and the held count are drawn'}),
     },
   };
@@ -293,7 +331,7 @@
   DV.NATIVE_LABELS = {
     table: 'Table', line: 'Line', area: 'Area', bar: 'Bars', combo: 'Combo (two axes)', point: 'Scatter and bubble', heat: 'Heatmap', kpi: 'KPI cards',
     box: 'Box and strip', hist: 'Histogram', treemap: 'Treemap', span: 'Spans (Gantt bars)', waterfall: 'Waterfall', pie: 'Donut', tree: 'Tree blocks', sankey: 'Sankey',
-    graph: 'Network', crosstab: 'Crosstab (matrix)', map: 'Filled map', belief: 'Belief over time',
+    graph: 'Network', crosstab: 'Crosstab (matrix)', map: 'Filled map', waffle: 'Waffle chart', marimekko: 'Marimekko', geo_layers: 'Layered geo map', belief: 'Belief over time',
     pct_total: 'Percent of total', running: 'Running total', pop: 'Change vs previous', pop_pct: '% change vs previous', sply: 'Same period last year',
     ytd: 'Year to date', rolling3: 'Rolling 3 periods', rolling12: 'Rolling 12 periods', rank: 'Rank',
     ref_avg: 'Average line', ref_median: 'Median line', ref_target: 'Target line', ref_iqr: 'Middle-half band', ghost: 'Ghost at a prior cutoff',
@@ -303,6 +341,7 @@
     flow_map: 'Flows: nodes on a map', flow_bubbles: 'Flows: bubbles sized by a measure', flow_network: 'Flows: network of links',
     flow_sankey: 'Flows: Sankey bands', flow_alluvial: 'Flows: alluvial steps', flow_dots: 'Flows: members as travelling dots', flow_journeys: 'Flows: journeys through zones on a clock',
     flow_nodes: 'Flows: merge nodes by dragging', flow_hy_payer: 'Flows: a chart inside each node', flow_hy_strip: 'Flows: journey strip beside the dots',
+    spotlight: 'Animated spotlight without filtering', rank_color: 'Colour by live measure rank', spatial_ops: 'Built-in geodesic distance, arcs and buffers', direct_bind: 'Direct mark-to-control binding',
     states: 'Result states on every mark',
   };
   Object.values(DV.NATIVE).forEach(g => Object.entries(g).forEach(([id, e]) => { e.label = DV.NATIVE_LABELS[id] || id; }));
@@ -589,6 +628,76 @@
     out.push(X.grand.id); return out.filter(id => X.rowE.some(r => r.id === id));
   };
   function geoData() { return DV.GEO || root.DVIZ_GEO || null; }
+  function geoUSData() { return DV.GEO_US || root.DVIZ_GEO_US || null; }
+
+  // ------------------------------------------------------------------ spatial primitives (H-SPATIALCALC fix)
+  // Native geodesic distance, bearing destination, buffer polygon ring and great-circle arc interpolation.
+  const RAD = Math.PI / 180, DEG = 180 / Math.PI;
+  const EARTH_R = {mi: 3958.7613, km: 6371.0088};
+  DV.spatial = {
+    EARTH_MI: EARTH_R.mi, EARTH_KM: EARTH_R.km,
+    haversine(lat1, lon1, lat2, lon2, unit = 'mi') {
+      const R = EARTH_R[unit] || EARTH_R.mi;
+      const p1 = lat1 * RAD, p2 = lat2 * RAD, dp = (lat2 - lat1) * RAD, dl = (lon2 - lon1) * RAD;
+      const a = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+      return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+    },
+    destinationPoint(lat, lon, bearingDeg, dist, unit = 'mi') {
+      const R = EARTH_R[unit] || EARTH_R.mi, d = dist / R, b = bearingDeg * RAD, p1 = lat * RAD, l1 = lon * RAD;
+      const sinP2 = Math.sin(p1) * Math.cos(d) + Math.cos(p1) * Math.sin(d) * Math.cos(b);
+      const p2 = Math.asin(Math.max(-1, Math.min(1, sinP2)));
+      const l2 = l1 + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(p1), Math.cos(d) - Math.sin(p1) * Math.sin(p2));
+      return [l2 * DEG, p2 * DEG];
+    },
+    bufferRing(lat, lon, radius, unit = 'mi', steps = 72) {
+      const pts = [];
+      for (let i = 0; i <= steps; i++) pts.push(DV.spatial.destinationPoint(lat, lon, (360 * i) / steps, radius, unit));
+      return pts;
+    },
+    greatCircle(lat1, lon1, lat2, lon2, steps = 24) {
+      const p1 = lat1 * RAD, l1 = lon1 * RAD, p2 = lat2 * RAD, l2 = lon2 * RAD;
+      const v1 = [Math.cos(p1) * Math.cos(l1), Math.cos(p1) * Math.sin(l1), Math.sin(p1)];
+      const v2 = [Math.cos(p2) * Math.cos(l2), Math.cos(p2) * Math.sin(l2), Math.sin(p2)];
+      const dot = Math.max(-1, Math.min(1, v1[0] * v2[0] + v1[1] * v2[1] + v1[2] * v2[2]));
+      const om = Math.acos(dot);
+      if (om < 1e-6) return [[lon1, lat1], [lon2, lat2]];
+      const sinO = Math.sin(om), pts = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps, a = Math.sin((1 - t) * om) / sinO, b = Math.sin(t * om) / sinO;
+        const x = a * v1[0] + b * v2[0], y = a * v1[1] + b * v2[1], z = a * v1[2] + b * v2[2];
+        pts.push([Math.atan2(y, x) * DEG, Math.atan2(z, Math.hypot(x, y)) * DEG]);
+      }
+      return pts;
+    },
+    withinBuffer(items, oLat, oLon, radius, unit = 'mi', getLat = x => x.dest_lat, getLon = x => x.dest_lon) {
+      const out = [];
+      for (const it of items) {
+        const la = +getLat(it), lo = +getLon(it);
+        if (!isFinite(la) || !isFinite(lo)) continue;
+        const dist = DV.spatial.haversine(oLat, oLon, la, lo, unit);
+        if (dist <= radius + 1e-9) out.push(Object.assign({}, it, {distance: dist}));
+      }
+      return out;
+    },
+  };
+
+  // ------------------------------------------------------------------ spotlight & rank-color helpers (H-PAGES, H-RANKCOLOR)
+  DV.spotlightCycle = function (F, o = {}) {
+    const dim = o.dim || F.dims[0], m = o.measure || F.meas[0], order = o.order || 'desc';
+    const tot = new Map();
+    F.cells.forEach(c => { const k = c.kv[dim]; if (k == null) return; const v = hasVal(c.st[m]) ? c.v[m] : 0; tot.set(k, (tot.get(k) || 0) + v); });
+    const rows = [...tot.entries()].map(([value, total]) => ({value, total}));
+    if (order === 'desc') rows.sort((a, b) => b.total - a.total || String(a.value).localeCompare(String(b.value)));
+    else if (order === 'asc') rows.sort((a, b) => a.total - b.total || String(a.value).localeCompare(String(b.value)));
+    else { const ord = DV.valuesOf(F, dim); rows.sort((a, b) => ord.indexOf(a.value) - ord.indexOf(b.value)); }
+    return rows.map((r, i) => ({rank: i + 1, value: r.value, total: r.total}));
+  };
+  DV.rankMap = function (F, dim, measure, dir = 'desc') {
+    const seq = DV.spotlightCycle(F, {dim, measure, order: dir});
+    const out = new Map();
+    seq.forEach(r => out.set(String(r.value), r.rank));
+    return out;
+  };
 
   // ------------------------------------------------------------------ scales
   function niceTicks(lo, hi, n = 5) {
@@ -712,7 +821,19 @@
     // hit areas for the crosshair (one per x band), drawn first so marks sit above them
     if (!mini && (mark === 'line' || mark === 'area' || mark === 'combo')) xkeys.forEach((xk, i) => { g += `<rect x="${r1(X0 + bw * i)}" y="${Y0}" width="${r1(bw)}" height="${r1(Y1 - Y0)}" class="dv-hit" data-band="${i}"/>`; });
     const innerVals = nest.length && !colorD ? DV.valuesOf(Object.assign({}, F, {cells}), xd) : null;
-    const col = (s, j, xk) => s == null ? (innerVals && xk ? ctx.color(xd, JSON.parse(xk)[xs.length - 1], innerVals.indexOf(JSON.parse(xk)[xs.length - 1])) : (opt.color || ctx.color(null, ms[0], 0))) : ctx.color(colorD, s, j);
+    const rankColor = R.colorBy === 'rank' ? DV.rankMap(Object.assign({}, F, {cells}), colorD || xd, ms[0], R.rankDir || 'desc') : null;
+    const rankPal = R.rankPalette || CATS;
+    const col = (s, j, xk) => {
+      if (rankColor) { const rkKey = s != null ? String(s) : (xk ? String(JSON.parse(xk)[xs.length - 1]) : ''); const rk = rankColor.get(rkKey); if (rk != null) return rankPal[(rk - 1) % rankPal.length]; }
+      return s == null ? (innerVals && xk ? ctx.color(xd, JSON.parse(xk)[xs.length - 1], innerVals.indexOf(JSON.parse(xk)[xs.length - 1])) : (opt.color || ctx.color(null, ms[0], 0))) : ctx.color(colorD, s, j);
+    };
+    const spot = R.spotlight && R.spotlight.active != null ? R.spotlight : null;
+    const spotOf = (c, s) => {
+      if (!spot) return {cls: '', op: null};
+      const sd = spot.dim || colorD || xd, val = c.kv[sd] != null ? c.kv[sd] : s;
+      const hit = Array.isArray(spot.active) ? spot.active.includes(val) : String(val) === String(spot.active);
+      return hit ? {cls: ' dv-spot-on', op: null} : {cls: ' dv-spot-dim', op: spot.dimOpacity != null ? spot.dimOpacity : 0.22};
+    };
     const label = (xk, s) => { const kv = JSON.parse(xk); return xs.map((d, i) => ctx.lab(d, kv[i])).join(' › ') + (s != null ? ' · ' + ctx.lab(colorD, s) : ''); };
     const tipFor = (c, m, xk, s) => ({lines: [label(xk, s), `${nameOf(F, m)}: ${hasVal(c.st[m]) ? fmtOf(F, m, c.v[m]) : DV.STATES[c.st[m]]}`, ...stateLine(F, m, c), c.inc ? 'still filling at this cutoff (R-LAG-90)' : ''].filter(Boolean), k: c.k, m: c.drillM || m, cf: ctx.cf(c, colorD || xd), series: s, band: xkeys.indexOf(xk)});
     const noneY = Y1 + (mini ? 0 : 7);
@@ -737,9 +858,11 @@
           else { y0 = baseY; y1 = y(v); }
           const top = Math.min(y0, y1), h = Math.max(v === 0 ? 0 : .8, Math.abs(y1 - y0));
           const inc = !mature(F, xd, JSON.parse(xk)[xs.length - 1]);
-          const tip = Object.assign(tipFor(c, m, xk, s), {delay: i * ctx.stagger + j * 20, cls: 'dv-bar', edit: stacked || mark === 'combo' || fld(F, m).rank || fld(F, m).derived ? null : {type: 'bar', m, cell: c, scale: {lo, hi, p0: Y1, p1: Y0}}});
+          const tip = Object.assign(tipFor(c, m, xk, s), {delay: i * ctx.stagger + j * 20, cls: 'dv-bar' + spotOf(c, s).cls, edit: stacked || mark === 'combo' || fld(F, m).rank || fld(F, m).derived ? null : {type: 'bar', m, cell: c, scale: {lo, hi, p0: Y1, p1: Y0}}});
+          const sp = spotOf(c, s);
           if (v === 0) { g += `<rect x="${r1(x)}" y="${r1(baseY - 1)}" width="${r1(Math.max(1, gw))}" height="2" fill="${col(s, j)}"${markAttrs(ctx, tip)}/>`; return; }
-          g += `<rect x="${r1(x)}" y="${r1(top)}" width="${r1(Math.max(1, gw))}" height="${r1(h)}" rx="${mini ? 0 : Math.min(2, gw / 6)}" fill="${col(s, j, xk)}"${inc || st === 'immature' ? ' fill-opacity=".5"' : ''}${markAttrs(ctx, tip)}/>`;
+          const fop = sp.op != null ? sp.op : (inc || st === 'immature' ? '.5' : null);
+          g += `<rect x="${r1(x)}" y="${r1(top)}" width="${r1(Math.max(1, gw))}" height="${r1(h)}" rx="${mini ? 0 : Math.min(2, gw / 6)}" fill="${col(s, j, xk)}"${fop != null ? ` fill-opacity="${fop}"` : ''}${markAttrs(ctx, tip)}/>`;
           if (inc || st === 'immature') g += `<rect x="${r1(x)}" y="${r1(top)}" width="${r1(Math.max(1, gw))}" height="${r1(h)}" fill="url(#${st === 'immature' ? 'd' : 'h'}${u})" pointer-events="none"/>`;
           if (st === 'partial' && !mini) partials.push([x + gw / 2, v >= 0 ? top - 7 : top + h + 7, i * ctx.stagger + j * 20 + 300]);
           if (ctx.labels && !mini && !stacked && bw > 26) g += T(x + gw / 2, v >= 0 ? top - (st === 'partial' ? 15 : 4) : top + h + 12, fmtOf(F, m, v), {a: 'middle', c: 'dv-t dv-lbl'});
@@ -1207,6 +1330,357 @@
     return {svg: g, legend, note: esc(note)};
   }
 
+  // ------------------------------------------------------------------ horizontal bar panel (spotlight + rank color native)
+  function hbarPanel(F, R, cells, box, ctx, opt) {
+    const xd = Array.isArray(R.x) ? R.x[R.x.length - 1] : R.x, m = opt.m, colorD = R.color, mini = ctx.mini;
+    const rankAll = DV.rankMap(Object.assign({}, F, {cells}), xd, m, R.rankDir || 'desc');
+    const colorRank = R.colorBy === 'rank' ? DV.rankMap(Object.assign({}, F, {cells}), colorD || xd, m, R.rankDir || 'desc') : null;
+    const rankPal = R.rankPalette || CATS;
+    let items = cells.filter(c => c.kv[xd] != null).slice();
+    if (R.sort === 'desc') items.sort((a, b) => (hasVal(b.st[m]) ? b.v[m] : -1e18) - (hasVal(a.st[m]) ? a.v[m] : -1e18));
+    else if (R.sort === 'asc') items.sort((a, b) => (hasVal(a.st[m]) ? a.v[m] : 1e18) - (hasVal(b.st[m]) ? b.v[m] : 1e18));
+    const L = mini ? 2 : Math.min(165, Math.max(92, 16 + 6.4 * Math.max(...items.map(c => String(ctx.lab(xd, c.kv[xd])).length), 4)));
+    const Rt = mini ? 2 : 76, Tp = mini ? 2 : 12, B = mini ? 2 : 26;
+    const X0 = box.x + L, X1 = box.x + box.w - Rt, Y0 = box.y + Tp, Y1 = box.y + box.h - B;
+    const vals = items.filter(c => hasVal(c.st[m])).map(c => c.v[m]);
+    const ticks = niceTicks(Math.min(0, ...vals), Math.max(0, ...vals, 1e-9), mini ? 2 : 5);
+    const x = lin(ticks[0], ticks[ticks.length - 1], X0, X1), xZero = x(0);
+    const rh = (Y1 - Y0) / Math.max(1, items.length), bh = Math.max(4, Math.min(24, rh * .72));
+    const series = colorD ? DV.valuesOf(Object.assign({}, F, {cells}), colorD) : [null];
+    const spot = R.spotlight && R.spotlight.active != null ? R.spotlight : null;
+    let g = '';
+    if (!mini) ticks.forEach(t => { const xx = x(t); g += `<line x1="${r1(xx)}" x2="${r1(xx)}" y1="${Y0}" y2="${Y1}" class="${t === 0 ? 'dv-zero' : 'dv-grid'}"/>` + T(xx, Y1 + 15, axOf(F, m, t), {a: 'middle', c: 'dv-t dv-ax'}); });
+    items.forEach((c, i) => {
+      const cy = Y0 + rh * (i + .5), yTop = cy - bh / 2, s = colorD ? c.kv[colorD] : null, j = s != null ? series.indexOf(s) : i;
+      const rkKey = s != null ? String(s) : String(c.kv[xd]);
+      const col = colorRank && colorRank.has(rkKey) ? rankPal[(colorRank.get(rkKey) - 1) % rankPal.length] : (s != null ? ctx.color(colorD, s, j) : ctx.color(xd, c.kv[xd], i));
+      const sd = spot ? (spot.dim || colorD || xd) : null;
+      const hit = !spot || (Array.isArray(spot.active) ? spot.active.includes(c.kv[sd]) : String(c.kv[sd]) === String(spot.active));
+      const op = hit ? 1 : (spot.dimOpacity != null ? spot.dimOpacity : 0.2);
+      if (!mini) g += T(X0 - 8, cy + 3.8, clip(ctx.lab(xd, c.kv[xd]), 22), {a: 'end', c: 'dv-t ' + (hit ? 'dv-ax2' : 'dv-ax'), fill: hit ? null : '#8a8a94'});
+      if (!hasVal(c.st[m])) return;
+      const v = c.v[m], xv = x(v), bx = Math.min(xZero, xv), bw = Math.max(1.5, Math.abs(xv - xZero));
+      const lines = [ctx.lab(xd, c.kv[xd]) + (s != null ? ' · ' + ctx.lab(colorD, s) : ''), `${nameOf(F, m)}: ${fmtOf(F, m, v)}`, `Rank #${rankAll.get(String(c.kv[xd])) || i + 1}`, ...stateLine(F, m, c)];
+      g += `<rect x="${r1(bx)}" y="${r1(yTop)}" width="${r1(bw)}" height="${r1(bh)}" rx="${mini ? 0 : 3}" fill="${col}" fill-opacity="${op}"${markAttrs(ctx, {lines, k: c.k, m, series: s, kv: c.kv, cls: 'dv-bar' + (hit ? ' dv-spot-on' : ' dv-spot-dim'), delay: i * ctx.stagger})}/>`;
+      if (!mini && ctx.labels !== false) g += T(Math.max(xZero, xv) + 6, cy + 3.8, fmtOf(F, m, v), {c: 'dv-t dv-lbl', fill: hit ? null : '#8a8a94'});
+    });
+    return {svg: g, series, colorD};
+  }
+
+  // ------------------------------------------------------------------ waffle chart: part-to-whole without a 100-row scaffold (H-SCAFFOLD fix)
+  function hamiltonAllocate(shares, total) {
+    const raw = shares.map(p => p * total), floors = raw.map(x => Math.floor(x));
+    let rem = total - floors.reduce((a, b) => a + b, 0);
+    const order = raw.map((x, i) => [x - floors[i], i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+    for (let k = 0; k < rem && k < order.length; k++) floors[order[k][1]] += 1;
+    return floors;
+  }
+  function wafflePanel(F, R, box, ctx) {
+    const d = F.dims[0], m = R.y[0], mini = ctx.mini;
+    const cfg = Object.assign({grid: 10, shape: 'square', mode: 'multiples', rounding: 'exact', fillDirection: 'bottom-up', showBans: true}, R.waffle || {});
+    const G = Math.max(2, Math.min(20, +cfg.grid || 10)), N = G * G;
+    const order = DV.valuesOf(F, d);
+    const rows = order.map((val, idx) => {
+      const c = F.cells.find(x => x.kv[d] === val) || {k: null, kv: {[d]: val}, v: {[m]: null}, st: {[m]: 'none'}, held: {}};
+      return {val, idx, c, v: hasVal(c.st[m]) ? Math.max(0, c.v[m]) : 0, st: c.st[m]};
+    });
+    if (R.sort === 'desc') rows.sort((a, b) => b.v - a.v);
+    else if (R.sort === 'asc') rows.sort((a, b) => a.v - b.v);
+    const total = rows.reduce((a, r) => a + r.v, 0) || 1;
+    const shares = rows.map(r => r.v / total);
+    const indep = shares.map(p => Math.round(p * N));
+    const ham = hamiltonAllocate(shares, N);
+    const diag = {
+      grid: G, totalCells: N, totalValue: total,
+      sumIndependent: indep.reduce((a, b) => a + b, 0),
+      sumHamilton: ham.reduce((a, b) => a + b, 0),
+      parts: rows.map((r, i) => ({value: r.val, raw: r.v, share: shares[i], pctExact: shares[i] * 100, cellsExact: shares[i] * N, cellsIndependent: indep[i], cellsHamilton: ham[i]})),
+    };
+    const emptyFill = cfg.emptyColor || 'var(--dv-waffle-empty, #e6e4de)';
+    let g = '';
+    const tileShape = (x, y, sz, fill, op, extraAttrs) => cfg.shape === 'circle'
+      ? `<circle cx="${r1(x + sz / 2)}" cy="${r1(y + sz / 2)}" r="${r1(sz * .44)}" fill="${fill}"${op != null ? ` fill-opacity="${op}"` : ''}${extraAttrs || ''}/>`
+      : `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(sz)}" height="${r1(sz)}" rx="${mini ? 0 : Math.max(1.5, sz * .16)}" fill="${fill}"${op != null ? ` fill-opacity="${op}"` : ''}${extraAttrs || ''}/>`;
+    const cellXY = (ox, oy, sz, gap, idx) => {
+      const col = idx % G, row = Math.floor(idx / G);
+      const r = cfg.fillDirection === 'top-down' ? row : (G - 1 - row);
+      return [ox + col * (sz + gap), oy + r * (sz + gap)];
+    };
+
+    if (cfg.mode === 'mosaic') {
+      const counts = cfg.rounding === 'independent' ? indep : ham;
+      const banH = mini || !cfg.showBans ? 6 : 64;
+      const side = Math.min(box.w - 32, box.h - banH - 16), gap = mini ? 1 : Math.max(2, side * .018);
+      const sz = (side - gap * (G - 1)) / G, ox = box.x + (box.w - side) / 2, oy = box.y + 8;
+      let cursor = 0;
+      rows.forEach((r, ri) => {
+        const col = ctx.color(d, r.val, ri), cnt = counts[ri];
+        const lines = [ctx.lab(d, r.val), `${nameOf(F, m)}: ${fmtOf(F, m, r.v)} (${(shares[ri] * 100).toFixed(2)}%)`, `Mosaic cells: ${cnt} of ${N} (${cfg.rounding === 'independent' ? 'independent rounding' : 'Hamilton largest-remainder'})`, ...stateLine(F, m, r.c)];
+        g += `<g class="dv-waffle-grp"${markAttrs(ctx, {lines, k: r.c.k, m, series: r.val, kv: r.c.kv, cls: 'dv-waffle-part', delay: ri * 40})}>`;
+        for (let k = 0; k < cnt && cursor < N; k++, cursor++) {
+          const [cx, cy] = cellXY(ox, oy, sz, gap, cursor);
+          g += tileShape(cx, cy, sz, col, r.st === 'immature' ? .55 : 1);
+        }
+        g += '</g>';
+      });
+      while (cursor < N) { const [cx, cy] = cellXY(ox, oy, sz, gap, cursor++); g += tileShape(cx, cy, sz, emptyFill, 1); }
+      if (!mini && cfg.showBans) {
+        const bw = box.w / Math.max(1, rows.length), by = oy + side + 26;
+        rows.forEach((r, ri) => {
+          const cx = box.x + bw * (ri + .5), col = ctx.color(d, r.val, ri);
+          g += T(cx, by, `${(shares[ri] * 100).toFixed(1)}%`, {a: 'middle', c: 'dv-t dv-waffle-ban', fs: 22, w: 700, fill: col});
+          g += T(cx, by + 18, `${ctx.lab(d, r.val)} (${ham[ri]}/${N})`, {a: 'middle', c: 'dv-t dv-ax2', fs: 12});
+        });
+      }
+    } else {
+      const k = Math.max(1, rows.length), padX = mini ? 4 : 24, slotW = (box.w - padX * 2) / k;
+      const banH = mini || !cfg.showBans ? 4 : 74;
+      const maxSide = Math.min(slotW - (mini ? 6 : 26), box.h - banH - 22);
+      const gap = mini ? 1 : Math.max(2, maxSide * .022), sz = (maxSide - gap * (G - 1)) / G;
+      const oy = box.y + (mini ? 2 : 12);
+      rows.forEach((r, ri) => {
+        const ox = box.x + padX + slotW * ri + (slotW - maxSide) / 2, col = ctx.color(d, r.val, ri);
+        const exact = shares[ri] * N, fillCnt = cfg.rounding === 'hamilton' ? ham[ri] : cfg.rounding === 'independent' ? indep[ri] : exact;
+        const full = Math.floor(fillCnt + 1e-9), frac = cfg.rounding === 'exact' ? Math.max(0, fillCnt - full) : 0;
+        const lines = [ctx.lab(d, r.val), `${nameOf(F, m)}: ${fmtOf(F, m, r.v)} (${(shares[ri] * 100).toFixed(2)}%)`, `Grid fill: ${cfg.rounding === 'exact' ? `${exact.toFixed(2)} / ${N} cells (fractional edge)` : `${Math.round(fillCnt)} / ${N} cells (${cfg.rounding})`}`, ...stateLine(F, m, r.c)];
+        g += `<g class="dv-waffle-panel"${markAttrs(ctx, {lines, k: r.c.k, m, series: r.val, kv: r.c.kv, cls: 'dv-waffle-part', delay: ri * 50})}>`;
+        for (let idx = 0; idx < N; idx++) {
+          const [cx, cy] = cellXY(ox, oy, sz, gap, idx);
+          if (idx < full) g += tileShape(cx, cy, sz, col, r.st === 'immature' ? .55 : 1);
+          else if (idx === full && frac > 0.015) {
+            g += tileShape(cx, cy, sz, emptyFill, 1);
+            const cid = `wf${ctx.uid}_${ri}_${idx}`;
+            g += `<clipPath id="${cid}"><rect x="${r1(cx)}" y="${r1(cy)}" width="${r1(sz * frac)}" height="${r1(sz)}"/></clipPath>`;
+            g += `<g clip-path="url(#${cid})">${tileShape(cx, cy, sz, col, 1)}</g>`;
+          } else g += tileShape(cx, cy, sz, emptyFill, 1);
+        }
+        if (r.st === 'partial' && !mini) g += badge(ox + maxSide - 4, oy + 4);
+        if (!mini && cfg.showBans) {
+          const cx = ox + maxSide / 2, by = oy + maxSide + 32;
+          const pctStr = cfg.rounding === 'exact' ? `${(shares[ri] * 100).toFixed(1)}%` : `${Math.round(fillCnt)}%`;
+          g += T(cx, by, pctStr, {a: 'middle', c: 'dv-t dv-waffle-ban', fs: 26, w: 700, fill: col});
+          g += T(cx, by + 19, ctx.lab(d, r.val), {a: 'middle', c: 'dv-t dv-ax2', fs: 13, w: 600});
+          g += T(cx, by + 35, fmtOf(F, m, r.v), {a: 'middle', c: 'dv-t dv-ax', fs: 11});
+        }
+        g += '</g>';
+      });
+    }
+    const note = !mini && diag.sumIndependent !== N
+      ? `Rounding check: independent integer percentages sum to ${diag.sumIndependent}% (${indep.join(' + ')}); exact shares sum to 100.0% and Hamilton largest-remainder sums to ${diag.sumHamilton}% (${ham.join(' + ')}).`
+      : '';
+    return {svg: g, series: rows.map(r => r.val), colorD: d, diag, note};
+  }
+
+  // ------------------------------------------------------------------ Marimekko chart: variable-width stacked bars without RUNNING_SUM (H-RUNNINGSUM, H-TABLECALCONLY fix)
+  function marimekkoPanel(F, R, box, ctx) {
+    const xd = Array.isArray(R.x) ? R.x[0] : R.x, cd = R.color || F.dims.find(d => d !== xd), m = R.y[0], wm = R.widthMeasure || null, mini = ctx.mini;
+    const cfg = Object.assign({gap: 2, parityLine: 0.5, pipelineLens: false, calloutMinPx: 44}, R.marimekko || {});
+    const cols = DV.valuesOf(F, xd), segs = DV.valuesOf(F, cd);
+    const L = mini ? 2 : 52, Rt = mini ? 2 : 28, Tp = mini ? 2 : 66, B = mini ? 2 : 86;
+    const X0 = box.x + L, X1 = box.x + box.w - Rt, Y0 = box.y + Tp, Y1 = box.y + box.h - B;
+    const Wp = Math.max(10, X1 - X0), Hp = Math.max(10, Y1 - Y0);
+
+    const colData = cols.map(xv => {
+      const cRows = F.cells.filter(c => c.kv[xd] === xv);
+      let wVal = 0;
+      if (wm) {
+        const wCell = cRows.find(c => hasVal(c.st[wm]) && c.v[wm] != null);
+        wVal = wCell ? Math.max(0, wCell.v[wm]) : 0;
+      } else {
+        wVal = cRows.reduce((a, c) => a + (hasVal(c.st[m]) ? Math.max(0, c.v[m]) : 0), 0);
+      }
+      const segRows = segs.map(sv => {
+        const c = cRows.find(x => x.kv[cd] === sv);
+        return {sv, c, v: c && hasVal(c.st[m]) ? Math.max(0, c.v[m]) : 0, st: c ? c.st[m] : 'none'};
+      });
+      const hSum = segRows.reduce((a, s) => a + s.v, 0) || 1;
+      return {xv, wVal, hSum, segRows};
+    });
+    if (R.sort === 'desc') colData.sort((a, b) => b.wVal - a.wVal);
+    else if (R.sort === 'asc') colData.sort((a, b) => a.wVal - b.wVal);
+    const rawWSum = colData.reduce((a, c) => a + c.wVal, 0) || 1;
+    const gap = mini ? 0.5 : Math.min(cfg.gap, Wp / Math.max(1, colData.length * 10));
+    const usableW = Math.max(10, Wp - gap * Math.max(0, colData.length - 1));
+
+    let g = '';
+    if (!mini) {
+      [0, .25, .5, .75, 1].forEach(t => {
+        const yy = Y1 - Hp * t;
+        g += `<line x1="${r1(X0)}" x2="${r1(X1)}" y1="${r1(yy)}" y2="${r1(yy)}" class="${t === 0 ? 'dv-zero' : 'dv-grid'}"/>` + T(X0 - 8, yy + 3.5, Math.round(t * 100) + '%', {a: 'end', c: 'dv-t dv-ax'});
+      });
+    }
+    let curX = X0;
+    const diagCols = [], lensPts = [], narrowTop = [], narrowBot = [];
+    colData.forEach((cdObj, ci) => {
+      const normShare = cdObj.wVal / rawWSum;
+      const cw = Math.max(2, usableW * normShare);
+      const xStart = curX, xMid = xStart + cw / 2;
+      curX += cw + gap;
+      let yCur = Y1;
+      const segInfo = [];
+      cdObj.segRows.forEach((sr, si) => {
+        const hShare = sr.v / cdObj.hSum;
+        const sh = Hp * hShare;
+        const yTop = yCur - sh;
+        const col = ctx.color(cd, sr.sv, si);
+        const joint = normShare * hShare;
+        const rawPct = wm && fld(F, wm).partOfWhole ? cdObj.wVal : normShare;
+        const lines = [
+          `${ctx.lab(xd, cdObj.xv)} · ${ctx.lab(cd, sr.sv)}`,
+          `Within ${ctx.lab(xd, cdObj.xv)}: ${(hShare * 100).toFixed(1)}%${sr.c && !fld(F, m).partOfWhole ? ` (${fmtOf(F, m, sr.v)})` : ''}`,
+          `Column width (${nameOf(F, xd)} share): ${(rawPct * 100).toFixed(1)}%${Math.abs(rawWSum - 1) > 0.002 && wm ? ` (normalized ${(normShare * 100).toFixed(1)}%)` : ''}`,
+          `Joint share of total area: ${(joint * 100).toFixed(2)}%`,
+          ...(sr.c ? stateLine(F, m, sr.c) : []),
+        ];
+        g += `<rect x="${r1(xStart)}" y="${r1(yTop)}" width="${r1(cw)}" height="${r1(Math.max(0.5, sh))}" fill="${col}" fill-opacity="${sr.st === 'immature' ? .55 : .92}" stroke="#fff" stroke-width="${mini ? 0.4 : 1}"${markAttrs(ctx, {lines, k: sr.c ? sr.c.k : null, m, series: sr.sv, kv: {[xd]: cdObj.xv, [cd]: sr.sv}, cls: 'dv-mekko-cell', delay: ci * 28 + si * 18})}/>`;
+        if (!mini && cw >= cfg.calloutMinPx && sh >= 22) {
+          g += T(xMid, yTop + sh / 2 + 4, `${Math.round(hShare * 100)}%`, {a: 'middle', c: 'dv-t dv-tml', fs: cw > 70 ? 12 : 10.5});
+        }
+        if (si === 0) lensPts.push([xMid, yTop, hShare, cdObj.xv]);
+        segInfo.push({seg: sr.sv, hShare, joint, raw: sr.v});
+        yCur = yTop;
+      });
+      const wLabel = wm && fld(F, wm).partOfWhole ? `${Math.round(cdObj.wVal * 100)}%` : `${(normShare * 100).toFixed(1)}%`;
+      if (!mini) {
+        if (cw >= cfg.calloutMinPx) {
+          g += T(xMid, Y0 - 10, wLabel, {a: 'middle', c: 'dv-t dv-ax2', fs: 11});
+          g += T(xMid, Y1 + 18, clip(ctx.lab(xd, cdObj.xv), Math.max(6, Math.floor(cw / 6.8))), {a: 'middle', c: 'dv-t dv-ax2', fs: 11});
+        } else {
+          narrowTop.push({xMid, label: wLabel, xv: cdObj.xv, h0: cdObj.segRows[0] ? Math.round((cdObj.segRows[0].v / cdObj.hSum) * 100) + '%' : ''});
+          narrowBot.push({xMid, label: `${ctx.lab(xd, cdObj.xv)} (${wLabel})`});
+        }
+      }
+      diagCols.push({x: cdObj.xv, widthRaw: cdObj.wVal, widthNorm: normShare, segments: segInfo});
+    });
+    if (!mini && narrowTop.length) {
+      narrowTop.forEach((nt, idx) => {
+        const ty = Y0 - 10 - idx * 14;
+        g += `<line x1="${r1(nt.xMid)}" y1="${r1(Y0 - 2)}" x2="${r1(nt.xMid)}" y2="${r1(ty + 2)}" class="dv-conn"/>`;
+        g += T(nt.xMid, ty, `${nt.label} (${nt.h0})`, {a: 'end', c: 'dv-t dv-ax2', fs: 10});
+      });
+    }
+    if (!mini && narrowBot.length) {
+      narrowBot.forEach((nb, idx) => {
+        const ty = Y1 + 36 + idx * 16;
+        g += `<line x1="${r1(nb.xMid)}" y1="${r1(Y1 + 2)}" x2="${r1(nb.xMid)}" y2="${r1(ty - 9)}" class="dv-conn"/>`;
+        g += T(nb.xMid, ty, nb.label, {a: 'end', c: 'dv-t dv-ax2', fs: 10.5});
+      });
+    }
+    if (cfg.parityLine != null && isFinite(cfg.parityLine)) {
+      const py = Y1 - Hp * cfg.parityLine;
+      g += `<line x1="${r1(X0)}" x2="${r1(X1)}" y1="${r1(py)}" y2="${r1(py)}" class="dv-refline" stroke-dasharray="5 4"/>`;
+      if (!mini) g += T(X1 - 4, py - 5, `${Math.round(cfg.parityLine * 100)}% parity`, {a: 'end', c: 'dv-t dv-ref', fs: 10});
+    }
+    if (!mini && cfg.pipelineLens && lensPts.length > 1) {
+      const pathD = 'M' + lensPts.map(p => `${r1(p[0])},${r1(p[1])}`).join('L');
+      g += `<path d="${pathD}" fill="none" stroke="var(--dv-lens-stroke, #111827)" stroke-width="2.2" stroke-dasharray="4 3" opacity=".88" pointer-events="none"/>`;
+      lensPts.forEach(p => {
+        g += `<circle cx="${r1(p[0])}" cy="${r1(p[1])}" r="3.8" fill="#fff" stroke="var(--dv-lens-stroke, #111827)" stroke-width="2" pointer-events="none"/>`;
+      });
+    }
+    const rawPctSum = wm && fld(F, wm).partOfWhole ? Math.round(rawWSum * 1000) / 10 : 100;
+    const note = !mini && wm && fld(F, wm).partOfWhole && Math.abs(rawPctSum - 100) > 0.05
+      ? `Source integrity note: published column totals sum to ${rawPctSum}% due to source rounding; column widths are proportionally normalized to 100% of plot width while tooltips preserve exact published figures.`
+      : '';
+    return {svg: g, series: segs, colorD: cd, columns: diagCols, rawWidthSum: rawWSum, note};
+  }
+
+  // ------------------------------------------------------------------ layered geo map: first-class mark layers + native geodesic spatial ops (H-MARKLAYERS, H-SPATIALCALC, H-PARAMACTION fix)
+  function geoLayersPanel(F, R, box, ctx) {
+    const gCfg = R.geo || {}, mini = ctx.mini;
+    const unit = gCfg.unit || 'mi', radius = gCfg.radius != null ? +gCfg.radius : 500;
+    const oLat = +gCfg.origin.lat, oLon = +gCfg.origin.lon, oCode = gCfg.origin.code || 'Origin', oLabel = gCfg.origin.label || oCode;
+    const latF = gCfg.destLat || 'dest_lat', lonF = gCfg.destLon || 'dest_lon';
+    const dCodeF = gCfg.destCode || F.dims[0] || 'dest';
+    const pad = mini ? 4 : 18;
+    const b = gCfg.bounds || {minLon: -125.5, maxLon: -66.5, minLat: 24.0, maxLat: 49.8};
+    const lat0 = (b.minLat + b.maxLat) / 2, cos0 = Math.cos(lat0 * RAD);
+    const spanX = (b.maxLon - b.minLon) * cos0, spanY = b.maxLat - b.minLat;
+    const innerW = box.w - pad * 2, innerH = box.h - pad * 2;
+    const sc = Math.min(innerW / spanX, innerH / spanY);
+    const ox = box.x + pad + (innerW - spanX * sc) / 2, oy = box.y + pad + (innerH - spanY * sc) / 2;
+    const proj = (lon, lat) => [ox + (lon - b.minLon) * cos0 * sc, oy + (b.maxLat - lat) * sc];
+    const unproj = (px, py) => [b.minLon + (px - ox) / (cos0 * sc), b.maxLat - (py - oy) / sc];
+
+    const defaultLayers = [
+      {id: 'basemap', label: 'US States', kind: 'basemap', visible: true, zOrder: 1},
+      {id: 'buffer', label: 'Buffer Area', kind: 'buffer', visible: true, zOrder: 2, color: '#3b82f6', opacity: 0.14},
+      {id: 'route', label: 'Flight Routes', kind: 'route', visible: true, zOrder: 3, color: '#2563eb', opacity: 0.55, geodesic: true},
+      {id: 'destination', label: 'Destinations', kind: 'destination', visible: true, zOrder: 4, shape: 'square', color: '#1d4ed8', size: 7},
+      {id: 'origin', label: 'Origin Airport', kind: 'origin', visible: true, zOrder: 5, shape: 'circle', color: '#111111', size: 8},
+    ];
+    const layers = (Array.isArray(R.layers) && R.layers.length ? R.layers : defaultLayers).slice().sort((a, b) => (a.zOrder || 0) - (b.zOrder || 0));
+
+    const inBuf = [], outBuf = [];
+    F.cells.forEach(c => {
+      const la = +(c.v[latF] ?? c.kv[latF]), lo = +(c.v[lonF] ?? c.kv[lonF]);
+      if (!isFinite(la) || !isFinite(lo)) return;
+      const dist = DV.spatial.haversine(oLat, oLon, la, lo, unit);
+      const rec = {c, lat: la, lon: lo, dist, code: c.kv[dCodeF] || c.k};
+      if (dist <= radius + 1e-9) inBuf.push(rec); else outBuf.push(rec);
+    });
+    inBuf.sort((a, b) => a.dist - b.dist);
+
+    const [opx, opy] = proj(oLon, oLat);
+    let g = `<clipPath id="glc${ctx.uid}"><rect x="${r1(box.x)}" y="${r1(box.y)}" width="${r1(box.w)}" height="${r1(box.h)}"/></clipPath><g clip-path="url(#glc${ctx.uid})">`;
+    const usGeo = geoUSData();
+    const ringPts = DV.spatial.bufferRing(oLat, oLon, radius, unit, 72);
+    const eastRim = DV.spatial.destinationPoint(oLat, oLon, 90, radius, unit);
+    const [rimX, rimY] = proj(eastRim[0], eastRim[1]);
+
+    layers.forEach(ly => {
+      if (ly.visible === false) return;
+      if (ly.kind === 'basemap' && usGeo) {
+        g += `<g class="dv-gl-basemap" data-layer="${esc(ly.id)}" aria-hidden="true">`;
+        usGeo.states.forEach(st => {
+          const pd = st.rings.map(rg => 'M' + rg.map(([lo, la]) => { const [px, py] = proj(lo, la); return `${r1(px)},${r1(py)}`; }).join('L') + 'Z').join('');
+          g += `<path d="${pd}" fill="${ly.fill || 'var(--dv-map-land, #f4f1ea)'}" stroke="${ly.stroke || 'var(--dv-map-border, #cbc5b8)'}" stroke-width="${mini ? 0.5 : 0.95}"/>`;
+        });
+        g += '</g>';
+      } else if (ly.kind === 'buffer') {
+        const pd = 'M' + ringPts.map(([lo, la]) => { const [px, py] = proj(lo, la); return `${r1(px)},${r1(py)}`; }).join('L') + 'Z';
+        g += `<g class="dv-gl-buffer" data-layer="${esc(ly.id)}"><path d="${pd}" fill="${ly.color || '#3b82f6'}" fill-opacity="${ly.opacity != null ? ly.opacity : 0.14}" stroke="${ly.stroke || ly.color || '#2563eb'}" stroke-width="1.8" stroke-dasharray="6 4"/>`;
+        if (!mini && gCfg.rimHandle !== false) {
+          g += `<circle cx="${r1(rimX)}" cy="${r1(rimY)}" r="6.5" fill="#fff" stroke="${ly.stroke || ly.color || '#2563eb'}" stroke-width="2.2" class="dv-rim-handle" data-dv-rim="1" role="slider" aria-label="Drag to adjust buffer radius (${Math.round(radius)} ${unit})" tabindex="-1"/>`;
+        }
+        g += '</g>';
+      } else if (ly.kind === 'route') {
+        const geodesic = ly.geodesic !== false;
+        g += `<g class="dv-gl-routes" data-layer="${esc(ly.id)}">`;
+        inBuf.forEach((rec, i) => {
+          const pts = geodesic ? DV.spatial.greatCircle(oLat, oLon, rec.lat, rec.lon, 20) : [[oLon, oLat], [rec.lon, rec.lat]];
+          const pd = 'M' + pts.map(([lo, la]) => { const [px, py] = proj(lo, la); return `${r1(px)},${r1(py)}`; }).join('L');
+          const airlines = rec.c.v.airlines != null ? rec.c.v.airlines : null;
+          const sw = airlines ? Math.min(3.4, 0.9 + Math.sqrt(airlines) * 0.7) : (ly.strokeWidth || 1.35);
+          const lines = [`${oCode} → ${rec.code}${rec.c.kv.dest_city ? ' (' + rec.c.kv.dest_city + ')' : ''}`, `Geodesic distance: ${Math.round(rec.dist).toLocaleString()} ${unit}`, ...(airlines != null ? [`Airlines on route: ${airlines}`] : [])];
+          g += `<path d="${pd}" fill="none" stroke="${ly.color || '#2563eb'}" stroke-opacity="${ly.opacity != null ? ly.opacity : 0.55}" stroke-width="${r1(sw)}" stroke-linecap="round"${markAttrs(ctx, {lines, k: rec.c.k, m: 'distance', kv: rec.c.kv, role: 'route', cls: 'dv-gl-arc', delay: Math.min(300, i * 6)})}/>`;
+        });
+        g += '</g>';
+      } else if (ly.kind === 'destination') {
+        const sz = mini ? 3 : (ly.size || 7.2);
+        g += `<g class="dv-gl-dests" data-layer="${esc(ly.id)}">`;
+        inBuf.forEach((rec, i) => {
+          const [px, py] = proj(rec.lon, rec.lat);
+          const airlines = rec.c.v.airlines != null ? rec.c.v.airlines : null;
+          const lines = [`Destination: ${rec.code}${rec.c.kv.dest_name ? ' — ' + rec.c.kv.dest_name : ''}`, ...(rec.c.kv.dest_city ? [`City: ${rec.c.kv.dest_city}`] : []), `Distance from ${oCode}: ${Math.round(rec.dist).toLocaleString()} ${unit}`, ...(airlines != null ? [`Airlines: ${airlines}`] : []), 'Click to set as new origin'];
+          const attrs = markAttrs(ctx, {lines, k: rec.c.k, m: 'distance', kv: rec.c.kv, selectValue: rec.code, bind: 'origin', cls: 'dv-gl-dest', delay: Math.min(300, i * 6)});
+          if (ly.shape === 'circle') g += `<circle cx="${r1(px)}" cy="${r1(py)}" r="${r1(sz / 2)}" fill="${ly.color || '#1d4ed8'}" stroke="#fff" stroke-width="1"${attrs}/>`;
+          else g += `<rect x="${r1(px - sz / 2)}" y="${r1(py - sz / 2)}" width="${r1(sz)}" height="${r1(sz)}" rx="1.2" fill="${ly.color || '#1d4ed8'}" stroke="#fff" stroke-width="1"${attrs}/>`;
+        });
+        g += '</g>';
+      } else if (ly.kind === 'origin') {
+        const rr = mini ? 4 : (ly.size || 8);
+        const lines = [`Origin: ${oCode} — ${oLabel}`, `Buffer radius: ${Math.round(radius).toLocaleString()} ${unit}`, `Destinations within buffer: ${inBuf.length} of ${inBuf.length + outBuf.length} routes`];
+        g += `<g class="dv-gl-origin" data-layer="${esc(ly.id)}"><circle cx="${r1(opx)}" cy="${r1(opy)}" r="${r1(rr + 4)}" fill="${ly.color || '#111111'}" fill-opacity=".18" pointer-events="none"/><circle cx="${r1(opx)}" cy="${r1(opy)}" r="${r1(rr)}" fill="${ly.color || '#111111'}" stroke="#fff" stroke-width="2"${markAttrs(ctx, {lines, k: oCode, m: 'origin', selectValue: oCode, bind: 'origin', cls: 'dv-gl-orig'})}/>`;
+        if (!mini) g += T(opx, opy - rr - 6, oCode, {a: 'middle', c: 'dv-t dv-lbl', fs: 11, w: 700});
+        g += '</g>';
+      }
+    });
+    g += '</g>';
+    const legend = layers.filter(l => l.visible !== false && l.kind !== 'basemap').map(l => `<span><i class="dv-sw" style="background:${esc(l.color || '#111')};${l.shape === 'circle' || l.kind === 'origin' ? 'border-radius:50%' : ''}"></i>${esc(l.label || l.kind)}</span>`).join('');
+    return {svg: g, legend, inBuffer: inBuf, outBuffer: outBuf, geoProj: {proj, unproj, opx, opy, rimX, rimY, origin: {lat: oLat, lon: oLon, code: oCode}, radius, unit}};
+  }
+
   // ------------------------------------------------------------------ reference lines, computed by meaning
   DV.REFS = {avg: 'Average', median: 'Median', iqr: 'Middle half (band)', target: 'Target', prior: 'Prior cutoff'};
   function refsFor(F, R, cells, m, ctx) {
@@ -1293,7 +1767,9 @@
         if (facetD && shared && !multiM) { // shared scale across facets: feed every facet's extremes as invisible refs
           const all = F.cells.filter(c => hasVal(c.st[p.m])); if (all.length && !(S.mark !== 'line' && R.color && additive(F, p.m))) { refs.push({value: Math.max(...all.map(c => c.v[p.m])), hidden: true}); refs.push({value: Math.min(...all.map(c => c.v[p.m])), hidden: true}); }
         }
-        const res = cartPanel(F, R, cells, {x: cx, y: cy, w: pw - (cols > 1 ? 10 : 0), h: ph - (panels.length > 1 && !mini ? 4 : 0)}, ctx, {m: p.m, refs: refs.filter(r => !r.hidden).concat(refs.filter(r => r.hidden).map(r => Object.assign({}, r, {type: 'hidden', label: ''}))), color: multiM && !R.color ? ctx.color(null, p.m, i) : null, noEnd: panels.length > 1 && cols > 1, axisTitle: !!S.axisTitle && !mini});
+        const res = (S.mark === 'bar' && S.orientation === 'horizontal')
+          ? hbarPanel(F, R, cells, {x: cx, y: cy, w: pw - (cols > 1 ? 10 : 0), h: ph - (panels.length > 1 && !mini ? 4 : 0)}, ctx, {m: p.m})
+          : cartPanel(F, R, cells, {x: cx, y: cy, w: pw - (cols > 1 ? 10 : 0), h: ph - (panels.length > 1 && !mini ? 4 : 0)}, ctx, {m: p.m, refs: refs.filter(r => !r.hidden).concat(refs.filter(r => r.hidden).map(r => Object.assign({}, r, {type: 'hidden', label: ''}))), color: multiM && !R.color ? ctx.color(null, p.m, i) : null, noEnd: panels.length > 1 && cols > 1, axisTitle: !!S.axisTitle && !mini});
         body += res.svg.replace(/<line[^>]*class="dv-refline hidden"[^>]*><title>[^<]*<\/title><\/line>/g, '').replace(/<text[^>]*class="dv-t dv-ref"[^>]*>: [^<]*<\/text>/g, '');
         if (panels.length > 1 && !mini) body += T(cx + 4, cy - 7, [p.f != null ? ctx.lab(facetD, p.f) : null, multiM ? nameOf(F, p.m) : null].filter(Boolean).join(' · '), {c: 'dv-t dv-facet'});
         series = res.series; colorD = res.colorD;
@@ -1319,6 +1795,15 @@
     } else if (S.mark === 'map') {
       if (!mini) H = ctx.height || 420;
       const res = mapPanel(F, R, {x: 0, y: 0, w: W, h: H}, ctx); body = res.svg; if (!mini) { legend = res.legend; extra = res.note; }
+    } else if (S.mark === 'waffle') {
+      if (!mini) H = ctx.height || 360;
+      const res = wafflePanel(F, R, {x: 0, y: 0, w: W, h: H}, ctx); body = res.svg; series = res.series; colorD = res.colorD; ctx.waffleDiag = res.diag; if (res.note && !mini) extra = res.note;
+    } else if (S.mark === 'marimekko') {
+      if (!mini) H = ctx.height || 440;
+      const res = marimekkoPanel(F, R, {x: 0, y: 0, w: W, h: H}, ctx); body = res.svg; series = res.series; colorD = res.colorD; ctx.mekkoCols = res.columns; ctx.mekkoRawSum = res.rawWidthSum; if (res.note && !mini) extra = res.note;
+    } else if (S.mark === 'geo_layers') {
+      if (!mini) H = ctx.height || 480;
+      const res = geoLayersPanel(F, R, {x: 0, y: 0, w: W, h: H}, ctx); body = res.svg; ctx.geoProj = res.geoProj; ctx.geoCounts = {inBuffer: res.inBuffer.length, outBuffer: res.outBuffer.length}; if (!mini) legend = res.legend;
     } else if (mark.rows && DV.rowPanel) {
       // a mark defined by rows (viz/geometry): its geometry, layout, state cues and interactions are all rows
       if (!mini && !ctx.height && mark.rows.height) H = mark.rows.height;
@@ -1329,7 +1814,17 @@
     const hasEnd = ctx.endLabels.length && !mini;
     const Wv = W + (hasEnd ? 96 : 0);
     if (hasEnd) body += ctx.endLabels.map(l => T(l.x, l.y + 3.5, clip(l.s, 16), {c: 'dv-t dv-end', fill: l.col, d: l.d})).join('');
-    if (!legend && colorD && series[0] != null && !mini) legend = series.slice(0, 16).map((s, j) => { const st = fld(F, colorD).seriesStyle ? fld(F, colorD).seriesStyle(s) : {}; return `<button class="dv-leg" data-dv-series="${esc(s)}" aria-pressed="false" title="Highlight ${esc(ctx.lab(colorD, s))}"><i class="dv-sw${st.dash ? ' dv-sw-d' : ''}" style="background:${ctx.color(colorD, s, j)};${st.dash ? `--c:${ctx.color(colorD, s, j)}` : ''}"></i>${esc(ctx.lab(colorD, s))}</button>`; }).join('') + (series.length > 16 ? `<span>+${series.length - 16} more</span>` : '');
+    if (!legend && colorD && series[0] != null && !mini) {
+      const legRank = S.colorBy === 'rank' && R.y[0] ? DV.rankMap(F, colorD, R.y[0], S.rankDir || 'desc') : null;
+      const legPal = S.rankPalette || CATS;
+      const legItems = legRank ? series.slice().sort((a, b) => (legRank.get(String(a)) || 99) - (legRank.get(String(b)) || 99)) : series;
+      legend = legItems.slice(0, 16).map((s, j) => {
+        const st = fld(F, colorD).seriesStyle ? fld(F, colorD).seriesStyle(s) : {};
+        const swCol = legRank && legRank.has(String(s)) ? legPal[(legRank.get(String(s)) - 1) % legPal.length] : ctx.color(colorD, s, j);
+        const txt = legRank && legRank.has(String(s)) ? `#${legRank.get(String(s))} ${ctx.lab(colorD, s)}` : ctx.lab(colorD, s);
+        return `<button class="dv-leg" data-dv-series="${esc(s)}" aria-pressed="false" title="Highlight ${esc(ctx.lab(colorD, s))}"><i class="dv-sw${st.dash ? ' dv-sw-d' : ''}" style="background:${swCol};${st.dash ? `--c:${swCol}` : ''}"></i>${esc(txt)}</button>`;
+      }).join('') + (series.length > 16 ? `<span>+${series.length - 16} more</span>` : '');
+    }
     const summary = summarize(F, R, S, ctx);
     const svg = `<svg viewBox="0 0 ${Wv} ${r1(H)}" class="dv-svg${mini ? ' dv-mini' : ''}" role="graphics-document" aria-roledescription="chart" aria-label="${esc(summary)}"${mini ? ' aria-hidden="true"' : ' tabindex="0"'} data-dv-root="${ctx.uid}" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif">${defs(ctx.uid)}<g class="dv-body">${body}</g></svg>`;
     return finish({svg, html: null});
@@ -1339,7 +1834,10 @@
       const note = [F.topNote, extra, F.calcApplied ? calcNote(F, R) : ''].filter(Boolean).join(' ');
       return Object.assign({
         html: o.html ? o.html : `${o.svg}${mini ? '' : `<div class="dv-legend">${legend}${states}</div>`}${note && !mini ? `<div class="dv-note">${note}</div>` : ''}`,
-        marks: ctx.marks, uid: ctx.uid, frame: F, resolved: R, rowItems: ctx.rowItems, summary: summarize(F, R, S, ctx), table: mini ? '' : DV.table(F, R, ctx),
+        marks: ctx.marks, uid: ctx.uid, frame: F, resolved: R, rowItems: ctx.rowItems, noTooltips: !!S.noTooltips,
+        waffleDiag: ctx.waffleDiag || null, mekkoCols: ctx.mekkoCols || null, mekkoRawSum: ctx.mekkoRawSum || null,
+        geoProj: ctx.geoProj || null, geoCounts: ctx.geoCounts || null,
+        summary: summarize(F, R, S, ctx), table: mini ? '' : DV.table(F, R, ctx),
       }, o.more || {});
     }
   };
@@ -1474,7 +1972,7 @@ ${g.edges.map((e, i) => `    <edge id="e${i}" source="${x(e.source)}" target="${
     let tip = document.getElementById('dv-tip');
     if (!tip) { tip = document.createElement('div'); tip.id = 'dv-tip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); }
     let live = el.querySelector('.dv-live'); if (!live) { live = document.createElement('div'); live.className = 'dv-live'; live.setAttribute('aria-live', 'polite'); el.appendChild(live); }
-    const show = (lines, x, y) => { tip.replaceChildren(...lines.map((l, i) => { const e = document.createElement(i === 0 ? 'b' : 'div'); e.textContent = l; return e; })); tip.classList.add('on');
+    const show = (lines, x, y) => { if (res.noTooltips || h.noTooltips) return; tip.replaceChildren(...lines.map((l, i) => { const e = document.createElement(i === 0 ? 'b' : 'div'); e.textContent = l; return e; })); tip.classList.add('on');
       const r = tip.getBoundingClientRect(); tip.style.left = Math.min(window.innerWidth - r.width - 8, x + 14) + 'px'; tip.style.top = Math.max(8, Math.min(window.innerHeight - r.height - 8, y - r.height - 10)) + 'px'; };
     const hide = () => tip.classList.remove('on');
     const markEls = [...el.querySelectorAll('[data-dv]')];
@@ -1504,6 +2002,7 @@ ${g.edges.map((e, i) => `    <edge id="e${i}" source="${x(e.source)}" target="${
       }
       const band = e.target.closest('.dv-hit');
       const t = e.target.closest('[data-dv]') || (band ? markEls.find(x => +x.dataset.band === +band.dataset.band) : null);
+      if (t && h.onSelect) { const mk = marks[+t.dataset.dv]; if (mk) h.onSelect(mk); }
       if (t && h.onDrill) { const mk = marks[+t.dataset.dv]; if (mk && mk.k != null) h.onDrill(mk.k, mk.m); }
     });
     if (res.grid) return wireGrid(el, res, h, live, show, hide);

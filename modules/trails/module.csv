@@ -9,8 +9,8 @@ python,
 depends,forks pruned deadends mistakes
 core_contract,merge-5
 licence,Apache-2.0
-command,python modules/trails/pilot/oracle.py --help
-tests,
+command,python modules/trails/trails.py check
+tests,python modules/trails/test_trails.py
 status_design,proposed
-status_source,rows only (first build goes to Codex/Antigravity)
+status_source,finder and deal ready for independent challenge
 status_run,"pilot worlds built and sealed; no sessions run yet"

@@ -1,0 +1,6 @@
+trail,card,reach,cheaper_next,novelty,independent_evidence,challenges_assumption,neglected_domain,cost_to_learn,why
+T01,play-smallest,1,1,0,0,1,0,0,One case lookup may separate otherwise identical totals
+T02,play-risk-belief,1,0,0,0,1,0,0,A link swap tests the independence claim cheaply
+T04,play-borrow,1,1,0,0,0,0,1,Linking event keys could transfer the solo between tools
+T05,play-risk-belief,0,0,1,0,1,0,1,Two families must complete the pilot before comparing predictions
+pair,play-follow,1,0,0,0,0,0,1,A shared phrase is a lead requiring a separate check

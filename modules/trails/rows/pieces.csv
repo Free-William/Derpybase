@@ -1,0 +1,8 @@
+phrase,proposal
+usability floor,Run the same realistic tasks on adaptive and fixed layouts and compare actions and errors
+historical invariants,Replay the rules after each append to check that earlier decisions survive
+control flow,Compare a stateful loop in rows and generated code for complexity and errors
+likely next,Replay a user's next task against the actions the interface offers
+core vocabulary,Agree on a common vocabulary for metadata actions and plain language
+live region,Check that chart navigation announces exactly one settled selection
+small models trained,Test a model trained on exact pairs against unseen paraphrases

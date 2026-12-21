@@ -154,7 +154,7 @@ def parse_objects(lines):
                 props[key] = (x, value)
         objs.append({"kind": kind, "name": name, "depth": d, "decl": i, "desc_from": k + 1, "expr": expr,
                      "expr_end": expr_end, "end": end, "props": props,
-                     "description": "\n".join(re.sub(r"^\t*/// ?", "", lines[x]) for x in range(k + 1, i)) or None})
+                     "description": "\n".join(re.sub(r"^\t*/// ?", "", lines[x].rstrip("\r")) for x in range(k + 1, i)) or None})
         i = expr_end if expr_end > i + 1 else i + 1         # never read an expression's own lines as objects
     return objs
 
@@ -277,7 +277,7 @@ def load(path):
                     return tn, _name(rest.lstrip("."))[0]
                 if p.get("fromColumn") and p.get("toColumn"):
                     inv["relationships"].append({"from": end(p["fromColumn"]), "to": end(p["toColumn"]),
-                                                 "active": p.get("isActive", "true") != "false"})
+                                                 "active": (p.get("isActive") or "true").rstrip(" \t") != "false"})
     inv["used"] = report_fields(defn)
     return inv
 

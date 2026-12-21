@@ -1,0 +1,9 @@
+check,tool_version,checked,wrong,note
+one bit at every lane width 1 to 62 (mask in a column),Tableau Desktop 2026.3 (20263.26.1120.1648),46513,0,tableau-widths-25-to-62.jpg
+one bit at every lane width 1 to 62 (mask typed into the formula),Tableau Desktop 2026.3 (20263.26.1120.1648),46513,0,as the generated formulas do it
+control: the same values forced through decimals,Tableau Desktop 2026.3 (20263.26.1120.1648),46513,1645,"meant to fail: wrong from 54 bits up, as Python predicted"
+all 43 generated fields on 3000 synthetic members,Tableau Desktop 2026.3 (20263.26.1120.1648),129000,0,tableau-members.jpg
+one bit at every lane width 1 to 62 (mask in a column),Power BI Desktop 2.160.1151.0,46513,0,powerbi-both.jpg
+one bit at every lane width 1 to 62 (mask typed into the formula),Power BI Desktop 2.160.1151.0,46513,0,as the generated formulas do it
+control: the same values forced through decimals,Power BI Desktop 2.160.1151.0,46513,1772,meant to fail
+all 43 generated fields on 3000 synthetic members,Power BI Desktop 2.160.1151.0,129000,0,powerbi-both.jpg

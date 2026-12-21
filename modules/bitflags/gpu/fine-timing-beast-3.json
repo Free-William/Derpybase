@@ -1,0 +1,44 @@
+[
+ {
+  "id": "Q1",
+  "ok": true,
+  "fine_us": 2.4,
+  "repeated_us": 1.25
+ },
+ {
+  "id": "Q2",
+  "ok": true,
+  "fine_us": 2.75,
+  "repeated_us": 1.44
+ },
+ {
+  "id": "Q3",
+  "ok": true,
+  "fine_us": 2.72,
+  "repeated_us": 1.44
+ },
+ {
+  "id": "Q4",
+  "ok": true,
+  "fine_us": 2.59,
+  "repeated_us": 1.44
+ },
+ {
+  "id": "Q5",
+  "ok": true,
+  "fine_us": 2.66,
+  "repeated_us": 1.38
+ },
+ {
+  "id": "Q6",
+  "ok": true,
+  "fine_us": 2.88,
+  "repeated_us": 1.64
+ },
+ {
+  "id": "Q7",
+  "ok": true,
+  "fine_us": 2.85,
+  "repeated_us": 1.64
+ }
+]

@@ -1,0 +1,5 @@
+plane,column,means,rule,why
+yes,_yes,"The flag is true.",inside known,"A yes only counts when the answer is known; a held answer is never a quiet yes."
+known,_known,"There is an answer, yes or no.",,"Like the validity bitmap in Apache Arrow: without it a 0 can't tell 'no' from 'we don't know'."
+held,_held,"The answer is held at the gate; the reason is a row in holds.",outside known,"Held and not recorded are different: held has a reason someone can act on."
+approved,_approved,"A person or a named policy approved the answer.",inside known,"Proposed answers stay visible as proposed, as everywhere else in DERPYBase."

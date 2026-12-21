@@ -1,0 +1,6 @@
+op,args,lowering,yes,known,held,mirrors,why
+has,1,,y1,k1,h1,field,"Reading one flag: its yes, known and held bits."
+both,2,both,,,(h1 | h2) & ~known,both (Derpish core; yes and known come from modules/derpish/rows/lowering.csv),A known no on either side decides it; otherwise both sides must be known.
+any of,2,any of,,,(h1 | h2) & ~known,any of (Derpish core; yes and known come from modules/derpish/rows/lowering.csv),A yes on either side decides it; otherwise both sides must be known.
+not,1,not,,,h1,not (Derpish core; yes and known come from modules/derpish/rows/lowering.csv),Flips yes where the answer is known; held stays held.
+is,2,,eq,k1,h1,is (Derpish core),A coded field equals one value from values.csv; the code bits are compared under the known bit.

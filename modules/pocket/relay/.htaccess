@@ -1,0 +1,2 @@
+# Only relay.php answers; the database folder refuses the web on its own (postbox-data/.htaccess).
+Options -Indexes

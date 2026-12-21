@@ -1,0 +1,8 @@
+id,label,kind,layer,unit,grain,additive,ratio,source,about
+category,Category,dim,Product,category,Order line,false,false,Sample - Superstore (2023),"Product category: Technology, Furniture, Office Supplies"
+sub_category,Sub-Category,dim,Product,category,Order line,false,false,Sample - Superstore (2023),17 product sub-categories ranked within the signage bar wall
+year,Order Year,dim,Time,year,Order line,false,false,Sample - Superstore (2023),Calendar year (2020-2023); challenge defaults strictly to 2022
+region,Region,dim,Geography,category,Order line,false,false,Sample - Superstore (2023),"US sales region: West, East, Central, South"
+sales,Sales,measure,Revenue,USD,Order line,true,false,Sample - Superstore (2023),Gross sales in USD; drives descending spotlight cycle and rank colours
+profit,Profit,measure,Margin,USD,Order line,true,false,Sample - Superstore (2023),Net profit in USD; live re-ranks both cycle order and colours
+quantity,Quantity,measure,Volume,units,Order line,true,false,Sample - Superstore (2023),Units sold; live re-ranks signage cycle

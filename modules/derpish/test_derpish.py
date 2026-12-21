@@ -1653,7 +1653,7 @@ def t47_outer_program_names():
     import compile as cp
     T = lang.Language()
     pairs = [(2, 9), (9, 2), (4, 4), (-7, -3)]
-    for name in ("pick right", "max", "min", "functools", "read date"):
+    for name in ("pick right", "max", "min", "functools", "read date", "pick\0right", "pick\nright"):
         key = (name, "tables")
         T.programs[key] = dict(program=name, scope="tables", takes="left|right", gives="picked",
                                says="pick right from {1} and {2}", about="return right", source="C55")
@@ -1668,9 +1668,12 @@ def t47_outer_program_names():
         if name == "pick right":
             ok(ns["pick_right"] is ns["answer"], "ordinary exports retain their readable names")
         loaded = cp.load_python(T, *key)
+        filename = loaded.__code__.co_filename
+        ok(filename.isprintable() and (name != "pick right" or filename == "<derpish pick right>"),
+           "readable traceback label for %r" % name)
         ok(not lang.round_trip(T, *key) and all(
             lang.run(T, *key, dict(left=a, right=b)) == b == ns["answer"](a, b) == loaded(a, b)
-            for a, b in pairs), "%s picks right in both input orders" % name)
+            for a, b in pairs), "%r picks right in both input orders" % name)
 
 
 def t_python_docstrings():

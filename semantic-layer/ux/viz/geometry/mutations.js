@@ -32,6 +32,7 @@ const M = [
   ['orphan layers accepted', "(T.layers || []).forEach(l => need(markIds.has(l.mark), `layers.csv ${l.mark} #${l.n}: unknown mark \"${l.mark}\"`));", ""],
   ['malformed vars accepted', "if (i < 1) throw new Error(`\"${kv}\" is not name=formula`); const k = kv.slice(0, i).trim(); if (!/^[A-Za-z_]\\w*$/.test(k) || BAD_VARS.has(k)) throw new Error(`\"${k}\" is not a valid var name`);", "const k = kv.slice(0, i).trim();"],
   ['native label omitted for row marks', "label: r.label, note:", "note:"],
+  ['radial_bar grid ignores annular transform', "const rq = rFor(vmax * q);", "const rq = rmax * Math.sqrt(q);"],
 ];
 const ROWS_DIR = path.join(__dirname, 'rows');
 const ROWM = [

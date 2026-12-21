@@ -198,6 +198,25 @@ check('radial_bar draws confirmed zero as a visible hairline (r1 > r0)', (() => 
   const z = zr.rowItems.find(x => x.c.v.v === 0);
   return z && z.vars.r1 > z.vars.r0;
 })());
+const gridF = DV.frame({fields: {cat: {name: 'Cat', kind: 'dim'}, v: {name: 'V', kind: 'measure', additive: true}}, dims: ['cat'], meas: ['v'],
+  cells: [{k: 'a', kv: {cat: 'A'}, v: {v: 5}, rowCount: 1}, {k: 'b', kv: {cat: 'B'}, v: {v: 10}, rowCount: 1}, {k: 'c', kv: {cat: 'C'}, v: {v: 20}, rowCount: 1}]});
+check('radial_bar grid circles and labels match 25%, 50% and 100% bar radii (annular transform)', (() => {
+  const res = DV.render(gridF, {mark: 'radial_bar', y: ['v']}, {width: 360, height: 320});
+  const grids = [...res.html.matchAll(/<circle[^>]*r="([0-9.]+)" class="dv-grid"/g)].map(m => +m[1]);
+  const labs = [...res.html.matchAll(/<text[^>]*y="([0-9.]+)"[^>]*class="dv-t dv-ax dv-halo">([^<]+)<\/text>/g)].map(m => ({y: +m[1], t: m[2]}));
+  const byV = v => res.rowItems.find(x => x.c.v.v === v);
+  const cy = byV(20).vars.cy;
+  return grids.length === 3 && labs.length === 3 &&
+    near(grids[0], byV(5).vars.r1, 0.15) && near(grids[1], byV(10).vars.r1, 0.15) && near(grids[2], byV(20).vars.r1, 0.15) &&
+    near(labs[0].y, cy - byV(5).vars.r1 - 3, 0.15) && near(labs[1].y, cy - byV(10).vars.r1 - 3, 0.15) && near(labs[2].y, cy - byV(20).vars.r1 - 3, 0.15);
+})());
+check('rose keeps zero inner radius and matches 25%, 50% and 100% labelled rings', (() => {
+  const res = DV.render(gridF, {mark: 'rose', y: ['v']}, {width: 360, height: 320});
+  const grids = [...res.html.matchAll(/<circle[^>]*r="([0-9.]+)" class="dv-grid"/g)].map(m => +m[1]);
+  const byV = v => res.rowItems.find(x => x.c.v.v === v);
+  return grids.length === 3 && !byV(20).vars.r0 &&
+    near(grids[0], byV(5).vars.r, 0.15) && near(grids[1], byV(10).vars.r, 0.15) && near(grids[2], byV(20).vars.r, 0.15);
+})());
 
 // ---------------------------------------------------------------- the bundle is in step with the rows
 const bundle = fs.readFileSync(path.join(__dirname, 'rows.bundle.js'), 'utf8');

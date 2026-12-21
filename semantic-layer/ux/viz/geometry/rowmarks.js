@@ -308,11 +308,22 @@
       for (let ci = 0; ci < F.cells.length; ci++) { const c = F.cells[ci]; if (DV.hasVal(c.st[m]) && c.v[m] > vmax) vmax = c.v[m]; }
       const n = Math.max(1, xs.length), da = 2 * Math.PI / n;
       Object.assign(env, {cx, cy, rmax, X0: box.x, X1: box.x + box.w, Y0: box.y, Y1: box.y + box.h});
-      if (!mini) [.25, .5, 1].forEach(q => { g += `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(rmax * Math.sqrt(q))}" class="dv-grid" fill="none"/>`; over += `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(rmax * Math.sqrt(q))}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-dasharray="2 3" pointer-events="none"/>` + h.T(cx + 3, cy - rmax * Math.sqrt(q) - 3, h.axOf(F, m, vmax * q), {c: 'dv-t dv-ax dv-halo'}); });
-      note = mini ? '' : 'Radius on a square-root scale: a wedge\'s area, not its length, carries its value.';
+      const rFor = val => {
+        const base = rmax * Math.sqrt(Math.max(0, val) / vmax);
+        if (!def.vars.r1) return base;
+        const sv = Object.assign({}, env, {v: val, r: base});
+        for (let k = 0; k < def.varNames.length; k++) { const vn = def.varNames[k]; sv[vn] = def.vars[vn](sv); }
+        return sv.r1;
+      };
+      if (!mini) [.25, .5, 1].forEach(q => {
+        const rq = rFor(vmax * q);
+        g += `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(rq)}" class="dv-grid" fill="none"/>`;
+        over += `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(rq)}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-dasharray="2 3" pointer-events="none"/>` + h.T(cx + 3, cy - rq - 3, h.axOf(F, m, vmax * q), {c: 'dv-t dv-ax dv-halo'});
+      });
+      note = mini ? '' : (def.vars.r0 ? 'Annular area scale: a bar\'s ring area, not its length, carries its value.' : 'Radius on a square-root scale: a wedge\'s area, not its length, carries its value.');
       xs.forEach((xv, i) => series.forEach((s, j) => { const c = cellAt(xv, s); if (!c) return; const has = DV.hasVal(c.st[m]);
         items.push({c, s, j, i, xv, has, vars: Object.assign({}, env, {v: has ? c.v[m] : null, i, j, r: has ? rmax * Math.sqrt(Math.max(0, c.v[m]) / vmax) : 0, a0: i * da, a1: (i + 1) * da, am: (i + .5) * da, label: ctx.lab(xd, xv), series: s == null ? '' : ctx.lab(colorD, s), color: col(s, j), xcolor: ctx.color(xd, xv, i), state: stOf(c)}),
-          rOf: v => rmax * Math.sqrt(Math.max(0, v) / vmax)}); }));
+          rOf: rFor}); }));
       env.strip = null;
     }
     const varNames = def.varNames;

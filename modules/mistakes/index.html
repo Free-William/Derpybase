@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Mistake Midway: a Brain Carnival ride</title>
+<meta name="claude:search" content="A catalogue of the kinds of mistakes a team of people and AI models has made, drawn as a night carnival midway of striped tents and balloons, or as a daylight field-guide table. Pick a kind to see where it was caught and by which model family, and send a dare to trip the team into a new kind. Like a taxonomy of errors or a bug bestiary.">
 <!-- Drawn from modules/mistakes/rows by mistakes.py build. Change the rows and rerun; don't edit this file. -->
 <style>
 /* SPDX-License-Identifier: Apache-2.0 */
@@ -779,7 +780,8 @@ const PH = Object.fromEntries(D.phyla.map(p => [p.id, p]));
 const KIND = Object.fromEntries(D.kinds.map(k => [k.id, k]));
 const SRC = Object.fromEntries(D.sources.map(s => [s.id, s]));
 const FAMS = [...new Set(D.sightings.flatMap(s => s.families))].sort((a, b) => D.sightings.filter(s => s.families.includes(b)).length - D.sightings.filter(s => s.families.includes(a)).length);
-const state = {look: localStorage.getItem('mistakes-look') || 'midway', sel: null, off: new Set()};
+const store = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }};
+const state = {look: store.get('mistakes-look') || 'midway', sel: null, off: new Set()};
 const visible = s => s.families.some(f => !state.off.has(f));
 const seen = k => D.sightings.filter(s => s.kind === k && visible(s));
 const famCount = ss => { const c = {}; ss.forEach(s => s.families.forEach(f => { if (!state.off.has(f)) c[f] = (c[f] || 0) + 1; })); return c; };
@@ -909,7 +911,7 @@ function pick(id){
 }
 function toggleSide(){ const s = $('#side'); s.classList.toggle('shut'); $('#fold').setAttribute('aria-expanded', !s.classList.contains('shut')); $('#fold').textContent = s.classList.contains('shut') ? '⟨' : '⟩'; play(s.classList.contains('shut') ? 'close' : 'open'); }
 document.addEventListener('click', e => {
-  const lk = e.target.closest('[data-look]'); if (lk){ state.look = lk.dataset.look; localStorage.setItem('mistakes-look', state.look); play('tab'); draw(); return; }
+  const lk = e.target.closest('[data-look]'); if (lk){ state.look = lk.dataset.look; store.set('mistakes-look', state.look); play('tab'); draw(); return; }
   const fm = e.target.closest('[data-fam]'); if (fm){ const f = fm.dataset.fam; state.off.has(f) ? state.off.delete(f) : state.off.add(f); play('toggle', {on: !state.off.has(f)}); draw(); return; }
   const k = e.target.closest('[data-k]'); if (k){ e.preventDefault(); pick(k.dataset.k); return; }
   if (e.target.closest('#fold')) toggleSide();

@@ -1372,6 +1372,49 @@ def t43_holds_sort_last():
        "the Python template sorts the same way")
 
 
+def t_b35_held_groups():
+    """DP2/3. Exercise a date word already available before the date-parts patch."""
+    import compile as gen
+    t = lang.Language()
+    name, scope = key = "calendar piles", "calendar"
+
+    def engines(word, takes, args):
+        t.programs[key] = dict(program=name, scope=scope, takes=takes, gives="result",
+                               says="calendar piles", about="test", source="B35")
+        t.steps[key] = [dict(program=name, scope=scope, step="1", name="result", word=word, args=args)]
+        ns = {}
+        exec(gen.to_python(t, *key), ns)
+        yield "interpreter", lambda *xs: lang.run(t, *key, dict(zip(takes.split("|"), xs))), lang.Held
+        yield "loaded", gen.load_python(t, *key), lang.Held
+        yield "standalone", ns["answer"], ns["Held"]
+
+    day = dt.date(2024, 3, 1)
+    leap = dt.date(2024, 2, 29)
+    for word in ("group", "count by"):
+        for mode, fn, H in engines(word, "days", "days|day before"):
+            h = H("disputed", "cannot judge")
+            missing = H("no day to take the day before of", "missing")
+            result = fn([h, day, None, leap, None])
+            piles = [[leap], [day], [h], [None, None]]
+            ok(list(result) == [dt.date(2024, 2, 28), leap, h, missing]
+               and list(result.values()) == (piles if word == "group" else [1, 1, 1, 2]),
+               mode + " " + word + " keeps distinct holds in input order and merges equal holds")
+    for word, args in (("keys of", "piles"), ("values of", "piles"), ("first group", "piles|amount"),
+                       ("last group", "piles|amount"), ("share out", "amount|piles")):
+        for mode, fn, H in engines(word, args, args):
+            h, k = H("z"), H("a")
+            piles = {h: 2, day: 1, k: 3}
+            want = {"keys of": [day, h, k], "values of": [1, 2, 3], "first group": {day: 7},
+                    "last group": {k: 7}, "share out": {day: 2, h: 2, k: 3}}
+            ok(fn(*[7 if x == "amount" else piles for x in args.split("|")]) == want[word],
+               mode + " " + word + " follows the same held-last order")
+    for mode, fn, H in engines("day of month", "period|number", "period|number"):
+        h = H("disputed", "cannot judge")
+        ok(fn(h, 1) is h and fn("2024-02", h) is h and fn(None, 1).kind == "missing"
+           and fn("2024-02", None).kind == "missing" and fn("2024-02", 29) == leap
+           and fn("2024-02", 30) is None, mode + " day of month guards both inputs")
+
+
 def t44_high_shortcuts_for_hearth():
     """2026-12-19: the Hearth model's kit needs more High words it can translate. Seven shortcuts that say how steps act
     together (no field words), each the same answer as its core spelling, in the interpreter and the Python template."""
@@ -2111,6 +2154,33 @@ def t_b35_membership():
            "%s preserves a held place and still decides blank, member and nonmember (B35)" % mode)
 
 
+def t_b35_date_parts():
+    """A reporting period must preserve the reason a date could not be determined."""
+    import compile as gen
+    t = lang.Language()
+    name, scope = key = "report period", "healthcare/heronwood/eligibility"
+    t.programs[key] = dict(program=name, scope=scope, takes="it", gives="answer",
+                           says="report period of {1}", about="test", source="B35 DP1")
+    for part, expected in zip(("month", "week", "quarter", "year"),
+                              ("2024-02", dt.date(2024, 2, 26), "2024-Q1", "2024")):  # week of gives a day, as words.csv declares (B35 weekly)
+        word = part + " of"
+        t.steps[key] = [dict(program=name, scope=scope, step="1", name="answer", word=word, args="it")]
+        ns = {}
+        exec(gen.to_python(t, *key), ns)
+        for mode, fn, held in (("loaded", gen.load_python(t, *key), lang.Held),
+                               ("standalone", ns["answer"], ns["Held"])):
+            h = held("disputed date", "cannot judge")
+            ok(fn(None) == held("no day to take the %s of" % part, "missing")
+               and fn(h) is h and fn(dt.date(2024, 2, 29)) == expected,
+               "%s %s handles missing, disputed and leap days" % (mode, word))
+    t.steps[key] = [dict(program=name, scope=scope, step="1", name="end day", word="last covered day", args="it"),
+                    dict(program=name, scope=scope, step="2", name="answer", word="month of", args="end day")]
+    row = {"span_end_exclusive": "0001-01-01"}
+    result = lang.run(t, *key, {"it": row})
+    ok(isinstance(result, lang.Held) and result.note == "no day before the first day"
+       and gen.load_python(t, *key)(row) == result, "Heronwood reporting preserves the calendar boundary hold")
+
+
 def t59_python_works_out_both_sides():
     """C55 eager is (Codex on BEAST, 2026-12-20): generated Python works out both sides of is and your way, as the
     interpreter does, so a bad date raises in both instead of hiding behind a hold in one."""
@@ -2235,10 +2305,10 @@ if __name__ == "__main__":
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
               t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean,
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
-              t53_compiled_lookup,
+              t53_compiled_lookup, t_b35_held_groups,
               t21_sql_nul_text, t21_sql_affinity, t21_sql_text_comparisons, t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t_b35_membership, t59_python_works_out_both_sides, t62_f7_round_words, t_b35_reporting, t52_high_faces_people, t53_open_and_raise, t54_gap_speedrun_words, t55_workflow_as_rows, t56_acts_open_into_plain, t40_derpish_as_bits, t60_sql_grows_with_the_program, t61_whole_number_inputs):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t_b35_membership, t59_python_works_out_both_sides, t62_f7_round_words, t_b35_reporting, t52_high_faces_people, t53_open_and_raise, t54_gap_speedrun_words, t55_workflow_as_rows, t56_acts_open_into_plain, t40_derpish_as_bits, t60_sql_grows_with_the_program, t61_whole_number_inputs, t_b35_date_parts):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

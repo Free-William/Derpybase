@@ -208,15 +208,23 @@ def check(data, today=None):
         if n > len(data["deadends"]) or prefix_sha(path, n) != s["sha256"]:
             flag("DE5", f"the first {n} rows of deadends.csv no longer match their seal ({s['sealed_at']})")
     today = today or datetime.date.today()
-    # Keep the latest report date in calls.csv, but a delayed pass trace
-    # cannot refresh the retry clock for an unresolved failure.
-    last_failure = {r["branch"]: r["at"] for r in data["deadends"] if r["cause"] != "revived"}
+    # Match call_for's run identity and independent-pass boundary. Keep
+    # the earliest failure date per run, as reports can arrive out of order.
+    attempts = {}
+    for r in data["deadends"]:
+        branch = r["branch"]
+        if r["cause"] != "revived":
+            runs = attempts.setdefault(branch, {})
+            day = _days(r["at"])
+            runs[r["run"]] = min(day, runs.get(r["run"], day))
+        elif r["independent"] == "yes":
+            attempts.pop(branch, None)
     for c in calls(data):
         if c["call"] == "to-human":
             flag("DE7", f"{c['branch']}: families {c['families']} stopped it on their own; tell our human (P56)")
         if c["call"] in ("not-the-branch", "one-witness"):
-            last = last_failure[c["branch"]]
-            if (today - _days(last)).days <= STALE_DAYS:
+            last = max(attempts[c["branch"]].values())
+            if (today - last).days <= STALE_DAYS:
                 continue
             flag("DE8", f"{c['branch']}: a reopen candidate ({c['call']}) last failed on {last}")
     return bad

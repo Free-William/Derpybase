@@ -16,4 +16,4 @@ spring_fast,150,m3_motion,"The time Material's fastSpatial spring (ratio 0.9, st
 spring_default,210,m3_motion,"defaultSpatial (stiffness 700) settling time."
 spring_slow,320,m3_motion,"slowSpatial (stiffness 300) settling time."
 rebound_desk,385,feel,"Settling time of the Desk rebound (effects.csv bar 220/26)."
-rebound_arcade,835,feel,"Settling time of the Arcade orb rebound (effects.csv bubble 160/12)."
+rebound_arcade,588,feel,"Settling time of the Arcade orb rebound (effects.csv bubble 160/17)."

@@ -86,8 +86,13 @@ def _groups_by(xs, key):
     return {k: out[k] for k in held_last(out)}
 
 
+# Emit imports and reserve their bindings from the same rows.
+_PY_IMPORTS = (("calendar", "calendar"), ("csv", "csv"), ("datetime", "dt"), ("decimal", "decimal"),
+               ("fractions", "fractions"), ("functools", "functools"), ("os", "os"), ("re", "re"))
+
+
 def _uses_global(symbol):
-    return (hasattr(builtins, symbol) or symbol in {"calendar", "csv", "dt", "functools", "os", "re", "groups_by"}
+    return (hasattr(builtins, symbol) or symbol == "groups_by" or any(symbol == alias for _, alias in _PY_IMPORTS)
             or any(symbol == h.__name__ for h in HELPERS))
 
 
@@ -107,7 +112,8 @@ def to_python(T, program, scope):
     """A Python module that works out `program` at `scope` exactly as Derpish does."""
     tpl = templates(T, "python")
     out = ['"""%s at %s: written from Derpish rows by modules/derpish/compile.py. Change the rows, not this file."""'
-           % (program, scope), "", "import calendar", "import csv", "import datetime as dt", "import decimal", "import fractions", "import functools", "import os", "import re", "",
+           % (program, scope), "",
+           *["import " + mod + (" as " + alias if mod != alias else "") for mod, alias in _PY_IMPORTS], "",
            "D = dt.date", "", ""]
     for h in HELPERS:
         out += [inspect.getsource(h).rstrip(), "", ""]
@@ -284,6 +290,18 @@ def to_sql(T, program, scope, table):
     layers = _Layers()
     expr, reason = _sql_value(T, templates(T, "sql"), templates(T, "sql reason"),
                               program, scope, p["gives"], takes[0], layers)
+    source = _q(table) + " AS src"
+    # USING requires declared columns, unlike src.oid and its synonyms. Keep the
+    # check in an empty subquery so ORDER BY rowid sees only the source table.
+    aliases = sorted({name.lower() for name in layers.inputs} & {"oid", "rowid", "_rowid_"})
+    if aliases:
+        check = ", ".join("NULL AS " + name for name in aliases)
+        source += " WHERE NOT EXISTS (SELECT 1 FROM %s JOIN (SELECT %s) USING (%s) WHERE 0)" % (
+            _q(table), check, ", ".join(aliases))
+    if not layers and layers.inputs:
+        # A direct field read has no intermediate SELECT to bind an input alias.
+        expr, reason = _sql_value(T, templates(T, "sql"), templates(T, "sql reason"),
+                                  program, scope, p["gives"], takes[0])
     # A consumer such as NOT can turn a rejected date into a real answer.
     if reason:
         expr = "(CASE WHEN %s IS NULL THEN %s END)" % (reason, expr)
@@ -294,18 +312,26 @@ def to_sql(T, program, scope, table):
     # repeats its inputs (the overflow guards) repeats a column name, not the whole expression under it. Inlining
     # grew the SQL about 6x per doubling of a program (B35 BP1: 871 bytes to 2.5 MB at k=16).
     if not layers:
-        return "SELECT %s FROM %s AS src" % (columns, _q(table))
+        return "SELECT %s FROM %s" % (columns, source)
     # MATERIALIZED keeps SQLite from folding the layers back into one expression, which would work each step out
     # again wherever it is read (the same exponential cost, moved from the text to the run).
-    ctes = ['"derpish l0" AS MATERIALIZED (SELECT src.rowid AS rowid, src.* FROM %s AS src)' % _q(table)]
+    # SQLite silently renames duplicate output columns. Project only the inputs we read,
+    # under private aliases, so even a source field called "derpish v0" cannot shadow a step.
+    inputs = ["src.rowid AS rowid"] + [
+        "src.%s AS %s" % (_q(name), _q(alias)) for name, alias in layers.inputs.items()]
+    prefix = "derpish l" if not table.lower().startswith("derpish l") else "_derpish l"
+    def layer(i):
+        return _q(prefix + str(i))
+
+    ctes = ['%s AS MATERIALIZED (SELECT %s FROM %s)' % (layer(0), ", ".join(inputs), source)]
     for i, (value, why) in enumerate(layers):
         extra = ", %s AS %s" % (why, _q(_STEP % ("r", i))) if why else ""
-        ctes.append('"derpish l%d" AS MATERIALIZED (SELECT src.*, %s AS %s%s FROM "derpish l%d" AS src)'
-                    % (i + 1, value, _q(_STEP % ("v", i)), extra, i))
-    return 'WITH %s SELECT %s FROM "derpish l%d" AS src' % (", ".join(ctes), columns, len(layers))
+        ctes.append('%s AS MATERIALIZED (SELECT src.*, %s AS %s%s FROM %s AS src)'
+                    % (layer(i + 1), value, _q(_STEP % ("v", i)), extra, layer(i)))
+    return 'WITH %s SELECT %s FROM %s AS src' % (", ".join(ctes), columns, layer(len(layers)))
 
 
-_STEP = "derpish %s%d"   # a column name no source table uses
+_STEP = "derpish %s%d"
 
 
 class _Layers(list):
@@ -313,6 +339,7 @@ class _Layers(list):
     def __init__(self):
         super().__init__()
         self.memo = {}
+        self.inputs = {}
 
 
 def _layer(layers, value, reason):
@@ -335,7 +362,9 @@ def _q(name):
     return '"%s"' % name.replace('"', '""')
 
 
-def _column(name):
+def _column(name, layers):
+    if layers is not None:
+        name = layers.inputs.setdefault(name, _STEP % ("i", len(layers.inputs)))
     # SQLite can treat an unresolved double-quoted name as a string literal.
     return "src." + _q(name)
 
@@ -357,7 +386,7 @@ def _sql_value(T, tpl, reasons, program, scope, name, source_column, layers=None
     p = T.program(program, scope)
     steps = {s["name"]: s for s in T.steps.get((p["program"], p["scope"]), [])}
     if name == p["takes"]:
-        return _column(source_column), None
+        return _column(source_column, layers), None
     s = steps.get(name)
     if s is None:
         raise NoSQL("%s needs %r from the program that calls it" % (program, name))
@@ -385,10 +414,10 @@ def _sql_step(T, tpl, reasons, program, scope, p, s, source_column, layers):
             raise NoSQL("%s takes a field of something other than its row" % program)
         col = args[1][1:-1] if dl.arg_kind(args[1]) == "text" else str(dl.ctx_value(_ctx(T, args[1][1:], scope)))
         if tpl[s["word"]] == "@column":
-            return _column(col), None
+            return _column(col, layers), None
         # B35 input gate: only a stored whole number passes; SQL sees what the table stored (an INTEGER column has
         # already turned '01' into 1), so keep typed inputs in an untyped or STRICT ANY table.
-        c = _column(col)
+        c = _column(col, layers)
         within = "typeof(%s) = 'integer'" % c
         reason = ("(CASE WHEN %s IS NULL THEN %s WHEN NOT %s THEN %s || quote(%s) || ' is not a whole number' END)"
                   % (c, _sql_lit("%s is blank" % col), within, _sql_lit(col + " "), c))

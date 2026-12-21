@@ -1002,19 +1002,6 @@ _reversible · open · live · where: branch:claude/derpish-high-faces-people_
 - `pathway` phrasings + signals (rows/signals.csv): hidden filters/groupings/second measures become settling questions and stages; wrong 60 -> 22, 46 asked — tried, undecided (branch:claude/derpish-high-faces-people)
 - `derpish-sentences` High words reached only through their own Derpish sentences (the hand-off today): 0/83 land, 0 wrong — shipped, undecided (pr:562)
 
-### fork:tongue-gap-speedrun — Which whole categories of meaning does Derpish lose, beyond workflow? Predict asks a few hops out, seal, test across model families (Will 2026-12-19)
-
-_reversible · open · live · where: branch:claude/derpish-gap-speedrun_
-
-- `claude-leg` Claude leg (Haiku forward, Sonnet back, Haiku judge): 60/89 meaning points lost, 11 silently; 31 mismatches vs sealed predictions — tried, undecided (branch:claude/derpish-gap-speedrun)
-- `acts-as-rows` Acts with doer and receiver as rows (hand to/ask/tell/remind/then/wait for), provenance free (G1,G4,G13) — named, undecided (branch:claude/derpish-gap-speedrun)
-- `now-and-days-after` Core today / days after / days between (G2) — named, undecided (branch:claude/derpish-gap-speedrun)
-- `strict-compare` Core more than / less than (G5) — named, undecided (branch:claude/derpish-gap-speedrun)
-- `list-blocks` Core first n of / last n of / smallest in / largest in (G6) — named, undecided (branch:claude/derpish-gap-speedrun)
-- `undo-as-read` Undo = as it was at (a read on the append-only store) + new row (G7) — named, undecided (branch:claude/derpish-gap-speedrun)
-- `findability-phrasings` Phrasing rows for words models didn't find (in order of, your way, unsure as, once) (G12) — named, undecided (branch:claude/derpish-gap-speedrun)
-- `other-families` Codex/Gemini/ChatGPT/BEAST locals run the same blind legs (bus cloud.000214) — named, undecided (branch:claude/derpish-gap-speedrun)
-
 ### fork:deadends-store — Where do dead-ends on a branch live as rows, so agreement across families can be counted?
 
 _reversible · chosen · live · where: branch:claude/dead-ends_

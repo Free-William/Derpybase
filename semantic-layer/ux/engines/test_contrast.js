@@ -265,7 +265,7 @@ const MEASURE = async ({ png, hidePng, mode }) => {
            a screenshot timed out. The canvas keeps the last frame drawn; the loop resumes after. */
         await p.evaluate(() => { window.__raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; });
         await p.waitForTimeout(150);
-        const snap = async () => (await p.screenshot({ clip: await cards.boundingBox(), fullPage: true })).toString('base64');
+        const snap = async () => (await p.screenshot({ clip: await cards.boundingBox(), animations: 'disabled', caret: 'hide', timeout: 90000 })).toString('base64');   /* CSS loops (the feel library's) paused too */
         const png = await snap();
         await p.addStyleTag({ content: '#cards svg text{visibility:hidden!important}' }).then(h => h.evaluate(e => e.id = 'hide-text'));
         const hidePng = await snap();

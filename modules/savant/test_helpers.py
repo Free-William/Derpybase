@@ -378,6 +378,13 @@ paid_only | filter | Paid only | | approved | a saved filter
         self.assertIn("not in the list", why)
         refuse = {"measure": "refuse", "by": "", "top": ""}
         self.assertTrue(bench.score_tile({"tiles": []}, refuse, set())[0])
+        for missing in ({}, {"tiles": None}):
+            self.assertFalse(bench.score_tile(missing, refuse, set())[0])
+        primary = {"vals": ["sales"], "rows": ["region"]}
+        for tiles in ([dict(primary, vals=["sales", "made_up"])], [primary, {"vals": ["made_up"]}]):
+            ok, why = bench.score_tile({"tiles": tiles}, want, {"sales", "region"})
+            self.assertFalse(ok)
+            self.assertEqual(why, "field not in the list: made_up")
         self.assertFalse(bench.score_tile({"tiles": [{"vals": ["sales"], "rows": []}]}, refuse, {"sales"})[0])
         # replies of the wrong shape are misses, not crashes (BEAST, Habitat 596)
         for odd in ({"tiles": [[1]]}, {"tiles": [{"rows": [{"id": "region"}], "vals": ["sales"]}]}, {"tiles": [{"rows": [19], "vals": [2]}]}, [1, 2], {"tiles": "x"}):

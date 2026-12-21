@@ -98,7 +98,7 @@ CONFW = [w["word"] for w in WORDS if w["kind"] == "label:confidence"]
 CONF_LABEL = r"\b(?:%s)\b" % "|".join(map(re.escape, CONFW))
 # Keep signs and decimal points with the number, and sentence punctuation outside it.
 CONF_NUM = re.compile(r"(?<![\w.])(" + NUMBER + r")\s*" + CONF_LABEL +
-                      r"|" + CONF_LABEL + r"[^\w.+-]+(" + NUMBER + r")", re.I)
+                      r"|" + CONF_LABEL + r"[^\w.+-]+(?:(?:of|is|was)\b[^\w.+-]+)?(" + NUMBER + r")", re.I)
 
 
 def percent_symbols(text):

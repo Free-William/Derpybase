@@ -2043,32 +2043,3 @@ at,by,item,attr,value
 2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/near-miss-clones,depth,named
 2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/near-miss-clones,verdict,saved
 2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/near-miss-clones,revisit_if,exact shapes run out and the consolidation thread wants more
-2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch,ask,"How should marks answer hover, press, release and focus on the GPU, gently, in both looks (Will 12-20 02:12Z, 04:35Z)?"
-2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch,where,pr:695
-2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch,where,pr:692
-2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch,where,pr:693
-2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch,area,ux
-2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch,stakes,reversible
-2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch,origin,live
-2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch,status,open
-2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/gemini-springs,label,"Gemini DERPY: nine new effects.csv columns; per-mark springs, press detent, release rebound, neighbour nudge, series sympathy, cursor sheen, focus frame, sightline"
-2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/gemini-springs,depth,shipped
-2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/gemini-springs,evidence,pr:695
-2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/gemini-springs,result,"436/436 on DERPY's real GPU; 5 feel-library guards failed in Codex audits, fixed in synthesis"
-2026-12-20T06:58:36Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/gemini-springs,verdict,chosen
-2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/codex-beast-contact,label,"Codex BEAST: steady geometry (no swell), light-only hover/focus/press, press dims, one release ring"
-2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/codex-beast-contact,depth,built
-2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/codex-beast-contact,evidence,pr:692
-2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/codex-beast-contact,result,64/64 in software; test_mark_contact ideas ported to test_mark_input.js
-2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/codex-beast-contact,verdict,saved
-2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/codex-beast-contact,revisit_if,people find any swell distracting in dense dashboards
-2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/codex-derpy-input,label,"Codex DERPY: corner press tick, focus survives hover, one release pulse, foreign pointer and cancel guards"
-2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/codex-derpy-input,depth,built
-2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/codex-derpy-input,evidence,pr:693
-2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/codex-derpy-input,result,"input guards ported (focus over hover, foreign release, cancel, release at pointer, keyboard, calm); corner tick not taken"
-2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/codex-derpy-input,verdict,saved
-2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/codex-derpy-input,revisit_if,a mark needs a press cue that does not touch its colour
-2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch,chose,gemini-springs
-2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch,why,"Most complete rows and real-GPU proof; synthesis adds guards as rows (G01 G02 G06 G09 at build, G05 G12 in code), both Codex input guards, frame-rate-proof springs and a measured contrast test"
-2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch,status,chosen
-2026-12-20T06:58:41Z,claude/gpu-marks-r2-synth,fork:studio-gpu-touch/gemini-springs,verdict,chosen

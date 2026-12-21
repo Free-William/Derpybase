@@ -2430,7 +2430,9 @@ def voices_cli(link, cfg, argv):
                              % (", ".join(want), need, free, V.KEEP_FREE_GB))
         for m in want:
             say("{b}ollama pull %s{x}" % m)
-            subprocess.run([shutil.which("ollama") or "ollama", "pull", m])
+            r = subprocess.run([shutil.which("ollama") or "ollama", "pull", m])
+            if r.returncode != 0:
+                raise SystemExit("ollama pull %s failed (exit %d)" % (m, r.returncode))
         return 0
     where, me = link.voices_where(cfg, HOME, ram=ram, installed=installed, state=state)
     say("{b}The five communities' voices{x}")

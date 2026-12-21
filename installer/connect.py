@@ -142,6 +142,40 @@ def _task_command(derpy_home):
     return [str(py), str(app if app.exists() else HERE / "derpy.py"), "link-tick"]
 
 
+_NO_CRONTAB_RE = re.compile(r"(?:crontab:\s+)?no crontab for ([a-z0-9_][a-z0-9_.-]*\$?)")
+_BUSYBOX_NO_CRONTAB_RE = re.compile(r"crontab:\s+can't open '([a-z0-9_][a-z0-9_.-]*\$?)': no such file or directory")
+_CRON_CONFIG_NAMES = frozenset({"cron.allow", "cron.deny", "crontab", "crontabs"})
+
+
+def _is_absent_crontab(r):
+    """True only for an unambiguous absent-crontab diagnostic (exit 1, empty stdout, exact single-line stderr)."""
+    if r.returncode != 1 or (r.stdout or ""):
+        return False
+    raw = (r.stderr or "").strip("\r\n")
+    if not raw or "\n" in raw or "\r" in raw:
+        return False
+    err = raw.strip().lower()
+    if _NO_CRONTAB_RE.fullmatch(err):
+        return True
+    m = _BUSYBOX_NO_CRONTAB_RE.fullmatch(err)
+    return bool(m and m.group(1) not in _CRON_CONFIG_NAMES)
+
+
+def _read_crontab():
+    """Read the user's current crontab, treating only an unambiguous absent crontab as empty.
+
+    Runs `crontab -l` under the POSIX C locale so localized systems emit canonical diagnostics, and raises on any
+    ambiguous or unrecognized failure so a read error can never wipe unrelated cron jobs on a subsequent `crontab -`.
+    """
+    env = dict(os.environ, LC_ALL="C", LANG="C", LANGUAGE="C")
+    r = subprocess.run(["crontab", "-l"], capture_output=True, creationflags=NO_WINDOW, text=True, env=env)
+    if r.returncode == 0:
+        return r.stdout or ""
+    if _is_absent_crontab(r):
+        return ""
+    raise RuntimeError((r.stderr or r.stdout or ("crontab -l failed (exit %d)" % r.returncode)).strip())
+
+
 def schedule(derpy_home, minutes=5, dry=False):
     """Run `derpy link-tick` every few minutes while you're signed in. No administrator needed."""
     cmd = _task_command(derpy_home)
@@ -168,9 +202,12 @@ def schedule(derpy_home, minutes=5, dry=False):
         line = "*/%d * * * * %s >/dev/null 2>&1  # %s" % (minutes, " ".join(shlex.quote(c).replace("%", "\\%") for c in cmd), TASK)
         if dry:
             return ["crontab", line]
-        old = subprocess.run(["crontab", "-l"], capture_output=True, creationflags=NO_WINDOW, text=True).stdout
+        old = _read_crontab()
         keep = [l for l in old.splitlines() if TASK not in l]
-        subprocess.run(["crontab", "-"], input="\n".join(keep + [line]) + "\n", text=True, check=True)
+        r = subprocess.run(["crontab", "-"], input="\n".join(keep + [line]) + "\n",
+                           capture_output=True, creationflags=NO_WINDOW, text=True)
+        if r.returncode != 0:
+            raise RuntimeError((r.stderr or r.stdout or ("crontab - failed (exit %d)" % r.returncode)).strip())
         return ["crontab", line]
     if dry:
         return args
@@ -190,9 +227,16 @@ def unschedule():
         if plist.exists():
             plist.unlink()
     elif shutil.which("crontab"):
-        old = subprocess.run(["crontab", "-l"], capture_output=True, creationflags=NO_WINDOW, text=True).stdout
-        keep = [l for l in old.splitlines() if TASK not in l]
-        subprocess.run(["crontab", "-"], input="\n".join(keep) + "\n", text=True)
+        old = _read_crontab()
+        lines = old.splitlines()
+        keep = [l for l in lines if TASK not in l]
+        if len(keep) == len(lines):
+            return
+        body = ("\n".join(keep) + "\n") if keep else ""
+        r = subprocess.run(["crontab", "-"], input=body,
+                           capture_output=True, creationflags=NO_WINDOW, text=True)
+        if r.returncode != 0:
+            raise RuntimeError((r.stderr or r.stdout or ("crontab - failed (exit %d)" % r.returncode)).strip())
 
 
 # ---------------------------------------------------------------------------------------------- the commands

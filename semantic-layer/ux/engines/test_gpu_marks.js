@@ -5,7 +5,8 @@
 'use strict';
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
-const SHOT = arg('--shot', null), OUT = arg('--out', null);
+const hasFlag = (k) => process.argv.indexOf(k) > 0;
+const SHOT = arg('--shot', null), OUT = arg('--out', null), CHROME = arg('--chrome', process.env.PW_CHROME || null), HEADED = hasFlag('--headed');
 /* Pages come from a small local server: /engines/ is this test's own folder and everything else is the ux folder, so a
    mutated copy of this folder (tools/mutate copies only what it mutates) is what the suite page runs. */
 const UX = path.resolve(__dirname, '..'), TYPES = { '.js': 'application/javascript', '.css': 'text/css', '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.csv': 'text/csv', '.svg': 'image/svg+xml', '.png': 'image/png', '.wasm': 'application/wasm', '.c': 'text/plain; charset=utf-8' };
@@ -58,7 +59,10 @@ async function openSuiteView(p, look, viz) {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const ORIGIN = 'http://127.0.0.1:' + server.address().port;
   SUITE = ORIGIN + '/suite/suite.html'; BASE = ORIGIN + '/engines';
-  const b = await chromium.launch({ args: ['--enable-unsafe-webgpu'] });
+  const launchOpts = { args: ['--enable-unsafe-webgpu'] };
+  if (CHROME) launchOpts.executablePath = CHROME;
+  if (HEADED) { launchOpts.headless = false; launchOpts.args.push('--use-angle=d3d11', '--ignore-gpu-blocklist'); }
+  const b = await chromium.launch(launchOpts);
   const newCtx = (o) => b.newContext(o);
   const report = { when: new Date().toISOString(), gpu: '', software_gl: null, suite: {}, viz: {}, interactions: {}, calm: {}, fallback: {} };
 
@@ -115,6 +119,121 @@ async function openSuiteView(p, look, viz) {
   report.interactions = { beforeHover: beforeHover.lit, duringHover: duringHover.lit, tipVisible, rippleCount };
   ok(tipVisible, 'interaction: SVG tooltip stays active and clickable over GPU marks');
   ok(duringHover.lit !== beforeHover.lit || rippleCount > 0, `interaction: hover swell & click rebound respond on GPU (lit ${beforeHover.lit}->${duringHover.lit}, ripples=${rippleCount})`);
+
+  // 2b. Subtle interactions round 2 (Desk + Arcade): per-mark hover wake, cursor sheen, press detent -> release rebound
+  //     + neighbour sympathy, separate keyboard focus vs hover, keyboard Enter press, line/flow curve impulse, legend sympathy,
+  //     and 0 label hits during active hover + focus + alignment sightline.
+  report.subtle = {};
+  for (const look of ['desk', 'arcade']) {
+    await openSuiteView(p, look, 'bar');
+    await p.waitForTimeout(260);
+    const barBoxes = await p.evaluate(() => [...document.querySelectorAll('#view rect.mk.grow')].slice(0, 5).map(el => { const b = el.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; }));
+    // (a) Per-mark trailing hover wake while scrubbing across consecutive bars
+    for (let bi = 0; bi < Math.min(3, barBoxes.length); bi++) {
+      await p.mouse.move(barBoxes[bi].x + barBoxes[bi].w / 2, barBoxes[bi].y + barBoxes[bi].h * 0.4);
+      await p.waitForTimeout(55);
+    }
+    const wakeSnap = await p.evaluate(() => document.getElementById('view').__derpyGpuMarks.inspect());
+    ok(wakeSnap.wakes >= 2 && wakeSnap.maxWake > 0.25, `subtle (${look}): scrub leaves independent per-mark hover wake (wakes=${wakeSnap.wakes}, maxWake=${wakeSnap.maxWake})`);
+
+    // (b) Cursor-tracked micro-specular shifts GPU pixels inside hovered mark as pointer glides across it
+    const b0 = barBoxes[0];
+    await p.mouse.move(b0.x + b0.w * 0.18, b0.y + b0.h * 0.25);
+    await p.waitForTimeout(160);
+    const leftCrop = await p.evaluate((box) => {
+      const cv = document.querySelector('canvas.derpy-gpu-marks'), cr = cv.getBoundingClientRect(), g = cv.getContext('2d');
+      const sx = cv.width / cr.width, sy = cv.height / cr.height;
+      return Array.from(g.getImageData(Math.round((box.x - cr.left) * sx), Math.round((box.y - cr.top) * sy), Math.max(4, Math.round(box.w * sx)), Math.max(4, Math.round(box.h * sy))).data);
+    }, b0);
+    await p.mouse.move(b0.x + b0.w * 0.82, b0.y + b0.h * 0.72);
+    await p.waitForTimeout(120);
+    const rightCrop = await p.evaluate((box) => {
+      const cv = document.querySelector('canvas.derpy-gpu-marks'), cr = cv.getBoundingClientRect(), g = cv.getContext('2d');
+      const sx = cv.width / cr.width, sy = cv.height / cr.height;
+      return Array.from(g.getImageData(Math.round((box.x - cr.left) * sx), Math.round((box.y - cr.top) * sy), Math.max(4, Math.round(box.w * sx)), Math.max(4, Math.round(box.h * sy))).data);
+    }, b0);
+    let sheenDiff = 0;
+    for (let k = 0; k < Math.min(leftCrop.length, rightCrop.length); k += 4) {
+      if (Math.abs(leftCrop[k] - rightCrop[k]) + Math.abs(leftCrop[k + 1] - rightCrop[k + 1]) + Math.abs(leftCrop[k + 2] - rightCrop[k + 2]) + Math.abs(leftCrop[k + 3] - rightCrop[k + 3]) > 4) sheenDiff++;
+    }
+    ok(sheenDiff > 10, `subtle (${look}): cursor-tracked micro-specular shifts inside mark (${sheenDiff} px changed)`);
+
+    // (c) Press detent while held -> release rebound + pointer-exact ripple + neighbour sympathetic micro-rebound
+    const b2 = barBoxes[Math.min(2, barBoxes.length - 1)];
+    await p.mouse.move(b2.x + b2.w * 0.5, b2.y + b2.h * 0.4);
+    await p.waitForTimeout(100);
+    await p.mouse.down();
+    await p.waitForTimeout(120);
+    const holdSnap = await p.evaluate(() => document.getElementById('view').__derpyGpuMarks.inspect());
+    await p.mouse.up();
+    await p.waitForTimeout(45);
+    const relSnap = await p.evaluate(() => document.getElementById('view').__derpyGpuMarks.inspect());
+    await p.waitForTimeout(45);
+    const nbSnap = await p.evaluate(() => document.getElementById('view').__derpyGpuMarks.inspect());
+    ok(holdSnap.pressed && holdSnap.maxPress > 0.35, `subtle (${look}): press detent compresses while held (pressed=${holdSnap.pressed}, maxPress=${holdSnap.maxPress})`);
+    const expectRipples = look === 'arcade' ? 2 : 1;
+    ok(relSnap.ripples >= expectRipples, `subtle (${look}): release fires pointer-exact ripple(s) (ripples=${relSnap.ripples}, expected>=${expectRipples})`);
+    const peakNudge = Math.max(relSnap.maxNudge, nbSnap.maxNudge);
+    ok(nbSnap.nudged >= 1 || relSnap.nudged >= 1 || peakNudge > 0.01 || relSnap.pendingNudges >= 1, `subtle (${look}): adjacent neighbour receives sympathetic micro-rebound (pending=${relSnap.pendingNudges}, nudged=${Math.max(relSnap.nudged, nbSnap.nudged)}, peakNudge=${peakNudge})`);
+
+    // (d) Simultaneous mouse hover on bar 0 + distinct keyboard focus frame on bar 3 + 0 text-box hits with alignment sightline
+    await p.mouse.move(b0.x + b0.w * 0.5, b0.y + b0.h * 0.4);
+    await p.evaluate(() => { const mks = document.querySelectorAll('#view rect.mk.grow'); if (mks[3]) mks[3].focus(); });
+    await p.waitForTimeout(160);
+    const dualSnap = await p.evaluate(() => {
+      const svg = document.getElementById('view'), st = svg.__derpyGpuMarks, cv = document.querySelector('canvas.derpy-gpu-marks');
+      const g = cv.getContext('2d'), cr = cv.getBoundingClientRect(), sx = cv.width / cr.width, sy = cv.height / cr.height;
+      const px = (x, y) => g.getImageData(Math.round((x - cr.left) * sx), Math.round((y - cr.top) * sy), 1, 1).data[3];
+      let textHits = 0, texts = 0;
+      svg.querySelectorAll('text').forEach(t => { const b = t.getBoundingClientRect(); if (b.width < 2 || b.right < cr.left || b.left > cr.right) return; texts++; for (const [fx, fy] of [[.5, .5], [.2, .5], [.8, .5]]) if (px(b.left + b.width * fx, b.top + b.height * fy) > 6) { textHits++; break; } });
+      return Object.assign({ texts, textHits }, st.inspect());
+    });
+    ok(dualSnap.hovered && dualSnap.focused && dualSnap.guideAlpha > 0.05 && dualSnap.textHits === 0, `subtle (${look}): hover + keyboard focus + sightline coexist with 0/${dualSnap.texts} label hits (guide=${dualSnap.guideAlpha})`);
+
+    // (e) Keyboard Enter press & release on focused mark triggers ripple
+    await p.keyboard.down('Enter'); await p.waitForTimeout(80); await p.keyboard.up('Enter'); await p.waitForTimeout(40);
+    const kbSnap = await p.evaluate(() => document.getElementById('view').__derpyGpuMarks.inspect());
+    ok(kbSnap.ripples >= 1 && !kbSnap.pressed, `subtle (${look}): keyboard Enter press/release triggers GPU rebound & ripple (ripples=${kbSnap.ripples}, pressed=${kbSnap.pressed})`);
+    await p.keyboard.press('Escape'); await p.waitForTimeout(40);
+
+    // (f) Legend hover sympathy (when legend is present)
+    const legSnap = await p.evaluate(async () => {
+      const leg = document.querySelector('#view g.legit');
+      if (!leg) return { skipped: true };
+      leg.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
+      await new Promise(r => setTimeout(r, 140));
+      const snap = document.getElementById('view').__derpyGpuMarks.inspect();
+      leg.dispatchEvent(new PointerEvent('pointerout', { bubbles: true }));
+      return snap;
+    });
+    if (!legSnap.skipped) {
+      ok(legSnap.legendCat !== null && legSnap.symps >= 1 && legSnap.maxSympathy > 0.05, `subtle (${look}): legend hover wakes same-series sibling marks (cat=${legSnap.legendCat}, symps=${legSnap.symps}, maxSymp=${legSnap.maxSympathy})`);
+    }
+
+    // (g) Line cursor bead + bidirectional curve impulse wave on click
+    await openSuiteView(p, look, 'line');
+    await p.waitForTimeout(240);
+    const lineImp = await p.evaluate(async () => {
+      const path = [...document.querySelectorAll('#view path.mk.draw')].find(el => el.getTotalLength() > 20);
+      if (!path) return { missing: true };
+      const L = path.getTotalLength(), pt = path.getPointAtLength(L * 0.5), m = path.getScreenCTM();
+      const cx = m.a * pt.x + m.c * pt.y + m.e, cy = m.b * pt.x + m.d * pt.y + m.f;
+      path.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, clientX: cx, clientY: cy }));
+      path.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: cx, clientY: cy }));
+      await new Promise(r => setTimeout(r, 90));
+      const st = document.getElementById('view').__derpyGpuMarks;
+      const ms = st.mstate.get(path);
+      const uTracked = ms ? ms.cursorU : -1;
+      path.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: cx, clientY: cy }));
+      await new Promise(r => setTimeout(r, 70));
+      window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: cx, clientY: cy }));
+      await new Promise(r => setTimeout(r, 50));
+      return { uTracked: +uTracked.toFixed(3), snap: st.inspect() };
+    });
+    ok(!lineImp.missing && lineImp.uTracked >= 0 && lineImp.uTracked <= 1 && lineImp.snap.impulses >= 1, `subtle (${look}): line tracks cursor bead (u=${lineImp.uTracked}) and fires bidirectional curve impulse (imp=${lineImp.snap && lineImp.snap.impulses})`);
+
+    report.subtle[look] = { wakeSnap, sheenDiff, holdSnap, relSnap, nbSnap, dualSnap, kbSnap, legSnap, lineImp };
+  }
 
   // 3. Live body[data-calm="1"] cancellation
   await openSuiteView(p, 'arcade', 'line');
@@ -341,7 +460,7 @@ async function openSuiteView(p, look, viz) {
       </div>`;
     }).join('');
     await sPage.setContent(`<html><body style="margin:0;background:#11151d;font-family:system-ui,sans-serif;color:#e8eef8;padding:18px">
-      <div style="font-size:18px;font-weight:700;margin-bottom:12px">DERPYBase GPU Marks (Gemini · Real AMD Radeon 8060S · rows/effects.csv) — Desk vs Arcade</div>
+      <div style="font-size:18px;font-weight:700;margin-bottom:12px">DERPYBase GPU Marks Round 2 · Subtle Interactions (Gemini · Real AMD Radeon 8060S · rows/effects.csv) — Desk vs Arcade</div>
       <style>.row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}.card{border-radius:10px;overflow:hidden;border:1px solid #2b3446}.card.desk{background:#f7f6f2;color:#1b2230}.card.arc{background:#0b1020;color:#8ff5e3}.cap{padding:6px 10px;font-size:12px;font-weight:700;letter-spacing:.04em}img{display:block;width:100%;height:310px;object-fit:contain}</style>
       ${rowsHtml}</body></html>`);
     await sPage.waitForTimeout(150);

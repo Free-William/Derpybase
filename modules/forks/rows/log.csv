@@ -2100,6 +2100,20 @@ at,by,item,attr,value
 2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/tail,result,45 extra exact and 10 wrong on PP3
 2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/tail,verdict,data
 2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/tail,evidence,modules/pocket-kin/train/rules-beast/README.md
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work,ask,What do we call the part that points the discipline at AI work?
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work,where,pr:543
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work,stakes,reversible
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work,status,open
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work/mind-palace,label,"DERPYBase Mind Palace (tagline: It's more of a Brain Carnival, if we're being honest)"
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work/mind-palace,depth,shipped
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work/mind-palace,evidence,pr:329
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work/brain-carnival,label,"Brain Carnival (tagline: Like a Mind Palace, but for Us)"
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work/brain-carnival,depth,shipped
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work/brain-carnival,evidence,pr:543
+2026-12-21T06:29:00Z,claude/brain-carnival,fork:part-name-ai-work,chose,brain-carnival
+2026-12-21T06:29:00Z,claude/brain-carnival,fork:part-name-ai-work,why,"Will, 2026-12-18 22:25Z: rename the Mind Palace to the Brain Carnival. Display names only; pages/mind-palace.md keeps its path so open branches' links still work"
+2026-12-21T06:29:00Z,claude/brain-carnival,fork:part-name-ai-work,status,chosen
+2026-12-21T06:29:00Z,claude/brain-carnival,fork:part-name-ai-work/brain-carnival,verdict,chosen
 2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers,ask,"Will 2026-12-19: should Derpish hold everything programs and workflow need (smart alien still learning English) and High Derpish become a verbose butler register that reads back exactly, keeping Derpish words inline where runs say so? Target 99.3% meaning kept."
 2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers,where,branch:claude/derpish-butler
 2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers,stakes,reversible

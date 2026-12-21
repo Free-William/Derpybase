@@ -10,3 +10,5 @@ svg_marks_kept,1500,"When a chart in Studio's viz kit (the Tableau and Power BI 
 marks_max_items,760,"Ordinary charts get GPU light on at most this many mark pieces (a line counts once per segment); past that the chart stays plain SVG."
 marks_max_pixels,4000000,"A chart bigger than this many device pixels stays plain SVG: light on a wall-sized chart costs more than it adds."
 marks_label_pad,2,"Text is cut out of the light with this many pixels of margin, so glow never sits on a label or a value."
+marks_seam_cut,2.6,"Stacked-area seams cut this width out of the WebGL2 light overlay so adjacent bands keep >=3:1 contrast in lit mode."
+marks_flow_case,4.2,"Flow-ribbon casing total extra width (2.1 px each side) cleared from lower ribbons' WebGL2 light at crossings so crossing ribbons keep >=3:1 contrast."

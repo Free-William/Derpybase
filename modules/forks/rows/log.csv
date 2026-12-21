@@ -2510,3 +2510,116 @@ at,by,item,attr,value
 2026-12-19T19:18:48Z,claude/studio-million-rows,fork:studio-fractal-zoom/prefetch-next,verdict,saved
 2026-12-19T19:18:55Z,claude/studio-million-rows,fork:studio-fractal-zoom/all-in-tab,revisit_if,the browser can hold a whole county's raw rows (WASM memory64 or a smaller scale)
 2026-12-19T19:18:55Z,claude/studio-million-rows,fork:studio-fractal-zoom/prefetch-next,revisit_if,a level takes over 300 ms on a person's machine
+2026-12-21T20:23:06Z,claude/timelines,fork:timelines-engine,ask,"Which road (or roads) should DERPYBase's own query engine take, rebuilt from scratch?"
+2026-12-21T20:23:06Z,claude/timelines,fork:timelines-engine,where,pr:timelines
+2026-12-21T20:23:06Z,claude/timelines,fork:timelines-engine,stakes,costly
+2026-12-21T20:23:06Z,claude/timelines,fork:timelines-engine,status,open
+2026-12-21T20:23:06Z,claude/timelines,fork:timelines-engine/t1951-tape,label,"1951 Unit records and tape: Keep every table sorted on the entity key; every question is one merge pass over sorted runs, no indexes at all"
+2026-12-21T20:23:06Z,claude/timelines,fork:timelines-engine/t1951-tape,depth,named
+2026-12-21T20:23:06Z,claude/timelines,fork:timelines-engine/t1956-address,label,"1956 Key is the address: Dense entity ids are array positions: a robot x month plane of the as-of county is a surface built once, so the as-of join becomes one lookup"
+2026-12-21T20:23:06Z,claude/timelines,fork:timelines-engine/t1956-address,depth,named
+2026-12-21T20:23:07Z,claude/timelines,fork:timelines-engine/t1962-array,label,"1962 Whole-array thinking: Every step is a whole-column operation (grade, search, bincount); no loops, no rows"
+2026-12-21T20:23:07Z,claude/timelines,fork:timelines-engine/t1962-array,depth,named
+2026-12-21T20:23:07Z,claude/timelines,fork:timelines-engine/t1966-hierarchy,label,"1966 Records with children: Each robot owns its child segments (county spans, claims) stored together; a question walks parents to children"
+2026-12-21T20:23:07Z,claude/timelines,fork:timelines-engine/t1966-hierarchy,depth,named
+2026-12-21T20:23:07Z,claude/timelines,fork:timelines-engine/t1972-bitmaps,label,"1972 Bitmap planes: Each value is a bit plane over entities; filters are AND/OR of planes, counts are popcounts"
+2026-12-21T20:23:07Z,claude/timelines,fork:timelines-engine/t1972-bitmaps,depth,named
+2026-12-21T20:23:08Z,claude/timelines,fork:timelines-engine/t1974-relational,label,"1974 Rows, B-trees and a planner: A small row store of our own with a B-tree on (entity, attr, valid_from) and a rule-based planner read from rows"
+2026-12-21T20:23:08Z,claude/timelines,fork:timelines-engine/t1974-relational,depth,named
+2026-12-21T20:23:08Z,claude/timelines,fork:timelines-engine/t1978-dataflow,label,1978 Dataflow and deduction: Questions as rules that fire as facts arrive; good for links and hierarchies
+2026-12-21T20:23:08Z,claude/timelines,fork:timelines-engine/t1978-dataflow,depth,named
+2026-12-21T20:23:08Z,claude/timelines,fork:timelines-engine/t1985-columns,label,"1985 Columns, decomposed: Each attribute its own column, positionally aligned; the tall table split by attr into narrow columns"
+2026-12-21T20:23:08Z,claude/timelines,fork:timelines-engine/t1985-columns,depth,named
+2026-12-21T20:23:09Z,claude/timelines,fork:timelines-engine/t1999-vectors,label,"1999 Vectors of a thousand: Process 1,024-value vectors through tight loops so the CPU cache and SIMD stay busy"
+2026-12-21T20:23:09Z,claude/timelines,fork:timelines-engine/t1999-vectors,depth,named
+2026-12-21T20:23:09Z,claude/timelines,fork:timelines-engine/t2011-compiled,label,"2011 Compile the question: The question rows lower to one fused C loop per question, built on the spot"
+2026-12-21T20:23:09Z,claude/timelines,fork:timelines-engine/t2011-compiled,depth,named
+2026-12-21T20:23:09Z,claude/timelines,fork:timelines-engine/t2016-gpu,label,2016 Ask the video card: Columns live in GPU memory; group-bys are atomic adds in a compute shader
+2026-12-21T20:23:09Z,claude/timelines,fork:timelines-engine/t2016-gpu,depth,named
+2026-12-21T20:23:09Z,claude/timelines,fork:timelines-engine/t2019-incremental,label,"2019 Keep the answer warm: Each surface keeps its answer and folds in each admitted batch as a delta, so a refresh costs the batch, not the store"
+2026-12-21T20:23:09Z,claude/timelines,fork:timelines-engine/t2019-incremental,depth,named
+2026-12-21T20:23:10Z,claude/timelines,fork:timelines-engine/t2026-rows,label,"2026 The plan is rows: Which timeline runs which question is itself a row chosen from column metadata; the engine is the pick, explained"
+2026-12-21T20:23:10Z,claude/timelines,fork:timelines-engine/t2026-rows,depth,named
+2026-12-21T21:03:47Z,claude/timelines,fork:timelines-engine/k-original,label,k-original (see modules/timelines/rows/tries.csv)
+2026-12-21T21:03:47Z,claude/timelines,fork:timelines-engine/k-original,depth,named
+2026-12-21T21:03:47Z,claude/timelines,fork:timelines-engine/k-derpish,label,k-derpish (see modules/timelines/rows/tries.csv)
+2026-12-21T21:03:47Z,claude/timelines,fork:timelines-engine/k-derpish,depth,named
+2026-12-21T21:03:47Z,claude/timelines,fork:timelines-engine/b-lace-c,label,b-lace-c (see modules/timelines/rows/tries.csv)
+2026-12-21T21:03:47Z,claude/timelines,fork:timelines-engine/b-lace-c,depth,named
+2026-12-21T21:03:48Z,claude/timelines,fork:timelines-engine/b-cuda,label,b-cuda (see modules/timelines/rows/tries.csv)
+2026-12-21T21:03:48Z,claude/timelines,fork:timelines-engine/b-cuda,depth,named
+2026-12-21T21:03:48Z,claude/timelines,fork:timelines-engine/b-hip-vulkan,label,b-hip-vulkan (see modules/timelines/rows/tries.csv)
+2026-12-21T21:03:48Z,claude/timelines,fork:timelines-engine/b-hip-vulkan,depth,named
+2026-12-21T21:03:48Z,claude/timelines,fork:timelines-engine/b-webgpu,label,b-webgpu (see modules/timelines/rows/tries.csv)
+2026-12-21T21:03:48Z,claude/timelines,fork:timelines-engine/b-webgpu,depth,named
+2026-12-21T20:42:53Z,codex-derpy,fork:timelines-engine/t1962-array,label,Sorted spans and array gathers; W4 retains W1 totals
+2026-12-21T20:42:53Z,codex-derpy,fork:timelines-engine/t1962-array,depth,built
+2026-12-21T20:42:53Z,codex-derpy,fork:timelines-engine/t1962-array,evidence,branch:timelines/t1962-array/codex-derpy
+2026-12-21T20:42:53Z,codex-derpy,fork:timelines-engine/t1962-array,result,"DERPY s20 median/load ms W1 355.66/691.7, W2 2.4/72.2, W3 24.1/378.4, W4 6.76/1498.7. All agree. BEAST pending."
+2026-12-21T20:42:53Z,codex-derpy,fork:timelines-engine/t1962-array-2,label,Prepare fact keys and W2 candidate order at load; time reductions and fresh batch projection
+2026-12-21T20:42:53Z,codex-derpy,fork:timelines-engine/t1962-array-2,depth,built
+2026-12-21T20:42:53Z,codex-derpy,fork:timelines-engine/t1962-array-2,evidence,branch:timelines/t1962-array/codex-derpy
+2026-12-21T20:42:53Z,codex-derpy,fork:timelines-engine/t1962-array-2,result,"DERPY s20 median/load ms W1 21.95/1007.4, W2 0.24/71.4, W3 20.32/387.6, W4 8.0/1262.9. All agree. BEAST pending."
+2026-12-21T20:43:28Z,codex-derpy,fork:timelines-engine/t1972-bitmaps,label,Packed eligibility and dimension planes; gather signed cents
+2026-12-21T20:43:28Z,codex-derpy,fork:timelines-engine/t1972-bitmaps,depth,built
+2026-12-21T20:43:28Z,codex-derpy,fork:timelines-engine/t1972-bitmaps,evidence,branch:timelines/t1972-bitmaps/codex-derpy
+2026-12-21T20:43:28Z,codex-derpy,fork:timelines-engine/t1972-bitmaps,result,"DERPY s20 median/load ms W2 5.49/100.5, W3 303.88/796.4. All agree. BEAST pending."
+2026-12-21T20:43:29Z,codex-derpy,fork:timelines-engine/t1972-bitmaps-2,label,Priority-ordered candidate planes and signed bit-sliced cents at load
+2026-12-21T20:43:29Z,codex-derpy,fork:timelines-engine/t1972-bitmaps-2,depth,built
+2026-12-21T20:43:29Z,codex-derpy,fork:timelines-engine/t1972-bitmaps-2,evidence,branch:timelines/t1972-bitmaps/codex-derpy
+2026-12-21T20:43:29Z,codex-derpy,fork:timelines-engine/t1972-bitmaps-2,result,"DERPY s20 median/load ms W2 6.49/154.7, W3 129.5/1227.5. All agree. BEAST pending."
+2026-12-21T20:43:32Z,codex-derpy,fork:timelines-engine/t2011-compiled,label,Compile fused scans from plan rows; span index and W4 base at load
+2026-12-21T20:43:32Z,codex-derpy,fork:timelines-engine/t2011-compiled,depth,built
+2026-12-21T20:43:32Z,codex-derpy,fork:timelines-engine/t2011-compiled,evidence,branch:timelines/t2011-compiled/codex-derpy
+2026-12-21T20:43:32Z,codex-derpy,fork:timelines-engine/t2011-compiled,result,"DERPY s20 median/load ms W1 24.95/2295.6, W2 0.78/198.2, W3 3.54/501.1, W4 0.26/1402.2. All agree. BEAST pending."
+2026-12-21T20:43:33Z,codex-derpy,fork:timelines-engine/t2011-compiled-2,label,Compile with prejoined fact keys and prefiltered W2 indices at load; fresh append lookup
+2026-12-21T20:43:33Z,codex-derpy,fork:timelines-engine/t2011-compiled-2,depth,built
+2026-12-21T20:43:33Z,codex-derpy,fork:timelines-engine/t2011-compiled-2,evidence,branch:timelines/t2011-compiled/codex-derpy
+2026-12-21T20:43:33Z,codex-derpy,fork:timelines-engine/t2011-compiled-2,result,"DERPY s20 median/load ms W1 18.15/1498.4, W2 0.34/219.3, W3 2.31/490.4, W4 1.7/1483.6. All agree. BEAST pending."
+2026-12-21T21:04:46Z,antigravity/timelines-derpy,fork:timelines-engine/t1951-tape,depth,built
+2026-12-21T21:04:47Z,antigravity/timelines-derpy,fork:timelines-engine/t1951-tape,evidence,branch:box/antigravity-derpy/timelines-t1951-tape
+2026-12-21T21:04:47Z,antigravity/timelines-derpy,fork:timelines-engine/t1951-tape,result,"DERPY s20 (1t, zero indexes): W1 36.77ms (2.2x vs DuckDB 32t), W2 1.83ms (7.4x vs DuckDB 32t), W3 11.84ms (3.5x vs DuckDB 1t); agree yes"
+2026-12-21T21:04:47Z,antigravity/timelines-derpy,fork:timelines-engine/t1956-address,depth,built
+2026-12-21T21:04:48Z,antigravity/timelines-derpy,fork:timelines-engine/t1956-address,evidence,branch:box/antigravity-derpy/timelines-t1956-address
+2026-12-21T21:04:48Z,antigravity/timelines-derpy,fork:timelines-engine/t1956-address,result,"DERPY s20 (1t RAMAC plane, exact -2 fallback): W1 26.53ms (3.2x vs DuckDB 32t), W4 28.85ms full recompute (load 105-116ms); agree yes"
+2026-12-21T21:04:48Z,antigravity/timelines-derpy,fork:timelines-engine/t1966-hierarchy,depth,built
+2026-12-21T21:04:48Z,antigravity/timelines-derpy,fork:timelines-engine/t1966-hierarchy,evidence,branch:box/antigravity-derpy/timelines-t1966-hierarchy
+2026-12-21T21:04:49Z,antigravity/timelines-derpy,fork:timelines-engine/t1966-hierarchy,result,"DERPY s20 (1t IMS parent-child arena): W1 21.07ms (4.2x vs DuckDB 32t, fastest 1t general W1), W2 0.90ms (11.9x vs DuckDB 32t); agree yes"
+2026-12-21T21:04:49Z,antigravity/timelines-derpy,fork:timelines-engine/t1974-relational,depth,built
+2026-12-21T21:04:49Z,antigravity/timelines-derpy,fork:timelines-engine/t1974-relational,evidence,branch:box/antigravity-derpy/timelines-t1974-relational
+2026-12-21T21:04:50Z,antigravity/timelines-derpy,fork:timelines-engine/t1974-relational,result,"DERPY s20 (1t NSM + order-64 B+ tree + planner_rules.csv): W1 201.78ms (31x vs SQLite), W2 1.80ms (7.6x vs DuckDB 32t), W3 18.93ms (104x vs SQLite); agree yes"
+2026-12-21T21:04:50Z,antigravity/timelines-derpy,fork:timelines-engine/t1978-dataflow,depth,built
+2026-12-21T21:04:50Z,antigravity/timelines-derpy,fork:timelines-engine/t1978-dataflow,evidence,branch:box/antigravity-derpy/timelines-t1978-dataflow
+2026-12-21T21:04:51Z,antigravity/timelines-derpy,fork:timelines-engine/t1978-dataflow,result,"DERPY s20 (1t Datalog rules.csv + lattice retract/fire): W2 1.59ms warm / 10.99ms cold (11.1x vs DuckDB 32t, 39x vs SQLite); agree yes"
+2026-12-21T21:04:51Z,antigravity/timelines-derpy,fork:timelines-engine/t1985-columns,depth,built
+2026-12-21T21:04:51Z,antigravity/timelines-derpy,fork:timelines-engine/t1985-columns,evidence,branch:box/antigravity-derpy/timelines-t1985-columns
+2026-12-21T21:04:52Z,antigravity/timelines-derpy,fork:timelines-engine/t1985-columns,result,"DERPY s20 (1t DSM per-attr BATs, sheds 63.5% tall): W1 46.85ms (3.2x vs DuckDB 32t), W2 1.16ms (10.9x vs DuckDB 32t), W3 15.63ms (2.3x vs DuckDB 1t); agree yes"
+2026-12-21T21:04:52Z,antigravity/timelines-derpy,fork:timelines-engine/t1999-vectors,depth,built
+2026-12-21T21:04:52Z,antigravity/timelines-derpy,fork:timelines-engine/t1999-vectors,evidence,branch:box/antigravity-derpy/timelines-t1999-vectors
+2026-12-21T21:04:53Z,antigravity/timelines-derpy,fork:timelines-engine/t1999-vectors,result,"DERPY s20 (16t X100 1024-value selection vectors): W1 11.43ms (6.5x vs DuckDB 32t), W3 3.51ms (1.9x vs DuckDB 32t); agree yes"
+2026-12-21T21:04:53Z,antigravity/timelines-derpy,fork:timelines-engine/t2016-gpu,depth,built
+2026-12-21T21:04:53Z,antigravity/timelines-derpy,fork:timelines-engine/t2016-gpu,evidence,branch:box/antigravity-derpy/timelines-t2016-gpu
+2026-12-21T21:04:53Z,antigravity/timelines-derpy,fork:timelines-engine/t2016-gpu,result,"DERPY s20 (AMD Radeon 8060S WebGPU, carry-safe 64b atomics): W1 3.00ms e2e / 0.63ms GPU kernel (34.5x vs DuckDB 32t), W3 3.10ms e2e / 0.26ms kernel (2.45x vs DuckDB 32t); load 1.6-2.4s Chromium; agree yes"
+2026-12-21T21:04:54Z,antigravity/timelines-derpy,fork:timelines-engine/t2019-incremental,depth,built
+2026-12-21T21:04:54Z,antigravity/timelines-derpy,fork:timelines-engine/t2019-incremental,evidence,branch:box/antigravity-derpy/timelines-t2019-incremental
+2026-12-21T21:04:54Z,antigravity/timelines-derpy,fork:timelines-engine/t2019-incremental,result,"DERPY s20 (1t DBSP CSR Z-set): W4 0.59ms (151x vs DuckDB 32t, 24000x vs SQLite, zero month-boundary assumptions); agree yes"
+2026-12-21T21:04:55Z,antigravity/timelines-derpy,fork:timelines-engine/t1951-tape-2,label,1951 Tape level-2: fused 3-way co-group tape merge + register-held single-span + branchless tabulator
+2026-12-21T21:04:55Z,antigravity/timelines-derpy,fork:timelines-engine/t1951-tape-2,depth,built
+2026-12-21T21:04:55Z,antigravity/timelines-derpy,fork:timelines-engine/t1951-tape-2,evidence,branch:box/antigravity-derpy/timelines-t1951-tape
+2026-12-21T21:04:55Z,antigravity/timelines-derpy,fork:timelines-engine/t1951-tape-2,result,"DERPY s20 (1t, zero indexes): W1 27.59ms (2.9x vs DuckDB 32t), W2 0.94ms (14.5x vs DuckDB 32t), W3 8.34ms (5.0x vs DuckDB 1t); agree yes"
+2026-12-21T21:04:55Z,antigravity/timelines-derpy,fork:timelines-engine/t1956-address-2,label,1956 RAMAC level-2: 16-worker SharedArrayBuffer parallel byte plane + narrow packing + warm W4 fold
+2026-12-21T21:04:55Z,antigravity/timelines-derpy,fork:timelines-engine/t1956-address-2,depth,built
+2026-12-21T21:04:55Z,antigravity/timelines-derpy,fork:timelines-engine/t1956-address-2,evidence,branch:box/antigravity-derpy/timelines-t1956-address
+2026-12-21T21:04:55Z,antigravity/timelines-derpy,fork:timelines-engine/t1956-address-2,result,"DERPY s20 (16t): W1 4.29ms (19.6x vs DuckDB 32t), W4 0.16ms warm fold (504x vs DuckDB 32t; overall W4 champion); agree yes"
+2026-12-21T21:04:55Z,antigravity/timelines-derpy,fork:timelines-engine/t1966-hierarchy-2,label,1966 IMS level-2: 16-worker parent-partitioned segment arena
+2026-12-21T21:04:55Z,antigravity/timelines-derpy,fork:timelines-engine/t1966-hierarchy-2,depth,built
+2026-12-21T21:04:55Z,antigravity/timelines-derpy,fork:timelines-engine/t1966-hierarchy-2,evidence,branch:box/antigravity-derpy/timelines-t1966-hierarchy
+2026-12-21T21:04:55Z,antigravity/timelines-derpy,fork:timelines-engine/t1966-hierarchy-2,result,"DERPY s20 (16t): W1 8.70ms (10.1x vs DuckDB 32t, zero month-boundary assumptions), W2 0.45ms (23.8x vs DuckDB 32t; overall W2 champion); agree yes"
+2026-12-21T21:04:55Z,antigravity/timelines-derpy,fork:timelines-engine/t1999-vectors-2,label,1999 X100 level-2: 16-worker fused branchless 1024-value vectors with sink-slot predication & 4x unroll
+2026-12-21T21:04:55Z,antigravity/timelines-derpy,fork:timelines-engine/t1999-vectors-2,depth,built
+2026-12-21T21:04:55Z,antigravity/timelines-derpy,fork:timelines-engine/t1999-vectors-2,evidence,branch:box/antigravity-derpy/timelines-t1999-vectors
+2026-12-21T21:04:55Z,antigravity/timelines-derpy,fork:timelines-engine/t1999-vectors-2,result,"DERPY s20 (16t): W1 9.25ms (8.0x vs DuckDB 32t), W3 2.35ms (2.9x vs DuckDB 32t; overall W3 champion); agree yes"
+2026-12-21T21:04:56Z,antigravity/timelines-derpy,fork:timelines-engine/t2019-incremental-2,label,2019 DBSP level-2: signed retraction-ready Z-set delta + inline 1-span fast index
+2026-12-21T21:04:56Z,antigravity/timelines-derpy,fork:timelines-engine/t2019-incremental-2,depth,built
+2026-12-21T21:04:56Z,antigravity/timelines-derpy,fork:timelines-engine/t2019-incremental-2,evidence,branch:box/antigravity-derpy/timelines-t2019-incremental
+2026-12-21T21:04:56Z,antigravity/timelines-derpy,fork:timelines-engine/t2019-incremental-2,result,"DERPY s20 (1t): W4 0.60ms (149x vs DuckDB 32t, faster load 267.5ms vs 318.9ms; sparse dirty-key probe 0.69ms kept as data); agree yes"

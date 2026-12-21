@@ -5,3 +5,4 @@ apps/rowapp/blend/,frozen,"Sealed blend experiment builds (scored in apps/rowapp
 apps/rowapp/baseline/,frozen,"Plain-prompt baseline builds kept as evidence"
 tools/dup-scan/test_check.py,self,"Its fixtures spell every pattern on purpose"
 modules/process-log/findings/work-then-check/,frozen,"Trial kit for P59: each run keeps its own attempt at the same task on purpose, and results.csv scores them"
+modules/timelines/tries/,frozen,"From-scratch engine attempts: each try is a self-contained attempt at the same workloads on purpose, so its timing measures only its own code, and a -2 deep dive starts as a copy of its parent; bench.py scores them in rows/results.csv"

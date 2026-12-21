@@ -1,0 +1,4 @@
+rule_id,workload,access_path,index_name,join_op,filter_expr,agg_op,est_cost,why
+R1,W1,row_scan+btree_probe,tall_btree_robot_attr_vf,index_nested_loop,attr=0&approved=1&held=0&county>=0,hash_full_outer,850,System R index nested-loop probe of B+ tree on (robot attr valid_from) for every fact row
+R2,W2,btree_leaf_scan,tall_btree_robot_attr_vf,none,attr=0&held=0&vf<=19523<vt,group_top1_agg,45,Ordered B+ tree leaf scan delivers entities grouped by robot without an extra sort
+R3,W3,seq_row_scan,none,none,status!=1,hash_agg,320,No selective index on status!=1; sequential NSM row-store scan beats index lookup

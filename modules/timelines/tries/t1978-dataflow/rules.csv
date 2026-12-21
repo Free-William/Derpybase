@@ -1,0 +1,4 @@
+rule_id,stratum,head,body,operator,key_col,order_cols,target_day
+D1,0,eligible,"tall(rowno,robot,0,county,vf,vt,app,0), vf<=19523, 19523<vt",filter_fire,robot,none,19523
+D2,1,auth_county,"eligible(robot,county,app,vf,rowno)",lattice_max_retract,robot,approved|valid_from|rowno,19523
+D3,2,county_counts,"auth_county(robot,county,app)",token_count,county|approved,none,19523

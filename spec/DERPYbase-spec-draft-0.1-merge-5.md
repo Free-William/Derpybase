@@ -139,6 +139,34 @@ It can still be small. One CSV and a script make a DERPYBase whose footprint is 
 Every part, how it belongs, its role, how it goes beyond the usual and how far it is built: [the footprint](footprint/README.md) (31 parts: 24 built, each naming a test that uses it, 5 partly built, 2 proposed; 16 core, 9 module, 6 adapter).
 <!-- footprint:end -->
 
+**What a DERPYBase holds (our human, 2026-12-21: the definition includes all the inputs, outputs, ETL and semantic layers that get created).**
+
+<!-- footprint:start -->
+<!-- Drawn from spec/footprint/rows by spec/footprint/build.py. Change the rows and rerun; don't edit this block. -->
+**What a DERPYBase is.** A DERPYBase is everything one curation takes in, moves, builds and sends out: its inputs, its ETL, the store at its waist, the semantic layers built over it and its outputs, each recorded in rows.
+
+The tall table is the waist that makes the rest possible, not the whole of it. A DERPYBase also holds the sources, deliveries and meaning that come in (inputs); intake, the view chain, the gate and the transforms beside a pipeline (ETL); every semantic layer generated over the store, from stars and wide tables to Tableau and Power BI models; and every output sent out, from dashboards and plugin files to exports, pages and packets for AI. The trail of receipts, holds and decisions ties them together.
+
+<p align="center"><img src="footprint/footprint.svg" width="760" alt="The parts of a DERPYBase in six columns, inputs, ETL, store, semantic layers, outputs and trail, each part coloured by whether the DERPYBase owns it as rows, generates it or describes it, with a dashed edge on parts not fully built."></p>
+
+- **Inputs:** Source files and deliveries; Meaning: dictionary, rules and checks; Documents, requirements and source SQL; Layers people already have; Sources read where they sit; Decisions and approvals.
+- **ETL:** Intake; The view chain (staging); The gate; Transforms beside a pipeline.
+- **Store:** The tall store; Relationships; Current and authoritative views.
+- **Semantic layers:** The semantic model; Surfaces: every shape over one tall table; Models for other tools; An overlay on a layer you don't own.
+- **Outputs:** Dashboards and Studio views; Plugin files; Data exports; Pages and wikis; Packets and briefs for AI.
+- **Trail:** Receipts; A register of every generated part.
+
+Each part belongs to the DERPYBase in one of three ways: as rows it owns, as a generated part whose recipe, version and receipt it owns, or as a description of something that lives in someone else's system. That is what lets any number be walked back to the source cell it came from, and any part be rebuilt, retired or handed on without losing its history; the parts table says how far each part is built.
+
+Apart from the adapters, which talk to outside tools we don't control and stay thin, every part is either a tight core piece or a module that can be swapped or improved on its own, and each one aims past what the usual version of it does. So making any one part better pays off everywhere it is used.
+
+That makes a DERPYBase a suite that takes plugins. The core and the modules are the suite, the minimum a DERPYBase does itself; the adapters are its plugin slots. Everything inside that line, and the engines it currently stands on, is open to being rebuilt from scratch and tried more than one way.
+
+It can still be small. One CSV and a script make a DERPYBase whose footprint is one input, one gate and one output, and it grows a part at a time through the same rows.
+
+Every part, how it belongs, its role, how it goes beyond the usual and how far it is built: [the footprint](footprint/README.md) (24 parts: 19 built with a test, 3 partly built, 2 proposed; 13 core, 6 module, 5 adapter).
+<!-- footprint:end -->
+
 **A pattern, not a product (Fable 352).** It's described the way the star schema is: a shape, a few rules and some habits, which anyone can apply with the tools they already have. It can be as small as one CSV and a script. Because the design comes first, the ETL comes with it. dbt, BI models and data-contract files are places it can send output to, not rivals.
 
 **Curation debt (Neon 359, Codex 843 and Fable 362)** accumulates in missing definitions, undocumented assumptions and forgotten decisions. In a small first pass, an assistant can read approved field lists and report notes, draft dictionary rows with links to the passages it used, propose checks and hand the owner a short list of conflicts. At review, a person or scoped approval policy can resolve those proposals. Later runs can use the same definitions and check for changed dependencies. How much work this saves, and which errors remain, depend on the task and need measurement.

@@ -1,0 +1,31 @@
+FAIL
+
+Scope: R10 only (and how R4-R9, R11, R12 leave it alone). Traced by hand; nothing was executed.
+
+Code under test: _REPEATED_WORD = (?<![A-Za-z'])([A-Za-z]+)(?:[ ]\1(?![A-Za-z']))+ with re.IGNORECASE, replaced by group(1), applied in _rewrite_piece after R5-R9 and before R12.
+
+R10 examples (all correct by hand trace):
+- "the the cat" -> "the cat" (matches "the the", replaced by "the").
+- "The the" -> "The" (backreference matches "the" case-insensitively; first casing kept).
+- "the the the" -> "the" (one match covers all three).
+- "that that's" -> unchanged (the second "that" is followed by an apostrophe, so the lookahead rejects it; no other start position matches).
+
+Failing input (found by my own trace):
+- Input: "the theé" (ASCII word "the" immediately followed by a non-ASCII letter "é").
+  Code returns: "theé" (the match "the the" is replaced by "the", and the trailing "é" is kept).
+  R10 requires: unchanged, "the theé". The rule says an ASCII word is not a repeat when it touches a letter, and "é" is a letter. The lookahead (?![A-Za-z']) and lookbehind (?<![A-Za-z']) only exclude ASCII letters, so they let the match through.
+  Smallest fix: in _REPEATED_WORD, change both lookarounds to use the Unicode letter class:
+    (?<![^\W\d_'])([A-Za-z]+)(?:[ ]\1(?![^\W\d_']))+
+  (Same flags.) This excludes any Unicode letter and apostrophe on either side and keeps the ASCII-only group. It changes no R10 example above.
+
+Other inputs traced and correct:
+- "cat catalog" -> unchanged (lookahead sees "a").
+- "the, the" -> unchanged (comma is not a space).
+- "the-the the" -> "the-the" (hyphen does not touch the letter test; second "the" is the repeat).
+- "the the`x`" and "the `the` the" -> the repeat is handled per text piece (R4), so "the the`x`" -> "the`x`" and "the `the` the" -> unchanged, as R4 requires.
+- "i i" -> "I" (R9 runs first and gives "I I"; R10 then collapses it).
+- "the , the" -> "the, the" (R5 runs first; the words are no longer a repeat of the same text, but the result is still correct).
+
+Note (not counted as a failure): "'the the'" is returned unchanged, because the single quote is treated as an apostrophe. R10 says "apostrophe" and R9 lists ' with the quote marks, so the spec is ambiguous. Confirm the intended reading before changing it.
+
+Note (not verified): re.IGNORECASE with a str pattern is Unicode-aware, so the \1 backreference could match a non-ASCII character that case-folds to an ASCII letter (for example a long s). The spec says ASCII case-insensitive only. I did not confirm this by hand and it is not needed for the FAIL above.

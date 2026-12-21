@@ -1,0 +1,10 @@
+Write a Python module with one function `compare_versions(a: str, b: str) -> int` that compares two Semantic Versioning 2.0.0 version strings and returns -1 if a < b, 0 if they have equal precedence, and 1 if a > b.
+Requirements:
+R1. A version is MAJOR.MINOR.PATCH, three non-negative integers compared numerically in that order: "1.10.0" > "1.9.0".
+R2. An optional pre-release follows a hyphen, made of dot-separated identifiers: "1.0.0-alpha.1". A version with a pre-release is lower than the same version without one: "1.0.0-alpha" < "1.0.0".
+R3. Pre-release identifiers are compared one by one from left to right; identifiers made only of digits are compared numerically: "1.0.0-alpha.2" < "1.0.0-alpha.10".
+R4. Identifiers with letters or hyphens are compared lexically in ASCII order, and a numeric identifier always has lower precedence than an alphanumeric one: "1.0.0-1" < "1.0.0-alpha", "1.0.0-alpha.1" < "1.0.0-alpha.beta".
+R5. If all shared identifiers are equal, the version with more pre-release identifiers is greater: "1.0.0-alpha" < "1.0.0-alpha.1".
+R6. Optional build metadata follows a plus sign ("1.0.0+build.5", "1.0.0-rc.1+exp.sha.5114f85") and is ignored for precedence: "1.0.0+a" and "1.0.0+b" compare equal (0).
+R7. Invalid versions raise ValueError: missing parts ("1.0"), leading zeros in MAJOR/MINOR/PATCH or in numeric pre-release identifiers ("01.0.0", "1.0.0-01"), empty identifiers ("1.0.0-alpha..1", "1.0.0-", "1.0.0+"), characters other than ASCII letters, digits and hyphen in identifiers ("1.0.0-al_pha"), surrounding whitespace (" 1.0.0").
+R8. Hyphens are allowed inside pre-release and build identifiers: "1.0.0-x-y-z.--" is valid, and "1.0.0-x-y" > "1.0.0-x".

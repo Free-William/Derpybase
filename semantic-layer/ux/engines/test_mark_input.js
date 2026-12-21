@@ -9,7 +9,8 @@
 const { chromium } = require('playwright'), path = require('path');
 const SHOT = (i => i > 0 ? process.argv[i + 1] : null)(process.argv.indexOf('--shot'));
 let pass = 0, fail = 0;
-const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (c) pass++; else fail++; };
+/* FAIL_FAST=1 (the mutation runner): stop at the first failure, a caught mutant needs no more checks */
+const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (c) pass++; else { fail++; if (process.env.FAIL_FAST) process.exit(1); } };
 (async () => {
   const b = await chromium.launch();
   try {

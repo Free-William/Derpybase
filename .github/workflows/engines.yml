@@ -34,5 +34,22 @@ jobs:
         run: node semantic-layer/ux/engines/test_mark_input.js
       - name: Contrast as rendered (lit, plain SVG, forced colours)
         run: node semantic-layer/ux/engines/test_contrast.js --report
-      - name: Deliberate breaks (tools/mutate), run last so each suite above shows its own failures first
+  mutants:
+    # its own job: about 30 deliberate breaks, each a browser run, outgrew the test job's time limit
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Tools (clang + wasm-ld, Playwright)
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q clang lld
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: Fresh build
+        run: python semantic-layer/ux/engines/build.py
+      - name: Deliberate breaks (tools/mutate; the browser tests stop at their first failure)
         run: python tools/mutate/run.py semantic-layer/ux/engines

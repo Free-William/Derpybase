@@ -106,7 +106,7 @@ def install(T, name, steps, gives):
 
 def edge(T, name, r):
     """True when the interpreter's own trace shows a value a 32-bit lane can't hold, or a hold of its own that a
-    later word swallowed ('is one of' and 'is empty' read a held value as no or empty): a back end may hold it.
+    later word swallowed ('is empty' reads a held value as empty): a back end may hold it.
     The chips have one known plane, so they can't tell a lane edge from a real hold and keep both held (C53)."""
     trace = []
     try:

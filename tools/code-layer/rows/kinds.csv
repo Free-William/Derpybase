@@ -1,0 +1,11 @@
+kind,isa,meaning
+object,,"Anything the code layer describes"
+folder,object,"A directory in the repository"
+file,object,"A Python source file"
+class,object,"A class statement"
+function,object,"A top-level function"
+method,function,"A function defined inside a class"
+template,object,"A code shape shared by two or more functions: the fixed words plus numbered blanks"
+blank,object,"One slot of a template that changes between members"
+cut,object,"One way to divide the code into modules"
+group,object,"One module inside a cut"

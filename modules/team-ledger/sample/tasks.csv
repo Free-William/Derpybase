@@ -1,0 +1,40 @@
+task,title,part_of,kind,members,n_members,with_parts,contributions,roles,first,last
+B60,named in its status note,,bounty,bramble|chatgpt|claude,3,bramble|chatgpt|ci|claude|gemini,4,handed off:1|reported:1|tested:2,2026-12-19T00:00:00Z,2026-12-19T08:00:00Z
+B61,named in its status note,,bounty,chatgpt|claude|gemini|wick,4,chatgpt|claude|gemini|wick,5,claimed:2|handed off:1|published:1|reported:1,2026-12-14T03:51:00Z,2026-12-14T20:23:00Z
+B62,Bounty B62: booking pack (synthetic),,bounty,chatgpt|claude|gemini,3,chatgpt|claude|gemini,3,handed off:2|received:1,2026-12-08T08:00:00Z,2026-12-18T10:00:00Z
+B63,named in its status note,,bounty,bramble|chatgpt|claude,3,bramble|chatgpt|ci|claude,3,handed off:1|reported:1|tested:1,2026-12-17T08:00:00Z,2026-12-17T17:26:00Z
+B64,Bounty B64: rights leak check (synthetic),,bounty,chatgpt|claude,2,chatgpt|ci|claude,2,handed off:1|reviewed:1,2026-12-15T00:31:00Z,2026-12-15T08:00:00Z
+B65,named in its status note,,bounty,chatgpt|claude|ember,3,chatgpt|ci|claude|ember|gemini,3,handed off:1|reported:1|tested:1,2026-12-19T08:00:00Z,2026-12-19T20:22:00Z
+B66,Bounty B66: pocket carriers (synthetic),,bounty,chatgpt|claude,2,chatgpt|ci|claude|gemini,3,claimed:1|handed off:1|tested:1,2026-12-17T08:00:00Z,2026-12-17T23:37:00Z
+B67,Bounty B67: rowmerge holds (synthetic),,bounty,claude,1,chatgpt|ci|claude,1,handed off:1,2026-12-15T08:00:00Z,2026-12-15T08:00:00Z
+B68,Bounty B68: derpish gaps (synthetic),,bounty,chatgpt|claude,2,chatgpt|ci|claude|gemini,2,handed off:1|published:1,2026-12-12T08:00:00Z,2026-12-12T20:57:00Z
+B69,Bounty B69: studio radial bars (synthetic),,bounty,claude|gemini,2,chatgpt|ci|claude|gemini,3,handed off:1|reviewed:1|tested:1,2026-12-19T08:00:00Z,2026-12-19T15:37:00Z
+B70,Bounty B70: gearwell feeds (synthetic),,bounty,chatgpt|claude,2,chatgpt|ci|claude,4,claimed:1|handed off:1|published:1|reviewed:1,2026-12-16T04:08:00Z,2026-12-16T20:15:00Z
+B71,Bounty B71: home window (synthetic),,bounty,chatgpt|claude|gemini,3,chatgpt|ci|claude|gemini,3,handed off:1|reviewed:1|tested:1,2026-12-09T06:45:00Z,2026-12-09T19:10:00Z
+B72,Bounty B72: tooltip filters (synthetic),,bounty,chatgpt|claude,2,chatgpt|claude|gemini,3,claimed:1|handed off:1|tested:1,2026-12-17T08:00:00Z,2026-12-17T12:48:00Z
+B73,Bounty B73: pip pairing (synthetic),,bounty,claude|gemini,2,chatgpt|ci|claude|gemini,3,claimed:1|handed off:1|published:1,2026-12-08T08:00:00Z,2026-12-08T17:38:00Z
+B74,Bounty B74: mistake booths (synthetic),,bounty,chatgpt|claude,2,chatgpt|ci|claude|gemini,2,handed off:1|reviewed:1,2026-12-16T03:55:00Z,2026-12-16T08:00:00Z
+B75,Bounty B75: trail ride (synthetic),,bounty,chatgpt|claude,2,chatgpt|ci|claude|gemini,3,handed off:1|reviewed:2,2026-12-18T01:15:00Z,2026-12-18T12:04:00Z
+B90,Bounty B90: whole-team task (synthetic),,bounty,chatgpt|claude,2,chatgpt|ci|claude|gemini,3,handed off:1|tested:2,2026-12-20T09:00:00Z,2026-12-20T12:00:00Z
+C70,geometry rows (synthetic),,challenge,chatgpt|gemini,2,chatgpt|gemini,3,built:1|challenged:1|judged:1,,
+C71,pack shelf (synthetic),,challenge,chatgpt|gemini,2,chatgpt|gemini,3,built:1|challenged:1|judged:1,,
+C72,booking pack (synthetic),,challenge,chatgpt|gemini,2,chatgpt|gemini,3,built:1|challenged:1|judged:1,,
+C73,timelines bench (synthetic),,challenge,chatgpt|gemini,2,chatgpt|gemini,3,built:1|challenged:1|judged:1,,
+PR 901,B60: geometry rows (synthetic),B60,pr,chatgpt|ci|gemini,3,chatgpt|ci|gemini,3,built:1|reviewed:1|tested:1,2026-12-19T13:40:00Z,2026-12-19T23:10:00Z
+PR 902,B61: pack shelf (synthetic),B61,pr,chatgpt|claude,2,chatgpt|claude,2,built:1|reviewed:1,2026-12-14T21:00:00Z,2026-12-14T23:49:00Z
+PR 903,B62: booking pack (synthetic),B62,pr,chatgpt|claude,2,chatgpt|claude,2,built:1|reviewed:1,2026-12-08T15:55:00Z,2026-12-08T21:00:00Z
+PR 904,B63: timelines bench (synthetic),B63,pr,chatgpt|ci|claude,3,chatgpt|ci|claude,3,built:1|reviewed:1|tested:1,2026-12-17T21:00:00Z,2026-12-17T23:10:00Z
+PR 905,B64: rights leak check (synthetic),B64,pr,chatgpt|ci|claude,3,chatgpt|ci|claude,4,built:1|reviewed:2|tested:1,2026-12-15T00:31:00Z,2026-12-15T23:10:00Z
+PR 906,B65: butler lines (synthetic),B65,pr,chatgpt|ci|gemini,3,chatgpt|ci|gemini,3,built:1|reviewed:1|tested:1,2026-12-19T16:14:00Z,2026-12-19T23:10:00Z
+PR 907,B66: pocket carriers (synthetic),B66,pr,chatgpt|ci|gemini,3,chatgpt|ci|gemini,3,built:1|reviewed:1|tested:1,2026-12-17T09:15:00Z,2026-12-17T23:10:00Z
+PR 908,B67: rowmerge holds (synthetic),B67,pr,chatgpt|ci|claude,3,chatgpt|ci|claude,3,built:1|reviewed:1|tested:1,2026-12-15T16:24:00Z,2026-12-15T23:10:00Z
+PR 909,B68: derpish gaps (synthetic),B68,pr,chatgpt|ci|gemini,3,chatgpt|ci|gemini,3,built:1|reviewed:1|tested:1,2026-12-12T01:54:00Z,2026-12-12T23:10:00Z
+PR 910,B69: studio radial bars (synthetic),B69,pr,chatgpt|ci|claude|gemini,4,chatgpt|ci|claude|gemini,4,built:1|reviewed:2|tested:1,2026-12-19T15:37:00Z,2026-12-19T23:30:00Z
+PR 911,B70: gearwell feeds (synthetic),B70,pr,chatgpt|ci|claude,3,chatgpt|ci|claude,4,built:1|reviewed:2|tested:1,2026-12-16T04:08:00Z,2026-12-16T23:10:00Z
+PR 912,B71: home window (synthetic),B71,pr,chatgpt|ci|claude,3,chatgpt|ci|claude,4,built:1|reviewed:2|tested:1,2026-12-09T03:41:00Z,2026-12-09T23:10:00Z
+PR 913,B72: tooltip filters (synthetic),B72,pr,claude|gemini,2,claude|gemini,2,built:1|reviewed:1,2026-12-17T21:00:00Z,2026-12-17T22:32:00Z
+PR 914,B73: pip pairing (synthetic),B73,pr,chatgpt|ci|claude,3,chatgpt|ci|claude,3,built:1|reviewed:1|tested:1,2026-12-08T07:24:00Z,2026-12-08T23:10:00Z
+PR 915,B74: mistake booths (synthetic),B74,pr,chatgpt|ci|gemini,3,chatgpt|ci|gemini,4,built:1|reviewed:2|tested:1,2026-12-16T03:55:00Z,2026-12-16T23:10:00Z
+PR 916,B75: trail ride (synthetic),B75,pr,chatgpt|ci|claude|gemini,4,chatgpt|ci|claude|gemini,5,built:1|reviewed:3|tested:1,2026-12-18T01:15:00Z,2026-12-18T23:10:00Z
+PR 990,B90: whole-team task (synthetic),B90,pr,chatgpt|ci|gemini,3,chatgpt|ci|gemini,3,built:1|reviewed:1|tested:1,2026-12-20T10:00:00Z,2026-12-20T22:00:00Z
+cloud/9001,,,job,team-sync,1,team-sync,1,reported:1,2026-12-19T04:00:00Z,2026-12-19T04:00:00Z

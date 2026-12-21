@@ -1,0 +1,9 @@
+member,kind,family,name,line
+our-human,human,,Our human,"Asks, decides and signs off. Every task starts from an ask somewhere."
+claude,cloud-ai,claude,Claude,"One Claude, whatever box or surface it runs on: cloud project threads, Claude Code on BEAST or DERPY, Fable."
+chatgpt,cloud-ai,chatgpt,ChatGPT,"One ChatGPT, whatever box or surface: Codex on BEAST or DERPY, the desktop and web chats, Astra."
+gemini,cloud-ai,gemini,Gemini,"One Gemini, whatever box or surface: Antigravity on DERPY or BEAST, the web and mobile chats."
+team-sync,code,,Team sync,"The box script that mirrors the team folder, posts what's new to the bus and builds TEAM-TALK (installer/connect.py). Plain code: no model, no tokens."
+publish,code,,Publish queue,"The box script that pushes an agent's branch and opens its pull request (installer/publish.sh). Plain code."
+ci,code,,CI checks,"GitHub Actions running every module's tests on every pull request. Plain code."
+majordomo,tool,,Majordomo,"The five-minute check that finds who should take a job and wakes them (modules/majordomo). Code with rows."

@@ -1409,21 +1409,59 @@ def _first_line(f):
     return ""
 
 
+def ledger_roster():
+    """Who each status writer is, from modules/team-ledger rows: one member per cloud AI whatever box it runs on.
+    None if the ledger can't be read, and then the status list stays flat."""
+    try:
+        sys.path.insert(0, str(REPO / "modules" / "team-ledger"))
+        import ledger
+        return ledger.roster(str(REPO))
+    except Exception:
+        return None
+
+
+def status_by_member(stat_paths):
+    """Status lines grouped under each member (Claude, ChatGPT, Gemini, the communities...), the box beside each line,
+    so one agent on two boxes reads as one member rather than two."""
+    texts = []
+    for p in stat_paths:
+        try:
+            texts.append((p.stem[7:], " ".join(p.read_text("utf-8", "replace").split())[:300]))
+        except OSError:
+            continue
+    got = ledger_roster()
+    if not got:
+        return ["- **%s**: %s" % (w, t) for w, t in texts]
+    members, aliases = got
+    order = ("human", "cloud-ai", "community", "local-model", "tool", "code")
+    groups = collections.OrderedDict()
+    for w, t in texts:
+        a = aliases.get(w) or aliases.get(w.split("-")[0])
+        m = members.get(a["member"]) if a else None
+        box = w[len(w.split("-")[0]) + 1:] if a and "-" in w and a["alias"] != w else (a or {}).get("box", "")
+        key = (order.index(m["kind"]) if m else len(order), m["name"] if m else w)
+        surf = (aliases.get(w) or {}).get("surface", "")
+        label = ("on %s (%s)" % (box, surf) if box and surf else "on " + box if box else surf or w)
+        groups.setdefault(key, []).append((box, label, t))
+    out = []
+    for (_k, name), items in sorted(groups.items(), key=lambda kv: kv[0]):
+        if len(items) == 1 and not items[0][0]:
+            out.append("- **%s**: %s" % (name, items[0][2]))
+            continue
+        out.append("- **%s**" % name)
+        out += ["  - %s: %s" % (label, t) for _box, label, t in items]
+    return out
+
+
 def team_talk(cfg, root, f=None, last=40):
     """TEAM-TALK.md: where a person (or an agent) starts. Built from the bus and the team folder."""
     lines = ["# What the team is doing", "",
              "Built every few minutes from the bus and this folder. Newest first. Times are UTC.", "", "## Status", ""]
-    stats = []
     try:
         stat_paths = sorted(p for p in root.iterdir() if fnmatch.fnmatch(p.name, "status-*.md"))
     except OSError:
         stat_paths = []
-    for p in stat_paths:
-        try:
-            stats.append("- **%s**: %s" % (p.stem[7:], " ".join(p.read_text("utf-8", "replace").split())[:300]))
-        except OSError:
-            continue
-    lines += stats or ["- (no status files yet)"]
+    lines += status_by_member(stat_paths) or ["- (no status files yet)"]
     if f is not None:
         ents = sb().current(f)
         busy = [e for k, e in ents.items() if k.startswith("work:") and e.get("owner") and

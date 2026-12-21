@@ -1,0 +1,29 @@
+# Team ledger (modules/team-ledger): tests, busters, checks L1-L9, and the synthetic sample is current.
+name: team-ledger
+
+on:
+  pull_request:
+    paths: ["modules/team-ledger/**", "team/team-rows*.csv", ".github/workflows/team-ledger.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/team-ledger/**", "team/team-rows*.csv"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  team-ledger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests
+        run: python modules/team-ledger/test_ledger.py
+      - name: Sample is current
+        run: |
+          python modules/team-ledger/ledger.py sample
+          git diff --exit-code -- modules/team-ledger/sample/

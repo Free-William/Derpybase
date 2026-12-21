@@ -1,0 +1,6 @@
+source,entity_prefix,kind_in,kind_out,note
+team/team-rows.csv,home:,home,community,"The seven homes. The member is the community's character (Ember for Hearth); the home name is an alias."
+team/team-rows.csv,member:,local model,local-model,"Each local model resident, by its short name, with its model tag as an alias."
+team/team-rows-newcomers.csv,member:,local model,local-model,"The village's newcomers."
+team/team-rows.csv,member:,companion,tool,"Companions are tools: calculators, checkers, pinboards."
+team/team-rows.csv,member:,cloud model,alias,"Cloud personas (DERPY-Claude, Codex, Argon...) are aliases of one of the three cloud AIs, picked by families.csv match on small_print."

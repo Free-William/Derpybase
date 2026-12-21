@@ -1,0 +1,8 @@
+id,case,expect
+X1,"one task (B90) touched by all three cloud AIs and plain code","B90 lists claude, chatgpt and gemini, and PR 990 is part of B90"
+X2,"Codex on DERPY and Codex on BEAST both worked B90","one member (chatgpt) with two boxes, not two members"
+X3,"a writer nobody knows ('mystery on derpy')","no contribution is guessed into a member: the line is skipped"
+X4,"250k tokens spent on a day (12-07) with no contribution","usage shows the spend; no task is invented for it"
+X5,"a task only plain code touched (cloud/9001)","its only member is team-sync: automated, no AI and no human"
+X6,"a post whose name ends in '-patch'","not credited to Mend's Patch"
+X7,"a handoff from Codex on DERPY to Antigravity on DERPY","chatgpt handed off B62, gemini received it"

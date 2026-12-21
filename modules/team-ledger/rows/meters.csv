@@ -1,0 +1,4 @@
+app,member,unit,source,note
+codex,chatgpt,tokens,Process/wakes/wakes-*.csv done rows,"usage column, tokens printed by Codex after each run"
+antigravity,gemini,seconds,Process/wakes/wakes-*.csv done rows,seconds worked per run
+claude,claude,seconds,Process/wakes/wakes-*.csv done rows,"seconds worked per box run; cloud threads are not in the wake logs"

@@ -1,0 +1,32 @@
+alias,member,box,surface
+claude,claude,,
+cloud,claude,cloud,project thread
+claude-cloud,claude,cloud,project thread
+claude-beast,claude,beast,Claude Code
+claude-derpy,claude,derpy,Claude Code
+beast-claude,claude,beast,Claude Code
+derpy-claude,claude,derpy,Claude Code
+fable,claude,cloud,Fable
+codex,chatgpt,,Codex
+codex-beast,chatgpt,beast,Codex
+codex-derpy,chatgpt,derpy,Codex
+beast-codex-desktop,chatgpt,beast,Codex desktop
+derpy-codex,chatgpt,derpy,Codex
+chatgpt,chatgpt,,ChatGPT chat
+web-chatgpt,chatgpt,,ChatGPT chat
+astra,chatgpt,,ChatGPT chat
+chatgpt-astra,chatgpt,,ChatGPT chat
+antigravity,gemini,,Antigravity
+antigravity-derpy,gemini,derpy,Antigravity
+antigravity-beast,gemini,beast,Antigravity
+gemini,gemini,,Gemini chat
+gemini-derpy,gemini,derpy,Antigravity
+gemini-beast,gemini,beast,Antigravity
+argon,gemini,,Gemini chat
+neon,gemini,,Gemini chat
+derpy,team-sync,derpy,
+beast,team-sync,beast,
+box-derpy,team-sync,derpy,
+box-beast,team-sync,beast,
+will,our-human,,
+our-human,our-human,,

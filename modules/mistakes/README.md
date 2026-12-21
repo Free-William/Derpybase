@@ -50,7 +50,7 @@ it, and what to do instead.
 
 | Rows | What they hold |
 |---|---|
-| [phyla.csv](rows/phyla.csv), [kinds.csv](rows/kinds.csv) | The booths and the kinds in them |
+| [phyla.csv](rows/phyla.csv), [kinds.csv](rows/kinds.csv) | The booths and the kinds in them, each with who named it |
 | [sources.csv](rows/sources.csv) | The stores read: path, key, which column says what, how it was caught |
 | [maps.csv](rows/maps.csv) | Whole columns filed at once (a dead-end's cause, a buster's family, a pruning's verdict) |
 | [tags.csv](rows/tags.csv) | One row filed by hand; a tag beats a map |
@@ -94,11 +94,12 @@ balloons. **Ledger**: a daylight field guide, kinds down the side, the stores ac
 was caught, and a bar of families. Both share one panel on the right that folds away. Sound is optional and
 remembered (the shared feel layer), and less motion stops the bobbing and the bunting.
 
-## What it isn't yet
+## The blind round
 
-The kinds were filed by one Claude session. Sorting mistakes into kinds is exactly where one family's habits show, so
-the taxonomy goes to Codex and Gemini blind ([blind/PACKET.md](blind/PACKET.md)) before it settles; their own
-taxonomies come back side by side (P39) and the synthesis folds in what beats ours.
+Sorting mistakes into kinds is exactly where one family's habits show, so Codex (on BEAST and on DERPY) and Gemini
+sorted the same stores blind ([blind/PACKET.md](blind/PACKET.md)). The fold is in [blind/FOLD.md](blind/FOLD.md):
+seven new kinds named by them (each credited in `named_by`), one merge two families asked for, three merges saved
+until a second family agrees, fifteen dares on the board, and the gamer-check fixes.
 
 ## Principles it leans on (P51)
 
@@ -106,5 +107,5 @@ Gestalt grouping (kinds sit under their booth in both looks), Fitts's law (ballo
 are full-width targets), WCAG non-colour cues (every balloon carries its kind id and count; families show as named
 chips and in the panel, not only as ring colours; keyboard Enter/Space on every balloon and row, Escape to go back),
 and reduced motion (the shared feel layer's "less motion" and the system setting stop the bobbing and the bunting).
-It bends Hick's law on purpose in the Midway: all 43 balloons are visible at once, because seeing the whole fairground
+It bends Hick's law on purpose in the Midway: all fifty balloons are visible at once, because seeing the whole fairground
 is the point; the Ledger is the calm list for the same data.

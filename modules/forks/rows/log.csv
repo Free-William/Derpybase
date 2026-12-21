@@ -1883,3 +1883,23 @@ at,by,item,attr,value
 2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled,why,"Held, not guessed; visible without blocking other work"
 2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled,status,chosen
 2026-12-21T01:22:48Z,claude/mistake-catalogue,fork:mistakes-unfiled/held,verdict,chosen
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges,ask,Which kinds does the blind round merge?
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges,where,branch:claude/mistake-catalogue
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges,stakes,reversible
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges,status,open
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges/two-family,label,Merge only where two families asked (K31 into K32)
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges/two-family,depth,built
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges/two-family,evidence,modules/mistakes/blind/FOLD.md
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges/all-gemini,label,"Also take Gemini's merges: K01+K06, K07+K09, K80+K81"
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges/all-gemini,depth,sketched
+2026-12-21T03:27:08Z,claude/mistake-catalogue,fork:mistakes-merges/all-gemini,evidence,modules/mistakes/blind/gemini-derpy-kinds.csv
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges/none,label,Keep all 43 kinds as written
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges/none,depth,named
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges/none,result,Both Codex runs found K31 and K32 the same mistake
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges/none,verdict,data
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges,chose,two-family
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges,why,One family's habit is not a finding (P39); two independent families agreeing is
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges,status,chosen
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges/two-family,verdict,chosen
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges/all-gemini,verdict,saved
+2026-12-21T03:27:09Z,claude/mistake-catalogue,fork:mistakes-merges/all-gemini,revisit_if,a second family asks for the same merge

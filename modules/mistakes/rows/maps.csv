@@ -8,7 +8,7 @@ gaps,cat,C01,K02,Order of actions
 gaps,cat,C02,K01,Who owns or does a step
 gaps,cat,C03,K02,Triggers and schedules
 gaps,cat,C04,K02,Time spans and deadlines
-gaps,cat,C05,K07,The scope of an exception
+gaps,cat,C05,K27,The scope of an exception
 gaps,cat,C07,K05,Degrees of sureness settled silently
 gaps,cat,C08,K72,No word for undo or the version before
 gaps,cat,C09,K06,Who releases a hold

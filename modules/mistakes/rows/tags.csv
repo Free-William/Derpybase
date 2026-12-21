@@ -5,12 +5,12 @@ deadends,5,K40,by=will is a claim.
 deadends,6,K81,dbt's own rule.
 deadends,7,K51,Load and dump rewrote the team's file.
 deadends,8,K70,Invisible at full screen.
-deadends,9,K71,The strict default took away what care managers need.
-deadends,10,K31,The sound check listened to bar 1 only.
-deadends,11,K31,The same bar-1 check again.
+deadends,9,K27,The strict default took away what care managers need.
+deadends,10,K32,The sound check listened to bar 1 only.
+deadends,11,K32,The same bar-1 check again.
 deadends,31,K51,libyaml rewrote unrelated lines.
 deadends,32,K30,A contrast ramp can't judge a full-screen field.
-deadends,33,K71,Masked a label exempted for them.
+deadends,33,K27,Masked a label exempted for them.
 deadends,34,K50,Gemini confirmed blind.
 deadends,35,K50,Gemini confirmed blind.
 deadends,36,K40,Gemini confirmed blind.
@@ -39,18 +39,18 @@ breaks,19,K22,A hold leaked into Python's world.
 breaks,20,K08,Lazy steps skip a lookup Python does first.
 breaks,21,K04,Two error kinds became one.
 breaks,22,K30,The shadow log keyed by name without scope.
-breaks,23,K31,GPU timing missed the copies.
+breaks,23,K32,GPU timing missed the copies.
 breaks,24,K30,The holds were the chip wrapper's.
-breaks,25,K31,Compared only the first and last tile.
+breaks,25,K32,Compared only the first and last tile.
 busters,B10,K10,Crossover pays the same service twice.
 busters,B12,K23,Death reported months late.
 busters,B18,K23,Codes used outside their valid window.
-busters,B39,K15,Hospice overlapping curative claims.
+busters,B39,K27,Hospice overlapping curative claims.
 busters,B41,K13,An inner join drops out-of-network claims.
 busters,B22,K10,A month delivered twice.
 busters,B23,K23,A missing month arrives late.
 busters,B24,K20,A header-only file read as an error or no activity.
-busters,B40,K21,Cents for one month of one feed.
+busters,B40,K29,Cents for one month of one feed.
 blind,CB01,K12,
 blind,CB02,K10,
 blind,CB03,K23,
@@ -99,7 +99,7 @@ blind,D21,K40,Trusting the rate cell (a field that says the age band) over the a
 forks,forks-storage/wide,K50,Edits in place overwrite history.
 forks,forks-checks/code,K53,Checks only in code hide the rules from the store.
 forks,forks-pick-trust/github,K40,The account is not the hand.
-forks,rights-proposed/ignore-all,K20,A pending deny read as nothing leaves data open.
+forks,rights-proposed/ignore-all,K27,A pending deny read as nothing leaves data open.
 forks,dbt-definition-fix/edit,K51,Rewriting their model decides the meaning for them.
 forks,present-sentence/engine-summary,K70,Right for a screen reader; no use to a room.
 forks,present-arrival/top,K71,Reorders the person's own layout.
@@ -119,3 +119,4 @@ forks,tongue-core/no-lexicon,K05,Names could use any jargon with nothing to sett
 forks,tongue-backwards-line/share-nothing,K21,A line whose last day is before its first lost its money silently.
 forks,tongue-collisions/first-wins,K03,One meaning per word picked silently changes who gets counted.
 forks,door-move-primitive/check-then-rename,K25,A name taken between check and rename is overwritten.
+busters,B08,K27,Planned readmissions counted as readmissions: the exception rule lost.

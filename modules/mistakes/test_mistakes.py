@@ -90,6 +90,14 @@ class Checks(Rows):
                            "kind": "NEW", "new_kind": "", "phylum": "", "status": "open", "evidence": ""})
         self.assertIn("MK7", ids(self.bad()))
 
+    def test_MK7_an_open_new_kind_may_wait_for_its_booth(self):
+        row = {"id": "D001", "at": "2026-12-21", "by": "t", "family": "gemini", "dare": "x", "says": "", "kind": "NEW",
+               "new_kind": "y", "phylum": "", "status": "open", "evidence": ""}
+        self.add("dares", row)
+        self.assertNotIn("MK7", ids(self.bad()))           # open, booth mapped at synthesis; gemini reads as google
+        self.add("dares", dict(row, status="tripped"))
+        self.assertIn("MK7", ids(self.bad()))              # tried: it needs its booth now
+
     def test_MK7_unknown_status(self):
         self.add("dares", {"id": "D001", "at": "2026-12-21", "by": "t", "family": "human", "dare": "x", "says": "",
                            "kind": "K10", "new_kind": "", "phylum": "", "status": "maybe", "evidence": ""})
@@ -116,7 +124,7 @@ class Filing(Rows):
     def test_a_tag_beats_a_map(self):
         d = m.load()
         s = {(x["source"], x["key"]): x for x in m.file_all(d)[0]}
-        self.assertEqual(s[("deadends", "10")]["kind"], "K31")   # harness maps to K30; the tag says only a slice
+        self.assertEqual(s[("deadends", "10")]["kind"], "K32")   # harness maps to K30; the tag says the check saw only a slice
         self.assertEqual(s[("deadends", "12")]["kind"], "K30")   # untagged harness row takes the map
 
     def test_skips_set_rows_aside(self):
@@ -155,7 +163,7 @@ class Filing(Rows):
         self.add("dares", dict(base, status="open"))
         self.add("dares", dict(base, status="tripped", says="the totals matched"))
         d = m.load(self.rows)
-        self.assertEqual([x["status"] for x in m.dare_state(d)], ["tripped"])
+        self.assertEqual([x["status"] for x in m.dare_state(d) if x["id"] == "D001"], ["tripped"])  # Gemini's fix (PR 777)
 
     def test_standing_dares_are_empty_or_one_family_booths(self):
         d = m.load()

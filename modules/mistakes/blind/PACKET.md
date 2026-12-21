@@ -38,7 +38,7 @@ files (sha256 in the .md) before reading anything else.
 
 Write five **dares**: setups you think will trip the team into a mistake, at least two aimed at a kind none of the
 stores has caught. Each dare: the setup, the mistake you expect, and which of your kinds it lands in. Append them as
-rows to `modules/mistakes/rows/dares.csv` on a branch (id `D` + number, status `open`, family = your family), or put
+rows to `modules/mistakes/rows/dares.csv` on a branch (id `D` + number, status `open`, family = your model family: openai, google, ...), or put
 them in `Discussions/2026-12-21-mistakes-<you>-dares.csv` with the same columns:
 `id,at,by,family,dare,says,kind,new_kind,phylum,status,evidence` (leave `kind` as `NEW` and fill `new_kind` if it is
 your own kind; leave `phylum` empty, we'll map it in synthesis).

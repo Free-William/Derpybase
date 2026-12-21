@@ -172,6 +172,19 @@ def dare_state(d):
     return list(last.values())
 
 
+def dare_families(r, d):
+    """A dare's family, as written or by family-words (codex -> openai, gemini -> google)."""
+    known = {f["family"] for f in d["families"]}
+    out = []
+    for f in [f.strip() for f in r["family"].split("|") if f.strip()]:
+        if f in known:
+            out.append(f)
+            continue
+        hit = [w["family"] for w in d["family-words"] if w["word"] in f.lower()]
+        out.append(hit[0] if hit else f)
+    return out
+
+
 def dare_sightings(d):
     counts = {s["status"]: s["counts"] == "yes" for s in d["statuses"]}
     kinds = {k["id"]: k for k in d["kinds"]}
@@ -182,7 +195,7 @@ def dare_sightings(d):
         kind = r["kind"] if r["kind"] != "NEW" else "NEW:" + r["new_kind"]
         out.append({"source": "dares", "key": r["id"], "kind": kind,
                     "phylum": kinds[r["kind"]]["phylum"] if r["kind"] in kinds else r["phylum"],
-                    "status": r["status"], "families": [f for f in r["family"].split("|") if f],
+                    "status": r["status"], "families": dare_families(r, d),
                     "says": r["says"] or r["dare"], "how": "a dare from " + r["by"], "evidence": r["evidence"],
                     "at": r["at"], "by": r["by"]})
     return out
@@ -264,11 +277,13 @@ def check(d, sightings=None, skipped=None, unfiled=None, problems=None):
         if r["status"] not in statuses:
             bad.append(("MK7", f"dare {r['id']}: unknown status {r['status']!r}"))
         if r["kind"] == "NEW":
-            if not r["new_kind"].strip() or r["phylum"] not in phyla:
-                bad.append(("MK7", f"dare {r['id']}: a NEW kind needs a new_kind name and a known phylum"))
+            if not r["new_kind"].strip():
+                bad.append(("MK7", f"dare {r['id']}: a NEW kind needs a new_kind name"))
+            elif r["phylum"] not in phyla and (r["phylum"] or r["status"] != "open"):
+                bad.append(("MK7", f"dare {r['id']}: a NEW kind needs a known phylum once it is tried (open dares may leave it empty)"))
         elif r["kind"] and r["kind"] not in kinds:
             bad.append(("MK7", f"dare {r['id']}: unknown kind {r['kind']!r}"))
-        for f in [f for f in r["family"].split("|") if f]:
+        for f in dare_families(r, d):
             if f not in known:
                 bad.append(("MK7", f"dare {r['id']}: unknown family {f!r}"))
     if d["seals"]:

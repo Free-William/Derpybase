@@ -4,7 +4,7 @@
 
 *A Brain Carnival ride: every kind of mistake we have made, planted, fenced or been dared into.*
 
-301 sightings from 9 sources, filed under 50 kinds in 9 booths; 308 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 146, openai 112, google 53, human 24, tool 4.
+301 sightings from 9 sources, filed under 50 kinds in 9 booths; 309 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 146, openai 112, google 53, human 24, tool 4.
 
 Open the ride: [index.html](index.html) (two looks: the Midway and the Ledger). Dare the team: see [README.md](README.md#dare-the-team).
 
@@ -179,12 +179,6 @@ The setting stopped it: a missing install, a tool's own rule nobody knew, a limi
 - **K80 Not installed here.** It works in one setting and the next one lacks the install, runner or permission. *Example:* rclone works on the Linux sandbox and isn't on BEAST. *Caught by:* Running on each box profile. *Instead:* Ask what each box has before choosing a road.
 - **K81 A tool's own rule we didn't know.** A tool refuses something by a rule of its own. *Example:* dbt refuses a second schema.yml entry for the same resource. *Caught by:* Running the real tool early. *Instead:* Read the tool's rules as rows before building on it.
 - **K82 Only breaks at scale.** Fine on the sample, broken at real size (quadratic work, stack limits). *Example:* Math.min.apply over a million values ran out of stack. *Caught by:* Runs at realistic scale. *Instead:* Test at the scale people will use.
-
-## Unsorted (held, waiting for a kind)
-
-Source rows nobody has filed yet (check MK3). Tag each in rows/tags.csv or set it aside in rows/skips.csv.
-
-- forks code-as-layer/call-communities
 
 ## Standing dares
 

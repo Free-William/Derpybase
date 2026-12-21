@@ -69,8 +69,22 @@ class WGSLWriter:
 
     leaf = to_lang.Writer.leaf   # the same leaves as every other language: one copy
 
-    def expr(self, node, L, guards):
+    def prim(self, f, args):
+        """Comparison masks for explicit calls and the shared missing-input leaf."""
+        if f not in ("cmp_ge", "cmp_eq"):
+            raise NotImplementedError(f)
+        op = ">=" if f == "cmp_ge" else "=="
+        a, b = self.at(args[0][1]), self.at(args[1][1])
+        if self.word_mode:
+            m = self.tmp("m")
+            self.emit(self.t("cmp", m=m, a=a, op=op, b=b))
+            return ("mask", m)
+        return ("mask", self.t("cmp", a=a, op=op, b=b))
+
+    def expr(self, node, L, guards=None):
         """Returns ('mask', wgsl_expr) or ('lane', lane_leaf). Appends any overflow-guard mask exprs to guards."""
+        if guards is None:  # shared leaf re-enters for an either missing-mask tree (mask operations only)
+            guards = []
         if isinstance(node, ast.Name):
             return self.leaf(node, L)
         if isinstance(node, ast.BinOp):
@@ -82,13 +96,7 @@ class WGSLWriter:
             f = node.func.id
             args = [self.expr(a, L, guards) for a in node.args]
             if f in ("cmp_ge", "cmp_eq"):
-                op = ">=" if f == "cmp_ge" else "=="
-                a, b = self.at(args[0][1]), self.at(args[1][1])
-                if self.word_mode:
-                    m = self.tmp("m")
-                    self.emit(self.t("cmp", m=m, a=a, op=op, b=b))
-                    return ("mask", m)
-                return ("mask", self.t("cmp", a=a, op=op, b=b))
+                return self.prim(f, args)
             if f == "member":
                 a = self.at(args[0][1])
                 tests = self.T["or_join"].join(self.t("eq_part", a=a, c=self.t("const_i32", c=c)) for c in args[1][1][1])

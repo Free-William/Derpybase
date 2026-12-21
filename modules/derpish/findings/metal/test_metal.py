@@ -33,6 +33,31 @@ def m1_c_agrees(T):
         ok(r["agree"] == r["rows"], "C: %s agrees on %d/%d rows, %d held" % (program, r["agree"], r["rows"], r["held"]))
 
 
+def wgsl_missing(T):
+    import struct
+    import webgpu_bench as bench
+    import to_wgsl
+
+    risk = lower.Program(T, "is risky", "games/river bank", "place")
+    for variant in to_wgsl.VARIANTS:
+        writer = to_wgsl.WGSLWriter(risk, variant)
+        src = writer.source()
+        ok("in_valid[" in src and "== (0i)" in src, variant + ": is risky tests invalid lanes for zero")
+        leaves = {"y1": ("all",), "k1": ("all",), "m2": ("missing", "place"), "m3": None}
+        tree = ("tree", lower.parse(lower.Program.EITHER_MISSING), leaves)
+        mask = writer.expr(lower.parse("m1"), {"m1": tree}, [])
+        ok(mask[0] == "mask" and "in_valid[" in mask[1], variant + ": missing through either")
+
+    roll = lower.Program(T, "action roll", "games/ironsworn", "roll")
+    values = [None, 0, 2**31, -2**31 - 1, -2**31, 2**31 - 1]
+    buf, _, stride, words = bench.pack_u32_input(roll, [{"stat": v} for v in values])
+    j = roll.inputs.index("stat")
+    lanes = struct.unpack_from("<6i", buf, 16 + 4 * j * stride)
+    valid, = struct.unpack_from("<I", buf, 16 + 4 * (len(roll.inputs) * stride + j * words))
+    ok(lanes == (0, 0, 1, 1, -2**31, 2**31 - 1) and valid == 0b110010,
+       "WebGPU input keeps missing, valid zero and both overflow holds distinct")
+
+
 def m2_6502_agrees(T):
     for program, scope, arg, mk in metal.CASES:
         rows = mk()[:400]
@@ -302,6 +327,7 @@ def m12_batches_and_groups():
 if __name__ == "__main__":
     T = lower.dl.Language(packs=bits.PACKS)
     m1_c_agrees(T)
+    wgsl_missing(T)
     m2_6502_agrees(T)
     m3_rows_drive_the_metal()
     m4_glossary()

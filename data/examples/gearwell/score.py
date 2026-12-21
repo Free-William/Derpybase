@@ -112,7 +112,8 @@ class HCC:
             for ex in self.hier.get((model, h), ()):
                 hccs.discard(ex)
         parts = []
-        groups = sorted({x["age_group"] for x in self.demo if x["model_version"] == model})
+        groups = sorted({x["age_group"] for x in self.demo
+                         if x["model_version"] == model and x["enrollment_status"] == st["enrollment_status"]})
         if st["enrollment_status"] == "New":
             ag = self.age_group(st["age"], groups)
             for x in self.demo:

@@ -156,7 +156,7 @@ class RoundTrips(unittest.TestCase):
     def test_tableau_column_type_fallback_and_disagreement(self):
         for local, declared, expected, conflict in (
                 (None, "integer", "int64", False), ("unknown", "real", "double", False),
-                ("", "boolean", "boolean", False), ("integer", "real", "int64", True),
+                ("", "boolean", "boolean", False), ("integer", "real", "double", True),
                 ("integer", "unknown", "int64", False), ("integer", None, "int64", False),
                 (None, None, "string", False)):
             with self.subTest(local=local, declared=declared):
@@ -180,6 +180,21 @@ class RoundTrips(unittest.TestCase):
                     self.assertEqual(issues[0]["item"], "column Repair cost.cost_cents")
                     self.assertIn("integer", issues[0]["why"])
                     self.assertIn("real", issues[0]["why"])
+                    self.assertIn("kept column datatype", issues[0]["why"])
+
+    def test_tableau_column_only_edit_survives_stale_metadata_and_date_hint(self):
+        for declared, expected in (("datetime", "datetime"), ("integer", "int64"), ("string", "string")):
+            with self.subTest(declared=declared):
+                ds = ET.fromstring(b.to_tds(self.ir))
+                ds.find("./column[@name='[work_date]']").set("datatype", declared)
+                ir = b.import_tableau(ET.tostring(ds, encoding="unicode"))
+                for count in (1, 0):
+                    self.assertEqual(b.column(b.table(ir, "Repair cost"), "work_date")["datatype"], expected)
+                    reasons = [u["why"] for u in ir["inventory"]["unresolved"]
+                               if u["item"] == "column Repair cost.work_date"]
+                    for issue in ("column datatype", "date hint"):
+                        self.assertEqual(sum(issue in why for why in reasons), count)
+                    ir = b.import_tableau(b.to_tds(ir))
 
     def test_tableau_declared_type_beats_stale_date_when_local_missing(self):
         ds = ET.fromstring(b.to_tds(self.ir))

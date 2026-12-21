@@ -1,0 +1,10 @@
+cat,category,example,predict,carriers,predicted_loss,why
+A,Action,find pitch drift after tuning,K,Action,low,Explicit task verb
+M,Matching,pair before and after recordings by mould number,K,Matching,low,Compound keys may collapse
+C,Condition,duplicate on either reel,K,Condition,low,Exceptions may disappear
+U,Measurement,report cents,L,Measurement,high,Rounding direction may disappear
+T,Timing,wait until ringing stops,K,Timing,low,Time boundaries may shift
+P,Permission,founder alone may release cracked bells,K,Permission,low,Exclusive authority may weaken
+H,Manual step,remove the chalk mark,L,Manual step,high,Direction and gesture can be lost
+R,Reason,prevent reinstallation in tower,L,Reason,high,Purpose may be omitted
+O,Owner,Nan resolves duplicates,L,Owner,high,Incidental names may drop

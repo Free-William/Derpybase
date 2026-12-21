@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: Apache-2.0
+"""The English to High Derpish bench scores the gold as right and a pathway with no High words as wrong where High fits."""
+import csv
+import json
+import os
+import tempfile
+import unittest
+
+import bench_high as B
+import translator as TR
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+P = os.path.join(HERE, "bench", "high-611", "prompts.jsonl")
+
+
+class BenchHigh(unittest.TestCase):
+    def answers(self, make):
+        f = tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False)
+        for line in open(P, encoding="utf-8"):
+            r = json.loads(line)
+            f.write(json.dumps({"id": r["id"], "answer": make(r["gold"])}) + "\n")
+        f.close()
+        return B.check(P, f.name)
+
+    def test_gold_right_and_plain_only_not_raised(self):
+        self.assertEqual(self.answers(lambda g: g)["all | high right"]["right"], sum(1 for _ in open(P)))
+
+        def flat(g):
+            u, h, d = TR.parts_of(g)
+            return "Unclear:\n%s\nHigh:\n%s\nDerpish:\n%s" % (u, "\n".join(d), "\n".join(d))
+        got = self.answers(flat)
+        self.assertEqual(got["all | steps"]["right"], got["all | steps"]["of"])
+        self.assertEqual(got["all | high raised"]["right"], got.get("plain | high raised", {}).get("right", 0)
+                         + got.get("plain long | high raised", {}).get("right", 0))
+
+    def test_models_are_rows(self):
+        rows = list(csv.DictReader(open(os.path.join(HERE, "rows", "local-models.csv"), encoding="utf-8")))
+        self.assertTrue({"BEAST", "DERPY"} <= {r["profile"] for r in rows})
+        for r in rows:
+            self.assertIn(r["status"], ("candidate", "keep", "swapped out"))
+            self.assertTrue(r["why"])
+
+
+    def test_backend_flips_only_on_repeated_wins_with_no_worse_answers(self):
+        runs, defs = tempfile.mktemp(), tempfile.mktemp()
+        old = B.RUNS, B.DEFAULTS
+        B.RUNS, B.DEFAULTS = runs, defs
+        try:
+            with open(defs, "w") as f:
+                f.write("profile,memory_gb,backend,runs,why\n")
+            with open(runs, "w", newline="") as f:
+                w = csv.writer(f)
+                w.writerow(["at", "profile", "memory_gb", "model", "backend", "answers", "read_tps", "write_tps",
+                            "high_right", "gpu_gb", "answers_sha256", "notes"])
+                for i in range(3):   # vulkan writes faster on 3 models but answers worse on one: 2 clean wins
+                    w.writerow(["2026-12-2%dT00:00:00Z" % i, "DERPY", "32", "m%d" % i, "ollama", 153, 100, 50, 40, "", "", ""])
+                    w.writerow(["2026-12-2%dT00:00:01Z" % i, "DERPY", "32", "m%d" % i, "llamacpp-vulkan", 153, 90, 70,
+                                30 if i == 0 else 40, "", "", ""])
+            self.assertEqual(B.defaults(), [])   # 2 wins of 3: under the 4 the rule asks for
+            with open(runs, "a", newline="") as f:
+                w = csv.writer(f)
+                for i in range(3, 6):
+                    w.writerow(["2026-12-2%dT00:00:00Z" % i, "DERPY", "32", "m%d" % i, "ollama", 153, 100, 50, 40, "", "", ""])
+                    w.writerow(["2026-12-2%dT00:00:01Z" % i, "DERPY", "32", "m%d" % i, "llamacpp-vulkan", 153, 90, 70, 40, "", "", ""])
+            got = B.defaults()
+            self.assertEqual([(c["to"], c["runs"]) for c in got], [("llamacpp-vulkan", 6)])
+        finally:
+            B.RUNS, B.DEFAULTS = old
+
+
+if __name__ == "__main__":
+    unittest.main()

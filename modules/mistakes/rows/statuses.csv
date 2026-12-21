@@ -1,0 +1,9 @@
+status,counts,says
+made,yes,"The team made the mistake, and something caught it."
+planted,yes,"Planted on purpose (a buster) so a pipeline that makes it is caught."
+tried,yes,"Made on a fork while trying an option, then set aside."
+suspected,yes,"A hunt suspects it (an old fence that may have lost its reason); not confirmed."
+fenced,yes,"The mistake someone would make by reopening a branch closed for a good reason; the fence holds."
+open,no,"A dare not yet tried."
+held,no,"A dare the team did not fall for. Listed with credit, not counted."
+tripped,yes,"A dare that tripped the team: a real sighting, credited to whoever sent it."

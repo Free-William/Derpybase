@@ -1,0 +1,22 @@
+group,kind_id,kind,says,example,catch,instead
+History,T,Wrong clock,Use arrival or current state for a historical question.,Late flags erase an earlier failure,Replay a backdated change,Keep effective time and receipt order
+History,O,Wrong sequence,Order or stopping conditions change the outcome.,Chained comparison runs past false,Put a failing lookup last,Encode dependencies and short circuits
+History,R,Replay mistaken for change,A retry counts twice or a real revision disappears.,Two equal remittances and one resend,Replay then amend,Key events separately from revisions
+Counting,I,False identity,A label silently links different things or splits one thing.,Hospital-local MRN reused,Try one key in two scopes,Scope keys and hold ambiguous links
+Counting,G,Wrong counting unit,Rows do not correspond one for one to the thing counted.,Diagnoses multiply claim lines,Compare counts before and after join,Declare grain and reconcile each side
+Counting,N,Cancellation hides movement,An unchanged total is taken for unchanged detail.,May cell swap nets to zero,Compare signed subtotals,Reconcile below the total
+Meaning,V,Wrong interpretation,"Surface form hides type, role or applicable exception.",Percent formats text,Change operand type,Dispatch on explicit meaning
+Meaning,U,Uncertainty erased,Missing or ambiguous input gets a definite answer.,Unasked and unanswered share NULL,"Test absent, unknown and false",Preserve reason and hold
+Meaning,F,Lossy conversion,Representation drops detail needed downstream.,YAML rewrite strips comments,Round trip a decorated fixture,Patch narrowly and preserve source
+Meaning,W,Wrong scale or precision,Units or numeric limits change the answer.,Cents read as dollars,Rescale and test boundaries,Carry unit and width
+Control,A,Wrong authority,A claim or broad rule overrides the actual grant.,Anyone can type by=will,Swap actor under same login,Bind permission to action and actor
+Control,D,Evidence disappears,A change cannot be reconstructed or explained.,Status overwrite loses a blocker,Rebuild prior decision,Keep provenance and revisions
+Testing,P,Partial witness,The check observes a slice or proxy that misses failure.,Only outer GPU tiles checked,Corrupt a middle tile,Verify the full result and costs
+Testing,B,Dependent evidence,An answer shapes its own review.,Unblinded sequential review,Compare sealed independent runs,Isolate inputs and seal first
+Delivery,E,Host assumption,A required facility is absent or behaves differently.,No rclone on BEAST,Probe clean target,Declare prerequisites and fallback
+Delivery,S,Scale cliff,A small success becomes impractical with volume.,Refold log per row,Double size and measure,Reuse state or chunk work
+Delivery,X,Missing action,A necessary operation cannot be expressed or reached.,No chart to ticket route,Walk the task end to end,Provide an explicit route
+Delivery,H,Unreadable state,A person cannot perceive or control the result.,Full screen glass reads white,Try keyboard and low contrast,Show persistent redundant cues
+Design,C,Inherited constraint,A fixed convention rules out a viable alternative.,Fixed sprints despite cheap replanning,Retry with the old cost removed,Keep the invariant and vary the mechanism
+Coordination,J,Joint budget overspend,Independent reservations each pass against the same remaining allowance.,Proposed only,Race two reservations,Reserve atomically
+Coordination,Q,Consent follows a moving target,An approved preview points to different bytes at execution.,Proposed only,Swap target after preview,Bind approval to content and recheck

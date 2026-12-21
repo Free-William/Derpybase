@@ -1,0 +1,31 @@
+source,column,value,why
+deadends,cause,revived,"A later run passed: not a mistake, it came back."
+deadends,cause,safety-stop,"Parked under P56: a safety stop is noted and left, not catalogued as a mistake."
+deadends,cause,refused,"A person's no is an answer, not a mistake."
+gaps,cat,C06,"Predicted kept, and kept: no mistake."
+forks,verdict,chosen,Only options set aside are candidates.
+forks,verdict,saved,Only options set aside are candidates.
+forks,result,,"No result written, so nothing says what went wrong."
+forks,key,beast-bus-path/rclone,Already a dead-end row (counting it twice would be K10).
+forks,key,phone-approvals/tailnet,Already a dead-end row.
+forks,key,forks-history/snapshot,Already a dead-end row.
+forks,key,forks-history/accept,Already a dead-end row.
+forks,key,forks-pick-trust/author,Already a dead-end row.
+forks,key,rights-columns/always-strict,Already a dead-end row.
+forks,key,glass-strength/subtle-74,Already a dead-end row.
+forks,key,dbt-writeback/own-file,Already a dead-end row.
+forks,key,dbt-writeback/rewrite,Already a dead-end row.
+forks,key,beat-toy-name/rowdy,"Shipped, then renamed: a choice, not a mistake."
+forks,key,forks-storage/switchboard,"A weaker fit, not a mistake."
+forks,key,community-view-claude-main/grid,"A weaker fit, not a mistake."
+forks,key,present-export-route/print-only,"Kept as its own target: a weaker fit, not a mistake."
+forks,key,dic-sql/clause-rows,"Worse to read, not a mistake."
+forks,key,deadends-store/terrain-finds,"Too narrow a home, not a mistake."
+forks,key,community-view/claude,"A result, not a mistake."
+forks,key,community-view/antigravity-derpy,"A result, not a mistake."
+forks,key,readme-diagrams/data-and-meaning,"A result, not a mistake."
+forks,key,g3-rowdiff/cli,"A measurement, not a mistake."
+forks,key,feel-library-home/effects-columns,"A design option set aside, not a mistake."
+forks,key,feel-library-home/vendor-runtime,"A design option set aside, not a mistake."
+forks,key,feel-library-guidb/mine-screens,"Refused on the site's terms: a fence kept for a good reason, not a mistake."
+forks,key,code-as-layer/call-communities,"A method tried and set aside on its result, not a mistake."

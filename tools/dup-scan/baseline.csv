@@ -121,3 +121,4 @@ P,esc-helper::modules/pruned/page.html,1,"Deliberate copy until a shared ui_core
 P,esc-helper::modules/deadends/page.html,1,"Deliberate copy until a shared ui_core.js exists: the tree map builds outline, SVG and panel markup as strings from rows, so every value is escaped (all five characters)"
 P,accent-token::modules/workouts/entries/codex/style.css,2,"Codex's workouts entry (W05-W08): its own paper and night accent; moves to tokens.css when that exists"
 P,esc-helper::modules/workouts/entries/codex/view.js,1,"Codex's workouts entry: escapes & < and double quote for markup built as strings; no shared ui_core.js on master yet"
+P,esc-helper::modules/mistakes/page.html,1,"Deliberate copy until a shared ui_core.js exists: the ride builds balloons, ledger rows and panel markup as strings from rows, so every value is escaped (all five characters)"

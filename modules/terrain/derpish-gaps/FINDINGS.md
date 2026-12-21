@@ -287,3 +287,16 @@ Judges: Gemini primary, blind, all runs (PR 725); Codex slices on BEAST (PR 723)
 - Strict-judge gap to plain English: f4 16.8, f5 12.2, f6 8.5 points.
 - The 80-word sheet isn't cleared: one of three samples (rare-b) fell to 73.8% with 39 flagged and 66 silent losses. Its missing lines include ordering and position asks ("longest hull first", "the next three lockings") that cut words like first n of and next after would cover. The other two samples match the full list. Codex's slices agree: full about 91%, reduced 83.5%, with rare-b the outlier. The Haiku-judged shrink result on f5 was too lenient to show this.
 - Remaining losses on the full list are spread out: requested actions such as play, draw and plot (12%), exceptions and preservation such as "retain unmatched recordings" and "no intervening cut" (19%), thresholds (13%), aggregates such as median and rate per supplier (13%), and before/after comparisons (16%).
+
+## Held-out f7, freeze measurement (asks/fresh7 = f7-codex-beast ed757aa4 + f7-local-derpy 88d49216, qwen3.6:35b; 120 asks, 400 points; PR 611 f0b15816, every word shown, GAPS_HABITS=all)
+
+Gemini primary judge, blind and arm-shuffled (PR 756); Codex DERPY slice (PR 751). Haiku writes, Sonnet reads back.
+
+| arm | samples | mean |
+|---|---|---|
+| all words | 92.0 / 91.0 / 89.5 | 90.8% |
+| plain English | 100.0 | 100% |
+
+Strict-judge gap to plain English by fresh set: f4 16.8, f5 12.2, f6 8.5, f7 9.2. The last fix round held the line but did not move it, so per Will's pick (one more round, then freeze) the words freeze at 611 f0b15816.
+
+Known gaps at freeze (f7, share of points lost): ranking and top-n with direction ("sort by descending conflicts", "top three high-risk") 35%; conditional tie-breaks 29%; exceptions ("exclude the timeout whistle", "omit patient names") 23%; relations like "descending median delay" 20%. Nearly all losses are silent: the writer drops a detail without flagging it, which is writer behaviour for training to teach.

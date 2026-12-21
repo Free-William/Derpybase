@@ -29,6 +29,8 @@ So each **timeline** is one road database history took (or could have), rebuilt 
 
 Beyond the robots, [`rows/datasets.csv`](rows/datasets.csv) names big, messy, real public sets every timeline also runs on, on both DERPY and BEAST: NYC taxi trips (about 3 billion rows with 15 years of schema drift) and NYC 311 requests (about 40 million rows of free text and changing status), plus the robots at bonkers scale. Each brings its own workloads (T1-T3, S1-S3) with DuckDB SQL as the reference. Their messy rows must be held with a reason, never silently dropped.
 
+Studio itself is measured too (Will, 12-21). [`rows/interactions.csv`](rows/interactions.csv) lists the normal Tableau-style dashboard moves: open, filter, cross-highlight, drill, swap measure, tooltip, an as-of slider and a refresh. Each move is timed in the Studio suite on the big sets against the same query run straight in DuckDB, and against Tableau Desktop on BEAST where the data fits. Each row carries the time a move must beat to feel snappy. Box agents drive the GUI runs.
+
 ## The incumbents (cloud box, 4 cores, scale 20, 2026-12-21)
 
 | | DuckDB 1 thread | DuckDB 4 threads | SQLite |

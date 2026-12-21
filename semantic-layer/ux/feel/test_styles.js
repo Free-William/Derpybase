@@ -28,9 +28,10 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
   await p.close();
   for (const s of R.styles){
     p = await open('?style=' + s.style);
-    const got = await p.evaluate(() => ({style: FEEL.style(), theme: FEEL.theme, ws: ADAPT.S.ws, pres: ADAPT.S.pres, dens: document.body.dataset.density, saved: localStorage.getItem('derpy-style')}));
+    const got = await p.evaluate(() => ({style: FEEL.style(), theme: FEEL.theme, ws: ADAPT.S.ws, pres: ADAPT.S.pres, dens: document.body.dataset.density,
+      saved: {style: localStorage.getItem('derpy-style'), feel: localStorage.getItem('derpy-feel'), forms: localStorage.getItem('derpy-forms'), move: localStorage.getItem('derpy-move'), adapt: localStorage.getItem('derpy-adapt')}}));
     ok(got.style === s.style && got.theme === s.theme && got.ws === s.workspace && got.pres.toolbuttons === s.toolbuttons && got.pres.toolsbar === s.toolsbar && got.dens === s.density, `${s.style}: opening it applies theme, workspace, presentations and density`, got);
-    ok(!got.saved, `${s.style}: a style from the URL is not saved`, got.saved);
+    ok(Object.values(got.saved).every(v => v === null), `${s.style}: a style-only URL writes no localStorage (style/feel/forms/move/adapt)`, got.saved);
     for (const t of ['dash', 'build', 'flows']){ await p.evaluate(t => switchTab(t), t); await p.waitForTimeout(300);
       const a = await p.evaluate(() => FEEL.audit()); ok(a.length === 0, `${s.style}: no contrast failures on ${t}`, a.slice(0, 3)); }
     ok(p.errs.length === 0, `${s.style}: no page errors`, p.errs);

@@ -175,10 +175,12 @@ function wires(){
   let out = '', k = 0;
   for (const ch of $$('#buildpane .shelves .chip[data-id]')){
     const id = ch.dataset.id, c = ch.getBoundingClientRect(); if (!c.width) continue;
-    const row = tree && tree.querySelector(`.obj[data-id="${CSS.escape(id)}"]`); let a;
-    if (row && tb){ const r = row.getBoundingClientRect(); const vis = r.height && r.bottom > tb.top && r.top < tb.bottom; a = {x: (vis ? r.right : tb.right) - 4, y: vis ? r.top + r.height / 2 : (r.top < tb.top ? tb.top + 12 : tb.bottom - 12)}; }
-    else a = {x: 8, y: H * .5};
-    const b = {x: c.left + 6, y: c.top + c.height / 2}, sag = 50 + 26 * (k % 3);
+    const row = tree && tree.querySelector(`.obj[data-id="${CSS.escape(id)}"]`);
+    const mirrored = body.dataset.mvdata === 'right' || !!(tb && tb.left + tb.width / 2 > W / 2);
+    let a;
+    if (row && tb){ const r = row.getBoundingClientRect(); const vis = r.height && r.bottom > tb.top && r.top < tb.bottom; a = {x: mirrored ? (vis ? r.left : tb.left) + 4 : (vis ? r.right : tb.right) - 4, y: vis ? r.top + r.height / 2 : (r.top < tb.top ? tb.top + 12 : tb.bottom - 12)}; }
+    else a = {x: mirrored ? W - 8 : 8, y: H * .5};
+    const b = {x: mirrored ? c.right - 6 : c.left + 6, y: c.top + c.height / 2}, sag = 50 + 26 * (k % 3);
     if (kind === 'angelhair'){
       // a little bundle of thin strands; each wiggles between two shapes of itself
       for (let s2 = 0; s2 < 4; s2++){

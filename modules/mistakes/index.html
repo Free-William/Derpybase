@@ -257,8 +257,9 @@ ROWS.sound_packs.forEach(r => { (PACK[r.pack] = PACK[r.pack] || {})[r.cue] = {vo
 ROWS.motion_sets.forEach(r => { (SET[r.set] = SET[r.set] || {})[r.trick] = String(r.on) === '1'; });
 const saved = (() => { try { return JSON.parse(store.get('derpy-feel') || '{}') || {}; } catch (e) { return {}; } })();
 const ASK = (() => { try { return new URLSearchParams(location.search).get('feel'); } catch (e) { return null; } })();
+const ASK_STYLE = (() => { try { const s = new URLSearchParams(location.search).get('style'); return s && (ROWS.work_styles || []).some(r => r.style === s) ? s : null; } catch (e) { return null; } })();
 FEEL.theme = THEME[ASK] ? ASK : THEME[saved.theme] ? saved.theme : ROWS.themes[0].theme; FEEL.pack = PACK[saved.pack] ? saved.pack : null; FEEL.tricks = saved.tricks && typeof saved.tricks === 'object' ? saved.tricks : {};
-const save = () => store.set('derpy-feel', JSON.stringify({theme: FEEL.theme, pack: FEEL.pack, tricks: FEEL.tricks}));
+const save = () => { if (ASK || ASK_STYLE) return; store.set('derpy-feel', JSON.stringify({theme: FEEL.theme, pack: FEEL.pack, tricks: FEEL.tricks})); };
 // the theme in force at an element: its own or its nearest ancestor's data-feel, else the dashboard's
 const host = el => el && el.closest ? el.closest('[data-feel]') : null; // the nearest element that carries its own theme
 FEEL.themeAt = el => { const h = host(el), id = h && h.dataset.feel; return THEME[id] ? id : FEEL.theme; };

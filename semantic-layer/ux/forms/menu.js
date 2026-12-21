@@ -56,7 +56,7 @@ function radial(m, kind){
   const hub = document.createElement('div'); hub.className = 'fm-hub'; hub.setAttribute('aria-hidden', 'true');
   const ch = m.querySelector('.ch'); hub.innerHTML = `<span class="fm-hubt">${ch ? ch.innerHTML : ''}</span><span class="fm-hubs"></span>`; m.prepend(hub);
   const c = document.createElement('div'); c.className = 'fm-catch'; c.setAttribute('aria-hidden', 'true'); m.prepend(c);
-  const extra = over.length ? over.length * 32 + 14 : 0;
+  const extra = over.length ? over.length * 38 + 20 : 0;
   if (kind === 'pie'){
     // the wedges: the outer radius is the disc, the inner one the hub; a label sits in the middle of its wedge
     const Ro = tk('outer', 158), Ri = tk('inner', 46), Rm = (Ro + Ri) / 2, gap = tk('gap', 2.5), half = Ro + 10;
@@ -85,9 +85,17 @@ function radial(m, kind){
     // the top card stands `lift` above the press, so the pointer is never under a card and the fan arcs over it
     const up = at.y > lift + chh;
     const half = Rh * Math.sin(Math.min(spread, 179) / 2 * Math.PI / 180) + cw;
-    const cx = Math.max(half + 4, Math.min(at.x, innerWidth - half - 4)), cy = up ? Math.min(at.y, innerHeight - 70 - extra) : Math.max(at.y, 10);
+    const cx = Math.max(half + 4, Math.min(at.x, innerWidth - half - 4));
+    // compute exact card vertical bounds relative to cy so neither hub nor overflow (.fm-over) ever leaves the viewport
+    let minDy = up ? -lift - chh / 2 : -62, maxDy = up ? 62 : lift + chh / 2;
+    for (let i = 0; i < n; i++){
+      const t = n === 1 ? 0 : -spread / 2 + i * spread / (n - 1), a = (t - 90) * Math.PI / 180, s = up ? 1 : -1;
+      const dy = (up ? -lift + Rh : lift - Rh) + s * Rh * Math.sin(a);
+      minDy = Math.min(minDy, dy - chh / 2); maxDy = Math.max(maxDy, dy + chh / 2);
+    }
+    const H = Math.ceil(Math.max(Math.abs(minDy), Math.abs(maxDy), 64));
+    const cy = Math.max(H + 6, Math.min(at.y, innerHeight - H - 6 - extra));
     const px = cx, py = up ? cy - lift + Rh : cy + lift - Rh;   // the pivot the cards hang from
-    const H = Rh + chh;
     m.style.left = (cx - half) + 'px'; m.style.top = (cy - H) + 'px'; m.style.width = 2 * half + 'px'; m.style.height = 2 * H + 'px';
     m.classList.toggle('fm-arcdown', !up);
     slots.forEach((b, i) => {
@@ -125,7 +133,7 @@ const say = m => {
   const on = a && m.contains(a) && a.matches('button'), off = on && a.getAttribute('aria-disabled') === 'true';
   h.textContent = !on ? '' : off ? (a.title || a.getAttribute('aria-description') || 'Not available here') : (a.querySelector('.tx') || a).textContent.trim();
   h.classList.toggle('fm-no', !!off);
-  const w = on ? a.dataset.fmSlot : null; m.querySelectorAll('.fm-disc [data-w]').forEach(p => p.classList.toggle('on', p.dataset.w === w));
+  const w = on ? a.dataset.fmSlot : null; m.querySelectorAll('.fm-disc [data-w]').forEach(p => { const lit = p.dataset.w === w; p.classList.toggle('on', lit); p.classList.toggle('off', lit && !!off); });
 };
 // pointing: the wedge under the pointer takes focus; inside the dead zone nothing is chosen
 function point(m, x, y){
@@ -133,6 +141,7 @@ function point(m, x, y){
   if (d < num('dead', 26)) return null;
   const deg = (Math.atan2(dy, dx) * 180 / Math.PI + 90 + 360) % 360, slots = [...m.querySelectorAll('[data-fm-slot]')];
   let best = null, gap = 999; for (const b of slots){ const g = Math.abs(((deg - +b.dataset.fmAngle + 540) % 360) - 180); if (g < gap){ gap = g; best = b; } }
+  if (m.classList.contains('fm-arc') && gap > num('cone', 55)) return null;
   return best;
 }
 
@@ -192,7 +201,24 @@ function watch(){
   try { new ResizeObserver(() => { if (m.hidden || m.classList.contains('fm-radial') || m.dataset.fmForm === 'list') return; const r = m.getBoundingClientRect(); if (r.bottom > innerHeight - 6) m.style.top = Math.max(6, innerHeight - r.height - 6) + 'px'; }).observe(m); } catch (e) {}
   m.addEventListener('focusin', () => { say(m); mark(m); });
   m.addEventListener('pointermove', e => {
-    if (!m.classList.contains('fm-radial') || (e.target.closest && e.target.closest('.fm-over'))) return;
+    if (!m.classList.contains('fm-radial') || (e.target.closest && e.target.closest('.fm-over, .fm-lean'))) return;
+    const sat = m.querySelector('.fm-sat');
+    if (sat){
+      const sb = sat.querySelectorAll('.fm-then');
+      if (sb.length){
+        const mr = m.getBoundingClientRect(), cx = mr.left + mr.width / 2, cy = mr.top + mr.height / 2;
+        const activeSlot = document.activeElement && document.activeElement.hasAttribute('data-fm-slot') ? document.activeElement : null;
+        if (activeSlot){
+          const ar = activeSlot.getBoundingClientRect();
+          let x0 = ar.left, y0 = ar.top, x1 = ar.right, y1 = ar.bottom;
+          for (const s of sb){ const sr = s.getBoundingClientRect(); x0 = Math.min(x0, sr.left); y0 = Math.min(y0, sr.top); x1 = Math.max(x1, sr.right); y1 = Math.max(y1, sr.bottom); }
+          if (e.clientX >= x0 - 16 && e.clientX <= x1 + 16 && e.clientY >= y0 - 16 && e.clientY <= y1 + 16){
+            const d = Math.hypot(e.clientX - cx, e.clientY - cy), sd = Math.hypot(ar.left + ar.width / 2 - cx, ar.top + ar.height / 2 - cy);
+            if (d >= sd - 12) return;
+          }
+        }
+      }
+    }
     if (!start.armed){ if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < num('arm', 10)) return; start.armed = true; }
     const b = point(m, e.clientX, e.clientY); if (b && document.activeElement !== b){ b.focus({preventScroll: true}); cue('tick'); }
   });

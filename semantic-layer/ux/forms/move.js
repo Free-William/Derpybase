@@ -221,7 +221,7 @@ function place(id, zone, pos, opt){
     list.splice(i, 0, m); at[id] = {zone, pos: i, x: null, y: null}; list.forEach((x, k) => { at[x.id].pos = k; });
   }
   if (was !== zone && DOCKS.includes(was)) renumber(was);
-  persist(); relayout(); if (!opt.room) remember(before, opt.tag); if (S.arrange) paintFrames();   // a room's own placement (forms/deck.js) is not a move of yours to undo
+  if (!opt.room) persist(); relayout(); if (!opt.room) remember(before, opt.tag); if (S.arrange) paintFrames();   // a room's own placement (forms/deck.js) is neither saved as a user move nor pushed to undo
   if (!opt.quiet){ land(id, from); say(`${m.title}: ${Z[zone].title}.${DOCKS.includes(zone) && inZone(zone).length > 1 ? ` ${at[id].pos + 1} of ${inZone(zone).length}.` : ''}`); play(zone === 'float' ? 'drop' : 'snap'); paintUndo(); }
   return {ok: true, zone, pos: zone === 'float' ? {x: at[id].x, y: at[id].y} : at[id].pos};
 }

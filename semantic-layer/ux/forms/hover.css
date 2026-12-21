@@ -24,7 +24,11 @@
 .fm-hv-ring.fm-hv-note path{fill:none;stroke:var(--accent,#9a3b1f);stroke-width:2.2;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:140;stroke-dashoffset:0}
 .fm-hv-ring.fm-hv-note:not(.calm) path{animation:fm-hv-draw .3s ease-out both}
 @keyframes fm-hv-draw{from{stroke-dashoffset:140}to{stroke-dashoffset:0}}
-#tip.fm-hv-note.on{left:auto!important;right:18px;top:118px!important;rotate:1.2deg;background:#fffdf3;color:#1d150b;border-radius:2px;background-image:repeating-linear-gradient(transparent 0 21px,rgba(60,90,160,.16) 21px 22px)}
+#tip.fm-hv-note.on{left:auto!important;right:18px;top:118px!important;rotate:1.2deg;background:#fffdf3;color:#1d150b;--ink:#1d150b;--ink2:#3a2c1a;--muted:#5a4630;--line:#d8caa8;--f-ink:#1d150b;--f-ink2:#3a2c1a;--f-muted:#5a4630;--f-panel:#fffdf3;--f-bg:#f6efe0;--f-line:#d8caa8;border-radius:2px;background-image:repeating-linear-gradient(transparent 0 21px,rgba(60,90,160,.16) 21px 22px)}
+#tip.fm-hv-note.on *{color:#1d150b!important}
+body.fm-hv-noteleft #tip.fm-hv-note.on{right:auto!important;left:18px!important;rotate:-1.2deg}
+body[data-feel-dark] .fm-hv-ink path{stroke:var(--accent,#f2d98b)}
+body[data-feel-dark] .fm-hv-ink circle{fill:var(--accent,#f2d98b)}
 #tip.fm-hv-note.on::before{content:"";position:absolute;left:50%;top:-11px;width:84px;height:22px;translate:-50% 0;rotate:-3deg;background:rgba(240,220,150,.85);box-shadow:0 1px 2px rgba(0,0,0,.25)}
 .fm-hv-ink{position:fixed;inset:0;z-index:279;pointer-events:none}
 .fm-hv-ink svg{position:absolute;inset:0;overflow:visible}
@@ -59,4 +63,6 @@
 .fm-hv-spark{position:fixed;z-index:283;width:9px;height:9px;margin:-4px 0 0 -4px;pointer-events:none;background:hsl(var(--h) 95% 60%);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:fm-hv-spark .7s ease-out forwards}
 @keyframes fm-hv-spark{to{transform:translateY(18px) scale(.2) rotate(120deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){.fm-hv-ring,.fm-hv-ring *,#tip[class*="fm-hv-"],.fm-hv-hud,.fm-hv-bubble{animation:none!important;transition:none!important}.fm-hv-spark{display:none}}
+body.feel-calm .fm-hv-ring,body.feel-calm .fm-hv-ring *,body.feel-calm #tip[class*="fm-hv-"],body.feel-calm .fm-hv-hud,body.feel-calm .fm-hv-bubble{animation:none!important;transition:none!important}
+body.feel-calm .fm-hv-spark{display:none}
 body.fm-hv-benchleft .fm-hv-bench,body.fm-hv-benchleft #tip.fm-hv-bench.on{right:auto!important;left:14px!important}

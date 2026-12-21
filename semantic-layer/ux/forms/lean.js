@@ -65,9 +65,9 @@ function show(b){
   g.innerHTML = nx.map((n, i) => `<button type="button" role="menuitem" tabindex="-1" class="fm-then" data-then="${i}" title="${esc(n.why)}" style="--fm-k:${i}"><span class="ic" aria-hidden="true">↳</span><span class="tx"><small>then</small> ${esc(n.then)}</span></button>`).join('');
   g._next = nx; g._from = b;
   if (radial){
-    const a = (+b.dataset.fmAngle - 90) * Math.PI / 180, R = parseFloat(getComputedStyle(m).getPropertyValue('--fm-menu-radius')) || 104, k = nx.length;
+    const a = (+b.dataset.fmAngle - 90) * Math.PI / 180, outer = parseFloat(F.token('menu', 'outer', '')) || 0, R = parseFloat(getComputedStyle(m).getPropertyValue('--fm-menu-radius')) || outer || 104, k = nx.length;
     const mr = m.getBoundingClientRect();
-    [...g.children].forEach((c, i) => { const da = (i - (k - 1) / 2) * .44, r2 = R * 1.8;
+    [...g.children].forEach((c, i) => { const da = (i - (k - 1) / 2) * .44, r2 = outer ? outer + 42 : R * 1.8;
       // kept on the screen: a satellite that would leave it slides back in along its own line
       const x = Math.max(16 - mr.left, Math.min(innerWidth - 16 - mr.left, mr.width / 2 + Math.cos(a + da) * r2)), y = Math.max(18 - mr.top, Math.min(innerHeight - 18 - mr.top, mr.height / 2 + Math.sin(a + da) * r2));   // from the wheel's centre
       c.style.setProperty('--fm-x', Math.round(x) + 'px'); c.style.setProperty('--fm-y', Math.round(y) + 'px'); c.dataset.fmSide = Math.cos(a + da) > .3 ? 'right' : Math.cos(a + da) < -.3 ? 'left' : 'mid'; });

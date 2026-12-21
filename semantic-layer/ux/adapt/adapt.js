@@ -45,7 +45,8 @@ const S = {
   log: [], seq: 0,          // placement rows: {id, op: put|take|reset, ws, tool, place, origin: default|you|proposed, supersedes, by}
   ledger: [], proposals: [], signals: [], uses: {}, tried: saved.tried || {}, asks: [], revealed: {}, cardOff: {}, pending: null, from: null, fresh: {}
 };
-const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ws: S.ws, level: S.level, pres: S.pres, dock: S.dock, tried: S.tried, you: S.log.filter(r => r.origin === 'you')})); } catch (e) {} };
+const askStyle = () => { const s = q.get('style'); return !!(s && window.FEEL_ROWS && FEEL_ROWS.work_styles && FEEL_ROWS.work_styles.some(r => r.style === s)); };
+const persist = () => { if (askStyle()) return; try { localStorage.setItem(KEY, JSON.stringify({ws: S.ws, level: S.level, pres: S.pres, dock: S.dock, tried: S.tried, you: S.log.filter(r => r.origin === 'you')})); } catch (e) {} };
 const row = r => { r.id = r.id || 'P' + (++S.seq); S.log.push(r); return r; };
 ROWS.placements.forEach((p, i) => S.log.push({id: 'D' + (i + 1), op: 'put', ws: p.workspace, tool: p.tool, place: p.place, order: +p.order || 0, origin: 'default'}));
 (saved.you || []).forEach(r => { if (TOOLS[r.tool] && PLACES[r.place]) row({op: r.op, ws: r.ws || null, tool: r.tool, place: r.place, origin: 'you', supersedes: null}); });

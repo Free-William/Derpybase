@@ -43,6 +43,9 @@ button.rg-dl{cursor:pointer}button.rg-dl:hover{border-color:var(--accent)}
 
 /* ---------- hand: next steps dealt as cards, sunk at the foot of the chart until reached for */
 .rg-hand{position:fixed;left:50%;bottom:-96px;transform:translateX(-50%);z-index:60;display:flex;align-items:flex-end;gap:0;padding:0 20px;pointer-events:none}
+body.mvon.mvb .rg-hand{bottom:calc(var(--mvb,0px) + 6px);align-items:flex-end}
+body.mvon.mvb .rg-hand .rg-card{height:76px;transform:none}
+body.mvon.mvb .rg-hand .rg-card:hover,body.mvon.mvb .rg-hand .rg-card:focus-visible{height:150px;transform:translateY(-8px) scale(1.04)}
 body.rig-right .rg-hand{margin-left:calc(var(--fm-rig-rw,200px) * -.5)}
 .rg-hand .rg-hl{position:absolute;left:50%;top:-16px;transform:translateX(-50%);white-space:nowrap;background:var(--panel);border-radius:9px;padding:1px 8px;border:1px solid var(--line);pointer-events:none}
 .rg-card{pointer-events:auto;width:168px;height:150px;margin:0 -10px;display:flex;flex-direction:column;gap:3px;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:9px 11px;box-shadow:0 8px 22px rgba(0,0,0,.16);cursor:pointer;transform:rotate(calc(var(--i)*6deg)) translateY(calc(var(--a)*7px));transform-origin:50% 120%;transition:transform .18s cubic-bezier(.2,.8,.2,1.2),box-shadow .18s;font-size:12px;overflow:hidden}
@@ -62,6 +65,7 @@ body.rig-hotbar.on-build #buildpane{padding-bottom:90px}
 .rg-hotbar[data-place="bottom"]{left:calc(var(--dockcol,310px) + 18px);bottom:10px}
 .rg-hotbar[data-place="top"]{left:50%;transform:translateX(-50%);top:calc(var(--rg-top,52px) + 6px)}
 .rg-hotbar[data-place="left"]{flex-direction:column;left:calc(var(--dockcol,310px) + 6px);top:calc(var(--rg-top,52px) + 120px);padding:7px 5px}
+body.mvb[data-mvdata="right"] .rg-hotbar[data-place="left"]{left:6px}
 .rg-hotbar[data-place="left"] .rg-hl{writing-mode:vertical-rl;transform:rotate(180deg)}
 body.rig-hotbar.on-build .rg-hotbar[data-place="left"]~* #buildpane,body.rig-hotbar[data-rig="workshop"].on-build #buildpane{padding-left:76px}
 body.rig-hotbar[data-rig="bonkers"].on-build #buildpane{padding-top:62px}

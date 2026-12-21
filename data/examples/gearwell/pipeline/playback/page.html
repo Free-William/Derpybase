@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gearwell load playback</title>
+<meta name="claude:search" content="A step-by-step player for loading five years of synthetic health plan files into a semantic layer. Play it fast or slow to see each step's request, the menu a person would use, the rows or code behind it, what it writes and which familiar tool it resembles. A casebook traces fourteen tricky records through every stage with the SQL and results. Black and white with one mint field, like a media player beside a pipeline map.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#d9d9d9,#333);--mint:light-dark(#b8f5d0,#b8f5d0);--mintink:#0b2a19;--panel:light-dark(#f4f4f4,#111)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:12px}h3{font-size:20px}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.mint{background:var(--mint);color:var(--mintink)}
+.mint .sub{color:#24543a}
+p{margin:.4em 0;max-width:70ch}
+.sub{color:var(--mute)}
+a{color:inherit}
+.scroll{overflow-x:auto}
+nav.scroll{display:flex;gap:18px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);white-space:nowrap}
+nav a{font-weight:600;text-decoration:none;padding:10px 0}
+nav a:hover,nav a:focus-visible{text-decoration:underline}
+button,select{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true],button.on{background:var(--ink);color:var(--bg)}
+button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid #0a8f55;outline-offset:2px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:end}
+.stats{display:flex;flex-wrap:wrap;gap:18px 36px}
+.stat b{display:block;font:700 clamp(34px,5vw,52px)/1 "Space Grotesk",sans-serif}
+.stat span{font-size:14px}
+/* player */
+.player{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px}
+@media(max-width:880px){.player,.hero{grid-template-columns:minmax(0,1fr)}}
+.win{border:1.5px solid var(--ink);border-radius:12px;overflow:hidden;position:relative;background:var(--bg)}
+.bar{display:flex;gap:2px;border-bottom:1px solid var(--line);padding:4px 6px;background:var(--panel);font-size:14px;position:relative;flex-wrap:wrap}
+.bar .m{padding:6px 10px;border-radius:6px;position:relative}
+.bar .m.open{background:var(--ink);color:var(--bg)}
+.drop{position:absolute;top:100%;left:0;z-index:5;min-width:220px;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);border-radius:8px;padding:4px;box-shadow:0 8px 24px #0003;font-size:14px}
+.drop div{padding:6px 10px;border-radius:5px;display:flex;justify-content:space-between;gap:12px}
+.drop .dyn::after{content:"this project";font-size:12px;color:var(--mute)}
+.drop .hit{background:var(--mint);color:var(--mintink)}
+.drop .hit::after{color:#24543a}
+.drop hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.canvas{padding:18px;min-height:340px;display:grid;gap:14px;align-content:start}
+.pipe{display:flex;gap:4px;flex-wrap:wrap}
+.pipe span{font-size:13px;padding:4px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.pipe span.done{color:var(--ink);border-color:var(--ink)}
+.pipe span.cur{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.req{font:700 clamp(22px,2.6vw,30px)/1.15 "Space Grotesk",sans-serif}
+.log{font-size:15px;display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.log li{padding:6px 10px;border-left:3px solid var(--mint);background:var(--panel);border-radius:0 6px 6px 0}
+.log li.w{border-left-color:var(--ink)}
+.cursor{position:absolute;width:18px;height:18px;left:20px;top:60px;pointer-events:none;transition:left .6s ease,top .6s ease;z-index:9;opacity:0}
+.cursor svg{display:block}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.dots{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.dots button{min-width:44px;padding:0 6px;font-size:13px;border-color:var(--line)}
+.dots button.on{border-color:var(--ink)}
+.made{border-style:dotted}
+.made.code{border-style:solid;border-width:2.5px}
+.opt{display:grid;gap:2px;padding:8px 0;border-top:1px solid var(--line)}
+.opt:first-of-type{border-top:0}
+.opt small{color:var(--mute);font-size:13px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+#drawer:empty{display:none}
+#drawer{border:1.5px solid var(--ink);border-radius:12px;padding:16px;margin-top:4px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;border:1.5px solid var(--ink)}
+.k-familiar{background:var(--bg)}
+.k-enhanced{background:var(--mint);color:var(--mintink);border-color:var(--mint)}
+.k-different{border-style:dashed}
+.k-new{background:var(--ink);color:var(--bg)}
+.lanes{display:grid;gap:12px}
+.lane{border-top:1px solid var(--line);padding-top:10px}
+.lane h3{font-size:16px;margin-bottom:4px}
+.lane p{margin:0}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+pre{background:var(--panel);padding:12px;border-radius:8px;overflow-x:auto;white-space:pre-wrap;margin:6px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font-size:14px}
+.empty{color:var(--mute);font-style:italic}
+/* casebook */
+.cb{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:24px}
+@media(max-width:880px){.cb{grid-template-columns:minmax(0,1fr)}}
+.clist{display:grid;gap:6px;align-content:start}
+.clist button{text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;padding:8px 12px;border-color:var(--line);height:auto}
+.clist button small{grid-column:2;color:var(--mute);font-size:13px}
+.clist button.on{border-color:var(--ink);background:var(--panel);color:var(--ink)}
+.oc{font-size:12px;font-weight:600;padding:1px 7px;border-radius:99px;border:1px solid currentColor;align-self:start;margin-top:3px}
+.oc-solved{background:var(--mint);color:var(--mintink);border-color:var(--mint)}
+.oc-open{border-style:dashed}
+.frames{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+table{border-collapse:collapse;font-size:14px;width:100%}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600}
+.rowsx{display:grid;gap:0}
+.rowsx>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr);gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+@media(max-width:760px){.rowsx>div{grid-template-columns:minmax(0,1fr)}}
+.tbars{display:grid;gap:10px}
+.tb{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:15px}
+.track{display:flex;height:26px;border-radius:5px;overflow:hidden}
+.track i{display:block;height:100%}
+.track .ad{background:#111}.track .rest{background:#fff;border:1.5px solid #111;border-left:0}
+.legend{font-size:14px;color:var(--mute)}
+footer{border-top:1px solid var(--line)}
+@media(max-width:600px){table{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.cursor{transition:none}}
+</style>
+</head>
+<body>
+<header class="band mint">
+ <div class="wrap hero">
+  <div>
+   <h1>Five years of health plan files, played back one step at a time</h1>
+   <p class="sub">Gearwell Integrated Care is synthetic: about 8,300 robot members, 60 monthly drops, 22 feeds, built to break the load on purpose. <a href="https://github.com/Free-William/Derpybase/blob/master/docs/33-how-we-make-synthetic-data.md">How we make synthetic data to stress our process</a>.</p>
+  </div>
+  <div class="stats" id="stats"></div>
+ </div>
+</header>
+<nav class="scroll" aria-label="Sections"><a href="#play">Playback</a><a href="#casebook">Busters, traced</a><a href="#code">Not made of data</a><a href="#timing">How long it takes</a></nav>
+
+<section class="band" id="play">
+ <div class="wrap player">
+  <div>
+   <div class="win" id="win">
+    <div class="bar" id="bar" role="menubar" aria-label="Studio menu, as a person would use it"></div>
+    <div class="canvas">
+     <div class="pipe" id="pipe" aria-label="Pipeline stages"></div>
+     <div><span id="kind" class="tag"></span> <span id="made" class="tag made"></span> <span class="sub" id="sid"></span></div>
+     <div class="req" id="req" aria-live="polite"></div>
+     <ul class="log" id="log"></ul>
+    </div>
+    <div class="cursor" id="cur" aria-hidden="true"><svg width="18" height="22" viewBox="0 0 18 22"><path d="M1 1 L1 17 L5.5 13 L8.5 20 L11 19 L8 12 L14 12 Z" fill="#111" stroke="#fff" stroke-width="1.5"/></svg></div>
+   </div>
+   <div class="ctrl">
+    <button id="prev" aria-label="Previous step">Back</button>
+    <button id="playb" class="on">Play</button>
+    <button id="next" aria-label="Next step">Next</button>
+    <span class="sub">Speed</span>
+    <button id="fast" aria-pressed="true">Fast</button>
+    <button id="slow" aria-pressed="false">Slow, as a person</button>
+   </div>
+   <div class="dots" id="dots" aria-label="Steps"></div>
+   <details style="margin-top:14px"><summary>What landed since the walkthrough was written</summary><div id="nwall"></div></details>
+   <details style="margin-top:14px"><summary>How three agent families would lay out this page</summary><div id="xopts"></div></details>
+  </div>
+  <div><div class="lanes" id="lanes" aria-live="polite"></div><div id="drawer" aria-live="polite"></div></div>
+ </div>
+</section>
+
+<section class="band" id="casebook" style="background:var(--panel)">
+ <div class="wrap">
+  <h2>Fourteen records built to break the load, and what happened to each</h2>
+  <p class="sub">Each frame is a real query against the finished load. Its SQL is shown so anyone can run it again.</p>
+  <div class="cb" style="margin-top:18px">
+   <div class="clist" id="clist"></div>
+   <div id="cdet"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="code">
+ <div class="wrap">
+  <h2>Five parts are still code, not data</h2>
+  <p class="sub">Everything else in the load is rows a person can read: checks, conform steps, field meanings, witnesses. These five are Python. Here is what each does, how it was built, and how it could become more data.</p>
+  <div class="rowsx" id="rowsx" style="margin-top:12px"></div>
+ </div>
+</section>
+
+<section class="band mint" id="timing">
+ <div class="wrap">
+  <h2>The whole load takes about 20 minutes; two thirds is the kernel keeping history</h2>
+  <p class="sub">Same 60 drops on each machine. The full route writes every value into the kernel store with when it was learned. The plain route skips the store. Witness results were identical on every run. DERPY, in a Docker sandbox limited to 2 CPUs and 4 GiB, took 6 h 57 min for the same full load with the same results; 78% of the extra time was the kernel admit, which points at storage under those limits.</p>
+  <div class="tbars" id="tbars" style="margin-top:16px"></div>
+  <p class="legend"><span class="tag" style="background:#111;color:#fff">kernel store</span> <span class="tag" style="background:#fff;color:#111">every other stage</span></p>
+ </div>
+</section>
+
+<footer class="band"><div class="wrap sub">Built from rows in <code>data/examples/gearwell/pipeline</code> (playback/steps.csv, not-made-of-data.csv, casebook/casebook.json, runs/summary.csv) by playback/build_page.py. Change the rows, then rebuild.</div></footer>
+
+<script id="data" type="application/json">/*DATA*/null</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S=D.steps, C=D.cases;
+const STAGES=['land','stage','gate','conform','admit','analytic','risk','layer'];
+const kindCls=k=>'k-'+(k||'').split(' ')[0];
+const LAYER={'derpish':'plain Derpish','high':'High Derpish','dialect:healthcare':'healthcare Dialect pack','dialect:population-health':'population health Dialect pack','not made of data':'not made of data: kernel code'};
+const MADE={'data':'made of data','code':'code today','code (kernel)':'kernel code, on purpose','partly':'partly data'};
+const U=D.usability||[];const NW=D.new||[];
+const nwRow=n=>`<div class="opt"><b>${esc(n.landed)} <span class="tag ${n.status==='merged'?'k-enhanced':'k-different'}">${esc(n.status)}</span></b><span>${esc(n.what_changes)}</span><small>${/^[0-9 ]+$/.test(n.prs)?'PR '+n.prs.split(' ').map(esc).join(', '):esc(n.prs)}</small></div>`;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// stats
+const nData=S.filter(s=>s.made_of==='data').length;
+const nSolved=C.filter(c=>c.outcome==='solved').length;
+$('stats').innerHTML=[[S.length,'steps from file to semantic layer'],[nData,'of them made of data'],[S.filter(s=>s.derpish_layer==='derpish'||s.derpish_layer==='high').length,'said in plain or High Derpish, '+S.filter(s=>(s.derpish_layer||'').startsWith('dialect')).length+' need a Dialect pack'],[C.length,'busters traced'],[nSolved,'solved, '+C.filter(c=>c.outcome==='held').length+' held, '+C.filter(c=>c.outcome==='open').length+' open']]
+ .map(([n,t])=>`<div class="stat"><b>${n}</b><span>${esc(t)}</span></div>`).join('');
+
+// menus: a typical shape, plus items this project's rows add
+const BASE={File:['New','Open folder…','Import ▸','Save','Save as…','Export ▸','Close'],Data:['Refresh all','Get data'],Model:['New table','New measure','Relationships'],Analyze:['Quick insights'],View:['Grid','Pipeline','History'],Help:['Shortcuts','About']};
+const parse=m=>{const out=[];const re=/(File|Data|Model|Analyze|View)\s*>\s*(.+?)(?=\s*(?:\(|\bthen\b|$))/g;let x;while((x=re.exec(m||'')))out.push([x[1],x[2].replace(/\s*>\s*/g,' ▸ ').trim()]);return out};
+const MENU={};for(const k in BASE)MENU[k]=BASE[k].map(t=>({t,dyn:false}));
+for(const s of S)for(const [m,t] of parse(s.menu)){const ex=MENU[m].find(i=>i.t===t||i.t.replace(' ▸','')===t.split(' ▸')[0]&&!t.includes('▸'));if(!MENU[m].some(i=>i.t===t))MENU[m].push({t,dyn:true})}
+$('bar').innerHTML=Object.keys(MENU).map(m=>`<div class="m" role="menuitem" data-m="${m}">${m}</div>`).join('');
+
+let i=0,playing=false,speed='fast',timer=null,gen=0;
+const casesFor=s=>s.cases?s.cases.split(/\s+/).map(id=>C.find(c=>c.case===id)).filter(Boolean):C.filter(c=>(c.frames||[]).some(f=>f.stage===s.stage));
+
+function drawPipe(st){const k=STAGES.indexOf(st);$('pipe').innerHTML=STAGES.map((s,j)=>`<span class="${j<k?'done':j===k?'cur':''}">${s}</span>`).join('')}
+function closeMenus(){document.querySelectorAll('.drop').forEach(d=>d.remove());document.querySelectorAll('.bar .m').forEach(m=>m.classList.remove('open'))}
+function openMenu(m,hit){closeMenus();const el=document.querySelector(`.bar .m[data-m="${m}"]`);if(!el)return null;el.classList.add('open');const d=document.createElement('div');d.className='drop';d.innerHTML=MENU[m].map((it,j)=>(it.dyn&&!MENU[m][j-1]?.dyn?'<hr>':'')+`<div class="${it.dyn?'dyn':''} ${it.t===hit?'hit':''}">${esc(it.t)}</div>`).join('');el.appendChild(d);return {el,d}}
+function moveCur(el){const w=$('win').getBoundingClientRect(),r=el.getBoundingClientRect();const c=$('cur');c.style.opacity=1;c.style.left=(r.left-w.left+r.width*0.6)+'px';c.style.top=(r.top-w.top+r.height*0.55)+'px'}
+const wait=ms=>new Promise(r=>setTimeout(r,reduce?Math.min(ms,150):ms));
+
+const opts=us=>us.map(u=>`<div class="opt"><b>${u.favoured?'Favoured: ':''}${esc(u.title)}</b><span>${esc(u.why)}</span><small>${esc(u.source)} · ${esc(u.follows_or_bends)} ${esc(u.principle)}</small></div>`).join('');
+function lanes(s){
+ const cs=casesFor(s);const us=U.filter(u=>u.step===s.step);
+ const L=[
+  ...(NW.some(n=>n.step===s.step)?[['New since the walkthrough was written',NW.filter(n=>n.step===s.step).map(nwRow).join('')]]:[]),
+  ['Asked in plain words',esc(s.request)],
+  ['A person in Studio',s.menu?`<p><b>${esc(s.menu)}</b></p><p>${esc(s.slow_actions||'')}</p>`:'<p class="empty">No menu: this step runs as part of the step before it.</p>'],
+  ['An agent, in Derpish',s.derpish?`<p><span class="tag">${esc(LAYER[s.derpish_layer]||s.derpish_layer)}</span></p><pre>${esc(s.derpish)}</pre>${s.derpish_note?`<p class="sub">${esc(s.derpish_note)}</p>`:''}`:'<p class="empty">No Derpish line yet for this step.</p>'],
+  ['What runs, and what it writes',`<p>Made of <b>${esc(s.made_of)}</b>: <code>${esc(s.runs)}</code></p><p>Writes ${esc(s.writes)}</p>`],
+  ['Like what you already use',`<p><span class="tag ${kindCls(s.kind)}">${esc(s.kind)}</span> ${esc(s.familiar_as)}</p>`],
+  ['Repeated work to fold into one gesture',s.repeat_candidate?`<p>${esc(s.repeat_candidate)}</p>`:'<p class="empty">None seen.</p>'],
+  ['Usability principle it leans on',s.usability?`<p>${esc(s.usability)}</p>`:'<p class="empty">Not yet named.</p>'],
+  ['Other ways to present it',us.length?`<details><summary>${us.length} options from ${new Set(us.map(u=>u.source)).size} agent families, ${us.filter(u=>u.favoured).length} favoured</summary>${opts(us)}</details>`:'<p class="empty">None proposed yet.</p>'],
+  ['Records that prove it',cs.length?`<div class="chips">${cs.map(c=>`<button data-case="${esc(c.case)}">${esc(c.case)} ${esc(c.title)}</button>`).join('')}</div>`:'<p class="empty">None in the casebook.</p>']
+ ];
+ $('lanes').innerHTML=L.map(([h,b])=>`<div class="lane"><h3>${h}</h3>${b.startsWith('<')?b:`<p>${b}</p>`}</div>`).join('');
+}
+async function show(n,anim){
+ const my=++gen;i=(n+S.length)%S.length;const s=S[i];
+ closeMenus();$('cur').style.opacity=0;
+ drawPipe(s.stage);$('made').textContent=MADE[s.made_of]||('made of '+s.made_of);$('made').classList.toggle('code',s.made_of!=='data');$('kind').className='tag '+kindCls(s.kind);$('kind').textContent=s.kind;$('sid').textContent=`${s.step} · ${s.stage}`;
+ $('req').textContent=s.request;if(!anim)$('drawer').innerHTML='';$('log').innerHTML='';lanes(s);
+ document.querySelectorAll('#dots button').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-current',j===i?'step':'false')});
+ const add=(t,w)=>{const li=document.createElement('li');li.textContent=t;if(w)li.className='w';$('log').appendChild(li)};
+ if(anim&&speed==='slow'){
+  for(const [m,t] of parse(s.menu)){if(my!==gen)return;const o=openMenu(m,null);if(!o)continue;moveCur(o.el);await wait(700);if(my!==gen)return;
+   closeMenus();const o2=openMenu(m,t);const hit=o2.d.querySelector('.hit');if(hit)moveCur(hit);await wait(1000);if(my!==gen)return;closeMenus();add(`${m} ▸ ${t}`)}
+  for(const a of (s.slow_actions||'').split(/;\s*/).filter(Boolean)){if(my!==gen)return;add(a);await wait(1100)}
+  if(my!==gen)return;$('cur').style.opacity=0;add('Writes '+s.writes,true);await wait(1600);
+ }else{
+  if(s.menu)for(const [m,t] of parse(s.menu))add(`${m} ▸ ${t}`);
+  add('Writes '+s.writes,true);if(anim)await wait(900);
+ }
+ if(my===gen&&playing){if(i===S.length-1){stop();return}show(i+1,true)}
+}
+function stop(){playing=false;gen++;$('playb').textContent='Play';$('playb').classList.add('on');$('cur').style.opacity=0}
+$('dots').innerHTML=S.map((s,j)=>`<button data-j="${j}" aria-label="${esc(s.step)}: ${esc(s.request)}">${esc(s.step)}</button>`).join('');
+$('dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b){stop();show(+b.dataset.j)}});
+$('prev').addEventListener('click',()=>{stop();show(i-1)});
+$('next').addEventListener('click',()=>{stop();show(i+1)});
+$('playb').addEventListener('click',()=>{if(playing){stop();show(i)}else{playing=true;$('playb').textContent='Pause';$('playb').classList.remove('on');show(i===S.length-1?0:i,true)}});
+const setSpeed=v=>{speed=v;$('fast').setAttribute('aria-pressed',v==='fast');$('slow').setAttribute('aria-pressed',v==='slow');if(playing)show(i,true)};
+$('fast').addEventListener('click',()=>setSpeed('fast'));$('slow').addEventListener('click',()=>setSpeed('slow'));
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key===' '&&e.target.closest('#play')&&!e.target.closest('button,summary')){e.preventDefault();$('playb').click()}
+ if(e.key==='ArrowRight'&&e.target.closest('#play')){stop();show(i+1)}if(e.key==='ArrowLeft'&&e.target.closest('#play')){stop();show(i-1)}});
+$('lanes').addEventListener('click',e=>{const b=e.target.closest('[data-case]');if(b){const j=C.findIndex(c=>c.case===b.dataset.case);if(j>=0){drawCase($('drawer'),C[j],0,'d')}}});
+
+// casebook
+let ci=0,fi=0;
+$('clist').innerHTML=C.map((c,j)=>`<button data-j="${j}"><span class="oc oc-${esc(c.outcome)}">${esc(c.outcome)}</span><span><b>${esc(c.case)}</b> ${esc(c.title)}</span><small>buster ${esc(c.buster)}</small></button>`).join('');
+$('clist').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ci=+b.dataset.j;fi=0;drawCase()}});
+function pick(id){const j=C.findIndex(c=>c.case===id);if(j>=0){ci=j;fi=0;drawCase()}}
+function drawCase(el=$('cdet'),c=C[ci],k=fi,pre='m'){
+ const F=c.frames||[],f=F[k];
+ if(pre==='m')document.querySelectorAll('#clist button').forEach((b,j)=>b.classList.toggle('on',j===ci));
+ const tbl=f?`<div class="scroll"><table><thead><tr>${f.columns.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${f.rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';
+ el.innerHTML=`${pre==='d'?`<div style="display:flex;justify-content:space-between;gap:8px"><span class="sub">Opened from this step; playback keeps its place</span><button data-close>Close</button></div>`:''}<h3 style="font-size:24px">${esc(c.title)}</h3>
+ <p class="sub">${esc(c.case)} · buster ${esc(c.buster)} · <code>${esc(c.params)}</code></p>
+ <p>${esc(c.story)}</p>
+ <p><span class="tag ${kindCls(c.kind)}">${esc((c.kind||'').split(':')[0])}</span> ${esc((c.kind||'').split(':').slice(1).join(':'))}</p>
+ <p class="sub">Elsewhere: ${esc(c.familiar_as)}</p>
+ <div class="frames">${F.map((x,j)=>`<button data-f="${j}" class="${j===k?'on':''}">${j+1}. ${esc(x.stage)}</button>`).join('')}</div>
+ ${f?`<p><b>${esc(f.caption)}</b> <span class="sub">(${esc(f.db)} database)</span></p>
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="sub">SQL</span><button data-copy>Copy</button></div>
+ <pre>${esc(f.sql)}</pre>${tbl}`:''}`;
+ el.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{if(pre==='m'){fi=+b.dataset.f;drawCase()}else drawCase(el,c,+b.dataset.f,pre)}));
+ const x=el.querySelector('[data-close]');if(x)x.addEventListener('click',()=>{el.innerHTML=''});
+ const cp=el.querySelector('[data-copy]');if(cp)cp.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(f.sql);cp.textContent='Copied'}catch(e){cp.textContent='Select and copy'}});
+}
+
+// not made of data
+$('rowsx').innerHTML=D.code.map(r=>`<div><div><h3>${esc(r.part)}</h3><p>${esc(r.what_it_does)}</p></div><div><p class="sub">How it was built</p><p>${esc(r.how_it_was_built)}</p></div><div><p class="sub">How to make it more data</p><p>${esc(r.how_to_make_it_more_data)}</p></div></div>`).join('');
+
+// timing
+const T={};for(const r of D.timing){(T[r.box]??={})[r.stage]=+r.total_s}
+const NAMES={cloud:'Cloud box, full',beast:'BEAST, full','cloud-plain':'Cloud box, plain','beast-plain':'BEAST, plain','cloud-live':'Last 3 drops on a saved load'};
+const maxT=Math.max(...Object.values(T).map(t=>t.all));
+$('tbars').innerHTML=Object.keys(NAMES).filter(b=>T[b]).map(b=>{const t=T[b],ad=t.admit||0;return `<div class="tb"><span>${NAMES[b]}</span><div class="track" role="img" aria-label="${esc(NAMES[b])}: ${Math.round(t.all)} seconds, ${Math.round(ad)} in the kernel store"><i class="ad" style="width:${ad/maxT*100}%"></i><i class="rest" style="width:${(t.all-ad)/maxT*100}%"></i></div><b>${(t.all/60).toFixed(1)} min</b></div>`}).join('');
+
+addEventListener('claude:export',e=>e.detail.setRows('#lanes',S.map(s=>({Step:s.step,Stage:s.stage,Request:s.request,Studio:s.menu,'Person does':s.slow_actions,Derpish:s.derpish,Runs:s.runs,Writes:s.writes,Kind:s.kind,'Like':s.familiar_as,'Fold into one gesture':s.repeat_candidate,Usability:s.usability}))));
+
+$('nwall').innerHTML=NW.map(n=>`<div class="opt"><small>${n.step==='all'?'Every step':esc(n.step)}</small></div>`+nwRow(n)).join('');
+$('xopts').innerHTML=['X01','X02','X03','X04'].map(x=>opts(U.filter(u=>u.step===x))).join('');
+drawCase();show(0);
+}
+</script>
+</body>
+</html>

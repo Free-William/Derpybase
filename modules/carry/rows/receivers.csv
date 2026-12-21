@@ -1,0 +1,6 @@
+receiver,needs,meanders,example
+engine,"exact rows or code; no ambiguity",no,"kernel, Studio planner, Derpish runner"
+small-model,"a narrow job and a stronger model to trim it",little,"qwen2.5:3b, granite, phi4 on the boxes (terrain finding)"
+frontier-model,"the shape and the pressure; does the path itself",yes,"Claude, ChatGPT/Codex, Gemini threads"
+person,"the point first, then why, in plain words",some,"Will, cold readers, a school's data lead"
+next-session,"what would have to be asked again",some,"project memory, status files, Boot Baton"

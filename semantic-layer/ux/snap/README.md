@@ -4,8 +4,6 @@ DERPYBase Studio's Build tab used to have three Tableau-style shelves. Will aske
 
 ![Snap pieces: a piece that fits snaps in, one that doesn't is refused with the fix, then the sentence snaps back together from empty](../../../docs/images/studio-snap.gif)
 
-![Before and after](../../../docs/images/studio-snap-before-after.png)
-
 ## The idea: the shape of a piece is drawn from the model
 
 The shelves read as one sentence: **Show** *measures* **by** *dimensions* **only** *filters* **as** *chart*.
@@ -155,3 +153,13 @@ Three fresh-context reviews ran on 2026-12-03, each on a different Claude model:
   - The note says the counts on the right are the recorded run.
 
 Built after the reviews: **Turn it sideways** flies each cell to its transposed place, and the two-clocks chart has a cutoff line you drag, or move with the arrow keys, onto the nearest cutoff. Left for later: the pipeline page's layout under 820px, which predates this work. One more nit: `shape_of` rounds shares to 3 decimals, so a single odd value in a file of more than about 2,000 rows could lose its tooth. Today's files have at most 166 rows.
+
+## Tooth shapes and colours (rows)
+
+Will (2026-12-16): the nubs take shapes that say what they join to, and colour is a second, separate clue. Which clue
+the shape carries and which the colour carries is a scheme, picked by the person in the "How pieces fit" box (stored as
+`derpy.teeth`): **join** (shape = the fact table it joins, colour = measure or dimension; the default), **role**
+(shape = measure, dimension or filter; colour = the fact), **grain** (shape = month, event or raw row; colour = the fact)
+and **plain** (the first cups). The rows are `teeth_schemes.csv`, `teeth_marks.csv` and `teeth_grains.csv`;
+`python snap/make_teeth.py` writes them into `kit.js`, and `--check` fails when kit.js is behind them. snap.js,
+the kit and the Hybrids pieces all draw through `SnapKit.tooth`, so one change reaches every page.

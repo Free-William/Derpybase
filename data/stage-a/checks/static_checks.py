@@ -3,7 +3,8 @@
 """Independent static checks 1-8 of the stage-A validation request, run on inputs r6.
 
 Standard library only (Python 3.13). Reads, never writes, the derpybase repository.
-Usage: python3 -I static_checks.py [REPO_ROOT]   (default: the repository this file sits in)
+Usage: python3 -I static_checks.py [REPO_ROOT] [--write-report]   (default: the repository this file sits in)
+Prints the report. Only --write-report saves it as static_checks_report.md beside this file.
 
 Every bullet is a function returning a Result: the exception rows it found
 (file, row key, detail), the exceptions the validation request says to expect
@@ -24,7 +25,8 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 
-REPO = sys.argv[1] if len(sys.argv) > 1 else os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+_ARGS = [a for a in sys.argv[1:] if a != "--write-report"]
+REPO = _ARGS[0] if _ARGS else os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 STAGE = os.path.join(REPO, "data", "stage-a")
 INPUTS = os.path.join(STAGE, "inputs")
 QUARTERS = ["2024Q1", "2024Q2", "2024Q3", "2024Q4", "2025Q1", "2025Q2", "2025Q3"]
@@ -1434,7 +1436,7 @@ def verify_digests():
     s5 = _sums(os.path.join(STAGE, "history", "SHA256SUMS-r5"))
     ch = sorted(p for p in set(s) | set(s5) if s.get(p) != s5.get(p))
     out(f"- r5 -> r6 changed files: {ch} (claim: only rules.csv, payer_precedence.csv, status_domains.csv)")
-    return not bad and not missing
+    return not bad and not missing and present == listed
 
 
 # ================================================================ main
@@ -1634,7 +1636,7 @@ def main():
         "Read-only against the repository. Everything in the data is invented.")
     out("Legend: PASS = no exceptions; PASS (only the expected planted exceptions) = exceptions found are exactly the ones the "
         "request says to expect; FAIL = an unexpected exception, or an expected one not found.\n")
-    verify_digests()
+    digests_ok = verify_digests()
     DATA = Data()
     REVNO = re.search(r"revision (\d\.\d)", DATA.decisions)[1]
     with open(DATA.decisions_path, "rb") as f:
@@ -1657,10 +1659,13 @@ def main():
     for res in results:
         out(f"- {res.bullet} {res.title}: **{res.status()}** ({len(res.exceptions)} exception(s))")
     out(f"- controls rejected: {sum(1 for c in CONTROLS if c[3])} of {len(CONTROLS)}")
-    here = os.path.dirname(os.path.abspath(__file__))
-    with open(os.path.join(here, "static_checks_report.md"), "w", encoding="utf-8") as f:
-        f.write("\n".join(OUT) + "\n")
+    ok = digests_ok and all(res.status() != "FAIL" for res in results) and all(c[3] for c in CONTROLS)
+    if "--write-report" in sys.argv[1:]:
+        here = os.path.dirname(os.path.abspath(__file__))
+        with open(os.path.join(here, "static_checks_report.md"), "w", encoding="utf-8") as f:
+            f.write("\n".join(OUT) + "\n")
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

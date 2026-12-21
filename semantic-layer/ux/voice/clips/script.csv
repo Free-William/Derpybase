@@ -1,0 +1,17 @@
+step,do,arg,wait_ms,note
+1,wait,,1400,"The room: you in the middle, the seven homes around you"
+2,button,LT 1,500,"Hold LT: the wheel opens"
+3,aim,all,450,"Right stick at Everyone"
+4,aim,mend,450,"Sweep past Ember to Patch"
+5,aim,workshop,600,"On to Rivet (Workshop)"
+6,button,LT 0,700,"Let go: Rivet picked"
+7,button,LB 1,3200,"Hold LB and talk: the words appear as they are heard"
+8,button,LB 0,5200,"Let go: sent; Rivet's stand-in answers, word by word"
+9,button,LT 1,400,Wheel again
+10,aim,kite,700,"Over to Skye (Kite)"
+11,button,LT 0,600,Skye picked
+12,button,LB 1,2600,Ask Skye
+13,button,LB 0,5000,Skye answers
+14,button,LB 1,900,Talk again
+15,button,LT 1,250,"Pull LT while talking: dropped, nothing sent"
+16,button,LT 0,1400,

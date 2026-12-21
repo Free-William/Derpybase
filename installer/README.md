@@ -20,17 +20,25 @@ irm https://raw.githubusercontent.com/Free-William/Derpybase/master/installer/in
 
 It asks two questions (both have sensible defaults, so pressing Return all the way is fine), then opens **Derpy Home** in your browser. Next time, type `derpy` in a terminal, or double-click DERPYBase: on your desktop and Start menu (Windows), in the Applications folder inside your home folder (Mac), or in your apps menu (Linux). If you close the window that runs it, the page says so and how to reopen it.
 
-![Derpy Home: tiles for every piece, a drop zone for your own files, demos, badges](../docs/images/installer-derpy-home.png)
+![Derpy says hello, then members.csv is planned: one proposed meaning per column and nothing loads. The first approve is stopped because five meanings are still first drafts; the second loads the rows and offers Studio and exports.](../docs/images/derpy-home.gif)
+
+**What it leaves running: nothing, unless you say yes.** The install asks two questions, and both default to no. *Keep DERPYBase up to date by itself?* adds a check that runs every five minutes while you're signed in (Task Scheduler, launchd or cron, no administrator needed); every six hours it asks GitHub for the newest commit of the branch you installed from and, if there is one, updates in the background. *Let that check wake your AI helpers?* lets the same check wake the agent command lines it finds on this computer (Claude Code, Codex and the others in [`agent-apps.csv`](agent-apps.csv)) when there's news for them. Say no to both and no timer is added. Change your mind later with `derpy update --auto on|off` and `derpy agents --wake on|off`. For an install with nobody at the keyboard, `DERPY_AUTO_UPDATE=1` and `DERPY_WAKE=1` answer yes; `DERPY_NO_SCHEDULE=1` skips the timer whatever the answers. A copy installed before these questions keeps doing what it did until you reinstall or change it.
 
 ## Rather have your AI agent do it?
 
 Tell Codex (in the ChatGPT app), Antigravity or Claude: *"Read installer/FOR-AGENTS.md from github.com/Free-William/Derpybase and do what it says on this computer."* [That page](FOR-AGENTS.md) is the whole job: the install asks the agent nothing, starts Derpy Home in the background so the agent's shell comes straight back, and ends with three lines for it to tell you. Your agent app will ask you once before it runs the installer, because the installer writes outside the agent's folder. That's the one approval it needs.
+
+Not sure you want an install at all? *"Read GET-DERPY.md from github.com/Free-William/Derpybase and get Derpy for me"* turns the habits on in your chat first and lays out every option, smallest first ([`GET-DERPY.md`](../GET-DERPY.md)).
 
 Not sure which agent app, which folder or which mode? `derpy agents` says, for each one ([`agent-apps.csv`](agent-apps.csv)).
 
 ## Connect your computers
 
 `derpy connect` on one computer and `derpy connect --join` on the other link them through a folder they already share (Google Drive for desktop, OneDrive, Dropbox or Syncthing, signed in to the same account). Nothing listens on the network: each computer writes small hash-chained batch files into that folder, and each folds all of them through the kernel's gate, so both end with the same store. `derpy connected` lists the computers with a ● when they've checked in lately, plus a digest, and two computers are in step when their digests match. It keeps in step every five minutes while you're signed in (Task Scheduler, launchd or cron, no administrator needed). `derpy disconnect` stops it. Where it looks for a shared folder is rows in [`link-places.csv`](link-places.csv). The bus itself is the [Switchboard](../modules/switchboard/README.md).
+
+**A small PC as the front door.** On a low-power computer that's mostly your screen and keyboard for the bigger ones, install with `-Core` (a few MB, no data tools) and run `derpy front`. It joins the link, shows as `[front]`, wakes no helpers of its own, and hands heavy work to a bigger computer with `derpy ask beast -- what you need`: that computer's helpers wake for it and the answer comes back in `derpy inbox`. Still nothing listens on the network. Settings: [`profiles.csv`](profiles.csv).
+
+**Seeing the big computer live from the small one** is the LAN view, off until you ask for it: `derpy share on --for smallpc` on the big computer opens one port, for that one address on your home network, with its own pairing code and a firewall rule for that address on Private networks only. `derpy view beast` on the small PC opens it, and `derpy share off` closes it all. It says what it opens before it opens it; the limits are rows in [`share-rows.csv`](share-rows.csv).
 
 ## Rather keep it in a sandbox?
 

@@ -72,8 +72,8 @@ def hyb_js(page):
     hb = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(hb)
     data = ''.join('window.%s=%s;' % (k, js(v, separators=(',', ':'))) for k, v in (
-        ('PIPE', hb.pipe_data()), ('HD', hb.hybrid_data()), ('TWO', hb.two_meanings()), ('EXPL', hb.explain_data()), ('WORLDS', hb.worlds_data())))
-    parts = [data, read(os.path.join(H, 'kit.js'))] + [read(os.path.join(H, 'entries', f)) for f in entries] \
+        ('PIPE', hb.pipe_data()), ('HD', hb.hybrid_data()), ('TWO', hb.two_meanings()), ('EXPL', hb.explain_data()), ('WORLDS', hb.worlds_data()), ('PROC', hb.process_data()), ('HTUCK', csv_rows(os.path.join(H, 'tuck.csv'))), ('HTUCK_LOOKS', csv_rows(os.path.join(H, 'tuck_looks.csv')))))
+    parts = [data, read(os.path.join(H, 'kit.js')), read(os.path.join(H, 'tuck.js'))] + [read(os.path.join(H, 'entries', f)) for f in entries] \
         + [read(os.path.join(H, f)) for f in ('plan.js', 'studio.js', 'studio_rows.js')] + [read(os.path.join('hybtab', 'tab.js'))]
     return '\n'.join('<script>' + script(t) + '</script>' for t in parts)
 
@@ -109,8 +109,22 @@ def feel_js(page):
 def byom_js(page):
     """Bring your own AI: the ask box can send your words to a model you choose (byom/providers.csv), under a reply
     contract (byom/contract.csv) and gates (byom/gates.csv). byom.js runs last and wraps runAgent."""
-    rows = {n: csv_rows(os.path.join('byom', n + '.csv')) for n in ('providers', 'contract', 'gates', 'not_chat')}
+    rows = {n: csv_rows(os.path.join('byom', n + '.csv')) for n in ('providers', 'contract', 'gates', 'not_chat', 'browser_models', 'choice_aliases', 'title_claims')}
     return 'window.BYOM_ROWS=' + js(rows, ensure_ascii=False) + ';\n' + script(read(os.path.join('byom', 'byom.js')))
+
+
+def present_js(page):
+    """Present and export: the modes, export targets, keys, slide regions, tones and Ctrl K actions are rows
+    (present/*.csv); present.js reads them, draws slides with Studio's engine and writes the files."""
+    rows = {n: csv_rows(os.path.join('present', n + '.csv')) for n in ('modes', 'exports', 'keys', 'slide', 'tones', 'actions', 'headlines', 'front')}
+    return 'window.PRESENT_ROWS=' + js(rows, ensure_ascii=False) + ';\n' + script(read(os.path.join('present', 'present.js'))) + '\n' + script(read(os.path.join('present', 'front.js')))
+
+
+def dash_move_js(page):
+    """Arrange the dashboard: what a move is, the keys and the feel are rows (dash/moves.csv, move_keys.csv,
+    move_tunings.csv); arrange.js reads them."""
+    rows = {'moves': csv_rows('dash/moves.csv'), 'keys': csv_rows('dash/move_keys.csv'), 'tunings': csv_rows('dash/move_tunings.csv')}
+    return 'window.DASH_MOVE_ROWS=' + js(rows, ensure_ascii=False) + ';\n' + script(read(os.path.join('dash', 'arrange.js')))
 
 
 def known(page):
@@ -130,11 +144,17 @@ def journeys_part(i):
     return part
 
 
-FNS = {'flow_js': flow_js, 'adapt_js': adapt_js, 'hyb_js': hyb_js, 'feel_css': feel_css, 'feel_js': feel_js, 'byom_js': byom_js, 'known': known,
+FNS = {'flow_js': flow_js, 'adapt_js': adapt_js, 'hyb_js': hyb_js, 'feel_css': feel_css, 'feel_js': feel_js, 'byom_js': byom_js, 'present_js': present_js, 'dash_move_js': dash_move_js, 'known': known,
        'dotflow': journeys_part(0), 'triage': journeys_part(1), 'journeys': journeys_part(2)}
 
 if __name__ == '__main__':
     page = build('app.html', 'studio_slots.csv', FNS, 'studio.html')  # before opening studio.html: the hybrids read the old one
-    write('studio.html', page)
+    write('studio.html', page)  # pagekit.write forces newline='\n' so Windows builds match Linux/macOS
     # The Power BI / Tableau tab: compile the model just embedded and put the downloads and receipts in the page.
     subprocess.run([sys.executable, os.path.join('..', '..', 'kernel', 'bi_demo.py'), 'studio-payload', 'studio.html'], check=True)
+    # Guarantee LF line endings survive post-processing on Windows (prevents CRLF breaking JS mutation anchors).
+    with open('studio.html', 'rb') as f:
+        raw = f.read()
+    if b'\r\n' in raw:
+        with open('studio.html', 'w', encoding='utf-8', newline='\n') as f:
+            f.write(raw.decode('utf-8').replace('\r\n', '\n'))

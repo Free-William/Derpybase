@@ -30,9 +30,17 @@ import re
 KINDS = ("text", "script", "json", "fn")
 
 
+def _safe_json(text):
+    """Make JSON text safe inside <script> (</, <!--, U+2028, U+2029) while staying valid JSON."""
+    return (text.replace("</", "<\\/")
+                .replace("<!--", "\\u003c!--")
+                .replace("\u2028", "\\u2028")
+                .replace("\u2029", "\\u2029"))
+
+
 def js(obj, **kw):
-    """obj as JSON that can sit inside <script>: json.dumps(obj, **kw) with "</" written "<\\/"."""
-    return json.dumps(obj, **kw).replace("</", "<\\/")
+    """obj as JSON that can sit inside <script>: json.dumps(obj, **kw) with </, <!--, U+2028, U+2029 escaped."""
+    return _safe_json(json.dumps(obj, **kw))
 
 
 def script(text):
@@ -53,6 +61,16 @@ def fill(page, values, name="page"):
             raise SystemExit("%s: placeholder %s must appear exactly once (found %d)" % (name, marker, n))
         page = page.replace(marker, text)
     return page
+
+
+def folder(path):
+    """Every rows/*.csv in a folder, by file name without .csv (plain tables, no slot checks)."""
+    out = {}
+    for f in sorted(os.listdir(path)):
+        if f.endswith(".csv"):
+            with open(os.path.join(path, f), newline="", encoding="utf-8") as fh:
+                out[f[:-4]] = list(csv.DictReader(fh))
+    return out
 
 
 def rows(path):
@@ -77,7 +95,7 @@ def value(r, base, page, fns):
     if r["kind"] == "script":
         return script(text)
     if r["kind"] == "json":
-        return text.replace("</", "<\\/")
+        return _safe_json(text)
     return text
 
 
@@ -85,6 +103,14 @@ def write(path, page):
     """Write a built page as UTF-8 with LF line ends on every system, so a build on Windows matches one anywhere."""
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(page)
+
+
+def write_data(template, out, data, marker="/*DATA*/null", separators=(",", ":"), **options):
+    """Build a single-data-slot page. Validate the template before opening the destination."""
+    payload = js(data, separators=separators, **options)
+    page = fill(read(template), {marker: payload}, os.path.basename(template))
+    write(out, page)
+    return page
 
 
 def build(template, slots_csv, fns=None, name=None, base=None):

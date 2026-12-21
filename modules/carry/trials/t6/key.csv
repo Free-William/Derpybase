@@ -1,0 +1,7 @@
+item,weight,says,from
+V1,2,"First, the three planners' word lists were to become one shared vocabulary, handed to the language thread",fork:dic-vocab
+V2,3,"Then the chosen road became: each planner keeps its own words as a scope, and where scopes meet the person is asked 'did you mean?' with a real case",fork:tongue-collisions/scope-then-ask
+V3,3,"One shared vocabulary was kept for later (saved), because merging turned 3 known collisions into 13",fork:tongue-collisions/one-vocabulary
+V4,2,"Picking one meaning per word silently was ruled out, because it changes who or what gets counted with no one told",fork:tongue-collisions/first-wins
+V5,1,"Keeping three separate lists was kept only as data (each list drifts on its own)",fork:dic-vocab/keep-three
+V6,3,"New fact: everyone reads the word the same way -> that word joins the one shared vocabulary (the saved road's revisit condition is met), without throwing out scope-then-ask for the rest",revisit_if of fork:tongue-collisions/one-vocabulary

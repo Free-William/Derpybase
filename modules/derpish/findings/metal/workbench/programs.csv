@@ -1,0 +1,18 @@
+program,scope,takes,gives,says,about,source
+cost per member,metal/workbench,bill,per member,the cost per member of {1},"Times and divided by: visits times cents a visit, shared by members. Zero members, fractions and products too big for the lane are all held.",Will 2026-12-18 19:32Z: finish every word down to the primitives
+paid on time,metal/workbench,bill,on time,whether {1} was paid on time,Is before and not on days.,Will 2026-12-18 19:32Z
+grace day,metal/workbench,bill,grace,the grace day of {1},"Later of, earlier of and day before on days.",Will 2026-12-18 19:32Z
+pay month,metal/workbench,bill,month,the month {1} was paid,Month of a day.,Will 2026-12-18 19:32Z
+pay quarter,metal/workbench,bill,quarter,the quarter {1} was paid,Quarter of a day.,Will 2026-12-18 19:32Z
+pay year,metal/workbench,bill,year,the year {1} was paid,Year of a day.,Will 2026-12-18 19:32Z
+pay week,metal/workbench,bill,week,the week {1} was paid,Week of a day (its Monday).,Will 2026-12-18 19:32Z
+no note,metal/workbench,bill,empty,whether {1} has no note,Is empty on text; a missing note counts as empty.,Will 2026-12-18 19:32Z
+always counts,metal/workbench,bill,yes,yes for {1},Always.,Will 2026-12-18 19:32Z
+bill members,metal/workbench,bill,members,the members on {1},A field read as a per-row program for the pile words.,Will 2026-12-18 19:32Z
+count on time,metal/workbench,bills,n,how many of {1} were paid on time,"Keep, then count: a yes plane, then a tally per pile.",Will 2026-12-18 19:32Z
+add up members,metal/workbench,bills,total,the members across {1},"Each, then add up: a value lane, then a wide sum per pile that says when it can't fit.",Will 2026-12-18 19:32Z
+count by month,metal/workbench,bills,c,how many of {1} were paid each month,"Group, then count each: a key lane, then a tally per pile and key.",Will 2026-12-18 19:32Z
+larger count,metal/workbench,bill,larger,the larger of visits and members on {1},Larger of (a PR 524 word).,Will 2026-12-18 19:34Z: chip ideas as words
+on time with a note,metal/workbench,bill,ok,whether {1} was paid on time and has a note,"Both: AND on clean blocks, held only when no known no decides it.",Will 2026-12-18 19:34Z
+on time or noted,metal/workbench,bill,ok,whether {1} was paid on time or has a note,"Any of: OR on clean blocks, held only when no known yes decides it.",Will 2026-12-18 19:34Z
+share per member,metal/workbench,bill,share,the cost of {1} out of its members,Out of: an exact share; out of nothing is held.,Will 2026-12-18 19:34Z

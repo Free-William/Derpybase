@@ -1,0 +1,5 @@
+name,value,about
+threshold,5,Pixels a press on a tile's title or grip must travel before it counts as a drag rather than a click
+slide_ms,170,How long the other tiles take to slide into their new places while one is carried (none with less motion)
+settle_ms,260,The soft pulse when a tile is put down (none with less motion)
+lift_scale,1.02,How much a carried tile grows while it is lifted (1 with less motion)

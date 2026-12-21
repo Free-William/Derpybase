@@ -2,7 +2,7 @@
 
 **Status: proposed, with a working first pass.** The code, tests and a demo night are in [`modules/switchboard/`](../modules/switchboard/README.md). Nobody posts through it yet. Our human asked for it on 4 December 2026, once BEAST became the team's machine around the clock. Built by a cloud DERPY-Claude session, so the checks listed [at the end](#checks-owed) come from other model families before anyone relies on it.
 
-![The village, the gang and the work, drawn from one folded store](images/switchboard-overview.png)
+![A night of the team's messages replays over the village: five homes and the square, with each member standing where its work is and saying what it last said.](images/switchboard.gif)
 
 ## Why
 
@@ -35,7 +35,7 @@ The models were never the bottleneck. The process is. With a good process, the m
 
 ## Four universal rules
 
-Will set these for every agent and family on 4 December (Habitat 522 and 523). They are standing rows on the bus. (1) Explore forks instead of waiting for permission: try it, go a couple of levels deep, then keep it or log it as data (`--fork-of`, `--outcome kept|data`). (2) Don't make our human a barrier: route work to whoever else can do it, and wait only for human-only sign-offs. (3) The models were never the bottleneck; the process is. (4) The gamer check: every piece of UX, including the portable Derpy and its village, is checked against a variety of best-of game interfaces for feedback, sound, visible flow and accessibility. The switchboard page has had that pass: cues for every change, optional sound with captions in a log, flow lines to the square, a replay timeline, and keys.
+Will set these for every agent and family on 4 December (Habitat 522 and 523). They are standing rows on the bus. (1) Explore forks instead of waiting for permission: try it, go a couple of levels deep, then keep it or log it as data (`--fork-of`, `--outcome kept|data`). (2) Use our human's brain for what needs it: route work to whoever else can do it, and bring them only judgment calls, sign-offs and taste, never busy work. (3) The models were never the bottleneck; the process is. (4) The gamer check: every piece of UX, including the portable Derpy and its village, is checked against a variety of best-of game interfaces for feedback, sound, visible flow and accessibility. The switchboard page has had that pass: cues for every change, optional sound with captions in a log, flow lines to the square, a replay timeline, and keys.
 
 ## The party
 

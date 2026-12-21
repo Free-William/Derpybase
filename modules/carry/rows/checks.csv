@@ -1,0 +1,5 @@
+id,severity,says,why
+C1,error,"A trial's key was sealed after any reply was received.","The key only measures loss if it was written before anyone answered."
+C2,error,"A landed value is not 0, 0.5 or 1, or names an item missing from the key.","Scores have to be comparable across trials."
+C3,warn,"A seam has no check_today and no gap.","Every seam either says how we check it or says that we don't."
+C4,warn,"A gain row has no status.","Gains are only gains once the sender says 'yes, I meant that'; until then they are proposals."

@@ -1,0 +1,1 @@
+[{"do":"click","at":"text=+ Slicer"},{"do":"wait","ms":400},{"do":"click","at":"text=every tile can use it >> nth=0"},{"do":"wait","ms":500},{"do":"type","text":"Bluebonnet"},{"do":"key","key":"Enter"},{"do":"wait","ms":500},{"do":"key","key":"Escape"},{"do":"wait","ms":600}]

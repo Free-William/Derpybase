@@ -1,0 +1,2 @@
+table,key,field,value,code,reason
+dim_country,BES,region,,HOLD-NO-MATCH,"not in Gapminder's country list, so no region"

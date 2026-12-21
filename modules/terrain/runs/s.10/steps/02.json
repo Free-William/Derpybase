@@ -1,0 +1,1 @@
+[{"do":"click","at":"#feelopen"},{"do":"click","at":"text=Storyteller"},{"do":"wait","ms":800},{"do":"click","at":"text=Paper"},{"do":"wait","ms":800},{"do":"key","key":"Escape"}]

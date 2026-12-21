@@ -1,0 +1,114 @@
+# Gearwell Integrated Care: a health plan's monthly files, made from rows
+
+Gearwell is a made-up Medicaid managed care plan for about 5,000 high-risk elderly, blind and disabled members a
+month, most of them also on Medicare. Its data arrives the way a real plan's does: sixty monthly drops of 22 feeds
+(Medicare CCLF files, the state's 834 roster and 820 capitation, the plan's own Medicaid claims, a CMS risk report,
+hospital ADT messages, nursing home assessments, provider rosters, facility financials, payments and care
+management), each with the problems real feeds have. It is the source for the walkthrough from loading to
+dashboards, shown three ways: by hand, with light AI help, and full Derpy.
+
+**Every name is a robot's name, for robots.** Members are robots such as *Servo Capacitor, model M8-774*; hospitals
+are *repair hospitals*; dialysis is a *Coolant Exchange Center*. The diagnoses, codes, stays and money behave like
+a real plan's. That is the synthetic tell: nothing here is a real person, place or plan. How we build sets like this one, and the
+busters planted in them, is in [How we make synthetic data to stress our process](../../../docs/33-how-we-make-synthetic-data.md).
+
+| | |
+|---|---|
+| Members | 8,259 robots over five years; 4,985 to 5,014 enrolled in any month |
+| Months | Service January 2022 to November 2026; deliveries January 2022 to December 2026 (one month of runout) |
+| Staging | 60 delivery folders, 22 feeds, 1,280 files, about 5.0 million rows |
+| Answer key | The truth the files came from, the analytic and risk tables, and a ledger of every planted buster |
+| Metadata | 83 files: CMS-HCC, CCSR, AHRQ PQI, NYU ED, CMS chronic conditions, Charlson, Elixhauser, frailty, ICD-10, MS-DRG, revenue codes, bill types, FHIR CARIN Blue Button, PDex and ATR |
+
+## Make it
+
+```
+python fetch_metadata.py --out /tmp/meta          # the metadata shelf; checks every file's sha256
+python build.py --meta /tmp/meta --out /tmp/gw    # a 400-member sample of every month (about 30 seconds)
+python build.py --meta /tmp/meta --out /tmp/gw --full   # every member (about 7 minutes, 670 MB)
+```
+
+The build is deterministic: the same seed (`spec/settings.csv`) gives the same files, byte for byte. It uses the
+standard library only.
+
+## What's in a drop
+
+`staging/YYYY-MM/` holds what arrived that month, under the names a plan would see, such as
+`P.R0001.ACO.ZC1Y26.D261208.T2310407` (CCLF1) or `GWIC_834_FULL_202611.csv`. `staging/MANIFEST.csv` lists every file
+with its rows and sha256. The feeds, their sources and file names are rows in [`spec/feeds.csv`](spec/feeds.csv);
+every column and the month it starts is a row in [`spec/layouts.csv`](spec/layouts.csv).
+
+The framing: Gearwell is the Medicaid plan and runs an affiliated Medicare ACO-style entity, so it receives CMS's
+CCLF files for the same robots. The state sends the roster and pays capitation by rate cell; CMS sends a monthly
+risk report with its mid-year update in July and the final reconciliation the next August.
+
+## Algorithm busters
+
+45 kinds, B01 to B45, each a row in [`spec/busters.csv`](spec/busters.csv) with its family, feed, rate, what it
+breaks and the careful way to handle it. They include claims arriving more than a year late, cancel-and-replace
+chains, resent files, nursing home interim bills, hospital-to-hospital transfers, observation stays that look like
+admissions, Medicaid crossovers, member ID changes, deaths reported months late, retro adds and terms, dual status
+flips, diagnosis codes in four formats, the G35 split of 1 October 2025, stripped leading zeros, a date format change
+mid-history, a column added midstream, a month sent twice, a missing month, an empty file, ownership changes, bad
+NPIs, name-variant twins, one month of amounts in cents, a byte-order mark, and the CMS-HCC V24 to V28 blend.
+`answer_key/busters_planted.csv` says where each one was planted.
+
+**Blind busters.** Two Codex agents (one on BEAST, one on DERPY) each read the spec without `busters.csv` and wrote
+their own: 45 rows in [`spec/busters-blind.csv`](spec/busters-blind.csv), with where they came from, the nearest of
+ours (`ours`) and whether to plant them next. They fall into 26 themes. Both agents found 17 of the 25 in the first round on their own.
+Eight have no match in B01 to B45: a capitation payment moved between rate cells that nets to zero, a risk adjustment
+spanning prior months, one assessment carrying two people's ids, a doctor changing groups with a late posting, the
+ordering doctor versus the paid supplier, header, line and diagnosis rows fanning out in a join, claims paid versus
+cash settled, and an aged rate cell on a robot who is still 64 (row D21, which our own simulator had made by
+accident: it drew the birth month after the birth year, so 289 aged entrants are 64 in their first month). Nine themes are marked to plant next. Both agents are the same model family, so a third family's round
+is still owed.
+
+The last six months (June to November 2026) are meant to be loaded one at a time, in order: each changes the past
+(late death reports, retro terms that recoup capitation, the July mid-year risk update, the August final
+reconciliation, claims for service a year or more back).
+
+## Answer key and scores
+
+`answer_key/` holds members, enrolment spans, status changes, facilities, clinicians, every claim and every claim
+version, stays, and the analytic tables:
+
+- `member_month` and `member_year`: segment, dual status, institutional status, paid by category, and per year the
+  CMS-HCC V24 and V28 raw scores, the payment-year blend, Charlson, Elixhauser (van Walraven), Hospital Frailty Risk
+  Score and band, CCW count and a risk tier;
+- `discharges`: episodes with transfers stitched, 30-day returns, LACE, AHRQ PQI, CCSR;
+- `ed_visits` with NYU ED classes, `ccw`, `hcc_detail`, `episodes`;
+- `score_notes`: every simplification the scores make, said plainly.
+
+`total_paid` counts what the plan side pays (Medicare A and B, Medicaid). Part D drug cost is shown but left out,
+because the drug plan pays it and CCLF7 carries no paid amount.
+
+## Honest limits
+
+- Real CCLFs are fixed-width; these are CSV with the real column names (from the Tuva Project's synthetic CCLF set).
+- Office visit and other professional codes are local stand-ins (`GWEM###`, `GWPT###`), because CPT is licensed;
+  HCPCS Level II codes are real. Drug codes are stand-in NDCs (prefix 99207).
+- The CMS risk report follows the real report's purpose but uses its own layout and codes.
+- No SNOMED, no APR-DRG and no CPT anywhere.
+- The scores are a faithful reading of the public tables, not certified grouper output; `score_notes` lists the
+  shortcuts (for example a simplified 30-day return rule and two-year CCW look-backs).
+
+## Derpish
+
+Three Derpish packs speak this data, over core Derpish's universal table moves (a range, piles by month or by a
+field, counts, amounts and rates): [`healthcare`](../../../modules/derpish/packs/healthcare/pack.csv) (the roster, the
+Medicare stay file, and PMPM as a word for the core *amount per row by month*),
+[`population-health`](../../../modules/derpish/packs/population-health/pack.csv) and
+[`bi`](../../../modules/derpish/packs/bi/pack.csv) (Tableau's and Power BI's words, standings and rate comparisons). What came
+up while getting PMPM right is in
+[`modules/derpish/findings/rates-and-pmpm.md`](../../../modules/derpish/findings/rates-and-pmpm.md).
+
+## Files here
+
+| File | What it is |
+|---|---|
+| `spec/*.csv` | Every choice as rows: plan settings, segments, 30 conditions with ICD-10 codes, 16 admission reasons with DRGs, ED reasons, facility kinds, robot name parts, specialties, services, drugs, cost sharing by year, counties, rate cells, busters, feeds, layouts |
+| `sim.py` | Simulates members month by month from the rows |
+| `score.py` | Builds the analytic and risk tables from the metadata shelf |
+| `render.py` | Writes each month's files, planting the busters |
+| `build.py` | Runs all three and writes the answer key |
+| `fetch_metadata.py`, `metadata/sources.csv` | The metadata shelf: where each file comes from, its licence and sha256 |

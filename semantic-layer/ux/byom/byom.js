@@ -13,6 +13,7 @@ const R = window.BYOM_ROWS || {providers: [], contract: [], gates: []};
 const PROV = R.providers.slice().sort((a, b) => +a.order - +b.order);
 const byId = id => PROV.find(p => p.id === id);
 const GATE = Object.fromEntries(R.gates.map(g => [g.gate, g]));
+const CHOICE_ALIAS = R.choice_aliases || [], TITLE_CLAIMS = R.title_claims || [];
 const LS = 'derpybase.ai', KS = 'derpybase.ai.key';
 const usable = p => p && p.status === 'ready';
 // Studio's FIELDS and FB are top-level let/const in the main script: shared by name, not on window
@@ -51,17 +52,46 @@ function prompt(){
   return ['You plan dashboards for DERPYBase Studio, a semantic layer. Reply with ONE JSON object and nothing else.',
     'Plan keys:', ...R.contract.filter(r => r.level === 'plan').map(line),
     'Each tile has these keys:', ...R.contract.filter(r => r.level === 'tile').map(line),
-    'Rules: rows and vals are lists of field ids in quotes, like "rows": ["<dimension id>"], "vals": ["<measure id>"], never positions or numbers. A field id is the text before the first " | " in the list below, copied exactly. Use only those ids and never invent one. Prefer approved fields. If the ask cannot be met with these fields, return no tiles and say why in refusals. Do not guess numbers: Studio computes them.',
+    'Rules: rows (categories) and vals (measures) are lists of field ids in quotes, like "rows": ["<dimension id>"], "vals": ["<measure id>"], never positions or numbers. A field id is the text before the first " | " in the list below, copied exactly. Use only those ids and never invent one. Prefer approved fields. If the ask cannot be met with these fields, return no tiles and say why in refusals. Do not guess numbers: Studio computes them.',
     'Never group a number by a field the dictionary says to avoid it with:', ...avoids().map(x => `- ${x.from} by ${x.to}: ${x.reason}`),
     'Fields (id | role | name | grain | approval | meaning):',
     ...F.map(f => [f.id, f.role, f.name, f.grain || '', f.approval || '', (f.meaning || '').slice(0, 160)].join(' | ')),
     'Example reply: ' + JSON.stringify(ex)].join('\n');
 }
 
+// ---------------------------------------------------------------- a small model inside this tab (WebLLM on WebGPU)
+// The address is the WebLLM module, the model one of byom/browser_models.csv. Loading never holds up an ask: the first
+// ask starts the download and falls back (Savant, then the rules) until the model is ready; it is cached after that.
+const BM = R.browser_models || [];
+const GPU = {has: () => !!navigator.gpu};
+const ENG = {key: '', promise: null, engine: null, pct: 0, error: ''};
+function load(c){
+  const key = c.base_url + ' ' + c.model;
+  if (ENG.key === key && (ENG.engine || ENG.promise)) return ENG;
+  if (!GPU.has()) throw new Error("This browser has no WebGPU, so it can't run a model in the tab. Chrome or Edge, Safari 26, or Firefox on Windows can");
+  Object.assign(ENG, {key, engine: null, pct: 0, error: ''});
+  ENG.promise = import(/* webpackIgnore: true */ c.base_url)
+    .then(m => m.CreateMLCEngine(c.model, {initProgressCallback: r => { ENG.pct = Math.round((r.progress || 0) * 100); paint(); }}))
+    .then(e => { if (ENG.key === key){ ENG.engine = e; ENG.pct = 100; paint(); window.toast && toast(short(byId(c.provider), c) + ' is ready in this browser'); } return e; })
+    .catch(e => { if (ENG.key === key){ ENG.error = e.message || String(e); ENG.promise = null; paint(); } throw e; });
+  ENG.promise.catch(() => {});
+  return ENG;
+}
+async function inTab(c, system, user, signal, wait){
+  const E = load(c);
+  if (!E.engine){
+    if (!wait) throw new Error(`it's still downloading its model (${E.pct}%). It keeps going in the background, and the next ask uses it once it's ready`);
+    await Promise.race([E.promise, new Promise((_, no) => signal.addEventListener('abort', () => no(new Error('stopped')), {once: true}))]);
+  }
+  const r = await E.engine.chat.completions.create({messages: [{role: 'system', content: system}, {role: 'user', content: user}], temperature: 0, max_tokens: 1200, extra_body: {enable_thinking: false}});
+  return (((r.choices || [])[0] || {}).message || {}).content;
+}
+
 // ---------------------------------------------------------------- one call, OpenAI-compatible or Anthropic
-async function call(c, system, user, signal){
+async function call(c, system, user, signal, wait){
   const p = byId(c.provider), base = (c.base_url || '').replace(/\/+$/, '');
   if (!base) throw new Error('No address set for ' + p.name);
+  if (p.api === 'webllm'){ const t = await inTab(c, system, user, signal, wait); if (typeof t !== 'string') throw new Error('The reply had no text'); return t; }
   let res;
   if (p.api === 'anthropic'){
     res = await fetch(base + '/messages', {method: 'POST', signal, headers: {'content-type': 'application/json', 'x-api-key': c.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true'},
@@ -80,7 +110,30 @@ async function call(c, system, user, signal){
 function parse(text){
   const s = String(text).replace(/```(?:json)?/gi, ''), a = s.indexOf('{'), b = s.lastIndexOf('}');
   if (a < 0 || b < a) return null;
-  try { return JSON.parse(s.slice(a, b + 1)); } catch (e) { return null; }
+  const tryJson = raw => { try { return JSON.parse(raw); } catch (e) { try { return JSON.parse(raw.replace(/,\s*([}\]])/g, '$1')); } catch (e2) { return null; } } };
+  const direct = tryJson(s.slice(a, b + 1));
+  if (direct) return direct;
+  // prose around the JSON sometimes contains stray braces like "{payer}": scan balanced objects and prefer one with tiles
+  let first = null;
+  for (let i = a; i <= b; i++){
+    if (s[i] !== '{') continue;
+    let depth = 0, str = false, escCh = false;
+    for (let j = i; j <= b; j++){
+      const ch = s[j];
+      if (str){ if (escCh) escCh = false; else if (ch === '\\') escCh = true; else if (ch === '"') str = false; continue; }
+      if (ch === '"') str = true;
+      else if (ch === '{') depth++;
+      else if (ch === '}' && --depth === 0){
+        const cand = tryJson(s.slice(i, j + 1));
+        if (cand && typeof cand === 'object' && !Array.isArray(cand)){
+          if (Array.isArray(cand.tiles)) return cand;
+          if (!first) first = cand;
+        }
+        break;
+      }
+    }
+  }
+  return first;
 }
 
 // ---------------------------------------------------------------- the gates, read from the contract rows
@@ -92,15 +145,21 @@ function check(obj){
   const tl = range((P.find(r => r.key === 'tiles') || {}).limit) || [0, 6];
   if (obj.tiles.length > tl[1]) hold('size', `${obj.tiles.length} tiles`);
   const rf = P.find(r => r.key === 'refusals');
-  if (Array.isArray(obj.refusals)) plan.refusals = obj.refusals.slice(0, (range(rf && rf.limit) || [0, 6])[1]).map(x => String(x).slice(0, 300));
+  if (Array.isArray(obj.refusals)) plan.refusals = obj.refusals.slice(0, (range(rf && rf.limit) || [0, 6])[1]).map(x => String(x).slice(0, 300)).filter(Boolean);
+  if (obj.tiles.length === 0 && !plan.refusals.length){ hold('shape', 'An empty plan with no refusals'); return {plan: null, held}; }
   obj.tiles.slice(0, tl[1]).forEach((t0, i) => {
     let t = t0;
     const name = `Tile ${i + 1}` + (t && t.title ? ` (“${String(t.title).slice(0, 60)}”)` : ''), before = held.length, out = {};
     if (!t || typeof t !== 'object'){ hold('shape', name); return; }
-    // a measure in rows or a dimension in vals goes to its own shelf, read from the contract's allowed roles; the log says so
-    const shelf = Object.fromEntries(T.filter(r => r.type === 'fields').map(r => [r.key, r.allowed.split('|')]));
+    // shelf aliases (categories/measures from contract.csv) normalize into rows/vals; a measure in rows or dimension in vals moves to its own shelf
+    const shelfRows = T.filter(r => r.type === 'fields');
+    const shelf = Object.fromEntries(shelfRows.map(r => [r.key, r.allowed.split('|')]));
     const keys = Object.keys(shelf), arr = k => (Array.isArray(t[k]) ? t[k] : t[k] != null && t[k] !== '' ? [t[k]] : []).map(String);
     const lists = Object.fromEntries(keys.map(k => [k, arr(k)]));
+    for (const r of shelfRows) for (const al of (r.aliases || '').split('|').filter(Boolean)){
+      const extra = arr(al);
+      if (extra.length){ for (const id of extra) if (!lists[r.key].includes(id)) lists[r.key].push(id); moved.push(`${name}: read ${al} as the ${r.key === 'vals' ? 'measures' : 'categories'} shelf`); }
+    }
     for (const k of keys) for (const id of lists[k].slice()){
       const f = field(id), home = f && keys.find(o => o !== k && shelf[o].includes(f.role) && !shelf[k].includes(f.role));
       if (home){ lists[k] = lists[k].filter(x => x !== id); if (!lists[home].includes(id)) lists[home].push(id); moved.push(`${name}: moved ${f.name} to ${home === 'vals' ? 'the numbers' : 'the categories'}, where a ${f.role} goes`); }
@@ -110,7 +169,12 @@ function check(obj){
       const v = t[r.key], lim = range(r.limit), has = v != null && v !== '' && !(Array.isArray(v) && !v.length);
       if (!has){ if (r.required === 'yes') hold(r.type === 'fields' ? 'size' : 'reason', `${name}: ${r.key} is missing, so it`); continue; }
       if (r.type === 'text') out[r.key] = String(v).slice(0, +r.limit || 240);
-      else if (r.type === 'choice'){ if (r.allowed.split('|').includes(v)) out[r.key] = v; else hold('choice', `${name}: ${r.key} “${v}”`); }
+      else if (r.type === 'choice'){
+        // a plain synonym (bar for bars) is read as what it means (byom/choice_aliases.csv), and the log says so
+        const said = String(v).trim().toLowerCase(), al = CHOICE_ALIAS.find(x => x.key === r.key && x.said === said), w = al ? al.means : said;
+        if (r.allowed.split('|').includes(w)){ out[r.key] = w; if (w !== v) moved.push(`${name}: read ${r.key} “${v}” as “${w}”`); }
+        else hold('choice', `${name}: ${r.key} “${v}”`);
+      }
       else if (r.type === 'number'){ const n = Math.round(+v); if (lim && n >= lim[0] && n <= lim[1]) out[r.key] = n; else hold('size', `${name}: ${r.key} ${v}`); }
       else if (r.type === 'fields'){
         const ids = (Array.isArray(v) ? v : [v]).map(String), ok = [];
@@ -124,6 +188,14 @@ function check(obj){
         }
         out[r.key] = ok;
       }
+    }
+    // a title must not promise what the tile won't show (byom/title_claims.csv): a missing setting takes the title's
+    // promise; a setting that contradicts it is held
+    for (const c of TITLE_CLAIMS){
+      const m = new RegExp(c.pattern, 'i').exec(out.title || ''); if (!m) continue;
+      const want = c.value.replace(/\$(\d)/g, (_, n) => m[+n]), row = T.find(r => r.key === c.key) || {}, typed = row.type === 'number' ? +want : want;
+      if (out[c.key] == null){ out[c.key] = typed; moved.push(`${name}: the title says “${m[0]}”, so ${c.key} is ${typed}`); }
+      else if (String(out[c.key]) !== String(typed)) hold('claims', `${name}: the title says “${m[0]}” but ${c.key} is ${out[c.key]}, so it`);
     }
     for (const x of avoids()) if ((out.vals || []).includes(x.from) && (out.rows || []).includes(x.to)) hold('pairs', `${name}: ${field(x.from).name} by ${field(x.to).name} (${x.reason})`);
     if (held.length === before) plan.tiles.push(Object.assign({rows: []}, out));
@@ -140,11 +212,13 @@ const NOT_CHAT = (R.not_chat || []).map(r => r.pattern.toLowerCase());
 const chatty = id => !NOT_CHAT.some(x => String(id).toLowerCase().includes(x));
 // the chat models a local server has: GET /models, embedding and other non-chat models left out (byom/not_chat.csv)
 async function installed(c, signal){
-  const p = byId(c.provider); if (p.kind !== 'local' && p.kind !== 'builtin') return [];
+  const p = byId(c.provider); if (p.api === 'webllm') return BM.map(m => m.model);
+  if (p.kind !== 'local' && p.kind !== 'builtin') return [];
   try { const r = await fetch((c.base_url || '').replace(/\/+$/, '') + '/models', {signal}); const j = await r.json(); return (j.data || []).map(m => m.id).filter(chatty); } catch (e) { return []; }
 }
 const closest = (want, have) => { const w = String(want || '').split(':')[0]; return have.find(h => h === want) || have.find(h => h.split(':')[0] === w) || have.find(h => w && h.startsWith(w)) || have[0]; };
 const short = (p, c) => p.name.replace(/ \(.*/, '') + (c.model ? ' (' + c.model + ')' : '');
+const MODEL_ERR = /not found|no such model|does not exist|model_not_found|model is required|missing.*model/i;
 // one try with one provider: a plan (maybe with held tiles) or a reason it failed
 async function attempt(c0, text, limit){
   let c = c0;
@@ -153,10 +227,14 @@ async function attempt(c0, text, limit){
   if (ctl.signal.aborted) user(); else ctl.signal.addEventListener('abort', user);
   try {
     let t0 = performance.now(), reply, swap = '';
+    if (!c.model && (p.kind === 'local' || p.kind === 'builtin')){
+      const loaded = closest('', await installed(c, ac.signal));
+      if (loaded){ swap = `No model was set, so Studio used ${loaded} from /models`; c = Object.assign({}, c, {model: loaded}); t0 = performance.now(); }
+    }
     try { reply = await call(c, prompt(), text, ac.signal); }
     catch (e){
-      // the model name isn't installed (Ollama reads "llama3.2" as "llama3.2:latest"): use the closest chat model it has
-      if (!/not found|no such model|does not exist|model_not_found/i.test(e.message || '')) throw e;
+      // the model name isn't installed or was required (Ollama reads "llama3.2" as "llama3.2:latest"): use the closest chat model it has
+      if (!MODEL_ERR.test(e.message || '')) throw e;
       const pick = closest(c.model, await installed(c, ac.signal));
       if (!pick || pick === c.model) throw e;
       swap = `${c.model || 'The default model'} isn't installed, so Studio used ${pick}, the closest one that is`; c = Object.assign({}, c, {model: pick}); t0 = performance.now();
@@ -225,7 +303,7 @@ function hook(){
 // ---------------------------------------------------------------- the picker by the ask box
 const $ = s => document.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[ch]);
 const fx = n => { try { window.FEEL && FEEL.play(n); } catch (e) {} };
-const KIND = {builtin: 'Built in', local: 'On this computer (free, private)', cloud: 'Cloud, with your own key', custom: 'Anything else'};
+const KIND = {builtin: 'Built in', browser: 'In this browser (free, private, one download)', site: 'On this website', local: 'On this computer (free, private)', cloud: 'Cloud, with your own key', custom: 'Anything else'};
 function busy(p){
   const b = $('#askbtn'); if (!b) return;
   if (p){ b.dataset.label = b.dataset.label || b.textContent; b.textContent = `Asking ${p.name.replace(/ \(.*/, '')}… (Esc stops)`; b.classList.add('byom-busy'); }
@@ -236,6 +314,10 @@ function paint(){
   const c = cfg(), p = byId(c.provider);
   w.dataset.kind = p.kind; w.querySelector('.who').textContent = p.id === 'rules' ? 'Built-in rules' : p.name.replace(/ \(.*/, '') + (c.model ? ' · ' + c.model : '');
   w.title = 'Which AI plans your dashboards: ' + p.name;
+  if (p.api === 'webllm' && ENG.key === c.base_url + ' ' + c.model && !ENG.engine){
+    w.querySelector('.who').textContent += ENG.error ? ' · failed to load' : ' · ' + ENG.pct + '%';
+    if (ENG.error) w.title += '. It failed to load: ' + ENG.error;
+  }
 }
 function ui(){
   const ask = $('#askbtn'); if (!ask || $('#aiwho')) return;
@@ -260,10 +342,11 @@ function form(c){
     ${p.key !== 'no' ? `<label>Key <input id="ai_k" type="password" value="${esc(c.key)}" placeholder="${p.key === 'maybe' ? 'if your server needs one' : 'your own API key'}" autocomplete="off"></label>
     <label class="chk"><input type="checkbox" id="ai_r" ${c.remember ? 'checked' : ''}> Remember the key on this computer (otherwise it's forgotten when this tab closes)</label>` : ''}
     ${p.origin_note ? `<p class="note">${esc(p.origin_note)}</p>` : ''}
-    <p class="sent"><b>What is sent:</b> your words and the names and meanings of the ${sent().length} fields in your project set, to ${esc((c.base_url || '').replace(/^https?:\/\//, '').split('/')[0] || 'the address above')} only. No data rows. The gates check every tile it proposes, and Studio computes every number.</p>` : `<p class="sent">Nothing leaves the page.</p>`}
+    ${p.kind === 'browser' ? `<p class="sent"><b>Nothing leaves the page:</b> the model runs in this tab. The first use downloads it from Hugging Face (${esc(sizeOf(c.model))}) and the browser keeps it.${GPU.has() ? '' : ' <b>This browser has no WebGPU</b>, so Studio will use its fallbacks.'}</p>` : `<p class="sent"><b>What is sent:</b> your words and the names and meanings of the ${sent().length} fields in your project set, to ${esc((c.base_url || '').replace(/^https?:\/\//, '').split('/')[0] || 'the address above')} only. No data rows. The gates check every tile it proposes, and Studio computes every number.</p>`}` : `<p class="sent">Nothing leaves the page.</p>`}
     <div class="row"><span id="ai_s" role="status" aria-live="polite"></span>${net ? '<button class="btn" id="ai_t">Test</button>' : ''}<button class="btn tiger" id="ai_ok">Done</button></div>
     <p class="more"><a href="https://github.com/Free-William/Derpybase/blob/master/docs/32-bring-your-own-ai.md" target="_blank" rel="noopener">How to set up each one</a></p>`;
 }
+function sizeOf(model){ const m = BM.find(x => x.model === model); return m && m.download_mb ? 'about ' + (m.download_mb >= 1000 ? (m.download_mb / 1000).toFixed(1) + ' GB' : m.download_mb + ' MB') : 'size not measured yet'; }
 function read(){
   const v = id => { const el = $('#' + id); return el ? (el.type === 'checkbox' ? el.checked : el.value.trim()) : undefined; };
   const c = cfg(); return {provider: v('ai_p'), base_url: v('ai_u') ?? c.base_url, model: v('ai_m') ?? c.model, key: v('ai_k') ?? '', remember: v('ai_r') ?? false};
@@ -273,9 +356,10 @@ function open(){
   const draw = c => {
     pop.innerHTML = form(c);
     $('#ai_p').onchange = e => { const p = byId(e.target.value); draw({provider: p.id, base_url: p.base_url, model: p.model, key: '', remember: false}); fx('toggle'); };
-    $('#ai_ok').onclick = () => { save(read()); close(true); fx('done'); window.toast && toast('Dashboards are planned by ' + byId(cfg().provider).name); };
+    $('#ai_ok').onclick = () => { save(read()); close(true); fx('done'); const c = cfg(), p = byId(c.provider); window.toast && toast('Dashboards are planned by ' + p.name + (p.api === 'webllm' ? ': downloading the model now' : ''));
+      if (p.api === 'webllm') try { load(c); } catch (e) { window.toast && toast(e.message); } };
     const t = $('#ai_t'); if (t) t.onclick = () => test(read());
-    const dl = $('#ai_ml'); if (dl) installed(c).then(ms => { dl.innerHTML = ms.map(m => `<option value="${esc(m)}">`).join(''); BYOM.models = ms; });
+    const dl = $('#ai_ml'); if (dl) installed(c).then(ms => { dl.innerHTML = ms.map(m => `<option value="${esc(m)}">`).join(''); BYOM.models = ms; const mi = $('#ai_m'); if (mi && !mi.value && ms.length) mi.placeholder = `empty: ${ms[0]} (from /models)`; });
   };
   draw(cfg()); pop.hidden = false; btn.setAttribute('aria-expanded', 'true');
   const r = btn.getBoundingClientRect(); pop.style.top = (r.bottom + 6) + 'px'; pop.style.left = Math.max(8, Math.min(innerWidth - pop.offsetWidth - 8, r.right - pop.offsetWidth)) + 'px';
@@ -286,16 +370,19 @@ async function test(c){
   const s = $('#ai_s'), p = byId(c.provider); s.className = 'wait'; s.textContent = 'Asking…';
   const t0 = performance.now(), ac = new AbortController(), tm = setTimeout(() => ac.abort(), 30000);
   try {
-    const out = parse(await call(c, 'Reply with the JSON object {"ok": true} and nothing else.', 'ping', ac.signal));
+    let use = c;
+    if (!use.model && (p.kind === 'local' || p.kind === 'builtin')){ const ms = await installed(use, ac.signal); if (ms.length) use = Object.assign({}, use, {model: ms[0]}); }
+    if (p.api === 'webllm'){ clearTimeout(tm); s.textContent = 'Downloading the model into this browser (first time only)…'; }
+    const out = parse(await call(use, 'Reply with the JSON object {"ok": true} and nothing else.', 'ping', ac.signal, true));
     const ms = Math.round(performance.now() - t0);
-    s.className = 'good'; s.textContent = `✓ Answered in ${(ms / 1000).toFixed(1)} s` + (out && out.ok === true ? '' : ' (but not as JSON: plans may be held)'); fx('done');
+    s.className = 'good'; s.textContent = `✓ Answered${!c.model && use.model ? ' with ' + use.model : ''} in ${(ms / 1000).toFixed(1)} s` + (out && out.ok === true ? '' : ' (but not as JSON: plans may be held)'); fx('done');
   } catch (e){
-    const have = /not found|no such model|does not exist|model_not_found/i.test(e.message || '') ? await installed(c) : [];
+    const have = MODEL_ERR.test(e.message || '') ? await installed(c) : [];
     if (have.length){ s.className = 'bad'; s.textContent = `✗ ${c.model || 'That model'} isn't installed. This server has: ${have.slice(0, 6).join(', ')}. Pick one in Model.`; fx('refuse'); return; }
     s.className = 'bad'; s.textContent = '✗ ' + (e instanceof TypeError ? 'Couldn\'t reach it. ' + (p.origin_note || 'Is it running, and does it allow this page?') : e.message); fx('refuse');
   } finally { clearTimeout(tm); }
 }
 
-const BYOM = window.BYOM = {limits: LIMITS, rows: R, providers: PROV, cfg, save, prompt, call, parse, check, ask, hook, last: null};
+const BYOM = window.BYOM = {limits: LIMITS, rows: R, providers: PROV, gpu: GPU, engine: ENG, load, cfg, save, prompt, call, parse, check, ask, hook, last: null};
 hook(); ui();
 })();

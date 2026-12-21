@@ -41,7 +41,7 @@ send_out.py,"a[""digest""] == b.get(""digest"") and",,"code review fixes: exact 
 send_out.py,    if whole + scale > 38:,    if False:,"code review fixes: exact decimals, names, kinds, keys, passwords, drift, licences at run time: if whole + scale > 38:"
 send_out.py,EXACT = decimal.Context(prec=100),EXACT = decimal.Context(prec=28),"code review fixes: exact decimals, names, kinds, keys, passwords, drift, licences at run time: EXACT = decimal.Context(prec=100)"
 send_out.py,"return f if decimal.Decimal(repr(f)) == v else format(v, ""f"")",return f,"code review fixes: exact decimals, names, kinds, keys, passwords, drift, licences at run time: return f if decimal.Decimal(repr(f)) == v else format(v, ""f"""
-send_out.py,"""decimal"": ""DECIMAL_TEXT"",","""decimal"": ""NUMERIC"",","code review fixes: exact decimals, names, kinds, keys, passwords, drift, licences at run time: ""decimal"": ""DECIMAL_TEXT"","
+../../semantic-layer/rowkit/typemaps.csv,"interchange.to.sqlite.export,decimal,DECIMAL_TEXT","interchange.to.sqlite.export,decimal,NUMERIC","code review fixes: exact decimals (now a row of the type crosswalk): the SQLite export keeps decimals as DECIMAL_TEXT"
 send_out.py,"    if bad:\n        raise ioc.IORefused(""table names","    if False:\n        raise ioc.IORefused(""table names","code review fixes: exact decimals, names, kinds, keys, passwords, drift, licences at run time: if bad: raise ioc.IORefused(""table names"
 send_out.py,"        base = [r for r in base if r[""entity""].split("":"", 1)[0] in kinds]",        pass,"code review fixes: exact decimals, names, kinds, keys, passwords, drift, licences at run time: base = [r for r in base if r[""entity""].split("":"", 1)[0] in k"
 send_out.py,"if any(a.lower() in (""sslpassword"", ""sslkey"", ""sslcert"")","if False and any(a.lower() in (""sslpassword"", ""sslkey"", ""sslcert"")","code review fixes: exact decimals, names, kinds, keys, passwords, drift, licences at run time: if any(a.lower() in (""sslpassword"", ""sslkey"", ""sslcert"")"
@@ -67,3 +67,12 @@ dlt_bridge.py,"    if not ioc.license_ok(rows[row_id][""license""], ""import""):
 dlt_bridge.py,"                     **(dict(zip((""precision"", ""scale""), _shape([r.get(c) for r in t.rows]))) if it == ""decimal"" else {}),\n",,"exports that look like what came in: **(dict(zip((""precision"", ""scale""), _shape([r.get(c) for r i"
 send_out.py,"            con.executemany(""INSERT INTO _derpy_comments VALUES (?,?,?)"",","            (lambda *a: None)("""",","exports that look like what came in: con.executemany(""INSERT INTO _derpy_comments VALUES (?,?,?)"""
 dlt_bridge.py,"                key = [c for c, spec in cols.items() if spec.get(""primary_key"")]",                key = [],"exports that look like what came in: key = [c for c, spec in cols.items() if spec.get(""primary_ke"
+bring_in.py,"    if not os.path.exists(d[""source""]) or source_digest(d[""source""]) != d[""digest""]:","    if not os.path.exists(d[""source""]):",virtual staging: a delivery that changed since it was recorded is read anyway
+bring_in.py,"            r = dict(r, role=""skip"")",            r = dict(r),"virtual staging: promote restates every approved column, not just the one asked for"
+bring_in.py,"    opened = [_open_recorded(d) for d in ds]          # every delivery checked before anything is approved or admitted
+","    approve(mapping_path, target, by=by, learned_at=learned_at, **changes)
+    opened = [_open_recorded(d) for d in ds]
+",virtual staging: a promotion approves before checking the delivery
+bring_in.py,"        record_delivery(mapping_path, source, s, rec, learned_at)
+",,virtual staging: a load records no delivery
+bring_in.py,"                lvl = ""field"" if r[""attr""] in fields else ""loaded""","                lvl = ""loaded""",levels: a column with a field row is reported as only loaded

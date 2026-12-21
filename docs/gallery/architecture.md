@@ -12,7 +12,7 @@ One tall table, told several ways, and the shapes it turns into. 10 features, ea
 
 The tower, the baggage tags and the index cards are one form on the hybrids bench with a "drawn as" piece. The words are planned in the page, with no language model, and the step list says which word set which piece. The counts match the hand-written explainer.
 
-Built with: The hybrids bench: pieces, or a typed sentence.
+Built with: Studio's Hybrids tab, in the Bonkers work style: pieces, or a typed sentence.
 
 Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
 
@@ -24,7 +24,7 @@ Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2
 
 The hourglass is a form on the hybrids bench: what to draw, what the width shows, what the gate shows and which way it runs are pieces. Its counts match the hand-written explainer.
 
-Built with: The hybrids bench: pieces, or a typed sentence.
+Built with: Studio's Hybrids tab, in the Ledger work style: pieces, or a typed sentence.
 
 Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
 
@@ -36,7 +36,7 @@ Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2
 
 Tall rows and wide tables hold the same facts. On the bench the direction, the grain, the columns and the as-of date are pieces of one sentence.
 
-Built with: The hybrids bench: pieces, or a typed sentence.
+Built with: Studio's Hybrids tab, in the Deep focus work style: pieces, or a typed sentence.
 
 Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
 
@@ -48,7 +48,7 @@ Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2
 
 Every fact, definition, rule, link and decision is a row in one tall table, saying where it came from, when it was true, when it was learned and whether it's approved. One real row is followed through one run of the reference kernel, and every count comes from that run.
 
-Built with: Built in Studio's hybrids bench from a sentence, shown in its Present view. The explainer page is drawn from a kernel run..
+Built with: Built in Studio's Hybrids tab from a sentence, in the Storyteller work style, shown in its Present view. The explainer page is drawn from a kernel run..
 
 Read more: [The whole architecture in one picture: the hourglass](../17-the-whole-architecture.md) · added 2026-12-02
 

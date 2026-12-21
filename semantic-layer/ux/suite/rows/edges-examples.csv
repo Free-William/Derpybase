@@ -1,0 +1,21 @@
+dataset,from_table,from_field,to_table,to_field,cardinality,meaning,columns_from_to_table
+gb-attendance,fact_attendance,school_id,dim_school,school_id,many-to-one,the school,short_name|level
+gb-attendance,fact_attendance,date,dim_date,date,many-to-one,the day,date|month|weekday
+gb-grades,fact_grade,course_key,dim_course,course_key,many-to-one,the course,subject
+gb-grades,fact_grade,grading_period_key,dim_grading_period,grading_period_key,many-to-one,the six weeks,period_no
+gb-grades,fact_grade,school_id,dim_school,school_id,many-to-one,the school,short_name|level
+gb-grades,dim_course,school_id,dim_school,school_id,many-to-one,school,short_name|level
+gb-grades,dim_grading_period,school_id,dim_school,school_id,many-to-one,school,short_name|level
+gb-students,fact_enrollment,student_id,dim_student,student_id,many-to-one,the student enrolled,device_away_from_school|internet_at_home|internet_barrier|device_access
+gb-students,fact_enrollment,school_id,dim_school,school_id,many-to-one,the school enrolled at,short_name|level
+gb-students,fact_enrollment,next_year_school_id,dim_school,school_id,many-to-one,next year's school (second role of school),short_name|level
+gb-students,dim_student,school_id,dim_school,school_id,many-to-one,home school,short_name|level
+co2-map,fact_country_year,iso3,dim_country,iso3,many-to-one,the country,name|region|income_group|latitude|longitude
+co2-sources,fact_country_year,iso3,dim_country,iso3,many-to-one,the country,region
+cv-pop-health,fact_member_year,product,dim_product,product,many-to-one,product at year end,product_label
+cv-pop-health,fact_member_year,county,dim_county,county,many-to-one,county at year end,county_label|rural|deprivation
+cv-claims,fact_claim,member_id,dim_member,member_id,many-to-one,the member,product
+cv-claims,fact_claim,service,dim_service,service,many-to-one,kind of service,label|claim_type|pos_label
+ou-students,fact_registration,module_presentation,dim_module,module_presentation,many-to-one,the module run,module|year
+ou-weekly,fact_registration,module_presentation,dim_module,module_presentation,many-to-one,the module run,module|start_month
+ou-weekly,fact_weekly_activity,registration,fact_registration,registration,many-to-one,the student on that run,final_result

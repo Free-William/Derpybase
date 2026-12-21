@@ -10,12 +10,13 @@ and the check numbers the database computed for each tool.
 
   python make_page.py [OUT_HTML] [--pg URL]      default: two-tools.html beside this file, on SQLite
 """
-import json
 import os
 import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "semantic-layer", "ux", "pagekit"))
+import pagekit  # noqa: E402
 sys.path.insert(0, HERE)
 import pbi_blend as pb  # noqa: E402
 
@@ -127,10 +128,7 @@ def main():
         del args[i:i + 2]
     out = args[0] if args else os.path.join(HERE, "two-tools.html")
     data = build(pg)
-    with open(os.path.join(HERE, "two_tools_page.html"), encoding="utf-8") as f:
-        page = f.read()
-    with open(out, "w", encoding="utf-8") as f:
-        f.write(page.replace("/*DATA*/null", json.dumps(data, separators=(",", ":"), default=str).replace("</", "<\\/")))
+    pagekit.write_data(os.path.join(HERE, "two_tools_page.html"), out, data, default=str)
     print(out)
 
 

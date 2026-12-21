@@ -1,0 +1,8 @@
+hierarchy,level,table,field
+Place,1,dim_county,label
+Place,2,dim_provider,name
+Coverage,1,dim_product,label
+Coverage,2,fact_eligibility,age_band
+Care,1,dim_service,claim_type
+Care,2,dim_service,label
+Calendar,1,fact_eligibility,month

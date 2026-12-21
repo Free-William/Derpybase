@@ -1,0 +1,9 @@
+step,command,cloud_s,beast_s,derpy_s,label,why
+fetch metadata,python fetch_metadata.py --out META,,17,,run live,"seconds, and every file's sha256 is checked on screen"
+generate the data,python build.py --meta META --out GW --full,420,189,306,pre-run,3 to 7 minutes of a progress line; show the output folders instead
+one drop end to end,python pipeline/run.py ... --resume --last 1,30,,,run live,"about half a minute: land, stage, gate, conform, admit, analytic, risk for one month; run it on its own copy of the 57-drop save, or the retro step below finds October already loaded"
+all 60 drops: plain route,python pipeline/run.py ... --no-admit,362,338,,pre-run,about 6 minutes; fine to start live and talk over if wanted
+all 60 drops: full Derpy route,python pipeline/run.py ...,1233,1134,25037,pre-run,"about 20 minutes, two thirds of it the kernel gate writing 10 million values"
+saved load (57 drops),python pipeline/run.py ... --drops 57,1115,,,pre-run,the starting point for the live retro months
+last 3 drops with retro,python pipeline/run.py ... --resume --last 3,122,,,run live,"2 minutes; about 10% of each drop's claim versions are for services over 3 months old; on a fresh copy of the 57-drop save, and the run says which months it will load before it starts"
+witnesses against the answer key,python pipeline/run.py ... --finish,4,6,950,run live,seconds

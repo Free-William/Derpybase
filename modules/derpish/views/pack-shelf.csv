@@ -1,0 +1,195 @@
+word,pack,version,scope,what
+Badger,willows,1,games/river bank,term
+Badger's house,willows,1,games/river bank,term
+Mole,willows,1,games/river bank,term
+Ratty,willows,1,games/river bank,term
+Toad,willows,1,games/river bank,term
+Toad Hall,willows,1,games/river bank,term
+a tie,ironsworn,1,games/ironsworn/mend,term
+action die,ironsworn,1,games/ironsworn,term
+action roll,ironsworn,1,games/ironsworn,verb
+action roll,tabletop,1,games/tabletop/rules,verb
+adds,ironsworn,1,games/ironsworn,term
+amount field,bi,3,business/reporting,setting
+amount field,healthcare,1,healthcare/gearwell/member months,setting
+amount field,healthcare,1,healthcare/gearwell/stays,setting
+another way,ironsworn,1,games/ironsworn/orchard,term
+beat,electronic-music,1,music/electronic,term
+beat steps,electronic-music,1,music/electronic,setting
+beats in a bar,electronic-music,1,music/electronic,setting
+best face,tabletop,1,games/tabletop/rules,setting
+box,food-safety,1,business/food pantry/food safety,term
+business/food pantry/food safety,food-safety,1,business/food pantry/food safety,area
+business/reporting,bi,3,business/reporting,area
+business/ticketing,ticketing,1,business/ticketing,area
+calculated field,bi,3,business/reporting,term
+came back,population-health,1,healthcare/population health,term
+came back within 30 days,population-health,1,healthcare/population health,verb
+came through field,population-health,1,healthcare/population health,setting
+came through the er,population-health,1,healthcare/population health,verb
+challenge dice,ironsworn,1,games/ironsworn,term
+checked rate order,bi,3,business/reporting,verb
+claim,tabletop,1,games/tabletop/in character,term
+clerk,tabletop,1,games/tabletop/in character,term
+cold,food-safety,1,business/food pantry/food safety,term
+cold enough,food-safety,1,business/food pantry/food safety,verb
+companion,ironsworn,1,games/ironsworn,term
+companion can help,ironsworn,1,games/ironsworn,verb
+could have been prevented,population-health,1,healthcare/population health,verb
+counts as cover,healthcare,1,healthcare/gearwell/roster,verb
+critical,tabletop,1,games/tabletop/rules,term
+date field,bi,3,business/reporting,setting
+date form,bi,3,business/reporting,setting
+date form,healthcare,1,healthcare/gearwell,setting
+date form,population-health,1,healthcare/population health,setting
+days allowed,population-health,1,healthcare/population health,setting
+days needed,food-safety,1,business/food pantry/food safety,setting
+death field,healthcare,1,healthcare/gearwell/roster,setting
+dice,tabletop,1,games/tabletop,term
+die,tabletop,1,games/tabletop,term
+dimension,bi,3,business/reporting,term
+drop,electronic-music,1,music/electronic,term
+edge,ironsworn,1,games/ironsworn,term
+end field,healthcare,1,healthcare/gearwell/roster,setting
+ended mark,healthcare,1,healthcare/gearwell/roster,setting
+face danger,ironsworn,1,games/ironsworn,verb
+filter,bi,3,business/reporting,term
+first day,healthcare,1,healthcare/gearwell/member months,setting
+first day field,population-health,1,healthcare/population health,setting
+floor,electronic-music,1,music/electronic,term
+four on the floor,electronic-music,1,music/electronic,verb
+frail bands,population-health,1,healthcare/population health,setting
+frailty,population-health,1,healthcare/population health,term
+frailty field,population-health,1,healthcare/population health,setting
+fresh,food-safety,1,business/food pantry/food safety,term
+friends along the bank,willows,1,games/river bank/hearth,term
+from field,healthcare,1,healthcare/gearwell/stays,setting
+games/ironsworn,ironsworn,1,games/ironsworn,area
+games/ironsworn/green,ironsworn,1,games/ironsworn/green,area
+games/ironsworn/hearth,ironsworn,1,games/ironsworn/hearth,area
+games/ironsworn/kite,ironsworn,1,games/ironsworn/kite,area
+games/ironsworn/lantern,ironsworn,1,games/ironsworn/lantern,area
+games/ironsworn/mend,ironsworn,1,games/ironsworn/mend,area
+games/ironsworn/orchard,ironsworn,1,games/ironsworn/orchard,area
+games/ironsworn/workshop,ironsworn,1,games/ironsworn/workshop,area
+games/river bank,willows,1,games/river bank,area
+games/river bank/green,willows,1,games/river bank/green,area
+games/river bank/hearth,willows,1,games/river bank/hearth,area
+games/river bank/kite,willows,1,games/river bank/kite,area
+games/river bank/lantern,willows,1,games/river bank/lantern,area
+games/river bank/mend,willows,1,games/river bank/mend,area
+games/river bank/orchard,willows,1,games/river bank/orchard,area
+games/river bank/workshop,willows,1,games/river bank/workshop,area
+games/tabletop,tabletop,1,games/tabletop,area
+games/tabletop/in character,tabletop,1,games/tabletop/in character,area
+games/tabletop/rules,tabletop,1,games/tabletop/rules,area
+goes past the cap,ironsworn,1,games/ironsworn/lantern,verb
+going out field,healthcare,1,healthcare/gearwell/stays,setting
+healthcare/gearwell,healthcare,1,healthcare/gearwell,area
+healthcare/gearwell/member months,healthcare,1,healthcare/gearwell/member months,area
+healthcare/gearwell/roster,healthcare,1,healthcare/gearwell/roster,area
+healthcare/gearwell/stays,healthcare,1,healthcare/gearwell/stays,area
+healthcare/population health,population-health,1,healthcare/population health,area
+high risk members,population-health,1,healthcare/population health,verb
+high tiers,population-health,1,healthcare/population health,setting
+highest score,ironsworn,1,games/ironsworn,setting
+hits,electronic-music,1,music/electronic,term
+hospital kind,healthcare,1,healthcare/gearwell/stays,setting
+hospital stays,healthcare,1,healthcare/gearwell/stays,verb
+how many are like it,studio-suite,1,studio/suite/answers,verb
+is a fair roll,ironsworn,1,games/ironsworn/workshop,verb
+is a hospital stay,healthcare,1,healthcare/gearwell/stays,verb
+is a match,ironsworn,1,games/ironsworn,verb
+is a nursing home stay,healthcare,1,healthcare/gearwell/stays,verb
+is a six,tabletop,1,games/tabletop/rules,verb
+is ended,healthcare,1,healthcare/gearwell/roster,verb
+is frail,population-health,1,healthcare/population health,verb
+is high risk,population-health,1,healthcare/population health,verb
+is middling,tabletop,1,games/tabletop/rules,verb
+is not the picked one,studio-suite,1,studio/suite,verb
+is risky,willows,1,games/river bank,verb
+is scored,tabletop,1,games/tabletop/in character,verb
+is the picked one,studio-suite,1,studio/suite,verb
+keep only,studio-suite,1,studio/suite/answers,verb
+kick,electronic-music,1,music/electronic,term
+kind field,healthcare,1,healthcare/gearwell/stays,setting
+last covered day,healthcare,1,healthcare/gearwell/roster,verb
+leave out,studio-suite,1,studio/suite/answers,verb
+level,studio-suite,1,studio/suite,term
+look one level down,studio-suite,1,studio/suite/answers,verb
+match,ironsworn,1,games/ironsworn,term
+measure,bi,3,business/reporting,term
+member month,healthcare,1,healthcare/gearwell/member months,term
+middling faces,tabletop,1,games/tabletop/rules,setting
+miss,ironsworn,1,games/ironsworn,term
+momentum,ironsworn,1,games/ironsworn,term
+month field,healthcare,1,healthcare/gearwell/member months,setting
+moved mark,healthcare,1,healthcare/gearwell/stays,setting
+moved to another hospital,healthcare,1,healthcare/gearwell/stays,verb
+music/electronic,electronic-music,1,music/electronic,area
+next field,studio-suite,1,studio/suite,setting
+next level of,studio-suite,1,studio/suite,verb
+nursing home,healthcare,1,healthcare/gearwell,term
+nursing home kinds,healthcare,1,healthcare/gearwell/stays,setting
+nursing home marks,healthcare,1,healthcare/gearwell/stays,setting
+offer seats,ticketing,1,business/ticketing,verb
+on the beat,electronic-music,1,music/electronic,verb
+open ends,healthcare,1,healthcare/gearwell/roster,setting
+pair,population-health,1,healthcare/population health,term
+picked,studio-suite,1,studio/suite,term
+picked field,studio-suite,1,studio/suite,setting
+picked value,studio-suite,1,studio/suite,setting
+place,willows,1,games/river bank,term
+plan,tabletop,1,games/tabletop/in character,term
+pmpm,healthcare,1,healthcare/gearwell/member months,term
+points key,bi,3,business/reporting,verb
+prevention,population-health,1,healthcare/population health,term
+prevention field,population-health,1,healthcare/population health,setting
+range end,bi,3,business/reporting,setting
+range end,healthcare,1,healthcare/gearwell/member months,setting
+range start,bi,3,business/reporting,setting
+range start,healthcare,1,healthcare/gearwell/member months,setting
+rate at least as high,bi,3,business/reporting,verb
+rate check,bi,3,business/reporting,verb
+risky places,willows,1,games/river bank,setting
+robot,healthcare,1,healthcare/gearwell,term
+roll,tabletop,1,games/tabletop/rules,term
+roster,healthcare,1,healthcare/gearwell,term
+safe places,willows,1,games/river bank,setting
+safe to give,food-safety,1,business/food pantry/food safety,verb
+score order,bi,3,business/reporting,verb
+scored kinds,tabletop,1,games/tabletop/in character,setting
+seats free,ticketing,1,business/ticketing,verb
+second day field,population-health,1,healthcare/population health,setting
+sixes for critical,tabletop,1,games/tabletop/rules,setting
+slice field,bi,3,business/reporting,setting
+slice field,healthcare,1,healthcare/gearwell/member months,setting
+start field,healthcare,1,healthcare/gearwell/roster,setting
+status field,healthcare,1,healthcare/gearwell/roster,setting
+stay,healthcare,1,healthcare/gearwell,term
+strong,ironsworn,1,games/ironsworn,setting
+strong hit,ironsworn,1,games/ironsworn,term
+studio/suite,studio-suite,1,studio/suite,area
+studio/suite/answers,studio-suite,1,studio/suite/answers,area
+the River,willows,1,games/river bank,term
+the River Bank,willows,1,games/river bank,term
+the Wide World,willows,1,games/river bank,term
+the Wild Wood,willows,1,games/river bank,term
+the boat,willows,1,games/river bank/workshop,term
+the scene,ironsworn,1,games/ironsworn/kite,term
+the season,willows,1,games/river bank/kite,term
+the table,ironsworn,1,games/ironsworn/hearth,term
+tier,population-health,1,healthcare/population health,term
+tier field,population-health,1,healthcare/population health,setting
+to field,healthcare,1,healthcare/gearwell/stays,setting
+vow,ironsworn,1,games/ironsworn,term
+waiting line,ticketing,1,business/ticketing,verb
+waiting rank,ticketing,1,business/ticketing,verb
+warmest allowed,food-safety,1,business/food pantry/food safety,setting
+weak,ironsworn,1,games/ironsworn,setting
+weak hit,ironsworn,1,games/ironsworn,term
+went on to a nursing home,healthcare,1,healthcare/gearwell/stays,verb
+window end,healthcare,1,healthcare/gearwell,setting
+window start,healthcare,1,healthcare/gearwell,setting
+wins key,bi,3,business/reporting,verb
+yes mark,population-health,1,healthcare/population health,setting

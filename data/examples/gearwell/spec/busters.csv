@@ -1,0 +1,46 @@
+id,family,label,feed,rate,breaks,careful_handling
+B01,timing,Claims that arrive long after service (lag tail past 12 months),cclf,0.012,month-end snapshots that treat a closed month as complete,completion factors by lag; reprocess history when late claims land
+B02,adjustment,Cancel and replace chains (adjustment type 1 then 2; some chains of three),cclf,0.07,summing every row; keeping the first version,fold each chain by original control number and keep the last effective version
+B03,duplicate,The same claim row sent again in a later file,cclf,0.006,row counts and sums,dedupe on claim id + line + adjustment type + load date rules
+B04,stay,SNF interim bills (frequency 2/3/4) that split one stay across months,cclf,1.0,length of stay and admission counts per claim,stitch by provider + member + admission date
+B05,stay,Hospital-to-hospital transfers (discharge status 02) that are one episode on two claims,cclf,1.0,admission counts and readmission flags,link claims where discharge day = next admission day and status is a transfer
+B06,stay,ED visit rolled into the inpatient claim (revenue 0450 on the IP claim) versus a separate ED claim the same day,cclf,1.0,ED visit counts,count ED from revenue codes on both claim types and drop the rolled-in duplicate
+B07,stay,Observation stays (bill type 13x + revenue 0762) that look like admissions,cclf,1.0,admission rates,classify by bill type and revenue code not by length
+B08,stay,Readmissions within 30 days incl planned ones,cclf,1.0,raw readmission rates,apply planned and transfer exclusions
+B09,stay,SNF stay without a 3-day qualifying hospital stay (waiver),cclf,0.04,rules that assume every SNF stay follows a 3-day stay,flag; do not drop
+B10,payer,Medicaid crossover claims paying Medicare cost sharing for the same service,medicaid,1.0,total cost (double counting),separate crossover dollars from primary dollars
+B11,identity,Member id change (MBI replaced) with a CCLF9 cross-reference,cclf,0.03,member counts and continuity,chain ids through the xref before anything else
+B12,identity,Death reported months late; claims and eligibility after the date of death,roster,1.0,member months and mortality timing,backdate terms; reverse post-death payments
+B13,eligibility,Retroactive enrollment adds (claims denied then repaid),medicaid,0.02,denial rates and paid month,reprocess denials when eligibility arrives
+B14,eligibility,Retroactive terms after claims were paid (recoupments),roster,0.01,member months,recompute history from the newest roster
+B15,eligibility,Dual status change mid-year (full to partial and back),mmr,0.04,HCC segment choice,use the status for the month in question
+B16,eligibility,Institutional (long-term institutional) status after 90 days in a facility,mmr,1.0,HCC institutional vs community segment,use MMR flags by month
+B17,code,Diagnosis codes with decimals / without decimals / lower case / trailing spaces,cclf,0.01,exact-match joins to code sets,normalize before joining
+B18,code,ICD-10 fiscal-year changes (G35 split Oct 2025) and codes used outside their valid window,cclf,1.0,code validation by one code list,validate against the code list for the date of service
+B19,format,Leading zeros dropped (revenue 450 vs 0450; CCN; ZIP),cclf,0.02,joins on text codes,left-pad by field definition
+B20,format,Date format changes mid-history in one feed (YYYY-MM-DD to MM/DD/YYYY),adt,1.0,a parser fixed on day one,parse by file vintage
+B21,format,A column added to a layout midstream,roster,1.0,positional parsers,read by header name
+B22,delivery,A month delivered twice (a resend with a new timestamp),cclf,1.0,loads that append blindly,load by manifest and file identity
+B23,delivery,A missing month for one feed that arrives late with the next month,adt,1.0,month-over-month trend lines,track expected vs received files
+B24,delivery,An empty file (header only),medicaid,1.0,a loader that treats zero rows as an error or as no activity,check manifest row counts
+B25,value,Through date before from date; service dates in the future,cclf,0.0008,length of stay math,hold the row
+B26,value,Negative paid amounts on original claims; zero-paid claims,cclf,0.002,sums and averages,hold negatives on originals; keep zero-paid as utilization
+B27,stay,Overlapping stays at two facilities,cclf,0.002,days-at-home measures,hold one of the stays with a reason
+B28,provider,Change of ownership: the facility gets a new CCN while its NPI stays,roster,1.0,facility trends split in two,link facilities through the change record
+B29,provider,Clinician NPI that fails the check digit; one NPI under two names,roster,0.01,joins on NPI,validate NPI; hold failures
+B30,identity,Member on the Medicaid roster but not in CCLF8 (and the reverse),roster,0.01,member counts,report both lists
+B31,identity,Same robot twice under a name variant (Unit R2-K vs UNIT R2K),roster,0.004,unique member counts,match on more than name
+B32,format,Odd characters in robot names (Ångström; O'Gearity; commas),roster,1.0,CSV parsers without quoting and UTF-8,read as UTF-8 with quoting
+B33,value,Placeholder dates (9999-12-31; 1900-01-01) and blank open ends,roster,1.0,date arithmetic,treat as open/unknown
+B34,value,Leap-day birthdays,roster,1.0,age on a date,use a proper age function
+B35,identity,Sex code differs between feeds for the same robot,roster,0.003,demographic joins,prefer the source of record; flag
+B36,model,HCC model transition: V24/V28 blend by payment year,mmr,1.0,one model for every year,score by payment year with blend weights
+B37,events,ADT messages duplicated / out of order / missing discharges / ADT with no claim,adt,0.04,real-time census,dedupe; order by event time; close open stays from claims
+B38,events,MDS assessments for custodial stays with no Medicare SNF claim,mds,1.0,linking MDS only to SNF claims,link by member + facility + dates
+B39,payer,Hospice election overlapping curative claims,cclf,0.15,cost while in hospice,flag related vs unrelated
+B40,value,Allowed amounts in cents for one month of one feed,medicaid,1.0,cost trends,check units against history
+B41,provider,Claims from an out-of-network facility missing from the roster,cclf,1.0,facility joins (inner joins drop the claims),left join; hold unknown providers
+B42,eligibility,A one-day gap between eligibility spans at renewal,roster,0.03,continuous enrollment rules,bridge short gaps by rule
+B43,format,A byte-order mark and a repeated header row inside one file,roster,1.0,loaders that trust line 1,strip BOM; drop repeated headers
+B44,pharmacy,Part D reversal then refill the same day,cclf,0.01,fill counts and adherence,net reversals
+B45,payer,Medicare Secondary Payer claims (primary payer code not blank),cclf,0.003,Medicare cost totals,separate MSP claims

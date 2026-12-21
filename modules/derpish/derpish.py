@@ -1,0 +1,1547 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""Derpish: programs written as rows that read as plain English and run exactly (EXPERIMENT).
+
+One set of rows is both the code and its explanation:
+
+  rows/words.csv     the core verbs. Each has an exact meaning (op, below) and one plain-English sentence pattern.
+  rows/lexicon.csv   the limited plain-English core every sentence must stay inside.
+  rows/programs.csv  named programs, each defined at a scope (calendar, healthcare, healthcare/heronwood/...).
+  rows/steps.csv     a program's steps: name = word(args). Args are names, "text", numbers, or @context keys.
+  rows/context.csv   values set at a scope (a field name, a date form, the report window).
+  rows/terms.csv     what a name or a domain word means at a scope, in core words.
+  rows/scopes.csv    what each scope is.
+
+Context comes from higher up. A program runs IN a scope (healthcare/heronwood/eligibility). Every word, program and
+context key is looked up from that scope upward, most specific first. So 'last covered day' can mean the end field
+for Bluebonnet and the day before the end field for Heronwood, while 'member months' is written once.
+
+The same rows render as numbered English sentences, and those sentences parse back into the same rows (the round
+trip, check T3), so the English is not a comment that can drift: it is the program.
+
+  python derpish.py explain PROGRAM [--scope S]     the program in words, with what it means at that scope
+  python derpish.py run PROGRAM --scope S --json '{"day": "2024-02-04"}'
+  python derpish.py distinguish A B [--scope S] [--scope-b S2] --space days|spans|lines
+  python derpish.py nests                           which calendar levels nest, derived by search
+  python derpish.py check                           every check in rows/checks.csv
+  python derpish.py build                           writes views/
+"""
+import argparse
+import calendar
+import csv
+import fractions
+import datetime as dt
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROWS = os.path.join(HERE, "rows")
+D = dt.date
+
+
+# ---------------------------------------------------------------------------------------------------- the rows
+def _csv(name, rows=ROWS):
+    p = os.path.join(rows, name)
+    if not os.path.exists(p):
+        return []
+    with open(p, newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+PACKS = os.path.join(HERE, "packs")
+
+
+def pack_info(name):
+    """A Dialect pack (Will, 2026-12-18; was "Context Download"): packs/<name>/pack.csv (name, version, scope, needs, says) plus any of the usual
+    row files. It carries a field's words (terms, with the senses they have there), its processes and verbs
+    (programs, which other steps use by name), and its settings, all at its own scope and all said in Derpish.
+    It never adds a core word: a new core word would need code, and the core stays small (Will, 2026-12-16)."""
+    if os.path.exists(os.path.join(PACKS, name, "words.csv")):
+        raise ValueError("pack %s brings core words; a pack's verbs are programs made of Derpish words" % name)
+    return {r["key"]: r["value"] for r in _csv("pack.csv", os.path.join(PACKS, name))}
+
+
+class Language:
+    def __init__(self, rows=ROWS, packs=()):
+        self.rows, self.packs = rows, {p: pack_info(p) for p in packs}
+        dirs = [rows] + [os.path.join(PACKS, p) for p in packs]
+
+        def load(name):
+            return [r for d in dirs for r in _csv(name, d)]
+        self.words = {r["word"]: r for r in load("words.csv")}
+        self.programs = {(r["program"], r["scope"]): r for r in load("programs.csv")}
+        self.steps = {}
+        for r in load("steps.csv"):
+            self.steps.setdefault((r["program"], r["scope"]), []).append(r)
+        for k in self.steps:
+            self.steps[k].sort(key=lambda r: int(r["step"]))
+        self.context = {(r["scope"], r["key"]): r for r in load("context.csv")}
+        self.scopes = {r["scope"]: r for r in load("scopes.csv")}
+        self.terms = {(r["scope"], r["term"]): r for r in load("terms.csv")}
+        self.lexicon = {r["word"].lower(): r for r in load("lexicon.csv")}
+        self.checks = _csv("checks.csv", rows)
+        self.voices = {(r["voice"], r["word"]): r for r in load("voices.csv")}
+        self.skins = load("skins.csv")
+
+    # ---- lookup from a scope upward
+    def chain(self, scope):
+        """The scope, then each scope above it, then the scopes those draw on (scopes.csv uses), then everywhere."""
+        out, todo = [], [scope]
+        while todo:
+            s = todo.pop(0)
+            while s:
+                if s not in out:
+                    out.append(s)
+                    todo += [u for u in (self.scopes.get(s, {}).get("uses") or "").split("|") if u]
+                s = s.rsplit("/", 1)[0] if "/" in s else ""
+        return out + [""]
+
+    def program(self, name, scope):
+        for s in self.chain(scope):
+            if (name, s) in self.programs:
+                return self.programs[(name, s)]
+        return None
+
+    def ctx(self, key, scope):
+        for s in self.chain(scope):
+            if (s, key) in self.context:
+                return self.context[(s, key)]
+        return None
+
+    def term(self, word, scope):
+        for s in self.chain(scope):
+            if (s, word) in self.terms:
+                return self.terms[(s, word)]
+        return None
+
+    def word(self, w, scope):
+        """('program', row) or ('core', row): a program at the scope wins over a core word of the same name."""
+        p = self.program(w, scope)
+        if p:
+            return "program", p
+        if w in self.words:
+            return "core", self.words[w]
+        raise KeyError("no word or program %r at scope %r" % (w, scope))
+
+    def slots(self, w, scope):
+        kind, r = self.word(w, scope)
+        if kind == "core":
+            return r["takes"].split("|"), r["says"]
+        return ["thing"] * len(r["takes"].split("|")), r["says"]
+
+
+def ctx_value(row):
+    v, k = row["value"], row["kind"]
+    if k == "day":
+        return D.fromisoformat(v)
+    if k == "number":
+        return int(v)
+    if k == "list":
+        return v.split("|")
+    if k == "numbers":   # a list of whole numbers, such as the faces of a die
+        return [int(x) for x in v.split("|")]
+    return v
+
+
+# ---------------------------------------------------------------------------------------------------- core ops
+def read_date(text, form):
+    t = (text or "").strip()
+    forms = form.split(" or ")
+    for f in forms:
+        try:
+            if f == "iso" and re.fullmatch(r"\d{4}-\d\d-\d\d", t):
+                return D.fromisoformat(t)
+            if f == "us" and re.fullmatch(r"\d{1,2}/\d{1,2}/\d{2,4}", t):
+                m, d, y = (int(x) for x in t.split("/"))
+                return D(2000 + y if y < 100 else y, m, d)
+        except ValueError:
+            pass
+    raise ValueError("%r is not a day written %s" % (text, form))
+
+
+def read_cents(text):
+    t = (text or "").strip()
+    m = re.fullmatch(r"(-?)(\d+)(?:\.(\d{1,2}))?", t)
+    if not m:
+        raise ValueError("%r is not an amount" % text)
+    cents = int(m.group(2)) * 100 + int((m.group(3) or "0").ljust(2, "0"))
+    return -cents if m.group(1) else cents
+
+
+def days_from(a, b):
+    out, d = [], a
+    while d <= b:
+        out.append(d)
+        d += dt.timedelta(days=1)
+    return out
+
+
+def month_of(d):
+    d = _day(d, "month")
+    return d if isinstance(d, Held) else "%04d-%02d" % (d.year, d.month)
+
+
+def week_of(d):
+    d = _day(d, "week")
+    return d if isinstance(d, Held) else (d - dt.timedelta(days=d.weekday())).isoformat()
+
+
+def quarter_of(d):
+    d = _day(d, "quarter")
+    return d if isinstance(d, Held) else "%04d-Q%d" % (d.year, (d.month + 2) // 3)
+
+
+def year_of(d):
+    d = _day(d, "year")
+    return d if isinstance(d, Held) else "%04d" % d.year
+
+
+def day_of_month(month, n):
+    if isinstance(month, Held) or isinstance(n, Held):
+        return month if isinstance(month, Held) else n
+    if month is None or n is None:
+        return Held("no month supplied" if month is None else "no day number supplied", "missing")
+    y, m = (int(x) for x in month.split("-"))
+    return D(y, m, n) if n <= calendar.monthrange(y, m)[1] else None
+
+
+def share_out(amount, groups):
+    keys = held_last(groups)
+    total = sum(groups[k] for k in keys)
+    if not keys or total == 0:
+        return {}
+    sign, a = (-1 if amount < 0 else 1), abs(amount)
+    got = {k: a * groups[k] // total for k in keys}
+    left = a - sum(got.values())
+    for k in keys[:left]:
+        got[k] += 1
+    return {k: sign * v for k, v in got.items()}
+
+
+def divided_by(a, b):
+    """A rate. Dividing by zero can't be worked out, so it is held, never guessed; a held side stays held."""
+    if isinstance(a, Held) or isinstance(b, Held):
+        return a if isinstance(a, Held) else b
+    if a is None or b is None:  # B35 null cents (Codex on BEAST): a missing side holds, as plus and minus do
+        return Held("nothing on one side of divided by", "missing")
+    return Held("divided by zero") if b == 0 else a / b
+
+
+class Held:
+    """An answer that could not be worked out, kept with its note (spec: held, not guessed)."""
+
+    def __init__(self, note, kind=None):
+        self.note, self.kind = note, kind   # kind: one of rows/unsure.csv (missing, cannot judge, ...) when said
+
+    def __eq__(self, other):
+        return isinstance(other, Held) and other.note == self.note and other.kind == self.kind
+
+    def __hash__(self):
+        return hash((self.note, self.kind))   # equal holds hash alike, so once and put together can take them
+
+    def __repr__(self):
+        return "held%s: %s" % (" (%s)" % self.kind if self.kind else "", self.note)
+
+    def __bool__(self):
+        """A held answer is not a yes: keep, either and not treat it as no (policy: missing counts as no, PR 493),
+        and the hold itself is still there to be read (the metal thread's finding, 2026-12-18)."""
+        return False
+
+
+def _day(d, what):
+    """A day to work on, or a hold saying which one is missing (date words used to raise on a missing day)."""
+    if d is None or isinstance(d, Held):
+        return d if isinstance(d, Held) else Held("no day to take the %s of" % what, "missing")
+    return d
+
+
+def _held2(f, what):
+    """A two-sided word that holds when a side is missing or held, instead of raising (so both / any of can follow
+    their own rule: a known no or yes still decides; the metal thread's finding, 2026-12-18)."""
+    def g(r, a, b):
+        for x in (a, b):
+            if isinstance(x, Held):
+                return x
+            if x is None:
+                return Held("nothing on one side of %s" % what, "missing")
+        return f(a, b)
+    return g
+
+
+def _both(a, b):
+    if (a is False or (not isinstance(a, Held) and not a)) or (b is False or (not isinstance(b, Held) and not b)):
+        return False
+    return a if isinstance(a, Held) else b if isinstance(b, Held) else True
+
+
+def _any_of(a, b):
+    if (a and not isinstance(a, Held)) or (b and not isinstance(b, Held)):
+        return True
+    return a if isinstance(a, Held) else b if isinstance(b, Held) else False
+
+
+def unsure_kinds():
+    return [r["kind"] for r in csv.DictReader(open(os.path.join(ROWS, "unsure.csv"), encoding="utf-8"))]
+
+
+def unsure_as(kind, note):
+    """Uncertainty said out loud, as a core idea (Will, 2026-12-17: agents need the full ability to turn uncertainty
+    into concepts they can pass on). The kind is one of rows/unsure.csv, so every agent means the same thing by it."""
+    if kind not in unsure_kinds():
+        raise ValueError("%r is not a kind of unsure (rows/unsure.csv: %s)" % (kind, ", ".join(unsure_kinds())))
+    return Held(note, kind)
+
+
+def your_way(intent, x):
+    """A step said as what is wanted, not how (Will, 2026-12-17: workflow rows clarify the person's intent, they are
+    not commands; nobody tells a picture model how pictures work). The rows stop here and hand over, held with the
+    intent, until an agent's own skill fills it in and says what it did."""
+    return Held("your way: %s" % intent, "cannot judge")
+
+
+def _field(x, name):
+    if isinstance(x, Held):  # B35 parcel: a held row passes through with its own reason and kind, as other words do
+        return x
+    if name not in x:
+        raise KeyError("no %r in this row" % name)
+    return x[name]
+
+
+def whole_field(x, name):
+    """A field that must be a whole number (B35 input gate, Codex on BEAST): blank or absent holds as missing, and
+    anything else that isn't an exact whole number (text '01', 1.0, yes/no) holds, naming the field and the value,
+    before any sum can quietly use it."""
+    if isinstance(x, Held):
+        return x
+    if not isinstance(x, dict) or name not in x or x[name] is None:
+        return Held("%s is blank" % name, "missing")
+    v = x[name]
+    if type(v) is not int or abs(v) >= 2 ** 63:
+        return Held("%s %r is not a whole number" % (name, v), "cannot judge")
+    return v
+
+
+def _groups(xs, key):
+    out = {}
+    for x in xs:
+        out.setdefault(key(x), []).append(x)
+    return {k: out[k] for k in held_last(out)}
+
+
+def held_last(xs, key=None):
+    """Sorted, with every held value (or held sort key) after every other value, holds kept in input order: the metal
+    contract (break-it round, 2026-12-18), where sorting a mix of texts and a hold used to raise."""
+    key = key or (lambda x: x)
+    ks = [(x, key(x)) for x in xs]
+    return ([x for x, k in sorted([p for p in ks if not isinstance(p[1], Held)], key=lambda p: p[1])]
+            + [x for x, k in ks if isinstance(k, Held)])
+
+
+def day_before(d):
+    """The day before, or a hold: a missing day, or nothing before the first day the calendar has (0001-01-01)."""
+    if d is None or isinstance(d, Held):
+        return d if isinstance(d, Held) else Held("no day to take the day before of", "missing")
+    if d == dt.date.min:
+        return Held("no day before the first day", "cannot judge")
+    return d - dt.timedelta(days=1)
+
+
+def _sort(xs):
+    return held_last(list(dict.fromkeys(xs)))
+
+
+OPS = {
+    "field": lambda r, x, n: _field(x, n),
+    "whole_field": lambda r, x, n: whole_field(x, n),
+    "read_date": lambda r, t, f: read_date(t, f),
+    "read_cents": lambda r, t: read_cents(t),
+    "day_before": lambda r, d: day_before(d),
+    "later_of": _held2(lambda a, b: max(a, b), "later of"),
+    "earlier_of": _held2(lambda a, b: min(a, b), "earlier of"),
+    "days_from": _held2(days_from, "days from"),
+    "month_of": lambda r, d: month_of(d),
+    "week_of": lambda r, d: week_of(d),
+    "quarter_of": lambda r, d: quarter_of(d),
+    "year_of": lambda r, d: year_of(d),
+    "day_of_month": lambda r, m, n: day_of_month(m, n),
+    "each": lambda r, xs, p: [r.one(p, x) for x in xs],
+    "keep": lambda r, xs, p: [x for x in xs if r.one(p, x)],
+    "put_together": lambda r, xss: _sort([x for xs in xss for x in xs]),
+    "once": lambda r, xs: _sort(xs),
+    "count": lambda r, xs: len(xs),
+    "group": lambda r, xs, p: _groups(xs, lambda x: r.one(p, x)),
+    "count_each": lambda r, g: {k: len(v) for k, v in g.items()},
+    "keys_of": lambda r, g: held_last(g),
+    # core building blocks (Will, 2026-12-17: core is feature complete; High only makes it shorter)
+    "each_pile": lambda r, g, p: {k: r.one(p, v) for k, v in g.items()},
+    "values_of": lambda r, g: [g[k] for k in held_last(g)],
+    "add_up": lambda r, xs: sum(xs),
+    "in_order_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x)),
+    "first_of": lambda r, xs: xs[0] if xs else Held("nothing to take the first of"),
+    "last_of": lambda r, xs: xs[-1] if xs else Held("nothing to take the last of"),
+    # High shortcuts for the Hearth model (2026-12-19): each is a run of core words, said shorter (tiers.csv "said in core")
+    "oldest_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x))[0] if xs else Held("nothing to take the oldest of"),
+    "count_where": lambda r, xs, p: len([x for x in xs if r.one(p, x)]),
+    "any_where": lambda r, xs, p: len([x for x in xs if r.one(p, x)]) >= 1,
+    "every_where": lambda r, xs, p: len([x for x in xs if r.one(p, x)]) == len(xs),
+    "share_where": lambda r, xs, p: Held("out of nothing", "cannot judge") if not xs else fractions.Fraction(len([x for x in xs if r.one(p, x)]), len(xs)),
+    "average_of": lambda r, xs: divided_by(sum(xs), len(xs)),
+    "count_by": lambda r, xs, p: {k: len(v) for k, v in _groups(xs, lambda x: r.one(p, x)).items()},
+    "newest_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x))[-1] if xs else Held("nothing to take the newest of"),
+    # trying things is a branch point said exactly: what is tried, on what, and what counts as how it went
+    "try_each": lambda r, options, x, judge: {o: (lambda got: {"result": got, "how it went": got if isinstance(got, Held) else r.one(judge, got)})(r.one(o, x)) for o in options},
+    "unsure_as": lambda r, kind, note: unsure_as(kind, note),
+    "your_way": lambda r, intent, x: your_way(intent, x),
+    "is_one_of": lambda r, x, xs: x if isinstance(x, Held) else xs if isinstance(xs, Held) else x in xs,
+    "is_empty": lambda r, t: not (t or "").strip(),
+    "is_same": lambda r, a, b: a if isinstance(a, Held) else b if isinstance(b, Held) else a == b,   # a hold travels; plain missing is a value (missing is missing)
+    "not_": lambda r, a: a if isinstance(a, Held) else not a,   # a held answer travels; plain missing still counts as no
+    "always": lambda r, x: True,
+    "plus": _held2(lambda a, b: a + b, "plus"),
+    "minus": _held2(lambda a, b: a - b, "minus"),
+    "times": _held2(lambda a, b: a * b, "times"),
+    "smaller_of": _held2(lambda a, b: min(a, b), "smaller of"),
+    "larger_of": _held2(lambda a, b: max(a, b), "larger of"),
+    "both": lambda r, a, b: _both(a, b),
+    "any_of": lambda r, a, b: _any_of(a, b),
+    "out_of": _held2(lambda a, b: Held("out of nothing", "cannot judge") if b == 0 else fractions.Fraction(a) / fractions.Fraction(b), "out of"),
+    "look_up": lambda r, g, k: g[k] if k in g else Held("nothing kept under %r" % (k,), "missing"),
+    "at_least": _held2(lambda a, b: a >= b, "at least"),
+    "with_": lambda r, x, k, v: dict(x, **{k: v}),
+    "new_row": lambda r, k, v: {k: v},
+    "total_of": lambda r, g: g if isinstance(g, Held) else sum(g.values()),
+    "divided_by": lambda r, a, b: divided_by(a, b),
+    "add_up_each": lambda r, g, p: {k: sum(r.one(p, x) for x in v) for k, v in g.items()},
+    "divide_each": lambda r, a, b: {k: divided_by(v, b[k]) if k in b else Held("no %s to divide by" % k)
+                                    for k, v in a.items()},
+    "ending_of": lambda r, t: t.rsplit(".", 1)[1].lower() if "." in t else "",
+    "rows_of_file": lambda r, d, n: list(csv.DictReader(open(os.path.join(d, n), newline="", encoding="utf-8"))),
+    "is_before": _held2(lambda a, b: a < b, "is before"),
+    "share_out": lambda r, a, g: share_out(a, g),
+    "first_group": lambda r, g, a: {held_last(g)[0]: a} if g else {},
+    "last_group": lambda r, g, a: {held_last(g)[-1]: a} if g else {},
+}
+LAZY = {"either", "held_when"}   # only the branch chosen is worked out
+
+
+# ---------------------------------------------------------------------------------------------------- running
+def arg_kind(a):
+    if a.startswith("@"):
+        return "ctx"
+    if len(a) >= 2 and a[0] == a[-1] == '"':
+        return "text"
+    if re.fullmatch(r"-?\d+", a):
+        return "number"
+    return "name"
+
+
+class Env:
+    """The names a program can see: its inputs, its steps (worked out when first needed), then its caller's."""
+
+    def __init__(self, run, prog, scope, values, parent=None):
+        self.run, self.prog, self.scope, self.values, self.parent = run, prog, scope, dict(values), parent
+        self.pending = {s["name"]: s for s in run.T.steps.get((prog["program"], prog["scope"]), [])}
+
+    def has(self, name):
+        return name in self.values or name in self.pending or (self.parent is not None and self.parent.has(name))
+
+    def get(self, name):
+        if name in self.values:
+            return self.values[name]
+        if name in self.pending:
+            s = self.pending.pop(name)
+            self.values[name] = self.run.step(self, s)
+            return self.values[name]
+        if self.parent is not None:
+            return self.parent.get(name)
+        raise KeyError("%s: no name %r" % (self.prog["program"], name))
+
+
+class Run:
+    def __init__(self, T, scope, trace=None):
+        self.T, self.scope, self.trace, self.cur = T, scope, trace, None
+
+    def value(self, env, a, slot):
+        k = arg_kind(a)
+        if k == "ctx":
+            row = self.T.ctx(a[1:], self.scope)
+            if row is None:
+                raise KeyError("no %r set at %r or above" % (a[1:], self.scope))
+            return ctx_value(row)
+        if k == "text":
+            return a[1:-1]
+        if k == "number":
+            return int(a)
+        if slot == "program":
+            return a
+        return env.get(a)
+
+    def step(self, env, s):
+        w = s["word"]
+        args = s["args"].split("|") if s["args"] else []
+        slots, _ = self.T.slots(w, self.scope)
+        kind, row = self.T.word(w, self.scope)
+        prev, self.cur = self.cur, env
+        try:
+            out = self._step(env, w, args, slots, kind, row)
+        finally:
+            self.cur = prev
+        if self.trace is not None:
+            self.trace.append((env.prog["program"], s["name"], out))
+        return out
+
+    def _step(self, env, w, args, slots, kind, row):
+        if kind == "core" and row["op"] == "either":
+            test = self.value(env, args[0], slots[0])
+            # a held test is neither branch: the hold travels on (a held answer is falsy, so it must be caught first)
+            out = test if isinstance(test, Held) else self.value(env, args[1] if test else args[2], slots[1])
+        elif kind == "core" and row["op"] == "held_when":
+            test = self.value(env, args[0], slots[0])
+            out = test if isinstance(test, Held) else Held(self.value(env, args[2], slots[2])) if test else self.value(env, args[1], slots[1])
+        else:
+            vals = [self.value(env, a, sl) for a, sl in zip(args, slots)]
+            if kind == "core":
+                out = OPS[row["op"]](self, *vals)
+            else:
+                out = self.call(w, vals, env)
+        return out
+
+    def call(self, name, vals, parent=None):
+        p = self.T.program(name, self.scope)
+        if p is None:   # a core word handed on by name, such as 'month of' to group
+            return OPS[self.T.words[name]["op"]](self, *vals)
+        takes = p["takes"].split("|")
+        env = Env(self, p, self.scope, dict(zip(takes, vals)), parent)
+        gives = p["gives"].split("|")
+        if len(gives) == 1:
+            return env.get(gives[0])
+        return {g: env.get(g) for g in gives}
+
+    def one(self, prog, x):
+        # a program handed to each/keep/group also sees the names of the program that handed it on
+        return self.call(prog, [x], self.cur)
+
+
+def branch_rows(tried, decision, by, evidence):
+    """A 'try each' answer as decision-fork option rows (modules/forks): each option tried, with how it went. Nothing
+    is chosen here: choosing is a later step, by a rule or a person, and the options not chosen stay saved."""
+    return [{"decision": decision, "option": o, "depth": "tried", "evidence": evidence, "by": by,
+             "label": "how it went: %s" % (v["how it went"],)} for o, v in sorted(tried.items())]
+
+
+def run(T, program, scope, inputs, trace=None):
+    p = T.program(program, scope)
+    return Run(T, scope, trace).call(program, [inputs[t] for t in p["takes"].split("|")])
+
+
+# ---------------------------------------------------------------------------------------------------- words
+def show(v):
+    if isinstance(v, Held):
+        return repr(v)
+    if isinstance(v, list):
+        return ", ".join(show(x) for x in v) if v else "nothing"
+    if isinstance(v, str) and v == "":
+        return "blank"
+    return str(v)
+
+
+TINY_WORDS = 20   # the tiny kaiju barometer: no line a tiny agent says is longer than this
+CORE_MARKS = {"@line": "{n}. *{name}* is {body}.", "@here": "[here: {v}]", "@lower": "[set lower down]"}
+
+
+def mark(T, voice, m):
+    """A piece of a voice's frame (the line, the 'here' and 'lower down' notes, a call), from rows/voices.csv."""
+    if voice is None:
+        return CORE_MARKS[m]
+    return T.voices[(voice, m)]["says"]
+
+
+def voice_says(T, w, scope, voice=None):
+    """The sentence pattern for word or program `w` in `voice` (None: the core voice in words.csv)."""
+    slots, says = T.slots(w, scope)
+    if voice is None:
+        return slots, says
+    kind, _ = T.word(w, scope)
+    if kind == "core":
+        return slots, T.voices[(voice, w)]["says"]
+    args = " and ".join("{%d}" % i for i in range(1, len(slots) + 1))
+    return slots, mark(T, voice, "@call").replace("{p}", w).replace("{args}", args)
+
+
+def render_arg(T, prog, scope, a, slot, voice=None):
+    k = arg_kind(a)
+    if k == "ctx":
+        row = T.ctx(a[1:], scope)
+        return "*%s* " % a[1:] + (mark(T, voice, "@here").replace("{v}", show(ctx_value(row))) if row else mark(T, voice, "@lower"))
+    if k in ("text", "number"):
+        return a
+    return "*%s*" % a
+
+
+def fill(says, parts):
+    return re.sub(r"\{(\d)\}", lambda m: parts[int(m.group(1)) - 1], says)
+
+
+# Two tiers (Will, 2026-12-16): Derpish for every agent, High Derpish for the words that make things act on each
+# other (lists, groups, sharing, holding). Field vocabulary is never a tier: it comes in a Dialect pack.
+TIER_ASKS = {"derpish": {"high"}}   # an agent that speaks only Derpish asks a bigger one about High Derpish words
+
+
+def tiers(T):
+    """{word: tier} from rows/tiers.csv: the High Derpish words. A core word not listed is plain Derpish, which
+    every agent may say."""
+    return {r["word"]: r["tier"] for r in _csv("tiers.csv", T.rows)}
+
+
+def render_steps(T, program, scope, voice=None, knows=None, tier=None, learned=()):
+    """`knows`: the scopes a tiny agent was taught. A step that uses a program set at a scope outside them is said
+    with the voice's @ask line instead: it doesn't get that word yet and asks a bigger agent."""
+    p = T.program(program, scope)
+    lines = []
+    for i, s in enumerate(T.steps.get((p["program"], p["scope"]), []), 1):
+        args = s["args"].split("|") if s["args"] else []
+        if (knows is not None or tier is not None) and voice is not None:
+            slots0, _ = T.slots(s["word"], scope)
+            used_words = [s["word"]] + [a for a, sl in zip(args, slots0) if sl == "program"]
+            strange = [w for w in used_words if knows is not None and T.program(w, scope) and T.program(w, scope)["scope"] not in knows]
+            if tier in TIER_ASKS:
+                big = tiers(T)
+                strange += [w for w in used_words if not T.program(w, scope) and big.get(w) in TIER_ASKS[tier] and w not in learned]
+            if strange:
+                body = mark(T, voice, "@ask").replace("{w}", strange[0])
+                lines.append(mark(T, voice, "@line").replace("{n}", str(i)).replace("{name}", s["name"]).replace(
+                    "{body}", body.rstrip(".?")).rstrip(".") + "?")
+                continue
+        slots, says = voice_says(T, s["word"], scope, voice)
+        body = fill(says, [render_arg(T, p, scope, a, sl, voice) for a, sl in zip(args, slots)])
+        lines.append(mark(T, voice, "@line").replace("{n}", str(i)).replace("{name}", s["name"]).replace("{body}", body))
+    return lines
+
+
+def expansions(T):
+    """{name: row} from rows/expansions.csv: the extra Derpish each tiny agent gets for its area (Will, 2026-12-16)."""
+    return {r["expansion"]: r for r in _csv("expansions.csv", T.rows)}
+
+
+def knows_of(T, name):
+    """The scopes an expansion teaches: its own, each scope above them and the scopes those draw on."""
+    out = []
+    for sc in [x for x in expansions(T)[name]["scopes"].split("|") if x]:
+        out += [c for c in T.chain(sc) if c not in out]
+        out += [x for x in T.scopes if x.startswith(sc + "/") and x not in out]
+    return set(out)
+
+
+def reach(T, name):
+    """The programs and terms an expansion's agent can say itself: those set at a scope it knows."""
+    k = knows_of(T, name)
+    return ({n for (n, s) in T.programs if s in k}, {t for (s, t) in T.terms if s in k},
+            {"%s at %s" % (key, s) for (s, key) in T.context if s in k})
+
+
+def dialect_packs():
+    """{name: scope} for every Dialect pack on the shelf: a field's, context's or person's words (Will, 2026-12-18)."""
+    return {n: pack_info(n)["scope"] for n in sorted(os.listdir(PACKS))
+            if os.path.isdir(os.path.join(PACKS, n)) and not n.startswith("_")}
+
+
+def high_shelf(T):
+    """High Derpish (Will, 2026-12-18): Derpish, plus the shortcut procedures (tiers.csv), plus every community's own
+    words (expansions.csv). A Dialect pack joins only once a home adopts it, that is, a home names a scope inside it."""
+    homes = expansions(T)
+    named = {sc for h in homes.values() for sc in h["scopes"].split("|") if sc}
+    adopted = sorted(n for n, sc in dialect_packs().items() if any(x == sc or x.startswith(sc + "/") for x in named))
+    return {"shortcuts": sorted(w for w, t in tiers(T).items() if t == "high"), "homes": sorted(homes),
+            "scopes": set().union(*(knows_of(T, h) for h in homes)), "dialects adopted": adopted}
+
+
+def home_cuts(pack):
+    """{home: row} from packs/<pack>/homes.csv: each archetype's own version of a Dialect pack (Will, 2026-12-18): its
+    role in this dialect and which of the pack's words it takes. Its own extra words live at <pack scope>/<home>."""
+    return {r["home"]: r for r in _csv("homes.csv", os.path.join(PACKS, pack))}
+
+
+def _home_scopes(T, home):
+    """The scopes that are one home's own: more/<home>, and <dialect scope>/<home> in each Dialect pack loaded."""
+    roots = ["more"] + [pack_info(p)["scope"] for p in T.packs]
+    return {x for x in T.scopes for r in roots if x == "%s/%s" % (r, home) or x.startswith("%s/%s/" % (r, home))}
+
+
+def speaks(T, home=None):
+    """The scopes an agent speaks. With a home, a tiny agent: Derpish plus its own home's words (in core and in each
+    Dialect pack), leaving out the other homes' own. With no home, or for Hearth, who speaks for everyone: all of it."""
+    if home is None or home == "hearth":
+        return set(T.scopes)
+    others = set().union(*(_home_scopes(T, h) for h in expansions(T) if h != home))
+    return set(T.scopes) - others
+
+
+def dialect_for(T, pack, home=None):
+    """The words of a Dialect pack an agent says: the full High Derpish version (every word in the pack, every home's
+    cut) for a big agent or Hearth; for any other home, the words its cut takes plus its own (Will, 2026-12-18)."""
+    sc = pack_info(pack)["scope"]
+    inside = lambda x: x == sc or x.startswith(sc + "/")
+    full = {n for (n, s) in T.programs if inside(s)} | {t for (s, t) in T.terms if inside(s)}
+    if home is None or home == "hearth":
+        return full
+    cut = home_cuts(pack).get(home)
+    own = sc + "/" + home
+    mine = {n for (n, s) in T.programs if s == own} | {t for (s, t) in T.terms if s == own}
+    return ({w for w in cut["takes"].split("|") if w} if cut else set()) | mine
+
+
+def cut_problems(T, pack):
+    """What is wrong with a Dialect pack's home cuts, if it has any: every home has one, takes only the pack's own
+    words, has a role, and no two homes take and own exactly the same words."""
+    cuts = home_cuts(pack)
+    if not cuts:
+        return []
+    out = ["no cut for %s" % h for h in sorted(set(expansions(T)) - set(cuts))]
+    full = dialect_for(T, pack)
+    for h, r in sorted(cuts.items()):
+        out += ["%s takes %s, which the pack doesn't have" % (h, w) for w in r["takes"].split("|") if w and w not in full]
+        out += ["%s has no role" % h] if not r["role"].strip() else []
+    seen = {}
+    for h in sorted(cuts):
+        k = frozenset(dialect_for(T, pack, h))
+        if k in seen:
+            out.append("%s and %s say exactly the same words" % (seen[k], h))
+        seen[k] = h
+    return out
+
+
+def ladder(T):
+    """Every program, from simplest to hardest, as rungs for challenges: steps it takes (with the programs inside it),
+    programs inside, settings it reads, and big-tier words. Owners are the expansions whose agents can say it."""
+    big = tiers(T)
+    ex = expansions(T)
+    know = {n: knows_of(T, n) for n in ex}
+    out = []
+    for (n, s) in sorted(T.programs):
+        u = used(T, n, s)
+        steps = sum(len(T.steps.get(k, [])) for k in u["programs"])
+        words = {r["word"] for k in u["programs"] for r in T.steps.get(k, [])}
+        bigw = sorted(w for w in words if big.get(w) == "high")
+        out.append({"program": n, "scope": s, "steps": steps, "inside": len(u["programs"]) - 1, "settings": len(u["ctx"]),
+                    "big": bigw, "owners": sorted(e for e in ex if s in know[e]),
+                    "score": steps + 3 * (len(u["programs"]) - 1) + len(u["ctx"]) + 4 * len(bigw)})
+    out.sort(key=lambda r: (r["score"], r["scope"], r["program"]))
+    for r in out:
+        r["rung"] = 1 + min(4, r["score"] // 8)
+    return out
+
+
+def handshake(a, b):
+    """Two agents say which pack versions they hold ({pack: version}) before they talk. Returns the packs both can
+    use, and the ones to avoid: held by one only, or at different versions."""
+    both = sorted(p for p in a if b.get(p) == a[p])
+    avoid = sorted(set(a) ^ set(b) | {p for p in a if p in b and a[p] != b[p]})
+    return {"use": both, "avoid": avoid}
+
+
+def pack_index():
+    """{word: [(pack, version, scope, what)]} over every pack on the shelf, loaded or not: the terms, programs (verbs
+    and processes) and settings each one brings. A model that meets a word it doesn't know looks here first."""
+    out = {}
+    for name in sorted(os.listdir(PACKS)):
+        d = os.path.join(PACKS, name)
+        if not os.path.isdir(d) or name.startswith("_"):
+            continue
+        info = pack_info(name)
+        for r in _csv("terms.csv", d):
+            out.setdefault(r["term"], []).append((name, info["version"], r["scope"], "term"))
+        for r in _csv("programs.csv", d):
+            out.setdefault(r["program"], []).append((name, info["version"], r["scope"], "verb"))
+        for r in _csv("context.csv", d):
+            out.setdefault(r["key"], []).append((name, info["version"], r["scope"], "setting"))
+        for r in _csv("scopes.csv", d):
+            out.setdefault(r["scope"], []).append((name, info["version"], r["scope"], "area"))
+    return out
+
+
+def knows_word(T, word):
+    """Whether this Language already has `word`: a core word, a lexicon word, or a term, program or setting anywhere."""
+    return (word in T.words or word.lower() in T.lexicon or any(t == word for (_s, t) in T.terms)
+            or any(n == word for (n, _s) in T.programs) or any(k == word for (_s, k) in T.context))
+
+
+def find_packs(T, words, senses=False):
+    """{word: [pack, ...]} for each word (or area) this Language doesn't know but some pack on the shelf does (Will,
+    2026-12-16: models look for Dialect packs on their own when they meet an unfamiliar word or a confusing
+    scenario). With `senses`, also a word it does know that a pack gives its own meaning, as a field does."""
+    idx = pack_index()
+    out = {}
+    for w in words:
+        if w in idx and (not knows_word(T, w) and w not in T.scopes or
+                         senses and any(k == "term" for _p, _v, _s, k in idx[w])):
+            out[w] = sorted({p for p, _v, _s, _k in idx[w] if p not in T.packs})
+    return {w: ps for w, ps in out.items() if ps}
+
+
+def words_in(text):
+    """The pack-shelf words that appear whole in `text`, longest first, so a model can look up what it read."""
+    idx = pack_index()
+    low, out = text.lower(), []
+    # longest first, and a word inside a longer one already read doesn't count again ("dice" in "challenge dice"),
+    # so a short shared word doesn't pull in a second pack the ask isn't about
+    for w in sorted(idx, key=lambda w: (-len(w), w)):
+        pat = r"(?<![\w])%s(?![\w])" % re.escape(w.lower())
+        if re.search(pat, low):
+            out.append(w)
+            low = re.sub(pat, " | ", low)
+    return out
+
+
+def with_packs_for(T, words):
+    """The automatic step: find the packs that know `words`, load them, and keep only packs that pass every check.
+    Returns (the Language with them, the packs added). A pack that fails a check is not loaded."""
+    want = sorted({p for ps in find_packs(T, words).values() for p in ps})
+    added = []
+    for p in want:
+        L = Language(T.rows, packs=list(T.packs) + added + [p])
+        if all(g for _c, g, _d in check(L)):
+            added.append(p)
+    return (Language(T.rows, packs=list(T.packs) + added) if added else T), added
+
+
+def pack_of_scope(scope):
+    """(pack, version) whose area holds `scope`, from the shelf; None for the shared core."""
+    best = None
+    for name in sorted(os.listdir(PACKS)):
+        d = os.path.join(PACKS, name)
+        if os.path.isdir(d) and not name.startswith("_"):
+            info = pack_info(name)
+            if scope == info["scope"] or scope.startswith(info["scope"] + "/"):
+                if best is None or len(info["scope"]) > len(best[2]):
+                    best = (name, info["version"], info["scope"])
+    return best[:2] if best else None
+
+
+def advise(T, program, scope, holds):
+    """A bigger agent looks at a task and at what a smaller one holds, and says what it should go and learn first
+    (Will, 2026-12-16: the big one can tell a small one to go learn something when the version it has isn't the best
+    fit). `T` is the big agent's Language, with every pack the task needs; `holds` is the small agent's
+    {"packs": {name: version}, "tier": "derpish" or "high", "words": High words it has been taught}.
+    Returns [(kind, what, detail)]: ("load", pack, version), ("update", pack, "held -> shelf"), ("learn", word, tier)."""
+    out, seen = [], set()
+    u = used(T, program, scope)
+    for (_n, s) in u["programs"]:
+        pv = pack_of_scope(s)
+        if pv and pv[0] not in seen:
+            seen.add(pv[0])
+            held = holds.get("packs", {}).get(pv[0])
+            if held is None:
+                out.append(("load", pv[0], pv[1]))
+            elif held != pv[1]:
+                out.append(("update", pv[0], "%s -> %s" % (held, pv[1])))
+    if holds.get("tier", "derpish") in TIER_ASKS:
+        hi = tiers(T)
+        words = sorted({r["word"] for k in u["programs"] for r in T.steps.get(k, []) if hi.get(r["word"]) in TIER_ASKS[holds.get("tier", "derpish")]})
+        out += [("learn", w, hi[w]) for w in words if w not in holds.get("words", ())]
+    return out
+
+
+def pack_ux(name):
+    """The screen pieces a pack brings with it (packs/<name>/ux.csv: collection, piece, where, why): loading the
+    electronic music pack also brings the piano keyboard, the step grid and the mixer (Will, 2026-12-16)."""
+    return _csv("ux.csv", os.path.join(PACKS, name))
+
+
+def pull_in(T, text):
+    """Will (2026-12-16): a pack isn't loaded up front. It comes in when an agent realizes what it was asked touches
+    something outside basic Derpish, and then the whole kit comes with it: the pack's words, verbs and settings, and
+    the screen pieces it names (ux.csv), such as the piano keyboard for music. Returns (Language, packs, ux rows)."""
+    L, added = with_packs_for(T, words_in(text))
+    return L, added, [dict(u, pack=p) for p in added for u in pack_ux(p)]
+
+
+GAPS = os.path.join(ROWS, "gaps.csv")
+
+
+def note_gap(who, kind, what, area, means, at, path=GAPS):
+    """A person names a gap (Will, 2026-12-16: Personal Derpy grows both the language and the toolkit when its person
+    finds one). kind is 'word' (a word or a sense they use) or 'tool' (a screen piece they miss). Append-only."""
+    new = not os.path.exists(path)
+    with open(path, "a", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        if new:
+            w.writerow(["at", "who", "kind", "what", "area", "means", "status"])
+        w.writerow([at, who, kind, what, area, means, "proposed"])
+
+
+def grow_personal(pack_dir, gaps_path=GAPS, approved=()):
+    """Write the person's approved gaps into their own pack (a folder like any pack, at personal/<who>): words go to
+    terms.csv, tools to ux.csv. Nothing goes in until the person approves it, and the pack must then pass every check
+    before it is loaded. Returns the rows written."""
+    rows = [r for r in _csv(os.path.basename(gaps_path), os.path.dirname(gaps_path)) if (r["kind"], r["what"]) in set(approved)]
+    wrote = []
+    for name, cols, kind, make in (("terms.csv", ["scope", "term", "means", "source"], "word",
+                                     lambda r: [r["area"], r["what"], r["means"], "named by %s %s" % (r["who"], r["at"])]),
+                                    ("ux.csv", ["collection", "piece", "where", "why"], "tool",
+                                     lambda r: [r["what"], r["what"], "asked for", r["means"]])):
+        mine = [make(r) for r in rows if r["kind"] == kind]
+        if not mine:
+            continue
+        path = os.path.join(pack_dir, name)
+        new = not os.path.exists(path)
+        with open(path, "a", newline="", encoding="utf-8") as f:
+            w = csv.writer(f, lineterminator="\n")
+            if new:
+                w.writerow(cols)
+            w.writerows(mine)
+        wrote += mine
+    if rows:   # the person's own words join the pack's lexicon, so the checks can read what they said
+        core = {r["word"].lower() for r in _csv("lexicon.csv", ROWS)}
+        have = {r["word"].lower() for r in _csv("lexicon.csv", pack_dir)}
+        said = sorted({w for r in rows for w in re.findall(r"[a-z][a-z'-]*", " ".join((r["area"], r["what"], r["means"])).lower())} - core - have)
+        if said:
+            path = os.path.join(pack_dir, "lexicon.csv")
+            new = not os.path.exists(path)
+            with open(path, "a", newline="", encoding="utf-8") as f:
+                w = csv.writer(f, lineterminator="\n")
+                if new:
+                    w.writerow(["word", "why"])
+                w.writerows([[x, "said by the person"] for x in said])
+    return wrote
+
+
+def say_advice(T, advice, program, voice="little", voice_rows=None):
+    """The big agent tells the small one, in the small one's voice, what to go and learn."""
+    get = (lambda m: next(r["says"] for r in voice_rows if r["voice"] == voice and r["word"] == m)) if voice_rows else (lambda m: mark(T, voice, m))
+    if not advice:
+        return [get("@ready").replace("{task}", program)]
+    lines = []
+    for kind, what, detail in advice:
+        m = {"load": "@go load", "update": "@go update", "learn": "@go learn"}[kind]
+        shown = pack_info(what).get("name", what) if kind in ("load", "update") and os.path.isdir(os.path.join(PACKS, what)) else what
+        lines.append(get(m).replace("{p}", shown).replace("{w}", what).replace("{v}", detail.split(" -> ")[-1]).replace("{task}", program))
+    return lines
+
+
+def take_advice(holds, advice):
+    """The small agent does what it was told: the packs and words it holds afterwards."""
+    h = {"packs": dict(holds.get("packs", {})), "tier": holds.get("tier", "derpish"), "words": set(holds.get("words", ()))}
+    for kind, what, detail in advice:
+        if kind in ("load", "update"):
+            h["packs"][what] = detail.split(" -> ")[-1]
+        elif kind == "learn":
+            h["words"].add(what)
+    return h
+
+
+SHAPE_MIN_STEPS = 2   # one step is a use of a word, not a concept
+
+
+def shapes(T, packs=None):
+    """{shape: [(pack or 'core', program, scope)]}: each program's steps as a pattern of core words, with any
+    program it calls by name written as 'a verb'. The same pattern in two or more places is a shared concept."""
+    names = sorted(d for d in os.listdir(PACKS) if os.path.isdir(os.path.join(PACKS, d)) and not d.startswith("_")) if packs is None else packs
+    L = Language(T.rows, packs=names)
+    owner = {}
+    for p in names:
+        for r in _csv("programs.csv", os.path.join(PACKS, p)):
+            owner[(r["program"], r["scope"])] = p
+    out = {}
+    for k, rows in L.steps.items():
+        if len(rows) < SHAPE_MIN_STEPS:
+            continue
+        sh = tuple("a verb" if r["word"] not in L.words else r["word"] for r in rows)
+        out.setdefault(sh, []).append((owner.get(k, "core"), k[0], k[1]))
+    return out
+
+
+def propose_core(T, at_least=2):
+    """Will (2026-12-16): the two tiers may grow, in ways that stay Derpy, when a concept (above all a working one,
+    not a word's use or an exception) turns up shared across packs. [(shape, tier, places)] for each step pattern
+    found in at least `at_least` different packs, or in a pack and in the core: proposed as one new word, for High
+    Derpish if it uses a High word, otherwise for Derpish. A person or the challenge round accepts it."""
+    hi = tiers(T)
+    out = []
+    for sh, places in sorted(shapes(T).items()):
+        owners = {o for o, _p, _s in places}
+        if len(owners) >= at_least:
+            out.append((" > ".join(sh), "high" if any(w in hi for w in sh) else "derpish", places))
+    return out
+
+
+ASKED = os.path.join(ROWS, "asked.csv")
+
+
+def log_ask(agent, word, scope, at, path=ASKED):
+    """Every 'I don't get X yet' is kept (append-only), so the words an agent keeps needing can grow its own Derpish."""
+    new = not os.path.exists(path)
+    with open(path, "a", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        if new:
+            w.writerow(["at", "agent", "word", "scope"])
+        w.writerow([at, agent, word, scope])
+
+
+def propose_words(path=ASKED, at_least=3):
+    """[(agent, word, scope, times)] asked about at least `at_least` times: proposals for that agent's own area."""
+    if not os.path.exists(path):
+        return []
+    n = {}
+    with open(path, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            k = (r["agent"], r["word"], r["scope"])
+            n[k] = n.get(k, 0) + 1
+    return sorted((a, w, s, c) for (a, w, s), c in n.items() if c >= at_least)
+
+
+_PROTECT = re.compile(r'(\*[^*]+\*|"[^"]*")')
+
+
+def _swap_outside(line, a, b):
+    """Replace a with b only in the words between names and quoted text, never inside them."""
+    parts = _PROTECT.split(line)
+    return "".join(p if i % 2 else p.replace(a, b) for i, p in enumerate(parts))
+
+
+def skin(T, name, lines):
+    """A skin is a thin flavour over a voice: whole-phrase swaps and a line ending, from rows/skins.csv.
+    It never touches names or quoted text, and never changes the rows; the voices check reads skinned lines back."""
+    rows = [r for r in T.skins if r["skin"] == name]
+    out = []
+    for line in lines:
+        for r in rows:
+            if r["from"] != "@end":
+                line = _swap_outside(line, r["from"], r["to"])
+        end = [r["to"] for r in rows if r["from"] == "@end"]
+        out.append(line + (" " + end[0] if end else ""))
+    return out
+
+
+def unskin(T, name, lines):
+    rows = [r for r in T.skins if r["skin"] == name]
+    out = []
+    for line in lines:
+        end = [r["to"] for r in rows if r["from"] == "@end"]
+        if end and line.endswith(" " + end[0]):
+            line = line[:-len(end[0]) - 1]
+        for r in reversed(rows):
+            if r["from"] != "@end":
+                line = _swap_outside(line, r["to"], r["from"])
+        out.append(line)
+    return out
+
+
+def used(T, program, scope, seen=None):
+    """Every program, context key and name a program reaches at a scope, depth first, each once."""
+    seen = seen if seen is not None else {"programs": [], "ctx": [], "names": []}
+    p = T.program(program, scope)
+    key = (p["program"], p["scope"])
+    if key in seen["programs"]:
+        return seen
+    seen["programs"].append(key)
+    for t in p["takes"].split("|"):
+        if t not in seen["names"]:
+            seen["names"].append(t)
+    for s in T.steps.get(key, []):
+        if s["name"] not in seen["names"]:
+            seen["names"].append(s["name"])
+        slots, _ = T.slots(s["word"], scope)
+        if T.word(s["word"], scope)[0] == "program":
+            used(T, s["word"], scope, seen)
+        for a, sl in zip(s["args"].split("|") if s["args"] else [], slots):
+            if arg_kind(a) == "ctx" and a[1:] not in seen["ctx"]:
+                seen["ctx"].append(a[1:])
+            elif arg_kind(a) == "name" and sl == "program" and T.program(a, scope):
+                used(T, a, scope, seen)
+    return seen
+
+
+def explain(T, program, scope=None):
+    if scope is None:
+        scope = min((s for (n, s) in T.programs if n == program), key=lambda s: s.count("/"))
+    p = T.program(program, scope)
+    out = ["### %s" % program, ""]
+    path = " > ".join(scope.split("/")) if scope else "everywhere"
+    out.append("At **%s**%s %s" % (path, (": " + T.scopes[scope]["says"]) if scope in T.scopes else ".", p["about"]))
+    out.append("")
+    out.append("It takes %s and gives %s." % (" and ".join("*%s*" % t for t in p["takes"].split("|")),
+                                               " and ".join("*%s*" % g for g in p["gives"].split("|"))))
+    out.append("")
+    out += render_steps(T, program, scope)
+    u = used(T, program, scope)
+    inner = [k for k in u["programs"][1:]]
+    if inner:
+        out += ["", "**The words it uses, as they are here:**"]
+        for name, defscope in inner:
+            q = T.programs[(name, defscope)]
+            out += ["", "*%s* (set at %s): %s" % (name, defscope, q["about"]), ""]
+            out += ["    " + line for line in render_steps(T, name, scope)]
+    rows = [(k, T.ctx(k, scope)) for k in u["ctx"]]
+    if rows:
+        out += ["", "**Set higher up:**", ""]
+        for k, r in rows:
+            out.append("- *%s* is %s, set at %s (%s)." % (k, show(ctx_value(r)) if r else "not set here", r["scope"] if r else "-", r["source"] if r else "-"))
+    meant = [(n, T.term(n, scope)) for n in u["names"] + u["ctx"]]
+    meant = [(n, t) for n, t in meant if t]
+    if meant:
+        out += ["", "**What the names mean here:**", ""]
+        for n, t in meant:
+            out.append("- *%s*: %s" % (n, t["means"]))
+    return "\n".join(out)
+
+
+# ---------------------------------------------------------------------------------------------------- words back to rows
+def _arg_re(T, voice):
+    here = re.escape(mark(T, voice, "@here")).replace(re.escape("{v}"), r"[^\[\]()]*")
+    lower = re.escape(mark(T, voice, "@lower"))
+    return re.compile(r'^(?:\*([^*]+)\*(?: (%s|%s))?|("[^"]*")|(-?\d+))$' % (here, lower))
+
+
+ARG = _arg_re(None, None)
+# what one argument can look like in a sentence: a *name* (with its note in brackets), "text", or a number. Matching
+# whole arguments, not any text, keeps a note such as "(here it is 5)" from being split at its own "is".
+ARG_SHAPE = r'(\*[^*]+\*(?: (?:\([^()]*\)|\[[^\[\]]*\]))?|"[^"]*"|-?\d+)'
+
+
+def parse_step(T, prog, scope, line, names, voice=None):
+    """One numbered sentence back to (name, word, args). Every reading that fits is returned, so a check can insist on
+    exactly one."""
+    frame = re.escape(mark(T, voice, "@line"))
+    frame = frame.replace(re.escape("{n}"), r"\d+").replace(re.escape("{name}"), r"([^*]+)").replace(re.escape("{body}"), "(.*)")
+    m = re.match("^" + frame + "$", line)
+    if not m:
+        return []
+    name, body = m.groups()
+    arg_re = ARG if voice is None else _arg_re(T, voice)
+    cands = [(w, voice_says(T, w, scope, voice)[1]) for w in T.words]
+    cands += [(n, voice_says(T, n, scope, voice)[1]) for (n, s), r in T.programs.items() if T.program(n, scope) is r]
+    found = []
+    for w, says in cands:
+        order = [int(x) for x in re.findall(r"\{(\d)\}", says)]
+        pat = "^" + re.sub(r"\\\{(\d)\\\}", lambda m: ARG_SHAPE, re.escape(says)) + "$"
+        mm = re.match(pat, body)
+        if not mm:
+            continue
+        groups = [g for _, g in sorted(zip(order, mm.groups()))]
+        args, ok = [], True
+        for g in groups:
+            am = arg_re.match(g)
+            if not am:
+                ok = False
+                break
+            if am.group(1) is not None:
+                args.append(("@" if am.group(2) else "") + am.group(1))
+            else:
+                args.append(am.group(3) or am.group(4))
+        if ok:
+            found.append((name, w, "|".join(args)))
+    return found
+
+
+def round_trip(T, program, scope, voice=None, skin_name=None):
+    """[(sentence, readings, expected)] for every step whose sentence does not read back as exactly its own row."""
+    p = T.program(program, scope)
+    rows = T.steps.get((p["program"], p["scope"]), [])
+    names = set(p["takes"].split("|")) | {s["name"] for s in rows}
+    bad = []
+    lines = render_steps(T, program, scope, voice)
+    if skin_name:
+        lines = unskin(T, skin_name, skin(T, skin_name, lines))
+    for line, s in zip(lines, rows):
+        got = parse_step(T, p, scope, line, names, voice)
+        want = (s["name"], s["word"], s["args"])
+        if got != [want]:
+            bad.append((line, got, want))
+    return bad
+
+
+# ---------------------------------------------------------------------------------------------------- the plain-English core
+TOKEN = re.compile(r"[A-Za-z]+(?:'[A-Za-z]+)?")
+
+
+def stems(w):
+    w = w.lower().strip("'")
+    out = {w}
+    for suf, rep in (("'s", ""), ("s'", "s"), ("ies", "y"), ("es", ""), ("s", ""), ("ed", ""), ("ed", "e"), ("d", ""),
+                     ("ing", ""), ("ing", "e"), ("er", ""), ("est", ""), ("ly", "")):
+        if w.endswith(suf) and len(w) > len(suf) + 1:
+            out.add(w[: -len(suf)] + rep)
+    return out
+
+
+def outside_core(T, text, scope=None):
+    """Words in `text` that are neither in the lexicon nor part of a term set at the scope or above. Quoted text,
+    [here: ...] values, *names* checked separately, numbers and dates are data, not words."""
+    allowed = set(T.lexicon)
+    for (s, term), r in T.terms.items():
+        if scope is None or s in T.chain(scope):
+            allowed |= {w.lower() for w in TOKEN.findall(term)}
+    text = re.sub(r'"[^"]*"|\[here: [^\]]*\]|\([^)]*\)$', " ", text)
+    bad = []
+    for w in TOKEN.findall(text):
+        if not (stems(w) & allowed) and w not in bad:
+            bad.append(w)
+    return bad
+
+
+# ---------------------------------------------------------------------------------------------------- distinguish
+def spaces(kind, start=D(2024, 1, 1), days=70):
+    if kind == "days":
+        for i in range(days * 6):
+            yield {"day": start + dt.timedelta(days=i)}
+    elif kind == "spans":
+        # a one-row history: every span inside the first `days` days, shortest first
+        for length in range(1, days):
+            for i in range(days - length + 1):
+                a = start + dt.timedelta(days=i)
+                b = a + dt.timedelta(days=length - 1)
+                yield {"rows": [{"span_start": a.isoformat(), "span_end": b.isoformat(), "status": "A",
+                                 "span_end_exclusive": (b + dt.timedelta(days=1)).isoformat()}]}
+    elif kind == "lines":
+        for length in range(1, days):
+            for i in range(days - length + 1):
+                a = start + dt.timedelta(days=i)
+                b = a + dt.timedelta(days=length - 1)
+                for cents in ("1.00", "1.01", "-1.01"):
+                    yield {"line": {"service_from": a.isoformat(), "service_to": b.isoformat(), "paid_amt": cents,
+                                    "svc_from": a.strftime("%m/%d/%Y"), "svc_to": b.strftime("%m/%d/%Y"), "paid": cents,
+                                    "from_dt": a.isoformat(), "thru_dt": b.isoformat(), "paid_delta": cents}}
+
+
+def distinguish(T, a, b, scope_a, scope_b, space, limit=200000):
+    """The first input (smallest first) on which program a at scope_a and program b at scope_b give different
+    answers, or None after searching `limit` inputs. A None is bounded evidence, not proof they agree."""
+    n = 0
+    for x in spaces(space):
+        n += 1
+        if n > limit:
+            break
+        ra, rb = _pick(run(T, a.split(":")[0], scope_a, x), a), _pick(run(T, b.split(":")[0], scope_b, x), b)
+        if ra != rb:
+            return {"input": x, "a": ra, "b": rb, "searched": n}
+    return {"input": None, "searched": n}
+
+
+def _pick(v, name):
+    """'member months:middle months' picks one of a program's answers."""
+    return v[name.split(":", 1)[1]] if ":" in name else v
+
+
+def say_difference(T, a, b, scope_a, scope_b, found):
+    if found["input"] is None:
+        return "No difference in the %d cases searched; that is not proof they always agree." % found["searched"]
+    x = found["input"]
+    if "day" in x:
+        what = "the day %s" % x["day"]
+    elif "rows" in x:
+        r = x["rows"][0]
+        what = "cover from %s to %s, both counted" % (r["span_start"], r["span_end"])
+    else:
+        r = x["line"]
+        what = "a line from %s to %s for %s" % (r["service_from"], r["service_to"], r["paid_amt"])
+    la = a if scope_a == scope_b else "%s (at %s)" % (a, scope_a)
+    lb = b if scope_a == scope_b else "%s (at %s)" % (b, scope_b)
+    return "On %s, *%s* gives %s, but *%s* gives %s (case %d of those searched, smallest first)." % (
+        what, la, show_any(found["a"]), lb, show_any(found["b"]), found["searched"])
+
+
+def show_any(v):
+    if isinstance(v, dict):
+        return "; ".join("%s: %s" % (k, show_any(x)) for k, x in v.items()) or "nothing"
+    return show(v)
+
+
+# ---------------------------------------------------------------------------------------------------- nests
+LEVELS = ["day level", "week level", "month level", "quarter level", "year level"]
+
+
+def nests(T, start=D(2020, 1, 1), end=D(2030, 12, 31)):
+    """For each pair of calendar levels, does the lower one sit wholly inside the higher one? Worked out by search,
+    not by a hand-kept list: two days with the same lower value and different higher values prove it does not."""
+    days = days_from(start, end)
+    vals = {lv: [run(T, lv, "calendar", {"day": d}) for d in days] for lv in LEVELS}
+    out = []
+    for c in LEVELS:
+        for p in LEVELS:
+            if c == p:
+                continue
+            seen, witness = {}, None
+            for d, cv, pv in zip(days, vals[c], vals[p]):
+                if cv in seen and seen[cv][1] != pv:
+                    witness = (seen[cv][0], d)
+                    break
+                seen.setdefault(cv, (d, pv))
+            out.append({"child": c, "parent": p, "nests": witness is None,
+                        "witness": "" if witness is None else "%s and %s" % (witness[0], witness[1])})
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------- checks
+def check(T):
+    """[(id, ok, detail)] for every row in rows/checks.csv."""
+    res = []
+    for c in T.checks:
+        cid, kind = c["id"], c["kind"]
+        bad = []
+        if kind == "lexicon":
+            for w, r in T.words.items():
+                bad += ["word %r: %s" % (w, x) for x in outside_core(T, re.sub(r"\{\d\}", " ", r["says"]))]
+            for (n, s), r in T.programs.items():
+                for field in ("program", "about", "says", "takes", "gives"):
+                    bad += ["program %r at %s, %s: %s" % (n, s, field, x)
+                            for x in outside_core(T, re.sub(r"\{\d\}", " ", r[field]), s)]
+            for (n, s), rows in T.steps.items():
+                for r in rows:
+                    bad += ["step %r of %r: %s" % (r["name"], n, x) for x in outside_core(T, r["name"], s)]
+            for (s, k), r in T.context.items():
+                bad += ["context %r at %s: %s" % (k, s, x) for x in outside_core(T, k, s)]
+            for s, r in T.scopes.items():
+                bad += ["scope %s: %s" % (s, x) for x in outside_core(T, r["says"] + " " + s, s)]
+        elif kind == "terms":
+            for (s, t), r in T.terms.items():
+                lex = set(T.lexicon)
+                for x in TOKEN.findall(re.sub(r'"[^"]*"', " ", r["means"])):
+                    near = {w.lower() for (ss, tt) in T.terms if ss in T.chain(s) for w in TOKEN.findall(tt)}
+                    if not (stems(x) & (lex | near)):
+                        bad.append("term %r at %s uses %r" % (t, s, x))
+        elif kind == "round_trip":
+            for (n, s) in T.programs:
+                for scope in [s] + [x for x in T.scopes if x.startswith(s + "/") or (s == "" and x)]:
+                    if T.program(n, scope) is not T.programs[(n, s)]:
+                        continue
+                    bad += ["%s at %s: %r reads back as %r" % (n, scope, line, got) for line, got, want in round_trip(T, n, scope)]
+        elif kind == "resolves":
+            for (n, s), rows in T.steps.items():
+                if (n, s) not in T.programs:
+                    bad.append("steps for %r at %s have no program row" % (n, s))
+                    continue
+                p = T.programs[(n, s)]
+                names = set(p["takes"].split("|"))
+                for r in rows:
+                    try:
+                        slots, _ = T.slots(r["word"], s)
+                    except KeyError as e:
+                        bad.append(str(e))
+                        continue
+                    args = r["args"].split("|") if r["args"] else []
+                    if len(args) != len(slots):
+                        bad.append("%s step %s: %s takes %d, given %d" % (n, r["step"], r["word"], len(slots), len(args)))
+                    names.add(r["name"])
+                for g in p["gives"].split("|"):
+                    if g not in names:
+                        bad.append("%s at %s gives %r, which no step makes" % (n, s, g))
+        elif kind == "sourced":
+            for (s, k), r in T.context.items():
+                if not r["source"].strip():
+                    bad.append("context %r at %s has no source" % (k, s))
+            for (n, s), r in T.programs.items():
+                if not r["source"].strip():
+                    bad.append("program %r at %s has no source" % (n, s))
+        elif kind == "examples":
+            for w, r in T.words.items():
+                if not r["example"].strip():
+                    bad.append("word %r has no example" % w)
+        elif kind == "unique_sentences":
+            pats = {}
+            for w, r in T.words.items():
+                key = re.sub(r"\{\d\}", "{}", r["says"])
+                if key in pats:
+                    bad.append("%r and %r say the same thing" % (w, pats[key]))
+                pats[key] = w
+        elif kind == "voices":
+            for (v, w), r in T.voices.items():
+                bad += ["voice %s, %s: %s" % (v, w, x) for x in outside_core(T, re.sub(r"\{\w+\}", " ", r["says"]))]
+            for r in T.skins:
+                bad += ["skin %s: %s" % (r["skin"], x) for x in outside_core(T, r["to"])]
+            for v in sorted({v for v, _ in T.voices}):
+                missing = [w for w in T.words if (v, w) not in T.voices]
+                bad += ["voice %s has no sentence for %r" % (v, w) for w in missing]
+                pats = {}
+                for w in T.words:
+                    if (v, w) in T.voices:
+                        key = re.sub(r"\{\d\}", "{}", T.voices[(v, w)]["says"])
+                        if key in pats:
+                            bad.append("voice %s: %r and %r say the same thing" % (v, w, pats[key]))
+                        pats[key] = w
+                if missing:
+                    continue
+                skins = [None] + sorted({r["skin"] for r in T.skins if r["voice"] == v})
+                for (n, s) in T.programs:
+                    for scope in [s] + [x for x in T.scopes if x.startswith(s + "/") or (s == "" and x)]:
+                        if T.program(n, scope) is not T.programs[(n, s)]:
+                            continue
+                        for sk in skins:
+                            bad += ["%s at %s in %s%s: %r reads back as %r" % (n, scope, v, "+" + sk if sk else "", line, got)
+                                    for line, got, want in round_trip(T, n, scope, v, sk)]
+        elif kind == "tiny_kaiju":
+            for a in _csv("activities.csv", T.rows):
+                if a["status"] != "covered" or (a.get("pack") and a["pack"] not in T.packs):
+                    continue   # an activity a pack covers is checked whenever that pack is loaded
+                if T.program(a["program"], a["scope"]) is None:
+                    bad.append("activity %r: no program %r at %s" % (a["activity"], a["program"], a["scope"]))
+                    continue
+                for line in render_steps(T, a["program"], a["scope"], "little"):
+                    n = len(re.sub(r'[*"()]', " ", line).split())
+                    if n > TINY_WORDS:
+                        bad.append("activity %r: %d words in %r" % (a["activity"], n, line))
+            for (n, s) in T.programs:
+                for line in render_steps(T, n, s, "little"):
+                    k = len(re.sub(r'[*"()]', " ", line).split())
+                    if k > TINY_WORDS:
+                        bad.append("%s at %s: %d words in %r" % (n, s, k, line))
+        elif kind == "expansions":
+            for n, r in expansions(T).items():
+                for sc in [x for x in r["scopes"].split("|") if x]:
+                    if sc not in T.scopes:
+                        bad.append("expansion %s names no scope %r" % (n, sc))
+                k = knows_of(T, n)
+                for (p, s) in T.programs:
+                    if s in k:
+                        for sc in [x for x in r["scopes"].split("|") if x and T.program(p, x) is T.programs[(p, s)]]:
+                            lines = render_steps(T, p, sc, "little", k)
+                            bad += ["expansion %s can't say %s at %s by itself: %r" % (n, p, sc, l) for l in lines if "Big one" in l]
+        res.append((cid, not bad, bad))
+    return res
+
+
+# ---------------------------------------------------------------------------------------------------- views
+def build(T, out=os.path.join(HERE, "views")):
+    os.makedirs(out, exist_ok=True)
+    parts = ["# Derpish: every program in words", "",
+             "Generated by `python modules/derpish/derpish.py build` from the rows; change the rows, not this file.", ""]
+    shown = set()
+    for (n, s) in sorted(T.programs, key=lambda k: (k[1].count("/"), k[1], k[0])):
+        if n in shown:
+            continue
+        shown.add(n)
+        scopes = [s] + sorted(x for x in T.scopes if x.startswith(s + "/") and x.count("/") == 2)
+        for sc in scopes if s == "healthcare" and n in ("member months", "stay money by month") else [s]:
+            parts += [explain(T, n, sc), ""]
+    with open(os.path.join(out, "EXPLAIN.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(parts))
+    with open(os.path.join(out, "nests.csv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["child", "parent", "nests", "witness"], lineterminator="\n")
+        w.writeheader()
+        for r in nests(T):
+            w.writerow(dict(r, nests="yes" if r["nests"] else "no"))
+    ex = expansions(T)
+    reached = {n: reach(T, n) for n in ex}
+    with open(os.path.join(out, "expansions.csv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["expansion", "home", "programs", "terms", "own programs", "own terms", "own settings"])
+        for n, r in ex.items():
+            others = [set().union(*[reached[o][i] for o in ex if o != n]) for i in range(3)]
+            p, t, c = reached[n]
+            w.writerow([n, r["home"], len(p), len(t)] + ["|".join(sorted(x - o)) for x, o in zip((p, t, c), others)])
+    with open(os.path.join(out, "ladder.csv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["rung", "program", "scope", "steps", "programs inside", "settings", "big words", "owners"])
+        for r in ladder(T):
+            w.writerow([r["rung"], r["program"], r["scope"], r["steps"], r["inside"], r["settings"], "|".join(r["big"]), "|".join(r["owners"])])
+    with open(os.path.join(out, "promotions.csv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["pattern", "proposed tier", "packs", "found in"])
+        for sh, tier, places in propose_core(T):
+            w.writerow([sh, tier, "|".join(sorted({o for o, _p, _s in places})), "|".join("%s @ %s" % (p, s) for _o, p, s in places)])
+    with open(os.path.join(out, "pack-shelf.csv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["word", "pack", "version", "scope", "what"])
+        for word, hits in sorted(pack_index().items()):
+            for h in sorted(hits):
+                w.writerow([word] + list(h))
+    write_learn_js(T, os.path.join(out, "derpish-learn.js"))
+    if out == os.path.join(HERE, "views"):
+        import slices
+        slices.build(T, os.path.join(out, "slices"))
+
+
+def _slug(x):
+    return re.sub(r"[^a-z0-9]+", "-", x.lower()).strip("-")
+
+
+def write_learn_js(T, path):
+    """A small browser file, generated from the rows: window.DERPISH.understand(text) says which words of an ask are
+    basic Derpish, which are not, and which packs cover those; window.DERPISH.learn(pack) gives that pack's rows and
+    the kits (screen pieces) it brings, as kit:<name>. The Groovy studio calls these (thread: Studio suite)."""
+    known = sorted({w.lower() for w in T.lexicon} | set(T.words) | {t for (_s, t) in T.terms} | {n for (n, _s) in T.programs})
+    packs = {}
+    for name in sorted(os.listdir(PACKS)):
+        d = os.path.join(PACKS, name)
+        if not os.path.isdir(d) or name.startswith(("_", "zz")):
+            continue
+        rows = [{"table": t[:-4], "row": r} for t in ("terms.csv", "programs.csv", "steps.csv", "context.csv", "scopes.csv")
+                for r in _csv(t, d)]
+        kits = [dict(u, id="kit:" + _slug(u["collection"])) for u in pack_ux(name)]
+        packs[name] = {"info": pack_info(name), "rows": rows, "kits": kits}
+    shelf = {w: sorted({h[0] for h in hits}) for w, hits in pack_index().items()}
+    js = r"""// Generated by modules/derpish/derpish.py build from the rows. Change the rows, not this file.
+(function (root) {
+  var KNOWN = new Set(%s), SHELF = %s, PACKS = %s;
+  function has(text, w) { return new RegExp("(^|[^\\w])" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\w])", "i").test(text); }
+  function understand(text, holding) {
+    holding = holding || [];
+    var low = String(text).toLowerCase(), words = low.match(/[a-z][a-z'-]*/g) || [];
+    var hits = Object.keys(SHELF).filter(function (w) { return !KNOWN.has(w) && has(low, w.toLowerCase()); })
+      .sort(function (a, b) { return b.length - a.length; });
+    var packs = [];
+    hits.forEach(function (w) { SHELF[w].forEach(function (p) { if (packs.indexOf(p) < 0 && holding.indexOf(p) < 0) packs.push(p); }); });
+    return { known: words.filter(function (w) { return KNOWN.has(w); }),
+             unknown: hits.concat(words.filter(function (w) { return !KNOWN.has(w) && !hits.some(function (h) { return h.indexOf(w) >= 0; }); })),
+             packs: packs };
+  }
+  function learn(pack) { var p = PACKS[pack]; return p ? { pack: pack, info: p.info, rows: p.rows, kits: p.kits } : null; }
+  root.DERPISH = { understand: understand, learn: learn, packs: function () { return Object.keys(PACKS); } };
+  if (typeof module !== "undefined") module.exports = root.DERPISH;
+})(typeof window !== "undefined" ? window : globalThis);
+""" % (json.dumps(known), json.dumps(shelf, sort_keys=True), json.dumps(packs, sort_keys=True))
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(js)
+
+
+# ---------------------------------------------------------------------------------------------------- command line
+def _jsonable(v):
+    if isinstance(v, (D,)):
+        return v.isoformat()
+    if isinstance(v, dict):
+        return {k: _jsonable(x) for k, x in v.items()}
+    if isinstance(v, (list, tuple, set)):
+        return [_jsonable(x) for x in v]
+    return v
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    e = sub.add_parser("explain"); e.add_argument("program"); e.add_argument("--scope")
+    r = sub.add_parser("run"); r.add_argument("program"); r.add_argument("--scope", required=True); r.add_argument("--json", required=True)
+    d = sub.add_parser("distinguish"); d.add_argument("a"); d.add_argument("b"); d.add_argument("--scope", default="healthcare")
+    d.add_argument("--scope-b"); d.add_argument("--space", default="spans", choices=["days", "spans", "lines"])
+    sub.add_parser("nests"); sub.add_parser("check"); sub.add_parser("build")
+    a = ap.parse_args(argv)
+    T = Language()
+    if a.cmd == "explain":
+        print(explain(T, a.program, a.scope))
+    elif a.cmd == "run":
+        x = json.loads(a.json)
+        if "day" in x:
+            x["day"] = D.fromisoformat(x["day"])
+        print(json.dumps(_jsonable(run(T, a.program, a.scope, x)), indent=1))
+    elif a.cmd == "distinguish":
+        sb = a.scope_b or a.scope
+        print(say_difference(T, a.a, a.b, a.scope, sb, distinguish(T, a.a, a.b, a.scope, sb, a.space)))
+    elif a.cmd == "nests":
+        for r in nests(T):
+            print("%-14s inside %-14s %s %s" % (r["child"], r["parent"], "yes" if r["nests"] else "no ", r["witness"]))
+    elif a.cmd == "check":
+        fails = 0
+        for cid, ok, bad in check(T):
+            print("%s %s%s" % (cid, "ok" if ok else "FAIL", "" if ok else ": %d" % len(bad)))
+            for b in bad[:40]:
+                print("   ", b)
+            fails += not ok
+        return 1 if fails else 0
+    elif a.cmd == "build":
+        build(T)
+        print("wrote views/EXPLAIN.md, views/nests.csv and views/slices/")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

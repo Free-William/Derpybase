@@ -12,6 +12,10 @@ shell open. Never run `derpy uninstall --everything`. If a step fails, stop and 
 The installer sees that an agent is running it (`DERPY_AGENT=1`), takes the defaults, and starts Derpy Home in the
 background at the end, so your shell comes straight back.
 
+The defaults leave nothing running on its own: no self-updating and no waking of agents. Turn either on only if
+the person says yes to it in their own words, by adding `DERPY_AUTO_UPDATE=1` or `DERPY_WAKE=1` to the line below (or
+later, in their own terminal: `derpy update --auto on`, `derpy agents --wake on`).
+
 **Windows (PowerShell):**
 
 ```powershell
@@ -65,6 +69,50 @@ If the person already has a **Switchboard Bus** folder in their Drive (the DERPY
 it rather than making a new **DERPYBase Link** folder. Adding a computer to it is signed as the person's own writer,
 which is why a person, not an agent, asks for it.
 
+### A front PC: a small computer that drives the bigger ones
+
+When this is a small or low-power computer that the person uses as their screen and keyboard for bigger ones, install
+the light way and make it a front PC instead of a full one. It may be the first thing ever installed on it, so go
+one step at a time and tell the person what each step did:
+
+**If you can't run commands in this computer's own PowerShell** (the Claude app's shell is a Linux VM, and computer
+use won't type into terminals), don't hand the person commands. Save
+[`launchers/Make this PC a front door.bat`](launchers/Make%20this%20PC%20a%20front%20door.bat) from
+`https://raw.githubusercontent.com/Free-William/Derpybase/master/installer/launchers/Make%20this%20PC%20a%20front%20door.bat`
+onto their Desktop (a folder they let you write to), and ask them to double-click it. It does steps 2 to 4 below
+and shows the bigger computer's answer. That double-click is their only step. If they let you read their link folder
+in Drive, you can watch for the answer there too.
+
+1. **Check the shared folder first.** Google Drive for desktop (or OneDrive, Dropbox) must be signed in to the same
+   account as the bigger computers, and their link folder must be visible (on Windows usually `G:\My Drive\Switchboard
+   Bus` or `G:\My Drive\DERPYBase Link`). If it isn't there, stop and tell the person: the front PC can't join without it.
+2. **Install, light.** Standard library only, a few MB, no admin rights. Your app will ask the person once, because
+   the installer writes outside your folder:
+
+   ```powershell
+   $env:DERPY_AGENT=1; $env:DERPY_CORE=1; irm https://raw.githubusercontent.com/Free-William/Derpybase/master/installer/install.ps1 | iex
+   ```
+
+   (Mac or Linux: end the install line with `DERPY_AGENT=1 sh -s -- --core`.)
+3. **Make it a front PC**, in a new shell so `derpy` is on the PATH: `derpy front --name smallpc` (any short name).
+   It joins the link a bigger computer already made (it never starts one), shows as `[front]` in `derpy connected`,
+   wakes no helpers here, keeps the community voices off this computer, tells the link its home-network address,
+   and writes a paragraph into AGENTS.md telling every agent here to hand heavy work over.
+4. **Hand work over:** `derpy ask beast --from claude -- what you need`. The bigger computer's helpers wake for it
+   (within about five minutes) and the answer comes back in `derpy inbox` and the team folder.
+
+The settings are rows in [`profiles.csv`](profiles.csv). Nothing above listens on the network: it all goes through the
+shared folder.
+
+**Seeing a bigger computer's Home live (the LAN view).** Off by default. On the bigger computer, the person (or an
+agent there, with the person's yes) runs `derpy share on --for smallpc`. It prints, in plain words, what it opens:
+one port on that computer's home-network address, for the front PC's address only, with its own pairing code, and a
+Windows Firewall rule for that one address on Private networks only. Adding the firewall rule needs an
+administrator: if the shell isn't one, `derpy share on` prints the one `netsh` line to run in an admin PowerShell.
+Then, on the front PC: `derpy view beast` opens it in the browser. `derpy share off` on the bigger computer closes the
+port, removes the rule and retires the pairing code. What it may and may not reach is rows in
+[`share-rows.csv`](share-rows.csv): never the little door, installs or helper sign-ins.
+
 ## 3. Which app, which folder, which mode
 
 `derpy agents` prints the setup for each agent app: where to get it, which folder to open, and which permission mode
@@ -109,6 +157,20 @@ that names it (`claude on beast: ...`, `claude, ...`, `@claude`) or says urgent;
 [`wake-signals.csv`](wake-signals.csv). Everything below its tier is marked seen and logged as a skip, so it costs no
 tokens. A bus row switches tiers on every box, once per ask: `mem:cloud/wake` (or `mem:will/wake`), mem_type
 `reference`, body like `claude listen, codex full` (`on` and `off` still work).
+
+## Fetching code offline: the host-synced read-only mirror
+
+The five-minute check keeps a read-only bare mirror at `<workspace>/.derpy/repo-mirror.git` (`/work/.derpy/repo-mirror.git`
+inside a container), driven by rows in [`mirror-refs.csv`](mirror-refs.csv) (`ref_pattern,max_age_days,why`). Sandboxed
+agents fetch and clone only from this mirror, never from GitHub directly, and never push to it.
+
+- Without `derpy` (containers, Windows AppContainer, or any shell): use the workspace-local bridge staged at
+  `<workspace>/.derpy/mirror.py` (`/work/.derpy/mirror.py` in a container):
+  `python3 /work/.derpy/mirror.py list`,
+  `python3 /work/.derpy/mirror.py clone /work/.sandbox/repos/my-work`, and
+  `python3 /work/.derpy/mirror.py fetch <branch> --clone /work/.sandbox/repos/my-work`
+  (tries direct git transport first and falls back to an incremental bundle bridge where local-directory git transport is blocked)
+- With `derpy`: `derpy mirror list`, `derpy mirror clone <dir>`, and `derpy mirror fetch <branch>`
 
 ## Publishing code: one answer
 

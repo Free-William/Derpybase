@@ -1,0 +1,12 @@
+scope,key,kind,value,source
+healthcare/population health,date form,text,iso,data/examples/gearwell answer_key (days written year-month-day)
+healthcare/population health,prevention field,text,pqi,answer_key/discharges.csv header (AHRQ PQI number or blank)
+healthcare/population health,came through field,text,via_ed,answer_key/discharges.csv header
+healthcare/population health,yes mark,text,1,answer_key flags are written 1 for yes
+healthcare/population health,tier field,text,risk_tier,answer_key/member_year.csv header
+healthcare/population health,high tiers,list,3 next 15%|4 top 5%,score.py risk tiers by quantile of the year's risk score
+healthcare/population health,frailty field,text,hfrs_band,answer_key/member_year.csv header (Hospital Frailty Risk Score band)
+healthcare/population health,frail bands,list,high,"HFRS band high: a score over 15 (Gilbert et al., 2018)"
+healthcare/population health,first day field,text,discharge_date,answer_key/discharges.csv header
+healthcare/population health,second day field,text,next_admit_date,answer_key/discharges.csv header
+healthcare/population health,days allowed,number,31,"CMS-style 30-day window: the day out and the next 30 days, so at most 31 days counted"

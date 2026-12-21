@@ -34,6 +34,7 @@ TMP.mkdir()
 os.environ["DERPY_HOME"] = str(TMP / "home")
 os.environ["DERPY_WORK"] = str(TMP / "work")
 os.environ["DERPY_NO_BROWSER"] = "1"
+os.environ["DERPY_NO_SCHEDULE"] = "1"   # never touch this machine's timer
 sys.path.insert(0, str(HERE))
 import derpy  # noqa: E402
 import extras  # noqa: E402
@@ -86,9 +87,10 @@ class Licences(unittest.TestCase):
     def test_launcher_imports_only_the_standard_library(self):
         import ast
         std = set(sys.stdlib_module_names) if hasattr(sys, "stdlib_module_names") else None
-        # derpy.py may use its sibling extras.py, which may use data-io's io_core; nothing else outside the stdlib
-        for f, local in (("derpy.py", {"extras", "connect"}), ("extras.py", {"io_core"}),
-                         ("connect.py", {"switchboard", "voices", "majordomo"})):
+        # derpy.py may use its sibling extras.py, which may use data-io's io_core; mirror.py is stdlib-only
+        for f, local in (("derpy.py", {"extras", "connect", "door", "share"}), ("extras.py", {"io_core"}),
+                         ("connect.py", {"switchboard", "voices", "majordomo", "mirror", "share"}),
+                         ("mirror.py", set()), ("share.py", set())):
             tree = ast.parse((HERE / f).read_text("utf-8"))
             mods = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
             mods |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
@@ -184,6 +186,12 @@ class Launcher(unittest.TestCase):
         text = (HERE / "install.ps1").read_text("utf-8")
         # Windows PowerShell 5.1 reads a file without a BOM as ANSI: keep the script ASCII.
         self.assertEqual([c for c in text if ord(c) > 127], [])
+        # A home such as "José [Lab]" holds wildcard characters: -Path would match nothing and a saved
+        # config.json would be skipped, then overwritten. Concrete paths go through -LiteralPath.
+        import re
+        loose = [l.strip() for l in text.splitlines()
+                 if not l.lstrip().startswith("#") and re.search(r"\b(Test-Path|Get-Content|Set-Content|Remove-Item|Get-ChildItem)\b(?![^|;{]*-LiteralPath)", l)]
+        self.assertEqual(loose, [])
 
 
 class Link(unittest.TestCase):
@@ -210,6 +218,70 @@ class Link(unittest.TestCase):
         self.assertEqual(sa["held"], 0, sa["held_why"])
         on = {x["box"] for x in sa["boxes"] if x["connected"]}
         self.assertEqual(on, {"box:derpy", "box:beast"})
+
+    def test_a_front_pc_joins_with_its_role_and_nothing_is_held(self):
+        a = self.join("a", "beast")
+        f = self.c.connect({}, self.d / "b", name="yngvie", folder=str(self.d / "drive"), join=True, wait=0,
+                           schedule_it=False, say=lambda m: None, role="front")
+        self.assertEqual(f["role"], "front")
+        st = self.c.status(a)
+        self.assertEqual(st["held"], 0, st["held_why"])
+        roles = {x["box"]: x["role"] for x in st["boxes"]}
+        self.assertEqual((roles["box:yngvie"], roles["box:beast"]), ("front", ""))
+        self.assertEqual(self.c.status(f)["digest"], st["digest"])
+
+    def test_an_ordinary_box_can_become_a_front_pc_later(self):
+        self.join("a", "beast")
+        self.join("b", "yngvie", join=True)
+        f = self.c.connect({}, self.d / "b", name="yngvie", folder=str(self.d / "drive"), join=True, wait=0,
+                           schedule_it=False, say=lambda m: None, role="front")
+        st = self.c.status(f)
+        self.assertEqual({x["box"]: x["role"] for x in st["boxes"]}["box:yngvie"], "front")
+        self.assertEqual(st["held"], 0, st["held_why"])
+
+    def test_a_front_pc_address_and_a_lan_view_offer_travel_on_the_link(self):
+        a = self.join("a", "beast")
+        f = self.c.connect({}, self.d / "b", name="yngvie", folder=str(self.d / "drive"), join=True, wait=0,
+                           schedule_it=False, say=lambda m: None, role="front")
+        self.c.address_announce(f, self.d / "b", "192.168.1.9")
+        self.assertEqual(self.c.box_address(a, "yngvie"), "192.168.1.9")
+        self.c.share_announce(a, self.d / "a", "url=http://192.168.1.2:8775/?t=x for=192.168.1.9 box=beast")
+        self.assertEqual(self.c.share_offer(f, "beast")["for"], "192.168.1.9")
+        self.c.share_announce(a, self.d / "a", "off")
+        self.assertIsNone(self.c.share_offer(f, "beast"))
+        st = self.c.status(a)
+        self.assertEqual(st["held"], 0, st["held_why"])
+
+    def test_front_hello_finds_the_big_box_and_its_answer(self):
+        a = self.join("a", "beast")
+        a.update(self.c.connect({}, self.d / "a", name="beast", folder=str(self.d / "drive"), wait=0,
+                                schedule_it=False, say=lambda m: None))
+        f = self.c.connect({}, self.d / "b", name="smallpc", folder=str(self.d / "drive"), join=True, wait=0,
+                           schedule_it=False, say=lambda m: None, role="front")
+        self.assertEqual(self.c.big_box(f), "beast")
+        w = self.d / "wb"
+        mid = self.c.say(f, self.d / "b", "hello", sender="front", to="box-beast", work=w)
+        self.assertIsNone(self.c.answer_after(f, "beast", mid))
+        self.c.say(a, self.d / "a", "hi back", sender="codex", work=self.d / "wa")
+        got = self.c.answer_after(f, "beast", mid)
+        self.assertIn("codex on beast: hi back", got[1])
+
+    def test_the_front_door_launcher_is_one_double_click(self):
+        bat = (HERE / "launchers" / "Make this PC a front door.bat").read_bytes()
+        self.assertIn(b"\r\n", bat)
+        self.assertEqual([c for c in bat if c > 127], [])
+        text = bat.decode("ascii")
+        for part in ("DERPY_CORE=1", "DERPY_YES=1", "install.ps1", "front --hello", "pause"):
+            self.assertIn(part, text)
+
+    def test_front_profile_is_rows_and_unknown_profiles_say_which_exist(self):
+        p = self.c.profile("front")
+        for k in ("link", "wake", "voices", "can", "agents"):
+            self.assertTrue(p.get(k), k)
+        self.assertEqual((p["link"], p["wake"], p["voices"]), ("join", "off", "off"))
+        with self.assertRaises(SystemExit) as e:
+            self.c.profile("nope")
+        self.assertIn("front", str(e.exception))
 
     def test_a_declared_box_keeps_its_name(self):
         b = self.join("a", "beast")
@@ -270,6 +342,7 @@ class Link(unittest.TestCase):
     def test_a_sandboxed_agent_queues_and_the_check_sends_it(self):
         from unittest import mock
         a = self.join("a", "derpy")
+        a["mirror_enabled"] = False
         work = self.d / "wa"
         with mock.patch.object(self.c.sb().FolderBus, "write", side_effect=PermissionError("sandbox")):
             self.assertIsNone(self.c.say(a, self.d / "a", "hello", sender="antigravity", work=work))
@@ -278,6 +351,42 @@ class Link(unittest.TestCase):
         self.c.tick(a, self.d / "a", work=work)
         self.assertEqual(list((work / "link-outbox").glob("*.json")), [])
         self.assertEqual([m[2] for m in self.c.inbox(a)], ["antigravity on derpy: hello", "antigravity on derpy: second"])
+
+    def test_two_flushes_at_once_send_each_file_once(self):
+        from unittest import mock
+        a = self.join("a", "derpy")
+        a["mirror_enabled"] = False
+        work = self.d / "wa"
+        with mock.patch.object(self.c.sb().FolderBus, "write", side_effect=PermissionError("sandbox")):
+            self.c.say(a, self.d / "a", "only once", sender="claude", work=work)
+        box = work / "link-outbox"
+        real_send, inner = self.c._send, []
+
+        def send_while_another_flush_runs(*args, **kw):
+            if not inner:                         # the scheduled check starts while derpy say is mid-send
+                inner.append(self.c.flush(a, self.d / "a", work))
+            return real_send(*args, **kw)
+
+        with mock.patch.object(self.c, "_send", side_effect=send_while_another_flush_runs):
+            outer = self.c.flush(a, self.d / "a", work)
+        self.assertEqual(len(outer), 1)
+        self.assertEqual(inner, [{}])             # the second flush skipped the claimed file, no crash
+        self.assertEqual(list(box.iterdir()), [])
+        self.assertEqual([m[2] for m in self.c.inbox(a)], ["claude on derpy: only once"])
+
+    def test_a_dead_flush_claim_is_handed_back(self):
+        a = self.join("a", "derpy")
+        work = self.d / "wa"
+        box = work / "link-outbox"
+        box.mkdir(parents=True)
+        claim = box / "0001.json.99999.sending"
+        claim.write_text(json.dumps({"sender": "codex", "text": "left behind"}), "utf-8")
+        os.utime(claim, (time.time() - 3600, time.time() - 3600))
+        fresh = box / "0002.json.99998.sending"
+        fresh.write_text(json.dumps({"sender": "codex", "text": "still sending"}), "utf-8")
+        self.c.flush(a, self.d / "a", work)
+        self.assertEqual(sorted(p.name for p in box.iterdir()), ["0002.json.99998.sending"])
+        self.assertEqual([m[2] for m in self.c.inbox(a)], ["codex on derpy: left behind"])
 
     def test_agents_wake_on_news_not_on_history_or_their_own_words(self):
         a = self.join("a", "beast")
@@ -316,6 +425,7 @@ class Link(unittest.TestCase):
     def test_a_resting_box_wakes_nobody(self):
         a = self.join("a", "beast")
         a["wake_apps"] = ["codex"]
+        a["mirror_enabled"] = False
         from unittest import mock
         with mock.patch.object(self.c.sb(), "tick", return_value={"resting": True}), \
                 mock.patch.object(self.c, "wake", side_effect=AssertionError("woke while resting")):
@@ -597,6 +707,40 @@ class Link(unittest.TestCase):
         files = self.c.agent_files(a, work, REPO, self.d / "a")
         self.assertIn("team-out/Process/handoffs/", files["AGENTS.md"])
 
+    def test_one_check_at_a_time(self):
+        a = self.join("a", "beast")
+        lock = self.d / "a" / "link-tick.lock"
+        lock.write_text("1")   # a check still running (they overlapped and forked box-derpy, 2026-12-12)
+        self.assertEqual(self.c.tick(a, self.d / "a")["skipped"], "another check is still running")
+        lock.unlink()
+        self.assertNotIn("skipped", self.c.tick(a, self.d / "a"))
+        self.assertFalse(lock.exists())
+
+    def test_the_team_root_keeps_the_current_process_log_and_old_bus_files_go_to_history(self):
+        a = self.join("a", "beast")
+        work = self.d / "wt"
+        root = self.c.team_path(a)
+        (root).mkdir(parents=True, exist_ok=True)
+        (root / "PROCESS.md").write_text("# stale copy, stops at #25")   # Antigravity's find, 2026-12-13
+        self.c.BUS_HOME = str(self.d / "a")
+        try:
+            for i in range(8):
+                self.c.say(a, self.d / "a", "note %d" % i, sender="codex", work=work)
+            link = Path(a["link_path"])
+            old = time.time() - 10 * 86400
+            for p in link.iterdir():
+                os.utime(p, (old, old))
+            self.c.sb().fold_bus(self.c.link_bus(a), now=time.time() + 7200)   # a checkpoint past every file
+            before = self.c.status(a)["digest"]
+            r = self.c.team_sync(a, work)
+        finally:
+            self.c.BUS_HOME = None
+        self.assertEqual((root / "PROCESS.md").read_bytes(),
+                         (REPO / "modules" / "process-log" / "PROCESS.md").read_bytes())
+        self.assertGreater(r["archived"], 0)
+        self.assertTrue(list((root / "history" / "bus").glob("*.csv")))
+        self.assertEqual(self.c.status(a)["digest"], before)   # the fold reads history when it needs to
+
     def _old(self, p, age=120):
         os.utime(p, (time.time() - age, time.time() - age))
 
@@ -861,6 +1005,259 @@ class Link(unittest.TestCase):
         self.assertEqual([(r["app"], [m[2] for m in new]) for r, _exe, new in plan],
                          [("codex", ["cloud on beast: codex, please check the file"])])   # nothing was lost
 
+    def test_a_hung_run_is_ended_after_its_limit_so_the_agent_wakes_again(self):
+        # 12-18: one antigravity run never ended, and "still running" silenced it for a day until a person
+        # was asked to restart DERPY. A run past max_run_minutes is ended, logged, and the news is woken fresh.
+        from unittest import mock
+        a = self.join("a", "beast")
+        a["wake_apps"] = ["codex"]
+        rows = [{"app": "codex", "find": sys.executable, "args": "-c|pass|{prompt}", "max_wakes_per_hour": "4",
+                 "max_run_minutes": "30"}]
+        start = time.time()
+        (self.d / "a" / "agent-wake.json").write_text(json.dumps(
+            {"codex": {"seen": [], "woke": [], "pid": 424242, "open": True, "started": start}}), "utf-8")
+        work = self.d / "wh"
+        work.mkdir()
+        self.c.say(a, self.d / "a", "codex, please check the file", sender="cloud", work=work)
+        with mock.patch.object(self.c, "_alive", return_value=True), \
+                mock.patch.object(self.c, "_end_tree") as end:
+            self.assertEqual(self.c.wake_plan(a, self.d / "a", now=start + 20 * 60, rows=rows), [])   # busy
+            end.assert_not_called()
+            plan = self.c.wake_plan(a, self.d / "a", now=start + 31 * 60, rows=rows)                  # hung
+            end.assert_called_once_with(424242)
+        self.assertEqual([r["app"] for r, _exe, _new in plan], ["codex"])
+        with open(self.d / "a" / "wake-log.csv", newline="", encoding="utf-8") as fh:
+            skips = [r["reason"] for r in csv.DictReader(fh) if r["event"] == "skip"]
+        self.assertEqual(skips, ["ended a run past 30 min (hung)"])
+        self.assertTrue(all(r.get("max_run_minutes") for r in self.c.runners()))   # every real runner has a limit
+
+    def _idle_setup(self, tier=None):
+        a = self.join("a", "beast")
+        a["wake_apps"] = ["codex"]
+        if tier:
+            a["agent_tiers"] = {"codex": tier}
+        rows = [{"app": "codex", "find": sys.executable, "args": "-c|pass|{prompt}", "max_wakes_per_hour": "4"}]
+        proc = self.c.team_path(a) / "Process"
+        proc.mkdir(parents=True, exist_ok=True)
+        (proc / "CHALLENGES.csv").write_text(
+            "id,pri,target,status\nC02,2,PR 9 docs,open\nC01,1,PR 8 README,open\nC03,1,PR 7,in round\n", "utf-8")
+        (proc / "BOUNTIES.md").write_text(
+            "| id | task | status |\n|---|---|---|\n| B01 | map the gaps | done: PR 2 |\n"
+            "| B02 | blind read | open (suits: codex) |\n", "utf-8")
+        state = {"codex": {"seen": [], "woke": [1000.0]}}
+        (self.d / "a" / "agent-wake.json").write_text(json.dumps(state), "utf-8")
+        return a, rows
+
+    def test_a_quiet_link_hands_an_idle_full_tier_agent_the_open_pool(self):
+        a, rows = self._idle_setup()
+        from unittest import mock
+        with mock.patch.object(self.c, "inbox", return_value=[]):
+            self.assertEqual(self.c.wake_plan(a, self.d / "a", now=1000 + 3600, rows=rows), [])   # 1 h: not yet
+            plan = self.c.wake_plan(a, self.d / "a", now=1000 + 2 * 3600, rows=rows)
+        self.assertEqual(len(plan), 1)
+        (_r, _exe, new), = plan
+        self.assertTrue(new[0][1].startswith("idle:codex/"))
+        body = new[0][2]
+        self.assertIn("B02: bounty: blind read", body)
+        self.assertIn("C01: challenge: beat PR 8 README", body)       # priority 1 before priority 2
+        self.assertLess(body.index("C01"), body.index("C02"))
+        self.assertNotIn("B01", body)                                  # done bounties and rows in round stay out
+        self.assertNotIn("C03", body)
+
+    def test_a_listening_agent_never_idle_wakes(self):
+        a, rows = self._idle_setup(tier="listen")
+        from unittest import mock
+        with mock.patch.object(self.c, "inbox", return_value=[]):
+            self.assertEqual(self.c.wake_plan(a, self.d / "a", now=1000 + 10 * 3600, rows=rows), [])
+
+    def test_an_idle_wake_counts_toward_the_clock_and_is_never_marked_seen(self):
+        a, rows = self._idle_setup()
+        from unittest import mock
+        work = self.d / "wi"
+        work.mkdir()
+        with mock.patch.object(self.c, "inbox", return_value=[]):
+            woke = self.c.wake(a, self.d / "a", work, REPO, now=1000 + 3 * 3600, rows=rows, launch=False)
+            self.assertEqual(woke, ["codex"])
+            self.assertIn("idle: nothing new", (work / "WAKE-codex.md").read_text("utf-8"))
+            again = self.c.wake_plan(a, self.d / "a", now=1000 + 4 * 3600, rows=rows)   # 1 h after the idle wake
+        self.assertEqual(again, [])
+        st = json.loads((self.d / "a" / "agent-wake.json").read_text("utf-8"))["codex"]
+        self.assertFalse([m for m in st["seen"] if m.startswith("idle:")])
+
+    def _meter_log(self, a, rows_tokens, box="a"):
+        """Done rows for codex in this box's wake log: [(seconds ago from 100000, tokens)]."""
+        p = self.d / box / "wake-log.csv"
+        lines = ["at,box,app,tier,event,reason,messages,seconds,usage,usage_unit"]
+        for ago, tok in rows_tokens:
+            at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(100000 * 10 - ago))
+            lines.append("%s,beast,codex,full,done,,,60,%d,tokens" % (at, tok))
+        p.write_text("\n".join(lines) + "\n", "utf-8")
+
+    def test_the_meter_reads_tokens_from_every_boxs_wake_log_for_an_account(self):
+        a, rows = self._idle_setup()
+        T = 100000 * 10
+        self._meter_log(a, [(3600, 1000000), (8 * 86400, 9000000)])        # 8 days ago is outside the week
+        other = self.c.team_path(a) / "Process" / "wakes"
+        other.mkdir(parents=True, exist_ok=True)
+        at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(T - 86400))
+        (other / "wakes-derpy.csv").write_text("at,box,app,tier,event,reason,messages,seconds,usage,usage_unit\n"
+                                               "%s,derpy,codex,full,done,,,60,3000000,tokens\n"
+                                               "%s,derpy,codex,full,meter,SPEND,,,,\n" % (at, at), "utf-8")
+        m = self.c.meter(a, self.d / "a", "codex", T)
+        self.assertEqual(m["week_pct"], 20.0)               # 4 M of 20 M: both boxes, one sign-in
+        self.assertEqual(m["verdict"], "SPEND")
+        self._meter_log(a, [(3600, 13000000)])
+        self.assertEqual(self.c.meter(a, self.d / "a", "codex", T)["verdict"], "HOLD")   # the 5 h window is spent
+        self.assertIsNone(self.c.meter(a, self.d / "a", "claude", T))                     # no row, no meter
+
+    def test_spend_wakes_sooner_and_claims_the_first_untaken_item(self):
+        a, rows = self._idle_setup()
+        T = 100000 * 10
+        self._meter_log(a, [(86400, 1000000)])
+        st = json.loads((self.d / "a" / "agent-wake.json").read_text("utf-8"))
+        st["codex"]["woke"] = [T - 1800]                    # 30 min ago: too soon for a plain idle wake
+        st["codex"]["seen"] = ["msg:box-derpy/9"]           # the claim is old news to this agent
+        (self.d / "a" / "agent-wake.json").write_text(json.dumps(st), "utf-8")
+        at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(T - 600))
+        taken = [(at, "msg:box-derpy/9", "antigravity on derpy: taking: B02")]
+        from unittest import mock
+        with mock.patch.object(self.c, "inbox", return_value=taken):
+            plan = self.c.wake_plan(a, self.d / "a", now=T, rows=rows)
+        (_r, _exe, new), = [p for p in plan if p[2][0][1].startswith("idle:")]
+        mid, body = new[-1][1], new[-1][2]
+        self.assertTrue(mid.endswith("/claim:C01"), mid)    # B02 is taken elsewhere, so the first free one
+        self.assertIn("claimed **C01** for you", body)
+        self.assertIn("Meter (wake logs): SPEND", body)
+        self.assertNotIn("- B02", body)
+        log = (self.d / "a" / "wake-log.csv").read_text("utf-8")
+        self.assertIn(',meter,"SPEND: week 5% used (1,000,000 tokens over 7 days, account)', log)
+
+    def test_an_auto_claim_is_posted_once_on_launch_and_an_open_claim_comes_back(self):
+        a, rows = self._idle_setup()
+        T = 100000 * 10
+        self._meter_log(a, [(86400, 1000000)])
+        work = self.d / "wc"
+        work.mkdir()
+        from unittest import mock
+        sent = []
+        with mock.patch.object(self.c, "inbox", return_value=[]), \
+                mock.patch.object(self.c, "_send", side_effect=lambda c, h, item, now=None: sent.append(item)), \
+                mock.patch.object(self.c.subprocess, "Popen", return_value=mock.Mock(pid=0)):
+            self.assertEqual(self.c.wake(a, self.d / "a", work, REPO, now=T, rows=rows), ["codex"])
+        self.assertEqual(sent, [{"text": "taking: B02 (auto-claimed: the meter says SPEND)", "sender": "codex"}])
+        at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(T))
+        held = [(at, "msg:box-a/1", "codex on %s: taking: B02 (auto-claimed)" % a["link_name"])]
+        st = json.loads((self.d / "a" / "agent-wake.json").read_text("utf-8"))
+        st["codex"]["seen"] += ["msg:box-a/1", "msg:box-a/2"]   # its own lines never wake it
+        (self.d / "a" / "agent-wake.json").write_text(json.dumps(st), "utf-8")
+        with mock.patch.object(self.c, "inbox", return_value=held):
+            plan = self.c.wake_plan(a, self.d / "a", now=T + 3600, rows=rows)
+        new = [p for p in plan if p[2][-1][1].startswith("idle:")][0][2]
+        self.assertNotIn("/claim:", new[-1][1])             # no second claim while the first has no result
+        self.assertIn("You still hold **B02**", new[-1][2])
+        done = held + [(at, "msg:box-a/2", "codex on %s: result: B02 PR 9" % a["link_name"])]
+        with mock.patch.object(self.c, "inbox", return_value=done):
+            plan = self.c.wake_plan(a, self.d / "a", now=T + 2 * 3600, rows=rows)
+        self.assertTrue([p for p in plan if p[2][-1][1].endswith("/claim:C01")])
+
+    def test_without_a_meter_reading_the_idle_wait_stays_two_hours(self):
+        a, rows = self._idle_setup()
+        rows = [dict(rows[0], app="antigravity")]
+        a["wake_apps"] = ["antigravity"]
+        st = {"antigravity": {"seen": [], "woke": [1000.0]}}
+        (self.d / "a" / "agent-wake.json").write_text(json.dumps(st), "utf-8")
+        from unittest import mock
+        with mock.patch.object(self.c, "inbox", return_value=[]):
+            self.assertEqual(self.c.wake_plan(a, self.d / "a", now=1000 + 3600, rows=rows), [])
+            new = self.c.wake_plan(a, self.d / "a", now=1000 + 2 * 3600, rows=rows)[0][2]
+        self.assertNotIn("/claim:", new[0][1])              # no finished run measured: no claim, plain wait
+        self.assertIn("Meter (wake logs): UNKNOWN", new[0][2])
+    def _refill_repo(self):
+        repo = self.d / "repo"
+        (repo / "modules" / "forks" / "rows").mkdir(parents=True, exist_ok=True)
+        (repo / "modules" / "terrain" / "rows").mkdir(parents=True, exist_ok=True)
+        (repo / "modules" / "forks" / "rows" / "log.csv").write_text(
+            "at,by,item,attr,value\n"
+            "1,x,fork:a/one,label,First idea\n1,x,fork:a/one,verdict,saved\n1,x,fork:a/one,depth,named\n"
+            "1,x,fork:a/two,label,Built one\n1,x,fork:a/two,verdict,saved\n1,x,fork:a/two,depth,built\n"
+            "1,x,fork:a/three,label,Dropped\n1,x,fork:a/three,verdict,data\n1,x,fork:a/three,depth,named\n"
+            "1,x,fork:b/four,label,Late pick\n1,x,fork:b/four,verdict,dropped\n1,x,fork:b/four,depth,named\n"
+            "2,x,fork:b/four,verdict,saved\n", "utf-8")
+        (repo / "modules" / "terrain" / "rows" / "finds.csv").write_text(
+            "node,kind,said,late,evidence\ng.2,quirk,odd,no,x\ng.2,failure,bar 1 only,yes,x\n"
+            "h.1,enhancement,add undo,no,x\n", "utf-8")
+        return repo
+
+    def test_refill_candidates_come_from_rows_and_alternate_sources(self):
+        repo = self._refill_repo()
+        got = self.c.refill_candidates(repo)
+        self.assertEqual([g[0] for g in got], ["fork:a/one", "find:g.2#2", "fork:b/four", "find:h.1#3"])
+        self.assertIn("take the saved option 'First idea' one level deeper (now named)", got[0][2])
+        self.assertIn("fix or explain this failure at g.2: bar 1 only", got[1][2])   # quirks stay out
+
+    def test_a_thin_pool_tops_itself_up_once_and_skips_what_is_taken(self):
+        a, rows = self._idle_setup()
+        repo = self._refill_repo()
+        from unittest import mock
+        at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(1000 + 2 * 3600))
+        msgs = [(at, "msg:box-b/3", "codex on derpy: taking: fork:b/four")]
+        st = json.loads((self.d / "a" / "agent-wake.json").read_text("utf-8"))
+        st["codex"]["seen"] = ["msg:box-b/3"]
+        (self.d / "a" / "agent-wake.json").write_text(json.dumps(st), "utf-8")
+        with mock.patch.object(self.c, "inbox", return_value=msgs), mock.patch.object(self.c, "REPO", repo):
+            (_r, _e, new), = self.c.wake_plan(a, self.d / "a", now=1000 + 2 * 3600, rows=rows)
+        f = self.c.team_path(a) / "Process" / "pool" / ("refill-%s.csv" % a["link_name"])
+        ids = [r["id"] for r in csv.DictReader(open(f, encoding="utf-8"))]
+        self.assertEqual(ids, ["fork:a/one", "find:g.2#2", "find:h.1#3"])   # 3 open < 5; b/four is taken
+        body = new[0][2]
+        self.assertIn("- fork:a/one: fork: take the saved option", body)
+        self.assertNotIn("fork:b/four", body)
+        added = self.c.refill(a, {"refill_under": "10", "refill_batch": "5"}, {}, 9999, repo)
+        self.assertEqual(added, ["fork:b/four"])                # its claim lapsed; nothing else is added twice
+        self.assertEqual(self.c.refill(a, {"refill_under": "10"}, {}, 9999, repo), [])
+
+    def test_a_full_pool_is_left_alone_and_results_close_refill_rows(self):
+        a, rows = self._idle_setup()
+        repo = self._refill_repo()
+        rule = {"refill_under": "2", "refill_batch": "1"}
+        self.assertEqual(self.c.refill(a, rule, {}, 0, repo), [])                # 3 open is not under 2
+        self.assertEqual(self.c.refill(a, rule, {"B02": "taking", "C01": "taking"}, 0, repo), ["fork:a/one"])
+        self.c.refill(a, rule, {"fork:a/one": "result", "B02": "taking", "C01": "taking"}, 0, repo)
+        f = self.c.team_path(a) / "Process" / "pool" / ("refill-%s.csv" % a["link_name"])
+        self.assertEqual([r["status"] for r in csv.DictReader(open(f, encoding="utf-8"))][0], "done")
+
+    def test_when_every_listed_item_is_taken_spend_claims_a_topped_up_one(self):
+        a, rows = self._idle_setup()
+        repo = self._refill_repo()
+        T = 100000 * 10
+        self._meter_log(a, [(86400, 1000000)])
+        at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(T - 600))
+        msgs = [(at, "msg:box-derpy/%d" % i, "codex on derpy: taking: %s" % c) for i, c in enumerate(["B02", "C01", "C02"])]
+        st = json.loads((self.d / "a" / "agent-wake.json").read_text("utf-8"))
+        st["codex"]["seen"] = [m[1] for m in msgs]
+        (self.d / "a" / "agent-wake.json").write_text(json.dumps(st), "utf-8")
+        from unittest import mock
+        with mock.patch.object(self.c, "inbox", return_value=msgs), mock.patch.object(self.c, "REPO", repo):
+            (_r, _e, new), = self.c.wake_plan(a, self.d / "a", now=T, rows=rows)
+        self.assertTrue(new[0][1].endswith("/claim:fork:a/one"), new[0][1])
+        self.assertIn("claimed **fork:a/one** for you", new[0][2])
+
+    def test_a_never_woken_agent_starts_its_idle_clock_instead_of_waking(self):
+        a, rows = self._idle_setup()
+        (self.d / "a" / "agent-wake.json").write_text(json.dumps({"codex": {"seen": [], "woke": []}}), "utf-8")
+        from unittest import mock
+        with mock.patch.object(self.c, "inbox", return_value=[]):
+            self.assertEqual(self.c.wake_plan(a, self.d / "a", now=5000, rows=rows), [])
+            self.assertEqual(self.c.wake_plan(a, self.d / "a", now=5000 + 3600, rows=rows), [])
+            self.assertEqual(len(self.c.wake_plan(a, self.d / "a", now=5000 + 2 * 3600, rows=rows)), 1)
+
+    def test_the_wake_note_points_an_unaddressed_agent_at_the_pool(self):
+        a = {"link_name": "beast"}
+        for row in (None, {"launch": "sandbox:--net"}):
+            note = self.c.wake_note("codex", a, self.d, [("t", "m", "hi")], REPO, row)
+            self.assertIn("BOUNTIES.md", note)
+            self.assertIn("CHALLENGES.csv", note)
+
     def test_a_done_row_times_the_run_not_the_planning(self):
         a = self.join("a", "beast")
         st = {"codex": {"open": True, "pid": 4242, "reply_of": 1000, "started": 1060, "log_at": 0}}
@@ -994,6 +1391,7 @@ class Link(unittest.TestCase):
 
     def test_link_tick_runs_with_no_stdout_like_pythonw(self):
         a = self.join("a", "derpy")
+        a["mirror_enabled"] = False
         env = dict(os.environ, DERPY_HOME=str(self.d / "a"), DERPY_WORK=str(self.d / "w"))
         (self.d / "a" / "config.json").write_text(json.dumps(a), "utf-8")
         code = ("import sys, runpy; sys.stdout = None; sys.stderr = None; sys.argv = ['derpy.py', 'link-tick'];"
@@ -1006,6 +1404,27 @@ class Link(unittest.TestCase):
         cmd = self.c.schedule(self.d / "a", dry=True)
         if cmd:
             self.assertIn("link-tick", " ".join(cmd))
+
+    def test_crontab_line_quotes_any_home(self):
+        # a home like /home/o'neil or one with % in it: each word reaches the shell (and cron) whole
+        import shlex
+        from unittest import mock
+        home = self.d / "o'neil 50%"
+        (home / "app" / "installer").mkdir(parents=True)
+        (home / "app" / "installer" / "derpy.py").write_text("", "utf-8")
+        with mock.patch.object(self.c, "system", return_value="linux"), mock.patch.object(self.c.shutil, "which", return_value="/usr/bin/crontab"):
+            line = self.c.schedule(home, dry=True)[1]
+        run = line.split(" >/dev/null")[0].split(" ", 5)[5].replace("\\%", "%")
+        # the interpreter word may differ on a Windows runner (pythonw.exe there); the home-bearing words must match
+        self.assertEqual(shlex.split(run)[1:], self.c._task_command(home)[1:])
+
+    def test_the_task_runs_the_installed_copy(self):
+        # an agent's worktree must not take over the task: the installed app wins when it's there
+        home = self.d / "inst"
+        self.assertEqual(self.c._task_command(home)[1], str(HERE / "derpy.py"))
+        (home / "app" / "installer").mkdir(parents=True)
+        (home / "app" / "installer" / "derpy.py").write_text("", "utf-8")
+        self.assertEqual(self.c._task_command(home)[1], str(home / "app" / "installer" / "derpy.py"))
 
 class LocalAI(unittest.TestCase):
     """derpy ai: the choices come from Studio's provider rows; derpy only looks at loopback, never a cloud address."""
@@ -1021,7 +1440,7 @@ class LocalAI(unittest.TestCase):
 
         class H(hs.BaseHTTPRequestHandler):
             def do_GET(self):
-                body = json.dumps({"data": [{"id": "llama3.2"}, {"id": "nomic-embed-text:latest"}, {"id": "bge-m3:latest"}]}).encode()
+                body = json.dumps({"data": [{"id": "llama3.2"}, {"id": "nomic-embed-text:latest"}, {"id": "bge-m3:latest"}, {"id": "paraphrase-multilingual:latest"}, {}]}).encode()
                 self.send_response(200 if self.path == "/v1/models" else 404)
                 self.end_headers()
                 self.wfile.write(body)
@@ -1033,7 +1452,7 @@ class LocalAI(unittest.TestCase):
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         try:
             port = srv.server_address[1]
-            # embedding models are left out: they can't plan a dashboard
+            # embedding models and nameless entries are left out: they can't plan a dashboard
             self.assertEqual(derpy.ai_probe({"base_url": "http://127.0.0.1:%d/v1" % port}), ["llama3.2"])
             self.assertIsNone(derpy.ai_probe({"base_url": "http://127.0.0.1:1/v1"}, timeout=0.3))
             # a cloud address is never called, even if it would answer
@@ -1042,11 +1461,110 @@ class LocalAI(unittest.TestCase):
         finally:
             srv.shutdown()
 
+    def test_embedding_only_local_server_is_not_reported_ready(self):
+        import io
+        from unittest import mock
+
+        rows = [
+            {"id": "ollama", "name": "Ollama (on this computer)", "kind": "local", "base_url": "http://localhost:11434/v1", "model": "llama3.2", "status": "ready", "get_it": "", "order": "3"},
+            {"id": "lmstudio", "name": "LM Studio (on this computer)", "kind": "local", "base_url": "http://localhost:1234/v1", "model": "", "status": "ready", "get_it": "", "order": "4"},
+        ]
+        with mock.patch.object(derpy, "ai_local", return_value=[(rows[0], []), (rows[1], [])]), \
+             mock.patch.object(derpy, "ai_rows", return_value=rows):
+            checks = {c["name"]: c for c in derpy.doctor_checks()}
+            self.assertFalse(checks["Local AI"]["ok"])
+            self.assertIn("running without a chat model", checks["Local AI"]["detail"])
+            buf = io.StringIO()
+            with mock.patch("sys.stdout", buf):
+                self.assertEqual(derpy.ai_report(), 0)
+            out = buf.getvalue()
+            self.assertIn("ollama pull llama3.2", out)
+            self.assertIn("load a chat model in LM Studio", out)
+            self.assertNotIn("ollama pull a chat model", out)
+
     def test_doctor_has_a_local_ai_line(self):
         names = [c["name"] for c in derpy.doctor_checks()]
         self.assertIn("Local AI", names)
         # Home's status never probes: on Windows it outlasted derpy start's answer check (PR 174 CI, 12-12)
         self.assertNotIn("Local AI", [c["name"] for c in derpy.doctor_checks(probe_ai=False)])
+
+
+class LanView(unittest.TestCase):
+    """derpy share: one front PC on the home network uses this computer's Home. Off by default; rows decide the rest."""
+
+    @classmethod
+    def setUpClass(cls):
+        import share
+        cls.sh = share
+        derpy.setup(quiet=True)
+        cls.port = derpy.free_port(18775)
+
+        class S(derpy.socketserver.ThreadingMixIn, derpy.http.server.HTTPServer):
+            daemon_threads = True
+        cfg = {"share": {"bind": "127.0.0.1", "port": cls.port, "for": "127.0.0.1", "token": "pair-code-456"}}
+        cls.addr = derpy.start_share(cfg, S)
+
+    def req(self, method, path, allowed="127.0.0.1", token="pair-code-456", host=None, body=None):
+        derpy.ShareHome.allowed = allowed
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+        h = {"Host": host or "127.0.0.1:%d" % self.port, "X-Derpy-Token": token, "Cookie": "derpy_t=" + token}
+        c.request(method, path, body=json.dumps(body or {}) if method == "POST" else None, headers=h)
+        r = c.getresponse()
+        r.read()
+        return r.status
+
+    def test_it_starts_only_when_switched_on(self):
+        self.assertIn("for 127.0.0.1", self.addr)
+        self.assertEqual(derpy.start_share({}, None), "")
+
+    def test_the_front_pc_with_the_pairing_code_gets_home(self):
+        self.assertEqual(self.req("GET", "/"), 200)
+        self.assertEqual(self.req("GET", "/api/status"), 200)
+
+    def test_any_other_address_is_refused(self):
+        self.assertEqual(self.req("GET", "/", allowed="192.168.1.50"), 403)
+
+    def test_homes_own_code_and_other_host_names_are_refused(self):
+        self.assertEqual(self.req("GET", "/", token=derpy.Home.token or "x"), 401)
+        self.assertEqual(self.req("GET", "/", host="derpy.example:%d" % self.port), 421)
+
+    def test_rows_keep_the_door_installs_and_sign_ins_at_the_computer(self):
+        for path in ("/door", "/api/door", "/api/door/stop"):
+            self.assertEqual(self.req("GET", path), 403, path)
+        for path in ("/api/add", "/api/agent-add", "/api/agent-signin", "/api/reveal"):
+            self.assertEqual(self.req("POST", path), 403, path)
+
+    def test_only_home_network_addresses(self):
+        for a in ("192.168.1.20", "10.0.0.5", "172.20.1.1", "fd12::1"):
+            self.assertTrue(self.sh.home_net(a), a)
+        for a in ("8.8.8.8", "127.0.0.1", "169.254.3.3", "0.0.0.0", "172.32.0.1", "nonsense", ""):
+            self.assertFalse(self.sh.home_net(a), a)
+        with self.assertRaises(SystemExit):
+            self.sh.plan("8.8.8.8", bind="192.168.1.2")
+        with self.assertRaises(SystemExit):
+            self.sh.plan("192.168.1.9", bind="0.0.0.0")
+
+    def test_firewall_rule_names_one_address_private_only_and_off_removes_it(self):
+        p = self.sh.plan("192.168.1.9", bind="192.168.1.2")
+        on = self.sh.firewall_commands(p)[0]
+        for part in ("remoteip=192.168.1.9", "localip=192.168.1.2", "profile=private", "dir=in",
+                     "localport=%d" % p["port"], "name=" + self.sh.setting("firewall_rule")):
+            self.assertIn(part, on)
+        off = self.sh.firewall_commands(p, on=False)[0]
+        self.assertEqual(off[:5], ["netsh", "advfirewall", "firewall", "delete", "rule"])
+        self.assertIn("name=" + self.sh.setting("firewall_rule"), off)
+
+    def test_the_offer_round_trips_and_off_retires_it(self):
+        p = self.sh.plan("192.168.1.9", bind="192.168.1.2")
+        o = self.sh.parse_offer(self.sh.offer_body(p, "beast"))
+        self.assertEqual((o["for"], o["box"]), ("192.168.1.9", "beast"))
+        self.assertTrue(o["url"].startswith("http://192.168.1.2:"))
+        self.assertIsNone(self.sh.parse_offer("off"))
+
+    def test_what_it_opens_is_rows_in_plain_words(self):
+        lines = self.sh.opens()
+        self.assertGreaterEqual(len(lines), 5)
+        self.assertTrue(any("derpy share off" in x for x in lines))
 
 
 class HomeServer(unittest.TestCase):
@@ -1115,6 +1633,26 @@ class HomeServer(unittest.TestCase):
         self.assertEqual(s, 200)
         self.assertIn(b'content="test-token-123"', d)
         self.assertNotIn(b"__DERPY_TOKEN__", d)
+
+    def test_the_little_door_page_and_stop(self):
+        import shutil
+        shutil.rmtree(derpy.DOOR_STATE, ignore_errors=True)
+        s, d = self.req("GET", "/door/?t=" + derpy.Home.token, token=False)
+        self.assertEqual(s, 200)
+        self.assertNotIn(b"__DERPY_TOKEN__", d)
+        self.assertIn(b'"live": true', d)
+        st = json.loads(self.req("POST", "/api/door", {})[1])
+        self.assertFalse(st["installed"])                                  # a client install: no door at all
+        self.assertEqual(self.req("POST", "/api/door/stop", {"on": True})[0], 400)
+        door = derpy.door_mod().Door(derpy.DOOR_STATE)
+        door.install("personal")
+        st = json.loads(self.req("POST", "/api/door/stop", {"on": True})[1])
+        self.assertTrue(st["offer"]["stopped"])
+        self.assertEqual(st["events"][-1]["state"], "stop")
+        self.assertEqual(st["events"][-1]["agent"], "owner-home")
+        self.assertEqual(self.req("POST", "/api/door/stop", {"on": True}, token=False)[0], 401)   # a page can't
+        st = json.loads(self.req("POST", "/api/door/stop", {"on": False})[1])
+        self.assertFalse(st["offer"]["stopped"])
 
     def test_status_lists_pieces_and_checks(self):
         s, d = self.req("GET", "/api/status")
@@ -1330,6 +1868,56 @@ class StaysCurrent(unittest.TestCase):
         self.assertEqual(derpy.maybe_update(self.plan(ref="local copy"), now=10 ** 9, fetch=never), "off")
         self.assertEqual(derpy.maybe_update(self.plan(auto_update=False), now=10 ** 9, fetch=never), "off")
 
+    def test_a_bare_wake_on_undoes_the_last_pause_and_never_wakes_a_missing_helper(self):
+        import connect
+        from unittest import mock
+        rows = [{"app": a} for a in ("claude", "codex", "antigravity")]
+        here = lambda r: sys.executable if r["app"] != "antigravity" else None   # BEAST has no Antigravity
+        with mock.patch.object(connect, "runners", return_value=rows), mock.patch.object(connect, "find_runner", here):
+            cfg = derpy.load_config(); cfg.update(wake_apps=["codex"], wake_off=["claude"]); derpy.save_config(cfg)
+            derpy.agents_cli(["--wake", "off"])
+            self.assertEqual(derpy.load_config()["wake_apps"], [])
+            derpy.agents_cli(["--wake", "on"])
+            cfg = derpy.load_config()
+            self.assertEqual((cfg["wake_apps"], "claude" in cfg["wake_off"]), (["codex"], True))   # as before the pause
+            cfg.pop("wake_paused", None); cfg.update(wake_apps=[], wake_off=[]); derpy.save_config(cfg)
+            derpy.agents_cli(["--wake", "on"])                     # no pause to undo: only helpers this computer has
+            self.assertEqual(derpy.load_config()["wake_apps"], ["claude", "codex"])
+            derpy.agents_cli(["--wake", "on", "antigravity"])      # named: the person's own choice
+            self.assertIn("antigravity", derpy.load_config()["wake_apps"])
+
+    def test_a_no_at_install_means_nothing_wakes_and_no_timer(self):
+        cfg = derpy.load_config()
+        cfg.update(wake_apps=["codex"], wake_off=[], auto_update=False, wake_by_timer=False)
+        cfg.pop("link_path", None)
+        derpy.save_config(cfg)
+        import connect
+        from unittest import mock
+        rows = [{"app": a, "find": sys.executable, "also_look": "", "app_here": "", "args": "-c|pass|{prompt}",
+                 "install_windows": "x", "install_unix": "x", "sign_in": "s", "signed_in_when": "", "sign_in_cmd": "{exe}", "who": a}
+                for a in ("claude", "codex")]
+        old = os.environ.pop("DERPY_NO_SCHEDULE")
+        try:
+            with mock.patch.object(connect, "runners", return_value=rows), \
+                    mock.patch.object(connect, "schedule", side_effect=AssertionError("scheduled")), \
+                    mock.patch.object(derpy, "_no_installs", return_value=False):
+                self.assertEqual(derpy.agents_setup(install=False), 0)     # idle: no timer at all
+        finally:
+            os.environ["DERPY_NO_SCHEDULE"] = old
+        self.assertEqual(derpy.load_config()["wake_apps"], [])
+        with mock.patch.object(connect, "runners", return_value=rows):
+            derpy.agents_cli(["--wake", "on", "claude"])
+        cfg = derpy.load_config()
+        self.assertEqual((cfg["wake_by_timer"], cfg["wake_apps"]), (True, ["claude"]))
+        with mock.patch.object(derpy, "under_an_agent", return_value=True), self.assertRaises(SystemExit):
+            derpy.auto_update_cli(["on"])                               # a person's yes, never an agent's
+        with mock.patch.object(derpy, "under_an_agent", return_value=False):
+            derpy.auto_update_cli(["on"])
+            self.assertIs(derpy.load_config()["auto_update"], True)
+            derpy.auto_update_cli(["off"])
+            self.assertIs(derpy.load_config()["auto_update"], False)
+        cfg = derpy.load_config(); cfg.pop("wake_by_timer"); cfg.pop("auto_update"); derpy.save_config(cfg)
+
     def test_setup_asks_nothing_and_keeps_a_timer_someone_turned_off(self):
         cfg = derpy.load_config()
         cfg.update(wake_apps=[], wake_off=["codex"])
@@ -1356,6 +1944,13 @@ class StaysCurrent(unittest.TestCase):
         self.assertIn("--cap-drop=ALL", head)
         self.assertEqual(head[head.index("--network") + 1], "none")
         self.assertNotIn("--network", derpy.sandbox_cmd(["--net", "alpine"], work=TMP))
+        self.assertNotIn("OLLAMA_HOST=http://host.docker.internal:11434", head)   # no network, no door to the host
+
+    def test_a_networked_sandbox_can_reach_this_computers_ollama(self):
+        cmd = derpy.sandbox_cmd(["--net", "alpine", "true"], work=TMP)
+        head = cmd[:cmd.index("alpine")]
+        self.assertIn("--add-host=host.docker.internal:host-gateway", head)
+        self.assertEqual(head[head.index("OLLAMA_HOST=http://host.docker.internal:11434") - 1], "-e")
         for bad in (["--privileged", "alpine"], ["-v"], []):
             with self.assertRaises(SystemExit):
                 derpy.sandbox_cmd(bad)
@@ -1430,6 +2025,205 @@ class StaysCurrent(unittest.TestCase):
         page = (HERE / "home" / "index.html").read_text("utf-8")
         self.assertIn('id="helpers"', page)
         self.assertIn("/api/agent-signin", page)
+
+
+class RepoMirror(unittest.TestCase):
+    """Host-synced read-only repo mirror: installer/mirror-refs.csv -> WORK/.derpy/repo-mirror.git -> headless fetch."""
+
+    def setUp(self):
+        import connect
+        self.c = connect
+        self.d = Path(tempfile.mkdtemp(dir=TMP))
+
+    def _make_upstream(self, now_ts):
+        """Build a bare upstream repo with master, claude/adaptive-all-the-way, an expired branch, and an unmatched branch."""
+        if not shutil.which("git"):
+            self.skipTest("no git")
+        work = self.d / "seed"
+        bare = self.d / "upstream.git"
+        env_base = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid",
+                        GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.invalid")
+
+        def g(*a, cwd=work, ts=None):
+            env = dict(env_base)
+            if ts is not None:
+                env["GIT_AUTHOR_DATE"] = "%d +0000" % ts
+                env["GIT_COMMITTER_DATE"] = "%d +0000" % ts
+            return subprocess.run(["git", "-c", "core.hooksPath=" + os.devnull] + list(a),
+                                  cwd=cwd, env=env, check=True, capture_output=True, text=True)
+
+        g("init", "-q", "-b", "master", str(work), cwd=self.d)
+        (work / "readme.txt").write_text("base\n", encoding="utf-8", newline="\n")
+        g("add", "."); g("commit", "-qm", "base", ts=now_ts - 60 * 86400)   # master is old, must NEVER expire
+        master_sha = g("rev-parse", "HEAD").stdout.strip()
+
+        g("checkout", "-qb", "claude/adaptive-all-the-way")
+        (work / "arm.txt").write_text("adaptive\n", encoding="utf-8", newline="\n")
+        g("add", "."); g("commit", "-qm", "adaptive arm", ts=now_ts - 2 * 86400)
+        arm_sha = g("rev-parse", "HEAD").stdout.strip()
+
+        g("checkout", "-qb", "claude/ancient-arm", "master")
+        (work / "old.txt").write_text("stale\n", encoding="utf-8", newline="\n")
+        g("add", "."); g("commit", "-qm", "ancient", ts=now_ts - 45 * 86400)
+
+        g("checkout", "-qb", "wip/private-scratch", "master")
+        (work / "wip.txt").write_text("scratch\n", encoding="utf-8", newline="\n")
+        g("add", "."); g("commit", "-qm", "wip", ts=now_ts - 86400)
+
+        # Populate bare upstream via bundle so it works even inside Windows AppContainer (zero sh.exe)
+        bundle = self.d / "seed.bundle"
+        g("bundle", "create", "-q", str(bundle), "--branches")
+        g("init", "-q", "--bare", str(bare), cwd=self.d)
+        g("fetch", "-q", str(bundle), "+refs/heads/*:refs/heads/*", cwd=bare)
+        return bare, {"master": master_sha, "claude/adaptive-all-the-way": arm_sha}
+
+    def test_mirror_refs_rows_are_valid_and_match_expected_branches(self):
+        rows = self.c.mirror_rows()
+        self.assertEqual(self.c._match_mirror_ref("master", rows), 0)
+        self.assertEqual(self.c._match_mirror_ref("claude/adaptive-all-the-way", rows), 30)
+        self.assertEqual(self.c._match_mirror_ref("box/antigravity-derpy/repo-mirror", rows), 30)
+        self.assertEqual(self.c._match_mirror_ref("fork/u9-take", rows), 14)
+        self.assertIsNone(self.c._match_mirror_ref("wip/private-scratch", rows))
+
+    def test_mirror_syncs_expires_prunes_and_fetches_headless(self):
+        now_ts = 1800000000
+        upstream, shas = self._make_upstream(now_ts)
+        work = self.d / "work"
+        res1 = self.c.mirror_refs({}, self.d / "home", work, now=now_ts, url_for=lambda _r: str(upstream))
+        self.assertTrue(res1["ok"], res1)
+        self.assertEqual(res1["mirrored"], 2)   # master (never expires) + claude/adaptive-all-the-way
+        self.assertEqual(res1["expired"], 1)    # claude/ancient-arm (>30d)
+        listed = {b: s for b, s, _ in self.c.mirror_list(work)}
+        self.assertEqual(listed, shas)
+        self.assertNotIn("wip/private-scratch", listed)
+        self.assertNotIn("claude/ancient-arm", listed)
+        self.assertIn("read-only", (self.c.mirror_path(work) / "hooks" / "pre-receive").read_text("utf-8"))
+
+        # Second tick: nothing changed, and expired branch is NOT re-fetched
+        res2 = self.c.mirror_refs({}, self.d / "home", work, now=now_ts + 300, url_for=lambda _r: str(upstream))
+        self.assertTrue(res2["ok"], res2)
+        self.assertEqual(res2["fetched"], 0)
+        self.assertEqual(res2["expired"], 1)
+
+        # Headless sandbox fetch of claude/adaptive-all-the-way into a fresh clone (works offline + AppContainer)
+        clone = self.d / "clone"
+        subprocess.run(["git", "init", "-q", "-b", "master", str(clone)], check=True)
+        fetched = self.c.mirror_fetch(work, clone, "claude/adaptive-all-the-way")
+        self.assertEqual(fetched["sha"], shas["claude/adaptive-all-the-way"])
+        got = subprocess.run(["git", "-C", str(clone), "rev-parse", "refs/remotes/mirror/claude/adaptive-all-the-way"],
+                             capture_output=True, text=True, check=True).stdout.strip()
+        self.assertEqual(got, shas["claude/adaptive-all-the-way"])
+        # Repeat fetch hits local-object fast path
+        again = self.c.mirror_fetch(work, clone, "claude/adaptive-all-the-way")
+        self.assertEqual(again["via"], "local-object")
+
+        # Offline upstream error preserves the existing mirror intact
+        bad = self.c.mirror_refs({}, self.d / "home", work, now=now_ts + 600, url_for=lambda _r: str(self.d / "missing.git"))
+        self.assertFalse(bad["ok"])
+        self.assertEqual({b: s for b, s, _ in self.c.mirror_list(work)}, shas)
+
+        # Upstream branch deletion prunes it from the mirror on the next tick
+        subprocess.run(["git", "-C", str(upstream), "update-ref", "-d", "refs/heads/claude/adaptive-all-the-way"], check=True)
+        res3 = self.c.mirror_refs({}, self.d / "home", work, now=now_ts + 900, url_for=lambda _r: str(upstream))
+        self.assertTrue(res3["ok"], res3)
+        self.assertEqual(res3["pruned"], 1)
+        self.assertEqual({b for b, _, _ in self.c.mirror_list(work)}, {"master"})
+
+    def test_tick_keeps_mirror_fresh_and_agent_docs_point_to_mirror(self):
+        now_ts = 1800000000
+        upstream, shas = self._make_upstream(now_ts)
+        (self.d / "drive").mkdir()
+        a = self.c.connect({}, self.d / "a", name="derpy", folder=str(self.d / "drive"), wait=0,
+                           schedule_it=False, say=lambda m: None)
+        a["mirror_url"] = str(upstream)
+        work = self.d / "wa"
+        out = self.c.tick(a, self.d / "a", work=work, now=now_ts)
+        self.assertTrue(out["mirror"]["ok"], out["mirror"])
+        self.assertEqual({b: s for b, s, _ in self.c.mirror_list(work)}, shas)
+
+        files = self.c.agent_files(a, work, REPO, self.d / "a")
+        self.assertIn("repo-mirror.git", files["AGENTS.md"])
+        self.assertIn("mirror.py", files["AGENTS.md"])
+        self.assertIn("derpy mirror fetch", files["AGENTS.md"])
+        note = self.c.wake_note("codex", a, work, [("t", "m", "hi")], REPO, {"launch": "sandbox:--net"})
+        self.assertIn("/work/.derpy/mirror.py", note)
+        self.assertNotIn("git clone https://github.com", note)
+        self.assertNotIn("git clone /work/.derpy/repo-mirror.git", note)
+        self.assertNotIn("git fetch /work/.derpy/repo-mirror.git", note)
+
+    def test_workspace_mirror_script_clones_and_fetches_without_derpy_cli(self):
+        now_ts = 1800000000
+        upstream, shas = self._make_upstream(now_ts)
+        work = self.d / "work"
+        res = self.c.mirror_refs({}, self.d / "home", work, now=now_ts, url_for=lambda _r: str(upstream))
+        self.assertTrue(res["ok"], res)
+        bridge = work / ".derpy" / "mirror.py"
+        self.assertTrue(bridge.is_file())
+
+        # Strip DERPY_HOME / PYTHONPATH so the staged script runs with zero derpy CLI or repo imports
+        env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "DERPY_HOME", "DERPY_BIN")}
+
+        r_list = subprocess.run([sys.executable, str(bridge), "list"], cwd=str(work), env=env,
+                                capture_output=True, text=True)
+        self.assertEqual(r_list.returncode, 0, r_list.stderr)
+        self.assertIn("master", r_list.stdout)
+        self.assertIn("claude/adaptive-all-the-way", r_list.stdout)
+
+        # Fresh clone via workspace-local bridge (on Windows AppContainer this runs the real bundle bridge)
+        fresh = work / ".sandbox" / "repos" / "my-work"
+        r_clone = subprocess.run([sys.executable, str(bridge), "clone", str(fresh)], cwd=str(work), env=env,
+                                 capture_output=True, text=True)
+        self.assertEqual(r_clone.returncode, 0, r_clone.stderr)
+        self.assertEqual((fresh / "readme.txt").read_text("utf-8"), "base\n")
+        head_sha = subprocess.run(["git", "-C", str(fresh), "rev-parse", "HEAD"],
+                                  capture_output=True, text=True, check=True).stdout.strip()
+        self.assertEqual(head_sha, shas["master"])
+
+        # Fetch another branch into the fresh clone using the same workspace-local bridge (no derpy CLI)
+        r_fetch = subprocess.run([sys.executable, str(bridge), "fetch", "claude/adaptive-all-the-way"],
+                                 cwd=str(fresh), env=env, capture_output=True, text=True)
+        self.assertEqual(r_fetch.returncode, 0, r_fetch.stderr)
+        got = subprocess.run(["git", "-C", str(fresh), "rev-parse", "refs/remotes/mirror/claude/adaptive-all-the-way"],
+                             capture_output=True, text=True, check=True).stdout.strip()
+        self.assertEqual(got, shas["claude/adaptive-all-the-way"])
+
+        # Also exercise the bundle-bridge clone fallback explicitly on platforms where direct git clone succeeds
+        from unittest import mock
+        import mirror as mirror_mod
+        real_git = mirror_mod.git_safe
+        mirror_resolved = str(self.c.mirror_path(work).resolve())
+
+        def fail_direct_clone(*a, **kw):
+            if a and a[0] in ("clone", "fetch") and mirror_resolved in a:
+                return 128, "", "simulated AppContainer sh.exe transport failure"
+            return real_git(*a, **kw)
+
+        fresh2 = work / ".sandbox" / "repos" / "my-work-bundle"
+        with mock.patch.object(mirror_mod, "git_safe", side_effect=fail_direct_clone):
+            cloned = mirror_mod.clone_repo(self.c.mirror_path(work), fresh2)
+            fetched = mirror_mod.fetch_ref(self.c.mirror_path(work), fresh2, "claude/adaptive-all-the-way")
+        self.assertEqual(cloned["via"], "bundle-bridge")
+        self.assertEqual(cloned["sha"], shas["master"])
+        self.assertEqual((fresh2 / "readme.txt").read_text("utf-8"), "base\n")
+        self.assertEqual(fetched["via"], "bundle-bridge")
+        self.assertEqual(fetched["sha"], shas["claude/adaptive-all-the-way"])
+
+class QuietChildren(unittest.TestCase):
+    """The five-minute check runs under pythonw. A child whose output is captured must not open a console window:
+    on BEAST one check opened 12, over the person at the PC (2026-12-18)."""
+
+    def test_captured_children_ask_for_no_window(self):
+        import ast
+        missing = []
+        for name in ("connect.py", "derpy.py", "mirror.py"):
+            for c in ast.walk(ast.parse((HERE / name).read_text(encoding="utf-8"))):
+                if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) \
+                        and getattr(c.func.value, "id", "") == "subprocess":
+                    words = {k.arg for k in c.keywords}
+                    if "capture_output" in words and "creationflags" not in words:
+                        missing.append("%s:%d" % (name, c.lineno))
+        self.assertEqual(missing, [], "add creationflags=NO_WINDOW")
+
 
 if __name__ == "__main__":
     unittest.main()

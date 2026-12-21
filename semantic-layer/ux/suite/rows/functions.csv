@@ -1,0 +1,56 @@
+name,group,level,min,max,sig,about,example
+SUM,Totals,agg,1,1,SUM(value),"Adds the values up, per mark",SUM([population])
+AVG,Totals,agg,1,1,AVG(value),"The average of the values, per mark",AVG([life_expectancy])
+MIN,Totals,agg,1,2,"MIN(value) or MIN(a, b)","With one value: the smallest per mark. With two: the smaller of the two, row by row",MIN([year])
+MAX,Totals,agg,1,2,"MAX(value) or MAX(a, b)","With one value: the biggest per mark. With two: the bigger of the two, row by row",MAX([year])
+MEDIAN,Totals,agg,1,1,MEDIAN(value),"The middle value, per mark",MEDIAN([gdp_per_person])
+COUNT,Totals,agg,1,1,COUNT(value),"How many rows have a value, per mark",COUNT([country])
+COUNTD,Totals,agg,1,1,COUNTD(value),"How many different values, per mark",COUNTD([country])
+ATTR,Totals,agg,1,1,ATTR(value),"The value if every row under the mark has the same one, else nothing (shown as *)",ATTR([region])
+ABS,Numbers,row,1,1,ABS(number),The number without its sign,ABS([life_vs_region])
+ROUND,Numbers,row,1,2,"ROUND(number, places)","Rounds to whole numbers, or to the places you give",ROUND([gdp_per_person] / 1000)
+FLOOR,Numbers,row,1,1,FLOOR(number),Rounds down,FLOOR([life_expectancy])
+CEILING,Numbers,row,1,1,CEILING(number),Rounds up,CEILING([life_expectancy])
+SQRT,Numbers,row,1,1,SQRT(number),The square root,SQRT([population])
+POWER,Numbers,row,2,2,"POWER(number, power)",Raises a number to a power,"POWER([babies_per_woman], 2)"
+LN,Numbers,row,1,1,LN(number),The natural logarithm,LN([gdp_per_person])
+LOG,Numbers,row,1,2,"LOG(number, base)","The logarithm, base 10 unless you give one",LOG([population])
+EXP,Numbers,row,1,1,EXP(number),e to the power of the number,EXP(1)
+ZN,Logic,row,1,1,ZN(value),"Zero when the value is missing, else the value",ZN([co2_pp])
+IIF,Logic,row,3,3,"IIF(test, then, else)",A one-line IF,"IIF([year] >= 1990, ""1990 on"", ""Before"")"
+IFNULL,Logic,row,2,2,"IFNULL(value, instead)",The value or what to use instead when it is missing,"IFNULL([co2_pp], 0)"
+ISNULL,Logic,row,1,1,ISNULL(value),True when the value is missing,ISNULL([co2_pp])
+LEFT,Text,row,2,2,"LEFT(text, n)",The first n letters,"LEFT([country], 3)"
+RIGHT,Text,row,2,2,"RIGHT(text, n)",The last n letters,"RIGHT([country], 3)"
+MID,Text,row,2,3,"MID(text, start, n)",Letters from a position (the first letter is 1),"MID([country], 2, 3)"
+LEN,Text,row,1,1,LEN(text),How many letters,LEN([country])
+UPPER,Text,row,1,1,UPPER(text),In capitals,UPPER([region])
+LOWER,Text,row,1,1,LOWER(text),In small letters,LOWER([region])
+TRIM,Text,row,1,1,TRIM(text),Without spaces at either end,TRIM([country])
+CONTAINS,Text,row,2,2,"CONTAINS(text, part)",True when the text holds the part,"CONTAINS([country], ""land"")"
+STARTSWITH,Text,row,2,2,"STARTSWITH(text, start)",True when the text starts with it,"STARTSWITH([country], ""A"")"
+ENDSWITH,Text,row,2,2,"ENDSWITH(text, end)",True when the text ends with it,"ENDSWITH([country], ""ia"")"
+REPLACE,Text,row,3,3,"REPLACE(text, old, new)",Every old part swapped for the new one,"REPLACE([region], ""Americas"", ""The Americas"")"
+STR,Text,row,1,1,STR(value),The value as text,STR([year])
+FLOAT,Text,row,1,1,FLOAT(value),The value as a number,FLOAT([grade_level])
+INT,Text,row,1,1,INT(value),The value as a whole number (cut towards zero),INT([life_expectancy])
+YEAR,Dates,row,1,1,YEAR(date),The year of a date,YEAR([date])
+MONTH,Dates,row,1,1,MONTH(date),The month number of a date (1 to 12),MONTH([date])
+DAY,Dates,row,1,1,DAY(date),The day of the month,DAY([date])
+DATEPART,Dates,row,2,2,"DATEPART(part, date)","One part of a date as a number: year, quarter, month, week, day, weekday (Sunday is 1), dayofyear","DATEPART(""weekday"", [date])"
+DATENAME,Dates,row,2,2,"DATENAME(part, date)","One part of a date as a word: month or weekday names, else the number as text","DATENAME(""month"", [date])"
+DATETRUNC,Dates,row,2,2,"DATETRUNC(part, date)","The date cut back to the start of its year, quarter, month or week","DATETRUNC(""month"", [date])"
+DATEDIFF,Dates,row,3,3,"DATEDIFF(part, start, end)","How many days, weeks, months, quarters or years from start to end","DATEDIFF(""day"", ""2021-08-23"", [date])"
+DATEADD,Dates,row,3,3,"DATEADD(part, n, date)","The date moved on by n days, weeks, months, quarters or years","DATEADD(""month"", 1, [date])"
+MAKEDATE,Dates,row,3,3,"MAKEDATE(year, month, day)",A date from its parts,"MAKEDATE([year], 1, 1)"
+TODAY,Dates,row,0,0,TODAY(),Today's date,TODAY()
+RELATED,Model,row,2,2,"RELATED(""table"", ""field"")","A field from a related table, matched on the relationship's keys and added up to them first so nothing counts twice","RELATED(""co2-map"", ""co2_per_capita"")"
+ISMEMBEROF,Security,row,1,1,ISMEMBEROF(role),True when you are viewing as that role (row-level security),"ISMEMBEROF(""europe"")"
+USERROLE,Security,row,0,0,USERROLE(),"The role you are viewing as, or Everyone",USERROLE()
+IF,Syntax,syntax,,,IF test THEN value ELSEIF test THEN value ELSE value END,Picks a value by testing in order,"IF [life_expectancy] >= 70 THEN ""Long"" ELSE ""Short"" END"
+CASE,Syntax,syntax,,,CASE value WHEN match THEN result ELSE result END,Picks a result by matching one value,"CASE [region] WHEN ""Europe"" THEN ""EU"" ELSE ""Other"" END"
+FIXED,Syntax,syntax,,,{ FIXED [field] : SUM([value]) },"A total at the level you name, whatever is on the view (level of detail)","{ FIXED [region] : AVG([life_expectancy]) }"
+INCLUDE,Syntax,syntax,,,{ INCLUDE [field] : SUM([value]) },"A total at the view's level plus the field you name","{ INCLUDE [country] : AVG([life_expectancy]) }"
+EXCLUDE,Syntax,syntax,,,{ EXCLUDE [field] : SUM([value]) },"A total at the view's level without the field you name","{ EXCLUDE [region] : SUM([population]) }"
+USER,Security,row,1,1,USER(attribute),"The signed-in person's value for that attribute, from their row in rows/users.csv (row-level security per user)","USER(""region"")"
+USERNAME,Security,row,0,0,USERNAME(),"The signed-in person (rows/users.csv), owner when nobody has signed in",USERNAME()

@@ -4,7 +4,7 @@
 
 **Status:** DRAFT, proposed. Written and run by a Claude session on 2026-12-03 in a Claude Code cloud container, not the team's sandbox. 65 tests pass there against a live PostgreSQL 16 server, and 68 of 68 deliberate breaks fail the suite (`mutate.py`). Snowflake, BigQuery, Databricks and the other warehouse destinations go through the same dlt code path as the tested Postgres and DuckDB destinations, but haven't been run against those services.
 
-![The whole road: five sources in, one gate, nine targets out, each read back](../../docs/images/data-io-road.png)
+![Five sources come in through one gate and nine targets go out, each read back and checked. The pharmacy feed is shown as of delivery 1 and now, with its held cells, and the licences view says how close each wrapped tool may sit.](../../docs/images/data-in-and-out.gif)
 
 Open [`io.html`](io.html): hover a source to see which entity kinds it fed, flip the pharmacy feed between "as of delivery 1" and "now", and open **Licences** for the registry. Every number on the page comes from one run of [`demo.py`](demo.py).
 
@@ -34,6 +34,28 @@ Where the table says "our policy", it's stricter than the licence. ELv2 (most Ai
 | 4. Load | `bring_in.py load SOURCE mapping.csv STORE` | Approved rows only | Tall rows through the kernel's `stage()` and `admit()`; `receipt-<stream>.json` | Every record has a key. Then the kernel's own gate: types, domains, blanks and conflicts held, one meaning per key, all or nothing. An identical reload admits nothing |
 
 Sources: `.csv`/`.tsv`, `.jsonl`, `.parquet`/`.arrow`/`.feather` (pyarrow, or DuckDB when pyarrow is missing), `.xlsx`, a folder of them, `sqlite:///` and `postgresql://` (read-only, through T1's `dbconnect`), `singer:FILE` or `singer:-` for a pipe, `airbyte:FILE?catalog=C`, and anything a dlt pipeline lands through `dlt_bridge.landing(DIR)`.
+
+## Keep the columns you need, promote the rest later
+
+Many sources come with dozens or hundreds of columns nobody wants or understands. Each column sits at a level, and the levels are rows in [`levels.csv`](levels.csv), so a team can add its own:
+
+| Level | What the column gets | How it gets there |
+|---|---|---|
+| virtual | A view over the recorded delivery, read where it sits. Nothing staged, nothing indexed. The minimum every column of a recorded delivery gets | Any column of a delivery `load` read |
+| loaded | Tall rows in the store through the gate, with both clocks, holds and receipts, covered by the store's indexes | `approve` before a load, or `promote` afterwards |
+| field | A `field:` row, so [the semantic layer](../../docs/12-the-semantic-layer.md)'s planner can answer with it | `promote --field dimension\|attribute\|measure` |
+
+So which fields go on to the next step is a setting in the metadata, not in code. For a big feed that's one more option on top of the usual ones: take only what a step needs now, or all of it, or anything between. Nothing unapproved is staged (the virtual staging the spec accepted for its next merge; [notes from the old school](../../docs/11-notes-from-the-old-school.md#3-admitting-isnt-copying-virtualise-the-staging), section 3).
+
+Every `load` records the delivery it read in `deliveries.csv` beside `mapping.csv`: the source, its SHA-256, every column it had, and the batch. `bring_in.py view OUT/mapping.csv STREAM --left-out` reads the columns that weren't loaded, straight from that delivery. `bring_in.py levels OUT/mapping.csv --store STORE` lists each column's level.
+
+When someone says "I need that", one call does it:
+
+```
+python bring_in.py promote OUT/mapping.csv fills.days_supply STORE --field measure --aggregation sum
+```
+
+That approves the column, admits it from every recorded delivery of the stream with no reload (only that column is staged; nothing already admitted is restated), and with `--field` adds its field row. The feed keeps the decision, so every later delivery carries the column. A delivery that changed or vanished since it was recorded is refused before anything is approved. A database, a pipe or a protocol stream has no digest, so it is marked "replay unavailable", and its column comes in with the next delivery instead. Tests: `test_a_left_out_column_is_promoted_from_the_recorded_delivery_with_no_reload`, `test_a_promotion_refuses_a_delivery_that_changed_since_it_was_recorded` and `test_promote_with_a_field_role_reaches_the_semantic_layer_in_one_step`.
 
 ## Out: `send_out.py`
 
@@ -76,7 +98,7 @@ Then it sends the store to nine targets, all read back and matching. Two refusal
 ## Run it
 
 ```
-python -m unittest test_data_io -v     # 65 tests; 6 skip without DERPY_PG_URL (and dlt-to-Postgres needs dlt[postgres])
+python -m unittest test_data_io -v     # 69 tests; 6 skip without DERPY_PG_URL (and dlt-to-Postgres needs dlt[postgres])
 python mutate.py                        # 68 deliberate breaks, each must fail the suite
 python demo.py OUT --pg postgresql://USER:PASSWORD@HOST:5432/DB
 python make_page.py --pg postgresql://USER:PASSWORD@HOST:5432/DB     # rebuilds io.html

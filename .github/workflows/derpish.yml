@@ -1,0 +1,34 @@
+# Derpish (modules/derpish): the rows' own checks (T1-T7), tests on the kernel's calendar SQL and the stage-A inputs,
+# and the generated views must be current.
+name: derpish
+
+on:
+  pull_request:
+    paths: ["modules/derpish/**", "kernel/semantic_layer.py", "semantic-layer/ux/build_store.py", "data/stage-a/inputs/**", "modules/groovy/loft/receipt/talk/**", "modules/tabletop/rows/**", "modules/door/rows/**", "modules/groovy/rows/**", "modules/groovy/loft/receipt/state/panels.csv", "modules/groovy/loft/loft.html", ".github/workflows/derpish.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/derpish/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  derpish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Checks
+        run: python modules/derpish/derpish.py check
+      - name: Tests
+        run: python modules/derpish/test_derpish.py
+      - name: Ticketing replay and input checks
+        run: python modules/derpish/test_ticketing.py
+      - name: Views are current
+        run: |
+          python modules/derpish/derpish.py build
+          git diff --exit-code modules/derpish/views

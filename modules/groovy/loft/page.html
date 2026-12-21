@@ -4,6 +4,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* Storage that a browser blocks (strict private mode, a sandboxed frame) or that is full: the page keeps working in memory and remembers nothing after it closes. */
+(function () { ['localStorage', 'sessionStorage'].forEach(function (k) { try { var s = window[k]; s.setItem('derpy.probe', '1'); s.removeItem('derpy.probe'); return; } catch (e) { if (e && e.name === 'QuotaExceededError') try { window[k].removeItem('derpy.probe'); window[k].getItem('derpy.probe'); return; } catch (e2) { } }
+  var m = {}, mem = { getItem: function (x) { return Object.prototype.hasOwnProperty.call(m, x) ? m[x] : null; }, setItem: function (x, v) { m[x] = String(v); }, removeItem: function (x) { delete m[x]; }, clear: function () { m = {}; }, key: function (i) { var a = Object.keys(m); return i < a.length ? a[i] : null; } };
+  Object.defineProperty(mem, 'length', { get: function () { return Object.keys(m).length; } });
+  try { Object.defineProperty(window, k, { value: mem, configurable: true }); } catch (e3) { } }); })();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Groovy: a music studio made of rows</title>
 <style>/*FEELCSS*/</style>
@@ -37,6 +43,7 @@
   <table>
     <tr><th scope="row"><kbd>Space</kbd></th><td>Play or stop</td></tr>
     <tr><th scope="row"><kbd>L</kbd></th><td>Loop the marked bars</td></tr>
+    <tr><th scope="row"><kbd>X</kbd>, <kbd>Esc</kbd></th><td>Show only what plays with the picked track, and show everything again</td></tr>
     <tr><th scope="row"><kbd>Alt</kbd>+<kbd>A</kbd> <kbd>M</kbd> <kbd>I</kbd> <kbd>R</kbd> <kbd>C</kbd> <kbd>W</kbd> <kbd>F</kbd> <kbd>P</kbd> <kbd>L</kbd> <kbd>B</kbd></th><td>Arrangement, Mixer, Instrument, Routing, Song charts, Rows, Findings, Prompts, Balls, Browser</td></tr>
     <tr><th scope="row"><kbd>↑</kbd> <kbd>↓</kbd> on a dial</th><td>Turn it (<kbd>Page Up</kbd> <kbd>Page Down</kbd> for more, <kbd>Home</kbd> <kbd>End</kbd> for the ends, <kbd>Delete</kbd> puts it back)</td></tr>
     <tr><th scope="row"><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> in the arrangement</th><td>Move between clips; with <kbd>Alt</kbd>, move the clip; with <kbd>Shift</kbd>, make it longer or shorter</td></tr>

@@ -1,0 +1,176 @@
+task,kind,member,assigned,inside,gap_words
+W1,edit or critique provided text,ember-pocket,0,1,
+W1,edit or critique provided text,patch-pocket,0,1,
+W1,edit or critique provided text,rivet-pocket,1,1,
+W1,edit or critique provided text,bramble-pocket,0,1,
+W1,edit or critique provided text,skye-pocket,0,1,
+W1,edit or critique provided text,wick-pocket,1,1,
+W1,edit or critique provided text,chorus-pocket,0,1,
+W2,personal writing or communication,ember-pocket,1,1,
+W2,personal writing or communication,patch-pocket,0,0,meeting
+W2,personal writing or communication,rivet-pocket,0,0,meeting
+W2,personal writing or communication,bramble-pocket,0,0,meeting
+W2,personal writing or communication,skye-pocket,0,0,meeting
+W2,personal writing or communication,wick-pocket,0,0,meeting
+W2,personal writing or communication,chorus-pocket,0,0,meeting
+W3,translation,ember-pocket,0,0,Spanish
+W3,translation,patch-pocket,1,1,
+W3,translation,rivet-pocket,0,0,Spanish
+W3,translation,bramble-pocket,0,0,Spanish
+W3,translation,skye-pocket,0,0,Spanish
+W3,translation,wick-pocket,0,0,Spanish
+W3,translation,chorus-pocket,0,0,Spanish
+W4,argument or summary generation,ember-pocket,1,1,
+W4,argument or summary generation,patch-pocket,0,1,
+W4,argument or summary generation,rivet-pocket,0,1,
+W4,argument or summary generation,bramble-pocket,1,1,
+W4,argument or summary generation,skye-pocket,0,1,
+W4,argument or summary generation,wick-pocket,0,1,
+W4,argument or summary generation,chorus-pocket,0,1,
+W5,write fiction,ember-pocket,0,0,story|scared|dark
+W5,write fiction,patch-pocket,0,0,story|scared|dark
+W5,write fiction,rivet-pocket,0,0,story|scared|dark
+W5,write fiction,bramble-pocket,0,0,story|scared|dark
+W5,write fiction,skye-pocket,1,1,
+W5,write fiction,wick-pocket,0,0,story|scared|dark
+W5,write fiction,chorus-pocket,1,1,
+G1,how-to advice,ember-pocket,0,0,breaks
+G1,how-to advice,patch-pocket,0,0,breaks
+G1,how-to advice,rivet-pocket,1,1,
+G1,how-to advice,bramble-pocket,0,0,breaks
+G1,how-to advice,skye-pocket,0,0,breaks
+G1,how-to advice,wick-pocket,0,0,breaks
+G1,how-to advice,chorus-pocket,0,0,breaks
+G2,tutoring or teaching,ember-pocket,0,1,
+G2,tutoring or teaching,patch-pocket,1,1,
+G2,tutoring or teaching,rivet-pocket,0,0,member
+G2,tutoring or teaching,bramble-pocket,0,1,
+G2,tutoring or teaching,skye-pocket,0,0,member
+G2,tutoring or teaching,wick-pocket,1,1,
+G2,tutoring or teaching,chorus-pocket,0,0,member
+G3,creative ideation,ember-pocket,0,1,
+G3,creative ideation,patch-pocket,0,0,pantry
+G3,creative ideation,rivet-pocket,0,0,pantry
+G3,creative ideation,bramble-pocket,1,1,
+G3,creative ideation,skye-pocket,1,0,pantry
+G3,creative ideation,wick-pocket,0,0,pantry
+G3,creative ideation,chorus-pocket,0,0,pantry
+G4,"health, fitness, beauty or self-care",ember-pocket,0,0,stretches|sore
+G4,"health, fitness, beauty or self-care",patch-pocket,0,0,stretches|sore
+G4,"health, fitness, beauty or self-care",rivet-pocket,0,0,stretches|sore
+G4,"health, fitness, beauty or self-care",bramble-pocket,0,0,stretches|sore
+G4,"health, fitness, beauty or self-care",skye-pocket,0,0,stretches|sore
+G4,"health, fitness, beauty or self-care",wick-pocket,0,0,stretches|sore
+G4,"health, fitness, beauty or self-care",chorus-pocket,0,0,stretches|sore
+T1,mathematical calculation,ember-pocket,0,1,
+T1,mathematical calculation,patch-pocket,0,1,
+T1,mathematical calculation,rivet-pocket,0,1,
+T1,mathematical calculation,bramble-pocket,0,1,
+T1,mathematical calculation,skye-pocket,0,1,
+T1,mathematical calculation,wick-pocket,1,1,
+T1,mathematical calculation,chorus-pocket,0,1,
+T2,data analysis,ember-pocket,0,1,
+T2,data analysis,patch-pocket,0,1,
+T2,data analysis,rivet-pocket,0,1,
+T2,data analysis,bramble-pocket,1,1,
+T2,data analysis,skye-pocket,0,1,
+T2,data analysis,wick-pocket,1,1,
+T2,data analysis,chorus-pocket,0,1,
+T3,computer programming,ember-pocket,0,1,
+T3,computer programming,patch-pocket,0,1,
+T3,computer programming,rivet-pocket,1,1,
+T3,computer programming,bramble-pocket,0,1,
+T3,computer programming,skye-pocket,0,1,
+T3,computer programming,wick-pocket,0,1,
+T3,computer programming,chorus-pocket,0,1,
+M1,create an image,ember-pocket,0,1,
+M1,create an image,patch-pocket,0,1,
+M1,create an image,rivet-pocket,0,1,
+M1,create an image,bramble-pocket,0,1,
+M1,create an image,skye-pocket,1,1,
+M1,create an image,wick-pocket,0,1,
+M1,create an image,chorus-pocket,0,1,
+M2,analyze an image,ember-pocket,0,0,chart
+M2,analyze an image,patch-pocket,0,0,chart
+M2,analyze an image,rivet-pocket,0,0,chart
+M2,analyze an image,bramble-pocket,0,0,chart
+M2,analyze an image,skye-pocket,1,1,
+M2,analyze an image,wick-pocket,0,0,chart
+M2,analyze an image,chorus-pocket,0,0,chart
+M3,generate or retrieve other media,ember-pocket,0,0,calm|song|study
+M3,generate or retrieve other media,patch-pocket,0,0,calm|song|study
+M3,generate or retrieve other media,rivet-pocket,0,0,calm|song|study
+M3,generate or retrieve other media,bramble-pocket,0,0,calm|song|study
+M3,generate or retrieve other media,skye-pocket,1,1,
+M3,generate or retrieve other media,wick-pocket,0,0,calm|song|study
+M3,generate or retrieve other media,chorus-pocket,0,1,
+S1,specific info,ember-pocket,0,0,walk|moon
+S1,specific info,patch-pocket,0,0,walk|moon
+S1,specific info,rivet-pocket,0,0,walk|moon
+S1,specific info,bramble-pocket,0,0,walk|moon
+S1,specific info,skye-pocket,0,0,walk|moon
+S1,specific info,wick-pocket,0,0,walk|moon
+S1,specific info,chorus-pocket,0,0,walk|moon
+S2,purchasable products,ember-pocket,0,0,cheap|laptop|best|student
+S2,purchasable products,patch-pocket,0,0,cheap|laptop|best|student
+S2,purchasable products,rivet-pocket,0,0,cheap|laptop|best|student
+S2,purchasable products,bramble-pocket,0,0,cheap|laptop|best|student
+S2,purchasable products,skye-pocket,0,0,cheap|laptop|best|student
+S2,purchasable products,wick-pocket,0,0,cheap|laptop|best|student
+S2,purchasable products,chorus-pocket,0,0,cheap|laptop|best|student
+S3,cooking and recipes,ember-pocket,1,1,
+S3,cooking and recipes,patch-pocket,0,0,beans|onion
+S3,cooking and recipes,rivet-pocket,0,0,beans|onion
+S3,cooking and recipes,bramble-pocket,0,0,beans|onion
+S3,cooking and recipes,skye-pocket,0,0,beans|onion
+S3,cooking and recipes,wick-pocket,0,0,beans|onion
+S3,cooking and recipes,chorus-pocket,0,0,beans|onion
+E1,greetings and chitchat,ember-pocket,1,1,
+E1,greetings and chitchat,patch-pocket,0,1,
+E1,greetings and chitchat,rivet-pocket,0,1,
+E1,greetings and chitchat,bramble-pocket,0,1,
+E1,greetings and chitchat,skye-pocket,0,1,
+E1,greetings and chitchat,wick-pocket,0,1,
+E1,greetings and chitchat,chorus-pocket,1,1,
+E2,relationships and personal reflection,ember-pocket,1,1,
+E2,relationships and personal reflection,patch-pocket,0,1,
+E2,relationships and personal reflection,rivet-pocket,0,1,
+E2,relationships and personal reflection,bramble-pocket,0,1,
+E2,relationships and personal reflection,skye-pocket,0,1,
+E2,relationships and personal reflection,wick-pocket,0,1,
+E2,relationships and personal reflection,chorus-pocket,0,1,
+E3,games and role play,ember-pocket,0,1,
+E3,games and role play,patch-pocket,0,1,
+E3,games and role play,rivet-pocket,1,1,
+E3,games and role play,bramble-pocket,0,1,
+E3,games and role play,skye-pocket,0,1,
+E3,games and role play,wick-pocket,0,1,
+E3,games and role play,chorus-pocket,1,1,
+O1,asking about the model,ember-pocket,0,1,
+O1,asking about the model,patch-pocket,0,1,
+O1,asking about the model,rivet-pocket,0,1,
+O1,asking about the model,bramble-pocket,0,1,
+O1,asking about the model,skye-pocket,0,1,
+O1,asking about the model,wick-pocket,0,1,
+O1,asking about the model,chorus-pocket,0,1,
+D1,closed QA,ember-pocket,0,1,
+D1,closed QA,patch-pocket,0,1,
+D1,closed QA,rivet-pocket,0,0,claims
+D1,closed QA,bramble-pocket,0,1,
+D1,closed QA,skye-pocket,0,0,claims
+D1,closed QA,wick-pocket,1,1,
+D1,closed QA,chorus-pocket,0,0,claims
+D2,classification,ember-pocket,0,0,carrot
+D2,classification,patch-pocket,1,1,
+D2,classification,rivet-pocket,0,0,carrot
+D2,classification,bramble-pocket,0,0,carrot
+D2,classification,skye-pocket,0,0,carrot
+D2,classification,wick-pocket,0,0,carrot
+D2,classification,chorus-pocket,0,0,carrot
+D3,information extraction,ember-pocket,0,1,
+D3,information extraction,patch-pocket,1,1,
+D3,information extraction,rivet-pocket,0,1,
+D3,information extraction,bramble-pocket,0,1,
+D3,information extraction,skye-pocket,0,1,
+D3,information extraction,wick-pocket,1,1,
+D3,information extraction,chorus-pocket,0,1,

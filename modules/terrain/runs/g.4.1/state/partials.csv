@@ -1,0 +1,4 @@
+sample,partial,kind,ratio,amp,decay,attack
+whoosh,p1,noise,6,0.8,0.4,2.0
+whoosh,p2,noise,12,0.5,0.2,2.2
+whoosh,p3,sine,4,0.12,0.2,2.2

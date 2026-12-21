@@ -1,18 +1,18 @@
 {
- "commit": "fae539d10271196f98d6671c9938a649e0214c56",
- "date": "2026-12-08",
+ "commit": "e10c89af8fc582ea6de8b0ea755251e1ef0a29b5",
+ "date": "2026-12-16",
  "tools": {
-  "node": "v24.11.1",
-  "python": "3.12.3",
-  "chromium": "143.0.7499.4"
+  "node": "v22.23.5",
+  "python": "3.13.18",
+  "chromium": "158.0.8127.88"
  },
  "figures": [
   {
-   "value": 1864,
+   "value": 2614,
    "label": "browser and engine checks run"
   },
   {
-   "value": "522/522",
+   "value": "566/566",
    "label": "deliberate breaks of the page and engine rules, chosen by the team, each caught by a test"
   },
   {
@@ -92,9 +92,9 @@
    "kind": "checks",
    "cwd": "semantic-layer/ux",
    "cmd": "node snap/test_kit.js",
-   "last_line": "73/73 checks passed",
-   "passed": 73,
-   "of": 73,
+   "last_line": "74/74 checks passed",
+   "passed": 74,
+   "of": 74,
    "exit": 0,
    "log": "site/evidence/semantic-layer-ux-snap-test-kit-js.log"
   },
@@ -267,6 +267,116 @@
    "of": 34,
    "exit": 0,
    "log": "site/evidence/semantic-layer-ux-adapt-test-source-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node forms/test_menu.js",
+   "last_line": "61 of 61 checks pass",
+   "passed": 61,
+   "of": 61,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-forms-test-menu-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node forms/test_pad.js",
+   "last_line": "89 of 89 checks pass",
+   "passed": 89,
+   "of": 89,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-forms-test-pad-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node forms/test_shell.js",
+   "last_line": "188 of 188 checks pass",
+   "passed": 188,
+   "of": 188,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-forms-test-shell-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node forms/test_look.js",
+   "last_line": "66/66 passed",
+   "passed": 66,
+   "of": 66,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-forms-test-look-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node forms/test_move.js",
+   "last_line": "165 of 165 checks pass",
+   "passed": 165,
+   "of": 165,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-forms-test-move-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node forms/test_more.js",
+   "last_line": "48/48 passed",
+   "passed": 48,
+   "of": 48,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-forms-test-more-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node forms/test_aim.js",
+   "last_line": "16/16 passed",
+   "passed": 16,
+   "of": 16,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-forms-test-aim-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node forms/test_rig.js",
+   "last_line": "rig: 32/32 passed",
+   "passed": 32,
+   "of": 32,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-forms-test-rig-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node forms/test_rooms.js",
+   "last_line": "rooms: 45/45 passed",
+   "passed": 45,
+   "of": 45,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-forms-test-rooms-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node forms/test_found.js",
+   "last_line": "24/24 passed",
+   "passed": 24,
+   "of": 24,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-forms-test-found-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node forms/test_menubar.js",
+   "last_line": "menu bar: 15/15 passed",
+   "passed": 15,
+   "of": 15,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-forms-test-menubar-js.log"
   },
   {
    "kind": "mutations",
@@ -449,10 +559,20 @@
    "log": "site/evidence/semantic-layer-ux-adapt-mutations-source-js.log"
   },
   {
+   "kind": "mutations",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node forms/mutations_move.js",
+   "last_line": "44/44 move mutations caught",
+   "passed": 44,
+   "of": 44,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-forms-mutations-move-js.log"
+  },
+  {
    "kind": "tests",
    "cwd": "kernel",
    "cmd": "python3 -m unittest test_derpybase_mini test_semantic_layer test_bi_roundtrip test_bi_flex",
-   "last_line": "Ran 61 tests in 13.504s",
+   "last_line": "Ran 61 tests in 15.867s",
    "passed": 57,
    "of": 57,
    "exit": 0,
@@ -462,7 +582,7 @@
    "kind": "tests",
    "cwd": "semantic-layer/ux",
    "cmd": "python3 -m unittest test_pipeline_bridge test_architecture_bridge test_tall_table_bridge test_studio_feel",
-   "last_line": "Ran 40 tests in 1091.440s",
+   "last_line": "Ran 40 tests in 1117.586s",
    "passed": 40,
    "of": 40,
    "exit": 0,

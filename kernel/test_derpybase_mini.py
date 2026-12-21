@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""Witness tests for derpybase_mini (v0.3.4). Plain Python, no test framework: run `python3 test_derpybase_mini.py`.
+"""Witness tests for derpybase_mini (v0.3.5). Plain Python, no test framework: run `python3 test_derpybase_mini.py`.
 
 Each check is paired with a known-bad input it must reject, or with a positive control it must accept (spec 13.3:
 a check that can't fail is decoration). Where a gate guards an action, the gate is forced to fail once to confirm the
@@ -577,6 +577,37 @@ def test_concurrent_writers_on_one_file():
     check("positive control: the writers committed work", stats["committed"] + stats["backdated"] == 24 and stats["committed"] > 0 and stats["approved"] + stats["approve_backdated"] == stats["committed"], str(stats))
 
 
+# 19b. D1, deterministic: while another process holds the write lock on a brand-new file and is creating the schema,
+#      connect() waits for it and then reopens the finished store instead of racing it ("database is locked").
+def test_new_file_waits_for_the_creator():
+    import os, sqlite3, tempfile, threading, time
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "new.sqlite")
+        creator = sqlite3.connect(path, isolation_level=None)
+        creator.execute("BEGIN IMMEDIATE")
+        out = {}
+
+        def second():
+            try:
+                c = db.connect(path)
+                out["version"] = c.execute("PRAGMA user_version").fetchone()[0]
+                c.close()
+            except Exception as e:   # a lock error here is the failure this test witnesses
+                out["error"] = repr(e)
+        t = threading.Thread(target=second)
+        t.start()
+        time.sleep(0.5)   # the second opener is now inside connect(), before the creator commits
+        for statement in db.SCHEMA.split(";"):
+            if statement.strip():
+                creator.execute(statement)
+        creator.execute("PRAGMA user_version = %d" % db.STORE_VERSION)
+        creator.execute("COMMIT")
+        creator.close()
+        t.join(30)
+    check("a second process opening a new file waits for its creator, then reopens the finished store",
+          out.get("version") == db.STORE_VERSION and "error" not in out, str(out))
+
+
 # 20. Persistence through the command line: an approval made in one process is there in the next; staging is all or
 #     nothing; a file store runs with synchronous=FULL.
 def test_cli_keeps_approvals_between_runs():
@@ -621,6 +652,276 @@ def test_wiki():
     check("a proposed term carries a visible badge", "[proposed]" in pages["discount.md"])
     check("an approved term carries none", "[proposed]" not in pages["region.md"])
     check("a declared blank meaning appears on its page", "no recorded contract" in pages["contract_end.md"])
+
+
+# 22. Blind review run 2 (2026-12-12), findings 1 to 5: authority, proposals, intervals, link dates, type changes.
+def test_blind_review_kernel_findings():
+    # Finding 1: same value, same valid_from, different valid_to is a disagreement: both held, the AI row can't win.
+    conn = fresh()
+    db.stage(conn, "f1", [row("r1", "cust:oak", "last_order", "2026-04-15", "crm", "observed", "2026-01-01", "2026-06-01"),
+                          row("r2", "cust:oak", "last_order", "2026-04-15", "ai-draft", "inferred", "2026-01-01", "2026-03-01")])
+    res = db.admit(conn, "f1", "2026-02-01T00:00Z")
+    approved = conn.execute("SELECT COUNT(*) FROM store WHERE entity='cust:oak' AND approval='approved'").fetchone()[0]
+    check("finding 1: rows disagreeing only on valid_to are both held", res["held"] == 2 and res["admitted"] == 0, str(res))
+    check("finding 1: no approved row was written and then archived by the AI row", approved == 0, str(approved))
+    db.stage(conn, "f1b", [row("r1", "cust:oak", "last_order", "2026-04-15", "crm", "observed", "2026-01-01", "2026-06-01"),
+                           row("r2", "cust:oak", "last_order", "2026-04-15", "ai-draft", "inferred", "2026-01-01", "2026-06-01")])
+    db.admit(conn, "f1b", "2026-02-02T00:00Z")
+    cur = conn.execute("SELECT source, approval FROM current WHERE entity='cust:oak'").fetchall()
+    check("finding 1, positive control: fully agreeing rows store the approved one", cur == [("crm", "approved")], str(cur))
+    # Finding 2: a later proposal waits beside the approved value; approved readers keep it; reject() writes 'rejected'.
+    conn = fresh()
+    db.stage(conn, "a1", [row("r1", "cust:pine", "customer_name", "Pine Ltd", "crm", "observed")])
+    db.admit(conn, "a1", "2026-02-01T00:00Z")
+    db.stage(conn, "a2", [row("r1", "cust:pine", "customer_name", "Pine Limited", "ai-draft", "inferred")])
+    db.admit(conn, "a2", "2026-02-02T00:00Z")
+    cur = conn.execute("SELECT value, approval FROM current WHERE entity='cust:pine' ORDER BY stmt_id").fetchall()
+    check("finding 2: the approved value stays current beside the proposal",
+          cur == [("Pine Ltd", "approved"), ("Pine Limited", "proposed")], str(cur))
+    vals = db.values(conn, require_approved=True)
+    check("finding 2: an approved-only reader still gets the approved value", ("cust:pine", "customer_name", "Pine Ltd",
+          "approved", "observed") in vals, str(vals))
+    db.reject(conn, "cust:pine", "steward", "D-R1", "2026-02-03T00:00Z")
+    cur = conn.execute("SELECT value, approval FROM current WHERE entity='cust:pine'").fetchall()
+    rej = conn.execute("SELECT value, approved_by FROM store WHERE entity='cust:pine' AND approval='rejected'").fetchall()
+    check("finding 2: reject() leaves the approved value standing", cur == [("Pine Ltd", "approved")], str(cur))
+    check("finding 2: the rejection is a row bound to its decision", rej == [("Pine Limited", "D-R1")], str(rej))
+    check("finding 2: reject() refuses when nothing is proposed",
+          refused(db.reject, conn, "cust:pine", "steward", "D-R2", "2026-02-04T00:00Z"))
+    db.stage(conn, "a3", [row("r1", "cust:pine", "customer_name", "Pine Group", "ai-draft", "inferred")])
+    db.admit(conn, "a3", "2026-02-05T00:00Z")
+    db.approve(conn, "cust:pine", "steward", "D-A1", "2026-02-06T00:00Z")
+    cur = conn.execute("SELECT value, approval, approved_by FROM current WHERE entity='cust:pine'").fetchall()
+    check("finding 2: approve() replaces the approved value the proposal waited beside",
+          cur == [("Pine Group", "approved", "D-A1")], str(cur))
+    # Finding 3: one interval contract everywhere: valid_to is the last day the fact holds (spec 18.6, inclusive).
+    conn = fresh()
+    db.stage(conn, "h1", [row("r1", "cust:yew", "status", "OPEN", "crm", "observed", "2026-01-01", "2026-02-28")])
+    db.admit(conn, "h1", "2026-02-01T00:00Z")
+    check("finding 3: believed() on valid_to itself still finds the fact (the last day is included)",
+          [r for r in db.believed(conn, "2026-02-01T00:00Z", "2026-02-28") if r[0] == "cust:yew"])
+    check("finding 3, control: the day after valid_to doesn't",
+          not [r for r in db.believed(conn, "2026-02-01T00:00Z", "2026-03-01") if r[0] == "cust:yew"])
+    db.stage(conn, "h2", [row("r1", "cust:yew", "amount", "5", "crm", "observed", "2026-03-02", "2026-03-01")])
+    res = db.admit(conn, "h2", "2026-02-02T00:00Z")
+    code = conn.execute("SELECT code FROM holds WHERE batch_id='h2'").fetchone()
+    check("finding 3: a reversed span is held (F-F3), not stored and not refused",
+          res["held"] == 1 and res["admitted"] == 0 and code == ("HOLD-REVERSED-SPAN",), str((res, code)))
+    db.stage(conn, "h3", [row("r1", "cust:yew", "amount", "5", "crm", "observed", "2026-03-01", "2026-03-01")])
+    res = db.admit(conn, "h3", "2026-02-03T00:00Z")
+    check("finding 3, control: a one-day span (valid_from = valid_to) is stored", res["admitted"] == 1, str(res))
+    # Finding 4: links and dictionary rows pass the same calendar check as data.
+    conn = fresh()
+    db.stage(conn, "e1", [row("r1", "edge:x", "from", "cust:a", "crm", "observed", "banana")])
+    check("finding 4: a link with a non-date valid_from is refused",
+          "calendar date" in (refused(db.admit, conn, "e1", "2026-02-01T00:00Z") or ""))
+    db.stage(conn, "e2", [row("r1", "term:colour", "meaning", "brand colour", "steward", "supplied", None, "2026-99-99")])
+    check("finding 4: a dictionary row with an impossible valid_to is refused",
+          "calendar date" in (refused(db.admit, conn, "e2", "2026-02-01T00:00Z") or ""))
+    # Finding 5: a type change must fit every stored value.
+    conn = fresh()
+    db.stage(conn, "v1", [row("r1", "cust:elm", "customer_name", "Elm & Co", "crm", "observed")])
+    db.admit(conn, "v1", "2026-02-01T00:00Z")
+    db.stage(conn, "v2", [row("t1", "term:customer_name", "type", "integer", "steward", "supplied")])
+    check("finding 5: changing a type that stored values don't fit is refused",
+          "don't fit" in (refused(db.admit, conn, "v2", "2026-02-02T00:00Z") or ""))
+    db.stage(conn, "v3", [row("t1", "term:customer_name", "type", "code", "steward", "supplied")])
+    db.admit(conn, "v3", "2026-02-03T00:00Z")
+    check("finding 5, positive control: a type every stored value fits is accepted",
+          db._term(conn, "customer_name")["type"] == "code")
+    # Finding 8 support: engine holds are written inside the unit, and a held-only batch has a receipt.
+    conn = fresh()
+    h = {"source_row": "x1", "entity": "cust:ash", "attr": "status", "value": "CLOSED", "source": "crm",
+         "origin": "observed", "valid_from": None, "valid_to": None, "code": "HOLD-TRANSITION", "reason": "no rule"}
+    res = db.admit(conn, "eh1", "2026-02-01T00:00Z", engine_holds=[h])
+    check("an engine-held-only batch is one unit with a receipt",
+          res["held"] == 1 and db.receipts(conn, "run:eh1")[-1][1] == "commit admission unit", str(res))
+    db.stage(conn, "eh2", [row("r1", "cust:ash", "nonsense_attr", "x")])
+    refused(db.admit, conn, "eh2", "2026-02-02T00:00Z", engine_holds=[dict(h, source_row="x2")])
+    check("a refused unit leaves none of its engine holds", not conn.execute(
+        "SELECT 1 FROM holds WHERE batch_id='eh2'").fetchone())
+
+
+# 23. Store v2: the name type, indexes, and a v1 file store upgraded in place.
+def test_store_v2():
+    conn = fresh()
+    db.stage(conn, "n1", [row("t1", "term:src", "meaning", "a store attribute", "steward", "supplied"),
+                          row("t2", "term:src", "type", "name", "steward", "supplied")])
+    db.admit(conn, "n1", "2026-02-01T00:00Z")
+    db.stage(conn, "n2", [row("r1", "field:x", "src", "amount') OR 1=1 --")])
+    check("a 'name' refuses quotes, spaces and comment marks", refused(db.admit, conn, "n2", "2026-02-02T00:00Z"))
+    db.stage(conn, "n3", [row("r1", "field:x", "src", "claim.paid_amount")])
+    db.admit(conn, "n3", "2026-02-03T00:00Z")
+    check("a 'name', positive control: a plain dotted identifier is admitted",
+          conn.execute("SELECT value FROM current WHERE entity='field:x'").fetchone()[0] == "claim.paid_amount")
+    plan = " ".join(r[3] for r in conn.execute("EXPLAIN QUERY PLAN SELECT stmt_id FROM current WHERE entity='cust:a'"
+                                               " AND attr='status' AND valid_from IS NULL"))
+    check("the key lookup uses an index, not a scan of the store", "store_key" in plan, plan)
+    import os, tempfile
+    path = os.path.join(tempfile.mkdtemp(), "v1.db")
+    import sqlite3
+    old = sqlite3.connect(path)
+    v1 = db.SCHEMA.replace("FROM authoritative WHERE entity GLOB 'term:*'", "FROM current WHERE entity GLOB 'term:*'") \
+                  .replace("FROM authoritative WHERE entity GLOB 'edge:*'", "FROM current WHERE entity GLOB 'edge:*'")
+    v1 = v1[:v1.index("CREATE VIEW authoritative")] + v1[v1.index("CREATE VIEW dictionary"):]
+    old.executescript(v1)
+    old.execute("PRAGMA user_version = 1")
+    old.commit()
+    old.close()
+    c = db.connect(path)
+    check("a v1 file store opens as v2", c.execute("PRAGMA user_version").fetchone()[0] == db.STORE_VERSION)
+    check("its upgrade adds the indexes and the authoritative view", c.execute(
+        "SELECT COUNT(*) FROM sqlite_master WHERE name IN ('store_key', 'authoritative')").fetchone()[0] == 2)
+
+
+# 24. Hostile hunt (P37, 2026-12-13), each claim reproduced by a second model family before this fix: the CLI's date
+#     and approval flags, type refusal inside a conflict, reading clocks, retries into a used batch, type approval,
+#     and engine holds in the retry check.
+def test_hostile_hunt_findings():
+    import os, subprocess, tempfile
+    here = os.path.dirname(os.path.abspath(db.__file__))
+    with tempfile.TemporaryDirectory() as tmp:
+        store = os.path.join(tmp, "h.sqlite")
+        conn = db.connect(store)
+        dictionary_batch(conn)
+        db.stage(conn, "b1", [row("1", "acct:1", "status", "OPEN", vf="2026-02-01", vt="2026-02-28"),
+                              row("2", "cust:birch", "customer_name", "Birch & Co", "ai", "inferred")])
+        db.admit(conn, "b1", "2026-01-02T00:00Z")
+        conn.close()
+
+        def cli(*args):
+            return subprocess.run([sys.executable, os.path.join(here, "derpybase_cli.py"), "--store", store] + list(args),
+                                  capture_output=True, text=True)
+        r = cli("show", "--valid-on", "2026-03-01")
+        check("OPENAI-HH-01: --valid-on without --at is a usage refusal, not an expired row (exit 2)",
+              r.returncode == 2 and "acct:1" not in r.stdout and "--at" in r.stderr, r.stdout + r.stderr)
+        r = cli("show", "--at", "2026-01-02T00:00Z", "--valid-on", "2026-03-01")
+        check("...control: with --at, the expired row is left out", r.returncode == 0 and "acct:1" not in r.stdout, r.stdout)
+        r = cli("show", "--at", "2026-01-02T00:00Z", "--valid-on", "2026-02-28")
+        check("...control: its last valid day still shows it", r.returncode == 0 and "acct:1" in r.stdout, r.stdout)
+        r = cli("show", "--approved", "--at", "2026-01-02T00:00Z")
+        check("GEMINI-HH-01: --approved holds at a recorded time too: a proposed-only name refuses (exit 2)",
+              r.returncode == 2 and "Birch" not in r.stdout and "proposed" in r.stderr, r.stdout + r.stderr)
+
+    # GEMINI-HH-03: a wrong type on a key whose sources disagree refuses the unit; nothing commits around it
+    conn = fresh()
+    db.stage(conn, "h3", [row("1", "acct:1", "amount", "100"), row("2", "acct:1", "amount", "NOT_A_NUMBER", "erp"),
+                          row("3", "acct:2", "amount", "50")])
+    before = snapshot(conn)
+    err = refused(db.admit, conn, "h3", "2026-01-02T00:00Z")
+    check("GEMINI-HH-03: a wrong type inside a conflicted key refuses the whole unit",
+          err and "NOT_A_NUMBER" in err and snapshot(conn) == before, str(err))
+    db.stage(conn, "h3c", [row("1", "acct:1", "amount", "100"), row("2", "acct:1", "amount", "101", "erp"),
+                           row("3", "acct:2", "amount", "50")])
+    res = db.admit(conn, "h3c", "2026-01-02T00:00Z")
+    check("...control: two well-typed disagreeing values are still held, the unrelated row admitted",
+          (res["admitted"], res["held"]) == (1, 2), str(res))
+
+    # GEMINI-HH-04: reading clocks: a seconds time on a minutes store, and impossible times and dates
+    conn = fresh()
+    db.stage(conn, "h4", [row("1", "cust:oak", "customer_name", "Oak")])
+    db.admit(conn, "h4", "2026-01-02T00:00Z")
+    names = lambda t: [r[2] for r in db.believed(conn, t) if r[0] == "cust:oak"]
+    check("GEMINI-HH-04: a seconds time 30 s after admission still sees it on a minutes store",
+          names("2026-01-02T00:00:30Z") == ["Oak"] and [r[2] for r in db.as_of(conn, "2026-01-02T00:00:59Z")
+                                                        if r[0] == "cust:oak"] == ["Oak"], str(names("2026-01-02T00:00:30Z")))
+    check("...control: a second before it doesn't", names("2026-01-01T23:59:59Z") == [], str(names("2026-01-01T23:59:59Z")))
+    check("...an impossible valid date (30 February) refuses", refused(db.believed, conn, "2026-01-03T00:00Z", "2026-02-30"))
+    check("...and so does a recorded time that isn't UTC-shaped", refused(db.believed, conn, "2026-01-03 00:00"))
+
+    # GEMINI-HH-05: a hold retry into an already-admitted batch refuses before it stages anything
+    conn = fresh()
+    db.stage(conn, "h5", [row("1", "acct:1", "status", "PENDING")])
+    db.admit(conn, "h5", "2026-01-02T00:00Z")
+    db.decide(conn, "D-5", "term:status", "add PENDING", "pending is real", "owner", "2026-01-03T00:00Z")
+    intake = conn.execute("SELECT COUNT(*) FROM intake WHERE batch_id='h5'").fetchone()[0]
+    err = refused(db.retry_holds, conn, "h5", "2026-01-03T00:00Z", "D-5")
+    check("GEMINI-HH-05: a retry naming a used batch is refused and stages nothing", err and "already used" in err and
+          conn.execute("SELECT COUNT(*) FROM intake WHERE batch_id='h5'").fetchone()[0] == intake, str(err))
+    check("...so the original batch still replays as an identical retry",
+          db.admit(conn, "h5", "2026-01-02T00:00Z").get("note") == "already admitted (identical retry)")
+
+    # BEAST-DEC13-02: approving a proposed type rechecks values admitted while it waited
+    conn = fresh()
+    db.stage(conn, "p", [row("1", "term:amount", "type", "integer", "ai", "inferred")])
+    db.admit(conn, "p", "2026-01-02T00:00Z")
+    db.stage(conn, "d", [row("1", "acct:1", "amount", "12.50")])
+    db.admit(conn, "d", "2026-01-03T00:00Z")
+    err = refused(db.approve, conn, "term:amount", "owner", "D-T", "2026-01-04T00:00Z", "type")
+    t = db._term(conn, "amount")
+    check("BEAST-DEC13-02: approving integer over a stored 12.50 refuses; the old type and the proposal stay",
+          err and "12.50" in err and t["type"] == "decimal" and conn.execute(
+              "SELECT COUNT(*) FROM current WHERE entity='term:amount' AND attr='type' AND approval='proposed'").fetchone()[0] == 1
+          and not conn.execute("SELECT 1 FROM decisions WHERE decision_id='D-T'").fetchone(), str(err))
+    conn = fresh()
+    db.stage(conn, "p", [row("1", "term:amount", "type", "integer", "ai", "inferred")])
+    db.admit(conn, "p", "2026-01-02T00:00Z")
+    db.stage(conn, "d", [row("1", "acct:1", "amount", "12")])
+    db.admit(conn, "d", "2026-01-03T00:00Z")
+    check("...control: with only whole amounts stored, the approval succeeds",
+          not refused(db.approve, conn, "term:amount", "owner", "D-T", "2026-01-04T00:00Z", "type")
+          and db._term(conn, "amount")["type"] == "integer")
+
+    # BEAST-DEC13-03: an identical retry restates the engine's holds; a changed or missing hold is different input
+    conn = fresh()
+    hold = lambda v: [dict(source_row="1", entity="acct:1", attr="amount", value=v, source="app", origin="observed",
+                           valid_from=None, valid_to=None, code="HOLD-TRANSITION", reason="no rule allows it")]
+    db.admit(conn, "e1", "2026-01-02T00:00Z", engine_holds=hold("12"))
+    check("BEAST-DEC13-03: the same engine hold replays as an identical retry",
+          db.admit(conn, "e1", "2026-01-02T00:00Z", engine_holds=hold("12")).get("note") == "already admitted (identical retry)")
+    check("...a changed engine hold is refused as different input", refused(db.admit, conn, "e1", "2026-01-02T00:00Z",
+                                                                             engine_holds=hold("34")))
+    check("...and so is a missing one", refused(db.admit, conn, "e1", "2026-01-02T00:00Z"))
+    conn = fresh()
+    db.stage(conn, "plain", [row("1", "acct:1", "amount", "5")])
+    db.admit(conn, "plain", "2026-01-02T00:00Z")
+    check("...control: a batch with no engine holds keeps its earlier hash, so old receipts still match",
+          conn.execute("SELECT input_hash FROM admitted_batches WHERE batch_id='plain'").fetchone()[0] == db._input_hash(
+              conn.execute("SELECT row_id, source_row, entity, attr, value, source, origin, valid_from, valid_to FROM intake"
+                           " WHERE batch_id='plain' ORDER BY row_id").fetchall(), db.DEFAULT_POLICY))
+
+
+# 25. Extended metadata on term:* entities crosses the C3 data gate (spec 4.1; AG-08/CD154-1).
+def test_term_extended_metadata_gate():
+    conn = db.connect()
+    dictionary_batch(conn, extra=[
+        ("t20", "term:names_fields", "meaning", "how an attribute names fields"),
+        ("t21", "term:names_fields", "type", "code"),
+        ("t22", "term:names_fields", "allowed", "formula|list"),
+        ("t23", "term:rank", "meaning", "display order"),
+        ("t24", "term:rank", "type", "integer"),
+    ])
+    # Undefined non-seed attribute on term:* is still refused by C3
+    db.stage(conn, "bad-undef", [row("1", "term:customer_name", "bogus_meta", "x")])
+    check("undefined non-seed attribute on term:* is refused (C3)",
+          bool(refused(db.admit, conn, "bad-undef", "2026-01-02T00:00Z")))
+    # Wrong type on term:* extended attribute is refused
+    db.stage(conn, "bad-type", [row("1", "term:customer_name", "rank", "not-an-integer")])
+    err = refused(db.admit, conn, "bad-type", "2026-01-02T00:00Z")
+    check("wrong-typed non-seed attribute on term:* is refused", err and "integer" in err, str(err))
+    # Defined approved attribute is admitted, respects code domain, and keeps inferred as proposed without unapproving the term
+    db.stage(conn, "good-ext", [
+        row("1", "term:customer_name", "names_fields", "formula", "steward", "supplied"),
+        row("2", "term:status", "names_fields", "list", "ai", "inferred"),
+        row("3", "term:amount", "names_fields", "badcode", "steward", "supplied"),
+    ])
+    rec = db.admit(conn, "good-ext", "2026-01-03T00:00Z")
+    got = {(e, a): (v, o, ap) for e, a, v, o, ap in conn.execute(
+        "SELECT entity, attr, value, origin, approval FROM current WHERE attr='names_fields'")}
+    check("approved non-seed term attr admitted, inferred stays proposed, bad code held",
+          rec["admitted"] == 2 and rec["held"] == 1
+          and got.get(("term:customer_name", "names_fields")) == ("formula", "supplied", "approved")
+          and got.get(("term:status", "names_fields")) == ("list", "inferred", "proposed"),
+          str((rec, got)))
+    check("proposed non-seed attr on term:status does not unapprove term:status in dictionary",
+          db._term(conn, "status")["approval"] == "approved"
+          and conn.execute("SELECT approval FROM dictionary WHERE attr='status'").fetchone()[0] == "approved")
+    # Type change check also covers stored non-seed rows on term:* entities
+    db.stage(conn, "bad-retype", [row("1", "term:names_fields", "type", "integer")])
+    err2 = refused(db.admit, conn, "bad-retype", "2026-01-04T00:00Z")
+    check("narrowing an extension term's type checks values stored on term:* entities",
+          err2 and "formula" in err2, str(err2))
+
 
 
 def main():

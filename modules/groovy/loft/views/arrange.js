@@ -38,7 +38,7 @@ const toN = (c, v) => clamp(c.curve === 'log' ? Math.log(v / c.lo) / Math.log(c.
 function fromN(c, n){ n = clamp(n, 0, 1); let v = c.curve === 'log' ? c.lo * Math.pow(c.hi / c.lo, n) : +c.lo + n * (c.hi - c.lo); v = c.curve === 'log' ? +v.toPrecision(3) : Math.round(v / c.step) * c.step; return clamp(+v.toFixed(4), +c.lo, +c.hi); }
 
 LOFT.view('arrange', body => {
-  let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {} if (!saved || typeof saved !== 'object' || Array.isArray(saved)) saved = {};   // a damaged store reads as nothing kept
   const S = {ppb: clamp(+saved.ppb || 36, 12, 120), follow: saved.follow !== false, open: saved.open || {}, target: saved.target || {}, focus: null, drag: null, ghost: null};
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ppb: S.ppb, follow: S.follow, open: S.open, target: S.target})); } catch (e) {} };
   body.classList.add('ar-body');
@@ -123,7 +123,7 @@ LOFT.view('arrange', body => {
         onclick: () => { S.open[t.track] = !S.open[t.track]; keep(); paint(); FEEL.play('toggle', {on: !!S.open[t.track]}); const b = sheet.querySelector(`.ar-head[data-track="${t.track}"] .ar-autob`); if (b) b.focus(); }}, '∿', nAuto ? h('sup', {text: nAuto}) : null));
     if (LOFT.sel.track === t.track) el.classList.add('ar-seltrack'); if (st.mute === '1' || (st.solo !== '1' && LOFT.R.strips.some(s => s.kind === 'channel' && s.solo === '1'))) el.classList.add('ar-quiet');
     LOFT.menuOn(el, () => ({head: ch.name, items: [{t: st.mute === '1' ? 'Unmute' : 'Mute', run: tog('mute', st.mute === '1', 'muted')}, {t: st.solo === '1' ? 'Unsolo' : 'Solo', run: tog('solo', st.solo === '1', 'soloed')},
-      {t: S.open[t.track] ? 'Hide the automation lane' : 'Show the automation lane', run: () => { S.open[t.track] = !S.open[t.track]; keep(); paint(); }}, '-',
+      {t: S.open[t.track] ? 'Hide the automation lane' : 'Show the automation lane', run: () => { S.open[t.track] = !S.open[t.track]; keep(); paint(); }}, , LOFT.cross ? LOFT.cross.item(t.track) : null, '-',
       {t: 'Mute every clip on this track', off: !LOFT.all('clips', {track: t.track}).some(c => c.mute !== '1'), why: 'Every clip here is muted already', run: () => LOFT.edit('Mute every clip on ' + ch.name, R => R.clips.forEach(c => { if (c.track === t.track) c.mute = '1'; }))},
       {t: 'Unmute every clip on this track', off: !LOFT.all('clips', {track: t.track}).some(c => c.mute === '1'), why: 'No clip here is muted', run: () => LOFT.edit('Unmute every clip on ' + ch.name, R => R.clips.forEach(c => { if (c.track === t.track) c.mute = '0'; }))},
       {t: 'Delete every clip on this track', off: !LOFT.all('clips', {track: t.track}).length, why: 'This track has no clips', run: () => { LOFT.edit('Delete every clip on ' + ch.name, R => { for (let i = R.clips.length - 1; i >= 0; i--) if (R.clips[i].track === t.track) R.clips.splice(i, 1); }); FEEL.play('unsnap'); }}]}));

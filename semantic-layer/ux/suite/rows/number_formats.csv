@@ -1,0 +1,12 @@
+id,label,decimals,prefix,suffix,scale,compact,thousands,about
+auto,Automatic,,,,1,,,"The suite's own short numbers (12k, 3.4M)"
+int,Whole number,0,,,1,0,1,"12,345"
+dec1,One decimal place,1,,,1,0,1,"1,234.5"
+dec2,Two decimal places,2,,,1,0,1,"1.23"
+short,"Short (12.3k, 4.5M)",1,,,1,1,,For big counts like people
+usd,Dollars,0,$,,1,0,1,"$12,345"
+usdshort,"Dollars, short",1,$,,1,1,,"$12.3k, $4.5B"
+share,Percent of 1 (0.25 is 25%),1,,%,100,0,,For shares and ratios between 0 and 1
+pct,Percent (already out of 100),1,,%,1,0,,For values that are already percentages
+years,Years,1,, yrs,1,0,,For ages and lifespans
+tonnes,Tonnes,2,, t,1,0,1,For CO2 per person

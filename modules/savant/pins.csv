@@ -1,0 +1,2 @@
+model,kind,weights,weights_sha256,prompt_rows,temperature,seed,regression_set,regression_expected,where_used
+savant,row weights,modules/savant/weights.csv,8e864fee4e80b5dc,,0,0,modules/savant/blind_truth.csv,results-ossie-blind-v1.csv,bi-improve fill step; Ask box fallback

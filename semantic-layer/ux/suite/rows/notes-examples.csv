@@ -73,3 +73,7 @@ tree-of-life,extinct_species,,breaks,"59 rows held at the gate (HOLD-RANGE), e.g
 tree-of-life,extinct_species,,caveat,Mostly fossil species. Fossil-only families have all their species extinct.,data/examples/tree-of-life/semantic/notes.csv
 tree-of-life,estimated_living,,blank,A blank here means: no estimate for this family,data/examples/tree-of-life/semantic/dictionary.csv
 tree-of-life,estimated_living,,how_to_use,"Where the Catalogue of Life has an estimate, compare it to species named: known_share shows how much of a family is still undescribed.",data/examples/tree-of-life/semantic/notes.csv
+park-encounters,age,,blank,A blank here means: not recorded (held where recorded as ?),data/examples/squirrel-census/semantic/dictionary.csv
+park-encounters,age,,breaks,"4 rows held at the gate (HOLD-UNKNOWN-CODE), e.g. age recorded as ?",data/examples/squirrel-census/holds.csv
+park-encounters,primary_fur,,blank,A blank here means: not recorded,data/examples/squirrel-census/semantic/dictionary.csv
+park-encounters,location,,blank,A blank here means: not recorded,data/examples/squirrel-census/semantic/dictionary.csv

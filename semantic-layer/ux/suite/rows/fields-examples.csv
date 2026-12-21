@@ -117,3 +117,14 @@ tree-of-life,species,measure,Species named,species,Species named under the famil
 tree-of-life,living_species,measure,Living species,species,Species not flagged extinct (total of each group),species - extinct_species,0,sum
 tree-of-life,extinct_species,measure,Extinct species,species,"Of those, flagged extinct (total of each group)","flags extinct, extinct_inherited",0,sum
 tree-of-life,estimated_living,measure,Estimated living species (where known),species,Catalogue of Life estimate of living species in the family (described or not) (total of each group),COL25 SpeciesEstimate.estimate,0,sum
+park-encounters,shift,dim,Shift,,Morning or late afternoon,shift,0,
+park-encounters,age,dim,Age,,Age class,age,0,
+park-encounters,primary_fur,dim,Fur color,,Main fur colour,primary_fur_color,0,
+park-encounters,location,dim,First seen,,Where the squirrel was when first seen,location,0,
+park-encounters,approaches,dim,Approached people,,Approached people (seeking food),approaches,0,
+park-encounters,runs_from,dim,Ran from people,,Ran from people,runs_from,0,
+park-encounters,rows,measure,Records,records,How many source rows each line sums up,(count),0,sum
+park-encounters,tail_flags,measure,Tail flags,,Seen flagging its tail (total of each group),tail_flags,0,sum
+park-encounters,tail_twitches,measure,Tail twitches,,Seen twitching its tail (total of each group),tail_twitches,0,sum
+park-encounters,eating,measure,Eating,,Seen eating (total of each group),eating,0,sum
+park-encounters,foraging,measure,Foraging,,Seen foraging (total of each group),foraging,0,sum

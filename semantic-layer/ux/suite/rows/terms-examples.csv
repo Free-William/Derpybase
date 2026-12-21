@@ -107,3 +107,13 @@ tree-of-life,species,Species named,measure,family,one per family,additive,intege
 tree-of-life,living_species,Living species,measure,family,one per family,additive,integer,species,observed,proposed,Species not flagged extinct,data/examples/tree-of-life: dim_family.living_species <- species - extinct_species
 tree-of-life,extinct_species,Extinct species,measure,family,one per family,additive,integer,species,observed,proposed,"Of those, flagged extinct","data/examples/tree-of-life: dim_family.extinct_species <- flags extinct, extinct_inherited"
 tree-of-life,estimated_living,Estimated living species (where known),measure,family,one per family,additive,integer,species,observed,proposed,Catalogue of Life estimate of living species in the family (described or not),data/examples/tree-of-life: dim_family.estimated_living <- COL25 SpeciesEstimate.estimate
+park-encounters,shift,Shift,dim,session,one per session,,code,,observed,proposed,Morning or late afternoon,data/examples/squirrel-census: dim_session.shift <- shift
+park-encounters,age,Age,dim,sighting,one per sighting,,code,,observed,proposed,Age class,data/examples/squirrel-census: fact_sighting.age <- age
+park-encounters,primary_fur,Fur color,dim,sighting,one per sighting,,code,,observed,proposed,Main fur colour,data/examples/squirrel-census: fact_sighting.primary_fur <- primary_fur_color
+park-encounters,location,First seen,dim,sighting,one per sighting,,code,,observed,proposed,Where the squirrel was when first seen,data/examples/squirrel-census: fact_sighting.location <- location
+park-encounters,approaches,Approached people,dim,sighting,one per sighting,,boolean,,observed,proposed,Approached people (seeking food),data/examples/squirrel-census: fact_sighting.approaches <- approaches
+park-encounters,runs_from,Ran from people,dim,sighting,one per sighting,,boolean,,observed,proposed,Ran from people,data/examples/squirrel-census: fact_sighting.runs_from <- runs_from
+park-encounters,tail_flags,Tail flags,measure,sighting,one per sighting,additive,boolean,,observed,proposed,Seen flagging its tail,data/examples/squirrel-census: fact_sighting.tail_flags <- tail_flags
+park-encounters,tail_twitches,Tail twitches,measure,sighting,one per sighting,additive,boolean,,observed,proposed,Seen twitching its tail,data/examples/squirrel-census: fact_sighting.tail_twitches <- tail_twitches
+park-encounters,eating,Eating,measure,sighting,one per sighting,additive,boolean,,observed,proposed,Seen eating,data/examples/squirrel-census: fact_sighting.eating <- eating
+park-encounters,foraging,Foraging,measure,sighting,one per sighting,additive,boolean,,observed,proposed,Seen foraging,data/examples/squirrel-census: fact_sighting.foraging <- foraging

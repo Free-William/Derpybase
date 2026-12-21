@@ -90,7 +90,8 @@ def intake(run, name, source, out, store, learned_at, approvals, connectors, map
         previous = ioc.read_mapping(mpath)
         rows = bring_in.plan(streams, conn, learned_at, previous=previous)
         ioc.append_mapping(mpath, [r for r in rows if previous.get((r["stream"], r["column"])) != r])
-        open(os.path.join(out, "review.md"), "w").write(bring_in.review_md(streams, rows, os.path.basename(source)))
+        with open(os.path.join(out, "review.md"), "w", encoding="utf-8") as f:
+            f.write(bring_in.review_md(streams, rows, os.path.basename(source)))
         plan = {"declared": sum(r["status"] == "approved" for r in rows), "proposed": sum(r["status"] == "proposed" for r in rows),
                 "columns": [{kk: r[kk] for kk in ("stream", "column", "attr", "type", "role", "status", "origin", "note")} for r in rows]}
         for target, changes in approvals:
@@ -147,8 +148,9 @@ def main(argv=None):
 
     # the provider directory: a real Singer SDK tap, run as its own process
     tap = os.path.join(out, "provider_directory.singer.jsonl")
-    open(os.path.join(out, "tap-config.json"), "w").write("{}")
-    with open(tap, "w") as f:
+    with open(os.path.join(out, "tap-config.json"), "w", encoding="utf-8") as f:
+        f.write("{}")
+    with open(tap, "wb") as f:
         subprocess.run([sys.executable, os.path.join(HERE, "fixtures", "tap_provider_directory.py"), "--config",
                         os.path.join(out, "tap-config.json")], stdout=f, stderr=subprocess.DEVNULL, check=True)
     intake(run, "3 · provider directory (a Singer SDK tap)", "singer:" + tap, os.path.join(out, "in-3-directory"), store, T[2],

@@ -146,9 +146,10 @@ def call_for(rows, data):
     (parked reads any row; dependent-only fires only when no independent row is left)."""
     fault = {r["cause"]: r["fault"] for r in data["causes"]}
     counts = {r["family"]: r["counts_for_agreement"] == "yes" for r in data["families"]}
-    rows = ordered(rows)
+    rows = [dict(r, run=r["run"].strip()) for r in ordered(rows)]  # "r1" and " r1 " are one run (C61)
     passes = [i for i, r in enumerate(rows) if r["cause"] == "revived" and r["independent"] == "yes"]
-    human = [i for i, r in enumerate(rows) if r["cause"] == "revived" and r["family"] == "human"]
+    human = [i for i, r in enumerate(rows)
+             if r["cause"] == "revived" and r["family"] == "human" and r["independent"] == "yes"]  # C61: a relayed pass clears nothing
     cut = passes[-1] + 1 if passes else 0
     since = rows[cut:]
     stops = [r for i, r in enumerate(rows[:cut]) if r["cause"] == "safety-stop" and (not human or i > human[-1])]
@@ -221,8 +222,8 @@ def check(data, today=None):
             flag("DE2", f"{where}: family '{r['family']}' is not in families.csv")
         if not resolves(r["branch"], data):
             flag("DE3", f"{where}: the branch does not resolve")
-        if not r["says"].strip() or not r["evidence"].strip():
-            flag("DE4", f"{where}: needs words and evidence")
+        if not r["says"].strip() or not r["evidence"].strip() or not r["run"].strip():
+            flag("DE4", f"{where}: needs words, evidence and a run id")
         if r["independent"] not in ("yes", "no"):
             flag("DE6", f"{where}: independent must be yes or no, not '{r['independent']}'")
         elif r["independent"] == "no" and not r["source"].strip():

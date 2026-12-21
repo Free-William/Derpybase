@@ -1,0 +1,14 @@
+kind,key,value,note
+mode,strict,fail-closed,Do not write merged output when holds exist; emit conflict report and exit 1
+mode,superposition,valid-base-plus-holds,Write valid CSV with clean merges applied and disputed cells held in companion holds CSV; still exit 1
+conflict,duplicate-header,hold,Refuse silent DictReader column overwrite (CXB07/CXD09)
+conflict,duplicate-key,hold,Refuse ambiguous row merge when key values repeat within one input
+conflict,no-unique-key,hold,Refuse 3-way row merge when no explicit or unique first-column key exists
+conflict,column-modify-delete,hold,One branch dropped a column that the other branch edited
+conflict,cell-conflict,hold,Both branches changed the same (row_key column) cell to different values
+conflict,modify-delete-conflict,hold,One branch deleted a row that the other branch edited
+conflict,add-add-conflict,hold,Both branches added the same new key with different cell values
+digest,identical-bytes,match,Exact raw-byte SHA-256 and parsed record SHA-256 both match
+digest,transport-drift-only,explain,Raw bytes differ (e.g. LF vs CRLF outside quoted fields) but exact parsed records match (CXB09/CXD13)
+digest,reordered-same-records,explain,Same multiset of parsed records in a different row order
+digest,content-changed,differ,Parsed cell values headers or embedded newlines inside quoted fields differ

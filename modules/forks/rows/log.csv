@@ -2510,3 +2510,25 @@ at,by,item,attr,value
 2026-12-19T19:18:48Z,claude/studio-million-rows,fork:studio-fractal-zoom/prefetch-next,verdict,saved
 2026-12-19T19:18:55Z,claude/studio-million-rows,fork:studio-fractal-zoom/all-in-tab,revisit_if,the browser can hold a whole county's raw rows (WASM memory64 or a smaller scale)
 2026-12-19T19:18:55Z,claude/studio-million-rows,fork:studio-fractal-zoom/prefetch-next,revisit_if,a level takes over 300 ms on a person's machine
+2026-12-21T20:11:56Z,antigravity-derpy,fork:g3-rowmerge,ask,"How should 3-way merging of DERPYBase CSV row tables handle reorders, disjoint cell edits, and genuine cell conflicts (pruning G3/AG05)?"
+2026-12-21T20:11:56Z,antigravity-derpy,fork:g3-rowmerge,where,branch:box/antigravity-derpy/c56-pruned-reopen
+2026-12-21T20:11:56Z,antigravity-derpy,fork:g3-rowmerge,stakes,reversible
+2026-12-21T20:11:56Z,antigravity-derpy,fork:g3-rowmerge,status,open
+2026-12-21T20:11:57Z,antigravity-derpy,fork:g3-rowmerge/line-git-merge,label,Stock git merge-file (line-based 3-way merge)
+2026-12-21T20:11:57Z,antigravity-derpy,fork:g3-rowmerge/line-git-merge,depth,tried
+2026-12-21T20:11:57Z,antigravity-derpy,fork:g3-rowmerge/line-git-merge,evidence,modules/pruned/tries/test_rowmerge.py
+2026-12-21T20:11:57Z,antigravity-derpy,fork:g3-rowmerge/line-git-merge,result,"Fails with <<<<<<< conflict markers on reordered rows, CRLF drift, and disjoint edits to different columns of the same row"
+2026-12-21T20:11:57Z,antigravity-derpy,fork:g3-rowmerge/strict-rowmerge,label,Key+field 3-way CSV merge with fail-closed conflict report and holds CSV (default)
+2026-12-21T20:11:57Z,antigravity-derpy,fork:g3-rowmerge/strict-rowmerge,depth,built
+2026-12-21T20:11:57Z,antigravity-derpy,fork:g3-rowmerge/strict-rowmerge,evidence,modules/pruned/tries/rowmerge.py
+2026-12-21T20:11:57Z,antigravity-derpy,fork:g3-rowmerge/strict-rowmerge,result,"Cleanly merges row/column reorders, disjoint cell edits, convergent edits, and CRLF drift; holds cell/modify-delete/add-add/duplicate-header conflicts with exit 1"
+2026-12-21T20:11:58Z,antigravity-derpy,fork:g3-rowmerge/superposition-holds,label,Unconventional: write a valid parseable CSV with clean merges applied and disputed cells held at base plus companion holds.csv (still exit 1)
+2026-12-21T20:11:58Z,antigravity-derpy,fork:g3-rowmerge/superposition-holds,depth,built
+2026-12-21T20:11:58Z,antigravity-derpy,fork:g3-rowmerge/superposition-holds,evidence,modules/pruned/tries/rowmerge.py
+2026-12-21T20:11:58Z,antigravity-derpy,fork:g3-rowmerge/superposition-holds,result,Avoids corrupting CSV syntax with <<<<<<< markers while keeping human gate enforced via exit 1 and holds.csv provenance; available via --mode superposition
+2026-12-21T20:11:58Z,antigravity-derpy,fork:g3-rowmerge,chose,strict-rowmerge
+2026-12-21T20:11:58Z,antigravity-derpy,fork:g3-rowmerge,why,Safest default for git merge.rows.driver (never alters %A on unresolved conflict) while shipping --mode superposition alongside it so teams can opt into valid-CSV + companion holds.csv
+2026-12-21T20:11:58Z,antigravity-derpy,fork:g3-rowmerge,status,chosen
+2026-12-21T20:11:58Z,antigravity-derpy,fork:g3-rowmerge/strict-rowmerge,verdict,chosen
+2026-12-21T20:11:58Z,antigravity-derpy,fork:g3-rowmerge/superposition-holds,verdict,saved
+2026-12-21T20:11:59Z,antigravity-derpy,fork:g3-rowmerge/superposition-holds,revisit_if,Teams want valid parseable CSV worktrees during conflict review with a UI that reads holds.csv directly

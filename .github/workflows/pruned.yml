@@ -22,6 +22,6 @@ jobs:
         with:
           python-version: "3.12"
       - name: Tests (a planted bad row for every check; the views are fresh)
-        run: python -m unittest modules/pruned/test_pruned.py modules/pruned/tries/test_rowdiff.py modules/pruned/tries/test_reconcile.py
+        run: python -m unittest modules/pruned/test_pruned.py modules/pruned/tries/test_rowdiff.py modules/pruned/tries/test_reconcile.py modules/pruned/tries/test_rowmerge.py
       - name: PF1-PF8
         run: python modules/pruned/pruned.py check

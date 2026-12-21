@@ -54,6 +54,10 @@ class RowDiff(unittest.TestCase):
         self.assertEqual(rowdiff.textconv(A), rowdiff.textconv(b))
         self.assertIn("2 . qty = 5", rowdiff.textconv(A))
 
+    def test_duplicate_header_raises_instead_of_silent_overwrite(self):
+        with self.assertRaises(ValueError):
+            rowdiff.read_text("a,a\n1,2\n")
+
 
 if __name__ == "__main__":
     unittest.main()

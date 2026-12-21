@@ -1,0 +1,10 @@
+dim,kind,expr,says
+month,anchor,"date_trunc('month', {anchor})",The month of each measure's own period anchor
+year,anchor,"year({anchor})",The year of each measure's own period anchor
+county,attr,county,"County as of the anchor day, from the tall table (held and not-yet-approved spans shown as such)"
+dual,attr,dual,Dual status as of the anchor day
+heart failure,attr,"CASE WHEN bits IS NULL THEN 'unknown' WHEN (bits & 1) <> 0 THEN 'heart failure' ELSE 'no heart failure' END",Bit 1 of the packed chronic flags as of the anchor day
+chronic bits,attr,bits,"The packed chronic flags as of the anchor day (kept whole in rolled tables; heart failure is bit 1)"
+rate cell,source,rate_cell,The roster's rate cell (only where the source carries it)
+category,source,category,Claim category (only claims carry it)
+account,source,account,Ledger account (only the ledger carries it)

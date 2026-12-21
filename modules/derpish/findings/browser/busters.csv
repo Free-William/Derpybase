@@ -1,0 +1,14 @@
+id,share,buster,stresses,what the dashboard should do
+B1,0.03,never paid (yet): no paid day,"held month, held on-time","Show the rows in a held bar and a held rug, never drop them or count them as late."
+B2,0.02,no due day,held on-time,"Held on-time; the month still counts, since it comes from the paid day."
+B3,0.002,year typo: paid in the 1920s,"a month far outside the window; a 'paid before due' that is really a typo","Land in an outside-the-window bar, and count as on time (Derpish has no rule that doubts it): a finding, not a fix."
+B4,0.001,paid in 2099,a far-future month,Outside-the-window bar; late.
+B5,0.05,paid before it was due,negative lag,On time; the scatter shows it below the zero line.
+B6,0.01,zero members,divided by nothing,Cost per member held; never a divide-by-zero crash or infinity.
+B7,0.005,negative members (a reversal coded as a count),a sign nobody expects,"Cost per member answers a negative number, as the interpreter does: shown, not hidden."
+B8,0.005,visits in the wrong unit (x100000),products past 32 bits,"Held at the lane edge in WebAssembly, where the interpreter answers a big number: counted apart as lane-edge holds, never a wrapped wrong answer."
+B9,0.01,refunds as negative cents,negative money,"Bills go negative; what-if totals add them as they are."
+B10,0.01,spaces-only note,blank text,Counts as no note (one blank code).
+B11,0.02,no note at all,missing text,"Counts as no note, as the interpreter does."
+B12,0.01,paid on the due day itself,a tie,"On time (is before is strict)."
+B13,0.01,exact duplicate of the row before,no identity key,"Counted twice: the dashboard can't tell without a key. A finding for the semantic layer, not hidden."

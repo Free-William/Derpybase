@@ -1,0 +1,6 @@
+round,ask,metric,op,target,tolerance,min_shown,hint,control
+1,"Find where the held bills hide: get the held share of what's shown above 50%",held_share,>=,0.5,,0,"Held bills are counted apart, never dropped. One bar on the months chart is striped.",months
+2,"Set the big-bill line so half the known bills are big",big_share,near,0.5,0.02,0,"Drag the big-bill line. Every drag re-runs the rule over every bill.",big line
+3,"Brush a patch that is half on time and half late, holding 2% of all bills or more",on_share,near,0.5,0.03,0.02,"On-time bills sit low and late ones high: find the seam.",brush
+4,"Show only the slowest-paid tenth of all bills",shown,near,0.1,0.01,0,"Brush down from the top of the scatter; the meter fills as you get close.",brush
+5,"Raise the cost per visit until the bill total grows by a fifth",total_growth,>=,1.2,,0,"The what-if rule reads the raise lane for every bill at once.",raise

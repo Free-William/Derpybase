@@ -1,0 +1,267 @@
+{
+ "take": "A",
+ "calm": false,
+ "cold": false,
+ "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 (0x00002D05) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "box": [
+  8,
+  139,
+  1677,
+  1282
+ ],
+ "chrome": "159.0.8154.59",
+ "z2_rows_made_and_in_window": null,
+ "log": [
+  {
+   "step": "Z0",
+   "params": {},
+   "server_ms": 48.1,
+   "fetch_ms": 58.8,
+   "total_ms": 710.6,
+   "rows": 5400
+  }
+ ],
+ "moves": [
+  {
+   "from": 1,
+   "total_ms": 11.9
+  },
+  {
+   "from": 3,
+   "total_ms": 26.4
+  },
+  {
+   "from": 3,
+   "total_ms": 16.6
+  },
+  {
+   "from": 4,
+   "total_ms": 16.6
+  },
+  {
+   "from": 6,
+   "total_ms": 25.6
+  },
+  {
+   "from": 6,
+   "total_ms": 16.7
+  },
+  {
+   "from": 7,
+   "total_ms": 16.6
+  },
+  {
+   "from": 9,
+   "total_ms": 25.6
+  },
+  {
+   "from": 9,
+   "total_ms": 16.5
+  },
+  {
+   "from": 10,
+   "total_ms": 16.6
+  },
+  {
+   "from": 12,
+   "total_ms": 24.7
+  },
+  {
+   "from": 12,
+   "total_ms": 16.4
+  },
+  {
+   "from": 13,
+   "total_ms": 16.6
+  },
+  {
+   "from": 15,
+   "total_ms": 24.7
+  },
+  {
+   "from": 15,
+   "total_ms": 16.7
+  },
+  {
+   "from": 16,
+   "total_ms": 16.6
+  },
+  {
+   "from": 18,
+   "total_ms": 23.4
+  },
+  {
+   "from": 18,
+   "total_ms": 16.6
+  },
+  {
+   "from": 19,
+   "total_ms": 16.8
+  },
+  {
+   "from": 21,
+   "total_ms": 23.4
+  },
+  {
+   "from": 21,
+   "total_ms": 16.4
+  },
+  {
+   "from": 22,
+   "total_ms": 16.8
+  },
+  {
+   "from": 24,
+   "total_ms": 22.5
+  },
+  {
+   "from": 24,
+   "total_ms": 16.6
+  },
+  {
+   "from": 25,
+   "total_ms": 17
+  },
+  {
+   "from": 27,
+   "total_ms": 22.4
+  },
+  {
+   "from": 27,
+   "total_ms": 16.6
+  },
+  {
+   "from": 28,
+   "total_ms": 16.9
+  },
+  {
+   "from": 30,
+   "total_ms": 21.4
+  },
+  {
+   "from": 30,
+   "total_ms": 16.8
+  },
+  {
+   "from": 28,
+   "total_ms": 23.4
+  },
+  {
+   "from": 28,
+   "total_ms": 16.9
+  },
+  {
+   "from": 27,
+   "total_ms": 16.7
+  },
+  {
+   "from": 25,
+   "total_ms": 24.3
+  },
+  {
+   "from": 25,
+   "total_ms": 16.8
+  },
+  {
+   "from": 24,
+   "total_ms": 16.5
+  },
+  {
+   "from": 22,
+   "total_ms": 23.1
+  },
+  {
+   "from": 22,
+   "total_ms": 16.7
+  },
+  {
+   "from": 21,
+   "total_ms": 16.6
+  },
+  {
+   "from": 19,
+   "total_ms": 24.5
+  },
+  {
+   "from": 19,
+   "total_ms": 16.5
+  },
+  {
+   "from": 18,
+   "total_ms": 16.5
+  },
+  {
+   "from": 16,
+   "total_ms": 23.7
+  },
+  {
+   "from": 16,
+   "total_ms": 16.8
+  },
+  {
+   "from": 15,
+   "total_ms": 16.6
+  },
+  {
+   "from": 13,
+   "total_ms": 24.5
+  },
+  {
+   "from": 13,
+   "total_ms": 16.7
+  },
+  {
+   "from": 12,
+   "total_ms": 16.5
+  },
+  {
+   "from": 10,
+   "total_ms": 24.4
+  },
+  {
+   "from": 10,
+   "total_ms": 17.1
+  },
+  {
+   "from": 9,
+   "total_ms": 16.6
+  },
+  {
+   "from": 7,
+   "total_ms": 24.7
+  },
+  {
+   "from": 7,
+   "total_ms": 16.8
+  },
+  {
+   "from": 6,
+   "total_ms": 16.5
+  },
+  {
+   "from": 4,
+   "total_ms": 25.1
+  },
+  {
+   "from": 4,
+   "total_ms": 16.7
+  },
+  {
+   "from": 3,
+   "total_ms": 16.7
+  },
+  {
+   "from": 1,
+   "total_ms": 25.7
+  },
+  {
+   "from": 1,
+   "total_ms": 16.8
+  },
+  {
+   "from": 0,
+   "total_ms": 16.7
+  }
+ ],
+ "errors": []
+}

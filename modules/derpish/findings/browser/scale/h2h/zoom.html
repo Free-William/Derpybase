@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every patient to one claim and back: the zoom</title>
+<link rel="stylesheet" href="/feel.css">
+<style>
+/*TOKENS*/
+* { box-sizing: border-box; }
+html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font:14px/1.4 var(--font); }
+header { display:flex; align-items:center; gap:10px; padding:8px 14px; border-bottom:1px solid var(--line); height:52px; }
+header h1 { font-size:16px; margin:0; }
+#crumbs { display:flex; gap:4px; align-items:center; flex-wrap:wrap; }
+#crumbs button { background:none; border:1px solid var(--line); color:var(--ink); border-radius:var(--radius); padding:3px 9px; font:inherit; cursor:pointer; }
+#crumbs button[aria-current="step"] { background:var(--accent); color:var(--bg); border-color:var(--accent); }
+#crumbs span { color:var(--mute); }
+header { flex-wrap:nowrap; } header #crumbs { order:0; flex-basis:auto; margin-left:0; }   /* feel.css wraps the nav under the header at 1701-2360px, behind the chart, where a click can't reach it */
+.spacer { flex:1; }
+#range { display:flex; gap:8px; align-items:center; margin-left:14px; color:var(--mute); font-size:12px; }
+#range[hidden] { display:none; }
+#range input { width:260px; accent-color:var(--accent); cursor:pointer; }
+#range output { color:var(--ink); min-width:56px; font-variant-numeric:tabular-nums; }
+header > button { background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:var(--radius); padding:5px 10px; font:inherit; cursor:pointer; }
+main { display:flex; height:calc(100% - 52px); }
+#stage { flex:1; position:relative; overflow:hidden; }
+#stage canvas { position:absolute; inset:0; width:100%; height:100%; }
+#ghost { position:absolute; border:2px solid var(--accent); border-radius:6px; pointer-events:none; display:none; }
+aside { width:280px; border-left:1px solid var(--line); padding:10px 12px; overflow:auto; background:var(--panel); transition: width .25s ease; }
+aside.folded { width:0; padding:0; border:0; }
+aside h2 { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--mute); margin:12px 0 4px; }
+.fact { font-size:22px; font-weight:600; }
+.small { font-size:12px; color:var(--mute); }
+.chips { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
+.chips button { border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:999px; padding:3px 10px; font:inherit; font-size:12px; cursor:pointer; }
+.chips button[aria-pressed="true"] { border-color:var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+#tip { position:fixed; pointer-events:none; background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:6px 8px; font-size:12px; display:none; max-width:320px; white-space:pre-line; z-index:9; }
+body.takeB header { border-bottom:2px dashed var(--line); }
+body.takeB aside { position:absolute; right:14px; top:66px; bottom:14px; border:1px solid var(--line); border-radius:22px; box-shadow:0 8px 30px rgba(0,0,0,.12); }
+body.takeB main { position:relative; }
+@media (prefers-reduced-motion: reduce) { *, *::after { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>The zoom</h1>
+  <nav id="crumbs" aria-label="Where you are"></nav>
+  <label id="range">From month <input id="from" type="range" min="0" max="0" step="1" value="0"><output id="fromsays"></output></label>
+  <span class="spacer"></span>
+  <button id="take" title="Switch between the two interface takes">Take B: Paper map</button>
+  <button id="fold" title="Fold the panel away">Fold panel</button>
+</header>
+<main>
+  <section id="stage" aria-label="The current zoom level"><canvas id="cv"></canvas><div id="ghost"></div></section>
+  <aside id="side" aria-label="About this level"></aside>
+</main>
+<div id="tip" role="tooltip"></div>
+<script>
+"use strict";
+// Every patient -> one county -> a cohort -> one patient's every row, and back. Each level is a step in steps.csv run
+// by server.py against DuckDB; this page only draws. Timings: window.__zoom.log (click to painted frame).
+const $ = s => document.querySelector(s), cv = $("#cv"), ctx = cv.getContext("2d");
+const P = new URLSearchParams(location.search);
+const Z = window.__zoom = { log: [], moves: [], from: 0, path: [], level: null, data: null, busy: false, seen: { county: new Set(), robot: new Set() } };
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches || (window.FEEL && FEEL.calm && FEEL.calm());
+let cssMemo = new Map();   // reading computed style per mark cost seconds at 5,000 cells; cleared when the take changes
+const css = v => { if (!cssMemo.has(v)) cssMemo.set(v, getComputedStyle(document.body).getPropertyValue(v).trim()); return cssMemo.get(v); };
+const fmt = v => Math.round(v).toLocaleString("en-US");
+const money = v => "$" + fmt(v);
+function cue(n, i) { if (window.FEEL) FEEL.play(n, i == null ? undefined : { i }); }
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+let marks = [];   // what the last draw put where, for hover and click: {x, y, w, h, kind, key, tip}
+
+async function api(step, params) {
+  const q = new URLSearchParams(Object.assign({ step }, params || {}));
+  const r = await fetch("/api?" + q); const j = await r.json(); if (j.error) throw new Error(j.error); return j;
+}
+function size() { const w = cv.clientWidth, h = cv.clientHeight, d = devicePixelRatio || 1; cv.width = w * d; cv.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0); return [w, h]; }   // layout size: getBoundingClientRect would include the zoom transform mid-animation
+function heat(t) {  // sequential: background to accent to held-amber at the top
+  const a = hex(css("--panel")), b = hex(css("--accent")), c = hex(css("--held"));
+  const m = t < .7 ? mix(a, b, t / .7) : mix(b, c, (t - .7) / .3); return `rgb(${m.join(",")})`;
+}
+const hexMemo = new Map();
+function hex(h) { if (hexMemo.has(h)) return hexMemo.get(h); const c = document.createElement("canvas").getContext("2d"); c.fillStyle = h; c.fillRect(0, 0, 1, 1); const v = [...c.getImageData(0, 0, 1, 1).data.slice(0, 3)]; hexMemo.set(h, v); return v; }
+function mix(a, b, t) { t = Math.max(0, Math.min(1, t)); return a.map((v, i) => Math.round(v + (b[i] - v) * t)); }
+
+// ---------- the levels ----------
+const LEVELS = {
+  Z0: { title: "Every patient", draw: drawGrid },
+  Z1: { title: p => "County " + p.county, draw: drawPatients },
+  Z2: { title: () => "Duals with heart failure", draw: drawCohort },
+  Z3: { title: p => "Patient " + p.robot, draw: drawPatient },
+};
+function drawGrid(d, W, H) {
+  const all = [...new Set(d.grid.rows.map(r => r[0]))].sort(), months = all.slice(Z.from), first = months[0], rows = d.grid.rows.filter(r => r[0] >= first), counties = [...new Set(rows.map(r => r[1]))].sort();
+  const L = 70, T = 24, cw = (W - L - 10) / months.length, ch = (H - T - 20) / counties.length;
+  const v = rows.map(r => r[2]).filter(x => x != null).sort((a, b) => a - b), lo = v[Math.floor(v.length * .02)], hi = v[Math.floor(v.length * .98)];
+  const mi = new Map(months.map((m, i) => [m, i])), ci = new Map(counties.map((c, i) => [c, i]));
+  for (const r of rows) { const x = L + mi.get(r[0]) * cw, y = T + ci.get(r[1]) * ch;
+    ctx.fillStyle = r[2] == null ? css("--dim") : heat((r[2] - lo) / (hi - lo)); ctx.fillRect(x, y, Math.ceil(cw), Math.ceil(ch));
+    marks.push({ x, y, w: cw, h: ch, kind: "cell", key: r[1], tip: `${r[1]} · ${String(r[0]).slice(0, 7)}\n${r[2] == null ? "no claims" : money(r[2]) + " paid per member month"}\n${fmt(r[3] || 0)} member months · ${money(r[4] || 0)} paid` }); }
+  ctx.strokeStyle = css("--ink"); ctx.lineWidth = 2; Z.seen.county.forEach(c => { if (ci.has(c)) ctx.strokeRect(L - 1, T + ci.get(c) * ch - 1, W - L - 8, Math.ceil(ch) + 2); });
+  ctx.fillStyle = css("--mute"); ctx.font = "10px " + css("--font");
+  counties.forEach((c, i) => { if (ch >= 7 || i % Math.ceil(7 / ch) === 0) ctx.fillText(c, 8, T + i * ch + Math.min(ch, 10)); });
+  months.forEach((m, i) => { if (String(m).slice(5, 7) === "01") ctx.fillText(String(m).slice(0, 4), L + i * cw, 14); });
+  const mm = rows.reduce((a, r) => a + (r[3] || 0), 0), paid = rows.reduce((a, r) => a + (r[4] || 0), 0);
+  return { facts: [["member months", fmt(mm)], ["paid", money(paid)], ["counties", counties.length]], hint: "Click a county's row to zoom into its patients.",
+    source: "Rolls: each additive measure summed once by month, county, dual and rate cell. No patient row is read at this level." };
+}
+function drawPatients(d, W, H) {
+  const rows = d.patients.rows, L = 50, B = 30, mx = Math.max(...rows.map(r => r[1])), pm = rows.map(r => (r[2] || 0) / Math.max(1, r[1])).sort((a, b) => a - b), top = pm[Math.floor(pm.length * .99)] || 1;
+  const pick = Z.cohort;
+  for (const r of rows) { const per = (r[2] || 0) / Math.max(1, r[1]), x = L + (r[1] + ((r[0] * 2654435761 % 1000) / 1000 - .5) * .8) / mx * (W - L - 20), y = H - B - Math.min(1, per / top) * (H - B - 20);
+    const inC = r[3] === "full" && r[4] === 1;
+    ctx.fillStyle = inC ? css("--accent") : css("--mute"); ctx.globalAlpha = inC ? .95 : .35; ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
+    marks.push({ x: x - 3, y: y - 3, w: 6, h: 6, kind: "patient", key: r[0], tip: `patient ${r[0]}\n${r[1]} member months here · ${money(r[2] || 0)} paid\n${r[3] === "full" ? "dual" : "not dual"} · ${r[4] ? "heart failure" : "no heart failure"}` }); }
+  ctx.globalAlpha = 1; ctx.strokeStyle = css("--ink"); ctx.lineWidth = 2; marks.filter(m => m.kind === "patient" && Z.seen.robot.has(m.key)).forEach(m => { ctx.beginPath(); ctx.arc(m.x + 3, m.y + 3, 7, 0, 7); ctx.stroke(); });
+  ctx.globalAlpha = 1; ctx.fillStyle = css("--mute"); ctx.font = "11px " + css("--font");
+  ctx.fillText("member months in this county →", L, H - 8); ctx.save(); ctx.translate(14, H / 2 + 60); ctx.rotate(-Math.PI / 2); ctx.fillText("paid per member month →", 0, 0); ctx.restore();
+  const nC = rows.filter(r => r[3] === "full" && r[4] === 1).length;
+  return { facts: [["patients", fmt(rows.length)], ["member months", fmt(rows.reduce((a, r) => a + r[1], 0))], ["paid", money(rows.reduce((a, r) => a + (r[2] || 0), 0))]],
+    chips: [["Duals with heart failure (" + fmt(nC) + ")", () => go("Z2", { county: Z.params.county })]],
+    hint: "The bright marks are duals with heart failure. Zoom into them with the chip, or click any patient to open every row.",
+    source: "The fold: one row per patient and month, with county, dual and chronic flags as of that month from the tall table." };
+}
+function drawCohort(d, W, H) {
+  const rows = d.cells.rows, robots = [...new Set(rows.map(r => r[0]))], months = [...new Set(rows.map(r => r[1]))].sort();
+  const tot = new Map(); rows.forEach(r => tot.set(r[0], (tot.get(r[0]) || 0) + (r[2] || 0))); robots.sort((a, b) => tot.get(b) - tot.get(a) || a - b);
+  const allM = []; const m0 = new Date(months[0]); for (let d0 = new Date(m0); d0 <= new Date(months[months.length - 1]); d0.setUTCMonth(d0.getUTCMonth() + 1)) allM.push(d0.toISOString().slice(0, 10));
+  const L = 70, T = 24, cw = (W - L - 10) / allM.length, ch = (H - T - 10) / robots.length, ri = new Map(robots.map((r, i) => [r, i])), mi = new Map(allM.map((m, i) => [m, i]));
+  const v = rows.map(r => r[2] || 0).filter(x => x > 0).sort((a, b) => a - b), hi = v[Math.floor(v.length * .97)] || 1;
+  for (const r of rows) { const x = L + mi.get(String(r[1]).slice(0, 10)) * cw, y = T + ri.get(r[0]) * ch;
+    ctx.fillStyle = r[2] ? heat(Math.min(1, r[2] / hi)) : css("--line"); ctx.fillRect(x, y, Math.ceil(cw), Math.ceil(ch)); }
+  robots.forEach((r, i) => marks.push({ x: L, y: T + i * ch, w: W - L, h: ch, kind: "patient", key: r, tip: `patient ${r}\n${money(tot.get(r))} paid while a dual with heart failure here` }));
+  ctx.fillStyle = css("--mute"); ctx.font = "10px " + css("--font");
+  allM.forEach((m, i) => { if (m.slice(5, 7) === "01") ctx.fillText(m.slice(0, 4), L + i * cw, 14); });
+  if (ch >= 9) robots.forEach((r, i) => ctx.fillText(String(r), 8, T + i * ch + Math.min(ch, 10)));
+  return { facts: [["patients", fmt(robots.length)], ["patient-months", fmt(rows.length)], ["paid", money(rows.reduce((a, r) => a + (r[2] || 0), 0))]],
+    hint: "One row a patient, most paid at the top; one cell a month. Click a row to open that patient's every row.",
+    source: "The fold, every month of every patient in the cohort: nothing summed away." };
+}
+function drawPatient(d, W, H) {
+  const cl = d.claims.rows, sp = d.spans.rows, cap = d.cap.rows, ck = d.checks.rows;
+  const days = [...cl.flatMap(r => [r[1], r[2]]), ...sp.flatMap(r => [r[2], r[3]])].filter(Boolean).map(s => Date.parse(s));
+  const t0 = Math.min(...days), t1 = Math.max(...days), L = 110, R = 20, X = t => L + (Date.parse(t) - t0) / Math.max(1, t1 - t0) * (W - L - R);
+  ctx.font = "11px " + css("--font");
+  const attrs = [...new Set(sp.map(r => r[0]))]; let y = 30;
+  for (const a of attrs) { ctx.fillStyle = css("--mute"); ctx.fillText(a, 8, y + 9);
+    for (const r of sp.filter(s => s[0] === a)) { const x0 = X(r[2]), x1 = X(r[3]); const held = r[5] != null, prop = r[4] !== "approved";
+      ctx.fillStyle = held ? css("--held") : prop ? css("--dim") : css("--accent"); ctx.globalAlpha = prop ? .6 : .85; ctx.fillRect(x0, y, Math.max(2, x1 - x0), 12); ctx.globalAlpha = 1;
+      ctx.fillStyle = css("--bg"); if (x1 - x0 > 40) ctx.fillText(String(r[1] ?? "held"), x0 + 4, y + 10);
+      marks.push({ x: x0, y, w: x1 - x0, h: 12, kind: "span", tip: `${a}: ${r[1] ?? "(none)"}\n${r[2]} to ${r[3]}\n${r[4]}${held ? " · held: " + r[5] : ""}` }); }
+    y += 18; }
+  y += 10; ctx.fillStyle = css("--mute"); ctx.fillText("claims: service day → paid day", 8, y + 9); y += 16;
+  const lane = new Map(); const rowH = Math.max(3, Math.min(10, (H - y - 70) / Math.max(1, cl.length)));
+  cl.forEach((r, i) => { const yy = y + i * rowH, xs = X(r[1]), xp = X(r[2]), v = r[5] === "void";
+    ctx.strokeStyle = v ? css("--no") : r[5] === "replacement" ? css("--held") : css("--yes"); ctx.lineWidth = Math.max(1, rowH * .5);
+    ctx.beginPath(); ctx.moveTo(xs, yy + rowH / 2); ctx.lineTo(Math.max(xs + 2, xp), yy + rowH / 2); ctx.stroke();
+    lane.set(r[0], yy); marks.push({ x: xs, y: yy, w: Math.max(4, xp - xs), h: rowH, kind: "claim", tip: `claim ${r[0]} · ${r[4]} · ${r[5]}\nservice ${r[1]} · paid ${r[2]}\n${money(r[3])}${r[6] ? "\nreplaces claim " + r[6] : ""}` }); });
+  cl.filter(r => r[6]).forEach(r => { const a = lane.get(r[0]), b = lane.get(r[6]); if (a != null && b != null) { ctx.strokeStyle = css("--mute"); ctx.lineWidth = 1; ctx.setLineDash([2, 2]); ctx.beginPath(); ctx.moveTo(X(r[1]) - 3, a + rowH / 2); ctx.lineTo(X(r[1]) - 3, b + rowH / 2); ctx.stroke(); ctx.setLineDash([]); } });
+  const yc = H - 40; ctx.fillStyle = css("--mute"); ctx.fillText("capitation", 8, yc + 9); ctx.fillText("checks", 8, yc + 27);
+  cap.forEach(r => { ctx.fillStyle = r[2] < 0 ? css("--no") : css("--accent"); ctx.fillRect(X(r[1]), yc, 3, 12); marks.push({ x: X(r[1]) - 2, y: yc, w: 6, h: 12, kind: "cap", tip: `capitation for ${r[0]}\npaid ${r[1]} · ${money(r[2])}` }); });
+  ck.forEach(r => { ctx.fillStyle = css("--ink"); ctx.beginPath(); ctx.arc(X(r[2]), yc + 24, 2.5, 0, 7); ctx.fill(); marks.push({ x: X(r[2]) - 3, y: yc + 20, w: 6, h: 8, kind: "check", tip: `check ${r[0]} for claim ${r[1]}\n${r[2]} · ${money(r[3])}` }); });
+  return { facts: [["claims", fmt(cl.length)], ["paid", money(cl.reduce((a, r) => a + r[3], 0))], ["attribute spans", sp.length], ["capitation rows", cap.length], ["checks", ck.length]],
+    hint: "Every row this patient has. Voids are red, replacements amber, dashed lines join a replacement to what it replaces. Escape goes back.",
+    source: "Raw rows: claims, the tall table (with approval and holds), capitation and checks. Nothing summed." };
+}
+
+// ---------- moving between levels ----------
+async function go(step, params, from) {
+  if (Z.busy) return; Z.busy = true;
+  const t0 = performance.now(); cue(step === "Z0" && Z.path.length ? "close" : "open");
+  const zoomIn = !Z.path.length || order(step) > order(Z.level);
+  const rect = from || null; const anim = animateOut(rect, zoomIn);
+  let d; try { d = await api(step, params); } catch (e) { Z.busy = false; side({ facts: [], hint: "Couldn't load: " + e.message }); return; }
+  const t1 = performance.now(); await anim;
+  Z.level = step; Z.params = params || {}; Z.data = d;
+  if (Z.params.county) Z.seen.county.add(Z.params.county); if (Z.params.robot) Z.seen.robot.add(Z.params.robot);   // the trail stays marked on the way back out
+  const i = Z.path.findIndex(p => p.step === step); if (i >= 0) Z.path = Z.path.slice(0, i + 1); else Z.path.push({ step, params: Z.params });
+  const info = render(); await animateIn(zoomIn);
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const t2 = performance.now();
+  Z.log.push({ step, params: Z.params, server_ms: d.server_ms, fetch_ms: +(t1 - t0).toFixed(1), total_ms: +(t2 - t0).toFixed(1), rows: Object.values(d).reduce((a, v) => a + (v && v.rows ? v.rows.length : 0), 0) });
+  crumbs(); side(info); range(); Z.busy = false;
+}
+const order = s => +s.slice(1);
+function render() { const [W, H] = size(); ctx.clearRect(0, 0, W, H); marks = []; const L = LEVELS[Z.level]; return L.draw(Z.data, W, H); }
+function animateOut(rect, zoomIn) {   // the clicked mark grows to fill the stage (zoom in), or the whole level shrinks to a point (out)
+  if (calm()) return Promise.resolve();
+  const g = $("#ghost"), s = $("#stage").getBoundingClientRect(), r = rect || { x: s.width / 2 - 4, y: s.height / 2 - 4, w: 8, h: 8 };
+  g.style.display = "block"; g.style.transition = "none";
+  const a = zoomIn ? r : { x: 0, y: 0, w: s.width, h: s.height }, b = zoomIn ? { x: 0, y: 0, w: s.width, h: s.height } : r;
+  Object.assign(g.style, { left: a.x + "px", top: a.y + "px", width: a.w + "px", height: a.h + "px" }); void g.offsetWidth;
+  g.style.transition = "all .32s cubic-bezier(.2,.8,.2,1)"; Object.assign(g.style, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" });
+  cv.style.transition = "opacity .2s, transform .32s cubic-bezier(.2,.8,.2,1)"; cv.style.transformOrigin = `${r.x + r.w / 2}px ${r.y + r.h / 2}px`;
+  cv.style.opacity = "0"; cv.style.transform = zoomIn ? (document.body.classList.contains("takeB") ? "scale(1.6) rotate(-1.5deg)" : "scale(3)") : "scale(.4)";
+  return new Promise(ok => setTimeout(ok, 320));
+}
+function animateIn(zoomIn) {
+  const g = $("#ghost"); g.style.display = "none";
+  if (calm()) { cv.style.opacity = "1"; cv.style.transform = "none"; return Promise.resolve(); }
+  cv.style.transition = "none"; cv.style.transform = zoomIn ? "scale(.5)" : "scale(2)"; cv.style.opacity = "0"; void cv.offsetWidth;
+  cv.style.transition = "opacity .25s, transform .3s cubic-bezier(.2,.8,.2,1)"; cv.style.transform = "none"; cv.style.opacity = "1";
+  return new Promise(ok => setTimeout(ok, 340));
+}
+function crumbs() {
+  const c = $("#crumbs"); c.textContent = "";
+  Z.path.forEach((p, i) => { if (i) c.append(el("span", "›")); const t = LEVELS[p.step].title, b = el("button", typeof t === "function" ? t(p.params) : t);
+    if (p.step === Z.level) b.setAttribute("aria-current", "step"); b.addEventListener("click", () => go(p.step, p.params)); c.append(b); });
+}
+function side(info) {
+  const s = $("#side"); s.textContent = "";
+  s.append(el("h2", "Here"));
+  for (const [k, v] of info.facts || []) { s.append(el("div", String(v), "fact"), el("div", k, "small")); }
+  if (info.chips) { const c = el("div", null, "chips"); info.chips.forEach(([t, f]) => { const b = el("button", t); b.addEventListener("click", f); c.append(b); }); s.append(c); }
+  s.append(el("h2", "What to do"), el("div", info.hint || "", "small"));
+  s.append(el("h2", "Read from"), el("div", info.source || "", "small"));
+  const last = Z.log[Z.log.length - 1];
+  if (last) s.append(el("h2", "This step"), el("div", `${fmt(last.rows)} rows · database ${last.server_ms} ms · click to painted ${last.total_ms} ms${calm() ? "" : " (incl. the 0.6 s zoom animation)"}`, "small"));
+  s.append(el("h2", "About the data"), el("div", "Synthetic, robot-themed patients (Gearwell at scale), with planted awkward rows: docs/33-how-we-make-synthetic-data.md.", "small"));
+}
+
+// ---------- the month range (top level only): it redraws the grid already in the page, with no query ----------
+const monthsOf = () => [...new Set(Z.data.grid.rows.map(r => r[0]))].sort();
+function range() { const on = Z.level === "Z0"; $("#range").hidden = !on; if (!on) return; const m = monthsOf(); $("#from").max = m.length - 2; $("#from").value = Z.from; $("#fromsays").textContent = String(m[Z.from]).slice(0, 7); }
+$("#from").addEventListener("input", e => { if (Z.level !== "Z0" || Z.busy) return; const t = e.timeStamp; Z.from = +e.target.value; $("#fromsays").textContent = String(monthsOf()[Z.from]).slice(0, 7); $("#tip").style.display = "none"; const info = render();
+  requestAnimationFrame(() => requestAnimationFrame(n => Z.moves.push({ from: Z.from, total_ms: +(performance.now() - t).toFixed(1) }))); side(info); });
+
+// ---------- pointer ----------
+function hit(e) { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; for (let i = marks.length - 1; i >= 0; i--) { const m = marks[i]; if (x >= m.x && x <= m.x + m.w && y >= m.y && y <= m.y + m.h) return m; } return null; }
+cv.addEventListener("mousemove", e => { const m = hit(e), t = $("#tip"); if (!m) { t.style.display = "none"; return; } t.textContent = m.tip; t.style.display = "block"; t.style.left = Math.min(innerWidth - 330, e.clientX + 14) + "px"; t.style.top = (e.clientY + 14) + "px"; });
+cv.addEventListener("mouseleave", () => $("#tip").style.display = "none");
+cv.addEventListener("click", e => { const m = hit(e); if (!m) return; const rect = { x: m.x, y: m.y, w: Math.max(m.w, 6), h: Math.max(m.h, 6) };
+  if (Z.level === "Z0" && m.kind === "cell") { const rowY = m.y; go("Z1", { county: m.key }, { x: 0, y: rowY, w: cv.clientWidth, h: m.h }); }
+  else if ((Z.level === "Z1" || Z.level === "Z2") && m.kind === "patient") go("Z3", { robot: m.key }, rect); });
+addEventListener("keydown", e => { if (e.key === "Escape" && Z.path.length > 1) { const p = Z.path[Z.path.length - 2]; go(p.step, p.params); } });
+addEventListener("resize", () => { if (Z.data) render(); });
+$("#take").addEventListener("click", () => { const B = !document.body.classList.contains("takeB"); document.body.classList.toggle("takeB", B); cssMemo = new Map(); $("#take").textContent = B ? "Take A: Deep zoom" : "Take B: Paper map"; if (Z.data) render(); });
+$("#fold").addEventListener("click", () => { $("#side").classList.toggle("folded"); setTimeout(() => Z.data && render(), 280); });
+if (P.get("take") === "B") { document.body.classList.add("takeB"); $("#take").textContent = "Take A: Deep zoom"; }
+go("Z0");
+</script>
+<script src="/feel.js"></script>
+</body>
+</html>

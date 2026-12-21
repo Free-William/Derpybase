@@ -1,0 +1,3 @@
+roll,dims,says
+place,month|county|dual|rate cell|category|account,"Each additive measure summed by month, county, dual status, rate cell (and category or account where the source has one): small enough to stay in memory at every scale tried"
+health,month|dual|chronic bits|rate cell|category|account,"The same without county but with the whole packed chronic flags: 9 flags make up to 512 combinations, so it stays separate from place"

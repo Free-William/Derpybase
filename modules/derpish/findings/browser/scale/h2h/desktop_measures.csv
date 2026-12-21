@@ -1,0 +1,15 @@
+measure,table,tableau,dax,format
+PMPM,wide,SUM([paid])/SUM([mm]),"DIVIDE(SUM(wide[paid]), SUM(wide[mm]))",0.00
+Member months,wide,SUM([mm]),SUM(wide[mm]),0
+Claims paid,wide,SUM([paid]),SUM(wide[paid]),0.00
+MLR accrual,wide,SUM([paid])/SUM([cap_earned]),"DIVIDE(SUM(wide[paid]), SUM(wide[cap_earned]))",0.000
+MLR cash,wide,SUM([paid_cash])/SUM([cap_received]),"DIVIDE(SUM(wide[paid_cash]), SUM(wide[cap_received]))",0.000
+Share with a claim,wide,COUNTD(IF [live_claims]>0 THEN [robot] END)/COUNTD(IF [mm]>0 THEN [robot] END),"DIVIDE(CALCULATE(DISTINCTCOUNTNOBLANK(wide[robot]), wide[live_claims] > 0), CALCULATE(DISTINCTCOUNTNOBLANK(wide[robot]), wide[mm] > 0))",0.000
+Capitation gap,wide,SUM([ledger_cap])-SUM([cap_earned]),SUM(wide[ledger_cap]) - SUM(wide[cap_earned]),0.00
+Claims gap,wide,SUM([ledger_claims])-SUM([paid]),SUM(wide[ledger_claims]) - SUM(wide[paid]),0.00
+Cash out ratio,wide,SUM([checks])/SUM([paid]),"DIVIDE(SUM(wide[checks]), SUM(wide[paid]))",0.000
+Claim amount,claims,SUM([paid]),SUM(claims[paid]),0.00
+Rows,tall,COUNT([entity]),COUNTROWS(tall),0
+Capitation,cap,SUM([amount]),SUM(cap[amount]),0.00
+Check amount,checks,SUM([amount]),SUM(checks[amount]),0.00
+Patients,wide,COUNTD([robot]),DISTINCTCOUNTNOBLANK(wide[robot]),0

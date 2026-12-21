@@ -1,0 +1,14 @@
+view,says,table,rows,cols,measures,color,detail,mark,filters,range
+Q1,PMPM by county and month (with a month range),wide,county,month,PMPM,PMPM,,grid,src=feeds,month
+Q2,Medical loss ratio by month: accrual and cash,wide,,month,MLR accrual|MLR cash,,,line,,
+Q3,Share of enrolled robots with a claim,wide,rate_cell,year,Share with a claim,Share with a claim,,text,src=feeds,
+Q4,Books less feeds by month,wide,,month,Capitation gap|Claims gap,,,line,,
+Q5,PMPM for duals and heart failure,wide,,month,PMPM,dual,heart_failure,line,src=feeds,
+Q6,Cash out over incurred by county and month,wide,county,month,Cash out ratio,Cash out ratio,,grid,src=feeds,
+Z0,Every patient: county by month,wide,county,month,PMPM,PMPM,,grid,src=feeds,
+Z1,One county: one mark a patient,wide,PMPM,Member months,PMPM,,robot,point,county=C17,
+Z2,The cohort: one cell a patient-month,wide,robot,month,Claims paid,Claims paid,,grid,county=C17|dual=full|heart_failure=heart failure,
+Z3 claims,One patient: every claim,claims,Claim amount,service_day,Claim amount,status,claim|category|replaces|paid_day,point,robot=@Z3,
+Z3 spans,One patient: every attribute span,tall,attr|value|approval|hold|valid_from|valid_to,,Rows,,,text,entity=@Z3,
+Z3 capitation,One patient: every capitation row,cap,Capitation,coverage_month,Capitation,,paid_month,point,robot=@Z3,
+Z3 checks,One patient: every check,checks,Check amount,check_day,Check amount,,check_no|claim,point,robot=@Z3,

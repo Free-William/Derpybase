@@ -1,0 +1,3 @@
+from,to,on,kind,says
+payments,claims,s.claim = r.claim,many to one,"A check reaches a robot through its claim; a check with no claim id stays held"
+any,tall,"entity = robot and anchor day in [valid_from, valid_to)",as of,"Robot attributes as of the measure's own anchor day; approved spans only, a proposed span shows as 'not approved yet'"

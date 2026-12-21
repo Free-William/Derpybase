@@ -1,0 +1,9 @@
+view,says,table,rows,cols,measures,color,detail,mark,filters,range,page,box,go,pass
+Z0 grid,Every patient: click a cell to open its county,wide,county,month,PMPM,PMPM,,grid,src=feeds,,Z0,0 0 100 100,Z1,county
+Z1 marks,One county: one mark a patient,wide,PMPM,Member months,PMPM,,robot,point,,,Z1,0 0 72 100,,
+Z1 groups,Its groups: click one to open it,wide,county|dual|heart_failure,,Patients,,,text,,,Z1,72 0 28 100,Z2,county|dual|heart_failure
+Z2 cohort,The cohort: click a patient's cell to open every row,wide,robot,month,Claims paid,Claims paid,,grid,,,Z2,0 0 100 100,Z3,robot
+Z3 claims,One patient: every claim,claims,Claim amount,service_day,Claim amount,status,claim|category|replaces|paid_day,point,,,Z3,0 0 50 50,,
+Z3 spans,One patient: every attribute span,tall,attr|value|approval|hold|valid_from|valid_to,,Rows,,,text,,,Z3,50 0 50 50,,
+Z3 capitation,One patient: every capitation row,cap,Capitation,coverage_month,Capitation,,paid_month,point,,,Z3,0 50 50 50,,
+Z3 checks,One patient: every check,checks,Check amount,check_day,Check amount,,check_no|claim,point,,,Z3,50 50 50 50,,

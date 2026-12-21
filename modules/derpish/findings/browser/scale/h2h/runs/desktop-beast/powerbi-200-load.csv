@@ -1,0 +1,6 @@
+click,label,at_s,first_change_ms,settled_ms,settled_after_release_ms,biggest_change_pct
+1,refresh,4.69,340,1993,1990,16.3
+2,refresh,107.65,20,55,55,17.6
+3,refresh,109.88,1223,128663,128663,100.0
+4,refresh,354.78,62,62,62,1.0
+5,refresh,373.01,7644,7644,7642,100.0

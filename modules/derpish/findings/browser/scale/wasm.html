@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The cross-source layer in DuckDB-WASM</title>
+<script type="importmap">{"imports": {"apache-arrow": "/arrow/Arrow.dom.mjs", "tslib": "/tslib/tslib.es6.mjs", "flatbuffers": "/flatbuffers/mjs/flatbuffers.js"}}</script>
+</head>
+<body>
+<pre id="log">Loading DuckDB-WASM...</pre>
+<script type="module">
+// Runs the same compiled questions (q.json, from layer.py) in DuckDB-WASM inside the tab: make the six sources
+// (generated in the tab from gen.py's SQL, or ?source=csv to load the native files), build the snapshot, the fold and the rolls, then time every question four ways. Results land in window.__bench.
+import * as duckdb from "/dist/duckdb-browser.mjs";
+const log = s => { document.getElementById("log").textContent += "\n" + s; };
+const B = window.__bench = { steps: [], env: { ua: navigator.userAgent, cores: navigator.hardwareConcurrency } };
+const P = new URLSearchParams(location.search), scale = P.get("scale") || "1";
+const ms = t => Math.round((performance.now() - t) * 10) / 10;
+try {
+  const t0 = performance.now();
+  const bundle = { mainModule: "/dist/duckdb-eh.wasm", mainWorker: "/dist/duckdb-browser-eh.worker.js" };
+  const worker = new Worker(bundle.mainWorker);
+  const db = new duckdb.AsyncDuckDB(new duckdb.VoidLogger(), worker);
+  await db.instantiate(bundle.mainModule);
+  await db.open({ query: { castBigIntToDouble: true } });
+  const con = await db.connect();
+  B.boot_ms = ms(t0);
+  const Q = await (await fetch("/q.json")).json();
+  let bytes = 0; const t1 = performance.now();
+  const rollsOnly = P.get("source") === "rolls";
+  if (rollsOnly) {   // only the pre-summed rolls (export.py --rolls): no robot-grain row ever reaches the tab
+    const names = await (await fetch(`/data/rolls-${scale}/names.json`)).json();
+    for (const nm of names) {
+      const f = nm.replaceAll(" ", "_") + ".csv";
+      const buf = new Uint8Array(await (await fetch(`/data/rolls-${scale}/${f}`)).arrayBuffer()); bytes += buf.length;
+      await db.registerFileBuffer(f, buf);
+      await con.query(`CREATE TABLE "${nm}" AS SELECT * FROM read_csv('${f}', header=true)`);
+    }
+    B.source = "rolls only"; B.csv_mb = Math.round(bytes / 2 ** 20 * 10) / 10;
+  } else if (P.get("source") === "csv") {
+    for (const tb of ["tall", "mm", "claims", "cap", "payments", "ledger"]) {
+      const buf = new Uint8Array(await (await fetch(`/data/${scale}/${tb}.csv`)).arrayBuffer()); bytes += buf.length;
+      await db.registerFileBuffer(`${tb}.csv`, buf);
+      await con.query(`CREATE TABLE ${tb} AS SELECT * FROM read_csv('${tb}.csv', header=true)`);
+    }
+    B.source = "csv"; B.csv_mb = Math.round(bytes / 2 ** 20 * 10) / 10;
+  } else {   // ship the generator, not the data: the same hash-seeded SQL as gen.py, run here
+    for (const st of Q.gen) await con.query(st.replaceAll("__N__", String(5000 * +scale)));
+    B.source = "generated in the tab";
+  }
+  B.load_ms = ms(t1); log(`scale ${scale}: ${B.source} in ${B.load_ms} ms`);
+  if (!rollsOnly) {
+    const counts = await con.query("SELECT (SELECT count(*) FROM mm) AS mm, (SELECT count(*) FROM claims) AS claims");
+    B.member_months = Number(counts.toArray()[0].mm); B.claims = Number(counts.toArray()[0].claims);
+    let t = performance.now(); await con.query(Q.snap); B.snap_ms = ms(t);
+    t = performance.now(); await con.query(Q.fold); B.fold_ms = ms(t);
+    t = performance.now(); for (const st of Q.roll) await con.query(st); B.roll_ms = ms(t);
+  }
+  const canon = res => JSON.stringify(res.toArray().map(r => Object.values(r.toJSON()).map(v =>
+    typeof v === "number" ? Math.round(v * 1e4) / 1e4 : typeof v === "bigint" ? Number(v) : v == null ? null :
+    /^-?\d+(\.\d+)?$/.test(String(v)) ? Math.round(Number(v) * 1e4) / 1e4 : String(v))).map(r => JSON.stringify(r)).sort());
+  const asof = {};
+  for (const q of Q.questions) {
+    if (rollsOnly && !(q.how === "rolled" && /"roll /.test(q.sql) && !/ FROM (mm|claims|cap|payments|tall) /.test(q.sql))) continue;
+    if (!q.sql) { B.steps.push({ question: q.question, how: q.how, note: q.note }); continue; }
+    const times = [];
+    let n = 0, same = null;
+    for (let r = 0; r < 3; r++) { const t = performance.now(); try { const res = await con.query(q.sql); n = res.numRows;
+      if (r === 0) { const c = canon(res); B.sums = B.sums || {};
+        if (q.how !== "asof" || !B.sums[q.question]) B.sums[q.question] = Object.values((await con.query(`SELECT sum(TRY_CAST(COLUMNS(*) AS DOUBLE)) FROM (${q.sql})`)).toArray()[0].toJSON()).map(Number); if (q.how === "asof") asof[q.question] = c; else if (asof[q.question] !== undefined) { same = asof[q.question] === c; if (!same) B.diff = B.diff || [q.question, q.how, asof[q.question].slice(0, 300), c.slice(0, 300)]; } } } catch (e) { B.steps.push({ question: q.question, how: q.how, note: "failed: " + String(e).slice(0, 160) }); break; } times.push(ms(t)); }
+    if (times.length) { B.steps.push({ question: q.question, how: q.how, first_ms: times[0], warm_ms: times.slice(1).sort((a, b) => a - b)[0], rows_out: n, same_answer: same }); log(`${q.question.slice(0, 40)} ${q.how} ${times.join(" / ")} ms`); }
+  }
+  B.js_heap_mb = performance.memory ? Math.round(performance.memory.usedJSHeapSize / 2 ** 20) : null;
+  const mem = await con.query("SELECT sum(memory_usage_bytes) AS b FROM duckdb_memory()"); B.duckdb_mb = Math.round(Number(mem.toArray()[0].b) / 2 ** 20);
+  B.done = true; log("done");
+} catch (e) { B.error = String(e && e.stack || e); log("error: " + B.error); }
+</script>
+</body>
+</html>

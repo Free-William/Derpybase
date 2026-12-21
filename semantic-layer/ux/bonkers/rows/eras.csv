@@ -1,0 +1,4 @@
+era,system,from,to,note
+words,words,1900-01-01,1978-12-31,Before ICD-9-CM the records here carry the diagnosis as words (a simplification: real US hospitals used ICDA-8 from 1968)
+icd9,ICD-9-CM,1979-01-01,2015-09-30,
+icd10,ICD-10-CM,2015-10-01,2100-01-01,

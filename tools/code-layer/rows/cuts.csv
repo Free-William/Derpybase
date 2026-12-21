@@ -1,0 +1,4 @@
+cut,meaning
+repo,"Folders as the repository lays them out (first two path parts)"
+calls,"Communities of functions that call each other (label propagation on the call links)"
+templates,"Folders, but every template family is lifted out into one shared module of its own"

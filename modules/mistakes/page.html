@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Mistake Midway: a Brain Carnival ride</title>
+<meta name="claude:search" content="A catalogue of the kinds of mistakes a team of people and AI models has made, drawn as a night carnival midway of striped tents and balloons, or as a daylight field-guide table. Pick a kind to see where it was caught and by which model family, and send a dare to trip the team into a new kind. Like a taxonomy of errors or a bug bestiary.">
+<!--STAMP-->
+<style>
+/*FEEL_CSS*/
+:root{--anthropic:#c8643b;--openai:#0e8a6c;--google:#3b6fd8;--human:#7a4bb0;--tool:#6d6d6d;--other:#9a9a9a}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .3s,color .3s}
+/* Look A, the Midway: night, bunting, balloons over tents */
+body.midway{--bg:#141225;--ink:#f4efe6;--mute:#b9b1c9;--line:#3a3456;--card:#1f1b35;--pop:#ffd166;background:radial-gradient(ellipse at 50% 120%,#2b2050 0,#141225 60%);background-attachment:fixed;color:var(--ink)}
+/* Look B, the Ledger: daylight, a field guide on paper */
+body.ledger{--bg:#f7f3ea;--ink:#1d2228;--mute:#5b6470;--line:#d8d0bf;--card:#fffdf8;--pop:#b3261e;background:var(--bg);color:var(--ink);font-family:Georgia,"Iowan Old Style",serif}
+header{padding:14px 20px 4px;display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+h1{font-size:21px;margin:0;letter-spacing:.01em}
+body.midway h1{font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--pop);text-shadow:0 0 12px rgba(255,209,102,.35)}
+header p{margin:0;color:var(--mute);max-width:78ch}
+.bar{display:flex;gap:8px;flex-wrap:wrap;padding:6px 20px 10px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:6px 14px;font:inherit;cursor:pointer;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip[aria-pressed=false]{opacity:.42}
+.chip:hover,.seg button:hover{filter:brightness(1.08)}
+.chip:active,.seg button:active{transform:translateY(1px)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.muted{color:var(--mute)}
+a{color:var(--pop)}
+.bal .nm{font:600 9.5px ui-monospace,monospace;fill:var(--mute);pointer-events:none}
+body{display:flex;flex-direction:column;height:100vh}
+main{display:grid;grid-template-columns:minmax(0,1fr) auto;flex:1;min-height:0}
+#stage{overflow:auto;padding:0 12px 30px;position:relative}
+/* Midway drawing */
+svg{display:block}
+.tent text{font:600 12px "Trebuchet MS",system-ui,sans-serif;fill:var(--ink)}
+.tent .sub{font-weight:400;font-size:10.5px;fill:var(--mute)}
+.str{fill:none;stroke:#cfc6e8;stroke-width:1;opacity:.55}
+.bal{cursor:pointer;transform-box:fill-box;transform-origin:50% 100%}
+.bal:focus-visible .body,.bal:hover .body{stroke:var(--pop);stroke-width:3}
+.bal.sel .body{stroke:#fff;stroke-width:3.5}
+.bal .k{font:700 10px ui-monospace,monospace;fill:#fff;pointer-events:none}
+.bal.empty .body{fill:none;stroke:var(--pop);stroke-dasharray:4 4;stroke-width:2}
+.bal.empty .k{fill:var(--pop)}
+.bob{animation:bob 3.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-6px) rotate(1.5deg)}}
+.blink{animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+.flag{animation:flag 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:0 50%}
+@keyframes flag{50%{transform:skewY(6deg)}}
+.dim{opacity:.35}
+.str.hot{stroke:var(--pop);stroke-width:2.5;opacity:1}
+.bal.hid .body{fill:none;stroke:var(--mute);stroke-width:2}
+.bal.hid .k{fill:var(--mute)}
+.bal:hover .bob,.bal:focus-visible .bob{animation-play-state:paused}
+#cap{position:sticky;bottom:0;left:0;margin:0 -12px;padding:8px 14px;background:var(--card);border-top:1px solid var(--line);font-size:13.5px;min-height:36px}
+.hint{font-size:12px;color:var(--mute)}
+body.feel-calm .bob,body.feel-calm .blink,body.feel-calm .flag{animation:none}
+@media (prefers-reduced-motion:reduce){.bob,.blink,.flag{animation:none}}
+/* Ledger drawing */
+table.led{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:4px}
+.led th{position:sticky;top:0;background:var(--bg);font:600 11.5px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);padding:8px 6px;border-bottom:2px solid var(--ink);text-align:center;z-index:1}
+.led th.l,.led td.l{text-align:left}
+.led td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:center;vertical-align:middle}
+.led tr.ph td{background:transparent;border-bottom:1px solid var(--ink);padding-top:16px;text-align:left;font:italic 600 15px Georgia,serif}
+.led tr.k{cursor:pointer}
+.led tr.k:hover td,.led tr.k:focus-within td{background:#efe7d6}
+.led .kb{all:unset;cursor:pointer;border-radius:4px}
+.led .kb:focus-visible{outline:2px solid var(--pop);outline-offset:2px}
+.tag.hid{border-color:var(--mute);color:var(--mute)}
+.led tr.k.sel td{background:#e8dcc2}
+.led .id{font:12px ui-monospace,monospace;color:var(--mute)}
+.cell{display:inline-block;border-radius:50%;background:var(--ink);opacity:.82;vertical-align:middle}
+.fbar{display:inline-flex;height:10px;width:120px;border-radius:2px;overflow:hidden;background:var(--line);vertical-align:middle}
+.fbar i{display:block;height:100%}
+.tag{font:11px system-ui,sans-serif;padding:1px 7px;border-radius:999px;border:1px solid var(--pop);color:var(--pop);white-space:nowrap}
+/* The side panel: on the right, folds to a tab when not in use */
+aside{width:380px;border-left:1px solid var(--line);background:var(--card);padding:12px 16px;overflow:auto;transition:width .2s}
+aside.shut{width:42px;padding:12px 6px}
+aside.shut .inner{display:none}
+aside .fold{border:0;background:none;cursor:pointer;font-size:18px;color:var(--mute)}
+aside h2{font-size:17px;margin:6px 0 4px}
+aside h3{font-size:13px;margin:14px 0 4px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);font-family:system-ui,sans-serif}
+aside table{width:100%;border-collapse:collapse;font-size:13px}
+aside td{border-top:1px solid var(--line);padding:5px 4px;vertical-align:top}
+aside label{display:block;font-size:12.5px;margin:8px 0 2px;color:var(--mute);font-family:system-ui,sans-serif}
+aside input,aside select,aside textarea{width:100%;font:inherit;font-size:13px;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+aside textarea{min-height:54px;resize:vertical}
+pre.out{white-space:pre-wrap;word-break:break-word;font:11.5px/1.4 ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;margin:6px 0}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink)}
+.src{font:11.5px ui-monospace,monospace;color:var(--mute)}
+.stat{display:inline-block;font:11px system-ui,sans-serif;border-radius:4px;padding:0 6px;margin-right:4px;border:1px solid var(--line)}
+@media (max-width:860px){body{height:auto}main{grid-template-columns:1fr}aside{width:auto;border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body class="midway">
+<header>
+  <h1 id="title">The Mistake Midway</h1>
+  <p>A Brain Carnival ride. For People and AI that make mistakes, so here are ours: every kind the team has made, planted, fenced or been dared into, filed from the stores that already keep them. <b>Think you can trip us into a new one?</b> Dare us.</p>
+</header>
+<div class="bar">
+  <div class="seg" role="group" aria-label="Look">
+    <button type="button" data-look="midway" aria-pressed="true" title="Night carnival: each booth a tent, each kind a balloon sized by how often it was seen">Midway</button>
+    <button type="button" data-look="ledger" aria-pressed="false" title="Daylight field guide: kinds down the side, where each was caught across the top">Ledger</button>
+  </div>
+  <span class="muted" aria-hidden="true">Found by</span>
+  <span id="fams" role="group" aria-label="Filter by family"></span>
+  <span class="muted" id="count" aria-live="polite"></span>
+</div>
+<main>
+  <div id="stage" tabindex="-1"></div>
+  <aside id="side" aria-label="Details">
+    <button type="button" class="fold" id="fold" aria-expanded="true" title="Fold the panel away (it comes back on a click)">⟩</button>
+    <div class="inner" id="panel"></div>
+  </aside>
+</main>
+<script>/*FEEL_JS*/</script>
+<script>
+const D = /*ROWS*/null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const play = (c, p) => window.FEEL && FEEL.play(c, p);
+const FAMC = f => getComputedStyle(document.body).getPropertyValue('--' + f).trim() || getComputedStyle(document.body).getPropertyValue('--other').trim();
+const PH = Object.fromEntries(D.phyla.map(p => [p.id, p]));
+const KIND = Object.fromEntries(D.kinds.map(k => [k.id, k]));
+const SRC = Object.fromEntries(D.sources.map(s => [s.id, s]));
+const FAMS = [...new Set(D.sightings.flatMap(s => s.families))].sort((a, b) => D.sightings.filter(s => s.families.includes(b)).length - D.sightings.filter(s => s.families.includes(a)).length);
+const store = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }};
+const state = {look: store.get('mistakes-look') || 'midway', sel: null, off: new Set(), draft: {}, focus: null};
+const visible = s => s.families.some(f => !state.off.has(f));
+const seen = k => D.sightings.filter(s => s.kind === k && visible(s));
+const ALL = k => D.sightings.filter(s => s.kind === k).length;
+const label = (tot, all) => tot ? tot + ' sightings' : (all ? `0 shown, ${all} hidden by the filter` : 'nobody has fallen in yet: dare us');
+const famCount = ss => { const c = {}; ss.forEach(s => s.families.forEach(f => { if (!state.off.has(f)) c[f] = (c[f] || 0) + 1; })); return c; };
+
+function chips(){
+  $('#fams').innerHTML = FAMS.map(f => `<button type="button" class="chip" data-fam="${f}" aria-pressed="${!state.off.has(f)}" title="Show or hide what ${f} found"><span class="dot" style="background:${FAMC(f)}"></span>${esc(f)}</button>`).join(' ');
+  const n = D.sightings.filter(visible).length;
+  $('#count').textContent = `${n} sightings · ${D.kinds.length} kinds · ${D.phyla.length} booths`;
+}
+
+/* ---------- Look A: the Midway ---------- */
+function midway(){
+  const W = Math.max(980, $('#stage').clientWidth - 24), cols = 3, cw = W / cols, rowH = 345;
+  const rows = Math.ceil(D.phyla.length / cols), H = rows * rowH + 60;
+  let g = '';
+  // bunting across the top
+  g += `<path d="M0 14 Q ${W / 2} 44 ${W} 14" fill="none" stroke="#cfc6e8" stroke-opacity=".4"/>`;
+  for (let i = 0; i < 28; i++){ const x = i * W / 27, y = 14 + 30 * Math.sin(Math.PI * i / 27); g += `<path class="flag" style="animation-delay:${(i % 5) * .2}s" d="M${x - 7} ${y} l14 0 l-7 13z" fill="${D.phyla[i % D.phyla.length].color}" opacity=".85"/>`; }
+  D.phyla.forEach((p, i) => {
+    const cx = (i % cols) * cw + cw / 2, base = 80 + Math.floor(i / cols) * rowH + 250;
+    const ks = D.kinds.filter(k => k.phylum === p.id), n = ks.length;
+    // tent: a striped big top
+    const tw = Math.min(cw - 40, 230), th = 70;
+    let stripes = '';
+    for (let s = 0; s < 6; s++){ const x0 = cx - tw / 2 + s * tw / 6; stripes += `<path d="M${cx} ${base - th - 30} L${x0} ${base - th} L${x0 + tw / 6} ${base - th}Z" fill="${s % 2 ? '#f4efe6' : p.color}"/>`; }
+    g += `<g class="tent">${stripes}<rect x="${cx - tw / 2 + 6}" y="${base - th}" width="${tw - 12}" height="${th}" rx="3" fill="${p.color}" opacity=".9"/><rect x="${cx - 16}" y="${base - th + 22}" width="32" height="${th - 22}" rx="16" fill="#141225" opacity=".55"/><text x="${cx}" y="${base + 18}" text-anchor="middle">${esc(p.booth)}</text><text class="sub" x="${cx}" y="${base + 33}" text-anchor="middle">${esc(p.phylum)}</text></g>`;
+    // balloons on strings, rising from the tent's peak
+    const peak = [cx, base - th - 30];
+    ks.forEach((k, j) => {
+      const ss = seen(k.id), c = famCount(ss), tot = ss.length, all = ALL(k.id);
+      const r = tot ? Math.min(30, 8 + Math.sqrt(tot) * 4.2) : 11;
+      const spread = Math.min(tw + 60, cw - 60), bx = cx - spread / 2 + (n === 1 ? spread / 2 : j * spread / (n - 1));
+      const tiers = n > 6 ? 3 : 2, by = peak[1] - 74 - (j % tiers) * (tiers === 3 ? 40 : 50) - Math.min(r, 20);
+      const sel = state.sel === k.id ? ' sel' : '';
+      const empty = !all ? ' empty' : (!tot ? ' hid' : '');
+      let ring = '';
+      if (tot){ let a0 = -Math.PI / 2; const fs = Object.entries(c), sum = fs.reduce((a, [, v]) => a + v, 0);
+        fs.forEach(([f, v]) => { const a1 = a0 + 2 * Math.PI * v / sum, R = r + 4, large = a1 - a0 > Math.PI ? 1 : 0;
+          ring += fs.length === 1 ? `<circle cx="${bx}" cy="${by}" r="${R}" fill="none" stroke="${FAMC(f)}" stroke-width="3.5"/>` : `<path d="M${bx + R * Math.cos(a0)} ${by + R * Math.sin(a0)} A${R} ${R} 0 ${large} 1 ${bx + R * Math.cos(a1)} ${by + R * Math.sin(a1)}" fill="none" stroke="${FAMC(f)}" stroke-width="3.5"/>`; a0 = a1; }); }
+      const dim = state.sel && !sel ? ' dim' : '';
+      g += `<path class="str${sel ? ' hot' : ''}" d="M${peak[0]} ${peak[1]} Q ${(peak[0] + bx) / 2} ${peak[1] - 20} ${bx} ${by + r}"/>`;
+      g += `<g class="bal${sel}${empty}${dim}" tabindex="0" role="button" data-k="${k.id}" aria-label="${esc(k.id + ' ' + k.kind + ': ' + label(tot, all))}" aria-pressed="${!!sel}" data-cap="${esc(k.id + ' ' + k.kind + ' · ' + label(tot, all))}"><g class="${tot ? 'bob' : (all ? '' : 'blink')}" style="animation-delay:${((i * 7 + j * 3) % 10) * .17}s">${ring}<circle class="body" cx="${bx}" cy="${by}" r="${r}" fill="${p.color}"/><ellipse cx="${bx - r * .35}" cy="${by - r * .4}" rx="${r * .22}" ry="${r * .32}" fill="#fff" opacity=".35"/><text class="k" x="${bx}" y="${by + 3.5}" text-anchor="middle">${tot ? tot : (all ? '0' : '?')}</text><text class="nm" x="${bx}" y="${by - r - 7}" text-anchor="middle">${sel ? '▾ ' : ''}${k.id}</text></g><title>${esc(k.id + ' ' + k.kind)}</title></g>`;
+    });
+  });
+  $('#stage').innerHTML = `<svg width="${W}" height="${H}" role="group" aria-label="${D.phyla.length} booths, each with a balloon for every kind of mistake in it">${g}</svg><div id="cap" aria-live="polite">${state.sel ? esc(state.sel + ' ' + KIND[state.sel].kind) + ' · selected' : '<span class="hint">Point at a balloon to read its name; Enter opens it, Escape goes back.</span>'}</div>`;
+}
+
+/* ---------- Look B: the Ledger ---------- */
+const COLS = D.sources.map(s => s.id);
+function ledger(){
+  const max = Math.max(1, ...D.kinds.flatMap(k => COLS.map(c => seen(k.id).filter(s => s.source === c).length)));
+  let h = `<table class="led"><thead><tr><th class="l">Kind of mistake</th>${COLS.map(c => `<th title="${esc(SRC[c].title)}: ${esc(SRC[c].why)}">${esc(SRC[c].title.replace(/ \(.*\)/, ''))}</th>`).join('')}<th>Found by</th><th>Seen</th></tr></thead><tbody>`;
+  D.phyla.forEach(p => {
+    h += `<tr class="ph"><td colspan="${COLS.length + 3}"><span class="dot" style="background:${p.color}"></span> ${esc(p.phylum)} <span class="muted" style="font-weight:400">· ${esc(p.booth)}</span></td></tr>`;
+    D.kinds.filter(k => k.phylum === p.id).forEach(k => {
+      const ss = seen(k.id), c = famCount(ss), sum = Object.values(c).reduce((a, b) => a + b, 0);
+      const all = ALL(k.id);
+      h += `<tr class="k${state.sel === k.id ? ' sel' : ''}" data-k="${k.id}"><td class="l"><button type="button" class="kb" data-k="${k.id}" aria-pressed="${state.sel === k.id}"><span class="id">${k.id}</span> ${esc(k.kind)}</button> ${!all ? '<span class="tag">empty booth: dare us</span>' : (!ss.length ? `<span class="tag hid">${all} hidden by the filter</span>` : '')}</td>`;
+      COLS.forEach(col => { const n = ss.filter(s => s.source === col).length; const r = n ? 4 + 10 * Math.sqrt(n / max) : 0; h += `<td>${n ? `<span class="cell" title="${n} from ${esc(SRC[col].title)}" style="width:${r * 2}px;height:${r * 2}px;background:${p.color}"></span>` : ''}</td>`; });
+      h += `<td><span class="fbar" title="${esc(Object.entries(c).map(([f, v]) => f + ' ' + v).join(', '))}">${Object.entries(c).map(([f, v]) => `<i style="width:${100 * v / (sum || 1)}%;background:${FAMC(f)}"></i>`).join('')}</span></td><td>${ss.length}</td></tr>`;
+    });
+  });
+  $('#stage').innerHTML = h + '</tbody></table>';
+}
+
+/* ---------- the panel ---------- */
+const famLine = c => Object.entries(c).sort((a, b) => b[1] - a[1]).map(([f, v]) => `<span class="stat" style="border-color:${FAMC(f)}"><span class="dot" style="background:${FAMC(f)};width:7px;height:7px"></span> ${esc(f)} ${v}</span>`).join('');
+function overview(){
+  const st = D.booths.filter(b => b.state === 'empty' || b.state === 'one-family');
+  const fam = famCount(D.sightings.filter(visible));
+  return `<h2>How to ride it</h2><p class="muted">${state.look === 'midway' ? "Each tent is a booth (a family of mistakes); each balloon is one kind, sized by how often we've been caught making it, ringed by the model families that found it. A dashed, blinking balloon is an empty booth: nobody has fallen in yet. A grey one is hidden by the family filter." : "Each row is one kind of mistake, grouped by booth; each column is a store that keeps mistakes, and a dot shows the kind was caught there, sized by how often. The bar shows which families found it. Tab to a kind and press Enter to open it; Escape goes back."}</p>
+  <p>${famLine(fam)}</p><p class="muted">${D.sightings.length} sightings from ${D.sources.length} stores. ${D.skipped} source rows were set aside with a reason (a revived branch, a safety stop, a chosen option).</p>
+  ${D.unsorted.length ? `<h3>Unsorted</h3><p class="muted">${D.unsorted.length} source rows are held, waiting for someone to file them under a kind: ${D.unsorted.map(u => esc(u.source + ' ' + u.key)).join(', ')}.</p>` : ''}
+  <h3>Standing dares</h3><p class="muted">Booths no model family has fallen into, or only one has. Trip us into one and the tickets are yours.</p>
+  <table><tbody>${st.map(b => `<tr><td><a href="#" data-k="${b.kind}">${esc(b.kind)}</a></td><td>${esc(b.name)}<br><span class="muted">${b.state === 'empty' ? 'nobody yet' : 'only ' + esc(b.families.replace(/\|/g, ', '))}</span></td></tr>`).join('')}</tbody></table>
+  ${dareForm()}
+  <h3>Tickets</h3><table><tbody>${D.prizes.map(p => `<tr><td><b>${p.tickets}</b></td><td>${esc(p.says)}<br><span class="muted">${esc(p.when)}</span></td></tr>`).join('')}</tbody></table>
+  ${D.dares.length ? `<h3>The dare board</h3><table><tbody>${D.dares.map(r => `<tr><td>${esc(r.id)}<br><span class="muted">${esc(r.status)}</span></td><td>${esc(r.dare)}<br><span class="muted">${esc(r.by)} · ${esc(r.kind === 'NEW' ? 'new kind: ' + r.new_kind : r.kind)}</span></td></tr>`).join('')}</tbody></table>` : '<h3>The dare board</h3><p class="muted">No dares yet. Be the first.</p>'}`;
+}
+function dareForm(){
+  return `<h3 id="dare">Dare the team</h3><p class="muted">Describe a setup you think will trip us. We try it; if it trips us, it's a sighting with your name on it, and a kind nobody had named joins the catalogue.</p>
+  <form id="df"><label for="d-by">Your name or handle</label><input id="d-by" required placeholder="anon is fine">
+  <label for="d-fam">You are</label><select id="d-fam">${['human', ...FAMS.filter(f => f !== 'human')].map(f => `<option>${f}</option>`).join('')}</select>
+  <label for="d-dare">The dare</label><textarea id="d-dare" required placeholder="Give the team a spreadsheet where ..."></textarea>
+  <label for="d-kind">Which booth do you think it lands in?</label><select id="d-kind"><option value="NEW">A kind nobody has named</option>${D.kinds.map(k => `<option value="${k.id}">${k.id} ${esc(k.kind)}</option>`).join('')}</select>
+  <div id="d-new"><label for="d-name">Name your new kind</label><input id="d-name" placeholder="e.g. Took the sample for the whole"><label for="d-ph">In booth</label><select id="d-ph">${D.phyla.map(p => `<option value="${p.id}">${esc(p.booth)}: ${esc(p.phylum)}</option>`).join('')}</select></div>
+  <p><button class="btn" type="submit">Make my dare row</button></p></form><div id="d-out"></div>`;
+}
+function kindPanel(id){
+  const k = KIND[id], p = PH[k.phylum], ss = seen(id), c = famCount(ss);
+  const bySt = {}; ss.forEach(s => bySt[s.status] = (bySt[s.status] || 0) + 1);
+  return `<p><a href="#" data-k="">← all booths</a></p><div class="src">${esc(k.id)} · ${esc(p.booth)} · named by ${esc(k.named_by)}</div><h2>${esc(k.kind)}</h2><p>${esc(k.says)}</p>
+  <p class="muted"><b>Example:</b> ${esc(k.example)}</p><p><b>Caught by:</b> ${esc(k.catch)}.<br><b>Instead:</b> ${esc(k.lesson)}</p>
+  <p>${famLine(c)}</p><p>${Object.entries(bySt).map(([s, n]) => `<span class="stat" title="${esc((D.statuses.find(x => x.status === s) || {}).says)}">${esc(s)} ${n}</span>`).join('')}</p>
+  ${ss.length ? `<h3>Where it was caught</h3><table><tbody>${ss.map(s => `<tr><td><b>${esc(SRC[s.source] ? SRC[s.source].title : s.source)}</b> <span class="src">${esc(s.key)}</span><br>${esc(s.says)}<br><span class="muted">${esc(s.how)} · ${s.families.map(f => `<span style="color:${FAMC(f)}">${esc(f)}</span>`).join(', ')}${s.evidence ? ' · ' + esc(s.evidence) : ''}</span></td></tr>`).join('')}</tbody></table>` : (ALL(id) ? `<p class="tag hid">All ${ALL(id)} sightings are hidden by the family filter.</p>` : `<p class="tag">Empty booth. Nobody has tripped us into this one yet.</p>`)}
+  ${dareForm()}`;
+}
+function panel(){
+  $('#panel').innerHTML = state.sel ? kindPanel(state.sel) : overview();
+  const kSel = $('#d-kind'); if (kSel && state.sel && !state.draft['d-kind']) kSel.value = state.sel;
+  for (const [id, v] of Object.entries(state.draft)) { const el = document.getElementById(id); if (el) el.value = v; }
+  const sync = () => { const n = $('#d-new'); if (n) n.hidden = $('#d-kind').value !== 'NEW'; }; sync();
+  kSel && kSel.addEventListener('change', sync);
+}
+const q = s => /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+const sh = s => "'" + s.replace(/'/g, "'\\''") + "'";
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'df') return; e.preventDefault();
+  const by = $('#d-by').value.trim() || 'anon', fam = $('#d-fam').value, dare = $('#d-dare').value.trim(), kind = $('#d-kind').value;
+  if (!dare){ play('refuse'); $('#d-dare').focus(); return; }
+  const nk = kind === 'NEW' ? $('#d-name').value.trim() : '', ph = kind === 'NEW' ? $('#d-ph').value : '';
+  if (kind === 'NEW' && !nk){ play('refuse'); $('#d-name').focus(); return; }
+  const today = new Date().toISOString().slice(0, 10);
+  const row = ['D???', today, by, fam, dare, '', kind, nk, ph, 'open', ''].map(q).join(',');
+  const cmd = `python modules/mistakes/mistakes.py dare --by ${sh(by)} --family ${fam} --dare ${sh(dare)} ` + (kind === 'NEW' ? `--new-kind ${sh(nk)} --phylum ${ph}` : `--kind ${kind}`);
+  $('#d-out').innerHTML = `<p class="muted">Paste either into the repository (or hand it to any agent on the team):</p><pre class="out">${esc(cmd)}</pre><pre class="out">${esc(row)}</pre><button class="btn ghost" type="button" id="d-copy">Copy the command</button>`;
+  const fail = () => { play('refuse'); const pre = $('#d-out pre'), rg = document.createRange(); rg.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(rg); $('#d-copy').textContent = "Copy didn't work here: the command is selected, press Ctrl+C"; };
+  $('#d-copy').onclick = () => { try { navigator.clipboard.writeText(cmd).then(() => { play('done'); $('#d-copy').textContent = 'Copied'; }, fail); } catch (err) { fail(); } };
+  state.draft = {};
+  play('yay');
+});
+
+document.addEventListener('input', e => { if (e.target.closest && e.target.closest('#df')) state.draft[e.target.id] = e.target.value; });
+document.addEventListener('change', e => { if (e.target.closest && e.target.closest('#df')) state.draft[e.target.id] = e.target.value; });
+function draw(){
+  const a = document.activeElement, keep = a && (a.dataset.k != null ? `[data-k="${a.dataset.k}"]` : a.dataset.fam ? `[data-fam="${a.dataset.fam}"]` : a.dataset.look ? `[data-look="${a.dataset.look}"]` : a.id && a.closest('#df') ? '#' + a.id : null);
+  document.body.className = document.body.className.replace(/\b(midway|ledger)\b/g, '').trim() + ' ' + state.look;
+  document.querySelectorAll('[data-look]').forEach(b => b.setAttribute('aria-pressed', b.dataset.look === state.look));
+  chips(); (state.look === 'midway' ? midway : ledger)(); panel();
+  $('#title').textContent = state.look === 'midway' ? 'The Mistake Midway' : 'The Mistake Ledger';
+  const back = state.focus || keep; state.focus = null;
+  if (back){ const el = document.querySelector(back.startsWith('[data-k') ? `#stage ${back}, #panel ${back}` : back) || document.querySelector(back); el && el.focus({preventScroll: true}); }
+}
+function pick(id){
+  state.sel = id || null; play(id ? 'ping' : 'close', {i: id ? (D.kinds.findIndex(k => k.id === id) % 8) : 0});
+  draw(); if ($('#side').classList.contains('shut')) toggleSide();
+}
+function toggleSide(){ const s = $('#side'); s.classList.toggle('shut'); $('#fold').setAttribute('aria-expanded', !s.classList.contains('shut')); $('#fold').textContent = s.classList.contains('shut') ? '⟨' : '⟩'; play(s.classList.contains('shut') ? 'close' : 'open'); }
+document.addEventListener('click', e => {
+  const lk = e.target.closest('[data-look]'); if (lk){ state.look = lk.dataset.look; store.set('mistakes-look', state.look); play('tab'); draw(); return; }
+  const fm = e.target.closest('[data-fam]'); if (fm){ const f = fm.dataset.fam; state.off.has(f) ? state.off.delete(f) : state.off.add(f); play('toggle', {on: !state.off.has(f)}); draw(); return; }
+  const k = e.target.closest('[data-k]'); if (k){ e.preventDefault(); pick(k.dataset.k); return; }
+  if (e.target.closest('#fold')) toggleSide();
+});
+document.addEventListener('keydown', e => {
+  const k = e.target.closest && e.target.closest('[data-k]');
+  if (k && k.matches('[role=button]') && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); pick(k.dataset.k); }
+  if (e.key === 'Escape' && state.sel){ state.focus = `[data-k="${state.sel}"]`; pick(null); }
+});
+const caption = e => { const b = e.target.closest && e.target.closest('[data-cap]'); const c = $('#cap'); if (b && c) c.textContent = b.dataset.cap; };
+document.addEventListener('mouseover', caption);
+document.addEventListener('focusin', caption);
+addEventListener('resize', () => { if (state.look === 'midway') midway(); });
+draw();
+</script>
+</body>
+</html>

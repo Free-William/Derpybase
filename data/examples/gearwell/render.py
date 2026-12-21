@@ -444,12 +444,13 @@ class Render:
                     pdm = sim.add_months(ym, 1)
                     self.put(pdm, "MCD_CLAIMS", row)
                     n += 1
-                    self.put(max(b, sim.add_months(pdm, 1)), "MCD_CLAIMS", dict(
+                    rdm = max(b, sim.add_months(pdm, 1))
+                    self.put(rdm, "MCD_CLAIMS", dict(
                         row, claim_id="MC%09d" % n, original_claim_id=row["claim_id"], adjustment_type="1",
                         claim_status="A", paid_amount=money(-amt), denial_reason="RECOUPMENT: NOT ELIGIBLE",
-                        paid_date=iso(sim.month_start(b) + dt.timedelta(days=20))))
+                        paid_date=iso(sim.month_start(rdm) + dt.timedelta(days=20))))
                     self.plant(bid, "MCD_CLAIMS", pdm, row["claim_id"], "paid for %s, recouped %s" % (
-                        sim.ym_str(ym), sim.ym_str(b)))
+                        sim.ym_str(ym), sim.ym_str(rdm)))
                     ym = sim.add_months(ym, 1)
 
     # ------------------------------------------------------------ eligibility, demographics, capitation, risk
@@ -468,21 +469,22 @@ class Render:
             if r.random() < float(self.bust["B30"]["rate"]):
                 m["not_in_cclf8"] = True
 
-    def roster_dm(self, m, dm):
-        """What the state's 834 says about this member in delivery month dm: (active, start, end, reason)."""
+    def roster_dm(self, m, dm, as_of=None):
+        """Roster for month dm using reports received through as_of (default dm)."""
+        as_of = as_of or dm
         w = self.w
         cur = None
         for a, b in m["spans"]:
             if a <= dm and (b is None or dm <= b):
                 cur = (a, b)
-        if m.get("retro_add") and m["spans"][0][0] <= dm < m["retro_add"][1]:
+        if m.get("retro_add") and m["spans"][0][0] <= dm <= as_of < m["retro_add"][1]:
             return None
         if cur is None:
             # late death report: still shows active until reported
-            if m["death"] and sim.ym_of(m["death"]) < dm < m["death_reported"]:
+            if m["death"] and sim.ym_of(m["death"]) < dm <= as_of < m["death_reported"]:
                 return ("active", m["spans"][-1][0], None, "")
             lt = m.get("late_term")
-            if lt and lt[0] <= dm < lt[1]:
+            if lt and lt[0] <= dm <= as_of < lt[1]:
                 return ("active", m["spans"][-1][0], None, "")
             return None
         return ("active", cur[0], cur[1], "")
@@ -499,17 +501,24 @@ class Render:
                 seg = w.seg_at(m, ym)
                 # terms that now show, backdated
                 ended = None
+                closed_start = m["spans"][-1][0]
                 if m["death"] and dm == m["death_reported"]:
                     ended = ("024", "DEATH", m["death"])
                 elif m.get("late_term") and dm == m["late_term"][1]:
                     ended = ("024", "TERMINATED (RETRO)", sim.month_end(sim.add_months(m["late_term"][0], -1)))
                     self.plant("B14", "MCD_ROSTER", dm, m["mid"], "term backdated to %s" % iso(ended[2]))
-                elif not m["death"] and any(b == sim.add_months(dm, -1) for _, b in m["spans"] if b) and not m.get(
-                        "late_term"):
-                    ended = ("024", "TERMINATED", sim.month_end(sim.add_months(dm, -1)))
+                elif not st:
+                    # Death and B14 delay only the final closure. Earlier spans close independently.
+                    spans = m["spans"][:-1] if m["death"] or m.get("late_term") else m["spans"]
+                    prev = sim.add_months(dm, -1)
+                    for start, end in spans:
+                        if end == prev:
+                            closed_start = start
+                            ended = ("024", "TERMINATED", sim.month_end(prev))
+                            break
                 if not st and not ended:
                     continue
-                span_start = sim.month_start(st[1]) if st else sim.month_start(m["spans"][-1][0])
+                span_start = sim.month_start(st[1]) if st else sim.month_start(closed_start)
                 if st and m.get("retro_add") and dm == m["retro_add"][1]:
                     self.plant("B13", "MCD_ROSTER", dm, m["mid"], "first appears now with start %s" % iso(span_start))
                 ren = st and (dm[1] == m["dob"].month) and dm > st[1]
@@ -608,7 +617,6 @@ class Render:
             paid = {}
             for dm in self.dms:
                 ym = min(dm, w.last)
-                truth_active = w.active(m, ym)
                 shown = self.roster_dm(m, dm)
                 if shown and dm <= w.last:
                     paid[dm] = self.rate(m, dm)
@@ -622,12 +630,16 @@ class Render:
                 if m.get("retro_add") and dm == m["retro_add"][1]:
                     for k in range(sim.months_between(m["retro_add"][0], dm)):
                         cm = sim.add_months(m["retro_add"][0], k)
+                        # Honor known gaps and ends. Later reports must reverse retro pay too.
+                        if cm > w.last or not self.roster_dm(m, cm, as_of=dm):
+                            continue
+                        paid[cm] = self.rate(m, cm)
                         n += 1
                         self.put(dm, "CAP_820", {"remittance_id": "R%09d" % n, "transaction_date": iso(
                             sim.month_start(dm) + dt.timedelta(days=4)), "payment_month": sim.ym_str(dm),
                             "coverage_month": sim.ym_str(cm), "medicaid_id": m["medicaid_id"],
                             "rate_cell": w.segments[w.seg_at(m, cm)]["medicaid_rate_cell"],
-                            "capitation_amount": money(self.rate(m, cm)), "adjustment_reason": "RETRO ENROLLMENT"})
+                            "capitation_amount": money(paid[cm]), "adjustment_reason": "RETRO ENROLLMENT"})
                 recoup_from = None
                 if m["death"] and dm == m["death_reported"] and dm > sim.ym_of(m["death"]):
                     recoup_from, why = sim.add_months(sim.ym_of(m["death"]), 1), "DEATH"

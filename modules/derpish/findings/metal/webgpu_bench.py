@@ -65,10 +65,12 @@ def pack_u32_input(prog, rows):
         v_off = j * stride
         m_off = j * wstride
         for i, v in enumerate(vs):
-            # Clamp values outside signed 32-bit range? Never wrap! Mark invalid if out of i32 range.
+            # Program.encode distinguishes missing (invalid zero) from held (invalid one).
             if oks[i] and I32_MIN <= v <= I32_MAX:
                 vals[v_off + i] = v
                 valid[m_off + (i >> 5)] |= (1 << (i & 31))
+            elif v != 0:
+                vals[v_off + i] = 1
     hdr = struct.pack("<IIII", n, k, stride, wstride)
     return hdr + vals.tobytes() + valid.tobytes(), n, stride, wstride
 
@@ -424,11 +426,16 @@ def main():
                 out_buf = open(os.path.join(work_dir, "%s.%s.out.bin" % (sl, variant)), "rb").read()
                 decoded = unpack_output(out_buf, variant, is_bits)
                 agree, held, held_both, mm = score_rows(T, prog, program, scope, arg, rows, decoded)
-                assert agree == len(rows), "Mismatch on %s/%s: %d/%d %s" % (program, variant, agree, len(rows), mm)
+                if agree != len(rows):
+                    raise AssertionError("Mismatch on %s/%s: %d/%d %s" % (program, variant, agree, len(rows), mm))
                 ref_digests[sl + ":" + variant] = hashlib.sha256(out_buf).hexdigest()[:16]
 
                 for tag, r_obj in [("20k", r_acc), ("1M", hw_map["scale1m:%s:%s" % (sl, variant)]), ("16M", hw_map["scale16m:%s:%s" % (sl, variant)])]:
-                    assert r_obj["ok"] and r_obj["tileMatch"], "Scale failure %s: %s" % (tag, r_obj)
+                    expected = len(rows) * {"20k": 1, "1M": 50, "16M": 800}[tag]
+                    if not r_obj["ok"] or r_obj["n"] != expected or (tag != "20k" and (
+                            r_obj["tileMatch"] is not True or r_obj["rowsChecked"] != expected
+                            or r_obj["mismatches"] != 0)):
+                        raise AssertionError("Scale failure %s: %s" % (tag, r_obj))
                     gpu_ms = r_obj["gpuMsMedian"]
                     sub_ms = r_obj["submitMsMedian"]
                     e2e_ms = r_obj["e2eMsMedian"]
@@ -443,7 +450,7 @@ def main():
                         "variant": variant,
                         "scale": tag,
                         "rows": n_rows,
-                        "agree": agree if tag == "20k" else n_rows,
+                        "agree": agree if tag == "20k" else r_obj["rowsChecked"] - r_obj["mismatches"],
                         "held": held if tag == "20k" else "",
                         "gpu_ms_median": round(gpu_ms, 4) if gpu_ms is not None else "",
                         "gpu_ms_min": round(r_obj["gpuMsMin"], 4) if r_obj["gpuMsMin"] is not None else "",

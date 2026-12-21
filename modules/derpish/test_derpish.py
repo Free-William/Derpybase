@@ -253,7 +253,7 @@ def t9_explanations_stay_in_the_core():
 def t10_examples_run():
     """Spot-run the example on each date word (the rest are checked by the tests above)."""
     r = lang.Run(T, "calendar")
-    ok(lang.OPS["week_of"](r, D(2024, 2, 4)) == "2024-01-29", "week of 2024-02-04 is 2024-01-29, as words.csv says")
+    ok(lang.OPS["week_of"](r, D(2024, 2, 4)) == D(2024, 1, 29), "week of 2024-02-04 is 2024-01-29, as words.csv says")
     ok(lang.OPS["day_before"](r, D(2024, 3, 1)) == D(2024, 2, 29), "day before 2024-03-01 is 2024-02-29")
     ok(lang.share_out(100, {"a": 1, "b": 2}) == {"a": 34, "b": 66}, "share out(100, a:1 b:2) is a:34 b:66")
     ok(lang.read_date("03/04/24", "iso or us") == D(2024, 3, 4), "M/D/YY means 20YY (R-DATEFMT-BB)")
@@ -408,7 +408,7 @@ def t14_uncertainty_travels():
     ok(unsure.kept(a, "14 by the desk, 19 counting care-home moves. Should those 5 count?") == [], "a retelling that keeps both and asks passes")
     ok("Should those count?" in unsure.question(a, "people"), "the question names the case that settles it")
     k = unsure.kinds()
-    ok(set(k) == {"missing", "cannot judge", "disagree", "readings", "late fix", "worked out"} and all(r["keep"] and r["lost_when"] for r in k.values()),
+    ok(set(k) == {"missing", "cannot judge", "disagree", "readings", "late fix", "worked out", "guess"} and all(r["keep"] and r["lost_when"] for r in k.values()),
        "every kind of uncertainty says what to keep and how it gets lost")
 
 
@@ -593,6 +593,27 @@ def t19_tiers_and_ladder():
 
 
 # ---------------------------------------------------------------------------------------------------- 20 one Derpish, fancy tier, downloads
+def t_month_boundaries():
+    """Check the SQL target against the calendar without stepping into January 10000."""
+    import compile as cc
+    program = ("day of row", "tables/months written")
+    compiled = cc.load_python(T, *program)
+    cases = (("-0001-01", None), ("0000-01", None), ("0000-02", None), ("0000-12", None),
+             ("10000-01", None), ("0001-01", D(1, 1, 1)), ("9999-12", D(9999, 12, 1)))
+    with contextlib.closing(sqlite3.connect(":memory:")) as db:
+        db.execute("CREATE TABLE cases(month TEXT)")
+        sql = cc.to_sql(T, *program, "cases")
+        for month, day in cases:
+            row = {"month": month}
+            expected = day or lang.Held("no day 1 of %r" % month, "cannot judge")
+            ok(lang.run(T, *program, {"row": row}) == compiled(row) == expected,
+               "day of row in interpreted and generated Python for " + month)
+            db.execute("DELETE FROM cases")
+            db.execute("INSERT INTO cases VALUES (?)", (month,))
+            ok(db.execute(sql).fetchall() == [(day.isoformat() if day else None,)],
+               "SQL day of row for " + month)
+
+
 def t28_rates_over_time():
     """Will (2026-12-17): "that's just math, time and context". Division, sums in each pile and rates over months
     are core Derpish for every table; a field's words (PMPM, a dimension) come from packs that reuse the core operations."""
@@ -716,7 +737,7 @@ def t21_sql_affinity():
         for affinity in ("INTEGER", "TEXT", "BLOB"):
             with contextlib.closing(sqlite3.connect(":memory:")) as db:
                 db.execute(f"CREATE TABLE cases (item {affinity})")
-                for supplied in (1, "1", "01", "other"):
+                for supplied in (None, 1, "1", "01", "other"):
                     db.execute("DELETE FROM cases")
                     db.execute("INSERT INTO cases VALUES (?)", (supplied,))
                     value = db.execute("SELECT item FROM cases").fetchone()[0]
@@ -724,6 +745,38 @@ def t21_sql_affinity():
                     actual = db.execute(sql).fetchone()[0]
                     ok(actual == fn(value) == expected,
                        f"{name} on {affinity} stored {value!r} from {supplied!r} expects {expected!r}, got {actual!r}")
+
+
+def t21_sql_missing_equality():
+    """Plain missing compares like Python None. Two rejected sums must never become a match."""
+    import compile as cc
+    t = lang.Language()
+    with contextlib.closing(sqlite3.connect(":memory:")) as db:
+        db.execute("CREATE TABLE cases(tally, recount)")
+        pairs = [(None, None), (None, 1), (1, None), (1, 1), (1, 2)]
+        db.executemany("INSERT INTO cases VALUES (?, ?)", pairs)
+        key = "wrong number", "more/lantern"
+        fn = cc.load_python(t, *key)
+        take = t.program(*key)["takes"]
+        sql = cc.to_sql(t, *key, "cases")
+        answers = db.execute(sql + " ORDER BY rowid").fetchall()
+        ok(len(answers) == len(pairs), "SQL equality returns one answer per row")
+        for (a, b), (answer,) in zip(pairs, answers):
+            row = dict(tally=a, recount=b)
+            ok(answer == fn(row) == lang.run(t, *key, {take: row}) == (a == b),
+               f"SQL compares missing fields in {row}")
+        db.execute("CREATE TABLE numbers(item)")
+        db.executemany("INSERT INTO numbers VALUES (?)", [(0,), (2**63 - 1,)])
+        key = "compare sums", "tables"
+        t.programs[key] = dict(program=key[0], scope=key[1], takes="item", gives="answer",
+                               says="compare sums {1}", about="test", source="C55")
+        t.steps[key] = [dict(program=key[0], scope=key[1], step=str(i), name=n, word=w, args=a)
+                        for i, (n, w, a) in enumerate([("first", "plus", "item|1"),
+                                                       ("second", "plus", "item|2"),
+                                                       ("answer", "is", "first|second")], 1)]
+        query = cc.to_sql(t, *key, "numbers")
+        ok(db.execute(query + " ORDER BY rowid").fetchall() == [(0,), (None,)],
+           "SQL equality leaves overflowing sums held")
 
 
 def t21_sql_text_comparisons():
@@ -778,6 +831,58 @@ def t21_sql_keeps_the_callers_column():
         else:
             missing = False
         ok(missing, "SQL rejects an absent input for " + name)
+    # SQLite keeps the first of two same-named columns, even across case changes.
+    db.execute('CREATE TABLE wide(day, "DERPISH V0", "derpish r0")')
+    db.executemany("INSERT INTO wide VALUES (?, ?, ?)", [
+        ("2024-02-29", "1999-01-01", None), ("2024-02-30", None, None)])
+    for table in ("wide", "Derpish L1"):
+        if table != "wide":
+            db.execute('ALTER TABLE wide RENAME TO "Derpish L1"')
+        query = cc.to_sql(t, "day of row", "tables", table)
+        ok(db.execute(query + " ORDER BY rowid").fetchall() == [
+            ("2024-02-29", None), (None, "'2024-02-30' is not a day written iso")],
+            "SQL protects computed dates and hold reasons from source names in " + table)
+    key = "increment input", "tables"
+    t.programs[key] = dict(program=key[0], scope="tables", takes="derpish v0", gives="answer",
+                           says="increment input {1}", about="test", source="C55")
+    t.steps[key] = [dict(program=key[0], scope="tables", step="1", name="answer",
+                         word="plus", args="derpish v0|1")]
+    db.execute('CREATE TABLE numbers("derpish v0")')
+    db.execute("INSERT INTO numbers VALUES (4)")
+    ok(db.execute(cc.to_sql(t, *key, "numbers")).fetchone()[0] == 5,
+       "SQL can read a source field that shares a generated step name")
+    # SQLite exposes three hidden aliases even when the source has no such field.
+    db.execute("CREATE TABLE declared(oid, rowid, _rowid_)")
+    db.execute("INSERT INTO declared VALUES (40, 50, 60)")
+    for field, value in (("oid", 40), ("rowid", 50), ("_rowid_", 60)):
+        for direct in (True, False):
+            if direct:
+                key = "read day", "tables"
+                t.steps[key][0]["args"] = 'record|"%s"' % field
+            else:
+                key = "increment input", "tables"
+                t.programs[key]["takes"] = field.upper()
+                t.steps[key][0]["args"] = field.upper() + "|1"
+            label = key[0] + " with " + field
+            try:
+                db.execute(cc.to_sql(t, *key, "dates")).fetchall()
+            except sqlite3.OperationalError as error:
+                missing = field in str(error).lower() and "column" in str(error).lower()
+            else:
+                missing = False
+            ok(missing, "SQL rejects hidden aliases for " + label)
+            got = db.execute(cc.to_sql(t, *key, "declared")).fetchall()
+            ok(got == [(value if direct else value + 1,)], "SQL reads declared columns for " + label)
+    # Declaring rowid alongside its synonyms masks ambiguity in ORDER BY.
+    for field in ("oid", "_rowid_"):
+        db.execute(f"CREATE TABLE single_alias({field})")
+        db.execute("INSERT INTO single_alias(rowid, " + field + ") VALUES (9, 20), (3, NULL), (6, 40)")
+        key = "read day", "tables"
+        t.steps[key][0]["args"] = 'record|"%s"' % field.upper()
+        query = cc.to_sql(t, *key, "single_alias")
+        ok(db.execute(query + " ORDER BY rowid DESC").fetchall() == [(20,), (40,), (None,)],
+           "SQL preserves source rowid ordering for declared " + field)
+        db.execute("DROP TABLE single_alias")
     db.close()
 
 
@@ -1013,6 +1118,9 @@ def t25_electronic_music_pack():
     said = {p: lang.run(P, "four on the floor", E, {"hits": h}) for p, h in kicks.items()}
     ok(said.get("groove") is True and said.get("intro") is False,
        "the pack hears four on the floor in Groovy's own song: the groove has it, the intro (kick on 1 and 3) doesn't (%s)" % said)
+    for hits, expected in [([0, 0, 4, 8], False), ([12, 8, 4, 0, 0, 3], True)]:
+        ok(lang.run(P, "four on the floor", E, {"hits": hits}) is expected,
+           "each beat needs a kick and extra hits are allowed (%s)" % hits)
     L0, added0, ux0 = lang.pull_in(T, "Where should my file cat-on-keyboard.png go?")
     ok(added0 == [] and ux0 == [], "a plain ask stays in basic Derpish: no pack is pulled in")
     L, added, ux = lang.pull_in(T, "Can you put four on the floor on the kick for the drop?")
@@ -1031,10 +1139,15 @@ def t25_electronic_music_pack():
     if shutil.which("node"):
         js = os.path.join(HERE, "views", "derpish-learn.js")
         out = subprocess.run(["node", "-e", "const D=require(%r);const u=D.understand('put four on the floor on the kick');"
-                              "const p=D.understand('where should cat.png go');console.log(JSON.stringify([u.packs,p.packs,D.learn(u.packs[0]).kits.map(k=>k.id)]))" % js],
-                             capture_output=True, text=True).stdout
-        ok(json.loads(out or "null") == [["electronic-music"], [], ["kit:piano-keyboard", "kit:step-grid", "kit:mixer"]],
-           "the browser file gives the Groovy studio the same answer: understand() names the pack, learn() hands over its kits (%s)" % out.strip())
+                              "const p=D.understand('where should cat.png go');const music=D.learn(u.packs[0]);"
+                              "console.log(JSON.stringify([u.packs,p.packs,music.kits.map(k=>k.id),"
+                              "music.rows.filter(r=>r.table==='steps').map(r=>r.row)]))" % js],
+                             capture_output=True, text=True, check=True).stdout
+        packs, plain, kits, steps = json.loads(out)
+        ok([packs, plain, kits] == [["electronic-music"], [], ["kit:piano-keyboard", "kit:step-grid", "kit:mixer"]],
+           "the browser file gives the Groovy studio the same answer: understand() names the pack, learn() hands over its kits")
+        with open(os.path.join(HERE, "packs", "electronic-music", "steps.csv"), newline="", encoding="utf-8") as f:
+            ok(steps == list(csv.DictReader(f)), "learn() gives Groovy every music step in source order")
 
 
 def t27_real_runs_feed_back():
@@ -1099,8 +1212,8 @@ def t30_unsure_tries_and_intent():
     """Will (2026-12-17): agents need the full ability to turn uncertainty into ideas they can pass on; 'try stuff and
     see how it goes' is a branch point said exactly; and workflow rows clarify intent, they don't command."""
     H, O = lang.Held, lang.OPS
-    ok(lang.unsure_kinds() == ["missing", "cannot judge", "disagree", "readings", "late fix", "worked out"],
-       "the six kinds of unsure are rows every agent shares")
+    ok(lang.unsure_kinds() == ["missing", "cannot judge", "disagree", "readings", "late fix", "worked out", "guess"],
+       "the seven kinds of unsure are rows every agent shares (guess added by the gap speedrun, G8)")
     ok(O["unsure_as"](None, "missing", "no end day") == H("no end day", "missing") and H("x", "missing") != H("x"),
        "unsure as says which kind, and the kind travels with the held answer")
     try:
@@ -1431,6 +1544,7 @@ def t44_high_shortcuts_for_hearth():
         "every_where": (O["every_where"](r, xs, odd), O["is_same"](r, O["count"](r, kept), O["count"](r, xs))),
         "share_where": (O["share_where"](r, xs, odd), O["out_of"](r, O["count"](r, kept), O["count"](r, xs))),
         "average_of": (O["average_of"](r, xs), O["divided_by"](r, O["add_up"](r, xs), O["count"](r, xs))),
+        "count_different": (O["count_different"](r, xs + xs[:2]), O["count"](r, O["once"](r, xs + xs[:2]))),
         "count_by": (O["count_by"](r, xs, odd), O["each_pile"](r, O["group"](r, xs, odd), lambda v: O["count"](r, v))),
     }
     ok(all(a == b for a, b in same.values()), "each new High word gives the same answer as its core spelling (%s)"
@@ -1444,7 +1558,8 @@ def t44_high_shortcuts_for_hearth():
         exec(cp.inspect.getsource(h), ns)
     exec(cp.inspect.getsource(cp._groups_by).replace("_groups_by", "groups_by"), ns)
     args = {"oldest of": ("xs", "key"), "count where": ("xs", "odd"), "any where": ("xs", "odd"), "every where": ("xs", "odd"),
-            "share where": ("xs", "odd"), "average of": ("xs",), "count by": ("xs", "odd")}
+            "share where": ("xs", "odd"), "average of": ("xs",), "count by": ("xs", "odd"),
+            "count different": ("xs",)}
     env = {"xs": xs, "odd": odd, "key": key}
     bad = []
     for w, a in args.items():
@@ -1566,6 +1681,23 @@ def t47_outer_program_names():
             for a, b in pairs), "%s picks right in both input orders" % name)
 
 
+def t_python_docstrings():
+    """C55. Row text survives both standalone export and loading, including public wrappers."""
+    import compile as cp
+    t = lang.Language()
+    key = ("day level", "calendar")
+    day = D(2026, 12, 21)
+    row = t.programs[key]
+    for about in (r"Read day\Up", r"Read day\next", 'Read "day"', "one\r\ntwo", "a\0b"):
+        row["about"] = about
+        expected = "%s (%s, set at %s)" % (about, row["says"], row["scope"])
+        ns = {}
+        exec(cp.to_python(t, *key), ns)
+        want = lang.run(t, *key, {"day": day})
+        ok(all(fn(day) == want == day and fn.__doc__ == expected
+               for fn in (ns["answer"], cp.load_python(t, *key))), "literal description " + repr(about))
+
+
 def t48_input_globals():
     """C55. A parameter must leave the decorator and template functions callable."""
     import compile as cp
@@ -1579,9 +1711,35 @@ def t48_input_globals():
         T.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="result",
                              word=word, args=arg if word == "count" else arg + "|2")]
         fn = cp.load_python(T, *key)
-        ok(not lang.round_trip(T, *key) and
+        ok(fn.__doc__ == "check input (probe input {1}, set at tables)" and not lang.round_trip(T, *key) and
            lang.run(T, *key, {arg: value}) == expected == fn(value) == fn(**{arg: value}),
            "input %s leaves Python globals available" % arg)
+
+
+def t_import_names():
+    """C55. Imports used by helpers and inline templates survive public names."""
+    import compile as cp
+    from fractions import Fraction
+    t = lang.Language()
+    for module, word, left, right, expected in [
+            ("fractions", "hours between", dt.datetime(2026, 1, 1), dt.datetime(2026, 1, 1, 1, 30), Fraction(3, 2)),
+            ("decimal", "rounded to places", 2.345, 2, 2.35)]:
+        for name, arg in [(module, "start"), ("probe imports", module)]:
+            key = (name, "tables")
+            t.programs[key] = dict(program=name, scope="tables", takes=arg + "|other", gives="result",
+                                   says="probe {1} and {2}", about="check imports", source="C55")
+            t.steps[key] = [dict(program=name, scope="tables", step="1", name="result", word=word,
+                                 args=arg + "|other")]
+            inputs = {arg: left, "other": right}
+            ns = {}
+            exec(cp.to_python(t, *key), ns)
+            want = lang.run(t, *key, inputs)
+            ok(not lang.round_trip(t, *key) and want == expected and all(
+                type(got) is type(want) and got == want for got in
+                (ns["answer"](**inputs), cp.load_python(t, *key)(**inputs))),
+               "%s with %s as program and %s as input" % (word, name, arg))
+
+
 def t_binary_holds():
     """C55: preserve the first missing or held side, including its reason."""
     import compile as cp
@@ -1768,6 +1926,276 @@ def t53_compiled_lookup():
        "missing lookup preserves the key in the reason and leaves the piles untouched")
 
 
+def t52_high_faces_people():
+    """Will (2026-12-19): High Derpish is the side that faces people and big models, phrased the way they talk, so the
+    hand-off from a big model to a middleman to plain Derpish flows. Guardrails: natural but never vague (each phrasing
+    opens into exactly one High word, so one set of steps), and field words stay in the Dialect packs."""
+    import csv
+    T = lang.Language()
+    rows = lang.phrasings(T)
+    high = lang.tiers(T)
+    core = {w for (w, _sc) in T.words} if isinstance(next(iter(T.words), None), tuple) else set(T.words)
+    ok(rows and all(r["word"] in high or r["word"] in core for r in rows),
+       "every phrasing names a Derpish word: High, or a core word models failed to find (gap speedrun G12) (%d phrasings)" % len(rows))
+    fill = {1: "apples", 2: "red", 3: "5"}
+    bad = []
+    for r in rows:
+        said = re.sub(r"\{(\d)\}", lambda m: fill[int(m.group(1))], r["phrasing"])
+        got = lang.meet(T, said)
+        if {w for w, _, _ in got} != {r["word"]}:
+            bad.append((r["phrasing"], [w for w, _, _ in got]))
+    ok(not bad, "each phrasing reads back as exactly its own High word, never two (%s)" % bad)
+    field = {k.lower() for k in lang.pack_index() if " " not in k}
+    leaks = [(r["phrasing"], w) for r in rows for w in re.findall(r"[a-z]+", r["phrasing"].lower()) if w in field]
+    ok(not leaks, "no phrasing carries a field word from a Dialect pack (%s)" % leaks)
+    opened = [lang.open_up(T, w, s) for w, s, _ in lang.meet(T, "how many of the orders are late?")]
+    ok(opened == ["how many there are in those of orders for which late"], "a phrasing opens into its core steps (%s)" % opened)
+    ok(len({w for w, _, _ in lang.meet(T, "how many visits are there per month")}) == 1, "the most specific phrasing wins")
+    ok(lang.meet(T, "tell me a story about apples") == [], "a sentence no phrasing fits is not forced into one")
+
+
+def t54_gap_speedrun_words():
+    """Gap speedrun (PR 613, 2026-12-19): strict compares, days between/after, smallest/largest of, first/last n of,
+    rounded to. Interpreter and compiled Python agree, edges included, and holds travel instead of raising."""
+    import compile as cp
+    t = lang.Language()
+    d = dt.date
+    two = [("more than", [(60, 60), (61, 60), (None, 1)]), ("less than", [(59, 60), (60, 60), (lang.Held("x"), 1)]),
+           ("days between", [(d(2024, 1, 30), d(2024, 2, 1)), (d(2024, 2, 1), d(2024, 1, 30)), (None, d(2024, 1, 1))]),
+           ("days after", [(d(2024, 1, 30), 2), (d(9999, 12, 31), 1), (d(2024, 3, 1), -1)]),
+           ("rounded to places", [(2.345, 2), (-2.5, 0), (2.675, 2), (None, 2)]),
+           ("first n of", [([1, 2, 3], 2), ([1], 5), ([1, 2], 0)]), ("last n of", [([1, 2, 3], 2), ([1], 5), ([1, 2], 0)])]
+    one = [("smallest of", [[3, 1, 2], [], [3, None], [lang.Held("h"), 1]]), ("largest of", [[3, 1, 2], [], [2, lang.Held("h")]])]
+    bad = []
+    for word, cases in two + one:
+        key = ("try " + word, "tables")
+        takes = "a|b" if (word, cases) in two else "a"
+        t.programs[key] = dict(program=key[0], scope=key[1], takes=takes, gives="r", says="try {1}", about="", source="t54")
+        t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="r", word=word, args=takes)]
+        fn = cp.load_python(t, *key)
+        for c in cases:
+            ins = dict(zip(takes.split("|"), c if takes == "a|b" else [c]))
+            want = lang.run(t, *key, ins)
+            got = fn(*ins.values())
+            same = (isinstance(want, lang.Held) and isinstance(got, lang.Held)) or want == got
+            if not same:
+                bad.append((word, c, want, got))
+    ok(not bad, "each gap speedrun word gives the same answer compiled as interpreted, holds included (%s)" % bad[:3])
+    O, r = lang.OPS, None
+    ok(O["more_than"](r, 60, 60) is False and O["at_least"](r, 60, 60) is True and O["less_than"](r, 60, 60) is False,
+       "more than is strict at the edge, where at least says yes")
+    ok(O["rounded_to"](r, 2.675, 2) == 2.68 and O["rounded_to"](r, -2.5, 0) == -3.0,
+       "rounded to rounds a half away from zero, as people do by hand, not to even")
+    ok(isinstance(O["smallest_of"](r, [3, None]), lang.Held) and isinstance(O["days_after"](r, d(9999, 12, 31), 1), lang.Held),
+       "a missing one in the list holds smallest of; a day past the last day there is holds")
+    ok(O["first_n_of"](r, [1, 5, 9], 2) == [1, 5] and O["last_n_of"](r, [1], 5) == [1] and O["first_n_of"](r, [1], 0) == [],
+       "first and last n of give what there is when the list is shorter, and nothing for 0")
+
+
+def t55_workflow_as_rows():
+    """Gap speedrun (PR 613, 2026-12-19) G1/G3/G4/G7/G8/G9/G13: acts are rows (who, act, what, when), so a workflow is
+    data and provenance is read from the rows; repeats say their bound; going back is a read. Compiled = interpreted."""
+    import compile as cp
+    t = lang.Language()
+    H = lang.Held
+    cases = [("is within", "a|b|c", [(196, 200, 5), (190, 200, 5), (None, 1, 1)]),
+             ("next after", "a|b", [(["ann", "bo", "cy"], "cy"), (["ann"], "zed")]),
+             ("every nth", "a|b", [([1, 2, 3, 4, 5, 6, 7, 8], 4), ([1, 2], 0)]),
+             ("as it was at", "a|b", [({1: "a", 3: "b"}, 2), ({1: "a"}, 0)]),
+             ("hand to", "a|b", [("Codex", "the fix")]), ("ask", "a|b", [("Will", "which home?")]),
+             ("tell", "a|b", [("Will", 3)]), ("remind", "a|b|c", [("Ann", "dues", dt.date(2024, 2, 5))]),
+             ("wait for", "a|b", [("the review", 1)]), ("then", "a|b", [("build", "review")]),
+             ("every", "a|b", [("week", "count")]), ("when", "a|b", [("the merge breaks", "fix")])]
+    bad = []
+    for word, takes, cs in cases:
+        key = ("try " + word, "tables")
+        t.programs[key] = dict(program=key[0], scope=key[1], takes=takes, gives="r", says="try {1}", about="", source="t55")
+        t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="r", word=word, args=takes)]
+        fn = cp.load_python(t, *key)
+        for c in cs:
+            ins = dict(zip(takes.split("|"), c))
+            want, got = lang.run(t, *key, ins), fn(*ins.values())
+            if not ((isinstance(want, H) and isinstance(got, H)) or want == got):
+                bad.append((word, c, want, got))
+    ok(not bad, "each workflow word gives the same answer compiled as interpreted (%s)" % bad[:3])
+    O = lang.OPS
+    act = O["hand_to"](None, "Codex", "the fix")
+    ok(act == {"act": "hand to", "who": "Codex", "what": "the fix"}, "an act is a row naming who and what: who did what is read from rows")
+    ok(isinstance(O["next_after"](None, ["ann"], "zed"), H) and O["next_after"](None, ["ann", "bo"], "bo") == "ann",
+       "turns go round; someone not in the order is held, not guessed")
+    calls = []
+    def flaky(x):
+        calls.append(x)
+        return H("not yet") if len(calls) < 2 else "done"
+    ok(lang.up_to_n_tries(flaky, "build", 2) == "done" and len(calls) == 2, "up to n tries stops at the first answer that is not held")
+    calls.clear()
+    ok(isinstance(lang.up_to_n_tries(lambda x: (calls.append(x), H("no"))[1], "build", 3), H) and len(calls) == 3,
+       "and never tries more than the bound it says out loud")
+    ok(O["as_it_was_at"](None, {"2024-01": 10, "2024-03": 12}, "2024-02") == 10, "going back reads the latest version not after the time asked")
+    T = lang.Language()
+    for said, word in [("sort orders by date", "in order of"), ("summarize the notes for Will", "your way"), ("the score is over 70", "more than"),
+                       ("hand the fix to Codex", "hand to"), ("try send on build at most 2 times", "up to n tries"), ("the top 10 of sales", "first n of")]:
+        got = [w for w, _, _ in lang.meet(T, said)]
+        ok(got == [word], "a person's '%s' meets %s (%s)" % (said, word, got))
+
+
+def t56_acts_open_into_plain():
+    """Will (2026-12-19, round 2 of the gap speedrun): a small model that knows only plain Derpish must see every act
+    opened into plain steps. Each act word, run as itself and run as its opened core steps, gives the same row; a wait
+    that runs out holds; then keeps the order in the data (an after field), not just in list position."""
+    H = lang.Held
+    t = lang.Language()
+    cases = {"hand to": ("Codex", "build the fix"), "ask": ("Will", "which home?"), "tell": ("Ana", "it shipped"),
+             "remind": ("Ann", "dues", dt.date(2024, 2, 5)), "wait for": ("the check", 1), "every": ("week", "count"),
+             "when": ("the merge breaks", "fix"), "until": ("the song ends", "loop"),
+             "by": ({"act": "hand to", "who": "Ana", "what": "publish"}, dt.date(2024, 2, 9)),
+             "because": ({"act": "ask", "who": "Will", "what": "which home?"}, "the pick changes the pack"),
+             "came in time": ({"act": "wait for", "what": "the check", "within": 1}, 1),
+             "do": ("publish the post",), "according to": (12, "the vendor sheet"), "lasting": ({"act": "do", "what": "hold the price"}, "ten days"),
+             "ahead of": ({"act": "do", "what": "start the click"}, "I come in", "two bars"), "undo": ({"act": "do", "what": "show the hint"},), "message": ("Priya", "the code", "email")}
+    bad = []
+    for word, args in cases.items():
+        names = ["a", "b", "c"][:len(args)]
+        key = ("try " + word, "tables")
+        t.programs[key] = dict(program=key[0], scope=key[1], takes="|".join(names), gives="r", says="try {1}", about="", source="t56")
+        high = [dict(program=key[0], scope=key[1], step="1", name="r", word=word, args="|".join(names))]
+        plain = lang.open_steps(t, high)
+        if all(s["word"] == word for s in plain):
+            bad.append((word, "does not open"))
+            continue
+        ins = dict(zip(names, args))
+        t.steps[key] = high
+        want = lang.run(t, *key, ins)
+        t.steps[key] = [dict(s, step=str(i)) for i, s in enumerate(plain, 1)]
+        got = lang.run(t, *key, ins)
+        if not ((isinstance(want, H) and isinstance(got, H)) or want == got):
+            bad.append((word, want, got))
+    ok(not bad, "every act word opens into plain steps that give the same row (%s)" % bad)
+    O = lang.OPS
+    w = O["wait_for"](None, "the check", 1)
+    ok(O["came_in_time"](None, w, 1) == "the check" and isinstance(O["came_in_time"](None, w, 2), H),
+       "a wait that runs out is held, not guessed")
+    chain = O["then"](None, w, O["hand_to"](None, "Ana", "publish"))
+    ok(chain[1]["after"] == "the check", "then writes the order into the second act: publish carries after: the check")
+    ok(O["day_of_month"](None, "2024-02", 0).__class__ is H and O["day_of_month"](None, "2024-13", 1).__class__ is H
+       and O["day_of_month"](None, "2024-02", 30) is None and O["day_of_month"](None, "2024-02", 29) == dt.date(2024, 2, 29),
+       "day of month holds on a month or day it can't read, and past the month's end there is no such day (B35 month-end)")
+    ok(O["week_of"](None, dt.date(2024, 2, 4)) == dt.date(2024, 1, 29), "week of gives a day, as it declares (B35 weekly)")
+    ok(not [w for w, _, _ in lang.meet(t, "count visits by month")] == ["by"], "a deadline phrasing never claims a grouping by")
+    ok(O["rounded_down_to"](None, 3.7, 0) == 3 and O["rounded_up_to"](None, 3.2, 0) == 4 and O["rounded_down_to"](None, -1.5, 0) == -2
+       and O["rounded_up_to"](None, 2.341, 2) == 2.35, "rounded down and up go the way they say, to so many places (fresh asks R20)")
+    sib = {"ann": "a", "bo": "a", "cy": "b", "di": "c", "ed": "c"}
+    apart = lambda pr: sib[pr[0]] != sib[pr[1]]
+    got = lang.pair_up(["ann", "bo", "cy", "di", "ed"], apart)
+    ok(isinstance(got, list) and all(len(p) == 1 or apart(p) for p in got) and sorted(x for p in got for x in p) == sorted(sib)
+       and sum(len(p) == 1 for p in got) == 1, "pair up keeps siblings apart and leaves one alone when the count is odd (R23)")
+    ok(isinstance(lang.pair_up(["ann", "bo"], apart), H), "when no pairing fits the rule, pair up holds rather than forcing one")
+    ok(O["rounded_up_to_multiple"](None, 30, 12) == 36 and O["rounded_down_to_multiple"](None, 30, 12) == 24
+       and isinstance(O["rounded_up_to_multiple"](None, 30, 0), H), "rounding to a step size: trays of 12 (held-out R26)")
+    crew = [O["can"](None, "Ada", "drive the punt"), {"who": "Bo", "can": ["bind thatch", "row"]}, {"who": "Cy", "can": "row; drive the punt"}]
+    ok([c["who"] for c in O["who_can"](None, crew, "drive the punt")] == ["Ada", "Cy"]
+       and isinstance(O["who_can"](None, crew + [{"who": "Di"}], "row"), H),
+       "who can keeps people by skill, and holds when someone never said what they can do (held-out f3 R31)")
+    ok(O["rounded_to_multiple"](None, 17, 5) == 15 and O["rounded_to_multiple"](None, 17.5, 5) == 20 and O["rounded_to_multiple"](None, 0.3, 0.25) == 0.25
+       and O["rounded_to_multiple"](None, 2.675, 0.01) == 2.68 and isinstance(O["rounded_to_multiple"](None, 3, 0), H),
+       "rounding to the nearest step: nearest five minutes, nearest quarter (held-out f3 R32)")
+    D, utc = dt.date, dt.timezone.utc
+    ny = "America/New_York"
+    ok(O["local_time"](None, D(2024, 11, 3), "01:30", ny, -240) == dt.datetime(2024, 11, 3, 5, 30, tzinfo=utc)
+       and O["local_time"](None, D(2024, 11, 3), "01:30", ny, -300) == dt.datetime(2024, 11, 3, 6, 30, tzinfo=utc)
+       and O["local_time"](None, D(2024, 11, 3), "01:30", ny, None).kind == "readings"
+       and O["local_time"](None, D(2024, 3, 10), "02:30", ny, None).kind == "missing"
+       and O["local_time"](None, D(2024, 11, 3), "01:30", ny, -60).kind == "disagree",
+       "local time: a doubled 1:30 asks which, a skipped 2:30 holds, a wrong offset disagrees (B35 fold)")
+    lh = O["every_day_at"](None, D(2024, 4, 6), 2, "09:00", "Australia/Lord_Howe")
+    ok((lh[1] - lh[0]) == dt.timedelta(minutes=1470) and all(isinstance(x, H) is False for x in lh)
+       and O["every_day_at"](None, D(2011, 12, 29), 3, "09:00", "Pacific/Apia")[1].kind == "missing",
+       "every day at moves the date, not 24 hours; a skipped day holds (B35 recur: Lord Howe, Apia)")
+    ok(O["day_each_month"](None, 31, D(2024, 1, 1), D(2024, 4, 30)) == [D(2024, 1, 31), D(2024, 2, 29), D(2024, 3, 31), D(2024, 4, 30)]
+       and O["day_each_month"](None, 31, D(2024, 2, 29), D(2024, 2, 29)) == [D(2024, 2, 29)]
+       and O["day_each_month"](None, 31, D(2024, 2, 15), D(2024, 3, 15)) == [D(2024, 2, 29)],
+       "day each month works out whole months, then the window: a one-day view still shows its booking (B35 anchor)")
+    ok([O["is_whole_number"](None, x) for x in (3, True, 1.0, "3")] == [True, False, False, False],
+       "is whole number: yes or no and 1.0 are not counts (B35 ledger)")
+    act = O["allowed_only_for"](None, {"act": "do", "what": "waive destruction"}, "the supervisor")
+    ok(O["is_allowed"](None, "the supervisor", act) is True and O["is_allowed"](None, "a porter", act) is False
+       and O["is_allowed"](None, "anyone", {"act": "do", "what": "sweep"}) is True,
+       "only the supervisor may waive it: an act names who may do it (held-out f4 R35)")
+    got = O["match_by"](None, [{"bol": "B1"}, {"bol": "B2"}, {"bol": "B3"}], [{"bol": "B1", "ok": 1}, {"bol": "B3"}, {"bol": "B3"}], "bol")
+    ok(got[0]["that"] == {"bol": "B1", "ok": 1} and got[1]["that"].kind == "missing" and got[2]["that"].kind == "readings",
+       "match by keeps every row: no partner and two partners hold in place (held-out f4 R36)")
+    ok(O["hours_between"](None, dt.datetime(2024, 5, 1, 8), dt.datetime(2024, 5, 4, 9)) == 73,
+       "parked over 72 hours is a span in hours (held-out f4 R37)")
+    ok(O["numbered_from"](None, ["a", "b"], 1) == [{"n": 1, "item": "a"}, {"n": 2, "item": "b"}]
+       and O["from_place"](None, list("abcd"), 3) == ["c", "d"] and O["length_of"](None, "hi there") == 8
+       and O["lines_of"](None, "A1\nB2") == ["A1", "B2"] and O["length_of"](None, None).kind == "missing",
+       "numbered from, from place, length of, lines of: counting and positions (held-out f5 R41)")
+    with open(os.path.join(os.path.dirname(os.path.abspath(lang.__file__)), "rows", "words.csv"), newline="") as f:
+        all_words = {r["word"] for r in csv.DictReader(f)}
+    more = lang.more_words()
+    ok(all(m["word"] in all_words and m["why"] and m["evidence"] for m in more) and set(lang.writer_sheet()) == all_words and set(lang.writer_sheet(short=True)) | {m["word"] for m in more} == all_words,
+       "the writer sheet hides rarely used words, each with its evidence, and every word stays in the language (word-removal)")
+    ok(O["median_of"](None, [3, 1, 4, 1]) == 2 and O["median_of"](None, [5, 1, 3]) == 3 and O["median_of"](None, []).kind == "missing",
+       "median of is the middle value, halfway between two middles (held-out f6)")
+    hb = lang.habits()
+    ok(len(hb) >= 5 and all(len(h["says"].split()) <= 25 and h["evidence"] for h in hb),
+       "writer habits are short rows, each with the run that earned it (held-out: one line beat a new word)")
+    ok(O["not_in"](None, ["ann", "bo", "cy"], ["bo"]) == ["ann", "cy"], "not in: bought last year but not this year")
+    ok(O["days_after_within"](None, dt.date(2024, 1, 20), dt.date(2024, 1, 1), 30) is True
+       and O["days_after_within"](None, dt.date(2023, 12, 31), dt.date(2024, 1, 1), 30) is False,
+       "days after within keeps the direction: the day before discharge is not within 30 days after it")
+    ok(O["together"](None, "a", "b") == {"act": "together", "what": ["a", "b"]}, "do both and wait holds both acts, done when both are")
+    for said, word in [("the different claims", "without repeats"), ("count it again since I misread the dice", "because"),
+                       ("ask Priya, then publish", "then"), ("sort the boxes and count the cans at the same time", "do both and wait"), ("the nearest sites by miles", "nearest of")]:
+        got = [w for w, _, _ in lang.meet(t, said)]
+        ok(got == [word], "round 3: '%s' meets %s (%s)" % (said, word, got))
+    ok("without repeats" in lang.Language().words and "once" not in lang.Language().words,
+       "once is renamed without repeats: readers took once as one time and lost the dedupe (round 3, 3 of 3)")
+    ok(not [h for h in lang.tiers(t) if h not in lang.opens(t) and h not in ("share out", "divide each", "add up each")],
+       "every High word opens into plain steps, apart from the three core still can't say (%s)"
+       % [h for h in lang.tiers(t) if h not in lang.opens(t)])
+
+
+def t57_two_registers():
+    """Will (2026-12-19): Derpish holds everything programs and workflow need, said as a smart alien still learning
+    English (little voice, core words only); High Derpish is the butler: verbose English that still reads back as
+    exactly the same step rows. Every word has both, and every program reads back in both."""
+    T = lang.Language()
+    regs = {r["voice"]: r for r in lang.registers()}
+    ok(set(regs) == {"little", "butler"} and regs["little"]["words"] == "core" and regs["butler"]["words"] == "open",
+       "two registers: little speaks only core words, butler may use any English")
+    ok(all((v, w) in T.voices for v in regs for w in T.words), "every Derpish word has a little line and a butler line")
+    bad = [(n, s) for (n, s) in T.programs for _ in [0] if lang.round_trip(T, n, s, "butler", None)]
+    ok(not bad, "every program reads back from the butler register as exactly its own steps (%s)" % bad[:3])
+    ok(any(len(set(T.voices[("butler", w)]["says"].split()) - set(T.lexicon)) > 0 for w in T.words),
+       "the butler really does use English beyond the core words")
+
+
+def t53_open_and_raise():
+    """2026-12-19 (Will: train on pathways English -> High -> plain Derpish): rows/opens.csv says, for each High word,
+    the plain step rows it stands for. Opening uses only plain words; raising the opened rows gives the High step back."""
+    T = lang.Language()
+    ops, high = lang.opens(T), lang.tiers(T)
+    bad_words = [(h, r["word"]) for h, rows in ops.items() for r in rows if r["word"] in high]
+    ok(not bad_words and set(ops) <= set(high), "every opening uses plain words only (%s)" % bad_words)
+    bad = []
+    for h, rows in ops.items():
+        n = max(int(x) for r in rows for x in re.findall(r"\{(\d)\}", r["args"])) if rows else 0
+        st = [dict(name="answer", word=h, args="|".join("in%d" % i for i in range(1, n + 1)))]
+        opened = lang.open_steps(T, st)
+        shape = lambda w: [(r["name"], r["word"], r["args"]) for r in ops[w]]
+        back = lang.raise_steps(T, opened)
+        # two High words may share one shape when only the name differs (oldest of, nearest of: round 6, R17, a
+        # name a cold reader gets right); raising may then give either, and both open into the same steps
+        same = len(back) == 1 and back[0]["args"] == st[0]["args"] and back[0]["word"] in ops and shape(back[0]["word"]) == shape(h)
+        if [r["word"] for r in opened] != [r["word"] for r in rows] or not same:
+            bad.append(h)
+    ok(not bad, "each High word opens into its rows and raises back to itself, or to a word with the same shape (%s)" % bad)
+    st = [dict(name="late", word="keep", args="orders|is late"), dict(name="n late", word="count", args="late"),
+          dict(name="all", word="count", args="orders"), dict(name="share late", word="out of", args="n late|all")]
+    ok([r["word"] for r in lang.raise_steps(T, st)] == ["share where"], "a plain set with free names raises to High")
+    st2 = st + [dict(name="list", word="first of", args="late")]
+    ok("share where" not in [r["word"] for r in lang.raise_steps(T, st2)], "a run whose middle step is used later stays plain")
 def t_b35_reporting():
     """Complete teams first, and close rates judged before display rounding."""
     import compile as cp
@@ -1905,7 +2333,7 @@ def t_b35_date_parts():
     t.programs[key] = dict(program=name, scope=scope, takes="it", gives="answer",
                            says="report period of {1}", about="test", source="B35 DP1")
     for part, expected in zip(("month", "week", "quarter", "year"),
-                              ("2024-02", "2024-02-26", "2024-Q1", "2024")):
+                              ("2024-02", dt.date(2024, 2, 26), "2024-Q1", "2024")):  # week of gives a day, as words.csv declares (B35 weekly)
         word = part + " of"
         t.steps[key] = [dict(program=name, scope=scope, step="1", name="answer", word=word, args="it")]
         ns = {}
@@ -1947,6 +2375,52 @@ def t59_python_works_out_both_sides():
                         got.append("ValueError")
                 diffs += got[0] != got[1]
     ok(diffs == 0, "generated Python works out both sides of is and your way, as the interpreter does (C55 eager is)")
+
+
+def t62_f7_round_words():
+    """Last round before the word freeze (held-out f6, strict judges): exceptions and keeping, before/after, thresholds.
+    Every new word gives the same answer in the interpreter and in generated Python, holds included."""
+    import compile as gen
+    t = lang.Language()
+    sc = "tables"
+    def prog(name, takes, steps):
+        t.programs[(name, sc)] = dict(program=name, scope=sc, takes=takes, gives="answer", says="f7 %s {1}" % name, about="test", source="f7")
+        t.steps[(name, sc)] = [dict(program=name, scope=sc, step=str(i), name=n, word=w, args=a) for i, (n, w, a) in enumerate(steps, 1)]
+    prog("is big", "it", [("v", "field", 'it|"v"'), ("answer", "more than", "v|5")])
+    prog("moment", "it", [("answer", "field", 'it|"v"')])
+    prog("f7 match all", "xs|ys", [("answer", "match all by", 'xs|ys|"k"')])
+    prog("f7 compare", "a|b", [("answer", "compare", "a|b")])
+    prog("f7 split", "xs|at", [("answer", "split at", "xs|moment|at")])
+    prog("f7 aside", "xs", [("answer", "set aside", "xs|is big")])
+    prog("f7 first", "xs", [("answer", "first where", "xs|is big")])
+    prog("f7 between", "a|lo|hi", [("answer", "is between", "a|lo|hi")])
+    prog("f7 distance", "a|b", [("answer", "distance between", "a|b")])
+    H = lang.Held("h", "cannot judge")
+    rows = [{"k": 1, "v": 3}, {"k": 2, "v": 9}, {"k": 3, "v": 6}]
+    cases = [("f7 match all", (rows, [{"k": 2, "v": 0}, {"k": 4, "v": 1}])), ("f7 match all", (rows, [{"k": 1}, {"k": 1}])),
+             ("f7 compare", (4, 7)), ("f7 compare", (H, 7)), ("f7 compare", (None, 7)), ("f7 compare", ("a", "b")),
+             ("f7 split", (rows, 6)), ("f7 split", (rows + [{"k": 9, "v": None}], 6)), ("f7 aside", (rows,)), ("f7 aside", (rows + [{"k": 9, "v": H}],)),
+             ("f7 first", (rows,)), ("f7 first", ([{"v": 1}],)), ("f7 between", (10, 9, 11)), ("f7 between", (12, 9, 11)), ("f7 between", (9, 9, 11)),
+             ("f7 between", (None, 9, 11)), ("f7 distance", (2, 7)), ("f7 distance", (7, 2)), ("f7 distance", (H, 2))]
+    show = lambda x: (x.kind, x.note) if isinstance(x, lang.Held) else {k: show(v) for k, v in x.items()} if isinstance(x, dict) else [show(v) for v in x] if isinstance(x, list) else x
+    bad = []
+    for name, args in cases:
+        fn = gen.load_python(t, name, sc)
+        takes = t.programs[(name, sc)]["takes"].split("|")
+        a, b = show(lang.run(t, name, sc, dict(zip(takes, args)))), show(fn(*args))
+        if a != b:
+            bad.append((name, a, b))
+    ok(not bad, "the f7 words give the same answer in the interpreter and generated Python, holds included %s" % bad[:2])
+    O = lang.OPS
+    m = O["match_all_by"](None, rows, [{"k": 2}, {"k": 4}], "k")
+    ok(len(m) == 4 and m[0]["that"] is None and m[-1]["this"] is None, "match all by keeps a row with no partner on either side (retain unmatched recordings)")
+    c = O["compare"](None, 4, 7)
+    ok(c["change"] == 3 and O["compare"](None, "a", "b")["change"].kind == "cannot judge", "compare puts two values side by side with the change (before and after)")
+    ok(O["is_between"](None, 9, 9, 11) is True and O["is_between"](None, 12, 9, 11) is False and O["distance_between"](None, 2.5, 3) == 0.5,
+       "is between counts both ends, and distance between is the same either way (thresholds)")
+    ok(any(h["habit"] == "exception" for h in lang.habits()), "the exception habit writes even if and unless as a step of its own (exceptions)")
+    ok(all("{" in lang.mark(lang.Language(), None, m) for m in ("@pack", "@readings")),
+       "with no voice, a pack word and two readings still have a plain line (translator kit, voice=None)")
 
 
 def t60_sql_grows_with_the_program():
@@ -1995,6 +2469,21 @@ def t61_whole_number_inputs():
        and got[2][0].kind == "cannot judge" and got[-1][0].kind == "missing"
        and [r[0] for r in sql] == [3, -1, None, None, None, None, None, None] and all(r[1] for r in sql[2:]) and sql[0][1] is None,
        "whole number field passes only exact whole numbers and holds text, blanks, 1.0 and yes/no in all three engines (B35 input gate)")
+    query = gen.to_sql(t, *key, "rows")
+    for x in (-2**63, 1 - 2**63, 2**63 - 1, "1\0a", "1\0b"):
+        db.execute("DELETE FROM rows")
+        db.execute("INSERT INTO rows VALUES (?)", (x,))
+        expected = lang.run(t, *key, {"row": {"copies": x}})
+        actual = db.execute(query).fetchone()
+        if isinstance(x, str):
+            note = "copies text hex %s is not a whole number" % x.encode().hex().upper()
+            want = (None, note)
+        elif isinstance(expected, lang.Held):
+            want = (None, expected.note)
+        else:
+            want = (expected, None)
+        ok(expected == fn({"copies": x}) and actual == want, f"whole number field preserves {x!r}")
+    db.close()
 
 
 if __name__ == "__main__":
@@ -2003,9 +2492,9 @@ if __name__ == "__main__":
               t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean,
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t53_compiled_lookup, t_b35_held_groups,
-              t21_sql_nul_text, t21_sql_affinity, t21_sql_text_comparisons, t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
+              t21_sql_nul_text, t21_sql_affinity, t21_sql_missing_equality, t21_sql_text_comparisons, t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t_b35_membership, t_b35_date_parts, t59_python_works_out_both_sides, t60_sql_grows_with_the_program, t61_whole_number_inputs, t_b35_reporting, t40_derpish_as_bits):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t_month_boundaries, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t_python_docstrings, t48_input_globals, t_import_names, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t_b35_membership, t59_python_works_out_both_sides, t_b35_reporting, t52_high_faces_people, t53_open_and_raise, t54_gap_speedrun_words, t55_workflow_as_rows, t56_acts_open_into_plain, t57_two_registers, t40_derpish_as_bits, t62_f7_round_words, t60_sql_grows_with_the_program, t61_whole_number_inputs, t_b35_date_parts):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

@@ -23,4 +23,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Tests
-        run: python modules/cloud-trials/test_trials.py
+        run: |
+          python modules/cloud-trials/test_trials.py
+          python modules/cloud-trials/conditions/test_conditions.py
+          python modules/cloud-trials/conditions/test_pairing.py

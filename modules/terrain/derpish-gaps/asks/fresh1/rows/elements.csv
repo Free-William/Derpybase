@@ -1,0 +1,417 @@
+node,e,cat,element,predict
+cb001,1,C11,three earliest sellouts,K
+cb001,2,C05,Saturdays only,K
+cb002,1,C05,minimum twenty baked,K
+cb002,2,C15,match loaf and day,L
+cb003,1,C12,compare rankings,L
+cb003,2,C04,split at price increase,L
+cb004,1,C03,pickup triggers text,L
+cb004,2,C20,rider receives receipt,K
+cb005,1,C05,gift exception,K
+cb005,2,C20,substitute payer for rider,L
+cb006,1,C01,subtract fees first,K
+cb006,2,C11,separate stall totals,K
+cb007,1,C13,nearest five cents,L
+cb007,2,C01,round only final total,L
+cb008,1,C15,overlap printing with drying,L
+cb008,2,C02,shop prints envelopes,K
+cb009,1,C09,sample approval gates order,L
+cb009,2,C02,Jo approves,K
+cb010,1,C05,rejection triggers change,K
+cb010,2,C08,recover yesterday's design,L
+cb011,1,C04,six weeks ahead,K
+cb011,2,C05,use lease end date,K
+cb012,1,C05,isolate vacancies,K
+cb012,2,C14,plan cleaning,L
+cb013,1,C07,possible lateness,L
+cb013,2,C04,funeral is deadline,K
+cb014,1,C16,chapel supplies time,K
+cb014,2,C06,chapel wins conflict,L
+cb015,1,C04,include Friday,K
+cb015,2,C18,enough depends on demand,L
+cb016,1,C06,replace missing forecast,K
+cb016,2,C16,prior Friday sales,K
+cb017,1,C10,multiple reworks,K
+cb017,2,C05,exclude single rework,K
+cb018,1,C02,identify fitter,K
+cb018,2,C01,first fitting only,L
+cb019,1,C05,different choices,K
+cb019,2,C11,groups of two,K
+cb020,1,C05,exclude sibling pairs,K
+cb020,2,C06,allow solo work,L
+cb021,1,C20,contact families,K
+cb021,2,C04,three instructional days before due,L
+cb022,1,C05,exclude renewals,K
+cb022,2,C01,check before sending,L
+cb023,1,C11,wins first,K
+cb023,2,C06,speaker points break ties,K
+cb024,1,C11,minimum per side,K
+cb024,2,C01,drop before ranking,K
+cb025,1,C13,thirty centimetres per strip,K
+cb025,2,C13,round down per roll,K
+cb026,1,C01,reserve before dividing,K
+cb026,2,C14,display material,L
+cb027,1,C05,neither form filed,K
+cb027,2,C04,noon cutoff,K
+cb028,1,C12,newly resolved cases,K
+cb028,2,C04,previous personal check,L
+cb029,1,C03,stop relocation trigger,L
+cb029,2,C18,block distance unclear,L
+cb030,1,C09,require confirmation,L
+cb030,2,C02,dispatch confirms,K
+cb031,1,C10,repeat practice,K
+cb031,2,C05,missed fractions only,K
+cb032,1,C10,stop at streak,L
+cb032,2,C11,four correct,K
+cb033,1,C11,earliest expiry first,K
+cb033,2,C01,packing order,K
+cb034,1,C05,today's date only,K
+cb034,2,C14,reserve for walk-ins,L
+cb035,1,C16,interview source,K
+cb035,2,C05,numbers in draft only,K
+cb036,1,C07,approximate values,L
+cb036,2,C14,prevent confusion with counts,L
+cb037,1,C04,tonight only,K
+cb037,2,C05,training required,K
+cb038,1,C15,no overlapping requests,L
+cb038,2,C10,stop at acceptance,L
+cb039,1,C10,no repeat request,K
+cb039,2,C02,uniqueness per person,K
+cb040,1,C10,repeat visitors,K
+cb040,2,C04,within one month,L
+cb041,1,C05,shared pass case,K
+cb041,2,C07,uncertain return,L
+cb042,1,C20,thank donors,K
+cb042,2,C10,once per household,K
+cb043,1,C02,family decides,K
+cb043,2,C09,consent before listing,L
+cb044,1,C05,below home limit,K
+cb044,2,C13,compare dog weights,K
+cb045,1,C13,cards in pounds,K
+cb045,2,C13,file in kilograms,K
+cb046,1,C16,crew notes source,K
+cb046,2,C04,Saturday notes,K
+cb047,1,C08,retain original route,K
+cb047,2,C15,simultaneous comparison,L
+cb048,1,C11,longest wait first,K
+cb048,2,C20,offer open slot,K
+cb049,1,C04,fifteen minute window,K
+cb049,2,C01,wait before next offer,L
+cb050,1,C02,Dad ate,K
+cb050,2,C04,actual meal time,K
+cb051,1,C05,no witness,K
+cb051,2,C06,default missing,K
+cb052,1,C13,miles,K
+cb052,2,C04,daily distances,K
+cb053,1,C16,phone and watch sources,K
+cb053,2,C05,flag differing readings,K
+cb054,1,C04,sleep onset date,K
+cb054,2,C11,group by that date,K
+cb055,1,C07,imprecise onset,L
+cb055,2,C18,roughly has no tolerance,L
+cb056,1,C04,tomorrow's visits,K
+cb056,2,C20,language by recipient,K
+cb057,1,C06,ask when missing,L
+cb057,2,C01,ask first,K
+cb058,1,C15,simultaneous coverage,K
+cb058,2,C03,anchor at alarm,L
+cb059,1,C08,historical version,L
+cb059,2,C04,alarm time snapshot,K
+cb060,1,C11,fastest mile each side,K
+cb060,2,C12,compare across break,K
+cb061,1,C05,exclude downhill,K
+cb061,2,C14,fair comparison,L
+cb062,1,C03,shield loss trigger,L
+cb062,2,C20,notify both healers,K
+cb063,1,C05,stunned exception,K
+cb063,2,C06,replace only affected healer,L
+cb064,1,C08,board snapshot,K
+cb064,2,C01,before hint,K
+cb065,1,C08,revert hint only,L
+cb065,2,C05,keep coin spent,K
+cb066,1,C10,three consecutive wins,L
+cb066,2,C04,today only,K
+cb067,1,C05,ignore byes,K
+cb067,2,C10,preserve streak across bye,L
+cb068,1,C04,preceding ten seconds,K
+cb068,2,C02,opponent perspective,K
+cb069,1,C05,restrict slowdown,K
+cb069,2,C15,sync to door movement,L
+cb070,1,C05,present at kill,K
+cb070,2,C13,equal shares,K
+cb071,1,C13,indivisible remainder,K
+cb071,2,C06,bank gets excess,K
+cb072,1,C11,best finished run,K
+cb072,2,C12,split differences,K
+cb073,1,C05,equal times,K
+cb073,2,C08,retain old record,K
+cb074,1,C05,adjacent experienced player,K
+cb074,2,C18,knows rules undefined,L
+cb075,1,C10,repeat rotation,K
+cb075,2,C04,two round interval,K
+cb076,1,C15,simultaneous parts,L
+cb076,2,C02,I sing melody,K
+cb077,1,C18,tricky passage unspecified,L
+cb077,2,C10,repeat until stop,K
+cb078,1,C11,five tracks,K
+cb078,2,C04,each below four minutes,K
+cb079,1,C01,adjacent tracks,K
+cb079,2,C05,different artists,K
+cb080,1,C08,preserve original,K
+cb080,2,C01,copy before cleanup,K
+cb081,1,C08,selective restoration,L
+cb081,2,C04,immediately before chorus,K
+cb082,1,C04,two bars early,K
+cb082,2,C02,relative to drummer entry,K
+cb083,1,C03,bass entry trigger,L
+cb083,2,C01,gradual removal after entry,K
+cb084,1,C02,opener paid,K
+cb084,2,C01,payment precedes split,K
+cb085,1,C05,scanner outage,K
+cb085,2,C06,substitute door tally,K
+cb086,1,C03,after dinner trigger,L
+cb086,2,C05,weekdays only,K
+cb087,1,C04,twenty minutes same day,K
+cb087,2,C05,suppress reminder,K
+cb088,1,C07,probable match,L
+cb088,2,C11,group by show,K
+cb089,1,C16,distinguish evidence sources,K
+cb089,2,C07,explain basis for guess,L
+cb090,1,C02,responsible housemate,K
+cb090,2,C10,current rotation,K
+cb091,1,C05,absence condition,K
+cb091,2,C08,exchange both turns,L
+cb092,1,C03,sunrise schedule,K
+cb092,2,C10,every third day,K
+cb093,1,C13,half inch threshold,K
+cb093,2,C05,skip one watering,K
+cb094,1,C10,preserve cadence,L
+cb094,2,C08,original schedule,K
+cb095,1,C04,before school start,K
+cb095,2,C16,capture date,K
+cb096,1,C20,respect children's requests,K
+cb096,2,C05,exclude restricted photos,K
+cb097,1,C13,six to ten ratio,K
+cb097,2,C11,ten servings,K
+cb098,1,C13,ceiling for eggs,K
+cb098,2,C05,exempt flour,K
+cb099,1,C12,heating cost difference,K
+cb099,2,C04,anchor at rent change,K
+cb100,1,C04,matching prior year months,K
+cb100,2,C14,control seasonal bias,L
+cb101,1,C03,dusk check,L
+cb101,2,C05,cat still outside,K
+cb102,1,C06,neighbour backup,K
+cb102,2,C04,ten minute wait,K
+cb103,1,C11,shortest board,K
+cb103,2,C05,shelves that fit,K
+cb104,1,C13,three millimetre loss,K
+cb104,2,C10,per cut,K
+cg001,1,C11,Top three pickup slots,K
+cg001,2,C16,Evidence comes from Saturday’s receipts,K
+cg002,1,C05,Earlier slot wins a tie,K
+cg002,2,C14,Ranking guides Jo’s start time,L
+cg003,1,C02,Jo counts boxed orders,K
+cg003,2,C15,Counting overlaps my till check,L
+cg004,1,C16,Name the archive for each quote,K
+cg004,2,C07,Doubtful dates stay tentative,L
+cg005,1,C01,Compare quotes before reading notes,K
+cg005,2,C14,Protect independent interpretation,K
+cg006,1,C03,Thursday’s delivery triggers the count,K
+cg006,2,C02,Mo counts freezer stock,K
+cg007,1,C06,Shift lead covers for Mo,K
+cg007,2,C09,Filing requires the lead’s initials,L
+cg008,1,C16,Exercises come from my therapist,K
+cg008,2,C01,Preserve the demonstrated sequence,K
+cg009,1,C18,Gentle needs a concrete definition,L
+cg009,2,C03,Clarification happens at Tuesday’s visit,K
+cg010,1,C11,Pick the two shortest games,K
+cg010,2,C05,Each must seat six individual players,K
+cg011,1,C05,Seven players unlocks team games,K
+cg011,2,C20,Offer the newcomer the choice,L
+cg012,1,C08,Keep the six-player list recoverable,K
+cg012,2,C03,A departure prompts restoration,L
+cg013,1,C02,Breath marks belong to the altos,K
+cg013,2,C15,Breaths fall during the tenor note,L
+cg014,1,C16,Director supplied the marks,K
+cg014,2,C14,Avoid attributing edits to the composer,L
+cg015,1,C01,Repair walls before painting,K
+cg015,2,C04,Two evenings total for both jobs,L
+cg016,1,C05,Accepted patches make painting optional,K
+cg016,2,C09,Landlord supplies the approval to retain,K
+cg017,1,C20,Offer regulars first choice,K
+cg017,2,C01,Contact regulars before listing online,K
+cg018,1,C04,Offer ends Friday at noon,K
+cg018,2,C06,Shelf price is the default,K
+cg019,1,C13,Check whole-gram rounding,K
+cg019,2,C16,Lab book supplies raw values,K
+cg020,1,C12,Identify readings that changed,K
+cg020,2,C08,Preserve original table,K
+cg021,1,C20,Pair each beginner with a mentor,K
+cg021,2,C04,Mentoring covers two shifts,K
+cg022,1,C05,Cancellation calls for a replacement,K
+cg022,2,C09,Coordinator must clear the replacement,K
+cg023,1,C20,Ask patients to bring referrals,K
+cg023,2,C03,Send two days before each visit,K
+cg024,1,C10,Retry the text once,K
+cg024,2,C06,Call list is the fallback,K
+cg025,1,C02,Ana and I own separate lists,K
+cg025,2,C14,Prevent duplicate calls,K
+cg026,1,C03,Stepping on the bridge triggers creaking,K
+cg026,2,C15,Shaking overlaps the sound,K
+cg027,1,C06,Return crossings are quiet by default,K
+cg027,2,C05,Bringing the cart overrides silence,L
+cg028,1,C01,Clap before playing,K
+cg028,2,C10,Repeat each bar twice,K
+cg029,1,C18,Slowly means 60 beats per minute,K
+cg029,2,C14,Help his dad set the metronome,L
+cg030,1,C05,Share depends on nights stayed,K
+cg030,2,C13,Round shares to nearest cent,K
+cg031,1,C12,Compare my share with May,K
+cg031,2,C16,Use yesterday’s emailed bill,K
+cg032,1,C06,Roses are the default,K
+cg032,2,C09,Couple approves substitutions,K
+cg033,1,C04,Price hold lasts ten days,K
+cg033,2,C07,Peony cost is uncertain,K
+cg034,1,C11,Top five mysteries by borrowing,K
+cg034,2,C16,Use this term’s checkout log,K
+cg035,1,C05,Count another loan only for a different pupil,L
+cg035,2,C14,Prevent one long loan skewing results,K
+cg036,1,C02,Tuesday crew owns the north beds,K
+cg036,2,C01,Mulch before watering,K
+cg037,1,C05,Overnight rain changes the plan,K
+cg037,2,C03,Soil check happens at noon,K
+cg038,1,C03,Record whistle onset,K
+cg038,2,C15,Record glasses worn during the whistle,K
+cg039,1,C07,Some times are uncertain,K
+cg039,2,C14,Help audiologist distinguish rough entries,K
+cg040,1,C11,Rank hints by how much they reveal,K
+cg040,2,C09,Solver request unlocks final hint,K
+cg041,1,C08,Restore yesterday’s first hint,K
+cg041,2,C12,Identify the replaced word,K
+cg042,1,C01,Count-in precedes bass entrance,K
+cg042,2,C15,Drum fill overlaps first chord,L
+cg043,1,C16,Rehearsal tape supplies tempo,K
+cg043,2,C07,Tempo remains approximate pending Lin’s check,L
+cg044,1,C03,Rotate chores on Sundays,K
+cg044,2,C02,Parent keeps bin duty,K
+cg045,1,C09,Both children must agree to a swap,K
+cg045,2,C08,Restore assignments the following week,L
+cg046,1,C02,Name each swapped job’s owner,K
+cg046,2,C14,Help granddad direct reminders,K
+cg047,1,C11,Sort by promised pickup time,K
+cg047,2,C04,Flag two-hour deadline window,K
+cg048,1,C03,Part arrival triggers alert,K
+cg048,2,C02,Alert the assigned mechanic,K
+cg049,1,C15,Fittings overlap chorus rehearsal,K
+cg049,2,C04,Each soloist gets ten minutes,K
+cg050,1,C05,Bea opens if her bus is on time,K
+cg050,2,C06,Max is the backup opener,K
+cg051,1,C20,Thank first-time donors,K
+cg051,2,C14,Gifts will fund a ramp,K
+cg052,1,C09,Finance confirmation gates sending,K
+cg052,2,C02,Director is the named sender,K
+cg053,1,C13,Measure naps in minutes,K
+cg053,2,C07,Allow uncertain durations,K
+cg054,1,C03,Record the event that woke me,K
+cg054,2,C05,Leave blank after uninterrupted sleep,K
+cg055,1,C01,Rating-based pairing applies in round one,K
+cg055,2,C05,Pair siblings only if unavoidable,L
+cg056,1,C08,Save a recoverable draw,K
+cg056,2,C01,Save before adding late entries,K
+cg057,1,C04,Theme lasts twelve seconds,K
+cg057,2,C15,Host speech overlaps final chord,K
+cg058,1,C06,Long mix is the fallback,K
+cg058,2,C05,Use it for episodes without spoken intros,K
+cg059,1,C13,Yield is six bowls,K
+cg059,2,C16,Quantities come from Gran’s card,K
+cg060,1,C13,Use whole onions,K
+cg060,2,C18,A knob needs clarification,K
+cg061,1,C02,Mei inspects dented cartons,K
+cg061,2,C03,Completed scan triggers listing,K
+cg062,1,C09,Mei’s signature gates sale,K
+cg062,2,C12,Identify cartons released today,K
+cg063,1,C01,Show fraction before decimal,K
+cg063,2,C13,Round only at the end,K
+cg064,1,C10,Allow two attempts,K
+cg064,2,C09,Hold working until attempts are used,L
+cg065,1,C11,Mark the top three bags by weight,K
+cg065,2,C16,Weights come from crew slips,K
+cg066,1,C13,Poster uses whole kilograms,K
+cg066,2,C08,Retain unrounded source list,K
+cg067,1,C20,Ask brother to cover lunch,K
+cg067,2,C15,Lunch cover overlaps appointment trip,K
+cg068,1,C06,Jo is the backup contact,K
+cg068,2,C05,Omit appointment details from Jo’s request,K
+cg069,1,C03,Sunrise triggers fading,K
+cg069,2,C05,Early dismissal overrides sunrise,K
+cg070,1,C18,Nearby means six squares,K
+cg070,2,C14,Enable map-based rulings,K
+cg071,1,C01,Assess buzz after tuning,K
+cg071,2,C07,Single hearing gets an uncertainty mark,K
+cg072,1,C10,Retest the flagged keys,K
+cg072,2,C15,Back-row listening overlaps Sam’s test,K
+cg073,1,C16,Shed labels supply paint details,K
+cg073,2,C11,Hallway gets first priority,K
+cg074,1,C18,Warm white without a code is ambiguous,L
+cg074,2,C14,Reminder to bring a paint chip,K
+cg075,1,C02,First barista weighs beans,K
+cg075,2,C01,Weigh before filling hopper,K
+cg076,1,C13,Record weights in grams,K
+cg076,2,C10,Allow reweighing after scale flicker,K
+cg077,1,C13,Length measured in words with target 200,K
+cg077,2,C16,Identify captain’s quotes,K
+cg078,1,C01,Reporter sees cuts before coach review,K
+cg078,2,C09,Coach clears her own quote,L
+cg079,1,C04,Warm-up lasts ten minutes,K
+cg079,2,C02,Learner chooses the passage,K
+cg080,1,C05,Stalling triggers the prompt,K
+cg080,2,C10,Offer one retry,K
+cg081,1,C20,Ask Lee whether company is welcome,K
+cg081,2,C15,Visit would overlap infusion,K
+cg082,1,C04,Planned visit lasts twenty minutes,K
+cg082,2,C05,Lee can end it early,K
+cg083,1,C11,Rank using each player’s best two runs,K
+cg083,2,C16,Label verbally reported scores,K
+cg084,1,C04,Disputes due by Friday,K
+cg084,2,C09,Referee approves corrections,K
+cg085,1,C01,Cello enters after flute solo,K
+cg085,2,C15,Circle simultaneous melodies,K
+cg086,1,C16,Conductor supplied the fingering,K
+cg086,2,C08,Fingering mark must be removable,K
+cg087,1,C13,Use Celsius for oven temperatures,K
+cg087,2,C01,Cool before icing,K
+cg088,1,C18,Golden remains a subjective cue,L
+cg088,2,C20,Ask granddaughter to describe batch colour,K
+cg089,1,C05,Rate depends on sketch versus revision,K
+cg089,2,C13,Revision billing unit is one hour,K
+cg090,1,C03,Cover acceptance sets invoice date,K
+cg090,2,C04,Payment due thirty days after acceptance,K
+cg091,1,C02,One adult counts each coach group,K
+cg091,2,C01,Count before departure,K
+cg092,1,C10,Repeat a short count,K
+cg092,2,C02,Original adult handles recount,L
+cg093,1,C12,Compare income across shows,K
+cg093,2,C16,Use both shows’ door sheets,K
+cg094,1,C13,Round increase to nearest pound,K
+cg094,2,C07,Increase is provisional pending refunds,K
+cg095,1,C18,Clarify accessible entrance by actual width,K
+cg095,2,C13,Request width in centimetres,K
+cg096,1,C07,Front desk answer may be a guess,K
+cg096,2,C02,Building manager takes measurement,K
+cg097,1,C02,Volunteer explains the round,K
+cg097,2,C01,Demonstration precedes newcomer play,K
+cg098,1,C04,Reserve seat until eight,K
+cg098,2,C20,Offer freed seat to waiting list,K
+cg099,1,C11,Pick three shortest clean edits,K
+cg099,2,C16,Use label’s track sheet,K
+cg100,1,C02,Presenter breaks duration ties,K
+cg100,2,C14,Explain choice to tomorrow’s producer,L
+cg101,1,C03,Cheap rate triggers laundry start,K
+cg101,2,C02,First slot rotates between flatmates,K
+cg102,1,C10,Allow one retry for a failed wash,K
+cg102,2,C01,Retry precedes next person’s slot,K
+cg103,1,C11,Top five jams by jar count,K
+cg103,2,C16,Use Sunday’s tally cards,K
+cg104,1,C12,Flag upward moves since last week,K
+cg104,2,C07,Smudged tallies make ranks uncertain,L

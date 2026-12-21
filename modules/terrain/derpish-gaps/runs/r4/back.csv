@@ -1,0 +1,106 @@
+model,node,reply
+claude-haiku-a,n01,"Every month, for each hospital, count the new claims (ignoring repeats) whose admission date falls within 30 days of the discharge date."
+claude-haiku-a,n02,"If this month's file arrives after the 5th, use last month's file, otherwise use this month's file, and mark the dashboard status as stale when that happens."
+claude-haiku-a,n03,"Have Priya check the totals against finance, and if this release's totals are off from finance's by more than 1%, set the live release to the newest published version by publish date."
+claude-haiku-a,n04,Show me who approved each publish and the date it was approved.
+claude-haiku-a,n05,"Take all the claims, group them by hospital, keep hospitals with at least 50, and give me the top 10 ranked by readmission rate."
+claude-haiku-a,n06,"Every Saturday, split the total donated boxes among the sites based on the families each served last week."
+claude-haiku-a,n07,"When a site is closed for the holiday, give its share to the next site after it."
+claude-haiku-a,n08,Tell each site lead their number by Friday noon.
+claude-haiku-a,n09,"If a site lead's confirmation didn't come in time, call the lead."
+claude-haiku-a,n10,"For each student, take their last 3 quiz scores, drop the smallest, and average the rest."
+claude-haiku-a,n11,"For each student, average their quiz scores, leaving out any that are empty."
+claude-haiku-a,n12,"If it's not true that more than half the students have an average above 70, tell me that most students are not above 70."
+claude-haiku-a,n13,"Take the students' average, round it to 1 place, and multiply by 100."
+claude-haiku-a,n14,Find customers who made purchases last year but have none this year.
+claude-haiku-a,n15,"Count the customers who bought last year but not this year and check whether it's within 200, with the allowed margin left unknown."
+claude-haiku-a,n16,Send a 10% off code to customers who spent more than $500 total and haven't unsubscribed.
+claude-haiku-a,n17,"Try each subject line on half the list, wait 7 days, rank by opens, and take the last one."
+claude-haiku-a,n18,"Have Codex build the fix, then Gemini review it blind; when both the tests and the review passed, have Claude merge the fix."
+claude-haiku-a,n19,"Have Codex fix the problem, with up to 2 review tries, then ask Will about the problem."
+claude-haiku-a,n20,Run the tests on box A and box B together.
+claude-haiku-a,n21,"When the code is broken, look at it as it was before the merge, and also set the task to open."
+claude-haiku-a,n22,I'm unsure and can't judge whether the blind review catches style problems.
+claude-haiku-a,n23,Count the members who were enrolled at least 11 months last year.
+claude-haiku-a,n24,"If the gap between an enrollment span's end date and start date is at most 45 days, call them still enrolled, otherwise not enrolled."
+claude-haiku-a,n25,"Compare the state file's status to our enrollment's status, and where they don't match, put the two together."
+claude-haiku-a,n26,"Every quarter, and whenever late claims come in, give the claim count minus the count at the last run."
+claude-haiku-a,n27,"When the party reaches the river bank, roll for danger, and if the danger roll is a match, a weasel ambush happens."
+claude-haiku-a,n28,Skip knocked-out players and give the game's turn to the next player after the current one.
+claude-haiku-a,n29,Set the game's last roll to the dice as they were the day before the last roll.
+claude-haiku-a,n30,"Start the drums on the first 8 bars, then fade the bass in over the first 4 bars."
+claude-haiku-a,n31,"Play the chorus until the end, and turn the snare off every 4th time."
+claude-haiku-a,n32,Set the song's version to what it was the day before the last tempo change.
+claude-haiku-a,n33,"Get the action items from the meeting notes, with each one's owner and due date."
+claude-haiku-a,n34,Remind the owners of each action item 2 days before its due date.
+claude-haiku-a,n35,"Mark items whose due date is before today red, and order the items by that."
+claude-haiku-b,n01,"Every month, count by hospital the new claims (no repeats) where the readmission came within 30 days of discharge."
+claude-haiku-b,n02,"If this month's claims file is empty, use last month's; and mark the dashboard status stale in that case, otherwise leave it unchanged."
+claude-haiku-b,n03,"Have Priya check the totals against finance, and if our totals differ from finance's by more than 1%, have her roll back to the last published version, otherwise keep as is."
+claude-haiku-b,n04,"(No steps were given, so no request can be restated.)"
+claude-haiku-b,n05,"For the new claims, group by hospital, keep those with at least 50, work out each one's readmitted share, and tell me the top 10 by that."
+claude-haiku-b,n06,"Every Saturday, share out the donated boxes across sites by how many families each served last week."
+claude-haiku-b,n07,Keep the sites that aren't closed for the holiday and give the closed site's share to the next one after it.
+claude-haiku-b,n08,Tell each site lead their number by Friday noon.
+claude-haiku-b,n09,"Wait for the lead's confirmation; if it came in time, record the lead as confirmed, otherwise ask them to call instead."
+claude-haiku-b,n10,"For each student, take their last 3 quiz scores, drop the smallest, and average the rest."
+claude-haiku-b,n11,"For each student, average their quiz scores, leaving out empty ones."
+claude-haiku-b,n12,"If more than half the students have an average above 70, say nothing; otherwise tell me that most students are not above 70."
+claude-haiku-b,n13,"Round each student's average score to 1 place, multiply by 100, and tell me."
+claude-haiku-b,n14,Give me the customers who bought last year but didn't buy this year.
+claude-haiku-b,n15,"Count the customers who bought last year but not this year, and tell me whether it's within 20 of 200."
+claude-haiku-b,n16,Send a 10% off code to customers who spent over $500 and haven't unsubscribed.
+claude-haiku-b,n17,"Send subject line A to the first half of the list and B to the second half, wait 7 days for opens, and pick whichever got more opens."
+claude-haiku-b,n18,"Have Codex build the fix, then Gemini review it blind; if the tests and review both pass, have Claude merge it, otherwise don't merge."
+claude-haiku-b,n19,"Have Codex fix the problem, trying up to 2 times against the review's complaints, then ask Will if the problem is still there."
+claude-haiku-b,n20,Run the tests on box 1 and box 2 together.
+claude-haiku-b,n21,"Have Claude merge, and if anything after the merge is broken, have Claude revert it and reopen the task."
+claude-haiku-b,n22,I'm unsure and can't judge whether the blind review catches style problems.
+claude-haiku-b,n23,Count the members who were enrolled at least 11 months last year.
+claude-haiku-b,n24,"If the next start date comes within 45 days of the span's end date, call them still enrolled, otherwise not enrolled."
+claude-haiku-b,n25,"If the state file and our enrollment differ, pick one; combine the two, then subtract our enrollment from the state file."
+claude-haiku-b,n26,"Tell me the claim count minus the count at the last run, every quarter and whenever late claims come in."
+claude-haiku-b,n27,"When the party reaches the river bank, if the danger roll is a match a weasel ambush happens, otherwise nothing."
+claude-haiku-b,n28,"Skip knocked-out players, give the turn to the next after the current one, and keep going until the game ends."
+claude-haiku-b,n29,Set the game's last roll to the roll as it was before the last roll.
+claude-haiku-b,n30,"After the first 8 bars, have the drums come in, then have the bass fade in over 4 bars."
+claude-haiku-b,n31,"Until the end, have the drums play the chorus, and every 4th time have the snare stop."
+claude-haiku-b,n32,Set the song's tempo back to what it was before I changed it.
+claude-haiku-b,n33,"From the meeting notes, keep the action items and give each one's owner and due date."
+claude-haiku-b,n34,"Remind each owner that their task is due soon, 2 days before the due date."
+claude-haiku-b,n35,"For items due before today, put them at the top and colour them red."
+claude-haiku-c,n01,"Every month, count by hospital the new claims (no repeats) where the readmit date is within 30 days of the discharge date."
+claude-haiku-c,n02,"If the file landed before the 5th, don't use it; use last month's file instead of this month's, and otherwise tell the dashboard it's stale, else nothing."
+claude-haiku-c,n03,"Ask Priya to check the totals against finance, and see whether our totals are more than 1% off finance's."
+claude-haiku-c,n04,"For each publish, get who approved it and the time."
+claude-haiku-c,n05,"Count discharges by hospital, keep hospitals with at least 50, rank them by readmissions divided by discharges, and tell me the top 10."
+claude-haiku-c,n06,"Every Saturday, count the families served in the last 7 days by site and share out the boxes accordingly."
+claude-haiku-c,n07,"If a site is closed for the holiday, use the next site after it instead, otherwise keep the site."
+claude-haiku-c,n08,Tell each site lead their number by Friday noon.
+claude-haiku-c,n09,"If the lead's confirmation came in time, do nothing; otherwise call the lead, which the steps have no way to express."
+claude-haiku-c,n10,"For each student, take the last 3 quiz scores, drop the smallest, and average the rest."
+claude-haiku-c,n11,"For each student, average their quiz scores, leaving out empty ones."
+claude-haiku-c,n12,"Average each student's quiz scores, and if more than half are above 70 do nothing, otherwise tell me that most students are not above 70."
+claude-haiku-c,n13,"For each student, multiply their average quiz score by 100 and round to 1 place."
+claude-haiku-c,n14,Find customers who bought last year but made no purchase this year.
+claude-haiku-c,n15,"Count them and tell me ""right"" if it's within 20 of 200, otherwise ""wrong""."
+claude-haiku-c,n16,Send a 10% off code to customers whose purchases total more than 500 and who haven't unsubscribed.
+claude-haiku-c,n17,"Try every other subject line on each half of the list, wait 7 days for opens, and pick the line with more opens."
+claude-haiku-c,n18,"Have Codex build the fix and Gemini review it blind; merge if the tests and review both pass, otherwise do nothing."
+claude-haiku-c,n19,"Have Codex fix the problem, trying up to 2 times while the review finds a problem, and ask Will if the review still finds one."
+claude-haiku-c,n20,Run the tests on box A and box B together.
+claude-haiku-c,n21,Check whether anything is broken after the merge.
+claude-haiku-c,n22,"I can't judge whether the blind review catches style problems, so tell me that."
+claude-haiku-c,n23,Count the members who were enrolled at least 11 months last year.
+claude-haiku-c,n24,"If the days between the enrollment end and the next start is not more than 45, call them still enrolled, otherwise not enrolled."
+claude-haiku-c,n25,"If the state file differs from our enrollment, use the state file, otherwise our enrollment."
+claude-haiku-c,n26,"Every quarter, when late claims come in, give the claim count minus the count at the last run."
+claude-haiku-c,n27,"When the party reaches the river bank, if the danger roll is a match a weasel ambush happens, otherwise nothing."
+claude-haiku-c,n28,Keep only the players who aren't knocked out.
+claude-haiku-c,n29,Put the game state's roll back to what it was before the last roll.
+claude-haiku-c,n30,Take the first 8 bars.
+claude-haiku-c,n31,"Do something until the end of the song, every 4th time the chorus plays."
+claude-haiku-c,n32,Show the project as it was before the tempo change.
+claude-haiku-c,n33,"From the meeting notes, keep the action items and give each one's owner and due date."
+claude-haiku-c,n34,Remind each task's owner of the task two days before its due date.
+claude-haiku-c,n35,Find items whose due date is before today and keep them.

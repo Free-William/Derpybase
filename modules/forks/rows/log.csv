@@ -2017,6 +2017,89 @@ at,by,item,attr,value
 2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,chose,paper
 2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,why,More people fit at a glance in the timesheet. Night remains selectable.
 2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,status,chosen
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer,ask,"How do we see our code like a semantic layer, with repeated code as templates plus fill rows?"
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer,where,branch:fork/code-as-layer
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer,area,data-first
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer,stakes,reversible
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer,origin,live
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer,status,open
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer/exact-shapes,label,Whole functions and blocks framed by renaming every word to a numbered blank; exact match = one shape
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer/exact-shapes,depth,built
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer/exact-shapes,evidence,branch:fork/code-as-layer
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer/exact-shapes,result,68 function shapes + 121 phrases; 508/508 members derive back from text + fills
+2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer/exact-shapes,verdict,chosen
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/idioms,label,"Looser skeleton: keyword args dropped, every word blanked"
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/idioms,depth,built
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/idioms,evidence,branch:fork/code-as-layer
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/idioms,result,"173 ideas in 507 spellings across 1,112 places; coarse, lumps some unrelated one-liners"
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/idioms,verdict,saved
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/idioms,revisit_if,a consolidation pass wants candidates for shared helpers
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/call-communities,label,Cut modules by label propagation on resolved call links
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/call-communities,depth,built
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/call-communities,evidence,branch:fork/code-as-layer
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/call-communities,result,"344 groups, 28% of calls cross, shapes still repeated: calls alone don't find shared ideas"
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/call-communities,verdict,data
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/near-miss-clones,label,Allow one inserted or deleted statement between members (edit-distance clones)
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/near-miss-clones,depth,named
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/near-miss-clones,verdict,saved
+2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/near-miss-clones,revisit_if,exact shapes run out and the consolidation thread wants more
+2026-12-19T04:43:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,ask,"Does each home get its own tuned core model, or do all homes share one model with per-home prompts?"
+2026-12-19T04:43:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,where,pr:559
+2026-12-19T04:43:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,area,pocket-kin
+2026-12-19T04:43:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,stakes,reversible
+2026-12-19T04:43:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,status,open
+2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/home-core,label,"Each home's own tuned small model is its voice and core: perfect basic Derpish, a bit better than plain Derpish, its personality layer; bigger or specialist models are tools it calls beside its Self rows and context packs"
+2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/home-core,depth,built
+2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/home-core,evidence,pr:559
+2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/shared-model,label,"One model for all seven, each home set apart only by its prompt (persona, Self rows, skin)"
+2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/shared-model,depth,tried
+2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/shared-model,evidence,pr:361
+2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/shared-plus-layers,label,One shared Pip-steps tuning plus a small LoRA per home on its own words and voice (row b7)
+2026-12-19T04:43:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/shared-plus-layers,depth,named
+2026-12-19T04:44:02Z,claude/pip-pairing,fork:pocket-kin-model-shape,chose,home-core
+2026-12-19T04:44:02Z,claude/pip-pairing,fork:pocket-kin-model-shape,why,"Will 2026-12-19: each home's own model makes them really distinct, every home speaks basic Derpish perfectly, and other models become tools they choose among. Built as shared-plus-layers (cheapest way to a per-home core); the measured test is Hearth's 4B run on BEAST."
+2026-12-19T04:44:02Z,claude/pip-pairing,fork:pocket-kin-model-shape,status,chosen
+2026-12-19T04:44:02Z,claude/pip-pairing,fork:pocket-kin-model-shape/home-core,verdict,chosen
+2026-12-19T04:44:11Z,claude/pip-pairing,fork:pocket-kin-model-shape/shared-model,revisit_if,the per-home cores don't beat one shared model on pocket kin's tell-apart and the held Derpish checks
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape/pack-core,label,"A home's core is its trait and word pack in sizes per machine, its Self storage and its breakouts in shared packs (Derpish more/<home>, Dialect packs); any model that reads the pack takes the home on, and a tuned model is an optional accelerator, not the identity"
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape/pack-core,depth,built
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape/pack-core,evidence,pr:559
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,chose,pack-core
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,why,"Will 2026-12-19 04:52Z: the trait and word packs, Self storage and pack breakouts are the communities' cores; the models can take on parts of those personas but aren't necessary or attached to the communities. Built as pocket-kin rows/core.csv and kin.pack(member, tier)."
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,status,chosen
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape/pack-core,verdict,chosen
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape/home-core,revisit_if,"a tuned home model beats the same base model wearing the same pack by a wide margin on tell-apart and the held Derpish checks, and the pack alone can't close the gap"
+2026-12-19T04:55:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/home-core,verdict,saved
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs,ask,"How does one translator carry many Dialect packs, including packs that disagree: all trained in with tags, or core in the weights with packs added on top?"
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs,where,pr:559
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs,area,pocket-kin
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs,stakes,reversible
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs,status,open
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/tagged,label,"One model trained on every pack; each example tagged with the packs that are on, so the tag turns the rest off"
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/tagged,depth,built
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/tagged,evidence,pr:559
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/adapter,label,"Core Derpish and High Derpish trained once; each pack is its own small adapter, plugged in and out"
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/adapter,depth,built
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/adapter,evidence,pr:559
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/context,label,"Core trained once to read pack rows put in front of it; a new pack is only rows, no training"
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/context,depth,built
+2026-12-19T18:58:48Z,claude/pip-pairing,fork:translator-packs/context,evidence,pr:559
+2026-12-19T18:59:10Z,claude/pip-pairing,fork:translator-packs,why,"Will 2026-12-19 18:55Z (chat:cmsg_016xNmGAQMb4prbZVRNVYvsL8cc2pBvfuGNsKCoEuThpXc) prefers core in the weights with packs added on top (adapter or context), so new Dialects join without changing the core model. Open until BEAST scores all three shapes on recall where packs disagree, off cases, and a pack none trained on."
+2026-12-19T18:59:11Z,claude/pip-pairing,fork:translator-packs/tagged,revisit_if,"the add-on shapes lose packs that disagree, or turn packs off worse than tags do"
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast,ask,How far can train-only English phrase rows go on BEAST?
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast,area,pocket-kin
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast,where,cloud/289
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast,stakes,reversible
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast,status,open
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/strict,label,Require one expansion per clause
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/strict,depth,built
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/strict,result,218 exact of 218 covered on 346 plans
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/strict,evidence,modules/pocket-kin/train/rules-beast/README.md
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/tail,label,Copy unmatched final action as your way
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/tail,depth,built
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/tail,result,45 extra exact and 10 wrong on PP3
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/tail,verdict,data
+2026-12-21T01:47:06Z,codex/beast,fork:english-rules-beast/tail,evidence,modules/pocket-kin/train/rules-beast/README.md
 2026-12-20T09:28:00Z,antigravity-derpy,fork:b29-revival-matcher,ask,How should dormant decision forks be matched to changed assumptions for revival triage?
 2026-12-20T09:28:00Z,antigravity-derpy,fork:b29-revival-matcher,where,bounty:B29
 2026-12-20T09:28:00Z,antigravity-derpy,fork:b29-revival-matcher,where,branch:box/antigravity-derpy/b29-fork-revival

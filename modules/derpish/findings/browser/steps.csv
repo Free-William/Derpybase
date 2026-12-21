@@ -1,0 +1,30 @@
+program,scope,step,name,word,args
+paid on time,metal/browser,1,due,field,"bill|""due"""
+paid on time,metal/browser,2,paid,field,"bill|""paid"""
+paid on time,metal/browser,3,late,is before,due|paid
+paid on time,metal/browser,4,on time,not,late
+pay month,metal/browser,1,paid,field,"bill|""paid"""
+pay month,metal/browser,2,month,month of,paid
+cost per member,metal/browser,1,visits,field,"bill|""visits"""
+cost per member,metal/browser,2,cents,field,"bill|""cents a visit"""
+cost per member,metal/browser,3,members,field,"bill|""members"""
+cost per member,metal/browser,4,total,times,visits|cents
+cost per member,metal/browser,5,per member,divided by,total|members
+on time or noted,metal/browser,1,due,field,"bill|""due"""
+on time or noted,metal/browser,2,paid,field,"bill|""paid"""
+on time or noted,metal/browser,3,late,is before,due|paid
+on time or noted,metal/browser,4,on time,not,late
+on time or noted,metal/browser,5,note,field,"bill|""note"""
+on time or noted,metal/browser,6,blank,is empty,note
+on time or noted,metal/browser,7,noted,not,blank
+on time or noted,metal/browser,8,ok,any of,on time|noted
+what-if bill,metal/browser,1,visits,field,"bill|""visits"""
+what-if bill,metal/browser,2,cents,field,"bill|""cents a visit"""
+what-if bill,metal/browser,3,raise,field,"bill|""raise"""
+what-if bill,metal/browser,4,new cents,plus,cents|raise
+what-if bill,metal/browser,5,billed,times,visits|new cents
+is big,metal/browser,1,visits,field,"bill|""visits"""
+is big,metal/browser,2,cents,field,"bill|""cents a visit"""
+is big,metal/browser,3,line,field,"bill|""big line"""
+is big,metal/browser,4,total,times,visits|cents
+is big,metal/browser,5,big,at least,total|line

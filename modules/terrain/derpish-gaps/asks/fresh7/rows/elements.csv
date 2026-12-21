@@ -1,0 +1,401 @@
+node,e,cat,element,predict
+f7cb011,1,O,goalballs,K
+f7cb011,2,F,failed rattle check,K
+f7cb011,3,T,before warmup,K
+f7cb011,4,F,include ball IDs,K
+f7cb012,1,A,show pairs,K
+f7cb012,2,R,original court,L
+f7cb012,3,X,include replaced balls,L
+f7cb013,1,O,spare ball delivery,K
+f7cb013,2,G,either court end,K
+f7cb013,3,M,within two minutes,K
+f7cb014,1,A,time the delay,K
+f7cb014,2,T,from whistle,L
+f7cb014,3,X,ignore complaint time,L
+f7cb015,1,C,two whistles,K
+f7cb015,2,A,choose one,K
+f7cb015,3,T,earlier,L
+f7cb015,4,X,exclude timeout whistle,L
+f7cb016,1,A,prepare referee list,K
+f7cb016,2,F,late only,K
+f7cb016,3,M,delay in seconds,K
+f7cb021,1,O,stags,K
+f7cb021,2,F,both antlers attached,K
+f7cb021,3,T,spring count,K
+f7cb021,4,G,separate enclosures,K
+f7cb022,1,O,those stags,K
+f7cb022,2,F,left antler,K
+f7cb022,3,T,first shed,K
+f7cb023,1,A,connect shed event,K
+f7cb023,2,R,nearest camera sighting,L
+f7cb023,3,G,same animal,K
+f7cb024,1,C,head turned away,K
+f7cb024,2,X,no inference,L
+f7cb024,3,O,antler side,K
+f7cb025,1,A,classify pair,K
+f7cb025,2,C,both found,K
+f7cb025,3,M,within fifty metres,K
+f7cb025,4,R,between antlers,L
+f7cb026,1,A,map unmatched finds,K
+f7cb026,2,G,slope,K
+f7cb026,3,F,north up,K
+f7cb031,1,O,lap bar readings,K
+f7cb031,2,T,first train,K
+f7cb031,3,F,empty,K
+f7cb031,4,X,include spare if used,L
+f7cb032,1,O,seats,K
+f7cb032,2,A,identify,K
+f7cb032,3,F,second push to latch,K
+f7cb033,1,A,compare,K
+f7cb033,2,F,two outer seats,K
+f7cb033,3,G,per row,K
+f7cb034,1,X,exclude,L
+f7cb034,2,O,test dummy runs,K
+f7cb034,3,R,outside seat comparison,L
+f7cb035,1,C,bar fails,K
+f7cb035,2,M,twice consecutively,K
+f7cb035,3,G,whole car,K
+f7cb035,4,A,flag for retest,K
+f7cb036,1,A,print car numbers,K
+f7cb036,2,F,track order,K
+f7cb036,3,T,nose first,L
+f7cb041,1,O,iris samples,K
+f7cb041,2,F,north light,K
+f7cb041,3,T,last week,K
+f7cb041,4,F,approved only,K
+f7cb042,1,O,those samples,K
+f7cb042,2,R,greener appearance,L
+f7cb042,3,F,fitting room lamps,K
+f7cb043,1,G,pigment lot,K
+f7cb043,2,A,show shade,K
+f7cb043,3,O,backing,K
+f7cb044,1,A,exclude trials,K
+f7cb044,2,F,clear backing,K
+f7cb044,3,X,retain sole match,L
+f7cb045,1,G,per remaining lot,K
+f7cb045,2,F,palest trial,K
+f7cb045,3,A,pair,K
+f7cb045,4,R,its daylight reference,L
+f7cb046,1,O,comparison sheet,K
+f7cb046,2,F,show case numbers,K
+f7cb046,3,X,omit patient names,L
+f7cb051,1,O,carriers,K
+f7cb051,2,F,empty returns,K
+f7cb051,3,T,midnight shift,K
+f7cb051,4,F,return time order,K
+f7cb052,1,O,return trip,K
+f7cb052,2,R,same diverter,L
+f7cb052,3,M,two passes,K
+f7cb053,1,A,measure interval,K
+f7cb053,2,T,start second pass,K
+f7cb053,3,T,end at arrival,K
+f7cb054,1,X,exclude workshop loop,L
+f7cb054,2,A,show its traffic,K
+f7cb054,3,F,separate view,K
+f7cb055,1,C,destination changed,K
+f7cb055,2,T,mid-trip,L
+f7cb055,3,A,attribute delay,K
+f7cb055,4,G,final station only,K
+f7cb056,1,O,stations,K
+f7cb056,2,M,top three,K
+f7cb056,3,R,descending median delay,L
+f7cb061,1,O,exclusions,K
+f7cb061,2,G,our side,K
+f7cb061,3,T,second quarter,K
+f7cb061,4,O,referee signals,K
+f7cb062,1,A,count,K
+f7cb062,2,F,early endings,K
+f7cb062,3,C,possession changed,K
+f7cb063,1,O,early endings,K
+f7cb063,2,G,cap number,K
+f7cb063,3,G,opponent,K
+f7cb064,1,O,player reentry,K
+f7cb064,2,T,before flag raised,L
+f7cb064,3,A,check for any,K
+f7cb065,1,C,clocks disagree,K
+f7cb065,2,M,strictly over one second,K
+f7cb065,3,A,use video,K
+f7cb065,4,F,bench view,K
+f7cb066,1,F,uncertain calls,K
+f7cb066,2,A,pencil mark,K
+f7cb066,3,O,review copy,K
+f7cb071,1,O,pearls,K
+f7cb071,2,F,loose,K
+f7cb071,3,T,sorted Monday,K
+f7cb071,4,X,exclude auction lots,L
+f7cb072,1,O,lustre grade,K
+f7cb072,2,R,lower,L
+f7cb072,3,F,second lamp,K
+f7cb073,1,O,surface marks,K
+f7cb073,2,A,show separately,K
+f7cb073,3,R,colour notes,L
+f7cb074,1,O,drilled pearls,K
+f7cb074,2,F,visible on sheet,K
+f7cb074,3,X,exclude from matching,L
+f7cb075,1,C,two candidates,K
+f7cb075,2,R,equal size distance,L
+f7cb075,3,A,prefer one,K
+f7cb075,4,F,less pink overtone,K
+f7cb076,1,O,matched pairs,K
+f7cb076,2,A,arrange,K
+f7cb076,3,R,ascending size,L
+f7cb081,1,O,recordings,K
+f7cb081,2,T,overnight,K
+f7cb081,3,F,cast iron main,K
+f7cb081,4,X,preserve original audio,L
+f7cb082,1,O,sensor pairs,K
+f7cb082,2,R,common hiss,L
+f7cb082,3,A,identify,K
+f7cb083,1,A,measure lag,K
+f7cb083,2,F,east probe,K
+f7cb083,3,R,relative to other sensor,L
+f7cb084,1,A,exclude intervals,K
+f7cb084,2,O,pumps,K
+f7cb084,3,T,during startup,L
+f7cb085,1,C,split peak,K
+f7cb085,2,A,retain locations,K
+f7cb085,3,M,both candidates,K
+f7cb085,4,T,until next listening round,L
+f7cb086,1,A,mark candidate spots,K
+f7cb086,2,M,metres,K
+f7cb086,3,R,from upstream valve,L
+f7cb091,1,O,gecko clutches,K
+f7cb091,2,F,upper cabinet,K
+f7cb091,3,T,last month,K
+f7cb091,4,O,dam identifier,K
+f7cb092,1,A,count,K
+f7cb092,2,F,unhatched eggs,K
+f7cb092,3,G,per clutch,K
+f7cb093,1,A,compare hatch times,K
+f7cb093,2,R,siblings,L
+f7cb093,3,F,different shelves,K
+f7cb094,1,A,exclude eggs,K
+f7cb094,2,F,moved between shelves,K
+f7cb094,3,T,after first week,L
+f7cb095,1,C,detected only at dawn,K
+f7cb095,2,A,keep interval,K
+f7cb095,3,T,from previous check,L
+f7cb095,4,X,avoid assigning exact time,L
+f7cb096,1,O,range,K
+f7cb096,2,M,days,K
+f7cb096,3,G,per shelf,K
+f7cb101,1,O,writing samples,K
+f7cb101,2,F,missing witness slip,K
+f7cb101,3,T,this morning,K
+f7cb101,4,G,by courier,K
+f7cb102,1,A,separate,K
+f7cb102,2,O,requested samples,K
+f7cb102,3,R,ordinary correspondence,L
+f7cb103,1,A,find pairs,K
+f7cb103,2,R,same pen,L
+f7cb103,3,T,different days,K
+f7cb104,1,O,copies,K
+f7cb104,2,F,keep visible,K
+f7cb104,3,X,exclude from pairing,L
+f7cb105,1,C,duplicate sheet number,K
+f7cb105,2,A,show scans,K
+f7cb105,3,M,both,K
+f7cb105,4,G,earlier receipt,K
+f7cb106,1,O,signatures,K
+f7cb106,2,A,grey boxes,K
+f7cb106,3,G,public set only,K
+f7ld01,1,c01,select Q3 call-out logs as the target record set,K
+f7ld01,2,c02,apply depth threshold of under eighteen inches for confirmed burial measurements,K
+f7ld01,3,c05,aggregate and group the filtered results by street segment,K
+f7ld02,1,c03,restrict analysis to daily safety checklists dated May through June,K
+f7ld02,2,c07,join safety checklist records with GPS coordinate logs for cross-validation,L
+f7ld02,3,c08,identify confirmed water main crossings that lack a corresponding clearance mark entry,L
+f7ld03,1,c06,sort street segments by descending total active utility conflicts from the latest report,K
+f7ld03,2,c10,apply tie-break rule prioritizing oldest unresolved gas line permit when two blocks equal three or more clashes,L
+f7ld03,3,c12,route the output to the field coordination lead with reason to update excavation maps,K
+f7ld04,1,c04,compute ratio between confirmed electric conduit crossings and unmarked underground spots,K
+f7ld04,2,c09,compare April calculated ratios to March figures to determine upward or downward exposure risk trend,L
+f7ld04,3,c02,enforce forty-eight hour calibration timestamp threshold for included logs,K
+f7ld04,4,c12,note exclusion caveat that residential driveway crossings are omitted from the dataset,K
+f7ld05,1,c03,retrieve conflict reports covering the downtown corridor within a sixty-day window,K
+f7ld05,2,c07,lookup intersecting gas line routes by merging with latest municipal permit database,L
+f7ld05,3,c06,extract top three high-risk intersections ranked by depth variance,K
+f7ld05,4,c11,trigger hard dig-stop escalation in identified zones pending utility owner sign-off,L
+f7ld06,1,c03,Filter by specific date: next Tuesday,K
+f7ld06,2,c07,Join lighting setup records with equipment inventory to identify Arri SkyPanels,L
+f7ld06,3,c12,Include rationale: reducing CRI variance for quality control,L
+f7ld07,1,c01,Scope: Models booked for the H&M campaign in Milan,K
+f7ld07,2,c03,Time window: This week,K
+f7ld07,3,c08,Identify unflagged conflicts between booking calendar and personal availability,L
+f7ld08,1,c03,Time scope: Last month's rental logs,K
+f7ld08,2,c06,Rank by total cost in descending order,K
+f7ld08,3,c05,Group or aggregate to find the top 5 items,K
+f7ld09,1,c07,Join two sources: equipment rental log and prop inventory sheet,L
+f7ld09,2,c08,Identify items present in one source but missing in the other (orphaned rentals),L
+f7ld09,3,c01,Filter for current state: 'currently rented out',K
+f7ld09,4,c12,"Clarify object type: specifically lenses, not general props",L
+f7ld10,1,c03,Target specific event date: October 12th,K
+f7ld10,2,c07,Lookup primary equipment status (strobe light) against availability,L
+f7ld10,3,c10,"Conditional logic: if unavailable, check backup inventory",L
+f7ld10,4,c11,Action escalation to procurement team with priority flag if backups are missing,L
+f7ld11,1,c01,Select records for 'rooftop RTU units' at 'Magnificent Mile property',K
+f7ld11,2,c03,Filter by date range: 'last two weeks',K
+f7ld11,3,c02,Apply threshold: discharge air temperature deviation > +/- 3 degrees from setpoint,L
+f7ld12,1,c01,Target records: 'filters' at 'Navy Pier site',K
+f7ld12,2,c08,Exception check: 'haven't been replaced in over nine months',L
+f7ld12,3,c07,Join with 'current inventory' using 'serial numbers',K
+f7ld13,1,c09,Compare 'refrigerant charge levels' between 'October' and 'last year',K
+f7ld13,2,c01,Scope: 'same chillers',K
+f7ld13,3,c04,Calculate ratio/delta: loss > 0.25 lbs per unit annually,L
+f7ld14,1,c06,Ranking: 'top five work orders',K
+f7ld14,2,c04,Aggregation metric: 'highest labor hours',K
+f7ld14,3,c01,Scope filter: 'compressor replacements' in 'last quarter',K
+f7ld14,4,c02,Conditional string match: 'oil degradation' in 'final diagnostic report',L
+f7ld15,1,c08,Exception check: 'stale status' defined as 'no data for 24 hours',L
+f7ld15,2,c03,Time window: 'yesterday',K
+f7ld15,3,c11,Workflow action: 'generate an immediate alert ticket',K
+f7ld15,4,c12,Role assignment: 'night shift supervisor' with reason 'critical cooling zones',L
+f7ld16,1,c01,Select records from fermentation logs specifically for Cabernet Sauvignon harvested on October 12th.,K
+f7ld16,2,c02,Apply a threshold filter where temperature deviation exceeds +/- 2 degrees from the set target.,L
+f7ld16,3,c12,"Context: The target temperature is implicit to the specific protocol for this varietal/date, requiring external knowledge of 'target' values.",L
+f7ld17,1,c01,Select harvest weight/sugar records for Block A from the 2023 vintage.,K
+f7ld17,2,c01,Select harvest weight/sugar records for Block B from the 2023 vintage.,K
+f7ld17,3,c06,Perform a comparison between the two blocks' initial Brix levels to determine the higher value (ranking/extreme selection logic).,L
+f7ld18,1,c01,Filter barrel inventory for items with status 'aging'.,K
+f7ld18,2,c03,Define a time window starting from January 1st to the current date.,L
+f7ld18,3,c08,Identify records where no racking event entry exists within that defined time window (missing/stale check).,L
+f7ld19,1,c03,Select records from the bottling log corresponding to the specific date range of last week.,L
+f7ld19,2,c07,Join bottling batch records with barrel inventory records using the barrel ID as the key.,K
+f7ld19,3,c02,Filter for barrels where the status field equals 'reserved'.,K
+f7ld19,4,c08,Flag entries where a bottling event occurred against a barrel that should not have been released (exception/anomaly detection).,L
+f7ld20,1,c04,Aggregate (average) the duration metric for all Pinot Noir fermentation logs from the current calendar year.,L
+f7ld20,2,c01,Scope the data to Pinot Noir varietal records only.,K
+f7ld20,3,c02,Apply a conditional threshold where duration > 14 days triggers the next step.,L
+f7ld20,4,c11,Execute an escalation workflow to the 'winemaker' role with a specific custom reason string.,L
+f7ld21,1,c03,"Filter records for a specific date (Friday, October 12th)",K
+f7ld21,2,c08,Identify entries meeting an anomaly threshold (slump > 8 inches),L
+f7ld21,3,c12,Imply reason for filtering (risk of segregation),L
+f7ld22,1,c03,Define time window (last week),K
+f7ld22,2,c04,Perform aggregation: average crew hours divided by cubic yards,L
+f7ld22,3,c05,Group results by individual truck ticket number,K
+f7ld23,1,c09,Retrieve current weather data (today),K
+f7ld23,2,c07,Join/lookup forecast data from a specific prior date (Wednesday),L
+f7ld23,3,c09,Analyze delta/trend in temperature to infer causal impact on setting time,L
+f7ld24,1,c03,Define temporal scope (last month),K
+f7ld24,2,c06,Rank projects by count of delayed truck tickets,K
+f7ld24,3,c10,Apply conditional tie-break rule based on severity of weather penalties,L
+f7ld24,4,c08,Identify entities with 'delayed' status specifically,K
+f7ld25,1,c07,Cross-reference two sources: project assignment records and payroll log,L
+f7ld25,2,c08,"Detect missing entries (present in one source, absent in other)",K
+f7ld25,3,c03,Scope to a specific day (last Tuesday),K
+f7ld25,4,c12,Assign a qualitative tag or reason (compliance risk) to the output,L
+f7ld26,1,c03,Filter records by 'this month' relative to current date,K
+f7ld26,2,c07,Select source record type as 'fuel logs',K
+f7ld26,3,c02,Apply threshold condition: consumption > 45 gallons,L
+f7ld27,1,c08,Identify 'engine oil change' as the specific maintenance task to check,K
+f7ld27,2,c07,Retrieve the date of the last service record for March 10th,L
+f7ld27,3,c09,Determine if current status is overdue based on the previous date,L
+f7ld28,1,c07,Filter catch logs to 'last trip' with target species 'striped bass',L
+f7ld28,2,c06,Rank the filtered records by weight descending,K
+f7ld28,3,c01,Limit output to top 3 records,K
+f7ld29,1,c03,Filter booking list by 'next week' date window,K
+f7ld29,2,c08,Identify records with 'deposit not paid' status,L
+f7ld29,3,c11,Initiate action to flag/notify the list,L
+f7ld29,4,c12,Assign responsibility to 'billing manager' for the follow-up,L
+f7ld30,1,c03,Define time window as 'last three years',K
+f7ld30,2,c07,"Join catch data with revenue records to filter by net revenue > $1,200",L
+f7ld30,3,c04,Compute average weight of 'bluefin tuna' specifically,K
+f7ld30,4,c05,Group or aggregate by 'per trip' basis,L
+f7ld31,1,c01,Select records from 'N456PA' technical log,K
+f7ld31,2,c03,Filter by time window of last 48 hours,L
+f7ld31,3,c08,Filter for entries with 'MEL Deferred' status,K
+f7ld32,1,c01,Retrieve parts usage from A-check on N789CF yesterday,K
+f7ld32,2,c07,Join/compare with current inventory records,L
+f7ld32,3,c08,Identify items present in usage but missing in inventory,L
+f7ld33,1,c05,Group records by aircraft tail number,K
+f7ld33,2,c06,Rank and select top 3 by discrepancy count,K
+f7ld33,3,c01,Filter for 'landing gear' specific discrepancies,K
+f7ld34,1,c03,Identify ADs due within next 7 days,L
+f7ld34,2,c08,Check for existence of required log entry,K
+f7ld34,3,c10,Conditional logic: if missing or overdue,L
+f7ld34,4,c11,Escalate to Chief Mechanic with reason,L
+f7ld35,1,c04,Sum total cost of non-routine maintenance,L
+f7ld35,2,c05,Break down costs by labor vs. parts categories,L
+f7ld35,3,c07,Join part numbers to FAA Form 8130-3 records,L
+f7ld35,4,c01,Scope to N123AB during Q3 timeframe,K
+f7ld36,1,c01,Select records from the 'North Marsh' sector only.,K
+f7ld36,2,c02,Filter for pH values strictly less than 6.5.,K
+f7ld36,3,c03,"Restrict the time window to March 1–7, 2024.",K
+f7ld37,1,c08,Check for missing or stale data (failure to record).,L
+f7ld37,2,c03,Define the anomaly duration as exceeding 48 consecutive hours.,L
+f7ld37,3,c03,Limit the search to the specific period beginning October 15th.,K
+f7ld38,1,c05,Group the data by plant species name.,K
+f7ld38,2,c06,Rank and select only the top three most frequent species.,K
+f7ld38,3,c10,Apply a conditional check: did any native species count exceed the invasive reed count?,L
+f7ld39,1,c07,Join the battery maintenance log with the wildlife sighting data for Camera Unit Alpha.,L
+f7ld39,2,c09,Correlate the timing of low-battery warnings with subsequent changes in detection rates.,L
+f7ld39,3,c08,Identify exceptions where battery replacement occurred but zero new events were recorded post-replacement.,L
+f7ld39,4,c12,Flag these specific discrepancies for manual review by the field tech.,K
+f7ld40,1,c04,Aggregate (calculate average) nitrogen levels across selected zones.,K
+f7ld40,2,c07,Join nitrogen data with heron sighting records to filter for relevant zones.,L
+f7ld40,3,c11,Execute a conditional action: send an email to Dr. Aris only if the threshold is exceeded.,L
+f7ld40,4,c12,Include 'potential eutrophication risk' as the rationale in the notification.,K
+f7ld41,1,c01,Select records from 'Wall Section Inspection Logs' filtered to the 'Crag' wall section.,K
+f7ld41,2,c03,Filter for holds where the last inspection date is older than 30 days from today (or specifically before Oct 1st).,L
+f7ld41,3,c08,Identify exceptions (missing/stale data) for holds on V4 rated routes.,K
+f7ld42,1,c06,Rank problems by popularity and select the top five for the current month.,K
+f7ld42,2,c07,Join the ranked problem list with the 'Route Beta Notes' log to check for existence of notes.,L
+f7ld42,3,c08,Spot missing entries where a popular problem has no associated beta note.,K
+f7ld43,1,c01,Scope the query to 'Hold Inventory Management' records for the 'Alpine' wall.,K
+f7ld43,2,c04,Calculate the ratio of actual count to original spec count (or delta).,L
+f7ld43,3,c02,Apply a threshold: flag if the count is more than 5% lower than the specified amount.,K
+f7ld44,1,c03,Filter 'Membership Tier Updates' for upgrades occurring in the last week (time window).,K
+f7ld44,2,c07,Join membership records with orientation session completion logs to verify attendance.,L
+f7ld44,3,c10,"Apply conditional logic: if orientation was not completed within 24 hours of upgrade, mark as non-compliant.",L
+f7ld45,1,c01,Select records from 'Route Beta Notes' where the setter is 'Sarah' and status is 'crash'.,K
+f7ld45,2,c05,Group the crash data by 'Wall Section'.,K
+f7ld45,3,c04,Count total crashes per wall section group.,K
+f7ld45,4,c11,"Trigger an escalation to the Head Setter if a section count exceeds 3, including specific route names in the notification.",L
+f7ld46,1,c01,Select records for the specific product 'Hop Head Reserve'.,K
+f7ld46,2,c03,Filter for primary fermentation duration exceeding 48 hours.,L
+f7ld46,3,c02,Filter for final gravity greater than 1.012.,K
+f7ld47,1,c03,Filter yeast harvest records collected during March.,K
+f7ld47,2,c04,Compute the mean attenuation percentage for those filtered records.,L
+f7ld47,3,c09,Compare the calculated average against a fixed historical baseline of 75%.,L
+f7ld48,1,c03,Scope the search to production logs from Q1 2024.,K
+f7ld48,2,c05,Group usage data by hops variety name.,L
+f7ld48,3,c06,Rank and return the top 3 varieties by total weight.,K
+f7ld49,1,c07,Join barrel inventory status with sanitation log entries.,L
+f7ld49,2,c08,Identify barrels lacking a recent sanitization record.,L
+f7ld49,3,c03,Define 'recent' as within the last 72 hours.,L
+f7ld50,1,c09,Monitor specific gravity drops exceeding 0.015 per day.,L
+f7ld50,2,c03,Check for this condition persisting over two consecutive days.,L
+f7ld50,3,c11,Trigger an alert action when the threshold is met.,K
+f7ld50,4,c12,Route the notification specifically to the Head Brewer with the batch ID.,L
+f7ld51,1,c01,Select records where tree species is Oak and location is Sector 4.,K
+f7ld51,2,c08,Filter to only those trees explicitly marked with 'structural decay'.,K
+f7ld51,3,c09,Retrieve the sequence of the last three assessment dates for comparison.,L
+f7ld52,1,c01,Scope: Climbing harnesses and ropes only (exclude other gear).,K
+f7ld52,2,c03,Time window: Within the next six months from today.,K
+f7ld52,3,c12,Context/Provenance: Based on the manufacturer's stated 5-year service life limit.,L
+f7ld53,1,c07,Join fuel logs with vehicle maintenance work orders.,K
+f7ld53,2,c02,Threshold: Fuel consumption > 15 gallons in a single week.,K
+f7ld53,3,c08,Condition: Must have an open 'brake inspection' work order status.,L
+f7ld54,1,c05,Group records by the specific arborist name.,K
+f7ld54,2,c04,Calculate average cuts per hour metric.,K
+f7ld54,3,c02,Threshold: Efficiency < 2.5 cuts/hour.,K
+f7ld55,1,c03,Time window: Spring 2023 audit period.,K
+f7ld55,2,c08,Exception check: Records missing the 'soil pH' data field.,L
+f7ld55,3,c10,Conditional branch: Only apply further action if near a public sidewalk.,L
+f7ld55,4,c11,Action: Escalate to senior arborist for re-inspection with specific safety rationale.,L
+f7ld56,1,c03,Filter records for Pen Block A within the last 7 days,K
+f7ld56,2,c04,Calculate average feed-to-biomass ratio,L
+f7ld56,3,c02,Identify cases where ratio is below 1.8 kg/kg/day,K
+f7ld57,1,c07,Retrieve current salinity reading from Sensor S-405,K
+f7ld57,2,c09,Retrieve historical salinity reading from 24 hours prior,L
+f7ld57,3,c11,Trigger alert to site manager if delta > 3 PSU,K
+f7ld58,1,c06,Select pens with mortality rate > 2% in the last week,K
+f7ld58,2,c07,Join mortality data with equipment maintenance logs for those specific pens,L
+f7ld58,3,c08,Identify cases where last probe maintenance is > 14 days old,K
+f7ld59,1,c05,Group and rank pens by estimated biomass for the current month,L
+f7ld59,2,c06,Select the top three ranked pens,K
+f7ld59,3,c07,Cross-reference selected pens with scheduled feed delivery dates,L
+f7ld60,1,c02,Select records where temperature > 18°C,K
+f7ld60,2,c02,Select records where salinity < 25 PSU,K
+f7ld60,3,c10,Apply logical AND to combine temperature and salinity filters,L
+f7ld60,4,c09,Calculate 50% increase in mortality relative to prior month's average for those pens,L

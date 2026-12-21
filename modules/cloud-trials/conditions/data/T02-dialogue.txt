@@ -1,0 +1,5 @@
+Dialogue (Schema-Guided Dialogue, Google Research, CC BY-SA 4.0, test dialogue 1_00000; system turns left out):
+User: Hi, could you get me a restaurant booking on the 8th please?
+User: Could you get me a reservation at P.f. Chang's in Corte Madera at afternoon 12?
+User: Sure, that is great.
+User: Could you try booking a table at Benissimo instead?

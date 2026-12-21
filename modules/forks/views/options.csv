@@ -301,3 +301,5 @@ tongue-f7-exceptions,words-and-habit,"Seven words (match all by, compare, split 
 tongue-f7-exceptions,habit-only,"Only the exception habit; before/after and thresholds spelled with minus, keep and both",named,,,,pr:613 f6 replies wrote missing: compare even with minus on the sheet,,2026-12-20T18:13:11Z,claude/derpish-high-faces-people
 workouts-beast,paper,Paper rows,built,chosen,,Aligned labels keep the heatmap and sales comparisons compact.,commit:58834f0c,,2026-12-21T00:25:00Z,codex/workouts
 workouts-beast,night,Night cards and dots,built,saved,A reader prefers area to shade or a dim display.,The dot matrix takes more height but adds area encoding.,commit:b2e7bea1,,2026-12-21T00:25:00Z,codex/workouts
+part-name-ai-work,mind-palace,"DERPYBase Mind Palace (tagline: It's more of a Brain Carnival, if we're being honest)",shipped,,,,pr:329,,2026-12-21T06:28:59Z,claude/brain-carnival
+part-name-ai-work,brain-carnival,"Brain Carnival (tagline: Like a Mind Palace, but for Us)",shipped,chosen,,,pr:543,,2026-12-21T06:28:59Z,claude/brain-carnival

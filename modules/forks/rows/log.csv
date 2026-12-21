@@ -2043,3 +2043,17 @@ at,by,item,attr,value
 2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/near-miss-clones,depth,named
 2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/near-miss-clones,verdict,saved
 2026-12-16T21:06:25Z,claude/code-as-layer,fork:code-as-layer/near-miss-clones,revisit_if,exact shapes run out and the consolidation thread wants more
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work,ask,What do we call the part that points the discipline at AI work?
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work,where,pr:543
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work,stakes,reversible
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work,status,open
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work/mind-palace,label,"DERPYBase Mind Palace (tagline: It's more of a Brain Carnival, if we're being honest)"
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work/mind-palace,depth,shipped
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work/mind-palace,evidence,pr:329
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work/brain-carnival,label,"Brain Carnival (tagline: Like a Mind Palace, but for Us)"
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work/brain-carnival,depth,shipped
+2026-12-21T06:28:59Z,claude/brain-carnival,fork:part-name-ai-work/brain-carnival,evidence,pr:543
+2026-12-21T06:29:00Z,claude/brain-carnival,fork:part-name-ai-work,chose,brain-carnival
+2026-12-21T06:29:00Z,claude/brain-carnival,fork:part-name-ai-work,why,"Will, 2026-12-18 22:25Z: rename the Mind Palace to the Brain Carnival. Display names only; pages/mind-palace.md keeps its path so open branches' links still work"
+2026-12-21T06:29:00Z,claude/brain-carnival,fork:part-name-ai-work,status,chosen
+2026-12-21T06:29:00Z,claude/brain-carnival,fork:part-name-ai-work/brain-carnival,verdict,chosen

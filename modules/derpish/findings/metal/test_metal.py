@@ -350,6 +350,30 @@ def m13_booking_minutes():
     ok(p.static_unit("minute", p.kinds) == "number", "a numeric alternative keeps the minute lane numeric")
 
 
+def m14_month_boundaries(T):
+    """Exercise the SQL target at both edges of every month, including December 9999."""
+    import calendar
+    import compile as cc
+    import contextlib
+    import datetime as dt
+    import sqlite3
+
+    with contextlib.closing(sqlite3.connect(":memory:")) as db:
+        # Bind both slots directly so each month can supply its own last day.
+        target = cc.fill(cc.templates(T, "sql")["day of month"], ["?1", "?2"])
+        query = "SELECT " + target
+        for year in range(1, 10000):
+            for month in range(1, 13):
+                ym = "%04d-%02d" % (year, month)
+                last = calendar.monthrange(year, month)[1]
+                for day, expected in ((last, dt.date(year, month, last).isoformat()), (last + 1, None)):
+                    actual = db.execute(query, (ym, day)).fetchone()[0]
+                    if actual != expected:
+                        ok(False, "SQL day %d of %s gave %r, expected %r" % (day, ym, actual, expected))
+                        return
+        ok(True, "SQL accepts every month end and rejects the following day (239,976 checks)")
+
+
 if __name__ == "__main__":
     T = lower.dl.Language(packs=bits.PACKS)
     m1_c_agrees(T)
@@ -366,6 +390,7 @@ if __name__ == "__main__":
     m11_breakit()
     m12_batches_and_groups()
     m13_booking_minutes()
+    m14_month_boundaries(T)
     bad = sum(1 for g, _ in RESULTS if not g)
     print("%d/%d metal checks pass" % (len(RESULTS) - bad, len(RESULTS)))
     sys.exit(1 if bad else 0)

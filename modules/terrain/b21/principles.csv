@@ -1,0 +1,5 @@
+screen,reference,principle,implementation
+Track filter,Into the Breach,Inspect consequences before committing,Selection updates the bar list without changing clips
+Track filter,Mini Metro,Keep the active route legible,Native checked state and a named heading with bar count
+Dropout view,Into the Breach,Expose the consequence of an action,Show excluded bars alongside the filtered result on demand
+Replay,Mini Metro,Restraint,Silent static page with no playback or motion

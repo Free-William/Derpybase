@@ -1,0 +1,14 @@
+trial_id,arm,reviewer_model,elapsed_sec,items_reviewed,packet_words,tp,fp_focal,fp_bg,fn,tn_focal,precision,recall,f1,useful_revivals_per_hr,net_useful_per_hr,human_est_sec,human_useful_per_hr,human_net_per_hr
+U1,unguided,gemini-high,65.0,64,3712,5,0,0,0,5,1.0,1.0,1.0,276.9,276.9,2393.6,7.52,7.52
+U2,unguided,gemini-high,64.0,64,3712,5,0,0,0,5,1.0,1.0,1.0,281.2,281.2,2393.6,7.52,7.52
+U3,unguided,gemini-high,68.0,64,3712,5,0,0,0,5,1.0,1.0,1.0,264.7,264.7,2393.6,7.52,7.52
+S1,small_drafter,gemini-flash-lite,1.5,64,3712,0,1,0,5,4,0.0,0.0,0.0,0.0,0.0,2393.6,0.0,0.0
+S2,small_drafter,gemini-flash-lite,5.0,64,3712,4,0,0,1,5,1.0,0.8,0.8889,2880.0,2880.0,2393.6,6.02,6.02
+M1,text,gemini-high,55.0,16,1582,5,0,0,0,5,1.0,1.0,1.0,327.3,327.3,794.6,22.65,22.65
+M2,text,gemini-high,40.0,16,1582,5,0,0,0,5,1.0,1.0,1.0,450.0,450.0,794.6,22.65,22.65
+M3,text,gemini-high,46.0,16,1582,5,0,0,0,5,1.0,1.0,1.0,391.3,391.3,794.6,22.65,22.65
+B1,blocker,gemini-high,58.0,5,626,5,0,0,0,5,1.0,1.0,1.0,310.3,310.3,287.8,62.54,62.54
+B2,blocker,gemini-high,63.0,5,626,5,0,0,0,5,1.0,1.0,1.0,285.7,285.7,287.8,62.54,62.54
+B3,blocker,gemini-high,60.0,5,626,5,0,0,0,5,1.0,1.0,1.0,300.0,300.0,287.8,62.54,62.54
+MS1,small_text,gemini-flash-lite,4.0,16,1582,4,0,1,1,5,0.8,0.8,0.8,3600.0,2700.0,794.6,18.12,13.59
+BS1,small_blocker,gemini-flash-lite,2.0,5,626,4,0,0,1,5,1.0,0.8,0.8889,7200.0,7200.0,287.8,50.03,50.03

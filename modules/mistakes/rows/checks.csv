@@ -1,0 +1,10 @@
+id,severity,says,why
+MK1,error,A kind names a phylum that is not in phyla.csv.,Every kind lives in one booth.
+MK2,error,"A map, tag or found row names a kind that is not in kinds.csv.",A sighting filed under an unknown kind is lost from every view.
+MK3,warn,A source row is neither mapped to a kind nor skipped with a reason.,"Coverage is the point: a mistake nobody filed is the catalogue's own blind spot. It is held as unsorted (shown on the page and in MISTAKES.md), not guessed, so a new row in another store never breaks that store's work."
+MK4,error,A copied source does not match its pinned sha256.,"A copy that drifts from its pin says something the source never said."
+MK5,error,A sighting's family is not in the dead-ends families list.,"Agreement counts families; a misspelt family would count as a second witness."
+MK6,error,"The same source row is filed twice, or a skip names a row that is not there.","Counting a sighting twice is mistake K10, in the catalogue of mistakes."
+MK7,error,A dare has an unknown status or kind (other than NEW with a new_kind name and a phylum).,"A dare that can't be filed can't be credited."
+MK8,error,dares.csv changed above its last seal.,Dares are append-only: a later row answers an earlier one.
+MK9,warn,A kind has no catch or no lesson.,Every booth says how the mistake is caught and what to do instead.

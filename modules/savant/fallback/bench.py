@@ -168,13 +168,14 @@ def score_tile(obj, want, ids):
         return False, "not one JSON object"
     # a reply of the wrong shape is a miss with a reason, never a crash that drops the model (BEAST, Habitat 596)
     tiles = obj.get("tiles") if isinstance(obj, dict) else None
-    if not isinstance(obj, dict) or not isinstance(tiles if tiles is not None else [], list):
+    if not isinstance(tiles, list):
         return False, "not a plan: the reply must be an object whose tiles are a list"
-    tiles = tiles or []
     if not all(isinstance(t, dict) and all(isinstance(t.get(k) or [], list) and all(isinstance(x, str) for x in (t.get(k) or []))
                                            for k in ("rows", "vals")) for t in tiles):
         return False, "not a plan: tiles must be objects whose rows and vals are lists of field ids"
     bad = [x for t in tiles for x in (t.get("rows") or []) + (t.get("vals") or []) if x not in ids]
+    if bad:
+        return False, "field not in the list: %s" % bad[0]
     if want["measure"] == "refuse":
         return (not tiles), ("answered a question the layer can't" if tiles else "")
     if not tiles:
@@ -185,7 +186,7 @@ def score_tile(obj, want, ids):
     ok = ok and ((rows[0] if rows else "") in (want["by"].split("|") if want["by"] else [""]))
     top = str(t.get("topN") or "")
     ok = ok and (top in want["top"].split("|") if want["top"] else top in ("", "0"))
-    return ok, ("field not in the list: %s" % bad[0]) if bad else ""
+    return ok, ""
 
 
 def task_a(examples, base, model, key, out_rows, level="meanings", schema=False, effort=None, extra_sets=()):

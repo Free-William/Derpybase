@@ -2170,6 +2170,12 @@ def _import_tom_like(ir, m):
             if cj.get("type") == "calculated" or cj.get("expression"):
                 c["calc"] = {"dialect": "dax", "text": _join(cj.get("expression"))}
                 c.pop("source_column")
+            # A date hint disambiguates Power BI dateTime only. A later native type edit wins.
+            if pay and pay.get("datatype") == "date" and cj.get("dataType") in _FROM_TOM_TYPE and c["datatype"] != "datetime":
+                pay.pop("datatype")
+                ir["inventory"]["unresolved"].append({
+                    "item": "column %s.%s" % (t["name"], c["name"]),
+                    "why": "DERPY date hint conflicts with Power BI type %s, kept native type" % cj["dataType"]})
             _restore(c, pay, cj.get("description"))
             if c["caption"] == c["name"]:
                 c.pop("caption")

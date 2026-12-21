@@ -4,6 +4,7 @@ DE2,error,"A dead-end names a family that is not in families.csv.","Agreement co
 DE3,error,"A dead-end's branch does not resolve (no such fork option, terrain node or ref prefix).","A dead-end must hang on a branch someone can open again, or the tree can't show it."
 DE4,error,"A dead-end has no evidence or no words.","A dead-end with nothing to check is a rumour; the evidence is what makes agreement worth anything."
 DE5,error,"A sealed prefix of deadends.csv was changed.","The log is append-only: a dead-end that later revives gets a revived row, so the history of what failed stays."
-DE6,error,"A row is not independent but names no source run.","A run handed on after another model stopped (or copied from another model's answer) is not a second witness; say where it came from."
+DE6,error,"A row's independent is not yes or no, a dependent row names no source run, or an independent row names one.","A run handed on after another model stopped (or copied from another model's answer) is not a second witness; say where it came from."
 DE7,warn,"A branch is called to-human.","Several families stop the same work on their own: our human hears about it with the rows (P56)."
 DE8,warn,"A branch is called not-the-branch or one-witness and has not been tried again for 14 days.","Reopen candidates go stale quietly; this keeps them on the hunt."
+DE9,warn,"A row on a branch is dated before a row written ahead of it.","Calls go by when a run happened, not when it was written down, so a late report of an old failure stays history; the warning keeps a person looking until run dates mean the same thing to every writer."

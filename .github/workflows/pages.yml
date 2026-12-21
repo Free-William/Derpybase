@@ -6,7 +6,7 @@ name: pages
 on:
   push:
     branches: [master]
-    paths: ["site/**", "semantic-layer/**", "kernel/**", "docs/images/**", "modules/groovy/**", "modules/library/**", "pages/diagrams/**", ".github/workflows/pages.yml"]
+    paths: ["site/**", "semantic-layer/**", "kernel/**", "docs/images/**", "modules/groovy/**", "modules/library/**", "pages/diagrams/**", "modules/workouts/**", "modules/mistakes/**", "modules/pocket/app/**", "modules/derpish/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -21,7 +21,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -32,6 +32,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tools the app builds need (clang + wasm-ld for the WebAssembly pages, DuckDB + numpy for the data)
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q clang lld
+          python3 -m pip install -q duckdb numpy
       - name: Check the evidence scope (nothing under test loads a path the gate leaves out)
         run: python3 site/test_evidence_scope.py
       - name: Build the site

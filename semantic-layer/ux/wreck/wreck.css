@@ -251,3 +251,12 @@ body.calm *, body.calm *::before, body.calm *::after { transition: none !importa
 .riskbox tr.trumped td { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
 .riskbox tr.trumped td:nth-child(2) { text-decoration: none; }
 .riskbox tr.total td { font-weight: 700; border-top: 1px solid var(--line); }
+/* showcase finish (Will 12-19: soften all the borders): hairlines fade into the panel, panels float on a soft shadow,
+   glass panels catch a faint top light; Workbench keeps its paper edges but lighter */
+.card, .dxmap, .jwrap, .twrap, .twin, .sidebody, .ledger, .lcard, select, .chip, .seg, .icon, .sides button, .card .x button, .card .nav button {
+  border-color: color-mix(in srgb, var(--line) 55%, transparent); }
+.card, .dxmap, .jwrap, .twrap { box-shadow: 0 10px 30px -14px rgba(0,0,0,.45), 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent) inset; }
+body[data-ux="glass"] .card, body[data-ux="glass"] .dxmap, body[data-ux="glass"] .jwrap, body[data-ux="glass"] .twrap {
+  background-image: radial-gradient(120% 80% at 30% 0%, color-mix(in srgb, var(--ink) 4%, transparent), transparent 60%); }
+body[data-ux="bench"] .card, body[data-ux="bench"] .dxmap, body[data-ux="bench"] .jwrap, body[data-ux="bench"] .twrap { box-shadow: 0 6px 18px -12px rgba(60,40,10,.35); }
+select:focus-visible, .chip:focus-within, button:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 2px; }

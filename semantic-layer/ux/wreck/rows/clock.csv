@@ -11,3 +11,6 @@ default_clock,1,1 = the calendar clock opens first (Will 12-19: chronological hi
 cal_transit_seconds,0.9,On the calendar clock a move flies for 0.9 s of play (about 11 days of calendar)
 speeds,0.25|0.5|1|2|4,Speed choices under the journey; 1 is the pace above
 default_dots,20000,"Patients drawn on the journey at first (Will 12-19: more patients); 40,000 is the most"
+dot_choices,2000|8000|20000|40000|100000|250000|500000|1000000|2000000,"The Dots menu (Will 12-19: how many can we get in there?). The engine sizes its buffers on demand up to two million; the cohort is the real limit, so the journey can also show everyone"
+default_draw,gpu,"gpu = WebGL2 works out every dot's position each frame from the events the engine keeps; cpu = the engine draws every dot into memory (the fallback when WebGL2 is missing)"
+dot_radius,2.3|1.7|1.25|1.0|0.8,"Dot radius in CSS pixels for up to 8,000 | 20,000 | 100,000 | 400,000 | more dots"

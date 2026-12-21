@@ -144,6 +144,25 @@
     return W;
   }
   const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
-  const api = { boot, packRGB, rgb };
+  // a journey dot's position: engine.c dotpos() and the vertex shader in wreck.js (DOT_VS) are this function line for
+  // line; the engine test checks the engine against it
+  function dotPos(u, transit, fx, fy, fu, seat, nd, from, sp, cen) {
+    const rad = sp[nd] * Math.sqrt(seat + 0.5), hi = Math.floor(seat / 1024), f = hi * 0.13319552 + (seat - hi * 1024) * 0.38196601, ang = 6.2831853 * (f - Math.floor(f));
+    const tx = cen[nd * 2] + rad * Math.cos(ang), ty = cen[nd * 2 + 1] + rad * Math.sin(ang), dur = from === 255 ? transit * 0.5 : transit;
+    if (fu < -1 || u < fu || u - fu >= dur) return [tx, ty];
+    let s = (u - fu) / dur; s = s < 0.5 ? 2 * s * s : 1 - (-2 * s + 2) * (-2 * s + 2) / 2;
+    let cx, cy;
+    if (from === 255) { cx = (fx + tx) / 2; cy = (fy + ty) / 2; }
+    else {
+      const ax = cen[from * 2], ay = cen[from * 2 + 1], bx = cen[nd * 2], by = cen[nd * 2 + 1], dx = bx - ax, dy = by - ay, bend = (Math.sqrt(dx * dx + dy * dy) + 1e-3) * 0.3;
+      cx = (ax + bx) / 2; cy = (ay + by) / 2;
+      if (Math.abs(dx) < 0.35 * Math.abs(dy)) cx += (dy > 0 ? 1 : -1) * bend * 0.7;
+      else if (bx < ax) cy = Math.max(ay, by) + bend;
+      else cy = Math.min(ay, by) - bend * 0.55;
+    }
+    const m = 1 - s;
+    return [m * m * fx + 2 * m * s * cx + s * s * tx, m * m * fy + 2 * m * s * cy + s * s * ty];
+  }
+  const api = { boot, packRGB, rgb, dotPos };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.WB = api;
 })(typeof window !== 'undefined' ? window : globalThis);

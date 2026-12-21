@@ -444,12 +444,13 @@ class Render:
                     pdm = sim.add_months(ym, 1)
                     self.put(pdm, "MCD_CLAIMS", row)
                     n += 1
-                    self.put(max(b, sim.add_months(pdm, 1)), "MCD_CLAIMS", dict(
+                    rdm = max(b, sim.add_months(pdm, 1))
+                    self.put(rdm, "MCD_CLAIMS", dict(
                         row, claim_id="MC%09d" % n, original_claim_id=row["claim_id"], adjustment_type="1",
                         claim_status="A", paid_amount=money(-amt), denial_reason="RECOUPMENT: NOT ELIGIBLE",
-                        paid_date=iso(sim.month_start(b) + dt.timedelta(days=20))))
+                        paid_date=iso(sim.month_start(rdm) + dt.timedelta(days=20))))
                     self.plant(bid, "MCD_CLAIMS", pdm, row["claim_id"], "paid for %s, recouped %s" % (
-                        sim.ym_str(ym), sim.ym_str(b)))
+                        sim.ym_str(ym), sim.ym_str(rdm)))
                     ym = sim.add_months(ym, 1)
 
     # ------------------------------------------------------------ eligibility, demographics, capitation, risk
@@ -500,17 +501,24 @@ class Render:
                 seg = w.seg_at(m, ym)
                 # terms that now show, backdated
                 ended = None
+                closed_start = m["spans"][-1][0]
                 if m["death"] and dm == m["death_reported"]:
                     ended = ("024", "DEATH", m["death"])
                 elif m.get("late_term") and dm == m["late_term"][1]:
                     ended = ("024", "TERMINATED (RETRO)", sim.month_end(sim.add_months(m["late_term"][0], -1)))
                     self.plant("B14", "MCD_ROSTER", dm, m["mid"], "term backdated to %s" % iso(ended[2]))
-                elif not m["death"] and any(b == sim.add_months(dm, -1) for _, b in m["spans"] if b) and not m.get(
-                        "late_term"):
-                    ended = ("024", "TERMINATED", sim.month_end(sim.add_months(dm, -1)))
+                elif not st:
+                    # Death and B14 delay only the final closure. Earlier spans close independently.
+                    spans = m["spans"][:-1] if m["death"] or m.get("late_term") else m["spans"]
+                    prev = sim.add_months(dm, -1)
+                    for start, end in spans:
+                        if end == prev:
+                            closed_start = start
+                            ended = ("024", "TERMINATED", sim.month_end(prev))
+                            break
                 if not st and not ended:
                     continue
-                span_start = sim.month_start(st[1]) if st else sim.month_start(m["spans"][-1][0])
+                span_start = sim.month_start(st[1]) if st else sim.month_start(closed_start)
                 if st and m.get("retro_add") and dm == m["retro_add"][1]:
                     self.plant("B13", "MCD_ROSTER", dm, m["mid"], "first appears now with start %s" % iso(span_start))
                 ren = st and (dm[1] == m["dob"].month) and dm > st[1]

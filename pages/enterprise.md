@@ -68,6 +68,7 @@
 | [Improve a Power BI model](../modules/pbi-improve/README.md) | Your Power BI semantic model, improved |  |
 | [Our charts inside Tableau and Power BI](../modules/bi-plugin/README.md) | A Tableau viz extension and a Power BI custom visual, so the host keeps its data and security |  |
 | [Rights](../modules/rights/README.md) | Who may see which rows and columns, enforced by one evaluator and carried out to Tableau and Power BI |  |
+| [Layout from metadata](../modules/layout/README.md) | The column metadata key drives indexing, partitioning, load order and load priority; only approved columns are indexed, every column is a view |  |
 | [Beside your dbt project](../modules/dbt-side/README.md) | Reads a dbt project as rows, writes back documented assumptions and checks, and proves every check in real dbt |  |
 | [Data in and out](../docs/20-data-in-and-out.md) | Parquet, Excel, dlt, Singer and Postgres in and out, each copy read back and checked |  |
 | [Apache Ossie](../modules/ossie/README.md) | Our semantic layer in the open interchange standard (was OSI), and Ossie models in as rows |  |

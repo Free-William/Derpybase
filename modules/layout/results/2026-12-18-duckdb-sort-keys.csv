@@ -1,0 +1,6 @@
+key,E11 category,allowed > 10000,date week,one member,paid by month,file_mb
+"as loaded (claim by claim)",60.31,85.72,45.41,42.62,209.62,30.2
+"attribute only",5.38,14.89,2.34,2.30,86.77,43.8
+"metadata group, attribute",6.77,14.43,3.39,2.50,94.36,45.6
+"group, attribute, value",2.73,6.57,3.28,2.03,97.63,41.2
+"group, attribute, entity",5.30,16.76,3.04,1.73,84.45,42.7

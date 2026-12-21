@@ -1,0 +1,26 @@
+variant,question,answer,ms,plan,index_build_s,db_mb
+A,diabetes claims (any dx in ICD-10 category E11),20971,613.66,SCAN store USING INDEX store_key,0.81,1067.9
+A,hypertension claims (dx exactly I10),42285,556.45,SCAN store USING INDEX store_key,0.81,1067.9
+A,"claim lines allowed over $10,000",3447,406.77,SCAN store,0.81,1067.9
+A,one member's claim lines,14,440.89,SCAN store,0.81,1067.9
+A,allowed on denied lines,8485211.76,694.36,SCAN p USING INDEX store_key / SEARCH s USING INDEX store_key (entity=? AND attr=?),0.81,1067.9
+A,lines that started in the first week of March 2024,3925,420.12,SCAN store,0.81,1067.9
+B,diabetes claims (any dx in ICD-10 category E11),20971,3.66,USE TEMP B-TREE FOR count(DISTINCT) / SEARCH store USING INDEX generic_av (attr=? AND value>? AND value<?),5.81,1317.3
+B,hypertension claims (dx exactly I10),42285,7.2,USE TEMP B-TREE FOR count(DISTINCT) / SEARCH store USING INDEX generic_av (attr=? AND value=?),5.81,1317.3
+B,"claim lines allowed over $10,000",3447,29.16,SEARCH store USING INDEX generic_av (attr=?),5.81,1317.3
+B,one member's claim lines,14,0.0,SEARCH store USING INDEX generic_av (attr=? AND value=?),5.81,1317.3
+B,allowed on denied lines,8485211.76,42.63,SEARCH s USING INDEX generic_av (attr=? AND value=?) / SEARCH p USING INDEX store_key (entity=? AND attr=?),5.81,1317.3
+B,lines that started in the first week of March 2024,3925,0.13,SEARCH store USING INDEX generic_av (attr=? AND value>? AND value<?),5.81,1317.3
+B,"allowed over $10,000, compared as text (wrong on purpose)",388296,,,,
+C,diabetes claims (any dx in ICD-10 category E11),20971,1.54,SEARCH store USING INDEX lx_grouped_code_icd10_up (<expr>=?),13.71,1321.4
+C,hypertension claims (dx exactly I10),42285,2.8,SEARCH store USING INDEX lx_grouped_code_icd10 (value=?),13.71,1321.4
+C,"claim lines allowed over $10,000",3447,0.11,SEARCH store USING INDEX lx_number (attr=? AND <expr>>?),13.71,1321.4
+C,one member's claim lines,14,0.0,SEARCH store USING INDEX lx_key_member (value=?),13.71,1321.4
+C,allowed on denied lines,8485211.76,40.79,SEARCH s USING INDEX lx_code (attr=? AND value=?) / SEARCH p USING INDEX store_key (entity=? AND attr=?),13.71,1321.4
+C,lines that started in the first week of March 2024,3925,0.14,SEARCH store USING INDEX lx_date (attr=? AND value>? AND value<?),13.71,1321.4
+D,diabetes claims (any dx in ICD-10 category E11),20971,1.39,SEARCH store USING INDEX lx_grouped_code_icd10_up (<expr>=?),13.17,1314.0
+D,hypertension claims (dx exactly I10),42285,3.01,SEARCH store USING INDEX lx_grouped_code_icd10 (value=?),13.17,1314.0
+D,"claim lines allowed over $10,000",3447,0.11,SEARCH store USING INDEX lx_number (attr=? AND <expr>>?),13.17,1314.0
+D,one member's claim lines,14,0.01,SEARCH store USING INDEX lx_key_member (value=?),13.17,1314.0
+D,allowed on denied lines,8485211.76,33.72,SEARCH s USING INDEX lx_code (attr=? AND value=?) / SEARCH p USING INDEX store_key (entity=? AND attr=?),13.17,1314.0
+D,lines that started in the first week of March 2024,3925,0.14,SEARCH store USING INDEX lx_date (attr=? AND value>? AND value<?),13.17,1314.0

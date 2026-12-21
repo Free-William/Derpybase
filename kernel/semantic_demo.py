@@ -192,7 +192,9 @@ PAIRINGS = [
 ]
 
 
-def build(conn=None):
+def build(conn=None, scale=1):
+    """scale > 1 loads every Heronwood claim version `scale` times under new claim ids (copy n gets "~n"), for timing
+    the same model at a larger size; answers then differ from the teaching build's, on purpose."""
     conn = conn or k.connect()
     sl.install(conn, T0)
     rows = []
@@ -231,17 +233,19 @@ def build(conn=None):
     for path in sorted(glob.glob(os.path.join(INPUTS, "hw_claims_header_*.csv"))):
         hdr = _csv(os.path.basename(path))
         batch = hdr[0]["batch_id"]
-        out = []
-        for r in hdr:
-            e = "hwclm:%s#%s" % (r["hw_claim_id"], r["adj_seq"])
-            out += [(e, "hw_claim_id", r["hw_claim_id"]), (e, "adj_type", r["adj_type"]),
-                    (e, "member_key", "member:" + xw[r["hw_member_id"]]), (e, "claim_form", r["claim_form"]),
-                    (e, "bill_kind", r["bill_kind"]), (e, "encounter_flag", r["encounter_flag"]),
-                    (e, "service_from", r["from_dt"]), (e, "paid_date", r["paid_dt"]), (e, "paid_delta", r["paid_delta"]),
-                    (e, "provider_key", "provider:" + r["billing_npi"])]
-            if r["prior_adj_seq"]:
-                out.append((e, "prior_version", "hwclm:%s#%s" % (r["hw_claim_id"], r["prior_adj_seq"])))
-        sl.admit_rows(conn, batch, out, manifest[batch], origin="observed", source=os.path.basename(path))
+        for n in range(scale):
+            sfx = "~%d" % n if n else ""
+            out = []
+            for r in hdr:
+                e = "hwclm:%s%s#%s" % (r["hw_claim_id"], sfx, r["adj_seq"])
+                out += [(e, "hw_claim_id", r["hw_claim_id"] + sfx), (e, "adj_type", r["adj_type"]),
+                        (e, "member_key", "member:" + xw[r["hw_member_id"]]), (e, "claim_form", r["claim_form"]),
+                        (e, "bill_kind", r["bill_kind"]), (e, "encounter_flag", r["encounter_flag"]),
+                        (e, "service_from", r["from_dt"]), (e, "paid_date", r["paid_dt"]), (e, "paid_delta", r["paid_delta"]),
+                        (e, "provider_key", "provider:" + r["billing_npi"])]
+                if r["prior_adj_seq"]:
+                    out.append((e, "prior_version", "hwclm:%s%s#%s" % (r["hw_claim_id"], sfx, r["prior_adj_seq"])))
+            sl.admit_rows(conn, batch + sfx, out, manifest[batch], origin="observed", source=os.path.basename(path))
     # The semantic model: fields, folders, joins, pairings, notes, dimension values.
     sem = []
     for (f, label, role, kind, src, tr, agg, add, rp, sens, folders) in FIELDS:

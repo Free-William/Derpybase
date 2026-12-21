@@ -1,6 +1,6 @@
-file,column,why
-names.csv,*,The names the H8 and H9 checks look for: the patterns themselves
-screen.csv,*,The public-safety screen: the patterns themselves (private terms are hex)
-log.csv,by,"Provenance: which tool or reader wrote the row, the audit trail every row carries; never shown on the page"
-sources.csv,proposer,Provenance: which tool or reader proposed a kind of row
-sources.csv,family,The model family behind a source: H5's cross-family check needs it
+file,column,skips,why
+names.csv,*,,The names the H8 and H9 checks look for: the patterns themselves
+screen.csv,*,,The public-safety screen: the patterns themselves (private terms are hex)
+log.csv,by,N2,"Provenance: which tool or reader wrote the row, the audit trail every row carries; never shown on the page"
+sources.csv,proposer,N2,Provenance: which tool or reader proposed a kind of row
+sources.csv,family,N2,The model family behind a source: H5's cross-family check needs it

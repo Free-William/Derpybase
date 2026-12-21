@@ -178,6 +178,39 @@ class Leaks(unittest.TestCase):
         with self.assertRaises(h.Refused):
             h.add_check('reg:KI-001', 'x', ' OpenAI ', 'ok', 'fine', rows=self.d)
 
+    def test_exempt_columns_skip_only_tool_names(self):
+        self.add('log', ['2026-12-21T00:00:00Z', 'Will', 'reg:KI-001', 'note', 'x'])  # a person in a provenance column
+        self.assertTrue(any('log.csv' in w and 'N1' in w for w in self.h9()))
+
+    def test_held_ids_are_caught_in_any_case(self):
+        held = next(k.split(':', 1)[1] for k, d in h.fold(h.rd('log', self.d)).items() if d.get('state') == 'held')
+        self.add('links', ['KI-001', 'KI-002', 'Related', 'see ' + held.lower() + 'b'])
+        self.assertTrue(any(held in w for w in self.h9()))
+
+    def test_headers_and_nested_json_are_scanned(self):
+        rows = h.rd('example', self.d)
+        h.wr(os.path.join(self.d, 'example.csv'), list(rows[0]) + ['Claude'], rows)
+        self.assertTrue(any('header' in w for w in self.h9()))
+        v = json.dumps({'by': 'x', 'family': 'google', 'verdict': 'ok', 'note': {'deep': ['the salary table']}})
+        self.add('log', ['2026-12-21T00:00:00Z', 'x', 'reg:KI-001', 'check', v])
+        self.assertTrue(any('value.deep' in w and 'S1' in w for w in self.h9()))
+
+    def test_a_leaking_build_writes_no_view(self):
+        out = tempfile.mkdtemp()
+        try:
+            with open(os.path.join(self.d, 'guide.csv'), 'a', newline='', encoding='utf-8') as f:
+                csv.writer(f, lineterminator='\n').writerow(['Note', 'Claude wrote this'])
+            orig = h.run_checks
+            h.run_checks = lambda rows=None, base_log=None: []  # get past the row checks to the view scan
+            try:
+                with self.assertRaises(h.Refused):
+                    h.build(rows=self.d, views=out)
+            finally:
+                h.run_checks = orig
+            self.assertEqual(os.listdir(out), [])
+        finally:
+            shutil.rmtree(out)
+
     def test_shipped_views_and_readme_are_clean(self):
         rules, names = h.rd('screen'), h.rd('names')
         held = {k.split(':', 1)[1] for k, d in h.fold(h.rd('log')).items() if d.get('state') == 'held'}

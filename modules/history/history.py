@@ -587,7 +587,8 @@ def strings(x):
     if isinstance(x, str):
         yield x
     elif isinstance(x, dict):
-        for v in x.values():
+        for k, v in x.items():
+            yield str(k)
             yield from strings(v)
     elif isinstance(x, (list, tuple)):
         for v in x:
@@ -598,7 +599,8 @@ def leaks_in(where, texts, rules, names, held):
     """(H9, problem) for each text that matches the screen, names someone, or mentions a held record."""
     bad = []
     for t in texts:
-        hit = screen([t], rules) + named([t], names) + [h for h in held if re.search(r'\b' + re.escape(h) + r'\b', t)]
+        hit = screen([t], rules) + named([t], names) + \
+            [h for h in held if re.search(r'(?<![0-9])' + re.escape(h) + r'(?![0-9])', t, re.I)]
         if hit:
             bad.append(('H9', f'{where}: {" ".join(hit)} in "{t[:70]}"'))
     return bad
@@ -611,21 +613,39 @@ def public_leaks(rows=ROWS, items=None):
     rules, names = rd('screen', rows), rd('names', rows)
     items = items if items is not None else fold(rd('log', rows))
     held = {k.split(':', 1)[1] for k, d in items.items() if d.get('state') == 'held'}
-    exempt = {(r['file'], r['column']) for r in rd('public', rows)}
+    exempt = {(r['file'], r['column']): set((r.get('skips') or '').split()) for r in rd('public', rows)}
+    # an exempt column skips only the names rows public.csv says (a tool's own name); the screen, every other
+    # names row and held ids still apply
+    def names_for(key):
+        skip = exempt.get(key, set())
+        return [n for n in names if n['id'] not in skip]
     bad = []
     for fn in sorted(os.listdir(rows)):
         if not fn.endswith('.csv') or (fn, '*') in exempt:
             continue
-        for i, r in enumerate(rd(fn[:-4], rows), 2):
-            if fn == 'log.csv' and r['item'].split(':', 1)[-1] in held:
-                continue  # a held item's own stub rows (state, held_by) carry no text; H2 checks that
+        table = rd(fn[:-4], rows)
+        if table:
+            bad += leaks_in(f'rows/{fn} header', list(table[0].keys()), rules, names, held)
+        for i, r in enumerate(table, 2):
             for k, v in r.items():
-                if (fn, k) in exempt or not v:
+                if not v:
                     continue
-                texts = [v]
                 if fn == 'log.csv' and k == 'value' and r['attr'] in ('check', 'correction'):
-                    texts = [x for kk, x in json.loads(v).items() if kk not in ('by', 'family') and isinstance(x, str)]
-                bad += leaks_in(f'rows/{fn} line {i} {k}', texts, rules, names, held)
+                    def walk(x, key=''):
+                        if isinstance(x, dict):
+                            for kk, vv in x.items():
+                                bad.extend(leaks_in(f'rows/{fn} line {i} value key', [str(kk)], rules, names, held))
+                                walk(vv, kk)
+                        elif isinstance(x, list):
+                            for vv in x:
+                                walk(vv, key)
+                        elif isinstance(x, str):
+                            nm = names_for(('log.csv', 'by')) if key in ('by', 'family') else names
+                            bad.extend(leaks_in(f'rows/{fn} line {i} value.{key}', [x], rules, nm, held))
+                    walk(json.loads(v))
+                    continue
+                hid = held if not (fn == 'log.csv' and k == 'item') else set()  # a held item's own stub rows name it
+                bad += leaks_in(f'rows/{fn} line {i} {k}', [v], rules, names_for((fn, k)), hid)
     return bad
 
 
@@ -709,10 +729,6 @@ def build(rows=ROWS, views=VIEWS):
         raise Refused(f'{len(bad)} checks failed; nothing written')
     items = fold(rd('log', rows))
     ideas, acts, origins = idea_rows(items), action_rows(rows), origin_rows(rows)
-    os.makedirs(views, exist_ok=True)
-    wr(os.path.join(views, 'ideas.csv'), IDEA_HEAD, ideas)
-    wr(os.path.join(views, 'action.csv'), ACTION_HEAD, acts)
-    wr(os.path.join(views, 'origins.csv'), ['at', 'kind', 'ref', 'title'], origins)
     s = summary(acts)
     held = sum(1 for d in items.values() if d.get('state') == 'held')
     states = {}
@@ -726,20 +742,15 @@ def build(rows=ROWS, views=VIEWS):
     items_held = {k.split(':', 1)[1] for k, d in items.items() if d.get('state') == 'held'}
     with open(os.path.join(HERE, 'page.html'), encoding='utf-8') as f:
         page = f.read()
-    leaks = leaks_in('page data', list(strings(data)), rd('screen', rows), rd('names', rows), items_held) + \
-        leaks_in('page.html', page.split('\n'), rd('screen', rows), rd('names', rows), items_held)
-    for cid, why in leaks:
-        print(f'{cid}: {why}', file=sys.stderr)
-    if leaks:
-        raise Refused(f'{len(leaks)} public-page leaks; nothing written')
+    rules_, names_ = rd('screen', rows), rd('names', rows)
+    leaks = leaks_in('page data', list(strings(data)), rules_, names_, items_held) + \
+        leaks_in('page.html', page.split('\n'), rules_, names_, items_held)
     feel = os.path.join(REPO, 'semantic-layer', 'ux', 'feel')
     def read(n):
         with open(os.path.join(feel, n), encoding='utf-8') as fh:
             return fh.read()
     page = pagekit.fill(page, {'/*FEEL_CSS*/': read('feel.css'), '/*DATA*/null': pagekit.js(data, ensure_ascii=False, separators=(',', ':')),
                                '/*FEEL_JS*/': pagekit.script(read('feel.js'))}, 'history.html')
-    with open(os.path.join(views, 'history.html'), 'w', encoding='utf-8') as f:
-        f.write(page)
     md = [f'# History (generated from modules/history/rows; change the rows, not this file)', '',
           f'{len(ideas)} register records shown ({", ".join(f"{v} {k}" for k, v in sorted(states.items()))}), '
           f'{held} held by the public-safety screen. {len(origins)} origin rows derived from asks, pull requests, '
@@ -780,6 +791,17 @@ def build(rows=ROWS, views=VIEWS):
                   f"{a['fork_decisions']} | {a['rigor']} |")
     md += ['', '## How to read the register', '']
     md += [f"- **{g['key']}.** {g['text']}" for g in rd('guide', rows)]
+    leaks += leaks_in('HISTORY.md', md, rules_, names_, items_held)
+    for cid, why in leaks:
+        print(f'{cid}: {why}', file=sys.stderr)
+    if leaks:
+        raise Refused(f'{len(leaks)} public-view leaks; nothing written')
+    os.makedirs(views, exist_ok=True)  # every view is written only after all of them passed the leak scan
+    wr(os.path.join(views, 'ideas.csv'), IDEA_HEAD, ideas)
+    wr(os.path.join(views, 'action.csv'), ACTION_HEAD, acts)
+    wr(os.path.join(views, 'origins.csv'), ['at', 'kind', 'ref', 'title'], origins)
+    with open(os.path.join(views, 'history.html'), 'w', encoding='utf-8') as f:
+        f.write(page)
     with open(os.path.join(views, 'HISTORY.md'), 'w', encoding='utf-8') as f:
         f.write('\n'.join(md) + '\n')
     print(f'{len(ideas)} ideas, {len(acts)} asks, {len(origins)} origin rows -> views/')

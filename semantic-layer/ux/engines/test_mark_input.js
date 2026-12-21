@@ -20,6 +20,15 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (c) pass++; 
       <svg id="${look}" width="295" height="165" viewBox="0 0 295 165">
       ${[0, 1, 2].map(j => `<rect tabindex="0" class="mk grow" x="${25 + 95 * j}" y="35" width="54" height="110" fill="${i ? '#38e1c4' : '#2b5bd7'}"/>`).join('')}
       <text x="20" y="30">Same value across all three</text></svg></section>`).join(''));
+    /* watch the shared WebGL context's draw calls (kind of mark, blend) from the start, before the light compiles */
+    await p.evaluate(() => {
+      const P = WebGL2RenderingContext.prototype, st = window.__glWatch = { kind: -1, eq: P.FUNC_ADD, log: [] }, keep = {};
+      for (const n of ['getUniformLocation', 'uniform1i', 'blendEquation', 'drawArrays']) keep[n] = P[n];
+      P.getUniformLocation = function (pr, name) { const l = keep.getUniformLocation.call(this, pr, name); if (name === 'u_kind') st.loc = l; return l; };
+      P.uniform1i = function (l, v) { if (l === st.loc) st.kind = v; return keep.uniform1i.call(this, l, v); };
+      P.blendEquation = function (e) { st.eq = e; return keep.blendEquation.call(this, e); };
+      P.drawArrays = function (...a) { if (st.log.length < 5000) st.log.push([st.kind, st.eq]); return keep.drawArrays.apply(this, a); };
+    });
     for (const f of ['engines_data.js', 'engines.js']) await p.addScriptTag({ path: path.join(__dirname, f) });
     const gpu = await p.evaluate(async () => {
       const E = DERPY_ENGINES; await E.ready;
@@ -75,6 +84,23 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (c) pass++; 
       await p.waitForTimeout(420); await p.screenshot({ path: SHOT + '-states.png' });
       await p.evaluate(() => { for (const svg of document.querySelectorAll('svg')) { const c = svg.querySelectorAll('rect')[2]; c.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 })); } });
     }
+    const blends = await p.evaluate(async () => {
+      /* every draw call's blend: line and area light take the brighter of two overlapping pieces (MAX), so a joint is
+         never a hot spot; every other mark adds light as usual */
+      const P = WebGL2RenderingContext.prototype, st = window.__glWatch;
+      const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('width', 240); svg.setAttribute('height', 140); svg.setAttribute('viewBox', '0 0 240 140');
+      svg.innerHTML = '<path class="mk draw" d="M10 120L60 40L110 100L160 30L230 90" fill="none" stroke="#2b5bd7" stroke-width="3"/><rect class="mk grow" x="20" y="60" width="30" height="70" fill="#c2410c"/>';
+      const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:0;top:0;background:#f6f5f1;z-index:9'; box.appendChild(svg); document.body.appendChild(box);
+      try {
+        st.log.length = 0;
+        const r = DERPY_ENGINES.marks(svg, { look: 'desk', pin: true }); if (!r.ok) return { why: r.reason };
+        await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
+        const L = st.log.filter(x => x[0] === 1), B = st.log.filter(x => x[0] === 0);
+        return { lines: L.length, linesMax: L.every(x => x[1] === P.MAX), bars: B.length, barsAdd: B.every(x => x[1] === P.FUNC_ADD), seenKind: st.loc !== undefined };
+      } finally { DERPY_ENGINES.marks.detach(svg); box.remove(); }
+    });
+    ok(blends.lines > 0 && blends.linesMax && blends.bars > 0 && blends.barsAdd, `line light blends by MAX (no hot joints), bar light adds (${JSON.stringify(blends)})`);
     const knock = await p.evaluate(async () => {
       /* a small dot the SVG draws on top of a big bubble must not sit under the big one's light (the contrast test found it) */
       const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');

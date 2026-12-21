@@ -1,0 +1,26 @@
+id,file,find,replace,what_breaks
+M1,pocket.py,"            if seq <= dev.get(""seq"", 0):",            if False:,replay protection dropped (an old envelope opened twice)
+M2,pocket.py,"            if abs(time.time() * 1000 - float(req.get(""at"", 0))) > L[""clock_skew_seconds""] * 1000:",            if False:,clock window dropped (a day-old PIN action runs late)
+M3,pocket.py,"    if len(n) != 16 or not hmac.compare_digest(want, t):",    if len(n) != 16:,the seal's tag isn't checked (a forged or flipped envelope opens)
+M4,pocket.py,"            elif tier == ""never"":",            elif False:,never-verbs reach their row's way to run
+M5,pocket.py,"                if dev.get(""locked"") and TIERS[tier][""when_locked""] != ""allowed"":",                if False:,a locked phone can still do things
+M6,pocket.py,"                if tier == ""sure"":
+                    self.check_pin(dev, req, seq, verb)","                if False:
+                    self.check_pin(dev, req, seq, verb)",PIN actions run without the PIN
+M7,pocket.py,"            if dev[""pin_misses""] >= L[""pin_tries""]:",            if False:,wrong PINs never lock the phone
+M8,pocket.py,"            return pick(out, row[""pick""])",            return out,"replies carry everything Home says (paths, install lines, door events)"
+M9,pocket.py,"                if part == ""{app}"" and not v.replace(""-"", """").isalnum():",                if False:,any text becomes an agent app name
+M10,pocket.py,"    live = {Keys(unb64u(d[""secret""])).to_box: i for i, d in data[""devices""].items() if not d.get(""revoked"")}","    live = {Keys(unb64u(d[""secret""])).to_box: i for i, d in data[""devices""].items()}",a revoked phone is still heard
+M11,pocket.py,"                if len(raw) > L[""file_bytes""]:",                if False:,no size cap on files through the postbox
+M12,pocket.py,"        if set(env) != {""v"", ""n"", ""c"", ""t""}:",        if False:,"the postbox stores anything, not just sealed envelopes"
+M13,pocket.py,"            if str(ans).strip().lower() not in (""y"", ""yes""):",            if False:,pairing goes through without the PC's yes
+M14,pocket.py,"        dev[""pin_misses""] = 0",        pass,a right PIN doesn't reset the count
+M15,pocket.py,"    t = hmac.new(keys.mac[direction], SEAL + b""|"" + direction.encode() + b""|"" + n + c, hashlib.sha256).digest()
+    return {","    t = hmac.new(keys.mac[direction], SEAL + b""|"" + n + c, hashlib.sha256).digest()
+    return {",the direction drops out of the seal (a request could be reflected back as an answer)
+M16,pocket.py,"            if isinstance(o, str) and len(o) > cap * 40:
+                return o[:cap * 40] + ""…""","            if False:
+                return o[:cap * 40] + ""…""","long text is never clipped, so replies overflow an envelope"
+M17,rows/verbs.csv,"run,never,,,,,Run a command,","run,do,derpy,,,,Run a command,",a row quietly gives the phone a command line
+M18,rows/tiers.csv,"brake,a paired phone,allowed,","brake,a paired phone,refused,",Stop stops working on a locked phone
+M19,relay/relay.php,$n = (int)$st->fetchColumn(); $st->closeCursor();,$n = (int)$st->fetchColumn();,"the PHP postbox leaves a read open and answers 500 ""database is locked"" when requests overlap"

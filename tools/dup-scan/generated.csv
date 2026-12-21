@@ -37,3 +37,11 @@ modules/workouts/entries/claude/W02/index.html,modules/workouts/entries/claude/W
 modules/workouts/entries/claude/W03/index.html,modules/workouts/entries/claude/W03/view.js,modules/workouts/build.py
 modules/workouts/entries/claude/W04/index.html,modules/workouts/entries/claude/W04/view.js,modules/workouts/build.py
 modules/workouts/index.html,modules/workouts/rows/workouts.csv,modules/workouts/gallery.py
+modules/workouts/entries/codex/W05/index.html,modules/workouts/entries/codex/view.js,modules/workouts/entries/codex/build.py
+modules/workouts/entries/codex/W06/index.html,modules/workouts/entries/codex/view.js,modules/workouts/entries/codex/build.py
+modules/workouts/entries/codex/W07/index.html,modules/workouts/entries/codex/view.js,modules/workouts/entries/codex/build.py
+modules/workouts/entries/codex/W08/index.html,modules/workouts/entries/codex/view.js,modules/workouts/entries/codex/build.py
+modules/workouts/entries/gemini/W09/index.html,semantic-layer/ux/viz/viz.js,modules/workouts/entries/gemini/PLAN.md
+modules/workouts/entries/gemini/W10/index.html,semantic-layer/ux/viz/viz.js,modules/workouts/entries/gemini/PLAN.md
+modules/workouts/entries/gemini/W11/index.html,semantic-layer/ux/viz/viz.js,modules/workouts/entries/gemini/PLAN.md
+modules/workouts/entries/gemini/W12/index.html,semantic-layer/ux/viz/viz.js,modules/workouts/entries/gemini/PLAN.md

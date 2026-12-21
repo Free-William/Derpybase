@@ -32,3 +32,4 @@ data/examples/gearwell/pipeline/playback/playback.html,data/examples/gearwell/pi
 modules/derpish/findings/metal/tablet.html,modules/derpish/findings/metal/tablet.template.html,modules/derpish/findings/metal/tablet.py
 modules/pruned/index.html,modules/pruned/page.html,modules/pruned/pruned.py
 modules/deadends/index.html,modules/deadends/page.html,modules/deadends/deadends.py
+modules/mistakes/index.html,modules/mistakes/page.html,modules/mistakes/mistakes.py

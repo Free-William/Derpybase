@@ -86,8 +86,13 @@ def _groups_by(xs, key):
     return {k: out[k] for k in held_last(out)}
 
 
+# Emit imports and reserve their bindings from the same rows.
+_PY_IMPORTS = (("calendar", "calendar"), ("csv", "csv"), ("datetime", "dt"), ("decimal", "decimal"),
+               ("fractions", "fractions"), ("functools", "functools"), ("os", "os"), ("re", "re"))
+
+
 def _uses_global(symbol):
-    return (hasattr(builtins, symbol) or symbol in {"calendar", "csv", "dt", "decimal", "fractions", "functools", "os", "re", "groups_by"}
+    return (hasattr(builtins, symbol) or symbol == "groups_by" or any(symbol == alias for _, alias in _PY_IMPORTS)
             or any(symbol == h.__name__ for h in HELPERS))
 
 
@@ -107,7 +112,8 @@ def to_python(T, program, scope):
     """A Python module that works out `program` at `scope` exactly as Derpish does."""
     tpl = templates(T, "python")
     out = ['"""%s at %s: written from Derpish rows by modules/derpish/compile.py. Change the rows, not this file."""'
-           % (program, scope), "", "import calendar", "import csv", "import datetime as dt", "import decimal", "import fractions", "import functools", "import os", "import re", "",
+           % (program, scope), "",
+           *["import " + mod + (" as " + alias if mod != alias else "") for mod, alias in _PY_IMPORTS], "",
            "D = dt.date", "", ""]
     for h in HELPERS:
         out += [inspect.getsource(h).rstrip(), "", ""]

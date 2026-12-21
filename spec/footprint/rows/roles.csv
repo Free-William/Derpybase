@@ -1,0 +1,4 @@
+id,label,means
+core,Core,"Needs only the rows, the spec, a standard library and a browser; kept small and tight"
+module,Module,"Ours and swappable: added, replaced or improved without touching the rest"
+adapter,Adapter,"Talks to an outside tool's formats or engine, which we don't control; kept thin"

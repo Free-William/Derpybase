@@ -6,7 +6,9 @@ and semantic layers that get created. The definition and its parts are rows in s
 - definition.csv: the sentences (short, long, belongs, small);
 - stages.csv: inputs, ETL, store, semantic layers, outputs, trail;
 - kinds.csv: the three ways a part belongs (owned rows, generated, described);
-- parts.csv: every part, its stage, how it belongs, how far it is built, where it lives and its test;
+- roles.csv: core (tight), module (swappable) or adapter (talks to an outside tool, kept thin);
+- parts.csv: every part, its stage, how it belongs, its role, how far it is built, where it lives, its test,
+  and how it goes beyond the usual version of it;
 - targets.csv: which file shows which form of it.
 
 Writes the text between <!-- footprint:start --> and <!-- footprint:end --> in every target file,
@@ -42,6 +44,7 @@ def load(root=ROOT):
     kinds = read('kinds.csv', root)
     parts = sorted(read('parts.csv', root), key=lambda r: int(r['order']))
     targets = read('targets.csv', root)
+    d['_roles'] = read('roles.csv', root)
     return d, stages, kinds, parts, targets
 
 
@@ -51,7 +54,7 @@ def rel(src, dst):
 
 def problems(d, stages, kinds, parts, targets, root=ROOT):
     out = []
-    for k in ('term', 'short', 'long', 'belongs', 'small'):
+    for k in ('term', 'short', 'long', 'belongs', 'modular', 'small'):
         if not d.get(k, '').strip():
             out.append(f'definition.csv has no {k}')
     sids = {s['id'] for s in stages}
@@ -66,6 +69,10 @@ def problems(d, stages, kinds, parts, targets, root=ROOT):
             out.append(f'{pid}: unknown stage {p["stage"]}')
         if p['kept_as'] not in kids:
             out.append(f'{pid}: unknown kept_as {p["kept_as"]}')
+        if p['role'] not in {r['id'] for r in d['_roles']}:
+            out.append(f'{pid}: unknown role {p["role"]}')
+        if not p.get('beyond', '').strip():
+            out.append(f'{pid}: say how it goes beyond the usual version (beyond)')
         if p['today'] not in TODAY:
             out.append(f'{pid}: today must be one of {"|".join(TODAY)}')
         if not os.path.exists(os.path.join(root, p['where'])):
@@ -107,6 +114,10 @@ def counts(parts):
     return f"{len(parts)} parts: {c['built']} built with a test, {c['partial']} partly built, {c['proposed']} proposed"
 
 
+def role_counts(d, parts):
+    return ', '.join(f"{sum(p['role'] == r['id'] for p in parts)} {r['label'].lower()}" for r in d['_roles'])
+
+
 def picture(src):
     return (f'<p align="center"><img src="{rel(src, SVG)}" width="760" alt="The parts of a DERPYBase in six columns, inputs, '
             'ETL, store, semantic layers, outputs and trail, each part coloured by whether the DERPYBase owns it as rows, '
@@ -114,16 +125,19 @@ def picture(src):
 
 
 def table(src, d, stages, kinds, parts):
-    out = [f"**What a DERPYBase is.** {d['short']}", '', d['long'], '', d['belongs'], '', d['small'], '',
+    roles = {r['id']: r for r in d['_roles']}
+    out = [f"**What a DERPYBase is.** {d['short']}", '', d['long'], '', d['belongs'], '', d['modular'], '', d['small'], '',
            picture(src), '', f'How each part belongs: {kinds_line(kinds)}.', '',
-           '| Stage | Part | What it is | Belongs as | Today | Where | Spec |', '|---|---|---|---|---|---|---|']
+           'Its role: ' + '; '.join(f"**{r['label']}**: {r['means'][0].lower() + r['means'][1:]}" for r in d['_roles']) + f' ({role_counts(d, parts)}).', '',
+           '| Stage | Part | What it is | Beyond the usual | Belongs as | Role | Today | Where | Spec |', '|---|---|---|---|---|---|---|---|---|']
     labels = {k['id']: k['label'] for k in kinds}
     for s, ps in by_stage(stages, parts):
         for p in ps:
             where = f"[{posixpath.basename(p['where'])}]({rel(src, p['where'])})"
             if p['check']:
                 where += f" · [test]({rel(src, p['check'])})"
-            out.append(f"| {s['label']} | {p['part']} | {p['what']} | {labels.get(p['kept_as'], p['kept_as'])} | {p['today']} | {where} | {p['spec']} |")
+            role = roles.get(p['role'], {'label': p['role']})['label']
+            out.append(f"| {s['label']} | {p['part']} | {p['what']} | {p['beyond']} | {labels.get(p['kept_as'], p['kept_as'])} | {role} | {p['today']} | {where} | {p['spec']} |")
     out += ['', counts(parts) + '. Every row is checked in CI: its file and test exist, and a part called built names its test.']
     return '\n'.join(out)
 
@@ -134,10 +148,10 @@ def render_form(form, src, d, stages, kinds, parts):
         return table(src, d, stages, kinds, parts)
     if form in ('brief', 'spec'):
         return '\n'.join([f"**What a DERPYBase is.** {d['short']}", '', d['long'], '', picture(src), '', stage_lines(stages, parts), '',
-                          d['belongs'], '', d['small'], '',
-                          f"Every part, how it belongs and how far it is built: [the footprint]({more}) ({counts(parts)})."])
+                          d['belongs'], '', d['modular'], '', d['small'], '',
+                          f"Every part, how it belongs, its role, how it goes beyond the usual and how far it is built: [the footprint]({more}) ({counts(parts)}; {role_counts(d, parts)})."])
     if form == 'glossary':
-        return f"**DERPYBase (a DERPYBase).** {d['short']} {d['belongs']} See [the footprint]({more}) for every part."
+        return f"**DERPYBase (a DERPYBase).** {d['short']} {d['belongs']} {d['modular']} See [the footprint]({more}) for every part."
     if form == 'agents':
         return f"**A DERPYBase means the whole footprint, not only the store.** {d['short']} Every part, and how far each is built, is in [the footprint]({more})."
     if form == 'llms':
@@ -178,6 +192,8 @@ def svg(stages, kinds, parts):
             line, fill = COLOURS.get(p['kept_as'], ('#4a5665', '#ffffff'))
             dash = '' if p['today'] == 'built' else ' stroke-dasharray="5 4"'
             o.append(f'<rect x="{x + 8}" y="{y}" width="{cw - 16}" height="{rh - 8}" rx="7" fill="{fill}" stroke="{line}" stroke-width="1.6"{dash}/>')
+            if p.get('role') == 'adapter':
+                o.append(f'<rect x="{x + 8}" y="{y + 6}" width="5" height="{rh - 20}" rx="2" fill="#4a5665"/>')
             words, lines, cur = p['part'].split(), [], ''
             for wd in words:
                 if len(cur) + len(wd) + 1 > 26 and cur:
@@ -197,6 +213,9 @@ def svg(stages, kinds, parts):
         lx += 130
     o.append(f'<rect x="{lx}" y="{ly}" width="16" height="12" rx="3" fill="#fff" stroke="#4a5665" stroke-width="1.6" stroke-dasharray="5 4"/>')
     o.append(f'<text class="s" x="{lx + 22}" y="{ly + 10}">dashed: partly built or proposed</text>')
+    lx += 220
+    o.append(f'<rect x="{lx}" y="{ly}" width="5" height="12" rx="2" fill="#4a5665"/>')
+    o.append(f'<text class="s" x="{lx + 12}" y="{ly + 10}">bar: adapter to an outside tool</text>')
     o.append(f'<text class="s" x="{w - gap}" y="{ly + 10}" text-anchor="end">Drawn from spec/footprint/rows by spec/footprint/build.py</text>')
     o.append('</svg>')
     return '\n'.join(o) + '\n'

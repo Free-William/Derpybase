@@ -53,18 +53,31 @@ class Footprint(unittest.TestCase):
 
     def test_built_without_a_test_is_refused(self):
         root = copy_root()
-        edit(root, 'parts.csv', 'generated,built,kernel/bi_roundtrip.py,kernel/test_bi_roundtrip.py', 'generated,built,kernel/bi_roundtrip.py,')
+        edit(root, 'parts.csv', 'adapter,built,kernel/bi_roundtrip.py,kernel/test_bi_roundtrip.py', 'adapter,built,kernel/bi_roundtrip.py,')
         self.assertTrue(any('built needs a check' in b for b in build.render(root)[1]))
 
     def test_missing_file_unknown_kind_and_stage_are_refused(self):
         root = copy_root()
         edit(root, 'parts.csv', 'kernel/bi_roundtrip.py,kernel/test_bi_roundtrip.py', 'kernel/no_such.py,kernel/test_bi_roundtrip.py')
         edit(root, 'parts.csv', 'intake,7,etl,Intake', 'intake,7,elt,Intake')
-        edit(root, 'parts.csv', 'Plugin files,"The Tableau viz extension and Power BI custom visual that run our dashboards inside those tools",generated', 'Plugin files,"The Tableau viz extension and Power BI custom visual that run our dashboards inside those tools",borrowed')
+        edit(root, 'parts.csv', 'inside those tools,generated,adapter', 'inside those tools,borrowed,adapter')
         bad = build.render(root)[1]
         self.assertTrue(any('no_such.py does not exist' in b for b in bad), bad)
         self.assertTrue(any('unknown stage elt' in b for b in bad), bad)
         self.assertTrue(any('unknown kept_as borrowed' in b for b in bad), bad)
+
+    def test_role_and_beyond_are_required(self):
+        root = copy_root()
+        edit(root, 'parts.csv', ',core,built,kernel/derpybase_mini.py,kernel/test_derpybase_mini.py,1,', ',kernel,built,kernel/derpybase_mini.py,kernel/test_derpybase_mini.py,1,')
+        edit(root, 'parts.csv', 'Refused attempts get receipts too', '')
+        bad = build.render(root)[1]
+        self.assertTrue(any('unknown role kernel' in b for b in bad), bad)
+        self.assertTrue(any('receipts: say how it goes beyond' in b for b in bad), bad)
+
+    def test_the_store_is_one_part_not_the_definition(self):
+        d, *_ = build.load()
+        self.assertFalse(d['short'].startswith('A DERPYBase is one curated store'))
+        self.assertIn('not the whole of it', d['long'])
 
     def test_a_hand_edit_inside_a_block_is_stale(self):
         root = copy_root()

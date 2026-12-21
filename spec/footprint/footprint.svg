@@ -17,6 +17,7 @@
 <text class="p" x="32" y="182">Documents, requirements</text>
 <text class="p" x="32" y="196">and source SQL</text>
 <rect x="22" y="212" width="180" height="38" rx="7" fill="#e8f0fa" stroke="#2f6fb3" stroke-width="1.6"/>
+<rect x="22" y="218" width="5" height="26" rx="2" fill="#4a5665"/>
 <text class="p" x="32" y="235">Layers people already have</text>
 <rect x="22" y="258" width="180" height="38" rx="7" fill="#fbf0de" stroke="#9a5b00" stroke-width="1.6" stroke-dasharray="5 4"/>
 <text class="p" x="32" y="274">Sources read where they</text>
@@ -34,6 +35,7 @@
 <rect x="232" y="166" width="180" height="38" rx="7" fill="#e8f0fa" stroke="#2f6fb3" stroke-width="1.6"/>
 <text class="p" x="242" y="189">The gate</text>
 <rect x="232" y="212" width="180" height="38" rx="7" fill="#fbf0de" stroke="#9a5b00" stroke-width="1.6"/>
+<rect x="232" y="218" width="5" height="26" rx="2" fill="#4a5665"/>
 <text class="p" x="242" y="228">Transforms beside a</text>
 <text class="p" x="242" y="242">pipeline</text>
 <rect x="434" y="14" width="196" height="350" rx="10" fill="#f5f7fa"/>
@@ -57,6 +59,7 @@
 <text class="p" x="662" y="136">Surfaces: every shape over</text>
 <text class="p" x="662" y="150">one tall table</text>
 <rect x="652" y="166" width="180" height="38" rx="7" fill="#e7f5ec" stroke="#2e8b57" stroke-width="1.6"/>
+<rect x="652" y="172" width="5" height="26" rx="2" fill="#4a5665"/>
 <text class="p" x="662" y="189">Models for other tools</text>
 <rect x="652" y="212" width="180" height="38" rx="7" fill="#fbf0de" stroke="#9a5b00" stroke-width="1.6" stroke-dasharray="5 4"/>
 <text class="p" x="662" y="228">An overlay on a layer you</text>
@@ -69,8 +72,10 @@
 <text class="p" x="872" y="90">Dashboards and Studio</text>
 <text class="p" x="872" y="104">views</text>
 <rect x="862" y="120" width="180" height="38" rx="7" fill="#e7f5ec" stroke="#2e8b57" stroke-width="1.6"/>
+<rect x="862" y="126" width="5" height="26" rx="2" fill="#4a5665"/>
 <text class="p" x="872" y="143">Plugin files</text>
 <rect x="862" y="166" width="180" height="38" rx="7" fill="#e7f5ec" stroke="#2e8b57" stroke-width="1.6"/>
+<rect x="862" y="172" width="5" height="26" rx="2" fill="#4a5665"/>
 <text class="p" x="872" y="189">Data exports</text>
 <rect x="862" y="212" width="180" height="38" rx="7" fill="#e7f5ec" stroke="#2e8b57" stroke-width="1.6"/>
 <text class="p" x="872" y="235">Pages and wikis</text>
@@ -93,5 +98,7 @@
 <text class="s" x="296" y="396">Described</text>
 <rect x="404" y="386" width="16" height="12" rx="3" fill="#fff" stroke="#4a5665" stroke-width="1.6" stroke-dasharray="5 4"/>
 <text class="s" x="426" y="396">dashed: partly built or proposed</text>
+<rect x="624" y="386" width="5" height="12" rx="2" fill="#4a5665"/>
+<text class="s" x="636" y="396">bar: adapter to an outside tool</text>
 <text class="s" x="1260" y="396" text-anchor="end">Drawn from spec/footprint/rows by spec/footprint/build.py</text>
 </svg>

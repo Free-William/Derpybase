@@ -115,9 +115,9 @@ On modules and templates (room 2026-11-27T08:51Z and 08:53Z, then my session):
 
 <!-- footprint:start -->
 <!-- Drawn from spec/footprint/rows by spec/footprint/build.py. Change the rows and rerun; don't edit this block. -->
-**What a DERPYBase is.** A DERPYBase is one curated store together with everything it takes in, every step that moves data into it, every semantic layer built over it and everything it sends out, each recorded in rows.
+**What a DERPYBase is.** A DERPYBase is everything one curation takes in, moves, builds and sends out: its inputs, its ETL, the store at its waist, the semantic layers built over it and its outputs, each recorded in rows.
 
-A DERPYBase isn't only the tall table at its waist. It is the whole footprint of one curation: the sources, deliveries and meaning that come in (inputs); intake, the view chain, the gate and the transforms beside it (ETL); the one tall store; every semantic layer generated over the store, from stars and wide tables to Tableau and Power BI models; and every output sent out, from dashboards and plugin files to exports, pages and packets for AI. The trail of receipts, holds and decisions ties them together.
+The tall table is the waist that makes the rest possible, not the whole of it. A DERPYBase also holds the sources, deliveries and meaning that come in (inputs); intake, the view chain, the gate and the transforms beside a pipeline (ETL); every semantic layer generated over the store, from stars and wide tables to Tableau and Power BI models; and every output sent out, from dashboards and plugin files to exports, pages and packets for AI. The trail of receipts, holds and decisions ties them together.
 
 <p align="center"><img src="footprint/footprint.svg" width="760" alt="The parts of a DERPYBase in six columns, inputs, ETL, store, semantic layers, outputs and trail, each part coloured by whether the DERPYBase owns it as rows, generates it or describes it, with a dashed edge on parts not fully built."></p>
 
@@ -130,9 +130,11 @@ A DERPYBase isn't only the tall table at its waist. It is the whole footprint of
 
 Each part belongs to the DERPYBase in one of three ways: as rows it owns, as a generated part whose recipe, version and receipt it owns, or as a description of something that lives in someone else's system. That is what lets any number be walked back to the source cell it came from, and any part be rebuilt, retired or handed on without losing its history; the parts table says how far each part is built.
 
+Apart from the adapters, which talk to outside tools we don't control and stay thin, every part is either a tight core piece or a module that can be swapped or improved on its own, and each one aims past what the usual version of it does. So making any one part better pays off everywhere it is used.
+
 It can still be small. One CSV and a script make a DERPYBase whose footprint is one input, one gate and one output, and it grows a part at a time through the same rows.
 
-Every part, how it belongs and how far it is built: [the footprint](footprint/README.md) (24 parts: 19 built with a test, 3 partly built, 2 proposed).
+Every part, how it belongs, its role, how it goes beyond the usual and how far it is built: [the footprint](footprint/README.md) (24 parts: 19 built with a test, 3 partly built, 2 proposed; 13 core, 6 module, 5 adapter).
 <!-- footprint:end -->
 
 **A pattern, not a product (Fable 352).** It's described the way the star schema is: a shape, a few rules and some habits, which anyone can apply with the tools they already have. It can be as small as one CSV and a script. Because the design comes first, the ETL comes with it. dbt, BI models and data-contract files are places it can send output to, not rivals.

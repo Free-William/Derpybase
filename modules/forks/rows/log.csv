@@ -1883,3 +1883,65 @@ at,by,item,attr,value
 2026-12-20T05:26:09Z,claude/feel-library,fork:feel-library-guidb,why,"Respects the site's terms; patterns come from sources we may use, and the gallery stays a place a person looks."
 2026-12-20T05:26:09Z,claude/feel-library,fork:feel-library-guidb,status,chosen
 2026-12-20T05:26:09Z,claude/feel-library,fork:feel-library-guidb/human-hints,verdict,chosen
+2026-12-18T21:43:23Z,claude/bitflags,fork:bitflag-forms,ask,"How should many yes/no facts about one entity (e.g. a member's 30 chronic conditions) be stored and served so they stay transposable, explainable and held-aware? (Will 2026-12-18)"
+2026-12-18T21:43:23Z,claude/bitflags,fork:bitflag-forms,where,branch:claude/bitflags
+2026-12-18T21:43:23Z,claude/bitflags,fork:bitflag-forms,stakes,reversible
+2026-12-18T21:43:23Z,claude/bitflags,fork:bitflag-forms,status,open
+2026-12-18T21:43:23Z,claude/bitflags,fork:bitflag-forms/planes-as-view,label,"Four packed planes (yes/known/held/approved) as a VIEW of the tall rows, decoded by flags.csv rows; gate G1-G9 incl. exact round trip; 0 wrong answers at 400k robots on SQLite and DuckDB"
+2026-12-18T21:43:23Z,claude/bitflags,fork:bitflag-forms/planes-as-view,depth,tried
+2026-12-18T21:43:23Z,claude/bitflags,fork:bitflag-forms/planes-as-view,evidence,branch:claude/bitflags
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/tall-only,label,"Keep tall rows only (today): exact, but 35x the SQLite footprint and 7-10x slower cohort questions at 400k"
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/tall-only,depth,tried
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/tall-only,evidence,branch:claude/bitflags
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/wide-columns,label,"One column per flag (BI classic): exact with text states and fastest in SQLite/DuckDB at 400k, but the schema changes whenever a flag is added"
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/wide-columns,depth,tried
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/wide-columns,evidence,branch:claude/bitflags
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/naive-int,label,"One int, yes bits only: smallest, but silently wrong for 38-47% of robots per question (held and not-recorded read as no; a NOT turns them into yes)"
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/naive-int,depth,tried
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/naive-int,evidence,branch:claude/bitflags
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/flag-major,label,"Transposed in memory: one bitset per flag across all entities (same bits, other axis); 3-4 ms per question at 400k in plain Python ints"
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/flag-major,depth,tried
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/flag-major,evidence,branch:claude/bitflags
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/planes-as-store,label,"Packed planes as the stored statement (kernel admits the int, unpacks to check): waits for the kernel freeze to lift"
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/planes-as-store,depth,named
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/planes-as-store,evidence,branch:claude/bitflags
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/tableau-helper-fields,label,Tableau composites reference per-flag helper calcs instead of inlining DIV/% (generated text is long today)
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/tableau-helper-fields,depth,named
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/tableau-helper-fields,evidence,branch:claude/bitflags
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms,chose,planes-as-view
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms,why,"Only form that is compact, schema-stable and exact incl. held/proposed; tall stays the truth so nothing in the kernel changes; wide stays an export option"
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms,status,chosen
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/planes-as-view,verdict,chosen
+2026-12-18T22:04:38Z,claude/bitflags,fork:bitflag-forms/coded-fields,label,"Coded fields (several bits holding an index into values.csv) beside flags: small dimensions packed, held/approved per field, cross-set questions; 49/49 checks"
+2026-12-18T22:04:38Z,claude/bitflags,fork:bitflag-forms/coded-fields,depth,tried
+2026-12-18T22:04:38Z,claude/bitflags,fork:bitflag-forms/coded-fields,evidence,branch:claude/bitflags
+2026-12-18T22:04:38Z,claude/bitflags,fork:bitflag-forms/prevalence-bit-order,label,"Bits numbered by how often they're set: -12% SQLite, -29% DuckDB at 400k; must be chosen before a set is sealed"
+2026-12-18T22:04:38Z,claude/bitflags,fork:bitflag-forms/prevalence-bit-order,depth,tried
+2026-12-18T22:04:38Z,claude/bitflags,fork:bitflag-forms/prevalence-bit-order,evidence,branch:claude/bitflags
+2026-12-18T22:04:39Z,claude/bitflags,fork:bitflag-forms/small-int-pieces,label,"Split lanes into SMALLINT/TINYINT pieces: no gain in SQLite (varints), +34% there with 4 pieces; DuckDB ~same"
+2026-12-18T22:04:39Z,claude/bitflags,fork:bitflag-forms/small-int-pieces,depth,tried
+2026-12-18T22:04:39Z,claude/bitflags,fork:bitflag-forms/small-int-pieces,evidence,branch:claude/bitflags
+2026-12-18T22:04:39Z,claude/bitflags,fork:bitflag-forms/negative-tricks,label,"Sign bit / offset into signed: +6% / +23% SQLite (negatives cost 8 bytes), +39% DuckDB for offset; use only for a full lane"
+2026-12-18T22:04:39Z,claude/bitflags,fork:bitflag-forms/negative-tricks,depth,tried
+2026-12-18T22:04:39Z,claude/bitflags,fork:bitflag-forms/negative-tricks,evidence,branch:claude/bitflags
+2026-12-18T22:15:21Z,claude/bitflags,fork:bitflag-forms/star-packed,label,"Packed planes / junk dim on the star side (200k robots, 1.6M facts): 1 join vs 3 for a bridge, 12 vs 40 physical columns vs wide; speed/size ~tie with wide; whole-member junk barely dedups (169k combos). Explored, know how; column key + value crosswalk covers most (Will 22:14Z)"
+2026-12-18T22:15:21Z,claude/bitflags,fork:bitflag-forms/star-packed,depth,tried
+2026-12-18T22:15:21Z,claude/bitflags,fork:bitflag-forms/star-packed,evidence,branch:claude/bitflags
+2026-12-19T00:33:54Z,claude/bitflags,fork:bitflag-forms/row-sorted,label,"Sort rows (known, yes) before writing column stores: -43% DuckDB, Parquet 2.4-3.3 B/row (Antigravity mine S5); beats bit renumbering there"
+2026-12-19T00:33:54Z,claude/bitflags,fork:bitflag-forms/row-sorted,depth,tried
+2026-12-19T00:33:54Z,claude/bitflags,fork:bitflag-forms/row-sorted,evidence,drive:Discussions/2026-12-18-bitflags-mine-antigravity-derpy
+2026-12-19T00:33:54Z,claude/bitflags,fork:bitflag-forms/bitweaving,label,"BitWeaving H/V for coded-field scans: 15-25x vs shift-and-mask in WASM, 1.5x in DuckDB SQL (Antigravity mine S2)"
+2026-12-19T00:33:54Z,claude/bitflags,fork:bitflag-forms/bitweaving,depth,tried
+2026-12-19T00:33:54Z,claude/bitflags,fork:bitflag-forms/bitweaving,evidence,drive:Discussions/2026-12-18-bitflags-mine-antigravity-derpy
+2026-12-19T00:33:54Z,claude/bitflags,fork:bitflag-forms/gray-codes,label,"Gray-code the coded fields: helps catalog-neighbour filters, hurts a real community filter; keep codes (Codex DERPY mine S11)"
+2026-12-19T00:33:54Z,claude/bitflags,fork:bitflag-forms/gray-codes,depth,tried
+2026-12-19T00:33:54Z,claude/bitflags,fork:bitflag-forms/gray-codes,evidence,drive:Discussions/2026-12-18-bitflags-mine-codex-derpy
+2026-12-19T00:33:55Z,claude/bitflags,fork:bitflag-forms/perfect-hash,label,Perfect hash for code lookup: accepted 76/76 unknown keys without exact check; use a plain dictionary (Codex DERPY mine S11)
+2026-12-19T00:33:55Z,claude/bitflags,fork:bitflag-forms/perfect-hash,depth,tried
+2026-12-19T00:33:55Z,claude/bitflags,fork:bitflag-forms/perfect-hash,evidence,drive:Discussions/2026-12-18-bitflags-mine-codex-derpy
+2026-12-19T22:12:47Z,claude/bitflags,fork:bitflag-forms/flag-major-kernels,label,"Questions lowered from lowering.csv to C, AVX-512, WebAssembly and WGSL over flag-major planes; 1M robots, 0 wrong, 15 us (C) / 36 us (WASM) vs 0.6-1.9 ms wide"
+2026-12-19T22:12:47Z,claude/bitflags,fork:bitflag-forms/flag-major-kernels,depth,tried
+2026-12-19T22:12:47Z,claude/bitflags,fork:bitflag-forms/flag-major-kernels,evidence,branch:claude/bitflags
+2026-12-19T22:12:47Z,claude/bitflags,fork:bitflag-forms/ops-own-copy,label,ops.csv keeps its own both/any of/not formulas instead of Derpish lowering.csv (dropped: two copies of one rule)
+2026-12-19T22:12:47Z,claude/bitflags,fork:bitflag-forms/ops-own-copy,depth,tried
+2026-12-19T22:12:47Z,claude/bitflags,fork:bitflag-forms/ops-own-copy,evidence,branch:claude/bitflags

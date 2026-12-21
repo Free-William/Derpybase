@@ -14,3 +14,23 @@ every where,high,Whether everything passes a test: a check that ends a loop earl
 share where,high,The exact share that passes a test: a rate said in one step.,"how many there are in those of {1} for which {2}, out of how many there are in {1}",keep|count|out of
 average of,high,Adds a list and divides by its size: two steps every summary needs.,"{1} all added up, divided by how many there are in {1}",add up|count|divided by
 count by,high,Groups a list and counts each group: the most common pair of steps.,count for each pile of {1} put into groups by {2},group|each pile|count
+count different,high,How many different things are in a list: dropping repeats and counting said as one step.,"how many there are in {1}, without repeats",without repeats|count
+hand to,high,"an act is a row (act, who, what, when), so the workflow is data and who did what is read from the rows, never code.","a row with its act set to ""hand to"", its who set to {1} and its what set to {2}",new row
+ask,high,"an act is a row (act, who, what, when), so the workflow is data and who did what is read from the rows, never code.","a row with its act set to ""ask"", its who set to {1} and its what set to {2}",new row
+tell,high,"an act is a row (act, who, what, when), so the workflow is data and who did what is read from the rows, never code.","a row with its act set to ""tell"", its who set to {1} and its what set to {2}",new row
+remind,high,"an act is a row (act, who, what, when), so the workflow is data and who did what is read from the rows, never code.","a row with its act set to ""remind"", its who set to {1}, its what set to {2} and its when set to {3}",new row
+wait for,high,"Waiting is a stage with a limit; past the limit the outcome is held, not guessed.","a row with its act set to ""wait for"", its what set to {1} and its within set to {2}",new row
+every,high,A program nobody calls is half a workflow; a clock starts it.,"a row with its act set to ""every"", its when set to {1} and its what set to {2}",new row
+when,high,"An event starts a stage, as a clock does.","a row with its act set to ""when"", its when set to {1} and its what set to {2}",new row
+by,high,A deadline is not a start: by keeps when it must be done apart from when it starts.,{1} with its by set to {2},with
+because,high,The why of an act was lost every time; it is a column on the act row.,{1} with its why set to {2},with
+until,high,"A repeat bounded by an event, said out loud, like up to n tries is bounded by a count.","a row with its act set to ""until"", its when set to {1} and its what set to {2}",new row|with
+came in time,high,"A wait that runs out holds, never guesses; the host says how long it took.","the what of {1} when {2} is at most its within, and if not, held",either|field|at least|held when
+do,high,"Most acts have no named doer: publish, reopen the task. The doer is whoever runs the program.","a row with its act set to ""do"" and its what set to {1}",new row|with
+message,high,"A message has a channel: a text, an email. tell has none.","a row with its act set to ""message"", its who set to {1}, its what set to {2} and its how set to {3}",new row|with
+nearest of,high,nearest open site was written as next after; nearest is the first in order of distance.,the first of {1} in order of {2},first of|in order of
+lasting,high,A state that lasts (hold the price for ten days) had no word.,{1} with its lasts set to {2},with
+ahead of,high,An offset before an event (start the click two bars before I come in); units such as bars stay in packs.,{1} with its before set to {2} and its lead set to {3},with
+undo,high,Undo is a new row pointing at the act it reverses; keep and not leave out what must stay (the refund).,"a row with its act set to ""undo"" and its what set to {1}",new row|with
+according to,high,Where a fact came from was lost: the source stays beside the value as a field the reader sees.,a row with its value set to {1} and its source set to {2},new row|with
+allowed only for,high,Who is allowed (only the duty manager may change it) was the biggest loss.,{1} with its only set to {2},with

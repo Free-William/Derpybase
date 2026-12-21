@@ -1,0 +1,18 @@
+signal,kind,becomes,question,why
+each,group,group,"Do you want one answer for each {after}, or one answer overall?","A slot that says 'each' hides a grouping step (Spider: 'how many singers are from each country' is count by, not count where)."
+per,group,group,"Do you want one answer per {after}, or one answer overall?",The same as each.
+for every,group,group,"Do you want one answer for every {after}, or one answer overall?",The same as each.
+and,two,both,"That's two asks: {before}, and {after}. Shall I answer both?","Two measures in one ask ('the average and maximum age') are two answers; the middleman splits them, never squashes them into one."
+that,filter,keep,"Which {before} count: only those that {after}?",A relative clause is a keep step before the High word.
+who,filter,keep,"Which {before} count: only those who {after}?",The same as that.
+which,filter,keep,"Which {before} count: only those which {after}?",The same as that.
+with,filter,keep,"Which {before} count: only those with {after}?",A with-phrase is a keep step.
+where,filter,keep,"Which {before} count: only those where {after}?",The same as that.
+before,filter,keep,"Which {before} count: only those before {after}?",A time bound is a keep step.
+after,filter,keep,"Which {before} count: only those after {after}?",A time bound is a keep step.
+greater than,filter,keep,"Which {before} count: only those greater than {after}?",A comparison is a keep step.
+more than,filter,keep,"Which {before} count: only those with more than {after}?",A comparison is a keep step.
+less than,filter,keep,"Which {before} count: only those with less than {after}?",A comparison is a keep step.
+from,filter,keep,"Which {before} count: only those from {after}?",A from-phrase narrows the list.
+in,filter,keep,"Which {before} count: only those in {after}?",An in-phrase narrows the list.
+of,field,field,"Is {before} the thing to measure on each of {after}?","'the average weight of cars': weight is the field, cars the list."

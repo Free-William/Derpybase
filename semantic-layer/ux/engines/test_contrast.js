@@ -261,11 +261,16 @@ const MEASURE = async ({ png, hidePng, mode }) => {
         /* a page shot clipped to the cards: an element shot waits for the cards to hold still, and the live HUD line under
            each chart never does on a slow runner (CI timed out) */
         await p.evaluate(() => window.scrollTo(0, 0));
+        /* hold the light still while it is measured: Arcade's loops kept a 2-core runner's GPU emulation so busy that
+           a screenshot timed out. The canvas keeps the last frame drawn; the loop resumes after. */
+        await p.evaluate(() => { window.__raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; });
+        await p.waitForTimeout(150);
         const snap = async () => (await p.screenshot({ clip: await cards.boundingBox(), fullPage: true })).toString('base64');
         const png = await snap();
         await p.addStyleTag({ content: '#cards svg text{visibility:hidden!important}' }).then(h => h.evaluate(e => e.id = 'hide-text'));
         const hidePng = await snap();
         await p.evaluate(() => document.getElementById('hide-text').remove());
+        await p.evaluate(() => { if (window.__raf) window.requestAnimationFrame = window.__raf; });
         if (captures) {
           const stem = path.join(captures, mode + '-' + kind);
           fs.writeFileSync(stem + '.png', Buffer.from(png, 'base64'));

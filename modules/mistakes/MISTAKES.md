@@ -185,6 +185,17 @@ The setting stopped it: a missing install, a tool's own rule nobody knew, a limi
 Source rows nobody has filed yet (check MK3). Tag each in rows/tags.csv or set it aside in rows/skips.csv.
 
 - blind D22
+- blind A01
+- blind A02
+- blind A03
+- blind A04
+- blind A05
+- blind A06
+- blind A07
+- blind A08
+- blind A09
+- blind A10
+- blind A11
 - forks b21-kick/dropout
 - forks walk-to-rows/function-level
 - forks walk-to-rows/sampled-conversion

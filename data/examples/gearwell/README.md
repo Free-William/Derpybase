@@ -54,14 +54,16 @@ NPIs, name-variant twins, one month of amounts in cents, a byte-order mark, and 
 `answer_key/busters_planted.csv` says where each one was planted.
 
 **Blind busters.** Two Codex agents (one on BEAST, one on DERPY) each read the spec without `busters.csv` and wrote
-their own: 46 rows in [`spec/busters-blind.csv`](spec/busters-blind.csv), with where they came from, the nearest of
+their own: 46 rows (57 with the third family's round below) in [`spec/busters-blind.csv`](spec/busters-blind.csv), with where they came from, the nearest of
 ours (`ours`) and whether to plant them next. They fall into 27 themes. Both agents found 17 of the 25 in the first round on their own.
 Eight have no match in B01 to B45: a capitation payment moved between rate cells that nets to zero, a risk adjustment
 spanning prior months, one assessment carrying two people's ids, a doctor changing groups with a late posting, the
 ordering doctor versus the paid supplier, header, line and diagnosis rows fanning out in a join, claims paid versus
 cash settled, and an aged rate cell on a robot who is still 64 (row D21, which our own simulator had made by
-accident: it drew the birth month after the birth year, so 289 aged entrants are 64 in their first month). Nine themes are marked to plant next. Both agents are the same model family, so a third family's round
-is still owed.
+accident: it drew the birth month after the birth year, so 289 aged entrants are 64 in their first month). Nine themes are marked to plant next. Both agents are the same model family. The third family's round came from Antigravity (Gemini) on DERPY,
+sealed before it read our lists: 11 more rows, A01 to A11. Most are slips in our own simulator that now act as
+busters (contacts filed in the wrong month, disabled robots scored with aged segments, risk pay during hospice).
+A01 corrupted the answer key itself (no age factor for 65 to 69), so it is fixed rather than kept.
 
 The last six months (June to November 2026) are meant to be loaded one at a time, in order: each changes the past
 (late death reports, retro terms that recoup capitation, the July mid-year risk update, the August final

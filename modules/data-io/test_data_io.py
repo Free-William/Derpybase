@@ -933,11 +933,21 @@ class UTF8LocaleSafety(Base):
     """Non-ASCII UTF-8 round-trips cleanly even when Python's default locale encoding is ASCII or cp1252."""
 
     def test_utf8_roundtrip_under_non_utf8_default_locale(self):
-        script = r"""
+        script = r"""# -*- coding: utf-8 -*-
 import csv, json, os, sys
 sys.path.insert(0, sys.argv[1])
 tmp = sys.argv[2]
+force_ascii_fs = len(sys.argv) > 3 and sys.argv[3] == "ascii-fs"
 import bring_in, dlt_bridge, io_core as ioc, readers, send_out
+
+if force_ascii_fs:
+    can_utf8_fs = False
+else:
+    try:
+        os.fsencode("データ")
+        can_utf8_fs = True
+    except UnicodeEncodeError:
+        can_utf8_fs = False
 
 # 1. read_levels with non-ASCII UTF-8 text
 levels_p = os.path.join(tmp, "levels.csv")
@@ -946,13 +956,14 @@ with open(levels_p, "w", encoding="utf-8", newline="") as f:
 lvls = bring_in.read_levels(levels_p)
 assert lvls[0]["label"] == "仮想" and lvls[0]["meaning"] == "意味の説明", lvls
 
-# 2. CSV source with Japanese directory & values, CLI plan (writes mapping.csv + review.md), approve, load (records delivery)
-src_dir = os.path.join(tmp, "データ")
+# 2. CSV source with Japanese column/values (and Japanese dir when fs encoding allows),
+#    CLI plan (writes mapping.csv + review.md), approve, load (records delivery)
+src_dir = os.path.join(tmp, "データ" if can_utf8_fs else "data")
 os.makedirs(src_dir, exist_ok=True)
 src = os.path.join(src_dir, "patients.csv")
 with open(src, "w", encoding="utf-8", newline="") as f:
     w = csv.writer(f, lineterminator="\n")
-    w.writerow(["member_id", "city", "note"])
+    w.writerow(["member_id", "city", "患者名"])
     w.writerow(["M1", "東京都", "田中太郎"])
     w.writerow(["M2", "大阪市", "佐藤花子"])
 
@@ -961,14 +972,17 @@ assert bring_in.main(["plan", src, plan_dir]) == 0
 mpath = os.path.join(plan_dir, "mapping.csv")
 with open(os.path.join(plan_dir, "review.md"), encoding="utf-8") as f:
     rev = f.read()
-    assert "データ" in rev and "city" in rev, rev
+    assert "患者名" in rev and "city" in rev, rev
+    if can_utf8_fs:
+        assert "データ" in rev, rev
 
 bring_in.approve(mpath, "patients.member_id", by="tester", role="key")
 bring_in.approve(mpath, "patients.city", by="tester", attr="city", meaning="都市名（日本語）", type="text")
-bring_in.approve(mpath, "patients.note", by="tester", attr="note", meaning="備考・氏名", type="text")
+bring_in.approve(mpath, "patients.患者名", by="tester", attr="patient_name", meaning="備考・氏名", type="text")
 
 mapping = ioc.read_mapping(mpath)
 assert mapping[("patients", "city")]["meaning"] == "都市名（日本語）", mapping
+assert mapping[("patients", "患者名")]["meaning"] == "備考・氏名", mapping
 
 store = os.path.join(tmp, "store.db")
 load_dir = os.path.join(tmp, "load")
@@ -976,15 +990,20 @@ os.makedirs(load_dir, exist_ok=True)
 bring_in.load(src, mpath, store, out_dir=load_dir)
 deliveries = bring_in.read_deliveries(mpath)
 assert len(deliveries) == 1 and deliveries[0]["stream"] == "patients", deliveries
+assert "患者名" in deliveries[0]["columns"], deliveries
 
-# 3. Record delivery with non-ASCII source path and column names
-jp_src = os.path.join(tmp, "配信_日本語.csv")
+# 3. Record delivery with non-ASCII source string, column names, and batch
+jp_src = os.path.join(tmp, "配信_日本語.csv" if can_utf8_fs else "delivery_jp.csv")
 with open(jp_src, "w", encoding="utf-8", newline="") as f:
     f.write("id,患者名\n1,高橋\n")
 _u, jp_streams = readers.open_source(jp_src)
-bring_in.record_delivery(mpath, jp_src, jp_streams[0], {"batch": "b-日本語"}, ioc.NOW)
+recorded_source = jp_src if can_utf8_fs else "https://example.invalid/配信_日本語.csv"
+bring_in.record_delivery(mpath, recorded_source, jp_streams[0], {"batch": "b-日本語"}, ioc.NOW)
 deliveries2 = bring_in.read_deliveries(mpath)
-assert any("配信_日本語.csv" in d["source"] and "患者名" in d["columns"] for d in deliveries2), deliveries2
+assert any(
+    "配信_日本語.csv" in d["source"] and "患者名" in d["columns"] and d["batch"] == "b-日本語"
+    for d in deliveries2
+), deliveries2
 
 # 4. CSV, JSONL, and Singer exports + CSVW sidecar read-back
 csv_out = os.path.join(tmp, "out_csv")
@@ -995,8 +1014,11 @@ assert len(csv_files) == 1, r_csv["files"]
 _u2, back_streams = readers.open_source(os.path.join(csv_out, csv_files[0]))
 vals = {r["city"] for r in back_streams[0].rows}
 assert vals == {"東京都", "大阪市"}, vals
+names = {r["patient_name"] for r in back_streams[0].rows}
+assert names == {"田中太郎", "佐藤花子"}, names
 notes = {c["name"]: c.get("comment") for c in back_streams[0].columns}
 assert notes.get("city") == "都市名（日本語）", notes
+assert notes.get("patient_name") == "備考・氏名", notes
 
 jl_out = os.path.join(tmp, "out_jl")
 r_jl = send_out.send(store, "jsonl:" + jl_out, out=os.path.join(tmp, "r_jl"))
@@ -1022,10 +1044,21 @@ ab_notes = {c["name"]: c.get("comment") for c in ab_streams[0].columns}
 assert ab_notes.get("name") == "商品名", ab_notes
 print("UTF8_OK")
 """
-        env = dict(os.environ, PYTHONUTF8="0", PYTHONCOERCECLOCALE="0", LC_ALL="C", LANG="C")
-        r = subprocess.run([sys.executable, "-c", script, HERE, self.tmp], env=env, capture_output=True, text=True, encoding="utf-8")
-        self.assertEqual(r.returncode, 0, r.stdout + "\n" + r.stderr)
-        self.assertIn("UTF8_OK", r.stdout)
+        probe_path = os.path.join(self.tmp, "utf8_locale_probe.py")
+        with open(probe_path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(script)
+        cases = [
+            ("c_locale", dict(os.environ, PYTHONUTF8="0", PYTHONCOERCECLOCALE="0", LC_ALL="C", LANG="C"), []),
+            ("c_locale_ascii_fs", dict(os.environ, PYTHONUTF8="0", PYTHONCOERCECLOCALE="0", LC_ALL="C", LANG="C"), ["ascii-fs"]),
+            ("utf8_locale", dict(os.environ, PYTHONUTF8="1"), []),
+        ]
+        for name, env, extra in cases:
+            run_tmp = os.path.join(self.tmp, name)
+            os.makedirs(run_tmp, exist_ok=True)
+            r = subprocess.run([sys.executable, probe_path, HERE, run_tmp] + extra,
+                               env=env, capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(r.returncode, 0, "%s failed:\n%s\n%s" % (name, r.stdout, r.stderr))
+            self.assertIn("UTF8_OK", r.stdout, name)
 
 
 if __name__ == "__main__":

@@ -113,7 +113,8 @@ class Licences(unittest.TestCase):
         reg = {r["id"]: r for r in ioc.read_registry()}
         named = set()
         for f in ("readers.py", "send_out.py", "bring_in.py", "demo.py"):
-            src = open(os.path.join(HERE, f)).read()
+            with open(os.path.join(HERE, f), encoding="utf-8") as fh:
+                src = fh.read()
             named |= {x for x in reg if '"%s"' % x in src}
         used = set(sum(send_out.CONNECTOR.values(), []))
         for cid in used | {"csv-stdlib", "jsonl-stdlib", "arrow-pyarrow", "duckdb-files", "xlsx-openpyxl", "sqlite-stdlib",
@@ -135,7 +136,9 @@ class Licences(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(HERE, "..", "..", "semantic-layer", "ux", "pagekit", "pagekit.py")))
         stdlib = set(sys.stdlib_module_names)
         for p in glob.glob(os.path.join(HERE, "*.py")) + glob.glob(os.path.join(HERE, "fixtures", "*.py")):
-            for node in ast.walk(ast.parse(open(p).read())):
+            with open(p, encoding="utf-8") as fh:
+                tree = ast.parse(fh.read())
+            for node in ast.walk(tree):
                 names = [a.name for a in node.names] if isinstance(node, ast.Import) else \
                         [node.module] if isinstance(node, ast.ImportFrom) and node.module else []
                 for n in names:
@@ -924,6 +927,105 @@ class Postgres(Base):
             send_out.send(self.store_path, "dlt:postgres?dataset=derpy_io_foreign", out=os.path.join(self.tmp, "r"))
         with self.assertRaises(ioc.IORefused):
             send_out.send(self.store_path, "dlt:postgres?dataset=public", out=os.path.join(self.tmp, "r"))
+
+
+class UTF8LocaleSafety(Base):
+    """Non-ASCII UTF-8 round-trips cleanly even when Python's default locale encoding is ASCII or cp1252."""
+
+    def test_utf8_roundtrip_under_non_utf8_default_locale(self):
+        script = r"""
+import csv, json, os, sys
+sys.path.insert(0, sys.argv[1])
+tmp = sys.argv[2]
+import bring_in, dlt_bridge, io_core as ioc, readers, send_out
+
+# 1. read_levels with non-ASCII UTF-8 text
+levels_p = os.path.join(tmp, "levels.csv")
+with open(levels_p, "w", encoding="utf-8", newline="") as f:
+    f.write("order,level,label,meaning,action\n1,virtual,仮想,意味の説明,操作\n")
+lvls = bring_in.read_levels(levels_p)
+assert lvls[0]["label"] == "仮想" and lvls[0]["meaning"] == "意味の説明", lvls
+
+# 2. CSV source with Japanese directory & values, CLI plan (writes mapping.csv + review.md), approve, load (records delivery)
+src_dir = os.path.join(tmp, "データ")
+os.makedirs(src_dir, exist_ok=True)
+src = os.path.join(src_dir, "patients.csv")
+with open(src, "w", encoding="utf-8", newline="") as f:
+    w = csv.writer(f, lineterminator="\n")
+    w.writerow(["member_id", "city", "note"])
+    w.writerow(["M1", "東京都", "田中太郎"])
+    w.writerow(["M2", "大阪市", "佐藤花子"])
+
+plan_dir = os.path.join(tmp, "plan")
+assert bring_in.main(["plan", src, plan_dir]) == 0
+mpath = os.path.join(plan_dir, "mapping.csv")
+with open(os.path.join(plan_dir, "review.md"), encoding="utf-8") as f:
+    rev = f.read()
+    assert "データ" in rev and "city" in rev, rev
+
+bring_in.approve(mpath, "patients.member_id", by="tester", role="key")
+bring_in.approve(mpath, "patients.city", by="tester", attr="city", meaning="都市名（日本語）", type="text")
+bring_in.approve(mpath, "patients.note", by="tester", attr="note", meaning="備考・氏名", type="text")
+
+mapping = ioc.read_mapping(mpath)
+assert mapping[("patients", "city")]["meaning"] == "都市名（日本語）", mapping
+
+store = os.path.join(tmp, "store.db")
+load_dir = os.path.join(tmp, "load")
+os.makedirs(load_dir, exist_ok=True)
+bring_in.load(src, mpath, store, out_dir=load_dir)
+deliveries = bring_in.read_deliveries(mpath)
+assert len(deliveries) == 1 and deliveries[0]["stream"] == "patients", deliveries
+
+# 3. Record delivery with non-ASCII source path and column names
+jp_src = os.path.join(tmp, "配信_日本語.csv")
+with open(jp_src, "w", encoding="utf-8", newline="") as f:
+    f.write("id,患者名\n1,高橋\n")
+_u, jp_streams = readers.open_source(jp_src)
+bring_in.record_delivery(mpath, jp_src, jp_streams[0], {"batch": "b-日本語"}, ioc.NOW)
+deliveries2 = bring_in.read_deliveries(mpath)
+assert any("配信_日本語.csv" in d["source"] and "患者名" in d["columns"] for d in deliveries2), deliveries2
+
+# 4. CSV, JSONL, and Singer exports + CSVW sidecar read-back
+csv_out = os.path.join(tmp, "out_csv")
+r_csv = send_out.send(store, "csv:" + csv_out, out=os.path.join(tmp, "r_csv"))
+assert all(t["read_back_matches"] for t in r_csv["tables"]), r_csv
+csv_files = [p for p in r_csv["files"] if p.endswith(".csv") and not os.path.basename(p).startswith("derpy_")]
+assert len(csv_files) == 1, r_csv["files"]
+_u2, back_streams = readers.open_source(os.path.join(csv_out, csv_files[0]))
+vals = {r["city"] for r in back_streams[0].rows}
+assert vals == {"東京都", "大阪市"}, vals
+notes = {c["name"]: c.get("comment") for c in back_streams[0].columns}
+assert notes.get("city") == "都市名（日本語）", notes
+
+jl_out = os.path.join(tmp, "out_jl")
+r_jl = send_out.send(store, "jsonl:" + jl_out, out=os.path.join(tmp, "r_jl"))
+assert all(t["read_back_matches"] for t in r_jl["tables"]), r_jl
+
+singer_p = os.path.join(tmp, "out.singer.jsonl")
+r_sg = send_out.send(store, "singer:" + singer_p, out=os.path.join(tmp, "r_sg"))
+assert all(t["read_back_matches"] for t in r_sg["tables"]), r_sg
+jp_singer = os.path.join(tmp, "jp.singer.jsonl")
+with open(jp_singer, "w", encoding="utf-8") as f:
+    f.write(json.dumps({"type": "SCHEMA", "stream": "jp", "schema": {"properties": {"都市": {"type": "string", "description": "都市名"}}}}, ensure_ascii=False) + "\n")
+assert dlt_bridge._last_schema(jp_singer) == ("都市",)
+
+# 5. Airbyte catalog JSON with non-ASCII description
+cat_p = os.path.join(tmp, "catalog.json")
+ab_p = os.path.join(tmp, "records.jsonl")
+ioc.write_json(cat_p, {"streams": [{"name": "items", "json_schema": {"properties": {"name": {"type": "string", "description": "商品名"}}}}]})
+with open(ab_p, "w", encoding="utf-8") as f:
+    f.write(json.dumps({"type": "RECORD", "record": {"stream": "items", "data": {"name": "緑茶"}}}, ensure_ascii=False) + "\n")
+_u3, ab_streams = readers.open_source("airbyte:" + ab_p + "?catalog=" + cat_p)
+assert ab_streams[0].rows[0]["name"] == "緑茶"
+ab_notes = {c["name"]: c.get("comment") for c in ab_streams[0].columns}
+assert ab_notes.get("name") == "商品名", ab_notes
+print("UTF8_OK")
+"""
+        env = dict(os.environ, PYTHONUTF8="0", PYTHONCOERCECLOCALE="0", LC_ALL="C", LANG="C")
+        r = subprocess.run([sys.executable, "-c", script, HERE, self.tmp], env=env, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(r.returncode, 0, r.stdout + "\n" + r.stderr)
+        self.assertIn("UTF8_OK", r.stdout)
 
 
 if __name__ == "__main__":

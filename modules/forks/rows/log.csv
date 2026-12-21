@@ -1945,6 +1945,58 @@ at,by,item,attr,value
 2026-12-19T22:12:47Z,claude/bitflags,fork:bitflag-forms/ops-own-copy,label,ops.csv keeps its own both/any of/not formulas instead of Derpish lowering.csv (dropped: two copies of one rule)
 2026-12-19T22:12:47Z,claude/bitflags,fork:bitflag-forms/ops-own-copy,depth,tried
 2026-12-19T22:12:47Z,claude/bitflags,fork:bitflag-forms/ops-own-copy,evidence,branch:claude/bitflags
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people,ask,"Should High Derpish be the side that faces people and big models (everyday phrasing that opens exactly into plain Derpish), settling uncertainty and laying out the workflow on the way? (Will 2026-12-19)"
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people,where,branch:claude/derpish-high-faces-people
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people,stakes,reversible
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people,status,open
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/phrasings,label,"everyday phrasings per High word (rows/phrasings.csv, meet): 13/83 Spider High asks land vs 0, but 60 wrong readings"
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/phrasings,depth,tried
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/phrasings,evidence,branch:claude/derpish-high-faces-people
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/pathway,label,"phrasings + signals (rows/signals.csv): hidden filters/groupings/second measures become settling questions and stages; wrong 60 -> 22, 46 asked"
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/pathway,depth,tried
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/pathway,evidence,branch:claude/derpish-high-faces-people
+2026-12-19T19:08:38Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/derpish-sentences,label,"High words reached only through their own Derpish sentences (the hand-off today): 0/83 land, 0 wrong"
+2026-12-19T19:08:38Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/derpish-sentences,depth,shipped
+2026-12-19T19:08:38Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/derpish-sentences,evidence,pr:562
+2026-12-20T06:47:54Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,ask,"After word-removal runs (80 words kept meaning within noise), how do rarely used words leave the writer's view?"
+2026-12-20T06:47:54Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,where,pr:611
+2026-12-20T06:47:54Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,area,derpish
+2026-12-20T06:47:54Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,stakes,reversible
+2026-12-20T06:47:54Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,status,open
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/sheet-flag,label,rows/sheet.csv marks words more; writer_sheet() shows the rest; all stay in the language
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/sheet-flag,depth,built
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/sheet-flag,evidence,branch:claude/derpish-high-faces-people
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/third-tier,label,A third tier beside core and High for rare words
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/third-tier,depth,named
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/third-tier,evidence,PR 613 word-removal
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/cut-words,label,Remove the 43 words from the language
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/cut-words,depth,named
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/cut-words,evidence,PR 613 word-removal
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,chose,sheet-flag
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,why,"Meaning held without them on the sheet, but exact programs still need many; a flag is data and keeps the two tiers Will picked"
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,status,chosen
+2026-12-20T06:47:55Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/sheet-flag,verdict,chosen
+2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/all-by-default,label,Show every word by default; the short sheet is a trial (writer_sheet(short=True))
+2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/all-by-default,depth,built
+2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/all-by-default,evidence,branch:claude/derpish-high-faces-people
+2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,chose,all-by-default
+2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,why,"Strict-judge f6: full 91.5% vs short sheet 84.9%, one sample collapsed on ordering asks; ordering words back on the short sheet"
+2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet,status,chosen
+2026-12-20T12:30:47Z,claude/derpish-high-faces-people,fork:tongue-writer-sheet/all-by-default,verdict,chosen
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,ask,"Close the strict-judge f6 losses (exceptions and keeping, before/after, thresholds) before the word freeze: new words, or writer habits alone?"
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,where,pr:611
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,stakes,reversible
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,status,open
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/words-and-habit,label,"Seven words (match all by, compare, split at, set aside, first where, is between, distance between) plus an exception habit"
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/words-and-habit,depth,built
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/words-and-habit,evidence,branch:claude/derpish-high-faces-people
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/habit-only,label,"Only the exception habit; before/after and thresholds spelled with minus, keep and both"
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/habit-only,depth,named
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/habit-only,evidence,pr:613 f6 replies wrote missing: compare even with minus on the sheet
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,chose,words-and-habit
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,why,f6 writers had minus and more than yet wrote missing: compare and dropped unmatched rows; f7 measures it blind
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions,status,chosen
+2026-12-20T18:13:11Z,claude/derpish-high-faces-people,fork:tongue-f7-exceptions/words-and-habit,verdict,chosen
 2026-12-18T22:26:17Z,claude/brain-carnival,fork:part-name-ai-work,ask,What do we call the part that points the discipline at AI work?
 2026-12-18T22:26:17Z,claude/brain-carnival,fork:part-name-ai-work,where,pr:pending
 2026-12-18T22:26:17Z,claude/brain-carnival,fork:part-name-ai-work,stakes,reversible

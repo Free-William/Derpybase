@@ -45,7 +45,7 @@ K60,P7,A fence kept after its reason left,77,50,0,0,27,anthropic:13|google:16|hu
 K61,P7,A good fence torn down,22,0,0,22,0,anthropic:8|google:4|human:2|openai:8,3,pruned,many
 K70,P8,Invisible in the room,5,5,0,0,0,anthropic:5,1,deadends|forks,one-family
 K71,P8,Fights the person,3,3,0,0,0,anthropic:3,1,deadends|forks,one-family
-K72,P8,A missing piece,14,14,0,0,0,anthropic:10|google:4|openai:2,3,breaks|deadends|gaps,many
+K72,P8,A missing piece,15,15,0,0,0,anthropic:10|google:4|openai:3,3,breaks|deadends|gaps,many
 K80,P9,Not installed here,6,6,0,0,0,anthropic:3|google:1|tool:2,2,breaks|deadends,many
 K81,P9,A tool's own rule we didn't know,7,7,0,0,0,anthropic:6|tool:1,1,breaks|deadends|forks,one-family
 K82,P9,Only breaks at scale,2,2,0,0,0,anthropic:1|tool:1,1,deadends,one-family

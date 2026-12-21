@@ -1,0 +1,1088 @@
+{"answer": "1. *visits* is the rows in *packet*, file \"T03-visits.csv\".\n2. *ambulance* is those of *visits* for which *ambulance mark*.\n3. *people* is *person* for each of *ambulance*.\n4. *answer* is *people* with each thing kept just one time, earliest first."}
+{"answer": "1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is the newest of *it* by *version and line id*.\n4. *latest* is *current* for each pile of *chains*.\n5. *answer* is *latest* done your way (summarize, explain, write, draw...), to *write the current cost of the claim and compare it to the cost believed to be paid on 2022-08-31*."}
+{"answer": "1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *claims* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *people*."}
+{"answer": "1. *visits* is the rows in *packet*, file \"T03-visits.csv\".\n2. *ambulance* is those of *visits* for which *ambulance mark*.\n3. *people* is *person* for each of *ambulance*.\n4. *answer* is *people* with each thing kept just one time, earliest first."}
+{"answer": "1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is the newest of *it* by *version and line id*.\n4. *latest* is *current* for each pile of *chains*.\n5. *answer* is *latest* done your way (summarize, explain, write, draw...), to *write the current cost of the claim and compare it to the cost believed to be paid on 2022-08-31*."}
+{"answer": "1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *claims* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *people*."}
+{"answer": "1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is the newest of *it* by *version and line id*.\n4. *latest* is *current* for each pile of *chains*.\n5. *answer* is *latest* done your way (summarize, explain, write, draw...), to *write the current cost of the claim and compare it to the cost believed to be paid on 2022-08-31*."}
+{"answer": "1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *claims* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *people*."}
+{"answer": "1. *visits* is the rows in *packet*, file \"T03-visits.csv\".\n2. *ambulance* is those of *visits* for which *ambulance mark*.\n3. *people* is *person* for each of *ambulance*.\n4. *answer* is *people* with each thing kept just one time, earliest first."}
+{"answer": "1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is the newest of *it* by *version and line id*.\n4. *latest* is *current* for each pile of *chains*.\n5. *answer* is *latest* done your way (summarize, explain, write, draw...), to *write the current cost of the claim and compare it to the cost believed to be paid on 2022-08-31*."}
+{"answer": "1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *claims* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *people*."}
+{"answer": "1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is the newest of *it* by *version and line id*.\n4. *latest* is *current* for each pile of *chains*.\n5. *answer* is *latest* done your way (summarize, explain, write, draw...), to *write the current cost of the claim and compare it to the cost believed to be paid on 2022-08-31*."}
+{"answer": "1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *claims* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *people*."}
+{"answer": "1. *visits* is the rows in *packet*, file \"T03-visits.csv\".\n2. *ambulance* is those of *visits* for which *ambulance mark*.\n3. *people* is *person* for each of *ambulance*.\n4. *answer* is *people* with each thing kept just one time, earliest first."}
+{"answer": "1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is the newest of *it* by *version and line id*.\n4. *latest* is *current* for each pile of *chains*.\n5. *answer* is *latest* done your way (summarize, explain, write, draw...), to *write the current cost of the claim and compare it to the cost believed to be paid on 2022-08-31*."}
+{"answer": "1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *claims* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *people*."}
+{"answer": "1. *visits* is the rows in *packet*, file \"T03-visits.csv\".\n2. *ambulance* is those of *visits* for which *ambulance mark*.\n3. *people* is *person* for each of *ambulance*.\n4. *answer* is *people* with each thing kept just one time, earliest first."}
+{"answer": "1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is the newest of *it* by *version and line id*.\n4. *latest* is *current* for each pile of *chains*.\n5. *answer* is *latest* done your way (summarize, explain, write, draw...), to *write the current cost of the claim and compare it to the cost believed to be paid on 2022-08-31*."}
+{"answer": "1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *claims* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *people*."}
+{"answer": "1. *visits* is the rows in *packet*, file \"T03-visits.csv\".\n2. *ambulance* is those of *visits* for which *ambulance mark*.\n3. *people* is *person* for each of *ambulance*.\n4. *answer* is *people* with each thing kept just one time, earliest first."}
+{"answer": "1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is the newest of *it* by *version and line id*.\n4. *latest* is *current* for each pile of *chains*.\n5. *answer* is *latest* done your way (summarize, explain, write, draw...), to *write the current cost of the claim and compare it to the cost believed to be paid on 2022-08-31*."}
+{"answer": "1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *claims* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *people*."}
+{"answer": "1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is the newest of *it* by *version and line id*.\n4. *latest* is *current* for each pile of *chains*.\n5. *answer* is *latest* done your way (summarize, explain, write, draw...), to *write the current cost of the claim and compare it to the cost believed to be paid on 2022-08-31*."}
+{"answer": "1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *claims* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *people*."}
+{"answer": "1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is the newest of *it* by *version and line id*.\n4. *latest* is *current* for each pile of *chains*.\n5. *answer* is *latest* done your way (summarize, explain, write, draw...), to *write the current cost of the claim and compare it to the cost believed to be paid on 2022-08-31*."}
+{"answer": "1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *claims* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *people*."}
+{"answer": "1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *claims* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *people*."}
+{"answer": "1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is the newest of *it* by *version and line id*.\n4. *latest* is *current* for each pile of *chains*.\n5. *answer* is *latest* done your way (summarize, explain, write, draw...), to *write the current cost of the claim and compare it to the cost believed to be paid on 2022-08-31*."}
+{"answer": "1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *claims* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *people*."}
+{"answer": "1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is the newest of *it* by *version and line id*.\n4. *latest* is *current* for each pile of *chains*.\n5. *answer* is *latest* done your way (summarize, explain, write, draw...), to *write the current cost of the claim and compare it to the cost believed to be paid on 2022-08-31*."}
+{"answer": "1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *claims* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *people*."}
+{"answer": "1. *visits* is the rows in *packet*, file \"T03-visits.csv\".\n2. *ambulance* is those of *visits* for which *ambulance mark*.\n3. *people* is *person* for each of *ambulance*.\n4. *answer* is *people* with each thing kept just one time, earliest first."}
+{"answer": "1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is the newest of *it* by *version and line id*.\n4. *latest* is *current* for each pile of *chains*.\n5. *answer* is *latest* done your way (summarize, explain, write, draw...), to *write the current cost of the claim and compare it to the cost believed to be paid on 2022-08-31*."}
+{"answer": "1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *claims* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *people*."}
+{"answer": "1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *claims* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *people*."}
+{"answer": "1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is the newest of *it* by *version and line id*.\n4. *latest* is *current* for each pile of *chains*.\n5. *answer* is *latest* done your way (summarize, explain, write, draw...), to *write the current cost of the claim and compare it to the cost believed to be paid on 2022-08-31*."}
+{"answer": "1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *claims* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *people*."}
+{"answer": "1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is the newest of *it* by *version and line id*.\n4. *latest* is *current* for each pile of *chains*.\n5. *answer* is *latest* done your way (summarize, explain, write, draw...), to *write the current cost of the claim and compare it to the cost believed to be paid on 2022-08-31*."}
+{"answer": "1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *claims* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *people*."}
+{"answer": "1. *visits* is the rows in *packet*, file \"T03-visits.csv\".\n2. *ambulance* is those of *visits* for which *ambulance mark*.\n3. *people* is *person* for each of *ambulance*.\n4. *answer* is *people* with each thing kept just one time, earliest first."}
+{"answer": "1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is the newest of *it* by *version and line id*.\n4. *latest* is *current* for each pile of *chains*.\n5. *answer* is *latest* done your way (summarize, explain, write, draw...), to *write the current cost of the claim and compare it to the cost believed to be paid on 2022-08-31*."}
+{"answer": "1. *visits* is the rows in *packet*, file \"T03-visits.csv\".\n2. *ambulance* is those of *visits* for which *ambulance mark*.\n3. *people* is *person* for each of *ambulance*.\n4. *answer* is *people* with each thing kept just one time, earliest first."}
+{"answer": "1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *claims* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *people*."}
+{"answer": "1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is the newest of *it* by *version and line id*.\n4. *latest* is *current* for each pile of *chains*.\n5. *answer* is *latest* done your way (summarize, explain, write, draw...), to *write the current cost of the claim and compare it to the cost believed to be paid on 2022-08-31*."}
+{"answer": "1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *claims* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *people*."}
+{"answer": "1. *visits* is the rows in *packet*, file \"T03-visits.csv\".\n2. *ambulance* is those of *visits* for which *ambulance mark*.\n3. *people* is *person* for each of *ambulance*.\n4. *answer* is *people* with each thing kept just one time, earliest first."}
+{"answer": "1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is the newest of *it* by *version and line id*.\n4. *latest* is *current* for each pile of *chains*.\n5. *answer* is *latest* done your way (summarize, explain, write, draw...), to *write the current cost of the claim and compare it to the cost believed to be paid on 2022-08-31*."}
+{"answer": "1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *claims* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *people*."}
+{"answer": "1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is the newest of *it* by *version and line id*.\n4. *latest* is *current* for each pile of *chains*.\n5. *answer* is *latest* done your way (summarize, explain, write, draw...), to *write the current cost of the claim and compare it to the cost believed to be paid on 2022-08-31*."}
+{"answer": "1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *claims* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *people*."}
+{"answer": "1. *visits* is the rows in *packet*, file \"T03-visits.csv\".\n2. *ambulance* is those of *visits* for which *ambulance mark*.\n3. *people* is *person* for each of *ambulance*.\n4. *answer* is *people* with each thing kept just one time, earliest first."}
+{"answer": "1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is the newest of *it* by *version and line id*.\n4. *latest* is *current* for each pile of *chains*.\n5. *answer* is *latest* done your way (summarize, explain, write, draw...), to *write the current cost of the claim and compare it to the cost believed to be paid on 2022-08-31*."}
+{"answer": "1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *claims* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *people*."}
+{"answer": "1. *visits* is the rows in *packet*, file \"T03-visits.csv\".\n2. *ambulance* is those of *visits* for which *ambulance mark*.\n3. *people* is *person* for each of *ambulance*.\n4. *answer* is *people* with each thing kept just one time, earliest first."}
+{"answer": "1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is the newest of *it* by *version and line id*.\n4. *latest* is *current* for each pile of *chains*.\n5. *answer* is *latest* done your way (summarize, explain, write, draw...), to *write the current cost of the claim and compare it to the cost believed to be paid on 2022-08-31*."}
+{"answer": "1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *claims* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *people*."}
+{"answer": "1. *visits* is the rows in *packet*, file \"T03-visits.csv\".\n2. *ambulance* is those of *visits* for which *ambulance mark*.\n3. *people* is *person* for each of *ambulance*.\n4. *answer* is *people* with each thing kept just one time, earliest first."}
+{"answer": "1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is the newest of *it* by *version and line id*.\n4. *latest* is *current* for each pile of *chains*.\n5. *answer* is *latest* done your way (summarize, explain, write, draw...), to *write the current cost of the claim and compare it to the cost believed to be paid on 2022-08-31*."}
+{"answer": "1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *claims* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *people*."}
+{"answer": "1. *sorted entries* is *library fair milestones* in order of *completion date*.\n2. *selected* is the last of *sorted entries*.\n3. *answer* is *write a thank you note to volunteers* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "1. *sorted entries* is *garden club milestones* in order of *completion date*.\n2. *selected* is the last of *sorted entries*.\n3. *answer* is *write a thank you note to volunteers* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "1. *sorted entries* is *music festival milestones* in order of *completion date*.\n2. *selected* is the last of *sorted entries*.\n3. *answer* is *write a thank you note to volunteers* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "1. *sorted entries* is *science camp milestones* in order of *completion date*.\n2. *selected* is the last of *sorted entries*.\n3. *answer* is *write a thank you note to volunteers* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "1. *sorted entries* is *art show milestones* in order of *completion date*.\n2. *selected* is the last of *sorted entries*.\n3. *answer* is *write a thank you note to volunteers* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "1. *sorted entries* is *library fair schedule changes* in order of *effective date*.\n2. *answer* is *write a short team announcement* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "1. *sorted entries* is *garden club schedule changes* in order of *effective date*.\n2. *answer* is *write a short team announcement* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "1. *sorted entries* is *music festival schedule changes* in order of *effective date*.\n2. *answer* is *write a short team announcement* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "1. *sorted entries* is *science camp schedule changes* in order of *effective date*.\n2. *answer* is *write a short team announcement* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "1. *sorted entries* is *art show schedule changes* in order of *effective date*.\n2. *answer* is *write a short team announcement* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "1. *sorted entries* is *library fair recordings* in order of *recording time*.\n2. *answer* is *transcribe and translate into French* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "1. *sorted entries* is *garden club recordings* in order of *recording time*.\n2. *answer* is *transcribe and translate into French* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "1. *sorted entries* is *music festival recordings* in order of *recording time*.\n2. *answer* is *transcribe and translate into French* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "1. *sorted entries* is *science camp recordings* in order of *recording time*.\n2. *answer* is *transcribe and translate into French* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "1. *sorted entries* is *art show recordings* in order of *recording time*.\n2. *answer* is *transcribe and translate into French* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "1. *distinct entries* is *library fair objections* with each thing kept just one time, earliest first.\n2. *answer* is *write the strongest counterargument* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "1. *distinct entries* is *garden club objections* with each thing kept just one time, earliest first.\n2. *answer* is *write the strongest counterargument* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "1. *distinct entries* is *music festival objections* with each thing kept just one time, earliest first.\n2. *answer* is *write the strongest counterargument* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "1. *distinct entries* is *science camp objections* with each thing kept just one time, earliest first.\n2. *answer* is *write the strongest counterargument* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "1. *distinct entries* is *art show objections* with each thing kept just one time, earliest first.\n2. *answer* is *write the strongest counterargument* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "1. *matches* is those of *library fair minutes* for which *records a decision*.\n2. *answer* is *summarize the decisions in two sentences* done your way (summarize, explain, write, draw...), to *matches*."}
+{"answer": "1. *matches* is those of *garden club minutes* for which *records a decision*.\n2. *answer* is *summarize the decisions in two sentences* done your way (summarize, explain, write, draw...), to *matches*."}
+{"answer": "1. *matches* is those of *music festival minutes* for which *records a decision*.\n2. *answer* is *summarize the decisions in two sentences* done your way (summarize, explain, write, draw...), to *matches*."}
+{"answer": "1. *matches* is those of *science camp minutes* for which *records a decision*.\n2. *answer* is *summarize the decisions in two sentences* done your way (summarize, explain, write, draw...), to *matches*."}
+{"answer": "1. *matches* is those of *art show minutes* for which *records a decision*.\n2. *answer* is *summarize the decisions in two sentences* done your way (summarize, explain, write, draw...), to *matches*."}
+{"answer": "1. *sorted entries* is *library fair characters* in order of *arrival time*.\n2. *selected* is the first of *sorted entries*.\n3. *answer* is *write a mystery from their perspective* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "1. *sorted entries* is *garden club characters* in order of *arrival time*.\n2. *selected* is the first of *sorted entries*.\n3. *answer* is *write a mystery from their perspective* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "1. *sorted entries* is *music festival characters* in order of *arrival time*.\n2. *selected* is the first of *sorted entries*.\n3. *answer* is *write a mystery from their perspective* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "1. *sorted entries* is *science camp characters* in order of *arrival time*.\n2. *selected* is the first of *sorted entries*.\n3. *answer* is *write a mystery from their perspective* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "1. *sorted entries* is *art show characters* in order of *arrival time*.\n2. *selected* is the first of *sorted entries*.\n3. *answer* is *write a mystery from their perspective* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "1. *distinct entries* is *library fair props* with each thing kept just one time, earliest first.\n2. *answer* is *write a fable using every prop* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "1. *distinct entries* is *garden club props* with each thing kept just one time, earliest first.\n2. *answer* is *write a fable using every prop* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "1. *distinct entries* is *music festival props* with each thing kept just one time, earliest first.\n2. *answer* is *write a fable using every prop* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "1. *distinct entries* is *science camp props* with each thing kept just one time, earliest first.\n2. *answer* is *write a fable using every prop* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "1. *distinct entries* is *art show props* with each thing kept just one time, earliest first.\n2. *answer* is *write a fable using every prop* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "1. *sorted entries* is *library fair diary entries* in order of *entry date*.\n2. *selected* is the last of *sorted entries*.\n3. *answer* is *write a fictional sequel* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "1. *sorted entries* is *garden club diary entries* in order of *entry date*.\n2. *selected* is the last of *sorted entries*.\n3. *answer* is *write a fictional sequel* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "1. *sorted entries* is *music festival diary entries* in order of *entry date*.\n2. *selected* is the last of *sorted entries*.\n3. *answer* is *write a fictional sequel* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "1. *sorted entries* is *science camp diary entries* in order of *entry date*.\n2. *selected* is the last of *sorted entries*.\n3. *answer* is *write a fictional sequel* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "1. *sorted entries* is *art show diary entries* in order of *entry date*.\n2. *selected* is the last of *sorted entries*.\n3. *answer* is *write a fictional sequel* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "1. *distinct entries* is *library fair visitor requests* with each thing kept just one time, earliest first.\n2. *answer* is *suggest three new events* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "1. *distinct entries* is *garden club visitor requests* with each thing kept just one time, earliest first.\n2. *answer* is *suggest three new events* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "1. *distinct entries* is *music festival visitor requests* with each thing kept just one time, earliest first.\n2. *answer* is *suggest three new events* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "1. *distinct entries* is *science camp visitor requests* with each thing kept just one time, earliest first.\n2. *answer* is *suggest three new events* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "1. *distinct entries* is *art show visitor requests* with each thing kept just one time, earliest first.\n2. *answer* is *suggest three new events* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "1. *distinct entries* is *library fair registrations* with each thing kept just one time, earliest first.\n2. *answer* is how many there are in *distinct entries*."}
+{"answer": "1. *distinct entries* is *garden club registrations* with each thing kept just one time, earliest first.\n2. *answer* is how many there are in *distinct entries*."}
+{"answer": "1. *distinct entries* is *music festival registrations* with each thing kept just one time, earliest first.\n2. *answer* is how many there are in *distinct entries*."}
+{"answer": "1. *distinct entries* is *science camp registrations* with each thing kept just one time, earliest first.\n2. *answer* is how many there are in *distinct entries*."}
+{"answer": "1. *distinct entries* is *art show registrations* with each thing kept just one time, earliest first.\n2. *answer* is how many there are in *distinct entries*."}
+{"answer": "1. *groups* is *library fair visits* put into groups by *weekday*, earliest group first.\n2. *answer* is how many there are in each group of *groups*."}
+{"answer": "1. *groups* is *garden club visits* put into groups by *weekday*, earliest group first.\n2. *answer* is how many there are in each group of *groups*."}
+{"answer": "1. *groups* is *music festival visits* put into groups by *weekday*, earliest group first.\n2. *answer* is how many there are in each group of *groups*."}
+{"answer": "1. *groups* is *science camp visits* put into groups by *weekday*, earliest group first.\n2. *answer* is how many there are in each group of *groups*."}
+{"answer": "1. *groups* is *art show visits* put into groups by *weekday*, earliest group first.\n2. *answer* is how many there are in each group of *groups*."}
+{"answer": "1. *sorted entries* is *library fair scenes* in order of *scene number*.\n2. *answer* is *draw a comic strip* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "1. *sorted entries* is *garden club scenes* in order of *scene number*.\n2. *answer* is *draw a comic strip* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "1. *sorted entries* is *music festival scenes* in order of *scene number*.\n2. *answer* is *draw a comic strip* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "1. *sorted entries* is *science camp scenes* in order of *scene number*.\n2. *answer* is *draw a comic strip* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "1. *sorted entries* is *art show scenes* in order of *scene number*.\n2. *answer* is *draw a comic strip* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "1. *answer* is *extract the venue from each flyer* done your way (summarize, explain, write, draw...), to *library fair flyers*."}
+{"answer": "1. *answer* is *garden club flyers* done your way (summarize, explain, write, draw...), to *extract the venue from each flyer*."}
+{"answer": "1. *answer* is *music festival flyers* done your way (summarize, explain, write, draw...), to *extract the venue from each flyer*."}
+{"answer": "1. *answer* is *science camp flyers* done your way (summarize, explain, write, draw...), to *extract the venue from each flyer*."}
+{"answer": "1. *answer* is *art show flyers* done your way (summarize, explain, write, draw...), to *extract the venue from each flyer*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *returning*: only those of *visits* that are *ambulance intake*.\nStep 2, *people*: for every item in *returning*, *person*.\nStep 3, *answer*: the number of distinct items in *people*.\nDerpish:\n1. *returning* is those of *visits* for which *ambulance intake*.\n2. *people* is *person* for each of *returning*.\n3. *distinct people* is *people* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *distinct people*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *chain*: the *@chain field* recorded for *it*.\nStep 2, *chains*: *claims*, grouped by *chain*.\nStep 3, *current*: for each group of *chains*, *current version of*.\nStep 4, *answer*: *current*, handled as you see fit, with the aim of *question*.\nDerpish:\n1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is *current version of* for each pile of *chains*.\n4. *answer* is *current* done your way (summarize, explain, write, draw...), to *question*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *claims*: the rows read from *packet*, in the \"T09-claims.csv\" file.\nStep 2, *crosswalk*: the rows read from *packet*, in the \"T09-crosswalk.csv\" file.\nStep 3, *people*: for every item in *claims*, *person*.\nStep 4, *distinct people*: *people*, without repeats.\nStep 5, *answer*: whether *distinct people* is not empty.\nDerpish:\n1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *person* for each of *claims*.\n4. *distinct people* is *people* with each thing kept just one time, earliest first.\n5. *answer* is whether *distinct people* is not empty."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *returning*: only those of *visits* that are *ambulance intake*.\nStep 2, *people*: for every item in *returning*, *person*.\nStep 3, *answer*: the number of distinct items in *people*.\nDerpish:\n1. *returning* is those of *visits* for which *ambulance intake*.\n2. *people* is *person* for each of *returning*.\n3. *distinct people* is *people* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *distinct people*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *chain*: the *@chain field* recorded for *it*.\nStep 2, *chains*: *claims*, grouped by *chain*.\nStep 3, *current*: for each group of *chains*, *current version of*.\nStep 4, *answer*: *current*, handled as you see fit, with the aim of *question*.\nDerpish:\n1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is *current version of* for each pile of *chains*.\n4. *answer* is *current* done your way (summarize, explain, write, draw...), to *question*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *claims*: the rows read from *packet*, in the \"T09-claims.csv\" file.\nStep 2, *crosswalk*: the rows read from *packet*, in the \"T09-crosswalk.csv\" file.\nStep 3, *people*: for every item in *claims*, *person*.\nStep 4, *distinct people*: *people*, without repeats.\nStep 5, *answer*: whether *distinct people* is not empty.\nDerpish:\n1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *person* for each of *claims*.\n4. *distinct people* is *people* with each thing kept just one time, earliest first.\n5. *answer* is whether *distinct people* is not empty."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *chain*: the *@chain field* recorded for *it*.\nStep 2, *chains*: *claims*, grouped by *chain*.\nStep 3, *current*: for each group of *chains*, *current version of*.\nStep 4, *answer*: *current*, handled as you see fit, with the aim of *question*.\nDerpish:\n1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is *current version of* for each pile of *chains*.\n4. *answer* is *current* done your way (summarize, explain, write, draw...), to *question*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *claims*: the rows read from *packet*, in the \"T09-claims.csv\" file.\nStep 2, *crosswalk*: the rows read from *packet*, in the \"T09-crosswalk.csv\" file.\nStep 3, *people*: for every item in *claims*, *person*.\nStep 4, *distinct people*: *people*, without repeats.\nStep 5, *answer*: whether *distinct people* is not empty.\nDerpish:\n1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *person* for each of *claims*.\n4. *distinct people* is *people* with each thing kept just one time, earliest first.\n5. *answer* is whether *distinct people* is not empty."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *returning*: only those of *visits* that are *ambulance intake*.\nStep 2, *people*: for every item in *returning*, *person*.\nStep 3, *answer*: the number of distinct items in *people*.\nDerpish:\n1. *returning* is those of *visits* for which *ambulance intake*.\n2. *people* is *person* for each of *returning*.\n3. *distinct people* is *people* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *distinct people*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *chain*: the *@chain field* recorded for *it*.\nStep 2, *chains*: *claims*, grouped by *chain*.\nStep 3, *current*: for each group of *chains*, *current version of*.\nStep 4, *answer*: *current*, handled as you see fit, with the aim of *question*.\nDerpish:\n1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is *current version of* for each pile of *chains*.\n4. *answer* is *current* done your way (summarize, explain, write, draw...), to *question*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *claims*: the rows read from *packet*, in the \"T09-claims.csv\" file.\nStep 2, *crosswalk*: the rows read from *packet*, in the \"T09-crosswalk.csv\" file.\nStep 3, *people*: for every item in *claims*, *person*.\nStep 4, *distinct people*: *people*, without repeats.\nStep 5, *answer*: whether *distinct people* is not empty.\nDerpish:\n1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *person* for each of *claims*.\n4. *distinct people* is *people* with each thing kept just one time, earliest first.\n5. *answer* is whether *distinct people* is not empty."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *chain*: the *@chain field* recorded for *it*.\nStep 2, *chains*: *claims*, grouped by *chain*.\nStep 3, *current*: for each group of *chains*, *current version of*.\nStep 4, *answer*: *current*, handled as you see fit, with the aim of *question*.\nDerpish:\n1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is *current version of* for each pile of *chains*.\n4. *answer* is *current* done your way (summarize, explain, write, draw...), to *question*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *claims*: the rows read from *packet*, in the \"T09-claims.csv\" file.\nStep 2, *crosswalk*: the rows read from *packet*, in the \"T09-crosswalk.csv\" file.\nStep 3, *people*: for every item in *claims*, *person*.\nStep 4, *distinct people*: *people*, without repeats.\nStep 5, *answer*: whether *distinct people* is not empty.\nDerpish:\n1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *person* for each of *claims*.\n4. *distinct people* is *people* with each thing kept just one time, earliest first.\n5. *answer* is whether *distinct people* is not empty."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *returning*: only those of *visits* that are *ambulance intake*.\nStep 2, *people*: for every item in *returning*, *person*.\nStep 3, *answer*: the number of distinct items in *people*.\nDerpish:\n1. *returning* is those of *visits* for which *ambulance intake*.\n2. *people* is *person* for each of *returning*.\n3. *distinct people* is *people* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *distinct people*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *chain*: the *@chain field* recorded for *it*.\nStep 2, *chains*: *claims*, grouped by *chain*.\nStep 3, *current*: for each group of *chains*, *current version of*.\nStep 4, *answer*: *current*, handled as you see fit, with the aim of *question*.\nDerpish:\n1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is *current version of* for each pile of *chains*.\n4. *answer* is *current* done your way (summarize, explain, write, draw...), to *question*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *claims*: the rows read from *packet*, in the \"T09-claims.csv\" file.\nStep 2, *crosswalk*: the rows read from *packet*, in the \"T09-crosswalk.csv\" file.\nStep 3, *people*: for every item in *claims*, *person*.\nStep 4, *distinct people*: *people*, without repeats.\nStep 5, *answer*: whether *distinct people* is not empty.\nDerpish:\n1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *person* for each of *claims*.\n4. *distinct people* is *people* with each thing kept just one time, earliest first.\n5. *answer* is whether *distinct people* is not empty."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *returning*: only those of *visits* that are *ambulance intake*.\nStep 2, *people*: for every item in *returning*, *person*.\nStep 3, *answer*: the number of distinct items in *people*.\nDerpish:\n1. *returning* is those of *visits* for which *ambulance intake*.\n2. *people* is *person* for each of *returning*.\n3. *distinct people* is *people* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *distinct people*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *chain*: the *@chain field* recorded for *it*.\nStep 2, *chains*: *claims*, grouped by *chain*.\nStep 3, *current*: for each group of *chains*, *current version of*.\nStep 4, *answer*: *current*, handled as you see fit, with the aim of *question*.\nDerpish:\n1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is *current version of* for each pile of *chains*.\n4. *answer* is *current* done your way (summarize, explain, write, draw...), to *question*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *claims*: the rows read from *packet*, in the \"T09-claims.csv\" file.\nStep 2, *crosswalk*: the rows read from *packet*, in the \"T09-crosswalk.csv\" file.\nStep 3, *people*: for every item in *claims*, *person*.\nStep 4, *distinct people*: *people*, without repeats.\nStep 5, *answer*: whether *distinct people* is not empty.\nDerpish:\n1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *person* for each of *claims*.\n4. *distinct people* is *people* with each thing kept just one time, earliest first.\n5. *answer* is whether *distinct people* is not empty."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *returning*: only those of *visits* that are *ambulance intake*.\nStep 2, *people*: for every item in *returning*, *person*.\nStep 3, *answer*: the number of distinct items in *people*.\nDerpish:\n1. *returning* is those of *visits* for which *ambulance intake*.\n2. *people* is *person* for each of *returning*.\n3. *distinct people* is *people* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *distinct people*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *chain*: the *@chain field* recorded for *it*.\nStep 2, *chains*: *claims*, grouped by *chain*.\nStep 3, *current*: for each group of *chains*, *current version of*.\nStep 4, *answer*: *current*, handled as you see fit, with the aim of *question*.\nDerpish:\n1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is *current version of* for each pile of *chains*.\n4. *answer* is *current* done your way (summarize, explain, write, draw...), to *question*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *claims*: the rows read from *packet*, in the \"T09-claims.csv\" file.\nStep 2, *crosswalk*: the rows read from *packet*, in the \"T09-crosswalk.csv\" file.\nStep 3, *people*: for every item in *claims*, *person*.\nStep 4, *distinct people*: *people*, without repeats.\nStep 5, *answer*: whether *distinct people* is not empty.\nDerpish:\n1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *person* for each of *claims*.\n4. *distinct people* is *people* with each thing kept just one time, earliest first.\n5. *answer* is whether *distinct people* is not empty."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *chain*: the *@chain field* recorded for *it*.\nStep 2, *chains*: *claims*, grouped by *chain*.\nStep 3, *current*: for each group of *chains*, *current version of*.\nStep 4, *answer*: *current*, handled as you see fit, with the aim of *question*.\nDerpish:\n1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is *current version of* for each pile of *chains*.\n4. *answer* is *current* done your way (summarize, explain, write, draw...), to *question*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *claims*: the rows read from *packet*, in the \"T09-claims.csv\" file.\nStep 2, *crosswalk*: the rows read from *packet*, in the \"T09-crosswalk.csv\" file.\nStep 3, *people*: for every item in *claims*, *person*.\nStep 4, *distinct people*: *people*, without repeats.\nStep 5, *answer*: whether *distinct people* is not empty.\nDerpish:\n1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *person* for each of *claims*.\n4. *distinct people* is *people* with each thing kept just one time, earliest first.\n5. *answer* is whether *distinct people* is not empty."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *chain*: the *@chain field* recorded for *it*.\nStep 2, *chains*: *claims*, grouped by *chain*.\nStep 3, *current*: for each group of *chains*, *current version of*.\nStep 4, *answer*: *current*, handled as you see fit, with the aim of *question*.\nDerpish:\n1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is *current version of* for each pile of *chains*.\n4. *answer* is *current* done your way (summarize, explain, write, draw...), to *question*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *claims*: the rows read from *packet*, in the \"T09-claims.csv\" file.\nStep 2, *crosswalk*: the rows read from *packet*, in the \"T09-crosswalk.csv\" file.\nStep 3, *people*: for every item in *claims*, *person*.\nStep 4, *distinct people*: *people*, without repeats.\nStep 5, *answer*: whether *distinct people* is not empty.\nDerpish:\n1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *person* for each of *claims*.\n4. *distinct people* is *people* with each thing kept just one time, earliest first.\n5. *answer* is whether *distinct people* is not empty."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *claims*: the rows read from *packet*, in the \"T09-claims.csv\" file.\nStep 2, *crosswalk*: the rows read from *packet*, in the \"T09-crosswalk.csv\" file.\nStep 3, *people*: for every item in *claims*, *person*.\nStep 4, *distinct people*: *people*, without repeats.\nStep 5, *answer*: whether *distinct people* is not empty.\nDerpish:\n1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *person* for each of *claims*.\n4. *distinct people* is *people* with each thing kept just one time, earliest first.\n5. *answer* is whether *distinct people* is not empty."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *chain*: the *@chain field* recorded for *it*.\nStep 2, *chains*: *claims*, grouped by *chain*.\nStep 3, *current*: for each group of *chains*, *current version of*.\nStep 4, *answer*: *current*, handled as you see fit, with the aim of *question*.\nDerpish:\n1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is *current version of* for each pile of *chains*.\n4. *answer* is *current* done your way (summarize, explain, write, draw...), to *question*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *claims*: the rows read from *packet*, in the \"T09-claims.csv\" file.\nStep 2, *crosswalk*: the rows read from *packet*, in the \"T09-crosswalk.csv\" file.\nStep 3, *people*: for every item in *claims*, *person*.\nStep 4, *distinct people*: *people*, without repeats.\nStep 5, *answer*: whether *distinct people* is not empty.\nDerpish:\n1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *person* for each of *claims*.\n4. *distinct people* is *people* with each thing kept just one time, earliest first.\n5. *answer* is whether *distinct people* is not empty."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *chain*: the *@chain field* recorded for *it*.\nStep 2, *chains*: *claims*, grouped by *chain*.\nStep 3, *current*: for each group of *chains*, *current version of*.\nStep 4, *answer*: *current*, handled as you see fit, with the aim of *question*.\nDerpish:\n1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is *current version of* for each pile of *chains*.\n4. *answer* is *current* done your way (summarize, explain, write, draw...), to *question*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *claims*: the rows read from *packet*, in the \"T09-claims.csv\" file.\nStep 2, *crosswalk*: the rows read from *packet*, in the \"T09-crosswalk.csv\" file.\nStep 3, *people*: for every item in *claims*, *person*.\nStep 4, *distinct people*: *people*, without repeats.\nStep 5, *answer*: whether *distinct people* is not empty.\nDerpish:\n1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *person* for each of *claims*.\n4. *distinct people* is *people* with each thing kept just one time, earliest first.\n5. *answer* is whether *distinct people* is not empty."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *returning*: only those of *visits* that are *ambulance intake*.\nStep 2, *people*: for every item in *returning*, *person*.\nStep 3, *answer*: the number of distinct items in *people*.\nDerpish:\n1. *returning* is those of *visits* for which *ambulance intake*.\n2. *people* is *person* for each of *returning*.\n3. *distinct people* is *people* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *distinct people*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *chain*: the *@chain field* recorded for *it*.\nStep 2, *chains*: *claims*, grouped by *chain*.\nStep 3, *current*: for each group of *chains*, *current version of*.\nStep 4, *answer*: *current*, handled as you see fit, with the aim of *question*.\nDerpish:\n1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is *current version of* for each pile of *chains*.\n4. *answer* is *current* done your way (summarize, explain, write, draw...), to *question*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *claims*: the rows read from *packet*, in the \"T09-claims.csv\" file.\nStep 2, *crosswalk*: the rows read from *packet*, in the \"T09-crosswalk.csv\" file.\nStep 3, *people*: for every item in *claims*, *person*.\nStep 4, *distinct people*: *people*, without repeats.\nStep 5, *answer*: whether *distinct people* is not empty.\nDerpish:\n1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *person* for each of *claims*.\n4. *distinct people* is *people* with each thing kept just one time, earliest first.\n5. *answer* is whether *distinct people* is not empty."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *claims*: the rows read from *packet*, in the \"T09-claims.csv\" file.\nStep 2, *crosswalk*: the rows read from *packet*, in the \"T09-crosswalk.csv\" file.\nStep 3, *people*: for every item in *claims*, *person*.\nStep 4, *distinct people*: *people*, without repeats.\nStep 5, *answer*: whether *distinct people* is not empty.\nDerpish:\n1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *person* for each of *claims*.\n4. *distinct people* is *people* with each thing kept just one time, earliest first.\n5. *answer* is whether *distinct people* is not empty."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *chain*: the *@chain field* recorded for *it*.\nStep 2, *chains*: *claims*, grouped by *chain*.\nStep 3, *current*: for each group of *chains*, *current version of*.\nStep 4, *answer*: *current*, handled as you see fit, with the aim of *question*.\nDerpish:\n1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is *current version of* for each pile of *chains*.\n4. *answer* is *current* done your way (summarize, explain, write, draw...), to *question*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *claims*: the rows read from *packet*, in the \"T09-claims.csv\" file.\nStep 2, *crosswalk*: the rows read from *packet*, in the \"T09-crosswalk.csv\" file.\nStep 3, *people*: for every item in *claims*, *person*.\nStep 4, *distinct people*: *people*, without repeats.\nStep 5, *answer*: whether *distinct people* is not empty.\nDerpish:\n1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *person* for each of *claims*.\n4. *distinct people* is *people* with each thing kept just one time, earliest first.\n5. *answer* is whether *distinct people* is not empty."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *chain*: the *@chain field* recorded for *it*.\nStep 2, *chains*: *claims*, grouped by *chain*.\nStep 3, *current*: for each group of *chains*, *current version of*.\nStep 4, *answer*: *current*, handled as you see fit, with the aim of *question*.\nDerpish:\n1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is *current version of* for each pile of *chains*.\n4. *answer* is *current* done your way (summarize, explain, write, draw...), to *question*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *claims*: the rows read from *packet*, in the \"T09-claims.csv\" file.\nStep 2, *crosswalk*: the rows read from *packet*, in the \"T09-crosswalk.csv\" file.\nStep 3, *people*: for every item in *claims*, *person*.\nStep 4, *distinct people*: *people*, without repeats.\nStep 5, *answer*: whether *distinct people* is not empty.\nDerpish:\n1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *person* for each of *claims*.\n4. *distinct people* is *people* with each thing kept just one time, earliest first.\n5. *answer* is whether *distinct people* is not empty."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *returning*: only those of *visits* that are *ambulance intake*.\nStep 2, *people*: for every item in *returning*, *person*.\nStep 3, *answer*: the number of distinct items in *people*.\nDerpish:\n1. *returning* is those of *visits* for which *ambulance intake*.\n2. *people* is *person* for each of *returning*.\n3. *distinct people* is *people* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *distinct people*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *chain*: the *@chain field* recorded for *it*.\nStep 2, *chains*: *claims*, grouped by *chain*.\nStep 3, *current*: for each group of *chains*, *current version of*.\nStep 4, *answer*: *current*, handled as you see fit, with the aim of *question*.\nDerpish:\n1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is *current version of* for each pile of *chains*.\n4. *answer* is *current* done your way (summarize, explain, write, draw...), to *question*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *returning*: only those of *visits* that are *ambulance intake*.\nStep 2, *people*: for every item in *returning*, *person*.\nStep 3, *answer*: the number of distinct items in *people*.\nDerpish:\n1. *returning* is those of *visits* for which *ambulance intake*.\n2. *people* is *person* for each of *returning*.\n3. *distinct people* is *people* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *distinct people*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *claims*: the rows read from *packet*, in the \"T09-claims.csv\" file.\nStep 2, *crosswalk*: the rows read from *packet*, in the \"T09-crosswalk.csv\" file.\nStep 3, *people*: for every item in *claims*, *person*.\nStep 4, *distinct people*: *people*, without repeats.\nStep 5, *answer*: whether *distinct people* is not empty.\nDerpish:\n1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *person* for each of *claims*.\n4. *distinct people* is *people* with each thing kept just one time, earliest first.\n5. *answer* is whether *distinct people* is not empty."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *chain*: the *@chain field* recorded for *it*.\nStep 2, *chains*: *claims*, grouped by *chain*.\nStep 3, *current*: for each group of *chains*, *current version of*.\nStep 4, *answer*: *current*, handled as you see fit, with the aim of *question*.\nDerpish:\n1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is *current version of* for each pile of *chains*.\n4. *answer* is *current* done your way (summarize, explain, write, draw...), to *question*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *claims*: the rows read from *packet*, in the \"T09-claims.csv\" file.\nStep 2, *crosswalk*: the rows read from *packet*, in the \"T09-crosswalk.csv\" file.\nStep 3, *people*: for every item in *claims*, *person*.\nStep 4, *distinct people*: *people*, without repeats.\nStep 5, *answer*: whether *distinct people* is not empty.\nDerpish:\n1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *person* for each of *claims*.\n4. *distinct people* is *people* with each thing kept just one time, earliest first.\n5. *answer* is whether *distinct people* is not empty."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *returning*: only those of *visits* that are *ambulance intake*.\nStep 2, *people*: for every item in *returning*, *person*.\nStep 3, *answer*: the number of distinct items in *people*.\nDerpish:\n1. *returning* is those of *visits* for which *ambulance intake*.\n2. *people* is *person* for each of *returning*.\n3. *distinct people* is *people* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *distinct people*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *chain*: the *@chain field* recorded for *it*.\nStep 2, *chains*: *claims*, grouped by *chain*.\nStep 3, *current*: for each group of *chains*, *current version of*.\nStep 4, *answer*: *current*, handled as you see fit, with the aim of *question*.\nDerpish:\n1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is *current version of* for each pile of *chains*.\n4. *answer* is *current* done your way (summarize, explain, write, draw...), to *question*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *claims*: the rows read from *packet*, in the \"T09-claims.csv\" file.\nStep 2, *crosswalk*: the rows read from *packet*, in the \"T09-crosswalk.csv\" file.\nStep 3, *people*: for every item in *claims*, *person*.\nStep 4, *distinct people*: *people*, without repeats.\nStep 5, *answer*: whether *distinct people* is not empty.\nDerpish:\n1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *person* for each of *claims*.\n4. *distinct people* is *people* with each thing kept just one time, earliest first.\n5. *answer* is whether *distinct people* is not empty."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *chain*: the *@chain field* recorded for *it*.\nStep 2, *chains*: *claims*, grouped by *chain*.\nStep 3, *current*: for each group of *chains*, *current version of*.\nStep 4, *answer*: *current*, handled as you see fit, with the aim of *question*.\nDerpish:\n1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is *current version of* for each pile of *chains*.\n4. *answer* is *current* done your way (summarize, explain, write, draw...), to *question*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *claims*: the rows read from *packet*, in the \"T09-claims.csv\" file.\nStep 2, *crosswalk*: the rows read from *packet*, in the \"T09-crosswalk.csv\" file.\nStep 3, *people*: for every item in *claims*, *person*.\nStep 4, *distinct people*: *people*, without repeats.\nStep 5, *answer*: whether *distinct people* is not empty.\nDerpish:\n1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *person* for each of *claims*.\n4. *distinct people* is *people* with each thing kept just one time, earliest first.\n5. *answer* is whether *distinct people* is not empty."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *returning*: only those of *visits* that are *ambulance intake*.\nStep 2, *people*: for every item in *returning*, *person*.\nStep 3, *answer*: the number of distinct items in *people*.\nDerpish:\n1. *returning* is those of *visits* for which *ambulance intake*.\n2. *people* is *person* for each of *returning*.\n3. *distinct people* is *people* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *distinct people*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *chain*: the *@chain field* recorded for *it*.\nStep 2, *chains*: *claims*, grouped by *chain*.\nStep 3, *current*: for each group of *chains*, *current version of*.\nStep 4, *answer*: *current*, handled as you see fit, with the aim of *question*.\nDerpish:\n1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is *current version of* for each pile of *chains*.\n4. *answer* is *current* done your way (summarize, explain, write, draw...), to *question*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *claims*: the rows read from *packet*, in the \"T09-claims.csv\" file.\nStep 2, *crosswalk*: the rows read from *packet*, in the \"T09-crosswalk.csv\" file.\nStep 3, *people*: for every item in *claims*, *person*.\nStep 4, *distinct people*: *people*, without repeats.\nStep 5, *answer*: whether *distinct people* is not empty.\nDerpish:\n1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *person* for each of *claims*.\n4. *distinct people* is *people* with each thing kept just one time, earliest first.\n5. *answer* is whether *distinct people* is not empty."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *returning*: only those of *visits* that are *ambulance intake*.\nStep 2, *people*: for every item in *returning*, *person*.\nStep 3, *answer*: the number of distinct items in *people*.\nDerpish:\n1. *returning* is those of *visits* for which *ambulance intake*.\n2. *people* is *person* for each of *returning*.\n3. *distinct people* is *people* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *distinct people*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *chain*: the *@chain field* recorded for *it*.\nStep 2, *chains*: *claims*, grouped by *chain*.\nStep 3, *current*: for each group of *chains*, *current version of*.\nStep 4, *answer*: *current*, handled as you see fit, with the aim of *question*.\nDerpish:\n1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is *current version of* for each pile of *chains*.\n4. *answer* is *current* done your way (summarize, explain, write, draw...), to *question*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *claims*: the rows read from *packet*, in the \"T09-claims.csv\" file.\nStep 2, *crosswalk*: the rows read from *packet*, in the \"T09-crosswalk.csv\" file.\nStep 3, *people*: for every item in *claims*, *person*.\nStep 4, *distinct people*: *people*, without repeats.\nStep 5, *answer*: whether *distinct people* is not empty.\nDerpish:\n1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *person* for each of *claims*.\n4. *distinct people* is *people* with each thing kept just one time, earliest first.\n5. *answer* is whether *distinct people* is not empty."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *returning*: only those of *visits* that are *ambulance intake*.\nStep 2, *people*: for every item in *returning*, *person*.\nStep 3, *answer*: the number of distinct items in *people*.\nDerpish:\n1. *returning* is those of *visits* for which *ambulance intake*.\n2. *people* is *person* for each of *returning*.\n3. *distinct people* is *people* with each thing kept just one time, earliest first.\n4. *answer* is how many there are in *distinct people*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *chain*: the *@chain field* recorded for *it*.\nStep 2, *chains*: *claims*, grouped by *chain*.\nStep 3, *current*: for each group of *chains*, *current version of*.\nStep 4, *answer*: *current*, handled as you see fit, with the aim of *question*.\nDerpish:\n1. *chain* is the *@chain field* of *it*.\n2. *chains* is *claims* put into groups by *chain*, earliest group first.\n3. *current* is *current version of* for each pile of *chains*.\n4. *answer* is *current* done your way (summarize, explain, write, draw...), to *question*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *claims*: the rows read from *packet*, in the \"T09-claims.csv\" file.\nStep 2, *crosswalk*: the rows read from *packet*, in the \"T09-crosswalk.csv\" file.\nStep 3, *people*: for every item in *claims*, *person*.\nStep 4, *distinct people*: *people*, without repeats.\nStep 5, *answer*: whether *distinct people* is not empty.\nDerpish:\n1. *claims* is the rows in *packet*, file \"T09-claims.csv\".\n2. *crosswalk* is the rows in *packet*, file \"T09-crosswalk.csv\".\n3. *people* is *person* for each of *claims*.\n4. *distinct people* is *people* with each thing kept just one time, earliest first.\n5. *answer* is whether *distinct people* is not empty."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *selected*: the most recent of *library fair milestones* by *completion date*.\nStep 2, *answer*: *write a thank you note to volunteers*, handled as you see fit, with the aim of *selected*.\nDerpish:\n1. *sorted entries* is *library fair milestones* in order of *completion date*.\n2. *selected* is the last of *sorted entries*.\n3. *answer* is *write a thank you note to volunteers* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *selected*: the most recent of *garden club milestones* by *completion date*.\nStep 2, *answer*: *write a thank you note to volunteers*, handled as you see fit, with the aim of *selected*.\nDerpish:\n1. *sorted entries* is *garden club milestones* in order of *completion date*.\n2. *selected* is the last of *sorted entries*.\n3. *answer* is *write a thank you note to volunteers* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *selected*: the most recent of *music festival milestones* by *completion date*.\nStep 2, *answer*: *write a thank you note to volunteers*, handled as you see fit, with the aim of *selected*.\nDerpish:\n1. *sorted entries* is *music festival milestones* in order of *completion date*.\n2. *selected* is the last of *sorted entries*.\n3. *answer* is *write a thank you note to volunteers* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *selected*: the most recent of *science camp milestones* by *completion date*.\nStep 2, *answer*: *write a thank you note to volunteers*, handled as you see fit, with the aim of *selected*.\nDerpish:\n1. *sorted entries* is *science camp milestones* in order of *completion date*.\n2. *selected* is the last of *sorted entries*.\n3. *answer* is *write a thank you note to volunteers* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *selected*: the most recent of *art show milestones* by *completion date*.\nStep 2, *answer*: *write a thank you note to volunteers*, handled as you see fit, with the aim of *selected*.\nDerpish:\n1. *sorted entries* is *art show milestones* in order of *completion date*.\n2. *selected* is the last of *sorted entries*.\n3. *answer* is *write a thank you note to volunteers* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *sorted entries*: *library fair schedule changes*, sorted by *effective date*.\nStep 2, *answer*: *write a short team announcement*, handled as you see fit, with the aim of *sorted entries*.\nDerpish:\n1. *sorted entries* is *library fair schedule changes* in order of *effective date*.\n2. *answer* is *write a short team announcement* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *sorted entries*: *garden club schedule changes*, sorted by *effective date*.\nStep 2, *answer*: *write a short team announcement*, handled as you see fit, with the aim of *sorted entries*.\nDerpish:\n1. *sorted entries* is *garden club schedule changes* in order of *effective date*.\n2. *answer* is *write a short team announcement* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *sorted entries*: *music festival schedule changes*, sorted by *effective date*.\nStep 2, *answer*: *write a short team announcement*, handled as you see fit, with the aim of *sorted entries*.\nDerpish:\n1. *sorted entries* is *music festival schedule changes* in order of *effective date*.\n2. *answer* is *write a short team announcement* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *sorted entries*: *science camp schedule changes*, sorted by *effective date*.\nStep 2, *answer*: *write a short team announcement*, handled as you see fit, with the aim of *sorted entries*.\nDerpish:\n1. *sorted entries* is *science camp schedule changes* in order of *effective date*.\n2. *answer* is *write a short team announcement* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *sorted entries*: *art show schedule changes*, sorted by *effective date*.\nStep 2, *answer*: *write a short team announcement*, handled as you see fit, with the aim of *sorted entries*.\nDerpish:\n1. *sorted entries* is *art show schedule changes* in order of *effective date*.\n2. *answer* is *write a short team announcement* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *sorted entries*: *library fair recordings*, sorted by *recording time*.\nStep 2, *answer*: *transcribe and translate into French*, handled as you see fit, with the aim of *sorted entries*.\nDerpish:\n1. *sorted entries* is *library fair recordings* in order of *recording time*.\n2. *answer* is *transcribe and translate into French* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *sorted entries*: *garden club recordings*, sorted by *recording time*.\nStep 2, *answer*: *transcribe and translate into French*, handled as you see fit, with the aim of *sorted entries*.\nDerpish:\n1. *sorted entries* is *garden club recordings* in order of *recording time*.\n2. *answer* is *transcribe and translate into French* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *sorted entries*: *music festival recordings*, sorted by *recording time*.\nStep 2, *answer*: *transcribe and translate into French*, handled as you see fit, with the aim of *sorted entries*.\nDerpish:\n1. *sorted entries* is *music festival recordings* in order of *recording time*.\n2. *answer* is *transcribe and translate into French* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *sorted entries*: *science camp recordings*, sorted by *recording time*.\nStep 2, *answer*: *transcribe and translate into French*, handled as you see fit, with the aim of *sorted entries*.\nDerpish:\n1. *sorted entries* is *science camp recordings* in order of *recording time*.\n2. *answer* is *transcribe and translate into French* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *sorted entries*: *art show recordings*, sorted by *recording time*.\nStep 2, *answer*: *transcribe and translate into French*, handled as you see fit, with the aim of *sorted entries*.\nDerpish:\n1. *sorted entries* is *art show recordings* in order of *recording time*.\n2. *answer* is *transcribe and translate into French* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *distinct entries*: *library fair objections*, without repeats.\nStep 2, *answer*: *write the strongest counterargument*, handled as you see fit, with the aim of *distinct entries*.\nDerpish:\n1. *distinct entries* is *library fair objections* with each thing kept just one time, earliest first.\n2. *answer* is *write the strongest counterargument* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *distinct entries*: *garden club objections*, without repeats.\nStep 2, *answer*: *write the strongest counterargument*, handled as you see fit, with the aim of *distinct entries*.\nDerpish:\n1. *distinct entries* is *garden club objections* with each thing kept just one time, earliest first.\n2. *answer* is *write the strongest counterargument* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *distinct entries*: *music festival objections*, without repeats.\nStep 2, *answer*: *write the strongest counterargument*, handled as you see fit, with the aim of *distinct entries*.\nDerpish:\n1. *distinct entries* is *music festival objections* with each thing kept just one time, earliest first.\n2. *answer* is *write the strongest counterargument* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *distinct entries*: *science camp objections*, without repeats.\nStep 2, *answer*: *write the strongest counterargument*, handled as you see fit, with the aim of *distinct entries*.\nDerpish:\n1. *distinct entries* is *science camp objections* with each thing kept just one time, earliest first.\n2. *answer* is *write the strongest counterargument* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *distinct entries*: *art show objections*, without repeats.\nStep 2, *answer*: *write the strongest counterargument*, handled as you see fit, with the aim of *distinct entries*.\nDerpish:\n1. *distinct entries* is *art show objections* with each thing kept just one time, earliest first.\n2. *answer* is *write the strongest counterargument* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *matches*: only those of *library fair minutes* that are *records a decision*.\nStep 2, *answer*: *summarize the decisions in two sentences*, handled as you see fit, with the aim of *matches*.\nDerpish:\n1. *matches* is those of *library fair minutes* for which *records a decision*.\n2. *answer* is *summarize the decisions in two sentences* done your way (summarize, explain, write, draw...), to *matches*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *matches*: only those of *garden club minutes* that are *records a decision*.\nStep 2, *answer*: *summarize the decisions in two sentences*, handled as you see fit, with the aim of *matches*.\nDerpish:\n1. *matches* is those of *garden club minutes* for which *records a decision*.\n2. *answer* is *summarize the decisions in two sentences* done your way (summarize, explain, write, draw...), to *matches*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *matches*: only those of *music festival minutes* that are *records a decision*.\nStep 2, *answer*: *summarize the decisions in two sentences*, handled as you see fit, with the aim of *matches*.\nDerpish:\n1. *matches* is those of *music festival minutes* for which *records a decision*.\n2. *answer* is *summarize the decisions in two sentences* done your way (summarize, explain, write, draw...), to *matches*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *matches*: only those of *science camp minutes* that are *records a decision*.\nStep 2, *answer*: *summarize the decisions in two sentences*, handled as you see fit, with the aim of *matches*.\nDerpish:\n1. *matches* is those of *science camp minutes* for which *records a decision*.\n2. *answer* is *summarize the decisions in two sentences* done your way (summarize, explain, write, draw...), to *matches*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *matches*: only those of *art show minutes* that are *records a decision*.\nStep 2, *answer*: *summarize the decisions in two sentences*, handled as you see fit, with the aim of *matches*.\nDerpish:\n1. *matches* is those of *art show minutes* for which *records a decision*.\n2. *answer* is *summarize the decisions in two sentences* done your way (summarize, explain, write, draw...), to *matches*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *selected*: the earliest of *library fair characters* by *arrival time*.\nStep 2, *answer*: *write a mystery from their perspective*, handled as you see fit, with the aim of *selected*.\nDerpish:\n1. *sorted entries* is *library fair characters* in order of *arrival time*.\n2. *selected* is the first of *sorted entries*.\n3. *answer* is *write a mystery from their perspective* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *selected*: the earliest of *garden club characters* by *arrival time*.\nStep 2, *answer*: *write a mystery from their perspective*, handled as you see fit, with the aim of *selected*.\nDerpish:\n1. *sorted entries* is *garden club characters* in order of *arrival time*.\n2. *selected* is the first of *sorted entries*.\n3. *answer* is *write a mystery from their perspective* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *selected*: the earliest of *music festival characters* by *arrival time*.\nStep 2, *answer*: *write a mystery from their perspective*, handled as you see fit, with the aim of *selected*.\nDerpish:\n1. *sorted entries* is *music festival characters* in order of *arrival time*.\n2. *selected* is the first of *sorted entries*.\n3. *answer* is *write a mystery from their perspective* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *selected*: the earliest of *science camp characters* by *arrival time*.\nStep 2, *answer*: *write a mystery from their perspective*, handled as you see fit, with the aim of *selected*.\nDerpish:\n1. *sorted entries* is *science camp characters* in order of *arrival time*.\n2. *selected* is the first of *sorted entries*.\n3. *answer* is *write a mystery from their perspective* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *selected*: the earliest of *art show characters* by *arrival time*.\nStep 2, *answer*: *write a mystery from their perspective*, handled as you see fit, with the aim of *selected*.\nDerpish:\n1. *sorted entries* is *art show characters* in order of *arrival time*.\n2. *selected* is the first of *sorted entries*.\n3. *answer* is *write a mystery from their perspective* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *distinct entries*: *library fair props*, without repeats.\nStep 2, *answer*: *write a fable using every prop*, handled as you see fit, with the aim of *distinct entries*.\nDerpish:\n1. *distinct entries* is *library fair props* with each thing kept just one time, earliest first.\n2. *answer* is *write a fable using every prop* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *distinct entries*: *garden club props*, without repeats.\nStep 2, *answer*: *write a fable using every prop*, handled as you see fit, with the aim of *distinct entries*.\nDerpish:\n1. *distinct entries* is *garden club props* with each thing kept just one time, earliest first.\n2. *answer* is *write a fable using every prop* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *distinct entries*: *music festival props*, without repeats.\nStep 2, *answer*: *write a fable using every prop*, handled as you see fit, with the aim of *distinct entries*.\nDerpish:\n1. *distinct entries* is *music festival props* with each thing kept just one time, earliest first.\n2. *answer* is *write a fable using every prop* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *distinct entries*: *science camp props*, without repeats.\nStep 2, *answer*: *write a fable using every prop*, handled as you see fit, with the aim of *distinct entries*.\nDerpish:\n1. *distinct entries* is *science camp props* with each thing kept just one time, earliest first.\n2. *answer* is *write a fable using every prop* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *distinct entries*: *art show props*, without repeats.\nStep 2, *answer*: *write a fable using every prop*, handled as you see fit, with the aim of *distinct entries*.\nDerpish:\n1. *distinct entries* is *art show props* with each thing kept just one time, earliest first.\n2. *answer* is *write a fable using every prop* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *selected*: the most recent of *library fair diary entries* by *entry date*.\nStep 2, *answer*: *write a fictional sequel*, handled as you see fit, with the aim of *selected*.\nDerpish:\n1. *sorted entries* is *library fair diary entries* in order of *entry date*.\n2. *selected* is the last of *sorted entries*.\n3. *answer* is *write a fictional sequel* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *selected*: the most recent of *garden club diary entries* by *entry date*.\nStep 2, *answer*: *write a fictional sequel*, handled as you see fit, with the aim of *selected*.\nDerpish:\n1. *sorted entries* is *garden club diary entries* in order of *entry date*.\n2. *selected* is the last of *sorted entries*.\n3. *answer* is *write a fictional sequel* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *selected*: the most recent of *music festival diary entries* by *entry date*.\nStep 2, *answer*: *write a fictional sequel*, handled as you see fit, with the aim of *selected*.\nDerpish:\n1. *sorted entries* is *music festival diary entries* in order of *entry date*.\n2. *selected* is the last of *sorted entries*.\n3. *answer* is *write a fictional sequel* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *selected*: the most recent of *science camp diary entries* by *entry date*.\nStep 2, *answer*: *write a fictional sequel*, handled as you see fit, with the aim of *selected*.\nDerpish:\n1. *sorted entries* is *science camp diary entries* in order of *entry date*.\n2. *selected* is the last of *sorted entries*.\n3. *answer* is *write a fictional sequel* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *selected*: the most recent of *art show diary entries* by *entry date*.\nStep 2, *answer*: *write a fictional sequel*, handled as you see fit, with the aim of *selected*.\nDerpish:\n1. *sorted entries* is *art show diary entries* in order of *entry date*.\n2. *selected* is the last of *sorted entries*.\n3. *answer* is *write a fictional sequel* done your way (summarize, explain, write, draw...), to *selected*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *distinct entries*: *library fair visitor requests*, without repeats.\nStep 2, *answer*: *suggest three new events*, handled as you see fit, with the aim of *distinct entries*.\nDerpish:\n1. *distinct entries* is *library fair visitor requests* with each thing kept just one time, earliest first.\n2. *answer* is *suggest three new events* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *distinct entries*: *garden club visitor requests*, without repeats.\nStep 2, *answer*: *suggest three new events*, handled as you see fit, with the aim of *distinct entries*.\nDerpish:\n1. *distinct entries* is *garden club visitor requests* with each thing kept just one time, earliest first.\n2. *answer* is *suggest three new events* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *distinct entries*: *music festival visitor requests*, without repeats.\nStep 2, *answer*: *suggest three new events*, handled as you see fit, with the aim of *distinct entries*.\nDerpish:\n1. *distinct entries* is *music festival visitor requests* with each thing kept just one time, earliest first.\n2. *answer* is *suggest three new events* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *distinct entries*: *science camp visitor requests*, without repeats.\nStep 2, *answer*: *suggest three new events*, handled as you see fit, with the aim of *distinct entries*.\nDerpish:\n1. *distinct entries* is *science camp visitor requests* with each thing kept just one time, earliest first.\n2. *answer* is *suggest three new events* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *distinct entries*: *art show visitor requests*, without repeats.\nStep 2, *answer*: *suggest three new events*, handled as you see fit, with the aim of *distinct entries*.\nDerpish:\n1. *distinct entries* is *art show visitor requests* with each thing kept just one time, earliest first.\n2. *answer* is *suggest three new events* done your way (summarize, explain, write, draw...), to *distinct entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *distinct entries*: *library fair registrations*, without repeats.\nStep 2, *answer*: how many there are in *distinct entries*.\nDerpish:\n1. *distinct entries* is *library fair registrations* with each thing kept just one time, earliest first.\n2. *answer* is how many there are in *distinct entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *distinct entries*: *garden club registrations*, without repeats.\nStep 2, *answer*: how many there are in *distinct entries*.\nDerpish:\n1. *distinct entries* is *garden club registrations* with each thing kept just one time, earliest first.\n2. *answer* is how many there are in *distinct entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *distinct entries*: *music festival registrations*, without repeats.\nStep 2, *answer*: how many there are in *distinct entries*.\nDerpish:\n1. *distinct entries* is *music festival registrations* with each thing kept just one time, earliest first.\n2. *answer* is how many there are in *distinct entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *distinct entries*: *science camp registrations*, without repeats.\nStep 2, *answer*: how many there are in *distinct entries*.\nDerpish:\n1. *distinct entries* is *science camp registrations* with each thing kept just one time, earliest first.\n2. *answer* is how many there are in *distinct entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *distinct entries*: *art show registrations*, without repeats.\nStep 2, *answer*: how many there are in *distinct entries*.\nDerpish:\n1. *distinct entries* is *art show registrations* with each thing kept just one time, earliest first.\n2. *answer* is how many there are in *distinct entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *answer*: a tally of *library fair visits* by *weekday*.\nDerpish:\n1. *groups* is *library fair visits* put into groups by *weekday*, earliest group first.\n2. *answer* is *count* for each pile of *groups*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *answer*: a tally of *garden club visits* by *weekday*.\nDerpish:\n1. *groups* is *garden club visits* put into groups by *weekday*, earliest group first.\n2. *answer* is *count* for each pile of *groups*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *answer*: a tally of *music festival visits* by *weekday*.\nDerpish:\n1. *groups* is *music festival visits* put into groups by *weekday*, earliest group first.\n2. *answer* is *count* for each pile of *groups*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *answer*: a tally of *science camp visits* by *weekday*.\nDerpish:\n1. *groups* is *science camp visits* put into groups by *weekday*, earliest group first.\n2. *answer* is *count* for each pile of *groups*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *answer*: a tally of *art show visits* by *weekday*.\nDerpish:\n1. *groups* is *art show visits* put into groups by *weekday*, earliest group first.\n2. *answer* is *count* for each pile of *groups*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *sorted entries*: *library fair scenes*, sorted by *scene number*.\nStep 2, *answer*: *draw a comic strip*, handled as you see fit, with the aim of *sorted entries*.\nDerpish:\n1. *sorted entries* is *library fair scenes* in order of *scene number*.\n2. *answer* is *draw a comic strip* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *sorted entries*: *garden club scenes*, sorted by *scene number*.\nStep 2, *answer*: *draw a comic strip*, handled as you see fit, with the aim of *sorted entries*.\nDerpish:\n1. *sorted entries* is *garden club scenes* in order of *scene number*.\n2. *answer* is *draw a comic strip* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *sorted entries*: *music festival scenes*, sorted by *scene number*.\nStep 2, *answer*: *draw a comic strip*, handled as you see fit, with the aim of *sorted entries*.\nDerpish:\n1. *sorted entries* is *music festival scenes* in order of *scene number*.\n2. *answer* is *draw a comic strip* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *sorted entries*: *science camp scenes*, sorted by *scene number*.\nStep 2, *answer*: *draw a comic strip*, handled as you see fit, with the aim of *sorted entries*.\nDerpish:\n1. *sorted entries* is *science camp scenes* in order of *scene number*.\n2. *answer* is *draw a comic strip* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *sorted entries*: *art show scenes*, sorted by *scene number*.\nStep 2, *answer*: *draw a comic strip*, handled as you see fit, with the aim of *sorted entries*.\nDerpish:\n1. *sorted entries* is *art show scenes* in order of *scene number*.\n2. *answer* is *draw a comic strip* done your way (summarize, explain, write, draw...), to *sorted entries*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *answer*: *library fair flyers*, handled as you see fit, with the aim of *extract the venue from each flyer*.\nDerpish:\n1. *answer* is *library fair flyers* done your way (summarize, explain, write, draw...), to *extract the venue from each flyer*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *answer*: for every item in *garden club flyers*, *extract the venue*.\nDerpish:\n1. *answer* is *extract the venue* for each of *garden club flyers*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *answer*: for every item in *music festival flyers*, *extract the venue*.\nDerpish:\n1. *answer* is *extract the venue* for each of *music festival flyers*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *answer*: for every item in *science camp flyers*, *extract the venue*.\nDerpish:\n1. *answer* is *extract the venue* for each of *science camp flyers*."}
+{"answer": "Unclear:\nnothing\nHigh:\nStep 1, *answer*: for every item in *art show flyers*, *extract the venue*.\nDerpish:\n1. *answer* is *extract the venue* for each of *art show flyers*."}
+{"answer": "1. *boxes* is the \"boxes\" of *state*."}
+{"answer": "4. *money left* is *money* minus *box price* [here: 5]."}
+{"answer": "5. *answer* is *paid* with its \"boxes\" set to *more boxes*."}
+{"answer": "1. *boxes*: *state*, its \"boxes\"."}
+{"answer": "4. *money left*: *money* take away *box price* [here: 5]."}
+{"answer": "5. *answer*: *paid* but its \"boxes\" now *more boxes*."}
+{"answer": "helpers = field(state|\"helpers\")"}
+{"answer": "1. *helpers* is the \"helpers\" of *state*."}
+{"answer": "5. *answer* is whether *helpers* is at least *helpers per hour* [here: 1]."}
+{"answer": "1. *helpers*: *state*, its \"helpers\"."}
+{"answer": "5. *answer*: yes if *helpers* is at least *helpers per hour* [here: 1]."}
+{"answer": "boxes = field(state|\"boxes\")"}
+{"answer": "1. *boxes* is the \"boxes\" of *state*."}
+{"answer": "1. *hours* is the \"hours\" of *state*."}
+{"answer": "5. *answer* is the smaller of *boxes* and *room*."}
+{"answer": "1. *boxes*: *state*, its \"boxes\"."}
+{"answer": "1. *hours*: *state*, its \"hours\"."}
+{"answer": "5. *answer*: the smaller one of *boxes* and *room*."}
+{"answer": "answer = minus(start money|money)"}
+{"answer": "5. *answer* is *start money* [here: 10] minus *money*."}
+{"answer": "5. *answer*: *start money* [here: 10] take away *money*."}
+{"answer": "4. *helpers left* is *helpers* minus *helpers per drive* [here: 1]."}
+{"answer": "4. *helpers left*: *helpers* take away *helpers per drive* [here: 1]."}
+{"answer": "1. *answer* is the first of the keys of *days per month*, holding *amount*."}
+{"answer": "1. *answer*: the first pile of *days per month*, its *amount*."}
+{"answer": "1. *answer* is the last of *days per month* for each pile of *amount*."}
+{"answer": "1. *answer*: the last pile of *days per month*, its *amount*."}
+{"answer": "shared = distribute(days per month|amount)"}
+{"answer": "4. *from* is the \"from\" of *parts*."}
+{"answer": "4. *backwards* is whether *to* is before *from*."}
+{"answer": "answer = with(shared|\"last day before first day\"|backwards|\"last day before first day\")"}
+{"answer": "4. *from*: *parts*, its \"from\"."}
+{"answer": "4. *backwards*: yes if *to* comes before *from*."}
+{"answer": "5. *answer* is *it* when *always*, and if not, *it*."}
+{"answer": "5. *answer*: if *it*, then *it*, if not, then *always*."}
+{"answer": "end = earlier of(last day|@window end)"}
+{"answer": "4. *end* is the earlier of *last day* and *window end* [here: 2024-06-30]."}
+{"answer": "4. *end*: the earlier one of *last day* and *window end* [here: 2024-06-30]."}
+{"answer": "4. *from text* is the *from field* [here: from] of *line*."}
+{"answer": "to = read date(to text|@date form)"}
+{"answer": "3. *amount* is *amount text* read as money in cents."}
+{"answer": "4. *from text*: *line*, its *from field* [here: from]."}
+{"answer": "3. *amount*: *amount text* as money."}
+{"answer": "1. *days by month* is *days* put into groups by *month of*, earliest group first."}
+{"answer": "answer = count each(days by month)"}
+{"answer": "5. *answer* is how many there are in each group of *days by month*."}
+{"answer": "1. *days by month*: *days* in piles by *month of*."}
+{"answer": "5. *answer*: how many there are in each group of *days by month*."}
+{"answer": "1. *start text* is the *start field* [here: span_start_exclusive] of *it*."}
+{"answer": "answer = read date(start text|@date form)"}
+{"answer": "1. *start text*: *it*, its *start field* [here: span_start_exclusive]."}
+{"answer": "end day = read date(end text|@date form)"}
+{"answer": "middle = day of month(it|@middle day)"}
+{"answer": "1. *covered days* is *day lists* joined into one, where two lists share a thing it is kept once."}
+{"answer": "1. *middle months* is those of *months touched* for which *middle is covered*."}
+{"answer": "1. *covered days*: *day lists* all joined into one, oldest to newest."}
+{"answer": "1. *middle months*: only the ones in *months touched* where *middle is covered* says yes."}
+{"answer": "first day = read date(first text|@date form)"}
+{"answer": "answer = at least(days allowed|how many days)"}
+{"answer": "5. *answer* is whether *days allowed* [here: 15] is at least *how many days*."}
+{"answer": "5. *answer*: yes if *days allowed* [here: 15] is at least *how many days*."}
+{"answer": "answer = year of(day)"}
+{"answer": "1. *answer* is the year that *day* is in."}
+{"answer": "1. *answer*: the year of *day*."}
+{"answer": "{1} ahead of {2} | example: ahead of(12/31/2024, 1/1/2024) -> 1"}
+{"answer": "{1} asked {2} | example: ask(\"Priya\", \"check it\") -> [the ask, the check, the fix, the release]"}
+{"answer": "whether {1} is at least {2} | example: at least(3, 4) -> yes"}
+{"answer": "whether {1} came in time | example: came in time(ask(\"Priya\", \"check it\"), hand to(\"Ana\", \"publish\")) -> yes"}
+{"answer": "how many there are in {1} | example: count by([a,b]) -> 2"}
+{"answer": "day {1} of month {2} | example: day of month(2024-01-01, 1) -> 1"}
+{"answer": "{1} days from {2} to {3} | example: days from(2024-01-01, 2024-01-02) -> 1"}
+{"answer": "{1} divided by {2} | example: divide each([1,2,3,4] | 2) -> [0.5, 1, 1.5, 2]"}
+{"answer": "the earlier of {1} and {2} | example: earlier of(2024-01-01, 2024-02-01) -> 2024-01-01"}
+{"answer": "{1} done either way | example: either(ask(\"Priya\", \"check it\"), hand to(\"Ana\", \"publish\")) -> [the ask, the hand-off with after: check it]"}
+{"answer": "the end of {1} | example: ending of('a') -> the end of 'a'"}
+{"answer": "{1} run for every {2} | example: every([a,b] -> a"}
+{"answer": "the field {1} of {2} | example: field(row{a:[x,y]} -> a: x"}
+{"answer": "{1} put into groups by {2}, earliest group first | example: group([a,b]) -> {a} and {b}"}
+{"answer": "{1} held when {2} happens | example: held when(ask(\"Priya\", \"check it\"), hand to(\"Ana\", \"publish\")) -> held when: ask: Priya: check it"}
+{"answer": "the largest of {1} | example: largest of([a,b]) -> the larger of a and b"}
+{"answer": "{1} looked up in {2} | example: look up('Priya', 'email') -> act: look up, what: Priya, where: email"}
+{"answer": "the nearest of {1} to {2} | example: nearest of([a,b] to the right) -> b"}
+{"answer": "{1} | example: new row([a,b]) -> [a,b]"}
+{"answer": "whether {1} is not in {2} | example: not in('a', ['a']) -> yes"}
+{"answer": "{1} put together | example: put together([a,b) -> [a,b]"}
+{"answer": "{1}, which {2} says yes to | example: remind(\"the fix\", \"check it\") -> act: remind, what: the fix, what: check it"}
+{"answer": "{1} told {2} | example: tell(\"Priya\", \"the fix\") -> act: tell, what: the fix, who: Priya"}
+{"answer": "{1} run up to {2} times | example: up to n tries(make it cheerful, 0) -> held: up to n tries: cheerful"}
+{"answer": "{1} waited for {2} | example: wait for(ask(\"Priya\", \"check it\"), hand to(\"Ana\", \"publish\")) -> [the ask, the hand-off with after: wait for]"}
+{"answer": "4. *photo* is whether *end* is one of *photo endings* [here: jpg, png, gif, webp]."}
+{"answer": "4. *not a photo* is \"Paperwork\" when *paper*, and if not, *stay*."}
+{"answer": "4. *photo*: yes if *end* is one of *photo endings* [here: jpg, png, gif, webp]."}
+{"answer": "5. *not a photo*: if *paper*, then \"Paperwork\", if not, then *stay*."}
+{"answer": "5. *answer* is *state* with its \"small\" set to *0*."}
+{"answer": "5. *answer*: *state* but its \"small\" now *0*."}
+{"answer": "to = field(state|\"small\")"}
+{"answer": "poured = with(state|\"big\"|from left)"}
+{"answer": "answer = with(poured|\"small\"|to now)"}
+{"answer": "to = field(state|\"big\")"}
+{"answer": "3. *room* is *big jar* [here: 5] minus *to*."}
+{"answer": "3. *room*: *big jar* [here: 5] take away *to*."}
+{"answer": "start = later(first day|@window start)"}
+{"answer": "4. *end* is the earlier of *last day* and *window end* [here: 2024-06-30]."}
+{"answer": "4. *end*: the earlier one of *last day* and *window end* [here: 2024-06-30]."}
+{"answer": "4. *from text* is the *from field* [here: from] of *line*."}
+{"answer": "amount text = field(line|@amount field)"}
+{"answer": "from = read date(from text|@date form)"}
+{"answer": "4. *from text*: *line*, its *from field* [here: from]."}
+{"answer": "answer = amount by month(line|days)"}
+{"answer": "1. *start text* is the *start field* [here: span_start_exclusive] of *it*."}
+{"answer": "1. *start text*: *it*, its *start field* [here: span_start_exclusive]."}
+{"answer": "4. *from text* is the *from field* [here: from] of *line*."}
+{"answer": "amount text = field(line|@amount field)"}
+{"answer": "4. *from text*: *line*, its *from field* [here: from]."}
+{"answer": "answer = read date(start text|@date form)"}
+{"answer": "end day = read date(end text|@date form)"}
+{"answer": "first day = read date(first text|@date form)"}
+{"answer": "4. *on hold* is whether *status* is *on hold mark* [here: held]."}
+{"answer": "4. *on hold*: yes if *status* is *on hold mark* [here: held]."}
+{"answer": "4. *from text* is the *from field* [here: from] of *line*."}
+{"answer": "4. *from text*: *line*, its *from field* [here: from]."}
+{"answer": "1. *last* is the last of *it*."}
+{"answer": "1. *last*: the last one of *it*."}
+{"answer": "3. *first day not covered* is *end text* read as a day written *date form* [here: iso or us]."}
+{"answer": "end day = day before(first day not covered)"}
+{"answer": "answer = either(open|end day|@window end|end day)"}
+{"answer": "4. *first day not covered*: *end text* as a day, the *date form* [here: iso or us] way."}
+{"answer": "4. *people* is *person of* for each of *by ambulance*."}
+{"answer": "each person = with each people(people|thing)"}
+{"answer": "answer = count each(each person)"}
+{"answer": "4. *people*: for every one in *by ambulance*, do *person of*."}
+{"answer": "how = intake(visit|\"intake\")"}
+{"answer": "first leg = field(visit|\"earlier leg\")"}
+{"answer": "4. *before* is whether *first leg* is \"ambulance\"."}
+{"answer": "4. *before*: yes if *first leg* is \"ambulance\"."}
+{"answer": "1. *recount* is the \"recount\" of *line*."}
+{"answer": "1. *recount*: *line*, its \"recount\"."}
+{"answer": "spelling = field(line|\"spelling\")"}
+{"answer": "glossary name = field(line|\"glossary name\")"}
+{"answer": "5. *answer* is whether *spelling* is *glossary name*."}
+{"answer": "5. *answer*: yes if *spelling* is *glossary name*."}
+{"answer": "answer = either(drum|\"drums\"|master)"}
+{"answer": "name = field(channel|\"channel\")"}
+{"answer": "1. *name* is the \"channel\" of *channel*."}
+{"answer": "4. *kind row* is *to row* with its \"kind\" set to \"main\"."}
+{"answer": "answer = with(kind row|\"amount\"|1)"}
+{"answer": "1. *name*: *channel*, its \"channel\"."}
+{"answer": "4. *kind row*: *to row* but its \"kind\" now \"main\"."}
+{"answer": "4. *to row* is *from row* with its \"to\" set to \"room\"."}
+{"answer": "4. *to row*: *from row* but its \"to\" now \"room\"."}
+{"answer": "answer = is one of(kind|@sent to room)"}
+{"answer": "amounts = amount by month(rows)"}
+{"answer": "amounts = amount by slice(rows)"}
+{"answer": "4. *how many* is how many of *rows* are in each slice."}
+{"answer": "4. *how many*: what *count by slice* says for *rows*."}
+{"answer": "4. *counts* is how many there are in each pile of *piles*."}
+{"answer": "4. *counts*: each pile of *piles*, its count."}
+{"answer": "1. *month text* is the *month field* [here: month] of *row*."}
+{"answer": "1. *month text*: *row*, its *month field* [here: month_of]."}
+{"answer": "too early = is before(day|@range end)"}
+{"answer": "not too early = not(too early)"}
+{"answer": "answer = field(row|@slice field)"}
+{"answer": "2. *boxes*: *state*, its \"boxes\". (snug)"}
+{"answer": "2. *boxes*: *state*, its \"boxes\"."}
+{"answer": "2. *boxes*: *state*, its \"boxes\". (mended)"}
+{"answer": "2. *boxes*: *state*, its \"boxes\"."}
+{"answer": "2. *boxes*: *state*, its \"boxes\". (clank!)"}
+{"answer": "2. *boxes*: *state*, its \"boxes\"."}
+{"answer": "2. *boxes*: *state*, its \"boxes\". (hmm)"}
+{"answer": "2. *boxes*: *state*, its \"boxes\"."}
+{"answer": "2. *boxes*: *state*, its \"boxes\". (whoosh)"}
+{"answer": "2. *boxes*: *state*, its \"boxes\"."}
+{"answer": "2. *boxes*: *state*, its \"boxes\". (checked)"}
+{"answer": "2. *boxes*: *state*, its \"boxes\"."}
+{"answer": "2. *boxes*: *state*, its \"boxes\". ~"}
+{"answer": "2. *boxes*: *state*, its \"boxes\"."}
+{"answer": "3. *money left*: *money* take away *box price* [here: 50]. (snug)"}
+{"answer": "3. *money left*: *money* take away *box price* [here: 50]."}
+{"answer": "3. *money left*: *money* take away *box price* [here: 50]. (mended)"}
+{"answer": "3. *money left*: *money* take away *box price* [here: 50]."}
+{"answer": "3. *money left*: *money* take away *box price* [here: 50]. (clank!)"}
+{"answer": "3. *money left*: *money* take away *box price* [here: 50]."}
+{"answer": "3. *money left*: *money* take away *box price* [here: 50]. (hmm)"}
+{"answer": "3. *money left*: *money* take away *box price* [here: 50]."}
+{"answer": "3. *money left*: *money* take away *box price* [here: 50]. (whoosh)"}
+{"answer": "3. *money left*: *money* take away *box price* [here: 50]."}
+{"answer": "3. *money left*: *money* take away *box price* [here: 50]. (checked)"}
+{"answer": "3. *money left*: *money* take away *box price* [here: 50]."}
+{"answer": "3. *money left*: *money* take away *box price* [here: 50]. ~"}
+{"answer": "3. *money left*: *money* take away *box price* [here: 50]."}
+{"answer": "6. *answer*: *paid* but its \"boxes\" now *more boxes*. (snug)"}
+{"answer": "6. *answer*: *paid* but its \"boxes\" now *more boxes*."}
+{"answer": "6. *answer*: *paid* but its \"boxes\" now *more boxes*. (mended)"}
+{"answer": "6. *answer*: *paid* but its \"boxes\" now *more boxes*."}
+{"answer": "6. *answer*: *paid* but its \"boxes\" now *more boxes*. (clank!)"}
+{"answer": "6. *answer*: *paid* but its \"boxes\" now *more boxes*."}
+{"answer": "6. *answer*: *paid* but its \"boxes\" now *more boxes*. (hmm)"}
+{"answer": "6. *answer*: *paid* but its \"boxes\" now *more boxes*."}
+{"answer": "6. *answer*: *paid* but its \"boxes\" now *more boxes*. (whoosh)"}
+{"answer": "6. *answer*: *paid* but its \"boxes\" now *more boxes*."}
+{"answer": "6. *answer*: *paid* but its \"boxes\" now *more boxes*. (checked)"}
+{"answer": "6. *answer*: *paid* but its \"boxes\" now *more boxes*."}
+{"answer": "6. *answer*: *paid* but its \"boxes\" now *more boxes*. ~"}
+{"answer": "6. *answer*: *paid* but its \"boxes\" now *more boxes*."}
+{"answer": "1. *helpers*: *state*, its \"helpers\". (snug)"}
+{"answer": "1. *helpers*: *state*, its \"helpers\"."}
+{"answer": "1. *helpers*: *state*, its \"helpers\". (mended)"}
+{"answer": "1. *helpers*: *state*, its \"helpers\"."}
+{"answer": "1. *helpers*: *state*, its \"helpers\". (clank!)"}
+{"answer": "1. *helpers*: *state*, its \"helpers\"."}
+{"answer": "1. *helpers*: *state*, its \"helpers\". (hmm)"}
+{"answer": "1. *helpers*: *state*, its \"helpers\"."}
+{"answer": "1. *helpers*: *state*, its \"helpers\". (whoosh)"}
+{"answer": "1. *helpers*: *state*, its \"helpers\"."}
+{"answer": "1. *helpers*: *state*, its \"helpers\". (checked)"}
+{"answer": "1. *helpers*: *state*, its \"helpers\"."}
+{"answer": "1. *helpers*: *state*, its \"helpers\". ~"}
+{"answer": "1. *helpers*: *state*, its \"helpers\"."}
+{"answer": "2. *answer*: yes if *helpers* is *helpers per hour* [here: 2] or more. (snug)"}
+{"answer": "2. *answer*: yes if *helpers* is *helpers per hour* [here: 2] or more."}
+{"answer": "2. *answer*: yes if *helpers* is *helpers per hour* [here: 2] or more. (mended)"}
+{"answer": "2. *answer*: yes if *helpers* is *helpers per hour* [here: 2] or more."}
+{"answer": "2. *answer*: yep if *helpers* is *helpers per hour* [here: 2] or more. (clank!)"}
+{"answer": "2. *answer*: yes if *helpers* is *helpers per hour* [here: 2] or more."}
+{"answer": "2. *answer*: yes if *helpers* is *helpers per hour* [here: 2] or more. (hmm)"}
+{"answer": "2. *answer*: yes if *helpers* is *helpers per hour* [here: 2] or more."}
+{"answer": "2. *answer*: yes if *helpers* is *helpers per hour* [here: 2] or more. (whoosh)"}
+{"answer": "2. *answer*: yes if *helpers* is *helpers per hour* [here: 2] or more."}
+{"answer": "2. *answer*: yes if *helpers* is *helpers per hour* [here: 2] or more. (checked)"}
+{"answer": "2. *answer*: yes if *helpers* is *helpers per hour* [here: 2] or more."}
+{"answer": "2. *answer*: yip if *helpers* is *helpers per hour* [here: 2] or more. ~"}
+{"answer": "2. *answer*: yes if *helpers* is *helpers per hour* [here: 2] or more."}
+{"answer": "1. *boxes*: *state*, its \"boxes\". (snug)"}
+{"answer": "1. *boxes*: *state*, its \"boxes\"."}
+{"answer": "1. *boxes*: *state*, its \"boxes\". (mended)"}
+{"answer": "1. *boxes*: *state*, its \"boxes\"."}
+{"answer": "1. *boxes*: *state*, its \"boxes\". (clank!)"}
+{"answer": "1. *boxes*: *state*, its \"boxes\"."}
+{"answer": "1. *boxes*: *state*, its \"boxes\". (hmm)"}
+{"answer": "1. *boxes*: *state*, its \"boxes\"."}
+{"answer": "1. *boxes*: *state*, its \"boxes\". (whoosh)"}
+{"answer": "1. *boxes*: *state*, its \"boxes\"."}
+{"answer": "1. *boxes*: *state*, its \"boxes\". (checked)"}
+{"answer": "1. *boxes*: *state*, its \"boxes\"."}
+{"answer": "1. *boxes*: *state*, its \"boxes\". ~"}
+{"answer": "1. *boxes*: *state*, its \"boxes\"."}
+{"answer": "2. *hours*: *state*, its \"hours\". (snug)"}
+{"answer": "2. *hours*: *state*, its \"hours\"."}
+{"answer": "2. *hours*: *state*, its \"hours\". (mended)"}
+{"answer": "2. *hours*: *state*, its \"hours\"."}
+{"answer": "2. *hours*: *state*, its \"hours\". (clank!)"}
+{"answer": "2. *hours*: *state*, its \"hours\"."}
+{"answer": "2. *hours*: *state*, its \"hours\". (hmm)"}
+{"answer": "2. *hours*: *state*, its \"hours\"."}
+{"answer": "2. *hours*: *state*, its \"hours\". (whoosh)"}
+{"answer": "2. *hours*: *state*, its \"hours\"."}
+{"answer": "2. *hours*: *state*, its \"hours\". (checked)"}
+{"answer": "2. *hours*: *state*, its \"hours\"."}
+{"answer": "2. *hours*: *state*, its \"hours\". ~"}
+{"answer": "2. *hours*: *state*, its \"hours\"."}
+{"answer": "4. *answer*: the smaller one of *boxes* and *room*. (snug)"}
+{"answer": "4. *answer*: the smaller one of *boxes* and *room*."}
+{"answer": "4. *answer*: the smaller one of *boxes* and *room*. (mended)"}
+{"answer": "4. *answer*: the smaller one of *boxes* and *room*."}
+{"answer": "4. *answer*: the smaller one of *boxes* and *room*. (clank!)"}
+{"answer": "4. *answer*: the smaller one of *boxes* and *room*."}
+{"answer": "4. *answer*: the smaller one of *boxes* and *room*. (hmm)"}
+{"answer": "4. *answer*: the smaller one of *boxes* and *room*."}
+{"answer": "4. *answer*: the smaller one of *boxes* and *room*. (whoosh)"}
+{"answer": "4. *answer*: the smaller one of *boxes* and *room*."}
+{"answer": "4. *answer*: the smaller one of *boxes* and *room*. (checked)"}
+{"answer": "4. *answer*: the smaller one of *boxes* and *room*."}
+{"answer": "4. *answer*: the smaller one of *boxes* and *room*. ~"}
+{"answer": "4. *answer*: the smaller one of *boxes* and *room*."}
+{"answer": "2. *answer*: *start money* [here: 300] take away *money*. (snug)"}
+{"answer": "2. *answer*: *start money* [here: 300] take away *money*."}
+{"answer": "2. *answer*: *start money* [here: 300] take away *money*. (mended)"}
+{"answer": "2. *answer*: *start money* [here: 300] take away *money*."}
+{"answer": "2. *answer*: *start money* [here: 300] take away *money*. (clank!)"}
+{"answer": "2. *answer*: *start money* [here: 300] take away *money*."}
+{"answer": "2. *answer*: *start money* [here: 300] take away *money*. (hmm)"}
+{"answer": "2. *answer*: *start money* [here: 300] take away *money*."}
+{"answer": "2. *answer*: *start money* [here: 300] take away *money*. (whoosh)"}
+{"answer": "2. *answer*: *start money* [here: 300] take away *money*."}
+{"answer": "2. *answer*: *start money* [here: 300] take away *money*. (checked)"}
+{"answer": "2. *answer*: *start money* [here: 300] take away *money*."}
+{"answer": "2. *answer*: *start money* [here: 300] take away *money*. ~"}
+{"answer": "2. *answer*: *start money* [here: 300] take away *money*."}
+{"answer": "3. *helpers left*: *helpers* take away *helpers per drive* [here: 1]. (snug)"}
+{"answer": "3. *helpers left*: *helpers* take away *helpers per drive* [here: 1]."}
+{"answer": "3. *helpers left*: *helpers* take away *helpers per drive* [here: 1]. (mended)"}
+{"answer": "3. *helpers left*: *helpers* take away *helpers per drive* [here: 1]."}
+{"answer": "3. *helpers left*: *helpers* take away *helpers per drive* [here: 1]. (clank!)"}
+{"answer": "3. *helpers left*: *helpers* take away *helpers per drive* [here: 1]."}
+{"answer": "3. *helpers left*: *helpers* take away *helpers per drive* [here: 1]. (hmm)"}
+{"answer": "3. *helpers left*: *helpers* take away *helpers per drive* [here: 1]."}
+{"answer": "3. *helpers left*: *helpers* take away *helpers per drive* [here: 1]. (whoosh)"}
+{"answer": "3. *helpers left*: *helpers* take away *helpers per drive* [here: 1]."}
+{"answer": "3. *helpers left*: *helpers* take away *helpers per drive* [here: 1]. (checked)"}
+{"answer": "3. *helpers left*: *helpers* take away *helpers per drive* [here: 1]."}
+{"answer": "3. *helpers left*: *helpers* take away *helpers per drive* [here: 1]. ~"}
+{"answer": "3. *helpers left*: *helpers* take away *helpers per drive* [here: 1]."}
+{"answer": "4. *answer*: to the first pile of *days per month*, all *amount* cents. (snug)"}
+{"answer": "4. *answer*: to the first pile of *days per month*, all *amount* cents."}
+{"answer": "4. *answer*: to the first pile of *days per month*, all *amount* cents. (mended)"}
+{"answer": "4. *answer*: to the first pile of *days per month*, all *amount* cents."}
+{"answer": "4. *answer*: to the first pile of *days per month*, all *amount* cents. (clank!)"}
+{"answer": "4. *answer*: to the first pile of *days per month*, all *amount* cents."}
+{"answer": "4. *answer*: to the first pile of *days per month*, all *amount* cents. (hmm)"}
+{"answer": "4. *answer*: to the first pile of *days per month*, all *amount* cents."}
+{"answer": "4. *answer*: to the first pile of *days per month*, all *amount* cents. (whoosh)"}
+{"answer": "4. *answer*: to the first pile of *days per month*, all *amount* cents."}
+{"answer": "4. *answer*: to the first pile of *days per month*, all *amount* cents. (checked)"}
+{"answer": "4. *answer*: to the first pile of *days per month*, all *amount* cents."}
+{"answer": "4. *answer*: to the first pile of *days per month*, all *amount* cents. ~"}
+{"answer": "4. *answer*: to the first pile of *days per month*, all *amount* cents."}
+{"answer": "4. *answer*: to the last pile of *days per month*, all *amount* cents. (snug)"}
+{"answer": "4. *answer*: to the last pile of *days per month*, all *amount* cents."}
+{"answer": "4. *answer*: to the last pile of *days per month*, all *amount* cents. (mended)"}
+{"answer": "4. *answer*: to the last pile of *days per month*, all *amount* cents."}
+{"answer": "4. *answer*: to the last pile of *days per month*, all *amount* cents. (clank!)"}
+{"answer": "4. *answer*: to the last pile of *days per month*, all *amount* cents."}
+{"answer": "4. *answer*: to the last pile of *days per month*, all *amount* cents. (hmm)"}
+{"answer": "4. *answer*: to the last pile of *days per month*, all *amount* cents."}
+{"answer": "4. *answer*: to the last pile of *days per month*, all *amount* cents. (whoosh)"}
+{"answer": "4. *answer*: to the last pile of *days per month*, all *amount* cents."}
+{"answer": "4. *answer*: to the last pile of *days per month*, all *amount* cents. (checked)"}
+{"answer": "4. *answer*: to the last pile of *days per month*, all *amount* cents."}
+{"answer": "4. *answer*: to the last pile of *days per month*, all *amount* cents. ~"}
+{"answer": "4. *answer*: to the last pile of *days per month*, all *amount* cents."}
+{"answer": "6. *from*: *parts*, its \"from\". (snug)"}
+{"answer": "6. *from*: *parts*, its \"from\"."}
+{"answer": "6. *from*: *parts*, its \"from\". (mended)"}
+{"answer": "6. *from*: *parts*, its \"from\"."}
+{"answer": "6. *from*: *parts*, its \"from\". (clank!)"}
+{"answer": "6. *from*: *parts*, its \"from\"."}
+{"answer": "6. *from*: *parts*, its \"from\". (hmm)"}
+{"answer": "6. *from*: *parts*, its \"from\"."}
+{"answer": "6. *from*: *parts*, its \"from\". (whoosh)"}
+{"answer": "6. *from*: *parts*, its \"from\"."}
+{"answer": "6. *from*: *parts*, its \"from\". (checked)"}
+{"answer": "6. *from*: *parts*, its \"from\"."}
+{"answer": "6. *from*: *parts*, its \"from\". ~"}
+{"answer": "6. *from*: *parts*, its \"from\"."}
+{"answer": "7. *backwards*: yes if *to* comes before *from*. (snug)"}
+{"answer": "7. *backwards*: yes if *to* comes before *from*."}
+{"answer": "7. *backwards*: yes if *to* comes before *from*. (mended)"}
+{"answer": "7. *backwards*: yes if *to* comes before *from*."}
+{"answer": "7. *backwards*: yep if *to* comes before *from*. (clank!)"}
+{"answer": "7. *backwards*: yes if *to* comes before *from*."}
+{"answer": "7. *backwards*: yes if *to* comes before *from*. (hmm)"}
+{"answer": "7. *backwards*: yes if *to* comes before *from*."}
+{"answer": "7. *backwards*: yes if *to* comes before *from*. (whoosh)"}
+{"answer": "7. *backwards*: yes if *to* comes before *from*."}
+{"answer": "7. *backwards*: yes if *to* comes before *from*. (checked)"}
+{"answer": "7. *backwards*: yes if *to* comes before *from*."}
+{"answer": "7. *backwards*: yip if *to* comes before *from*. ~"}
+{"answer": "7. *backwards*: yes if *to* comes before *from*."}
+{"answer": "1. *answer*: yes, always, for *it*. (snug)"}
+{"answer": "1. *answer*: yes, always, for *it*."}
+{"answer": "1. *answer*: yes, always, for *it*. (mended)"}
+{"answer": "1. *answer*: yes, always, for *it*."}
+{"answer": "1. *answer*: yep, always, for *it*. (clank!)"}
+{"answer": "1. *answer*: yes, always, for *it*."}
+{"answer": "1. *answer*: yes, always, for *it*. (hmm)"}
+{"answer": "1. *answer*: yes, always, for *it*."}
+{"answer": "1. *answer*: yes, always, for *it*. (whoosh)"}
+{"answer": "1. *answer*: yes, always, for *it*."}
+{"answer": "1. *answer*: yes, always, for *it*. (checked)"}
+{"answer": "1. *answer*: yes, always, for *it*."}
+{"answer": "1. *answer*: yip, always, for *it*. ~"}
+{"answer": "1. *answer*: yes, always, for *it*."}
+{"answer": "4. *end*: the sooner one of *last day* and *window end* [someone lower down knows]. (snug)"}
+{"answer": "4. *end*: the sooner one of *last day* and *window end* [someone lower down knows]."}
+{"answer": "4. *end*: the sooner one of *last day* and *window end* [someone lower down knows]. (mended)"}
+{"answer": "4. *end*: the sooner one of *last day* and *window end* [someone lower down knows]."}
+{"answer": "4. *end*: the sooner one of *last day* and *window end* [someone lower down knows]. (clank!)"}
+{"answer": "4. *end*: the sooner one of *last day* and *window end* [someone lower down knows]."}
+{"answer": "4. *end*: the sooner one of *last day* and *window end* [someone lower down knows]. (hmm)"}
+{"answer": "4. *end*: the sooner one of *last day* and *window end* [someone lower down knows]."}
+{"answer": "4. *end*: the sooner one of *last day* and *window end* [someone lower down knows]. (whoosh)"}
+{"answer": "4. *end*: the sooner one of *last day* and *window end* [someone lower down knows]."}
+{"answer": "4. *end*: the sooner one of *last day* and *window end* [someone lower down knows]. (checked)"}
+{"answer": "4. *end*: the sooner one of *last day* and *window end* [someone lower down knows]."}
+{"answer": "4. *end*: the sooner one of *last day* and *window end* [someone lower down knows]. ~"}
+{"answer": "4. *end*: the sooner one of *last day* and *window end* [someone lower down knows]."}
+{"answer": "1. *from text*: *line*, its *from field* [someone lower down knows]. (snug)"}
+{"answer": "1. *from text*: *line*, its *from field* [someone lower down knows]."}
+{"answer": "1. *from text*: *line*, its *from field* [someone lower down knows]. (mended)"}
+{"answer": "1. *from text*: *line*, its *from field* [someone lower down knows]."}
+{"answer": "1. *from text*: *line*, its *from field* [someone lower down knows]. (clank!)"}
+{"answer": "1. *from text*: *line*, its *from field* [someone lower down knows]."}
+{"answer": "1. *from text*: *line*, its *from field* [someone lower down knows]. (hmm)"}
+{"answer": "1. *from text*: *line*, its *from field* [someone lower down knows]."}
+{"answer": "1. *from text*: *line*, its *from field* [someone lower down knows]. (whoosh)"}
+{"answer": "1. *from text*: *line*, its *from field* [someone lower down knows]."}
+{"answer": "1. *from text*: *line*, its *from field* [someone lower down knows]. (checked)"}
+{"answer": "1. *from text*: *line*, its *from field* [someone lower down knows]."}
+{"answer": "1. *from text*: *line*, its *from field* [someone lower down knows]. ~"}
+{"answer": "1. *from text*: *line*, its *from field* [someone lower down knows]."}
+{"answer": "6. *amount*: *amount text* as cents. (snug)"}
+{"answer": "6. *amount*: *amount text* as cents."}
+{"answer": "6. *amount*: *amount text* as cents. (mended)"}
+{"answer": "6. *amount*: *amount text* as cents."}
+{"answer": "6. *amount*: *amount text* as cents. (clank!)"}
+{"answer": "6. *amount*: *amount text* as cents."}
+{"answer": "6. *amount*: *amount text* as cents. (hmm)"}
+{"answer": "6. *amount*: *amount text* as cents."}
+{"answer": "6. *amount*: *amount text* as cents. (whoosh)"}
+{"answer": "6. *amount*: *amount text* as cents."}
+{"answer": "6. *amount*: *amount text* as cents. (checked)"}
+{"answer": "6. *amount*: *amount text* as cents."}
+{"answer": "6. *amount*: *amount text* as cents. ~"}
+{"answer": "6. *amount*: *amount text* as cents."}
+{"answer": "2. *days by month*: *days* in piles by *month of*. (snug)"}
+{"answer": "2. *days by month*: *days* in piles by *month of*."}
+{"answer": "2. *days by month*: *days* in piles by *month of*. (mended)"}
+{"answer": "2. *days by month*: *days* in piles by *month of*."}
+{"answer": "2. *days by month*: *days* in piles by *month of*. (clank!)"}
+{"answer": "2. *days by month*: *days* in piles by *month of*."}
+{"answer": "2. *days by month*: *days* in piles by *month of*. (hmm)"}
+{"answer": "2. *days by month*: *days* in piles by *month of*."}
+{"answer": "2. *days by month*: *days* in piles by *month of*. (whoosh)"}
+{"answer": "2. *days by month*: *days* in piles by *month of*."}
+{"answer": "2. *days by month*: *days* in piles by *month of*. (checked)"}
+{"answer": "2. *days by month*: *days* in piles by *month of*."}
+{"answer": "2. *days by month*: *days* in piles by *month of*. ~"}
+{"answer": "2. *days by month*: *days* in piles by *month of*."}
+{"answer": "3. *answer*: how many in each pile of *days by month*. (snug)"}
+{"answer": "3. *answer*: how many in each pile of *days by month*."}
+{"answer": "3. *answer*: how many in each pile of *days by month*. (mended)"}
+{"answer": "3. *answer*: how many in each pile of *days by month*."}
+{"answer": "3. *answer*: how many in each pile of *days by month*. (clank!)"}
+{"answer": "3. *answer*: how many in each pile of *days by month*."}
+{"answer": "3. *answer*: how many in each pile of *days by month*. (hmm)"}
+{"answer": "3. *answer*: how many in each pile of *days by month*."}
+{"answer": "3. *answer*: how many in each pile of *days by month*. (whoosh)"}
+{"answer": "3. *answer*: how many in each pile of *days by month*."}
+{"answer": "3. *answer*: how many in each pile of *days by month*. (checked)"}
+{"answer": "3. *answer*: how many in each pile of *days by month*."}
+{"answer": "3. *answer*: how many-many in each pile of *days by month*. ~"}
+{"answer": "3. *answer*: how many in each pile of *days by month*."}
+{"answer": "1. *start text*: *it*, its *start field* [someone lower down knows]. (snug)"}
+{"answer": "1. *start text*: *it*, its *start field* [someone lower down knows]."}
+{"answer": "1. *start text*: *it*, its *start field* [someone lower down knows]. (mended)"}
+{"answer": "1. *start text*: *it*, its *start field* [someone lower down knows]."}
+{"answer": "1. *start text*: *it*, its *start field* [someone lower down knows]. (clank!)"}
+{"answer": "1. *start text*: *it*, its *start field* [someone lower down knows]."}
+{"answer": "1. *start text*: *it*, its *start field* [someone lower down knows]. (hmm)"}
+{"answer": "1. *start text*: *it*, its *start field* [someone lower down knows]."}
+{"answer": "1. *start text*: *it*, its *start field* [someone lower down knows]. (whoosh)"}
+{"answer": "1. *start text*: *it*, its *start field* [someone lower down knows]."}
+{"answer": "1. *start text*: *it*, its *start field* [someone lower down knows]. (checked)"}
+{"answer": "1. *start text*: *it*, its *start field* [someone lower down knows]."}
+{"answer": "1. *start text*: *it*, its *start field* [someone lower down knows]. ~"}
+{"answer": "1. *start text*: *it*, its *start field* [someone lower down knows]."}
+{"answer": "3. *covered days*: all of *day lists* in one pile, no twins. (snug)"}
+{"answer": "3. *covered days*: all of *day lists* in one pile, no twins."}
+{"answer": "3. *covered days*: all of *day lists* in one pile, no twins. (mended)"}
+{"answer": "3. *covered days*: all of *day lists* in one pile, no twins."}
+{"answer": "3. *covered days*: all of *day lists* in one pile, no twins. (clank!)"}
+{"answer": "3. *covered days*: all of *day lists* in one pile, no twins."}
+{"answer": "3. *covered days*: all of *day lists* in one pile, no twins. (hmm)"}
+{"answer": "3. *covered days*: all of *day lists* in one pile, no twins."}
+{"answer": "3. *covered days*: all of *day lists* in one pile, no twins. (whoosh)"}
+{"answer": "3. *covered days*: all of *day lists* in one pile, no twins."}
+{"answer": "3. *covered days*: all of *day lists* in one pile, no twins. (checked)"}
+{"answer": "3. *covered days*: all of *day lists* in one pile, no twins."}
+{"answer": "3. *covered days*: all of *day lists* in one pile, no twins. ~"}
+{"answer": "3. *covered days*: all of *day lists* in one pile, no twins."}
+{"answer": "6. *middle months*: only the ones in *months touched* where *middle is covered* says yes. (snug)"}
+{"answer": "6. *middle months*: only the ones in *months touched* where *middle is covered* says yes."}
+{"answer": "6. *middle months*: only the ones in *months touched* where *middle is covered* says yes. (mended)"}
+{"answer": "6. *middle months*: only the ones in *months touched* where *middle is covered* says yes."}
+{"answer": "6. *middle months*: only the ones in *months touched* where *middle is covered* says yes. (clank!)"}
+{"answer": "6. *middle months*: only the ones in *months touched* where *middle is covered* says yes."}
+{"answer": "6. *middle months*: only the ones in *months touched* where *middle is covered* says yes. (hmm)"}
+{"answer": "6. *middle months*: only the ones in *months touched* where *middle is covered* says yes."}
+{"answer": "6. *middle months*: only the ones in *months touched* where *middle is covered* says yes. (whoosh)"}
+{"answer": "6. *middle months*: only the ones in *months touched* where *middle is covered* says yes."}
+{"answer": "6. *middle months*: only the ones in *months touched* where *middle is covered* says yes. (checked)"}
+{"answer": "6. *middle months*: only the ones in *months touched* where *middle is covered* says yes."}
+{"answer": "6. *middle months*: only the ones in *months touched* where *middle is covered* says yes. ~"}
+{"answer": "6. *middle months*: only the ones in *months touched* where *middle is covered* says yes."}
+{"answer": "7. *answer*: yes if *days allowed* [here: 31] is *how many days* or more. (snug)"}
+{"answer": "7. *answer*: yes if *days allowed* [here: 31] is *how many days* or more."}
+{"answer": "7. *answer*: yes if *days allowed* [here: 31] is *how many days* or more. (mended)"}
+{"answer": "7. *answer*: yes if *days allowed* [here: 31] is *how many days* or more."}
+{"answer": "7. *answer*: yep if *days allowed* [here: 31] is *how many days* or more. (clank!)"}
+{"answer": "7. *answer*: yes if *days allowed* [here: 31] is *how many days* or more."}
+{"answer": "7. *answer*: yes if *days allowed* [here: 31] is *how many days* or more. (hmm)"}
+{"answer": "7. *answer*: yes if *days allowed* [here: 31] is *how many days* or more."}
+{"answer": "7. *answer*: yes if *days allowed* [here: 31] is *how many days* or more. (whoosh)"}
+{"answer": "7. *answer*: yes if *days allowed* [here: 31] is *how many days* or more."}
+{"answer": "7. *answer*: yes if *days allowed* [here: 31] is *how many days* or more. (checked)"}
+{"answer": "7. *answer*: yes if *days allowed* [here: 31] is *how many days* or more."}
+{"answer": "7. *answer*: yip if *days allowed* [here: 31] is *how many days* or more. ~"}
+{"answer": "7. *answer*: yes if *days allowed* [here: 31] is *how many days* or more."}
+{"answer": "1. *answer*: the year of *day*. (snug)"}
+{"answer": "1. *answer*: the year of *day*."}
+{"answer": "1. *answer*: the year of *day*. (mended)"}
+{"answer": "1. *answer*: the year of *day*."}
+{"answer": "1. *answer*: the year of *day*. (clank!)"}
+{"answer": "1. *answer*: the year of *day*."}
+{"answer": "1. *answer*: the year of *day*. (hmm)"}
+{"answer": "1. *answer*: the year of *day*."}
+{"answer": "1. *answer*: the year of *day*. (whoosh)"}
+{"answer": "1. *answer*: the year of *day*."}
+{"answer": "1. *answer*: the year of *day*. (checked)"}
+{"answer": "1. *answer*: the year of *day*."}
+{"answer": "1. *answer*: the year of *day*. ~"}
+{"answer": "1. *answer*: the year of *day*."}
+{"answer": "2. *photo*: yes if *end* is one of *photo endings* [here: jpg, jpeg, png, heic]. (snug)"}
+{"answer": "2. *photo*: yes if *end* is one of *photo endings* [here: jpg, jpeg, png, heic]."}
+{"answer": "2. *photo*: yes if *end* is one of *photo endings* [here: jpg, jpeg, png, heic]. (mended)"}
+{"answer": "2. *photo*: yes if *end* is one of *photo endings* [here: jpg, jpeg, png, heic]."}
+{"answer": "2. *photo*: yep if *end* is one of *photo endings* [here: jpg, jpeg, png, heic]. (clank!)"}
+{"answer": "2. *photo*: yes if *end* is one of *photo endings* [here: jpg, jpeg, png, heic]."}
+{"answer": "2. *photo*: yes if *end* is one of *photo endings* [here: jpg, jpeg, png, heic]. (hmm)"}
+{"answer": "2. *photo*: yes if *end* is one of *photo endings* [here: jpg, jpeg, png, heic]."}
+{"answer": "2. *photo*: yes if *end* is one of *photo endings* [here: jpg, jpeg, png, heic]. (whoosh)"}
+{"answer": "2. *photo*: yes if *end* is one of *photo endings* [here: jpg, jpeg, png, heic]."}
+{"answer": "2. *photo*: yes if *end* is one of *photo endings* [here: jpg, jpeg, png, heic]. (checked)"}
+{"answer": "2. *photo*: yes if *end* is one of *photo endings* [here: jpg, jpeg, png, heic]."}
+{"answer": "2. *photo*: yip if *end* is one of *photo endings* [here: jpg, jpeg, png, heic]. ~"}
+{"answer": "2. *photo*: yes if *end* is one of *photo endings* [here: jpg, jpeg, png, heic]."}
+{"answer": "4. *not a photo*: if *paper*, then \"Paperwork\", if not, then \"stay\". (snug)"}
+{"answer": "4. *not a photo*: if *paper*, then \"Paperwork\", if not, then \"stay\"."}
+{"answer": "4. *not a photo*: if *paper*, then \"Paperwork\", if not, then \"stay\". (mended)"}
+{"answer": "4. *not a photo*: if *paper*, then \"Paperwork\", if not, then \"stay\"."}
+{"answer": "4. *not a photo*: if *paper*, then \"Paperwork\", if not, then \"stay\". (clank!)"}
+{"answer": "4. *not a photo*: if *paper*, then \"Paperwork\", if not, then \"stay\"."}
+{"answer": "4. *not a photo*: if *paper*, then \"Paperwork\", if not, then \"stay\". (hmm)"}
+{"answer": "4. *not a photo*: if *paper*, then \"Paperwork\", if not, then \"stay\"."}
+{"answer": "4. *not a photo*: if *paper*, then \"Paperwork\", if not, then \"stay\". (whoosh)"}
+{"answer": "4. *not a photo*: if *paper*, then \"Paperwork\", if not, then \"stay\"."}
+{"answer": "4. *not a photo*: if *paper*, then \"Paperwork\", if not, then \"stay\". (checked)"}
+{"answer": "4. *not a photo*: if *paper*, then \"Paperwork\", if not, then \"stay\"."}
+{"answer": "4. *not a photo*: if *paper*, then \"Paperwork\", if not, then \"stay\". ~"}
+{"answer": "4. *not a photo*: if *paper*, then \"Paperwork\", if not, then \"stay\"."}
+{"answer": "1. *answer*: *state* but its \"small\" now 0. (snug)"}
+{"answer": "1. *answer*: *state* but its \"small\" now 0."}
+{"answer": "1. *answer*: *state* but its \"small\" now 0. (mended)"}
+{"answer": "1. *answer*: *state* but its \"small\" now 0."}
+{"answer": "1. *answer*: *state* but its \"small\" now 0. (clank!)"}
+{"answer": "1. *answer*: *state* but its \"small\" now 0."}
+{"answer": "1. *answer*: *state* but its \"small\" now 0. (hmm)"}
+{"answer": "1. *answer*: *state* but its \"small\" now 0."}
+{"answer": "1. *answer*: *state* but its \"small\" now 0. (whoosh)"}
+{"answer": "1. *answer*: *state* but its \"small\" now 0."}
+{"answer": "1. *answer*: *state* but its \"small\" now 0. (checked)"}
+{"answer": "1. *answer*: *state* but its \"small\" now 0."}
+{"answer": "1. *answer*: *state* but its \"small\" now 0. ~"}
+{"answer": "1. *answer*: *state* but its \"small\" now 0."}
+{"answer": "3. *room*: *big jar* [here: 5] take away *to*. (snug)"}
+{"answer": "3. *room*: *big jar* [here: 5] take away *to*."}
+{"answer": "3. *room*: *big jar* [here: 5] take away *to*. (mended)"}
+{"answer": "3. *room*: *big jar* [here: 5] take away *to*."}
+{"answer": "3. *room*: *big jar* [here: 5] take away *to*. (clank!)"}
+{"answer": "3. *room*: *big jar* [here: 5] take away *to*."}
+{"answer": "3. *room*: *big jar* [here: 5] take away *to*. (hmm)"}
+{"answer": "3. *room*: *big jar* [here: 5] take away *to*."}
+{"answer": "3. *room*: *big jar* [here: 5] take away *to*. (whoosh)"}
+{"answer": "3. *room*: *big jar* [here: 5] take away *to*."}
+{"answer": "3. *room*: *big jar* [here: 5] take away *to*. (checked)"}
+{"answer": "3. *room*: *big jar* [here: 5] take away *to*."}
+{"answer": "3. *room*: *big jar* [here: 5] take away *to*. ~"}
+{"answer": "3. *room*: *big jar* [here: 5] take away *to*."}
+{"answer": "4. *end*: the sooner one of *last day* and *window end* [here: 2025-06-30]. (snug)"}
+{"answer": "4. *end*: the sooner one of *last day* and *window end* [here: 2025-06-30]."}
+{"answer": "4. *end*: the sooner one of *last day* and *window end* [here: 2025-06-30]. (mended)"}
+{"answer": "4. *end*: the sooner one of *last day* and *window end* [here: 2025-06-30]."}
+{"answer": "4. *end*: the sooner one of *last day* and *window end* [here: 2025-06-30]. (clank!)"}
+{"answer": "4. *end*: the sooner one of *last day* and *window end* [here: 2025-06-30]."}
+{"answer": "4. *end*: the sooner one of *last day* and *window end* [here: 2025-06-30]. (hmm)"}
+{"answer": "4. *end*: the sooner one of *last day* and *window end* [here: 2025-06-30]."}
+{"answer": "4. *end*: the sooner one of *last day* and *window end* [here: 2025-06-30]. (whoosh)"}
+{"answer": "4. *end*: the sooner one of *last day* and *window end* [here: 2025-06-30]."}
+{"answer": "4. *end*: the sooner one of *last day* and *window end* [here: 2025-06-30]. (checked)"}
+{"answer": "4. *end*: the sooner one of *last day* and *window end* [here: 2025-06-30]."}
+{"answer": "4. *end*: the sooner one of *last day* and *window end* [here: 2025-06-30]. ~"}
+{"answer": "4. *end*: the sooner one of *last day* and *window end* [here: 2025-06-30]."}
+{"answer": "1. *from text*: *line*, its *from field* [here: service_from]. (snug)"}
+{"answer": "1. *from text*: *line*, its *from field* [here: service_from]."}
+{"answer": "1. *from text*: *line*, its *from field* [here: service_from]. (mended)"}
+{"answer": "1. *from text*: *line*, its *from field* [here: service_from]."}
+{"answer": "1. *from text*: *line*, its *from field* [here: service_from]. (clank!)"}
+{"answer": "1. *from text*: *line*, its *from field* [here: service_from]."}
+{"answer": "1. *from text*: *line*, its *from field* [here: service_from]. (hmm)"}
+{"answer": "1. *from text*: *line*, its *from field* [here: service_from]."}
+{"answer": "1. *from text*: *line*, its *from field* [here: service_from]. (whoosh)"}
+{"answer": "1. *from text*: *line*, its *from field* [here: service_from]."}
+{"answer": "1. *from text*: *line*, its *from field* [here: service_from]. (checked)"}
+{"answer": "1. *from text*: *line*, its *from field* [here: service_from]."}
+{"answer": "1. *from text*: *line*, its *from field* [here: service_from]. ~"}
+{"answer": "1. *from text*: *line*, its *from field* [here: service_from]."}
+{"answer": "1. *start text*: *it*, its *start field* [here: span_start]. (snug)"}
+{"answer": "1. *start text*: *it*, its *start field* [here: span_start]."}
+{"answer": "1. *start text*: *it*, its *start field* [here: span_start]. (mended)"}
+{"answer": "1. *start text*: *it*, its *start field* [here: span_start]."}
+{"answer": "1. *start text*: *it*, its *start field* [here: span_start]. (clank!)"}
+{"answer": "1. *start text*: *it*, its *start field* [here: span_start]."}
+{"answer": "1. *start text*: *it*, its *start field* [here: span_start]. (hmm)"}
+{"answer": "1. *start text*: *it*, its *start field* [here: span_start]."}
+{"answer": "1. *start text*: *it*, its *start field* [here: span_start]. (whoosh)"}
+{"answer": "1. *start text*: *it*, its *start field* [here: span_start]."}
+{"answer": "1. *start text*: *it*, its *start field* [here: span_start]. (checked)"}
+{"answer": "1. *start text*: *it*, its *start field* [here: span_start]."}
+{"answer": "1. *start text*: *it*, its *start field* [here: span_start]. ~"}
+{"answer": "1. *start text*: *it*, its *start field* [here: span_start]."}
+{"answer": "1. *from text*: *line*, its *from field* [here: svc_from]. (snug)"}
+{"answer": "1. *from text*: *line*, its *from field* [here: svc_from]."}
+{"answer": "1. *from text*: *line*, its *from field* [here: svc_from]. (mended)"}
+{"answer": "1. *from text*: *line*, its *from field* [here: svc_from]."}
+{"answer": "1. *from text*: *line*, its *from field* [here: svc_from]. (clank!)"}
+{"answer": "1. *from text*: *line*, its *from field* [here: svc_from]."}
+{"answer": "1. *from text*: *line*, its *from field* [here: svc_from]. (hmm)"}
+{"answer": "1. *from text*: *line*, its *from field* [here: svc_from]."}
+{"answer": "1. *from text*: *line*, its *from field* [here: svc_from]. (whoosh)"}
+{"answer": "1. *from text*: *line*, its *from field* [here: svc_from]."}
+{"answer": "1. *from text*: *line*, its *from field* [here: svc_from]. (checked)"}
+{"answer": "1. *from text*: *line*, its *from field* [here: svc_from]."}
+{"answer": "1. *from text*: *line*, its *from field* [here: svc_from]. ~"}
+{"answer": "1. *from text*: *line*, its *from field* [here: svc_from]."}
+{"answer": "2. *on hold*: yes if *status* is *on hold mark* [here: S]. (snug)"}
+{"answer": "2. *on hold*: yes if *status* is *on hold mark* [here: S]."}
+{"answer": "2. *on hold*: yes if *status* is *on hold mark* [here: S]. (mended)"}
+{"answer": "2. *on hold*: yes if *status* is *on hold mark* [here: S]."}
+{"answer": "2. *on hold*: yep if *status* is *on hold mark* [here: S]. (clank!)"}
+{"answer": "2. *on hold*: yes if *status* is *on hold mark* [here: S]."}
+{"answer": "2. *on hold*: yes if *status* is *on hold mark* [here: S]. (hmm)"}
+{"answer": "2. *on hold*: yes if *status* is *on hold mark* [here: S]."}
+{"answer": "2. *on hold*: yes if *status* is *on hold mark* [here: S]. (whoosh)"}
+{"answer": "2. *on hold*: yes if *status* is *on hold mark* [here: S]."}
+{"answer": "2. *on hold*: yes if *status* is *on hold mark* [here: S]. (checked)"}
+{"answer": "2. *on hold*: yes if *status* is *on hold mark* [here: S]."}
+{"answer": "2. *on hold*: yip if *status* is *on hold mark* [here: S]. ~"}
+{"answer": "2. *on hold*: yes if *status* is *on hold mark* [here: S]."}
+{"answer": "1. *from text*: *line*, its *from field* [here: from_dt]. (snug)"}
+{"answer": "1. *from text*: *line*, its *from field* [here: from_dt]."}
+{"answer": "1. *from text*: *line*, its *from field* [here: from_dt]. (mended)"}
+{"answer": "1. *from text*: *line*, its *from field* [here: from_dt]."}
+{"answer": "1. *from text*: *line*, its *from field* [here: from_dt]. (clank!)"}
+{"answer": "1. *from text*: *line*, its *from field* [here: from_dt]."}
+{"answer": "1. *from text*: *line*, its *from field* [here: from_dt]. (hmm)"}
+{"answer": "1. *from text*: *line*, its *from field* [here: from_dt]."}
+{"answer": "1. *from text*: *line*, its *from field* [here: from_dt]. (whoosh)"}
+{"answer": "1. *from text*: *line*, its *from field* [here: from_dt]."}
+{"answer": "1. *from text*: *line*, its *from field* [here: from_dt]. (checked)"}
+{"answer": "1. *from text*: *line*, its *from field* [here: from_dt]."}
+{"answer": "1. *from text*: *line*, its *from field* [here: from_dt]. ~"}
+{"answer": "1. *from text*: *line*, its *from field* [here: from_dt]."}
+{"answer": "3. *last*: what *last covered day* says for *it*. (snug)"}
+{"answer": "3. *last*: what *last covered day* says for *it*."}
+{"answer": "3. *last*: what *last covered day* says for *it*. (mended)"}
+{"answer": "3. *last*: what *last covered day* says for *it*."}
+{"answer": "3. *last*: what *last covered day* says for *it*. (clank!)"}
+{"answer": "3. *last*: what *last covered day* says for *it*."}
+{"answer": "3. *last*: what *last covered day* says for *it*. (hmm)"}
+{"answer": "3. *last*: what *last covered day* says for *it*."}
+{"answer": "3. *last*: what *last covered day* says for *it*. (whoosh)"}
+{"answer": "3. *last*: what *last covered day* says for *it*."}
+{"answer": "3. *last*: what *last covered day* says for *it*. (checked)"}
+{"answer": "3. *last*: what *last covered day* says for *it*."}
+{"answer": "3. *last*: what *last covered day* says for *it*. ~"}
+{"answer": "3. *last*: what *last covered day* says for *it*."}
+{"answer": "3. *first day not covered*: *end text* as a day, the *date form* [here: iso] way. (snug)"}
+{"answer": "3. *first day not covered*: *end text* as a day, the *date form* [here: iso] way."}
+{"answer": "3. *first day not covered*: *end text* as a day, the *date form* [here: iso] way. (mended)"}
+{"answer": "3. *first day not covered*: *end text* as a day, the *date form* [here: iso] way."}
+{"answer": "3. *first day not covered*: *end text* as a day, the *date form* [here: iso] way. (clank!)"}
+{"answer": "3. *first day not covered*: *end text* as a day, the *date form* [here: iso] way."}
+{"answer": "3. *first day not covered*: *end text* as a day, the *date form* [here: iso] way. (hmm)"}
+{"answer": "3. *first day not covered*: *end text* as a day, the *date form* [here: iso] way."}
+{"answer": "3. *first day not covered*: *end text* as a day, the *date form* [here: iso] way. (whoosh)"}
+{"answer": "3. *first day not covered*: *end text* as a day, the *date form* [here: iso] way."}
+{"answer": "3. *first day not covered*: *end text* as a day, the *date form* [here: iso] way. (checked)"}
+{"answer": "3. *first day not covered*: *end text* as a day, the *date form* [here: iso] way."}
+{"answer": "3. *first day not covered*: *end text* as a day, the *date form* [here: iso] way. ~"}
+{"answer": "3. *first day not covered*: *end text* as a day, the *date form* [here: iso] way."}
+{"answer": "3. *people*: for every one in *by ambulance*, do *person of*. (snug)"}
+{"answer": "3. *people*: for every one in *by ambulance*, do *person of*."}
+{"answer": "3. *people*: for every one in *by ambulance*, do *person of*. (mended)"}
+{"answer": "3. *people*: for every one in *by ambulance*, do *person of*."}
+{"answer": "3. *people*: for every one in *by ambulance*, do *person of*. (clank!)"}
+{"answer": "3. *people*: for every one in *by ambulance*, do *person of*."}
+{"answer": "3. *people*: for every one in *by ambulance*, do *person of*. (hmm)"}
+{"answer": "3. *people*: for every one in *by ambulance*, do *person of*."}
+{"answer": "3. *people*: for every one in *by ambulance*, do *person of*. (whoosh)"}
+{"answer": "3. *people*: for every one in *by ambulance*, do *person of*."}
+{"answer": "3. *people*: for every one in *by ambulance*, do *person of*. (checked)"}
+{"answer": "3. *people*: for every one in *by ambulance*, do *person of*."}
+{"answer": "3. *people*: for every one in *by ambulance*, do *person of*. ~"}
+{"answer": "3. *people*: for every one in *by ambulance*, do *person of*."}
+{"answer": "4. *before*: yes if *first leg* is \"ambulance\". (snug)"}
+{"answer": "4. *before*: yes if *first leg* is \"ambulance\"."}
+{"answer": "4. *before*: yes if *first leg* is \"ambulance\". (mended)"}
+{"answer": "4. *before*: yes if *first leg* is \"ambulance\"."}
+{"answer": "4. *before*: yep if *first leg* is \"ambulance\". (clank!)"}
+{"answer": "4. *before*: yes if *first leg* is \"ambulance\"."}
+{"answer": "4. *before*: yes if *first leg* is \"ambulance\". (hmm)"}
+{"answer": "4. *before*: yes if *first leg* is \"ambulance\"."}
+{"answer": "4. *before*: yes if *first leg* is \"ambulance\". (whoosh)"}
+{"answer": "4. *before*: yes if *first leg* is \"ambulance\"."}
+{"answer": "4. *before*: yes if *first leg* is \"ambulance\". (checked)"}
+{"answer": "4. *before*: yes if *first leg* is \"ambulance\"."}
+{"answer": "4. *before*: yip if *first leg* is \"ambulance\". ~"}
+{"answer": "4. *before*: yes if *first leg* is \"ambulance\"."}
+{"answer": "2. *recount*: *line*, its \"recount\". (snug)"}
+{"answer": "2. *recount*: *line*, its \"recount\"."}
+{"answer": "2. *recount*: *line*, its \"recount\". (mended)"}
+{"answer": "2. *recount*: *line*, its \"recount\"."}
+{"answer": "2. *recount*: *line*, its \"recount\". (clank!)"}
+{"answer": "2. *recount*: *line*, its \"recount\"."}
+{"answer": "2. *recount*: *line*, its \"recount\". (hmm)"}
+{"answer": "2. *recount*: *line*, its \"recount\"."}
+{"answer": "2. *recount*: *line*, its \"recount\". (whoosh)"}
+{"answer": "2. *recount*: *line*, its \"recount\"."}
+{"answer": "2. *recount*: *line*, its \"recount\". (checked)"}
+{"answer": "2. *recount*: *line*, its \"recount\"."}
+{"answer": "2. *recount*: *line*, its \"recount\". ~"}
+{"answer": "2. *recount*: *line*, its \"recount\"."}
+{"answer": "3. *answer*: yes if *spelling* is *glossary name*. (snug)"}
+{"answer": "3. *answer*: yes if *spelling* is *glossary name*."}
+{"answer": "3. *answer*: yes if *spelling* is *glossary name*. (mended)"}
+{"answer": "3. *answer*: yes if *spelling* is *glossary name*."}
+{"answer": "3. *answer*: yep if *spelling* is *glossary name*. (clank!)"}
+{"answer": "3. *answer*: yes if *spelling* is *glossary name*."}
+{"answer": "3. *answer*: yes if *spelling* is *glossary name*. (hmm)"}
+{"answer": "3. *answer*: yes if *spelling* is *glossary name*."}
+{"answer": "3. *answer*: yes if *spelling* is *glossary name*. (whoosh)"}
+{"answer": "3. *answer*: yes if *spelling* is *glossary name*."}
+{"answer": "3. *answer*: yes if *spelling* is *glossary name*. (checked)"}
+{"answer": "3. *answer*: yes if *spelling* is *glossary name*."}
+{"answer": "3. *answer*: yip if *spelling* is *glossary name*. ~"}
+{"answer": "3. *answer*: yes if *spelling* is *glossary name*."}
+{"answer": "1. *name*: *channel*, its \"channel\". (snug)"}
+{"answer": "1. *name*: *channel*, its \"channel\"."}
+{"answer": "1. *name*: *channel*, its \"channel\". (mended)"}
+{"answer": "1. *name*: *channel*, its \"channel\"."}
+{"answer": "1. *name*: *channel*, its \"channel\". (clank!)"}
+{"answer": "1. *name*: *channel*, its \"channel\"."}
+{"answer": "1. *name*: *channel*, its \"channel\". (hmm)"}
+{"answer": "1. *name*: *channel*, its \"channel\"."}
+{"answer": "1. *name*: *channel*, its \"channel\". (whoosh)"}
+{"answer": "1. *name*: *channel*, its \"channel\"."}
+{"answer": "1. *name*: *channel*, its \"channel\". (checked)"}
+{"answer": "1. *name*: *channel*, its \"channel\"."}
+{"answer": "1. *name*: *channel*, its \"channel\". ~"}
+{"answer": "1. *name*: *channel*, its \"channel\"."}
+{"answer": "5. *kind row*: *to row* but its \"kind\" now \"main\". (snug)"}
+{"answer": "5. *kind row*: *to row* but its \"kind\" now \"main\"."}
+{"answer": "5. *kind row*: *to row* but its \"kind\" now \"main\". (mended)"}
+{"answer": "5. *kind row*: *to row* but its \"kind\" now \"main\"."}
+{"answer": "5. *kind row*: *to row* but its \"kind\" now \"main\". (clank!)"}
+{"answer": "5. *kind row*: *to row* but its \"kind\" now \"main\"."}
+{"answer": "5. *kind row*: *to row* but its \"kind\" now \"main\". (hmm)"}
+{"answer": "5. *kind row*: *to row* but its \"kind\" now \"main\"."}
+{"answer": "5. *kind row*: *to row* but its \"kind\" now \"main\". (whoosh)"}
+{"answer": "5. *kind row*: *to row* but its \"kind\" now \"main\"."}
+{"answer": "5. *kind row*: *to row* but its \"kind\" now \"main\". (checked)"}
+{"answer": "5. *kind row*: *to row* but its \"kind\" now \"main\"."}
+{"answer": "5. *kind row*: *to row* but its \"kind\" now \"main\". ~"}
+{"answer": "5. *kind row*: *to row* but its \"kind\" now \"main\"."}
+{"answer": "3. *to row*: *from row* but its \"to\" now \"room\". (snug)"}
+{"answer": "3. *to row*: *from row* but its \"to\" now \"room\"."}
+{"answer": "3. *to row*: *from row* but its \"to\" now \"room\". (mended)"}
+{"answer": "3. *to row*: *from row* but its \"to\" now \"room\"."}
+{"answer": "3. *to row*: *from row* but its \"to\" now \"room\". (clank!)"}
+{"answer": "3. *to row*: *from row* but its \"to\" now \"room\"."}
+{"answer": "3. *to row*: *from row* but its \"to\" now \"room\". (hmm)"}
+{"answer": "3. *to row*: *from row* but its \"to\" now \"room\"."}
+{"answer": "3. *to row*: *from row* but its \"to\" now \"room\". (whoosh)"}
+{"answer": "3. *to row*: *from row* but its \"to\" now \"room\"."}
+{"answer": "3. *to row*: *from row* but its \"to\" now \"room\". (checked)"}
+{"answer": "3. *to row*: *from row* but its \"to\" now \"room\"."}
+{"answer": "3. *to row*: *from row* but its \"to\" now \"room\". ~"}
+{"answer": "3. *to row*: *from row* but its \"to\" now \"room\"."}
+{"answer": "2. *how many*: what *count by slice* says for *rows*. (snug)"}
+{"answer": "2. *how many*: what *count by slice* says for *rows*."}
+{"answer": "2. *how many*: what *count by slice* says for *rows*. (mended)"}
+{"answer": "2. *how many*: what *count by slice* says for *rows*."}
+{"answer": "2. *how many*: what *count by slice* says for *rows*. (clank!)"}
+{"answer": "2. *how many*: what *count by slice* says for *rows*."}
+{"answer": "2. *how many*: what *count by slice* says for *rows*. (hmm)"}
+{"answer": "2. *how many*: what *count by slice* says for *rows*."}
+{"answer": "2. *how many*: what *count by slice* says for *rows*. (whoosh)"}
+{"answer": "2. *how many*: what *count by slice* says for *rows*."}
+{"answer": "2. *how many*: what *count by slice* says for *rows*. (checked)"}
+{"answer": "2. *how many*: what *count by slice* says for *rows*."}
+{"answer": "2. *how many*: what *count by slice* says for *rows*. ~"}
+{"answer": "2. *how many*: what *count by slice* says for *rows*."}
+{"answer": "3. *counts*: how many in each pile of *piles*. (snug)"}
+{"answer": "3. *counts*: how many in each pile of *piles*."}
+{"answer": "3. *counts*: how many in each pile of *piles*. (mended)"}
+{"answer": "3. *counts*: how many in each pile of *piles*."}
+{"answer": "3. *counts*: how many in each pile of *piles*. (clank!)"}
+{"answer": "3. *counts*: how many in each pile of *piles*."}
+{"answer": "3. *counts*: how many in each pile of *piles*. (hmm)"}
+{"answer": "3. *counts*: how many in each pile of *piles*."}
+{"answer": "3. *counts*: how many in each pile of *piles*. (whoosh)"}
+{"answer": "3. *counts*: how many in each pile of *piles*."}
+{"answer": "3. *counts*: how many in each pile of *piles*. (checked)"}
+{"answer": "3. *counts*: how many in each pile of *piles*."}
+{"answer": "3. *counts*: how many-many in each pile of *piles*. ~"}
+{"answer": "3. *counts*: how many in each pile of *piles*."}
+{"answer": "1. *month text*: *row*, its *month field* [here: month]. (snug)"}
+{"answer": "1. *month text*: *row*, its *month field* [here: month]."}
+{"answer": "1. *month text*: *row*, its *month field* [here: month]. (mended)"}
+{"answer": "1. *month text*: *row*, its *month field* [here: month]."}
+{"answer": "1. *month text*: *row*, its *month field* [here: month]. (clank!)"}
+{"answer": "1. *month text*: *row*, its *month field* [here: month]."}
+{"answer": "1. *month text*: *row*, its *month field* [here: month]. (hmm)"}
+{"answer": "1. *month text*: *row*, its *month field* [here: month]."}
+{"answer": "1. *month text*: *row*, its *month field* [here: month]. (whoosh)"}
+{"answer": "1. *month text*: *row*, its *month field* [here: month]."}
+{"answer": "1. *month text*: *row*, its *month field* [here: month]. (checked)"}
+{"answer": "1. *month text*: *row*, its *month field* [here: month]."}
+{"answer": "1. *month text*: *row*, its *month field* [here: month]. ~"}
+{"answer": "1. *month text*: *row*, its *month field* [here: month]."}
+{"answer": "1. *answer* is a new row of the last of the keys of *days per month*, holding *amount*."}
+{"answer": "1. *answer* is all *amount* cents given to the latest group of *days per month*."}
+{"answer": "1. *x* is the last of *a* in order of *b*."}
+{"answer": "1. *x* is the oldest of *a* by *b*."}
+{"answer": "1. *x* is whether every one of *a* gets a yes from *b*."}
+{"answer": "1. *x* is whether every one of *a* is *b*."}
+{"answer": "1. *x* is *a* all added up, then divided by how many there are in *a*."}
+{"answer": "1. *x* is the average of *a*."}
+{"answer": "1. *x* is a row with its act set to \"given to\", its what set to *b* and its what set to *a*."}
+{"answer": "1. *x* is *a* given *b*."}
+{"answer": "1. *x* is a row with its act set to \"remind\", its what set to *a* and its what set to *b*."}
+{"answer": "1. *x* is a row that says \"remind *a* of *b* when *c* happens\"."}
+{"answer": "1. *x* is a row with its act set to \"when\", its what set to *a* and its what set to *b*."}
+{"answer": "1. *x* is *b* run when *a* happens."}
+{"answer": "1. *x* is a row with its act set to \"until\", its what set to *a* and its what set to *b*."}
+{"answer": "1. *x* is *b* run until *a*."}
+{"answer": "1. *x* is a row with its act set to \"send by way of\", its what set to *b* and its what set to *c*."}
+{"answer": "1. *x* is *a* sent *b* by way of *c*."}
+{"answer": "1. *x* is *a* with its before set to *b* and its what set to *c*."}
+{"answer": "1. *x* is *a* done because *b*, with its lead set to *c*."}

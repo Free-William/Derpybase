@@ -1,0 +1,414 @@
+{"answer": "*boxes* is the \"boxes\" of *state*."}
+{"answer": "*money left* is *money* minus *box price*."}
+{"answer": "*answer* is *paid* with its \"boxes\" set to *more boxes*."}
+{"answer": "*boxes*: *state*, its \"boxes\"."}
+{"answer": "*money left*: *money* take away *box price*."}
+{"answer": "*answer*: *paid* but its \"boxes\" now *more boxes*."}
+{"answer": "helpers = field(state|\"helpers\")"}
+{"answer": "*helpers* is the \"helpers\" of *state*."}
+{"answer": "*answer* is whether *helpers* is at least *helpers per hour*."}
+{"answer": "*helpers*: *state*, its \"helpers\"."}
+{"answer": "*answer*: yes if *helpers* is *helpers per hour* or more."}
+{"answer": "boxes = field(state|\"boxes\")"}
+{"answer": "*boxes* is the \"boxes\" of *state*."}
+{"answer": "*hours* is the \"hours\" of *state*."}
+{"answer": "*answer* is the smaller of *boxes* and *room*."}
+{"answer": "*boxes*: *state*, its \"boxes\"."}
+{"answer": "*hours*: *state*, its \"hours\"."}
+{"answer": "*answer*: the smaller one of *boxes* and *room*."}
+{"answer": "answer = minus(start money|money)"}
+{"answer": "*answer* is *start money* minus *money*."}
+{"answer": "*answer*: *start money* take away *money*."}
+{"answer": "*helpers left* is *helpers* minus *helpers per drive*."}
+{"answer": "*helpers left*: *helpers* take away *helpers per drive*."}
+{"answer": "*answer* is the first group of *days per month* by *amount*."}
+{"answer": "*answer*: the first pile of *days per month* for each of *amount*."}
+{"answer": "*answer* is the last group of *days per month* by *amount*."}
+{"answer": "*answer*: the end bit of *days per month* and *amount*."}
+{"answer": "shared = share out(amount|@days per month)"}
+{"answer": "*from* is the \"from\" of *parts*."}
+{"answer": "*backwards* is whether *to* is before *from*."}
+{"answer": "answer = holds(shared|\"last day before first day\"|backwards)"}
+{"answer": "*from*: *parts*, its \"from\"."}
+{"answer": "*backwards*: yes if *to* comes before *from*."}
+{"answer": "*answer* is whatever *it* is, no matter what."}
+{"answer": "*answer*: yes if *it* is yes."}
+{"answer": "end = earlier of(last day|@window end)"}
+{"answer": "*end* is the earlier of *last day* and *window end* [set lower down]."}
+{"answer": "*end*: the earlier one of *last day* and *window end* [someone lower down knows]."}
+{"answer": "*from text* is the *from field* of *line*."}
+{"answer": "to = read date(to text|@date form)"}
+{"answer": "*amount* is *amount text* read as money in cents."}
+{"answer": "*from text*: *line*, its *from field* [someone lower down knows]."}
+{"answer": "*amount*: *amount text* as money in cents."}
+{"answer": "*days by month* is *days* put into groups by *month of*, earliest group first."}
+{"answer": "answer = count by group(days by month)"}
+{"answer": "*answer* is how many there are in each group of *days by month*."}
+{"answer": "*days by month*: *days* in piles by *month of*."}
+{"answer": "*answer*: for each of *days by month*, how many there is in each of it."}
+{"answer": "*start text* is the *start field* of *it*."}
+{"answer": "answer = read date(start text|@date form)"}
+{"answer": "*start text*: *it*, its *start field* [someone lower down knows]."}
+{"answer": "end day = read date(end text|@date form)"}
+{"answer": "middle = day of month(it|@middle day)"}
+{"answer": "*covered days* is *day lists* put together."}
+{"answer": "*middle months* is those of *months touched* for which *middle is covered*."}
+{"answer": "*covered days*: *day lists* all joined up."}
+{"answer": "*middle months*: only the ones in *months touched* where *middle is covered* says yes."}
+{"answer": "first day = read date(first text|@date form)"}
+{"answer": "answer = at least(days allowed|how many days)"}
+{"answer": "*answer* is whether *days allowed* is at least *how many days*."}
+{"answer": "*answer*: yes if *days allowed* is *how many days* or more."}
+{"answer": "answer = year of(day)"}
+{"answer": "*answer* is the year of *day*."}
+{"answer": "*answer*: the year of *day*."}
+{"answer": "*photo* is whether *end* is one of *photo endings* [set lower down]."}
+{"answer": "*not a photo* is \"Paperwork\" when *paper*, and if not, \"stay\"."}
+{"answer": "*photo*: yes if *end* is one of *photo endings* [someone lower down knows]."}
+{"answer": "*not a photo*: if *paper*, then \"Paperwork\", if not, then \"stay\"."}
+{"answer": "*answer* is *state* with its \"small\" set to 0."}
+{"answer": "*answer*: *state* but its \"small\" now 0."}
+{"answer": "to = field(state|\"small\")"}
+{"answer": "poured = with(state|\"big\"|from left)"}
+{"answer": "answer = with(poured|\"small\"|to now)"}
+{"answer": "to = field(state|\"big\")"}
+{"answer": "*room* is *big jar* minus *to*."}
+{"answer": "*room*: *big jar* take away *to*."}
+{"answer": "start = later of(first day|@window start)"}
+{"answer": "*end* is the earlier of *last day* and *window end* [set lower down]."}
+{"answer": "*end*: the earlier one of *last day* and *window end* [someone lower down knows]."}
+{"answer": "*from text* is the *from field* of *line*."}
+{"answer": "amount text = field(line|@amount field)"}
+{"answer": "from = read date(from text|@date form)"}
+{"answer": "*from text*: *line*, its *from field* [someone lower down knows]."}
+{"answer": "answer = amount by month(line)"}
+{"answer": "*start text* is the *start field* of *it*."}
+{"answer": "*start text*: *it*, its *start field* [someone lower down knows]."}
+{"answer": "*from text* is the *from field* of *line*."}
+{"answer": "amount text = field(line|@amount field)"}
+{"answer": "*from text*: *line*, its *from field* [someone lower down knows]."}
+{"answer": "answer = read date(start text|@date form)"}
+{"answer": "end day = read date(end text|@date form)"}
+{"answer": "first day = read date(first text|@date form)"}
+{"answer": "*on hold* is whether *status* is *on hold mark*."}
+{"answer": "*on hold*: yes if *status* is *on hold mark*."}
+{"answer": "*from text* is the *from field* of *line*."}
+{"answer": "*from text*: *line*, its *from field* [someone lower down knows]."}
+{"answer": "*last* is the last covered day of *it*."}
+{"answer": "*last*: what *last covered day* says for *it*."}
+{"answer": "*first day not covered* is *end text* read as a day written *date form*."}
+{"answer": "end day = day before(first day not covered)"}
+{"answer": "answer = either(open|@window end|end day)"}
+{"answer": "*first day not covered*: *end text* as a day, the *date form* way."}
+{"answer": "*people* is the *person of* for each of *by ambulance*."}
+{"answer": "each person = without repeats(people)"}
+{"answer": "answer = count by person(each person)"}
+{"answer": "*people*: for every one in *by ambulance*, do *person of*."}
+{"answer": "how = field(visit|\"intake\")"}
+{"answer": "first leg = field(visit|\"earlier leg\")"}
+{"answer": "*before* is whether *first leg* is \"ambulance\"."}
+{"answer": "*before*: yes if *first leg* is \"ambulance\"."}
+{"answer": "*recount* is the \"recount\" of *line*."}
+{"answer": "*recount*: *line*, its \"recount\"."}
+{"answer": "spelling = field(line|\"spelling\")"}
+{"answer": "glossary name = field(line|\"glossary name\")"}
+{"answer": "*answer* is whether *spelling* is *glossary name*."}
+{"answer": "*answer*: yes if *spelling* is *glossary name*."}
+{"answer": "answer = either(drum|\"drums\"|\"master\")"}
+{"answer": "name = field(channel|\"channel\")"}
+{"answer": "*name* is the \"channel\" of *channel*."}
+{"answer": "*kind row* is *to row* with its \"kind\" set to \"main\"."}
+{"answer": "answer = with(kind row|\"amount\"|\"1\")"}
+{"answer": "*name*: *channel*, its \"channel\"."}
+{"answer": "*kind row*: *to row* but its \"kind\" now \"main\"."}
+{"answer": "*to row* is *from row* with its \"to\" set to \"room\"."}
+{"answer": "*to row*: *from row* but its \"to\" now \"room\"."}
+{"answer": "answer = is one of(kind|@sent to room)"}
+{"answer": "amounts = amount by month(rows)"}
+{"answer": "amounts = amount by slice(rows)"}
+{"answer": "*how many* is how many there are in each slice of *rows* by *slice by*."}
+{"answer": "*how many*: what *count by slice* says for *rows*."}
+{"answer": "*counts* is how many there are in each of *piles*."}
+{"answer": "*counts*: for each pile of *piles*, how many in each of it."}
+{"answer": "*month text* is the *month field* of *row*."}
+{"answer": "*month text*: *row*, its *month field* [someone lower down knows]."}
+{"answer": "too late = is before(range end|@day)"}
+{"answer": "not too early = not(too early)"}
+{"answer": "answer = field(row|@slice field)"}
+{"answer": "Okay okay! *boxes*: *state*, its \"boxes\". (snug) Who else can it help?"}
+{"answer": "Okay okay! *money left*: *money* take away *box price* [someone lower down knows]. (snug) Who else can it help?"}
+{"answer": "Okay okay! *answer*: *paid* but its \"boxes\" now *more boxes*. (snug) Who else can it help?"}
+{"answer": "Okay okay! *helpers*: *state*, its \"helpers\". (snug) Who else can it help?"}
+{"answer": "Okay okay! *answer*: yes if *helpers* is *helpers per hour* or more. (snug) Who else can it help?"}
+{"answer": "Okay okay! *boxes*: *state*, its \"boxes\". (snug) Who else can it help?"}
+{"answer": "Okay okay! *hours*: *state*, its \"hours\". (snug) Who else can it help?"}
+{"answer": "Okay okay! *answer*: the smaller one of *boxes* and *room* [someone lower down knows]. (snug) Who else can it help?"}
+{"answer": "Okay okay! *answer*: *start money* take away *money*. (snug) Who else can it help?"}
+{"answer": "Okay okay! *helpers left*: *helpers* take away *helpers per drive*. (snug) Who else can it help?"}
+{"answer": "Okay okay! *answer*: the first pile of *days per month* for each of *amount*. (snug) Who else can it help?"}
+{"answer": "Okay okay! *answer*: the end bit of *days per month* and *amount* after the last dot. (snug) Who else can it help?"}
+{"answer": "Okay okay! *from*: *parts*, its \"from\". (snug) Who else can it help?"}
+{"answer": "Okay okay! *backwards*: yes if *to* comes before *from* in the list. (snug) Who else can it help?"}
+{"answer": "Okay okay! *answer*: yes if *it* is yes. (snug) Who else can it help?"}
+{"answer": "Okay okay! *end*: the earlier one of *last day* and *window end* [someone lower down knows]. (snug) Who else can it help?"}
+{"answer": "Okay okay! *from text*: *line*, its *from field* [someone lower down knows]. (snug) Who else can it help?"}
+{"answer": "Okay okay! *amount*: *amount text* as money in cents. (snug) Who else can it help?"}
+{"answer": "Okay okay! *days by month*: *days* in piles by *month of*. (snug) Who else can it help?"}
+{"answer": "Okay okay! *answer*: for each group of *days by month*, how many in each. (snug) Who else can it help?"}
+{"answer": "Okay okay! *start text*: *it*, its *start field* [someone lower down knows]. (snug) Who else can it help?"}
+{"answer": "Okay okay! *covered days*: *day lists* all joined. (snug) Who else can it help?"}
+{"answer": "Okay okay! *middle months*: only the ones in *months touched* where *middle is covered* says yes. (snug) Who else can it help?"}
+{"answer": "Okay okay! *answer*: yes if *days allowed* is *how many days* or more. (snug) Who else can it help?"}
+{"answer": "Okay okay! *answer*: the year of *day*. (snug) Who else can it help?"}
+{"answer": "Okay okay! *photo*: yes if *end* is one of *photo endings* [someone lower down knows]. (snug) Who else can it help?"}
+{"answer": "Okay okay! *not a photo*: if *paper*, then \"Paperwork\", if not, then \"stay\". (snug) Who else can it help?"}
+{"answer": "Okay okay! *answer*: *state* but its \"small\" now 0. (snug) Who else can it help?"}
+{"answer": "Okay okay! *room*: *big jar* take away *to*. (snug) Who else can it help?"}
+{"answer": "Okay okay! *end*: the earlier one of *last day* and *window end* [someone lower down knows]. (snug) Who else can it help?"}
+{"answer": "Okay okay! *from text*: *line*, its *from field* [someone lower down knows]. (snug) Who else can it help?"}
+{"answer": "Okay okay! *start text*: *it*, its *start field* [someone lower down knows]. (snug) Who else can it help?"}
+{"answer": "Okay okay! *from text*: *line*, its *from field* [someone lower down knows]. (snug) Who else can it help?"}
+{"answer": "Okay okay! *on hold*: yes if *status* is *on hold mark*. (snug) Who else can it help?"}
+{"answer": "Okay okay! *from text*: *line*, its *from field* [someone lower down knows]. (snug) Who else can it help?"}
+{"answer": "Okay okay! *last*: what *last covered day* says for *it*. (snug) Who else can it help?"}
+{"answer": "Okay okay! *first day not covered*: *end text* as a day, the *date form* way. (snug) Who else can it help?"}
+{"answer": "Okay okay! *people*: for every one in *by ambulance*, do *person of*. (snug) Who else can it help?"}
+{"answer": "Okay okay! *before*: yes if *first leg* is \"ambulance\". (snug) Who else can it help?"}
+{"answer": "Okay okay! *recount*: *line*, its \"recount\". (snug) Who else can it help?"}
+{"answer": "Okay okay! *answer*: yes if *spelling* is *glossary name*. (snug) Who else can it help?"}
+{"answer": "Okay okay! *name*: *channel*, its \"channel\". (snug) Who else can it help?"}
+{"answer": "Okay okay! *kind row*: *to row* but its \"kind\" now \"main\". (snug) Who else can it help?"}
+{"answer": "Okay okay! *to row*: *from row* but its \"to\" now \"room\". (snug) Who else can it help?"}
+{"answer": "Okay okay! *how many*: what *count by slice* says for *rows*. (snug) Who else can it help?"}
+{"answer": "Okay okay! *counts*: for each of *piles*, how many in each. (snug) Who else can it help?"}
+{"answer": "Okay okay! *month text*: *row*, its *month field* [someone lower down knows]. (snug) Who else can it help?"}
+{"answer": "Go go! *welcome*: When someone comes, we make them feel welcome. (snug) Who else can it help?"}
+{"answer": "Okay okay! *go go* is when we are ready to move."}
+{"answer": "Go go! *onion*: A bulb that grows underground. (snug) Who else can it help?"}
+{"answer": "What a relief, so jot a quick note on what changed and who else can take the next piece off the real list."}
+{"answer": "What a relief, so jot a quick note on what changed and who else can take the next piece off the real list."}
+{"answer": "What a relief, so jot a quick note on what changed and who else can take the next piece off the real list."}
+{"answer": "I\u2019d ask around, then we can take turns."}
+{"answer": "I\u2019d ask around, then we can take turns."}
+{"answer": "Good catch stopping right there so nobody wastes an hour editing yesterday's draft by mistake."}
+{"answer": "Good catch stopping right there so nobody wastes an hour editing yesterday's draft by mistake."}
+{"answer": "Paste the paragraph here and I will check the grammar, punctuation, and flow for you."}
+{"answer": "Paste the paragraph here and I will check the grammar, punctuation, and flow for you."}
+{"answer": "That depends on what sits on the desk right now."}
+{"answer": "That depends on what sits on the desk right now."}
+{"answer": "Bring a pot, some rice, and whatever seasoning you like."}
+{"answer": "Bring a pot, some rice, and whatever seasoning you like."}
+{"answer": "Bring a pot, some rice, and whatever seasoning you like."}
+{"answer": "What a relief, then, to put the pile down and take a quiet moment."}
+{"answer": "I\u2019d ask around, then we can take turns."}
+{"answer": "Good catch stopping right there so nobody wastes an hour editing yesterday's draft by mistake."}
+{"answer": "Paste the paragraph here and I will check the grammar, punctuation, and flow for you."}
+{"answer": "That depends on what sits on the desk right now."}
+{"answer": "What a relief, then, to put the pile down and take a quiet moment."}
+{"answer": "What a relief, then, to put the pile down and take a quiet moment."}
+{"answer": "Paste the paragraph here and I will check the grammar, punctuation, and flow for you."}
+{"answer": "Paste the paragraph here and I will check the grammar, punctuation, and flow for you."}
+{"answer": "Paste the paragraph here and I will check the grammar, punctuation, and flow for you."}
+{"answer": "That depends on what sits on the desk right now."}
+{"answer": "That depends on what sits on the desk right now."}
+{"answer": "That depends on what sits on the desk right now."}
+{"answer": "Add a safety net so the whole test suite keeps moving."}
+{"answer": "Add a safety net so the whole test suite keeps moving."}
+{"answer": "Add a safety net so the whole test suite keeps moving."}
+{"answer": "The months a member is active in."}
+{"answer": "The months a member is active in."}
+{"answer": "The months a member is active in."}
+{"answer": "Ask around the desk."}
+{"answer": "Ask around the desk."}
+{"answer": "Ask around the desk."}
+{"answer": "later of two dates"}
+{"answer": "later of two dates"}
+{"answer": "later of two dates"}
+{"answer": "Bring a warm flame and a soft blanket, and we can share a story together."}
+{"answer": "Bring a warm flame and a soft blanket, and we can share a story together."}
+{"answer": "Bring a warm flame and a soft blanket, and we can share a story together."}
+{"answer": "Ask around 1969, when Neil Armstrong took a step."}
+{"answer": "Ask around 1969, when Neil Armstrong took a step."}
+{"answer": "Ask around 1969, when Neil Armstrong took a step."}
+{"answer": "Bring a pot, some rice, and whatever seasoning you like."}
+{"answer": "Bring a pot, some rice, and whatever seasoning you like."}
+{"answer": "Bring a pot, some rice, and whatever seasoning you like."}
+{"answer": "What a relief, then, to put the pile down and take a quiet moment."}
+{"answer": "What a relief, then, to put the pile down and take a quiet moment."}
+{"answer": "What a relief, then, to put the pile down and take a quiet moment."}
+{"answer": "What a relief, so jot a quick note and put it where everyone can find it."}
+{"answer": "Ask who is waiting on the night shift and pass on the full briefing right now."}
+{"answer": "What a relief, so jot a quick note on where your stuff is and who can show you the rest of the place."}
+{"answer": "Yes, I can pass on a note of thanks to the volunteers."}
+{"answer": "Paste the paragraph here and I will check the grammar, punctuation, and flow for you."}
+{"answer": "Paste the paragraph here and I will check the grammar, punctuation, and flow for you."}
+{"answer": "Paste the paragraph here and I will check the grammar, punctuation, and flow for you."}
+{"answer": "Paste the paragraph here and I will check the grammar, punctuation, and flow for you."}
+{"answer": "That depends on what sits on the desk right now."}
+{"answer": "That depends on what sits on the desk right now."}
+{"answer": "That depends on what sits on the desk right now."}
+{"answer": "That depends on what sits on the desk right now."}
+{"answer": "Add a safety net so the whole test suite keeps moving."}
+{"answer": "Add a safety net so the whole test suite keeps moving."}
+{"answer": "Add a safety net so the whole test suite keeps moving."}
+{"answer": "Add a safety net so the whole test suite keeps moving."}
+{"answer": "The months a member is active in."}
+{"answer": "The months a member is active in."}
+{"answer": "The months a member is active in."}
+{"answer": "The months a member is active in."}
+{"answer": "Ask around the desk."}
+{"answer": "Ask around the desk."}
+{"answer": "Ask around the desk."}
+{"answer": "Ask around the desk."}
+{"answer": "later of two dates"}
+{"answer": "later of two dates"}
+{"answer": "later of two dates"}
+{"answer": "later of two dates"}
+{"answer": "Bring a warm flame and a soft blanket, and we can share a story together."}
+{"answer": "Bring a warm flame and a soft blanket, and we can share a story together."}
+{"answer": "Bring a warm flame and a soft blanket, and we can share a story together."}
+{"answer": "Bring a warm flame and a soft blanket, and we can share a story together."}
+{"answer": "Ask around 1969, when Neil Armstrong took a step."}
+{"answer": "Ask around 1969, when Neil Armstrong took a step."}
+{"answer": "Ask around 1969, when Neil Armstrong took a step."}
+{"answer": "Ask around 1969, when Neil Armstrong took a step."}
+{"answer": "Bring a pot, some rice, and whatever seasoning you like."}
+{"answer": "Bring a pot, some rice, and whatever seasoning you like."}
+{"answer": "Bring a pot, some rice, and whatever seasoning you like."}
+{"answer": "Bring a pot, some rice, and whatever seasoning you like."}
+{"answer": "What a relief, then, to put the pile down and take a quiet moment."}
+{"answer": "What a relief, then, to put the pile down and take a quiet moment."}
+{"answer": "What a relief, then, to put the pile down and take a quiet moment."}
+{"answer": "What a relief, then, to put the pile down and take a quiet moment."}
+{"answer": "Happy to help, all set now."}
+{"answer": "Happy to help, all set now."}
+{"answer": "Happy to help, all set now."}
+{"answer": "Happy to help, all set now."}
+{"answer": "Ask where that half went and who owns the rest of the picture."}
+{"answer": "Ask where that half went and who owns the rest of the picture."}
+{"answer": "Ask where that half went and who owns the rest of the picture."}
+{"answer": "Ask where that half went and who owns the rest of the picture."}
+{"answer": "{\"steps\": [{\"name\": \"ambulance\", \"word\": \"keep\", \"args\": [\"visits\", \"ambulance\"]}, {\"name\": \"return\", \"word\": \"keep\", \"args\": [\"ambulance\", \"return\"]}, {\"name\": \"count\", \"word\": \"count\", \"args\": [\"return\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"count\", \"busy manager\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"\\\"what do we pay for this claim now, and what did we believe we paid on 2022-08-31\\\"\", \"T08-chain.csv\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"piles\", \"word\": \"group\", \"args\": [\"claims\", \"service date\"]}, {\"name\": \"sizes\", \"word\": \"count each\", \"args\": [\"piles\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sizes\", \"distinct people with a claim in 2025\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"ambulance\", \"word\": \"keep\", \"args\": [\"visits\", \"ambulance\"]}, {\"name\": \"return\", \"word\": \"keep\", \"args\": [\"ambulance\", \"return\"]}, {\"name\": \"count\", \"word\": \"count\", \"args\": [\"return\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"count\", \"busy manager\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"\\\"what do we pay for this claim now, and what did we believe we paid on 2022-08-31\\\"\", \"T08-chain.csv\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"piles\", \"word\": \"group\", \"args\": [\"claims\", \"service date\"]}, {\"name\": \"sizes\", \"word\": \"count each\", \"args\": [\"piles\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sizes\", \"distinct people with a claim in 2025\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"\\\"what do we pay for this claim now, and what did we believe we paid on 2022-08-31\\\"\", \"T08-chain.csv\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"piles\", \"word\": \"group\", \"args\": [\"claims\", \"service date\"]}, {\"name\": \"sizes\", \"word\": \"count each\", \"args\": [\"piles\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sizes\", \"distinct people with a claim in 2025\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"ambulance\", \"word\": \"keep\", \"args\": [\"visits\", \"ambulance\"]}, {\"name\": \"return\", \"word\": \"keep\", \"args\": [\"ambulance\", \"return\"]}, {\"name\": \"count\", \"word\": \"count\", \"args\": [\"return\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"count\", \"busy manager\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"\\\"what do we pay for this claim now, and what did we believe we paid on 2022-08-31\\\"\", \"T08-chain.csv\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"piles\", \"word\": \"group\", \"args\": [\"claims\", \"service date\"]}, {\"name\": \"sizes\", \"word\": \"count each\", \"args\": [\"piles\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sizes\", \"distinct people with a claim in 2025\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"\\\"what do we pay for this claim now, and what did we believe we paid on 2022-08-31\\\"\", \"T08-chain.csv\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"piles\", \"word\": \"group\", \"args\": [\"claims\", \"service date\"]}, {\"name\": \"sizes\", \"word\": \"count each\", \"args\": [\"piles\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sizes\", \"distinct people with a claim in 2025\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"ambulance\", \"word\": \"keep\", \"args\": [\"visits\", \"ambulance\"]}, {\"name\": \"return\", \"word\": \"keep\", \"args\": [\"ambulance\", \"return\"]}, {\"name\": \"count\", \"word\": \"count\", \"args\": [\"return\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"count\", \"busy manager\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"\\\"what do we pay for this claim now, and what did we believe we paid on 2022-08-31\\\"\", \"T08-chain.csv\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"piles\", \"word\": \"group\", \"args\": [\"claims\", \"service date\"]}, {\"name\": \"sizes\", \"word\": \"count each\", \"args\": [\"piles\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sizes\", \"distinct people with a claim in 2025\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"ambulance\", \"word\": \"keep\", \"args\": [\"visits\", \"ambulance\"]}, {\"name\": \"return\", \"word\": \"keep\", \"args\": [\"ambulance\", \"return\"]}, {\"name\": \"count\", \"word\": \"count\", \"args\": [\"return\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"count\", \"busy manager\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"\\\"what do we pay for this claim now, and what did we believe we paid on 2022-08-31\\\"\", \"T08-chain.csv\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"piles\", \"word\": \"group\", \"args\": [\"claims\", \"service date\"]}, {\"name\": \"sizes\", \"word\": \"count each\", \"args\": [\"piles\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sizes\", \"distinct people with a claim in 2025\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"ambulance\", \"word\": \"keep\", \"args\": [\"visits\", \"ambulance\"]}, {\"name\": \"return\", \"word\": \"keep\", \"args\": [\"ambulance\", \"return\"]}, {\"name\": \"count\", \"word\": \"count\", \"args\": [\"return\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"count\", \"busy manager\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"\\\"what do we pay for this claim now, and what did we believe we paid on 2022-08-31\\\"\", \"T08-chain.csv\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"piles\", \"word\": \"group\", \"args\": [\"claims\", \"service date\"]}, {\"name\": \"sizes\", \"word\": \"count each\", \"args\": [\"piles\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sizes\", \"distinct people with a claim in 2025\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"\\\"what do we pay for this claim now, and what did we believe we paid on 2022-08-31\\\"\", \"T08-chain.csv\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"piles\", \"word\": \"group\", \"args\": [\"claims\", \"service date\"]}, {\"name\": \"sizes\", \"word\": \"count each\", \"args\": [\"piles\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sizes\", \"distinct people with a claim in 2025\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"\\\"what do we pay for this claim now, and what did we believe we paid on 2022-08-31\\\"\", \"T08-chain.csv\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"piles\", \"word\": \"group\", \"args\": [\"claims\", \"service date\"]}, {\"name\": \"sizes\", \"word\": \"count each\", \"args\": [\"piles\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sizes\", \"distinct people with a claim in 2025\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"piles\", \"word\": \"group\", \"args\": [\"claims\", \"service date\"]}, {\"name\": \"sizes\", \"word\": \"count each\", \"args\": [\"piles\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sizes\", \"distinct people with a claim in 2025\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"\\\"what do we pay for this claim now, and what did we believe we paid on 2022-08-31\\\"\", \"T08-chain.csv\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"piles\", \"word\": \"group\", \"args\": [\"claims\", \"service date\"]}, {\"name\": \"sizes\", \"word\": \"count each\", \"args\": [\"piles\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sizes\", \"distinct people with a claim in 2025\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"\\\"what do we pay for this claim now, and what did we believe we paid on 2022-08-31\\\"\", \"T08-chain.csv\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"piles\", \"word\": \"group\", \"args\": [\"claims\", \"service date\"]}, {\"name\": \"sizes\", \"word\": \"count each\", \"args\": [\"piles\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sizes\", \"distinct people with a claim in 2025\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"ambulance\", \"word\": \"keep\", \"args\": [\"visits\", \"ambulance\"]}, {\"name\": \"return\", \"word\": \"keep\", \"args\": [\"ambulance\", \"return\"]}, {\"name\": \"count\", \"word\": \"count\", \"args\": [\"return\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"count\", \"busy manager\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"\\\"what do we pay for this claim now, and what did we believe we paid on 2022-08-31\\\"\", \"T08-chain.csv\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"piles\", \"word\": \"group\", \"args\": [\"claims\", \"service date\"]}, {\"name\": \"sizes\", \"word\": \"count each\", \"args\": [\"piles\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sizes\", \"distinct people with a claim in 2025\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"piles\", \"word\": \"group\", \"args\": [\"claims\", \"service date\"]}, {\"name\": \"sizes\", \"word\": \"count each\", \"args\": [\"piles\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sizes\", \"distinct people with a claim in 2025\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"\\\"what do we pay for this claim now, and what did we believe we paid on 2022-08-31\\\"\", \"T08-chain.csv\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"piles\", \"word\": \"group\", \"args\": [\"claims\", \"service date\"]}, {\"name\": \"sizes\", \"word\": \"count each\", \"args\": [\"piles\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sizes\", \"distinct people with a claim in 2025\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"\\\"what do we pay for this claim now, and what did we believe we paid on 2022-08-31\\\"\", \"T08-chain.csv\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"piles\", \"word\": \"group\", \"args\": [\"claims\", \"service date\"]}, {\"name\": \"sizes\", \"word\": \"count each\", \"args\": [\"piles\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sizes\", \"distinct people with a claim in 2025\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"ambulance\", \"word\": \"keep\", \"args\": [\"visits\", \"ambulance\"]}, {\"name\": \"return\", \"word\": \"keep\", \"args\": [\"ambulance\", \"return\"]}, {\"name\": \"count\", \"word\": \"count\", \"args\": [\"return\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"count\", \"busy manager\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"\\\"what do we pay for this claim now, and what did we believe we paid on 2022-08-31\\\"\", \"T08-chain.csv\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"ambulance\", \"word\": \"keep\", \"args\": [\"visits\", \"ambulance\"]}, {\"name\": \"return\", \"word\": \"keep\", \"args\": [\"ambulance\", \"return\"]}, {\"name\": \"count\", \"word\": \"count\", \"args\": [\"return\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"count\", \"busy manager\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"piles\", \"word\": \"group\", \"args\": [\"claims\", \"service date\"]}, {\"name\": \"sizes\", \"word\": \"count each\", \"args\": [\"piles\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sizes\", \"distinct people with a claim in 2025\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"\\\"what do we pay for this claim now, and what did we believe we paid on 2022-08-31\\\"\", \"T08-chain.csv\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"piles\", \"word\": \"group\", \"args\": [\"claims\", \"service date\"]}, {\"name\": \"sizes\", \"word\": \"count each\", \"args\": [\"piles\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sizes\", \"distinct people with a claim in 2025\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"ambulance\", \"word\": \"keep\", \"args\": [\"visits\", \"ambulance\"]}, {\"name\": \"return\", \"word\": \"keep\", \"args\": [\"ambulance\", \"return\"]}, {\"name\": \"count\", \"word\": \"count\", \"args\": [\"return\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"count\", \"busy manager\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"\\\"what do we pay for this claim now, and what did we believe we paid on 2022-08-31\\\"\", \"T08-chain.csv\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"piles\", \"word\": \"group\", \"args\": [\"claims\", \"service date\"]}, {\"name\": \"sizes\", \"word\": \"count each\", \"args\": [\"piles\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sizes\", \"distinct people with a claim in 2025\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"\\\"what do we pay for this claim now, and what did we believe we paid on 2022-08-31\\\"\", \"T08-chain.csv\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"piles\", \"word\": \"group\", \"args\": [\"claims\", \"service date\"]}, {\"name\": \"sizes\", \"word\": \"count each\", \"args\": [\"piles\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sizes\", \"distinct people with a claim in 2025\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"ambulance\", \"word\": \"keep\", \"args\": [\"visits\", \"ambulance\"]}, {\"name\": \"return\", \"word\": \"keep\", \"args\": [\"ambulance\", \"return\"]}, {\"name\": \"count\", \"word\": \"count\", \"args\": [\"return\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"count\", \"busy manager\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"\\\"what do we pay for this claim now, and what did we believe we paid on 2022-08-31\\\"\", \"T08-chain.csv\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"piles\", \"word\": \"group\", \"args\": [\"claims\", \"service date\"]}, {\"name\": \"sizes\", \"word\": \"count each\", \"args\": [\"piles\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sizes\", \"distinct people with a claim in 2025\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"ambulance\", \"word\": \"keep\", \"args\": [\"visits\", \"ambulance\"]}, {\"name\": \"return\", \"word\": \"keep\", \"args\": [\"ambulance\", \"return\"]}, {\"name\": \"count\", \"word\": \"count\", \"args\": [\"return\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"count\", \"busy manager\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"\\\"what do we pay for this claim now, and what did we believe we paid on 2022-08-31\\\"\", \"T08-chain.csv\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"piles\", \"word\": \"group\", \"args\": [\"claims\", \"service date\"]}, {\"name\": \"sizes\", \"word\": \"count each\", \"args\": [\"piles\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sizes\", \"distinct people with a claim in 2025\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"ambulance\", \"word\": \"keep\", \"args\": [\"visits\", \"ambulance\"]}, {\"name\": \"return\", \"word\": \"keep\", \"args\": [\"ambulance\", \"return\"]}, {\"name\": \"count\", \"word\": \"count\", \"args\": [\"return\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"count\", \"busy manager\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"\\\"what do we pay for this claim now, and what did we believe we paid on 2022-08-31\\\"\", \"T08-chain.csv\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"piles\", \"word\": \"group\", \"args\": [\"claims\", \"service date\"]}, {\"name\": \"sizes\", \"word\": \"count each\", \"args\": [\"piles\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sizes\", \"distinct people with a claim in 2025\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"library fair milestones\", \"completion date\"]}, {\"name\": \"selected\", \"word\": \"last of\", \"args\": [\"sorted entries\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"selected\", \"write a thank you note to volunteers\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"garden club milestones\", \"completion date\"]}, {\"name\": \"selected\", \"word\": \"last of\", \"args\": [\"sorted entries\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"selected\", \"write a thank you note to volunteers\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"music festival milestones\", \"completion date\"]}, {\"name\": \"selected\", \"word\": \"last of\", \"args\": [\"sorted entries\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"selected\", \"write a thank you note to volunteers\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"science camp milestones\", \"completion date\"]}, {\"name\": \"selected\", \"word\": \"last of\", \"args\": [\"sorted entries\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"selected\", \"write a thank you note to volunteers\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"art show milestones\", \"completion date\"]}, {\"name\": \"selected\", \"word\": \"last of\", \"args\": [\"sorted entries\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"selected\", \"write a thank you note to volunteers\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"library fair schedule changes\", \"effective date\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sorted entries\", \"write a short team announcement\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"garden club schedule changes\", \"effective date\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sorted entries\", \"write a short team announcement\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"music festival schedule changes\", \"effective date\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sorted entries\", \"write a short team announcement\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"science camp schedule changes\", \"effective date\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sorted entries\", \"write a short team announcement\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"art show schedule changes\", \"effective date\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sorted entries\", \"write a short team announcement\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"library fair recordings\", \"recording time\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sorted entries\", \"transcribe and translate into French\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"garden club recordings\", \"recording time\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sorted entries\", \"transcribe and translate into French\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"music festival recordings\", \"recording time\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sorted entries\", \"transcribe and translate into French\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"science camp recordings\", \"recording time\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sorted entries\", \"transcribe and translate into French\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"art show recordings\", \"recording time\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sorted entries\", \"transcribe and translate into French\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"distinct entries\", \"word\": \"without repeats\", \"args\": [\"library fair objections\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"distinct entries\", \"write the strongest counterargument\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"distinct entries\", \"word\": \"without repeats\", \"args\": [\"garden club objections\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"distinct entries\", \"write the strongest counterargument\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"distinct entries\", \"word\": \"without repeats\", \"args\": [\"music festival objections\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"distinct entries\", \"write the strongest counterargument\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"distinct entries\", \"word\": \"without repeats\", \"args\": [\"science camp objections\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"distinct entries\", \"write the strongest counterargument\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"distinct entries\", \"word\": \"without repeats\", \"args\": [\"art show objections\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"distinct entries\", \"write the strongest counterargument\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"matches\", \"word\": \"keep\", \"args\": [\"library fair minutes\", \"records a decision\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"matches\", \"summarize the decisions in two sentences\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"matches\", \"word\": \"keep\", \"args\": [\"garden club minutes\", \"records a decision\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"matches\", \"summarize the decisions in two sentences\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"matches\", \"word\": \"keep\", \"args\": [\"music festival minutes\", \"records a decision\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"matches\", \"summarize the decisions in two sentences\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"matches\", \"word\": \"keep\", \"args\": [\"science camp minutes\", \"records a decision\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"matches\", \"summarize the decisions in two sentences\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"matches\", \"word\": \"keep\", \"args\": [\"art show minutes\", \"records a decision\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"matches\", \"summarize the decisions in two sentences\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"library fair characters\", \"arrival time\"]}, {\"name\": \"selected\", \"word\": \"first of\", \"args\": [\"sorted entries\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"selected\", \"write a mystery from their perspective\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"garden club characters\", \"arrival time\"]}, {\"name\": \"selected\", \"word\": \"first of\", \"args\": [\"sorted entries\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"selected\", \"write a mystery from their perspective\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"music festival characters\", \"arrival time\"]}, {\"name\": \"selected\", \"word\": \"first of\", \"args\": [\"sorted entries\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"selected\", \"write a mystery from their perspective\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"science camp characters\", \"arrival time\"]}, {\"name\": \"selected\", \"word\": \"first of\", \"args\": [\"sorted entries\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"selected\", \"write a mystery from their perspective\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"art show characters\", \"arrival time\"]}, {\"name\": \"selected\", \"word\": \"first of\", \"args\": [\"sorted entries\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"selected\", \"write a mystery from their perspective\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"distinct entries\", \"word\": \"without repeats\", \"args\": [\"library fair props\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"distinct entries\", \"write a fable using every prop\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"distinct entries\", \"word\": \"without repeats\", \"args\": [\"garden club props\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"distinct entries\", \"write a fable using every prop\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"distinct entries\", \"word\": \"without repeats\", \"args\": [\"music festival props\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"distinct entries\", \"write a fable using every prop\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"distinct entries\", \"word\": \"without repeats\", \"args\": [\"science camp props\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"distinct entries\", \"write a fable using every prop\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"distinct entries\", \"word\": \"without repeats\", \"args\": [\"art show props\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"distinct entries\", \"write a fable using every prop\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"library fair diary entries\", \"entry date\"]}, {\"name\": \"selected\", \"word\": \"last of\", \"args\": [\"sorted entries\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"selected\", \"write a fictional sequel\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"garden club diary entries\", \"entry date\"]}, {\"name\": \"selected\", \"word\": \"last of\", \"args\": [\"sorted entries\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"selected\", \"write a fictional sequel\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"music festival diary entries\", \"entry date\"]}, {\"name\": \"selected\", \"word\": \"last of\", \"args\": [\"sorted entries\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"selected\", \"write a fictional sequel\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"science camp diary entries\", \"entry date\"]}, {\"name\": \"selected\", \"word\": \"last of\", \"args\": [\"sorted entries\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"selected\", \"write a fictional sequel\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"art show diary entries\", \"entry date\"]}, {\"name\": \"selected\", \"word\": \"last of\", \"args\": [\"sorted entries\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"selected\", \"write a fictional sequel\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"distinct entries\", \"word\": \"without repeats\", \"args\": [\"library fair visitor requests\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"distinct entries\", \"suggest three new events\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"distinct entries\", \"word\": \"without repeats\", \"args\": [\"garden club visitor requests\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"distinct entries\", \"suggest three new events\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"distinct entries\", \"word\": \"without repeats\", \"args\": [\"music festival visitor requests\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"distinct entries\", \"suggest three new events\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"distinct entries\", \"word\": \"without repeats\", \"args\": [\"science camp visitor requests\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"distinct entries\", \"suggest three new events\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"distinct entries\", \"word\": \"without repeats\", \"args\": [\"art show visitor requests\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"distinct entries\", \"suggest three new events\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"distinct entries\", \"word\": \"without repeats\", \"args\": [\"library fair registrations\"]}, {\"name\": \"answer\", \"word\": \"count\", \"args\": [\"distinct entries\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"distinct entries\", \"word\": \"without repeats\", \"args\": [\"garden club registrations\"]}, {\"name\": \"answer\", \"word\": \"count\", \"args\": [\"distinct entries\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"distinct entries\", \"word\": \"without repeats\", \"args\": [\"music festival registrations\"]}, {\"name\": \"answer\", \"word\": \"count\", \"args\": [\"distinct entries\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"distinct entries\", \"word\": \"without repeats\", \"args\": [\"science camp registrations\"]}, {\"name\": \"answer\", \"word\": \"count\", \"args\": [\"distinct entries\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"distinct entries\", \"word\": \"without repeats\", \"args\": [\"art show registrations\"]}, {\"name\": \"answer\", \"word\": \"count\", \"args\": [\"distinct entries\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"groups\", \"word\": \"group\", \"args\": [\"library fair visits\", \"weekday\"]}, {\"name\": \"answer\", \"word\": \"count each\", \"args\": [\"groups\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"groups\", \"word\": \"group\", \"args\": [\"garden club visits\", \"weekday\"]}, {\"name\": \"answer\", \"word\": \"count each\", \"args\": [\"groups\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"groups\", \"word\": \"group\", \"args\": [\"music festival visits\", \"weekday\"]}, {\"name\": \"answer\", \"word\": \"count each\", \"args\": [\"groups\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"groups\", \"word\": \"group\", \"args\": [\"science camp visits\", \"weekday\"]}, {\"name\": \"answer\", \"word\": \"count each\", \"args\": [\"groups\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"groups\", \"word\": \"group\", \"args\": [\"art show visits\", \"weekday\"]}, {\"name\": \"answer\", \"word\": \"count each\", \"args\": [\"groups\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"library fair scenes\", \"scene number\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sorted entries\", \"draw a comic strip\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"garden club scenes\", \"scene number\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sorted entries\", \"draw a comic strip\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"music festival scenes\", \"scene number\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sorted entries\", \"draw a comic strip\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"science camp scenes\", \"scene number\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sorted entries\", \"draw a comic strip\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"sorted entries\", \"word\": \"in order of\", \"args\": [\"art show scenes\", \"scene number\"]}, {\"name\": \"answer\", \"word\": \"your way\", \"args\": [\"sorted entries\", \"draw a comic strip\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"answer\", \"word\": \"each\", \"args\": [\"library fair flyers\", \"venue\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"answer\", \"word\": \"each\", \"args\": [\"garden club flyers\", \"venue\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"answer\", \"word\": \"each\", \"args\": [\"music festival flyers\", \"venue\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"answer\", \"word\": \"each\", \"args\": [\"science camp flyers\", \"venue\"]}]}"}
+{"answer": "{\"steps\": [{\"name\": \"answer\", \"word\": \"each\", \"args\": [\"art show flyers\", \"venue\"]}]}"}

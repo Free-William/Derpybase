@@ -1,0 +1,35 @@
+variant,key,value,why
+glass,label,Glass,Dark translucent drawer that slides over the page with a slight 3-D swing
+glass,drawer,over,The layer floats above the views; the views never move
+glass,bg,#0b1020,
+glass,panel,rgba(18;26;48;0.78),
+glass,ink,#e6ecff,
+glass,muted,#9aa7c7,
+glass,line,rgba(140;170;255;0.28),
+glass,accent,#7dd3fc,
+glass,radius,14px,
+glass,tabs,pill,Floating pill tabs with a sliding marker
+glass,hover,halo,A soft ring grows round what's under the pointer
+glass,dots,place,Journey dots coloured by where the patient is
+glass,font,"system-ui, -apple-system, Segoe UI, sans-serif",
+glass,palette,glass,Group colours from groups.csv glass column
+bench,label,Workbench,Light paper workbench; the layer is a docked accordion that pushes the views aside
+bench,drawer,push,The views shrink to make room; nothing is covered
+bench,bg,#f6f1e7,
+bench,panel,#fffdf8,
+bench,ink,#1f2328,
+bench,muted,#5b6470,
+bench,line,rgba(60;50;30;0.25),
+bench,accent,#b45309,
+bench,radius,3px,
+bench,tabs,underline,Square tabs with an underline marker
+bench,hover,bracket,Corner brackets snap round what's under the pointer
+bench,dots,group,Journey dots coloured by the condition on the claim
+bench,font,"ui-serif, Georgia, Cambria, serif",
+bench,palette,bench,Group colours from groups.csv bench column
+glass,yes,#4ade80,Plane colours: yes
+glass,unk,#facc15,Plane colours: don't know (never shown as no)
+glass,held,#fb923c,Plane colours: held at the gate
+bench,yes,#15803d,
+bench,unk,#a16207,
+bench,held,#c2410c,

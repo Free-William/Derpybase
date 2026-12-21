@@ -1,0 +1,16 @@
+{
+ "when": "2026-12-19T23:02:39.554Z",
+ "node": "v22.23.5",
+ "robots": 400000,
+ "lines": 8664091,
+ "make_ms": 3119,
+ "memory_mb": 229,
+ "filter_ms": 0.058,
+ "dxmap_ms": 4.33,
+ "brush_ms": 63,
+ "links_ms": 73.7,
+ "terrain_ms": 139.8,
+ "journey_frame_ms": 2.65,
+ "popstats_ms": 104.6,
+ "twins_ms": 3.7
+}

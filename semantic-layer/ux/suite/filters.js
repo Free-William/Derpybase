@@ -93,7 +93,7 @@
     var key = st.ds + ':' + f; if (cache[key]) return cache[key];
     var rows = S.D[st.ds], num = rows.length && typeof rows[0][f] === 'number', d;
     if (num) {
-      var vs = rows.map(function (r) { return r[f]; }), lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs), bins = [];
+      var vs = rows.map(function (r) { return r[f]; }), mm = S.kit.minmax(vs), lo = mm[0], hi = mm[1], bins = [];
       for (var i = 0; i < 20; i++) bins.push({ n: 0, mid: lo + (hi - lo) * (i + .5) / 20 });
       vs.forEach(function (v) { bins[Math.min(19, Math.floor(20 * (v - lo) / ((hi - lo) || 1)))].n++; });
       d = { num: true, bins: bins, lo: lo, hi: hi };

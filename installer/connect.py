@@ -27,6 +27,7 @@ import re
 import shlex
 import shutil
 import socket
+import signal
 import subprocess
 import sys
 import time
@@ -1281,22 +1282,60 @@ def _send(cfg, derpy_home, item, now=None):
 def flush(cfg, derpy_home, work, now=None):
     """Send what's waiting in the workspace's link-outbox, oldest first. Stops at the first one this process
     isn't allowed to send (a sandboxed agent), leaving it and the rest for the scheduled check.
-    Returns {outbox file name: message id} for what went."""
+    Returns {outbox file name: message id} for what went.
+
+    Two flushes can run at once (an agent's `derpy say` and the scheduled check), so each file is claimed by
+    renaming it before it is sent: the rename succeeds for exactly one process, and the other skips the file.
+    A claim left behind by a process that died is handed back after CLAIM_STALE_SECONDS."""
     box = Path(work) / "link-outbox"
     sent = {}
     if not box.is_dir():
         return sent
+    _reclaim_stale(box)
+    tag = ".%d.sending" % os.getpid()
     for f in sorted(box.glob("*.json")):
+        claim = f.with_name(f.name + tag)
         try:
-            item = json.loads(f.read_text("utf-8"))
+            f.rename(claim)
+        except OSError:
+            continue                              # another flush took it first, or it's gone
+        try:
+            os.utime(claim)                       # the claim's age, for _reclaim_stale
+            item = json.loads(claim.read_text("utf-8"))
         except (OSError, ValueError):
+            _unclaim(claim, f)
             continue
         try:
             sent[f.name] = _send(cfg, derpy_home, item, now=now)
         except OSError:
+            _unclaim(claim, f)
             break
-        f.unlink()
+        try:
+            claim.unlink()
+        except FileNotFoundError:
+            pass
     return sent
+
+
+CLAIM_STALE_SECONDS = 600
+
+
+def _unclaim(claim, original):
+    try:
+        claim.rename(original)
+    except OSError:
+        pass
+
+
+def _reclaim_stale(box, now=None):
+    """Give back claims whose process died before sending (older than CLAIM_STALE_SECONDS)."""
+    now = time.time() if now is None else now
+    for c in box.glob("*.json.*.sending"):
+        try:
+            if now - c.stat().st_mtime > CLAIM_STALE_SECONDS:
+                c.rename(c.with_name(c.name.split(".json.", 1)[0] + ".json"))
+        except OSError:
+            pass
 
 
 def inbox(cfg, last=10):
@@ -1758,7 +1797,17 @@ def wake_plan(cfg, derpy_home, now=None, rows=None):
             continue
         pid = st.get("pid")
         if pid and _alive(pid):
-            continue
+            if not overran(r, st, t):
+                continue
+            # a run past its max_run_minutes is hung, not busy: end it, say so, and wake fresh
+            # (otherwise one stuck run silences the agent until a person restarts the computer)
+            _end_tree(pid)
+            log_wake(derpy_home, {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t)),
+                                  "box": cfg.get("link_name", ""), "app": app, "tier": st.get("tier", ""),
+                                  "event": "skip", "messages": len(new),
+                                  "reason": "ended a run past %s min (hung)" % (r.get("max_run_minutes") or 180)})
+            st.update(pid=None, open=False)
+            state_p.write_text(json.dumps(state), "utf-8")
         if (r.get("launch") or "").startswith("sandbox:") and not docker_up(exe):
             # the container can't start: keep the news unseen for when Docker is back, and say why, once per batch
             if st.get("nodocker_at", 0) < t - 3600 or st.get("nodocker_n") != len(new):
@@ -2058,6 +2107,25 @@ def _by_tier(cfg, derpy_home, app, st, new, t):
                               "box": cfg.get("link_name", ""), "app": app, "tier": tier, "event": "skip",
                               "reason": "below tier " + tier, "messages": len(skipped)})
     return keep
+
+
+def overran(row, st, now):
+    """Has this agent's last run gone past its row's max_run_minutes (agent-runners.csv; 180 when blank)?"""
+    started = float(st.get("started") or st.get("reply_of") or now)
+    limit = float(row.get("max_run_minutes") or 180) * 60
+    return now - started > limit
+
+
+def _end_tree(pid):
+    """End a run and everything it started (a hung agent CLI can hold child processes)."""
+    try:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/PID", str(int(pid)), "/T", "/F"], capture_output=True,
+                           creationflags=NO_WINDOW)
+        else:
+            os.killpg(os.getpgid(int(pid)), signal.SIGTERM)
+    except (OSError, ValueError):
+        pass
 
 
 def _alive(pid):

@@ -141,19 +141,36 @@ def _task_command(derpy_home):
     return [str(py), str(app if app.exists() else HERE / "derpy.py"), "link-tick"]
 
 
-def _read_crontab():
-    """Read the user's current crontab, treating only a genuine absent crontab as empty.
+_NO_CRONTAB_RE = re.compile(r"(?:crontab:\s+)?no crontab for ([a-z0-9_][a-z0-9_.-]*\$?)")
+_BUSYBOX_NO_CRONTAB_RE = re.compile(r"crontab:\s+can't open '([a-z0-9_][a-z0-9_.-]*\$?)': no such file or directory")
+_CRON_CONFIG_NAMES = frozenset({"cron.allow", "cron.deny", "crontab", "crontabs"})
 
-    Any other `crontab -l` failure raises instead of returning empty text, so a read error can never wipe unrelated
-    cron jobs on the subsequent `crontab -` write.
+
+def _is_absent_crontab(r):
+    """True only for an unambiguous absent-crontab diagnostic (exit 1, empty stdout, exact single-line stderr)."""
+    if r.returncode != 1 or (r.stdout or ""):
+        return False
+    raw = (r.stderr or "").strip("\r\n")
+    if not raw or "\n" in raw or "\r" in raw:
+        return False
+    err = raw.strip().lower()
+    if _NO_CRONTAB_RE.fullmatch(err):
+        return True
+    m = _BUSYBOX_NO_CRONTAB_RE.fullmatch(err)
+    return bool(m and m.group(1) not in _CRON_CONFIG_NAMES)
+
+
+def _read_crontab():
+    """Read the user's current crontab, treating only an unambiguous absent crontab as empty.
+
+    Runs `crontab -l` under the POSIX C locale so localized systems emit canonical diagnostics, and raises on any
+    ambiguous or unrecognized failure so a read error can never wipe unrelated cron jobs on a subsequent `crontab -`.
     """
-    r = subprocess.run(["crontab", "-l"], capture_output=True, creationflags=NO_WINDOW, text=True)
+    env = dict(os.environ, LC_ALL="C", LANG="C", LANGUAGE="C")
+    r = subprocess.run(["crontab", "-l"], capture_output=True, creationflags=NO_WINDOW, text=True, env=env)
     if r.returncode == 0:
         return r.stdout or ""
-    err = (r.stderr or "").strip().lower()
-    if not (r.stdout or "").strip() and (
-        "no crontab for" in err or ("can't open" in err and "no such file or directory" in err)
-    ):
+    if _is_absent_crontab(r):
         return ""
     raise RuntimeError((r.stderr or r.stdout or ("crontab -l failed (exit %d)" % r.returncode)).strip())
 

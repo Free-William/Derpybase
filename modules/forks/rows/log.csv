@@ -2153,6 +2153,66 @@ at,by,item,attr,value
 2026-12-18T21:43:05Z,claude/derpish-kernel,fork:tongue-kernel/gate-in-the-tab,depth,tried
 2026-12-18T21:43:05Z,claude/derpish-kernel,fork:tongue-kernel/gate-in-the-tab,evidence,branch:claude/derpish-kernel
 2026-12-19T00:32:17Z,claude/derpish-kernel,fork:tongue-kernel,note,"Corrected 12-19 after blind checks: K3 (Codex x2) counts the decision ~1.9x smaller, not 4x, and the gate ~15% larger overall with fact prep. K1 (Antigravity) agreed on all 8,192 fact combinations; its two extra rows (link escape, declared blank) are now rows. K2 (Codex) found a NUL-key alias and a read-before-lock race; both fixed and tested."
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun,ask,"Which whole categories of meaning does Derpish lose, beyond workflow? Predict asks a few hops out, seal, test across model families (Will 2026-12-19)"
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun,where,branch:claude/derpish-gap-speedrun
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun,stakes,reversible
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun,status,open
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/claude-leg,label,"Claude leg (Haiku forward, Sonnet back, Haiku judge): 60/89 meaning points lost, 11 silently; 31 mismatches vs sealed predictions"
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/claude-leg,depth,tried
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/claude-leg,evidence,branch:claude/derpish-gap-speedrun
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/acts-as-rows,label,"Acts with doer and receiver as rows (hand to/ask/tell/remind/then/wait for), provenance free (G1,G4,G13)"
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/acts-as-rows,depth,named
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/acts-as-rows,evidence,branch:claude/derpish-gap-speedrun
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/now-and-days-after,label,Core today / days after / days between (G2)
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/now-and-days-after,depth,named
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/now-and-days-after,evidence,branch:claude/derpish-gap-speedrun
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/strict-compare,label,Core more than / less than (G5)
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/strict-compare,depth,named
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/strict-compare,evidence,branch:claude/derpish-gap-speedrun
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/list-blocks,label,Core first n of / last n of / smallest in / largest in (G6)
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/list-blocks,depth,named
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/list-blocks,evidence,branch:claude/derpish-gap-speedrun
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/undo-as-read,label,Undo = as it was at (a read on the append-only store) + new row (G7)
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/undo-as-read,depth,named
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/undo-as-read,evidence,branch:claude/derpish-gap-speedrun
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/findability-phrasings,label,"Phrasing rows for words models didn't find (in order of, your way, unsure as, once) (G12)"
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/findability-phrasings,depth,named
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/findability-phrasings,evidence,branch:claude/derpish-gap-speedrun
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/other-families,label,Codex/Gemini/ChatGPT/BEAST locals run the same blind legs (bus cloud.000214)
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/other-families,depth,named
+2026-12-19T19:50:00Z,claude/derpish-gap-speedrun,fork:tongue-gap-speedrun/other-families,evidence,branch:claude/derpish-gap-speedrun
+2026-12-20T21:52:13Z,claude/rows-vs-code,fork:walk-to-rows,ask,"How much of our code can be rows, a Mad Libs card, or must stay host code, measured from the kernel up?"
+2026-12-20T21:52:13Z,claude/rows-vs-code,fork:walk-to-rows,where,branch:claude/rows-vs-code
+2026-12-20T21:52:13Z,claude/rows-vs-code,fork:walk-to-rows,area,architecture
+2026-12-20T21:52:13Z,claude/rows-vs-code,fork:walk-to-rows,stakes,reversible
+2026-12-20T21:52:13Z,claude/rows-vs-code,fork:walk-to-rows,origin,live
+2026-12-20T21:52:13Z,claude/rows-vs-code,fork:walk-to-rows,status,open
+2026-12-20T21:52:13Z,claude/rows-vs-code,fork:walk-to-rows/statement-level,label,Sort each statement; host calls become adapter words (upper bound)
+2026-12-20T21:52:13Z,claude/rows-vs-code,fork:walk-to-rows/statement-level,depth,built
+2026-12-20T21:52:13Z,claude/rows-vs-code,fork:walk-to-rows/statement-level,evidence,tools/data-in-code/walk/out/layers.csv
+2026-12-20T21:52:13Z,claude/rows-vs-code,fork:walk-to-rows/statement-level,result,"rows 56.7%, +17.9% with ~15 words, card 6.5%, host 16.4%"
+2026-12-20T21:52:13Z,claude/rows-vs-code,fork:walk-to-rows/function-level,label,"A function that touches the host anywhere stays code, as written today (lower bound)"
+2026-12-20T21:52:13Z,claude/rows-vs-code,fork:walk-to-rows/function-level,depth,built
+2026-12-20T21:52:13Z,claude/rows-vs-code,fork:walk-to-rows/function-level,evidence,tools/data-in-code/walk/out/files.csv
+2026-12-20T21:52:13Z,claude/rows-vs-code,fork:walk-to-rows/function-level,result,"rows 34.1%, +10.7% with words, card 5.0%, host 47.8%"
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows/sampled-conversion,label,Say random 'rows today' functions in Derpish and run both
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows/sampled-conversion,depth,tried
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows/sampled-conversion,evidence,modules/derpish/findings/walk/results.csv
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows/sampled-conversion,result,"4 of 6 agree as-is (1,014 cases); headroom agrees once 'is missing' exists; bi_flex look needs a fold word; blend needs a field default"
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows/says-word,label,Add the top missing word (says) for a run and convert lookups that hold with a note
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows/says-word,depth,tried
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows/says-word,evidence,modules/derpish/findings/walk/results.csv
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows/says-word,result,"kernel table/column and trials suite_row agree on 407 cases; says alone frees 8,736 product lines"
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows/file-level,label,Sort whole files
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows/file-level,depth,named
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows/file-level,result,"not built: every big file mixes buckets, so a file label hides the split"
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows/file-level,verdict,saved
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows/file-level,revisit_if,someone wants a per-file migration plan
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows,chose,statement-level
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows,why,Report both bounds: statement-level says what rows can do once host calls sit behind adapter words; function-level says what moves without touching a function's shape. The sample check calibrates the first.
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows,status,chosen
+2026-12-20T21:52:18Z,claude/rows-vs-code,fork:walk-to-rows/statement-level,verdict,chosen
+2026-12-20T21:53:17Z,claude/rows-vs-code,fork:walk-to-rows/sampled-conversion,result,4 of 6 agree as-is (613 cases); headroom agrees on 81 once 'is missing' exists; bi_flex look needs a fold word; blend needs a field default (corrects the earlier count)
 2026-12-19T03:18:24Z,claude/derpish-chooser,fork:tongue-chooser,ask,"Can Derpish pick the fastest place to run a program on the fly (interpreter, C, DuckDB, later Rust/WASM/WebGPU) instead of us choosing one by hand? (Will 2026-12-19 03:10Z)"
 2026-12-19T03:18:24Z,claude/derpish-chooser,fork:tongue-chooser,where,branch:claude/derpish-chooser
 2026-12-19T03:18:24Z,claude/derpish-chooser,fork:tongue-chooser,stakes,reversible

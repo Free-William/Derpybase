@@ -1,0 +1,70 @@
+lang,construct,word,why
+any,op:==,is,Equality.
+any,op:!=,not,Not equal: is + not.
+any,op:<,at least,Order compare: at least / is before cover it (with not).
+any,op:<=,at least,Order compare.
+any,op:>,at least,Order compare.
+any,op:>=,at least,Order compare.
+any,op:in,is one of,Membership.
+any,op:notin,is one of,Membership + not.
+any,op:is,need:is missing,"Identity is almost always x is None; Derpish can test text for empty but has no word for nothing (fork walk-to-rows, headroom)."
+any,op:isnot,need:is missing,Same as op:is.
+any,op:and,both,Logic and.
+any,op:or,any of,"Logic or; in Python and JS also 'x or default', which is either."
+any,op:not,not,Negation.
+any,op:neg,minus,Unary minus.
+any,op:pos,(structure),Unary plus.
+any,op:+,plus,"Addition; on text it is joining, which counts as text (see need:text)."
+any,op:-,minus,Subtraction.
+any,op:*,times,Multiplication.
+any,op:/,divided by,Division.
+any,op://,need:whole part of,Integer division has no word yet.
+any,op:%,need:remainder of,Modulo has no word yet.
+any,op:**,need:to the power,Powers have no word yet.
+any,op:&,need:bits,"Bit operations live in the bits module rows (PR 541), not core words yet."
+any,op:|,need:bits,Bit operations.
+any,op:^,need:bits,Bit operations.
+any,op:<<,need:bits,Bit operations.
+any,op:>>,need:bits,Bit operations.
+any,op:>>>,need:bits,Bit operations.
+any,op:~,need:bits,Bit operations.
+any,op:??,either,Default when missing.
+any,op:typeof,need:kind of,Asking a value's type.
+any,op:instanceof,need:kind of,Asking a value's type.
+any,op:void,(structure),
+any,op:delete,need:without,Removing a key.
+any,op:@,need:matrix,Matrix multiply.
+any,ifexp,either,a if c else b.
+any,index,look up,"x[k]: field of a row, or what a map keeps under a key."
+any,slice,need:part of,"x[a:b]: a part of a list or text."
+any,attr,field,x.name.
+any,comp,each,A comprehension or map is each.
+any,comp-if,keep,A filtered comprehension is keep.
+any,for-each,each,for x in xs.
+any,for-count,need:count from,"for (i=0;i<n;i++) or range(): counting loops."
+any,while,need:repeat until,While/do loops have no word yet.
+any,if,either,An if statement chooses.
+any,switch,either,A switch chooses.
+any,assign,(structure),Naming a result is a step name.
+any,return,(structure),A program gives its last step.
+any,raise,held when,Refusing is holding with a note.
+any,assert,held when,An assert is a hold.
+any,break,need:stop when,Leaving a loop early.
+any,continue,keep,Skipping is keeping the rest.
+any,def,(structure),A function is a program row.
+any,lambda,(structure),An inline program.
+any,class,(structure),A class is a kind of row.
+any,literal,(structure),Plain values.
+any,container,new row,Building a row or list.
+any,fstring,need:says,"Short text with blanks (f'...', `${}`): Derpish sentence patterns are this shape, but there is no word that builds a text."
+any,starred,(structure),Spreading a list.
+any,yield,need:one at a time,Generators.
+any,del,need:without,Removing.
+any,call-local,(structure),Calling one of our own programs.
+any,name,(structure),A name.
+any,var,(structure),A declaration.
+any,new,(structure),Constructing a known kind (Map/Set/Array).
+any,seq,(structure),Comma expression.
+any,label,(structure),
+any,empty,(structure),
+any,fold,need:fold,"A loop whose steps feed the next (v = f(v)): fork walk-to-rows found bi_flex look can't be said with each (results.csv)."

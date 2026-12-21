@@ -1,0 +1,136 @@
+// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+// The page in a real browser: every tab draws, the caches answer on a revisit, the planes keep "don't know", both looks
+// apply their rows, reduced motion stops autoplay.   node test_page.js [out/wreck.html]   (CHROME=/path/to/chrome to pick one)
+'use strict';
+const { chromium } = require('playwright');
+const path = require('path');
+const page0 = path.resolve(process.argv[2] || path.join(__dirname, 'out', 'wreck.html'));
+let fails = 0, checks = 0;
+const ok = (c, msg) => { checks++; console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails++; };
+
+async function open(b, opts) {
+  const ctx = await b.newContext({ viewport: { width: 1500, height: 920 }, ...(opts || {}) });
+  const p = await ctx.newPage(), errs = [];
+  p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  await p.goto('file://' + page0);
+  await p.evaluate(() => { localStorage.setItem('wreck-scale', 's100k'); localStorage.setItem('wreck-ux', 'glass'); });
+  await p.reload();
+  await p.waitForFunction(() => window.WRECK && document.getElementById('loading').hidden && document.querySelectorAll('#dxmap .node').length > 5, null, { timeout: 90000 });
+  return { p, errs, ctx };
+}
+const inked = (p, sel) => p.evaluate(s => { const c = document.querySelector(s), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 16) if (d[i]) n++; return n; }, sel);
+
+(async () => {
+  const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+  const { p, errs, ctx } = await open(b);
+  const R = await p.evaluate(() => ({ layer: WRECK_ROWS.layer.length, links: WRECK_ROWS.layer_links.length }));
+
+  // the semantic layer: every row is an object, every link a line, and each draws its own data
+  ok(await p.locator('#lsvg .obj[data-id]').count() === R.layer, 'layer draws one object per rows/layer.csv row');
+  ok(await p.locator('#lsvg path.ln').count() === R.links, 'layer draws one line per rows/layer_links.csv row');
+  ok(await p.locator('#lsvg .obj[data-id="t.patient.chronic"] rect').count() > 40, 'the condition-flag row draws its planes (a column per condition)');
+  await p.hover('#lsvg .obj[data-id="s.cond"]');
+  ok(await p.locator('#lsvg path.ln.on').count() >= 3, 'hovering dim_condition lights its lines');
+
+  // tab 1: map + journey + card
+  ok(await inked(p, '#jdots') > 50, 'journey dots are drawn by the engine');
+  ok(/patients had/.test(await p.textContent('#mapcap')), 'map caption names the cohort');
+  ok(await p.evaluate(() => WRECK.J.cal === 1 && /20[12][0-9]/.test(document.querySelector('#daylbl').textContent)), 'the journey opens on the calendar clock (a date, not a day count)');
+  await p.selectOption('#jclock', '0'); await p.waitForTimeout(150);
+  ok(await p.evaluate(() => WRECK.J.cal === 0 && !document.querySelector('#jacute').disabled), 'the per-robot clock is one pick away');
+  await p.selectOption('#jclock', '1'); await p.waitForTimeout(100);
+  await p.evaluate(() => WRECK.setLayer(false));
+  const robot = await p.evaluate(() => { const w = WRECK.W, ids = new Uint32Array(w.mem.buffer, w.E.wb_jsample_ptr(), 50); WRECK.pickRobot(ids[3]); return ids[3]; });
+  ok((await p.textContent('#card .nm')).includes('#' + robot), 'picking a robot puts its card above the map');
+  ok(/Attributed to|Not attributed/.test(await p.textContent('#card .attr')), 'the card names the robot\'s attributed doctor (or says none)');
+  await p.click('#card .sheetbtn');
+  await p.waitForTimeout(200);
+  ok(await p.locator('#card.sheet').count() === 1, 'the card opens down into the full patient dashboard');
+  ok(await p.locator('#card .shsec').count() === (await p.evaluate(() => WRECK_ROWS)).sheet.length, 'every sheet section from rows/sheet.csv is there');
+  ok(await p.locator('#card .srow').count() === 7, 'seven stats (risk score included), each placed among everyone');
+  ok(await p.locator('#card svg.bits rect').count() >= 4 * 40, 'the sheet shows the four bit planes');
+  ok(await p.locator('#card .claims tbody tr').count() >= 1 && /(Dr\. |, (RN|NP|PA|EMT-P))/.test(await p.textContent('#card .claims')), 'every claim line names its facility and doctor');
+  ok(/Panel: [0-9,]+ patients/.test(await p.textContent('#card .care')) || /Not attributed/.test(await p.textContent('#card .care')), 'the care team shows the attributed doctor\'s panel');
+  ok(await p.locator('#card .twin').count() >= 3, 'robots like this one, from a scan of every robot');
+  { const before = await p.textContent('#card .nm'); await p.click('#card .twin >> nth=0'); await p.waitForTimeout(150); ok((await p.textContent('#card .nm')) !== before && await p.locator('#card.sheet').count() === 1, 'a twin opens its own sheet'); }
+  await p.keyboard.press('Escape'); await p.waitForTimeout(100);
+  ok(await p.locator('#card.sheet').count() === 0 && await p.locator('#card .nm').count() === 1, 'Escape folds the sheet back to the card');
+  ok(await p.evaluate(() => { const e = new Float32Array(WRECK.W.mem.buffer, WRECK.W.E.wb_ext(), 18); return e[WRECK.W.sIdx.home] > e[WRECK.W.sIdx.hospice] && e[WRECK.W.sIdx.home] > 12; }), 'journey bubbles grow with their crowd (home is bigger than hospice)');
+  // HCC risk score: an adult with payment HCCs; the dashboard's total matches the engine, the card shows the chip, claims carry ICD-10 codes
+  { const pick = await p.evaluate(() => { const w = WRECK.W, C = w.cols(); for (let q = 0; q < w.np; q += 7) { const e = C.dead[q] !== 0xFFFF && C.dead[q] < C.end[q] ? C.dead[q] : C.end[q], r = w.raf(q, Math.floor(e / 365.25)); if (r && r.paid.length >= 2) { WRECK.pickRobot(q); return { q, total: r.total.toFixed(3), n: r.paid.length }; } } return null; });
+    ok(pick != null, 'some adult patient has two or more payment HCCs');
+    await p.waitForTimeout(150);
+    ok(/risk \d\.\d\d/.test(await p.textContent('#card .stats')), 'the card shows the risk score');
+    if (!(await p.locator('#card.sheet').count())) await p.click('#card .sheetbtn');
+    await p.waitForTimeout(200);
+    if (await p.locator('#card .shtabs').count()) await p.click('#card .shtabs button:has-text("Risk score")');
+    const rt = await p.textContent('#card .riskbox');
+    ok(pick && rt.includes(pick.total) && (rt.match(/HCC \d+ ·/g) || []).length >= pick.n, 'the risk section itemises the payment HCCs and its total matches the engine (' + (pick && pick.total) + ')');
+    ok(await p.locator('#card .riskbox svg.rbars rect').count() >= 2, 'a stacked bar for each scored year');
+    if (!(await p.locator('#card .claims').count()) && await p.locator('#card .shtabs').count()) await p.click('#card .shtabs button:has-text("Every claim")');
+    else await p.evaluate(() => document.querySelectorAll('#card details.shsec').forEach(d => d.open = true));
+    ok(/\([A-Z]\d\d(\.\w+)?\)/.test(await p.textContent('#card .claims')), 'claim lines carry ICD-10 codes');
+    ok(!/\brobots?\b/i.test(await p.evaluate(() => document.body.innerText)), 'the page says patients, never robots');
+    ok(/Full patient dashboard|Close dashboard/.test(await p.textContent('#card .sheetbtn')), 'the button is called the full patient dashboard');
+    await p.keyboard.press('Escape'); await p.waitForTimeout(100); }
+  ok(await p.locator('#dxmap .mine').count() >= 1, 'the robot\'s conditions are ringed on the map');
+  await p.evaluate(() => { WRECK.setDx(WRECK.W.dIdx.t2d); });
+  await p.waitForTimeout(300);
+  await p.evaluate(() => { WRECK.setDx(WRECK.W.dIdx.chf); });
+  await p.waitForTimeout(300);
+  ok(/cache/.test(await p.textContent('#hud')), 'coming back to a condition answers from the map cache');
+
+  // the planes: adding a condition splits robots four ways, and "don't know" is its own button
+  await p.selectOption('#addterm', String(await p.evaluate(() => WRECK.W.dIdx.copd)));
+  const sides = await p.locator('#sides button').allTextContents();
+  ok(sides.some(t => /don't know \d/.test(t)) && sides.some(t => /^held/.test(t.trim())) && sides.some(t => /^no/.test(t.trim())), 'filter shows yes / no / don\'t know / held: ' + sides.join(' | '));
+  await p.locator('#sides button', { hasText: 'don\'t know' }).click();
+  await p.waitForTimeout(300);
+  ok(/patients had/.test(await p.textContent('#mapcap')), 'the map redraws for the don\'t-know robots');
+
+  // tab 2: every claim, a brush, a distinct count, and the brushed robots as a filter
+  await p.keyboard.press('Escape'); await p.locator('body').press('2');
+  await p.waitForTimeout(1200);
+  ok(await p.evaluate(() => WRECK.S.tab) === 'claims', 'key 2 opens Every claim');
+  ok(await inked(p, '#tcan') > 200, 'the terrain is drawn');
+  const bx = await p.locator('#tcan').boundingBox();
+  await p.mouse.move(bx.x + bx.width * 0.35, bx.y + bx.height * 0.2); await p.mouse.down();
+  await p.mouse.move(bx.x + bx.width * 0.7, bx.y + bx.height * 0.7, { steps: 4 }); await p.mouse.up();
+  await p.waitForTimeout(400);
+  ok(/distinct patients, exact/.test(await p.textContent('#bbody')), 'a brush reports an exact distinct-robot count');
+  await p.click('#bbody button.act');
+  await p.waitForTimeout(500);
+  ok(/brushed/.test(await p.textContent('#terms')), 'the brushed robots become the filter');
+
+  // tab 3: the referral web
+  await p.locator('body').press('3');
+  await p.waitForTimeout(1500);
+  ok(await inked(p, '#wcan') > 200, 'the referral web is drawn');
+  ok(/moves between providers/.test(await p.textContent('#wcap')), 'the web says how many moves it counted');
+
+  // the other look: rows/ux.csv changes the colours, the drawer and the tabs
+  await p.click('.seg button[data-ux="bench"]');
+  await p.waitForTimeout(400);
+  ok(await p.evaluate(() => document.body.dataset.ux === 'bench' && getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() === WRECK_ROWS.ux.find(r => r.variant === 'bench' && r.key === 'bg').value), 'Workbench applies its rows');
+  await p.evaluate(() => { WRECK.switchTab('map'); const w = WRECK.W, ids = new Uint32Array(w.mem.buffer, w.E.wb_jsample_ptr(), 50); WRECK.pickRobot(ids[5]); });
+  await p.keyboard.press('s'); await p.waitForTimeout(150);
+  ok(await p.locator('#card .shtabs button[role=tab]').count() === (await p.evaluate(() => WRECK_ROWS)).sheet.length && await p.locator('#card .shsec').count() === 1, 'Workbench shows the sheet as tabs, one section at a time');
+  await p.click('#card .shtabs button >> text=Every claim line'); await p.waitForTimeout(100);
+  ok(await p.locator('#card .claims tbody tr').count() >= 1, 'a Workbench tab switches the sheet section');
+  await p.keyboard.press('Escape');
+  await p.click('#cachebtn');
+  ok(/memory cache|hits/.test(await p.textContent('#ledger')) || (await p.locator('#ledger tr').count()) > 3, 'the cache ledger lists each tab\'s cache');
+  ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' / ') : ''));
+  await ctx.close();
+
+  // reduced motion: nothing plays by itself
+  const calm = await open(b, { reducedMotion: 'reduce' });
+  await calm.p.waitForTimeout(1500);
+  ok(await calm.p.evaluate(() => !WRECK.J.playing && document.body.classList.contains('calm')), 'reduced motion: the journey waits for a press');
+  ok(calm.errs.length === 0, 'no page errors with reduced motion');
+  await calm.ctx.close();
+  await b.close();
+  console.log(fails ? fails + ' of ' + checks + ' checks failed' : 'all ' + checks + ' checks pass');
+  process.exit(fails ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

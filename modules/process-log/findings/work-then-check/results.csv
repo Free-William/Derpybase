@@ -1,0 +1,26 @@
+date,task,variant,run,model,hidden_tests,missed,fuzz_vs_ref,note
+2026-12-20,1,A,A1,"claude-haiku (subagent, Read/Write only, no code execution)",6/7,R7,,
+2026-12-20,2,A,A2,"claude-haiku (subagent, Read/Write only, no code execution)",8/8,,,
+2026-12-20,3,A,A3,"claude-haiku (subagent, Read/Write only, no code execution)",8/8,,,
+2026-12-20,3,A,A3b,"claude-haiku (subagent, Read/Write only, no code execution)",8/8,,,
+2026-12-20,4,A,A4,"claude-haiku (subagent, Read/Write only, no code execution)",12/12,,8912/9000,
+2026-12-20,4,A,A4b,"claude-haiku (subagent, Read/Write only, no code execution)",12/12,,8912/9000,
+2026-12-20,1,B,B1,"claude-haiku (subagent, Read/Write only, no code execution)",7/7,,,
+2026-12-20,2,B,B2,"claude-haiku (subagent, Read/Write only, no code execution)",8/8,,,
+2026-12-20,3,B,B3,"claude-haiku (subagent, Read/Write only, no code execution)",8/8,,,
+2026-12-20,4,B,B4,"claude-haiku (subagent, Read/Write only, no code execution)",12/12,,9000/9000,
+2026-12-20,1,C,C1,"claude-haiku (subagent, Read/Write only, no code execution)",7/7,,,
+2026-12-20,2,C,C2,"claude-haiku (subagent, Read/Write only, no code execution)",8/8,,,
+2026-12-20,3,C,C3,"claude-haiku (subagent, Read/Write only, no code execution)",8/8,,,
+2026-12-20,4,C,C4,"claude-haiku (subagent, Read/Write only, no code execution)",12/12,,9000/9000,
+2026-12-20,4,D,D4fix,"claude-haiku (subagent, Read/Write only, no code execution)",12/12,,8557/9000,"A4 checked by 12 one-requirement checkers (D4_R*.txt), then one fixer"
+2026-12-20,1,E,E1,"claude-haiku (subagent, Read/Write only, no code execution)",7/7,,,
+2026-12-20,2,E,E2,"claude-haiku (subagent, Read/Write only, no code execution)",8/8,,,
+2026-12-20,3,E,E3,"claude-haiku (subagent, Read/Write only, no code execution)",8/8,,,
+2026-12-20,4,E,E4,"claude-haiku (subagent, Read/Write only, no code execution)",12/12,,8725/9000,matches the other reading of R4 (R2 also collapses spaces inside code) 3000/3000
+2026-12-20,3,F,F3a,"claude-haiku (subagent, Read/Write only, no code execution)",8/8,,,
+2026-12-20,3,F,F3b,"claude-haiku (subagent, Read/Write only, no code execution)",8/8,,,
+2026-12-20,3,F,F3c,"claude-haiku (subagent, Read/Write only, no code execution)",8/8,,,
+2026-12-20,4,F,F4a,"claude-haiku (subagent, Read/Write only, no code execution)",12/12,,8737/9000,swarm member; three-way vote of F4a/F4b/F4c 3000/3000 on seed 5
+2026-12-20,4,F,F4b,"claude-haiku (subagent, Read/Write only, no code execution)",12/12,,9000/9000,
+2026-12-20,4,F,F4c,"claude-haiku (subagent, Read/Write only, no code execution)",12/12,,8992/9000,

@@ -98,7 +98,7 @@ Three Derpish packs speak this data, over core Derpish's universal table moves (
 field, counts, amounts and rates): [`healthcare`](../../../modules/derpish/packs/healthcare/pack.csv) (the roster, the
 Medicare stay file, and PMPM as a word for the core *amount per row by month*),
 [`population-health`](../../../modules/derpish/packs/population-health/pack.csv) and
-[`bi`](../../../modules/derpish/packs/bi/pack.csv) (Tableau's and Power BI's words, no logic of its own). What came
+[`bi`](../../../modules/derpish/packs/bi/pack.csv) (Tableau's and Power BI's words, standings and rate comparisons). What came
 up while getting PMPM right is in
 [`modules/derpish/findings/rates-and-pmpm.md`](../../../modules/derpish/findings/rates-and-pmpm.md).
 

@@ -168,16 +168,23 @@
   }
 
   /* ---- data helpers ---- */
-  function agg(rows, keys, m, fn) {
+  /* the row engine: one object per row, a text key per group. It is the reference every faster engine is checked against */
+  function groupRows(rows, keys, m) {
     var g = {}, order = [];
     rows.forEach(function (r) {
       var k = keys.map(function (x) { return r[x]; }).join('\u0001');
       if (!g[k]) { g[k] = { key: keys.map(function (x) { return r[x]; }), s: 0, n: 0, rows: [] }; order.push(k); }
       if (typeof r[m] === 'number') { g[k].s += r[m]; g[k].n++; } g[k].rows.push(r);
     });
+    return order.map(function (k) { return g[k]; });
+  }
+  /* ../engines: on big rows the grouping and adding up runs in WebAssembly (or typed arrays), checked against groupRows
+     the first time on each dataset; anything it can't do exactly, groupRows answers (rows/engines.csv, policy.csv) */
+  var group = window.DERPY_ENGINES ? window.DERPY_ENGINES.wrapGroup(groupRows) : groupRows;
+  function agg(rows, keys, m, fn) {
     /* o.empty: a group with no values at all has no mean (drums have no pitch). It stays 0 for the views that stack or
        total, and the line and the table leave it out, as Tableau skips a null */
-    return order.map(function (k) { var o = g[k], x = hooks.aggs[fn], raw = x ? x(o.rows, m) : null; o.v = x ? (raw == null ? 0 : raw) : fn === 'mean' ? (o.n ? o.s / o.n : 0) : o.s; o.empty = x ? raw == null : fn === 'mean' && !o.n; return o; });
+    return group(rows, keys, m).map(function (o) { var x = hooks.aggs[fn], raw = x ? x(o.rows, m) : null; o.v = x ? (raw == null ? 0 : raw) : fn === 'mean' ? (o.n ? o.s / o.n : 0) : o.s; o.empty = x ? raw == null : fn === 'mean' && !o.n; return o; });
   }
   /* R7-01: rankings and flows add a measure up, except an aggregate calculation, which is only ever worked out over a group's rows */
   function addUp(fn) { return String(fn).indexOf('calc:') === 0 ? fn : 'sum'; }
@@ -199,7 +206,10 @@
     };
     return s;
   }
-  function ext(vals, zero) { var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals); if (zero) lo = Math.min(0, lo); if (lo === hi) hi = lo + 1; return [lo, hi]; }
+  /* Math.min and Math.max of a list, with their exact answers (NaN if any value isn't a number, [Infinity, -Infinity] when empty), as a loop:
+     Math.min.apply runs out of stack past ~120k values, and a file of a million rows is ordinary now (../engines tiers) */
+  function minmax(vals) { var lo = Infinity, hi = -Infinity; for (var i = 0; i < vals.length; i++) { var v = +vals[i]; if (v !== v) return [NaN, NaN]; if (v < lo) lo = v; if (v > hi) hi = v; } return [lo, hi]; }
+  function ext(vals, zero) { var mm = minmax(vals), lo = mm[0], hi = mm[1]; if (zero) lo = Math.min(0, lo); if (lo === hi) hi = lo + 1; return [lo, hi]; }
 
   /* ---- marks carry their own description, so hover and keyboard can say what each is ---- */
   function mark(node, ctx, info) { node.setAttribute('class', (node.getAttribute('class') || '') + ' mk'); node.__info = info; node.setAttribute('tabindex', ctx.mini ? -1 : 0); node.setAttribute('aria-label', info.say); node.style.setProperty('--i', Math.min(ctx.k++, 60)); return node; }
@@ -361,8 +371,9 @@
   };
   function dots(g, c, withSize) {
     var e = c.enc, rows = c.rows.filter(function (r) { return typeof r[e.x] === 'number' && typeof r[e.y] === 'number'; });
+    if (window.SUITE_BIGDOTS && SUITE_BIGDOTS.wants(rows.length)) return SUITE_BIGDOTS.draw(g, c, rows, withSize);   /* ../engines: GPU or density dots past rows/engines.csv draw min_n, thumbnails too */
     var fx = c.fx(e.x), fy = c.fx(e.y), x = scale(ext(rows.map(function (r) { return r[e.x]; }), false), [c.L, c.W - c.Rm], fx.scale), y = scale(rng(c, ext(rows.map(function (r) { return r[e.y]; }), false)), [c.H - c.B, c.T], fy.scale);
-    var sz = withSize ? scale([0, Math.max.apply(null, c.allRows.map(function (r) { return r[e.size] || 0; }))], [c.mini ? 1 : 2, c.mini ? 9 : 38], 'sqrt') : null;
+    var sz = withSize ? scale([0, minmax(c.allRows.map(function (r) { return r[e.size] || 0; }))[1]], [c.mini ? 1 : 2, c.mini ? 9 : 38], 'sqrt') : null;
     var cats = e.color ? uniq(c.allRows.map(function (r) { return r[e.color]; })) : [];
     axes(g, c, x, y, lab(c.ds, e.x), lab(c.ds, e.y), x.ticks(6), y.ticks(5));
     rows.slice().sort(function (a, b) { return withSize ? b[e.size] - a[e.size] : 0; }).forEach(function (r) {
@@ -596,5 +607,5 @@
   var aggOf = function (ds, f) { var o = fieldOf(ds, f) || {}, a = hooks.vagg && hooks.vagg[f]; return a && o.kind === 'measure' && String(o.agg).indexOf('calc:') !== 0 ? a : o.agg; };
   /* R7-01: a measure whose marks can be added up (a share of all, a total of a selection); an average or an aggregate calculation cannot */
   var additive = function (ds, f) { var a = aggOf(ds, f); return a === 'sum' || a === 'count'; };
-  window.SUITE = { scopeOf: scopeOf, additive: additive, aggOf: aggOf, draw: draw, kit: { addUp: addUp, fitRow: fitRow, tw: tw, clip: clip, wrap: wrap, spreadY: spreadY, agg: agg, uniq: uniq, times: times, tscale: tscale, tticks: tticks, scale: scale, ext: ext, el: el, mark: mark, axes: axes, lab: lab, lerpColor: lerpColor, rng: rng }, R: R, D: D, hooks: hooks, adopt: adopt, render: render, fit: fit, fits: fits, fieldsOf: fieldsOf, fieldOf: fieldOf, rule: rule, byId: byId, times: times, fmt: fmt, slotsOf: slotsOf, load: load, loadAll: loadAll, loadHolds: loadHolds, prefetch: prefetch, isLoaded: isLoaded, ready: ready, relatedOf: relatedOf, loaded: loaded, lazyStats: lazyStats };
+  window.SUITE = { scopeOf: scopeOf, additive: additive, aggOf: aggOf, draw: draw, kit: { minmax: minmax, legend: legend, groupRows: groupRows, addUp: addUp, fitRow: fitRow, tw: tw, clip: clip, wrap: wrap, spreadY: spreadY, agg: agg, uniq: uniq, times: times, tscale: tscale, tticks: tticks, scale: scale, ext: ext, el: el, mark: mark, axes: axes, lab: lab, lerpColor: lerpColor, rng: rng }, R: R, D: D, hooks: hooks, adopt: adopt, render: render, fit: fit, fits: fits, fieldsOf: fieldsOf, fieldOf: fieldOf, rule: rule, byId: byId, times: times, fmt: fmt, slotsOf: slotsOf, load: load, loadAll: loadAll, loadHolds: loadHolds, prefetch: prefetch, isLoaded: isLoaded, ready: ready, relatedOf: relatedOf, loaded: loaded, lazyStats: lazyStats };
 })();

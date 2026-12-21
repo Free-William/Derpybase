@@ -114,6 +114,40 @@ class RoundTrips(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmp)
 
+    def test_native_format_edits(self):
+        for kind in ("bim", "tmdl"):
+            custom = "$#,0.00;($#,0.00);-"
+            for new, expected in (("0.00%", "percent:2"), (custom, {"pbi": custom}), (None, None)):
+                with self.subTest(kind=kind, new=new):
+                    if kind == "bim":
+                        model = b.to_bim(self.ir)
+                        table = model["model"]["tables"][1]
+                        for key, name in (("columns", "Work date"), ("measures", "Cost per fact")):
+                            field = next(x for x in table[key] if x["name"] == name)
+                            if new is None:
+                                del field["formatString"]
+                            else:
+                                field["formatString"] = new
+                        result = b.import_bim(model)
+                    else:
+                        b.write_tmdl(self.ir, self.tmp)
+                        path = os.path.join(self.tmp, "tables", "Repair cost.tmdl")
+                        with open(path, encoding="utf-8") as f:
+                            text = f.read()
+                        for old in ("yyyy-mm-dd", "#,0.0"):
+                            line = "\t\tformatString: %s\n"
+                            text = text.replace(line % old, line % new if new else "")
+                        with open(path, "w", encoding="utf-8") as f:
+                            f.write(text)
+                        result = b.import_tmdl(self.tmp)
+                    self.assertEqual(len(result["inventory"]["unresolved"]), 2)
+                    for hop in (result, b.import_bim(b.to_bim(result))):
+                        table = next(t for t in hop["tables"] if t["name"] == "Repair cost")
+                        for key, name in (("columns", "Work date"), ("measures", "Cost per fact")):
+                            field = next(x for x in table[key] if b.caption(x) == name)
+                            self.assertEqual(field.get("format"), expected)
+                    self.assertFalse(hop["inventory"]["unresolved"])
+
     def test_bim(self):
         ir2 = b.import_bim(json.dumps(b.to_bim(self.ir)))
         self.assertEqual(b.diff(self.c0, b.canonical(ir2)), [])

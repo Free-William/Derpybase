@@ -1,0 +1,4 @@
+id,workout,hack,studio_fix,fix_kind,where,evidence,family
+F11,W04,H-TOPNWITHIN,"measures.csv row `topn_sales`: of=sales, then=sum, across=product, keep=top {n}. The layer ranks products inside each sub-category and keeps N; share is a ratio row. No INDEX()/RANK() table calc, no restart-every setting",rows,kit/layer.js then+keep; entries/claude/W04/rows/measures.csv,test_layer.js T-W04-topn,claude
+F12,W04,H-PARAMSORT,"sort.csv rows carry `when sort=...`: the sort control picks which ordered key list applies. No CASE calc on a hidden pill",rows,kit/layer.js order(); entries/claude/W04/rows/sort.csv,test_layer.js T-W04-sort,claude
+F13,W04,H-SHEETMODE,"layers.csv rows carry `when sort=...`: the same bars morph between sized and 100% modes; one view, no sheet swap or show/hide calcs",rows,entries/claude/W04/rows/layers.csv,page,claude

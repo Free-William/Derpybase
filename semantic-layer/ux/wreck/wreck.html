@@ -57,6 +57,7 @@
         <div class="jhead"><span id="jcap" class="cap" aria-live="polite"></span></div>
         <div class="jwrap" id="jwrap">
           <canvas id="jbg" aria-hidden="true"></canvas>
+          <canvas id="jgl" aria-hidden="true"></canvas>
           <canvas id="jdots" tabindex="0" aria-label="Patients as dots on the care map. Click a dot, or press the left and right arrow keys, to pin a patient's card above the map. Space plays or pauses."></canvas>
           <svg id="jov" class="jov" aria-hidden="true"></svg>
         </div>
@@ -68,7 +69,9 @@
           <label class="sel">Colour <select id="jcolor"><option value="0">by place</option><option value="1">by condition</option><option value="2">by money so far</option></select></label>
           <label class="sel">Clock <select id="jclock"><option value="1">calendar, 2016 to 2025</option><option value="0">each patient's own, from its first claim</option></select></label>
           <label class="sel">Patient clock starts <select id="jacute"><option value="1">first trip away from the clinic</option><option value="0">first claim</option></select></label>
-          <label class="sel">Dots <select id="jn"><option>2000</option><option selected>8000</option><option>20000</option><option>40000</option></select></label>
+          <label class="sel">Who <select id="jwho"><option value="0">this diagnosis</option><option value="1">everyone</option></select></label>
+          <label class="sel">Dots <select id="jn"></select></label>
+          <label class="sel">Draw on <select id="jdraw"><option value="gpu">graphics card</option><option value="cpu">engine (CPU)</option></select></label>
         </div>
       </div>
     </div>

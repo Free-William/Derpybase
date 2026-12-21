@@ -1,0 +1,25 @@
+take,var,value,says
+A,bg,#0e1420,Night cockpit: page
+A,panel,#151d2c,tile background
+A,ink,#e7edf7,text
+A,mute,#94a3b8,quiet text
+A,line,#26324a,borders and grid
+A,yes,#2fd3b3,a rule said yes (paid on time)
+A,no,#ff7a6b,a rule said no (late)
+A,held,#f2b84b,held: a rule couldn't work it out
+A,dim,#3a4660,filtered out
+A,accent,#7aa2ff,focus and controls
+A,radius,10px,corner
+A,font,"""Segoe UI"", system-ui, sans-serif",type
+B,bg,#f6f2ea,Paper garden: page
+B,panel,#fffdf8,card background
+B,ink,#1f2430,text
+B,mute,#5d6577,quiet text
+B,line,#e2dccd,borders and grid
+B,yes,#167f6c,a rule said yes
+B,no,#c4452f,a rule said no
+B,held,#a86c00,held
+B,dim,#d8d2c4,filtered out
+B,accent,#3d5bd9,focus and controls
+B,radius,18px,corner
+B,font,"Georgia, ""Iowan Old Style"", serif",type

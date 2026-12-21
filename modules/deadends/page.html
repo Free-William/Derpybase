@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dead-ends in our trees</title>
+<!--STAMP-->
+<style>
+/*FEEL_CSS*/
+:root{--bg:#f6f4ef;--ink:#1d2228;--mute:#5b6470;--line:#d6d1c4;--card:#fff;
+  --dead:#b3261e;--gap:#a15c00;--quirk:#3b5bab;--ours:#2f7d4f;--human:#6b3fa0;--alive:#1f7a6a;--park:#6d6d6d}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:14px 20px 6px;display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+h1{font-size:20px;margin:0}
+header p{margin:0;color:var(--mute);max-width:70ch}
+.bar{display:flex;gap:8px;flex-wrap:wrap;padding:4px 20px 10px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:6px 14px;font:inherit;cursor:pointer;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip[aria-pressed=false]{opacity:.45}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+main{display:grid;grid-template-columns:1fr auto;gap:0;height:calc(100vh - 120px);min-height:420px}
+#stage{overflow:auto;padding:4px 20px 40px}
+/* Trail: an indented outline, like a file tree, end caps on the right */
+ul.trail{list-style:none;margin:0;padding-left:18px;border-left:1px dashed var(--line)}
+#stage>ul.trail{padding-left:0;border:0}
+.trail li{margin:2px 0}
+.row{display:flex;gap:8px;align-items:center;padding:4px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.row:hover,.row:focus-visible{background:var(--card);border-color:var(--line);outline:none}
+.row.sel{background:var(--card);border-color:var(--ink)}
+.tw{width:16px;text-align:center;color:var(--mute);flex:none;font-size:12px}
+.lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ref{color:var(--mute);font:12px ui-monospace,monospace}
+.cap{font-size:12px;padding:1px 8px;border-radius:999px;color:#fff;white-space:nowrap;flex:none}
+.fams{display:inline-flex;gap:2px;flex:none}
+.fams i{width:8px;height:14px;border-radius:2px;background:var(--ink);opacity:.8}
+.sum{font-size:12px;color:var(--mute);flex:none}
+li.dim>.row{opacity:.35}
+/* Canopy: a top-down node-link tree, dead-ends as crosses sized by agreeing families */
+svg{display:block}
+.edge{fill:none;stroke:#b9b2a2;stroke-width:1.4}
+.edge.hot{stroke:var(--ink);stroke-width:2.2}
+.nd{cursor:pointer}
+.nd text{font-size:11px;fill:var(--ink)}
+.nd:focus-visible circle,.nd:focus-visible path{stroke:var(--ink);stroke-width:3}
+.flow{stroke-dasharray:4 6;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-20}}
+body.feel-less .flow{animation:none}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}}
+/* The side panel: on the right, folds to a tab when not in use */
+aside{width:360px;border-left:1px solid var(--line);background:var(--card);padding:14px 16px;overflow:auto;transition:width .2s}
+aside.shut{width:40px;padding:14px 6px}
+aside.shut .inner{display:none}
+aside .fold{border:0;background:none;cursor:pointer;font-size:18px;color:var(--mute)}
+aside h2{font-size:16px;margin:6px 0}
+aside table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+aside td{border-top:1px solid var(--line);padding:5px 4px;vertical-align:top}
+.muted{color:var(--mute)}
+.legend{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.legend div{display:flex;gap:8px;align-items:flex-start}
+@media (max-width:820px){main{grid-template-columns:1fr}aside{width:auto;border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Dead-ends in our trees</h1>
+  <p>Every way a branch stopped, and what agreement says about it. One model once is a witness, not a verdict: it may be that model's quirk, so it is a reopen candidate. Families agreeing on their own is the strong signal.</p>
+</header>
+<div class="bar">
+  <div class="seg" role="group" aria-label="Presentation">
+    <button type="button" data-view="trail" aria-pressed="true" title="An indented outline, like a file tree: read it top to bottom">Trail</button>
+    <button type="button" data-view="canopy" aria-pressed="false" title="A drawn tree: see where the dead-ends cluster">Canopy</button>
+  </div>
+  <span id="chips"></span>
+  <span class="muted" id="count" aria-live="polite"></span>
+</div>
+<main>
+  <div id="stage" tabindex="-1"></div>
+  <aside id="side" aria-label="Details">
+    <button type="button" class="fold" id="fold" aria-expanded="true" title="Fold the panel">⟩</button>
+    <div class="inner" id="detail"></div>
+  </aside>
+</main>
+<script>/*FEEL_JS*/</script>
+<script>
+const D = /*ROWS*/null;
+const COLOR = {'dead':'var(--dead)','confirmed-gap':'var(--gap)','to-human':'var(--human)','closed-by-person':'var(--human)',
+  'one-witness':'var(--quirk)','stubborn':'var(--quirk)','not-the-branch':'var(--ours)','revived':'var(--alive)','parked':'var(--park)'};
+const SHAPE = {'dead':'✕','confirmed-gap':'▲','to-human':'!','closed-by-person':'✋','one-witness':'?','stubborn':'??','not-the-branch':'⚙','revived':'↺','parked':'⏸'};
+const play = (c, p) => window.FEEL && FEEL.play(c, p);
+const byId = {}, kids = {};
+D.nodes.forEach(n => { byId[n.id] = n; });
+D.nodes.forEach(n => { if (n.parent && byId[n.parent]) (kids[n.parent] = kids[n.parent] || []).push(n.id); });
+const roots = D.nodes.filter(n => !n.parent || !byId[n.parent]).map(n => n.id);
+const calls = [...new Set(D.signals.map(s => s.call))];
+const on = new Set(calls);
+let view = 'trail', sel = null; const open = new Set(D.nodes.map(n => n.id));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function under(id){ const out = []; (kids[id] || []).forEach(k => { const n = byId[k]; if (n.call) out.push(n.call); out.push(...under(k)); }); return out; }
+function shown(id){ const n = byId[id]; return (n.call && on.has(n.call)) || under(id).some(c => on.has(c)); }
+function cap(n){ return n.call ? `<span class="cap" style="background:${COLOR[n.call]}" title="${esc(n.means)}">${SHAPE[n.call]} ${esc(n.call)}</span>` : ''; }
+function famBars(n){ const f = (n.families || '').split('|').filter(Boolean); return f.length ? `<span class="fams" title="${f.length} famil${f.length > 1 ? 'ies' : 'y'} agree: ${esc(f.join(', '))}">${f.map(() => '<i></i>').join('')}</span>` : ''; }
+function rollup(id){ const c = under(id); if (!c.length) return ''; const k = {}; c.forEach(x => k[x] = (k[x] || 0) + 1); return `<span class="sum">${Object.entries(k).map(([a, b]) => `${SHAPE[a]}${b}`).join(' ')}</span>`; }
+
+function chips(){
+  document.getElementById('chips').innerHTML = calls.map(c => `<button type="button" class="chip" data-call="${c}" aria-pressed="${on.has(c)}" title="${esc(D.signals.find(s => s.call === c).means)}"><span class="dot" style="background:${COLOR[c]}"></span>${SHAPE[c]} ${c}</button>`).join(' ');
+}
+function trail(){
+  const li = id => { const n = byId[id], k = kids[id] || [], o = open.has(id);
+    const alive = n.verdict === 'chosen' ? '<span class="cap" style="background:var(--alive)" title="The option run with">● lived</span>' : '';
+    return `<li class="${shown(id) || n.verdict === 'chosen' ? '' : 'dim'}"><div class="row${sel === id ? ' sel' : ''}" tabindex="0" role="treeitem" aria-expanded="${k.length ? o : ''}" data-id="${esc(id)}"><span class="tw">${k.length ? (o ? '▾' : '▸') : '·'}</span><span class="lbl">${esc(n.label)} <span class="ref">${esc(id)}</span></span>${o ? '' : rollup(id)}${famBars(n)}${cap(n)}${alive}</div>${k.length && o ? `<ul class="trail" role="group">${k.map(li).join('')}</ul>` : ''}</li>`; };
+  return `<ul class="trail" role="tree" aria-label="Dead-ends by tree">${roots.map(li).join('')}</ul>`;
+}
+function canopy(){
+  // tidy-ish layout: leaves get consecutive slots, parents sit over their children
+  let slot = 0; const pos = {}, depth = {};
+  const walk = (id, d) => { depth[id] = d; const k = kids[id] || []; if (!k.length) pos[id] = slot++; else { k.forEach(c => walk(c, d + 1)); pos[id] = (pos[k[0]] + pos[k[k.length - 1]]) / 2; } };
+  roots.forEach(r => { walk(r, 0); slot += 4; });
+  const W = 30, H = 110, maxD = Math.max(...Object.values(depth));
+  const w = slot * W + 60, h = (maxD + 1) * H + 60, X = id => 30 + pos[id] * W, Y = id => 40 + depth[id] * H;
+  let e = '', nd = '';
+  D.nodes.forEach(n => { if (n.parent && byId[n.parent]) { const hot = n.call && on.has(n.call) && n.call !== 'revived'; e += `<path class="edge${hot ? ' hot flow' : ''}" d="M${X(n.parent)},${Y(n.parent)} C${X(n.parent)},${Y(n.parent) + H / 2} ${X(n.id)},${Y(n.id) - H / 2} ${X(n.id)},${Y(n.id)}"/>`; } });
+  D.nodes.forEach(n => { const id = n.id, x = X(id), y = Y(id), vis = shown(id);
+    const f = (n.families || '').split('|').filter(Boolean).length, r = n.call ? 6 + 4 * f : 4;
+    let mark = n.call ? (n.call === 'dead' || n.call === 'confirmed-gap' ? `<path d="M${-r},${-r}L${r},${r}M${r},${-r}L${-r},${r}" stroke="${COLOR[n.call]}" stroke-width="${2 + f}" stroke-linecap="round"/>` : `<circle r="${r}" fill="${COLOR[n.call]}"/>`) : `<circle r="${r}" fill="${n.verdict === 'chosen' ? 'var(--alive)' : '#fff'}" stroke="#8a8373"/>`;
+    const k = (kids[id] || []).length, full = n.label, short = full.length > 22 ? full.slice(0, 21) + '…' : full;
+    const lab = !k ? '' : depth[id] === 0 ? `<text x="0" y="-10" text-anchor="middle" font-weight="600">${esc(full)}</text>` : `<text x="6" y="-6" transform="rotate(-28)">${esc(short)}</text>`;
+    nd += `<g class="nd" tabindex="0" role="button" aria-label="${esc(n.label)} ${esc(n.call || '')}" data-id="${esc(id)}" transform="translate(${x},${y})" opacity="${vis ? 1 : .25}">${mark}${lab}<title>${esc(n.label)}${n.call ? ' · ' + n.call : ''}</title></g>`; });
+  return `<svg width="${w}" height="${h}" role="img" aria-label="Dead-ends drawn as a tree">${e}${nd}</svg>`;
+}
+function detail(){
+  const el = document.getElementById('detail');
+  if (!sel){ el.innerHTML = `<h2>How to read it</h2><p class="muted">Pick a branch. Each dead-end is a row: what stopped it, which family saw it, and the evidence. The call comes from rows/signals.csv, first row that fits.</p><div class="legend">${D.signals.map(s => `<div><span class="dot" style="background:${COLOR[s.call]};margin-top:5px"></span><span><b>${SHAPE[s.call]} ${esc(s.call)}</b> ${esc(s.means)}</span></div>`).filter((v, i, a) => a.indexOf(v) === i).join('')}</div>`; return; }
+  const n = byId[sel], rows = n.rows || [];
+  el.innerHTML = `<h2>${esc(n.label)}</h2><div class="ref">${esc(n.id)}</div>${n.call ? `<p>${cap(n)} ${famBars(n)}</p><p>${esc(n.means)}</p><p><b>Next:</b> ${esc(n.next)}</p>` : (n.verdict ? `<p class="muted">Option verdict in the forks log: ${esc(n.verdict)}</p>` : `<p class="muted">${under(sel).length} dead-end calls below.</p>`)}${rows.length ? `<table><tbody>${rows.map(r => `<tr><td>${esc(r.at)}<br><span class="muted">${esc(r.cause)}</span></td><td><b>${esc(r.family)}</b> ${esc(r.model)}${r.independent === 'yes' ? '' : ' <i>(not independent: ' + esc(r.source) + ')</i>'}<br>${esc(r.says)}<br><span class="ref">${esc(r.evidence)}</span></td></tr>`).join('')}</tbody></table>` : ''}`;
+}
+function draw(){
+  document.getElementById('stage').innerHTML = view === 'trail' ? trail() : canopy();
+  const n = D.nodes.filter(x => x.call && on.has(x.call)).length;
+  document.getElementById('count').textContent = `${n} branches shown`;
+  detail();
+}
+document.addEventListener('click', e => {
+  const v = e.target.closest('[data-view]'); if (v){ view = v.dataset.view; document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b === v)); play('tab'); draw(); return; }
+  const c = e.target.closest('[data-call]'); if (c){ const k = c.dataset.call; on.has(k) ? on.delete(k) : on.add(k); c.setAttribute('aria-pressed', on.has(k)); play('toggle', {on: on.has(k)}); draw(); return; }
+  if (e.target.closest('#fold')){ const s = document.getElementById('side'), shut = s.classList.toggle('shut'); e.target.closest('#fold').textContent = shut ? '⟨' : '⟩'; e.target.closest('#fold').setAttribute('aria-expanded', !shut); play(shut ? 'close' : 'open'); return; }
+  const r = e.target.closest('[data-id]'); if (r){ const id = r.dataset.id, n = byId[id];
+    if (view === 'trail' && sel === id && kids[id]) { open.has(id) ? open.delete(id) : open.add(id); }
+    sel = id; play(n.call === 'dead' || n.call === 'confirmed-gap' ? 'refuse' : n.call === 'revived' ? 'done' : 'snap'); draw();
+    const again = document.querySelector(`[data-id="${CSS.escape(id)}"]`); again && again.focus(); }
+});
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-id]')){ e.preventDefault(); e.target.click(); } });
+chips(); draw();
+</script>
+</body>
+</html>

@@ -93,6 +93,10 @@ class Asm6502:
             return self.masks[(x[0], x[1])]
         if x[0] == "const":
             return ("imm", 0xFF if x[1] else 0)
+        if x[0] == "missing":   # not valid, and stored as 0, as in to_lang
+            return self.expr(ast.parse("~mv & cmp_eq(xm, xz)", mode="eval").body, {"mv": ("valid", x[1]), "xm": ("input", x[1]), "xz": ("const", 0)})
+        if x[0] == "tree":
+            return self.expr(x[1], x[2])
         raise ValueError(x)
 
     def expr(self, node, L):
@@ -129,6 +133,18 @@ class Asm6502:
                     self.op("LDA", self.at(args[0][1], i))
                     self.op("CMP", self.at(args[1][1], i))   # carry = A >= value (unsigned)
                     self.op("ROL", m)
+                return m
+            if f in ("fits_add", "fits_sub"):         # bytes are 0-255: carry says the answer left the byte
+                m = ("zp", self.zp())
+                for i in range(7, -1, -1):
+                    self.lines.append("CLC" if f == "fits_add" else "SEC")
+                    self.op("LDA", self.at(args[0][1], i))
+                    self.op("ADC" if f == "fits_add" else "SBC", self.at(args[1][1], i))
+                    self.op("ROL", m)                     # add: carry = too big; sub: carry = no borrow (fits)
+                if f == "fits_add":
+                    self.op("LDA", m)
+                    self.lines.append("EOR #$FF")
+                    self.op("STA", m)
                 return m
             if f in ("cmp_eq", "member"):
                 pool = [args[1][1]] if f == "cmp_eq" else [("const", c) for c in args[1][1][1]]

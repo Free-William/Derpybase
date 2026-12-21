@@ -1,0 +1,29 @@
+PASS
+
+R8 check of /tmp/wc/runs/D4.py (hand trace only; nothing executed, D4.py not edited).
+
+Code under test: _DOUBLE_HYPHEN = (?<=[^ \-])[ ]*--[ ]*(?=[^ \-]) replaced by " \u2014 ", applied in _rewrite_piece after R5, R6, R7 and before R9, R10, R12, on each non-code piece only.
+
+Spec examples traced:
+- "a--b"   -> match "--" (left 'a', right 'b') -> "a — b". Correct.
+- "a -- b" -> match " -- " (left 'a', right 'b') -> "a — b". Correct.
+- "a --b"  -> match " --" (left 'a', right 'b') -> "a — b". Correct.
+
+Extra inputs traced:
+- "a---b" and "a --- b": every candidate "--" is followed or preceded by a hyphen, so the lookahead or lookbehind fails. Unchanged, as required.
+- "a -- -- b": the first "--" has a hyphen on its right after the space, and the second has a hyphen on its left. Neither matches. Unchanged.
+- "a  --  b" (multiple spaces): the [ ]* runs absorb the whole run -> "a — b".
+- "x -- y -- z": two matches, both replaced -> "x — y — z".
+- "--a", "a--" (no character on one side): no match, unchanged.
+- "a-  --b": the "--" has a hyphen as its nearest non-space left neighbour, so no match.
+
+Mask handling: mask is rebuilt from the rewritten piece length, so it stays aligned after the dash replacement.
+
+Interaction with other rules (they leave R8 output alone):
+- R9, R10 and R12 run after R8 and do not touch "—". R9 may capitalise a standalone "i" next to the dash (correct per R9). R11 only uppercases ASCII a-z, so the dash is safe.
+
+Spec ambiguities (not FAILs of R8, but worth a decision):
+1. Dash next to punctuation vs R5. "a -- ." becomes "a — ." (R5 runs first, then R8 puts a space before "."). R5 says no space before . , ; : ! ?, while R8 says " — " on each side. Both rules are explicit and the spec sets no order between them. The code gives "a — ." and "a --, b" gives "a — , b". If R5 should win, the smallest change is a final pass in _rewrite_piece: p = _SPACE_BEFORE_PUNCT.sub("", p) after the R8 line. This is a judgement call, not a required fix.
+2. Code spans. "`a`--b" stays unchanged, because the "--" piece has no left character inside its piece. R4 says R5 to R10 work on each piece on its own, so this matches the spec as written. If the intent was that a backtick counts as a neighbour, that needs a change to the R4 design, not to R8.
+
+No failing input under R8 as written.

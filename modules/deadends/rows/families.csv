@@ -1,0 +1,9 @@
+family,who,counts_for_agreement,says
+anthropic,"Claude models (Opus, Sonnet, Haiku, Fable)",yes,"A model family: its runs agree with each other too easily to count twice."
+openai,"Codex, ChatGPT",yes,"A model family."
+google,"Gemini, Antigravity",yes,"A model family."
+ibm,"Granite (local, on DERPY)",yes,"A model family."
+microsoft,"Phi (local, on DERPY)",yes,"A model family."
+alibaba,"Qwen (local, on DERPY)",yes,"A model family."
+tool,"A deterministic tool: CI, a compiler, dbt, a test runner",yes,"Not a model: the same input gives the same no, so one clean run already counts."
+human,"A person",yes,"A person's no is a decision, not a quirk."

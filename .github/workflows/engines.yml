@@ -1,0 +1,32 @@
+name: engines (Studio and Enterprise engine room)
+on:
+  pull_request:
+    paths: ["semantic-layer/ux/engines/**", "semantic-layer/ux/suite/**", "semantic-layer/ux/viz/viz.js", "modules/bi-plugin/core/**", ".github/workflows/engines.yml"]
+  push:
+    branches: [master]
+    paths: ["semantic-layer/ux/engines/**", "semantic-layer/ux/viz/viz.js", ".github/workflows/engines.yml"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Tools (clang + wasm-ld, Playwright)
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q clang lld
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: Rows current, then a fresh build (both WebAssembly builds from engines.c)
+        run: python semantic-layer/ux/engines/build.py --check && python semantic-layer/ux/engines/build.py
+      - name: Every engine against the row engine, in node
+        run: node semantic-layer/ux/engines/test_engines.js
+      - name: Deliberate breaks (tools/mutate)
+        run: python tools/mutate/run.py semantic-layer/ux/engines
+      - name: In a browser (suite both looks, forced fallbacks, GPU failure, viz kit + plugin chip)
+        run: node semantic-layer/ux/engines/test_page.js --rows 100000
+      - name: GPU light on ordinary marks (rows/effects.csv, both looks, labels, colour, contrast, calm, shared context)
+        run: node semantic-layer/ux/engines/test_gpu_marks.js

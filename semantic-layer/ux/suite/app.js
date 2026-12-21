@@ -3,7 +3,11 @@
 (function () {
   'use strict';
   var S = window.SUITE, R = S.R, $ = function (q, r) { return (r || document).querySelector(q); };
-  var store = window.localStorage || { getItem: function () { return null; }, setItem: function () {} };
+  var store = {
+    getItem: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    setItem: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} },
+    removeItem: function (k) { try { window.localStorage.removeItem(k); } catch (e) {} }
+  };
   var search0 = location.search, qs = new URLSearchParams(location.search);   /* search0: what the address held before the first paint rewrote it (views.js restores from it) */
   var st = {
     ds: qs.get('ds') || 'school', viz: qs.get('viz') || '', enc: parseEnc(qs.get('enc')), filters: [], year: null,
@@ -13,7 +17,7 @@
     ext: {},   /* OS/VW: select.js, filters.js, views.js, dash.js keep their state here so undo, URL and saved states carry it */
     mode: qs.get('mode') === 'edit' ? 'edit' : 'use'   /* use: work with the data; edit: arrange the suite itself (Will, 2026-12-16) */
   };
-  var undo = [], redo = [], playing = null, last = { enc: {}, year: null, timeField: null, rows: [] }, painted = false, paintReq = 0, chooserObs = null;
+  var undo = [], redo = [], playing = null, last = { enc: {}, year: null, timeField: null, rows: [] }, painted = false, paintReq = 0, chooserObs = null, chooserFrom = null, chooserFocusT = 0, chooserInert = [];
   function parseEnc(s) { var o = {}; (s || '').split(';').forEach(function (p) { var kv = p.split('='); if (kv[1]) o[kv[0]] = kv[1]; }); return o; }
   /* R7-02: one undo stack for the view and the semantic layer. A snapshot also holds the stored model of the dataset (calculations, bins,
      groups, sets, parameters, aliases, hierarchies, renames, relationships: localStorage suite.custom.<ds>), the context picked and who is
@@ -98,7 +102,7 @@
     sel.className += ' sronly'; sel.tabIndex = -1;   /* OC-04: the native select stays for assistive tech and scripts; the visible control is the one-click list below */
     var db = h('button', 'dsbtn', d.title + ' ▾', c); db.id = 'dsbtn'; db.type = 'button'; db.setAttribute('aria-haspopup', 'listbox'); db.setAttribute('aria-expanded', 'false'); db.title = 'Switch dataset: hover or press for the list, one click on a name switches (Shift+D)';
     c.insertBefore(db, sel.nextSibling); dsList(db, sel);
-    var vn = h('span', 'vname', ' › ' + (v ? v.title : ''), c); vn.tabIndex = 0; vn.setAttribute('role', 'button'); vn.title = 'Browse datasets with previews'; vn.onclick = function () { chooser(true); }; vn.onkeydown = function (e) { if (e.key === 'Enter') chooser(true); };
+    var vn = h('span', 'vname', ' › ' + (v ? v.title : ''), c); vn.tabIndex = 0; vn.setAttribute('role', 'button'); vn.title = 'Browse datasets with previews'; vn.onclick = function () { chooser(true); }; vn.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chooser(true); } };
     var tr = (st.ext && st.ext.drill) || [];   /* JD-VW10: the drill trail, every level a step back (rows/behaviors.csv crumbto) */
     var old = $('#drilltrail'); if (old) old.remove();
     if (tr.length) h('span', 'vname', ' › ' + tr.map(function (x) { return x.at; }).join(' › '), c);   /* the top crumb names where you are; the trail you click sits on the view, always in sight */
@@ -179,6 +183,19 @@
   /* ---- right panel: Fields / Views / Source ---- */
   function setTab(t) { st.tab = t; if (t === 'detail') { var dt = document.querySelector('#tabs [data-t=detail]'); if (dt) dt.classList.remove('news'); } document.querySelectorAll('#tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.t === t); }); document.querySelectorAll('.pane').forEach(function (p) { p.hidden = p.dataset.t !== t; }); }
   function openPanel() { if (st.panel !== 'open') act('panel'); }
+  /* rules.csv thumbs_later_rows: on a big dataset each thumbnail is drawn after the view, one a frame, and kept for this
+     dataset, look and field set, so a paint of a million rows doesn't redraw a dozen little views it already has */
+  var thumbCache = {}, thumbGen = 0;
+  function thumbLater(list, nrows) {
+    var gen = ++thumbGen, sig = st.ds + '|' + st.look + '|' + nrows + '|' + S.fieldsOf(st.ds).map(function (f) { return [f.field, f.kind, S.aggOf(st.ds, f.field)].join(':'); }).join(',');
+    (function next() {
+      if (gen !== thumbGen || !list.length) return;
+      var it = list.shift(), k = sig + '|' + it[1];
+      if (thumbCache[k] == null) { S.render(it[0], st.ds, it[1], {}, { mini: true, W: 132, H: 80, look: st.look }); thumbCache[k] = it[0].outerHTML; }
+      else it[0].outerHTML = thumbCache[k];
+      (window.requestAnimationFrame || setTimeout)(next);
+    })();
+  }
   function buildPanel() {
     var d = S.byId('datasets', st.ds), fl = $('#pane-fields'); fl.innerHTML = '';
     var head = h('button', 'dshead', null, fl); h('b', null, d.title, head); h('span', 'badge k-' + d.kind, d.kind, head); h('small', null, d.n + ' rows · change ▸', head); head.onclick = function () { chooser(true); };
@@ -202,14 +219,16 @@
     SUITE_FPANE.list(fl, gs, addChip, st.ds, onView);   /* fieldspane.js: folders with counts, closed when there are hundreds, paged */
     var vw = $('#pane-views'); vw.innerHTML = '';
     h('p', 'hint', 'Every view this dataset can make. Drag one onto the canvas or press it.', vw);
+    var nrows = (S.D[st.ds] || []).length, later = nrows >= +S.rule('thumbs_later_rows', 50000), thumbs = [];
     S.fits(st.ds).forEach(function (v) {
       var card = h('button', 'vcard' + (v.id === st.viz ? ' cur' : ''), null, vw); card.dataset.viz = v.id;
       var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); card.appendChild(svg);
-      S.render(svg, st.ds, v.id, {}, { mini: true, W: 132, H: 80, look: st.look });
+      if (later) thumbs.push([svg, v.id]); else S.render(svg, st.ds, v.id, {}, { mini: true, W: 132, H: 80, look: st.look });
       var t = h('div', 'vt', null, card); h('b', null, v.glyph + ' ' + v.title, t); h('small', null, v.question, t);
       card.title = v.about; card.onclick = function () { setViz(v.id, {}); };
       dragSource(card, { viz: v.id });
     });
+    if (later) thumbLater(thumbs, nrows);
     var sp = $('#pane-source'); sp.innerHTML = '';
     h('h3', null, d.title, sp); h('p', null, d.blurb, sp);
     var dl = h('dl', null, null, sp);
@@ -322,7 +341,20 @@
   function bestView(id) { var okv = S.fits(id).map(function (v) { return v.id; }); return ((S.byId('datasets', id) || {}).best_for || '').split('|').filter(function (v) { return okv.indexOf(v) >= 0; })[0] || okv[0] || 'table'; }
   function chooser(on) {
     if (chooserObs) { chooserObs.disconnect(); chooserObs = null; }
-    var c = $('#chooser'); c.hidden = !on; if (!on) return;
+    var c = $('#chooser'), wasOpen = !c.hidden;
+    clearTimeout(chooserFocusT);
+    if (!on && !wasOpen) return;
+    /* a modal dialog: the page behind it is inert while it is open, and focus goes back where it came from */
+    if (on && !wasOpen) chooserInert = [].filter.call(document.body.children, function (el) { return el !== c && el.tagName !== 'SCRIPT' && !el.hasAttribute('inert'); });
+    chooserInert.forEach(function (el) { if (on) el.setAttribute('inert', ''); else el.removeAttribute('inert'); });
+    if (!on) chooserInert = [];
+    c.hidden = !on;
+    if (!on) {
+      if (wasOpen && chooserFrom && chooserFrom.isConnected && (!document.activeElement || document.activeElement === document.body || c.contains(document.activeElement))) chooserFrom.focus();
+      if (wasOpen) chooserFrom = null;
+      return;
+    }
+    if (!wasOpen) chooserFrom = document.activeElement !== document.body ? document.activeElement : null;
     var grid = $('#dsgrid'); grid.innerHTML = '';
     var pendingCards = [];
     function drawPreview(card, d, best, svg) {
@@ -365,7 +397,7 @@
       }
     }
     if (window.SUITE_OWN) SUITE_OWN.chooser(grid);   /* owndata.js: "Open your own data…" first, Forget on each of yours */
-    blip('open'); setTimeout(function () { var cur = $('.dscard.cur') || $('.dscard'); cur && cur.focus(); }, 30);
+    blip('open'); chooserFocusT = setTimeout(function () { if (c.hidden) return; var cur = $('.dscard.cur') || $('.dscard'); cur && cur.focus(); }, 30);
   }
   function pickDataset(id) { push(); if (window.SUITE_DASH && SUITE_DASH.on()) SUITE_DASH.sync(); if (st.ext) { delete st.ext.agg; delete st.ext.drill; } st.ds = id;   /* r3: the sheet you edit takes the new dataset; its old dataset's filters stay in the dashboard, the other sheets keep theirs */
     st.enc = {}; st.filters = []; st.year = null; st.viz = bestView(id); chooser(false); blip('drop');

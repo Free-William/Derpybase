@@ -1,0 +1,13 @@
+cause,fault,says
+test-fail,branch,"A test, check or tool refused the branch's result."
+wrong-answer,branch,"The branch ran but its answer was wrong, shown by a review, a test or a person."
+gap,branch,"What the branch needs is not there yet (a missing feature, often under the parity floor)."
+refused,branch,"A person looked and said no."
+cant-do,unsure,"The model or tool could not do it at all: gave up, looped, or said it can't."
+timeout,unsure,"Ran out of time, quota or patience before an answer."
+safety-stop,unsure,"A model or vendor safety check stopped the run (P56): noted and parked, never routed around."
+abandoned,setting,"We stopped going down it ourselves: scope cut or other work came first."
+harness,setting,"Our own harness, driver or check was wrong, not the branch."
+blocked,setting,"The setting stopped it: network, missing runner, missing install, permission."
+flaky,setting,"It passes sometimes and fails sometimes on the same code."
+revived,none,"A later run on the same branch passed: the dead-end came back to life."

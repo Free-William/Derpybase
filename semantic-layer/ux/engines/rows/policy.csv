@@ -7,3 +7,6 @@ prefer,measured,"measured: once a race has run on this device, the fastest engin
 max_combo,16777216,"Two keys are combined into one lane only when their product of distinct values is at most this; otherwise the row-object engine answers."
 store_key,derpy.engines,"Where the picks and the last race live in localStorage. Nothing leaves the browser."
 svg_marks_kept,1500,"When a chart in Studio's viz kit (the Tableau and Power BI plugins draw with it) becomes one picture of every point, this many points still get their own SVG mark with a tooltip and a click that filters the host."
+marks_max_items,760,"Ordinary charts get GPU light on at most this many mark pieces (a line counts once per segment); past that the chart stays plain SVG."
+marks_max_pixels,4000000,"A chart bigger than this many device pixels stays plain SVG: light on a wall-sized chart costs more than it adds."
+marks_label_pad,2,"Text is cut out of the light with this many pixels of margin, so glow never sits on a label or a value."

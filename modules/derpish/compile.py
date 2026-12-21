@@ -75,15 +75,16 @@ def literal(row, key="", scope=""):
 
 
 # ---------------------------------------------------------------------------------------------------- Python
-HELPERS = [dl.read_date, dl.read_cents, dl.days_from, dl.month_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.day_before,
-           dl._both, dl._any_of, dl._held2]
+HELPERS = [dl.read_date, dl.read_cents, dl.days_from, dl._day, dl.month_of, dl.week_of, dl.quarter_of, dl.year_of,
+           dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.day_before,
+           dl._both, dl._any_of, dl._held2, dl.whole_field]
 
 
 def _groups_by(xs, key):
     out = {}
     for x in xs:
         out.setdefault(key(x), []).append(x)
-    return {k: out[k] for k in sorted(out)}
+    return {k: out[k] for k in held_last(out)}
 
 
 def _uses_global(symbol):
@@ -277,15 +278,47 @@ def to_sql(T, program, scope, table):
     takes = p["takes"].split("|")
     if len(takes) != 1 or "|" in p["gives"]:
         raise NoSQL("%s takes %d things and gives %s; SQL here reads one row and gives one value" % (program, len(takes), p["gives"]))
+    layers = _Layers()
     expr, reason = _sql_value(T, templates(T, "sql"), templates(T, "sql reason"),
-                              program, scope, p["gives"], takes[0])
+                              program, scope, p["gives"], takes[0], layers)
     # A consumer such as NOT can turn a rejected date into a real answer.
     if reason:
         expr = "(CASE WHEN %s IS NULL THEN %s END)" % (reason, expr)
     columns = expr + " AS answer"
     if reason:
         columns += ", " + reason + " AS hold_reason"
-    return "SELECT %s FROM %s AS src" % (columns, _q(table))
+    # Each worked-out step is a column of its own layer, read by name from the layers above it, so a template that
+    # repeats its inputs (the overflow guards) repeats a column name, not the whole expression under it. Inlining
+    # grew the SQL about 6x per doubling of a program (B35 BP1: 871 bytes to 2.5 MB at k=16).
+    if not layers:
+        return "SELECT %s FROM %s AS src" % (columns, _q(table))
+    # MATERIALIZED keeps SQLite from folding the layers back into one expression, which would work each step out
+    # again wherever it is read (the same exponential cost, moved from the text to the run).
+    ctes = ['"derpish l0" AS MATERIALIZED (SELECT src.rowid AS rowid, src.* FROM %s AS src)' % _q(table)]
+    for i, (value, why) in enumerate(layers):
+        extra = ", %s AS %s" % (why, _q(_STEP % ("r", i))) if why else ""
+        ctes.append('"derpish l%d" AS MATERIALIZED (SELECT src.*, %s AS %s%s FROM "derpish l%d" AS src)'
+                    % (i + 1, value, _q(_STEP % ("v", i)), extra, i))
+    return 'WITH %s SELECT %s FROM "derpish l%d" AS src' % (", ".join(ctes), columns, len(layers))
+
+
+_STEP = "derpish %s%d"   # a column name no source table uses
+
+
+class _Layers(list):
+    """The steps worked out so far, each once: a step read twice is the same column (memo by program and name)."""
+    def __init__(self):
+        super().__init__()
+        self.memo = {}
+
+
+def _layer(layers, value, reason):
+    """Put a worked-out step in its own layer and hand back the names that read it."""
+    if layers is None or value.startswith("src.") and reason is None:
+        return value, reason
+    i = len(layers)
+    layers.append((value, reason))
+    return "src." + _q(_STEP % ("v", i)), ("src." + _q(_STEP % ("r", i)) if reason else None)
 
 
 def _ctx(T, key, scope):
@@ -316,7 +349,7 @@ def _sql_lit(v):
     return quoted
 
 
-def _sql_value(T, tpl, reasons, program, scope, name, source_column):
+def _sql_value(T, tpl, reasons, program, scope, name, source_column, layers=None):
     # Scalar calls rename their parameter locally but still read the outer SELECT column.
     p = T.program(program, scope)
     steps = {s["name"]: s for s in T.steps.get((p["program"], p["scope"]), [])}
@@ -325,20 +358,38 @@ def _sql_value(T, tpl, reasons, program, scope, name, source_column):
     s = steps.get(name)
     if s is None:
         raise NoSQL("%s needs %r from the program that calls it" % (program, name))
+    key = (program, scope, name, source_column)
+    if layers is not None and key in layers.memo:
+        return layers.memo[key]
+    got = _sql_step(T, tpl, reasons, program, scope, p, s, source_column, layers)
+    if layers is not None:
+        layers.memo[key] = got
+    return got
+
+
+def _sql_step(T, tpl, reasons, program, scope, p, s, source_column, layers):
     slots, _ = T.slots(s["word"], scope)
     args = s["args"].split("|") if s["args"] else []
     if T.word(s["word"], scope)[0] == "program":
         q = T.program(s["word"], scope)
         if args != [p["takes"]]:
             raise NoSQL("%s hands %s something other than its row" % (program, s["word"]))
-        return _sql_value(T, tpl, reasons, s["word"], scope, q["gives"], source_column)
+        return _sql_value(T, tpl, reasons, s["word"], scope, q["gives"], source_column, layers)
     if s["word"] not in tpl:
-        raise NoSQL("the word %r has no SQL yet (step %r of %s)" % (s["word"], name, program))
-    if tpl[s["word"]] == "@column":
+        raise NoSQL("the word %r has no SQL yet (step %r of %s)" % (s["word"], s["name"], program))
+    if tpl[s["word"]] in ("@column", "@whole column"):
         if args[0] != p["takes"] or dl.arg_kind(args[1]) not in ("text", "ctx"):
             raise NoSQL("%s takes a field of something other than its row" % program)
         col = args[1][1:-1] if dl.arg_kind(args[1]) == "text" else str(dl.ctx_value(_ctx(T, args[1][1:], scope)))
-        return _column(col), None
+        if tpl[s["word"]] == "@column":
+            return _column(col), None
+        # B35 input gate: only a stored whole number passes; SQL sees what the table stored (an INTEGER column has
+        # already turned '01' into 1), so keep typed inputs in an untyped or STRICT ANY table.
+        c = _column(col)
+        within = "typeof(%s) = 'integer'" % c
+        reason = ("(CASE WHEN %s IS NULL THEN %s WHEN NOT %s THEN %s || quote(%s) || ' is not a whole number' END)"
+                  % (c, _sql_lit("%s is blank" % col), within, _sql_lit(col + " "), c))
+        return _layer(layers, "(CASE WHEN %s THEN %s END)" % (within, c), reason)
     parts, notes = [], []
     for a, sl in zip(args, slots):
         note = None
@@ -352,7 +403,7 @@ def _sql_value(T, tpl, reasons, program, scope, name, source_column):
         elif k == "number":
             parts.append(number(a))
         else:
-            value, note = _sql_value(T, tpl, reasons, program, scope, a, source_column)
+            value, note = _sql_value(T, tpl, reasons, program, scope, a, source_column, layers)
             parts.append(value)
         notes.append(note)
     word = s["word"]
@@ -365,9 +416,9 @@ def _sql_value(T, tpl, reasons, program, scope, name, source_column):
         # The last slot is the computed value. Reuse its calendar check.
         causes.append(fill(reasons[word], parts + [value]))
     if not causes:
-        return value, None
+        return _layer(layers, value, None)
     reason = causes[0] if len(causes) == 1 else "COALESCE(%s)" % ", ".join(causes)
-    return value, reason
+    return _layer(layers, value, reason)
 
 
 def coverage(T):

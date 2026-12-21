@@ -61,6 +61,7 @@
 {"input": "unsure as", "output": "unsure, the {1} kind: {2} | example: unsure as(missing, no end day) -> held (missing): no end day", "program": "unsure as", "scope": "", "task": "word"}
 {"input": "values of", "output": "the piles of {1}, in order | example: values of({a:2, b:3}) -> [2, 3]", "program": "values of", "scope": "", "task": "word"}
 {"input": "week of", "output": "the Monday on or before {1} | example: week of(2024-02-04) -> 2024-01-29", "program": "week of", "scope": "", "task": "word"}
+{"input": "whole number field", "output": "the {2} of {1}, which must be a whole number | example: whole number field(row{copies=\"01\"}, copies) -> held: copies '01' is not a whole number", "program": "whole number field", "scope": "", "task": "word"}
 {"input": "with", "output": "{1} with its {2} set to {3} | example: with(row{a=1}, a, 2) -> row{a=2}", "program": "with", "scope": "", "task": "word"}
 {"input": "year of", "output": "the year that {1} is in | example: year of(2024-05-15) -> 2024", "program": "year of", "scope": "", "task": "word"}
 {"input": "your way", "output": "{2} done your way, to {1} | example: your way(make it cheerful, picture) -> held: your way: make it cheerful", "program": "your way", "scope": "", "task": "word"}

@@ -1,0 +1,24 @@
+PASS
+
+Scope: R11 only (sentence-start capitalization), traced by hand against /tmp/wc/runs/D4.py. No code was run and D4.py was not edited.
+
+R11 examples traced:
+- "see e.g. the thing." then next line "the next line": "e.g" is in _ABBREVIATIONS, so "e.g." does not start a sentence and "the" stays lowercase. Paragraph start capitalizes "s" -> "See e.g. the thing." Output stays correct.
+- "Dr. Smith" / "vs." / "Mr." / "Ms." / "etc." / "i.e.": _TAIL_WORD takes the maximal run of [A-Za-z.] before the period, so "U.S vs" -> tail "vs" (matches), "pi" -> no match, "fig.1" -> tail empty (no match). Correct.
+- Paragraph starts: _ends_sentence is not consulted when prev is blank, fence (raw), or None, so the first char after a blank line, a fence line, or at the top is capitalized (para_start). Correct.
+- Fence contents: items are "raw" and never go through _capitalize_sentence_starts. Correct.
+- Code spans: targets are skipped when mask[i] or mask[i+2] is True, and the paragraph-start target is skipped when mask[0] is True. Correct.
+- Loop bound range(len(s)-2) covers i up to len(s)-3, so i+2 is always a valid index for a ". " at the end of the first possible position. Correct.
+
+Tricky input 1: "see e.g. the thing.\nthe next line"
+  Output: "See e.g. the thing.\nThe next line" (matches R11).
+
+Tricky input 2: "`Dr.` smith went. then"
+  Code span "`Dr.`" is copied unchanged; "smith" is not after a sentence punct; "then" follows "went. " outside code, so it becomes "Then".
+  Output: "`Dr.` smith went. Then" (matches R11).
+
+Other rules leave R11 alone: R5-R10 and R12 run per piece before R11, and R11 only changes ASCII a-z at computed targets, so punctuation, quotes, and em dashes are unchanged. R9 "i" -> "I" produces only uppercase, which R11 does not touch again.
+
+Judgment calls (not counted as failures):
+- A sentence start whose first character is a curly quote does not capitalize the letter after it (e.g. "wait. \"quoted\"" -> "Wait. “quoted”" with no change to "q"). R11 says the character at a sentence start must be a lowercase letter, and here that character is the quote, so this matches the literal rule. If the intended reading is to skip the quote and capitalize the letter, the code would need a change; the spec does not say that.
+- The abbreviation test matches any maximal letter/dot run ending in an abbreviation, so a digit or hyphen before it (e.g. "10vs." or "well-etc.") counts as the abbreviation, and "Hi.e.g." counts as "e.g" only through the dot chain. The spec says "ends one of these words"; these edge cases are arguable and do not appear in R11's examples. Not a failure.

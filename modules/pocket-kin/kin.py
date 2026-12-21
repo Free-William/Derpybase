@@ -45,6 +45,8 @@ def slice_lines(slice_id):
     for r in rows(os.path.join(MODULES, s["file"])):
         if (r.get("scope") or "").startswith("more/"):
             continue  # a home's expansion words are its own (expansion_words), not every member's slice
+        if s["slice"] == "terms" and not (r.get("scope") or "").strip():
+            continue  # core terms are everyone's (universal ideas go in core), so they tell no member apart
         if s["say_as"]:
             try:
                 out.append(s["say_as"].format(**{k: (v or "").strip() for k, v in r.items() if k}))

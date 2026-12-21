@@ -1,0 +1,22 @@
+program,scope,step,name,word,args
+seats free,business/ticketing,1,still booked,minus,booked|cancelled
+seats free,business/ticketing,2,open seats,minus,size|still booked
+seats free,business/ticketing,3,low check,at least,cancelled|0
+seats free,business/ticketing,4,in range,at least,booked|cancelled
+seats free,business/ticketing,5,high check,at least,size|booked
+seats free,business/ticketing,6,counts,both,low check|in range
+seats free,business/ticketing,7,good,both,counts|high check
+seats free,business/ticketing,8,bad,not,good
+seats free,business/ticketing,9,answer,held when,"bad|open seats|""bad seat counts"""
+waiting rank,business/ticketing,1,answer,field,"it|""rank"""
+waiting line,business/ticketing,1,answer,in order of,list|waiting rank
+offer seats,business/ticketing,1,rank,waiting rank,it
+offer seats,business/ticketing,2,people,field,"it|""size"""
+offer seats,business/ticketing,3,low check,at least,free|0
+offer seats,business/ticketing,4,group check,at least,people|1
+offer seats,business/ticketing,5,good,both,low check|group check
+offer seats,business/ticketing,6,bad,not,good
+offer seats,business/ticketing,7,enough,at least,free|people
+offer seats,business/ticketing,8,fits,held when,"bad|enough|""bad seat or group size"""
+offer seats,business/ticketing,9,taken,either,fits|people|0
+offer seats,business/ticketing,10,left,minus,free|taken

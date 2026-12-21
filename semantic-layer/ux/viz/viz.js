@@ -852,7 +852,8 @@
       const col = colorOf(c, i); let j = palIx.get(col); if (j === undefined) { j = pal.length < 8 ? pal.length : 7; if (pal.length < 8) { pal.push(col); palIx.set(col, j); } } idx[i] = j;
     }
     const cv = document.createElement('canvas'), dpr = window.devicePixelRatio || 1; cv.width = Math.round(box.w * dpr); cv.height = Math.round(box.h * dpr);
-    const out = E.dots(cv, {x: xs, y: ys, x0: 0, x1: box.w, y0: box.h, y1: 0, color: idx, palette: pal, r: ctx.mini ? 1 : 2.2, alpha: n > 200000 ? .35 : .6, note: 'Studio chart', sync: true});
+    const lk = (typeof document !== 'undefined' && document.body && document.body.dataset && document.body.dataset.look) || 'desk';
+    const out = E.dots(cv, {x: xs, y: ys, x0: 0, x1: box.w, y0: box.h, y1: 0, color: idx, palette: pal, r: ctx.mini ? 1 : 2.2, alpha: n > 200000 ? .35 : .6, look: lk, note: 'Studio chart', sync: true});
     const kept = +((E.rows.policy || []).find(p => p.id === 'svg_marks_kept') || {value: 1500}).value;
     const lab = (E.engines('draw').find(r => r.engine === out.engine) || {}).label || out.engine;
     return {keep: ctx.mini ? [] : pts.slice(0, kept), svg: `<image x="${r1(box.x)}" y="${r1(box.y)}" width="${r1(box.w)}" height="${r1(box.h)}" href="${cv.toDataURL('image/png')}" preserveAspectRatio="none" class="dv-bigdots" aria-hidden="true"/>` +
@@ -1519,6 +1520,9 @@ ${g.edges.map((e, i) => `    <edge id="e${i}" source="${x(e.source)}" target="${
     });
     svg.addEventListener('blur', () => { hide(); markEls.forEach(x => x.classList.remove('dv-focus')); });
     if (h.focusAt != null && markEls[h.focusAt]) { try { svg.focus({preventScroll: true}); } catch (e) {} focus(h.focusAt); }   // a redrawn chart keeps the mark that had focus
+    if (typeof window !== 'undefined' && window.DERPY_ENGINES && typeof window.DERPY_ENGINES.marks === 'function' && svg && svg.tagName && svg.tagName.toLowerCase() === 'svg' && !svg.classList.contains('dv-mini')) {
+      window.DERPY_ENGINES.marks(svg, { look: (document.body && document.body.dataset && document.body.dataset.look) || 'desk', host: 'viz' });
+    }
   };
 
   // ------------------------------------------------------------------ direct manipulation: marks a person can drag

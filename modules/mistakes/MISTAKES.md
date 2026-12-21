@@ -4,7 +4,7 @@
 
 *A Brain Carnival ride: every kind of mistake we have made, planted, fenced or been dared into.*
 
-300 sightings from 9 sources, filed under 50 kinds in 9 booths; 276 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 146, openai 111, google 53, human 24, tool 4.
+300 sightings from 9 sources, filed under 50 kinds in 9 booths; 294 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 146, openai 111, google 53, human 24, tool 4.
 
 Open the ride: [index.html](index.html) (two looks: the Midway and the Ledger). Dare the team: see [README.md](README.md#dare-the-team).
 

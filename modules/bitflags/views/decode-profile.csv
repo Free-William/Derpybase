@@ -1,0 +1,7 @@
+set,bit,mask,flag,label,retired
+profile,0,1,SEG,Segment,
+profile,3,8,COUNTY,County,
+profile,7,128,SEX,Sex,
+profile,8,256,OREC,Original reason for entitlement,
+profile,9,512,DUAL,Dual status,
+profile,11,2048,LEAPDAY,Born on 29 February,

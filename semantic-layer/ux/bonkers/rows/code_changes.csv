@@ -1,0 +1,3 @@
+dx,system,code,from,to,note
+back,ICD-10-CM,M54.5,2015-10-01,2021-09-30,Split on 2021-10-01 into M54.50-M54.59; still sent afterwards is invalid (B05)
+back,ICD-10-CM,M54.50,2021-10-01,2100-01-01,Low back pain unspecified after the split

@@ -1,0 +1,61 @@
+kind_id,source,operation,argument,request
+W1,draft paragraphs,keep,contains jargon,rewrite in everyday words
+W1,review notes,once,,flag contradictions
+W1,draft versions,last,revision date,check for unclear pronouns
+W2,meeting notes,keep,requires a reply,write a polite follow up
+W2,milestones,last,completion date,write a thank you note to volunteers
+W2,schedule changes,order,effective date,write a short team announcement
+W3,signs,once,,translate into Spanish
+W3,recordings,order,recording time,transcribe and translate into French
+W3,headings,keep,still in English,translate into Japanese
+W4,incident reports,order,incident time,summarize the timeline in three bullets
+W4,objections,once,,write the strongest counterargument
+W4,minutes,keep,records a decision,summarize the decisions in two sentences
+W5,characters,first,arrival time,write a mystery from their perspective
+W5,props,once,,write a fable using every prop
+W5,diary entries,last,entry date,write a fictional sequel
+G1,failed checks,first,failure time,explain how to reproduce the failure
+G1,supplies,keep,available today,explain how to build a display
+G1,setup steps,order,step number,write a beginner walkthrough
+G2,glossary terms,once,,explain each term with an example
+G2,quiz answers,keep,incorrect,teach the missed concepts
+G2,lessons,first,difficulty rank,prepare a practice exercise
+G3,donations,keep,can be reused,brainstorm five workshop ideas
+G3,visitor requests,once,,suggest three new events
+G3,proposals,last,submission time,imagine two unusual variations
+T1,expenses,sum,,calculate the total
+T1,registrations,count,,count distinct registrations
+T1,budget,minus,spending,calculate the remaining budget
+T2,visits,group,weekday,count visits by weekday
+T2,deliveries,keepcount,late,count late deliveries
+T2,monthly totals,last,month,explain possible reasons for the latest total
+T3,events,order,start time,write Python to reproduce this ordering
+T3,participant names,once,,write a stable deduplication function
+T3,transactions,keep,missing a receipt,write a SQL query to reproduce this filter
+M1,sketches,last,revision time,draw a watercolor poster based on it
+M1,photos,keep,approved for display,make a collage
+M1,scenes,order,scene number,draw a comic strip
+M2,charts,first,page number,describe the trend and axes
+M2,images,keep,shows a crowd,describe visible activity
+M2,photographs,order,capture time,explain what changes between frames
+M3,audio clips,order,track number,assemble a soundtrack
+M3,songs,keep,licensed for reuse,make a quiet playlist
+M3,video takes,last,recording time,generate captions
+S1,programs,last,publication date,find the opening time
+S1,notices,keep,currently valid,identify the contact person
+S1,archived posters,first,print date,report the venue
+S2,chairs,keep,within budget,recommend a durable option
+S2,printers,order,annual cost,compare the cheapest two
+S2,suppliers,once,,compare warranty terms
+S3,ingredients,keep,in season,plan a vegetarian lunch
+S3,pantry items,first,expiry date,suggest a soup using this item
+S3,recipe cards,order,cooking time,adapt the quickest recipe for six
+D1,attendance records,last,attendance,report the busiest date from the table
+D1,invoices,keepcount,overdue,count overdue invoices in the ledger
+D1,receipts,sum,,total the listed receipt amounts
+D2,feedback,group,sentiment,count comments by sentiment
+D2,requests,group,priority,count requests by priority
+D2,donations,group,item type,count donations by item type
+D3,contracts,last,signature date,extract the start and end dates
+D3,flyers,each,venue name,extract the venue from each flyer
+D3,applications,each,submission date,extract the submission date from each application

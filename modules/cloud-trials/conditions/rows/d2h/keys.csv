@@ -1,0 +1,10 @@
+task,check,kind,expect,note
+H1,april,jnum,pmpm_april=60,"100 (C6 newest) + 80 (C7 once) over 3 member months; C8 cancelled, M9 not eligible"
+H1,jan_apr,jnum,pmpm_jan_apr=55.56,(320 + 180) / (6 + 3)
+H2,people,jnum,people_q1=2,K10 is under the old MBI
+H2,6CQ3,jnum,paid_by_person_q1.6CQ3R17UN11=120,
+H2,2HK7,jnum,paid_by_person_q1.2HK7TR4WE19=20,
+H2,no old id,jnokey,paid_by_person_q1.1E93GA9EK47,the rule didn't carry
+H3,count,jnum,count=4,"B2, B4, B5, B8"
+H3,age,jnum,avg_age_days=17.5,"37, 11, 17 and 5 days"
+H3,oldest,jstr,oldest_id=B2,not R1 (Red) or B3 (closed)

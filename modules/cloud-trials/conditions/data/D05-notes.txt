@@ -1,0 +1,6 @@
+Meeting notes (synthetic), Friday 2026-12-11, call with Harbor Lane Clinics about their monthly claims feed.
+- The November file arrived with two date formats in the service date column. Sam will fix the feed mapping so both load; Sam's estimate is 6 hours.
+- Harbor Lane will resend the October file because 212 rows were cut off at the end.
+- Dana will send the revised data dictionary by next Friday.
+- Priya will book a one-hour training session on the new dashboard for their staff. No date yet.
+- Everyone agreed the December file should wait until the mapping fix is in.

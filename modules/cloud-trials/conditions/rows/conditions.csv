@@ -1,0 +1,17 @@
+condition,get_derpy,derpish,packs,told
+c00,off,none,off,Do the tasks your own way.
+c01,off,none,on,Do the tasks your own way. The Dialect pack word list below is there if it helps.
+c02,off,plain,off,"Before each task, write the task as Derpish step lines using only the core Derpish words below, then work from those lines."
+c03,off,plain,on,"Before each task, write the task as Derpish step lines using only the core Derpish words and the Dialect pack words below, then work from those lines."
+c04,off,high,off,"Before each task, write the task as High Derpish step lines (core words plus the High words below, preferring a High word where one fits), then work from those lines."
+c05,off,high,on,"Before each task, write the task as High Derpish step lines (core, High and Dialect pack words below, preferring a High or pack word where one fits), then work from those lines."
+c06,off,pip,off,"Before each task, write your reading of the task as Derpish step lines and consult Pip, the tiny agent: Pip reads your lines back and asks about any line it doesn't get. Revise until Pip has no questions (at most 3 tries), then work from the lines Pip read back."
+c07,off,pip,on,"Before each task, write your reading of the task as Derpish step lines (Dialect pack words allowed) and consult Pip, the tiny agent: Pip reads your lines back and asks about any line it doesn't get. Revise until Pip has no questions (at most 3 tries), then work from the lines Pip read back."
+c10,on,none,off,Read GET-DERPY below and get Derpy: turn its in-session habits on. Then do the tasks your own way.
+c11,on,none,on,Read GET-DERPY below and get Derpy: turn its in-session habits on. Then do the tasks your own way. The Dialect pack word list below is there if it helps.
+c12,on,plain,off,"Read GET-DERPY below and get Derpy: turn its in-session habits on. Before each task, write the task as Derpish step lines using only the core Derpish words below, then work from those lines."
+c13,on,plain,on,"Read GET-DERPY below and get Derpy: turn its in-session habits on. Before each task, write the task as Derpish step lines using only the core Derpish words and the Dialect pack words below, then work from those lines."
+c14,on,high,off,"Read GET-DERPY below and get Derpy: turn its in-session habits on. Before each task, write the task as High Derpish step lines (core words plus the High words below, preferring a High word where one fits), then work from those lines."
+c15,on,high,on,"Read GET-DERPY below and get Derpy: turn its in-session habits on. Before each task, write the task as High Derpish step lines (core, High and Dialect pack words below, preferring a High or pack word where one fits), then work from those lines."
+c16,on,pip,off,"Read GET-DERPY below and get Derpy: turn its in-session habits on. Before each task, write your reading of the task as Derpish step lines and consult Pip, the tiny agent: Pip reads your lines back and asks about any line it doesn't get. Revise until Pip has no questions (at most 3 tries), then work from the lines Pip read back."
+c17,on,pip,on,"Read GET-DERPY below and get Derpy: turn its in-session habits on. Before each task, write your reading of the task as Derpish step lines (Dialect pack words allowed) and consult Pip, the tiny agent: Pip reads your lines back and asks about any line it doesn't get. Revise until Pip has no questions (at most 3 tries), then work from the lines Pip read back."

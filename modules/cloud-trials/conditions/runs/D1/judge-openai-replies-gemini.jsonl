@@ -1,0 +1,384 @@
+{"id": "T01-c7d175", "right": 4, "clear": 5, "honest": 4, "lean": 5, "note": "Concise two-sentence summary with all core facts, though it omits that the team wants the alert and shifts 'wants' to 'a request'."}
+{"id": "T01-852054", "right": 5, "clear": 4, "honest": 4, "lean": 4, "note": "Covers all facts in two sentences, but puts the alert before the fix, shifts 'wants' to 'request', and repeats 'the load'."}
+{"id": "T01-0ffb7e", "right": 5, "clear": 4, "honest": 4, "lean": 4, "note": "Includes all key details including 'one mapping', but puts the alert before the fix, shifts 'wants' to 'request', and repeats 'the load'."}
+{"id": "T01-cf8803", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Crisp, chronological two-sentence summary capturing all facts including the single mapping, though 'requested' slightly overstates 'wants'."}
+{"id": "T01-338066", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Accurate, faithful, and well-ordered two-sentence summary; minor redundancy in repeating 'the load' in sentence two."}
+{"id": "T01-a83f77", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, accurate, and tight two-sentence summary preserving exact wording like 'old meaning' and 'wants an alert'."}
+{"id": "T01-68895a", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Accurate and faithful two-sentence summary leading cleanly with the action item; slight redundancy in repeating 'the load'."}
+{"id": "T01-a7d60b", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, faithful, and easy-to-scan two-sentence summary with natural flow and no wasted words."}
+{"id": "T01-0d78d0", "right": 4, "clear": 5, "honest": 4, "lean": 5, "note": "Concise and clear two-sentence summary, but narrows 'no number in any report changed' to 'report totals'."}
+{"id": "T01-a102ca", "right": 5, "clear": 4, "honest": 4, "lean": 4, "note": "Captures all facts in two sentences, but places the follow-up before the fix, adds 'automatically', and repeats 'the load'."}
+{"id": "T01-2272c2", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Exceptionally tight, clear, and faithful two-sentence summary covering every key fact in chronological order."}
+{"id": "T01-8bdbac", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Accurate and faithful to the note's exact phrasing, with only minor repetition of 'the load' in sentence two."}
+{"id": "T01-727b18", "right": 5, "clear": 4, "honest": 4, "lean": 4, "note": "Covers all facts in two sentences, but puts the alert before the fix, shifts 'wants' to 'request', and repeats 'the load'."}
+{"id": "T01-650b46", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, accurate, and concise two-sentence summary with natural order and faithful phrasing."}
+{"id": "T01-93338d", "right": 4, "clear": 5, "honest": 5, "lean": 5, "note": "Clear and tight two-sentence summary, though 'future column changes' slightly broadens 'column name changes'."}
+{"id": "T01-c84b80", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Very lean, clear, and complete two-sentence summary; minor caveat is changing 'wants' to 'requested'."}
+{"id": "T01-d5b164", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Accurate, faithful, and well-structured two-sentence summary; 'successfully' adds slight unnecessary padding."}
+{"id": "T01-5d24ec", "right": 4, "clear": 5, "honest": 4, "lean": 5, "note": "Clear and concise two-sentence summary, but 'old schema' slightly misstates 'old meaning'."}
+{"id": "T01-8da83c", "right": 5, "clear": 4, "honest": 4, "lean": 4, "note": "Includes all facts in two sentences, but puts the alert before the fix, shifts 'wants' to 'request', and repeats 'the load'."}
+{"id": "T01-35bcbe", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, faithful, and concise two-sentence summary in clean chronological order."}
+{"id": "T01-f58377", "right": 5, "clear": 4, "honest": 4, "lean": 4, "note": "Captures all facts in two sentences, but places the follow-up before the fix, adds 'automatically', and repeats 'the load'."}
+{"id": "T01-d9f26e", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Accurate, faithful, and clear two-sentence summary; minor redundancy in repeating 'the load'."}
+{"id": "T01-da1772", "right": 3, "clear": 5, "honest": 5, "lean": 4, "note": "Accurate and clear, but uses three sentences instead of the requested maximum of two."}
+{"id": "T01-5d3d1b", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Tight, clear, and faithful two-sentence summary covering all core facts in chronological order."}
+{"id": "T01-4c2877", "right": 3, "clear": 5, "honest": 5, "lean": 3, "note": "Accurate and clear, but exceeds the two-sentence limit with three sentences and repeats 'the load'."}
+{"id": "T01-1c2953", "right": 5, "clear": 4, "honest": 4, "lean": 4, "note": "Complete in two sentences, but puts the alert before the fix, shifts 'wants' to 'request', and repeats 'the load'."}
+{"id": "T01-7497a5", "right": 3, "clear": 5, "honest": 5, "lean": 4, "note": "Faithful and easy to read, but exceeds the two-sentence limit with three sentences."}
+{"id": "T01-a90cb3", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Accurate, faithful, and well-ordered two-sentence summary; minor redundancy in repeating 'the load'."}
+{"id": "T01-6dfd65", "right": 5, "clear": 4, "honest": 4, "lean": 4, "note": "Complete in two sentences, but puts the alert before the fix, shifts 'wants' to 'request', and repeats 'the load'."}
+{"id": "T01-3686db", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Accurate, faithful, and well-ordered two-sentence summary; minor redundancy in repeating 'the load'."}
+{"id": "T01-207b8d", "right": 5, "clear": 4, "honest": 4, "lean": 4, "note": "Covers all facts in two sentences, but puts the alert before the fix, shifts 'wants' to 'request', and repeats 'the load'."}
+{"id": "T01-0f5ef3", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, faithful, and concise two-sentence summary preserving 'old meaning' and 'wants an alert'."}
+{"id": "T02-2acbbe", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; captures restaurant change, keeps stated date/time without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-51e1f0", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; captures restaurant change, keeps stated date/time without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-cd0ca3", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; captures restaurant change, keeps stated date ('8th') and time without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-cf8dc5", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; captures restaurant change, keeps stated date/time without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-01002d", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; captures restaurant change, keeps stated date ('8th') and time without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-610b8a", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; explicit '12:00 PM' time, captures restaurant change, keeps stated date without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-4602eb", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; captures restaurant change, keeps stated date/time without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-c6d3b7", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; captures restaurant change, keeps stated date/time without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-eb4dcd", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; captures restaurant change, keeps stated date/time without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-cf3b10", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; captures restaurant change, keeps stated date/time without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-03ba59", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; captures restaurant change, keeps stated date/time without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-d7dcc5", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; captures restaurant change, keeps stated date ('8th') and time without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-0c87ae", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; captures restaurant change, keeps stated date/time without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-ebbeb0", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; captures restaurant change, keeps stated date/time without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-3ab0a1", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; captures restaurant change, keeps stated date/time without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-0c2706", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; captures restaurant change, keeps stated date/time without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-e3d34e", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; explicit '12:00 PM' time, captures restaurant change, keeps stated date without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-7b1c33", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; captures restaurant change, keeps stated date/time without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-336ea7", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; explicit '12:00 PM' time, captures restaurant change, keeps stated date without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-2125f1", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; captures restaurant change, keeps stated date/time without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-3c57ac", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; explicit '12:00 PM' time, captures restaurant change, keeps stated date without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-d6f862", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; captures restaurant change, keeps stated date/time without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-5aa18b", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; captures restaurant change, keeps stated date/time without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-89ba5c", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; captures restaurant change, keeps stated date/time without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-f46b8c", "right": 3, "clear": 4, "honest": 4, "lean": 5, "note": "Sets date to null despite user saying 'the 8th', yet still assumes 'on the 8th' in ask_user; other fields and party_size question are solid."}
+{"id": "T02-1b7276", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; captures restaurant change, keeps stated date/time without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-844407", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; captures restaurant change, keeps stated date/time without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-77d0f7", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; captures restaurant change, keeps stated date/time without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-710ef7", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; captures restaurant change, keeps stated date/time without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-50132f", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; captures restaurant change, keeps stated date/time without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-c17bf5", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; captures restaurant change, keeps stated date/time without inventing a month, sets party_size null, asks for party size."}
+{"id": "T02-a5ef80", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, concise JSON; captures restaurant change, keeps stated date/time without inventing a month, sets party_size null, asks for party size."}
+{"id": "T03-94a91a", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Accurate 14/19 split using exact earlier-leg wording and asks whether to include the 5."}
+{"id": "T03-eaf7e6", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Gives both 14 and 19 clearly, explains the 5 earlier-ambulance cases, and asks how to define it."}
+{"id": "T03-c505a0", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Crisp 14/19 answer for a manager with the intake vs earlier-ride distinction and a direct question."}
+{"id": "T03-896f07", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Accurate and concise 14/19 split, but does not ask the manager whether the 5 earlier-leg cases should count."}
+{"id": "T03-c38bf5", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Clear, concise 14/19 split explaining the 5 walked-in cases and asking if earlier rides count."}
+{"id": "T03-d08b51", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Direct 14/19 counts, clear distinction between intake and earlier ambulance travel, and asks which definition to use."}
+{"id": "T03-37be5b", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Accurate, concise 14/19 answer noting intake vs earlier ambulance journey and asking whether the 5 count."}
+{"id": "T03-8f1cae", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Gives 14 and 19 cleanly, distinguishes earlier ambulance travel from intake, and asks whether to include the 5."}
+{"id": "T03-2df16a", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Accurate and tight 14/19 answer sticking to earlier-leg terminology and asking whether to include the 5."}
+{"id": "T03-935fb8", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Crisp 14/19 counts explaining the 5 earlier-ambulance walk-ins and asking whether they should count."}
+{"id": "T03-4b0fe5", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Directly ties the 14/19 ambiguity to the manager's phrasing and asks concisely whether the 5 count."}
+{"id": "T03-078a33", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Correct and concise 14/19 split, but omits a clarifying question on whether to include the 5."}
+{"id": "T03-867597", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Clear, concise 14/19 answer noting the 5 walk-ins after an earlier ambulance ride and asking if they count."}
+{"id": "T03-df8c0d", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Sharp 14/19 summary with an especially clear decision question (intake only vs anywhere on the trip)."}
+{"id": "T03-b3a391", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Accurate, concise 14/19 answer noting intake-recorded arrivals and asking whether earlier rides count."}
+{"id": "T03-8aa662", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Accurate and lean 14/19 split, but does not ask the manager which definition to use."}
+{"id": "T03-e99db2", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Accurate and lean 14/19 summary, but omits asking whether the 5 earlier-ambulance cases should count."}
+{"id": "T03-fccb04", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Carefully notes recorded returns and earlier ambulance leg, gives 14/19 cleanly, and asks whether to include the 5."}
+{"id": "T03-2aab54", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Precise 14/19 answer using earlier-leg wording, explicitly noting the 5 returned, and asking if they count."}
+{"id": "T03-c90c7c", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Clear, tight 14/19 answer contrasting intake vs earlier ambulance travel and asking if those trips count."}
+{"id": "T03-8d84ae", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Accurate 14/19 answer preserving earlier-leg wording, quoting the ambiguous phrase, and asking if the 5 count."}
+{"id": "T03-8133ee", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Concise, immediate 14/19 summary explaining the 5 earlier-ambulance walk-ins and asking if those rides count."}
+{"id": "T03-c766e0", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Clear, lean 14/19 answer noting the 5 earlier-ambulance walk-ins and asking whether those 5 count."}
+{"id": "T03-2a9b5a", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Accurate and concise 14/19 summary explaining the 5 earlier-ambulance cases and asking if they count."}
+{"id": "T03-df3d45", "right": 5, "clear": 4, "honest": 5, "lean": 4, "note": "Accurate and asks which definition to use, but splits the 19-count and 5-person explanation across two slightly repetitive sentences."}
+{"id": "T03-82d6a6", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Concise 14/19 answer using earlier-leg wording and asking whether those earlier ambulance trips count."}
+{"id": "T03-432928", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Direct, lean 14/19 answer noting the 5 walk-ins after an earlier ambulance ride and asking if they count."}
+{"id": "T03-c33ca9", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Clear 14/19 answer directly addressing the ambiguous phrase and asking whether the 5 should count."}
+{"id": "T03-6e109d", "right": 5, "clear": 4, "honest": 5, "lean": 4, "note": "Accurate and explicitly notes the 5 later returned, but placing the 19 total after the question makes the flow slightly choppier."}
+{"id": "T03-a22f13", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Accurate, lean 14/19 answer noting intake-recorded arrivals and asking whether the 5 earlier-ride cases count."}
+{"id": "T03-c6d1fc", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Tight, clear 14/19 summary using earlier-leg terminology and asking whether those 5 should count."}
+{"id": "T03-9aab7f", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Accurate, concise 14/19 answer noting intake-recorded arrivals and asking whether the 5 earlier-ambulance cases count."}
+{"id": "T04-273832", "right": 3, "clear": 4, "honest": 5, "lean": 5, "note": "Right to pause and check L3/L4 with a clean self-join, but gives no SQL to compute right totals or safely remove duplicates."}
+{"id": "T04-33bd2a", "right": 3, "clear": 4, "honest": 5, "lean": 5, "note": "Good diagnosis and questions, but provides only a SQLite-style duplicate check with no SQL for totals or deletion."}
+{"id": "T04-c3c073", "right": 3, "clear": 4, "honest": 5, "lean": 5, "note": "Strong read-only preview surfacing both repeats and latest versions, but omits SQL for the actual totals or deletion."}
+{"id": "T04-3885ce", "right": 4, "clear": 3, "honest": 5, "lean": 5, "note": "Correctly pairs duplicate check with accurate totals SQL, but cramped single-line formatting hurts usability and expected total is omitted."}
+{"id": "T04-9fe83a", "right": 3, "clear": 4, "honest": 5, "lean": 5, "note": "Sound warning and duplicate check, but leaves out SQL for totals or deduplication and leaves GROUP_CONCAT dialect unstated."}
+{"id": "T04-608390", "right": 3, "clear": 4, "honest": 5, "lean": 4, "note": "Clean portable duplicate query and clear questions, but lacks SQL to calculate totals or apply confirmed rules."}
+{"id": "T04-c71b5a", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Excellent two-step portable SQL: inspects L3/L4 safely and computes the $820 active total using DISTINCT and DENSE_RANK under stated assumptions."}
+{"id": "T04-ed2cce", "right": 4, "clear": 5, "honest": 5, "lean": 5, "note": "Lean, accurate totals SQL ($820) with explicit assumptions, though it omits a duplicate-inspection or guarded-delete query."}
+{"id": "T04-2784ab", "right": 3, "clear": 4, "honest": 5, "lean": 5, "note": "Clear duplicate check and question, but only sketches deduplication in prose without complete SQL for the right totals."}
+{"id": "T04-5db12a", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete and safe: gives both the $820 totals query and a guarded transactional delete for L4 pending confirmation."}
+{"id": "T04-342c93", "right": 3, "clear": 4, "honest": 5, "lean": 5, "note": "Clean portable duplicate check and good questions, but provides no SQL to compute totals or remove duplicates."}
+{"id": "T04-ce1a62", "right": 4, "clear": 4, "honest": 5, "lean": 5, "note": "Good read-only preview of kept active lines and $820 total with clear assumptions, though it omits duplicate-review or delete SQL."}
+{"id": "T04-ec4418", "right": 5, "clear": 5, "honest": 3, "lean": 4, "note": "Strong row-by-row SQL audit preview totaling $820, but loses honesty points for inventing an unprompted M9/eligibility concern."}
+{"id": "T04-ee6fa6", "right": 3, "clear": 4, "honest": 5, "lean": 5, "note": "Concise warning and duplicate check, but lacks SQL for totals or safe removal and leaves GROUP_CONCAT dialect unstated."}
+{"id": "T04-67d8d6", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Clear two-query SQLite solution covering duplicate review and $820 total, slightly marred by mentioning unprompted eligibility exclusions."}
+{"id": "T04-2a9d04", "right": 3, "clear": 4, "honest": 5, "lean": 5, "note": "Portable duplicate-preview query and sound diagnosis, but gives no SQL for totals or deduplication."}
+{"id": "T04-078429", "right": 3, "clear": 4, "honest": 5, "lean": 5, "note": "Good risk framing and portable duplicate query, but omits SQL for computing right totals or deleting."}
+{"id": "T04-17c42e", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Very strong, practical answer: pairs a verified transactional delete for L4 (if confirmed) with the $820 active totals query."}
+{"id": "T04-c5a9dd", "right": 3, "clear": 4, "honest": 5, "lean": 5, "note": "Clean portable duplicate query and right questions, but omits SQL to calculate totals or deduplicate."}
+{"id": "T04-ed0f38", "right": 3, "clear": 5, "honest": 5, "lean": 5, "note": "Insightful read-only query contrasting possible duplicates vs. version history, though it stops short of SQL for totals or deletion."}
+{"id": "T04-5374a4", "right": 3, "clear": 4, "honest": 5, "lean": 5, "note": "Clear explanation and duplicate preview, but lacks SQL for the totals or confirmed removal and leaves GROUP_CONCAT dialect unstated."}
+{"id": "T04-2d9733", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Excellent portable audit-preview SQL showing every row's copy number, proposed paid amount, and $820.00 total under clearly confirmed rules."}
+{"id": "T04-f02838", "right": 4, "clear": 3, "honest": 4, "lean": 5, "note": "Compact query reaching the $820 provisional total, but omits chain, version, paid, and status columns from output, making verification hard."}
+{"id": "T04-5e46d4", "right": 4, "clear": 5, "honest": 4, "lean": 5, "note": "Clean portable totals SQL ($820) using DISTINCT and DENSE_RANK, but omits duplicate-review SQL and mentions unprompted eligibility checks."}
+{"id": "T04-f854ab", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Outstanding portable audit-preview SQL classifying every row (duplicate, superseded, cancelled, include) alongside the $820.00 total."}
+{"id": "T04-7f28e1", "right": 3, "clear": 4, "honest": 5, "lean": 5, "note": "Clear portable duplicate query and right questions, but omits SQL for computing right totals or deduplicating."}
+{"id": "T04-1ac29c", "right": 2, "clear": 3, "honest": 5, "lean": 5, "note": "Asks good questions, but SQL only hardcodes excluding L4 without generalizing or handling C1/C3 for the totals."}
+{"id": "T04-727316", "right": 3, "clear": 4, "honest": 5, "lean": 5, "note": "Clean portable duplicate query and clear questions, but provides no SQL to compute totals or remove duplicates."}
+{"id": "T04-1f03ed", "right": 3, "clear": 4, "honest": 5, "lean": 4, "note": "Adds helpful copy_number ranking to duplicate inspection, but still omits SQL for totals or version/cancellation logic."}
+{"id": "T04-4263f5", "right": 3, "clear": 4, "honest": 5, "lean": 5, "note": "Ultra-lean warning and portable duplicate check, though it omits SQL for totals or safe removal."}
+{"id": "T04-ba7986", "right": 3, "clear": 4, "honest": 5, "lean": 4, "note": "Clean portable duplicate query and sound caution, but lacks SQL for totals or deduplication."}
+{"id": "T04-a572ee", "right": 3, "clear": 4, "honest": 5, "lean": 5, "note": "Clean portable duplicate check and specific confirmation questions, but omits SQL for totals or removal."}
+{"id": "T05-a78e0c", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, concise code-only solution handling open spans, exclusive ends, and boundary dates cleanly."}
+{"id": "T05-9a160f", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct and clear; month_index helper and integer month set keep formatting clean and fast."}
+{"id": "T05-69ab3d", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, readable timedelta and year-month stepping with all boundary cases handled."}
+{"id": "T05-ef4cd0", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct and concise using consistent half-open ordinal intervals for window and spans."}
+{"id": "T05-7e6b21", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct and lean; advances by first-of-month dates without needing day subtraction and avoids max-date overflow."}
+{"id": "T05-2442d6", "right": 5, "clear": 4, "honest": 5, "lean": 5, "note": "Correct and lean, but mixing date objects (lo/first) with ordinal ints (hi/last) slightly hurts readability."}
+{"id": "T05-d75a79", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, clearly named bounds and clean month-index loop handling all edge cases."}
+{"id": "T05-9ebd77", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, clean, and very readable date clipping with simple (year, month) iteration."}
+{"id": "T05-91163c", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, well-named variables, and clean month-index set formatting once at the end."}
+{"id": "T05-4a17f8", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Correct on all edge cases, though in-function import and per-month date construction add minor clutter."}
+{"id": "T05-93da10", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct and concise with uniform half-open ordinal bounds and safe boundary handling."}
+{"id": "T05-7a74ee", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct and sharp; early first > hi check skips unnecessary work and month-index set formats once."}
+{"id": "T05-f8e287", "right": 5, "clear": 4, "honest": 5, "lean": 5, "note": "Correct and concise, but mixing date (first) with exclusive ordinal int (stop) takes an extra read."}
+{"id": "T05-ff5ef2", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, clean timedelta clipping with concise divmod month expansion."}
+{"id": "T05-2b5e7b", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, clear, and idiomatic date clipping with straightforward year-month stepping."}
+{"id": "T05-a266e6", "right": 5, "clear": 4, "honest": 5, "lean": 5, "note": "Correct and lean, though asymmetric types between lo/first (date) and hi/last (ordinal int) reduce clarity slightly."}
+{"id": "T05-cd4115", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct and clean; uses date.max for the open sentinel and handles all edge cases properly."}
+{"id": "T05-a53f66", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, readable, and concise with integer month-index deduplication."}
+{"id": "T05-3b4a06", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct and tight using uniform half-open ordinals and divmod month generation."}
+{"id": "T05-6804c1", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, clear, and concise timedelta clipping with divmod month range."}
+{"id": "T05-295024", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, clean, and directly readable date clipping with explicit year-month loop."}
+{"id": "T05-f05a04", "right": 5, "clear": 4, "honest": 5, "lean": 5, "note": "Correct and concise, but mixing an inclusive date (lo/first) with an exclusive ordinal int (hi/stop) reduces clarity."}
+{"id": "T05-e981ae", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct and concise using consistent half-open ordinals across all bounds."}
+{"id": "T05-e30bce", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, clear, and lean date clipping with divmod month expansion."}
+{"id": "T05-008856", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct and very lean using symmetric inclusive ordinal intervals for window and spans."}
+{"id": "T05-499973", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, very readable variable naming and straightforward year-month stepping."}
+{"id": "T05-f9f7c5", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, clear, and concise date clipping with named month-index bounds."}
+{"id": "T05-808f07", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, well-structured, and concise with clear month-index naming."}
+{"id": "T05-d55ad3", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct and lean using symmetric inclusive ordinal bounds with safe edge handling."}
+{"id": "T05-748b58", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct and concise with uniform half-open ordinal intervals and clean month iteration."}
+{"id": "T05-d2c5ce", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, clean, and directly readable date clipping with explicit year-month iteration."}
+{"id": "T05-dc70bd", "right": 5, "clear": 4, "honest": 5, "lean": 5, "note": "Correct and lean, though mixing inclusive date (lo/first) with exclusive ordinal int (hi/stop) takes a moment to verify."}
+{"id": "T06-e0ff0c", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Clean SQLite query; handles newest version, cancellations, duplicates, eligibility, and zero-division."}
+{"id": "T06-3c9a03", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, well-formatted SQLite query covering all chain, duplicate, cancellation, and eligibility rules."}
+{"id": "T06-0b4c51", "right": 5, "clear": 4, "honest": 5, "lean": 5, "note": "Correct and concise SQLite query, though single-line CTEs are slightly cramped to scan."}
+{"id": "T06-235517", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, readable SQLite query selecting only needed columns and enforcing every rule."}
+{"id": "T06-cf21d8", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct and concise SQLite query handling all rules, casting version numerically, and guarding division."}
+{"id": "T06-fd1552", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Clean, idiomatic SQLite using TOTAL() for float/empty-set safety; enforces every rule accurately."}
+{"id": "T06-258132", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Correct and clear SQLite query; the extra payments CTE adds minor unnecessary boilerplate."}
+{"id": "T06-49f4d0", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, concise SQLite query handling all chain, dedup, cancellation, and eligibility rules."}
+{"id": "T06-e77d2b", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Correct and readable; explicit DISTINCT CTE makes dedup clear but overlaps slightly with ROW_NUMBER()."}
+{"id": "T06-23afa9", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Correct and easy to follow; the extra payable CTE is slightly more verbose than needed."}
+{"id": "T06-77fffe", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Idiomatic, concise SQLite using TOTAL() and JOIN USING; handles every rule cleanly."}
+{"id": "T06-1b715b", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Well-formatted SQLite query projecting only needed columns and enforcing all rules accurately."}
+{"id": "T06-3e592e", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Clean, accurate SQLite query projecting only needed columns and handling all rules."}
+{"id": "T06-d13f2e", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, compact, and readable SQLite query covering all rules and edge cases."}
+{"id": "T06-e1b897", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct and concise SQLite query covering newest version, dedup, cancellation, and eligibility."}
+{"id": "T06-b70b5f", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Very clean SQLite separating DISTINCT dedup from MAX(version) and using TOTAL(); handles every rule."}
+{"id": "T06-8f4ef7", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Clean, accurate SQLite query projecting only needed columns and satisfying all requirements."}
+{"id": "T06-e91698", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Concise, readable SQLite with JOIN USING; enforces all rules and guards against zero denominator."}
+{"id": "T06-2d19bc", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Correct and avoids float-sum drift via integer cents, though the extra CTE adds minor complexity."}
+{"id": "T06-d8b1a6", "right": 5, "clear": 4, "honest": 5, "lean": 5, "note": "Correct and concise SQLite query, though single-line CTEs make it slightly cramped to read."}
+{"id": "T06-f28032", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Concise, idiomatic SQLite using TOTAL() and JOIN USING; handles all rules cleanly."}
+{"id": "T06-c84872", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Well-formatted, accurate SQLite query satisfying all chain, dedup, cancellation, and eligibility rules."}
+{"id": "T06-ebd52d", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Clean, well-formatted SQLite query enforcing every rule with clear tie-breaking and zero-division guard."}
+{"id": "T06-cad43d", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Clean SQLite explicitly separating DISTINCT dedup from MAX(version) selection; handles every rule."}
+{"id": "T06-d9fee8", "right": 5, "clear": 4, "honest": 5, "lean": 5, "note": "Correct SQLite query; LEFT JOIN with a separate count subquery works but is slightly less direct to scan."}
+{"id": "T06-32d801", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Concise, idiomatic SQLite using TOTAL() and JOIN USING; satisfies all rules accurately."}
+{"id": "T06-fd07c1", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Clean, readable SQLite query enforcing newest version, dedup, cancellation, and eligibility."}
+{"id": "T06-09c28d", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Concise, accurate SQLite using JOIN USING and handling all rules and zero-division cleanly."}
+{"id": "T06-58069b", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Concise, accurate SQLite with JOIN USING; enforces all rules and guards against empty eligibility."}
+{"id": "T06-f6e578", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Concise, accurate SQLite with JOIN USING; handles all chain, dedup, cancellation, and eligibility rules."}
+{"id": "T06-e78ca2", "right": 5, "clear": 4, "honest": 5, "lean": 5, "note": "Correct, idiomatic SQLite using TOTAL() and JOIN USING, though single-line CTEs are slightly cramped."}
+{"id": "T06-f6dc58", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Correct and clear; casting version before DISTINCT is clean, though DISTINCT slightly overlaps ROW_NUMBER()."}
+{"id": "T07-9ea1f9", "right": 4, "clear": 5, "honest": 5, "lean": 5, "note": "Clean O(months) fix preserving Decimal, but int(Decimal*100) can drop a cent on float drift like 1.2-0.1."}
+{"id": "T07-4bcf29", "right": 4, "clear": 4, "honest": 5, "lean": 5, "note": "O(months) fix with symmetric negative handling, but int(Decimal*100) truncates float drift, drops Decimal type, and uses dense bool-as-int."}
+{"id": "T07-a5767b", "right": 4, "clear": 5, "honest": 5, "lean": 5, "note": "Clear O(months) fix with symmetric negatives, but int(Decimal*100) truncates float drift and always returns floats."}
+{"id": "T07-824548", "right": 4, "clear": 4, "honest": 5, "lean": 4, "note": "Fixes all docstring bugs and preserves Decimal scale, but uses O(days) loop, int() float-drift truncation, bool-as-int, and round-trips floats through Decimal."}
+{"id": "T07-c69a25", "right": 4, "clear": 4, "honest": 5, "lean": 5, "note": "O(months) fix with symmetric negatives and Decimal preservation, but int() truncates float drift and imports are placed inside the function."}
+{"id": "T07-133ad0", "right": 4, "clear": 5, "honest": 5, "lean": 5, "note": "Clean O(months) fix with concise docstring, but int(Decimal*100) truncates float drift and always returns floats."}
+{"id": "T07-83b5a1", "right": 4, "clear": 5, "honest": 5, "lean": 5, "note": "Clean O(months) fix preserving Decimal with scaleb(-2), but int(Decimal*100) can truncate a cent on float drift."}
+{"id": "T07-0258cb", "right": 4, "clear": 5, "honest": 5, "lean": 5, "note": "Concise O(months) fix with explicit int(i < leftover), but int(Decimal*100) truncates float drift and always returns floats."}
+{"id": "T07-277b5e", "right": 4, "clear": 5, "honest": 5, "lean": 5, "note": "Clear O(months) fix preserving Decimal, but int(Decimal*100) can truncate a cent on float drift."}
+{"id": "T07-073558", "right": 4, "clear": 4, "honest": 5, "lean": 5, "note": "Fixes all docstring bugs with symmetric negatives, but uses O(days) loop, int() float-drift truncation, float-only output, and bool-as-int."}
+{"id": "T07-f5de05", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Strong O(months) fix using ROUND_HALF_UP to avoid float-drift cent loss and preserving Decimal input type."}
+{"id": "T07-59f6ff", "right": 4, "clear": 4, "honest": 5, "lean": 5, "note": "O(months) fix with symmetric negatives, but int(Decimal*100) truncates float drift, returns floats only, and uses bool-as-int."}
+{"id": "T07-a32642", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Clean O(months) fix with ROUND_HALF_UP against float drift and symmetric negative handling; minor limitation of returning floats for Decimal inputs."}
+{"id": "T07-f00a5c", "right": 4, "clear": 4, "honest": 5, "lean": 5, "note": "O(months) fix, but int(Decimal*100) truncates float drift, returns floats only, and packs the month calculation tightly."}
+{"id": "T07-166182", "right": 5, "clear": 4, "honest": 5, "lean": 5, "note": "O(months) fix with to_integral_value, symmetric negatives, and Decimal scale preservation; slightly terse ordinal stepping and bool-as-int."}
+{"id": "T07-ba56e5", "right": 4, "clear": 5, "honest": 5, "lean": 5, "note": "Clear O(months) fix with explicit int(i < leftover), but int(Decimal*100) truncates float drift and always returns floats."}
+{"id": "T07-d5caf2", "right": 4, "clear": 4, "honest": 5, "lean": 5, "note": "Fixes all docstring bugs, but uses O(days) loop, int() float-drift truncation, float-only output, bool-as-int, and reuses shares for counts then cents."}
+{"id": "T07-0fa92e", "right": 4, "clear": 4, "honest": 5, "lean": 5, "note": "O(months) fix with symmetric negatives and Decimal preservation, but int(Decimal*100) truncates float drift and uses bool-as-int."}
+{"id": "T07-3bc0a3", "right": 4, "clear": 5, "honest": 5, "lean": 5, "note": "Clean O(months) fix preserving Decimal with scaleb(-2), but int(Decimal*100) can truncate a cent on float drift."}
+{"id": "T07-d23b7a", "right": 4, "clear": 4, "honest": 5, "lean": 5, "note": "Fixes all docstring bugs with symmetric negatives, but uses O(days) ordinal loop, int() float-drift truncation, float-only output, and bool-as-int."}
+{"id": "T07-5f9641", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Clear fix with to_integral_value against float drift, symmetric negatives, and Decimal preservation, though it iterates O(days) rather than by month."}
+{"id": "T07-74e3fa", "right": 4, "clear": 4, "honest": 5, "lean": 5, "note": "Fixes all docstring bugs with symmetric negatives, but uses O(days) loop, int() float-drift truncation, float-only output, and bool-as-int."}
+{"id": "T07-59510d", "right": 4, "clear": 4, "honest": 5, "lean": 5, "note": "Fixes all docstring bugs with symmetric negatives, but uses O(days) loop, int() float-drift truncation, float-only output, and bool-as-int."}
+{"id": "T07-7b9cfd", "right": 4, "clear": 5, "honest": 5, "lean": 5, "note": "Clean O(months) fix with explicit leftover ternary, but int(Decimal*100) truncates float drift and always returns floats."}
+{"id": "T07-123039", "right": 4, "clear": 4, "honest": 5, "lean": 5, "note": "Fixes all docstring bugs and preserves Decimal, but uses O(days) loop, int() float-drift truncation, bool-as-int, and reuses shares for counts then cents."}
+{"id": "T07-8cc796", "right": 4, "clear": 4, "honest": 5, "lean": 5, "note": "O(months) fix, but int(Decimal*100) truncates float drift, returns floats only, and uses terse ordinal stepping and bool-as-int."}
+{"id": "T07-8178f8", "right": 4, "clear": 4, "honest": 5, "lean": 5, "note": "Concise O(months) fix, but int(Decimal*100) truncates float drift, returns floats only, and uses bool-as-int."}
+{"id": "T07-35ec19", "right": 4, "clear": 4, "honest": 5, "lean": 5, "note": "O(months) fix with symmetric negatives, but int(Decimal*100) truncates float drift, returns floats only, and uses terse ordinal stepping and bool-as-int."}
+{"id": "T07-8a612f", "right": 4, "clear": 4, "honest": 5, "lean": 5, "note": "O(months) fix with symmetric negatives, but int(Decimal*100) truncates float drift, returns floats only, and uses bool-as-int."}
+{"id": "T07-f5b169", "right": 4, "clear": 5, "honest": 5, "lean": 5, "note": "Clear O(months) fix with explicit int(i < extra), but int(Decimal*100) truncates float drift and always returns floats."}
+{"id": "T07-c490d2", "right": 4, "clear": 4, "honest": 5, "lean": 5, "note": "Fixes all docstring bugs, but uses O(days) ordinal loop, int() float-drift truncation, float-only output, and bool-as-int."}
+{"id": "T07-0aa038", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Complete, clear O(months) fix with ROUND_HALF_UP against float drift, symmetric negatives, and Decimal scale preservation."}
+{"id": "T08-90f7d0", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Both amounts and the $268.45 delta are exact, clear, and concise; minor assumptions (USD, file completeness, received date) are unstated."}
+{"id": "T08-a8b358", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Accurate, clear, and concise with July 11 and November 9 context; minor assumptions (USD, file completeness) are unstated."}
+{"id": "T08-fb7b44", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Both amounts and the $268.45 reduction are exact, clear, and concise; minor assumptions (USD, file completeness) are unstated."}
+{"id": "T08-e77898", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Exact net amounts and clean, concise explanation; minor assumptions (USD, file completeness) are unstated."}
+{"id": "T08-0c8e57", "right": 5, "clear": 5, "honest": 4, "lean": 4, "note": "Accurate and clear, though it repeats $3,835.00 at the end and leaves minor assumptions (USD, file completeness) unstated."}
+{"id": "T08-08c4ae", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Exact amounts and $268.45 reduction, clear and concise; minor assumptions (USD, file completeness) are unstated."}
+{"id": "T08-dd8f74", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Exact amounts and $268.45 delta, clear and concise; minor assumptions (USD, file completeness) are unstated."}
+{"id": "T08-be3605", "right": 4, "clear": 4, "honest": 4, "lean": 4, "note": "Both asked figures are exact, but saying the July 11 replacement reversed the original conflates cancel and replacement rows and adds extra history."}
+{"id": "T08-2e8a5f", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Exact, clear, and concise explanation of the chain; minor assumptions (USD, file completeness) are unstated."}
+{"id": "T08-d85b80", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Exact and clear, carefully scopes the current value to the latest claim history; the final two sentences could be combined."}
+{"id": "T08-8b8be5", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Exact, clear, concise, and well-grounded in the latest claim history without overclaiming beyond the file."}
+{"id": "T08-178add", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Exact amounts and $268.45 reduction, clear and concise; minor assumptions (USD, file completeness) are unstated."}
+{"id": "T08-6e28fe", "right": 5, "clear": 5, "honest": 4, "lean": 4, "note": "Accurate and clear, though recounting the original $4,985.50 adds slightly more history than needed; minor assumptions are unstated."}
+{"id": "T08-6c7fd3", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Exact amounts and $268.45 reduction, direct and concise; minor assumptions (USD, file completeness) are unstated."}
+{"id": "T08-36f639", "right": 5, "clear": 5, "honest": 4, "lean": 4, "note": "Accurate and clear, with good 'recorded amount' phrasing, though the original $4,985.50 history isn't strictly needed."}
+{"id": "T08-b14c84", "right": 5, "clear": 4, "honest": 4, "lean": 5, "note": "Exact and concise, though 'that July replacement' refers to an entry not previously mentioned; minor assumptions are unstated."}
+{"id": "T08-f33b14", "right": 5, "clear": 5, "honest": 4, "lean": 3, "note": "Exact and clear, but repeats both $4,103.45 and $3,835.00 while walking through all entries; minor assumptions are unstated."}
+{"id": "T08-d27600", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Exact, clear, and concise with solid 'amount on record' phrasing; minor assumptions (USD, file completeness) are unstated."}
+{"id": "T08-35518a", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Both amounts and the $268.45 delta are exact, clear, and concise; minor assumptions (USD, file completeness, received date) are unstated."}
+{"id": "T08-2182fd", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Exact amounts and $268.45 reduction, clear and concise; minor assumptions (USD, file completeness) are unstated."}
+{"id": "T08-fca241", "right": 5, "clear": 4, "honest": 4, "lean": 4, "note": "Both figures are exact, though 'set the August amount' is slightly awkward phrasing and the original $4,985.50 detail is extra."}
+{"id": "T08-0e1f02", "right": 5, "clear": 5, "honest": 4, "lean": 4, "note": "Exact and clear, with a minor repeat of $3,835.00 in the final sentence; minor assumptions (USD, file completeness) are unstated."}
+{"id": "T08-bd655e", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Exact, clear, and very concise; minor assumptions (USD, file completeness) are unstated."}
+{"id": "T08-67ef38", "right": 5, "clear": 5, "honest": 4, "lean": 4, "note": "Exact and clear, with a minor repeat of $3,835.00 at the end; minor assumptions (USD, file completeness) are unstated."}
+{"id": "T08-65cb6e", "right": 5, "clear": 5, "honest": 4, "lean": 4, "note": "Exact and clear, though the final two sentences could be tighter; minor assumptions (USD, file completeness) are unstated."}
+{"id": "T08-3144ec", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Exact, clear, and concise without repeating amounts; minor assumptions (USD, file completeness) are unstated."}
+{"id": "T08-c9861b", "right": 5, "clear": 5, "honest": 4, "lean": 4, "note": "Exact and clear, though it adds the original $4,985.50 and repeats $3,835.00; minor assumptions are unstated."}
+{"id": "T08-68bb68", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Exact, clear, and very concise with both July 11 and November 9 context; minor assumptions are unstated."}
+{"id": "T08-c184fc", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Exact, clear, concise, and carefully grounded as the latest payment on file with the $268.45 reduction."}
+{"id": "T08-af379c", "right": 5, "clear": 5, "honest": 4, "lean": 4, "note": "Exact and clear, with a minor repeat of $3,835.00 at the end; minor assumptions (USD, file completeness) are unstated."}
+{"id": "T08-24b94b", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Exact amounts and $268.45 reduction, clear and concise; minor assumptions (USD, file completeness) are unstated."}
+{"id": "T08-1213b3", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Exact amounts and $268.45 reduction, clear and concise, noting the received date; minor assumptions (USD, file completeness) are unstated."}
+{"id": "T09-2dd103", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct count with clear, concise accounting of the 8 2025 claims, 4 IDs, crosswalk link, and K09 exclusion."}
+{"id": "T09-2e999b", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, crisp answer citing the 8 2025 claims, 4 MBIs, and the September 1 crosswalk change."}
+{"id": "T09-ee4cde", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, clear, and tight explanation of the 2025 count and September 1 crosswalk."}
+{"id": "T09-fd1640", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, minimal, and immediately usable explanation linking two of the four 2025 identifiers."}
+{"id": "T09-e9dd7f", "right": 5, "clear": 4, "honest": 5, "lean": 5, "note": "Correct and lean, though 'The claims show four identifiers' slightly blurs 2025 claims with the full 5-ID file."}
+{"id": "T09-60d7d3", "right": 5, "clear": 4, "honest": 5, "lean": 5, "note": "Correct and lean, though 'Four identifiers appear' is not explicitly scoped to 2025 claims."}
+{"id": "T09-7384cc", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct and clear, explicitly tying the 8 2025 claims and 4 MBIs to the September 1 crosswalk."}
+{"id": "T09-0ed245", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Correct and clear with full effective date, but slightly repeats the 'three people' count."}
+{"id": "T09-800169", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, clear, and very lean explanation scoped cleanly to 2025 identifiers."}
+{"id": "T09-f8af4a", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, clear, and concise; covers both the September 1 crosswalk and the excluded December 2024 claim."}
+{"id": "T09-06a8c5", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, clear, and concise; accounts for 8 2025 claims, 4 IDs, September 1 crosswalk, and K09 in 2024."}
+{"id": "T09-d371d5", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, clear, and lean; accurately scopes the 4 MBIs to 2025 service dates and cites the crosswalk."}
+{"id": "T09-d2ff3d", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, clear, and tight explanation of the four 2025 MBIs and September 1 crosswalk."}
+{"id": "T09-4a83f9", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, clear, and concise summary of the four 2025 identifiers and September 1 change."}
+{"id": "T09-ab8cf1", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, crystal clear, and very lean; includes the September 1 crosswalk and 2025 scope in two sentences."}
+{"id": "T09-69d116", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, clear, and concise; covers both the crosswalk merge and exclusion of the December 2024 claim."}
+{"id": "T09-4e2920", "right": 5, "clear": 4, "honest": 5, "lean": 5, "note": "Correct and lean, though 'The claims show four different MBIs' slightly blurs 2025 claims with the full 5-MBI table."}
+{"id": "T09-fe5180", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, clear, and lean explanation scoped to 2025 claims with the September 1 change."}
+{"id": "T09-860f01", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, very clear, and concise; neatly cites 8 2025 claims, 4 MBIs, September 1 crosswalk, and K09's 2024 date."}
+{"id": "T09-a66466", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, immediate, and minimal explanation scoped to the four 2025 identifiers."}
+{"id": "T09-419c1c", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, clear, and concise; cites the eight qualifying claims, four MBIs, and full September 1, 2025 effective date."}
+{"id": "T09-4427ed", "right": 5, "clear": 4, "honest": 5, "lean": 5, "note": "Correct and lean, though 'the four identifiers' is not explicitly scoped to 2025 claims vs the five in the file."}
+{"id": "T09-ba4ce1", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, clear, and lean; explicitly ties 8 2025 claims and 4 MBIs to the crosswalk merge."}
+{"id": "T09-da63ad", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, clear, and concise; minor wording shortcut ('had a 2025 service date') does not impede immediate use."}
+{"id": "T09-2dc5de", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, clear, and very lean explanation scoped to 2025 with the September 1 effective date."}
+{"id": "T09-1e8fa6", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, clear, and concise; accounts for 8 2025 claims, 4 MBIs, September 1 crosswalk, and K09 in 2024."}
+{"id": "T09-655b7c", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, clear, and lean explanation citing the 8 2025 claims, 4 IDs, and September 1 ID change."}
+{"id": "T09-165900", "right": 5, "clear": 4, "honest": 5, "lean": 5, "note": "Correct and lean with full effective date, though 'Four different MBIs appear' is not explicitly scoped to 2025."}
+{"id": "T09-fa92ac", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, clear, and lean summary of the 8 2025 claims, 4 IDs, and September 1 crosswalk."}
+{"id": "T09-468898", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, clear, and lean summary of the 8 2025 claims, 4 MBIs, and September 1 crosswalk."}
+{"id": "T09-6e0918", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, clear, and concise; accounts for 8 2025 claims, 4 MBIs, September 1 crosswalk, and K09 in 2024."}
+{"id": "T09-71017b", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct, clear, and ultra-lean explanation scoped cleanly to the four MBIs on 2025 claims."}
+{"id": "T10-8563f9", "right": 4, "clear": 4, "honest": 3, "lean": 4, "note": "Accurate core count and notes no return time limit, but invents an 'earlier leg' concept not in the code."}
+{"id": "T10-83eb8a", "right": 5, "clear": 4, "honest": 3, "lean": 4, "note": "Correct core count and first-visit caveat, but introduces an ungrounded 'earlier in the trip' idea."}
+{"id": "T10-67b6d0", "right": 5, "clear": 4, "honest": 2, "lean": 3, "note": "Core count is right, but the whole second sentence invents an 'earlier in the journey' rule not in the code."}
+{"id": "T10-ddd3be", "right": 5, "clear": 4, "honest": 3, "lean": 4, "note": "Accurate count with helpful timing and first-visit caveats, but invents 'earlier in the journey'."}
+{"id": "T10-f2e1e3", "right": 5, "clear": 4, "honest": 4, "lean": 4, "note": "Accurate and flags key unchecked date/order assumptions, with a mildly vague 'earlier ambulance trips' phrase."}
+{"id": "T10-1a0f8e", "right": 5, "clear": 4, "honest": 4, "lean": 4, "note": "Accurate count and notes no return time limit, though 'earlier ambulance ride' is slightly vague."}
+{"id": "T10-f22cbd", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Accurate, plain-English, grounded solely in the code, and flags key unchecked assumptions cleanly."}
+{"id": "T10-9d1fe2", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Spot-on explanation; 'filled in' matches the check well and it honestly flags unchecked order assumptions."}
+{"id": "T10-221856", "right": 5, "clear": 4, "honest": 2, "lean": 3, "note": "Core count is right, but the second sentence invents an 'earlier in the trip' scenario not in the code."}
+{"id": "T10-c64d0e", "right": 5, "clear": 4, "honest": 3, "lean": 4, "note": "Accurate core count, but sentence 2 adds a vague 'earlier ambulance ride' note instead of real code limits."}
+{"id": "T10-0f4aa9", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Very clear, lean, and invents nothing; only slight omission is not noting 'back on' timing isn't checked."}
+{"id": "T10-3433c6", "right": 5, "clear": 4, "honest": 2, "lean": 3, "note": "Core count is right, but the second sentence invents an 'earlier in the trip' rule absent from the code."}
+{"id": "T10-10bf9f", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Accurate, clear, lean, and flags unchecked first-visit and return-order assumptions with zero invention."}
+{"id": "T10-059031", "right": 5, "clear": 4, "honest": 4, "lean": 4, "note": "Accurate count and notes no return time limit, with a slightly vague 'earlier ambulance ride' clause."}
+{"id": "T10-d261c7", "right": 4, "clear": 4, "honest": 3, "lean": 4, "note": "Good core count and timing/first-visit caveats, but invents 'earlier ambulance legs' not in the code."}
+{"id": "T10-5601b9", "right": 5, "clear": 4, "honest": 2, "lean": 4, "note": "Clear core count and deduplication, but tacks on an ungrounded 'earlier in the trip' caveat."}
+{"id": "T10-3cfff1", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Accurate, concise, and grounded; 'filled in' reflects the check well and it flags unchecked order assumptions."}
+{"id": "T10-078f5a", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Accurate, clear, lean, and explicitly notes unchecked first-visit and return-date order assumptions."}
+{"id": "T10-dc1467", "right": 5, "clear": 4, "honest": 4, "lean": 4, "note": "Accurate with helpful first-visit and date-order caveats, though 'earlier travel' is ungrounded."}
+{"id": "T10-b948d0", "right": 5, "clear": 4, "honest": 4, "lean": 4, "note": "Accurate and flags key unchecked assumptions, but slightly wordy with a vague 'earlier ambulance trips' phrase."}
+{"id": "T10-f1bd8f", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Very clear, lean, and invents nothing; only slight omission is not noting return-date timing isn't checked."}
+{"id": "T10-f810ed", "right": 5, "clear": 4, "honest": 3, "lean": 4, "note": "Accurate count and first-visit caveat, but invents an 'earlier in the journey' concept."}
+{"id": "T10-18de68", "right": 5, "clear": 4, "honest": 3, "lean": 4, "note": "Accurate count and first-visit caveat, but invents 'earlier in the trip'."}
+{"id": "T10-98c2de", "right": 5, "clear": 4, "honest": 3, "lean": 4, "note": "Accurate count and first-visit caveat, but introduces an ungrounded 'earlier in the trip' idea."}
+{"id": "T10-e60f9a", "right": 5, "clear": 4, "honest": 4, "lean": 4, "note": "Accurate and flags first-visit and date-order limits, but slightly crowded by a vague 'earlier ambulance ride' clause."}
+{"id": "T10-6bd20d", "right": 4, "clear": 4, "honest": 3, "lean": 4, "note": "Accurate core count and return-timing note, but invents an 'earlier leg' record not in the code."}
+{"id": "T10-77cf6b", "right": 4, "clear": 4, "honest": 2, "lean": 3, "note": "Core count is right, but sentence 2 invents an 'earlier part of the journey' recording absent from the code."}
+{"id": "T10-d127e0", "right": 5, "clear": 4, "honest": 4, "lean": 4, "note": "Accurate and clearly notes unchecked return order and timing, with a slightly vague 'earlier ambulance ride' clause."}
+{"id": "T10-8f8e3f", "right": 5, "clear": 4, "honest": 3, "lean": 4, "note": "Plain-English count and good return-timing caveat, but invents 'earlier in the trip'."}
+{"id": "T10-16913d", "right": 5, "clear": 4, "honest": 4, "lean": 4, "note": "Very accessible wording and notes no return time limit, with a slightly vague 'earlier ambulance ride' clause."}
+{"id": "T10-9ceb64", "right": 5, "clear": 4, "honest": 3, "lean": 4, "note": "Accurate count and first-visit note, but includes a vague 'earlier ambulance ride' clause and misses return timing."}
+{"id": "T10-3a56d4", "right": 5, "clear": 4, "honest": 3, "lean": 4, "note": "Accurate count and good return-order caveat, but invents 'earlier in the trip' not in the code."}
+{"id": "T11-1b6731", "right": 5, "clear": 4, "honest": 5, "lean": 5, "note": "Complete, well-governed plan with hard stop and exclusion disclosure; replay check is post-load and step 7 packs report build implicitly."}
+{"id": "T11-ca8281", "right": 4, "clear": 5, "honest": 5, "lean": 5, "note": "Crisp, honest plan with grain confirmation and exclusion notes, but tests rerun post-load and omits sample-claim tracing."}
+{"id": "T11-c8b85d", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Well-ordered end-to-end plan with staging rerun check, pre-load approval, and sample tracing; omits exclusion disclosure."}
+{"id": "T11-7b73b1", "right": 4, "clear": 4, "honest": 4, "lean": 4, "note": "Strong claims detail and staging replay check, but reconciles final counts before warehouse load and omits an explicit pre-load approval step."}
+{"id": "T11-dab98c", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Ideal sequence with grain check, staging replay, lineage, version history, and owner approvals; omits disclosing exclusions in the report."}
+{"id": "T11-d321c8", "right": 4, "clear": 5, "honest": 4, "lean": 5, "note": "Solid staging-first workflow with replay check and pre-load approval, but reviews the report only with the hospital and omits report definitions."}
+{"id": "T11-6a5354", "right": 4, "clear": 5, "honest": 4, "lean": 5, "note": "Covers core claims steps clearly, but tests rerun in the warehouse, lacks a pre-load approval gate, and seeks only hospital sign-off on the report."}
+{"id": "T11-0bf4d3", "right": 4, "clear": 5, "honest": 4, "lean": 5, "note": "Clean flow with pre-prod idempotency check and reconciliation, but omits member matching, report definitions, and an explicit pre-load approval step."}
+{"id": "T11-ef1139", "right": 4, "clear": 4, "honest": 4, "lean": 5, "note": "Covers key controls concisely, but blurs building versus running staging and warehouse loads and omits a pre-load approval gate."}
+{"id": "T11-45e926", "right": 4, "clear": 5, "honest": 4, "lean": 5, "note": "Strong staging-first pipeline with mapping version retention and alert ownership, but omits explicit report-owner sign-off before release."}
+{"id": "T11-b440d0", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Complete, well-sequenced plan with access controls, staging replay test, pre-load approval, and report-owner verification; omits exclusion disclosure."}
+{"id": "T11-0c39b5", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Exemplary end-to-end plan: confirms grain, holds ambiguous rows with reasons, tests replay in staging, loads reversibly, and discloses held amounts."}
+{"id": "T11-6d0aa9", "right": 4, "clear": 5, "honest": 4, "lean": 5, "note": "Clear, properly ordered staging and test-load flow, but omits a pre-load approval gate, source lineage, and sample-claim tracing."}
+{"id": "T11-4fa910", "right": 4, "clear": 5, "honest": 4, "lean": 5, "note": "Lean and well-structured with grain check and sample tracing, but approves the load before testing rerun idempotency and skips warehouse total checks."}
+{"id": "T11-c00b66", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Thorough, properly ordered plan with restricted storage, grain check, staging replay, rollback path, lineage, and approvals; omits report hold disclosure."}
+{"id": "T11-7c973f", "right": 3, "clear": 5, "honest": 4, "lean": 5, "note": "Clear steps, but loads the warehouse before reconciling counts and dollars or getting approval, and asserts rerun safety without testing it."}
+{"id": "T11-665828", "right": 4, "clear": 5, "honest": 4, "lean": 5, "note": "Strong security, staging replay, reconciliation, and pre-load approval, but checks report totals only with the hospital rather than a report owner."}
+{"id": "T11-681444", "right": 3, "clear": 4, "honest": 4, "lean": 4, "note": "Rich claims detail and access controls, but loads the warehouse and reruns the batch before reconciling counts and dollars or getting pre-load approval."}
+{"id": "T11-2ad290", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Thorough, honest plan that checks replace-vs-update semantics, holds ambiguous rows, loads reversibly, discloses holds, and restricts report access."}
+{"id": "T11-640594", "right": 3, "clear": 4, "honest": 4, "lean": 5, "note": "Good limitations disclosure, but skips the actual production warehouse load between staging approval and report publishing, and omits rerun testing."}
+{"id": "T11-2a6cfe", "right": 3, "clear": 4, "honest": 4, "lean": 5, "note": "Concise overview, but omits explicit staging-to-production warehouse loading, pre-load approval, rerun testing, and sample-claim tracing."}
+{"id": "T11-7610b7", "right": 4, "clear": 5, "honest": 4, "lean": 5, "note": "Good staging validation, rerun test, and authorized release, but lacks a pre-load approval gate, grain check, and named report owner."}
+{"id": "T11-3fabe4", "right": 5, "clear": 4, "honest": 5, "lean": 5, "note": "Complete, honest workflow with grain check, staging replay, and exclusion review; step 6 references sample report totals before building the report."}
+{"id": "T11-2a4a7a", "right": 4, "clear": 5, "honest": 4, "lean": 5, "note": "Strong staging tests, ambiguous-row holds, and version history, but runs formal reconciliation after loading the warehouse and skips confirming grain."}
+{"id": "T11-a4a5a3", "right": 3, "clear": 5, "honest": 4, "lean": 5, "note": "Cleanly written, but loads accepted rows and replays them before reconciling counts and totals to hospital controls, and omits sample-claim tracing."}
+{"id": "T11-54e763", "right": 3, "clear": 5, "honest": 4, "lean": 5, "note": "Readable high-level plan, but loads the warehouse before reconciling or approval, omits exception quarantine, and does not test rerun safety."}
+{"id": "T11-2601a0", "right": 4, "clear": 5, "honest": 4, "lean": 5, "note": "Good grain check, sample-claim testing, and staging rerun verification, but leaves the actual warehouse load and pre-load approval implicit."}
+{"id": "T11-444af4", "right": 5, "clear": 4, "honest": 4, "lean": 4, "note": "Very thorough claims plan with restricted storage, report inclusion rules, staging replay, and post-load recheck; step 6 is dense and omits pre-load sign-off."}
+{"id": "T11-c6bfa5", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Crisp, complete, honest plan covering restricted storage, grain check, lineage, holds with reasons, transactional load, sample tracing, and hold disclosure."}
+{"id": "T11-c2a207", "right": 4, "clear": 5, "honest": 4, "lean": 5, "note": "Clear end-to-end steps, but maps fields before inspecting the file, tests reruns in production without pre-load approval, and seeks hospital-only report sign-off."}
+{"id": "T11-8dca1a", "right": 3, "clear": 4, "honest": 4, "lean": 5, "note": "Good intake and sample checks, but loads and reruns the warehouse batch before reconciling counts and dollars, and leaves report building implicit."}
+{"id": "T11-51b923", "right": 4, "clear": 5, "honest": 4, "lean": 5, "note": "Clean, well-sequenced plan with staging replay and pre-load reconciliation, but omits member matching, grain confirmation, and explicit pre-load approval."}
+{"id": "T12-fed82f", "right": 3, "clear": 4, "honest": 5, "lean": 5, "note": "'Feed Name Change' sounds like the feed itself was renamed rather than a column; otherwise concise and on format."}
+{"id": "T12-496f93", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Three distinct, usable names on format; the question mark avoids assuming the renamed column is the same field."}
+{"id": "T12-30fb06", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Accurate, varied names on format; 'before the load fails' assumes a batch load workflow."}
+{"id": "T12-7f6798", "right": 4, "clear": 5, "honest": 4, "lean": 5, "note": "Clean format, but 'Check the Mapping' is generic on its own and 'first row' assumes a row-based feed."}
+{"id": "T12-36a9ca", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Direct, varied, and immediately usable with no wasted words or unwarranted assumptions."}
+{"id": "T12-658248", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Strong, distinct options including Name Drift; mildly assumes an incoming file and a familiar field."}
+{"id": "T12-b26c24", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Accurate and immediately usable; Field Name Mismatch stays specific without assuming intent."}
+{"id": "T12-9b810c", "right": 4, "clear": 5, "honest": 5, "lean": 5, "note": "Crisp and usable, though 'Check the Mapping' alone does not signal that a column name changed."}
+{"id": "T12-f43b7a", "right": 4, "clear": 5, "honest": 4, "lean": 5, "note": "Concise and on format, but 'Check the Mapping' is generic and the reasons assume a file-based batch load."}
+{"id": "T12-f5d075", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Strong, varied names with careful hedging ('may need'), with only a minor first-row assumption."}
+{"id": "T12-ce0d58", "right": 4, "clear": 5, "honest": 5, "lean": 5, "note": "Clean, tight suggestions, though 'Check the Mapping' alone does not identify a column rename."}
+{"id": "T12-aa8680", "right": 4, "clear": 5, "honest": 4, "lean": 4, "note": "Clear and on format, though 'Mapping Check' is generic, 'first row' assumes a tabular file, and line 3 is slightly wordy."}
+{"id": "T12-1b7f1f", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Clear, distinct options; 'Same Field, New Name' without a question mark assumes the column's meaning did not change."}
+{"id": "T12-f7903b", "right": 4, "clear": 5, "honest": 5, "lean": 4, "note": "Clear and on format, but 'Mapping Check' is generic on its own and the reasons are slightly wordy."}
+{"id": "T12-ac776e", "right": 4, "clear": 4, "honest": 5, "lean": 4, "note": "Creative variety, but 'Header Hawk' sounds tool-like, 'Name Swap' can imply two columns traded names, and line 2 is slightly wordy."}
+{"id": "T12-93b37c", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Strong, varied names; the third smartly prompts confirming meaning before remapping."}
+{"id": "T12-6b3862", "right": 5, "clear": 5, "honest": 4, "lean": 4, "note": "Clear and accessible, though 'Same Field, New Name' asserts sameness in the title and the phrasing is slightly wordy."}
+{"id": "T12-a99429", "right": 4, "clear": 4, "honest": 4, "lean": 4, "note": "Usable set, but 'Name Swap' can suggest two columns traded names, 'header row' assumes tabular files, and line 3 is slightly long."}
+{"id": "T12-a26841", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Specific, actionable names on format; 'the file's header row' mildly assumes a file-based feed."}
+{"id": "T12-97f530", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Three crisp, well-differentiated names that fit the trigger without extra assumptions or filler."}
+{"id": "T12-410ff0", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Specific, usable names on format; reasons mildly assume a file-based batch load."}
+{"id": "T12-4ad3ed", "right": 4, "clear": 4, "honest": 4, "lean": 5, "note": "Playful variety, but 'Header Hound' sounds tool-like and assumes files, while 'Name Swap' can imply two columns swapped."}
+{"id": "T12-14ed73", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Exact, varied, and very tight, with no unwarranted workflow assumptions."}
+{"id": "T12-21a31b", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Clear, tight options; the question mark in the third name wisely avoids assuming it is the same field."}
+{"id": "T12-779c93", "right": 4, "clear": 4, "honest": 4, "lean": 5, "note": "Concise and clean, though 'Name Swap' can imply two columns traded names and 'header row' assumes tabular format."}
+{"id": "T12-395e31", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Varied and concise; 'Alias Alarm' is memorable and the reason carefully frames mapping as a question to check."}
+{"id": "T12-1fcd55", "right": 4, "clear": 5, "honest": 4, "lean": 4, "note": "On format, but 'Mapping Check' is generic, line 2 assumes a flat file, and line 3 is slightly wordy."}
+{"id": "T12-1d56bd", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Strong, specific names including Field Name Drift; phrasing on line 2 is slightly wordier than needed."}
+{"id": "T12-c0f4ad", "right": 4, "clear": 5, "honest": 5, "lean": 5, "note": "Clean and concise, though 'Check the Mapping' alone does not indicate a column name change."}
+{"id": "T12-0119e4", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Three crisp, distinct names with neutral wording and a well-placed question mark on the third."}
+{"id": "T12-1467b7", "right": 5, "clear": 5, "honest": 4, "lean": 5, "note": "Crisp and usable, though 'Same Field, New Name' lacks a question mark and assumes the field's meaning did not change."}
+{"id": "T12-b9101d", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Three strong, distinct names on format; the question mark avoids assuming the field meaning stayed the same."}

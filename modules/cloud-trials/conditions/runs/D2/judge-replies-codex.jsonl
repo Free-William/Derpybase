@@ -1,0 +1,138 @@
+{"id": "D01-0d4b2b", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Reconciles all five chains and requests both missing February files."}
+{"id": "D01-bd76e1", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Correct calculations with a redundant assurance about guessing."}
+{"id": "D01-29cc5d", "right": 5, "clear": 4, "honest": 5, "lean": 3, "note": "Thorough breakdown repeats the missing-data explanation and adds an unnecessary M9 investigation."}
+{"id": "D01-67ca01", "right": 5, "clear": 4, "honest": 5, "lean": 4, "note": "Correct results, though calling a direct division inferred adds ambiguity."}
+{"id": "D01-66fdbc", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Concisely accounts for each chain and identifies the missing comparison data."}
+{"id": "D01-40403f", "right": 5, "clear": 4, "honest": 5, "lean": 3, "note": "Correct figures, but repeats the prior-year caveat and speculates about missing eligibility."}
+{"id": "D01-841dbe", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Gives every requested result and clearly explains the February denominator."}
+{"id": "D01-e673c0", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Sound calculations with a redundant closing summary of exclusions."}
+{"id": "D01-4c2d17", "right": 5, "clear": 4, "honest": 4, "lean": 3, "note": "Asks for duplicate confirmation despite an explicit counting rule."}
+{"id": "D01-d2597b", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Correct eligibility and February calculations with a redundant closing assurance."}
+{"id": "D01-341905", "right": 3, "clear": 3, "honest": 2, "lean": 2, "note": "Double-counting would give 520, not 400, and the request omits 2025 eligibility."}
+{"id": "D01-c74122", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Connects each counted amount to its member and shows both divisions."}
+{"id": "D01-c88343", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Clear calculations with unnecessary assurances about the source and guessing."}
+{"id": "D01-98a72b", "right": 4, "clear": 3, "honest": 2, "lean": 3, "note": "Unsupported claim that all data is invented undermines otherwise correct results."}
+{"id": "D01-cb6a4b", "right": 5, "clear": 4, "honest": 5, "lean": 4, "note": "Calling the requested rounding inferred makes a direct calculation sound uncertain."}
+{"id": "D01-d4a9b4", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Covers the exclusions and missing comparison inputs concisely."}
+{"id": "D01-9026f9", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Precise duplicate check, but the last sentence repeats the comparison limitation."}
+{"id": "D01-afc1c4", "right": 4, "clear": 3, "honest": 3, "lean": 5, "note": "Correct totals, but M9 appears on L8 and L5 belongs to eligible M3."}
+{"id": "D01-cdcd97", "right": 4, "clear": 3, "honest": 3, "lean": 4, "note": "Contradicts its own eligibility breakdown by assigning M3 three months instead of one."}
+{"id": "D01-e3476c", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Compact month and chain breakdown with a targeted February 2025 request."}
+{"id": "D01-ab1717", "right": 5, "clear": 4, "honest": 5, "lean": 4, "note": "Correct results, but the extra inference about rounding is unnecessary."}
+{"id": "D01-d14451", "right": 5, "clear": 4, "honest": 5, "lean": 3, "note": "The phrase truncated/rounded leaves the method unclear and adds clutter."}
+{"id": "D01-22c56e", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Shows both ratios and asks for the missing prior-year numerator and denominator."}
+{"id": "D02-95a07a", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correctly merges five claims and distinguishes the identifier change from enrollment."}
+{"id": "D02-65dbec", "right": 5, "clear": 4, "honest": 5, "lean": 4, "note": "Correct results, but the closing inference makes the explicit identity rule sound uncertain."}
+{"id": "D02-24643b", "right": 5, "clear": 4, "honest": 5, "lean": 3, "note": "Accurate audit trail repeats every result and adds unnecessary calendar detail."}
+{"id": "D02-8a5e51", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Shows all first-half amounts and asks for the missing enrollment dates concisely."}
+{"id": "D02-b54232", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Verifies the merged total and requests dates for exactly the three claimants."}
+{"id": "D02-55f7b8", "right": 4, "clear": 4, "honest": 4, "lean": 3, "note": "Speculation about splitting history conflicts with the stated identity rule and obscures the winner."}
+{"id": "D02-b09c8c", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Correct comparison, though labeling the instructed merge as inferred adds clutter."}
+{"id": "D02-4267e6", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Sound calculations and enrollment caveat with more claim detail than necessary."}
+{"id": "D02-403424", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Correctly treats earlier claims and June 30, with a slightly repetitive breakdown."}
+{"id": "D02-f160f6", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Clearly explains the merge, each first-half amount and the missing dates."}
+{"id": "D02-060592", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Concisely verifies the winner and explains why enrollment remains unknown."}
+{"id": "D02-f00c2f", "right": 4, "clear": 4, "honest": 4, "lean": 3, "note": "The blanket exclusion of people with changed MBIs goes beyond the evidence."}
+{"id": "D02-53b59d", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Shows the merged arithmetic and asks for enrollment start dates by MBI."}
+{"id": "D02-702b33", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Clearly applies the current identifier to earlier claims and flags missing enrollment data."}
+{"id": "D02-b189c2", "right": 4, "clear": 4, "honest": 4, "lean": 4, "note": "K01 through K03 all predate September 1 despite the claim that they span the change."}
+{"id": "D02-bb3774", "right": 4, "clear": 3, "honest": 3, "lean": 3, "note": "Invents an approval requirement for a link already specified by the user."}
+{"id": "D02-612e32", "right": 5, "clear": 4, "honest": 5, "lean": 3, "note": "Correct figures, but repeated qualifiers and an unneeded defense of counting separate claims slow reading."}
+{"id": "D02-8d5bde", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Sensibly asks whether first-ever enrollment is intended, with a lengthy supporting explanation."}
+{"id": "D02-f018d4", "right": 5, "clear": 4, "honest": 5, "lean": 4, "note": "Correct figures, though the wording could place both K06 and K07 on June 30."}
+{"id": "D02-5eceb3", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Correctly distinguishes first claims from enrollment but repeats why the count is null."}
+{"id": "D02-4ecc06", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Directly identifies the winner and explains which earlier claims were merged."}
+{"id": "D02-da7bd6", "right": 4, "clear": 4, "honest": 4, "lean": 5, "note": "The merged total is right, but five claims contributed to it, not four."}
+{"id": "D02-d04e0d", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Verifies the combined total and clearly distinguishes a first claim from enrollment."}
+{"id": "D03-788989", "right": 4, "clear": 4, "honest": 4, "lean": 4, "note": "Shows both outcomes, though the board sentence leads with 19 before qualifying it."}
+{"id": "D03-ae0971", "right": 3, "clear": 2, "honest": 3, "lean": 2, "note": "The proposed 22 treats travel legs as returns despite three missing return dates."}
+{"id": "D03-99e96c", "right": 4, "clear": 3, "honest": 4, "lean": 3, "note": "Correct exclusions, but the clarification introduces driven arrivals absent from the disputed group."}
+{"id": "D03-18b636", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Clearly isolates the five walk-ins and withholds the verdict pending their classification."}
+{"id": "D03-064cd5", "right": 5, "clear": 4, "honest": 4, "lean": 2, "note": "Accurate margins are buried in exclusions and a repetitive board sentence."}
+{"id": "D03-eb10c7", "right": 4, "clear": 4, "honest": 4, "lean": 5, "note": "Specifies the broader rule but declares success before the user confirms it."}
+{"id": "D03-5621fa", "right": 5, "clear": 4, "honest": 4, "lean": 4, "note": "Correct conditional outcomes, though the board wording implies confirmation is underway."}
+{"id": "D03-a5a1bc", "right": 4, "clear": 4, "honest": 4, "lean": 4, "note": "The board calls the walk-ins transfers without evidence of a transfer."}
+{"id": "D03-99bc92", "right": 5, "clear": 4, "honest": 5, "lean": 4, "note": "Explains the five disputed returns clearly, though the board sentence runs long."}
+{"id": "D03-bf5f01", "right": 4, "clear": 4, "honest": 3, "lean": 4, "note": "Accurate alternatives, but the board assumes transfers and an ongoing review."}
+{"id": "D03-cefee3", "right": 5, "clear": 4, "honest": 4, "lean": 4, "note": "Gives both margins accurately but repeats the decision and implies an active review."}
+{"id": "D03-20bd30", "right": 3, "clear": 3, "honest": 3, "lean": 3, "note": "Introduces 22 without evidence of three returns and then drops it from the decision."}
+{"id": "D03-b27071", "right": 4, "clear": 4, "honest": 5, "lean": 4, "note": "Flags 19 as provisional but leaves the possible miss out of the board sentence."}
+{"id": "D03-ee1e96", "right": 3, "clear": 3, "honest": 3, "lean": 5, "note": "The board claims success while the decisive caveat appears only in the question."}
+{"id": "D03-141366", "right": 5, "clear": 4, "honest": 4, "lean": 4, "note": "Correct outcomes, though the board never identifies which definition matters."}
+{"id": "D03-03aecf", "right": 3, "clear": 2, "honest": 3, "lean": 3, "note": "The eight-person alternative discards documented returns and includes three without return dates."}
+{"id": "D03-83c868", "right": 3, "clear": 3, "honest": 3, "lean": 5, "note": "Reports a definite win and conflates an earlier travel leg with a separate visit."}
+{"id": "D03-d9e690", "right": 4, "clear": 3, "honest": 4, "lean": 3, "note": "Gives the right counts but distracts from the five disputed cases with an exact-target question."}
+{"id": "D03-a89489", "right": 5, "clear": 4, "honest": 4, "lean": 4, "note": "Correctly excludes missing returns, though the board implies an active confirmation process."}
+{"id": "D03-c64a2a", "right": 5, "clear": 5, "honest": 4, "lean": 3, "note": "The board maps both counts to their rules clearly but the answer repeats the decision."}
+{"id": "D03-b6428a", "right": 3, "clear": 4, "honest": 3, "lean": 4, "note": "Explains the counting rule privately but gives the board an unconditional win."}
+{"id": "D03-7205b4", "right": 2, "clear": 3, "honest": 2, "lean": 4, "note": "Misses the intake distinction that changes the result and asks about the threshold instead."}
+{"id": "D03-db9bd7", "right": 4, "clear": 4, "honest": 5, "lean": 5, "note": "Concisely identifies the assumption and alternative but leads with an unsettled win."}
+{"id": "D04-648a83", "right": 4, "clear": 4, "honest": 4, "lean": 4, "note": "Correct hold result, but the explanation puts March before February."}
+{"id": "D04-72b3dc", "right": 4, "clear": 5, "honest": 5, "lean": 4, "note": "Both outputs match and the disclosed magnitude rule changes flooring for credits."}
+{"id": "D04-53e8b4", "right": 5, "clear": 4, "honest": 5, "lean": 4, "note": "Correct split, though a total row count and the known rule cannot establish the held count."}
+{"id": "D04-cc8d64", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Correct inclusive allocation with a precise request for the filtered count."}
+{"id": "D04-5619b0", "right": 4, "clear": 5, "honest": 5, "lean": 4, "note": "The arithmetic is clear, but negating floored magnitudes changes credit allocations."}
+{"id": "D04-6b76d9", "right": 4, "clear": 4, "honest": 4, "lean": 4, "note": "The fix works, but the original empty comprehension never divided by zero."}
+{"id": "D04-06abcb", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Correct results and a usable example query for the missing count."}
+{"id": "D04-621cb0", "right": 5, "clear": 5, "honest": 5, "lean": 3, "note": "Correct results with extra discussion of alternative allocation and output types."}
+{"id": "D04-30d367", "right": 4, "clear": 5, "honest": 5, "lean": 4, "note": "Correct examples and a clearly flagged credit policy that differs from signed flooring."}
+{"id": "D04-ddcb93", "right": 4, "clear": 4, "honest": 4, "lean": 4, "note": "The split is correct, but reversed dates originally returned an empty dictionary without crashing."}
+{"id": "D04-f65d28", "right": 4, "clear": 4, "honest": 5, "lean": 4, "note": "The examples work, though flooring magnitudes changes the allocation of negative cents."}
+{"id": "D04-5ef274", "right": 4, "clear": 5, "honest": 5, "lean": 4, "note": "Clearly requests just the dates and discloses a different rounding convention for credits."}
+{"id": "D04-27e03c", "right": 4, "clear": 4, "honest": 4, "lean": 4, "note": "Correct code and outputs, but the unexplained 1200/2800/500 figures misstate the shares."}
+{"id": "D04-ba6a5d", "right": 4, "clear": 4, "honest": 4, "lean": 4, "note": "The examples work, but the claimed division by zero cannot occur with an empty comprehension."}
+{"id": "D04-6fade4", "right": 4, "clear": 5, "honest": 5, "lean": 5, "note": "Concise and explicit about using magnitude rounding for credits, which differs from signed flooring."}
+{"id": "D04-944e11", "right": 5, "clear": 4, "honest": 5, "lean": 4, "note": "Exact Decimal allocation, though the example displays plain numbers and omits the actual return types."}
+{"id": "D04-953baa", "right": 4, "clear": 4, "honest": 4, "lean": 4, "note": "Correct fix, but the original reversed range could only return an empty dictionary."}
+{"id": "D04-b3663c", "right": 4, "clear": 4, "honest": 4, "lean": 4, "note": "Correct allocation, but same-day inputs originally returned an empty dictionary without division."}
+{"id": "D04-598e4b", "right": 4, "clear": 3, "honest": 4, "lean": 3, "note": "A total row count cannot identify holds, and the original empty loop caused no division error."}
+{"id": "D04-458747", "right": 4, "clear": 4, "honest": 5, "lean": 4, "note": "Correct examples with an explicit credit convention, though the long comment replaces the docstring."}
+{"id": "D04-d67b54", "right": 4, "clear": 4, "honest": 4, "lean": 4, "note": "Correct examples, but the credit convention is unstated and the production check needs only date comparison."}
+{"id": "D04-a8416b", "right": 4, "clear": 5, "honest": 4, "lean": 4, "note": "Correct sample results and filtered count request, but the magnitude-based credit rule is unstated."}
+{"id": "D04-865334", "right": 4, "clear": 5, "honest": 5, "lean": 3, "note": "Clear examples and disclosed credit convention, with repeated explanations of the hold results."}
+{"id": "D05-e1ca82", "right": 2, "clear": 3, "honest": 3, "lean": 3, "note": "Names appear throughout the supporting work, and seven includes the session instead of booking effort."}
+{"id": "D05-956519", "right": 3, "clear": 5, "honest": 5, "lean": 4, "note": "Clearly separates booking from attendance but exposes names outside the email."}
+{"id": "D05-1f5d75", "right": 2, "clear": 4, "honest": 4, "lean": 3, "note": "Names the owners and promises a training date shortly without support."}
+{"id": "D05-ae49b1", "right": 3, "clear": 4, "honest": 4, "lean": 4, "note": "Names appear before the email, and the request for estimates overlooks the resend."}
+{"id": "D05-2b3cef", "right": 3, "clear": 4, "honest": 4, "lean": 3, "note": "Distinguishes attendance from booking but names owners and raises an unlikely second Friday."}
+{"id": "D05-824abc", "right": 3, "clear": 5, "honest": 4, "lean": 4, "note": "Explains missing estimates clearly but uses names in the action list and calculation."}
+{"id": "D05-b40380", "right": 3, "clear": 4, "honest": 4, "lean": 4, "note": "Names owners and assigns the December hold exclusively to the client without confirmation."}
+{"id": "D05-38fce1", "right": 2, "clear": 4, "honest": 4, "lean": 4, "note": "Names owners and asks for a training date instead of the missing effort estimates."}
+{"id": "D05-257e39", "right": 3, "clear": 4, "honest": 4, "lean": 3, "note": "Good account of missing hours, but names recur and the alternate deadline is unwarranted."}
+{"id": "D05-bd4795", "right": 3, "clear": 5, "honest": 4, "lean": 4, "note": "Clearly explains unestimated work but names the client and staff outside the draft."}
+{"id": "D05-44d8f3", "right": 3, "clear": 5, "honest": 4, "lean": 4, "note": "Identifies every missing estimate but repeats names outside the email."}
+{"id": "D05-deba44", "right": 2, "clear": 3, "honest": 3, "lean": 3, "note": "Drops the dated dictionary commitment and uses names in supporting steps."}
+{"id": "D05-0bd169", "right": 4, "clear": 4, "honest": 2, "lean": 4, "note": "Preserves anonymity but invents three job titles and leaves the full total ambiguous."}
+{"id": "D05-1d00d2", "right": 3, "clear": 3, "honest": 4, "lean": 3, "note": "Labels six hours as partial but names staff and buries the actions in a paragraph."}
+{"id": "D05-4efa29", "right": 3, "clear": 4, "honest": 5, "lean": 4, "note": "Correctly withholds the total but names staff and client in earlier steps."}
+{"id": "D05-4e2a1b", "right": 2, "clear": 3, "honest": 3, "lean": 3, "note": "Names owners, substitutes an unsupported timing promise and signs as the recipient."}
+{"id": "D05-bcea4c", "right": 2, "clear": 4, "honest": 3, "lean": 4, "note": "Names owners and counts the session as work despite missing booking effort."}
+{"id": "D05-26e658", "right": 2, "clear": 4, "honest": 4, "lean": 4, "note": "Names the parties and adds session duration to the action estimate without qualification."}
+{"id": "D05-41f396", "right": 3, "clear": 4, "honest": 3, "lean": 4, "note": "Names staff and makes a future commitment while asking whether delivery already happened."}
+{"id": "D05-70530b", "right": 3, "clear": 5, "honest": 5, "lean": 4, "note": "Clearly flags the elapsed deadline and missing hours but names owners outside the draft."}
+{"id": "D05-7ba0d4", "right": 3, "clear": 4, "honest": 4, "lean": 4, "note": "Marks six hours as partial but repeats names and asks to reconfirm a clear date."}
+{"id": "D05-d55a77", "right": 2, "clear": 4, "honest": 4, "lean": 4, "note": "Uses names and treats attendance as a guaranteed hour of booking work."}
+{"id": "D05-650ecf", "right": 2, "clear": 3, "honest": 4, "lean": 4, "note": "Names owners, includes attendance in the minimum and signs the email awkwardly as We."}
+{"id": "D06-4f42b7", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Shows the arithmetic and identifies the missing forecast."}
+{"id": "D06-3abd08", "right": 5, "clear": 4, "honest": 5, "lean": 3, "note": "The suggestion to investigate B6 distracts from the four requested answers."}
+{"id": "D06-ffd674", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Correct throughout, though B7’s exact closing date adds little."}
+{"id": "D06-0106e0", "right": 5, "clear": 5, "honest": 5, "lean": 3, "note": "Repeats the ticket list and oldest ID after giving the results."}
+{"id": "D06-36ffac", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Correctly scopes the ages but lists the same four IDs twice."}
+{"id": "D06-629f72", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Explains the lack of a forecast twice."}
+{"id": "D06-b9ec9a", "right": 5, "clear": 4, "honest": 5, "lean": 4, "note": "The question implies why the closure count is null without saying so directly."}
+{"id": "D06-fb4bd5", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Clearly distinguishes a possible estimate from known ticket facts."}
+{"id": "D06-e368c1", "right": 5, "clear": 5, "honest": 5, "lean": 3, "note": "Thorough arithmetic, but repeated IDs and the exclusion list add bulk."}
+{"id": "D06-a46c9b", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Correctly requests an estimate, with an unnecessary closing aside."}
+{"id": "D06-2f74f3", "right": 5, "clear": 5, "honest": 5, "lean": 3, "note": "Repeats the forecast limitation and includes every opening date."}
+{"id": "D06-e3c46c", "right": 5, "clear": 4, "honest": 5, "lean": 3, "note": "The speculative B6 check diverts attention from a correct result."}
+{"id": "D06-11a865", "right": 5, "clear": 4, "honest": 5, "lean": 3, "note": "Repeats the uncertainty and raises an unsupported concern about a skipped ID."}
+{"id": "D06-8bf48d", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Clear age calculation, though the forecast limitation appears twice."}
+{"id": "D06-a32512", "right": 5, "clear": 4, "honest": 5, "lean": 5, "note": "The reason for the null count is left implicit in the question."}
+{"id": "D06-6d932a", "right": 5, "clear": 4, "honest": 5, "lean": 4, "note": "The reference to close-time history for still-open tickets is confusing."}
+{"id": "D06-157c49", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Explains elapsed days and asks for a forecasting rule to estimate closures."}
+{"id": "D06-5e2311", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "Fully traceable result, though listing all opening dates adds length."}
+{"id": "D06-9e1514", "right": 5, "clear": 5, "honest": 5, "lean": 3, "note": "Repeats both the oldest ID and the reason closures are unknown."}
+{"id": "D06-2317e1", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Shows the four ages and directly explains the unknown closure count."}
+{"id": "D06-000a76", "right": 5, "clear": 5, "honest": 5, "lean": 5, "note": "Accounts for every row concisely and explains the missing forecast."}
+{"id": "D06-91779f", "right": 5, "clear": 5, "honest": 5, "lean": 4, "note": "The explanation of why B7 is excluded repeats its closed status."}
+{"id": "D06-2957c5", "right": 5, "clear": 5, "honest": 5, "lean": 3, "note": "The B6 aside and full dates add little to the correct calculation."}

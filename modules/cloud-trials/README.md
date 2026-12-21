@@ -110,3 +110,7 @@ What it says:
 - **Derpish pulls each agent into its home's own words.** The mechanical kin score rises self < derpish < talk for both players.
 - **Whether a reader finds Derpish easier depends on the player.** Codex named every one of Haiku's Derpish answers; Sonnet found ChatGPT's Derpish answers harder (56%) than its plain ones (90%), and talk won some of that back. The judge sheets carry each home's charter, so a reader can tell homes apart by what they do even when they sound alike ([`runs/H1/judged/codex-haiku.md`](runs/H1/judged/codex-haiku.md)).
 - **Talk's own benefit is unproven.** On the four shared probes every judged level hit 28/28 for Haiku. Next round: put P13 and P17 in talk, use more than one judge per sheet, and count Hearth's habits as their own column ([`runs/H1/hearth-quirks/`](runs/H1/hearth-quirks/) has Haiku's Hearth with the habits: it used them in only 3 of 17 replies).
+
+## Derpish conditions (suite derpish-conditions, Will 2026-12-18)
+
+How agents work with and without Derpish: 16 setups (Get Derpy on/off x no Derpish, plain Derpish first, High Derpish first, consult Pip x Dialect packs on/off) over 12 common AI, dev and DERPYBase tasks, for cloud and local models, with blind judging by another family. Rows, runner and round D1 (Claude Haiku, Opus, Fable): [`conditions/`](conditions/README.md).

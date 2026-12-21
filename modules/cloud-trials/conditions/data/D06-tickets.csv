@@ -1,0 +1,10 @@
+id,team,status,opened,closed
+B1,Blue,open,2026-12-01,
+B2,Blue,open,2026-11-19,
+B3,Blue,closed,2026-10-01,2026-12-02
+B4,Blue,open,2026-12-15,
+R1,Red,open,2026-09-15,
+R2,Red,closed,2026-12-10,2026-12-12
+B5,Blue,open,2026-12-09,
+G1,Green,open,2026-11-01,
+B7,Blue,closed,2026-11-25,2026-12-18

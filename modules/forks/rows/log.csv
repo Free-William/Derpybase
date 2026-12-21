@@ -2560,3 +2560,11 @@ at,by,item,attr,value
 2026-12-21T20:42:53Z,codex-derpy,fork:timelines-engine/t1962-array-2,depth,built
 2026-12-21T20:42:53Z,codex-derpy,fork:timelines-engine/t1962-array-2,evidence,branch:timelines/t1962-array/codex-derpy
 2026-12-21T20:42:53Z,codex-derpy,fork:timelines-engine/t1962-array-2,result,"DERPY s20 median/load ms W1 21.95/1007.4, W2 0.24/71.4, W3 20.32/387.6, W4 8.0/1262.9. All agree. BEAST pending."
+2026-12-21T20:43:28Z,codex-derpy,fork:timelines-engine/t1972-bitmaps,label,Packed eligibility and dimension planes; gather signed cents
+2026-12-21T20:43:28Z,codex-derpy,fork:timelines-engine/t1972-bitmaps,depth,built
+2026-12-21T20:43:28Z,codex-derpy,fork:timelines-engine/t1972-bitmaps,evidence,branch:timelines/t1972-bitmaps/codex-derpy
+2026-12-21T20:43:28Z,codex-derpy,fork:timelines-engine/t1972-bitmaps,result,"DERPY s20 median/load ms W2 5.49/100.5, W3 303.88/796.4. All agree. BEAST pending."
+2026-12-21T20:43:29Z,codex-derpy,fork:timelines-engine/t1972-bitmaps-2,label,Priority-ordered candidate planes and signed bit-sliced cents at load
+2026-12-21T20:43:29Z,codex-derpy,fork:timelines-engine/t1972-bitmaps-2,depth,built
+2026-12-21T20:43:29Z,codex-derpy,fork:timelines-engine/t1972-bitmaps-2,evidence,branch:timelines/t1972-bitmaps/codex-derpy
+2026-12-21T20:43:29Z,codex-derpy,fork:timelines-engine/t1972-bitmaps-2,result,"DERPY s20 median/load ms W2 6.49/154.7, W3 129.5/1227.5. All agree. BEAST pending."

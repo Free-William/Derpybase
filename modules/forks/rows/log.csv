@@ -2017,3 +2017,152 @@ at,by,item,attr,value
 2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,chose,paper
 2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,why,More people fit at a glance in the timesheet. Night remains selectable.
 2026-12-21T00:25:00Z,codex/workouts,fork:workouts-beast,status,chosen
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million,ask,"Where does Studio's compute for a million-row dashboard run: in the tab on Derpish WebAssembly, on a server, or in plain JavaScript?"
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million,where,thread:explore-in-browser-speed
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million,area,studio
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million,stakes,reversible
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million,status,open
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million/wasm-in-tab,label,Derpish rows compiled to one WebAssembly module; lanes and bit planes in its memory; every interaction re-runs the rules in the tab
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million/wasm-in-tab,depth,built
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million/wasm-in-tab,evidence,branch:claude/studio-million-rows
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million/server-roundtrip,label,Keep rows on a server (DuckDB) and send tallies to the page per interaction
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million/server-roundtrip,depth,named
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million/server-roundtrip,evidence,branch:claude/studio-million-rows
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million/plain-js,label,The same rules hand-written as JavaScript loops over typed arrays
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million/plain-js,depth,named
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million/plain-js,evidence,branch:claude/studio-million-rows
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million/webgpu,label,Tallies and marks as WebGPU compute (bounty M3)
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million/webgpu,depth,named
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million/webgpu,evidence,branch:claude/studio-million-rows
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million,chose,wasm-in-tab
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million,why,"Built and measured: 1M rows first paint 0.4-0.6 s, a rule re-run 3-4 ms, a cross-filtered refresh 20-30 ms of compute, 0 wrong answers. Exploratory only: not wired into Studio until the translation layer is hardened."
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million,status,chosen
+2026-12-18T21:38:14Z,claude/studio-million-rows,fork:studio-wasm-million/wasm-in-tab,verdict,chosen
+2026-12-18T21:38:15Z,claude/studio-million-rows,fork:studio-wasm-million/server-roundtrip,verdict,saved
+2026-12-18T21:38:15Z,claude/studio-million-rows,fork:studio-wasm-million/server-roundtrip,revisit_if,extracts pass the tab's memory ceiling (~50M rows) or rights must cut rows before they leave
+2026-12-18T21:38:15Z,claude/studio-million-rows,fork:studio-wasm-million/plain-js,verdict,saved
+2026-12-18T21:38:15Z,claude/studio-million-rows,fork:studio-wasm-million/plain-js,revisit_if,"a host refuses WebAssembly; the brush filter (a JS loop, 14 ms/1M) is the first data point"
+2026-12-18T21:38:15Z,claude/studio-million-rows,fork:studio-wasm-million/webgpu,verdict,saved
+2026-12-18T21:38:15Z,claude/studio-million-rows,fork:studio-wasm-million/webgpu,revisit_if,"M3 lands, or tallies stay the largest compute cost"
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks,ask,How does Studio draw a mark per row at a million rows?
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks,where,thread:explore-in-browser-speed
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks,area,studio
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks,stakes,reversible
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks,status,open
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks/webgl,label,"WebGL points, one state byte a row uploaded per change"
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks/webgl,depth,tried
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks/webgl,evidence,branch:claude/studio-million-rows
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks/canvas-raster,label,CPU raster into ImageData (counts per pixel and state)
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks/canvas-raster,depth,tried
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks/canvas-raster,evidence,branch:claude/studio-million-rows
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks/svg,label,"SVG circles (capped at 20,000)"
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks/svg,depth,tried
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks/svg,evidence,branch:claude/studio-million-rows
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks,chose,webgl
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks,why,"Only GPU drawing can keep up past 1M marks; on a CPU-only box (SwiftShader) it was 140-270 ms vs canvas 50-80 ms, so real-GPU numbers decide; take B defaults to canvas so both stay exercised"
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks,status,chosen
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks/webgl,verdict,chosen
+2026-12-18T21:38:16Z,claude/studio-million-rows,fork:studio-million-marks/canvas-raster,verdict,saved
+2026-12-18T21:38:17Z,claude/studio-million-rows,fork:studio-million-marks/canvas-raster,revisit_if,"no WebGL, or real-GPU runs show WebGL no faster"
+2026-12-18T21:38:17Z,claude/studio-million-rows,fork:studio-million-marks/svg,verdict,saved
+2026-12-18T21:38:17Z,claude/studio-million-rows,fork:studio-million-marks/svg,revisit_if,"under ~20k marks, where SVG keeps hover and accessibility for free"
+2026-12-18T21:38:17Z,claude/studio-million-rows,fork:studio-million-tally,ask,How do cross-filter counts get tallied per tile?
+2026-12-18T21:38:17Z,claude/studio-million-rows,fork:studio-million-tally,where,thread:explore-in-browser-speed
+2026-12-18T21:38:17Z,claude/studio-million-rows,fork:studio-million-tally,area,derpish
+2026-12-18T21:38:17Z,claude/studio-million-rows,fork:studio-million-tally,stakes,reversible
+2026-12-18T21:38:17Z,claude/studio-million-rows,fork:studio-million-tally,status,open
+2026-12-18T21:38:17Z,claude/studio-million-rows,fork:studio-million-tally/plane-tallies,label,One plane AND and one r_tally pass per state
+2026-12-18T21:38:17Z,claude/studio-million-rows,fork:studio-million-tally/plane-tallies,depth,tried
+2026-12-18T21:38:17Z,claude/studio-million-rows,fork:studio-million-tally/plane-tallies,evidence,branch:claude/studio-million-rows
+2026-12-18T21:38:17Z,claude/studio-million-rows,fork:studio-million-tally/keyed-tally,label,"A state lane, then one r_tally pass with key = state (same backends.csv row)"
+2026-12-18T21:38:17Z,claude/studio-million-rows,fork:studio-million-tally/keyed-tally,depth,tried
+2026-12-18T21:38:17Z,claude/studio-million-rows,fork:studio-million-tally/keyed-tally,evidence,branch:claude/studio-million-rows
+2026-12-18T21:38:18Z,claude/studio-million-rows,fork:studio-million-tally,chose,keyed-tally
+2026-12-18T21:38:18Z,claude/studio-million-rows,fork:studio-million-tally,why,30 -> 24 ms at 1M with the unchanged tally row; next step is one pass for all tiles
+2026-12-18T21:38:18Z,claude/studio-million-rows,fork:studio-million-tally,status,chosen
+2026-12-18T21:38:18Z,claude/studio-million-rows,fork:studio-million-tally/keyed-tally,verdict,chosen
+2026-12-18T21:38:18Z,claude/studio-million-rows,fork:studio-million-tally/plane-tallies,verdict,saved
+2026-12-18T21:38:18Z,claude/studio-million-rows,fork:studio-million-tally/plane-tallies,revisit_if,a tile needs a plane no state lane can hold
+2026-12-18T23:14:16Z,claude/studio-million-rows,fork:studio-scale-layer,ask,How does the cross-source semantic layer reach time-valid tall attributes for member-month questions?
+2026-12-18T23:14:16Z,claude/studio-million-rows,fork:studio-scale-layer,where,thread:explore-in-browser-speed
+2026-12-18T23:14:16Z,claude/studio-million-rows,fork:studio-scale-layer,stakes,reversible
+2026-12-18T23:14:16Z,claude/studio-million-rows,fork:studio-scale-layer,status,open
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer,area,derpish
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/asof,label,Range join to the tall table inside every query
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/asof,depth,tried
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/asof,evidence,branch:claude/studio-million-rows
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/asof,result,"S=10 4 threads: slowest 190 ms; always current, no build"
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/asof,verdict,saved
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/asof,revisit_if,attributes change faster than a fold can rebuild
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/snapshot,label,"Member-month attribute table built once, measures join to it"
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/snapshot,depth,tried
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/snapshot,evidence,branch:claude/studio-million-rows
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/snapshot,result,slower than asof (272 vs 190 ms at S=10); ENUM packing only 15% better
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/snapshot,verdict,saved
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/snapshot,revisit_if,a question needs attributes for months with no events
+2026-12-18T23:14:18Z,claude/studio-million-rows,fork:studio-scale-layer/folded,label,"Claims folded to robot x service month beside the attributes, at their shared grain"
+2026-12-18T23:14:18Z,claude/studio-million-rows,fork:studio-scale-layer/folded,depth,tried
+2026-12-18T23:14:18Z,claude/studio-million-rows,fork:studio-scale-layer/folded,evidence,branch:claude/studio-million-rows
+2026-12-18T23:14:18Z,claude/studio-million-rows,fork:studio-scale-layer/folded,result,"5x faster on member-month questions (37 ms at S=10, 4 threads); answers only Q1/Q5 so far"
+2026-12-18T23:14:18Z,claude/studio-million-rows,fork:studio-scale-layer,chose,folded
+2026-12-18T23:14:18Z,claude/studio-million-rows,fork:studio-scale-layer,why,Same answers as asof at every scale; the only strategy under 100 ms at S=10 in a browser tab; others kept as the fallback the layer picks when the fold lacks a measure
+2026-12-18T23:14:18Z,claude/studio-million-rows,fork:studio-scale-layer,status,chosen
+2026-12-18T23:14:18Z,claude/studio-million-rows,fork:studio-scale-layer/folded,verdict,chosen
+2026-12-18T23:14:18Z,claude/studio-million-rows,fork:studio-scale-layer/folded,verdict,chosen
+2026-12-18T23:44:14Z,claude/studio-million-rows,fork:studio-scale-layer/rolled,label,Each additive measure summed once per roll in rolls.csv; questions sum small tables
+2026-12-18T23:44:14Z,claude/studio-million-rows,fork:studio-scale-layer/rolled,depth,tried
+2026-12-18T23:44:14Z,claude/studio-million-rows,fork:studio-scale-layer/rolled,evidence,branch:claude/studio-million-rows
+2026-12-18T23:44:14Z,claude/studio-million-rows,fork:studio-scale-layer/rolled,result,5 of 6 questions 7-30 ms at a million robots (asof 0.4-3.9 s); 3.84M roll rows; 38 s build
+2026-12-18T23:44:14Z,claude/studio-million-rows,fork:studio-scale-layer/rolled,verdict,saved
+2026-12-18T23:44:14Z,claude/studio-million-rows,fork:studio-scale-layer/rolled,revisit_if,a dimension no roll holds
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer/best,label,"Rolls when every measure is additive, the fold when a distinct count needs robots"
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer/best,depth,tried
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer/best,evidence,branch:claude/studio-million-rows
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer/best,result,0 differences from asof in 788 native runs and in the tab; Q3 0.6 s at a million robots is the one slow spot
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer,chose,best
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer,why,Fastest that answers every question with the asof answer; rolls also fit a browser tab (265 MB for a million robots)
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer,status,chosen
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer/best,verdict,chosen
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer/best,verdict,chosen
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer/folded,verdict,saved
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games,ask,"Can a game be mostly the live dashboard itself, at in-tab speed?"
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games,where,thread:explore-in-browser-speed
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games,stakes,reversible
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games,status,open
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games/play-mode,label,Play button turns the dashboard into timed rounds from rounds.csv with a hot-cold meter
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games/play-mode,depth,tried
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games/play-mode,evidence,branch:claude/studio-million-rows
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games/play-mode,result,"5 rounds, a scripted player wins all in both takes; no new engine"
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games/separate-game,label,A separate game page with its own board and rules
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games/separate-game,depth,named
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games/separate-game,evidence,thread:explore-in-browser-speed
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games/separate-game,verdict,saved
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games/separate-game,revisit_if,a game needs a board that isn't a chart
+2026-12-19T00:06:03Z,claude/studio-million-rows,fork:studio-data-games,chose,play-mode
+2026-12-19T00:06:03Z,claude/studio-million-rows,fork:studio-data-games,why,"The viz stays the board, rounds are rows, and every move costs the same few ms on a million rows"
+2026-12-19T00:06:03Z,claude/studio-million-rows,fork:studio-data-games,status,chosen
+2026-12-19T00:06:03Z,claude/studio-million-rows,fork:studio-data-games/play-mode,verdict,chosen
+2026-12-19T00:06:03Z,claude/studio-million-rows,fork:studio-data-games/play-mode,verdict,chosen
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom,ask,"Where does each level of the patient zoom get its rows: in the tab, or one query per level?"
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom,where,thread:explore-in-browser-speed
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom,stakes,reversible
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom,status,open
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom/query-per-level,label,"Local DuckDB answers each level from the cheapest shape: rolls, fold, then raw rows"
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom/query-per-level,depth,tried
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom/query-per-level,evidence,branch:claude/studio-million-rows
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom/all-in-tab,label,Every level from rows held in the browser tab (DuckDB-WASM)
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom/all-in-tab,depth,named
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom/all-in-tab,evidence,thread:explore-in-browser-speed
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom/prefetch-next,label,Query per level plus prefetching the likeliest next level on hover
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom/prefetch-next,depth,named
+2026-12-19T19:18:34Z,claude/studio-million-rows,fork:studio-fractal-zoom/prefetch-next,evidence,thread:explore-in-browser-speed
+2026-12-19T19:18:44Z,claude/studio-million-rows,fork:studio-fractal-zoom,chose,query-per-level
+2026-12-19T19:18:44Z,claude/studio-million-rows,fork:studio-fractal-zoom,why,only shape that reaches one patient's raw rows at 1M patients today
+2026-12-19T19:18:44Z,claude/studio-million-rows,fork:studio-fractal-zoom,status,chosen
+2026-12-19T19:18:44Z,claude/studio-million-rows,fork:studio-fractal-zoom/query-per-level,verdict,chosen
+2026-12-19T19:18:48Z,claude/studio-million-rows,fork:studio-fractal-zoom/query-per-level,result,"1M patients: every level 200-285 ms click to painted warm (reduced motion), all match the answer key"
+2026-12-19T19:18:48Z,claude/studio-million-rows,fork:studio-fractal-zoom/all-in-tab,verdict,saved
+2026-12-19T19:18:48Z,claude/studio-million-rows,fork:studio-fractal-zoom/all-in-tab,result,raw rows top out at scale 10-50 in a 3 GB WASM heap; fine for Z0 from rolls only
+2026-12-19T19:18:48Z,claude/studio-million-rows,fork:studio-fractal-zoom/prefetch-next,verdict,saved
+2026-12-19T19:18:55Z,claude/studio-million-rows,fork:studio-fractal-zoom/all-in-tab,revisit_if,the browser can hold a whole county's raw rows (WASM memory64 or a smaller scale)
+2026-12-19T19:18:55Z,claude/studio-million-rows,fork:studio-fractal-zoom/prefetch-next,revisit_if,a level takes over 300 ms on a person's machine

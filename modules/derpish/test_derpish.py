@@ -2444,6 +2444,21 @@ def t61_whole_number_inputs():
        and got[2][0].kind == "cannot judge" and got[-1][0].kind == "missing"
        and [r[0] for r in sql] == [3, -1, None, None, None, None, None, None] and all(r[1] for r in sql[2:]) and sql[0][1] is None,
        "whole number field passes only exact whole numbers and holds text, blanks, 1.0 and yes/no in all three engines (B35 input gate)")
+    query = gen.to_sql(t, *key, "rows")
+    for x in (-2**63, 1 - 2**63, 2**63 - 1, "1\0a", "1\0b"):
+        db.execute("DELETE FROM rows")
+        db.execute("INSERT INTO rows VALUES (?)", (x,))
+        expected = lang.run(t, *key, {"row": {"copies": x}})
+        actual = db.execute(query).fetchone()
+        if isinstance(x, str):
+            note = "copies text hex %s is not a whole number" % x.encode().hex().upper()
+            want = (None, note)
+        elif isinstance(expected, lang.Held):
+            want = (None, expected.note)
+        else:
+            want = (expected, None)
+        ok(expected == fn({"copies": x}) and actual == want, f"whole number field preserves {x!r}")
+    db.close()
 
 
 if __name__ == "__main__":

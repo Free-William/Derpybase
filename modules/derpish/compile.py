@@ -108,11 +108,18 @@ def _input_name(name):
     return symbol + "__" if _uses_global(symbol) else symbol
 
 
+def _docstring(text):
+    # Keep ordinary exports readable and escape row text Python would reinterpret.
+    if not text.isprintable() or '"' in text or "\\" in text:
+        return repr(text)
+    return '"""%s"""' % text
+
+
 def to_python(T, program, scope):
     """A Python module that works out `program` at `scope` exactly as Derpish does."""
     tpl = templates(T, "python")
-    out = ['"""%s at %s: written from Derpish rows by modules/derpish/compile.py. Change the rows, not this file."""'
-           % (program, scope), "",
+    title = "%s at %s: written from Derpish rows by modules/derpish/compile.py. Change the rows, not this file."
+    out = [_docstring(title % (program, scope)), "",
            *["import " + mod + (" as " + alias if mod != alias else "") for mod, alias in _PY_IMPORTS], "",
            "D = dt.date", "", ""]
     for h in HELPERS:
@@ -183,16 +190,17 @@ def _py_def(T, tpl, name, scope, depth, frames):
     frames = frames + [frame]
     symbol = _inner_name(name) if depth else _outer_name(name)
     params = ", ".join(_input_name(t) for t in takes)
+    doc = _docstring("%s (%s, set at %s)" % (p["about"], p["says"], p["scope"]))
     lines = []
     if not depth:
         # Keep the exported keyword arguments. Only the implementation needs
         # safe locals, and it must live outside the wrapper's lexical scope.
         public = ", ".join(ident(t) for t in takes)
         if public != params:
-            lines += ["def %s(%s):" % (symbol, public), "    return _impl(%s)" % public, "", ""]
+            lines += ["def %s(%s):" % (symbol, public), "    " + doc, "    return _impl(%s)" % public, "", ""]
             symbol = "_impl"
     lines += ["%sdef %s(%s):" % (pad, symbol, params),
-             '%s    """%s (%s, set at %s)"""' % (pad, p["about"].replace('"', "'"), p["says"].replace('"', "'"), p["scope"])]
+              pad + "    " + doc]
     # programs this one hands on or calls, written inside it so they see its names (Derpish's rule)
     inner = []
     for s in steps:

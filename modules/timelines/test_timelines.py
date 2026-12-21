@@ -38,6 +38,9 @@ def test_rows():
             bad.append(f'{i}: owner {t["owner"]}')
     for w in rows('workloads.csv'):
         bad += [f'{w["id"]}: unknown part {x}' for x in w['parts'].split('|') if x not in parts]
+    for e in rows('pipeline.csv'):
+        if e['part'] not in parts:
+            bad.append(f'{e["id"]}: unknown part {e["part"]}')
     assert not bad, bad
 
 

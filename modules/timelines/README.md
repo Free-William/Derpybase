@@ -31,6 +31,8 @@ Beyond the robots, [`rows/datasets.csv`](rows/datasets.csv) names big, messy, re
 
 Studio itself is measured too (Will, 12-21). [`rows/interactions.csv`](rows/interactions.csv) lists the normal Tableau-style dashboard moves: open, filter, cross-highlight, drill, swap measure, tooltip, an as-of slider and a refresh. Each move is timed in the Studio suite on the big sets against the same query run straight in DuckDB, and against Tableau Desktop on BEAST where the data fits. Each row carries the time a move must beat to feel snappy. Box agents drive the GUI runs.
 
+The whole footprint goes on the ladder too, not only queries (Will, 12-21). [`rows/pipeline.csv`](rows/pipeline.csv) walks the footprint parts end to end. That covers deliveries, the dictionary and layout, and intake in three modes: virtual (views only), complete, and selective against the spine. Then the view chain, the gate with its holds, the store, promote-without-reload, the semantic model, surfaces, BI models, dashboards, exports, plugin files and receipts. Each stage is timed and checked on both boxes, for DuckDB alone and for each from-scratch try.
+
 ## The incumbents (cloud box, 4 cores, scale 20, 2026-12-21)
 
 | | DuckDB 1 thread | DuckDB 4 threads | SQLite |

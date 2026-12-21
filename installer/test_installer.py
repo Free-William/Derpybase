@@ -51,13 +51,13 @@ class ShellReinstall(unittest.TestCase):
             return src[pos:src.index(end, pos)]
 
         choices = section("# Nothing runs on its own", "\n\n")
-        script = (section("ask() {", "fetch() {") + choices + "\n" +
+        script = (section("die() ", "fetch() {") + choices + "\n" +
                   section('DERPY_HOME="$DHOME" "$PY" - "$REF"', "\nEOF\n") + "\nEOF\n")
         with tempfile.TemporaryDirectory() as home:
             config = Path(home) / "config.json"
             if raw is not None:
                 config.write_text(raw, encoding="utf-8")
-            env = dict(PATH=os.environ["PATH"], DHOME=home, YES="1", PY=sys.executable,
+            env = dict(PATH=os.environ["PATH"], DHOME=home, YES="1", PY=sys.executable, R="", X="", D="",
                        REF="master", COMMIT="test", EXTRAS_JSON="[]", WORK=home, **answers)
             subprocess.run(["sh", "-eu"], input=script, text=True, check=True, env=env,
                            capture_output=True)
@@ -81,8 +81,66 @@ class ShellReinstall(unittest.TestCase):
                                         DERPY_AUTO_UPDATE="0"), (False, True))
         self.assertEqual(self.reinstall('{"auto_update":true,"other":{"auto_update": false}}'),
                          (True, True))
-        with self.assertRaises(subprocess.CalledProcessError):
+        with self.assertRaises(subprocess.CalledProcessError) as error:
             self.reinstall('{')
+        self.assertEqual(error.exception.returncode, 1)
+        self.assertIn("cannot read the existing choices in config.json", error.exception.stderr)
+
+
+class WindowsReinstall(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("pwsh") or shutil.which("powershell"), "PowerShell needed")
+    def test_unattended_choices(self):
+        src = (HERE / "install.ps1").read_text(encoding="utf-8")
+        # Run the real choices and writer for every input in one offline PowerShell session.
+        helpers = src[src.index("function Die("):src.index('\nWrite-Host ""', src.index("function Ask("))]
+        choices = src[src.index("# Nothing runs on its own"):src.index("\nNew-Item", src.index("$Wake = Pick"))]
+        writer = src[src.index('$cfgPath = '):src.index('$env:DERPY_HOME = $DHome')]
+        script = """$ErrorActionPreference = "Stop"
+$Yes = $true
+$Extras = @()
+$Ref = $Commit = $Work = "test"
+""" + helpers + """
+$caught = $false
+foreach ($case in (Get-ChildItem -LiteralPath $PSScriptRoot -Directory)) {
+  $DHome = $case.FullName
+  try {
+""" + choices + "\n" + writer + """
+  } catch {
+    if ($case.Name -ne 'broken' -or $_.Exception.Message -notlike '*config.json*') { throw }
+    $caught = $true
+  }
+}
+if (-not $caught) { throw "malformed input was not rejected" }
+"""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            cases = {}
+            for i, sep in enumerate((": ", ":", ":\n", "\n: ")):
+                for u in (False, True):
+                    for w in (False, True):
+                        raw = json.dumps(dict(auto_update=u, wake_by_timer=w), separators=(",", sep))
+                        cases[f"case[{i}]-{u}-{w}"] = (raw, (u, w))
+            cases.update(fresh=(None, (False, False)), legacy=("{}", (True, True)),
+                         nested=('{"other":{"auto_update": false},"wake_by_timer":false}', (True, False)),
+                         nonbool=('{"auto_update":"false","wake_by_timer":null}', (False, False)),
+                         broken=("{", None))
+            for name, (raw, _) in cases.items():
+                (root / name).mkdir()
+                if raw is not None:
+                    (root / name / "config.json").write_text(raw, encoding="utf-8")
+            path = root / "test.ps1"
+            path.write_text(script, encoding="utf-8-sig")
+            env = dict(os.environ, DERPY_AUTO_UPDATE="", DERPY_WAKE="")
+            subprocess.run([shutil.which("pwsh") or shutil.which("powershell"), "-NoProfile",
+                            "-NonInteractive", "-File", str(path)], env=env, check=True)
+            for name, (raw, expected) in cases.items():
+                with self.subTest(name=name):
+                    data = (root / name / "config.json").read_text(encoding="utf-8-sig")
+                    if expected is None:
+                        self.assertEqual(data, raw)
+                    else:
+                        saved = json.loads(data)
+                        self.assertEqual((saved["auto_update"], saved["wake_by_timer"]), expected)
 
 
 class Licences(unittest.TestCase):

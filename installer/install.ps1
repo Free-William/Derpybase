@@ -86,11 +86,18 @@ foreach ($w in $With) { if ($w -notin @("everything", "postgres")) { Die "unknow
 # computer already does (a copy from before this question had both on). DERPY_AUTO_UPDATE / DERPY_WAKE answer
 # for an install with nobody at the keyboard.
 $curCfg = Join-Path $DHome "config.json"
+$cfg = @{}
 $curUpd = $false; $curWake = $false
 if (Test-Path -LiteralPath $curCfg) {
-  $raw = Get-Content -LiteralPath $curCfg -Raw
-  $curUpd = $raw -notmatch '"auto_update":\s*false'
-  $curWake = $raw -notmatch '"wake_by_timer":\s*false'
+  try {
+    $raw = [IO.File]::ReadAllText($curCfg)
+    if (-not $raw.TrimStart().StartsWith("{")) { throw "expected an object" }
+    $saved = ConvertFrom-Json -InputObject $raw -ErrorAction Stop
+    $saved.PSObject.Properties | ForEach-Object { $cfg[$_.Name] = $_.Value }
+  } catch { Die "cannot read the existing choices in config.json" }
+  # Keep the legacy default only for absent keys. A present value must be boolean true.
+  $curUpd = -not $cfg.ContainsKey("auto_update") -or ($cfg.auto_update -is [bool] -and $cfg.auto_update)
+  $curWake = -not $cfg.ContainsKey("wake_by_timer") -or ($cfg.wake_by_timer -is [bool] -and $cfg.wake_by_timer)
 }
 function Pick($envValue, $q, $default) {
   if ($envValue -match '^(1|y|yes|true)$') { return $true }
@@ -221,9 +228,7 @@ set "DERPY_HOME=%~dp0.."
 "%~dp0..\venv\Scripts\python.exe" "%~dp0..\app\installer\derpy.py" %*
 "@
 Set-Content -LiteralPath (Join-Path $Bin "derpy.cmd") -Value $cmd -Encoding ASCII
-$cfgPath = Join-Path $DHome "config.json"
-$cfg = @{}
-if (Test-Path -LiteralPath $cfgPath) { try { (Get-Content -LiteralPath $cfgPath -Raw | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $cfg[$_.Name] = $_.Value } } catch { } }
+$cfgPath = $curCfg
 $cfg["ref"] = $Ref; $cfg["commit"] = "$Commit"; $cfg["extras"] = @($Extras); $cfg["work"] = $Work
 $cfg["auto_update"] = [bool]$Upd; $cfg["wake_by_timer"] = [bool]$Wake
 # UTF-8 without a BOM (Set-Content -Encoding UTF8 adds one on Windows PowerShell 5.1)

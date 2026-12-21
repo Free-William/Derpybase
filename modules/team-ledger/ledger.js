@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var qs = new URLSearchParams(location.search);
-  var src = qs.get('data') || window.LEDGER_SRC || 'sample/ledger_data.js';
+  var src = qs.get('data') || (window.LEDGER_BASE || '') + (window.LEDGER_SRC || 'sample/ledger_data.js');
   if (!/^[\w./-]+\.js$/.test(src)) src = 'sample/ledger_data.js';  // a relative file path only, never a URL
   var s = document.createElement('script');
   s.src = src;
@@ -49,6 +49,7 @@
       b.addEventListener('click', function () { tab(b.getAttribute('data-tab')); });
     });
     usage(); legend(); grid(); tab('members');
+    if (window.LEDGER_AFTER) window.LEDGER_AFTER(L, {usage: usage, grid: grid, ROLE_COLOR: ROLE_COLOR, FAM_COLOR: FAM_COLOR});
   }
 
   // ------------------------------------------------------------ usage: one card per cloud AI
@@ -154,6 +155,11 @@
         var roles = {};
         cs_.forEach(function (c) { roles[c.role] = (roles[c.role] || 0) + 1; });
         var keys = Object.keys(roles), cx = lw + i * cw + cw / 2, cy = y + rh / 2, rad = 8;
+        if (window.LEDGER_CELL) {  // a look may draw the cell its own way (HUD kits): same data, its own shapes
+          var drawn = window.LEDGER_CELL({cx: cx, cy: cy, r: rad, roles: roles, total: cs_.length, member: m, task: t,
+                                         color: function (k) { return ROLE_COLOR[k] || '#888'; }, el: el});
+          if (drawn) { row.appendChild(drawn); return; }
+        }
         // a small pie of roles: each slice's angle = its share, computed here
         var a0 = -Math.PI / 2, tot = cs_.length;
         keys.forEach(function (k) {

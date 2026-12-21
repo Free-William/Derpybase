@@ -1,0 +1,39 @@
+/* HUD looks: the look's colours arrive as --bg/--panel/--ink/--muted/--line (from looks.csv) over ledger.css. */
+[data-hud]:not([data-hud=plain]) body { font-family: var(--hud-font); }
+[data-hud]:not([data-hud=plain]) .card { display: none; }
+.hud-usage { display: grid; grid-template-columns: minmax(0, 3fr) minmax(220px, 1fr); gap: 12px; align-items: stretch; }
+.hud-gauges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.hud-tile { position: relative; background: var(--panel); padding: 10px; min-height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.hud-tile:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: 2px; }
+.hud-framed { position: relative; }
+.hud-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.hud-gauge { width: 100%; max-width: 240px; height: auto; }
+.hud-big { font-size: 17px; font-weight: 700; }
+.hud-small { font-size: 11px; }
+.hud-name { font-size: 13px; font-weight: 700; letter-spacing: .02em; }
+.hud-widget { width: 100%; max-width: 260px; height: auto; image-rendering: auto; }
+.hud-cap { font-size: 11px; color: var(--muted); margin-top: 4px; }
+.hud-glow { filter: drop-shadow(0 0 4px var(--hud-accent)); }
+.hud-party { width: 100%; display: grid; gap: 6px; }
+.hud-pf { display: grid; grid-template-columns: 34px 1fr auto; gap: 2px 8px; align-items: center; font-size: 12.5px; }
+.hud-pf .hud-xp, .hud-pf .hud-quest { grid-column: 2 / 4; }
+.hud-xp { width: 100%; height: 6px; }
+.hud-quest { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hudbar { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+#hudbar button { font: inherit; font-size: 12.5px; padding: 5px 10px; min-height: 32px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 4px; cursor: pointer; transition: transform .12s ease, background .12s ease; }
+#hudbar button:hover { transform: translateY(-1px); }
+#hudbar button:active { transform: translateY(1px); }
+#hudbar button[aria-pressed=true] { background: var(--hud-accent, #2563eb); color: #000; border-color: transparent; }
+[data-hud=bridge] .viz { background: radial-gradient(ellipse at 50% 0, rgba(56,225,255,.08), transparent 60%), repeating-linear-gradient(0deg, rgba(56,225,255,.035) 0 1px, transparent 1px 3px); }
+[data-hud=party] .viz { background: radial-gradient(ellipse at 50% 20%, rgba(233,185,73,.08), transparent 70%); }
+[data-hud=pitlane] .viz { background: repeating-linear-gradient(135deg, rgba(255,255,255,.025) 0 12px, transparent 12px 24px); }
+[data-hud=command] .viz { background-image: linear-gradient(rgba(155,229,100,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(155,229,100,.05) 1px, transparent 1px); background-size: 24px 24px; }
+[data-hud=pitlane] .hud-tile { border-left: 4px solid var(--hud-accent); }
+[data-hud]:not([data-hud=plain]) .chip { color: #000; }
+[data-hud]:not([data-hud=plain]) .tabs { background: var(--panel); }
+[data-hud]:not([data-hud=plain]) .row:hover .rowbg { fill: rgba(255,255,255,.07); }
+@media (prefers-reduced-motion: reduce) { #hudbar button { transition: none; } #hudbar button:hover, #hudbar button:active { transform: none; } }
+@media (max-width: 900px) { .hud-usage, .hud-gauges { grid-template-columns: 1fr; } }
+.hud-usage { align-items: start; }
+.hud-gauges .hud-tile { min-height: 0; height: 100%; }
+[data-hud=party] .hud-gauge, [data-hud=command] .hud-gauge { max-width: none; }

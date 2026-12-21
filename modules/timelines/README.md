@@ -49,3 +49,35 @@ W1 is where the kernel's own engine (SQLite) hurts most: 80x behind DuckDB. That
 5. Fair play: report load time beside query time; a try that needs a prepared surface says so in `idea`; no try may skip the held or proposed rows the incumbent SQL handles.
 
 Nothing here replaces SQLite or DuckDB on master without Will's go.
+
+## NYC 311 snapshots
+
+Run from this directory with Python, NumPy, DuckDB and curl. Use a fresh output directory.
+For a smaller test add `--limit 1000000` to fetch one million records per source.
+Set the observed day to the date of capture. The examples use the December 21 run.
+
+```sh
+python fetch_311.py raw311
+python make_nyc_311.py --observed 2026-12-21 --out coded311 raw311/76ig-c548.csv raw311/erm2-nwe9.csv
+python bench.py --dataset nyc-311 --data coded311 --machine BEAST --reps 3
+python test_nyc_311.py
+```
+
+The two official resources cover 2010–2019 and 2020 onward. Save the fetch receipts with the
+run. Counts can change on refresh. The manifest reconciles input rows to accepted rows plus
+held rows. Inspect held.parquet for the original projected fields, file and first reason.
+No source records belong in git. Duplicate keys are all held. No winner is guessed.
+
+S1 counts requests open at the end of each local calendar day from the first accepted
+creation through observation, using half-open intervals. This cannot reveal reopenings.
+S2 returns the source status per accepted key on the observation day only. S3 folds
+case and whitespace through a mapping table. The DuckDB file keeps the original dictionaries.
+The raw integer files follow the manifest column order, with signed 64-bit request keys
+and signed 32-bit IDs and epoch days. Missing closure is the day after observation.
+
+Each worker reports peak process memory including imports, result conversion and validation.
+SQL connections open at load time and read on demand. The array variant loads just the
+columns needed before timing. Timings include ordered result consumption and hashing, which
+costs more for SQL tuples than NumPy blocks. Compare end-to-end costs before drawing engine
+conclusions. The results scale is the input row count. Use `--tries` without IDs to omit
+the array implementation, or `--incumbents duckdb` to skip SQLite.

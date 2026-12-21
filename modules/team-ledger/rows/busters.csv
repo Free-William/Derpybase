@@ -6,3 +6,5 @@ X4,"250k tokens spent on a day (12-07) with no contribution","usage shows the sp
 X5,"a task only plain code touched (cloud/9001)","its only member is team-sync: automated, no AI and no human"
 X6,"a post whose name ends in '-patch'","not credited to Mend's Patch"
 X7,"a handoff from Codex on DERPY to Antigravity on DERPY","chatgpt handed off B62, gemini received it"
+X8,"a work day names two challenge rounds; PRs name the rounds, one names a bounty too, one names another PR","WD-20261215-sample holds C70 and C71; PR 991 sits under C70; PR 992 under C71 (rounds nest before bounties); PR 993 sits under nothing (a PR never holds a PR)"
+X9,"one Codex run (100k tokens, 1,500 s) covers a bus line naming B63 and B64","B63 and B64 each get 50k tokens and 750 s from it"

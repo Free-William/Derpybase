@@ -1,0 +1,23 @@
+task,member,box,runs,tokens,seconds
+,chatgpt,beast,11.0,606433,6076
+,chatgpt,derpy,9.0,684544,3628
+,claude,beast,24.0,0,8532
+,gemini,derpy,19.0,0,15397
+B60,chatgpt,beast,2.0,288433,4162
+B61,chatgpt,beast,1.0,274124,1704
+B63,chatgpt,beast,0.5,50000,750
+B63,chatgpt,derpy,1.0,282898,1795
+B64,chatgpt,beast,1.5,361759,1959
+B65,chatgpt,derpy,1.0,103825,2056
+B68,chatgpt,derpy,1.0,45900,919
+B70,chatgpt,beast,0.5,28845,1065
+B70,chatgpt,derpy,2.0,421274,2357
+B71,gemini,derpy,1.0,0,1125
+B72,chatgpt,derpy,1.0,148299,1584
+B73,chatgpt,beast,1.5,529105,1870
+B73,gemini,derpy,1.0,0,1124
+B74,chatgpt,beast,1.0,164484,472
+B75,gemini,derpy,1.0,0,2314
+PR 911,chatgpt,beast,0.5,28845,1065
+PR 914,chatgpt,beast,0.5,142394,300
+PR 992,gemini,derpy,1.0,0,313

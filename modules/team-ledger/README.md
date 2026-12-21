@@ -12,6 +12,16 @@ Three questions, one page:
 3. **For each task, who was involved and who did what?** Each task lists every contribution in time order: who, the
    role (built, reviewed, judged, tested, handed off, received...), where it happened and the source it came from.
    A bounty or challenge rolls up its pull requests, reviews and reruns.
+4. **What did each of them spend on each task?** Each cell of the grid is a little bar graph: the top bar is what the
+   member did (contributions by role), the bottom bar what it cost (ChatGPT in tokens, Claude and Gemini in time).
+   A run's tokens and time come from the wake logs and are shared evenly over the tasks that member touched on that
+   box while the run was going (`rows/spend.csv` sets the window). Spend a run can't tie to any task stays untied,
+   never guessed onto one; `spend.csv` keeps it with an empty task.
+
+**Big tasks hold little ones.** A work day holds challenge rounds, a round or a bounty holds its pull requests
+(`rows/nesting.csv`). The strip above the grid is a zoomable icicle sized by work, tokens or time: click a band to
+zoom in, a crumb to zoom out. In the grid a big task opens in place (click its caret, or the arrow keys); while it is
+closed its cells show its parts' work faded, so nothing hides. Links can carry `?focus=C55&open=C55&size=tokens`.
 
 **A box is where, not who.** Codex on BEAST, Codex on DERPY and the web chat are all ChatGPT. Antigravity is Gemini.
 Claude Code on either box, the project threads and Fable are Claude. The old views split each agent by box; this one
@@ -29,6 +39,8 @@ keeps one member per AI and shows the box beside each thing it did. TEAM-TALK's 
 | `task_ids.csv` | what counts as a task id: PRs, challenges (C), bounties (B), bus jobs (cloud/N), process rules, work days |
 | `roles.csv` | what a contribution did, first match wins |
 | `meters.csv` | which wake-log column is whose usage |
+| `spend.csv` | the time window around a run whose posts count toward it |
+| `nesting.csv` | which kind of task holds which (a challenge holds pull requests); the first row wins between kinds |
 | `sources.csv` | every source the ledger reads and what it takes from each |
 | `busters.csv` | the synthetic cases a careless ledger gets wrong (one member on two boxes, a post ending "-patch", a task only code touched...) |
 
@@ -46,10 +58,10 @@ Open `index.html?data=PATH/ledger_data.js` to see them. With no `data`, the page
 
 ## Checks
 
-`ledger.py check DIR` runs L1-L9 on built views: exactly three cloud AIs (L1), every member has a known kind (L2), no
+`ledger.py check DIR` runs L1-L11 on built views: exactly three cloud AIs (L1), every member has a known kind (L2), no
 alias points at two members (L3), no member is a box (L4), contributions without a known member stay rare (L5), usage
 only for the cloud AIs (L6), task and member roll-ups match the contributions (L7, L8), every contribution has a role
-(L9). `test_ledger.py` checks every buster and breaks each promise once to see its check fail.
+(L9), spend by task adds back up to usage (L10), a task only sits under a kind `nesting.csv` allows (L11). `test_ledger.py` checks every buster and breaks each promise once to see its check fail.
 
 ## Not yet
 

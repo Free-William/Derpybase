@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Team ledger tests: the roster, every buster in rows/busters.csv, and the checks L1-L9 catching broken views."""
+"""Team ledger tests: the roster, every buster in rows/busters.csv, and the checks L1-L11 catching broken views."""
 import csv, os, shutil, sys, tempfile, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -72,6 +72,30 @@ class Ledger(unittest.TestCase):
         self.assertIn(("chatgpt", "handed off"), b62)
         self.assertIn(("gemini", "received"), b62)
 
+    def test_x8_big_tasks_hold_little_ones(self):
+        t = self.t
+        self.assertEqual((t["C70"]["part_of"], t["C71"]["part_of"]), ("WD-20261215-sample",) * 2)
+        self.assertEqual(t["PR 991"]["part_of"], "C70")
+        self.assertEqual(t["PR 992"]["part_of"], "C71")  # rounds nest before bounties (rows/nesting.csv order)
+        self.assertEqual(t["PR 993"]["part_of"], "")  # a pull request never holds a pull request
+        self.assertEqual((t["PR 991"]["depth"], t["WD-20261215-sample"]["parts"]), ("2", "2"))
+        wd = set(t["WD-20261215-sample"]["with_parts"].split("|"))
+        self.assertIn("gemini", wd)  # two levels down, still counted
+        for r in t.values():  # a big task's spend counts everything under it
+            self.assertGreaterEqual(int(r["tokens_all"]), int(r["tokens"]))
+
+    def test_x9_one_run_shares_its_spend(self):
+        contribs = [{"at": "2026-12-16T10:00:00Z", "member": "chatgpt", "box": "beast", "task": k, "source": "bus",
+                     "role": "claimed"} for k in ("B63", "B64")]
+        wakes = [{"at": "2026-12-16T10:20:00Z", "box": "beast", "app": "codex", "event": "done", "seconds": "1500",
+                  "usage": "100000", "usage_unit": "tokens"},
+                 {"at": "2026-12-16T23:00:00Z", "box": "beast", "app": "codex", "event": "done", "seconds": "60",
+                  "usage": "7000", "usage_unit": "tokens"}]
+        got = {r["task"]: (r["tokens"], r["seconds"]) for r in ledger.spend_by_task(wakes, contribs)}
+        self.assertEqual(got, {"B63": (50000, 750), "B64": (50000, 750), "": (7000, 60)})
+        sample = [r for r in read(os.path.join(self.out, "spend.csv")) if r["task"] in ("B63", "B64")]
+        self.assertTrue(all(int(r["tokens"]) >= 50000 for r in sample if r["box"] == "beast"), sample)
+
     def test_usage_only_for_cloud_ais_and_status_notes_credit_communities(self):
         self.assertEqual({u["member"] for u in self.u}, {"claude", "chatgpt", "gemini"})
         self.assertIn("wick", self.t["B61"]["members"].split("|"))
@@ -109,6 +133,8 @@ class Ledger(unittest.TestCase):
         mutate("tasks.csv", lambda r: [dict(x, members="claude") if x["task"] == "B90" else x for x in r], "L7")
         mutate("members.csv", lambda r: [dict(x, tasks="999") if x["member"] == "gemini" else x for x in r], "L8")
         mutate("contributions.csv", lambda r: [dict(r[0], role="")] + r[1:], "L9")
+        mutate("spend.csv", lambda r: [dict(x, tokens=str(int(x["tokens"]) * 2)) for x in r], "L10")
+        mutate("tasks.csv", lambda r: [dict(x, part_of="PR 991") if x["task"] == "PR 993" else x for x in r], "L11")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,9 @@
+check,what,how_measured,pass_when
+L1,same envelope on both paths,"e2e: seal one request, send the same bytes over the LAN path and over the postbox",the bridge answers it exactly once; the second copy is refused as a replay
+L2,home first,e2e with the LAN path up,phone requests go over the LAN path and none reach the postbox
+L3,switches on its own when away,e2e: stop the LAN path mid-session,the next request reaches the PC through the postbox within poll_seconds with no prompt or tap
+L4,switches back,e2e: start the LAN path again,requests go back to the LAN path within one minute with no prompt or tap
+L5,private addresses only,unit: start the LAN listener on a public address and on 0.0.0.0,it refuses to start; it binds only to private (RFC 1918 / ULA) or loopback addresses
+L6,strangers get nothing,unit: send the LAN listener a non-envelope and a forged envelope,it answers like the postbox (400) and runs nothing
+L7,PC stays outbound to the internet,unit: list the PC's listening sockets while paired away from home,no listener exists except on a private address
+L8,one permission at most,e2e in Chrome (LNA fork),at most one local-network permission prompt per phone; never one per request

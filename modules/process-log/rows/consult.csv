@@ -65,3 +65,4 @@ P55,consult,carry,boxes|coordinate,,"Before asking our human for a tap on BEAST,
 P56,consult,carry,model|coordinate,,"When a safety check stops a run: note what, the flag text, model, where it's saved; park it; move on. Never retry or reroute it."
 P57,consult,begin,build|decide|model|idle,run:python modules/deadends/deadends.py reopen,
 P58,spine,carry,any,run:python modules/process-log/gates.py finish --run,The gates carry the begin and finish phases of every other rule; this row only keeps the habit in the spine.
+P59,spine,carry,any,,The step check itself rides on the carry card as gates.csv step rows (G20-G23); this row places the rule.

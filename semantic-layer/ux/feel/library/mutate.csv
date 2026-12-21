@@ -1,0 +1,4 @@
+key,value
+suite,sh -c 'node test_library.js && node build.js --check && node test_fx.js'
+timeout,400
+needs,Playwright with Chromium (npm install playwright; npx playwright install chromium) or CHROME=/path/to/chrome

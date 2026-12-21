@@ -75,6 +75,7 @@
 | [Tabletop campaigns](../modules/tabletop/README.md) | Play-by-post games as rows: worlds, turns, rulings, characters and each world's in-world paper |  |
 | [Pinboard](../modules/pinboard/) | A companion: signs finished art into the portfolio with its makers and licence |  |
 | [Power BI and Tableau round trip](../docs/14-studio-bi-roundtrip.md) | Studio's layer out to both desktop tools and back, every checked value matching | [Enterprise](enterprise.md) |
+| [The engine room](../semantic-layer/ux/engines/README.md) | Studio and the BI plugins detect WebAssembly and the GPU, default to the best engine, check it against the original and fall back with a reason | [Enterprise](enterprise.md) |
 <!-- parts:end -->
 
 **Try it:** [open Studio in your browser](https://free-william.github.io/Derpybase/), or see [every feature move](../docs/gallery/studio.md).

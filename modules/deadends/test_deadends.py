@@ -53,6 +53,9 @@ class Calls(unittest.TestCase):
     def test_our_harness_is_not_the_branch(self):
         self.assertEqual(call(row(cause="harness"), row(cause="harness", family="openai", run="r2")), "not-the-branch")
 
+    def test_one_harness_row_does_not_outvote_a_witness(self):
+        self.assertEqual(call(row(), row(cause="harness", family="openai", run="r2")), "one-witness")
+
     def test_one_safety_stop_is_parked(self):
         self.assertEqual(call(row(cause="safety-stop")), "parked")
 
@@ -62,6 +65,18 @@ class Calls(unittest.TestCase):
     def test_revived_wins_when_last(self):
         self.assertEqual(call(row(cause="timeout"), row(cause="revived", run="r2")), "revived")
         self.assertEqual(call(row(cause="revived"), row(cause="timeout", family="tool", run="r2")), "one-witness")
+        self.assertEqual(call(row(cause="timeout"), row(cause="revived", run="r2"), row(cause="revived", run="r3", independent="no", source="r2")), "revived")
+
+    def test_failures_before_a_pass_are_history(self):
+        old = [row(family=f, run=f) for f in ("anthropic", "openai")]
+        self.assertEqual(call(*old, row(cause="revived", family="google", run="g"), row(family="ibm", run="i")), "one-witness")
+
+    def test_a_dependent_pass_resets_nothing(self):
+        fails = [row(family=f, run=f) for f in ("anthropic", "openai")]
+        self.assertEqual(call(*fails, row(cause="revived", run="t", independent="no", source="g")), "dead")
+
+    def test_dependent_rows_alone_are_no_witness(self):
+        self.assertEqual(call(row(independent="no", source="g")), "dependent-only")
 
     def test_a_person_saying_no(self):
         self.assertEqual(call(row(cause="refused", family="human")), "closed-by-person")

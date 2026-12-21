@@ -197,6 +197,22 @@ def m8_piles(have_duckdb):
             continue
         ok(r["wrong"] == 0, "piles: %s on %s agrees on %d/%d piles, %d held" % (r["program"], r["target"], r["agree"], r["piles"], r["held"]))
     T = workbench.language()
+    # Known keys stay sorted. Equal holds coalesce and distinct reasons keep first-seen order,
+    # even across the boundary between two 64-bit masks.
+    from datetime import date
+    first = lower.dl.Held("review receipt", "cannot judge")
+    second = lower.dl.Held("check ledger", "cannot judge")
+    missing = lower.dl.Held("no day to take the month of", "missing")
+    mixed = [{"paid": date(2024, 3, 1)}] * 63 + [{"paid": d} for d in
+             (first, None, second, first, date(2024, 2, 29), None)]
+    batches = [[], mixed, [{"paid": None}], [second], []]
+    expected = [[], [("2024-02", 1), ("2024-03", 63), (first, 2), (missing, 2), (second, 1)],
+                [(missing, 1)], [(second, 1)], []]
+    for target in (["c", "rust", "duckdb"] if have_duckdb else ["c", "rust"]):
+        program = piles.Pile(T, "count by month", workbench.SCOPE)
+        got = piles.duck(program, batches) if target == "duckdb" else piles.native(program, batches, target)
+        ok([list(g.items()) if isinstance(g, dict) else g for g in got] == expected,
+           "piles: %s counts missing and held month keys in stable order" % target)
     bills = workbench.bills(200, seed=9)
     pl = [bills[i:i + 10] for i in range(0, 200, 10)]
     want = [piles.interpreter(T, "count on time", workbench.SCOPE, p) for p in pl]
@@ -249,6 +265,66 @@ def m11_breakit():
         len(res) - len(bad), len(res), "" if fuzz.interpreter_holds() else " (interpreter predates PR 525: note, not a failure)"))
 
 
+def m12_batches_and_groups():
+    """C53 (Codex, 2026-12-19): one batch never changes how the next is read, and a group key is one kind.
+    A text batch after a day batch, on the same lowered program, gives the interpreter's answers; a month-or-text
+    group key is refused rather than split one January into two groups."""
+    import datetime
+    import fuzz
+    import piles
+    T = lower.dl.Language()
+    st = [{"name": "f_d", "word": "field", "args": 'row|"d"'}, {"name": "f_e", "word": "field", "args": 'row|"e"'},
+          {"name": "s", "word": "is", "args": "f_d|f_e"}]
+    fuzz.install(T, "m12 reuse", st, "s")
+    p = lower.Program(T, "m12 reuse", fuzz.SCOPE, "row")
+    p.encode([{"d": datetime.date(1970, 1, 1), "e": datetime.date(1970, 1, 2)}])
+    rows = [{"d": "1970-01-01", "e": "1970-01-01"}, {"d": "other", "e": "1970-01-01"}, {"d": None, "e": None}]
+    lib, bd = metal.build(metal.to_c.CWriter(p, "derpish").source(), "m12")
+    yes, known, val, _ = metal.run_c(lib.derpish, p, rows)
+    got = [p.decode("bits", metal.bit(yes, i), metal.bit(known, i), int(val[i])) for i in range(len(rows))]
+    ok(got == [fuzz.answer(T, "m12 reuse", r) for r in rows], "a text batch after a day batch reads its own codes: %s" % got)
+    T.programs[("m12 pick", fuzz.SCOPE)] = dict(program="m12 pick", scope=fuzz.SCOPE, takes="row", gives="s", says="m12", about="", source="C53")
+    T.steps[("m12 pick", fuzz.SCOPE)] = [dict(program="m12 pick", scope=fuzz.SCOPE, step=str(i), name=n, word=w, args=a) for i, (n, w, a) in enumerate(
+        [("f_c", "field", 'row|"c"'), ("f_d", "field", 'row|"d"'), ("f_t", "field", 'row|"t"'), ("m", "month of", "f_d"),
+         ("p", "at least", "f_c|0"), ("s", "either", "p|m|f_t")], 1)]
+    T.programs[("m12 tally", fuzz.SCOPE)] = dict(program="m12 tally", scope=fuzz.SCOPE, takes="rows", gives="n", says="m12", about="", source="C53")
+    T.steps[("m12 tally", fuzz.SCOPE)] = [dict(program="m12 tally", scope=fuzz.SCOPE, step=str(i), name=n, word=w, args=a) for i, (n, w, a) in enumerate(
+        [("g", "group", "rows|m12 pick"), ("n", "count each", "g")], 1)]
+    try:
+        batch = [{"c": c, "d": datetime.date(2025, 1, 1), "t": "2025-01"} for c in (1, -1)]
+        piles.native(piles.Pile(T, "m12 tally", fuzz.SCOPE), [batch], "c")
+        refused = False
+    except NotImplementedError:
+        refused = True
+    ok(refused, "a group key that may be a month or a text is refused, not split")
+
+
+def m13_booking_minutes():
+    """B35: a minute inherited through arithmetic and min/max must never decode as a text code."""
+    import fuzz
+    T = lower.dl.Language()
+    steps = [dict(name=n, word=w, args=a) for n, w, a in [
+        ("finish", "field", 'row|"finish"'), ("low", "plus", "finish|1"),
+        ("room", "at least", "60|low"), ("start", "larger of", "low|1"),
+        ("minute", "smaller of", "start|60"), ("answer", "either", 'room|minute|"full"')]]
+    fuzz.install(T, "booking", steps, "answer")
+    p = lower.Program(T, "booking", fuzz.SCOPE, "row")
+    p.encode([{"finish": None}])
+    ok(p.static_unit("minute", p.kinds) is None, "no minute type inferred from a missing input")
+    rows = [{"finish": n} for n in (0, 1, 2, 60)]
+    try:
+        p.encode(rows)
+        refused = False
+    except NotImplementedError as e:
+        refused = "can't be read back" in str(e)
+    ok(refused, "refuse minutes 1, 2, 3 sharing an answer with the text full")
+    steps[-1]["args"] = "room|minute|0"
+    fuzz.install(T, "booking", steps, "answer")
+    p = lower.Program(T, "booking", fuzz.SCOPE, "row")
+    p.encode(rows)
+    ok(p.static_unit("minute", p.kinds) == "number", "a numeric alternative keeps the minute lane numeric")
+
+
 if __name__ == "__main__":
     T = lower.dl.Language(packs=bits.PACKS)
     m1_c_agrees(T)
@@ -262,6 +338,8 @@ if __name__ == "__main__":
     m9_fuzz()
     m10_contract()
     m11_breakit()
+    m12_batches_and_groups()
+    m13_booking_minutes()
     bad = sum(1 for g, _ in RESULTS if not g)
     print("%d/%d metal checks pass" % (len(RESULTS) - bad, len(RESULTS)))
     sys.exit(1 if bad else 0)

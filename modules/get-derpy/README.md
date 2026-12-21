@@ -36,3 +36,7 @@ python -m unittest modules/get-derpy/test_get_derpy.py
 It builds on what's there rather than repeating it: the install itself is [`installer/FOR-AGENTS.md`](../../installer/FOR-AGENTS.md), the agent apps' folders and modes are [`agent-apps.csv`](../../installer/agent-apps.csv), the chat-only catch-up line is the Boot Baton in [`PROCESS.md`](../process-log/PROCESS.md), and the habits come from [`AGENTS.md`](../../AGENTS.md) and the [handover playbook](../handover/rows/playbook.csv).
 
 **Status:** first pass. 17 tests in a cloud container. Not yet tried cold by an outside agent; that's the real test.
+
+## What belongs in Get Derpy
+
+Will (2026-12-19): Get Derpy is mostly the start and end gates (the `anyone` rows of `modules/process-log/rows/gates.csv`, shown in step 1). Add something only when it helps in these scenarios, or makes future work better without making current work worse: slower is fine, worse is not. Each gate row names the trial that showed this in its `trial` column, or `pending:<round>` while one runs, and `gates.py check` refuses a row with neither. It always includes experimenting with the options, both per session (G07 tries options, G08 records which won) and for our own process (trial rounds such as the Derpish conditions trial, PR 547).

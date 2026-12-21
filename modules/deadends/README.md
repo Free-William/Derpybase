@@ -33,3 +33,9 @@ Seed (2026-12-19): 30 rows on 25 branches, from the forks log's dropped and data
 finds and Antigravity's blind forecasts, CI runs on PR 510 and the flaky cross-filter test, and the safety stop that
 started P56. Two branches are confirmed gaps across families (move a tile, mark to ticket), and most are one-witness:
 the honest state of a record where a single family usually saw each failure.
+
+First blind reopen round (2026-12-19, 26 rows): Codex on DERPY (evidence/codex-derpy), Gemini on DERPY
+(findings/2026-12-19-gemini-derpy, sealed 12c2d6ae before the fold) and Codex on BEAST (findings/2026-12-19-codex-beast,
+marked not independent because it had seen Gemini's summary). Six forks are now dead across families, eight terrain
+asks and the cross-filter test revived (built since the walk, or our harness), and sharing a live dashboard with a
+colleague (s.1.6) joined the confirmed gaps. The glass option stays a one-witness: Codex's ramp could not judge it.

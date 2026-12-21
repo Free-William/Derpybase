@@ -93,6 +93,10 @@ class Asm6502:
             return self.masks[(x[0], x[1])]
         if x[0] == "const":
             return ("imm", 0xFF if x[1] else 0)
+        if x[0] == "missing":   # not valid, and stored as 0, as in to_lang
+            return self.expr(ast.parse("~mv & cmp_eq(xm, xz)", mode="eval").body, {"mv": ("valid", x[1]), "xm": ("input", x[1]), "xz": ("const", 0)})
+        if x[0] == "tree":
+            return self.expr(x[1], x[2])
         raise ValueError(x)
 
     def expr(self, node, L):

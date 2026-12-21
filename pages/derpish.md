@@ -36,17 +36,17 @@ That keeps the infinite gaps fillable without making High Derpish a monster.
 
 Every Derpish conversation should look right spoken by tiny kaiju. A voice is rows, a skin is a thin flavour on top, and neither can change meaning: every program reads back into exactly the same rows in every voice. *Pip*, a small critter from the Green, says what it isn't sure of: "Ooh. Two answers. 14 if we go by intake. 19 if we go by any leg. Which one you mean? Pip waits! ~" A big agent relaying a tiny one quotes it word for word, and that is checked. Playful, never mocking, with a plain grown-up view one switch away.
 
-## Down to the metal (in review)
+## Down to the metal
 
-The same rows that read as English also write out as Python and SQL today: 430 of 430 answers match the interpreter. Three draft forks take them further, each held to the interpreter's answers:
+The same rows that read as English also write out as Python and SQL today: 430 of 430 answers match the interpreter. Three forks take them further, each held to the interpreter's answers; the first is merged, the other two are in review:
 
-- [Binary](https://github.com/Free-William/Derpybase/pull/511): every word a fixed code, with a *yes* plane and a *known* plane, so a held value stays held all the way down. 60,000 of 60,000 rows agree.
+- [Binary](https://github.com/Free-William/Derpybase/pull/511) (merged): every word a fixed code, with a *yes* plane and a *known* plane, so a held value stays held all the way down. 60,000 of 60,000 rows agree.
 - [Today's languages and chips](https://github.com/Free-William/Derpybase/pull/514): C, Rust, WebAssembly, ARM NEON and SVE2 (Snapdragon) and DuckDB SQL, all from template rows, all agreeing row for row. Vectorised C runs about a billion rows a second on one laptop core.
 - [Built from both ends](https://github.com/Free-William/Derpybase/pull/518): a fresh agent designed the language chips-first without seeing Derpish. Comparing the two found sums that silently wrapped on every back end; the fix is rows, and "build from both ends" became a process rule.
 
 ## Where it stands
 
-An experiment, built as a pack: nothing in the kernel changes. 229 checks pass in its own suite. No small model has been trained on its slices yet, and the metal forks are drafts. [The Derpish module](../modules/derpish/README.md) has every program in its own words, the checks, and what isn't done.
+An experiment, built as a pack: nothing in the kernel changes. 241 checks pass in its own suite. No small model has been trained on its slices yet, and two of the metal forks are still in review. [The Derpish module](../modules/derpish/README.md) has every program in its own words, the checks, and what isn't done.
 
 <!-- parts:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->

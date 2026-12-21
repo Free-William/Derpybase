@@ -154,40 +154,8 @@ def flag_major(R, d, n):
 # ------------------------------------------------------------------ emit: ops.csv formulas -> C or SQL text
 def formula_text(text, env):
     """An ops / lowering formula as C-like text: & | and ~x written as (all & ~x)."""
-    toks, pos = B.TOK.findall(text), [0]
-
-    def peek():
-        return toks[pos[0]] if pos[0] < len(toks) else None
-
-    def take():
-        pos[0] += 1
-        return toks[pos[0] - 1]
-
-    def atom():
-        t = take()
-        if t == "~":
-            return "(all & ~%s)" % atom()
-        if t == "(":
-            v = expr()
-            take()
-            return "(%s)" % v
-        return env[t]
-
-    def term():
-        v = atom()
-        while peek() == "&":
-            take()
-            v = "%s & %s" % (v, atom())
-        return v
-
-    def expr():
-        v = term()
-        while peek() == "|":
-            take()
-            v = "%s | %s" % (v, term())
-        return v
-
-    return expr()
+    return B.fold(text, env.__getitem__, lambda x: "(all & ~%s)" % x,
+                  lambda pairs: " & ".join(v for _, v in pairs), " | ".join, lambda v: "(%s)" % v)
 
 
 def emit(R, tree, leaf, lines, tmp):

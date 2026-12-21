@@ -273,43 +273,56 @@ def lanes_of(R, s, plane):
 TOK = re.compile(r"\s*([A-Za-z_][A-Za-z_0-9]*|[&|~()])")
 
 
-def formula(text, env):
-    """Evaluates an ops.csv bit formula (& | ~ and names) over ints; ~ is masked by env['all']."""
-    toks = TOK.findall(text)
-    pos = [0]
+def fold(text, leaf, not_, and_, or_, group=lambda v: v):
+    """Walks an ops / lowering bit formula (& | ~ ( ) and names) once; the callers say what each piece becomes.
+    and_ gets [(name or None, value)] for one AND chain, or_ gets the values of one OR chain."""
+    toks, pos = TOK.findall(text), [0]
 
     def peek():
         return toks[pos[0]] if pos[0] < len(toks) else None
 
-    def take():
-        pos[0] += 1
-        return toks[pos[0] - 1]
-
     def atom():
-        t = take()
+        t = toks[pos[0]]
+        pos[0] += 1
         if t == "~":
-            return ~atom() & env["all"]
+            return not_(atom())
         if t == "(":
-            v = expr()
-            take()
-            return v
-        return env[t]
+            v = chain()
+            pos[0] += 1
+            return group(v)
+        return leaf(t)
 
-    def term():
-        v = atom()
-        while peek() == "&":
-            take()
-            v &= atom()
+    def chain():
+        ors = []
+        while True:
+            ands = []
+            while True:
+                name = peek() if peek() not in ("~", "(") else None
+                ands.append((name, atom()))
+                if peek() != "&":
+                    break
+                pos[0] += 1
+            ors.append(and_(ands))
+            if peek() != "|":
+                return or_(ors)
+            pos[0] += 1
+
+    return chain()
+
+
+def formula(text, env):
+    """Evaluates an ops.csv bit formula over ints; ~ is masked by env['all']."""
+    def all_of(xs, v=-1):
+        for _, x in xs:
+            v &= x
         return v
 
-    def expr():
-        v = term()
-        while peek() == "|":
-            take()
-            v |= term()
+    def any_of(xs, v=0):
+        for x in xs:
+            v |= x
         return v
 
-    return expr()
+    return fold(text, env.__getitem__, lambda x: ~x & env["all"], all_of, any_of)
 
 
 def parse(expr):
@@ -391,53 +404,23 @@ def compile_bi(R, s, tree, target, col=None, table="members"):
         return t["bit"].format(col=c or col, plane=plane, bit=b, mask=1 << b, table=table)
 
     def fx(text, env):
-        toks, pos = TOK.findall(text), [0]
-
-        def peek():
-            return toks[pos[0]] if pos[0] < len(toks) else None
-
-        def take():
-            pos[0] += 1
-            return toks[pos[0] - 1]
-
-        def atom():
-            k = take()
-            if k == "~":
-                return t["not_op"].format(a=atom())
-            if k == "(":
-                v = expr()
-                take()
-                return v
-            return env[k]
-
-        def term():
-            # one AND chain; BI values are single 0/1 bits, so 'all' is 1 and drops out, and yN already sits
-            # inside kN (planes.csv: yes is inside known), so 'yN & kN' is written as yN alone
-            parts, names = [], []
-            while True:
-                names.append(peek() if peek() not in ("~", "(") else None)
-                parts.append(atom())
-                if peek() != "&":
-                    break
-                take()
-            keep = []
-            for name, v in zip(names, parts):
-                if v is ALL or (name and name[0] == "k" and "y" + name[1:] in names):
-                    continue
-                keep.append(v)
+        def and_(pairs):
+            # BI values are single 0/1 bits, so 'all' is 1 and drops out, and yN already sits inside kN
+            # (planes.csv: yes is inside known), so 'yN & kN' is written as yN alone
+            names = [n for n, _ in pairs]
+            keep = [v for n, v in pairs if v is not ALL and not (n and n[0] == "k" and "y" + n[1:] in names)]
             v = keep[0] if keep else "1"
             for b in keep[1:]:
                 v = t["and_op"].format(a=v, b=b)
             return v
 
-        def expr():
-            v = term()
-            while peek() == "|":
-                take()
-                v = t["or_op"].format(a=v, b=term())
+        def or_(xs):
+            v = xs[0]
+            for b in xs[1:]:
+                v = t["or_op"].format(a=v, b=b)
             return v
 
-        return expr()
+        return fold(text, env.__getitem__, lambda x: t["not_op"].format(a=x), and_, or_)
 
     def go(node):
         op, args = node

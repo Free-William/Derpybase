@@ -105,6 +105,22 @@ class Step1Read(Base):
         self.assertIn((("fct_claim", "payer_code"), ("dim_payer", "payer_code")), {(r["from"], r["to"]) for r in inv["relationships"]})
         self.assertIn(("dim_payer", "payer_name"), inv["used"])          # the project's own report uses it
 
+    def test_relationship_activity_padding(self):
+        p = self.project()
+        path = os.path.join(p, DEFN, "relationships.tmdl")
+        src = text(path)
+        for flag, expected in [("false  \t", False), ("true \t", True), ("false", False)]:
+            with self.subTest(flag=flag):
+                put(path, src.replace("\tfromColumn:", "\tisActive: " + flag + "\n\tfromColumn:", 1).replace("\n", "\r\n"))
+                rels = pi.load(p)["relationships"]
+                self.assertIs(rels[0]["active"], expected)
+                self.assertTrue(rels[1]["active"])  # omitted defaults to active
+
+    def test_raw_description_line_endings(self):
+        for newline in ("\n", "\r\n"):
+            lines = newline.join(["table T", "\t/// First  ", "\t///", "\t/// Last\t", "\tcolumn C", ""]).split("\n")
+            self.assertEqual(pi.parse_objects(lines)[1]["description"], "First  \n\nLast\t")
+
     def test_their_rows_are_theirs_and_approved(self):
         rows = pi.their_rows(pi.load(self.team))
         self.assertTrue(all(r["origin"] == "powerbi" and r["status"] == "approved" for r in rows))

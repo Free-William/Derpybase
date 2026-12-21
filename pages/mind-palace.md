@@ -1,12 +1,12 @@
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | **Mind Palace** | [Derpish](derpish.md) | [Studio](studio.md) | [Enterprise](enterprise.md) | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
+| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | **Brain Carnival** | [Derpish](derpish.md) | [Studio](studio.md) | [Enterprise](enterprise.md) | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
-# DERPYBase Mind Palace
+# DERPYBase Brain Carnival
 
-*(It's more of a Brain Carnival, if we're being honest.)*
+*(Like a Mind Palace, but for Us)*
 
 ## The AI you were promised
 
@@ -35,7 +35,7 @@ Derpy Home installs with no account and no cloud: drop a file, approve what each
 
 ## Meet the team
 
-**The Mind Palace isn't only a kit. It's how DERPYBase got built, every day.** Cloud agents from several model families, a village of small local models that go first, and homes whose characters keep their own voices work as one team, on the same rows this page describes. [Homes and agents](../modules/homes/README.md) shows the homes and who lives in each, drawn in Studio from rows. [How we work](team.md) has the team's rules and the incidents we wrote up, our own included.
+**The Brain Carnival isn't only a kit. It's how DERPYBase got built, every day.** Cloud agents from several model families, a village of small local models that go first, and homes whose characters keep their own voices work as one team, on the same rows this page describes. [Homes and agents](../modules/homes/README.md) shows the homes and who lives in each, drawn in Studio from rows. [How we work](team.md) has the team's rules and the incidents we wrote up, our own included.
 
 ### A statement from Team Derpy on AI use
 

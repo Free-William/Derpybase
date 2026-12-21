@@ -1,6 +1,6 @@
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | [Mind Palace](mind-palace.md) | [Derpish](derpish.md) | [Studio](studio.md) | **Enterprise** | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
+| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | [Brain Carnival](mind-palace.md) | [Derpish](derpish.md) | [Studio](studio.md) | **Enterprise** | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
@@ -8,7 +8,7 @@
 
 *Enterprise-class tools, built to share rather than to sell: open source, with no account and no licence fee.*
 
-**The other parts, working inside the tools a business already runs.** The core keeps the facts and their meaning, the Mind Palace keeps the AI work disciplined, Derpish lets people and agents say what they mean exactly, and Studio is where people build. Enterprise puts them to work beside Tableau, Power BI, dbt and the documents a team already has: definitions authored once and used in every tool, the security those tools expect, and a way in for the requirements and process documents that usually live in someone's inbox.
+**The other parts, working inside the tools a business already runs.** The core keeps the facts and their meaning, the Brain Carnival keeps the AI work disciplined, Derpish lets people and agents say what they mean exactly, and Studio is where people build. Enterprise puts them to work beside Tableau, Power BI, dbt and the documents a team already has: definitions authored once and used in every tool, the security those tools expect, and a way in for the requirements and process documents that usually live in someone's inbox.
 
 **It's a proof of concept, and it says so.** Studio's Power BI and Tableau exports, the three Tableau modules and the round trip open in the real desktop tools on invented data, with every checked value matching. No outside team has run them on its own warehouse yet.
 

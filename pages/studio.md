@@ -1,6 +1,6 @@
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | [Mind Palace](mind-palace.md) | [Derpish](derpish.md) | **Studio** | [Enterprise](enterprise.md) | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
+| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | [Brain Carnival](mind-palace.md) | [Derpish](derpish.md) | **Studio** | [Enterprise](enterprise.md) | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
@@ -66,7 +66,7 @@
 | [Swatch](../modules/swatch/) | Palette checks: contrast and colour-blind safety |  |
 | [Hojak marks](../modules/hojak/README.md) | Logos and icons drawn from rows after the Korean folk tiger-and-magpie paintings, contrast-checked on both grounds |  |
 | [The usability floor](../testing/usability/README.md) | Never less than Tableau or Power BI, never more clicks; measured by a probe, not a screenshot |  |
-| [Derpy Desktop](../modules/desktop/README.md) | Studio in its own window and your own Derpy in the tray, each face made of rows | [Mind Palace](mind-palace.md) |
+| [Derpy Desktop](../modules/desktop/README.md) | Studio in its own window and your own Derpy in the tray, each face made of rows | [Brain Carnival](mind-palace.md) |
 | [Starters](../starters/README.md) | Eleven small doorways, each with a sample, a first result and one refusal |  |
 | [Groovy](../modules/groovy/loft/README.md) | A full music studio made of rows: arrangement, mixer, routing, instruments and effects, played with Studio's own voices |  |
 | [Six apps made of rows](../apps/rowapp/packs/) | CRM, data catalog, equipment loans, finance close, service desk and work tracking, about 50 lines of CSV each |  |

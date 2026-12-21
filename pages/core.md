@@ -1,12 +1,12 @@
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| [Home](../README.md) | [Approach](approach.md) | **Core** | [Mind Palace](mind-palace.md) | [Derpish](derpish.md) | [Studio](studio.md) | [Enterprise](enterprise.md) | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
+| [Home](../README.md) | [Approach](approach.md) | **Core** | [Brain Carnival](mind-palace.md) | [Derpish](derpish.md) | [Studio](studio.md) | [Enterprise](enterprise.md) | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
 # DERPYBase Core
 
-**The whole hourglass: data and meaning come in at the top, one curated store sits at the waist, and every view anyone needs comes out at the bottom.** The spec says what a row must carry. The kernel's gate decides what gets in. Curation (a person approving, a rule clearing routine cases, a small model like the savant filling the gaps the rules leave) settles what the gate holds. The semantic layer engine plans every answer from the rows and generates the stars, wide tables, rollups and BI models people read, and the viz kit draws them. The [Mind Palace](mind-palace.md), [Studio](studio.md) and [Enterprise](enterprise.md) are all built on this.
+**The whole hourglass: data and meaning come in at the top, one curated store sits at the waist, and every view anyone needs comes out at the bottom.** The spec says what a row must carry. The kernel's gate decides what gets in. Curation (a person approving, a rule clearing routine cases, a small model like the savant filling the gaps the rules leave) settles what the gate holds. The semantic layer engine plans every answer from the rows and generates the stars, wide tables, rollups and BI models people read, and the viz kit draws them. The [Brain Carnival](mind-palace.md), [Studio](studio.md) and [Enterprise](enterprise.md) are all built on this.
 
 **Small on purpose.** Everything is a row in one tall table: each fact, definition, rule, link and decision says where it came from, when it was true, when it was learned, and who or what approved it. A gate admits a batch, holds what it can't place, or refuses it whole; nothing is edited in place, and every view is rebuilt from the rows.
 
@@ -16,9 +16,9 @@
 
 ## The module map
 
-Every part as a row, and the core and the four parts built on it (Mind Palace, Derpish, Studio, Enterprise) as columns. A blue line joins the dots of a part that sits in more than one. It's drawn from [the same rows](rows/) as this menu.
+Every part as a row, and the core and the four parts built on it (Brain Carnival, Derpish, Studio, Enterprise) as columns. A blue line joins the dots of a part that sits in more than one. It's drawn from [the same rows](rows/) as this menu.
 
-<p align="center"><img src="module-map.svg" width="760" alt="The core, Mind Palace, Derpish, Studio and Enterprise as columns and every part as a row. A dot marks where a part sits; a blue line joins the dots of a part that sits in more than one."></p>
+<p align="center"><img src="module-map.svg" width="760" alt="The core, Brain Carnival, Derpish, Studio and Enterprise as columns and every part as a row. A dot marks where a part sits; a blue line joins the dots of a part that sits in more than one."></p>
 
 <!-- parts:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->

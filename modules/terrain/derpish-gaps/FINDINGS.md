@@ -87,8 +87,16 @@ silent (down from 11).** The train bar is 85% and 2 silent, so it isn't met yet.
 
 ## Round 3: PR 611 at cf087b8 (93 words), three Haiku samples
 
-Kept 57, 63 and 50 of 89 (mean 64%), with 17, 9 and 11 silent. Round 2's single sample (73%) sits inside that
-spread, so **one sample can't call the bar**. train-bar.csv now asks for the mean of 3+ samples per family.
+Kept 57, 63 and 50 of 89 (mean 64%), with 17, 9 and 11 silent. Round 2's single sample kept 65 of 89,
+two more than the best Round 3 sample. Even that closest pair disagreed on 18 points. Round 2 alone kept 10
+and Round 3 B alone kept 8. Across the three Round 3 samples, 33 points were always kept, 15 were always lost
+and 41 varied. The train bar uses the mean of at least three samples per family.
+
+For a historical replay, point `DERPISH_DIR` at `modules/derpish` from `cf087b8` and score copies of
+`runs/r3/haiku` and `runs/r3/bc`. Both results files reproduce exactly. Using the vocabulary from `26f9257e`
+instead marks `once` in n01 (all samples) and `rounded to` in n13 (C) as invented. That changes 14 element
+rows across four replies, with no change to kept points or silent losses.
+
 (The harness also missed steps written as `#1 word(...)`. That's fixed, and the round was rerun.)
 
 Lost in all three samples, i.e. real gaps:

@@ -18,7 +18,7 @@ Very fast iterative prototyping, while hammering the foundation from practical a
 
 ### Friction behind the scenes
 
-- **288** fork options weighed: 127 chosen, 110 saved, 12 dropped, 39 kept as data
+- **267** fork options weighed: 109 chosen, 107 saved, 12 dropped, 39 kept as data
 - **78** written reviews on pull requests: on 30 pull requests; 24 of those changed after a review
 - **2** challenge pull requests: finished work reopened to poke holes in it (started 12 December)
 - **39** pull requests closed without merging: superseded, folded into another, or set aside
@@ -36,8 +36,8 @@ Very fast iterative prototyping, while hammering the foundation from practical a
 |---|---|---|
 | Every change is a pull request | Any merged change sits on master as one merge that a single revert takes back | 181 merged pull requests; 0 revert pull requests |
 | Unmerged work never touches master | An idea that did not pan out never reached master; its pull request and commits stay on GitHub to pick up again | 77 pull requests closed or still open without merging |
-| Options not taken are saved as rows | A path not chosen can be picked up later from where it stopped | 110 fork options saved rather than discarded |
-| Logs are append-only and CI refuses edits | A wrong row is corrected by a new row; the old value stays readable | 6097 rows in append-only logs guarded by CI |
+| Options not taken are saved as rows | A path not chosen can be picked up later from where it stopped | 107 fork options saved rather than discarded |
+| Logs are append-only and CI refuses edits | A wrong row is corrected by a new row; the old value stays readable | 6098 rows in append-only logs guarded by CI |
 | Store rows supersede instead of overwrite | A new value replaces the current row and the old one stays as history (kernel rule C6) |  kernel tests 5 and 7 witness it |
 | The store survives a killed writer | A crash mid-write leaves nothing half-written |  300 real kills with 0 invariant failures in the durability run |
 | Gates run before anything merges | A change that breaks a check does not land | 1452 CI checks re-run on the final commits |

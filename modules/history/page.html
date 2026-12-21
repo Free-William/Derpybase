@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DERPYBase history: how ideas became work</title>
-<meta name="claude:search" content="An interactive timeline of a data project's ideas, rules and discoveries from October to December 2026, drawn from rows. Lanes trace each request from the moment it arrived to its first pull request and merges, with the tests cited beside the speed. Filter the dated dots by theme and stage, show connections, and try a small puzzle about who visited twice in May.">
 <style>
 .viz-root{color-scheme:light;--surface-0:#f6f5f2;--surface-1:#fff;--line:#e3e1dc;--grid:#eeece8;--text-primary:#191919;--text-secondary:#5f5f5f;
  --s1:#257de0;--s2:#f47230;--s3:#00b894;--s0:#9a9a9a;--accent:#257de0;--ok:#008a17;--warn:#b26b00;--hl:#191919}
@@ -99,7 +98,7 @@ a{color:var(--accent)}
  <h2>Our process is our hardening</h2>
  <p class="lead" id="hard-lead"></p>
  <p class="sub">Very fast iterative prototyping, while hammering the foundation from practical angles that normal development processes miss. Everything is data, so nearly any change can be rolled back, and most review effort goes to the running product and to checks that execute.</p>
- <p class="sub">Line-by-line review still happens where it pays. The kernel, the core every module stands on, was source-reviewed by another model family in four rounds. Blind readers who had never seen the project found a flaky kernel witness and other defects that were fixed the same day (PR 240). A challenge round read the store's date validator line by line and found padded dates slipping through (PR 252). Other model families feed in this way, through reviews, fixes, bounties and challenges, rather than as a gate that holds work (rule P34): what they find lands as a change, and the build does not stall waiting for it.</p>
+ <p class="sub">Line-by-line review still happens where it pays. The kernel, the core every module stands on, was source-reviewed by another model family in four rounds. Fresh reviewers who had never seen the project found a flaky kernel witness and other defects that were fixed the same day (PR 240). A challenge round read the store's date validator line by line and found padded dates slipping through (PR 252). Other model families feed in this way, through reviews, fixes, bounties and challenges, rather than as a gate that holds work (rule P34): what they find lands as a change, and the build does not stall waiting for it.</p>
  <h3>One miss, worked through</h3>
  <ol class="steps" id="example"></ol>
  <h3>Friction behind the scenes</h3>
@@ -300,8 +299,8 @@ function who(){
  const box=$('#wans');box.classList.add('flash');setTimeout(()=>box.classList.remove('flash'),250);
  if(ans.bo==='Unsure'||ans.cy==='Unsure')box.innerHTML='Held open: an "unsure" keeps the question open instead of guessing. Ask for another example.';
  else if(!pick)box.innerHTML='Answer both and a rule is chosen.';
- else{const m=members(pick);box.innerHTML=`<b>${esc(pick.label)}</b>: contact ${m.join(', ')} (<b>${m.length}</b>).<br><small>Dee came three times across two days; is that what you meant? A fifth reading, two consecutive days, would drop Ada (1 and 3 May).</small>`}
- $('#wrules').innerHTML='<tr><th>Rule</th><th>Guests</th><th class="num">Count</th></tr>'+D.rules.map(r=>{const m=members(r);return `<tr class="${pick&&pick.rule===r.rule?'sel':''}"><td>${esc(r.label)}</td><td>${m.join(', ')}</td><td class="num">${m.length}</td></tr>`}).join('');
+ else{const m=members(pick);box.innerHTML=`<b>${esc(pick.label)}</b>: contact ${esc(m.join(', '))} (<b>${m.length}</b>).<br><small>Dee came three times across two days; is that what you meant? A fifth reading, two consecutive days, would drop Ada (1 and 3 May).</small>`}
+ $('#wrules').innerHTML='<tr><th>Rule</th><th>Guests</th><th class="num">Count</th></tr>'+D.rules.map(r=>{const m=members(r);return `<tr class="${pick&&pick.rule===r.rule?'sel':''}"><td>${esc(r.label)}</td><td>${esc(m.join(', '))}</td><td class="num">${m.length}</td></tr>`}).join('');
  const svg=$('#visits');svg.innerHTML='';const W=Math.min(520,svg.parentNode.clientWidth||520),gs=[...new Set(D.visits.map(v=>v.guest))],L=44,top=18,rh=24;
  svg.setAttribute('width',W);svg.setAttribute('height',top+gs.length*rh+8);const x=d=>L+(d-1)/30*(W-L-10);
  for(const d of [1,8,15,22,29]){el('line',{x1:x(d),x2:x(d),y1:top-6,y2:top+gs.length*rh,class:'gridl'},svg);const t=el('text',{x:x(d)-6,y:11,class:'lab'},svg);t.textContent='May '+d}

@@ -1,5 +1,5 @@
 id,kind,proposer,family,how,public_copy,note
-register,idea register,chatgpt/astra,openai,"Derpy_Ideas.xlsx in the team folder's Discussions (2026-12-12), read with history.py import",screened rows only,"A blind(ish) ChatGPT reading of the team's records, 18 Oct to 12 Dec 2026. Its wording, dates, origin readings and scores are editorial; every row starts proposed"
+register,idea register,chatgpt/astra,openai,"Derpy_Ideas.xlsx in the team folder's Discussions (2026-12-12), read with history.py import",screened rows only,"An outside model's reading of the team's records, 18 Oct to 12 Dec 2026. Its wording, dates, origin readings and scores are editorial; every row starts proposed"
 asks,project threads,claude/history,anthropic,"One row per project thread: when the ask that opened it arrived, and its title",screened rows only,"A thread opens within a minute or two of the ask; the time is the thread's creation"
 prs,GitHub pull requests,github,github,"history.py fetch (GitHub REST, every pull request), kept as a snapshot",all titles screened,"Each PR body names its project thread, which ties it to an ask; test and deliberate-break counts are read from the body as cited, not re-run"
 process,process log,modules/process-log,repo,modules/process-log/rows/changes.csv,yes,Every change to how agents work

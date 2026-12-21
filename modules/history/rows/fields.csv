@@ -6,7 +6,7 @@ Contributor trail,trail,no,Who proposed and who carried it on
 "Use, result or next step",result,yes,What came of it
 Stage,stage,yes,"Proposal, Trial / result, Built, Principle, In practice or Milestone"
 Theme,theme,yes,One of six themes
-Origin reading,origin,no,"Will-led, Agent contribution, Joint / relay or Team record: a reading, not an authorship percentage"
+Origin reading,origin,no,"person-led, agent, joint or team: a reading, not an authorship percentage"
 Trigger type,trigger_type,no,One reading of sometimes overlapping causes
 Record context,context,no,What kind of record it came from
 Source type,source_type,yes,"Habitat post, daily history, discussion, request..."

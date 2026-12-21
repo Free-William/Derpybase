@@ -5,7 +5,7 @@ angles that normal development processes miss. Everything here is data, so nearl
 pull request is one revertable merge, unmerged work never reaches master, options not taken are saved as rows, logs are
 append-only, and store rows supersede instead of overwrite. Checks that execute gate every merge, and most review effort
 goes to the running product. Line-by-line review still happens where it pays: the kernel was source-reviewed by
-another model family in four rounds, blind readers' findings are fixed the same day (PR 240), and challenge rounds read
+another model family in four rounds, fresh reviewers' findings are fixed the same day (PR 240), and challenge rounds read
 code line by line (PR 252). Other model families feed in through reviews, fixes and challenges rather than as a gate
 (rule P34), so what they find lands without stalling the build. The page works one
 usability miss through from the miss to an app-wide gate in 26 minutes and to challenge rounds a week later, and counts
@@ -25,7 +25,7 @@ date, not by who it came from. One page draws it all (`views/history.html`).
 | `sources.csv` | where each kind of row comes from, who proposed it and its model family |
 | `fields.csv` | the register's columns mapped to attrs, and which travel publicly (who-it-came-from columns and team-folder links don't) |
 | `names.csv` | names of people, models and credited characters: a public value naming one is withheld for a neutral rewrite |
-| `screen.csv` | the public-safety screen: text that matches holds the whole record in the team's private copy. Names our human keeps private are written as hex |
+| `screen.csv` | the public-safety screen: text that matches holds the whole record in the team's private copy. Private names are written as hex |
 | `states.csv` | proposed, checked, disputed, approved, held: what each means and how it's reached |
 | `guide.csv` | the reader's own caveats, verbatim ("these are not authorship percentages", "a date means documented by that point") |
 | `families.csv`, `links.csv`, `refs.csv` | the reader's ranked idea families (13 public) with a next demonstration each, the 41 connections, and 88 outside references the team's notes cite |
@@ -35,7 +35,8 @@ date, not by who it came from. One page draws it all (`views/history.html`).
 | `example.csv` | one miss worked through: each step's time, phase and pull requests |
 | `nope.csv` | real exchanges where a confident claim met a reviewer's no, with receipts and outcome, labeled by role |
 | `recover.csv` | each safety net that makes a change reversible, and which rows count it |
-| `checks.csv` | H1 to H8, below |
+| `public.csv` | the only columns exempt from the whole-file leak check (H9): provenance, which tool wrote a row |
+| `checks.csv` | H1 to H9, below |
 
 `history.py` only reads the spreadsheet, screens, checks and draws. The views (`ideas.csv`, `action.csv`,
 `origins.csv`, `HISTORY.md`, `history.html`) are generated: change the rows, not them.
@@ -98,6 +99,7 @@ flagged for a neutral rewrite instead (check H8). The same goes for thread and p
 | H6 | every connection and family points at a known record |
 | H7 | a correction carries its source, date and what it changes |
 | H8 | no public row says who an idea came from |
+| H9 | every public row file, cell by cell, and the page's embedded data carry nothing screened, no names and no held record; only the provenance columns in `public.csv` are exempt. `build` refuses to write a page whose data leaks |
 
 ## Limits
 

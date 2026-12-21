@@ -6,4 +6,5 @@ H4,every register item has a source type and the reader's caveats are present,Pr
 H5,approved and checked items name a checker whose family differs from the proposer's,Nobody grades their own homework
 H6,every connection and family record points at a known item,No dangling links
 H7,"a correction keeps the item's ID and adds rows; the earlier attribution stays readable","The register's own correction protocol"
-H8,"no public row says who an idea came from: contributor names, origin readings and source titles stay in the private copy",Describe each idea as what it is (our human 2026-12-12)
+H8,"no public row says who an idea came from: contributor names, origin readings and source titles stay in the private copy","Describe each idea as what it is, with its date (rule of 2026-12-12)"
+H9,"every public file, cell by cell, and the page's embedded data carry nothing the screen holds, no contributor names and no held record (only the provenance columns rows/public.csv lists are exempt)","A whole-file check, not a column list: leaks came through columns no one listed (an origin's by field, a branch name, a held record's link)"

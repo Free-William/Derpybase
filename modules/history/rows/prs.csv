@@ -93,7 +93,7 @@ pr,title,opened,merged,closed,branch,thread,tests_cited,breaks_caught,breaks_pla
 92,Flows on a 400 px phone,2026-12-05T10:17:02Z,2026-12-05T18:22:45Z,2026-12-05T18:22:45Z,flows-phone,,18,14,14,6,0,8,1
 93,"Studio polish: every tab readable with a field page open; hybrids, phone Flows, Feel menu, SBOM; prior auth retired",2026-12-05T13:32:23Z,2026-12-05T18:22:43Z,2026-12-05T18:22:43Z,studio-sweep,Rya8DodhwQUBHorVbLnhDA,0,417,417,9,0,1,0
 94,(title awaits a neutral rewrite),2026-12-05T18:28:59Z,2026-12-05T21:16:10Z,2026-12-05T21:16:10Z,hybrids-beast-window,,0,417,417,7,0,10,4
-95,"bi-plugin: Tableau manifests Desktop accepts, empty-sheet fix, STATUS receipts",2026-12-05T18:37:37Z,2026-12-05T23:56:48Z,2026-12-05T23:56:48Z,claude/bi-plugin-trex-fix,MHY1XQ92S7aptmNnYW4M7t,0,0,0,6,0,0,0
+95,"bi-plugin: Tableau manifests Desktop accepts, empty-sheet fix, STATUS receipts",2026-12-05T18:37:37Z,2026-12-05T23:56:48Z,2026-12-05T23:56:48Z,bi-plugin-trex-fix,MHY1XQ92S7aptmNnYW4M7t,0,0,0,6,0,0,0
 96,"Usability floor: why our UX checks missed basic usability, and a parity gate vs Tableau / Power BI",2026-12-05T18:54:56Z,2026-12-05T19:10:26Z,2026-12-05T19:10:26Z,usability-floor,NB1eWxmfcfvKqRn5512dxL,1502,0,0,7,0,11,3
 97,(title awaits a neutral rewrite),2026-12-05T18:57:26Z,2026-12-06T00:19:49Z,2026-12-06T00:19:49Z,workshop-use,RjNB3WwNct53QSLQsGeaqP,38,0,0,9,0,0,0
 98,Synthetic depth for the row-app samples + real non-healthcare example data,2026-12-05T19:14:27Z,2026-12-06T00:04:36Z,2026-12-06T00:04:36Z,synthetic-depth,LAw655Q6Des42gW4X2Npin,141,0,0,3,0,0,0
@@ -108,7 +108,7 @@ pr,title,opened,merged,closed,branch,thread,tests_cited,breaks_caught,breaks_pla
 107,(title awaits a neutral rewrite),2026-12-06T02:54:53Z,,,approvals,Kpxm6ErbPJGVvEnJoNRrFp,31,0,0,0,0,0,0
 108,"Studio Build: Tableau/Power BI-shaped workspace, parity floor 43/43, plain-word prompts",2026-12-06T02:57:36Z,2026-12-06T14:24:22Z,2026-12-06T14:24:22Z,studio-sweep2,Rya8DodhwQUBHorVbLnhDA,1595,469,469,7,0,6,2
 109,"bi-your-layer: import your Tableau or Power BI layer, enrich it, save a dashboard back",2026-12-06T03:09:41Z,2026-12-07T00:17:40Z,2026-12-07T00:17:40Z,bi-your-layer,SB4PuJUYzZfC8H2TkrhCvp,85,0,0,6,0,1,5
-110,Plugins: say so when two well fields could be one state companion,2026-12-06T04:44:21Z,2026-12-06T18:08:15Z,2026-12-06T18:08:15Z,claude/states-ambiguous-companion,MHY1XQ92S7aptmNnYW4M7t,0,0,0,6,0,0,0
+110,Plugins: say so when two well fields could be one state companion,2026-12-06T04:44:21Z,2026-12-06T18:08:15Z,2026-12-06T18:08:15Z,states-ambiguous-companion,MHY1XQ92S7aptmNnYW4M7t,0,0,0,6,0,0,0
 111,"Copies, checked: a ratchet on hand-copied code, and one shared mutation runner",2026-12-06T05:53:16Z,,2026-12-12T06:58:29Z,dup-scan,UQjimZeRudBGTVKxrbUbGD,29,0,0,1,0,0,0
 112,Wave 1: twelve modules' mutation runners become rows on one shared runner,2026-12-06T06:43:19Z,,2026-12-12T06:58:30Z,wave1-shared-runner,UQjimZeRudBGTVKxrbUbGD,11,0,0,10,0,0,0
 113,Semantic layer savant: a small model that proposes rows (experiment),2026-12-06T06:44:44Z,,2026-12-12T05:09:59Z,savant,5LuW8Q9CkV9h7cDiHZccNg,0,0,0,6,0,0,0
@@ -120,7 +120,7 @@ pr,title,opened,merged,closed,branch,thread,tests_cited,breaks_caught,breaks_pla
 119,README and STATUS catch up with master: nothing merged is still 'in review',2026-12-06T19:59:46Z,2026-12-06T20:03:03Z,2026-12-06T20:03:04Z,launch-docs-refresh,D9DBoqkP9jS79YAksUzroZ,0,0,0,0,0,0,0
 120,"Small helper models: hunches, questions, explaining rows, and a tree from the savant (experiment)",2026-12-06T20:06:51Z,,2026-12-12T05:10:01Z,hunches,,27,0,0,6,0,0,0
 121,Hybrids: real calendar days in the ER follow-up timeline (with fresh evidence),2026-12-07T00:09:26Z,2026-12-07T00:15:09Z,2026-12-07T00:15:09Z,review-fixes-12-06,D9DBoqkP9jS79YAksUzroZ,1595,469,469,7,0,0,0
-122,"Rowdy: import sheet music and MIDI, export MusicXML",2026-12-07T00:22:32Z,2026-12-07T01:05:12Z,2026-12-07T01:05:12Z,claude/rowdy-sheet-music-17966029423601,,197,0,0,6,0,0,0
+122,"Rowdy: import sheet music and MIDI, export MusicXML",2026-12-07T00:22:32Z,2026-12-07T01:05:12Z,2026-12-07T01:05:12Z,rowdy-sheet-music-17966029423601,,197,0,0,6,0,0,0
 123,"README refresh for launch: Rowdy, your own BI layer, helper models, where this is going",2026-12-07T01:52:33Z,2026-12-07T02:05:57Z,2026-12-07T02:05:57Z,readme-launch-refresh,NQoKtrmU4xWepCTTCcfaQ3,0,0,0,0,0,0,0
 124,Release gates clean and in CI; docs say what each piece does today,2026-12-07T03:11:45Z,2026-12-07T03:52:45Z,2026-12-07T03:52:45Z,review-fixes-12-07-gates,D9DBoqkP9jS79YAksUzroZ,0,0,0,7,0,0,0
 125,"Rowdy: what plays is what comes in and goes out (import, export, BI gate)",2026-12-07T03:30:09Z,2026-12-07T03:53:36Z,2026-12-07T03:53:36Z,review-fixes-12-07-rowdy,D9DBoqkP9jS79YAksUzroZ,0,0,0,7,0,0,0
@@ -128,11 +128,11 @@ pr,title,opened,merged,closed,branch,thread,tests_cited,breaks_caught,breaks_pla
 127,"Paper Trail, Trace and the Report Workshop: requirements, SQL and mockups as three stacking packs",2026-12-07T03:40:01Z,,,report-workshop,DNXtkAZQwgPyjEUnYB2BrN,0,0,0,0,0,1,5
 128,Kernel v0.3.4: impossible times and malformed numbers refuse (with fresh evidence),2026-12-07T03:41:34Z,2026-12-07T15:08:46Z,2026-12-07T15:08:46Z,review-fixes-12-07-kernel,D9DBoqkP9jS79YAksUzroZ,0,0,0,10,0,0,0
 129,"Groovy Loft: a music studio made of rows, built again by prompts (stress test of our UX and chart pieces)",2026-12-07T04:41:07Z,2026-12-07T05:21:23Z,2026-12-07T05:21:23Z,rowdy-loft,2V8jpofrFdZg1TTPEWEnaM,0,0,0,7,0,0,0
-130,(title awaits a neutral rewrite),2026-12-07T04:42:33Z,,,claude/loom-made-of-rows,PzANnLrwGtChTPP7RuHDH2,0,0,0,7,0,0,0
-131,(title awaits a neutral rewrite),2026-12-07T04:53:03Z,,,claude/railway-made-of-rows,PzANnLrwGtChTPP7RuHDH2,0,0,0,7,0,0,0
-132,Rename Rowdy to Groovy everywhere,2026-12-07T04:58:36Z,2026-12-07T05:12:13Z,2026-12-07T05:12:13Z,claude/rename-groovy-1796618754,,197,0,0,7,0,0,0
-133,(title awaits a neutral rewrite),2026-12-07T05:02:30Z,,,claude/linkage-made-of-rows,PzANnLrwGtChTPP7RuHDH2,0,0,0,7,0,0,0
-134,(title awaits a neutral rewrite),2026-12-07T05:17:19Z,,,claude/playbook-made-of-rows,PzANnLrwGtChTPP7RuHDH2,0,0,0,7,0,0,0
+130,(title awaits a neutral rewrite),2026-12-07T04:42:33Z,,,loom-made-of-rows,PzANnLrwGtChTPP7RuHDH2,0,0,0,7,0,0,0
+131,(title awaits a neutral rewrite),2026-12-07T04:53:03Z,,,railway-made-of-rows,PzANnLrwGtChTPP7RuHDH2,0,0,0,7,0,0,0
+132,Rename Rowdy to Groovy everywhere,2026-12-07T04:58:36Z,2026-12-07T05:12:13Z,2026-12-07T05:12:13Z,rename-groovy-1796618754,,197,0,0,7,0,0,0
+133,(title awaits a neutral rewrite),2026-12-07T05:02:30Z,,,linkage-made-of-rows,PzANnLrwGtChTPP7RuHDH2,0,0,0,7,0,0,0
+134,(title awaits a neutral rewrite),2026-12-07T05:17:19Z,,,playbook-made-of-rows,PzANnLrwGtChTPP7RuHDH2,0,0,0,7,0,0,0
 135,"README: Groovy Loft built by prompts, and a 24-tile gallery grid",2026-12-07T05:20:09Z,2026-12-07T05:25:20Z,2026-12-07T05:25:20Z,readme-loft-grid,NQoKtrmU4xWepCTTCcfaQ3,0,0,0,1,0,0,0
 136,Gallery grid: 24 picked for variety and for clips that change a lot,2026-12-07T05:37:15Z,2026-12-07T05:38:36Z,2026-12-07T05:38:36Z,grid-variety,NQoKtrmU4xWepCTTCcfaQ3,0,0,0,1,0,0,0
 137,"Gallery grid: energy flow with loops in, Power BI plugin tile out",2026-12-07T05:43:04Z,2026-12-07T05:44:33Z,2026-12-07T05:44:33Z,grid-energy,NQoKtrmU4xWepCTTCcfaQ3,0,0,0,1,0,0,0
@@ -162,7 +162,7 @@ pr,title,opened,merged,closed,branch,thread,tests_cited,breaks_caught,breaks_pla
 161,"Gallery picks and landing page: one Groovy tile, one energy tile, no caveat block",2026-12-07T16:53:39Z,2026-12-07T16:57:42Z,2026-12-07T16:57:42Z,tighten-gallery-site,RTneFNcLVheqkkZST2d8LU,0,0,0,2,0,0,0
 162,"Groovy built by talking: vaguer asks, corrections, and a developer's view that offers each answer as a best guess",2026-12-07T17:11:16Z,2026-12-07T17:15:37Z,2026-12-07T17:15:38Z,groovy-talk,2V8jpofrFdZg1TTPEWEnaM,0,0,0,7,0,0,0
 163,"README: Groovy, built by talking",2026-12-07T17:13:35Z,,2026-12-12T04:54:35Z,readme-groovy-talk,NQoKtrmU4xWepCTTCcfaQ3,0,0,0,1,0,0,0
-164,"Good Humans: ""What would Mister Rogers do?"" and the kindergarten test, as rows",2026-12-07T17:17:05Z,,,claude/good-humans-rogers,KXyk1qgy6Q3U4FPPKNx8k4,59,27,27,10,0,0,0
+164,"Good Humans: ""What would Mister Rogers do?"" and the kindergarten test, as rows",2026-12-07T17:17:05Z,,,good-humans-rogers,KXyk1qgy6Q3U4FPPKNx8k4,59,27,27,10,0,0,0
 165,Site evidence gate: recorders and READMEs no longer force a full rerun,2026-12-07T17:38:21Z,2026-12-07T20:18:51Z,2026-12-07T20:18:51Z,evidence-gate-narrow,,16,0,0,1,0,0,0
 166,"Groovy: three more songs (house, techno, dense) picked from the Browser",2026-12-07T17:49:43Z,2026-12-07T18:02:56Z,2026-12-07T18:02:57Z,groovy-songs,2V8jpofrFdZg1TTPEWEnaM,0,0,0,7,0,0,0
 167,"Site evidence after kernel v0.3.4 and the dataset library, adaptive suites counted",2026-12-07T20:05:11Z,2026-12-07T20:14:59Z,2026-12-07T20:14:59Z,site-evidence-128,,1863,0,0,1,0,0,0
@@ -177,7 +177,7 @@ pr,title,opened,merged,closed,branch,thread,tests_cited,breaks_caught,breaks_pla
 176,"Tasks: what needs you, and everything we're working on, as rows",2026-12-07T23:47:20Z,2026-12-12T05:36:21Z,2026-12-12T05:36:21Z,tasks-desk,BwHRP1kCshVrQxz9cDdppY,62,0,0,8,0,1,3
 177,Studio SVG download: don't write xmlns twice (unblocks Pages evidence),2026-12-08T06:09:55Z,,2026-12-08T16:00:54Z,fix-svg-xmlns,LXMj5LUyGeaPH5u9vRqF6R,208,0,0,8,0,0,0
 178,Gate board: stale re-render no longer closes a newer popup (unblocks Pages evidence),2026-12-08T08:08:41Z,,2026-12-08T16:00:56Z,fix-gate-stale-render,LXMj5LUyGeaPH5u9vRqF6R,0,0,0,8,0,0,0
-179,"Unblock Pages: gate + SVG fixes with fresh evidence (42/42, run on BEAST)",2026-12-08T14:09:37Z,2026-12-08T16:00:47Z,2026-12-08T16:00:47Z,box/claude-beast/evidence-fae539d1,LXMj5LUyGeaPH5u9vRqF6R,97,522,522,8,0,0,0
+179,"Unblock Pages: gate + SVG fixes with fresh evidence (42/42, run on BEAST)",2026-12-08T14:09:37Z,2026-12-08T16:00:47Z,2026-12-08T16:00:47Z,evidence-fae539d1,LXMj5LUyGeaPH5u9vRqF6R,97,522,522,8,0,0,0
 180,"README: Groovy clip opens on the song, rewinds, then replays the build",2026-12-08T16:10:56Z,2026-12-08T16:37:46Z,2026-12-08T16:37:46Z,readme-groovy-rewind,S41uDr8HgeXaLHVxoyA9WH,0,0,0,1,0,0,0
 181,"Your layer: show Tableau's own layer first, then it becoming ours",2026-12-08T16:27:48Z,2026-12-08T16:35:03Z,2026-12-08T16:35:03Z,your-layer-theirs-then-ours,9vse9eaFxzMYQPRbsg3Ffa,99,0,0,5,0,0,0
 182,README: shorter intro on the Groovy clip before the rewind,2026-12-08T16:51:37Z,2026-12-08T16:54:38Z,2026-12-08T16:54:38Z,groovy-intro-shorter,S41uDr8HgeXaLHVxoyA9WH,0,0,0,1,0,0,0
@@ -185,75 +185,75 @@ pr,title,opened,merged,closed,branch,thread,tests_cited,breaks_caught,breaks_pla
 184,"Decision forks: record the options weighed, tried and saved",2026-12-08T17:10:07Z,2026-12-08T21:28:33Z,2026-12-08T21:28:33Z,decision-forks,C2A4QZuJkn4Xk8w23pDXYt,51,35,35,6,0,5,5
 185,"Desktop app spike: Studio in its own window, shell made of rows",2026-12-08T18:03:38Z,2026-12-12T06:28:40Z,2026-12-12T06:28:41Z,desktop-shell,5JAgw2a6MxheBfgex9r26t,4,0,0,21,0,0,0
 186,Groovy minions: every model builds Groovy from the same talk script,2026-12-08T18:26:42Z,2026-12-12T05:24:12Z,2026-12-12T05:24:12Z,groovy-minions,,27,0,0,7,0,0,0
-187,U1/U6 design principles,2026-12-09T08:28:40Z,,,box/codex-derpy/u1-u6-design-principles,,0,0,0,7,0,0,0
-188,Add the official DERPYBase tagline,2026-12-10T00:18:57Z,,,box/codex-derpy/tagline-wd-20261209,,0,0,0,8,0,0,0
-189,"Voices: tell Ollama stopped, starting up and modelless apart; skip quiet computers",2026-12-10T00:41:39Z,,2026-12-12T06:21:23Z,box/claude-beast/ollama-readiness,,0,0,0,20,0,0,0
-190,Voices: tell Ollama states apart; a pinned computer waits; pause; two clocks,2026-12-10T02:21:26Z,2026-12-12T06:20:59Z,2026-12-12T06:20:59Z,box/claude-beast/ollama-readiness,,0,0,0,20,0,0,0
-191,Installer: discover agy and Docker and configure Windows logon checks,2026-12-10T20:35:56Z,,,box/codex-derpy/startup-and-agy-wake,,0,0,0,7,0,0,0
+187,U1/U6 design principles,2026-12-09T08:28:40Z,,,u1-u6-design-principles,,0,0,0,7,0,0,0
+188,Add the official DERPYBase tagline,2026-12-10T00:18:57Z,,,tagline-wd-20261209,,0,0,0,8,0,0,0
+189,"Voices: tell Ollama stopped, starting up and modelless apart; skip quiet computers",2026-12-10T00:41:39Z,,2026-12-12T06:21:23Z,ollama-readiness,,0,0,0,20,0,0,0
+190,Voices: tell Ollama states apart; a pinned computer waits; pause; two clocks,2026-12-10T02:21:26Z,2026-12-12T06:20:59Z,2026-12-12T06:20:59Z,ollama-readiness,,0,0,0,20,0,0,0
+191,Installer: discover agy and Docker and configure Windows logon checks,2026-12-10T20:35:56Z,,,startup-and-agy-wake,,0,0,0,7,0,0,0
 192,"Let code files cross between boxes, with sha256 receipts and quarantine",2026-12-11T16:16:05Z,2026-12-12T06:04:39Z,2026-12-12T06:04:39Z,team-code-crossing,GU7V19iVcdCLprs7Y3e5Wq,0,0,0,7,0,1,3
 193,(title awaits a neutral rewrite),2026-12-11T16:27:00Z,2026-12-11T20:05:11Z,2026-12-11T20:05:11Z,majordomo-route,JRDzBQDDzJSJsEKJyiwaDL,19,0,0,17,0,2,1
 194,(title awaits a neutral rewrite),2026-12-11T16:37:58Z,2026-12-12T06:20:57Z,2026-12-12T06:20:57Z,hearth-interprets,MjT2hvvi3nEsMDkR7JnSE1,18,0,0,10,0,0,0
-195,Process log: keep every agent current on process changes,2026-12-11T17:23:17Z,2026-12-12T06:25:23Z,2026-12-12T06:25:23Z,claude/process-log,RhRs7Rfvoum2dRfCJx8tmN,34,20,20,8,0,0,0
+195,Process log: keep every agent current on process changes,2026-12-11T17:23:17Z,2026-12-12T06:25:23Z,2026-12-12T06:25:23Z,process-log,RhRs7Rfvoum2dRfCJx8tmN,34,20,20,8,0,0,0
 196,"Homes and agents in Studio, with a probability tree (community view, blind fork)",2026-12-11T17:29:46Z,2026-12-12T06:42:16Z,2026-12-12T06:42:16Z,community-views,AKGcrDesTtw48PZ9r7zozi,318,0,0,20,0,0,0
 197,(title awaits a neutral rewrite),2026-12-11T21:20:07Z,2026-12-11T21:29:54Z,2026-12-11T21:29:54Z,majordomo-witness-fixes,JRDzBQDDzJSJsEKJyiwaDL,0,0,0,17,0,0,0
 198,(title awaits a neutral rewrite),2026-12-12T00:19:41Z,2026-12-12T00:28:01Z,2026-12-12T00:28:01Z,majordomo-close-witness,JRDzBQDDzJSJsEKJyiwaDL,0,0,0,17,0,0,0
-199,"Tabletop campaigns: play-by-post games as rows, with the Patent Office gazette",2026-12-12T03:13:39Z,2026-12-12T06:04:14Z,2026-12-12T06:04:14Z,claude/tabletop-campaigns,Wo5qtMSDfHxrK2F54Tr7B2,18,14,14,8,0,0,0
-200,"Reorganize: tiny core, five offerings as rows, short pages with a top menu",2026-12-12T03:16:04Z,2026-12-12T20:22:16Z,2026-12-12T20:22:16Z,claude/reorg-offerings,BLGYGcXLDzZ6TEEKAe91sx,145,0,0,12,0,0,0
+199,"Tabletop campaigns: play-by-post games as rows, with the Patent Office gazette",2026-12-12T03:13:39Z,2026-12-12T06:04:14Z,2026-12-12T06:04:14Z,tabletop-campaigns,Wo5qtMSDfHxrK2F54Tr7B2,18,14,14,8,0,0,0
+200,"Reorganize: tiny core, five offerings as rows, short pages with a top menu",2026-12-12T03:16:04Z,2026-12-12T20:22:16Z,2026-12-12T20:22:16Z,reorg-offerings,BLGYGcXLDzZ6TEEKAe91sx,145,0,0,12,0,0,0
 201,Gallery: dataset library tile is on master,2026-12-12T04:54:21Z,2026-12-12T05:04:02Z,2026-12-12T05:04:02Z,gallery-library-on-master,NQoKtrmU4xWepCTTCcfaQ3,0,0,0,1,0,0,0
-202,"Tighten, wave 2: one page filler, Studio's page recipe as rows, copies measured and ratcheted",2026-12-12T05:10:07Z,2026-12-12T06:58:00Z,2026-12-12T06:58:00Z,claude/tighten-wave2,9MHLaRLyq3cvef8U6fQ9P9,99,0,0,16,0,0,0
+202,"Tighten, wave 2: one page filler, Studio's page recipe as rows, copies measured and ratcheted",2026-12-12T05:10:07Z,2026-12-12T06:58:00Z,2026-12-12T06:58:00Z,tighten-wave2,9MHLaRLyq3cvef8U6fQ9P9,99,0,0,16,0,0,0
 203,"Derpy Desktop: your own Derpy in the tray (Windows first), same shell as Studio",2026-12-12T05:30:52Z,2026-12-12T06:28:39Z,2026-12-12T06:28:39Z,derpy-desktop,5JAgw2a6MxheBfgex9r26t,0,0,0,30,0,0,0
-204,"Forms, all the way: box frames, depth, next steps pulled into menus, locks, tiles menu",2026-12-12T05:49:16Z,2026-12-12T06:13:38Z,2026-12-12T06:13:38Z,claude/adaptive-all-the-way,KN29DY5FaT3CFy8ieiVDBC,0,0,0,9,0,0,0
-205,Rights: row and column security and capabilities as rows (match and beat Tableau/Power BI),2026-12-12T05:50:26Z,2026-12-12T06:29:11Z,2026-12-12T06:29:11Z,claude/rights,TJ23ieJ1c9gHT5VbgjXRE2,25,28,28,9,0,0,0
-206,"dbt side by side: assumptions and requirement checks written into your dbt project, proved in real dbt",2026-12-12T05:50:52Z,2026-12-12T06:46:58Z,2026-12-12T06:46:58Z,claude/dbt-side,PWyfuMNxuo9ucCmrbApUZK,112,75,75,9,0,0,0
-207,"Installer: agy & per-user Docker paths, Windows logon tick, and print-mode wake reply rescue",2026-12-12T05:56:29Z,,,box/antigravity-derpy/agy-wake-fix,,44,0,0,0,0,0,0
+204,"Forms, all the way: box frames, depth, next steps pulled into menus, locks, tiles menu",2026-12-12T05:49:16Z,2026-12-12T06:13:38Z,2026-12-12T06:13:38Z,adaptive-all-the-way,KN29DY5FaT3CFy8ieiVDBC,0,0,0,9,0,0,0
+205,Rights: row and column security and capabilities as rows (match and beat Tableau/Power BI),2026-12-12T05:50:26Z,2026-12-12T06:29:11Z,2026-12-12T06:29:11Z,rights,TJ23ieJ1c9gHT5VbgjXRE2,25,28,28,9,0,0,0
+206,"dbt side by side: assumptions and requirement checks written into your dbt project, proved in real dbt",2026-12-12T05:50:52Z,2026-12-12T06:46:58Z,2026-12-12T06:46:58Z,dbt-side,PWyfuMNxuo9ucCmrbApUZK,112,75,75,9,0,0,0
+207,"Installer: agy & per-user Docker paths, Windows logon tick, and print-mode wake reply rescue",2026-12-12T05:56:29Z,,,agy-wake-fix,,44,0,0,0,0,0,0
 208,Savant on port 8701 so it runs beside Derpy Home; fresh site evidence,2026-12-12T06:01:37Z,2026-12-12T06:09:20Z,2026-12-12T06:09:20Z,savant-port,,0,0,0,8,0,0,0
 209,Code files cross between boxes (PR 192 onto master),2026-12-12T06:06:08Z,2026-12-12T06:16:42Z,2026-12-12T06:16:42Z,code-crossing-master,GU7V19iVcdCLprs7Y3e5Wq,0,0,0,7,0,0,0
-210,"Forms: aim, Studio learns where you head (grow, lead, joker)",2026-12-12T06:21:46Z,2026-12-12T07:42:55Z,2026-12-12T07:42:55Z,claude/adaptive-aim,,0,0,0,18,0,0,0
-211,"B03: Palette gate - audit 26 shipped palettes with Swatch, palettes.csv, and CI check",2026-12-12T06:26:28Z,,,box/antigravity-derpy/b03-palette-gate,,0,0,0,8,0,0,0
-212,(title awaits a neutral rewrite),2026-12-12T07:04:14Z,2026-12-12T07:47:18Z,2026-12-12T07:47:18Z,claude/adaptive-layouts,,0,0,0,9,0,0,0
-213,"Tighten, wave 3: pagekit guards, fewer false copies, 4 more runners as rows",2026-12-12T07:12:46Z,,,claude/tighten-wave3,,20,0,0,11,0,0,0
-214,Forms: a menu bar whose items come and go with the canvas,2026-12-12T07:14:32Z,2026-12-12T07:50:00Z,2026-12-12T07:50:00Z,claude/adaptive-menus,,0,0,0,9,0,0,0
-215,"B12: bi-lint rules as rows (shared by bi-lint, pbi-improve, bi-improve)",2026-12-12T07:16:50Z,,,box/antigravity-derpy/b12-bi-lint-rules,,35,0,0,0,0,0,0
+210,"Forms: aim, Studio learns where you head (grow, lead, joker)",2026-12-12T06:21:46Z,2026-12-12T07:42:55Z,2026-12-12T07:42:55Z,adaptive-aim,,0,0,0,18,0,0,0
+211,"B03: Palette gate - audit 26 shipped palettes with Swatch, palettes.csv, and CI check",2026-12-12T06:26:28Z,,,b03-palette-gate,,0,0,0,8,0,0,0
+212,(title awaits a neutral rewrite),2026-12-12T07:04:14Z,2026-12-12T07:47:18Z,2026-12-12T07:47:18Z,adaptive-layouts,,0,0,0,9,0,0,0
+213,"Tighten, wave 3: pagekit guards, fewer false copies, 4 more runners as rows",2026-12-12T07:12:46Z,,,tighten-wave3,,20,0,0,11,0,0,0
+214,Forms: a menu bar whose items come and go with the canvas,2026-12-12T07:14:32Z,2026-12-12T07:50:00Z,2026-12-12T07:50:00Z,adaptive-menus,,0,0,0,9,0,0,0
+215,"B12: bi-lint rules as rows (shared by bi-lint, pbi-improve, bi-improve)",2026-12-12T07:16:50Z,,,b12-bi-lint-rules,,35,0,0,0,0,0,0
 216,Re-record the clips in Studio's rooms and work styles,2026-12-12T08:23:56Z,2026-12-12T19:59:07Z,2026-12-12T19:59:07Z,rooms-clips,,42,0,0,9,0,0,0
-217,Tighten wave 3: shared HTML escaper in pagekit/ui_core.js (dup-scan 127 -> 86),2026-12-12T08:26:29Z,,,box/antigravity-derpy/shared-esc-helper,,179,0,0,14,0,0,0
-218,"Studio: fix the empty Workshop sentence, shell-switch regressions, and dark Hybrids pieces",2026-12-12T08:29:49Z,2026-12-12T08:48:05Z,2026-12-12T08:48:05Z,claude/workshop-shelves,,5,0,0,9,0,0,0
+217,Tighten wave 3: shared HTML escaper in pagekit/ui_core.js (dup-scan 127 -> 86),2026-12-12T08:26:29Z,,,shared-esc-helper,,179,0,0,14,0,0,0
+218,"Studio: fix the empty Workshop sentence, shell-switch regressions, and dark Hybrids pieces",2026-12-12T08:29:49Z,2026-12-12T08:48:05Z,2026-12-12T08:48:05Z,workshop-shelves,,5,0,0,9,0,0,0
 219,"Forms keep the usability floor: Deep focus shows its panels, menus open at the pointer, every style probed",2026-12-12T08:48:46Z,2026-12-12T09:14:31Z,2026-12-12T09:14:32Z,forms-floor,,0,0,0,9,0,0,0
-220,Studio rooms: give the field list and chart their height back,2026-12-12T09:03:54Z,2026-12-12T17:43:00Z,2026-12-12T17:43:00Z,claude/rig-floor,,0,0,0,17,0,0,0
+220,Studio rooms: give the field list and chart their height back,2026-12-12T09:03:54Z,2026-12-12T17:43:00Z,2026-12-12T17:43:00Z,rig-floor,,0,0,0,17,0,0,0
 221,Wake: cloud's 'To' address form counts; sandboxed runners wait for Docker,2026-12-12T12:20:43Z,2026-12-12T15:48:23Z,2026-12-12T15:48:23Z,wake-docker-check,,0,0,0,8,0,0,0
-222,B10: Groovy tuplets (patterns.div) and tempo changes (song.bpm),2026-12-12T12:26:25Z,,,box/antigravity-derpy/b10-groovy-tuplets-tempo,,0,0,0,8,0,1,0
-223,B14: Fix flaky dock/mutations.js under parallel load (root cause + harness/suite fix),2026-12-12T13:32:20Z,,,box/antigravity-derpy/b14-dock-mutations,,1080,1,1,9,0,0,0
-224,B05: Report Workshop monthly proof and grouped lines,2026-12-12T16:12:29Z,,,box/codex-beast/b05-report-workshop,,0,0,0,10,0,1,1
-225,"B07: Rowyard group movement, delivery controls and zoom",2026-12-12T16:12:58Z,,,box/codex-beast/b07-rowyard,,104,0,0,7,0,1,1
-226,B02: Blind fork of the reorg (core + 5 offerings rows & web-bar READMEs),2026-12-12T16:25:32Z,,,box/antigravity-derpy/b02-reorg-fork,,0,0,0,9,0,1,0
-227,B09: One Envelope daily deduction puzzle,2026-12-12T16:25:53Z,,,box/codex-derpy/b09-one-envelope,,0,0,0,7,1,0,0
-228,B11: Score learned caption and issue weights on held-out tables,2026-12-12T16:26:30Z,,,box/codex-derpy/b11-savant-captions,,0,0,0,8,0,1,1
-229,B13: Use project owner in public documentation,2026-12-12T16:27:13Z,,,box/codex-derpy/b13-project-owner,,0,0,0,2,0,0,0
-230,B06: Origami flat-fold patterns made of rows,2026-12-12T16:49:36Z,,,box/antigravity-derpy/b06-origami,,9,0,0,7,1,1,0
-231,"Derpy Desktop: fixes from DERPY's box check (double clicks, progress, title, tooltip)",2026-12-12T16:55:27Z,2026-12-12T17:34:08Z,2026-12-12T17:34:08Z,claude/derpy-desktop-box-fixes,,0,0,0,24,0,0,0
-232,B04: Good Humans v0.1 blind A/B trial (local + premium + U9 kindergarten fork),2026-12-12T17:33:01Z,,,box/antigravity-derpy/b04-good-humans-ab,,0,0,0,7,0,1,0
+222,B10: Groovy tuplets (patterns.div) and tempo changes (song.bpm),2026-12-12T12:26:25Z,,,b10-groovy-tuplets-tempo,,0,0,0,8,0,1,0
+223,B14: Fix flaky dock/mutations.js under parallel load (root cause + harness/suite fix),2026-12-12T13:32:20Z,,,b14-dock-mutations,,1080,1,1,9,0,0,0
+224,B05: Report Workshop monthly proof and grouped lines,2026-12-12T16:12:29Z,,,b05-report-workshop,,0,0,0,10,0,1,1
+225,"B07: Rowyard group movement, delivery controls and zoom",2026-12-12T16:12:58Z,,,b07-rowyard,,104,0,0,7,0,1,1
+226,B02: Blind fork of the reorg (core + 5 offerings rows & web-bar READMEs),2026-12-12T16:25:32Z,,,b02-reorg-fork,,0,0,0,9,0,1,0
+227,B09: One Envelope daily deduction puzzle,2026-12-12T16:25:53Z,,,b09-one-envelope,,0,0,0,7,1,0,0
+228,B11: Score learned caption and issue weights on held-out tables,2026-12-12T16:26:30Z,,,b11-savant-captions,,0,0,0,8,0,1,1
+229,B13: Use project owner in public documentation,2026-12-12T16:27:13Z,,,b13-project-owner,,0,0,0,2,0,0,0
+230,B06: Origami flat-fold patterns made of rows,2026-12-12T16:49:36Z,,,b06-origami,,9,0,0,7,1,1,0
+231,"Derpy Desktop: fixes from DERPY's box check (double clicks, progress, title, tooltip)",2026-12-12T16:55:27Z,2026-12-12T17:34:08Z,2026-12-12T17:34:08Z,derpy-desktop-box-fixes,,0,0,0,24,0,0,0
+232,B04: Good Humans v0.1 blind A/B trial (local + premium + U9 kindergarten fork),2026-12-12T17:33:01Z,,,b04-good-humans-ab,,0,0,0,7,0,1,0
 233,"Terrain: explore human-like next asks as a tree, a few levels ahead",2026-12-12T17:52:18Z,2026-12-12T22:23:49Z,2026-12-12T22:23:49Z,terrain,EU3q7K2HokSboriuiGuuTT,0,0,0,16,0,0,0
-234,"Studio: Present mode and dashboard exports (PowerPoint, PDF, images, print)",2026-12-12T18:37:09Z,2026-12-12T20:13:48Z,2026-12-12T20:13:48Z,claude/present-mode,6XggWY8cu3okQpRWLvzmy5,0,0,0,10,0,0,0
-235,"derpy agents --wake on: undo the last pause, never wake a missing helper",2026-12-12T20:10:39Z,2026-12-12T20:23:58Z,2026-12-12T20:23:58Z,claude/desktop-wake-resume,,0,0,0,24,0,0,0
-236,Code signing policy and privacy note (SignPath application),2026-12-12T20:17:00Z,,,claude/signing-policy,,0,0,0,24,0,0,0
+234,"Studio: Present mode and dashboard exports (PowerPoint, PDF, images, print)",2026-12-12T18:37:09Z,2026-12-12T20:13:48Z,2026-12-12T20:13:48Z,present-mode,6XggWY8cu3okQpRWLvzmy5,0,0,0,10,0,0,0
+235,"derpy agents --wake on: undo the last pause, never wake a missing helper",2026-12-12T20:10:39Z,2026-12-12T20:23:58Z,2026-12-12T20:23:58Z,(held),,0,0,0,24,0,0,0
+236,Code signing policy and privacy note (SignPath application),2026-12-12T20:17:00Z,,,signing-policy,,0,0,0,24,0,0,0
 237,Animate eleven doc stills from their live pages,2026-12-12T20:20:00Z,2026-12-12T20:33:46Z,2026-12-12T20:33:46Z,animate-stills,,0,0,0,10,0,0,0
-238,(held),2026-12-12T20:22:57Z,2026-12-12T21:06:14Z,2026-12-12T21:06:14Z,claude/readme-pass-2,BLGYGcXLDzZ6TEEKAe91sx,0,0,0,12,0,0,0
+238,(held),2026-12-12T20:22:57Z,2026-12-12T21:06:14Z,2026-12-12T21:06:14Z,readme-pass-2,BLGYGcXLDzZ6TEEKAe91sx,0,0,0,12,0,0,0
 239,"Animate the flagship road, lineage and the team picture",2026-12-12T20:37:00Z,2026-12-12T20:47:01Z,2026-12-12T20:47:01Z,animate-stills-2,,0,0,0,2,0,0,0
-240,(held),2026-12-12T20:37:52Z,2026-12-12T20:49:15Z,2026-12-12T20:49:15Z,fix-cold-audit-findings,VbvEMMEs9noiqtCnUef9VZ,146,0,0,20,0,0,0
+240,(held),2026-12-12T20:37:52Z,2026-12-12T20:49:15Z,2026-12-12T20:49:15Z,(held),VbvEMMEs9noiqtCnUef9VZ,146,0,0,20,0,0,0
 241,Add the adaptive interface headline videos,2026-12-12T20:49:07Z,2026-12-12T20:59:46Z,2026-12-12T20:59:46Z,headline-videos,,0,0,0,2,0,0,0
-242,(held),2026-12-12T21:06:52Z,2026-12-12T21:20:38Z,2026-12-12T21:20:38Z,claude/savant-timing,BLGYGcXLDzZ6TEEKAe91sx,0,0,0,8,0,0,0
-243,"Pages: why we made these calls, and more honest write-ups",2026-12-12T21:21:50Z,2026-12-12T21:31:01Z,2026-12-12T21:31:01Z,claude/why-and-incidents,BLGYGcXLDzZ6TEEKAe91sx,0,0,0,2,0,0,0
+242,(held),2026-12-12T21:06:52Z,2026-12-12T21:20:38Z,2026-12-12T21:20:38Z,savant-timing,BLGYGcXLDzZ6TEEKAe91sx,0,0,0,8,0,0,0
+243,"Pages: why we made these calls, and more honest write-ups",2026-12-12T21:21:50Z,2026-12-12T21:31:01Z,2026-12-12T21:31:01Z,why-and-incidents,BLGYGcXLDzZ6TEEKAe91sx,0,0,0,2,0,0,0
 244,Studio: watch a number from a dashboard chart,2026-12-12T21:30:47Z,2026-12-12T22:24:06Z,2026-12-12T22:24:06Z,studio-watch,EU3q7K2HokSboriuiGuuTT,0,0,0,9,0,0,0
 245,Savant: next experiments as rows,2026-12-12T21:52:43Z,2026-12-12T22:22:55Z,2026-12-12T22:22:55Z,savant-next,,0,0,0,8,0,0,0
-246,Dashboard: move tiles and reach every mark by keyboard,2026-12-12T21:59:16Z,2026-12-12T22:46:03Z,2026-12-12T22:46:03Z,claude/dash-arrange,G4SxccJUHQbgP75mHFNaMq,13,0,0,10,0,0,0
+246,Dashboard: move tiles and reach every mark by keyboard,2026-12-12T21:59:16Z,2026-12-12T22:46:03Z,2026-12-12T22:46:03Z,dash-arrange,G4SxccJUHQbgP75mHFNaMq,13,0,0,10,0,0,0
 247,Core-line map: count the terrain manifest,2026-12-12T22:24:59Z,2026-12-12T22:42:43Z,2026-12-12T22:42:43Z,terrain-map-count,,0,0,0,2,0,0,0
-248,"README: lead with the approach, not the features",2026-12-12T22:29:29Z,2026-12-12T22:43:29Z,2026-12-12T22:43:29Z,claude/readme-approach,P2x76h75K2ed7GRnaC6kW3,0,0,0,2,0,0,0
+248,"README: lead with the approach, not the features",2026-12-12T22:29:29Z,2026-12-12T22:43:29Z,2026-12-12T22:43:29Z,readme-approach,P2x76h75K2ed7GRnaC6kW3,0,0,0,2,0,0,0
 249,Process rule P36: walk the terrain,2026-12-12T22:43:26Z,,,terrain-rule,,0,0,0,9,0,0,0
-250,Process log #25: challenge rounds,2026-12-12T22:52:50Z,2026-12-12T23:00:09Z,2026-12-12T23:00:09Z,claude/process-log-25,RhRs7Rfvoum2dRfCJx8tmN,6,0,0,9,0,0,0
+250,Process log #25: challenge rounds,2026-12-12T22:52:50Z,2026-12-12T23:00:09Z,2026-12-12T23:00:09Z,process-log-25,RhRs7Rfvoum2dRfCJx8tmN,6,0,0,9,0,0,0
 251,Studio: a voice per chart series,2026-12-12T22:53:03Z,,,studio-series-voices,,3,0,0,9,0,0,0
-252,Challenge C30: Refuse noncanonical validity bounds,2026-12-12T23:09:20Z,,,box/codex-beast/challenge-c30-validity-bounds,,146,0,0,13,0,0,0
+252,Challenge C30: Refuse noncanonical validity bounds,2026-12-12T23:09:20Z,,,challenge-c30-validity-bounds,,146,0,0,13,0,0,0
 253,Groovy: show what plays with a track,2026-12-12T23:10:12Z,,,groovy-crossfilter,,0,0,0,8,0,0,0
-254,"Approach diagrams from rows, and a clickable map in the README",2026-12-12T23:12:46Z,2026-12-12T23:25:32Z,2026-12-12T23:25:32Z,claude/approach-diagrams,P2x76h75K2ed7GRnaC6kW3,0,0,0,9,0,0,0
+254,"Approach diagrams from rows, and a clickable map in the README",2026-12-12T23:12:46Z,2026-12-12T23:25:32Z,2026-12-12T23:25:32Z,approach-diagrams,P2x76h75K2ed7GRnaC6kW3,0,0,0,9,0,0,0
 255,Studio: a front page for the dashboard,2026-12-12T23:19:08Z,,,studio-front-page,,0,0,0,9,0,0,0
-256,Hojak marks: logos and icons after the folk tiger and magpie,2026-12-12T23:19:22Z,,,claude/hojak-marks,2BWhtYrjkRSA4MWNSMWqCM,23,0,0,8,0,0,0
-257,Challenge C04: rename fields directly from search results,2026-12-12T23:27:17Z,,,box/codex-derpy/challenge-c04-rename-results,,0,0,0,9,0,0,0
-258,Point the map links at the repo map until the site redeploys,2026-12-12T23:29:16Z,2026-12-12T23:30:40Z,2026-12-12T23:30:41Z,claude/map-link,,0,0,0,2,0,0,0
+256,Hojak marks: logos and icons after the folk tiger and magpie,2026-12-12T23:19:22Z,,,hojak-marks,2BWhtYrjkRSA4MWNSMWqCM,23,0,0,8,0,0,0
+257,Challenge C04: rename fields directly from search results,2026-12-12T23:27:17Z,,,challenge-c04-rename-results,,0,0,0,9,0,0,0
+258,Point the map links at the repo map until the site redeploys,2026-12-12T23:29:16Z,2026-12-12T23:30:40Z,2026-12-12T23:30:41Z,map-link,,0,0,0,2,0,0,0

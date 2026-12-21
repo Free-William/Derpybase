@@ -2114,3 +2114,13 @@ at,by,item,attr,value
 2026-12-21T06:29:00Z,claude/brain-carnival,fork:part-name-ai-work,why,"Will, 2026-12-18 22:25Z: rename the Mind Palace to the Brain Carnival. Display names only; pages/mind-palace.md keeps its path so open branches' links still work"
 2026-12-21T06:29:00Z,claude/brain-carnival,fork:part-name-ai-work,status,chosen
 2026-12-21T06:29:00Z,claude/brain-carnival,fork:part-name-ai-work/brain-carnival,verdict,chosen
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers,ask,"Will 2026-12-19: should Derpish hold everything programs and workflow need (smart alien still learning English) and High Derpish become a verbose butler register that reads back exactly, keeping Derpish words inline where runs say so? Target 99.3% meaning kept."
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers,where,branch:claude/derpish-butler
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers,stakes,reversible
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers,status,open
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/butler,label,"two registers (rows/registers.csv): little = Derpish, core words only; butler = High, any English, every program reads back exactly (t57, 425 checks); model-read prompts in butler English with one worked example"
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/butler,depth,tried
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/butler,evidence,branch:claude/derpish-butler
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/current-split,label,"current split (PR 611): High = shortcut words with everyday phrasings, Derpish = core words; round 3 gap hunt mean 64% kept; HDF-8 0/360 on Derpish says-line prompts"
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/current-split,depth,tried
+2026-12-19T20:31:05Z,claude/derpish-butler,fork:tongue-two-registers/current-split,evidence,branch:claude/derpish-high-faces-people

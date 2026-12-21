@@ -957,7 +957,9 @@ def show(v):
 
 
 TINY_WORDS = 20   # the tiny kaiju barometer: no line a tiny agent says is longer than this
-CORE_MARKS = {"@line": "{n}. *{name}* is {body}.", "@here": "[here: {v}]", "@lower": "[set lower down]"}
+CORE_MARKS = {"@line": "{n}. *{name}* is {body}.", "@here": "[here: {v}]", "@lower": "[set lower down]",
+              "@pack": "*{w}* is in the {p} pack.",
+              "@readings": "There are two answers: {a} going by {ra}, and {b} going by {rb}. {n} {about} differ, such as {w}. Which one is meant?"}
 
 
 def mark(T, voice, m):

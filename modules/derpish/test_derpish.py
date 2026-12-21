@@ -2178,6 +2178,8 @@ def t62_f7_round_words():
     ok(O["is_between"](None, 9, 9, 11) is True and O["is_between"](None, 12, 9, 11) is False and O["distance_between"](None, 2.5, 3) == 0.5,
        "is between counts both ends, and distance between is the same either way (thresholds)")
     ok(any(h["habit"] == "exception" for h in lang.habits()), "the exception habit writes even if and unless as a step of its own (exceptions)")
+    ok(all("{" in lang.mark(lang.Language(), None, m) for m in ("@pack", "@readings")),
+       "with no voice, a pack word and two readings still have a plain line (translator kit, voice=None)")
 
 
 def t60_sql_grows_with_the_program():

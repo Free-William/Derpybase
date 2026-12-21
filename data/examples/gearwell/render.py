@@ -444,12 +444,13 @@ class Render:
                     pdm = sim.add_months(ym, 1)
                     self.put(pdm, "MCD_CLAIMS", row)
                     n += 1
-                    self.put(max(b, sim.add_months(pdm, 1)), "MCD_CLAIMS", dict(
+                    rdm = max(b, sim.add_months(pdm, 1))
+                    self.put(rdm, "MCD_CLAIMS", dict(
                         row, claim_id="MC%09d" % n, original_claim_id=row["claim_id"], adjustment_type="1",
                         claim_status="A", paid_amount=money(-amt), denial_reason="RECOUPMENT: NOT ELIGIBLE",
-                        paid_date=iso(sim.month_start(b) + dt.timedelta(days=20))))
+                        paid_date=iso(sim.month_start(rdm) + dt.timedelta(days=20))))
                     self.plant(bid, "MCD_CLAIMS", pdm, row["claim_id"], "paid for %s, recouped %s" % (
-                        sim.ym_str(ym), sim.ym_str(b)))
+                        sim.ym_str(ym), sim.ym_str(rdm)))
                     ym = sim.add_months(ym, 1)
 
     # ------------------------------------------------------------ eligibility, demographics, capitation, risk

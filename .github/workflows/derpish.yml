@@ -26,6 +26,8 @@ jobs:
         run: python modules/derpish/derpish.py check
       - name: Tests
         run: python modules/derpish/test_derpish.py
+      - name: Ticketing replay and input checks
+        run: python modules/derpish/test_ticketing.py
       - name: Views are current
         run: |
           python modules/derpish/derpish.py build

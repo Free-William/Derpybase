@@ -135,8 +135,13 @@ def call_for(rows, data):
     """The signal row that fits a branch's dead-end rows (rows in log order), with the counts it used."""
     fault = {r["cause"]: r["fault"] for r in data["causes"]}
     counts = {r["family"]: r["counts_for_agreement"] == "yes" for r in data["families"]}
-    revived = bool(rows) and rows[-1]["cause"] == "revived"
-    live = [r for r in rows if r["cause"] != "revived"]
+    # Only what happened since the last independent pass counts: a failure fixed since is history, not evidence
+    # (Codex on BEAST, C61), and a dependent pass (a trace that saw another model's answer) resets nothing, so a late
+    # one can't hide the failures before it (Codex on DERPY, C61).
+    passes = [i for i, r in enumerate(rows) if r["cause"] == "revived" and r["independent"] == "yes"]
+    since = rows[passes[-1] + 1:] if passes else rows
+    live = [r for r in since if r["cause"] != "revived"]
+    revived = bool(passes) and not live
     for s in sorted(data["signals"], key=lambda s: int(s["order"])):
         if s["revived"] != ("yes" if revived else "no"):
             continue

@@ -12,7 +12,7 @@ import build  # noqa: E402
 def copy_root():
     tmp = tempfile.mkdtemp()
     d, stages, kinds, parts, targets = build.load()
-    names = {t['file'] for t in targets} | {p['where'] for p in parts} | {p['check'] for p in parts if p['check']}
+    names = {t['file'] for t in targets} | {p['where'] for p in parts} | {c for p in parts for c in p['check'].split('|') if c}
     names |= {build.HERE + '/rows/' + n for n in os.listdir(os.path.join(build.ROOT, build.HERE, 'rows'))}
     for n in names:
         os.makedirs(os.path.join(tmp, os.path.dirname(n)), exist_ok=True)
@@ -44,7 +44,17 @@ class Footprint(unittest.TestCase):
     def test_identity_and_tagline_untouched(self):
         brief = open(os.path.join(build.ROOT, 'DERPYBASE-IN-BRIEF.md'), encoding='utf-8').read()
         self.assertIn('**For People and AI that make mistakes.**', brief)
-        self.assertIn('Universal Data Curation System', brief)
+        *_, targets = build.load()
+        for t in targets:
+            self.assertIn('Universal Data Curation System', open(os.path.join(build.ROOT, t['file']), encoding='utf-8').read(), t['file'])
+        spec = open(os.path.join(build.ROOT, 'spec/DERPYbase-spec-draft-0.1-merge-5.md'), encoding='utf-8').read()
+        self.assertIn('**DERPYBase is a Universal Data Curation System:', spec)
+
+    def test_the_whole_scope_has_rows(self):
+        _, _, _, parts, _ = build.load()
+        ids = {p['id'] for p in parts}
+        for need in ('holds', 'returns', 'drafts', 'outbound', 'derpish', 'rights', 'apps'):
+            self.assertIn(need, ids)
 
     def test_every_target_shows_the_short_definition(self):
         d, *_ , targets = build.load()
@@ -53,13 +63,29 @@ class Footprint(unittest.TestCase):
 
     def test_built_without_a_test_is_refused(self):
         root = copy_root()
-        edit(root, 'parts.csv', 'adapter,built,kernel/bi_roundtrip.py,kernel/test_bi_roundtrip.py', 'adapter,built,kernel/bi_roundtrip.py,')
-        self.assertTrue(any('built needs a check' in b for b in build.render(root)[1]))
+        edit(root, 'parts.csv', 'modules/rights/README.md,modules/rights/test_rights.py,entitlement,', 'modules/rights/README.md,,entitlement,')
+        self.assertTrue(any('rights: built needs a check' in b for b in build.render(root)[1]))
+
+    def test_a_test_that_never_names_the_part_is_refused(self):
+        root = copy_root()
+        edit(root, 'parts.csv', 'modules/rights/test_rights.py,entitlement,', 'modules/rights/test_rights.py,no_such_name_anywhere,')
+        self.assertTrue(any("probe 'no_such_name_anywhere' not found" in b for b in build.render(root)[1]))
+
+    def test_every_part_says_what_its_tests_reach(self):
+        _, _, _, parts, _ = build.load()
+        for p in parts:
+            self.assertTrue(p['reaches'].strip(), p['id'])
+
+    def test_one_part_can_belong_three_ways(self):
+        _, _, _, parts, _ = build.load()
+        mixed = {p['id'] for p in parts if len(p['kept_as'].split('|')) == 3}
+        self.assertIn('their-layers', mixed)
+        self.assertIn('overlay', mixed)
 
     def test_missing_file_unknown_kind_and_stage_are_refused(self):
         root = copy_root()
         edit(root, 'parts.csv', 'kernel/bi_roundtrip.py,kernel/test_bi_roundtrip.py', 'kernel/no_such.py,kernel/test_bi_roundtrip.py')
-        edit(root, 'parts.csv', 'intake,7,etl,Intake', 'intake,7,elt,Intake')
+        edit(root, 'parts.csv', 'intake,8,etl,Intake', 'intake,8,elt,Intake')
         edit(root, 'parts.csv', 'inside those tools,generated,adapter', 'inside those tools,borrowed,adapter')
         bad = build.render(root)[1]
         self.assertTrue(any('no_such.py does not exist' in b for b in bad), bad)
@@ -68,7 +94,7 @@ class Footprint(unittest.TestCase):
 
     def test_role_and_beyond_are_required(self):
         root = copy_root()
-        edit(root, 'parts.csv', ',core,built,kernel/derpybase_mini.py,kernel/test_derpybase_mini.py,1,', ',kernel,built,kernel/derpybase_mini.py,kernel/test_derpybase_mini.py,1,')
+        edit(root, 'parts.csv', ',core,built,kernel/derpybase_mini.py,kernel/test_derpybase_mini.py,stage(', ',kernel,built,kernel/derpybase_mini.py,kernel/test_derpybase_mini.py,stage(')
         edit(root, 'parts.csv', 'Refused attempts get receipts too', '')
         bad = build.render(root)[1]
         self.assertTrue(any('unknown role kernel' in b for b in bad), bad)

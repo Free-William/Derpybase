@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1274 420" width="1274" height="420" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1274 466" width="1274" height="466" role="img" aria-labelledby="t d">
 <title id="t">What a DERPYBase holds</title>
 <desc id="d">Every part of a DERPYBase by stage, coloured by how it belongs. Drawn from spec/footprint/rows.</desc>
 <style>text{font-family:system-ui,Segoe UI,Arial,sans-serif;fill:#1d2733}.h{font-weight:700;font-size:14px}.s{font-size:11px;fill:#4a5665}.p{font-size:12px}</style>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8a96a3"/></marker></defs>
-<rect width="1274" height="420" fill="#ffffff"/>
-<rect x="14" y="14" width="196" height="350" rx="10" fill="#f5f7fa"/>
+<rect width="1274" height="466" fill="#ffffff"/>
+<rect x="14" y="14" width="196" height="396" rx="10" fill="#f5f7fa"/>
 <text class="h" x="24" y="38">Inputs</text>
-<text class="s" x="24" y="56">6 parts</text>
+<text class="s" x="24" y="56">7 parts</text>
 <rect x="22" y="74" width="180" height="38" rx="7" fill="#e8f0fa" stroke="#2f6fb3" stroke-width="1.6"/>
 <text class="p" x="32" y="90">Source files and</text>
 <text class="p" x="32" y="104">deliveries</text>
@@ -16,7 +16,7 @@
 <rect x="22" y="166" width="180" height="38" rx="7" fill="#e8f0fa" stroke="#2f6fb3" stroke-width="1.6" stroke-dasharray="5 4"/>
 <text class="p" x="32" y="182">Documents, requirements</text>
 <text class="p" x="32" y="196">and source SQL</text>
-<rect x="22" y="212" width="180" height="38" rx="7" fill="#e8f0fa" stroke="#2f6fb3" stroke-width="1.6"/>
+<rect x="22" y="212" width="180" height="38" rx="7" fill="#fbf0de" stroke="#9a5b00" stroke-width="1.6"/>
 <rect x="22" y="218" width="5" height="26" rx="2" fill="#4a5665"/>
 <text class="p" x="32" y="235">Layers people already have</text>
 <rect x="22" y="258" width="180" height="38" rx="7" fill="#fbf0de" stroke="#9a5b00" stroke-width="1.6" stroke-dasharray="5 4"/>
@@ -24,9 +24,12 @@
 <text class="p" x="32" y="288">sit</text>
 <rect x="22" y="304" width="180" height="38" rx="7" fill="#e8f0fa" stroke="#2f6fb3" stroke-width="1.6"/>
 <text class="p" x="32" y="327">Decisions and approvals</text>
-<rect x="224" y="14" width="196" height="350" rx="10" fill="#f5f7fa"/>
+<rect x="22" y="350" width="180" height="38" rx="7" fill="#e8f0fa" stroke="#2f6fb3" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text class="p" x="32" y="366">Edits and proposals that</text>
+<text class="p" x="32" y="380">come home</text>
+<rect x="224" y="14" width="196" height="396" rx="10" fill="#f5f7fa"/>
 <text class="h" x="234" y="38">ETL</text>
-<text class="s" x="234" y="56">4 parts</text>
+<text class="s" x="234" y="56">6 parts</text>
 <path d="M212 32 l10 0" stroke="#8a96a3" stroke-width="2" marker-end="url(#a)"/>
 <rect x="232" y="74" width="180" height="38" rx="7" fill="#e8f0fa" stroke="#2f6fb3" stroke-width="1.6"/>
 <text class="p" x="242" y="97">Intake</text>
@@ -34,11 +37,17 @@
 <text class="p" x="242" y="143">The view chain (staging)</text>
 <rect x="232" y="166" width="180" height="38" rx="7" fill="#e8f0fa" stroke="#2f6fb3" stroke-width="1.6"/>
 <text class="p" x="242" y="189">The gate</text>
-<rect x="232" y="212" width="180" height="38" rx="7" fill="#fbf0de" stroke="#9a5b00" stroke-width="1.6"/>
-<rect x="232" y="218" width="5" height="26" rx="2" fill="#4a5665"/>
-<text class="p" x="242" y="228">Transforms beside a</text>
-<text class="p" x="242" y="242">pipeline</text>
-<rect x="434" y="14" width="196" height="350" rx="10" fill="#f5f7fa"/>
+<rect x="232" y="212" width="180" height="38" rx="7" fill="#e8f0fa" stroke="#2f6fb3" stroke-width="1.6"/>
+<text class="p" x="242" y="228">Rules and transforms in</text>
+<text class="p" x="242" y="242">Derpish</text>
+<rect x="232" y="258" width="180" height="38" rx="7" fill="#e7f5ec" stroke="#2e8b57" stroke-width="1.6"/>
+<rect x="232" y="264" width="5" height="26" rx="2" fill="#4a5665"/>
+<text class="p" x="242" y="281">Outbound transforms</text>
+<rect x="232" y="304" width="180" height="38" rx="7" fill="#fbf0de" stroke="#9a5b00" stroke-width="1.6"/>
+<rect x="232" y="310" width="5" height="26" rx="2" fill="#4a5665"/>
+<text class="p" x="242" y="320">Transforms beside a</text>
+<text class="p" x="242" y="334">pipeline</text>
+<rect x="434" y="14" width="196" height="396" rx="10" fill="#f5f7fa"/>
 <text class="h" x="444" y="38">Store</text>
 <text class="s" x="444" y="56">3 parts</text>
 <path d="M422 32 l10 0" stroke="#8a96a3" stroke-width="2" marker-end="url(#a)"/>
@@ -49,56 +58,67 @@
 <rect x="442" y="166" width="180" height="38" rx="7" fill="#e7f5ec" stroke="#2e8b57" stroke-width="1.6"/>
 <text class="p" x="452" y="182">Current and authoritative</text>
 <text class="p" x="452" y="196">views</text>
-<rect x="644" y="14" width="196" height="350" rx="10" fill="#f5f7fa"/>
+<rect x="644" y="14" width="196" height="396" rx="10" fill="#f5f7fa"/>
 <text class="h" x="654" y="38">Semantic layers</text>
-<text class="s" x="654" y="56">4 parts</text>
+<text class="s" x="654" y="56">5 parts</text>
 <path d="M632 32 l10 0" stroke="#8a96a3" stroke-width="2" marker-end="url(#a)"/>
 <rect x="652" y="74" width="180" height="38" rx="7" fill="#e8f0fa" stroke="#2f6fb3" stroke-width="1.6"/>
 <text class="p" x="662" y="97">The semantic model</text>
 <rect x="652" y="120" width="180" height="38" rx="7" fill="#e7f5ec" stroke="#2e8b57" stroke-width="1.6"/>
 <text class="p" x="662" y="136">Surfaces: every shape over</text>
 <text class="p" x="662" y="150">one tall table</text>
-<rect x="652" y="166" width="180" height="38" rx="7" fill="#e7f5ec" stroke="#2e8b57" stroke-width="1.6"/>
-<rect x="652" y="172" width="5" height="26" rx="2" fill="#4a5665"/>
-<text class="p" x="662" y="189">Models for other tools</text>
-<rect x="652" y="212" width="180" height="38" rx="7" fill="#fbf0de" stroke="#9a5b00" stroke-width="1.6" stroke-dasharray="5 4"/>
-<text class="p" x="662" y="228">An overlay on a layer you</text>
-<text class="p" x="662" y="242">don&#x27;t own</text>
-<rect x="854" y="14" width="196" height="350" rx="10" fill="#f5f7fa"/>
+<rect x="652" y="166" width="180" height="38" rx="7" fill="#e8f0fa" stroke="#2f6fb3" stroke-width="1.6"/>
+<text class="p" x="662" y="182">Rights: who sees which</text>
+<text class="p" x="662" y="196">rows and columns</text>
+<rect x="652" y="212" width="180" height="38" rx="7" fill="#e7f5ec" stroke="#2e8b57" stroke-width="1.6"/>
+<rect x="652" y="218" width="5" height="26" rx="2" fill="#4a5665"/>
+<text class="p" x="662" y="235">Models for other tools</text>
+<rect x="652" y="258" width="180" height="38" rx="7" fill="#e8f0fa" stroke="#2f6fb3" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text class="p" x="662" y="274">An overlay on a layer you</text>
+<text class="p" x="662" y="288">don&#x27;t own</text>
+<rect x="854" y="14" width="196" height="396" rx="10" fill="#f5f7fa"/>
 <text class="h" x="864" y="38">Outputs</text>
-<text class="s" x="864" y="56">5 parts</text>
+<text class="s" x="864" y="56">7 parts</text>
 <path d="M842 32 l10 0" stroke="#8a96a3" stroke-width="2" marker-end="url(#a)"/>
 <rect x="862" y="74" width="180" height="38" rx="7" fill="#e7f5ec" stroke="#2e8b57" stroke-width="1.6"/>
 <text class="p" x="872" y="90">Dashboards and Studio</text>
 <text class="p" x="872" y="104">views</text>
 <rect x="862" y="120" width="180" height="38" rx="7" fill="#e7f5ec" stroke="#2e8b57" stroke-width="1.6"/>
-<rect x="862" y="126" width="5" height="26" rx="2" fill="#4a5665"/>
-<text class="p" x="872" y="143">Plugin files</text>
+<text class="p" x="872" y="143">Apps made of rows</text>
 <rect x="862" y="166" width="180" height="38" rx="7" fill="#e7f5ec" stroke="#2e8b57" stroke-width="1.6"/>
 <rect x="862" y="172" width="5" height="26" rx="2" fill="#4a5665"/>
-<text class="p" x="872" y="189">Data exports</text>
+<text class="p" x="872" y="189">Plugin files</text>
 <rect x="862" y="212" width="180" height="38" rx="7" fill="#e7f5ec" stroke="#2e8b57" stroke-width="1.6"/>
-<text class="p" x="872" y="235">Pages and wikis</text>
+<rect x="862" y="218" width="5" height="26" rx="2" fill="#4a5665"/>
+<text class="p" x="872" y="235">Data exports</text>
 <rect x="862" y="258" width="180" height="38" rx="7" fill="#e7f5ec" stroke="#2e8b57" stroke-width="1.6"/>
-<text class="p" x="872" y="281">Packets and briefs for AI</text>
-<rect x="1064" y="14" width="196" height="350" rx="10" fill="#f5f7fa"/>
+<text class="p" x="872" y="281">Pages and wikis</text>
+<rect x="862" y="304" width="180" height="38" rx="7" fill="#e7f5ec" stroke="#2e8b57" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text class="p" x="872" y="320">Drafts and intermediate</text>
+<text class="p" x="872" y="334">results</text>
+<rect x="862" y="350" width="180" height="38" rx="7" fill="#e7f5ec" stroke="#2e8b57" stroke-width="1.6"/>
+<text class="p" x="872" y="366">Packets, briefs and live</text>
+<text class="p" x="872" y="380">access for AI</text>
+<rect x="1064" y="14" width="196" height="396" rx="10" fill="#f5f7fa"/>
 <text class="h" x="1074" y="38">Trail</text>
-<text class="s" x="1074" y="56">2 parts</text>
+<text class="s" x="1074" y="56">3 parts</text>
 <path d="M1052 32 l10 0" stroke="#8a96a3" stroke-width="2" marker-end="url(#a)"/>
 <rect x="1072" y="74" width="180" height="38" rx="7" fill="#e8f0fa" stroke="#2f6fb3" stroke-width="1.6"/>
 <text class="p" x="1082" y="97">Receipts</text>
-<rect x="1072" y="120" width="180" height="38" rx="7" fill="#e8f0fa" stroke="#2f6fb3" stroke-width="1.6" stroke-dasharray="5 4"/>
-<text class="p" x="1082" y="136">A register of every</text>
-<text class="p" x="1082" y="150">generated part</text>
-<rect x="14" y="386" width="16" height="12" rx="3" fill="#e8f0fa" stroke="#2f6fb3" stroke-width="1.6"/>
-<text class="s" x="36" y="396">Owned rows</text>
-<rect x="144" y="386" width="16" height="12" rx="3" fill="#e7f5ec" stroke="#2e8b57" stroke-width="1.6"/>
-<text class="s" x="166" y="396">Generated</text>
-<rect x="274" y="386" width="16" height="12" rx="3" fill="#fbf0de" stroke="#9a5b00" stroke-width="1.6"/>
-<text class="s" x="296" y="396">Described</text>
-<rect x="404" y="386" width="16" height="12" rx="3" fill="#fff" stroke="#4a5665" stroke-width="1.6" stroke-dasharray="5 4"/>
-<text class="s" x="426" y="396">dashed: partly built or proposed</text>
-<rect x="624" y="386" width="5" height="12" rx="2" fill="#4a5665"/>
-<text class="s" x="636" y="396">bar: adapter to an outside tool</text>
-<text class="s" x="1260" y="396" text-anchor="end">Drawn from spec/footprint/rows by spec/footprint/build.py</text>
+<rect x="1072" y="120" width="180" height="38" rx="7" fill="#e8f0fa" stroke="#2f6fb3" stroke-width="1.6"/>
+<text class="p" x="1082" y="143">Holds</text>
+<rect x="1072" y="166" width="180" height="38" rx="7" fill="#e8f0fa" stroke="#2f6fb3" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text class="p" x="1082" y="182">A register of every</text>
+<text class="p" x="1082" y="196">generated part</text>
+<rect x="14" y="432" width="16" height="12" rx="3" fill="#e8f0fa" stroke="#2f6fb3" stroke-width="1.6"/>
+<text class="s" x="36" y="442">Owned rows</text>
+<rect x="144" y="432" width="16" height="12" rx="3" fill="#e7f5ec" stroke="#2e8b57" stroke-width="1.6"/>
+<text class="s" x="166" y="442">Generated</text>
+<rect x="274" y="432" width="16" height="12" rx="3" fill="#fbf0de" stroke="#9a5b00" stroke-width="1.6"/>
+<text class="s" x="296" y="442">Described</text>
+<rect x="404" y="432" width="16" height="12" rx="3" fill="#fff" stroke="#4a5665" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text class="s" x="426" y="442">dashed: partly built or proposed</text>
+<rect x="624" y="432" width="5" height="12" rx="2" fill="#4a5665"/>
+<text class="s" x="636" y="442">bar: adapter to an outside tool</text>
+<text class="s" x="1260" y="442" text-anchor="end">Drawn from spec/footprint/rows by spec/footprint/build.py</text>
 </svg>

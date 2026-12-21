@@ -58,7 +58,7 @@ def rel(src, dst):
 
 def problems(d, stages, kinds, parts, targets, root=ROOT):
     out = []
-    for k in ('term', 'short', 'long', 'belongs', 'modular', 'boundary', 'small'):
+    for k in ('term', 'identity', 'short', 'long', 'belongs', 'modular', 'boundary', 'small'):
         if not d.get(k, '').strip():
             out.append(f'definition.csv has no {k}')
     sids = {s['id'] for s in stages}
@@ -71,8 +71,9 @@ def problems(d, stages, kinds, parts, targets, root=ROOT):
         seen.add(pid)
         if p['stage'] not in sids:
             out.append(f'{pid}: unknown stage {p["stage"]}')
-        if p['kept_as'] not in kids:
-            out.append(f'{pid}: unknown kept_as {p["kept_as"]}')
+        for k in p['kept_as'].split('|'):
+            if k not in kids:
+                out.append(f'{pid}: unknown kept_as {k}')
         if p['role'] not in {r['id'] for r in d['_roles']}:
             out.append(f'{pid}: unknown role {p["role"]}')
         if not p.get('beyond', '').strip():
@@ -83,8 +84,18 @@ def problems(d, stages, kinds, parts, targets, root=ROOT):
             out.append(f'{pid}: where {p["where"]} does not exist')
         if p['today'] == 'built' and not p['check']:
             out.append(f'{pid}: built needs a check (the test that shows it)')
-        if p['check'] and not os.path.exists(os.path.join(root, p['check'])):
-            out.append(f'{pid}: check {p["check"]} does not exist')
+        checks = [c for c in p['check'].split('|') if c]
+        for c in checks:
+            if not os.path.exists(os.path.join(root, c)):
+                out.append(f'{pid}: check {c} does not exist')
+        if p['today'] == 'built' and checks and os.path.exists(os.path.join(root, checks[0])):
+            # a path that exists isn't evidence; the first test must at least touch the part by name
+            if not p['probe']:
+                out.append(f'{pid}: built needs a probe (a name its first test must use)')
+            elif p['probe'] not in open(os.path.join(root, checks[0]), encoding='utf-8').read():
+                out.append(f'{pid}: probe {p["probe"]!r} not found in {checks[0]}')
+        if not p.get('reaches', '').strip():
+            out.append(f'{pid}: say what its tests actually reach (reaches)')
     sides = {s['id'] for s in d['_sides']}
     for g in d['_ground']:
         if g['side'] not in sides:
@@ -101,7 +112,7 @@ def problems(d, stages, kinds, parts, targets, root=ROOT):
         if not any(p['stage'] == s for p in parts):
             out.append(f'stage {s} has no parts')
     for k in kids:
-        if not any(p['kept_as'] == k for p in parts):
+        if not any(k in p['kept_as'].split('|') for p in parts):
             out.append(f'kind {k} has no parts')
     for t in targets:
         if not os.path.isfile(os.path.join(root, t['file'])):
@@ -127,7 +138,7 @@ def stage_lines(stages, parts):
 
 def counts(parts):
     c = {t: sum(p['today'] == t for p in parts) for t in TODAY}
-    return f"{len(parts)} parts: {c['built']} built with a test, {c['partial']} partly built, {c['proposed']} proposed"
+    return f"{len(parts)} parts: {c['built']} built, each naming a test that uses it, {c['partial']} partly built, {c['proposed']} proposed"
 
 
 def role_counts(d, parts):
@@ -142,21 +153,22 @@ def picture(src):
 
 def table(src, d, stages, kinds, parts):
     roles = {r['id']: r for r in d['_roles']}
-    out = [f"**What a DERPYBase is.** {d['short']}", '', d['long'], '', d['belongs'], '', d['modular'], '', d['small'], '',
+    out = [f"**What a DERPYBase is.** {d['identity']} {d['short']}", '', d['long'], '', d['belongs'], '', d['modular'], '', d['small'], '',
            picture(src), '', f'How each part belongs: {kinds_line(kinds)}.', '',
            'Its role: ' + '; '.join(f"**{r['label']}**: {r['means'][0].lower() + r['means'][1:]}" for r in d['_roles']) + f' ({role_counts(d, parts)}).', '',
            d['boundary'], '',
            '| Role | From scratch? |', '|---|---|'] + [f"| {r['label']} | {r['from_scratch']} |" for r in d['_roles']] + ['',
-           '| Stage | Part | What it is | Beyond the usual | Belongs as | Role | Today | Where | Spec |', '|---|---|---|---|---|---|---|---|---|']
+           '| Stage | Part | What it is | Beyond the usual | Belongs as | Role | Today | Where | What the tests reach | Spec |', '|---|---|---|---|---|---|---|---|---|---|']
     labels = {k['id']: k['label'] for k in kinds}
     for s, ps in by_stage(stages, parts):
         for p in ps:
             where = f"[{posixpath.basename(p['where'])}]({rel(src, p['where'])})"
-            if p['check']:
-                where += f" · [test]({rel(src, p['check'])})"
+            for c in [c for c in p['check'].split('|') if c]:
+                where += f" · [{posixpath.basename(c)}]({rel(src, c)})"
             role = roles.get(p['role'], {'label': p['role']})['label']
-            out.append(f"| {s['label']} | {p['part']} | {p['what']} | {p['beyond']} | {labels.get(p['kept_as'], p['kept_as'])} | {role} | {p['today']} | {where} | {p['spec']} |")
-    out += ['', counts(parts) + '. Every row is checked in CI: its file and test exist, and a part called built names its test.']
+            kept = ' + '.join(labels.get(k, k) for k in p['kept_as'].split('|'))
+            out.append(f"| {s['label']} | {p['part']} | {p['what']} | {p['beyond']} | {kept} | {role} | {p['today']} | {where} | {p['reaches']} | {p['spec']} |")
+    out += ['', counts(parts) + '. Every row is checked in CI: its files exist, a part called built names a test that uses it by name, and every part says what its tests reach. That is a floor, not proof of coverage: read the column.']
     names = {p['id']: p['part'] for p in parts}
     sides = {s['id']: s for s in d['_sides']}
     out += ['', '**What it stands on.** ' + ' '.join(f"**{s['label']}**: {s['means']}." for s in d['_sides']), '',
@@ -173,13 +185,15 @@ def render_form(form, src, d, stages, kinds, parts):
     if form == 'table':
         return table(src, d, stages, kinds, parts)
     if form in ('brief', 'spec'):
-        return '\n'.join([f"**What a DERPYBase is.** {d['short']}", '', d['long'], '', picture(src), '', stage_lines(stages, parts), '',
+        return '\n'.join([f"**What a DERPYBase is.** {d['identity']} {d['short']}", '', d['long'], '', picture(src), '', stage_lines(stages, parts), '',
                           d['belongs'], '', d['modular'], '', d['boundary'], '', d['small'], '',
                           f"Every part, how it belongs, its role, how it goes beyond the usual and how far it is built: [the footprint]({more}) ({counts(parts)}; {role_counts(d, parts)})."])
     if form == 'glossary':
-        return f"**DERPYBase (a DERPYBase).** {d['short']} {d['belongs']} {d['modular']} {d['boundary']} See [the footprint]({more}) for every part."
+        return f"**DERPYBase (a DERPYBase).** {d['identity']} {d['short']} {d['belongs']} {d['modular']} {d['boundary']} See [the footprint]({more}) for every part."
     if form == 'agents':
         return f"**A DERPYBase means the whole footprint, not only the store.** {d['short']} Every part, and how far each is built, is in [the footprint]({more})."
+    if form == 'readme':
+        return f"**More than a tall table.** {d['identity']} {d['short']} [Every part, how far each is built, and what it stands on]({more})."
     if form == 'llms':
         return f"- [What a DERPYBase holds]({more}): {d['short']} {counts(parts)}."
     raise ValueError(f'unknown form {form}')
@@ -215,7 +229,7 @@ def svg(stages, kinds, parts):
             o.append(f'<path d="M{x - gap + 2} 32 l{gap - 4} 0" stroke="#8a96a3" stroke-width="2" marker-end="url(#a)"/>')
         for j, p in enumerate(ps):
             y = top + j * rh
-            line, fill = COLOURS.get(p['kept_as'], ('#4a5665', '#ffffff'))
+            line, fill = COLOURS.get(p['kept_as'].split('|')[0], ('#4a5665', '#ffffff'))
             dash = '' if p['today'] == 'built' else ' stroke-dasharray="5 4"'
             o.append(f'<rect x="{x + 8}" y="{y}" width="{cw - 16}" height="{rh - 8}" rx="7" fill="{fill}" stroke="{line}" stroke-width="1.6"{dash}/>')
             if p.get('role') == 'adapter':

@@ -65,10 +65,12 @@ def pack_u32_input(prog, rows):
         v_off = j * stride
         m_off = j * wstride
         for i, v in enumerate(vs):
-            # Clamp values outside signed 32-bit range? Never wrap! Mark invalid if out of i32 range.
+            # Program.encode distinguishes missing (invalid zero) from held (invalid one).
             if oks[i] and I32_MIN <= v <= I32_MAX:
                 vals[v_off + i] = v
                 valid[m_off + (i >> 5)] |= (1 << (i & 31))
+            elif v != 0:
+                vals[v_off + i] = 1
     hdr = struct.pack("<IIII", n, k, stride, wstride)
     return hdr + vals.tobytes() + valid.tobytes(), n, stride, wstride
 

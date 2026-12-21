@@ -70,10 +70,10 @@ class WGSLWriter:
     leaf = to_lang.Writer.leaf   # the same leaves as every other language: one copy
 
     def prim(self, f, args):
-        """The one primitive the shared leaves ask for (the missing plane: stored as 0), worked out like cmp_eq."""
-        if f != "cmp_eq":
+        """The comparisons the shared leaves ask for (the missing plane: not valid and stored as 0)."""
+        if f not in ("cmp_ge", "cmp_eq"):
             raise NotImplementedError(f)
-        return self.cmp("==", self.at(args[0][1]), self.at(args[1][1]))
+        return self.cmp(">=" if f == "cmp_ge" else "==", self.at(args[0][1]), self.at(args[1][1]))
 
     def cmp(self, op, a, b):
         if self.word_mode:

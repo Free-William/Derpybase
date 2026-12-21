@@ -1,0 +1,18 @@
+file,old,new,why
+build.js,if (CH[c] && CH[c].moves === '1') E('G04',if (CH[c] && CH[c].moves === '2') E('G04',a reduced-motion form that moves would pass
+build.js,if (lightRep && rate > 3),if (lightRep && rate > 30),a pattern flashing ten times a second would pass
+build.js,if (rep && rep.hz >= .15 && rep.hz <= .3 && !refused),if (rep && rep.hz >= .15 && rep.hz <= .16 && !refused),a sway at 0.2 Hz would pass
+build.js,"['glow', 'blur', 'scale', 'lift', 'shake', 'opacity'].forEach(c => { if (!label.never","['blur', 'scale', 'lift', 'shake', 'opacity'].forEach(c => { if (!label.never",labels could be allowed to glow
+build.js,"if (f > 250) E('G06'","if (f > 2500) E('G06'",a long wobble on every hover or press would pass
+build.js,"used.forEach(c => { if (nev.includes(c)) E('G07', `${at}: ${e} forbids ""${c}""`); else if (!acc.includes(c))","used.forEach(c => { if (nev.includes(c)) E('G07', `${at}: ${e} forbids ""${c}""`); else if (false)",a channel an element doesn't take would pass
+build.js,if (s.use === 'asset' && !ASSET_OK.test(s.license)),if (false),a licence we can't ship could become an asset
+fx.js,c.channel === k && c.moves === '1')) delete sp[k];,c.channel === k && c.moves === '9')) delete sp[k];,reduced motion would still move things
+fx.js,if (p.calm === 'off') {,if (p.calm === 'never') {,loops would keep running under Calm
+fx.js,o[k] = FX.UNGAINED[k] || g === 1 ? sp[k],o[k] = true ? sp[k],Arcade would play every amount as Desk does
+fx.js,const curve = swaps[p.curve] || p.curve;,const curve = p.curve;,Arcade would keep Desk's curves
+fx.js,if (back && x.playState !== 'idle') { x.reverse(); x.onfinish = () => x.cancel(); } else x.cancel();,if (back && x.playState !== 'idle') { x.pause(); } else x.cancel();,a hover would stay stuck when the pointer leaves
+fx.js,"const up = () => { pressed.forEach(el => FX.fire(el, 'release')); pressed.clear();",const up = () => { pressed.clear();,a plain click would leave its button pressed down
+fx.js,if (trigger === 'focus') (LIB.patterns,if (trigger === 'focusx') (LIB.patterns,the focus ring would never follow keyboard focus
+fx.js,if (kind && kind.kind === 'text' && el.dataset.fx === 'label') return null;,,a label could be lit and moved
+rows/patterns.csv,"change_pulse,use,pulse,Pulse twice when a value changes,tile bar bubble node,change,blip,glow=0.4 lightness=8,medium4,","change_pulse,use,pulse,Pulse twice when a value changes,tile bar bubble node,change,blip,glow=0.4 lightness=8,short2,",a row that flashes five times a second
+rows/elements.csv,"label,text,,lightness,glow rim blur","label,text,,lightness glow,rim blur",a label row that lets glow in

@@ -4,7 +4,7 @@
 
 *A Brain Carnival ride: every kind of mistake we have made, planted, fenced or been dared into.*
 
-298 sightings from 9 sources, filed under 50 kinds in 9 booths; 271 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 144, openai 111, google 53, human 24, tool 4.
+300 sightings from 9 sources, filed under 50 kinds in 9 booths; 276 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 146, openai 111, google 53, human 24, tool 4.
 
 Open the ride: [index.html](index.html) (two looks: the Midway and the Ledger). Dare the team: see [README.md](README.md#dare-the-team).
 
@@ -158,8 +158,8 @@ Passes on paper and fails in the room: invisible at full screen, fights the pers
 
 | Kind | Seen | Made | Planted | Fenced | Suspected | Families | Where caught |
 |---|--:|--:|--:|--:|--:|---|---|
-| K70 Invisible in the room | 4 | 4 | 0 | 0 | 0 | anthropic:4 | deadends, forks |
-| K71 Fights the person | 2 | 2 | 0 | 0 | 0 | anthropic:2 | forks |
+| K70 Invisible in the room | 5 | 5 | 0 | 0 | 0 | anthropic:5 | deadends, forks |
+| K71 Fights the person | 3 | 3 | 0 | 0 | 0 | anthropic:3 | deadends, forks |
 | K72 A missing piece | 14 | 14 | 0 | 0 | 0 | anthropic:10, google:4, openai:2 | breaks, deadends, gaps |
 
 - **K70 Invisible in the room.** Fine in a test or a screenshot, invisible or useless where it is actually used. *Example:* 74% opaque panels read as plain white at full screen. *Caught by:* A walk at real size by another family. *Instead:* Judge at the size and place it will be used.
@@ -205,7 +205,7 @@ Booths no model family has fallen into yet, or only one has. Trip the team into 
 - K52 A fix in one copy only (The Vanishing Cabinet): only anthropic:3
 - K53 A rule hidden in code (The Vanishing Cabinet): only anthropic:3
 - K54 Stale context outlived the rule (The Vanishing Cabinet): nobody yet
-- K70 Invisible in the room (The Funhouse Mirror): only anthropic:4
-- K71 Fights the person (The Funhouse Mirror): only anthropic:2
+- K70 Invisible in the room (The Funhouse Mirror): only anthropic:5
+- K71 Fights the person (The Funhouse Mirror): only anthropic:3
 - K81 A tool's own rule we didn't know (The Closed Ride): only anthropic:6, tool:1
 - K82 Only breaks at scale (The Closed Ride): only anthropic:1, tool:1

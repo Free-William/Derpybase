@@ -23,7 +23,7 @@ def load(path):
 
 
 def hidden(path, task):
-    test = os.path.join(HERE, "tests", "test_task%d.py" % task)
+    test = os.path.join(HERE, "tests", "hidden_task%d.py" % task)
     out = subprocess.run([sys.executable, test, path], capture_output=True, text=True).stderr
     ran = [l for l in out.splitlines() if l.startswith("Ran ")]
     if not ran:

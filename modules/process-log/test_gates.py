@@ -132,6 +132,40 @@ class Running(unittest.TestCase):
         cmds = gates.test_commands(["modules/process-log/rows/gates.csv"])
         self.assertIn("python -m unittest modules/process-log/test_gates.py", cmds)
 
+    def test_script_style_checks_run_as_scripts(self):
+        # The box agents' finding: these two ran zero tests under `python -m unittest` and still passed.
+        cmds = gates.test_commands(["modules/derpish/findings/metal/metal.py"])
+        self.assertIn("python modules/derpish/findings/metal/test_m38.py", cmds)
+        self.assertIn("python modules/derpish/findings/metal/test_metal.py", cmds)
+
+    def test_styles_and_zero_test_suites(self):
+        with tempfile.TemporaryDirectory(dir=gates.REPO) as d:
+            def write(name, text):
+                path = os.path.join(d, name)
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write(text)
+                return os.path.relpath(path, gates.REPO).replace(os.sep, "/")
+            empty = write("test_empty.py", "import unittest\n# a TestCase was planned here\n")
+            script = write("test_script.py", "import sys\nprint('1/1 ok')\nsys.exit(0)\n")
+            main = write("test_main.py", "def main():\n    pass\n\nif __name__ == '__main__':\n    main()\n")
+            idle = write("test_idle.py", "def helper():\n    return 1\n")
+            self.assertEqual([gates.test_style(p) for p in (empty, script, main, idle)],
+                             ["unittest", "script", "script", "none"])
+            res, detail = gates.run_check("run:python -m unittest " + empty, [])
+            self.assertEqual(res, "fail")
+            self.assertIn("zero tests", detail)
+            self.assertEqual(gates.run_check("run:python " + script, [])[0], "ok")
+            with mock.patch.object(gates, "test_commands", return_value=[gates.test_command(idle)]):
+                res, detail = gates.run_check("run:tests", ["x.py"])
+            self.assertEqual(res, "fail")
+            self.assertIn("runs nothing", detail)
+
+    def test_every_tracked_test_file_runs_something(self):
+        files = subprocess.run(["git", "ls-files", "*test_*.py"], cwd=gates.REPO, capture_output=True,
+                               text=True).stdout.split()
+        idle = [f for f in files if os.path.basename(f).startswith("test_") and gates.test_style(f) == "none"]
+        self.assertEqual(idle, [])
+
     def test_ask_checks_are_listed_never_faked(self):
         self.assertEqual(gates.run_check("ask:another family", []), ("ask", "another family"))
 

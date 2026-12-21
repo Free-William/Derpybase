@@ -1626,6 +1626,32 @@ def t48_input_globals():
         ok(not lang.round_trip(T, *key) and
            lang.run(T, *key, {arg: value}) == expected == fn(value) == fn(**{arg: value}),
            "input %s leaves Python globals available" % arg)
+
+
+def t_import_names():
+    """C55. Imports used by helpers and inline templates survive public names."""
+    import compile as cp
+    from fractions import Fraction
+    t = lang.Language()
+    for module, word, left, right, expected in [
+            ("fractions", "hours between", dt.datetime(2026, 1, 1), dt.datetime(2026, 1, 1, 1, 30), Fraction(3, 2)),
+            ("decimal", "rounded to places", 2.345, 2, 2.35)]:
+        for name, arg in [(module, "start"), ("probe imports", module)]:
+            key = (name, "tables")
+            t.programs[key] = dict(program=name, scope="tables", takes=arg + "|other", gives="result",
+                                   says="probe {1} and {2}", about="check imports", source="C55")
+            t.steps[key] = [dict(program=name, scope="tables", step="1", name="result", word=word,
+                                 args=arg + "|other")]
+            inputs = {arg: left, "other": right}
+            ns = {}
+            exec(cp.to_python(t, *key), ns)
+            want = lang.run(t, *key, inputs)
+            ok(not lang.round_trip(t, *key) and want == expected and all(
+                type(got) is type(want) and got == want for got in
+                (ns["answer"](**inputs), cp.load_python(t, *key)(**inputs))),
+               "%s with %s as program and %s as input" % (word, name, arg))
+
+
 def t_binary_holds():
     """C55: preserve the first missing or held side, including its reason."""
     import compile as cp
@@ -2365,7 +2391,7 @@ if __name__ == "__main__":
               t53_compiled_lookup, t_b35_held_groups,
               t21_sql_nul_text, t21_sql_affinity, t21_sql_text_comparisons, t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t_b35_membership, t59_python_works_out_both_sides, t_b35_reporting, t52_high_faces_people, t53_open_and_raise, t54_gap_speedrun_words, t55_workflow_as_rows, t56_acts_open_into_plain, t57_two_registers, t40_derpish_as_bits, t62_f7_round_words, t60_sql_grows_with_the_program, t61_whole_number_inputs, t_b35_date_parts):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_import_names, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t_b35_membership, t59_python_works_out_both_sides, t_b35_reporting, t52_high_faces_people, t53_open_and_raise, t54_gap_speedrun_words, t55_workflow_as_rows, t56_acts_open_into_plain, t57_two_registers, t40_derpish_as_bits, t62_f7_round_words, t60_sql_grows_with_the_program, t61_whole_number_inputs, t_b35_date_parts):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

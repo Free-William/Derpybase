@@ -1,0 +1,12 @@
+limit,value,why
+envelope_bytes,65536,"The postbox refuses anything bigger, so nobody can park real files there."
+file_bytes,32768,"A file through the postbox fits one envelope: base64 inside the sealed JSON, then base64 again for the envelope, comes to about 1.8 times the file. Bigger files go through the PC."
+reply_bytes,49152,"Replies are trimmed (lists cut, long text clipped) to stay in one envelope."
+pad_bytes,256,"Every envelope is padded to a multiple of this, so the postbox can't guess the action from the size."
+ttl_seconds,86400,The postbox forgets an envelope after a day even if nobody collects it.
+mailbox_items,200,At most this many waiting envelopes per mailbox; older ones are dropped first.
+clock_skew_seconds,600,"A request older or newer than this is refused, so an old envelope can't be replayed later."
+pin_tries,5,Wrong PINs before the phone is locked to look-only. Pair again at the PC to unlock.
+pair_minutes,10,"A pairing QR code works for this long, and only after you say yes at the PC."
+poll_seconds,25,How long the PC's bridge waits on the postbox per check (one outbound request at a time).
+pin_rounds,150000,PBKDF2-SHA256 rounds that turn a PIN into a key on the phone.

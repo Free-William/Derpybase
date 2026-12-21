@@ -37,6 +37,7 @@ P,accent-token::semantic-layer/ux/tall_table_app.html,1,Studio's colours pasted 
 P,accent-token::site/index.html,1,Studio's colours pasted per page; the dark accent has drifted
 P,accent-token::site/record/og_card.html,1,Studio's colours pasted per page; the dark accent has drifted
 P,accent-token::tools/core-line/map.html,1,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::modules/pocket/app/pocket.css,2,"Derpy Pocket is served from its own host (installable phone page, offline shell) so it can't load Studio's tokens.css; its two looks set their own accent. Bake tokens.css in like rows.js once tokens.css exists"
 P,audio-engine::apps/field-guide/shell.html,1,Each page with its own audio engine keeps its own mute: muting one page doesn't mute the next
 P,audio-engine::docs/cost-estimate/report.html,1,Each page with its own audio engine keeps its own mute: muting one page doesn't mute the next
 P,audio-engine::modules/bi-your-layer/app.js,1,Each page with its own audio engine keeps its own mute: muting one page doesn't mute the next
@@ -115,6 +116,7 @@ P,mutation-runner-py::modules/process-log/mutate.py,1,Landed on master 12-12 whi
 P,mutation-runner-py::modules/rights/mutate.py,1,Landed on master 12-12 while wave 2 (PR 202) was merging; move onto tools/mutate in wave 3
 P,mutation-runner-py::project/mutations.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
 P,audio-engine::modules/door/page.html,1,Each page with its own audio engine keeps its own mute: muting one page doesn't mute the next
+P,audio-engine::modules/pocket/app/app.js,1,"Derpy Pocket is served from its own host so it can't load feel.js; its one sound switch lives in the phone's prefs. Bake feel.js in like rows.js later"
 P,esc-helper::modules/pruned/page.html,1,"Deliberate copy until a shared ui_core.js exists: the map builds SVG and panel markup as strings from rows, so every value is escaped (all five characters)"
 P,esc-helper::modules/deadends/page.html,1,"Deliberate copy until a shared ui_core.js exists: the tree map builds outline, SVG and panel markup as strings from rows, so every value is escaped (all five characters)"
 P,accent-token::modules/workouts/entries/codex/style.css,2,"Codex's workouts entry (W05-W08): its own paper and night accent; moves to tokens.css when that exists"

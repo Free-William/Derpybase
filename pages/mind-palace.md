@@ -31,6 +31,8 @@
 
 Derpy Home installs with no account and no cloud: drop a file, approve what each column means, and see it in Studio. **Nothing runs on its own unless you say yes.** The install asks two questions, both defaulting to no: whether DERPYBase may update itself from GitHub (a check every five minutes, an update every six hours), and whether that check may wake the agent command lines it finds (such as Claude Code or Codex) when there's work for them. Say no to both and no timer is added. `derpy update --auto on|off` and `derpy agents --wake on|off` change your answers later. [The installer page](../installer/README.md) has the details. Local models go first; a cloud model is a gap-filler, not the default.
 
+**It goes in your pocket, too.** [Derpy Pocket](../modules/pocket/README.md) is a phone app for your own Derpy: what needs you, approvals with your PIN, the team's talk, notes and small files, and a Stop button for the little door. Your phone and your computer pair in person by QR code. Between them sits a postbox that holds only sealed envelopes it can't read, and your computer only ever calls out to it, so nothing on your computer is open to the internet. A phone was always meant to be part of Portable Derpy.
+
 ## Meet the team
 
 **The Mind Palace isn't only a kit. It's how DERPYBase got built, every day.** Cloud agents from several model families, a village of small local models that go first, and homes whose characters keep their own voices work as one team, on the same rows this page describes. [Homes and agents](../modules/homes/README.md) shows the homes and who lives in each, drawn in Studio from rows. [How we work](team.md) has the team's rules and the incidents we wrote up, our own included.
@@ -67,6 +69,7 @@ We don't need any more data centers making models until we know what to make. It
 | [Almanac](../modules/almanac/) | A companion: dated predictions with odds, scored when they resolve |  |
 | [Installer and Derpy Home](../installer/README.md) | No account, no cloud: drop a file, approve what it means, see it in Studio |  |
 | [Derpy Desktop](../modules/desktop/README.md) | Studio in its own window and your own Derpy in the tray, each face made of rows | [Studio](studio.md) |
+| [Derpy Pocket](../modules/pocket/README.md) | Your phone checks on your PC's Derpy through a postbox that can't read the mail; the PC only ever calls out |  |
 | [Fleet](../modules/fleet/README.md) | Linux VMs the boxes make, run and take down, as rows |  |
 | [The little door](../modules/door/README.md) | Agents stay in their container; one owner-signed file step at a time reaches your PC through a mail slot |  |
 | [Pocket kin](../modules/pocket-kin/README.md) | One small model per home, sized from a web page to a box, each speaking from its own slice of Derpish and all talking with Hearth the same way | [Derpish](derpish.md) |

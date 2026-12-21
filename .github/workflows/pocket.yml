@@ -1,0 +1,52 @@
+# Derpy Pocket (modules/pocket): the seal on both sides, the bridge's checks and deliberate breaks (Linux and
+# Windows), and the phone app end to end against a real Derpy Home with both postboxes (Python and PHP).
+name: pocket
+on:
+  push:
+    paths: ["modules/pocket/**", "installer/derpy.py", "modules/door/**", ".github/workflows/pocket.yml"]
+  pull_request:
+    paths: ["modules/pocket/**", "installer/derpy.py", "modules/door/**", ".github/workflows/pocket.yml"]
+jobs:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: checks + deliberate breaks
+        run: python modules/pocket/test_pocket.py
+      - name: the phone's seal matches the PC's
+        run: node modules/pocket/test_seal.mjs
+        env:
+          PYTHON: python
+  phone:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: playwright (drives the system Chrome)
+        run: npm install --no-save playwright@1.63.0
+      - name: end to end, Python postbox
+        run: node modules/pocket/e2e.mjs --shots "${{ runner.temp }}/shots"
+      - name: end to end, PHP postbox
+        run: node modules/pocket/e2e.mjs --php
+      - name: the demo PC
+        run: node modules/pocket/e2e-demo.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pocket-shots
+          path: ${{ runner.temp }}/shots

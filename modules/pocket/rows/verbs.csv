@@ -1,0 +1,22 @@
+verb,tier,kind,target,args,pick,label,screen,meaning
+glance,look,home,GET /api/status,,"version,user,plans[name|rows|source],exports[name|format|files|rows],badges,agents[app|here|wakes|signed_in|tool],store,studio,first_run",Glance,home,"What the PC's Derpy is doing: plans waiting, recent exports, agents and badges."
+plan,look,home,GET /api/plan/{name},name,"name,rows,source",Open a plan,needs,"One planned file: each column, its proposed meaning and whether it's approved."
+job,look,home,GET /api/jobs/{id}?since={since},"id,since",,Watch a job,needs,"The visible pipeline of a running job, step by step."
+door,look,home,POST /api/door,,"installed,offer[profile|enabled|stopped|targets|live_passes]",Door status,door,"Whether the little door is installed, switched on, stopped, and its live passes."
+inbox,look,derpy,inbox,,,Team talk,talk,The newest messages on the link between your computers and agents.
+devices,look,pocket,devices,,,Paired phones,me,"Which phones are paired with this PC, when each was last seen, and which is locked."
+say,do,derpy,say {text} --from pocket,"text,to",,Say,talk,"Post a message to the team on the link, signed as this PC with 'pocket' as the sender."
+note,do,pocket,note,text,,Leave a note,drop,Drop a short note into the workspace's pocket-inbox folder for you or your agents to pick up. Never runs anything.
+send-file,do,home,POST /api/upload,"name,data",,Send a small file,drop,Send a small file (up to 32 KB through the postbox) to drop-files-here. Derpy only plans it: nothing loads until a column is approved.
+studio,do,home,POST /api/studio,,,Rebuild Studio,home,Rebuild the Studio page on the PC from what's approved right now.
+export,do,home,POST /api/export,format,,Send out,home,"Export the store to a format on the PC (xlsx, csv, parquet, sqlite). The files stay on the PC."
+approve,sure,home,POST /api/approve,"name,approvals,load",,Approve columns,needs,Approve chosen columns of a plan (and load them through the kernel's gate if asked). Needs your PIN.
+wake,sure,derpy,agents --wake {on} {app},"on,app",,Wake an agent,home,Turn an agent's five-minute wake timer on or off. Needs your PIN.
+door-resume,sure,home,POST /api/door/stop,on,"installed,offer[profile|enabled|stopped|targets|live_passes]",Resume the door,door,Lift a Stop on the little door. Needs your PIN; stopping it never does.
+stop,brake,home,POST /api/door/stop,on,"installed,offer[profile|enabled|stopped|targets|live_passes]",Stop the door,door,Stop the little door now. Always allowed.
+lock-me,brake,pocket,lock-me,,,Lock this phone,me,"Lock this phone to look-only at once, for when you lend it out or think it's lost."
+install,never,,,,,Install or update,,"Installing, updating or adding options happens at the PC."
+delete,never,,,,,Delete files,,Deleting files never goes through the phone.
+run,never,,,,,Run a command,,The phone can't run commands or scripts on the PC. Nothing in this list takes a command line.
+reveal,never,,,,,Open files or folders,,Opening files and folders on the PC is for the PC.
+settings,never,,,,,Change settings or keys,,"Keys, pairing and settings change at the PC: pair and revoke happen there."

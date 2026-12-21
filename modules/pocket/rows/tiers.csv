@@ -1,0 +1,6 @@
+tier,needs,when_locked,colour,meaning
+look,a paired phone,allowed,#7aa2f7,"Read only. Shows what Derpy already shows on the PC's Home page; changes nothing."
+do,a paired phone,refused,#9ece6a,"Small, reversible or contained actions: a note, a message to the team, a file that only gets planned (nothing loads until approved)."
+sure,a paired phone + your PIN,refused,#e0af68,"Actions that change your store or wake an agent. The phone asks for your PIN every time; five wrong PINs lock the phone to look-only until you pair again at the PC."
+brake,a paired phone,allowed,#f7768e,"Stopping things. Always allowed, even from a locked phone, because stopping is the safe direction."
+never,your own hands at the PC,refused,#565f89,"Never through the phone: installs, deletes, settings, running commands, opening files. The phone shows them greyed with 'do this at your PC'."

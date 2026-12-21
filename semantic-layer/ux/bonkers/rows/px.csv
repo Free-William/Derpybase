@@ -1,0 +1,72 @@
+px,label,kind,from_year,to_year,cost,note
+office_visit,Office visit,generic,1900,2100,140,
+ed_visit,ED visit,generic,1900,2100,900,
+hospital_day,Hospital days,generic,1900,2100,9800,
+icu_day,ICU days,generic,1958,2100,21000,
+anesthesia,Anesthesia,generic,1900,2100,2400,
+sanatorium_stay,Sanatorium stay,generic,1900,1965,4200,
+dialysis_session,Dialysis,generic,1966,2100,3300,Chronic dialysis spread through the 1960s
+snf_day,Nursing facility days,generic,1966,2100,8800,
+rehab_day,Rehab days,generic,1950,2100,7600,
+home_visit,Home health visit,generic,1966,2100,2100,
+hospice_day,Hospice days,generic,1974,2100,5400,
+xray,X-ray,specific,1900,2100,180,
+ecg,ECG,specific,1920,2100,90,
+echo,Echocardiogram,specific,1965,2100,900,Clinical echocardiography from the 1960s-70s (shape only)
+ct,CT scan,specific,1974,2100,1200,First US clinical CT scanners about 1973-74
+mri,MRI,specific,1984,2100,1900,FDA cleared clinical MRI in 1984 (shape only)
+cath,Cardiac cath,specific,1950,2100,4800,
+cabg,Bypass surgery (CABG),specific,1968,2100,52000,Widespread from about 1968
+pci,Angioplasty / stent,specific,1978,2100,21000,First balloon angioplasty 1977
+pacemaker,Pacemaker,specific,1960,2100,24000,Implantable pacemakers from about 1960
+tavr,Valve via catheter (TAVR),specific,2012,2100,48000,US approval late 2011
+valve,Open valve replacement,specific,1961,2100,58000,
+thrombolysis,Clot-busting drug,specific,1987,2100,9000,
+thrombectomy,Clot removal (stroke),specific,2015,2100,32000,Became standard of care for large strokes about 2015
+penicillin,Antibiotics,specific,1944,2100,60,Penicillin reached civilian use from about 1944-45
+tb_drugs,TB drug therapy,specific,1947,2100,400,Streptomycin from 1947; isoniazid 1952
+iron_lung,Iron lung,specific,1928,1965,3600,Drinker respirator 1928; polio vaccine 1955 ended the need
+ventilator,Ventilator,specific,1955,2100,6800,
+insulin,Insulin,specific,1922,2100,240,
+metformin,Metformin,specific,1995,2100,30,US approval 1995
+glp1,GLP-1 drug,specific,2005,2100,900,First GLP-1 drug 2005; weight-loss use took off 2021-23
+bariatric,Weight-loss surgery,specific,1966,2100,26000,
+hip_replace,Hip replacement,specific,1962,2100,32000,Charnley's low-friction hip 1962
+knee_replace,Knee replacement,specific,1972,2100,31000,
+hip_pin,Hip fracture repair,specific,1930,2100,28000,
+pt,Physical therapy,specific,1920,2100,160,
+dexa,Bone density scan,specific,1988,2100,250,
+mastectomy,Mastectomy,specific,1900,2100,18000,
+lumpectomy,Lumpectomy + radiation,specific,1985,2100,22000,Breast-conserving surgery became standard in the mid-1980s
+chemo,Chemotherapy,specific,1949,2100,9000,
+immuno,Immunotherapy,specific,2011,2100,28000,First checkpoint inhibitor 2011
+colonoscopy,Colonoscopy,specific,1970,2100,1300,
+colectomy,Colectomy,specific,1900,2100,30000,
+psa,PSA test,specific,1987,2100,40,
+prostatectomy,Prostatectomy,specific,1900,2100,24000,
+robot_surg,Robotic surgery,specific,2000,2100,34000,First robotic surgery system cleared 2000
+lobectomy,Lung lobectomy,specific,1930,2100,36000,
+cataract_ext,Cataract surgery + lens,specific,1950,2100,3600,
+cataract_old,Cataract couching/extraction,specific,1900,1985,1800,
+laser_eye,Eye laser,specific,1971,2100,900,
+anti_vegf,Eye injections (anti-VEGF),specific,2006,2100,1900,
+open_chole,Open gallbladder removal,specific,1900,2100,14000,
+lap_chole,Laparoscopic gallbladder removal,specific,1989,2100,9800,US spread from 1988-89
+appendectomy,Appendectomy,specific,1900,2100,11000,
+endoscopy,Endoscopy,specific,1968,2100,1400,
+transfusion,Transfusion,specific,1940,2100,1100,
+lithotripsy,Shock-wave lithotripsy,specific,1984,2100,6000,US approval 1984
+kidney_tx,Kidney transplant,specific,1954,2100,98000,First successful kidney transplant 1954
+fistula,Dialysis access surgery,specific,1966,2100,7000,
+antiretro,HIV drugs,specific,1987,2100,2600,AZT 1987; combination therapy 1996
+psych_drug,Psychiatric medicine,specific,1954,2100,180,Chlorpromazine from about 1954
+therapy,Talk therapy,specific,1900,2100,150,
+ect,ECT,specific,1940,2100,1800,
+bupe,Buprenorphine,specific,2002,2100,300,US approval for opioid use disorder 2002
+naloxone,Naloxone rescue,specific,1971,2100,120,
+covid_vax_tx,COVID antivirals,specific,2021,2100,700,
+spirometry,Spirometry,specific,1950,2100,90,
+inhaler,Inhalers,specific,1956,2100,140,Pressurised metered-dose inhaler 1956
+oxygen,Home oxygen,specific,1970,2100,300,
+spine_surg,Spine surgery,specific,1930,2100,38000,
+cognitive,Memory testing,specific,1975,2100,300,

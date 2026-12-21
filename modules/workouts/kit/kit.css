@@ -1,0 +1,117 @@
+/* Two looks. A "Desk": light, square, calm, right rail. B "Night HUD": dark glass, pills over the viz's top right,
+   radial pocket, drawers slide over with a small 3-D swing. Contrast checked for body text >= 4.5:1 in both. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: inherit; }
+#app { display: flex; flex-direction: column; height: 100vh; }
+#head { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; gap: 2px 16px; padding: 10px 18px 8px; }
+#head .title { grid-column: 1; }
+#head .kicker { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
+#head h1 { margin: 0; font-size: 20px; font-weight: 650; }
+#head .credit { grid-column: 1; font-size: 12px; opacity: .85; }
+#head .credit .note { opacity: .8; }
+#head .tools { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 6px; align-items: center; }
+.tb { font: inherit; font-size: 12px; padding: 5px 10px; border-radius: 6px; cursor: pointer; transition: transform .12s, background .2s, box-shadow .2s; }
+.tb:active { transform: scale(.94); }
+#body { flex: 1; display: flex; min-height: 0; position: relative; }
+#stage { flex: 1; position: relative; min-width: 0; }
+#viz { position: absolute; inset: 0; overflow: auto; }
+#viz svg { display: block; }
+#rail { width: 300px; overflow: auto; padding: 8px 10px 20px; }
+.drawer { margin: 0 0 8px; border-radius: 8px; }
+.drawer summary { cursor: pointer; padding: 8px 10px; font-weight: 600; list-style: none; user-select: none; }
+.drawer summary::before { content: '▸'; display: inline-block; width: 14px; transition: transform .2s; }
+.drawer[open] summary::before { transform: rotate(90deg); }
+.dbody { padding: 0 10px 10px; }
+.blurb { font-size: 12px; opacity: .8; margin: 0 0 8px; }
+.ctl { margin: 0 0 12px; }
+.clab { display: block; font-size: 12px; font-weight: 600; margin: 0 0 4px; }
+.ctl .about { font-size: 11px; opacity: .75; margin: 4px 0 0; }
+.seg { display: inline-flex; border-radius: 7px; overflow: hidden; }
+.seg button { font: inherit; font-size: 12px; padding: 5px 10px; border: 0; cursor: pointer; transition: background .18s, color .18s, transform .1s; }
+.seg button:active { transform: scale(.95); }
+.ctl input[type=range] { width: 150px; vertical-align: middle; }
+.ctl output { font-variant-numeric: tabular-nums; font-size: 12px; margin-left: 6px; }
+.chip { display: grid; grid-template-columns: 1fr auto; gap: 0 6px; padding: 6px 8px; margin: 0 0 5px; border-radius: 6px; font-size: 12px; }
+.chip small { grid-column: 1 / span 2; opacity: .75; }
+.chip .kind { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; opacity: .8; }
+.fix { padding: 8px; border-radius: 7px; margin: 0 0 8px; font-size: 12px; }
+.fix .hk { font-weight: 650; margin-bottom: 4px; }
+.fix .tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-right: 6px; }
+.fix .tb-way, .fix .st-way { margin: 3px 0; }
+.fix .where { font-size: 10px; opacity: .7; margin-top: 4px; font-family: ui-monospace, monospace; }
+#tip { position: fixed; z-index: 30; pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s; max-width: 320px; padding: 8px 10px; border-radius: 8px; font-size: 12px; }
+#tip.on { opacity: 1; transform: none; }
+#tip b { font-weight: 650; }
+#tip .lin { display: block; margin-top: 5px; font-size: 11px; opacity: .8; border-top: 1px solid currentColor; padding-top: 4px; }
+#pills { position: absolute; top: 8px; right: 12px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; max-width: 70%; pointer-events: auto; }
+#pills .ctl { margin: 0; padding: 4px 8px; border-radius: 999px; display: flex; align-items: center; gap: 6px; }
+#pills .clab { margin: 0; display: inline; font-size: 11px; }
+#pocket { position: fixed; z-index: 40; }
+#pocket.list { background: #fff; border: 1px solid #c9ccd2; border-radius: 8px; padding: 4px; box-shadow: 0 6px 20px rgba(0,0,0,.15); }
+#pocket.list .pk { display: block; width: 100%; text-align: left; }
+#pocket .pk { font: inherit; font-size: 12px; padding: 5px 10px; border: 0; border-radius: 6px; cursor: pointer; background: transparent; }
+#pocket.ring .pk { position: absolute; left: -36px; top: -14px; width: 72px; border-radius: 999px; opacity: 0; transition: transform .28s cubic-bezier(.3,1.5,.5,1), opacity .2s; transform: none !important; }
+#pocket.ring.in .pk { opacity: 1; transform: var(--t) !important; }
+.mark { transition: opacity .25s, transform .25s; }
+.panel { cursor: default; }
+.panel:hover .pbg { opacity: 1; }
+.pbg { opacity: 0; transition: opacity .2s; }
+.dimmed { opacity: .18; }
+:focus-visible { outline: 2px solid #2f6fe4; outline-offset: 2px; }
+.calm *, .calm *::before, .calm *::after { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* ---------- Look A: Desk ---------- */
+.look-a { background: #f7f7f5; color: #1d2025; }
+.look-a #head { background: #fff; border-bottom: 1px solid #dfe1e5; }
+.look-a .tb { background: #fff; border: 1px solid #c9ccd2; color: #1d2025; }
+.look-a .tb:hover { background: #f0f2f5; }
+.look-a #rail { background: #fff; border-left: 1px solid #dfe1e5; }
+.look-a .drawer { border: 1px solid #e3e5e8; }
+.look-a .seg { border: 1px solid #c9ccd2; }
+.look-a .seg button { background: #fff; color: #1d2025; }
+.look-a .seg button.on { background: #1d2025; color: #fff; }
+.look-a .chip { background: #f3f4f6; }
+.look-a .chip.measure { background: #eef3fb; }
+.look-a .fix { background: #fafafa; border: 1px solid #e6e7ea; }
+.look-a .fix .tag.t { background: #e8e8e8; color: #333; }
+.look-a .fix .tag.s { background: #1d2025; color: #fff; }
+.look-a #tip { background: #fff; color: #1d2025; border: 1px solid #c9ccd2; box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+.look-a #pills { display: none; }
+.look-a .ink { fill: #1d2025; } .look-a .ink2 { fill: #5b6068; } .look-a .grid { stroke: #e4e6ea; } .look-a .axis { stroke: #9aa0a8; }
+
+/* ---------- Look B: Night HUD ---------- */
+.look-b { background: radial-gradient(1200px 700px at 30% 10%, #1a2340 0%, #0b0f1c 55%, #070910 100%); color: #e8ecf5; }
+.look-b #head { background: rgba(10,14,26,.6); backdrop-filter: blur(6px); border-bottom: 1px solid rgba(120,160,255,.18); }
+.look-b #head h1 { letter-spacing: .02em; text-shadow: 0 0 18px rgba(120,170,255,.35); }
+.look-b .tb { background: rgba(255,255,255,.06); border: 1px solid rgba(140,180,255,.3); color: #e8ecf5; }
+.look-b .tb:hover { background: rgba(140,180,255,.16); box-shadow: 0 0 12px rgba(120,170,255,.35); }
+.look-b #rail { position: absolute; right: 0; top: 0; bottom: 0; width: 320px; background: rgba(12,16,30,.92); border-left: 1px solid rgba(120,160,255,.2);
+  transform: perspective(900px) translateX(calc(100% - 34px)) rotateY(-14deg); transform-origin: right center; transition: transform .45s cubic-bezier(.2,1.2,.4,1); z-index: 20; }
+.look-b #rail:hover, .look-b #rail:focus-within { transform: perspective(900px) translateX(0) rotateY(0); }
+.look-b #rail::before { content: '⟨ layer · controls · how'; position: absolute; left: 8px; top: 50%; writing-mode: vertical-rl; transform: translateY(-50%) rotate(180deg); font-size: 11px; letter-spacing: .12em; color: #9fb6ff; }
+.look-b #rail:hover::before, .look-b #rail:focus-within::before { opacity: 0; }
+.look-b #stage { margin-right: 34px; }
+.look-b .drawer { border: 1px solid rgba(120,160,255,.18); background: rgba(255,255,255,.03); }
+.look-b .seg { border: 1px solid rgba(140,180,255,.35); }
+.look-b .seg button { background: transparent; color: #cfd8ee; }
+.look-b .seg button.on { background: linear-gradient(180deg,#5d8bff,#3a5fd8); color: #fff; box-shadow: 0 0 10px rgba(93,139,255,.6); }
+.look-b .chip { background: rgba(255,255,255,.05); }
+.look-b .chip.measure { background: rgba(93,139,255,.12); }
+.look-b .fix { background: rgba(255,255,255,.04); border: 1px solid rgba(120,160,255,.15); }
+.look-b .fix .tag.t { background: #39404f; color: #dfe4ee; }
+.look-b .fix .tag.s { background: #5d8bff; color: #fff; }
+.look-b #pills .ctl { background: rgba(14,20,38,.82); border: 1px solid rgba(140,180,255,.3); box-shadow: 0 4px 18px rgba(0,0,0,.35); }
+.look-b #tip { background: rgba(14,20,38,.95); color: #e8ecf5; border: 1px solid rgba(140,180,255,.4); box-shadow: 0 0 22px rgba(93,139,255,.3); }
+.look-b #pocket.ring .pk { background: rgba(14,20,38,.95); color: #e8ecf5; border: 1px solid rgba(140,180,255,.45); box-shadow: 0 0 12px rgba(93,139,255,.35); }
+.look-b #pocket.ring .pk.on { background: #5d8bff; color: #fff; }
+.look-b .ink { fill: #e8ecf5; } .look-b .ink2 { fill: #a9b3c8; } .look-b .grid { stroke: rgba(160,180,230,.12); } .look-b .axis { stroke: rgba(160,180,230,.4); }
+.look-b #viz { top: 50px; }
+.look-b #rail > * { opacity: 0; transition: opacity .25s; }
+.look-b #rail:hover > *, .look-b #rail:focus-within > * { opacity: 1; }
+.seg { flex-wrap: wrap; }
+
+/* feel.js mounts its own sound controls; the page's Sound button is the one switch here */
+#feelctl, #feelmenu { display: none !important; }

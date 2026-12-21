@@ -92,6 +92,30 @@ class Base(unittest.TestCase):
 
 
 class Step1Read(Base):
+    def test_padded_tokens_in_project(self):
+        p = self.project()
+        path = os.path.join(p, DEFN, "tables", "dim_payer.tmdl")
+        src = text(path).replace("dataType: string", "dataType: string \t").replace(
+            "summarizeBy: none", "summarizeBy: none  ").replace(
+            "sourceColumn: payer_name", "isHidden \t\n\t\tsourceColumn: payer_name")
+        put(path, src.replace("\n", "\r\n"))
+        inv = pi.load(p)
+        payer = next(t for t in inv["tables"] if t["name"] == "dim_payer")
+        cols = {c["name"]: c for c in payer["columns"]}
+        self.assertEqual(cols["payer_code"]["datatype"], "string")
+        self.assertTrue(cols["payer_name"]["hidden"])
+        self.assertFalse(any(i["kind"] == "summed_key" and i["subject"] == "column:dim_payer[payer_code]"
+                             for i in pi.issues(inv)))
+        self.assertEqual(pi.edit_table(src, "dim_payer", {"column:dim_payer[payer_name]": {"hidden": False}}),
+                         src.replace("\t\tisHidden \t\n", ""))
+
+    def test_raw_crlf_properties_keep_text_padding(self):
+        lines = "table T\r\n\tcolumn C\r\n\t\tdataType: string\r\n\t\tsourceColumn: C  \r\n\t\tformatString: 0 \r\n".split("\n")
+        props = pi.parse_objects(lines)[1]["props"]
+        self.assertEqual(props["dataType"], (2, "string"))
+        self.assertEqual(props["sourceColumn"], (3, "C  "))
+        self.assertEqual(props["formatString"], (4, "0 "))
+
     def test_inventory(self):
         inv = pi.load(self.team)
         names = [t["name"] for t in inv["tables"]]

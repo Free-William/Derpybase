@@ -21,7 +21,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # Use the same numeric spelling in notes (e.g. uniq=>.1) and replies.
-NUMBER = r"[-+]?(?:\d[\d,]*(?:\.\d+)?|\.\d+)%?"
+NUMBER = r"[-+]?(?:\d[\d,]*(?:\.\d+)?|(?<![\w.])\.\d+)%?"
 NUM = re.compile(r"(?<![\w.\-#])" + NUMBER)
 CODE = re.compile(r"\b(?=[A-Z0-9_-]*[A-Z])(?=[A-Z0-9_-]*[0-9_-]|[A-Z]{2,})[A-Z0-9][A-Z0-9_-]{1,}\b")
 SNAKE = re.compile(r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b")
@@ -95,7 +95,14 @@ def spelled(m):
 UNSET_STRICT = {w["word"] for w in WORDS if w["kind"] == "unset"}
 MULWORDS = {w["word"]: w["value"] for w in WORDS if w["kind"] == "mulword"}
 CONFW = [w["word"] for w in WORDS if w["kind"] == "label:confidence"]
-CONF_NUM = re.compile(r"([\d.]+%%?)\s*(?:%s)|(?:%s)\W{1,3}([\d.]+%%?)" % ("|".join(CONFW), "|".join(CONFW)), re.I)
+CONF_LABEL = r"\b(?:%s)\b" % "|".join(map(re.escape, CONFW))
+# Keep signs and decimal points with the number, and sentence punctuation outside it.
+CONF_NUM = re.compile(r"(?<![\w.])(" + NUMBER + r")\s*" + CONF_LABEL +
+                      r"|" + CONF_LABEL + r"[^\w.+-]+(" + NUMBER + r")", re.I)
+
+
+def percent_symbols(text):
+    return re.sub(r"(\d)\s*(?:percent|per cent)\b", r"\1%", text, flags=re.I)
 
 
 def confidences(rows):
@@ -115,7 +122,7 @@ def claims(text):
     for m in SPELLED.findall(text):
         if m.lower() != "one":                       # "one" is mostly a pronoun
             out.append(("number", spelled(m)))
-    text = re.sub(r"(\d)\s*(?:percent|per cent)\b", r"\1%", text, flags=re.I)
+    text = percent_symbols(text)
     t = DATE.sub(lambda m: (out.append(("date", m.group(0))), " ")[1], text)
     for m in NUM.findall(t):
         out.append(("number", m))
@@ -144,7 +151,7 @@ def check(text, rows):
             bad.append((kind, c))
     # a number said to be the confidence must be a confidence the rows give, not just any number in them
     conf = confidences(rows)
-    for m in CONF_NUM.finditer(text):
+    for m in CONF_NUM.finditer(percent_symbols(text)):
         c = m.group(1) or m.group(2)
         n = norm_num(c)
         if n is None or not conf:

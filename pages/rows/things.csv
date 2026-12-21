@@ -53,6 +53,7 @@ what-went-wrong,What went wrong,testing/usability/what-went-wrong.md,"Five Build
 gallery,The features gallery,docs/gallery/README.md,"Every feature with its clip"
 savant,The semantic layer savant,modules/savant/README.md,"A small model stored as rows that works beside the rules: it fills the gaps they leave in a warehouse's semantic layer and proposes rows for a person or a rule to approve"
 tasks,Tasks,modules/tasks/README.md,"What needs you and everything the team is doing, as one log of rows through a gate"
+team-ledger,Team ledger,modules/team-ledger/README.md,"One roster for the whole team, who did what on every task, and what the three cloud AIs used"
 majordomo,Majordomo,modules/majordomo/README.md,"When an agent runs out or drops off, another picks up its duty and hands it back cleanly"
 tabletop,Tabletop campaigns,modules/tabletop/README.md,"Play-by-post games as rows: worlds, turns, rulings, characters and each world's in-world paper"
 process-log,Process log,modules/process-log/README.md,"Every change to how agents work, numbered and built from rows, so any agent catches up from the last number it saw"

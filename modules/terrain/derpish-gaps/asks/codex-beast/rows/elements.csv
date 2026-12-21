@@ -1,0 +1,209 @@
+node,e,cat,element,predict
+cb001,1,C11,three earliest sellouts,K
+cb001,2,C05,Saturdays only,K
+cb002,1,C05,minimum twenty baked,K
+cb002,2,C15,match loaf and day,L
+cb003,1,C12,compare rankings,L
+cb003,2,C04,split at price increase,L
+cb004,1,C03,pickup triggers text,L
+cb004,2,C20,rider receives receipt,K
+cb005,1,C05,gift exception,K
+cb005,2,C20,substitute payer for rider,L
+cb006,1,C01,subtract fees first,K
+cb006,2,C11,separate stall totals,K
+cb007,1,C13,nearest five cents,L
+cb007,2,C01,round only final total,L
+cb008,1,C15,overlap printing with drying,L
+cb008,2,C02,shop prints envelopes,K
+cb009,1,C09,sample approval gates order,L
+cb009,2,C02,Jo approves,K
+cb010,1,C05,rejection triggers change,K
+cb010,2,C08,recover yesterday's design,L
+cb011,1,C04,six weeks ahead,K
+cb011,2,C05,use lease end date,K
+cb012,1,C05,isolate vacancies,K
+cb012,2,C14,plan cleaning,L
+cb013,1,C07,possible lateness,L
+cb013,2,C04,funeral is deadline,K
+cb014,1,C16,chapel supplies time,K
+cb014,2,C06,chapel wins conflict,L
+cb015,1,C04,include Friday,K
+cb015,2,C18,enough depends on demand,L
+cb016,1,C06,replace missing forecast,K
+cb016,2,C16,prior Friday sales,K
+cb017,1,C10,multiple reworks,K
+cb017,2,C05,exclude single rework,K
+cb018,1,C02,identify fitter,K
+cb018,2,C01,first fitting only,L
+cb019,1,C05,different choices,K
+cb019,2,C11,groups of two,K
+cb020,1,C05,exclude sibling pairs,K
+cb020,2,C06,allow solo work,L
+cb021,1,C20,contact families,K
+cb021,2,C04,three instructional days before due,L
+cb022,1,C05,exclude renewals,K
+cb022,2,C01,check before sending,L
+cb023,1,C11,wins first,K
+cb023,2,C06,speaker points break ties,K
+cb024,1,C11,minimum per side,K
+cb024,2,C01,drop before ranking,K
+cb025,1,C13,thirty centimetres per strip,K
+cb025,2,C13,round down per roll,K
+cb026,1,C01,reserve before dividing,K
+cb026,2,C14,display material,L
+cb027,1,C05,neither form filed,K
+cb027,2,C04,noon cutoff,K
+cb028,1,C12,newly resolved cases,K
+cb028,2,C04,previous personal check,L
+cb029,1,C03,stop relocation trigger,L
+cb029,2,C18,block distance unclear,L
+cb030,1,C09,require confirmation,L
+cb030,2,C02,dispatch confirms,K
+cb031,1,C10,repeat practice,K
+cb031,2,C05,missed fractions only,K
+cb032,1,C10,stop at streak,L
+cb032,2,C11,four correct,K
+cb033,1,C11,earliest expiry first,K
+cb033,2,C01,packing order,K
+cb034,1,C05,today's date only,K
+cb034,2,C14,reserve for walk-ins,L
+cb035,1,C16,interview source,K
+cb035,2,C05,numbers in draft only,K
+cb036,1,C07,approximate values,L
+cb036,2,C14,prevent confusion with counts,L
+cb037,1,C04,tonight only,K
+cb037,2,C05,training required,K
+cb038,1,C15,no overlapping requests,L
+cb038,2,C10,stop at acceptance,L
+cb039,1,C10,no repeat request,K
+cb039,2,C02,uniqueness per person,K
+cb040,1,C10,repeat visitors,K
+cb040,2,C04,within one month,L
+cb041,1,C05,shared pass case,K
+cb041,2,C07,uncertain return,L
+cb042,1,C20,thank donors,K
+cb042,2,C10,once per household,K
+cb043,1,C02,family decides,K
+cb043,2,C09,consent before listing,L
+cb044,1,C05,below home limit,K
+cb044,2,C13,compare dog weights,K
+cb045,1,C13,cards in pounds,K
+cb045,2,C13,file in kilograms,K
+cb046,1,C16,crew notes source,K
+cb046,2,C04,Saturday notes,K
+cb047,1,C08,retain original route,K
+cb047,2,C15,simultaneous comparison,L
+cb048,1,C11,longest wait first,K
+cb048,2,C20,offer open slot,K
+cb049,1,C04,fifteen minute window,K
+cb049,2,C01,wait before next offer,L
+cb050,1,C02,Dad ate,K
+cb050,2,C04,actual meal time,K
+cb051,1,C05,no witness,K
+cb051,2,C06,default missing,K
+cb052,1,C13,miles,K
+cb052,2,C04,daily distances,K
+cb053,1,C16,phone and watch sources,K
+cb053,2,C05,flag differing readings,K
+cb054,1,C04,sleep onset date,K
+cb054,2,C11,group by that date,K
+cb055,1,C07,imprecise onset,L
+cb055,2,C18,roughly has no tolerance,L
+cb056,1,C04,tomorrow's visits,K
+cb056,2,C20,language by recipient,K
+cb057,1,C06,ask when missing,L
+cb057,2,C01,ask first,K
+cb058,1,C15,simultaneous coverage,K
+cb058,2,C03,anchor at alarm,L
+cb059,1,C08,historical version,L
+cb059,2,C04,alarm time snapshot,K
+cb060,1,C11,fastest mile each side,K
+cb060,2,C12,compare across break,K
+cb061,1,C05,exclude downhill,K
+cb061,2,C14,fair comparison,L
+cb062,1,C03,shield loss trigger,L
+cb062,2,C20,notify both healers,K
+cb063,1,C05,stunned exception,K
+cb063,2,C06,replace only affected healer,L
+cb064,1,C08,board snapshot,K
+cb064,2,C01,before hint,K
+cb065,1,C08,revert hint only,L
+cb065,2,C05,keep coin spent,K
+cb066,1,C10,three consecutive wins,L
+cb066,2,C04,today only,K
+cb067,1,C05,ignore byes,K
+cb067,2,C10,preserve streak across bye,L
+cb068,1,C04,preceding ten seconds,K
+cb068,2,C02,opponent perspective,K
+cb069,1,C05,restrict slowdown,K
+cb069,2,C15,sync to door movement,L
+cb070,1,C05,present at kill,K
+cb070,2,C13,equal shares,K
+cb071,1,C13,indivisible remainder,K
+cb071,2,C06,bank gets excess,K
+cb072,1,C11,best finished run,K
+cb072,2,C12,split differences,K
+cb073,1,C05,equal times,K
+cb073,2,C08,retain old record,K
+cb074,1,C05,adjacent experienced player,K
+cb074,2,C18,knows rules undefined,L
+cb075,1,C10,repeat rotation,K
+cb075,2,C04,two round interval,K
+cb076,1,C15,simultaneous parts,L
+cb076,2,C02,I sing melody,K
+cb077,1,C18,tricky passage unspecified,L
+cb077,2,C10,repeat until stop,K
+cb078,1,C11,five tracks,K
+cb078,2,C04,each below four minutes,K
+cb079,1,C01,adjacent tracks,K
+cb079,2,C05,different artists,K
+cb080,1,C08,preserve original,K
+cb080,2,C01,copy before cleanup,K
+cb081,1,C08,selective restoration,L
+cb081,2,C04,immediately before chorus,K
+cb082,1,C04,two bars early,K
+cb082,2,C02,relative to drummer entry,K
+cb083,1,C03,bass entry trigger,L
+cb083,2,C01,gradual removal after entry,K
+cb084,1,C02,opener paid,K
+cb084,2,C01,payment precedes split,K
+cb085,1,C05,scanner outage,K
+cb085,2,C06,substitute door tally,K
+cb086,1,C03,after dinner trigger,L
+cb086,2,C05,weekdays only,K
+cb087,1,C04,twenty minutes same day,K
+cb087,2,C05,suppress reminder,K
+cb088,1,C07,probable match,L
+cb088,2,C11,group by show,K
+cb089,1,C16,distinguish evidence sources,K
+cb089,2,C07,explain basis for guess,L
+cb090,1,C02,responsible housemate,K
+cb090,2,C10,current rotation,K
+cb091,1,C05,absence condition,K
+cb091,2,C08,exchange both turns,L
+cb092,1,C03,sunrise schedule,K
+cb092,2,C10,every third day,K
+cb093,1,C13,half inch threshold,K
+cb093,2,C05,skip one watering,K
+cb094,1,C10,preserve cadence,L
+cb094,2,C08,original schedule,K
+cb095,1,C04,before school start,K
+cb095,2,C16,capture date,K
+cb096,1,C20,respect children's requests,K
+cb096,2,C05,exclude restricted photos,K
+cb097,1,C13,six to ten ratio,K
+cb097,2,C11,ten servings,K
+cb098,1,C13,ceiling for eggs,K
+cb098,2,C05,exempt flour,K
+cb099,1,C12,heating cost difference,K
+cb099,2,C04,anchor at rent change,K
+cb100,1,C04,matching prior year months,K
+cb100,2,C14,control seasonal bias,L
+cb101,1,C03,dusk check,L
+cb101,2,C05,cat still outside,K
+cb102,1,C06,neighbour backup,K
+cb102,2,C04,ten minute wait,K
+cb103,1,C11,shortest board,K
+cb103,2,C05,shelves that fit,K
+cb104,1,C13,three millimetre loss,K
+cb104,2,C10,per cut,K

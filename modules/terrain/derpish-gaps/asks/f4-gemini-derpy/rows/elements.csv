@@ -1,0 +1,201 @@
+node,e,cat,element,predict
+fg01,1,G01,count isolation-room turnover tickets waiting over 45 minutes yesterday,K
+fg01,2,G10,pull timestamps from the pager dispatch log,L
+fg01,3,G07,for the monthly infection-control huddle,L
+fg02,1,G03,wings with 3 or more slow turnovers,K
+fg02,2,G08,night porter lead performs the check and restock,L
+fg02,3,G11,walk the supply closet and physically restock mop heads before 6 a.m.,L
+fg03,1,G09,only EVS supervisor or charge housekeeper may close biohazard-spill work orders,L
+fg03,2,G09,trainees may flag a room ready but cannot sign it off,L
+fg03,3,G01,distinguish biohazard-spill work orders from ordinary tickets,K
+fg04,1,G02,sum soiled linen weight by ward for the week,K
+fg04,2,G10,source weights from basement chute room scale tickets,L
+fg04,3,G06,round weight up to the nearest 5 kg,L
+fg04,4,G07,for vendor billing,L
+fg05,1,G12,vague sensory trigger: unusually damp or smells sour,L
+fg05,2,G11,wheel the cart to the quarantine bay and clip a red tag to the handle,L
+fg05,3,G08,linen cart runner handles the diversion,L
+fg06,1,G01,filter to late fourth-floor meal trays today,K
+fg06,2,G02,group late-tray counts by shift,K
+fg06,3,G10,use the kitchen conveyor scan sheet as source,L
+fg07,1,G06,convert quarts to liters rounded to two decimal places,L
+fg07,2,G12,flag stock that looks cloudy,L
+fg07,3,G07,for the food-safety inspector,L
+fg08,1,G02,average shuttle loop times between employee garage and East Entrance,K
+fg08,2,G12,filter to periods of heavy rain,L
+fg08,3,G06,round average to the nearest half-minute,L
+fg08,4,G07,so HR can adjust shift grace periods,L
+fg09,1,G13,fallback when ticket arm jams during shift change,L
+fg09,2,G11,lift the gate manually using the override key,L
+fg09,3,G14,notify the security desk on channel 2,L
+fg10,1,G03,rank vessels by overdue berth hours,K
+fg10,2,G01,keep only ships with assigned crane gangs,K
+fg10,3,G10,source timing from harbor master's morning tide PDF,L
+fg11,1,G08,hatch clerk performs the inspection,L
+fg11,2,G11,inspect twist-lock pins by hand before lifting,L
+fg11,3,G12,vague conditions: older hull and pins that look bent,L
+fg11,4,G13,hold the crane if any pin fails inspection,L
+fg12,1,G09,only certified crane superintendent may authorize tandem lift over 40 metric tons,L
+fg12,2,G09,shift planners may draft the sequence but cannot clear the hoist,L
+fg12,3,G06,threshold measured in metric tons (40 t),L
+fg13,1,G03,flag containers drifting more than 1.5 C from manifest setpoint,K
+fg13,2,G06,temperature unit in degrees Celsius to 0.1/1.5 precision,L
+fg13,3,G10,source readings from the 4 a.m. handheld wand export,L
+fg14,1,G01,containers tripping breaker twice in one night,K
+fg14,2,G08,reefer mechanic performs the reset and tagging,L
+fg14,3,G11,reset the relay on the catwalk and hang a yellow repair tag,L
+fg14,4,G07,for customs,L
+fg15,1,G04,match outbound gate tickets to bonded release list by bill-of-lading,K
+fg15,2,G10,source bonded release list from the EDI customs feed,L
+fg15,3,G01,list trucks missing a release stamp,K
+fg15,4,G07,for the shift hold board,L
+fg16,1,G06,convert pounds to short tons rounded to two decimal places,L
+fg16,2,G12,vague threshold: near the bridge limit,L
+fg16,3,G08,yard boss checks axle spacing before releasing rig,L
+fg17,1,G05,identify chassis parked in overflow lot C over 72 hours,K
+fg17,2,G06,round duration down to whole days,L
+fg17,3,G07,for demurrage waivers,L
+fg18,1,G13,fallback when license-plate camera fogs over,L
+fg18,2,G08,gatehouse clerk executes the manual check,L
+fg18,3,G11,step outside with flashlight and write plate on paper clipboard,L
+fg18,4,G14,radio lane 3,L
+fg19,1,G02,total comp and rush tickets per performance this week,K
+fg19,2,G10,source from the will-call ledger,L
+fg19,3,G07,so producer can compare walk-up demand against advance sales,L
+fg20,1,G09,only box office manager or season-desk lead may waive exchange fee,L
+fg20,2,G09,part-time sellers may hold seats for 24 hours but cannot zero out charge,L
+fg20,3,G05,24-hour seat hold window,K
+fg21,1,G12,vague trigger: really busy matinee,L
+fg21,2,G08,two ushers carry out the lobby prep,L
+fg21,3,G11,open side lobby doors 10 minutes early and stack playbills on brass rail,L
+fg22,1,G01,list patrons requesting aisle transfer seats or captioning glasses for Friday,K
+fg22,2,G04,cross-check web form against phone-message notebook,K
+fg22,3,G10,source includes the handwritten phone-message notebook,L
+fg23,1,G08,front-of-house captain performs the headset prep,L
+fg23,2,G11,wipe headset lenses and test each battery light before doors open,L
+fg23,3,G11,tuck a spare pair behind row G,L
+fg23,4,G07,for late arrivals,L
+fg24,1,G05,find school groups with 25% deposit due within 10 days,K
+fg24,2,G06,round each balance up to the nearest whole dollar,L
+fg24,3,G07,for the mailed invoice,L
+fg25,1,G04,reconcile cash-drawer slips against card terminal batches,K
+fg25,2,G03,flag variance over $2.00,K
+fg25,3,G07,for the morning deposit bag,L
+fg26,1,G13,fallback when thermal ticket printer runs out mid-line,L
+fg26,2,G08,senior clerk writes the vouchers,L
+fg26,3,G11,hand-number pink voucher stubs,L
+fg26,4,G14,alert the lobby door checker,L
+fg27,1,G01,count unclaimed artist-pass envelopes left after curtain,K
+fg27,2,G10,source from the clipboard by the stage door,L
+fg27,3,G12,vague filter: names that look unfamiliar,L
+fg27,4,G07,for security,L
+fg28,1,G05,plots with zero work-day hours in last 30 days,K
+fg28,2,G01,include only currently assigned plots,K
+fg28,3,G10,source from waterproof binder in the shed,L
+fg28,4,G07,for the monthly stewardship check,L
+fg29,1,G12,vague override: looks actively tended,L
+fg29,2,G11,drop a reminder card into the member's cubby,L
+fg29,3,G07,for spring renewal,L
+fg30,1,G09,only plot steward and board chair may reassign an abandoned bed,L
+fg30,2,G09,section captains may post a two-week notice but cannot hand out keys,L
+fg30,3,G05,two-week notice window,K
+fg31,1,G02,sum rain-barrel capture in gallons by week,K
+fg31,2,G10,source from chalk marks on the cistern wall,L
+fg31,3,G06,convert gallons to liters rounded to nearest 10 liters,L
+fg31,4,G07,for the city grant report,L
+fg32,1,G12,vague condition: mostly cool in the middle and dry pockets,L
+fg32,2,G08,two weekend volunteers perform the turning,L
+fg32,3,G11,fork compost from bin 2 into bin 3 and soak dry pockets with hose,L
+fg33,1,G04,reconcile checkout board against physical shed hooks Sunday night,K
+fg33,2,G01,list missing tools,K
+fg33,3,G10,source from checkout board and shed hooks,L
+fg34,1,G11,tighten loose bolts with pegboard wrench and tape-flag splintered handles,L
+fg34,2,G12,vague check: handles that feel splintered,L
+fg34,3,G07,so nobody gets hurt,L
+fg35,1,G02,total seed-packet donations by crop family,K
+fg35,2,G06,round cash jar receipts to nearest $0.25,L
+fg35,3,G01,keep heirloom varieties separate,K
+fg35,4,G07,for the autumn catalog,L
+fg36,1,G12,vague quality check: looks damp or slightly moldy,L
+fg36,2,G11,move jar to the quarantine crate,L
+fg36,3,G14,text the seed-swap treasurer before anyone trades it,L
+fg37,1,G05,licenses with 60-day ceremony window closing within 7 days,K
+fg37,2,G01,count matching licenses issued this month,K
+fg37,3,G10,source from the counter register,L
+fg37,4,G07,for courtesy reminders,L
+fg38,1,G09,only sworn deputy clerk may witness oath and affix raised seal,L
+fg38,2,G09,seasonal interns may check IDs and print draft but cannot sign,L
+fg38,3,G11,physically affix the raised seal,L
+fg39,1,G02,calculate recording fees per parcel deed from page count,K
+fg39,2,G06,round partial pages up to whole pages and acreage to 3 decimal places,L
+fg39,3,G07,for the assessor feed,L
+fg40,1,G12,vague readability trigger: looks too faint,L
+fg40,2,G08,archivist performs the vault retrieval,L
+fg40,3,G11,pull leather liber book from vault B and photograph page under natural light,L
+fg41,1,G04,match absentee ballot envelopes against voter roll by precinct,K
+fg41,2,G01,flag duplicate ballot entries,K
+fg41,3,G07,before the canvass board meets,L
+fg42,1,G13,fallback when pollbook tablet loses Wi-Fi,L
+fg42,2,G11,switch to printed paper binder in blue tote and initial lookups,L
+fg42,3,G08,two bipartisan judges must initial every manual lookup,L
+fg43,1,G03,rank requests by business days waiting,K
+fg43,2,G01,separate rush passport requests,K
+fg43,3,G07,for the morning desk tray,L
+fg44,1,G04,reconcile money orders and check stubs against fee ledger at 4:30 p.m.,K
+fg44,2,G06,round postage reimbursements to nearest cent ($0.01),L
+fg44,3,G11,lock the pouch in safe 2,L
+fg45,1,G03,fields with more than 0.75 inches of rain since midnight,K
+fg45,2,G06,rainfall measured in inches to hundredths (0.75 in),L
+fg45,3,G10,source from the park gauge SMS,L
+fg45,4,G07,so coaches can shift U10 games to turf,L
+fg46,1,G12,vague criteria: borderline diamond and mound squelches,L
+fg46,2,G11,walk infield in cleats and tape rainout sheet to dugout fence,L
+fg46,3,G14,post physical rainout notice on dugout fence,L
+fg47,1,G02,sum missing jerseys and shin guards by division,K
+fg47,2,G10,source from coach sign-out clipboard,L
+fg47,3,G06,round reorder counts up to nearest 6 (half-dozen),L
+fg47,4,G07,for the screen printer,L
+fg48,1,G11,"inspect helmet straps by hand, discard cracked masks, rack usable spares",L
+fg48,2,G12,vague judgment: usable spares,L
+fg48,3,G07,for playoffs,L
+fg49,1,G05,matches within 48 hours of kickoff lacking a center ref,K
+fg49,2,G01,certified refs who worked fewer than 2 games,K
+fg49,3,G10,source from the assignor spreadsheet,L
+fg50,1,G09,only head referee assigner may approve junior ref for U14,L
+fg50,2,G09,team coaches may suggest substitutes on no-show but cannot finalize,L
+fg50,3,G13,contingency for referee no-show,L
+fg51,1,G02,group snack-stand sales by item and compute net profit,K
+fg51,2,G06,round net profit to the nearest $5,L
+fg51,3,G07,for the parents' newsletter,L
+fg52,1,G12,vague warning signs: hums loudly or feels lukewarm,L
+fg52,2,G11,transfer popsicles into the ice chest,L
+fg52,3,G14,call the league treasurer immediately,L
+fg53,1,G02,count today's items by repair station and outcome status,K
+fg53,2,G10,source from numbered paper intake tickets,L
+fg53,3,G07,for city waste-diversion log,L
+fg54,1,G06,weight in kilograms rounded to one decimal place,L
+fg54,2,G10,weigh using the hanging luggage scale,L
+fg54,3,G12,vague safety check: too heavy to lift safely alone,L
+fg55,1,G09,only qualified electrical fixer may open microwave or mains heater,L
+fg55,2,G09,apprentices may tighten knobs and clean vents but cannot touch live wiring,L
+fg55,3,G11,physical tasks: tighten knobs and clean vents,L
+fg56,1,G08,electrical fixer performs the safety check,L
+fg56,2,G11,unplug test strip and inspect cord for frayed fabric,L
+fg56,3,G11,check continuity with the multimeter,L
+fg56,4,G07,so nobody trips the hall breaker,L
+fg57,1,G05,garments waiting over 20 minutes for zipper pulls or yarn,K
+fg57,2,G10,source from the chalk queue board,L
+fg57,3,G08,host checks on the garment owner,L
+fg57,4,G07,to confirm owner is still in the hall,L
+fg58,1,G12,vague extent: moth-eaten in several spots,L
+fg58,2,G08,mending coach handles the tagging and demonstration,L
+fg58,3,G06,record yarn weight in grams,L
+fg58,4,G11,pin paper note to sleeve and demonstrate visible-mend stitch,L
+fg59,1,G04,match parts taken from caddy against restock tally sheet,K
+fg59,2,G10,source restock tally sheet from the supply locker,L
+fg59,3,G03,flag bins with fewer than 5 pieces left,K
+fg59,4,G07,for next month's order,L
+fg60,1,G12,vague conditions: runs low and crowded afternoon,L
+fg60,2,G13,fallback: borrow two reels from caretaker's closet,L
+fg60,3,G08,cafe host arranges the cords,L
+fg60,4,G11,tape down every cable across the walkway,L

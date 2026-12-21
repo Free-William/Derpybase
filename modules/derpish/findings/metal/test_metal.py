@@ -26,6 +26,32 @@ def ok(good, what):
     print(("ok   " if good else "FAIL ") + what)
 
 
+def scoped_fields(T):
+    for name, scope, col, mark in [
+        ("counts as cover", "healthcare/east calder/eligibility", "status", "S"),
+        ("is ended", "healthcare/gearwell/roster", "maintenance_type", "024"),
+    ]:
+        # The same @status field resolves differently. The old slice reads the decoy.
+        rows = [{col: mark, "status fiel": "other"}, {col: "other", "status fiel": mark},
+                {col: None}, {"status fiel": mark}]
+        prog = lower.Program(T, name, scope, "it")
+        ok(prog.inputs == [col], name + " reads " + col)
+        _, result = metal.check(T, name, scope, "it", rows)
+        ok(result["agree"] == len(rows) and result["held"] == 1,
+           name + " agrees on both marks, explicit None and an absent field")
+
+    direct = lower.Program(T, "slice of", "tables", "row")
+    col, = direct.inputs
+    try:
+        direct.encode([{col: None}])
+    except NotImplementedError:
+        refused = True
+    else:
+        refused = False
+    ok(refused, "a bare None field answer cannot silently become held")
+    ok(direct.encode([{}])[col] == ([1], [False]), "an absent field stays held")
+
+
 def m1_c_agrees(T):
     for program, scope, arg, mk in metal.CASES:
         rows = mk()[:2000]
@@ -302,6 +328,7 @@ def m12_batches_and_groups():
 if __name__ == "__main__":
     T = lower.dl.Language(packs=bits.PACKS)
     m1_c_agrees(T)
+    scoped_fields(T)
     m2_6502_agrees(T)
     m3_rows_drive_the_metal()
     m4_glossary()

@@ -104,7 +104,16 @@ class Program:
             leaves = {}
             self._text = False
             if st["word"] == "field":
-                col = args[1][1:-1]
+                ref = args[1]
+                if dl.arg_kind(ref) == "text":
+                    col = ref[1:-1]
+                elif dl.arg_kind(ref) == "ctx":
+                    setting = T.ctx(ref[1:], scope)
+                    if setting is None or setting["kind"] != "text":
+                        raise NotImplementedError("field %r needs a text setting in %r" % (ref, scope))
+                    col = dl.ctx_value(setting)
+                else:
+                    raise NotImplementedError("field %r needs a fixed column name" % ref)
                 if col not in self.inputs:
                     self.inputs.append(col)
                 self.gives[st["name"]] = ("input", col)
@@ -301,10 +310,18 @@ class Program:
         self.units = {}   # what each input holds is this batch's, not the last one's (C53 reuse)
         for c in self.inputs:
             vals, ok = [], []
+            is_field = c in self.field_col.values()
             for r in rows:
+                if is_field and isinstance(r, dict) and c not in r:
+                    # _field raises for an absent key. Use the held lane, distinct from explicit None.
+                    vals.append(1)
+                    ok.append(False)
+                    continue
                 v = r.get(c) if isinstance(r, dict) else r
                 if v is None:
-                    pass
+                    if self.field_col.get(self.answer) == c:
+                        # A direct field returns None verbatim. Output validity alone only says "held".
+                        raise NotImplementedError("cannot return a bare None from field %r" % c)
                 elif isinstance(v, float) or not isinstance(v, (int, str, dt.date)):
                     # the lanes hold whole numbers; a float is refused, never crashed on or cut (C53 order)
                     raise NotImplementedError("input %r holds a %s, which no lane holds yet" % (c, type(v).__name__))

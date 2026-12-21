@@ -1,0 +1,136 @@
+{
+ "adapter": {
+  "vendor": "amd",
+  "architecture": "rdna-3",
+  "description": ""
+ },
+ "n": 1000000,
+ "results": [
+  {
+   "id": "Q1",
+   "got": [
+    295987,
+    324476,
+    2759,
+    376778
+   ],
+   "reference": [
+    295987,
+    324476,
+    2759,
+    376778
+   ],
+   "ok": true,
+   "gpu_ms": 0.0094,
+   "timer": "gpu timestamps"
+  },
+  {
+   "id": "Q2",
+   "got": [
+    129410,
+    401904,
+    3584,
+    465102
+   ],
+   "reference": [
+    129410,
+    401904,
+    3584,
+    465102
+   ],
+   "ok": true,
+   "gpu_ms": 0.00364,
+   "timer": "gpu timestamps"
+  },
+  {
+   "id": "Q3",
+   "got": [
+    212765,
+    362862,
+    3022,
+    421351
+   ],
+   "reference": [
+    212765,
+    362862,
+    3022,
+    421351
+   ],
+   "ok": true,
+   "gpu_ms": 0.00364,
+   "timer": "gpu timestamps"
+  },
+  {
+   "id": "Q4",
+   "got": [
+    7657,
+    588845,
+    0,
+    403498
+   ],
+   "reference": [
+    7657,
+    588845,
+    0,
+    403498
+   ],
+   "ok": true,
+   "gpu_ms": 0.00352,
+   "timer": "gpu timestamps"
+  },
+  {
+   "id": "Q5",
+   "got": [
+    250572,
+    749428,
+    0,
+    0
+   ],
+   "reference": [
+    250572,
+    749428,
+    0,
+    0
+   ],
+   "ok": true,
+   "gpu_ms": 0.00364,
+   "timer": "gpu timestamps"
+  },
+  {
+   "id": "Q6",
+   "got": [
+    58909,
+    859208,
+    7248,
+    74635
+   ],
+   "reference": [
+    58909,
+    859208,
+    7248,
+    74635
+   ],
+   "ok": true,
+   "gpu_ms": 0.00412,
+   "timer": "gpu timestamps"
+  },
+  {
+   "id": "Q7",
+   "got": [
+    30129,
+    969871,
+    0,
+    0
+   ],
+   "reference": [
+    30129,
+    969871,
+    0,
+    0
+   ],
+   "ok": true,
+   "gpu_ms": 0.00408,
+   "timer": "gpu timestamps"
+  }
+ ]
+}

@@ -89,6 +89,8 @@ window.runJobs = async function(jobs, opts) {
     return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
   }
 
+  const compareTiles = ${require('./compare_tiles.cjs').toString()};
+  const references = new Map();
   const results = [];
   for (const job of jobs) {
     const module = device.createShaderModule({ code: job.wgsl });
@@ -111,7 +113,10 @@ window.runJobs = async function(jobs, opts) {
     const baseValid = new Uint32Array(raw, 16 + k * baseStride * 4, k * baseWstride);
 
     const tile = job.tile || 1;
+    if (tile > 1 && (!baseN || baseN % 32)) throw new Error('Tiling needs whole input words');
     const n = baseN * tile;
+    const key = JSON.stringify([job.inFile, job.variant, job.isBits, job.wgsl, baseN]);
+    let comparison = null;
     const wstride = Math.ceil(n / 32);
     const stride = wstride * 32;
 
@@ -244,22 +249,23 @@ window.runJobs = async function(jobs, opts) {
       await Promise.all(maps);
       const dt = performance.now() - t0;
       e2eSamples.push(dt);
-      if (r === e2eReps - 1 && job.returnOutputs) {
-        outYesArr = new Uint32Array(stYes.getMappedRange().slice(0));
-        outKnownArr = new Uint32Array(stKnown.getMappedRange().slice(0));
-        outValArr = job.isBits ? new Int32Array(0) : new Int32Array(stVal.getMappedRange().slice(0));
-      } else if (r === e2eReps - 1 && tile > 1) {
-        // Spot-check first tile matches last tile on scaled runs!
-        const yAll = new Uint32Array(stYes.getMappedRange());
-        const kAll = new Uint32Array(stKnown.getMappedRange());
-        const unit = (job.variant === 'wgsl-1row') ? baseN : (baseN / 32);
-        let tileMatch = true;
-        for (let i = 0; i < unit; i++) {
-          if (yAll[i] !== yAll[(tile - 1) * unit + i] || kAll[i] !== kAll[(tile - 1) * unit + i]) {
-            tileMatch = false; break;
-          }
+      if (r === e2eReps - 1 && (job.returnOutputs || tile > 1)) {
+        const yes = new Uint32Array(stYes.getMappedRange());
+        const known = new Uint32Array(stKnown.getMappedRange());
+        const values = job.isBits ? null : new Int32Array(stVal.getMappedRange());
+        if (tile > 1) {
+          comparison = compareTiles(baseN, n, job.variant === 'wgsl-1row',
+            references.get(key), { yes, known, values });
         }
-        job._tileMatch = tileMatch;
+        if (job.returnOutputs) {
+          outYesArr = yes.slice();
+          outKnownArr = known.slice();
+          outValArr = values ? values.slice() : new Int32Array(0);
+          // The caller must independently validate this base output before claiming parity.
+          if (tile === 1 && job.outFile) references.set(key, {
+            yes: outYesArr, known: outKnownArr, values: values ? outValArr : null,
+          });
+        }
       }
       stYes.unmap();
       stKnown.unmap();
@@ -299,7 +305,10 @@ window.runJobs = async function(jobs, opts) {
       gpuMsMax: gpuSamples.length ? Math.max(...gpuSamples) : null,
       submitMsMedian: median(submitSamples),
       e2eMsMedian: median(e2eSamples),
-      tileMatch: job._tileMatch === undefined ? true : job._tileMatch,
+      tileMatch: comparison ? comparison.mismatches === 0 : null,
+      rowsChecked: comparison ? comparison.rowsChecked : null,
+      mismatches: comparison ? comparison.mismatches : null,
+      firstMismatch: comparison ? comparison.firstMismatch : null,
     });
   }
   device.destroy();

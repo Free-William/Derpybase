@@ -5,7 +5,7 @@ name: derpish-metal
 
 on:
   pull_request:
-    paths: ["modules/derpish/**", ".github/workflows/derpish-metal.yml"]
+    paths: ["modules/derpish/**", "kernel/derpybase_mini.py", ".github/workflows/derpish-metal.yml"]
   workflow_dispatch:
 
 permissions:
@@ -38,6 +38,8 @@ jobs:
       - name: Scaled WebGPU runs are checked against the 20K base, tile by tile
         working-directory: modules/derpish/findings/metal
         run: node test_compare_tiles.cjs
+      - name: Derpish Kernel fork (gate as rows vs the reference kernel)
+        run: python modules/derpish/findings/kernel/test_dkernel.py 150
 
   # Measured natively, no emulation: x86 and GitHub's real ARM64 runner (Will, 2026-12-18: real targets, today's
   # chips). Results are rows (native-<machine>.csv, uploaded) for devices.csv; Snapdragon stays an untested row.

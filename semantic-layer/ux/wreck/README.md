@@ -13,10 +13,12 @@ All the data is **synthetic**: invented patients (robots: robot names and faces,
 
 ## What it is
 
-One HTML page (~300 KB) with a 46 KB WebAssembly engine inside it. `engine.c` is plain C with no libc and no
+One HTML page (~300 KB) with a compact WebAssembly engine inside it. `engine.c` is plain C with no libc and no
 emscripten, compiled by `clang --target=wasm32`. Nothing is downloaded: the engine **makes** the data in the tab.
-Each patient comes from a hash of its id and the seed, so any patient can be made again on its own (the tests do), and two
-passes (count, then fill) allocate the columns exactly once.
+Each patient comes from a hash of its id and the seed, so any patient can be made again on its own (the tests do), and a
+single pass fills pre-sized 65,536-claim chunked-SoA blocks (`u32 lo` + `u32 hi` + bit-exact `float32 paid`, 12 B/claim)
+alongside a compact patient store (44 B/patient, deriving `F_k = F_y | (P_LONG & ~F_h)` on the fly with WASM SIMD `v128`
+Kleene filters).
 
 | Scale (rows/scales.csv) | Patients | Claim lines | Made in (headless Chrome, 4-core container, CPU only) | Memory |
 |---|---|---|---|---|
@@ -147,14 +149,16 @@ Full patient dashboard ([runs/chrome-sheet.json](runs/chrome-sheet.json)): the s
 placing the patient among everyone (six stats for every patient) lands 0.2 s and 0.7 s later; patients-like-this scans every
 patient in 5 ms and 12 ms; a doctor's panel in 1-2 ms. The journey holds 60 frames a second with 8,000 dots at both sizes.
 
-How many patients fit ([runs/chrome-sheet.json](runs/chrome-sheet.json), same container): the page opens on 1M patients;
-the picker goes to 7M patients, 152M claim lines, 3.8 GB, which is the ceiling: a WebAssembly memory stops at 4 GB, and
-7.7M patients (167M lines) is the most the store holds with nothing left for the views. At 7M: made in 56 s, the plane
-filter in 1 ms, the journey still at 60 frames a second with 20,000 dots, a sheet opens in 0.1 s and its rankings land
-in 2 s, a full pass over every claim (Every claim) takes 2.6 s. Past that means keeping rolled answers instead of raw
-lines (as PR 539's rolls-only tab does) or more than one memory.
+How many patients fit ([runs/derpy-chrome-c62.json](runs/derpy-chrome-c62.json), Chrome 159 on DERPY): the page opens
+on 1M patients (`314 MB`, made in `2.09 s`, `Every claim` full pass in `213 ms`, `sheet` opens in `16 ms`, `twins` in `3 ms`);
+the picker goes to **13M patients, 282M claim lines, `4,008 MB`** inside a single 4 GB WebAssembly memory with 100%
+bit-exact `float32` paid (vs the original 7M / 152M ceiling in `3,798 MB`). At 7M: `2,161 MB` (`1,637 MB` saved), made
+in `23.4 s` in Chrome (`16.3 s` in Node), `open_sheet` `29 ms`, `twins` `20.5 ms`. At 13M in Chrome: made in `28.7 s`,
+`20,000`-dot journey at `17.4 ms/frame`, `open_sheet` `87 ms`, `twins` `65 ms`, `web` tab `48 ms`, `0` page errors.
+An optional `-DCOMPACT_10B=1` compile-time fork (`rows/forks.csv`, `fp23` paid) reaches **15M patients (325M lines)**
+in `3,963 MB`.
 
-Not measured yet: a real GPU (none here), BEAST or DERPY, phones.
+Not measured yet: a real GPU for canvas draw, BEAST, phones.
 
 ## Build and test
 

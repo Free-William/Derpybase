@@ -1,0 +1,241 @@
+id,reply
+B000,"Draw a plot of section thickness against depth, with the sections in depth order, zero at the top and a break at every missing section."
+B001,"List the black pine specimens whose root pruning due date was more than six months ago, with the oldest trees (by tree age) first."
+B002,"If either the first half or the second half is empty, label the comparison ""incomplete"". Otherwise leave the comparison as it is."
+B003,"First ask what wind speed counts as gale-force, whether ""past six months"" means the last 6 calendar months or a rolling window, and whether the ranking puts the highest or lowest average motor current first. Then rank the regional weather radar domes by their average pedestal azimuth motor current, using only readings at or above the gale threshold that are not older than six months, and number the ranking from 1."
+B004,"Ask whether ""inverted"" means rotated 180 degrees or flipped vertically. Then, for each suspect letter, print one proof of it upright and then one proof of it inverted."
+B005,"For each loop, find the downhill leg (slope below zero) with the smallest slope. If the loop has no downhill legs, hold it with the reason ""no downhill legs in loop""."
+B006,"Ask whether ""reverse"" means any opposite-direction move on the next exposure or returning to the starting position. Then, for each exposure that is a jump, flag it if its dx times the next exposure's dx plus its dy times the next exposure's dy is less than zero."
+B007,"Tell me which of the keys from the first visit's ""keys that did that"" are also among the keys from the last visit's ""keys that did that""."
+B008,"For each bell, give its first noon recording and its first dawn recording. If there is none, mark it as unsure with ""noon recording missing"" or ""dawn recording missing""."
+B009,"Ask which standard mat widths (for example Edo-ma or Kyo-ma) count as standard. Then match the room layout measurements to the compressed straw-core stock by mat width, and keep the tea-room entries whose required mat width is not a standard width and whose cut status is not ""cut""."
+B010,Show the bow limbs that are not laminated recurve limbs and whose string-follow profile after heat-tempering exceeds the unbraced profile by more than 1.5 inches.
+B011,"When any azimuth thruster shaft seal is leaking according to pressure testing, stop the drydock flooding immediately and then page the port engineer with an alert, ""drydock flooding stopped due to azimuth thruster shaft seal leak during pressure testing"", with the drydock's bay number."
+B012,"Ask whether a block's 6-year age counts from planting date or from mycorrhiza certification date. Then match the orchard row maps to the sapling mycorrhiza certification lots, group them by block, and keep the blocks whose age is more than 6 years and whose fruiting find count totals 0."
+B013,"Take the returns in order of start time and pick the first one. Set the view to from above, playback speed to 0.5x and centre on the glove, then replay the configured first return."
+B014,Show the grand pianos that have any black key whose second soft repetition (the first from place 2) sticks.
+B015,"List the hawks, without repeats, from yesterday's flights where the ridge departure time was before the lure move time."
+B016,Take the roll that comes first when the rolls are ordered by width. Also keep the panels that are triangular staysail panels.
+B017,"Ask whether ""over the past three years"" means a rolling 3-year window ending today or the last three calendar years. Then, for nebari root-grafts dated within the past three years, compare the survival percentage on the heated greenhouse bench with that on the shaded outdoor rack, and give the difference in percentage points."
+B018,"Show the carousel horses made of carved wood with a brass jumper-pole crank whose crank play, per the spring safety check, is more than 2 millimeters."
+B019,"List, without repeats, the keys that had a visit 1 record where it happened and that also appear among the keys of the visit 2 records where it happened."
+B020,"Ask whether ""twice"" means at least 2 times rather than exactly 2, and whether ""season"" means operating season or calendar season. Then match the sweep-arm bearing logs to the platform decking sections by deck bay, keep the records that needed leveling shims, group them by deck bay and then by season, and count each. Keep the deck bays where any season count is at least 2 (or exactly 2, depending on the answer)."
+B021,"When the upper gate sticks, hold the lock queue as ""queue frozen"" because the upper gate is stuck, and let the user edit notes."
+B022,"Ask whether average basket weight per search hour should be total basket weight divided by total search hours rather than the average of each run's weight per hour. Then, leaving out rookie dogs in their first season, compare morning frost runs with afternoon runs on that measure and give the difference."
+B023,"Give each boat that is carrying fuel a solo chamber assignment, because it is carrying fuel even if it fits with another boat. Then pair up the remaining boats that fit together."
+B024,Ask what minimum movement counts as the puppet's left eye jumping and what maximum movement counts as the head staying still. Then keep the take 4 frames where the left eye moves more than the first amount and the head does not move more than the second.
+B025,Ask whether commercial decompression schedules should be ranked from longest total hold duration first or shortest first. Then give each schedule its total hold duration and rank them (numbered from 1) accordingly. Also list the commercial decompression runs where a medical lock transfer paused the descent clock.
+B026,Take every second panel and tell me the difference in length in metres between the current layout and the flipped layout.
+B027,"Ask whether ""newly installed"" means any station without an approved calibration trace yet, or installed within a certain number of days. Only the duty seismologist may approve a calibration trace. When an automatic tremor alert arrives from a newly installed station whose calibration trace the duty seismologist has not approved, hold it, with the station serial number, until the duty seismologist approves the trace."
+B028,"Group the strikes by bell, take the oldest strike in each pile, and give the difference between its target pitch and actual pitch in musical cents."
+B029,"Match the diver pressure logs to the pre-dive gas cylinder certificates by cylinder quad id, and keep the heliox quad entries where more than 60 days passed between the certificate's fill date and the log's deployment date."
+B030,"Take every second panel, turn each one end for end, and tell me the difference in length in metres between the original layout and the turned layout."
+B031,"Ask what start and end times define ""overnight"" and whether a tower must also have a humidity alarm overnight to be included. Then match the waveguide desiccant dryer logs to the towers with humidity alarms, keep the overnight entries where the pressurization line pressure dropped by more than 3 psi (and, depending on the answer, where there were humidity alarms), and list the towers without repeats."
+B032,"For each cuff, divide its number of breaks by its surviving edge in 10 cm units. If it has no surviving edge, hold it with the reason ""no surviving edge to measure breaks per 10 cm""."
+B033,"Take the vault sensors whose current tilt angle is not within 0.4 degrees of their spring thaw inspection tilt angle. Flag each one, and create a re-leveling ticket for it and hand it to the regional crew, because its tilt angle shifted by more than 0.4 degrees since the spring thaw inspection."
+B034,"Ask whether ""since January"" means January 1 or February 1 of this year. Then take the restoration records for inner stander or outer jumper figures that are not before that date, group them by figure row, and total the restoration labor hours and the gold-leaf sheet count for each."
+B035,"Ask what exact start and end dates define this spring. Then flag the juniper trees with copper training wire still on, applied more than 120 days ago, that have no bark-bite check logged this spring, because copper wire was left on for more than 120 days with no check."
+B036,Show the broadband seismograph vaults that have GPS clock drift readings from this month outside the 0 to 5 millisecond range on at least 3 different dates.
+B037,"List the black-pine specimens whose root pruning due date was more than 6 months ago, with the oldest trees (by tree age) first."
+B038,"Ask me whether I approve sending just the selected frame to my apprentice. Only I can approve it. Until I say yes, hold the direct message to the apprentice with the reason ""cannot send until I approve it""."
+B039,"There are no steps in this block, so there is no request to write back."
+B040,"Ask whether the ranking lists the highest or the lowest average pedestal azimuth motor current first, and whether ""over the past six months"" means the last 6 completed calendar months or a rolling 6-month window. Then take the gale-force readings from regional weather radar domes that are not older than six months, group them by radar dome, and rank the domes by average pedestal azimuth motor current, numbered from 1."
+B041,"Flag the vault sensors whose tilt angle is not within 0.4 degrees of what it was on the spring thaw inspection date, and hand a re-leveling ticket for each to the regional crew, because the tilt angle shifted by more than 0.4 degrees since the spring thaw inspection."
+B042,"Match the offshore spar buoys to the chain inspection ledger by buoy id, and keep those whose upper mooring shackle thickness has dropped by more than 12 percent from the original to the inspected thickness."
+B043,"Find the breaks in the current breaks that are not in the intake breaks. Copy the intake image to a working image, leaving the intake image untouched, and draw traces of the new breaks in blue on the copy."
+B044,"Ask whether a tug should be listed if any zinc hull anode has less than 25 percent remaining mass, rather than only if the average remaining mass of its zinc hull anodes is below 25 percent. Then, for harbor tugs scheduled for the graving dock, use the last dive survey's hull anodes and list the tugs that meet the chosen condition."
+B045,Ask what minimum movement counts as the left eye jumping and what maximum movement still counts as the head staying still. Then keep the take 4 frames where the left eye displacement is more than the first amount and the head displacement is not more than the second.
+B046,"Match the orchard row maps to the sapling mycorrhiza certification lots by certification lot, keep the blocks older than 6 years with no fruiting finds, and list those blocks without repeats."
+B047,"When the user taps a key, take the tests for that key in order of visit and play the audio recording of the first test and then that of the second (the last) test."
+B048,"Show the potted maples in a coarse akadama mix that have any drainage test longer than 45 seconds, and count them by overwintering cold-frame bench."
+B049,"For bridal fascinator orders missing the stitch-inspector stamp, hold the shipment because of the missing stamp, highlight the wedding date, and hand it to the trimming bench for the same reason."
+B050,"For temple-hall mat sets, have the master weaver check the corner miter seams under raking light and sign the room-grid card. Hold delivery of the mat set until the master weaver has confirmed both."
+B051,"There are no steps in this block, so there is no request to write back."
+B052,"Ask what distance from the bat roost counts as near. In each public copy, blank the names of the stations that are within that distance of the roost, and leave non-public copies as they are."
+B053,Draw a keyboard map that shades slower key returns darker and hatches keys that were untested.
+B054,"For newly installed stations whose calibration trace has not been approved by the duty seismologist, hold their automatic tremor alerts with the reason ""held until duty seismologist approves calibration trace"" and the station serial number, and hand it to the duty seismologist, the only one allowed to approve the trace."
+B055,Hold the layout if any panel has a seam allowance that overlaps a chalked flaw.
+B056,"Ask whether ""within a 2-pound spine band"" means within 1 pound of the target spine (2 pounds total width) rather than within 2 pounds of it. Then match the cedar arrow shaft spine readings to the customer bow orders by order ID, group them by dozen, and flag each dozen that lacks at least 12 shafts within the band."
+B057,Tell me whether I am allowed to undo the redaction on the copy.
+B058,"Ask what clock times define ""overnight"" and whether only towers that also triggered a humidity alarm should be returned. Then match the waveguide desiccant dryer logs to the humidity alarms by tower, and keep the entries where the pressurization line pressure dropped by more than 3 psi (and, depending on the answer, that have a humidity alarm)."
+B059,"For each bird, give a row with the bird's position and the glove position at that instant."
+B060,"Ask which instant ""that instant"" refers to and what distance unit to report. Then, for each bird, give the bird's position and the glove position at the target instant."
+B061,"Ask which local clock hours define night and what date range to use. Then, for the mountain seismic stations grouped by subnet, find the median night background noise floor from the night readings (converted to local time), hold it if there are no night readings, and also find which stations have gaps of more than 6 hours between signal timestamps. Give each subnet the median night noise floor and the stations that were silent over 6 hours."
+B062,"Ask whether resuming should start right after the last confirmed passage or re-run starting at it. When the fault clears, resume the queue from the passages remaining after the newest confirmed passage."
+B063,"Ask whether ""recover"" means returning within an in-tune tolerance in musical cents or reaching exact target pitch. Then check whether any bell was not flat at 12:00 and had no tuning cut at or before 12:00."
+B064,"Ask what time or usage unit to use for replacement frequency. Then, for escort tug hawser chafing-sleeve replacement records at the bow or stern winch, split them into before and after the synthetic towline switch date, work out the replacement frequency per day for each winch position before and after, and give the change in frequency per day for each winch position."
+B065,"Ask which hours count as night. Then, for the mountain seismic subnets, take the background noise readings during those hours and find their median noise floor, and list the stations with a silence interval longer than 6 hours. Give each subnet its median night background noise floor and its stations silent for over 6 hours."
+B066,Show the grand pianos that have a black key whose soft-touch test on repetition number 2 stuck.
+B067,Let the user switch the scale to age.
+B068,"Ask whether ""within a 2-pound spine band"" means within plus or minus 1 pound of the target spine, within plus or minus 2 pounds of it, or any 12 shafts whose spread is at most 2 pounds. Then group the cedar arrow shaft spine readings by dozen ID, match them to the customer bow orders, and flag each order that lacks at least 12 cedar shafts within the band."
+B069,"Show the coastal channel buoys that have a solar battery bank reading from the last 14 days under 11.8 volts, give each its lowest voltage, and order them by that lowest voltage."
+B070,"Compare the survival percentage of nebari root-grafts from the past three years on the heated greenhouse bench with those on the shaded outdoor rack, and give the difference."
+B071,"Ask whether the group stalk breakage rate should be total broken stalks divided by total stalks rather than the unweighted average of each lot's breakage rate. Then, for lowland rush harvest lots not damaged by typhoon lodging, compare the rate for first-cut lots with that for late-cut lots, and give the difference."
+B072,Show the bow limbs that are not laminated recurve limbs and whose string-follow profile after heat-tempering exceeds the unbraced profile by more than 1.5 inches.
+B073,"Show the harvested igusa rush bundles whose post-drying moisture reading from the kiln is more than 13 percent, in order of farm lot number."
+B074,"Ask whether ""worst"" means the highest breaks per 10 cm of surviving edge or the highest total number of breaks. Then find the cuff with the largest worst score and tell me its intake photo as the worst cuff."
+B075,"When I mark a pair doubtful, take the first and last of each doubtful pair and remove them from the recital mix, because I marked the pair doubtful."
+B076,"When a bearing's grease-cup temperature goes over 65 Celsius, lock out the center-pole clutch drive and alert the park mechanic with the bearing number."
+B077,"Ask whether ""sounded flat"" means low in pitch or dull in tone, and which Sunday. Then take the Sunday dawn strikes that were not practice and sounded flat, group them by bell, and give the bell of each group."
+B078,"When a drydock is pressure testing and any azimuth thruster shaft seal is leaking, stop the drydock flooding immediately and page the port engineer with the bay number."
+B079,"Show the finished tatami mats that had a tripped loom-weaving warp hemp tension alarm within the last 30 days, and count them by brocade border pattern."
+B080,"Show the eastbound boats that were before lock 7 at dusk, with the longest hull first."
+B081,"Match the offshore spar buoys to the newest chain inspection ledger record for each buoy id, and keep those whose upper mooring shackle thickness has dropped by more than 12 percent from original to current."
+B082,Show the cuffs that are not replicas and have any broken picot on the outside edge.
+B083,"Ask which two seasons count as the last two seasons. Then take the fur hoods from those seasons, leaving out the trial hoods bought for apprentice practice, group them by supplier, work out each supplier's pouncing rework rate, and list the suppliers in order of that rate."
+B084,"Ask whether ""between 9 and 11 percent"" includes 9 and 11. Then show the seasoned yew bow staves stored in the drying loft for at least 36 months whose moisture reading falls between 9 and 11 percent."
+B085,"Show the towing winches whose brake lining thickness is below spec and count them by fleet class. Also, from this year's escort logs, total each tug's escort hours and put them in order, then take the entries from place count minus 2 (or from place 1 if there are 2 or fewer)."
+B086,Replay the first return flight from above at 0.5x speed with the glove in the centre.
+B087,"Ask how worsened gesso cracking is measured: crack length, crack count, or severity grade. Then show the painted chariot panels that were not stripped for repainting and whose cracking is worse than in last autumn's condition photos."
+B088,"Show the loops closed on the days in the week before this one, whose vertical error is outside 0 to 2 meters."
+B089,"For non-urgent radome caulking jobs, hold the work whenever an active severe thunderstorm watch from the forecast office covers the job's radar sector, because of that watch."
+B090,"Hold chamber blowdown clearance, as blocked, when chamber humidity is over 75 percent unless the diving medical officer has signed a written waiver and standby oxygen is ready. Only the diving medical officer can sign the waiver."
+B091,"Show the custom millinery orders where the brim curl flange changed after final fitting, and count how many of them required re-stiffening with shellac."
+B092,"For each key, order its tests by visit and give the first and the last."
+B093,"Tell me whether doubling that leg's change brings the mismatch closer to zero, by comparing the size of the mismatch minus twice the change with the size of the mismatch."
+B094,"For bell sorties in the last 30 days, give the average heliox oxygen fraction and the lowest umbilical hot-water temperature."
+B095,Show the saturation diving runs that have any chamber carbon-dioxide scrubber sodalime canister used for more than 18 hours with no logged changeout.
+B096,"For each selected item, take its earliest strike and give the difference between its target pitch and its pitch in cents."
+B097,"Create a trial with the kind ""trial"" and today's date."
+B098,"If more than one panel is tied, pick the tied panel nearest the selvage. Otherwise pick the first tied panel."
+B099,"For the bell sorties in the last 30 days, give the average heliox oxygen fraction and the lowest umbilical hot-water temperature."
+B100,"Quarantine from re-pumping the cracked vintage theater letters whose lead glass the glassmaker marked too brittle for ribbon-burner annealing, because of the glassmaker's assessment."
+B101,"Ask what time unit to use for replacement frequency and what observation window applies before and after the switch. Then, for escort tug hawser chafing-sleeve replacements at the bow or stern winch, split them into before and after the synthetic towline switch, work out the replacement frequency per day before and after for each winch position, and give the change in frequency per day."
+B102,"Show the tea-room orders, matched by mat width to the cut compressed straw-core stock, whose required mat width is not a standard width and that have no matched cut straw-core stock."
+B103,"For buoys in the outer harbor approaches, leaving out those struck by vessel traffic, compare the average lantern flash-rhythm drift before and after the winter ice-buoy swap, and give the difference."
+B104,"For each cuff, divide its number of breaks by its surviving edge length in 10 cm units. If the surviving edge is 0 cm, hold it with the reason ""no surviving edge to divide by""."
+B105,Match the vessel docking plans to the timber keel-block inventories in the yard by bilge cribbing wedge spec. Flag the haul-outs that need extra bilge cribbing wedges and have either no yard wedge count or fewer available than needed.
+B106,Take the bespoke rabbit-fur felt hats waiting on a cedar steam block for more than 48 hours and group them by crown block shape.
+B107,"For each key, tell me its return time after easing the bushings minus its return time before."
+B108,"For each loop, find the downhill leg (slope below 0) with the smallest slope and tell me."
+B109,"Show the finished tatami mats with a tripped loom-weaving warp hemp tension alarm within the last 30 days, and count them by brocade border pattern."
+B110,"Ask what maximum duration counts as a short indoor display. Then pause exhibition loan requests for deciduous specimens repotted within the last 9 months, unless it is a short indoor display that the head curator has approved. Only the head curator can approve a short indoor display."
+B111,"For each bell, without repeats, give its noon recording and its dawn recording. If either is missing, mark it as unsure with ""noon recording missing"" or ""dawn recording missing""."
+B112,"Reject the Flemish-twist bowstrings with frayed serving loops, because of the frayed loops, and send them off by dispatch. Also write a replacement note including the corrected brace height and message it to the archer."
+B113,"If there is more than one candidate, choose the one nearest the selvage. Otherwise choose the first candidate. Then move the chosen item."
+B114,"When a Flemish-twist bowstring has frayed serving loops, reject it because of the frayed loops and tell the archer with a replacement note that includes the corrected brace height. Hold dispatch, because it was rejected before dispatch."
+B115,"Ask whether extra-grade yield percentage should be calculated by weight in grams rather than by truffle count. Then, for winter truffle finds by dog-search transect in December, group them by irrigation dripper zone and give each zone's harvested weight in grams and its extra-grade yield percentage."
+B116,"Check whether the upright proof and the inverted proof look identical. For the letter proofs where they do, circle the letter on the proof."
+B117,"Ask whether ""argon fill counts"" means the sum of an argon fill count field per run or the number of runs or tubes filled with argon. Then, for cold-weather outdoor tube runs from this quarter of this year, group them by phosphor coating color and give each color's total mercury dose in milligrams and total argon fill count."
+B118,"Match the diver pressure logs to the pre-dive gas cylinder certificates by heliox quad id, and keep the heliox quad entries where more than 60 days passed between the fill date and the deployment date."
+B119,"For bridal fascinators missing the stitch-inspector stamp, hold the shipment because of the missing stamp, highlight the wedding date, and hand it to the trimming bench for the same reason."
+B120,"Match vessel docking plans with timber keel-block inventories by bilge cribbing wedge type. Flag each haul out that needs extra bilge cribbing wedge types not in the yard, or that needs more bilge cribbing wedges than are in the yard."
+B121,"Of the chariot panels that are painted and whose status is not ""stripped"" for repainting, keep the ones where the current gesso cracking is more than the cracking in last autumn's condition photos."
+B122,Tell me whether the band thickness of the first half is within 1 mm of the band thickness of the second half.
+B123,"List the sections from borehole K where the ash band crosses a saw cut, in order of depth, and tell me."
+B124,"First ask whether ""crossed 18,000 hours"" means strictly more than 18,000 hours or at least 18,000 hours. Then list the coastal Doppler radar sites whose klystron tube runtime crossed 18,000 hours and that have no scheduled replacement orders."
+B125,"Ask whether ""reverse"" means moving in the opposite direction on the next exposure, or returning to within a tolerance of the pre-jump position. Then, for each exposure paired with the next one, flag it ""yes"" if it is a jump and its dx and dy multiplied with the next exposure's dx and dy add up to less than 0, otherwise ""no""."
+B126,Take the cold-weather outdoor tube runs whose date falls in a month of this quarter. Group them by phosphor coating color and add up the mercury dose in milligrams and the argon fill count for each color.
+B127,"When the hold clears, resume processing the remaining queue. Start from the passage after the last confirmed one, or from passage 1 if none is confirmed."
+B128,"Show me the keys that have a return time, and also the keys that have no return time."
+B129,"Ask whether ""twice"" means exactly 2 times or at least 2 times. Then take the sweep-arm bearing logs that needed leveling shims, group them by deck bay, and match them to the platform decking sections. Keep the sections where the logs in some season number 2 (exactly or at least, per the answer), and list their deck bays without repeats."
+B130,Take the active lightstations whose foghorn compressor monthly pressure check was missed and count them by headland district. Flag any district with two or more overdue.
+B131,List the coastal channel buoys that have solar battery bank readings from the last 14 days and whose lowest voltage in those readings is under 11.8 volts. Put them in order of that lowest voltage.
+B132,Show me the age of the selected band.
+B133,"Ask within 6 metres of which reference point, such as the glove. Then pause playback at the oldest replay moment that is within 6 metres of the reference."
+B134,"Ask whether a tug should be listed if any zinc hull anode has less than 25 percent remaining mass, if every anode does, or if the average is below 25 percent. Then list the harbor tugs scheduled for graving dock on that basis, using the readings from the newest dive survey."
+B135,Ask which start and end dates define this spring. Then flag each juniper that has copper training wire still on for more than 120 days with no bark-bite check logged this spring.
+B136,"List the sections from borehole K where the ash band crosses a saw cut, in order of depth, and tell me."
+B137,List the electrode batches that have sealed glass units given the 24-hour burn-in rack test where more than 8 percent of those units developed dark spots.
+B138,"For each suspect tray, hold it until a second caster signs, unless it has been signed by a caster other than the original caster. Only a caster other than the original caster may sign off on held trays, so hand that to a second caster, and release the tray from hold once that signature is in."
+B139,"List the holm-oak orchard blocks that are inoculated and whose topsoil pH, per the autumn lab assays, is below 7.6. Put them in order of that pH."
+B140,Hold the layout if any panel's seam allowance overlaps a chalked flaw.
+B141,"When the user accepts a fix, keep the flags other than the one whose id matches the accepted fix's flag id."
+B142,"List the carved wood carousel horses whose brass jumper-pole crank play, per the spring safety check, is more than 2 millimeters."
+B143,Ask whether mismatch means vertical mismatch only or total 3D closure mismatch. Then tell me whether the size of the mismatch gets smaller when twice the leg's delta is subtracted from it.
+B144,"Take the unlit reef beacons, leaving out those where the district engineer has a storm deferral with a weather reason. Give each one an urgent dispatch priority and hand it to the tender crew because the reef beacon is unlit."
+B145,"When a grease cup's temperature goes above 65 Celsius, lock out the center-pole clutch drive. Then tell the park mechanic with an alert that says it was locked out because of the temperature, and include the affected bearing number."
+B146,"Set the current layout's date to today and its kind to ""trial""."
+B147,"For each cuff, write a treatment slip without the lender's name."
+B148,"List the boats that were eastbound and below lock 7 at dusk, in order from longest hull length to shortest."
+B149,"For each cuff, write a treatment slip without the lender's name."
+B150,"For each exposure and the one after it, work out the squared distance between the pupil positions in pixels."
+B151,"Ask within what distance of the bat roost counts as near. Then, for each station, blank out the name if its copy is public and the station is within that near distance."
+B152,"For each unlit reef beacon, give it an urgent dispatch priority and hand it to the tender crew because the reef beacon is unlit. Hold this if the district engineer has already logged a storm deferral with a weather reason."
+B153,"List the bespoke rabbit-fur felt hats that have been waiting at the cedar steam block for more than 48 hours since being placed there, grouped by crown block shape."
+B154,"Draw the first three upcoming lockings in their scheduled order, with the water used placed under each one."
+B155,"When two breaks meet, ask me whether to combine the two meeting breaks. If I say yes, combine them, otherwise keep them separate."
+B156,"Ask whether extra-grade yield percentage should be calculated by weight in grams rather than by truffle count. Then, from the dog-search transects, take the December winter truffle finds, group them by irrigation dripper zone, and give the extra-grade yield percentage for each zone."
+B157,"Group tubes by diameter. For each diameter, compare the average transformer draw of ruby-red neon tubes with that of powder-coated green argon tubes and give the difference. Hold any diameter that is missing one of the two tube types."
+B158,"For each fix, mark it as unsure (""missing"") if its age is more than 5 seconds, meaning a gap with no fix within 5 seconds."
+B159,"Ask whether ""average basket weight per search hour"" should be the average of each run's weight per hour or total basket weight over total search hours. Then, leaving out rookie dogs in their first season, compare the morning frost runs with the afternoon runs on that average, and give the difference."
+B160,"Ask which two orientations ""both ways"" refers to. Then check whether each item looks identical both ways and circle the items that do."
+B161,"Only the diving medical officer may sign a written chamber blowdown waiver. When chamber blowdown clearance is requested, block it if humidity is over 75 percent unless there is a waiver signed by the diving medical officer and standby oxygen is ready."
+B162,"For the selected items, group by tray and take the first of each group. If the tray has an original caster, hand the sign-off to release it to a different caster, since only one other than the original caster may do it. Hold the tray until a second caster signs."
+B163,"When a non-urgent caulking task's radar sector has an active severe thunderstorm watch from the forecast office, hold the radome caulking and add a note that it was deferred, including the watch ID."
+B164,"Ask whether telemetry packet loss rate over the past 72 hours should be total lost over total sent or the average of the logged rates. Then, for borehole geophone stations, show the packet loss rate and last battery swap date, and list the six with the highest loss rates."
+B165,"For each suspect letter, print an upright proof and then an inverted proof."
+B166,"Find the narrowest roll and lay out the triangular panels on it with the grain running lengthwise, for the staysail."
+B167,"Put the sections in order of depth, and check whether the section's thickness is empty."
+B168,List the custom glass sign orders whose bombarding date is within the next 14 days and whose lowest vacuum manifold pressure during bombarding was above 4 torr.
+B169,Draw the previous pose faintly over the current pose.
+B170,"Tell me whether I can undo the redaction on one copy, looking at it as it was before the redaction."
+B171,"Ask whether ""sounded flat"" means below a specific threshold in cents or marked flat by ear, and which Sunday is meant. Then list the bells, without repeats, from the Sunday dawn strikes that were not practice strikes and sounded flat."
+B172,Ask whether rank 1 should be the longest or the shortest total hold duration. Then rank the commercial decompression schedules by total hold duration. Also show the runs where a medical lock transfer paused the descent clock.
+B173,Show me the frame just before the current frame number.
+B174,"Ask what counts as recovered, and whether any recovery before noon counts or only the state at noon. Then check whether any item was recovered as of noon and has no tuning cuts before noon."
+B175,"List the coastal Doppler radar sites whose klystron tube runtime is more than 18,000 hours and that have no scheduled replacement order."
+B176,List the electrode batches where more than 8 percent of the sealed glass units that had the 24-hour burn-in rack test developed dark spots.
+B177,"Ask whether, for a potted maple with several substrate drainage tests, we should check the latest test, any test, or every test. Then take the potted maples in coarse akadama whose newest drainage test lasted more than 45 seconds, and count them by overwintering cold-frame bench."
+B178,List the saturation diving runs where any chamber carbon-dioxide scrubber sodalime canister was used more than 18 hours and has no logged changeout.
+B179,"Ask what start date ""since January"" means: January 1 or February 1 of this year. Then take the restoration entries for the inner standers and outer jumpers from that date on, group them by figure row, and add up the restoration labor hours and gold-leaf sheet count for each."
+B180,Ask whether the top three tugs by escort hours this year should be chosen from all tugs rather than only from tugs with below-spec winch brake lining. Then show the count of below-spec towing winches by fleet class along with the three tugs with the heaviest escort hours this year.
+B181,"For each flag, play a timed clip of the frames from 3 frames before to 3 frames after the flag's frame, with the flagged frame shown for twice the frame duration, looping until the user stops it."
+B182,Draw the next three lockings in order of scheduled time and put the water used under each one.
+B183,"Ask whether ""top six by telemetry packet loss rate"" means the six highest or the six lowest. Then, for each borehole geophone station, work out the packet loss rate over the past 72 hours and show it with the last battery swap date, ordered by loss rate, and keep the top six."
+B184,Show me the first scale and the second scale of the visible interval.
+B185,"For each visible interval, set the first scale and second scale from the item's first scale and second scale."
+B186,"For each flag, show the frames from 3 before to 3 after the flag's frame number, with the flagged frame lasting twice the frame duration."
+B187,"For the cracked vintage theater letters, hand them to the glassmaker to assess lead glass brittleness for ribbon-burner annealing. Quarantine from re-pumping any letter the glassmaker marks as too brittle, and re-pump the others."
+B188,Pair up boats where the two hull lengths plus 1 metre fit within the chamber length.
+B189,"Ask whether ""between 9 and 11 percent"" includes 9 and 11 rather than only values strictly between. Then list the seasoned yew bow staves that have been in the drying loft at least 36 months and have a moisture reading between 9 and 11 percent."
+B190,"Hand the selected frame to me to review, then ask whether I approve sending just this frame to my apprentice. If I don't approve, hold it. Otherwise ask which channel to use and message the apprentice the frame."
+B191,"List the harvested igusa rush bundles whose moisture reading after drying, per the kiln, is more than 13 percent, in order of farm lot number."
+B192,List the loops that were closed on either of the two days before this week and whose vertical error is not within 2 metres.
+B193,"Ask within 6 metres of what target. Then pause playback at the first frame, by time, where the bird position is within 6 metres of the target position."
+B194,"For each key, tell me how much the return time changed between before and after easing the bushings."
+B195,Tell me whether the band thickness of the first half and of the last half are within 1 mm of each other.
+B196,List the custom glass sign orders with a bombarding date within the next 14 days that either have no vacuum manifold pressure readings or whose smallest reading is above 4 torr.
+B197,List the custom millinery orders whose brim curl flange now differs from what it was at the final fitting. Also give the count of those that required re-stiffening with shellac.
+B198,"Draw the trial route in dots overlaid on the original plan, with the entrance pinned in place."
+B199,"Ask which exact start and end dates define the last two seasons. Then take the fur hoods from those seasons that are not apprentice-practice trial hoods, group them by fur-hood supplier, and show the percentage of each supplier's hoods that required pouncing rework."
+B200,"Boats carrying fuel may not share a chamber, because the boat is carrying fuel even if it fits with another boat. Every other boat may share a chamber."
+B201,"Ask which breakdown ""where"" refers to, such as mould, body size, or both. Then compare the defect rate of the current pour with the previous pour for each group, hold where the previous rate was 0, and keep the groups where the ratio is at least 2."
+B202,"For each tube diameter, compare the average transformer draw of ruby-red neon tubes with that of powder-coated green argon tubes, and give the difference."
+B203,"Ask whether missing the monthly pressure check means no check in the current calendar month or more than 30 days since the last check. Then, for active lightstations that missed the foghorn compressor check, count them by headland district and flag any district with two or more."
+B204,"Find the flights from the day before today where the ridge departure was before the lure move, and list the hawk from the first flight in each hawk's group."
+B205,"Ask whether before-and-after attenuation should compare the single reading just before and after painting, or averages over a chosen time window. Then, for highland fiberglass radar stations, compare baseline attenuation before and after the fresh hydrophobic paint, and give the attenuation change per station."
+B206,"For hillside blocks, hand the agronomist the job of verifying that soil moisture is dry enough, to prevent compaction. Hold limestone spreading until it's verified, and log the crew name."
+B207,List the lowercase sorts cast today whose nick side is not the expected nick side.
+B208,Ask whether GPS clock drift exceeding 5 milliseconds means absolute drift in either direction or only positive drift. Then list the broadband seismograph vaults with out-of-range GPS clock drift readings on at least 3 different days this month.
+B209,"Ask whether ""quieter"" means lower average loudness or lower peak volume. Then, for each pair, play the quieter take and the louder take, each at its original speed."
+B210,"Move the smallest panel clear of the flaw, then tell me how much the waste in square centimetres changed between the original and updated layouts."
+B211,"When the user accepts a fix, keep the flags other than the one that fix belongs to."
+B212,"Take the panel with the smallest area, and tell me the difference in waste in square centimetres between the updated and original layouts."
+B213,List the cuffs that are not replicas and have a broken picot on the outside edge.
+B214,"For each fix, mark it as unsure (""missing"") if it is more than 5 seconds older than the reference time."
+B215,"For each hillside block, hand the agronomist the job of verifying that soil moisture is dry enough, to prevent compaction. Hold limestone spreading until it's verified, and log the crew name."
+B216,"When the upper gate is stuck, freeze the queue, and I can still edit notes."
+B217,Group the selected items by mould and count them by body size.
+B218,"Ask whether the before and after averages should cover a specific time window around the winter ice-buoy swap, and whether to average across all readings or per buoy first. Then, for outer harbor approaches buoys not struck by vessel traffic, compare the average lantern flash-rhythm drift before and after the swap, and give the change."
+B219,"Match client head-conformateur cards with grosgrain sweatband stock by size, and flag any size with fewer than four matching bands remaining on the shelf."
+B220,"Take the finished custom longbows not finished before January 1 of this year, group them by stave wood species, and give the average draw-weight loss in pounds after 500 tiller pulls for each species."
+B221,"Ask whether ""a metre to spare end to end"" means 1 metre total spare across the chamber length or 1 metre clearance at each gap. Then pair up boats whose hull lengths plus 1 metre fit within the chamber length."
+B222,"Make a copy of the cuff's intake image without changing the original, and trace the new breaks in blue on the copy."
+B223,"Take the custom longbows finished this year, group them by stave wood species, and give the average draw-weight loss in pounds after 500 tiller pulls for each species."
+B224,"Ask whether grosgrain sweatband stock lists one row per size with a shelf quantity or one row per individual band. Then match client head-conformateur cards with the stock by size, and flag each size ""yes"" or ""no"" depending on whether fewer than 4 matching bands remain on the shelf."
+B225,"Label a comparison ""incomplete"" if its first half or its second half is empty."
+B226,"Ask what maximum number of days qualifies as a short indoor display. Only the head curator may approve a short indoor display. When an exhibition loan request is submitted, pause it if the deciduous specimen was repotted within the last 9 months and the head curator hasn't approved."
+B227,"For each exposure and the one after it, work out the squared distance between the pupil positions in pixels."
+B228,"Ask what defines ""worst"", such as most breaks, highest break rate, or worst condition score. Then find the worst item by severity and tell me its intake photo."
+B229,"Ask by what unit ""where"" should be grouped, such as mould, body size, or station, and how to treat a previous pour with a 0 defect rate. Then group pours by location, order them by pour time, and compare the latest pour's defect rate with the previous one."
+B230,List the lowercase sorts cast today that have a nick side recorded and where it differs from the expected nick side.
+B231,"Ask whether the stalk breakage rate should be total broken stalks over total stalks across all lots, rather than the average of each lot's rate. Then, for lowland rush harvest lots not damaged by typhoon lodging, compare the first-cut and late-cut breakage rates and give the difference."
+B232,"Ask whether ""quieter"" means lower average loudness or lower peak volume. Then, for each pair, play the quieter take and then the louder take, each at its original speed."
+B233,The user can mute playback by pressing the space bar.
+B234,"List the inoculated holm-oak orchard blocks whose smallest topsoil pH reading, per the autumn lab assays, is below 7.6, in order of that pH."
+B235,Group the defective sorts by mould and count them by body size.
+B236,"Ask whether the before-and-after comparison should be computed per highland station rather than aggregated across all of them. Then, for highland fiberglass clutter-map baseline attenuation records, compare the average attenuation before and after the fresh hydrophobic paint, per station or overall depending on the answer, and give the change."
+B237,"For temple-hall mat sets, have the master weaver check the corner miter seams under raking light and then sign the room-grid card. Hold delivery until both are done."
+B238,"Ask me whether to combine the two meeting breaks. If I don't say yes, hold it and don't combine them."
+B239,"Hand it to me to mark a pair as doubtful. Then take the doubtful pairs and remove their takes from the recital mix, because I marked the pair doubtful."

@@ -1,0 +1,22 @@
+Independently invent 50 new conversation starters, each with one follow-up and give at least 4 a second or third follow-up. Natural, concrete asks across business, school, nonprofit, health, games, music and home. Blind to Derpish, an unknown structured language. For EVERY turn include two distinct meaning points and guess K (kept) or L (lost) for each. Return ONLY pipe separated lines, no header, one per turn, fields:
+conversation number 1-50|hop starting at 0|persona|ask|probability this ask arises 0-1|category ID|meaning point|K or L|category ID|meaning point|K or L
+Use concise wording. No tools or file access. Category IDs below.
+cat,category
+C01,order of actions (stages)
+C02,who owns or does a step
+C03,triggers and schedules
+C04,time spans and deadlines
+C05,conditions and exceptions
+C06,defaults and fallbacks
+C07,how sure we are
+C08,undo and versions
+C09,sign-offs and gates on actions
+C10,repeats and retries
+C11,ranking and top N
+C12,what changed
+C13,rounding and units
+C14,purpose (why)
+C15,at the same time
+C16,where a fact came from
+C18,vague words that need settling
+C20,acts toward people

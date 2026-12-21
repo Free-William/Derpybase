@@ -1,0 +1,208 @@
+model,node,reply
+haiku-full-a,D6011,"keep(""bell strikes at dawn on Sunday""; not(is(""practice strike"")))
+keep(#1; is(""flat""))"
+haiku-full-a,D6012,"each(#2; minus(""reference pitch in cents""; read cents(""first strike"")))"
+haiku-full-a,D6013,"any where(#2; both(is(""recovered by noon""); not(is(""tuning cut""))))"
+haiku-full-a,D6014,"match by(""noon recordings""; ""dawn recordings""; ""bell"")
+either(is empty(""dawn recording""); ""noon recording alone""; #1)"
+haiku-full-a,D6015,"each(#2; do(""play the quieter take first at its original speed""))"
+haiku-full-a,D6016,"either(is(""pair marked doubtful""); do(""keep both takes out of the recital mix""); do(""leave the pair in the recital mix""))"
+haiku-full-a,D6021,"keep(""cuffs""; both(is(""broken picots along the outside edge""); not(is(""replica""))))"
+haiku-full-a,D6022,"each(#1; divided by(count(""breaks on cuff""); ""surviving edge length in 10 cm""))"
+haiku-full-a,D6023,"largest of(#2)
+do(""show the worst cuff beside its intake photo"")"
+haiku-full-a,D6024,"do(""trace new breaks in blue on a copy"")
+do(""leave the intake image untouched"")"
+haiku-full-a,D6025,"when(""two breaks meet""; ask(""me""; ""combine these two breaks?""))"
+haiku-full-a,D6026,"each(#1; do(""make a treatment slip without the lender's name""))"
+haiku-full-a,D6031,"keep(""hawks on yesterday's flights""; is before(""left the ridge""; ""lure moved""))"
+haiku-full-a,D6032,"each(#2; minus(""bird position at that instant""; ""glove position at that instant""))
+missing: distance as a positive size from the glove"
+haiku-full-a,D6033,"keep(""fixes""; not(more than(""age of fix""; ""5 seconds"")))
+do(""show gaps as gaps"")"
+haiku-full-a,D6034,"first of(""returns from above"")
+with(#1; ""glove position""; ""centre"")
+do(""replay at half speed"")"
+haiku-full-a,D6035,"when(is within(""bird""; ""glove""; ""6 metres""); do(""pause""))"
+haiku-full-a,D6036,"then(ask(""me""; ""approve this frame?""); message(""my apprentice""; ""that frame""; ""the usual channel""))"
+haiku-full-a,D6041,"keep(""eastbound boats still below lock seven at dusk""; is(""in the queue""))
+in order of(#1; ""hull length, longest first"")"
+haiku-full-a,D6042,"pair up(""boats below lock seven""; can(""share a chamber with 1 metre to spare end to end""))"
+haiku-full-a,D6043,"keep(""boats""; is(""carrying fuel""))
+either(is(""carrying fuel""); do(""keep fuel boats on their own even if they fit""); #1)"
+haiku-full-a,D6044,"first n of(in order of(""upcoming lockings""; ""order of lockings""); ""3"")
+your way(""the lock operator""; ""draw the next three lockings in order, with the water used under each one"")"
+haiku-full-a,D6045,"held when(is(""upper gate sticks""); ""lock queue""; ""queue frozen"")
+allowed only for(""editing notes""; ""me"")"
+haiku-full-a,D6046,"then(is(""gate clears""); do(""resume from the last confirmed passage""))"
+haiku-full-a,D6051,"keep(""lowercase sorts from today's casting""; is(""nick on the wrong side""))"
+haiku-full-a,D6052,"count each(group(#1; ""mould and body size""))"
+haiku-full-a,D6053,"keep(""pours""; is(divided by(""defect rate of this pour""; ""defect rate of previous pour""); ""2""))"
+haiku-full-a,D6054,"each(#1; both(do(""print a proof upright""); do(""print a proof inverted"")))"
+haiku-full-a,D6055,"keep(""suspect letters""; is(""identical upright and inverted""))
+do(""circle these"")"
+haiku-full-a,D6056,"until(is(""signed by a second caster""); do(""keep their trays on hold""))"
+haiku-full-a,D6061,"keep(""sections from borehole K""; is(""ash band crosses a saw cut""))
+in order of(#1; ""depth, shallowest first"")"
+haiku-full-a,D6062,"is within(""band thickness of half A""; ""band thickness of half B""; ""1 millimetre"")"
+haiku-full-a,D6063,"either(is empty(""half A or half B""); do(""label the comparison incomplete""); ""comparison complete"")"
+haiku-full-a,D6064,"your way(""the reader""; ""plot thickness against depth, zero at the top, with a break at every missing section"")"
+haiku-full-a,D6065,"do(""switch to age without moving the selected band off screen"")"
+haiku-full-a,D6066,"do(""export the visible interval with both scales in separate columns"")"
+haiku-full-a,D6071,"keep(""grand pianos""; is(""black key sticks on second soft repetition""))"
+haiku-full-a,D6072,"keep(""black keys""; both(is(""sticks on second soft repetition, visit 1""); is(""sticks on second soft repetition, visit 2"")))"
+haiku-full-a,D6073,"minus(""return time after easing the bushings""; ""return time before easing the bushings"")"
+haiku-full-a,D6074,"your way(""the reader""; ""keyboard map, slower returns shaded darker, untested keys hatched"")"
+haiku-full-a,D6075,"do(in order of(""its two tests""; ""visit order""))"
+haiku-full-a,D6076,"do(""mute the playback with the space bar without losing my place"")"
+haiku-full-a,D6081,"keep(""loops closed last weekend""; more than(""vertical error""; ""2 metres""))"
+haiku-full-a,D6082,"each(#1; largest of(""downhill slope of each leg""))"
+haiku-full-a,D6083,"is less than(""mismatch if that leg alone is reversed""; ""current mismatch"")"
+haiku-full-a,D6084,"do(""overlay the trial route in dots on the original plan"")
+do(""pin the entrance in place"")"
+haiku-full-a,D6085,"do(""hide station names near the bat roost on public copies"")"
+haiku-full-a,D6086,"is allowed(""me""; ""undo that redaction on one copy without rebuilding the survey"")"
+haiku-full-a,D6091,"do(""lay out the triangular staysail panels on the narrower roll, grain running lengthwise"")"
+haiku-full-a,D6092,"every nth(""panels""; ""2"")
+minus(""roll length now""; ""roll length with alternate panels turned end for end"")"
+haiku-full-a,D6093,"held when(is(""seam allowance overlaps a chalked flaw""); do(""place seam allowance clear of the chalked flaw""); ""flaw overlap"")"
+haiku-full-a,D6094,"do(""move the smallest panel clear of the flaw"")
+minus(""waste after move in square centimetres""; ""waste before move in square centimetres"")"
+haiku-full-a,D6095,"either(is(""there is a tie""); do(nearest of(""tied panels""; ""distance to selvage"")); ""no tie"")"
+haiku-full-a,D6096,"do(""save this as a dated trial without replacing the cutting sheet"")"
+haiku-full-a,D6101,"keep(""frames in take four""; both(is(""left eye jumps""); is(""head still"")))"
+haiku-full-a,D6102,"minus(""pupil position in pixels at this exposure""; ""pupil position in pixels at adjacent exposure"")"
+haiku-full-a,D6103,"keep(""jumps""; is(""reverses on the very next exposure""))
+do(""flag only these jumps"")"
+haiku-full-a,D6104,"each(#1; do(""loop three frames on either side with the flagged frame held twice as long""))"
+haiku-full-a,D6105,"do(""show the previous pose faintly over the current one"")"
+haiku-full-a,D6106,"when(is(""I accept a fix""); do(""clear just that flag and keep the loop running""))"
+haiku-full-a,f6g01,"keep(""coastal channel buoys""; less than(""battery bank voltage in last 14 days""; ""11.8 volts""))
+in order of(#1; ""voltage, lowest first"")"
+haiku-full-a,f6g02,"keep(""active lightstations""; is(""foghorn compressor missed monthly pressure check""))
+count by(#1; ""headland district"")
+keep(#2; at least(""overdue count""; ""2""))
+do(""flag these districts"")"
+haiku-full-a,f6g03,"match by(""offshore spar buoys""; ""chain inspection ledger""; ""buoy"")
+keep(#1; more than(""upper mooring shackle thickness loss""; ""12 percent""))
+do(""show those"")"
+haiku-full-a,f6g04,"keep(""outer harbor approach buoys""; not(is(""struck by vessel traffic"")))
+average of(""lantern flash-rhythm drift before winter ice-buoy swaps"")
+average of(""lantern flash-rhythm drift after winter ice-buoy swaps"")
+missing: compare the two averages"
+haiku-full-a,f6g05,"either(is(""district engineer logged storm deferral with weather reason""); ""no urgent dispatch""; hand to(""tender crew""; ""urgent dispatch of unlit reef beacon""))"
+haiku-full-a,f6g06,"keep(""broadband seismograph vaults""; at least(count where(""days this month""; is(""GPS clock drift above 5 milliseconds"")); ""3""))"
+haiku-full-a,f6g07,"first n of(in order of(""borehole geophone stations""; ""packet loss rate over past 72 hours, highest first""); ""6"")
+each(#1; field(""last battery swap date""; ""station""))"
+haiku-full-a,f6g08,"missing: median background noise floor at night for each mountain seismic subnet
+keep(""stations""; more than(""hours silent""; ""6 hours""))
+do(""note those stations"")"
+haiku-full-a,f6g09,"keep(""vault sensors""; more than(""tilt angle shift since spring thaw inspection""; ""0.4 degrees""))
+do(""flag these vault sensors"")
+hand to(""regional crew""; ""re-leveling ticket"")"
+haiku-full-a,f6g10,"held when(is(""station newly installed""); ""automatic tremor alerts""; ""station serial number"")
+until(is(""calibration trace approved by duty seismologist""); do(""hold automatic tremor alerts""))"
+haiku-full-a,f6g11,"keep(""custom glass sign orders in past two weeks""; not(at least(""vacuum manifold pressure reached during bombarding""; ""4 torr"")))"
+haiku-full-a,f6g12,"keep(""cold-weather outdoor tube runs""; is(""this quarter""))
+group(#1; ""phosphor coating color"")
+add up each(#2; ""mercury dose milligrams"")
+add up each(#2; ""argon fill counts"")"
+haiku-full-a,f6g13,"keep(""electrode batches""; more than(share where(""sealed glass units""; ""developed dark spots in 24-hour burn-in rack test""); ""8 percent""))"
+haiku-full-a,f6g14,"match by(""ruby-red neon tubes""; ""powder-coated green argon tubes""; ""diameter"")
+average of(""transformer draw in milliamps, ruby-red neon tubes"")
+average of(""transformer draw in milliamps, powder-coated green argon tubes"")
+missing: compare the two averages"
+haiku-full-a,f6g15,"held when(is(""glassmaker marks lead glass too brittle for ribbon-burner annealing""); ""re-pumping of cracked vintage theater letter""; ""quarantined"")"
+haiku-full-a,f6g16,"keep(""saturation diving runs""; both(more than(""canister hours of use""; ""18 hours""); not(is(""logged changeout""))))"
+haiku-full-a,f6g17,"each(#1; average of(""heliox oxygen fraction""))
+each(#1; smallest of(""umbilical hot-water temperature""))
+keep(""bell sorties""; is(""in the last 30 days""))"
+haiku-full-a,f6g18,"in order of(""commercial decompression schedules""; ""total hold duration"")
+keep(#1; is(""medical lock transfer paused descent clock""))"
+haiku-full-a,f6g19,"match by(""diver pressure logs""; ""pre-dive gas cylinder certificates""; ""cylinder"")
+keep(#1; more than(days between(""fill date""; ""deployment date""); ""60 days""))"
+haiku-full-a,f6g20,"either(is(""diving medical officer signs written waiver with standby oxygen ready""); ""blowdown clearance allowed""; held when(more than(""chamber humidity""; ""75 percent""); ""chamber blowdown clearance""; ""humidity above 75 percent""))"
+haiku-full-a,f6g21,"keep(""bespoke rabbit-fur felt hats""; more than(""hours waiting on cedar steam block""; ""48 hours""))
+group(#1; ""crown block shape"")"
+haiku-full-a,f6g22,"keep(""custom millinery orders""; is(""brim curl flange changed after final fitting""))
+count where(#1; is(""required re-stiffening with shellac""))"
+haiku-full-a,f6g23,"match by(""client head-conformateur cards""; ""grosgrain sweatband stock""; ""size"")
+keep(""sizes""; less than(count(""matching bands remaining on shelf""); ""4""))
+do(""flag these sizes"")"
+haiku-full-a,f6g24,"keep(""fur-hoods from last two seasons""; not(is(""trial hood bought for apprentice practice"")))
+group(#1; ""supplier"")
+missing: compare pouncing rework rates across the suppliers"
+haiku-full-a,f6g25,"held when(is empty(""stitch-inspector stamp""); ""shipment of bridal fascinator""; ""missing stitch-inspector stamp"")
+do(""return the fascinator to the trimming bench with the wedding date highlighted"")"
+haiku-full-a,f6g26,"keep(""black-pine specimens""; more than(""months overdue for root pruning""; ""6 months""))
+in order of(#1; ""tree age, oldest first"")"
+haiku-full-a,f6g27,"keep(""potted maples""; both(is(""coarse akadama mix""); more than(""substrate drainage test time""; ""45 seconds"")))
+count by(#1; ""overwintering cold-frame bench"")"
+haiku-full-a,f6g28,"keep(""junipers""; both(more than(""days copper training wire left on""; ""120 days""); not(is(""bark-bite check logged this spring""))))
+do(""flag these junipers"")"
+haiku-full-a,f6g29,"share where(""nebari root grafts on heated greenhouse benches""; is(""survived""))
+share where(""nebari root grafts on shaded outdoor racks""; is(""survived""))
+missing: compare the two survival percentages over the past three years"
+haiku-full-a,f6g30,"either(is(""head curator approves a short indoor display""); ""loan request continues""; held when(is(""deciduous specimen repotted within last nine months""); ""exhibition loan requests""; ""repotted within nine months""))"
+haiku-full-a,f6g31,"keep(""carved wooden carousel horses""; more than(""brass jumper-pole crank play during spring safety check""; ""2 millimeters""))"
+haiku-full-a,f6g32,"group(""inner standers and outer jumpers since January""; ""figure row"")
+add up each(#1; ""restoration labor hours"")
+add up each(#1; ""gold-leaf sheet count"")"
+haiku-full-a,f6g33,"match by(""platform decking sections""; ""sweep-arm bearing logs""; ""deck bay"")
+keep(#1; at least(count(""leveling shims needed in same season""); ""2""))"
+haiku-full-a,f6g34,"keep(""painted chariot panels""; both(is(""gesso cracking worse than last autumn condition photos""); not(is(""already stripped for repainting""))))"
+haiku-full-a,f6g35,"held when(more than(""grease-cup temperature""; ""65 Celsius""); ""center-pole clutch drive""; ""grease-cup temperature above 65 Celsius"")
+message(""park mechanic""; ""affected bearing number""; ""alert"")"
+haiku-full-a,f6g36,"keep(""coastal Doppler radar sites""; both(more than(""klystron tube runtime""; ""18000 hours""); not(is(""scheduled replacement order""))))"
+haiku-full-a,f6g37,"in order of(""regional weather radar domes""; average of(""pedestal azimuth motor current during gale-force winds in past six months""))"
+haiku-full-a,f6g38,"keep(""towers""; more than(""pressurization line leak overnight""; ""3 psi""))
+match by(""waveguide desiccant dryer logs""; ""humidity alarms""; ""tower"")"
+haiku-full-a,f6g39,"average of(""clutter-map baseline attenuation before hydrophobic paint on highland radome panels"")
+average of(""clutter-map baseline attenuation after hydrophobic paint on highland radome panels"")
+do(""apply fresh hydrophobic paint to fiberglass radome panels"")
+missing: compare the two averages"
+haiku-full-a,f6g40,"held when(is(""severe thunderstorm watch active in that radar's sector""); ""non-urgent radome caulking""; ""forecast office watch ID"")"
+haiku-full-a,f6g41,"keep(""inoculated holm-oak blocks""; less than(""topsoil pH in autumn lab assays""; ""7.6""))
+in order of(#1; ""pH, lowest first"")"
+haiku-full-a,f6g42,"group(""December dog-search transects""; ""irrigation dripper zone"")
+add up each(#2; ""harvested winter truffle grams"")
+share where(""harvested winter truffles in each zone""; is(""extra grade""))"
+haiku-full-a,f6g43,"match by(""sapling mycorrhiza certification lots""; ""orchard row maps""; ""block"")
+keep(#1; both(more than(""block age""; ""6 years""); is(""zero fruiting finds so far"")))"
+haiku-full-a,f6g44,"keep(""search dogs""; not(is(""rookie in first season"")))
+average of(""basket weight per search hour, morning frost runs"")
+average of(""basket weight per search hour, afternoon runs"")
+missing: compare the two averages"
+haiku-full-a,f6g45,"until(is(""agronomist verifies soil moisture dry enough to prevent compaction""); held when(is(""on hillside block""); ""limestone spreading""; ""crew name""))"
+haiku-full-a,f6g46,"keep(""harbor tugs scheduled for graving dock""; less than(""zinc hull anode remaining mass at last dive survey""; ""25 percent""))"
+haiku-full-a,f6g47,"keep(""towing winches""; less than(""brake lining thickness""; ""spec""))
+count by(#1; ""fleet class"")
+first n of(in order of(""tugs""; ""escort hours this year, heaviest first""); ""3"")
+do(""show the three tugs"")"
+haiku-full-a,f6g48,"match by(""vessel docking plans""; ""timber keel-block inventories""; ""haul-out"")
+keep(#1; both(is(""needs extra bilge cribbing wedges""); not(is(""in the yard""))))
+do(""flag these haul-outs"")"
+haiku-full-a,f6g49,"group(""escort tug winches""; ""bow or stern"")
+missing: compare hawser chafing-sleeve replacement frequency before and after switching to synthetic towlines"
+haiku-full-a,f6g50,"when(is(""azimuth thruster shaft seal leaks during pressure testing""); do(""stop drydock flooding immediately""))
+message(""port engineer""; ""bay number""; ""page"")"
+haiku-full-a,f6g51,"keep(""seasoned yew bow staves in drying loft""; both(at least(""months stored""; ""36 months""); is within(""moisture reading""; ""10 percent""; ""1 percent"")))"
+haiku-full-a,f6g52,"group(""custom longbows finished this year""; ""stave wood species"")
+each(#1; average of(""draw-weight loss in pounds after 500 tiller pulls""))"
+haiku-full-a,f6g53,"keep(""dozens of arrows""; not(at least(count where(""cedar arrow shafts""; is within(""spine reading""; ""bow spine band""; ""2 pounds"")); ""12"")))
+do(""flag these dozens"")"
+haiku-full-a,f6g54,"keep(""bow limbs""; both(more than(""string-follow set after heat-tempering""; ""1.5 inches""); not(is(""laminated recurve""))))
+missing: compare against the unbraced profile"
+haiku-full-a,f6g55,"ahead of(do(""reject this Flemish-twist bowstring""); ""dispatch""; ""before"")
+message(""archer""; ""replacement note with corrected brace height""; ""note"")
+keep(""Flemish-twist bowstrings""; is(""frayed serving loops""))"
+haiku-full-a,f6g56,"keep(""harvested igusa rush bundles""; more than(""kiln moisture reading after drying""; ""13 percent""))
+in order of(#1; ""farm lot number"")"
+haiku-full-a,f6g57,"keep(""finished tatami mats""; is(""warp hemp tension alarm tripped during loom weaving in last 30 days""))
+count by(#2; ""brocade border pattern"")"
+haiku-full-a,f6g58,"match by(""room layout measurements""; ""compressed straw-core stock""; ""room"")
+keep(#1; both(is(""tea-room order""); both(is(""requires non-standard mat width""); not(is(""cut yet"")))))"
+haiku-full-a,f6g59,"keep(""rush lots in lowland paddies""; not(is(""damaged by typhoon lodging"")))
+group(#1; ""first-cut or late-cut"")
+missing: compare stalk breakage rates between the groups"
+haiku-full-a,f6g60,"until(both(is(""master weaver checks corner miter seams under raking light""); is(""room-grid card signed"")); held when(is(""temple-hall mat set""); ""delivery""; ""awaiting master weaver check and room-grid card""))"

@@ -1,0 +1,417 @@
+model,node,reply
+claude-haiku-c,cb001,"Look at Saturday's sales, group them by loaf, and show me the three loaves that sold out earliest."
+claude-haiku-c,cb002,Count the days where a loaf count was at least 20.
+claude-haiku-c,cb003,Show me the change between the list as it was on the price rise date and the list now.
+claude-haiku-c,cb004,"When the repair is picked up, text the rider a receipt."
+claude-haiku-c,cb005,"If the order is a gift, message whoever paid through the usual channel; otherwise message the recipient."
+claude-haiku-c,cb006,"For each stall, work out the total sales minus the total card fees."
+claude-haiku-c,cb007,"At the closing, round the total to 2 places."
+claude-haiku-c,cb008,"Print the envelopes and dry the invitations at the same time, and wait for both."
+claude-haiku-c,cb009,Hold the whole order until Jo signs off on a sample.
+claude-haiku-c,cb010,"If her answer is no, restore yesterday's design; otherwise keep the current one."
+claude-haiku-c,cb011,Show me the leases whose end date is within 42 days of today.
+claude-haiku-c,cb012,Find the units with no tenant and hand that list to the cleaners.
+claude-haiku-c,cb013,Show me the orders that will be ready before the funeral.
+claude-haiku-c,cb014,"If the chapel's time isn't the same as our ticket time, use the chapel's time; otherwise use ours."
+claude-haiku-c,cb015,How many days are there between today and Friday?
+claude-haiku-c,cb016,"Use the forecast, but if it's empty use last Friday's sales."
+claude-haiku-c,cb017,Group the alterations by job and show the jobs that came up more than once.
+claude-haiku-c,cb018,Who was the fitter at the original fitting?
+claude-haiku-c,cb019,Group the kids by their experiment.
+claude-haiku-c,cb020,There are no steps.
+claude-haiku-c,cb021,Remind the families three days before the books are due.
+claude-haiku-c,cb022,Show the families who haven't renewed.
+claude-haiku-c,cb023,Put the teams in order of their wins.
+claude-haiku-c,cb024,"For each side, drop their lowest score."
+claude-haiku-c,cb025,"For each class, divide the roll length by 30."
+claude-haiku-c,cb026,There are no steps.
+claude-haiku-c,cb027,"Find the students missing both forms 1 and 2, as it was at noon."
+claude-haiku-c,cb028,Show the problems that were last checked before they were cleared.
+claude-haiku-c,cb029,"When a stop has moved more than one block, tell the drivers the stop moved."
+claude-haiku-c,cb030,Hold off on the next step until dispatch confirms the new address.
+claude-haiku-c,cb031,Ask me each fraction I missed.
+claude-haiku-c,cb032,Keep asking me fraction questions until I get four right in a row.
+claude-haiku-c,cb033,Put the boxes in order of expiry date.
+claude-haiku-c,cb034,Show the items dated today.
+claude-haiku-c,cb035,Show the numbers that came from an interview.
+claude-haiku-c,cb036,Show the numbers that are rough estimates.
+claude-haiku-c,cb037,"Find the shifts with no volunteer, and the volunteers who are trained."
+claude-haiku-c,cb038,"Ask each backup in turn whether they'll cover, until somebody agrees."
+claude-haiku-c,cb039,Don't ask backups who have already been asked.
+claude-haiku-c,cb040,Count the visitors whose second visit was within 30 days of their first.
+claude-haiku-c,cb041,"If the pass was shared say ""maybe""; otherwise say ""not shared""."
+claude-haiku-c,cb042,"Send each household, once, a thank-you card for their gift."
+claude-haiku-c,cb043,Ask the family whether their name goes on the wall.
+claude-haiku-c,cb044,"For each home, find the dogs lighter than the home's weight limit."
+claude-haiku-c,cb045,"Round the weight in pounds to a whole number, and convert the weight in kilos by multiplying by 2.20462."
+claude-haiku-c,cb046,Show the sections whose note status is washed out.
+claude-haiku-c,cb047,Show the driver the old route beside the detour.
+claude-haiku-c,cb048,"Put the patients in order of how long they've waited, and ask each about a cancelled slot."
+claude-haiku-c,cb049,"Ask the first person the question, then ask the next person the same question."
+claude-haiku-c,cb050,Show the log entries for breakfast.
+claude-haiku-c,cb051,"If nobody saw him eat, leave it blank; otherwise give the time he ate."
+claude-haiku-c,cb052,"For each day from the start to the end, show the distance walked."
+claude-haiku-c,cb053,Show the days when the phone steps and watch steps don't match.
+claude-haiku-c,cb054,Group the records by sleep date.
+claude-haiku-c,cb055,Mark the time of that as a guess.
+claude-haiku-c,cb056,Send each patient tomorrow's prep notes in their preferred language.
+claude-haiku-c,cb057,"If the value is unknown, hold off sending the patient the prep notes and ask first."
+claude-haiku-c,cb058,"Show the rota as it was when the alarm rang, and who was on both desk one and desk two."
+claude-haiku-c,cb059,Show the rota as it was before the corrections.
+claude-haiku-c,cb060,Compare my smallest mile before the break with my smallest after the break.
+claude-haiku-c,cb061,Show the runs that weren't downhill.
+claude-haiku-c,cb062,"When the shield drops, ping each healer."
+claude-haiku-c,cb063,"If the healer is stunned, ping the reserve; otherwise ping the healer."
+claude-haiku-c,cb064,"For each hint, save the board and then give the hint."
+claude-haiku-c,cb065,Undo the hint.
+claude-haiku-c,cb066,Show the players with at least 3 wins in a row today.
+claude-haiku-c,cb067,"If this round is a bye, keep the streak as it was; otherwise use the new streak."
+claude-haiku-c,cb068,Replay the last ten seconds from the other player's view.
+claude-haiku-c,cb069,"When the doors are closing, slow it down."
+claude-haiku-c,cb070,Share out the loot among the players who were present at the kill.
+claude-haiku-c,cb071,Put the leftover coins in the guild bank.
+claude-haiku-c,cb072,Find my largest completed run and compare each split against it.
+claude-haiku-c,cb073,"If the new time equals the old time, keep the old record; otherwise use the new record."
+claude-haiku-c,cb074,"For each newcomer, find players who know the rules."
+claude-haiku-c,cb075,Rotate the host every second round.
+claude-haiku-c,cb076,Play the alto part and sing the melody at the same time.
+claude-haiku-c,cb077,Loop the tricky bit until I tap stop.
+claude-haiku-c,cb078,Pick five dance tracks shorter than four minutes.
+claude-haiku-c,cb079,There are no steps.
+claude-haiku-c,cb080,"Save a copy of the vocals, then clean them up."
+claude-haiku-c,cb081,Show the vocal track as it was at the breath before the chorus.
+claude-haiku-c,cb082,Start the click.
+claude-haiku-c,cb083,"When the bass joins, fade it out."
+claude-haiku-c,cb084,"Pay the opener, then share the ticket money among the band members."
+claude-haiku-c,cb085,If the scanner is offline use the door tally; otherwise use the scanner count.
+claude-haiku-c,cb086,"Every weekday, remind me to practice after dinner."
+claude-haiku-c,cb087,"If the minutes played that day is at least 20, skip it; otherwise play it."
+claude-haiku-c,cb088,"Group the recordings by show, and mark that as a guess."
+claude-haiku-c,cb089,Tell me the source of the recording.
+claude-haiku-c,cb090,Look up the chore rota for bins and tell me who's next.
+claude-haiku-c,cb091,"If they're away, swap their turn with mine; otherwise keep the turns."
+claude-haiku-c,cb092,"Every third day, water the raised beds at sunrise."
+claude-haiku-c,cb093,"If overnight rain was at least half an inch, skip this cycle; otherwise water the beds."
+claude-haiku-c,cb094,Keep the original schedule.
+claude-haiku-c,cb095,Show the photos from before the kids started school.
+claude-haiku-c,cb096,Leave out photos the kids asked not to share.
+claude-haiku-c,cb097,Scale each ingredient amount by 10/6.
+claude-haiku-c,cb098,Round the egg counts to whole numbers.
+claude-haiku-c,cb099,Subtract the total of the bills before the rent rise from the total after it.
+claude-haiku-c,cb100,Take the bills from the last year and group them by month.
+claude-haiku-c,cb101,"If the cat isn't in, text me that the cat hasn't come in."
+claude-haiku-c,cb102,"Ask me a question, then ask the neighbour the same question."
+claude-haiku-c,cb103,Find the shelves shorter than the smallest board.
+claude-haiku-c,cb104,Multiply the number of cuts by 3.
+claude-haiku-c,cg001,"Take Saturday's receipts, group by pickup slot, and show the top three slots by count."
+claude-haiku-c,cg002,There are no steps.
+claude-haiku-c,cg003,"Have Jo count the boxed orders while I check the till, and wait for both."
+claude-haiku-c,cg004,"Look up the archive for each quotation, and mark doubtful quotation dates as guesses."
+claude-haiku-c,cg005,"Have the pupils compare the quotes first, then read my notes."
+claude-haiku-c,cg006,"Do Thursday's delivery then a stock count, and give the freezer section to Mo."
+claude-haiku-c,cg007,"If Mo is away, give Mo's work to the shift lead; otherwise Mo does it."
+claude-haiku-c,cg008,Put the exercises in the order they were shown.
+claude-haiku-c,cg009,"Ask the therapist what ""gentle"" means by the Tuesday visit."
+claude-haiku-c,cg010,Show the two shortest games that seat at least six.
+claude-haiku-c,cg011,"If there are at least 7 players, ask the newcomer to pick a game; otherwise keep the current games."
+claude-haiku-c,cg012,"Save the six-player list, and show it as it was before the person left."
+claude-haiku-c,cg013,Mark where the altos breathe while the tenors hold the last note.
+claude-haiku-c,cg014,Label the marks as my suggestion.
+claude-haiku-c,cg015,"Do the wall repairs, then the painting."
+claude-haiku-c,cg016,"If the landlord accepts the patches, skip painting; otherwise paint. Keep the landlord's approval with the photos."
+claude-haiku-c,cg017,"Message the regulars offering first pick of the damaged jackets by email, then list the damaged jackets online."
+claude-haiku-c,cg018,"Use the shelf price unless the jacket is torn, then use the sale price."
+claude-haiku-c,cg019,Show the readings whose logged value equals the raw value rounded to a whole number.
+claude-haiku-c,cg020,Show the readings where the logged value differs from the raw value.
+claude-haiku-c,cg021,Give each new dog walker a mentor for their first two shifts.
+claude-haiku-c,cg022,"If the mentor cancels, have the coordinator arrange a replacement by the walk's start; otherwise keep the pairing."
+claude-haiku-c,cg023,Remind the patients to bring their referral two days before the visit.
+claude-haiku-c,cg024,"If the text bounced, retry the reminder text once; otherwise done."
+claude-haiku-c,cg025,Show my call list excluding anyone on Ana's call list.
+claude-haiku-c,cg026,"When the player is on the bridge, creak, and shake while the sound plays."
+claude-haiku-c,cg027,If the player brings the cart play the sound; otherwise stay quiet.
+claude-haiku-c,cg028,"Have Eli clap the rhythm then play it, and repeat each bar up to twice."
+claude-haiku-c,cg029,Put 60 beats per minute on the practice card and ask his dad to set the metronome to it.
+claude-haiku-c,cg030,Share the water bill (in cents) by nights stayed.
+claude-haiku-c,cg031,Show how my share from the bill emailed yesterday changed from my share in May.
+claude-haiku-c,cg032,"If there's a substitution, ask the couple to approve it; otherwise use roses."
+claude-haiku-c,cg033,"Wait ten for the price, and mark the peony cost as a guess."
+claude-haiku-c,cg034,"Take the mystery entries in the log, group by title, and show the top five by count."
+claude-haiku-c,cg035,Count the renewals where the pupil isn't the previous pupil.
+claude-haiku-c,cg036,"Give the north beds to the Tuesday crew, and after the mulch goes down have them water the north beds."
+claude-haiku-c,cg037,If it rains overnight check the soil by noon; otherwise water.
+claude-haiku-c,cg038,"Log when the whistle starts and whether I'm wearing my glasses, both at once."
+claude-haiku-c,cg039,Mark the times I only half remember as guesses.
+claude-haiku-c,cg040,Order the hints by reveal level and hide the last one until the solver asks.
+claude-haiku-c,cg041,Show yesterday's first hint as it was yesterday and tell me which word was swapped out.
+claude-haiku-c,cg042,Is the count-in before the bass entrance?
+claude-haiku-c,cg043,Mark the tempo from the rehearsal tape as a guess.
+claude-haiku-c,cg044,"Every Sunday rotate the chore wheel, and keep bins with me."
+claude-haiku-c,cg045,"If both kids agree, swap the turn; otherwise keep it."
+claude-haiku-c,cg046,Show each swapped job with the kid's name.
+claude-haiku-c,cg047,"Show the repairs in order of promised pickup time, and those due within two hours."
+claude-haiku-c,cg048,"When a part arrives, message the mechanic on that bike."
+claude-haiku-c,cg049,"Do costume fittings and the chorus rehearsal at the same time, with a ten-minute fitting for each soloist."
+claude-haiku-c,cg050,"If Bea's bus is on time, Bea first and Max as backup; otherwise Max first and Bea as backup."
+claude-haiku-c,cg051,Message the first-time donors a thank-you mentioning the ramp their gifts will fund.
+claude-haiku-c,cg052,Hold the donor thank-you until finance confirms.
+claude-haiku-c,cg053,Mark the nap duration as a guess.
+claude-haiku-c,cg054,"If I slept through, leave it blank; otherwise record what woke me."
+claude-haiku-c,cg055,Group the players by rating.
+claude-haiku-c,cg056,"Save the draw, then add the late entries, and show the draw as it was before the late entries."
+claude-haiku-c,cg057,Cut the theme to twelve seconds.
+claude-haiku-c,cg058,If the episode has a spoken intro use the short mix; otherwise the long mix.
+claude-haiku-c,cg059,Scale each ingredient by 6 divided by the card's serving count.
+claude-haiku-c,cg060,"Round the onion count to a whole number, and ask Gran about ""a knob of butter""."
+claude-haiku-c,cg061,"When the delivery scan finishes, hand Mei the dented cartons."
+claude-haiku-c,cg062,"Keep the cartons off the sales floor until Mei signs, and show the cartons released today."
+claude-haiku-c,cg063,"Show me the fraction step then convert to a decimal, rounded to 2 places."
+claude-haiku-c,cg064,"Let me have two tries at another one, then show the working."
+claude-haiku-c,cg065,Take the three heaviest bags.
+claude-haiku-c,cg066,Round each weight to a whole number.
+claude-haiku-c,cg067,Ask my brother to cover lunch while I take Mum to her appointment.
+claude-haiku-c,cg068,If my brother is busy ask Jo to cover lunch; otherwise keep it as is.
+claude-haiku-c,cg069,There are no steps.
+claude-haiku-c,cg070,Set the range on the rule to six squares.
+claude-haiku-c,cg071,"Find the keys that buzz after tuning, and mark those heard only once as guesses."
+claude-haiku-c,cg072,Have Sam test those keys again while I listen from the back row.
+claude-haiku-c,cg073,"Order the labels, leaving out the hallway ones."
+claude-haiku-c,cg074,"If a label has no code, mark it as missing, warm white."
+claude-haiku-c,cg075,"Have the first barista weigh the beans, then fill the hopper."
+claude-haiku-c,cg076,If the scale flickers do a second weighing; otherwise no second weighing.
+claude-haiku-c,cg077,Show the quotes where the speaker is the captain.
+claude-haiku-c,cg078,"Show the reporter the cuts, then ask the coach to clear her quote."
+claude-haiku-c,cg079,Have the learner choose the passage.
+claude-haiku-c,cg080,If she stalls on a word ask her the word once; otherwise read on.
+claude-haiku-c,cg081,Message Lee asking whether he wants company during tomorrow's infusion.
+claude-haiku-c,cg082,"If he asks me to leave, leave; otherwise stay twenty minutes."
+claude-haiku-c,cg083,"Rank players by their best two runs, marking scores we only have by word of mouth as guesses."
+claude-haiku-c,cg084,Have the referee approve corrections.
+claude-haiku-c,cg085,Do my entrance after the flute solo and circle the overlapping bar.
+claude-haiku-c,cg086,Do the conductor's new fingering.
+claude-haiku-c,cg087,"Cool the biscuits, then ice them."
+claude-haiku-c,cg088,"Keep ""until golden"" as written and ask my granddaughter what colour she sees on her first batch."
+claude-haiku-c,cg089,If the item is the first sketch charge a flat rate; otherwise hours times rate.
+claude-haiku-c,cg090,"When the client accepts the cover, set a date 30 days from today."
+claude-haiku-c,cg091,Group the pupils by coach and have an adult count each group.
+claude-haiku-c,cg092,"If the count is short, have the same adult count again once; otherwise keep the count."
+claude-haiku-c,cg093,Subtract last winter's door sheet total from this winter's.
+claude-haiku-c,cg094,Round the increase to a whole number.
+claude-haiku-c,cg095,"Ask the venue how wide its accessible entrance is, in centimetres."
+claude-haiku-c,cg096,"If the front desk's answer is a guess, ask the building manager to measure the entrance; otherwise keep the answer."
+claude-haiku-c,cg097,"Have a volunteer explain one round, then have the newcomers play."
+claude-haiku-c,cg098,Ask the waiting list about the open seat.
+claude-haiku-c,cg099,Take the clean edits and show the three shortest.
+claude-haiku-c,cg100,"If the two edits are the same length, have the presenter choose one and log why; otherwise keep the order."
+claude-haiku-c,cg101,"Every week, hand someone the laundry turn."
+claude-haiku-c,cg102,If the wash failed try it once more; otherwise next slot.
+claude-haiku-c,cg103,"Take Sunday's tally cards, group by jam, and show the top five by total."
+claude-haiku-c,cg104,"Show flavours whose rank dropped from last week, and mark the rank from the smudged tally as a reading."
+control-haiku,cb001,Rank the loaves by sell-out time on Saturdays and keep the three earliest.
+control-haiku,cb002,"Keep only days where that loaf was baked at least 20 times, then rank."
+control-haiku,cb003,Compare the sold-out list before and after the price-change date and show what changed.
+control-haiku,cb004,"On repair pickup, send the rider a receipt by text."
+control-haiku,cb005,"If the order is a gift, send it to the payer instead of the recipient."
+control-haiku,cb006,"Sum sales per stall, subtract card fees, and show the net take per stall."
+control-haiku,cb007,"Keep amounts unrounded, and round the closing total once to the nearest 0.05."
+control-haiku,cb008,"Let envelope printing start now, in parallel with the invitations drying."
+control-haiku,cb009,Hold the whole order and release it only after Jo approves the sample.
+control-haiku,cb010,"If Jo says no, restore yesterday's design."
+control-haiku,cb011,Filter the leases ending within the next 42 days and list them.
+control-haiku,cb012,List the empty units separately with unit IDs for cleaner booking.
+control-haiku,cb013,Compare each order's due date with the funeral date and flag orders at risk of missing it.
+control-haiku,cb014,"If the chapel time conflicts with our ticket, use the chapel time."
+control-haiku,cb015,Work out the oat milk needed from today through Friday and order that amount.
+control-haiku,cb016,"Use the forecast, and if it's blank use last Friday's sales."
+control-haiku,cb017,List the alterations with more than one redo.
+control-haiku,cb018,Include the original fitter's name on each alteration record.
+control-haiku,cb019,Pair kids so each pair chose different experiments.
+control-haiku,cb020,"Keep siblings in different pairs; if there's no other option, the child works alone."
+control-haiku,cb021,Find families whose book is due in three school days and send each a reminder.
+control-haiku,cb022,Exclude families who've already renewed and remind the rest.
+control-haiku,cb023,"Sort teams by wins, highest first, breaking ties by speaker points."
+control-haiku,cb024,"On each side drop the lowest speaker score first, then total."
+control-haiku,cb025,"For each class, count the full 30 cm strips from the roll length in cm."
+control-haiku,cb026,Exclude one metre from cutting and keep it for the display.
+control-haiku,cb027,List students missing both forms as of 12:00 today.
+control-haiku,cb028,Compare the current status to the last-check snapshot and list the items now cleared.
+control-haiku,cb029,Compare each stop address with the previous one and notify the driver if it moved more than one block.
+control-haiku,cb030,Hold the address change and send it to the driver only after dispatch confirms.
+control-haiku,cb031,Collect the fractions I answered wrong and quiz me on them again.
+control-haiku,cb032,Track consecutive correct answers and end the quiz when the streak reaches four.
+control-haiku,cb033,"Sort the boxes by expiry date, earliest first, and pack the soonest first."
+control-haiku,cb034,Find items dated today and set them aside for walk-ins.
+control-haiku,cb035,List the numbers in the draft whose source is an interview.
+control-haiku,cb036,Label each rough estimate as approximate in the text.
+control-haiku,cb037,Match tonight's empty shifts to trained volunteers and fill them.
+control-haiku,cb038,Contact backups one at a time in order and stop at the first acceptance.
+control-haiku,cb039,Track who was already asked and skip them.
+control-haiku,cb040,Count the visitors with a repeat visit within 30 days.
+control-haiku,cb041,"If the pass was shared, label the result as maybe."
+control-haiku,cb042,Dedupe households by ID and thank each household once.
+control-haiku,cb043,"Ask the family whether their name goes on the wall, and include it only if yes."
+control-haiku,cb044,Match foster homes to dogs whose weight is under the home's limit.
+control-haiku,cb045,"Show pounds on cards, store kilos in the file, and convert pounds from kilos by multiplying by 2.20462."
+control-haiku,cb046,Filter Saturday's crew notes for washed-out sections and map them.
+control-haiku,cb047,Show the old route and the detour side by side.
+control-haiku,cb048,"Sort the cancellation list by wait time, longest first, and offer to the longest waiting first."
+control-haiku,cb049,Wait 15 minutes after each offer before contacting the next person.
+control-haiku,cb050,"Log the time Dad actually eats breakfast, per day."
+control-haiku,cb051,Leave the breakfast time blank if nobody saw him eat.
+control-haiku,cb052,"Sum each day's distance, convert to miles, and show per day."
+control-haiku,cb053,Compare phone and watch daily totals and flag days where they disagree.
+control-haiku,cb054,Group overnight records by the date the sleep started.
+control-haiku,cb055,Record the time with an approximate flag and keep the rough value.
+control-haiku,cb056,"Send prep notes in each patient's preferred language, with a default if unset."
+control-haiku,cb057,"If the language is unknown, ask before sending."
+control-haiku,cb058,List the staff assigned to both desks at alarm time.
+control-haiku,cb059,Show the rota from the pre-correction snapshot at alarm time.
+control-haiku,cb060,Compare my fastest mile before the break with my fastest after the break.
+control-haiku,cb061,Exclude downhill runs before working out the fastest mile.
+control-haiku,cb062,Ping both healers as soon as the shield drops.
+control-haiku,cb063,"If one healer is stunned, ping the reserve instead."
+control-haiku,cb064,Save the board state before each hint.
+control-haiku,cb065,"Undo the hint by restoring the saved board, without refunding the coin."
+control-haiku,cb066,List players with three straight wins today.
+control-haiku,cb067,Skip byes when counting streaks; they neither add nor break.
+control-haiku,cb068,Replay the last 10 seconds from the other player's view.
+control-haiku,cb069,Slow playback only while the doors are closing.
+control-haiku,cb070,List players present at the kill and split the loot equally among them.
+control-haiku,cb071,Move the leftover coins to the guild bank.
+control-haiku,cb072,Compare each split to my best completed run.
+control-haiku,cb073,"On a tie, keep the old record."
+control-haiku,cb074,Seat each newcomer beside someone who knows the rules.
+control-haiku,cb075,Rotate the host every second round.
+control-haiku,cb076,Play the alto part while I sing the melody.
+control-haiku,cb077,Loop the section until stop is tapped.
+control-haiku,cb078,"Queue five dance tracks, each under four minutes."
+control-haiku,cb079,Order tracks so no artist plays back to back.
+control-haiku,cb080,Save a copy of the vocals before cleanup.
+control-haiku,cb081,Restore only the breath segment before the chorus.
+control-haiku,cb082,Start the click two bars before my entry.
+control-haiku,cb083,Fade out when the bass joins.
+control-haiku,cb084,"Pay the opener first, then divide the remaining ticket money."
+control-haiku,cb085,"If the scanner is offline, use the door tally."
+control-haiku,cb086,Schedule a weekday reminder after dinner to practise.
+control-haiku,cb087,Skip if twenty minutes have already been played that day.
+control-haiku,cb088,Group recordings likely from the same show by date and metadata and list them.
+control-haiku,cb089,State whether the date comes from the tape label or the audio.
+control-haiku,cb090,Read the rota and tell me whose turn it is for bins.
+control-haiku,cb091,"If they're away, swap their turn with mine."
+control-haiku,cb092,Water the raised beds at sunrise every third day.
+control-haiku,cb093,Skip the cycle if half an inch or more of rain fell overnight.
+control-haiku,cb094,Revert to the original schedule after the exception.
+control-haiku,cb095,Filter photos taken before the school start date.
+control-haiku,cb096,Hide items the kids asked not to share.
+control-haiku,cb097,Multiply the ingredients by 10/6 to scale six servings to ten.
+control-haiku,cb098,Round eggs up to whole numbers and keep flour exact.
+control-haiku,cb099,Compare the heating bill before and after the rent increase and show the difference.
+control-haiku,cb100,"Compare the same months of last year, using the year-over-year change."
+control-haiku,cb101,Check whether the cat is in by dusk and notify me if not.
+control-haiku,cb102,"If there's no answer within ten minutes, contact the neighbour."
+control-haiku,cb103,List the shelves and cut from the shortest board first.
+control-haiku,cb104,Add three millimetres to each length for every saw cut.
+control-haiku,cg001,Rank the three busiest pickup slots by last Saturday's till receipts.
+control-haiku,cg002,Sort tied slots with the earlier one first.
+control-haiku,cg003,Have Jo count the boxed orders while I check the till separately.
+control-haiku,cg004,"Build a source sheet pairing each quotation with its archive, and mark doubtful dates as guesses."
+control-haiku,cg005,Hide my notes until the pupils record their own views on the quotes.
+control-haiku,cg006,Schedule the stock count after Thursday's delivery and assign the freezer section to Mo.
+control-haiku,cg007,"If Mo is away, the shift lead takes over and initials the sheet before filing."
+control-haiku,cg008,Put the therapist's exercises on a card in the order she showed them.
+control-haiku,cg009,"Leave blank space on the card for her definition of ""gentle"" at the Tuesday visit."
+control-haiku,cg010,Filter games that seat six without teams and pick the two shortest.
+control-haiku,cg011,"If a seventh person arrives, switch to team games and let the newcomer pick one."
+control-haiku,cg012,Save the six-player list for reuse.
+control-haiku,cg013,Mark where the altos breathe during the tenors' last note.
+control-haiku,cg014,"Label the marks as my suggestion, not the composer's."
+control-haiku,cg015,"Make a move-out list with wall repairs before painting, two evenings for both."
+control-haiku,cg016,"Skip painting if the landlord accepts the patches, and store the approval with the photos."
+control-haiku,cg017,Draft a note offering regulars first pick of the damaged jackets before listing them online.
+control-haiku,cg018,Set a deadline of noon Friday and use the shelf price unless a jacket is torn.
+control-haiku,cg019,Compare each reading to the raw lab numbers and list those rounded to whole grams.
+control-haiku,cg020,Flag changed readings and keep the original table recoverable.
+control-haiku,cg021,Pair each new dog walker with a mentor for the first two shifts.
+control-haiku,cg022,"If the mentor cancels, the coordinator clears a replacement before the walk."
+control-haiku,cg023,Write a reminder asking patients to bring their referral and send it two days before the visit.
+control-haiku,cg024,"If the text bounces, retry once; if it fails again, add the patient to my call list."
+control-haiku,cg025,"Keep my call list separate from Ana's, with no patient on both."
+control-haiku,cg026,Make the bridge creak when the player steps on it and shake while the sound plays.
+control-haiku,cg027,Stay quiet on the return trip unless the player brings the cart.
+control-haiku,cg028,"On the practice card, Eli claps the rhythm then plays it, repeating each bar twice."
+control-haiku,cg029,"Replace ""slowly"" with 60 BPM so Dad can set the metronome."
+control-haiku,cg030,Split the water bill by nights stayed and round each share to the cent.
+control-haiku,cg031,"Show how my share has changed since May, using the bill emailed yesterday."
+control-haiku,cg032,"Quote the wedding with roses by default, with the couple approving any substitution."
+control-haiku,cg033,Hold the price for ten days and label the peony cost as an estimate.
+control-haiku,cg034,List the top five borrowed mysteries from this term's checkout log.
+control-haiku,cg035,Count a renewal only when a different pupil takes the book.
+control-haiku,cg036,Assign the north beds to the Tuesday crew and water after the mulch is down.
+control-haiku,cg037,"If it rains overnight, check the soil at noon and water only if needed."
+control-haiku,cg038,Log the whistle start time with a glasses-on flag.
+control-haiku,cg039,Mark half-remembered times as rough.
+control-haiku,cg040,Order hints from least to most revealing and hide the last until requested.
+control-haiku,cg041,Restore yesterday's first hint and report which word was swapped.
+control-haiku,cg042,Map the count-in before the bass entrance and show how the fill overlaps with the first chord.
+control-haiku,cg043,Take the tempo from the rehearsal tape and label it approximate until Lin checks.
+control-haiku,cg044,"The chore wheel rotates on Sundays, and bins stay with me."
+control-haiku,cg045,"Allow a swap if both agree, and switch back the following week."
+control-haiku,cg046,Show names beside swapped jobs.
+control-haiku,cg047,Sort repairs by promised pickup and flag those due within two hours.
+control-haiku,cg048,"When a part arrives, alert the mechanic on that bike."
+control-haiku,cg049,"Schedule costume fittings during the chorus rehearsal, ten minutes per soloist."
+control-haiku,cg050,"Put Bea first if her bus is on time, with Max as backup opener."
+control-haiku,cg051,Draft a thank-you for first-time donors mentioning the ramp.
+control-haiku,cg052,"Hold it until finance confirms the gifts, and send under the director's name."
+control-haiku,cg053,"Make the nap diary in minutes, allowing durations marked as guesses."
+control-haiku,cg054,Add a wake-cause box and leave it blank if slept through.
+control-haiku,cg055,Pair by rating for round one and keep siblings apart unless there's no other pairing.
+control-haiku,cg056,Save the draw before late entries and allow undo of the reshuffle.
+control-haiku,cg057,Cut the theme to 12 seconds and have the host speak over the final chord.
+control-haiku,cg058,Keep the long mix as a fallback for episodes without a spoken intro.
+control-haiku,cg059,Scale the soup to six bowls using Gran's card quantities.
+control-haiku,cg060,"Round onions to whole numbers and flag ""a knob of butter"" to ask Gran."
+control-haiku,cg061,Add dented cartons to Mei's list after the delivery scan.
+control-haiku,cg062,"Hide cartons from the sales floor until she signs, and show cartons released today."
+control-haiku,cg063,Show the fraction step before the decimal and round only the final answer.
+control-haiku,cg064,Allow two more tries before showing the working.
+control-haiku,cg065,Mark the three fullest bags on the map from the weigh-in slips.
+control-haiku,cg066,Round poster weights to whole kilos and keep the raw list.
+control-haiku,cg067,Draft a note asking my brother to cover lunch during Mum's appointment.
+control-haiku,cg068,Draft a separate request to Jo without Mum's appointment details.
+control-haiku,cg069,Make the spell fade at sunrise unless dismissed sooner.
+control-haiku,cg070,"Replace ""nearby"" with six squares on the map."
+control-haiku,cg071,List keys still buzzing after tuning and mark ones heard only once as uncertain.
+control-haiku,cg072,Have Sam retest those keys while I listen from the back row.
+control-haiku,cg073,"Make a paint list from the shed labels, hallway first."
+control-haiku,cg074,Mark warm white as unclear where there's no code and flag to bring a chip.
+control-haiku,cg075,Make an opening checklist where the first barista weighs the beans before filling the hopper.
+control-haiku,cg076,Use grams throughout and allow a second weighing if the scale flickers.
+control-haiku,cg077,Cut the match report to 200 words and mark the captain's quotes.
+control-haiku,cg078,Show the cuts to the reporter before asking the coach to clear her quote.
+control-haiku,cg079,Do a ten-minute reading warm-up where the learner chooses the passage.
+control-haiku,cg080,"If she stalls, offer one retry before reading aloud."
+control-haiku,cg081,Draft a message asking Lee if he wants company at his infusion.
+control-haiku,cg082,Say I'll stay twenty minutes unless he asks me to leave sooner.
+control-haiku,cg083,Rank by best two runs and label word-of-mouth scores.
+control-haiku,cg084,"Give players until Friday to dispute, with the referee approving corrections."
+control-haiku,cg085,Mark my entrance after the flute solo and circle the overlapping melody bar.
+control-haiku,cg086,Pencil in the conductor's fingering and mark it as erasable.
+control-haiku,cg087,"Write the biscuit recipe with Celsius oven temps, with cooling before icing."
+control-haiku,cg088,"Keep ""until golden"" and ask my granddaughter what colour she sees."
+control-haiku,cg089,Invoice a flat rate for the first sketch and hourly for revisions.
+control-haiku,cg090,"Date it when the client accepts the cover, with payment due 30 days later."
+control-haiku,cg091,"Sort pupils by coach, with one adult counting each group before departure."
+control-haiku,cg092,"If the count is short, the same adult recounts before calling the office."
+control-haiku,cg093,Compare ticket income with last winter using the door sheets from both shows.
+control-haiku,cg094,Round the increase to the nearest pound and mark it provisional until refunds clear.
+control-haiku,cg095,Write a call script that asks the venue for its accessible entrance width in cm.
+control-haiku,cg096,"If the front desk guesses, have the script ask the building manager to measure."
+control-haiku,cg097,Set the teaching table so a volunteer explains one round before the newcomers play.
+control-haiku,cg098,"Hold a seat until eight, then offer it to the waiting list."
+control-haiku,cg099,Pick the three shortest clean edits from the label's track sheet.
+control-haiku,cg100,"On a tie, the presenter chooses and logs the reason for the producer."
+control-haiku,cg101,"Start the laundry rota after the cheap rate begins, and alternate who goes first each week."
+control-haiku,cg102,"If a wash fails, that person retries once before the next slot starts."
+control-haiku,cg103,List the top five jams by jars sold from the Sunday tally cards.
+control-haiku,cg104,Flag flavours that moved up since last week and mark ranks from smudged tallies as uncertain.

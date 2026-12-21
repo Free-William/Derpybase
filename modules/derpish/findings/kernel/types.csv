@@ -1,0 +1,7 @@
+type,parse,why
+text,anything,Free text.
+integer,"-?[0-9]+ (ASCII digits, one optional minus)","Not ---42, not a superscript two."
+decimal,"-?([0-9]+(.[0-9]*)?|.[0-9]+)","Not .-14, not ---3.14."
+date,"YYYY-MM-DD and a real calendar day",31 February is refused.
+code,anything (the domain check is separate),
+name,"[A-Za-z0-9_@.:|=-]+",

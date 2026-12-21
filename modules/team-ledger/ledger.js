@@ -48,7 +48,8 @@
     Array.prototype.forEach.call(document.querySelectorAll('[role=tab]'), function (b) {
       b.addEventListener('click', function () { tab(b.getAttribute('data-tab')); });
     });
-    usage(); legend(); grid(); tab('members');
+    if (!window.LedgerHUD) { usage(); legend(); }
+    grid(); tab('members');
   }
 
   // ------------------------------------------------------------ usage: one card per cloud AI
@@ -122,6 +123,7 @@
     var ts = L.tasks.filter(function (t) { return t.kind !== 'post' && matches(t); })
       .sort(function (a, b) { return (b.last || '').localeCompare(a.last || '') || b.contributions - a.contributions; })
       .slice(0, 400);
+    if (window.LedgerHUD) return window.LedgerHUD.render(L, cs, ts, ROLE_COLOR, pick, fmt);
     var cw = 30, rh = 22, lw = 260, top = 96;
     var svg = el('svg:svg', {width: lw + cs.length * cw + 60, height: top + ts.length * rh + 10, 'class': 'gridsvg'});
     var kindAt = null, nk = 0;
@@ -188,7 +190,7 @@
     if (name === 'about') return aboutPane(p);
     return detailPane(p);
   }
-  function pick(kind, id) { state.pick = {kind: kind, id: id}; tab('detail'); }
+  function pick(kind, id) { if (window.LedgerHUD) window.LedgerHUD.picked(kind, id); state.pick = {kind: kind, id: id}; tab('detail'); }
 
   function membersPane(p) {
     KIND_ORDER.forEach(function (k) {

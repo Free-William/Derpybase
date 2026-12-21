@@ -261,6 +261,98 @@ class Append(unittest.TestCase):
         self.assertIn("row 3 changed", pl.append_only(base, moved))
 
 
+def read_handoff(pages, saved, overlap=False):
+    """Model the chat reader, using only the saved tag and links on the first page."""
+    lines = pages["latest.md"].splitlines()
+    tip, base = lines[0].split()[1::2]
+    number = lambda tag: int(tag.split("@")[0][1:])
+    gap = number(tip) - number(saved)
+    entries = [line for line in lines if line.startswith("#")]
+    count = len(lines)
+    if gap > len(entries):
+        for link in lines[1 + len(entries):]:
+            _, start, url = link.split()
+            if number(start) <= number(saved):
+                extra = pages[url.rsplit("/", 1)[1]].splitlines()
+                other, base = extra[0].split()[1::2]
+                if other != tip:
+                    raise ValueError("mixed snapshots")
+                count += len(extra)
+                if overlap:
+                    if extra[1:1 + len(entries)] != entries:
+                        raise ValueError("inconsistent overlap")
+                    entries = extra[1:]
+                else:
+                    entries.extend(extra[1:])
+                break
+    labels = [line.split()[0] for line in entries] + [base]
+    if (labels[0] != tip or not 0 <= gap < len(labels) or labels[gap] != saved or
+            list(map(number, labels)) != list(range(number(tip), number(base) - 1, -1))):
+        raise ValueError("incomplete or revised history")
+    return entries[:gap], count
+
+
+class CatchUp(unittest.TestCase):
+    def test_162_sessions(self):
+        rows = pl.changes()[:53]
+        windows = pl.read_csv(os.path.join(pl.ROWS, "catch-up.csv"))
+        # Compare the original overlapping files, one newest row and five newest rows.
+        for mode in ("overlap", "one", "split"):
+            layout = [dict(w) for w in windows]
+            if mode == "one":
+                layout[0]["count"] = "1"
+            pages = pl.catch_pages(rows, layout)
+            total = 0
+            if mode == "overlap":
+                newest = pages["latest.md"].splitlines(keepends=True)[1:6]
+                for name in list(pages)[1:]:
+                    header, rest = pages[name].split("\n", 1)
+                    pages[name] = header + "\n" + "".join(newest) + rest
+            for saved in range(54):
+                with self.subTest(mode=mode, saved=saved):
+                    selected, size = read_handoff(pages, pl.checkpoint(rows[:saved]), mode == "overlap")
+                    expected = [f"{pl.checkpoint(rows[:i])} {rows[i-1]['rule']} "
+                                f"({rows[i-1]['affects']}) {' '.join(rows[i-1]['change'].split())}"
+                                for i in range(53, saved, -1)]
+                    self.assertEqual(selected, expected)
+                    if mode == "split" and saved >= 48:
+                        self.assertEqual(size, 9)
+                    total += size
+            self.assertEqual(total, {"overlap": 2353, "one": 2149, "split": 2113}[mode])
+
+    def test_history_and_page_damage(self):
+        rows = pl.changes()[:53]
+        pages = pl.catch_pages(rows)
+        revised = [dict(r) for r in rows]
+        revised[0]["source"] += " revised"
+        other = pl.catch_pages(revised)
+        for i in range(1, 54):
+            with self.assertRaises(ValueError):
+                read_handoff(pages, pl.checkpoint(revised[:i]))
+        for i in range(48):
+            with self.assertRaises(ValueError):
+                read_handoff(dict(other, **{"latest.md": pages["latest.md"]}), pl.checkpoint(rows[:i]))
+        lines = pages["latest.md"].splitlines()
+        for i in range(1, 6):
+            with self.assertRaises(ValueError):
+                read_handoff({**pages, "latest.md": "\n".join(lines[:i] + lines[i+1:])}, pl.checkpoint(rows[:48]))
+
+    def test_bad_windows(self):
+        windows = pl.read_csv(os.path.join(pl.ROWS, "catch-up.csv"))
+        for key, value in (("file", "../other.md"), ("file", "latest.md"), ("count", "4")):
+            bad = [dict(w) for w in windows]
+            bad[1][key] = value
+            with self.assertRaises(ValueError):
+                pl.catch_pages(pl.changes(), bad)
+
+    def test_boundaries(self):
+        for n in (1, 4, 5, 6, 15, 16, 30, 31):
+            rows = pl.changes()[:n]
+            pages = pl.catch_pages(rows)
+            for i in range(n + 1):
+                self.assertEqual(len(read_handoff(pages, pl.checkpoint(rows[:i]))[0]), n - i)
+
+
 if __name__ == "__main__":
     unittest.main()
 

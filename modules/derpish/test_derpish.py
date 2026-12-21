@@ -2001,6 +2001,25 @@ def t54_gap_speedrun_words():
             if not same:
                 bad.append((word, c, want, got))
     ok(not bad, "each gap speedrun word gives the same answer compiled as interpreted, holds included (%s)" % bad[:3])
+    # A count can come from arithmetic, including overflow. Neither Python path may guess a count.
+    date = d(2024, 2, 1)
+    for word, args, pos in [
+            ("first n of", ([1, 2], 1), 1), ("last n of", ([1, 2], 1), 1), ("every nth", ([1, 2], 1), 1),
+            ("rounded to places", (1.25, 1), 1), ("rounded down to places", (1.25, 1), 1),
+            ("rounded up to places", (1.25, 1), 1), ("day each month", (1, date, date), 0),
+            ("every day at", (date, 1, "09:00", "UTC"), 1)]:
+        key = ("try " + word, "tables")
+        names = "abcd"[:len(args)]
+        takes = "|".join(names)
+        t.programs[key] = dict(program=key[0], scope=key[1], takes=takes, gives="r", says="try {1}", about="", source="t54")
+        t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="r", word=word, args=takes)]
+        fn = cp.load_python(t, *key)
+        for count in (float("inf"), float("-inf"), float("nan")):
+            inputs = dict(zip(names, args))
+            inputs[names[pos]] = count
+            result = lang.run(t, *key, inputs)
+            ok(isinstance(result, lang.Held) and result.kind == "cannot judge" and fn(*inputs.values()) == result,
+               "%s holds count %s with the same reason in both Python paths" % (word, count))
     O, r = lang.OPS, None
     ok(O["more_than"](r, 60, 60) is False and O["at_least"](r, 60, 60) is True and O["less_than"](r, 60, 60) is False,
        "more than is strict at the edge, where at least says yes")
@@ -3038,6 +3057,9 @@ def t_b34_sql_held_predicates():
         {"m": "2024-03", "a": -4, "b": 2, "blank": None},   # -2.0 -> Held
         {"m": "2024-03", "a": 10, "b": 0, "blank": None},   # div0 -> Held
         {"m": "2024-03", "a": None, "b": 2, "blank": None}, # missing -> Held
+        {"m": "2024-03", "a": 1e308, "b": 0.5, "blank": None},   # +inf -> Held
+        {"m": "2024-03", "a": -1e308, "b": 0.5, "blank": None},  # -inf -> Held
+        {"m": "2024-03", "a": 1e308, "b": 1, "blank": None},     # finite -> plain blank
     ]
     div_dom_fails = []
     div_dom_total = 0
@@ -3061,7 +3083,7 @@ def t_b34_sql_held_predicates():
         {"m": "2024-03", "n": v} for v in [
             -9223372036854775808, -1, 0, 1, 31, 32, 9223372036854775807,
             -1e308, -1.5, -0.5, -0.0, 0.0, 0.5, 0.9999999999999999,
-            1.0, 5.0, 7.5, 31.5, 31.999999, 32.0, 1e20, 1e308, None,
+            1.0, 5.0, 7.5, 31.5, 31.999999, 32.0, 1e20, 1e308, float("inf"), float("-inf"), None,
         ]
     ]
     fn_rf = cp.load_python(syn, "dom_real_field", sc)

@@ -1,0 +1,347 @@
+idx,tier,source,kind,covered,exact,pathway_exact,matched_sentences,total_sentences,rule_ids,unmatched
+0,strict,natural,english to steps,no,no,no,0,3,,How many people came back after first coming by ambulance? || Answer for a busy manager. || Inputs: T03-visits.csv.
+1,strict,natural,english to steps,no,no,no,0,2,,"What do we pay for this claim now, and what did we believe we paid on 2022-08-31? || Inputs: T08-chain.csv."
+2,strict,natural,english to steps,no,no,no,0,2,,"How many distinct people had a claim with a service date in 2025? || Inputs: T09-claims.csv, T09-crosswalk.csv."
+3,strict,natural,english to steps,no,no,no,0,3,,How many people came back after first coming by ambulance? || Answer for a busy manager. || Inputs: T03-visits.csv.
+4,strict,natural,english to steps,no,no,no,0,2,,"What do we pay for this claim now, and what did we believe we paid on 2022-08-31? || Inputs: T08-chain.csv."
+5,strict,natural,english to steps,no,no,no,0,2,,"How many distinct people had a claim with a service date in 2025? || Inputs: T09-claims.csv, T09-crosswalk.csv."
+6,strict,natural,english to steps,no,no,no,0,2,,"What do we pay for this claim now, and what did we believe we paid on 2022-08-31? || Inputs: T08-chain.csv."
+7,strict,natural,english to steps,no,no,no,0,2,,"How many distinct people had a claim with a service date in 2025? || Inputs: T09-claims.csv, T09-crosswalk.csv."
+8,strict,natural,english to steps,no,no,no,0,3,,How many people came back after first coming by ambulance? || Answer for a busy manager. || Inputs: T03-visits.csv.
+9,strict,natural,english to steps,no,no,no,0,2,,"What do we pay for this claim now, and what did we believe we paid on 2022-08-31? || Inputs: T08-chain.csv."
+10,strict,natural,english to steps,no,no,no,0,2,,"How many distinct people had a claim with a service date in 2025? || Inputs: T09-claims.csv, T09-crosswalk.csv."
+11,strict,natural,english to steps,no,no,no,0,2,,"What do we pay for this claim now, and what did we believe we paid on 2022-08-31? || Inputs: T08-chain.csv."
+12,strict,natural,english to steps,no,no,no,0,2,,"How many distinct people had a claim with a service date in 2025? || Inputs: T09-claims.csv, T09-crosswalk.csv."
+13,strict,natural,english to steps,no,no,no,0,3,,How many people came back after first coming by ambulance? || Answer for a busy manager. || Inputs: T03-visits.csv.
+14,strict,natural,english to steps,no,no,no,0,2,,"What do we pay for this claim now, and what did we believe we paid on 2022-08-31? || Inputs: T08-chain.csv."
+15,strict,natural,english to steps,no,no,no,0,2,,"How many distinct people had a claim with a service date in 2025? || Inputs: T09-claims.csv, T09-crosswalk.csv."
+16,strict,natural,english to steps,no,no,no,0,3,,How many people came back after first coming by ambulance? || Answer for a busy manager. || Inputs: T03-visits.csv.
+17,strict,natural,english to steps,no,no,no,0,2,,"What do we pay for this claim now, and what did we believe we paid on 2022-08-31? || Inputs: T08-chain.csv."
+18,strict,natural,english to steps,no,no,no,0,2,,"How many distinct people had a claim with a service date in 2025? || Inputs: T09-claims.csv, T09-crosswalk.csv."
+19,strict,natural,english to steps,no,no,no,0,3,,How many people came back after first coming by ambulance? || Answer for a busy manager. || Inputs: T03-visits.csv.
+20,strict,natural,english to steps,no,no,no,0,2,,"What do we pay for this claim now, and what did we believe we paid on 2022-08-31? || Inputs: T08-chain.csv."
+21,strict,natural,english to steps,no,no,no,0,2,,"How many distinct people had a claim with a service date in 2025? || Inputs: T09-claims.csv, T09-crosswalk.csv."
+22,strict,natural,english to steps,no,no,no,0,2,,"What do we pay for this claim now, and what did we believe we paid on 2022-08-31? || Inputs: T08-chain.csv."
+23,strict,natural,english to steps,no,no,no,0,2,,"How many distinct people had a claim with a service date in 2025? || Inputs: T09-claims.csv, T09-crosswalk.csv."
+24,strict,natural,english to steps,no,no,no,0,2,,"What do we pay for this claim now, and what did we believe we paid on 2022-08-31? || Inputs: T08-chain.csv."
+25,strict,natural,english to steps,no,no,no,0,2,,"How many distinct people had a claim with a service date in 2025? || Inputs: T09-claims.csv, T09-crosswalk.csv."
+26,strict,natural,english to steps,no,no,no,0,2,,"How many distinct people had a claim with a service date in 2025? || Inputs: T09-claims.csv, T09-crosswalk.csv."
+27,strict,natural,english to steps,no,no,no,0,2,,"What do we pay for this claim now, and what did we believe we paid on 2022-08-31? || Inputs: T08-chain.csv."
+28,strict,natural,english to steps,no,no,no,0,2,,"How many distinct people had a claim with a service date in 2025? || Inputs: T09-claims.csv, T09-crosswalk.csv."
+29,strict,natural,english to steps,no,no,no,0,2,,"What do we pay for this claim now, and what did we believe we paid on 2022-08-31? || Inputs: T08-chain.csv."
+30,strict,natural,english to steps,no,no,no,0,2,,"How many distinct people had a claim with a service date in 2025? || Inputs: T09-claims.csv, T09-crosswalk.csv."
+31,strict,natural,english to steps,no,no,no,0,3,,How many people came back after first coming by ambulance? || Answer for a busy manager. || Inputs: T03-visits.csv.
+32,strict,natural,english to steps,no,no,no,0,2,,"What do we pay for this claim now, and what did we believe we paid on 2022-08-31? || Inputs: T08-chain.csv."
+33,strict,natural,english to steps,no,no,no,0,2,,"How many distinct people had a claim with a service date in 2025? || Inputs: T09-claims.csv, T09-crosswalk.csv."
+34,strict,natural,english to steps,no,no,no,0,2,,"How many distinct people had a claim with a service date in 2025? || Inputs: T09-claims.csv, T09-crosswalk.csv."
+35,strict,natural,english to steps,no,no,no,0,2,,"What do we pay for this claim now, and what did we believe we paid on 2022-08-31? || Inputs: T08-chain.csv."
+36,strict,natural,english to steps,no,no,no,0,2,,"How many distinct people had a claim with a service date in 2025? || Inputs: T09-claims.csv, T09-crosswalk.csv."
+37,strict,natural,english to steps,no,no,no,0,2,,"What do we pay for this claim now, and what did we believe we paid on 2022-08-31? || Inputs: T08-chain.csv."
+38,strict,natural,english to steps,no,no,no,0,2,,"How many distinct people had a claim with a service date in 2025? || Inputs: T09-claims.csv, T09-crosswalk.csv."
+39,strict,natural,english to steps,no,no,no,0,3,,How many people came back after first coming by ambulance? || Answer for a busy manager. || Inputs: T03-visits.csv.
+40,strict,natural,english to steps,no,no,no,0,2,,"What do we pay for this claim now, and what did we believe we paid on 2022-08-31? || Inputs: T08-chain.csv."
+41,strict,natural,english to steps,no,no,no,0,3,,How many people came back after first coming by ambulance? || Answer for a busy manager. || Inputs: T03-visits.csv.
+42,strict,natural,english to steps,no,no,no,0,2,,"How many distinct people had a claim with a service date in 2025? || Inputs: T09-claims.csv, T09-crosswalk.csv."
+43,strict,natural,english to steps,no,no,no,0,2,,"What do we pay for this claim now, and what did we believe we paid on 2022-08-31? || Inputs: T08-chain.csv."
+44,strict,natural,english to steps,no,no,no,0,2,,"How many distinct people had a claim with a service date in 2025? || Inputs: T09-claims.csv, T09-crosswalk.csv."
+45,strict,natural,english to steps,no,no,no,0,3,,How many people came back after first coming by ambulance? || Answer for a busy manager. || Inputs: T03-visits.csv.
+46,strict,natural,english to steps,no,no,no,0,2,,"What do we pay for this claim now, and what did we believe we paid on 2022-08-31? || Inputs: T08-chain.csv."
+47,strict,natural,english to steps,no,no,no,0,2,,"How many distinct people had a claim with a service date in 2025? || Inputs: T09-claims.csv, T09-crosswalk.csv."
+48,strict,natural,english to steps,no,no,no,0,2,,"What do we pay for this claim now, and what did we believe we paid on 2022-08-31? || Inputs: T08-chain.csv."
+49,strict,natural,english to steps,no,no,no,0,2,,"How many distinct people had a claim with a service date in 2025? || Inputs: T09-claims.csv, T09-crosswalk.csv."
+50,strict,natural,english to steps,no,no,no,0,3,,How many people came back after first coming by ambulance? || Answer for a busy manager. || Inputs: T03-visits.csv.
+51,strict,natural,english to steps,no,no,no,0,2,,"What do we pay for this claim now, and what did we believe we paid on 2022-08-31? || Inputs: T08-chain.csv."
+52,strict,natural,english to steps,no,no,no,0,2,,"How many distinct people had a claim with a service date in 2025? || Inputs: T09-claims.csv, T09-crosswalk.csv."
+53,strict,natural,english to steps,no,no,no,0,3,,How many people came back after first coming by ambulance? || Answer for a busy manager. || Inputs: T03-visits.csv.
+54,strict,natural,english to steps,no,no,no,0,2,,"What do we pay for this claim now, and what did we believe we paid on 2022-08-31? || Inputs: T08-chain.csv."
+55,strict,natural,english to steps,no,no,no,0,2,,"How many distinct people had a claim with a service date in 2025? || Inputs: T09-claims.csv, T09-crosswalk.csv."
+56,strict,natural,english to steps,no,no,no,0,3,,How many people came back after first coming by ambulance? || Answer for a busy manager. || Inputs: T03-visits.csv.
+57,strict,natural,english to steps,no,no,no,0,2,,"What do we pay for this claim now, and what did we believe we paid on 2022-08-31? || Inputs: T08-chain.csv."
+58,strict,natural,english to steps,no,no,no,0,2,,"How many distinct people had a claim with a service date in 2025? || Inputs: T09-claims.csv, T09-crosswalk.csv."
+59,strict,synthetic,english to steps,no,no,no,3,4,L01|S10|S41,Write a thank you note to volunteers.
+60,strict,synthetic,english to steps,no,no,no,3,4,L01|S10|S41,Write a thank you note to volunteers.
+61,strict,synthetic,english to steps,no,no,no,3,4,L01|S10|S41,Write a thank you note to volunteers.
+62,strict,synthetic,english to steps,no,no,no,3,4,L01|S10|S41,Write a thank you note to volunteers.
+63,strict,synthetic,english to steps,no,no,no,3,4,L01|S10|S41,Write a thank you note to volunteers.
+64,strict,synthetic,english to steps,no,no,no,2,3,L01|S10,Write a short team announcement.
+65,strict,synthetic,english to steps,no,no,no,2,3,L01|S10,Write a short team announcement.
+66,strict,synthetic,english to steps,no,no,no,2,3,L01|S10,Write a short team announcement.
+67,strict,synthetic,english to steps,no,no,no,2,3,L01|S10,Write a short team announcement.
+68,strict,synthetic,english to steps,no,no,no,2,3,L01|S10,Write a short team announcement.
+69,strict,synthetic,english to steps,no,no,no,2,3,L01|S10,Transcribe and translate into French.
+70,strict,synthetic,english to steps,no,no,no,2,3,L01|S10,Transcribe and translate into French.
+71,strict,synthetic,english to steps,no,no,no,2,3,L01|S10,Transcribe and translate into French.
+72,strict,synthetic,english to steps,no,no,no,2,3,L01|S10,Transcribe and translate into French.
+73,strict,synthetic,english to steps,no,no,no,2,3,L01|S10,Transcribe and translate into French.
+74,strict,synthetic,english to steps,no,no,no,2,3,L01|S15,Write the strongest counterargument.
+75,strict,synthetic,english to steps,no,no,no,2,3,L01|S15,Write the strongest counterargument.
+76,strict,synthetic,english to steps,no,no,no,2,3,L01|S15,Write the strongest counterargument.
+77,strict,synthetic,english to steps,no,no,no,2,3,L01|S15,Write the strongest counterargument.
+78,strict,synthetic,english to steps,no,no,no,2,3,L01|S15,Write the strongest counterargument.
+79,strict,synthetic,english to steps,no,no,no,2,3,L01|S01,Summarize the decisions in two sentences.
+80,strict,synthetic,english to steps,no,no,no,2,3,L01|S01,Summarize the decisions in two sentences.
+81,strict,synthetic,english to steps,no,no,no,2,3,L01|S01,Summarize the decisions in two sentences.
+82,strict,synthetic,english to steps,no,no,no,2,3,L01|S01,Summarize the decisions in two sentences.
+83,strict,synthetic,english to steps,no,no,no,2,3,L01|S01,Summarize the decisions in two sentences.
+84,strict,synthetic,english to steps,no,no,no,3,4,L01|S10|S33,Write a mystery from their perspective.
+85,strict,synthetic,english to steps,no,no,no,3,4,L01|S10|S33,Write a mystery from their perspective.
+86,strict,synthetic,english to steps,no,no,no,3,4,L01|S10|S33,Write a mystery from their perspective.
+87,strict,synthetic,english to steps,no,no,no,3,4,L01|S10|S33,Write a mystery from their perspective.
+88,strict,synthetic,english to steps,no,no,no,3,4,L01|S10|S33,Write a mystery from their perspective.
+89,strict,synthetic,english to steps,no,no,no,2,3,L01|S15,Write a fable using every prop.
+90,strict,synthetic,english to steps,no,no,no,2,3,L01|S15,Write a fable using every prop.
+91,strict,synthetic,english to steps,no,no,no,2,3,L01|S15,Write a fable using every prop.
+92,strict,synthetic,english to steps,no,no,no,2,3,L01|S15,Write a fable using every prop.
+93,strict,synthetic,english to steps,no,no,no,2,3,L01|S15,Write a fable using every prop.
+94,strict,synthetic,english to steps,no,no,no,3,4,L01|S10|S41,Write a fictional sequel.
+95,strict,synthetic,english to steps,no,no,no,3,4,L01|S10|S41,Write a fictional sequel.
+96,strict,synthetic,english to steps,no,no,no,3,4,L01|S10|S41,Write a fictional sequel.
+97,strict,synthetic,english to steps,no,no,no,3,4,L01|S10|S41,Write a fictional sequel.
+98,strict,synthetic,english to steps,no,no,no,3,4,L01|S10|S41,Write a fictional sequel.
+99,strict,synthetic,english to steps,no,no,no,2,3,L01|S15,Suggest three new events.
+100,strict,synthetic,english to steps,no,no,no,2,3,L01|S15,Suggest three new events.
+101,strict,synthetic,english to steps,no,no,no,2,3,L01|S15,Suggest three new events.
+102,strict,synthetic,english to steps,no,no,no,2,3,L01|S15,Suggest three new events.
+103,strict,synthetic,english to steps,no,no,no,2,3,L01|S15,Suggest three new events.
+104,strict,synthetic,english to steps,no,no,no,2,3,L01|S15,Count distinct registrations.
+105,strict,synthetic,english to steps,no,no,no,2,3,L01|S15,Count distinct registrations.
+106,strict,synthetic,english to steps,no,no,no,2,3,L01|S15,Count distinct registrations.
+107,strict,synthetic,english to steps,no,no,no,2,3,L01|S15,Count distinct registrations.
+108,strict,synthetic,english to steps,no,no,no,2,3,L01|S15,Count distinct registrations.
+109,strict,synthetic,english to steps,yes,yes,yes,2,2,L01|S62,
+110,strict,synthetic,english to steps,yes,yes,yes,2,2,L01|S62,
+111,strict,synthetic,english to steps,yes,yes,yes,2,2,L01|S62,
+112,strict,synthetic,english to steps,yes,yes,yes,2,2,L01|S62,
+113,strict,synthetic,english to steps,yes,yes,yes,2,2,L01|S62,
+114,strict,synthetic,english to steps,no,no,no,2,3,L01|S10,Draw a comic strip.
+115,strict,synthetic,english to steps,no,no,no,2,3,L01|S10,Draw a comic strip.
+116,strict,synthetic,english to steps,no,no,no,2,3,L01|S10,Draw a comic strip.
+117,strict,synthetic,english to steps,no,no,no,2,3,L01|S10,Draw a comic strip.
+118,strict,synthetic,english to steps,no,no,no,2,3,L01|S10,Draw a comic strip.
+119,strict,synthetic,english to steps,no,no,no,1,2,L01,Extract the venue from each flyer.
+120,strict,synthetic,english to steps,no,no,no,1,2,L01,Extract the venue from each flyer.
+121,strict,synthetic,english to steps,no,no,no,1,2,L01,Extract the venue from each flyer.
+122,strict,synthetic,english to steps,no,no,no,1,2,L01,Extract the venue from each flyer.
+123,strict,synthetic,english to steps,no,no,no,1,2,L01,Extract the venue from each flyer.
+124,strict,synthetic,english to long steps,yes,yes,yes,5,5,L01|S01|S01|S23|S15,
+125,strict,synthetic,english to long steps,yes,yes,yes,6,6,L01|S01|S01|S10|S23|S41,
+126,strict,synthetic,english to long steps,yes,yes,yes,7,7,L01|S01|S01|S01|S01|S01|S55,
+127,strict,synthetic,english to long steps,yes,yes,yes,9,9,L01|S01|S01|S01|S01|S01|S10|S23|S33,
+128,strict,synthetic,english to long steps,yes,yes,yes,9,9,L01|S01|S01|S01|S01|S01|S01|S01|S52,
+129,strict,synthetic,english to long steps,yes,yes,yes,9,9,L01|S01|S01|S01|S01|S01|S10|S15|S23,
+130,strict,synthetic,english to long steps,yes,yes,yes,9,9,L01|S01|S01|S01|S01|S01|S01|S01|S55,
+131,strict,synthetic,english to long steps,yes,yes,yes,9,9,L01|S01|S01|S01|S01|S01|S01|S23|S52,
+132,strict,synthetic,english to long steps,yes,yes,yes,9,9,L01|S01|S01|S01|S01|S01|S01|S15|S55,
+133,strict,synthetic,english to long steps,yes,yes,yes,10,10,L01|S01|S01|S01|S01|S01|S01|S01|S01|S52,
+134,strict,synthetic,english to long steps,yes,yes,yes,11,11,L01|S01|S01|S01|S01|S01|S01|S01|S10|S23|S15,
+135,strict,synthetic,english to long steps,yes,yes,yes,12,12,L01|S01|S01|S01|S01|S01|S01|S01|S01|S01|S10|S41,
+136,strict,synthetic,english to long steps,yes,yes,yes,12,12,L01|S01|S01|S01|S01|S01|S01|S01|S01|S01|S23|S52,
+137,strict,synthetic,english to long steps,yes,yes,yes,12,12,L01|S01|S01|S01|S01|S01|S01|S01|S01|S10|S23|S15,
+138,strict,synthetic,english to long steps,yes,yes,yes,12,12,L01|S01|S01|S01|S01|S01|S01|S01|S01|S01|S01|S52,
+139,strict,synthetic,english to long steps,yes,yes,yes,13,13,L01|S01|S01|S01|S01|S01|S01|S01|S01|S01|S01|S23|S52,
+140,strict,synthetic,english to long steps,yes,yes,yes,13,13,L01|S01|S01|S01|S01|S01|S01|S01|S01|S01|S10|S23|S41,
+141,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+142,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S55,
+143,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+144,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S10,
+145,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S23|S33,
+146,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+147,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+148,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S01|S52,
+149,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+150,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S10,
+151,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S15|S23,
+152,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+153,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+154,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S01|S55,
+155,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+156,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+157,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S23|S52,
+158,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+159,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+160,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S15|S55,
+161,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+162,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+163,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S52,
+164,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+165,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+166,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S10|S23,
+167,strict,synthetic,english to group steps,yes,yes,yes,2,2,L01|S15,
+168,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+169,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+170,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+171,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S10|S41,
+172,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+173,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+174,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+175,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S23|S52,
+176,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+177,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+178,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S10,
+179,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S23|S15,
+180,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+181,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+182,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+183,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S01|S52,
+184,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+185,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+186,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+187,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S23|S52,
+188,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+189,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+190,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+191,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S10|S23|S41,
+192,strict,synthetic,english to long steps,yes,yes,yes,5,5,L01|S10|S01|S15|S42,
+193,strict,synthetic,english to long steps,yes,yes,yes,7,7,L01|S01|S01|S01|S15|S23|S54,
+194,strict,synthetic,english to long steps,yes,yes,yes,7,7,L01|S01|S01|S01|S15|S10|S23,
+195,strict,synthetic,english to long steps,yes,yes,yes,9,9,L01|S15|S01|S01|S01|S01|S01|S01|S54,
+196,strict,synthetic,english to long steps,yes,yes,yes,9,9,L01|S01|S01|S01|S01|S01|S01|S01|S53,
+197,strict,synthetic,english to long steps,yes,yes,yes,9,9,L01|S01|S01|S01|S01|S01|S01|S23|S53,
+198,strict,synthetic,english to long steps,yes,yes,yes,9,9,L01|S01|S01|S01|S01|S01|S10|S23|S34,
+199,strict,synthetic,english to long steps,yes,yes,yes,10,10,L01|S01|S01|S01|S01|S01|S01|S01|S01|S53,
+200,strict,synthetic,english to long steps,yes,yes,yes,10,10,L01|S01|S01|S15|S01|S01|S01|S01|S10|S34,
+201,strict,synthetic,english to long steps,yes,yes,yes,11,11,L01|S01|S01|S01|S01|S01|S01|S15|S10|S23|S42,
+202,strict,synthetic,english to long steps,yes,yes,yes,11,11,L01|S01|S01|S01|S01|S01|S01|S01|S10|S23|S15,
+203,strict,synthetic,english to long steps,yes,yes,yes,12,12,L01|S01|S01|S01|S01|S01|S01|S01|S01|S01|S01|S53,
+204,strict,synthetic,english to long steps,yes,yes,yes,12,12,L01|S01|S01|S01|S01|S01|S01|S01|S01|S01|S23|S53,
+205,strict,synthetic,english to long steps,yes,yes,yes,12,12,L01|S01|S01|S01|S01|S01|S01|S01|S01|S01|S10|S42,
+206,strict,synthetic,english to long steps,yes,yes,yes,12,12,L01|S01|S01|S01|S01|S01|S01|S01|S01|S10|S23|S15,
+207,strict,synthetic,english to long steps,yes,yes,yes,13,13,L01|S01|S01|S01|S01|S01|S01|S01|S01|S01|S01|S23|S53,
+208,strict,synthetic,english to long steps,yes,yes,yes,13,13,L01|S01|S01|S01|S01|S01|S01|S01|S01|S01|S15|S10|S23,
+209,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+210,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S15|S23|S54,
+211,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+212,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S15|S10|S23,
+213,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S15|S01|S01,
+214,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S10|S42,
+215,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S15|S01|S01,
+216,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+217,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S01|S54,
+218,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+219,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+220,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S01|S53,
+221,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+222,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+223,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S23|S53,
+224,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+225,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S10,
+226,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S23|S34,
+227,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+228,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+229,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S53,
+230,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S15,
+231,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+232,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S10|S34,
+233,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S10|S15|S01,
+234,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+235,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+236,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+237,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S15|S10|S23,
+238,strict,synthetic,english to group steps,yes,yes,yes,2,2,L01|S42,
+239,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+240,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+241,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S10|S23,
+242,strict,synthetic,english to group steps,yes,yes,yes,2,2,L01|S15,
+243,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S15|S01|S01,
+244,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+245,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S10|S42,
+246,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+247,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+248,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+249,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S01|S53,
+250,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+251,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+252,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+253,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S23|S53,
+254,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+255,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+256,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+257,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S10|S42,
+258,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+259,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+260,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S10,
+261,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S23|S15,
+262,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+263,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+264,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S15|S01|S10,
+265,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+266,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+267,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+268,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S23|S53,
+269,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+270,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+271,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S01|S01|S01,
+272,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S15|S10|S23,
+273,strict,synthetic,english to long steps,yes,yes,yes,7,7,L01|S03|S14|S07|S06|S30|S46,
+274,strict,synthetic,english to long steps,yes,yes,yes,7,7,L01|S06|S11|S08|S04|S26|S47,
+275,strict,synthetic,english to long steps,yes,yes,yes,8,8,L01|S08|S22|S05|S04|S03|S07|S30,
+276,strict,synthetic,english to long steps,yes,yes,yes,8,8,L01|S02|S21|S03|S07|S06|S08|S26,
+277,strict,synthetic,english to long steps,yes,yes,yes,8,8,L01|S09|S19|S06|S08|S04|S02|S26,
+278,strict,synthetic,english to long steps,yes,yes,yes,8,8,L01|S07|S09|S18|S08|S05|S04|S58,
+279,strict,synthetic,english to long steps,yes,yes,yes,8,8,L01|S08|S05|S17|S02|S03|S07|S56,
+280,strict,synthetic,english to long steps,yes,yes,yes,9,9,L01|S05|S04|S02|S16|S07|S09|S06|S50,
+281,strict,synthetic,english to long steps,yes,yes,yes,9,9,L01|S03|S07|S09|S18|S08|S05|S04|S50,
+282,strict,synthetic,english to long steps,yes,yes,yes,9,9,L01|S06|S08|S05|S17|S02|S03|S07|S50,
+283,strict,synthetic,english to long steps,yes,yes,yes,11,11,L01|S02|S03|S07|S09|S06|S08|S05|S11|S24|S35,
+284,strict,synthetic,english to long steps,yes,yes,yes,11,11,L01|S09|S06|S08|S05|S04|S02|S03|S10|S28|S36,
+285,strict,synthetic,english to long steps,yes,yes,yes,11,11,L01|S05|S04|S02|S03|S07|S09|S06|S13|S31|S40,
+286,strict,synthetic,english to long steps,no,no,no,11,12,L01|S08|S05|S04|S02|S03|S07|S22|S06|S05|S30,Sort the records by docket number ascending.
+287,strict,synthetic,english to long steps,no,no,no,11,12,L01|S02|S03|S07|S09|S06|S08|S19|S02|S03|S30,Rank the surviving records from lowest to highest die.
+288,strict,synthetic,english to long steps,yes,yes,yes,13,13,L01|S03|S07|S09|S11|S06|S05|S04|S02|S03|S07|S25|S46,
+289,strict,synthetic,english to long steps,yes,yes,yes,13,13,L01|S06|S08|S05|S10|S04|S03|S07|S09|S06|S08|S30|S46,
+290,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S03|S14|S07,
+291,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S06|S30|S46,
+292,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S06|S11|S08,
+293,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S04|S26|S47,
+294,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S08|S22|S05,
+295,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S04|S03,
+296,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S07|S30,
+297,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S02|S21|S03,
+298,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S07|S06,
+299,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S08|S26,
+300,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S09|S19|S06,
+301,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S08|S04,
+302,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S02|S26,
+303,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S07|S09|S18,
+304,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S08|S05,
+305,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S04|S58,
+306,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S08|S05|S17,
+307,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S02|S03,
+308,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S07|S56,
+309,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S05|S04|S02,
+310,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S16|S07|S09,
+311,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S06|S50,
+312,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S03|S07|S09,
+313,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S18|S08|S05,
+314,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S04|S50,
+315,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S06|S08|S05,
+316,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S17|S02|S03,
+317,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S07|S50,
+318,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S02|S03|S07,
+319,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S09|S06|S08,
+320,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S05|S11,
+321,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S24|S35,
+322,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S09|S06|S08,
+323,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S05|S04|S02,
+324,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S03|S10,
+325,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S28|S36,
+326,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S05|S04|S02,
+327,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S03|S07|S09,
+328,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S06|S13,
+329,strict,synthetic,english to group steps,yes,yes,yes,3,3,L01|S31|S40,
+330,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S08|S05|S04,
+331,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S02|S03|S07,
+332,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S22|S06|S05,
+333,strict,synthetic,english to group steps,no,no,no,2,3,L01|S30,Sort the records by docket number ascending.
+334,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S02|S03|S07,
+335,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S09|S06|S08,
+336,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S19|S02|S03,
+337,strict,synthetic,english to group steps,no,no,no,2,3,L01|S30,Rank the surviving records from lowest to highest die.
+338,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S03|S07|S09,
+339,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S11|S06|S05,
+340,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S04|S02|S03,
+341,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S07|S25|S46,
+342,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S06|S08|S05,
+343,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S10|S04|S03,
+344,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S07|S09|S06,
+345,strict,synthetic,english to group steps,yes,yes,yes,4,4,L01|S08|S30|S46,

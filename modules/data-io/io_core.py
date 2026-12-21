@@ -95,7 +95,7 @@ def license_ok(spdx, use):
 
 def read_registry(path=None):
     path = path or os.path.join(HERE, "connectors.csv")
-    with open(path, newline="") as f:
+    with open(path, newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
@@ -230,7 +230,7 @@ def read_mapping(path):
     """Latest row per (stream, column)."""
     latest = {}
     if os.path.exists(path):
-        with open(path, newline="") as f:
+        with open(path, newline="", encoding="utf-8") as f:
             for r in csv.DictReader(f):
                 latest[(r["stream"], r["column"])] = {k2: r.get(k2, "") or "" for k2 in MAPPING_FIELDS}
     return latest
@@ -238,7 +238,7 @@ def read_mapping(path):
 
 def append_mapping(path, rows):
     new = not os.path.exists(path)
-    with open(path, "a", newline="") as f:
+    with open(path, "a", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=MAPPING_FIELDS, lineterminator="\n")
         if new:
             w.writeheader()
@@ -341,6 +341,6 @@ def dumps_exact(obj):
 
 
 def write_json(path, obj):
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8") as f:
         json.dump(obj, f, indent=2, default=str)
         f.write("\n")

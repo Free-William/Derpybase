@@ -339,7 +339,7 @@ def write_csv(tables, out):
     files = []
     for t in tables:
         p = os.path.join(out, t.name + ".csv")
-        with open(p, "w", newline="") as f:
+        with open(p, "w", newline="", encoding="utf-8") as f:
             w = csv.writer(f, lineterminator="\n")
             w.writerow(t.names)
             for r in t.rows:
@@ -354,7 +354,7 @@ def write_jsonl(tables, out):
     files = []
     for t in tables:
         p = os.path.join(out, t.name + ".jsonl")
-        with open(p, "w") as f:
+        with open(p, "w", encoding="utf-8") as f:
             for r in t.rows:
                 # integers as JSON numbers; decimals as text, so no digit is lost to floating point
                 f.write(json.dumps({c: (None if r.get(c) is None else r[c] if it == "int64" else _text(r[c]))
@@ -561,7 +561,7 @@ END $derpy_guard$;""" % {"s": _lit(schema), "m": _lit(MARKER), "names": names, "
 
 
 def write_singer(tables, path):
-    f = sys.stdout if path in ("", "-") else open(path, "w")
+    f = sys.stdout if path in ("", "-") else open(path, "w", encoding="utf-8")
     jt = {"int64": {"type": ["integer", "null"]}, "decimal": {"type": ["number", "null"]},
           "date": {"type": ["string", "null"], "format": "date"}, "string": {"type": ["string", "null"]}}
     try:

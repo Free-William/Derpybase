@@ -86,7 +86,8 @@ def _csvw(path):
     side = path + "-metadata.json"
     if not os.path.exists(side):
         return {}, {}, []
-    meta = json.load(open(side))
+    with open(side, encoding="utf-8") as f:
+        meta = json.load(f)
     schema = meta.get("tableSchema", {})
     back = ioc.type_map("csvw.to.interchange")
     types = {c["name"]: back.get(c.get("datatype", "string"), "string") for c in schema.get("columns", [])}
@@ -369,7 +370,8 @@ def read_airbyte(spec):
     catalog_path = (urllib.parse.parse_qs(u.query).get("catalog") or [None])[0]
     streams = {}
     if catalog_path:
-        cat = json.load(open(catalog_path))
+        with open(catalog_path, encoding="utf-8") as f:
+            cat = json.load(f)
         cat = cat.get("catalog", cat)
         for s in cat.get("streams", []):
             s = s.get("stream", s)          # configured catalogs wrap each stream

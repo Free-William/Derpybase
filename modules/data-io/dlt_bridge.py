@@ -41,7 +41,7 @@ ITYPE_TO_DLT = ioc.type_map("interchange.to.dlt")
 
 def _last_schema(path):
     last = None
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         for line in f:
             if line.startswith('{"type": "SCHEMA"') or line.startswith('{"type":"SCHEMA"'):
                 last = json.loads(line)
@@ -59,7 +59,7 @@ def landing(directory):
         name = table["name"]
         path = os.path.join(directory, name + ".singer.jsonl")
         cols = {c: spec for c, spec in table.get("columns", {}).items() if not c.startswith("_dlt_")}
-        with open(path, "a") as f:
+        with open(path, "a", encoding="utf-8") as f:
             if written.get(name) != tuple(sorted(cols)):
                 props = {c: dict(DLT_TO_JSON.get(spec.get("data_type"), DLT_TO_JSON["text"]),
                                  **({"description": spec["description"]} if spec.get("description") else {}))

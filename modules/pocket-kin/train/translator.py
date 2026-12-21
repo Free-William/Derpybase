@@ -378,6 +378,67 @@ def check(held_path, answers_path):
     return {kind: {"of": n, "right": k} for kind, (n, k) in sorted(by.items())}
 
 
+def raise_near_misses(out_csv):
+    """Where a High word almost fits a real plan but raise_steps leaves it plain (Derpish thread, 2026-12-21: which
+    raise rows to add, from data, not guesses). For every gold step set and every multi-step High pattern in opens.csv,
+    a window of the plan is a near miss when it fails for exactly one reason:
+      one word      every step's word matches but one, in shapes of 3 or more (the row, and the plan's word)
+      order         the same words, in another order
+      args          every word matches, but a slot or a step reference doesn't line up
+      temp reused   it matches, but an in-between step is used again later, so raising would lose a name
+    One row per (High word, reason, what broke); count and one example plan."""
+    import csv
+    import derpish as dl
+    H.MID = "ember-pocket"
+    T = dl.Language()
+    ops = [(h, rows) for h, rows in dl.opens(T).items() if len(rows) > 1]
+    seen_sets, agg = set(), {}
+    for es in english_examples().values():
+        for e in es:
+            gold = _steps(e["messages"][-1]["content"].splitlines())
+            if not gold:
+                continue
+            plain = dl.open_steps(T, gold)
+            key = json.dumps(steps_key(plain))
+            if key in seen_sets:
+                continue
+            seen_sets.add(key)
+            for high, rows in ops:
+                want = [r["word"] for r in rows]
+                for i in range(len(plain) - len(rows) + 1):
+                    run = plain[i:i + len(rows)]
+                    got = [s["word"] for s in run]
+                    if got == want:
+                        test = dl.raise_steps(T, run)
+                        if len(test) == 1 and test[0]["word"] == high:
+                            rest = plain[i + len(rows):]
+                            temps = [s["name"] for s in run[:-1]]
+                            if not any(t in s["args"].split("|") for s in rest for t in temps):
+                                continue
+                            reason, broke = "temp reused", "an in-between step is used later"
+                        else:
+                            reason, broke = "args", " / ".join("%s(%s)" % (s["word"], s["args"]) for s in run)
+                    elif sorted(got) == sorted(want):
+                        reason, broke = "order", " then ".join(got)
+                    else:
+                        diff = [(n, w, g) for n, (w, g) in enumerate(zip(want, got), 1) if w != g]
+                        if len(diff) != 1 or len(rows) < 3:   # in a 2-step shape, one word off is just any step
+                            continue
+                        n, w, g = diff[0]
+                        reason, broke = "one word", "row %d wants %s, plan says %s" % (n, w, g)
+                    k = (high, reason, broke if reason != "args" else "")
+                    a = agg.setdefault(k, {"count": 0, "example": "\n".join(_lines(plain))})
+                    a["count"] += 1
+    out = [{"high": h, "reason": r, "what broke": b, "count": a["count"], "example plan": a["example"]}
+           for (h, r, b), a in sorted(agg.items(), key=lambda kv: (-kv[1]["count"], kv[0]))]
+    os.makedirs(os.path.dirname(out_csv), exist_ok=True)
+    with open(out_csv, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["high", "reason", "what broke", "count", "example plan"])
+        w.writeheader()
+        w.writerows(out)
+    return {"sets": len(seen_sets), "rows": len(out), "near misses": sum(r["count"] for r in out)}
+
+
 def your_way_tally(out_csv):
     """What each "your way" step in the gold sets actually does, by its first word (Derpish thread, 2026-12-19: a
     your-way step is the agent's own skill, so a shape that repeats 10 or more times is a High word candidate)."""
@@ -412,9 +473,12 @@ def main(argv=None):
     c.add_argument("--answers", required=True)
     c.add_argument("--register", default=None)
     sub.add_parser("your-way").add_argument("--out", default=os.path.join(HERE, "views", "your-way.csv"))
+    sub.add_parser("near-misses").add_argument("--out", default=os.path.join(HERE, "views", "raise-near-misses.csv"))
     x = ap.parse_args(argv)
     global REGISTER
     REGISTER = getattr(x, "register", None)
+    if x.cmd == "near-misses":
+        return print(json.dumps(raise_near_misses(x.out)))
     if x.cmd == "your-way":
         return print(json.dumps(your_way_tally(x.out)))
     print(json.dumps(build(x.out) if x.cmd == "build" else check(x.held, x.answers), indent=1))

@@ -593,6 +593,27 @@ def t19_tiers_and_ladder():
 
 
 # ---------------------------------------------------------------------------------------------------- 20 one Derpish, fancy tier, downloads
+def t_month_boundaries():
+    """Check the SQL target against the calendar without stepping into January 10000."""
+    import compile as cc
+    program = ("day of row", "tables/months written")
+    compiled = cc.load_python(T, *program)
+    cases = (("-0001-01", None), ("0000-01", None), ("0000-02", None), ("0000-12", None),
+             ("10000-01", None), ("0001-01", D(1, 1, 1)), ("9999-12", D(9999, 12, 1)))
+    with contextlib.closing(sqlite3.connect(":memory:")) as db:
+        db.execute("CREATE TABLE cases(month TEXT)")
+        sql = cc.to_sql(T, *program, "cases")
+        for month, day in cases:
+            row = {"month": month}
+            expected = day or lang.Held("no day 1 of %r" % month, "cannot judge")
+            ok(lang.run(T, *program, {"row": row}) == compiled(row) == expected,
+               "day of row in interpreted and generated Python for " + month)
+            db.execute("DELETE FROM cases")
+            db.execute("INSERT INTO cases VALUES (?)", (month,))
+            ok(db.execute(sql).fetchall() == [(day.isoformat() if day else None,)],
+               "SQL day of row for " + month)
+
+
 def t28_rates_over_time():
     """Will (2026-12-17): "that's just math, time and context". Division, sums in each pile and rates over months
     are core Derpish for every table; a field's words (PMPM, a dimension) come from packs that reuse the core operations."""
@@ -2401,7 +2422,7 @@ if __name__ == "__main__":
               t53_compiled_lookup, t_b35_held_groups,
               t21_sql_nul_text, t21_sql_affinity, t21_sql_text_comparisons, t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_import_names, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t_b35_membership, t59_python_works_out_both_sides, t_b35_reporting, t52_high_faces_people, t53_open_and_raise, t54_gap_speedrun_words, t55_workflow_as_rows, t56_acts_open_into_plain, t57_two_registers, t40_derpish_as_bits, t62_f7_round_words, t60_sql_grows_with_the_program, t61_whole_number_inputs, t_b35_date_parts):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t_month_boundaries, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_import_names, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_sql_numbers_never_flip, t58_b35_holds, t_b35_membership, t59_python_works_out_both_sides, t_b35_reporting, t52_high_faces_people, t53_open_and_raise, t54_gap_speedrun_words, t55_workflow_as_rows, t56_acts_open_into_plain, t57_two_registers, t40_derpish_as_bits, t62_f7_round_words, t60_sql_grows_with_the_program, t61_whole_number_inputs, t_b35_date_parts):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

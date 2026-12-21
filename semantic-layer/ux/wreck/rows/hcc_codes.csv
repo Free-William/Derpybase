@@ -1,0 +1,41 @@
+dx,icd10_code,icd10_label,hcc,hcc_label,why
+ami,I214,Non-ST elevation (NSTEMI) myocardial infarction,228,Acute Myocardial Infarction,
+chf,I509,"Heart failure, unspecified",226,"Heart Failure, Except End-Stage and Acute",
+cad,I2510,Atherosclerotic heart disease of native coronary artery without angina pectoris,,,No V28 payment HCC for this code
+afib,I4891,Unspecified atrial fibrillation,238,Specified Heart Arrhythmias,
+aos,I350,Nonrheumatic aortic (valve) stenosis,,,No V28 payment HCC for this code
+htn,I10,Essential (primary) hypertension,,,No V28 payment HCC for this code
+stroke,I639,"Cerebral infarction, unspecified",249,Ischemic or Unspecified Stroke,
+dementia,F0390,"Unspecified dementia, unspecified severity, without behavioral disturbance",127,"Dementia, Mild or Unspecified",
+depress,F321,"Major depressive disorder, single episode, moderate",155,"Major Depression, Moderate or Severe, without Psychosis",
+schiz,F209,"Schizophrenia, unspecified",151,Schizophrenia,
+oud,F1120,"Opioid dependence, uncomplicated",137,"Drug Use Disorder, Moderate/Severe, or Drug Use with Non-Psychotic Complications",
+copd,J449,"Chronic obstructive pulmonary disease, unspecified",280,"Chronic Obstructive Pulmonary Disease, Interstitial Lung Disorders, and Other Chronic Lung Disorders",
+asthma,J45909,"Unspecified asthma, uncomplicated",,,No V28 payment HCC for this code
+pneu,J189,"Pneumonia, unspecified organism",,,No V28 payment HCC for this code
+flu,J111,Influenza due to unidentified influenza virus with other respiratory manifestations,,,No V28 payment HCC for this code
+tb,A150,Tuberculosis of lung,,,No V28 payment HCC for this code
+sepsis,A419,"Sepsis, unspecified organism",2,"Septicemia, Sepsis, Systemic Inflammatory Response Syndrome/Shock",
+uti,N390,"Urinary tract infection, site not specified",,,No V28 payment HCC for this code
+hiv,B20,Human immunodeficiency virus [HIV] disease,1,HIV/AIDS,
+covid,U071,COVID-19,,,No V28 payment HCC for this code
+hipfx,S72001A,"Fracture of unspecified part of neck of right femur, initial encounter",402,Hip Fracture/Dislocation,
+oa,M170,Bilateral primary osteoarthritis of knee,,,No V28 payment HCC for this code
+back,M5450,"Low back pain, unspecified",,,No V28 payment HCC for this code
+osteo,M810,Age-related osteoporosis without current pathological fracture,,,No V28 payment HCC for this code
+ckd,N1830,"Chronic kidney disease, stage 3 unspecified",329,"Chronic Kidney Disease, Moderate (Stage 3, Except 3B)",
+esrd,N186,End stage renal disease,326,"Chronic Kidney Disease, Stage 5",
+stones,N200,Calculus of kidney,,,No V28 payment HCC for this code
+t2d,E119,Type 2 diabetes mellitus without complications,38,"Diabetes with Glycemic, Unspecified, or No Complications",
+t1d,E109,Type 1 diabetes mellitus without complications,38,"Diabetes with Glycemic, Unspecified, or No Complications",
+obesity,E669,"Obesity, unspecified",,,No V28 payment HCC for this code
+breastca,C50919,Malignant neoplasm of unspecified site of unspecified female breast,23,"Prostate, Breast, and Other Cancers and Tumors",
+colonca,C189,"Malignant neoplasm of colon, unspecified",22,"Bladder, Colorectal, and Other Cancers",
+lungca,C3490,Malignant neoplasm of unspecified part of unspecified bronchus or lung,20,Lung and Other Severe Cancers,
+prostca,C61,Malignant neoplasm of prostate,23,"Prostate, Breast, and Other Cancers and Tumors",
+cataract,H2589,Other age-related cataract,,,No V28 payment HCC for this code
+glaucoma,H409,Unspecified glaucoma,,,No V28 payment HCC for this code
+amd,H3530,Unspecified macular degeneration,,,No V28 payment HCC for this code
+gallst,K8020,Calculus of gallbladder without cholecystitis without obstruction,,,No V28 payment HCC for this code
+append,K3580,Unspecified acute appendicitis,,,No V28 payment HCC for this code
+gibleed,K922,"Gastrointestinal hemorrhage, unspecified",,,No V28 payment HCC for this code

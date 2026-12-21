@@ -1,0 +1,32 @@
+a,b,lift,why
+htn,t2d,2.5,Common pair in claims data (shape only)
+t2d,ckd,3,Diabetic kidney disease
+t2d,obesity,3,
+chf,afib,3,
+chf,ckd,2.5,Cardiorenal
+copd,chf,2,
+copd,lungca,3,Shared smoking history
+copd,pneu,3,
+dementia,hipfx,2.5,Falls
+dementia,uti,2,
+depress,back,2,Chronic pain and mood
+oud,depress,3,
+oud,back,2,
+osteo,hipfx,4,
+esrd,ckd,6,Kidney failure follows CKD
+esrd,t2d,3,
+cad,ami,4,
+cad,htn,2,
+stroke,afib,3,
+stroke,htn,2,
+sepsis,pneu,3,
+sepsis,uti,3,
+hiv,tb,3,
+obesity,oa,2.5,
+cataract,t2d,1.8,
+glaucoma,t2d,1.5,
+amd,cataract,2,
+gibleed,afib,1.6,Blood thinners
+asthma,obesity,1.8,
+schiz,depress,1.8,
+covid,pneu,2,

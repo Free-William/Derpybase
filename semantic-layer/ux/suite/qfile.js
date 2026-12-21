@@ -57,7 +57,7 @@
   /* run: stream every chunk, keep the passing rows' picked cells only */
   function run(file, P, pick, filters) {
     var idx = pick.map(function (c) { return P.head.indexOf(c); }), fi = filters.map(function (f) { return Object.assign({ i: P.head.indexOf(f.c) }, f); });
-    var kept = [], seen = 0, header = true, bad = 0, max = +rule('own_rows_max', 100000);
+    var kept = [], seen = 0, header = true, bad = 0, max = Math.max(+rule('own_rows_max', 100000), window.DERPY_ENGINES ? DERPY_ENGINES.maxRows() : 0);
     var rd = reader(P.delim, function (row) {
       if (header) { header = false; return; }
       seen++; if (row.length !== P.head.length) { bad++; return; }

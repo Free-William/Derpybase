@@ -1,0 +1,3 @@
+view,key,dir,when
+w04,sales,desc,sort=total
+w04,topn_share,desc,sort=share

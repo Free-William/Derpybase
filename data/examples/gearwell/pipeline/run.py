@@ -38,6 +38,71 @@ def rows(name):
         return list(csv.DictReader(f))
 
 
+def measures(db, answer):
+    """Quality measures as rows (measures.csv, measure_views.csv (built as indexed tables), ../spec/measure_codes.csv).
+    Each measure's SQL returns (unit, year) for denominator, numerator and exclusions; a rate measure's denominator
+    returns (year, exposure). The same measure runs on the answer key when it is loaded. Returns one row per
+    measure, year and side, and keeps the units in a_measure so a dashboard can drill into them."""
+    db.execute("DROP TABLE IF EXISTS g_codes")
+    db.execute("CREATE TABLE g_codes (code_set, code, code_system, valid_from, valid_to, about)")
+    with open(os.path.join(GW, "spec", "measure_codes.csv"), newline="", encoding="utf-8") as f:
+        db.executemany("INSERT INTO g_codes VALUES (:code_set, :code, :code_system, :valid_from, :valid_to, :about)",
+                       csv.DictReader(f))
+    db.execute("CREATE INDEX IF NOT EXISTS g_codes_code ON g_codes(code, code_set)")
+    # a run that never landed a feed (a few drops, or no May yet) still gets its empty raw table
+    cols = defaultdict(list)
+    with open(os.path.join(GW, "spec", "layouts.csv"), newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            cols[r["feed"]].append('"%s"' % r["column"])
+    for feed, cs in cols.items():
+        db.execute("CREATE TABLE IF NOT EXISTS raw_%s (%s, _drop, _file, _line INTEGER, _held)" % (feed, ", ".join(cs)))
+    sides = ["pipeline"] + (["answer"] if answer else [])
+    for v in rows("measure_views.csv"):
+        if v["side"] in sides:
+            db.execute("DROP TABLE IF EXISTS " + v["view"])
+            db.execute("CREATE TABLE %s AS %s" % (v["view"], v["sql"]))
+            if v["index"]:
+                db.execute("CREATE INDEX %s_ix ON %s(%s)" % (v["view"], v["view"], v["index"]))
+    db.execute("DROP TABLE IF EXISTS a_measure")
+    db.execute("CREATE TABLE a_measure (measure, variant, side, year, unit, excluded INT, met INT)")
+    out = []
+    for m in rows("measures.csv"):
+        y0, y1 = (int(x) for x in m["years"].split("-"))
+        years = {str(y) for y in range(y0, y1 + 1)}
+        head = {k: m[k] for k in ("measure", "variant", "method", "name", "better", "kind", "per")}
+        for side in sides:
+            pre = "" if side == "pipeline" else "answer_"
+            num = {(str(u), str(y)) for u, y in db.execute(m[pre + "numer_sql"]) if str(y) in years}
+            if m["kind"] == "rate":
+                expo = {str(y): e for y, e in db.execute(m[pre + "denom_sql"]) if str(y) in years}
+                for y in sorted(years):
+                    n = sum(1 for _, yy in num if yy == y)
+                    e = expo.get(y) or 0
+                    out.append({**head, "side": side, "year": y, "denominator": round(e, 1),
+                                "excluded": 0, "numerator": n, "rate": round(n / e * float(m["per"]), 1) if e else ""})
+                db.executemany("INSERT INTO a_measure VALUES (?,?,?,?,?,0,1)",
+                               [(m["measure"], m["variant"], side, y, u) for u, y in num])
+                continue
+            den = {(str(u), str(y)) for u, y in db.execute(m[pre + "denom_sql"]) if str(y) in years}
+            exc = {(str(u), str(y)) for u, y in db.execute(m[pre + "excl_sql"]) if u is not None} & den
+            db.executemany("INSERT INTO a_measure VALUES (?,?,?,?,?,?,?)",
+                           [(m["measure"], m["variant"], side, y, u, int((u, y) in exc), int((u, y) in num and (u, y) not in exc))
+                            for u, y in den])
+            for y in sorted(years):
+                d = {k for k in den if k[1] == y}
+                e = {k for k in exc if k[1] == y}
+                n = (d - e) & num
+                out.append({**head, "side": side, "year": y, "denominator": len(d - e),
+                            "excluded": len(e), "numerator": len(n), "rate": round(len(n) / len(d - e), 4) if d - e else ""})
+    return out
+
+
+def measure_evidence(db):
+    """The counts behind each measure buster (measure_evidence.csv), from the tables measures() left."""
+    return [{"evidence": r["evidence"], "buster": r["buster"], "what": r["what"],
+             "value": db.execute(r["sql"]).fetchone()[0]} for r in rows("measure_evidence.csv")]
+
+
 # ------------------------------------------------------------------ SQL helpers (registered as functions)
 PLACEHOLDER = {"9999-12-31", "1900-01-01", "0001-01-01"}
 
@@ -601,8 +666,11 @@ class Run:
             return []
         t0 = time.time()
         key = {"member_month": "k_member_month", "discharges": "k_discharges", "episodes": "k_episodes",
-               "ed_visits": "k_ed_visits", "member_year": "k_member_year", "members": "k_members"}
+               "ed_visits": "k_ed_visits", "member_year": "k_member_year", "members": "k_members",
+               "claims": "k_claims", "measure_events": "k_measure_events"}
         for f, t in key.items():
+            if not os.path.exists(os.path.join(self.a.answer, f + ".csv.gz")):
+                continue        # older answer keys have no measure_events
             with gzip.open(os.path.join(self.a.answer, f + ".csv.gz"), "rt", newline="", encoding="utf-8") as fh:
                 rd = csv.reader(fh)
                 head = next(rd)
@@ -621,7 +689,8 @@ class Run:
     # -------------------------------------------------- driver
     def go(self):
         if self.a.finish:
-            for t in ("k_member_month", "k_discharges", "k_episodes", "k_ed_visits", "k_member_year", "k_members"):
+            for t in ("k_member_month", "k_discharges", "k_episodes", "k_ed_visits", "k_member_year", "k_members",
+                      "k_claims", "k_measure_events"):
                 self.db.execute("DROP TABLE IF EXISTS " + t)
             self.dump(self.witnesses())
             return
@@ -671,6 +740,20 @@ class Run:
                 out = csv.DictWriter(f, list(wit[0]), lineterminator="\n")
                 out.writeheader()
                 out.writerows(wit)
+        t0 = time.time()
+        have_key = bool(self.a.answer) and self.db.execute(
+            "SELECT 1 FROM sqlite_master WHERE name = 'k_measure_events'").fetchone() is not None
+        res = measures(self.db, have_key)
+        ev = measure_evidence(self.db)
+        self.time("end", "measures", t0, len(res))
+        with open(os.path.join(w, "measure_evidence.csv"), "w", newline="", encoding="utf-8") as f:
+            out = csv.DictWriter(f, list(ev[0]), lineterminator="\n")
+            out.writeheader()
+            out.writerows(ev)
+        with open(os.path.join(w, "measures.csv"), "w", newline="", encoding="utf-8") as f:
+            out = csv.DictWriter(f, list(res[0]), lineterminator="\n")
+            out.writeheader()
+            out.writerows(res)
         hw = {"box": self.a.box, "os": platform.platform(), "python": platform.python_version(),
               "sqlite": sqlite3.sqlite_version, "cpus": os.cpu_count(), "cpu": cpu_name(), "memory_gb": memory_gb(),
               "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}

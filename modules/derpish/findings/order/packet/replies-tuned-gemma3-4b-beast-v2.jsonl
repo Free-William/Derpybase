@@ -1,0 +1,12 @@
+{"task": "W01", "mode": "pairs", "model": "gemma3:4b", "where": "beast/ollama", "reply1": "check before publish\npublish with check\n", "reply2": "check before publish\npublish with check\napprove with publish"}
+{"task": "W02", "mode": "pairs", "model": "gemma3:4b", "where": "beast/ollama", "reply1": "check before publish\n", "reply2": "check before publish\n"}
+{"task": "W03", "mode": "pairs", "model": "gemma3:4b", "where": "beast/ollama", "reply1": "count paid before tell\ncount late with tell\n", "reply2": "count paid before tell\ncount late with tell\n"}
+{"task": "W04", "mode": "pairs", "model": "gemma3:4b", "where": "beast/ollama", "reply1": "tell after ann\ntell after bo", "reply2": "tell after ann\ntell after bo"}
+{"task": "W05", "mode": "pairs", "model": "gemma3:4b", "where": "beast/ollama", "reply1": "build before release\nrelease before tellwill\n", "reply2": "build before release\nrelease before tellwill\ntellwill before post release\n"}
+{"task": "W06", "mode": "pairs", "model": "gemma3:4b", "where": "beast/ollama", "reply1": "count before remind\nremind with count\n", "reply2": "count before remind\nremind with count\nremind with confirm\n"}
+{"task": "W07", "mode": "pairs", "model": "gemma3:4b", "where": "beast/ollama", "reply1": "book before tell\ntell with book\n", "reply2": "book before tell\ntell with book\ncancel with book\n"}
+{"task": "W08", "mode": "pairs", "model": "gemma3:4b", "where": "beast/ollama", "reply1": "review before merge\ntell after merge\n", "reply2": "review before merge\ntell after merge\ntests after merge\n"}
+{"task": "W09", "mode": "pairs", "model": "gemma3:4b", "where": "beast/ollama", "reply1": "backup before wipe\nwipe before load\nload before tell\n", "reply2": "backup before wipe\nwipe before load\nload before tell\ntell before tell \n"}
+{"task": "W10", "mode": "pairs", "model": "gemma3:4b", "where": "beast/ollama", "reply1": "ask will\nhand with ask\ntellcodex with hand\n", "reply2": "ask will\nhand with ask\ntellcodex with hand\ntellcodex with ask\n"}
+{"task": "W11", "mode": "pairs", "model": "gemma3:4b", "where": "beast/ollama", "reply1": "write before email\nemail with write\n", "reply2": "write before email\nemail with write\ncopy with email\n"}
+{"task": "W12", "mode": "pairs", "model": "gemma3:4b", "where": "beast/ollama", "reply1": "undo before tell\n", "reply2": "tell before undo\n"}

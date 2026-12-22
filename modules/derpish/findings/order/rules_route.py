@@ -94,7 +94,7 @@ def pairs_for(text, events):
             elif k == "first":
                 firsts = prv[-1:] if prv else here
                 for a in firsts:
-                    for b in set(order_seen + allev) - {a}:
+                    for b in [e for e in dict.fromkeys(order_seen + allev) if e != a]:
                         put(a, b, base + 7)
             elif k == "until":                  # "don't A until B" = B before A
                 for a in here:

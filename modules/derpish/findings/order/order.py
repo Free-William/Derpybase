@@ -261,14 +261,16 @@ def score(task, rows, problems, turn, events, constraints, line_order_counts=Fal
         if c["rule"] == "apart":
             ok = not any(b in before[a] or a in before[b] for a in A for b in B)
             res.append({"rule": rule, "ok": ok, "kind": "" if ok else "over-ordered"}); continue
-        okb = all(any(b in before[a] for a in A) for b in B)
+        # strict: inside a cycle every step is "before" every other, so a pass there is free; it counts as a miss
+        okb = all(any(b in before[a] and a not in before[b] for a in A) for b in B)
         if okb:
             res.append({"rule": rule, "ok": True, "kind": ""}); continue
+        loop = any(b in before[a] and a in before[b] for a in A for b in B)
         rev = any(a in before[b] for a in A for b in B)
         # did the lines at least sit in the right order? (the order a reader sees but Derpish doesn't keep)
         lineof = {r["name"]: i for i, r in enumerate(rows)}
         line_ok = all(min(lineof[a] for a in A) < lineof[b] for b in B)
-        res.append({"rule": rule, "ok": False, "kind": "reversed" if rev else ("order only in line order" if line_ok else "no order")})
+        res.append({"rule": rule, "ok": False, "kind": "cycle" if loop else "reversed" if rev else ("order only in line order" if line_ok else "no order")})
     if not res:
         res.append({"rule": "-", "ok": True, "kind": ""})
     return res

@@ -663,6 +663,21 @@ def t29_type3_dimension():
     check("overlap preserved", tuple(conn.execute(
         "SELECT prior_value, prior_count FROM dim_type3 WHERE entity='member:OVER'").fetchone()) == (None, 2))
     check("type 3 audience enforced", refused("public"))
+    for interrupted in (False, True):
+        if interrupted:
+            conn.execute("""CREATE TEMP TRIGGER prevent_registration BEFORE INSERT ON intake
+                            BEGIN SELECT RAISE(ABORT, 'registration interrupted'); END""")
+        try:
+            sl.build_type3(conn, *args[:2], args[3], "2024-03-02", at if interrupted else "2099-01-31T00:00:00Z")
+        except Exception as exc:
+            check("expected registration failure", ("registration interrupted" if interrupted else
+                  "earlier than the latest recorded time") in str(exc))
+        else:
+            raise AssertionError("replacement unexpectedly admitted")
+        conn.rollback()
+        if interrupted:
+            conn.execute("DROP TRIGGER prevent_registration")
+        check("failed rebuild preserves witnessed prior", e in sl.type3_keys(conn, *args, "prior", "OLD", "restricted"))
     conn.execute("UPDATE dim_type3 SET prior_value=current_value WHERE entity=?", (e,))
     check("overwriting history fails only prior day", sl.witness_type3(conn, at) == [args[2]])
     check("failed build refused", refused("restricted"))

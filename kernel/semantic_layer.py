@@ -1522,6 +1522,20 @@ def build_type3(conn, kind, attr, prior_day, current_day, learned_at):
         date.fromisoformat(day)
     if prior_day >= current_day or not _readable(conn, attr, kind, "restricted"):
         raise k.Refusal(["type 3 requires increasing dates and a governed attribute"])
+    # The rows and their witness state must change together, even in autocommit mode.
+    conn.execute("SAVEPOINT replace_type3")
+    try:
+        rev = _replace_type3(conn, kind, attr, prior_day, current_day, learned_at)
+        conn.execute("RELEASE replace_type3")
+    except BaseException:
+        if conn.in_transaction:
+            conn.execute("ROLLBACK TO replace_type3")
+            conn.execute("RELEASE replace_type3")
+        raise
+    return rev
+
+
+def _replace_type3(conn, kind, attr, prior_day, current_day, learned_at):
     rev = data_revision(conn)
     conn.execute("DROP TABLE IF EXISTS dim_type3")
     conn.execute("CREATE TABLE dim_type3(entity TEXT PRIMARY KEY, prior_value, prior_count, current_value, current_count)")

@@ -1,2 +1,6 @@
 source,skin,fragment,nearest word,proposed,where
 example 2026-12-22,most-kid-high-fun,"unless it's raining","(none: a field word)","a weather Dialect pack term, not core; core only if it recurs across unrelated fields",dialect
+antigravity-derpy 2026-12-22,most-kid-agyderpy,matches (bare equality in little voice),is,"little voice uses bare 'is' across is/is one of/is empty/at least/is more than/is less than/is within/is whole number; unlike butler 'equals', a substring swap cannot map bare equality to 'is same-same as' or 'is samesies with' without colliding",core-voice
+antigravity-derpy 2026-12-22,most-kid-agyderpy,both {1} and {2},both,substring swaps only replace infix ' and also ' between {1} and {2} and cannot place 'both' before {1} (or 'either' before {1} for any of); slot-aware skin swaps would unlock natural prefix framing,skin-engine
+antigravity-derpy 2026-12-22,most-kid-fun-agyderpy,unless *bad* happens,held when / either + not,"childlike speakers naturally say 'unless' for negated guards; if it recurs across unrelated domains it could join core phrasing, otherwise keep via either+not",core-candidate
+antigravity-derpy 2026-12-22,most-kid-high-fun-agyderpy,half of *amount*,divided by,everyday childlike shorthand for splitting in two (half of / double); keep as Dialect/home phrasing unless it recurs as a core pattern across unrelated packs,dialect

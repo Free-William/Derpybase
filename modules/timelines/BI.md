@@ -174,6 +174,12 @@ digest for other boxes to compare.
 | Gearwell 1000 | tableau-hyper-agg-engine | 3.1 | 3.1 | 3.0 | 7.3 | 5.2 | 4.1 | 35.8 | 79.4 | 8 | 0 |
 | Gearwell 2000 | studio-rolled | 178.3 | 30.9 | 30.9 | 948.0 | 31.1 | 31.4 | 233.5 | 2952.7 | 5 | 0 |
 | Gearwell 2000 | tableau-hyper-agg-engine | 2.8 | 2.8 | 2.8 | 9.9 | 3.3 | 2.9 | 54.4 | 177.2 | 7 | 0 |
+| Gearwell 5000 | studio-rolled | — | — | — | — | — | — | — | — | 0 | 8 |
+| Gearwell 5000 | tableau-hyper-agg-engine | — | — | — | — | — | — | — | — | 0 | 8 |
+
+Gearwell 5000 was not run on BEAST: its generator reached 12.6 GB with BEAST's free memory at
+1.5 GB and the pagefile pushing C: toward its floor, so it was stopped (rows say so). DERPY, with
+more memory, measured Studio at 5000.
 
 ### Dashboard load on BEAST
 

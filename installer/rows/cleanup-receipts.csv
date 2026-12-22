@@ -130,3 +130,5 @@ when,path,bytes,kind,why,how_to_restore
 2026-12-22T19:49Z,bench/beast/bi-h2h/g1000,719335424,bench-rung,BI ladder rung whose generation ran out of DuckDB memory at 6 GB; regenerated with 4 threads and 8 GB (P63),python modules/timelines/bi_data.py <dir>/g1000 1000
 2026-12-22T20:21Z,bench/beast/bi-h2h/g2000,1437872128,bench-rung,BI ladder rung whose generation ran out of DuckDB memory at 8 GB; regenerated with 2 threads and 10 GB (P63),python modules/timelines/bi_data.py <dir>/g2000 2000
 2026-12-22T20:45Z,bench/beast/bi-h2h/g5000,0,bench-rung,BI ladder rung just started when the ladder was paused for the dashboard-load test; regenerated afterwards (P63),python modules/timelines/bi_data.py <dir>/g5000 5000
+2026-12-22T21:30Z,bench/beast/bi-h2h/g5000,3957525892,bench-rung,BI ladder rung stopped mid-generation for memory safety on BEAST (P63),python modules/timelines/bi_data.py <dir>/g5000 5000 on a box with more free memory
+2026-12-22T21:30Z,bench/beast/bi-h2h/tmp,9163505664,temp,DuckDB spill files left by stopped generator runs (P63),none needed: scratch

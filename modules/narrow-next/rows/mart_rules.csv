@@ -7,3 +7,4 @@ M5,drop,coverage_in_set < 5%,Almost nobody in the set has it
 M6,drop,the field is restricted for the person (rights rows),Not yours to see; the mart page says one field was left out for rights without naming it
 M7,keep,the field was used in the narrowing,The person already cares about it
 M8,drop,a field the flag's expression fixes to one value,Already decided by the narrowing (the mart's scope says so)
+M9,drop,no applicable keep rule,No distinguishing signal or required role in this view

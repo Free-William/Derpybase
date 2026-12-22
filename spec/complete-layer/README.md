@@ -33,6 +33,9 @@ The words are in the [glossary](../../docs/05-glossary.md): complete and incompl
 | CL10 | Two routes between the same kinds are refused, never broken by length | built | [`t15_polyglot_every_architecture_agrees`](../../kernel/test_semantic_layer.py) |  |
 | CL11 | Explain any single number: for one cell of an answer, the facts behind it, each with its trace | gap |  | Not built; first stab offered in CHALLENGE.md round B |
 | CL12 | Ask basically any question that can be turned into math, while seeing how the data flows and where it came from | partial | [`t8_formulas`](../../kernel/test_semantic_layer.py) | The planner takes equality filters only, and sums, distinct counts and stitched ratios; ranges, windows, percentiles and averages over a chosen locality aren't compiled yet |
+| CLD1 | Explain which values could become possible by changing one selection | gap |  | For each readable value compare governed tall keys under all selections and with only its field cleared. Preserve the selection flag separately. A selected bread with a produce-only filter stays selected and excluded. A different produce item may be an alternative. Never clear rights. |
+| CLD2 | Remember an explicit interpretation of a search token within a model | gap |  | Store token, chosen field ID, user and model revision after a choice at Q1. Recheck readability and scope before resolving. A saved billing date must not silently select service date in another model or expose a revoked field. |
+| CLD3 | Declare null matching per lookup key | gap |  | Add a null policy per relationship key. Witness generated lookups against tall matches. By default two absent keys never match. If null matching is explicit, two candidate null rows must trigger a conflict for a scalar lookup. Held keys always stay out. |
 <!-- complete-layer:requirements:end -->
 
 ## Any question that can be turned into math
@@ -41,7 +44,7 @@ The capability test asks for basically any question that can be turned into math
 
 <!-- complete-layer:math:start -->
 <!-- Drawn from spec/complete-layer/rows by spec/complete-layer/build.py. Change the rows and rerun. -->
-10 kinds of question: 2 built, 8 gaps.
+12 kinds of question: 2 built, 10 gaps.
 
 | | Question kind | Example | Status | How as rows | Known-bad case | Shown by |
 |---|---|---|---|---|---|---|
@@ -55,6 +58,8 @@ The capability test asks for basically any question that can be turned into math
 | M8 | Semi-additive measures | members on the last day of each month | gap | additivity semi_additive with a period_rule row (last, first, average over the period); sums across other dimensions, picks within time | summing a balance across months is refused |  |
 | M9 | Nested aggregates (level of detail) | average of each member's total paid, by plan | gap | an inner grain row (fixed on member) answered as its own governed result, then aggregated again; the inner result carries its own receipt | an inner grain finer than the surface holds steps the surface aside |  |
 | M10 | Aggregate locality | average member age across claims counted per member | gap | a locality row naming the kind whose distinct rows a measure runs over (as Malloy requires across joins) | a measure crossing a one-to-many path without a locality row is refused |  |
+| MD1 | Remove an outer grouping inside a nested calculation | city share of product sales across regions | gap | Keep a stack of grouping field IDs. Recompute a governed tall denominator dropping only the named outer level, retaining filters. [Malloy ungrouped aggregates](https://docs.malloydata.dev/documentation/language/ungrouped-aggregates) | With outer region and inner product and city, keep product only. Sales of 10 and 30 across regions give the first city 25%. Another product worth 60 must not dilute it to 10%. |  |
+| MD2 | Grouped variance | dispersion of claim amounts by plan | gap | Declare the population or sample convention on a numeric measure. Witness each group against tall observations before serving merged moments. [ThoughtSpot grouped functions](https://docs.thoughtspot.com/cloud/26.11.0.cl/formula-reference) | Values 2 and 4 give population variance 1 and sample variance 2. One value gives population variance 0 and blank sample variance. |  |
 <!-- complete-layer:math:end -->
 
 ## Every architecture, and how far it's built

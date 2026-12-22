@@ -1,0 +1,26 @@
+at,by,item,attr,value
+2026-12-13T00:25:00Z,antigravity/derpy,fork:b20-unsure-handling,ask,"When a reviewer answers Unsure on a clarifying case, should the definition stall on the fixed panel or adaptively pivot to another conflicting row?"
+2026-12-13T00:25:00Z,antigravity/derpy,fork:b20-unsure-handling,where,modules/definition-asks
+2026-12-13T00:25:00Z,antigravity/derpy,fork:b20-unsure-handling,area,definition-asks
+2026-12-13T00:25:00Z,antigravity/derpy,fork:b20-unsure-handling,stakes,reversible
+2026-12-13T00:25:00Z,antigravity/derpy,fork:b20-unsure-handling,origin,live
+2026-12-13T00:25:00Z,antigravity/derpy,fork:b20-unsure-handling,status,open
+2026-12-13T00:25:00Z,antigravity/derpy,fork:b20-unsure-handling/static-panel,label,"Fixed minimal panel only (Bo, Cy); any Unsure keeps the question open"
+2026-12-13T00:25:00Z,antigravity/derpy,fork:b20-unsure-handling/static-panel,depth,tried
+2026-12-13T00:25:00Z,antigravity/derpy,fork:b20-unsure-handling/static-panel,evidence,modules/definition-asks/rows/fork_trials.csv
+2026-12-13T00:25:00Z,antigravity/derpy,fork:b20-unsure-handling/static-panel,result,"Matches the Who counts sheet, but stalls in 4/4 Rev 1 single-Unsure scenarios and 5/5 open Rev 2 scenarios even when hold-out row Dee cleanly separates the remaining rules."
+2026-12-13T00:25:00Z,antigravity/derpy,fork:b20-unsure-handling/static-panel,verdict,data
+2026-12-13T00:26:00Z,antigravity/derpy,fork:b20-unsure-handling/adaptive-pivot,label,"Adaptive pivot-on-unsure: rank unanswered conflicting rows by split entropy and surface Dee when it separates the remaining rules"
+2026-12-13T00:26:00Z,antigravity/derpy,fork:b20-unsure-handling/adaptive-pivot,depth,built
+2026-12-13T00:26:00Z,antigravity/derpy,fork:b20-unsure-handling/adaptive-pivot,evidence,modules/definition-asks/rows/fork_trials.csv
+2026-12-13T00:26:00Z,antigravity/derpy,fork:b20-unsure-handling/adaptive-pivot,evidence,modules/definition-asks/asks.py
+2026-12-13T00:26:00Z,antigravity/derpy,fork:b20-unsure-handling/adaptive-pivot,result,"Resolves 2/4 (50%) Rev 1 single-Unsure stalls (F02, F03) and 2/5 (40%) open Rev 2 stalls (F07, F09) via Dee without forcing a guess on the uncertain case, and stays honestly open when no other row separates the remaining rules."
+2026-12-13T00:26:00Z,antigravity/derpy,fork:b20-unsure-handling/synthetic-witness,label,"Synthesize a new hypothetical witness via distinguish_pair() whenever no existing row separates the remaining rules"
+2026-12-13T00:26:00Z,antigravity/derpy,fork:b20-unsure-handling/synthetic-witness,depth,sketched
+2026-12-13T00:26:00Z,antigravity/derpy,fork:b20-unsure-handling/synthetic-witness,evidence,modules/definition-asks/asks.py
+2026-12-13T00:26:00Z,antigravity/derpy,fork:b20-unsure-handling/synthetic-witness,verdict,saved
+2026-12-13T00:26:00Z,antigravity/derpy,fork:b20-unsure-handling/synthetic-witness,revisit_if,"When real sparse datasets have no natural row separating a newly arrived interpretation; distinguish_pair() already backs empty-witness reruns in asks.py."
+2026-12-13T00:27:00Z,antigravity/derpy,fork:b20-unsure-handling,chose,adaptive-pivot
+2026-12-13T00:27:00Z,antigravity/derpy,fork:b20-unsure-handling,why,"Cuts single-Unsure stalls in half on real rows while preserving strict neutrality and zero forced guesses; synthetic witness generation stays wired as a fallback on empty-witness reruns."
+2026-12-13T00:27:00Z,antigravity/derpy,fork:b20-unsure-handling,status,chosen
+2026-12-13T00:27:00Z,antigravity/derpy,fork:b20-unsure-handling/adaptive-pivot,verdict,chosen

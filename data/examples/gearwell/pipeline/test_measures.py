@@ -63,9 +63,10 @@ def build():
 
 
 def edge_cases():
-    """Adversarial regression cases: multi-year hospice, Unicode/non-ISO registry matching, E09 non-collapse,
-    GW-RET30 AMA/PSY/same-day readmit, GW-PQI05 CF exclusion + 40+ denominator + exact birthday age,
-    m_lines resend dedupe, partial-feed ensure_raw(), and B42 final-drop renewal vs B14 retro-term."""
+    """Adversarial regression cases: multi-year hospice, Unicode/non-ISO registry matching, NULL/blank/ambiguous
+    name-DOB guards, SQL NULL absent IDs in E06/E07, E09 non-collapse, GW-RET30 AMA/PSY/same-day readmit,
+    GW-PQI05 CF exclusion + 40+ denominator + exact birthday age, m_lines resend dedupe, partial-feed ensure_raw(),
+    and B42 final-drop renewal vs start-date correction, B14 retro-term, and returning-member gaps."""
     out = []
 
     # 1. Multi-year hospice excludes middle calendar year (2023)
@@ -107,6 +108,41 @@ def edge_cases():
         ("E06 counts Unicode name matches and E07 counts only true unmatched", (ev["E06"], ev["E07"]), (2, 2)),
         ("E09 counts matched duplicates across sites without collapsing unmatched rows", ev["E09"], 1),
         ("E01 deduplicates resent B03 CCLF5 rows sharing cur_clm_uniq_id", ev["E01"], 1),
+    ]
+    db.close()
+
+    # 2b. Absent/blank name or invalid DOB never matches; ambiguous name+DOB is held; SQL NULL absent IDs keep E06/E07 exact
+    db = db_with_tables()
+    measures(db, False)
+    db.execute("INSERT INTO c_member (medicaid_id, dob, death) VALUES ('M_NULL', '1940-01-14', ''), ('M_OK', '1950-02-03', ''), ('M_DUP1', '1955-05-05', ''), ('M_DUP2', '1955-05-05', '')")
+    db.execute("INSERT INTO c_mbi (mbi, member) VALUES ('MBI_OK', 'M_OK')")
+    for mid in ("M_NULL", "M_OK", "M_DUP1", "M_DUP2"):
+        db.executemany("INSERT INTO c_member_month VALUES (?, ?)", months(mid, "2024-10", "2025-03"))
+    # Roster: M_NULL has SQL NULL names; M_OK has valid name; M_DUP1 & M_DUP2 share name+DOB (ambiguous)
+    db.execute("INSERT INTO raw_MCD_ROSTER (medicaid_id, last_name, first_name, dob) VALUES "
+               "('M_NULL', NULL, NULL, '1940-01-14'), ('M_OK', 'Sprocket', 'Tilda', '1950-02-03'), "
+               "('M_DUP1', 'Twin', 'Bot', '1955-05-05'), ('M_DUP2', 'TWIN', 'BOT', '1955-05-05')")
+    # Registry 1: NULL names + matching DOB -> must NOT match M_NULL
+    db.execute("INSERT INTO raw_IMMUNIZ (registry_record_id, member_medicaid_id, mbi, last_name, first_name, birth_date, admin_date) "
+               "VALUES ('N1', '', '', NULL, NULL, '1940-01-14', '2024-10-07')")
+    # Registry 2: SQL NULL absent IDs + valid unique name/DOB -> must match M_OK and count in E06 (no NOT IN NULL trap)
+    db.execute("INSERT INTO raw_IMMUNIZ (registry_record_id, member_medicaid_id, mbi, last_name, first_name, birth_date, admin_date) "
+               "VALUES ('N2', NULL, NULL, 'SPROCKET', 'Tilda', '1950-02-03', '2024-10-08')")
+    # Registry 3: SQL NULL absent IDs + unknown person -> must count in E07
+    db.execute("INSERT INTO raw_IMMUNIZ (registry_record_id, member_medicaid_id, mbi, last_name, first_name, birth_date, admin_date) "
+               "VALUES ('N3', NULL, NULL, 'Unknown', 'Nobody', '1970-01-01', '2024-10-09')")
+    # Registry 4: Ambiguous name+DOB (matches both M_DUP1 and M_DUP2) -> must be HELD (not attributed, E15 = 1)
+    db.execute("INSERT INTO raw_IMMUNIZ (registry_record_id, member_medicaid_id, mbi, last_name, first_name, birth_date, admin_date) "
+               "VALUES ('N4', NULL, NULL, 'Twin', 'Bot', '1955-05-05', '2024-10-10')")
+    res = {(r["measure"], r["variant"], r["year"]): r for r in measures(db, False)}
+    ev = {r["evidence"]: r["value"] for r in measure_evidence(db)}
+    matched_mems = sorted(r[0] for r in db.execute("SELECT member FROM m_imm"))
+    out += [
+        ("NULL names never match on DOB alone and ambiguous name+DOB is held", matched_mems, ["M_OK"]),
+        ("SQL NULL absent IDs keep E06/E07/E15 exact without NOT IN NULL collapse",
+         (ev["E03"], ev["E04"], ev["E05"], ev["E06"], ev["E07"], ev["E15"], ev["E09"]), (4, 0, 0, 1, 2, 1, 0)),
+        ("GW-FLU credits only the unambiguously matched shot (M_OK)",
+         res[("GW-FLU", "claims + registry", "2025")]["numerator"], 1),
     ]
     db.close()
 
@@ -205,16 +241,32 @@ def edge_cases():
     db.execute(ins, ("GAPM", "2024-01-01", "2024-04-30", "2024-05"))
     for mo in range(9, 13):
         db.execute(ins, ("GAPM", "2024-09-01", "9999-12-31", "2024-%02d" % mo))
+    # Start-date correction member: Jan-Mar start 2024-01-01, Apr corrects start to 2024-02-01 (all open-ended)
+    for mo in range(1, 4):
+        db.execute(ins, ("CORR", "2024-01-01", "9999-12-31", "2024-%02d" % mo))
+    db.execute(ins, ("CORR", "2024-02-01", "9999-12-31", "2024-04"))
+    # Returning member (PR 964) who also hits B42 in final drop: Jan-Mar closed, returns Sep-Nov, B42 Dec 2
+    for mo in range(1, 4):
+        db.execute(ins, ("RET_B42", "2024-01-01", "9999-12-31", "2024-%02d" % mo))
+    db.execute(ins, ("RET_B42", "2024-01-01", "2024-03-31", "2024-04"))
+    for mo in range(9, 12):
+        db.execute(ins, ("RET_B42", "2024-09-01", "9999-12-31", "2024-%02d" % mo))
+    db.execute(ins, ("RET_B42", "2024-12-02", "9999-12-31", "2024-12"))
     conform = {r["step"]: r["sql"] for r in rows("conform.csv")}
     for step in ("member_span", "member", "member_month"):
         for s in statements(conform[step]):
             db.execute(s)
     mm = lambda m: [r[0] for r in db.execute("SELECT ym FROM c_member_month WHERE member = ? ORDER BY ym", (m,))]  # noqa: E731
+    corr_spans = db.execute("SELECT start, stop FROM c_member_span WHERE medicaid_id = 'CORR' ORDER BY start").fetchall()
     out += [
         ("B42 day-late renewal in final drop preserves all 12 coverage months", len(mm("B42M")), 12),
         ("B14 retro-termination stays closed at 3 months", mm("B14M"), ["2024-01", "2024-02", "2024-03"]),
         ("B42 before a termination does not fill a subsequent 4-month coverage gap",
          mm("GAPM"), ["2024-01", "2024-02", "2024-03", "2024-04", "2024-09", "2024-10", "2024-11", "2024-12"]),
+        ("start-date correction (Jan 1 -> Feb 1 in Apr) does not revive Jan or overlap Feb-Mar",
+         (corr_spans, mm("CORR")[:3]), ([("2024-02-01", None)], ["2024-02", "2024-03", "2024-04"])),
+        ("PR 964 returning-member pre-gap months and final-drop B42 both survive without filling gap",
+         mm("RET_B42"), ["2024-01", "2024-02", "2024-03", "2024-09", "2024-10", "2024-11", "2024-12"]),
     ]
     db.close()
 

@@ -1,15 +1,16 @@
 evidence,buster,what,sql
 E01,B46,telehealth lines under the new code GWEM214,SELECT count(*) FROM m_lines WHERE code = 'GWEM214'
 E02,B46,follow-up visits the 2023 code list misses (GW-FUP30),SELECT (SELECT count(*) FROM a_measure WHERE measure = 'GW-FUP30' AND variant = 'claims' AND side = 'pipeline' AND met = 1) - (SELECT count(*) FROM a_measure WHERE measure = 'GW-FUP30' AND variant = '2023 code list' AND side = 'pipeline' AND met = 1)
-E03,B47,immunization registry records landed,SELECT count(*) FROM raw_IMMUNIZ WHERE _held IS NULL
-E04,B47,registry records matched by Medicaid id,SELECT count(*) FROM raw_IMMUNIZ r WHERE r._held IS NULL AND r.member_medicaid_id IN (SELECT medicaid_id FROM c_member)
-E05,B47,registry records matched by MBI only,SELECT count(*) FROM raw_IMMUNIZ r WHERE r._held IS NULL AND r.member_medicaid_id NOT IN (SELECT medicaid_id FROM c_member) AND r.mbi IN (SELECT mbi FROM c_mbi)
-E06,B47,registry records matched by name and birth date only,"SELECT count(*) FROM raw_IMMUNIZ r WHERE r._held IS NULL AND r.member_medicaid_id NOT IN (SELECT medicaid_id FROM c_member) AND r.mbi NOT IN (SELECT mbi FROM c_mbi) AND EXISTS (SELECT 1 FROM m_names n WHERE n.last = ulower(r.last_name) AND n.first = ulower(r.first_name) AND n.dob = coalesce(nd(r.birth_date), r.birth_date))"
-E07,B47,registry records that match nobody,"SELECT count(*) FROM raw_IMMUNIZ r WHERE r._held IS NULL AND r.member_medicaid_id NOT IN (SELECT medicaid_id FROM c_member) AND r.mbi NOT IN (SELECT mbi FROM c_mbi) AND NOT EXISTS (SELECT 1 FROM m_names n WHERE n.last = ulower(r.last_name) AND n.first = ulower(r.first_name) AND n.dob = coalesce(nd(r.birth_date), r.birth_date))"
+E03,B47,immunization registry records landed,SELECT count(*) FROM m_imm_match
+E04,B47,registry records matched by Medicaid id,SELECT count(*) FROM m_imm_match WHERE match_via = 'medicaid_id'
+E05,B47,registry records matched by MBI only,SELECT count(*) FROM m_imm_match WHERE match_via = 'mbi'
+E06,B47,registry records matched by name and birth date only,SELECT count(*) FROM m_imm_match WHERE match_via = 'name_dob'
+E07,B47,registry records that match nobody,SELECT count(*) FROM m_imm_match WHERE match_via = 'unmatched'
 E08,B47,registry records for a shot the plan already had a claim for,"SELECT count(*) FROM m_imm i WHERE EXISTS (SELECT 1 FROM m_lines l JOIN g_codes g ON g.code = l.code AND g.code_set = 'FLU' AND l.day >= coalesce(nullif(g.valid_from,''), '0000') AND l.day <= coalesce(nullif(g.valid_to,''), '9999') WHERE l.member = i.member AND l.day = i.day)"
-E09,B47,registry records sent twice (same member and day),"SELECT (SELECT count(*) FROM raw_IMMUNIZ r WHERE r._held IS NULL AND coalesce((SELECT c.medicaid_id FROM c_member c WHERE c.medicaid_id = nullif(r.member_medicaid_id,'')), (SELECT b.member FROM c_mbi b WHERE b.mbi = nullif(r.mbi,'')), (SELECT n.member FROM m_names n WHERE n.last = ulower(r.last_name) AND n.first = ulower(r.first_name) AND n.dob = coalesce(nd(r.birth_date), r.birth_date))) IS NOT NULL) - (SELECT count(*) FROM m_imm)"
+E09,B47,registry records sent twice (same member and day),SELECT (SELECT count(*) FROM m_imm_match WHERE member IS NOT NULL) - (SELECT count(*) FROM m_imm)
 E10,B47,registry records reported more than 200 days after the shot,SELECT count(*) FROM raw_IMMUNIZ WHERE _held IS NULL AND julianday(reported_date) - julianday(admin_date) > 200
 E11,B49,chart review members sampled (all years),SELECT count(*) FROM m_chart
 E12,B49,sampled members who fail the measure's enrollment rule or exclusions,SELECT count(*) FROM m_chart c WHERE NOT EXISTS (SELECT 1 FROM a_measure a WHERE a.measure = 'GW-DEP' AND a.variant = 'claims' AND a.side = 'pipeline' AND a.unit = c.member AND a.year = c.year AND a.excluded = 0)
 E13,B49,measure-years where the oversample ran out before 411,SELECT count(*) FROM (SELECT year FROM a_measure WHERE measure = 'GW-DEP' AND variant = 'hybrid' AND side = 'pipeline' GROUP BY year HAVING count(*) < 411)
 E14,B48,screenings the chart review found that no claim shows,"SELECT count(*) FROM m_chart c WHERE c.finding = 'screening found' AND NOT EXISTS (SELECT 1 FROM m_lines l JOIN g_codes g ON g.code = l.code AND g.code_set = 'DEPSCR' AND l.day >= coalesce(nullif(g.valid_from,''), '0000') AND l.day <= coalesce(nullif(g.valid_to,''), '9999') WHERE l.member = c.member AND substr(l.day,1,4) = c.year)"
+E15,B47,registry records held for ambiguous name and birth date,SELECT count(*) FROM m_imm_match WHERE match_via = 'ambiguous'

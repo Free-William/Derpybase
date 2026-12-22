@@ -1,0 +1,1153 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0. */
+/* Derpy's Den: two heavily different papercraft looks from one row set (diorama + shadowbox). */
+
+:root {
+  --ink: #1f1a17;
+  --ink-muted: #4b3d33;
+  --paper: #efe2c4;
+  --paper-card: #faf3e3;
+  --paper-edge: #c8b287;
+  --cinnabar: #9e2a1f;
+  --cinnabar-bright: #c4392b;
+  --gold: #d99a3a;
+  --gold-bright: #ffd21f;
+  --pine: #2e5136;
+  --sky-top: #cfe2ec;
+  --sky-bot: #efe6cf;
+  --chrome-bg: rgba(246, 236, 214, 0.96);
+  --chrome-border: #bfa87e;
+  --panel-bg: #faf3e3;
+  --badge-bg: #9e2a1f;
+  --badge-fg: #ffffff;
+  --synth-bg: #2c4a7a;
+  --synth-fg: #ffffff;
+  --focus-ring: #1d2bd6;
+  --ease-main: cubic-bezier(.2, .7, .2, 1);
+  --shadow-far: 0 2px 5px rgba(31, 26, 23, 0.16);
+  --shadow-mid: 0 5px 12px rgba(31, 26, 23, 0.22);
+  --shadow-near: 0 10px 22px rgba(31, 26, 23, 0.30);
+}
+
+body[data-look="shadowbox"] {
+  --ink: #f6ecd6;
+  --ink-muted: #d8ccb4;
+  --paper: #161221;
+  --paper-card: #221c30;
+  --paper-edge: #57486d;
+  --cinnabar: #b52d20;
+  --cinnabar-bright: #e0523f;
+  --gold: #ffd21f;
+  --gold-bright: #ffd21f;
+  --pine: #6fa476;
+  --sky-top: #0c0a18;
+  --sky-bot: #1f1833;
+  --chrome-bg: rgba(22, 18, 33, 0.95);
+  --chrome-border: #5a4b72;
+  --panel-bg: #1c1729;
+  --badge-bg: #b52d20;
+  --badge-fg: #ffffff;
+  --synth-bg: #ffd21f;
+  --synth-fg: #161221;
+  --focus-ring: #ffd21f;
+  --ease-main: cubic-bezier(.34, 1.56, .64, 1);
+  --shadow-far: 0 2px 10px rgba(0, 0, 0, 0.55);
+  --shadow-mid: 0 6px 18px rgba(0, 0, 0, 0.68), 0 0 18px rgba(255, 210, 31, 0.16);
+  --shadow-near: 0 12px 28px rgba(0, 0, 0, 0.8), 0 0 24px rgba(224, 82, 63, 0.22);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: "Segoe UI", "Trebuchet MS", system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+  background: linear-gradient(180deg, var(--sky-top), var(--sky-bot));
+}
+
+.svg-defs { position: absolute; width: 0; height: 0; pointer-events: none; }
+
+/* ---- Top and bottom chrome (fades in screensaver mode) ---- */
+.den-chrome {
+  transition: opacity 0.45s var(--ease-main), transform 0.45s var(--ease-main);
+}
+
+body.screensaver .den-chrome {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-10px);
+}
+
+body.screensaver .den-footer {
+  transform: translateY(10px);
+}
+
+.den-topbar {
+  position: relative;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--chrome-bg);
+  border-bottom: 2px solid var(--chrome-border);
+  box-shadow: var(--shadow-far);
+}
+
+.brand-block {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.paper-seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  background: var(--badge-bg);
+  color: var(--badge-fg);
+  font-weight: 800;
+  font-size: 16px;
+  border: 2px solid var(--paper-edge);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.den-title {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+}
+
+.den-subtitle {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.room-tabs, .doors-bar, .controls-bar, .look-switch {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.paper-btn {
+  appearance: none;
+  border: 1.5px solid var(--chrome-border);
+  background: var(--paper-card);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 9px;
+  border-radius: 5px;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--chrome-border);
+  transition: transform 0.16s var(--ease-main), box-shadow 0.16s var(--ease-main), background 0.16s ease;
+}
+
+.paper-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.paper-btn:active {
+  transform: scale(0.97);
+}
+
+.paper-btn.is-active,
+.paper-btn[aria-pressed="true"] {
+  background: var(--badge-bg);
+  color: var(--badge-fg);
+  border-color: var(--badge-bg);
+}
+
+.paper-btn:focus-visible,
+.den-object:focus-visible,
+.den-door:focus-visible,
+.door-return-tab:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.door-chip {
+  min-width: 30px;
+  text-align: center;
+  font-weight: 800;
+}
+
+.demo-banner {
+  position: relative;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 14px;
+  font-size: 12px;
+  background: var(--paper-card);
+  border-bottom: 1.5px dashed var(--chrome-border);
+}
+
+.demo-banner[hidden] { display: none; }
+
+.demo-tag, .synth-badge, .held-badge {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--synth-bg);
+  color: var(--synth-fg);
+  text-decoration: none;
+}
+
+.held-badge {
+  background: var(--badge-bg);
+  color: var(--badge-fg);
+}
+
+.demo-banner a, .panel-meta a, .den-hover-card a {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* ---- Stage & Dollhouse ---- */
+.den-stage-wrap {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 90px);
+  display: flex;
+  overflow: hidden;
+}
+
+.den-viewport {
+  position: relative;
+  flex: 1 1 auto;
+  height: 100%;
+  overflow: hidden;
+  perspective: 1400px;
+}
+
+.den-house {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.65s var(--ease-main);
+  will-change: transform;
+}
+
+/* In shadowbox look: fixed stage showing all rooms with subtle 3-D mouse tilt */
+body[data-look="shadowbox"] .den-house {
+  width: 100% !important;
+  padding: 26px 22px 18px;
+  transition: transform 0.22s ease-out;
+}
+
+/* In diorama look: wide side-scrolling cut-paper shoebox */
+body[data-look="diorama"] .den-house {
+  padding: 36px 32px 18px;
+}
+
+.den-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.sky-orb {
+  position: absolute;
+  top: 18px;
+  right: 8%;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #f6c400;
+  box-shadow: 0 0 28px rgba(246, 196, 0, 0.55);
+  transition: transform 0.4s var(--ease-main), background 0.4s ease;
+}
+
+body[data-look="shadowbox"] .sky-orb {
+  background: #f6ecd6;
+  box-shadow: 0 0 36px rgba(255, 210, 31, 0.5), inset -12px -4px 0 #d5c5a3;
+}
+
+.sky-cloud {
+  position: absolute;
+  top: 24px;
+  width: 110px;
+  height: 30px;
+  border-radius: 20px;
+  background: rgba(255, 250, 240, 0.8);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+body[data-look="shadowbox"] .sky-cloud {
+  background: rgba(90, 78, 122, 0.42);
+}
+
+.den-roof {
+  position: relative;
+  z-index: 5;
+  height: 44px;
+  margin-bottom: -4px;
+  background: repeating-linear-gradient(
+    90deg,
+    #8b3b2c 0px,
+    #8b3b2c 34px,
+    #772f22 34px,
+    #772f22 38px
+  );
+  clip-path: polygon(2% 100%, 9% 0%, 91% 0%, 98% 100%);
+  border-bottom: 4px solid #5c2218;
+  box-shadow: var(--shadow-mid);
+}
+
+body[data-look="shadowbox"] .den-roof {
+  background: repeating-linear-gradient(
+    90deg,
+    #1f182f 0px,
+    #1f182f 34px,
+    #2d2142 34px,
+    #2d2142 38px
+  );
+  border-bottom-color: #e0523f;
+  box-shadow: 0 4px 20px rgba(224, 82, 63, 0.35);
+}
+
+.den-rooms {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  height: calc(100% - 48px);
+  border: 4px solid var(--paper-edge);
+  border-radius: 4px;
+  background: var(--paper);
+  box-shadow: var(--shadow-near);
+  overflow: hidden;
+}
+
+body[data-look="shadowbox"] .den-rooms {
+  border-color: #6b568a;
+  box-shadow: 0 0 42px rgba(255, 210, 31, 0.14), inset 0 0 36px rgba(224, 82, 63, 0.14);
+}
+
+.den-room {
+  position: relative;
+  flex-shrink: 0;
+  height: 100%;
+  border-right: 3px solid var(--paper-edge);
+  overflow: hidden;
+}
+
+.den-room:last-child { border-right: none; }
+
+body[data-look="shadowbox"] .den-room {
+  flex: 1 1 0 !important;
+  width: auto !important;
+  border-right-color: #3f3354;
+}
+
+/* Subtle cut-paper wallpaper + baseboard + floor */
+.room-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 50% 42%, rgba(255, 240, 200, 0.18), transparent 66%),
+    repeating-linear-gradient(90deg, transparent 0 46px, rgba(31, 26, 23, 0.03) 46px 47px);
+}
+
+body[data-look="shadowbox"] .room-backdrop {
+  background-image:
+    radial-gradient(circle at 50% 48%, rgba(255, 210, 31, 0.17), rgba(224, 82, 63, 0.08) 45%, transparent 72%),
+    repeating-linear-gradient(90deg, transparent 0 46px, rgba(255, 210, 31, 0.04) 46px 47px);
+}
+
+.room-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22%;
+  background: linear-gradient(180deg, rgba(107, 74, 46, 0.25), rgba(107, 74, 46, 0.42));
+  border-top: 2px solid rgba(31, 26, 23, 0.18);
+  pointer-events: none;
+}
+
+body[data-look="shadowbox"] .room-floor {
+  background: linear-gradient(180deg, rgba(16, 12, 26, 0.72), rgba(10, 8, 18, 0.94));
+  border-top-color: rgba(255, 210, 31, 0.28);
+}
+
+.room-label {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  z-index: 22;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--paper-card);
+  color: var(--ink);
+  border: 1.5px solid var(--paper-edge);
+  box-shadow: var(--shadow-far);
+}
+
+/* ---- Parallax Layers inside each room ---- */
+.room-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.room-layer[data-layer="sky"]   { z-index: 2; }
+.room-layer[data-layer="far"]   { z-index: 6; }
+.room-layer[data-layer="mid"]   { z-index: 12; }
+.room-layer[data-layer="stage"] { z-index: 16; }
+.room-layer[data-layer="near"]  { z-index: 20; }
+
+/* Specific decorative papercraft room details */
+.den-room[data-room="garden"] .room-floor {
+  background: linear-gradient(180deg, #4f7f57 0%, #3a6140 60%, #2e4c32 100%);
+  border-top: 3px dashed #7bb07f;
+}
+
+body[data-look="shadowbox"] .den-room[data-room="garden"] .room-floor {
+  background: linear-gradient(180deg, #1b3022 0%, #101e15 100%);
+  border-top-color: #6fa476;
+}
+
+.den-room[data-room="lounge"] .room-floor::after {
+  content: "";
+  position: absolute;
+  left: 26%;
+  right: 26%;
+  top: 18%;
+  height: 52%;
+  border-radius: 999px;
+  background: repeating-linear-gradient(90deg, rgba(196, 57, 43, 0.25) 0 10px, rgba(217, 154, 58, 0.25) 10px 20px);
+  border: 2px dashed rgba(158, 42, 31, 0.35);
+}
+
+.den-room[data-room="kitchen"] .room-backdrop::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 42%;
+  height: 16%;
+  background-image: linear-gradient(90deg, rgba(107, 74, 46, 0.10) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(107, 74, 46, 0.10) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+body[data-look="shadowbox"] .den-room::before {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 34px;
+  height: 2px;
+  z-index: 21;
+  pointer-events: none;
+  background: radial-gradient(circle, #ffd21f 35%, transparent 45%) repeat-x;
+  background-size: 28px 6px;
+  opacity: 0.72;
+}
+
+/* ---- Papercraft Objects ---- */
+.den-object {
+  position: absolute;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6px 7px;
+  border-radius: 6px;
+  border: 2px solid var(--paper-edge);
+  background: var(--paper-card);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  transform-origin: center bottom;
+  transition: transform 0.22s var(--ease-main), box-shadow 0.22s var(--ease-main), border-color 0.2s ease;
+  box-shadow: var(--obj-shadow, var(--shadow-mid));
+  min-width: 90px;
+  min-height: 70px;
+}
+
+body[data-look="shadowbox"] .den-object {
+  min-width: 0;
+  min-height: 60px;
+  padding: 5px 6px;
+}
+
+body[data-look="shadowbox"] .den-object .obj-head {
+  font-size: 10px;
+}
+
+body[data-look="shadowbox"] .den-object .obj-pill {
+  font-size: 9px;
+  padding: 1px 4px;
+}
+
+body[data-look="shadowbox"] .den-object .obj-foot {
+  font-size: 9px;
+}
+
+body[data-look="shadowbox"] .den-door {
+  width: 48px;
+  height: 86px;
+  padding-top: 10px;
+}
+
+body[data-look="shadowbox"] .door-plaque {
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+}
+
+body[data-look="shadowbox"] .door-knob {
+  top: 43px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+}
+
+body[data-look="shadowbox"] .door-caption {
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+body[data-look="diorama"] .den-object:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 18px rgba(31, 26, 23, 0.28);
+  border-color: var(--cinnabar);
+}
+
+body[data-look="diorama"] .den-object:active {
+  transform: scale(0.97);
+}
+
+body[data-look="shadowbox"] .den-object {
+  background: rgba(28, 22, 42, 0.92);
+  border-color: #6b588c;
+}
+
+body[data-look="shadowbox"] .den-object:hover {
+  transform: translateY(-4px) scale(1.03);
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 22px rgba(255, 210, 31, 0.42), 0 8px 18px rgba(0, 0, 0, 0.72);
+}
+
+body[data-look="shadowbox"] .den-object:active {
+  transform: scale(0.95);
+}
+
+.obj-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.obj-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.obj-pill {
+  flex-shrink: 0;
+  padding: 1px 5px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 800;
+  background: var(--badge-bg);
+  color: var(--badge-fg);
+}
+
+.obj-viz {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  margin-top: 3px;
+}
+
+.obj-viz svg.suite-svg {
+  width: 100%;
+  height: 100%;
+  min-height: 34px;
+  max-height: 82px;
+  display: block;
+}
+
+.obj-foot {
+  margin-top: 3px;
+  font-size: 10px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Specific object costumes */
+.den-object.obj-tv {
+  border-width: 3px;
+  border-radius: 10px;
+}
+
+.tv-ticker-wrap {
+  width: 100%;
+  overflow: hidden;
+  background: #1f1a17;
+  color: #f6ecd6;
+  border-radius: 3px;
+  padding: 2px 5px;
+  font-size: 10px;
+  font-family: ui-monospace, Consolas, monospace;
+  white-space: nowrap;
+}
+
+.tv-ticker-track {
+  display: inline-block;
+  animation: ticker-scroll 18s linear infinite;
+}
+
+body.reduced-motion .tv-ticker-track {
+  animation: none;
+}
+
+@keyframes ticker-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.tv-quiet-card {
+  background: #2c4a7a;
+  color: #ffffff;
+  border-radius: 4px;
+  padding: 5px;
+  font-size: 10px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.lamp-bulb {
+  width: 24px;
+  height: 24px;
+  margin: 4px auto;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.lamp-bulb.state-green   { background: #f6c400; box-shadow: 0 0 14px rgba(246, 196, 0, 0.85); }
+.lamp-bulb.state-running { background: #e07b24; box-shadow: 0 0 14px rgba(224, 123, 36, 0.85); animation: lamp-flicker 1.2s ease-in-out infinite; }
+.lamp-bulb.state-failed  { background: #3b7dd8; box-shadow: 0 0 14px rgba(59, 125, 216, 0.85); }
+.lamp-bulb.state-neutral { background: #8d9c97; box-shadow: none; }
+
+@keyframes lamp-flicker {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+.window-circle {
+  width: 48px;
+  height: 48px;
+  margin: 2px auto;
+  border-radius: 50%;
+  border: 3px solid var(--paper-edge);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #8ec0dc, #dfeef5);
+  color: #1f1a17;
+}
+
+body[data-look="shadowbox"] .window-circle {
+  background: linear-gradient(180deg, #1b2242, #312554);
+  color: #f6ecd6;
+}
+
+.window-circle.weather-fog {
+  background: linear-gradient(180deg, #98a2a6, #d0d6d8);
+  color: #1f1a17;
+}
+
+.kanban-mini {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  font-size: 10px;
+}
+
+.kanban-lane {
+  background: rgba(128, 110, 90, 0.14);
+  border-radius: 3px;
+  padding: 3px;
+  text-align: center;
+}
+
+.kanban-lane strong {
+  display: block;
+  font-size: 12px;
+}
+
+.fridge-magnets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  justify-content: center;
+  padding: 2px 0;
+}
+
+.magnet-tile {
+  display: inline-block;
+  padding: 2px 5px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 800;
+  background: var(--badge-bg);
+  color: var(--badge-fg);
+  transform: rotate(var(--rot, -2deg));
+}
+
+.gauge-bar {
+  width: 100%;
+  height: 12px;
+  border-radius: 6px;
+  background: rgba(128, 128, 128, 0.28);
+  overflow: hidden;
+  border: 1px solid var(--paper-edge);
+}
+
+.gauge-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #3f6b46, #d99a3a);
+  transition: width 0.35s var(--ease-main);
+}
+
+.trunk-lid {
+  width: 80%;
+  height: 10px;
+  margin: 0 auto 2px;
+  background: #6b4a2e;
+  border-radius: 4px 4px 0 0;
+  transform-origin: left bottom;
+  transition: transform 0.35s var(--ease-main);
+}
+
+.trunk-body {
+  width: 80%;
+  height: 22px;
+  margin: 0 auto;
+  background: #8c6239;
+  color: #ffffff;
+  border-radius: 0 0 4px 4px;
+  font-size: 11px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---- Four Paper Doors A-D (from rows/doors.csv) ---- */
+.den-door {
+  position: absolute;
+  bottom: 22%;
+  width: 58px;
+  height: 102px;
+  pointer-events: auto;
+  border: 2.5px solid var(--paper-edge);
+  border-bottom: 3px solid var(--ink);
+  border-radius: 28px 28px 2px 2px;
+  background: linear-gradient(180deg, #d7b988, #be9863);
+  color: #1f1a17;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 14px;
+  box-shadow: var(--shadow-mid);
+  transform-origin: left center;
+  transition: transform 0.25s var(--ease-main), box-shadow 0.25s var(--ease-main), border-color 0.2s ease;
+}
+
+body[data-look="shadowbox"] .den-door {
+  background: linear-gradient(180deg, #32274c, #221936);
+  color: #ffd21f;
+  border-color: #ffd21f;
+  box-shadow: 0 0 16px rgba(255, 210, 31, 0.28), 0 6px 14px rgba(0, 0, 0, 0.72);
+}
+
+.den-door:hover {
+  transform: perspective(400px) rotateY(-14deg) translateY(-2px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+}
+
+.den-door.is-ajar {
+  transform: perspective(400px) rotateY(-32deg);
+}
+
+.door-plaque {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--paper-card);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  font-weight: 900;
+  font-size: 14px;
+}
+
+.door-knob {
+  position: absolute;
+  right: 8px;
+  top: 56px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffd21f;
+  border: 1.5px solid #1f1a17;
+}
+
+.door-caption {
+  margin-top: auto;
+  margin-bottom: 7px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+/* ---- Derpy Resident (split-pin papercraft kaiju) ---- */
+.den-resident-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 25;
+}
+
+.derpy-actor {
+  position: absolute;
+  bottom: 12%;
+  width: 112px;
+  height: 112px;
+  transform: translateX(-50%);
+  transition: opacity 0.35s ease;
+  will-change: left, transform;
+  filter: drop-shadow(0 8px 6px rgba(31, 26, 23, 0.34));
+}
+
+body[data-look="shadowbox"] .derpy-actor {
+  filter: drop-shadow(0 0 14px rgba(255, 210, 31, 0.55)) drop-shadow(0 8px 10px rgba(0, 0, 0, 0.75));
+}
+
+.derpy-actor.facing-left svg.derpy-svg {
+  transform: scaleX(-1);
+}
+
+.derpy-actor.is-walking svg.derpy-svg {
+  animation: derpy-hop 0.42s ease-in-out infinite alternate;
+}
+
+body.reduced-motion .derpy-actor.is-walking svg.derpy-svg {
+  animation: none;
+}
+
+@keyframes derpy-hop {
+  0% { transform: translateY(0px) rotate(-1.5deg); }
+  100% { transform: translateY(-5px) rotate(1.5deg); }
+}
+
+.derpy-actor.facing-left.is-walking svg.derpy-svg {
+  animation: derpy-hop-left 0.42s ease-in-out infinite alternate;
+}
+
+@keyframes derpy-hop-left {
+  0% { transform: scaleX(-1) translateY(0px) rotate(-1.5deg); }
+  100% { transform: scaleX(-1) translateY(-5px) rotate(1.5deg); }
+}
+
+.derpy-bubble {
+  position: absolute;
+  bottom: 114px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 3px 8px;
+  border-radius: 10px;
+  background: var(--paper-card);
+  color: var(--ink);
+  border: 1.5px solid var(--paper-edge);
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: var(--shadow-far);
+}
+
+/* ---- Right-Hand Panel (strictly <= 30% width, C09) ---- */
+.den-panel {
+  position: relative;
+  z-index: 38;
+  width: 29vw;
+  max-width: 30%;
+  min-width: 250px;
+  height: 100%;
+  background: var(--panel-bg);
+  border-left: 3px solid var(--chrome-border);
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px;
+  overflow-y: auto;
+}
+
+.den-panel[hidden] { display: none; }
+
+.panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1.5px solid var(--chrome-border);
+  padding-bottom: 8px;
+}
+
+.panel-kicker {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.panel-title {
+  margin: 2px 0 0;
+  font-size: 16px;
+}
+
+.panel-meta {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--chrome-border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.panel-body {
+  padding: 10px 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  flex: 1 1 auto;
+}
+
+.panel-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.panel-list li {
+  padding: 6px 8px;
+  border-radius: 5px;
+  border: 1px solid var(--chrome-border);
+  background: var(--paper-card);
+  overflow-wrap: anywhere;
+}
+
+.panel-doors-section {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1.5px solid var(--chrome-border);
+}
+
+.panel-doors-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-top: 6px;
+}
+
+/* ---- Hover Tooltip Card (wraps & clips safely for B03) ---- */
+.den-hover-card {
+  position: fixed;
+  z-index: 60;
+  max-width: 300px;
+  max-height: 220px;
+  overflow: hidden;
+  padding: 9px 11px;
+  border-radius: 6px;
+  background: var(--panel-bg);
+  color: var(--ink);
+  border: 2px solid var(--chrome-border);
+  box-shadow: var(--shadow-near);
+  font-size: 12px;
+  line-height: 1.38;
+  pointer-events: none;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.den-hover-card[hidden] { display: none; }
+
+.hover-title { font-weight: 800; margin-bottom: 3px; }
+.hover-src { margin-top: 5px; font-size: 11px; color: var(--ink-muted); }
+
+/* ---- Shadowbox Radial Ring Menu ---- */
+.radial-menu {
+  position: fixed;
+  z-index: 65;
+  width: 170px;
+  height: 170px;
+  margin-left: -85px;
+  margin-top: -85px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(22, 18, 33, 0.94), rgba(38, 28, 56, 0.88));
+  border: 2px solid #ffd21f;
+  box-shadow: 0 0 28px rgba(255, 210, 31, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px;
+}
+
+.radial-menu[hidden] { display: none; }
+
+.radial-menu .paper-btn {
+  width: 122px;
+  font-size: 11px;
+  text-align: center;
+}
+
+/* ---- Fullscreen Door Overlay (A-D takes + paper return tab) ---- */
+.door-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+}
+
+.door-overlay[hidden] { display: none; }
+
+.door-return-tab {
+  position: fixed;
+  top: 10px;
+  right: 14px;
+  z-index: 110;
+  border: 2px solid var(--ink);
+  background: var(--badge-bg);
+  color: var(--badge-fg);
+  font-weight: 800;
+  font-size: 13px;
+  padding: 8px 14px;
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+
+.door-frame-bar {
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--chrome-bg);
+  border-bottom: 2px solid var(--chrome-border);
+}
+
+.door-iframe {
+  flex: 1 1 auto;
+  width: 100%;
+  border: 0;
+  background: #ffffff;
+}
+
+.door-fallback {
+  padding: 36px;
+  max-width: 640px;
+  margin: auto;
+  background: var(--paper-card);
+  border: 2px solid var(--chrome-border);
+  border-radius: 8px;
+}
+
+/* ---- Footer ---- */
+.den-footer {
+  position: relative;
+  z-index: 40;
+  height: 36px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  background: var(--chrome-bg);
+  border-top: 2px solid var(--chrome-border);
+}
+
+.footer-hints {
+  color: var(--ink-muted);
+  font-size: 11.5px;
+}
+
+/* Studio SVG chart typography inside Den */
+.suite-svg text {
+  fill: var(--ink);
+  font-size: 9px;
+}
+.suite-svg .grid { stroke: var(--paper-edge); stroke-opacity: 0.4; }
+.suite-svg .zebra { fill: rgba(128, 128, 128, 0.08); }
+.suite-svg .zebra0 { fill: transparent; }
+
+/* ---- Reduced motion (C07) ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}

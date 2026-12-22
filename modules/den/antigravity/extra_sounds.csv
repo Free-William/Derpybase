@@ -1,0 +1,9 @@
+id,set,synth,gain,about
+door_creak,paper,"triangle sweep 260->190Hz, 180ms",0.09,"Paper hinge creak when Derpy peeks through a door (activities.csv: door-visit)."
+water,paper,"bandpass noise 1.4k->900Hz, 200ms",0.07,"Watering can trickle for the hojak pine (activities.csv: water-pine)."
+soil,paper,"lowpass noise 600Hz, 110ms",0.07,"Soft soil pat in the garden patch (activities.csv: garden)."
+switch,paper,"sine click 1.2k, 28ms",0.08,"Desk lamp brass toggle click (activities.csv: lamp-switch)."
+dust,paper,"bandpass noise 2.0k, 120ms",0.06,"Feather brush across attic mistake jars (activities.csv: dust-jars)."
+rummage,paper,"noise sweep 800->1.6k, 150ms",0.08,"Rummaging through the paper fork trunk (activities.csv: check-trunk)."
+pin,paper,"noise click hp 2.6k, 24ms",0.08,"Push-pin tap on the kitchen task pinboard (activities.csv: pin-task)."
+fridge,paper,"lowpass thump 180Hz, 90ms",0.08,"Soft fridge door magnet clink (activities.csv: fridge-snack)."

@@ -2487,12 +2487,18 @@ def t63_most_derpish():
     skins = {(r["skin"], r["voice"]) for r in T.most}
     ok({v for _, v in skins} == {"little", "butler"}, "Most Derpish sits over both registers: %s" % sorted(skins))
     lines = lang.render_steps(T, "days in each month", "calendar", "little")
-    most = lang.skin(T, "most", lines)
-    ok(most != lines and lang.unskin(T, "most", most) == lines, "Most Derpish reads differently and back exactly: %s" % most[1])
+    most = lang.skin(T, "most-kid-fun", lines)
+    ok(most != lines and lang.unskin(T, "most-kid-fun", most) == lines, "Most Derpish reads differently and back exactly: %s" % most[1])
     bent = lang.Language()
-    bent.most = [dict(r) for r in bent.most] + [{"skin": "most", "voice": "little", "from": " of ", "to": " ", "why": ""}]
-    ok(any(lang.round_trip(bent, n, s, "little", "most") for (n, s) in bent.programs),
+    bent.most = [dict(r) for r in bent.most] + [{"skin": "most-kid", "voice": "little", "from": " of ", "to": " ", "why": ""}]
+    ok(any(lang.round_trip(bent, n, s, "little", "most-kid") for (n, s) in bent.programs),
        "a Most Derpish swap that drops 'of' is caught: it no longer reads back")
+    home = lang.skin(T, "most-kid-high-fun-hearth", lang.render_steps(T, "families served", "business/food pantry", "butler"))
+    ok(home[0].startswith("Okay okay, go go! First,") and "scribbled for" in home[0],
+       "a home's skin stacks on its branch, which stacks on the base: %s" % home[0])
+    miss = lang.most_misses(T, "most-kid-high-fun", 'First, *boxes*: the "boxes" scribbled for *state*, unless it\'s raining.')
+    ok(miss == ["raining"] and lang.most_misses(T, "most-kid-high-fun", home[0].replace("Okay okay, go go! ", "")) == [],
+       "a word no row maps is named, so it can be logged in rows/most-misses.csv: %s" % miss)
 
 
 def t62_f7_round_words():

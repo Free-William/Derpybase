@@ -1,14 +1,21 @@
 # Most Derpish
 
-Will (2026-12-22) asked for a third register, Most Derpish. It's a human-facing skin that brings back tiny-kaiju "Derpy" energy and maps exactly onto plain Derpish (the little voice) or High Derpish (the butler voice). Models don't need to read it, so it can trade plain wording for charm, but it must never lose context.
+Will (2026-12-22) asked for a third register, Most Derpish. It's a human-facing skin that maps exactly onto plain Derpish (the little voice) or High Derpish (the butler voice). Models don't need to read it, so it can trade exact wording for charm, but it must never lose context.
+
+Will, 20:33Z: no kaiju-specific bits. The words should flow better coming out of the mouth of someone childlike: simple, warm, curious, easy to say aloud. So "First," instead of "Step 1,", and "written down for" instead of "recorded for".
 
 ## What it's made of
 - `rows/most.csv`: the same shape as `rows/skins.csv` (`skin, voice, from, to, why`), as phrase swaps plus an optional line ending (`@end`). It's made of data.
-  - `skin` is `most` over the little voice, `most-high` over the butler voice, and `most-high-<home>` for a home's flavour over High Derpish.
+  - Two branches (Will, 20:37Z), each over both bases:
+    - Branch 1, `most-kid` (over Derpish) and `most-kid-high` (over High Derpish): childlike English with made-up contractions and words you can work out from their parts ("pile'd up", "you telled me", "flip-side of").
+    - Branch 2, `most-kid-fun` and `most-kid-high-fun`: fun to say first, more derived words and a few made-up ones ("plopped in plops", "blurbles about", "Oobly!"). Each one stacks on branch 1.
+  - A home's flavour is `<branch over High>-<home>`, such as `most-kid-high-hearth` or `most-kid-high-fun-hearth`.
+  - A skin named `<base>-<more>` stacks on `<base>` when `<base>` has the same voice: the base's rows come first, then its own.
+  - A `from` that starts with `^` matches only at the start of a line, such as a step number.
   - Unlike skins, its swaps may use any word, because Most Derpish is cosmetic. The T1 core-words check doesn't apply to it.
   - Swaps never touch names (`*like this*`) or quoted text.
 - The gate is T8: every program at every scope must read back through the skin as exactly the same step rows. Test t63 also shows that a lossy swap gets caught.
-- The rows here are seed rows. They prove the frame works, and they aren't the register itself.
+- Claude wrote the rows here as a first full set (137 rows, both branches). The box forks try to beat them.
 
 ## The question
 Which base gives the best results? The options are recorded as fork `tongue-most-derpish`:
@@ -24,3 +31,7 @@ The bars are in `score.csv`: lossless, reach, charm, kind, still clear, short an
 - Swaps apply in row order and undo in reverse order, so a later row may build on an earlier one.
 - `@end` adds a few words to the end of each line. Keep it short, and keep it free of `*` and quotes.
 - To check your rows, run `python3 derpish.py build && python3 test_derpish.py`. T8 lists any line that no longer reads back.
+
+## Home lexicons and misses
+- Will (20:48Z): each home can grow its own lexicon on top of the shared one. Since it maps exactly, no model ever has to speak or know it: models get the crosswalked Derpish or High Derpish line, and the lexicon is only what people see. Hearth and Lantern have the first lexicons, in `most-kid-high-fun-hearth` and `most-kid-high-fun-lantern`.
+- Will (20:50Z): there can be as many Most Derpish versions as we like, as long as they map cleanly. Words that don't map show where Derpish may need to grow. `most_misses(T, skin, line)` names them, and they're logged in `rows/most-misses.csv` (source, skin, fragment, nearest word, proposed, where). That feeds the usual word admission: a word joins core only if it recurs across unrelated fields. Otherwise it's a Dialect pack term or a home's lexicon word.

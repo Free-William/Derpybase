@@ -587,6 +587,12 @@ def _resolve(conn, name):
     return hits
 
 
+def _source_type(conn, attr):
+    """Approved dictionary datatype of a field's source_attr (or None if missing/unapproved)."""
+    r = _rows(conn, "SELECT type, approval FROM dictionary WHERE attr = ?", (attr,))
+    return r[0]["type"] if r and r[0]["approval"] == "approved" else None
+
+
 def _compute_locality(raw_rows, dims, meas, fields):
     """Aggregate measures over distinct locality entities per output group, preventing fan-out across one-to-many joins."""
     from decimal import Decimal
@@ -766,10 +772,22 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
                 step("Q2 locality", "refused", "%s uses %s; locality supports sum, avg or count_distinct" % (n, f["aggregation"]),
                      "sem_fields", "locality aggregation")
                 return stop("refused: unsupported locality aggregation")
-            if f["aggregation"] in ("sum", "avg") and f["datatype"] not in ("decimal", "integer"):
-                step("Q2 locality", "refused", "%s is %s; %s needs a numeric type" % (n, f["datatype"], f["aggregation"]),
-                     "dictionary", "numeric type")
-                return stop("refused: locality numeric type")
+            if f["aggregation"] in ("sum", "avg"):
+                src_type = _source_type(conn, f["source_attr"])
+                if f["datatype"] not in ("decimal", "integer") or src_type not in ("decimal", "integer"):
+                    step("Q2 locality", "refused", "%s (%s) reading %s (%s): %s needs a numeric type" % (
+                         n, f["datatype"], f["source_attr"], src_type, f["aggregation"]),
+                         "dictionary", "numeric type")
+                    return stop("refused: locality numeric type")
+        for n in req["measures"]:
+            if n not in loc_measures and fields[n]["aggregation"] in ("sum", "avg"):
+                f = fields[n]
+                src_type = _source_type(conn, f["source_attr"])
+                if f["datatype"] not in ("decimal", "integer") or src_type not in ("decimal", "integer"):
+                    step("Q2 locality", "refused", "%s (%s) reading %s (%s): %s needs a numeric type" % (
+                         n, f["datatype"], f["source_attr"], src_type, f["aggregation"]),
+                         "dictionary", "numeric type")
+                    return stop("refused: locality numeric type")
         step("Q2 locality", "pass", ", ".join("%s over distinct %s" % (n, fields[n]["locality"]) for n in loc_measures),
              "sem_fields", "aggregate locality")
     shape = req.get("shape", "table")
@@ -894,8 +912,12 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     names_out = [d[0] for d in cur.description]
     raw_rows = [dict(zip(names_out, r)) for r in cur.fetchall()]
     if loc_measures:
+        from decimal import InvalidOperation
         try:
             rows = _compute_locality(raw_rows, req["dimensions"], req["measures"], fields)
+        except InvalidOperation as exc:
+            step("Q8 locality", "refused", "non-numeric source value in locality: %s" % exc, s["sql_object"], "numeric values")
+            return stop("refused: non-numeric value")
         except ValueError as exc:
             step("Q8 locality", "refused", str(exc), s["sql_object"], "distinct locality values")
             return stop("refused: conflicting locality values")

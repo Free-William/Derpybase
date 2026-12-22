@@ -758,6 +758,18 @@ def t35_m10_locality():
     check("unknown locality kind refused at Q2", sl.plan(conn, {"measures": ["bad_loc_kind"], "dimensions": ["claim_form"]}, record=False)["status"] == "refused: unknown locality kind")
     check("additive locality measure refused at Q2", sl.plan(conn, {"measures": ["bad_loc_add"], "dimensions": ["claim_form"]}, record=False)["status"] == "refused: locality measure must be non-additive")
     check("field_page shows locality", "locality | member" in sl.field_page(conn, "avg_member_age"))
+    # Regression (PR 960 review): decimal measure revised to read text/code source_attr must refuse at Q2, never crash Decimal
+    conn_m, _ = fresh()
+    sl.admit_rows(conn_m, "loc-mismatch", [
+        ("field:paid_amount", "source_attr", "claim_form"),
+        ("field:paid_amount", "additivity", "non_additive"),
+        ("field:paid_amount", "aggregation", "avg"),
+        ("field:paid_amount", "locality", "hwclm"),
+    ], "2099-02-01T00:00:00Z")
+    r_mis = sl.plan(conn_m, {"measures": ["paid_amount"], "dimensions": []}, record=False)
+    check("decimal locality avg reading text source_attr refused at Q2 (no InvalidOperation)",
+          r_mis["status"] == "refused: locality numeric type" and
+          any(s["joint"] == "Q2 locality" and s["result"] == "refused" and "claim_form" in s["detail"] for s in r_mis["steps"]))
 
 
 if __name__ == "__main__":

@@ -56,8 +56,8 @@ const ok = (c, what) => { n++; if (c) console.log('ok   ' + what); else { fails+
 
   // 7 the frame overlay never takes a click from the data
   await p.evaluate(() => HUD.loadout('tactical', true)); await p.waitForTimeout(300);
-  const hit = await p.evaluate(() => { const m = document.querySelector('#view rect.mk').getBoundingClientRect(), f = document.querySelector('#hud-frame'); const e = document.elementFromPoint(m.left + 2, m.top + m.height / 2); return { onMark: !!(e && e.classList.contains('mk')), pe: getComputedStyle(f).pointerEvents, shown: getComputedStyle(f).display }; });
-  ok(hit.shown === 'block' && hit.pe === 'none' && hit.onMark, 'the frame shows (Corner brackets) and a mark under it still gets the pointer');
+  const hit = await p.evaluate(() => { const m = document.querySelector('#view rect.mk').getBoundingClientRect(), f = document.querySelector('#hud-frame'); const pts = [[m.left + 2, m.top + m.height / 2], [m.left + m.width / 2, m.top + m.height / 2], [m.left + m.width / 2, m.bottom - 3]].map(q => document.elementFromPoint(q[0], q[1])); return { onMark: pts.every(e => e && !f.contains(e)), pe: getComputedStyle(f).pointerEvents, shown: getComputedStyle(f).display }; });
+  ok(hit.shown === 'block' && hit.pe === 'none' && hit.onMark, 'the frame shows (Corner brackets) and the view under it, not the frame, gets the pointer');
 
   // 8 reduced motion wins over a springy motion option
   await p.emulateMedia({ reducedMotion: 'reduce' }); await p.evaluate(() => HUD.choose('motion', 'springy'));

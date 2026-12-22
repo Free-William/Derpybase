@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio HUD Portability Proof · Generic Clinic Operations Frame</title>
+<link rel="stylesheet" href="studio-hud/studio-hud.css">
+</head>
+<body>
+<div id="hud-root"></div>
+<script src="studio-hud/hud_rows.js"></script>
+<script src="studio-hud/hud_core.js"></script>
+<script src="studio-hud/hud_audio.js"></script>
+<script src="studio-hud/hud_webgl.js"></script>
+<script src="studio-hud/hud_widgets.js"></script>
+<script src="studio-hud/hud_matrix.js"></script>
+<script src="studio-hud/hud_shell.js"></script>
+<script>
+// SPDX-License-Identifier: Apache-2.0
+// Second-view portability proof: feeds a completely unrelated synthetic healthcare-operations Studio frame
+// into the EXACT same StudioHud components (Shell, Gauge, Meter, Radar, Minimap, Matrix, WebGL2, Audio)
+// with zero team-ledger code loaded.
+(function () {
+  'use strict';
+  var UNITS = [
+    { id: 'triage', label: 'Intake Triage', value: 842, max: 1000, display: '842 visits', sub: '14 clinics · 98.2% SLA', meta: 'North + West Wing', series: [42, 58, 65, 71, 63, 79, 84, 92, 88, 76, 85, 91], unm: 0, note: '' },
+    { id: 'labs', label: 'Lab Dispatch', value: 615, max: 1000, display: '615 panels', sub: '6 analyzers · 22 min median', meta: 'Main Lab + Mobile', series: [35, 41, 49, 44, 53, 59, 62, 57, 64, 68, 55, 61], unm: 0.18, note: 'Courier lag pending (hatched)' },
+    { id: 'pharm', label: 'Pharmacy Fill', value: 730, max: 1000, display: '730 scripts', sub: '4 dispensaries · 0 holds', meta: 'Central + Mail', series: [51, 55, 60, 66, 62, 70, 74, 72, 68, 75, 79, 73], unm: 0, note: '' }
+  ];
+  var COLS = [
+    { id: 'intake', label: 'Intake', group: 'care', groupLabel: 'Care Team' },
+    { id: 'rn', label: 'Triage RN', group: 'care', groupLabel: 'Care Team' },
+    { id: 'md', label: 'Attending', group: 'care', groupLabel: 'Care Team' },
+    { id: 'lab', label: 'Lab Tech', group: 'diag', groupLabel: 'Diagnostics' },
+    { id: 'rx', label: 'Pharmacist', group: 'diag', groupLabel: 'Diagnostics' },
+    { id: 'audit', label: 'QA Bot', group: 'auto', groupLabel: 'Automation' }
+  ];
+  var ROWS = [
+    { id: 'CV-101', title: 'Pediatric asthma check', events: [{ col: 'intake', role: 'admit' }, { col: 'rn', role: 'screen' }, { col: 'md', role: 'treat' }, { col: 'rx', role: 'dispense' }] },
+    { id: 'CV-102', title: 'Cardiology panel follow-up', events: [{ col: 'intake', role: 'admit' }, { col: 'lab', role: 'test' }, { col: 'md', role: 'treat' }, { col: 'audit', role: 'verify' }] },
+    { id: 'CV-103', title: 'Preventive flu immunization', events: [{ col: 'intake', role: 'admit' }, { col: 'rn', role: 'treat' }, { col: 'audit', role: 'verify' }] },
+    { id: 'CV-104', title: 'Complex renal medication review', events: [{ col: 'rn', role: 'screen' }, { col: 'lab', role: 'test' }, { col: 'rx', role: 'dispense' }, { col: 'md', role: 'treat' }, { col: 'audit', role: 'verify' }] },
+    { id: 'CV-105', title: 'Outpatient wound dressing', events: [{ col: 'intake', role: 'admit' }, { col: 'rn', role: 'treat' }] },
+    { id: 'CV-106', title: 'Lipid & A1C screening cohort', events: [{ col: 'lab', role: 'test' }, { col: 'md', role: 'treat' }, { col: 'rx', role: 'dispense' }, { col: 'audit', role: 'verify' }] }
+  ];
+  ROWS.forEach(function (r) {
+    var u = {}; r.events.forEach(function (e) { u[e.col] = 1; }); r.uniqueCols = Object.keys(u).length;
+  });
+
+  var ROLE_C = { admit: '#38bdf8', screen: '#facc15', test: '#2dd4bf', treat: '#4ea1ff', dispense: '#c084fc', verify: '#fb923c' };
+  var state = { pick: null, q: '' };
+
+  function cellAt(rowId, colId) {
+    var row = ROWS.filter(function (r) { return r.id === rowId; })[0];
+    if (!row) return null;
+    var hits = row.events.filter(function (e) { return e.col === colId; });
+    if (!hits.length) return null;
+    var roles = {}; hits.forEach(function (h) { roles[h.role] = (roles[h.role] || 0) + 1; });
+    return { count: hits.length, roles: roles, color: ROLE_C[hits[0].role] };
+  }
+
+  var shell = StudioHud.Shell.mount(document.getElementById('hud-root'), {
+    title: 'Clinic Ops · Studio Portability Proof',
+    subtitle: 'Synthetic non-ledger frame rendered by identical StudioHud components',
+    tabs: [{ id: 'overview', label: 'Proof' }, { id: 'detail', label: 'Detail' }],
+    getBackdropSeries: function () { return UNITS[0].series; },
+    onSearch: function (q) { state.q = q.toLowerCase(); render(shell.getState()); },
+    onTabChange: function () { renderDrawer(); },
+    onRender: function (st) { render(st); }
+  });
+
+  function render(st) {
+    var el = StudioHud.Core.el;
+    var tok = StudioHud.Core.tokensFor(st.look);
+    var colors = [tok['hud-chatgpt'], tok['hud-claude'], tok['hud-gemini']];
+    shell.stage.textContent = '';
+
+    var deck = el('div', { className: 'hud-deck' });
+    UNITS.forEach(function (u, i) {
+      StudioHud.Gauge.renderCard(deck, {
+        id: u.id, label: u.label, value: u.value, max: u.max, displayValue: u.display,
+        subtext: u.sub, metaLine: u.meta, series: u.series, labels: u.series.map(function (_, j) { return 'D' + (j + 1); }),
+        unmeteredRatio: u.unm, unmeteredNote: u.note, color: colors[i],
+        look: st.look, reducedMotion: st.reducedMotion, forceFallback: st.forceFallback,
+        onSonify: function () { StudioHud.Audio.sonifySeries(u.series, u.label); }
+      });
+    });
+
+    var axes = Object.keys(ROLE_C).map(function (k) {
+      var n = 0; ROWS.forEach(function (r) { r.events.forEach(function (e) { if (e.role === k) n++; }); });
+      return { id: k, label: k, value: n, color: ROLE_C[k] };
+    });
+    StudioHud.Radar.renderCard(deck, { title: 'Workflow Radar', badge: 'synthetic', axes: axes, look: st.look, reducedMotion: st.reducedMotion });
+    var visRows = ROWS.filter(function (r) { return !state.q || (r.id + ' ' + r.title).toLowerCase().indexOf(state.q) >= 0; });
+    StudioHud.Minimap.createCard(deck, { rows: visRows, cols: COLS, rowCount: visRows.length, colCount: COLS.length, cellAt: cellAt, look: st.look });
+    shell.stage.appendChild(deck);
+
+    var mPanel = el('section', { className: 'hud-panel hud-matrix-panel' });
+    var mScroll = el('div', { className: 'hud-matrix-scroll' });
+    mPanel.appendChild(mScroll);
+    StudioHud.Matrix.render(mScroll, {
+      cols: COLS, rows: visRows, roleColors: ROLE_C, look: st.look, reducedMotion: st.reducedMotion,
+      selectedRow: state.pick, cellAt: cellAt,
+      onPickRow: function (id) { state.pick = id; render(shell.getState()); }
+    });
+    StudioHud.Frame.decorate(mPanel, st.look);
+    shell.stage.appendChild(mPanel);
+    renderDrawer();
+  }
+
+  function renderDrawer() {
+    var el = StudioHud.Core.el;
+    shell.drawerBody.textContent = '';
+    shell.drawerBody.appendChild(el('h3', { style: 'margin:0 0 8px;', text: 'Zero Ledger Code Loaded' }));
+    shell.drawerBody.appendChild(el('p', { style: 'font-size:12.5px;color:var(--f-ink2);', text: 'This page imports only studio-hud/* and passes a synthetic clinical-workflow dataset. All 4 HUD looks, procedural gauges, radar, minimap, flow arcs, WebGL2 shaders, Canvas 2D fallback, audio, and collapsible drawer work identically.' }));
+    shell.drawerBody.appendChild(el('a', { href: 'index.html?look=' + encodeURIComponent(shell.getState().look), className: 'hud-btn', style: 'text-decoration:none;', text: '\u2190 Back to Team Ledger HUD' }));
+  }
+  shell.refresh();
+})();
+</script>
+</body>
+</html>

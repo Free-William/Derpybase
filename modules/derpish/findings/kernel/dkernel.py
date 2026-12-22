@@ -15,9 +15,12 @@ The facts are made set-wise (one SQL statement per batch, parsing once per disti
 any rung the metal ladder offers: the Derpish interpreter (the spec), C, Rust, WebAssembly, ARM and DuckDB.
 admit_rows() is the whole admission with the store step kept as the kernel's own _write for keys that already
 have a current row, and written in bulk for the rest. diff() checks it against derpybase_mini.admit row by row."""
+import ast
 import csv
 import datetime as dt
+import hashlib
 import os
+from string import Template
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,7 +37,8 @@ LANE_LO, LANE_HI = -2**31, 2**31 - 1     # an open start / open end, in day numb
 
 
 def rows(name):
-    return list(csv.DictReader(open(os.path.join(HERE, name), encoding="utf-8")))
+    with open(os.path.join(HERE, name), encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
 
 
 def chain_rows(start):
@@ -134,16 +138,34 @@ def as_rows(cols):
 
 def lanes(prog, cols):
     """The fact columns as the metal ladder's lanes: an int32 value array and a packed validity plane per input
-    (texts become Words codes, distinct values only), in prog.inputs order. Same layout as metal.arrays."""
+    (texts become Words codes, distinct values only), in prog.inputs order. Same layout as metal.arrays.
+    Read-only against prog.words (C66): unknown non-constant strings never leak into cached _BUILT programs."""
     import numpy as np
-    n = len(next(iter(cols.values())))
+    n = len(next(iter(cols.values()))) if cols else 0
     nw = (n + 63) // 64
-    args, keep = [], []
+    keep = []
+    known_code = prog.words.code
+    sentinel = max(prog.words.high, 2) + 1
+    var_eq = _has_var_text_eq(prog)
     for c in prog.inputs:
         col = cols[c]
         ok = np.fromiter((v is not None for v in col), bool, n)
         if any(isinstance(v, str) for v in col):
-            code = {v: prog.words(v) for v in set(col) if v is not None}
+            if var_eq:
+                local = dict(known_code)
+                hi, lo = prog.words.high, prog.words.low
+                for v in set(col):
+                    if v is not None and v not in local:
+                        if v.strip():
+                            hi += 1
+                            local[v] = hi
+                        else:
+                            lo -= 1
+                            local[v] = lo
+                code = local
+            else:
+                code = {v: known_code[v] if v in known_code else (1 if not v.strip() else sentinel)
+                        for v in set(col) if v is not None}
             vals = np.fromiter((code.get(v, 0) for v in col), np.int32, n)
         else:
             vals = np.fromiter((0 if v is None else v for v in col), np.int64, n)
@@ -154,7 +176,7 @@ def lanes(prog, cols):
         v[:n] = vals
         b = np.zeros(nw * 64, np.uint8)
         b[:n] = ok
-        valid = np.packbits(b.reshape(nw, 64)[:, ::-1], axis=1).view(">u8").astype(np.uint64).ravel()
+        valid = np.packbits(b.reshape(nw, 64)[:, ::-1], axis=1).view(">u8").astype(np.uint64).ravel() if nw else np.zeros(0, np.uint64)
         keep += [v, valid]
     return keep, n, nw
 
@@ -167,14 +189,176 @@ def program(T):
     return lower.Program(T, PROGRAM, SCOPE, "row")
 
 
+# ---------------------------------------------------------------- pure-Python row-driven rung (zero external deps)
+
+def _has_var_text_eq(prog):
+    """True when any step compares two non-constant lanes or returns an input lane as text."""
+    for st in prog.steps:
+        if st["word"] == "is":
+            L = st["leaves"]
+            if L["x1"][0] != "const" and L["x2"][0] != "const":
+                return True
+    last = [s for s in prog.steps if s["name"] == prog.answer][0]
+    return last["kind"] == "col" and prog.static_unit(prog.answer, prog.kinds) is None
+
+
+def _prog_id(T):
+    """Content fingerprint of the active gate program so changing gate.csv or steps.csv invalidates stale receipts."""
+    steps = T.steps[(PROGRAM, SCOPE)]
+    raw = "\n".join("%s|%s|%s|%s" % (s["step"], s["name"], s["word"], s["args"]) for s in steps)
+    return "%s:%s" % (PROGRAM, hashlib.sha256(raw.encode("utf-8")).hexdigest()[:8])
+
+
+def _civil_ym(z):
+    z = z + 719468
+    era = (z if z >= 0 else z - 146096) // 146097
+    doe = z - era * 146097
+    yoe = (doe - doe // 1460 + doe // 36524 - doe // 146096) // 365
+    doy = doe - (365 * yoe + yoe // 4 - yoe // 100)
+    mp = (5 * doy + 2) // 153
+    m = mp + 3 if mp < 10 else mp - 9
+    return (yoe + era * 400 + (1 if m <= 2 else 0)) * 12 + m - 1
+
+
+def _py_templates():
+    return {r["primitive"]: r["template"] for r in rows("py_templates.csv")}
+
+
+def _py_expr(node, L, prog, var_map, tmpl):
+    if isinstance(node, ast.Name):
+        name = node.id
+        if name == "all":
+            return "True"
+        x = L.get(name)
+        if name[0] == "x":
+            if x[0] == "const":
+                return repr(x[1])
+            if x[0] == "input":
+                return "x_%d" % prog.inputs.index(x[1])
+            if x[0] == "lane":
+                return "%s_v" % var_map[x[1]]
+            if x[0] == "list":
+                return repr(tuple(x[1]))
+            raise ValueError(x)
+        if x is None:
+            return "False"
+        if x[0] == "tree":
+            return _py_expr(x[1], x[2], prog, var_map, tmpl)
+        return {"all": lambda: "True",
+                "valid": lambda: "k_%d" % prog.inputs.index(x[1]),
+                "missing": lambda: "m_%d" % prog.inputs.index(x[1]),
+                "known": lambda: "%s_k" % var_map[x[1]],
+                "yes": lambda: "%s_y" % var_map[x[1]],
+                "const": lambda: "True" if x[1] else "False"}[x[0]]()
+    if isinstance(node, ast.Constant):
+        return repr(node.value)
+    if isinstance(node, ast.UnaryOp):
+        return "(not %s)" % _py_expr(node.operand, L, prog, var_map, tmpl)
+    if isinstance(node, ast.BinOp):
+        op = "and" if isinstance(node.op, ast.BitAnd) else "or"
+        return "(%s %s %s)" % (_py_expr(node.left, L, prog, var_map, tmpl), op, _py_expr(node.right, L, prog, var_map, tmpl))
+    if isinstance(node, ast.Call):
+        f = node.func.id
+        if f not in tmpl:
+            raise NotImplementedError("no py_templates.csv row for primitive %r" % f)
+        a = [_py_expr(x, L, prog, var_map, tmpl) for x in node.args]
+        return Template(tmpl[f]).substitute({k: v for k, v in zip("abc", a)})
+    raise ValueError(node)
+
+
+_PY_BUILT = {}
+
+
+def build_py(T):
+    """Compile the gate's lowered rows (steps.csv + gate.csv + py_templates.csv) to a zero-dependency Python runner."""
+    pid = _prog_id(T)
+    if pid in _PY_BUILT:
+        return _PY_BUILT[pid]
+    prog = program(T)
+    tmpl = _py_templates()
+    var_map = {s["name"]: "s%d" % i for i, s in enumerate(prog.steps)}
+    var_eq = _has_var_text_eq(prog)
+    sentinel = max(prog.words.high, 2) + 1
+    lines = ["def run_py(cols, text_map, known_words, n):"]
+    for j, col in enumerate(prog.inputs):
+        lines.append("    raw_%d = cols[%r]" % (j, col))
+    lines.append("    out = [None] * n")
+    lines.append("    _tm = text_map")
+    if var_eq:
+        lines.append("    _local = dict(known_words); _hi = %d; _lo = %d" % (prog.words.high, prog.words.low))
+        lines.append("    _ltext = dict(text_map)")
+    else:
+        lines.append("    _km = known_words.get")
+    lines.append("    for i in range(n):")
+    for j in range(len(prog.inputs)):
+        lines.append("        v = raw_%d[i]" % j)
+        lines.append("        if v is None:")
+        lines.append("            x_%d, k_%d, m_%d = 0, False, True" % (j, j, j))
+        lines.append("        elif type(v) is str:")
+        if var_eq:
+            lines.append("            c = _local.get(v)")
+            lines.append("            if c is None:")
+            lines.append("                if v.strip(): _hi += 1; c = _hi")
+            lines.append("                else: _lo -= 1; c = _lo")
+            lines.append("                _local[v] = c; _ltext[c] = v")
+            lines.append("            x_%d, k_%d, m_%d = c, True, False" % (j, j, j))
+        else:
+            lines.append("            c = _km(v)")
+            lines.append("            x_%d = c if c is not None else (1 if not v.strip() else %d)" % (j, sentinel))
+            lines.append("            k_%d, m_%d = True, False" % (j, j))
+        lines.append("        elif type(v) is int:")
+        lines.append("            if -2147483648 <= v <= 2147483647:")
+        lines.append("                x_%d, k_%d, m_%d = v, True, False" % (j, j, j))
+        lines.append("            else:")
+        lines.append("                x_%d, k_%d, m_%d = 1, False, False" % (j, j, j))
+        lines.append("        elif isinstance(v, _date):")
+        lines.append("            x_%d, k_%d, m_%d = (v - _EPOCH).days, True, False" % (j, j, j))
+        lines.append("        else:")
+        lines.append("            x_%d, k_%d, m_%d = 0, False, False" % (j, j, j))
+    for i, st in enumerate(prog.steps):
+        v = "s%d" % i
+        if st["word"] == "field":
+            j = prog.inputs.index(st["col"])
+            lines.append("        %s_k = k_%d; %s_v = x_%d" % (v, j, v, j))
+            continue
+        L = st["leaves"]
+        lines.append("        %s_k = %s" % (v, _py_expr(st["known"], L, prog, var_map, tmpl)))
+        if st["kind"] == "bits":
+            lines.append("        %s_y = %s" % (v, _py_expr(st["yes"], L, prog, var_map, tmpl)))
+        else:
+            lines.append("        %s_v = %s" % (v, _py_expr(st["value"], L, prog, var_map, tmpl)))
+    av = var_map[prog.answer]
+    last = [s for s in prog.steps if s["name"] == prog.answer][0]
+    tdict = "_ltext" if var_eq else "_tm"
+    if last["kind"] == "bits":
+        lines.append("        out[i] = bool(%s_y) if %s_k else 'held'" % (av, av))
+    else:
+        unit = prog.static_unit(prog.answer, prog.kinds)
+        if unit == "text":
+            lines.append("        out[i] = %s[%s_v] if %s_k else 'held'" % (tdict, av, av))
+        else:
+            lines.append("        out[i] = _read_back(%r, %s_v) if %s_k else 'held'" % (unit or "number", av, av))
+    lines.append("    return out")
+    ns = {"_civil_ym": _civil_ym, "_date": dt.date, "_EPOCH": lower.EPOCH, "_read_back": lower.read_back}
+    exec(compile("\n".join(lines), "<derpish-py-%s>" % pid, "exec"), ns)
+    _PY_BUILT[pid] = (ns["run_py"], prog)
+    return _PY_BUILT[pid]
+
+
 # ---------------------------------------------------------------- the gate on a rung
 
 def decide(T, cols, rung="interpret", built=None):
-    """Each row's outcome code, on one rung: 'interpret' (the Derpish interpreter, the spec), 'c' (clang, the metal
-    ladder's C back end), 'duckdb' (one SQL statement). Every rung reads the same fact columns. built: a compiled
-    C gate from build_c(), so a caller that admits many batches compiles once."""
+    """Each row's outcome code, on one rung: 'interpret' (the Derpish interpreter, the spec), 'py' (pure-Python
+    compiled from rows, zero external tools), 'c' (clang, the metal ladder's C back end), 'duckdb' (one SQL
+    statement), or 'auto' (on-the-fly chooser). Every rung reads the same fact columns."""
+    n = len(next(iter(cols.values()))) if cols else 0
+    if n == 0:
+        return []
     if rung == "interpret":
         return interpret(T, as_rows(cols))
+    if rung == "py":
+        fn, prog = built if built and len(built) == 2 else build_py(T)
+        return fn(cols, prog.words.text, prog.words.code, n)
     if rung == "auto":
         return choose(T, cols)[0]
     import ctypes
@@ -237,32 +421,44 @@ def build_c(T):
 _CHOOSERS = {}
 
 
-def chooser(T, receipts=None):
-    """The rung chooser for the gate (findings/choose: rungs.csv + rules.csv), one per language and receipts file."""
-    key = (id(T), receipts)
+def chooser(T, receipts=None, rules_file="rules.csv"):
+    """The rung chooser for the gate (findings/choose: rungs.csv + rules.csv), one per program version and receipts."""
+    pid = _prog_id(T)
+    key = (pid, receipts, rules_file)
     if key not in _CHOOSERS:
         sys.path.insert(0, os.path.join(HERE, "..", "choose"))
         import choose as C
+        lower_ok = {}
 
         def can_lower(rung):
             if rung == "interpret":
                 return True
-            try:
-                program(T)
-                return True
-            except NotImplementedError as e:
-                return str(e)
+            if rung not in lower_ok:
+                try:
+                    program(T)
+                    lower_ok[rung] = True
+                except NotImplementedError as e:
+                    lower_ok[rung] = str(e)
+            return lower_ok[rung]
+
         _CHOOSERS[key] = C.Chooser({"interpret": lambda cols: interpret(T, as_rows(cols)),
+                                    "py": lambda cols: decide(T, cols, "py", build_py(T)),
                                     "c": lambda cols: decide(T, cols, "c", build_c(T)),
-                                    "duckdb": lambda cols: decide(T, cols, "duckdb")}, can_lower, receipts)
-        if os.path.exists(_c_cache(T)[3]):
-            _CHOOSERS[key].built.add("c")   # kept from an earlier process: no build to pay
+                                    "duckdb": lambda cols: decide(T, cols, "duckdb")},
+                                   can_lower, receipts, rules_file=rules_file)
+        if pid in _PY_BUILT:
+            _CHOOSERS[key].built.add("py")
+        try:
+            if os.path.exists(_c_cache(T)[3]):
+                _CHOOSERS[key].built.add("c")   # kept from an earlier process: no build to pay
+        except ImportError:
+            pass   # machine without metal/numpy: py rung still runs cleanly
     return _CHOOSERS[key]
 
 
-def choose(T, cols, receipts=None):
+def choose(T, cols, receipts=None, rules_file="rules.csv"):
     """The gate on the rung the chooser picks for this many rows on this machine: (answers, rung, reasons)."""
-    return chooser(T, receipts).run(PROGRAM, cols, lambda c: interpret(T, as_rows(c)))
+    return chooser(T, receipts, rules_file=rules_file).run(_prog_id(T), cols, lambda c: interpret(T, as_rows(c)))
 
 
 # ---------------------------------------------------------------- admission: the kernel's unit, gate from rows
@@ -275,13 +471,16 @@ def _say(g, r, f, extra):
                             type=extra.get("type"))
 
 
-def admit(conn, batch_id, learned_at, rung="interpret", T=None, built=None):
+def admit(conn, batch_id, learned_at, rung="interpret", T=None, built=None,
+          policy=None, run_id=None, finalize=None, engine_holds=()):
     """derpybase_mini.admit for a batch of data rows, with the gate decided by the Derpish rows on `rung`. A batch
-    with dictionary rows, or a non-default policy, goes to the kernel itself (this fork lowers the data gate only).
-    Same unit, same receipts, same refusals, holds, outcomes and store rows as the kernel (diff() checks)."""
+    with dictionary rows, or a non-default policy/finalize/engine_holds, goes to the kernel itself (this fork lowers
+    the data gate only). Same unit, same receipts, same refusals, holds, outcomes and store rows as the kernel."""
+    if policy is not None and policy != K.DEFAULT_POLICY or finalize is not None or engine_holds:
+        return K.admit(conn, batch_id, learned_at, policy=policy, run_id=run_id, finalize=finalize, engine_holds=engine_holds)
     policy = K.DEFAULT_POLICY
     T = T or language()
-    run_id = "run:" + batch_id
+    run_id = run_id or ("run:" + batch_id)
     gate = {g["when"]: g for g in rows("gate.csv")}
     # One write lock from the first read to the commit (K2, Codex: intake read before the lock let a row staged in
     # between escape the conflict count). Inside a caller's transaction the caller holds it; K.admit nests the same way.
@@ -291,7 +490,7 @@ def admit(conn, batch_id, learned_at, rung="interpret", T=None, built=None):
         if not data or any(r[2].startswith("term:") and r[3] in K.SEED_TERM_ATTRS for r in data) or \
                 conn.execute("SELECT 1 FROM admitted_batches WHERE batch_id = ?", (batch_id,)).fetchone() or \
                 K._time_problem(conn, learned_at):
-            return K.admit(conn, batch_id, learned_at)   # the paths this fork doesn't lower: the kernel answers
+            return K.admit(conn, batch_id, learned_at, policy=policy, run_id=run_id)   # paths this fork doesn't lower
         ihash = K._input_hash(data, policy)
         data = sorted(data, key=K._authority(policy))
         F = facts(conn, data)
@@ -370,8 +569,11 @@ def admit(conn, batch_id, learned_at, rung="interpret", T=None, built=None):
             K._receipts(conn, run_id, steps + [("commit admission unit", "", "store", "all or nothing", "pass",
                                                  "%d admitted, %d held" % (admitted, held))])
             conn.execute("RELEASE unit")
-        except Exception:
+        except Exception as e:
             conn.execute("ROLLBACK TO unit")
             conn.execute("RELEASE unit")
+            steps.append(("refuse admission unit", "", "", "nothing from the unit remains", "pass",
+                          "rolled back: %s" % str(e)[:200]))
+            K._receipts(conn, run_id, steps)   # the refusal receipt survives rollback, matching derpybase_mini._admit
             raise
     return {"run_id": run_id, "admitted": admitted, "held": held, "fast": len(fresh), "kernel store step": len(slow)}

@@ -1,0 +1,21 @@
+primitive,template,why
+cmp_ge,($a >= $b),Row-driven Python lowering for at least (matches backends.csv).
+cmp_eq,($a == $b),Row-driven Python lowering for is.
+cmp_lt,($a < $b),Row-driven Python lowering for is before.
+blank,($a <= 1),Blank texts have Words code <= 1 (break-it D01/D02).
+member,($a in $b),Membership against compiled constant tuple.
+select,($b if $a else $c),Lazy branch selection for either.
+add,($a + $b),Integer lane sum (guarded by fits_add).
+sub,($a - $b),Integer lane difference (guarded by fits_sub).
+mul,($a * $b),Integer lane product (guarded by fits_mul).
+div,($a // $b if ($b != 0 and $a % $b == 0) else 0),Exact whole-number division (guarded by fits_div).
+fits_add,(-2147483648 <= ($a + $b) <= 2147483647),32-bit lane overflow check (held never wrapped).
+fits_sub,(-2147483648 <= ($a - $b) <= 2147483647),32-bit lane overflow check (held never wrapped).
+fits_mul,(-2147483648 <= ($a * $b) <= 2147483647),32-bit lane overflow check (held never wrapped).
+fits_div,($b != 0 and $a % $b == 0 and -2147483648 <= ($a // $b) <= 2147483647),Div-by-zero / fraction / INT_MIN/-1 check.
+min,($a if $a < $b else $b),Smaller of two lane values.
+max,($a if $a > $b else $b),Larger of two lane values.
+day_month,_civil_ym($a),Civil year*12 + month - 1 from day number.
+day_year,(_civil_ym($a) // 12),Civil year from day number.
+day_quarter,(_civil_ym($a) // 12 * 4 + _civil_ym($a) % 12 // 3),Civil quarter from day number.
+day_week,($a - ((($a + 3) % 7 + 7) % 7)),Monday of the week as day number.

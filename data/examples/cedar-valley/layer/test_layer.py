@@ -6,6 +6,9 @@ Run: python test_layer.py          # builds the 1,500-member sample in a temp fo
      python test_layer.py --rows   # the rows alone, no build (seconds)
 Exits non-zero on any failure, or if no check ran."""
 import csv
+from bisect import bisect_left
+from collections import defaultdict
+from decimal import Decimal
 import os
 import shutil
 import subprocess
@@ -165,6 +168,32 @@ def t_generator(base, full):
     check("rare conditions appear in the sample", any(cond.get(m, set()) & rare for m in members))
 
 
+def t_high_cost(L, full):
+    # Rebuild percent_rank from source dollars. Ties share their first position.
+    costs = defaultdict(dict)
+    for r in rows("fact_member_year.csv", full):
+        costs[r["year"]][r["member_id"]] = Decimal(r["allowed"]) + Decimal(r["rx_allowed"])
+    top = {}
+    for year, amounts in costs.items():
+        ordered = sorted(amounts.values())
+        top[year] = {m for m, v in amounts.items() if len(ordered) > 1 and
+                     100 * bisect_left(ordered, v) >= 95 * (len(ordered) - 1)}
+    cohorts = {"q07": set.union(*top.values()), "q19": top["2025"]}
+    expected = {qid: defaultdict(Decimal) for qid in cohorts}
+    for r in rows("fact_claim.csv", full):
+        if r["from_date"][:4] == "2025" and r["allowed"]:
+            for qid, members in cohorts.items():
+                if r["member_id"] in members:
+                    expected[qid][r["service"]] += Decimal(r["allowed"])
+    check("known-bad: any-year qualifiers change 2025 service totals", expected["q07"] != expected["q19"])
+    questions = {q["id"]: q for q in rows("questions.csv")}
+    for qid, totals in expected.items():
+        answer = load.sl.plan(L.conn, L.request(questions[qid]), record=False)
+        check(qid + " matches every service total from source claims", answer["status"] == "answered"
+              and len(answer["rows"]) == len(totals)
+              and {r["service"]: Decimal(str(r["allowed_amount"])) for r in answer["rows"]} == totals)
+
+
 def t_layer(full):
     store = os.path.join(os.path.dirname(full), "store.db")
     out = os.path.join(os.path.dirname(full), "out")
@@ -173,6 +202,7 @@ def t_layer(full):
     c = L.conn
     check("every generated surface passes its witness against the tall store", L.witness and all(not b for b in L.witness.values()))
     check("the star is among them", "surface:star" in L.witness)
+    t_high_cost(L, full)
     flags = {f["flag"]: f for f in L.flags()}
     check("returns include gaps across New Year and exclude partial months",
           int(flags["churned_and_back"]["count"]) == 111)

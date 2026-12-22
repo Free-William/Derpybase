@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -52,6 +53,45 @@ def ledger(f, name):
 
 
 class Files(unittest.TestCase):
+    def test_empty_stage_and_busy_rename_get_fresh_names(self):
+        with tempfile.TemporaryDirectory() as folder:
+            bus = sb.FolderBus(folder, clock=Clock())
+            staged = []
+            touch, rename = os.utime, os.replace
+
+            def sync(path, times):
+                staged.append(path)
+                if len(staged) == 1:
+                    with open(path, "wb"):
+                        pass  # the sync client left an empty file
+                touch(path, times)
+
+            def commit(path, final):
+                self.assertEqual(os.path.getsize(path), 5)
+                if len(staged) == 2:
+                    raise PermissionError("sync client busy")
+                rename(path, final)
+
+            with mock.patch.object(os, "utime", sync), mock.patch.object(os, "replace", commit):
+                self.assertEqual(bus.write("batch", b"whole"), "batch")
+            self.assertEqual(len(set(staged)), 3)
+            self.assertEqual(os.listdir(folder), ["batch"])
+            final = os.path.join(folder, "batch")
+            self.assertEqual(os.path.getmtime(final), T0)
+            with self.assertRaises(FileExistsError):
+                bus.write("batch", b"other")
+            with open(final, "rb") as f:
+                self.assertEqual(f.read(), b"whole")
+
+    def test_stalled_upload_stops_and_cleans_up(self):
+        with tempfile.TemporaryDirectory() as folder:
+            bus = sb.FolderBus(folder)
+            with mock.patch.object(os, "replace", side_effect=PermissionError("busy")) as rename:
+                with self.assertRaisesRegex(PermissionError, "busy"):
+                    bus.write("batch", b"whole")
+            self.assertEqual(rename.call_count, 3)
+            self.assertEqual(os.listdir(folder), [])
+
     def test_round_trip(self):
         name, data = sb.encode("codex", 3, "genesis", "2026-12-04T03:00:00Z", [("msg:codex/3", "body", "hi, \"you\"", "supplied")])
         meta, rows = sb.decode(name, data)

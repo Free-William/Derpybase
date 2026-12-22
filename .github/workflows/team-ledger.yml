@@ -27,3 +27,7 @@ jobs:
         run: |
           python modules/team-ledger/ledger.py sample
           git diff --exit-code -- modules/team-ledger/sample/
+      - name: Every HUD look has a take and a page
+        run: |
+          python modules/team-ledger/hud/build_picker.py
+          git diff --exit-code -- modules/team-ledger/hud/picker_data.js

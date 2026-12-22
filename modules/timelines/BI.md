@@ -102,7 +102,7 @@ DuckDB reference. Studio rows include drawing (input to the second animation fra
 draw, so about 33 ms is the floor at 60 Hz). The `-engine` rows are **engine time without
 render**: Tableau's Hyper engine and Power BI Desktop's own engine, driven without clicks because
 the desktop clicks need screen control on BEAST (P55). Bold marks an unusable median (over 10x
-the budget, over 30 s, or a wrong answer); `—` is a move that never ran because the import failed.
+the budget, over 30 s, or a wrong answer); `—` is a move that never ran (the import failed, or BEAST could not build the rung).
 
 The first BEAST Studio set overlapped Hyper container builds and ran 40–80% slow; it was
 replaced by a quiet-machine rerun with the same harness (contended captures kept as
@@ -121,12 +121,12 @@ it on the container's own disk.
 | Gearwell 100 | studio-rolled | 195.1 | 29.9 | 30.2 | 95.9 | 30.0 | 30.5 | 49.9 | 181.5 | 8 | 0 |
 | Gearwell 100 | tableau-hyper-engine | 404.6 | 431.8 | 445.5 | 2.0 | 439.1 | 404.1 | 8.7 | 445.2 | 5 | 0 |
 | Gearwell 100 | tableau-hyper-agg-engine | 2.9 | 2.8 | 2.8 | 1.8 | 3.1 | 2.8 | 7.9 | 23.2 | 8 | 0 |
-| Gearwell 100 | pbi-import-engine | — | — | — | — | — | — | — | — | 0 | 8 |
+| Gearwell 100 | pbi-import-engine | — | — | — | — | — | — | — | — | 0 | not run |
 | Gearwell 200 | studio-live | 2661.3 | 830.1 | 1247.5 | 130.2 | 2482.2 | 814.6 | 50.0 | 2485.9 | 2 | 0 |
 | Gearwell 200 | studio-rolled | 189.3 | 30.3 | 30.2 | 130.1 | 30.6 | 30.4 | 50.0 | 284.1 | 8 | 0 |
 | Gearwell 200 | tableau-hyper-engine | 888.7 | 887.2 | 819.7 | 2.6 | 825.0 | 811.3 | 12.1 | 841.8 | 4 | 0 |
 | Gearwell 200 | tableau-hyper-agg-engine | 2.9 | 2.7 | 2.7 | 2.6 | 3.3 | 2.8 | 11.8 | 28.4 | 8 | 0 |
-| Gearwell 200 | pbi-import-engine | — | — | — | — | — | — | — | — | 0 | 8 |
+| Gearwell 200 | pbi-import-engine | — | — | — | — | — | — | — | — | 0 | not run |
 | NYC 311 | studio-live | 271.3 | 80.0 | 80.4 | 63.0 | 113.8 | 80.7 | 33.3 | 98.3 | 8 | 0 |
 | NYC 311 | studio-rolled | 190.1 | 30.3 | 30.3 | 63.2 | 30.3 | 30.9 | 33.3 | 31.8 | 8 | 0 |
 | NYC 311 | tableau-hyper-engine | 14.2 | 8.4 | 8.5 | 1.6 | 14.2 | 8.0 | 1.2 | 16.6 | 8 | 0 |
@@ -174,8 +174,8 @@ digest for other boxes to compare.
 | Gearwell 1000 | tableau-hyper-agg-engine | 3.1 | 3.1 | 3.0 | 7.3 | 5.2 | 4.1 | 35.8 | 79.4 | 8 | 0 |
 | Gearwell 2000 | studio-rolled | 178.3 | 30.9 | 30.9 | 948.0 | 31.1 | 31.4 | 233.5 | 2952.7 | 5 | 0 |
 | Gearwell 2000 | tableau-hyper-agg-engine | 2.8 | 2.8 | 2.8 | 9.9 | 3.3 | 2.9 | 54.4 | 177.2 | 7 | 0 |
-| Gearwell 5000 | studio-rolled | — | — | — | — | — | — | — | — | 0 | 8 |
-| Gearwell 5000 | tableau-hyper-agg-engine | — | — | — | — | — | — | — | — | 0 | 8 |
+| Gearwell 5000 | studio-rolled | — | — | — | — | — | — | — | — | 0 | not run |
+| Gearwell 5000 | tableau-hyper-agg-engine | — | — | — | — | — | — | — | — | 0 | not run |
 
 Gearwell 5000 was not run on BEAST: its generator reached 12.6 GB with BEAST's free memory at
 1.5 GB and the pagefile pushing C: toward its floor, so it was stopped (rows say so). DERPY, with

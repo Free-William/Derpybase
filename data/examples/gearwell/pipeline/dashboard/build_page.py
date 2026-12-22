@@ -10,12 +10,14 @@ Usage: python build_page.py [--run runs/cloud-measures] [--out measures.html]
 """
 import argparse
 import csv
-import json
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PIPE = HERE.parent
 GW = PIPE.parent
+sys.path.insert(0, str(GW.parent.parent.parent / "semantic-layer" / "ux" / "pagekit"))
+import pagekit  # noqa: E402
 
 
 def rows(path):
@@ -37,9 +39,7 @@ def main():
         "witness": rows(run / "witness.csv"),
         "busters": [r for r in rows(GW / "spec" / "busters.csv") if r["id"] in ("B46", "B47", "B48", "B49")],
     }
-    blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    page = (HERE / "page.html").read_text(encoding="utf-8").replace("/*DATA*/null", blob)
-    Path(a.out).write_text(page, encoding="utf-8")
+    page = pagekit.write_data(str(HERE / "page.html"), a.out, data, ensure_ascii=False)
     print(a.out, len(page), "bytes")
 
 

@@ -1,0 +1,599 @@
+/* SPDX-License-Identifier: Apache-2.0
+   DERPYBase Studio · Modular HUD Themes (Gemini take)
+   Every rule is keyed on body[data-hud-<layer>=<id>] so layers mix freely.
+   Invariants kept across every combination:
+   - #stage and #view stay visible and unobstructed
+   - #panel remains on the right and pops out cleanly to rail (body[data-panel=rail])
+   - Reduced motion (prefers-reduced-motion and body[data-calm="1"]) stops all motion
+   - Forced colors and print strip decorative backdrops cleanly
+   - Pure CSS only: no external assets, no external image links, no game logos or names */
+
+/* ==================== SHAPE ==================== */
+body[data-hud-shape=chamfer-45] .shelf,
+body[data-hud-shape=chamfer-45] .dscard,
+body[data-hud-shape=chamfer-45] .vcard,
+body[data-hud-shape=chamfer-45] .qcard,
+body[data-hud-shape=chamfer-45] .tile,
+body[data-hud-shape=chamfer-45] .dbox,
+body[data-hud-shape=chamfer-45] .ctx.list,
+body[data-hud-shape=chamfer-45] .palette,
+body[data-hud-shape=chamfer-45] .qb,
+body[data-hud-shape=chamfer-45] .fcard,
+body[data-hud-shape=chamfer-45] #toast,
+body[data-hud-shape=chamfer-45] #tip {
+  border-radius: 0;
+  clip-path: polygon(
+    var(--hud-cut, 10px) 0,
+    100% 0,
+    100% calc(100% - var(--hud-cut, 10px)),
+    calc(100% - var(--hud-cut, 10px)) 100%,
+    0 100%,
+    0 var(--hud-cut, 10px)
+  );
+}
+body[data-hud-shape=chamfer-45] .pill,
+body[data-hud-shape=chamfer-45] .fchip {
+  border-radius: 0;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+body[data-hud-shape=capsule-orbit] .shelf,
+body[data-hud-shape=capsule-orbit] .qb,
+body[data-hud-shape=capsule-orbit] .fcard,
+body[data-hud-shape=capsule-orbit] .chip {
+  border-radius: 999px;
+}
+body[data-hud-shape=capsule-orbit] .dscard,
+body[data-hud-shape=capsule-orbit] .vcard,
+body[data-hud-shape=capsule-orbit] .qcard,
+body[data-hud-shape=capsule-orbit] .tile,
+body[data-hud-shape=capsule-orbit] .dbox,
+body[data-hud-shape=capsule-orbit] .palette {
+  border-radius: var(--r, 14px);
+}
+body[data-hud-shape=capsule-orbit] #view rect.mk {
+  rx: var(--hud-mark-r, 6px);
+  ry: var(--hud-mark-r, 6px);
+}
+
+body[data-hud-shape=monolith-rule] .shelf,
+body[data-hud-shape=monolith-rule] .pill,
+body[data-hud-shape=monolith-rule] .fchip,
+body[data-hud-shape=monolith-rule] .fcard,
+body[data-hud-shape=monolith-rule] .chip,
+body[data-hud-shape=monolith-rule] .qb,
+body[data-hud-shape=monolith-rule] .stab,
+body[data-hud-shape=monolith-rule] .vcard,
+body[data-hud-shape=monolith-rule] .dscard,
+body[data-hud-shape=monolith-rule] .qcard,
+body[data-hud-shape=monolith-rule] .tile,
+body[data-hud-shape=monolith-rule] .dbox,
+body[data-hud-shape=monolith-rule] .ctx.list,
+body[data-hud-shape=monolith-rule] .palette,
+body[data-hud-shape=monolith-rule] #toast,
+body[data-hud-shape=monolith-rule] #tip {
+  border-radius: 0;
+}
+
+/* Chevron Sprint: subtle forward cant on UI containers only; text and chart marks stay upright */
+body[data-hud-shape=chevron-sprint] .shelf,
+body[data-hud-shape=chevron-sprint] .stab,
+body[data-hud-shape=chevron-sprint] .qb,
+body[data-hud-shape=chevron-sprint] .fchip,
+body[data-hud-shape=chevron-sprint] .modeb {
+  transform: skewX(var(--hud-skew, -6deg));
+  border-radius: var(--r, 3px);
+}
+body[data-hud-shape=chevron-sprint] .shelf > *,
+body[data-hud-shape=chevron-sprint] .stab > *,
+body[data-hud-shape=chevron-sprint] .qb > *,
+body[data-hud-shape=chevron-sprint] .fchip > * {
+  transform: skewX(calc(var(--hud-skew, -6deg) * -1));
+}
+body[data-hud-shape=chevron-sprint] #view,
+body[data-hud-shape=chevron-sprint] #view * {
+  transform-style: flat;
+}
+
+/* ==================== VIZ ==================== */
+body[data-hud-viz=flat-architect] #view .mk {
+  filter: none;
+}
+body[data-hud-viz=flat-architect] #view .mk:hover,
+body[data-hud-viz=flat-architect] #view .mk:focus {
+  filter: none;
+  stroke: var(--ink);
+  stroke-width: 2px;
+}
+
+body[data-hud-viz=tactile-bevel] #view rect.mk,
+body[data-hud-viz=tactile-bevel] #view circle.mk {
+  stroke: color-mix(in srgb, var(--ink) 28%, transparent);
+  stroke-width: var(--hud-mark-stroke-w, 1px);
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.16));
+}
+
+body[data-hud-viz=vector-wire] #view rect.mk,
+body[data-hud-viz=vector-wire] #view circle.mk,
+body[data-hud-viz=vector-wire] #view path.mk:not([fill="none"]) {
+  fill-opacity: var(--hud-mark-opacity, 0.22);
+  stroke: currentColor;
+  stroke-width: var(--hud-mark-stroke-w, 2px);
+  vector-effect: non-scaling-stroke;
+}
+body[data-hud-viz=vector-wire] #view .mk:hover,
+body[data-hud-viz=vector-wire] #view .mk:focus,
+body[data-hud-viz=vector-wire] #view .mk.lit {
+  fill-opacity: 0.48;
+  stroke-width: 2.5px;
+}
+
+body[data-hud-viz=prism-bloom] #view rect.mk,
+body[data-hud-viz=prism-bloom] #view circle.mk,
+body[data-hud-viz=prism-bloom] #view path.mk {
+  filter: drop-shadow(0 0 6px var(--glowc, rgba(176, 141, 255, 0.45)));
+}
+body[data-hud-viz=prism-bloom] #view .mk:hover,
+body[data-hud-viz=prism-bloom] #view .mk:focus,
+body[data-hud-viz=prism-bloom] #view .mk.lit {
+  filter: brightness(1.16) drop-shadow(0 0 11px var(--glowc, rgba(176, 141, 255, 0.65)));
+}
+
+/* ==================== FRAME ==================== */
+body[data-hud-frame=clean-seam] #menubar,
+body[data-hud-frame=clean-seam] #panel,
+body[data-hud-frame=clean-seam] .ctx.list,
+body[data-hud-frame=clean-seam] .dbox,
+body[data-hud-frame=clean-seam] .palette {
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/* Corner Reticles: pure CSS 4-corner L-brackets with zero extra DOM or GPU cost */
+body[data-hud-frame=corner-reticles] #view,
+body[data-hud-frame=corner-reticles] .tile,
+body[data-hud-frame=corner-reticles] .dbox,
+body[data-hud-frame=corner-reticles] .dscard,
+body[data-hud-frame=corner-reticles] .palette {
+  border-color: color-mix(in srgb, var(--acc) 45%, var(--line));
+  background-image:
+    linear-gradient(var(--acc), var(--acc)),
+    linear-gradient(var(--acc), var(--acc)),
+    linear-gradient(var(--acc), var(--acc)),
+    linear-gradient(var(--acc), var(--acc)),
+    linear-gradient(var(--acc), var(--acc)),
+    linear-gradient(var(--acc), var(--acc)),
+    linear-gradient(var(--acc), var(--acc)),
+    linear-gradient(var(--acc), var(--acc));
+  background-repeat: no-repeat;
+  background-size:
+    12px 2px, 2px 12px,
+    12px 2px, 2px 12px,
+    12px 2px, 2px 12px,
+    12px 2px, 2px 12px;
+  background-position:
+    0 0, 0 0,
+    100% 0, 100% 0,
+    0 100%, 0 100%,
+    100% 100%, 100% 100%;
+}
+
+body[data-hud-frame=frosted-visor] #menubar,
+body[data-hud-frame=frosted-visor] #panel,
+body[data-hud-frame=frosted-visor] .ctx.list,
+body[data-hud-frame=frosted-visor] .palette,
+body[data-hud-frame=frosted-visor] .dbox,
+body[data-hud-frame=frosted-visor] #seltools {
+  backdrop-filter: blur(var(--blur, 12px));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 14%, transparent), var(--hud-elev, 0 10px 30px rgba(0, 0, 0, 0.22));
+}
+
+body[data-hud-frame=hard-offset] .shelf,
+body[data-hud-frame=hard-offset] .vcard,
+body[data-hud-frame=hard-offset] .dscard,
+body[data-hud-frame=hard-offset] .qcard,
+body[data-hud-frame=hard-offset] .tile,
+body[data-hud-frame=hard-offset] .ctx.list,
+body[data-hud-frame=hard-offset] .dbox,
+body[data-hud-frame=hard-offset] .palette,
+body[data-hud-frame=hard-offset] .qb {
+  border-width: var(--hud-bw, 2px);
+  border-color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+body[data-hud-frame=hard-offset] .qb:hover,
+body[data-hud-frame=hard-offset] .vcard:hover,
+body[data-hud-frame=hard-offset] .dscard:hover {
+  border-color: var(--acc);
+  box-shadow: 3px 3px 0 var(--acc);
+}
+
+/* ==================== TYPE ==================== */
+body[data-hud-type=humanist-tabular] {
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-hud-type=telemetry-mono] {
+  font-size: var(--hud-scale, 13px);
+  font-variant-numeric: tabular-nums;
+}
+body[data-hud-type=telemetry-mono] #vhead h1,
+body[data-hud-type=telemetry-mono] .sname,
+body[data-hud-type=telemetry-mono] .fgroup,
+body[data-hud-type=telemetry-mono] .mbtn,
+body[data-hud-type=telemetry-mono] #tabs button {
+  text-transform: uppercase;
+  letter-spacing: var(--hud-track, 0.06em);
+}
+body[data-hud-type=telemetry-mono] #scrub b,
+body[data-hud-type=telemetry-mono] .qcounts b,
+body[data-hud-type=telemetry-mono] .ax text {
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-hud-type=editorial-serif] #vhead h1,
+body[data-hud-type=editorial-serif] .shead h2,
+body[data-hud-type=editorial-serif] .dcard h3,
+body[data-hud-type=editorial-serif] .brand {
+  font-family: var(--hud-hfont, Charter, Georgia, serif);
+  letter-spacing: var(--hud-track, 0.01em);
+}
+
+body[data-hud-type=stage-poster] {
+  font-size: var(--hud-scale, 16px);
+}
+body[data-hud-type=stage-poster] #vhead h1 {
+  font-size: 26px;
+  font-weight: 800;
+}
+body[data-hud-type=stage-poster] .ax text,
+body[data-hud-type=stage-poster] text.ax,
+body[data-hud-type=stage-poster] .legend text {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+body[data-hud-type=stage-poster] .pill,
+body[data-hud-type=stage-poster] .qb {
+  font-size: 14px;
+}
+
+/* ==================== HOVER ==================== */
+body[data-hud-hover=focus-spotlight] .plot:hover .mk:not(:hover):not(.flowband) {
+  opacity: var(--hud-dim-op, 0.34);
+}
+body[data-hud-hover=focus-spotlight] .mk:hover,
+body[data-hud-hover=focus-spotlight] .mk:focus {
+  stroke: var(--ink);
+  stroke-width: var(--hud-ring-w, 2px);
+}
+
+body[data-hud-hover=sightline-crosshair] #view {
+  cursor: crosshair;
+}
+body[data-hud-hover=sightline-crosshair] #view .mk:hover,
+body[data-hud-hover=sightline-crosshair] #view .mk:focus {
+  stroke: var(--acc);
+  stroke-width: var(--hud-ring-w, 2.5px);
+  filter: drop-shadow(0 0 6px var(--glowc, rgba(52, 211, 153, 0.5)));
+}
+body[data-hud-hover=sightline-crosshair] #tip {
+  border: 1.5px solid var(--acc);
+  box-shadow: 0 0 0 1px var(--bg), 0 8px 24px rgba(0, 0, 0, 0.32);
+}
+
+body[data-hud-hover=bracket-lock] .plot:hover .mk:not(:hover):not(.flowband) {
+  opacity: var(--hud-dim-op, 0.88);
+}
+body[data-hud-hover=bracket-lock] .mk:hover,
+body[data-hud-hover=bracket-lock] .mk:focus {
+  stroke: var(--acc);
+  stroke-width: var(--hud-ring-w, 2.5px);
+  filter: none;
+}
+body[data-hud-hover=bracket-lock] .chip:hover,
+body[data-hud-hover=bracket-lock] .vcard:hover,
+body[data-hud-hover=bracket-lock] .dscard:hover {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+
+@keyframes hud-beacon {
+  0%, 100% { filter: drop-shadow(0 0 4px var(--glowc, rgba(176, 141, 255, 0.55))); }
+  50% { filter: drop-shadow(0 0 11px var(--glowc, rgba(176, 141, 255, 0.85))); }
+}
+body[data-hud-hover=pulse-beacon] .mk:hover,
+body[data-hud-hover=pulse-beacon] .mk:focus,
+body[data-hud-hover=pulse-beacon] .mk.lit {
+  stroke: var(--acc);
+  stroke-width: var(--hud-ring-w, 3px);
+  animation: hud-beacon 1.3s ease-in-out infinite;
+}
+
+/* ==================== MOTION ==================== */
+body[data-hud-motion=zero-instant] *,
+body[data-hud-motion=zero-instant] *::before,
+body[data-hud-motion=zero-instant] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* ==================== DENSITY ==================== */
+body[data-hud-density=tactical-compact] {
+  font-size: 12.5px;
+}
+body[data-hud-density=tactical-compact] #stage {
+  padding: 8px 12px 6px;
+}
+body[data-hud-density=tactical-compact] #vhead h1 {
+  font-size: 17px;
+  margin-top: 2px;
+}
+body[data-hud-density=tactical-compact] #shelves {
+  gap: 5px;
+  margin: 3px 0 2px;
+}
+body[data-hud-density=tactical-compact] .shelf {
+  min-height: 26px;
+  padding: 2px 6px;
+}
+body[data-hud-density=tactical-compact] .chip {
+  padding: 3px 6px;
+  margin: 2px 0 5px;
+}
+body[data-hud-density=tactical-compact] .qb {
+  padding: 1px 7px;
+  font-size: 11.5px;
+}
+
+body[data-hud-density=spacious-studio] #stage {
+  padding: 20px 24px 14px;
+}
+body[data-hud-density=spacious-studio] .pane {
+  padding: 14px 16px;
+}
+body[data-hud-density=spacious-studio] .chip {
+  padding: 8px 10px;
+  margin: 5px 0 9px;
+}
+body[data-hud-density=spacious-studio] .shelf {
+  min-height: 38px;
+  padding: 5px 10px;
+}
+
+body[data-hud-density=couch-controller] :focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 3px;
+}
+body[data-hud-density=couch-controller] .shelf {
+  min-height: 42px;
+  padding: 6px 12px;
+}
+body[data-hud-density=couch-controller] .pill,
+body[data-hud-density=couch-controller] .qb,
+body[data-hud-density=couch-controller] .stab {
+  padding: 6px 14px;
+  font-size: 14.5px;
+}
+body[data-hud-density=couch-controller] .chip {
+  padding: 9px 12px;
+  font-size: 14.5px;
+}
+body[data-hud-density=couch-controller] #tabs button {
+  padding: 10px 6px;
+  font-size: 15px;
+}
+
+/* ==================== PLAYFIELD (NEW LAYER) ==================== */
+body[data-hud-playfield=clean-sheet] #view .grid {
+  opacity: var(--hud-grid-op, 0.45);
+}
+
+body[data-hud-playfield=survey-graticule] #view,
+body[data-hud-playfield=survey-graticule] #board {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(color-mix(in srgb, var(--line) 85%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in srgb, var(--line) 32%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--line) 32%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px, 96px 96px, 96px 96px;
+}
+
+body[data-hud-playfield=radar-scope] #view {
+  background-color: var(--bg);
+  background-image:
+    repeating-radial-gradient(
+      circle at 50% 50%,
+      transparent 0,
+      transparent 78px,
+      color-mix(in srgb, var(--acc) 11%, transparent) 79px,
+      transparent 80px
+    ),
+    radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--acc) 6%, transparent) 0%, transparent 72%);
+}
+body[data-hud-playfield=radar-scope] #view .grid {
+  stroke-dasharray: var(--hud-grid-dash, 3 4);
+  opacity: var(--hud-grid-op, 0.75);
+}
+
+body[data-hud-playfield=ledger-stripes] #view {
+  background-color: var(--bg);
+  background-image: repeating-linear-gradient(
+    180deg,
+    transparent 0,
+    transparent 28px,
+    color-mix(in srgb, var(--line) 24%, transparent) 28px,
+    color-mix(in srgb, var(--line) 24%, transparent) 56px
+  );
+}
+body[data-hud-playfield=ledger-stripes] #view .grid {
+  opacity: var(--hud-grid-op, 0.7);
+}
+
+/* ==================== MENU (NEW LAYER) ==================== */
+body[data-hud-menu=compass-quad] .ctx.list .clikely {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  padding: 6px;
+}
+body[data-hud-menu=compass-quad] .ctx.list .clikely .cgroup {
+  grid-column: 1 / -1;
+}
+body[data-hud-menu=compass-quad] .ctx.list .clikely .citem.big {
+  margin: 0;
+  text-align: center;
+  padding: 10px 8px;
+}
+
+body[data-hud-menu=command-strip] .ctx.list {
+  min-width: 320px;
+  max-width: 540px;
+}
+body[data-hud-menu=command-strip] .ctx.list .clikely {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: stretch;
+  padding: 6px;
+}
+body[data-hud-menu=command-strip] .ctx.list .clikely .cgroup {
+  flex: 1 0 100%;
+}
+body[data-hud-menu=command-strip] .ctx.list .clikely .citem.big {
+  flex: 1 1 auto;
+  width: auto;
+  margin: 0;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+body[data-hud-menu=command-strip] .ctx.list .clikely .citem.big .ca {
+  display: none;
+}
+
+/* ==================== SIGNAL (NEW LAYER) ==================== */
+body[data-hud-signal=quiet-marginalia] .fchip {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+body[data-hud-signal=quiet-marginalia] #tabs button.news::after {
+  animation: none;
+  opacity: 0.7;
+}
+
+body[data-hud-signal=tactical-pips] .fcard {
+  border-left: 3px solid var(--acc);
+}
+body[data-hud-signal=tactical-pips] #toast {
+  border-left: 4px solid var(--acc);
+}
+body[data-hud-signal=tactical-pips] .badge {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+body[data-hud-signal=glyph-coded] .chip .syn,
+body[data-hud-signal=glyph-coded] .badge.k-synthetic {
+  border: 2px dashed currentColor;
+}
+body[data-hud-signal=glyph-coded] .sbadge.lock,
+body[data-hud-signal=glyph-coded] .srolechip {
+  border: 3px double currentColor;
+}
+body[data-hud-signal=glyph-coded] #view .mk.sel {
+  stroke-dasharray: 5 3;
+}
+body[data-hud-signal=glyph-coded] .fcard {
+  border-width: 2px;
+  border-style: solid;
+}
+
+body[data-hud-signal=broadcast-callout] .fchip,
+body[data-hud-signal=broadcast-callout] .fcard {
+  font-size: 14px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-width: 2px;
+  border-color: var(--acc);
+}
+body[data-hud-signal=broadcast-callout] #drilltrail {
+  font-size: 15px;
+  font-weight: 700;
+}
+body[data-hud-signal=broadcast-callout] #toast {
+  font-size: 15px;
+  font-weight: 600;
+  padding: 10px 18px;
+  border: 2px solid var(--acc);
+}
+
+/* ==================== STANCE (NEW LAYER) ==================== */
+body[data-hud-stance=pro-hud] #qbar,
+body[data-hud-stance=pro-hud] #sheettabs,
+body[data-hud-stance=pro-hud] .eng-chip {
+  opacity: var(--hud-chrome-op, 0.36);
+  transition: opacity var(--ms, 180ms) var(--ease, ease);
+}
+body[data-hud-stance=pro-hud] #qbar:hover,
+body[data-hud-stance=pro-hud] #qbar:focus-within,
+body[data-hud-stance=pro-hud] #sheettabs:hover,
+body[data-hud-stance=pro-hud] #sheettabs:focus-within,
+body[data-hud-stance=pro-hud] .eng-chip:hover,
+body[data-hud-stance=pro-hud] .eng-chip:focus-visible {
+  opacity: 1;
+}
+
+body[data-hud-stance=briefing-spotlight] #panel:not(:hover):not(:focus-within) {
+  opacity: var(--hud-chrome-op, 0.76);
+  transition: opacity var(--ms, 180ms) var(--ease, ease);
+}
+body[data-hud-stance=briefing-spotlight] #view {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--acc) 35%, transparent);
+}
+
+/* ==================== SAFETY & ACCESSIBILITY GUARDS ==================== */
+@media (prefers-reduced-motion: reduce) {
+  body[data-hud-hover=pulse-beacon] .mk:hover,
+  body[data-hud-hover=pulse-beacon] .mk:focus,
+  body[data-hud-hover=pulse-beacon] .mk.lit {
+    animation: none !important;
+  }
+  body[data-hud-stance=pro-hud] #qbar,
+  body[data-hud-stance=pro-hud] #sheettabs,
+  body[data-hud-stance=pro-hud] .eng-chip,
+  body[data-hud-stance=briefing-spotlight] #panel {
+    transition: none !important;
+  }
+}
+
+body[data-calm="1"] .mk:hover,
+body[data-calm="1"] .mk:focus,
+body[data-calm="1"] .mk.lit {
+  animation: none !important;
+}
+
+@media (forced-colors: active) {
+  body[data-hud-playfield] #view,
+  body[data-hud-playfield] #board,
+  body[data-hud-frame=corner-reticles] #view,
+  body[data-hud-frame=corner-reticles] .tile {
+    background-image: none !important;
+  }
+  body[data-hud-stance] #qbar,
+  body[data-hud-stance] #sheettabs,
+  body[data-hud-stance] #panel {
+    opacity: 1 !important;
+  }
+}
+
+@media print {
+  body[data-hud-playfield] #view,
+  body[data-hud-frame=corner-reticles] #view,
+  body[data-hud-frame=corner-reticles] .tile {
+    background-image: none !important;
+    box-shadow: none !important;
+    clip-path: none !important;
+  }
+}

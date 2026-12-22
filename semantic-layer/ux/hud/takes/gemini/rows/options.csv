@@ -1,0 +1,53 @@
+layer,id,name,hud_word,about,gpu,take
+color,cartographer-linen,Cartographer Linen,Field Atlas,"Warm daylight parchment with deep slate-indigo ink, cobalt survey primary, and terracotta measure accent for glare-free long sessions.",none,gemini
+color,vermilion-press,Vermilion Press,Broadsheet,"Crisp gallery ivory, carbon ink, bold vermilion primary, and forest-teal measure accent built for sharp editorial clarity.",none,gemini
+color,obsidian-telemetry,Obsidian Telemetry,Night Optics,"Deep cockpit graphite with ice-white readout ink, cyan-mint lock accent, and solar-amber measure highlights without pure-black halation.",none,gemini
+color,phosphor-radar,Phosphor Radar,Scope Phosphor,"Dark bunker pine-black with mint-white ink, vivid phosphor emerald primary, and amber telemetry warnings tuned for lit optics.",light,gemini
+color,eclipse-plum,Eclipse Plum,Twilight Deck,"Velvet midnight indigo with pale lavender-white ink, electric iris primary, and coral-rose measures for dramatic dark-room briefings.",light,gemini
+shape,chamfer-45,45-Degree Chamfer,Cut-Corner,"Beveled 45-degree clipped corners on cards, buttons, and panels via pure CSS clip-path for a crisp command-deck silhouette.",none,gemini
+shape,capsule-orbit,Capsule Orbit,Pill Hull,"Generously rounded instrument pods, pill shelves, and softened bar caps inspired by modern radial action-RPG HUDs.",none,gemini
+shape,monolith-rule,Monolith Rule,Hairline Block,"Zero-radius architectural rectangles with crisp 1px hairlines and sharp bar corners for uncluttered strategy-table precision.",none,gemini
+shape,chevron-sprint,Chevron Sprint,Slant Vector,"Forward-leaning racing and mech HUD cant on tabs, badges, and shelf frames while keeping chart marks and text strictly upright.",none,gemini
+viz,flat-architect,Flat Architect,Clean Ink,"Solid flat mark fills with crisp contrasting seams and zero shadows for maximum data-ink purity on dense views and print exports.",none,gemini
+viz,tactile-bevel,Tactile Bevel,Die-Cast Tile,"Subtle top-edge highlight and fine border keyline on bars and bubbles so marks read like physical boardgame tiles.",light,gemini
+viz,vector-wire,Vector Wireframe,Blueprint Outline,"Translucent tinted fills with bold 2px full-saturation outlines so overlapping ribbons, areas, and dense scatters stay legible.",none,gemini
+viz,prism-bloom,Prism Bloom,Luminous Core,"WebGL2 mark-light shaders paired with restrained emissive auras and lit specular edges; falls back cleanly to crisp SVG without GPU.",webgl2,gemini
+frame,clean-seam,Clean Seam,Hairline Dock,"Minimal 1px structural dividers with flat elevation so panels recede and the data view commands the screen.",none,gemini
+frame,corner-reticles,Corner Reticles,Bracketed Frame,"Pure-CSS L-shaped target brackets anchored to the corners of the stage, dialogs, tiles, and active cards with zero GPU cost.",none,gemini
+frame,frosted-visor,Frosted Visor,Glass Canopy,"Translucent blurred visor surfaces with a crisp top specular rim and subtle depth shadow on floating menus and drawers.",light,gemini
+frame,hard-offset,Hard Offset,Print Block,"Bold 2px solid borders with crisp unblurred offset shadows evoking cabinet art, ink-drawn tactics sheets, and print zines.",none,gemini
+type,humanist-tabular,Humanist Tabular,Clean Briefing,"Modern system sans with enforced tabular numerals and calm sentence case for effortless scanning across 300+ fields.",none,gemini
+type,telemetry-mono,Telemetry Mono,Cockpit Readout,"Precision monospace numbers, axis ticks, and tight uppercase micro-headers so every column aligns like a flight instrument.",none,gemini
+type,editorial-serif,Editorial Serif,Atlas Print,"Classic serif titles and section headings paired with crisp tabular sans labels for narrative reports and civic atlases.",none,gemini
+type,stage-poster,Stage Poster,Broadcast Type,"Larger base scale, heavier axis ticks, and bold view headers tuned for projectors, conference rooms, and couch viewing.",none,gemini
+hover,focus-spotlight,Focus Spotlight,Target Isolate,"Gently dims non-hovered sibling marks while lifting the active mark with a crisp high-contrast outline so one series pops immediately.",none,gemini
+hover,sightline-crosshair,Sightline Crosshair,Rangefinder,"Switches plot hover to a precision crosshair cursor with an elevated accent ring and framed coordinate tooltip.",light,gemini
+hover,bracket-lock,Bracket Lock,Lock-On Ring,"Surrounds hovered chips, cards, and focused marks with crisp lock-on outlines without dimming neighboring marks.",none,gemini
+hover,pulse-beacon,Pulse Beacon,Ping Echo,"Emits a restrained luminous glow ring on the hovered or keyboard-focused mark and active drop shelf; stills under reduced motion.",light,gemini
+motion,zero-instant,Zero Instant,Snap Cut,"0ms transitions and zero entrance animations so every filter and click snaps instantaneously for speedrunners and calm reading.",none,gemini
+motion,crisp-detent,Crisp Detent,Mechanical Click,"Short 140ms critically damped deceleration with zero overshoot—feels like a machined camera dial clicking into detent.",none,gemini
+motion,spring-kinetic,Spring Kinetic,Elastic Juice,"Playful 280ms spring curve on shelves, tooltips, and radial blooms for restrained game feel that respects reduced motion.",light,gemini
+motion,stepped-frames,Stepped Frames,Retro Cadence,"Quantized 160ms four-step transitions giving menus, focus rings, and chips a crisp retro-console frame snap.",none,gemini
+sound,mute-silent,Silent,Radio Silence,"No sound effects played; visual cues carry every action. Sound remains off by default across all themes.",none,gemini
+sound,graphite-ticks,Graphite Ticks,Drafting Pencil,"Dry pencil-on-paper ticks and soft triangle confirmations from the pencil pack when Look > Sound is turned on.",none,gemini
+sound,cockpit-relays,Cockpit Relays,Switchboard Relay,"Tactile low-pitched mechanical relay snaps and muted square blips from the relay pack when Look > Sound is turned on.",none,gemini
+sound,warm-marimba,Warm Marimba,Acoustic Mallet,"Soft wooden mallet notes from the mallets pack that scale gently with interactions when Look > Sound is turned on.",none,gemini
+density,balanced-desk,Balanced Desk,Standard Rig,"Studio's comfortable default rhythm with 300px right panel and generous drag-and-drop targets.",none,gemini
+density,tactical-compact,Tactical Compact,Cockpit Dense,"Tighter padding, slim shelves, and a 268px panel built for analysts working 300+ fields and multi-sheet dashboards.",none,gemini
+density,spacious-studio,Spacious Studio,Gallery Room,"Extra breathing room around titles, chips, and view cards with a 328px panel ideal for pen, touch, and unhurried exploration.",none,gemini
+density,couch-controller,Couch Controller,Ten-Foot HUD,"Enlarged focus rings, taller hit targets, and bold shelf pills sized for game-controller navigation and living-room screens.",none,gemini
+playfield,clean-sheet,Clean Sheet,Blank Table,"Unadorned canvas backdrop with whisper-faint gridlines so data marks carry 100% of the visual weight.",none,gemini
+playfield,survey-graticule,Survey Graticule,Drafting Grid,"Subtle blueprint dot-and-rule graticule behind the view and board so bar heights and scatter alignment read at a glance.",none,gemini
+playfield,radar-scope,Radar Scope,Tactical Sweep,"Soft concentric calibration vignette and dashed coordinate rules behind the plot area without ever obscuring labels.",light,gemini
+playfield,ledger-stripes,Ledger Stripes,Accounting Rules,"Alternating whisper horizontal bands and crisp datum rules so wide tables, horizontal bars, and crosstabs track cleanly.",none,gemini
+menu,ranked-list,Ranked List,Quick Stack,"Classic vertical ranked list with big likely actions at top and folded unlikely ones underneath for rapid mouse and key use.",none,gemini
+menu,weapon-wheel,Weapon Wheel,Radial Ring,"Circular radial ring fanning around the pointer or mark so directional mouse or analog-stick flicks pick actions by angle.",light,gemini
+menu,compass-quad,Compass Quad,D-Pad Cross,"Compact 2x2 cardinal grid placing the four highest-ranked actions in North/East/South/West slots for instant click or D-pad picks.",none,gemini
+menu,command-strip,Command Strip,Action Dock,"Horizontal pill strip anchored cleanly near the target so adjacent data marks remain visible during rapid filtering.",none,gemini
+signal,quiet-marginalia,Quiet Marginalia,Low-Ink Status,"Restrained hairline filter chips, muted provenance tags, and static tab indicators for minimal visual interruption.",none,gemini
+signal,tactical-pips,Tactical Pips,Live Telemetry,"High-contrast filled filter badges, left-accent toast bars, and bold unread pips so active state reads at a glance.",none,gemini
+signal,glyph-coded,Glyph Coded,Shape-First Signal,"Accessibility-first double encoding using solid, dashed, and double border patterns alongside badges so state never relies on hue alone.",none,gemini
+signal,broadcast-callout,Broadcast Callout,Scoreboard Alert,"Oversized active-filter pills, prominent drill breadcrumbs, and high-visibility toast banners built for shared screens and demos.",none,gemini
+stance,full-cockpit,Full Cockpit,Always-On HUD,"Every bar, shelf, quick strip, and right panel remains at full crisp opacity at all times.",none,gemini
+stance,pro-hud,Pro HUD,Auto-Recede,"Peripheral bars gently recede to ghost opacity while studying the view and snap to 100% clarity on hover or keyboard focus.",none,gemini
+stance,briefing-spotlight,Briefing Spotlight,Theater Frame,"Subdues panel chrome slightly and places a subtle focus frame around the view stage for interactive storytelling.",none,gemini

@@ -350,8 +350,11 @@ class Render:
                         self.put(rdm, "CCLF7", dict(row, cur_clm_uniq_id=self.control(), clm_adjsmt_type_cd="1",
                                                     clm_efctv_dt=iso(sim.month_start(rdm)),
                                                     clm_idr_ld_dt=iso(sim.month_start(rdm))))
-                    self.plant("B12", "CCLF7", ym, m["mid"], "fill after death on %s, reversed %s" % (
-                        iso(m["death"]), sim.ym_str(rdm)))
+                        note = "reversed " + sim.ym_str(rdm)
+                    else:
+                        note = "reversal %s outside the archive" % sim.ym_str(rdm)
+                    self.plant("B12", "CCLF7", ym, m["mid"], "fill after death on %s, %s" % (
+                        iso(m["death"]), note))
                 ym = sim.add_months(ym, 1)
 
     # ------------------------------------------------------------ Medicaid claims

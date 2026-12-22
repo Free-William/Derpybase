@@ -139,14 +139,15 @@ def type_map(name):
     global _MAPS
     if _MAPS is None:
         idx = {r["map"]: r for r in _read("typemap_index.csv")}
-        _MAPS = {}
+        maps = {}
         for r in _read("typemaps.csv"):
             if r["map"] not in idx:
                 raise ValueError("typemaps.csv: map %r has no row in typemap_index.csv" % r["map"])
-            m = _MAPS.setdefault(r["map"], TypeMap())
+            m = maps.setdefault(r["map"], TypeMap())
             m[r["from_type"]] = r["to_type"]
         for name_, r in idx.items():
-            _MAPS.setdefault(name_, TypeMap()).fallback = r["fallback"] or None
+            maps.setdefault(name_, TypeMap()).fallback = r["fallback"] or None
+        _MAPS = maps  # Publish only after every row and fallback has loaded.
     if name not in _MAPS:
         raise KeyError("no type map %r in typemap_index.csv" % name)
     m = TypeMap(_MAPS[name])

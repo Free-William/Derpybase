@@ -18,6 +18,6 @@ caught   partners ignore the board's "avoid with" nothing on the board can be pu
 caught   a second value intersects a second value of the same attribute widens (OR), not intersects 
 caught   undo throws pull lines undo and redo don't throw pull lines 
 caught   Member ranked by coverage, not spread Member pulls the attributes that tell members apart, by PMPM spread from the data []
-caught   the drawer's wrap drops Member's focus Alt+arrow on Member itself keeps focus 
+caught   the drawer's wrap drops Member's focus moving Member with the drawer folded keeps focus on the wrapped chip 
 19/19 pull mutations caught
 

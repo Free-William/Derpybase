@@ -6,11 +6,13 @@ caught   offers ignore what fits
 caught   more than the row allows is offered
 caught   undo forgets the view
 caught   undo keeps the source
+caught   undo loses key kinds
+caught   undo leaves the wrong lens lit
 caught   the start leaves the workspace alone
 caught   the field list is not regrouped
 caught   Tab leaves the dialog
 caught   Esc does not return focus
 caught   key kinds are not signals
 caught   a second source with the same id is taken
-12 of 12 mutations caught
+14 of 14 mutations caught
 

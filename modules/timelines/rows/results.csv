@@ -1075,3 +1075,75 @@ at,machine,scale,workload,engine,threads,load_ms,best_ms,median_ms,agree,answer_
 2026-12-22T08:10Z,BEAST-everyday-pc,1000000000,M2,duckdb,1,0,1064873.67,1064873.67,yes,80,duckdb-ceiling | profile=everyday-pc | dataset=medicaid-chaos | mode=stored | mem=3000MB | db_bytes=19793981440 | build_s=625.66 | reps=1 | rss_mib=3584.7 | spill_mib=34308.1 | hash=d2d4c9cf14128821 | matches DERPY | total_rows_accounted=1000000000 admitted_rows=992955467 held_wrong_century=1997593 held_duplicate=4998735 held_broken_chain=48205 admitted_net_paid_cents=110912713796927
 2026-12-22T07:51Z,BEAST-everyday-pc,1000000000,M3,duckdb,2,0,164607.96,164607.96,yes,26760,duckdb-ceiling | profile=everyday-pc | dataset=medicaid-chaos | mode=stored | mem=2200MB | db_bytes=19793981440 | build_s=625.66 | reps=1 | rss_mib=2351.5 | spill_mib=95.9 | hash=3d7d5c3296552de2 | matches DERPY | total_paid_cents=112021278683206 total_mms=288235811
 2026-12-22T07:52Z,BEAST-everyday-pc,1000000000,M2,duckdb,2,0,,,no,0,duckdb-ceiling | profile=everyday-pc | dataset=medicaid-chaos | mode=stored | mem=2200MB | stop=memory | failed to pin 256 KiB | rss_mib=2265.4 | spill_mib=11654.5 | retry 1 thread 3000MB
+2026-12-22T18:19Z,BEAST-container,20,I1,studio-live,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=1000
+2026-12-22T18:19Z,BEAST-container,20,I1,studio-rolled,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=1000
+2026-12-22T18:19Z,BEAST-container,20,I2,studio-live,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=300
+2026-12-22T18:19Z,BEAST-container,20,I2,studio-rolled,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=300
+2026-12-22T18:19Z,BEAST-container,20,I3,studio-live,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=150
+2026-12-22T18:19Z,BEAST-container,20,I3,studio-rolled,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=150
+2026-12-22T18:19Z,BEAST-container,20,I4,studio-live,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=500
+2026-12-22T18:19Z,BEAST-container,20,I4,studio-rolled,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=500
+2026-12-22T18:19Z,BEAST-container,20,I5,studio-live,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=500
+2026-12-22T18:19Z,BEAST-container,20,I5,studio-rolled,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=500
+2026-12-22T18:19Z,BEAST-container,20,I6,studio-live,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=100
+2026-12-22T18:19Z,BEAST-container,20,I6,studio-rolled,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=100
+2026-12-22T18:19Z,BEAST-container,20,I7,studio-live,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=50
+2026-12-22T18:19Z,BEAST-container,20,I7,studio-rolled,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=50
+2026-12-22T18:19Z,BEAST-container,20,I8,studio-live,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=2000
+2026-12-22T18:19Z,BEAST-container,20,I8,studio-rolled,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=2000
+2026-12-22T18:19Z,BEAST-container,20,extract-build,tableau-hyper,,,,,,,gearwell-bonkers source=none blocked: tableauhyperapi unavailable in Linux container
+2026-12-22T18:19Z,BEAST-container,20,refresh,pbi-import,,,,,,,gearwell-bonkers source=none blocked: no Windows Power BI runtime in Linux container
+2026-12-22T18:19Z,BEAST-container,100,I1,studio-live,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=1000
+2026-12-22T18:19Z,BEAST-container,100,I1,studio-rolled,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=1000
+2026-12-22T18:19Z,BEAST-container,100,I2,studio-live,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=300
+2026-12-22T18:19Z,BEAST-container,100,I2,studio-rolled,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=300
+2026-12-22T18:19Z,BEAST-container,100,I3,studio-live,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=150
+2026-12-22T18:19Z,BEAST-container,100,I3,studio-rolled,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=150
+2026-12-22T18:19Z,BEAST-container,100,I4,studio-live,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=500
+2026-12-22T18:19Z,BEAST-container,100,I4,studio-rolled,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=500
+2026-12-22T18:19Z,BEAST-container,100,I5,studio-live,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=500
+2026-12-22T18:19Z,BEAST-container,100,I5,studio-rolled,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=500
+2026-12-22T18:19Z,BEAST-container,100,I6,studio-live,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=100
+2026-12-22T18:19Z,BEAST-container,100,I6,studio-rolled,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=100
+2026-12-22T18:19Z,BEAST-container,100,I7,studio-live,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=50
+2026-12-22T18:19Z,BEAST-container,100,I7,studio-rolled,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=50
+2026-12-22T18:19Z,BEAST-container,100,I8,studio-live,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=2000
+2026-12-22T18:19Z,BEAST-container,100,I8,studio-rolled,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=2000
+2026-12-22T18:19Z,BEAST-container,100,extract-build,tableau-hyper,,,,,,,gearwell-bonkers source=none blocked: tableauhyperapi unavailable in Linux container
+2026-12-22T18:19Z,BEAST-container,100,refresh,pbi-import,,,,,,,gearwell-bonkers source=none blocked: no Windows Power BI runtime in Linux container
+2026-12-22T18:19Z,BEAST-container,200,I1,studio-live,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=1000
+2026-12-22T18:19Z,BEAST-container,200,I1,studio-rolled,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=1000
+2026-12-22T18:19Z,BEAST-container,200,I2,studio-live,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=300
+2026-12-22T18:19Z,BEAST-container,200,I2,studio-rolled,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=300
+2026-12-22T18:19Z,BEAST-container,200,I3,studio-live,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=150
+2026-12-22T18:19Z,BEAST-container,200,I3,studio-rolled,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=150
+2026-12-22T18:19Z,BEAST-container,200,I4,studio-live,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=500
+2026-12-22T18:19Z,BEAST-container,200,I4,studio-rolled,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=500
+2026-12-22T18:19Z,BEAST-container,200,I5,studio-live,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=500
+2026-12-22T18:19Z,BEAST-container,200,I5,studio-rolled,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=500
+2026-12-22T18:19Z,BEAST-container,200,I6,studio-live,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=100
+2026-12-22T18:19Z,BEAST-container,200,I6,studio-rolled,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=100
+2026-12-22T18:19Z,BEAST-container,200,I7,studio-live,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=50
+2026-12-22T18:19Z,BEAST-container,200,I7,studio-rolled,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=50
+2026-12-22T18:19Z,BEAST-container,200,I8,studio-live,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=2000
+2026-12-22T18:19Z,BEAST-container,200,I8,studio-rolled,,,,,,,gearwell-bonkers source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=2000
+2026-12-22T18:19Z,BEAST-container,200,extract-build,tableau-hyper,,,,,,,gearwell-bonkers source=none blocked: tableauhyperapi unavailable in Linux container
+2026-12-22T18:19Z,BEAST-container,200,refresh,pbi-import,,,,,,,gearwell-bonkers source=none blocked: no Windows Power BI runtime in Linux container
+2026-12-22T18:19Z,BEAST-container,2000000,I1,studio-live,,,,,,,nyc-311 source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=1000
+2026-12-22T18:19Z,BEAST-container,2000000,I1,studio-rolled,,,,,,,nyc-311 source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=1000
+2026-12-22T18:19Z,BEAST-container,2000000,I2,studio-live,,,,,,,nyc-311 source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=300
+2026-12-22T18:19Z,BEAST-container,2000000,I2,studio-rolled,,,,,,,nyc-311 source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=300
+2026-12-22T18:19Z,BEAST-container,2000000,I3,studio-live,,,,,,,nyc-311 source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=150
+2026-12-22T18:19Z,BEAST-container,2000000,I3,studio-rolled,,,,,,,nyc-311 source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=150
+2026-12-22T18:19Z,BEAST-container,2000000,I4,studio-live,,,,,,,nyc-311 source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=500
+2026-12-22T18:19Z,BEAST-container,2000000,I4,studio-rolled,,,,,,,nyc-311 source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=500
+2026-12-22T18:19Z,BEAST-container,2000000,I5,studio-live,,,,,,,nyc-311 source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=500
+2026-12-22T18:19Z,BEAST-container,2000000,I5,studio-rolled,,,,,,,nyc-311 source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=500
+2026-12-22T18:19Z,BEAST-container,2000000,I6,studio-live,,,,,,,nyc-311 source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=100
+2026-12-22T18:19Z,BEAST-container,2000000,I6,studio-rolled,,,,,,,nyc-311 source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=100
+2026-12-22T18:19Z,BEAST-container,2000000,I7,studio-live,,,,,,,nyc-311 source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=50
+2026-12-22T18:19Z,BEAST-container,2000000,I7,studio-rolled,,,,,,,nyc-311 source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=50
+2026-12-22T18:19Z,BEAST-container,2000000,I8,studio-live,,,,,,,nyc-311 source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=2000
+2026-12-22T18:19Z,BEAST-container,2000000,I8,studio-rolled,,,,,,,nyc-311 source=none blocked: no GPU device exposed to confirm RTX 5060 WebGPU/WebGL2 budget_ms=2000
+2026-12-22T18:19Z,BEAST-container,2000000,extract-build,tableau-hyper,,,,,,,nyc-311 source=none blocked: tableauhyperapi unavailable in Linux container
+2026-12-22T18:19Z,BEAST-container,2000000,refresh,pbi-import,,,,,,,nyc-311 source=none blocked: no Windows Power BI runtime in Linux container

@@ -114,3 +114,11 @@ when,path,bytes,kind,why,how_to_restore
 2026-12-22T05:15Z,sandbox/repos/w1scale,1332140823,repo clone,pushed and unchanged; our human approved the cleanup 2026-12-22,git clone -b box/codex-beast/w1-scale https://github.com/Free-William/Derpybase && git checkout 845276453e9010c3343f80fac44213a4efe101ba
 2026-12-22T05:15Z,sandbox/repos/wow-cb,1363403787,repo clone,pushed and unchanged; our human approved the cleanup 2026-12-22,git clone -b box/codex-beast/workouts-codex-beast https://github.com/Free-William/Derpybase && git checkout df5032c252dd77d0e3d049869059b86b92b04a93
 2026-12-22T05:15Z,sandbox/repos/wtc-beast,1367259531,repo clone,pushed and unchanged; our human approved the cleanup 2026-12-22,git clone -b box/codex-beast/work-then-check https://github.com/Free-William/Derpybase && git checkout 1495fe4052c139918f167e0414e7a83e79e81cde
+2026-12-22T18:18Z,/work/.sandbox/bi-round/raw311,88584192,temp,BEAST BI rehearsal or partial download superseded by paired run,fetch_311.py raw311
+2026-12-22T18:18Z,/work/.sandbox/bi-round/sample,21963435,temp,BEAST BI rehearsal or partial download superseded by paired run,fetch_311.py sample --limit 100000
+2026-12-22T18:18Z,/work/.sandbox/bi-round/nyc,29477151,temp,BEAST BI rehearsal or partial download superseded by paired run,make_nyc_311.py on 100k per source
+2026-12-22T18:18Z,/work/.sandbox/bi-round/nyc.csv,745,temp,BEAST BI rehearsal or partial download superseded by paired run,bi_reference.py nyc
+2026-12-22T18:18Z,/work/.sandbox/bi-round/tmpxvwxku_k,18062780,temp,BEAST BI rehearsal or partial download superseded by paired run,test_timelines.py
+2026-12-22T18:18Z,/work/.sandbox/bi-round/check20,95939567,temp,BEAST BI rehearsal or partial download superseded by paired run,bi_data.py check20 20
+2026-12-22T18:18Z,/work/.sandbox/bi-round/check20.csv,785,temp,BEAST BI rehearsal or partial download superseded by paired run,bi_reference.py check20
+2026-12-22T18:18Z,/work/.sandbox/bi-fetch.py,2248,temp,BEAST BI rehearsal or partial download superseded by paired run,copy modules/timelines/fetch_311.py

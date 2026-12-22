@@ -12,8 +12,8 @@
   document.head.appendChild(s);
 
   var NS = 'http://www.w3.org/2000/svg';
-  var KIND_ORDER = ['human', 'cloud-ai', 'community', 'local-model', 'tool', 'code'];
-  var KIND_NAME = {'human': 'Our human', 'cloud-ai': 'Cloud AIs', 'community': 'Communities', 'local-model': 'Local models',
+  var KIND_ORDER = ['human', 'cloud-ai', 'machine', 'community', 'local-model', 'tool', 'code'];
+  var KIND_NAME = {'human': 'Our human', 'cloud-ai': 'Cloud AIs', 'machine': 'Machines', 'community': 'Communities', 'local-model': 'Local models',
                    'tool': 'Tools', 'code': 'Plain code'};
   var ROLE_COLOR = {built: '#2563eb', reviewed: '#9333ea', judged: '#c026d3', challenged: '#db2777', tested: '#0d9488',
                     published: '#0891b2', claimed: '#ca8a04', 'handed off': '#ea580c', received: '#a16207',
@@ -279,7 +279,10 @@
     if (L.cells) return L.cells;
     var cells = {};
     function at(task, member) { var k = task + '\u0001' + member; return cells[k] = cells[k] || {roles: {}, n: 0, tokens: 0, seconds: 0, runs: 0}; }
-    L.contributions.forEach(function (c) { var x = at(c.task, c.member); x.roles[c.role] = (x.roles[c.role] || 0) + 1; x.n++; });
+    L.contributions.forEach(function (c) {
+      var x = at(c.task, c.member); x.roles[c.role] = (x.roles[c.role] || 0) + 1; x.n++;
+      if (c.via) { x.via = x.via || {}; x.via[c.via] = (x.via[c.via] || 0) + 1; }
+    });
     (L.spend || []).forEach(function (s) {
       if (!s.task) return;
       var x = at(s.task, s.member); x.tokens += +s.tokens || 0; x.seconds += +s.seconds || 0; x.runs += +s.runs || 0;
@@ -368,7 +371,7 @@
         var c = data[ri][i];
         if (!c) return;
         var x0 = lw + i * cw + 4, bw = cw - 8, u = unitOf(m);
-        var tip = m.name + ' on ' + t.task + ': ' + c.own.n + ' contributions' + roleText(c.own.roles) +
+        var tip = m.name + ' on ' + t.task + ': ' + c.own.n + ' contributions' + roleText(c.own.roles) + viaText(c.own.via) +
           (c.own[u] ? ' · ' + (u === 'tokens' ? fmt(c.own.tokens) + ' tokens, ' : '') + mins(c.own.seconds) + ' over ' + c.own.runs.toFixed(1) + ' runs' : '') +
           (c.parts ? '\nin its parts: ' + c.parts.n + ' contributions' + (c.parts[u] ? ', ' + (u === 'tokens' ? fmt(c.parts.tokens) + ' tokens, ' : '') + mins(c.parts.seconds) : '') : '');
         if (window.LEDGER_CELL) {  // a look may draw the cell its own way (HUD kits): same data, its own shapes
@@ -423,6 +426,10 @@
     });
     g.appendChild(svg);
   }
+  function viaText(via) {
+    if (!via) return '';
+    return '\nran here: ' + Object.keys(via).map(function (v) { return ((L.byMember[v] || {}).name || v) + ' ' + via[v]; }).join(', ');
+  }
   function roleText(roles) {
     var k = Object.keys(roles);
     return k.length ? ' (' + k.map(function (r) { return r + ' ' + roles[r]; }).join(', ') + ')' : '';
@@ -453,8 +460,9 @@
       var ms = L.members.filter(function (m) { return m.kind === k; })
         .sort(function (a, b) { return b.tasks - a.tasks || a.name.localeCompare(b.name); });
       if (!ms.length) return;
-      var det = el('details', k === 'local-model' ? {} : {open: ''});
+      var det = el('details', ['human', 'cloud-ai', 'machine'].indexOf(k) >= 0 ? {open: ''} : {});
       det.appendChild(el('summary', {text: KIND_NAME[k] + ' (' + ms.length + ')'}));
+      if (k === 'community') det.appendChild(el('p', {'class': 'note', text: 'From here down, work counts toward the machine it ran on; each still lists its own tasks.'}));
       var ul = el('ul', {'class': 'mlist'});
       ms.forEach(function (m) {
         var b = el('button', {'class': 'mbtn', type: 'button'});
@@ -477,7 +485,14 @@
       p.appendChild(el('p', {text: m.line || ''}));
       var al = L.aliases.filter(function (a) { return a.member === m.member && a.alias !== m.member; });
       if (al.length) p.appendChild(el('p', {'class': 'small', text: 'Also appears as: ' + al.map(function (a) { return a.alias; }).join(', ')}));
-      var mine = L.contributions.filter(function (c) { return c.member === m.member; });
+      var mine = L.contributions.filter(function (c) { return c.member === m.member || c.via === m.member; });
+      if (m.kind === 'machine') {
+        var ran = {};
+        mine.forEach(function (c) { if (c.via) ran[c.via] = (ran[c.via] || 0) + 1; });
+        var names = Object.keys(ran).sort(function (a, b) { return ran[b] - ran[a]; });
+        if (names.length) p.appendChild(el('p', {'class': 'small', text: 'What ran here: ' + names.map(function (v) {
+          return ((L.byMember[v] || {}).name || v) + ' (' + ran[v] + ')'; }).join(', ')}));
+      }
       var byTask = {};
       mine.forEach(function (c) { (byTask[c.task] = byTask[c.task] || []).push(c); });
       p.appendChild(el('h3', {text: Object.keys(byTask).length + ' tasks'}));
@@ -572,6 +587,7 @@
       var li = el('li', {style: '--c:' + (ROLE_COLOR[c.role] || '#888')});
       li.appendChild(el('span', {'class': 'when', text: (c.at || 'undated').replace('T', ' ').slice(0, 16)}));
       li.appendChild(el('b', {text: m.name}));
+      if (c.via) li.appendChild(el('span', {'class': 'small', text: ' via ' + ((L.byMember[c.via] || {}).name || c.via)}));
       li.appendChild(el('span', {'class': 'chip', style: '--c:' + (ROLE_COLOR[c.role] || '#888'), text: c.role}));
       if (c.box) li.appendChild(el('span', {'class': 'small', text: ' on ' + c.box + (c.surface ? ' (' + c.surface + ')' : '')}));
       li.appendChild(el('div', {'class': 'what', text: c.what || ''}));
@@ -582,7 +598,7 @@
   }
 
   function aboutPane(p) {
-    p.appendChild(el('p', {text: 'One roster: three cloud AIs (each one member whatever box or surface it runs on), seven communities, local models, tools and plain code. Boxes are where work happened, never who did it.'}));
+    p.appendChild(el('p', {text: 'One roster: three cloud AIs (each one member whatever box or surface it runs on) and the machines (DERPY, BEAST, the GitHub runners), with the communities, local models, tools and plain code that run on them. Off the cloud, the machine is the unit of work: a community voice, local model, tool or script counts toward the machine it ran on, and is named beside it.'}));
     p.appendChild(el('p', {text: 'Usage is kept for the three cloud AIs only: tokens where the tool prints them, time worked otherwise, and bytes written to the team folder as bandwidth.'}));
     p.appendChild(el('p', {text: 'Every rule here is a row in modules/team-ledger/rows: who is who (members, aliases, families), what counts as a task (task_ids), what was done (roles), and where usage comes from (meters).'}));
     if (L.meta) p.appendChild(el('p', {'class': 'small', text: 'Built from: ' + (L.meta.built_from || '')}));

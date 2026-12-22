@@ -17,7 +17,8 @@ from collections import Counter, defaultdict
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 ROWS = os.path.join(HERE, "rows")
-KINDS = ("human", "cloud-ai", "community", "local-model", "tool", "code")
+KINDS = ("human", "cloud-ai", "machine", "community", "local-model", "tool", "code")
+BY_ITSELF = ("human", "cloud-ai", "machine")  # who a contribution is credited to; everyone else counts as the machine it ran on
 
 
 def read_csv(path):
@@ -81,6 +82,9 @@ def roster(root=ROOT):
             tag = a.get("small_print", "")
             if imp["kind_out"] == "local-model" and re.fullmatch(r"[\w.\-]+:[\w.\-]+", tag):
                 aliases.setdefault(tag.lower(), {"alias": tag.lower(), "member": mid, "box": "", "surface": "local"})
+    for r in rows("machines.csv"):
+        members.setdefault(r["machine"], {"member": r["machine"], "kind": "machine", "family": "", "name": r["name"],
+                                          "line": r["line"]})
     for m in members.values():
         aliases.setdefault(m["member"], {"alias": m["member"], "member": m["member"], "box": "", "surface": ""})
     return members, aliases
@@ -372,8 +376,26 @@ def nest(contribs, titles, links):
     return out
 
 
+def to_machines(contribs, members):
+    """On the non-cloud side the machine is the unit of work (Will 12-22): a community voice, local model, tool or script
+    is credited to the machine it ran on, and named in `via`. The machine comes from rows/runs_on.csv, then from the box
+    the source names; with neither, it is 'unplaced', never guessed."""
+    fixed = {r["member"]: r["machine"] for r in rows("runs_on.csv")}
+    by_box = {}
+    for r in rows("machines.csv"):
+        for b in filter(None, r["boxes"].split("|")):
+            by_box[b] = r["machine"]
+    for c in contribs:
+        c.setdefault("via", "")
+        kind = members.get(c["member"], {}).get("kind")
+        if kind is None or kind in BY_ITSELF:
+            continue
+        c["via"], c["member"] = c["member"], fixed.get(c["member"]) or by_box.get(c["box"]) or "unplaced"
+    return contribs
+
+
 # ---------------------------------------------------------------- views
-CONTRIB_COLS = ["at", "member", "box", "surface", "task", "role", "what", "source", "ref", "bytes", "state"]
+CONTRIB_COLS = ["at", "member", "via", "box", "surface", "task", "role", "what", "source", "ref", "bytes", "state"]
 
 
 def views(members, contribs, titles, links, usage, spend=()):
@@ -449,12 +471,17 @@ def views(members, contribs, titles, links, usage, spend=()):
         r["depth"] = d
     mem = defaultdict(lambda: {"tasks": set(), "roles": Counter(), "boxes": Counter(), "last": ""})
     for c in contribs:
-        x = mem[c["member"]]
+        x = mem[c.get("via") or c["member"]]
         x["tasks"].add(c["task"])
         x["roles"][c["role"]] += 1
         if c["box"]:
             x["boxes"][c["box"]] += 1
         x["last"] = max(x["last"], c["at"])
+        if c.get("via"):  # the machine counts it too
+            y = mem[c["member"]]
+            y["tasks"].add(c["task"]); y["roles"][c["role"]] += 1; y["last"] = max(y["last"], c["at"])
+            if c["box"]:
+                y["boxes"][c["box"]] += 1
     member_rows = []
     for k, m in sorted(members.items(), key=lambda kv: (KINDS.index(kv[1]["kind"]), kv[0])):
         x = mem.get(k)
@@ -513,6 +540,8 @@ def check(out):
     if any(m["member"] in ("codex-beast", "codex-derpy", "claude-beast", "claude-derpy", "antigravity-derpy")
            for m in members.values()):
         fails.append("L4 no member is a box: boxes are where, not who")
+    if any(members.get(c["member"], {}).get("kind") not in (None,) + BY_ITSELF for c in contribs):
+        fails.append("L12 off the cloud, work is credited to the machine it ran on (the rest is named in via)")
     held = [c for c in contribs if c.get("held") or c["member"] not in members]
     if held and len(held) > max(3, len(contribs) // 50):
         fails.append("L5 contributions with no known member: %d of %d" % (len(held), len(contribs)))
@@ -524,7 +553,7 @@ def check(out):
             fails.append("L7 task %s members don't match its contributions" % t)
             break
     for m in members.values():
-        n = len({c["task"] for c in contribs if c["member"] == m["member"]})
+        n = len({c["task"] for c in contribs if m["member"] in (c["member"], c.get("via"))})
         if n != int(m["tasks"] or 0):
             fails.append("L8 member %s task count %s != %d" % (m["member"], m["tasks"], n))
             break
@@ -604,6 +633,7 @@ def build(team=None, pulls=None, listing=None, bus=None, challenges=None, wakes=
         c, t = from_challenges(challenges, who)
         contribs += c; titles.update(t)
     contribs += from_status(status, who)
+    contribs = to_machines(contribs, members)
     wakes = list(wakes)
     usage = usage_from_wakes(wakes, members)
     spend = spend_by_task(wakes, contribs)
@@ -645,14 +675,14 @@ def main(argv=None):
                             status)
         print("%d members, %d contributions, %d tasks, %d usage rows -> %s" % (len(m), len(c_), len(t), len(u), a.out))
         fails = check(a.out)
-        print("\n".join(fails) or "L1-L11 pass")
+        print("\n".join(fails) or "L1-L12 pass")
     elif a.cmd == "sample":
         sys.path.insert(0, HERE)
         import make_sample
         make_sample.main()
     elif a.cmd == "check":
         fails = check(a.dir)
-        print("\n".join(fails) or "L1-L11 pass")
+        print("\n".join(fails) or "L1-L12 pass")
         sys.exit(1 if fails else 0)
 
 

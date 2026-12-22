@@ -141,7 +141,7 @@ def main(out=None):
                                "how": "docs/33-how-we-make-synthetic-data.md"}, status)
     print("sample: %d members, %d contributions, %d tasks, %d usage rows" % (len(m), len(c), len(t), len(u)))
     fails = ledger.check(out)
-    print("\n".join(fails) or "L1-L11 pass")
+    print("\n".join(fails) or "L1-L12 pass")
     return fails
 
 

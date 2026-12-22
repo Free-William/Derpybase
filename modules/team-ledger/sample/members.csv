@@ -3,6 +3,10 @@ our-human,human,,Our human,"Asks, decides and signs off. Every task starts from 
 chatgpt,cloud-ai,chatgpt,ChatGPT,"One ChatGPT, whatever box or surface: Codex on BEAST or DERPY, the desktop and web chats, Astra.",32,built:8|claimed:7|handed off:1|judged:4|published:1|reviewed:13|tested:8,beast:24|derpy:17,2026-12-20T12:00:00Z
 claude,cloud-ai,claude,Claude,"One Claude, whatever box or surface it runs on: cloud project threads, Claude Code on BEAST or DERPY, Fable.",26,built:5|handed off:20|reviewed:1,beast:2|cloud:23,2026-12-20T09:00:00Z
 gemini,cloud-ai,gemini,Gemini,"One Gemini, whatever box or surface: Antigravity on DERPY or BEAST, the web and mobile chats.",24,built:11|challenged:4|claimed:1|received:1|reviewed:7|tested:2,derpy:21,2026-12-20T15:00:00Z
+beast,machine,,BEAST,"The big Windows box. Its local models, scripts and tools are BEAST's work; Codex and Claude Code here count as ChatGPT and Claude.",0,,,
+derpy,machine,,DERPY,"Will's first box. Antigravity, Codex and Claude Code run here as the cloud AIs; everything else that works here (local models, the community voices, team sync, the publish queue) is DERPY's work.",1,reported:1,derpy:1,2026-12-19T04:00:00Z
+github,machine,,GitHub runners,The machines GitHub lends for CI: every module's tests on every pull request.,8,tested:8,github:8,2026-12-20T22:00:00Z
+unplaced,machine,,Machine not recorded,"Work by a community, local model or tool whose source doesn't say which machine ran it. Add the member to runs_on.csv once it's known.",4,reported:4,,
 bramble,community,,Bramble,"Mulch, the Guide. Its derp: plants more than it can water. Symbol: an apple, rose.",2,reported:2,,
 chorus,community,,Chorus,"Huddles, the Storyteller. Its derp: tries to include every view, so never finishes a sentence. Symbol: three linked circles, gold.",0,,,
 ember,community,,Ember,"Toasty, the Encourager. Its derp: one reminder too many. Symbol: a hearth, warm orange.",1,reported:1,,

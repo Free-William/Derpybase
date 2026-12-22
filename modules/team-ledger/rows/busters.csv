@@ -1,10 +1,11 @@
 id,case,expect
-X1,"one task (B90) touched by all three cloud AIs and plain code","B90 lists claude, chatgpt and gemini, and PR 990 is part of B90"
+X1,"one task (B90) touched by all three cloud AIs and plain code","B90 with its parts lists claude, chatgpt, gemini and the GitHub runners, and PR 990 is part of B90"
 X2,"Codex on DERPY and Codex on BEAST both worked B90","one member (chatgpt) with two boxes, not two members"
 X3,"a writer nobody knows ('mystery on derpy')","no contribution is guessed into a member: the line is skipped"
 X4,"250k tokens spent on a day (12-07) with no contribution","usage shows the spend; no task is invented for it"
-X5,"a task only plain code touched (cloud/9001)","its only member is team-sync: automated, no AI and no human"
+X5,"a task only plain code touched (cloud/9001)","its only member is the DERPY machine, via team-sync: automated, no AI and no human"
 X6,"a post whose name ends in '-patch'","not credited to Mend's Patch"
 X7,"a handoff from Codex on DERPY to Antigravity on DERPY","chatgpt handed off B62, gemini received it"
 X8,"a work day names two challenge rounds; PRs name the rounds, one names a bounty too, one names another PR","WD-20261215-sample holds C70 and C71; PR 991 sits under C70; PR 992 under C71 (rounds nest before bounties); PR 993 sits under nothing (a PR never holds a PR)"
 X9,"one Codex run (100k tokens, 1,500 s) covers a bus line naming B63 and B64","B63 and B64 each get 50k tokens and 750 s from it"
+X10,"a community's status note, which names no machine","credited to 'Machine not recorded' via the community, never guessed onto DERPY or BEAST"

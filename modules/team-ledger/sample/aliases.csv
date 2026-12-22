@@ -68,6 +68,7 @@ gemini,gemini,,Gemini chat
 gemini-beast,gemini,beast,Antigravity
 gemini-derpy,gemini,derpy,Antigravity
 neon,gemini,,Gemini chat
+github,github,,
 gizmo,gizmo,,
 qwen2-5-coder-3b,gizmo,,
 qwen2.5-coder:3b,gizmo,,local
@@ -193,6 +194,7 @@ tilly,tilly,,
 qwen2-5-coder-14b,tinker,,
 qwen2.5-coder:14b,tinker,,local
 tinker,tinker,,
+unplaced,unplaced,,
 bespoke-minicheck-7b,verity,,
 bespoke-minicheck:7b,verity,,local
 verity,verity,,

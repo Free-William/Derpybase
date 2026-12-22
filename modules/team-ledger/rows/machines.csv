@@ -1,0 +1,5 @@
+machine,name,boxes,line
+derpy,DERPY,derpy|box-derpy,"Will's first box. Antigravity, Codex and Claude Code run here as the cloud AIs; everything else that works here (local models, the community voices, team sync, the publish queue) is DERPY's work."
+beast,BEAST,beast|box-beast,"The big Windows box. Its local models, scripts and tools are BEAST's work; Codex and Claude Code here count as ChatGPT and Claude."
+github,GitHub runners,github,"The machines GitHub lends for CI: every module's tests on every pull request."
+unplaced,Machine not recorded,,"Work by a community, local model or tool whose source doesn't say which machine ran it. Add the member to runs_on.csv once it's known."

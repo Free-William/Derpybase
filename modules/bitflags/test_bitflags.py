@@ -271,7 +271,11 @@ def eval_bi_expr(target, text, col_rows):
     enforcing that every numeric literal and every column value stays strictly within the 62-bit exactness ceiling."""
     lim = 1 << 62
     for cname, v in col_rows.items():
-        assert isinstance(v, int) and 0 <= v < lim, "column %s=%r exceeds 62-bit ceiling" % (cname, v)
+        if cname.endswith("_v"):
+            assert isinstance(v, str) and v.strip(), "provenance column %s=%r must be non-empty str" % (cname, v)
+            continue
+        assert isinstance(v, int) and not isinstance(v, bool) and 0 <= v < lim, (
+            "column %s=%r exceeds 62-bit ceiling" % (cname, v))
     for num in re.findall(r"\b\d+\b", text):
         assert int(num) < lim, "literal %s in %s formula exceeds 62-bit ceiling" % (num, target)
     x = text
@@ -292,7 +296,10 @@ def eval_show_code_bi(target, text, col_rows):
     """Evaluates generated Power BI or Tableau show_code expression (including boundary-spanning combine_code)."""
     lim = 1 << 62
     for cname, v in col_rows.items():
-        assert isinstance(v, int) and 0 <= v < lim
+        if cname.endswith("_v"):
+            assert isinstance(v, str) and v.strip()
+            continue
+        assert isinstance(v, int) and not isinstance(v, bool) and 0 <= v < lim
     if target == "powerbi":
         m = re.match(r'^SWITCH\(TRUE\(\), (.+) = 1, SWITCH\((.+)\), (.+) = 1, "held", "not recorded"\)$', text)
         assert m, text
@@ -399,7 +406,10 @@ check("b12 wide 130-bit (3x62w) gate G1-G9 passes", all_pass(B.gate(WR, "entitle
       failed(B.gate(WR, "entitle", W_PACKED, W_TALL, W_HOLDS)))
 check("b12 word_count=3 and every split word < 2^62 with exact join_packed round-trip",
       B.word_count(WR, "entitle") == 3
-      and all(0 <= v < (1 << 62) for e in W_ENTS for v in B.split_packed(WR, "entitle", W_PACKED[e]).values())
+      and all(B.split_packed(WR, "entitle", W_PACKED[e])["entitle_v"] == W_PACKED[e]["v"]
+              and all(0 <= B.split_packed(WR, "entitle", W_PACKED[e])[c] < (1 << 62)
+                      for _, _, c in B.plane_columns(WR, "entitle"))
+              for e in W_ENTS)
       and all(B.join_packed(WR, "entitle", B.split_packed(WR, "entitle", W_PACKED[e])) == W_PACKED[e] for e in W_ENTS))
 
 W_ANS = {}
@@ -526,7 +536,9 @@ for c in range(1024):
 t4 = [dict(entity="A", attr="n4:BIGCODE", value="V683", approval="approved", came_from="T")]
 p4 = B.pack(WR4, "narrow4", t4, [])
 s4 = B.split_packed(WR4, "narrow4", p4["A"])
-c4_ok = all_pass(B.gate(WR4, "narrow4", p4, t4, [])) and all(0 <= v < 16 for v in s4.values())
+c4_ok = (all_pass(B.gate(WR4, "narrow4", p4, t4, []))
+         and s4["narrow4_v"] == "1"
+         and all(0 <= s4[c] < 16 for _, _, c in B.plane_columns(WR4, "narrow4")))
 for tgt in ("powerbi", "tableau"):
     y4, k4, h4 = B.compile_bi(WR4, "narrow4", B.parse("is(BIGCODE, V683)"), tgt)
     c4_ok = c4_ok and (eval_bi_expr(tgt, y4, s4), eval_bi_expr(tgt, k4, s4), eval_bi_expr(tgt, h4, s4)) == (1, 1, 0)
@@ -575,6 +587,72 @@ for bad_word in (-1, 1 << 62, True):
     except ValueError:
         guard_hits += 1
 check("b14 split_packed and join_packed refuse negative, bool, and out-of-range words (6/6)", guard_hits == 6, guard_hits)
+
+# b15: split_packed / join_packed version provenance (G8 survives split/join and later reader upgrades)
+R_prov = copy.deepcopy(R)
+R_prov.sets["chronic"].update(lane_bits="130", word_bits="62")
+v1_row = dict(v="1", yes=1, known=1, held=0, approved=1)
+v1_split = B.split_packed(R_prov, "chronic", v1_row)
+v1_rejoined = B.join_packed(R_prov, "chronic", v1_split)
+v1_rejected = False
+try:
+    B.unpack(R_prov, "chronic", {"demo": v1_rejoined})
+except ValueError:
+    v1_rejected = True
+check("b15 old-version row keeps v=1 across split_packed/join_packed and fails G8 against reader v2",
+      v1_split["chronic_v"] == "1" and v1_rejoined == v1_row and v1_rejected
+      and "G8" in failed(B.gate(R_prov, "chronic", {"demo": v1_rejoined}, [], [])))
+
+# Current v2 export remains v2 after a later reader upgrade to v3
+v2_row = dict(v="2", yes=1, known=1, held=0, approved=1)
+v2_exported = B.split_packed(R_prov, "chronic", v2_row)
+v2_ok_now = (B.join_packed(R_prov, "chronic", v2_exported) == v2_row
+             and B.unpack(R_prov, "chronic", {"demo": B.join_packed(R_prov, "chronic", v2_exported)}) == {("demo", "chronic:CHF"): ("yes", "approved")})
+R_upgraded = copy.deepcopy(R_prov)
+R_upgraded.sets["chronic"]["version"] = "3"
+v2_after_bump = B.join_packed(R_upgraded, "chronic", v2_exported)
+v2_bump_rejected = False
+try:
+    B.unpack(R_upgraded, "chronic", {"demo": v2_after_bump})
+except ValueError:
+    v2_bump_rejected = True
+check("b15 current-version export passes before upgrade and fails G8 after reader bumps v2 -> v3",
+      v2_ok_now and v2_after_bump["v"] == "2" and v2_bump_rejected
+      and "G8" in failed(B.gate(R_upgraded, "chronic", {"demo": v2_after_bump}, [], [])))
+
+# Verified export manifest (word-only row + explicit version) and custom col prefix
+word_only = {k: v for k, v in v2_exported.items() if k != "chronic_v"}
+alt_split = B.split_packed(R_prov, "chronic", v2_row, col="alt")
+check("b15 join_packed accepts explicit manifest version on word-only rows and preserves custom col_v",
+      B.join_packed(R_prov, "chronic", word_only, version="2") == v2_row
+      and alt_split["alt_v"] == "2"
+      and B.join_packed(R_prov, "chronic", alt_split, col="alt") == v2_row)
+
+# Missing, blank, bool, or conflicting versions are rejected
+prov_hits = 0
+for bad_v_row in (dict(yes=1, known=1, held=0, approved=1),
+                  dict(v="", yes=1, known=1, held=0, approved=1),
+                  dict(v="   ", yes=1, known=1, held=0, approved=1),
+                  dict(v=None, yes=1, known=1, held=0, approved=1),
+                  dict(v=True, yes=1, known=1, held=0, approved=1)):
+    try:
+        B.split_packed(R_prov, "chronic", bad_v_row)
+    except ValueError:
+        prov_hits += 1
+for bad_join in (
+    lambda: B.join_packed(R_prov, "chronic", word_only),
+    lambda: B.join_packed(R_prov, "chronic", word_only, version=""),
+    lambda: B.join_packed(R_prov, "chronic", word_only, version=True),
+    lambda: B.join_packed(R_prov, "chronic", dict(word_only, chronic_v=""), version="2"),
+    lambda: B.join_packed(R_prov, "chronic", dict(word_only, chronic_v=None), version="2"),
+    lambda: B.join_packed(R_prov, "chronic", v1_split, version="2"),
+):
+    try:
+        bad_join()
+    except ValueError:
+        prov_hits += 1
+check("b15 split_packed/join_packed reject missing, blank, bool, and conflicting versions (11/11)",
+      prov_hits == 11, prov_hits)
 
 
 # Multi-word & G9 mutants

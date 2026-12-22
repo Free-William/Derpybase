@@ -209,13 +209,22 @@ def code_chunks(R, s, b, w):
     return chunks
 
 
+def _provenance_version(raw, label):
+    if raw is None or isinstance(raw, bool):
+        raise ValueError("G8: %s missing provenance version" % label)
+    ver = str(raw).strip()
+    if not ver:
+        raise ValueError("G8: %s missing provenance version" % label)
+    return ver
+
+
 def split_packed(R, s, row, col=None):
-    """Splits one packed arbitrary-width member row into BI-safe word columns (each strictly in 0..2^word_bits-1)."""
+    """Splits one packed arbitrary-width member row into BI-safe word columns plus '<col>_v' version provenance."""
     wb, nw = word_bits(R, s), word_count(R, s)
     if wb < 1:
         raise ValueError("invalid word_bits %d for set %s" % (wb, s))
     mask, cap, c = (1 << wb) - 1, 1 << (nw * wb), col or s
-    out = {}
+    out = {"%s_v" % c: _provenance_version(row.get("v"), c)}
     for p in R.planes:
         pname = p["plane"]
         v = row[pname]
@@ -227,12 +236,19 @@ def split_packed(R, s, row, col=None):
 
 
 def join_packed(R, s, col_row, col=None, version=None):
-    """Reassembles BI-safe word columns back into one packed member row, refusing negative or out-of-range words."""
+    """Reassembles BI-safe word columns back into one packed member row, preserving or requiring provenance version."""
     wb, nw = word_bits(R, s), word_count(R, s)
     if wb < 1:
         raise ValueError("invalid word_bits %d for set %s" % (wb, s))
     limit, c = 1 << wb, col or s
-    out = {"v": str(version if version is not None else R.sets[s]["version"])}
+    vcol = "%s_v" % c
+    row_v = _provenance_version(col_row[vcol], vcol) if vcol in col_row else None
+    arg_v = _provenance_version(version, c) if version is not None else None
+    if row_v is None and arg_v is None:
+        raise ValueError("G8: %s missing provenance version (%s or explicit version required)" % (c, vcol))
+    if row_v is not None and arg_v is not None and row_v != arg_v:
+        raise ValueError("G8: %s conflicting provenance versions (%s vs %s)" % (c, row_v, arg_v))
+    out = {"v": row_v if row_v is not None else arg_v}
     for p in R.planes:
         pname = p["plane"]
         acc = 0

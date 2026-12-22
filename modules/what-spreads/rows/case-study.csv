@@ -1,0 +1,10 @@
+field,meaning,rule
+carrier,the public figure studied (only if P49's bar is met),G02 + G14
+stage,the life-cycle stage the record supports (audience vs authority),separate reach from authority (T08)
+symptom,one public act or statement,G14: sourced public acts only
+date,when it happened,required
+source,link to the primary record,required; fact-checks are second sources not first
+what changed,measurable change in reach or authority (not in disease),G09: no case attribution unless measured
+prior_attempt_humour,a row of gentle-humour attempts by others (Vreede-style),P49 record; >=2
+prior_attempt_evidence,a row of serious SBM/EBM attempts by others,P49 record; >=2
+last_word,documented words of a helper or of the people who bore the costs,G04

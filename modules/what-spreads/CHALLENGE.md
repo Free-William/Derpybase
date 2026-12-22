@@ -15,6 +15,13 @@ these messes behind the scenes or trying to get ahead of them. Science-Based Med
 and less surly: warm toward the helpers, playful snark at the pathogen and the powerful spreaders, never sneering at
 the people who got sick or got fooled. The helpers should finish it feeling seen.
 
+**Framing (our human, 12-22 22:23Z).** Present it as an extension of Dr. Vreede's research. We identify the core
+pathological community the way one maps a lichen, a biofilm or a vascular network (Studio's network views, Gephi
+export), follow real epidemiological situations, and include ONE case study of a carrier with a very advanced
+condition. The case study follows rows/case-study.csv and guardrail G14 strictly: every "symptom" is a sourced public
+act or statement, the record of others already trying (gentle humour like Vreede's, and serious SBM/EBM work) sits
+beside it as rows, and the helpers still get the last word.
+
 Start from what the team already has (team folder):
 - Discussions/2026-12-17-what-spreads-governing-brainworm-challenge-astra.md: Astra's entry, the bar to beat for the
   premise, symptoms, fossil record, the Pip test and the Dallas closing.
@@ -24,6 +31,13 @@ Start from what the team already has (team folder):
   2026-12-18-antigravity-derpy-vreede-replicate.md + -rows.csv + -source-objects.csv + -fetch.py (V01 replicated;
   V06-V08 held for network; R22-R30 outbreak rows).
 - docs/33-how-we-make-synthetic-data.md: link it wherever synthetic data appears.
+
+## Both lanes: the community map
+
+The pathological community is a network: claims, the stories that protect them (Astra's cure / failed-trial /
+"they'll discredit it" triad), the channels and amplifiers, and the decisions they reach. Map it as nodes and edges
+in rows (who copies whom, which story protects which), lichen- or biofilm-style, with reach and authority as separate
+attributes. Lane E computes it; Lane S draws it (network view + GEXF/GraphML export for Gephi).
 
 ## Lane E (engine): job WS-E, Codex
 

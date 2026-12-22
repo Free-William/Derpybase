@@ -31,6 +31,32 @@ def rows(name, base=HERE):
     return load.rows(name, base)
 
 
+def t_return_month():
+    """Use raw spans because the sample generator emits only whole months."""
+    sql = next((d["sql"] for d in rows("derived.csv") if d["attr"] == "returned_after_gap"), None)
+    check("return has its own member-year rule", sql is not None)
+    if not sql:
+        return
+    db = load.sqlite3.connect(":memory:")
+    db.executescript("""
+        CREATE TABLE w_member(entity, valid_from, valid_to);
+        CREATE TABLE w_my(entity, member_key, year);
+        INSERT INTO w_member VALUES
+          ('partial','2024-11-01','2024-12-01'), ('partial','2025-01-31',NULL),
+          ('whole','2024-11-01','2024-12-31'), ('whole','2025-02-01',NULL),
+          ('nested','2024-01-01','2025-05-31'), ('nested','2024-02-01','2024-02-29'),
+          ('nested','2025-05-01',NULL),
+          ('tied','2024-01-01','2024-01-31'), ('tied','2024-01-01','2025-02-28'),
+          ('tied','2025-03-01',NULL),
+          ('open','2024-01-01',NULL), ('open','2025-04-01',NULL);
+        INSERT INTO w_my SELECT DISTINCT entity, entity, '2025' FROM w_member;
+        INSERT INTO w_my VALUES ('before', 'whole', '2024');
+    """)
+    check("only a full uncovered month counts, in the return year, across all earlier spans",
+          dict(db.execute(sql)) == dict(partial="no", whole="yes", nested="no", tied="no", open="no", before="no"))
+    db.close()
+
+
 def t_rows():
     """The rows hang together, before anything runs."""
     attrs, derived, fields = rows("attrs.csv"), rows("derived.csv"), rows("fields.csv")
@@ -128,6 +154,8 @@ def t_layer(full):
     check("every generated surface passes its witness against the tall store", L.witness and all(not b for b in L.witness.values()))
     check("the star is among them", "surface:star" in L.witness)
     flags = {f["flag"]: f for f in L.flags()}
+    check("returns include gaps across New Year and exclude partial months",
+          int(flags["churned_and_back"]["count"]) == 111)
     check("every key flag runs, except the restricted one for the internal audience",
           all(f["status"] == "ok" for n, f in flags.items() if n != "brca_pathogenic"))
     check("known-bad: the restricted flag is refused for internal", "restricted" in flags["brca_pathogenic"]["status"])
@@ -172,6 +200,7 @@ def t_layer(full):
 
 
 if __name__ == "__main__":
+    t_return_month()
     t_rows()
     t_layout_compatible()
     if "--rows" not in sys.argv:

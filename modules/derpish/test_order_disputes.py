@@ -11,6 +11,12 @@ PACK = 'order-disputes'
 PROGRAM = 'invoice batch'
 SCOPE = 'business/order disputes'
 HOLDS = {
+    "missing revision": d.Held("revision is blank", "missing"),
+    "boolean order": d.Held("order True is not a whole number", "cannot judge"),
+    "boolean revision": d.Held("revision True is not a whole number", "cannot judge"),
+    "boolean units": d.Held("units True is not a whole number", "cannot judge"),
+    "missing units": d.Held("units is blank", "missing"),
+    "text units": d.Held("units '3' is not a whole number", "cannot judge"),
     "missing order": d.Held("order is blank", "missing"),
     "missing receipt": d.Held("receipt is blank", "missing"),
     "boolean receipt": d.Held("receipt True is not a whole number", "cannot judge"),
@@ -39,7 +45,7 @@ def test_orders():
                 result = d.run(language, PROGRAM, SCOPE, {"rows": rows})
                 assert result == compiled(rows) == expected, (case["task"], order, result)
                 count += 1
-    assert count == 306, count
+    assert count == 331, count
     print(count, "orders passed in both engines")
 
 

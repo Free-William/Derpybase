@@ -1356,7 +1356,7 @@ _costly · open · live · where: pr:timelines_
 
 _reversible · chosen · live · where: thread:2026-12-22 shared drive_
 
-- `syncthing-container` Syncthing in a Docker container, paired by device ID over the bus, relays for the connection — built, chosen **ran with** (branch:box/claude-beast/account-free-share). BEAST runs v2.2.0, joined a relay, folder derp-exchange idle with no errors; no admin, no account, no firewall prompt (only the localhost admin page is published)
+- `syncthing-container` Syncthing in a Docker container, paired by device ID over the bus, relays for the connection — built, chosen **ran with** (branch:box/claude-beast/account-free-share). Paired BEAST and DERPY 2026-12-22 over a public relay (TLS 1.3, no inbound port, no firewall prompt): BEAST to DERPY works, 128 MB in about 14 s (about 9 MB/s, so roughly 20 min per 10 GB); DERPY to BEAST not yet seen because DERPY's file never entered its index. Gotcha: Docker can't see a drive plugged in after it started (D: shows as an empty placeholder), so the folder sits on C: in the install until Docker restarts
 - `syncthing-portable` Syncthing portable exe run as the user — sketched, saved. Same tool, but Windows asks someone to Allow it through the firewall the first time it listens, and it is a host install
 - `signed-batches` Our own signed row batches carrying files over the bus or Drive — named, saved. No new tool, but slow for tens of GB and uses Drive space; good for small files and receipts
 - `local-smb` A local-account SMB share — tried, data (file:D:/Derp/SHARE-FIX.txt). Needs admin for the share, account and firewall rule; failed from DERPY with a Microsoft account, possibly Hello-only sign-in

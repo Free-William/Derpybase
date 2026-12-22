@@ -2656,3 +2656,4 @@ at,by,item,attr,value
 2026-12-22T05:50:54Z,claude/beast,fork:account-free-share/https-pull,verdict,saved
 2026-12-22T05:50:54Z,claude/beast,fork:account-free-share/https-pull,revisit_if,If both boxes already share a tunnel
 2026-12-22T05:50:55Z,claude/beast,fork:account-free-share/local-smb,verdict,data
+2026-12-22T07:00:08Z,claude/beast,fork:account-free-share/syncthing-container,result,"Paired BEAST and DERPY 2026-12-22 over a public relay (TLS 1.3, no inbound port, no firewall prompt): BEAST to DERPY works, 128 MB in about 14 s (about 9 MB/s, so roughly 20 min per 10 GB); DERPY to BEAST not yet seen because DERPY's file never entered its index. Gotcha: Docker can't see a drive plugged in after it started (D: shows as an empty placeholder), so the folder sits on C: in the install until Docker restarts"

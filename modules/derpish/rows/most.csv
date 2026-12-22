@@ -2,7 +2,152 @@ skin,voice,from,to,why
 most,little,@end,(stomp),"Seed row, Most Derpish over Derpish: a tiny kaiju ends each line with a little stomp."
 most,little,all the days from,all the sunny days from,Seed row: the kaiju likes days.
 most,little,in piles by,in snack piles by,Seed row: piles are snack piles.
-most-high,butler,@end,(tail wag),"Seed row, Most Derpish over High Derpish: the butler is a tiny kaiju now, and wags."
-most-high,butler,", grouped by",", herded into little groups by",Seed row: groups get herded.
 most-high-hearth,butler,@end,okay okay!,"Seed row, Hearth's flavour over High Derpish: Hearth's quirk (12-18)."
 most-high-hearth,butler,", grouped by",", grouped up go go by",Seed row: Hearth's go go.
+most-high,butler,@end,(tail-thump),Tiny kaiju butler signs off each line with one dignified tail-thump.
+most-high,butler,Step ,Stomp ,Every step is a neat miniature kaiju stomp.
+most-high,butler, gives for , fetches proudly for ,Calling a helper fetches its answer with a proud kaiju bow.
+most-high,butler,[as provided: ,[hoard-supplied: ,Provided settings come neatly from the kaiju's hoard.
+most-high,butler,[this is better known further down],[known deeper in the den],Deferred context is settled deeper in the den.
+most-high,butler,I am not yet familiar with ,My tiny spectacles do not yet recognize ,Asking about an unfamiliar word.
+most-high,butler,Might you explain it?,Might you enlighten a small kaiju?,Polite kaiju request for explanation.
+most-high,butler, belongs to the , rests inside the ,Naming which pack holds a word.
+most-high,butler,Shall I fetch it?,Shall I stomp over and fetch it?,Polite offer to fetch a pack.
+most-high,butler,There are two readings.,My tiny spectacles spot two readings.,Noticing two readings.
+most-high,butler,Which did you intend?,Which reading shall this kaiju keep?,Asking the person to choose.
+most-high,butler,You have everything required for ,Every shiny piece is ready for ,Ready to run a task.
+most-high,butler,Please proceed.,"Lead on, if you please.",Dignified butler invitation.
+most-high,butler,allow me to teach you ,allow this small kaiju to teach you ,Teaching a prerequisite word.
+most-high,butler,Kindly fetch the ,Kindly retrieve from the hoard the ,Asking to load a pack.
+most-high,butler, pack is out of date; kindly fetch version , pack has grown dusty; kindly fetch version ,Asking to update a pack.
+most-high,butler,", provided it is a whole number",", provided it counts in clean whole numbers",Whole number field guard.
+most-high,butler, recorded for , claw-logged for ,Field lookup: logged neatly in the kaiju's claw-ledger.
+most-high,butler,", but with its ",", claw-tidied with its ",Updating a field on a record.
+most-high,butler, changed to , set neatly to ,New value set cleanly by tiny claws.
+most-high,butler,only those of ,strictly the claw-picked of ,Filtering rows with butler precision.
+most-high,butler, equals ," equals, scale-for-scale, ","Equality checked scale for scale (keeps 'equals' crystal clear, +1 word)."
+most-high,butler,", understood as a date in the ",", read by tiny spectacles as a date in the ",Parsing a date carefully.
+most-high,butler,", understood as an amount of money",", weighed on tiny scales as money",Parsing money on tiny dragon scales.
+most-high,butler, taken away from , claw-deducted from ,Subtraction with butler crispness.
+most-high,butler,", otherwise ",", else (tail-flick) ",Fallback branch with a polite tail-flick.
+most-high,butler,", grouped by ",", hoard-grouped neatly by ",Grouping items neatly like a kaiju hoard.
+most-high,butler, is among , is tucked among ,Membership check in a collection.
+most-high,butler, added to , hoard-added to ,Adding onto the hoard.
+most-high,butler, is no less than , towers no less than ,At-least comparison with miniature kaiju stature.
+most-high,butler,the reverse of ,the tail-about opposite of ,Boolean negation.
+most-high,butler,the number of items in each group of ,the snout-tally of items in each group of ,Count per group.
+most-high,butler,the number of items in ,the claw-tally of items in ,Count of items.
+most-high,butler,for every item in ,for every shiny item in ,Mapping over every item.
+most-high,butler, comes before , stomps ahead of ,Ordering / earlier comparison.
+most-high,butler,each day from ,each sunlit day from ,Date range start.
+most-high,butler,", inclusive",", snout-to-tail inclusive",Inclusive range endpoints.
+most-high,butler,a fresh row holding ,a freshly hatched row clutching ,Constructing a new row.
+most-high,butler,"whichever is smaller, ","whichever morsel is smaller, ",Minimum of two values.
+most-high,butler,"whichever is larger, ","whichever titan is larger, ",Maximum of two values.
+most-high,butler, within each group of , inside every tidy clutch of ,Per-group aggregation.
+most-high,butler,the sum of ,the hoard-sum of ,Summing values.
+most-high,butler,each group of ,each tidy group of ,Operating across groups.
+most-high,butler, divided by its counterpart in , divided cleanly by its match in ,Dividing aligned groups.
+most-high,butler,the calendar month of ,the moon-calendar month of ,Extracting the calendar month.
+most-high,butler,th day of the month of ,th stomp-day in the month of ,Nth day of a month.
+most-high,butler,", held aside with the note ",", tucked aside in the side-den with the note ",Holding a value with a note.
+most-high,butler, is blank, sits nest-blank,Empty check (concise and clear).
+most-high,butler,", without repeats",", minus shiny repeats",Deduplication (concise and clear).
+most-high,butler,"yes, regardless of ","cheerfully yes, regardless of ",Always true.
+most-high,butler,the day just before ,the day stomped just before ,Previous calendar day.
+most-high,butler,"whichever comes sooner, ","whichever arrives sooner by snout, ",Earlier of two dates.
+most-high,butler,"whichever comes later, ","whichever ambles in later, ",Later of two dates.
+most-high,butler,the file extension of ,the tail-tip file extension of ,File extension.
+most-high,butler, assigned to the earliest group in , awarded to the earliest clutch in ,Full amount to earliest group.
+most-high,butler, assigned to the latest group in , awarded to the latest clutch in ,Full amount to latest group.
+most-high,butler,the group names in ,the group-name tags in ,Keys of a grouped collection.
+most-high,butler,", combined into a single list",", swept neatly into one grand list",Flattening lists.
+most-high,butler,the quarter of the year in which ,the seasonal quarter of the sun-year in which ,Quarter of year.
+most-high,butler,the year in which ,the grand year in which ,Calendar year.
+most-high,butler, shared out fairly across , portioned with kaiju fairness across ,Fair whole-unit allocation.
+most-high,butler, multiplied by , hoard-multiplied by ,Multiplication.
+most-high,butler,the grand total of ,the majestic hoard-total of ,Grand total.
+most-high,butler,", beginning on its Monday",", stomping off on its Monday",Week start on Monday.
+most-high,butler,", on the authority of ",", on the royal crest-authority of ",Authority attribution.
+most-high,butler,", carried out ",", stomped into action ",Scheduled ahead of an event.
+most-high,butler,", a task reserved for ",", a duty reserved strictly for ",Role restriction.
+most-high,butler,whether either ,whether either claw-choice ,Logical OR of two booleans.
+most-high,butler,whether any of ,whether any hoard-members of ,Existential check.
+most-high,butler, as it stood at , as it sat in the hoard at ,Point-in-time snapshot.
+most-high,butler,the mean of ,the balanced kaiju mean of ,Arithmetic mean.
+most-high,butler,", the reason being ",", the solemn kaiju reason being ",Reason annotation.
+most-high,butler, and also , and just as surely ,Logical AND of two booleans.
+most-high,butler,", to be completed no later than ",", to be finished by pocket-watch no later than ",Deadline.
+most-high,butler," was waiting on, provided it arrived within "," awaited patiently, provided it arrived within ",Arrived within deadline.
+most-high,butler,", who is able to ",", well-clawed and able to ",Capability annotation.
+most-high,butler," side by side, together with how much it changed from the first to the second"," snout-to-snout, noting how much changed from first to second",Comparison with delta.
+most-high,butler,a tally of ,a neat kaiju tally of ,Count by key.
+most-high,butler,the number of distinct items in ,the tally of distinct shiny items in ,Distinct count.
+most-high,butler,how many of ,how many prized ones of ,Conditional count.
+most-high,butler, of every month from , of every moon-month from ,Monthly recurrence.
+most-high,butler, days after , sunlit days after ,Date offset forward.
+most-high,butler, falls on or after , stomps on or after ,Date window check.
+most-high,butler,the number of days from ,the stomp-count of days from ,Days between dates.
+most-high,butler,how far apart ,how many tiny stomps apart ,Distance between values.
+most-high,butler, divided by , cleanly divided by ,Division.
+most-high,butler," started side by side, and then a wait until both are finished"," launched side by side, waiting politely until both finish",Parallel join.
+most-high,butler,for each group of ,for each tidy clutch of ,Per-group map.
+most-high,butler, days from , sunlit days from ,Daily schedule span.
+most-high,butler,th item of ,th claw-picked item of ,Every nth item.
+most-high,butler,whether all of ,whether all hoard-members of ,Universal check.
+most-high,butler,the first ,the foremost ,First item or first N items.
+most-high,butler,the final ,the tail-end ,Last N items.
+most-high,butler,the last item of ,the tail-end item of ,Last item.
+most-high,butler,", beginning at place ",", stomping off from place ",Slice from index.
+most-high,butler,the hours from ,the pocket-watch hours from ,Hours between timestamps.
+most-high,butler,", sorted by ",", paraded in neat order by ",Sorting.
+most-high,butler, is permitted to do , has royal kaiju permission to do ,Permission check.
+most-high,butler, is at least , rises to at least ,Lower bound of between.
+most-high,butler, is a whole number, stands as a clean whole number,Whole-number predicate.
+most-high,butler, lies within , nestles within ,Proximity check.
+most-high,butler,the highest value in ,the towering peak value in ,Maximum of list.
+most-high,butler,the lowest value in ,the tiniest floor value in ,Minimum of list.
+most-high,butler,", to remain in effect for ",", standing guard in effect for ",Duration.
+most-high,butler,the number of characters in ,the claw-count of characters in ,String length.
+most-high,butler, falls short of , crouches lower than ,Less-than comparison.
+most-high,butler,the lines of ,the neat ledger lines of ,Splitting text into lines.
+most-high,butler,the moment the clock in ,the moment the pocket-watch in ,Local timestamp resolution.
+most-high,butler, holds for , guards in its ledger for ,Lookup in map.
+most-high,butler, set beside the one in , paired neatly beside its partner in ,Full outer join.
+most-high,butler, set beside its counterpart in , seated neatly beside its counterpart in ,Inner/left match join.
+most-high,butler,the middle value of ,the balanced middle value of ,Median.
+most-high,butler, exceeds , towers above ,Greater-than comparison.
+most-high,butler,the nearest of ,the closest-by-snout of ,Nearest item.
+most-high,butler,the most recent of ,the freshest-hatched of ,Newest item.
+most-high,butler,whoever follows ,whichever friend stomps next after ,Next in rotation.
+most-high,butler, that do not appear in , absent from the hoard of ,Set difference / not in.
+most-high,butler," with its number, counting from "," stamped with its tally number, counting from ",Enumerate.
+most-high,butler,the earliest of ,the oldest-scaled of ,Oldest item.
+most-high,butler, as a share of , as a tidy hoard-share of ,Ratio / proportion.
+most-high,butler, arranged in pairs that satisfy , paired up neatly to satisfy ,Pairing.
+most-high,butler,", rounded down to the last full multiple of ",", claw-rounded down to the last full multiple of ",Floor to multiple.
+most-high,butler,", rounded down to ",", claw-rounded down to ",Round down to places.
+most-high,butler,", rounded up to the next multiple of ",", claw-rounded up to the next multiple of ",Ceil to multiple.
+most-high,butler,", rounded up to ",", claw-rounded up to ",Round up to places.
+most-high,butler,", rounded to the nearest ",", claw-rounded neatly to the nearest ",Round to nearest.
+most-high,butler,", rounded to ",", claw-rounded neatly to ",Round to places.
+most-high,butler,the rows read from ,the ledger rows read from ,Reading rows from a file.
+most-high,butler,", put to one side before anything else is done, and the rest",", tucked politely aside first, and the rest",Set aside / partition.
+most-high,butler,the proportion of ,the hoard-proportion of ,Share where.
+most-high,butler, sorted into two piles by , sorted into two neat clutches by ,Split at threshold.
+most-high,butler,"then, once that is done, ","then, with a proud bow once done, ",Sequential then.
+most-high,butler, attempted on , bravely tried on ,Try each / retries.
+most-high,butler,"a held answer, marked ","a paused kaiju answer, marked ",Unsure / held answer.
+most-high,butler,the contents of the groups in ,the hoarded contents of the groups in ,Values of grouped map.
+most-high,butler,those among ,the worthy ones among ,Filter by capability.
+most-high,butler,", handled as you see fit, with the aim of ",", handled at your wise discretion, aiming for ",Delegated goal.
+most-high,butler,please ask ,politely ask ,Ask action.
+most-high,butler,please tell ,politely inform ,Tell action.
+most-high,butler,please hand ,politely pass ,Hand action.
+most-high,butler,please remind ,gently remind ,Remind action.
+most-high,butler,please send ,politely dispatch ,Message action.
+most-high,butler,please wait for ,patiently wait for ,Wait action.
+most-high,butler,please keep running ,keep stomping steadily on ,Until loop.
+most-high,butler,please reverse ,politely undo ,Undo action.
+most-high,butler,please run ,kindly run ,Run action (when / every).
+most-high,butler,please do ,kindly carry out ,Do action.

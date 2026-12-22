@@ -121,7 +121,12 @@ REPO = 'https://github.com/Free-William/Derpybase/'
 def part_links(root):
     """Each part's address, from pages/rows/things.csv, as an absolute link (it must work from the Pages site too)."""
     with open(os.path.join(root, 'pages', 'rows', 'things.csv'), newline='', encoding='utf-8') as f:
-        return {t['id']: REPO + ('tree' if t['path'].endswith('/') else 'blob') + '/master/' + t['path'] for t in csv.DictReader(f)}
+        links = {}
+        for t in csv.DictReader(f):
+            path = t['path'].partition('#')[0]
+            route = 'tree' if os.path.isdir(os.path.join(root, path)) else 'blob'
+            links[t['id']] = f"{REPO}{route}/master/{t['path']}"
+        return links
 
 
 def draw(d, rows, links=None):

@@ -2,6 +2,7 @@
 
   python pages/test_build.py
 """
+import csv
 import os
 import shutil
 import sys
@@ -78,6 +79,36 @@ class KnownBad(unittest.TestCase):
     def test_part_on_no_page(self):
         self.append('things.csv', 'orphan,Orphan,kernel/README.md,placed nowhere')
         self.assertTrue(any('orphan sits on no page' in p for p in self.problems()))
+
+    def test_part_requires_a_path_before_any_fragment(self):
+        pages, things, members = build.load(self.tmp)
+        apps = next(t for t in things if t['id'] == 'rowapp-packs')
+        for value in ('', '  ', '#section'):
+            with self.subTest(value=value):
+                apps['path'] = value
+                self.assertIn('rowapp-packs: empty path', build.problems(pages, things, members, self.tmp))
+
+    def test_apps_links_follow_the_destination_type(self):
+        shutil.copytree(os.path.join(build.ROOT, 'pages', 'diagrams', 'rows'),
+                        os.path.join(self.tmp, 'pages', 'diagrams', 'rows'))
+        _, things, _ = build.load(self.tmp)
+        apps = next(t for t in things if t['id'] == 'rowapp-packs')
+        for path, route in (('apps/rowapp/packs/', 'tree'), ('apps/rowapp/packs', 'tree'),
+                            ('apps/rowapp/packs/#section', 'tree'), ('README.md#section', 'blob')):
+            with self.subTest(path=path):
+                apps['path'] = path
+                with open(os.path.join(self.tmp, 'pages', 'rows', 'things.csv'), 'w',
+                          newline='', encoding='utf-8') as f:
+                    writer = csv.DictWriter(f, fieldnames=list(apps))
+                    writer.writeheader()
+                    writer.writerows(things)
+                self.assertEqual(self.problems(), [])
+                files, bad = build.diagrams.render(self.tmp)
+                self.assertEqual(bad, [])
+                url = f'{build.diagrams.REPO}{route}/master/{path}'
+                self.assertIn(f'href="{url}" target="_top"><title>Six row apps:', files['pages/diagrams/map.svg'])
+                _, html = build.diagrams.tiles(self.tmp)
+                self.assertIn(f'href="{path}"><img src="pages/diagrams/tiles/map-apps.svg"', html)
 
     def test_missing_path(self):
         self.append('things.csv', 'ghost,Ghost,nowhere/README.md,gone')

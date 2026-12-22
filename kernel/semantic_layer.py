@@ -587,6 +587,16 @@ def _resolve(conn, name):
     return hits
 
 
+class _BadAnchorDate(ValueError):
+    """Raised when a semi-additive fact row has a missing or invalid period_anchor date."""
+
+
+def _source_type(conn, attr):
+    """Approved dictionary datatype of a field's source_attr (or None if missing/unapproved)."""
+    r = _rows(conn, "SELECT type, approval FROM dictionary WHERE attr = ?", (attr,))
+    return r[0]["type"] if r and r[0]["approval"] == "approved" else None
+
+
 def _compute_semi_additive(raw_rows, dims, meas, fields):
     """Sums across non-time dimensions, applies period_rule (last, first, avg) across period_anchor dates within each group."""
     from datetime import date
@@ -598,8 +608,11 @@ def _compute_semi_additive(raw_rows, dims, meas, fields):
                 raw_day = row.get("_anchor_" + m)
                 day = str(raw_day)[:10] if raw_day is not None else ""
                 if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
-                    raise ValueError("missing or invalid period_anchor date for %s" % m)
-                date.fromisoformat(day)
+                    raise _BadAnchorDate("missing or invalid period_anchor date for %s" % m)
+                try:
+                    date.fromisoformat(day)
+                except ValueError as exc:
+                    raise _BadAnchorDate("invalid period_anchor date %r for %s: %s" % (day, m, exc))
         groups.setdefault(tuple(row[d] for d in dims), []).append(row)
     if not dims and not groups:
         groups[()] = []
@@ -611,7 +624,7 @@ def _compute_semi_additive(raw_rows, dims, meas, fields):
             agg = f["aggregation"]
             if f["additivity"] != "semi_additive":
                 vals = [r[m] for r in grp if r[m] is not None]
-                row[m] = (round(sum(int(round(float(v) * 100)) for v in vals) / 100.0, 2) if vals else None) if agg == "sum" else len(set(vals))
+                row[m] = (round(sum(int(round(float(v) * 100)) for v in vals) / 100.0, 2) if vals else None) if agg == "sum" else (len(set(vals)) if vals else None)
                 continue
             by_day = {}
             for r in grp:
@@ -623,8 +636,10 @@ def _compute_semi_additive(raw_rows, dims, meas, fields):
 
             def day_val(vs):
                 nn = [v for v in vs if v is not None]
+                if not nn:
+                    return None
                 if agg == "sum":
-                    return sum(int(round(float(v) * 100)) for v in nn) if nn else None
+                    return sum(int(round(float(v) * 100)) for v in nn)
                 return len(set(nn))
 
             rule = f["period_rule"]
@@ -777,6 +792,20 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
                 step("Q2 semi-additive", "refused", "%s is a time-series measure; semi-additive needs a fact period_anchor date" % n,
                      "sem_fields", "period_anchor")
                 return stop("refused: semi-additive needs period_anchor")
+            if f["aggregation"] == "sum":
+                src_type = _source_type(conn, f["source_attr"])
+                if f["datatype"] not in ("decimal", "integer") or src_type not in ("decimal", "integer"):
+                    step("Q2 semi-additive", "refused", "%s (%s) reading %s (%s): sum needs a numeric type" % (
+                         n, f["datatype"], f["source_attr"], src_type), "dictionary", "numeric type")
+                    return stop("refused: semi-additive needs numeric type")
+        for n in req["measures"]:
+            if n not in semi_measures and fields[n]["aggregation"] == "sum":
+                f = fields[n]
+                src_type = _source_type(conn, f["source_attr"])
+                if f["datatype"] not in ("decimal", "integer") or src_type not in ("decimal", "integer"):
+                    step("Q2 semi-additive", "refused", "%s (%s) reading %s (%s): sum needs a numeric type" % (
+                         n, f["datatype"], f["source_attr"], src_type), "dictionary", "numeric type")
+                    return stop("refused: semi-additive needs numeric type")
         step("Q2 semi-additive", "pass", ", ".join("%s (%s on %s)" % (n, fields[n]["period_rule"], fields[n]["period_anchor"]) for n in semi_measures),
              "sem_fields", "sums across dimensions, picks within time")
     shape = req.get("shape", "table")
@@ -900,9 +929,12 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     if semi_measures:
         try:
             rows = _compute_semi_additive(raw_rows, req["dimensions"], req["measures"], fields)
-        except ValueError as exc:
+        except _BadAnchorDate as exc:
             step("Q8 semi-additive", "refused", str(exc), s["sql_object"], "recorded period_anchor dates")
             return stop("refused: invalid period_anchor date")
+        except ValueError as exc:
+            step("Q8 semi-additive", "refused", "non-numeric source value in semi-additive sum: %s" % exc, s["sql_object"], "numeric values")
+            return stop("refused: non-numeric value")
         step("Q8 semi-additive", "pass", ", ".join("%s (%s on %s)" % (m, fields[m]["period_rule"], fields[m]["period_anchor"]) for m in semi_measures),
              s["sql_object"], "sums across dimensions, picks within time")
     else:

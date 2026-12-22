@@ -752,6 +752,33 @@ def t34_m8_semi_additive():
     check("rollup steps aside for semi-additive balance", not roll["eligible"] and "semi-additive" in roll["reason"])
     check("flow refuses semi-additive measure", sl.plan(conn, {"measures": ["bal_last"], "dimensions": ["snap_month", "snap_plan"],
           "shape": "flow"}, record=False)["status"].startswith("refused"))
+    # 6b. Regressions (PR 962 review):
+    # - Last-day snapshot missing every member key and balance returns None (never 0 members); recorded 0.00 balance is preserved
+    sl.admit_rows(conn, "semi-missing-and-zero", [
+        ("bal:88", "snap_date", "2024-03-31"), ("bal:88", "snap_plan", "A"),
+        ("bal:89", "snap_date", "2024-04-30"), ("bal:89", "snap_plan", "A"),
+        ("bal:89", "snap_balance", "0.00"), ("bal:89", "snap_member", "M1"),
+    ], "2099-01-02T12:00:00Z", origin="observed")
+    r_miss = sl.plan(conn, {"measures": ["members_eom", "bal_last"], "dimensions": ["snap_month"]}, record=False)
+    check("missing member key on chosen day returns blank (never 0) and preserves recorded 0.00 balance",
+          r_miss["rows"] == [
+              {"snap_month": "2024-01", "members_eom": 3, "bal_last": 175.0},
+              {"snap_month": "2024-02", "members_eom": 2, "bal_last": 180.0},
+              {"snap_month": "2024-03", "members_eom": None, "bal_last": None},
+              {"snap_month": "2024-04", "members_eom": 1, "bal_last": 0.0},
+          ])
+    # - Decimal semi-additive sum reading text/code source_attr refuses at Q2 (never mislabelled as invalid period_anchor date)
+    conn_m, _ = fresh()
+    sl.admit_rows(conn_m, "semi-mismatch", [
+        ("field:paid_amount", "source_attr", "claim_form"),
+        ("field:paid_amount", "additivity", "semi_additive"),
+        ("field:paid_amount", "aggregation", "sum"),
+        ("field:paid_amount", "period_rule", "last"),
+    ], "2099-02-01T00:00:00Z")
+    r_mis = sl.plan(conn_m, {"measures": ["paid_amount"], "dimensions": []}, record=False)
+    check("decimal semi-additive sum reading text source_attr refused at Q2 (not invalid period_anchor date)",
+          r_mis["status"] == "refused: semi-additive needs numeric type" and
+          any(s["joint"] == "Q2 semi-additive" and s["result"] == "refused" and "claim_form" in s["detail"] for s in r_mis["steps"]))
     # 7. Known-bad: missing period_anchor date on a fact row is refused at Q8, never silently dropped
     sl.admit_rows(conn, "semi-nodate", [("bal:99", "snap_plan", "A"), ("bal:99", "snap_balance", "999.00")],
                   "2099-01-03T00:00:00Z", origin="observed")

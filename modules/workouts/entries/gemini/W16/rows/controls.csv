@@ -1,0 +1,3 @@
+id,label,kind,default,min,max,step,unit,options,about
+metric,Cell colour & value,choice,retention,,,,,retention=Retention %|active_states=Active States|sales=Cohort Sales,"Switch between retention rate, active count, and revenue per cohort"
+horizon,Future cells,choice,hatch,,,,,hatch=Hatch Unobserved Future|hide=Hide Unobserved Future,"Distinguish real observed 0% gaps from future offsets a cohort has not reached yet"

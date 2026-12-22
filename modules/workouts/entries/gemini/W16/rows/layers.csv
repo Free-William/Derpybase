@@ -1,0 +1,4 @@
+view,layer,mark,when,about
+w16,1,matrix,,"Cohort retention heatmap: rows are entry cohorts, columns are relative quarters +0..+15"
+w16,2,future,,"Hatched maturity boundary marking unobserved future offsets (never zero-filled)"
+w16,3,summary,,"Cohort size badge and weighted survival summary"

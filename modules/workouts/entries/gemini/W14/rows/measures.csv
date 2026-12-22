@@ -1,0 +1,7 @@
+name,label,unit,agg,of,then,across,op,a,b,format,meaning
+sales,Sales,$,sum,sales,,,,,,money,"SUM(Sales) re-aggregated from raw rows inside each bucket"
+orders_n,Orders,orders,count,sales,,,,,,count,"Order lines in each bucket"
+avg_order,Avg order size,$,,,,,ratio,sales,orders_n,money,"True weighted average order size (SUM(sales)/COUNT(orders)) — never an average of averages inside All Others"
+states_n,States folded,states,countd,state,,,,,,count,"Exact count of distinct states in the bucket (1 for Top N, K for All Others)"
+total_sales,Total sales,$,,sales,sum,state_topn,,,,money,"Grand total sales across Top N and All Others"
+share,Share of sales,,,,,,ratio,sales,total_sales,pct,"Share of total sales summing to 100.0%"

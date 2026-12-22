@@ -1,0 +1,5 @@
+table,name,label,kind,source,about
+orders,category,Category,dim,Category,"Top-level product category"
+orders,sub_category,Sub-Category,dim,Sub-Category,"Product sub-category"
+orders,product,Product,dim,Product Name,"Individual product ranked along the Pareto curve"
+orders,sales,Sales,num,Sales,"Order line sales in US dollars"

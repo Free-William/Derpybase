@@ -1,0 +1,9 @@
+name,label,unit,agg,of,across,running,target,format,meaning
+sales,Sales,$,sum,sales,,,,money,"Plain SUM(Sales) per product"
+cum_sales,Cumulative sales,$,,sales,product,sum,,money,"Running SUM(Sales) across products sorted descending"
+cum_share,Cumulative share,,,sales,product,share,,pct,"Running share of total sales; refuses negative product totals"
+prod_rank,Product rank,,,sales,product,rank,,count,"1-based deterministic rank by sales descending, product name ascending"
+prod_pct,Product percentile,,,sales,product,rank_pct,,pct,"Entity percentile along the sorted Pareto axis (rank / total)"
+in_pareto,Inside target,,,sales,product,in_pareto,{target}%,flag,"1 up to and including the first product reaching {target}% of sales"
+cross_count,Products to target,products,,sales,product,cross_count,{target}%,count,"Exact count of products needed to reach {target}% of sales"
+cross_share,Share of products to target,,,sales,product,cross_share,{target}%,pct,"Fraction of products driving {target}% of sales"

@@ -1,0 +1,4 @@
+id,label,kind,default,min,max,step,unit,options,about
+span,Window length,number,6,2,12,1,months,,"Number of trailing calendar months in the moving average"
+edge,Leading edge,choice,full,,,,,full=Hold Incomplete|1=Allow Partial,"Hold leading span-1 months null instead of shrinking the denominator silently"
+focus_state,State,choice,California,,,,,all=All States|California=California|New York=New York|Texas=Texas|Colorado=Colorado|Alabama=Alabama|Kansas=Kansas,"Compare dense states (CA/NY) with sparse states (AL/KS) that have real zero-order month gaps"

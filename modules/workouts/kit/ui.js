@@ -9,7 +9,7 @@
   'use strict';
   var NS = 'http://www.w3.org/2000/svg';
   function h(tag, attrs, kids) {
-    var e = /^(svg|g|path|line|rect|circle|text|polyline|polygon|defs|linearGradient|radialGradient|stop|clipPath|title|tspan|filter|feGaussianBlur|image)$/.test(tag) ? document.createElementNS(NS, tag) : document.createElement(tag);
+    var e = /^(svg|g|path|line|rect|circle|text|polyline|polygon|defs|pattern|linearGradient|radialGradient|stop|clipPath|title|tspan|filter|feGaussianBlur|image)$/.test(tag) ? document.createElementNS(NS, tag) : document.createElement(tag);
     Object.keys(attrs || {}).forEach(function (k) {
       var v = attrs[k]; if (v == null || v === false) return;
       if (k === 'text') e.textContent = v; else if (k === 'html') e.innerHTML = v;
@@ -109,7 +109,8 @@
         b.appendChild(h('div', { class: 'chip f-' + f.kind, title: f.about || '' }, [h('b', { text: f.label || f.name }), h('span', { class: 'kind', text: f.kind }), h('small', { text: f.source || ('from ' + (f.from || f.name)) })]));
       });
       (L.R.measures || []).forEach(function (m) {
-        b.appendChild(h('div', { class: 'chip measure', title: m.meaning || '' }, [h('b', { text: m.label || m.name }), h('span', { class: 'kind', text: m.then ? m.then + ' across ' + m.across : m.op ? m.op : m.agg }), h('small', { text: m.meaning || '' })]));
+        var mk = m.running ? m.running + ' across ' + m.across : m.window ? m.window + ' ' + m.span + ' across ' + m.across : m.then ? m.then + ' across ' + m.across : m.op ? m.op : m.agg;
+        b.appendChild(h('div', { class: 'chip measure', title: m.meaning || '' }, [h('b', { text: m.label || m.name }), h('span', { class: 'kind', text: mk }), h('small', { text: m.meaning || '' })]));
       });
     }
     function fixList(b) {

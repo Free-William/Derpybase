@@ -1,0 +1,5 @@
+id,label,kind,default,min,max,step,unit,options,about
+n,Top N states,number,8,3,20,1,states,,"Number of individual top states shown before folding into All Others"
+rank_by,Rank & sort by,choice,sales,,,,,sales=Total Sales|orders_n=Order Count|avg_order=Avg Order Size,"Measure that chooses Top N and sorts the top bars"
+year_filter,Year filter,choice,all,,,,,all=All Years|2020=2020|2021=2021|2022=2022|2023=2023,"Filter applies before Top-N ranking (no Tableau Add-to-Context trap)"
+pin,All Others position,choice,last,,,,,last=Pin Bottom|first=Pin Top,"All Others stays pinned even when larger than #1"

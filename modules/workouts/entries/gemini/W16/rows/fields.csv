@@ -1,0 +1,7 @@
+table,name,label,kind,from,bin,by,anchor_op,start,end,unit,fill,fill_until,source,about
+orders,state,State,dim,,,,,,,,,,,State,"Customer state (49 US states)"
+orders,order_date,Order date,datetime,,,,,,,,,,,Order Date,"Order placement date"
+orders,quarter,Quarter,time,order_date,quarter,,,,,,,,Order Date,"Calendar quarter of order"
+orders,cohort_q,Entry cohort,anchor,quarter,,state,min,,,,,,Order Date,"Each state's first observed order quarter (replaces FIXED LOD)"
+orders,age_q,Quarters since entry,elapsed,,,,,cohort_q,quarter,quarter,0,observed,Order Date,"Integer quarters elapsed since entry cohort; fills observable zeros only up to each cohort's real maturity horizon"
+orders,sales,Sales,num,,,,,,,,,,,Sales,"Order line sales in US dollars"

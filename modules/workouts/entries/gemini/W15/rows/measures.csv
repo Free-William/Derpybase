@@ -1,0 +1,5 @@
+name,label,unit,agg,of,across,window,span,min_periods,op,a,b,format,meaning
+sales,Monthly sales,$,sum,sales,,,,,,,,money,"Plain SUM(Sales) per month"
+rolling_avg,Trailing moving average,$,,sales,month,avg,{span},{edge},,,,money,"Gap-aware trailing {span}-month moving average; held null during leading {span}-1 months when edge=full"
+rolling_sum,Trailing rolling sum,$,,sales,month,sum,{span},{edge},,,,money,"Gap-aware trailing {span}-month rolling total"
+delta_vs_avg,Monthly vs trailing avg,$,,,,,,,minus,sales,rolling_avg,money,"Monthly sales minus trailing moving average"

@@ -1,0 +1,5 @@
+view,layer,mark,when,about
+w15,1,edge_band,,"Shaded leading span-1 window where trailing average is held incomplete"
+w15,2,bars,,"Monthly raw sales bars (gap months visibly zero)"
+w15,3,line,,"Trailing N-month moving average curve starting at the first complete window"
+w15,4,dots,,"Gap-zero markers where a month had zero orders"

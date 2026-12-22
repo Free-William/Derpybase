@@ -322,7 +322,9 @@ class Render:
                 self.put(dm, "CCLF7", dict(base, cur_clm_uniq_id=cid3, clm_adjsmt_type_cd="0",
                                            clm_line_rx_srvc_rfrnc_num="%012d" % (n + 9000000),
                                            clm_efctv_dt=iso(when), clm_idr_ld_dt=iso(when)))
-                self.plant("B44", "CCLF7", dm, cid, "reversed then refilled the same day")
+                # All three rows share a delivery month. Keep draws and IDs stable past runout.
+                if dm <= self.last_dm:
+                    self.plant("B44", "CCLF7", dm, cid, "reversed then refilled the same day")
         # fills after a death the pharmacy did not know about, reversed once the death is reported (B12)
         for m in self.w.members:
             if not self.kept(m["mid"]) or not m["death"] or m["death_reported"] == sim.ym_of(m["death"]):

@@ -44,7 +44,7 @@ def flow_js(page):
 def adapt_js(page):
     """Build's workspace as rows, the parity floor's shallowest competitor depth per task, the canvas, and the dataset
     library's rows (lib.json, which modules/library/library.py build writes) with its tree and Studio workspace."""
-    rows = {n: csv_rows(os.path.join('adapt', n + '.csv')) for n in ('places', 'tools', 'placements', 'workspaces', 'presentations', 'rules', 'peeks', 'xray', 'tabs', 'starts')}
+    rows = {n: csv_rows(os.path.join('adapt', n + '.csv')) for n in ('places', 'tools', 'placements', 'workspaces', 'presentations', 'rules', 'peeks', 'xray', 'tabs', 'starts', 'intents')}
     floor = {}
     for r in csv_rows(os.path.join('..', '..', 'testing', 'usability', 'parity_floor.csv')):
         d = [x for x in (depth(r['tableau_depth']), depth(r['powerbi_depth'])) if x is not None]

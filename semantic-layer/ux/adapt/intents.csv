@@ -1,0 +1,3 @@
+intent,pattern,why
+ask_share,\b(share|present|presentation|send|email|slide|slides|deck|meeting|demo|briefing|handout)\b,Explicit ask to present or share a chart with others
+ask_share,\bshow\s+(the\s+)?(team|board|exec|execs|leadership|boss|client|clients|people|everyone|them|in\s+a\s+meeting)\b,"Audience-facing 'show ...' without misfiring on analytical queries like 'Show spend by payer'"

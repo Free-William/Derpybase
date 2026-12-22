@@ -76,11 +76,19 @@ const jobs = [];
 M.forEach(([name, a, b], i) => {
   const hits = src.split(a).length - 1;
   if (hits !== 1) { broken.push(name); console.log(`MISSING or repeated anchor (${hits} hits) for mutation:`, name); return; }
-  const f = path.join(dir, `studio-${i}.html`); fs.writeFileSync(f, src.replace(a, () => b)); jobs.push([name, f]);
+  jobs.push([name, path.join(dir, `studio-${i}.html`), a, b]);
 });
 (async () => {
   let k = 0; const res = new Array(jobs.length);
-  await Promise.all([0, 1, 2].map(async () => { while (k < jobs.length){ const j = k++; res[j] = await run(jobs[j][1]); } }));
+  await Promise.all([0, 1, 2].map(async () => {
+    // Keep only one copy of the full Studio page per active worker.
+    while (k < jobs.length){
+      const j = k++, [, f, a, b] = jobs[j];
+      fs.writeFileSync(f, src.replace(a, () => b));
+      try { res[j] = await run(f); }
+      finally { fs.unlinkSync(f); }
+    }
+  }));
   jobs.forEach(([name], j) => { const r = res[j], v = T.add(name, r); console.log(v === 'caught' ? 'caught  ' : v.toUpperCase().padEnd(8), name, '·', why(r)); });
   fs.rmSync(dir, {recursive: true, force: true});
   console.log(T.line('dock mutations', M.length));

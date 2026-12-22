@@ -20,7 +20,7 @@ const M = [
   ['undo leaves the wrong lens lit', 'syncLens(); renderAll();', 'renderAll();'],
   ['the start leaves the workspace alone', "const from = S.ws, to = !s.extra && STEP.workspace && S.ws === 'classic' ? STEP.workspace : S.ws;", "const from = S.ws, to = S.ws;"],
   ['the field list is not regrouped', "  if (STEP.fields) state.lens = STEP.fields;", ""],
-  ['Tab leaves the dialog', "if (e.shiftKey && i <= 0){ e.preventDefault(); f[f.length - 1].focus(); }", "if (false){ }"],
+  ['Tab leaves the dialog', "const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0){ e.preventDefault(); f[f.length - 1].focus(); }", "const i = f.indexOf(document.activeElement); if (false){ }"],
   ['Esc does not return focus', "body.classList.remove('adsrcon'); if (opener && opener.isConnected) opener.focus(); }", "body.classList.remove('adsrcon'); }"],
   ['key kinds are not signals', "(S.sourceKinds || []).forEach(k => rows.push({signal: k, value: 1,", "[].forEach(k => rows.push({signal: k, value: 1,"],
   ['a second source with the same id is taken', "|| EXTRA.some(y => y.source === x.source)) return false;", ") return false;"]

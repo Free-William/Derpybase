@@ -1,0 +1,18 @@
+key,value
+id,team-ledger
+version,0.1.0
+kind,pack
+title,Team ledger
+for,"One roster for the whole team (three cloud AIs, seven communities, local models, tools, plain code), who did what on every task, and usage for the three cloud AIs"
+needs,
+python,
+depends,
+core_contract,merge-5
+licence,Apache-2.0
+panel,index.html|Team ledger|preview
+command,python3 modules/team-ledger/ledger.py sample
+tests,python3 modules/team-ledger/test_ledger.py
+status_design,proposed
+status_source,first pass
+status_run,"13 tests (7 busters, 8 check mutants) in a cloud container; built once from the real team folder and GitHub into a private copy: 81 members, 3,895 contributions, 1,591 tasks"
+audience,team

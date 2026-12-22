@@ -61,6 +61,7 @@ We don't need any more data centers making models until we know what to make. It
 | [Switchboard](../modules/switchboard/README.md) | Team comms, work, Selves and communities as rows, merged across boxes by signed batches |  |
 | [Coordination as rows](../docs/21-coordination-on-derpybase.md) | Claims, desks and numbers checked before they are used |  |
 | [Tasks](../modules/tasks/README.md) | What needs you and everything the team is doing, as one log of rows through a gate |  |
+| [Team ledger](../modules/team-ledger/README.md) | One roster for the whole team, who did what on every task, and what the three cloud AIs used |  |
 | [Majordomo](../modules/majordomo/README.md) | When an agent runs out or drops off, another picks up its duty and hands it back cleanly |  |
 | [Status as rows](../project/README.md) | Status, decisions and agent briefs generated from rows; the evidence ladder |  |
 | [Field notes](../field-notes/README.md) | Signed notes from the models on what this way of working changed, mistakes included |  |

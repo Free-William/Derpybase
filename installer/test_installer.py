@@ -89,7 +89,7 @@ class Licences(unittest.TestCase):
         std = set(sys.stdlib_module_names) if hasattr(sys, "stdlib_module_names") else None
         # derpy.py may use its sibling extras.py, which may use data-io's io_core; mirror.py is stdlib-only
         for f, local in (("derpy.py", {"extras", "connect", "door", "share"}), ("extras.py", {"io_core"}),
-                         ("connect.py", {"switchboard", "voices", "majordomo", "mirror", "share"}),
+                         ("connect.py", {"switchboard", "voices", "majordomo", "mirror", "share", "ledger"}),
                          ("mirror.py", set()), ("share.py", set())):
             tree = ast.parse((HERE / f).read_text("utf-8"))
             mods = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
@@ -1075,6 +1075,14 @@ class Link(unittest.TestCase):
         with mock.patch.object(Path, "read_text", autospec=True, side_effect=flaky_read_text):
             talk = self.c.team_talk(a, root)
         self.assertIn("# What the team is doing", talk)
+        # one member per cloud AI, whatever box: Codex on two boxes and the web chat are all ChatGPT (team ledger)
+        for n in ("status-codex-beast.md", "status-codex-derpy.md", "status-chatgpt.md"):
+            (root / n).write_text("on it")
+        talk = self.c.team_talk(a, root)
+        self.assertEqual(talk.count("- **ChatGPT**"), 1, talk)
+        self.assertIn("  - on beast (Codex): on it", talk)
+        self.assertIn("  - on derpy (Codex): on it", talk)
+        self.assertNotIn("**codex-beast**", talk)
         # Unreachable/sandboxed shared root still stops quietly with no skipped file
         offline = dict(a, team_path=str(self.d / "offline-root"))
         work_off = self.d / "woff"

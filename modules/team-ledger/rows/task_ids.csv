@@ -1,0 +1,8 @@
+kind,pattern,task,title_hint
+pr,"(?i)\bPR[ #-]?(\d{1,4})\b|\bpr(\d{1,4})\b|/pull/(\d{1,4})\b",PR {0},a pull request
+challenge,"(?i)\b(C\d{1,3})\b",{0},a challenge round (CHALLENGES.csv)
+bounty,"(?i)\b(B\d{1,3})\b",{0},a bounty (BOUNTIES.md)
+job,"(?i)\bcloud[/.](\d{3,6})\b",cloud/{0},a bus job
+process,"(?i)\b(P\d{2})\b",{0},a process rule
+workday,"\b(WD-\d{8}-[a-z0-9-]+)\b",{0},a work day
+weekly,"\b(WS-\d{8})\b",{0},a weekly set

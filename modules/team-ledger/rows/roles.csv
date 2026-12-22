@@ -1,0 +1,9 @@
+order,role,pattern,note
+1,reviewed,"(?i)changes requested|\bapproved\b|\breview(ed|s)?\b|recheck|cross[- ]family",reading someone else's work and saying yes or no
+2,judged,"(?i)\bjudge\b|\bscored\b|\bverdict\b",an independent judge in a challenge round
+3,claimed,"(?i)^taking:|\bclaimed\b|\btaking\b",said it would do it
+4,handed off,"(?i)\bto-(anyone|team|judge|coordinator|claude|codex|antigravity|gemini|chatgpt|beast|derpy|desktop|cloud|boxes|all)\b|\bhandoff\b|\bbounty\b|\bjob \(",passed work or a brief to someone else
+5,published,"(?i)^published:|\bpublished\b|\bopened PR\b",put the work on GitHub
+6,tested,"(?i)\bpassed\b|\bfailed\b|\btests?\b|\bbench|\bmutations?\b|\breplay",ran checks or measurements
+7,built,"(?i)\bbuilt\b|\badded\b|\bfix(ed|es)?\b|\bresult:|\bdraft\b|\bmade\b|\bwrote\b",made the thing
+8,reported,".",anything else it said about the task

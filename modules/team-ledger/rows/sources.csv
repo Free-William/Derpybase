@@ -1,0 +1,7 @@
+source,where,gives,how
+pulls,GitHub pull requests (ledger.py fetch),"who built each PR: 'Published by X on Y', a box/<writer>/ branch, or a claude/ branch or project-thread attribution line","one 'built' contribution per PR, plus links from the PR to the bounties, challenges and jobs its title names"
+files,team folder Discussions/ and Process/handoffs/,"who wrote each post (the writer at the end of its name, or X-to-Y in a handoff) and what it was about (its first line)","one contribution per post, its role from roles.csv, its size as bandwidth"
+bus,team folder Process/BUS.md,"each box agent's messages: taking, result, published, reviews","one contribution per message that names a task"
+challenges,team folder Process/CHALLENGES.csv,"who built the thing under challenge, and who took it (challenger, judge)","built for built_by, and the role in brackets for each taker"
+wakes,team folder Process/wakes/wakes-*.csv,"each box run's tokens or seconds",usage per cloud AI per day and box (meters.csv)
+status,team folder status-<writer>.md,"each member's own note: the communities' daily notes and each agent's status","one 'reported' contribution per task the note names"

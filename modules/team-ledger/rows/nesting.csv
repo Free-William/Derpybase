@@ -1,0 +1,11 @@
+parent_kind,child_kind,why
+weekly,workday,"a weekly set holds the work days it names"
+workday,challenge,"a work day holds the challenge rounds it started"
+workday,bounty,"a work day holds the bounties it posted"
+workday,job,"a work day holds the bus jobs it ran"
+challenge,job,"a challenge round runs as bus jobs"
+bounty,job,"a bounty runs as bus jobs"
+challenge,pr,"a challenge round lands as pull requests"
+bounty,pr,"a bounty lands as pull requests"
+job,pr,"a bus job lands as pull requests"
+process,pr,"a process rule lands as the pull request that logs or builds it"

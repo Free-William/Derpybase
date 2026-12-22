@@ -1,0 +1,4 @@
+family,member,match,meter_note
+claude,claude,Claude|Anthropic|Fable|Opus|Sonnet|Haiku,"Box runs log seconds in the wake logs. Cloud project threads don't reach the team folder: report them with handover.py allowance."
+chatgpt,chatgpt,ChatGPT|OpenAI|Codex|Astra,"Codex prints tokens after every run, so the wake logs carry a real token meter. Web chats are unmetered."
+gemini,gemini,Gemini|Google|Antigravity|Argon|Neon,"Antigravity prints no token count, so its meter is time worked from the wake logs."

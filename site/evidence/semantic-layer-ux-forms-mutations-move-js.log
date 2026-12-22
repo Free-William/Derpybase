@@ -15,11 +15,11 @@ caught   the "no" shakes · the "no" cue is a red outline that fades, and nothin
 caught   a drop outside every zone floats anyway · held outside every zone: the ghost says it is not a place, and no zone or preview is lit {"no":false,"text":"S
 caught   an edge panel dropped anywhere is not refused · dropped outside every zone: it stays where it was 
 caught   floating panels do not snap · within the snap distance of the page's edge the preview snaps to the edge [{"x":328,"y":432,"w":600,"h":222,"r
-caught   floating panels ignore the grid · away from any edge the floating place sits on the grid {"x":661,"y":384,"w":600,"h":35,"r":1261,"b":419}
+caught   floating panels ignore the grid · drag to a compass key: the build bar docks at the bottom 
 caught   floating panels ignore each other · carried within the snap distance of another floating panel it snaps under it and in line with it [{"x":400,"y"
 caught   a floating panel may leave the page · after the window shrinks every floating panel is still wholly on screen [[390,546,1090,659.59375],[1200,470,18
 caught   reduced motion still animates the settle · reduced motion: the move is instant (no animation at all) and marked by a steady outline {"anims":1,"steady":f
-caught   reduced motion still tilts the ghost · reduced motion: held over no dock the ghost does not tilt 
+caught   reduced motion still tilts the ghost · drag the Data panel to the right edge: it stands at the right at its own width, the page at the left {"r":1310
 caught   the ghost can be carried out of the window · at the window's edge the ghost stays inside the window, so what it says can be read {"no":true,"text":"Sentenc
 caught   the settle is not eased · release: the panel settles with a short eased move of the length its row gives {"ms":280,"ease":"linear","shak
 caught   the ghost ignores its opacity row · drag: the ghost has the opacity and the easing its rows give [1,"0.08s, 0.12s, 0.12s"]
@@ -33,13 +33,13 @@ caught   the Tools bar at the left is given no room · drag the Tools bar and th
 caught   docks are cut to equal shares, however little each needs · 1280x800 docks all round: the sentence is shown whole in its dock (all three rows, nothing spilling under it) 
 caught   a docked panel spills over the page under it · 1280x800 docks all round: no docked panel spills out of its box (each shows all it holds or scrolls inside its
 caught   a column beside the chart stays when the page has no room for it · with three edge panels open the page is too narrow for a column beside the chart: its panel is shown at home, 
-caught   a second column may squeeze the chart · a second column that would leave the chart too little room is refused, with the reason [[true,true,null],[]]
+caught   a second column may squeeze the chart · ArrowRight carries the Data panel toward the right edge: the zone is said, lit and previewed, nothing has move
 caught   panels stay moved on other tabs · on another tab the page is as it ships: no panel is placed, no room is taken, no Arrange button {"mvz":1,"attr
 caught   Escape drops instead of cancelling · Escape cancels: the sentence has not moved, Arrange is still on, and that is said "Sentence: Beside the chart 
 caught   an arrow moves the panel at once, with nothing to cancel · ArrowRight carries the Data panel toward the right edge: the zone is said, lit and previewed, nothing has move
 caught   focus leaving a carried panel leaves it carried · Tab away while carrying puts the panel down where it was 
 caught   a controller's arrows are not given to a carried panel · pad: A on a grip picks the panel up 
-caught   a controller's focus falls under the outlines · pad: Arrange is a region of the controller (its rows are in move_pad.csv) 
+caught   a controller's focus falls under the outlines · ArrowRight carries the Data panel toward the right edge: the zone is said, lit and previewed, nothing has move
 caught   no Undo button after a move outside Arrange · a move outside Arrange leaves an Undo button up, saying what moved 
 caught   grip text keeps white on a light accent (dark themes) · in every theme (21, the dark ones included) the grip, zone labels, compass keys, preview label, ghost title an
 caught   Alt+M does nothing · Alt+M turns Arrange on and puts focus on a grip 

@@ -320,7 +320,10 @@ def run_pairs(endpoint, model, name):
     the model's: it rewrites the pair list)."""
     T, E, C = task_rows()
     out = os.path.join(HERE, "runs", name + ".jsonl")
+    done = {json.loads(l)["task"] for l in open(out)} if os.path.exists(out) else set()
     for tid, t in T.items():
+        if tid in done:
+            continue
         m = [{"role": "user", "content": pairs_prompt(t, E[tid], t["ask"])}]
         r1, s1 = chat(endpoint, model, m)
         m += [{"role": "assistant", "content": r1},

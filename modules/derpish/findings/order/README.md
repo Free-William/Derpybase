@@ -72,6 +72,36 @@ made the change. The cue route adapts by reading the ask plus the follow-up as o
 wins", which handled every correction in the sets it was tuned on and most blind ones; its turn-2 misses on
 blind2 are the same unknown cue words as turn 1.
 
+
+### Other families and local models (box runs, packet 8ceef5e, pairs prompt v1)
+
+Order rules kept, turn 1 | turn 2 (tasks fully right), as written. Codex = gpt-6.3-astra via Codex CLI on BEAST
+and on DERPY, no repo context, no tools. Locals on BEAST through Ollama.
+
+| Writer | Mode | tuned | heldout | blind2 |
+|---|---|---|---|---|
+| Codex (BEAST) | writes rows | 16/17 \| 19/24 | 6/12 \| 13/20 | 19/27 (7/12) \| 20/33 (5/12) |
+| Codex (DERPY) | writes rows | 14/17 \| 14/24 | 11/12 \| 19/20 | 18/27 (7/12) \| 19/33 (5/12) |
+| Codex (BEAST) | pairs only | 17/17 \| 23/24 | 12/12 \| 20/20 | **27/27 (12/12) \| 33/33 (12/12)** |
+| Codex (DERPY) | pairs only | 17/17 \| 23/24 | 12/12 \| 20/20 | **27/27 (12/12) \| 33/33 (12/12)** |
+| Gemma3 4B | writes rows | 2/17 \| 2/24 | 3/12 \| 2/20 | 4/27 \| 3/33 |
+| Qwen3.5 0.8B | writes rows | 1/16 \| 0/21 | 2/11 \| 0/18 | 1/27 \| 0/33 |
+| Gemma3 4B, Qwen3.5 0.8B | pairs only (v1) | echoed the "A before B" placeholder, as Qwen 1.7B did | | |
+
+The finding holds across families: **even a strong model loses order when it writes the Derpish rows itself**
+(Codex writing: 19/27 on blind2; its misses there are `no order`, `order only in line order` and names written
+as "quoted text", plus 10 `missing step` that are mostly this scorer's word patterns not matching Codex's
+paraphrase, e.g. "send the forms home" vs the pattern "goes home|sent out", so writing is somewhat undercounted), and **the same model is perfect when asked
+only which step comes first** (27/27, 33/33 after the follow-up, on both boxes). So the order belongs to a
+pair-judging step plus a sort (`by_need`), not to whoever writes the rows.
+
+### Blind set 3 (written by Codex on DERPY, sealed before it saw cues.csv)
+
+Cue rows, never tuned on it: 35/39 order rules on turn 1 (6/12 tasks fully right), 28/39 after the follow-up
+(0/12): its follow-ups reverse and serialize steps in ways the cue rows read as circles (`cycle` 7) or keep the
+old order (`regression` 4). Cues only: 28/39 (6/12) | 25/39 (0/12), with silent wrong orders down from 13 to 5.
+No model has run blind3 yet (the sandbox Space stopped answering mid-run).
+
 ## 3. Miss kinds and what fixes them
 
 Qwen writing Derpish, all three sets, as written: unnamed steps, reused names, copied example rows, names

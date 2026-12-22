@@ -104,22 +104,39 @@ class Rights:
 
     def __init__(self, conn, known_at=EVER, on=None):
         self.conn, self.known_at, self.on = conn, known_at, on
-        ents = {}
+        approved, proposed = {}, {}
         for (e, a, v, appr, _o, vf, vt, _l) in k.believed(conn, known_at, valid_on=on):
             if appr == "rejected":
                 continue
-            d = ents.setdefault(e, {"_approved": True})
-            d[a[7:] if a.startswith("rights.") else a] = v
-            d["_approved"] = d["_approved"] and appr == "approved"
-        self.ents, self.settings = ents, {}
-        self.settings = {e[8:]: d.get("setting") for e, d in ents.items() if e.startswith("setting:") and self._counts(d, "allow")}
-        self.edges = [d for e, d in ents.items() if e.startswith("edge:")]
-        self.rules = {e: d for e, d in ents.items() if e.startswith("rule:")}
-        self.cols = {e: d for e, d in ents.items() if e.startswith("col:")}
-        self.grants = {e: d for e, d in ents.items() if e.startswith("grant:")}
-        self.ent_rows = {e: d for e, d in ents.items() if e.startswith("ent:")}
+            key = a[7:] if a.startswith("rights.") else a
+            (approved if appr == "approved" else proposed).setdefault(e, {})[key] = v
+        approved_ents = {e: dict(d, _approved=True) for e, d in approved.items()}
+        pending_ents = {e: dict(approved.get(e, {}), **d, _approved=False) for e, d in proposed.items()}
+        self.ents = dict(pending_ents)
+        self.ents.update(approved_ents)
+        self.settings = {e[8:]: d.get("setting") for e, d in approved_ents.items() if e.startswith("setting:")}
+
+        def _pairs(prefix):
+            out = []
+            for e in sorted(approved_ents.keys() | pending_ents.keys()):
+                if e.startswith(prefix):
+                    if e in approved_ents:
+                        out.append((e, approved_ents[e]))
+                    if e in pending_ents:
+                        out.append((e, pending_ents[e]))
+            return out
+
+        self.edges = [d for _, d in _pairs("edge:")]
+        self._rule_items = _pairs("rule:")
+        self._col_items = _pairs("col:")
+        self._grant_items = _pairs("grant:")
+        self._ent_items = _pairs("ent:")
+        self.rules = {e: d for e, d in self.ents.items() if e.startswith("rule:")}
+        self.cols = {e: d for e, d in self.ents.items() if e.startswith("col:")}
+        self.grants = {e: d for e, d in self.ents.items() if e.startswith("grant:")}
+        self.ent_rows = {e: d for e, d in self.ents.items() if e.startswith("ent:")}
         self.data = {}
-        for e, d in ents.items():
+        for e, d in self.ents.items():
             if ":" in e and e.split(":")[0] not in ("edge", "rule", "col", "grant", "ent", "setting", "term", "user", "grp",
                                                      "agent", "service"):
                 self.data.setdefault(e.split(":")[0], {})[e] = d
@@ -176,7 +193,7 @@ class Rights:
 
     def entitled(self, p, key):
         mine = {p} | self.groups(p, "allow")
-        return {d.get("value") for d in self.ent_rows.values()
+        return {d.get("value") for _, d in self._ent_items
                 if d.get("principal") in mine and d.get("key") == key and self._counts(d, "allow")}
 
     # ------------------------------------------------------------- rows
@@ -197,75 +214,96 @@ class Rights:
             return rule.get("effect") == "deny" or self.setting("untranslated_rule") != "deny_all"
         return False
 
-    def row_decision(self, p, kind, ent, row):
+    def _eval_row(self, p, kind, row):
         allows, denies = [], []
-        for rid, r in sorted(self.rules.items()):
+        for rid, r in self._rule_items:
             if r.get("applies_to") != kind:
                 continue
             eff = r.get("effect")
-            if not self._counts(r, eff) or not self.applies(r.get("principal"), p, eff):
+            if eff not in ("allow", "deny") or not self._counts(r, eff) or not self.applies(r.get("principal"), p, eff):
                 continue
             if eff == "deny" and r.get("unless") and self.applies(r["unless"], p, "allow"):
                 continue
             if r.get("op") == "held" and self.setting("untranslated_rule") == "deny_all":
-                denies.append(rid)   # a rule we couldn't translate closes the table for its principals
+                denies.append((rid, r))   # a rule we couldn't translate closes the table for its principals
                 continue
             if self._match(r, row, p):
-                (allows if eff == "allow" else denies).append(rid)
+                (allows if eff == "allow" else denies).append((rid, r))
         ok = bool(allows) and not (denies and self.setting("deny_wins") != "no")
         if not allows and self.setting("default_effect") == "allow" and not denies:
             ok = True
-        return {"visible": ok, "allowed_by": allows, "denied_by": denies}
+        return ok, allows, denies
+
+    def row_decision(self, p, kind, ent, row):
+        ok, allows, denies = self._eval_row(p, kind, row)
+        return {"visible": ok,
+                "allowed_by": list(dict.fromkeys(rid for rid, _ in allows)),
+                "denied_by": list(dict.fromkeys(rid for rid, _ in denies))}
 
     def visible(self, p, kind):
         return {e: self.row_decision(p, kind, e, row) for e, row in sorted(self.data.get(kind, {}).items())}
 
     # ------------------------------------------------------------- columns
     def column(self, p, kind, attr):
-        """User rules beat group rules beat everyone; within a level the most restrictive wins (deny wins)."""
-        for lv_allow, lv_deny in zip(self.levels(p, "allow"), self.levels(p, "deny")):
-            # a "show" rule is an allow, so it reaches p only through approved memberships; any other treatment
-            # restricts, so a proposed membership already counts (the safe direction)
-            hits = [(rid, c) for rid, c in sorted(self.cols.items())
-                    if c.get("applies_to") == kind and c.get("attr") in (attr, "*")
-                    and c.get("principal") in (lv_allow if c.get("treatment") == "show" else lv_deny)
-                    and self._counts(c, "allow" if c.get("treatment") == "show" else "deny")]
+        """User rules beat group rules beat everyone; within a level the most restrictive wins (deny wins).
+        Proposed column rules and proposed memberships can only tighten the treatment, never relax it."""
+        allow_levels = self.levels(p, "allow")
+        res = {"treatment": self.setting("column_default") or "hide", "by": "setting:column_default"}
+        base_level = len(allow_levels)
+        for i, lv in enumerate(allow_levels):
+            hits = [(rid, c) for rid, c in self._col_items
+                    if c.get("applies_to") == kind and c.get("attr") in (attr, "*") and c.get("principal") in lv
+                    and c.get("treatment") in RESTRICT and self._counts(c, "allow")]
             if hits:
                 rid, c = max(hits, key=lambda h: RESTRICT[h[1]["treatment"]])
-                return {"treatment": c["treatment"], "by": rid}
-        return {"treatment": self.setting("column_default") or "hide", "by": "setting:column_default"}
+                res, base_level = {"treatment": c["treatment"], "by": rid}, i
+                break
+        if self.settings.get("proposed_deny_counts", "yes") == "yes":
+            deny_levels = self.levels(p, "deny")
+            for i in range(min(base_level + 1, len(deny_levels))):
+                lv = deny_levels[i]
+                for rid, c in self._col_items:
+                    if (c.get("applies_to") == kind and c.get("attr") in (attr, "*") and c.get("principal") in lv
+                            and (not c["_approved"] or c.get("principal") not in allow_levels[i])
+                            and c.get("treatment") in RESTRICT and self._counts(c, "deny")
+                            and RESTRICT[c["treatment"]] > RESTRICT[res["treatment"]]):
+                        res = {"treatment": c["treatment"], "by": rid}
+        return res
 
     # ------------------------------------------------------------- capabilities
     def can(self, p, capability, obj):
         """Most specific object level with a rule for this principal decides (content over project); at that level the
         principal's own rule beats its groups', and among groups deny wins; nothing at all is a deny."""
         parts = obj.split("/")
+        allow_levels = self.levels(p, "allow")
+        deny_levels = self.levels(p, "deny")
         for depth in range(len(parts), 0, -1):
             here = "/".join(parts[:depth])
-            for lv_allow, lv_deny in zip(self.levels(p, "allow"), self.levels(p, "deny")):
+            for allow_lv, deny_lv in zip(allow_levels, deny_levels):
                 # allow grants reach p only through approved memberships; deny grants also through proposed ones
-                hits = [(gid, g) for gid, g in sorted(self.grants.items())
+                hits = [(gid, g) for gid, g in self._grant_items
                         if g.get("object") == here and g.get("capability") == capability
-                        and g.get("principal") in (lv_deny if g.get("effect") == "deny" else lv_allow)
-                        and self._counts(g, g.get("effect"))]
+                        and g.get("effect") in ("allow", "deny")
+                        and g.get("principal") in (allow_lv if g["effect"] == "allow" else deny_lv)
+                        and self._counts(g, g["effect"])]
                 if hits:
-                    deny = [gid for gid, g in hits if g["effect"] == "deny"]
+                    deny = sorted({gid for gid, g in hits if g["effect"] == "deny"})
                     if deny:
                         return {"allowed": False, "by": deny, "level": here}
-                    return {"allowed": True, "by": [gid for gid, _ in hits], "level": here}
+                    return {"allowed": True, "by": sorted({gid for gid, _ in hits}), "level": here}
         return {"allowed": False, "by": ["setting:default_effect"], "level": None}
 
     # ------------------------------------------------------------- explain
     def explain(self, p, kind, ent):
-        d = self.row_decision(p, kind, ent, self.data.get(kind, {}).get(ent, {}))
+        ok, allows, denies = self._eval_row(p, kind, self.data.get(kind, {}).get(ent, {}))
         lines = []
-        for rid in d["allowed_by"]:
-            lines.append("allowed by %s: %s" % (rid, self.rules[rid].get("why") or self.rules[rid].get("op")))
-        for rid in d["denied_by"]:
-            lines.append("denied by %s: %s" % (rid, self.rules[rid].get("why") or self.rules[rid].get("op")))
+        for verb, hits in (("allowed", allows), ("denied", denies)):
+            for rid, r in hits:
+                tag = "" if r["_approved"] else " (proposed)"
+                lines.append("%s by %s%s: %s" % (verb, rid, tag, r.get("why") or r.get("op")))
         if not lines:
             lines.append("no rule allows it, and the default is %s" % self.setting("default_effect"))
-        return {"visible": d["visible"], "lines": lines, "groups": sorted(self.groups(p))}
+        return {"visible": ok, "lines": lines, "groups": sorted(self.groups(p))}
 
     def who_can_see(self, kind, ent):
         row = self.data.get(kind, {}).get(ent, {})
@@ -379,9 +417,9 @@ def native_entitlements(snap, kind):
         login = (snap.ents.get(p) or {}).get("login")
         if not login:
             continue
-        for rid, r in sorted(snap.rules.items()):
+        for rid, r in snap._rule_items:
             eff = r.get("effect")
-            if r.get("applies_to") != kind or not snap._counts(r, eff) or not snap.applies(r.get("principal"), p, eff):
+            if r.get("applies_to") != kind or eff not in ("allow", "deny") or not snap._counts(r, eff) or not snap.applies(r.get("principal"), p, eff):
                 continue
             if eff == "deny" and r.get("unless") and snap.applies(r["unless"], p, "allow"):
                 continue

@@ -2025,6 +2025,12 @@ def t54_gap_speedrun_words():
             cases.extend([10**50, -10**50])
         if word in ("from place", "numbered from", "up to n tries", "local time"):
             cases.append(lang.Held("already held", "missing"))
+        if word.endswith("nearest") and pos == 1:
+            cases.extend(["abc", [1], 1 + 2j])
+        if word in ("numbered from", "from place"):
+            held = lang.Held("list awaiting review", "missing")
+            ok(lang.run(t, *key, dict(a=held, b=1)) == held and fn(held, 1) == held,
+               "%s carries a held list with its original reason in both Python paths" % word)
         for count in cases:
             inputs = dict(zip(names, args))
             inputs[names[pos]] = count

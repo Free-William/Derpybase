@@ -390,7 +390,7 @@ class Render:
                    "dx2": x["dx"][1].replace(".", "") if len(x["dx"]) > 1 else "",
                    "received_date": iso(received), "paid_date": iso(paid_day),
                    "check_number": "EFT%07d" % (sh((x.get("fac"), sim.ym_str(dm))) % 10000000)}
-            if cat == "CROSSOVER":
+            if cat == "CROSSOVER" and dm <= self.last_dm:
                 self.plant("B10", "MCD_CLAIMS", dm, row["claim_id"], "pays %s on Medicare claim %s" % (
                     x["why"], row["crossover_medicare_claim_id"]))
             retro = m.get("retro_add")
@@ -404,7 +404,10 @@ class Render:
                 self.put(rdm, "MCD_CLAIMS", dict(row, claim_id="MC%09d" % n, original_claim_id=row["claim_id"],
                                                  adjustment_type="2", paid_date=iso(sim.month_start(rdm) +
                                                                                     dt.timedelta(days=9))))
-                self.plant("B13", "MCD_CLAIMS", dm, row["claim_id"], "denied, then repaid in %s" % sim.ym_str(rdm))
+                if dm <= self.last_dm:
+                    detail = ("denied, then repaid in " + sim.ym_str(rdm) if rdm <= self.last_dm else
+                              "denied, repayment outside archive in " + sim.ym_str(rdm))
+                    self.plant("B13", "MCD_CLAIMS", dm, row["claim_id"], detail)
                 continue
             if dm == cents_dm:
                 for k in ("billed_amount", "allowed_amount", "paid_amount"):
@@ -449,8 +452,10 @@ class Render:
                         row, claim_id="MC%09d" % n, original_claim_id=row["claim_id"], adjustment_type="1",
                         claim_status="A", paid_amount=money(-amt), denial_reason="RECOUPMENT: NOT ELIGIBLE",
                         paid_date=iso(sim.month_start(rdm) + dt.timedelta(days=20))))
-                    self.plant(bid, "MCD_CLAIMS", pdm, row["claim_id"], "paid for %s, recouped %s" % (
-                        sim.ym_str(ym), sim.ym_str(rdm)))
+                    if pdm <= self.last_dm:
+                        action = "recouped " if rdm <= self.last_dm else "recoupment outside archive in "
+                        self.plant(bid, "MCD_CLAIMS", pdm, row["claim_id"],
+                                   "paid for %s, %s%s" % (sim.ym_str(ym), action, sim.ym_str(rdm)))
                     ym = sim.add_months(ym, 1)
 
     # ------------------------------------------------------------ eligibility, demographics, capitation, risk

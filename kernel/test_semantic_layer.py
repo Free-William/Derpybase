@@ -655,6 +655,26 @@ def t29_complete_means_it_explains_itself():
     check("an unknown object says not recorded", "not recorded" in sl.object_page(conn, "surface:nope"))
 
 
+def t30_m3_filters():
+    conn, _ = fresh()
+    def ask(name, op, value, **opts):
+        return sl.plan(conn, dict(Q, filters={name: {"op": op, "value": value}}, **opts))
+    months = ["2024-01", "2024-03"]
+    r = ask("service_month", "between", months)
+    ref = sl.plan(conn, dict(Q, force_surface="surface:tall"))["rows"]
+    check("closed month interval", r["rows"] == [x for x in ref if months[0] <= x["service_month"] <= months[1]]
+          and set(months) <= {x["service_month"] for x in r["rows"]})
+    check("typed filter receipt", any(x["joint"] == "Q2 answer filters" for x in r["steps"]))
+    check("membership", ask("service_month", "in", months)["rows"] == [x for x in ref if x["service_month"] in months])
+    for name, op, value in [("claim_form", "between", [1, 9]), ("service_month", "<", "2024-13"),
+                            ("service_month", "in", []), ("claim_form", "LIKE", "%")]:
+        check("bad filter refused", ask(name, op, value)["status"].startswith("refused"))
+    negative = ask("paid_amount", "<", 0)["rows"]
+    check("negative facts", bool(negative) and all(x["paid_amount"] < 0 for x in negative))
+    check("ordinary witness insufficient", ask("service_month", ">=", months[0],
+          force_surface="surface:paid_by_service_month_form")["status"].startswith("refused"))
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

@@ -25,7 +25,7 @@ What it is: the smallest working version of the "second middle" on the output si
     approved value stays current until a decision accepts the change.
 
 Limits (stated, not hidden): one fact kind per aggregate (ratios stitch two); joins are many-to-one or one-to-one
-chains, and a second route is refused; equality filters only; generated tables are rebuilt whole, for one audience;
+chains, and a second route is refused; operator filters on S0; generated tables are rebuilt whole, for one audience;
 no small-count suppression; integrity level 'exact' only; SQLite only.
 """
 import json
@@ -458,6 +458,8 @@ def _assumption_broken(conn, assumes):
 
 def _eligible(conn, s, req, fields, rev_k, rev_now, need_attrs):
     """Why a surface can or can't answer this request, from its coverage contract alone (computed, never declared)."""
+    if req.get("_typed_filters") and s["entity"] != "surface:tall":
+        return "answer filters require a matching S0 witness"
     if s["approval"] != "approved":
         return "contract not approved"
     if s["form"] in AUX_FORMS:
@@ -581,6 +583,56 @@ def _resolve(conn, name):
     return hits
 
 
+def _answer_filter(f, row):
+    """Validate one operator row before compiling any SQL. Scalars keep legacy equality."""
+    import math
+    from datetime import date
+    if not isinstance(row, dict):
+        if isinstance(row, list):
+            raise ValueError
+        return "=", [row], False
+    op, value = row.get("op"), row.get("value")
+    if set(row) != {"op", "value"} or op not in ("=", "<", "<=", ">", ">=", "between", "in"):
+        raise ValueError
+    values = value if op in ("between", "in") else [value]
+    if not isinstance(values, list) or not values or (op == "between" and len(values) != 2):
+        raise ValueError
+    numeric = f["datatype"] in ("decimal", "integer")
+    for v in values:
+        if numeric:
+            if type(v) not in (int, float) or not math.isfinite(v) or (f["datatype"] == "integer" and type(v) != int):
+                raise ValueError
+            if type(v) == int and not -(2**63) <= v < 2**63:
+                raise ValueError
+        elif not isinstance(v, str):
+            raise ValueError
+        elif f["transform"] == "month":
+            if date.fromisoformat(v + "-01").isoformat()[:7] != v:
+                raise ValueError
+        elif f["datatype"] == "date" or f["transform"] == "day":
+            if date.fromisoformat(v).isoformat() != v:
+                raise ValueError
+        elif op not in ("=", "in") and f["transform"] not in ("year", "quarter", "week"):
+            raise ValueError
+    if op == "between" and values[0] > values[1]:
+        raise ValueError
+    return op, values, numeric
+
+
+def _predicate(column, i, spec, args):
+    op, values, numeric = spec
+    params = []
+    for j, value in enumerate(values):
+        key = "f%d_%d" % (i, j)
+        args[key] = value
+        params.append(":" + key)
+    if numeric:
+        # Missing/held labels must never cast to zero.
+        column = """CASE WHEN %s NOT LIKE '(%%' THEN CAST(%s AS NUMERIC) END""" % (column, column)
+    rhs = ("(" + ", ".join(params) + ")" if op == "in" else " AND ".join(params))
+    return "%s %s %s" % (column, op, rhs)
+
+
 def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_proposed=False):
     """The output gate. req: measures, dimensions, filters {field: value}, known_at, audience, and optionally preview,
     explore, force_surface. Returns a JSON-ready dict with steps, served_by, alternatives, rows, holds and receipt."""
@@ -690,6 +742,15 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         if f["role"] != "measure" and n in req["measures"]:
             step("Q2 admit", "refused", "%s is a %s, not a measure" % (n, f["role"]), "sem_fields", "role")
             return stop("refused: not a measure")
+    try:
+        req["_predicates"] = [_answer_filter(fields[n], v) for n, v in req["filters"].items()]
+    except (ValueError, OverflowError):
+        step("Q2 answer filters", "refused", "invalid operator, type or bounds", "filters", "typed operands")
+        return stop("refused: invalid answer filter")
+    if any(isinstance(v, dict) for v in req["filters"].values()):
+        req["_typed_filters"] = True
+        step("Q2 answer filters", "pass", ", ".join(n + " " + pred[0] for n, pred in
+             zip(req["filters"], req["_predicates"])), "filters", "typed operands")
     m0 = fields[req["measures"][0]]
     for n, f in fields.items():
         if (f["source_attr"] or "").startswith("@") and not ((m0["source_attr"] or "").startswith("@") and f["entity_kind"] == m0["entity_kind"]):
@@ -761,7 +822,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     if req.get("keyset"):
         ks = keyset(conn, req["keyset"]["expr"], req["keyset"]["kind"], known_at=known_at, audience=req["audience"],
                     valid_on=req["keyset"].get("valid_on"),
-                    _use="tall" if req.get("force_surface") == "surface:tall" else None)   # S0 is the reference all the way down
+                    _use="tall" if req.get("_typed_filters") or req.get("force_surface") == "surface:tall" else None)   # S0 is the reference all the way down
         if ks["status"] != "ok":
             step("Q5b key set", "refused", ks["status"], "store", "Boolean key filter")
             return stop("refused: key set (%s)" % ks["status"])
@@ -1142,7 +1203,6 @@ def _compile(conn, s, req, fields, joins, known_at):
     for i, (fn, v) in enumerate(req["filters"].items()):
         raw, ent, other = col(fn)
         inner.append('%s AS "_f%d"' % (_dim_expr(fields[fn], raw, ent, other), i))
-        args["f%d" % i] = v
     for m in meas:
         raw = col(m)[0]
         inner.append('%s AS "_m_%s"' % (raw, m))
@@ -1151,7 +1211,7 @@ def _compile(conn, s, req, fields, joins, known_at):
         agg = fields[m]["aggregation"]
         outer.append('SUM(CAST(ROUND(CAST("_m_%s" AS REAL) * 100) AS INTEGER)) AS "%s"' % (m, m) if agg == "sum"
                      else 'COUNT(DISTINCT "_m_%s") AS "%s"' % (m, m))
-    where = ['"_f%d" = :f%d' % (i, i) for i in range(len(req["filters"]))]
+    where = [_predicate('"_f%d"' % i, i, pred, args) for i, pred in enumerate(req["_predicates"])]
     if req.get("_keyset"):
         kk = req["_keyset"]
         inner.append('%s AS "_key"' % (ent_f if kk["kind"] == fact else key_expr(kk["kind"])[0]))
@@ -2191,7 +2251,7 @@ def export_model(conn, known_at, sample_requests=()):
         "profile": profile(conn, "internal"),
         "model_graph": model_graph(conn),
         "operators": {"aggregations": ["sum", "count_distinct"], "combinators": ["ratio"], "refused": ["avg", "mean"],
-                      "transforms": sorted(TRANSFORMS) + ["parent"], "filters": ["equals"]},
+                      "transforms": sorted(TRANSFORMS) + ["parent"], "filters": ["equals", "=", "<", "<=", ">", ">=", "between", "in"]},
         "sample_plans": [plan(conn, r, record=False) for r in sample_requests],
         "keyset_grammar": "has(a) lacks(a) held(a) a=v a!=v a<v a<=v a>v a>=v a in (x|y) origin(a)=o approval(a)=p anyattr(key=value); and, or, not, ( )",
     }

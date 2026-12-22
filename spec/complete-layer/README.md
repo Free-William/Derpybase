@@ -34,7 +34,7 @@ Each one is generated from the tall table and witnessed against it, so adding on
 
 <!-- complete-layer:architectures:start -->
 <!-- Drawn from spec/complete-layer/rows by spec/complete-layer/build.py. Change the rows and rerun. -->
-24 architectures: 17 built, 1 partly built, 6 gaps.
+24 architectures: 18 built, 0 partly built, 6 gaps.
 
 | Architecture | How it fits | Status | Key sets work with it | Shown by | Still missing |
 |---|---|---|---|---|---|
@@ -58,7 +58,7 @@ Each one is generated from the tall table and witnessed against it, so adding on
 | Bridge table (many-to-many with weights) |  | gap | yes |  | A key set filters through many-to-many; allocating a measure across a bridge with weights isn't built, and a many-to-many dimension is refused |
 | Accumulating snapshot |  | gap | yes |  | Milestone dates per process (claim received, adjudicated, paid) as one row isn't generated |
 | Semi-additive measures |  | gap | yes |  | The additivity code exists; a balance taken at period end (last value in the window) isn't compiled |
-| Type 1 and type 3 dimensions |  | partial | yes | [`t15_polyglot_every_architecture_agrees`](../../kernel/test_semantic_layer.py) | Current-only values come from the wide surfaces; a prior-value column (type 3) isn't generated |
+| Type 1 and type 3 dimensions | Current-only wide surfaces and a keyed prior/current pair on declared dates (Codex BEAST) | built | yes | [`t29_type3_dimension`](../../kernel/test_semantic_layer.py) |  |
 | Data vault (hubs, links, satellites) |  | gap | yes |  | The tall store is close to satellites with relationship rows as links; no generator emits hub, link and satellite tables |
 | External surface (S5) |  | gap | yes |  | lives_in is read in the model but no surface answers from an outside engine |
 | Vector or embedding surface |  | gap | na |  | No embedding surface; would serve similarity atoms in key sets, never an aggregate |

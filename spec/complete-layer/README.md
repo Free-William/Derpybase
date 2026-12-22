@@ -41,7 +41,7 @@ The capability test asks for basically any question that can be turned into math
 
 <!-- complete-layer:math:start -->
 <!-- Drawn from spec/complete-layer/rows by spec/complete-layer/build.py. Change the rows and rerun. -->
-10 kinds of question: 8 built, 2 gaps.
+10 kinds of question: 9 built, 1 gaps.
 
 | | Question kind | Example | Status | How as rows | Known-bad case | Shown by |
 |---|---|---|---|---|---|---|
@@ -53,7 +53,7 @@ The capability test asks for basically any question that can be turned into math
 | M6 | Running totals and moving windows | running paid by service month | built | window rows on a request: order field, frame (running, last N periods), partition; computed after the governed rows are fixed | a window over a dimension with gaps fills missing periods as blank, not zero | [`t31_m6_windows`](../../kernel/test_semantic_layer.py) |
 | M7 | Period over period | paid this month vs the same month last year | built | A month equality filter plus offset {field, lag_months} runs two S0 plans at one cutoff. Retain unmatched groups and flag revised definitions. | a missing prior period is blank, never zero; a change in definition between periods is flagged | [`t34_period_offset`](../../kernel/test_semantic_layer.py) |
 | M8 | Semi-additive measures | members on the last day of each month | built | additivity semi_additive with a period_rule row (last, first, average over the period); sums across other dimensions, picks within time | summing a balance across months is refused | [`t34_m8_semi_additive`](../../kernel/test_semantic_layer.py) |
-| M9 | Nested aggregates (level of detail) | average of each member's total paid, by plan | gap | an inner grain row (fixed on member) answered as its own governed result, then aggregated again; the inner result carries its own receipt | an inner grain finer than the surface holds steps the surface aside |  |
+| M9 | Nested aggregates (level of detail) | average of each member's total paid, by plan | built | an inner grain row (fixed on member) answered as its own governed result, then aggregated again; the inner result carries its own receipt | an inner grain finer than the surface holds steps the surface aside | [`t32_m9_nested`](../../kernel/test_semantic_layer.py) |
 | M10 | Aggregate locality | average member age across claims counted per member | gap | a locality row naming the kind whose distinct rows a measure runs over (as Malloy requires across joins) | a measure crossing a one-to-many path without a locality row is refused |  |
 <!-- complete-layer:math:end -->
 

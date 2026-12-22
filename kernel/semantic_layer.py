@@ -481,6 +481,8 @@ def _eligible(conn, s, req, fields, rev_k, rev_now, need_attrs):
             return "semi-additive balances cannot be summed across periods by a rollup"
         if s["entity"] != "surface:tall":
             return "semi-additive measures require S0 (or a matching semi-additive witness)"
+    if req.get("_inner") and s["entity"] != "surface:tall":
+        return "inner grain requires a matching S0 witness"
     if s["approval"] != "approved":
         return "contract not approved"
     if s["form"] in AUX_FORMS:
@@ -825,7 +827,51 @@ def _compute_semi_additive(raw_rows, dims, meas, fields):
     return out
 
 
-def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_proposed=False):
+def _nested(conn, req, record):
+    """Average governed sums at extra grain keys within each outer group."""
+    from decimal import Decimal
+    spec = req["nested"]
+    grain = spec.get("grain") if isinstance(spec, dict) else None
+    out = {"request": req, "steps": []}
+
+    def finish(status, detail):
+        out["steps"].append({"joint": "Q8 nested", "result": "pass" if status == "answered" else "refused",
+                             "detail": detail, "read": "inner result", "check": "average of governed sums"})
+        out["status"] = status
+        return _finish(conn, out, record)
+
+    if (not isinstance(grain, list) or not grain or not all(isinstance(d, str) for d in grain)
+            or set(spec) != {"grain", "aggregation"} or spec["aggregation"] != "avg"
+            or req.get("shape", "table") != "table" or len(req.get("measures", [])) != 1):
+        return finish("refused: invalid nested request", "need one measure, extra grain keys and avg")
+    child = dict(req, dimensions=req["dimensions"] + grain)
+    del child["nested"]
+    inner = plan(conn, child, record=record, _inner=True)
+    out["inner_receipt"] = inner["receipt"]
+    for key in ("served_by", "alternatives", "fields", "holds", "holds_scope", "caveats", "mart", "keyset"):
+        if key in inner:
+            out[key] = inner[key]
+    detail = "avg by %s from inner receipt %s" % (req["dimensions"], inner["receipt"])
+    if inner["status"] != "answered":
+        return finish(inner["status"], detail + " " + inner["status"])
+    dims = inner["inner_dimensions"][:-len(grain)]
+    measure = inner["inner_measure"]
+    groups = {}
+    for row in inner["rows"]:
+        values = groups.setdefault(tuple(row[d] for d in dims), [])
+        if row[measure] is not None:
+            values.append(Decimal(str(row[measure])))
+    if not dims:
+        groups.setdefault((), [])
+    out["rows"] = []
+    for key, values in groups.items():
+        row = dict(zip(dims, key))
+        row[measure] = float(sum(values) / len(values)) if values else None
+        out["rows"].append(row)
+    return finish("answered", detail)
+
+
+def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_proposed=False, _inner=False):
     """The output gate. req: measures, dimensions, filters {field: value}, known_at, audience, and optionally preview,
     explore, force_surface. Returns a JSON-ready dict with steps, served_by, alternatives, rows, holds and receipt."""
     req = dict(req)
@@ -842,9 +888,15 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
                                                 "detail": "use synthetic_preview() for proposed definitions"}]}
         out["status"] = "refused: previews use synthetic_preview()"
         return _finish(conn, out, record)
+    if "nested" in req:
+        if _gate_only or _allow_proposed or _witness:
+            return _finish(conn, {"request": req, "steps": [], "status": "refused: nested answers are live only"}, record)
+        return _nested(conn, req, record)
+    if _inner:
+        req["_inner"] = True
     hits = _resolve(conn, req["measures"][0]) if req.get("measures") else []
     if "offset" not in req and len(hits) == 1 and (field(conn, hits[0]) or {}).get("aggregation") == "ratio":   # a ratio across kinds: stitch its parts
-        if _gate_only or _allow_proposed or _witness or "window" in req:
+        if _gate_only or _allow_proposed or _witness or _inner or "window" in req:
             out = {"request": dict(req), "steps": [{"joint": "Q2 admit", "result": "refused", "read": "", "check": "stitched ratios",
                                                     "detail": "a stitched ratio is answered live only, never previewed or witnessed"}]}
             out["status"] = "refused: stitched ratios are answered live only"
@@ -1031,6 +1083,14 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         step("Q2 semi-additive", "refused", "percentiles and semi-additive balances in one request are not combined yet",
              "sem_fields", "one non-additive rule per request")
         return stop("refused: percentile with semi-additive")
+    if _inner:
+        dims = req["dimensions"]
+        if (len(set(dims)) != len(dims) or any(fields[d]["role"] != "dimension" for d in dims)
+                or m0["aggregation"] != "sum" or m0["additivity"] != "additive"):
+            step("Q2 inner grain", "refused", "need distinct dimensions and an additive sum", "nested", "grain")
+            return stop("refused: invalid inner grain")
+        out["inner_dimensions"], out["inner_measure"] = dims, req["measures"][0]
+        step("Q2 inner grain", "pass", ", ".join(dims), "nested", "group before averaging")
     shape = req.get("shape", "table")
     if shape in ("tree", "flow"):
         m = fields[req["measures"][0]]
@@ -1144,7 +1204,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     if req.get("keyset"):
         ks = keyset(conn, req["keyset"]["expr"], req["keyset"]["kind"], known_at=known_at, audience=req["audience"],
                     valid_on=req["keyset"].get("valid_on"),
-                    _use="tall" if semi_measures or req.get("_typed_filters") or stats or pct_measures or "window" in req or req.get("force_surface") == "surface:tall" else None)   # S0 is the reference all the way down
+                    _use="tall" if _inner or semi_measures or req.get("_typed_filters") or stats or pct_measures or "window" in req or req.get("force_surface") == "surface:tall" else None)   # S0 is the reference all the way down
         if ks["status"] != "ok":
             step("Q5b key set", "refused", ks["status"], "store", "Boolean key filter")
             return stop("refused: key set (%s)" % ks["status"])

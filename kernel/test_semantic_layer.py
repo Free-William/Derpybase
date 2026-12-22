@@ -1022,6 +1022,34 @@ def t34_m8_semi_additive():
     check("export_model lists semi_additive_rules", sl.export_model(conn, at)["operators"]["semi_additive_rules"] == ["last", "first", "avg"])
 
 
+def t32_m9_nested():
+    conn, _ = fresh()
+    q = dict(Q, nested={"grain": ["bill_kind"], "aggregation": "avg"})
+    r = sl.plan(conn, q)
+    roll = "surface:paid_by_service_month_form"
+    check("coarse rollup steps aside", not serves_or_eligible(r, roll) and
+          any(a["surface"] == roll and "grain" in a["reason"] for a in r["alternatives"]))
+    check("forced rollup refused", sl.plan(conn, dict(q, force_surface=roll))["status"].startswith("refused"))
+    check("inner has own receipt", r["inner_receipt"] != r["receipt"] and
+          any(x["joint"] == "Q8 nested" and r["inner_receipt"] in x["detail"] for x in r["steps"]))
+    check("inner receipt recorded", conn.execute(
+        "SELECT 1 FROM receipts WHERE run_id=? AND name='Q2 inner grain' AND result='pass'",
+        (r["inner_receipt"],)).fetchone() is not None)
+    check("duplicate grain refused", sl.plan(conn, dict(Q, nested={"grain": ["claim_form"],
+          "aggregation": "avg"}))["status"].startswith("refused"))
+    sl.admit_rows(conn, "MEMBER-GRAIN", [("field:member_key", a, v) for a, v in (
+        ("role", "dimension"), ("entity_kind", "hwclm"), ("source_attr", "member_key"),
+        ("transform", "none"), ("sensitivity", "restricted"))], "2099-01-01T00:00:00Z")
+    by_plan = dict(measures=["paid_amount"], dimensions=["plan_code"], audience="restricted")
+    nested = dict(by_plan, nested={"grain": ["member_key"], "aggregation": "avg"})
+    check("inner sensitivity enforced", sl.plan(conn, dict(nested, audience="internal"))["status"].startswith("refused"))
+    answer = sl.plan(conn, nested)
+    ref = sl.plan(conn, dict(by_plan, measures=["paid_amount", "claimant_count"], force_surface="surface:tall"))
+    check("mean of member totals by plan", bool(answer["rows"]) and all(
+          abs(a["paid_amount"] - b["paid_amount"] / b["claimant_count"]) < 1e-7 and a["plan_code"] == b["plan_code"]
+          for a, b in zip(answer["rows"], ref["rows"])) and len(answer["rows"]) == len(ref["rows"]))
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

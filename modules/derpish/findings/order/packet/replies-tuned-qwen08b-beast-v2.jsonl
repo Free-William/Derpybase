@@ -1,0 +1,12 @@
+{"task": "W01", "mode": "pairs", "model": "qwen3.5:0.8b", "where": "beast/ollama", "reply1": "check before publish\napprove before publish", "reply2": "check before publish\npublish before approve\napprove before ship"}
+{"task": "W02", "mode": "pairs", "model": "qwen3.5:0.8b", "where": "beast/ollama", "reply1": "check before publish\npublish after check", "reply2": "check before publish\npublish after check"}
+{"task": "W03", "mode": "pairs", "model": "qwen3.5:0.8b", "where": "beast/ollama", "reply1": "paid before tell\nlate after tell", "reply2": "paid before tell\nlate after tell"}
+{"task": "W04", "mode": "pairs", "model": "qwen3.5:0.8b", "where": "beast/ollama", "reply1": "pack before ship\nann with bo\ntell will", "reply2": "pack before ship\nann with bo\ntell will"}
+{"task": "W05", "mode": "pairs", "model": "qwen3.5:0.8b", "where": "beast/ollama", "reply1": "pack before ship\nrelease with tellwill", "reply2": "pack before ship\nrelease with tellwill\ntell will before post"}
+{"task": "W06", "mode": "pairs", "model": "qwen3.5:0.8b", "where": "beast/ollama", "reply1": "count\nremind\nconfirm", "reply2": "pack before ship\nlabel with pack\ncount\nremind\nconfirm"}
+{"task": "W07", "mode": "pairs", "model": "qwen3.5:0.8b", "where": "beast/ollama", "reply1": "book before tell\ntell before cancel", "reply2": "book before tell\ntell before cancel\ncancel before book"}
+{"task": "W08", "mode": "pairs", "model": "qwen3.5:0.8b", "where": "beast/ollama", "reply1": "pack before ship\nlabel with pack\nreview\nmerge\ntell", "reply2": "pack before ship\nlabel with pack\nreview\nmerge\ntest\ntell"}
+{"task": "W09", "mode": "pairs", "model": "qwen3.5:0.8b", "where": "beast/ollama", "reply1": "backup\nwipe\nload\ntell", "reply2": "pack before ship\nlabel with pack\nbackup\nwipe\nload\ntell"}
+{"task": "W10", "mode": "pairs", "model": "qwen3.5:0.8b", "where": "beast/ollama", "reply1": "pack before ship\nask will which home to use", "reply2": "pack before ship\nask will which home to use\ntell codex which home will pick"}
+{"task": "W11", "mode": "pairs", "model": "qwen3.5:0.8b", "where": "beast/ollama", "reply1": "write, email, copy", "reply2": "pack before ship\nlabel with pack\nsend copy to Will after Lee has it"}
+{"task": "W12", "mode": "pairs", "model": "qwen3.5:0.8b", "where": "beast/ollama", "reply1": "undo, tell", "reply2": "wait, tell will first, then undo"}

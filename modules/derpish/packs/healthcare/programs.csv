@@ -7,3 +7,6 @@ moved to another hospital,healthcare/gearwell/stays,stay,answer,whether {1} ende
 went on to a nursing home,healthcare/gearwell/stays,stay,answer,whether {1} ended with a nursing home,Yes when the robot went out of the hospital to a nursing home.,"discharge status 03, 61, 64"
 hospital stays,healthcare/gearwell/stays,stays,kept,the hospital stays of {1},Keep only the hospital stays.,CCLF claim type 60
 last covered day,healthcare/gearwell/roster,it,answer,the last covered day of {1},"The roster can write a death day but leave the end open, so cover ends at the earlier of the end and the death day.",GWIC_834_FULL death_date; seen in the Gearwell walkthrough (2026-12-17)
+missing stay kind,healthcare/gearwell/stays,stay,answer,whether {1} lacks a stay kind,Yes when a claim row has no kind field.,B35 pack gaps
+rejected stay,healthcare/gearwell/stays,stay,answer,the rejected stay note for {1},Keep an incomplete claim beside its missing field reason.,B35 pack gaps
+checked hospital stays,healthcare/gearwell/stays,stays,kept|rejected,the checked hospital stays of {1},Set aside claims without a stay kind and keep the valid hospital stays.,B35 pack gaps

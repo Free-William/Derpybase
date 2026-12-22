@@ -4,7 +4,7 @@
 
 *A Brain Carnival ride: every kind of mistake we have made, planted, fenced or been dared into.*
 
-304 sightings from 9 sources, filed under 50 kinds in 9 booths; 377 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 149, openai 112, google 53, human 24, tool 4.
+305 sightings from 9 sources, filed under 50 kinds in 9 booths; 381 source rows were set aside with a reason (rows/skips.csv). Families: anthropic 149, openai 112, google 54, human 24, tool 4.
 
 Open the ride: [index.html](index.html) (two looks: the Midway and the Ledger). Dare the team: see [README.md](README.md#dare-the-team).
 
@@ -172,7 +172,7 @@ The setting stopped it: a missing install, a tool's own rule nobody knew, a limi
 
 | Kind | Seen | Made | Planted | Fenced | Suspected | Families | Where caught |
 |---|--:|--:|--:|--:|--:|---|---|
-| K80 Not installed here | 6 | 6 | 0 | 0 | 0 | anthropic:3, google:1, tool:2 | breaks, deadends |
+| K80 Not installed here | 7 | 7 | 0 | 0 | 0 | anthropic:3, google:2, tool:2 | breaks, deadends |
 | K81 A tool's own rule we didn't know | 7 | 7 | 0 | 0 | 0 | anthropic:6, tool:1 | breaks, deadends, forks |
 | K82 Only breaks at scale | 2 | 2 | 0 | 0 | 0 | anthropic:1, tool:1 | deadends |
 
@@ -196,6 +196,18 @@ Source rows nobody has filed yet (check MK3). Tag each in rows/tags.csv or set i
 - blind A09
 - blind A10
 - blind A11
+- blind D23
+- blind D24
+- blind D25
+- blind D26
+- blind D27
+- blind D28
+- blind D29
+- blind D30
+- blind D31
+- blind D32
+- blind D33
+- blind D34
 - forks b21-kick/dropout
 - forks walk-to-rows/function-level
 - forks walk-to-rows/sampled-conversion
@@ -222,6 +234,7 @@ Source rows nobody has filed yet (check MK3). Tag each in rows/tags.csv or set i
 - forks timelines-engine/t1966-hierarchy-2
 - forks timelines-engine/t1999-vectors-2
 - forks timelines-engine/t2019-incremental-2
+- forks account-free-share/local-smb
 
 ## Standing dares
 

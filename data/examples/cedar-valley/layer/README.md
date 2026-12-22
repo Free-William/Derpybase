@@ -38,8 +38,8 @@ star dimension *and* a key flag; the test checks it equals the rule spelled out 
 |---|---|
 | `kinds.csv` | 10 entity kinds: member segments, claim lines, fills, member conditions, situations, eligibility episodes, biomarker results, member-years, providers, counties. Table, key, grain, home folder |
 | `attrs.csv` | 103 attributes, one row per column: type, unit, allowed values (literal or read from a reference table), code set and transform (for `modules/layout`), `key_of`, approval, **level** (`virtual`, `loaded`, `field`, from data-io's `levels.csv`), **use** (`everyday` or `rare`) and sensitivity. A biomarker's value lands on its own attribute (`when` column), so a member never tested simply has no row |
-| `fields.csv` | 36 measures and levels: dollars, counts, PMPM ratios, service month/quarter/year, ICD-10 category and chapter, condition tier, medicine tier. **Default rule:** every attribute at level `field` also gets a plain field (keys and numbers as attributes, the rest as dimensions), 160 fields in all |
-| `derived.csv` | 31 derived attributes, each one SQL rule over the store, admitted as *inferred* rows under the named policy in `settings.csv` |
+| `fields.csv` | Measures and levels: dollars, counts, PMPM ratios, service month/quarter/year, ICD-10 category and chapter, condition tier, medicine tier. **Default rule:** every attribute at level `field` also gets a plain field (keys and numbers as attributes, the rest as dimensions). `load.py` reports the total field count |
+| `derived.csv` | Derived attributes, each one SQL rule over the store, admitted as *inferred* rows under the named policy in `settings.csv` |
 | `flags.csv` | 22 key flags, in the key set grammar |
 | `joins.csv`, `pairings.csv`, `notes.csv` | relationships, use-with and avoid-with rules, and how-to-use / caveat / breaks notes for the field pages |
 | `dimvals.csv`, `icd10_chapters.csv`, `code_lists.csv` | where value pages and parent levels come from (reference tables, ICD-10 chapter ranges, the short ED list) |
@@ -50,7 +50,7 @@ questions); `test_layer.py` checks them.
 
 ## Rarely used, but worth having
 
-Marked `use=rare` in `attrs.csv` and `derived.csv` (77 of 134), and filed twice: in their home folder and under
+Marked `use=rare` in `attrs.csv` and `derived.csv`, and filed twice: in their home folder and under
 **Rarely used/**. They are the fields most layers leave out:
 
 - **Rare and less common conditions** (`../spec/rare_conditions.csv`, 22 rows): cystic fibrosis, sickle cell disease,
@@ -73,12 +73,20 @@ Marked `use=rare` in `attrs.csv` and `derived.csv` (77 of 134), and filed twice:
 ## Derived fields
 
 On claim lines: `lag_days`, `avoidable_ed`, `readmit_30d`, `in_retro_period`, `reprocessed_denial`, `out_of_county`.
+
+Q13 uses the restricted `has_result=yes` filter for both counts. Without it, reading IDs and members include recorded events with held values. Group by `reading_year` for annual reach. Restricted reviewers can filter on `has_result=no` to find recorded readings without approved values. A biomarker with no readings has no such row.
+
 On biomarker results: `result_flag` (low, in range, high, watch). On conditions and fills: the tier as a row, so a
 flag can ask for "any rare condition" in one atom. On member-years: `total_cost`, `cost_band` (top 1%, 5%, 20%),
-`rising_cost`, `frequent_ed`, `rx_classes`, `polypharmacy`, `specialty_rx_allowed`, `rare_conditions`,
+`high_cost_year`, `rising_cost`, `frequent_ed`, `rx_classes`, `polypharmacy`, `specialty_rx_allowed`, `rare_conditions`,
 `biomarkers_measured`, `a1c_last`, `a1c_control` (diabetics only, with `not_measured` as a value), `egfr_stage`
-(KDIGO G1-G5), `bmi_class`, `bp_control`, `continuous_12`, `coverage_segments`, `gap_months`, `complex_months`,
+(KDIGO G1-G5), `bmi_class`, `bp_control`, `continuous_12`, `coverage_segments`, `gap_months`, `returned_after_gap`, `complex_months`,
 `retro_months`, `dual_months`, `age`, `social_need`.
+
+Q07 and Q19 both sum 2025 medical allowed dollars by service. Q07 includes members who ranked in the top 5%
+in any sample year ($4,005,897.93). Q19 requires that rank in 2025 ($3,813,680.10). Both rank by medical plus
+pharmacy allowed dollars. The `high_cost_year` rule returns the year only for a qualifying member-year.
+When adapting Q19 to another year, change both the service year and the qualifying year.
 
 ## Key flags (1,500-member sample, 2024-2025)
 
@@ -91,10 +99,10 @@ flag can ask for "any rare condition" in one atom. On member-years: `total_cost`
 | Rare condition / less common condition / rare and complex | 16 / 45 / 3 |
 | HbA1c over 9 once / diabetes with no HbA1c result / eGFR under 15 | 20 / 13 / 4 |
 | Pregnancy / social need coded | 12 / 89 |
-| Top 5% cost / four or more ED visits / cost rising fast / specialty medicine / left and came back | 113 / 6 / 130 / 29 / 67 |
+| Top 5% cost / four or more ED visits / cost rising fast / specialty medicine / left and came back | 113 / 6 / 130 / 29 / 111 |
 | Pathogenic BRCA variant | refused for the internal audience (restricted) |
 
-Full counts with each atom's own count: [`results/2026-12-16-sample-flags.csv`](results/2026-12-16-sample-flags.csv).
+December 16 snapshot (before the return rule changed) with each atom's own count: [`results/2026-12-16-sample-flags.csv`](results/2026-12-16-sample-flags.csv).
 All six generated surfaces passed their witness: [`results/2026-12-16-sample-witness.csv`](results/2026-12-16-sample-witness.csv).
 
 ## What building it found
@@ -124,7 +132,7 @@ python test_layer.py --rows                              # the rows alone, secon
 python test_layer.py                                     # build, load, check: about six minutes
 ```
 
-`load.py` writes `out/flags.csv`, `out/witness.csv`, `out/questions.json` (18 questions: which surface answered, the
+`load.py` writes `out/flags.csv`, `out/witness.csv`, `out/questions.json` (19 questions: which surface answered, the
 rows) and `out/model.json` (the exported model plus flags and derived rows, for an interface).
 
 ## Limits

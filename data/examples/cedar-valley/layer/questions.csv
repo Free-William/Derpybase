@@ -5,15 +5,16 @@ q03,witness,claim_lines,service|retro_status,,,,,Lines by service in and out of 
 q04,witness,paid_amount,product,,member,complex_eligibility = yes,,"The hybrid: a tall-side key flag semi-joined into the star"
 q05,witness,allowed_amount,dual_status,,member,via(~cond_member/condition_tier_code) = rare,,Rare-condition members by dual status
 q06,witness,claimants,provider_kind,,member,via(~reading_member/hba1c_pct) > 9,,Where members with a poor HbA1c get care
-q07,witness,allowed_amount,service,service_year=2025,member,via(~year_member/cost_band) = top_1 or via(~year_member/cost_band) = top_5,,What top-5% members' dollars buy
+q07,witness,allowed_amount,service,service_year=2025,member,via(~year_member/cost_band) = top_1 or via(~year_member/cost_band) = top_5,,2025 medical allowed dollars by service for members in the top 5% in any sample year
 q08,witness,claim_lines,dx1_category,,,,,Diagnosis categories
 q09,show,pmpm,month|product,,,,,PMPM by month and product (stitched)
 q10,show,pmpm,product,,member,complex_eligibility = yes,,PMPM for members with complex eligibility
 q11,show,members_with_condition,condition_tier|condition,,,,,Who has which condition
 q12,show,total_cost_sum,cost_band|year,,,,,The cost curve
-q13,show,readings,biomarker,,,,,How sparse the biomarkers are
+q13,show,readings|members_tested,biomarker,has_result=yes,,,restricted,Approved biomarker results and distinct members with results
 q14,show,member_years,a1c_control|year,,,,,Diabetes control
 q15,show,allowed_amount,product,,member,"via(~reading_member/brca_result) = ""pathogenic variant""",,Restricted: refused for internal
 q16,show,allowed_amount,service_month,,member,retro_status = retro,,Claims from members who had retro coverage
 q17,show,claimants,county_name,,member,via(~situation_member/situation_kind) = sdoh,,Social need coded: where
 q18,show,claim_lines,in_retro_period|status,,,,,Denied-then-paid in retro months
+q19,witness,allowed_amount,service,service_year=2025,member,via(~year_member/high_cost_year) = 2025,,2025 medical allowed dollars by service for members in the top 5% in 2025

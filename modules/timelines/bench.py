@@ -24,7 +24,6 @@ import sys
 import time
 
 import duckdb
-import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROWS = os.path.join(HERE, 'rows')
@@ -41,15 +40,18 @@ def canon(rs):
 
 
 def duck_run(data, w, reps, threads):
-    con = duckdb.connect(os.path.join(data, 'coded.duckdb'), read_only=(w['id'] != 'W4'))
+    is_refresh = w['id'] in ('W4', 'M3')
+    con = duckdb.connect(os.path.join(data, 'coded.duckdb'), read_only=(not is_refresh))
     con.execute(f'SET threads = {threads}')
-    sql = w['duckdb_sql'] or next(x for x in rows('workloads.csv') if x['id'] == 'W1')['duckdb_sql']
+    base_id = 'W1' if w['id'] == 'W4' else ('M1' if w['id'] == 'M3' else w['id'])
+    sql = w['duckdb_sql'] or next(x for x in rows('workloads.csv') if x['id'] == base_id)['duckdb_sql']
+    append_tb = 'claims_late' if w['id'] == 'M3' else 'claims_append'
     ts, ans = [], None
     for _ in range(reps):
-        if w['id'] == 'W4':
+        if is_refresh:
             con.execute('BEGIN')
             t = time.perf_counter()
-            con.execute('INSERT INTO claims SELECT * FROM claims_append')
+            con.execute(f'INSERT INTO claims SELECT * FROM {append_tb}')
             ans = con.execute(sql).fetchall()
             ts.append((time.perf_counter() - t) * 1000)
             con.execute('ROLLBACK')
@@ -62,6 +64,7 @@ def duck_run(data, w, reps, threads):
 
 
 def lite_run(data, w, reps):
+    import numpy as np
     con = sqlite3.connect(os.path.join(data, 'coded.sqlite'))
     sql = w['sqlite_sql'] or next(x for x in rows('workloads.csv') if x['id'] == 'W1')['sqlite_sql']
     if w['id'] == 'W4':
@@ -98,10 +101,17 @@ def try_run(data, w, reps, cmd):
     return canon(ans), info.get('load_ms', 0.0), info['query_ms']
 
 
+def dataset_workloads(dataset_id):
+    for d in rows('datasets.csv'):
+        if d['id'] == dataset_id:
+            return {part.strip().split()[0] for part in d['workloads'].split('|') if part.strip()}
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--dataset', choices=['gearwell', 'nyc-311'], default='gearwell')
     ap.add_argument('--data', required=True)
+    ap.add_argument('--dataset', default=None, help='dataset id from rows/datasets.csv (default: from manifest.json or gearwell)')
     ap.add_argument('--only', nargs='*')
     ap.add_argument('--tries', nargs='*', help='try ids (default: every try with a command)')
     ap.add_argument('--incumbents', nargs='*', default=['duckdb', 'sqlite'])
@@ -112,15 +122,17 @@ def main():
                     help="hardware this machine offers (e.g. gpu); a try whose needs column isn't covered is skipped, not failed")
     a = ap.parse_args()
     man = json.load(open(os.path.join(a.data, 'manifest.json')))
-    if a.dataset != man.get('dataset', 'gearwell'):
+    ds = a.dataset or man.get('dataset') or 'gearwell'
+    if ds != man.get('dataset', 'gearwell'):
         ap.error('dataset does not match manifest')
-    if a.dataset == 'nyc-311':
+    if ds == 'nyc-311':
         import bench_311
         for result in bench_311.run(a, man, rows('workloads.csv')):
             if not a.no_save:
                 with open(os.path.join(ROWS, 'results.csv'), 'a', newline='') as f:
                     csv.DictWriter(f, fieldnames=FIELDS, lineterminator='\n').writerow(result)
         return
+    allowed = dataset_workloads(ds)
     cores = os.cpu_count() or 1
     tries = [t for t in rows('tries.csv') if t['command'] and (a.tries is None or t['id'] in a.tries)]
     skipped = [t['id'] for t in tries if t.get('needs') and t['needs'] not in a.have]
@@ -129,7 +141,11 @@ def main():
         print('skipped (needs ' + ', '.join(sorted({t['needs'] for t in rows('tries.csv') if t['id'] in skipped})) + '; pass --have): ' + ' '.join(skipped))
     out = []
     for w in rows('workloads.csv'):
-        if not w['id'].startswith('W') or a.only and w['id'] not in a.only:
+        if allowed is not None and w['id'] not in allowed:
+            continue
+        if w['id'] == 'M4':
+            continue
+        if a.only and w['id'] not in a.only:
             continue
         ref = None
         runs = []

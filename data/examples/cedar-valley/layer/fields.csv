@@ -35,3 +35,4 @@ admits_sum,Hospital stays,measure,my,admits,none,sum,additive,,,,,internal,Popul
 specialty_rx_sum,Specialty medicine dollars,measure,my,specialty_rx_allowed,none,sum,additive,,,,,internal,Population health/Cost,rare,Allowed dollars for specialty medicine classes,decimal,USD,member-year,year_end
 cost_per_member_month,Total cost per member-month,measure,my,@ratio,none,ratio,non_additive,,,,total_cost_sum|year_months,internal,Population health/Cost,everyday,Total cost over member-months in the pop health view,decimal,USD per member-month,member-year,year_end
 year,Year,dimension,my,year,none,,,,,,,internal,Population health,everyday,Calendar year,integer,year,member-year,
+reading_year,Reading year,dimension,reading,taken_on,year,,,,,,,internal,Clinical/Biomarkers,rare,Year taken,text,,result,

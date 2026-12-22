@@ -43,6 +43,7 @@ on a box is that box's work. TEAM-TALK's status section groups the same way
 | `roles.csv` | what a contribution did, first match wins |
 | `machines.csv` | a machine that does the non-cloud work, and the box names that mean it |
 | `runs_on.csv` | a member that always runs on one machine whatever the source says (CI on the GitHub runners) |
+| `limits.csv` | a usage limit the vendor counts on its own (Gemini and Antigravity are separate): one meter line each on the card |
 | `meters.csv` | which wake-log column is whose usage |
 | `spend.csv` | the time window around a run whose posts count toward it |
 | `nesting.csv` | which kind of task holds which (a challenge holds pull requests); the first row wins between kinds |

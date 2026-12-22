@@ -513,7 +513,8 @@ def write_views(out, member_rows, contribs, task_rows, usage, aliases, meta, spe
     al = sorted(aliases.values(), key=lambda a: (a["member"], a["alias"]))
     write_csv(os.path.join(out, "aliases.csv"), al, ["alias", "member", "box", "surface"])
     data = {"meta": meta, "members": member_rows, "contributions": contribs, "tasks": task_rows, "usage": usage,
-            "aliases": al, "families": rows("families.csv"), "roles": rows("roles.csv"), "spend": list(spend)}
+            "aliases": al, "families": rows("families.csv"), "roles": rows("roles.csv"), "spend": list(spend),
+            "limits": rows("limits.csv")}
     with open(os.path.join(out, "ledger_data.js"), "w", encoding="utf-8") as f:
         f.write("// Built by modules/team-ledger/ledger.py from rows. Don't edit by hand.\n")
         f.write("window.LEDGER = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n")

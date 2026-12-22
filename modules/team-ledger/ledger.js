@@ -83,6 +83,16 @@
       card.appendChild(spark(perDay, days, FAM_COLOR[m.member]));
       var split = Object.keys(boxes).sort().map(function (b) { return b; }).join(' · ');
       card.appendChild(el('p', {'class': 'small', text: 'boxes and surfaces: ' + (split || 'none metered')}));
+      // one member, but the vendor may count separate limits (Gemini and Antigravity): one meter line per limit
+      (L.limits || []).filter(function (x) { return x.member === m.member; }).forEach(function (x) {
+        var lr = x.surface ? rows.filter(function (u) { return u.surface === x.surface; }) : [];
+        var lt = lr.reduce(function (a, u) { return a + (+u.tokens || 0); }, 0), ls = lr.reduce(function (a, u) { return a + (+u.seconds || 0); }, 0);
+        var val = !x.surface ? 'not metered here' : lt ? fmt(lt) + ' tokens' : hours(ls) + ' worked';
+        var line = el('p', {'class': 'limit', title: x.note});
+        line.appendChild(el('span', {'class': 'lname', text: x.limit}));
+        line.appendChild(el('span', {'class': 'lval', text: val}));
+        card.appendChild(line);
+      });
       card.appendChild(el('p', {'class': 'note', text: fam.meter_note || ''}));
       card.addEventListener('click', function () { pick('member', m.member); });
       box.appendChild(card);

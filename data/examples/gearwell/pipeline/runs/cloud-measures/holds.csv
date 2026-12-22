@@ -1,0 +1,10 @@
+feed,check_id,code,level,reason,n,min(drop_month),max(drop_month)
+CCLF5,K06,HOLD-NEGATIVE-PAID,hold,an original claim can't pay a negative amount,1426,2022-01,2026-12
+CCLF5,K02,HOLD-DATES,hold,through date is before from date,588,2022-01,2026-12
+CCLF1,K14,NOTE-MSP,note,Medicare is secondary payer on this claim,327,2022-01,2026-12
+CCLF1,K13,NOTE-OFF-ROSTER,note,facility is not on any facility roster we have received,307,2022-02,2026-12
+MCD_ROSTER,K15,NOTE-AGED-UNDER-65,note,aged rate cell starts before the 65th birthday month (blind buster D21); rate cell and age are both kept,305,2022-01,2026-09
+CCLF6,K07,HOLD-NEGATIVE-PAID,hold,an original claim can't pay a negative amount,208,2022-01,2026-11
+CLIN_ROSTER,K11,NOTE-NPI-CHECK,note,NPI fails its check digit,175,2022-02,2026-10
+CCLF1,K01,HOLD-DATES,hold,through date is before from date,53,2022-03,2026-12
+MCD_CLAIMS,K09,HOLD-UNITS,file,this month's amounts average over 20 times the history: likely cents; the file waits for a person,1,2024-10,2024-10

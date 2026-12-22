@@ -1,0 +1,15 @@
+evidence,buster,what,value
+E01,B46,telehealth lines under the new code GWEM214,9171
+E02,B46,follow-up visits the 2023 code list misses (GW-FUP30),49
+E03,B47,immunization registry records landed,9186
+E04,B47,registry records matched by Medicaid id,8671
+E05,B47,registry records matched by MBI only,211
+E06,B47,registry records matched by name and birth date only,297
+E07,B47,registry records that match nobody,7
+E08,B47,registry records for a shot the plan already had a claim for,7597
+E09,B47,registry records sent twice (same member and day),176
+E10,B47,registry records reported more than 200 days after the shot,345
+E11,B49,chart review members sampled (all years),1728
+E12,B49,sampled members who fail the measure's enrollment rule or exclusions,118
+E13,B49,measure-years where the oversample ran out before 411,3
+E14,B48,screenings the chart review found that no claim shows,124

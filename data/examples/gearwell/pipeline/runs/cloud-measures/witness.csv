@@ -1,0 +1,9 @@
+witness,what,pipeline,answer_key,gap,within
+W01,member months 2022-2026,291508,295043,-0.012,0
+W02,paid on Medicare A/B and Medicaid claims (no Part D),949432077.0,974904806.0,-0.0261,0
+W03,hospital stays after merging transfers,17661,17945,-0.0158,1
+W04,SNF stays,7075,7138,-0.0088,1
+W05,ED visits that didn't become admissions,38776,39326,-0.014,1
+W06,30-day returns,3696,3804,-0.0284,1
+W07,mean recomputed risk score (payment years 2023-2026),1632.0,1675.0,-0.0257,1
+W08,members,8212,8182,0.0037,1

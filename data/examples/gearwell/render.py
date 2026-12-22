@@ -539,7 +539,7 @@ class Render:
                        "dual_code": w.dual_at(m, ym), "waiver_flag": "Y" if seg == "AGED_HCBS" else "N",
                        "ltc_flag": "Y" if seg == "LTC_NF" else "N",
                        "nursing_facility_npi": m["nf"]["npi"] if (m["nf"] and seg == "LTC_NF") else "",
-                       "pcp_npi": self.clin_npi(m["pcp"]), "death_date": iso(m["death"]) if ended and ended[1] ==
+                       "pcp_npi": self.clin_npi(w.pcp_at(m, ym)), "death_date": iso(m["death"]) if ended and ended[1] ==
                        "DEATH" else "", "file_date": iso(sim.month_start(dm) + dt.timedelta(days=2))}
                 self.put(dm, "MCD_ROSTER", row)
                 if m.get("sex_mismatch") and dm == self.dms[0]:
@@ -906,10 +906,11 @@ class Render:
                                              "end_date": iso(sim.month_end(c["end"])) if c["end"] else ""})
             for m in w.members:
                 if self.kept(m["mid"]) and w.active(m, ym) and dm <= w.last:
+                    doc = w.pcp_at(m, ym)
                     self.put(dm, "ATTRIB", {"month": sim.ym_str(dm), "medicaid_id": m["medicaid_id"],
                                             "mbi": self.mbi_on(m, sim.month_start(ym)),
-                                            "pcp_npi": self.clin_npi(m["pcp"]), "pcp_group_facility_id":
-                                            m["pcp"]["group"], "method": "plurality of visits" if r.random() < 0.8
+                                            "pcp_npi": self.clin_npi(doc), "pcp_group_facility_id":
+                                            doc["group"], "method": "plurality of visits" if r.random() < 0.8
                                             else "member choice"})
         for c in w.clinicians:
             if c.get("npi_bad"):

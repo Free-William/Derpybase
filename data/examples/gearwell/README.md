@@ -54,7 +54,7 @@ NPIs, name-variant twins, one month of amounts in cents, a byte-order mark, and 
 `answer_key/busters_planted.csv` says where each one was planted.
 
 **Blind busters.** Two Codex agents (one on BEAST, one on DERPY) each read the spec without `busters.csv` and wrote
-their own: 46 rows (59 with the third family's round and later box finds D23-D24) in [`spec/busters-blind.csv`](spec/busters-blind.csv), with where they came from, the nearest of
+their own: 46 rows (61 with the third family's round and later box finds D23-D26) in [`spec/busters-blind.csv`](spec/busters-blind.csv), with where they came from, the nearest of
 ours (`ours`) and whether to plant them next. They fall into 27 themes. Both agents found 17 of the 25 in the first round on their own.
 Eight have no match in B01 to B45: a capitation payment moved between rate cells that nets to zero, a risk adjustment
 spanning prior months, one assessment carrying two people's ids, a doctor changing groups with a late posting, the

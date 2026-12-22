@@ -281,24 +281,37 @@ function paintMenu(spec, x, y){
   const el = menu.target; menu.spec = spec;
   menu.items = spec.items.filter(i => i !== '-');
   menu.el.setAttribute('aria-label', el.textContent.trim().slice(0, 60) + ' menu');
-  menu.el.innerHTML = `<div class="ch" aria-hidden="true">${spec.head}</div>` + (spec.input ? `<label class="dminl">${esc(spec.input.label)}<input class="dmin" type="text" value="${esc(spec.input.value || '')}"></label>` : '') + spec.items.map(i => i === '-' ? '<div class="sep" role="separator"></div>' :
+  menu.el.innerHTML = `<div class="ch" aria-hidden="true">${spec.head}</div>` + (spec.search ? `<div class="dvsearchw"><input class="dvsearch" data-dvsearch type="search" value="${esc(spec.search.q || '')}" placeholder="${esc(spec.search.placeholder || 'Search values…')}" aria-label="${esc(spec.search.label || 'Search values')}"></div>` : '') + (spec.input ? `<label class="dminl">${esc(spec.input.label)}<input class="dmin" type="text" value="${esc(spec.input.value || '')}"></label>` : '') + spec.items.map(i => i === '-' ? '<div class="sep" role="separator"></div>' :
     `<button type="button" role="${i.tick != null ? 'menuitemcheckbox' : 'menuitem'}" tabindex="-1" data-mi="${menu.items.indexOf(i)}"${i.tick != null ? ` aria-checked="${!!i.tick}"` : ''}${i.off ? ' aria-disabled="true"' : ''}${i.why ? ` title="${esc(i.why)}"` : ''}><span class="ic" aria-hidden="true" data-ic="${esc(i.tick != null ? (i.tick ? '☑' : '☐') : (i.ic || ''))}"></span>${esc(i.t)}${i.kb ? `<span class="kb">${i.kb}</span>` : i.sub ? '<span class="kb">▸</span>' : ''}</button>`).join('');
   menu.el.hidden = false;
   const r = menu.el.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
   menu.el.style.left = Math.max(4, Math.min(x, vw - r.width - 4)) + 'px';
   menu.el.style.top = Math.max(4, Math.min(y, vh - r.height - 4)) + 'px';
-  const first = menu.el.querySelector('.dmin') || menu.el.querySelector('[role^=menuitem]:not([aria-disabled="true"])'); first && first.focus(); if (first && first.select) first.select();
+  const first = menu.el.querySelector('.dvsearch') || menu.el.querySelector('.dmin') || menu.el.querySelector('[role^=menuitem]:not([aria-disabled="true"])'); first && first.focus(); if (first && first.select && !first.classList.contains('dvsearch')) first.select();
+  const vs = menu.el.querySelector('.dvsearch'); if (vs && spec.search && spec.search.onInput){
+    vs.setSelectionRange(vs.value.length, vs.value.length);
+    vs.addEventListener('input', () => spec.search.onInput(vs.value));
+    vs.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape'){ e.preventDefault(); if (vs.value){ vs.value = ''; spec.search.onInput(''); } else closeMenu(true); } else if (e.key === 'ArrowDown'){ e.preventDefault(); const f = menu.el.querySelector('[role^=menuitem]:not([aria-disabled="true"])'); f && f.focus(); } });
+  }
   const mi = menu.el.querySelector('.dmin'); if (mi) mi.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter'){ e.preventDefault(); const it = menu.items.find(i => i.t && !i.off && !i.sub && i.tick == null && i.ic !== '←'); const v = mi.value; closeMenu(true); it ? it.run() : spec.input.ok(v); } if (e.key === 'Escape'){ e.preventDefault(); closeMenu(true); } if (e.key === 'ArrowDown'){ e.preventDefault(); const f = menu.el.querySelector('[role^=menuitem]'); f && f.focus(); } });
   D.last = spec.head.replace(/<[^>]+>/g, ''); play('open');
   return true;
 }
 function closeMenu(back){ if (menu.el.hidden) return; menu.el.hidden = true; const t = menu.target; menu.target = null; if (back && t && document.contains(t) && t.focus) t.focus(); }
+let lastKbMenu = 0;
 document.addEventListener('contextmenu', e => {
   if (e.target.closest('input, textarea, select, .ctxmenu')) return;
   const kb = e.button !== 2;   // the menu key or Shift+F10 (a mouse's right button is button 2)
   let x = e.clientX, y = e.clientY;
   if (kb){ const r = e.target.getBoundingClientRect(); x = r.left + Math.min(24, r.width / 2); y = r.bottom + 2; }
+  if (kb && Date.now() - lastKbMenu < 80){ e.preventDefault(); return; }
   if (openMenu(e.target, x, y)) e.preventDefault();
+});
+document.addEventListener('keydown', e => {
+  if (!((e.shiftKey && e.key === 'F10') || e.key === 'ContextMenu')) return;
+  if (e.target.closest('.ctxmenu, input, textarea, select')) return;
+  const r = e.target.getBoundingClientRect();
+  if (openMenu(e.target, r.left + Math.min(24, r.width / 2), r.bottom + 2)){ lastKbMenu = Date.now(); e.preventDefault(); }
 });
 menu.el.addEventListener('click', e => {
   const b = e.target.closest('[data-mi]'); if (!b) return;
@@ -364,13 +377,24 @@ function valuesOf(d){
   const s = new Set(); for (const r of factRows(fact)){ const v = D[fact][1](r); if (v != null && v !== '') s.add(String(v)); if (s.size > 400) break; }
   return [...s].sort((a, b) => a.localeCompare(b, undefined, {numeric: true}));
 }
-function valuesMenu(d){
-  const V = valuesOf(d), cur = (state.vfil || []).find(v => v.d === d), pick = new Set(cur ? cur.vals : []);
-  const vals = V.slice(0, 60), more = V.length - vals.length;
+function valuesMenu(d, q, pickIn){
+  const V = valuesOf(d), cur = (state.vfil || []).find(v => v.d === d), pick = pickIn || new Set(cur ? cur.vals : []);
+  const query = String(q || '').trim(), ql = query.toLowerCase();
+  const matched = ql ? V.filter(v => v.toLowerCase().includes(ql)) : V;
+  const vals = matched.slice(0, 60), more = matched.length - vals.length;
   const apply = keep => { state.vfil = (state.vfil || []).filter(v => v.d !== d); if (pick.size) state.vfil.push({d, vals: V.filter(v => pick.has(v)), keep}); renderAll();
     toast(pick.size ? `${keep ? 'Keeping only' : 'Excluding'} ${pick.size} value${pick.size > 1 ? 's' : ''} of ${nameOf(d)}` : `No filter on ${nameOf(d)}`); };
-  return {head: `<b>${esc(nameOf(d))}</b> · ${V.length} values${more > 0 ? ` (first ${vals.length})` : ''}`, items: [
-    ...vals.map(v => ({t: v, tick: pick.has(v), toggle: on => on ? pick.add(v) : pick.delete(v)})), '-',
+  const redraw = nextQ => {
+    const sp = valuesMenu(d, nextQ, pick);
+    if (menu.stack.length) sp.items = [{ic: '←', t: 'Back', run: () => paintMenu(menu.stack.pop(), menu.x, menu.y), keep: true}, '-', ...sp.items];
+    paintMenu(sp, menu.x, menu.y);
+  };
+  const countTxt = ql ? `${matched.length} of ${V.length} match${more > 0 ? ` (first ${vals.length})` : ''}` : `${V.length} values${more > 0 ? ` (first ${vals.length}; search for more)` : ''}`;
+  return {head: `<b>${esc(nameOf(d))}</b> · ${countTxt}`, search: {q: query, placeholder: `Search ${V.length} values…`, label: `Search values of ${nameOf(d)}`, onInput: redraw}, items: [
+    ...vals.map(v => ({t: v, tick: pick.has(v), toggle: on => on ? pick.add(v) : pick.delete(v)})),
+    ...(vals.length ? [] : [{ic: '·', t: `No values match “${query}”`, off: true}]), '-',
+    {ic: '☑', t: ql ? `Select all ${matched.length} matching` : `Select all (${V.length})`, off: !matched.length, keep: true, run: () => { matched.forEach(v => pick.add(v)); redraw(query); }},
+    {ic: '☐', t: 'Clear ticked', off: !pick.size, keep: true, run: () => { pick.clear(); redraw(query); }},
     {ic: '✓', t: 'Keep only the ticked values', run: () => apply(true)},
     {ic: '⊘', t: 'Exclude the ticked values', run: () => apply(false)},
     ...(cur ? [{ic: '×', t: 'Remove the filter', run: () => { pick.clear(); apply(true); }}] : [])]};
@@ -478,6 +502,14 @@ function paintVfil(){
   });
 }
 document.addEventListener('click', e => { const x = e.target.closest('#sh-filters .dvx'); if (!x) return; e.stopPropagation(); const c = x.closest('.chip.dvf'); state.vfil.splice(+c.dataset.vf, 1); renderAll(); toast('Filter removed'); }, true);
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Delete' && e.key !== 'Backspace') return;
+  const c = e.target && e.target.matches && e.target.matches('#sh-filters .chip.dvf') ? e.target : null;
+  if (!c) return;
+  e.preventDefault(); const i = +c.dataset.vf; state.vfil.splice(i, 1); renderAll(); toast('Filter removed');
+  const nx = document.querySelectorAll('#sh-filters .chip.dvf')[Math.max(0, i - 1)]; nx && nx.focus();
+});
+{ const q = $('#q'); if (q) q.addEventListener('keydown', e => { if (e.key === 'Escape' && (q.value || state.q)){ e.preventDefault(); q.value = ''; state.q = ''; renderTree(); toast('Search cleared'); } }); }
 // the full-screen button rides on the chart's own bar
 function paintFull(){
   const vr = $('#vizbox .vctl .vright'); if (!vr) return;

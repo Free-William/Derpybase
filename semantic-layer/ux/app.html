@@ -3684,7 +3684,7 @@ function init(){
   $$('#pmode button').forEach(b => b.onclick = () => { state.preview = b.dataset.p; $$('#pmode button').forEach(x=>x.classList.toggle('on', x===b)); $('#effort').disabled = state.preview==='live'; effLbl(); renderBuild(); });
   $('#effort').oninput = e => { state.effort = +e.target.value; effLbl(); renderBuild(); };
   effLbl();
-  $('#clear').onclick = () => { state.rows = []; state.vals = []; state.filters = []; state.vfil = []; renderAll(); };
+  $('#clear').onclick = () => { state.rows = []; state.vals = []; state.filters = []; state.vfil = []; state.keyset = []; state.agg = {}; state.vslicers = []; state.vz = Object.assign({}, state.vz, {calc:'', ref:[], target:'', topN:0, sort:''}); renderAll(); };
   $('#wiki').addEventListener('click', e => {
     const g = e.target.closest('[data-goto]'); if (g){ state.sel = g.dataset.goto; renderTree(); renderWiki(); return; }
     const s = e.target.closest('[data-studio]'); if (s){ const f = FB[s.dataset.studio]; $('#fname').value = f.name + ' (copy)'; $('#fmean').value = f.meaning; $('#expr').value = f.formula; switchTab('studio'); return; }

@@ -23,6 +23,6 @@ Type 1 and type 3 dimensions,,partial,kernel/test_semantic_layer.py::t15_polyglo
 "Data vault (hubs, links, satellites)",,gap,,yes,"The tall store is close to satellites with relationship rows as links; no generator emits hub, link and satellite tables"
 External surface (S5),,gap,,yes,lives_in is read in the model but no surface answers from an outside engine
 Vector or embedding surface,,gap,,na,"No embedding surface; would serve similarity atoms in key sets, never an aggregate"
-Aggregate locality,,gap,,yes,"Say whose distinct rows a measure runs over (average member age across claims, counted per member), as Malloy requires across joins"
+Aggregate locality,"a locality row on the measure names the kind whose distinct rows it aggregates over across joins",built,kernel/test_semantic_layer.py::t35_m10_locality,yes,
 Named path contexts,,gap,,yes,"Two routes between the same kinds are refused; a named context row (BusinessObjects-style) would let a question pick one, such as billing vs rendering provider"
 Nested answers,,gap,,yes,"A sub-table per row (each plan with its top providers), as Malloy nests; today documents serve drill-down only"

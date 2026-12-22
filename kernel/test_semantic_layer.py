@@ -655,6 +655,111 @@ def t29_complete_means_it_explains_itself():
     check("an unknown object says not recorded", "not recorded" in sl.object_page(conn, "surface:nope"))
 
 
+def t35_m10_locality():
+    """Round D M10 (and Round B aggregate locality): a locality row names the entity kind whose distinct rows a measure
+    runs over across joins (Malloy aggregate locality). Known-bad: a measure crossing a one-to-many path without a
+    locality row is refused at Q4; naive claim-level join inflates high-utilizer members."""
+    conn, _ = fresh()
+    at = "2099-01-01T00:00:00Z"
+    # Admit member_age (undated integer per member) and a one_to_many join edge member -> hwclm on member_key
+    sl.admit_rows(conn, "loc-dict", [
+        ("term:member_age", "meaning", "member age in years"), ("term:member_age", "type", "integer"),
+        ("term:member_age", "unit", "years"), ("term:member_age", "owner", "test"),
+        ("term:avg_member_age", "meaning", "average member age counted once per distinct member"),
+        ("term:avg_member_age", "type", "decimal"), ("term:avg_member_age", "unit", "years"),
+        ("term:avg_member_age", "grain", "member"), ("term:avg_member_age", "period_anchor", "member_age"), ("term:avg_member_age", "owner", "test"),
+        ("term:sum_member_age_local", "meaning", "sum of member ages counted once per distinct member"),
+        ("term:sum_member_age_local", "type", "integer"), ("term:sum_member_age_local", "unit", "years"),
+        ("term:sum_member_age_local", "grain", "member"), ("term:sum_member_age_local", "period_anchor", "member_age"), ("term:sum_member_age_local", "owner", "test"),
+        ("term:sum_member_age_noloc", "meaning", "sum of member ages with NO locality row"),
+        ("term:sum_member_age_noloc", "type", "integer"), ("term:sum_member_age_noloc", "unit", "years"),
+        ("term:sum_member_age_noloc", "grain", "member"), ("term:sum_member_age_noloc", "period_anchor", "member_age"), ("term:sum_member_age_noloc", "owner", "test"),
+        ("term:bad_loc_kind", "meaning", "bad locality kind"), ("term:bad_loc_kind", "type", "decimal"),
+        ("term:bad_loc_kind", "unit", "years"), ("term:bad_loc_kind", "grain", "member"), ("term:bad_loc_kind", "period_anchor", "member_age"), ("term:bad_loc_kind", "owner", "test"),
+        ("term:bad_loc_add", "meaning", "bad additive locality"), ("term:bad_loc_add", "type", "integer"),
+        ("term:bad_loc_add", "unit", "years"), ("term:bad_loc_add", "grain", "member"), ("term:bad_loc_add", "period_anchor", "member_age"), ("term:bad_loc_add", "owner", "test"),
+    ], at)
+    sl.admit_rows(conn, "loc-model", [
+        ("edge:join-member-hwclm", "from", "kind:member"), ("edge:join-member-hwclm", "kind", sl.P + "joins"),
+        ("edge:join-member-hwclm", "to", "kind:hwclm"), ("edge:join-member-hwclm", "rule", "one member has many claim versions"),
+        ("edge:join-member-hwclm", "join_from", "member_key"), ("edge:join-member-hwclm", "cardinality", "one_to_many"),
+        ("field:avg_member_age", "label", "Average member age"), ("field:avg_member_age", "role", "measure"),
+        ("field:avg_member_age", "entity_kind", "member"), ("field:avg_member_age", "source_attr", "member_age"),
+        ("field:avg_member_age", "transform", "none"), ("field:avg_member_age", "aggregation", "avg"),
+        ("field:avg_member_age", "locality", "member"), ("field:avg_member_age", "additivity", "non_additive"),
+        ("field:avg_member_age", "sensitivity", "internal"),
+        ("field:sum_member_age_local", "label", "Distinct member age sum"), ("field:sum_member_age_local", "role", "measure"),
+        ("field:sum_member_age_local", "entity_kind", "member"), ("field:sum_member_age_local", "source_attr", "member_age"),
+        ("field:sum_member_age_local", "transform", "none"), ("field:sum_member_age_local", "aggregation", "sum"),
+        ("field:sum_member_age_local", "locality", "member"), ("field:sum_member_age_local", "additivity", "non_additive"),
+        ("field:sum_member_age_local", "sensitivity", "internal"),
+        ("field:sum_member_age_noloc", "label", "Unlocalized member age sum"), ("field:sum_member_age_noloc", "role", "measure"),
+        ("field:sum_member_age_noloc", "entity_kind", "member"), ("field:sum_member_age_noloc", "source_attr", "member_age"),
+        ("field:sum_member_age_noloc", "transform", "none"), ("field:sum_member_age_noloc", "aggregation", "sum"),
+        ("field:sum_member_age_noloc", "additivity", "additive"), ("field:sum_member_age_noloc", "sensitivity", "internal"),
+        ("field:bad_loc_kind", "label", "Bad loc kind"), ("field:bad_loc_kind", "role", "measure"),
+        ("field:bad_loc_kind", "entity_kind", "member"), ("field:bad_loc_kind", "source_attr", "member_age"),
+        ("field:bad_loc_kind", "transform", "none"), ("field:bad_loc_kind", "aggregation", "avg"),
+        ("field:bad_loc_kind", "locality", "bogus"), ("field:bad_loc_kind", "additivity", "non_additive"),
+        ("field:bad_loc_kind", "sensitivity", "internal"),
+        ("field:bad_loc_add", "label", "Bad loc additive"), ("field:bad_loc_add", "role", "measure"),
+        ("field:bad_loc_add", "entity_kind", "member"), ("field:bad_loc_add", "source_attr", "member_age"),
+        ("field:bad_loc_add", "transform", "none"), ("field:bad_loc_add", "aggregation", "sum"),
+        ("field:bad_loc_add", "locality", "member"), ("field:bad_loc_add", "additivity", "additive"),
+        ("field:bad_loc_add", "sensitivity", "internal"),
+    ], at)
+    # Two controlled synthetic members in year 2045: M_OLD (age 70) has 4 PROF claims; M_YOUNG (age 30) has 1 PROF claim & 1 INST claim.
+    # Distinct member average for PROF = (70 + 30)/2 = 50.0 (naive claim-weighted join gives (4*70 + 30)/5 = 62.0!).
+    syn = [
+        ("member:LOC1", "member_age", "70"), ("member:LOC1", "sex", "F"),
+        ("member:LOC2", "member_age", "30"), ("member:LOC2", "sex", "M"),
+    ]
+    for i in range(4):
+        e = "hwclm:LOCA%d#1" % i
+        syn += [(e, "hw_claim_id", "LOCA%d" % i), (e, "member_key", "member:LOC1"), ("hwclm:LOCA%d#1" % i, "claim_form", "PROF"),
+                (e, "service_from", "2045-01-0%d" % (i + 1)), (e, "provider_key", "provider:9000104037")]
+    syn += [("hwclm:LOCB1#1", "hw_claim_id", "LOCB1"), ("hwclm:LOCB1#1", "member_key", "member:LOC2"),
+            ("hwclm:LOCB1#1", "claim_form", "PROF"), ("hwclm:LOCB1#1", "service_from", "2045-01-05"),
+            ("hwclm:LOCB1#1", "provider_key", "provider:9000104037"),
+            ("hwclm:LOCB2#1", "hw_claim_id", "LOCB2"), ("hwclm:LOCB2#1", "member_key", "member:LOC2"),
+            ("hwclm:LOCB2#1", "claim_form", "INST"), ("hwclm:LOCB2#1", "service_from", "2045-01-06"),
+            ("hwclm:LOCB2#1", "provider_key", "provider:9000104037")]
+    sl.admit_rows(conn, "loc-data", syn, "2099-01-02T00:00:00Z", origin="observed")
+
+    # 1. Known-bad: crossing one-to-many without a locality row is refused at Q4 (fan-out)
+    r_bad = sl.plan(conn, {"measures": ["sum_member_age_noloc"], "dimensions": ["claim_form"], "filters": {"service_year": "2045"}}, record=False)
+    check("measure crossing one-to-many without locality refused at Q4", r_bad["status"] == "refused: fan-out")
+
+    # 2. With locality='member': exact distinct-member average (50.0, NOT naive 62.0) and sum (100.0, NOT naive 310.0)!
+    r_avg = sl.plan(conn, {"measures": ["avg_member_age"], "dimensions": ["claim_form"], "filters": {"service_year": "2045"}})
+    check("locality avg answered on S0", r_avg["status"] == "answered" and r_avg["served_by"]["surface"] == "surface:tall")
+    check("distinct-member average for PROF is 50.0 (not naive 62.0) and INST is 30.0",
+          r_avg["rows"] == [{"claim_form": "INST", "avg_member_age": 30.0}, {"claim_form": "PROF", "avg_member_age": 50.0}])
+    check("receipt names Q2 and Q8 locality steps",
+          any(s["joint"] == "Q2 locality" and s["result"] == "pass" for s in r_avg["steps"]) and
+          any(s["joint"] == "Q8 locality" and s["result"] == "pass" for s in r_avg["steps"]))
+    r_sum = sl.plan(conn, {"measures": ["sum_member_age_local"], "dimensions": ["claim_form"], "filters": {"service_year": "2045"}}, record=False)
+    check("distinct-member sum for PROF is 100.0 (not naive 310.0)",
+          r_sum["rows"] == [{"claim_form": "INST", "sum_member_age_local": 30.0}, {"claim_form": "PROF", "sum_member_age_local": 100.0}])
+
+    # 3. Multi-hop past one-to-many: member -> hwclm (1:N) -> provider (N:1) -> specialty
+    r_spec = sl.plan(conn, {"measures": ["avg_member_age"], "dimensions": ["specialty"], "filters": {"service_year": "2045"}}, record=False)
+    check("multi-hop through one-to-many then many-to-one deduplicates per member",
+          r_spec["status"] == "answered" and len(r_spec["rows"]) == 1 and r_spec["rows"][0]["avg_member_age"] == 50.0)
+
+    # 4. Keyset combined with locality
+    r_ks = sl.plan(conn, {"measures": ["avg_member_age"], "dimensions": ["claim_form"], "filters": {"service_year": "2045"},
+                          "keyset": {"kind": "member", "expr": "sex = F"}}, record=False)
+    check("keyset narrows locality query to matching members", r_ks["rows"] == [{"claim_form": "PROF", "avg_member_age": 70.0}])
+
+    # 5. Known-bad: non-S0 surface forced refused, bad locality definitions refused at Q2
+    check("non-S0 surface refused for locality", sl.plan(conn, {"measures": ["avg_member_age"], "dimensions": ["claim_form"],
+          "filters": {"service_year": "2045"}, "force_surface": "surface:star"}, record=False)["status"].startswith("refused"))
+    check("unknown locality kind refused at Q2", sl.plan(conn, {"measures": ["bad_loc_kind"], "dimensions": ["claim_form"]}, record=False)["status"] == "refused: unknown locality kind")
+    check("additive locality measure refused at Q2", sl.plan(conn, {"measures": ["bad_loc_add"], "dimensions": ["claim_form"]}, record=False)["status"] == "refused: locality measure must be non-additive")
+    check("field_page shows locality", "locality | member" in sl.field_page(conn, "avg_member_age"))
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

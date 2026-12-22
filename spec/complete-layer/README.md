@@ -41,7 +41,7 @@ The capability test asks for basically any question that can be turned into math
 
 <!-- complete-layer:math:start -->
 <!-- Drawn from spec/complete-layer/rows by spec/complete-layer/build.py. Change the rows and rerun. -->
-10 kinds of question: 2 built, 8 gaps.
+10 kinds of question: 3 built, 7 gaps.
 
 | | Question kind | Example | Status | How as rows | Known-bad case | Shown by |
 |---|---|---|---|---|---|---|
@@ -54,7 +54,7 @@ The capability test asks for basically any question that can be turned into math
 | M7 | Period over period | paid this month vs the same month last year | gap | an offset row on a calendar field (lag 1 year); both sides pass the gate separately and are stitched like a ratio | a missing prior period is blank, never zero; a change in definition between periods is flagged |  |
 | M8 | Semi-additive measures | members on the last day of each month | gap | additivity semi_additive with a period_rule row (last, first, average over the period); sums across other dimensions, picks within time | summing a balance across months is refused |  |
 | M9 | Nested aggregates (level of detail) | average of each member's total paid, by plan | gap | an inner grain row (fixed on member) answered as its own governed result, then aggregated again; the inner result carries its own receipt | an inner grain finer than the surface holds steps the surface aside |  |
-| M10 | Aggregate locality | average member age across claims counted per member | gap | a locality row naming the kind whose distinct rows a measure runs over (as Malloy requires across joins) | a measure crossing a one-to-many path without a locality row is refused |  |
+| M10 | Aggregate locality | average member age across claims counted per member | built | a locality row naming the kind whose distinct rows a measure runs over (as Malloy requires across joins) | a measure crossing a one-to-many path without a locality row is refused | [`t35_m10_locality`](../../kernel/test_semantic_layer.py) |
 <!-- complete-layer:math:end -->
 
 ## Every architecture, and how far it's built
@@ -63,7 +63,7 @@ Each one is generated from the tall table and witnessed against it, so adding on
 
 <!-- complete-layer:architectures:start -->
 <!-- Drawn from spec/complete-layer/rows by spec/complete-layer/build.py. Change the rows and rerun. -->
-27 architectures: 16 built, 2 partly built, 9 gaps.
+27 architectures: 17 built, 2 partly built, 8 gaps.
 
 | Architecture | How it fits | Status | Key sets work with it | Shown by | Still missing |
 |---|---|---|---|---|---|
@@ -91,7 +91,7 @@ Each one is generated from the tall table and witnessed against it, so adding on
 | Data vault (hubs, links, satellites) |  | gap | yes |  | The tall store is close to satellites with relationship rows as links; no generator emits hub, link and satellite tables |
 | External surface (S5) |  | gap | yes |  | lives_in is read in the model but no surface answers from an outside engine |
 | Vector or embedding surface |  | gap | na |  | No embedding surface; would serve similarity atoms in key sets, never an aggregate |
-| Aggregate locality |  | gap | yes |  | Say whose distinct rows a measure runs over (average member age across claims, counted per member), as Malloy requires across joins |
+| Aggregate locality | a locality row on the measure names the kind whose distinct rows it aggregates over across joins | built | yes | [`t35_m10_locality`](../../kernel/test_semantic_layer.py) |  |
 | Named path contexts |  | gap | yes |  | Two routes between the same kinds are refused; a named context row (BusinessObjects-style) would let a question pick one, such as billing vs rendering provider |
 | Nested answers |  | gap | yes |  | A sub-table per row (each plan with its top providers), as Malloy nests; today documents serve drill-down only |
 <!-- complete-layer:architectures:end -->

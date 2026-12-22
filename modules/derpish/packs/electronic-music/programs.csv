@@ -1,3 +1,5 @@
 program,scope,takes,gives,says,about,source
 on the beat,music/electronic,step,answer,whether {1} is on the beat,One step falls on a beat of the bar.,modules/groovy/loft
-four on the floor,music/electronic,hits,answer,whether {1} are four on the floor,"A kick on every beat of the bar: the steady pulse of house and techno.",modules/groovy/loft/rows/notes.csv
+four on the floor,music/electronic,hits,answer,whether {1} are four on the floor,A kick on every beat of the bar: the steady pulse of house and techno.,modules/groovy/loft/rows/notes.csv
+in bar,music/electronic,step,answer,whether {1} is inside the bar,One step is a whole number from 0 to 15.,B35 pack gaps
+valid bar hits,music/electronic,hits,answer,whether every hit in {1} is inside the bar,Every hit in a single bar sits on a step from 0 to 15.,B35 pack gaps

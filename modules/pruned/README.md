@@ -16,16 +16,17 @@ People and models share the same blind spots here, because models learn from peo
 | [`rows/verdicts.csv`](rows/verdicts.csv) | reopened, try, hunt, partly (reopen inside, fence at the edge), keep-closed |
 | [`rows/prompts.csv`](rows/prompts.csv) | Irreverence prompts Q1-Q10, the questions training and teaching steer away from |
 | [`rows/hunt.csv`](rows/hunt.csv) | The eight steps of a hunt |
-| [`rows/checks.csv`](rows/checks.csv) | PF1-PF8. PF6 refuses reopening a physics, integrity or harm branch by changing the verdict alone; PF7 refuses reopening anything whose constraint hasn't changed (Chesterton's fence) |
+| [`rows/checks.csv`](rows/checks.csv) | PF1-PF8. PF6 derives fence reasons from `rows/reasons.csv` and refuses reopening them by changing the verdict alone; PF7 refuses reopening anything whose constraint hasn't changed (normalized + [`rows/pf7_unchanged.csv`](rows/pf7_unchanged.csv)); PF8 checks unique IDs across vocabulary tables and prunings |
+| [`rows/pf7_unchanged.csv`](rows/pf7_unchanged.csv) | Row-driven no-change phrases and contrast cues used by PF7 |
 
 ## Run it
 
 ```
-python modules/pruned/pruned.py build            # check, then draw PRUNED.md and index.html
-python modules/pruned/pruned.py check            # PF1-PF8
-python modules/pruned/pruned.py packet           # a blind packet for another model family: everything but our prunings
-python modules/pruned/pruned.py hunt "OAuth"     # empty rows for a new layer, with the prompts on top
-python -m unittest modules/pruned/test_pruned.py modules/pruned/tries/test_rowdiff.py
+python modules/pruned/pruned.py build                             # check, then draw PRUNED.md and index.html
+python modules/pruned/pruned.py check                             # PF1-PF8
+python modules/pruned/pruned.py packet [--rows-dir DIR]           # blind packet (public tables only; never reads prunings.csv)
+python modules/pruned/pruned.py hunt "OAuth" [--clean] [--rows N] # empty rows for a new layer (public tables only)
+python -m unittest modules/pruned/test_pruned.py modules/pruned/tries/test_rowdiff.py modules/pruned/tries/test_reconcile.py modules/pruned/tries/test_rowmerge.py
 ```
 
 ## Hunting blind
@@ -36,11 +37,14 @@ Each model family is steered differently, so each hunts from the packet before s
 
 A try is the quickest working alternative for a branch whose reason has weakened, on its own branch and recorded as a decision fork in [`modules/forks`](../forks/README.md).
 
-- **G3, text is lines → [`tries/rowdiff.py`](tries/rowdiff.py).** Unix diff (1974) compares lines because memory was tiny and every file was text. Our truth is rows. Re-sorting `modules/handover/rows/playbook.csv` and editing one field shows as 90 changed lines in `diff` (45 + 45 in `git diff`). `rowdiff.py` reports it as "1 field changed, rows re-ordered" and shows where in the value it changed. Level two: with git's textconv turned on (opt-in, local; commands in the script's header), `git diff` itself shows the one changed line. Fork rows: `fork:g3-rowdiff` (a PR-comment version is saved for later).
+- **G3, text is lines → [`tries/rowdiff.py`](tries/rowdiff.py) + [`tries/rowmerge.py`](tries/rowmerge.py).** Unix diff (1974) compares lines because memory was tiny and every file was text. Our truth is rows. Re-sorting `modules/handover/rows/playbook.csv` and editing one field shows as 90 changed lines in `diff` (45 + 45 in `git diff`). `rowdiff.py` reports it as "1 field changed, rows re-ordered" and shows where in the value it changed; `rowmerge.py` adds 3-way key-and-field CSV merging (also usable as a `git merge` custom driver via `--git-driver %O %A %B`), duplicate-header holds (`CXB07`/`CXD09`), dual byte + parsed-record SHA-256 digests (`CXB09`/`CXD13`), and an unconventional `--mode superposition` fork that keeps the merged CSV parseable while writing disputed cells into a companion `holds.csv` (still exiting 1 so human approval is never bypassed). Rules live in [`tries/rowmerge_rules.csv`](tries/rowmerge_rules.csv). Fork rows: `fork:g3-rowdiff`, `fork:g3-rowmerge`.
 
 ## Status
 
-First pass, with the first blind round folded in: 99 branches across the eight realms.
+Challenge round C56 folded in alongside the first blind round (99 branches across the eight realms):
+- **Wrong fence corrected (`S7`):** blanket `physics / keep-closed / Never` on offset-free local clock times reclassified to `coordination / partly` (future civil schedules need wall time + IANA zone ID or floating time per RFC 5545 / RFC 9557, while past event instants stay fenced under `CXD12`).
+- **Fence & blind-kit hardening (`CXB01`/`CXD01`, `CXB02`, `CXB07`/`CXD09`, `CXB08`, `CXB13`, `CXB14`, `CXB15`):** `pruned.py` derives PF6 fence reasons from `rows/reasons.csv`, loads only public tables for `packet`/`hunt` (no `prunings.csv` dependency), hardens PF7 via `rows/pf7_unchanged.csv`, validates vocabulary ID uniqueness in PF8, rejects duplicate CSV headers, cites stable `Q1`-`Q10` prompt IDs in `packet`, and supports `hunt --clean --rows N`.
+- **Reopened tries:** `G3` + `AG05` + `CXB09`/`CXD13` (`tries/rowmerge.py`), `AG01` (`tries/reconcile.py`).
 
 | Who hunted | Rows | Reopened | Try | Hunt | Partly | Fenced |
 |---|---|---|---|---|---|---|

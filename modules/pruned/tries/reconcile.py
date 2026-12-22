@@ -31,7 +31,7 @@ if PRUNED_DIR not in sys.path:
 import pruned  # noqa: E402
 
 RULES_CSV = os.path.join(HERE, "reconcile_rules.csv")
-SCHEMA_TABLES = ("realms", "reasons", "verdicts", "prompts", "hunt", "checks")
+SCHEMA_TABLES = pruned.PUBLIC_TABLES
 TOKEN_RE = re.compile(r"[a-z0-9]+")
 
 
@@ -77,8 +77,14 @@ def read_submission(path):
     if not rows_raw:
         return [], []
     head = rows_raw[0]
-    with open(path, encoding="utf-8", newline="") as fh:
-        rows = list(csv.DictReader(fh))
+    dups = [c for c, n in Counter(head).items() if n > 1]
+    if dups:
+        return head, []
+    rows = []
+    for raw in rows_raw[1:]:
+        if len(raw) < len(head):
+            raw = raw + [""] * (len(head) - len(raw))
+        rows.append(dict(zip(head, raw)))
     return head, rows
 
 
@@ -151,11 +157,12 @@ def informative_tokens(text, stopwords):
     return out
 
 
-def classify_pair(row_a, row_b):
+def classify_pair(row_a, row_b, fence_set=None):
+    fences = fence_set if fence_set is not None else pruned.FENCE_REASONS
     va, vb = row_a.get("verdict", ""), row_b.get("verdict", "")
     ra, rb = row_a.get("reason", ""), row_b.get("reason", "")
-    a_fence = (va == "keep-closed") or (ra in pruned.FENCE_REASONS)
-    b_fence = (vb == "keep-closed") or (rb in pruned.FENCE_REASONS)
+    a_fence = (va == "keep-closed") or (ra in fences)
+    b_fence = (vb == "keep-closed") or (rb in fences)
     a_open = va in pruned.OPENING
     b_open = vb in pruned.OPENING
     if (a_fence and b_open) or (b_fence and a_open):
@@ -165,8 +172,9 @@ def classify_pair(row_a, row_b):
     return "verdict-diff"
 
 
-def find_pairs(submissions, rules=None):
+def find_pairs(submissions, rules=None, schema=None):
     rules = rules or load_rules()
+    fences = pruned.fence_reasons(schema) if schema else pruned.fence_reasons(load_schema())
     sw = rules["stopwords"]
     min_j = float(rules["thresholds"].get("overlap_jaccard", 0.16))
     min_shared = int(rules["thresholds"].get("overlap_min_shared", 2))
@@ -198,7 +206,7 @@ def find_pairs(submissions, rules=None):
                     if jaccard >= min_j:
                         pairs.append({
                             "realm": ra["realm"],
-                            "kind": classify_pair(ra, rb),
+                            "kind": classify_pair(ra, rb, fences),
                             "jaccard": round(jaccard, 3),
                             "shared_tokens": " ".join(sorted(shared)),
                             "left_sub": la,

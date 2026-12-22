@@ -1,0 +1,20 @@
+phrase,mode,why
+unchanged,exact,Restating that the constraint did not change fails Chesterton's fence even with punctuation or case edits
+still true,exact,Confirming the old constraint still holds is not a changed constraint
+no change,exact,Explicitly states nothing changed
+same,exact,States the constraint is identical to before
+same as before,exact,States the constraint is identical to before
+nothing changed,exact,Explicitly states nothing changed
+identical,exact,States the constraint is identical to before
+none,exact,States there is no new constraint shift
+not changed,exact,Explicitly states nothing changed
+unchanged ,prefix,Starts by declaring the constraint unchanged without a contrast clause naming what shifted
+still true ,prefix,Starts by confirming the old constraint still holds without a contrast clause naming what shifted
+no change ,prefix,Starts by declaring no change without a contrast clause naming what shifted
+same as before ,prefix,Starts by declaring no change without a contrast clause naming what shifted
+nothing changed ,prefix,Starts by declaring no change without a contrast clause naming what shifted
+but ,contrast,Explicit contrast marking what shifted in a partly-reopened branch (e.g. X7)
+however ,contrast,Explicit contrast marking what shifted
+except ,contrast,Explicit scope boundary where the old constraint no longer binds
+what s missing ,contrast,Explicit statement of the new gap opened inside an existing constraint (e.g. X7)
+instead ,contrast,Explicit statement of the changed mechanism replacing the old constraint

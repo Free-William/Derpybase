@@ -13,17 +13,20 @@ kinds visible, with how each cut happened, so the question stays open until it's
   rows/prompts.csv    irreverence prompts that work against the training steer
   rows/hunt.csv       the steps of a hunt
   rows/checks.csv     PF1-PF8, run by `check`
+  rows/pf7_unchanged.csv  no-change phrases and contrast cues for PF7
 
-  python pruned.py build             check, then draw PRUNED.md and index.html from the rows
-  python pruned.py check             PF1-PF8; exit 1 on any failure
-  python pruned.py packet            print a blind hunting packet (everything but our prunings)
-  python pruned.py hunt "a layer"    print empty pruning rows for a new layer, with the prompts
+  python pruned.py build                           check, then draw PRUNED.md and index.html from the rows
+  python pruned.py check [--rows-dir DIR]          PF1-PF8; exit 1 on any failure
+  python pruned.py packet [--rows-dir DIR]         print a blind hunting packet (public tables only; never reads prunings.csv)
+  python pruned.py hunt "a layer" [--clean] [--rows N] [--rows-dir DIR]
+                                                   print pruning rows for a new layer (public tables only)
 
 Stdlib only. Change the rows, not the views.
 """
 import csv
 import io
 import os
+import re
 import sys
 from collections import Counter
 
@@ -48,33 +51,91 @@ COLUMNS = {
     "prompts": ["id", "prompt", "why"],
     "hunt": ["n", "step", "what_to_do"],
     "checks": ["id", "check", "why"],
+    "pf7_unchanged": ["phrase", "mode", "why"],
 }
+PUBLIC_TABLES = ("realms", "reasons", "verdicts", "prompts", "hunt", "checks", "pf7_unchanged")
+PACKET_TABLES = ("realms", "reasons", "verdicts", "prompts", "hunt")
+VOCAB_ID_TABLES = ("realms", "reasons", "verdicts", "prompts", "checks")
 FENCE_REASONS = {"physics", "integrity", "harm"}
 OPENING = {"reopened", "try", "partly"}
+_NORM_RE = re.compile(r"[^a-z0-9]+")
 
 
 def rd(name, rows=None):
-    with open(os.path.join(rows or ROWS, name + ".csv"), encoding="utf-8", newline="") as fh:
-        got = list(csv.DictReader(fh))
+    path = os.path.join(rows or ROWS, name + ".csv")
+    with open(path, encoding="utf-8", newline="") as fh:
+        reader = csv.reader(fh)
+        try:
+            head = next(reader)
+        except StopIteration:
+            return []
+        dups = [col for col, n in Counter(head).items() if n > 1]
+        if dups:
+            raise ValueError(f"pruned: {name}.csv has duplicate column header(s): {', '.join(sorted(dups))}")
+        got = []
+        for raw in reader:
+            if len(raw) < len(head):
+                raw = raw + [""] * (len(head) - len(raw))
+            got.append(dict(zip(head, raw)))
     return got
 
 
-def load(rows=None):
-    data = {name: rd(name, rows) for name in COLUMNS}
-    for name, cols in COLUMNS.items():
-        with open(os.path.join(rows or ROWS, name + ".csv"), encoding="utf-8", newline="") as fh:
+def load(rows=None, tables=None):
+    wanted = list(tables) if tables is not None else list(COLUMNS)
+    data = {}
+    for name in wanted:
+        cols = COLUMNS[name]
+        path = os.path.join(rows or ROWS, name + ".csv")
+        with open(path, encoding="utf-8", newline="") as fh:
             head = next(csv.reader(fh))
         if head != cols:
             raise SystemExit(f"pruned: {name}.csv columns are {head}, expected {cols}")
+        data[name] = rd(name, rows)
     return data
+
+
+def fence_reasons(data):
+    """Derive fence reason ids from rows/reasons.csv (default_stance starts with 'keep closed')."""
+    reasons = data.get("reasons") or []
+    if any("default_stance" in r for r in reasons):
+        return {r["id"] for r in reasons if (r.get("default_stance") or "").strip().lower().startswith("keep closed")}
+    return set(FENCE_REASONS)
+
+
+def norm_text(text):
+    return _NORM_RE.sub(" ", (text or "").lower()).strip()
+
+
+def is_unchanged(constraint_then, constraint_now, pf7_rows=None):
+    """Row-driven PF7 check: catches case/punctuation spoofs and unchanged/still-true stems without contrast."""
+    then_n = norm_text(constraint_then)
+    now_n = norm_text(constraint_now)
+    if not now_n or now_n == then_n:
+        return True
+    rows = pf7_rows if pf7_rows is not None else rd("pf7_unchanged")
+    exact = {norm_text(r["phrase"]) for r in rows if r.get("mode") == "exact"}
+    prefixes = [norm_text(r["phrase"]) + " " for r in rows if r.get("mode") == "prefix"]
+    contrasts = [norm_text(r["phrase"]) + " " for r in rows if r.get("mode") == "contrast"]
+    if now_n in exact:
+        return True
+    if any(now_n.startswith(p) for p in prefixes) and not any(c in (now_n + " ") for c in contrasts):
+        return True
+    return False
 
 
 def check(data):
     """Return a list of (check id, row id, message)."""
     bad = []
+    for tname in VOCAB_ID_TABLES:
+        if tname in data:
+            for vid, n in Counter(r["id"] for r in data[tname]).items():
+                if n > 1:
+                    bad.append(("PF8", f"{tname}:{vid}", f"vocabulary id used {n} times in {tname}.csv"))
     realms = {r["id"] for r in data["realms"]}
     reasons = {r["id"] for r in data["reasons"]}
     verdicts = {r["id"] for r in data["verdicts"]}
+    fences = fence_reasons(data)
+    pf7_rows = data.get("pf7_unchanged")
     seen = Counter(r["id"] for r in data["prunings"])
     for r in data["prunings"]:
         i, v = r["id"], r["verdict"]
@@ -89,9 +150,9 @@ def check(data):
             bad.append(("PF4", i, "no unlocks"))
         if v == "keep-closed" and not (r["cost_or_risk"].strip() and r["revisit_if"].strip()):
             bad.append(("PF5", i, "a fence needs cost_or_risk (what breaks) and revisit_if"))
-        if r["reason"] in FENCE_REASONS and v in OPENING:
+        if r["reason"] in fences and v in OPENING:
             bad.append(("PF6", i, f"{r['reason']} branch marked {v}"))
-        if v in OPENING and r["constraint_now"].strip().lower() in ("unchanged", r["constraint_then"].strip().lower()):
+        if v in OPENING and is_unchanged(r["constraint_then"], r["constraint_now"], pf7_rows):
             bad.append(("PF7", i, "reopening without a changed constraint"))
     for i, n in seen.items():
         if n > 1:
@@ -142,13 +203,17 @@ def draw_doc(data):
     return "\n".join(out) + "\n"
 
 
+def _read_feel(name):
+    with open(os.path.join(FEEL, name), encoding="utf-8") as fh:
+        return fh.read()
+
+
 def draw_page(data):
     with open(PAGE_TEMPLATE, encoding="utf-8") as fh:
         tpl = fh.read()
-    read = lambda n: open(os.path.join(FEEL, n), encoding="utf-8").read()
     rows = {k: data[k] for k in ("realms", "reasons", "verdicts", "prunings", "prompts")}
-    return pagekit.fill(tpl, {"<!--STAMP-->": f"<!-- {STAMP} -->", "/*FEEL_CSS*/": read("feel.css"),
-                              "/*FEEL_JS*/": pagekit.script(read("feel.js")),
+    return pagekit.fill(tpl, {"<!--STAMP-->": f"<!-- {STAMP} -->", "/*FEEL_CSS*/": _read_feel("feel.css"),
+                              "/*FEEL_JS*/": pagekit.script(_read_feel("feel.js")),
                               "/*ROWS*/null": pagekit.js(rows, ensure_ascii=False)}, "pruned index.html")
 
 
@@ -164,7 +229,7 @@ def packet(data):
     out += ["", "## Verdicts", ""]
     out += [f"- `{r['id']}` {r['means']}" for r in data["verdicts"]]
     out += ["", "## Prompts", ""]
-    out += [f"- {p['prompt']}" for p in data["prompts"]]
+    out += [f"- **{p['id']}** {p['prompt']}" for p in data["prompts"]]
     out += ["", "## Steps", ""]
     out += [f"{h['n']}. {h['step']}: {h['what_to_do']}" for h in data["hunt"]]
     out += ["", "Aim for at least 15 rows, at least 3 realms, at least 3 keep-closed fences with what breaks, and at least 2 rows "
@@ -172,20 +237,33 @@ def packet(data):
     return "\n".join(out) + "\n"
 
 
-def hunt_sheet(data, layer):
+def hunt_sheet(data, layer, count=3, clean=False):
+    if count < 0:
+        raise ValueError("pruned: --rows must be >= 0")
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(COLUMNS["prunings"])
-    for _ in range(3):
+    for _ in range(count):
         w.writerow(["", "", layer] + [""] * (len(COLUMNS["prunings"]) - 3))
+    if clean:
+        return buf.getvalue()
     prompts = "\n".join(f"# {p['id']} {p['prompt']}" for p in data["prompts"])
     return prompts + "\n" + buf.getvalue()
 
 
 def main(argv):
-    cmd = argv[0] if argv else "check"
-    data = load()
+    args = list(argv)
+    rows_dir = None
+    if "--rows-dir" in args:
+        idx = args.index("--rows-dir")
+        if idx + 1 >= len(args):
+            print(__doc__)
+            return 2
+        rows_dir = args[idx + 1]
+        del args[idx:idx + 2]
+    cmd = args[0] if args else "check"
     if cmd in ("check", "build"):
+        data = load(rows_dir)
         bad = check(data)
         for c, i, m in bad:
             print(f"{c} {i}: {m}")
@@ -199,10 +277,40 @@ def main(argv):
             print("pruned: wrote PRUNED.md and index.html")
         return 0
     if cmd == "packet":
+        data = load(rows_dir, PACKET_TABLES)
         sys.stdout.write(packet(data))
         return 0
-    if cmd == "hunt" and len(argv) > 1:
-        sys.stdout.write(hunt_sheet(data, argv[1]))
+    if cmd == "hunt" and len(args) > 1:
+        rest = args[1:]
+        clean = False
+        count = 3
+        positional = []
+        i = 0
+        while i < len(rest):
+            if rest[i] == "--clean":
+                clean = True
+                i += 1
+            elif rest[i] == "--rows" and i + 1 < len(rest):
+                try:
+                    count = int(rest[i + 1])
+                except ValueError:
+                    print("pruned: --rows requires an integer", file=sys.stderr)
+                    return 2
+                if count < 0:
+                    print("pruned: --rows must be >= 0", file=sys.stderr)
+                    return 2
+                i += 2
+            elif rest[i].startswith("--"):
+                print(__doc__)
+                return 2
+            else:
+                positional.append(rest[i])
+                i += 1
+        if not positional:
+            print(__doc__)
+            return 2
+        data = load(rows_dir, () if clean else ("prompts",))
+        sys.stdout.write(hunt_sheet(data, positional[0], count=count, clean=clean))
         return 0
     print(__doc__)
     return 2

@@ -21,11 +21,22 @@ import csv
 import io
 import subprocess
 import sys
+from collections import Counter
 
 
 def read_text(text):
-    rows = list(csv.DictReader(io.StringIO(text)))
-    cols = list(csv.reader(io.StringIO(text)))[0] if text.strip() else []
+    if not text.strip():
+        return [], []
+    reader = csv.reader(io.StringIO(text, newline=""))
+    cols = next(reader, [])
+    dups = [c for c, n in Counter(cols).items() if n > 1]
+    if dups:
+        raise ValueError(f"rowdiff: duplicate column header(s): {', '.join(sorted(dups))}")
+    rows = []
+    for raw in reader:
+        if len(raw) < len(cols):
+            raw = raw + [""] * (len(cols) - len(raw))
+        rows.append(dict(zip(cols, raw)))
     return cols, rows
 
 

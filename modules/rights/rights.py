@@ -277,6 +277,7 @@ class Rights:
         for depth in range(len(parts), 0, -1):
             here = "/".join(parts[:depth])
             for allow_lv, deny_lv in zip(allow_levels, deny_levels):
+                # allow grants reach p only through approved memberships; deny grants also through proposed ones
                 hits = [(gid, g) for gid, g in self._grant_items
                         if g.get("object") == here and g.get("capability") == capability
                         and g.get("effect") in ("allow", "deny")

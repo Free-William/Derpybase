@@ -1,5 +1,4 @@
 file,old,new,why
-voice.js,if (local) rec.processLocally = true;,,on-computer recognizer not told to stay local
 voice.js,if (!local) return S.yes.cloud ? {ok: true},if (!local) return true ? {ok: true},cloud recognizer used without a yes
 voice.js,v => (v.localService || S.yes['cloud-voices']),v => (true || S.yes['cloud-voices']),online voices used without a yes
 voice.js,if (!ev.defaultPrevented) setTimeout,if (true) setTimeout,stand-in talks over the host
@@ -14,3 +13,28 @@ voice.js,!(await hasMic()),false,no microphone not checked before listening
 voice.js,if (err !== 'no-speech' && err !== 'aborted' && onErr) onErr(why(err));,,mic errors wait until release
 voice.js,return (lum + .05) / .05 > 1.05 / (lum + .05) ? '#0b1020' : '#ffffff';,return '#ffffff';,white text on every home colour
 voice.js,pick = ok.find(x => (x.name.indexOf(h) >= 0 || x.lang === h) && !used.has(x.name));,pick = ok[0];,every home gets the same voice
+voice.js,if (local) { rec.processLocally = true; if (rec.processLocally !== true),if (local) { if (false),on-computer recognizer not told to stay local
+voice.js,if (!v) { read(); return; },if (!v && false) { read(); return; },C47 P1: the browser's default voice speaks when no allowed voice exists
+voice.js,".slice(0, 2).toLowerCase() === S.lang.slice(0, 2).toLowerCase()",".slice(0, 2) === S.lang.slice(0, 2)",C47 P1: voice language tags compared with case
+voice.js,if (e.opt_in === 'yes') {,if (st.offer === 'yes') {,"C47 P2: the cloud yes box hidden once ticked, so it can't be taken back"
+voice.js,    if (S.talking && S.active && S.active.id === id) cancel();\n,,C47 P2: taking the yes back leaves the cloud recognizer listening
+voice.js,"    if (store.get('in', '') === id) store.set('in', '');\n",,C47 P2: the cloud preference outlives the no
+voice.js,if (!local && !S.yes.cloud) return Promise.reject,if (false) return Promise.reject,C47 P7: cloud recognizer started without a yes when picked earlier
+voice.js,if (my !== gen) { st.getTracks().forEach(t => t.stop()); return; },,C47 P3: a mic granted after letting go stays open
+voice.js,if (store.get('have-' + row.id) === 'yes' && earlier && pref !== row.id),if (false),C47 P6: Whisper fetched from the CDN when another engine is ready
+voice.js,", e => { loading = null; throw e; }",,C47 P6: a failed Whisper load is kept and can't be retried
+voice.js,const e = S.active; S.active = null;,const e = S.engine; S.active = null;,C47 P4: let go finishes on whatever engine is picked now
+voice.js, if (S.talking && S.src === 'key' && !S.latched) talkUp(); }   // Alt up, }   // Alt up,C47 P5: Alt let go first leaves the mic open
+voice.js,"addEventListener('blur', () => { if (S.talking) cancel(); });",,C47 P5: the mic stays open when the window loses focus
+voice.js,"document.addEventListener('visibilitychange', () => { if (document.hidden && S.talking) cancel(); });",,C47 P5: the mic stays open in a hidden tab
+voice.js,    if (e.button !== 0) return;   // right or middle click,    // right or middle click,C47 P5: a right click opens the mic
+voice.js,if (b && b.action === 'talk' && S.src === 'key' && !S.latched) talkUp();,if (b && b.action === 'talk') talkUp();,C47 P5: a key let go ends a pointer hold
+voice.js,"  ui.mic.addEventListener('pointercancel', () => { if (S.talking && S.src === 'pointer' && !S.latched) cancel(); });\n",,C47 P5: a cancelled pointer leaves the mic open
+voice.js,    if (row.action === 'target' && row.arg !== '{home}' && rest && !/\\s/.test(m[0].trim())) continue;,,"C47 U1: ""everyone knows..."" switches instead of sending"
+voice.js,if (ui.panel && !ui.panel.hidden && !S.talking && !S.wheel) { openPanel(false); ui.gear.focus(); e.preventDefault(); return; } ,,C47 U2: Escape doesn't close the panel
+voice.js,"S.active = null; ui.root.classList.remove('vx-hot'); ui.mic.setAttribute('aria-pressed', 'false'); caption('you', '');","S.active = null; ui.root.classList.remove('vx-hot'); caption('you', '');",C47 U3: a refused start leaves the button pressed
+voice.js,state === 'idle' && S.mode === 'toggle',false && S.mode === 'toggle',C47 U4: tap mode still says hold to talk
+voice.js,catch (e) { mr = null; drop(); throw,catch (e) { mr = null; throw,PR 844 review R1: a recorder that fails to start leaves the mic open
+voice.js,live = () => S.talking && S.press === my;,live = () => S.talking;,PR 844 review R2: a quick re-press starts two recognizers
+voice.js,  const key = ok.map(v => v.name + '/' + v.lang + '/' + (v.localService ? 'local' : 'online')).join('|');\n  if (S.castKey !== key || !ok.includes(S.cast[who.id])) {,  const key = ok.map(v => v.name).join('|');\n  if (S.castKey !== key) {,PR 844 review R3: a cached online voice outlives the no
+voice.js,  if (S.talking && S.src === 'pad') cancel();\n,,PR 844 review R4: an unplugged controller leaves the mic open

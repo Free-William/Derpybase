@@ -313,6 +313,22 @@ def _count(n, word):
         return Held("%s cannot use %s as a count" % (word, n), "cannot judge")
 
 
+def numbered_from(xs, n):
+    if isinstance(xs, Held):
+        return xs
+    n = _count(n, "numbered from")
+    return n if isinstance(n, Held) else [{"n": n + i, "item": x} for i, x in enumerate(xs)]
+
+
+def from_place(xs, n):
+    if isinstance(xs, Held):
+        return xs
+    place = _count(n, "from place")
+    if isinstance(place, Held):
+        return place
+    return list(xs)[place - 1:] if place >= 1 else Held("place %s is before the first" % n, "cannot judge")
+
+
 def first_n_of(xs, n):
     """The first n of a list (G6); a held count travels, and fewer than n gives what there is."""
     n = _count(n, "first n of")
@@ -334,9 +350,16 @@ def rounded_to(x, places):
     places = _count(places, "rounded to places")
     if isinstance(places, Held):
         return places
-    q = decimal.Decimal(1).scaleb(-places)
-    return type(x)(decimal.Decimal(str(x)).quantize(q, rounding=decimal.ROUND_HALF_UP)) if not isinstance(x, fractions.Fraction) \
-        else fractions.Fraction(decimal.Decimal(x.numerator) / decimal.Decimal(x.denominator)).limit_denominator(10 ** places)
+    try:
+        if not isinstance(x, fractions.Fraction) and not decimal.Decimal(str(x)).is_finite():
+            return Held("rounding needs a finite value", "cannot judge")
+        if abs(places) > decimal.getcontext().Emax:
+            return Held("places outside decimal range", "cannot judge")
+        q = decimal.Decimal(1).scaleb(-places)
+        return type(x)(decimal.Decimal(str(x)).quantize(q, rounding=decimal.ROUND_HALF_UP)) if not isinstance(x, fractions.Fraction) \
+            else fractions.Fraction(decimal.Decimal(x.numerator) / decimal.Decimal(x.denominator)).limit_denominator(10 ** places)
+    except (ArithmeticError, ValueError):
+        return Held("rounding outside numeric range", "cannot judge")
 
 
 def next_after(xs, x):
@@ -361,8 +384,11 @@ def as_it_was_at(versions, at):
 
 def up_to_n_tries(f, x, n):
     """f on x, again while held, at most n times (G9): the bound is said out loud, so it cannot loop."""
+    n = _count(n, "up to n tries")
+    if isinstance(n, Held):
+        return n
     out = Held("tried 0 times", "cannot judge")
-    for _ in range(max(0, int(n))):
+    for _ in range(max(0, n)):
         out = f(x)
         if not isinstance(out, Held):
             return out
@@ -404,22 +430,39 @@ def rounded_dir(x, places, way):
     places = _count(places, "rounded %s to places" % way)
     if isinstance(places, Held):
         return places
-    q = decimal.Decimal(1).scaleb(-places)
-    out = decimal.Decimal(str(x)).quantize(q, rounding=decimal.ROUND_FLOOR if way == "down" else decimal.ROUND_CEILING)
-    return int(out) if places <= 0 else type(x)(out) if isinstance(x, float) else float(out)
+    try:
+        if not isinstance(x, fractions.Fraction) and not decimal.Decimal(str(x)).is_finite():
+            return Held("rounding needs a finite value", "cannot judge")
+        if abs(places) > decimal.getcontext().Emax:
+            return Held("places outside decimal range", "cannot judge")
+        q = decimal.Decimal(1).scaleb(-places)
+        out = decimal.Decimal(str(x)).quantize(q, rounding=decimal.ROUND_FLOOR if way == "down" else decimal.ROUND_CEILING)
+        return int(out) if places <= 0 else type(x)(out) if isinstance(x, float) else float(out)
+    except (ArithmeticError, ValueError):
+        return Held("rounding outside numeric range", "cannot judge")
 
 
 def multiple(x, n, way):
     """x rounded up or down to a whole number of n (R26: trays of 12); a step of 0 or less can't be judged."""
-    if n <= 0:
-        return Held("no step of %s to round to" % n, "cannot judge")
-    k = fractions.Fraction(str(x)) / fractions.Fraction(str(n))
-    if way == "nearest":  # R32: nearest five minutes, nearest quarter; a half goes away from zero, as people round by hand
-        whole = int((decimal.Decimal(k.numerator) / decimal.Decimal(k.denominator)).quantize(1, rounding=decimal.ROUND_HALF_UP))
-    else:
-        whole = -((-k.numerator) // k.denominator) if way == "up" else k.numerator // k.denominator
-    out = whole * fractions.Fraction(str(n))
-    return int(out) if out.denominator == 1 else float(out)
+    try:
+        if any(isinstance(v, (float, decimal.Decimal)) and not decimal.Decimal(str(v)).is_finite()
+               for v in (x, n)):
+            return Held("rounding needs a finite value and step", "cannot judge")
+        try:
+            nonpositive = n <= 0
+        except TypeError:
+            return Held("rounding needs a numeric step", "cannot judge")
+        if nonpositive:
+            return Held("no step of %s to round to" % n, "cannot judge")
+        k = fractions.Fraction(str(x)) / fractions.Fraction(str(n))
+        if way == "nearest":  # R32: nearest five minutes, nearest quarter; a half goes away from zero, as people round by hand
+            whole = int((decimal.Decimal(k.numerator) / decimal.Decimal(k.denominator)).quantize(1, rounding=decimal.ROUND_HALF_UP))
+        else:
+            whole = -((-k.numerator) // k.denominator) if way == "up" else k.numerator // k.denominator
+        out = whole * fractions.Fraction(str(n))
+        return int(out) if out.denominator == 1 else float(out)
+    except (ArithmeticError, ValueError):
+        return Held("rounding outside numeric range", "cannot judge")
 
 
 def writer_sheet(short=False):
@@ -485,7 +528,10 @@ def local_time(day, clock, zone, offset=None):
     if not fits:
         return Held("%s never happens: the clocks skip it" % where, "missing")
     if offset not in (None, ""):
-        return fits.get(int(offset), Held("%s is not at %s minutes from UTC" % (where, offset), "disagree"))
+        offset = _count(offset, "local time offset")
+        if isinstance(offset, Held):
+            return offset
+        return fits.get(offset, Held("%s is not at %s minutes from UTC" % (where, offset), "disagree"))
     if len(fits) > 1:
         return Held("%s happens twice (%s minutes from UTC): say which" % (where, " or ".join(str(k) for k in sorted(fits))), "readings")
     return next(iter(fits.values()))
@@ -823,8 +869,8 @@ OPS = {
     "allowed_only_for": lambda r, act, who: dict(act, only=who),
     "is_allowed": lambda r, who, act: is_allowed(who, act),
     "match_by": lambda r, xs, ys, key: match_by(xs, ys, key),
-    "numbered_from": lambda r, xs, n: n if isinstance(n, Held) else [{"n": int(n) + i, "item": x} for i, x in enumerate(xs)],
-    "from_place": lambda r, xs, n: n if isinstance(n, Held) else list(xs)[int(n) - 1:] if int(n) >= 1 else Held("place %s is before the first" % n, "cannot judge"),
+    "numbered_from": lambda r, xs, n: numbered_from(xs, n),
+    "from_place": lambda r, xs, n: from_place(xs, n),
     "length_of": lambda r, t: t if isinstance(t, Held) else Held("no text to measure", "missing") if t is None else len(str(t)),
     "lines_of": lambda r, t: t if isinstance(t, Held) else Held("no text to split", "missing") if t is None else str(t).splitlines(),
     "median_of": lambda r, xs: median_of(xs),

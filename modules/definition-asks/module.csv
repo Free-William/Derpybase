@@ -1,0 +1,17 @@
+key,value
+id,definition-asks
+version,0.1.0
+kind,pack
+title,The definition asks
+for,"Show conflicting rows with no preferred answer, save a reviewer's pick as a row, and rerun the question when a new interpretation arrives"
+needs,
+python,
+depends,
+core_contract,merge-5
+licence,Apache-2.0
+panel,index.html|The definition asks|preview
+command,python modules/definition-asks/asks.py build
+tests,python -m unittest modules/definition-asks/test_asks.py
+status_design,proposed
+status_source,first pass
+status_run,"Python and SQLite agree across all readings and 126 synthetic histories; 6 hold controls verified; adaptive pivot-on-unsure fork cuts single-Unsure stalls from 4/4 to 2/4; built page checked in Chromium"

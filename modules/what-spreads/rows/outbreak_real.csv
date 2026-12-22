@@ -1,0 +1,110 @@
+series_id,period_label,date,value,secondary_a,secondary_b,secondary_c,unit,origin,source_url,notes
+us_annual_measles,2014,2014-12-31,667,,,,cases,observed,https://www.cdc.gov/measles/data-research/index.html,CDC annual US measles (full)
+us_annual_measles,2015,2015-12-31,191,,,,cases,observed,https://www.cdc.gov/measles/data-research/index.html,CDC annual US measles (full)
+us_annual_measles,2016,2016-12-31,86,,,,cases,observed,https://www.cdc.gov/measles/data-research/index.html,CDC annual US measles (full)
+us_annual_measles,2017,2017-12-31,120,,,,cases,observed,https://www.cdc.gov/measles/data-research/index.html,CDC annual US measles (full)
+us_annual_measles,2018,2018-12-31,381,,,,cases,observed,https://www.cdc.gov/measles/data-research/index.html,CDC annual US measles (full)
+us_annual_measles,2019,2019-12-31,1274,,,,cases,observed,https://www.cdc.gov/measles/data-research/index.html,CDC annual US measles (full)
+us_annual_measles,2020,2020-12-31,13,,,,cases,observed,https://www.cdc.gov/measles/data-research/index.html,CDC annual US measles (full)
+us_annual_measles,2021,2021-12-31,49,,,,cases,observed,https://www.cdc.gov/measles/data-research/index.html,CDC annual US measles (full)
+us_annual_measles,2022,2022-12-31,121,,,,cases,observed,https://www.cdc.gov/measles/data-research/index.html,CDC annual US measles (full)
+us_annual_measles,2023,2023-12-31,59,,,,cases,observed,https://www.cdc.gov/measles/data-research/index.html,CDC annual US measles (full)
+us_annual_measles,2024,2024-12-31,285,,,,cases,observed,https://www.cdc.gov/measles/data-research/index.html,CDC annual US measles (full)
+us_annual_measles,2025,2025-12-31,2289,,,,cases,observed,https://www.cdc.gov/measles/data-research/index.html,CDC annual US measles (full)
+us_annual_measles,2026,2026-12-31,7828,,,,cases,observed,https://www.cdc.gov/measles/data-research/index.html,CDC annual US measles (YTD)
+tx_k_mmr,2014-15,2014-09-01,97.4,,,,percent,observed,https://www.cdc.gov/schoolvaxview/data/index.html,Texas kindergarten MMR coverage
+tx_k_mmr,2015-16,2015-09-01,97.6,,,,percent,observed,https://www.cdc.gov/schoolvaxview/data/index.html,Texas kindergarten MMR coverage
+tx_k_mmr,2016-17,2016-09-01,97.3,,,,percent,observed,https://www.cdc.gov/schoolvaxview/data/index.html,Texas kindergarten MMR coverage
+tx_k_mmr,2017-18,2017-09-01,96.9,,,,percent,observed,https://www.cdc.gov/schoolvaxview/data/index.html,Texas kindergarten MMR coverage
+tx_k_mmr,2018-19,2018-09-01,96.9,,,,percent,observed,https://www.cdc.gov/schoolvaxview/data/index.html,Texas kindergarten MMR coverage
+tx_k_mmr,2019-20,2019-09-01,96.9,,,,percent,observed,https://www.cdc.gov/schoolvaxview/data/index.html,Texas kindergarten MMR coverage
+tx_k_mmr,2020-21,2020-09-01,95.3,,,,percent,observed,https://www.cdc.gov/schoolvaxview/data/index.html,Texas kindergarten MMR coverage
+tx_k_mmr,2021-22,2021-09-01,94.0,,,,percent,observed,https://www.cdc.gov/schoolvaxview/data/index.html,Texas kindergarten MMR coverage
+tx_k_mmr,2022-23,2022-09-01,94.2,,,,percent,observed,https://www.cdc.gov/schoolvaxview/data/index.html,Texas kindergarten MMR coverage
+tx_k_mmr,2023-24,2023-09-01,94.3,,,,percent,observed,https://www.cdc.gov/schoolvaxview/data/index.html,Texas kindergarten MMR coverage
+tx_k_mmr,2024-25,2024-09-01,93.2,,,,percent,observed,https://www.cdc.gov/schoolvaxview/data/index.html,Texas kindergarten MMR coverage
+tx_k_mmr,2025-26,2025-09-01,93.2,,,,percent,observed,https://www.cdc.gov/schoolvaxview/data/index.html,Texas kindergarten MMR coverage
+us_k_mmr,2014-15,2014-09-01,94.0,,,,percent,observed,https://www.cdc.gov/schoolvaxview/data/index.html,United States kindergarten MMR coverage
+us_k_mmr,2015-16,2015-09-01,94.7,,,,percent,observed,https://www.cdc.gov/schoolvaxview/data/index.html,United States kindergarten MMR coverage
+us_k_mmr,2016-17,2016-09-01,95.0,,,,percent,observed,https://www.cdc.gov/schoolvaxview/data/index.html,United States kindergarten MMR coverage
+us_k_mmr,2017-18,2017-09-01,95.0,,,,percent,observed,https://www.cdc.gov/schoolvaxview/data/index.html,United States kindergarten MMR coverage
+us_k_mmr,2018-19,2018-09-01,94.7,,,,percent,observed,https://www.cdc.gov/schoolvaxview/data/index.html,United States kindergarten MMR coverage
+us_k_mmr,2019-20,2019-09-01,95.2,,,,percent,observed,https://www.cdc.gov/schoolvaxview/data/index.html,United States kindergarten MMR coverage
+us_k_mmr,2020-21,2020-09-01,93.9,,,,percent,observed,https://www.cdc.gov/schoolvaxview/data/index.html,United States kindergarten MMR coverage
+us_k_mmr,2021-22,2021-09-01,93.0,,,,percent,observed,https://www.cdc.gov/schoolvaxview/data/index.html,United States kindergarten MMR coverage
+us_k_mmr,2022-23,2022-09-01,93.1,,,,percent,observed,https://www.cdc.gov/schoolvaxview/data/index.html,United States kindergarten MMR coverage
+us_k_mmr,2023-24,2023-09-01,92.7,,,,percent,observed,https://www.cdc.gov/schoolvaxview/data/index.html,United States kindergarten MMR coverage
+us_k_mmr,2024-25,2024-09-01,92.5,,,,percent,observed,https://www.cdc.gov/schoolvaxview/data/index.html,United States kindergarten MMR coverage
+us_k_mmr,2025-26,2025-09-01,92.4,,,,percent,observed,https://www.cdc.gov/schoolvaxview/data/index.html,United States kindergarten MMR coverage
+gaines_k_mmr,2024-25,2024-09-01,77.3,,,,percent,observed,https://www.dshs.texas.gov/news-alerts/texas-announces-end-west-texas-measles-outbreak,Gaines County kindergarten MMR (~77.3% vs 93.3-95% HIT)
+west_texas_2025,T20250130,2025-01-30,2,2,0,2,cumulative_cases,observed,https://www.dshs.texas.gov/news-alerts/state-health-officials-urge-vigilance-additional-measles-cases-are-identified,First Gaines announcement. Excludes the earlier Harris County pair.
+west_texas_2025,T20250205,2025-02-05,6,,0,6,cumulative_cases,observed,https://www.dshs.texas.gov/news-alerts/measles-outbreak-gaines-county-texas,Gaines County outbreak alert.
+west_texas_2025,T20250211,2025-02-11,24,9,0,24,cumulative_cases,observed,https://www.dshs.texas.gov/sites/default/files/phfpcommittee/pdf/PHFPC-Briefing-Dr-Shetty-12-Feburary-2025.pdf#page=24,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250214,2025-02-14,48,13,0,42,cumulative_cases,observed,https://www.cidrap.umn.edu/measles/texas-measles-outbreak-doubles-48-cases,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250218,2025-02-18,58,13,0,45,cumulative_cases,observed,https://www.cidrap.umn.edu/measles/ten-more-measles-cases-58-total-confirmed-texas-outbreak,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250221,2025-02-21,90,16,0,57,cumulative_cases,observed,https://www.tarrantcountytx.gov/content/dam/main/public-health/han-documents/TCPH.measles.info.02.21.25.pdf#page=1,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250225,2025-02-25,124,18,0,80,cumulative_cases,observed,https://www.dshs.texas.gov/news-alerts/dshs-provides-update-measles-outbreak,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250226,2025-02-26,124,18,1,80,cumulative_cases,observed,https://www.dshs.texas.gov/news-alerts/texas-announces-first-death-measles-outbreak,First death announced. Case and hospitalization counts refer to Feb 25.
+west_texas_2025,T20250228,2025-02-28,146,19,1,98,cumulative_cases,observed,https://www.dshs.texas.gov/sites/default/files/legislative/89th/DSHS%20Measles%20Response%20Presentation%20to%20House%20Public%20Health%203.3.25.pdf#page=8,State inpatient table gives 19. Local alert gives 20. See Methods.
+west_texas_2025,T20250304,2025-03-04,159,22,1,107,cumulative_cases,observed,https://www.mysanantonio.com/news/local/article/texas-measles-outbreak-20199511.php,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250307,2025-03-07,198,23,1,137,cumulative_cases,observed,https://www.mysanantonio.com/news/local/article/measles-outbreak-texas-20206565.php,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250311,2025-03-11,223,29,1,156,cumulative_cases,observed,https://www.tarrantcountytx.gov/content/dam/main/public-health/han-documents/CDC_HAN_measles_travel_03_11_25.pdf#page=1,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250314,2025-03-14,259,34,1,174,cumulative_cases,observed,https://www.tpr.org/bioscience-medicine/2025-03-11/measles-outbreak-update-texas-reports-25-new-cases-in-south-plains-region,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250318,2025-03-18,279,36,1,191,cumulative_cases,observed,https://hub.jhu.edu/2025/03/19/measles-outbreak-q-a/,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250321,2025-03-21,309,40,1,211,cumulative_cases,observed,https://www.tpr.org/bioscience-medicine/2025-03-21/measles-update-texas-reports-30-more-cases-in-south-plains-and-panhandle-regions?_amp=true,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250325,2025-03-25,327,40,1,226,cumulative_cases,observed,https://abcnews.com/Health/texas-measles-outbreak-grows-327-cases-18-confirmed/story?id=120126483,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250328,2025-03-28,400,41,1,270,cumulative_cases,observed,https://abcnews.com/Health/500-cases-measles-reported-nationwide-19-states-cdc/story?id=120251851,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250401,2025-04-01,422,42,1,280,cumulative_cases,observed,https://www.tpr.org/bioscience-medicine/2025-04-01/measles-update-state-reports-west-texas-outbreak-has-seen-422-cases-since-january?_amp=true,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250404,2025-04-04,481,56,1,315,cumulative_cases,observed,https://www.dshs.texas.gov/news-alerts/texas-announces-second-death-measles-outbreak,"Counts as of Apr 4, cited in the Apr 6 announcement."
+west_texas_2025,T20250406,2025-04-06,481,56,2,315,cumulative_cases,observed,https://www.dshs.texas.gov/news-alerts/texas-announces-second-death-measles-outbreak,Second death announced. Case and hospitalization counts refer to Apr 4.
+west_texas_2025,T20250408,2025-04-08,505,57,2,328,cumulative_cases,observed,https://www.fox4news.com/news/texas-measles-outbreak-2025-505-cases-reported,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250411,2025-04-11,541,56,2,355,cumulative_cases,observed,https://www.fox4news.com/news/texas-measles-outbreak-2025-state-identifies-36-new-cases-total-541,Reported hospitalized total lower than preceding report.
+west_texas_2025,T20250415,2025-04-15,561,58,2,364,cumulative_cases,observed,https://www.reuters.com/business/healthcare-pharmaceuticals/measles-cases-texas-rise-561-state-health-department-says-2025-04-15/,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250418,2025-04-18,597,62,2,371,cumulative_cases,observed,https://www.tpr.org/bioscience-medicine/2025-04-18/measles-update-state-officials-report-36-more-cases-in-west-texas,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250422,2025-04-22,624,64,2,386,cumulative_cases,observed,https://www.newschannel10.com/2025/04/22/measles-outbreak-grows-624-cases-across-west-texas-south-plains/,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250425,2025-04-25,646,64,2,393,cumulative_cases,observed,https://www.tpr.org/public-health/2025-04-25/measles-update-state-of-texas-reports-22-more-cases,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250429,2025-04-29,663,87,2,396,cumulative_cases,observed,https://www.houstonchronicle.com/health/article/texas-measles-outbreak-update-20299100.php,23 earlier hospitalizations added in this update.
+west_texas_2025,T20250502,2025-05-02,683,89,2,396,cumulative_cases,observed,https://www.tpr.org/bioscience-medicine/2025-05-02/measles-update-state-of-texas-reports-20-more-cases-since-tuesday?_amp=true,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250506,2025-05-06,702,91,2,403,cumulative_cases,observed,https://www.fox4news.com/news/texas-measles-outbreak-2025-may-6-update,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250509,2025-05-09,709,92,2,403,cumulative_cases,observed,https://www.tpr.org/bioscience-medicine/2025-05-09/measles-update-state-of-texas-reports-7-more-measles-cases-since-tuesday,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250513,2025-05-13,717,93,2,405,cumulative_cases,observed,https://www.fox4news.com/news/texas-measles-outbreak-outbreak-may-19,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250516,2025-05-16,718,93,2,406,cumulative_cases,observed,https://www.tpr.org/bioscience-medicine/2025-05-16/measles-update-state-of-texas-reports-one-single-new-case-of-measles-since-tuesday?_amp=true,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250520,2025-05-20,722,92,2,406,cumulative_cases,observed,https://www.cidrap.umn.edu/measles/texas-and-georgia-announce-more-measles-cases,Reported hospitalized total lower than preceding report.
+west_texas_2025,T20250523,2025-05-23,728,94,2,408,cumulative_cases,observed,https://www.fox4news.com/news/texas-measles-outbreak-2025-may-23,No county split. Extract sums to 727 versus the reported 728.
+west_texas_2025,T20250527,2025-05-27,729,94,2,408,cumulative_cases,observed,https://www.tpr.org/bioscience-medicine/2025-05-27/measles-update-west-texas-outbreak-sees-one-new-case?_amp=true,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250530,2025-05-30,738,94,2,409,cumulative_cases,observed,https://www.tpr.org/bioscience-medicine/2025-05-30/measles-update-state-reports-9-new-cases-in-west-texas-outbreak,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250603,2025-06-03,742,94,2,411,cumulative_cases,observed,https://www.fox4news.com/news/texas-measles-outbreak-2025-june-3-update.amp,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250606,2025-06-06,742,94,2,411,cumulative_cases,observed,https://www.fox7austin.com/news/texas-measles-outbreak-2025-june-6-update,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250610,2025-06-10,744,,2,411,cumulative_cases,observed,https://www.tpr.org/bioscience-medicine/2025-06-10/measles-update-health-officials-link-2-more-cases-to-west-texas-outbreak,Hospitalizations held. Sources disagree or use a different date.
+west_texas_2025,T20250617,2025-06-17,750,97,2,413,cumulative_cases,observed,https://www.fox7austin.com/news/texas-measles-outbreak-june-17-update,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250624,2025-06-24,750,97,2,413,cumulative_cases,observed,https://www.fox4news.com/news/texas-measles-outbreak-june-24-2025,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250701,2025-07-01,753,99,2,414,cumulative_cases,observed,https://www.tpr.org/bioscience-medicine/2025-07-01/measles-update-state-officials-link-bexar-county-case-to-west-texas-outbreak,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250708,2025-07-08,753,98,2,414,cumulative_cases,observed,https://www.fox4news.com/news/texas-measles-outbreak-july-8-2025,Reported hospitalized total lower than preceding report.
+west_texas_2025,T20250715,2025-07-15,762,,2,414,cumulative_cases,observed,https://www.hppr.org/hppr-news/2025-08-07/measles-update-no-new-cases-in-the-texas-outbreak,Plateau date per retrospective HPPR coverage.
+west_texas_2025,T20250805,2025-08-05,762,99,2,414,cumulative_cases,observed,https://www.hppr.org/hppr-news/2025-08-07/measles-update-no-new-cases-in-the-texas-outbreak,Counts from Aug 7 coverage of Aug 5 report.
+west_texas_2025,T20250812,2025-08-12,762,99,2,414,cumulative_cases,observed,https://www.dshs.texas.gov/news-alerts/measles-outbreak-2025,Texas DSHS West Texas outbreak snapshot
+west_texas_2025,T20250818,2025-08-18,762,99,2,414,cumulative_cases,observed,https://www.dshs.texas.gov/news-alerts/texas-announces-end-west-texas-measles-outbreak,End announced after more than 42 days without a new report in previously active counties.
+samoa_2019,SO01,2019-11-19,1174,,16,,cumulative_cases,observed,https://tpplus.co.nz/pacific-region/samoa-government-confirms-16-measles-related-deaths/,"National bulletin. UNICEF’s separate news note S24 reported more than 1,000 suspected cases and 15 deaths. Same date as Kennedy’s letter, order within the day unknown."
+samoa_2019,SO02,2019-11-22,1644,,20,,cumulative_cases,observed,https://www.who.int/docs/default-source/wpro---documents/dps/outbreaks-and-emergencies/measles-2019/measles-pacific-sitrep-20191122-docx.pdf?lang=en,Genotype D8 matched the strain circulating in New Zealand.
+samoa_2019,SO03,2019-11-26,2437,,32,,cumulative_cases,observed,https://www.who.int/docs/default-source/wpro---documents/dps/outbreaks-and-emergencies/measles-2019/measles-pacific-sitrep-20191126-docx.pdf,243 new cases reported in 24 hours.
+samoa_2019,SO04,2019-11-28,2936,,39,,cumulative_cases,observed,https://www.who.int/docs/default-source/wpro---documents/dps/outbreaks-and-emergencies/measles-2019/measles-pacific-sitrep-20191129-docx.pdf,35 reported deaths were in children under five.
+samoa_2019,SO05,2019-12-03,3881,,55,,cumulative_cases,observed,https://www.who.int/docs/default-source/wpro---documents/dps/outbreaks-and-emergencies/measles-2019/measles-pacific-sitrep-20191203-docx.pdf,50 reported deaths were in children under five.
+samoa_2019,SO06,2019-12-06,4357,,62,,cumulative_cases,observed,https://www.who.int/docs/default-source/wpro---documents/dps/outbreaks-and-emergencies/measles-2019/measles-pacific-sitrep-20191206.pdf,The report’s under-five death count and percentage do not agree. Only all-age totals are used.
+samoa_2019,SO07,2019-12-09,4693,,70,,cumulative_cases,observed,https://www.who.int/docs/default-source/wpro---documents/dps/outbreaks-and-emergencies/measles-2019/20191211-measles-pacific-who-unicef-sitrep6-updated.pdf,Report initially dated December 10.
+samoa_2019,SO08,2019-12-17,5331,,75,,cumulative_cases,observed,https://www.who.int/docs/default-source/wpro---documents/dps/outbreaks-and-emergencies/measles-2019/20191217-measles-pacific-who-unicef-sitrep7.pdf,Reporting period December 11–17. Table gives a weekly snapshot without a specific tally date.
+samoa_2019,SO09,2019-12-22,5552,,79,,cumulative_cases,observed,https://www.who.int/docs/default-source/wpro---documents/dps/outbreaks-and-emergencies/measles-2019/20191224-measles-pacific-who-unicef-sitrep8.pdf,Reported at 14:00.
+samoa_2019,SO10,2019-12-29,5675,,81,,cumulative_cases,observed,https://www.who.int/docs/default-source/wpro---documents/dps/outbreaks-and-emergencies/measles-2019/measles-pacific-who-unicef-sitrep-20200103.pdf,Counts continued after the emergency orders ended.
+samoa_2019,SO12,2020-01-19,5707,,83,,cumulative_cases,observed,https://www.who.int/docs/default-source/wpro---documents/dps/outbreaks-and-emergencies/measles-2019/20200122-measles-pacific-who-unicef-sitrep-11.pdf,Table 2 and Figure 1 use January 19. Text gives the same total on January 20 and reports 87% of deaths in children under five.
+us_pertussis,2019,2019-12-31,18617,,,,cases,observed,https://www.cdc.gov/pertussis/php/surveillance/index.html,US provisional pertussis (bacterial comparator)
+us_pertussis,2023,2023-12-31,7063,,,,cases,observed,https://www.cdc.gov/pertussis/php/surveillance/index.html,US provisional pertussis (bacterial comparator)
+us_pertussis,2024,2024-12-31,35435,,,,cases,observed,https://www.cdc.gov/pertussis/php/surveillance/index.html,US provisional pertussis (bacterial comparator)
+us_pertussis,2025,2025-12-31,28783,,,,cases,observed,https://www.cdc.gov/pertussis/php/surveillance/index.html,US provisional pertussis (bacterial comparator)
+kff_mmr_autism,2023-06,2023-06-12,65,24,75,,percent,observed,https://files.kff.org/attachment/topline-kff-health-tracking-poll-june-2026.pdf#page=4,KFF MMR-autism false claim: heard=65% endorse=24% reject=75%
+kff_mmr_autism,2025-01,2025-01-14,63,24,74,,percent,observed,https://files.kff.org/attachment/topline-kff-health-tracking-poll-june-2026.pdf#page=4,KFF MMR-autism false claim: heard=63% endorse=24% reject=74%
+kff_mmr_autism,2025-04,2025-04-15,63,25,73,,percent,observed,https://files.kff.org/attachment/topline-kff-health-tracking-poll-june-2026.pdf#page=4,KFF MMR-autism false claim: heard=63% endorse=25% reject=73%
+kff_mmr_autism,2026-05,2026-05-31,66,26,72,81,percent,observed,https://files.kff.org/attachment/topline-kff-health-tracking-poll-june-2026.pdf#page=4,KFF MMR-autism: heard=66% endorse=26% reject=72%; 81% confident MMR safe for children
+kff_vita_claim,2025-04,2025-04-15,18,19,,,percent,observed,https://files.kff.org/attachment/topline-kff-health-tracking-poll-june-2026.pdf#page=4,KFF Vitamin A prevents measles: heard=18% belief=19%
+kff_vita_claim,2025-09,2025-09-15,33,19,,,percent,observed,https://files.kff.org/attachment/topline-kff-health-tracking-poll-june-2026.pdf#page=4,KFF Vitamin A prevents measles: heard rose 18%->33% while belief flat at 19%
+kff_vita_claim,2026-05,2026-05-31,33,17,,,percent,observed,https://files.kff.org/attachment/topline-kff-health-tracking-poll-june-2026.pdf#page=4,KFF Vitamin A prevents measles: belief dipped to 17% (recovery/decay evidence)
+cod_liver_search,2025-03-04,2025-03-04,3.7,,,,index_0_100,observed,https://pmc.ncbi.nlm.nih.gov/articles/PMC13227303/,Google Trends cod liver + measles pre-interview baseline (Bischops et al. 2026)
+cod_liver_search,2025-03-05,2025-03-05,52.6,,,,index_0_100,observed,https://pmc.ncbi.nlm.nih.gov/articles/PMC13227303/,Google Trends cod liver + measles overnight surge (+48.9 pts; +38.7% YoY pediatric Vit A poison calls)

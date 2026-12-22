@@ -1,0 +1,341 @@
+<?xml version='1.0' encoding='utf-8'?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns">
+  <key id="n_label" for="node" attr.name="label" attr.type="string" />
+  <key id="n_kind" for="node" attr.name="node_kind" attr.type="string" />
+  <key id="n_layer" for="node" attr.name="layer" attr.type="string" />
+  <key id="n_reach" for="node" attr.name="reach_tier" attr.type="int" />
+  <key id="n_auth" for="node" attr.name="authority_tier" attr.type="int" />
+  <key id="n_rmet" for="node" attr.name="reach_metric" attr.type="string" />
+  <key id="n_ascope" for="node" attr.name="authority_scope" attr.type="string" />
+  <key id="n_pip" for="node" attr.name="pip_class" attr.type="string" />
+  <key id="n_origin" for="node" attr.name="origin" attr.type="string" />
+  <key id="n_src" for="node" attr.name="source_url" attr.type="string" />
+  <key id="e_rel" for="edge" attr.name="relation" attr.type="string" />
+  <key id="e_kind" for="edge" attr.name="edge_kind" attr.type="string" />
+  <key id="e_wt" for="edge" attr.name="weight" attr.type="double" />
+  <key id="e_pip" for="edge" attr.name="pip_class" attr.type="string" />
+  <key id="e_origin" for="edge" attr.name="origin" attr.type="string" />
+  <key id="e_src" for="edge" attr.name="source_url" attr.type="string" />
+  <graph id="what_spreads_community" edgedefault="directed">
+    <node id="CLM_VITA">
+      <data key="n_label">Claim: Cod liver oil / Vit A treats or prevents measles</data>
+      <data key="n_kind">claim</data>
+      <data key="n_layer">idea</data>
+      <data key="n_reach">3</data>
+      <data key="n_auth">0</data>
+      <data key="n_rmet">Search index 3.7-&gt;52.6 (Mar 4-5 2025)</data>
+      <data key="n_ascope">none</data>
+      <data key="n_pip">idea_only</data>
+      <data key="n_origin">observed</data>
+      <data key="n_src">https://pmc.ncbi.nlm.nih.gov/articles/PMC13227303/</data>
+    </node>
+    <node id="CLM_AUTISM">
+      <data key="n_label">Claim: Vaccines / MMR linked to autism</data>
+      <data key="n_kind">claim</data>
+      <data key="n_layer">idea</data>
+      <data key="n_reach">4</data>
+      <data key="n_auth">0</data>
+      <data key="n_rmet">KFF 66% heard / 26% endorse (May 2026)</data>
+      <data key="n_ascope">none</data>
+      <data key="n_pip">idea_only</data>
+      <data key="n_origin">observed</data>
+      <data key="n_src">https://www.who.int/news/item/11-12-2025-statement-gacvs-vaccines-autism</data>
+    </node>
+    <node id="CLM_BIGSCI">
+      <data key="n_label">Claim: 'Big Science' hides safe cures</data>
+      <data key="n_kind">claim</data>
+      <data key="n_layer">idea</data>
+      <data key="n_reach">4</data>
+      <data key="n_auth">0</data>
+      <data key="n_rmet">Cross-platform framing motif</data>
+      <data key="n_ascope">none</data>
+      <data key="n_pip">idea_only</data>
+      <data key="n_origin">structural_model</data>
+      <data key="n_src">https://www.youtube.com/watch?v=8b32c7uan5U</data>
+    </node>
+    <node id="STR_CURE">
+      <data key="n_label">Protecting Story 1: Supplies an easy alternative cure</data>
+      <data key="n_kind">protecting_story</data>
+      <data key="n_layer">lichen</data>
+      <data key="n_reach">3</data>
+      <data key="n_auth">0</data>
+      <data key="n_rmet">Reusable across diseases</data>
+      <data key="n_ascope">none</data>
+      <data key="n_pip">idea_only</data>
+      <data key="n_origin">structural_model</data>
+      <data key="n_src">https://pmc.ncbi.nlm.nih.gov/articles/PMC7840925/</data>
+    </node>
+    <node id="STR_TRIAL">
+      <data key="n_label">Protecting Story 2: Explains why clinical trials 'failed'</data>
+      <data key="n_kind">protecting_story</data>
+      <data key="n_layer">lichen</data>
+      <data key="n_reach">3</data>
+      <data key="n_auth">0</data>
+      <data key="n_rmet">Reusable across trials</data>
+      <data key="n_ascope">none</data>
+      <data key="n_pip">idea_only</data>
+      <data key="n_origin">structural_model</data>
+      <data key="n_src">https://fbaum.unc.edu/teaching/articles/JSPS-1996-Edwards.pdf</data>
+    </node>
+    <node id="STR_DISCREDIT">
+      <data key="n_label">Protecting Story 3: Predicts doctors will discredit it</data>
+      <data key="n_kind">protecting_story</data>
+      <data key="n_layer">lichen</data>
+      <data key="n_reach">4</data>
+      <data key="n_auth">0</data>
+      <data key="n_rmet">Converts correction into confirmation</data>
+      <data key="n_ascope">none</data>
+      <data key="n_pip">idea_only</data>
+      <data key="n_origin">structural_model</data>
+      <data key="n_src">https://xkcd.com/1664/</data>
+    </node>
+    <node id="CH_PODCAST">
+      <data key="n_label">Podcast &amp; Video Interviews (Fox Nation / Rogan / Spaces)</data>
+      <data key="n_kind">channel</data>
+      <data key="n_layer">media</data>
+      <data key="n_reach">5</data>
+      <data key="n_auth">0</data>
+      <data key="n_rmet">Multi-million views per episode</data>
+      <data key="n_ascope">none</data>
+      <data key="n_pip">idea_only</data>
+      <data key="n_origin">observed</data>
+      <data key="n_src">https://www.foxnews.com/video/6369595673112</data>
+    </node>
+    <node id="CH_SOCIAL">
+      <data key="n_label">Social Feeds &amp; Forwarded Group Chats</data>
+      <data key="n_kind">channel</data>
+      <data key="n_layer">media</data>
+      <data key="n_reach">5</data>
+      <data key="n_auth">0</data>
+      <data key="n_rmet">100M+ cumulative film post views across X</data>
+      <data key="n_ascope">none</data>
+      <data key="n_pip">idea_only</data>
+      <data key="n_origin">observed</data>
+      <data key="n_src">https://www.factcheck.org/2024/05/scicheck-who-is-bobby-kennedy-video-promotes-debunked-anti-vaccine-narratives/</data>
+    </node>
+    <node id="AMP_RFK">
+      <data key="n_label">Robert F. Kennedy Jr. (Advocate -&gt; HHS Secretary)</data>
+      <data key="n_kind">amplifier</data>
+      <data key="n_layer">bridge</data>
+      <data key="n_reach">5</data>
+      <data key="n_auth">5</data>
+      <data key="n_rmet">National media &amp; @SecKennedy reach</data>
+      <data key="n_ascope">HHS Secretary (confirmed Feb 13 2025)</data>
+      <data key="n_pip">service_capacity</data>
+      <data key="n_origin">observed</data>
+      <data key="n_src">https://www.hhs.gov/press-room/hhs-restore-public-trust-vaccines-acip.html</data>
+    </node>
+    <node id="AMP_TECH">
+      <data key="n_label">High-Reach Tech Amplifiers (Spaces / Film Shares)</data>
+      <data key="n_kind">amplifier</data>
+      <data key="n_layer">media</data>
+      <data key="n_reach">5</data>
+      <data key="n_auth">1</data>
+      <data key="n_rmet">100M+ multi-post film impressions</data>
+      <data key="n_ascope">Advisory only (no HHS statutory role)</data>
+      <data key="n_pip">idea_only</data>
+      <data key="n_origin">observed</data>
+      <data key="n_src">https://kffhealthnews.org/public-health/rfk-jr-anti-vaccine-message-tech-luminaries-silicon-valley-support/</data>
+    </node>
+    <node id="DEC_CDCWEB">
+      <data key="n_label">Decision: CDC Autism Webpage Asterisk Edit (Nov 2025)</data>
+      <data key="n_kind">decision</data>
+      <data key="n_layer">authority</data>
+      <data key="n_reach">4</data>
+      <data key="n_auth">4</data>
+      <data key="n_rmet">Federal agency website</data>
+      <data key="n_ascope">Agency editorial directive</data>
+      <data key="n_pip">idea_only</data>
+      <data key="n_origin">observed</data>
+      <data key="n_src">https://www.statnews.com/2025/11/21/rfk-jr-ordered-vaccines-autism-cdc-website-change/</data>
+    </node>
+    <node id="DEC_ACIP">
+      <data key="n_label">Decision: Removal of 17 ACIP Vaccine Advisers (Jun 2025)</data>
+      <data key="n_kind">decision</data>
+      <data key="n_layer">authority</data>
+      <data key="n_reach">3</data>
+      <data key="n_auth">5</data>
+      <data key="n_rmet">Federal advisory charter</data>
+      <data key="n_ascope">Federal committee appointment power</data>
+      <data key="n_pip">service_capacity</data>
+      <data key="n_origin">observed</data>
+      <data key="n_src">https://www.hhs.gov/press-room/hhs-restore-public-trust-vaccines-acip.html</data>
+    </node>
+    <node id="DEC_GRANTS">
+      <data key="n_label">Decision: Grant Terminations -&gt; 50+ Cancelled Dallas Clinics</data>
+      <data key="n_kind">decision</data>
+      <data key="n_layer">authority</data>
+      <data key="n_reach">2</data>
+      <data key="n_auth">5</data>
+      <data key="n_rmet">Local clinic calendars</data>
+      <data key="n_ascope">Federal grant termination authority</data>
+      <data key="n_pip">service_capacity</data>
+      <data key="n_origin">observed</data>
+      <data key="n_src">https://www.fox4news.com/news/dallas-county-layoffs-vaccination-events</data>
+    </node>
+    <node id="HLP_COURT">
+      <data key="n_label">Helper Counter: Federal Court Stay on ACIP (Mar 2026)</data>
+      <data key="n_kind">helper_counter</data>
+      <data key="n_layer">response</data>
+      <data key="n_reach">3</data>
+      <data key="n_auth">5</data>
+      <data key="n_rmet">Public judicial opinion</data>
+      <data key="n_ascope">Federal judicial review</data>
+      <data key="n_pip">service_capacity</data>
+      <data key="n_origin">observed</data>
+      <data key="n_src">https://www.govinfo.gov/content/pkg/USCOURTS-mad-1_25-cv-11916/pdf/USCOURTS-mad-1_25-cv-11916-0.pdf</data>
+    </node>
+    <node id="HLP_CLINICS">
+      <data key="n_label">Helper Counter: Local Nurses &amp; Pediatricians (TX / Dallas / Samoa)</data>
+      <data key="n_kind">helper_counter</data>
+      <data key="n_layer">response</data>
+      <data key="n_reach">2</data>
+      <data key="n_auth">3</data>
+      <data key="n_rmet">7 fixed Dallas sites + TX &amp; Samoa clinics</data>
+      <data key="n_ascope">Clinical &amp; local public-health delivery</data>
+      <data key="n_pip">disease_measured</data>
+      <data key="n_origin">observed</data>
+      <data key="n_src">https://www.dshs.texas.gov/news-alerts/texas-announces-end-west-texas-measles-outbreak</data>
+    </node>
+    <node id="HLP_SBM">
+      <data key="n_label">Helper Counter: Prebunking, SBM &amp; Vreede Satire</data>
+      <data key="n_kind">helper_counter</data>
+      <data key="n_layer">response</data>
+      <data key="n_reach">3</data>
+      <data key="n_auth">2</data>
+      <data key="n_rmet">Peer-reviewed + public science outreach</data>
+      <data key="n_ascope">Scientific consensus &amp; evidence review</data>
+      <data key="n_pip">idea_only</data>
+      <data key="n_origin">observed</data>
+      <data key="n_src">https://www.youtube.com/watch?v=8b32c7uan5U</data>
+    </node>
+    <edge id="E01" source="STR_CURE" target="CLM_VITA">
+      <data key="e_rel">supplies_remedy_for</data>
+      <data key="e_kind">lichen_protect</data>
+      <data key="e_wt">3</data>
+      <data key="e_pip">idea_only</data>
+      <data key="e_origin">structural_model</data>
+      <data key="e_src">https://pmc.ncbi.nlm.nih.gov/articles/PMC13227303/</data>
+    </edge>
+    <edge id="E02" source="STR_TRIAL" target="CLM_AUTISM">
+      <data key="e_rel">shields_from_studies</data>
+      <data key="e_kind">lichen_protect</data>
+      <data key="e_wt">3</data>
+      <data key="e_pip">idea_only</data>
+      <data key="e_origin">structural_model</data>
+      <data key="e_src">https://fbaum.unc.edu/teaching/articles/JSPS-1996-Edwards.pdf</data>
+    </edge>
+    <edge id="E03" source="STR_DISCREDIT" target="CLM_BIGSCI">
+      <data key="e_rel">turns_critique_into_proof</data>
+      <data key="e_kind">lichen_protect</data>
+      <data key="e_wt">4</data>
+      <data key="e_pip">idea_only</data>
+      <data key="e_origin">structural_model</data>
+      <data key="e_src">https://www.youtube.com/watch?v=8b32c7uan5U</data>
+    </edge>
+    <edge id="E04" source="CLM_BIGSCI" target="STR_DISCREDIT">
+      <data key="e_rel">reinforces_biofilm</data>
+      <data key="e_kind">lichen_protect</data>
+      <data key="e_wt">3</data>
+      <data key="e_pip">idea_only</data>
+      <data key="e_origin">structural_model</data>
+      <data key="e_src">https://pmc.ncbi.nlm.nih.gov/articles/PMC7840925/</data>
+    </edge>
+    <edge id="E05" source="CLM_VITA" target="CH_PODCAST">
+      <data key="e_rel">broadcast_through</data>
+      <data key="e_kind">transmission</data>
+      <data key="e_wt">4</data>
+      <data key="e_pip">idea_only</data>
+      <data key="e_origin">observed</data>
+      <data key="e_src">https://www.foxnews.com/video/6369595673112</data>
+    </edge>
+    <edge id="E06" source="CLM_AUTISM" target="CH_SOCIAL">
+      <data key="e_rel">forwarded_across</data>
+      <data key="e_kind">transmission</data>
+      <data key="e_wt">4</data>
+      <data key="e_pip">idea_only</data>
+      <data key="e_origin">observed</data>
+      <data key="e_src">https://www.factcheck.org/2024/05/scicheck-who-is-bobby-kennedy-video-promotes-debunked-anti-vaccine-narratives/</data>
+    </edge>
+    <edge id="E07" source="AMP_RFK" target="CH_PODCAST">
+      <data key="e_rel">spoke_on</data>
+      <data key="e_kind">amplification</data>
+      <data key="e_wt">5</data>
+      <data key="e_pip">idea_only</data>
+      <data key="e_origin">observed</data>
+      <data key="e_src">https://www.foxnews.com/video/6369595673112</data>
+    </edge>
+    <edge id="E08" source="AMP_TECH" target="CH_SOCIAL">
+      <data key="e_rel">amplified_reach_on</data>
+      <data key="e_kind">amplification</data>
+      <data key="e_wt">5</data>
+      <data key="e_pip">idea_only</data>
+      <data key="e_origin">observed</data>
+      <data key="e_src">https://kffhealthnews.org/public-health/rfk-jr-anti-vaccine-message-tech-luminaries-silicon-valley-support/</data>
+    </edge>
+    <edge id="E09" source="AMP_RFK" target="DEC_CDCWEB">
+      <data key="e_rel">ordered_editorial_edit</data>
+      <data key="e_kind">authority_act</data>
+      <data key="e_wt">5</data>
+      <data key="e_pip">idea_only</data>
+      <data key="e_origin">observed</data>
+      <data key="e_src">https://www.statnews.com/2025/11/21/rfk-jr-ordered-vaccines-autism-cdc-website-change/</data>
+    </edge>
+    <edge id="E10" source="AMP_RFK" target="DEC_ACIP">
+      <data key="e_rel">removed_17_advisers</data>
+      <data key="e_kind">authority_act</data>
+      <data key="e_wt">5</data>
+      <data key="e_pip">service_capacity</data>
+      <data key="e_origin">observed</data>
+      <data key="e_src">https://www.hhs.gov/press-room/hhs-restore-public-trust-vaccines-acip.html</data>
+    </edge>
+    <edge id="E11" source="AMP_RFK" target="DEC_GRANTS">
+      <data key="e_rel">hhs_terminated_grants</data>
+      <data key="e_kind">authority_act</data>
+      <data key="e_wt">5</data>
+      <data key="e_pip">service_capacity</data>
+      <data key="e_origin">observed</data>
+      <data key="e_src">https://www.fox4news.com/news/dallas-county-layoffs-vaccination-events</data>
+    </edge>
+    <edge id="E12" source="CH_PODCAST" target="CH_SOCIAL">
+      <data key="e_rel">clipped_and_forwarded</data>
+      <data key="e_kind">transmission</data>
+      <data key="e_wt">4</data>
+      <data key="e_pip">idea_only</data>
+      <data key="e_origin">observed</data>
+      <data key="e_src">https://pmc.ncbi.nlm.nih.gov/articles/PMC13227303/</data>
+    </edge>
+    <edge id="E13" source="HLP_COURT" target="DEC_ACIP">
+      <data key="e_rel">stayed_13_appointments</data>
+      <data key="e_kind">helper_check</data>
+      <data key="e_wt">5</data>
+      <data key="e_pip">service_capacity</data>
+      <data key="e_origin">observed</data>
+      <data key="e_src">https://www.govinfo.gov/content/pkg/USCOURTS-mad-1_25-cv-11916/pdf/USCOURTS-mad-1_25-cv-11916-0.pdf</data>
+    </edge>
+    <edge id="E14" source="HLP_CLINICS" target="DEC_GRANTS">
+      <data key="e_rel">kept_fixed_sites_open</data>
+      <data key="e_kind">helper_check</data>
+      <data key="e_wt">4</data>
+      <data key="e_pip">service_capacity</data>
+      <data key="e_origin">observed</data>
+      <data key="e_src">https://www.keranews.org/health-wellness/2025-04-02/dallas-county-vaccination-funding-cuts?_amp=true</data>
+    </edge>
+    <edge id="E15" source="HLP_SBM" target="STR_DISCREDIT">
+      <data key="e_rel">prebunks_protective_triad</data>
+      <data key="e_kind">helper_check</data>
+      <data key="e_wt">4</data>
+      <data key="e_pip">idea_only</data>
+      <data key="e_origin">observed</data>
+      <data key="e_src">https://www.science.org/doi/10.1126/sciadv.abo6254</data>
+    </edge>
+    <edge id="E16" source="HLP_SBM" target="CLM_AUTISM">
+      <data key="e_rel">publishes_cohort_evidence</data>
+      <data key="e_kind">helper_check</data>
+      <data key="e_wt">4</data>
+      <data key="e_pip">idea_only</data>
+      <data key="e_origin">observed</data>
+      <data key="e_src">https://www.who.int/news/item/11-12-2025-statement-gacvs-vaccines-autism</data>
+    </edge>
+  </graph>
+</graphml>

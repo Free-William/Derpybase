@@ -1,6 +1,6 @@
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | [Mind Palace](mind-palace.md) | [Derpish](derpish.md) | **Studio** | [Enterprise](enterprise.md) | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
+| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | [Brain Carnival](mind-palace.md) | [Derpish](derpish.md) | **Studio** | [Enterprise](enterprise.md) | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
@@ -59,6 +59,7 @@
 | [DERPYBase Studio](../docs/24-studio-in-depth.md) | Fields, Build, dashboards, the pipeline and the architecture over one semantic layer |  |
 | [The viz kit](../semantic-layer/ux/viz/) | The default viewer's charts: every semantic-layer element is itself a viz, and Studio, Selves and team views draw with it | [Core](core.md) |
 | [Semantic layer engine](../docs/12-the-semantic-layer.md) | Planner, relationships, transposing and result states: every architecture joined by keys, no cubes | [Core](core.md), [Enterprise](enterprise.md) |
+| [The definition asks](../modules/definition-asks/README.md) | When two rules give the same count but name different people, compare the disputed cases and save which rule fits |  |
 | [Adaptive UX](../semantic-layer/ux/adapt/README.md) | A good default workspace that reshapes itself to the task, as rows |  |
 | [The Flows tab](../semantic-layer/ux/flow/README.md) | Map, bubbles, Sankey, alluvial, moving dots and networks from one set of rows |  |
 | [Patient journeys](../docs/27-patient-journeys.md) | The dot-flow viz type: journeys on an abstract care map | [Enterprise](enterprise.md) |
@@ -66,7 +67,7 @@
 | [Swatch](../modules/swatch/) | Palette checks: contrast and colour-blind safety |  |
 | [Hojak marks](../modules/hojak/README.md) | Logos and icons drawn from rows after the Korean folk tiger-and-magpie paintings, contrast-checked on both grounds |  |
 | [The usability floor](../testing/usability/README.md) | Never less than Tableau or Power BI, never more clicks; measured by a probe, not a screenshot |  |
-| [Derpy Desktop](../modules/desktop/README.md) | Studio in its own window and your own Derpy in the tray, each face made of rows | [Mind Palace](mind-palace.md) |
+| [Derpy Desktop](../modules/desktop/README.md) | Studio in its own window and your own Derpy in the tray, each face made of rows | [Brain Carnival](mind-palace.md) |
 | [Starters](../starters/README.md) | Eleven small doorways, each with a sample, a first result and one refusal |  |
 | [Groovy](../modules/groovy/loft/README.md) | A full music studio made of rows: arrangement, mixer, routing, instruments and effects, played with Studio's own voices |  |
 | [Six apps made of rows](../apps/rowapp/packs/) | CRM, data catalog, equipment loans, finance close, service desk and work tracking, about 50 lines of CSV each |  |

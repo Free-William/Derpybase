@@ -28,7 +28,7 @@ def _read(root, name):
 
 
 def load(root):
-    return {n: _read(root, n + '.csv') for n in ('diagrams', 'nodes', 'groups', 'edges')}
+    return {n: _read(root, n + '.csv') for n in ('diagrams', 'nodes', 'groups', 'edges', 'tiles')}
 
 
 def problems(rows):
@@ -46,6 +46,31 @@ def problems(rows):
         if e['route'] not in ('down', 'up', 'loop'): out.append(f'edge {e["from"]}->{e["to"]}: unknown route {e["route"]}')
     for d in ids:
         if not any(n['diagram'] == d for n in rows['nodes']): out.append(f'diagram {d} has no nodes')
+    occupied, placed = {}, {}
+    tiled = {'map'}
+    for line, tile in enumerate(rows['tiles'], 2):
+        d, node = tile['diagram'], tile['node']
+        tiled.add(d)
+        label = f'tiles.csv row {line} ({d}/{node})'
+        if (d, node) not in nodes:
+            out.append(f'{label}: unknown node')
+        if (d, node) in placed:
+            out.append(f'{label}: repeats {placed[d, node]}')
+        placed[d, node] = label
+        try:
+            y, x = int(tile['line']), int(tile['slot'])
+        except (TypeError, ValueError):
+            y = x = -1
+        if min(y, x) < 0:
+            out.append(f'{label}: line and slot must be nonnegative integers')
+            continue
+        if (d, y, x) in occupied:
+            out.append(f'{label}: shares ({y}, {x}) with {occupied[d, y, x]}')
+        occupied[d, y, x] = label
+    for n in rows['nodes']:
+        key = n['diagram'], n['id']
+        if key[0] in tiled and n.get('link') and key not in placed:
+            out.append(f'tiles.csv: missing placement for {key[0]}/{key[1]}')
     return out
 
 
@@ -261,8 +286,10 @@ def _strip(slots, links_between):
 def tiles(root, diagram='map', base=''):
     """Return ({path: svg}, html) for the clickable tile form of one diagram. base prefixes image paths in the html."""
     rows = load(root)
-    with open(os.path.join(root, 'pages', 'diagrams', 'rows', 'tiles.csv'), newline='', encoding='utf-8') as f:
-        place = [t for t in csv.DictReader(f) if t['diagram'] == diagram]
+    bad = problems(rows)
+    if bad:
+        raise ValueError('\n'.join(bad))
+    place = [t for t in rows['tiles'] if t['diagram'] == diagram]
     with open(os.path.join(root, 'pages', 'rows', 'things.csv'), newline='', encoding='utf-8') as f:
         paths = {t['id']: t['path'] for t in csv.DictReader(f)}
     nodes = {n['id']: n for n in rows['nodes'] if n['diagram'] == diagram}

@@ -405,7 +405,7 @@ def record_delivery(mapping_path, source, stream, rec, learned_at):
     if any((d["stream"], d["source"], d["digest"]) == (row["stream"], row["source"], row["digest"]) and d["digest"] for d in have):
         return
     new = not os.path.exists(path)
-    with open(path, "a", newline="") as f:
+    with open(path, "a", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=DELIVERY_FIELDS, lineterminator="\n")
         if new:
             w.writeheader()
@@ -416,7 +416,7 @@ def read_deliveries(mapping_path):
     path = deliveries_path(mapping_path)
     if not os.path.exists(path):
         return []
-    with open(path, newline="") as f:
+    with open(path, newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
@@ -492,7 +492,7 @@ def promote(mapping_path, target, store_path, by="a person", learned_at=ioc.NOW,
 
 def read_levels(path=None):
     """The priority levels a column can sit at (levels.csv): rows, so a team can add one (a surface, a partition)."""
-    with open(path or os.path.join(HERE, "levels.csv"), newline="") as f:
+    with open(path or os.path.join(HERE, "levels.csv"), newline="", encoding="utf-8") as f:
         return sorted(csv.DictReader(f), key=lambda r: int(r["order"]))
 
 
@@ -609,7 +609,8 @@ def main(argv=None):
             previous = ioc.read_mapping(path)
             rows = plan(streams, store, previous=previous)
             ioc.append_mapping(path, [r for r in rows if previous.get((r["stream"], r["column"])) != r])
-            open(os.path.join(args.out, "review.md"), "w").write(review_md(streams, rows, args.source))
+            with open(os.path.join(args.out, "review.md"), "w", encoding="utf-8") as f:
+                f.write(review_md(streams, rows, args.source))
             st = Counter(r["status"] for r in rows)
             print("planned %d columns in %d streams: %d approved (declared), %d proposed -> %s"
                   % (len(rows), len(streams), st["approved"], st["proposed"], path))

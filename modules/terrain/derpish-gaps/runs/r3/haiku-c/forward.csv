@@ -1,0 +1,156 @@
+model,node,reply
+claude-haiku-c,n01,"rows of file(""claims""; ""new"")
+once(#1)
+group(#2; ""hospital"")
+count each(#3)
+every(""month""; #4)
+missing: keeping only readmissions within 30 days of discharge (no word tests two dates against a day limit)"
+claude-haiku-c,n02,"missing: today's date and whether this month's file has landed by the 5th
+rows of file(""claims""; ""this month"")
+rows of file(""claims""; ""last month"")
+is empty(#1)
+not(#3)
+either(#4; #1; #2)
+either(#3; with(""dashboard""; ""status""; ""stale""); ""dashboard"")"
+claude-haiku-c,n03,"ask(""Priya""; ""check the totals against finance"")
+is within(""totals""; ""finance totals""; ""1%"")
+not(#2)
+either(#3; as it was at(""published""; ""last published version""); ""published"")
+missing: publishing the version (no word publishes, so ""before publishing"" has no step)"
+claude-haiku-c,n04,"missing: recording who approved each publish and when (no word records an approval or a time)
+missing: keeping that record in a log so it can be audited later (no word writes a log)"
+claude-haiku-c,n05,"field(""hospitals""; ""discharges"")
+at least(#1; 50)
+keep(""hospitals""; #2)
+field(""hospitals""; ""readmissions"")
+divide each(#4; #1)
+in order of(#3; #5)
+last n of(#6; 10)
+tell(""you""; #7)"
+claude-haiku-c,n06,"field(""sites""; ""families last week"")
+missing: splitting the donated boxes across the three sites (share out only splits money in cents, not boxes)
+every(""Saturday""; #1)"
+claude-haiku-c,n07,"is(""site""; ""closed for the holiday"")
+not(#1)
+keep(""sites""; #2)
+missing: sending a closed site's share to the nearest open site (no word finds the nearest site or moves a share)"
+claude-haiku-c,n08,"field(""site leads""; ""number"")
+tell(""site lead""; #1)
+each(""site leads""; #2)
+by(#3; ""Friday noon"")"
+claude-haiku-c,n09,"wait for(""lead confirmation""; 1)
+came in time(#1; 1)
+not(#2)
+missing: calling the lead instead (no word places a call)"
+claude-haiku-c,n10,"field(""students""; ""quiz scores"")
+last n of(#1; 3)
+smallest of(#2)
+missing: dropping the lowest of the last three quiz scores and averaging the other two (no word removes one value from a list)"
+claude-haiku-c,n11,"field(""students""; ""quiz scores"")
+average of(#1)
+missing: leaving out a missed quiz instead of counting it as zero (no word tells a missed quiz from a zero)"
+claude-haiku-c,n12,"field(""students""; ""score"")
+more than(#1; 70)
+share where(""students""; #2)
+more than(#3; 0.5)
+not(#4)
+either(#5; ""most students are not above 70""; ""nothing"")
+tell(""you""; #6)"
+claude-haiku-c,n13,"field(""students""; ""score"")
+average of(#1)
+rounded to(#2; 1)
+missing: showing the averages as percents (no word writes a value as a percent)
+tell(""you""; #3)"
+claude-haiku-c,n14,"field(""purchases""; ""customer"")
+field(""purchases""; ""date"")
+year of(#2)
+missing: picking out customers who bought last year but nothing this year (no word takes the difference between two sets of rows or tests a row's year)"
+claude-haiku-c,n15,"count(""customers"")
+is(#1; 200)
+tell(""you""; #2)
+missing: which list ""them"" means (no earlier list in this request)
+missing: how close ""about"" must be to 200 (no tolerance is given)"
+claude-haiku-c,n16,"field(""customers""; ""spending"")
+read cents(""$500"")
+more than(#1; #2)
+keep(""customers""; #3)
+field(""customers""; ""unsubscribed"")
+not(#5)
+keep(#4; #6)
+tell(#7; ""10% off code"")
+missing: emailing them (no word sends an email)
+missing: creating the 10% off code (no word makes a discount code)"
+claude-haiku-c,n17,"try each(""subject lines""; ""the list""; ""opens"")
+missing: putting half the list on each subject line (share out only splits cents)
+wait for(""a week""; 7)
+largest of(#1)"
+claude-haiku-c,n18,"hand to(""Codex""; ""build the fix"")
+hand to(""Gemini""; ""review the fix"")
+missing: having the review done blind (no word makes a review blind)
+both(""tests pass""; ""review passes"")
+either(#3; ""merge the fix""; ""do not merge"")
+then(#2; #4)"
+claude-haiku-c,n19,"is(""the review""; ""a problem"")
+ask(""Will""; ""the problem"")
+either(#1; #2; ""continue"")
+missing: sending the fix back to Codex when the review finds a problem, at most twice (no word repeats a hand-off with a limit and a check)"
+claude-haiku-c,n20,"each(""both boxes""; ""run the tests"")
+missing: running on both boxes at the same time (then runs steps one after another; no word runs in parallel)
+missing: a time limit for waiting on both boxes to finish (wait for needs a number of days)"
+claude-haiku-c,n21,"is(""the merge""; ""broken"")
+as it was at(""the code""; ""before the merge"")
+either(#1; #2; ""the code"")
+missing: reopening the task (no word reopens a task)"
+claude-haiku-c,n22,"unsure as(""cannot judge""; ""whether the blind review catches style problems"")"
+claude-haiku-c,n23,"field(""members""; ""months enrolled last year"")
+at least(#1; 11)
+keep(""members""; #2)
+count(#3)"
+claude-haiku-c,n24,"field(""enrollment spans""; ""end date"")
+field(""enrollment spans""; ""start date"")
+days between(#1; #2)
+at least(45; #3)
+missing: treating a gap of up to 45 days between spans as still enrolled (no word fills a gap between spans)"
+claude-haiku-c,n25,"is(""state file""; ""the same as our enrollment"")
+not(#1)
+either(#2; ""state file""; ""enrollment"")
+missing: keeping both the state file and our enrollment (put together joins lists and keeps a shared thing only once)
+missing: explaining the difference between the two (no word compares them and explains)"
+claude-haiku-c,n26,"rows of file(""claims""; ""latest"")
+count(#1)
+as it was at(#2; ""last run"")
+minus(#2; #3)
+tell(""you""; #4)
+every(""quarter""; #5)
+missing: rerunning as late claims come in (no word waits for new claims to arrive)"
+claude-haiku-c,n27,"when(""the party reaches the river bank""; ""roll for danger"")
+missing: a weasel ambush happening only on a match of the roll (no word rolls dice or tests a roll for a match)"
+claude-haiku-c,n28,"field(""players""; ""knocked out"")
+not(#1)
+keep(""players""; #2)
+next after(#3; ""current player"")
+missing: keeping track of whose turn it is between turns (no word stores a turn)"
+claude-haiku-c,n29,"as it was at(""the dice roll""; ""before the last roll"")"
+claude-haiku-c,n30,"first n of(""bars""; 8)
+missing: bringing the drums in after those 8 bars (no word starts a track)
+missing: fading the bass in over 4 bars (no word changes a level over time)"
+claude-haiku-c,n31,"every nth(""chorus plays""; 4)
+until(""the end""; ""play the chorus"")
+missing: dropping the snare on every fourth chorus (no word removes one part of a sound)"
+claude-haiku-c,n32,"as it was at(""the version""; ""before the tempo change"")"
+claude-haiku-c,n33,"field(""meeting notes""; ""action items"")
+field(""action items""; ""owner"")
+field(""action items""; ""due date"")
+tell(""you""; #1)
+missing: summarizing the meeting notes (no word condenses text)"
+claude-haiku-c,n34,"field(""action items""; ""due date"")
+day before(#1)
+day before(#2)
+field(""action items""; ""owner"")
+remind(#4; ""the due date""; #3)"
+claude-haiku-c,n35,"missing: today's date (no word gives the current day, so overdue cannot be judged)
+field(""items""; ""due date"")
+is before(#1; ""today"")
+keep(""items""; #2)
+in order of(#3; ""overdue"")
+with(#4; ""colour""; ""red"")"

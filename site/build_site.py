@@ -13,7 +13,10 @@ Nothing on the landing page is typed twice:
     loads (site/test_evidence_scope.py checks that).
 The Studio pages themselves are copied as committed (they are rebuilt from the store by their bridges).
 
+The other apps (site/apps.csv) are built where a row says how (clang + wasm-ld, DuckDB, numpy) and staged in _apps/.
+
 Run from the repository root:   python3 site/build_site.py [out_dir]     (needs node on PATH)
+                                python3 site/build_site.py --apps-only [--no-build]   (stage _apps/ only, for the Space)
 Pages passes --allow-stale to publish a status message without figures when verification fails.
 """
 import csv
@@ -33,11 +36,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UX = os.path.join(ROOT, "semantic-layer", "ux")
 PAGES = ["studio.html", "pipeline.html", "explain.html", "architecture.html", "tall_table.html"]
 GROOVY = "groovy.html"
-# Apps that are folders of files rather than one page (site/apps.csv): copied whole, minus tests, recorders and
-# build scripts, so their relative links (../feel/, ../voice/) keep working. Rows with a title get a landing link.
+# Apps that are folders of files rather than one page (site/apps.csv). Rows with a `build` are made first (into their
+# `dir`, usually _build/<key>/); then every folder is staged into _apps/<as or folder name>/, minus tests, recorders,
+# build scripts and the row's own `leave` patterns. The site and the Hugging Face Space both ship _apps/ as staged, so
+# relative links between apps (../feel/, ../voice/) keep working in both. A build that fails drops only its own row.
 APPS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "apps.csv")
-SKIP = shutil.ignore_patterns("test_*", "record_*", "smoke_*", "*.py", "*.sh", "__pycache__", "proposals", "clips",
-                              "mutants.csv", "mutate.csv", "*.mp4", "*.gif")
+STAGE = os.path.join(ROOT, "_apps")
+SKIP = ("test_*", "record_*", "smoke_*", "*.py", "*.sh", "__pycache__", "proposals", "clips", "mutants.csv", "mutate.csv",
+        "*.mp4", "*.gif", ".cache", "out", "runs")
 
 
 def apps():
@@ -45,18 +51,68 @@ def apps():
         return list(csv.DictReader(f))
 
 
-def apps_html():
-    links = " · ".join('<a href="%s" title="%s">%s</a>' % (html.escape(a["link"]), html.escape(a["what"]), html.escape(a["title"]))
-                       for a in apps() if a["title"])
-    return '<p class="codelink">Also running here: %s</p>' % links
+def folder(a):
+    """The name an app's folder is served under: its `as`, else the folder's own name."""
+    return a.get("as") or os.path.basename(a["dir"])
 
 
-def copy_apps(out):
+def run_build(a):
+    """Run a row's build commands (separated by ';') from the repository root. True when every one succeeded."""
+    os.makedirs(os.path.join(ROOT, a["dir"]), exist_ok=True)
+    for cmd in filter(None, (c.strip() for c in a["build"].split(";"))):
+        argv = cmd.split()
+        if argv[0] in ("python", "python3"):
+            argv[0] = sys.executable
+        try:
+            subprocess.run(argv, cwd=ROOT, check=True, stdout=subprocess.DEVNULL, timeout=600)
+        except (subprocess.SubprocessError, OSError) as e:
+            print("app %s: build failed at `%s` (%s); the site deploys without it" % (a["key"], cmd, type(e).__name__))
+            return False
+    return True
+
+
+def stage_apps(build=True):
+    """Build and stage every app folder into _apps/. Returns the rows that are there (code rows always are)."""
+    shutil.rmtree(STAGE, ignore_errors=True)
+    os.makedirs(STAGE)
+    ok = []
     for a in apps():
         if a["dir"]:
-            shutil.copytree(os.path.join(ROOT, a["dir"]), os.path.join(out, os.path.basename(a["dir"])), ignore=SKIP)
-        if a["link"]:
-            assert os.path.exists(os.path.join(out, a["link"].split("?")[0])), "app page missing: " + a["link"]
+            if a["build"] and build and not run_build(a):
+                continue
+            src = os.path.join(ROOT, a["dir"])
+            if not os.path.isdir(src):
+                print("app %s: %s is missing; skipped" % (a["key"], a["dir"]))
+                continue
+            leave = [p for p in a.get("leave", "").split("|") if p]
+            shutil.copytree(src, os.path.join(STAGE, folder(a)), ignore=shutil.ignore_patterns(*SKIP, *leave))
+        if a["link"] and not a["link"].startswith("https://"):
+            if not os.path.exists(os.path.join(STAGE, a["link"].split("?")[0].split("#")[0])):
+                print("app %s: page %s missing after staging; skipped" % (a["key"], a["link"]))
+                if a["dir"]:
+                    shutil.rmtree(os.path.join(STAGE, folder(a)), ignore_errors=True)
+                continue
+        ok.append(a)
+    return ok
+
+
+def apps_html(rows):
+    """The hero line (a jump to the list) and the list itself: apps running on this site, then new parts in the code."""
+    live = [a for a in rows if a["title"] and a["kind"] == "app"]
+    code = [a for a in rows if a["title"] and a["kind"] == "code"]
+    line = '<p class="codelink">Also running here: <a href="#more">%s</a></p>' % (
+        "%d more apps and demos" % len(live) if len(live) != 1 else "one more app")
+
+    def card(a, ext):
+        return ('<a class="app" href="%s"%s><b>%s</b><span>%s</span></a>'
+                % (html.escape(a["link"]), ' rel="noopener"' if ext else "", html.escape(a["title"]), html.escape(a["what"])))
+    more = ('<div class="apps">%s</div>' % "".join(card(a, False) for a in live))
+    if code:
+        more += ('<h3 style="margin-top:28px">In the code</h3><div class="apps code">%s</div>'
+                 % "".join(card(a, True) for a in code))
+    return line, more
+
+
 IMAGES = ["card-snap.png", "card-states.png", "card-export.png", "tall-table-tower.gif"]
 GROUPS = [("view", "Views"), ("calc", "Calculations"), ("feature", "Features")]
 LEVEL_WORD = {"native": "built in", "extension": "add-on or extra file", "drawn": "drawn by us"}
@@ -202,8 +258,10 @@ def evidence_panel(allow_stale=False):
 def main(out):
     src = open(os.path.join(ROOT, "site", "index.html"), encoding="utf-8").read()
     panel = evidence_panel("--allow-stale" in sys.argv)
-    page = (src.replace("<!--NATIVE-->", (nt := native_table(native()))[0]).replace('>Show all</button>', f' data-all="Show all {nt[1]}">Show all {nt[1]}</button>').replace("<!--EVIDENCE-->", panel).replace("<!--HERO-->", hero_html()).replace("<!--APPS-->", apps_html()))
-    for marker in ("<!--NATIVE-->", "<!--EVIDENCE-->", "<!--HERO-->", "<!--APPS-->"):
+    rows = stage_apps()
+    line, more = apps_html(rows)
+    page = (src.replace("<!--NATIVE-->", (nt := native_table(native()))[0]).replace('>Show all</button>', f' data-all="Show all {nt[1]}">Show all {nt[1]}</button>').replace("<!--EVIDENCE-->", panel).replace("<!--HERO-->", hero_html()).replace("<!--APPS-->", line).replace("<!--MORE-->", more))
+    for marker in ("<!--NATIVE-->", "<!--EVIDENCE-->", "<!--HERO-->", "<!--APPS-->", "<!--MORE-->"):
         assert marker not in page, marker
     if os.path.exists(out):
         shutil.rmtree(out)
@@ -211,7 +269,8 @@ def main(out):
     open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(page)
     for p in PAGES:
         shutil.copy(os.path.join(UX, p), os.path.join(out, p))
-    copy_apps(out)
+    for name in os.listdir(STAGE):
+        shutil.copytree(os.path.join(STAGE, name), os.path.join(out, name))
     # Groovy inside Studio: the same Studio page with the Groovy workspace added, built here so it is never stale.
     # It sits beside studio.html, so Studio's own relative links keep working. groovy.html?groovy opens on the workspace.
     subprocess.run([sys.executable, os.path.join(ROOT, "modules", "groovy", "loft", "build.py"), "--studio"], cwd=ROOT, check=True,
@@ -255,5 +314,9 @@ def main(out):
 
 
 if __name__ == "__main__":
+    if "--apps-only" in sys.argv:   # the Space deploy: build and stage _apps/ only (the Dockerfile copies it)
+        # --no-build stages only the rows that need no build (the sandbox check of what the Space upload holds)
+        print("staged in _apps/:", ", ".join(a["key"] for a in stage_apps(build="--no-build" not in sys.argv) if a["dir"]))
+        sys.exit(0)
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     main(args[0] if args else os.path.join(ROOT, "_site"))

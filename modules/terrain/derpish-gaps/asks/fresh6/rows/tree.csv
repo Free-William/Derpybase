@@ -1,0 +1,121 @@
+node,parent,hop,persona,ask,p
+D6011,,1,Bell tuner,Which bells sounded flat at dawn on Sunday? Leave practice strikes out.,1
+D6012,D6011,2,Bell tuner,"For each of those, how many cents low was the first strike?",1
+D6013,D6012,3,Bell tuner,Did any recover by noon without a tuning cut?,1
+D6014,D6011,2,Bell tuner,"Pair the noon recording with the dawn one for each bell, even if one file is missing.",1
+D6015,D6014,3,Bell tuner,"Play each pair quieter take first, at its original speed.",1
+D6016,D6015,4,Bell tuner,"If I mark a pair doubtful, keep both takes out of the recital mix.",1
+D6021,,1,Lace conservator,"Find cuffs with broken picots along the outside edge, skipping replicas.",1
+D6022,D6021,2,Lace conservator,How many breaks per ten centimetres of surviving edge on each cuff?,1
+D6023,D6022,3,Lace conservator,Show me the worst one beside its intake photo.,1
+D6024,D6023,4,Lace conservator,Trace new breaks in blue on a copy and leave the intake image untouched.,1
+D6025,D6024,5,Lace conservator,"Where two breaks meet, ask me before combining them.",1
+D6026,D6021,2,Lace conservator,Make a treatment slip per cuff without the lender's name.,1
+D6031,,1,Falconer,"On yesterday's flights, find hawks that left the ridge before the lure moved.",1
+D6032,D6031,2,Falconer,How far from the glove was each bird at that instant?,1
+D6033,D6032,3,Falconer,Ignore fixes more than five seconds old and show gaps as gaps.,1
+D6034,D6033,4,Falconer,Replay the first return from above at half speed with the glove in the centre.,1
+D6035,D6034,5,Falconer,Pause when the bird first comes within six metres.,1
+D6036,D6035,6,Falconer,Send just that frame to my apprentice after I approve it.,1
+D6041,,1,Lock keeper,"List eastbound boats still below lock seven at dusk, longest hull first.",1
+D6042,D6041,2,Lock keeper,Which two could share a chamber with a metre to spare end to end?,1
+D6043,D6042,3,Lock keeper,Keep boats carrying fuel on their own even if they fit.,1
+D6044,D6043,4,Lock keeper,Draw the next three lockings in order and put the water used under each one.,1
+D6045,D6044,5,Lock keeper,"If the upper gate sticks, freeze the queue but let me edit notes.",1
+D6046,D6045,6,Lock keeper,"After it clears, resume from the last confirmed passage.",1
+D6051,,1,Type founder,Which lowercase sorts from today's casting have a nick on the wrong side?,1
+D6052,D6051,2,Type founder,Break those counts down by mould and body size.,1
+D6053,D6052,3,Type founder,Where did the defect rate double relative to the previous pour?,1
+D6054,D6051,2,Type founder,"Print a proof of each suspect letter twice, once upright and once inverted.",1
+D6055,D6054,3,Type founder,Circle the ones that look identical both ways.,1
+D6056,D6055,4,Type founder,Keep their trays on hold until a second caster signs.,1
+D6061,,1,Ice core archivist,"Show sections from borehole K where the ash band crosses a saw cut, shallowest first.",1
+D6062,D6061,2,Ice core archivist,Do the two halves agree on band thickness to within a millimetre?,1
+D6063,D6062,3,Ice core archivist,"If either half is missing, label the comparison incomplete.",1
+D6064,D6061,2,Ice core archivist,Plot thickness against depth with zero at the top and a break at every missing section.,1
+D6065,D6064,3,Ice core archivist,Let me switch to age without moving the selected band off screen.,1
+D6066,D6065,4,Ice core archivist,Export the visible interval with both scales in separate columns.,1
+D6071,,1,Piano technician,Find grand pianos where a black key sticks on the second soft repetition.,1
+D6072,D6071,2,Piano technician,Which keys did that on both visits?,1
+D6073,D6072,3,Piano technician,How much did their return time change after easing the bushings?,1
+D6074,D6071,2,Piano technician,"Make a keyboard map, shading slower returns darker and leaving untested keys hatched.",1
+D6075,D6074,3,Piano technician,Tap a key to hear its two tests in visit order.,1
+D6076,D6075,4,Piano technician,Let me mute the playback with the space bar without losing my place.,1
+D6081,,1,Cave surveyor,Find loops closed last weekend whose vertical error exceeds two metres.,1
+D6082,D6081,2,Cave surveyor,Which leg in each of those loops has the steepest downhill slope?,1
+D6083,D6082,3,Cave surveyor,Check whether reversing that leg alone would reduce the mismatch.,1
+D6084,D6083,4,Cave surveyor,Overlay the trial route in dots on the original plan and pin the entrance in place.,1
+D6085,D6084,5,Cave surveyor,Hide station names near the bat roost on public copies.,1
+D6086,D6085,6,Cave surveyor,Can I undo that redaction on one copy without rebuilding the survey?,1
+D6091,,1,Sail cutter,"Lay out the triangular panels for the staysail on the narrower roll, grain running lengthwise.",1
+D6092,D6091,2,Sail cutter,How many metres would I save by turning alternate panels end for end?,1
+D6093,D6092,3,Sail cutter,No seam allowance may overlap a chalked flaw.,1
+D6094,D6091,2,Sail cutter,Move the smallest panel clear of the flaw and show the extra waste in square centimetres.,1
+D6095,D6094,3,Sail cutter,"If there's a tie, move the one nearest the selvage.",1
+D6096,D6095,4,Sail cutter,Save this as a dated trial without replacing the cutting sheet.,1
+D6101,,1,Stop motion animator,Find frames in take four where the puppet's left eye jumps while the head stays still.,1
+D6102,D6101,2,Stop motion animator,How far did the pupil move in pixels between adjacent exposures?,1
+D6103,D6102,3,Stop motion animator,Flag only jumps that reverse on the very next exposure.,1
+D6104,D6103,4,Stop motion animator,Loop three frames on either side of each flag with the flagged frame held twice as long.,1
+D6105,D6104,5,Stop motion animator,Show the previous pose faintly over the current one.,1
+D6106,D6105,6,Stop motion animator,"When I accept a fix, clear just that flag and keep the loop running.",1
+f6g01,,0,marine-buoy-tender,"List every coastal channel buoy whose solar battery bank dropped below 11.8 volts during the last 14 days, sorted from lowest voltage up.",1.0
+f6g02,,0,marine-buoy-tender,"Count active lightstations by headland district where the foghorn compressor missed its monthly pressure check, and flag any district with two or more overdue.",1.0
+f6g03,,0,marine-buoy-tender,Match each offshore spar buoy against the chain inspection ledger and show those whose upper mooring shackle lost more than 12 percent of original thickness.,1.0
+f6g04,,0,marine-buoy-tender,"Compare average lantern flash-rhythm drift before and after winter ice-buoy swaps across outer harbor approaches, excluding buoys struck by vessel traffic.",1.0
+f6g05,,0,marine-buoy-tender,Put any unlit reef beacon on urgent dispatch for the tender crew unless the district engineer already logged a storm deferral with a weather reason.,1.0
+f6g06,,0,seismic-field-tech,Find all broadband seismograph vaults whose GPS clock drift exceeded 5 milliseconds on at least three days this month.,1.0
+f6g07,,0,seismic-field-tech,"Show the top six borehole geophone stations by telemetry packet loss rate over the past 72 hours, along with their last battery swap date.",1.0
+f6g08,,0,seismic-field-tech,"For each mountain seismic subnet, calculate the median background noise floor at night and note any station that went silent for over 6 hours.",1.0
+f6g09,,0,seismic-field-tech,Flag vault sensors whose tilt angle shifted by more than 0.4 degrees since the spring thaw inspection and assign a re-leveling ticket to the regional crew.,1.0
+f6g10,,0,seismic-field-tech,"Hold automatic tremor alerts from any newly installed station until the duty seismologist approves its calibration trace, noting the station serial number.",1.0
+f6g11,,0,neon-tube-bender,List every custom glass sign order whose vacuum manifold failed to reach 4 torr during bombarding in the past two weeks.,1.0
+f6g12,,0,neon-tube-bender,Sum total mercury dose milligrams and argon fill counts by phosphor coating color across all cold-weather outdoor tube runs this quarter.,1.0
+f6g13,,0,neon-tube-bender,Find electrode batches where more than 8 percent of sealed glass units developed dark spots during the 24-hour burn-in rack test.,1.0
+f6g14,,0,neon-tube-bender,Compare average transformer draw in milliamps between ruby-red neon tubes and powder-coated green argon tubes of the same diameter.,1.0
+f6g15,,0,neon-tube-bender,Quarantine any cracked vintage theater letter from re-pumping if the glassmaker marks its lead glass as too brittle for ribbon-burner annealing.,1.0
+f6g16,,0,hyperbaric-life-support,Show all saturation diving runs where chamber carbon-dioxide scrubber sodalime canisters exceeded 18 hours of use without a logged changeout.,1.0
+f6g17,,0,hyperbaric-life-support,Compute the average heliox oxygen fraction and minimum umbilical hot-water temperature per bell sortie over the last 30 days.,1.0
+f6g18,,0,hyperbaric-life-support,Rank commercial decompression schedules by total hold duration and list any run where a medical lock transfer paused the descent clock.,1.0
+f6g19,,0,hyperbaric-life-support,Join diver pressure logs with pre-dive gas cylinder certificates to catch any heliox quad filled more than 60 days before deployment.,1.0
+f6g20,,0,hyperbaric-life-support,Block chamber blowdown clearance whenever chamber humidity exceeds 75 percent unless the diving medical officer signs a written waiver with standby oxygen ready.,1.0
+f6g21,,0,master-milliner,"List bespoke rabbit-fur felt hats waiting on cedar steam blocks longer than 48 hours, grouped by crown block shape.",1.0
+f6g22,,0,master-milliner,Find all custom millinery orders whose brim curl flange changed after final fitting and count how many required re-stiffening with shellac.,1.0
+f6g23,,0,master-milliner,Match client head-conformateur cards to grosgrain sweatband stock and flag sizes where fewer than four matching bands remain on the shelf.,1.0
+f6g24,,0,master-milliner,"Compare pouncing rework rates across fur-hood suppliers over the last two seasons, ignoring trial hoods bought for apprentice practice.",1.0
+f6g25,,0,master-milliner,Hold shipment of any bridal fascinator missing a stitch-inspector stamp and return it to the trimming bench with the wedding date highlighted.,1.0
+f6g26,,0,bonsai-curator,"Show every black-pine specimen overdue for root pruning by more than six months, ordered by tree age from oldest to youngest.",1.0
+f6g27,,0,bonsai-curator,Count potted maples by overwintering cold-frame bench where substrate drainage tests took longer than 45 seconds using coarse akadama mix.,1.0
+f6g28,,0,bonsai-curator,Flag any juniper with copper training wire left on for more than 120 days where no bark-bite check was logged this spring.,1.0
+f6g29,,0,bonsai-curator,Compare nebari root-graft survival percentages between heated greenhouse benches and shaded outdoor racks over the past three years.,1.0
+f6g30,,0,bonsai-curator,Pause exhibition loan requests for any deciduous specimen repotted within the last nine months unless the head curator approves a short indoor display.,1.0
+f6g31,,0,carousel-restorer,List every carved wooden carousel horse whose brass jumper-pole crank showed play above 2 millimeters during the spring safety check.,1.0
+f6g32,,0,carousel-restorer,Total restoration labor hours and gold-leaf sheet count by figure row across inner standers and outer jumpers since January.,1.0
+f6g33,,0,carousel-restorer,Match platform decking sections to sweep-arm bearing logs to identify any deck bay that needed leveling shims twice in the same season.,1.0
+f6g34,,0,carousel-restorer,"Find painted chariot panels where gesso cracking worsened compared to last autumn's condition photos, excluding panels already stripped for repainting.",1.0
+f6g35,,0,carousel-restorer,Lock out the center-pole clutch drive if grease-cup temperature rises above 65 Celsius and alert the park mechanic with the affected bearing number.,1.0
+f6g36,,0,radar-site-engineer,"List all coastal Doppler radar sites where klystron tube runtime crossed 18,000 hours without a scheduled replacement order.",1.0
+f6g37,,0,radar-site-engineer,Rank regional weather radar domes by average pedestal azimuth motor current during gale-force winds over the past six months.,1.0
+f6g38,,0,radar-site-engineer,Check waveguide desiccant dryer logs against humidity alarms to find towers whose pressurization line leaked more than 3 psi overnight.,1.0
+f6g39,,0,radar-site-engineer,Compare clutter-map baseline attenuation before and after applying fresh hydrophobic paint to fiberglass radome panels across highland stations.,1.0
+f6g40,,0,radar-site-engineer,"Defer non-urgent radome caulking whenever severe thunderstorm watch is active in that radar's sector, noting the forecast office watch ID.",1.0
+f6g41,,0,truffle-orchard-manager,"Show all inoculated holm-oak blocks whose topsoil pH dipped below 7.6 in autumn lab assays, sorted from lowest pH upward.",1.0
+f6g42,,0,truffle-orchard-manager,Sum harvested winter truffle grams and calculate extra-grade yield percentage by irrigation dripper zone across December dog-search transects.,1.0
+f6g43,,0,truffle-orchard-manager,Match sapling mycorrhiza certification lots to orchard row maps and find blocks older than six years with zero fruiting finds so far.,1.0
+f6g44,,0,truffle-orchard-manager,"Compare average basket weight per search hour between morning frost runs and afternoon runs, excluding rookie dogs in their first season.",1.0
+f6g45,,0,truffle-orchard-manager,"Hold limestone spreading on any hillside block until the agronomist verifies soil moisture is dry enough to prevent compaction, logging the crew name.",1.0
+f6g46,,0,drydock-dockmaster,List all harbor tugs scheduled for graving dock whose zinc hull anodes have less than 25 percent remaining mass at last dive survey.,1.0
+f6g47,,0,drydock-dockmaster,Count towing winches by fleet class whose brake lining thickness fell below spec and show the three tugs with the heaviest escort hours this year.,1.0
+f6g48,,0,drydock-dockmaster,Join vessel docking plans with timber keel-block inventories to flag any haul-out needing extra bilge cribbing wedges not currently in the yard.,1.0
+f6g49,,0,drydock-dockmaster,"Compare hawser chafing-sleeve replacement frequency before and after switching to synthetic towlines across escort tugs, separating bow and stern winches.",1.0
+f6g50,,0,drydock-dockmaster,"Stop drydock flooding immediately if any azimuth thruster shaft seal leaks during pressure testing, and page the port engineer with the bay number.",1.0
+f6g51,,0,traditional-bowyer,List seasoned yew bow staves stored in the drying loft for at least 36 months whose moisture reading is between 9 and 11 percent.,1.0
+f6g52,,0,traditional-bowyer,Calculate the average draw-weight loss in pounds after 500 tiller pulls grouped by stave wood species across custom longbows finished this year.,1.0
+f6g53,,0,traditional-bowyer,Match cedar arrow shaft spine readings against customer bow orders and flag any dozen lacking at least twelve shafts within a 2-pound spine band.,1.0
+f6g54,,0,traditional-bowyer,"Find bow limbs that kept more than 1.5 inches of string-follow set after heat-tempering compared to their unbraced profile, excluding laminated recurves.",1.0
+f6g55,,0,traditional-bowyer,Reject any Flemish-twist bowstring showing frayed serving loops before dispatch and send a replacement note to the archer with the corrected brace height.,1.0
+f6g56,,0,tatami-weaver,"Show all harvested igusa rush bundles whose kiln moisture reading stayed above 13 percent after drying, ordered by farm lot number.",1.0
+f6g57,,0,tatami-weaver,Count finished tatami mats by brocade border pattern where warp hemp tension alarms tripped during loom weaving in the last 30 days.,1.0
+f6g58,,0,tatami-weaver,Join room layout measurements with compressed straw-core stock to catch any tea-room order requiring non-standard mat width not cut yet.,1.0
+f6g59,,0,tatami-weaver,"Compare stalk breakage rates between first-cut and late-cut rush harvests across lowland paddies, leaving out lots damaged by typhoon lodging.",1.0
+f6g60,,0,tatami-weaver,Hold delivery of any temple-hall mat set until the master weaver checks corner miter seams under raking light and signs the room-grid card.,1.0

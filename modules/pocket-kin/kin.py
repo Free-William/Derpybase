@@ -147,6 +147,47 @@ def unskinned(mid, text):
     return d.unskin(T, sk, [text.strip()])[0] if sk else text
 
 
+def voice_rows(mid):
+    """A home's personality on top of Derpish (rows/voice.csv): openers and closers said around its lines, never inside
+    them. Will 2026-12-19: each home leans into its own words while what a step means stays exact."""
+    return [r for r in R("voice") if r["member"] == mid]
+
+
+def trait_words(mid):
+    """The words a home leans toward, from its character's traits and game attributes (rows/traits.csv). Will
+    2026-12-19: the traits, not the game names, decide which words each home's model prioritises."""
+    return sorted({w for r in R("traits") if r["member"] == mid for w in r["words"].split("|") if w})
+
+
+def trait_rate(mid, text):
+    """The share of a reply's words (and two-word phrases) that are this home's trait words: flavour, not meaning."""
+    t = " " + " ".join(re.findall(r"[a-z']+", (text or "").lower())) + " "
+    n = max(1, len(t.split()))
+    return sum(t.count(" %s " % w) for w in trait_words(mid)) / n
+
+
+def flavored(mid, text):
+    """The member's line with its skin and its voice: an opener (picked by the line, so it's stable) and a closer."""
+    vs = voice_rows(mid)
+    op = [r["text"] for r in vs if r["kind"] == "opener"]
+    cl = [r["text"] for r in vs if r["kind"] == "closer"]
+    out = skinned(mid, text)
+    if op:
+        out = op[sum(map(ord, text)) % len(op)] + " " + out
+    return out + (" " + cl[0] if cl else "")
+
+
+def unflavored(mid, text):
+    """Takes the voice and the skin off again: what's left is the plain Derpish line, or the check fails."""
+    t = (text or "").strip()
+    for r in voice_rows(mid):
+        if r["kind"] == "opener" and t.startswith(r["text"] + " "):
+            t = t[len(r["text"]) + 1:]
+        if r["kind"] == "closer" and t.endswith(" " + r["text"]):
+            t = t[:-len(r["text"]) - 1]
+    return unskinned(mid, t)
+
+
 def tongue_pairs(mid, expanded=True):
     """The exact training pairs Derpish builds (slices.py): the shared core, plus the slices of the scopes the
     member's expansion names. Every pair reads back exactly, so a model's answer can be graded without a judge."""
@@ -172,7 +213,7 @@ def persona(m):
             "end the way your skin (%s) does. Never a parody of a real dialect, of kids or of a disability. Two to four lines. "
             "If a word isn't yours to know, don't guess: say \"%s\""
             % (m["member"], m["speaks_for"], m["home"], h["question"], h["keeps"], m.get("skin") or "none", ask_bigger(m["member"], "that word"))
-            + "".join("\nYour habit: " + x for x in habits(m)))
+            + "".join("\nYour habit: " + x for x in habits(m) + [r["text"] for r in voice_rows(m["member"]) if r["kind"] == "habit"]))
 
 
 def habits(m):
@@ -182,11 +223,17 @@ def habits(m):
 
 
 def pack(mid, tier=None):
-    """The member's system prompt, cut to its tier's context window (about 3.5 characters a token, half the window)."""
+    """The member's core as a system prompt, cut to its tier's context window (about 3.5 characters a token, half the
+    window). The core is the home, not the model (rows/core.csv; Will 2026-12-19): any model that reads this pack takes
+    the home on, and a tuned model is only an optional accelerator."""
     m = member(mid)
     t = next(r for r in R("tiers") if r["tier"] == (tier or m["tier"]))
     budget = int(t["context_tokens"]) * 7 // 4
-    text = persona(m) + "\n\nWhat you know best:\n"
+    text = persona(m)
+    tw = trait_words(mid)
+    if tw:
+        text += "\nWords you lean on: " + ", ".join(tw)
+    text += "\n\nWhat you know best:\n"
     for sid in [s for s in m["training_slice"].split("|") if s]:
         for line in slice_lines(sid):
             if len(text) + len(line) + 3 > budget:

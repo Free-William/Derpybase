@@ -28,12 +28,14 @@ mind-palace,green
 mind-palace,almanac
 mind-palace,installer
 mind-palace,desktop
+mind-palace,pocket
 mind-palace,fleet
 mind-palace,door
 mind-palace,pocket-kin
 studio,studio
 studio,viz-kit
 studio,semantic-engine
+studio,definition-asks
 studio,adaptive
 studio,flows
 studio,journeys
@@ -106,6 +108,7 @@ approach,project-rows
 approach,workflow
 mind-palace,pruned
 mind-palace,deadends
+mind-palace,mistakes
 derpish,derpish
 derpish,pocket-kin
 studio,engines

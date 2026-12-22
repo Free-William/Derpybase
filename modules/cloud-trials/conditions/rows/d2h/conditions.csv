@@ -1,0 +1,7 @@
+condition,get_derpy,derpish,packs,told
+h00,off,none,off,Do the tasks your own way.
+h01,off,plain,off,"Before each task, write the task as Derpish step lines using only the core Derpish words below, then work from those lines."
+h10,on,none,off,Read GET-DERPY below and get Derpy: turn its in-session habits on. Do the tasks your own way.
+h11,on,plain,off,"Read GET-DERPY below and get Derpy: turn its in-session habits on. Before each task, write the task as Derpish step lines using only the core Derpish words below, then work from those lines."
+h20,gates,none,off,"Get Derpy with the gates below: do the BEGIN gate before each task, carry only the CORE habits while you work, and do the FINISH gate last, before you answer. Do the tasks your own way."
+h21,gates,plain,off,"Get Derpy with the gates below: do the BEGIN gate before each task, carry only the CORE habits while you work, and do the FINISH gate last, before you answer. Before each task, write the task as Derpish step lines using only the core Derpish words below, then work from those lines."

@@ -1,0 +1,5 @@
+key,value,why
+min_nodes,20,"A function smaller than this many syntax nodes is a phrase, not a template worth a row of its own"
+min_members,2,"A shape used once is just code; two or more uses make it a template with blanks"
+max_blank_share,0.6,"If more than this share of a template's slots vary between members, it is a coincidence of shape, not a shared idea"
+min_phrase_nodes,30,"A block inside a function (a loop, a with, an if, a try) this big or bigger is checked as a phrase that may repeat elsewhere"

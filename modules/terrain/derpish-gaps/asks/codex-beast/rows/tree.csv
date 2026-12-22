@@ -1,0 +1,105 @@
+node,parent,hop,persona,ask,p
+cb001,,0,bakery owner,Which three loaves sold out earliest on Saturdays?,0.7
+cb002,cb001,1,bakery owner,Only count days we baked at least twenty of that loaf.,0.4
+cb003,cb002,2,bakery owner,Can I see how that list changed since we raised prices?,0.25
+cb004,,0,bike mechanic,"When a repair is picked up, text the rider a receipt.",0.65
+cb005,cb004,1,bike mechanic,"If it's a gift, send it to whoever paid instead.",0.45
+cb006,,0,market vendor,Show me net take by stall after card fees.,0.8
+cb007,cb006,1,market vendor,"Round once at closing, to the nearest nickel.",0.5
+cb008,,0,print shop lead,Can we print envelopes while the invitations dry?,0.75
+cb009,cb008,1,print shop lead,Hold the whole order until Jo signs off on a sample.,0.55
+cb010,cb009,2,print shop lead,"If she says no, restore yesterday's design.",0.4
+cb011,,0,property manager,List leases ending in the next six weeks.,0.55
+cb012,cb011,1,property manager,Put empty units in a separate list so I can book cleaners.,0.35
+cb013,,0,florist,Flag orders that might miss the funeral.,0.6
+cb014,cb013,1,florist,Use the chapel's time if it disagrees with our ticket.,0.4
+cb015,,0,cafe buyer,Order enough oat milk to last through Friday.,0.65
+cb016,cb015,1,cafe buyer,Use last Friday's sales if the forecast is blank.,0.45
+cb017,,0,tailor,Which alterations have we redone more than once?,0.8
+cb018,cb017,1,tailor,"Show who did the original fitting, too.",0.6
+cb019,,0,science teacher,Pair kids who chose different experiments.,0.75
+cb020,cb019,1,science teacher,Keep siblings apart even if one kid has to work alone.,0.55
+cb021,,0,school librarian,Remind families three school days before books are due.,0.65
+cb022,cb021,1,school librarian,Skip anyone who's already renewed.,0.35
+cb023,,0,debate coach,"Rank teams by wins, breaking ties on speaker points.",0.6
+cb024,cb023,1,debate coach,Drop the lowest speaker score on each side first.,0.4
+cb025,,0,art teacher,How many full 30 cm strips can each class cut from its roll?,0.75
+cb026,cb025,1,art teacher,Leave a metre untouched for the display.,0.45
+cb027,,0,registrar,Show students missing both forms as of noon.,0.8
+cb028,cb027,1,registrar,Which cleared up since I last checked?,0.6
+cb029,,0,bus coordinator,Tell drivers when a stop moves more than a block.,0.75
+cb030,cb029,1,bus coordinator,Wait until dispatch confirms the new address.,0.55
+cb031,,0,tutor,Quiz me again on the fractions I missed.,0.55
+cb032,cb031,1,tutor,Stop after I get four right in a row.,0.35
+cb033,,0,pantry volunteer,Pack the soonest expiring boxes first.,0.6
+cb034,cb033,1,pantry volunteer,Set aside anything dated today for walk-ins.,0.4
+cb035,,0,grant writer,Which numbers in this draft came from interviews?,0.75
+cb036,cb035,1,grant writer,Mark rough estimates so readers don't take them as counts.,0.45
+cb037,,0,shelter lead,Fill tonight's empty shifts with trained volunteers.,0.7
+cb038,cb037,1,shelter lead,Ask backups one at a time until somebody agrees.,0.5
+cb039,cb038,2,shelter lead,Don't ask the same person twice.,0.35
+cb040,,0,museum docent,Count visitors who came back within a month.,0.75
+cb041,cb040,1,museum docent,"If the pass was shared, call that a maybe.",0.55
+cb042,,0,fundraiser,Thank each household once even if they gave twice.,0.55
+cb043,cb042,1,fundraiser,Let the family choose whether their name goes on the wall.,0.35
+cb044,,0,rescue dispatcher,Match foster homes to dogs under their weight limit.,0.6
+cb045,cb044,1,rescue dispatcher,Use pounds on the cards and kilos in the file.,0.4
+cb046,,0,trail steward,Map the washed-out sections from Saturday's crew notes.,0.65
+cb047,cb046,1,trail steward,Show the old route beside the detour.,0.55
+cb048,,0,clinic receptionist,Offer cancellations to the longest waiting patient first.,0.7
+cb049,cb048,1,clinic receptionist,Give them fifteen minutes before asking the next person.,0.5
+cb050,,0,caregiver,Help me track when Dad actually ate breakfast.,0.75
+cb051,cb050,1,caregiver,Leave it blank if nobody saw him eat.,0.55
+cb052,,0,physio patient,Show how far I walked each day in miles.,0.65
+cb053,cb052,1,physio patient,Mark days where my phone and watch disagree.,0.35
+cb054,,0,sleep researcher,Group overnight records by the date people fell asleep.,0.6
+cb055,cb054,1,sleep researcher,What if we only know roughly when that was?,0.4
+cb056,,0,dental assistant,Send tomorrow's prep notes in each patient's preferred language.,0.65
+cb057,cb056,1,dental assistant,"If we don't know it, ask before sending.",0.45
+cb058,,0,ward clerk,Who was covering both desks when the alarm rang?,0.7
+cb059,cb058,1,ward clerk,"Show the rota as it looked then, before corrections.",0.6
+cb060,,0,runner,Compare my fastest mile before and after the break.,0.75
+cb061,cb060,1,runner,Ignore downhill runs so it's fair.,0.55
+cb062,,0,raid leader,Ping both healers as soon as the shield drops.,0.55
+cb063,cb062,1,raid leader,"If one is stunned, ping the reserve instead of that healer.",0.35
+cb064,,0,puzzle designer,Save the board before each hint.,0.6
+cb065,cb064,1,puzzle designer,Let me undo the hint without refunding the coin.,0.4
+cb066,,0,chess organizer,Which players won three games straight today?,0.75
+cb067,cb066,1,chess organizer,A bye shouldn't break the streak or add to it.,0.45
+cb068,,0,game tester,Replay the last ten seconds from the other player's view.,0.7
+cb069,cb068,1,game tester,Slow it down only while the doors are closing.,0.5
+cb070,,0,guild treasurer,Split loot evenly among players present at the kill.,0.75
+cb071,cb070,1,guild treasurer,Put leftover coins in the guild bank.,0.55
+cb072,,0,speedrunner,Compare each split to my best completed run.,0.55
+cb073,cb072,1,speedrunner,Keep the old record if the times tie.,0.35
+cb074,,0,board game host,Seat newcomers beside someone who knows the rules.,0.6
+cb075,cb074,1,board game host,Rotate hosts every other round.,0.4
+cb076,,0,choir director,Play the alto part while I sing the melody.,0.65
+cb077,cb076,1,choir director,Loop the tricky bit until I tap stop.,0.45
+cb078,,0,DJ,Queue five dance tracks under four minutes each.,0.7
+cb079,cb078,1,DJ,Don't play the same artist back to back.,0.5
+cb080,,0,studio engineer,Save a copy before you clean up the vocals.,0.75
+cb081,cb080,1,studio engineer,Can we bring back just the breath before the chorus?,0.55
+cb082,,0,drummer,Start the click two bars before I come in.,0.55
+cb083,cb082,1,drummer,Fade it out once the bass joins.,0.35
+cb084,,0,band manager,Pay the opener before dividing ticket money.,0.6
+cb085,cb084,1,band manager,Use the door tally if the scanner went offline.,0.4
+cb086,,0,piano student,Remind me to practice after dinner on weekdays.,0.75
+cb087,cb086,1,piano student,Skip it if I've already played twenty minutes that day.,0.45
+cb088,,0,archivist,Which recordings are probably from the same show?,0.8
+cb089,cb088,1,archivist,Tell me whether that's from the tape label or the sound.,0.5
+cb090,,0,housemate,Whose turn is it to take the bins out?,0.75
+cb091,cb090,1,housemate,"If they're away, swap their turn with mine.",0.55
+cb092,,0,gardener,Water the raised beds at sunrise every third day.,0.55
+cb093,cb092,1,gardener,Skip a cycle if we got half an inch of rain overnight.,0.35
+cb094,cb093,2,gardener,Keep the original schedule afterward.,0.2
+cb095,,0,parent,Show me photos taken before the kids started school.,0.7
+cb096,cb095,1,parent,Hide anything the kids asked me not to share.,0.4
+cb097,,0,home cook,Scale this recipe from six servings to ten.,0.65
+cb098,cb097,1,home cook,"Round eggs up, but leave the flour exact.",0.45
+cb099,,0,tenant,How much did the heating bill jump since the rent went up?,0.8
+cb100,cb099,1,tenant,Compare the same months last year so winter doesn't skew it.,0.5
+cb101,,0,pet sitter,Let me know if the cat hasn't come in by dusk.,0.75
+cb102,cb101,1,pet sitter,Try my neighbour if I don't answer within ten minutes.,0.55
+cb103,,0,woodworker,Which shelves can I cut from the shortest board?,0.65
+cb104,cb103,1,woodworker,Allow three millimetres for every saw cut.,0.35

@@ -1,0 +1,3 @@
+id,label,means
+foundation,Foundation,"An engine or runtime the suite currently stands on; open to being rebuilt from scratch, tried more than once, and kept only where it keeps winning"
+plugin,Plugin slot,"An outside tool, format or system people already run; we speak to it through a thin adapter and don't try to replace it"

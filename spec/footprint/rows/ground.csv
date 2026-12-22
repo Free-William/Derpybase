@@ -1,0 +1,12 @@
+id,thing,kind,side,used_by,tries,note
+sqlite,SQLite (Python's sqlite3),engine,foundation,intake|gate|store|relationships|current-views|decisions|meaning|semantic-model|surfaces|pages|receipts|holds|drafts,modules/derpish/findings/kernel/README.md|modules/timelines/README.md,"The kernel's gate and store; one try so far is the kernel's gate rewritten as Derpish rows, run beside derpybase_mini; the timelines bench (modules/timelines) runs each from-scratch try against it on the same data"
+duckdb,DuckDB (native and in the browser),engine,foundation,deliveries|dashboards|outbound,semantic-layer/ux/wreck/wreck.html|modules/timelines/README.md,"Reads Parquet and backs Studio's big tables; one try so far is a compact WebAssembly and C store for a dashboard; the timelines bench (modules/timelines) runs each from-scratch try against it on the same data"
+browser-render,"The browser's DOM, canvas and WebGPU",runtime,foundation,dashboards|pages,semantic-layer/ux/engines/README.md,"Where every chart is drawn; the engine room tries GPU first with exact fallbacks"
+python-stdlib,"Python's standard library (csv, json)",runtime,foundation,deliveries|exports|meaning,,"Loaders the core needs and nothing more"
+arrow-parquet,Apache Arrow and Parquet (pyarrow),format,plugin,deliveries|exports|outbound,,"A format we must read and write as others do; the library behind it is replaceable"
+excel,Excel files (openpyxl),format,plugin,deliveries|exports,,"A format we must speak; the library is replaceable"
+pipelines,"dlt, Singer and Airbyte protocols",protocol,plugin,deliveries|alongside,,"Other people's connectors; we read and write their messages"
+warehouses,"Postgres, Snowflake and other warehouses",engine,plugin,exports|alongside|overlay,,"Someone else's system: read under a contract or written into a schema we own"
+tableau,Tableau,tool,plugin,their-layers|bi-models|plugin-files|overlay,,"Their app and formats; only the adapter is ours"
+power-bi,Power BI,tool,plugin,their-layers|bi-models|plugin-files|overlay,,"Their app and formats; only the adapter is ours"
+dbt,dbt,tool,plugin,pipeline-side,,"Their project; we read it as rows and write checks back"

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" data-take="naturalist">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Spreads? · Field Guide to Cerebrivermis gubernans (Extending Dr. Barbara Vreede, BAHFest 2014)</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header class="topbar" role="banner">
+  <div class="brand">
+    <span class="brand-glyph" aria-hidden="true">❖</span>
+    <div>
+      <h1>What Spreads? <em>Cerebrivermis gubernans</em></h1>
+      <p class="subtitle">Extending <a href="https://www.youtube.com/watch?v=8b32c7uan5U" target="_blank" rel="noopener">Dr. Barbara Vreede (BAHFest East 2014)</a> · Real epidemiology, fictional organism</p>
+    </div>
+  </div>
+  <nav class="mode-tabs" role="tablist" aria-label="Studio views">
+    <button role="tab" data-view="guide" aria-selected="true">1. Field Guide &amp; HUD</button>
+    <button role="tab" data-view="network" aria-selected="false">2. Lichen Network</button>
+    <button role="tab" data-view="zombie" aria-selected="false">3. Zombie Lab</button>
+    <button role="tab" data-view="casestudy" aria-selected="false">4. Case Study (G14)</button>
+    <button role="tab" data-view="vreede" aria-selected="false">5. After Vreede</button>
+  </nav>
+  <div class="top-controls">
+    <div class="seg" role="group" aria-label="UX Take">
+      <button id="take-naturalist" data-set-take="naturalist" aria-pressed="true" title="Field Naturalist specimen plate look">Naturalist</button>
+      <button id="take-containment" data-set-take="containment" aria-pressed="false" title="Containment HUD bio-lab look">Containment</button>
+    </div>
+    <button id="pip-toggle" class="ctrl-btn" aria-pressed="false" title="Astra's Pip Test (G09): swap 'spread the idea' for 'spread the disease'">Pip Test: Off</button>
+    <button id="sound-toggle" class="ctrl-btn" aria-pressed="false" title="Optional subtle UI feedback sounds (off by default)">🔇 Muted</button>
+    <button id="rail-toggle" class="ctrl-btn" aria-expanded="true" title="Pop inspector panel in or out (\)">Panel ⇥</button>
+  </div>
+</header>
+
+<div class="workspace" id="workspace">
+  <main class="stage" id="stage" aria-live="polite">
+    <!-- HUD Strip -->
+    <section class="hud-strip" id="hud-strip" aria-label="Outbreak status HUD"></section>
+    <!-- Active View Canvas -->
+    <section class="canvas-wrap" id="canvas-wrap"></section>
+    <!-- Last Word / Source Footer -->
+    <footer class="stage-footer" id="stage-footer"></footer>
+  </main>
+
+  <aside class="rail" id="rail" aria-label="Specimen inspector and controls">
+    <div class="rail-inner" id="rail-inner"></div>
+  </aside>
+</div>
+
+<div id="ws-toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="ws_data.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>

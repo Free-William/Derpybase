@@ -1,0 +1,415 @@
+<?xml version='1.0' encoding='utf-8'?>
+<gexf xmlns="http://www.gexf.net/1.2draft" xmlns:viz="http://www.gexf.net/1.2draft/viz" version="1.2">
+  <meta lastmodifieddate="2026-12-22">
+    <creator>DERPYBase Studio (What Spreads? WS-S · extending Dr. Barbara Vreede BAHFest 2014)</creator>
+    <description>Lichen/biofilm pathological community map keeping audience reach and institutional authority strictly separate.</description>
+  </meta>
+  <graph mode="static" defaultedgetype="directed">
+    <attributes class="node">
+      <attribute id="0" title="node_kind" type="string" />
+      <attribute id="1" title="layer" type="string" />
+      <attribute id="2" title="reach_tier" type="integer" />
+      <attribute id="3" title="authority_tier" type="integer" />
+      <attribute id="4" title="reach_metric" type="string" />
+      <attribute id="5" title="authority_scope" type="string" />
+      <attribute id="6" title="pip_class" type="string" />
+      <attribute id="7" title="origin" type="string" />
+      <attribute id="8" title="source_url" type="string" />
+    </attributes>
+    <attributes class="edge">
+      <attribute id="0" title="relation" type="string" />
+      <attribute id="1" title="edge_kind" type="string" />
+      <attribute id="2" title="pip_class" type="string" />
+      <attribute id="3" title="origin" type="string" />
+      <attribute id="4" title="source_url" type="string" />
+    </attributes>
+    <nodes>
+      <node id="CLM_VITA" label="Claim: Cod liver oil / Vit A treats or prevents measles">
+        <attvalues>
+          <attvalue for="0" value="claim" />
+          <attvalue for="1" value="idea" />
+          <attvalue for="2" value="3" />
+          <attvalue for="3" value="0" />
+          <attvalue for="4" value="Search index 3.7-&gt;52.6 (Mar 4-5 2025)" />
+          <attvalue for="5" value="none" />
+          <attvalue for="6" value="idea_only" />
+          <attvalue for="7" value="observed" />
+          <attvalue for="8" value="https://pmc.ncbi.nlm.nih.gov/articles/PMC13227303/" />
+        </attvalues>
+        <viz:color r="217" g="119" b="6" a="0.92" />
+        <viz:size value="24" />
+      </node>
+      <node id="CLM_AUTISM" label="Claim: Vaccines / MMR linked to autism">
+        <attvalues>
+          <attvalue for="0" value="claim" />
+          <attvalue for="1" value="idea" />
+          <attvalue for="2" value="4" />
+          <attvalue for="3" value="0" />
+          <attvalue for="4" value="KFF 66% heard / 26% endorse (May 2026)" />
+          <attvalue for="5" value="none" />
+          <attvalue for="6" value="idea_only" />
+          <attvalue for="7" value="observed" />
+          <attvalue for="8" value="https://www.who.int/news/item/11-12-2025-statement-gacvs-vaccines-autism" />
+        </attvalues>
+        <viz:color r="217" g="119" b="6" a="0.92" />
+        <viz:size value="28" />
+      </node>
+      <node id="CLM_BIGSCI" label="Claim: 'Big Science' hides safe cures">
+        <attvalues>
+          <attvalue for="0" value="claim" />
+          <attvalue for="1" value="idea" />
+          <attvalue for="2" value="4" />
+          <attvalue for="3" value="0" />
+          <attvalue for="4" value="Cross-platform framing motif" />
+          <attvalue for="5" value="none" />
+          <attvalue for="6" value="idea_only" />
+          <attvalue for="7" value="structural_model" />
+          <attvalue for="8" value="https://www.youtube.com/watch?v=8b32c7uan5U" />
+        </attvalues>
+        <viz:color r="217" g="119" b="6" a="0.92" />
+        <viz:size value="28" />
+      </node>
+      <node id="STR_CURE" label="Protecting Story 1: Supplies an easy alternative cure">
+        <attvalues>
+          <attvalue for="0" value="protecting_story" />
+          <attvalue for="1" value="lichen" />
+          <attvalue for="2" value="3" />
+          <attvalue for="3" value="0" />
+          <attvalue for="4" value="Reusable across diseases" />
+          <attvalue for="5" value="none" />
+          <attvalue for="6" value="idea_only" />
+          <attvalue for="7" value="structural_model" />
+          <attvalue for="8" value="https://pmc.ncbi.nlm.nih.gov/articles/PMC7840925/" />
+        </attvalues>
+        <viz:color r="180" g="83" b="9" a="0.92" />
+        <viz:size value="24" />
+      </node>
+      <node id="STR_TRIAL" label="Protecting Story 2: Explains why clinical trials 'failed'">
+        <attvalues>
+          <attvalue for="0" value="protecting_story" />
+          <attvalue for="1" value="lichen" />
+          <attvalue for="2" value="3" />
+          <attvalue for="3" value="0" />
+          <attvalue for="4" value="Reusable across trials" />
+          <attvalue for="5" value="none" />
+          <attvalue for="6" value="idea_only" />
+          <attvalue for="7" value="structural_model" />
+          <attvalue for="8" value="https://fbaum.unc.edu/teaching/articles/JSPS-1996-Edwards.pdf" />
+        </attvalues>
+        <viz:color r="180" g="83" b="9" a="0.92" />
+        <viz:size value="24" />
+      </node>
+      <node id="STR_DISCREDIT" label="Protecting Story 3: Predicts doctors will discredit it">
+        <attvalues>
+          <attvalue for="0" value="protecting_story" />
+          <attvalue for="1" value="lichen" />
+          <attvalue for="2" value="4" />
+          <attvalue for="3" value="0" />
+          <attvalue for="4" value="Converts correction into confirmation" />
+          <attvalue for="5" value="none" />
+          <attvalue for="6" value="idea_only" />
+          <attvalue for="7" value="structural_model" />
+          <attvalue for="8" value="https://xkcd.com/1664/" />
+        </attvalues>
+        <viz:color r="180" g="83" b="9" a="0.92" />
+        <viz:size value="28" />
+      </node>
+      <node id="CH_PODCAST" label="Podcast &amp; Video Interviews (Fox Nation / Rogan / Spaces)">
+        <attvalues>
+          <attvalue for="0" value="channel" />
+          <attvalue for="1" value="media" />
+          <attvalue for="2" value="5" />
+          <attvalue for="3" value="0" />
+          <attvalue for="4" value="Multi-million views per episode" />
+          <attvalue for="5" value="none" />
+          <attvalue for="6" value="idea_only" />
+          <attvalue for="7" value="observed" />
+          <attvalue for="8" value="https://www.foxnews.com/video/6369595673112" />
+        </attvalues>
+        <viz:color r="37" g="99" b="235" a="0.92" />
+        <viz:size value="32" />
+      </node>
+      <node id="CH_SOCIAL" label="Social Feeds &amp; Forwarded Group Chats">
+        <attvalues>
+          <attvalue for="0" value="channel" />
+          <attvalue for="1" value="media" />
+          <attvalue for="2" value="5" />
+          <attvalue for="3" value="0" />
+          <attvalue for="4" value="100M+ cumulative film post views across X" />
+          <attvalue for="5" value="none" />
+          <attvalue for="6" value="idea_only" />
+          <attvalue for="7" value="observed" />
+          <attvalue for="8" value="https://www.factcheck.org/2024/05/scicheck-who-is-bobby-kennedy-video-promotes-debunked-anti-vaccine-narratives/" />
+        </attvalues>
+        <viz:color r="37" g="99" b="235" a="0.92" />
+        <viz:size value="32" />
+      </node>
+      <node id="AMP_RFK" label="Robert F. Kennedy Jr. (Advocate -&gt; HHS Secretary)">
+        <attvalues>
+          <attvalue for="0" value="amplifier" />
+          <attvalue for="1" value="bridge" />
+          <attvalue for="2" value="5" />
+          <attvalue for="3" value="5" />
+          <attvalue for="4" value="National media &amp; @SecKennedy reach" />
+          <attvalue for="5" value="HHS Secretary (confirmed Feb 13 2025)" />
+          <attvalue for="6" value="service_capacity" />
+          <attvalue for="7" value="observed" />
+          <attvalue for="8" value="https://www.hhs.gov/press-room/hhs-restore-public-trust-vaccines-acip.html" />
+        </attvalues>
+        <viz:color r="220" g="38" b="38" a="0.92" />
+        <viz:size value="52" />
+      </node>
+      <node id="AMP_TECH" label="High-Reach Tech Amplifiers (Spaces / Film Shares)">
+        <attvalues>
+          <attvalue for="0" value="amplifier" />
+          <attvalue for="1" value="media" />
+          <attvalue for="2" value="5" />
+          <attvalue for="3" value="1" />
+          <attvalue for="4" value="100M+ multi-post film impressions" />
+          <attvalue for="5" value="Advisory only (no HHS statutory role)" />
+          <attvalue for="6" value="idea_only" />
+          <attvalue for="7" value="observed" />
+          <attvalue for="8" value="https://kffhealthnews.org/public-health/rfk-jr-anti-vaccine-message-tech-luminaries-silicon-valley-support/" />
+        </attvalues>
+        <viz:color r="220" g="38" b="38" a="0.92" />
+        <viz:size value="36" />
+      </node>
+      <node id="DEC_CDCWEB" label="Decision: CDC Autism Webpage Asterisk Edit (Nov 2025)">
+        <attvalues>
+          <attvalue for="0" value="decision" />
+          <attvalue for="1" value="authority" />
+          <attvalue for="2" value="4" />
+          <attvalue for="3" value="4" />
+          <attvalue for="4" value="Federal agency website" />
+          <attvalue for="5" value="Agency editorial directive" />
+          <attvalue for="6" value="idea_only" />
+          <attvalue for="7" value="observed" />
+          <attvalue for="8" value="https://www.statnews.com/2025/11/21/rfk-jr-ordered-vaccines-autism-cdc-website-change/" />
+        </attvalues>
+        <viz:color r="124" g="58" b="237" a="0.92" />
+        <viz:size value="44" />
+      </node>
+      <node id="DEC_ACIP" label="Decision: Removal of 17 ACIP Vaccine Advisers (Jun 2025)">
+        <attvalues>
+          <attvalue for="0" value="decision" />
+          <attvalue for="1" value="authority" />
+          <attvalue for="2" value="3" />
+          <attvalue for="3" value="5" />
+          <attvalue for="4" value="Federal advisory charter" />
+          <attvalue for="5" value="Federal committee appointment power" />
+          <attvalue for="6" value="service_capacity" />
+          <attvalue for="7" value="observed" />
+          <attvalue for="8" value="https://www.hhs.gov/press-room/hhs-restore-public-trust-vaccines-acip.html" />
+        </attvalues>
+        <viz:color r="124" g="58" b="237" a="0.92" />
+        <viz:size value="44" />
+      </node>
+      <node id="DEC_GRANTS" label="Decision: Grant Terminations -&gt; 50+ Cancelled Dallas Clinics">
+        <attvalues>
+          <attvalue for="0" value="decision" />
+          <attvalue for="1" value="authority" />
+          <attvalue for="2" value="2" />
+          <attvalue for="3" value="5" />
+          <attvalue for="4" value="Local clinic calendars" />
+          <attvalue for="5" value="Federal grant termination authority" />
+          <attvalue for="6" value="service_capacity" />
+          <attvalue for="7" value="observed" />
+          <attvalue for="8" value="https://www.fox4news.com/news/dallas-county-layoffs-vaccination-events" />
+        </attvalues>
+        <viz:color r="124" g="58" b="237" a="0.92" />
+        <viz:size value="40" />
+      </node>
+      <node id="HLP_COURT" label="Helper Counter: Federal Court Stay on ACIP (Mar 2026)">
+        <attvalues>
+          <attvalue for="0" value="helper_counter" />
+          <attvalue for="1" value="response" />
+          <attvalue for="2" value="3" />
+          <attvalue for="3" value="5" />
+          <attvalue for="4" value="Public judicial opinion" />
+          <attvalue for="5" value="Federal judicial review" />
+          <attvalue for="6" value="service_capacity" />
+          <attvalue for="7" value="observed" />
+          <attvalue for="8" value="https://www.govinfo.gov/content/pkg/USCOURTS-mad-1_25-cv-11916/pdf/USCOURTS-mad-1_25-cv-11916-0.pdf" />
+        </attvalues>
+        <viz:color r="21" g="128" b="61" a="0.92" />
+        <viz:size value="44" />
+      </node>
+      <node id="HLP_CLINICS" label="Helper Counter: Local Nurses &amp; Pediatricians (TX / Dallas / Samoa)">
+        <attvalues>
+          <attvalue for="0" value="helper_counter" />
+          <attvalue for="1" value="response" />
+          <attvalue for="2" value="2" />
+          <attvalue for="3" value="3" />
+          <attvalue for="4" value="7 fixed Dallas sites + TX &amp; Samoa clinics" />
+          <attvalue for="5" value="Clinical &amp; local public-health delivery" />
+          <attvalue for="6" value="disease_measured" />
+          <attvalue for="7" value="observed" />
+          <attvalue for="8" value="https://www.dshs.texas.gov/news-alerts/texas-announces-end-west-texas-measles-outbreak" />
+        </attvalues>
+        <viz:color r="21" g="128" b="61" a="0.92" />
+        <viz:size value="32" />
+      </node>
+      <node id="HLP_SBM" label="Helper Counter: Prebunking, SBM &amp; Vreede Satire">
+        <attvalues>
+          <attvalue for="0" value="helper_counter" />
+          <attvalue for="1" value="response" />
+          <attvalue for="2" value="3" />
+          <attvalue for="3" value="2" />
+          <attvalue for="4" value="Peer-reviewed + public science outreach" />
+          <attvalue for="5" value="Scientific consensus &amp; evidence review" />
+          <attvalue for="6" value="idea_only" />
+          <attvalue for="7" value="observed" />
+          <attvalue for="8" value="https://www.youtube.com/watch?v=8b32c7uan5U" />
+        </attvalues>
+        <viz:color r="21" g="128" b="61" a="0.92" />
+        <viz:size value="32" />
+      </node>
+    </nodes>
+    <edges>
+      <edge id="E01" source="STR_CURE" target="CLM_VITA" label="supplies_remedy_for" weight="3">
+        <attvalues>
+          <attvalue for="0" value="supplies_remedy_for" />
+          <attvalue for="1" value="lichen_protect" />
+          <attvalue for="2" value="idea_only" />
+          <attvalue for="3" value="structural_model" />
+          <attvalue for="4" value="https://pmc.ncbi.nlm.nih.gov/articles/PMC13227303/" />
+        </attvalues>
+      </edge>
+      <edge id="E02" source="STR_TRIAL" target="CLM_AUTISM" label="shields_from_studies" weight="3">
+        <attvalues>
+          <attvalue for="0" value="shields_from_studies" />
+          <attvalue for="1" value="lichen_protect" />
+          <attvalue for="2" value="idea_only" />
+          <attvalue for="3" value="structural_model" />
+          <attvalue for="4" value="https://fbaum.unc.edu/teaching/articles/JSPS-1996-Edwards.pdf" />
+        </attvalues>
+      </edge>
+      <edge id="E03" source="STR_DISCREDIT" target="CLM_BIGSCI" label="turns_critique_into_proof" weight="4">
+        <attvalues>
+          <attvalue for="0" value="turns_critique_into_proof" />
+          <attvalue for="1" value="lichen_protect" />
+          <attvalue for="2" value="idea_only" />
+          <attvalue for="3" value="structural_model" />
+          <attvalue for="4" value="https://www.youtube.com/watch?v=8b32c7uan5U" />
+        </attvalues>
+      </edge>
+      <edge id="E04" source="CLM_BIGSCI" target="STR_DISCREDIT" label="reinforces_biofilm" weight="3">
+        <attvalues>
+          <attvalue for="0" value="reinforces_biofilm" />
+          <attvalue for="1" value="lichen_protect" />
+          <attvalue for="2" value="idea_only" />
+          <attvalue for="3" value="structural_model" />
+          <attvalue for="4" value="https://pmc.ncbi.nlm.nih.gov/articles/PMC7840925/" />
+        </attvalues>
+      </edge>
+      <edge id="E05" source="CLM_VITA" target="CH_PODCAST" label="broadcast_through" weight="4">
+        <attvalues>
+          <attvalue for="0" value="broadcast_through" />
+          <attvalue for="1" value="transmission" />
+          <attvalue for="2" value="idea_only" />
+          <attvalue for="3" value="observed" />
+          <attvalue for="4" value="https://www.foxnews.com/video/6369595673112" />
+        </attvalues>
+      </edge>
+      <edge id="E06" source="CLM_AUTISM" target="CH_SOCIAL" label="forwarded_across" weight="4">
+        <attvalues>
+          <attvalue for="0" value="forwarded_across" />
+          <attvalue for="1" value="transmission" />
+          <attvalue for="2" value="idea_only" />
+          <attvalue for="3" value="observed" />
+          <attvalue for="4" value="https://www.factcheck.org/2024/05/scicheck-who-is-bobby-kennedy-video-promotes-debunked-anti-vaccine-narratives/" />
+        </attvalues>
+      </edge>
+      <edge id="E07" source="AMP_RFK" target="CH_PODCAST" label="spoke_on" weight="5">
+        <attvalues>
+          <attvalue for="0" value="spoke_on" />
+          <attvalue for="1" value="amplification" />
+          <attvalue for="2" value="idea_only" />
+          <attvalue for="3" value="observed" />
+          <attvalue for="4" value="https://www.foxnews.com/video/6369595673112" />
+        </attvalues>
+      </edge>
+      <edge id="E08" source="AMP_TECH" target="CH_SOCIAL" label="amplified_reach_on" weight="5">
+        <attvalues>
+          <attvalue for="0" value="amplified_reach_on" />
+          <attvalue for="1" value="amplification" />
+          <attvalue for="2" value="idea_only" />
+          <attvalue for="3" value="observed" />
+          <attvalue for="4" value="https://kffhealthnews.org/public-health/rfk-jr-anti-vaccine-message-tech-luminaries-silicon-valley-support/" />
+        </attvalues>
+      </edge>
+      <edge id="E09" source="AMP_RFK" target="DEC_CDCWEB" label="ordered_editorial_edit" weight="5">
+        <attvalues>
+          <attvalue for="0" value="ordered_editorial_edit" />
+          <attvalue for="1" value="authority_act" />
+          <attvalue for="2" value="idea_only" />
+          <attvalue for="3" value="observed" />
+          <attvalue for="4" value="https://www.statnews.com/2025/11/21/rfk-jr-ordered-vaccines-autism-cdc-website-change/" />
+        </attvalues>
+      </edge>
+      <edge id="E10" source="AMP_RFK" target="DEC_ACIP" label="removed_17_advisers" weight="5">
+        <attvalues>
+          <attvalue for="0" value="removed_17_advisers" />
+          <attvalue for="1" value="authority_act" />
+          <attvalue for="2" value="service_capacity" />
+          <attvalue for="3" value="observed" />
+          <attvalue for="4" value="https://www.hhs.gov/press-room/hhs-restore-public-trust-vaccines-acip.html" />
+        </attvalues>
+      </edge>
+      <edge id="E11" source="AMP_RFK" target="DEC_GRANTS" label="hhs_terminated_grants" weight="5">
+        <attvalues>
+          <attvalue for="0" value="hhs_terminated_grants" />
+          <attvalue for="1" value="authority_act" />
+          <attvalue for="2" value="service_capacity" />
+          <attvalue for="3" value="observed" />
+          <attvalue for="4" value="https://www.fox4news.com/news/dallas-county-layoffs-vaccination-events" />
+        </attvalues>
+      </edge>
+      <edge id="E12" source="CH_PODCAST" target="CH_SOCIAL" label="clipped_and_forwarded" weight="4">
+        <attvalues>
+          <attvalue for="0" value="clipped_and_forwarded" />
+          <attvalue for="1" value="transmission" />
+          <attvalue for="2" value="idea_only" />
+          <attvalue for="3" value="observed" />
+          <attvalue for="4" value="https://pmc.ncbi.nlm.nih.gov/articles/PMC13227303/" />
+        </attvalues>
+      </edge>
+      <edge id="E13" source="HLP_COURT" target="DEC_ACIP" label="stayed_13_appointments" weight="5">
+        <attvalues>
+          <attvalue for="0" value="stayed_13_appointments" />
+          <attvalue for="1" value="helper_check" />
+          <attvalue for="2" value="service_capacity" />
+          <attvalue for="3" value="observed" />
+          <attvalue for="4" value="https://www.govinfo.gov/content/pkg/USCOURTS-mad-1_25-cv-11916/pdf/USCOURTS-mad-1_25-cv-11916-0.pdf" />
+        </attvalues>
+      </edge>
+      <edge id="E14" source="HLP_CLINICS" target="DEC_GRANTS" label="kept_fixed_sites_open" weight="4">
+        <attvalues>
+          <attvalue for="0" value="kept_fixed_sites_open" />
+          <attvalue for="1" value="helper_check" />
+          <attvalue for="2" value="service_capacity" />
+          <attvalue for="3" value="observed" />
+          <attvalue for="4" value="https://www.keranews.org/health-wellness/2025-04-02/dallas-county-vaccination-funding-cuts?_amp=true" />
+        </attvalues>
+      </edge>
+      <edge id="E15" source="HLP_SBM" target="STR_DISCREDIT" label="prebunks_protective_triad" weight="4">
+        <attvalues>
+          <attvalue for="0" value="prebunks_protective_triad" />
+          <attvalue for="1" value="helper_check" />
+          <attvalue for="2" value="idea_only" />
+          <attvalue for="3" value="observed" />
+          <attvalue for="4" value="https://www.science.org/doi/10.1126/sciadv.abo6254" />
+        </attvalues>
+      </edge>
+      <edge id="E16" source="HLP_SBM" target="CLM_AUTISM" label="publishes_cohort_evidence" weight="4">
+        <attvalues>
+          <attvalue for="0" value="publishes_cohort_evidence" />
+          <attvalue for="1" value="helper_check" />
+          <attvalue for="2" value="idea_only" />
+          <attvalue for="3" value="observed" />
+          <attvalue for="4" value="https://www.who.int/news/item/11-12-2025-statement-gacvs-vaccines-autism" />
+        </attvalues>
+      </edge>
+    </edges>
+  </graph>
+</gexf>

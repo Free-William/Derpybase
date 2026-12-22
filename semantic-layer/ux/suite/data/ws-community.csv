@@ -1,0 +1,17 @@
+edge_id,source_label,target_label,relation,edge_kind,source_kind,source_reach_tier,source_authority_tier,pip_class,weight
+E01,Protecting Story 1: Supplies an easy alternative cure,Claim: Cod liver oil / Vit A treats or prevents measles,supplies_remedy_for,lichen_protect,protecting_story,3,0,idea_only,3
+E02,Protecting Story 2: Explains why clinical trials 'failed',Claim: Vaccines / MMR linked to autism,shields_from_studies,lichen_protect,protecting_story,3,0,idea_only,3
+E03,Protecting Story 3: Predicts doctors will discredit it,Claim: 'Big Science' hides safe cures,turns_critique_into_proof,lichen_protect,protecting_story,4,0,idea_only,4
+E04,Claim: 'Big Science' hides safe cures,Protecting Story 3: Predicts doctors will discredit it,reinforces_biofilm,lichen_protect,claim,4,0,idea_only,3
+E05,Claim: Cod liver oil / Vit A treats or prevents measles,Podcast & Video Interviews (Fox Nation / Rogan / Spaces),broadcast_through,transmission,claim,3,0,idea_only,4
+E06,Claim: Vaccines / MMR linked to autism,Social Feeds & Forwarded Group Chats,forwarded_across,transmission,claim,4,0,idea_only,4
+E07,Robert F. Kennedy Jr. (Advocate -> HHS Secretary),Podcast & Video Interviews (Fox Nation / Rogan / Spaces),spoke_on,amplification,amplifier,5,5,idea_only,5
+E08,High-Reach Tech Amplifiers (Spaces / Film Shares),Social Feeds & Forwarded Group Chats,amplified_reach_on,amplification,amplifier,5,1,idea_only,5
+E09,Robert F. Kennedy Jr. (Advocate -> HHS Secretary),Decision: CDC Autism Webpage Asterisk Edit (Nov 2025),ordered_editorial_edit,authority_act,amplifier,5,5,idea_only,5
+E10,Robert F. Kennedy Jr. (Advocate -> HHS Secretary),Decision: Removal of 17 ACIP Vaccine Advisers (Jun 2025),removed_17_advisers,authority_act,amplifier,5,5,service_capacity,5
+E11,Robert F. Kennedy Jr. (Advocate -> HHS Secretary),Decision: Grant Terminations -> 50+ Cancelled Dallas Clinics,hhs_terminated_grants,authority_act,amplifier,5,5,service_capacity,5
+E12,Podcast & Video Interviews (Fox Nation / Rogan / Spaces),Social Feeds & Forwarded Group Chats,clipped_and_forwarded,transmission,channel,5,0,idea_only,4
+E13,Helper Counter: Federal Court Stay on ACIP (Mar 2026),Decision: Removal of 17 ACIP Vaccine Advisers (Jun 2025),stayed_13_appointments,helper_check,helper_counter,3,5,service_capacity,5
+E14,Helper Counter: Local Nurses & Pediatricians (TX / Dallas / Samoa),Decision: Grant Terminations -> 50+ Cancelled Dallas Clinics,kept_fixed_sites_open,helper_check,helper_counter,2,3,service_capacity,4
+E15,"Helper Counter: Prebunking, SBM & Vreede Satire",Protecting Story 3: Predicts doctors will discredit it,prebunks_protective_triad,helper_check,helper_counter,3,2,idea_only,4
+E16,"Helper Counter: Prebunking, SBM & Vreede Satire",Claim: Vaccines / MMR linked to autism,publishes_cohort_evidence,helper_check,helper_counter,3,2,idea_only,4

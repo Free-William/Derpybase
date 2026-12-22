@@ -1,0 +1,37 @@
+dataset,field,kind,label,unit,about,source_field,synthetic,agg
+ws-taxonomy,taxon_id,dim,Taxon ID,,Unique clade or strain identifier,rows/taxonomy.csv,1,
+ws-taxonomy,clade,level,Clade,,Ecological clade in the Vreede Consortium,rows/taxonomy.csv,1,
+ws-taxonomy,rank,dim,Taxonomic rank,,"Kingdom, Clade, or Strain",rows/taxonomy.csv,1,
+ws-taxonomy,latin_name,label,Scientific name (satire),,Mock binomial extending Dr. Barbara Vreede (2014),rows/taxonomy.csv,1,
+ws-taxonomy,common_name,dim,Common name,,Plain-language field guide name,rows/taxonomy.csv,1,
+ws-taxonomy,life_cycle_stage,dim,Life-cycle stage,,Ecological stage from habitat prep to institutional authority,rows/taxonomy.csv,1,
+ws-taxonomy,pip_status,dim,Pip test class,,"Whether link is idea_only, service_capacity, or disease_measured (G09)",rows/taxonomy.csv,1,
+ws-taxonomy,idea_model_default,dim,Idea model,,"Default idea-layer model (DK, complex, SIR)",rows/taxonomy.csv,1,
+ws-taxonomy,idea_r0_syn,measure,Synthetic idea R0,R0,SYNTHETIC transmission preset for simulator,rows/taxonomy.csv,1,mean
+ws-taxonomy,recovery_flow_syn,measure,Recovery flow (>0),share/wk,SYNTHETIC weekly host recovery rate strictly > 0 per G01,rows/taxonomy.csv,1,mean
+ws-outbreaks,series_id,dim,Outbreak series,,Real epidemiological series identifier,rows/outbreak_real.csv,0,
+ws-outbreaks,period_label,dim,Period,,"Year, school year, or outbreak snapshot ID",rows/outbreak_real.csv,0,
+ws-outbreaks,date,time,Date,,ISO date of observation,rows/outbreak_real.csv,0,
+ws-outbreaks,value,measure,Observed value,cases or %,Observed case count or kindergarten MMR coverage share,rows/outbreak_real.csv,0,sum
+ws-outbreaks,hit_threshold_pct,measure,HIT threshold (93.3%),%,Herd immunity threshold 1 - 1/R0 at R0=15,derived,0,mean
+ws-outbreaks,unit,dim,Unit,,"cases, cumulative_cases, or percent",rows/outbreak_real.csv,0,
+ws-outbreaks,origin,dim,Origin,,Data provenance tag (observed),rows/outbreak_real.csv,0,
+ws-community,edge_id,dim,Edge ID,,Community network edge identifier,rows/community_edges.csv,0,
+ws-community,source_label,from,Source node,,"Originating claim, story, amplifier, or helper",rows/community_nodes.csv,0,
+ws-community,target_label,to,Target node,,"Receiving claim, channel, or decision",rows/community_nodes.csv,0,
+ws-community,relation,dim,Relation,,Directed edge verb,rows/community_edges.csv,0,
+ws-community,edge_kind,dim,Edge kind,,"lichen_protect, transmission, amplification, authority_act, or helper_check",rows/community_edges.csv,0,
+ws-community,source_kind,dim,Source node kind,,"claim, protecting_story, channel, amplifier, decision, helper_counter",rows/community_nodes.csv,0,
+ws-community,source_reach_tier,measure,Audience reach tier (0-5),tier,Audience reach strictly separated from formal authority (T08),rows/community_nodes.csv,0,mean
+ws-community,source_authority_tier,measure,Authority tier (0-5),tier,Formal decision-making authority strictly separated from reach (T08),rows/community_nodes.csv,0,mean
+ws-community,pip_class,dim,Pip class,,"idea_only, service_capacity, or disease_measured (G09)",rows/community_edges.csv,0,
+ws-community,weight,measure,Edge weight,weight,Structural tie strength for Gephi layout,rows/community_edges.csv,0,sum
+ws-zombie,scenario,dim,Scenario,,zombie_baseline vs helpers_counterwave (SYNTHETIC),build.py,1,
+ws-zombie,week,time,Week,weeks,Simulation week (0 to 36),build.py,1,
+ws-zombie,idea_spreader_pct,measure,Idea spreaders (%),%,SYNTHETIC active misinformation spreaders share,build.py,1,mean
+ws-zombie,idea_recovered_pct,measure,Idea recovered / stiflers (%),%,SYNTHETIC hosts recovered or prebunked (G01 recovery_flow > 0),build.py,1,mean
+ws-zombie,eff_coverage_pct,measure,Effective immunity (%),%,SYNTHETIC effective vaccination + immunity share,build.py,1,mean
+ws-zombie,hit_pct,measure,HIT line (%),%,Herd immunity threshold 1 - 1/R0 (93.3% at R0=15),derived,0,mean
+ws-zombie,disease_rt,measure,Disease Rt,Rt,SYNTHETIC coupled measles effective reproduction number,build.py,1,mean
+ws-zombie,new_cases,measure,Weekly new cases,cases/wk,SYNTHETIC weekly measles incidence in 100k town,build.py,1,sum
+ws-zombie,cumulative_cases,measure,Cumulative cases,cases,SYNTHETIC cumulative outbreak size,build.py,1,max

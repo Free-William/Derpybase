@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What Spreads? · r/dataisbeautiful Poster</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; width: 1600px; height: 1060px; overflow: hidden;
+    background: #f5f1e6; color: #1b2128;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding: 20px 30px 18px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .hdr { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2.5px solid #1b2128; padding-bottom: 9px; }
+  .hdr h1 { margin: 0; font-family: Georgia, serif; font-size: 34px; letter-spacing: -0.02em; line-height: 1.06; }
+  .hdr h1 em { color: #1f5e5b; }
+  .hdr .sub { margin: 4px 0 0; font-size: 15px; color: #47525e; }
+  .credit-pill {
+    text-align: right; background: #ece4d2; border: 1px solid #cbbda2; border-radius: 8px;
+    padding: 7px 12px; font-size: 12.5px; line-height: 1.32; max-width: 470px;
+  }
+  .grid { display: grid; grid-template-columns: 1.02fr 1.18fr; grid-template-rows: 1fr 0.92fr; gap: 13px; flex: 1; margin: 11px 0 9px; min-height: 0; }
+  .panel {
+    background: #fffdf8; border: 1.5px solid #d4cab6; border-radius: 9px;
+    padding: 11px 14px; display: flex; flex-direction: column; min-height: 0;
+  }
+  .ph { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 8px; }
+  .ph h2 { margin: 0; font-family: Georgia, serif; font-size: 16.5px; }
+  .tag { font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+  .tag-real { background: #dcfce7; color: #166534; }
+  .tag-syn { background: #fef3c7; color: #92400e; }
+  .tag-mix { background: #e0f2fe; color: #075985; }
+  .p-sub { margin: 0 0 6px; font-size: 12px; color: #525d69; line-height: 1.3; }
+  svg { width: 100%; height: 100%; display: block; }
+  .lastword {
+    background: #edf7f1; border-left: 5px solid #15803d; border-radius: 6px;
+    padding: 8px 13px; font-size: 13px; line-height: 1.38; margin-bottom: 6px;
+  }
+  .ftr {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11.5px; color: #525d69; border-top: 1px solid #d4cab6; padding-top: 6px;
+  }
+</style>
+</head>
+<body>
+  <header class="hdr">
+    <div>
+      <h1>What Spreads? Field Guide to <em>Cerebrivermis gubernans</em></h1>
+      <p class="sub">A deadpan artificial taxonomy for misinformation, mapped as a lichen/biofilm and paired with real measles epidemiology</p>
+    </div>
+    <div class="credit-pill">
+      <strong>Extending Dr. Barbara Vreede · BAHFest East 2014</strong><br>
+      <em>"Alternative Medicine"</em> (youtube.com/watch?v=8b32c7uan5U)<br>
+      Pathogen = misinformation · Hosts always keep a road back (G01)
+    </div>
+  </header>
+
+  <section class="grid">
+    <div class="panel">
+      <div class="ph"><h2>A. Artificial Taxonomy &amp; Life Cycle (The Vreede Consortium)</h2><span class="tag tag-syn">Fictional Taxonomy</span></div>
+      <p class="p-sub">"At low magnification it resembles a worm. At higher magnification it resolves into a committee." — Astra</p>
+      <div id="p-tree" style="flex:1"></div>
+    </div>
+
+    <div class="panel">
+      <div class="ph"><h2>B. Real Disease Layer: US Measles Surges as Kindergarten MMR Falls Below HIT</h2><span class="tag tag-real">Observed · CDC &amp; TX DSHS</span></div>
+      <p class="p-sub">US annual measles (2014–2025) vs Kindergarten MMR against the 93.3% Herd-Immunity Threshold (R0 = 15). West Texas 2025: 762 cases, 99 hosp, 2 deaths (Gaines MMR ~77.3%). Samoa 2019: 5,707 cases, 83 deaths (MMR 31% → 94%).</p>
+      <div id="p-real" style="flex:1"></div>
+    </div>
+
+    <div class="panel">
+      <div class="ph"><h2>C. The Lichen / Biofilm Community: Reach ≠ Authority</h2><span class="tag tag-mix">Observed + Structural</span></div>
+      <p class="p-sub">Outer dashed halo = Audience Reach (R0–R5) · Inner solid core = Institutional Authority (A0–A5). Pip test (G09): spreading an idea ≠ proven disease attribution.</p>
+      <div id="p-net" style="flex:1"></div>
+    </div>
+
+    <div class="panel">
+      <div class="ph"><h2>D. Coupled Synthetic Simulation: Helpers' Counter-Wave Bends the Curve</h2><span class="tag tag-syn">Synthetic · docs/33</span></div>
+      <p class="p-sub">Daley-Kendall rumour layer coupled to Measles SEIR (R0 = 15, recovery_flow = 0.04 &gt; 0). Prebunking (Wk 4) + Restored Clinics avert ~7,800 synthetic cases per 100k.</p>
+      <div id="p-sim" style="flex:1"></div>
+    </div>
+  </section>
+
+  <div class="lastword">
+    <strong style="color:#15803d">The Last Word (Documented Fact · Dallas County, April 2025):</strong>
+    After federal grant terminations, Dallas County reported cancelling <strong>more than 50 community vaccination events</strong> while keeping 7 fixed sites open. Imagine a parent who trusts her pediatrician, took the afternoon off, and found the clinic cancelled — <em>which of her beliefs would you propose to correct?</em> (KFF 2023–2026: <strong>81%–83%</strong> of U.S. adults still trust MMR safety.)
+  </div>
+
+  <footer class="ftr">
+    <span><strong>Sources:</strong> CDC Measles &amp; SchoolVaxView (2014–2026) · Texas DSHS (2025) · WHO/Samoa MoH (2019) · KFF Health Tracking Polls (2023–2026) · Bischops et al., JAMA Netw Open (2026) · U.S. Dist. Ct. Mass. (Mar 2026)</span>
+    <span><strong>Tools:</strong> DERPYBase Studio (rows-first) · Python · SVG/Gephi GEXF · Synthetic disclosure: docs/33-how-we-make-synthetic-data.md</span>
+  </footer>
+
+<script src="../studio/ws_data.js"></script>
+<script>
+(() => {
+  const D = window.WS_DATA;
+  // Panel A: Clean Cladogram
+  const clades = [
+    { name: 'Remedy-Shield Lichens', latin: 'Lichenomema remedii', stage: 'Stage I–II · Cod-liver detour (+38.7% Vit A calls)', col: '#b45309' },
+    { name: 'Quorum-Echo Symbionts', latin: 'Quorumvermis socialis', stage: 'Stage III · Opens address book · Gaines 77.3% pocket', col: '#1f5e5b' },
+    { name: 'Microphone Amplifiers', latin: 'Megaphonema virale', stage: 'Stage IV · Reach 5, Auth 0–1 · Idea-only (G09)', col: '#6d28d9' },
+    { name: 'Governing Brainworms', latin: 'Cerebrivermis gubernans', stage: 'Stage V · Auth 5 · CDC edit, ACIP stay, clinic cuts', col: '#b91c1c' },
+  ];
+  let ts = '<svg viewBox="0 0 690 315">';
+  ts += '<rect x="8" y="122" width="160" height="68" rx="8" fill="#1f5e5b" />';
+  ts += '<text x="88" y="148" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Vreede Consortium</text>';
+  ts += '<text x="88" y="166" text-anchor="middle" font-size="11" font-style="italic" fill="#d7f3ef">Consortium vreedei</text>';
+  ts += '<text x="88" y="181" text-anchor="middle" font-size="10" fill="#b7e4dd">after Vreede (2014)</text>';
+  clades.forEach((c, i) => {
+    const y = 12 + i * 76;
+    ts += `<path d="M168,156 C206,156 206,${y + 30} 236,${y + 30}" fill="none" stroke="${c.col}" stroke-width="2.6" />`;
+    ts += `<rect x="236" y="${y}" width="444" height="60" rx="7" fill="#f7f2e7" stroke="${c.col}" stroke-width="1.8" />`;
+    ts += `<circle cx="252" cy="${y + 30}" r="6" fill="${c.col}" />`;
+    ts += `<text x="268" y="${y + 22}" font-size="14" font-weight="700" fill="#1b2128">${c.name} <tspan font-weight="400" font-style="italic" font-size="12" fill="#525d69">(${c.latin})</tspan></text>`;
+    ts += `<text x="268" y="${y + 43}" font-size="12" fill="#3a4552">${c.stage}</text>`;
+  });
+  ts += '</svg>';
+  document.getElementById('p-tree').innerHTML = ts;
+
+  // Panel B: Real US Annual Measles + Kindergarten MMR vs HIT
+  const cases = D.outbreak_real.filter(r => r.series_id === 'us_annual_measles' && Number(r.period_label) <= 2025);
+  const mmr = D.outbreak_real.filter(r => r.series_id === 'us_k_mmr');
+  const W = 800, H = 315, ml = 52, mr = 58, mt = 24, mb = 38;
+  const iw = W - ml - mr, ih = H - mt - mb;
+  const maxC = 2500, bw = iw / cases.length;
+  let rs = `<svg viewBox="0 0 ${W} ${H}">`;
+  for (let g = 0; g <= 5; g++) {
+    const y = mt + ih - (g / 5) * ih;
+    rs += `<line x1="${ml}" y1="${y}" x2="${W - mr}" y2="${y}" stroke="rgba(27,33,40,0.09)" />`;
+    rs += `<text x="${ml - 8}" y="${y + 4}" text-anchor="end" font-size="11.5" fill="#525d69">${g * 500}</text>`;
+  }
+  cases.forEach((r, i) => {
+    const v = Number(r.value), bh = (v / maxC) * ih, x = ml + i * bw + 6, y = mt + ih - bh;
+    const isHi = r.period_label === '2025' || r.period_label === '2019';
+    rs += `<rect x="${x}" y="${y}" width="${bw - 12}" height="${bh}" rx="4" fill="${r.period_label === '2025' ? '#b91c1c' : isHi ? '#d97706' : '#1f5e5b'}" opacity="0.88" />`;
+    rs += `<text x="${x + (bw - 12) / 2}" y="${y - 5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1b2128">${v}</text>`;
+    rs += `<text x="${x + (bw - 12) / 2}" y="${H - 14}" text-anchor="middle" font-size="11.5" fill="#47525e">${r.period_label}</text>`;
+  });
+  // HIT 93.3% & MMR line (right axis 91% - 96%)
+  const yMmr = pct => mt + ih - ((pct - 91) / 5.2) * ih;
+  const hitY = yMmr(93.33);
+  rs += `<line x1="${ml}" y1="${hitY}" x2="${W - mr}" y2="${hitY}" stroke="#b91c1c" stroke-width="2" stroke-dasharray="6 4" />`;
+  rs += `<text x="${ml + 6}" y="${hitY - 6}" font-size="11.5" font-weight="800" fill="#b91c1c">Measles HIT = 93.3% (1 − 1/R0 at R0=15)</text>`;
+  const pts = mmr.slice(0, cases.length).map((r, i) => [ml + i * bw + bw / 2, yMmr(Number(r.value)), Number(r.value)]);
+  rs += `<polyline fill="none" stroke="#b45309" stroke-width="3" points="${pts.map(p => `${p[0]},${p[1]}`).join(' ')}" />`;
+  pts.forEach((p, i) => {
+    rs += `<circle cx="${p[0]}" cy="${p[1]}" r="4.2" fill="#b45309" stroke="#fff" stroke-width="1.4" />`;
+    if (i === 5) {
+      rs += `<text x="${p[0]}" y="${p[1] - 9}" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">${p[2]}%</text>`;
+    }
+  });
+  rs += `<text x="${W - mr + 8}" y="${yMmr(95.2) + 4}" font-size="11" fill="#92400e">95.2%</text>`;
+  rs += `<text x="${W - mr + 8}" y="${yMmr(92.4) + 4}" font-size="11" font-weight="800" fill="#b91c1c">92.4%</text>`;
+  rs += `<text x="${ml}" y="14" font-size="12" font-weight="700" fill="#1b2128">Left axis: US Measles Cases (CDC) · Right axis: US Kindergarten MMR % (amber)</text>`;
+  rs += '</svg>';
+  document.getElementById('p-real').innerHTML = rs;
+
+  // Panel C: Reach vs Authority Lichen Map
+  const netPts = [
+    { id: 'T1', x: 95, y: 72, rH: 22, rC: 11, a: 0, col: '#b45309', l1: 'Protecting Triad', l2: 'Cure / Trial / Discredit' },
+    { id: 'C1', x: 245, y: 72, rH: 26, rC: 11, a: 0, col: '#d97706', l1: 'Claims (Vit A / MMR)', l2: 'R3–4 · A0 (Idea-only)' },
+    { id: 'M1', x: 245, y: 210, rH: 34, rC: 13, a: 1, col: '#2563eb', l1: 'Tech / Media Reach', l2: 'R5 (100M+) · A0–1' },
+    { id: 'B1', x: 425, y: 140, rH: 34, rC: 22, a: 5, col: '#b91c1c', l1: 'Cabinet Bridge (2025)', l2: 'R5 · A5 (Statutory)' },
+    { id: 'D1', x: 585, y: 72, rH: 22, rC: 22, a: 5, col: '#6d28d9', l1: 'CDC Edit / ACIP / Grants', l2: '50+ Dallas clinics cut' },
+    { id: 'H1', x: 585, y: 215, rH: 24, rC: 22, a: 5, col: '#15803d', l1: 'Helpers & Courts', l2: 'Mar 2026 stay · 7 fixed sites' },
+  ];
+  let ns = '<svg viewBox="0 0 690 278">';
+  const byId = Object.fromEntries(netPts.map(p => [p.id, p]));
+  [['T1','C1','#b45309'], ['C1','M1','#2563eb'], ['C1','B1','#b91c1c'], ['M1','B1','#2563eb'], ['B1','D1','#6d28d9'], ['H1','D1','#15803d'], ['H1','T1','#15803d']].forEach(([u,v,col]) => {
+    const a = byId[u], b = byId[v];
+    ns += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${col}" stroke-width="2.4" opacity="0.55" />`;
+  });
+  netPts.forEach(p => {
+    ns += `<circle cx="${p.x}" cy="${p.y}" r="${p.rH}" fill="${p.col}" opacity="0.16" stroke="${p.col}" stroke-dasharray="4 3" stroke-width="1.6" />`;
+    ns += `<circle cx="${p.x}" cy="${p.y}" r="${p.rC}" fill="${p.col}" stroke="#fffdf8" stroke-width="2" />`;
+    ns += `<text x="${p.x}" y="${p.y + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">A${p.a}</text>`;
+    ns += `<text x="${p.x}" y="${p.y + p.rH + 15}" text-anchor="middle" font-size="12" font-weight="700" fill="#1b2128">${p.l1}</text>`;
+    ns += `<text x="${p.x}" y="${p.y + p.rH + 30}" text-anchor="middle" font-size="10.8" fill="#525d69">${p.l2}</text>`;
+  });
+  ns += '</svg>';
+  document.getElementById('p-net').innerHTML = ns;
+
+  // Panel D: Synthetic Coupled Outbreak Baseline vs Helpers
+  const base = D.sim_default.baseline, help = D.sim_default.helpers;
+  const sw = 800, sh = 278, sml = 56, smr = 26, smt = 24, smb = 36;
+  const siw = sw - sml - smr, sih = sh - smt - smb;
+  const maxI = Math.max(...base.map(p => p.new_cases));
+  const sx = w => sml + (w / 36) * siw;
+  const sy = v => smt + sih - (v / maxI) * sih;
+  let ss = `<svg viewBox="0 0 ${sw} ${sh}">`;
+  for (let g = 0; g <= 4; g++) {
+    const y = smt + sih - (g / 4) * sih;
+    ss += `<line x1="${sml}" y1="${y}" x2="${sw - smr}" y2="${y}" stroke="rgba(27,33,40,0.09)" />`;
+    ss += `<text x="${sml - 8}" y="${y + 4}" text-anchor="end" font-size="11.5" fill="#525d69">${Math.round((g / 4) * maxI)}</text>`;
+  }
+  ss += `<polygon points="${sml},${smt + sih} ${base.map(p => `${sx(p.week)},${sy(p.new_cases)}`).join(' ')} ${sw - smr},${smt + sih}" fill="#b91c1c" opacity="0.14" />`;
+  ss += `<polyline fill="none" stroke="#b91c1c" stroke-width="3" stroke-dasharray="7 4" points="${base.map(p => `${sx(p.week)},${sy(p.new_cases)}`).join(' ')}" />`;
+  ss += `<polygon points="${sml},${smt + sih} ${help.map(p => `${sx(p.week)},${sy(p.new_cases)}`).join(' ')} ${sw - smr},${smt + sih}" fill="#15803d" opacity="0.18" />`;
+  ss += `<polyline fill="none" stroke="#15803d" stroke-width="3.2" points="${help.map(p => `${sx(p.week)},${sy(p.new_cases)}`).join(' ')}" />`;
+  ss += `<line x1="${sx(4)}" y1="${smt}" x2="${sx(4)}" y2="${smt + sih}" stroke="#15803d" stroke-dasharray="3 3" stroke-width="1.5" />`;
+  ss += `<text x="${sx(4) + 6}" y="${smt + 16}" font-size="11.5" font-weight="700" fill="#15803d">Wk 4: Prebunking + Restored Clinics</text>`;
+  ss += `<text x="${sx(5.2)}" y="${sy(maxI * 0.80)}" font-size="12.5" font-weight="700" fill="#b91c1c">--- Baseline ("Big Science" feared): ${Math.round(base[base.length-1].cumulative_cases).toLocaleString()} cases</text>`;
+  ss += `<text x="${sx(5.2)}" y="${sy(maxI * 0.64)}" font-size="12.5" font-weight="700" fill="#15803d">─── Helpers' Counter-Wave: ${Math.round(help[help.length-1].cumulative_cases).toLocaleString()} cases (~${D.meta.helpers_averted_default.toLocaleString()} averted)</text>`;
+  for (let w = 0; w <= 36; w += 6) {
+    ss += `<text x="${sx(w)}" y="${sh - 12}" text-anchor="middle" font-size="11.5" fill="#47525e">Wk ${w}</text>`;
+  }
+  ss += '</svg>';
+  document.getElementById('p-sim').innerHTML = ss;
+})();
+</script>
+</body>
+</html>

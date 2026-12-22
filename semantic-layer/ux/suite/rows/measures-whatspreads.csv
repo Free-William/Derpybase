@@ -1,0 +1,5 @@
+dataset,name,label,table,expr,per,scale,unit,meaning,in_this_cut
+ws-outbreaks,hit_measles,Measles HIT (R0=15),ws_outbreaks,1 - 1 / 15,,100,%,Textbook herd-immunity threshold (93.33%) for measles at R0=15 (range 91.7-94.4% for R0=12-18),1
+ws-outbreaks,samoa_attack_rate,Samoa 2019 attack rate,ws_outbreaks,5707 / 200000,,100,%,Observed Samoa 2019 outbreak attack rate (~2.85% / ~3% of population; 83 deaths),1
+ws-community,reach_vs_authority_gap,Reach minus authority,ws_community,avg(source_reach_tier) - avg(source_authority_tier),,,tiers,Separates audience reach from institutional authority per T08 and Astra,1
+ws-zombie,helpers_cases_averted,Helpers' cases averted (synthetic),ws_zombie,max(cumulative_cases where scenario='zombie_baseline') - max(cumulative_cases where scenario='helpers_counterwave'),,,cases,SYNTHETIC cases prevented by prebunking + restored community clinics,1

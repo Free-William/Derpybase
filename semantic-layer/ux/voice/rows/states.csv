@@ -1,5 +1,6 @@
 state,caption,cue,about
 idle,Hold to talk,,Nothing is listening
+idle-tap,Tap to talk,,"Nothing is listening; tap on, tap off is chosen"
 listening,Listening…,open,"The mic is live; the ring breathes with each new word"
 heard,Heard you,snap,"What you said is in, on its way to who you picked"
 thinking,{who} is thinking…,wave,"Waiting on an answer; the line to them pulses"

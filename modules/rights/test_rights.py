@@ -63,6 +63,19 @@ class Rights(unittest.TestCase):
         self.assertEqual(after - before, claims(lambda d: d["claim.care_manager"] == "user:erin" and d["claim.region"] != "East"
                                                  and d["claim.vip"] == "no"))
 
+    def test_proposed_membership_never_grants_a_capability(self):
+        # Box leak hunt 12-21 (PR 885): can() and column() read group levels in the deny direction, so a member_of edge
+        # still waiting for approval let its group's allow grants through. Proposed memberships may only restrict.
+        self.assertFalse(r.Rights(self.c).can("user:alice", "share", "project:claims")["allowed"])
+        r.propose(self.c, "alice-wants-managers", rows(("edge:member-alice-mgr2", "from", "user:alice"),
+                                                       ("edge:member-alice-mgr2", "kind", "member_of"),
+                                                       ("edge:member-alice-mgr2", "to", "grp:managers")),
+                  "2026-12-12T07:00Z", "user:alice")
+        snap = r.Rights(self.c, known_at="2026-12-12T08:00Z")
+        self.assertFalse(snap.can("user:alice", "share", "project:claims")["allowed"])
+        r.approve(self.c, "edge:member-alice-mgr2", "user:pat", "alice-mgr2:0", "2026-12-12T08:30Z")
+        self.assertTrue(r.Rights(self.c, known_at="2026-12-12T09:00Z").can("user:alice", "share", "project:claims")["allowed"])
+
     def test_deny_with_unless_only_privacy_sees_vip(self):
         vip = claims(lambda d: d["claim.vip"] == "yes")
         snap = r.Rights(self.c, on=TODAY)

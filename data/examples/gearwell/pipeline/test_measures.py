@@ -252,11 +252,36 @@ def edge_cases():
     for mo in range(9, 12):
         db.execute(ins, ("RET_B42", "2024-09-01", "9999-12-31", "2024-%02d" % mo))
     db.execute(ins, ("RET_B42", "2024-12-02", "9999-12-31", "2024-12"))
+    # Incremental B42 renewal repeated in May (Codex BEAST follow-up): check intermediate Apr and following May
+    for mo in range(1, 4):
+        db.execute(ins, ("B42_REP", "2024-01-01", "9999-12-31", "2024-%02d" % mo))
+    db.execute(ins, ("B42_REP", "2024-04-02", "9999-12-31", "2024-04"))
+    # Incremental B42 renewal closed in May (Codex DERPY follow-up): check intermediate Apr and closed May
+    for mo in range(1, 4):
+        db.execute(ins, ("B42_CLS", "2024-01-01", "9999-12-31", "2024-%02d" % mo))
+    db.execute(ins, ("B42_CLS", "2024-04-02", "9999-12-31", "2024-04"))
+    # Retroactive start correction in May after Apr B42 renewal: Feb 1 supersedes Jan-Mar without overlap
+    for mo in range(1, 4):
+        db.execute(ins, ("B42_OVR", "2024-01-01", "9999-12-31", "2024-%02d" % mo))
+    db.execute(ins, ("B42_OVR", "2024-04-02", "9999-12-31", "2024-04"))
     conform = {r["step"]: r["sql"] for r in rows("conform.csv")}
-    for step in ("member_span", "member", "member_month"):
-        for s in statements(conform[step]):
-            db.execute(s)
+    run_conform = lambda: [db.execute(s) for step in ("member_span", "member", "member_month") for s in statements(conform[step])]  # noqa: E731
     mm = lambda m: [r[0] for r in db.execute("SELECT ym FROM c_member_month WHERE member = ? ORDER BY ym", (m,))]  # noqa: E731
+    run_conform()
+    rep_apr = mm("B42_REP")[:4]
+    cls_apr = mm("B42_CLS")[:4]
+    # Now land May drops (ordinary repeat, successor close, and retroactive overlapping correction)
+    db.execute(ins, ("B42_REP", "2024-04-02", "9999-12-31", "2024-05"))
+    db.execute(ins, ("B42_CLS", "2024-04-02", "2024-05-31", "2024-05"))
+    db.execute(ins, ("B42_OVR", "2024-02-01", "9999-12-31", "2024-05"))
+    run_conform()
+    rep_may = mm("B42_REP")[:5]
+    cls_may = mm("B42_CLS")
+    ovr_spans = db.execute("SELECT start, stop FROM c_member_span WHERE medicaid_id = 'B42_OVR' ORDER BY start").fetchall()
+    # And land a later return in Aug after B42_CLS closed in May (Jun-Jul gap stays empty)
+    db.execute(ins, ("B42_CLS", "2024-08-01", "9999-12-31", "2024-08"))
+    run_conform()
+    cls_aug = mm("B42_CLS")
     corr_spans = db.execute("SELECT start, stop FROM c_member_span WHERE medicaid_id = 'CORR' ORDER BY start").fetchall()
     out += [
         ("B42 day-late renewal in final drop preserves all 12 coverage months", len(mm("B42M")), 12),
@@ -267,6 +292,16 @@ def edge_cases():
          (corr_spans, mm("CORR")[:3]), ([("2024-02-01", None)], ["2024-02", "2024-03", "2024-04"])),
         ("PR 964 returning-member pre-gap months and final-drop B42 both survive without filling gap",
          mm("RET_B42"), ["2024-01", "2024-02", "2024-03", "2024-09", "2024-10", "2024-11", "2024-12"]),
+        ("B42 renewal repeated open in May preserves Jan-Mar at both Apr and May snapshots",
+         (rep_apr, rep_may),
+         (["2024-01", "2024-02", "2024-03", "2024-04"], ["2024-01", "2024-02", "2024-03", "2024-04", "2024-05"])),
+        ("closing a B42 renewed span in May keeps Jan-May and preserves Jun-Jul gap on Aug return",
+         (cls_apr, cls_may, cls_aug),
+         (["2024-01", "2024-02", "2024-03", "2024-04"],
+          ["2024-01", "2024-02", "2024-03", "2024-04", "2024-05"],
+          ["2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12"])),
+        ("later overlapping start correction in May supersedes prior Jan-Mar span without overlap",
+         (ovr_spans, mm("B42_OVR")[:4]), ([("2024-02-01", None)], ["2024-02", "2024-03", "2024-04", "2024-05"])),
     ]
     db.close()
 

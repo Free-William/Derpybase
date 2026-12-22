@@ -408,3 +408,8 @@ tongue-most-derpish,over-derpish,Most Derpish as swaps over the little voice (co
 tongue-most-derpish,over-high,Most Derpish as swaps over the butler voice (High Derpish),sketched,,,,modules/derpish/rows/most.csv,,2026-12-22T19:49:11Z,claude/most-derpish
 tongue-most-derpish,over-high-homes,"Over High Derpish plus one flavour per home (seven skins), each still lossless",sketched,,,,modules/derpish/rows/most.csv,,2026-12-22T19:49:11Z,claude/most-derpish
 tongue-most-derpish,model-reads-most,"Models read Most Derpish directly (not only people), so it must stay inside what a small model parses",named,,,,,,2026-12-22T19:49:11Z,claude/most-derpish
+tongue-most-derpish,kid-over-derpish,"Branch 1 (childlike, made-up contractions, derivable words) over Derpish: most-kid",built,,,,modules/derpish/rows/most.csv,,2026-12-22T21:32:57Z,claude/most-derpish
+tongue-most-derpish,kid-over-high,"Branch 1 (childlike, made-up contractions, derivable words) over High Derpish: most-kid-high",built,chosen,,,modules/derpish/rows/most.csv,,2026-12-22T21:32:57Z,claude/most-derpish
+tongue-most-derpish,fun-over-derpish,"Branch 2 (fun to say, a few made-up words) over Derpish: most-kid-fun",built,,,,modules/derpish/rows/most.csv,,2026-12-22T21:32:58Z,claude/most-derpish
+tongue-most-derpish,fun-over-high,"Branch 2 (fun to say, a few made-up words) over High Derpish: most-kid-high-fun",built,,,,modules/derpish/rows/most.csv,,2026-12-22T21:32:58Z,claude/most-derpish
+tongue-most-derpish,kaiju-skins,"Tiny-kaiju words (stomp, tail-thump, hoard): round 1 forks PRs 968-970, dropped by Will 20:33Z",built,,,,pr:968,,2026-12-22T21:32:58Z,claude/most-derpish

@@ -35,3 +35,6 @@ The bars are in `score.csv`: lossless, reach, charm, kind, still clear, short an
 ## Home lexicons and misses
 - Will (20:48Z): each home can grow its own lexicon on top of the shared one. Since it maps exactly, no model ever has to speak or know it: models get the crosswalked Derpish or High Derpish line, and the lexicon is only what people see. Hearth and Lantern have the first lexicons, in `most-kid-high-fun-hearth` and `most-kid-high-fun-lantern`.
 - Will (20:50Z): there can be as many Most Derpish versions as we like, as long as they map cleanly. Words that don't map show where Derpish may need to grow. `most_misses(T, skin, line)` names them, and they're logged in `rows/most-misses.csv` (source, skin, fragment, nearest word, proposed, where). That feeds the usual word admission: a word joins core only if it recurs across unrelated fields. Otherwise it's a Dialect pack term or a home's lexicon word.
+
+## Will's pick
+Will (2026-12-22 21:32Z): "Branch one over High Derpish seem to be consistent winners from my perspective." So `most-kid-high` is the default, and the home word lists grow on it first (`most-kid-high-<home>`; Hearth and Lantern so far). The other variants stay saved as rows and fork options. The blind box entries can still beat it within this combination. Recorded on fork `tongue-most-derpish` as option kid-over-high.

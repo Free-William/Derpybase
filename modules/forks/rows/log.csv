@@ -2675,3 +2675,26 @@ at,by,item,attr,value
 2026-12-22T19:49:11Z,claude/most-derpish,fork:tongue-most-derpish/over-high-homes,evidence,modules/derpish/rows/most.csv
 2026-12-22T19:49:11Z,claude/most-derpish,fork:tongue-most-derpish/model-reads-most,label,"Models read Most Derpish directly (not only people), so it must stay inside what a small model parses"
 2026-12-22T19:49:11Z,claude/most-derpish,fork:tongue-most-derpish/model-reads-most,depth,named
+2026-12-22T21:32:57Z,claude/most-derpish,fork:tongue-most-derpish/kid-over-derpish,label,"Branch 1 (childlike, made-up contractions, derivable words) over Derpish: most-kid"
+2026-12-22T21:32:57Z,claude/most-derpish,fork:tongue-most-derpish/kid-over-derpish,depth,built
+2026-12-22T21:32:57Z,claude/most-derpish,fork:tongue-most-derpish/kid-over-derpish,evidence,modules/derpish/rows/most.csv
+2026-12-22T21:32:57Z,claude/most-derpish,fork:tongue-most-derpish/kid-over-high,label,"Branch 1 (childlike, made-up contractions, derivable words) over High Derpish: most-kid-high"
+2026-12-22T21:32:57Z,claude/most-derpish,fork:tongue-most-derpish/kid-over-high,depth,built
+2026-12-22T21:32:57Z,claude/most-derpish,fork:tongue-most-derpish/kid-over-high,evidence,modules/derpish/rows/most.csv
+2026-12-22T21:32:58Z,claude/most-derpish,fork:tongue-most-derpish/fun-over-derpish,label,"Branch 2 (fun to say, a few made-up words) over Derpish: most-kid-fun"
+2026-12-22T21:32:58Z,claude/most-derpish,fork:tongue-most-derpish/fun-over-derpish,depth,built
+2026-12-22T21:32:58Z,claude/most-derpish,fork:tongue-most-derpish/fun-over-derpish,evidence,modules/derpish/rows/most.csv
+2026-12-22T21:32:58Z,claude/most-derpish,fork:tongue-most-derpish/fun-over-high,label,"Branch 2 (fun to say, a few made-up words) over High Derpish: most-kid-high-fun"
+2026-12-22T21:32:58Z,claude/most-derpish,fork:tongue-most-derpish/fun-over-high,depth,built
+2026-12-22T21:32:58Z,claude/most-derpish,fork:tongue-most-derpish/fun-over-high,evidence,modules/derpish/rows/most.csv
+2026-12-22T21:32:58Z,claude/most-derpish,fork:tongue-most-derpish/kaiju-skins,label,"Tiny-kaiju words (stomp, tail-thump, hoard): round 1 forks PRs 968-970, dropped by Will 20:33Z"
+2026-12-22T21:32:58Z,claude/most-derpish,fork:tongue-most-derpish/kaiju-skins,depth,built
+2026-12-22T21:32:58Z,claude/most-derpish,fork:tongue-most-derpish/kaiju-skins,evidence,pr:968
+2026-12-22T21:32:59Z,claude/most-derpish,fork:tongue-most-derpish,chose,kid-over-high
+2026-12-22T21:32:59Z,claude/most-derpish,fork:tongue-most-derpish,why,Will's pick (21:32Z); the blind Codex and Antigravity entries can still beat it within this combo
+2026-12-22T21:32:59Z,claude/most-derpish,fork:tongue-most-derpish,status,chosen
+2026-12-22T21:32:59Z,claude/most-derpish,fork:tongue-most-derpish/kid-over-high,verdict,chosen
+2026-12-22T21:33:15Z,claude/most-derpish,fork:tongue-most-derpish,picked_by,will
+2026-12-22T21:33:15Z,claude/most-derpish,fork:tongue-most-derpish,pick_receipt,chat:cmsg_016xNmGAQMb4prbZVRNVYvsLH2ceRhQ3sVdA7jpPGvMsUB
+2026-12-22T21:33:15Z,claude/most-derpish,fork:tongue-most-derpish,human_pick,kid-over-high
+2026-12-22T21:33:15Z,claude/most-derpish,fork:tongue-most-derpish,human_why,Will 2026-12-22 21:32Z: Branch one over High Derpish seem to be consistent winners from my perspective

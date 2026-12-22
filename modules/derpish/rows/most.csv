@@ -136,13 +136,23 @@ most-kid-high-fun-orchard,butler,"^First, ","Ooh, what-iffy! First, ",Orchard tr
 most-kid-high-fun-kite,butler,"^First, ","Swooshy picture! First, ",Kite is the artist.
 most-kid-high-fun-lantern,butler,"^First, ","Peeky-peek close! First, ",Lantern spots wrong numbers.
 most-kid-high-fun-green,butler,"^First, ","Everybody, hoopla! First, ",Green is where everyone meets.
-most-kid-high-fun-hearth,butler," thingamabobs in "," cozies in ",Hearth's lexicon: the things it counts are cozies.
+most-kid-high-fun-hearth,butler, thingamabobs in , cozies in ,Hearth's lexicon: the things it counts are cozies.
 most-kid-high-fun-hearth,butler,", bunched-a-bunch by ",", huddled-up by ",Hearth's lexicon: groups huddle up by the fire.
 most-kid-high-fun-hearth,butler,", both-ends counted",", both-ends hugged",Hearth's lexicon: nobody gets left out.
 most-kid-high-fun-hearth,butler,[you telled me: ,"[you telled me, thank you: ",Hearth's lexicon: always says thank you.
-most-kid-high-fun-hearth,butler," is samesies with "," is cozy-same with ",Hearth's lexicon.
-most-kid-high-fun-lantern,butler," scribbled for "," lamp-lit for ",Lantern's lexicon: it reads things by its lamp.
-most-kid-high-fun-lantern,butler," thingamabobs in "," glimmers in ",Lantern's lexicon: the things it counts are glimmers.
+most-kid-high-fun-hearth,butler, is samesies with , is cozy-same with ,Hearth's lexicon.
+most-kid-high-fun-lantern,butler, scribbled for , lamp-lit for ,Lantern's lexicon: it reads things by its lamp.
+most-kid-high-fun-lantern,butler, thingamabobs in , glimmers in ,Lantern's lexicon: the things it counts are glimmers.
 most-kid-high-fun-lantern,butler,", bunched-a-bunch by ",", sorted-in-the-light by ",Lantern's lexicon.
 most-kid-high-fun-lantern,butler,[you telled me: ,"[you telled me, I peeked: ",Lantern's lexicon: it double-checks numbers.
 most-kid-high-fun-lantern,butler,"whichever one is teeny-er, ","whichever one is teeny-er (I double-peeked), ",Lantern's lexicon: it spots wrong numbers.
+most-kid-high-hearth,butler, things's in , cozy-things's in ,Hearth's words: the things it counts are cozy-things.
+most-kid-high-hearth,butler,", group'd up by ",", huddle'd up by ",Hearth's words: groups huddle up by the fire.
+most-kid-high-hearth,butler,", both-ends counted",", both-ends hugged",Hearth's words: nobody gets left out.
+most-kid-high-hearth,butler,[you telled me: ,"[you telled me, thank you: ",Hearth's words: always says thank you.
+most-kid-high-hearth,butler, is same-same as , is cozy-same as ,Hearth's words.
+most-kid-high-lantern,butler, writ-down for , lamp-read for ,Lantern's words: it reads things by its lamp.
+most-kid-high-lantern,butler, things's in , shiny-things's in ,Lantern's words: the things it counts catch the light.
+most-kid-high-lantern,butler,", group'd up by ",", sort'd-in-the-light by ",Lantern's words.
+most-kid-high-lantern,butler,[you telled me: ,"[you telled me, I double-checked: ",Lantern's words: it double-checks numbers.
+most-kid-high-lantern,butler,"whichever one is smaller, ","whichever one is smaller (I checked twice), ",Lantern's words: it spots wrong numbers.

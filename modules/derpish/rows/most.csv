@@ -1,7 +1,42 @@
 skin,voice,from,to,why
-most,little,@end,(stomp),"Seed row, Most Derpish over Derpish: a tiny kaiju ends each line with a little stomp."
-most,little,all the days from,all the sunny days from,Seed row: the kaiju likes days.
-most,little,in piles by,in snack piles by,Seed row: piles are snack piles.
+most,little,"a new row, its ",a hatchling row whose ,A new row hatches.
+most,little,the Monday at or before ,claw-mark the Monday at or before ,Keep Monday inclusive.
+most,little,the quarter of ,claw-mark the quarter of ,Trace the calendar.
+most,little,the year of ,claw-mark the year of ,Trace the calendar.
+most,little,", day ",", stomp on day ",Find the numbered day.
+most,little," in one pile, no twins"," in one volcano pile, no twins",Merge without repeats.
+most,little,the pile names in ,read the pile names claw by claw in ,Name the groups.
+most,little,to the first pile of ,clink! to the first volcano pile of ,Keep all cents together.
+most,little,to the last pile of ,clink! to the last volcano pile of ,Keep all cents together.
+most,little, times , times (stomp-stomp!) ,Keep both factors.
+most,little,the end bit of ,the tail end of ,A file has a tail too.
+most,little, added up., added up (ka-thump!).,Hear the total land.
+most,little,", its ",", one tiny claw on its ",Point at the field without pulling it out.
+most,little, but its ," but, with a tail tap, its ",One precise edit.
+most,little,yes if ,nod those horns yes if ,Keep the condition on the nod.
+most,little,only the ones in ,paw-scoop only the ones in ,Paws keep the filter narrow.
+most,little,for every one in ,stomp once for every one in ,One step per item.
+most,little,all the days from ,"all the days, one footprint each, from ",An unbroken trail.
+most,little, in piles by , in little volcano piles by ,Each group gets a peak.
+most,little,how many in each pile of ,count on claws in each pile of ,One count per group.
+most,little,how many in ,count on claws how many in ,Claws are handy counters.
+most,little," as a day, the "," as a day, claw-traced the ",Read the given format.
+most,little,one day before ,"one stomp back, one day before ",Exactly one day.
+most,little,the month of ,claw-mark the month of ,Point to the month.
+most,little,the later one of ,tail points to the later of ,Keep the comparison.
+most,little,the sooner one of ,tail points to the earlier of ,Keep the comparison.
+most,little,the smaller one of ,tiny horns pick the smaller of ,Keep both choices.
+most,little,the flip of ,the tail-flip of ,Turn the answer around.
+most,little,", hold it, if not, ",", hold it gently in both paws, if not, ",A hold deserves care.
+most,little,", if not, then ",", otherwise, tail swish, then ",Mark the other branch.
+most,little, take away , minus (chomp!) ,Subtract the second amount.
+most,little, added., added together (thump!).,Two amounts meet.
+most,little, as cents., as cents (tiny clink!).,Keep the unit.
+most,little, cents split fair over ," cents split fair, claw by claw, over ",Keep the distribution.
+most,little,: what ,: little roar! what ,Call another program.
+most,little,"yes, always, for ","yes, every stomp, always, for ",Unconditional yes.
+most,little,each pile of ,each volcano pile of ,Echo the groups.
+most,little,"with no twins, oldest first","with no twins, oldest first (single file!)",Keep the order.
 most-high,butler,@end,(tail wag),"Seed row, Most Derpish over High Derpish: the butler is a tiny kaiju now, and wags."
 most-high,butler,", grouped by",", herded into little groups by",Seed row: groups get herded.
 most-high-hearth,butler,@end,okay okay!,"Seed row, Hearth's flavour over High Derpish: Hearth's quirk (12-18)."

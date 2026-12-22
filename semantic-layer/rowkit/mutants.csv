@@ -9,3 +9,7 @@ rowkit.py,"        return [dict(r) for r in out]","        return out","a return
 rowkit.py,"    m.fallback = _MAPS[name].fallback","","a type map carries its fallback"
 typecheck.py,"    return 1 if new else 0","    return 0","a new loss fails the check"
 typecheck.py,"                    if v in M[b] and M[b][v] != k:","                    if False:","round trips are checked"
+typecheck.py,"                    if composed is not None and direct is not None and composed != direct:","                    if False:","disagreements are checked"
+typecheck.py,"                        out.append((""disagree"", a + ""+"" + b, c, k, composed, direct))","                        out.append((""disagree"", a + ""+"" + b, c, k, composed, ""type date""))","a known disagreement checks the direct output too"
+typecheck.py,"                    composed = M[b].get(v, B[""fallback""] or None)","                    composed = M[b].get(v)","composed disagreements use the second map fallback"
+typecheck.py,"                    direct = M[c].get(k, C[""fallback""] or None)","                    direct = M[c].get(k)","direct disagreements use the direct map fallback"

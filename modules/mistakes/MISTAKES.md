@@ -203,6 +203,11 @@ Source rows nobody has filed yet (check MK3). Tag each in rows/tags.csv or set i
 - blind D27
 - blind D28
 - blind D29
+- blind D30
+- blind D31
+- blind D32
+- blind D33
+- blind D34
 - forks b21-kick/dropout
 - forks walk-to-rows/function-level
 - forks walk-to-rows/sampled-conversion

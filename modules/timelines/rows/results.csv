@@ -153,3 +153,271 @@ at,machine,scale,workload,engine,threads,load_ms,best_ms,median_ms,agree,answer_
 2026-12-21T21:01Z,DERPY-container,2000000,S3,duckdb,1,23.54,9.98,10.41,yes,248,nyc-311 observed=2026-12-21 peak_bytes=73216000 reps=3 sha256=2c8877c4ccedd47da53b6ce4cbf587fd6cea3a206b2e2d03cdf2725fbce51284
 2026-12-21T21:01Z,DERPY-container,2000000,S3,sqlite,1,5.05,5737.79,6037.79,yes,248,nyc-311 observed=2026-12-21 peak_bytes=55214080 reps=3 sha256=2c8877c4ccedd47da53b6ce4cbf587fd6cea3a206b2e2d03cdf2725fbce51284
 2026-12-21T21:01Z,DERPY-container,2000000,S3,t1962-array,1,74.96,4.72,6.57,yes,248,nyc-311 observed=2026-12-21 peak_bytes=81596416 reps=3 sha256=2c8877c4ccedd47da53b6ce4cbf587fd6cea3a206b2e2d03cdf2725fbce51284
+2026-12-21T21:33Z,BEAST-regular-pc-container,20,W1,duckdb,1,0.0,176.53,176.82,yes,5340,"gearwell duckdb-ceiling reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:33Z,BEAST-regular-pc-container,20,W1,duckdb,32,0.0,144.53,198.98,yes,5340,"gearwell duckdb-ceiling reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:33Z,BEAST-regular-pc-container,20,W1,t1951-tape,1,675.5,43.55,45.01,yes,5340,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:33Z,BEAST-regular-pc-container,20,W1,t1956-address,1,567.2,17.62,30.49,yes,5340,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:33Z,BEAST-regular-pc-container,20,W1,t1956-address-2,16,620.3,12.58,13.17,yes,5340,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:33Z,BEAST-regular-pc-container,20,W1,t1962-array,1,535.5,348.64,361.13,yes,5340,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:33Z,BEAST-regular-pc-container,20,W1,t1966-hierarchy,1,734.3,21.47,27.45,yes,5340,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:33Z,BEAST-regular-pc-container,20,W1,t1974-relational,1,649.5,217.6,218.23,yes,5340,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:33Z,BEAST-regular-pc-container,20,W1,t1985-columns,1,612.3,50.05,59.57,yes,5340,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:33Z,BEAST-regular-pc-container,20,W1,t1999-vectors,16,668.3,24.56,25.1,yes,5340,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:33Z,BEAST-regular-pc-container,20,W1,t2011-compiled,1,724.7,17.16,17.29,yes,5340,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:33Z,BEAST-regular-pc-container,20,W1,t1951-tape-2,1,600.8,27.37,34.64,yes,5340,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:33Z,BEAST-regular-pc-container,20,W1,t1966-hierarchy-2,16,691.0,10.94,11.29,yes,5340,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:33Z,BEAST-regular-pc-container,20,W1,t1999-vectors-2,16,592.3,21.88,22.27,yes,5340,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:33Z,BEAST-regular-pc-container,20,W1,t1962-array-2,1,860.2,19.51,20.03,yes,5340,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W1,t2011-compiled-2,1,618.8,6.72,7.13,yes,5340,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W2,duckdb,1,0.0,4.03,4.47,yes,171,"gearwell duckdb-ceiling reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W2,duckdb,32,0.0,9.86,16.43,yes,171,"gearwell duckdb-ceiling reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W2,t1951-tape,1,67.6,1.49,2.88,yes,171,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W2,t1962-array,1,60.9,1.9,1.96,yes,171,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W2,t1966-hierarchy,1,66.1,0.67,1.79,yes,171,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W2,t1972-bitmaps,1,103.3,3.42,3.49,yes,171,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W2,t1974-relational,1,65.0,0.97,2.43,yes,171,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W2,t1978-dataflow,1,52.2,1.05,3.17,yes,171,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W2,t1985-columns,1,55.0,1.09,3.89,yes,171,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W2,t2011-compiled,1,189.2,0.76,0.78,yes,171,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W2,t1951-tape-2,1,71.2,1.09,2.65,yes,171,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W2,t1966-hierarchy-2,16,106.9,0.4,0.41,yes,171,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W2,t1962-array-2,1,64.7,0.23,0.3,yes,171,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W2,t1972-bitmaps-2,1,116.7,3.81,3.98,yes,171,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W2,t2011-compiled-2,1,182.5,0.28,0.29,yes,171,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W3,duckdb,1,0.0,15.12,16.66,yes,20,"gearwell duckdb-ceiling reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W3,duckdb,32,0.0,2.16,2.53,yes,20,"gearwell duckdb-ceiling reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W3,example,1,343.3,27.61,32.21,yes,20,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W3,t1951-tape,1,400.8,15.68,16.48,yes,20,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W3,t1962-array,1,316.9,26.24,29.33,yes,20,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W3,t1972-bitmaps,1,345.5,132.27,132.91,yes,20,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W3,t1974-relational,1,629.4,10.69,15.07,yes,20,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W3,t1985-columns,1,381.6,13.71,16.74,yes,20,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W3,t1999-vectors,16,409.9,9.07,9.52,yes,20,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W3,t2011-compiled,1,433.6,3.16,3.24,yes,20,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W3,t1951-tape-2,1,359.6,5.82,10.26,yes,20,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W3,t1999-vectors-2,16,426.4,5.0,5.38,yes,20,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W3,t1962-array-2,1,315.4,17.77,18.39,yes,20,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W3,t1972-bitmaps-2,1,612.6,84.41,85.6,yes,20,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W3,t2011-compiled-2,1,415.8,2.77,2.96,yes,20,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W4,duckdb,1,0.0,157.73,176.46,yes,5340,"gearwell duckdb-ceiling reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W4,duckdb,32,0.0,163.16,199.06,yes,5340,"gearwell duckdb-ceiling reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W4,t1956-address,1,551.8,18.13,32.67,yes,5340,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W4,t1956-address-2,16,568.9,0.21,0.76,yes,5340,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W4,t1962-array,1,986.5,4.96,5.19,yes,5340,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W4,t2011-compiled,1,756.3,0.19,0.21,yes,5340,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W4,t2019-incremental,1,614.7,0.65,0.78,yes,5340,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W4,t2019-incremental-2,1,633.3,0.45,0.8,yes,5340,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W4,t1962-array-2,1,893.0,4.4,4.59,yes,5340,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,20,W4,t2011-compiled-2,1,633.1,0.2,0.22,yes,5340,"gearwell reps=5 raw in memory, SQLite omitted"
+2026-12-21T21:34Z,BEAST-regular-pc-container,1,W1,duckdb,1,0.0,12.37,13.17,yes,5316,"gearwell duckdb-ceiling scale 1 control, SQLite 1 rep, DuckDB 3"
+2026-12-21T21:34Z,BEAST-regular-pc-container,1,W1,duckdb,32,0.0,11.1,12.82,yes,5316,"gearwell duckdb-ceiling scale 1 control, SQLite 1 rep, DuckDB 3"
+2026-12-21T21:34Z,BEAST-regular-pc-container,1,W1,sqlite,1,0.0,1577.97,1577.97,yes,5316,"gearwell scale 1 control, SQLite 1 rep, DuckDB 3"
+2026-12-21T21:34Z,BEAST-regular-pc-container,1,W2,duckdb,1,0.0,1.2,1.75,yes,104,"gearwell duckdb-ceiling scale 1 control, SQLite 1 rep, DuckDB 3"
+2026-12-21T21:34Z,BEAST-regular-pc-container,1,W2,duckdb,32,0.0,4.46,5.01,yes,104,"gearwell duckdb-ceiling scale 1 control, SQLite 1 rep, DuckDB 3"
+2026-12-21T21:34Z,BEAST-regular-pc-container,1,W2,sqlite,1,0.0,20.19,20.19,yes,104,"gearwell scale 1 control, SQLite 1 rep, DuckDB 3"
+2026-12-21T21:34Z,BEAST-regular-pc-container,1,W3,duckdb,1,0.0,1.06,1.26,yes,20,"gearwell duckdb-ceiling scale 1 control, SQLite 1 rep, DuckDB 3"
+2026-12-21T21:34Z,BEAST-regular-pc-container,1,W3,duckdb,32,0.0,1.28,1.53,yes,20,"gearwell duckdb-ceiling scale 1 control, SQLite 1 rep, DuckDB 3"
+2026-12-21T21:34Z,BEAST-regular-pc-container,1,W3,sqlite,1,0.0,422.55,422.55,yes,20,"gearwell scale 1 control, SQLite 1 rep, DuckDB 3"
+2026-12-21T21:34Z,BEAST-regular-pc-container,1,W4,duckdb,1,0.0,12.7,16.54,yes,5316,"gearwell duckdb-ceiling scale 1 control, SQLite 1 rep, DuckDB 3"
+2026-12-21T21:34Z,BEAST-regular-pc-container,1,W4,duckdb,32,0.0,11.76,12.65,yes,5316,"gearwell duckdb-ceiling scale 1 control, SQLite 1 rep, DuckDB 3"
+2026-12-21T21:34Z,BEAST-regular-pc-container,1,W4,sqlite,1,0.0,1490.65,1490.65,yes,5316,"gearwell scale 1 control, SQLite 1 rep, DuckDB 3"
+2026-12-21T21:35Z,BEAST-regular-pc-container,200000,S1,duckdb,1,103.1,250.77,257.35,yes,117781,nyc-311 observed=2026-12-21 peak_bytes=103821312 reps=3 sha256=bdf8e8d789a1567a00214b56135df8ac1eb3c21537ab5bf65e0eb5b3ff882ea4 sample=100000/resource ordered_by=:id
+2026-12-21T21:35Z,BEAST-regular-pc-container,200000,S1,sqlite,1,4.11,1478.42,1536.76,yes,117781,nyc-311 observed=2026-12-21 peak_bytes=71352320 reps=3 sha256=bdf8e8d789a1567a00214b56135df8ac1eb3c21537ab5bf65e0eb5b3ff882ea4 sample=100000/resource ordered_by=:id
+2026-12-21T21:35Z,BEAST-regular-pc-container,200000,S1,t1962-array,1,16.03,3.31,3.46,yes,117781,nyc-311 observed=2026-12-21 peak_bytes=54628352 reps=3 sha256=bdf8e8d789a1567a00214b56135df8ac1eb3c21537ab5bf65e0eb5b3ff882ea4 sample=100000/resource ordered_by=:id
+2026-12-21T21:35Z,BEAST-regular-pc-container,200000,S2,duckdb,1,11.27,57.71,59.06,yes,194558,nyc-311 observed=2026-12-21 peak_bytes=88735744 reps=3 sha256=d168242beaad123a12e754431be7fb3c0adb164b83ef2e33f24190da308f6175 sample=100000/resource ordered_by=:id
+2026-12-21T21:35Z,BEAST-regular-pc-container,200000,S2,sqlite,1,3.77,477.19,486.38,yes,194558,nyc-311 observed=2026-12-21 peak_bytes=66576384 reps=3 sha256=d168242beaad123a12e754431be7fb3c0adb164b83ef2e33f24190da308f6175 sample=100000/resource ordered_by=:id
+2026-12-21T21:35Z,BEAST-regular-pc-container,200000,S2,t1962-array,1,12.23,9.88,11.64,yes,194558,nyc-311 observed=2026-12-21 peak_bytes=53231616 reps=3 sha256=d168242beaad123a12e754431be7fb3c0adb164b83ef2e33f24190da308f6175 sample=100000/resource ordered_by=:id
+2026-12-21T21:35Z,BEAST-regular-pc-container,200000,S3,duckdb,1,11.69,1.2,1.6,yes,213,nyc-311 observed=2026-12-21 peak_bytes=63385600 reps=3 sha256=040eac99607c0a0c9640b3341757b01322d87b15a8b64dd00a4cf865a20cd0a5 sample=100000/resource ordered_by=:id
+2026-12-21T21:35Z,BEAST-regular-pc-container,200000,S3,sqlite,1,3.87,334.56,338.79,yes,213,nyc-311 observed=2026-12-21 peak_bytes=50335744 reps=3 sha256=040eac99607c0a0c9640b3341757b01322d87b15a8b64dd00a4cf865a20cd0a5 sample=100000/resource ordered_by=:id
+2026-12-21T21:35Z,BEAST-regular-pc-container,200000,S3,t1962-array,1,6.48,0.43,1.2,yes,213,nyc-311 observed=2026-12-21 peak_bytes=48738304 reps=3 sha256=040eac99607c0a0c9640b3341757b01322d87b15a8b64dd00a4cf865a20cd0a5 sample=100000/resource ordered_by=:id
+2026-12-21T21:36Z,BEAST-regular-pc-container,20,W1,duckdb,2,0,88.78,94.91,yes,5340,duckdb-ceiling gearwell reps=5 process_peak_KiB=106308 observed_spill_bytes=0 poll_ms=5 vs 1t
+2026-12-21T21:36Z,BEAST-regular-pc-container,20,W2,duckdb,2,0,3.42,4.1,yes,171,duckdb-ceiling gearwell reps=5 process_peak_KiB=66016 observed_spill_bytes=0 poll_ms=5 vs 1t
+2026-12-21T21:36Z,BEAST-regular-pc-container,20,W3,duckdb,2,0,7.98,8.28,yes,20,duckdb-ceiling gearwell reps=5 process_peak_KiB=76920 observed_spill_bytes=0 poll_ms=5 vs 1t
+2026-12-21T21:36Z,BEAST-regular-pc-container,20,W4,duckdb,2,0,86.14,90.77,yes,5340,duckdb-ceiling gearwell reps=5 process_peak_KiB=114828 observed_spill_bytes=0 poll_ms=5 vs 1t
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,W1,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers disk preflight 363 MiB free, 0 rows generated"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,W2,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers disk preflight 363 MiB free, 0 rows generated"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,W3,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers disk preflight 363 MiB free, 0 rows generated"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,W4,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers disk preflight 363 MiB free, 0 rows generated"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000000000,M1,duckdb,,,,,,,"duckdb-ceiling gap medicaid-chaos generator and reference unavailable, 0 rows generated"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000000000,M2,duckdb,,,,,,,"duckdb-ceiling gap medicaid-chaos generator and reference unavailable, 0 rows generated"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000000000,M3,duckdb,,,,,,,"duckdb-ceiling gap medicaid-chaos generator and reference unavailable, 0 rows generated"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000000000,M4,duckdb,,,,,,,"duckdb-ceiling gap medicaid-chaos generator and reference unavailable, 0 rows generated"
+2026-12-21T21:36Z,BEAST-regular-pc-container,,T1,duckdb,,,,,,,"duckdb-ceiling gap nyc-taxi exceeds disk, 0 rows downloaded"
+2026-12-21T21:36Z,BEAST-regular-pc-container,,T2,duckdb,,,,,,,"duckdb-ceiling gap nyc-taxi exceeds disk, 0 rows downloaded"
+2026-12-21T21:36Z,BEAST-regular-pc-container,,T3,duckdb,,,,,,,"duckdb-ceiling gap nyc-taxi exceeds disk, 0 rows downloaded"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E1,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=virtual disk preflight, no scale runner for deliveries"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E1,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=complete disk preflight, no scale runner for deliveries"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E1,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=selective disk preflight, no scale runner for deliveries"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E2,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=virtual disk preflight, no scale runner for meaning"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E2,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=complete disk preflight, no scale runner for meaning"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E2,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=selective disk preflight, no scale runner for meaning"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E3,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=virtual disk preflight, no scale runner for intake"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E3,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=complete disk preflight, no scale runner for intake"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E3,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=selective disk preflight, no scale runner for intake"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E4,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=virtual disk preflight, no scale runner for view-chain"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E4,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=complete disk preflight, no scale runner for view-chain"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E4,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=selective disk preflight, no scale runner for view-chain"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E5,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=virtual disk preflight, no scale runner for gate"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E5,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=complete disk preflight, no scale runner for gate"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E5,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=selective disk preflight, no scale runner for gate"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E6,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=complete disk preflight, no scale runner for store"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E6,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=selective disk preflight, no scale runner for store"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E7,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=selective disk preflight, no scale runner for view-chain"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E8,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=virtual disk preflight, no scale runner for semantic-model"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E8,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=complete disk preflight, no scale runner for semantic-model"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E8,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=selective disk preflight, no scale runner for semantic-model"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E9,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=virtual disk preflight, no scale runner for surfaces"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E9,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=complete disk preflight, no scale runner for surfaces"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E9,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=selective disk preflight, no scale runner for surfaces"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E10,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=complete disk preflight, no scale runner for bi-models"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E10,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=selective disk preflight, no scale runner for bi-models"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E11,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=virtual disk preflight, no scale runner for dashboards"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E11,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=complete disk preflight, no scale runner for dashboards"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E11,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=selective disk preflight, no scale runner for dashboards"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E12,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=complete disk preflight, no scale runner for exports"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E12,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=selective disk preflight, no scale runner for exports"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E13,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=complete disk preflight, no scale runner for plugin-files"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E13,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=selective disk preflight, no scale runner for plugin-files"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E14,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=virtual disk preflight, no scale runner for receipts"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E14,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=complete disk preflight, no scale runner for receipts"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,E14,duckdb,,,,,,,"duckdb-ceiling gap gearwell-bonkers mode=selective disk preflight, no scale runner for receipts"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,I1, KPI tiles),,,,,,,"gap gearwell-bonkers disk preflight, no matched dashboard workload at scale"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,I2,studio,,,,,,,"gap gearwell-bonkers disk preflight, no matched dashboard workload at scale"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,I2,duckdb,,,,,,,"gap gearwell-bonkers disk preflight, no matched dashboard workload at scale"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,I2,tableau,,,,,,,"gap gearwell-bonkers disk preflight, desktop unavailable"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,I3,studio,,,,,,,"gap gearwell-bonkers disk preflight, no matched dashboard workload at scale"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,I3,duckdb,,,,,,,"gap gearwell-bonkers disk preflight, no matched dashboard workload at scale"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,I3,tableau,,,,,,,"gap gearwell-bonkers disk preflight, desktop unavailable"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,I4,studio,,,,,,,"gap gearwell-bonkers disk preflight, no matched dashboard workload at scale"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,I4,duckdb,,,,,,,"gap gearwell-bonkers disk preflight, no matched dashboard workload at scale"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,I4,tableau,,,,,,,"gap gearwell-bonkers disk preflight, desktop unavailable"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,I5,studio,,,,,,,"gap gearwell-bonkers disk preflight, no matched dashboard workload at scale"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,I5,duckdb,,,,,,,"gap gearwell-bonkers disk preflight, no matched dashboard workload at scale"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,I5,tableau,,,,,,,"gap gearwell-bonkers disk preflight, desktop unavailable"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,I6,studio,,,,,,,"gap gearwell-bonkers disk preflight, no matched dashboard workload at scale"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,I6,duckdb,,,,,,,"gap gearwell-bonkers disk preflight, no matched dashboard workload at scale"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,I6,tableau,,,,,,,"gap gearwell-bonkers disk preflight, desktop unavailable"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,I7,studio,,,,,,,"gap gearwell-bonkers disk preflight, no matched dashboard workload at scale"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,I7,duckdb,,,,,,,"gap gearwell-bonkers disk preflight, no matched dashboard workload at scale"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,I8,studio,,,,,,,"gap gearwell-bonkers disk preflight, no matched dashboard workload at scale"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,I8,duckdb,,,,,,,"gap gearwell-bonkers disk preflight, no matched dashboard workload at scale"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,I8,tableau,,,,,,,"gap gearwell-bonkers disk preflight, desktop unavailable"
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,W1,k-original,,,,,,,gap gearwell-bonkers no registered scale command or E1-E14 adapter
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,W2,k-original,,,,,,,gap gearwell-bonkers no registered scale command or E1-E14 adapter
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,W3,k-original,,,,,,,gap gearwell-bonkers no registered scale command or E1-E14 adapter
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,W4,k-original,,,,,,,gap gearwell-bonkers no registered scale command or E1-E14 adapter
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,W1,b-lace-c,,,,,,,gap gearwell-bonkers no registered scale command or E1-E14 adapter
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,W2,b-lace-c,,,,,,,gap gearwell-bonkers no registered scale command or E1-E14 adapter
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,W3,b-lace-c,,,,,,,gap gearwell-bonkers no registered scale command or E1-E14 adapter
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,W4,b-lace-c,,,,,,,gap gearwell-bonkers no registered scale command or E1-E14 adapter
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,W1,b-cuda,,,,,,,gap gearwell-bonkers no NVIDIA device exposed
+2026-12-21T21:36Z,BEAST-regular-pc-container,1000,W3,b-cuda,,,,,,,gap gearwell-bonkers no NVIDIA device exposed
+2026-12-22T07:35Z,BEAST-everyday-pc,100,I1,studio-duckdb-live,2,0,391.8,398,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=live | SwiftShader | db_med_ms=382.39 | budget_ms=1000 | snappy=yes | runs_ms=[865.2, 391.8, 398]"
+2026-12-22T07:35Z,BEAST-everyday-pc,100,I2,studio-duckdb-live,2,0,64.7,65.2,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=live | SwiftShader | db_med_ms=47.48 | budget_ms=300 | snappy=yes | runs_ms=[65.4, 65.2, 64.7]"
+2026-12-22T07:35Z,BEAST-everyday-pc,100,I3,studio-duckdb-live,2,0,51.7,54.4,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=live | SwiftShader | db_med_ms=49.16 | budget_ms=150 | snappy=yes | runs_ms=[57.9, 54.4, 51.7]"
+2026-12-22T07:35Z,BEAST-everyday-pc,100,I4,studio-duckdb-live,2,0,22.6,22.8,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=live | SwiftShader | db_med_ms=19.98 | budget_ms=500 | snappy=yes | runs_ms=[37.9, 22.6, 22.8]"
+2026-12-22T07:35Z,BEAST-everyday-pc,100,I5,studio-duckdb-live,2,0,384.4,386.8,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=live | SwiftShader | db_med_ms=383.67 | budget_ms=500 | snappy=yes | runs_ms=[384.4, 389.4, 386.8]"
+2026-12-22T07:35Z,BEAST-everyday-pc,100,I6,studio-duckdb-live,2,0,45.1,48.4,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=live | SwiftShader | db_med_ms=30.04 | budget_ms=100 | snappy=yes | runs_ms=[51.6, 45.1, 48.4]"
+2026-12-22T07:35Z,BEAST-everyday-pc,100,I7,studio-duckdb-live,2,0,15.1,31.8,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=live | SwiftShader | db_med_ms=13.65 | budget_ms=50 | snappy=yes | runs_ms=[31.8, 15.1, 15.1, 32.3, 31.8, 32]"
+2026-12-22T07:35Z,BEAST-everyday-pc,100,I8,studio-duckdb-live,2,0,420.4,434.45,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=live | SwiftShader | db_med_ms=426.88 | budget_ms=2000 | snappy=yes | runs_ms=[448.5, 420.4]"
+2026-12-22T07:35Z,BEAST-everyday-pc,100,I1,studio-duckdb-rolled,2,806.56,30.7,37.9,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=4.58 | budget_ms=1000 | snappy=yes | runs_ms=[78.1, 37.9, 30.7]"
+2026-12-22T07:35Z,BEAST-everyday-pc,100,I2,studio-duckdb-rolled,2,806.56,14.5,15,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=1.13 | budget_ms=300 | snappy=yes | runs_ms=[15.4, 14.5, 15]"
+2026-12-22T07:35Z,BEAST-everyday-pc,100,I3,studio-duckdb-rolled,2,806.56,14.6,15,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=1.55 | budget_ms=150 | snappy=yes | runs_ms=[14.6, 15.6, 15]"
+2026-12-22T07:35Z,BEAST-everyday-pc,100,I4,studio-duckdb-rolled,2,806.56,21.9,22.2,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=19.21 | budget_ms=500 | snappy=yes | runs_ms=[22.8, 21.9, 22.2]"
+2026-12-22T07:35Z,BEAST-everyday-pc,100,I5,studio-duckdb-rolled,2,806.56,14.3,15.2,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=4.54 | budget_ms=500 | snappy=yes | runs_ms=[14.3, 16.1, 15.2]"
+2026-12-22T07:35Z,BEAST-everyday-pc,100,I6,studio-duckdb-rolled,2,806.56,6.9,11.9,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=1.49 | budget_ms=100 | snappy=yes | runs_ms=[16.1, 6.9, 11.9]"
+2026-12-22T07:35Z,BEAST-everyday-pc,100,I7,studio-duckdb-rolled,2,806.56,15.3,23.65,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=13.29 | budget_ms=50 | snappy=yes | runs_ms=[31.6, 15.3, 15.4, 15.7, 32.2, 31.6]"
+2026-12-22T07:35Z,BEAST-everyday-pc,100,I8,studio-duckdb-rolled,2,806.56,417.2,426.45,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=418.4 | budget_ms=2000 | snappy=yes | runs_ms=[435.7, 417.2]"
+2026-12-22T07:00Z,BEAST-everyday-pc,1000,W1,duckdb,2,0,3831.19,4100.2,yes,5340,duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mem=2200MB | build_s=236.13 | claims=185541845 | db_bytes=1665675264 | sort=True | reps=3 | rss_mib=2131.6 | spill_mib=0.0 | hash=80203fa2ea8f0241 | matches DERPY
+2026-12-22T07:00Z,BEAST-everyday-pc,1000,W2,duckdb,2,0,108.78,111.03,yes,176,duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mem=2200MB | build_s=236.13 | claims=185541845 | db_bytes=1665675264 | sort=True | reps=3 | rss_mib=196.4 | spill_mib=0.0 | hash=db33096c469c724e | matches DERPY
+2026-12-22T07:00Z,BEAST-everyday-pc,1000,W3,duckdb,2,0,641.31,648.7,yes,20,duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mem=2200MB | build_s=236.13 | claims=185541845 | db_bytes=1665675264 | sort=True | reps=3 | rss_mib=904.0 | spill_mib=0.0 | hash=eb8dc16ad2228537 | matches DERPY
+2026-12-22T07:01Z,BEAST-everyday-pc,1000,W4,duckdb,2,0,4025.08,4067.7,yes,5340,duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mem=2200MB | build_s=236.13 | claims=185541845 | db_bytes=1665675264 | sort=True | reps=3 | rss_mib=2078.3 | spill_mib=0.0 | hash=b2d2574584be96ab | matches DERPY
+2026-12-22T06:52Z,BEAST-everyday-pc,200,W1,duckdb,2,0,765.75,802.8,yes,5340,duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mem=2200MB | build_s=22.0 | claims=37095581 | db_bytes=333459456 | sort=True | reps=3 | rss_mib=503.0 | spill_mib=0.0 | hash=539975e1ceb09b2e | matches DERPY
+2026-12-22T06:52Z,BEAST-everyday-pc,200,W2,duckdb,2,0,17.83,18.18,yes,176,duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mem=2200MB | build_s=22.0 | claims=37095581 | db_bytes=333459456 | sort=True | reps=3 | rss_mib=97.6 | spill_mib=0.0 | hash=5ff99c2f8df7b4ff | matches DERPY
+2026-12-22T06:52Z,BEAST-everyday-pc,200,W3,duckdb,2,0,129.61,131.76,yes,20,duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mem=2200MB | build_s=22.0 | claims=37095581 | db_bytes=333459456 | sort=True | reps=3 | rss_mib=231.5 | spill_mib=0.0 | hash=39a7d0af6d2d9e6c | matches DERPY
+2026-12-22T06:52Z,BEAST-everyday-pc,200,W4,duckdb,2,0,814.41,814.42,local,5340,duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mem=2200MB | build_s=22.0 | claims=37095581 | db_bytes=333459456 | sort=True | reps=3 | rss_mib=508.7 | spill_mib=0.0 | hash=82858499fca912fa | local totals only | reservoir sample differs
+2026-12-22T06:52Z,BEAST-everyday-pc,200,I1,studio-duckdb-live,2,0,748.8,759.9,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=live | SwiftShader | db_med_ms=743.02 | budget_ms=1000 | snappy=yes | runs_ms=[1596.9, 759.9, 748.8]"
+2026-12-22T06:52Z,BEAST-everyday-pc,200,I2,studio-duckdb-live,2,0,94.6,96.3,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=live | SwiftShader | db_med_ms=93.18 | budget_ms=300 | snappy=yes | runs_ms=[97.7, 94.6, 96.3]"
+2026-12-22T06:52Z,BEAST-everyday-pc,200,I3,studio-duckdb-live,2,0,96.6,96.7,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=live | SwiftShader | db_med_ms=93.1 | budget_ms=150 | snappy=yes | runs_ms=[100.3, 96.7, 96.6]"
+2026-12-22T06:52Z,BEAST-everyday-pc,200,I4,studio-duckdb-live,2,0,41.9,48.5,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=live | SwiftShader | db_med_ms=37.24 | budget_ms=500 | snappy=yes | runs_ms=[41.9, 48.7, 48.5]"
+2026-12-22T06:52Z,BEAST-everyday-pc,200,I5,studio-duckdb-live,2,0,742.9,752.4,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=live | SwiftShader | db_med_ms=746.33 | budget_ms=500 | snappy=OVER | runs_ms=[742.9, 752.4, 752.6]"
+2026-12-22T06:52Z,BEAST-everyday-pc,200,I6,studio-duckdb-live,2,0,62.2,64.2,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=live | SwiftShader | db_med_ms=60.27 | budget_ms=100 | snappy=yes | runs_ms=[64.2, 62.2, 74]"
+2026-12-22T06:52Z,BEAST-everyday-pc,200,I7,studio-duckdb-live,2,0,23.2,32.05,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=live | SwiftShader | db_med_ms=19.26 | budget_ms=50 | snappy=yes | runs_ms=[23.2, 32.2, 32, 31.8, 32.1, 32.3]"
+2026-12-22T06:52Z,BEAST-everyday-pc,200,I8,studio-duckdb-live,2,0,790.2,797.25,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=live | SwiftShader | db_med_ms=790.31 | budget_ms=2000 | snappy=yes | runs_ms=[804.3, 790.2]"
+2026-12-22T06:52Z,BEAST-everyday-pc,200,I1,studio-duckdb-rolled,2,1664.87,24.2,30.9,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=4.87 | budget_ms=1000 | snappy=yes | runs_ms=[57.4, 24.2, 30.9]"
+2026-12-22T06:52Z,BEAST-everyday-pc,200,I2,studio-duckdb-rolled,2,1664.87,14.8,14.8,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=1.17 | budget_ms=300 | snappy=yes | runs_ms=[15.3, 14.8, 14.8]"
+2026-12-22T06:52Z,BEAST-everyday-pc,200,I3,studio-duckdb-rolled,2,1664.87,14.7,15.2,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=1.71 | budget_ms=150 | snappy=yes | runs_ms=[14.7, 15.2, 15.3]"
+2026-12-22T06:52Z,BEAST-everyday-pc,200,I4,studio-duckdb-rolled,2,1664.87,48.1,48.5,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=38.5 | budget_ms=500 | snappy=yes | runs_ms=[48.5, 48.1, 48.5]"
+2026-12-22T06:52Z,BEAST-everyday-pc,200,I5,studio-duckdb-rolled,2,1664.87,14.7,15.2,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=4.33 | budget_ms=500 | snappy=yes | runs_ms=[14.7, 15.8, 15.2]"
+2026-12-22T06:52Z,BEAST-everyday-pc,200,I6,studio-duckdb-rolled,2,1664.87,11.7,15.5,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=1.51 | budget_ms=100 | snappy=yes | runs_ms=[15.5, 11.7, 15.5]"
+2026-12-22T06:52Z,BEAST-everyday-pc,200,I7,studio-duckdb-rolled,2,1664.87,31.7,32,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=19.54 | budget_ms=50 | snappy=yes | runs_ms=[31.7, 32, 32, 32.1, 31.7, 32.3]"
+2026-12-22T06:52Z,BEAST-everyday-pc,200,I8,studio-duckdb-rolled,2,1664.87,817,820.85,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=814.17 | budget_ms=2000 | snappy=yes | runs_ms=[824.7, 817]"
+2026-12-22T06:51Z,BEAST-everyday-pc,50,I1,studio-duckdb-live,2,0,262.8,276.7,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=live | SwiftShader | db_med_ms=258.23 | budget_ms=1000 | snappy=yes | runs_ms=[498.6, 276.7, 262.8]"
+2026-12-22T06:51Z,BEAST-everyday-pc,50,I2,studio-duckdb-live,2,0,29.7,55.9,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=live | SwiftShader | db_med_ms=52.29 | budget_ms=300 | snappy=yes | runs_ms=[61.6, 29.7, 55.9]"
+2026-12-22T06:51Z,BEAST-everyday-pc,50,I3,studio-duckdb-live,2,0,32.9,41,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=live | SwiftShader | db_med_ms=27.52 | budget_ms=150 | snappy=yes | runs_ms=[32.9, 54.7, 41]"
+2026-12-22T06:51Z,BEAST-everyday-pc,50,I4,studio-duckdb-live,2,0,14.9,14.9,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=live | SwiftShader | db_med_ms=11.41 | budget_ms=500 | snappy=yes | runs_ms=[14.9, 22.7, 14.9]"
+2026-12-22T06:51Z,BEAST-everyday-pc,50,I5,studio-duckdb-live,2,0,283.2,285.9,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=live | SwiftShader | db_med_ms=282.81 | budget_ms=500 | snappy=yes | runs_ms=[283.2, 285.9, 300.1]"
+2026-12-22T06:51Z,BEAST-everyday-pc,50,I6,studio-duckdb-live,2,0,20.2,21.9,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=live | SwiftShader | db_med_ms=17.37 | budget_ms=100 | snappy=yes | runs_ms=[21.9, 65.9, 20.2]"
+2026-12-22T06:51Z,BEAST-everyday-pc,50,I7,studio-duckdb-live,2,0,10.2,15.35,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=live | SwiftShader | db_med_ms=9.35 | budget_ms=50 | snappy=yes | runs_ms=[10.2, 15.4, 33.1, 13.9, 15.3, 15.4]"
+2026-12-22T06:51Z,BEAST-everyday-pc,50,I8,studio-duckdb-live,2,0,299.3,329.5,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=live | SwiftShader | db_med_ms=321.87 | budget_ms=2000 | snappy=yes | runs_ms=[299.3, 359.7]"
+2026-12-22T06:51Z,BEAST-everyday-pc,50,I1,studio-duckdb-rolled,2,543.75,30.9,37.2,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=5.88 | budget_ms=1000 | snappy=yes | runs_ms=[60.2, 37.2, 30.9]"
+2026-12-22T06:51Z,BEAST-everyday-pc,50,I2,studio-duckdb-rolled,2,543.75,14.7,15,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=1.52 | budget_ms=300 | snappy=yes | runs_ms=[15.1, 14.7, 15]"
+2026-12-22T06:51Z,BEAST-everyday-pc,50,I3,studio-duckdb-rolled,2,543.75,14.5,15.2,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=1.68 | budget_ms=150 | snappy=yes | runs_ms=[14.5, 15.2, 15.2]"
+2026-12-22T06:51Z,BEAST-everyday-pc,50,I4,studio-duckdb-rolled,2,543.75,14.9,15.2,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=11.87 | budget_ms=500 | snappy=yes | runs_ms=[16.5, 15.2, 14.9]"
+2026-12-22T06:51Z,BEAST-everyday-pc,50,I5,studio-duckdb-rolled,2,543.75,14.8,15.4,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=4.88 | budget_ms=500 | snappy=yes | runs_ms=[14.8, 16, 15.4]"
+2026-12-22T06:51Z,BEAST-everyday-pc,50,I6,studio-duckdb-rolled,2,543.75,12.4,15.4,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=1.81 | budget_ms=100 | snappy=yes | runs_ms=[15.5, 12.4, 15.4]"
+2026-12-22T06:51Z,BEAST-everyday-pc,50,I7,studio-duckdb-rolled,2,543.75,15.1,15.35,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=10.77 | budget_ms=50 | snappy=yes | runs_ms=[15.1, 48.7, 15.2, 15.4, 15.3, 48.9]"
+2026-12-22T06:51Z,BEAST-everyday-pc,50,I8,studio-duckdb-rolled,2,543.75,325,327.45,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=320.14 | budget_ms=2000 | snappy=yes | runs_ms=[325, 329.9]"
+2026-12-22T06:56Z,BEAST-everyday-pc,500,W1,duckdb,2,0,1893.35,2176.93,local,5340,duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mem=2200MB | build_s=94.48 | claims=92759165 | db_bytes=832319488 | sort=True | reps=3 | rss_mib=1044.7 | spill_mib=0.0 | hash=6573bff3516bb0a2 | local totals only
+2026-12-22T06:56Z,BEAST-everyday-pc,500,W2,duckdb,2,0,40.39,41.45,local,176,duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mem=2200MB | build_s=94.48 | claims=92759165 | db_bytes=832319488 | sort=True | reps=3 | rss_mib=126.3 | spill_mib=0.0 | hash=4ec895e2f6efbac6 | local totals only
+2026-12-22T06:56Z,BEAST-everyday-pc,500,W3,duckdb,2,0,312.76,313.84,local,20,duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mem=2200MB | build_s=94.48 | claims=92759165 | db_bytes=832319488 | sort=True | reps=3 | rss_mib=483.3 | spill_mib=0.0 | hash=392afc8feeec030d | local totals only
+2026-12-22T06:56Z,BEAST-everyday-pc,500,W4,duckdb,2,0,2013.79,2021.53,local,5340,duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mem=2200MB | build_s=94.48 | claims=92759165 | db_bytes=832319488 | sort=True | reps=3 | rss_mib=1121.2 | spill_mib=0.0 | hash=a8fdd7b66e940be7 | local totals only
+2026-12-22T06:56Z,BEAST-everyday-pc,500,I1,studio-duckdb-rolled,2,3842.88,26.6,31.3,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=4.26 | budget_ms=1000 | snappy=yes | runs_ms=[49.5, 26.6, 31.3]"
+2026-12-22T06:56Z,BEAST-everyday-pc,500,I2,studio-duckdb-rolled,2,3842.88,14.8,15.1,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=1.39 | budget_ms=300 | snappy=yes | runs_ms=[15.2, 14.8, 15.1]"
+2026-12-22T06:56Z,BEAST-everyday-pc,500,I3,studio-duckdb-rolled,2,3842.88,14.8,15.1,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=1.45 | budget_ms=150 | snappy=yes | runs_ms=[14.8, 15.1, 15.1]"
+2026-12-22T06:56Z,BEAST-everyday-pc,500,I4,studio-duckdb-rolled,2,3842.88,91.8,92.6,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=90.16 | budget_ms=500 | snappy=yes | runs_ms=[91.8, 92.7, 92.6]"
+2026-12-22T06:56Z,BEAST-everyday-pc,500,I5,studio-duckdb-rolled,2,3842.88,15.2,15.6,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=4.16 | budget_ms=500 | snappy=yes | runs_ms=[15.2, 15.9, 15.6]"
+2026-12-22T06:56Z,BEAST-everyday-pc,500,I6,studio-duckdb-rolled,2,3842.88,12.4,15.7,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=1.4 | budget_ms=100 | snappy=yes | runs_ms=[15.7, 12.4, 15.8]"
+2026-12-22T06:56Z,BEAST-everyday-pc,500,I7,studio-duckdb-rolled,2,3842.88,34.2,61.55,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=45.17 | budget_ms=50 | snappy=OVER | runs_ms=[34.2, 37.5, 58, 65.6, 65.1, 65.5]"
+2026-12-22T06:56Z,BEAST-everyday-pc,500,I8,studio-duckdb-rolled,2,3842.88,2052.3,2095.4,yes,0,"duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mode=rolled | SwiftShader | db_med_ms=2088.31 | budget_ms=2000 | snappy=OVER | runs_ms=[2052.3, 2138.5]"
+2026-12-22T07:30Z,BEAST-everyday-pc,5000,W1,duckdb,2,0,72250.17,76145.74,yes,5340,duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mem=2200MB | build_s=1438.38 | claims=927994239 | db_bytes=12346208256 | sort=False | reps=3 | rss_mib=2422.5 | spill_mib=0.0 | hash=d8460c3574884e2b | matches DERPY
+2026-12-22T07:30Z,BEAST-everyday-pc,5000,W2,duckdb,2,0,823.57,862.54,yes,176,duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mem=2200MB | build_s=1438.38 | claims=927994239 | db_bytes=12346208256 | sort=False | reps=3 | rss_mib=385.0 | spill_mib=0.0 | hash=610a15d2319799f1 | matches DERPY
+2026-12-22T07:30Z,BEAST-everyday-pc,5000,W3,duckdb,2,0,7836.63,8921.04,yes,20,duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mem=2200MB | build_s=1438.38 | claims=927994239 | db_bytes=12346208256 | sort=False | reps=3 | rss_mib=2254.1 | spill_mib=0.0 | hash=9f924affa7d35c98 | matches DERPY
+2026-12-22T07:34Z,BEAST-everyday-pc,5000,W4,duckdb,2,0,75373.19,76559.46,yes,5340,duckdb-ceiling | profile=everyday-pc | dataset=gearwell-bonkers | mem=2200MB | build_s=1438.38 | claims=927994239 | db_bytes=12346208256 | sort=False | reps=3 | rss_mib=2488.1 | spill_mib=0.0 | hash=e847c582d10e4e1e | matches DERPY
+2026-12-22T06:53Z,BEAST,200-u10000,R1,duckdb,2,214.76,8.18,186.42,yes,73,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=10000 mode=live_recursive
+2026-12-22T06:53Z,BEAST,200-u10000,R1,duckdb-flat,2,303.06,1.23,182.78,yes,73,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=10000 mode=pre_flattened
+2026-12-22T06:53Z,BEAST,200-u10000,R1,rights-bitmap,2,314.23,0.13,182.24,yes,73,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=10000 mode=bitmap_filter
+2026-12-22T06:53Z,BEAST,200-u10000,R2,duckdb,2,214.76,254.29,280.7,yes,4,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=10000 mode=live_recursive move=county+role
+2026-12-22T06:53Z,BEAST,200-u10000,R2,duckdb-flat,2,303.06,256.68,267.68,yes,4,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=10000 mode=incremental_user_refresh move=county+role
+2026-12-22T06:53Z,BEAST,200-u10000,R2,rights-bitmap,2,314.23,245.2,246.9,yes,4,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=10000 mode=o1_bitflip_refresh move=county+role
+2026-12-22T06:53Z,BEAST,200-u10000,R3,duckdb,2,214.76,10.64,12.37,yes,276,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=10000 mode=live_recursive sensitive=9
+2026-12-22T06:53Z,BEAST,200-u10000,R3,duckdb-flat,2,303.06,3.01,3.45,yes,276,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=10000 mode=pre_flattened sensitive=9
+2026-12-22T06:53Z,BEAST,200-u10000,R3,rights-bitmap,1,314.23,0.03,0.04,yes,276,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=10000 mode=bitset_audit mask_ms=0.02 sensitive=9
+2026-12-22T06:53Z,BEAST,200-u10000,R4,duckdb-flat,2,303.06,1340.91,1340.91,yes,1100,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=10000 wrong=0 oracle=modules/rights
+2026-12-22T06:53Z,BEAST,200-u10000,R4,rights-bitmap,1,314.23,1.67,1.67,yes,1100,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=10000 wrong=0 oracle=modules/rights
+2026-12-22T06:53Z,BEAST,200-u100000,R1,duckdb,2,201.57,12.33,239.82,yes,0,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=100000 mode=live_recursive
+2026-12-22T06:53Z,BEAST,200-u100000,R1,duckdb-flat,2,275.74,1.29,229.53,yes,0,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=100000 mode=pre_flattened
+2026-12-22T06:53Z,BEAST,200-u100000,R1,rights-bitmap,2,374.95,0.41,237.7,yes,0,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=100000 mode=bitmap_filter
+2026-12-22T06:53Z,BEAST,200-u100000,R2,duckdb,2,201.57,244.59,253.24,yes,4,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=100000 mode=live_recursive move=county+role
+2026-12-22T06:53Z,BEAST,200-u100000,R2,duckdb-flat,2,275.74,244.03,247.94,yes,4,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=100000 mode=incremental_user_refresh move=county+role
+2026-12-22T06:53Z,BEAST,200-u100000,R2,rights-bitmap,2,374.95,234.52,236.8,yes,4,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=100000 mode=o1_bitflip_refresh move=county+role
+2026-12-22T06:53Z,BEAST,200-u100000,R3,duckdb,2,201.57,25.52,28.81,yes,2944,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=100000 mode=live_recursive sensitive=89
+2026-12-22T06:53Z,BEAST,200-u100000,R3,duckdb-flat,2,275.74,4.87,4.91,yes,2944,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=100000 mode=pre_flattened sensitive=89
+2026-12-22T06:53Z,BEAST,200-u100000,R3,rights-bitmap,1,374.95,0.08,0.31,yes,2944,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=100000 mode=bitset_audit mask_ms=0.061 sensitive=89
+2026-12-22T06:53Z,BEAST,200-u100000,R4,duckdb-flat,2,275.74,1307.31,1307.31,yes,1100,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=100000 wrong=0 oracle=modules/rights
+2026-12-22T06:53Z,BEAST,200-u100000,R4,rights-bitmap,1,374.95,7.76,7.76,yes,1100,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=100000 wrong=0 oracle=modules/rights
+2026-12-22T06:53Z,BEAST,200-u1000000,R1,duckdb,2,481.85,13.92,207.71,yes,0,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=1000000 mode=live_recursive
+2026-12-22T06:53Z,BEAST,200-u1000000,R1,duckdb-flat,2,1672.89,1.26,194.25,yes,0,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=1000000 mode=pre_flattened
+2026-12-22T06:53Z,BEAST,200-u1000000,R1,rights-bitmap,2,2759.16,3.68,196.8,yes,0,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=1000000 mode=bitmap_filter
+2026-12-22T06:53Z,BEAST,200-u1000000,R2,duckdb,2,481.85,247.68,253.69,yes,4,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=1000000 mode=live_recursive move=county+role
+2026-12-22T06:53Z,BEAST,200-u1000000,R2,duckdb-flat,2,1672.89,244.79,254.54,yes,4,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=1000000 mode=incremental_user_refresh move=county+role
+2026-12-22T06:53Z,BEAST,200-u1000000,R2,rights-bitmap,2,2759.16,246.11,258.11,yes,4,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=1000000 mode=o1_bitflip_refresh move=county+role
+2026-12-22T06:53Z,BEAST,200-u1000000,R3,duckdb,2,481.85,125.97,133.63,yes,29380,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=1000000 mode=live_recursive sensitive=844
+2026-12-22T06:53Z,BEAST,200-u1000000,R3,duckdb-flat,2,1672.89,21.59,23.33,yes,29380,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=1000000 mode=pre_flattened sensitive=844
+2026-12-22T06:53Z,BEAST,200-u1000000,R3,rights-bitmap,1,2759.16,0.82,3.0,yes,29380,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=1000000 mode=bitset_audit mask_ms=0.422 sensitive=844
+2026-12-22T06:53Z,BEAST,200-u1000000,R4,duckdb-flat,2,1672.89,1270.15,1270.15,yes,1100,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=1000000 wrong=0 oracle=modules/rights
+2026-12-22T06:53Z,BEAST,200-u1000000,R4,rights-bitmap,1,2759.16,58.98,58.98,yes,1100,timelines-rights profile=everyday-pc dataset=gearwell-bonkers scale=200 users=1000000 wrong=0 oracle=modules/rights
+2026-12-22T07:48Z,BEAST-everyday-pc,1000000000,M1,duckdb,2,0,158745.58,158745.58,yes,26760,duckdb-ceiling | profile=everyday-pc | dataset=medicaid-chaos | mode=stored | mem=2200MB | db_bytes=19793981440 | build_s=625.66 | reps=1 | rss_mib=2323.4 | spill_mib=100.1 | hash=6afb223427153fa6 | matches DERPY | total_paid_cents=110912713796927 total_mms=288235811
+2026-12-22T08:10Z,BEAST-everyday-pc,1000000000,M2,duckdb,1,0,1064873.67,1064873.67,yes,80,duckdb-ceiling | profile=everyday-pc | dataset=medicaid-chaos | mode=stored | mem=3000MB | db_bytes=19793981440 | build_s=625.66 | reps=1 | rss_mib=3584.7 | spill_mib=34308.1 | hash=d2d4c9cf14128821 | matches DERPY | total_rows_accounted=1000000000 admitted_rows=992955467 held_wrong_century=1997593 held_duplicate=4998735 held_broken_chain=48205 admitted_net_paid_cents=110912713796927
+2026-12-22T07:51Z,BEAST-everyday-pc,1000000000,M3,duckdb,2,0,164607.96,164607.96,yes,26760,duckdb-ceiling | profile=everyday-pc | dataset=medicaid-chaos | mode=stored | mem=2200MB | db_bytes=19793981440 | build_s=625.66 | reps=1 | rss_mib=2351.5 | spill_mib=95.9 | hash=3d7d5c3296552de2 | matches DERPY | total_paid_cents=112021278683206 total_mms=288235811
+2026-12-22T07:52Z,BEAST-everyday-pc,1000000000,M2,duckdb,2,0,,,no,0,duckdb-ceiling | profile=everyday-pc | dataset=medicaid-chaos | mode=stored | mem=2200MB | stop=memory | failed to pin 256 KiB | rss_mib=2265.4 | spill_mib=11654.5 | retry 1 thread 3000MB

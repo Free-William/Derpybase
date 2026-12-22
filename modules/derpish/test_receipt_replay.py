@@ -15,6 +15,7 @@ def check_replay():
     for check, passed, errors in derpish.check(language):
         assert passed, (check, errors[:5])
     key = 'receipt report', 'tables/replay'
+    assert key in language.programs, 'Missing receipt report in the receipt-replay pack'
     emitted = {}
     exec(compiler.to_python(language, *key), emitted)
     engines = [lambda rows: derpish.run(language, *key, {'rows': rows}),

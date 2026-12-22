@@ -655,6 +655,27 @@ def t29_complete_means_it_explains_itself():
     check("an unknown object says not recorded", "not recorded" in sl.object_page(conn, "surface:nope"))
 
 
+def t33_fact_statistics():
+    """A rollup of sums cannot answer a fact mean, even at its own grain."""
+    conn, _ = fresh()
+    ops = ("min", "max", "avg")
+    for op in ops:
+        sl.admit_rows(conn, "stat-" + op, [("field:paid_amount", "aggregation", op),
+                      ("field:paid_amount", "additivity", "non_additive")], "2099-01-0%dT00:00:00Z" % (ops.index(op)+1))
+        r = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form"]})
+        expected = conn.execute("SELECT claim_form, %s(CAST(paid_delta AS REAL)) FROM sv_wide_hwclm GROUP BY claim_form" % op).fetchall()
+        actual = {x["claim_form"]: x["paid_amount"] for x in r.get("rows", [])}
+        check(op + " over signed versions", len(actual) == len(expected) and all(abs(actual[f]-v) < 1e-7 for f, v in expected))
+        check(op + " uses S0", r.get("served_by", {}).get("surface") == "surface:tall")
+        check(op + " in receipt", any("M4" in s[1] for s in k.receipts(conn, r["receipt"])))
+    check("rollup refused", sl.plan(conn, dict(Q, force_surface="surface:paid_by_service_month_form"))["status"]
+          == "refused: no eligible surface")
+    check("empty mean", sl.plan(conn, {"measures": ["paid_amount"], "filters": {"service_month": "1900-01"}})
+          ["rows"] == [{"paid_amount": None}])
+    sl.admit_rows(conn, "bad-stat", [("field:paid_amount", "source_attr", "claim_form")], "2099-02-01T00:00:00Z")
+    check("text refused", sl.plan(conn, Q)["status"] == "refused: invalid fact statistic")
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

@@ -7,8 +7,6 @@ import json
 from pathlib import Path
 import sys
 
-import duckdb
-
 ROWS = Path(__file__).resolve().parent / 'rows'
 
 
@@ -29,6 +27,7 @@ def dashboard(db, value, where=''):
 
 
 def reference(folder, out):
+    import duckdb
     work = read('workloads.csv')
     with duckdb.connect(str(folder / 'coded.duckdb'), read_only=True) as db:
         db.execute("SET threads=2; SET memory_limit='2000MB'")
@@ -110,6 +109,7 @@ def reference(folder, out):
 
 
 def write(folder, out):
+    import duckdb
     out.mkdir(exist_ok=True)
     dataset, scale, answers = reference(folder, out)
     writer = csv.writer(sys.stdout, lineterminator='\n')

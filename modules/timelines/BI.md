@@ -1,6 +1,6 @@
 # BEAST desktop replay
 
-This is the input and answer set for cloud/354. No desktop timing was observed in
+This is the input and answer set for cloud/354. No desktop timing was collected directly in
 the Linux container. The blank timing and agreement cells in results.csv record
 blocked attempts. The previous zoom benchmark uses other actions and cannot fill them.
 
@@ -75,3 +75,42 @@ The paired CSV SHA-256 digests for the December 22 capture are
 - erm2-nwe9.csv `df7e2d853b504c1dcecfe7ab63b7915172425bef88fef945336a8ae1d9c0295d`
 
 The answer_json column carries all expected marks for independent review.
+
+## Step 2 desktop evidence
+
+From modules/timelines, run `python bi_studio_score.py D/captures` to replay the
+BEAST Studio rows with the Python standard library. D is the BEAST workspace
+directory .sandbox/bi-round. Each evidence path is relative to D. Preserve the
+raw page logs there. Compare capture hashes before importing another run.
+Rows marked BEAST-container describe local availability only. An independent
+desktop session on the same machine can supply measurements for those gaps.
+
+The desktop harness uses Edge and WebGL2 for charts. WebGPU is an adapter
+probe. Timing ends on the second animation frame after drawing. The live
+bridge queries facts, while the rolled page uses its month-by-area aggregate
+and asks the bridge for daily drill, historical frames and the late delta.
+The dashboard is a four-tile benchmark. Results do not establish performance
+for larger sheet counts or the general Studio authoring interface. Slider
+times use the median of five frame times within each of five traversals.
+Five matching answers and a missed time budget can coexist. Extract creation,
+query execution and rendered interactions are separate measurements.
+
+### Desktop results on BEAST, December 22
+
+Median milliseconds over five repetitions per interaction. The final column counts medians within the interaction budgets.
+
+| Scale | Mode | Open | Filter | Highlight | Drill | Swap | Tooltip | Slider | Refresh | In budget |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Gearwell 20 | live | 538.8 | 147.0 | 196.8 | 46.5 | 363.8 | 164.1 | 33.3 | 364.5 | 6 |
+| Gearwell 20 | rolled | 188.9 | 30.3 | 30.4 | 46.5 | 29.4 | 30.5 | 33.4 | 96.7 | 8 |
+| Gearwell 100 | live | 1909.9 | 529.1 | 1130.3 | 112.0 | 2180.9 | 764.2 | 66.6 | 1919.1 | 2 |
+| Gearwell 100 | rolled | 267.6 | 28.2 | 29.0 | 127.4 | 28.8 | 29.1 | 66.7 | 297.3 | 7 |
+| Gearwell 200 | live | 4719.2 | 1379.6 | 2180.7 | 194.5 | 4299.7 | 1430.2 | 83.3 | 4350.7 | 1 |
+| Gearwell 200 | rolled | 207.9 | 30.0 | 30.3 | 195.2 | 29.3 | 29.2 | 83.3 | 514.7 | 7 |
+| NYC 311 | live | 430.7 | 128.5 | 145.2 | 78.3 | 179.2 | 129.5 | 33.3 | 166.1 | 7 |
+| NYC 311 | rolled | 205.4 | 29.9 | 29.3 | 77.5 | 28.5 | 29.2 | 33.4 | 37.0 | 8 |
+
+All 320 observed answers matched. Rolled mode met 30 of 32 budgets and live
+mode met 16. The two rolled misses were the date slider at Gearwell 100
+and 200, where both modes need detail. A budget miss alone does not establish
+unusability. Other workloads and larger rungs remain unmeasured here.

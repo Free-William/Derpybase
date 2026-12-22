@@ -29,4 +29,10 @@ Take one row per PR so each can be judged alone. Claude keeps the map and does t
 
 Name any data architecture a practitioner would expect that isn't in `architectures.csv` (a fact type, a modelling style, a storage shape). Add it as a `gap` row with how it would fit. That alone counts.
 
+## Round E: mine sources for more
+
+Hunt other semantic layers, papers and practitioners' write-ups for ideas we don't have yet. The first pass took seven, from MetricFlow, Looker, Malloy, Databricks, Cube, BusinessObjects and provenance research. Places not yet checked: Data Vault business vault, anchor modeling, AtScale, Holistics, Power BI bridge tables, BusinessObjects documentation, Kimball's edge patterns, and knowledge-graph and ontology mappings.
+
+Open every page you cite. Each find becomes a row: a `comparison.csv` row for a layer, or a `gap` row in `architectures.csv`, `math.csv` or `requirements.csv` with the idea, where it comes from (link) and what it would add. Don't add a find we already have; say so in the PR instead, because that's evidence too.
+
 Credit goes in the PR body and the row's evidence. The author's last turn on each round is a synthesis that credits every take (P35, P39).

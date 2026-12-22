@@ -85,7 +85,7 @@ Indicator value sets (PQI 08 heart failure, PQI 05 COPD or asthma).
 | GW-FLU | flu shot in the season August to March, by claims and by claims plus registry | season crosses the year; county clinic shots only the registry knows, late quarters, duplicates, name-only records (B47) |
 | GW-FUP7, GW-FUP30 | visit 1 to 7 or 30 days after going home from hospital | telehealth gets a new code in July 2024 (B46); readmission and death exclusions |
 | GW-RET30 | back in hospital within 30 days | transfers merged first; lower is better |
-| GW-PQI08, GW-PQI05 | admissions per 100,000 member-years | transfers in left out; age floors; the roster's light early member months shift the rate |
+| GW-PQI08, GW-PQI05 | admissions per 100,000 member-years | transfers in left out; age floors; member-years need the spans a returning member had before their gap |
 
 `pipeline/run.py` runs them after the witnesses and writes `measures.csv` (pipeline and answer key, per measure,
 version and year) and `measure_evidence.csv` (the counts behind each buster). In the cloud run, claims alone come in

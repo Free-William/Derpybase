@@ -160,6 +160,12 @@ class World:
         self.mds = []
         self.stays = []         # true episodes (the answer key for stitching)
         self.events = []        # notable truth events (deaths, id changes, status changes)
+        # measure care that never reaches a claim (B47 registry-only flu shots, B48 chart-only screenings). It draws
+        # from its own random stream so adding it leaves every other value as it was.
+        self.mrng = random.Random(int(seed if seed is not None else s["seed"]) * 7 + 2)
+        self.imm = []           # flu shots outside claims: {"mid", "day", "site"}
+        self.chart = []         # screenings written in the chart but not billed: {"mid", "day", "what"}
+        self.tele_new = D.fromisoformat(s["tele_new_code_from"])
         self.seq = 0
 
     def next_id(self, prefix):
@@ -342,6 +348,8 @@ class World:
         return c
 
     def prof(self, m, clin, svc, day, dx, units=1, fac=None, ra=True, place=None):
+        if svc == "TELE" and day >= self.tele_new:
+            svc = "TELE2"       # B46: telehealth gets its own code mid-year
         s = self.services[svc]
         amt = round(float(s["allowed"]) * units * self.rng.uniform(0.92, 1.08), 2)
         if fac is None and svc.startswith("AMB"):
@@ -858,8 +866,15 @@ class World:
             self.prof(m, m["pcp"], "AWV", ms + dt.timedelta(days=rng.randint(0, 27)), dx[:3])
             if rng.random() < 0.7:
                 self.prof(m, m["pcp"], "DEPSCR", ms + dt.timedelta(days=rng.randint(0, 27)), ["Z1331"])
+            elif self.mrng.random() < float(self.s["depscr_chart_only"]):
+                self.chart.append({"mid": m["mid"], "what": "DEPSCR",
+                                   "day": ms + dt.timedelta(days=self.mrng.randint(0, max(0, min(27, (end - ms).days))))})
         if ym[1] in (10, 11) and rng.random() < 0.35:
             self.prof(m, m["pcp"], "FLU", ms + dt.timedelta(days=rng.randint(0, 27)), ["Z23"], ra=False)
+            m["flu_billed"] = ym
+        elif ym[1] == 11 and m.get("flu_billed") != (ym[0], 10) and self.mrng.random() < float(self.s["flu_clinic_share"]):
+            self.imm.append({"mid": m["mid"], "site": self.mrng.choice(["county clinic", "county clinic", "pharmacy"]),
+                             "day": ms + dt.timedelta(days=self.mrng.randint(0, max(0, (end - ms).days)))})
         if seg != "LTC_NF" and rng.random() < 0.06:
             self.prof(m, rng.choice(self.clin_by_role["therapy"]), "PT", ms + dt.timedelta(days=rng.randint(0, 27)),
                       dx[:2], ra=False, place="11")
@@ -1019,4 +1034,6 @@ class World:
         self.mds = [e for e in self.mds if not (dead.get(e["mid"]) and e["target"] > dead[e["mid"]])]
         self.rx = [r for r in self.rx if not (dead.get(r["mid"]) and r["day"] > dead[r["mid"]])]
         self.mcd = [r for r in self.mcd if not (dead.get(r["mid"]) and r["from"] > dead[r["mid"]])]
+        self.imm = [r for r in self.imm if not (dead.get(r["mid"]) and r["day"] > dead[r["mid"]])]
+        self.chart = [r for r in self.chart if not (dead.get(r["mid"]) and r["day"] > dead[r["mid"]])]
         self.claims.sort(key=lambda c: (c["from"], c["cid"]))

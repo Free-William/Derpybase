@@ -1,0 +1,12 @@
+{"task": "H01", "mode": "pairs", "model": "qwen3.5:0.8b", "where": "beast/ollama", "reply1": "draft\nsend\ncheck", "reply2": "pack before ship\nlabel with pack\ndraft\nsend\ncheck"}
+{"task": "H02", "mode": "pairs", "model": "qwen3.5:0.8b", "where": "beast/ollama", "reply1": "read before sum\nsum before email", "reply2": "read before sum\nsum before email\nemail after sum"}
+{"task": "H03", "mode": "pairs", "model": "qwen3.5:0.8b", "where": "beast/ollama", "reply1": "write, submit", "reply2": "scratch that, ben submits the numbers first, and only then writes the report"}
+{"task": "H04", "mode": "pairs", "model": "qwen3.5:0.8b", "where": "beast/ollama", "reply1": "sign before print\nprint with sign", "reply2": "sign with print\nprint before sign"}
+{"task": "H05", "mode": "pairs", "model": "qwen3.5:0.8b", "where": "beast/ollama", "reply1": "charge before retry\nretry with email", "reply2": "try with email\nemail Sam the receipt"}
+{"task": "H06", "mode": "pairs", "model": "qwen3.5:0.8b", "where": "beast/ollama", "reply1": "empty, run", "reply2": "pack before ship\nlabel with pack\nempty, run"}
+{"task": "H07", "mode": "pairs", "model": "qwen3.5:0.8b", "where": "beast/ollama", "reply1": "test\nship\nreview", "reply2": "pack before ship\nlabel with pack\ntest\nship\nreview\ncode review"}
+{"task": "H08", "mode": "pairs", "model": "qwen3.5:0.8b", "where": "beast/ollama", "reply1": "docs, tag", "reply2": "tag with docs"}
+{"task": "H09", "mode": "pairs", "model": "qwen3.5:0.8b", "where": "beast/ollama", "reply1": "scan before file\nfile before notify", "reply2": "notify before scan\nscan before file\nfile before notify"}
+{"task": "H10", "mode": "pairs", "model": "qwen3.5:0.8b", "where": "beast/ollama", "reply1": "pay before pack\npack before label", "reply2": "pack before pay\nlabel with pack"}
+{"task": "H11", "mode": "pairs", "model": "qwen3.5:0.8b", "where": "beast/ollama", "reply1": "proofread before mail\nmail after proofread", "reply2": "log with mail\nship after log"}
+{"task": "H12", "mode": "pairs", "model": "qwen3.5:0.8b", "where": "beast/ollama", "reply1": "mop before vacuum\nvacuum before mop", "reply2": "mop after vacuum\nvacuum after mop"}

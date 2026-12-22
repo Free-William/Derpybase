@@ -1167,6 +1167,60 @@ def t35_m10_locality():
           any(s["joint"] == "Q2 locality" and s["result"] == "refused" and "claim_form" in s["detail"] for s in r_mis["steps"]))
 
 
+def t29_type3_dimension():
+    conn, _ = fresh()
+    at = "2099-02-01T00:00:00Z"
+    args = ("member", "plan_code", "2024-02-29", "2024-03-01")
+    e = "member:TYPE3"
+    sl.admit_rows(conn, "T3", [(e, "plan_code", "OLD", "2024-01-01", args[2]),
+                                (e, "plan_code", "NEW", args[3], None),
+                                ("member:OVER", "plan_code", "A", "2024-01-01", args[2]),
+                                ("member:OVER", "plan_code", "B", args[2], None),
+                                ("member:GAP", "plan_code", "NEW", args[3], None)],
+                  at, origin="observed", source="test: type 3")
+    sl.build_type3(conn, *args, at)
+
+    def refused(audience):
+        try:
+            sl.type3_keys(conn, *args, "prior", "OLD", audience)
+        except k.Refusal:
+            return True
+        return False
+
+    check("unwitnessed type 3 refused", refused("restricted"))
+    check("two dated S0 columns agree", not sl.witness_type3(conn, at))
+    check("prior includes last valid day", e in sl.type3_keys(conn, *args, "prior", "OLD", "restricted"))
+    check("current includes first valid day", e in sl.type3_keys(conn, *args, "current", "NEW", "restricted"))
+    check("gap preserved", tuple(conn.execute("SELECT prior_value, prior_count FROM dim_type3 WHERE entity='member:GAP'").fetchone()) == (None, 0))
+    check("overlap preserved", tuple(conn.execute(
+        "SELECT prior_value, prior_count FROM dim_type3 WHERE entity='member:OVER'").fetchone()) == (None, 2))
+    check("type 3 audience enforced", refused("public"))
+    for interrupted in (False, True):
+        if interrupted:
+            conn.execute("""CREATE TEMP TRIGGER prevent_registration BEFORE INSERT ON intake
+                            BEGIN SELECT RAISE(ABORT, 'registration interrupted'); END""")
+        try:
+            sl.build_type3(conn, *args[:2], args[3], "2024-03-02", at if interrupted else "2099-01-31T00:00:00Z")
+        except Exception as exc:
+            check("expected registration failure", ("registration interrupted" if interrupted else
+                  "earlier than the latest recorded time") in str(exc))
+        else:
+            raise AssertionError("replacement unexpectedly admitted")
+        conn.rollback()
+        if interrupted:
+            conn.execute("DROP TRIGGER prevent_registration")
+        check("failed rebuild preserves witnessed prior", e in sl.type3_keys(conn, *args, "prior", "OLD", "restricted"))
+    conn.execute("UPDATE dim_type3 SET prior_value=current_value WHERE entity=?", (e,))
+    check("overwriting history fails only prior day", sl.witness_type3(conn, at) == [args[2]])
+    check("failed build refused", refused("restricted"))
+    sl.build_type3(conn, *args, at)
+    check("rebuild needs a new witness", refused("restricted"))
+    check("rebuild repairs history", not sl.witness_type3(conn, at) and not refused("restricted"))
+    sl.admit_rows(conn, "T3-LATE", [("member:LATE", "plan_code", "NEW", args[3], None)],
+                  "2099-02-02T00:00:00Z", origin="observed", source="test: late")
+    check("stale comparison refused", refused("restricted"))
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

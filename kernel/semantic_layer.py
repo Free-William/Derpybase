@@ -72,7 +72,7 @@ SEM_TERMS = {
     "join_from": ("attribute on the from-kind holding the key of the to-kind", "name", None),
     "cardinality": ("cardinality of a join edge, from side to to side", "code", "many_to_one|one_to_one|one_to_many|many_to_many"),
     "tier": ("surface tier (A: auxiliary, serves key sets and drill rather than aggregates)", "code", "S0|S1|S2|S3|S4|X|A"),
-    "form": ("physical form of a surface", "code", "tall|tall_partitioned|wide_view|materialized|star|snowflake|obt|timeseries|rollup|graph|document|inverted_index|intake"),
+    "form": ("physical form of a surface", "code", "tall|tall_partitioned|wide_view|materialized|star|snowflake|obt|timeseries|rollup|graph|document|inverted_index|type3|intake"),
     "sql_object": ("SQLite table or view behind a surface", "name", None),
     "covers": ("pipe-separated attributes (or fields, for a rollup) a surface can answer", "text", None),
     "covers_kinds": ("pipe-separated entity kinds a surface holds", "text", None),
@@ -84,6 +84,7 @@ SEM_TERMS = {
     "assumes": ("pipe-separated shape tokens a surface baked in: kind.* (one value per entity and attribute), kind.~spans (shared validity spans), kind.undated (no validity spans)", "text", None),
     "witness": ("last equivalence witness against S0", "code", "proposed|passed|failed"),
     "witness_of": ("the build a witness verdict belongs to: built_at|applicable request count", "text", None),
+    "comparison_days": ("prior and current type 3 calendar days separated by a pipe", "text", None),
     "star_anchor": ("the fact attribute whose date chose each fact row's dimension row when a star or one big table was built", "name", None),
     "mart_subject": ("on a mart: row, the subject area a data mart serves, in words", "text", None),
     "mart_fields": ("on a mart: row, pipe-separated fields the mart publishes; a question outside them is refused, never widened", "text", None),
@@ -111,7 +112,7 @@ SEM_TERMS = {
 AUDIENCE = {"public": 0, "internal": 1, "restricted": 2}
 COST = {"rollup": 1, "timeseries": 2, "obt": 3, "star": 4, "snowflake": 5, "materialized": 6, "wide_view": 7, "tall_partitioned": 8,
         "tall": 9, "intake": 20, "graph": 50, "document": 50, "inverted_index": 50}
-AUX_FORMS = ("graph", "document", "inverted_index")   # generated for key sets and drill, never for an aggregate
+AUX_FORMS = ("graph", "document", "inverted_index", "type3")   # generated for key sets and drill, never for an aggregate
 NON_DATA = ("surface:", "note:", "folder:", "dimval:", "proposal:", "mart:")
 _seq = {"n": 0}
 
@@ -211,7 +212,7 @@ CREATE VIEW sem_relationships AS
        _pivot("note:", ("subject", "note_kind", "note_text", "note_link")),
        _pivot("dimval:", ("dim_field", "dim_value", "label", "value_meaning", "parent_value")),
        _pivot("surface:", ("tier", "form", "sql_object", "covers", "covers_kinds", "built_at", "clocks",
-                           "approval_filter", "keeps_holds", "audience", "assumes", "witness", "star_anchor", "witness_of")),
+                           "approval_filter", "keeps_holds", "audience", "assumes", "witness", "star_anchor", "comparison_days", "witness_of")),
        _pivot("proposal:", ("subject", "proposed_attr", "proposed_value", "proposed_by")),
        P, P, P, P, P, P, len(P) + 1, P, P, P, P)
 
@@ -2142,6 +2143,80 @@ def _valid_on(vf, vt, at):
 def _register(conn, name, contract, learned_at, source):
     rows = [("surface:" + name, kk, v) for kk, v in contract.items()]
     admit_rows(conn, _next(name), rows + [("surface:" + name, "witness", "proposed")], learned_at, origin="observed", source=source)
+
+
+def build_type3(conn, kind, attr, prior_day, current_day, learned_at):
+    """Fixed comparison dates, one approved attribute per build. Keep gaps and overlaps explicit."""
+    from datetime import date
+    for day in (prior_day, current_day):
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
+            raise ValueError("expected a calendar date")
+        date.fromisoformat(day)
+    if prior_day >= current_day or not _readable(conn, attr, kind, "restricted"):
+        raise k.Refusal(["type 3 requires increasing dates and a governed attribute"])
+    # The rows and their witness state must change together, even in autocommit mode.
+    conn.execute("SAVEPOINT replace_type3")
+    try:
+        rev = _replace_type3(conn, kind, attr, prior_day, current_day, learned_at)
+        conn.execute("RELEASE replace_type3")
+    except BaseException:
+        if conn.in_transaction:
+            conn.execute("ROLLBACK TO replace_type3")
+            conn.execute("RELEASE replace_type3")
+        raise
+    return rev
+
+
+def _replace_type3(conn, kind, attr, prior_day, current_day, learned_at):
+    rev = data_revision(conn)
+    conn.execute("DROP TABLE IF EXISTS dim_type3")
+    conn.execute("CREATE TABLE dim_type3(entity TEXT PRIMARY KEY, prior_value, prior_count, current_value, current_count)")
+
+    def slot(spans, day):
+        hits = [v for v, start, end in spans if _valid_on(start, end, day)]
+        return (hits[0] if len(hits) == 1 else None, len(hits))
+
+    for entity, attrs in _approved(conn, kind).items():
+        if attr in attrs and entity.partition(":")[0] == kind:
+            conn.execute("INSERT INTO dim_type3 VALUES (?,?,?,?,?)",
+                         (entity, *slot(attrs[attr], prior_day), *slot(attrs[attr], current_day)))
+    _register(conn, "type3", {
+        "tier": "A", "form": "type3", "sql_object": "dim_type3", "covers": attr, "covers_kinds": kind,
+        "comparison_days": prior_day + "|" + current_day, "built_at": str(rev), "clocks": "current",
+        "approval_filter": "approved", "keeps_holds": "yes", "audience": "restricted", "assumes": ""},
+        learned_at, "type3-generator")
+    return rev
+
+
+def witness_type3(conn, learned_at):
+    """Compare both complete columns and their multiplicities with independent S0 calendar joins."""
+    s, = _rows(conn, "SELECT * FROM sem_surfaces WHERE entity='surface:type3'")
+    actual = {e: ((p, np), (c, nc)) for e, p, np, c, nc in conn.execute("SELECT * FROM dim_type3")}
+    bad, n = [], 0
+    for i, day in enumerate(s["comparison_days"].split("|")):
+        expected = {e: (v, count) for e, v, count in conn.execute("""
+            WITH spans AS (SELECT * FROM current WHERE approval='approved' AND attr=?
+                           AND substr(entity,1,instr(entity,':')-1)=?),
+                 keys AS (SELECT DISTINCT entity FROM spans)
+            SELECT keys.entity, CASE WHEN count(s.entity)=1 THEN max(s.value) END, count(s.entity)
+            FROM keys LEFT JOIN spans s ON keys.entity=s.entity AND """ + covers_day("s.", "?", "?") +
+            " GROUP BY keys.entity", (s["covers"], s["covers_kinds"], day, day))}
+        if expected != {e: slots[i] for e, slots in actual.items()}:
+            bad.append(day)
+        n += any(count == 1 for _, count in expected.values())
+    verdict = "failed" if bad else ("passed" if n >= MIN_WITNESS else "proposed")
+    set_witness(conn, "surface:type3", verdict, learned_at, s["built_at"], n)
+    return bad
+
+
+def type3_keys(conn, kind, attr, prior_day, current_day, slot, value, audience):
+    """Match only unambiguous values on the exact witnessed comparison."""
+    s = _aux(conn, "type3", None, audience, None, kind)
+    if (not s or s["covers"] != attr or s["comparison_days"] != prior_day + "|" + current_day
+            or not _readable(conn, attr, kind, audience) or slot not in ("prior", "current")):
+        raise k.Refusal(["no eligible type 3 comparison"])
+    return {e for e, in conn.execute("SELECT entity FROM dim_type3 WHERE %s_count=1 AND %s_value=?" %
+                                     (slot, slot), (value,))}
 
 
 def _pivot_table(conn, table, kind):

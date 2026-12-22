@@ -19,10 +19,10 @@ Intake exploration,Raw middle labelled exploration,built,kernel/test_semantic_la
 Bridge table (many-to-many with weights),,gap,,yes,"A key set filters through many-to-many; a one-to-many or many-to-many dimension is still refused. Next: answer it as a multi-valued dimension (each member once per value, totals marked non-additive, as Looker's symmetric aggregates do), then weighted allocation"
 Accumulating snapshot,,gap,,yes,"Milestone dates per process (claim received, adjudicated, paid) as one row isn't generated"
 Semi-additive measures,"additivity semi_additive with a period_rule row (last, first, avg); sums across other dimensions, picks within time",built,kernel/test_semantic_layer.py::t34_m8_semi_additive,yes,
-Type 1 and type 3 dimensions,,partial,kernel/test_semantic_layer.py::t15_polyglot_every_architecture_agrees,yes,Current-only values come from the wide surfaces; a prior-value column (type 3) isn't generated
+Type 1 and type 3 dimensions,Current-only wide surfaces and a keyed prior/current pair on declared dates (Codex BEAST),built,kernel/test_semantic_layer.py::t29_type3_dimension,yes,
 "Data vault (hubs, links, satellites)",,gap,,yes,"The tall store is close to satellites with relationship rows as links; no generator emits hub, link and satellite tables"
 External surface (S5),,gap,,yes,lives_in is read in the model but no surface answers from an outside engine
 Vector or embedding surface,,gap,,na,"No embedding surface; would serve similarity atoms in key sets, never an aggregate"
-Aggregate locality,"a locality row on the measure names the kind whose distinct rows it aggregates over across joins",built,kernel/test_semantic_layer.py::t35_m10_locality,yes,
+Aggregate locality,a locality row on the measure names the kind whose distinct rows it aggregates over across joins,built,kernel/test_semantic_layer.py::t35_m10_locality,yes,
 Named path contexts,,gap,,yes,"Two routes between the same kinds are refused; a named context row (BusinessObjects-style) would let a question pick one, such as billing vs rendering provider"
 Nested answers,,gap,,yes,"A sub-table per row (each plan with its top providers), as Malloy nests; today documents serve drill-down only"

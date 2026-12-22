@@ -95,7 +95,7 @@ body[data-hud-hover=invert] #view .mk:is(:hover,:focus){stroke:var(--ink);stroke
 body:not([data-hud-density=look]) :is(#panel > .pane,#panel > #tabs,.mlist,#hud-bench > *){zoom:var(--hud-zoom,1)}
 
 /* ---------- the bench (it slides in on the right, over the panel, never over the view's middle) ---------- */
-#hud-bench{position:fixed;top:44px;right:8px;bottom:8px;width:340px;max-width:calc(100vw - 16px);overflow:auto;z-index:200;padding:12px 14px 14px;
+#hud-bench{position:fixed;top:44px;right:8px;bottom:8px;width:340px;max-width:calc(100vw - 16px);overflow:auto;z-index:9500;padding:12px 14px 14px;
   background:var(--card,#fff);color:var(--ink,#111);border:1px solid var(--line,#ccc);border-radius:var(--r,6px);box-shadow:0 12px 40px rgba(0,0,0,.28);
   transform:translateX(24px);opacity:0;transition:transform var(--ms,180ms) var(--ease,ease),opacity var(--ms,180ms) var(--ease,ease)}
 body.hud-open #hud-bench{transform:none;opacity:1}
@@ -119,7 +119,7 @@ body.hud-open #hud-bench{transform:none;opacity:1}
 .hud-chip{padding:5px 10px;border:1px solid var(--line,#ccc);border-radius:var(--r,4px);background:var(--bg,#fff);font-size:12.5px}
 .hud-pv{display:inline-flex;align-items:center;gap:2px;min-width:48px;height:24px;padding:0 4px;border:1px solid transparent;border-radius:4px;font-size:10px;color:var(--sub,#555)}
 .hud-pv i{display:inline-block;width:6px;height:12px;border-radius:1px}
-.hud-pv .hud-plate{display:inline-block;width:40px;height:18px;background:var(--card,#fff);border:1px solid var(--line,#bbb);border-radius:var(--r,4px);font-size:10px;line-height:16px;text-align:center;font-weight:700;color:var(--ink)}
+.hud-pv .hud-plate{display:inline-block;width:40px;height:18px;background:color-mix(in srgb,var(--acc,#2a5bd7) 18%,var(--card,#fff));border:1px solid var(--acc,#2a5bd7);border-radius:var(--r,4px);font-size:10px;line-height:16px;text-align:center;font-weight:700;color:var(--ink)}
 .hud-pv[data-hud-shape=square] .hud-plate{border-radius:0}.hud-pv[data-hud-shape=soft] .hud-plate{border-radius:8px}.hud-pv[data-hud-shape=pill] .hud-plate{border-radius:999px}
 .hud-pv[data-hud-shape=pixel] .hud-plate{border-radius:0}.hud-pv[data-hud-shape=ornate] .hud-plate{border-radius:5px}
 

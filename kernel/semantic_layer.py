@@ -54,6 +54,7 @@ SEM_TERMS = {
     "series_on": ("on a kind: row, the attribute whose validity span makes an entity count in a calendar month", "name", None),
     "series_window": ("on a kind: row, the calendar window of its time series, YYYY-MM|YYYY-MM", "name", None),
     "additivity": ("how a measure adds up across dimensions", "code", "additive|semi_additive|non_additive"),
+    "period_rule": ("for a semi_additive measure: how values combine across time within each group (last, first, avg)", "code", "last|first|avg"),
     "hierarchy_parent": ("field this field rolls up to when shown as a tree (each child value has one parent value); pipe-separated"
                          " when it rolls up more than one way (a day rolls up to its week and to its month)", "text", None),
     "role_play": ("role-playing group: fields that play one role (e.g. month) from different dates", "text", None),
@@ -173,7 +174,7 @@ CREATE VIEW sem_edges AS
   FROM relationships r LEFT JOIN current c ON c.entity = r.edge GROUP BY r.edge;
 CREATE VIEW sem_fields AS
   SELECT substr(f.entity, 7) AS field, f.entity AS field_entity, f.label, f.role, f.entity_kind, f.source_attr, f.transform, f.aggregation,
-    f.percentile_of, f.additivity, f.role_play, f.sensitivity, f.source_family, f.hierarchy_parent,
+    f.percentile_of, f.additivity, f.period_rule, f.role_play, f.sensitivity, f.source_family, f.hierarchy_parent,
     f.group_of,
     CASE WHEN f.hierarchy_parent IS NOT NULL OR EXISTS (SELECT 1 FROM current c WHERE c.entity GLOB 'field:*'
       AND c.attr = '%shierarchy_parent' AND instr('|' || c.value || '|', '|' || substr(f.entity, 7) || '|') > 0)
@@ -203,7 +204,7 @@ CREATE VIEW sem_relationships AS
   SELECT 'roleplay:' || field, entity_kind, 'calendar.' || role_play, source_attr, transform, 'many_to_one',
     field, entity_kind, 'role-playing dimension: ' || field || ' plays ' || role_play, approval
   FROM sem_fields WHERE role_play IS NOT NULL;
-""" % (_pivot("field:", ("label", "role", "entity_kind", "source_attr", "transform", "aggregation", "percentile_of", "additivity",
+""" % (_pivot("field:", ("label", "role", "entity_kind", "source_attr", "transform", "aggregation", "percentile_of", "additivity", "period_rule",
                          "role_play", "sensitivity", "source_family", "hierarchy_parent", "group_of")),
        _pivot("note:", ("subject", "note_kind", "note_text", "note_link")),
        _pivot("dimval:", ("dim_field", "dim_value", "label", "value_meaning", "parent_value")),
@@ -475,6 +476,11 @@ def _eligible(conn, s, req, fields, rev_k, rev_now, need_attrs):
             return "non-additive percentiles require fact-grain rows on S0 (or a matching percentile witness)"
     if "window" in req and s["entity"] != "surface:tall":
         return "monthly windows require a matching S0 witness"
+    if any(fields[m]["additivity"] == "semi_additive" for m in req["measures"]):
+        if s["form"] == "rollup" or "pre_summed" in (s.get("assumes") or "").split("|"):
+            return "semi-additive balances cannot be summed across periods by a rollup"
+        if s["entity"] != "surface:tall":
+            return "semi-additive measures require S0 (or a matching semi-additive witness)"
     if s["approval"] != "approved":
         return "contract not approved"
     if s["form"] in AUX_FORMS:
@@ -752,6 +758,73 @@ def _monthly_window(rows, win, measures):
     return result
 
 
+class _BadAnchorDate(ValueError):
+    """Raised when a semi-additive fact row has a missing or invalid period_anchor date."""
+
+
+def _compute_semi_additive(raw_rows, dims, meas, fields):
+    """Sums across non-time dimensions, applies period_rule (last, first, avg) across period_anchor dates within each group."""
+    from datetime import date
+    from decimal import Decimal
+    groups = {}
+    for row in raw_rows:
+        for m in meas:
+            if fields[m]["additivity"] == "semi_additive":
+                raw_day = row.get("_anchor_" + m)
+                day = str(raw_day)[:10] if raw_day is not None else ""
+                if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
+                    raise _BadAnchorDate("missing or invalid period_anchor date for %s" % m)
+                try:
+                    date.fromisoformat(day)
+                except ValueError as exc:
+                    raise _BadAnchorDate("invalid period_anchor date %r for %s: %s" % (day, m, exc))
+        groups.setdefault(tuple(row[d] for d in dims), []).append(row)
+    if not dims and not groups:
+        groups[()] = []
+    out = []
+    for key, grp in groups.items():
+        row = dict(zip(dims, key))
+        for m in meas:
+            f = fields[m]
+            agg = f["aggregation"]
+            if f["additivity"] != "semi_additive":
+                vals = [r[m] for r in grp if r[m] is not None]
+                row[m] = (round(sum(int(round(float(v) * 100)) for v in vals) / 100.0, 2) if vals else None) if agg == "sum" else (len(set(vals)) if vals else None)
+                continue
+            by_day = {}
+            for r in grp:
+                day = str(r["_anchor_" + m])[:10]
+                by_day.setdefault(day, []).append(r[m])
+            if not by_day:
+                row[m] = None
+                continue
+
+            def day_val(vs):
+                nn = [v for v in vs if v is not None]
+                if not nn:
+                    return None
+                if agg == "sum":
+                    return sum(int(round(float(v) * 100)) for v in nn)
+                return len(set(nn))
+
+            rule = f["period_rule"]
+            if rule in ("last", "first"):
+                picked = max(by_day) if rule == "last" else min(by_day)
+                dv = day_val(by_day[picked])
+                row[m] = round(dv / 100.0, 2) if (agg == "sum" and dv is not None) else dv
+            else:
+                daily = [day_val(vs) for _, vs in sorted(by_day.items())]
+                daily = [x for x in daily if x is not None]
+                if not daily:
+                    row[m] = None
+                elif agg == "sum":
+                    row[m] = round(float(sum(Decimal(x) for x in daily) / Decimal(len(daily)) / Decimal(100)), 4)
+                else:
+                    row[m] = round(float(sum(Decimal(x) for x in daily) / Decimal(len(daily))), 4)
+        out.append(row)
+    return out
+
+
 def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_proposed=False):
     """The output gate. req: measures, dimensions, filters {field: value}, known_at, audience, and optionally preview,
     explore, force_surface. Returns a JSON-ready dict with steps, served_by, alternatives, rows, holds and receipt."""
@@ -921,6 +994,43 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     if "window" in req and not _window_ok(req, fields):
         step("Q2 window", "refused", "need monthly order, exact partitions and additive sums", "window", "frame")
         return stop("refused: invalid window")
+    semi_measures = [n for n in req["measures"] if fields[n]["additivity"] == "semi_additive"]
+    if semi_measures:
+        for n in semi_measures:
+            f = fields[n]
+            if f.get("period_rule") not in ("last", "first", "avg"):
+                step("Q2 semi-additive", "refused",
+                     "%s is semi_additive without a valid period_rule (last, first, avg); summing a balance across time is refused" % n,
+                     "sem_fields", "period_rule")
+                return stop("refused: semi-additive measure needs period_rule")
+            if f["aggregation"] not in ("sum", "count_distinct"):
+                step("Q2 semi-additive", "refused", "%s uses %s; semi-additive supports sum or count_distinct" % (n, f["aggregation"]),
+                     "sem_fields", "semi-additive aggregation")
+                return stop("refused: unsupported semi-additive aggregation")
+            if (f["source_attr"] or "").startswith("@"):
+                step("Q2 semi-additive", "refused", "%s is a time-series measure; semi-additive needs a fact period_anchor date" % n,
+                     "sem_fields", "period_anchor")
+                return stop("refused: semi-additive needs period_anchor")
+            if f["aggregation"] == "sum":
+                src_type = _source_type(conn, f["source_attr"])
+                if f["datatype"] not in ("decimal", "integer") or src_type not in ("decimal", "integer"):
+                    step("Q2 semi-additive", "refused", "%s (%s) reading %s (%s): sum needs a numeric type" % (
+                         n, f["datatype"], f["source_attr"], src_type), "dictionary", "numeric type")
+                    return stop("refused: semi-additive needs numeric type")
+        for n in req["measures"]:
+            if n not in semi_measures and fields[n]["aggregation"] == "sum":
+                f = fields[n]
+                src_type = _source_type(conn, f["source_attr"])
+                if f["datatype"] not in ("decimal", "integer") or src_type not in ("decimal", "integer"):
+                    step("Q2 semi-additive", "refused", "%s (%s) reading %s (%s): sum needs a numeric type" % (
+                         n, f["datatype"], f["source_attr"], src_type), "dictionary", "numeric type")
+                    return stop("refused: semi-additive needs numeric type")
+        step("Q2 semi-additive", "pass", ", ".join("%s (%s on %s)" % (n, fields[n]["period_rule"], fields[n]["period_anchor"]) for n in semi_measures),
+             "sem_fields", "sums across dimensions, picks within time")
+    if pct_measures and semi_measures:
+        step("Q2 semi-additive", "refused", "percentiles and semi-additive balances in one request are not combined yet",
+             "sem_fields", "one non-additive rule per request")
+        return stop("refused: percentile with semi-additive")
     shape = req.get("shape", "table")
     if shape in ("tree", "flow"):
         m = fields[req["measures"][0]]
@@ -1034,7 +1144,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     if req.get("keyset"):
         ks = keyset(conn, req["keyset"]["expr"], req["keyset"]["kind"], known_at=known_at, audience=req["audience"],
                     valid_on=req["keyset"].get("valid_on"),
-                    _use="tall" if req.get("_typed_filters") or stats or pct_measures or "window" in req or req.get("force_surface") == "surface:tall" else None)   # S0 is the reference all the way down
+                    _use="tall" if semi_measures or req.get("_typed_filters") or stats or pct_measures or "window" in req or req.get("force_surface") == "surface:tall" else None)   # S0 is the reference all the way down
         if ks["status"] != "ok":
             step("Q5b key set", "refused", ks["status"], "store", "Boolean key filter")
             return stop("refused: key set (%s)" % ks["status"])
@@ -1097,6 +1207,17 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         step("Q8 percentile", "pass", "continuous percentile (R-7) over %d fact rows (%s)" % (
              len(raw_rows), ", ".join("%s=p%s" % (m, fields[m]["percentile_of"]) for m in pct_measures)),
              s["sql_object"], "non-additive percentile at fact grain")
+    elif semi_measures:
+        try:
+            rows = _compute_semi_additive(raw_rows, req["dimensions"], req["measures"], fields)
+        except _BadAnchorDate as exc:
+            step("Q8 semi-additive", "refused", str(exc), s["sql_object"], "recorded period_anchor dates")
+            return stop("refused: invalid period_anchor date")
+        except ValueError as exc:
+            step("Q8 semi-additive", "refused", "non-numeric source value in semi-additive sum: %s" % exc, s["sql_object"], "numeric values")
+            return stop("refused: non-numeric value")
+        step("Q8 semi-additive", "pass", ", ".join("%s (%s on %s)" % (m, fields[m]["period_rule"], fields[m]["period_anchor"]) for m in semi_measures),
+             s["sql_object"], "sums across dimensions, picks within time")
     else:
         rows = raw_rows   # sums are still in cents here; a window runs on cents, then they become money below
     if "window" in req:
@@ -1106,7 +1227,7 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
             step("Q8 window", "refused", "missing or invalid calendar month", "S0", "monthly order")
             return stop("refused: unordered period")
         step("Q8 window", "pass", json.dumps(req["window"], sort_keys=True), "S0", "blank gaps occupy periods")
-    for d in ([] if pct_measures else rows):   # the percentile path already returns money
+    for d in ([] if (pct_measures or semi_measures) else rows):   # the percentile and semi-additive paths already return money
         for m in req["measures"]:
             if fields[m]["aggregation"] == "sum" and d[m] is not None:
                 d[m] = round(d[m] / 100.0, 2)
@@ -1449,6 +1570,17 @@ def _compile(conn, s, req, fields, joins, known_at):
         kk = req["_keyset"]
         inner.append('%s AS "_key"' % (ent_f if kk["kind"] == fact else key_expr(kk["kind"])[0]))
         where.append('"_key" IN (SELECT entity FROM %s)' % kk["table"])
+    if any(fields[m]["additivity"] == "semi_additive" for m in meas):
+        semi_cols = []
+        for m in meas:
+            if fields[m]["additivity"] == "semi_additive":
+                inner.append('%s AS "_anchor_%s"' % (fcol(fields[m]["period_anchor"]), m))
+                semi_cols.append('"_anchor_%s"' % m)
+        fact_outer = ['"%s"' % d for d in dims] + ['"_m_%s" AS "%s"' % (m, m) for m in meas] + semi_cols
+        sql = "SELECT %s FROM (SELECT %s FROM %s) q%s ORDER BY %s" % (
+            ", ".join(fact_outer), ", ".join(inner), frm, " WHERE " + " AND ".join(where) if where else "",
+            ", ".join('"%s"' % d for d in dims) or "1")
+        return sql, args
     if any(fields[m]["aggregation"] == "percentile" for m in meas):
         fact_outer = ['"%s"' % d for d in dims] + ['"_m_%s" AS "%s"' % (m, m) for m in meas]
         sql = "SELECT %s FROM (SELECT %s FROM %s) q%s ORDER BY %s" % (
@@ -2469,7 +2601,7 @@ def field_page(conn, name):
     badge = "" if f["approval"] == "approved" else " **[%s]**" % f["approval"]
     lines = ["# %s%s" % (f["label"] or name, badge), "", f["meaning"] or "_no meaning recorded_", "",
              "| Property | Value |", "|---|---|"]
-    for key in ("role", "datatype", "unit", "grain", "period_anchor", "aggregation", "percentile_of", "additivity", "role_play", "sensitivity",
+    for key in ("role", "datatype", "unit", "grain", "period_anchor", "aggregation", "percentile_of", "additivity", "period_rule", "role_play", "sensitivity",
                 "source_family", "owner", "origin", "usage_count", "hold_count"):
         if f.get(key) not in (None, ""):
             lines.append("| %s | %s |" % (key.replace("_", " "), f[key]))
@@ -2510,7 +2642,7 @@ def export_model(conn, known_at, sample_requests=()):
         "profile": profile(conn, "internal"),
         "model_graph": model_graph(conn),
         "operators": {"aggregations": ["sum", "count_distinct", *FACT_STATS, "percentile"], "combinators": ["ratio"], "refused": ["mean"],
-                      "transforms": sorted(TRANSFORMS) + ["parent"], "filters": ["equals", "=", "<", "<=", ">", ">=", "between", "in"]},
+                      "transforms": sorted(TRANSFORMS) + ["parent"], "filters": ["equals", "=", "<", "<=", ">", ">=", "between", "in"], "semi_additive_rules": ["last", "first", "avg"]},
         "sample_plans": [plan(conn, r, record=False) for r in sample_requests],
         "keyset_grammar": "has(a) lacks(a) held(a) a=v a!=v a<v a<=v a>v a>=v a in (x|y) origin(a)=o approval(a)=p anyattr(key=value); and, or, not, ( )",
     }

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """How models put Derpish steps in order, and how they adapt when the person adds or changes something mid-chat.
 
 Each task (rows/tasks.csv) is an everyday workflow ask with order rules in it, plus a follow-up turn (a late step,

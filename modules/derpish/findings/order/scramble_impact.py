@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Practical impact of step order on the metal back ends (Rust, WASM, DuckDB) vs the interpreter."""
 import sys, os, random, copy, csv, shutil, tempfile, traceback, json
 M = sys.argv[1]; sys.path.insert(0, M); sys.path.insert(0, os.path.dirname(M))

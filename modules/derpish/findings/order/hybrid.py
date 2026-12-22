@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Hybrid route: cue rows decide what they can (cues-only, no guessing); a model's pair lines fill only the pairs
 the cues leave open, and never overrule a cue. Writes runs/hybrid-<model run>.jsonl from two existing runs."""
 import json, sys, os

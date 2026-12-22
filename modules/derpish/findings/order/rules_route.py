@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """The deterministic route: English cue words to an order, no model. Cue rows live in rows/cues.csv.
 
 Each sentence is cut at its cue words (then, after, before, once, first, at the same time, commas). Each piece holds

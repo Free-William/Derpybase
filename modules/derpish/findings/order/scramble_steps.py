@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 import csv, random, sys, glob
 seed = int(sys.argv[1]); mode = sys.argv[2]  # shuffle | reverse
 random.seed(seed)

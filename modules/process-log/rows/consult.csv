@@ -70,3 +70,4 @@ P60,consult,begin,model|data,run:python -m unittest discover -s modules/pocket-k
 P61,consult,begin,coordinate|build,,Pulled when a Claude thread is about to do a first run or first stab: hand it to Codex or Antigravity over the bus instead.
 P62,consult,finish,build|coordinate,,"Pulled when a capability lands: name the operation that just got cheaper and who outside our field would push it differently, predict, then try the smallest example and log a trail."
 P63,consult,finish,build|model|data,,"Pulled when work leaves clones, models, outputs or dumps behind, or free disk falls under the disk-caps floor: delete what agents made inside the install, with a receipt row, and leave the rest for our human."
+P64,consult,begin,coordinate,,"Pulled when a step for our human needs a sign-in name, email, password or PIN: write it as clicks in Windows or app dialogs, not a command."

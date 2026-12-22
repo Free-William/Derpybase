@@ -361,6 +361,7 @@
     for (var i = 0; i < n; i++) { v += (-k * (x - target) - c * v) * h; x += v * h; }
     o[xk] = Math.max(lo, Math.min(hi, x)); o[vk] = v;
   }
+  E.springStep = springStep; /* exposed so a test can hold the 4 ms pieces to account */
   var FX_NUMS = ['bloom', 'depth', 'bevel', 'glass_alpha', 'pulse_hz', 'pulse_amp', 'trail_speed', 'trail_len', 'hover_swell', 'rebound_stiff', 'rebound_damp', 'press_dip', 'rebound_kick', 'wake_decay', 'cursor_sheen', 'focus_ring', 'series_sympathy', 'neighbor_kick', 'align_guide', 'pulse_stagger'];
   E.effect = function (look, mark) {
     var lk = look || E.look(), mk = mark || 'bar', list = ROWS.effects || [];

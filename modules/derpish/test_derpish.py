@@ -2004,6 +2004,19 @@ def t52_high_faces_people():
     ok(lang.meet(T, "tell me a story about apples") == [], "a sentence no phrasing fits is not forced into one")
 
 
+def have_zones(check, *zones):
+    try:
+        import zoneinfo
+        for zone in zones:
+            zoneinfo.ZoneInfo(zone)
+    except (ImportError, KeyError) as exc:
+        if os.environ.get("DERPISH_REQUIRE_TZDATA") == "1":
+            raise
+        print("%s skipped: no tzdata (%s)" % (check, exc))
+        return False
+    return True
+
+
 def t54_gap_speedrun_words():
     """Gap speedrun (PR 613, 2026-12-19): strict compares, days between/after, smallest/largest of, first/last n of,
     rounded to. Interpreter and compiled Python agree, edges included, and holds travel instead of raising."""
@@ -2044,6 +2057,8 @@ def t54_gap_speedrun_words():
             *((word, (1.25, 1), pos) for suffix in ("places", "nearest")
               for word in ("rounded to " + suffix, "rounded down to " + suffix, "rounded up to " + suffix)
               for pos in (range(2) if suffix == "nearest" else [0]))]:
+        if word == "local time" and not have_zones("local time offset checks", "UTC"):
+            continue
         key = ("try " + word, "tables")
         names = "abcd"[:len(args)]
         takes = "|".join(names)
@@ -2186,17 +2201,18 @@ def t56_acts_open_into_plain():
        and O["rounded_to_multiple"](None, 2.675, 0.01) == 2.68 and isinstance(O["rounded_to_multiple"](None, 3, 0), H),
        "rounding to the nearest step: nearest five minutes, nearest quarter (held-out f3 R32)")
     D, utc = dt.date, dt.timezone.utc
-    ny = "America/New_York"
-    ok(O["local_time"](None, D(2024, 11, 3), "01:30", ny, -240) == dt.datetime(2024, 11, 3, 5, 30, tzinfo=utc)
-       and O["local_time"](None, D(2024, 11, 3), "01:30", ny, -300) == dt.datetime(2024, 11, 3, 6, 30, tzinfo=utc)
-       and O["local_time"](None, D(2024, 11, 3), "01:30", ny, None).kind == "readings"
-       and O["local_time"](None, D(2024, 3, 10), "02:30", ny, None).kind == "missing"
-       and O["local_time"](None, D(2024, 11, 3), "01:30", ny, -60).kind == "disagree",
-       "local time: a doubled 1:30 asks which, a skipped 2:30 holds, a wrong offset disagrees (B35 fold)")
-    lh = O["every_day_at"](None, D(2024, 4, 6), 2, "09:00", "Australia/Lord_Howe")
-    ok((lh[1] - lh[0]) == dt.timedelta(minutes=1470) and all(isinstance(x, H) is False for x in lh)
-       and O["every_day_at"](None, D(2011, 12, 29), 3, "09:00", "Pacific/Apia")[1].kind == "missing",
-       "every day at moves the date, not 24 hours; a skipped day holds (B35 recur: Lord Howe, Apia)")
+    if have_zones("B35 fold and recurrence", "America/New_York", "Australia/Lord_Howe", "Pacific/Apia"):
+        ny = "America/New_York"
+        ok(O["local_time"](None, D(2024, 11, 3), "01:30", ny, -240) == dt.datetime(2024, 11, 3, 5, 30, tzinfo=utc)
+           and O["local_time"](None, D(2024, 11, 3), "01:30", ny, -300) == dt.datetime(2024, 11, 3, 6, 30, tzinfo=utc)
+           and O["local_time"](None, D(2024, 11, 3), "01:30", ny, None).kind == "readings"
+           and O["local_time"](None, D(2024, 3, 10), "02:30", ny, None).kind == "missing"
+           and O["local_time"](None, D(2024, 11, 3), "01:30", ny, -60).kind == "disagree",
+           "local time: a doubled 1:30 asks which, a skipped 2:30 holds, a wrong offset disagrees (B35 fold)")
+        lh = O["every_day_at"](None, D(2024, 4, 6), 2, "09:00", "Australia/Lord_Howe")
+        ok((lh[1] - lh[0]) == dt.timedelta(minutes=1470) and all(isinstance(x, H) is False for x in lh)
+           and O["every_day_at"](None, D(2011, 12, 29), 3, "09:00", "Pacific/Apia")[1].kind == "missing",
+           "every day at moves the date, not 24 hours; a skipped day holds (B35 recur: Lord Howe, Apia)")
     ok(O["day_each_month"](None, 31, D(2024, 1, 1), D(2024, 4, 30)) == [D(2024, 1, 31), D(2024, 2, 29), D(2024, 3, 31), D(2024, 4, 30)]
        and O["day_each_month"](None, 31, D(2024, 2, 29), D(2024, 2, 29)) == [D(2024, 2, 29)]
        and O["day_each_month"](None, 31, D(2024, 2, 15), D(2024, 3, 15)) == [D(2024, 2, 29)],

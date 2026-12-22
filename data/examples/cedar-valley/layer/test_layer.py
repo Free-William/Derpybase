@@ -6,6 +6,9 @@ Run: python test_layer.py          # builds the 1,500-member sample in a temp fo
      python test_layer.py --rows   # the rows alone, no build (seconds)
 Exits non-zero on any failure, or if no check ran."""
 import csv
+from bisect import bisect_left
+from collections import defaultdict
+from decimal import Decimal
 import os
 import shutil
 import subprocess
@@ -29,6 +32,32 @@ def check(name, cond):
 
 def rows(name, base=HERE):
     return load.rows(name, base)
+
+
+def t_return_month():
+    """Use raw spans because the sample generator emits only whole months."""
+    sql = next((d["sql"] for d in rows("derived.csv") if d["attr"] == "returned_after_gap"), None)
+    check("return has its own member-year rule", sql is not None)
+    if not sql:
+        return
+    db = load.sqlite3.connect(":memory:")
+    db.executescript("""
+        CREATE TABLE w_member(entity, valid_from, valid_to);
+        CREATE TABLE w_my(entity, member_key, year);
+        INSERT INTO w_member VALUES
+          ('partial','2024-11-01','2024-12-01'), ('partial','2025-01-31',NULL),
+          ('whole','2024-11-01','2024-12-31'), ('whole','2025-02-01',NULL),
+          ('nested','2024-01-01','2025-05-31'), ('nested','2024-02-01','2024-02-29'),
+          ('nested','2025-05-01',NULL),
+          ('tied','2024-01-01','2024-01-31'), ('tied','2024-01-01','2025-02-28'),
+          ('tied','2025-03-01',NULL),
+          ('open','2024-01-01',NULL), ('open','2025-04-01',NULL);
+        INSERT INTO w_my SELECT DISTINCT entity, entity, '2025' FROM w_member;
+        INSERT INTO w_my VALUES ('before', 'whole', '2024');
+    """)
+    check("only a full uncovered month counts, in the return year, across all earlier spans",
+          dict(db.execute(sql)) == dict(partial="no", whole="yes", nested="no", tied="no", open="no", before="no"))
+    db.close()
 
 
 def t_rows():
@@ -59,6 +88,26 @@ def t_rows():
     rare_n = len([a for a in attrs + derived if a["use"] == "rare"])
     check("the layer carries the rarely used fields, not just the everyday ones", rare_n >= 40)
     check("known-bad: a field reading an attribute nobody defines is caught", "no_such_attr" not in names)
+
+
+def t_measured():
+    db = load.sqlite3.connect(":memory:")
+    db.executescript("""
+        CREATE TABLE w_my(entity, member_key, year);
+        CREATE TABLE w_reading(entity, member_key, taken_on, biomarker);
+        CREATE TABLE t_dim_biomarker(biomarker, attr);
+        CREATE TABLE cur(entity, attr, value);
+        INSERT INTO w_my VALUES ('y', 'm', '2025');
+        INSERT INTO t_dim_biomarker VALUES ('bmi','bmi_value'), ('brca','brca_result'), ('hba1c','hba1c_pct');
+        INSERT INTO w_reading VALUES ('a','m','2025-01-01','bmi'), ('b','m','2025-01-02','bmi'),
+          ('c','m','2025-02-01','brca'), ('d','m','2025-03-01','hba1c'), ('e','m','2026-01-01','hba1c');
+        INSERT INTO cur VALUES ('a','bmi_value','0'), ('b','bmi_value','0'), ('c','brca_result','negative'),
+          ('d','hba1c_pct','  '), ('d','bmi_value','7'), ('e','hba1c_pct','6');
+    """)
+    sql = next(d["sql"] for d in rows("derived.csv") if d["attr"] == "biomarkers_measured")
+    check("zero and categorical values count once, whitespace and other years do not",
+          db.execute(sql).fetchall() == [("y", 2)])
+    db.close()
 
 
 def t_layout_compatible():
@@ -119,6 +168,32 @@ def t_generator(base, full):
     check("rare conditions appear in the sample", any(cond.get(m, set()) & rare for m in members))
 
 
+def t_high_cost(L, full):
+    # Rebuild percent_rank from source dollars. Ties share their first position.
+    costs = defaultdict(dict)
+    for r in rows("fact_member_year.csv", full):
+        costs[r["year"]][r["member_id"]] = Decimal(r["allowed"]) + Decimal(r["rx_allowed"])
+    top = {}
+    for year, amounts in costs.items():
+        ordered = sorted(amounts.values())
+        top[year] = {m for m, v in amounts.items() if len(ordered) > 1 and
+                     100 * bisect_left(ordered, v) >= 95 * (len(ordered) - 1)}
+    cohorts = {"q07": set.union(*top.values()), "q19": top["2025"]}
+    expected = {qid: defaultdict(Decimal) for qid in cohorts}
+    for r in rows("fact_claim.csv", full):
+        if r["from_date"][:4] == "2025" and r["allowed"]:
+            for qid, members in cohorts.items():
+                if r["member_id"] in members:
+                    expected[qid][r["service"]] += Decimal(r["allowed"])
+    check("known-bad: any-year qualifiers change 2025 service totals", expected["q07"] != expected["q19"])
+    questions = {q["id"]: q for q in rows("questions.csv")}
+    for qid, totals in expected.items():
+        answer = load.sl.plan(L.conn, L.request(questions[qid]), record=False)
+        check(qid + " matches every service total from source claims", answer["status"] == "answered"
+              and len(answer["rows"]) == len(totals)
+              and {r["service"]: Decimal(str(r["allowed_amount"])) for r in answer["rows"]} == totals)
+
+
 def t_layer(full):
     store = os.path.join(os.path.dirname(full), "store.db")
     out = os.path.join(os.path.dirname(full), "out")
@@ -127,7 +202,10 @@ def t_layer(full):
     c = L.conn
     check("every generated surface passes its witness against the tall store", L.witness and all(not b for b in L.witness.values()))
     check("the star is among them", "surface:star" in L.witness)
+    t_high_cost(L, full)
     flags = {f["flag"]: f for f in L.flags()}
+    check("returns include gaps across New Year and exclude partial months",
+          int(flags["churned_and_back"]["count"]) == 111)
     check("every key flag runs, except the restricted one for the internal audience",
           all(f["status"] == "ok" for n, f in flags.items() if n != "brca_pathogenic"))
     check("known-bad: the restricted flag is refused for internal", "restricted" in flags["brca_pathogenic"]["status"])
@@ -161,6 +239,14 @@ def t_layer(full):
     check("a1c_control is on diabetic member-years only, every one of them", dmy == dm_years and dmy > 0)
     held = sl.keyset(c, "held(hba1c_pct)", "reading")
     check("the unit mix-up is a hold the key set grammar can find", held.get("status") == "ok" and held["count"] > 0)
+    expected = {}
+    for row in rows("fact_biomarker.csv", full):
+        if row["value"].strip():
+            key = ("member:" + row["member_id"], row["taken_on"][:4])
+            expected.setdefault(key, set()).add(row["biomarker"])
+    actual = c.execute("SELECT member_key, year, biomarkers_measured FROM w_my").fetchall()
+    check("only distinct biomarkers with results count in each member-year, including categorical readings",
+          actual and all(int(n) == len(expected.get((member, year), ())) for member, year, n in actual))
     pmpm = sl.plan(c, {"measures": ["pmpm"], "dimensions": ["month", "product"]}, record=False)
     check("PMPM stitches dollars on the star with member-months from the segments", pmpm["status"] == "answered"
           and pmpm["served_by"]["form"] == "stitch" and pmpm["served_by"]["parts"]["allowed_amount"] == "surface:star")
@@ -172,7 +258,9 @@ def t_layer(full):
 
 
 if __name__ == "__main__":
+    t_return_month()
     t_rows()
+    t_measured()
     t_layout_compatible()
     if "--rows" not in sys.argv:
         tmp = tempfile.mkdtemp(prefix="cv-layer-")

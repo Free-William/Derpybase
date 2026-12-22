@@ -29,3 +29,4 @@ total_cost_sum,how_to_use,"Medical plus pharmacy. Specialty medicine (specialty_
 age,caveat,"Derived from birth_year, which is restricted; age at year grain was approved for internal use.",
 lag_days,how_to_use,"The last three months of claims are incomplete: look at lag before reading a recent month as a drop.",
 out_of_county,how_to_use,"Rural counties without a hospital send members elsewhere; out_of_county = yes on stays shows it.",
+has_result,caveat,"No means a recorded reading lacks an approved nonblank result. It does not tell you why. Q13 can return an empty holds list because holds are attached to individual value attributes. Check those attributes before concluding that no values were held.",derived.csv

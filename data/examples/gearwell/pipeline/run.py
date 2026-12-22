@@ -43,6 +43,8 @@ def measures(db, answer):
     Each measure's SQL returns (unit, year) for denominator, numerator and exclusions; a rate measure's denominator
     returns (year, exposure). The same measure runs on the answer key when it is loaded. Returns one row per
     measure, year and side, and keeps the units in a_measure so a dashboard can drill into them."""
+    for name, fn, n in (("nd", nd, 1), ("nx", nx, 1), ("lpad", lpad, 2), ("ulower", ulower, 1)):
+        db.create_function(name, n, fn, deterministic=True)
     db.execute("DROP TABLE IF EXISTS g_codes")
     db.execute("CREATE TABLE g_codes (code_set, code, code_system, valid_from, valid_to, about)")
     with open(os.path.join(GW, "spec", "measure_codes.csv"), newline="", encoding="utf-8") as f:
@@ -56,6 +58,11 @@ def measures(db, answer):
             cols[r["feed"]].append('"%s"' % r["column"])
     for feed, cs in cols.items():
         db.execute("CREATE TABLE IF NOT EXISTS raw_%s (%s, _drop, _file, _line INTEGER, _held)" % (feed, ", ".join(cs)))
+        have = {r[1] for r in db.execute("PRAGMA table_info(raw_%s)" % feed)}
+        for col in cs:
+            name = col.strip('"')
+            if name not in have:
+                db.execute('ALTER TABLE raw_%s ADD COLUMN "%s"' % (feed, name))
     sides = ["pipeline"] + (["answer"] if answer else [])
     for v in rows("measure_views.csv"):
         if v["side"] in sides:
@@ -134,6 +141,10 @@ def nx(x):
     return (x or "").replace(".", "").strip().upper()
 
 
+def ulower(x):
+    return (x or "").strip().casefold()
+
+
 def num(x):
     try:
         return float(x)
@@ -201,7 +212,7 @@ class Run:
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA synchronous=OFF")
         self.db.execute("PRAGMA cache_size=-400000")
-        for name, fn, n in (("nd", nd, 1), ("nx", nx, 1), ("num", num, 1), ("lpad", lpad, 2), ("npi_ok", npi_ok, 1)):
+        for name, fn, n in (("nd", nd, 1), ("nx", nx, 1), ("num", num, 1), ("lpad", lpad, 2), ("npi_ok", npi_ok, 1), ("ulower", ulower, 1)):
             self.db.create_function(name, n, fn, deterministic=True)
         if a.finish:
             self.checks, self.hcc, self.store = {}, None, None

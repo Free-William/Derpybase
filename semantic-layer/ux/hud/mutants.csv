@@ -1,0 +1,12 @@
+file,old,new,why
+build.py,"('--ink', '--bg', 7)","('--ink', '--bg', 1)",body text at any contrast would pass
+build.py,if q < 3:,if q < 1:,a chart colour nobody can see on the page would pass
+build.py,"or 'url(' in r['value'].lower()",,a value that loads a remote file would pass
+build.py,if nogpu < 2:,if nogpu < 0:,every loadout could need a GPU
+hud.js,"if (st.pinned[s.to_layer] || follow.indexOf(s.to_layer) >= 0) return;",if (follow.indexOf(s.to_layer) >= 0) return;,a shape would overwrite the colour the person chose
+hud.js,st.pick[s.to_layer] = s.to; follow.push(s.to_layer);,follow.push(s.to_layer);,a shape would no longer bring its colours
+hud.js,if (k === '--ms' && calm()) val = '0ms';,,springy motion would ignore reduced motion
+hud.js,function save() { if (keep) store.set,function save() { if (true) store.set,a ?hud= link would overwrite the saved loadout
+hud.js,var v = VARS['color/' + st.pick.color]; return v && v[role] ? v[role].split('|') : null;,return null;,charts would ignore the colour option
+hud.css,#hud-frame{position:absolute;inset:4px;pointer-events:none;,#hud-frame{position:absolute;inset:4px;,the frame would swallow clicks on marks
+hud.js,if (e.key === 'Escape') { e.stopPropagation(); close(); },,Esc would not close the bench

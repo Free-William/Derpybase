@@ -1,0 +1,74 @@
+layer,id,name,hud_word,about,gpu,take
+color,look,Follow the look,inherit,Whatever the base look (Desk or Arcade) says.,none,base
+color,daylight,Daylight,briefing room,"Warm off-white, navy ink, blue and rust accents. The calm office default.",none,claude
+color,tactical,Tactical amber,threat board,"Near-black olive with amber readouts and a teal second channel, like a night-vision tactical board.",none,claude
+color,sonar,Sonar cyan,sonar sweep,Deep sea blue with cyan pings and a red contact colour.,none,claude
+color,parchment,Parchment,map table,"Aged paper, iron-gall ink, oxblood and verdigris. A cartographer's table.",none,claude
+color,holodeck,Holodeck violet,hologram,Indigo night with violet light and mint highlights.,none,claude
+color,carbon,Pit carbon,telemetry,"Carbon black, white text, race red and caution yellow.",none,claude
+color,tavern,Tavern gold,party frames,"Dark oak, candle-gold and mana blue, for fantasy party frames.",none,claude
+color,bitparty,Bit party,level select,"Bright cream, deep violet ink, candy accents. Loud but legible.",none,claude
+color,nightwatch,Night watch,lookout,"Navy night, moonlit blue, lantern yellow.",none,claude
+color,highland,Highland,overworld,"Moss and meadow on light: forest green, rust and slate.",none,claude
+color,prism,Kinetic prism,combo meter,"Black stage, magenta and cyan beams, rhythm-game bright.",none,claude
+color,clear,Clear sight,accessibility mode,Black and white with yellow and cyan accents. The highest contrast option.,none,claude
+color,okabe,Colour-safe day,colour-blind mode,"White page with the Okabe-Ito colours most people can tell apart (yellow kept for fills, not lines).",none,claude
+color,phosphor,Green phosphor,terminal,"Old CRT green on black, amber for the second channel.",none,claude
+shape,look,Follow the look,inherit,The base look's corners.,none,base
+shape,square,Square,plain plate,"Hard right angles everywhere, thin strokes.",none,claude
+shape,soft,Soft,rounded card,"Gently rounded boxes and bar ends. Friendly, quiet.",none,claude
+shape,pill,Pill,capsule,"Capsules and fully rounded bars, like a mobile game menu.",none,claude
+shape,chamfer,Chamfer,tactical plate,"Corners cut at 45 degrees on panels, buttons and cards.",none,claude
+shape,bracket,Bracket,targeting brackets,"Boxes drawn as corner brackets only, open on the sides.",none,claude
+shape,slant,Slant,speed lines,Buttons and chips lean forward like racing graphics.,none,claude
+shape,hex,Hex,hex grid,"Hexagon-ended chips and buttons, honeycomb feel.",none,claude
+shape,pixel,Pixel,8-bit window,"Stepped corners and thick 2-pixel borders, like a retro dialog box.",none,claude
+shape,ornate,Ornate,illuminated frame,"Double rules and rounded corners, like a framed map or a spell book page.",none,claude
+viz,look,Follow the look,inherit,Whatever the base look does.,none,base
+viz,flat,Flat,clean fill,"Solid fills, no effects. Fastest to read and to draw.",none,claude
+viz,soft,Soft,toy,"Rounded mark ends, slightly translucent fills, a soft shadow.",none,claude
+viz,glow,Glow,neon,Marks give off light in their own colour. Best on dark colours.,light,claude
+viz,wire,Wireframe,vector display,"Hollow marks with bright outlines, like vector arcade screens.",none,claude
+viz,ink,Ink,hand-drawn map,"Marks drawn with a slightly wobbly pen line, like a hand-inked chart.",none,claude
+viz,pixel,Pixel,sprite,"No smoothing: crisp, blocky edges on every mark.",none,claude
+viz,segment,Segmented,gauge cells,Bars split into cells like an energy meter.,none,claude
+frame,look,Follow the look,inherit,Whatever the base look does.,none,base
+frame,none,None,no overlay,Nothing around the view.,none,claude
+frame,brackets,Corner brackets,targeting frame,Four corner brackets around the view and the panel.,none,claude
+frame,telemetry,Telemetry ticks,instrument rulers,"Ruler ticks along the view's edges, like an instrument panel.",none,claude
+frame,scanlines,Scanlines,CRT,"Faint horizontal lines over the frame edges (never over the data), like an old monitor.",none,claude
+frame,parchment,Map border,atlas page,A double ruled border and a soft paper vignette at the edges.,none,claude
+frame,glass,Glass,visor,"Frosted glass panels and a thin light edge, like a helmet visor.",light,claude
+frame,vignette,Vignette,focus ring,The page darkens gently towards the corners so the view pops.,none,claude
+type,look,Follow the look,inherit,Whatever the base look does.,none,base
+type,plain,Plain,system,Your system's own interface font.,none,claude
+type,terminal,Terminal,console,"Monospaced letters, like a console.",none,claude
+type,tactical,Tactical,readout,Monospaced capitals with wide spacing on labels; numbers line up.,none,claude
+type,racing,Racing,broadcast graphics,"Narrow, bold, leaning headings, like race broadcast graphics.",none,claude
+type,ink,Ink,storybook,A book serif for everything.,none,claude
+type,friendly,Friendly,cartoon,"Round, open letters.",none,claude
+hover,look,Follow the look,inherit,Whatever the base look does.,none,base
+hover,lift,Lift,pick up,What you point at rises a little and casts a shadow.,none,claude
+hover,glow,Glow,highlight,What you point at lights up in the accent colour.,none,claude
+hover,reticle,Reticle,lock-on,"Corner brackets snap around what you point at, like a target lock.",none,claude
+hover,underline,Underline,quill,A line draws in under what you point at. The quietest cue.,none,claude
+hover,invert,Invert,selected slot,What you point at flips to accent background and page-coloured text.,none,claude
+motion,look,Follow the look,inherit,Whatever the base look does.,none,base
+motion,still,Still,paused,Nothing slides or springs.,none,claude
+motion,calm,Calm,menu glide,"Short, smooth slides.",none,claude
+motion,snappy,Snappy,twitch,"Very quick, sharp moves, like a shooter's menus.",none,claude
+motion,springy,Springy,bounce,A little overshoot and settle on every move.,none,claude
+motion,drift,Drift,space,"Slow, floating moves.",none,claude
+sound,look,Follow the look,inherit,Whatever the base look does.,none,base
+sound,mallets,Mallets,bink,Soft round notes (Studio).,none,claude
+sound,clicks,Clicks,UI ticks,Dry clicks only.,none,claude
+sound,wood,Wood,knock,Short woody knocks.,none,claude
+sound,low,Low,hum,"Lower, darker notes.",none,claude
+sound,relay,Relay,console relays,"Clacks and relay ticks, like old instruments.",none,claude
+sound,chips,Chips,arcade,Little arcade chip sounds.,none,claude
+sound,pencil,Pencil,quill,Scratchy pencil strokes.,none,claude
+sound,silent,Silent,muted pack,No sound even when sound is on.,none,claude
+density,look,Follow the look,inherit,Whatever the base look does.,none,base
+density,compact,Compact,cockpit,"Smaller panel and menus, more fits at once.",none,claude
+density,regular,Regular,standard,The usual size.,none,claude
+density,roomy,Roomy,couch mode,"Bigger panel text and targets, for touch, TVs and tired eyes.",none,claude

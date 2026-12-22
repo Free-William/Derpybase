@@ -60,6 +60,7 @@
     document.body.dataset.look = L.id; document.body.dataset.calm = st.calm ? '1' : '0';
     document.body.dataset.panel = st.panel; document.body.dataset.pin = st.pin ? '1' : '0'; document.body.dataset.mode = st.mode;
     store.setItem('suite.look', st.look);
+    if (window.HUD) HUD.reapply();   /* the HUD kit's layers (../hud) sit on top of the base look */
   }
 
   /* ---- top menu (menu.csv) ---- */
@@ -144,6 +145,7 @@
 
   function act(what) {
     if (window.SUITE_ACTIONS && SUITE_ACTIONS.DO[what] && ['undo','redo','csv','clear'].indexOf(what) < 0 && !{ chooser: 1, source: 1, views: 1, motion: 1, sound: 1, panel: 1, pinmenu: 1, palette: 1, mode: 1, gallery: 1, reset: 1 }[what]) return SUITE_ACTIONS.DO[what]({});   /* menu rows may name any universal behavior's handler */
+    if (what === 'hud') return window.HUD && HUD.toggle();
     if (what === 'chooser') return chooser(true);
     if (what === 'source') { setTab('source'); return openPanel(); }
     if (what === 'views') { setTab('views'); return openPanel(); }
@@ -158,7 +160,7 @@
     if (what === 'palette') return SUITE_ACTIONS.palette();
     if (what === 'mode') { tmpMode = null; return setMode(st.mode === 'edit' ? 'use' : 'edit'); }
     if (what === 'gallery') { location.href = 'gallery.html'; return; }
-    if (what === 'reset') { st.look = 'desk'; st.panel = 'open'; st.pin = true; st.calm = matchMedia('(prefers-reduced-motion: reduce)').matches; ['suite.look', 'suite.panel', 'suite.motion'].forEach(function (k) { store.setItem(k, ''); }); store.setItem('suite.pin', '1'); applyLook(); buildMenu(); showMenu(true); paint(); return toast('Back to the plain look and layout'); }
+    if (what === 'reset') { if (window.HUD) HUD.loadout('desk', true); st.look = 'desk'; st.panel = 'open'; st.pin = true; st.calm = matchMedia('(prefers-reduced-motion: reduce)').matches; ['suite.look', 'suite.panel', 'suite.motion'].forEach(function (k) { store.setItem(k, ''); }); store.setItem('suite.pin', '1'); applyLook(); buildMenu(); showMenu(true); paint(); return toast('Back to the plain look and layout'); }
   }
   /* R8-01: an authoring step offered in Use (rows/direct.csv, the quick strip) is a temporary Edit: the mode the person was in comes back when the card or editor closes (save, cancel, Escape) */
   var tmpMode = null;
@@ -187,7 +189,7 @@
      dataset, look and field set, so a paint of a million rows doesn't redraw a dozen little views it already has */
   var thumbCache = {}, thumbGen = 0;
   function thumbLater(list, nrows) {
-    var gen = ++thumbGen, sig = st.ds + '|' + st.look + '|' + nrows + '|' + S.fieldsOf(st.ds).map(function (f) { return [f.field, f.kind, S.aggOf(st.ds, f.field)].join(':'); }).join(',');
+    var gen = ++thumbGen, sig = st.ds + '|' + st.look + '|' + (window.HUD ? HUD.sig() : '') + '|' + nrows + '|' + S.fieldsOf(st.ds).map(function (f) { return [f.field, f.kind, S.aggOf(st.ds, f.field)].join(':'); }).join(',');
     (function next() {
       if (gen !== thumbGen || !list.length) return;
       var it = list.shift(), k = sig + '|' + it[1];
@@ -441,7 +443,7 @@
     S.hooks.vagg = (st.ext && st.ext.agg) || {};   /* r3: this view's own aggregation per measure (S.aggOf answers from it) */
     last = S.render(svg, st.ds, st.viz, st.enc, { look: st.look, year: st.year, filters: filters, sort: st.sort, view: window.SUITE_VIEWS && SUITE_VIEWS.opts(), agg: st.ext && st.ext.agg });
     D_unfilter();
-    painted = true;
+    painted = true; if (window.HUD) HUD.many();
     st.enc = last.enc; st.year = last.year;
     var d = S.byId('datasets', st.ds), v = S.byId('viz', st.viz);
     var myT = (SUITE_FIELDS.custom().titles || {})[st.viz]; $('#ttl').textContent = myT || v.question.replace(/\?$/, '') + '?'; $('#ttl').title = myT ? 'Your title; the view asks: ' + v.question : '';
@@ -545,6 +547,7 @@
       if (e.key === '/') { e.preventDefault(); return SUITE_ACTIONS.palette(); }
       if (e.key === 'D') return SUITE_ACTIONS.DO.dsswitch({}); if (e.key === 'd') act('chooser'); if (e.key === 'v' || e.key === 'V') act('views'); if (e.key === 'g' || e.key === 'G') act('gallery'); if (e.key === '\\') act('panel');
     });
+    if (window.HUD) HUD.mount({ base: function (id) { if (id && id !== st.look && S.byId('looks', id)) { st.look = id; applyLook(); buildMenu(); } }, repaint: function () { thumbCache = {}; if (painted) paint(); }, toast: toast, calm: function () { return st.calm; }, frameIn: '#vrow', keyTaken: function (k) { return !!SUITE_FIELDS.custom().keys[k]; } });   /* HUD kit (../hud): H opens the loadout */
     var ro = new ResizeObserver(function () { if (painted) paint(); }); ro.observe($('#stage'));
     if (st.pin) showMenu(true); else { document.body.classList.add('menu-on'); setTimeout(function () { showMenu(false); }, 2200); }
     paint(); if (qs.get('choose') === '1') chooser(true);

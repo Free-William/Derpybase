@@ -1,0 +1,132 @@
+/* HUD kit: what each layer's data attribute does. Values come from rows (option_vars.csv) as CSS variables;
+   this sheet only says WHERE they land. "look" on any layer means: leave the page's own look alone. */
+
+/* ---------- where things are: boxes, chips, real chart marks ---------- */
+/* boxes: #panel .mlist .shelf .vcard .dscard .tile #tip .sheet #hud-bench   chips: .pill .fchip .mbtn .mitem #tabs button .hud-chip */
+
+/* ---------- shape ---------- */
+body:not([data-hud-shape=look]) :is(.pill,.fchip){border-radius:var(--r)}
+body[data-hud-shape=pill] :is(.pill,.fchip,.mbtn,.hud-chip,#tabs button){border-radius:999px}
+body:not([data-hud-shape=look]) :is(#view,#tiles,.vcard,.dscard,.tile) rect.mk{rx:var(--hud-mark-r);ry:var(--hud-mark-r)}
+
+body[data-hud-shape=chamfer] :is(#panel,.mlist,.shelf,.vcard,.dscard,.tile,#tip,.sheet,#hud-bench,.hud-plate),
+.hud-pv[data-hud-shape=chamfer] .hud-plate{
+  clip-path:polygon(var(--hud-cut,10px) 0,100% 0,100% calc(100% - var(--hud-cut,10px)),calc(100% - var(--hud-cut,10px)) 100%,0 100%,0 var(--hud-cut,10px))}
+body[data-hud-shape=chamfer] :is(.mbtn,.hud-chip,.pill,.fchip),
+.hud-pv[data-hud-shape=chamfer] .hud-plate{clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+
+body[data-hud-shape=hex] :is(.pill,.fchip,.mbtn,.hud-chip),
+.hud-pv[data-hud-shape=hex] .hud-plate{clip-path:polygon(var(--hud-cut,9px) 0,calc(100% - var(--hud-cut,9px)) 0,100% 50%,calc(100% - var(--hud-cut,9px)) 100%,var(--hud-cut,9px) 100%,0 50%);padding-left:14px;padding-right:14px}
+body[data-hud-shape=hex] :is(#panel,.mlist,.shelf,.vcard,.dscard,.tile,#hud-bench){clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px)}
+
+body[data-hud-shape=slant] :is(.pill,.fchip,.mbtn,.hud-chip,#tabs button),
+.hud-pv[data-hud-shape=slant] .hud-plate{transform:skewX(var(--hud-skew,-10deg))}
+
+body[data-hud-shape=bracket] :is(#panel,.mlist,.shelf,.vcard,.dscard,.tile,#hud-bench,.sheet),
+.hud-pv[data-hud-shape=bracket] .hud-plate{border-color:transparent!important;
+  background-image:linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc)),
+    linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc));
+  background-repeat:no-repeat;
+  background-size:14px var(--hud-stroke,2px),var(--hud-stroke,2px) 14px,14px var(--hud-stroke,2px),var(--hud-stroke,2px) 14px,14px var(--hud-stroke,2px),var(--hud-stroke,2px) 14px,14px var(--hud-stroke,2px),var(--hud-stroke,2px) 14px;
+  background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%}
+
+body[data-hud-shape=pixel] :is(#panel,.mlist,.shelf,.vcard,.dscard,.tile,#tip,.sheet,#hud-bench),
+body[data-hud-shape=pixel] :is(.pill,.fchip,.mbtn,.hud-chip),
+.hud-pv[data-hud-shape=pixel] .hud-plate{border:var(--hud-stroke,2px) solid var(--ink);box-shadow:none;
+  clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
+
+body[data-hud-shape=ornate] :is(#panel,.mlist,.vcard,.dscard,.tile,#hud-bench,.sheet),
+.hud-pv[data-hud-shape=ornate] .hud-plate{box-shadow:inset 0 0 0 1px var(--line),inset 0 0 0 4px var(--card),inset 0 0 0 var(--hud-stroke,5px) var(--line)}
+
+/* ---------- visualization: how marks are painted (the data and scales never change) ---------- */
+body[data-hud-viz=soft] :is(#view,#tiles,.vcard,.dscard,.tile) rect.mk,.hud-pv[data-hud-viz=soft] .mk{rx:4px;ry:4px;fill-opacity:var(--hud-fill-a,.86)}
+body[data-hud-viz=soft] #view rect.mk{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.25))}
+body[data-hud-viz=glow] :is(#view,#tiles,.tile) .mk,.hud-pv[data-hud-viz=glow] .mk{filter:url(#hud-glow)}
+body[data-hud-viz=wire] :is(#view,#tiles,.vcard,.dscard,.tile) :is(rect,circle,path:not([fill=none])).mk,.hud-pv[data-hud-viz=wire] .mk{filter:url(#hud-wire)}
+body[data-hud-viz=ink] :is(#view,#tiles,.tile) :is(rect,circle,path).mk,.hud-pv[data-hud-viz=ink] .mk{filter:url(#hud-ink);stroke:var(--ink);stroke-width:var(--hud-wire,1.2px);stroke-linejoin:round;stroke-opacity:.75}
+body[data-hud-viz=pixel] :is(#view,#tiles,.vcard,.dscard,.tile) svg,.hud-pv[data-hud-viz=pixel] svg{shape-rendering:crispEdges;text-rendering:optimizeSpeed}
+body[data-hud-viz=pixel] :is(#view,#tiles,.tile) circle.mk{stroke:var(--bg);stroke-width:1px}
+body[data-hud-viz=segment] :is(#view,#tiles,.vcard,.dscard,.tile) rect.mk,.hud-pv[data-hud-viz=segment] .mk{mask:url(#hud-seg)}
+body[data-hud-many] :is(#view,#tiles,.tile) .mk{filter:none!important}   /* past 1,500 marks the per-mark filters step aside */
+
+/* ---------- frame: an overlay of edges around the view ---------- */
+#hud-frame{position:absolute;inset:4px;pointer-events:none;z-index:6;display:none;border-radius:var(--r)}
+#hud-frame i{position:absolute;display:none}
+body:not([data-hud-frame=look]):not([data-hud-frame=none]) #hud-frame{display:block}
+body[data-hud-frame=brackets] #hud-frame .c{display:block;width:26px;height:26px;border:0 solid var(--acc);opacity:.85}
+#hud-frame .tl{top:0;left:0;border-top-width:2px!important;border-left-width:2px!important}
+#hud-frame .tr{top:0;right:0;border-top-width:2px!important;border-right-width:2px!important}
+#hud-frame .bl{bottom:0;left:0;border-bottom-width:2px!important;border-left-width:2px!important}
+#hud-frame .br{bottom:0;right:0;border-bottom-width:2px!important;border-right-width:2px!important}
+body[data-hud-frame=brackets] #panel{box-shadow:inset 2px 0 0 var(--acc)}
+body[data-hud-frame=telemetry] #hud-frame .tk{display:block;opacity:.55}
+#hud-frame .tk.top{top:0;left:24px;right:24px;height:8px;background:repeating-linear-gradient(90deg,var(--sub) 0 1px,transparent 1px 12px),repeating-linear-gradient(90deg,var(--acc) 0 2px,transparent 2px 60px);background-size:auto 5px,auto 8px;background-repeat:repeat-x}
+#hud-frame .tk.left{top:24px;bottom:24px;left:0;width:8px;background:repeating-linear-gradient(0deg,var(--sub) 0 1px,transparent 1px 12px),repeating-linear-gradient(0deg,var(--acc) 0 2px,transparent 2px 60px);background-size:5px auto,8px auto;background-repeat:repeat-y}
+body[data-hud-frame=scanlines] #hud-frame{padding:16px;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);
+  -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+body[data-hud-frame=scanlines] :is(#panel,#menubar){background-image:repeating-linear-gradient(0deg,rgba(127,127,127,.07) 0 1px,transparent 1px 3px)}
+body[data-hud-frame=parchment] #hud-frame{border:4px double var(--line);box-shadow:inset 0 0 50px rgba(90,60,20,.16)}
+body[data-hud-frame=glass] :is(#panel,.mlist,#menubar,#hud-bench){backdrop-filter:blur(var(--blur,14px)) saturate(1.2);background-color:color-mix(in srgb,var(--panelbg) 74%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 1px 0 0 rgba(255,255,255,.12)}
+body[data-hud-frame=glass] #hud-frame{border:1px solid color-mix(in srgb,var(--acc) 35%,transparent)}
+body[data-hud-frame=vignette] #hud-frame{inset:0;box-shadow:inset 0 0 90px rgba(0,0,0,.28)}
+
+/* ---------- type ---------- */
+body:not([data-hud-type=look]) :is(.sname,#tabs button span,.mbtn,.brand,#vhead h1,.hud-l,.hud-head h2){text-transform:var(--hud-case,none);letter-spacing:var(--hud-track,0)}
+body:not([data-hud-type=look]) #vhead h1{font-style:var(--hud-lean,normal)}
+body[data-hud-type=tactical] svg text,body[data-hud-type=terminal] svg text{font-family:var(--font);font-variant-numeric:tabular-nums}
+
+/* ---------- hover and press (keyboard focus gets the same cue) ---------- */
+body:not([data-hud-hover=look]) :is(.mbtn,.mitem,.pill,.vcard,.dscard,#tabs button,.hud-chip,.shelf){transition:transform var(--ms) var(--ease),box-shadow var(--ms) var(--ease),background-color var(--ms) var(--ease),color var(--ms) var(--ease)}
+body[data-hud-hover=lift] :is(.mbtn,.mitem,.pill,.vcard,.dscard,#tabs button,.hud-chip):is(:hover,:focus-visible),.hud-pv[data-hud-hover=lift] .hud-plate{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.22)}
+body[data-hud-hover=lift] :is(.mbtn,.mitem,.pill,.vcard,.dscard,#tabs button,.hud-chip):active{transform:translateY(1px);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+body[data-hud-hover=lift] #view .mk:is(:hover,:focus){filter:brightness(1.15)}
+body[data-hud-hover=glow] :is(.mbtn,.mitem,.pill,.vcard,.dscard,#tabs button,.hud-chip):is(:hover,:focus-visible),.hud-pv[data-hud-hover=glow] .hud-plate{box-shadow:0 0 0 1px var(--acc),0 0 14px color-mix(in srgb,var(--glowc,var(--acc)) 60%,transparent)}
+body[data-hud-hover=glow] #view .mk:is(:hover,:focus){filter:url(#hud-glow) brightness(1.1)}
+body[data-hud-hover=reticle] :is(.mbtn,.mitem,.pill,.vcard,.dscard,#tabs button,.hud-chip):is(:hover,:focus-visible),.hud-pv[data-hud-hover=reticle] .hud-plate{
+  background-image:linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc)),linear-gradient(var(--acc),var(--acc));
+  background-repeat:no-repeat;background-size:8px 2px,2px 8px,8px 2px,2px 8px,8px 2px,2px 8px,8px 2px,2px 8px;background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%}
+body[data-hud-hover=reticle] #view .mk:is(:hover,:focus){stroke:var(--acc);stroke-width:2px;stroke-dasharray:5 3}
+body[data-hud-hover=underline] :is(.mbtn,.mitem,.pill,.vcard,.dscard,#tabs button,.hud-chip):is(:hover,:focus-visible),.hud-pv[data-hud-hover=underline] .hud-plate{box-shadow:inset 0 -2px 0 var(--acc)}
+body[data-hud-hover=underline] #view .mk:is(:hover,:focus){stroke:var(--ink);stroke-width:1.5px}
+body[data-hud-hover=invert] :is(.mbtn,.mitem,.vcard,.dscard,#tabs button,.hud-chip):is(:hover,:focus-visible),.hud-pv[data-hud-hover=invert] .hud-plate{background-color:var(--acc);color:var(--bg)}
+body[data-hud-hover=invert] #view .mk:is(:hover,:focus){stroke:var(--ink);stroke-width:2.5px}
+
+/* ---------- density: the panel and menus only; the view keeps its room ---------- */
+body:not([data-hud-density=look]) :is(#panel > .pane,#panel > #tabs,.mlist,#hud-bench > *){zoom:var(--hud-zoom,1)}
+
+/* ---------- the bench (it slides in on the right, over the panel, never over the view's middle) ---------- */
+#hud-bench{position:fixed;top:44px;right:8px;bottom:8px;width:340px;max-width:calc(100vw - 16px);overflow:auto;z-index:200;padding:12px 14px 14px;
+  background:var(--card,#fff);color:var(--ink,#111);border:1px solid var(--line,#ccc);border-radius:var(--r,6px);box-shadow:0 12px 40px rgba(0,0,0,.28);
+  transform:translateX(24px);opacity:0;transition:transform var(--ms,180ms) var(--ease,ease),opacity var(--ms,180ms) var(--ease,ease)}
+body.hud-open #hud-bench{transform:none;opacity:1}
+#hud-bench[hidden]{display:none}
+.hud-head{display:flex;align-items:center;justify-content:space-between}
+.hud-head h2{margin:0;font-size:16px}
+.hud-x{font-size:16px;padding:4px 8px;border-radius:var(--r,4px)}
+.hud-lede,.hud-foot{margin:4px 0 10px;color:var(--sub,#555);font-size:12px}
+.hud-foot{margin-top:12px}
+.hud-row{display:grid;grid-template-columns:1fr auto auto;gap:2px 8px;align-items:center;padding:7px 0;border-top:1px solid var(--line,#ddd)}
+.hud-row label{display:flex;align-items:baseline;gap:6px}
+.hud-l{font-weight:650;font-size:13px}
+.hud-w{color:var(--sub,#555);font-size:11px}
+.hud-row select{grid-column:1 / 3;width:100%;font:inherit;font-size:13px;padding:5px 6px;background:var(--bg,#fff);color:var(--ink,#111);border:1px solid var(--line,#ccc);border-radius:var(--r,4px)}
+.hud-loadout{grid-template-columns:1fr}
+.hud-loadout select{grid-column:1;font-weight:600}
+.hud-mini{grid-row:2;grid-column:3}
+.hud-about{grid-column:1 / -1;color:var(--sub,#555);font-size:11.5px;line-height:1.35}
+.hud-pin{grid-row:1;grid-column:3;font-size:12px;padding:0 4px}
+.hud-acts{display:flex;gap:8px;margin:8px 0 6px}
+.hud-chip{padding:5px 10px;border:1px solid var(--line,#ccc);border-radius:var(--r,4px);background:var(--bg,#fff);font-size:12.5px}
+.hud-pv{display:inline-flex;align-items:center;gap:2px;min-width:48px;height:24px;padding:0 4px;border:1px solid transparent;border-radius:4px;font-size:10px;color:var(--sub,#555)}
+.hud-pv i{display:inline-block;width:6px;height:12px;border-radius:1px}
+.hud-pv .hud-plate{display:inline-block;width:40px;height:18px;background:var(--card,#fff);border:1px solid var(--line,#bbb);border-radius:var(--r,4px);font-size:10px;line-height:16px;text-align:center;font-weight:700;color:var(--ink)}
+.hud-pv[data-hud-shape=square] .hud-plate{border-radius:0}.hud-pv[data-hud-shape=soft] .hud-plate{border-radius:8px}.hud-pv[data-hud-shape=pill] .hud-plate{border-radius:999px}
+.hud-pv[data-hud-shape=pixel] .hud-plate{border-radius:0}.hud-pv[data-hud-shape=ornate] .hud-plate{border-radius:5px}
+
+@media (prefers-reduced-motion: reduce){
+  #hud-bench{transition:none}
+  body[data-hud-hover] :is(.mbtn,.mitem,.pill,.vcard,.dscard,#tabs button,.hud-chip){transform:none!important;transition:none!important}
+}
+body[data-calm="1"] #hud-bench{transition:none}
+body[data-calm="1"][data-hud-hover] :is(.mbtn,.mitem,.pill,.vcard,.dscard,#tabs button,.hud-chip){transform:none!important}
+@media (forced-colors: active){ #hud-frame{display:none!important} }

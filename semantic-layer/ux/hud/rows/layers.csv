@@ -1,0 +1,11 @@
+layer,order,name,hud_word,controls,inherit,about
+preset,0,Loadout,loadout,every layer at once,,"A named loadout picks one option per layer, the way a game saves a character's gear. Change any layer after and the loadout reads Custom."
+color,1,Colour,palette,"page, panel, ink, accents, chart colours",look,"Background, panels, text, two accents and the chart palettes. Every option is checked for text contrast when the rows are built."
+shape,2,Shape,frame geometry,"corners, cuts, strokes, mark corners",look,"How boxes, buttons and chart marks are cut: square, round, chamfered, slanted, bracketed, pixel. Each shape suggests its own colour defaults."
+viz,3,Visualization,render style,how chart marks are drawn,look,"Flat, glow, wireframe, ink, pixel or segmented marks. The data and the scales never change, only the paint."
+frame,4,HUD frame,overlay,"what sits around the view: brackets, scanlines, ticks, glass",look,"An overlay around the view that never takes clicks and never covers the data."
+type,5,Type,font,"letter face, case and spacing",look,"System fonts only, so nothing downloads: plain, terminal, racing, ink, friendly."
+hover,6,Hover and press,feedback,what reacts when you point and press,look,"Lift, glow, reticle brackets, underline or invert. Keyboard focus always gets the same cue as hover."
+motion,7,Motion,easing,"speed and easing of every slide",look,"Still, calm, snappy or springy. Reduced motion (yours or the system's) always wins."
+sound,8,Sound,audio cues,which sound pack the cues use,look,"Studio's own synthesised packs. Sound stays off until you turn it on (Look › Sound)."
+density,9,Density,UI scale,"size of the panel and menus, never the view",look,"Compact (cockpit), regular, or roomy (couch and touch). The view keeps its room."

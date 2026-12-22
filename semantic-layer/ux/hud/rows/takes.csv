@@ -1,0 +1,5 @@
+take,name,about,source
+base,The suite,Studio suite's own Desk and Arcade looks,semantic-layer/ux/suite/rows/looks.csv
+claude,Claude,"Claude's HUD round (Bridge, Party, Pit lane, Command) and this kit's first options",modules/team-ledger/hud/claude
+chatgpt,ChatGPT (Codex),"ChatGPT's HUD round looks, carried over to the whole suite",modules/team-ledger/hud/chatgpt
+gemini,Gemini (Antigravity),"Gemini's HUD round looks, carried over to the whole suite",modules/team-ledger/hud/gemini

@@ -128,6 +128,7 @@
     return e;
   }
   function palette(look, role) {
+    var hp = window.HUD && HUD.palette(role); if (hp) return hp;   /* a HUD colour option brings its own chart colours */
     var p = R.palettes.filter(function (r) { return r.look === look && r.role === role; })[0] || R.palettes[0];
     return p.colors.split('|');
   }

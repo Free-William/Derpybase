@@ -1,0 +1,95 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Derpy's Den — Papercraft House</title>
+  <link rel="stylesheet" href="den.css">
+</head>
+<body data-look="diorama">
+  <!-- Shared SVG filters for cut-paper fibre grain and soft deckled feel -->
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="paper-grain" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="3" stitchTiles="stitch" result="noise"/>
+        <feColorMatrix type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.28  0 0 0 0 0.18  0 0 0 0.055 0" in="noise" result="tint"/>
+        <feComposite in="tint" in2="SourceGraphic" operator="over"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <header class="den-chrome den-topbar" role="banner">
+    <div class="brand-block">
+      <span class="paper-seal" aria-hidden="true">D</span>
+      <div>
+        <h1 class="den-title">Derpy's Den</h1>
+        <p class="den-subtitle" id="den-status-line">Loading house rows…</p>
+      </div>
+    </div>
+
+    <nav class="room-tabs" id="room-tabs" aria-label="Rooms"></nav>
+
+    <div class="doors-bar" id="doors-bar" role="group" aria-label="Derpy Home views A to D"></div>
+
+    <div class="controls-bar">
+      <div class="look-switch" id="look-switch" role="group" aria-label="Visual look"></div>
+      <button type="button" class="paper-btn" id="btn-sound" data-fx="button" aria-pressed="false" title="Toggle WebAudio sound">Sound: Off</button>
+      <button type="button" class="paper-btn" id="btn-motion" data-fx="button" aria-pressed="false" title="Toggle reduced motion">Motion: On</button>
+      <button type="button" class="paper-btn" id="btn-fullscreen" data-fx="button" title="Toggle fullscreen">Fullscreen</button>
+      <button type="button" class="paper-btn" id="btn-panel" data-fx="button" aria-expanded="false" aria-controls="den-panel">House notes</button>
+    </div>
+  </header>
+
+  <div id="demo-banner" class="demo-banner" hidden>
+    <span class="demo-tag">demo data</span>
+    <span>Running offline on synthetic snapshot rows.</span>
+    <a id="demo-docs-link" href="../../../docs/33-how-we-make-synthetic-data.md">How we make synthetic data (docs/33)</a>
+  </div>
+
+  <main class="den-stage-wrap" id="stage-wrap" tabindex="-1">
+    <div class="den-viewport" id="den-viewport">
+      <div class="den-house" id="den-house" role="region" aria-label="Derpy's papercraft house">
+        <div class="den-sky" id="den-sky" aria-hidden="true"></div>
+        <div class="den-roof" id="den-roof" aria-hidden="true"></div>
+        <div class="den-rooms" id="den-rooms"></div>
+      </div>
+    </div>
+
+    <aside class="den-panel" id="den-panel" aria-label="Object and house details" hidden>
+      <div class="panel-head">
+        <div>
+          <span class="panel-kicker" id="panel-kicker">House</span>
+          <h2 class="panel-title" id="panel-title">Derpy's Den</h2>
+        </div>
+        <button type="button" class="paper-btn panel-close" id="panel-close" data-fx="button" aria-label="Close panel">✕</button>
+      </div>
+      <div class="panel-meta" id="panel-meta"></div>
+      <div class="panel-body" id="panel-body"></div>
+      <div class="panel-doors-section" id="panel-doors-section"></div>
+    </aside>
+  </main>
+
+  <div class="den-hover-card" id="den-hover-card" role="tooltip" hidden></div>
+  <div class="radial-menu" id="radial-menu" role="menu" aria-label="Lantern actions" hidden></div>
+
+  <div class="door-overlay" id="door-overlay" role="dialog" aria-modal="true" aria-label="Derpy Home view" hidden>
+    <button type="button" class="door-return-tab" id="door-return-tab" data-fx="button">← Back to the house</button>
+    <div class="door-frame-bar" id="door-frame-bar"></div>
+    <iframe class="door-iframe" id="door-iframe" title="Selected Derpy Home take"></iframe>
+    <div class="door-fallback" id="door-fallback" hidden></div>
+  </div>
+
+  <footer class="den-chrome den-footer" role="contentinfo">
+    <span id="activity-readout">Derpy is settling in…</span>
+    <span class="footer-hints">Tab: objects &amp; doors · Enter: press · Esc: close · Idle 60s: screensaver</span>
+  </footer>
+
+  <script src="den_rows.js"></script>
+  <script src="../../../semantic-layer/ux/suite/suite.js"></script>
+  <script src="../../../semantic-layer/ux/feel/library/fx_rows.js"></script>
+  <script src="../../../semantic-layer/ux/feel/library/fx.js"></script>
+  <script src="den.js"></script>
+</body>
+</html>

@@ -8,6 +8,7 @@ caught   the source tile filters itself the source tile highlights Heronwood and
 caught   Ctrl-click replaces instead of adding Ctrl-click adds Heronwood to East Calder {"picks":[{"payer":"HW"}],"src":1002,"attr":"payer","value":"HW","val
 caught   two picked marks intersect instead of widening with OR the two-mark cross-filter equals a Payer slicer on East Calder and Heronwood {"both":{"t0":{},"t4":{},"t8":{}}
 caught   Esc does not clear the cross-filter Esc clears the cross-filter and every tile is back 
+caught   Esc clears but drops the keyboard to the page and keeps focus on that chart, so Tab and the arrows carry on from it 
 caught   a tile left with no rows draws its empty shape a tile the slicers leave with no rows says "no eligible result" and draws no "All · 0" {"rows":0,"none":false,
 caught   the month range drops its first month Month 2024-03 to 2024-06 keeps exactly four months, ends included ["2024-04","2024-05","2024-06"]
 caught   the live region stays silent the live region announces the slicer and how many tiles it filters ""
@@ -33,5 +34,5 @@ caught   the provenance line drops out of the tab order a tile's provenance line
 caught   the filter badges hide until hover too the "Filtered by" badge stays visible without hover {"metaHidden":true,"chipInTabOrder":true,"badge":false}
 caught   chart labels shrink with their box no visible chart label on the dashboard renders under 11px, and labels are still drawn {"tiny":[["$0",8.85],["
 caught   every small chart label is hidden no visible chart label on the dashboard renders under 11px, and labels are still drawn {"tiny":[],"anyLabels":
-33/33 dashboard mutations caught
+34/34 dashboard mutations caught
 

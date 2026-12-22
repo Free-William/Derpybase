@@ -533,6 +533,108 @@ def t24_last_valid_day_counts_on_every_surface():
     check("the wide view agrees with S0 on the last valid day", wide["rows"] == s0["rows"])
 
 
+def t25_complete_semantic_layer_star_mart_and_key_set_together():
+    """A complete semantic layer holds a star, a data mart and a key set at once (glossary: complete semantic layer).
+    The mart is rows only: its subject, the fields it publishes, the surfaces it answers from, and a scope key set
+    (its key flag). A key set asked inside the mart is combined with the scope and semi-joined onto the mart's star,
+    and the answer matches the tall store asked the same question. Known-bad: a field outside the mart, a key set on
+    another kind, a mart that only lists a rollup, an unknown mart."""
+    conn, _ = fresh()
+    sl.admit_rows(conn, "mart-hw", [("mart:hw_claims", a, v) for a, v in (
+        ("mart_subject", "Heronwood claims by member plan, women only"),
+        ("mart_fields", "claim_count|paid_amount|plan_code|claim_form|zip3"),
+        ("mart_surfaces", "surface:star"), ("mart_scope_kind", "member"), ("mart_scope", "sex = F"))], demo.SURFACES_AT)
+    q = {"measures": ["claim_count"], "dimensions": ["plan_code"], "mart": "hw_claims", "keyset": {"kind": "member", "expr": "zip3 = 022"}}
+    r = sl.plan(conn, q, record=False)
+    check("a question in the mart is answered", r["status"] == "answered")
+    check("by the mart's star", (r.get("served_by") or {}).get("surface") == "surface:star")
+    check("with the scope and the asked key set combined", r.get("keyset", {}).get("expr") == "(sex = F) and (zip3 = 022)")
+    ref = sl.plan(conn, {"measures": ["claim_count"], "dimensions": ["plan_code"], "force_surface": "surface:tall",
+                         "keyset": {"kind": "member", "expr": "(sex = F) and (zip3 = 022)"}}, record=False)
+    check("and it matches the tall store asked the same thing", r.get("rows") == ref.get("rows") and ref["status"] == "answered")
+    wide = sl.plan(conn, {"measures": ["claim_count"], "dimensions": ["plan_code"], "keyset": {"kind": "member", "expr": "zip3 = 022"}}, record=False)
+    check("the mart's scope narrows the answer", sum(x["claim_count"] for x in r["rows"]) < sum(x["claim_count"] for x in wide["rows"]))
+    tall = [a for a in r["alternatives"] if a["surface"] == "surface:tall"]
+    check("the tall store is passed over because the mart doesn't list it", tall and "not one of mart:hw_claims" in tall[0]["reason"])
+    check("a field the mart doesn't publish is refused, never widened",
+          sl.plan(conn, dict(q, dimensions=["service_month"]), record=False)["status"] == "refused: outside the mart")
+    check("a key set on another kind than the mart's scope is refused",
+          sl.plan(conn, dict(q, keyset={"kind": "hwclm", "expr": "has(bill_kind)"}), record=False)["status"].startswith("refused: key set and mart"))
+    check("an unknown mart is refused", sl.plan(conn, dict(q, mart="nope"), record=False)["status"] == "refused: unknown mart")
+    rollups = [s for s, in conn.execute("SELECT entity FROM sem_surfaces WHERE form = 'rollup'")]
+    sl.admit_rows(conn, "mart-cube", [("mart:cube_only", a, v) for a, v in (
+        ("mart_subject", "a mart that is only a rollup"), ("mart_fields", "paid_amount|claim_form"),
+        ("mart_surfaces", "|".join(rollups)), ("mart_scope_kind", "member"), ("mart_scope", "sex = F"))], demo.SURFACES_AT)
+    c = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form"], "mart": "cube_only"}, record=False)
+    check("a cube-shaped mart can't carry a key set, and says so", c["status"] == "refused: no eligible surface" and any(
+        "no keys" in a["reason"] for a in c["alternatives"] if a["form"] == "rollup"))
+
+
+def t26_fan_trap_answered_by_semi_join():
+    """Fan trap: filtering a measure through a one-to-many path. An incomplete layer joins and multiplies (or refuses);
+    a complete one filters by a key set, a semi-join on the measure's own key, so each member month counts once.
+    Known-bad: the naive join of member months to that member's claims gives a bigger number."""
+    conn, _ = fresh()
+    expr = "via(~member_key/provider_key/specialty) = Cardiology"
+    check("as a dimension, specialty is refused on member months (no single many-to-one path)",
+          sl.plan(conn, {"measures": ["member_months"], "dimensions": ["specialty"]}, record=False)["status"] == "refused: no single join path")
+    r = sl.plan(conn, {"measures": ["member_months"], "keyset": {"kind": "member", "expr": expr}}, record=False)
+    check("as a key set the same question is answered", r["status"] == "answered" and "semi-join" in r["served_by"]["keyset"])
+    ks = sl.keyset(conn, expr, "member")
+    exact = conn.execute("SELECT COUNT(*) FROM ts_member WHERE entity IN (SELECT * FROM %s)" % ks["table"]).fetchone()[0]
+    naive = conn.execute("SELECT COUNT(*) FROM ts_member t JOIN sv_wide_hwclm c ON c.member_key = t.entity "
+                         "JOIN %s k ON k.entity = t.entity" % ks["table"]).fetchone()[0]
+    check("the key set's answer is each member month once", r["rows"][0]["member_months"] == exact)
+    check("the naive join fans out to a bigger number (what an incomplete layer serves)", naive > exact)
+    CHECKS.setdefault("shown", {})["fan"] = (exact, naive)
+
+
+def t27_chasm_trap_answered_at_each_grain():
+    """Chasm trap: two facts (claims and member months) sharing a dimension (plan). An incomplete layer joins both facts
+    through the member and inflates each by the other's row count. A complete one answers each measure at its own grain
+    on its own surface and stitches on the conformed dimension (18.14). Known-bad: the joined sum."""
+    conn, _ = fresh()
+    r = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["plan_code"]}, record=False)
+    check("PMPM by plan is answered by stitching", r["status"] == "answered" and len(r["served_by"]["parts"]) == 2)
+    paid = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["plan_code"]}, record=False)
+    mm = sl.plan(conn, {"measures": ["member_months"], "dimensions": ["plan_code"]}, record=False)
+    by = lambda res, m: {x["plan_code"]: x[m] for x in res["rows"]}
+    p, m = by(paid, "paid_amount"), by(mm, "member_months")
+    row = {x["plan_code"]: x for x in r["rows"]}
+    check("each part equals that measure asked alone", all(row[k2]["paid_amount"] == p.get(k2) and row[k2]["member_months"] == m.get(k2)
+                                                            for k2 in row if k2 in p and k2 in m))
+    total_paid = conn.execute("SELECT SUM(CAST(paid_delta AS REAL)) FROM sv_wide_hwclm").fetchone()[0]
+    joined = conn.execute("SELECT SUM(CAST(c.paid_delta AS REAL)) FROM sv_wide_hwclm c JOIN ts_member t ON t.entity = c.member_key").fetchone()[0]
+    check("the stitched paid total is the claims' own total", round(sum(v for v in p.values() if v), 2) == round(total_paid, 2))
+    check("the joined sum is inflated (what an incomplete layer serves)", abs(joined) > abs(total_paid))
+    CHECKS.setdefault("shown", {})["chasm"] = (round(total_paid, 2), round(joined, 2))
+
+
+def t28_the_middle_is_explorable():
+    """The audit trail is everything in the middle, so a complete semantic layer is explorable: every answer has a
+    receipt, every field has a generated wiki page, any value walks back to the delivery row it came from, and an
+    analyst can read the rawer middle (intake) without waiting on a load, labelled exploration and still behind the
+    audience check. Known-bad: a restricted field stays refused on the raw path too."""
+    conn, _ = fresh()
+    r = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form"]})
+    steps = k.receipts(conn, r["receipt"])
+    check("every answer has a receipt with its joints", r["status"] == "answered" and any("Q7" in (x[1] or "") for x in steps))
+    page = sl.field_page(conn, "paid_amount")
+    check("every field has a wiki page with what breaks and where it's served", "## What breaks" in page and "Where it's served" in page)
+    ks = sl.keyset(conn, "via(~member_key/provider_key/specialty) = Cardiology", "member")
+    key = conn.execute("SELECT * FROM %s ORDER BY 1 LIMIT 1" % ks["table"]).fetchone()[0]
+    src = conn.execute("SELECT stmt_id, source, origin, admitted_in, attr, value FROM store WHERE entity = ? AND attr = 'plan_code'", (key,)).fetchone()
+    raw = conn.execute("SELECT source_row, source FROM intake WHERE batch_id = ? AND entity = ? AND attr = 'plan_code' AND value = ?",
+                       (src[3], key, src[5])).fetchall()
+    check("a key from a key set walks back to its stored value, its origin and its batch", src is not None and src[2] == "observed")
+    check("and from there to the delivery row it arrived on", len(raw) >= 1 and raw[0][1] == src[1])
+    e = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form"], "explore": True}, record=False)
+    check("the raw middle answers without a load, labelled exploration", e["status"] == "answered"
+          and e["served_by"]["label"] == "exploration (unvalidated)")
+    check("and the audience check still comes first there", sl.plan(conn, {"measures": ["claim_count"], "dimensions": ["birth_year"],
+          "explore": True}, record=False)["status"] == "refused: audience")
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

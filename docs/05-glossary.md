@@ -7,6 +7,25 @@
 **DERPYBase (a DERPYBase).** DERPYBase is a Universal Data Curation System. A DERPYBase is everything one curation takes in, moves, builds and sends out: its inputs, its ETL in both directions, the store at its waist, the semantic layers built over it, its outputs and drafts, and the trail that ties them together, each recorded in rows. Each artifact belongs in one of three ways, and one part can hold all three: rows the DERPYBase owns; a generated artifact whose recipe, version and receipt it owns, never replaced while it is marked diverged until its edits come home and are decided; or a description of something that lives in someone else's system. The design is that any number can be walked back to the source cell it came from and any part rebuilt, retired or handed on without losing its history; the parts table says how far each part does that today. Apart from the adapters, which talk to outside tools we don't control and stay thin, every part is either a tight core piece or a module that can be swapped or improved on its own, and each one aims past what the usual version of it does. So making any one part better pays off everywhere it is used. That makes a DERPYBase a suite that takes plugins. The core and the modules are the suite, the minimum a DERPYBase does itself; the adapters are its plugin slots. Everything inside that line, and the engines it currently stands on, is open to being rebuilt from scratch and tried more than one way. See [the footprint](../spec/footprint/README.md) for every part.
 <!-- footprint:end -->
 
+<!-- complete-layer:terms:start -->
+<!-- Drawn from spec/complete-layer/rows by spec/complete-layer/build.py. Change the rows and rerun. -->
+**Complete semantic layer.** A semantic layer that can hold a star, a data mart and key-set filters together over the same facts, answer a fan-trap or chasm-trap question correctly instead of inflating it or refusing it, and let anyone explore the middle: every answer has a receipt, every object has a wiki page and metadata, and any value walks back to the delivery row it came from. DERPYBase's semantic layer is meant to be one; [what it can and can't do today](../spec/complete-layer/README.md) is tracked as rows.
+
+**Incomplete semantic layer.** Any semantic layer that can't hold a star, a data mart and a key-set filter at the same time. Typical signs: a fan trap or chasm trap that inflates totals or forces a refusal, and a middle you can't explore without a separate load.
+
+**Key set.** A Boolean filter over the tall side: has, lacks, held, comparisons, in, origin, approval, anyattr and via, combined with and, or and not, evaluated at a knowledge cutoff and semi-joined onto the key of whichever surface answers (spec 19). It decides which rows count without changing how the surface answers, so it never multiplies a measure. Will's description: a robust asynchronous attribute filter.
+
+**Key flag.** A key set with a name, saved as rows so it can be reused: a dimension on a star, a filter on a dashboard, or the scope of a data mart (Cedar Valley's complex eligibility and retro period are key flags).
+
+**Data mart.** A subject area published from the layer, kept as rows: its subject, the fields it publishes, the surfaces it may answer from, and an optional scope key flag. A question asked in the mart stays inside it: a field it doesn't publish is refused, never widened, and its scope is combined with any key set asked.
+
+**Fan trap.** A measure filtered or grouped through a one-to-many path, so a join repeats it once per matching row. A complete layer filters through a key set (a semi-join) instead.
+
+**Chasm trap.** Two facts that share a dimension joined to each other through it, so each is repeated by the other's row count. A complete layer answers each measure at its own grain on its own surface and stitches them on the conformed dimension (spec 18.14).
+
+**Explorable middle.** Reading the middle of a DERPYBase (intake, holds, receipts, the dictionary and the store) directly: answers labelled exploration, still behind the audience check, so analysts don't wait on a load, and can follow any row back to its source.
+<!-- complete-layer:terms:end -->
+
 **Intake.** Where everything lands first, unvalidated. Shape isn't trust: a row in intake is a claim someone made, nothing more.
 
 **Gate.** The only way from intake into the store (C1). A value passes only if the dictionary defines its attribute well enough (C3).

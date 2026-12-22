@@ -79,6 +79,11 @@ SEM_TERMS = {
     "witness": ("last equivalence witness against S0", "code", "proposed|passed|failed"),
     "witness_of": ("the build a witness verdict belongs to: built_at|applicable request count", "text", None),
     "star_anchor": ("the fact attribute whose date chose each fact row's dimension row when a star or one big table was built", "name", None),
+    "mart_subject": ("on a mart: row, the subject area a data mart serves, in words", "text", None),
+    "mart_fields": ("on a mart: row, pipe-separated fields the mart publishes; a question outside them is refused, never widened", "text", None),
+    "mart_surfaces": ("on a mart: row, pipe-separated surfaces the mart may answer from (list surface:tall to allow the tall store)", "text", None),
+    "mart_scope_kind": ("on a mart: row, the entity kind its scope key set filters", "name", None),
+    "mart_scope": ("on a mart: row, a key set (the mart's saved key flag) applied to every question asked in the mart", "text", None),
     "status": ("build status of a field", "code", "built|not_built|exploration|deprecated"),
     "formula": ("a field's formula as shown to people, in the typed-operator vocabulary or the interface's notation", "text", None),
     "deprecated_by": ("field that replaces a retired field", "text", None),
@@ -101,7 +106,7 @@ AUDIENCE = {"public": 0, "internal": 1, "restricted": 2}
 COST = {"rollup": 1, "timeseries": 2, "obt": 3, "star": 4, "snowflake": 5, "materialized": 6, "wide_view": 7, "tall_partitioned": 8,
         "tall": 9, "intake": 20, "graph": 50, "document": 50, "inverted_index": 50}
 AUX_FORMS = ("graph", "document", "inverted_index")   # generated for key sets and drill, never for an aggregate
-NON_DATA = ("surface:", "note:", "folder:", "dimval:", "proposal:")
+NON_DATA = ("surface:", "note:", "folder:", "dimval:", "proposal:", "mart:")
 _seq = {"n": 0}
 
 
@@ -517,6 +522,18 @@ def _eligible(conn, s, req, fields, rev_k, rev_now, need_attrs):
     return None
 
 
+def mart(conn, name):
+    """A data mart from its rows: subject, published fields, the surfaces it answers from and its scope key set."""
+    ent = name if name.startswith("mart:") else "mart:" + name
+    rows = dict(conn.execute("SELECT attr, value FROM current WHERE entity = ? AND approval = 'approved'", (ent,)).fetchall())
+    if not rows.get(P + "mart_fields"):
+        return None
+    split = lambda v: [x for x in (v or "").split("|") if x]
+    return {"entity": ent, "subject": rows.get(P + "mart_subject"), "fields": split(rows[P + "mart_fields"]),
+            "surfaces": split(rows.get(P + "mart_surfaces")), "scope_kind": rows.get(P + "mart_scope_kind"),
+            "scope": rows.get(P + "mart_scope")}
+
+
 def _series(conn, kind):
     """A kind's time-series declaration on its kind: row: which attribute makes an entity count in a month, and the
     calendar window. Read by every surface, so the tall table and a generated series agree on what a month is."""
@@ -626,6 +643,30 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     fields = {n: field(conn, n) for n in req["measures"] + req["dimensions"] + list(req["filters"])}
     out["fields"] = sorted(fields)
     step("Q1 resolve", "pass", ", ".join(sorted(fields)), "sem_fields", "one name, one field (C8)")
+    # Q1c mart: a data mart is rows (subject, published fields, its surfaces, a scope key set); a question asked in a
+    # mart stays inside it: a field it doesn't publish is refused, never answered from the wider layer
+    mart_rows = None
+    if req.get("mart"):
+        mart_rows = mart(conn, req["mart"])
+        if not mart_rows:
+            step("Q1c mart", "refused", "no approved mart named %s" % req["mart"], "mart rows", "a mart is approved rows")
+            return stop("refused: unknown mart")
+        outside = sorted(set(fields) - set(mart_rows["fields"]))
+        if outside:
+            step("Q1c mart", "refused", "%s publishes %s; not %s" % (req["mart"], ", ".join(mart_rows["fields"]), ", ".join(outside)),
+                 "mart rows", "a mart answers inside its subject")
+            return stop("refused: outside the mart")
+        if mart_rows["scope"]:
+            if req.get("keyset") and req["keyset"]["kind"] != mart_rows["scope_kind"]:
+                step("Q1c mart", "refused", "the mart is scoped on %s keys; this key set is on %s" % (mart_rows["scope_kind"],
+                     req["keyset"]["kind"]), "mart rows", "one key kind per question")
+                return stop("refused: key set and mart scope on different kinds")
+            mine = req.get("keyset") or {}
+            req["keyset"] = dict(mine, kind=mart_rows["scope_kind"], expr="(%s) and (%s)" % (mart_rows["scope"], mine["expr"])
+                                 if mine.get("expr") else mart_rows["scope"])
+        out["mart"] = {"mart": mart_rows["entity"], "subject": mart_rows["subject"], "scope": mart_rows["scope"]}
+        step("Q1c mart", "pass", "%s (%s)%s" % (mart_rows["entity"], mart_rows["subject"], ", scoped by " + mart_rows["scope"]
+             if mart_rows["scope"] else ""), "mart rows", "a mart answers inside its subject")
     # Q1b audience: before Q2 to Q5 say anything about definitions, paths or pairings (Codex 928)
     for n, f in fields.items():
         if f["sensitivity"] is None:
@@ -746,6 +787,10 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         alts.append({"surface": s["entity"], "tier": s["tier"], "form": s["form"], "eligible": why is None,
                      "reason": why or "eligible", "cost": COST[s["form"]]})
     forced = req.get("force_surface")
+    if mart_rows:   # a mart answers only from its own surfaces
+        for a in alts:
+            if a["eligible"] and a["surface"] not in mart_rows["surfaces"]:
+                a["eligible"], a["reason"] = False, "not one of %s's surfaces" % mart_rows["entity"]
     pool = [a for a in alts if a["eligible"] and (not forced or a["surface"] == forced)]
     if not pool:
         step("Q7 choose surface", "refused", "no eligible surface" + (" (forced %s)" % forced if forced else ""), "sem_surfaces", "coverage")

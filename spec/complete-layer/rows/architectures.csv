@@ -1,0 +1,25 @@
+architecture,how it fits,status,evidence,key_set,gap
+Tall store (S0),The source of truth; always eligible,built,kernel/test_semantic_layer.py::t1_witnesses_and_equivalence,yes,
+Partitioned tall,Tall copies per entity kind,built,kernel/test_semantic_layer.py::t15_polyglot_every_architecture_agrees,yes,
+Wide view and materialised wide,Generated from the tall table and witnessed,built,kernel/test_semantic_layer.py::t15_polyglot_every_architecture_agrees,yes,
+Star (dated type 2 dimension),Surrogate keys chosen on a declared anchor date; gaps and conflicts recorded,built,kernel/test_semantic_layer.py::t13_generated_star,yes,
+Snowflake,One table per kind chained by keys,built,kernel/test_semantic_layer.py::t15_polyglot_every_architecture_agrees,yes,
+One big table,The fact with chosen columns of related kinds,built,kernel/test_semantic_layer.py::t15_polyglot_every_architecture_agrees,yes,
+Data mart,"Rows: subject, published fields, surfaces, scope key flag",built,kernel/test_semantic_layer.py::t25_complete_semantic_layer_star_mart_and_key_set_together,yes,
+Periodic snapshot (entity-month time series),series_on and series_window rows,built,kernel/test_semantic_layer.py::t17_polyglot_contracts_and_staleness,yes,
+Cube (as a rollup),A witnessed aggregate surface for one additive measure; no cube object,built,kernel/test_semantic_layer.py::t15_polyglot_every_architecture_agrees,no,"A rollup has no keys, so it steps aside for a key set and says why"
+Graph of keys,Serves via() paths in key sets,built,kernel/test_semantic_layer.py::t16_polyglot_known_bad_builds_fail,yes,
+Inverted index,Serves equality atoms in key sets,built,kernel/test_semantic_layer.py::t16_polyglot_known_bad_builds_fail,yes,
+Documents,Nested drill-down per claim chain,built,kernel/test_semantic_layer.py::t15_polyglot_every_architecture_agrees,yes,
+Conformed dimensions and drill-across,Stitched ratios on conformed or role-played dimensions,built,kernel/test_semantic_layer.py::t18_stitched_ratio,yes,
+Role-playing dimensions,role_play rows,built,kernel/test_semantic_layer.py::t18_stitched_ratio,yes,
+Multi-level hierarchies,group_of and parent_value rows,built,kernel/test_semantic_layer.py::t23_multi_level_dimensions_are_rows,yes,
+Intake exploration,Raw middle labelled exploration,built,kernel/test_semantic_layer.py::t28_the_middle_is_explorable,yes,
+"Other tools' models (Tableau, Power BI, Ossie)",Emitters with loss contracts,built,kernel/test_bi_roundtrip.py,na,
+Bridge table (many-to-many with weights),,gap,,yes,"A key set filters through many-to-many; allocating a measure across a bridge with weights isn't built, and a many-to-many dimension is refused"
+Accumulating snapshot,,gap,,yes,"Milestone dates per process (claim received, adjudicated, paid) as one row isn't generated"
+Semi-additive measures,,gap,,yes,"The additivity code exists; a balance taken at period end (last value in the window) isn't compiled"
+Type 1 and type 3 dimensions,,partial,kernel/test_semantic_layer.py::t15_polyglot_every_architecture_agrees,yes,"Current-only values come from the wide surfaces; a prior-value column (type 3) isn't generated"
+"Data vault (hubs, links, satellites)",,gap,,yes,"The tall store is close to satellites with relationship rows as links; no generator emits hub, link and satellite tables"
+External surface (S5),,gap,,yes,"lives_in is read in the model but no surface answers from an outside engine"
+Vector or embedding surface,,gap,,na,"No embedding surface; would serve similarity atoms in key sets, never an aggregate"

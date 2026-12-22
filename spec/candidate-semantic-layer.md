@@ -142,6 +142,15 @@ The tall store is the only source of truth. Every other architecture (wide, star
 
 *Marks:* Codex 928 change (written in: the `anyattr` audience check, proposed provenance as exploration, approved-only `origin()`, a stated universe); Argon —. *Evidence:* built; steward-run, cloud (witnesses 11 to 13; 19.4 in witnesses 15 to 17). Studio's key-set builder writes the same list form, with live per-atom counts (Neon 408). *Waits on:* G1 (Argon was asked specifically whether a key set can leak a proposed or restricted value, and whether a star's member choice can drift from S0's), G2, G5. Still open from Codex 928: a star witness covering boundary dates, gaps, conflicts and transitions on the requested anchor.
 
+**19.5 Data marts are rows.** A mart is a `mart:` entity: its subject (`mart_subject`), the fields it publishes (`mart_fields`), the surfaces it may answer from (`mart_surfaces`, listing `surface:tall` only if the tall store may answer) and an optional scope key flag (`mart_scope_kind`, `mart_scope`). At Q1c a question asked in a mart is refused if it reads a field the mart doesn't publish (never widened to the whole layer). The mart's scope is combined with any key set asked (`(scope) and (asked)`), and a key set on another kind is refused. At Q7 only the mart's own surfaces are eligible. Mart rows don't move the data revision, so building one never makes a surface stale.
+
+**19.6 Complete and incomplete semantic layers.**
+
+> [OH] "let's call our semantic architecture a complete semantic layer and describe anything that can't have both a star and a datamart and our attribute filter 'incomplete semantic layers'." And: "We don't have to worry about fans and chasms." And: "our audit trail is basically everything in the middle so our semantic layer is fully explorable." (2026-12-22)
+
+A layer is **complete** when a star, a data mart and a key set (19.1) can answer one question together and match S0. Consequences, each witnessed: a filter through a one-to-many path is a key set, so it never fans out; two facts on a shared dimension are answered at their own grains and stitched (18.14), so there is no chasm; every answer has a receipt, every field a page (18.7), and every value walks back to its delivery row, so the middle is explorable. Exploration reads intake labelled "exploration (unvalidated)", behind the same audience check. A layer that can't hold all three is **incomplete**. The bar, every architecture's status and the gaps still open are rows in `spec/complete-layer/rows`, checked by `spec/complete-layer/build.py --check`.
+*Marks:* not yet requested. *Evidence:* built; cloud session, not the steward (`kernel/test_semantic_layer.py` t25 to t28). *Waits on:* G1; per-person rights (modules/rights) gating the planner and exploration is the largest open gap.
+
 ### 20. Human-facing interfaces: Studio and the U1 standard
 
 > [OH] "From a UX standpoint, I think consumer apps and especially video games must be included when establishing the low bar for what a human should be given. This includes everything from interactivity to context cues to data visualization." (2026-11-30)

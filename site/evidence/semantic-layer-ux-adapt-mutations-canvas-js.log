@@ -13,9 +13,12 @@ caught   chips ignore peeks.csv
 caught   gates fire with reduced motion
 caught   X-ray takes presses
 caught   X-ray is silent
-caught   a quick Alt flashes X-ray
+caught   bare Alt triggers X-ray
+caught   X-ray shortcut ignores xray.csv
+caught   X-ray shortcut hijacks text inputs
+caught   X-ray shortcut does not prevent default
 caught   the wheel zooms the wrong way
 caught   marks do not show use
 caught   undoing a fold forgets the home you set
-17 of 17 mutations caught
+20 of 20 mutations caught
 

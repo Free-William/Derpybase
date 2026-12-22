@@ -26,6 +26,8 @@ def main():
     ap.add_argument('--studio', type=Path, help="bi_studio_score.py output; replaces BEAST's earlier studio rows")
     ap.add_argument('--hyper', type=Path)
     ap.add_argument('--blocked', type=Path)
+    ap.add_argument('--load', type=Path, help='load_drive.py captures (linked sheets, marks)')
+    ap.add_argument('--ladder', type=Path, help='ladder.py bench dir: out/g*/ captures and ladder.jsonl verdicts')
     a = ap.parse_args()
     with RESULTS.open(newline='', encoding='utf8') as f:
         rows = list(csv.reader(f))
@@ -87,6 +89,55 @@ def main():
                         f"Power Query Parquet.Document import, county by DAX calculated column"
                         + (f" failed: {p['error']}" if p['error'] else '') + ' agree=imported row counts match the Parquet inputs'])
             replaced.add((scale, 'refresh', 'pbi-import-engine'))
+    if a.ladder:
+        sys.path.insert(0, str(HERE.parent))
+        import hashlib
+        from bi_score import score
+        verdicts = {}
+        for line in (a.ladder / 'ladder.jsonl').read_text(encoding='utf8').splitlines():
+            v = json.loads(line)
+            if 'tool' in v and 'moves' in v:
+                verdicts[(str(v['rung']), v['tool'])] = v
+        for cap in sorted((a.ladder / 'out').glob('g*/gearwell-bonkers-*-I*.json')):
+            c = json.loads(cap.read_text(encoding='utf8'))
+            v = verdicts.get((str(c['scale']), c['engine']))
+            if not v or c['move'] not in v['moves'] or len(c['runs']) != 5:
+                continue
+            wrong = v['moves'][c['move']]['wrong_runs']
+            if wrong:
+                raise SystemExit(f'{cap.name}: {wrong} runs disagreed; score it against the regenerated reference')
+            # The rung was deleted after measuring; every run matched its DuckDB answer there (ladder.jsonl).
+            answer = c['runs'][0]['answer']
+            row = score(c, answer)
+            digest = hashlib.sha256(json.dumps(answer, separators=(',', ':')).encode()).hexdigest()[:16]
+            row[-1] += (f' ladder rung, agree checked on the rung against bi_reference.py output (ladder.jsonl);'
+                        f' answer_sha256_16={digest} unusable={v["unusable"]}')
+            if c['engine'].startswith('studio'):
+                row[-1] += ' evidence=bench/beast/bi-h2h/out/' + cap.parent.name + '/' + cap.name
+                if c['engine'] == 'studio-rolled' and c['move'] in ('I4', 'I7', 'I8'):
+                    row[-1] += ' fallback=' + ('late-delta' if c['move'] == 'I8' else 'detail')
+            else:
+                row[-1] += ' engine time without render'
+            new.append(row)
+        for (rung, tool), v in verdicts.items():
+            if v.get('extract_build_ms'):
+                new.append([v['at'], 'beast', rung, 'extract-build', 'tableau-hyper' if tool == 'tableau-hyper-engine' else tool,
+                            '', '', v['extract_build_ms'], v['extract_build_ms'], 'yes', '',
+                            f'gearwell-bonkers source=tableauhyperapi timer in a Linux container on BEAST, reps=1 (ladder rung)'
+                            + (' with the month-by-area roll stored' if 'agg' in tool else '')])
+    if a.load:
+        sys.path.insert(0, str(HERE.parent))
+        from bi_score import score
+        for cap in sorted(a.load.glob('load-*.json')):
+            c = json.loads(cap.read_text(encoding='utf8'))
+            if c.get('errors') or len(c['runs']) != 5:
+                continue
+            row = score(c, c['expected'])   # expected: DuckDB, computed by load_drive.py apart from the page
+            extra = f' {c["load"]}={c["size"]} engine_note=' + ('each sheet runs its own query' if c['load'] == 'sheets' else 'GPU points, no sampling')
+            if c['move'] == 'I1' and c['runs'][0].get('lit_pixels') is not None:
+                extra += f' lit_pixels={c["runs"][0]["lit_pixels"]} truncated=false'
+            row[-1] += extra + ' evidence=bi-round/load/' + cap.name
+            new.append(row)
     if a.blocked:
         with a.blocked.open(newline='', encoding='utf8') as f:
             for b in csv.DictReader(f):

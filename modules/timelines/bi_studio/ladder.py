@@ -90,6 +90,7 @@ def main():
     ap.add_argument('--threads', default='16')
     ap.add_argument('--memory', default='6GB')
     ap.add_argument('--tools', default=','.join(TOOLS), help='tools still standing when the ladder starts')
+    ap.add_argument('--one-fail', default='', help='tools whose last rung was already unusable (resuming a ladder)')
     a = ap.parse_args()
     a.bench.mkdir(parents=True, exist_ok=True)
     out = a.bench / 'out'
@@ -97,6 +98,8 @@ def main():
     text_log = a.bench / 'ladder.log'
     budget = budgets()
     fails = {t: (0 if t in a.tools.split(',') else 2) for t in TOOLS}
+    for t in filter(None, a.one_fail.split(',')):
+        fails[t] = 1
     env = dict(os.environ, DERPY_BI_THREADS=a.threads, DERPY_BI_MEMORY=a.memory, DERPY_BI_TEMP=str(a.bench / 'tmp'))
     (a.bench / 'tmp').mkdir(exist_ok=True)
 
@@ -145,12 +148,17 @@ def main():
                         for p in ('claims', 'mm', 'tall'):
                             shutil.copyfile(ref / f'{p}.parquet', stage / 'bi' / f'{p}.parquet')
                         shutil.copyfile(rung / 'late.parquet', stage / 'late.parquet')
+                        # Docker on BEAST sees only C:, so the container writes into the C: stage and the log is copied out.
                         jl = caps_dir / f'{tool}.jsonl'
                         rc, _ = sh(['docker', 'run', '--rm', '--name', f'bi-{tool}-g{n}', '--memory', '8g',
-                                    '-v', f'{a.stage}:/data:ro', '-v', f'{caps_dir}:/out', '-v', f'{HERE}:/code:ro',
+                                    '-v', f'{a.stage}:/data', '-v', f'{HERE}:/code:ro',
                                     'python:3.11-slim', 'sh', '-c',
-                                    f'pip install -q tableauhyperapi >/dev/null 2>&1; python /code/hyper_moves.py /data/g{n} /out/{tool}.jsonl{agg}'],
+                                    f'pip install -q tableauhyperapi >/dev/null 2>&1; python /code/hyper_moves.py /data/g{n} /data/g{n}/{tool}.jsonl{agg}'],
                                    text_log, timeout=8 * 3600)
+                        if (stage / f'{tool}.jsonl').exists():
+                            shutil.copyfile(stage / f'{tool}.jsonl', jl)
+                        else:
+                            extra['harness'] = f'no engine log came back (container exit {rc}); not a measurement'
                         shutil.rmtree(stage)
                         extra['rc'] = rc
                         if jl.exists():
@@ -186,6 +194,9 @@ def main():
                 extra['crash'] = 'hung past the ladder timeout'
             if extra.get('skipped'):
                 record(rung=n, tool=tool, skipped=extra['skipped'])
+                continue
+            if extra.get('harness'):
+                record(rung=n, tool=tool, harness_error=extra['harness'])
                 continue
             bad, reasons, summary = judge(caps, ref, budget)
             if extra.get('refresh_error') or extra.get('crash'):

@@ -122,3 +122,11 @@ when,path,bytes,kind,why,how_to_restore
 2026-12-22T18:18Z,/work/.sandbox/bi-round/check20,95939567,temp,BEAST BI rehearsal or partial download superseded by paired run,bi_data.py check20 20
 2026-12-22T18:18Z,/work/.sandbox/bi-round/check20.csv,785,temp,BEAST BI rehearsal or partial download superseded by paired run,bi_reference.py check20
 2026-12-22T18:18Z,/work/.sandbox/bi-fetch.py,2248,temp,BEAST BI rehearsal or partial download superseded by paired run,copy modules/timelines/fetch_311.py
+2026-12-22T19:41Z,bench/beast/bi-h2h/g500,3210455623,bench-rung,BI ladder rung measured; the rows keep the result (P63),python modules/timelines/bi_data.py <dir>/g500 500 && python modules/timelines/bi_reference.py <dir>/g500
+2026-12-22T19:46Z,bench/beast/bi-h2h/g500,3218320111,bench-rung,BI ladder rung measured; the rows keep the result (P63),python modules/timelines/bi_data.py <dir>/g500 500 && python modules/timelines/bi_reference.py <dir>/g500
+2026-12-22T20:15Z,bench/beast/bi-h2h/g1000,6425798045,bench-rung,BI ladder rung measured; the rows keep the result (P63),python modules/timelines/bi_data.py <dir>/g1000 1000 && python modules/timelines/bi_reference.py <dir>/g1000
+2026-12-22T20:44Z,bench/beast/bi-h2h/g2000,12876066271,bench-rung,BI ladder rung measured; the rows keep the result (P63),python modules/timelines/bi_data.py <dir>/g2000 2000 && python modules/timelines/bi_reference.py <dir>/g2000
+2026-12-22T19:42Z,bench/beast/bi-h2h/g1000,719335424,bench-rung,BI ladder rung half-built when the ladder was stopped for a harness fix; regenerated later (P63),python modules/timelines/bi_data.py <dir>/g1000 1000
+2026-12-22T19:49Z,bench/beast/bi-h2h/g1000,719335424,bench-rung,BI ladder rung whose generation ran out of DuckDB memory at 6 GB; regenerated with 4 threads and 8 GB (P63),python modules/timelines/bi_data.py <dir>/g1000 1000
+2026-12-22T20:21Z,bench/beast/bi-h2h/g2000,1437872128,bench-rung,BI ladder rung whose generation ran out of DuckDB memory at 8 GB; regenerated with 2 threads and 10 GB (P63),python modules/timelines/bi_data.py <dir>/g2000 2000
+2026-12-22T20:45Z,bench/beast/bi-h2h/g5000,0,bench-rung,BI ladder rung just started when the ladder was paused for the dashboard-load test; regenerated afterwards (P63),python modules/timelines/bi_data.py <dir>/g5000 5000

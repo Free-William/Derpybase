@@ -83,6 +83,12 @@ class Data:
                     top=self.rows(r + f'SELECT area,{value} FROM roll {where} GROUP BY 1 ORDER BY 2 DESC NULLS LAST,1 LIMIT 10'),
                     kpi=self.rows(r + f'SELECT {value} FROM roll {where}')[0])
 
+    def marks(self, n):
+        import numpy as np
+        t = self.db.execute(f"""SELECT service_day, paid_cents, category FROM '{self.folder / 'bi' / 'claims.parquet'}'
+                               ORDER BY robot, service_day, paid_cents, category LIMIT {int(n)}""").fetchnumpy()
+        return (t['service_day'].astype(np.float32), t['paid_cents'].astype(np.float32), t['category'].astype(np.uint8))
+
     def rolled(self):
         r = self.rows(f"SELECT period, area, amount, extra FROM '{self.folder / 'bi' / 'rolled.parquet'}' ORDER BY period, area")
         return r
@@ -145,6 +151,13 @@ def serve(folder, port):
             try:
                 if p in ('/', '/studio_bi.html'):
                     return self.send((HERE / 'studio_bi.html').read_bytes(), 'text/html; charset=utf-8')
+                if p == '/load.html':
+                    return self.send((HERE / 'load.html').read_bytes(), 'text/html; charset=utf-8')
+                if p == '/marks':
+                    # dashboard load (cloud/355): N claim marks as float32 x, float32 y, uint8 category
+                    n = int(a['n'])
+                    x, y, c = data.marks(n)
+                    return self.send(x.tobytes() + y.tobytes() + c.tobytes(), 'application/octet-stream')
                 if p == '/meta':
                     return self.send(dict(nyc=data.nyc, days=data.asof_days(), landed=data.landed))
                 if p == '/live':

@@ -7,6 +7,8 @@ import json
 from pathlib import Path
 import sys
 
+import os
+
 ROWS = Path(__file__).resolve().parent / 'rows'
 
 
@@ -30,7 +32,11 @@ def reference(folder, out):
     import duckdb
     work = read('workloads.csv')
     with duckdb.connect(str(folder / 'coded.duckdb'), read_only=True) as db:
-        db.execute("SET threads=2; SET memory_limit='2000MB'")
+        db.execute(f"SET threads={os.environ.get('DERPY_BI_THREADS', '2')}; "
+                   f"SET memory_limit='{os.environ.get('DERPY_BI_MEMORY', '2000MB')}'")
+        if os.environ.get('DERPY_BI_TEMP'):
+            db.execute(f"SET temp_directory='{os.environ['DERPY_BI_TEMP']}'")
+
         def query(sql):
             return db.execute(sql).fetchall()
 

@@ -150,7 +150,24 @@ in
     return tables, rel
 
 
-def write(folder, out):
+def _measure(m):
+    return {"Measure": {"Expression": {"SourceRef": {"Entity": "claims"}}, "Property": m}}
+
+
+def _column(t, c):
+    return {"Column": {"Expression": {"SourceRef": {"Entity": t}}, "Property": c}}
+
+
+VISUALS = [  # name, visual type, (role, field, queryRef), (x, y, z, width, height)
+    ('kpi', 'card', [('Values', _measure('amt'), 'claims.amt')], (0, 0, 0, 1280, 140)),
+    ('area', 'clusteredBarChart', [('Category', _column('area', 'area'), 'area.area'),
+                                   ('Y', _measure('amt'), 'claims.amt')], (0, 140, 1000, 640, 580)),
+    ('trend', 'lineChart', [('Category', _column('period', 'period'), 'period.period'),
+                            ('Y', _measure('amt'), 'claims.amt')], (640, 140, 2000, 640, 580)),
+]
+
+
+def write(folder, out, visuals=False):
     folder, out = Path(folder).resolve(), Path(out).resolve()
     is_nyc = (folder / 'bi' / 'requests.parquet').exists()
     late = out / 'late_current.parquet'   # pbi_engine.py swaps the empty and the real late file here
@@ -171,6 +188,16 @@ def write(folder, out):
                                                               "pageOrder": ["p1"], "activePageName": "p1"}, indent=2))
     w(rp / 'definition' / 'pages' / 'p1' / 'page.json', json.dumps({"$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
                                                                     "name": "p1", "displayName": "Engine only", "displayOption": "FitToPage", "height": 720, "width": 1280}, indent=2))
+    if visuals and not is_nyc:      # the I1 dashboard, for draw timing (pbi-desktop-trace)
+        for name, kind, roles, pos in VISUALS:
+            v = rp / 'definition' / 'pages' / 'p1' / 'visuals' / name
+            v.mkdir(parents=True, exist_ok=True)
+            w(v / 'visual.json', json.dumps({
+                "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+                "name": name, "position": dict(zip(('x', 'y', 'z', 'width', 'height'), pos)),
+                "visual": {"visualType": kind, "query": {"queryState": {
+                    role: {"projections": [{"field": field, "queryRef": ref, "nativeQueryRef": ref.split('.')[1]}]}
+                    for role, field, ref in roles}}}}, indent=2))
     w(sm / 'definition.pbism', json.dumps({"$schema": "https://developer.microsoft.com/json-schemas/fabric/item/semanticModel/definitionProperties/1.0.0/schema.json",
                                            "version": "4.2", "settings": {}}, indent=2))
     w(sm / 'definition' / 'database.tmdl', f"database '{NAME}'\n\tcompatibilityLevel: 1601\n")

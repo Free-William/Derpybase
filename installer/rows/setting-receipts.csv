@@ -1,0 +1,3 @@
+when,box,app,setting,from,to,how,why
+2026-12-22T22:35:26Z,beast,Power BI Desktop 2.160.1151.0,Options > Diagnostics > Enable tracing,off,on,"the app's own Options dialog, driven by UI Automation (modules/timelines/bi_studio/pbi_tracing.ps1 -State on); its settings file was not edited",front-end timings for pbi-desktop-trace I1 (results.csv 2026-12-22T23:20Z)
+2026-12-22T23:01:23Z,beast,Power BI Desktop 2.160.1151.0,Options > Diagnostics > Enable tracing,on,off,pbi_tracing.ps1 -State off (printed before=true after=false),measuring done; back to how it was

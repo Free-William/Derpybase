@@ -53,7 +53,7 @@ HbA1c care gap, PDC 80% adherence, preventive visits). A ratio's `per` column na
 
 ## The semantic layer
 
-`layer/` is a full DERPYBase semantic layer over these tables, all rows: kinds and attributes, 36 fields, 31
+`layer/` is a full DERPYBase semantic layer over these tables, all rows: kinds and attributes, explicit fields and
 derived fields (lag days, avoidable ED, 30-day readmits, rising cost, polypharmacy, last HbA1c, eGFR stage...),
 22 key flags (complex eligibility, in a retro period, rare condition, never measured, social need...) and 18
 questions. `layer/load.py` runs them through the kernel; see `layer/README.md`.

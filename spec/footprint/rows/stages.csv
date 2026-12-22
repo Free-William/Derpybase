@@ -1,0 +1,7 @@
+id,order,label,one_line
+inputs,1,Inputs,"What comes in: sources, deliveries, documents, layers people already have, and the meaning and decisions that come with them"
+etl,2,ETL,"What moves it in: intake, the view chain, the gate and holds, and the transforms that run beside a pipeline"
+store,3,Store,"The waist: one tall table of rows, never edited in place, with its relationships and current views"
+semantic,4,Semantic layers,"What is built over the store: the semantic model as rows, every surface shape, and the models other tools read"
+outputs,5,Outputs,"What goes out: dashboards, plugin files, exports, pages and packets for AI, each generated and replaceable"
+trail,6,Trail,"What ties the rest together: receipts for every step and a register of every generated part"

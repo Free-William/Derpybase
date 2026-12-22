@@ -14,6 +14,34 @@
 
 **The test for what's core is dependency, not fanciness.** A piece is core if it needs only the rows, the spec, the language's standard library and a browser ([the core line](../spec/candidate-core-and-modules.md), checked in CI by [tools/core-line](../tools/core-line/README.md)). That's why the semantic layer engine and the viz kit sit here: every semantic-layer element is itself a viz, and Studio, the Selves and the team views all draw with the same kit.
 
+## What a DERPYBase holds
+
+<!-- footprint:start -->
+<!-- Drawn from spec/footprint/rows by spec/footprint/build.py. Change the rows and rerun; don't edit this block. -->
+**What a DERPYBase is.** DERPYBase is a Universal Data Curation System. A DERPYBase is everything one curation takes in, moves, builds and sends out: its inputs, its ETL in both directions, the store at its waist, the semantic layers built over it, its outputs and drafts, and the trail that ties them together, each recorded in rows.
+
+The tall table is the waist that makes the rest possible, not the whole of it. A DERPYBase also holds the sources, deliveries, meaning and decisions that come in, and the edits and proposals that come home (inputs); intake, the view chain, the gate, rules in Derpish and the transforms that shape rows for each destination (ETL); every semantic layer generated over the store, from stars and wide tables to rights and Tableau, Power BI and Ossie models; every output, sent or still a draft, from dashboards, apps and plugin files to exports, pages and packets for AI; and the trail of receipts, holds and decisions.
+
+<p align="center"><img src="../spec/footprint/footprint.svg" width="760" alt="The parts of a DERPYBase in six columns, inputs, ETL, store, semantic layers, outputs and trail, each part coloured by whether the DERPYBase owns it as rows, generates it or describes it, with a dashed edge on parts not fully built."></p>
+
+- **Inputs:** Source files and deliveries; Meaning: dictionary, rules and checks; Documents, requirements and source SQL; Layers people already have; Sources read where they sit; Decisions and approvals; Edits and proposals that come home.
+- **ETL:** Intake; The view chain (staging); The gate; Rules and transforms in Derpish; Outbound transforms; Transforms beside a pipeline.
+- **Store:** The tall store; Relationships; Current and authoritative views.
+- **Semantic layers:** The semantic model; Surfaces: every shape over one tall table; Rights: who sees which rows and columns; Models for other tools; An overlay on a layer you don't own.
+- **Outputs:** Dashboards and Studio views; Apps made of rows; Plugin files; Data exports; Pages and wikis; Drafts and intermediate results; Packets, briefs and live access for AI.
+- **Trail:** Receipts; Holds; A register of every generated part.
+
+Each artifact belongs in one of three ways, and one part can hold all three: rows the DERPYBase owns; a generated artifact whose recipe, version and receipt it owns, never replaced while it is marked diverged until its edits come home and are decided; or a description of something that lives in someone else's system. The design is that any number can be walked back to the source cell it came from and any part rebuilt, retired or handed on without losing its history; the parts table says how far each part does that today.
+
+Apart from the adapters, which talk to outside tools we don't control and stay thin, every part is either a tight core piece or a module that can be swapped or improved on its own, and each one aims past what the usual version of it does. So making any one part better pays off everywhere it is used.
+
+That makes a DERPYBase a suite that takes plugins. The core and the modules are the suite, the minimum a DERPYBase does itself; the adapters are its plugin slots. Everything inside that line, and the engines it currently stands on, is open to being rebuilt from scratch and tried more than one way.
+
+It can still be small. One CSV and a script make a DERPYBase whose footprint is one input, one gate and one output, and it grows a part at a time through the same rows.
+
+Every part, how it belongs, its role, how it goes beyond the usual and how far it is built: [the footprint](../spec/footprint/README.md) (31 parts: 24 built, each naming a test that uses it, 5 partly built, 2 proposed; 16 core, 9 module, 6 adapter).
+<!-- footprint:end -->
+
 ## The module map
 
 Every part as a row, and the core and the four parts built on it (Brain Carnival, Derpish, Studio, Enterprise) as columns. A blue line joins the dots of a part that sits in more than one. It's drawn from [the same rows](rows/) as this menu.

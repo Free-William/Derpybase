@@ -12,6 +12,7 @@ Usage: python bridge.py DATASET_DIR [--port 8790]
 import argparse
 import csv
 import json
+import os
 import threading
 import time
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -35,6 +36,10 @@ class Data:
         bi = self.folder / 'bi'
         self.db = duckdb.connect()
         self.db.execute("SET threads=8")
+        # BEAST also serves local models: cap DuckDB so a big rung spills to disk instead of paging the box.
+        self.db.execute(f"SET memory_limit='{os.environ.get('DERPY_BI_MEMORY', '6GB')}'")
+        if os.environ.get('DERPY_BI_TEMP'):
+            self.db.execute(f"SET temp_directory='{os.environ['DERPY_BI_TEMP']}'")
         self.lock = threading.Lock()
         self.landed = False
         self.listeners = []

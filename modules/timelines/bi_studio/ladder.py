@@ -29,7 +29,7 @@ TL = HERE.parent
 ROWS = TL / 'rows'
 PY = sys.executable
 C_FLOOR_GB = 100
-TOOLS = ('studio-live', 'studio-rolled', 'tableau-hyper-engine', 'pbi-import-engine')
+TOOLS = ('studio-live', 'studio-rolled', 'tableau-hyper-engine', 'tableau-hyper-agg-engine', 'pbi-import-engine')
 
 
 def budgets():
@@ -88,14 +88,15 @@ def main():
     ap.add_argument('--rungs', default='500,1000,2000,5000')
     ap.add_argument('--stage', type=Path, default=Path.home() / 'DERPYBase' / '.sandbox' / 'bi-round' / 'stage')
     ap.add_argument('--threads', default='16')
-    ap.add_argument('--memory', default='12GB')
+    ap.add_argument('--memory', default='6GB')
+    ap.add_argument('--tools', default=','.join(TOOLS), help='tools still standing when the ladder starts')
     a = ap.parse_args()
     a.bench.mkdir(parents=True, exist_ok=True)
     out = a.bench / 'out'
     out.mkdir(exist_ok=True)
     text_log = a.bench / 'ladder.log'
     budget = budgets()
-    fails = {t: 0 for t in TOOLS}
+    fails = {t: (0 if t in a.tools.split(',') else 2) for t in TOOLS}
     env = dict(os.environ, DERPY_BI_THREADS=a.threads, DERPY_BI_MEMORY=a.memory, DERPY_BI_TEMP=str(a.bench / 'tmp'))
     (a.bench / 'tmp').mkdir(exist_ok=True)
 
@@ -133,7 +134,8 @@ def main():
                     for p in caps_dir.glob(f'gearwell-bonkers-{n}-{tool}-I*.json'):
                         c = json.loads(p.read_text(encoding='utf8'))
                         caps[c['move']] = c
-                elif tool == 'tableau-hyper-engine':
+                elif tool.startswith('tableau-hyper'):
+                    agg = ' --rolled' if tool == 'tableau-hyper-agg-engine' else ''
                     need = sum(p.stat().st_size for p in [ref / 'claims.parquet', ref / 'mm.parquet', ref / 'tall.parquet', rung / 'late.parquet']) / 2**30
                     if free_gb('C:\\') - 2.2 * need < C_FLOOR_GB:
                         extra['skipped'] = f'C: would fall under {C_FLOOR_GB} GB staging {need:.1f} GB for the Linux container (Docker sees only C:)'
@@ -143,11 +145,11 @@ def main():
                         for p in ('claims', 'mm', 'tall'):
                             shutil.copyfile(ref / f'{p}.parquet', stage / 'bi' / f'{p}.parquet')
                         shutil.copyfile(rung / 'late.parquet', stage / 'late.parquet')
-                        jl = caps_dir / 'hyper.jsonl'
-                        rc, _ = sh(['docker', 'run', '--rm', '--name', f'bi-hyper-g{n}', '--memory', '20g',
+                        jl = caps_dir / f'{tool}.jsonl'
+                        rc, _ = sh(['docker', 'run', '--rm', '--name', f'bi-{tool}-g{n}', '--memory', '8g',
                                     '-v', f'{a.stage}:/data:ro', '-v', f'{caps_dir}:/out', '-v', f'{HERE}:/code:ro',
                                     'python:3.11-slim', 'sh', '-c',
-                                    f'pip install -q tableauhyperapi >/dev/null 2>&1; python /code/hyper_moves.py /data/g{n} /out/hyper.jsonl'],
+                                    f'pip install -q tableauhyperapi >/dev/null 2>&1; python /code/hyper_moves.py /data/g{n} /out/{tool}.jsonl{agg}'],
                                    text_log, timeout=8 * 3600)
                         shutil.rmtree(stage)
                         extra['rc'] = rc
@@ -197,8 +199,12 @@ def main():
                    minutes=round((time.perf_counter() - t0) / 60, 1), **{k: v for k, v in extra.items() if k != 'skipped'})
         size = sum(p.stat().st_size for p in rung.rglob('*') if p.is_file())
         shutil.rmtree(rung)
-        record(rung=n, step='deleted', path=str(rung), bytes=size,
-               how_to_restore=f'python modules/timelines/bi_data.py <dir>/g{n} {n} && python modules/timelines/bi_reference.py <dir>/g{n}')
+        restore = f'python modules/timelines/bi_data.py <dir>/g{n} {n} && python modules/timelines/bi_reference.py <dir>/g{n}'
+        record(rung=n, step='deleted', path=str(rung), bytes=size, how_to_restore=restore)
+        with (TL.parent.parent / 'installer' / 'rows' / 'cleanup-receipts.csv').open('a', newline='', encoding='utf8') as f:
+            csv.writer(f, lineterminator='\n').writerow(
+                [now(), f'bench/beast/bi-h2h/g{n}', size, 'bench-rung',
+                 'BI ladder rung measured; the rows keep the result (P63)', restore])
     record(step='done', fails=fails)
 
 

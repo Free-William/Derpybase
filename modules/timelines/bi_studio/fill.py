@@ -23,6 +23,7 @@ def main():
     ap.add_argument('round', type=Path)
     ap.add_argument('--captures', type=Path, nargs='+', default=[])
     ap.add_argument('--pbi', type=Path)
+    ap.add_argument('--studio', type=Path, help="bi_studio_score.py output; replaces BEAST's earlier studio rows")
     ap.add_argument('--hyper', type=Path)
     ap.add_argument('--blocked', type=Path)
     a = ap.parse_args()
@@ -30,6 +31,11 @@ def main():
         rows = list(csv.reader(f))
     head, body = rows[0], rows[1:]
     new, replaced = [], set()
+    if a.studio:
+        with a.studio.open(newline='', encoding='utf8') as f:
+            studio = list(csv.reader(f))
+        body = [r for r in body if not (r[1] in ('beast', 'BEAST-container') and r[4] in ('studio-live', 'studio-rolled'))]
+        new.extend(studio)
     for cap in sorted(p for d in a.captures for p in d.glob('*.json')):
         c = json.loads(cap.read_text(encoding='utf8'))
         if c.get('errors') or len(c['runs']) != 5:
@@ -84,9 +90,11 @@ def main():
     if a.blocked:
         with a.blocked.open(newline='', encoding='utf8') as f:
             for b in csv.DictReader(f):
-                new.append([b['at'], 'beast', b['scale'], b['workload'], b['engine'], '', '', '', '', '', '',
-                            f"{b['dataset']} source=none blocked: {b['reason']}"])
-                replaced.add((b['scale'], b['workload'], b['engine']))
+                moves = [f'I{i}' for i in range(1, 9)] if b['workload'] == 'I1-I8' else [b['workload']]
+                for w in moves:
+                    new.append([b['at'], 'beast', b['scale'], w, b['engine'], '', '', '', '', '', '',
+                                f"{b['dataset']} source=none blocked: {b['reason']}"])
+                    replaced.add((b['scale'], w, b['engine']))
     keep = [r for r in body if not (r[1] == 'BEAST-container' and (r[2], r[3], r[4]) in replaced)]
     with RESULTS.open('w', newline='', encoding='utf8') as f:
         w = csv.writer(f, lineterminator='\n')

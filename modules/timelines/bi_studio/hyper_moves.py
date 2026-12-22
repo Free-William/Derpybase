@@ -6,7 +6,10 @@ Builds the extract from the same Parquet files (that build is its own row), then
 move's tile queries five times, recomputing the month-by-area roll from the facts every time
 the way a live dashboard over an extract would. Answers come from Hyper's result rows and are
 compared with the DuckDB reference by bi_score-style equality.
-Usage: python hyper_moves.py DATASET_DIR OUT_JSONL [--keep]
+With --rolled (tableau-hyper-agg-engine) the extract also stores the month-by-area roll, the way an
+aggregated extract would: I1-I3, I5 and I6 read it, I4 and I7 still need detail (as studio-rolled does),
+and I8 appends the late file's roll the way an incremental extract refresh would.
+Usage: python hyper_moves.py DATASET_DIR OUT_JSONL [--keep] [--rolled]
 """
 import decimal
 import json
@@ -27,8 +30,8 @@ def num(v):
 
 
 class Moves:
-    def __init__(self, c, nyc, held_total=None):
-        self.c, self.nyc, self.held_total, self.landed = c, nyc, held_total, False
+    def __init__(self, c, nyc, held_total=None, rolled=False):
+        self.c, self.nyc, self.held_total, self.landed, self.rolled = c, nyc, held_total, False, rolled
         if nyc:
             self.base = """SELECT agency_id AS area, EXTRACT(YEAR FROM dt)*100+EXTRACT(MONTH FROM dt) AS period,
                              count(*) AS amount, sum(least(closed,observed)-opened) AS extra
@@ -54,7 +57,17 @@ class Moves:
     def q(self, sql):
         return [[num(v) for v in r] for r in self.c.execute_list_query(sql)]
 
+    def delta(self):
+        if self.nyc:
+            return self.base.replace('{facts}', 'late')
+        return """SELECT cl.month AS period, coalesce(k.county, -1) AS area, sum(cl.paid_cents) AS amount, 0 AS extra
+                  FROM late cl LEFT JOIN (SELECT robot, county, valid_from, valid_to FROM tall
+                    WHERE attr = 0 AND approved = 1 AND held = 0 AND county >= 0) k ON k.robot = cl.robot
+                  AND cl.service_day >= k.valid_from AND cl.service_day < k.valid_to GROUP BY 1,2"""
+
     def roll(self):
+        if self.rolled:
+            return 'SELECT * FROM rolled_after' if self.landed else 'SELECT period, area, amount, extra FROM rolled'
         return self.base.replace('{facts}', self.after if self.landed else self.facts)
 
     def dashboard(self, area=None, measure='amount', first=None):
@@ -127,18 +140,24 @@ class Moves:
                 lat.append((time.perf_counter() - f0) * 1000)
             return statistics.median(lat), frames, None
         elif move == 'I8':
+            if self.rolled:
+                self.c.execute_command(f'CREATE TEMPORARY TABLE rolled_after AS SELECT period, area, amount, extra FROM rolled '
+                                       f'UNION ALL SELECT period, area, amount, extra FROM ({self.delta()}) d')
             self.landed = True
             try:
                 t = self.dashboard()
                 late = self.q('SELECT count(*) FROM late')[0][0]
             finally:
                 self.landed = False
+                if self.rolled:
+                    self.c.execute_command('DROP TABLE rolled_after')
             a = dict(late_rows=late, tiles=t)
         return (time.perf_counter() - t0) * 1000, a, None
 
 
 def main():
     folder, out = Path(sys.argv[1]), Path(sys.argv[2])
+    rolled = '--rolled' in sys.argv
     bi = folder / 'bi'
     nyc = (bi / 'requests.parquet').exists()
     tables = {n: bi / f'{n}.parquet' for n in (('requests', 'snapshot', 'dict_agency') if nyc else ('claims', 'mm', 'tall'))}
@@ -150,11 +169,13 @@ def main():
         with Connection(hp.endpoint, str(hyper_file), CreateMode.CREATE_AND_REPLACE) as c:
             for n, p in tables.items():
                 c.execute_command(f'CREATE TABLE "{n}" AS SELECT * FROM external(\'{p}\')')
+            if rolled:
+                c.execute_command(f'CREATE TABLE rolled AS {Moves(c, nyc).roll()}')
         build_ms = (time.perf_counter() - t0) * 1000
         with Connection(hp.endpoint, str(hyper_file)) as c, out.open('a', encoding='utf8') as f:
-            m = Moves(c, nyc, held)
+            m = Moves(c, nyc, held, rolled)
             opened = m.dashboard()
-            f.write(json.dumps(dict(dataset=folder.name, kind='build', build_ms=build_ms, hyperapi=HV,
+            f.write(json.dumps(dict(dataset=folder.name, kind='build', build_ms=build_ms, rolled=rolled, hyperapi=HV,
                                     hyper_bytes=hyper_file.stat().st_size)) + '\n')
             for move in ('I1', 'I2', 'I3', 'I4', 'I5', 'I6', 'I7', 'I8'):
                 runs, err = [], ''

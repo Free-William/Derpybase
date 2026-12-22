@@ -3,6 +3,8 @@
 
 Runs where tableauhyperapi loads (a Linux container on BEAST, since Windows application
 control blocks its DLL on the host). Five builds per dataset; prints one JSON line each.
+The extract is written to the container's own disk (/tmp): a Windows folder mounted into the
+container would time Docker's file sharing instead of Hyper (BEAST's first round did that).
 Usage: python hyper_build.py DATASET_DIR OUT_DIR
 """
 import json
@@ -22,7 +24,7 @@ def main():
     times, rows = [], {}
     with HyperProcess(Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU) as hyper:
         for rep in range(5):
-            target = out / f'{folder.name}.hyper'
+            target = Path('/tmp') / f'{folder.name}.hyper'
             if target.exists():
                 target.unlink()
             t0 = time.perf_counter()
@@ -30,9 +32,10 @@ def main():
                 for n in names:
                     src = str(bi / f'{n}.parquet').replace("'", "''")
                     c.execute_command(f'CREATE TABLE "{n}" AS SELECT * FROM external(\'{src}\')')
-                    if rep == 0:
-                        rows[n] = c.execute_scalar_query(f'SELECT count(*) FROM "{n}"')
             times.append((time.perf_counter() - t0) * 1000)
+            if rep == 0:
+                with Connection(hyper.endpoint, str(target)) as c:
+                    rows = {n: c.execute_scalar_query(f'SELECT count(*) FROM "{n}"') for n in names}
         size = target.stat().st_size
         target.unlink()
     print(json.dumps(dict(dataset=folder.name, hyperapi=HV, tables=rows, runs_ms=[round(t, 1) for t in times],

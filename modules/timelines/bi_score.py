@@ -15,7 +15,7 @@ from bi_reference import ROWS, read
 ENGINES = ('studio-live', 'studio-rolled', 'tableau-live', 'tableau-hyper',
            'pbi-import', 'pbi-directquery',
            # engine time without render, for when the desktop clicks can't be driven
-           'tableau-hyper-engine', 'pbi-import-engine')
+           'tableau-hyper-engine', 'tableau-hyper-agg-engine', 'pbi-import-engine')
 
 
 def median_times(runs, key):

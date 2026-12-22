@@ -1,15 +1,28 @@
 program,scope,step,name,word,args
 is a six,games/tabletop/rules,1,answer,is,die|@best face
 is middling,games/tabletop/rules,1,answer,is one of,die|@middling faces
-action roll,games/tabletop/rules,1,sixes,keep,dice|is a six
-action roll,games/tabletop/rules,2,six count,count,sixes
-action roll,games/tabletop/rules,3,critical,at least,six count|@sixes for critical
-action roll,games/tabletop/rules,4,full,at least,six count|1
-action roll,games/tabletop/rules,5,middles,keep,dice|is middling
-action roll,games/tabletop/rules,6,middle count,count,middles
-action roll,games/tabletop/rules,7,partial,at least,middle count|1
-action roll,games/tabletop/rules,8,not full,either,partial|"partial success"|"bad outcome"
-action roll,games/tabletop/rules,9,not critical,either,full|"full success"|not full
-action roll,games/tabletop/rules,10,answer,either,critical|"critical"|not critical
+action roll,games/tabletop/rules,1,good pool,is a valid pool,dice
+action roll,games/tabletop/rules,2,bad pool,not,good pool
+action roll,games/tabletop/rules,3,sixes,keep,dice|is a six
+action roll,games/tabletop/rules,4,six count,count,sixes
+action roll,games/tabletop/rules,5,critical,at least,six count|@sixes for critical
+action roll,games/tabletop/rules,6,full,at least,six count|1
+action roll,games/tabletop/rules,7,middles,keep,dice|is middling
+action roll,games/tabletop/rules,8,middle count,count,middles
+action roll,games/tabletop/rules,9,partial,at least,middle count|1
+action roll,games/tabletop/rules,10,not full,either,"partial|""partial success""|""bad outcome"""
+action roll,games/tabletop/rules,11,not critical,either,"full|""full success""|not full"
+action roll,games/tabletop/rules,12,outcome,either,"critical|""critical""|not critical"
+action roll,games/tabletop/rules,13,answer,held when,"bad pool|outcome|""bad dice pool"""
 is scored,games/tabletop/in character,1,kind,field,"plan|""kind"""
 is scored,games/tabletop/in character,2,answer,is one of,kind|@scored kinds
+is a valid die,games/tabletop/rules,1,whole,is whole number,die
+is a valid die,games/tabletop/rules,2,ready die,either,whole|die|@lowest face
+is a valid die,games/tabletop/rules,3,in range,is between,ready die|@lowest face|@best face
+is a valid die,games/tabletop/rules,4,answer,both,whole|in range
+is a valid pool,games/tabletop/rules,1,valid dice,keep,dice|is a valid die
+is a valid pool,games/tabletop/rules,2,valid count,count,valid dice
+is a valid pool,games/tabletop/rules,3,pool size,count,dice
+is a valid pool,games/tabletop/rules,4,all valid,is,valid count|pool size
+is a valid pool,games/tabletop/rules,5,nonempty,at least,pool size|1
+is a valid pool,games/tabletop/rules,6,answer,both,nonempty|all valid

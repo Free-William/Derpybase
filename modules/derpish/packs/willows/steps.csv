@@ -1,2 +1,9 @@
 program,scope,step,name,word,args
 is risky,games/river bank,1,answer,is one of,place|@risky places
+is safe,games/river bank,1,book,according to,"@safe places|""book"""
+is safe,games/river bank,2,homes,field,"book|""value"""
+is safe,games/river bank,3,answer,is one of,place|homes
+place status,games/river bank,1,risky,is risky,place
+place status,games/river bank,2,safe,is safe,place
+place status,games/river bank,3,safe or unknown,either,"safe|""safe""|""unknown"""
+place status,games/river bank,4,answer,either,"risky|""risky""|safe or unknown"

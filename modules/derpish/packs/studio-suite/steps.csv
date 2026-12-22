@@ -14,3 +14,14 @@ how many are like it,studio/suite/answers,2,picked,count,picked rows
 how many are like it,studio/suite/answers,3,all,count,rows
 how many are like it,studio/suite/answers,4,part,new row,"""picked""|picked"
 how many are like it,studio/suite/answers,5,how many,with,"part|""all""|all"
+missing picked field,studio/suite,1,fields,keys of,row
+missing picked field,studio/suite,2,has picked,is one of,@picked field|fields
+missing picked field,studio/suite,3,answer,not,has picked
+checked keep only,studio/suite/answers,1,split,set aside,rows|missing picked field
+checked keep only,studio/suite/answers,2,unresolved,field,"split|""set aside"""
+checked keep only,studio/suite/answers,3,ready,field,"split|""rest"""
+checked keep only,studio/suite/answers,4,kept,keep only,ready
+checked leave out,studio/suite/answers,1,split,set aside,rows|missing picked field
+checked leave out,studio/suite/answers,2,unresolved,field,"split|""set aside"""
+checked leave out,studio/suite/answers,3,ready,field,"split|""rest"""
+checked leave out,studio/suite/answers,4,kept,leave out,ready

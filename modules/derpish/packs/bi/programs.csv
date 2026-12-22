@@ -5,3 +5,5 @@ score order,business/reporting,rows,answer,the score order of {1},Order by wins 
 rate at least as high,business/reporting,line,answer,the first rate is at least as high as the next rate in {1},Compare whole counts out of positive whole totals by how many were missed.,B35 rate order
 rate check,business/reporting,line,answer,the rate check of {1},Check that each total is positive and each count is in range.,B35 rate order
 checked rate order,business/reporting,line,answer,the checked rate order of {1},Compare the first rate with the next or hold a bad count or total.,B35 rate order
+missing score field,business/reporting,line,answer,whether {1} lacks a score field,Check whether wins or points is absent before sorting.,B35 pack gaps
+checked score order,business/reporting,rows,ordered|absent,the checked score order of {1},Report rows missing a score key and keep present nulls last.,B35 pack gaps

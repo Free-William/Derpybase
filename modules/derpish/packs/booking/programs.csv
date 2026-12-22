@@ -1,0 +1,7 @@
+program,scope,takes,gives,says,about,source
+overlap window,calendar/booking,pair,start|end|length,the overlap window of {1},Intersect two free intervals using the larger start and smaller end in common minute units.,B35 pack gaps
+pair start,calendar/booking,pair,answer,the overlap start of {1},The later of the two interval starts.,B35 pack gaps
+pair fits,calendar/booking,pair,answer,whether {1} fits the slot length,Valid intervals whose shared span is at least the requested positive whole length.,B35 pack gaps
+pair slot,calendar/booking,pair,answer,the shared slot of {1},Select a slot of the requested length from the overlap of one interval pair.,B35 pack gaps
+overlap slot,calendar/booking,first|second|duration,answer,the shared slot of {1} and {2} for {3},Intersect two free intervals and select a slot of the requested length.,B35 pack gaps
+common free slot,calendar/booking,pairs,answer,the common free slot of {1},Find the earliest mutually free slot of the requested length from candidate interval pairs.,B35 pack gaps

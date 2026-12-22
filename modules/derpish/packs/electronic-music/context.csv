@@ -1,3 +1,5 @@
 scope,key,kind,value,source
 music/electronic,beat steps,numbers,0|4|8|12,modules/groovy/loft/rows/patterns.csv: 16 steps to a bar; a beat is every fourth step
 music/electronic,beats in a bar,number,4,modules/groovy/loft/rows/patterns.csv (16 steps / 4)
+music/electronic,first step,number,0,16-step bar starts at step 0
+music/electronic,last step,number,15,16-step bar ends at step 15

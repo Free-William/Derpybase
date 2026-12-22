@@ -5,3 +5,17 @@ safe to give,business/food pantry/food safety,1,cold,cold enough,box
 safe to give,business/food pantry/food safety,2,days left,field,"box|""days left"""
 safe to give,business/food pantry/food safety,3,fresh,at least,days left|@days needed
 safe to give,business/food pantry/food safety,4,answer,either,cold|fresh|cold
+check box,business/food pantry/food safety,1,fields,keys of,box
+check box,business/food pantry/food safety,2,has warmth,is one of,"""warmth""|fields"
+check box,business/food pantry/food safety,3,has days,is one of,"""days left""|fields"
+check box,business/food pantry/food safety,4,filled warmth,with,"box|""warmth""|@warmest allowed"
+check box,business/food pantry/food safety,5,box warmth,either,has warmth|box|filled warmth
+check box,business/food pantry/food safety,6,filled days,with,"box warmth|""days left""|@days needed"
+check box,business/food pantry/food safety,7,full box,either,has days|box warmth|filled days
+check box,business/food pantry/food safety,8,safe,safe to give,full box
+check box,business/food pantry/food safety,9,missing field,either,"has warmth|""days left""|""warmth"""
+check box,business/food pantry/food safety,10,flag box,new row,"""box""|box"
+check box,business/food pantry/food safety,11,flag field,with,"flag box|""missing field""|missing field"
+check box,business/food pantry/food safety,12,flag,with,"flag field|""status""|""review"""
+check box,business/food pantry/food safety,13,complete,both,has warmth|has days
+check box,business/food pantry/food safety,14,answer,either,complete|safe|flag

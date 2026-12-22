@@ -1,0 +1,14 @@
+param,meaning,unit,antigravity_entry,source or label
+world,one-line setup of the outbreak world,text,"Misinformation wins the town square and residents fear 'big science', barricading doors against mobile clinics while local nurses keep a road back open.",fiction (WS-Z prompt)
+idea_model,SIR or DK rumour or complex contagion,enum,DK,"Daley & Kendall 1964, Nature 204:1118 (T02); compared against complex contagion (Centola 2010, T09) and Munz S-Z-R (T13)"
+idea_R0,new believers per spreader in an untouched town,number,3.3,"synthetic (docs/33-how-we-make-synthetic-data.md); Vosoughi et al. 2018 (T14) prior direction only"
+idea_latent_days,days from first hearing to forwarding,days,1.5,"synthetic (docs/33-how-we-make-synthetic-data.md)"
+recovery_flow,share of hosts per week that reach R (recovered / prebunked),share/week,0.045,"G01 strictly > 0: every misled host keeps a road back; consistent with KFF Vitamin A belief dip 19% -> 17% (2025-2026)"
+amplifier_nodes,nodes with outsized reach and their authority (separate columns),rows,"reach_tier=5 / authority_tier=0 (broadcast megaphone) kept strictly separate from reach_tier=2 / authority_tier=5 (clinic budget decision-maker)","Lloyd-Smith et al. 2005, Nature 438:355 (T08) + Astra separation rule"
+coupling,how idea-layer prevalence lowers vaccination uptake,function,"Funk-2009-shaped coverage drag (max -18pp at peak belief) + separate clinic-cancellation capacity shock (-8pp if pop-ups cancelled)","Funk et al. 2009, PNAS 106:6872 (T10) shape; coupling strength synthetic; zero speaker-to-case attribution (G09)"
+disease,the real disease the coupling hits,enum,measles,"Real disease comparator: CDC US measles 2014-2025, West Texas 2025 (762 cases), Samoa 2019 (5,707 cases)"
+disease_R0,measles R0 used,number,15,"Guerra et al. 2017, Lancet Infect Dis 17:e420 (range 12-18; HIT = 1 - 1/15 = 93.33%)"
+serial_interval_days,measles serial interval,days,11.7,"Vink et al. 2014, Am J Epidemiol 180:865 (mean 11.7d, sd 2.0d)"
+start_coverage,starting immunisation share,share,0.924,"CDC SchoolVaxView US kindergarten MMR 2025-26 = 92.4% (2023-24 = 92.7%; Gaines County ~77.3%)"
+interventions,which levers and when,rows,"Wk 4: prebunking 'idea vaccine' (Roozenbeek et al. 2022 Sci Adv direction, synthetic beta x0.72); Wk 6: trusted local nurses reopen walk-up clinics (+8pp access for already-willing parents)","Roozenbeek et al. 2022, Sci Adv 8:eabo6254 (T12) + Samoa 2019 (31%->94%) & Dallas Apr 2025 comparators"
+last_word,whose documented words close the run,text,"Dallas County Health & Human Services (Apr 2025, >50 cancelled vaccination events while 7 fixed sites stayed open) & Samoa nurses who lifted MMR from ~31% to ~94% and halted the 2019 epidemic.","G04 documented fact: https://www.fox4news.com/news/dallas-county-layoffs-vaccination-events"

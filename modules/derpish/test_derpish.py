@@ -1630,6 +1630,14 @@ def t45_nested_program_names():
                             for i, (n, w, a) in enumerate(steps, 1)]
         return key
 
+    # A comprehension must not rebind the exclusion list inside its own test.
+    for arg in ("excluded", "x"):
+        key = add("omit matches", "items|" + arg, [("result", "not in", "items|" + arg)])
+        fn = cp.load_python(table, *key)
+        for items, excluded, want in [(["a", "b", "b"], ["a"], ["b", "b"]), ([1, 2], [2], [1])]:
+            ref = lang.run(table, *key, {"items": items, arg: excluded})
+            ok(fn(items, excluded) == ref == want, "not in keeps the list named %s for %r" % (arg, items))
+
     add("increment", "amount", [("result", "plus", "amount|1")])
     for arg in ("expected", "increment"):
         key = add("check increment", arg, [("actual", "increment", "2"), ("result", "is", arg + "|actual")])

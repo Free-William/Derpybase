@@ -451,6 +451,44 @@ class Rights(unittest.TestCase):
         ex2 = r.Rights(self.c).explain("user:sam", "claim", plain)
         self.assertEqual(ex2["lines"], ["no rule allows it, and the default is deny"])
 
+    def test_explain_preserves_approved_and_proposed_reasons(self):
+        p, e = "user:alice", "claim:c01"
+        self.assertIn(e, visible(self.c, p))
+        r.propose(self.c, "audit", rows(("rule:analysts-region", "rights.effect", "deny"),
+                                        ("rule:analysts-region", "rights.why", "Temporary review hold")),
+                  "2026-12-12T05:00Z", "user:sam")
+        s = r.Rights(self.c, on=TODAY)
+        dec = s.row_decision(p, "claim", e, s.data["claim"][e])
+        self.assertEqual(dec, {"visible": False, "allowed_by": ["rule:analysts-region"], "denied_by": ["rule:analysts-region"]})
+        ex = s.explain(p, "claim", e)
+        self.assertFalse(ex["visible"])
+        self.assertIn("allowed by rule:analysts-region: Analysts see the regions they are entitled to", ex["lines"])
+        self.assertIn("denied by rule:analysts-region (proposed): Temporary review hold", ex["lines"])
+        self.assertFalse(r.simulate_native(r.native_entitlements(s, "claim")[0], s.ents[p]["login"], s.data["claim"][e]))
+        r.approve(self.c, "rule:analysts-region", "user:pat", "audit-ok", "2026-12-12T07:00Z")
+        ex_after = r.Rights(self.c, on=TODAY).explain(p, "claim", e)
+        self.assertFalse(ex_after["visible"])
+        self.assertEqual(ex_after["lines"], ["denied by rule:analysts-region: Temporary review hold"])
+        self.assertEqual(r.Rights(self.c, known_at=NOW, on=TODAY).explain(p, "claim", e), ex)
+        # Brand-new proposed deny rule and proposed reason edit on an approved deny rule both label proposed text
+        r.propose(self.c, "hold-new", rows(("rule:tmp-hold", "rights.principal", "grp:managers"),
+                                           ("rule:tmp-hold", "rights.applies_to", "claim"),
+                                           ("rule:tmp-hold", "rights.effect", "deny"),
+                                           ("rule:tmp-hold", "rights.attr", "claim.vip"),
+                                           ("rule:tmp-hold", "rights.op", "eq"),
+                                           ("rule:tmp-hold", "rights.arg", "yes"),
+                                           ("rule:tmp-hold", "rights.why", "Audit freeze"),
+                                           ("rule:vip-deny", "rights.why", "Expanded VIP hold")),
+                  "2026-12-12T08:00Z", "user:sam")
+        vip = sorted(claims(lambda d: d["claim.vip"] == "yes"))[0]
+        s2 = r.Rights(self.c, on=TODAY)
+        dec2 = s2.row_decision("user:carol", "claim", vip, s2.data["claim"][vip])
+        self.assertEqual(dec2["denied_by"], ["rule:tmp-hold", "rule:vip-deny"])
+        ex2 = s2.explain("user:carol", "claim", vip)
+        self.assertIn("denied by rule:tmp-hold (proposed): Audit freeze", ex2["lines"])
+        self.assertTrue(any(line.startswith("denied by rule:vip-deny: ") for line in ex2["lines"]))
+        self.assertIn("denied by rule:vip-deny (proposed): Expanded VIP hold", ex2["lines"])
+
     # ---------------------------------------------------------------- out and back
     def test_powerbi_export_matches_ours_for_everyone(self):
         snap = r.Rights(self.c, on=TODAY)

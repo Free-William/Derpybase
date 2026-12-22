@@ -46,7 +46,10 @@ M = [
  ('lines += ["", "\\t\\tcolumnPermission %s" % columns', 'lines += ["", "\\t\\t// columnPermission %s" % columns'),
  ('if d["visible"]:\n                    row = snap.data[kind][ent]', 'if True:\n                    row = snap.data[kind][ent]'),
  ('specs = [("held", "*", expr)]', 'specs = []'),
- ('denies.append(rid)   # a rule we couldn', 'allows.append(rid)   # a rule we couldn'),
+ ('denies.append((rid, r))   # a rule we couldn', 'allows.append((rid, r))   # a rule we couldn'),
+ ('lines.append("%s by %s%s: %s" % (verb, rid, tag, r.get("why") or r.get("op")))',
+  'lines.append("%s by %s%s: %s" % (verb, rid, tag, self.rules[rid].get("why") or self.rules[rid].get("op")))'),
+ ('tag = "" if r["_approved"] else " (proposed)"', 'tag = ""'),
  ('if not any(t["treatment"] in ("show", "mask") for t in out["columns"].values()):', 'if False:'),
  ('for (e, a, v, appr, _o, vf, vt, _l) in k.believed(conn, known_at, valid_on=on):', 'for (e, a, v, appr, _o, vf, vt, _l) in k.believed(conn, known_at):'),
 ]

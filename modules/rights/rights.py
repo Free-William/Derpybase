@@ -214,7 +214,7 @@ class Rights:
             return rule.get("effect") == "deny" or self.setting("untranslated_rule") != "deny_all"
         return False
 
-    def row_decision(self, p, kind, ent, row):
+    def _eval_row(self, p, kind, row):
         allows, denies = [], []
         for rid, r in self._rule_items:
             if r.get("applies_to") != kind:
@@ -225,17 +225,20 @@ class Rights:
             if eff == "deny" and r.get("unless") and self.applies(r["unless"], p, "allow"):
                 continue
             if r.get("op") == "held" and self.setting("untranslated_rule") == "deny_all":
-                if rid not in denies:
-                    denies.append(rid)   # a rule we couldn't translate closes the table for its principals
+                denies.append((rid, r))   # a rule we couldn't translate closes the table for its principals
                 continue
             if self._match(r, row, p):
-                bucket = allows if eff == "allow" else denies
-                if rid not in bucket:
-                    bucket.append(rid)
+                (allows if eff == "allow" else denies).append((rid, r))
         ok = bool(allows) and not (denies and self.setting("deny_wins") != "no")
         if not allows and self.setting("default_effect") == "allow" and not denies:
             ok = True
-        return {"visible": ok, "allowed_by": allows, "denied_by": denies}
+        return ok, allows, denies
+
+    def row_decision(self, p, kind, ent, row):
+        ok, allows, denies = self._eval_row(p, kind, row)
+        return {"visible": ok,
+                "allowed_by": list(dict.fromkeys(rid for rid, _ in allows)),
+                "denied_by": list(dict.fromkeys(rid for rid, _ in denies))}
 
     def visible(self, p, kind):
         return {e: self.row_decision(p, kind, e, row) for e, row in sorted(self.data.get(kind, {}).items())}
@@ -292,15 +295,15 @@ class Rights:
 
     # ------------------------------------------------------------- explain
     def explain(self, p, kind, ent):
-        d = self.row_decision(p, kind, ent, self.data.get(kind, {}).get(ent, {}))
+        ok, allows, denies = self._eval_row(p, kind, self.data.get(kind, {}).get(ent, {}))
         lines = []
-        for rid in d["allowed_by"]:
-            lines.append("allowed by %s: %s" % (rid, self.rules[rid].get("why") or self.rules[rid].get("op")))
-        for rid in d["denied_by"]:
-            lines.append("denied by %s: %s" % (rid, self.rules[rid].get("why") or self.rules[rid].get("op")))
+        for verb, hits in (("allowed", allows), ("denied", denies)):
+            for rid, r in hits:
+                tag = "" if r["_approved"] else " (proposed)"
+                lines.append("%s by %s%s: %s" % (verb, rid, tag, r.get("why") or r.get("op")))
         if not lines:
             lines.append("no rule allows it, and the default is %s" % self.setting("default_effect"))
-        return {"visible": d["visible"], "lines": lines, "groups": sorted(self.groups(p))}
+        return {"visible": ok, "lines": lines, "groups": sorted(self.groups(p))}
 
     def who_can_see(self, kind, ent):
         row = self.data.get(kind, {}).get(ent, {})

@@ -1,0 +1,12 @@
+{"task": "H01", "mode": "pairs", "model": "gemma3:4b", "where": "beast/ollama", "reply1": "draft before send\nsend with check\n", "reply2": "draft before send\nsend with check\ncheck with send\n"}
+{"task": "H02", "mode": "pairs", "model": "gemma3:4b", "where": "beast/ollama", "reply1": "read before summarize\nsummarize before email\n", "reply2": "read before summarize\nsummarize before email\nemail before Mr. Lee"}
+{"task": "H03", "mode": "pairs", "model": "gemma3:4b", "where": "beast/ollama", "reply1": "submit before write\nwrite with submit\n", "reply2": "submit before write\nwrite with submit\n"}
+{"task": "H04", "mode": "pairs", "model": "gemma3:4b", "where": "beast/ollama", "reply1": "sign before print\nprint with sign", "reply2": "sign before print\nprint with sign"}
+{"task": "H05", "mode": "pairs", "model": "gemma3:4b", "where": "beast/ollama", "reply1": "charge before retry\nretry after charge\n", "reply2": "charge before retry\nretry after charge\nemail after retry"}
+{"task": "H06", "mode": "pairs", "model": "gemma3:4b", "where": "beast/ollama", "reply1": "empty before run\n", "reply2": "empty before run\nempty before run\n"}
+{"task": "H07", "mode": "pairs", "model": "gemma3:4b", "where": "beast/ollama", "reply1": "test before ship\nreview before ship\n", "reply2": "test before ship\nreview before ship\nreview before ship\n"}
+{"task": "H08", "mode": "pairs", "model": "gemma3:4b", "where": "beast/ollama", "reply1": "update docs with tag\ntag release\n", "reply2": "update docs with tag\ntag release \n"}
+{"task": "H09", "mode": "pairs", "model": "gemma3:4b", "where": "beast/ollama", "reply1": "scan before file\nfile with scan\n", "reply2": "scan before file\nfile with scan\nnotify with file\n"}
+{"task": "H10", "mode": "pairs", "model": "gemma3:4b", "where": "beast/ollama", "reply1": "pack before pay\n", "reply2": "pack before pay\n"}
+{"task": "H11", "mode": "pairs", "model": "gemma3:4b", "where": "beast/ollama", "reply1": "proofread before mail\nlog with mail\n", "reply2": "proofread before mail\nlog with mail\nlog with mail\n"}
+{"task": "H12", "mode": "pairs", "model": "gemma3:4b", "where": "beast/ollama", "reply1": "vacuum before mop\n", "reply2": "vacuum before mop\nvacuum with mop\n"}

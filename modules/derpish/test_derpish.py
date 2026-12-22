@@ -2007,18 +2007,35 @@ def t54_gap_speedrun_words():
             ("first n of", ([1, 2], 1), 1), ("last n of", ([1, 2], 1), 1), ("every nth", ([1, 2], 1), 1),
             ("rounded to places", (1.25, 1), 1), ("rounded down to places", (1.25, 1), 1),
             ("rounded up to places", (1.25, 1), 1), ("day each month", (1, date, date), 0),
-            ("every day at", (date, 1, "09:00", "UTC"), 1)]:
+            ("every day at", (date, 1, "09:00", "UTC"), 1),
+            ("numbered from", (["a"], 1), 1), ("from place", (["a"], 1), 1),
+            ("local time", (date, "09:00", "UTC", 0), 3),
+            ("up to n tries", (date, 1), 1),
+            *((word, (1.25, 1), pos) for suffix in ("places", "nearest")
+              for word in ("rounded to " + suffix, "rounded down to " + suffix, "rounded up to " + suffix)
+              for pos in (range(2) if suffix == "nearest" else [0]))]:
         key = ("try " + word, "tables")
         names = "abcd"[:len(args)]
         takes = "|".join(names)
         t.programs[key] = dict(program=key[0], scope=key[1], takes=takes, gives="r", says="try {1}", about="", source="t54")
-        t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="r", word=word, args=takes)]
+        t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="r", word=word, args=("month of|" if word == "up to n tries" else "") + takes)]
         fn = cp.load_python(t, *key)
-        for count in (float("inf"), float("-inf"), float("nan")):
+        cases = [float("inf"), float("-inf"), float("nan")]
+        if word.endswith("places") and pos == 1:
+            cases.extend([10**50, -10**50])
+        if word in ("from place", "numbered from", "up to n tries", "local time"):
+            cases.append(lang.Held("already held", "missing"))
+        if word.endswith("nearest") and pos == 1:
+            cases.extend(["abc", [1], 1 + 2j])
+        if word in ("numbered from", "from place"):
+            held = lang.Held("list awaiting review", "missing")
+            ok(lang.run(t, *key, dict(a=held, b=1)) == held and fn(held, 1) == held,
+               "%s carries a held list with its original reason in both Python paths" % word)
+        for count in cases:
             inputs = dict(zip(names, args))
             inputs[names[pos]] = count
             result = lang.run(t, *key, inputs)
-            ok(isinstance(result, lang.Held) and result.kind == "cannot judge" and fn(*inputs.values()) == result,
+            ok(isinstance(result, lang.Held) and (result == count if isinstance(count, lang.Held) else result.kind == "cannot judge") and fn(*inputs.values()) == result,
                "%s holds count %s with the same reason in both Python paths" % (word, count))
     O, r = lang.OPS, None
     ok(O["more_than"](r, 60, 60) is False and O["at_least"](r, 60, 60) is True and O["less_than"](r, 60, 60) is False,

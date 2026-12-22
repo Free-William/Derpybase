@@ -223,9 +223,12 @@ class Rights:
     # ------------------------------------------------------------- columns
     def column(self, p, kind, attr):
         """User rules beat group rules beat everyone; within a level the most restrictive wins (deny wins)."""
-        for lv in self.levels(p, "deny"):
+        for lv_allow, lv_deny in zip(self.levels(p, "allow"), self.levels(p, "deny")):
+            # a "show" rule is an allow, so it reaches p only through approved memberships; any other treatment
+            # restricts, so a proposed membership already counts (the safe direction)
             hits = [(rid, c) for rid, c in sorted(self.cols.items())
-                    if c.get("applies_to") == kind and c.get("attr") in (attr, "*") and c.get("principal") in lv
+                    if c.get("applies_to") == kind and c.get("attr") in (attr, "*")
+                    and c.get("principal") in (lv_allow if c.get("treatment") == "show" else lv_deny)
                     and self._counts(c, "allow" if c.get("treatment") == "show" else "deny")]
             if hits:
                 rid, c = max(hits, key=lambda h: RESTRICT[h[1]["treatment"]])
@@ -239,9 +242,11 @@ class Rights:
         parts = obj.split("/")
         for depth in range(len(parts), 0, -1):
             here = "/".join(parts[:depth])
-            for lv in self.levels(p, "deny"):
+            for lv_allow, lv_deny in zip(self.levels(p, "allow"), self.levels(p, "deny")):
+                # allow grants reach p only through approved memberships; deny grants also through proposed ones
                 hits = [(gid, g) for gid, g in sorted(self.grants.items())
-                        if g.get("object") == here and g.get("capability") == capability and g.get("principal") in lv
+                        if g.get("object") == here and g.get("capability") == capability
+                        and g.get("principal") in (lv_deny if g.get("effect") == "deny" else lv_allow)
                         and self._counts(g, g.get("effect"))]
                 if hits:
                     deny = [gid for gid, g in hits if g["effect"] == "deny"]

@@ -3016,6 +3016,10 @@ def publish_queue(cfg, derpy_home, work, now=None, open_pr=None, url_for=None):
             hand = Path(work) / "team-out" / "Process" / "handoffs"
             hand.mkdir(parents=True, exist_ok=True)
             stem = "%s-%s-to-anyone-%s" % (stamp[:10], agent or "agent", name or d.name)
+            # Team sync numbers collisions without rewriting git am instructions.
+            # Give each revision its own name before writing either file or the bus message.
+            if re.fullmatch(r"[0-9a-f]{40}", sha):
+                stem += "-" + sha[:12]
             if (d / "changes.patch").exists():
                 shutil.copyfile(d / "changes.patch", hand / (stem + ".patch"))
             (hand / (stem + ".md")).write_text(

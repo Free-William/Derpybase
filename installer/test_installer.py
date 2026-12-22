@@ -1862,11 +1862,28 @@ class Link(unittest.TestCase):
         res = self.c.publish_queue(a, self.d / "a", work, url_for=lambda repo: str(origin),
                                    open_pr=lambda *x: self.fail("no rule, no PR"))
         self.assertEqual(res, [("add-b", "handed off")])
-        hand = list((work / "team-out" / "Process" / "handoffs").glob("*antigravity-to-anyone-add-b.patch"))
+        hand = list((work / "team-out" / "Process" / "handoffs").glob("*antigravity-to-anyone-add-b*.patch"))
         self.assertEqual(len(hand), 1)
         self.assertIn("codex: add b", hand[0].read_text("utf-8"))
         self.assertNotIn("box/", subprocess.run(["git", "ls-remote", str(origin)], capture_output=True, text=True).stdout)
         self.assertTrue(any("needs a pusher: add-b" in m[2] for m in self.c.inbox(a)))
+
+        # A revised submission before team sync must leave both pairs intact.
+        first = hand[0].read_bytes()
+        (clone / "b.txt").write_text("revised\n")
+        g("commit", "-qam", "revise b", cwd=clone)
+        self.c.make_publish(clone, work, "antigravity", "add-b", title="Revise b")
+        self.assertEqual(self.c.publish_queue(a, self.d / "a", work, url_for=lambda repo: str(origin)),
+                         [("add-b", "handed off")])
+        patches = list(hand[0].parent.glob("*.patch"))
+        self.assertEqual(len(patches), 2)
+        self.assertEqual(hand[0].read_bytes(), first)
+        for patch in patches:
+            commit = re.findall(r"^From ([0-9a-f]{40}) ", patch.read_text("utf-8"), re.M)[-1]
+            note = patch.with_suffix(".md").read_text("utf-8")
+            self.assertIn("commit %s." % commit, note)
+            self.assertIn("git am " + patch.name, note)
+            self.assertTrue(any("Process/handoffs/" + patch.name in m[2] for m in self.c.inbox(a)))
 
     def test_only_rows_say_who_may_push_and_never_to_master(self):
         with open(HERE / "push-rules.csv", newline="", encoding="utf-8") as fh:

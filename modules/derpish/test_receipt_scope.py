@@ -11,6 +11,9 @@ PACK = 'receipt-scope'
 PROGRAM = 'group receipts'
 SCOPE = 'business/receipt scope'
 HOLDS = {
+    "missing revision": d.Held("revision is blank", "missing"),
+    "boolean order": d.Held("order True is not a whole number", "cannot judge"),
+    "boolean revision": d.Held("revision True is not a whole number", "cannot judge"),
     "missing order": d.Held("order is blank", "missing"),
     "missing receipt": d.Held("receipt is blank", "missing"),
     "boolean receipt": d.Held("receipt True is not a whole number", "cannot judge"),
@@ -39,7 +42,7 @@ def test_orders():
                 result = d.run(language, PROGRAM, SCOPE, {"rows": rows})
                 assert result == compiled(rows) == expected, (case["task"], order, result)
                 count += 1
-    assert count == 30, count
+    assert count == 39, count
     print(count, "orders passed in both engines")
 
 

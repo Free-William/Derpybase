@@ -9,7 +9,9 @@ latest units,business/receipt scope,1,versions,each,rows|read revision
 latest units,business/receipt scope,2,newest,largest of,versions
 latest units,business/receipt scope,3,winners,keep,rows|latest row
 latest units,business/receipt scope,4,winner,first of,winners
-latest units,business/receipt scope,5,answer,read units,winner
+latest units,business/receipt scope,5,result,read units,winner
+latest units,business/receipt scope,6,revision valid,is,newest|newest
+latest units,business/receipt scope,7,answer,either,revision valid|result|newest
 one order,business/receipt scope,1,groups,group,rows|read receipt
 one order,business/receipt scope,2,result,each pile,groups|latest units
 one order,business/receipt scope,3,keys,each,rows|read receipt
@@ -21,4 +23,7 @@ group receipts,business/receipt scope,2,result,each pile,groups|one order
 group receipts,business/receipt scope,3,keys,each,rows|read order
 group receipts,business/receipt scope,4,high,largest of,keys
 group receipts,business/receipt scope,5,valid,is,high|high
-group receipts,business/receipt scope,6,answer,either,valid|result|high
+group receipts,business/receipt scope,6,checked,either,valid|result|high
+group receipts,business/receipt scope,7,size,count,rows
+group receipts,business/receipt scope,8,empty,is,size|0
+group receipts,business/receipt scope,9,answer,either,empty|result|checked

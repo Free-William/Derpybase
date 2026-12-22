@@ -38,8 +38,8 @@ star dimension *and* a key flag; the test checks it equals the rule spelled out 
 |---|---|
 | `kinds.csv` | 10 entity kinds: member segments, claim lines, fills, member conditions, situations, eligibility episodes, biomarker results, member-years, providers, counties. Table, key, grain, home folder |
 | `attrs.csv` | 103 attributes, one row per column: type, unit, allowed values (literal or read from a reference table), code set and transform (for `modules/layout`), `key_of`, approval, **level** (`virtual`, `loaded`, `field`, from data-io's `levels.csv`), **use** (`everyday` or `rare`) and sensitivity. A biomarker's value lands on its own attribute (`when` column), so a member never tested simply has no row |
-| `fields.csv` | 36 measures and levels: dollars, counts, PMPM ratios, service month/quarter/year, ICD-10 category and chapter, condition tier, medicine tier. **Default rule:** every attribute at level `field` also gets a plain field (keys and numbers as attributes, the rest as dimensions), 160 fields in all |
-| `derived.csv` | 31 derived attributes, each one SQL rule over the store, admitted as *inferred* rows under the named policy in `settings.csv` |
+| `fields.csv` | Measures and levels: dollars, counts, PMPM ratios, service month/quarter/year, ICD-10 category and chapter, condition tier, medicine tier. **Default rule:** every attribute at level `field` also gets a plain field (keys and numbers as attributes, the rest as dimensions). `load.py` reports the total field count |
+| `derived.csv` | Derived attributes, each one SQL rule over the store, admitted as *inferred* rows under the named policy in `settings.csv` |
 | `flags.csv` | 22 key flags, in the key set grammar |
 | `joins.csv`, `pairings.csv`, `notes.csv` | relationships, use-with and avoid-with rules, and how-to-use / caveat / breaks notes for the field pages |
 | `dimvals.csv`, `icd10_chapters.csv`, `code_lists.csv` | where value pages and parent levels come from (reference tables, ICD-10 chapter ranges, the short ED list) |
@@ -50,7 +50,7 @@ questions); `test_layer.py` checks them.
 
 ## Rarely used, but worth having
 
-Marked `use=rare` in `attrs.csv` and `derived.csv` (77 of 134), and filed twice: in their home folder and under
+Marked `use=rare` in `attrs.csv` and `derived.csv`, and filed twice: in their home folder and under
 **Rarely used/**. They are the fields most layers leave out:
 
 - **Rare and less common conditions** (`../spec/rare_conditions.csv`, 22 rows): cystic fibrosis, sickle cell disease,
@@ -73,6 +73,9 @@ Marked `use=rare` in `attrs.csv` and `derived.csv` (77 of 134), and filed twice:
 ## Derived fields
 
 On claim lines: `lag_days`, `avoidable_ed`, `readmit_30d`, `in_retro_period`, `reprocessed_denial`, `out_of_county`.
+
+Q13 uses the restricted `has_result=yes` filter for both counts. Without it, reading IDs and members include recorded events with held values. Group by `reading_year` for annual reach.
+
 On biomarker results: `result_flag` (low, in range, high, watch). On conditions and fills: the tier as a row, so a
 flag can ask for "any rare condition" in one atom. On member-years: `total_cost`, `cost_band` (top 1%, 5%, 20%),
 `rising_cost`, `frequent_ed`, `rx_classes`, `polypharmacy`, `specialty_rx_allowed`, `rare_conditions`,

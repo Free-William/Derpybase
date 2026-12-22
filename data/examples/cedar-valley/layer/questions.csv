@@ -11,7 +11,7 @@ q09,show,pmpm,month|product,,,,,PMPM by month and product (stitched)
 q10,show,pmpm,product,,member,complex_eligibility = yes,,PMPM for members with complex eligibility
 q11,show,members_with_condition,condition_tier|condition,,,,,Who has which condition
 q12,show,total_cost_sum,cost_band|year,,,,,The cost curve
-q13,show,readings,biomarker,,,,,How sparse the biomarkers are
+q13,show,readings|members_tested,biomarker,has_result=yes,,,restricted,Approved biomarker results and distinct members with results
 q14,show,member_years,a1c_control|year,,,,,Diabetes control
 q15,show,allowed_amount,product,,member,"via(~reading_member/brca_result) = ""pathogenic variant""",,Restricted: refused for internal
 q16,show,allowed_amount,service_month,,member,retro_status = retro,,Claims from members who had retro coverage

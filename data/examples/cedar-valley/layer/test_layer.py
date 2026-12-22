@@ -143,6 +143,17 @@ def t_layer(full):
     some = keys("via(~cond_member/condition) = DM and via(~reading_member/hba1c_pct) >= 0")
     check("'not' is exact: never measured plus measured is every diabetic", never | some == dm and not never & some and never)
     q = {"measures": ["paid_amount"], "dimensions": ["product"], "keyset": {"kind": "member", "expr": f["complex_eligibility"]}}
+    q13 = L.request(next(q for q in rows("questions.csv") if q["id"] == "q13"))
+    results = sl.plan(c, q13, record=False)
+    counts = {r["biomarker"]: r["readings"] for r in results.get("rows", [])}
+    check("Q13 excludes three held HbA1c readings and keeps categorical BRCA results",
+          counts.get("hba1c") == 381 and counts.get("brca") == 9)
+    annual = sl.plan(c, dict(q13, dimensions=["reading_year", "biomarker"]), record=False)
+    check("a valid 2025 result cannot qualify a member for 2024",
+          any(str(r["reading_year"]) == "2024" and r["biomarker"] == "hba1c" and r["members_tested"] == 94
+              for r in annual.get("rows", [])))
+    check("internal users cannot filter on restricted result presence",
+          sl.plan(c, dict(q13, audience="internal"), record=False)["status"] == "refused: audience")
     hy = sl.plan(c, q, record=False)
     s0 = sl.plan(c, dict(q, force_surface="surface:tall"), record=False)
     check("the hybrid: a tall-side key flag semi-joined into the star", hy["served_by"]["surface"] == "surface:star" and hy["rows"] == s0["rows"])
